@@ -104,8 +104,24 @@ test("Sheets review items 1–10 in Simplified Chinese: New, Rename, Chart, Draw
   await expect(chartDialog).toBeVisible();
   const rangeInput = chartDialog.locator("#office-chart-range-input");
   await expect(rangeInput).toHaveValue("A1:D5");
-  await expect(chartDialog.locator(".office-chart-card").count()).resolves.toBeGreaterThan(20);
+  const cardCount = await chartDialog.locator(".office-chart-card").count();
+  expect(cardCount).toBeGreaterThanOrEqual(45);
+  // Every chart type card must render its own distinct multi-color miniature SVG thumbnail.
+  const thumbCount = await chartDialog.locator(".office-chart-card svg.office-chart-svg").count();
+  expect(thumbCount).toBe(cardCount);
+  const uniqueThumbs = await chartDialog.locator(".office-chart-card svg.office-chart-svg").evaluateAll(
+    (svgs) => new Set(svgs.map((el) => el.innerHTML)).size,
+  );
+  expect(uniqueThumbs).toBe(cardCount);
   await shot(page, info, "03-sheets-chart-dialog-zh");
+  const gallery = chartDialog.locator(".office-chart-gallery");
+  await gallery.evaluate((el) => { el.scrollTop = Math.round((el.scrollHeight - el.clientHeight) * 0.5); });
+  await page.waitForTimeout(150);
+  await shot(page, info, "03-sheets-chart-dialog-mid-zh");
+  await gallery.evaluate((el) => { el.scrollTop = el.scrollHeight; });
+  await page.waitForTimeout(150);
+  await shot(page, info, "03-sheets-chart-dialog-more-zh");
+  await gallery.evaluate((el) => { el.scrollTop = 0; });
   await chartDialog.getByRole("button", { name: "插入", exact: true }).click();
   await expect(chartDialog).toHaveCount(0);
   await expect(page.getByRole("alert")).toHaveCount(0);

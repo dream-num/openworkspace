@@ -6,10 +6,12 @@ import {
 import { deserializeRangeWithSheet, serializeRange } from "@univerjs/engine-formula";
 import { expandToContinuousRange, isSingleCellSelection, SheetsSelectionsService } from "@univerjs/sheets";
 import { CHART_TYPE_CATALOG, chartTypeToIcon, type IChartTypeCatalogEntry } from "@univerjs-pro/chart-ui";
+import { ChartThemeService } from "@univerjs-pro/engine-chart";
 import type { EditorDialogProps } from "@open-workspace/client-core/editor/session";
 import { useT } from "@open-workspace/client-core/i18n";
 import { Modal } from "@open-workspace/client-core/shell";
 import { ChartColumn, X } from "@open-workspace/client-core/ui/icons";
+import { ChartThumbnail, hasChartThumbnail, UNIVER_DEFAULT_CHART_COLORS } from "./ChartThumbnails";
 import type { SheetSession } from "./sheet";
 import "./pickers.css";
 
@@ -66,6 +68,15 @@ export function SheetChartDialog({ session, onClose }: EditorDialogProps & { ses
 
   const localeService = useMemo(() => {
     try { return session.injector.get(LocaleService); } catch { return undefined; }
+  }, [session]);
+
+  const themeColors = useMemo(() => {
+    try {
+      const colors = session.injector.get(ChartThemeService).getColors(undefined);
+      return colors.length ? colors : UNIVER_DEFAULT_CHART_COLORS;
+    } catch {
+      return UNIVER_DEFAULT_CHART_COLORS;
+    }
   }, [session]);
 
   const byLabelId = useMemo(() => {
@@ -216,7 +227,11 @@ export function SheetChartDialog({ session, onClose }: EditorDialogProps & { ses
                 onClick={() => setSelectedKey(key)}
                 onDoubleClick={() => void insert(entry)}
               >
-                <span className="office-chart-icon" aria-hidden>{chartTypeToIcon[entry.value] ?? <ChartColumn size={20}/>}</span>
+                <span className="office-chart-thumb" aria-hidden>
+                  {hasChartThumbnail(entry.labelId)
+                    ? <ChartThumbnail labelId={entry.labelId} colors={themeColors} />
+                    : (chartTypeToIcon[entry.value] ?? <ChartColumn size={20}/>)}
+                </span>
                 <span className="office-chart-label">{label}</span>
               </button>;
             })}
