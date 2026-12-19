@@ -157,8 +157,14 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     await attachAndOpenLinks(modal);
     await links.getByText("Airfare estimate").click();
     await links.getByText("Hotel reservation").click();
+    const options = links.locator(".am-options label:has(:checked)");
+    await expect(options).toHaveCount(2);
+    await expectBeside(options.first(), options.last());
     await captureApproval(grace.page, "approval-picker-desktop", links);
     await grace.page.setViewportSize({ width: 375, height: 812 });
+    await expect.poll(() => options.evaluateAll(([first, second]) =>
+      second.getBoundingClientRect().top - first.getBoundingClientRect().bottom
+    )).toBeGreaterThanOrEqual(8);
     await captureApproval(grace.page, "approval-picker-phone", links);
     await links.getByRole("button", { name: "Add selected (2)" }).click();
     const materials = modal.locator(".am-materials");
@@ -285,11 +291,18 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     const review = linus.page.locator(".dr-review");
     const comment = review.getByLabel("Approval comment");
     await expect(review.getByRole("cell", { name: "4080" })).toBeVisible();
+    const source = review.locator(".dr-review-source");
+    const groups = review.locator(".am-group");
+    await expect(source).toContainText("Main file");
+    await expect(source).toContainText("Travel budget");
     await expect(review.locator(".am-materials a")).toHaveCount(2);
+    await expectBeside(groups.first(), groups.last());
     await comment.fill("Checked the itinerary and receipts");
     await captureApproval(linus.page, "drive-combined-desktop", review);
     await review.getByRole("button", { name: "Visit itinerary" }).click();
     await expect(review.getByText(/Product workshop/)).toBeVisible();
+    await expect(source).toContainText("Visit itinerary");
+    await expect(review.getByRole("button", { name: "Visit itinerary" })).toHaveAttribute("aria-current", "true");
     await captureApproval(linus.page, "drive-attachment-desktop", review);
     await linus.page.setViewportSize({ width: 375, height: 812 });
     await captureApproval(linus.page, "drive-attachment-phone", review);
@@ -297,6 +310,9 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     await expect(review.getByRole("cell", { name: "4080" })).toBeVisible();
     await review.getByRole("button", { name: "Approvals & version history" }).click();
     await expect(comment).toHaveValue("Checked the itinerary and receipts");
+    await expect(review.locator(".am-preview[aria-current]")).toHaveCount(0);
+    const filesBox = (await groups.first().boundingBox())!;
+    expect((await groups.last().boundingBox())!.y).toBeGreaterThanOrEqual(filesBox.y + filesBox.height + 8);
     await captureApproval(linus.page, "drive-combined-phone", review);
     await review.getByRole("button", { name: "Approve", exact: true }).click();
     await expect(review.getByRole("button", { name: "Approve", exact: true })).toHaveCount(0);

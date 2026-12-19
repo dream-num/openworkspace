@@ -196,7 +196,9 @@ Built with W5 ([design/permissions.md](../design/permissions.md)): [ShareDialog.
 
 The 405px reference dialog above is for short tasks. The file approval form uses up to 620px for approvers, order, deadline and message. Its header and actions stay outside the scrolling fields. At 640px wide or less, or 480px tall or less, the form fills the viewport and respects the safe area. Selecting a directory suggestion adds the person immediately. Cancelling a sharing check returns to the same draft.
 
-The review dialog uses up to 1120px. The left pane shows the Drive thumbnail, file facts and labels. Protected files keep their lock notice. The right pane puts actionable requests first, followed by other pending requests, completed requests and version history. The thumbnail opens the current file. A linked version number opens the recorded version in a new tab so a reviewer can keep an unsent comment.
+The review dialog uses up to 1120px. The left pane opens with a read-only preview of the main file, its facts and labels. Protected files keep their lock notice. File facts use two label and value pairs per row when the pane has at least 520px of content width. The right pane puts actionable requests first, followed by other pending requests, completed requests and version history. A linked version number opens the recorded version in a new tab.
+
+The materials area places attachments and linked approvals side by side when it has at least 392px, and stacks them in narrower panes. Selecting an attachment highlights it and changes the preview. **Back to main file** restores the original preview. The approval always applies to the specified version of the main file. Linked approvals open in a new tab under the viewer's own permissions. The picker keeps 8px between options, including adjacent selections.
 
 At 820px wide or less, **Version history & approvals** opens the review pane and **File information** opens the information pane. Switching panes preserves both sets of controls. The Approval Center keeps the file title linked to the file and offers **Review request** for an actionable step with a request link.
 
