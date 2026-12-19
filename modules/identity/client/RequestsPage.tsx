@@ -36,6 +36,7 @@ function deciderText(decider: RequestDecider, t: Translate) {
 function titleOf(request: WorkspaceRequest, t: Translate) {
   const who = request.app?.name ?? request.asker.name;
   const action = calendarAction(request);
+  if (request.capability === "drive.approval.decide") return t("identity.request.file.title", { who });
   if (action) return t("identity.request.calendar.title", { who, action });
   if (request.kind === "confirmation" && request.capability === "mail.message.send") return t("identity.request.mail.title", { who });
   if (request.kind === "access") return t("identity.request.title.access", { who: request.asker.name, access: accessOf(request.action), named: request.resource?.name ? "yes" : "no", name: request.resource?.name ?? "" });
@@ -45,6 +46,7 @@ function titleOf(request: WorkspaceRequest, t: Translate) {
 /** What the approving button does, in its own text (AGP-030): the access given and to whom, or the one act allowed. */
 function approveText(request: WorkspaceRequest, t: Translate) {
   if (request.kind === "access") return t("identity.request.approve.access", { who: request.asker.name, access: accessOf(request.action) });
+  if (request.capability === "drive.approval.decide") return t("identity.request.file.approve");
   if (request.kind === "plan") return t("identity.request.approve.plan", { count: request.plan?.acts.length ?? 0 });
   const action = calendarAction(request);
   if (action) return t("identity.request.calendar.approve", { action });
@@ -205,7 +207,9 @@ function Decision({ id, request, identity, error, setRequest, setError }: {
       </div>
       {request.mayDecide && <section className="rq-decision" aria-label={t("identity.request.decision")}>
         <h2>{t("identity.request.decision")}</h2>
-        <p>{calendar ? t("identity.request.calendar.effect", { action: calendar }) : t(mail ? "identity.request.effect.mail" : `identity.request.effect.${request.kind}`)}</p>
+        <p>{request.capability === "drive.approval.decide" ? t("identity.request.file.effect")
+          : calendar ? t("identity.request.calendar.effect", { action: calendar })
+          : t(mail ? "identity.request.effect.mail" : `identity.request.effect.${request.kind}`)}</p>
         <div className="rq-controls">{!missingReply && <details className="rq-reason">
           <summary><MessageSquareText size={18}/>{t("identity.request.addReason")}</summary>
           <input aria-label={t("identity.request.reason")} value={reason} disabled={busy} maxLength={1000} autoComplete="off" onChange={event => setReason(event.target.value)}/>

@@ -192,6 +192,14 @@ Built with W5 ([design/permissions.md](../design/permissions.md)): [ShareDialog.
 - The viewer was not compared with Google's by measurement: opening a file in Google's viewer records a visit in the account, so it waits for the owner.
 - Home shows "Suggested files" and no "Suggested folders".
 
+## Requesting file approval
+
+The reference above measures a single-field Google Drive dialog at 405px wide with 24px padding and a 28px radius. The workspace's approval dialog keeps the radius and gives the recipient list and message up to 560px. Selecting a directory suggestion adds the person immediately. When sharing is needed, the requester can cancel the access check and return to the same draft.
+
+At 375 × 812 in Chrome on 2026-12-19, the previous form put **Send request** below the visible area with one approver and a short note. With 12px outer margins, 16px padding and 44px fields, the button now spans y=703–743. The actions stay visible as a longer list scrolls. The inbox shows the file version even when the requester wrote a message.
+
+The Approval Center's expense form uses a wider dialog for its route preview. At 860px and below the preview follows the fields. Date, amount and description wrap onto separate rows when another 144px field and its 10px gap would overlap the next input.
+
 ## Shared drive approvers
 
 At 1440 × 900 in Chrome on 2026-12-16 the workspace's designated leader field was 448px wide and ended at y=879, inside a dialog ending at y=884. The 533px suggestions panel opened below the visible area. It now matches the field width and opens 4px above it, using the same height limit as the Calendar sharing picker.

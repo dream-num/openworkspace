@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { api, call, closeAccounts, make, prepareAccounts, remove, visit } from "./support/accounts";
+import { api, call, closeAccounts, make, prepareAccounts, remove, sessionUserId, visit } from "./support/accounts";
 
 /*
  * BP55 Step 1 — Drive File Approvals end-to-end acceptance scenarios (Part B.1, Part F):
@@ -40,10 +40,10 @@ test("BP55-AT-01: sequential Sheet approval, reset on edit, auto-lock, audited u
 
     const modal = hedy.getByRole("dialog", { name: "Request file approval" });
     await expect(modal).toBeVisible();
-    await modal.getByLabel("Select person").selectOption(adaMember!.userId);
-    await modal.getByRole("button", { name: "Add", exact: true }).click();
-    await modal.getByLabel("Select person").selectOption(graceMember!.userId);
-    await modal.getByRole("button", { name: "Add", exact: true }).click();
+    await modal.getByLabel("Select person").fill("Ada Lovelace");
+    await modal.getByRole("option", { name: /Ada Lovelace/ }).click();
+    await modal.getByLabel("Select person").fill("Grace Hopper");
+    await modal.getByRole("option", { name: /Grace Hopper/ }).click();
     await modal.getByLabel("Approval order").selectOption("sequential");
     await modal.getByLabel("Message for approvers").fill("Please approve Q4 budget in order");
     await modal.getByRole("button", { name: "Send request" }).click();
@@ -147,6 +147,74 @@ test("BP55-AT-01: sequential Sheet approval, reset on edit, auto-lock, audited u
       await call(hedy, "drive.file.unlock", { id: sheetId, reason: "Test cleanup" }).catch(() => undefined);
       await remove(hedy, sheetId).catch(() => undefined);
     }
+    await closeAccounts(pages);
+  }
+});
+
+test("Drive checks access before sending and the inbox cannot approve an unseen edit", async ({ browser }) => {
+  test.slow();
+  const pages = await prepareAccounts(browser, "Ada Lovelace");
+  const [owner, reviewer] = pages;
+  const name = `Travel review ${Date.now()}`;
+  const id = await make(owner, "sheet", name);
+  try {
+    const revise = (amount: number) => call(owner, "office.sheet.write", { id, cell: "A1", rows: [["Travel", amount]] });
+    await revise(1200);
+    await visit(owner, "#/files");
+    await owner.getByRole("button", { name: `Actions for ${name}` }).click();
+    await owner.getByRole("menuitem", { name: "Request approval" }).click();
+    const dialog = owner.getByRole("dialog", { name: "Request file approval" });
+    await dialog.getByLabel("Select person").fill("Ada Lovelace");
+    await dialog.getByRole("option", { name: /Ada Lovelace/ }).click();
+    await dialog.getByLabel("Message for approvers").fill("Check the travel total");
+    await owner.setViewportSize({ width: 375, height: 812 });
+    const send = dialog.getByRole("button", { name: "Send request" });
+    await expect(send).toBeInViewport();
+    await send.click();
+    const access = owner.getByRole("dialog", { name: "Share with them?" });
+    await expect(access).toContainText("Ada Lovelace");
+    await access.getByRole("button", { name: "Cancel" }).click();
+    await expect(dialog.getByLabel("Message for approvers")).toHaveValue("Check the travel total");
+    await send.click();
+    await access.getByRole("button", { name: "Share and send" }).click();
+    await expect(owner.getByText("Approval request sent.")).toBeVisible();
+
+    await visit(reviewer, "#/approvals");
+    const item = reviewer.getByRole("article").filter({ hasText: name });
+    await expect(item).toContainText("Version 1");
+    await revise(1900);
+    await item.getByRole("button", { name: "Approve", exact: true }).click();
+    await expect(reviewer.getByRole("alert")).toContainText("Review the latest details");
+    await expect(item).toContainText("Version 2");
+    await visit(reviewer, "#/flows/approvals");
+    await expect(item).toContainText("Version 2");
+    await item.getByRole("button", { name: "Decline", exact: true }).click();
+    await expect(reviewer.getByText("Request declined.")).toBeVisible();
+    await expect(item).toHaveCount(0);
+    const result = await call<{ approvals: { status: string; versionNumber: number }[]; lock: { locked: boolean } }>(
+      owner, "drive.file.versions", { id },
+    );
+    expect(result.approvals).toHaveLength(1);
+    expect(result.approvals[0]).toMatchObject({ status: "declined", versionNumber: 2 });
+    expect(result.lock.locked).toBe(false);
+
+    // A fresh request with a review deadline must also work from the phone link.
+    const dueAt = Date.now() + 7 * 86_400_000;
+    const next = await call<{ steps: { requestId: string }[] }>(owner, "drive.approval.request", {
+      fileId: id, approvers: [{ kind: "user", userId: await sessionUserId(reviewer) }], dueAt,
+    });
+    await reviewer.setViewportSize({ width: 375, height: 812 });
+    await visit(reviewer, `#/requests/${next.steps[0].requestId}`);
+    await expect(reviewer.getByRole("heading", { name })).toBeVisible();
+    await expect(reviewer.getByText("Review due")).toBeVisible();
+    await expect(reviewer.locator(".rq-file-link")).toHaveAttribute("href", `/d/${id}`);
+    await reviewer.getByRole("button", { name: "Approve version" }).click();
+    await expect(reviewer.getByRole("button", { name: "Decline" })).toHaveCount(0);
+    const approved = await call<{ lock: { locked: boolean } }>(owner, "drive.file.versions", { id });
+    expect(approved.lock.locked).toBe(true);
+  } finally {
+    await call(owner, "drive.file.unlock", { id }).catch(() => undefined);
+    await remove(owner, id).catch(() => undefined);
     await closeAccounts(pages);
   }
 });

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { DriveApprovalPolicy, FileApprovalStepView, FileVersionsAndApprovals } from "@open-workspace/core/drive-approvals";
-import { callCapability } from "@open-workspace/client-core/capabilities";
+import type { DriveApprovalPolicy, FileApprovalStepView, FileVersionApprovalStamp, FileVersionsAndApprovals } from "@open-workspace/core/drive-approvals";
+import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayDate, isContainer, type WorkspaceFile } from "@open-workspace/client-core/model";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
@@ -14,10 +14,13 @@ function InlinePerson({ text, userId, name, size = 18 }: { text: string; userId?
 }
 
 function StepApprovers({ step }: { step: FileApprovalStepView }) {
+  const t = useT();
+  const label = step.targetKind === "manager" ? t("drive.approvals.target.manager")
+    : step.targetKind === "department_head" ? t("drive.approvals.target.departmentHead") : step.targetLabel;
   if (step.resolvedUsers?.length) {
     const showGroupLabel = step.targetKind !== "user" && Boolean(step.targetLabel);
     return <>
-      {showGroupLabel && <span className="dr-approval-step-group"><UserText>{step.targetLabel!}</UserText></span>}
+      {showGroupLabel && <span className="dr-approval-step-group"><UserText>{label}</UserText></span>}
       <span className="dr-approval-step-chips">
         {step.resolvedUsers.map((user) => (
           <PersonChip key={user.id} id={user.id} name={user.name} size={18}/>
@@ -28,7 +31,7 @@ function StepApprovers({ step }: { step: FileApprovalStepView }) {
   if (step.targetKind !== "external" && step.resolvedUserIds?.length) {
     const showGroupLabel = step.targetKind !== "user" && Boolean(step.targetLabel);
     return <>
-      {showGroupLabel && <span className="dr-approval-step-group"><UserText>{step.targetLabel!}</UserText></span>}
+      {showGroupLabel && <span className="dr-approval-step-group"><UserText>{label}</UserText></span>}
       <span className="dr-approval-step-chips">
         {step.resolvedUserIds.map((uid) => (
           <PersonChip
@@ -50,13 +53,14 @@ function StepApprovers({ step }: { step: FileApprovalStepView }) {
 export interface FileApprovalsPanelProps {
   file: WorkspaceFile;
   canEdit: boolean;
+  guest: boolean;
   policy?: DriveApprovalPolicy;
   refreshToken?: number;
   onRequestApproval: () => void;
   onChanged: () => void;
 }
 
-export function FileApprovalsPanel({ file, canEdit, policy, refreshToken, onRequestApproval, onChanged }: FileApprovalsPanelProps) {
+export function FileApprovalsPanel({ file, canEdit, guest, policy, refreshToken, onRequestApproval, onChanged }: FileApprovalsPanelProps) {
   const t = useT();
   const locale = useLocale();
   const [data, setData] = useState<FileVersionsAndApprovals>();
@@ -94,7 +98,11 @@ export function FileApprovalsPanel({ file, canEdit, policy, refreshToken, onRequ
   if (isContainer(file.kind)) return null;
 
   const when = (time?: number) => time ? displayDate(time, locale, { dateStyle: "medium", timeStyle: "short" }) : "—";
-  const canRequest = canEdit && !file.source && (policy?.requestAllowed !== false);
+  const canRequest = !guest && policy?.requestAllowed !== false;
+  const stampText = (stamp: FileVersionApprovalStamp) => t("drive.approvals.stamp", {
+    names: stamp.approverNames.join(", "), date: displayDate(stamp.approvedAt, locale, { dateStyle: "medium" }), version: stamp.versionNumber,
+  });
+  const stamps = new Map(data?.versions.flatMap(version => version.approvals.map(stamp => [stamp.approvalId, stampText(stamp)] as const)));
 
   async function handleUnlock() {
     setBusy(true);
@@ -150,7 +158,12 @@ export function FileApprovalsPanel({ file, canEdit, policy, refreshToken, onRequ
       await refresh();
       onChanged();
     } catch (err) {
-      setError(t(errorText(err)));
+      if (err instanceof CapabilityRefusal && err.code === "conflict") {
+        setError(t("drive.approvals.changed"));
+        await refresh();
+      } else {
+        setError(errorText(err));
+      }
     } finally {
       setBusy(false);
     }
@@ -188,9 +201,9 @@ export function FileApprovalsPanel({ file, canEdit, policy, refreshToken, onRequ
             {t("drive.approvals.lockFile")}
           </button>
         )}
-        {canEdit && !file.source && (
+        {canEdit && !guest && !file.source && (
           <button type="button" className="text-button" disabled={busy || !canRequest}
-            title={!canRequest ? (policy?.requestReason ?? t("drive.approvals.requestDisabled")) : undefined}
+            title={!canRequest ? t("drive.approvals.requestDisabled") : undefined}
             onClick={onRequestApproval}>
             {t("drive.approvals.requestAction")}
           </button>
@@ -218,7 +231,7 @@ export function FileApprovalsPanel({ file, canEdit, policy, refreshToken, onRequ
               />
             </p>
           )}
-          {lock.note && <p><UserText>{lock.note}</UserText></p>}
+          {lock.note && lock.lockReason === "manual" && <p><UserText>{lock.note}</UserText></p>}
         </div>
       </div>
       {canEdit && <div className="dr-approval-unlock-bar">
@@ -254,12 +267,15 @@ export function FileApprovalsPanel({ file, canEdit, policy, refreshToken, onRequ
             />
           </p>
         )}
-        {approval.resetCount > 0 && (
+        {approval.dueAt && approval.status === "pending" && <span className="dr-approval-meta">
+          {t("drive.approvals.due", { date: when(approval.dueAt) })}
+        </span>}
+        {approval.resetCount > 0 && approval.status === "pending" && (
           <p className="dr-approval-reset-note">{t("drive.approvals.resetNotice", { count: String(approval.resetCount), version: String(approval.versionNumber) })}</p>
         )}
         {approval.message && <p className="dr-approval-message"><UserText>{approval.message}</UserText></p>}
         {approval.approvalSummary && (
-          <p className="dr-approval-stamp"><CircleCheck size={14}/><span><UserText>{approval.approvalSummary}</UserText></span></p>
+          <p className="dr-approval-stamp"><CircleCheck size={14}/><span><UserText>{stamps.get(approval.id) ?? approval.approvalSummary}</UserText></span></p>
         )}
         <ol className="dr-approval-steps">
           {approval.steps.map((step) => <li key={step.id} className="dr-approval-step">
@@ -270,7 +286,20 @@ export function FileApprovalsPanel({ file, canEdit, policy, refreshToken, onRequ
             <span className={`dr-approval-decision dr-approval-decision-${step.decision}`}>
               {t(`drive.approvals.step.${step.decision}`)}
             </span>
-            {step.decidedBy && step.targetKind !== "user" && (
+            {step.requireAll && step.resolvedUserIds.length > 1 && <span className="dr-approval-meta">
+              {t("drive.approvals.groupProgress", {
+                approved: step.memberDecisions?.filter(vote => vote.decision === "approved").length ?? 0,
+                total: step.resolvedUserIds.length,
+              })}
+            </span>}
+            {step.requireAll && step.memberDecisions?.map(vote => (
+              <span key={vote.userId} className="dr-approval-step-decider">
+                <PersonChip id={vote.userId} name={vote.name} size={16}/>
+                {t(`drive.approvals.step.${vote.decision}`)}
+                {vote.comment && <UserText>{vote.comment}</UserText>}
+              </span>
+            ))}
+            {!step.requireAll && step.decidedBy && step.targetKind !== "user" && (
               <span className="dr-approval-step-decider">
                 <InlinePerson
                   text={t("drive.approvals.decidedBy", { who: "\u0000" })}
@@ -280,7 +309,7 @@ export function FileApprovalsPanel({ file, canEdit, policy, refreshToken, onRequ
                 />
               </span>
             )}
-            {step.comment && <span className="dr-approval-step-comment">“<UserText>{step.comment}</UserText>”</span>}
+            {!step.requireAll && step.comment && <span className="dr-approval-step-comment">“<UserText>{step.comment}</UserText>”</span>}
           </li>)}
         </ol>
 
@@ -342,7 +371,7 @@ export function FileApprovalsPanel({ file, canEdit, policy, refreshToken, onRequ
             </div>
             {ver.approvals.map((stamp) => (
               <div key={stamp.approvalId} className="dr-approval-stamp">
-                <CircleCheck size={14}/><span><UserText>{stamp.summary}</UserText></span>
+                <CircleCheck size={14}/><span><UserText>{stamps.get(stamp.approvalId)}</UserText></span>
               </div>
             ))}
           </li>;

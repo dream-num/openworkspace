@@ -783,10 +783,10 @@ export function Drive({ app, route, files }: AppPageProps) {
           id: "request-approval",
           label: t("drive.approvals.requestAction"),
           icon: <ShieldCheck size={20}/>,
-          ...(!can(file, "canEdit")
+          ...(!can(file, "canEdit") || principal?.workspace?.role === "guest"
             ? { disabled: true, title: notAllowed }
             : approvalPolicy?.requestAllowed === false
-              ? { disabled: true, title: approvalPolicy.requestReason ?? t("drive.approvals.requestDisabled") }
+              ? { disabled: true, title: t("drive.approvals.requestDisabled") }
               : {}),
           run: () => setApprovalTarget(file),
         },
@@ -1471,7 +1471,8 @@ export function Drive({ app, route, files }: AppPageProps) {
         <FileApprovalsPanel
           key={details.id}
           file={files.find((entry) => entry.id === details.id) ?? details}
-          canEdit={can(details, "canEdit")}
+          canEdit={can(files.find((entry) => entry.id === details.id) ?? details, "canEdit")}
+          guest={principal?.workspace?.role === "guest"}
           policy={approvalPolicy}
           refreshToken={detailsKey}
           onRequestApproval={() => setApprovalTarget(files.find((entry) => entry.id === details.id) ?? details)}

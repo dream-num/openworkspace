@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { capabilityLabel } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
+import { displayDate } from "@open-workspace/client-core/model";
 import { UserText } from "@open-workspace/client-core/text";
 import { CalendarDays, ClipboardList, ExternalLink, FileText, KeyRound, Mail } from "@open-workspace/client-core/ui/icons";
 import type { RequestEventTime, WorkspaceRequest } from "@open-workspace/core/request";
@@ -88,7 +89,10 @@ export function RequestPreview({ request, mail, reviewingMail }: {
   request: WorkspaceRequest; mail?: WorkspaceRequest["input"]; reviewingMail: boolean;
 }) {
   const t = useT();
+  const locale = useLocale();
   const { resource, shown } = request;
+  const fileReview = request.capability === "drive.approval.decide";
+  const due = fileReview && shown?.dueAt ? Date.parse(shown.dueAt) : undefined;
   const action = calendarAction(request);
   const description = request.capability && (!request.description || request.description === request.capability)
     ? capabilityLabel(t, request.capability, { input: request.input }) : request.description;
@@ -96,9 +100,10 @@ export function RequestPreview({ request, mail, reviewingMail }: {
   const calendar = /^calendar\.event\./.test(request.capability ?? "");
   const publication = shown?.site;
   const { icon: Icon, label } = calendar ? { icon: CalendarDays, label: "identity.request.type.calendar" }
+    : fileReview ? { icon: FileText, label: "identity.request.file.review" }
     : publication ? { icon: FileText, label: "identity.request.site.publish" } : previewTypes[request.kind];
   const rows: [string, ReactNode][] = [];
-  if (!mail && resource && !access && resource.id !== shown?.calendar?.id) rows.push([t("identity.request.fact.resource"), <UserText>{resource.name ?? resource.id}</UserText>]);
+  if (!mail && resource && !access && !fileReview && resource.id !== shown?.calendar?.id) rows.push([t("identity.request.fact.resource"), <UserText>{resource.name ?? resource.id}</UserText>]);
   if (!mail && shown?.recipients?.length) rows.push([t("identity.request.fact.recipients"), <UserText>{shown.recipients.join(", ")}</UserText>]);
   if (shown?.guests?.length) rows.push([t("identity.request.fact.guests"), <UserText>{shown.guests.join(", ")}</UserText>]);
   if (shown?.calendar) {
@@ -121,15 +126,18 @@ export function RequestPreview({ request, mail, reviewingMail }: {
     if (publication.inherited) audience.push(t("identity.request.site.inherited"));
     rows.push([t("identity.request.fact.audience"), <UserText>{audience.join(", ") || t("identity.request.site.restricted")}</UserText>]);
   }
-  if (shown?.targetVersion) rows.push([t("identity.request.fact.targetVersion"), <UserText>{shown.targetVersion}</UserText>]);
+  if (shown?.targetVersion) rows.push([t(fileReview ? "identity.request.file.version" : "identity.request.fact.targetVersion"), <UserText>{shown.targetVersion}</UserText>]);
+  if (due !== undefined && Number.isFinite(due)) rows.push([t("identity.request.file.due"), <time dateTime={shown?.dueAt}>
+    {displayDate(due, locale, { dateStyle: "medium", timeStyle: "short" })}
+  </time>]);
   return <section className="rq-preview">
     {mail ? <MailPreview request={request} mail={mail}/> : <div className="rq-preview-heading"><span className="rq-symbol"><Icon size={24}/></span><div>
-      {access && resource?.name ? <><p className="rq-caption">{t("identity.request.type.access")}</p><h2><UserText>{resource.name}</UserText></h2></>
+      {resource && (fileReview || (access && resource.name)) ? <><p className="rq-caption">{t(label)}</p><h2><UserText>{resource.name ?? resource.id}</UserText></h2></>
         : action ? <><p className="rq-caption">{t(label)}</p><h2><UserText>{shown?.calendar?.title || t("identity.request.calendar.untitled")}</UserText></h2></>
         : <h2>{t(label)}</h2>}
-    </div>{access && resource && request.mayDecide && <a className="rq-file-link" href={`/d/${encodeURIComponent(resource.id)}`}>
+    </div>{(access || fileReview) && resource && request.mayDecide && <a className="rq-file-link" href={`/d/${encodeURIComponent(resource.id)}`}>
       {t("identity.request.openFile")}<ExternalLink size={16}/></a>}</div>}
-    {description && !access && !mail && !action && <p><UserText>{description}</UserText></p>}
+    {description && !access && !fileReview && !mail && !action && <p><UserText>{description}</UserText></p>}
     <FactList rows={rows}/>
     {request.message && !request.systemMessage && <section className="rq-prose"><h3>{t("identity.request.message")}</h3><p><UserText>{request.message}</UserText></p></section>}
     {reviewingMail && !mail && <p role="alert">{t("identity.request.mail.unavailable")}</p>}
