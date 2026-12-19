@@ -79,6 +79,7 @@ export interface StoredApprovalRequest {
   status: ApprovalRequestStatus;
   formValues: Record<string, unknown>;
   attachments: ApprovalAttachment[];
+  relatedRequestIds?: string[];
   copyToUserIds: string[];
   currentStepIndex: number;
   resolvedChain: Record<string, unknown>;

@@ -359,6 +359,9 @@ export interface ApprovalRequestRow {
 }
 
 export function approvalRequestFromRow(row: ApprovalRequestRow): StoredApprovalRequest {
+  // Existing entries are files. Linked requests share the JSON array and contain only a request id.
+  const materials = JSON.parse(row.attachments_json) as (ApprovalAttachment | { requestId: string })[];
+  const relatedRequestIds = materials.flatMap(item => "requestId" in item && !("fileId" in item) ? [item.requestId] : []);
   return {
     id: row.id,
     workspaceId: row.workspace_id,
@@ -371,7 +374,8 @@ export function approvalRequestFromRow(row: ApprovalRequestRow): StoredApprovalR
     requesterDepartmentId: row.requester_department_id ?? null,
     status: row.status as ApprovalRequestStatus,
     formValues: JSON.parse(row.form_values_json) as Record<string, unknown>,
-    attachments: JSON.parse(row.attachments_json) as ApprovalAttachment[],
+    attachments: materials.filter(item => "fileId" in item),
+    ...(relatedRequestIds.length ? { relatedRequestIds } : {}),
     copyToUserIds: JSON.parse(row.copy_to_user_ids_json) as string[],
     currentStepIndex: Number(row.current_step_index),
     resolvedChain: JSON.parse(row.resolved_chain_json) as Record<string, unknown>,
@@ -386,7 +390,9 @@ export function approvalRequestValues(r: StoredApprovalRequest) {
   return [
     r.workspaceId, r.id, r.templateId, r.templateVersion, r.subjectKind, r.subjectRefId,
     r.title, r.requesterId, r.requesterDepartmentId, r.status,
-    JSON.stringify(r.formValues), JSON.stringify(r.attachments), JSON.stringify(r.copyToUserIds),
+    JSON.stringify(r.formValues),
+    JSON.stringify([...r.attachments, ...(r.relatedRequestIds ?? []).map(requestId => ({ requestId }))]),
+    JSON.stringify(r.copyToUserIds),
     r.currentStepIndex, JSON.stringify(r.resolvedChain), r.resubmissionCount,
     r.createdAt, r.updatedAt, r.completedAt,
   ];
