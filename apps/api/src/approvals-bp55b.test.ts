@@ -324,6 +324,10 @@ for (const engine of ["sqlite", "postgres"] as const) {
     );
     const bobHub = await ok<{ items: ApprovalHubItem[] }>("approvals.hub.list", { view: "all" }, bob.headers);
     assert.ok(!bobHub.items.some((i) => i.id === req.id));
+    // A guessed id must not turn an inaccessible approval into a reference on another submission.
+    assert.equal((await capability("approvals.request.create", {
+      templateId: expenseTemplate.id, formValues: draftValues, relatedRequestIds: [req.id],
+    }, bob.headers)).status, 404);
 
     // Guest (Gus) MUST be refused (availability: unsupported -> 501, hidden from MCP catalog)!
     const gusHubRes = await capability("approvals.hub.list", { view: "all" }, gus.headers);
@@ -347,6 +351,9 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(returned.status, "returned");
     assert.equal(returned.steps[0].status, "returned");
 
+    assert.equal((await capability("approvals.request.resubmit", {
+      id: req.id, formValues: draftValues, relatedRequestIds: [req.id],
+    }, grace.headers)).status, 400);
     const resubmitted = await ok<ApprovalRequestDetail>("approvals.request.resubmit", {
       id: req.id,
       formValues: {
@@ -600,12 +607,16 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const withdrawReq = await ok<ApprovalRequestDetail>("approvals.request.create", {
       templateId: dupTemplate.id,
       formValues: { title: "Withdrawn Check" },
+      attachments: [{ fileId: doc.id }],
+      relatedRequestIds: [req.id, awayReq.id, req.id],
     }, grace.headers);
     const withdrawn = await ok<ApprovalRequestDetail>("approvals.request.withdraw", {
       id: withdrawReq.id,
       reason: "No longer needed",
     }, grace.headers);
     assert.equal(withdrawn.status, "withdrawn");
+    assert.deepEqual(withdrawn.attachments, [{ fileId: doc.id }]);
+    assert.deepEqual(withdrawn.relatedRequestIds, [req.id, awayReq.id]);
     assert.ok(withdrawn.steps.every(step => step.status !== "active" && step.status !== "waiting"));
 
     // 14. Verify ALL 7 declared approval events exist in the transactional outbox!

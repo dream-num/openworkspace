@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import type { ApprovalStarterTemplate } from "../platform/core/src/approvals.ts";
 import { accountRoutes } from "../platform/core/src/accounts.ts";
 import { CORE, freshServer, makeAdministrator, skipStarterPack } from "./support/first-run";
@@ -28,7 +28,7 @@ async function joinMember(browser: Parameters<Parameters<typeof test>[1]>[0]["br
 
 test("Approvals Hub E2E: publish Discover starter template, live pre-submit route preview, return & resubmit, approve, and zh-CN parity", async ({ browser, page }) => {
   test.setTimeout(180_000);
-  const server = await freshServer(`${CORE},files,drive,office,automation,notifications,approvals`);
+  const server = await freshServer(`${CORE},files,drive,office,automation,notifications,approvals`, "embedded");
   const extraContexts: Awaited<ReturnType<typeof browser.newContext>>[] = [];
   try {
     // 1. Admin Ada sets up workspace and invites Grace (requester) and Linus (manager)
@@ -85,7 +85,7 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     await grace.page.setViewportSize({ width: 1440, height: 900 });
     await grace.page.getByRole("button", { name: "New request" }).first().click();
 
-    const modal = grace.page.getByRole("dialog");
+    const modal = grace.page.getByRole("dialog", { name: "New approval request" });
     await expect(modal.getByRole("heading", { name: "New approval request" })).toBeVisible();
     await modal.getByLabel(/Expense title/).fill("Q4 Customer Visit");
     const lineRow = modal.locator(".ap-line-row").first();
@@ -116,6 +116,59 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     expect(Math.min(...fields)).toBeGreaterThanOrEqual(130);
     await grace.page.setViewportSize({ width: 1440, height: 900 });
 
+    const { templates } = await postCap<{ templates: { id: string; slug: string }[] }>(
+      grace.page, server.origin, "approvals.template.list", { status: "published" },
+    );
+    const templateId = templates.find(item => item.slug === "expense-claim")!.id;
+    const priorIds: string[] = [];
+    for (const title of ["Airfare estimate", "Hotel reservation"]) {
+      const prior = await postCap<{ id: string }>(grace.page, server.origin, "approvals.request.create", {
+        templateId, title, formValues: { title, currency: "USD", items: [{ description: title, category: "Travel", amount: 300 }] },
+      });
+      priorIds.push(prior.id);
+      await postCap(linus.page, server.origin, "approvals.request.decide", { id: prior.id, decision: "approved" });
+    }
+    async function sharedFile(kind: string, name: string) {
+      const created = await grace.page.request.post(server.origin + "/workspace-api/files", {
+        headers: { origin: server.origin }, data: { kind, name, parentId: null },
+      });
+      expect(created.status(), await created.text()).toBe(201);
+      const { id } = await created.json();
+      await postCap(grace.page, server.origin, "drive.access.grant", { id, subject: { kind: "user", id: linus.id }, role: "viewer" });
+      return id as string;
+    }
+    const attachments = [await sharedFile("doc", "Visit itinerary"), await sharedFile("sheet", "Visit expenses")];
+    await postCap(grace.page, server.origin, "office.doc.write", {
+      id: attachments[0], text: "Customer visit itinerary\n\n09:00  Product workshop\n11:30  Customer feedback session\n14:00  Implementation review\n16:30  Next steps and owners",
+    });
+    await postCap(grace.page, server.origin, "office.sheet.write", {
+      id: attachments[1], cell: "A1", rows: [["Item", "Estimate", "Actual"], ["Flight", 4200, 3800], ["Hotel", 300, 280]],
+    });
+    const links = grace.page.getByRole("dialog", { name: "Link approvals" });
+    async function attachAndOpenLinks(dialog: Locator) {
+      await dialog.getByRole("button", { name: "Attach files" }).click();
+      const picker = grace.page.locator(".fp-dialog");
+      await picker.getByRole("searchbox").fill("Visit");
+      await picker.getByRole("option", { name: /Visit itinerary/ }).click();
+      await picker.getByRole("option", { name: /Visit expenses/ }).click();
+      await picker.getByRole("button", { name: "Select", exact: true }).click();
+      await dialog.getByRole("button", { name: "Link approvals" }).click();
+    }
+    await attachAndOpenLinks(modal);
+    await links.getByText("Airfare estimate").click();
+    await links.getByText("Hotel reservation").click();
+    await captureApproval(grace.page, "approval-picker-desktop", links);
+    await grace.page.setViewportSize({ width: 375, height: 812 });
+    await captureApproval(grace.page, "approval-picker-phone", links);
+    await links.getByRole("button", { name: "Add selected (2)" }).click();
+    const materials = modal.locator(".am-materials");
+    await expect(materials.getByRole("link")).toHaveCount(4);
+    await materials.evaluate(node => node.scrollIntoView({ block: "center" }));
+    await captureApproval(grace.page, "approval-materials-phone", materials);
+    await grace.page.setViewportSize({ width: 1440, height: 900 });
+    await materials.evaluate(node => node.scrollIntoView({ block: "center" }));
+    await captureApproval(grace.page, "approval-materials-desktop", materials);
+
     // Pre-submit route preview MUST resolve server-computed total & approver name BEFORE submit!
     await expect(modal).toContainText("Server-computed total: $4,200.00");
     await expect(modal).toContainText("Linus Torvalds");
@@ -145,12 +198,16 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     await expectBeside(queue, pane);
     await expect(queue.locator('[aria-current="page"]')).toContainText("Q4 Customer Visit");
     await expect(linus.page.getByRole("button", { name: "Approve", exact: true })).toHaveCount(1);
+    await expect(pane.locator(".am-materials a")).toHaveCount(4);
+    await expect(pane.getByRole("button", { name: "Secretary summary" })).toBeHidden();
     await captureApproval(linus.page, "approval-detail-desktop", pane);
     await linus.page.setViewportSize({ width: 375, height: 812 });
     await expect(queue).toBeHidden();
+    await expect(pane.getByRole("button", { name: "Secretary summary" })).toBeHidden();
     await captureApproval(linus.page, "approval-detail-phone", pane);
     await pane.getByRole("button", { name: "More actions" }).click();
     await expect(pane.getByRole("button", { name: "Secretary summary" })).toBeVisible();
+    await captureApproval(linus.page, "approval-more-phone", pane);
     await pane.getByRole("button", { name: "Fewer actions" }).click();
     await pane.getByRole("button", { name: "Approval chain" }).click();
     await expect(pane.locator(".ap-detail-grid > aside")).toBeFocused();
@@ -159,6 +216,8 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     const originalReview = await linus.ctx.newPage();
     await originalReview.goto(requestUrl);
     await expect(originalReview.locator(".ap-step-active")).toBeVisible();
+    await pane.getByRole("button", { name: "More actions" }).click();
+    await captureApproval(linus.page, "approval-more-desktop", pane);
     await linus.page.getByRole("button", { name: "Secretary summary" }).click();
     await expect(linus.page.locator(".ap-secretary")).toContainText("4,200");
     await expect(linus.page.locator(".ap-secretary")).toContainText("person's decision");
@@ -186,9 +245,61 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
 
     // 6. Linus reloads and approves the resubmitted request -> status becomes Approved!
     await linus.page.reload();
+    const references = pane.locator(".am-materials");
+    for (const id of priorIds) await expect(references.locator(`a[href="#/approvals/${id}"]`)).toBeVisible();
+    for (const id of attachments) await expect(references.locator(`a[href="#/file/${id}"]`)).toBeVisible();
     await linus.page.getByRole("button", { name: "Approve", exact: true }).click();
     await expect(linus.page.getByText("Approval recorded.")).toBeVisible();
     await expect(linus.page.locator(".ap-pill-status-approved").first()).toBeVisible();
+
+    // Drive keeps its primary version and shows the same supporting documents and restricted links.
+    const report = await sharedFile("sheet", "Travel budget");
+    await postCap(grace.page, server.origin, "office.sheet.write", {
+      id: report, cell: "A1", rows: [["Expense", "Budget", "Actual"], ["Airfare", 4200, 3800], ["Lodging", 300, 280], ["Total", 4500, 4080]],
+    });
+    await grace.page.goto(server.origin + "/#/files");
+    await grace.page.getByRole("button", { name: "Actions for Travel budget" }).click();
+    await grace.page.getByRole("menuitem", { name: "Request approval" }).click();
+    const draft = grace.page.getByRole("dialog", { name: "Request file approval" });
+    await draft.getByLabel("Select person").fill("Linus Torvalds");
+    await draft.getByRole("option", { name: /Linus Torvalds/ }).click();
+    await draft.getByLabel("Message for approvers").fill("Please check the final travel costs against the approved estimates.");
+    await attachAndOpenLinks(draft);
+    await links.getByRole("searchbox").fill("Airfare");
+    await links.getByText("Airfare estimate").click();
+    await links.getByRole("searchbox").fill("Hotel");
+    await links.getByText("Hotel reservation").click();
+    await links.getByRole("button", { name: "Add selected (2)" }).click();
+    await expect(draft.locator(".am-row")).toHaveCount(4);
+    await draft.locator(".am-materials").scrollIntoViewIfNeeded();
+    await captureApproval(grace.page, "drive-materials-desktop", draft.locator("form"));
+    await grace.page.setViewportSize({ width: 375, height: 812 });
+    await draft.locator(".am-materials").evaluate(node => node.scrollIntoView({ block: "center" }));
+    await captureApproval(grace.page, "drive-materials-phone", draft.locator("form"));
+    await draft.getByRole("button", { name: "Send request" }).click();
+    await expect(draft).toBeHidden();
+
+    await linus.page.goto(server.origin + "/#/shared");
+    await linus.page.getByRole("button", { name: "Actions for Travel budget" }).click();
+    await linus.page.getByRole("menuitem", { name: "Version history & approvals" }).click();
+    const review = linus.page.locator(".dr-review");
+    const comment = review.getByLabel("Approval comment");
+    await expect(review.getByRole("cell", { name: "4080" })).toBeVisible();
+    await expect(review.locator(".am-materials a")).toHaveCount(2);
+    await comment.fill("Checked the itinerary and receipts");
+    await captureApproval(linus.page, "drive-combined-desktop", review);
+    await review.getByRole("button", { name: "Visit itinerary" }).click();
+    await expect(review.getByText(/Product workshop/)).toBeVisible();
+    await captureApproval(linus.page, "drive-attachment-desktop", review);
+    await linus.page.setViewportSize({ width: 375, height: 812 });
+    await captureApproval(linus.page, "drive-attachment-phone", review);
+    await review.getByRole("button", { name: "Back to main file" }).click();
+    await expect(review.getByRole("cell", { name: "4080" })).toBeVisible();
+    await review.getByRole("button", { name: "Approvals & version history" }).click();
+    await expect(comment).toHaveValue("Checked the itinerary and receipts");
+    await captureApproval(linus.page, "drive-combined-phone", review);
+    await review.getByRole("button", { name: "Approve", exact: true }).click();
+    await expect(review.getByRole("button", { name: "Approve", exact: true })).toHaveCount(0);
 
     // Recreate the mixed-language snapshot written by older Chinese starter packs.
     const { starters } = await postCap<{ starters: ApprovalStarterTemplate[] }>(page, server.origin, "approvals.template.starters");
@@ -248,10 +359,16 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     const designer = page.locator(".ap-designer");
     await designer.getByRole("button", { name: "审批流程", exact: true }).click();
     await expect(designer.locator('[data-section="chain"]')).toBeFocused();
+    const nav = designer.locator(".ap-designer-nav");
+    const bar = page.locator(".ph-bar");
+    await expect.poll(async () => (await nav.boundingBox())!.y).toBeGreaterThanOrEqual((await bar.boundingBox())!.height - 1);
     await captureApproval(page, "approval-designer-desktop", designer);
     await page.setViewportSize({ width: 375, height: 812 });
     await designer.getByRole("button", { name: "基本信息", exact: true }).click();
     await expect(designer.locator('[data-section="basics"]')).toBeFocused();
+    await expect.poll(async () => (await nav.boundingBox())!.y).toBeGreaterThanOrEqual((await bar.boundingBox())!.height - 1);
+    const navBox = (await nav.boundingBox())!;
+    expect((await designer.locator('[data-section="basics"]').boundingBox())!.y).toBeGreaterThanOrEqual(navBox.y + navBox.height - 1);
     await expect(designer.locator(".ap-designer-actions")).toBeInViewport();
     await captureApproval(page, "approval-designer-phone", designer);
     await page.setViewportSize({ width: 1440, height: 900 });

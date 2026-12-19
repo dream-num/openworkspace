@@ -77,6 +77,8 @@ test("BP55-AT-01: sequential Sheet approval, reset on edit, auto-lock, audited u
     const info = adaDialog.locator("#dr-review-info");
     const reviews = adaDialog.locator("#dr-review-approvals");
     await expectBeside(info, reviews);
+    await expect(info.getByRole("cell", { name: "Cloud", exact: true })).toBeVisible();
+    await expect(info.getByRole("cell", { name: "500", exact: true })).toBeVisible();
     const snapshot = reviews.getByRole("link", { name: "Version 1", exact: true });
     await expect(snapshot).toHaveAttribute("href", /viewSnapshot=1&docVersion=1&revision=/);
     await expect(snapshot).toHaveAttribute("target", "_blank");
@@ -92,6 +94,7 @@ test("BP55-AT-01: sequential Sheet approval, reset on edit, auto-lock, audited u
     await adaDialog.getByRole("button", { name: "File information" }).click();
     await expect(info).toBeVisible();
     await expect(reviews).toBeHidden();
+    await expect(info.getByRole("cell", { name: "Cloud", exact: true })).toBeVisible();
     await captureApproval(ada, "drive-info-phone", info);
     await approvalTab.click();
     await expect(comment).toHaveValue("First pass looks good");
@@ -110,6 +113,7 @@ test("BP55-AT-01: sequential Sheet approval, reset on edit, auto-lock, audited u
     const hedyResetDialog = hedy.getByRole("dialog");
     await expect(hedyResetDialog.getByText(/Reset 1 time\(s\) after edits — now reviewing version 2/)).toBeVisible();
     await expect(hedyResetDialog.locator(".dr-approval-decision-pending")).toHaveCount(2);
+    await expect(hedyResetDialog.getByRole("cell", { name: "650", exact: true })).toBeVisible();
     await hedyResetDialog.getByRole("button", { name: "Close" }).click();
 
     // Step 5: Ada re-approves Version 2, then Grace approves Version 2 -> completes & locks automatically!
@@ -183,6 +187,7 @@ test("Drive checks access before sending and the inbox cannot approve an unseen 
   const [owner, reviewer] = pages;
   const name = `Travel review ${Date.now()}`;
   const id = await make(owner, "sheet", name);
+  const supporting: string[] = [];
   try {
     const revise = (amount: number) => call(owner, "office.sheet.write", { id, cell: "A1", rows: [["Travel", amount]] });
     await revise(1200);
@@ -232,12 +237,20 @@ test("Drive checks access before sending and the inbox cannot approve an unseen 
 
     // A fresh request with a review deadline must also work from the phone link.
     const dueAt = Date.now() + 7 * 86_400_000;
+    supporting.push(await make(owner, "doc", "Travel policy"));
+    supporting.push(await make(owner, "sheet", "Private forecast"));
+    await call(owner, "drive.access.grant", {
+      id: supporting[0], subject: { kind: "user", id: await sessionUserId(reviewer) }, role: "viewer",
+    });
     const next = await call<{ steps: { requestId: string }[] }>(owner, "drive.approval.request", {
-      fileId: id, approvers: [{ kind: "user", userId: await sessionUserId(reviewer) }], dueAt,
+      fileId: id, approvers: [{ kind: "user", userId: await sessionUserId(reviewer) }], dueAt, attachmentIds: supporting,
     });
     await visit(reviewer, `#/requests/${next.steps[0].requestId}`);
     const review = reviewer.locator(".rq-review");
     await expectBeside(review.locator(".rq-paper"), review.locator(".rq-decision"));
+    await expect(review.getByRole("link", { name: "Travel policy" })).toBeVisible();
+    await expect(review).toContainText("Restricted or unavailable file");
+    await expect(review).not.toContainText("Private forecast");
     await captureApproval(reviewer, "drive-link-desktop", review);
     await reviewer.setViewportSize({ width: 375, height: 812 });
     await expect(review).toHaveCSS("display", "block");
@@ -251,7 +264,7 @@ test("Drive checks access before sending and the inbox cannot approve an unseen 
     expect(approved.lock.locked).toBe(true);
   } finally {
     await call(owner, "drive.file.unlock", { id }).catch(() => undefined);
-    await remove(owner, id).catch(() => undefined);
+    await remove(owner, id, ...supporting).catch(() => undefined);
     await closeAccounts(pages);
   }
 });
