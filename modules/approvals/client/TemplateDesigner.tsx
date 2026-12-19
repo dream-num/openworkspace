@@ -45,7 +45,9 @@ const designerSections = ["basics", "fields", "chain", "specialCases", "reportin
 function DesignerWorkspace({ hasVersions, children }: { hasVersions: boolean; children: ReactNode }) {
   const t = useT();
   const editor = useRef<HTMLDivElement>(null);
+  const [current, setCurrent] = useState<typeof designerSections[number]>("basics");
   function jumpTo(section: typeof designerSections[number]) {
+    setCurrent(section);
     // Hash links would leave the editor and lose the draft.
     const target = editor.current?.querySelector<HTMLElement>(`[data-section="${section}"]`);
     target?.focus({ preventScroll: true });
@@ -56,7 +58,11 @@ function DesignerWorkspace({ hasVersions, children }: { hasVersions: boolean; ch
     <div className="ap-designer">
       <nav className="ap-designer-nav" aria-label={t("approvals.templates.heading")}>
         {designerSections.map((section) => (section !== "versions" || hasVersions) && (
-          <button type="button" key={section} onClick={() => jumpTo(section)}>
+          <button type="button" key={section} aria-current={current === section ? "location" : undefined}
+            onClick={event => {
+              event.currentTarget.scrollIntoView({ inline: "nearest", block: "nearest" });
+              jumpTo(section);
+            }}>
             {t(`approvals.designer.nav.${section}`)}
           </button>
         ))}
