@@ -175,11 +175,7 @@ export function FormFieldsInput({
           </div>
           {rows.length === 0 && <p className="ap-muted">{t("approvals.form.noLineItems")}</p>}
           {rows.map((row, idx) => (
-            <div
-              key={idx}
-              className="ap-line-row"
-              style={{ gridTemplateColumns: `repeat(${Math.max(1, columns.length)}, minmax(0, 1fr)) auto` }}
-            >
+            <div key={idx} className="ap-line-row">
               {columns.map((col) => {
                 const isNum = col.type === "number" || col.type === "currency";
                 const CellInput = col.type === "date" ? DateField : "input";

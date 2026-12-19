@@ -22,6 +22,8 @@ The `organization_head` step resolves active business heads from the directory a
 - Strict record-level read visibility registered with `modules/authorization`
 - Approval Center gathering template approvals, Drive file approvals, Flow decisions, Drive access requests, and AP3/agent confirmations
 
+The Approval Center and Studio send the displayed `actionableStepId` as `stepId` when deciding a template or file approval. For files they also pass `fileVersionNumber` as `expectedVersion`. A stale card refreshes so the reviewer can inspect the new version or round before deciding. A file's review deadline is separate from the expiry of its phone link.
+
 ## Offers to others
 
 - `APPROVAL_CARD_ACTIONS` (`platform/server-core/src/approvals.ts`): hydrates live approval Chat cards and validates Approve/Decline card clicks

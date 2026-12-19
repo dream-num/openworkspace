@@ -1,3 +1,4 @@
+import { CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import { displayMoney } from "@open-workspace/client-core/localization";
 import { displayDate } from "@open-workspace/client-core/model";
@@ -79,42 +80,63 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
     void load();
   }, [id]);
 
+  const activeStep = detail?.steps.find(step => step.status === "active");
+
+  async function decisionFailed(cause: unknown) {
+    if (cause instanceof CapabilityRefusal && (cause.code === "conflict" || cause.code === "forbidden")) {
+      setSummary(null);
+      setReturnOpen(false);
+      setAddApproverOpen(false);
+      setAddApproverPick(null);
+      setDecisionComment("");
+      setReturnComment("");
+      await load();
+      onChanged();
+      setError(t("approvals.notice.changed"));
+    } else {
+      setError(errorText(cause));
+    }
+  }
+
   async function decide(decision: "approved" | "declined") {
-    if (!detail) return;
+    if (!detail || !activeStep) return;
     setBusy(true);
     setError("");
     setNotice("");
     try {
       const updated = await approvalsApi.decideRequest({
         id: detail.id,
+        stepId: activeStep.id,
         decision,
         ...(decisionComment.trim() ? { comment: decisionComment.trim() } : {}),
       });
       setDetail(updated);
+      setSummary(null);
       setDecisionComment("");
       setNotice(decision === "approved" ? t("approvals.notice.approved") : t("approvals.notice.declined"));
       onChanged();
     } catch (cause) {
-      setError(errorText(cause));
+      await decisionFailed(cause);
     } finally {
       setBusy(false);
     }
   }
 
   async function submitReturn() {
-    if (!detail || !returnComment.trim()) return;
+    if (!detail || !activeStep || !returnComment.trim()) return;
     setBusy(true);
     setError("");
     setNotice("");
     try {
-      const updated = await approvalsApi.returnRequest({ id: detail.id, comment: returnComment.trim() });
+      const updated = await approvalsApi.returnRequest({ id: detail.id, stepId: activeStep.id, comment: returnComment.trim() });
       setDetail(updated);
+      setSummary(null);
       setReturnComment("");
       setReturnOpen(false);
       setNotice(t("approvals.notice.returned"));
       onChanged();
     } catch (cause) {
-      setError(errorText(cause));
+      await decisionFailed(cause);
     } finally {
       setBusy(false);
     }
@@ -133,6 +155,7 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
         ...(resubmitNote.trim() ? { note: resubmitNote.trim() } : {}),
       });
       setDetail(updated);
+      setSummary(null);
       setResubmitOpen(false);
       setResubmitNote("");
       setNotice(t("approvals.notice.resubmitted"));
@@ -152,6 +175,7 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
     try {
       const updated = await approvalsApi.withdrawRequest({ id: detail.id });
       setDetail(updated);
+      setSummary(null);
       setNotice(t("approvals.notice.withdrawn"));
       onChanged();
     } catch (cause) {
@@ -174,6 +198,7 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
         ...(addApproverLabel.trim() ? { label: addApproverLabel.trim() } : {}),
       });
       setDetail(updated);
+      setSummary(null);
       setAddApproverPick(null);
       setAddApproverLabel("");
       setAddApproverOpen(false);
@@ -249,7 +274,7 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
       const cols = field.lineItemColumns ?? field.columns ?? [];
       if (rows.length > 0 && cols.length > 0) {
         return (
-          <table className="ap-table">
+          <div className="ap-table-scroll"><table className="ap-table">
             <thead>
               <tr>
                 {cols.map((col) => (
@@ -266,7 +291,7 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         );
       }
     }
@@ -647,11 +672,12 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
                   type="text"
                   style={{ flex: 1, height: 36, padding: "0 10px", borderRadius: 8, border: "1px solid var(--ow-color-outline)" }}
                   value={commentText}
+                  aria-label={t("approvals.detail.commentPlaceholder")}
                   placeholder={t("approvals.detail.commentPlaceholder")}
                   disabled={busy}
                   onChange={(e) => setCommentText(e.target.value)}
                   onKeyDown={(e) => {
-                    if (e.key === "Enter" && commentText.trim()) void postComment();
+                    if (e.key === "Enter" && !e.nativeEvent.isComposing && commentText.trim()) void postComment();
                   }}
                 />
                 <button type="button" className="ap-primary ap-btn-inline" disabled={busy || !commentText.trim()} onClick={postComment}>

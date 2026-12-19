@@ -1419,8 +1419,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     return starterText(slug, `node.${id}`, step.label, context.localization?.uiLocale);
   }
 
-  function assignedNow(request: StoredApprovalRequest, steps: StoredApprovalStep[], actorId: string) {
-    const active = steps.find(step => step.status === "active");
+  function assignedNow(request: StoredApprovalRequest, active: StoredApprovalStep | undefined, actorId: string) {
     return Boolean(request.status === "pending" && active && active.assignedUserIds.includes(actorId)
       && actorId !== request.requesterId && !active.decisions.some(d => d.userId === actorId && d.decision === "approved"));
   }
@@ -1430,7 +1429,8 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     if (resource.type !== APPROVAL_REQUEST_RESOURCE) return false;
     const request = await repository.getRequest(workspace, resource.id);
     if (!request) return false;
-    return assignedNow(request, await repository.listSteps(workspace, request.id), delegate);
+    const steps = await repository.listSteps(workspace, request.id);
+    return assignedNow(request, steps.find(step => step.status === "active"), delegate);
   });
 
   async function buildRequestDetail(
@@ -1461,7 +1461,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
         : undefined;
 
     const actorId = context.actor.id;
-    const isAssignedNow = assignedNow(request, steps, actorId);
+    const isAssignedNow = assignedNow(request, steps.find(step => step.status === "active"), actorId);
     const isTemplateAdmin = Boolean(template?.templateAdminIds.includes(actorId));
     const isRequester = request.requesterId === actorId;
 
@@ -1473,7 +1473,8 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
         stepOrder: s.stepOrder,
         label: displayStep(context, request, s, template?.slug),
         mode: s.mode,
-        status: s.status,
+        // Retain the stored assignment for history and visibility, but don't show closed work as actionable.
+        status: request.status !== "pending" && (s.status === "active" || s.status === "waiting") ? "skipped" : s.status,
         targetSpec: s.targetSpec,
         assignedUsers: s.assignedUserIds.map((uid) => {
           const meta = metaByUser.get(uid);
@@ -2195,7 +2196,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     const activeStep = input.stepId
       ? steps.find((s) => s.id === input.stepId && s.status === "active")
       : steps.find((s) => s.status === "active");
-    if (!activeStep || !activeStep.assignedUserIds.includes(context.actor.id)) {
+    if (!activeStep || !assignedNow(request, activeStep, context.actor.id)) {
       throw new WorkspaceError("forbidden", await message(context, "approvals.error.returnDenied"));
     }
 
@@ -2569,7 +2570,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     }
     const activeStep = steps.find((s) => s.status === "active");
     const t = await approvalMessages(context);
-    const isActiveApprover = Boolean(activeStep?.assignedUserIds.includes(context.actor.id));
+    const isActiveApprover = assignedNow(request, activeStep, context.actor.id);
     const isTemplateAdmin = Boolean(template?.templateAdminIds.includes(context.actor.id));
     if (!isActiveApprover && !isTemplateAdmin) {
       throw new WorkspaceError("forbidden", await message(context, "approvals.error.addDenied"));
@@ -2606,6 +2607,8 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
 
     const at = now();
     const position = input.position ?? "current_step";
+    const participants = await peopleMap(context.workspace, [context.actor.id, input.userId]);
+    const actor = participants.get(context.actor.id)?.name ?? context.actor.name;
     let stepToNotify: StoredApprovalStep | undefined;
     let insertedAfterStep: StoredApprovalStep | undefined;
     let notifyOnlyUsers: string[] | undefined;
@@ -2619,7 +2622,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
           ...activeStep,
           assignedUserIds: [...activeStep.assignedUserIds, input.userId],
           assignedMeta: [...activeStep.assignedMeta, { userId: input.userId }],
-          notes: [...activeStep.notes, t("approvals.record.added", { user: input.userId, actor: context.actor.id })],
+          notes: [...activeStep.notes, t("approvals.record.added", { user: nameOf(participants, input.userId), actor })],
         };
         stepToNotify = updatedStep;
         notifyOnlyUsers = [input.userId];
@@ -2648,7 +2651,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
           escalatedAt: null,
           decisions: [],
           ap3RequestId: null,
-          notes: [t("approvals.record.inserted", { actor: context.actor.id })],
+          notes: [t("approvals.record.inserted", { actor })],
         };
         insertedAfterStep = inserted;
         if (!activeStep) stepToNotify = inserted;
@@ -2925,13 +2928,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
         if (!audience) continue;
 
         const activeStep = steps.find((s) => s.status === "active");
-        const awaitingMe = Boolean(
-          req.status === "pending" &&
-            activeStep &&
-            activeStep.assignedUserIds.includes(actorId) &&
-            actorId !== req.requesterId &&
-            !activeStep.decisions.some((d) => d.userId === actorId && d.decision === "approved"),
-        );
+        const awaitingMe = assignedNow(req, activeStep, actorId);
         const decidedByMe = steps.some((s) => s.decisions.some((d) => d.userId === actorId));
         const sentByMe = req.requesterId === actorId;
         const copiedToMe = req.copyToUserIds.includes(actorId);
@@ -2961,10 +2958,11 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
           requester: { id: req.requesterId, name: nameOf(people, req.requesterId) },
           ...(req.templateId ? { templateId: req.templateId } : {}),
           ...(templateName ? { templateName } : {}),
-          ...(activeStep ? { currentStepLabel: displayStep(context, req, activeStep, tmpl?.slug) } : {}),
+          ...(req.status === "pending" && activeStep ? { currentStepLabel: displayStep(context, req, activeStep, tmpl?.slug) } : {}),
           ...(amount !== undefined ? { amount } : {}),
           ...(currency ? { currency } : {}),
           summary: summaryTextOf(req, templateName),
+          ...(awaitingMe && activeStep ? { actionableStepId: activeStep.id } : {}),
           canDecide: awaitingMe && !agentCall(context),
           canReturn: awaitingMe && !agentCall(context),
           canWithdraw: sentByMe && (req.status === "pending" || req.status === "returned"),
@@ -2995,6 +2993,8 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
         if (filter.dateFrom !== undefined && fa.createdAt < filter.dateFrom) continue;
         if (filter.dateTo !== undefined && fa.createdAt > filter.dateTo) continue;
         if (filter.personId && fa.requestedBy !== filter.personId && !fa.steps.some((s) => s.resolvedUserIds.includes(filter.personId!))) continue;
+        const actionableStepId = fa.actionableStepIds?.[0];
+        const requestId = actionableStepId ? fa.steps.find(step => step.id === actionableStepId)?.requestId : fa.requestId;
         items.push({
           id: `file:${fa.id}`,
           kind: "file",
@@ -3006,7 +3006,8 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
           canDecide: Boolean(fa.canDecide) && !agentCall(context),
           canReturn: false,
           canWithdraw: Boolean(fa.canCancel),
-          ...(fa.requestId ? { ap3RequestId: fa.requestId } : {}),
+          ...(actionableStepId ? { actionableStepId } : {}),
+          ...(requestId ? { ap3RequestId: requestId } : {}),
           fileId: fa.fileId,
           fileVersionNumber: fa.versionNumber,
           ...(fa.dueAt ? { dueAt: fa.dueAt } : {}),

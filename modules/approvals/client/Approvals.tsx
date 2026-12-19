@@ -1,6 +1,6 @@
-import { capabilityText } from "@open-workspace/client-core/capabilities";
+import { CapabilityRefusal, capabilityText } from "@open-workspace/client-core/capabilities";
 import { displayMoney } from "@open-workspace/client-core/localization";
-import { displayDate } from "@open-workspace/client-core/model";
+import { activityCalendar, displayDate } from "@open-workspace/client-core/model";
 import { useEffect, useState } from "react";
 import { useSession } from "@open-workspace/client-core/account";
 import type { AppPageProps, EmbeddedPageProps } from "@open-workspace/client-core/apps";
@@ -76,6 +76,7 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState("");
   const [error, setError] = useState("");
+  const [decisionError, setDecisionError] = useState("");
   const [notice, setNotice] = useState("");
   const [refreshTick, setRefreshTick] = useState(0);
 
@@ -124,8 +125,9 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
     let live = true;
     setLoading(true);
     setError("");
-    const parsedFrom = dateFrom ? Date.parse(`${dateFrom}T00:00:00Z`) : undefined;
-    const parsedTo = dateTo ? Date.parse(`${dateTo}T23:59:59Z`) : undefined;
+    const days = activityCalendar();
+    const from = days.bounds(dateFrom);
+    const to = days.bounds(dateTo);
     approvalsApi
       .listHub({
         view,
@@ -133,8 +135,8 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
         ...(stateFilter ? { state: stateFilter } : {}),
         ...(templateFilter ? { templateId: templateFilter } : {}),
         ...(personFilter ? { personId: personFilter.id } : {}),
-        ...(parsedFrom && !Number.isNaN(parsedFrom) ? { dateFrom: parsedFrom } : {}),
-        ...(parsedTo && !Number.isNaN(parsedTo) ? { dateTo: parsedTo } : {}),
+        ...(from ? { dateFrom: from.start } : {}),
+        ...(to ? { dateTo: to.end - 1 } : {}),
       })
       .then((res) => {
         if (live) {
@@ -144,6 +146,7 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
       })
       .catch((cause) => {
         if (live) {
+          setItems([]);
           setError(errorText(cause));
           setLoading(false);
         }
@@ -154,14 +157,19 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
   }, [embedded, view, kindFilter, stateFilter, templateFilter, personFilter, dateFrom, dateTo, isTemplatesRoute, detailId, refreshTick]);
 
   async function quickDecide(item: ApprovalHubItem, decision: "approved" | "declined") {
+    if (busyId) return;
     setBusyId(item.id);
-    setError("");
+    setDecisionError("");
     setNotice("");
     try {
       if (item.kind === "template") {
-        await approvalsApi.decideRequest({ id: item.id, decision });
+        if (!item.actionableStepId) return refreshAll();
+        await approvalsApi.decideRequest({ id: item.id, decision, stepId: item.actionableStepId });
       } else if (item.kind === "file") {
-        await approvalsApi.decideFileApproval({ id: item.subjectRefId, decision });
+        if (!item.actionableStepId || item.fileVersionNumber === undefined) return refreshAll();
+        await approvalsApi.decideFileApproval({
+          id: item.subjectRefId, decision, stepId: item.actionableStepId, expectedVersion: item.fileVersionNumber,
+        });
       } else if (item.kind === "flow") {
         await approvalsApi.decideFlowApproval({ id: item.subjectRefId, decision });
       } else {
@@ -173,7 +181,13 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
       setNotice(decision === "approved" ? t("approvals.notice.approved") : t("approvals.notice.declined"));
       refreshAll();
     } catch (cause) {
-      setError(errorText(cause));
+      if ((item.kind === "file" || item.kind === "template") && cause instanceof CapabilityRefusal &&
+          (cause.code === "conflict" || cause.code === "forbidden")) {
+        setDecisionError(t("approvals.notice.changed"));
+        refreshAll();
+      } else {
+        setDecisionError(errorText(cause));
+      }
     } finally {
       setBusyId("");
     }
@@ -181,6 +195,7 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
 
   function openHubView(nextView: ApprovalHubView) {
     setView(nextView);
+    setDecisionError("");
     setNotice("");
     setError("");
     if (isTemplatesRoute || detailId) go(`#${base}`);
@@ -301,6 +316,7 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
         <main className={embedded ? "ap-panel ap-inbox" : "ap-panel"}>
           {detailId ? (
             <RequestDetail
+              key={detailId}
               id={detailId}
               onBack={() => go(`#${base}`)}
               onChanged={refreshAll}
@@ -332,7 +348,11 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
               <div className="ap-filters">
                 <label>
                   <span className={embedded ? "sr-only" : undefined}>{t("approvals.filter.kind")}</span>
-                  <SelectControl value={kindFilter} onChange={(e) => setKindFilter(e.target.value as ApprovalSubjectKind | "")}>
+                  <SelectControl value={kindFilter} onChange={(e) => {
+                    const kind = e.target.value as ApprovalSubjectKind | "";
+                    setKindFilter(kind);
+                    if (kind && kind !== "template") setTemplateFilter("");
+                  }}>
                     <option value="">{t("approvals.filter.all")}</option>
                     {approvalSubjectKinds.map((k) => (
                       <option key={k} value={k}>
@@ -357,7 +377,7 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
 
                   <label>
                     <span>{t("approvals.filter.template")}</span>
-                    <SelectControl value={templateFilter} onChange={(e) => setTemplateFilter(e.target.value)}>
+                    <SelectControl value={templateFilter} disabled={Boolean(kindFilter && kindFilter !== "template")} onChange={(e) => setTemplateFilter(e.target.value)}>
                       <option value="">{t("approvals.filter.all")}</option>
                       {templates.map((tpl) => (
                         <option key={tpl.id} value={tpl.id}>
@@ -369,12 +389,12 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
 
                   <label>
                     <span>{t("approvals.filter.from")}</span>
-                    <DateField value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} />
+                    <DateField max={dateTo} value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} />
                   </label>
 
                   <label>
                     <span>{t("approvals.filter.to")}</span>
-                    <DateField value={dateTo} onChange={(e) => setDateTo(e.target.value)} />
+                    <DateField min={dateFrom} value={dateTo} onChange={(e) => setDateTo(e.target.value)} />
                   </label>
 
                   <div className="ap-filter-person">
@@ -400,17 +420,28 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
                       />
                     )}
                   </div>
+                  {(kindFilter || stateFilter || templateFilter || personFilter || dateFrom || dateTo) && (
+                    <button type="button" onClick={() => {
+                      setKindFilter("");
+                      setStateFilter("");
+                      setTemplateFilter("");
+                      setDateFrom("");
+                      setDateTo("");
+                      setPersonFilter(null);
+                    }}>{t("approvals.filter.clear")}</button>
+                  )}
                 </>}
               </div>
 
+              {decisionError && <p role="alert" className="ap-error">{decisionError}</p>}
               {error && (
                 <p role="alert" className="ap-error">
                   {error}
                 </p>
               )}
-              {notice && <p className="ap-notice">{notice}</p>}
+              {notice && <p className="ap-notice" role="status">{notice}</p>}
 
-              {loading ? (
+              {error ? null : loading ? (
                 <p className="ap-muted">{t("approvals.loading")}</p>
               ) : items.length === 0 ? (
                 <div className="ap-empty">
@@ -449,7 +480,7 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
                               <button
                                 type="button"
                                 className="ap-primary ap-btn-inline"
-                                disabled={busyId === item.id}
+                                disabled={Boolean(busyId)}
                                 onClick={() => quickDecide(item, "approved")}
                               >
                                 <Check size={16} />
@@ -458,7 +489,7 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
                               <button
                                 type="button"
                                 className="ap-danger ap-btn-inline"
-                                disabled={busyId === item.id}
+                                disabled={Boolean(busyId)}
                                 onClick={() => quickDecide(item, "declined")}
                               >
                                 <X size={16} />
@@ -480,6 +511,8 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
 
                       <div className="ap-card-meta">
                         <span>{t("approvals.detail.requester", { name: item.requester.name })}</span>
+                        {item.fileVersionNumber !== undefined && <strong>{t("approvals.fileVersion", { version: item.fileVersionNumber })}</strong>}
+                        {item.dueAt && item.status === "pending" && <span>{t("approvals.due", { date: formatTime(item.dueAt, locale) })}</span>}
                         {item.templateName && <span>{item.templateName}</span>}
                         {item.currentStepLabel && <span>{item.currentStepLabel}</span>}
                         {item.amount !== undefined && (

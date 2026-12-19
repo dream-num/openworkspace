@@ -58,7 +58,9 @@
 
 .ap-filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 18px; padding: 12px 14px; border-radius: var(--ow-radius-16); background: var(--ow-color-surface-tonal); }
 .ap-filters label, .ap-filters .ap-filter-person { display: grid; gap: 4px; font-size: var(--ow-font-size-12); color: var(--ow-color-on-surface-variant); }
-.ap-filters .ap-filter-person { min-width: 220px; }
+.ap-filters .ap-filter-person { min-width: min(280px, 100%); }
+.ap-filters > *, .ap-filters select, .ap-filters input { min-width: 0; max-width: 100%; }
+.ap-filters > button { min-height: var(--ow-control-height-36); }
 .ap-filters select, .ap-filters input, .ap-field select, .ap-field input:not([type="checkbox"]):not([type="radio"]), .ap-field textarea {
   height: var(--ow-control-height-36); padding: 0 10px; border: 1px solid var(--ow-color-outline);
   border-radius: var(--ow-radius-8); background: var(--ow-color-surface); color: var(--ow-color-on-surface);
@@ -68,6 +70,9 @@
 .ap-field textarea { height: auto; padding: 8px 10px; min-height: 76px; resize: vertical; }
 
 .ap-list { display: grid; gap: 10px; }
+.ap-card, .ap-section-box, .ap-form, .ap-field, .ap-designer-section, .ap-detail-grid > * { min-width: 0; overflow-wrap: anywhere; }
+.ap-card-actions button { min-height: var(--ow-control-height-40); }
+.ap-card-title svg { flex: none; }
 .ap-card {
   display: grid; gap: 8px; padding: 14px 16px; border-radius: var(--ow-radius-16);
   border: 1px solid var(--ow-color-outline-variant); background: var(--ow-color-surface);
@@ -105,6 +110,7 @@
 .ap-dl dt { font-size: var(--ow-font-size-12); color: var(--ow-color-on-surface-variant); }
 .ap-dl dd { margin: 2px 0 0; font-size: var(--ow-font-size-14); overflow-wrap: anywhere; }
 
+.ap-table-scroll { overflow-x: auto; }
 .ap-table { width: 100%; border-collapse: collapse; font-size: var(--ow-font-size-13); }
 .ap-table th, .ap-table td { text-align: start; padding: 8px 10px; border-bottom: 1px solid var(--ow-color-outline-variant); }
 .ap-table th { color: var(--ow-color-on-surface-variant); font-weight: var(--ow-font-weight-medium); }
@@ -128,20 +134,32 @@
 .ap-secretary ul { margin: 0; padding-inline-start: 18px; font-size: var(--ow-font-size-13); }
 
 .ap-modal {
-  width: min(820px, calc(100vw - 24px)); max-height: 90dvh; overflow: auto;
+  width: min(820px, calc(100vw - 24px)); max-height: 90dvh; overflow: auto; scroll-padding-bottom: 80px;
   border: 0; border-radius: var(--ow-radius-28); padding: 24px;
   color: var(--ow-color-on-surface); background: var(--ow-color-surface);
   box-shadow: var(--ow-elevation-dialog); box-sizing: border-box;
 }
 .ap-modal::backdrop { background: var(--ow-color-scrim); }
 .ap-modal .ap-modal-grid > .ap-form { gap: 9px; }
+.ap-modal .pp-field, .ap-filter-person .pp-field, .ap-panel .ap-field .pp-field { min-width: 0; }
+.ap-modal .pp-popup, .ap-filter-person .pp-popup, .ap-panel .ap-field .pp-popup { width: 100%; max-height: min(280px, 35dvh); }
+.ap-modal-grid .ap-copy-to .pp-popup { top: auto; bottom: calc(100% + 4px); }
+.ap-field > .ap-pill, .ap-filter-person > .ap-pill { justify-self: start; }
 .ap-modal-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(240px, 0.95fr); gap: 20px; align-items: start; }
 .ap-form { display: grid; gap: 12px; }
 .ap-field { display: grid; gap: 5px; font-size: var(--ow-font-size-13); color: var(--ow-color-on-surface-variant); }
 .ap-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .ap-row > * { min-width: 0; }
 .ap-check { display: inline-flex; align-items: center; gap: 6px; font-size: var(--ow-font-size-13); color: var(--ow-color-on-surface); }
-.ap-modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--ow-color-outline-variant); }
+.ap-modal-footer {
+  position: sticky; bottom: -24px; display: flex; justify-content: flex-end; gap: 10px;
+  margin-block: 18px -16px; padding-block: 12px 16px; border-top: 1px solid var(--ow-color-outline-variant);
+  background: var(--ow-color-surface);
+}
+.ap-modal-footer button { min-height: var(--ow-control-height-40); }
+@media (min-width: 861px) {
+  .ap-modal-grid > aside { position: sticky; top: 0; max-height: calc(90dvh - 128px); overflow: auto; }
+}
 .ap-modal .ap-panel-head h2 { margin: 0; }
 .ap-modal .ap-icon-btn { display: inline-grid; place-items: center; width: 36px; height: var(--ow-control-height-36); padding: 0; border-radius: var(--ow-radius-circle); color: var(--ow-color-on-surface-variant); }
 
@@ -149,7 +167,11 @@
 .ap-starter { padding: 16px; border-radius: var(--ow-radius-16); border: 1px solid var(--ow-color-outline-variant); display: grid; gap: 12px; align-content: space-between; }
 .ap-starter button { padding: 7px 14px; font-size: var(--ow-font-size-13); }
 .ap-designer-section { display: grid; gap: 10px; padding: 14px; border-radius: var(--ow-radius-16); border: 1px solid var(--ow-color-outline-variant); }
-.ap-line-row { display: grid; gap: 8px; align-items: center; padding: 8px; border-radius: var(--ow-radius-8); background: var(--ow-color-surface-tonal); }
+.ap-line-row {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(144px, 100%), 1fr));
+  gap: 10px; align-items: end; padding: 12px; border-radius: var(--ow-radius-12); background: var(--ow-color-surface-tonal);
+}
+.ap-line-row > button { grid-column: -2; justify-self: end; display: grid; place-items: center; min-height: var(--ow-control-height-36); }
 .ap-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
 
 @media (max-width: 860px) {
@@ -159,7 +181,12 @@
   .ap-nav-divider, .ap-nav button:not(.ap-create) svg { display: none; }
   .ap-layout:has(.ap-panel > .ap-filters) .ap-nav .ap-create { display: none; }
   .ap-nav .ap-create { margin: 0; height: var(--ow-control-height-40); }
-  .ap-detail-grid, .ap-modal-grid { grid-template-columns: 1fr; }
+  .ap-detail-grid, .ap-modal-grid { grid-template-columns: minmax(0, 1fr); }
+  .ap-modal { padding: 16px; }
+  .ap-modal-footer { bottom: -16px; }
+  .ap-card-actions button { min-height: var(--ow-control-height-44); }
+  .ap-panel .ap-section-box { padding: 12px; }
+  .ap-filters .ap-filter-person { width: 100%; }
 }
 
 .ap-inbox .ap-panel-head a { color: var(--ow-color-primary); font-size: var(--ow-font-size-14); }

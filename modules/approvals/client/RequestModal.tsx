@@ -58,8 +58,9 @@ export function RequestModal(props: RequestModalProps | ApprovalFormProps) {
   const titleId = useId();
   const onBehalfTemplate = t("approvals.onBehalfOf", { name: "\u0000" });
   const published = templates.filter((item) => item.status === "published");
-  const [templateId, setTemplateId] = useState(initialTemplateId || published[0]?.id || "");
-  const template = published.find((item) => item.id === templateId);
+  const [selectedTemplateId, setTemplateId] = useState(initialTemplateId);
+  const template = published.find(item => item.id === selectedTemplateId) ?? published[0];
+  const templateId = template?.id ?? "";
 
   const locale = useLocale();
   const schema = useMemo(() => template && starterSchema(template.slug, template.formSchema, locale), [template, locale]);
@@ -182,12 +183,13 @@ export function RequestModal(props: RequestModalProps | ApprovalFormProps) {
 
             {schema && host?.supplement?.({ schema, values: formValues, onChange: setFormValues, disabled: busy })}
 
-            <div className="ap-field">
+            <div className="ap-field ap-copy-to">
               <span>{t("approvals.new.copyTo")}</span>
               <PeoplePicker
                 label={t("approvals.new.copyTo")}
                 placeholder={t("approvals.new.copyToPlaceholder")}
                 kinds={["person"]}
+                disabled={busy}
                 exclude={copyTo.map((p) => p.id)}
                 onPick={(entry) => setCopyTo((prev) => (prev.some((p) => p.id === entry.id) ? prev : [...prev, { id: entry.id, name: entry.name }]))}
               />

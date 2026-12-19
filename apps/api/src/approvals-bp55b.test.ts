@@ -295,7 +295,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
     // Active Step 1 approver (Linus) can read and sees it in awaiting_me
     assert.equal((await capability("approvals.request.get", { id: req.id }, linus.headers)).status, 200);
     const linusAwaiting = await ok<{ items: ApprovalHubItem[] }>("approvals.hub.list", { view: "awaiting_me" }, linus.headers);
-    assert.ok(linusAwaiting.items.some((i) => i.id === req.id));
+    assert.equal(linusAwaiting.items.find((i) => i.id === req.id)?.actionableStepId, req.steps[0].id);
     // Copy-to recipient (Eve) can read and sees it in copied_to_me
     assert.equal((await capability("approvals.request.get", { id: req.id }, eve.headers)).status, 200);
     const eveCopied = await ok<{ items: ApprovalHubItem[] }>("approvals.hub.list", { view: "copied_to_me" }, eve.headers);
@@ -527,10 +527,10 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
     // 12. Unified Approvals Hub + MCP parity: combine Template request + Drive file approval (BP55a)!
     const doc = await ok<{ id: string }>("office.document.create", { name: "Board Deck", kind: "doc" }, grace.headers);
-    await ok("drive.approval.request", {
+    const fileReview = await ok<{ steps: { id: string; requestId?: string }[] }>("drive.approval.request", {
       fileId: doc.id,
-      mode: "sequential",
-      approvers: [{ kind: "user", userId: linus.id }],
+      mode: "parallel",
+      approvers: [{ kind: "user", userId: carol.id }, { kind: "user", userId: linus.id }],
       message: "Please sign off on Board Deck",
     }, grace.headers);
 
@@ -541,6 +541,9 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const hubFileOnly = await ok<{ items: ApprovalHubItem[] }>("approvals.hub.list", { view: "awaiting_me", kind: "file" }, linus.headers);
     assert.equal(hubFileOnly.items.length, 1);
     assert.equal(hubFileOnly.items[0].fileId, doc.id);
+    assert.equal(hubFileOnly.items[0].actionableStepId, fileReview.steps[1].id);
+    assert.ok(fileReview.steps[1].requestId);
+    assert.equal(hubFileOnly.items[0].ap3RequestId, fileReview.steps[1].requestId);
 
     // Verify MCP parity (same hub & tools reachable over MCP)
     const mcpHub = await mcp("tools/call", { name: "approvals_hub_list", arguments: { view: "all" } }, linus.headers);
@@ -603,6 +606,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
       reason: "No longer needed",
     }, grace.headers);
     assert.equal(withdrawn.status, "withdrawn");
+    assert.ok(withdrawn.steps.every(step => step.status !== "active" && step.status !== "waiting"));
 
     // 14. Verify ALL 7 declared approval events exist in the transactional outbox!
     const publishedTypes = new Set(await outboxTypes());
@@ -1122,6 +1126,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
     // Dynamically add Frank to current_step -> Frank MUST receive his own live AP3 request id!
     await ok("approvals.approver.add", { id: allReq.id, userId: frank.id, position: "current_step" }, linus.headers);
     const frankAllView = await ok<ApprovalRequestDetail>("approvals.request.get", { id: allReq.id }, frank.headers);
+    assert.match(frankAllView.steps[0].notes?.join(" ") ?? "", /Frank Extra.*Linus Torvalds/);
     const frankAp3 = frankAllView.steps[0].ap3RequestId!;
     assert.ok(frankAp3 && frankAp3 !== linusAp3 && frankAp3 !== carolAp3, "dynamically added approver MUST receive a fresh AP3 request id");
 
@@ -1129,6 +1134,14 @@ for (const engine of ["sqlite", "postgres"] as const) {
     await ok("workspace.request.decide", { id: linusAp3, decision: "approve", reason: "Linus via phone" }, linus.headers);
     const midAll = await ok<ApprovalRequestDetail>("approvals.request.get", { id: allReq.id }, grace.headers);
     assert.equal(midAll.status, "pending", "step remains active until all co-approvers decide");
+    const secondVote = await capability("approvals.request.return", {
+      id: allReq.id, stepId: midAll.steps[0].id, comment: "Already approved this step",
+    }, linus.headers);
+    assert.equal(secondVote.status, 403);
+    const afterVoting = await capability("approvals.approver.add", {
+      id: allReq.id, userId: frank.id, position: "after_current",
+    }, linus.headers);
+    assert.equal(afterVoting.status, 403);
     await ok("workspace.request.decide", { id: carolAp3, decision: "approve", reason: "Carol via phone" }, carol.headers);
     await ok("workspace.request.decide", { id: frankAp3, decision: "approve", reason: "Frank via phone" }, frank.headers);
     const doneAll = await ok<ApprovalRequestDetail>("approvals.request.get", { id: allReq.id }, grace.headers);

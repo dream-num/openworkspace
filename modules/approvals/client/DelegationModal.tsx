@@ -6,6 +6,7 @@ import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { PeoplePicker } from "@open-workspace/client-core/people/PeoplePicker";
 import { errorText, Modal } from "@open-workspace/client-core/shell";
 import { X } from "@open-workspace/client-core/ui/icons";
+import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import type {
   ApprovalAgentDelegationView,
@@ -34,7 +35,8 @@ export function DelegationModal({ templates, onClose }: DelegationModalProps) {
 
   const [agentDelegations, setAgentDelegations] = useState<ApprovalAgentDelegationView[]>([]);
   const published = templates.filter((item) => item.status === "published");
-  const [agentTemplateId, setAgentTemplateId] = useState(published[0]?.id ?? "");
+  const [selectedId, setAgentTemplateId] = useState("");
+  const agentTemplateId = published.find(item => item.id === selectedId)?.id ?? published[0]?.id ?? "";
   const [allowApprove, setAllowApprove] = useState(true);
   const [allowDecline, setAllowDecline] = useState(false);
   const [maxAmount, setMaxAmount] = useState("1000");
@@ -105,6 +107,7 @@ export function DelegationModal({ templates, onClose }: DelegationModalProps) {
       await approvalsApi.setAwayDelegate({ active: false });
       setAway(null);
       setDelegatePick(null);
+      setReason("");
       setNotice(t("approvals.delegation.cleared"));
     } catch (cause) {
       setError(errorText(cause));
@@ -193,11 +196,11 @@ export function DelegationModal({ templates, onClose }: DelegationModalProps) {
           <div className="ap-row">
             <label className="ap-field" style={{ flex: 1 }}>
               <span>{t("approvals.delegation.startDate")}</span>
-              <DateField value={startDate} onChange={(e) => setStartDate(e.target.value)} disabled={busy} />
+              <DateField required max={endDate} value={startDate} onChange={(e) => setStartDate(e.target.value)} disabled={busy} />
             </label>
             <label className="ap-field" style={{ flex: 1 }}>
               <span>{t("approvals.delegation.endDate")}</span>
-              <DateField value={endDate} onChange={(e) => setEndDate(e.target.value)} disabled={busy} />
+              <DateField required min={startDate} value={endDate} onChange={(e) => setEndDate(e.target.value)} disabled={busy} />
             </label>
           </div>
           <label className="ap-field">
@@ -211,7 +214,7 @@ export function DelegationModal({ templates, onClose }: DelegationModalProps) {
             />
           </label>
           <div className="ap-row">
-            <button type="button" className="ap-primary" disabled={busy || !delegatePick} onClick={saveAway}>
+            <button type="button" className="ap-primary" disabled={busy || !delegatePick || !startDate || !endDate || endDate < startDate} onClick={saveAway}>
               {t("approvals.action.save")}
             </button>
             {away && (
@@ -238,25 +241,25 @@ export function DelegationModal({ templates, onClose }: DelegationModalProps) {
               </label>
               <div className="ap-row">
                 <label className="ap-check">
-                  <input type="checkbox" checked={allowApprove} onChange={(e) => setAllowApprove(e.target.checked)} />
+                  <Checkbox checked={allowApprove} onChange={(e) => setAllowApprove(e.target.checked)} />
                   <span>{t("approvals.delegation.allowApprove")}</span>
                 </label>
                 <label className="ap-check">
-                  <input type="checkbox" checked={allowDecline} onChange={(e) => setAllowDecline(e.target.checked)} />
+                  <Checkbox checked={allowDecline} onChange={(e) => setAllowDecline(e.target.checked)} />
                   <span>{t("approvals.delegation.allowDecline")}</span>
                 </label>
               </div>
               <div className="ap-row">
                 <label className="ap-field" style={{ flex: 1 }}>
                   <span>{t("approvals.delegation.maxAmount")}</span>
-                  <input type="number" value={maxAmount} onChange={(e) => setMaxAmount(e.target.value)} disabled={busy} />
+                  <input type="number" min={0} step="any" value={maxAmount} onChange={(e) => setMaxAmount(e.target.value)} disabled={busy} />
                 </label>
                 <label className="ap-field" style={{ width: 110 }}>
                   <span>{t("approvals.delegation.currency")}</span>
                   <input type="text" value={currency} onChange={(e) => setCurrency(e.target.value)} disabled={busy} />
                 </label>
               </div>
-              <button type="button" className="ap-primary" disabled={busy || !agentTemplateId} onClick={grantAgent}>
+              <button type="button" className="ap-primary" disabled={busy || !agentTemplateId || (!allowApprove && !allowDecline) || Number(maxAmount) < 0} onClick={grantAgent}>
                 {t("approvals.delegation.grant")}
               </button>
             </div>

@@ -114,7 +114,7 @@ export const approvalsApi = {
     callCapability<{ requestId: string; remindedUserIds: string[]; stepId: string }>("approvals.request.remind", input),
 
   // External Hub Item Decisions (Drive file, Flow decision, AP3 access/agent)
-  decideFileApproval: (input: { id: string; decision: "approved" | "declined"; comment?: string }) =>
+  decideFileApproval: (input: { id: string; decision: "approved" | "declined"; stepId: string; expectedVersion: number }) =>
     callCapability<unknown>("drive.approval.decide", input),
 
   decideFlowApproval: (input: { id: string; decision: "approved" | "declined"; note?: string }) =>

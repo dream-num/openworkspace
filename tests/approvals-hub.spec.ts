@@ -81,6 +81,12 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     await lineRow.getByLabel("Category").fill("Travel");
     await lineRow.getByLabel("Amount").fill("4200");
 
+    await grace.page.setViewportSize({ width: 375, height: 812 });
+    const fields = await lineRow.locator("label").evaluateAll(labels => labels.map(label => label.getBoundingClientRect().width));
+    expect(fields).toHaveLength(4);
+    expect(Math.min(...fields)).toBeGreaterThanOrEqual(130);
+    await grace.page.setViewportSize({ width: 1440, height: 900 });
+
     // Pre-submit route preview MUST resolve server-computed total & approver name BEFORE submit!
     await expect(modal).toContainText("Server-computed total: $4,200.00");
     await expect(modal).toContainText("Linus Torvalds");
@@ -97,6 +103,9 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     await linus.page.getByRole("link", { name: "Q4 Customer Visit" }).click();
     await expect(linus.page.getByRole("heading", { name: "Q4 Customer Visit" })).toBeVisible();
 
+    const originalReview = await linus.ctx.newPage();
+    await originalReview.goto(requestUrl);
+    await expect(originalReview.locator(".ap-step-active")).toBeVisible();
     await linus.page.getByRole("button", { name: "Secretary summary" }).click();
     await expect(linus.page.locator(".ap-secretary")).toContainText("4,200");
     await expect(linus.page.locator(".ap-secretary")).toContainText("person's decision");
@@ -115,6 +124,12 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     await grace.page.getByRole("button", { name: "Resubmit request" }).click();
     await expect(grace.page.getByText("Request revised and resubmitted.")).toBeVisible();
     await expect(grace.page.getByText("Revision #1")).toBeVisible();
+
+    // An open copy of the original must not sign off on a different amount after resubmission.
+    await originalReview.getByRole("button", { name: "Approve", exact: true }).click();
+    await expect(originalReview.getByRole("alert")).toContainText("Review the latest details");
+    await expect(originalReview.getByText("Revision #1")).toBeVisible();
+    await originalReview.close();
 
     // 6. Linus reloads and approves the resubmitted request -> status becomes Approved!
     await linus.page.reload();
