@@ -6,9 +6,9 @@ import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/c
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayDate, isContainer, type WorkspaceFile } from "@open-workspace/client-core/model";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
-import { errorText } from "@open-workspace/client-core/shell";
+import { ConfirmAction, errorText } from "@open-workspace/client-core/shell";
 import { UserText } from "@open-workspace/client-core/text";
-import { Check, CircleCheck, History, Lock, ShieldCheck } from "@open-workspace/client-core/ui/icons";
+import { Check, CircleCheck, History, Lock, ShieldCheck, X } from "@open-workspace/client-core/ui/icons";
 
 function versionHref(fileId: string, version: FileVersionEntry) {
   const params = new URLSearchParams({
@@ -67,7 +67,8 @@ export interface FileApprovalsPanelProps {
   onVersionConflict?: () => void;
   catalog?: WorkspaceFile[];
   previewFileId?: string;
-  onPreview?: (file: WorkspaceFile) => void;
+  onPreview?: (file: WorkspaceFile, files: WorkspaceFile[]) => void;
+  onMaterials?: (ids: string[]) => void;
   file: WorkspaceFile;
   canEdit: boolean;
   guest: boolean;
@@ -77,7 +78,7 @@ export interface FileApprovalsPanelProps {
   onChanged: () => void;
 }
 
-export function FileApprovalsPanel({ file, catalog, previewFileId, onPreview, onVersionConflict, canEdit, guest, policy, refreshToken, onRequestApproval, onChanged }: FileApprovalsPanelProps) {
+export function FileApprovalsPanel({ file, catalog, previewFileId, onMaterials, onPreview, onVersionConflict, canEdit, guest, policy, refreshToken, onRequestApproval, onChanged }: FileApprovalsPanelProps) {
   const t = useT();
   const locale = useLocale();
   const [data, setData] = useState<FileVersionsAndApprovals>();
@@ -86,6 +87,7 @@ export function FileApprovalsPanel({ file, catalog, previewFileId, onPreview, on
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
   const [unlockReason, setUnlockReason] = useState("");
+  const [confirm, setConfirm] = useState<{ approval: FileApprovalView; decision: "approved" | "declined" }>();
   const [comments, setComments] = useState<Record<string, string>>({});
   const feedback = useRef<HTMLParagraphElement>(null);
   const seqRef = useRef(0);
@@ -117,6 +119,8 @@ export function FileApprovalsPanel({ file, catalog, previewFileId, onPreview, on
 
   useEffect(() => { void refresh(); }, [refresh, refreshToken]);
 
+  const NextApproval = appById("approvals")?.approvalNext;
+  const [decidedId, setDecidedId] = useState("");
   const Materials = appById("approvals")?.approvalMaterials;
   const references = useMemo(() => {
     const result = new Map<string, ReturnType<typeof approvalReferences>>();
@@ -144,6 +148,11 @@ export function FileApprovalsPanel({ file, catalog, previewFileId, onPreview, on
     };
     return [...(data?.approvals ?? [])].sort((a, b) => priority(a) - priority(b));
   }, [data]);
+  useEffect(() => {
+    if (!data || !onMaterials) return;
+    const current = approvals.find(approval => approval.status === "pending");
+    onMaterials(current ? references.get(current.id)?.attachmentIds ?? [] : []);
+  }, [approvals, data, references, onMaterials]);
   const snapshots = useMemo(() => new Map(
     data?.versions.map(version => [version.id, versionHref(file.id, version)] as const)
   ), [data, file.id]);
@@ -207,6 +216,7 @@ export function FileApprovalsPanel({ file, catalog, previewFileId, onPreview, on
         ...(expectedVersion !== undefined ? { expectedVersion } : {}),
       });
       setComments((prev) => ({ ...prev, [approvalId]: "" }));
+      setDecidedId(approvalId);
       setStatus(t(decision === "approved" ? "drive.approvals.approvedNotice" : "drive.approvals.declinedNotice"));
       await refresh();
       onChanged();
@@ -246,7 +256,28 @@ export function FileApprovalsPanel({ file, catalog, previewFileId, onPreview, on
       ? t("drive.approvals.lockReason.pending")
       : t("drive.approvals.lockReason.manual");
 
-  return <section className="dr-approvals-panel" aria-label={t("drive.approvals.heading")}>
+  const primary = approvals.find(approval => approval.canDecide);
+  function decisionBar(approval: FileApprovalView) {
+    return <div className="dr-approval-decide-bar">
+      <strong><UserText>{file.name}</UserText> · {t("drive.approvals.versionTag", { version: String(approval.versionNumber) })}</strong>
+      <input type="text" aria-label={t("drive.approvals.comment")} placeholder={t("drive.approvals.commentPlaceholder")}
+        value={comments[approval.id] ?? ""} onChange={(e) => setComments((prev) => ({ ...prev, [approval.id]: e.target.value }))}/>
+      <div className="dr-approval-decide-buttons">
+        <button type="button" className="text-button" disabled={busy}
+          onClick={() => setConfirm({ approval, decision: "declined" })}>
+          <X size={14}/>{t("drive.approvals.decline")}
+        </button>
+        <button type="button" className="primary" disabled={busy}
+          onClick={() => setConfirm({ approval, decision: "approved" })}>
+          <Check size={14}/>{t("drive.approvals.approve")}
+        </button>
+      </div>
+    </div>;
+  }
+
+  return <>
+    <div className="dr-review-scroll">
+    <section className="dr-approvals-panel" aria-label={t("drive.approvals.heading")}>
     <div className="dr-approvals-head">
       <h3><ShieldCheck size={16}/>{t("drive.approvals.heading")}</h3>
       <div className="dr-approvals-head-actions">
@@ -268,6 +299,7 @@ export function FileApprovalsPanel({ file, catalog, previewFileId, onPreview, on
     {error ? <p ref={feedback} className="dr-labels-error" role="alert">{error}</p>
       : status && <p ref={feedback} className="dr-labels-status" role="status">{status}</p>}
 
+    {status && decidedId && NextApproval && <Suspense fallback={null}><NextApproval excludeId={decidedId}/></Suspense>}
     {loading && <p className="dr-labels-empty">{t("drive.approvals.loading")}</p>}
 
     {lock?.locked && <div className="dr-approval-lock-banner" role="status">
@@ -372,21 +404,7 @@ export function FileApprovalsPanel({ file, catalog, previewFileId, onPreview, on
           </li>)}
         </ol>
 
-        {approval.canDecide && <div className="dr-approval-decide-bar">
-          <input type="text" aria-label={t("drive.approvals.comment")} placeholder={t("drive.approvals.commentPlaceholder")}
-            value={comments[approval.id] ?? ""} onChange={(e) => setComments((prev) => ({ ...prev, [approval.id]: e.target.value }))}/>
-          <div className="dr-approval-decide-buttons">
-            <button type="button" className="text-button" disabled={busy}
-              onClick={() => void handleDecide(approval.id, "declined", approval.actionableStepIds?.[0], approval.versionNumber)}>
-              {t("drive.approvals.decline")}
-            </button>
-            <button type="button" className="primary" disabled={busy}
-              onClick={() => void handleDecide(approval.id, "approved", approval.actionableStepIds?.[0], approval.versionNumber)}>
-              <Check size={14}/>{t("drive.approvals.approve")}
-            </button>
-          </div>
-        </div>}
-
+        {approval.canDecide && approval !== primary && decisionBar(approval)}
         {approval.canCancel && approval.status === "pending" && <div className="dr-approval-cancel-bar">
           <button type="button" className="text-button" disabled={busy} onClick={() => void handleCancel(approval.id)}>
             {t("drive.approvals.cancelRequest")}
@@ -395,8 +413,8 @@ export function FileApprovalsPanel({ file, catalog, previewFileId, onPreview, on
       </li>)}
     </ul>}
 
-    {data && data.versions.length > 0 && <div className="dr-versions-section">
-      <h4><History size={16}/>{t("drive.approvals.versionHistory")}</h4>
+    {data && data.versions.length > 0 && <details className="dr-versions-section">
+      <summary><History size={16}/> {t("drive.approvals.versionHistory")} ({data.versions.length})</summary>
       <ul className="dr-versions-list">
         {data.versions.map((ver) => {
           const displayNote = ver.note
@@ -428,6 +446,20 @@ export function FileApprovalsPanel({ file, catalog, previewFileId, onPreview, on
           </li>;
         })}
       </ul>
-    </div>}
-  </section>;
+    </details>}
+    </section>
+    </div>
+    {primary && <footer className="dr-review-footer">{decisionBar(primary)}</footer>}
+    {confirm && <ConfirmAction
+      title={t(confirm.decision === "approved" ? "drive.review.approveTitle" : "drive.review.declineTitle")}
+      action={t(confirm.decision === "approved" ? "drive.review.confirmApprove" : "drive.review.confirmDecline")}
+      onClose={() => setConfirm(undefined)} onConfirm={() => {
+        const { approval, decision } = confirm;
+        setConfirm(undefined);
+        void handleDecide(approval.id, decision, approval.actionableStepIds?.[0], approval.versionNumber);
+      }}>
+      <p><UserText>{file.name}</UserText> · {t("drive.approvals.versionTag", { version: String(confirm.approval.versionNumber) })}</p>
+      {comments[confirm.approval.id] && <p><UserText>{comments[confirm.approval.id]}</UserText></p>}
+    </ConfirmAction>}
+  </>;
 }

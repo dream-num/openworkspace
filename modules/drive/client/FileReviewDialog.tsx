@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from "react";
-import { ReviewPreview } from "./ReviewPreview";
+import ReviewFiles, { ReviewDeck } from "./ReviewFiles";
 import { FileFacts } from "@open-workspace/client-core/FileDetails";
 import { useT } from "@open-workspace/client-core/i18n";
 import type { WorkspaceFile } from "@open-workspace/client-core/model";
@@ -25,16 +25,26 @@ export default function FileReviewDialog({ files, mark, ownerLabel, initialRevie
   const [review, setReview] = useState(initialReview);
   const [revision, setRevision] = useState(0);
   const [attachmentId, setAttachmentId] = useState<string>();
-  const attachment = files.find(item => item.id === attachmentId && !item.protected && !item.trashedAt);
-  const preview = attachment ?? file;
+  const [expanded, setExpanded] = useState<string>();
+  const [materials, setMaterials] = useState<string[]>([]);
+  const previewFiles = [file, ...materials.flatMap(id => {
+    const item = files.find(candidate => candidate.id === id);
+    return item && item.id !== file.id && !item.protected && !item.trashedAt && !item.source ? [item] : [];
+  })];
+  const preview = previewFiles.find(item => item.id === attachmentId) ?? file;
   const info = useRef<HTMLElement>(null);
-  function showPreview(item?: WorkspaceFile) {
-    setAttachmentId(item?.id);
+  function select(item: WorkspaceFile) {
+    setAttachmentId(item.id !== file.id ? item.id : undefined);
+    info.current?.scrollTo({ top: 0 });
+  }
+  function showPreview(item: WorkspaceFile, attachments: WorkspaceFile[]) {
+    setMaterials(attachments.map(entry => entry.id));
+    if (window.matchMedia("(max-width: 820px)").matches) {
+      setExpanded(item.id);
+      return;
+    }
+    select(item);
     setReview(false);
-    requestAnimationFrame(() => {
-      info.current?.scrollTo({ top: 0 });
-      info.current?.focus({ preventScroll: true });
-    });
   }
   return <Modal className="dr-details dr-review" labelledBy="dr-review-title" onClose={onClose}>
     <header className="dr-review-head">
@@ -52,28 +62,23 @@ export default function FileReviewDialog({ files, mark, ownerLabel, initialRevie
         {file.protected ? (
           <div className="dr-review-protected"><Lock size={20}/>{t("drive.protected")}</div>
         ) : (
-          <div className="dr-review-preview">
-            <div className="dr-review-source" aria-live="polite">
-              <span>{t(attachment ? "drive.review.attachment" : "drive.review.current")}</span>
-              <strong title={preview.name}><UserText>{preview.name}</UserText></strong>
-            </div>
-            <div className="dr-review-canvas"><ReviewPreview key={preview.id + ":" + preview.savedAt + ":" + revision} file={preview}/></div>
-            <div className="dr-review-caption">
-              {attachment && <button type="button" className="text-button" onClick={() => showPreview()}>
-                <ArrowLeft size={16} aria-hidden/>{t("drive.review.back")}
-              </button>}
-              <a href={filePath(preview)} target="_blank" rel="noopener noreferrer">{t("drive.openInNewTab")}<ExternalLink size={16}/></a>
-            </div>
-          </div>
+          <ReviewDeck files={previewFiles} current={preview} mainId={file.id} revision={revision} onSelect={select}
+            onExpand={() => setExpanded(preview.id)}/>
         )}
-        <h3>{attachment ? <UserText>{file.name}</UserText> : t("drive.fileInformation")}</h3>
-        <FileFacts file={file} files={files} ownerLabel={ownerLabel} rootLabel={file.shared ? t("drive.page.shared") : undefined}/>
-        {children}
+        {preview !== file && <button type="button" className="text-button dr-review-back" onClick={() => select(file)}>
+          <ArrowLeft size={16} aria-hidden/>{t("drive.review.back")}
+        </button>}
+        <details className="dr-review-facts">
+          <summary>{t("drive.fileInformation")}</summary>
+          <FileFacts file={file} files={files} ownerLabel={ownerLabel} rootLabel={file.shared ? t("drive.page.shared") : undefined}/>
+          {children}
+        </details>
       </section>
       <div className="dr-review-approvals" id="dr-review-approvals">
-        <FileApprovalsPanel {...panel} catalog={files} previewFileId={attachment?.id} onPreview={file.protected ? undefined : showPreview}
-          onVersionConflict={() => { setAttachmentId(undefined); setRevision(value => value + 1); }}/>
+        <FileApprovalsPanel {...panel} catalog={files} previewFileId={preview.id} onMaterials={setMaterials} onPreview={file.protected ? undefined : showPreview}
+          onVersionConflict={() => { setAttachmentId(undefined); setExpanded(undefined); setRevision(value => value + 1); }}/>
       </div>
     </div>
+    {expanded && <ReviewFiles files={previewFiles} initialId={expanded} mainId={file.id} onClose={() => setExpanded(undefined)}/>}
   </Modal>;
 }
