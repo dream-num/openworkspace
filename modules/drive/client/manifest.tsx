@@ -44,6 +44,8 @@ export const drive: AppManifest = {
   color: "#1a73e8",
   icon: HardDrive,
   Page: Drive,
+  fileReview: lazy(() => import("./ReviewFiles")),
+  downloadArchive: async files => (await import("./download")).downloadArchive(files),
   home: true,
   resourceLinks: [driveResourceLinks],
   startPage: true,

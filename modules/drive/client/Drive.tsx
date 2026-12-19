@@ -25,7 +25,7 @@ import type { CreationPolicy, LabelDefinition } from "@open-workspace/core/docum
 import { driveApprovalEvents, type DriveApprovalPolicy } from "@open-workspace/core/drive-approvals";
 import { isPdfFile, type SharedDriveStorageStatus } from "@open-workspace/core/drive-ai";
 import { emptyFileQuery, fileTypeOf, formatFileQuery, hasFileFilters, matchesFileQuery, nameWordsOf, type FileQuery } from "@open-workspace/core/file-query";
-import { portableSnapshot } from "@open-workspace/core/files";
+import { downloadEntry } from "./download";
 import type { KnowledgeSearchPage } from "@open-workspace/core/knowledge";
 import { driveStorageSummaryCapability, formatStorageBytes, type PersonalStorageSummary } from "@open-workspace/core/storage-quota";
 import { CONTEXT_MAX_RESOURCES, FILE_RESOURCE } from "@open-workspace/core/surface";
@@ -42,7 +42,7 @@ import { byName, nameFilter } from "@open-workspace/client-core/names";
 import { arrangeNavigation, NAVIGATION_SEPARATOR, navigationGroups, type NavigationEntry } from "@open-workspace/client-core/navigation";
 import { composing, limited, limitedInput, NAME_LENGTH, UserText } from "@open-workspace/client-core/text";
 import { appPath, download, errorText, FileDialog, filePath, ProductIcon, ShareDialog, type Action, NewMark } from "@open-workspace/client-core/shell";
-import { createFile, deleteFile, duplicateFile, filesChanged, filesPlace, markFreshFile, readContent, sharingHere, updateFile } from "@open-workspace/client-core/storage";
+import { createFile, deleteFile, duplicateFile, filesChanged, filesPlace, markFreshFile, sharingHere, updateFile } from "@open-workspace/client-core/storage";
 import { convertsOnUpload, editorsFor, uploadIcon, uploadTone, viewerFor } from "@open-workspace/client-core/uploads";
 import { editUpload } from "./edit-upload";
 import { RESUMABLE_ABOVE } from "@open-workspace/drive-contracts/uploads";
@@ -639,12 +639,9 @@ export function Drive({ app, route, files }: AppPageProps) {
   }
   function save(file: WorkspaceFile) {
     return perform(async () => {
-      const content = await readContent(file.id);
-      if (content instanceof Blob) download(content, file.importName ?? file.name);
-      else if (content === undefined) throw new Error(t("drive.thisFileHasNoSavedContent"));
-      // An editor file leaves Drive as its Univer snapshot, the format File › Download offers in the editor.
-      else download(new Blob([portableSnapshot(file.kind, file.name, content)],
-        { type: "application/json" }), `${file.name}.univer.json`);
+      const entry = await downloadEntry(file);
+      if (!entry) throw new Error(t("drive.thisFileHasNoSavedContent"));
+      download(entry.blob, entry.name);
     });
   }
   function moveToTrash(targets: WorkspaceFile[]) {

@@ -1,9 +1,11 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
-import type { WorkspaceFile } from "@open-workspace/client-core/model";
+import { can, type WorkspaceFile } from "@open-workspace/client-core/model";
 import { download } from "@open-workspace/client-core/shell";
 import { readUpload } from "@open-workspace/client-core/storage";
+import { ChevronLeft, ChevronRight } from "@open-workspace/client-core/ui/icons";
+import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { UserText } from "@open-workspace/client-core/text";
 import { editorsFor, isOfficePreviewable, viewerFor } from "@open-workspace/client-core/uploads";
 
@@ -12,12 +14,14 @@ const ignoreSnapshot = () => {};
 
 interface Sheet {
   sheet: string;
-  sheets: { name: string }[];
+  sheets: { name: string; rows: number; columns: number }[];
+  headers?: string[];
   values: unknown[][];
 }
 
 interface SmartTable {
   table: string;
+  total: number;
   tables: { name: string }[];
   fields: { name: string }[];
   records: { values: Record<string, unknown> }[];
@@ -27,21 +31,42 @@ interface Presentation {
   slides: { id: string; number: number; elements: { text?: string }[] }[];
 }
 
-function SheetGrid({ sheet, select }: { sheet: Sheet; select: (name: string) => void }) {
-  let rows = 6, columns = 3;
-  sheet.values.forEach((row, i) => row.forEach((value, j) => {
-    if (value == null || value === "") return;
-    rows = Math.max(rows, i + 1);
-    columns = Math.max(columns, j + 1);
-  }));
-  const letters = Array.from({ length: columns }, (_, i) => String.fromCharCode(65 + i));
+const rowPage = 60;
+const columnPage = 24;
+
+function letter(index: number): string {
+  return (index < 26 ? "" : letter(Math.floor(index / 26) - 1)) + String.fromCharCode(65 + index % 26);
+}
+
+function SheetGrid({ sheet, select, row, column, move }: {
+  sheet: Sheet; select: (name: string) => void; row: number; column: number; move: (row: number, column: number) => void;
+}) {
+  const t = useT();
+  const size = sheet.sheets.find(item => item.name === sheet.sheet);
+  const totalRows = size?.rows ?? sheet.values.length;
+  const totalColumns = size?.columns ?? sheet.headers?.length ?? 0;
+  const rows = Math.max(row ? 0 : 6, Math.min(rowPage, totalRows - row));
+  const columns = Math.max(column ? 0 : 3, Math.min(columnPage, totalColumns - column));
+  const letters = Array.from({ length: columns }, (_, i) => letter(column + i));
   return <>
+    {(totalRows > rowPage || totalColumns > columnPage) && <div className="dr-grid-paging">
+      {totalRows > rowPage && <div>
+        <IconButton icon={ChevronLeft} label={t("drive.review.previousRows")} disabled={!row} onClick={() => move(row - rowPage, column)}/>
+        <span>{t("drive.review.rows", { start: row + 1, end: Math.min(row + rowPage, totalRows), total: totalRows })}</span>
+        <IconButton icon={ChevronRight} label={t("drive.review.nextRows")} disabled={row + rowPage >= totalRows} onClick={() => move(row + rowPage, column)}/>
+      </div>}
+      {totalColumns > columnPage && <div>
+        <IconButton icon={ChevronLeft} label={t("drive.review.previousColumns")} disabled={!column} onClick={() => move(row, column - columnPage)}/>
+        <span>{letters[0]}–{letters.at(-1)} / {letter(totalColumns - 1)}</span>
+        <IconButton icon={ChevronRight} label={t("drive.review.nextColumns")} disabled={column + columnPage >= totalColumns} onClick={() => move(row, column + columnPage)}/>
+      </div>}
+    </div>}
     <div className="dr-review-grid" tabIndex={0}>
       <table aria-label={sheet.sheet}>
-        <thead><tr><th/>{letters.map(letter => <th scope="col" key={letter}>{letter}</th>)}</tr></thead>
+        <thead><tr><th/>{letters.map((name, i) => <th scope="col" key={name}>{sheet.headers?.[column + i] ?? name}</th>)}</tr></thead>
         <tbody>{Array.from({ length: rows }, (_, i) => (
           <tr key={i}>
-            <th scope="row">{i + 1}</th>
+            <th scope="row">{row + i + 1}</th>
             {letters.map((letter, j) => {
               const value = sheet.values[i]?.[j];
               const text = String(value ?? "");
@@ -59,8 +84,9 @@ function SheetGrid({ sheet, select }: { sheet: Sheet; select: (name: string) => 
 }
 
 /** Read current content with the viewer's own access. Never launch an editable session from a review. */
-export function ReviewPreview({ file }: { file: WorkspaceFile }) {
+export function ReviewPreview({ file, zoom }: { file: WorkspaceFile; zoom: number }) {
   const t = useT();
+  const [{ row, column }, setPage] = useState({ row: 0, column: 0 });
   const [sheet, setSheet] = useState<string>();
   const [content, setContent] = useState<string | Sheet | Presentation | Blob | null>();
   const [url, setUrl] = useState<string>();
@@ -75,13 +101,15 @@ export function ReviewPreview({ file }: { file: WorkspaceFile }) {
       if (file.protected || file.source) return null;
       switch (file.kind) {
         case "sheet":
-          return callCapability<Sheet>("office.sheet.read", { id, sheet, range: "A1:H30" }, { signal });
+          return callCapability<Sheet>("office.sheet.read", { id, sheet, range: letter(column) + (row + 1) + ":" + letter(column + columnPage - 1) + (row + rowPage) }, { signal });
         case "base": {
-          const table = await callCapability<SmartTable>("office.base.read", { id, table: sheet, limit: 30 }, { signal });
-          const fields = table.fields.slice(0, 8).map(field => field.name);
+          const table = await callCapability<SmartTable>("office.base.read", { id, table: sheet, offset: row, limit: rowPage }, { signal });
+          const headers = table.fields.map(field => field.name);
+          const fields = headers.slice(column, column + columnPage);
           return {
-            sheet: table.table, sheets: table.tables,
-            values: [fields, ...table.records.map(row => fields.map(name => row.values[name]))],
+            sheet: table.table, headers,
+            sheets: table.tables.map(item => ({ name: item.name, rows: table.total, columns: headers.length })),
+            values: table.records.map(record => fields.map(name => record.values[name])),
           };
         }
         case "board": {
@@ -97,7 +125,7 @@ export function ReviewPreview({ file }: { file: WorkspaceFile }) {
           if (viewer === "none" && !editor) return null;
           const blob = await readUpload(id);
           if (!blob || signal.aborted) return null;
-          if (viewer === "text" || viewer === "markdown") return blob.slice(0, 128 * 1024).text();
+          if (viewer === "text" || viewer === "markdown") return blob.text();
           if (!editor) {
             objectUrl = URL.createObjectURL(viewer === "pdf" ? blob.slice(0, blob.size, "application/pdf") : blob);
             setUrl(objectUrl);
@@ -113,13 +141,15 @@ export function ReviewPreview({ file }: { file: WorkspaceFile }) {
       controller.abort();
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [file.id, file.savedAt, file.kind, file.protected, file.source, sheet, editor, viewer]);
+  }, [file.id, file.savedAt, file.kind, file.protected, file.source, sheet, row, column, editor, viewer]);
 
   const loading = <span role="status">{t("drive.review.loading")}</span>;
   if (content === undefined) return loading;
   if (content === null || content === "") return <span>{t("drive.noPreviewAvailable")}</span>;
-  if (typeof content === "string") return <pre><UserText>{content.slice(0, 128 * 1024)}</UserText></pre>;
-  if ("values" in content) return <SheetGrid sheet={content} select={setSheet}/>;
+  if (typeof content === "string") return <pre><UserText>{content}</UserText></pre>;
+  if ("values" in content) return <SheetGrid sheet={content} row={row} column={column}
+    move={(row, column) => setPage({ row, column })}
+    select={name => { setSheet(name); setPage({ row: 0, column: 0 }); }}/>;
   if ("slides" in content) return <div className="dr-review-slides">
     {content.slides.map(slide => <section key={slide.id}>
       <small>{slide.number}</small>
@@ -128,9 +158,9 @@ export function ReviewPreview({ file }: { file: WorkspaceFile }) {
   </div>;
   if (editor) return <Suspense fallback={loading}>
     <OfficePreview file={file} blob={content} editorKind={editor} onSnapshot={ignoreSnapshot}
-      onDownload={() => download(content, file.name)}/>
+      onDownload={can(file, "canDownload") ? () => download(content, file.name) : undefined}/>
   </Suspense>;
-  if (viewer === "image") return <img src={url} alt={file.name} onError={() => setContent(null)}/>;
+  if (viewer === "image") return <img src={url} alt={file.name} style={{ width: zoom + "%", height: zoom + "%", flex: "none", margin: "auto" }} onError={() => setContent(null)}/>;
   if (viewer === "audio") return <audio src={url} controls/>;
   if (viewer === "video") return <video src={url} controls/>;
   return <iframe src={url} title={file.name}/>;
