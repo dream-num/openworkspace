@@ -1,11 +1,12 @@
 import type { ApprovalFormProps } from "@open-workspace/client-core/apps";
 import { displayMoney } from "@open-workspace/client-core/localization";
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { PeoplePicker } from "@open-workspace/client-core/people/PeoplePicker";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { errorText, Modal } from "@open-workspace/client-core/shell";
 import { CircleAlert, ShieldCheck, X } from "@open-workspace/client-core/ui/icons";
+import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import {
   approvalFormFieldsOf,
@@ -56,6 +57,8 @@ export function RequestModal(props: RequestModalProps | ApprovalFormProps) {
   const initialTitle = host?.initialTitle ?? "";
   const t = useT();
   const titleId = useId();
+  const fields = useRef<HTMLDivElement>(null);
+  const routePreview = useRef<HTMLElement>(null);
   const onBehalfTemplate = t("approvals.onBehalfOf", { name: "\u0000" });
   const published = templates.filter((item) => item.status === "published");
   const [selectedTemplateId, setTemplateId] = useState(initialTemplateId);
@@ -119,7 +122,17 @@ export function RequestModal(props: RequestModalProps | ApprovalFormProps) {
 
   async function submit() {
     setSubmitted(true);
-    if (busy || !templateId || previewLoading || preview?.templateId !== templateId || preview.blockingErrors.length) return;
+    if (busy || !templateId || previewLoading || preview?.templateId !== templateId) return;
+    if (preview.blockingErrors.length) {
+      // The footer stays in view even when the invalid field is several screens away.
+      requestAnimationFrame(() => {
+        const field = fields.current?.querySelector<HTMLElement>("[data-invalid]");
+        const issue = field ?? fields.current?.querySelector<HTMLElement>('[role="alert"]');
+        issue?.scrollIntoView({ block: "center" });
+        field?.querySelector<HTMLElement>("input, textarea, select")?.focus({ preventScroll: true });
+      });
+      return;
+    }
     setBusy(true);
     setError("");
     try {
@@ -139,19 +152,17 @@ export function RequestModal(props: RequestModalProps | ApprovalFormProps) {
   }
 
   return (
-    <Modal onClose={() => { if (!busy) onClose(); }} className="ap-modal" labelledBy={titleId}>
-      <div className="ap-panel-head" data-testid={host?.testIds?.dialog} style={{ marginBottom: 12 }}>
+    <Modal onClose={() => { if (!busy) onClose(); }} className={published.length ? "ap-modal" : "ap-modal ap-compact"} labelledBy={titleId}>
+      <div className="ap-panel-head" data-testid={host?.testIds?.dialog}>
         <h2 id={titleId}>{t("approvals.new.title")}</h2>
-        <button type="button" className="ap-icon-btn" disabled={busy} aria-label={t("approvals.action.close")} onClick={onClose}>
-          <X size={18} />
-        </button>
+        <IconButton icon={X} label={t("approvals.action.close")} disabled={busy} onClick={onClose} />
       </div>
 
       {published.length === 0 ? (
-        <p className="ap-muted">{t(onOpenTemplates ? "approvals.new.noTemplates" : "approvals.new.askAdmin")}</p>
+        <p className="ap-modal-body ap-muted">{t(onOpenTemplates ? "approvals.new.noTemplates" : "approvals.new.askAdmin")}</p>
       ) : (
-        <div className="ap-modal-grid">
-          <div className="ap-form">
+        <div className="ap-modal-body ap-modal-grid">
+          <div className="ap-form" ref={fields}>
             <label className="ap-field">
               <span>{t("approvals.new.template")}</span>
               <SelectControl data-testid={host?.testIds?.template} value={templateId} onChange={(e) => setTemplateId(e.target.value)} disabled={busy}>
@@ -213,7 +224,7 @@ export function RequestModal(props: RequestModalProps | ApprovalFormProps) {
             </div>
           </div>
 
-          <aside className="ap-section-box ap-section-tonal" aria-live="polite">
+          <aside ref={routePreview} tabIndex={-1} className="ap-section-box ap-section-tonal" aria-live="polite">
             <div className="ap-row" style={{ justifyContent: "space-between" }}>
               <h3 className="ap-btn-inline" style={{ margin: 0 }}>
                 <ShieldCheck size={16} />
@@ -324,6 +335,17 @@ export function RequestModal(props: RequestModalProps | ApprovalFormProps) {
       )}
 
       <footer className="ap-modal-footer">
+        {published.length > 0 && (
+          <IconButton
+            className="ap-jump-preview"
+            icon={ShieldCheck}
+            label={t("approvals.preview.title")}
+            onClick={() => {
+              routePreview.current?.focus({ preventScroll: true });
+              routePreview.current?.scrollIntoView({ block: "start" });
+            }}
+          />
+        )}
         <button type="button" onClick={onClose} disabled={busy}>
           {t(published.length || onOpenTemplates ? "approvals.action.cancel" : "approvals.action.close")}
         </button>

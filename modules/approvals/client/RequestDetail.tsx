@@ -2,7 +2,7 @@ import { CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import { displayMoney } from "@open-workspace/client-core/localization";
 import { displayDate } from "@open-workspace/client-core/model";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { PeoplePicker } from "@open-workspace/client-core/people/PeoplePicker";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
@@ -42,6 +42,8 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
+  const chain = useRef<HTMLElement>(null);
+  const [moreActions, setMoreActions] = useState(false);
   const [decisionComment, setDecisionComment] = useState("");
   const [returnOpen, setReturnOpen] = useState(false);
   const [returnComment, setReturnComment] = useState("");
@@ -361,6 +363,12 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
         </span>
         {detail.templateName && <span>{t("approvals.detail.template", { name: detail.templateName })}</span>}
         <span>{formatTime(detail.createdAt, locale)}</span>
+        <button type="button" className="ap-jump-chain" onClick={() => {
+          chain.current?.focus({ preventScroll: true });
+          chain.current?.scrollIntoView({ block: "start" });
+        }}>
+          {t("approvals.detail.chainHeading")}
+        </button>
       </div>
 
       {error && (
@@ -374,8 +382,21 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
         <div className="ap-form" style={{ gap: 16 }}>
           {/* Action bar for approver / submitter */}
           {(detail.canDecide || detail.canResubmit || detail.canWithdraw || detail.canAddApprover || detail.status === "pending") && (
-            <section className="ap-section-box ap-section-tonal">
-              <div className="ap-row">
+            <section className="ap-section-box ap-section-tonal ap-review-actions">
+              {detail.canDecide && (
+                <label className="ap-field">
+                  <span>{t("approvals.detail.decisionComment")}</span>
+                  <input
+                    type="text"
+                    value={decisionComment}
+                    placeholder={t("approvals.detail.decisionCommentPlaceholder")}
+                    disabled={busy}
+                    onChange={(e) => setDecisionComment(e.target.value)}
+                  />
+                </label>
+              )}
+
+              <div className="ap-row ap-decision-actions">
                 {detail.canDecide && (
                   <>
                     <button type="button" className="ap-primary ap-btn-inline" disabled={busy} onClick={() => decide("approved")}>
@@ -400,6 +421,13 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
                     {t("approvals.action.editResubmit")}
                   </button>
                 )}
+                {detail.canDecide && (
+                  <button type="button" className="ap-more-actions" aria-expanded={moreActions} onClick={() => setMoreActions((open) => !open)}>
+                    {t(moreActions ? "approvals.action.less" : "approvals.action.more")}
+                  </button>
+                )}
+              </div>
+              <div className="ap-row ap-extra-actions" data-expanded={!detail.canDecide || moreActions}>
                 {detail.canAddApprover && (
                   <button type="button" className="ap-secondary ap-btn-inline" disabled={busy} onClick={() => setAddApproverOpen((v) => !v)}>
                     <UserPlus size={16} />
@@ -422,19 +450,6 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
                   {t("approvals.action.summarize")}
                 </button>
               </div>
-
-              {detail.canDecide && (
-                <label className="ap-field">
-                  <span>{t("approvals.detail.decisionComment")}</span>
-                  <input
-                    type="text"
-                    value={decisionComment}
-                    placeholder={t("approvals.detail.decisionCommentPlaceholder")}
-                    disabled={busy}
-                    onChange={(e) => setDecisionComment(e.target.value)}
-                  />
-                </label>
-              )}
 
               {returnOpen && (
                 <div className="ap-section-box">
@@ -667,10 +682,9 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
               ))}
             </div>
             {detail.canComment && (
-              <div className="ap-row">
+              <div className="ap-row ap-comment-compose">
                 <input
                   type="text"
-                  style={{ flex: 1, height: 36, padding: "0 10px", borderRadius: 8, border: "1px solid var(--ow-color-outline)" }}
                   value={commentText}
                   aria-label={t("approvals.detail.commentPlaceholder")}
                   placeholder={t("approvals.detail.commentPlaceholder")}
@@ -690,7 +704,7 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
         </div>
 
         {/* Right Column: Approval Chain History */}
-        <aside className="ap-section-box">
+        <aside ref={chain} className="ap-section-box" tabIndex={-1}>
           <h3>{t("approvals.detail.chainHeading")}</h3>
           <div className="ap-steps">
             {detail.steps.map((step) => (

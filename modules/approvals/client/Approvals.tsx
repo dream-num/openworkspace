@@ -1,13 +1,14 @@
 import { CapabilityRefusal, capabilityText } from "@open-workspace/client-core/capabilities";
 import { displayMoney } from "@open-workspace/client-core/localization";
 import { activityCalendar, displayDate } from "@open-workspace/client-core/model";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSession } from "@open-workspace/client-core/account";
 import type { AppPageProps, EmbeddedPageProps } from "@open-workspace/client-core/apps";
 import { PageSurface } from "@open-workspace/client-core/frames/PageSurface";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { useSidebarHeaderAction } from "@open-workspace/client-core/interface";
 import { errorText } from "@open-workspace/client-core/shell";
+import { Button } from "@open-workspace/client-core/ui/Button";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { PeoplePicker } from "@open-workspace/client-core/people/PeoplePicker";
 import {
@@ -24,6 +25,7 @@ import {
   type ApprovalSubjectKind,
   type ApprovalTemplateView,
 } from "@open-workspace/core/approvals";
+import { requestPage } from "@open-workspace/core/request";
 import { savedStarterText } from "@open-workspace/core/approval-starters";
 import { DateField } from "./DateField";
 import { approvalsApi } from "./api";
@@ -35,6 +37,12 @@ import "./approvals.css";
 
 function formatTime(ts: number, locale: string) {
   return displayDate(ts, locale, { dateStyle: "medium", timeStyle: "short" });
+}
+
+function fileRequest(item: ApprovalHubItem) {
+  return item.kind === "file" && item.canDecide && item.actionableStepId && item.ap3RequestId
+    ? requestPage(item.ap3RequestId)
+    : undefined;
 }
 
 export default function Approvals({ app, route }: AppPageProps) {
@@ -68,7 +76,10 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
   const [personFilter, setPersonFilter] = useState<{ id: string; name: string } | null>(null);
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const filterCount = [kindFilter, stateFilter, templateFilter, personFilter, dateFrom, dateTo].filter(Boolean).length;
 
+  const queue = useRef<HTMLElement>(null);
   const [items, setItems] = useState<ApprovalHubItem[]>([]);
   const [awaitingCount, setAwaitingCount] = useState(0);
   const [templates, setTemplates] = useState<ApprovalTemplateView[]>([]);
@@ -119,9 +130,10 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
     };
   }, [baseCanManage, embedded, refreshTick]);
 
-  // Load unified hub list whenever view/filters change
+  // Keep the filtered list while navigating between requests in the reading pane.
+  const loadList = !isTemplatesRoute && !(embedded && detailId);
   useEffect(() => {
-    if (isTemplatesRoute || detailId) return;
+    if (!loadList) return;
     let live = true;
     setLoading(true);
     setError("");
@@ -154,7 +166,17 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
     return () => {
       live = false;
     };
-  }, [embedded, view, kindFilter, stateFilter, templateFilter, personFilter, dateFrom, dateTo, isTemplatesRoute, detailId, refreshTick]);
+  }, [loadList, view, kindFilter, stateFilter, templateFilter, personFilter, dateFrom, dateTo, refreshTick]);
+
+  useEffect(() => {
+    const list = queue.current;
+    const active = list?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!list || !active || !list.clientHeight) return;
+    // Scroll only the queue. A background refresh should never move the open request.
+    if (active.offsetTop < list.scrollTop || active.offsetTop + active.offsetHeight > list.scrollTop + list.clientHeight) {
+      list.scrollTop = active.offsetTop - (list.clientHeight - active.offsetHeight) / 2;
+    }
+  }, [detailId, items]);
 
   async function quickDecide(item: ApprovalHubItem, decision: "approved" | "declined") {
     if (busyId) return;
@@ -299,6 +321,7 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
             onClose={() => setNewModalTemplateId(null)}
             onCreated={(created) => {
               setNewModalTemplateId(null);
+              setView("sent");
               refreshAll();
               go(`#${base}/${encodeURIComponent(created.id)}`);
             }}
@@ -315,12 +338,33 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
     >
         <main className={embedded ? "ap-panel ap-inbox" : "ap-panel"}>
           {detailId ? (
-            <RequestDetail
-              key={detailId}
-              id={detailId}
-              onBack={() => go(`#${base}`)}
-              onChanged={refreshAll}
-            />
+            <div className="ap-reader">
+              {!embedded && items.length > 0 && (
+                <nav ref={queue} className="ap-queue" aria-label={t(`approvals.view.${view}`)}>
+                  <strong>{t(`approvals.view.${view}`)}</strong>
+                  {items.map((item) => (
+                    <a
+                      key={item.id}
+                      href={item.kind === "template" ? `#${base}/${encodeURIComponent(item.id)}` : fileRequest(item) ?? item.link}
+                      aria-current={item.kind === "template" && item.id === detailId ? "page" : undefined}
+                    >
+                      <span>{item.kind === "agent" ? capabilityText(t, item.title) : item.title}</span>
+                      <small>
+                        {item.requester.name} · {t(`approvals.status.${item.status}`)}
+                        {item.kind !== "template" && <ExternalLink size={14} />}
+                      </small>
+                    </a>
+                  ))}
+                </nav>
+              )}
+              <div className="ap-reading-pane" key={detailId}>
+                <RequestDetail
+                  id={detailId}
+                  onBack={() => go(`#${base}`)}
+                  onChanged={refreshAll}
+                />
+              </div>
+            </div>
           ) : isTemplatesRoute ? (
             <TemplateDesigner
               templates={templates}
@@ -339,13 +383,24 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
                     {t("approvals.inbox.open")} <ExternalLink size={16} />
                   </a>
                 ) : (
-                  <button type="button" className="ap-primary ap-btn-inline" onClick={() => setNewModalTemplateId("")}>
-                    {t("approvals.nav.newRequest")}
-                  </button>
+                  <div className="ap-row">
+                    <button
+                      type="button"
+                      className="ap-filter-toggle ap-secondary"
+                      aria-controls="ap-filters"
+                      aria-expanded={filtersOpen}
+                      onClick={() => setFiltersOpen((open) => !open)}
+                    >
+                      {filterCount ? t("approvals.filter.count", { count: filterCount }) : t("approvals.filter.toggle")}
+                    </button>
+                    <button type="button" className="ap-primary ap-btn-inline" onClick={() => setNewModalTemplateId("")}>
+                      {t("approvals.nav.newRequest")}
+                    </button>
+                  </div>
                 )}
               </div>
 
-              <div className="ap-filters">
+              <div className="ap-filters" id={embedded ? undefined : "ap-filters"} data-expanded={filtersOpen}>
                 <label>
                   <span className={embedded ? "sr-only" : undefined}>{t("approvals.filter.kind")}</span>
                   <SelectControl value={kindFilter} onChange={(e) => {
@@ -420,7 +475,7 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
                       />
                     )}
                   </div>
-                  {(kindFilter || stateFilter || templateFilter || personFilter || dateFrom || dateTo) && (
+                  {filterCount > 0 && (
                     <button type="button" onClick={() => {
                       setKindFilter("");
                       setStateFilter("");
@@ -451,8 +506,9 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
                 </div>
               ) : (
                 <div className="ap-list">
-                  {items.map((item) => (
-                    <article key={item.id} className="ap-card">
+                  {items.map((item) => {
+                    const review = fileRequest(item);
+                    return <article key={item.id} className="ap-card">
                       <div className="ap-card-top">
                         <div className="ap-row">
                           <span className="ap-pill">{t(`approvals.subject.${item.kind}`)}</span>
@@ -497,6 +553,9 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
                               </button>
                             </>
                           )}
+                          {review && (
+                            <Button variant="outlined" href={review}>{t("approvals.action.reviewFile")}</Button>
+                          )}
                           {item.kind === "template" && (
                             <button
                               type="button"
@@ -524,8 +583,8 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
                       </div>
 
                       {item.summary && item.summary !== item.title && <p className="ap-muted">{item.kind === "agent" ? capabilityText(t, item.summary) : item.summary}</p>}
-                    </article>
-                  ))}
+                    </article>;
+                  })}
                 </div>
               )}
             </>

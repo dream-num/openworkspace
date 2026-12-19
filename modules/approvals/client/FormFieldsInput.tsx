@@ -1,5 +1,5 @@
 import { displayMoney } from "@open-workspace/client-core/localization";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { PeoplePicker } from "@open-workspace/client-core/people/PeoplePicker";
 import { ChevronLeft, ChevronRight, Plus, Star, Trash2, X } from "@open-workspace/client-core/ui/icons";
@@ -25,6 +25,14 @@ interface FormFieldsInputProps {
   templateSlug?: string;
   fieldErrors?: { fieldId: string; message: string }[];
   submitted?: boolean;
+}
+
+function ChoiceGrid({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="ap-table-scroll">
+      <table className="ap-table" aria-label={label}>{children}</table>
+    </div>
+  );
 }
 
 export function FormFieldsInput({
@@ -477,21 +485,22 @@ export function FormFieldsInput({
             {field.label}
             {field.required ? " *" : ""}
           </span>
-          <table className="ap-table">
+          <ChoiceGrid label={field.label}>
             <thead>
               <tr>
                 <th />
-                {cols.map((c) => <th key={c.id}>{c.label}</th>)}
+                {cols.map((c) => <th scope="col" key={c.id}>{c.label}</th>)}
               </tr>
             </thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id}>
-                  <td>{r.label}</td>
+                  <th scope="row">{r.label}</th>
                   {cols.map((c) => (
                     <td key={c.id} style={{ textAlign: "center" }}>
                       <input
                         type="radio"
+                        aria-label={`${r.label} · ${c.label}`}
                         name={`ap-grid-${field.id}-${r.id}`}
                         checked={map[r.label] === c.label}
                         disabled={disabled || field.readOnly}
@@ -502,7 +511,7 @@ export function FormFieldsInput({
                 </tr>
               ))}
             </tbody>
-          </table>
+          </ChoiceGrid>
           {field.description && <small className="ap-muted">{field.description}</small>}
         </div>
       );
@@ -518,11 +527,11 @@ export function FormFieldsInput({
             {field.label}
             {field.required ? " *" : ""}
           </span>
-          <table className="ap-table">
+          <ChoiceGrid label={field.label}>
             <thead>
               <tr>
                 <th />
-                {cols.map((c) => <th key={c.id}>{c.label}</th>)}
+                {cols.map((c) => <th scope="col" key={c.id}>{c.label}</th>)}
               </tr>
             </thead>
             <tbody>
@@ -530,13 +539,14 @@ export function FormFieldsInput({
                 const rowList = Array.isArray(map[r.label]) ? map[r.label] : [];
                 return (
                   <tr key={r.id}>
-                    <td>{r.label}</td>
+                    <th scope="row">{r.label}</th>
                     {cols.map((c) => {
                       const checked = rowList.includes(c.label);
                       return (
                         <td key={c.id} style={{ textAlign: "center" }}>
                           <input
                             type="checkbox"
+                            aria-label={`${r.label} · ${c.label}`}
                             checked={checked}
                             disabled={disabled || field.readOnly}
                             onChange={() => {
@@ -551,7 +561,7 @@ export function FormFieldsInput({
                 );
               })}
             </tbody>
-          </table>
+          </ChoiceGrid>
           {field.description && <small className="ap-muted">{field.description}</small>}
         </div>
       );
@@ -766,7 +776,7 @@ export function FormFieldsInput({
       {visibleFields.map((field) => {
         const errors = submitted || touched.includes(field.id) ? fieldErrors.filter(error => error.fieldId === field.id) : [];
         return (
-          <div key={field.id} onBlur={(event) => {
+          <div key={field.id} data-invalid={errors.length > 0 || undefined} onBlur={(event) => {
             // Inserting an error between pointer-down and click can move the action out from under the pointer.
             if (event.relatedTarget instanceof HTMLButtonElement) return;
             if (!event.currentTarget.contains(event.relatedTarget)) {

@@ -7,6 +7,7 @@ import { PeoplePicker } from "@open-workspace/client-core/people/PeoplePicker";
 import { errorText, Modal } from "@open-workspace/client-core/shell";
 import { X } from "@open-workspace/client-core/ui/icons";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
+import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import type {
   ApprovalAgentDelegationView,
@@ -155,18 +156,17 @@ export function DelegationModal({ templates, onClose }: DelegationModalProps) {
   }
 
   return (
-    <Modal onClose={onClose} className="ap-modal" labelledBy={titleId}>
-      <div className="ap-panel-head" style={{ marginBottom: 12 }}>
+    <Modal onClose={onClose} className="ap-modal ap-compact" labelledBy={titleId}>
+      <div className="ap-panel-head">
         <h2 id={titleId}>{t("approvals.delegation.title")}</h2>
-        <button type="button" className="ap-icon-btn" aria-label={t("approvals.action.close")} onClick={onClose}>
-          <X size={18} />
-        </button>
+        <IconButton icon={X} label={t("approvals.action.close")} onClick={onClose} />
       </div>
 
       <div className="ap-tabs">
         <button
           type="button"
           className={tab === "away" ? "ap-primary" : "ap-secondary"}
+          aria-pressed={tab === "away"}
           onClick={() => setTab("away")}
         >
           {t("approvals.delegation.awayTab")}
@@ -174,6 +174,7 @@ export function DelegationModal({ templates, onClose }: DelegationModalProps) {
         <button
           type="button"
           className={tab === "agent" ? "ap-primary" : "ap-secondary"}
+          aria-pressed={tab === "agent"}
           onClick={() => setTab("agent")}
         >
           {t("approvals.delegation.agentTab")}
@@ -181,7 +182,7 @@ export function DelegationModal({ templates, onClose }: DelegationModalProps) {
       </div>
 
       {tab === "away" ? (
-        <div className="ap-form">
+        <div className="ap-modal-body ap-form">
           <p className="ap-muted">{t("approvals.delegation.awayHelp")}</p>
           <div className="ap-field">
             <span>{t("approvals.delegation.delegatePerson")}</span>
@@ -225,7 +226,7 @@ export function DelegationModal({ templates, onClose }: DelegationModalProps) {
           </div>
         </div>
       ) : (
-        <div className="ap-form">
+        <div className="ap-modal-body ap-form">
           <p className="ap-muted">{t("approvals.delegation.agentHelp")}</p>
           {published.length > 0 && (
             <div className="ap-designer-section">

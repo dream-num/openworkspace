@@ -1,6 +1,6 @@
 import { PeoplePicker } from "@open-workspace/client-core/people/PeoplePicker";
 import { displayMoney } from "@open-workspace/client-core/localization";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
 import { Archive, Check, GitBranch, Layers, Plus, RefreshCw, Trash2 } from "@open-workspace/client-core/ui/icons";
@@ -38,6 +38,34 @@ interface TemplateDesignerProps {
   initialStarterSlug?: string;
   onRefresh: () => void;
   onStartRequest: (templateId: string) => void;
+}
+
+const designerSections = ["basics", "fields", "chain", "specialCases", "reporting", "versions"] as const;
+
+function DesignerWorkspace({ hasVersions, children }: { hasVersions: boolean; children: ReactNode }) {
+  const t = useT();
+  const editor = useRef<HTMLDivElement>(null);
+  function jumpTo(section: typeof designerSections[number]) {
+    // Hash links would leave the editor and lose the draft.
+    const target = editor.current?.querySelector<HTMLElement>(`[data-section="${section}"]`);
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: "start" });
+  }
+
+  return (
+    <div className="ap-designer">
+      <nav className="ap-designer-nav" aria-label={t("approvals.templates.heading")}>
+        {designerSections.map((section) => (section !== "versions" || hasVersions) && (
+          <button type="button" key={section} onClick={() => jumpTo(section)}>
+            {t(`approvals.designer.nav.${section}`)}
+          </button>
+        ))}
+      </nav>
+      <div ref={editor} className="ap-form" style={{ gap: 16 }}>
+        {children}
+      </div>
+    </div>
+  );
 }
 
 const FIELD_TYPES: readonly ApprovalFieldType[] = formQuestionTypes;
@@ -458,16 +486,16 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
         )}
       </div>
 
-      {error && (
+      {!editing && error && (
         <p role="alert" className="ap-error">
           {error}
         </p>
       )}
-      {notice && <p className="ap-notice">{notice}</p>}
+      {!editing && notice && <p className="ap-notice" role="status">{notice}</p>}
 
       {editing ? (
-        <div className="ap-form" style={{ gap: 16 }}>
-          <div className="ap-designer-section">
+        <DesignerWorkspace hasVersions={versions.length > 0}>
+          <div className="ap-designer-section" data-section="basics" tabIndex={-1}>
             <h3>{t("approvals.designer.basics")}</h3>
             <div className="ap-row">
               <label className="ap-field" style={{ flex: 2 }}>
@@ -510,7 +538,7 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
             </label>
           </div>
 
-          <div className="ap-designer-section">
+          <div className="ap-designer-section" data-section="fields" tabIndex={-1}>
             <div className="ap-row" style={{ justifyContent: "space-between" }}>
               <h3 style={{ margin: 0 }}>{t("approvals.designer.formFields")}</h3>
               <div className="ap-row">
@@ -849,7 +877,7 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
             })}
           </div>
 
-          <div className="ap-designer-section">
+          <div className="ap-designer-section" data-section="chain" tabIndex={-1}>
             <div className="ap-row" style={{ justifyContent: "space-between" }}>
               <h3 style={{ margin: 0 }}>{t("approvals.designer.chainHeading")}</h3>
               <div className="ap-row">
@@ -1109,7 +1137,7 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
           </div>
 
           {/* All 6 Special Cases (B.3a) */}
-          <div className="ap-designer-section">
+          <div className="ap-designer-section" data-section="specialCases" tabIndex={-1}>
             <h3>{t("approvals.designer.specialCasesHeading")}</h3>
             <div className="ap-row">
               <label className="ap-field" style={{ flex: 1 }}>
@@ -1207,7 +1235,7 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
           </div>
 
           {/* Read-only Smart Table Reporting Sync (B.4) */}
-          <div className="ap-designer-section">
+          <div className="ap-designer-section" data-section="reporting" tabIndex={-1}>
             <h3>{t("approvals.designer.reportingHeading")}</h3>
             <p className="ap-muted">{t("approvals.designer.reportingHelp")}</p>
             <div className="ap-row">
@@ -1242,7 +1270,7 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
           </div>
 
           {versions.length > 0 && (
-            <div className="ap-designer-section">
+            <div className="ap-designer-section" data-section="versions" tabIndex={-1}>
               <h3>{t("approvals.designer.versionsHeading")}</h3>
               <div className="ap-chip-row">
                 {versions.map((v) => (
@@ -1254,7 +1282,9 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
             </div>
           )}
 
-          <div className="ap-row">
+          <div className="ap-row ap-designer-actions">
+            {error && <p role="alert" className="ap-error">{error}</p>}
+            {notice && <p role="status" className="ap-notice">{notice}</p>}
             <button type="button" className="ap-primary ap-btn-inline" disabled={busy || !draft.name.trim()} onClick={() => saveTemplate(true)}>
               <Check size={16} />
               {t("approvals.action.savePublish")}
@@ -1266,7 +1296,7 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
               {t("approvals.action.cancel")}
             </button>
           </div>
-        </div>
+        </DesignerWorkspace>
       ) : (
         <>
           {/* Published & Draft Templates List */}
