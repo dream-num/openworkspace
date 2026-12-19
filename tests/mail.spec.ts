@@ -1174,7 +1174,7 @@ test("MAT-06, MAT-07, MAT-08: a person adds an IMAP mailbox, Gmail and Microsoft
     await ada.getByRole("menu", { name: "Mailboxes" }).getByRole("menuitem", { name: "Add another mailbox" }).click();
     const share = ada.getByRole("dialog", { name: "Add a mailbox" });
     await share.getByRole("button", { name: "A mailbox Microsoft 365 shares with you" }).click();
-    await share.getByLabel("Shared mailbox").fill("board@contoso.test");
+    await share.getByRole("textbox", { name: "Shared mailbox", exact: true }).fill("board@contoso.test");
     await share.getByRole("button", { name: "Open", exact: true }).click();
     await expect(ada).toHaveURL(/#\/mail\/board%40contoso\.test\/inbox$/);
     await ada.getByRole("button", { name: "Compose" }).click();
