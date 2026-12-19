@@ -52,6 +52,7 @@ export interface ApprovalMaterialsProps {
   requestIds: string[];
   catalog?: WorkspaceFile[];
   onPreview?: (file: WorkspaceFile) => void;
+  previewFileId?: string;
   excludeFileId?: string;
   excludeRequestId?: string;
   disabled?: boolean;
