@@ -87,13 +87,15 @@ export function memoryApprovals(): ApprovalsRepository {
         .filter((r) => !filter.requesterId || r.requesterId === filter.requesterId)
         .filter((r) => filter.dateFrom === undefined || r.createdAt >= filter.dateFrom)
         .filter((r) => filter.dateTo === undefined || r.createdAt <= filter.dateTo)
+        .filter((r) => !filter.after || r.createdAt < filter.after.createdAt ||
+          (r.createdAt === filter.after.createdAt && r.id > filter.after.id))
         .filter((r) => filter.completedFrom === undefined || (r.completedAt !== null && r.completedAt >= filter.completedFrom))
         .filter((r) => filter.completedBefore === undefined || (r.completedAt !== null && r.completedAt < filter.completedBefore))
         .sort((a, b) => {
           if (filter.completedFrom !== undefined || filter.completedBefore !== undefined) {
             return b.completedAt! - a.completedAt! || a.id.localeCompare(b.id);
           }
-          return b.createdAt - a.createdAt || a.id.localeCompare(b.id);
+          return b.createdAt - a.createdAt || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
         });
       return list.slice(0, filter.limit ?? 200).map(clone);
     },

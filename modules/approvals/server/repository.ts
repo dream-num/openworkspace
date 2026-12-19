@@ -173,6 +173,7 @@ export interface ApprovalTemplateFilter {
 }
 
 export interface ApprovalRequestFilter {
+  after?: { createdAt: number; id: string };
   status?: ApprovalRequestStatus;
   templateId?: string;
   requesterId?: string;
