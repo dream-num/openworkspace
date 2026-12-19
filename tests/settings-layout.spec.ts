@@ -78,6 +78,7 @@ for (const pack of ["google", "slack"]) {
     const unread = filters.getByRole("button", { name: "Unread" });
     const kind = inbox.getByRole("combobox", { name: "Filter by kind" });
     const result = inbox.locator("[aria-busy]");
+    const progress = inbox.getByRole("progressbar", { name: "Loading notifications…" });
     await expect(result).toHaveAttribute("aria-busy", "false");
     await page.evaluate(() => document.fonts.ready);
     const position = await unread.boundingBox();
@@ -91,6 +92,7 @@ for (const pack of ["google", "slack"]) {
       await unread.focus();
       await unread.press("Space");
       await expect(result).toHaveAttribute("aria-busy", "true");
+      await expect(progress).toBeVisible();
       expect(await previous.evaluate(el => el.isConnected)).toBe(true);
       expect(await unread.boundingBox()).toEqual(position);
       await expect(unread).toBeFocused();
@@ -98,6 +100,7 @@ for (const pack of ["google", "slack"]) {
       release.resolve();
     }
     await expect(result).toHaveAttribute("aria-busy", "false");
+    await expect(progress).toHaveCount(0);
     const before = await kind.boundingBox();
     const [learning] = await kind.selectOption({ label: "Learning proposals" });
     await expect(kind).toHaveValue(learning);

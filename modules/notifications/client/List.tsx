@@ -142,8 +142,10 @@ function Rows({ status, kind, limit, variant, identity }: ListProps & { identity
     if (result.status === "dismissed") message = t("notifications.noneDismissed");
     if (result.status === "todo") message = t("notifications.noTasks");
     if (result.status === "unread") message = t("notifications.noneUnread");
-    if (changing) return <LoadingBar placement="list" label={t("notifications.loading")}/>;
-    return <p className="nt-empty"><Bell size={48} aria-hidden/>{message}</p>;
+    return <>
+      {changing && <LoadingBar label={t("notifications.loading")}/>}
+      <p className="nt-empty" aria-busy={changing}><Bell size={48} aria-hidden/>{message}</p>
+    </>;
   }
   // The task queue is ordered by priority, so dates do not form contiguous groups there.
   const grouped = variant === "page" && result.status !== "todo";
