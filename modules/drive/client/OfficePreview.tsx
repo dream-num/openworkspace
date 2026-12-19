@@ -13,7 +13,7 @@ export interface OfficePreviewProps {
   passage?: KnowledgePassage;
   onSnapshot: (snapshot: unknown) => void;
   onDownload: () => void;
-  onEdit: () => void;
+  onEdit?: () => void;
 }
 
 

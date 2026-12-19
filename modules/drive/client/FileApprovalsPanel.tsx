@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { appById } from "@open-workspace/client-core/apps";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { approvalReferences } from "@open-workspace/core/drive-approvals";
 import type { DriveApprovalPolicy, FileApprovalStepView, FileApprovalView, FileVersionApprovalStamp, FileVersionEntry, FileVersionsAndApprovals } from "@open-workspace/core/drive-approvals";
 import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
@@ -62,6 +64,9 @@ function StepApprovers({ step }: { step: FileApprovalStepView }) {
 }
 
 export interface FileApprovalsPanelProps {
+  onVersionConflict?: () => void;
+  catalog?: WorkspaceFile[];
+  onPreview?: (file: WorkspaceFile) => void;
   file: WorkspaceFile;
   canEdit: boolean;
   guest: boolean;
@@ -71,7 +76,7 @@ export interface FileApprovalsPanelProps {
   onChanged: () => void;
 }
 
-export function FileApprovalsPanel({ file, canEdit, guest, policy, refreshToken, onRequestApproval, onChanged }: FileApprovalsPanelProps) {
+export function FileApprovalsPanel({ file, catalog, onPreview, onVersionConflict, canEdit, guest, policy, refreshToken, onRequestApproval, onChanged }: FileApprovalsPanelProps) {
   const t = useT();
   const locale = useLocale();
   const [data, setData] = useState<FileVersionsAndApprovals>();
@@ -110,6 +115,25 @@ export function FileApprovalsPanel({ file, canEdit, guest, policy, refreshToken,
   }, [file.id, file.kind, t]);
 
   useEffect(() => { void refresh(); }, [refresh, refreshToken]);
+
+  const Materials = appById("approvals")?.approvalMaterials;
+  const references = useMemo(() => {
+    const result = new Map<string, ReturnType<typeof approvalReferences>>();
+    for (const event of data?.history ?? []) {
+      if (event.eventKind !== "requested" || !event.approvalId) continue;
+      const refs = approvalReferences(event.detail);
+      if (refs.attachmentIds.length || refs.relatedRequestIds.length) result.set(event.approvalId, refs);
+    }
+    return result;
+  }, [data]);
+  function materialsFor(id: string) {
+    const refs = references.get(id);
+    if (!Materials || !refs) return null;
+    return <Suspense fallback={null}>
+      <Materials catalog={catalog} onPreview={onPreview} files={refs.attachmentIds.map(fileId => ({ fileId }))}
+        requestIds={refs.relatedRequestIds}/>
+    </Suspense>;
+  }
 
   const approvals = useMemo(() => {
     // Preserve server order within each group.
@@ -188,6 +212,7 @@ export function FileApprovalsPanel({ file, canEdit, guest, policy, refreshToken,
     } catch (err) {
       if (err instanceof CapabilityRefusal && err.code === "conflict") {
         setError(t("drive.approvals.changed"));
+        onVersionConflict?.();
         await refresh();
       } else {
         setError(errorText(err));
@@ -306,6 +331,7 @@ export function FileApprovalsPanel({ file, canEdit, guest, policy, refreshToken,
           <p className="dr-approval-reset-note">{t("drive.approvals.resetNotice", { count: String(approval.resetCount), version: String(approval.versionNumber) })}</p>
         )}
         {approval.message && <p className="dr-approval-message"><UserText>{approval.message}</UserText></p>}
+        {materialsFor(approval.id)}
         {approval.approvalSummary && (
           <p className="dr-approval-stamp"><CircleCheck size={14}/><span><UserText>{stamps.get(approval.id) ?? approval.approvalSummary}</UserText></span></p>
         )}

@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { appById } from "@open-workspace/client-core/apps";
+import type { ApprovalAttachment } from "@open-workspace/core/approvals";
 import type {
   DriveApprovalPolicy, FileApprovalMode, FileApprovalTarget, FileApprovalTargetKind, FileApprovalView,
 } from "@open-workspace/core/drive-approvals";
@@ -54,6 +56,10 @@ export default function FileApprovalModal({ file, policy, onClose, onRequested }
   const [mode, setMode] = useState<FileApprovalMode>("parallel");
   const [message, setMessage] = useState("");
   const [dueDate, setDueDate] = useState("");
+  const Materials = appById("approvals")?.approvalMaterials;
+  const [files, setFiles] = useState<ApprovalAttachment[]>([]);
+  const [relatedRequestIds, setRelatedRequestIds] = useState<string[]>([]);
+  const attachmentIds = files.map(file => file.fileId);
   const [lockOnRequest, setLockOnRequest] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -141,7 +147,7 @@ export default function FileApprovalModal({ file, policy, onClose, onRequested }
       if (target.kind === "group") recipients.push({ kind: "group", id: target.groupId, name: label });
     }
     if (!recipients.length) return;
-    const check = await driveAccessCheck([file.id], recipients);
+    const check = await driveAccessCheck([file.id, ...attachmentIds], recipients);
     if (needsAccessDialog(check)) return check;
   }
 
@@ -166,6 +172,8 @@ export default function FileApprovalModal({ file, policy, onClose, onRequested }
         ...(message.trim() ? { message: message.trim() } : {}),
         ...(dueAt !== undefined ? { dueAt } : {}),
         lockOnRequest,
+        ...(attachmentIds.length ? { attachmentIds } : {}),
+        ...(relatedRequestIds.length ? { relatedRequestIds } : {}),
       });
       onRequested(created);
     } catch (err) {
@@ -308,6 +316,11 @@ export default function FileApprovalModal({ file, policy, onClose, onRequested }
         <textarea disabled={busy} rows={2} maxLength={2000} aria-label={t("drive.approvals.message")} placeholder={t("drive.approvals.messagePlaceholder")}
           value={message} onChange={(e) => setMessage(e.target.value)}/>
       </label>
+
+      {Materials && <Suspense fallback={null}>
+        <Materials files={files} requestIds={relatedRequestIds} excludeFileId={file.id} disabled={busy}
+          onChange={(attachments, ids) => { setFiles(attachments); setRelatedRequestIds(ids); }}/>
+      </Suspense>}
 
       <label className="dr-approval-check">
         <Checkbox disabled={busy} checked={lockOnRequest} onChange={(e) => setLockOnRequest(e.target.checked)}/>
