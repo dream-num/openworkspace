@@ -2923,6 +2923,49 @@ export function createProjectRecordsService(options: ProjectRecordsServiceOption
   // DECISION_SOURCE_PORT (Z.2 — One view of decisions from many places)
   // ---------------------------------------------------------------------------
 
+  // Drive resets a pending review in place. Keep its decision and project links, and only replace
+  // the source-generated text and pin. A later edit must never move a completed decision's evidence.
+  async function refreshFileApproval(decision: StoredDecision, input: DecisionProposalInput, version: number) {
+    const material = input.materials?.[0];
+    if (!material?.pinned) return decision;
+    const { workspaceId, id } = decision;
+    return repository.atomically(async (store) => {
+      const current = await store.getDecision(workspaceId, id);
+      if (!current || !PRE_DECISION_STATES.has(current.state)) return current ?? decision;
+      const previous = current.fields?.fileVersionNumber;
+      if (typeof previous === "number" && previous >= version) return current;
+
+      const materials = await store.listMaterials(workspaceId, id);
+      const original = materials.find(item => item.pinned?.resource.id === material.pinned?.resource.id &&
+        item.pinned?.resource.type === material.pinned?.resource.type && item.addedBy === "system:decisions");
+      if (!original) return current;
+
+      const at = now();
+      await store.putMaterial({ ...original, title: material.title, pinned: material.pinned, knownAt: new Date(at).toISOString() });
+      for (const action of await store.listActions(workspaceId, id)) {
+        if (action.resource?.type === input.sourceRef.type && action.resource.id === input.sourceRef.id) {
+          await store.putAction({ ...action, title: input.question });
+        }
+      }
+      const versions = await store.listOptionVersions(workspaceId, id);
+      for (const option of await store.listOptions(workspaceId, id)) {
+        const last = versions.find(row => row.optionId === option.id && row.version === option.currentVersion);
+        if (!last || last.summary !== `${option.title} ${current.question}`) continue;
+        const next = option.currentVersion + 1;
+        await store.putOption({ ...option, currentVersion: next, updatedAt: at });
+        await store.putOptionVersion({
+          ...last, id: randomUUID(), version: next, summary: `${option.title} ${input.question}`, createdAt: at,
+        });
+      }
+      const updated = {
+        ...current, question: input.question, fields: { ...current.fields, fileVersionNumber: version },
+        version: current.version + 1, updatedAt: at,
+      };
+      await store.putDecision(updated);
+      return updated;
+    });
+  }
+
   const sourcePort: DecisionSourcePort = {
     registerSource(provider: DecisionSourceProvider) {
       providers.set(provider.kind, provider);
@@ -3043,6 +3086,11 @@ export function createProjectRecordsService(options: ProjectRecordsServiceOption
         const existingDecision = await repository.getDecision(context.workspace, existingLink.decisionId);
         if (existingDecision) {
           const sysCtx: ExecutionContext = { ...context, actor: { kind: "system", id: "system:decisions", name: "Projects" }, delegation: undefined };
+          if (input.sourceKind === "approval" && input.sourceRef.type === "drive.approval" &&
+              typeof input.fields?.fileVersionNumber === "number") {
+            const updated = await refreshFileApproval(existingDecision, input, input.fields.fileVersionNumber);
+            return hydrateDecision(sysCtx, updated);
+          }
           // When a multi-step approval activates a later step, widen deciderIds strictly to newly reached approvers.
           if (input.deciderIds?.length && PRE_DECISION_STATES.has(existingDecision.state)) {
             const mergedDeciders = uniqueStrings([...existingDecision.deciderIds, ...input.deciderIds]);
