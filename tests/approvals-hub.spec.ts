@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import { readZipArchive } from "../platform/server-core/src/data-export.ts";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import type { ApprovalStarterTemplate } from "../platform/core/src/approvals.ts";
 import { accountRoutes } from "../platform/core/src/accounts.ts";
@@ -120,12 +122,10 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
       grace.page, server.origin, "approvals.template.list", { status: "published" },
     );
     const templateId = templates.find(item => item.slug === "expense-claim")!.id;
-    const priorIds: string[] = [];
     for (const title of ["Airfare estimate", "Hotel reservation"]) {
       const prior = await postCap<{ id: string }>(grace.page, server.origin, "approvals.request.create", {
         templateId, title, formValues: { title, currency: "USD", items: [{ description: title, category: "Travel", amount: 300 }] },
       });
-      priorIds.push(prior.id);
       await postCap(linus.page, server.origin, "approvals.request.decide", { id: prior.id, decision: "approved" });
     }
     async function sharedFile(kind: string, name: string) {
@@ -144,6 +144,9 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     await postCap(grace.page, server.origin, "office.sheet.write", {
       id: attachments[1], cell: "A1", rows: [["Item", "Estimate", "Actual"], ["Flight", 4200, 3800], ["Hotel", 300, 280]],
     });
+    await postCap(grace.page, server.origin, "office.sheet.write", {
+      id: attachments[1], cell: "AA65", rows: [["Final reconciliation"]],
+    });
     const links = grace.page.getByRole("dialog", { name: "Link approvals" });
     async function attachAndOpenLinks(dialog: Locator) {
       await dialog.getByRole("button", { name: "Attach files" }).click();
@@ -159,7 +162,25 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     await links.getByText("Hotel reservation").click();
     const options = links.locator(".am-options label:has(:checked)");
     await expect(options).toHaveCount(2);
-    await expectBeside(options.first(), options.last());
+    const firstOption = (await options.first().boundingBox())!;
+    expect((await options.last().boundingBox())!.y).toBeGreaterThanOrEqual(firstOption.y + firstOption.height + 8);
+    await links.getByRole("button", { name: "Filters" }).click();
+    await links.getByLabel("Status").selectOption("approved");
+    await expect(options).toHaveCount(2);
+    await links.getByLabel("Template").selectOption(templateId);
+    await links.locator('input[type="date"]').first().fill("2020-01-01");
+    await expect(options).toHaveCount(2);
+    await captureApproval(grace.page, "approval-search-desktop", links);
+    await grace.page.setViewportSize({ width: 375, height: 812 });
+    await captureApproval(grace.page, "approval-search-phone", links);
+    await links.getByRole("button", { name: "Clear filters" }).click();
+    await links.getByRole("button", { name: "Filters", exact: true }).click();
+    await links.getByRole("button", { name: "Preview Hotel reservation" }).click();
+    const beforeAdding = grace.page.locator(".am-linked");
+    await expect(beforeAdding).toContainText("300");
+    await beforeAdding.getByRole("button", { name: "Close" }).click();
+    await expect(options).toHaveCount(2);
+    await grace.page.setViewportSize({ width: 1440, height: 900 });
     await captureApproval(grace.page, "approval-picker-desktop", links);
     await grace.page.setViewportSize({ width: 375, height: 812 });
     await expect.poll(() => options.evaluateAll(([first, second]) =>
@@ -168,7 +189,7 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     await captureApproval(grace.page, "approval-picker-phone", links);
     await links.getByRole("button", { name: "Add selected (2)" }).click();
     const materials = modal.locator(".am-materials");
-    await expect(materials.getByRole("link")).toHaveCount(4);
+    await expect(materials.locator(".am-preview")).toHaveCount(4);
     await materials.evaluate(node => node.scrollIntoView({ block: "center" }));
     await captureApproval(grace.page, "approval-materials-phone", materials);
     await grace.page.setViewportSize({ width: 1440, height: 900 });
@@ -204,13 +225,33 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     await expectBeside(queue, pane);
     await expect(queue.locator('[aria-current="page"]')).toContainText("Q4 Customer Visit");
     await expect(linus.page.getByRole("button", { name: "Approve", exact: true })).toHaveCount(1);
-    await expect(pane.locator(".am-materials a")).toHaveCount(4);
+    await expect(pane.locator(".am-preview")).toHaveCount(4);
     await expect(pane.getByRole("button", { name: "Secretary summary" })).toBeHidden();
+    const linked = linus.page.locator(".am-linked");
     await captureApproval(linus.page, "approval-detail-desktop", pane);
+    await pane.getByRole("button", { name: "Hotel reservation", exact: true }).click();
+    await expect(linked).toContainText("300");
+    await captureApproval(linus.page, "approval-linked-desktop", linked);
+    await linked.getByRole("button", { name: "Close" }).click();
+    const archive = linus.page.waitForEvent("download");
+    await pane.getByRole("button", { name: "Download ZIP (2)" }).click();
+    const download = await archive;
+    expect(download.suggestedFilename()).toMatch(/\.zip$/);
+    expect(await download.failure()).toBeNull();
+    const entries = readZipArchive(await readFile(await download.path()));
+    expect(entries.size).toBe(2);
+    expect(entries.get("1 - Visit itinerary.univer.json")?.toString()).toContain("Customer visit itinerary");
+    expect(entries.get("2 - Visit expenses.univer.json")?.toString()).toContain("Final reconciliation");
+    await linus.page.evaluate(() => window.scrollTo(0, 0));
     await linus.page.setViewportSize({ width: 375, height: 812 });
     await expect(queue).toBeHidden();
     await expect(pane.getByRole("button", { name: "Secretary summary" })).toBeHidden();
+    await expect(pane.getByRole("button", { name: "Approve", exact: true })).toBeInViewport();
     await captureApproval(linus.page, "approval-detail-phone", pane);
+    await pane.getByRole("button", { name: "Hotel reservation", exact: true }).click();
+    await expect(linked).toContainText("300");
+    await captureApproval(linus.page, "approval-linked-phone", linked);
+    await linked.getByRole("button", { name: "Close" }).click();
     await pane.getByRole("button", { name: "More actions" }).click();
     await expect(pane.getByRole("button", { name: "Secretary summary" })).toBeVisible();
     await captureApproval(linus.page, "approval-more-phone", pane);
@@ -245,6 +286,7 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
 
     // An open copy of the original must not sign off on a different amount after resubmission.
     await originalReview.getByRole("button", { name: "Approve", exact: true }).click();
+    await originalReview.getByRole("button", { name: "Confirm approval" }).click();
     await expect(originalReview.getByRole("alert")).toContainText("Review the latest details");
     await expect(originalReview.getByText("Revision #1")).toBeVisible();
     await originalReview.close();
@@ -252,9 +294,12 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     // 6. Linus reloads and approves the resubmitted request -> status becomes Approved!
     await linus.page.reload();
     const references = pane.locator(".am-materials");
-    for (const id of priorIds) await expect(references.locator(`a[href="#/approvals/${id}"]`)).toBeVisible();
-    for (const id of attachments) await expect(references.locator(`a[href="#/file/${id}"]`)).toBeVisible();
+    for (const name of ["Airfare estimate", "Hotel reservation", "Visit itinerary", "Visit expenses"]) {
+      await expect(references.getByRole("button", { name, exact: true })).toBeVisible();
+    }
     await linus.page.getByRole("button", { name: "Approve", exact: true }).click();
+    await captureApproval(linus.page, "approval-confirm-desktop", linus.page.locator(".ow-confirm-action"));
+    await linus.page.getByRole("button", { name: "Confirm approval" }).click();
     await expect(linus.page.getByText("Approval recorded.")).toBeVisible();
     await expect(linus.page.locator(".ap-pill-status-approved").first()).toBeVisible();
 
@@ -295,26 +340,51 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     const groups = review.locator(".am-group");
     await expect(source).toContainText("Main file");
     await expect(source).toContainText("Travel budget");
-    await expect(review.locator(".am-materials a")).toHaveCount(2);
+    await expect(review.locator(".am-preview")).toHaveCount(4);
     await expectBeside(groups.first(), groups.last());
     await comment.fill("Checked the itinerary and receipts");
     await captureApproval(linus.page, "drive-combined-desktop", review);
-    await review.getByRole("button", { name: "Visit itinerary" }).click();
+    await review.locator(".am-materials").getByRole("button", { name: "Visit itinerary" }).click();
     await expect(review.getByText(/Product workshop/)).toBeVisible();
     await expect(source).toContainText("Visit itinerary");
-    await expect(review.getByRole("button", { name: "Visit itinerary" })).toHaveAttribute("aria-current", "true");
+    await expect(review.locator(".am-materials").getByRole("button", { name: "Visit itinerary" })).toHaveAttribute("aria-current", "true");
     await captureApproval(linus.page, "drive-attachment-desktop", review);
-    await linus.page.setViewportSize({ width: 375, height: 812 });
-    await captureApproval(linus.page, "drive-attachment-phone", review);
+    await review.getByRole("button", { name: "Next file" }).click();
+    await expect(source).toContainText("Visit expenses");
+    await review.getByRole("button", { name: "Zoom in" }).click();
+    await expect(review.getByRole("button", { name: "Reset zoom" })).toHaveText("125%");
+    await review.getByRole("button", { name: "Reset zoom" }).click();
+    await review.getByRole("button", { name: "Full screen" }).click();
+    const expanded = linus.page.locator(".dr-review-expanded");
+    await expect(expanded.getByRole("cell", { name: "Flight", exact: true })).toBeVisible();
+    await expanded.getByRole("button", { name: "Next rows" }).click();
+    await expanded.getByRole("button", { name: "Next columns" }).click();
+    await expect(expanded.getByRole("cell", { name: "Final reconciliation" })).toBeVisible();
+    await captureApproval(linus.page, "drive-full-desktop", expanded);
+    await expanded.getByRole("button", { name: "Back to approval" }).click();
     await review.getByRole("button", { name: "Back to main file" }).click();
     await expect(review.getByRole("cell", { name: "4080" })).toBeVisible();
+    await linus.page.setViewportSize({ width: 375, height: 812 });
     await review.getByRole("button", { name: "Approvals & version history" }).click();
+    await review.locator(".am-materials").getByRole("button", { name: "Visit itinerary" }).click();
+    await expect(expanded).toContainText("Product workshop");
+    await captureApproval(linus.page, "drive-attachment-phone", expanded);
+    await expanded.getByRole("button", { name: "Next file" }).click();
+    await expect(expanded.getByRole("cell", { name: "Flight", exact: true })).toBeVisible();
+    await expanded.getByRole("button", { name: "Next rows" }).click();
+    await expanded.getByRole("button", { name: "Next columns" }).click();
+    await expect(expanded.getByRole("cell", { name: "Final reconciliation" })).toBeVisible();
+    await captureApproval(linus.page, "drive-full-phone", expanded);
+    await expanded.getByRole("button", { name: "Back to approval" }).click();
     await expect(comment).toHaveValue("Checked the itinerary and receipts");
     await expect(review.locator(".am-preview[aria-current]")).toHaveCount(0);
     const filesBox = (await groups.first().boundingBox())!;
     expect((await groups.last().boundingBox())!.y).toBeGreaterThanOrEqual(filesBox.y + filesBox.height + 8);
     await captureApproval(linus.page, "drive-combined-phone", review);
     await review.getByRole("button", { name: "Approve", exact: true }).click();
+    await expect(linus.page.locator(".ow-confirm-action")).toContainText("Travel budget");
+    await captureApproval(linus.page, "approval-confirm-phone", linus.page.locator(".ow-confirm-action"));
+    await linus.page.getByRole("button", { name: "Confirm approval" }).click();
     await expect(review.getByRole("button", { name: "Approve", exact: true })).toHaveCount(0);
 
     // Recreate the mixed-language snapshot written by older Chinese starter packs.
@@ -325,10 +395,70 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
       formSchema: leave.formSchema, chainSpec: leave.chainSpec, specialCases: leave.specialCases, publish: true,
     });
     const original = await postCap<{ id: string }>(grace.page, server.origin, "approvals.request.create", {
-      templateId: template.id, title: "Time away", formValues: {
-        leaveType: "Annual", days: 2, startDate: "2026-12-17", endDate: "2026-12-18", reason: "Handoff to Pat",
+      templateId: template.id, title: "年假申请", formValues: {
+        leaveType: "Annual", days: 2, startDate: "2026-12-17", endDate: "2026-12-18", reason: "休假期间由 Pat 代为处理日常咨询。",
       },
     });
+
+    const reviewerPrefs = await postCap<{ preferences: { uiLocale: { version: number } } }>(
+      linus.page, server.origin, "localization.preferences.get", {},
+    );
+    await postCap(linus.page, server.origin, "localization.preferences.update", {
+      changes: { uiLocale: { value: "zh-CN", expectedVersion: reviewerPrefs.preferences.uiLocale.version } },
+    });
+    await linus.page.reload();
+    await expect(linus.page.locator("html")).toHaveAttribute("lang", "zh-CN");
+
+    // A form without attachments or money needs no empty document pane.
+    await linus.page.goto(server.origin + "/#/approvals/" + original.id);
+    await expect(pane.getByText("休假期间由 Pat 代为处理日常咨询。")).toBeVisible();
+    await expect(pane.locator(".am-materials")).toHaveCount(0);
+    await captureApproval(linus.page, "approval-plain-phone", pane);
+    await linus.page.setViewportSize({ width: 1440, height: 900 });
+    await captureApproval(linus.page, "approval-plain-desktop", pane);
+
+    // A custom non-financial request can be reviewed with its own document.
+    const publication = await postCap<{ id: string }>(page, server.origin, "approvals.template.create", {
+      slug: "release-review", name: "内容发布审批", category: "operations", publish: true,
+      formSchema: { fields: [
+        { id: "scope", label: "发布范围", type: "short_text", required: true },
+        { id: "notes", label: "发布说明", type: "paragraph" },
+      ] },
+      chainSpec: { nodes: [{ ...leave.chainSpec.nodes[0], label: "负责人审批" }] },
+      specialCases: leave.specialCases,
+    });
+    const checklist = await sharedFile("doc", "发布检查清单");
+    await postCap(grace.page, server.origin, "office.doc.write", {
+      id: checklist, text: "帮助中心发布检查清单\n\n1. 核对桌面和手机上的操作步骤。\n2. 验证所有帮助链接与截图。\n3. 确认客服团队已收到更新通知。",
+    });
+    const release = await postCap<{ id: string }>(grace.page, server.origin, "approvals.request.create", {
+      templateId: publication.id, title: "帮助中心新版发布", attachments: [{ fileId: checklist }],
+      formValues: { scope: "中文帮助中心", notes: "更新新成员入门指南和常见问题，审核通过后发布。" },
+    });
+    await linus.page.goto(server.origin + "/#/approvals/" + release.id);
+    const documentButton = pane.getByRole("button", { name: "发布检查清单" });
+    await expect(documentButton).toBeVisible();
+    await expect(queue.locator('[aria-current="page"]')).toContainText("帮助中心新版发布");
+    await expect(pane).not.toContainText(/USD|费用明细|行程安排|关联审批单/);
+    for (const [layout, width, height] of [["desktop", 1440, 900], ["phone", 375, 812]] as const) {
+      await linus.page.setViewportSize({ width, height });
+      await captureApproval(linus.page, "approval-release-" + layout, pane);
+      await documentButton.click();
+      await expect(expanded).toContainText("验证所有帮助链接与截图");
+      await captureApproval(linus.page, "approval-document-" + layout, expanded);
+      await expanded.getByRole("button", { name: "返回审批" }).click();
+    }
+    await pane.getByRole("button", { name: "同意", exact: true }).click();
+    await expect(linus.page.locator(".ow-confirm-action")).toContainText("帮助中心新版发布");
+    await linus.page.getByRole("button", { name: "确认同意", exact: true }).click();
+    const next = pane.locator(".am-next");
+    await expect(next).toContainText("年假申请");
+    await captureApproval(linus.page, "approval-next-phone", pane);
+    await linus.page.setViewportSize({ width: 1440, height: 900 });
+    await captureApproval(linus.page, "approval-next-desktop", pane);
+    await next.click();
+    await expect(pane.getByRole("heading", { name: "年假申请" })).toBeVisible();
+    await expect(pane.locator(".am-materials, .am-next, .ap-notice")).toHaveCount(0);
 
     // 7. Simplified Chinese (zh-CN) UI parity with zero missing translation keys
     const prefs = await postCap<{ preferences: { uiLocale: { version: number } } }>(
@@ -363,16 +493,18 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     await dialog.getByRole("button", { name: "取消" }).click();
     await expect(dialog).toHaveCount(0);
     await page.goto(`${server.origin}/#/approvals/${original.id}`);
-    await expect(page.getByRole("heading", { name: "Time away" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "年假申请" })).toBeVisible();
     await expect(page.getByText("年假", { exact: true })).toBeVisible();
     await expect(page.locator(".ap-step-active")).toContainText("直属主管审批");
-    await expect(page.getByText("Handoff to Pat", { exact: true })).toBeVisible();
+    await expect(page.getByText("休假期间由 Pat 代为处理日常咨询。", { exact: true })).toBeVisible();
     await page.goto(`${server.origin}/#/approvals/templates`);
     await expect(page.getByRole("heading", { name: "审批模板", exact: true })).toBeVisible();
     const savedLeave = page.locator(".ap-card").filter({ has: page.getByText("请假申请", { exact: true }) });
     await savedLeave.getByRole("button", { name: "编辑", exact: true }).click();
     await expect(page.getByText("长期请假升级审批", { exact: true })).toBeVisible();
     const designer = page.locator(".ap-designer");
+    await expect(designer.locator('input[value="USD"]')).toHaveCount(0);
+    await expect(designer.locator(".ap-field-settings select")).toBeHidden();
     await designer.getByRole("button", { name: "审批流程", exact: true }).click();
     await expect(designer.locator('[data-section="chain"]')).toBeFocused();
     const nav = designer.locator(".ap-designer-nav");
@@ -389,9 +521,25 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     await captureApproval(page, "approval-designer-phone", designer);
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.getByRole("button", { name: "取消", exact: true }).click();
+    await page.getByRole("button", { name: "新建模板" }).click();
+    await designer.getByRole("button", { name: "表单字段", exact: true }).click();
+    await expect(designer.getByLabel("字段标识")).toHaveCount(2);
+    await expect(designer.getByLabel("字段标识").first()).toHaveValue("title");
+    await expect(designer.getByLabel("字段标识").last()).toHaveValue("reason");
+    await expect(designer.locator(".ap-field-settings")).toHaveCount(0);
+    await captureApproval(page, "approval-blank-desktop", designer);
+    await page.setViewportSize({ width: 375, height: 812 });
+    await designer.getByRole("button", { name: "表单字段", exact: true }).click();
+    await captureApproval(page, "approval-blank-phone", designer);
+    await designer.getByRole("button", { name: "添加条件分支" }).click();
+    await expect(designer.getByLabel("判断字段")).toHaveValue("title");
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.getByRole("button", { name: "取消", exact: true }).click();
     await page.goto(`${server.origin}/#/flows/approvals/templates?starter=expense-claim`);
     await expect(page).toHaveURL(/#\/approvals\/templates\?starter=expense-claim$/);
     await expect(page.locator('input[value="报销标题"]')).toBeVisible();
+    await expect(designer.locator(".ap-field-settings select")).toHaveValue("totalAmount");
+    await expect(designer.locator('.ap-field-settings input[value="USD"]')).toBeVisible();
     await expect(page.locator('input[value="直属主管审核"]')).toBeVisible();
     const missingZh = await page.evaluate(() =>
       (globalThis as unknown as { openWorkspaceMessages?: { missing: (locale: string) => { id: string }[] } })

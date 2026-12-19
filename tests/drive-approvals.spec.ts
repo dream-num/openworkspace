@@ -99,6 +99,7 @@ test("BP55-AT-01: sequential Sheet approval, reset on edit, auto-lock, audited u
     await approvalTab.click();
     await expect(comment).toHaveValue("First pass looks good");
     await adaDialog.getByRole("button", { name: "Approve", exact: true }).click();
+    await ada.getByRole("button", { name: "Confirm approval" }).click();
     await expect(adaDialog.getByText("Approval recorded.")).toBeVisible();
     await expect(adaDialog.locator(".dr-approval-decision-approved")).toContainText("Approved");
     await adaDialog.getByRole("button", { name: "Close" }).click();
@@ -123,6 +124,7 @@ test("BP55-AT-01: sequential Sheet approval, reset on edit, auto-lock, audited u
     const adaV2Dialog = ada.getByRole("dialog");
     await adaV2Dialog.getByLabel("Approval comment").fill("Updated 650 approved");
     await adaV2Dialog.getByRole("button", { name: "Approve", exact: true }).click();
+    await ada.getByRole("button", { name: "Confirm approval" }).click();
     await expect(adaV2Dialog.getByText("Approval recorded.")).toBeVisible();
     await adaV2Dialog.getByRole("button", { name: "Close" }).click();
 
@@ -133,6 +135,7 @@ test("BP55-AT-01: sequential Sheet approval, reset on edit, auto-lock, audited u
     await expect(graceV2Dialog.getByRole("button", { name: "Approve", exact: true })).toBeVisible();
     await graceV2Dialog.getByLabel("Approval comment").fill("Final sign-off");
     await graceV2Dialog.getByRole("button", { name: "Approve", exact: true }).click();
+    await grace.getByRole("button", { name: "Confirm approval" }).click();
     await expect(graceV2Dialog.getByText("Locked after approval")).toBeVisible();
     await expect(graceV2Dialog.locator(".dr-approval-stamp").first()).toContainText(/Approved by Ada Lovelace, Grace Hopper on .*, version 2/);
     await graceV2Dialog.getByRole("button", { name: "Close" }).click();
@@ -166,6 +169,7 @@ test("BP55-AT-01: sequential Sheet approval, reset on edit, auto-lock, audited u
     await unlockedRow.getByRole("button", { name: `Actions for ${sheetName}` }).click();
     await hedy.getByRole("menuitem", { name: "Version history & approvals" }).click();
     const versionsDialog = hedy.getByRole("dialog");
+    await versionsDialog.locator(".dr-versions-section summary").click();
     const versionItems = versionsDialog.locator(".dr-version-item");
     await expect(versionItems.filter({ hasText: "Version 3" })).toBeVisible();
     const v2Item = versionItems.filter({ hasText: "Version 2" });
@@ -221,11 +225,13 @@ test("Drive checks access before sending and the inbox cannot approve an unseen 
     await expect(item.getByRole("link", { name: "Review request" })).toHaveAttribute("href", /^\/#\/requests\//);
     await revise(1900);
     await item.getByRole("button", { name: "Approve", exact: true }).click();
+    await reviewer.getByRole("button", { name: "Confirm approval" }).click();
     await expect(reviewer.getByRole("alert")).toContainText("Review the latest details");
     await expect(item).toContainText("Version 2");
     await visit(reviewer, "#/flows/approvals");
     await expect(item).toContainText("Version 2");
     await item.getByRole("button", { name: "Decline", exact: true }).click();
+    await reviewer.getByRole("button", { name: "Confirm decline" }).click();
     await expect(reviewer.getByText("Request declined.")).toBeVisible();
     await expect(item).toHaveCount(0);
     const result = await call<{ approvals: { status: string; versionNumber: number }[]; lock: { locked: boolean } }>(
@@ -248,7 +254,7 @@ test("Drive checks access before sending and the inbox cannot approve an unseen 
     await visit(reviewer, `#/requests/${next.steps[0].requestId}`);
     const review = reviewer.locator(".rq-review");
     await expectBeside(review.locator(".rq-paper"), review.locator(".rq-decision"));
-    await expect(review.getByRole("link", { name: "Travel policy" })).toBeVisible();
+    await expect(review.getByRole("button", { name: "Travel policy" })).toBeVisible();
     await expect(review).toContainText("Restricted or unavailable file");
     await expect(review).not.toContainText("Private forecast");
     await captureApproval(reviewer, "drive-link-desktop", review);
@@ -259,6 +265,7 @@ test("Drive checks access before sending and the inbox cannot approve an unseen 
     await expect(reviewer.getByText("Review due")).toBeVisible();
     await expect(reviewer.locator(".rq-file-link")).toHaveAttribute("href", `/d/${id}`);
     await reviewer.getByRole("button", { name: "Approve version" }).click();
+    await reviewer.getByRole("button", { name: "Confirm approval" }).click();
     await expect(reviewer.getByRole("button", { name: "Decline" })).toHaveCount(0);
     const approved = await call<{ lock: { locked: boolean } }>(owner, "drive.file.versions", { id });
     expect(approved.lock.locked).toBe(true);
