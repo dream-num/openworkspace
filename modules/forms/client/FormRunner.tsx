@@ -5,14 +5,18 @@ import { PeoplePicker } from "@open-workspace/client-core/people/PeoplePicker";
 import { Check, ChevronLeft, ChevronRight, Heart, Plus, Send, Star, ThumbUp, Trash2, Upload, X } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import {
+  acceptAttributeForExtensions,
   nextSectionFrom,
+  normalizeAllowedExtensions,
   orderedSectionsOf,
   parsePrefillQuery,
+  selectedUploadCategories,
   type CurrencyAnswer,
   type FileUploadAnswerItem,
   type FormAnswers,
   type FormAnswerValue,
   type FormQuestion,
+  type FormUploadFileCategoryId,
   type LineItemsAnswer,
   type PublicChallengePayload,
   type PublicChallengeSubmission,
@@ -158,12 +162,33 @@ export function FormRunner({
 
   const handleUpload = async (q: FormQuestion, fileList: FileList | null) => {
     if (!fileList?.length) return;
+    const files = Array.from(fileList);
+    const existing = (answers[q.id] as FileUploadAnswerItem[] | undefined) ?? [];
+    const maxFiles = q.validation?.maxFiles ?? 5;
+    if (existing.length + files.length > maxFiles) {
+      setError(t("forms.runner.uploadTooMany", { count: maxFiles }));
+      return;
+    }
+    const allowedExt = normalizeAllowedExtensions(q.validation?.allowedExtensions);
+    const maxSizeMb = q.validation?.maxFileSizeMb;
+    for (const file of files) {
+      if (allowedExt.length) {
+        const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
+        if (!allowedExt.includes(ext)) {
+          setError(t("forms.runner.uploadWrongType", { name: file.name }));
+          return;
+        }
+      }
+      if (maxSizeMb !== undefined && file.size > maxSizeMb * 1024 * 1024) {
+        setError(t("forms.runner.uploadTooLarge", { name: file.name, size: String(maxSizeMb) }));
+        return;
+      }
+    }
     setUploadingQ(q.id);
     setError(null);
     try {
-      const existing = (answers[q.id] as FileUploadAnswerItem[] | undefined) ?? [];
       const uploaded: FileUploadAnswerItem[] = [...existing];
-      for (const file of Array.from(fileList)) {
+      for (const file of files) {
         const item = await formsApi.uploadFile(form.id, q.id, file);
         uploaded.push(item);
       }
@@ -649,9 +674,9 @@ function QuestionInputCard({
       {q.type === "date" && (
         <input
           id={inputId}
-          type="date"
+          type={q.includeTime ? "datetime-local" : "date"}
           className="fm-input"
-          style={{ maxWidth: 220 }}
+          style={{ maxWidth: q.includeTime ? 260 : 220 }}
           value={typeof value === "string" ? value : ""}
           onChange={(e) => onChange(e.target.value)}
         />
@@ -933,26 +958,55 @@ function QuestionInputCard({
         </table>
       )}
 
-      {q.type === "file_upload" && (
-        <div className="fm-col">
-          <label className="fm-btn" style={{ width: "fit-content" }}>
-            <Upload size={16} /> {uploading ? t("forms.runner.uploading") : t("forms.runner.uploadFile")}
-            <input type="file" hidden disabled={uploading} onChange={(e) => onUpload(e.target.files)} />
-          </label>
-          {Array.isArray(value) && (value as FileUploadAnswerItem[]).map((item) => (
-            <div key={item.uploadId} className="fm-row" style={{ fontSize: 13 }}>
-              <span>{item.fileName}</span>
-              <button
-                type="button"
-                className="fm-btn fm-btn-sm fm-btn-danger"
-                onClick={() => onChange((value as FileUploadAnswerItem[]).filter((x) => x.uploadId !== item.uploadId))}
-              >
-                <Trash2 size={16} />
-              </button>
-            </div>
-          ))}
-        </div>
-      )}
+      {q.type === "file_upload" && (() => {
+        const uploaded = Array.isArray(value) ? (value as FileUploadAnswerItem[]) : [];
+        const maxFiles = q.validation?.maxFiles ?? 5;
+        const maxSizeMb = q.validation?.maxFileSizeMb;
+        const allowedExt = normalizeAllowedExtensions(q.validation?.allowedExtensions);
+        const categories = selectedUploadCategories(allowedExt);
+        const categoryText = categories.length
+          ? categories.map((id: FormUploadFileCategoryId) => t(`forms.builder.uploadType.${id}`)).join(", ")
+          : allowedExt.length
+            ? allowedExt.map((ext) => `.${ext}`).join(", ")
+            : "";
+        const hints = [
+          t("forms.runner.uploadLimitFiles", { count: maxFiles }),
+          ...(maxSizeMb ? [t("forms.runner.uploadLimitSize", { size: String(maxSizeMb) })] : []),
+          ...(categoryText ? [t("forms.runner.uploadLimitTypes", { types: categoryText })] : []),
+        ];
+        const limitReached = uploaded.length >= maxFiles;
+        return (
+          <div className="fm-col">
+            <label className={`fm-btn${uploading || limitReached ? " disabled" : ""}`} style={{ width: "fit-content" }}>
+              <Upload size={16} /> {uploading ? t("forms.runner.uploading") : t("forms.runner.uploadFile")}
+              <input
+                type="file"
+                hidden
+                multiple={maxFiles > 1}
+                accept={acceptAttributeForExtensions(allowedExt)}
+                disabled={uploading || limitReached}
+                onChange={(e) => {
+                  onUpload(e.target.files);
+                  e.target.value = "";
+                }}
+              />
+            </label>
+            <small className="fm-upload-hint">{hints.join(" · ")}</small>
+            {uploaded.map((item) => (
+              <div key={item.uploadId} className="fm-row" style={{ fontSize: 13 }}>
+                <span>{item.fileName}</span>
+                <button
+                  type="button"
+                  className="fm-btn fm-btn-sm fm-btn-danger"
+                  onClick={() => onChange(uploaded.filter((x) => x.uploadId !== item.uploadId))}
+                >
+                  <Trash2 size={16} />
+                </button>
+              </div>
+            ))}
+          </div>
+        );
+      })()}
 
       {q.type === "line_items" && (
         <LineItemsEditor question={q} value={value as LineItemsAnswer | undefined} onChange={onChange} />

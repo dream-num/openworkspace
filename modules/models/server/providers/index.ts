@@ -70,10 +70,10 @@ export function reasoningProviderOptions(
   reasoningEffort?: ReasoningEffort,
   capabilities: readonly ModelCapability[] = [],
 ): Record<string, Record<string, JSONValue>> | undefined {
-  // Bailian enables thinking by default on this hybrid model. The toggle is a
+  // Bailian enables thinking by default on hybrid Qwen 3 models. The toggle is a
   // provider extension, so never forward it to a generic compatible endpoint.
   if (reasoningEffort === "off" && endpoint.family === "openai-compatible" && endpoint.preset === "qwen" &&
-    /^qwen3\.7-plus$/i.test(model)) return { connection: { enable_thinking: false } };
+    /^qwen3(?:\.\d+)?-(?:plus|flash|max)(?:-\d{4}-\d{2}-\d{2}|-preview)?$/i.test(model)) return { connection: { enable_thinking: false } };
   if (!reasoningEffort || !supportsReasoningEffort(endpoint.family, model, capabilities)) return undefined;
   switch (endpoint.family) {
     case "openai":

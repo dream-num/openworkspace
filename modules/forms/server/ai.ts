@@ -288,6 +288,7 @@ export async function draftFormWithModel(
       },
     ],
     output: draftFormOutputSchema,
+    reasoningEffort: "off",
   }, context);
 
   const raw = (result.output && typeof result.output === "object" ? result.output as Record<string, unknown> : tryParseJson(result.text)) ?? {};
@@ -334,6 +335,7 @@ export async function suggestQuestionsWithModel(
       },
     ],
     output: suggestQuestionsOutputSchema,
+    reasoningEffort: "off",
   }, context);
 
   const raw = (result.output && typeof result.output === "object" ? result.output as Record<string, unknown> : tryParseJson(result.text)) ?? {};
@@ -374,6 +376,7 @@ export async function suggestOptionsWithModel(
       { role: "user", content: `Form data: ${JSON.stringify(data)}\n\nAuthor's request: ${goal?.trim() || "Suggest additional options."}` },
     ],
     output: suggestOptionsOutputSchema,
+    reasoningEffort: "off",
   }, context);
   const raw = result.output && typeof result.output === "object" ? result.output as Record<string, unknown> : tryParseJson(result.text);
   const key = (label: string) => label.normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
@@ -457,6 +460,7 @@ export async function summarizeResponsesWithModel(
         },
       ],
       output: summarizeResponsesOutputSchema,
+      reasoningEffort: "off",
     }, context);
 
     const raw = (result.output && typeof result.output === "object" ? result.output as Record<string, unknown> : tryParseJson(result.text)) ?? {};

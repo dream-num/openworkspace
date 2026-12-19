@@ -9,6 +9,7 @@ import { fileAsNow, listFiles } from "@open-workspace/client-core/storage";
 import {
   Check,
   ChevronLeft,
+  Copy,
   Eye,
   Palette,
   Send,
@@ -160,7 +161,7 @@ function FormsHome({ app, query }: { app: AppPageProps["app"]; query: string }) 
               className="fm-ai-bar"
               onSubmit={(e) => {
                 e.preventDefault();
-                if (aiPrompt.trim().length >= 3) setDrafting(true);
+                if (!busy) setDrafting(true);
               }}
             >
               <input
@@ -176,7 +177,7 @@ function FormsHome({ app, query }: { app: AppPageProps["app"]; query: string }) 
                 <input type="checkbox" checked={aiQuiz} disabled={busy} onChange={(e) => setAiQuiz(e.target.checked)} />
                 {t("forms.badge.quiz")}
               </label>
-              <button type="submit" className="fm-btn fm-btn-primary" disabled={busy || aiPrompt.trim().length < 3}>
+              <button type="submit" className="fm-btn fm-btn-primary" disabled={busy}>
                 <AgentEntryMark size={16}/> {t("forms.home.aiDraftButton")}
               </button>
             </form>
@@ -308,6 +309,8 @@ export function FormWorkspace({
   };
   const [showDraft, setShowDraft] = useState(false);
   const [showPublish, setShowPublish] = useState(false);
+  const [publishNotice, setPublishNotice] = useState<{ kind: "published" | "closed"; link?: string } | null>(null);
+  const [copiedNotice, setCopiedNotice] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Reset tab & transient state cleanly whenever formId or initialTab changes (prevents cross-form state bleed!)
@@ -324,6 +327,8 @@ export function FormWorkspace({
     setShowThemeDrawer(false);
     setShowHeader(false);
     setShowPublish(false);
+    setPublishNotice(null);
+    setCopiedNotice(false);
     setError(null);
     void formsApi.get(formId).then(
       (res) => {
@@ -343,6 +348,12 @@ export function FormWorkspace({
     );
     return () => { alive = false; };
   }, [formId]);
+
+  useEffect(() => {
+    if (!publishNotice) return;
+    const timer = window.setTimeout(() => setPublishNotice(null), 8000);
+    return () => window.clearTimeout(timer);
+  }, [publishNotice]);
 
   if (error) {
     return (
@@ -481,7 +492,7 @@ export function FormWorkspace({
               <Eye size={16} /> <span className="fm-topbar-link-label">{t("forms.action.preview")}</span>
             </a>
             {result.canEdit && (
-              <button type="button" className="fm-btn fm-btn-primary fm-btn-pill" onClick={() => void afterSave(() => setShowPublish(true))}>
+              <button type="button" className="fm-btn fm-btn-primary fm-btn-pill" onClick={() => void afterSave(() => { setPublishNotice(null); setShowPublish(true); })}>
                 <Send size={16} /> {t("forms.action.publish")}
               </button>
             )}
@@ -597,9 +608,49 @@ export function FormWorkspace({
           key={form.id}
           form={form}
           onUpdated={updateFormState}
+          onPublished={(updated) => {
+            const link = updated.publicToken && updated.publishing.audience.kind === "public"
+              ? `${window.location.origin}/#/public-forms/${updated.publicToken}`
+              : `${window.location.origin}/#/forms/${updated.id}/respond`;
+            setCopiedNotice(false);
+            setPublishNotice({ kind: "published", link });
+          }}
+          onClosed={() => {
+            setCopiedNotice(false);
+            setPublishNotice({ kind: "closed" });
+          }}
           onOpenCollaborators={result.canEdit ? () => void openCollaboratorsShare(form.baseFileId) : undefined}
           onClose={() => setShowPublish(false)}
         />
+      )}
+
+      {publishNotice && (
+        <div className="fm-toast" role="status">
+          <span>
+            {publishNotice.kind === "published" ? t("forms.publish.publishedNotice") : t("forms.publish.closedNotice")}
+          </span>
+          {publishNotice.link && (
+            <button
+              type="button"
+              className="fm-btn fm-btn-sm"
+              onClick={() => {
+                void navigator.clipboard?.writeText(publishNotice.link!).catch(() => undefined);
+                setCopiedNotice(true);
+              }}
+            >
+              {copiedNotice ? <Check size={16} /> : <Copy size={16} />}
+              {copiedNotice ? t("forms.action.copied") : t("forms.publish.copyLink")}
+            </button>
+          )}
+          <button
+            type="button"
+            className="fm-btn fm-btn-icon"
+            aria-label={t("forms.action.close")}
+            onClick={() => setPublishNotice(null)}
+          >
+            <X size={16} />
+          </button>
+        </div>
       )}
 
       {shareTarget && (

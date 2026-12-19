@@ -44,8 +44,9 @@ export function Popover({
           side={side}
           align={align}
           sideOffset={sideOffset}
-          collisionBoundary={ownerDocument?.documentElement}
+          collisionBoundary={ownerDocument && typeof document !== "undefined" && ownerDocument !== document ? ownerDocument.documentElement : undefined}
           collisionPadding={8}
+          collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}
         >
           <BasePopover.Popup className={`ow-ui-popover ${className}`.trim()} aria-label={triggerLabel}>
             {children}

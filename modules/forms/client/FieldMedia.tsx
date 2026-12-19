@@ -4,7 +4,6 @@ import { useT } from "@open-workspace/client-core/i18n";
 import { Image, Paperclip, X } from "@open-workspace/client-core/ui/icons";
 import type { FormAttachment, FormImage } from "@open-workspace/forms-contracts";
 import { MediaDialog } from "./BuilderDialogs";
-import { Attachments } from "./FormMedia";
 
 export function ImageButton({ image, onChange }: { image?: FormImage; onChange: (image?: FormImage) => void }) {
   const t = useT();
@@ -23,21 +22,34 @@ export function ImageButton({ image, onChange }: { image?: FormImage; onChange: 
   );
 }
 
-export function FileField({ files = [], disabled, onChange }: {
+export function AttachPicker({ files = [], onChange, onClose }: {
   files?: FormAttachment[];
-  disabled: boolean;
   onChange: (files: FormAttachment[]) => void;
+  onClose: () => void;
 }) {
+  const t = useT();
+  const label = t("forms.media.attach");
   return (
-    <div className="fm-files">
-      <Attachments files={files} onRemove={disabled ? undefined : (id) => onChange(files.filter((file) => file.id !== id))} />
-      {!disabled && <AttachButton files={files} onChange={onChange} />}
-    </div>
+    <FilePicker
+      multiple
+      protectedFiles
+      title={label}
+      action={t("forms.builder.insert")}
+      already={files.map((file) => file.id)}
+      uploadFolder={async () => null}
+      onClose={onClose}
+      onPick={({ files: picked }) => {
+        onChange([...files, ...picked.map(({ id, name }) => ({ id, name }))]);
+        onClose();
+      }}
+    />
   );
 }
 
-export function AttachButton({ files = [], onChange }: {
+export function AttachButton({ files = [], iconOnly = false, className = "", onChange }: {
   files?: FormAttachment[];
+  iconOnly?: boolean;
+  className?: string;
   onChange: (files: FormAttachment[]) => void;
 }) {
   const t = useT();
@@ -45,15 +57,16 @@ export function AttachButton({ files = [], onChange }: {
   const label = t("forms.media.attach");
   return (
     <>
-      <button type="button" className="fm-btn fm-btn-sm fm-btn-ghost" onClick={() => setOpen(true)}>
-        <Paperclip size={16} />{label}
+      <button
+        type="button"
+        className={`${iconOnly ? "fm-btn fm-btn-icon" : "fm-btn fm-btn-sm fm-btn-ghost"}${className ? ` ${className}` : ""}`}
+        aria-label={label}
+        title={label}
+        onClick={() => setOpen(true)}
+      >
+        <Paperclip size={iconOnly ? 20 : 16} />{!iconOnly && label}
       </button>
-      {open && <FilePicker multiple protectedFiles title={label} action={t("forms.builder.insert")}
-        already={files.map((file) => file.id)} uploadFolder={async () => null} onClose={() => setOpen(false)}
-        onPick={({ files: picked }) => {
-          onChange([...files, ...picked.map(({ id, name }) => ({ id, name }))]);
-          setOpen(false);
-        }} />}
+      {open && <AttachPicker files={files} onChange={onChange} onClose={() => setOpen(false)} />}
     </>
   );
 }

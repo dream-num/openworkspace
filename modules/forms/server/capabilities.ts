@@ -496,7 +496,7 @@ export function formCapabilities(service: FormsService, models?: ModelService): 
         required: ["prompt"],
         additionalProperties: false,
         properties: {
-          prompt: { type: "string", minLength: 3, maxLength: 4000, description: "Description of the form or quiz to draft." },
+          prompt: { type: "string", minLength: 1, maxLength: 4000, description: "Description of the form or quiz to draft." },
           quiz: { type: "boolean", description: "When true, draft a graded quiz with points and answer keys." },
           language: { type: "string", description: "Optional target language tag such as en-US or zh-CN." },
           create: { type: "boolean", description: "When true, immediately create the drafted form and its bound smart table in Drive." },

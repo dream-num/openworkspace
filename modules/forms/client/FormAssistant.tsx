@@ -87,7 +87,7 @@ export function DraftDialog({ initialPrompt = "", initialQuiz = false, onClose }
     setCreateError("");
     const { draft } = await formsApi.aiDraft({ prompt: prompt.trim(), quiz });
     return { draft, prompt: prompt.trim(), quiz };
-  }, !!initialPrompt);
+  }, initialPrompt.trim().length > 0);
   const draft = result?.draft;
   const current = result && result.prompt === prompt.trim() && result.quiz === quiz;
   const accept = async () => {
@@ -119,7 +119,7 @@ export function DraftDialog({ initialPrompt = "", initialQuiz = false, onClose }
             onClick={() => void accept()}>{creating ? t("forms.home.creating") : t("forms.home.create")}</button>
         </>
       )}>
-      <Prompt inputRef={promptRef} value={prompt} onChange={setPrompt} onSubmit={generate} disabled={loading || creating} limit={4000} minLength={3}
+      <Prompt inputRef={promptRef} value={prompt} onChange={setPrompt} onSubmit={generate} disabled={loading || creating} limit={4000} minLength={1}
         placeholder={t("forms.home.aiPromptPlaceholder")} retry={current}>
         <label className="fm-row">
           <input type="checkbox" checked={quiz} disabled={loading || creating} onChange={(e) => setQuiz(e.target.checked)} />

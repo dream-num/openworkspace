@@ -27,6 +27,7 @@ import {
   KeyRound,
   Layers,
   Mail,
+  Paperclip,
   PenLine,
   Phone,
   Plus,
@@ -46,7 +47,13 @@ import { Popover } from "@open-workspace/client-core/ui/Popover";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import {
   baseFieldTypeForQuestion,
+  formUploadFileCategories,
+  formUploadMaxFileCounts,
+  formUploadMaxFileSizesMb,
   questionTypesForField,
+  selectedUploadCategories,
+  toggleUploadCategory,
+  type EffectiveFormsPolicy,
   type FormBranchTarget,
   type FormDefinition,
   type FormLayoutBlock,
@@ -54,6 +61,7 @@ import {
   type FormQuestionType,
   type FormSection,
   type FormTheme,
+  type FormUploadFileCategoryId,
 } from "@open-workspace/forms-contracts";
 import { formsApi } from "./api";
 import { OptionSuggestions, QuestionSuggestions } from "./FormAssistant";
@@ -63,7 +71,7 @@ import { showSection } from "./FormTypography";
 import { artwork } from "./artwork";
 import { FormArtwork, HeaderDialog } from "./FormHeader";
 import { TextField } from "./FormText";
-import { AttachButton, FileField, ImageButton } from "./FieldMedia";
+import { AttachButton, AttachPicker, ImageButton } from "./FieldMedia";
 import { Attachments, FormMedia, Picture, sectionItems } from "./FormMedia";
 import { useBuilderDrag } from "./useBuilderDrag";
 
@@ -166,12 +174,20 @@ export function FormBuilder({
   const [descriptions, setDescriptions] = useState<Record<string, boolean>>({});
   const [branches, setBranches] = useState<Record<string, boolean>>({});
   const [menuId, setMenuId] = useState<string | null>(null);
+  const [attachQuestionId, setAttachQuestionId] = useState<string | null>(null);
+  const [restrictUploadTypes, setRestrictUploadTypes] = useState<Record<string, boolean>>({});
+  const [policy, setPolicy] = useState<EffectiveFormsPolicy | null>(null);
   const [openValidation, setOpenValidation] = useState<Record<string, boolean>>({});
   const [openQuizKey, setOpenQuizKey] = useState<Record<string, boolean>>({});
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!canEdit) return;
+    void formsApi.policy().then(setPolicy).catch(() => undefined);
+  }, [canEdit]);
 
   const editSeqRef = useRef(0);
   const saveInFlightRef = useRef<Promise<boolean> | null>(null);
@@ -510,6 +526,13 @@ export function FormBuilder({
     if (nextType === "currency" && !q.currencyCode) {
       patch.currencyCode = "USD";
     }
+    if (nextType === "file_upload") {
+      patch.validation = { maxFiles: 1, maxFileSizeMb: 10 };
+    }
+    if (nextType !== "date") {
+      patch.includeTime = undefined;
+      patch.includeYear = undefined;
+    }
     if (nextType === "line_items" && !q.lineItemColumns?.length) {
       patch.lineItemCurrency = "USD";
       patch.lineItemColumns = [
@@ -534,6 +557,7 @@ export function FormBuilder({
   };
 
   const typeLabel = useQuestionTypeLabel();
+  const uploadCategoryLabel = (id: FormUploadFileCategoryId) => t(`forms.builder.uploadType.${id}`);
 
   const canMoveUp = (secIdx: number, qIdxInSec: number) => secIdx > 0 || qIdxInSec > 0;
   const canMoveDown = (secIdx: number, qIdxInSec: number, secLen: number) =>
@@ -548,18 +572,28 @@ export function FormBuilder({
         <FormArtwork theme={liveTheme} onEdit={canEdit ? () => onShowHeader(true) : undefined} />
         {/* Form header card (borderless Google Forms typography) */}
         <div className="fm-card fm-card-header fm-col">
-          <TextField
-            className="fm-clean-title"
-            value={title}
-            disabled={!canEdit}
-            label={t("forms.builder.formTitleLabel")}
-            format={header?.titleFormat}
-            onChange={(text, format) => {
-              setTitle(text);
-              onTitlePreview?.(text);
-              changeHeader({ titleFormat: format });
-            }}
-          />
+          <div className="fm-row-nowrap" style={{ justifyContent: "space-between", alignItems: "flex-start" }}>
+            <TextField
+              className="fm-clean-title"
+              value={title}
+              disabled={!canEdit}
+              label={t("forms.builder.formTitleLabel")}
+              format={header?.titleFormat}
+              onChange={(text, format) => {
+                setTitle(text);
+                onTitlePreview?.(text);
+                changeHeader({ titleFormat: format });
+              }}
+            />
+            {canEdit && (
+              <AttachButton
+                iconOnly
+                className="fm-card-attach"
+                files={header?.attachments}
+                onChange={(attachments) => changeHeader({ attachments })}
+              />
+            )}
+          </div>
           <TextField
             className="fm-clean-desc"
             placeholder={t("forms.builder.formDescPlaceholder")}
@@ -572,14 +606,17 @@ export function FormBuilder({
               changeHeader({ descriptionFormat: format });
             }}
           />
-          <div className="fm-row">
-            <FileField files={header?.attachments} disabled={!canEdit} onChange={(attachments) => changeHeader({ attachments })} />
-            {canEdit && !artwork(liveTheme) && (
+          <Attachments
+            files={header?.attachments}
+            onRemove={!canEdit ? undefined : (id) => changeHeader({ attachments: header?.attachments?.filter((file) => file.id !== id) })}
+          />
+          {canEdit && !artwork(liveTheme) && (
+            <div className="fm-row">
               <button type="button" className="fm-btn fm-btn-sm fm-btn-ghost" aria-haspopup="dialog" onClick={() => onShowHeader(true)}>
                 <Image size={16} />{t("forms.builder.chooseArt")}
               </button>
-            )}
-          </div>
+            </div>
+          )}
 
           {notice && <div className="fm-banner fm-banner-success" role="status">{notice}</div>}
           {error && <div className="fm-banner fm-banner-error" role="alert">{error}</div>}
@@ -612,6 +649,14 @@ export function FormBuilder({
                       format={sec.titleFormat}
                       onChange={(text, format) => updateSection(sec.id, { title: text, titleFormat: format })}
                     />
+                    {canEdit && (
+                      <AttachButton
+                        iconOnly
+                        className="fm-card-attach"
+                        files={sec.attachments}
+                        onChange={(attachments) => updateSection(sec.id, { attachments })}
+                      />
+                    )}
                     {canEdit && orderedSections.length > 1 && (
                       <button
                         type="button"
@@ -633,8 +678,10 @@ export function FormBuilder({
                     format={sec.descriptionFormat}
                     onChange={(text, format) => updateSection(sec.id, { description: text, descriptionFormat: format })}
                   />
-                  <FileField files={sec.attachments} disabled={!canEdit}
-                    onChange={(attachments) => updateSection(sec.id, { attachments })} />
+                  <Attachments
+                    files={sec.attachments}
+                    onRemove={!canEdit ? undefined : (id) => updateSection(sec.id, { attachments: sec.attachments?.filter((file) => file.id !== id) })}
+                  />
                   {orderedSections.length > 1 && (
                     <div className="fm-row" style={{ paddingBlockStart: 4 }}>
                       <label style={{ fontSize: 12, color: "var(--ow-color-on-surface-variant)", display: "inline-flex", alignItems: "center", gap: 4 }} htmlFor={`fm-sec-next-${sec.id}`}>
@@ -685,6 +732,14 @@ export function FormBuilder({
                           format={blk.titleFormat}
                           onChange={(text, format) => updateLayoutBlock(sec.id, blk.id, { title: text, titleFormat: format })}
                         />
+                        {canEdit && (
+                          <AttachButton
+                            iconOnly
+                            className="fm-card-attach"
+                            files={blk.attachments}
+                            onChange={(attachments) => updateLayoutBlock(sec.id, blk.id, { attachments })}
+                          />
+                        )}
                         {canEdit && (blk.kind === "image" || blk.kind === "video") && (
                           <button type="button" className="fm-btn fm-btn-icon" aria-label={t("forms.builder.editMedia")} onClick={() => setDialog(blk)}>
                             <PenLine size={20} />
@@ -711,8 +766,10 @@ export function FormBuilder({
                         format={blk.descriptionFormat}
                         onChange={(text, format) => updateLayoutBlock(sec.id, blk.id, { description: text, descriptionFormat: format })}
                       />
-                      <FileField files={blk.attachments} disabled={!canEdit}
-                        onChange={(attachments) => updateLayoutBlock(sec.id, blk.id, { attachments })} />
+                      <Attachments
+                        files={blk.attachments}
+                        onRemove={!canEdit ? undefined : (id) => updateLayoutBlock(sec.id, blk.id, { attachments: blk.attachments?.filter((file) => file.id !== id) })}
+                      />
                       <FormMedia block={blk} />
                     </div>
                   );
@@ -723,14 +780,11 @@ export function FormBuilder({
                 const types = q.linkedField
                   ? questionTypesForField({ type: baseFieldTypeForQuestion(q.type), options: q.options?.map((o) => o.label) })
                   : questionTypes;
-                const canValidate = ["short_answer", "paragraph", "number", "currency", "checkboxes", "line_items", "file_upload"].includes(q.type);
+                const canValidate = ["short_answer", "paragraph", "number", "currency", "checkboxes", "line_items", "email", "phone"].includes(q.type);
                 const valOpen = canValidate && (openValidation[q.id] ?? Boolean(q.validation));
                 const showDescription = descriptions[q.id] ?? Boolean(q.description);
                 const showBranches = branches[q.id] ?? Boolean(q.options?.some((option) => option.branch));
                 const quizOpen = Boolean(openQuizKey[q.id]);
-                const showShortPreview = [
-                  "short_answer", "email", "phone", "number", "date", "time", "file_upload", "person", "department",
-                ].includes(q.type);
 
                 return (
                   <div
@@ -790,15 +844,162 @@ export function FormBuilder({
                     <Attachments files={q.attachments} onRemove={!canEdit ? undefined : (id) =>
                       updateQuestion(q.id, { attachments: q.attachments?.filter((file) => file.id !== id) })} />
 
-                    {/* Authentic visual answer previews for non-choice text/value fields */}
-                    {showShortPreview && (
-                      <div className="fm-preview-line">
-                        {typeLabel(q.type)} — {t("forms.builder.shortAnswerPreview")}
-                      </div>
+                    {/* Google Forms-authentic answer previews per question type */}
+                    {q.type === "short_answer" && (
+                      <div className="fm-preview-line">{t("forms.builder.shortAnswerPreview")}</div>
                     )}
                     {q.type === "paragraph" && (
                       <div className="fm-preview-line wide">{t("forms.builder.longAnswerPreview")}</div>
                     )}
+                    {q.type === "date" && (
+                      <div className="fm-preview-row">
+                        <div className="fm-preview-line fm-preview-iconic">
+                          <span>{t("forms.builder.datePreview")}</span>
+                          <CalendarDays size={18} aria-hidden />
+                        </div>
+                        {q.includeTime && (
+                          <div className="fm-preview-line fm-preview-iconic fm-preview-short">
+                            <span>{t("forms.builder.timePreview")}</span>
+                            <Clock3 size={18} aria-hidden />
+                          </div>
+                        )}
+                      </div>
+                    )}
+                    {q.type === "time" && (
+                      <div className="fm-preview-line fm-preview-iconic fm-preview-short">
+                        <span>{t("forms.builder.timePreview")}</span>
+                        <Clock3 size={18} aria-hidden />
+                      </div>
+                    )}
+                    {q.type === "email" && (
+                      <div className="fm-preview-line fm-preview-iconic">
+                        <span>{t("forms.builder.emailPreview")}</span>
+                        <Mail size={16} aria-hidden />
+                      </div>
+                    )}
+                    {q.type === "phone" && (
+                      <div className="fm-preview-line fm-preview-iconic">
+                        <span>{t("forms.builder.phonePreview")}</span>
+                        <Phone size={16} aria-hidden />
+                      </div>
+                    )}
+                    {q.type === "number" && (
+                      <div className="fm-preview-line fm-preview-iconic fm-preview-short">
+                        <span>{t("forms.builder.numberPreview")}</span>
+                        <Hash size={16} aria-hidden />
+                      </div>
+                    )}
+                    {q.type === "person" && (
+                      <div className="fm-preview-line fm-preview-iconic">
+                        <span>{t("forms.builder.personPreview")}</span>
+                        <Users size={16} aria-hidden />
+                      </div>
+                    )}
+                    {q.type === "department" && (
+                      <div className="fm-preview-line fm-preview-iconic">
+                        <span>{t("forms.builder.departmentPreview")}</span>
+                        <Building size={16} aria-hidden />
+                      </div>
+                    )}
+                    {q.type === "file_upload" && (() => {
+                      const selectedCats = selectedUploadCategories(q.validation?.allowedExtensions);
+                      const restrictOn = restrictUploadTypes[q.id] ?? selectedCats.length > 0;
+                      const maxFiles = q.validation?.maxFiles ?? 1;
+                      const maxFileSizeMb = q.validation?.maxFileSizeMb ?? 10;
+                      const fileCounts = formUploadMaxFileCounts.includes(maxFiles as (typeof formUploadMaxFileCounts)[number])
+                        ? [...formUploadMaxFileCounts]
+                        : [...formUploadMaxFileCounts, maxFiles].sort((a, b) => a - b);
+                      const fileSizes = formUploadMaxFileSizesMb.includes(maxFileSizeMb as (typeof formUploadMaxFileSizesMb)[number])
+                        ? [...formUploadMaxFileSizesMb]
+                        : [...formUploadMaxFileSizesMb, maxFileSizeMb].sort((a, b) => a - b);
+                      const policyMaxMb = policy ? Math.max(1, Math.floor(policy.uploadMaxBytes.value / (1024 * 1024))) : null;
+                      return (
+                        <div className="fm-upload-config">
+                          <label className="fm-upload-row fm-switch">
+                            <span>{t("forms.builder.uploadAllowSpecific")}</span>
+                            <input
+                              type="checkbox"
+                              role="switch"
+                              disabled={!canEdit}
+                              checked={restrictOn}
+                              onChange={(e) => {
+                                const checked = e.target.checked;
+                                setRestrictUploadTypes((prev) => ({ ...prev, [q.id]: checked }));
+                                if (!checked) {
+                                  updateQuestion(q.id, {
+                                    validation: { ...(q.validation ?? {}), allowedExtensions: undefined },
+                                  });
+                                }
+                              }}
+                            />
+                          </label>
+                          {restrictOn && (
+                            <div className="fm-upload-types">
+                              {formUploadFileCategories.map((cat) => {
+                                const checked = selectedCats.includes(cat.id);
+                                return (
+                                  <label key={cat.id} className="fm-upload-type-check">
+                                    <input
+                                      type="checkbox"
+                                      disabled={!canEdit}
+                                      checked={checked}
+                                      onChange={(e) =>
+                                        updateQuestion(q.id, {
+                                          validation: {
+                                            ...(q.validation ?? {}),
+                                            allowedExtensions: toggleUploadCategory(q.validation?.allowedExtensions, cat.id, e.target.checked),
+                                          },
+                                        })
+                                      }
+                                    />
+                                    <span>{uploadCategoryLabel(cat.id)}</span>
+                                  </label>
+                                );
+                              })}
+                            </div>
+                          )}
+                          <div className="fm-upload-row">
+                            <label htmlFor={`fm-upload-count-${q.id}`}>{t("forms.builder.valMaxFiles")}</label>
+                            <SelectControl
+                              id={`fm-upload-count-${q.id}`}
+                              className="fm-select fm-upload-select"
+                              disabled={!canEdit}
+                              value={String(maxFiles)}
+                              onChange={(e) =>
+                                updateQuestion(q.id, {
+                                  validation: { ...(q.validation ?? {}), maxFiles: Number(e.target.value) },
+                                })
+                              }
+                            >
+                              {fileCounts.map((count) => (
+                                <option key={count} value={count}>{count}</option>
+                              ))}
+                            </SelectControl>
+                          </div>
+                          <div className="fm-upload-row">
+                            <label htmlFor={`fm-upload-size-${q.id}`}>{t("forms.builder.uploadMaxSize")}</label>
+                            <SelectControl
+                              id={`fm-upload-size-${q.id}`}
+                              className="fm-select fm-upload-select"
+                              disabled={!canEdit}
+                              value={String(maxFileSizeMb)}
+                              onChange={(e) =>
+                                updateQuestion(q.id, {
+                                  validation: { ...(q.validation ?? {}), maxFileSizeMb: Number(e.target.value) },
+                                })
+                              }
+                            >
+                              {fileSizes.map((mb) => (
+                                <option key={mb} value={mb}>{mb} MB</option>
+                              ))}
+                            </SelectControl>
+                          </div>
+                          {policyMaxMb !== null && (
+                            <small className="fm-upload-hint">{t("forms.builder.uploadPolicyHint", { size: String(policyMaxMb) })}</small>
+                          )}
+                        </div>
+                      );
+                    })()}
 
                     {/* Choice options with authentic ○ / ☐ / 1. markers */}
                     {hasOptions && (
@@ -1242,8 +1443,9 @@ export function FormBuilder({
                                 </SelectControl>
                               </div>
                               <div className="fm-field" style={{ minWidth: 160 }}>
-                                <label>{t("forms.builder.valPattern")}</label>
+                                <label htmlFor={`fm-val-pattern-${q.id}`}>{t("forms.builder.valPattern")}</label>
                                 <input
+                                  id={`fm-val-pattern-${q.id}`}
                                   className="fm-input"
                                   placeholder={t("forms.builder.valPatternPlaceholder")}
                                   value={q.validation?.pattern ?? ""}
@@ -1255,8 +1457,9 @@ export function FormBuilder({
                                 />
                               </div>
                               <div className="fm-field" style={{ minWidth: 180 }}>
-                                <label>{t("forms.builder.valPatternMessage")}</label>
+                                <label htmlFor={`fm-val-msg-${q.id}`}>{t("forms.builder.valPatternMessage")}</label>
                                 <input
+                                  id={`fm-val-msg-${q.id}`}
                                   className="fm-input"
                                   value={q.validation?.patternMessage ?? ""}
                                   onChange={(e) =>
@@ -1362,21 +1565,36 @@ export function FormBuilder({
                               </div>
                             </>
                           )}
-                          {q.type === "file_upload" && (
-                            <div className="fm-field" style={{ maxWidth: 130 }}>
-                              <label>{t("forms.builder.valMaxFiles")}</label>
-                              <input
-                                type="number"
-                                min={1}
-                                className="fm-input"
-                                value={q.validation?.maxFiles ?? ""}
-                                onChange={(e) =>
-                                  updateQuestion(q.id, {
-                                    validation: { ...(q.validation ?? {}), maxFiles: e.target.value === "" ? undefined : Number(e.target.value) },
-                                  })
-                                }
-                              />
-                            </div>
+                          {(q.type === "email" || q.type === "phone") && (
+                            <>
+                              <div className="fm-field" style={{ minWidth: 160 }}>
+                                <label htmlFor={`fm-val-pattern-${q.id}`}>{t("forms.builder.valPattern")}</label>
+                                <input
+                                  id={`fm-val-pattern-${q.id}`}
+                                  className="fm-input"
+                                  placeholder={t("forms.builder.valPatternPlaceholder")}
+                                  value={q.validation?.pattern ?? ""}
+                                  onChange={(e) =>
+                                    updateQuestion(q.id, {
+                                      validation: { ...(q.validation ?? {}), pattern: e.target.value || undefined },
+                                    })
+                                  }
+                                />
+                              </div>
+                              <div className="fm-field" style={{ minWidth: 180 }}>
+                                <label htmlFor={`fm-val-msg-${q.id}`}>{t("forms.builder.valPatternMessage")}</label>
+                                <input
+                                  id={`fm-val-msg-${q.id}`}
+                                  className="fm-input"
+                                  value={q.validation?.patternMessage ?? ""}
+                                  onChange={(e) =>
+                                    updateQuestion(q.id, {
+                                      validation: { ...(q.validation ?? {}), patternMessage: e.target.value || undefined },
+                                    })
+                                  }
+                                />
+                              </div>
+                            </>
                           )}
                         </div>
                       </div>
@@ -1467,7 +1685,6 @@ export function FormBuilder({
                     {canEdit && (
                       <div className="fm-q-footer">
                         <div className="fm-row" style={{ gap: 6 }}>
-                          <AttachButton files={q.attachments} onChange={(attachments) => updateQuestion(q.id, { attachments })} />
                           {form.quizConfig.enabled && (
                             <button
                               type="button"
@@ -1511,11 +1728,19 @@ export function FormBuilder({
                           <Popover trigger={<EllipsisVertical size={20} />} triggerLabel={t("forms.builder.more")}
                             open={menuId === q.id} onOpenChange={(open) => setMenuId(open ? q.id : null)}
                             triggerClassName="fm-btn fm-btn-icon" className="fm-question-menu">
+                            <div className="fm-menu-heading">{t("forms.builder.menuShow")}</div>
                             <label className="fm-switch">
                               <span>{t("forms.builder.showDescription")}</span>
                               <input type="checkbox" role="switch" checked={showDescription}
                                 onChange={() => setDescriptions((prev) => ({ ...prev, [q.id]: !showDescription }))} />
                             </label>
+                            {canValidate && (
+                              <label className="fm-switch">
+                                <span>{t("forms.builder.validationHeading")}</span>
+                                <input type="checkbox" role="switch" checked={valOpen}
+                                  onChange={() => setOpenValidation((prev) => ({ ...prev, [q.id]: !valOpen }))} />
+                              </label>
+                            )}
                             {canBranch && orderedSections.length > 1 && (
                               <label className="fm-switch">
                                 <span>{t("forms.builder.showBranches")}</span>
@@ -1523,11 +1748,11 @@ export function FormBuilder({
                                   onChange={() => setBranches((prev) => ({ ...prev, [q.id]: !showBranches }))} />
                               </label>
                             )}
-                            {canValidate && (
+                            {q.type === "date" && (
                               <label className="fm-switch">
-                                <span>{t("forms.builder.validationHeading")}</span>
-                                <input type="checkbox" role="switch" checked={valOpen}
-                                  onChange={() => setOpenValidation((prev) => ({ ...prev, [q.id]: !valOpen }))} />
+                                <span>{t("forms.builder.includeTime")}</span>
+                                <input type="checkbox" role="switch" checked={Boolean(q.includeTime)}
+                                  onChange={(e) => updateQuestion(q.id, { includeTime: e.target.checked })} />
                               </label>
                             )}
                             {hasOptions && (
@@ -1537,6 +1762,10 @@ export function FormBuilder({
                                   onChange={(e) => updateQuestion(q.id, { shuffleOptions: e.target.checked })} />
                               </label>
                             )}
+                            <button type="button" className="fm-move-question fm-menu-first-action"
+                              onClick={() => { setMenuId(null); setAttachQuestionId(q.id); }}>
+                              <Paperclip size={20} /> {t("forms.media.attach")}
+                            </button>
                             {(items.length > 1 || orderedSections.length > 1) && (
                               <>
                                 <button type="button" className="fm-move-question" disabled={!canMoveUp(sIdx, index)}
@@ -1644,6 +1873,17 @@ export function FormBuilder({
           } }}
           onClose={() => setFieldSection(undefined)} />
       )}
+      {attachQuestionId && (() => {
+        const targetQ = questions.find((item) => item.id === attachQuestionId);
+        if (!targetQ) return null;
+        return (
+          <AttachPicker
+            files={targetQ.attachments}
+            onChange={(attachments) => updateQuestion(targetQ.id, { attachments })}
+            onClose={() => setAttachQuestionId(null)}
+          />
+        );
+      })()}
       {dialog && typeof dialog !== "string" && (
         <MediaDialog block={dialog} onClose={() => setDialog(null)} onSave={(block) => {
           const section = sections.find((s) => s.layoutBlocks?.some((b) => b.id === block.id));

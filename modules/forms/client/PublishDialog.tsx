@@ -16,11 +16,13 @@ import { formsApi, type FormDepartmentOption } from "./api";
 interface PublishDialogProps {
   form: FormDefinition;
   onUpdated: (form: FormDefinition) => void;
+  onPublished?: (form: FormDefinition) => void;
+  onClosed?: (form: FormDefinition) => void;
   onOpenCollaborators?: () => void;
   onClose: () => void;
 }
 
-export function PublishDialog({ form, onUpdated, onOpenCollaborators, onClose }: PublishDialogProps) {
+export function PublishDialog({ form, onUpdated, onPublished, onClosed, onOpenCollaborators, onClose }: PublishDialogProps) {
   const t = useT();
   const [policy, setPolicy] = useState<EffectiveFormsPolicy | null>(null);
   const [kind, setKind] = useState<FormAudienceKind>(form.publishing.audience.kind);
@@ -82,7 +84,8 @@ export function PublishDialog({ form, onUpdated, onOpenCollaborators, onClose }:
     try {
       const res = await formsApi.publish({ id: form.id, audience: buildAudience() });
       onUpdated(res.form);
-      setMessage(t("forms.publish.publishedNotice"));
+      onPublished?.(res.form);
+      onClose();
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
@@ -115,7 +118,8 @@ export function PublishDialog({ form, onUpdated, onOpenCollaborators, onClose }:
     try {
       const res = await formsApi.unpublish({ id: form.id, status: "closed", lockRecords: true });
       onUpdated(res.form);
-      setMessage(t("forms.publish.closedNotice"));
+      onClosed?.(res.form);
+      onClose();
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {

@@ -102,8 +102,8 @@ test("selects existing smart table fields without copying columns, then submits 
   await page.keyboard.press("Escape");
   await button("Publish").click();
   await button("Publish form").click();
-  await expect(dialog.getByRole("status")).toContainText("Form published.");
-  await dialog.getByRole("button", { name: "Close" }).last().click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.locator(".fm-toast")).toContainText("Form published.");
   await page.getByRole("link", { name: "Preview" }).click();
   await page.getByLabel("Your name").fill("Taylor");
   await page.getByLabel("Design", { exact: true }).check();
@@ -356,8 +356,8 @@ test("filters illustrated templates and keeps the chosen artwork through editing
   await button("Publish").click();
   const dialog = page.getByRole("dialog", { name: "Publish & share" });
   await dialog.getByRole("button", { name: "Publish form" }).click();
-  await expect(dialog.getByRole("status")).toContainText("Form published.");
-  await dialog.getByRole("button", { name: "Close" }).last().click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.locator(".fm-toast")).toContainText("Form published.");
   await page.getByRole("link", { name: "Preview" }).click();
   await expect(header).toHaveAttribute("src", replacement!);
   await page.getByLabel("Your name").fill("Alex");
@@ -528,7 +528,7 @@ test("builds a branching form, publishes, submits a response, views summary & li
 
   // Configure Option 2 to submit immediately (branching skip)
   await page.getByRole("button", { name: "More options", exact: true }).first().click();
-  await page.getByRole("switch", { name: "Show section routing" }).check();
+  await page.getByRole("switch", { name: "Go to section based on answer" }).check();
   await page.keyboard.press("Escape");
   const branchSelects = page.getByLabel("Go to section based on answer");
   await branchSelects.nth(1).selectOption("submit");
@@ -542,8 +542,8 @@ test("builds a branching form, publishes, submits a response, views summary & li
   const dialog = page.getByRole("dialog", { name: "Publish & share" });
   await expect(dialog).toBeVisible();
   await dialog.getByRole("button", { name: "Publish form" }).click();
-  await expect(dialog.getByRole("status")).toContainText("Form published.");
-  await dialog.getByRole("button", { name: "Close" }).last().click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.locator(".fm-toast")).toContainText("Form published.");
 
   // Open respondent preview & submit through both sections (Option 1 -> Section 2 -> Submit)
   await page.getByRole("link", { name: "Preview" }).click();
@@ -590,8 +590,8 @@ test("runs a quiz template with delayed review, manual grade release & record lo
   await page.getByRole("button", { name: "Publish" }).click();
   const dialog = page.getByRole("dialog", { name: "Publish & share" });
   await dialog.getByRole("button", { name: "Publish form" }).click();
-  await expect(dialog.getByRole("status")).toContainText("Form published.");
-  await dialog.getByRole("button", { name: "Close" }).last().click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.locator(".fm-toast")).toContainText("Form published.");
 
   await page.getByRole("link", { name: "Preview" }).click();
   await page.locator('input[type="radio"]').first().check();
@@ -752,8 +752,8 @@ test("the Forms rail imports selected questions and persists media in the active
   await expect(tool("Add section")).toBeInViewport();
   await page.getByRole("button", { name: "Publish" }).click();
   await dialog.getByRole("button", { name: "Publish form" }).click();
-  await expect(dialog.getByRole("status")).toContainText("Form published.");
-  await dialog.getByRole("button", { name: "Close" }).last().click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.locator(".fm-toast")).toContainText("Form published.");
   await page.getByRole("link", { name: "Preview" }).click();
   await page.getByRole("button", { name: "Next", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Programme" })).toBeVisible();
@@ -807,8 +807,8 @@ test("the choice menu exposes relevant settings and persists independent mouse a
   await expect(page.getByRole("button", { name: "Remove “Other”" })).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
   await more.click();
-  await expect(page.getByRole("switch", { name: "Validation rules" })).toHaveCount(0);
-  const description = page.getByRole("switch", { name: "Show description" });
+  await expect(page.getByRole("switch", { name: "Response validation" })).toHaveCount(0);
+  const description = page.getByRole("switch", { name: "Description" });
   const shuffle = page.getByRole("switch", { name: "Shuffle option order" });
   for (const control of [description, shuffle]) {
     await expect(control).not.toBeChecked();
@@ -1191,8 +1191,8 @@ test("moving a branching question removes only routes that would loop back to it
   await expect(routes.last()).toHaveValue("goto:sec-remote");
   await button("Publish").click();
   await button("Publish form").click();
-  await expect(page.getByRole("dialog").getByRole("status")).toContainText("Form published.");
-  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.locator(".fm-toast")).toContainText("Form published.");
   await page.getByRole("link", { name: "Preview" }).click();
   await page.getByLabel("Full name").fill("Test attendee");
   await page.getByLabel("Email address").fill("attendee@example.com");
@@ -1252,8 +1252,8 @@ test("formatted prompts, lists, theme sizes and single-section instructions surv
   await expect(description.locator("li")).toHaveText(["Passport", "Ticket"]);
   await page.getByRole("button", { name: "Publish", exact: true }).click();
   await dialog.getByRole("button", { name: "Publish form" }).click();
-  await expect(dialog.getByRole("status")).toContainText("Form published.");
-  await dialog.getByRole("button", { name: "Close" }).last().click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.locator(".fm-toast")).toContainText("Form published.");
   await page.getByRole("link", { name: "Preview" }).click();
   await expect(page.getByRole("heading", { name: "Registration" })).toBeVisible();
   await expect(page.getByText("Before Friday")).toBeVisible();
@@ -1278,7 +1278,8 @@ test("question and option pictures and a Drive attachment remain visible on mobi
   await dialog.getByLabel("Alternative text").fill("Venue");
   await dialog.getByRole("button", { name: "Insert" }).click();
   await expect(card.getByRole("img", { name: "Venue" })).toBeVisible();
-  await card.getByRole("button", { name: "Attach files" }).click();
+  await card.getByRole("button", { name: "More options", exact: true }).click();
+  await page.locator(".fm-question-menu").getByRole("button", { name: "Attach reference file" }).click();
   await dialog.getByRole("tab", { name: "Upload" }).click();
   await dialog.locator('input[type="file"]').setInputFiles(picture);
   await expect(dialog.getByRole("list", { name: "Uploads" })).toContainText("Uploaded");
@@ -1301,8 +1302,8 @@ test("question and option pictures and a Drive attachment remain visible on mobi
   expect(await card.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
   await page.getByRole("button", { name: "Publish", exact: true }).click();
   await dialog.getByRole("button", { name: "Publish form" }).click();
-  await expect(dialog.getByRole("status")).toContainText("Form published.");
-  await dialog.getByRole("button", { name: "Close" }).last().click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.locator(".fm-toast")).toContainText("Form published.");
   await page.getByRole("link", { name: "Preview" }).click();
   await expect(page.getByRole("img", { name: "Venue" })).toBeVisible();
   await expect(page.getByRole("img", { name: "North gate" })).toBeVisible();
@@ -1322,7 +1323,7 @@ test("formatting can be cleared without changing the title or the question descr
   await toolbar.getByRole("button", { name: "Clear formatting" }).click();
   await expect(title.locator("i")).toHaveCount(0);
   await page.getByRole("button", { name: "More options", exact: true }).click();
-  await page.getByRole("switch", { name: "Show description" }).check();
+  await page.getByRole("switch", { name: "Description" }).check();
   await page.keyboard.press("Escape");
   const description = page.getByLabel("Question description");
   await description.fill("Bring a laptop");
@@ -1370,4 +1371,116 @@ test("restoring a cleared title keeps its formatting and plain replacements disc
   await expect(title.locator("i")).toHaveCount(0);
   await expect(page.getByLabel("Form description").getByRole("link")).toHaveCount(0);
   expect(errors).toEqual([]);
+});
+
+test("builder previews, file upload restrictions, scrolled question menu, auto-close publish, and home AI entry match Google Forms", async ({ page, request }) => {
+  await page.goto("/#/forms");
+
+  // Home Draft with AI is enabled even with an empty prompt and opens the draft dialog with examples
+  const homeDraftBtn = page.getByRole("button", { name: "Draft with AI" });
+  await expect(homeDraftBtn).toBeEnabled();
+  await homeDraftBtn.click();
+  const draftDialog = page.getByRole("dialog", { name: "Create a new form with AI" });
+  await expect(draftDialog).toBeVisible();
+  await expect(draftDialog.getByRole("button", { name: /cycling trip/ })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(draftDialog).toHaveCount(0);
+
+  // Create a multi-question form covering short_answer, paragraph, email, date, time, and file_upload
+  const created = await request.post("/workspace-api/capabilities/forms.form.create", {
+    data: {
+      title: "Parity check",
+      sections: [{ id: "s1", title: "Main", order: 0, nextAction: { kind: "submit" } }],
+      questions: [
+        { id: "q-short", sectionId: "s1", order: 0, type: "short_answer", title: "Full name", required: false },
+        { id: "q-long", sectionId: "s1", order: 1, type: "paragraph", title: "Notes", required: false },
+        { id: "q-email", sectionId: "s1", order: 2, type: "email", title: "Work email", required: false },
+        { id: "q-date", sectionId: "s1", order: 3, type: "date", title: "Event date", required: false },
+        { id: "q-time", sectionId: "s1", order: 4, type: "time", title: "Start time", required: false },
+        { id: "q-upload", sectionId: "s1", order: 5, type: "file_upload", title: "Attachments", required: false },
+      ],
+    },
+  });
+  expect(created.ok()).toBeTruthy();
+  const { id } = await created.json();
+  await page.setViewportSize({ width: 1280, height: 760 });
+  await page.goto(`/#/forms/${id}`);
+
+  // Preview lines: only short_answer and paragraph show short/long answer text
+  const card = (qid: string) => page.locator(`[data-builder-question-id="${qid}"]`);
+  await expect(card("q-short").locator(".fm-preview-line")).toHaveText("Short answer text");
+  await expect(card("q-long").locator(".fm-preview-line")).toHaveText("Long answer text");
+  await expect(card("q-email")).not.toContainText("Short answer text");
+  await expect(card("q-date").locator(".fm-preview-line")).toHaveText("Month, day, year");
+  await expect(card("q-date")).not.toContainText("Short answer text");
+  await expect(card("q-time").locator(".fm-preview-line")).toHaveText("Time");
+  await expect(card("q-time")).not.toContainText("Short answer text");
+  await expect(card("q-upload")).not.toContainText("Short answer text");
+
+  // No noisy inline "Attach reference file" button in question footers
+  await expect(card("q-short").locator(".fm-q-footer").getByRole("button", { name: "Attach reference file" })).toHaveCount(0);
+
+  // Date 3-dot menu supports Include time and never collapses when scrolled
+  await card("q-date").scrollIntoViewIfNeeded();
+  await card("q-date").getByRole("button", { name: "More options", exact: true }).click();
+  const menu = page.locator(".fm-question-menu");
+  await expect(menu).toBeVisible();
+  expect((await menu.boundingBox())!.height).toBeGreaterThan(120);
+  await menu.getByRole("switch", { name: "Include time" }).check();
+  await expect(card("q-date").locator(".fm-preview-line")).toHaveText(["Month, day, year", "Time"]);
+  await page.keyboard.press("Escape");
+
+  // Email 3-dot menu shows Show heading + Description + Response validation
+  await card("q-email").getByRole("button", { name: "More options", exact: true }).click();
+  await expect(menu).toContainText("Show");
+  await expect(menu.getByRole("switch", { name: "Description" })).toBeVisible();
+  await menu.getByRole("switch", { name: "Response validation" }).check();
+  await page.keyboard.press("Escape");
+  await expect(card("q-email").getByPlaceholder("^[A-Z]+-[0-9]+$")).toBeVisible();
+
+  // File upload inline configuration: specific types, max files, max size
+  const uploadCard = card("q-upload");
+  await uploadCard.scrollIntoViewIfNeeded();
+  await uploadCard.getByRole("switch", { name: "Allow only specific file types" }).check();
+  await uploadCard.getByRole("checkbox", { name: "PDF" }).check();
+  await uploadCard.getByLabel("Maximum number of files").selectOption("1");
+  await uploadCard.getByLabel("Maximum file size").selectOption("10");
+
+  // Verify the bottom-most question's 3-dot menu flips cleanly without collapsing
+  await uploadCard.getByRole("button", { name: "More options", exact: true }).click();
+  await expect(menu).toBeVisible();
+  expect((await menu.boundingBox())!.height).toBeGreaterThan(120);
+  await page.keyboard.press("Escape");
+
+  // Save, reload, verify upload config persisted
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("Form saved");
+  await page.reload();
+  await expect(uploadCard.getByRole("switch", { name: "Allow only specific file types" })).toBeChecked();
+  await expect(uploadCard.getByRole("checkbox", { name: "PDF" })).toBeChecked();
+  await expect(uploadCard.getByLabel("Maximum number of files")).toHaveValue("1");
+  await expect(uploadCard.getByLabel("Maximum file size")).toHaveValue("10");
+
+  // Publish auto-closes dialog and shows bottom toast with Copy link
+  await page.getByRole("button", { name: "Publish", exact: true }).click();
+  const publishDialog = page.getByRole("dialog", { name: "Publish & share" });
+  await publishDialog.getByRole("button", { name: "Publish form" }).click();
+  await expect(publishDialog).toHaveCount(0);
+  const toast = page.locator(".fm-toast");
+  await expect(toast).toContainText("Form published.");
+  await expect(toast.getByRole("button", { name: "Copy link" })).toBeVisible();
+
+  // Verify respondent runner enforces file upload type restriction & shows datetime-local for Include time
+  await page.getByRole("link", { name: "Preview" }).click();
+  await expect(page.locator('[data-question-id="q-date"] input[type="datetime-local"]')).toBeVisible();
+  const runnerUpload = page.locator('[data-question-id="q-upload"]');
+  await expect(runnerUpload).toContainText("Up to 1 file");
+  await expect(runnerUpload).toContainText("Max 10 MB each");
+  await expect(runnerUpload).toContainText("PDF");
+  await runnerUpload.locator('input[type="file"]').setInputFiles({
+    name: "notes.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("hello"),
+  });
+  await expect(page.getByRole("alert")).toContainText("notes.txt is not an allowed file type.");
 });
