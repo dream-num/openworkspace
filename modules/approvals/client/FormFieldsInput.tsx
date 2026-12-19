@@ -140,6 +140,8 @@ export function FormFieldsInput({
         { id: "quantity", label: t("approvals.form.lineQty"), type: "number" as const, required: true },
         { id: "unitPrice", label: t("approvals.form.lineUnitPrice"), type: "currency" as const, required: true },
       ];
+      const monetary = field.lineItemCurrency || columns.some(column => column.type === "currency") ||
+        schema.amountFieldId === field.id || (field.totalFieldId && schema.amountFieldId === field.totalFieldId);
       const isObjectValue = Boolean(val && typeof val === "object" && !Array.isArray(val) && "rows" in val);
       const rows: Record<string, unknown>[] = Array.isArray(val)
         ? (val as Record<string, unknown>[])
@@ -214,7 +216,7 @@ export function FormFieldsInput({
               </button>
             </div>
           ))}
-          {typeof lineTotal === "number" && (
+          {monetary && typeof lineTotal === "number" && (
             <small className="ap-muted">
               {t("approvals.preview.total", {
                 amount: displayMoney(lineTotal, field.lineItemCurrency ?? selectedCurrency ?? schema.defaultCurrency ?? "USD"),

@@ -97,11 +97,8 @@ function createEmptyDraft(t: ReturnType<typeof useT>) {
     description: "",
     scopeDepartmentId: "",
     formSchema: {
-      defaultCurrency: "USD",
-      amountFieldId: "",
       fields: [
         { id: "title", label: t("approvals.draft.title"), type: "short_text", required: true },
-        { id: "amount", label: t("approvals.draft.amount"), type: "currency" },
         { id: "reason", label: t("approvals.draft.details"), type: "paragraph" },
       ],
     } as ApprovalFormSchema,
@@ -438,6 +435,19 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
     setDraft((prev) => ({ ...prev, nodes: [...prev.nodes, step] }));
   }
 
+  const amountFields = draft.formSchema.fields.filter(field => field.type === "currency" || field.type === "number" ||
+    field.type === "line_items" || field.id === draft.formSchema.amountFieldId);
+  const amountField = draft.formSchema.amountFieldId;
+
+  function managerChain(): ApprovalTargetSpec {
+    return {
+      kind: "manager_chain",
+      stopRule: amountField
+        ? { kind: "until_approval_limit", source: "manager_chain", currency: draft.formSchema.defaultCurrency || "USD" }
+        : { kind: "levels", maxLevels: 2 },
+    };
+  }
+
   function addBranchNode() {
     const node: ApprovalChainNode = {
       id: `branch-${Date.now()}`,
@@ -447,17 +457,16 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
         {
           id: `cond-${Date.now()}`,
           label: t("approvals.draft.branch"),
-          when: { kind: "leaf", field: draft.formSchema.amountFieldId || "amount", op: "gt", value: 10000 },
+          when: amountField
+            ? { kind: "leaf", field: amountField, op: "gt", value: 10000 }
+            : { kind: "leaf", field: draft.formSchema.fields[0]?.id ?? "", op: "eq", value: "" },
           steps: [
             {
               id: `bstep-${Date.now()}`,
               kind: "step",
               label: t("approvals.draft.escalated"),
               mode: "any_one",
-              target: {
-                kind: "manager_chain",
-                stopRule: { kind: "until_approval_limit", source: "manager_chain", currency: draft.formSchema.defaultCurrency || "USD" },
-              },
+              target: amountField ? managerChain() : { kind: "manager", level: 2 },
             },
           ],
         },
@@ -593,40 +602,45 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
                 ))}
               </div>
             )}
-            <div className="ap-row">
-              <label className="ap-field" style={{ flex: 1 }}>
-                <span>{t("approvals.designer.amountField")}</span>
-                <SelectControl
-                  value={draft.formSchema.amountFieldId ?? ""}
-                  onChange={(e) =>
-                    setDraft({
-                      ...draft,
-                      formSchema: { ...draft.formSchema, amountFieldId: e.target.value || undefined },
-                    })
-                  }
-                >
-                  <option value="">{t("approvals.designer.none")}</option>
-                  {draft.formSchema.fields.map((f) => (
-                    <option key={f.id} value={f.id}>
-                      {starterText(draft.slug, `field.${f.id}`, f.label, locale)} ({f.id})
-                    </option>
-                  ))}
-                </SelectControl>
-              </label>
-              <label className="ap-field" style={{ width: 140 }}>
-                <span>{t("approvals.delegation.currency")}</span>
-                <input
-                  type="text"
-                  value={draft.formSchema.defaultCurrency ?? "USD"}
-                  onChange={(e) =>
-                    setDraft({
-                      ...draft,
-                      formSchema: { ...draft.formSchema, defaultCurrency: e.target.value },
-                    })
-                  }
-                />
-              </label>
-            </div>
+            {amountFields.length > 0 && (
+              <details className="ap-field-settings" open={Boolean(amountField)}>
+                <summary>{t("approvals.designer.fieldSettings")}</summary>
+                <div className="ap-row">
+                  <label className="ap-field" style={{ flex: 1 }}>
+                    <span>{t("approvals.designer.amountField")}</span>
+                    <SelectControl
+                      value={draft.formSchema.amountFieldId ?? ""}
+                      onChange={(e) =>
+                        setDraft({
+                          ...draft,
+                          formSchema: { ...draft.formSchema, amountFieldId: e.target.value || undefined },
+                        })
+                      }
+                    >
+                      <option value="">{t("approvals.designer.none")}</option>
+                      {amountFields.map((f) => (
+                        <option key={f.id} value={f.id}>
+                          {starterText(draft.slug, `field.${f.id}`, f.label, locale)} ({f.id})
+                        </option>
+                      ))}
+                    </SelectControl>
+                  </label>
+                  {amountField && <label className="ap-field" style={{ width: 140 }}>
+                    <span>{t("approvals.delegation.currency")}</span>
+                    <input
+                      type="text"
+                      value={draft.formSchema.defaultCurrency ?? "USD"}
+                      onChange={(e) =>
+                        setDraft({
+                          ...draft,
+                          formSchema: { ...draft.formSchema, defaultCurrency: e.target.value },
+                        })
+                      }
+                    />
+                  </label>}
+                </div>
+              </details>
+            )}
             {draft.formSchema.fields.map((field, idx) => {
               const hasChoices =
                 field.type === "multiple_choice" ||
@@ -939,16 +953,13 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
                         onChange={(e) => {
                           const kind = e.target.value as ApprovalTargetSpec["kind"];
                           if (kind === "manager") updateTarget(idx, { kind: "manager", level: 1 });
-                          else if (kind === "manager_chain")
-                            updateTarget(idx, {
-                              kind: "manager_chain",
-                              stopRule: { kind: "until_approval_limit", source: "manager_chain", currency: draft.formSchema.defaultCurrency || "USD" },
-                            });
+                          else if (kind === "manager_chain") updateTarget(idx, managerChain());
                           else if (kind === "group") updateTarget(idx, { kind: "group", groupId: "" });
                           else if (kind === "organization_head") updateTarget(idx, { kind: "organization_head" });
                           else if (kind === "department_head") updateTarget(idx, { kind: "department_head" });
-                          else if (kind === "role") updateTarget(idx, { kind: "role", roleId: roles[0]?.id ?? "finance-head" });
-                          else if (kind === "template_admins") updateTarget(idx, { kind: "template_admins" });
+                          else if (kind === "role") {
+                            if (roles.length) updateTarget(idx, { kind: "role", roleId: roles[0].id });
+                          } else if (kind === "template_admins") updateTarget(idx, { kind: "template_admins" });
                           else updateTarget(idx, { kind: "users", userIds: [] });
                         }}
                       >
@@ -956,7 +967,7 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
                         <option value="manager_chain">{t("approvals.target.manager_chain")}</option>
                         {(departments.length > 0 || node.target.kind === "department_head") && <option value="department_head">{t("approvals.target.department_head")}</option>}
                         <option value="group">{t("approvals.target.group")}</option>
-                        <option value="role">{t("approvals.target.role")}</option>
+                        {(roles.length > 0 || node.target.kind === "role") && <option value="role">{t("approvals.target.role")}</option>}
                         <option value="organization_head">{t("approvals.target.organization_head")}</option>
                         <option value="template_admins">{t("approvals.target.template_admins")}</option>
                       </SelectControl>
@@ -998,7 +1009,9 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
                           <option value="levels">{t("approvals.stopRule.levels")}</option>
                           <option value="until_title_or_role">{t("approvals.stopRule.until_title_or_role")}</option>
                           {(departments.length > 0 || node.target.stopRule.kind === "until_department_level") && <option value="until_department_level">{t("approvals.stopRule.until_department_level")}</option>}
-                          <option value="until_approval_limit">{t("approvals.stopRule.until_approval_limit")}</option>
+                          {(amountField || node.target.stopRule.kind === "until_approval_limit") && (
+                            <option value="until_approval_limit">{t("approvals.stopRule.until_approval_limit")}</option>
+                          )}
                         </SelectControl>
                       </label>
                       {node.target.stopRule.kind === "levels" && (
@@ -1032,7 +1045,7 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
                         {roles.map((r) => (
                           <option key={r.id} value={r.id}>
                             {r.name}
-                            {r.attributes?.approvalLimit
+                            {amountField && r.attributes?.approvalLimit
                               ? ` (${displayMoney(r.attributes.approvalLimit.amount, r.attributes.approvalLimit.currency)})`
                               : ""}
                           </option>
