@@ -99,6 +99,11 @@ export function postgresApprovals(database: PostgresDatabase): ApprovalsReposito
       if (filter.dateTo !== undefined) { params.push(filter.dateTo); where.push(`created_at <= $${params.length}`); }
       if (filter.completedFrom !== undefined) { params.push(filter.completedFrom); where.push(`completed_at >= $${params.length}`); }
       if (filter.completedBefore !== undefined) { params.push(filter.completedBefore); where.push(`completed_at < $${params.length}`); }
+      if (filter.after) {
+        params.push(filter.after.createdAt, filter.after.id);
+        const time = `$${params.length - 1}`;
+        where.push(`(created_at < ${time} OR (created_at = ${time} AND id COLLATE "C" > $${params.length}))`);
+      }
       const order = filter.completedFrom !== undefined || filter.completedBefore !== undefined ? "completed_at" : "created_at";
       params.push(filter.limit ?? 200);
       return (await on.query<ApprovalRequestRow>(`SELECT * FROM approvals_requests WHERE ${where.join(" AND ")} ORDER BY ${order} DESC, id COLLATE "C" ASC LIMIT $${params.length}`, params)).rows.map(approvalRequestFromRow);

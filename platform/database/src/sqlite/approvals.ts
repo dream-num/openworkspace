@@ -174,6 +174,10 @@ export function sqliteApprovals(database: SqliteDatabase): ApprovalsRepository {
       if (filter.dateTo !== undefined) { where.push("created_at <= ?"); params.push(filter.dateTo); }
       if (filter.completedFrom !== undefined) { where.push("completed_at >= ?"); params.push(filter.completedFrom); }
       if (filter.completedBefore !== undefined) { where.push("completed_at < ?"); params.push(filter.completedBefore); }
+      if (filter.after) {
+        where.push("(created_at < ? OR (created_at = ? AND id > ?))");
+        params.push(filter.after.createdAt, filter.after.createdAt, filter.after.id);
+      }
       const order = filter.completedFrom !== undefined || filter.completedBefore !== undefined ? "completed_at" : "created_at";
       params.push(filter.limit ?? 200);
       return (sql(`SELECT * FROM approvals_requests WHERE ${where.join(" AND ")} ORDER BY ${order} DESC, id ASC LIMIT ?`).all(...params) as ApprovalRequestRow[]).map(approvalRequestFromRow);
