@@ -477,7 +477,7 @@ section:first-child > .dr-group { margin-top: 8px; }
 }
 .dr-review .dr-approval-decide-buttons { justify-content: flex-end; }
 .dr-review .dr-approval-decide-buttons .text-button { color: var(--ow-color-error); border: 1px solid var(--ow-color-outline-variant); }
-.dr-review .app-dialog.ow-confirm-action {
+.app-dialog.ow-confirm-action:has(.dr-confirm-subject) {
   box-shadow: var(--ow-elevation-dialog), 0 0 0 100vmax var(--ow-color-scrim);
   overflow-wrap: anywhere;
 }

@@ -458,7 +458,7 @@ export function FileApprovalsPanel({ file, catalog, previewFileId, onMaterials, 
         setConfirm(undefined);
         void handleDecide(approval.id, decision, approval.actionableStepIds?.[0], approval.versionNumber);
       }}>
-      <p><UserText>{file.name}</UserText> · {t("drive.approvals.versionTag", { version: String(confirm.approval.versionNumber) })}</p>
+      <p className="dr-confirm-subject"><UserText>{file.name}</UserText> · {t("drive.approvals.versionTag", { version: String(confirm.approval.versionNumber) })}</p>
       {comments[confirm.approval.id] && <p><UserText>{comments[confirm.approval.id]}</UserText></p>}
     </ConfirmAction>}
   </>;
