@@ -4,7 +4,7 @@ import type { ComponentType, ReactNode } from "react";
 import type { FileCapabilities } from "@open-workspace/core/access";
 import type { AgentFace, FaceState } from "@open-workspace/core/agent-face";
 import type { CoverUnit, Scope } from "@open-workspace/core/api";
-import type { ApprovalFormSchema, ApprovalTemplateView } from "@open-workspace/core/approvals";
+import type { ApprovalAttachment, ApprovalFormSchema, ApprovalTemplateView } from "@open-workspace/core/approvals";
 import type { FeatureSuiteId } from "@open-workspace/core/feature-suites";
 import type { ReturnTarget } from "@open-workspace/core/navigation";
 import type { WorkspaceRequest } from "@open-workspace/core/request";
@@ -45,6 +45,18 @@ export interface AppPageProps { app: AppManifest; route: string; files: Workspac
 
 /** A page hosted inside another app's surface. Internal links stay under base, without the leading hash. */
 export interface EmbeddedPageProps { base: string; route: string }
+
+/** References use the viewer's own permissions when opened in Drive or Approvals. */
+export interface ApprovalMaterialsProps {
+  files: ApprovalAttachment[];
+  requestIds: string[];
+  catalog?: WorkspaceFile[];
+  onPreview?: (file: WorkspaceFile) => void;
+  excludeFileId?: string;
+  excludeRequestId?: string;
+  disabled?: boolean;
+  onChange?: (files: ApprovalAttachment[], requestIds: string[]) => void;
+}
 
 /** The host supplies its own submission action while Approvals owns the form and route preview. */
 export interface ApprovalFormProps {
@@ -264,6 +276,7 @@ export interface AppManifest {
   embeddedPages?: Readonly<Record<string, ComponentType<EmbeddedPageProps>>>;
   /** The same lazy request form used by the approval center, including its validation and route preview. */
   approvalForm?: ComponentType<ApprovalFormProps>;
+  approvalMaterials?: ComponentType<ApprovalMaterialsProps>;
   /** A lazy navigation rail a pack may keep beside a related app's own sidebar. */
   companionRail?: ComponentType;
   /** App-owned recent entries for a navigation flyout, loaded only while open. */

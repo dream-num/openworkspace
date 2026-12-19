@@ -419,6 +419,7 @@ export interface ApprovalRequestDetail {
   formSchema?: ApprovalFormSchema;
   formValues: Record<string, unknown>;
   attachments: ApprovalAttachment[];
+  relatedRequestIds?: string[];
   copyTo: { userId: string; name: string }[];
   currentStepIndex: number;
   steps: ApprovalStepView[];

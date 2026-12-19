@@ -170,6 +170,12 @@ export interface FileApprovalHistoryEntry {
   createdAt: number;
 }
 
+/** The original request keeps references across version resets without copying restricted content. */
+export function approvalReferences(detail?: Record<string, unknown>) {
+  const ids = (value: unknown): string[] => Array.isArray(value) ? value.filter(id => typeof id === "string") : [];
+  return { attachmentIds: ids(detail?.attachmentIds), relatedRequestIds: ids(detail?.relatedRequestIds) };
+}
+
 /** Full version history, lock state, active/completed approvals and history for one Drive file. */
 export interface FileVersionsAndApprovals {
   fileId: string;

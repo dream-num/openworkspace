@@ -85,6 +85,7 @@ export interface RequestAdvice {
 export interface ActShown {
   recipients?: string[];
   attachments?: { id: string; version?: string; name?: string }[];
+  relatedRequestIds?: string[];
   guests?: string[];
   audience?: string;
   targetVersion?: string;
@@ -326,6 +327,7 @@ export const actShownSchema: JsonSchema = {
       address: { type: "string" }, inherited: { type: "boolean" },
       audience: { type: "array", items: { type: "object", required: ["kind"], properties: { kind: { type: "string" }, id } } },
     } },
+    relatedRequestIds: { type: "array", items: id },
     attachments: { type: "array", items: { type: "object", required: ["id"], properties: { id, version: { type: "string" }, name: { type: "string" } } } },
     advice: {
       type: "object", required: ["agent", "summary"], additionalProperties: false,
