@@ -102,7 +102,7 @@ const CORE_APPS: AppRoute[] = [
     url: "/#/admin",
     ready: async (page) => {
       await expect(page.locator(".ad-main h1")).toBeVisible();
-      await expect(page.locator(".ad-main :is([role=status], [role=progressbar])")).toHaveCount(0);
+      await expect(page.locator(".ad-main :is([role=status], .ow-loading-bar)")).toHaveCount(0);
     },
   },
   {
@@ -110,7 +110,7 @@ const CORE_APPS: AppRoute[] = [
     url: "/#/admin/p/organization.users",
     ready: async (page) => {
       await expect(page.locator(".ad-main h1")).toBeVisible();
-      await expect(page.locator(".ad-main :is([role=status], [role=progressbar])")).toHaveCount(0);
+      await expect(page.locator(".ad-main :is([role=status], .ow-loading-bar)")).toHaveCount(0);
     },
   },
   {
@@ -118,7 +118,7 @@ const CORE_APPS: AppRoute[] = [
     url: "/#/admin/p/console.apps",
     ready: async (page) => {
       await expect(page.locator(".ad-main h1")).toBeVisible();
-      await expect(page.locator(".ad-main :is([role=status], [role=progressbar])")).toHaveCount(0);
+      await expect(page.locator(".ad-main :is([role=status], .ow-loading-bar)")).toHaveCount(0);
     },
   },
   {
@@ -126,7 +126,7 @@ const CORE_APPS: AppRoute[] = [
     url: "/#/admin/p/console.audit",
     ready: async (page) => {
       await expect(page.locator(".ad-main h1")).toBeVisible();
-      await expect(page.locator(".ad-main :is([role=status], [role=progressbar])")).toHaveCount(0);
+      await expect(page.locator(".ad-main :is([role=status], .ow-loading-bar)")).toHaveCount(0);
     },
   },
 ];
