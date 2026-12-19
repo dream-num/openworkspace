@@ -1,5 +1,6 @@
 import type { ComponentProps } from "react";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
+import "./date-field.css";
 
 /** Keep native calendar and keyboard behavior, but show the workspace hint when the field is empty. */
 export function DateField(props: ComponentProps<"input">) {

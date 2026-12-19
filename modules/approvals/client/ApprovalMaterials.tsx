@@ -1,15 +1,17 @@
-import { useEffect, useId, useState } from "react";
-import type { ApprovalHubItem } from "@open-workspace/core/approvals";
-import type { ApprovalMaterialsProps } from "@open-workspace/client-core/apps";
+import { Suspense, useEffect, useState } from "react";
+import type { ApprovalRequestDetail } from "@open-workspace/core/approvals";
+import { appById, type ApprovalMaterialsProps } from "@open-workspace/client-core/apps";
 import { FilePicker } from "@open-workspace/client-core/files/FilePicker";
-import { useT } from "@open-workspace/client-core/i18n";
-import type { WorkspaceFile } from "@open-workspace/client-core/model";
-import { errorText, Modal } from "@open-workspace/client-core/shell";
+import { useLocale, useT } from "@open-workspace/client-core/i18n";
+import { can, displayDate, type WorkspaceFile } from "@open-workspace/client-core/model";
+import { ProductIcon } from "@open-workspace/client-core/shell";
 import { listFiles } from "@open-workspace/client-core/storage";
 import { UserText } from "@open-workspace/client-core/text";
-import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
+import { formatSize, typeLabel } from "@open-workspace/client-core/FileDetails";
+import { requestAmount } from "./RequestFields";
+import { ApprovalPicker, LinkedRequest } from "./ApprovalPicker";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
-import { CircleCheckBig, ExternalLink, Eye, Paperclip, X } from "@open-workspace/client-core/ui/icons";
+import { CircleCheckBig, Download, ExternalLink, Eye, Paperclip, X } from "@open-workspace/client-core/ui/icons";
 import { approvalsApi } from "./api";
 import "./materials.css";
 
@@ -30,122 +32,117 @@ export function AttachFiles({ already, disabled, limit, onPick }: {
   </>;
 }
 
-function ApprovalPicker({ selected, exclude, onClose, onPick }: {
-  selected: string[];
-  exclude?: string;
-  onClose: () => void;
-  onPick: (items: ApprovalHubItem[]) => void;
-}) {
-  const t = useT();
-  const heading = useId();
-  const [items, setItems] = useState<ApprovalHubItem[]>();
-  const [error, setError] = useState("");
-  const [query, setQuery] = useState("");
-  const [chosen, setChosen] = useState<string[]>([]);
-  useEffect(() => {
-    let live = true;
-    void approvalsApi.listHub({ view: "all", kind: "template", limit: 200 }).then(
-      result => { if (live) setItems(result.items); },
-      cause => { if (live) setError(errorText(cause)); },
-    );
-    return () => { live = false; };
-  }, []);
-  const match = query.trim().toLocaleLowerCase();
-  const visible = items?.filter(item => item.id !== exclude && !selected.includes(item.id)
-    && [item.title, item.requester.name].some(text => text.toLocaleLowerCase().includes(match)));
-  return <Modal className="am-picker" labelledBy={heading} onClose={onClose}>
-    <header><h2 id={heading}>{t("approvals.materials.link")}</h2>
-      <IconButton icon={X} label={t("workspace.close")} onClick={onClose}/>
-    </header>
-    <input type="search" aria-label={t("approvals.materials.search")} placeholder={t("approvals.materials.search")}
-      value={query} onChange={e => setQuery(e.target.value)}/>
-    <div className="am-options">
-      {error ? <p role="alert">{error}</p> : !visible ? <p role="status">{t("approvals.loading")}</p>
-        : !visible.length ? <p role="status">{t("approvals.materials.empty")}</p>
-          : visible.map(item => <label key={item.id}>
-            <Checkbox checked={chosen.includes(item.id)} onChange={e => setChosen(e.target.checked
-              ? [...chosen, item.id] : chosen.filter(id => id !== item.id))}/>
-            <span><UserText>{item.title}</UserText>
-              <small><UserText>{item.requester.name}</UserText> · {t(`approvals.status.${item.status}`)}</small>
-            </span>
-          </label>)}
-    </div>
-    <footer className="dialog-actions">
-      <button type="button" className="text-button" onClick={onClose}>{t("workspace.cancel")}</button>
-      <button type="button" className="primary" disabled={!chosen.length} onClick={() =>
-        onPick((items ?? []).filter(item => chosen.includes(item.id)))}>{t("approvals.materials.add", { count: chosen.length })}</button>
-    </footer>
-  </Modal>;
-}
-
 export default function ApprovalMaterials({ files, requestIds, catalog, onPreview, previewFileId, excludeFileId, excludeRequestId, disabled, onChange }: ApprovalMaterialsProps) {
   const t = useT();
   const [open, setOpen] = useState(false);
-  const [names, setNames] = useState<Map<string, string>>();
-  const [titles, setTitles] = useState<Record<string, string | null>>({});
-  const lookup = !catalog && files.some(file => !file.name);
+  const locale = useLocale();
+  const [visible, setVisible] = useState<WorkspaceFile[]>();
+  const [requests, setRequests] = useState<Record<string, ApprovalRequestDetail | null>>({});
+  const [preview, setPreview] = useState("");
+  const [linked, setLinked] = useState("");
+  const [downloading, setDownloading] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const drive = appById("drive");
+  const Viewer = drive?.fileReview;
+  const lookup = !catalog && files.length > 0;
   useEffect(() => {
     if (!lookup) return;
     let live = true;
-    void listFiles().then(visible => {
-      if (live) setNames(new Map(visible.filter(file => !file.trashedAt).map(file => [file.id, file.name])));
-    }, () => { if (live) setNames(new Map()); });
+    void listFiles().then(result => { if (live) setVisible(result); }, () => { if (live) setVisible([]); });
     return () => { live = false; };
   }, [lookup]);
 
-  // A linked request contributes no copied title or form data to another request.
+  // Resolve links under the reader's own permissions. Never persist their titles or form data.
+  const references = JSON.stringify(requestIds);
   useEffect(() => {
     let live = true;
-    async function resolveTitles() {
+    async function resolveRequests() {
       for (const id of requestIds) {
-        if (Object.hasOwn(titles, id)) continue;
-        const title = await approvalsApi.getRequest(id).then(request => request.title, () => null);
         if (!live) return;
-        setTitles(prev => ({ ...prev, [id]: title }));
+        const value = await approvalsApi.getRequest(id).catch(() => null);
+        if (live) setRequests(prev => ({ ...prev, [id]: value }));
       }
     }
-    void resolveTitles();
+    void resolveRequests();
     return () => { live = false; };
-  }, [requestIds]);
+  }, [references]);
 
   if (!onChange && !files.length && !requestIds.length) return null;
-  function row(key: string, name: string, href: string, remove: () => void, preview?: WorkspaceFile) {
-    const current = preview && preview.id === previewFileId;
-    return <div className="am-row" key={key}>
-      {preview && onPreview ? (
-        <button type="button" className="am-preview" aria-current={current || undefined} onClick={() => onPreview(preview)}>
-          <UserText>{name}</UserText><Eye size={16} aria-hidden/>
-        </button>
-      ) : href ? (
-        <a href={href} target="_blank" rel="noopener noreferrer"><UserText>{name}</UserText><ExternalLink size={16} aria-hidden/></a>
-      ) : <span>{name}</span>}
-      {onChange && <IconButton icon={X} label={t("approvals.materials.remove", { name })} disabled={disabled} onClick={remove}/>}
-    </div>;
+  const available = catalog ?? visible;
+  const entries = files.map(item => ({
+    ...item, file: available?.find(file => file.id === item.fileId && !file.trashedAt),
+  }));
+  const reviewable = entries.flatMap(({ file, versionNumber }) =>
+    file && !file.protected && !file.source && !versionNumber ? [file] : []);
+  const downloadable = reviewable.filter(file => can(file, "canDownload"));
+  async function downloadFiles() {
+    if (!drive?.downloadArchive || downloading) return;
+    setDownloading(true);
+    setFailed(false);
+    try {
+      await drive.downloadArchive(downloadable);
+    } catch {
+      setFailed(true);
+    } finally {
+      setDownloading(false);
+    }
   }
   return <section className="am-materials" aria-label={t("approvals.materials.heading")}>
     {!files.length && !requestIds.length ? <strong>{t("approvals.materials.heading")}</strong> : (
       <div className="am-groups">
         {files.length > 0 && <div className="am-group">
-          <strong><Paperclip size={18} aria-hidden/>{t("approvals.materials.files", { count: files.length })}</strong>
-          {files.map(({ fileId, name, versionNumber }, index) => {
-            const available = catalog?.find(item => item.id === fileId && !item.trashedAt);
-            const title = name || available?.name || names?.get(fileId);
+          <strong><Paperclip size={17} aria-hidden/>{t("approvals.materials.files", { count: files.length })}</strong>
+          {entries.map(({ fileId, name, versionNumber, file }, index) => {
+            const title = file?.name ?? (onChange ? name : undefined);
             const version = versionNumber ? "?viewSnapshot=1&docVersion=" + versionNumber : "";
             const label = title && versionNumber ? title + " · " + t("approvals.versionBadge", { version: versionNumber }) : title;
-            return row(fileId + version, label || t(catalog || names ? "approvals.materials.hiddenFile" : "workspace.picker.loading"),
-              title ? "#/file/" + encodeURIComponent(fileId) + version : "",
-              () => onChange?.(files.filter((_, i) => i !== index), requestIds),
-              !available?.protected && !versionNumber ? available : undefined);
+            const canPreview = file && !versionNumber && reviewable.includes(file) && (onPreview || Viewer);
+            const body = <>
+              {file && <ProductIcon kind={file.kind} size={20}/>}
+              <span className="am-info"><UserText>{label ?? ""}</UserText>
+                {file && <small>{typeLabel(file, t)}{file.size !== undefined && " · " + formatSize(file.size)}</small>}
+              </span>
+            </>;
+            return <div className="am-row" key={fileId + version}>
+              {file && canPreview ? <button type="button" className="am-preview" aria-label={label} aria-current={fileId === previewFileId || undefined}
+                onClick={() => onPreview ? onPreview(file, reviewable) : setPreview(file.id)}>
+                {body}<Eye size={16} aria-hidden/>
+              </button> : label ? <a href={"#/file/" + encodeURIComponent(fileId) + version} target="_blank" rel="noopener noreferrer">
+                {body}<ExternalLink size={16} aria-hidden/>
+              </a> : <span>{t(available ? "approvals.materials.hiddenFile" : "workspace.picker.loading")}</span>}
+              {onChange && <IconButton icon={X} label={t("approvals.materials.remove", { name: label ?? t("approvals.detail.file") })} disabled={disabled}
+                onClick={() => onChange(files.filter((_, i) => i !== index), requestIds)}/>}
+            </div>;
           })}
         </div>}
         {requestIds.length > 0 && <div className="am-group">
-          <strong><CircleCheckBig size={18} aria-hidden/>{t("approvals.materials.requests", { count: requestIds.length })}</strong>
-          {requestIds.map(id => row(id, titles[id] || t(titles[id] === null ? "approvals.materials.hiddenRequest" : "approvals.loading"),
-            titles[id] ? "#/approvals/" + encodeURIComponent(id) : "",
-            () => onChange?.(files, requestIds.filter(other => other !== id))))}
+          <strong><CircleCheckBig size={17} aria-hidden/>{t("approvals.materials.requests", { count: requestIds.length })}</strong>
+          {requestIds.map(id => {
+            const request = requests[id];
+            const amount = request && requestAmount(request);
+            const fallback = t(request === null ? "approvals.materials.hiddenRequest" : "approvals.loading");
+            return <div className="am-row" key={id}>
+              {request ? <button type="button" className="am-preview" aria-label={request.title} onClick={() => setLinked(id)}>
+                <span className="am-info"><UserText>{request.title}</UserText>
+                  <small>{t(`approvals.status.${request.status}`)} · <UserText>{request.requesterName}</UserText></small>
+                  <small>{displayDate(request.createdAt, locale, { dateStyle: "medium" })}{amount && " · " + amount}</small>
+                </span><Eye size={16} aria-hidden/>
+              </button> : <span>{fallback}</span>}
+              {onChange && <IconButton icon={X} label={t("approvals.materials.remove", { name: request?.title ?? fallback })} disabled={disabled}
+                onClick={() => onChange(files, requestIds.filter(other => other !== id))}/>}
+            </div>;
+          })}
         </div>}
       </div>
     )}
+    {!onChange && drive?.downloadArchive && downloadable.length > 1 &&
+      <div className="am-buttons">
+        <button type="button" className="am-action" onClick={downloadFiles} disabled={downloading}>
+          <Download size={16}/>{t(downloading ? "approvals.materials.packing" : "approvals.materials.download", { count: downloadable.length })}
+        </button>
+        {downloadable.length < files.length && <small>{t("approvals.materials.skipped")}</small>}
+        {failed && <small role="alert">{t("approvals.materials.downloadFailed")}</small>}
+      </div>}
     {onChange && <>
       <div className="am-buttons">
         <AttachFiles already={[...files.map(file => file.fileId), ...(excludeFileId ? [excludeFileId] : [])]} disabled={disabled}
@@ -158,9 +155,12 @@ export default function ApprovalMaterials({ files, requestIds, catalog, onPrevie
       {open && <ApprovalPicker selected={requestIds} exclude={excludeRequestId} onClose={() => setOpen(false)}
         onPick={picked => {
           setOpen(false);
-          setTitles(prev => ({ ...prev, ...Object.fromEntries(picked.map(item => [item.id, item.title])) }));
           onChange(files, [...requestIds, ...picked.map(item => item.id)]);
         }}/>}
     </>}
+    {linked && <LinkedRequest id={linked} onClose={() => setLinked("")}/>}
+    {preview && Viewer && <Suspense fallback={<span role="status">{t("approvals.loading")}</span>}>
+      <Viewer files={reviewable} initialId={preview} onClose={() => setPreview("")}/>
+    </Suspense>}
   </section>;
 }
