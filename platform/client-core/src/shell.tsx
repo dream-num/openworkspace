@@ -3,7 +3,7 @@ import { sanitizePackLayout, type InterfacePackLayout } from "@open-workspace/co
 import { isPanelPinned, PanelButtons, togglePanel, togglePanelPinned, useOpenPanel, usePanelApps, usePinnedPanels } from "./panels";
 import { LoadingBar } from "./ui/LoadingBar";
 import { ArrowLeft, ChevronRight, CircleHelp, ExternalLink, File, FolderClosed, FolderKanban, Grip, HardDrive, Pin, PinOff, RotateCcw } from "./ui/icons";
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { lazy, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { ModalProps, PopoverProps } from "./overlays";
 export { PopoverPlacement, type PopoverPlacementOptions } from "./overlays/placement";
 import { isSuiteEnabled, sessionScope, useSession } from "./account";
@@ -116,12 +116,13 @@ export function Modal(props: Omit<ModalProps, "place">) {
  */
 export function Popover(props: PopoverProps) {
   const [wanted, setWanted] = useState(false);
-  const { icon, label, className = "", title, customTooltip } = props;
+  const { icon, label, triggerLabelledBy, className = "", title, customTooltip } = props;
   return <Suspense fallback={<span className={`popover ${className}`}>
     <button
       type="button"
       className="popover-trigger"
-      aria-label={label}
+      aria-label={triggerLabelledBy ? undefined : label}
+      aria-labelledby={triggerLabelledBy}
       data-tooltip={customTooltip ? undefined : title}
       data-ow-custom-tooltip={customTooltip ? "" : undefined}
       aria-haspopup="dialog"
@@ -175,13 +176,16 @@ export function AppsLauncherButton({ current }: { current: string }) {
  */
 function ProjectIndicator() {
   const t = useT();
+  const id = useId();
   const { activeGoals, focusedGoal, setFocusedProjectId } = useProjectIdentity();
   if (!focusedGoal || activeGoals.length === 0) return null;
   const roleLabel = t(`workspace.project.role.${focusedGoal.myRole}`);
+  const label = t("workspace.project.switchLabel");
   return (
     <Popover
       className="ow-goal-indicator"
-      label={t("workspace.project.switchLabel")}
+      label={label}
+      triggerLabelledBy={`${id}-title ${id}-role ${id}-label`}
       title={`${focusedGoal.title} · ${roleLabel}`}
       icon={
         <span
@@ -202,10 +206,11 @@ function ProjectIndicator() {
             textOverflow: "ellipsis",
           }}
         >
-          <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{focusedGoal.title}</span>
-          <span style={{ color: "var(--ow-color-on-surface-variant)", fontSize: "var(--ow-font-size-11)" }}>
+          <span id={`${id}-title`} style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{focusedGoal.title}</span>
+          <span id={`${id}-role`} style={{ color: "var(--ow-color-on-surface-variant)", fontSize: "var(--ow-font-size-11)" }}>
             · {roleLabel}
           </span>
+          <span id={`${id}-label`} hidden>{label}</span>
         </span>
       }
       offset={8}

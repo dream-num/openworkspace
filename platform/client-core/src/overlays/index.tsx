@@ -13,6 +13,8 @@ import { usePopoverPlacement } from "./placement";
 export interface PopoverProps {
   icon: ReactNode;
   label: string;
+  /** Name a text trigger from its visible content while keeping the popup's own label. */
+  triggerLabelledBy?: string;
   focus?: RefObject<HTMLElement | null>;
   children: ReactNode;
   className?: string;
@@ -43,7 +45,7 @@ export interface PopoverProps {
 }
 
 export function PopoverMenu({
-  icon, label, focus, children, className = "", title, customTooltip, tooltip, describedBy, onOpenChange,
+  icon, label, triggerLabelledBy, focus, children, className = "", title, customTooltip, tooltip, describedBy, onOpenChange,
   onTriggerPointerEnter, onTriggerPointerLeave, onTriggerPointerDown, onTriggerFocus, onTriggerBlur,
   align = "end", offset = 5, inset = 0, startOpen, retainContents,
 }: PopoverProps) {
@@ -68,7 +70,8 @@ export function PopoverMenu({
     <span ref={setHolder} className={`popover ${open ? "open" : ""} ${className}`}>
       <Base.Trigger
         className="popover-trigger"
-        aria-label={label}
+        aria-label={triggerLabelledBy ? undefined : label}
+        aria-labelledby={triggerLabelledBy}
         aria-describedby={describedBy}
         data-tooltip={customTooltip ? undefined : title}
         data-ow-custom-tooltip={customTooltip ? "" : undefined}
