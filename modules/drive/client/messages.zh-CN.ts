@@ -1,6 +1,23 @@
 // Drive's messages in Simplified Chinese.
 // Written by the catalog generator of G3.1; kept by hand from now on.
 export default {
+  "drive.review.nextColumns": "下一页列",
+  "drive.review.previousColumns": "上一页列",
+  "drive.review.nextRows": "下一页行",
+  "drive.review.previousRows": "上一页行",
+  "drive.review.rows": "第 {start}–{end} 行，共 {total} 行",
+  "drive.review.textOnly": "文字预览 · 打开原文件查看完整排版",
+  "drive.review.resetZoom": "重置缩放",
+  "drive.review.zoomOut": "缩小",
+  "drive.review.zoomIn": "放大",
+  "drive.review.expand": "全屏预览",
+  "drive.review.return": "返回审批",
+  "drive.review.next": "下一个文件",
+  "drive.review.previous": "上一个文件",
+  "drive.review.confirmDecline": "确认拒绝",
+  "drive.review.confirmApprove": "确认同意",
+  "drive.review.declineTitle": "确认拒绝这项申请？",
+  "drive.review.approveTitle": "确认同意这项申请？",
   "drive.page.activity": "动态",
   "drive.feed.reply": "回复",
   "drive.feed.resolve": "解决",

@@ -1,6 +1,23 @@
 // Drive's messages in English, their source (ICU MessageFormat).
 // Written by the catalog generator of G3.1; kept by hand from now on.
 export default {
+  "drive.review.nextColumns": "Next columns",
+  "drive.review.previousColumns": "Previous columns",
+  "drive.review.nextRows": "Next rows",
+  "drive.review.previousRows": "Previous rows",
+  "drive.review.rows": "Rows {start}–{end} of {total}",
+  "drive.review.textOnly": "Text preview · Open original with formatting",
+  "drive.review.resetZoom": "Reset zoom",
+  "drive.review.zoomOut": "Zoom out",
+  "drive.review.zoomIn": "Zoom in",
+  "drive.review.expand": "Full screen",
+  "drive.review.return": "Back to approval",
+  "drive.review.next": "Next file",
+  "drive.review.previous": "Previous file",
+  "drive.review.confirmDecline": "Confirm decline",
+  "drive.review.confirmApprove": "Confirm approval",
+  "drive.review.declineTitle": "Decline this request?",
+  "drive.review.approveTitle": "Approve this request?",
   "drive.page.activity": "Activity",
   "drive.feed.reply": "Reply",
   "drive.feed.resolve": "Resolve",

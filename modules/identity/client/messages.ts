@@ -1,5 +1,9 @@
 // The identity module's Admin page in English, its source (ICU MessageFormat).
 export default {
+  "identity.request.file.confirmDecline": "Confirm decline",
+  "identity.request.file.confirmApprove": "Confirm approval",
+  "identity.request.file.declineTitle": "Decline this request?",
+  "identity.request.file.approveTitle": "Approve this request?",
   "identity.admin.identity.sharedagents.name": "Shared agents",
   "identity.shared.warm": "Warm",
   "identity.shared.title": "Shared agents",

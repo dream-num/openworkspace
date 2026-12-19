@@ -1,5 +1,9 @@
 // The identity module's Admin page in Chinese.
 export default {
+  "identity.request.file.confirmDecline": "确认拒绝",
+  "identity.request.file.confirmApprove": "确认同意",
+  "identity.request.file.declineTitle": "确认拒绝这项申请？",
+  "identity.request.file.approveTitle": "确认同意这项申请？",
   "identity.admin.identity.sharedagents.name": "公共智能体",
   "identity.shared.warm": "亲切",
   "identity.shared.title": "公共智能体",
