@@ -2913,6 +2913,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       completedBefore?: number;
       personId?: string;
       limit?: number;
+      picker?: { query?: string; after?: { createdAt: number; id: string } };
     } = {},
   ) {
     const view = filter.view ?? "all";
@@ -2923,89 +2924,106 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     const items: ApprovalHubItem[] = [];
 
     // 1. Native Template Approval Requests (strict B.4 record-level read visibility!)
-    if (!filter.kind || filter.kind === "template") {
-      const rawRequests = await repository.listRequests(context.workspace, {
-        ...(view === "sent" ? { requesterId: actorId } : {}),
-        ...(filter.state ? { status: filter.state } : {}),
-        ...(filter.templateId ? { templateId: filter.templateId } : {}),
-        ...(filter.dateFrom !== undefined ? { dateFrom: filter.dateFrom } : {}),
-        ...(filter.dateTo !== undefined ? { dateTo: filter.dateTo } : {}),
-        completedFrom: filter.completedFrom,
-        completedBefore: filter.completedBefore,
-        // The requester sees their own requests. One extra matching row proves overflow.
-        limit: byCompletion && view === "sent" && !filter.personId ? limit + 1 : 500,
-      });
-      const reqIds = rawRequests.map((r) => r.id);
-      const allSteps = await repository.listStepsByRequests(context.workspace, reqIds);
-      const stepsByReq = new Map<string, StoredApprovalStep[]>();
-      for (const s of allSteps) {
-        const list = stepsByReq.get(s.requestId) ?? [];
-        list.push(s);
-        stepsByReq.set(s.requestId, list);
-      }
+    if (filter.picker || !filter.kind || filter.kind === "template") {
       const templates = await repository.listTemplates(context.workspace);
       const tmplById = new Map(templates.map((t) => [t.id, t]));
-      const requesterIds = rawRequests.map((r) => r.requesterId);
-      const people = await peopleMap(context.workspace, requesterIds);
-
-      for (const req of rawRequests) {
-        const steps = stepsByReq.get(req.id) ?? [];
-        const tmpl = req.templateId ? tmplById.get(req.templateId) : undefined;
-        // STRICT B.4 VISIBILITY CHECK:
-        const audience = readAudienceOf(actorId, req, steps, tmpl);
-        if (!audience) continue;
-
-        const activeStep = steps.find((s) => s.status === "active");
-        const awaitingMe = assignedNow(req, activeStep, actorId);
-        const decidedByMe = steps.some((s) => s.decisions.some((d) => d.userId === actorId));
-        const sentByMe = req.requesterId === actorId;
-        const copiedToMe = req.copyToUserIds.includes(actorId);
-
-        if (view === "awaiting_me" && !awaitingMe) continue;
-        if (view === "sent" && !sentByMe) continue;
-        if (view === "decided_by_me" && !decidedByMe) continue;
-        if (view === "copied_to_me" && !copiedToMe) continue;
-        if (filter.personId) {
-          const involvesPerson =
-            req.requesterId === filter.personId ||
-            steps.some((s) => s.status !== "waiting" && (s.assignedUserIds.includes(filter.personId!) || s.decisions.some((d) => d.userId === filter.personId!)));
-          if (!involvesPerson) continue;
-        }
-
-        const amount = typeof req.resolvedChain.amount === "number" ? req.resolvedChain.amount : undefined;
-        const currency = typeof req.resolvedChain.currency === "string" ? req.resolvedChain.currency : undefined;
-        const templateName = tmpl && savedStarterText(tmpl.slug, "name", tmpl.name, context.localization?.uiLocale);
-        const reqFlowId = typeof req.resolvedChain.flowId === "string" ? req.resolvedChain.flowId : tmpl?.flowId ?? undefined;
-        const reqFlowRunId = typeof req.resolvedChain.flowRunId === "string" ? req.resolvedChain.flowRunId : undefined;
-        items.push({
-          id: req.id,
-          kind: "template",
-          subjectRefId: req.templateId ?? req.id,
-          title: req.title,
-          status: req.status,
-          requester: { id: req.requesterId, name: nameOf(people, req.requesterId) },
-          ...(req.templateId ? { templateId: req.templateId } : {}),
-          ...(templateName ? { templateName } : {}),
-          ...(req.status === "pending" && activeStep ? { currentStepLabel: displayStep(context, req, activeStep, tmpl?.slug) } : {}),
-          ...(amount !== undefined ? { amount } : {}),
-          ...(currency ? { currency } : {}),
-          summary: summaryTextOf(req, templateName),
-          ...(awaitingMe && activeStep ? { actionableStepId: activeStep.id } : {}),
-          canDecide: awaitingMe && !agentCall(context),
-          canReturn: awaitingMe && !agentCall(context),
-          canWithdraw: sentByMe && (req.status === "pending" || req.status === "returned"),
-          ...(reqFlowId ? { flowId: reqFlowId } : {}),
-          ...(reqFlowRunId ? { flowRunId: reqFlowRunId } : {}),
-          ...(activeStep?.assignedMeta.find((m) => m.userId === actorId)?.ap3RequestId || activeStep?.ap3RequestId
-            ? { ap3RequestId: activeStep.assignedMeta.find((m) => m.userId === actorId)?.ap3RequestId ?? activeStep.ap3RequestId! }
-            : {}),
-          ...(activeStep?.dueAt ? { dueAt: activeStep.dueAt } : {}),
-          link: `/#/approvals/${req.id}`,
-          createdAt: req.createdAt,
-          updatedAt: req.updatedAt,
-          ...(req.completedAt != null ? { completedAt: req.completedAt } : {}),
+      const query = filter.picker?.query?.trim().toLowerCase();
+      const pageSize = 200;
+      let after = filter.picker?.after;
+      // Page past inaccessible rows. Never return a count or cursor from an unseen request.
+      for (;;) {
+        const rawRequests = await repository.listRequests(context.workspace, {
+          ...(view === "sent" ? { requesterId: actorId } : {}),
+          ...(filter.state ? { status: filter.state } : {}),
+          ...(filter.templateId ? { templateId: filter.templateId } : {}),
+          ...(filter.dateFrom !== undefined ? { dateFrom: filter.dateFrom } : {}),
+          ...(filter.dateTo !== undefined ? { dateTo: filter.dateTo } : {}),
+          completedFrom: filter.completedFrom,
+          completedBefore: filter.completedBefore,
+          // The requester sees their own requests. One extra matching row proves overflow.
+          after,
+          limit: filter.picker ? pageSize : byCompletion && view === "sent" && !filter.personId ? limit + 1 : 500,
         });
+        const reqIds = rawRequests.map((r) => r.id);
+        const allSteps = await repository.listStepsByRequests(context.workspace, reqIds);
+        const stepsByReq = new Map<string, StoredApprovalStep[]>();
+        for (const s of allSteps) {
+          const list = stepsByReq.get(s.requestId) ?? [];
+          list.push(s);
+          stepsByReq.set(s.requestId, list);
+        }
+        const requesterIds = rawRequests.map((r) => r.requesterId);
+        const people = await peopleMap(context.workspace, requesterIds);
+
+        for (const req of rawRequests) {
+          const steps = stepsByReq.get(req.id) ?? [];
+          const tmpl = req.templateId ? tmplById.get(req.templateId) : undefined;
+          // STRICT B.4 VISIBILITY CHECK:
+          const audience = readAudienceOf(actorId, req, steps, tmpl);
+          if (!audience) continue;
+
+          const activeStep = steps.find((s) => s.status === "active");
+          const awaitingMe = assignedNow(req, activeStep, actorId);
+          const decidedByMe = steps.some((s) => s.decisions.some((d) => d.userId === actorId));
+          const sentByMe = req.requesterId === actorId;
+          const copiedToMe = req.copyToUserIds.includes(actorId);
+
+          if (view === "awaiting_me" && !awaitingMe) continue;
+          if (view === "sent" && !sentByMe) continue;
+          if (view === "decided_by_me" && !decidedByMe) continue;
+          if (view === "copied_to_me" && !copiedToMe) continue;
+          if (filter.personId) {
+            const involvesPerson =
+              req.requesterId === filter.personId ||
+              steps.some((s) => s.status !== "waiting" && (s.assignedUserIds.includes(filter.personId!) || s.decisions.some((d) => d.userId === filter.personId!)));
+            if (!involvesPerson) continue;
+          }
+
+          const amount = typeof req.resolvedChain.amount === "number" ? req.resolvedChain.amount : undefined;
+          const currency = typeof req.resolvedChain.currency === "string" ? req.resolvedChain.currency : undefined;
+          const templateName = tmpl && savedStarterText(tmpl.slug, "name", tmpl.name, context.localization?.uiLocale);
+          if (query) {
+            const match = [req.title, req.id, nameOf(people, req.requesterId), templateName]
+              .some(value => value?.toLowerCase().includes(query));
+            if (!match && !JSON.stringify(Object.values(req.formValues)).toLowerCase().includes(query)) continue;
+          }
+          const reqFlowId = typeof req.resolvedChain.flowId === "string" ? req.resolvedChain.flowId : tmpl?.flowId ?? undefined;
+          const reqFlowRunId = typeof req.resolvedChain.flowRunId === "string" ? req.resolvedChain.flowRunId : undefined;
+          items.push({
+            id: req.id,
+            kind: "template",
+            subjectRefId: req.templateId ?? req.id,
+            title: req.title,
+            status: req.status,
+            requester: { id: req.requesterId, name: nameOf(people, req.requesterId) },
+            ...(req.templateId ? { templateId: req.templateId } : {}),
+            ...(templateName ? { templateName } : {}),
+            ...(req.status === "pending" && activeStep ? { currentStepLabel: displayStep(context, req, activeStep, tmpl?.slug) } : {}),
+            ...(amount !== undefined ? { amount } : {}),
+            ...(currency ? { currency } : {}),
+            summary: summaryTextOf(req, templateName),
+            ...(awaitingMe && activeStep ? { actionableStepId: activeStep.id } : {}),
+            canDecide: awaitingMe && !agentCall(context),
+            canReturn: awaitingMe && !agentCall(context),
+            canWithdraw: sentByMe && (req.status === "pending" || req.status === "returned"),
+            ...(reqFlowId ? { flowId: reqFlowId } : {}),
+            ...(reqFlowRunId ? { flowRunId: reqFlowRunId } : {}),
+            ...(activeStep?.assignedMeta.find((m) => m.userId === actorId)?.ap3RequestId || activeStep?.ap3RequestId
+              ? { ap3RequestId: activeStep.assignedMeta.find((m) => m.userId === actorId)?.ap3RequestId ?? activeStep.ap3RequestId! }
+              : {}),
+            ...(activeStep?.dueAt ? { dueAt: activeStep.dueAt } : {}),
+            link: `/#/approvals/${req.id}`,
+            createdAt: req.createdAt,
+            updatedAt: req.updatedAt,
+            ...(req.completedAt != null ? { completedAt: req.completedAt } : {}),
+          });
+          if (filter.picker && items.length > limit) break;
+        }
+        if (!filter.picker || items.length > limit || rawRequests.length < pageSize) break;
+        const last = rawRequests[rawRequests.length - 1];
+        after = { id: last.id, createdAt: last.createdAt };
       }
+      if (filter.picker) return { items: items.slice(0, limit), hasMore: items.length > limit };
     }
 
     // 2. Drive File Approvals (BP55 Step 1 via DRIVE_APPROVALS_PORT)

@@ -64,7 +64,8 @@ export const approvalsApi = {
     dateTo?: number;
     personId?: string;
     limit?: number;
-  } = {}) => callCapability<{ items: ApprovalHubItem[] }>("approvals.hub.list", input),
+    picker?: { query?: string; after?: { createdAt: number; id: string } };
+  } = {}) => callCapability<{ items: ApprovalHubItem[]; hasMore?: boolean }>("approvals.hub.list", input),
 
   getRequest: (id: string) => callCapability<ApprovalRequestDetail>("approvals.request.get", { id }),
 

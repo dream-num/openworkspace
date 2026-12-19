@@ -330,6 +330,7 @@ export const approvals: ServerModule = {
         dateTo?: number;
         personId?: string;
         limit?: number;
+        picker?: { query?: string; after?: { createdAt: number; id: string } };
       }>(
         {
           ...base,
@@ -352,6 +353,17 @@ export const approvals: ServerModule = {
               dateFrom: { type: "integer", minimum: 0, description: "Optional start timestamp filter in milliseconds." },
               dateTo: { type: "integer", minimum: 0, description: "Optional end timestamp filter in milliseconds." },
               personId: { ...idProp, description: "Optional requester or approver user id filter." },
+              picker: {
+                type: "object", additionalProperties: false,
+                description: "Find linkable template requests by title, id, requester or form content in creation order. Resume after the last visible item.",
+                properties: {
+                  query: { type: "string", maxLength: 256 },
+                  after: {
+                    type: "object", additionalProperties: false, required: ["createdAt", "id"],
+                    properties: { createdAt: { type: "integer", minimum: 0 }, id: idProp },
+                  },
+                },
+              },
               limit: { type: "integer", minimum: 1, maximum: 200, description: "Maximum number of items returned." },
             },
           },
@@ -359,10 +371,13 @@ export const approvals: ServerModule = {
             type: "object",
             additionalProperties: false,
             required: ["items"],
-            properties: { items: { type: "array", items: anyObjectSchema } },
+            properties: { items: { type: "array", items: anyObjectSchema }, hasMore: { type: "boolean" } },
           },
         },
-        async (input, context) => ({ items: (await service.listHub(context, input)).items }),
+        async (input, context) => {
+          const result = await service.listHub(context, input);
+          return input.picker ? result : { items: result.items };
+        },
       ),
 
       cap<{

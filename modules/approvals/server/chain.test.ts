@@ -870,11 +870,26 @@ test("personal approved requests survive a page of newer submissions from other 
     workspace: WORKSPACE, actor: { id: "me", name: "Me", kind: "person" }, scopes: ["read"], channel: "http", requestId: "report",
   }, { view: "sent", state: "approved", kind: "template", completedFrom, completedBefore, limit: 200 });
   assert.deepEqual((await page(501, 502)).items.map(item => [item.id, item.completedAt]), [["r0", 501]]);
+  const context = {
+    workspace: WORKSPACE, actor: { id: "me", name: "Me", kind: "person" as const },
+    scopes: ["read" as const], channel: "http" as const, requestId: "picker",
+  };
+  const linked = await service.listHub(context, { picker: { query: "Renewal" }, limit: 1 });
+  assert.deepEqual(linked.items.map(item => item.id), ["r0"]);
+  assert.equal(linked.hasMore, false);
+  assert.deepEqual((await service.listHub(context, { picker: { query: "Other" } })).items, []);
   const source = await repository.getRequest(WORKSPACE, "r0");
   assert.ok(source);
   for (let i = 1; i <= 200; i++) {
     await repository.putRequest({ ...source, id: "mine" + i, completedAt: 501 + i });
   }
+  const first = await service.listHub(context, { picker: { query: "ME" }, state: "approved", limit: 200 });
+  assert.equal(first.hasMore, true);
+  const last = first.items.at(-1)!;
+  const rest = await service.listHub(context, { picker: { after: { id: last.id, createdAt: last.createdAt } } });
+  assert.equal(rest.hasMore, false);
+  assert.equal(rest.items.length, 1);
+  assert.ok(first.items.every(item => item.id !== rest.items[0].id));
   const exact = await page(501, 701);
   assert.equal(exact.items.length, 200);
   assert.ok(!exact.hasMore);
