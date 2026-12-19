@@ -76,6 +76,7 @@ export const approvalsApi = {
     title?: string;
     formValues: Record<string, unknown>;
     attachments?: ApprovalAttachment[];
+    relatedRequestIds?: string[];
     copyToUserIds?: string[];
   }) => callCapability<ApprovalRequestDetail>("approvals.request.create", input),
 
@@ -90,6 +91,7 @@ export const approvalsApi = {
     title?: string;
     formValues: Record<string, unknown>;
     attachments?: ApprovalAttachment[];
+    relatedRequestIds?: string[];
     note?: string;
   }) => callCapability<ApprovalRequestDetail>("approvals.request.resubmit", input),
 

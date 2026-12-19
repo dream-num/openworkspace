@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
+import { appById } from "@open-workspace/client-core/apps";
 import { capabilityLabel } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayDate } from "@open-workspace/client-core/model";
@@ -92,6 +93,7 @@ export function RequestPreview({ request, mail, reviewingMail }: {
   const locale = useLocale();
   const { resource, shown } = request;
   const fileReview = request.capability === "drive.approval.decide";
+  const Materials = (fileReview || request.capability === "approvals.request.decide") && appById("approvals")?.approvalMaterials;
   const due = fileReview && shown?.dueAt ? Date.parse(shown.dueAt) : undefined;
   const action = calendarAction(request);
   const description = request.capability && (!request.description || request.description === request.capability)
@@ -116,7 +118,7 @@ export function RequestPreview({ request, mail, reviewingMail }: {
     if (action && (scope === "this" || scope === "following" || scope === "all"))
       rows.push([t("identity.request.calendar.scope"), t("identity.request.calendar.scopeValue", { scope })]);
   }
-  if (shown?.attachments?.length) rows.push([t(publication ? "identity.request.site.media" : "identity.request.fact.attachments"), <UserText>{shown.attachments.map(file => file.version
+  if (!Materials && shown?.attachments?.length) rows.push([t(publication ? "identity.request.site.media" : "identity.request.fact.attachments"), <UserText>{shown.attachments.map(file => file.version
     ? t("identity.request.fact.attachmentVersion", { name: file.name ?? file.id, version: file.version }) : file.name ?? file.id).join(", ")}</UserText>]);
   if (shown?.audience) rows.push([t("identity.request.fact.audience"), <UserText>{shown.audience}</UserText>]);
   if (publication) {
@@ -137,6 +139,9 @@ export function RequestPreview({ request, mail, reviewingMail }: {
         : <h2>{t(label)}</h2>}
     </div>{(access || fileReview) && resource && request.mayDecide && <a className="rq-file-link" href={`/d/${encodeURIComponent(resource.id)}`}>
       {t("identity.request.openFile")}<ExternalLink size={16}/></a>}</div>}
+    {Materials && (shown?.attachments?.length || shown?.relatedRequestIds?.length) ? <Suspense fallback={null}>
+      <Materials files={shown.attachments?.map(file => ({ fileId: file.id, versionNumber: file.version ? Number(file.version) : undefined })) ?? []} requestIds={shown.relatedRequestIds ?? []}/>
+    </Suspense> : null}
     {description && !access && !fileReview && !mail && !action && <p><UserText>{description}</UserText></p>}
     <FactList rows={rows}/>
     {request.message && !request.systemMessage && <section className="rq-prose"><h3>{t("identity.request.message")}</h3><p><UserText>{request.message}</UserText></p></section>}

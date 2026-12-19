@@ -11,12 +11,14 @@ import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import {
   approvalFormFieldsOf,
   normalizeFieldOptions,
+  type ApprovalAttachment,
   type ApprovalRequestDetail,
   type ApprovalRoutePreview,
   type ApprovalTemplateView,
 } from "@open-workspace/core/approvals";
 import { approvalsApi } from "./api";
 import { savedStarterText, starterSchema } from "@open-workspace/core/approval-starters";
+import ApprovalMaterials from "./ApprovalMaterials";
 import { FormFieldsInput } from "./FormFieldsInput";
 import "./approvals.css";
 
@@ -70,6 +72,8 @@ export function RequestModal(props: RequestModalProps | ApprovalFormProps) {
   const [submitted, setSubmitted] = useState(false);
   const [title, setTitle] = useState(initialTitle);
   const [formValues, setFormValues] = useState<Record<string, unknown>>(() => host ? {} : initialValuesFor(template));
+  const [files, setFiles] = useState<ApprovalAttachment[]>([]);
+  const [relatedRequestIds, setRelatedRequestIds] = useState<string[]>([]);
   const [copyTo, setCopyTo] = useState<{ id: string; name: string }[]>([]);
   const [preview, setPreview] = useState<ApprovalRoutePreview | null>(null);
   const [previewLoading, setPreviewLoading] = useState(false);
@@ -143,7 +147,11 @@ export function RequestModal(props: RequestModalProps | ApprovalFormProps) {
         copyToUserIds: copyTo.map((p) => p.id),
       };
       if ("onSubmit" in props) await props.onSubmit(input);
-      else props.onCreated(await approvalsApi.createRequest(input));
+      else props.onCreated(await approvalsApi.createRequest({
+        ...input,
+        attachments: files.map(({ fileId }) => ({ fileId })),
+        relatedRequestIds,
+      }));
     } catch (cause) {
       setError(errorText(cause));
     } finally {
@@ -193,6 +201,9 @@ export function RequestModal(props: RequestModalProps | ApprovalFormProps) {
             )}
 
             {schema && host?.supplement?.({ schema, values: formValues, onChange: setFormValues, disabled: busy })}
+
+            {!host && template && <ApprovalMaterials files={files} requestIds={relatedRequestIds} disabled={busy}
+              onChange={(attachments, ids) => { setFiles(attachments); setRelatedRequestIds(ids); }}/>}
 
             <div className="ap-field ap-copy-to">
               <span>{t("approvals.new.copyTo")}</span>

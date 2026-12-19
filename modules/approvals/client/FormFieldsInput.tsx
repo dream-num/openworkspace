@@ -12,8 +12,10 @@ import {
   type ApprovalFormField,
   type ApprovalFormSchema,
 } from "@open-workspace/core/approvals";
-import { nextSectionFrom, orderedSectionsOf, type CurrencyAnswer, type FormAnswers, type LineItemsAnswer } from "@open-workspace/core/forms";
+import { nextSectionFrom, orderedSectionsOf, type CurrencyAnswer, type FileUploadAnswerItem, type FormAnswers, type LineItemsAnswer } from "@open-workspace/core/forms";
 import { starterChoice } from "@open-workspace/core/approval-starters";
+import { AttachFiles } from "./ApprovalMaterials";
+import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { DateField } from "./DateField";
 import { approvalsApi, type DepartmentOption } from "./api";
 
@@ -642,36 +644,28 @@ export function FormFieldsInput({
       );
     }
 
-    if (field.type === "file_upload") {
-      const items = Array.isArray(val) ? (val as { driveFileId: string; fileName: string }[]) : [];
+    if (field.type === "file_upload" || field.type === "file") {
+      // A saved legacy file field may still contain a single Drive id.
+      const items: FileUploadAnswerItem[] = typeof val === "string" && val
+        ? [{ driveFileId: val, uploadId: val, fileName: val, mediaType: "application/octet-stream", sizeBytes: 0 }]
+        : Array.isArray(val) ? val : [];
       return (
         <div key={field.id} className="ap-field">
           <span>
             {field.label}
             {field.required ? " *" : ""}
           </span>
-          <input
-            type="text"
-            placeholder={field.placeholder ?? t("approvals.form.fileRefPlaceholder")}
-            value={items.map((x) => x.driveFileId).join(", ")}
-            disabled={disabled || field.readOnly}
-            onChange={(e) => {
-              const ids = e.target.value
-                .split(",")
-                .map((s) => s.trim())
-                .filter(Boolean);
-              setField(
-                field.id,
-                ids.map((id) => ({
-                  uploadId: id,
-                  driveFileId: id,
-                  fileName: id,
-                  mediaType: "application/octet-stream",
-                  sizeBytes: 0,
-                })),
-              );
-            }}
-          />
+          {items.map((item, index) => <div className="am-row" key={item.driveFileId}>
+            <span>{item.fileName}</span>
+            <IconButton icon={X} label={t("approvals.materials.remove", { name: item.fileName })}
+              disabled={disabled || field.readOnly} onClick={() => setField(field.id, items.filter((_, i) => i !== index))}/>
+          </div>)}
+          <AttachFiles already={items.map(item => item.driveFileId)} disabled={disabled || field.readOnly}
+            limit={field.validation?.maxFiles ?? 5}
+            onPick={files => setField(field.id, [...items, ...files.map(file => ({
+              uploadId: file.id, driveFileId: file.id, fileName: file.name,
+              mediaType: file.mediaType || "application/octet-stream", sizeBytes: file.size ?? 0,
+            }))])}/>
           {field.description && <small className="ap-muted">{field.description}</small>}
         </div>
       );
