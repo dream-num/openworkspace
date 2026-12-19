@@ -78,6 +78,10 @@ const readPersonalLeftOut = {
 
 const anyObjectSchema: JsonSchema = { type: "object", additionalProperties: true };
 const idProp = { type: "string", minLength: 1, maxLength: 200 };
+const attachmentSchema = {
+  type: "object", required: ["fileId"], additionalProperties: false,
+  properties: { fileId: idProp, name: { type: "string" }, versionNumber: { type: "integer", minimum: 1 } },
+};
 
 type AccessGuard = (context: ExecutionContext) => void;
 
@@ -463,6 +467,7 @@ export const approvals: ServerModule = {
         title?: string;
         formValues: Record<string, unknown>;
         attachments?: { fileId: string; name?: string; versionNumber?: number }[];
+        relatedRequestIds?: string[];
         copyToUserIds?: string[];
       }>(
         {
@@ -483,7 +488,8 @@ export const approvals: ServerModule = {
               templateId: { ...idProp, description: "Published approval template id." },
               title: { type: "string", maxLength: 300, description: "Optional custom request title." },
               formValues: { type: "object", additionalProperties: true, description: "Form values matching the template schema; line item totals are recomputed on the server." },
-              attachments: { type: "array", items: anyObjectSchema, description: "Optional Drive file attachments." },
+              relatedRequestIds: { type: "array", items: idProp, maxItems: 200, description: "Links to existing approval requests readable by the submitter." },
+              attachments: { type: "array", items: attachmentSchema, description: "Optional Drive file attachments." },
               copyToUserIds: { type: "array", items: idProp, description: "Optional extra copy-to recipient user ids." },
             },
           },
@@ -552,6 +558,7 @@ export const approvals: ServerModule = {
         title?: string;
         formValues: Record<string, unknown>;
         attachments?: { fileId: string; name?: string; versionNumber?: number }[];
+        relatedRequestIds?: string[];
         note?: string;
       }>(
         {
@@ -572,7 +579,8 @@ export const approvals: ServerModule = {
               id: { ...idProp, description: "Returned approval request id." },
               title: { type: "string", maxLength: 300, description: "Optional updated title." },
               formValues: { type: "object", additionalProperties: true, description: "Revised form values." },
-              attachments: { type: "array", items: anyObjectSchema, description: "Optional updated file attachments." },
+              relatedRequestIds: { type: "array", items: idProp, maxItems: 200, description: "Links to existing approval requests readable by the submitter." },
+              attachments: { type: "array", items: attachmentSchema, description: "Optional updated file attachments." },
               note: { type: "string", maxLength: 2000, description: "Optional note summarizing changes made." },
             },
           },

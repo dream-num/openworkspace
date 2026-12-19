@@ -1,8 +1,10 @@
 import { createHash, randomUUID } from "node:crypto";
+import { APPROVAL_REQUEST_RESOURCE } from "@open-workspace/core/approvals";
+import type { Authorization } from "@open-workspace/server-core/authorization";
 import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import {
-  FILE_APPROVAL_HISTORY_KINDS, FILE_APPROVAL_MODES, FILE_APPROVAL_STATUSES, FILE_APPROVAL_STEP_DECISIONS,
+  approvalReferences, FILE_APPROVAL_HISTORY_KINDS, FILE_APPROVAL_MODES, FILE_APPROVAL_STATUSES, FILE_APPROVAL_STEP_DECISIONS,
   FILE_APPROVAL_TARGET_KINDS, FILE_LOCK_REASONS, fileLockRefusalMessage, formatApprovalSummary,
   type DriveApprovalPolicy, type FileApprovalHistoryEntry, type FileApprovalHistoryKind, type FileApprovalMode,
   type FileApprovalStatus, type FileApprovalStepView, type FileApprovalTarget, type FileApprovalView,
@@ -82,6 +84,7 @@ const MAX_MESSAGE = 2_000;
 const MAX_COMMENT = 2_000;
 
 export interface DriveApprovalsOptions {
+  authorization?: Authorization;
   repository: FilesRepository;
   access: FilesAccess;
   announce: Announce;
@@ -332,6 +335,8 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
     const active = activeStepsOf(approval.mode, steps);
     if (!active.length) return;
     const askContext = await approvalRequester(workspace, requesterContext, approval);
+    const history = await repository.fileApprovalHistory(workspace, { approvalId: approval.id });
+    const { attachmentIds, relatedRequestIds } = approvalReferences(history.find(event => event.eventKind === "requested")?.detail);
     for (const step of active) {
       const internalUsers = step.resolvedUserIds
         .filter((uid) => !uid.startsWith("external:") && uid !== approval.requestedBy)
@@ -349,6 +354,8 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
           resource: { type: "drive.file", id: approval.fileId, name: fileName },
           shown: {
             targetVersion: String(approval.versionNumber),
+            ...(attachmentIds.length ? { attachments: attachmentIds.map(id => ({ id })) } : {}),
+            ...(relatedRequestIds.length ? { relatedRequestIds } : {}),
             ...(approval.dueAt ? { dueAt: new Date(approval.dueAt).toISOString() } : {}),
           },
           ...(approval.message ? { message: approval.message } : {}),
@@ -982,6 +989,8 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
       message?: string;
       dueAt?: number;
       lockOnRequest?: boolean;
+      attachmentIds?: string[];
+      relatedRequestIds?: string[];
     },
   ): Promise<FileApprovalView> {
     const caller = callerOf(context);
@@ -1007,6 +1016,23 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
     }
     if (isMounted(file)) {
       throw new WorkspaceError("forbidden", "Mounted external read-only files cannot be sent for approval.");
+    }
+
+    const attachmentIds = [...new Set(input.attachmentIds)].filter(id => id !== file.id);
+    const relatedRequestIds = [...new Set(input.relatedRequestIds)];
+    if (attachmentIds.length) {
+      for (const id of attachmentIds) await access.check(caller, id, "read");
+      const items = await repository.catalog(workspace, attachmentIds);
+      for (const id of attachmentIds) {
+        const item = items.find(entry => entry.id === id);
+        if (!item || isContainer(item.kind) || isTrashed(items, item) || isMounted(item) || item.protected) {
+          throw new WorkspaceError("invalid_input", "Choose an available Drive file as an attachment.");
+        }
+      }
+    }
+    for (const id of relatedRequestIds) {
+      if (!options.authorization) throw new WorkspaceError("forbidden", "Approval links are unavailable.");
+      await options.authorization.check(context, { workspace, type: APPROVAL_REQUEST_RESOURCE, id }, "read");
     }
 
     if (!Array.isArray(input.approvers) || input.approvers.length === 0) {
@@ -1085,7 +1111,11 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
         versionNumber: version.versionNumber,
         eventKind: "requested",
         actorId: user,
-        detail: { mode, lockOnRequest, approverIds, ...(message ? { message } : {}), ...(dueAt !== undefined ? { dueAt } : {}) },
+        detail: {
+          mode, lockOnRequest, approverIds, ...(message ? { message } : {}), ...(dueAt !== undefined ? { dueAt } : {}),
+          ...(attachmentIds.length ? { attachmentIds } : {}),
+          ...(relatedRequestIds.length ? { relatedRequestIds } : {}),
+        },
         createdAt: at,
       });
       await announce(caller, "drive.approval.requested", {
@@ -2170,6 +2200,8 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
             message: { type: "string", maxLength: MAX_MESSAGE, description: "Optional instructions or note for approvers." },
             dueAt: { type: "number", description: "Optional due date timestamp in milliseconds since 1970." },
             lockOnRequest: { type: "boolean", description: "When true, locks the file immediately while under review." },
+            attachmentIds: { type: "array", items: { type: "string", minLength: 1 }, description: "Supporting Drive files, without changing the version-bound subject." },
+            relatedRequestIds: { type: "array", maxItems: 200, items: { type: "string", minLength: 1 }, description: "Related prior approval requests." },
           },
         },
         output: approvalSchema,

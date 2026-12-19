@@ -1,3 +1,4 @@
+import { fileRef } from "@open-workspace/core/files";
 import { savedStarterText, starterSchema, starterText } from "@open-workspace/core/approval-starters";
 import { formatMoney, formatters } from "@open-workspace/intl/format";
 import { moduleMessages, productLocalization, type LocalizationService } from "@open-workspace/server-core/localization";
@@ -1223,6 +1224,10 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
             resource: { type: APPROVAL_REQUEST_RESOURCE, id: request.id, name: request.title },
             shown: {
               audience: `${label} — ${summary}`,
+              ...(request.attachments.length ? { attachments: request.attachments.map(file => ({
+                id: file.fileId, ...(file.versionNumber ? { version: String(file.versionNumber) } : {}),
+              })) } : {}),
+              ...(request.relatedRequestIds?.length ? { relatedRequestIds: request.relatedRequestIds } : {}),
             },
             payload: {
               approvalRequestId: request.id,
@@ -1538,6 +1543,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       ...(schema ? { formSchema: starterSchema(template?.slug ?? "", schema, context.localization?.uiLocale) } : {}),
       formValues: request.formValues,
       attachments: request.attachments,
+      ...(request.relatedRequestIds?.length ? { relatedRequestIds: request.relatedRequestIds } : {}),
       copyTo: request.copyToUserIds.map((uid) => ({ userId: uid, name: nameOf(people, uid) })),
       currentStepIndex: request.currentStepIndex,
       steps: stepViews,
@@ -1555,6 +1561,24 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     };
   }
 
+  async function submittedMaterials(
+    context: ExecutionContext,
+    input: { attachments?: ApprovalAttachment[]; relatedRequestIds?: string[] },
+    previous?: StoredApprovalRequest,
+  ) {
+    const attachments = input.attachments ?? previous?.attachments ?? [];
+    const relatedRequestIds = [...new Set(input.relatedRequestIds ?? previous?.relatedRequestIds)];
+    for (const id of relatedRequestIds) {
+      if (id === previous?.id) throw new WorkspaceError("invalid_input", await message(context, "approvals.error.selfLink"));
+      await assertCanReadRequest(context, id);
+    }
+    for (const id of new Set(attachments.map(file => file.fileId))) {
+      if (!id) throw new WorkspaceError("invalid_input", await message(context, "approvals.error.attachment"));
+      await authorization?.check(context, fileRef(context.workspace, id), "read");
+    }
+    return { attachments, relatedRequestIds };
+  }
+
   async function createRequest(
     context: ExecutionContext,
     input: {
@@ -1562,6 +1586,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       title?: string;
       formValues: Record<string, unknown>;
       attachments?: ApprovalAttachment[];
+      relatedRequestIds?: string[];
       copyToUserIds?: string[];
     },
   ): Promise<ApprovalRequestDetail> {
@@ -1578,6 +1603,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       throw new WorkspaceError("forbidden", await message(context, "approvals.error.audience"));
     }
 
+    const materials = await submittedMaterials(context, input);
     const rules = await loadRulesForRequest(context.workspace, template, lockedVersion, context.actor.id);
     const preview = await resolveApprovalChain(
       {
@@ -1676,7 +1702,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       requesterDepartmentId: primaryDeptId,
       status: "pending",
       formValues: preview.computedValues,
-      attachments: input.attachments ?? [],
+      ...materials,
       copyToUserIds,
       currentStepIndex: activatedIndex,
       resolvedChain: {
@@ -2294,6 +2320,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       title?: string;
       formValues: Record<string, unknown>;
       attachments?: ApprovalAttachment[];
+      relatedRequestIds?: string[];
       note?: string;
     },
   ): Promise<ApprovalRequestDetail> {
@@ -2310,6 +2337,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     }
     if (!template) throw new WorkspaceError("not_found", await message(context, "approvals.error.templateMissing"));
 
+    const materials = await submittedMaterials(context, input, request);
     // Re-evaluate under the EXACT locked templateVersion that the request originally started with!
     const rules = await loadRulesForRequest(context.workspace, template, request.templateVersion, request.requesterId);
     const preview = await resolveApprovalChain(
@@ -2409,7 +2437,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       title: input.title?.trim() || request.title,
       status: "pending",
       formValues: preview.computedValues,
-      attachments: input.attachments ?? request.attachments,
+      ...materials,
       currentStepIndex: activatedStep.stepOrder,
       resolvedChain: {
         ...request.resolvedChain,

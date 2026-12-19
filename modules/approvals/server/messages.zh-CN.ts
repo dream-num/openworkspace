@@ -6,6 +6,8 @@ export default {
   "approvals.attention.reject": "拒绝",
   "approvals.attention.overdue": "审批步骤已逾期。",
   "approvals.attention.today": "审批步骤将于今天到期。",
+  "approvals.error.selfLink": "审批单不能关联自身。",
+  "approvals.error.attachment": "请选择要添加的附件。",
   "approvals.error.requestMissing": "未找到审批申请，或你无权查看。",
   "approvals.error.management": "管理审批模板需要相应的管理权限。",
   "approvals.error.departmentScope": "部门管理员只能管理授权部门的模板，请指定所属部门。",

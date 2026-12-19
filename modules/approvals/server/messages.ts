@@ -6,6 +6,8 @@ export default {
   "approvals.attention.reject": "Reject",
   "approvals.attention.overdue": "Approval step is overdue.",
   "approvals.attention.today": "Approval step is due today.",
+  "approvals.error.selfLink": "A request cannot link to itself.",
+  "approvals.error.attachment": "Choose a file to attach.",
   "approvals.error.requestMissing": "Approval request not found or you do not have access to view it.",
   "approvals.error.management": "Managing approval templates requires the approvals.templates.manage privilege.",
   "approvals.error.departmentScope": "Department administrators may only manage templates scoped to their delegated departments (provide scopeDepartmentId).",

@@ -356,6 +356,7 @@ export const files: ServerModule = {
     services.provide(HANDOVERS, handing);
     const access = filesAccess(repository, authorization, memberships, (file) => mountRefusal(file, sources.nameOf(file.source!.provider)), services.find(SERVICE_ACCOUNTS));
     const approvals = createDriveApprovals({
+      authorization,
       repository,
       access,
       announce,
