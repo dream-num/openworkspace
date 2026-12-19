@@ -182,7 +182,7 @@ export default {
   "drive.waitingForFileContent": "正在等待文件内容…",
   "drive.review.attachment": "附件预览",
   "drive.review.back": "返回主文件",
-  "drive.review.current": "当前文件预览",
+  "drive.review.current": "主文件",
   "drive.review.loading": "正在加载预览…",
   "drive.noPreviewAvailable": "无法预览",
   "drive.noProjectsYet": "还没有共享云端硬盘",

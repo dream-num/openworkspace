@@ -1,5 +1,7 @@
 export default {
   "approvals.materials.heading": "Supporting materials",
+  "approvals.materials.files": "Attachments ({count})",
+  "approvals.materials.requests": "Linked approvals ({count})",
   "approvals.materials.attach": "Attach files",
   "approvals.materials.link": "Link approvals",
   "approvals.materials.search": "Search by title or requester",

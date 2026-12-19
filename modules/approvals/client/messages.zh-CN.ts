@@ -1,5 +1,7 @@
 export default {
   "approvals.materials.heading": "审批材料",
+  "approvals.materials.files": "附件（{count}）",
+  "approvals.materials.requests": "关联审批单（{count}）",
   "approvals.materials.attach": "添加附件",
   "approvals.materials.link": "关联审批单",
   "approvals.materials.search": "搜索标题或申请人",

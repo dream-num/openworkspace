@@ -447,11 +447,14 @@ section:first-child > .dr-group { margin-top: 8px; }
 .dr-review-info, .dr-review-approvals, .dr-approval-form {
   min-width: 0; min-height: 0; padding: 20px 24px; overflow: auto; overscroll-behavior: contain; scroll-padding-block: 16px;
 }
-.dr-review-info { overflow-wrap: anywhere; border-inline-end: 1px solid var(--ow-color-divider); }
+.dr-review-info { container: review-info / inline-size; overflow-wrap: anywhere; border-inline-end: 1px solid var(--ow-color-divider); }
 .dr-review-info > h3, .dr-review .dr-approvals-head h3 {
   margin: 0; font-size: var(--ow-font-size-18); font-weight: var(--ow-font-weight-medium);
 }
 .dr-review .dr-review-info > dl { grid-template-columns: minmax(0, max-content) minmax(0, 1fr); margin-block-start: 16px; }
+@container review-info (min-width: 520px) {
+  .dr-review .dr-review-info > dl { grid-template-columns: repeat(2, minmax(0, max-content) minmax(0, 1fr)); gap: 12px 16px; }
+}
 .dr-review-preview, .dr-review-protected {
   padding: 12px; background: var(--ow-color-surface-tonal); border-radius: var(--ow-radius-16);
   margin-block-end: 20px; font-size: var(--ow-font-size-14);
@@ -483,10 +486,15 @@ section:first-child > .dr-group { margin-top: 8px; }
 .dr-review-tabs button[aria-pressed="true"] { color: var(--ow-color-primary); background: var(--ow-color-primary-container); }
 .dr-review-caption, .dr-review-caption a, .dr-review-protected { display: flex; align-items: center; justify-content: center; gap: 8px; }
 .dr-review-caption { justify-content: space-between; margin-block-start: 10px; color: var(--ow-color-on-surface-variant); flex-wrap: wrap; }
-.dr-review-caption a { text-decoration: none; }
+.dr-review-caption a { margin-inline-start: auto; text-decoration: none; }
 .dr-review-caption a:hover { text-decoration: underline; }
-.dr-review-attachment { display: flex; align-items: center; gap: 8px; padding-block-end: 8px; }
-.dr-review-attachment strong { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.dr-review-source { display: flex; align-items: center; gap: 10px; margin-block-end: 10px; }
+.dr-review-source span {
+  flex: none; padding: 4px 10px; border-radius: var(--ow-radius-pill); font-size: var(--ow-font-size-12);
+  background: var(--ow-color-primary-container); color: var(--ow-color-on-primary-container);
+}
+.dr-review-source strong { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: var(--ow-font-weight-medium); }
+.dr-review-caption .text-button { display: inline-flex; align-items: center; gap: 4px; padding-inline: 4px; font-size: inherit; }
 .dr-review .dr-approvals-panel { margin: 0; padding: 0; border: 0; gap: 16px; grid-template-columns: minmax(0, 1fr); }
 .dr-review .dr-approvals-head { align-items: flex-start; flex-direction: column; }
 .dr-review .dr-approvals-head-actions { margin-inline-start: -12px; }
@@ -557,7 +565,7 @@ section:first-child > .dr-group { margin-top: 8px; }
   .dr-review-grid :is(th, td) { padding: 5px 6px; font-size: var(--ow-font-size-13); }
   .dr-review-tabs button { min-height: var(--ow-control-height-44); }
   .dr-review-caption { font-size: var(--ow-font-size-13); margin-block-start: 4px; }
-  .dr-review-caption a { min-height: var(--ow-control-height-44); }
+  .dr-review-caption :is(a, button) { min-height: var(--ow-control-height-44); }
   .dr-approval-form { flex: 1; align-content: start; }
   .dr-approval-footer { padding: 10px 16px; }
   .dr-review .dr-approval-card { padding: 12px; }

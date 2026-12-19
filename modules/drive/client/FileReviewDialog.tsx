@@ -6,7 +6,7 @@ import type { WorkspaceFile } from "@open-workspace/client-core/model";
 import { filePath, Modal } from "@open-workspace/client-core/shell";
 import { UserText } from "@open-workspace/client-core/text";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
-import { ExternalLink, Lock, X } from "@open-workspace/client-core/ui/icons";
+import { ArrowLeft, ExternalLink, Lock, X } from "@open-workspace/client-core/ui/icons";
 import { FileApprovalsPanel, type FileApprovalsPanelProps } from "./FileApprovalsPanel";
 
 interface FileReviewDialogProps extends FileApprovalsPanelProps {
@@ -53,13 +53,15 @@ export default function FileReviewDialog({ files, mark, ownerLabel, initialRevie
           <div className="dr-review-protected"><Lock size={20}/>{t("drive.protected")}</div>
         ) : (
           <div className="dr-review-preview">
-            {attachment && <div className="dr-review-attachment">
-              <strong><UserText>{attachment.name}</UserText></strong>
-              <IconButton icon={X} label={t("drive.review.back")} onClick={() => showPreview()}/>
-            </div>}
+            <div className="dr-review-source" aria-live="polite">
+              <span>{t(attachment ? "drive.review.attachment" : "drive.review.current")}</span>
+              <strong title={preview.name}><UserText>{preview.name}</UserText></strong>
+            </div>
             <div className="dr-review-canvas"><ReviewPreview key={preview.id + ":" + preview.savedAt + ":" + revision} file={preview}/></div>
             <div className="dr-review-caption">
-              <span>{t(attachment ? "drive.review.attachment" : "drive.review.current")}</span>
+              {attachment && <button type="button" className="text-button" onClick={() => showPreview()}>
+                <ArrowLeft size={16} aria-hidden/>{t("drive.review.back")}
+              </button>}
               <a href={filePath(preview)} target="_blank" rel="noopener noreferrer">{t("drive.openInNewTab")}<ExternalLink size={16}/></a>
             </div>
           </div>
@@ -69,7 +71,7 @@ export default function FileReviewDialog({ files, mark, ownerLabel, initialRevie
         {children}
       </section>
       <div className="dr-review-approvals" id="dr-review-approvals">
-        <FileApprovalsPanel {...panel} catalog={files} onPreview={file.protected ? undefined : showPreview}
+        <FileApprovalsPanel {...panel} catalog={files} previewFileId={attachment?.id} onPreview={file.protected ? undefined : showPreview}
           onVersionConflict={() => { setAttachmentId(undefined); setRevision(value => value + 1); }}/>
       </div>
     </div>

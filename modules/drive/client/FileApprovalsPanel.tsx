@@ -66,6 +66,7 @@ function StepApprovers({ step }: { step: FileApprovalStepView }) {
 export interface FileApprovalsPanelProps {
   onVersionConflict?: () => void;
   catalog?: WorkspaceFile[];
+  previewFileId?: string;
   onPreview?: (file: WorkspaceFile) => void;
   file: WorkspaceFile;
   canEdit: boolean;
@@ -76,7 +77,7 @@ export interface FileApprovalsPanelProps {
   onChanged: () => void;
 }
 
-export function FileApprovalsPanel({ file, catalog, onPreview, onVersionConflict, canEdit, guest, policy, refreshToken, onRequestApproval, onChanged }: FileApprovalsPanelProps) {
+export function FileApprovalsPanel({ file, catalog, previewFileId, onPreview, onVersionConflict, canEdit, guest, policy, refreshToken, onRequestApproval, onChanged }: FileApprovalsPanelProps) {
   const t = useT();
   const locale = useLocale();
   const [data, setData] = useState<FileVersionsAndApprovals>();
@@ -130,7 +131,7 @@ export function FileApprovalsPanel({ file, catalog, onPreview, onVersionConflict
     const refs = references.get(id);
     if (!Materials || !refs) return null;
     return <Suspense fallback={null}>
-      <Materials catalog={catalog} onPreview={onPreview} files={refs.attachmentIds.map(fileId => ({ fileId }))}
+      <Materials catalog={catalog} previewFileId={previewFileId} onPreview={onPreview} files={refs.attachmentIds.map(fileId => ({ fileId }))}
         requestIds={refs.relatedRequestIds}/>
     </Suspense>;
   }

@@ -175,7 +175,7 @@ export default {
   "drive.waitingForFileContent": "Waiting for file contents…",
   "drive.review.attachment": "Attachment preview",
   "drive.review.back": "Back to main file",
-  "drive.review.current": "Current file preview",
+  "drive.review.current": "Main file",
   "drive.review.loading": "Loading preview…",
   "drive.noPreviewAvailable": "No preview available",
   "drive.noProjectsYet": "No shared drives yet",

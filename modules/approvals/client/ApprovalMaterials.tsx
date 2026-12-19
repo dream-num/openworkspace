@@ -9,7 +9,7 @@ import { listFiles } from "@open-workspace/client-core/storage";
 import { UserText } from "@open-workspace/client-core/text";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
-import { CircleCheckBig, Paperclip, X } from "@open-workspace/client-core/ui/icons";
+import { CircleCheckBig, ExternalLink, Eye, Paperclip, X } from "@open-workspace/client-core/ui/icons";
 import { approvalsApi } from "./api";
 import "./materials.css";
 
@@ -78,7 +78,7 @@ function ApprovalPicker({ selected, exclude, onClose, onPick }: {
   </Modal>;
 }
 
-export default function ApprovalMaterials({ files, requestIds, catalog, onPreview, excludeFileId, excludeRequestId, disabled, onChange }: ApprovalMaterialsProps) {
+export default function ApprovalMaterials({ files, requestIds, catalog, onPreview, previewFileId, excludeFileId, excludeRequestId, disabled, onChange }: ApprovalMaterialsProps) {
   const t = useT();
   const [open, setOpen] = useState(false);
   const [names, setNames] = useState<Map<string, string>>();
@@ -109,30 +109,43 @@ export default function ApprovalMaterials({ files, requestIds, catalog, onPrevie
   }, [requestIds]);
 
   if (!onChange && !files.length && !requestIds.length) return null;
-  function row(key: string, href: string, name: string, remove: () => void, linked = false, preview?: () => void) {
-    const Icon = linked ? CircleCheckBig : Paperclip;
+  function row(key: string, name: string, href: string, remove: () => void, preview?: WorkspaceFile) {
+    const current = preview && preview.id === previewFileId;
     return <div className="am-row" key={key}>
-      <Icon size={18} aria-hidden/>
-      {preview ? <button type="button" className="am-preview" onClick={preview}><UserText>{name}</UserText></button>
-        : href ? <a href={href} target="_blank" rel="noopener noreferrer"><UserText>{name}</UserText></a> : <span>{name}</span>}
+      {preview && onPreview ? (
+        <button type="button" className="am-preview" aria-current={current || undefined} onClick={() => onPreview(preview)}>
+          <UserText>{name}</UserText><Eye size={16} aria-hidden/>
+        </button>
+      ) : href ? (
+        <a href={href} target="_blank" rel="noopener noreferrer"><UserText>{name}</UserText><ExternalLink size={16} aria-hidden/></a>
+      ) : <span>{name}</span>}
       {onChange && <IconButton icon={X} label={t("approvals.materials.remove", { name })} disabled={disabled} onClick={remove}/>}
     </div>;
   }
   return <section className="am-materials" aria-label={t("approvals.materials.heading")}>
-    <strong>{t("approvals.materials.heading")}</strong>
-    {files.map(({ fileId, name, versionNumber }, index) => {
-      const available = catalog?.find(item => item.id === fileId && !item.trashedAt);
-      const title = name || available?.name || names?.get(fileId);
-      const version = versionNumber ? "?viewSnapshot=1&docVersion=" + versionNumber : "";
-      const label = title && versionNumber ? title + " · " + t("approvals.versionBadge", { version: versionNumber }) : title;
-      return row(fileId + version, title ? "#/file/" + encodeURIComponent(fileId) + version : "",
-        label || t(catalog || names ? "approvals.materials.hiddenFile" : "workspace.picker.loading"),
-        () => onChange?.(files.filter((_, i) => i !== index), requestIds), false,
-        onPreview && available && !available.protected && !versionNumber ? () => onPreview(available) : undefined);
-    })}
-    {requestIds.map(id => row(id, titles[id] ? "#/approvals/" + encodeURIComponent(id) : "",
-      titles[id] || t(titles[id] === null ? "approvals.materials.hiddenRequest" : "approvals.loading"),
-      () => onChange?.(files, requestIds.filter(other => other !== id)), true))}
+    {!files.length && !requestIds.length ? <strong>{t("approvals.materials.heading")}</strong> : (
+      <div className="am-groups">
+        {files.length > 0 && <div className="am-group">
+          <strong><Paperclip size={18} aria-hidden/>{t("approvals.materials.files", { count: files.length })}</strong>
+          {files.map(({ fileId, name, versionNumber }, index) => {
+            const available = catalog?.find(item => item.id === fileId && !item.trashedAt);
+            const title = name || available?.name || names?.get(fileId);
+            const version = versionNumber ? "?viewSnapshot=1&docVersion=" + versionNumber : "";
+            const label = title && versionNumber ? title + " · " + t("approvals.versionBadge", { version: versionNumber }) : title;
+            return row(fileId + version, label || t(catalog || names ? "approvals.materials.hiddenFile" : "workspace.picker.loading"),
+              title ? "#/file/" + encodeURIComponent(fileId) + version : "",
+              () => onChange?.(files.filter((_, i) => i !== index), requestIds),
+              !available?.protected && !versionNumber ? available : undefined);
+          })}
+        </div>}
+        {requestIds.length > 0 && <div className="am-group">
+          <strong><CircleCheckBig size={18} aria-hidden/>{t("approvals.materials.requests", { count: requestIds.length })}</strong>
+          {requestIds.map(id => row(id, titles[id] || t(titles[id] === null ? "approvals.materials.hiddenRequest" : "approvals.loading"),
+            titles[id] ? "#/approvals/" + encodeURIComponent(id) : "",
+            () => onChange?.(files, requestIds.filter(other => other !== id))))}
+        </div>}
+      </div>
+    )}
     {onChange && <>
       <div className="am-buttons">
         <AttachFiles already={[...files.map(file => file.fileId), ...(excludeFileId ? [excludeFileId] : [])]} disabled={disabled}
