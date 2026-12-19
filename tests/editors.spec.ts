@@ -706,3 +706,115 @@ test("Slides supports 4 playback modes, selection-aware spacing and formatting, 
   await page.keyboard.press("ControlOrMeta+a");
   expect(await page.evaluate(() => window.getSelection()?.toString() ?? "")).toBe("");
 });
+
+test("Smart Tables: scoped File > New + template picker, comments toggle/history handoff, immediate watermark repaint, no retired evidence item, and zh-CN parity", async ({ page }) => {
+  test.setTimeout(180_000);
+  await openProduct(page, "Smart Tables");
+  await page.getByText("Product catalog").first().click();
+  await saved(page, 60_000);
+
+  // 1. File > New is scoped strictly to 3 Google-aligned entries (not all 9 workspace kinds), with icons.
+  await menu(page, "File");
+  await page.getByRole("menuitem", { name: "New", exact: true }).hover();
+  await expect(page.locator(".ow-menu.nested .ow-menu-item .ow-menu-label")).toHaveText([
+    "Smart table", "Help me create", "From a template",
+  ]);
+  await expect(page.locator(".ow-menu.nested .ow-menu-item .ow-menu-mark svg")).toHaveCount(3);
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+
+  // 2. Tools menu omits the retired "Use record as evidence…" entry and keeps Accessibility disabled.
+  await menu(page, "Tools");
+  await expect(page.locator(".ow-menu:not(.nested) .ow-menu-label")).toHaveText([
+    "Create form from table", "Notification settings", "Accessibility",
+  ]);
+  await expect(page.getByRole("menuitem", { name: "Accessibility", exact: true })).toHaveAttribute("aria-disabled", "true");
+  await page.keyboard.press("Escape");
+
+  // 3. Mod+A outside inputs must not select shell header/menu DOM text.
+  await page.getByText("Still life", { exact: true }).first().click();
+  await page.keyboard.press("ControlOrMeta+a");
+  expect(await page.evaluate(() => window.getSelection()?.toString() ?? "")).toBe("");
+
+  // 4. Watermark applies and clears immediately on the active Base canvas without switching views.
+  const baseCanvas = page.locator(".univer-host canvas:visible").first();
+  await expect(baseCanvas).toBeVisible();
+  const sampleCanvas = () => baseCanvas.evaluate((el: HTMLCanvasElement) => el.toDataURL());
+  const beforeDraft = await sampleCanvas();
+  await menu(page, "View");
+  await page.getByRole("menuitem", { name: "Watermark", exact: true }).hover();
+  await expect(page.locator(".ow-menu.nested .ow-menu-item .ow-menu-mark svg")).toHaveCount(5);
+  await page.locator(".ow-menu.nested .ow-menu-label").getByText("Draft", { exact: true }).click();
+  await expect.poll(sampleCanvas, { timeout: 10_000 }).not.toBe(beforeDraft);
+
+  // Switch to Grid view ("All records") and confirm clearing Watermark repaints immediately there too.
+  await page.getByText("All records", { exact: true }).first().click();
+  await page.waitForTimeout(500);
+  const gridWithDraft = await sampleCanvas();
+  await menu(page, "View", "Watermark", "No watermark");
+  await expect.poll(sampleCanvas, { timeout: 10_000 }).not.toBe(gridWithDraft);
+
+  // 5. Comments: View > Comments toggles open and closed, closes Version history before opening, and record comments persist.
+  const sidebar = page.locator('[data-u-comp="sidebar"]');
+  await menu(page, "View", "Comments");
+  await expect(sidebar).toBeVisible({ timeout: 10_000 });
+  await expect(sidebar).toContainText("Comments");
+  await menu(page, "View", "Comments");
+  await expect(sidebar).toBeHidden({ timeout: 10_000 });
+
+  // Open Version history, then invoke View > Comments: Version history overlay must close so panels never stack.
+  await menu(page, "File", "Version history");
+  const historyBack = page.getByRole("button", { name: "Back", exact: true }).first();
+  await expect(historyBack).toBeVisible({ timeout: 20_000 });
+  await menu(page, "View", "Comments");
+  await expect(historyBack).toBeHidden({ timeout: 10_000 });
+  await expect(sidebar).toBeVisible({ timeout: 10_000 });
+  await menu(page, "View", "Comments");
+  await expect(sidebar).toBeHidden({ timeout: 10_000 });
+
+  // Add a real comment on the first record via Grid context menu and verify it renders in the Comments panel.
+  const box = await baseCanvas.boundingBox();
+  expect(box).not.toBeNull();
+  await page.mouse.click(box!.x + 120, box!.y + 60, { button: "right" });
+  await page.getByText("Add comment", { exact: true }).click();
+  await expect(sidebar).toBeVisible({ timeout: 10_000 });
+  await sidebar.locator("canvas").first().click();
+  await page.keyboard.type("Verify Base record comment");
+  await sidebar.getByRole("button", { name: "Comment", exact: true }).last().click();
+  await expect(sidebar).toContainText("Verify Base record comment", { timeout: 15_000 });
+  await menu(page, "View", "Comments");
+  await expect(sidebar).toBeHidden({ timeout: 10_000 });
+
+  // 6. File > New > From a template opens the Smart table template picker and creates a new Smart table.
+  await menu(page, "File", "New", "From a template");
+  const templateDialog = page.getByRole("dialog", { name: "Smart table templates" });
+  await expect(templateDialog).toBeVisible({ timeout: 10_000 });
+  await templateDialog.getByRole("button", { name: /Team tasks/i }).first().click();
+  await expect(templateDialog).toHaveCount(0);
+  await saved(page, 60_000);
+  await expect(page.getByRole("textbox", { name: "File name", exact: true })).toHaveValue("Team tasks");
+
+  // 7. Verify zh-CN menu parity (File > New, Tools, and template picker), always restoring en-US even on failure.
+  try {
+    await menu(page, "File", "Language", "简体中文");
+    await expect(page.getByRole("menubar").getByRole("menuitem", { name: "文件", exact: true })).toBeVisible({ timeout: 15_000 });
+    await page.getByRole("menubar").getByRole("menuitem", { name: "文件", exact: true }).click();
+    await page.getByRole("menuitem", { name: "新建", exact: true }).hover();
+    await expect(page.locator(".ow-menu.nested .ow-menu-item .ow-menu-label")).toHaveText(["智能表格", "秘书帮忙", "来自模板"]);
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Escape");
+    await page.getByRole("menubar").getByRole("menuitem", { name: "工具", exact: true }).click();
+    await expect(page.locator(".ow-menu:not(.nested) .ow-menu-label")).toHaveText(["从智能表格创建表单", "通知设置", "无障碍"]);
+    await page.keyboard.press("Escape");
+    await menu(page, "文件", "新建", "来自模板");
+    const zhTemplateDialog = page.getByRole("dialog", { name: "智能表格模板" });
+    await expect(zhTemplateDialog).toBeVisible({ timeout: 10_000 });
+    await expect(zhTemplateDialog.getByRole("button", { name: /Product catalog/ })).toBeVisible();
+    await expect(zhTemplateDialog.getByRole("button", { name: /Team tasks/ })).toBeVisible();
+    await zhTemplateDialog.getByRole("button", { name: "取消", exact: true }).click();
+    await expect(zhTemplateDialog).toHaveCount(0);
+  } finally {
+    await menu(page, "文件", "语言", "English").catch(() => {});
+  }
+  await expect(page.getByRole("menubar").getByRole("menuitem", { name: "File", exact: true })).toBeVisible({ timeout: 15_000 });
+});

@@ -19,6 +19,7 @@ test("the editors' Chinese catalogs have every message, with its English source'
     assert.match(id, /^office\.menu\./);
     assert.equal((await argumentsOf(text)).size, 0, id);
   }
+  assert.ok(!("office.menu.tools.use-as-evidence.record" in menus), "Retired decision evidence menu key must stay removed");
 });
 
 test("template library status labels cover both catalogs", () => {

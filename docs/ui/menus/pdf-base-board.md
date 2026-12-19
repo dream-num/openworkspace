@@ -33,16 +33,20 @@ An existing PDF opens after the workspace server has converted it. Without the s
 
 ## Smart Tables
 
-The SDK's Base keeps its own layout: tables, views, fields, filter, group, sort and dashboards are all in the SDK's interface. The application provides the title bar and four menus, defined in [base.ts](../../../modules/office/client/base.ts).
+The SDK's Base keeps its own layout: tables, views, fields, filter, group, sort and dashboards are all in the SDK's interface. The application provides the title bar and five menus, defined in [base.ts](../../../modules/office/client/base.ts).
 
 | Menu | Entry | Verdict | How, or why not | Verified |
 | --- | --- | --- | --- | --- |
-| Edit | Undo, Redo | Available | The Facade | |
-| View | Comments | Available | `base.operation.open-comment-panel` | The comment panel opens |
-| View | Watermark | Available | Univer's watermark plugin | The command succeeds |
+| File | New | Available | Scoped to three entries like Google Docs/Sheets/Slides: Smart table (blank), Help me create (focuses Copilot), and From a template (opens the Smart table template picker) | `tests/editors.spec.ts` |
 | File | Import | Available (needs the workspace server) | `importBaseToSnapshotAsync`; takes xlsx, xls, csv, tsv | ⚠ Not verified on its own |
 | File | Download › Microsoft Excel (.xlsx) | Available (needs the workspace server) | `exportBaseBySnapshotAsync` | The download is an `.xlsx` with a zip structure |
 | File | Print | Disabled | The SDK has no print for Base | |
+| Edit | Undo, Redo | Available | The Facade | |
+| View | Comments | Available | Toggles the comments sidebar (`base.operation.open-comment-panel` / `ISidebarService.close`) and closes any open Version history overlay first; record comments are created from the record context menu and record badges | `tests/editors.spec.ts`, `tests/office-comment-mentions.spec.ts` |
+| View | Watermark | Available | Univer's watermark plugin with immediate Base scene repaint across canvas views (Grid, Gallery, Kanban, Calendar, Gantt); DOM-rendered Dashboard views do not paint the canvas overlay | `tests/editors.spec.ts` |
+| Tools | Create form from table / Open linked form | Available | Opens or creates a linked Form bound to the active table | |
+| Tools | Notification settings | Available (needs the workspace server) | Opens per-file notification preferences (`FileNotificationDialog`) | |
+| Tools | Accessibility | Disabled | Not supported by the SDK | `tests/editors.spec.ts` |
 
 ## Whiteboard
 
