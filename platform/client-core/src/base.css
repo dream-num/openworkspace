@@ -56,7 +56,8 @@
     .ow-app-progress::before { animation: none; }
     .ow-app-progress:not([data-active]) { transition: none; }
   }
-  .ow-app-notices:not(:empty) { flex: none; box-sizing: border-box; max-height: 35dvh; overflow: auto; padding: 8px 16px 0; }
+  /* Keep inline notices reachable while fixed views pick up their measured offset. */
+  .ow-app-notices:not(:empty) { position: relative; z-index: 35; flex: none; box-sizing: border-box; max-height: 35dvh; overflow: auto; padding: 8px 16px 0; }
 
   /* Keep the full canvas available to editors that measure it during startup. */
   .ow-loading-bar {
