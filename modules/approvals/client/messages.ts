@@ -26,6 +26,8 @@ export default {
   "approvals.materials.hiddenRequest": "Restricted or unavailable approval",
   "approvals.materials.access": "Files and linked approvals keep their existing access settings.",
   "approvals.materials.driveAccess": "File access is checked before sending. Linked approvals keep their existing permissions.",
+  "approvals.designer.chooseUser": "Select at least one approver.",
+  "approvals.target.users": "Specific people",
   "approvals.detail.openReference": "Open referenced approval",
   "approvals.detail.file": "Open file",
   "approvals.target.group": "Group approvers",

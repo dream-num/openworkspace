@@ -26,6 +26,8 @@ export default {
   "approvals.materials.hiddenRequest": "审批单不可用或无权查看",
   "approvals.materials.access": "附件和关联审批单保留原有访问权限。",
   "approvals.materials.driveAccess": "发送前会检查文件访问权限。关联审批单保留原有访问权限。",
+  "approvals.designer.chooseUser": "请选择至少一名审批人。",
+  "approvals.target.users": "指定成员",
   "approvals.detail.openReference": "打开引用的审批单",
   "approvals.detail.file": "打开文件",
   "approvals.target.group": "群组审批人",
