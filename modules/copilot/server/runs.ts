@@ -63,6 +63,7 @@ import { mailConversation } from "./mail-conversation.ts";
 import type { Profiles } from "./profile.ts";
 import { identityAnswerSchema, identityProposal, introduceIdentity, checkSetupCall, readSetupSettings, setupEnvelope, setupSettings, setupTool, type SetupSettings } from "./setup-conversation.ts";
 import { copilotMessages } from "./run-messages.ts";
+import { reserveOfficeOutput } from "./office-output.ts";
 import { answerFormat, attachmentsBlock, instructions, serverSkillsBlock, situation, skillsBlock } from "./prompt.ts";
 import { attachmentReadCapability, enrichRunAttachments, isRasterImageType, loadAttachmentImages, recordAttachments, resolveTurnAttachments, selectedAttachment, titleUploads, uploadFolderOf, type AttachmentDocuments } from "./attachments.ts";
 import type { CopilotRepository, StoredRun, StoredSession } from "./repository.ts";
@@ -112,6 +113,7 @@ const officeKindsInSpeech: [string, RegExp][] = [
   ["sheet", /\b(?:spreadsheets?|workbooks?|sheets?|excel|xlsx?)\b|\u8868\u683c|\u5de5\u4f5c[\u8868\u7c3f]|\u9884\u7b97\u8868|\u660e\u7ec6\u8868/iu],
   ["slide", /\b(?:presentations?|slides?|decks?|powerpoint|pptx?)\b|\u5e7b\u706f\u7247|\u6f14\u793a\u6587\u7a3f/iu],
   ["board", /\b(?:whiteboards?|boards?|diagrams?)\b|[\u753b\u767d]\u677f|\u5173\u7cfb\u56fe/iu],
+  ["base", /\bsmart tables?\b|\u667a\u80fd\u8868|\u591a\u7ef4\u8868/iu],
 ];
 function requestsOfficeCopy(prompt: string): boolean {
   // An input filename is not an export request. A declined format only rules out its own clause.
@@ -144,7 +146,19 @@ function initialConversationTools(tools: AgentTool[], prompt: string, resolved?:
   if (resolved?.moduleId === "automation") {
     for (const action of ["list", "get", "run"]) preferred.add("automation.flow." + action);
   }
-  if (officeKindsInSpeech.some(([, match]) => match.test(prompt))) preferred.add("office.document.create");
+  for (const [kind, match] of officeKindsInSpeech) {
+    if (!match.test(prompt)) continue;
+    preferred.add("office.document.create");
+    // These files start empty. Offer their population tools alongside creation.
+    if (kind === "base") {
+      preferred.add("office.base.read");
+      preferred.add("office.base.write");
+      preferred.add("office.base.reshape");
+    } else if (kind === "board") {
+      preferred.add("office.board.add");
+      preferred.add("office.board.read");
+    }
+  }
   if (requestsOfficeCopy(prompt)) preferred.add("office.document.export");
   if (requestedPages(prompt).size) preferred.add("chat.link.read");
   if (!resolved || resolved.moduleId === "admin") preferred.add(PLAN_TOOL);
@@ -1050,6 +1064,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
     const personalMailbox = discover && !sources && !localOnly && !connector && searches.has("mail.message.search")
       && offered.some(entry => entry.id === "mail.mailbox.list");
     const filename = discover && (filenameQuery(live.record.prompt) ?? filenamePrefix(live.record.prompt));
+    const created = live.conversation && !live.bounded && !live.shared && !sources ? new Map<string, string>() : undefined;
     const tool = (entry: CatalogEntry, as?: OutsideTool): AgentTool => ({
       name: as?.name ?? toolName(entry.id), capability: entry.id, description: as?.description ?? entry.description, input: as?.input ?? entry.input, effect: entry.effect,
       // Only the runtime has the private review hash. Keep the shared HTTP and MCP schema intact.
@@ -1102,6 +1117,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
         const supplied = as ? as.request(given) : given;
         // The audit's record of the call carries this request id: the note of it names the same, for My agents.
         let request: string | undefined;
+        let finishCreation: ReturnType<typeof reserveOfficeOutput>;
         try {
           if (entry.id === "chat.link.read") {
             const url = (given as { url?: unknown } | undefined)?.url;
@@ -1195,6 +1211,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           const started = now();
           const cited = answerSources(live.record);
           if (entry.id === "mail.external.set" && live.mailReview) input = live.mailReview.check(input);
+          if (created && entry.id === "office.document.create") finishCreation = reserveOfficeOutput(created, input, await copilotMessages(live.base));
           const result = await confirmed(live, call, { capability: entry.id, effect: entry.effect, description: cited ? entry.id : as?.description ?? entry.description, ...(!cited && as?.title ? { title: as.title } : {}), ...(cited ? {} : { shown: input }) }, input, context, signal, async () => {
             const refusal = await checkAction(live, { capability: entry.id, effect: entry.effect } as AgentTool, given);
             if (refusal && !refusal.allow) {
@@ -1249,11 +1266,17 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           const copy = task?.state === "done" && live.pendingExports?.delete(task.id) ? task.output : undefined;
           const file = copy ?? (entry.kind === "command" ? output : undefined);
           const made = flow ?? fileIn(file, live.record.workspace);
+          finishCreation?.(made?.id);
+          finishCreation = undefined;
           if (made && !live.record.artifacts.some((ref) => ref.id === made.id)) live.record.artifacts.push(made);
-          if (live.officeFiles) {
-            if (made && (copy || entry.id === "office.document.create" || entry.id === "office.document.export")) {
-              live.officeFiles.set(made.id, (file as { name: string }).name);
+          if (made && (copy || entry.id === "office.document.create" || entry.id === "office.document.export")) {
+            if (live.conversation && !live.shared && !live.bounded && !sources) {
+              const step = live.record.steps.find(step => step.call === call);
+              if (step) step.outputFile = made.id;
             }
+            live.officeFiles?.set(made.id, (file as { name: string }).name);
+          }
+          if (live.officeFiles) {
             // Only link IDs from authorized file operations, never a job ID or an arbitrary tool result.
             const sourceId = (input as { id?: unknown })?.id;
             const addressesFile = entry.acts?.some(act => act.resource === FILE_RESOURCE && act.target === "id");
@@ -1378,6 +1401,8 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
             await options.work?.record(live.base, { capability: entry.id, effect: entry.effect, outcome: "failed", source: live.background.source, run: live.record.id, ...(request ? { request } : {}), reason: text }).catch(() => undefined);
           }
           return { text, isError: true };
+        } finally {
+          finishCreation?.();
         }
       },
     });
@@ -1881,7 +1906,9 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           const outcome = gate && !gate.allow ? gate.outcome : event.isError ? "failed" : "done";
           const reason = sources && outcome !== "done" ? sourceUnavailable : gate && !gate.allow ? gate.reason : event.isError ? clip(event.text, 300) : undefined;
           if (step) Object.assign(step, { outcome, endedAt: now(), ...(reason ? { reason } : {}) });
-          emit(live, { type: "tool.ended", call: event.call, outcome, ...(reason ? { reason } : {}), ...(outcome === "done" && !sources && !live.shared && !live.bounded?.captureDocument && !live.bounded?.omitReadSummary ? { summary: clip(event.text, 300) } : {}) });
+          emit(live, { type: "tool.ended", call: event.call, outcome, ...(reason ? { reason } : {}),
+            ...(outcome === "done" && !sources && step?.outputFile && { outputFile: step.outputFile }),
+            ...(outcome === "done" && !sources && !live.shared && !live.bounded?.captureDocument && !live.bounded?.omitReadSummary ? { summary: clip(event.text, 300) } : {}) });
           void save(live);
         }
       },

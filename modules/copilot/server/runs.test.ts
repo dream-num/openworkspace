@@ -902,6 +902,7 @@ test("Office requests keep native creation and readback, with a separate path fo
   const entries = [
     catalogTool("office.document.create", "office", "command"), catalogTool("office.document.export", "office", "command"),
     catalogTool("office.doc.read", "office"), catalogTool("office.sheet.read", "office"), catalogTool("office.slide.read", "office"),
+    catalogTool("office.base.read", "office"), catalogTool("office.board.read", "office"),
     catalogTool("workspace.task.get", "workspace"), catalogTool("drive.file.search", "drive"),
   ];
   const native = [
@@ -909,6 +910,7 @@ test("Office requests keep native creation and readback, with a separate path fo
     ["做一份 Excel 预算表，不要导出 XLSX", "sheet"], ["Make a PowerPoint", "slide"],
     ["Use input.csv to create a native workbook", "sheet"], ["Create a document from notes.docx", "doc"],
     ["请根据预算.xlsx创建一份原生工作簿", "sheet"],
+    ["建立客户多维表", "base"], ["Create a smart table", "base"], ["画一张白板", "board"],
   ];
   const copies = ["再导出一份", "Save as DOCX", "请转为 Excel 副本", "Export an XLSX copy, no CSV", "导出 Excel，不要导出 CSV"];
   for (const size of [0, 150]) {
@@ -924,6 +926,74 @@ test("Office requests keep native creation and readback, with a separate path fo
       for (const id of ["office.document.export", "workspace.task.get", "drive.file.search"]) assert.ok(tools.includes(id), id);
     }
   }
+});
+
+test("discovery starts with the tools needed to populate empty Office files", async t => {
+  const entries = [
+    ...Array.from({ length: 30 }, (_, i) => catalogTool("app" + i + ".item.list", "app" + i)),
+    ...["document.create", "base.read", "base.write", "base.reshape", "board.add", "board.read"]
+      .map(action => catalogTool("office." + action, "office", action.endsWith(".read") ? "query" : "command")),
+  ];
+  const provider = scripted(async () => ({ state: "done", answer: "Done." }));
+  const initial: string[][] = [];
+  const runs = createRuns({
+    repository: memoryCopilot(), registry: registry(entries), contexts, profiles, settings,
+    provider: {
+      ...provider, toolDiscovery: true,
+      start(task, tools, hooks) {
+        initial.push(task.initialTools ?? []);
+        return provider.start(task, tools, hooks);
+      },
+    },
+  });
+  t.after(() => runs.close());
+  for (const prompt of ["建一份智能表格整理客户名单", "Collect the ideas on a whiteboard"]) {
+    const run = await runs.start({ prompt }, ada);
+    for await (const _event of runs.follow(run.id, 0, ada, AbortSignal.timeout(10_000))) { /* to its end */ }
+  }
+  for (const names of initial) assert.ok(names.includes("office_document_create"));
+  for (const action of ["read", "write", "reshape"]) assert.ok(initial[0].includes("office_base_" + action));
+  for (const action of ["read", "add"]) assert.ok(initial[1].includes("office_board_" + action));
+});
+
+test("a private answer can retry a bad total but cannot create a second file over the same destination", async () => {
+  const catalog = registry([catalogTool("office.document.create", "office", "command")]);
+  const saved: string[] = [];
+  catalog.execute = async (_, input) => {
+    const { name, kind, folder } = input as { name: string; kind: string; folder?: string };
+    const id = "file-" + saved.length;
+    saved.push(id);
+    return { id, name, kind, parentId: folder ?? null };
+  };
+  const repository = memoryCopilot();
+  const runs = createRuns({
+    repository, registry: catalog, contexts, profiles, settings,
+    provider: {
+      ...scripted(async () => ({ answer: "Done.", state: "done" })),
+      start(_task, tools, hooks) {
+        return scripted(async () => {
+          const create = tools.find(tool => tool.capability === "office.document.create")!;
+          const signal = AbortSignal.timeout(5000);
+          const input = { name: "Stock", kind: "sheet", rows: [["Counts"], [3], [4], ["=SUM(A2:A3)"]] };
+          const bad = await create.execute("cycle", { ...input, rows: [[1], ["=SUM($A$1:$A$2)"]] }, signal);
+          const pair = await Promise.all(["first", "parallel"].map(call => create.execute(call, input, signal)));
+          const repeat = await create.execute("retry", { ...input, name: " Stock " }, signal);
+          const other = await create.execute("separate", { ...input, folder: "archive" }, signal);
+          return { answer: JSON.stringify([bad.text, pair.filter(result => !result.isError).length, repeat.text, other.isError]), state: "done" };
+        }).start(_task, tools, hooks);
+      },
+    },
+  });
+  try {
+    const started = await runs.start({ prompt: "Make a spreadsheet for each folder." }, ada);
+    for await (const _event of runs.follow(started.id, 0, ada, AbortSignal.timeout(5000))) { /* to its end */ }
+    const [bad, count, repeat, other] = JSON.parse((await repository.run("default", started.id))!.answer);
+    assert.match(bad, /includes itself/);
+    assert.equal(count, 1);
+    assert.match(repeat, /Already saved as file file-0/);
+    assert.equal(other, false);
+    assert.deepEqual(saved, ["file-0", "file-1"]);
+  } finally { runs.close(); }
 });
 
 test("a later task query records the completed Office copy, never an unrelated task's file", async () => {
@@ -953,8 +1023,11 @@ test("a later task query records the completed Office copy, never an unrelated t
           const poll = tools.find(t => t.capability === "workspace.task.get")!;
           await exportFile.execute("submit", { id: "source", format: "xlsx" }, signal);
           await tools.find(t => t.capability === "office.tool.result")!.execute("read", { id: "office-job" }, signal);
-          await poll.execute("other", { id: "other" }, signal);
-          await poll.execute("finish", { id: "job" }, signal);
+          for (const id of ["other", "job"]) {
+            hooks.event({ type: "tool.started", call: id, tool: poll, input: { id } });
+            const result = await poll.execute(id, { id }, signal);
+            hooks.event({ type: "tool.ended", call: id, tool: poll, isError: result.isError, text: result.text });
+          }
           return { answer: JSON.stringify([...task.officeFiles!]), state: "done" };
         }).start(task, tools, hooks);
       },
@@ -962,7 +1035,12 @@ test("a later task query records the completed Office copy, never an unrelated t
   });
   try {
     const started = await runs.start({ prompt: "Export an XLSX copy." }, ada);
-    for await (const _event of runs.follow(started.id, 0, ada, AbortSignal.timeout(5000))) { /* to its end */ }
+    const outputs = [];
+    for await (const event of runs.follow(started.id, 0, ada, AbortSignal.timeout(5000))) {
+      if (event.type === "tool.ended" && event.outputFile) outputs.push([event.call, event.outputFile]);
+    }
+    assert.deepEqual(outputs, [["job", "job-file"]]);
+    assert.deepEqual((await runs.read(started.id, ada)).steps.map(step => step.outputFile), [undefined, "job-file"]);
     const kept = await repository.run("default", started.id);
     assert.equal(kept?.answer, JSON.stringify([["source", null], ["job-file", "Stock.xlsx"]]));
     assert.deepEqual(kept?.artifacts.map(file => file.id), ["job-file"]);

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ClipboardEvent, type DragEvent, type KeyboardEvent, type ReactNode } from "react";
 import { Answer, CodeBlock, CopyText, InsertReply } from "./Answer";
+import { OutputFile } from "./OutputFile";
 import { sessionScope, useSession } from "@open-workspace/client-core/account";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Card } from "@open-workspace/client-core/ui/Card";
@@ -255,6 +256,10 @@ function TurnView({ turn, target, store, sourceLabels, showFeedbackRequest }: { 
   const folder = ask?.capability === "drive.folder.create" && input && typeof input === "object" ? input : undefined;
   const article = useRef<HTMLElement>(null);
   const scoped = Boolean(run.sourceSelection?.length || run.searchSources);
+  const outputs = useMemo(() => {
+    if (scoped || (run.state !== "done" && run.state !== "failed")) return [];
+    return [...new Set(turn.parts.flatMap(part => part.kind === "step" && part.step.outcome === "done" && part.step.outputFile ? [part.step.outputFile] : []))];
+  }, [scoped, run.state, turn.parts]);
   useEffect(() => {
     const element = article.current;
     if (!scoped || !element) return;
@@ -315,6 +320,7 @@ function TurnView({ turn, target, store, sourceLabels, showFeedbackRequest }: { 
     : turn.draftTarget ? { icon: MessageSquare, label: t("copilot.review.reply") }
     : undefined;
   const preview = review && !dismissed && run.answer.trim() ? review : undefined;
+  const showOutputs = outputs.length > 0 && !dismissed && !preview;
   const actions = <>
     {run.state === "done" && run.answer.trim() && (passage || title || summary || (box && run.context?.slideParagraphs)) && !target && applied !== "done" && !dismissed && <div className="cp-card-actions">
       <Button variant="filled" disabled={applied === "saving"} onClick={() => void applyProposal()}>{t(summary ? "copilot.doc.acceptSummary" : box ? "copilot.slide.applyText" : title ? "copilot.slide.applyTitle" : turn.proofreading ? "copilot.doc.applyCorrections" : "copilot.doc.applyPassage")}</Button>
@@ -348,7 +354,17 @@ function TurnView({ turn, target, store, sourceLabels, showFeedbackRequest }: { 
     <div className="cp-answer">
       {turn.parts.map((part, index) => part.kind === "step"
         ? <ul key={part.step.call} className="cp-steps" aria-label={t("copilot.steps")}><Step step={part.step} labelKey={part.labelKey} scoped={scoped}/></ul>
-        : dismissed || preview ? null : <div key={part.message + index} className="cp-text">{review ? <span className="cp-passage">{part.text}</span> : <Answer text={part.text} prompt={run.prompt} attachments={run.attachments} scoped={scoped} complete={run.state === "done"}/>}</div>)}
+        : dismissed || preview ? null : <div key={part.message + index} className="cp-text">{review ? <span className="cp-passage">{part.text}</span> : <Answer text={part.text} prompt={run.prompt} attachments={run.attachments} outputs={outputs} scoped={scoped} complete={run.state === "done"}/>}</div>)}
+      {showOutputs && <div className="cp-text cp-outputs">
+        {run.state === "failed" && <div className="cp-failed" role="alert">
+          <strong>{t("copilot.failed")}</strong> {t("copilot.output.partial")}
+          {run.error && <details className="cp-ask-details">
+            <summary>{t("copilot.source.details")}</summary>
+            <code className="cp-step-diagnostic">{run.error}</code>
+          </details>}
+        </div>}
+        {outputs.map(id => <OutputFile key={id} id={id}/>)}
+      </div>}
       {working && !turn.parts.length && <p className="cp-thinking" role="status"><ProgressActivity size={18} className="cp-spin"/>{t("copilot.thinking")}</p>}
       {preview && <Card className="cp-notice-card cp-review">
         <p className="cp-notice-title"><preview.icon size={20} aria-hidden/>{preview.label}</p>
@@ -393,7 +409,7 @@ function TurnView({ turn, target, store, sourceLabels, showFeedbackRequest }: { 
       {/* The question is a request (AP3): it is decided here, on its page, or on a phone, by the same decision. */}
       <p className="cp-ask-elsewhere">{t("copilot.ask.elsewhere")} <a href={turn.ask.link ?? `#/requests/${encodeURIComponent(turn.ask.id)}`}>{t("copilot.ask.open")}</a></p>
     </Card>}
-    {run.state === "failed" && <p className="cp-failed" role="alert"><strong>{t("copilot.failed")}</strong> {run.error}</p>}
+    {run.state === "failed" && !showOutputs && <p className="cp-failed" role="alert"><strong>{t("copilot.failed")}</strong> {run.error}</p>}
     {run.state === "done" && run.error && <p className="cp-note" role="note">{run.error}</p>}
     {run.state === "cancelled" && <p className="cp-note" role="note">{t("copilot.cancelled")}</p>}
   </article>;
