@@ -84,6 +84,12 @@ export interface Documents {
   /** Current bytes of an uploaded file that the caller may read and export. The storage key stays inside the server. */
   bytes?(caller: Caller, id: string): Promise<{ key: string; size?: number; sha256?: string; type: string } | undefined>;
   /**
+   * Raw bytes of an unconverted editor file (`importName` set, content stored as bytes) for a caller who may edit it,
+   * so server-side import can convert the document directly into its Drive parts and collaboration unit without a
+   * browser round-trip. The storage key stays inside the server.
+   */
+  importBytes?(caller: Caller, id: string): Promise<{ key: string; name: string; size?: number } | undefined>;
+  /**
    * Keeps the content the collaboration service holds for a file as the file's content in Drive, for what reads
    * it there: covers, downloads, previews. Only the collaboration service writes this way, after a change it has
    * confirmed; it is not a way to change a document (DOC-02). `by` made the change, in the file's organization.

@@ -442,7 +442,8 @@ function Actions<C>({ entry, context, run, t, tl, back, locale }: Shared<C> & { 
     </button>}
     <Menu.Trigger className={entry.primary ? "ow-tool ow-split-arrow" : `ow-tool ${entry.arrow ? "with-arrow" : ""} ${entry.text ? "with-text" : ""}`}
       disabled={disabled} aria-label={options} data-tooltip={disabled ? undefined : options} title={blockedTip}
-      aria-pressed={!entry.primary ? active : undefined}>
+      aria-pressed={!entry.primary ? active : undefined}
+      onMouseDown={(event) => event.preventDefault()}>
       {!entry.primary && (entry.text ?? (Icon && <Icon size={20}/>))}{(entry.arrow || entry.primary) && <Caret/>}
     </Menu.Trigger>
     <Menu.Portal>

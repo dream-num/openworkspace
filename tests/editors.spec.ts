@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { readFile } from "node:fs/promises";
 import { navigation, row, saved, openProduct, menu, resource, downloadSnapshot, madeSheet, startEmpty } from "./support/workspace";
 import { resetPreferences } from "./support/localization";
 
@@ -841,4 +842,204 @@ test("Smart Tables: scoped File > New + template picker, comments toggle/history
     await menu(page, "文件", "语言", "English").catch(() => {});
   }
   await expect(page.getByRole("menubar").getByRole("menuitem", { name: "File", exact: true })).toBeVisible({ timeout: 15_000 });
+});
+
+/** Builds a minimal single-page scanned-image PDF (an embedded RGB XObject filling the center of the page). */
+function minimalScannedPdf(): Buffer {
+  const width = 32;
+  const height = 32;
+  const rgb = Buffer.alloc(width * height * 3);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const idx = (y * width + x) * 3;
+      const red = ((x >> 3) + (y >> 3)) % 2 === 0;
+      rgb[idx] = red ? 210 : 30;
+      rgb[idx + 1] = 40;
+      rgb[idx + 2] = red ? 40 : 210;
+    }
+  }
+  const content = Buffer.from("q 400 0 0 400 100 220 cm /Im0 Do Q\n", "latin1");
+  const objects: Buffer[] = [
+    Buffer.from("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n", "latin1"),
+    Buffer.from("2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n", "latin1"),
+    Buffer.from("3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n", "latin1"),
+    Buffer.concat([
+      Buffer.from(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${width} /Height ${height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Length ${rgb.length} >>\nstream\n`, "latin1"),
+      rgb,
+      Buffer.from("\nendstream\nendobj\n", "latin1"),
+    ]),
+    Buffer.concat([
+      Buffer.from(`5 0 obj\n<< /Length ${content.length} >>\nstream\n`, "latin1"),
+      content,
+      Buffer.from("endstream\nendobj\n", "latin1"),
+    ]),
+  ];
+  const header = Buffer.from("%PDF-1.4\n", "latin1");
+  const offsets: number[] = [];
+  let cursor = header.length;
+  for (const obj of objects) {
+    offsets.push(cursor);
+    cursor += obj.length;
+  }
+  const xref = [
+    `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`,
+    ...offsets.map((offset) => `${String(offset).padStart(10, "0")} 00000 n \n`),
+    `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${cursor}\n%%EOF\n`,
+  ].join("");
+  return Buffer.concat([header, ...objects, Buffer.from(xref, "latin1")]);
+}
+
+const RED_PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEUlEQVR4nGO4IyeHFTEMLQkAid1GAXiz9RcAAAAASUVORK5CYII=", "base64");
+
+test("PDF menus provide icons, text alignment, table grid picker, list style presets, active-page image insertion, image rotation gating, and scanned PDF import/export", async ({ page }) => {
+  test.setTimeout(120_000);
+  await openProduct(page, "PDF");
+  await page.getByRole("button", { name: /Blank PDF/ }).click();
+  await saved(page);
+
+  const measureLargestCanvas = () => page.evaluate(() => {
+    const canvases = Array.from(document.querySelectorAll(".univer-host canvas")) as HTMLCanvasElement[];
+    let best = { w: 0, h: 0, nonWhite: 0, minX: Infinity, maxX: -1 };
+    for (const c of canvases) {
+      if (c.width * c.height <= best.w * best.h) continue;
+      const ctx = c.getContext("2d");
+      if (!ctx) continue;
+      const d = ctx.getImageData(0, 0, c.width, c.height).data;
+      let nonWhite = 0, minX = Infinity, maxX = -1;
+      for (let y = 0; y < c.height; y++) {
+        for (let x = 0; x < c.width; x++) {
+          const i = (y * c.width + x) * 4;
+          if (d[i + 3] > 20 && (d[i] < 240 || d[i + 1] < 240 || d[i + 2] < 240)) {
+            nonWhite++;
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+          }
+        }
+      }
+      best = { w: c.width, h: c.height, nonWhite, minX, maxX };
+    }
+    return best;
+  });
+
+  // 1. Every top-level PDF menu entry (including Tools) renders an SVG icon.
+  for (const menuName of ["File", "Edit", "View", "Insert", "Format", "Arrange", "Tools", "Help"]) {
+    await page.getByRole("menubar").getByRole("menuitem", { name: menuName, exact: true }).click();
+    const missingIcons = await page.locator(".ow-menu:not(.nested) .ow-menu-item").evaluateAll((items) =>
+      items.filter((el) => !el.querySelector(".ow-menu-mark svg")).map((el) => el.getAttribute("data-entry")));
+    expect(missingIcons, `${menuName} menu missing icons`).toEqual([]);
+    await page.keyboard.press("Escape");
+  }
+
+  // 2. Text box alignment visually shifts text Left / Center / Right; Justified is disabled on plain text boxes.
+  await page.getByRole("button", { name: "Text box", exact: true }).click();
+  await page.keyboard.type("ALIGN");
+  const alignBtn = page.getByRole("button", { name: "Align", exact: true });
+  await expect(alignBtn).toBeEnabled();
+  await alignBtn.click();
+  await expect(page.getByRole("menuitemcheckbox", { name: "Justified", exact: true })).toHaveAttribute("aria-disabled", "true");
+  await page.getByRole("menuitemcheckbox", { name: "Left", exact: true }).click();
+  await expect.poll(async () => (await measureLargestCanvas()).nonWhite).toBeGreaterThan(50);
+  const leftPixels = await measureLargestCanvas();
+
+  await alignBtn.click();
+  await page.getByRole("menuitemcheckbox", { name: "Right", exact: true }).click();
+  await expect.poll(async () => (await measureLargestCanvas()).minX).toBeGreaterThan(leftPixels.minX + 80);
+  const rightPixels = await measureLargestCanvas();
+
+  await alignBtn.click();
+  await page.getByRole("menuitemcheckbox", { name: "Center", exact: true }).click();
+  await expect.poll(async () => (await measureLargestCanvas()).minX).toBeLessThan(rightPixels.minX - 30);
+  const centerPixels = await measureLargestCanvas();
+  expect(centerPixels.minX).toBeGreaterThan(leftPixels.minX + 30);
+
+  // 3. With a text box selected, Format > Image is disabled and Arrange exposes Order & Flip (no image-only Rotate).
+  await page.getByRole("menubar").getByRole("menuitem", { name: "Format", exact: true }).click();
+  await expect(page.locator('[data-entry="format.image"]')).toHaveAttribute("aria-disabled", "true");
+  await expect(page.locator('[data-entry="format.alignment"]')).not.toHaveAttribute("aria-disabled", "true");
+  await page.keyboard.press("Escape");
+  await page.getByRole("menubar").getByRole("menuitem", { name: "Arrange", exact: true }).click();
+  await expect(page.locator(".ow-menu:not(.nested) .ow-menu-item .ow-menu-label")).toHaveText(["Order", "Flip"]);
+  await page.keyboard.press("Escape");
+
+  // 4. Story-backed Paragraph supports Justified alignment.
+  await menu(page, "Insert", "Paragraph");
+  await page.keyboard.type("Justify test");
+  await alignBtn.click();
+  const justifyItem = page.getByRole("menuitemcheckbox", { name: "Justified", exact: true });
+  await expect(justifyItem).not.toHaveAttribute("aria-disabled", "true");
+  await justifyItem.click();
+
+  // 5. Insert > Table opens interactive TableGridPicker and inserts chosen dimensions.
+  await menu(page, "Insert", "Table");
+  await expect(page.locator(".office-table-picker")).toBeVisible();
+  const cell = page.locator('.office-table-cell[data-row="3"][data-col="4"]');
+  await cell.hover();
+  await expect(page.locator(".office-table-size")).toHaveText("4 × 3");
+  await cell.click();
+  await expect(page.locator(".office-table-picker")).toHaveCount(0);
+
+  // 6. Insert > List offers 3x2 visual grids for all 6 bulleted and 6 numbered SDK presets.
+  await page.getByRole("menubar").getByRole("menuitem", { name: "Insert", exact: true }).click();
+  await page.locator('[data-entry="insert.list"]').hover();
+  await page.locator('[data-entry="insert.list.bullet"]').hover();
+  await expect(page.locator(".ow-preset-grid .ow-preset-tile")).toHaveCount(6);
+  await page.locator('[data-entry="insert.list.bullet.unorderedCheck"]').click();
+
+  await page.getByRole("menubar").getByRole("menuitem", { name: "Insert", exact: true }).click();
+  await page.locator('[data-entry="insert.list"]').hover();
+  await page.locator('[data-entry="insert.list.ordered"]').hover();
+  await expect(page.locator(".ow-preset-grid .ow-preset-tile")).toHaveCount(6);
+  await page.locator('[data-entry="insert.list.ordered.orderedMultilevel"]').click();
+
+  // 7. Adding Page 2 and inserting an image places it on Page 2, and Format > Image > Rotate clockwise 90° succeeds.
+  await page.getByRole("button", { name: "Page", exact: true }).click();
+  const uploaded = page.waitForResponse((response) => response.url().includes("/universer-api/stream/file/upload") && response.status() === 200);
+  const [imgChooser] = await Promise.all([
+    page.waitForEvent("filechooser"),
+    page.getByRole("button", { name: "Image", exact: true }).click(),
+  ]);
+  await imgChooser.setFiles({ name: "red.png", mimeType: "image/png", buffer: RED_PNG });
+  await uploaded;
+  await expect.poll(async () => {
+    const current = await downloadSnapshot(page);
+    const items = Object.values(current.data.editState.overlayObjects ?? {}) as Array<{ object: { type: string } }>;
+    return items.some((item) => item.object.type === "image");
+  }, { timeout: 20_000 }).toBe(true);
+  await saved(page);
+  const snap = await downloadSnapshot(page);
+  const overlays = Object.values(snap.data.editState.overlayObjects) as Array<{ pageId: string; object: { type: string; rows?: unknown[]; columns?: unknown[] } }>;
+  const insertedTable = overlays.find((o) => o.object.type === "table");
+  expect(insertedTable?.object.rows).toHaveLength(3);
+  expect(insertedTable?.object.columns).toHaveLength(4);
+  const insertedImage = overlays.find((o) => o.object.type === "image");
+  expect(insertedImage).toBeTruthy();
+  expect(insertedImage?.pageId).not.toBe(snap.data.document.pages[0].id);
+  const stories = Object.values(snap.data.editState.overlayTextStories) as Array<{ blocks?: Array<{ align?: string }>; lists?: Record<string, { kind?: string }> }>;
+  expect(stories.some((s) => s.blocks?.some((b) => b.align === "justify"))).toBe(true);
+  const listKinds = stories.flatMap((s) => Object.values(s.lists ?? {}).map((l) => l.kind));
+  expect(listKinds).toContain("unordered");
+  expect(listKinds).toContain("ordered");
+
+  await menu(page, "Format", "Image", "Rotate clockwise 90°");
+  await expect(page.locator('.editor-error[role="alert"]')).toHaveCount(0);
+
+  // 8. Importing a scanned-image PDF via File > Import converts on server, renders non-blank pixels, and exports valid PDF.
+  const prevUrl = page.url();
+  const [pdfChooser] = await Promise.all([
+    page.waitForEvent("filechooser"),
+    menu(page, "File", "Import"),
+  ]);
+  await pdfChooser.setFiles({ name: "scanned-check.pdf", mimeType: "application/pdf", buffer: minimalScannedPdf() });
+  await expect.poll(() => page.url(), { timeout: 30_000 }).not.toBe(prevUrl);
+  await saved(page, 30_000);
+  await expect.poll(async () => (await measureLargestCanvas()).nonWhite, { timeout: 20_000 }).toBeGreaterThan(1000);
+
+  const [download] = await Promise.all([
+    page.waitForEvent("download", { timeout: 30_000 }),
+    menu(page, "File", "Download", "PDF Document (.pdf)"),
+  ]);
+  const exportedBytes = await readFile((await download.path())!);
+  expect(exportedBytes.subarray(0, 5).toString("latin1")).toBe("%PDF-");
+  expect(exportedBytes.byteLength).toBeGreaterThan(200);
+  await expect(page.locator('.editor-error[role="alert"]')).toHaveCount(0);
 });

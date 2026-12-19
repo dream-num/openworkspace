@@ -182,6 +182,11 @@ export interface CollaborationOptions {
    * (OD2), changing the content in place before its unit is made; answers how many it moved. For a caller who may edit.
    */
   inlinePictures?: (caller: Caller, id: string, snapshot: unknown) => Promise<number>;
+  /**
+   * Converts raw uploaded PDF bytes stored in Drive directly on the server into a Univer PDF snapshot whose decoded
+   * images, page rasters, embedded fonts, and source PDF are stored as parts of the Drive file.
+   */
+  importPdf?: (caller: Caller, id: string, fileName: string) => Promise<IPdfUnitData | undefined>;
   log(error: unknown): void;
 }
 
@@ -983,14 +988,17 @@ export function setUpCollaboration(options: CollaborationOptions) {
           });
         }
         const effectiveInitial = lock?.locked ? undefined : initial;
-        const branded = stored.snapshot === undefined && effectiveInitial === undefined && !file.importName
+        const importedPdf = file.kind === "pdf" && file.importName && effectiveInitial === undefined && mayEdit && !lock?.locked && options.importPdf
+          ? await options.importPdf(caller, id, file.importName)
+          : undefined;
+        const branded = stored.snapshot === undefined && effectiveInitial === undefined && importedPdf === undefined && !file.importName
           ? await options.brandedBlank?.(caller.workspace, file.kind, id, file.name)
           : undefined;
-        const given = stored.snapshot ?? (mayEdit ? effectiveInitial : undefined) ?? branded;
+        const given = stored.snapshot ?? importedPdf ?? (mayEdit ? effectiveInitial : undefined) ?? branded;
         if (file.importName && given === undefined) throw new WorkspaceError("precondition_failed", `${file.name} has not been converted yet. Someone who may edit it opens it once.`);
         // An imported document carries its pictures inline: they become the file's parts before its unit is made, so
         // that the document names them as the editors' own pictures are named (OD2). A refused picture stays inline.
-        const moved = given !== undefined && mayEdit && options.inlinePictures
+        const moved = given !== undefined && importedPdf === undefined && mayEdit && options.inlinePictures
           ? await options.inlinePictures(caller, id, given).catch((error: unknown) => { log(error); return 0; }) : 0;
         // A copy's, an import's or a browser-only document's content brings protected parts that are not this file's:
         // each becomes one of its own before the document is made (PP1, parts.ts).
@@ -1005,7 +1013,7 @@ export function setUpCollaboration(options: CollaborationOptions) {
         // template on first open must not bump versions or reset an existing pending approval.
         if (stored.snapshot === undefined && reboundSnapshot !== undefined) {
           await documents!.mirror(caller, id, { snapshot: reboundSnapshot, preview: previewOf(made.type, reboundSnapshot) }, result.headRevision, {
-            skipVersionTracking: effectiveInitial === undefined,
+            skipVersionTracking: effectiveInitial === undefined && importedPdf === undefined,
           });
         } else if (moved || reboundSnapshot !== given) {
           // Drive's copy names the parts too, as the unit does, without counting as a change of the document.
@@ -1421,6 +1429,7 @@ function previewOf(type: UniverType, snapshot: unknown): string {
     return rows.join("\n").replace(/[\t\n]+$/, "");
   }
   if (type === UniverType.UNIVER_DOC) return ((snapshot as { body?: { dataStream?: string } }).body?.dataStream ?? "").slice(0, 500).replace(/\r/g, "\n").trim();
+  if (type === UniverType.UNIVER_PDF) return `${(snapshot as IPdfUnitData).document?.pages?.length ?? 0}`;
   return "";
 }
 

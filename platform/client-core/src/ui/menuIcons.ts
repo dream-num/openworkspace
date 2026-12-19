@@ -199,6 +199,8 @@ const icons: Record<string, IconComponent> = {
   "insert.blocks.quote": FormatQuote,
   "insert.bookmark": Bookmark,
   "insert.list": List,
+  "insert.list.bullet": List,
+  "insert.list.ordered": ListOrdered,
   "insert.paragraph": Pilcrow,
   "insert.page": FilePlus,
   "insert.controls": TextCursorInput,
@@ -319,6 +321,10 @@ const icons: Record<string, IconComponent> = {
   "format.table.delete-column": Trash2,
   "format.table.delete": Trash2,
   "format.image": Image,
+  "format.image.rotate-clockwise": Rotate90Cw,
+  "format.image.rotate-counter": Rotate90Ccw,
+  "format.image.flip-horizontal": Flip,
+  "format.image.flip-vertical": Flip,
   "format.theme": Palette,
   "format.options": SlidersHorizontal,
 
@@ -402,6 +408,7 @@ const icons: Record<string, IconComponent> = {
   "arrange.rotate.counter": Rotate90Ccw,
   "arrange.rotate.horizontal": Flip,
   "arrange.rotate.vertical": Flip,
+  "arrange.flip": Flip,
   "arrange.group": Group,
   "arrange.ungroup": Ungroup,
 

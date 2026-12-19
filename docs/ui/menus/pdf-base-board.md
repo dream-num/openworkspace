@@ -8,26 +8,32 @@ The menu structure follows this application's Docs and Slides, plus the SDK's PD
 
 | Menu | Entry | Verdict | How, or why not | Verified |
 | --- | --- | --- | --- | --- |
-| File | Print | Available | `pdf.operation.print` | The command succeeds ⚠ A headless browser shows no print dialog |
-| File | Import | Available (needs the workspace server) | `importPdfToSnapshotAsync`; opens an existing PDF as a new file | An exported PDF has the same number of pages after importing it again |
-| File | Download › PDF Document (.pdf) | Available (needs the workspace server) | `exportPdfBySnapshotAsync` | The download starts with `%PDF-` |
+| File | Print | Available | `pdf.operation.print` | Opens a print iframe with rendered PDF page canvases |
+| File | Import | Available (needs the workspace server) | Uploads the raw `.pdf` and converts on the server via `importBufferToSnapshot` into Drive file parts (`resourceBindings`) and a collaboration unit | Scanned-image PDFs and multi-page PDFs import and render cleanly |
+| File | Download › PDF Document (.pdf) | Available (needs the workspace server) | Commits active canvas edits, flushes collaboration, and calls `exportPdfByUnitIdAsync` (or `exportPdfBySnapshotAsync` standalone) | The download starts with `%PDF-` |
 | Edit | Undo, Redo | Available | Facade `undo`, `redo` | After undo the snapshot is back at the previous step's size |
-| Edit | Delete | Available | `pdf.command.delete-selection` | ⚠ |
-| Edit | Find and replace | Disabled | Not in the SDK | |
-| View | Page thumbnails, Annotations, Continuous scrolling | Available | `pdf.operation.toggle-view` | The command succeeds |
-| View | Properties panel | Available | `pdf.operation.toggle-inspector` | The panel shows the selected object's line width, position and layer |
+| Edit | Cut, Copy, Paste | Available | `CutCommand`, `CopyCommand`, `PasteCommand` (handled by `PdfClipboardService`, allowing cross-page cut/paste) | Verified |
+| Edit | Delete | Available (selection-gated) | `pdf.command.delete-selection` | Disabled when nothing is selected |
+| Edit | Find and replace | Disabled | `pdf.operation.open-search` is a stub in the SDK | |
+| View | Page thumbnails, Annotations, Continuous scrolling | Available | `pdf.operation.toggle-view` (checked reflects live view state) | The command succeeds |
+| View | Properties panel | Available | `pdf.operation.toggle-inspector` (checked reflects live panel state) | The panel shows the selected object's line width, position and layer |
 | View | Zoom | Available | `pdf.operation.set-zoom-ratio` | The command succeeds |
 | View | Comments | Disabled | The SDK has no comment interface for PDF | |
-| Insert | Image | Available | Calls `insertImageAsync` with a picture chosen from the device; inserted on the first page | The snapshot grows |
-| Insert | Text box, Paragraph, List, Table, Horizontal line | Available | `PdfInsert*Command`; Table uses the interactive `TableGridPicker` | Verified |
+| Insert | Image › Upload from computer, Image from Drive | Available | `pdf.command.insert.image` and Drive image picker; inserts fitted onto the active page (SDK does not support cursor click-to-place or cross-page dragging for images) | Inserts onto the active page |
+| Insert | Text box, Paragraph, Horizontal line | Available | `PdfInsert*Command` | The snapshot grows at every step |
+| Insert | List › Bulleted list, Numbered list | Available | 3×2 visual preset grids for all 12 `PdfListPresetId` values via `PdfInsertListCommand` | Inserts list with chosen preset |
+| Insert | Table | Available | Interactive `TableGridPicker` panel (`11×5` up to `20×20`) calling `PdfInsertTableCommand` | Inserts table with chosen dimensions |
 | Insert | Page | Available | `PdfInsertPageCommand` | Pages 1 → 2 |
-| Arrange | Order › bring forward, send backward | Available | `pdf.command.arrange-selection` | ⚠ |
-| Arrange | Rotate › rotate, flip | Available | `pdf.command.rotate-image-selection`, `pdf.command.flip-selection` | ⚠ |
-| Tools | Select, Highlight, Underline, Strikethrough, Draw | Available | `pdf.operation.set-tool-mode` | All five modes switch |
-| Tools | Clear drawings on this page | Available | `pdf.command.clear-active-page-ink` | ⚠ |
+| Format | Align › Left, Center, Right, Justified | Available (selection-gated) | Aligns selected text boxes (`textAnchor` + paragraph `align`; Left/Center/Right) and story-backed paragraphs, lists, and table cells (`UPDATE_PARAGRAPH_STYLE`; all four) | Verified |
+| Format | Image › Rotate clockwise 90°, Rotate counter-clockwise 90°, Flip horizontally, Flip vertically | Available (image selection-gated) | `pdf.command.rotate-image-selection`, `pdf.command.flip-selection`; disabled when no editable image is selected | Verified |
+| Arrange | Order › Bring forward, Send backward | Available (overlay selection-gated) | `pdf.command.arrange-selection` | Disabled when no editable overlay object is selected |
+| Arrange | Flip › Flip horizontally, Flip vertically | Available (selection-gated) | `pdf.command.flip-selection` | Disabled when no editable image or overlay object is selected |
+| Tools | Select, Highlight, Underline, Strikethrough, Draw | Available | `pdf.operation.set-tool-mode` (checked reflects active mode, with menu icons) | All five modes switch |
+| Tools | Clear drawings on this page | Available | `pdf.command.clear-active-page-ink` | Verified |
+| Tools | Notification settings | Available (needs the workspace server) | Shared `FileNotificationDialog` | |
 | Tools | Accessibility | Disabled | Not in the SDK | |
 
-Toolbar: undo, redo, print | zoom | select, highlight, underline, strikethrough, draw | text box, image | page.
+Toolbar: undo, redo, print | zoom | select, highlight, underline, strikethrough, draw | text box, image, page | align.
 
 An existing PDF opens after the workspace server has converted it. Without the server only a new blank PDF can be edited.
 
