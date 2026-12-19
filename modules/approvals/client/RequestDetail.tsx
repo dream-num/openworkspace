@@ -1,18 +1,18 @@
 import { CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
-import { displayMoney } from "@open-workspace/client-core/localization";
+import { requestAmount, RequestFields } from "./RequestFields";
 import { displayDate } from "@open-workspace/client-core/model";
 import { useEffect, useRef, useState } from "react";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { PeoplePicker } from "@open-workspace/client-core/people/PeoplePicker";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
-import { errorText } from "@open-workspace/client-core/shell";
+import NextApproval from "./NextApproval";
+import { ConfirmAction, errorText } from "@open-workspace/client-core/shell";
 import {
   Bell, Check, ChevronDown, ChevronLeft, MessageSquare, RotateCcw, Send, UserPlus, X,
 } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import { starterChoice } from "@open-workspace/core/approval-starters";
-import type { ApprovalAttachment, ApprovalFormField, ApprovalRequestDetail } from "@open-workspace/core/approvals";
+import type { ApprovalAttachment, ApprovalRequestDetail } from "@open-workspace/core/approvals";
 import { hasExplicitAiDisclosureText } from "@open-workspace/core/ai-disclosure";
 import { approvalsApi, type ApprovalSummaryResult } from "./api";
 import ApprovalMaterials from "./ApprovalMaterials";
@@ -43,8 +43,14 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
+  const feedback = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (error || notice) feedback.current?.scrollIntoView({ block: "nearest" });
+  }, [error, notice]);
   const chain = useRef<HTMLElement>(null);
   const [moreActions, setMoreActions] = useState(false);
+  const [confirm, setConfirm] = useState<"approved" | "declined">();
+  const [decided, setDecided] = useState(false);
   const [decisionComment, setDecisionComment] = useState("");
   const [returnOpen, setReturnOpen] = useState(false);
   const [returnComment, setReturnComment] = useState("");
@@ -120,6 +126,7 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
       setDetail(updated);
       setSummary(null);
       setDecisionComment("");
+      setDecided(true);
       setNotice(decision === "approved" ? t("approvals.notice.approved") : t("approvals.notice.declined"));
       onChanged();
     } catch (cause) {
@@ -140,6 +147,7 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
       setSummary(null);
       setReturnComment("");
       setReturnOpen(false);
+      setDecided(true);
       setNotice(t("approvals.notice.returned"));
       onChanged();
     } catch (cause) {
@@ -265,72 +273,6 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
     }
   }
 
-  function renderFormValue(field: ApprovalFormField, val: unknown) {
-    // An internal request link carries no title or copied content. Opening it checks the reader again.
-    if (typeof val === "string" && /^#\/approvals\/[a-f0-9-]{36}$/i.test(val)
-      && ["short_answer", "short_text", "paragraph"].includes(field.type)) {
-      return <a href={val}>{t("approvals.detail.openReference")}</a>;
-    }
-    if (typeof val === "string" && detail?.templateSlug && field.type === "single_select") {
-      return starterChoice(detail.templateSlug, field, val, locale);
-    }
-    if (field.type === "file" && typeof val === "string" && val) {
-      return <a href={"#/file/" + encodeURIComponent(val)} target="_blank" rel="noopener noreferrer">{t("approvals.detail.file")}</a>;
-    }
-    if ((field.type === "file_upload" || field.type === "file") && Array.isArray(val) && val.length) {
-      return val.map(file => <div key={file.driveFileId}>
-        <a href={"#/file/" + encodeURIComponent(file.driveFileId)} target="_blank" rel="noopener noreferrer">
-          {file.fileName || t("approvals.detail.file")}
-        </a>
-      </div>);
-    }
-    if (field.type === "line_items") {
-      const rows = Array.isArray(val)
-        ? (val as Record<string, unknown>[])
-        : val && typeof val === "object" && "rows" in val && Array.isArray((val as { rows: unknown }).rows)
-          ? ((val as { rows: Record<string, unknown>[] }).rows)
-          : [];
-      const cols = field.lineItemColumns ?? field.columns ?? [];
-      if (rows.length > 0 && cols.length > 0) {
-        return (
-          <div className="ap-table-scroll"><table className="ap-table">
-            <thead>
-              <tr>
-                {cols.map((col) => (
-                  <th key={col.id}>{col.label}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row, idx) => (
-                <tr key={idx}>
-                  {cols.map((col) => (
-                    <td key={col.id}>{row[col.id] === undefined || row[col.id] === null ? "" : String(row[col.id])}</td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table></div>
-        );
-      }
-    }
-    if (val && typeof val === "object" && !Array.isArray(val)) {
-      if ("amount" in val && "currency" in val) {
-        const c = val as { amount: number; currency: string };
-        return displayMoney(Number(c.amount), c.currency);
-      }
-      const entries = Object.entries(val as Record<string, unknown>);
-      if (entries.length) {
-        return entries.map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(", ") : String(v)}`).join("; ");
-      }
-    }
-    if (Array.isArray(val)) {
-      return val.map((item) => (item && typeof item === "object" && "fileName" in item ? String((item as { fileName: string }).fileName) : String(item))).join(", ");
-    }
-    if (typeof val === "boolean") return val ? t("approvals.yes") : t("approvals.no");
-    return val === undefined || val === null || val === "" ? "—" : String(val);
-  }
-
   if (loading) return <p className="ap-muted">{t("approvals.loading")}</p>;
   if (!detail) {
     return (
@@ -340,7 +282,7 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
           {t("approvals.action.back")}
         </button>
         {error && (
-          <p role="alert" className="ap-error">
+          <p ref={feedback} role="alert" className="ap-error">
             {error}
           </p>
         )}
@@ -348,6 +290,7 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
     );
   }
 
+  const amount = requestAmount(detail);
   const [requesterBefore, requesterAfter = ""] = t("approvals.detail.requester", { name: "\u0000" }).split("\u0000");
   const onBehalfTemplate = t("approvals.onBehalfOf", { name: "\u0000" });
 
@@ -389,147 +332,22 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
       </div>
 
       {error && (
-        <p role="alert" className="ap-error">
+        <p ref={feedback} role="alert" className="ap-error">
           {error}
         </p>
       )}
-      {notice && <p className="ap-notice">{notice}</p>}
+      {notice && <p role="status" ref={feedback} className="ap-notice">{notice}</p>}
 
-      {/* Action bar for approver / submitter */}
-      {(detail.canDecide || detail.canResubmit || detail.canWithdraw || detail.canAddApprover || detail.status === "pending") && (
-        <section className="ap-section-box ap-section-tonal ap-review-actions">
-          {detail.canDecide && (
-            <label className="ap-field">
-              <span>{t("approvals.detail.decisionComment")}</span>
-              <input
-                type="text"
-                value={decisionComment}
-                placeholder={t("approvals.detail.decisionCommentPlaceholder")}
-                disabled={busy}
-                onChange={(e) => setDecisionComment(e.target.value)}
-              />
-            </label>
-          )}
-
-          <div className="ap-row ap-decision-actions">
-            {detail.canDecide && (
-              <>
-                <button type="button" className="ap-primary ap-btn-inline" disabled={busy} onClick={() => decide("approved")}>
-                  <Check size={16} />
-                  {t("approvals.action.approve")}
-                </button>
-                <button type="button" className="ap-decline ap-btn-inline" disabled={busy} onClick={() => decide("declined")}>
-                  <X size={16} />
-                  {t("approvals.action.decline")}
-                </button>
-              </>
-            )}
-            {detail.canReturn && (
-              <button type="button" className="ap-secondary ap-btn-inline ap-return" disabled={busy} onClick={() => setReturnOpen((v) => !v)}>
-                <RotateCcw size={16} />
-                {t("approvals.action.return")}
-              </button>
-            )}
-            {detail.canResubmit && (
-              <button type="button" className="ap-primary ap-btn-inline" disabled={busy} onClick={() => setResubmitOpen((v) => !v)}>
-                <RotateCcw size={16} />
-                {t("approvals.action.editResubmit")}
-              </button>
-            )}
-            {detail.canDecide && (
-              <button type="button" className="ap-more-actions" aria-expanded={moreActions} onClick={() => setMoreActions((open) => !open)}>
-                {t(moreActions ? "approvals.action.less" : "approvals.action.more")}<ChevronDown size={18} aria-hidden/>
-              </button>
-            )}
-          </div>
-          <div className="ap-row ap-extra-actions" data-expanded={!detail.canDecide || moreActions}>
-            {detail.canAddApprover && (
-              <button type="button" className="ap-secondary ap-btn-inline" disabled={busy} onClick={() => setAddApproverOpen((v) => !v)}>
-                <UserPlus size={16} />
-                {t("approvals.action.addApprover")}
-              </button>
-            )}
-            {detail.status === "pending" && (
-              <button type="button" className="ap-secondary ap-btn-inline" disabled={busy} onClick={sendReminder}>
-                <Bell size={16} />
-                {t("approvals.action.remind")}
-              </button>
-            )}
-            {detail.canWithdraw && (
-              <button type="button" className="ap-secondary" disabled={busy} onClick={withdraw}>
-                {t("approvals.action.withdraw")}
-              </button>
-            )}
-            <button type="button" className="ap-secondary ap-btn-inline" disabled={busy} onClick={runSummarize}>
-              <AgentEntryMark size={16}/>
-              {t("approvals.action.summarize")}
-            </button>
-          </div>
-
-          {returnOpen && (
-            <div className="ap-section-box">
-              <label className="ap-field">
-                <span>{t("approvals.detail.returnFeedback")}</span>
-                <textarea
-                  value={returnComment}
-                  placeholder={t("approvals.detail.returnPlaceholder")}
-                  disabled={busy}
-                  onChange={(e) => setReturnComment(e.target.value)}
-                />
-              </label>
-              <div className="ap-row">
-                <button type="button" className="ap-primary" disabled={busy || !returnComment.trim()} onClick={submitReturn}>
-                  {t("approvals.action.confirmReturn")}
-                </button>
-                <button type="button" onClick={() => setReturnOpen(false)}>
-                  {t("approvals.action.cancel")}
-                </button>
-              </div>
-            </div>
-          )}
-
-          {addApproverOpen && (
-            <div className="ap-section-box">
-              <div className="ap-field">
-                <span>{t("approvals.detail.pickApprover")}</span>
-                <PeoplePicker
-                  label={t("approvals.detail.pickApprover")}
-                  placeholder={t("approvals.detail.pickApproverPlaceholder")}
-                  kinds={["person"]}
-                  onPick={(entry) => setAddApproverPick({ id: entry.id, name: entry.name })}
-                />
-                {addApproverPick && (
-                  <span className="ap-pill" style={{ paddingBlock: 2, paddingInline: "3px 10px" }}>
-                    <PersonChip id={addApproverPick.id} name={addApproverPick.name} size={20} />
-                  </span>
-                )}
-              </div>
-              <div className="ap-row">
-                <label className="ap-field" style={{ flex: 1 }}>
-                  <span>{t("approvals.detail.addPosition")}</span>
-                  <SelectControl value={addApproverPos} onChange={(e) => setAddApproverPos(e.target.value as "current_step" | "after_current")}>
-                    <option value="after_current">{t("approvals.detail.positionAfter")}</option>
-                    <option value="current_step">{t("approvals.detail.positionCurrent")}</option>
-                  </SelectControl>
-                </label>
-                <label className="ap-field" style={{ flex: 1 }}>
-                  <span>{t("approvals.detail.stepLabel")}</span>
-                  <input type="text" value={addApproverLabel} onChange={(e) => setAddApproverLabel(e.target.value)} />
-                </label>
-              </div>
-              <div className="ap-row">
-                <button type="button" className="ap-primary" disabled={busy || !addApproverPick} onClick={submitAddApprover}>
-                  {t("approvals.action.addApprover")}
-                </button>
-                <button type="button" onClick={() => setAddApproverOpen(false)}>
-                  {t("approvals.action.cancel")}
-                </button>
-              </div>
-            </div>
-          )}
-        </section>
-      )}
-
+      {decided && <NextApproval excludeId={detail.id}/>}
+      {confirm && <ConfirmAction
+        title={t(confirm === "approved" ? "approvals.decision.approveTitle" : "approvals.decision.declineTitle")}
+        action={t(confirm === "approved" ? "approvals.decision.confirmApprove" : "approvals.decision.confirmDecline")}
+        onClose={() => setConfirm(undefined)} onConfirm={() => { setConfirm(undefined); void decide(confirm); }}>
+        <p><strong>{detail.title}</strong>{amount && " · " + amount}</p>
+        {detail.resubmissionCount > 0 && <p>{t("approvals.detail.resubmittedCount", { count: detail.resubmissionCount })}</p>}
+        <p>{t("approvals.detail.requester", { name: detail.requesterName })} · {formatTime(detail.createdAt, locale)}</p>
+        {decisionComment && <p>{decisionComment}</p>}
+      </ConfirmAction>}
       <div className="ap-detail-grid">
         <div className="ap-form" style={{ gap: 16 }}>
           {/* Secretary Summary Panel */}
@@ -615,38 +433,7 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
           {/* Submitted Form Values */}
           <section className="ap-section-box">
             <h3>{t("approvals.detail.formHeading")}</h3>
-            {detail.formSchema ? (
-              <div className="ap-form">
-                {detail.formSchema.fields
-                  .filter((f) => f.type === "line_items")
-                  .map((f) => (
-                    <div key={f.id}>
-                      <strong>{f.label}</strong>
-                      {renderFormValue(f, detail.formValues[f.id])}
-                    </div>
-                  ))}
-                <dl className="ap-dl">
-                  {detail.formSchema.fields
-                    .filter((f) => f.type !== "line_items")
-                    .map((f) => (
-                      <div key={f.id}>
-                        <dt>{f.label}</dt>
-                        <dd>{renderFormValue(f, detail.formValues[f.id])}</dd>
-                      </div>
-                    ))}
-                </dl>
-              </div>
-            ) : (
-              <dl className="ap-dl">
-                {Object.entries(detail.formValues).map(([k, v]) => (
-                  <div key={k}>
-                    <dt>{k}</dt>
-                    <dd>{typeof v === "object" ? JSON.stringify(v) : String(v)}</dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-
+            <RequestFields detail={detail}/>
             <ApprovalMaterials files={detail.attachments} requestIds={detail.relatedRequestIds ?? []}/>
 
             {detail.copyTo.length > 0 && (
@@ -763,6 +550,140 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
           </div>
         </aside>
       </div>
+      {/* Action bar for approver / submitter */}
+      {(detail.canDecide || detail.canResubmit || detail.canWithdraw || detail.canAddApprover || detail.status === "pending") && (
+        <section className="ap-section-box ap-review-actions" data-pinned={detail.canDecide || undefined}>
+          {detail.canDecide && (
+            <label className="ap-field">
+              <span>{t("approvals.detail.decisionComment")}</span>
+              <input
+                type="text"
+                value={decisionComment}
+                placeholder={t("approvals.detail.decisionCommentPlaceholder")}
+                disabled={busy}
+                onChange={(e) => setDecisionComment(e.target.value)}
+              />
+            </label>
+          )}
+
+          <div className="ap-row ap-decision-actions">
+            {detail.canDecide && (
+              <button type="button" className="ap-more-actions" aria-expanded={moreActions} onClick={() => setMoreActions((open) => !open)}>
+                {t(moreActions ? "approvals.action.less" : "approvals.action.more")}<ChevronDown size={18} aria-hidden/>
+              </button>
+            )}
+            {detail.canReturn && (
+              <button type="button" className="ap-secondary ap-btn-inline ap-return" disabled={busy} onClick={() => setReturnOpen((v) => !v)}>
+                <RotateCcw size={16} />
+                {t("approvals.action.return")}
+              </button>
+            )}
+            {detail.canResubmit && (
+              <button type="button" className="ap-primary ap-btn-inline" disabled={busy} onClick={() => setResubmitOpen((v) => !v)}>
+                <RotateCcw size={16} />
+                {t("approvals.action.editResubmit")}
+              </button>
+            )}
+            {detail.canDecide && (
+              <>
+                <button type="button" className="ap-decline ap-btn-inline" disabled={busy} onClick={() => setConfirm("declined")}>
+                  <X size={16} />
+                  {t("approvals.action.decline")}
+                </button>
+                <button type="button" className="ap-primary ap-btn-inline" disabled={busy} onClick={() => setConfirm("approved")}>
+                  <Check size={16} />
+                  {t("approvals.action.approve")}
+                </button>
+              </>
+            )}
+          </div>
+          <div className="ap-row ap-extra-actions" data-expanded={!detail.canDecide || moreActions}>
+            {detail.canAddApprover && (
+              <button type="button" className="ap-secondary ap-btn-inline" disabled={busy} onClick={() => setAddApproverOpen((v) => !v)}>
+                <UserPlus size={16} />
+                {t("approvals.action.addApprover")}
+              </button>
+            )}
+            {detail.status === "pending" && (
+              <button type="button" className="ap-secondary ap-btn-inline" disabled={busy} onClick={sendReminder}>
+                <Bell size={16} />
+                {t("approvals.action.remind")}
+              </button>
+            )}
+            {detail.canWithdraw && (
+              <button type="button" className="ap-secondary" disabled={busy} onClick={withdraw}>
+                {t("approvals.action.withdraw")}
+              </button>
+            )}
+            <button type="button" className="ap-secondary ap-btn-inline" disabled={busy} onClick={runSummarize}>
+              <AgentEntryMark size={16}/>
+              {t("approvals.action.summarize")}
+            </button>
+          </div>
+
+          {returnOpen && (
+            <div className="ap-section-box">
+              <label className="ap-field">
+                <span>{t("approvals.detail.returnFeedback")}</span>
+                <textarea
+                  value={returnComment}
+                  placeholder={t("approvals.detail.returnPlaceholder")}
+                  disabled={busy}
+                  onChange={(e) => setReturnComment(e.target.value)}
+                />
+              </label>
+              <div className="ap-row">
+                <button type="button" className="ap-primary" disabled={busy || !returnComment.trim()} onClick={submitReturn}>
+                  {t("approvals.action.confirmReturn")}
+                </button>
+                <button type="button" onClick={() => setReturnOpen(false)}>
+                  {t("approvals.action.cancel")}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {addApproverOpen && (
+            <div className="ap-section-box">
+              <div className="ap-field">
+                <span>{t("approvals.detail.pickApprover")}</span>
+                <PeoplePicker
+                  label={t("approvals.detail.pickApprover")}
+                  placeholder={t("approvals.detail.pickApproverPlaceholder")}
+                  kinds={["person"]}
+                  onPick={(entry) => setAddApproverPick({ id: entry.id, name: entry.name })}
+                />
+                {addApproverPick && (
+                  <span className="ap-pill" style={{ paddingBlock: 2, paddingInline: "3px 10px" }}>
+                    <PersonChip id={addApproverPick.id} name={addApproverPick.name} size={20} />
+                  </span>
+                )}
+              </div>
+              <div className="ap-row">
+                <label className="ap-field" style={{ flex: 1 }}>
+                  <span>{t("approvals.detail.addPosition")}</span>
+                  <SelectControl value={addApproverPos} onChange={(e) => setAddApproverPos(e.target.value as "current_step" | "after_current")}>
+                    <option value="after_current">{t("approvals.detail.positionAfter")}</option>
+                    <option value="current_step">{t("approvals.detail.positionCurrent")}</option>
+                  </SelectControl>
+                </label>
+                <label className="ap-field" style={{ flex: 1 }}>
+                  <span>{t("approvals.detail.stepLabel")}</span>
+                  <input type="text" value={addApproverLabel} onChange={(e) => setAddApproverLabel(e.target.value)} />
+                </label>
+              </div>
+              <div className="ap-row">
+                <button type="button" className="ap-primary" disabled={busy || !addApproverPick} onClick={submitAddApprover}>
+                  {t("approvals.action.addApprover")}
+                </button>
+                <button type="button" onClick={() => setAddApproverOpen(false)}>
+                  {t("approvals.action.cancel")}
+                </button>
+              </div>
+            </div>
+          )}
+        </section>
+      )}
     </div>
   );
 }

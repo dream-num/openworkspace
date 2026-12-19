@@ -7,7 +7,7 @@ import type { AppPageProps, EmbeddedPageProps } from "@open-workspace/client-cor
 import { PageSurface } from "@open-workspace/client-core/frames/PageSurface";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { useSidebarHeaderAction } from "@open-workspace/client-core/interface";
-import { errorText } from "@open-workspace/client-core/shell";
+import { ConfirmAction, errorText } from "@open-workspace/client-core/shell";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { PeoplePicker } from "@open-workspace/client-core/people/PeoplePicker";
@@ -153,6 +153,7 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
       .then((res) => {
         if (live) {
           setItems(res.items);
+          if (view === "awaiting_me" && !filterCount) setAwaitingCount(res.items.length);
           setLoading(false);
         }
       })
@@ -166,7 +167,7 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
     return () => {
       live = false;
     };
-  }, [loadList, view, kindFilter, stateFilter, templateFilter, personFilter, dateFrom, dateTo, refreshTick]);
+  }, [loadList, detailId, view, kindFilter, stateFilter, templateFilter, personFilter, dateFrom, dateTo, refreshTick]);
 
   useEffect(() => {
     const list = queue.current;
@@ -177,6 +178,12 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
       list.scrollTop = active.offsetTop - (list.clientHeight - active.offsetHeight) / 2;
     }
   }, [detailId, items]);
+
+  const [confirm, setConfirm] = useState<{ item: ApprovalHubItem; decision: "approved" | "declined" }>();
+  function requestDecision(item: ApprovalHubItem, decision: "approved" | "declined") {
+    if (item.kind === "file" || item.kind === "template") setConfirm({ item, decision });
+    else void quickDecide(item, decision);
+  }
 
   async function quickDecide(item: ApprovalHubItem, decision: "approved" | "declined") {
     if (busyId) return;
@@ -535,21 +542,21 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
                             <>
                               <button
                                 type="button"
-                                className="ap-primary ap-btn-inline"
+                                className="ap-decline ap-btn-inline"
                                 disabled={Boolean(busyId)}
-                                onClick={() => quickDecide(item, "approved")}
-                              >
-                                <Check size={16} />
-                                {t("approvals.action.approve")}
-                              </button>
-                              <button
-                                type="button"
-                                className="ap-danger ap-btn-inline"
-                                disabled={Boolean(busyId)}
-                                onClick={() => quickDecide(item, "declined")}
+                                onClick={() => requestDecision(item, "declined")}
                               >
                                 <X size={16} />
                                 {t("approvals.action.decline")}
+                              </button>
+                              <button
+                                type="button"
+                                className="ap-primary ap-btn-inline"
+                                disabled={Boolean(busyId)}
+                                onClick={() => requestDecision(item, "approved")}
+                              >
+                                <Check size={16} />
+                                {t("approvals.action.approve")}
                               </button>
                             </>
                           )}
@@ -576,7 +583,7 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
                         {item.currentStepLabel && <span>{item.currentStepLabel}</span>}
                         {item.amount !== undefined && (
                           <strong>
-                            {displayMoney(item.amount, item.currency ?? "USD")}
+                            {item.currency ? displayMoney(item.amount, item.currency) : item.amount}
                           </strong>
                         )}
                         <span>{formatTime(item.updatedAt, locale)}</span>
@@ -589,6 +596,19 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
               )}
             </>
           )}
+          {confirm && <ConfirmAction
+            title={t(confirm.decision === "approved" ? "approvals.decision.approveTitle" : "approvals.decision.declineTitle")}
+            action={t(confirm.decision === "approved" ? "approvals.decision.confirmApprove" : "approvals.decision.confirmDecline")}
+            onClose={() => setConfirm(undefined)} onConfirm={() => {
+              setConfirm(undefined);
+              void quickDecide(confirm.item, confirm.decision);
+            }}>
+            <p>{confirm.item.title}</p>
+            <p>{t("approvals.detail.requester", { name: confirm.item.requester.name })}
+              {confirm.item.fileVersionNumber !== undefined && <> · {t("approvals.fileVersion", { version: confirm.item.fileVersionNumber })}</>}
+            </p>
+            {confirm.item.amount !== undefined && <p>{confirm.item.currency ? displayMoney(confirm.item.amount, confirm.item.currency) : confirm.item.amount}</p>}
+          </ConfirmAction>}
         </main>
     </PageSurface>
   );
