@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { api, call, closeAccounts, make, prepareAccounts, remove, sessionUserId, visit } from "./support/accounts";
+import { captureApproval, expectBeside } from "./support/approval-layout";
 
 /*
  * BP55 Step 1 — Drive File Approvals end-to-end acceptance scenarios (Part B.1, Part F):
@@ -46,6 +47,10 @@ test("BP55-AT-01: sequential Sheet approval, reset on edit, auto-lock, audited u
     await modal.getByRole("option", { name: /Grace Hopper/ }).click();
     await modal.getByLabel("Approval order").selectOption("sequential");
     await modal.getByLabel("Message for approvers").fill("Please approve Q4 budget in order");
+    const requestWidth = (await modal.boundingBox())!.width;
+    expect(requestWidth).toBeGreaterThanOrEqual(560);
+    expect(requestWidth).toBeLessThanOrEqual(640);
+    await captureApproval(hedy, "drive-request-desktop", modal.locator("form"));
     await modal.getByRole("button", { name: "Send request" }).click();
     await expect(modal).toBeHidden();
     await expect(hedy.getByText("Approval request sent.")).toBeVisible();
@@ -69,11 +74,32 @@ test("BP55-AT-01: sequential Sheet approval, reset on edit, auto-lock, audited u
     await ada.getByRole("menuitem", { name: "Version history & approvals" }).click();
     const adaDialog = ada.getByRole("dialog");
     await expect(adaDialog.getByRole("button", { name: "Approve", exact: true })).toBeVisible();
-    await adaDialog.getByLabel("Approval comment").fill("First pass looks good");
+    const info = adaDialog.locator("#dr-review-info");
+    const reviews = adaDialog.locator("#dr-review-approvals");
+    await expectBeside(info, reviews);
+    const snapshot = reviews.getByRole("link", { name: "Version 1", exact: true });
+    await expect(snapshot).toHaveAttribute("href", /viewSnapshot=1&docVersion=1&revision=/);
+    await expect(snapshot).toHaveAttribute("target", "_blank");
+    const comment = adaDialog.getByLabel("Approval comment");
+    await comment.fill("First pass looks good");
+    await captureApproval(ada, "drive-review-desktop", reviews);
+
+    await ada.setViewportSize({ width: 375, height: 812 });
+    const approvalTab = adaDialog.getByRole("button", { name: "Approvals & version history" });
+    await expect(approvalTab).toHaveAttribute("aria-pressed", "true");
+    await expect(info).toBeHidden();
+    await captureApproval(ada, "drive-review-phone", reviews);
+    await adaDialog.getByRole("button", { name: "File information" }).click();
+    await expect(info).toBeVisible();
+    await expect(reviews).toBeHidden();
+    await captureApproval(ada, "drive-info-phone", info);
+    await approvalTab.click();
+    await expect(comment).toHaveValue("First pass looks good");
     await adaDialog.getByRole("button", { name: "Approve", exact: true }).click();
     await expect(adaDialog.getByText("Approval recorded.")).toBeVisible();
     await expect(adaDialog.locator(".dr-approval-decision-approved")).toContainText("Approved");
     await adaDialog.getByRole("button", { name: "Close" }).click();
+    await ada.setViewportSize({ width: 1440, height: 900 });
 
     // Step 4: Hedy edits the Sheet BEFORE Grace approves -> resets Ada's approval and bumps to Version 2!
     await call(hedy, "office.sheet.write", { id: sheetId, cell: "B2", rows: [[650]] });
@@ -169,10 +195,15 @@ test("Drive checks access before sending and the inbox cannot approve an unseen 
     await dialog.getByLabel("Message for approvers").fill("Check the travel total");
     await owner.setViewportSize({ width: 375, height: 812 });
     const send = dialog.getByRole("button", { name: "Send request" });
-    await expect(send).toBeInViewport();
+    await expect(dialog).toHaveCSS("width", "375px");
+    await expect(send).toBeInViewport({ ratio: 1 });
+    await dialog.getByLabel("Select person").scrollIntoViewIfNeeded();
+    await expect(send).toBeInViewport({ ratio: 1 });
+    await captureApproval(owner, "drive-request-phone", dialog.locator("form"));
     await send.click();
     const access = owner.getByRole("dialog", { name: "Share with them?" });
     await expect(access).toContainText("Ada Lovelace");
+    await captureApproval(owner, "drive-sharing-check-phone", access);
     await access.getByRole("button", { name: "Cancel" }).click();
     await expect(dialog.getByLabel("Message for approvers")).toHaveValue("Check the travel total");
     await send.click();
@@ -182,6 +213,7 @@ test("Drive checks access before sending and the inbox cannot approve an unseen 
     await visit(reviewer, "#/approvals");
     const item = reviewer.getByRole("article").filter({ hasText: name });
     await expect(item).toContainText("Version 1");
+    await expect(item.getByRole("link", { name: "Review request" })).toHaveAttribute("href", /^\/#\/requests\//);
     await revise(1900);
     await item.getByRole("button", { name: "Approve", exact: true }).click();
     await expect(reviewer.getByRole("alert")).toContainText("Review the latest details");
@@ -203,8 +235,13 @@ test("Drive checks access before sending and the inbox cannot approve an unseen 
     const next = await call<{ steps: { requestId: string }[] }>(owner, "drive.approval.request", {
       fileId: id, approvers: [{ kind: "user", userId: await sessionUserId(reviewer) }], dueAt,
     });
-    await reviewer.setViewportSize({ width: 375, height: 812 });
     await visit(reviewer, `#/requests/${next.steps[0].requestId}`);
+    const review = reviewer.locator(".rq-review");
+    await expectBeside(review.locator(".rq-paper"), review.locator(".rq-decision"));
+    await captureApproval(reviewer, "drive-link-desktop", review);
+    await reviewer.setViewportSize({ width: 375, height: 812 });
+    await expect(review).toHaveCSS("display", "block");
+    await captureApproval(reviewer, "drive-link-phone", review);
     await expect(reviewer.getByRole("heading", { name })).toBeVisible();
     await expect(reviewer.getByText("Review due")).toBeVisible();
     await expect(reviewer.locator(".rq-file-link")).toHaveAttribute("href", `/d/${id}`);

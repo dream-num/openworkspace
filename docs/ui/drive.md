@@ -194,11 +194,15 @@ Built with W5 ([design/permissions.md](../design/permissions.md)): [ShareDialog.
 
 ## Requesting file approval
 
-The reference above measures a single-field Google Drive dialog at 405px wide with 24px padding and a 28px radius. The workspace's approval dialog keeps the radius and gives the recipient list and message up to 560px. Selecting a directory suggestion adds the person immediately. When sharing is needed, the requester can cancel the access check and return to the same draft.
+The 405px reference dialog above is for short tasks. The file approval form uses up to 620px for approvers, order, deadline and message. Its header and actions stay outside the scrolling fields. At 640px wide or less, or 480px tall or less, the form fills the viewport and respects the safe area. Selecting a directory suggestion adds the person immediately. Cancelling a sharing check returns to the same draft.
 
-At 375 × 812 in Chrome on 2026-12-19, the previous form put **Send request** below the visible area with one approver and a short note. With 12px outer margins, 16px padding and 44px fields, the button now spans y=703–743. The actions stay visible as a longer list scrolls. The inbox shows the file version even when the requester wrote a message.
+The review dialog uses up to 1120px. The left pane shows the Drive thumbnail, file facts and labels. Protected files keep their lock notice. The right pane puts actionable requests first, followed by other pending requests, completed requests and version history. The thumbnail opens the current file. A linked version number opens the recorded version in a new tab so a reviewer can keep an unsent comment.
 
-The Approval Center's expense form uses a wider dialog for its route preview. At 860px and below the preview follows the fields. Date, amount and description wrap onto separate rows when another 144px field and its 10px gap would overlap the next input.
+At 820px wide or less, **Version history & approvals** opens the review pane and **File information** opens the information pane. Switching panes preserves both sets of controls. The Approval Center keeps the file title linked to the file and offers **Review request** for an actionable step with a request link.
+
+Business requests use up to 960px with the route preview alongside the fields. At 860px wide or less the preview follows the fields. Matrix questions scroll within the field. The approval list remains beside an open business request when the content area has at least 840px.
+
+[Drive scenarios](../../tests/drive-approvals.spec.ts) and [Approval Center scenarios](../../tests/approvals-hub.spec.ts) capture desktop and 375 × 812 layouts as Playwright attachments.
 
 ## Shared drive approvers
 

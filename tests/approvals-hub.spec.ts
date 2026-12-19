@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import type { ApprovalStarterTemplate } from "../platform/core/src/approvals.ts";
 import { accountRoutes } from "../platform/core/src/accounts.ts";
 import { CORE, freshServer, makeAdministrator, skipStarterPack } from "./support/first-run";
+import { captureApproval, expectBeside } from "./support/approval-layout";
 
 async function postCap<T = unknown>(page: Page, origin: string, id: string, input: object = {}): Promise<T> {
   const res = await page.request.post(`${origin}/workspace-api/capabilities/${id}`, {
@@ -71,6 +72,17 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     // 3. Grace opens Approvals Hub, clicks "New request", fills Expense claim, sees LIVE pre-submit route preview with Linus's name!
     await grace.page.goto(`${server.origin}/#/approvals`);
     await expect(grace.page.getByRole("heading", { name: "Awaiting me" })).toBeVisible();
+    await grace.page.getByRole("button", { name: "Delegations", exact: true }).click();
+    const delegations = grace.page.getByRole("dialog", { name: "Approval delegations" });
+    await captureApproval(grace.page, "approval-delegation-desktop", delegations);
+    await grace.page.setViewportSize({ width: 375, height: 812 });
+    const agentTab = delegations.getByRole("button", { name: /Personal agent/ });
+    await agentTab.click();
+    await expect(agentTab).toHaveAttribute("aria-pressed", "true");
+    await captureApproval(grace.page, "approval-delegation-phone", delegations.locator(".ap-modal-body"));
+    await grace.page.keyboard.press("Escape");
+    await expect(delegations).toBeHidden();
+    await grace.page.setViewportSize({ width: 1440, height: 900 });
     await grace.page.getByRole("button", { name: "New request" }).first().click();
 
     const modal = grace.page.getByRole("dialog");
@@ -81,7 +93,24 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     await lineRow.getByLabel("Category").fill("Travel");
     await lineRow.getByLabel("Amount").fill("4200");
 
+    const preview = modal.locator(".ap-modal-grid > aside");
+    const form = modal.locator(".ap-modal-grid > .ap-form");
+    const submit = modal.getByRole("button", { name: "Submit request" });
+    await expect(preview).toContainText("Linus Torvalds");
+    await expectBeside(form, preview);
+    await captureApproval(grace.page, "approval-form-desktop", modal.locator(".ap-modal-grid"));
+
     await grace.page.setViewportSize({ width: 375, height: 812 });
+    await expect(modal).toHaveCSS("width", "375px");
+    await expect(lineRow.getByLabel("Amount")).toHaveValue("4200");
+    await expect(submit).toBeInViewport({ ratio: 1 });
+    await captureApproval(grace.page, "approval-form-phone", modal.locator(".ap-modal-grid"));
+    await modal.getByRole("button", { name: "Approval route preview" }).click();
+    await expect(preview).toBeFocused();
+    const formBox = (await form.boundingBox())!;
+    expect((await preview.boundingBox())!.y).toBeGreaterThanOrEqual(formBox.y + formBox.height - 1);
+    await expect(submit).toBeInViewport({ ratio: 1 });
+    await captureApproval(grace.page, "approval-route-phone", preview);
     const fields = await lineRow.locator("label").evaluateAll(labels => labels.map(label => label.getBoundingClientRect().width));
     expect(fields).toHaveLength(4);
     expect(Math.min(...fields)).toBeGreaterThanOrEqual(130);
@@ -90,7 +119,7 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     // Pre-submit route preview MUST resolve server-computed total & approver name BEFORE submit!
     await expect(modal).toContainText("Server-computed total: $4,200.00");
     await expect(modal).toContainText("Linus Torvalds");
-    await modal.getByRole("button", { name: "Submit request" }).click();
+    await submit.click();
 
     // Lands on request detail page showing chain & pending status
     await expect(grace.page.getByRole("heading", { name: "Q4 Customer Visit" })).toBeVisible();
@@ -98,10 +127,34 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     const requestUrl = grace.page.url();
 
     // 4. Linus sees the pending approval in "Awaiting me", opens it, runs Secretary Summary, and Returns for changes
+    await linus.page.setViewportSize({ width: 375, height: 812 });
     await linus.page.goto(`${server.origin}/#/approvals`);
+    const filters = linus.page.getByRole("button", { name: "Filters", exact: true });
+    await expect(filters).toHaveAttribute("aria-expanded", "false");
+    await filters.click();
+    await expect(linus.page.locator(".ap-filters")).toBeVisible();
+    await filters.click();
+    await expect(linus.page.locator(".ap-filters")).toBeHidden();
+    await linus.page.setViewportSize({ width: 1440, height: 900 });
     await expect(linus.page.getByRole("link", { name: "Q4 Customer Visit" })).toBeVisible();
     await linus.page.getByRole("link", { name: "Q4 Customer Visit" }).click();
     await expect(linus.page.getByRole("heading", { name: "Q4 Customer Visit" })).toBeVisible();
+
+    const queue = linus.page.locator(".ap-queue");
+    const pane = linus.page.locator(".ap-reading-pane");
+    await expectBeside(queue, pane);
+    await expect(queue.locator('[aria-current="page"]')).toContainText("Q4 Customer Visit");
+    await expect(linus.page.getByRole("button", { name: "Approve", exact: true })).toHaveCount(1);
+    await captureApproval(linus.page, "approval-detail-desktop", pane);
+    await linus.page.setViewportSize({ width: 375, height: 812 });
+    await expect(queue).toBeHidden();
+    await captureApproval(linus.page, "approval-detail-phone", pane);
+    await pane.getByRole("button", { name: "More actions" }).click();
+    await expect(pane.getByRole("button", { name: "Secretary summary" })).toBeVisible();
+    await pane.getByRole("button", { name: "Fewer actions" }).click();
+    await pane.getByRole("button", { name: "Approval chain" }).click();
+    await expect(pane.locator(".ap-detail-grid > aside")).toBeFocused();
+    await linus.page.setViewportSize({ width: 1440, height: 900 });
 
     const originalReview = await linus.ctx.newPage();
     await originalReview.goto(requestUrl);
@@ -192,6 +245,16 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     const savedLeave = page.locator(".ap-card").filter({ has: page.getByText("请假申请", { exact: true }) });
     await savedLeave.getByRole("button", { name: "编辑", exact: true }).click();
     await expect(page.getByText("长期请假升级审批", { exact: true })).toBeVisible();
+    const designer = page.locator(".ap-designer");
+    await designer.getByRole("button", { name: "审批流程", exact: true }).click();
+    await expect(designer.locator('[data-section="chain"]')).toBeFocused();
+    await captureApproval(page, "approval-designer-desktop", designer);
+    await page.setViewportSize({ width: 375, height: 812 });
+    await designer.getByRole("button", { name: "基本信息", exact: true }).click();
+    await expect(designer.locator('[data-section="basics"]')).toBeFocused();
+    await expect(designer.locator(".ap-designer-actions")).toBeInViewport();
+    await captureApproval(page, "approval-designer-phone", designer);
+    await page.setViewportSize({ width: 1440, height: 900 });
     await page.getByRole("button", { name: "取消", exact: true }).click();
     await page.goto(`${server.origin}/#/flows/approvals/templates?starter=expense-claim`);
     await expect(page).toHaveURL(/#\/approvals\/templates\?starter=expense-claim$/);
