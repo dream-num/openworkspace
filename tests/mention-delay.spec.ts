@@ -234,7 +234,7 @@ test("Admin: the delay and the switch for cards are the organization's, and a ca
     try {
       await visit(hedy, "#/admin/p/notifications.settings");
       await requested.promise;
-      await expect(hedy.getByTestId("admin-notifications-page").getByRole("status")).toBeVisible();
+      await expect(hedy.getByTestId("admin-notifications-page").getByRole("progressbar")).toBeVisible();
       await expect(cards).toHaveCount(0);
     } finally {
       release.resolve();

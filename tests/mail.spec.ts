@@ -1649,7 +1649,7 @@ for (const pack of ["google", "slack"]) {
         }, { times: 1 });
         try {
           await link(name).click();
-          await expect(panel.getByRole("status").first()).toBeVisible();
+          await expect(panel.getByRole("progressbar").first()).toBeVisible();
           await expect(rail).toBeVisible();
           const left = (await panel.boundingBox())!.x;
           release.resolve();

@@ -551,7 +551,7 @@ test("CHAT-134, COP-03: reopen separate Chat and file summaries and follow up in
       await page.route("**/capabilities/copilot.session.read", async route => { await resume.promise; await route.continue(); }, { times: 1 });
       try {
         await entry(summaries[0].title).click();
-        await expect(panel.locator(".cp-history-empty[role=status]")).toBeVisible();
+        await expect(panel.getByRole("progressbar", { name: "正在加载…" })).toBeVisible();
         await expect(panel.locator(".cp-text, .cp-composer textarea")).toHaveCount(0);
       } finally {
         resume.resolve();
