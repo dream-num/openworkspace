@@ -2,7 +2,7 @@ import { documentRoute } from "@open-workspace/core/navigation";
 import { sanitizePackLayout, type InterfacePackLayout } from "@open-workspace/core/interface";
 import { isPanelPinned, PanelButtons, togglePanel, togglePanelPinned, useOpenPanel, usePanelApps, usePinnedPanels } from "./panels";
 import { ArrowLeft, ChevronRight, CircleHelp, ExternalLink, File, FolderClosed, FolderKanban, Grip, HardDrive, Pin, PinOff, RotateCcw } from "./ui/icons";
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { lazy, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { ModalProps, PopoverProps } from "./overlays";
 export { PopoverPlacement, type PopoverPlacementOptions } from "./overlays/placement";
 import { isSuiteEnabled, sessionScope, useSession } from "./account";
@@ -107,6 +107,22 @@ export function Modal(props: Omit<ModalProps, "place">) {
   return <span ref={place} className="dialog-place">
     <Suspense fallback={null}><ModalDialog {...props} place={place}/></Suspense>
   </span>;
+}
+
+/** Show the exact target before an action is committed. Initial focus stays on Cancel. */
+export function ConfirmAction({ title, children, action, onConfirm, onClose }: {
+  title: string; children: ReactNode; action: string; onConfirm: () => void; onClose: () => void;
+}) {
+  const heading = useId();
+  const t = useT();
+  return <Modal className="ow-confirm-action" labelledBy={heading} onClose={onClose}>
+    <h2 id={heading}>{title}</h2>
+    {children}
+    <div className="dialog-actions">
+      <button type="button" className="text-button" onClick={onClose}>{t("workspace.cancel")}</button>
+      <button type="button" className="primary" onClick={onConfirm}>{action}</button>
+    </div>
+  </Modal>;
 }
 
 /**

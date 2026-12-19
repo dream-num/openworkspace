@@ -51,7 +51,7 @@ export interface ApprovalMaterialsProps {
   files: ApprovalAttachment[];
   requestIds: string[];
   catalog?: WorkspaceFile[];
-  onPreview?: (file: WorkspaceFile) => void;
+  onPreview?: (file: WorkspaceFile, files: WorkspaceFile[]) => void;
   previewFileId?: string;
   excludeFileId?: string;
   excludeRequestId?: string;
@@ -277,7 +277,11 @@ export interface AppManifest {
   embeddedPages?: Readonly<Record<string, ComponentType<EmbeddedPageProps>>>;
   /** The same lazy request form used by the approval center, including its validation and route preview. */
   approvalForm?: ComponentType<ApprovalFormProps>;
+  approvalNext?: ComponentType<{ excludeId: string }>;
   approvalMaterials?: ComponentType<ApprovalMaterialsProps>;
+  /** Let other apps review files using Drive's read-only viewer and download rules. */
+  fileReview?: ComponentType<{ files: WorkspaceFile[]; initialId: string; onClose: () => void }>;
+  downloadArchive?: (files: WorkspaceFile[]) => Promise<void>;
   /** A lazy navigation rail a pack may keep beside a related app's own sidebar. */
   companionRail?: ComponentType;
   /** App-owned recent entries for a navigation flyout, loaded only while open. */
