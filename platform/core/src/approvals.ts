@@ -448,6 +448,8 @@ export interface ApprovalHubItem {
   templateId?: string;
   templateName?: string;
   currentStepLabel?: string;
+  /** Bind a decision to the assignment shown, even after resubmission or a change of step. */
+  actionableStepId?: string;
   amount?: number;
   currency?: string;
   summary?: string;
