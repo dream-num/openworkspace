@@ -194,7 +194,8 @@ function Decision({ id, request, identity, error, setRequest, setError }: {
   const mail = reviewingMail ? request.input : undefined;
   const calendar = request && calendarAction(request);
   const missingReply = !!request && (personalReplyPreview(request) === null || meetingHighlightsPreview(request) === null);
-  return <main className="rq-page"><div className="rq-column">
+  const fileReview = request?.capability === "drive.approval.decide";
+  return <main className="rq-page"><div className={fileReview ? "rq-column rq-review" : "rq-column"}>
     <a className="rq-back" href="#/requests"><ArrowLeft size={18}/>{t("identity.request.all")}</a>
     <h1>{request ? <UserText>{titleOf(request, t)}</UserText> : t("identity.request.heading")}</h1>
     {request && <>
@@ -207,7 +208,7 @@ function Decision({ id, request, identity, error, setRequest, setError }: {
       </div>
       {request.mayDecide && <section className="rq-decision" aria-label={t("identity.request.decision")}>
         <h2>{t("identity.request.decision")}</h2>
-        <p>{request.capability === "drive.approval.decide" ? t("identity.request.file.effect")
+        <p>{fileReview ? t("identity.request.file.effect")
           : calendar ? t("identity.request.calendar.effect", { action: calendar })
           : t(mail ? "identity.request.effect.mail" : `identity.request.effect.${request.kind}`)}</p>
         <div className="rq-controls">{!missingReply && <details className="rq-reason">

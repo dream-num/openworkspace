@@ -13,6 +13,7 @@ import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { errorText, Modal } from "@open-workspace/client-core/shell";
 import { UserText } from "@open-workspace/client-core/text";
 import { ArrowDown, ArrowUp, Plus, X } from "@open-workspace/client-core/ui/icons";
+import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 
@@ -191,10 +192,15 @@ export default function FileApprovalModal({ file, policy, onClose, onRequested }
   }
 
   return <Modal className="dr-approval-modal" labelledBy="dr-approval-modal-title" onClose={() => { if (!busy) onClose(); }}>
-    <h2 id="dr-approval-modal-title">{t("drive.approvals.requestTitle")}</h2>
-    <p className="dr-approval-subtitle"><UserText>{file.name}</UserText></p>
+    <header className="dr-review-head">
+      <div>
+        <h2 id="dr-approval-modal-title">{t("drive.approvals.requestTitle")}</h2>
+        <p className="dr-approval-subtitle" title={file.name}><UserText>{file.name}</UserText></p>
+      </div>
+      <IconButton icon={X} label={t("workspace.close")} disabled={busy} onClick={onClose}/>
+    </header>
 
-    <form className="dr-approval-form" onSubmit={event => { event.preventDefault(); void send(); }}>
+    <form id="dr-approval-form" className="dr-approval-form" onSubmit={event => { event.preventDefault(); void send(); }}>
       <fieldset disabled={busy} className="dr-approval-fieldset">
         <legend>{t("drive.approvals.addApprovers")}</legend>
         <div className="dr-approval-picker">
@@ -307,15 +313,14 @@ export default function FileApprovalModal({ file, policy, onClose, onRequested }
         <Checkbox disabled={busy} checked={lockOnRequest} onChange={(e) => setLockOnRequest(e.target.checked)}/>
         <span>{t("drive.approvals.lockOnRequest")}</span>
       </label>
-
-      <div className="dr-approval-footer">
-        {error && <p className="dr-labels-error" role="alert">{error}</p>}
-        <div className="dialog-actions">
-          <button type="button" className="text-button" disabled={busy} onClick={onClose}>{t("drive.approvals.cancel")}</button>
-          <button type="submit" className="primary" disabled={busy || !approvers.length || Boolean(unadded)}
-            title={!approvers.length ? t("drive.approvals.errorNoApprovers") : undefined}>{t("drive.approvals.sendRequest")}</button>
-        </div>
-      </div>
     </form>
+    <footer className="dr-approval-footer">
+      {error && <p className="dr-labels-error" role="alert">{error}</p>}
+      <div className="dialog-actions">
+        <button type="button" className="text-button" disabled={busy} onClick={onClose}>{t("drive.approvals.cancel")}</button>
+        <button type="submit" form="dr-approval-form" className="primary" disabled={busy || !approvers.length || Boolean(unadded)}
+          title={!approvers.length ? t("drive.approvals.errorNoApprovers") : undefined}>{t("drive.approvals.sendRequest")}</button>
+      </div>
+    </footer>
   </Modal>;
 }

@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import type { DriveApprovalPolicy, FileApprovalStepView, FileVersionApprovalStamp, FileVersionsAndApprovals } from "@open-workspace/core/drive-approvals";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { DriveApprovalPolicy, FileApprovalStepView, FileApprovalView, FileVersionApprovalStamp, FileVersionEntry, FileVersionsAndApprovals } from "@open-workspace/core/drive-approvals";
 import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayDate, isContainer, type WorkspaceFile } from "@open-workspace/client-core/model";
@@ -7,6 +7,17 @@ import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { errorText } from "@open-workspace/client-core/shell";
 import { UserText } from "@open-workspace/client-core/text";
 import { Check, CircleCheck, History, Lock, ShieldCheck } from "@open-workspace/client-core/ui/icons";
+
+function versionHref(fileId: string, version: FileVersionEntry) {
+  const params = new URLSearchParams({
+    viewSnapshot: "1",
+    docVersion: String(version.versionNumber),
+    revision: String(version.contentRevision),
+  });
+  const nativeRevision = version.note?.match(/\bcollab:(\d+)\b/)?.[1];
+  if (nativeRevision) params.set("nativeRevision", nativeRevision);
+  return `#/file/${encodeURIComponent(fileId)}?${params.toString()}`;
+}
 
 function InlinePerson({ text, userId, name, size = 18 }: { text: string; userId?: string; name?: string; size?: number }) {
   const [before, after = ""] = text.split("\u0000");
@@ -70,8 +81,13 @@ export function FileApprovalsPanel({ file, canEdit, guest, policy, refreshToken,
   const [status, setStatus] = useState("");
   const [unlockReason, setUnlockReason] = useState("");
   const [comments, setComments] = useState<Record<string, string>>({});
+  const feedback = useRef<HTMLParagraphElement>(null);
   const seqRef = useRef(0);
   const mountedRef = useRef(true);
+
+  useEffect(() => {
+    if (error || status) feedback.current?.scrollIntoView({ block: "nearest" });
+  }, [error, status]);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -94,6 +110,18 @@ export function FileApprovalsPanel({ file, canEdit, guest, policy, refreshToken,
   }, [file.id, file.kind, t]);
 
   useEffect(() => { void refresh(); }, [refresh, refreshToken]);
+
+  const approvals = useMemo(() => {
+    // Preserve server order within each group.
+    const priority = (item: FileApprovalView) => {
+      if (item.canDecide) return 0;
+      return item.status === "pending" ? 1 : 2;
+    };
+    return [...(data?.approvals ?? [])].sort((a, b) => priority(a) - priority(b));
+  }, [data]);
+  const snapshots = useMemo(() => new Map(
+    data?.versions.map(version => [version.id, versionHref(file.id, version)] as const)
+  ), [data, file.id]);
 
   if (isContainer(file.kind)) return null;
 
@@ -211,8 +239,8 @@ export function FileApprovalsPanel({ file, canEdit, guest, policy, refreshToken,
       </div>
     </div>
 
-    {error && <p className="dr-labels-error" role="alert">{error}</p>}
-    {status && <p className="dr-labels-status" role="status">{status}</p>}
+    {error ? <p ref={feedback} className="dr-labels-error" role="alert">{error}</p>
+      : status && <p ref={feedback} className="dr-labels-status" role="status">{status}</p>}
 
     {loading && <p className="dr-labels-empty">{t("drive.approvals.loading")}</p>}
 
@@ -245,14 +273,18 @@ export function FileApprovalsPanel({ file, canEdit, guest, policy, refreshToken,
 
     {data && data.approvals.length === 0 && <p className="dr-labels-empty">{t("drive.approvals.none")}</p>}
 
-    {data && data.approvals.length > 0 && <ul className="dr-approval-list">
-      {data.approvals.map((approval) => <li key={approval.id} className="dr-approval-card">
+    {approvals.length > 0 && <ul className="dr-approval-list">
+      {approvals.map((approval) => <li key={approval.id} className="dr-approval-card" data-actionable={approval.canDecide || undefined}>
         <div className="dr-approval-card-head">
           <span className={`dr-approval-status dr-approval-status-${approval.status}`}>
             {t(`drive.approvals.status.${approval.status}`)}
           </span>
           <span className="dr-approval-meta">
-            {t("drive.approvals.versionTag", { version: String(approval.versionNumber) })}
+            {snapshots.has(approval.versionId) && !file.protected ? (
+              <a href={snapshots.get(approval.versionId)} target="_blank" rel="noopener noreferrer" title={t("drive.approvals.viewVersion")}>
+                {t("drive.approvals.versionTag", { version: String(approval.versionNumber) })}
+              </a>
+            ) : t("drive.approvals.versionTag", { version: String(approval.versionNumber) })}
             {" · "}
             {t(`drive.approvals.modeShort.${approval.mode}`)}
           </span>
@@ -317,13 +349,13 @@ export function FileApprovalsPanel({ file, canEdit, guest, policy, refreshToken,
           <input type="text" aria-label={t("drive.approvals.comment")} placeholder={t("drive.approvals.commentPlaceholder")}
             value={comments[approval.id] ?? ""} onChange={(e) => setComments((prev) => ({ ...prev, [approval.id]: e.target.value }))}/>
           <div className="dr-approval-decide-buttons">
-            <button type="button" className="primary" disabled={busy}
-              onClick={() => void handleDecide(approval.id, "approved", approval.actionableStepIds?.[0], approval.versionNumber)}>
-              <Check size={14}/>{t("drive.approvals.approve")}
-            </button>
             <button type="button" className="text-button" disabled={busy}
               onClick={() => void handleDecide(approval.id, "declined", approval.actionableStepIds?.[0], approval.versionNumber)}>
               {t("drive.approvals.decline")}
+            </button>
+            <button type="button" className="primary" disabled={busy}
+              onClick={() => void handleDecide(approval.id, "approved", approval.actionableStepIds?.[0], approval.versionNumber)}>
+              <Check size={14}/>{t("drive.approvals.approve")}
             </button>
           </div>
         </div>}
@@ -340,17 +372,9 @@ export function FileApprovalsPanel({ file, canEdit, guest, policy, refreshToken,
       <h4><History size={16}/>{t("drive.approvals.versionHistory")}</h4>
       <ul className="dr-versions-list">
         {data.versions.map((ver) => {
-          const collabMatch = ver.note ? /\bcollab:(\d+)\b/.exec(ver.note) : null;
           const displayNote = ver.note
             ? ver.note.replace(/\bcollab:\d+\s*(?:·\s*)?/, "").trim()
             : "";
-          const params = new URLSearchParams({
-            viewSnapshot: "1",
-            docVersion: String(ver.versionNumber),
-            revision: String(ver.contentRevision),
-          });
-          if (collabMatch?.[1]) params.set("nativeRevision", collabMatch[1]);
-          const snapshotHref = `#/file/${encodeURIComponent(file.id)}?${params.toString()}`;
           return <li key={ver.id} className="dr-version-item">
             <div className="dr-version-head">
               <strong>{t("drive.approvals.versionTag", { version: String(ver.versionNumber) })}</strong>
@@ -363,7 +387,7 @@ export function FileApprovalsPanel({ file, canEdit, guest, policy, refreshToken,
               </span>
               <a
                 className="dr-version-open-link"
-                href={snapshotHref}
+                href={snapshots.get(ver.id)}
                 data-testid={`drive-version-open-${ver.versionNumber}`}
               >
                 {t("drive.approvals.viewVersion")}

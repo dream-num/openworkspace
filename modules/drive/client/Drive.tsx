@@ -90,7 +90,7 @@ const TeamDriveDialog = lazy(() => import("./TeamDrive"));
 const PartsRefused = lazy(() => import("@open-workspace/client-core/PartsRefused"));
 const ImportWizard = lazy(() => import("@open-workspace/client-core/export-import"));
 const FileApprovalModal = lazy(() => import("./FileApprovalModal"));
-const FileApprovalsPanel = lazy(() => import("./FileApprovalsPanel").then((m) => ({ default: m.FileApprovalsPanel })));
+const FileReviewDialog = lazy(() => import("./FileReviewDialog"));
 const FileSpace = lazy(() => import("./FileSpace"));
 const FileNotificationDialog = lazy(() => import("@open-workspace/client-core/files/FileNotificationDialog").then((m) => ({ default: m.FileNotificationDialog })));
 const PublishToDriveModal = lazy(() => import("./PublishToDriveModal"));
@@ -246,7 +246,8 @@ export function Drive({ app, route, files }: AppPageProps) {
   const [content, setContent] = useState<{ scope: string; words: string; ids: Set<string> }>();
   const [advanced, setAdvanced] = useState<FileQuery>();
   const [customRange, setCustomRange] = useState<FileQuery>();
-  const [details, setDetails] = useState<WorkspaceFile>();
+  const [detailsTarget, setDetailsTarget] = useState<{ file: WorkspaceFile; review?: boolean }>();
+  const details = detailsTarget && (files.find(entry => entry.id === detailsTarget.file.id) ?? detailsTarget.file);
   const [managedDrive, setManagedDrive] = useState<WorkspaceFile>();
   const [dialog, setDialog] = useState<"settings" | "help">();
   const [notice, setNotice] = useState<{ text: string; undo?: () => Promise<unknown>; actions?: { label: string; testId?: string; run: () => void }[] }>();
@@ -771,7 +772,7 @@ export function Drive({ app, route, files }: AppPageProps) {
           run: () => star(targets) },
       ] },
       ...(one ? [{ id: "details", label: t(isContainer(file.kind) ? "drive.folderInformation" : "drive.fileInformation"), icon: <Info size={20}/>,
-        run: () => setDetails(file) },
+        run: () => setDetailsTarget({ file }) },
       ...(sharingHere() && !isContainer(file.kind) && !file.source ? [
         ...(!isTrashed(files, file) ? [{
           id: "publish-to-drive",
@@ -794,11 +795,11 @@ export function Drive({ app, route, files }: AppPageProps) {
           id: "versions",
           label: t("drive.approvals.versionsMenu"),
           icon: <History size={20}/>,
-          run: () => setDetails(file),
+          run: () => setDetailsTarget({ file, review: true }),
         },
       ] : []),
       ...(sharingHere() && labelDefs.length > 0 ? [{ id: "labels", label: t("drive.labels.menu"), icon: <Info size={20}/>,
-        run: () => setDetails(file) }] : []),
+        run: () => setDetailsTarget({ file }) }] : []),
       ...(sharingHere() && !isContainer(file.kind) ? [{ id: "notifications", label: t("drive.notificationSettings"), icon: <Bell size={20}/>,
         run: () => setNotifyTarget(file) }] : []),
       { id: "offline", label: t("drive.makeAvailableOffline"), icon: <CircleCheck size={20}/>, disabled: true,
@@ -1201,6 +1202,11 @@ export function Drive({ app, route, files }: AppPageProps) {
     />
   ) : undefined;
 
+  const fileInformation = details && sharingHere() && <>
+    <SentIn key={details.id} id={details.id}/>
+    <FileLabelsEditor file={details} canEdit={can(details, "canEdit")} definitions={labelDefs} onChanged={() => filesChanged()}/>
+  </>;
+
   return <PageSurface
     mode="workspace"
     app={app}
@@ -1461,25 +1467,34 @@ export function Drive({ app, route, files }: AppPageProps) {
       onApply={(range) => { const base = customRange; setCustomRange(undefined); runSearch({ ...base, ...range }); }}/></Suspense>}
     {contentQuery !== undefined && scope && <WorkspaceSearch key={scope + page + (here?.id ?? "")} initial={contentQuery.text} files={files} close={() => setContentQuery(undefined)}
       scope={contentQuery.workspace ? undefined : here ? { place: { workspace, type: FILE_RESOURCE, id: here.id }, label: here.name } : { module: "drive", label: t("drive.drive") }}/>}
-    {details && <DetailsDialog file={details} files={files} onClose={() => setDetails(undefined)}>
-      {sharingHere() && <SentIn key={details.id} id={details.id}/>}
-      {sharingHere() && <FileLabelsEditor file={files.find((entry) => entry.id === details.id) ?? details} canEdit={can(details, "canEdit")} definitions={labelDefs} onChanged={() => filesChanged()}/>}
-      {sharingHere() && !isContainer(details.kind) && !isTrashed(files, details) && !details.source && can(details, "canDelete") && <Suspense fallback={null}>
-        <FileSpace key={details.id} id={details.id} onFreed={filesChanged}/>
-      </Suspense>}
-      {sharingHere() && !isContainer(details.kind) && <Suspense fallback={null}>
-        <FileApprovalsPanel
+    {details && (sharingHere() && !isContainer(details.kind) ? (
+      <Suspense fallback={null}>
+        <FileReviewDialog
           key={details.id}
-          file={files.find((entry) => entry.id === details.id) ?? details}
-          canEdit={can(files.find((entry) => entry.id === details.id) ?? details, "canEdit")}
+          file={details}
+          files={files}
+          mark={<FileMark file={details} size={24}/>}
+          ownerLabel={owner(details)}
+          initialReview={Boolean(detailsTarget?.review)}
+          onClose={() => setDetailsTarget(undefined)}
+          canEdit={can(details, "canEdit")}
           guest={principal?.workspace?.role === "guest"}
           policy={approvalPolicy}
           refreshToken={detailsKey}
-          onRequestApproval={() => setApprovalTarget(files.find((entry) => entry.id === details.id) ?? details)}
+          onRequestApproval={() => setApprovalTarget(details)}
           onChanged={() => { filesChanged(); setDetailsKey((k) => k + 1); }}
-        />
-      </Suspense>}
-    </DetailsDialog>}
+        >
+          {fileInformation}
+          {!isTrashed(files, details) && !details.source && can(details, "canDelete") && <Suspense fallback={null}>
+            <FileSpace id={details.id} onFreed={filesChanged}/>
+          </Suspense>}
+        </FileReviewDialog>
+      </Suspense>
+    ) : (
+      <DetailsDialog file={details} files={files} onClose={() => setDetailsTarget(undefined)}>
+        {fileInformation}
+      </DetailsDialog>
+    ))}
     {approvalTarget && <Suspense fallback={null}>
       <FileApprovalModal
         file={approvalTarget}
