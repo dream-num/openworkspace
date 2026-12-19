@@ -16,14 +16,15 @@ test("a launch map keeps its connections when a sticky moves and changes text", 
   const edge = Object.values(elements).find(item => item.type === "connector" && item.connectorData.end.kind === "shapeSite"
     && item.connectorData.end.shapeId === note.id)!;
   expect(edge).toBeTruthy();
-  // Move the top left sticky into the space above the channels branch.
-  await page.mouse.move(327, 302);
+  // Start inside the sticky, clear of the title above it, and drag it above the channels branch.
+  const destination = { x: 355, y: 545 };
+  await page.mouse.move(288, 362);
   await page.mouse.down();
-  await page.mouse.move(425, 482, { steps: 18 });
+  await page.mouse.move(destination.x, destination.y, { steps: 18 });
   await page.mouse.up();
-  await page.mouse.dblclick(425, 482);
+  await page.mouse.dblclick(destination.x, destination.y);
   await expect(page.locator('[data-u-comp="editor"][contenteditable="true"]:focus')).toBeAttached();
-  await page.keyboard.press("Control+a");
+  await page.keyboard.press("ControlOrMeta+a");
   await page.keyboard.type("Bus riders");
   await page.mouse.click(725, 801);
   const url = page.url();
