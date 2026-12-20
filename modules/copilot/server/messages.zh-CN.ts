@@ -12,6 +12,7 @@ export default {
   "copilot.lookup.row": "无法获取指定的行。",
   "copilot.lookup.title": "搜索服务未返回标题。",
   "copilot.lookup.emptyCell": "指定的单元格为空。",
+  "copilot.lookup.rateLimited": "搜索服务请求已达上限，请稍后再试。",
   "copilot.lookup.operation": "工作区操作失败。",
   "copilot.lookup.sources": "无法核实所有指定来源的搜索结果。",
   "copilot.lookup.cells": "无法核实指定的单元格，请检查工作表和范围。",

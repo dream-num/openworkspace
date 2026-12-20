@@ -12,6 +12,7 @@ export default {
   "copilot.lookup.row": "The requested row is unavailable.",
   "copilot.lookup.title": "The search provider returned no title.",
   "copilot.lookup.emptyCell": "The requested cell is empty.",
+  "copilot.lookup.rateLimited": "The search service has reached its request limit. Try again later.",
   "copilot.lookup.operation": "The workspace operation failed.",
   "copilot.lookup.sources": "Could not verify every requested search.",
   "copilot.lookup.cells": "The requested cells could not be verified. Check the sheet and range.",
