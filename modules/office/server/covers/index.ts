@@ -7,6 +7,7 @@ import { EVENTS } from "@open-workspace/server-core/events";
 import { WHOLE_FILE, type ServerModule } from "@open-workspace/server-core/module";
 import { BLOB_STORAGE } from "@open-workspace/server-core/storage";
 import { RetryLater, TASKS } from "@open-workspace/server-core/tasks";
+import { WORKTREE_COVERS } from "../review/service.ts";
 import { coverClient } from "./client.ts";
 import { createCoverQueue } from "./queue.ts";
 import { renderCoverFromSource } from "./source.ts";
@@ -48,7 +49,7 @@ export const covers: ServerModule = {
     id: "covers",
     version: "0.1.0",
     platform: 1,
-    optional: [DOCUMENTS, EDITOR_SNAPSHOTS, BLOB_STORAGE, EVENTS, TASKS, { ...SITE_COVER_PAGES, lookup: "on-use" }, { ...FORM_COVER_PAGES, lookup: "on-use" }],
+    optional: [DOCUMENTS, EDITOR_SNAPSHOTS, BLOB_STORAGE, EVENTS, TASKS, { ...WORKTREE_COVERS, lookup: "on-use" }, { ...SITE_COVER_PAGES, lookup: "on-use" }, { ...FORM_COVER_PAGES, lookup: "on-use" }],
   },
   start({ app, config, allow }, services) {
     const renderer = coverClient(config.coversUrl);
@@ -118,6 +119,30 @@ export const covers: ServerModule = {
           if (child.kind === "folder" || child.kind === "project") pending.push(child.id);
         }
       }
+    }
+
+    // Private branches must never read or populate the main document's cover cache.
+    async function draftCoverFor(caller: Caller, id: string, worktree: unknown): Promise<StoredCover> {
+      const read = services.find(WORKTREE_COVERS)?.read;
+      if (!read || !documents || !caller.context || typeof worktree !== "string" || !worktree) {
+        throw new WorkspaceError("not_found", "This draft is unavailable.");
+      }
+      const checkFile = async () => {
+        const file = await documents.find(caller, id);
+        if (!file || file.trashedAt || file.protected || !await documents.allowed(caller, id, "read")) {
+          throw new WorkspaceError("forbidden", "This draft is unavailable.");
+        }
+        await documents.protect?.(caller, id, "preview");
+        return file;
+      };
+      const target = coverTargetFor(await checkFile());
+      if (!target) throw new WorkspaceError("not_found", "This draft cannot be previewed.");
+      const draft = await read(caller.context, id, worktree);
+      if (!draft.snapshot || typeof draft.snapshot !== "object") throw new WorkspaceError("not_found", "This draft has no content.");
+      const image = await renderer.render(target.unit, draft.snapshot as Record<string, unknown>);
+      await draft.check();
+      await checkFile();
+      return { ...image, revision: draft.revision };
     }
 
     /** Authorizes `caller` for `id`, enforces EN2 protection and label rules, and returns the persisted or freshly rendered cover. */
@@ -204,18 +229,20 @@ export const covers: ServerModule = {
     });
 
     // Authorized server-side persisted cover route for any supported Drive file (DS2).
-    app.get<{ Params: { id: string } }>(routes.fileCover(":id"), {
+    app.get<{ Params: { id: string }; Querystring: { worktree?: string } }>(routes.fileCover(":id"), {
       preHandler: allow("read"),
       schema: {
         summary: "Get or render a file's persisted cover",
-        description: `Returns the persisted cover image (WebP or PNG) of an authorized Drive file (native document, Site home, Form, Office original, or PDF), rendering and caching it on first access. Refuses protected or label-restricted files.`,
+        description: `Returns the persisted cover image (WebP or PNG) of an authorized Drive file (native document, Site home, Form, Office original, or PDF), rendering and caching it on first access. With worktree, renders only that authorized active draft without caching it. Refuses protected or label-restricted files.`,
+        querystring: { type: "object", properties: { worktree: { type: "string", minLength: 1, maxLength: 256 } } },
         tags: ["covers"],
         params: { type: "object", properties: { id: { type: "string" } }, required: ["id"] },
       },
     }, async (request, reply) => {
       try {
         const caller = callerOf(contextFor(request.principal!, "page", request.id));
-        const image = await fileCoverFor(caller, request.params.id);
+        const image = request.query.worktree === undefined ? await fileCoverFor(caller, request.params.id)
+          : await draftCoverFor(caller, request.params.id, request.query.worktree);
         if (image.crop) reply.header(COVER_CROP, image.crop);
         reply.header(COVER_REVISION, String(image.revision));
         // Never allow shared HTTP caches to retain a cover after access is revoked (ENT-012).

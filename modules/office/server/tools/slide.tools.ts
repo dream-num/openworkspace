@@ -6,8 +6,9 @@ import type { EmbeddedImageStore } from "../embedded-files.ts";
 import { allowedImageTypes, decodeImageInput, MAX_IMAGE_ALT, safeImageFilename, sanitizeAlt, type AllowedImageType } from "../generate/illustration.ts";
 import { presentationMentions } from "../mentions.ts";
 import { capability, command, id, kinds, query } from "./define.ts";
-import type { ToolKit } from "./kit.ts";
+import { layoutReview, type ToolKit } from "./kit.ts";
 import type { UnitKind } from "./session.ts";
+import { compileSlide, type SvgPage } from "./slide-svg.ts";
 import { reviewSlideWording } from "./slide-wording.ts";
 import { addSlides, changeSlide, layouts, openPresentation, placeSlide, placeSlideImage, previewOf, readPresentation, reviewSlideTitle, SlideError, slideChanges, type NewSlide, type Presentation, type SlideChange } from "./slides.ts";
 
@@ -95,6 +96,25 @@ export function slideTools(kit: ToolKit, embedded?: EmbeddedImageStore, aiDisclo
         const people = currentNames ? presentationMentions(file.id, presentation.save()).map((mention) => mention.person) : [];
         return readPresentation(presentation, slideId, people.length ? await currentNames!(context, people) : undefined);
       });
+    }),
+    capability<SvgPage & { id: string; expectedRevision?: number }>({
+      ...command, id: "office.slide.compile", idempotent: false,
+      acts: [{ act: "edit", resource: "drive.file", target: "id" }],
+      description: "Apply one SVG with the Univer CLI compiler as editable native elements. Replace page N or append at count + 1. Returns the applied page for inspection. Fix diagnostics on the same page before continuing.",
+      input: {
+        type: "object", required: ["id", "page", "svg"], additionalProperties: false,
+        properties: {
+          id, page: { type: "integer", minimum: 1 },
+          expectedRevision: { ...revision, description: "Only for edits with a known exact saved revision. Omit on new decks. Never use timestamps or page numbers." },
+          notes: { type: "string" },
+          svg: { type: "string", maxLength: 64000, description: "Complete self-contained SVG at deck size (default 960 × 540). Use shapes, paths and text. No letter-spacing, word-spacing or external assets." },
+        },
+      },
+      output: { ...presentationView, properties: { ...presentationView.properties, review: layoutReview } },
+    }, async ({ id: given, expectedRevision, ...page }, context) => {
+      const file = await kit.fileOf(context, given, "slide");
+      const applied = await kit.change(context, "office.slide.compile", file, presentations, (api, deck) => compileSlide(api, deck, page), expectedRevision);
+      return { ...applied, review: await kit.inspect?.(context, file.id, "slide", page.page) };
     }),
     capability<{ id: string; slides: NewSlide[]; at?: number }>({
       ...command, id: "office.slide.add", idempotent: false,

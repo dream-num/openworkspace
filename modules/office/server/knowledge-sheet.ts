@@ -108,24 +108,30 @@ export function sheetCharts(book: IWorkbookData) {
 }
 
 /** Include empty header cells: a later edit can give an unnamed series its first label. */
-export function indexCharts(book: IWorkbookData, add: AddPassage, rows?: ChartRows) {
+export function indexCharts(book: IWorkbookData, add: AddPassage, rows?: ChartRows, done?: () => boolean) {
   const charts = sheetCharts(book);
   const sheets = visibleSheets(book);
   for (const sheetId of sheets.keys()) {
     if (!Array.isArray(charts[sheetId])) continue;
     for (const chart of charts[sheetId]) {
+      if (done?.()) return;
       if (typeof chart?.id === "string" && chart.id) add({ kind: "chart", sheetId, chartId: chart.id }, chartText(book, chart, sheets, rows), "chart");
     }
   }
 }
 
-export function indexWorkbook(book: IWorkbookData, add: AddPassage, dependencies?: SheetDependencies) {
+export function indexWorkbook(book: IWorkbookData, add: AddPassage, dependencies?: SheetDependencies, done?: () => boolean) {
   const sheetsByName = new Map<string, string>();
   const sheets = visibleSheets(book);
   for (const [sheetId, sheet] of sheets) {
     if (sheet.name) sheetsByName.set(sheet.name, sheetId);
-    for (const [row, cells] of Object.entries(sheet.cellData ?? {})) {
+    const rows = sheet.cellData ?? {};
+    for (const row in rows) {
+      if (done?.()) return;
+      if (!Object.hasOwn(rows, row)) continue;
+      const cells = rows[+row];
       for (const column of Object.keys(cells ?? {})) {
+        if (done?.()) return;
         if (!Number.isSafeInteger(+row) || +row < 0 || !Number.isSafeInteger(+column) || +column < 0) continue;
         const cell = cells?.[+column];
         // Withdraw cached results once on the first edit. Spill followers can live in a different block.
@@ -136,8 +142,10 @@ export function indexWorkbook(book: IWorkbookData, add: AddPassage, dependencies
       }
     }
   }
-  indexCharts(book, add, dependencies?.rows);
+  if (done?.()) return;
+  indexCharts(book, add, dependencies?.rows, done);
   for (const name of savedDefinedNames(book)) {
+    if (done?.()) return;
     const parsed = parsedReference(name.formulaOrRefString), sheetId = parsed && sheetsByName.get(parsed.sheet);
     if (!parsed || !sheetId) continue;
     const { top, bottom, left, right } = parsed.block;

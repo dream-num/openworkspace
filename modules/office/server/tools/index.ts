@@ -60,12 +60,13 @@ import { baseTools } from "./base.tools.ts";
 import { createOfficeFormsPort } from "./forms-port.ts";
 import { openBase, previewOf as basePreview, syncReportingRecords, type Base } from "./bases.ts";
 import { BASE_REPORTING_PORT } from "@open-workspace/server-core/approvals";
+import { cliGuide } from "./cli-guides.ts";
 import { boardTools } from "./board.tools.ts";
 import { officeEvents } from "./events.ts";
 import { documentMentions, findable, namesFor, officeMentionEvents, withCurrentNames } from "../mentions.ts";
 import { exportTools } from "./export.tools.ts";
 import { capability, command, id, kinds, present, query, ToolInputError, type OfficeKind } from "./define.ts";
-import { appendText, emptySmartDocument, isModern, newDocument, newSmartDocument, openDocument, placeDocBlocks, placeDocImage, previewOf as docPreview, replaceContent, requireRangeRevision, revisePassage, selectedText, textOf, type DocumentRange } from "./docs.ts";
+import { appendText, documentFromMarkdown, documentStructure, emptySmartDocument, isModern, newDocument, openDocument, placeDocBlocks, placeDocImage, previewOf as docPreview, replaceContent, requireRangeRevision, revisePassage, selectedText, textOf, type DocumentRange } from "./docs.ts";
 import { keepResources, withUniver } from "./headless.ts";
 import type { ToolKit } from "./kit.ts";
 import { ofUnit, onLatest, recorded, unitSessions, type UnitKind } from "./session.ts";
@@ -91,12 +92,13 @@ import {
   WORKTREE_STALE_DISCARD_DAYS_SETTING,
   WORKTREE_STALE_RESYNC_DAYS_SETTING,
 } from "@open-workspace/core/pending-changes";
+import { recordDocumentSave, savedDocument } from "@open-workspace/server-core/document-review";
 import { PENDING_CHANGES_PORT, PENDING_CHANGE_WORKTREE_PORT, type PendingChangeWorktreePort } from "@open-workspace/server-core/pending-changes";
 import { STORAGE_QUOTA_PORT } from "@open-workspace/server-core/storage-quota";
 import { WORKTREE_ENGINE } from "../review/engine.ts";
 import { isOwnSecretaryConversationCall, reviewHolds, worktreesOffered } from "../review/holds.ts";
 import { officeReviewNotificationTexts } from "../review/notification-texts.ts";
-import { documentReviews, worktreeStalenessSettings } from "../review/service.ts";
+import { documentReviews, WORKTREE_COVERS, worktreeStalenessSettings } from "../review/service.ts";
 import { reviewEventDefinitions, reviewTools } from "../review/tools.ts";
 import { restoreSnapshotToMain } from "./restore.ts";
 import { versionSnapshotTools } from "./version-snapshot.ts";
@@ -162,7 +164,7 @@ const documentRange = {
 };
 
 export const office: ServerModule = {
-  manifest: { id: "office", version: "0.1.0", platform: 1, requires: [DOCUMENTS], provides: [PENDING_CHANGE_WORKTREE_PORT, OFFICE_FORMS_PORT, BASE_REPORTING_PORT], optional: [FILE_LABELS, { ...EDITOR_SNAPSHOTS, lookup: "on-use" }, { ...SITE_TEMPLATES, lookup: "on-use" }, { ...ADMIN_PRIVILEGES, lookup: "on-use" }, { ...MEMBERSHIPS, lookup: "on-use" }, { ...AUTHORIZATION, lookup: "on-use" }, MINUTES_DOCUMENTS, { ...MEETING_MINUTES_SOURCE, lookup: "on-use" }, { ...BASE_RECORD_LOCKS, lookup: "on-use" }, { ...APPROVAL_BASE_RECORD_LOCKS, lookup: "on-use" }, { ...DRIVE_APPROVALS_PORT, lookup: "on-use" }, FIRST_DAY_FILES, SETUP, { ...IDENTITY, lookup: "on-use" }, COLLABORATION, EMBEDDED_FILES, DOCUMENT_EXPORT, EVENTS, CAPABILITIES, TASKS, OFFICE_COMMENTS, TEXT_TRANSLATOR, OFFICE_REPOSITORY, LOCALIZATION, WORKTREE_ENGINE, AUDIT_LOG, CONFIGURATION, MODELS, BLOB_STORAGE, REGION_POLICY, RESOURCE_LINKS, NOTIFICATIONS, STORAGE_QUOTA_PORT, { ...PENDING_CHANGES_PORT, lookup: "on-use" }, { ...AI_DISCLOSURE_PORT, lookup: "on-use" }, { ...AI_FEEDBACK_PORT, lookup: "on-use" }, AUTHORIZATION, REQUESTS], resourceLinks: [officeResourceLinks], configuration: translateSettings([...generationSettings, ...brandingSettings, ...worktreeStalenessSettings, ...templateSettings, quietMentions], { "zh-CN": settingsZhCN }), models: generationUses, aiFeatures: translateFeatures(generationFeatures, { "zh-CN": featuresZhCN }), events: [...Object.values(officeEvents), ...Object.values(officeMentionEvents), ...Object.values(localeEvents), ...reviewEventDefinitions, ...Object.values(officeBrandingEvents), ...Object.values(officeTemplateEvents)], privileges: [{
+  manifest: { id: "office", version: "0.1.0", platform: 1, requires: [DOCUMENTS], provides: [PENDING_CHANGE_WORKTREE_PORT, WORKTREE_COVERS, OFFICE_FORMS_PORT, BASE_REPORTING_PORT], optional: [FILE_LABELS, { ...EDITOR_SNAPSHOTS, lookup: "on-use" }, { ...SITE_TEMPLATES, lookup: "on-use" }, { ...ADMIN_PRIVILEGES, lookup: "on-use" }, { ...MEMBERSHIPS, lookup: "on-use" }, { ...AUTHORIZATION, lookup: "on-use" }, MINUTES_DOCUMENTS, { ...MEETING_MINUTES_SOURCE, lookup: "on-use" }, { ...BASE_RECORD_LOCKS, lookup: "on-use" }, { ...APPROVAL_BASE_RECORD_LOCKS, lookup: "on-use" }, { ...DRIVE_APPROVALS_PORT, lookup: "on-use" }, FIRST_DAY_FILES, SETUP, { ...IDENTITY, lookup: "on-use" }, COLLABORATION, EMBEDDED_FILES, DOCUMENT_EXPORT, EVENTS, CAPABILITIES, TASKS, OFFICE_COMMENTS, TEXT_TRANSLATOR, OFFICE_REPOSITORY, LOCALIZATION, WORKTREE_ENGINE, AUDIT_LOG, CONFIGURATION, MODELS, BLOB_STORAGE, REGION_POLICY, RESOURCE_LINKS, NOTIFICATIONS, STORAGE_QUOTA_PORT, { ...PENDING_CHANGES_PORT, lookup: "on-use" }, { ...AI_DISCLOSURE_PORT, lookup: "on-use" }, { ...AI_FEEDBACK_PORT, lookup: "on-use" }, AUTHORIZATION, REQUESTS], resourceLinks: [officeResourceLinks], configuration: translateSettings([...generationSettings, ...brandingSettings, ...worktreeStalenessSettings, ...templateSettings, quietMentions], { "zh-CN": settingsZhCN }), models: generationUses, aiFeatures: translateFeatures(generationFeatures, { "zh-CN": featuresZhCN }), events: [...Object.values(officeEvents), ...Object.values(officeMentionEvents), ...Object.values(localeEvents), ...reviewEventDefinitions, ...Object.values(officeBrandingEvents), ...Object.values(officeTemplateEvents)], privileges: [{
     id: "office.templates.manage",
     name: "Office templates & branding",
     description: "Publishes, edits, and removes organization Office templates and sets Office branding defaults.",
@@ -298,6 +300,7 @@ export const office: ServerModule = {
       async worktreeStorageSummary() { return { totalBytes: 0, activeCount: 0, staleCount: 0, byOwner: [], byDrive: [] }; },
       async siblingWorktreeInfo() { return { count: 0, hasConflict: false }; },
     };
+    services.provide(WORKTREE_COVERS, { read: reviews?.coverDraft });
     services.provide(PENDING_CHANGE_WORKTREE_PORT, reviews ? reviews.pendingChangePort() : fallbackWorktreePort);
     // Register active worktree byte accounting into BP26 pooled storage (personal owners in byUser, Shared Drives in byDrive).
     const storageQuota = services.find(STORAGE_QUOTA_PORT);
@@ -330,9 +333,11 @@ export const office: ServerModule = {
       });
     }
     const recordDirectSecretaryEdit = async (capture: { context: ExecutionContext; file: WorkspaceFile; capability: string; beforeRevision: number; afterRevision: number; beforeSnapshot: unknown }) => {
+      if (!reviews || !main) recordDocumentSave(capture.context, { file: capture.file.id, revision: capture.afterRevision });
       if (!isOwnSecretaryConversationCall(capture.context)) return;
-      const held = holds ? await holds(capture.context, capture.file.id).catch(() => false) : false;
-      if (held) return;
+      // An unmerged draft must never be recorded in the main document's undo history.
+      const receipt = savedDocument(capture.context, capture.file.id);
+      if (receipt ? receipt.worktree : holds && await holds(capture.context, capture.file.id).catch(() => true)) return;
       if (main) {
         await documents.onExternalEdit?.(callerOf(capture.context), capture.file.id, capture.afterRevision).catch(() => undefined);
       }
@@ -371,7 +376,17 @@ export const office: ServerModule = {
     const changed = async (context: ExecutionContext, capability: string, file: WorkspaceFile, revision: number | undefined) => {
       if (revision !== undefined) await events?.publish(context, officeEvents.changed.type, { id: file.id, kind: file.kind, capability, revision }, { subject: file.id });
     };
+    const renderer = coverClient(config.coversUrl);
     const kit: ToolKit = {
+      // Review the committed file outside the editor turn. A renderer outage
+      // cannot turn a successful write into a duplicate retry.
+      async inspect(context, id, kind, page) {
+        if (!config.coversUrl || !renderer.inspect) return { status: "unavailable" };
+        try {
+          const { snapshot } = await (collaboration ?? documents).read(callerOf(context), id);
+          return await renderer.inspect(kind, snapshot, page);
+        } catch { return { status: "unavailable" }; }
+      },
       fileOf,
       read: async (context, file, kind, work, expectedRevision) => (await onUnit(context, file, kind, undefined, work, undefined, expectedRevision)).result,
       async change(context, capability, file, kind, work, expectedRevision) {
@@ -399,10 +414,10 @@ export const office: ServerModule = {
     }
 
     const capabilities: Capability[] = [
-      capability<{ kind: OfficeKind; name: string; folder?: string; rows?: unknown[][]; text?: string; slides?: NewSlide[] }>({
+      capability<{ kind: OfficeKind; name: string; folder?: string; rows?: unknown[][]; decimalPlaces?: number; text?: string; slides?: NewSlide[] }>({
         ...command, id: "office.document.create", idempotent: false,
         acts: [{ act: "create", resource: "drive.file", undo: "drive.file.trash" }],
-        description: "Makes a new file for one of the editors: a spreadsheet (sheet), a paged document (doc), a pageless smart doc (smartdoc), a presentation (slide), a smart table (base) or a whiteboard (board). A sheet can start with rows of cells. A smart doc can start with Markdown: headings, lists, tables, links, quotes and code. A doc can start with text, a paragraph per line, where a line that starts with # is a heading. A presentation can start with titled slides, body text and speaker notes. Answers with the new file's entry.",
+        description: "Makes a new file for one of the editors: a spreadsheet (sheet), a paged document (doc), a pageless smart doc (smartdoc), a presentation (slide), a smart table (base) or a whiteboard (board). A sheet can start with rows of cells. Both doc (Traditional, physical pages) and smartdoc (Modern, pageless) accept editable Markdown with headings, lists, tables, links, quotes and code. A presentation can start with titled slides, body text and speaker notes. Answers with the new file's entry.",
         input: {
           type: "object", required: ["kind", "name"],
           properties: {
@@ -410,14 +425,16 @@ export const office: ServerModule = {
             name: { type: "string", description: "The file's name." },
             folder: { type: "string", description: "The id of the folder or shared drive to make it in. Left out, it is made at the top." },
             rows: { ...rowsOfCells, description: "For a sheet: its first rows, top to bottom, each a list of cells from column A. A cell is text, a number, true or false, or null for empty. Text that starts with = is a formula." },
-            text: { type: "string", description: "For a smart doc: Markdown. For a doc: paragraphs, one per line." },
+            decimalPlaces: { type: "integer", minimum: 0, maximum: 10, description: "For sheet rows only. Show numeric cells and formula results with this many decimal places. Does not round stored values." },
+            text: { type: "string", description: "Complete Markdown for doc or smartdoc. Separate paragraphs with blank lines. Only smartdoc supports column groups." },
             slides: newSlides,
           },
         },
         output: fileEntrySchema,
-      }, async ({ kind, name, folder, rows, text, slides }, context) => {
+      }, async ({ kind, name, folder, rows, decimalPlaces, text, slides }, context) => {
         const title = present(name)?.trim();
         if (!title) throw new WorkspaceError("invalid_input", "A name is needed.");
+        if (decimalPlaces !== undefined && !rows?.length) throw new WorkspaceError("invalid_input", "A decimal format needs sheet rows.");
         if (rows !== undefined && kind !== "sheet") throw new WorkspaceError("invalid_input", "Only a sheet starts with rows.");
         if (text !== undefined && kind !== "doc" && kind !== "smartdoc") throw new WorkspaceError("invalid_input", "Only a doc or a smart doc starts with text.");
         if (slides !== undefined && kind !== "slide") throw new WorkspaceError("invalid_input", "Only a presentation starts with slides.");
@@ -430,7 +447,7 @@ export const office: ServerModule = {
           if (!branded) return documents.create(owner, file, undefined, (entry) => savedResult(entry.id, entry));
           return documents.create(owner, file, { snapshot: branded, preview: branding.headerText ?? "" }, (entry) => savedResult(entry.id, entry));
         }
-        const content = await initialContent(license, file, { rows, text, slides, brief: Boolean(context.actor.agent && !branding.enabled) });
+        const content = await initialContent(license, file, { rows, decimalPlaces, text, slides, brief: Boolean(context.actor.agent && !branding.enabled) });
         const snapshot = branding.enabled
           ? (kind === "doc" || kind === "smartdoc"
             ? applyBrandingToDocSnapshot(content.snapshot as IDocumentData, branding, kind === "smartdoc")
@@ -505,15 +522,18 @@ export const office: ServerModule = {
         output: { type: "object", properties: { sheets: sheetView.properties.sheets }, required: ["sheets"] },
       }, ({ id: given, sheet: name, change, at, count, name: title }, context) => inWorkbook(context, given, "office.sheet.reshape",
         (api, workbook) => reshape(api, workbook, present(name), change, { at, count, name: present(title) }))),
-      capability<{ id: string; range?: DocumentRange; summaryRevision?: number; expectedDigest?: string }>({
+      capability<{ id: string; range?: DocumentRange; summaryRevision?: number; expectedDigest?: string; includeStructure?: boolean }>({
         ...query, id: "office.doc.read",
         acts: [{ act: "read", resource: "drive.file", target: "id" }],
         description: "Reads a doc or smart doc. With an editor selection, returns only its plain text at the given revision. Without one, returns the whole document, a paragraph per line, headings starting with #, and lists and tables as lines. With summaryRevision, returns the main body at that revision, excluding the previously accepted inline summary.",
         input: { type: "object", required: ["id"], properties: { id, range: documentRange, summaryRevision,
+          includeStructure: { type: "boolean", description: "Prefix a whole document read with revision, layout and native table, column group, list and checkbox counts." },
           expectedDigest: { type: "string", description: "Require the whole document's displayed UTF-8 text to match this reviewed SHA-256 digest." } } },
         output: { type: "string" },
-      }, async ({ id: given, range, summaryRevision, expectedDigest }, context) => {
+      }, async ({ id: given, range, summaryRevision, expectedDigest, includeStructure }, context) => {
         const file = await fileOf(context, given, "doc", "smartdoc");
+        if (includeStructure && (range || summaryRevision !== undefined || expectedDigest !== undefined))
+          throw new ToolInputError("Structure is available only on a whole document read without a digest.");
         if (expectedDigest !== undefined && (range || summaryRevision !== undefined || !/^[a-f0-9]{64}$/.test(expectedDigest)))
           throw new ToolInputError("Use the reviewed version link for the whole report from Tasks or Share a report.");
         const { snapshot, revision } = await (collaboration ?? documents).read(callerOf(context), file.id);
@@ -532,12 +552,13 @@ export const office: ServerModule = {
         const body = text || (file.savedAt === undefined ? `${file.name} is empty: nothing has been written in it yet.` : `${file.name} is empty.`);
         if (expectedDigest !== undefined && contentDigest(body) !== expectedDigest)
           throw new WorkspaceError("precondition_failed", "The report has changed since it was reviewed. Ask its owner to review the new text and share a new version link.");
+        if (includeStructure) return JSON.stringify(documentStructure(snapshot as IDocumentData | undefined, revision, file.kind)) + "\n" + body;
         return body;
       }),
       capability<{ id: string; text: string; mode?: "append" | "replace" | "selection" | "summary"; range?: DocumentRange; summaryRevision?: number; beforeParagraph?: string }>({
         ...command, id: "office.doc.write", idempotent: false,
         acts: [{ act: "edit", resource: "drive.file", target: "id" }],
-        description: "Writes text into a doc or a smart doc. mode \"append\" adds paragraphs at the end, one per line, where a line that starts with # is a heading. mode \"replace\" puts the text in place of everything in the document: for a smart doc the text is Markdown (headings, lists, tables, links, quotes, code), for a doc it is paragraphs as in append. With an editor range, rewrites only that passage at its saved revision and returns only the replacement. With summary mode and summaryRevision, insert or refresh one reviewed native summary paragraph. beforeParagraph selects the insertion point. Other modes answer with the whole document text.",
+        description: "Writes text into a doc or a smart doc. mode \"append\" adds paragraphs at the end, one per line, where a line that starts with # is a heading. mode \"replace\" puts the text in place of everything in the document: use Markdown for both doc and smartdoc. Preserve the existing document flavor. With an editor range, rewrites only that passage at its saved revision and returns only the replacement. With summary mode and summaryRevision, insert or refresh one reviewed native summary paragraph. beforeParagraph selects the insertion point. Other modes answer with the whole document text.",
         input: {
           type: "object", required: ["id", "text"],
           properties: { id, text: { type: "string", description: "The text to write." }, mode: { type: "string", enum: ["append", "replace", "selection", "summary"], description: "Defaults to selection with a range, otherwise append." }, range: documentRange, summaryRevision, beforeParagraph: { type: "string", minLength: 1 } },
@@ -577,7 +598,7 @@ export const office: ServerModule = {
             if (mode !== "replace") return appendText(document, written);
             // The new content is made beside the document, then put in its place as one edit.
             const scratch = `${file.id}-${randomUUID()}`;
-            const made = isModern(before) ? await newSmartDocument(api, scratch, file.name, written) : newDocument(api, scratch, file.name, written);
+            const made = await documentFromMarkdown(api, scratch, file.name, written, isModern(before), before as IDocumentData);
             const next = made.save();
             await replaceContent(api, document, next);
           });
@@ -605,7 +626,7 @@ export const office: ServerModule = {
           const modern = before === undefined ? file.kind === "smartdoc" : isModern(before);
           let document;
           if (mode === "replace") {
-            document = modern ? await newSmartDocument(api, file.id, file.name, written) : newDocument(api, file.id, file.name, written);
+            document = await documentFromMarkdown(api, file.id, file.name, written, modern, before as IDocumentData | undefined);
           } else {
             document = before !== undefined ? openDocument(api, file.id, file.name, before)
               : modern ? emptySmartDocument(api, file.id, file.name) : newDocument(api, file.id, file.name, undefined);
@@ -868,7 +889,7 @@ export const office: ServerModule = {
     const sites = () => services.find(SITE_TEMPLATES);
     const coverStore = createCoverStore(services.find(BLOB_STORAGE)?.area("template-covers"));
     const covers = repository && tasks && config.coversUrl ? templateCovers({
-      repository, tasks, sites, renderer: coverClient(config.coversUrl),
+      repository, tasks, sites, renderer,
       store: coverStore,
       get serverLicense() { return services.find(EDITOR_SNAPSHOTS) ? undefined : config.serverLicense; },
     }) : undefined;
@@ -897,7 +918,7 @@ export const office: ServerModule = {
     }
     return {
       // Protected parts need no headless editor: they read and submit through collaboration, outside the queue.
-      capabilities: [...queued, ...partTools(partOptions), ...generated, ...own, ...commenting, ...review, ...samples, ...meetingDocuments, ...preferences, ...branding, ...templates, ...snapshots],
+      capabilities: [...queued, cliGuide, ...partTools(partOptions), ...generated, ...own, ...commenting, ...review, ...samples, ...meetingDocuments, ...preferences, ...branding, ...templates, ...snapshots],
       close: async () => {
         if (staleTimer) clearInterval(staleTimer);
         if (coverSweep) clearInterval(coverSweep);

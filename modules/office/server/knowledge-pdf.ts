@@ -2,7 +2,7 @@ import { createPdfEditorEditedDocumentJsonExport, createPdfEditorSession, create
 import type { AddPassage } from "./knowledge.ts";
 
 /** Use the same edited document and selectable native text targets as the editor. Images carry no text here. */
-export function indexPdf(unit: IPdfUnitData, add: AddPassage) {
+export function indexPdf(unit: IPdfUnitData, add: AddPassage, done?: () => boolean) {
   const pageCount = unit.documentShell?.pageDirectory.length ?? unit.document?.pages?.length ?? 0;
   const ocrPages: number[] = [];
   if (!unit.document?.pages?.length || !unit.editState) return { pageCount, ocrPages };
@@ -18,6 +18,7 @@ export function indexPdf(unit: IPdfUnitData, add: AddPassage) {
   // Even a hidden redaction in the original artifact makes that entire artifact ineligible for external OCR.
   const redacted = Object.values(unit.document.objects).some(isRedaction) || Object.values(document.objects).some(isRedaction);
   for (const [index, page] of document.pages.entries()) {
+    if (done?.()) break;
     const visible = page.layers.filter(layer => layer.visible !== false && layer.opacity !== 0)
       .flatMap(layer => layer.objectIds.map(id => document.objects[id])).filter(object => object && object.visible !== false && !object.deleted);
     // An applied or pending redaction can cover only part of a native operator. Its underlying words are never searchable.

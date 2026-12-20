@@ -4,6 +4,20 @@ The editors built on Univer, the headless Univer on the server, collaboration, a
 
 Technical design: [DESIGN.md](DESIGN.md). Implementation plan: [PLAN.md](PLAN.md).
 
+## Agent authoring
+
+The agent reads [pinned Univer CLI skills](cli-guides/README.md) through `office.skill.read`. Select `unit` and optionally a linked `resource`. Search with a literal `query`, then send the same parameters with `offset` set to `next` until there is no next page. The initial excerpts only select the applicable unit and reference.
+
+Both document layouts accept Markdown for `office.document.create` and full `office.doc.write` replacement. Use `smartdoc` for Modern, pageless content and `doc` for Traditional, Word-compatible pages. The SDK compiler targets a Modern document. For physical pages the server compiles in an isolated unit, transfers editable content into the paged model and fits tables to the printable width. Modern column groups require a smart doc. This workflow does not run Typst. Plain append and revision-bound selection edits retain their existing contracts.
+
+Read the saved document with `office.doc.read` and `includeStructure: true` for a first line of JSON containing the revision, layout, paragraph, table, column group, list and checkbox counts. The remaining lines are the normal text readback. This option applies only to whole-document reads without a digest. It does not replace a visual review.
+
+Use `office.slide.compile` for a single, self-contained SVG. Page numbers start at 1. Replacement preserves the slide ID and notes unless new notes are supplied. The compiler produces editable elements. Unsupported operations and external assets fail before publication. For diagrams `office.board.add` accepts native tables, mind maps and bound connectors. Mark return paths with `feedback`. Explicit coordinates preserve the authored layout. The editor applies ready graph plans and retains the folded layout for wide graphs.
+
+When configured, the cover service checks the saved page after compilation or board insertion. The review includes measured text collisions and clipping for Slides or native board layout diagnostics. A missing renderer reports `unavailable`. These checks do not replace inspecting screenshots. CLI shell execution, local worktrees, external asset paths and multi-unit containers have no implicit permissions in Workspace.
+
+With `features.worktree.enabled`, the document review policy and the caller's pending-change settings determine where each agent edit lands. A personal edit can still save directly. When review is required and worktrees are unavailable, the edit is refused. Use the returned save destination for subsequent checks. A queued edit cannot switch between the published document and a draft, or between different drafts, even if their revision numbers coincide. Draft covers require current access to the draft and permission to preview and export the file. They never use the published cover cache.
+
 **Compare versions** opens two read-only panes in Projects and in the merge preview for agent edits. Select a change in the tree to locate it in the document, smart document, spreadsheet, presentation, whiteboard or smart table. Sheets starts with content. **Formatting** inspects style changes, **Show formulas** displays formula text and **Formula changes only** filters the tree and highlights.
 
 On a submitted draft, reviewers can **Confirm merge**, **Ask for changes** with a note or **Reject** and confirm discard, subject to their existing permissions. Closing comparison leaves the draft unchanged. Saved versions and direct edits have no draft actions.

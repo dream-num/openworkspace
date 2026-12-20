@@ -87,6 +87,23 @@ export function serveCovers(options: { pageRoot: string; license?: string; pictu
       return reply.code(isContentError(error) ? 422 : 503).send({ message: "The PDF cover could not be drawn." });
     } finally { pending--; }
   });
+  for (const unit of ["board", "slide"] as const) {
+    app.post<{ Body: { snapshot: Record<string, unknown>; page: number } }>("/" + coverServiceRoutes.inspect(unit), {
+      schema: { body: { type: "object", required: ["snapshot", "page"], properties: {
+        snapshot: { type: "object", required: ["id"], properties: { id: { type: "string", minLength: 1 } } },
+        page: { type: "integer", minimum: 1 },
+      } } },
+    }, async (request, reply) => {
+      if (pending >= 2) return reply.code(429).header("retry-after", "1").send({ message: "The renderer is busy." });
+      pending++;
+      try {
+        const review = await renderer.inspect(unit, request.body.snapshot, request.body.page);
+        return reply.header("cache-control", "no-store").send(review);
+      } catch (error) {
+        return reply.code(isContentError(error) ? 422 : 503).send({ message: "The layout could not be inspected." });
+      } finally { pending--; }
+    });
+  }
   for (const unit of printableUnits) {
     app.post<{ Body: Record<string, unknown> }>("/" + coverServiceRoutes.printPdf(unit), {
       schema: { body: { type: "object", required: ["id"], properties: { id: { type: "string", minLength: 1 } } } },

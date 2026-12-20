@@ -10,6 +10,8 @@ metadata:
 
 Open Workspace {{version}}. A spreadsheet is a file of kind `sheet`; find it with `capability:drive.file.list` and use its id.
 
+Use `capability:office.skill.read` with unit `sheet` to follow the installed Univer CLI workflow. Search with one literal English term or open a linked reference such as `references/charts.md`. Use `offset` to continue from `next`.
+
 ## Read first
 
 - `capability:office.sheet.read` with only the `id` answers with the workbook's sheets (each with how far its content reaches), the first sheet's content, and its formulas by cell. Read it before you write: it tells you the sheet names there are.
