@@ -586,6 +586,7 @@ export default {
   "drive.preview.editOptions": "More editing apps",
   "drive.preview.loadingOffice": "Loading read-only preview of {name}…",
   "drive.preview.officeUnavailable": "Online preview is unavailable for this file right now.",
+  "drive.preview.restricted": "Previewing this file requires permission to download the original.",
   "drive.preview.retry": "Try again",
   "drive.preview.openOriginal": "Preview original (read-only)",
   "drive.preview.editAsCopy": "Edit in {app} (create copy)",

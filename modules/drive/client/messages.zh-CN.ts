@@ -594,6 +594,7 @@ export default {
   "drive.preview.editOptions": "更多编辑应用",
   "drive.preview.loadingOffice": "正在加载 {name} 的只读预览…",
   "drive.preview.officeUnavailable": "暂时无法在线预览此文件。",
+  "drive.preview.restricted": "预览此文件需要下载原件的权限。",
   "drive.preview.retry": "重试",
   "drive.preview.openOriginal": "预览原件（只读）",
   "drive.preview.editAsCopy": "在 {app} 中编辑（创建副本）",

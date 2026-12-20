@@ -395,6 +395,7 @@ export default {
   "office.admin.docMgmt.templateTitlePlaceholder": "e.g. Quarterly Business Review",
   "office.admin.docMgmt.templateKind": "Document kind",
   "office.admin.docMgmt.templateCategory": "Category",
+  "office.admin.docMgmt.defaultCategory": "General",
   "office.admin.docMgmt.templateDescription": "Description",
   "office.admin.docMgmt.templateSourceFile": "Source Drive file ID (optional)",
   "office.admin.docMgmt.templateSourcePlaceholder": "Leave empty to build from starter content below",

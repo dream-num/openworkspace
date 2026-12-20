@@ -623,6 +623,7 @@ export default {
   "office.admin.docMgmt.templateTitlePlaceholder": "例如：季度业务回顾",
   "office.admin.docMgmt.templateKind": "文档类型",
   "office.admin.docMgmt.templateCategory": "分类",
+  "office.admin.docMgmt.defaultCategory": "通用",
   "office.admin.docMgmt.templateDescription": "说明",
   "office.admin.docMgmt.templateSourceFile": "来源云端硬盘文件 ID（可选）",
   "office.admin.docMgmt.templateSourcePlaceholder": "留空则按下方初始内容生成模板",
