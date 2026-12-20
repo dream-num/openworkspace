@@ -1,4 +1,10 @@
 export default {
+  "approvals.route.departments": "{step} needs eligible reviewers from at least two departments. Check each department head and any overlapping assignments.",
+  "approvals.error.awayConflict": "The selected delegate is away during these dates. Choose another person.",
+  "approvals.error.coverScope": "Choose a published template for delegation.",
+  "approvals.error.existingCover": "An existing delegation is scheduled. Review it in the Approval Center before arranging new cover.",
+  "approvals.route.awayConflict": "The delegate is also away. The original reviewer ({step}) was retained.",
+  "approvals.progress.upcoming": "Upcoming review",
   "approvals.attention.needed": "Approval needed: {title} ({step})",
   "approvals.attention.todo": "Approve: {title}",
   "approvals.attention.open": "Open the approval",
@@ -29,6 +35,7 @@ export default {
   "approvals.error.limit": "Agent delegation cap is invalid.",
   "approvals.error.amount": "Request monetary amount is negative or invalid and cannot be approved by an agent.",
   "approvals.error.self": "Nobody can approve or decline their own approval request.",
+  "approvals.error.assignmentChanged": "The approval step changed. Refresh the request and review it again.",
   "approvals.error.inactive": "There is no active approval step awaiting a decision.",
   "approvals.error.assigned": "You are not an assigned approver on the current active step.",
   "approvals.error.decided": "You have already recorded an approval on this step.",

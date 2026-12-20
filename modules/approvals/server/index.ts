@@ -1,4 +1,5 @@
 import {
+  type ApprovalCover,
   APPROVAL_DELEGATE_RESOURCE,
   APPROVAL_REQUEST_RESOURCE,
   APPROVAL_TEMPLATE_RESOURCE,
@@ -283,10 +284,12 @@ export const approvals: ServerModule = {
     services.provide(AWAY_DELEGATE_PORT, {
       async getActiveDelegate(workspace, userId, at) {
         const away = await repository.getAwayDelegate(workspace, userId);
-        if (!away || !away.active || !away.delegateUserId || away.delegateUserId === userId) return undefined;
+        if (!away || away.templateIds || !away.active || !away.delegateUserId || away.delegateUserId === userId) return undefined;
         const inWindow = (away.startsAt === undefined || at >= away.startsAt) && (away.endsAt === undefined || at <= away.endsAt);
         if (!inWindow) return undefined;
-        return { delegateUserId: away.delegateUserId, ...(away.reason ? { reason: away.reason } : {}) };
+        const next = await repository.getAwayDelegate(workspace, away.delegateUserId);
+        if (next?.active && next.startsAt <= at && next.endsAt >= at) return undefined;
+        return { delegateUserId: away.delegateUserId, startsAt: away.startsAt, updatedAt: away.updatedAt, transferPending: away.transferPending, ...(away.reason ? { reason: away.reason } : {}) };
       },
     });
 
@@ -480,6 +483,7 @@ export const approvals: ServerModule = {
       cap<{
         templateId: string;
         title?: string;
+        leaveCover?: ApprovalCover;
         formValues: Record<string, unknown>;
         attachments?: { fileId: string; name?: string; versionNumber?: number }[];
         relatedRequestIds?: string[];
@@ -502,6 +506,14 @@ export const approvals: ServerModule = {
             properties: {
               templateId: { ...idProp, description: "Published approval template id." },
               title: { type: "string", maxLength: 300, description: "Optional custom request title." },
+              leaveCover: {
+                type: "object", additionalProperties: false, required: ["delegateUserId"],
+                properties: {
+                  delegateUserId: { type: "string", minLength: 1 },
+                  templateIds: { type: "array", items: { type: "string" }, minItems: 1, uniqueItems: true },
+                  transferPending: { type: "boolean" },
+                },
+              },
               formValues: { type: "object", additionalProperties: true, description: "Form values matching the template schema; line item totals are recomputed on the server." },
               relatedRequestIds: { type: "array", items: idProp, maxItems: 200, description: "Links to existing approval requests readable by the submitter." },
               attachments: { type: "array", items: attachmentSchema, description: "Optional Drive file attachments." },
@@ -571,6 +583,7 @@ export const approvals: ServerModule = {
       cap<{
         id: string;
         title?: string;
+        leaveCover?: ApprovalCover;
         formValues: Record<string, unknown>;
         attachments?: { fileId: string; name?: string; versionNumber?: number }[];
         relatedRequestIds?: string[];
@@ -593,6 +606,14 @@ export const approvals: ServerModule = {
             properties: {
               id: { ...idProp, description: "Returned approval request id." },
               title: { type: "string", maxLength: 300, description: "Optional updated title." },
+              leaveCover: {
+                type: "object", additionalProperties: false, required: ["delegateUserId"],
+                properties: {
+                  delegateUserId: { type: "string", minLength: 1 },
+                  templateIds: { type: "array", items: { type: "string" }, minItems: 1, uniqueItems: true },
+                  transferPending: { type: "boolean" },
+                },
+              },
               formValues: { type: "object", additionalProperties: true, description: "Revised form values." },
               relatedRequestIds: { type: "array", items: idProp, maxItems: 200, description: "Links to existing approval requests readable by the submitter." },
               attachments: { type: "array", items: attachmentSchema, description: "Optional updated file attachments." },
@@ -753,7 +774,7 @@ export const approvals: ServerModule = {
           requires: { scopes: ["read"] },
           channels: [...allChannels],
           acts: [{ act: "read", resource: APPROVAL_TEMPLATE_RESOURCE }],
-          description: "Returns the 5 built-in Discover starter approval templates (Expense claim, Leave request, Business trip, Purchase request with DoA, and Contract review) ready for instant publishing or customization.",
+          description: "Returns single-step and advanced approval templates ready for publishing or customization.",
           input: { type: "object", additionalProperties: false, properties: {} },
           output: {
             type: "object",
@@ -1103,7 +1124,7 @@ export const approvals: ServerModule = {
         requireHumanMember,
       ),
 
-      cap<{ delegateUserId?: string | null; startsAt?: number; endsAt?: number; reason?: string; active?: boolean }>(
+      cap<{ templateIds?: string[]; transferPending?: boolean; delegateUserId?: string | null; startsAt?: number; endsAt?: number; reason?: string; active?: boolean }>(
         {
           ...base,
           id: "approvals.delegate.set",
@@ -1119,6 +1140,8 @@ export const approvals: ServerModule = {
             type: "object",
             additionalProperties: false,
             properties: {
+              templateIds: { type: "array", items: { type: "string" }, minItems: 1, uniqueItems: true },
+              transferPending: { type: "boolean" },
               delegateUserId: { type: ["string", "null"], description: "Active organization member user id to act on your behalf while away, or null to clear." },
               startsAt: { type: "integer", minimum: 0, description: "Delegation start timestamp in milliseconds." },
               endsAt: { type: "integer", minimum: 0, description: "Delegation end timestamp in milliseconds." },

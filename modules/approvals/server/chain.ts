@@ -20,7 +20,7 @@ import {
 import type { CalendarOooPort } from "@open-workspace/server-core/approvals";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { OrganizationRolesPort } from "@open-workspace/server-core/org-roles";
-import type { ApprovalsRepository, StoredApprovalTemplate, StoredApprovalTemplateVersion } from "./repository.ts";
+import type { ApprovalsRepository, StoredApprovalAwayDelegate, StoredApprovalTemplate, StoredApprovalTemplateVersion } from "./repository.ts";
 
 /*
  * Approval chain resolution engine (BP55 Step 2; Part B.3 & B.3a):
@@ -134,6 +134,18 @@ interface RawExpandedStep {
   target: ApprovalTargetSpec;
   candidates: CandidateApprover[];
   notes: string[];
+}
+
+// Resolve the same window at preview, handoff, and before acting on an assigned task.
+export async function coverApplies(
+  away: StoredApprovalAwayDelegate, templateId: string, at: number, calendar?: CalendarOooPort,
+) {
+  if (!away.active || !away.delegateUserId || away.delegateUserId === away.userId || at > away.endsAt) return false;
+  if (away.templateIds && !away.templateIds.includes(templateId)) return false;
+  if (at >= away.startsAt) return true;
+  if (away.leaveRequestId || !calendar) return false;
+  const status = await calendar.isOutOfOffice(away.workspaceId, away.userId, at).catch(() => ({ outOfOffice: false }));
+  return status.outOfOffice;
 }
 
 export async function resolveApprovalChain(
@@ -325,6 +337,20 @@ export async function resolveApprovalChain(
       rawSteps.push({
         stepSpecId: spec.id, baseStepSpecId: spec.id, label: spec.label, mode: spec.mode, target,
         candidates: heads.map(userId => ({ userId })), notes: [],
+      });
+    } else if (target.kind === "department_heads") {
+      const ids = Array.isArray(target.departmentIds) ? [...new Set(target.departmentIds)] : [];
+      const heads = new Set<string>();
+      let missing = ids.length < 2;
+      for (const id of ids) {
+        const eligible = (await activeNonGuest(await deptHeadsOf(id))).filter(uid => uid !== requesterId);
+        if (!eligible.length) missing = true;
+        for (const uid of eligible) heads.add(uid);
+      }
+      if (missing || heads.size < 2) blockingErrors.push(t("approvals.route.departments", { step: spec.label }));
+      rawSteps.push({
+        stepSpecId: spec.id, baseStepSpecId: spec.id, label: spec.label, mode: spec.mode, target,
+        candidates: Array.from(heads, userId => ({ userId })), notes: [],
       });
     } else if (target.kind === "department_head") {
       const targetDeptId = target.departmentId ?? primaryDeptId;
@@ -736,17 +762,16 @@ export async function resolveApprovalChain(
   const resolveAwayDelegate = async (candidate: CandidateApprover, notes: string[]): Promise<CandidateApprover> => {
     if (!rules.specialCases.awayDelegate.enabled) return candidate;
     const away = await repository.getAwayDelegate(workspaceId, candidate.userId);
-    if (!away || !away.active || !away.delegateUserId || away.delegateUserId === candidate.userId) return candidate;
-    const inWindow = now >= away.startsAt && now <= away.endsAt;
-    let calendarAway = false;
-    if (!inWindow && rules.specialCases.awayDelegate.checkCalendarOoo && calendarOoo) {
-      const ooo = await calendarOoo.isOutOfOffice(workspaceId, candidate.userId, now).catch(() => ({ outOfOffice: false }));
-      calendarAway = ooo.outOfOffice;
-    }
-    if (!inWindow && !calendarAway) return candidate;
+    const calendar = rules.specialCases.awayDelegate.checkCalendarOoo ? calendarOoo : undefined;
+    if (!away || !await coverApplies(away, rules.templateId, now, calendar)) return candidate;
     // Never delegate to the requester (submitter can never approve own request!).
     if (away.delegateUserId === requesterId) {
       warnings.push(t("approvals.route.away", { user: candidate.userId }));
+      return candidate;
+    }
+    const substitute = await repository.getAwayDelegate(workspaceId, away.delegateUserId);
+    if (substitute?.active && substitute.startsAt <= now && now <= substitute.endsAt) {
+      warnings.push(t("approvals.route.awayConflict", { step: candidate.userId }));
       return candidate;
     }
     const valid = await activeNonGuest([away.delegateUserId]);
@@ -896,6 +921,9 @@ export async function resolveApprovalChain(
       }
     }
     candidates = afterSod;
+    if (raw.target.kind === "department_heads" && raw.mode === "all" && candidates.length < raw.candidates.length) {
+      blockingErrors.push(t("approvals.route.departments", { step: raw.label }));
+    }
 
     // Special Case 3: No approver found
     let skippedReason: string | undefined;

@@ -190,11 +190,11 @@ for (const engine of ["sqlite", "postgres"] as const) {
       engDeptId, finDeptId, finRoleId,
     } = fx;
 
-    // 1. Discover starters (all 5 built-in templates)
+    // 1. Discover starters (simple and advanced templates)
     const { starters } = await ok<{ starters: { slug: string }[] }>("approvals.template.starters", {}, grace.headers);
     assert.deepEqual(
       starters.map((s) => s.slug).sort(),
-      ["business-trip", "contract-review", "expense-claim", "leave-request", "purchase-request"],
+      ["business-trip", "contract-review", "expense-claim", "leave-request", "purchase-request", "simple-expenses", "simple-leave", "simple-memo", "simple-purchase"],
     );
 
     // 2. Publish Expense Claim template (>10,000 routes Manager -> Finance Head role!)
@@ -1835,5 +1835,102 @@ for (const engine of ["sqlite", "postgres"] as const) {
         `Expected Flows run step history to record completion of step ${expectedId}`,
       );
     }
+  });
+}
+
+for (const engine of ["sqlite", "postgres"] as const) {
+  test(`${engine}: future reviewers, scoped leave, transfer, recall and Drive attribution`, async t => {
+    const { server, ok, capability, ada, adaId, grace, linus, carol, bob, eve } = await setup(t, engine);
+    const preset = approvalStarterTemplates.find(item => item.slug === "simple-leave")!;
+    const tpl = await ok<ApprovalTemplateView>("approvals.template.create", {
+      name: preset.name, slug: preset.slug, formSchema: preset.formSchema, publish: true, chainSpec: preset.chainSpec,
+    }, ada);
+    const memo = await ok<ApprovalTemplateView>("approvals.template.create", {
+      name: "Team memo", formSchema: { fields: [{ id: "reason", type: "paragraph", label: "Proposal" }] },
+      chainSpec: { showUpcomingProgress: true, nodes: [
+        { id: "lead", kind: "step", label: "Lead", mode: "any_one", target: { kind: "manager" } },
+        { id: "director", kind: "step", label: "Director", mode: "any_one", target: { kind: "users", userIds: [bob.id] } },
+      ] }, publish: true,
+    }, ada);
+    const reason = "Confidential project plan";
+    const request = await ok<ApprovalRequestDetail>("approvals.request.create", {
+      templateId: memo.id, title: reason, formValues: { reason },
+    }, grace.headers);
+    const id = request.id;
+    const upcoming = await ok<{ items: ApprovalHubItem[] }>("approvals.hub.list", { view: "all" }, bob.headers);
+    const summary = upcoming.items.find(item => item.id === id)!;
+    assert.deepEqual(summary.progressOnly, { current: 1, total: 2, approved: 0, required: 1 });
+    assert.ok(!summary.canDecide && !JSON.stringify(summary).includes(reason));
+    assert.equal((await capability("approvals.request.get", { id }, bob.headers)).status, 404);
+    const startDate = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+    const endDate = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+    const apply = {
+      templateId: tpl.id, formValues: { startDate, endDate },
+      leaveCover: { delegateUserId: eve.id, templateIds: [memo.id], transferPending: true },
+    };
+    assert.ok((await capability("approvals.request.create", {
+      ...apply, formValues: { startDate: endDate, endDate: startDate },
+    }, linus.headers)).status >= 400);
+    assert.ok((await capability("approvals.request.create", {
+      ...apply, leaveCover: { delegateUserId: linus.id },
+    }, linus.headers)).status >= 400);
+    const leave = await ok<ApprovalRequestDetail>("approvals.request.create", apply, linus.headers);
+    assert.equal(leave.steps[0].assignedUsers[0].userId, carol.id);
+    assert.equal((await ok<{ delegate: unknown }>("approvals.delegate.get", {}, linus.headers)).delegate, null);
+    await ok("approvals.request.decide", { id: leave.id, decision: "approved" }, carol.headers);
+    const configured = await ok<{ delegate: { leaveRequestId: string; templateIds: string[] } }>("approvals.delegate.get", {}, linus.headers);
+    assert.deepEqual(configured.delegate.templateIds, [memo.id]);
+    assert.equal(configured.delegate.leaveRequestId, leave.id);
+    const delegated = await ok<ApprovalRequestDetail>("approvals.request.get", { id }, eve.headers);
+    assert.equal(delegated.steps[0].assignedUsers[0].onBehalfOfUserId, linus.id);
+    assert.equal(delegated.canDecide, true);
+    assert.equal((await ok<ApprovalRequestDetail>("approvals.request.get", { id }, linus.headers)).canDecide, false);
+    const outside = await ok<ApprovalRequestDetail>("approvals.request.create", {
+      templateId: tpl.id, formValues: { startDate, endDate },
+    }, grace.headers);
+    assert.equal(outside.steps[0].assignedUsers[0].userId, linus.id);
+    assert.ok((await capability("approvals.delegate.set", {
+      delegateUserId: linus.id, startsAt: Date.now(), endsAt: Date.now() + 60000,
+    }, eve.headers)).status >= 400);
+    await ok("approvals.delegate.set", { active: false }, linus.headers);
+    assert.equal((await capability("approvals.request.get", { id }, eve.headers)).status, 404);
+    const moved = await ok<ApprovalRequestDetail>("approvals.request.decide", { id, decision: "approved" }, linus.headers);
+    assert.equal(moved.steps[1].assignedUsers[0].userId, bob.id);
+
+    const joint = await ok<ApprovalTemplateView>("approvals.template.create", {
+      name: "Joint review", formSchema: memo.formSchema, publish: true, chainSpec: { nodes: [
+        { id: "joint", kind: "step", label: "Joint", mode: "all", target: { kind: "users", userIds: [bob.id, linus.id] } },
+      ] },
+    }, ada);
+    const parallel = await ok<ApprovalRequestDetail>("approvals.request.create", {
+      templateId: joint.id, title: reason, formValues: { reason },
+    }, grace.headers);
+    await Promise.all([bob, linus].map(user => ok("approvals.request.decide", {
+      id: parallel.id, decision: "approved",
+    }, user.headers)));
+    const signed = await ok<ApprovalRequestDetail>("approvals.request.get", { id: parallel.id }, grace.headers);
+    assert.equal(signed.status, "approved");
+    assert.deepEqual(signed.steps[0].decisions.map(d => d.userId).sort(), [linus.id, bob.id].sort());
+
+    const created = await server.call("POST", "/workspace-api/files", { name: "Annual plan", kind: "doc", parentId: null }, ada);
+    assert.equal(created.status, 201);
+    const fileId = (created.body as { id: string }).id;
+    for (const who of [linus, eve]) {
+      await ok("drive.access.grant", { id: fileId, subject: { kind: "user", id: who.id }, role: "viewer" }, ada);
+    }
+    const file = await ok<{ id: string; requestId: string }>("drive.approval.request", { fileId, approvers: [{ kind: "user", userId: linus.id }] }, ada);
+    await ok("approvals.delegate.set", { delegateUserId: eve.id, transferPending: true }, linus.headers);
+    const inbox = await ok<{ items: ApprovalHubItem[] }>("approvals.hub.list", { view: "awaiting_me", kind: "file" }, eve.headers);
+    const forwarded = inbox.items.find(item => item.subjectRefId === file.id);
+    assert.ok(forwarded?.ap3RequestId);
+    assert.notEqual(forwarded.ap3RequestId, file.requestId);
+    assert.equal((await ok<{ mayDecide: boolean }>("workspace.request.get", { id: forwarded.ap3RequestId }, eve.headers)).mayDecide, true);
+    assert.equal((await capability("drive.approval.decide", { id: file.id, decision: "approved" }, linus.headers)).status, 403);
+    const result = await ok<{ requestedBy: string; steps: { memberDecisions: { userId: string; onBehalfOfUserId: string }[] }[] }>(
+      "drive.approval.decide", { id: file.id, decision: "approved" }, eve.headers,
+    );
+    assert.equal(result.requestedBy, adaId);
+    assert.equal(result.steps[0].memberDecisions[0].userId, eve.id);
+    assert.equal(result.steps[0].memberDecisions[0].onBehalfOfUserId, linus.id);
   });
 }

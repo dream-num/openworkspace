@@ -1,4 +1,10 @@
 export default {
+  "approvals.route.departments": "{step}需要至少两个部门的有效审批人。请检查部门负责人和重复的代理安排。",
+  "approvals.error.awayConflict": "所选代理人在此期间也将外出，请更换代理人。",
+  "approvals.error.coverScope": "请选择已发布的代理模板。",
+  "approvals.error.existingCover": "已有外出代理安排，请先在审批中心核对后再设置。",
+  "approvals.route.awayConflict": "代理人也在外出，仍由原审批人（{step}）处理。",
+  "approvals.progress.upcoming": "待流转至我的审批",
   "approvals.attention.needed": "待审批：{title}（{step}）",
   "approvals.attention.todo": "审批：{title}",
   "approvals.attention.open": "打开审批单",
@@ -29,6 +35,7 @@ export default {
   "approvals.error.limit": "智能体审批授权额度无效。",
   "approvals.error.amount": "申请金额为负数或无效，智能体无法审批。",
   "approvals.error.self": "不能通过或拒绝自己的申请。",
+  "approvals.error.assignmentChanged": "审批节点已变化，请刷新审批单后重新确认。",
   "approvals.error.inactive": "当前没有待处理的审批步骤。",
   "approvals.error.assigned": "你不是当前步骤的审批人。",
   "approvals.error.decided": "你已在此步骤作出审批决定。",

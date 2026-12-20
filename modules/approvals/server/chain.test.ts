@@ -561,6 +561,27 @@ test("all 6 special cases: no self-approval, duplicate auto-pass, no-approver fa
   assert.ok(sod.blockingErrors.length > 0, "stop_with_reason blocks when SoD leaves no eligible approver");
 });
 
+test("cross-department review requires distinct eligible heads and preserves both seats through delegation", async () => {
+  const people = ["requester", "legal", "operations", "deputy"].map(id => ({ id, name: id }));
+  const rules = makeRules({ nodes: [{
+    id: "review", kind: "step", mode: "all", label: "Joint review",
+    target: { kind: "department_heads", departmentIds: ["legal", "operations"] },
+  }] });
+  for (const operations of [[], ["requester"], ["legal"], ["departed"]]) {
+    const { deps } = makeFixture(people, { deptHeads: { legal: ["legal"], operations } });
+    const blocked = await resolveApprovalChain(deps, WORKSPACE, "requester", rules, { title: "Proposal" });
+    assert.ok(blocked.blockingErrors.length);
+  }
+  const { deps, repository } = makeFixture(people, { deptHeads: { legal: ["legal"], operations: ["operations"] } });
+  const route = () => resolveApprovalChain(deps, WORKSPACE, "requester", rules, { title: "Proposal" });
+  const away = { workspaceId: WORKSPACE, userId: "legal", delegateUserId: "deputy", active: true,
+    startsAt: 1_699_000_000_000, endsAt: 1_701_000_000_000, updatedAt: 1_699_000_000_000 };
+  await repository.putAwayDelegate(away);
+  assert.deepEqual((await route()).steps[0].approvers.map(a => a.userId), ["deputy", "operations"]);
+  await repository.putAwayDelegate({ ...away, userId: "operations" });
+  assert.ok((await route()).blockingErrors.length);
+});
+
 test("organization signatories are independent of department heads and technical administrators", async () => {
   const people = [
     { id: "requester", name: "Applicant", managerId: "admin" }, { id: "business", name: "Signatory" },
