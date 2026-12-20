@@ -133,11 +133,10 @@ export const FEATURE_SUITES_CATALOG: readonly FeatureSuiteDefinition[] = [
     requires: [],
     requiresModel: true,
     name: "AI Operations & Datasets",
-    summary: "LLMOps, Learning dashboard, and BP54 TRL JSONL / Croissant decision-trace dataset exports. Automatically hidden when no AI model is configured.",
+    summary: "Manage model releases, evaluations and learning data. Automatically hidden when no AI model is configured.",
     includes: [
       "LLMOps configuration releases, sandboxes, and rollouts",
       "Learning dashboard, capture policies, and evaluations",
-      "BP54 TRL JSONL and Croissant decision-trace dataset exports",
     ],
   },
 ] as const;

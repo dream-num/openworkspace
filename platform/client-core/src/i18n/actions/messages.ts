@@ -1179,8 +1179,6 @@ export default {
   "workspace.capability.models.learning.dataset.delete": "Delete learning dataset",
   "workspace.capability.models.learning.dataset.list": "List learning datasets",
   "workspace.capability.models.learning.dataset.update": "Update learning dataset",
-  "workspace.capability.models.learning.datasets.decisionTraces.export": "Export decision trace dataset",
-  "workspace.capability.models.learning.datasets.decisionTraces.preview": "Preview decision trace dataset",
   "workspace.capability.models.learning.erasure.list": "List learning data erasures",
   "workspace.capability.models.learning.erasure.request": "Request learning data erasure",
   "workspace.capability.models.learning.evaluation.get": "View learning evaluation",

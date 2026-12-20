@@ -1179,8 +1179,6 @@ export default {
   "workspace.capability.models.learning.dataset.delete": "删除学习数据集",
   "workspace.capability.models.learning.dataset.list": "列出学习数据集",
   "workspace.capability.models.learning.dataset.update": "更新学习数据集",
-  "workspace.capability.models.learning.datasets.decisionTraces.export": "导出决策轨迹数据集",
-  "workspace.capability.models.learning.datasets.decisionTraces.preview": "预览决策轨迹数据集",
   "workspace.capability.models.learning.erasure.list": "列出学习数据清除",
   "workspace.capability.models.learning.erasure.request": "申请学习数据清除",
   "workspace.capability.models.learning.evaluation.get": "查看学习效果评估",
