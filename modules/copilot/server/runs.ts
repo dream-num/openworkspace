@@ -1421,7 +1421,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
             rememberSearch(live.record, entry.id, output);
           }
           if (live.editGuard && entry.id === "drive.file.search") {
-            const id = conditionalFile(live.record.prompt, output);
+            const id = conditionalFile(live.record.prompt, output, input);
             const may = id && await options.documents?.capabilities?.(callerOf(acting(live)), id);
             if (may && may.canRead && !may.canEdit) {
               // A request to stop on read-only access also covers later calls in this batch.

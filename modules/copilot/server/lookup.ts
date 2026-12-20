@@ -131,8 +131,9 @@ export function lookupIntent(prompt: string, prior?: PriorRead, calendarFollowUp
 }
 
 /** Search ranking alone cannot establish which file a conditional edit concerns. */
-export function conditionalFile(prompt: string, result: unknown) {
-  if (!record(result) || !Array.isArray(result.files) || result.files.length !== 1 || result.next || result.cursor) return;
+export function conditionalFile(prompt: string, result: unknown, input?: unknown) {
+  if (record(input) && input.cursor) return;
+  if (!record(result) || !Array.isArray(result.files) || result.files.length !== 1 || result.nextCursor) return;
   const file = result.files[0];
   if (!record(file) || typeof file.id !== "string" || typeof file.name !== "string" || !file.name.trim()) return;
   if (prompt.toLowerCase().includes(file.name.toLowerCase())) return file.id;

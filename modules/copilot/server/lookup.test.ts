@@ -69,7 +69,8 @@ test("a conditional edit requires a named, unambiguous file and an explicit stop
   assert.equal(lookupIntent("Update the roster. If read-only, create a copy.").stopIfReadOnly, false);
   assert.equal(conditionalFile(prompt, { files: [file] }), "m");
   assert.equal(conditionalFile(prompt, { files: [file, file] }), undefined);
-  assert.equal(conditionalFile(prompt, { files: [file], next: "more" }), undefined);
+  assert.equal(conditionalFile(prompt, { files: [file], nextCursor: "more" }), undefined);
+  assert.equal(conditionalFile(prompt, { files: [file] }, { cursor: "previous" }), undefined);
   assert.equal(conditionalFile(prompt, { files: [{ ...file, name: "Other roster" }] }), undefined);
 });
 
