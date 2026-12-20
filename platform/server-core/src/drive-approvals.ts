@@ -32,6 +32,8 @@ export interface DriveApprovalsPort {
   cancel(context: ExecutionContext, id: string, reason?: string): Promise<FileApprovalView>;
   /** Lists a file's version history and approval stamps visible to the caller (ADR 0117). */
   versions?(context: ExecutionContext, fileId: string): Promise<FileVersionsAndApprovals>;
+  /** Persist a first version before an edit can reuse its number. Validate explicit pins on resubmission. */
+  pinAttachment?(context: ExecutionContext, fileId: string, version?: number): Promise<number>;
   /** Refresh pending review links when an away rule starts, changes or ends. */
   refreshDelegates?(workspace: string, reviewers: readonly string[]): Promise<void>;
   /** Registers a resolver for `role` approver targets (used by Wave 2 organization roles, BP57B). */

@@ -175,7 +175,13 @@ export interface FileApprovalHistoryEntry {
 /** The original request keeps references across version resets without copying restricted content. */
 export function approvalReferences(detail?: Record<string, unknown>) {
   const ids = (value: unknown): string[] => Array.isArray(value) ? value.filter(id => typeof id === "string") : [];
-  return { attachmentIds: ids(detail?.attachmentIds), relatedRequestIds: ids(detail?.relatedRequestIds) };
+  const attachmentIds = ids(detail?.attachmentIds);
+  const pins = detail?.attachmentVersions;
+  const attachmentVersions = Object.fromEntries(attachmentIds.flatMap(id => {
+    const version = pins && typeof pins === "object" ? (pins as Record<string, unknown>)[id] : undefined;
+    return typeof version === "number" && Number.isSafeInteger(version) && version > 0 ? [[id, version] as const] : [];
+  }));
+  return { attachmentIds, attachmentVersions, relatedRequestIds: ids(detail?.relatedRequestIds) };
 }
 
 /** Full version history, lock state, active/completed approvals and history for one Drive file. */
