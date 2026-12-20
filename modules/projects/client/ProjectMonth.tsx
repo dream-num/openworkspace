@@ -1,5 +1,4 @@
 import { useId, useMemo, useState } from "react";
-import { appById } from "@open-workspace/client-core/apps";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayNumber } from "@open-workspace/client-core/localization";
 import { displayDateFormatter } from "@open-workspace/client-core/model";
@@ -9,8 +8,8 @@ import { monthLanes, onProjectDay, type ProjectMonthGrid } from "./project-month
 import type { ProjectItem } from "./project-sources";
 import "./project-month.css";
 
-export function ProjectMonth({ month, items, deadline }: {
-  month: ProjectMonthGrid; items: ProjectItem[]; deadline?: number;
+export function ProjectMonth({ month, items, deadline, inspect }: {
+  month: ProjectMonthGrid; items: ProjectItem[]; deadline?: number; inspect(item: ProjectItem): void;
 }) {
   const t = useT();
   const locale = useLocale();
@@ -20,7 +19,6 @@ export function ProjectMonth({ month, items, deadline }: {
   const weekday = displayDateFormatter(locale, { weekday: "short" });
   const label = displayDateFormatter(locale, { dateStyle: "full" });
   const hour = displayDateFormatter(locale, { hour: "numeric", minute: "2-digit" });
-  const calendar = appById("calendar");
   const lanes = days.length === 42 ? 2 : 3;
   const { weeks, dates } = useMemo(() => monthLanes(items, days, lanes), [days, items, lanes]);
 
@@ -29,6 +27,12 @@ export function ProjectMonth({ month, items, deadline }: {
     const clock = !item.allDay && item.start! >= days[index].start ? hour(item.start!) : undefined;
     const text = clock ? t("projects.month.timed", { time: clock, title }) : title;
     return <a key={item.kind + "/" + item.id + "/" + item.start} href={item.href} title={text}
+      onClick={event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+        event.preventDefault();
+        setOpen(undefined);
+        inspect(item);
+      }}
       data-continued={segment?.continued} data-continues={segment?.continues}
       style={segment && { gridColumn: (segment.first % 7 + 1) + " / span " + (segment.last - segment.first + 1), gridRow: segment.lane + 1 }}
       data-kind={item.kind} data-state={stateOf(item)} dir="auto">{text}</a>;
@@ -44,7 +48,7 @@ export function ProjectMonth({ month, items, deadline }: {
           const due = deadline !== undefined && onProjectDay({ start: deadline }, day);
           return <div key={day.date} className={day.date.slice(0, 7) === month.month.slice(0, 7) ? "" : "outside"}>
             <div className="psect-month-date">
-              {calendar ? <a aria-label={label(day.start)} href={"#/calendar/day/" + day.date}>{date}</a> : date}
+              {date}
               {due && <span className="psect-month-deadline" title={t("projects.detail.deadline")}>{t("projects.detail.deadline")}</span>}
             </div>
             {hidden > 0 && <button type="button" className="pm-more" onClick={() => setOpen(index)}>

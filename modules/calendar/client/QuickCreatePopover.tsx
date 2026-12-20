@@ -41,7 +41,7 @@ function movedPosition(node: HTMLElement, left: number, top: number) {
   };
 }
 
-export function QuickCreatePopover({ people, services, draft, anchor, calendars, todoLists, todosOff, zone, onClose, onSaved, onUndock, onMoreOptions, onWorkLocation, onAppointmentSchedule }: {
+export function QuickCreatePopover({ people, services, draft, anchor, calendars, todoLists, todosOff, zone, onClose, onSaved, onTitleChange, onUndock, onMoreOptions, onWorkLocation, onAppointmentSchedule }: {
   draft: Draft;
   anchor: AnchorRect;
   people?: { id: string; name: string }[];
@@ -52,6 +52,7 @@ export function QuickCreatePopover({ people, services, draft, anchor, calendars,
   zone: TimeZoneId;
   onClose: () => void;
   onSaved: (message: string, created?: string) => void;
+  onTitleChange: (title: string) => void;
   onUndock: (draft: Draft) => void;
   onMoreOptions: (draft: Draft) => void;
   onWorkLocation?: (date: PlainDate) => void;
@@ -73,7 +74,7 @@ export function QuickCreatePopover({ people, services, draft, anchor, calendars,
 
   const [mode, setMode] = useState<"event" | "task">("event");
   const [eventKind, setEventKind] = useState<EventKind>(draft.eventKind ?? "default");
-  const [title, setTitle] = useState(draft.title ?? "");
+  const title = draft.title ?? "";
   const [allDay, setAllDay] = useState(Boolean(draft.allDay));
   const [startDate, setStartDate] = useState<string>(draft.date);
   const [endDate, setEndDate] = useState<string>(endMinutes >= 1440 ? addDays(draft.date, 1) : draft.endDate ?? draft.date);
@@ -267,7 +268,7 @@ export function QuickCreatePopover({ people, services, draft, anchor, calendars,
     </div>
     <div className="cal-quick-body">
       <input ref={titleField} className="cal-title-field" aria-label={t("calendar.addTitle")} placeholder={t("calendar.addTitle")} autoFocus value={title}
-        onChange={(ev) => setTitle(ev.target.value)}/>
+        onChange={(ev) => onTitleChange(ev.target.value)}/>
       {!docked && <div className="cal-kind-tabs" role="tablist" aria-label={t("calendar.eventKind.label")}>
         <Button role="tab" aria-selected={mode === "event" && eventKind === "default"}
           className={`cal-kind-tab ${mode === "event" && eventKind === "default" ? "chosen" : ""}`}

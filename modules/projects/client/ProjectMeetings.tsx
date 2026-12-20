@@ -2,13 +2,14 @@ import { Suspense, useCallback, useMemo, useState } from "react";
 import { useSession } from "@open-workspace/client-core/account";
 import { appById, type ScheduleSurfaceProps } from "@open-workspace/client-core/apps";
 import { Dialog } from "@open-workspace/client-core/home/dialogs";
-import { useT } from "@open-workspace/client-core/i18n";
+import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayTimeZone } from "@open-workspace/client-core/localization";
+import { displayDateTime } from "@open-workspace/client-core/model";
 import { errorText } from "@open-workspace/client-core/shell";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
-import { Video } from "@open-workspace/client-core/ui/icons";
+import { ExternalLink, Video } from "@open-workspace/client-core/ui/icons";
 import { DISCUSSION_EVENT, DISCUSSION_ROOM, type ProjectRecord, type TaskDiscussion } from "@open-workspace/core/projects";
 import { calendarDays, createTimeService, epochMilliseconds, instant } from "@open-workspace/intl/time";
 import { orderDiscussions } from "./task-schedule";
@@ -65,7 +66,7 @@ function InstantRoom({ goal, task, people, close }: {
           </div>
           <div className="pt-invitees">{people.map(({ id, name }) =>
             <div key={id}>
-              <PersonChip id={id} name={name} size={28}/>
+              <PersonChip id={id} name={name}/>
               <Checkbox aria-label={name} checked={invitees.includes(id)} onChange={event =>
                 setInvitees(event.target.checked ? [...invitees, id] : invitees.filter(key => key !== id))}/>
             </div>)}</div>
@@ -87,6 +88,8 @@ export function useScheduleSurface(goal: ProjectRecord, tasks: ProjectItem[], vi
   reload: () => void, openTask: (item: ProjectItem) => void, initial?: Request) {
   const t = useT();
   const session = useSession();
+  const locale = useLocale();
+  const [preview, setPreview] = useState<ProjectItem>();
   const [activeDate, setActiveDate] = useState<string>(() => {
     const saved = history.state?.inlineSchedule;
     return saved?.scope === goal.scheduleId && saved.date ? saved.date : date;
@@ -136,7 +139,7 @@ export function useScheduleSurface(goal: ProjectRecord, tasks: ProjectItem[], vi
       void readSource(item.kind, item.id).then(room => { if (room) location.hash = room.href; }, reason => setProblem(errorText(reason)));
     } else if (item.kind === "event" && Calendar && goal.scheduleId) {
       setRequest({ kind: "open", event: item.id, occurrence: item.occurrence, date: local(item.start) });
-    } else location.hash = item.href;
+    } else setPreview(item);
   }
   async function changed(id?: string, createdDate?: string) {
     if (createdDate) remember(createdDate);
@@ -177,6 +180,13 @@ export function useScheduleSurface(goal: ProjectRecord, tasks: ProjectItem[], vi
   return {
     open, related, create: Calendar && goal.scheduleId ? create : undefined, start: (task?: ProjectItem) => setRoom({ task }),
     surface: <>
+      {preview && <Dialog className="psect-dialog" title={preview.title || t(`projects.panel.kind.${preview.kind}`)} onClose={() => setPreview(undefined)}>
+        {preview.start !== undefined && <p>{displayDateTime(preview.start, locale)}
+          {preview.end !== undefined && " – " + displayDateTime(preview.end, locale)}</p>}
+        {Calendar && <a className="pt-calendar-link" href={preview.href} target="_blank" rel="noopener noreferrer">
+          {t("projects.plan.openCalendar")}<ExternalLink size={16} aria-hidden/>
+        </a>}
+      </Dialog>}
       {problem && <p className="pp-alert" role="alert">{problem} <button type="button" onClick={() => setProblem("")}>{t("projects.panel.close")}</button></p>}
       {room && <InstantRoom goal={goal} task={room.task} people={people} close={() => setRoom(undefined)}/>}
       {visible && calendar()}

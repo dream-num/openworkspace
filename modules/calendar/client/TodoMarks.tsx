@@ -36,14 +36,15 @@ function useDrag(hour: number, columnWidth: () => number, onDone: (move: GridMov
     handlers: (timed: boolean) => ({
       onPointerDown: (event: PointerEvent<HTMLElement>) => {
         if (event.button !== 0) return;
+        dragged.current = false;
+        tapped.current = false;
+        if (event.pointerType === "touch" && event.currentTarget.closest(".cal-embedded")) return;
         const stretch = (event.target as HTMLElement).dataset.stretch === "true";
         if ((event.target as HTMLElement).dataset.ring === "true") return;
         // The pointer is captured at the press so a drag goes on outside the mark; the click a capture leaves goes to
         // the mark rather than its button, so a press on the button that does not move opens the to-do from here.
         const open = Boolean((event.target as HTMLElement).closest?.(".cal-task-open, .cal-due-label"));
         start.current = { x: event.clientX, y: event.clientY, stretch, open };
-        dragged.current = false;
-        tapped.current = false;
         event.currentTarget.setPointerCapture?.(event.pointerId);
       },
       onPointerMove: (event: PointerEvent<HTMLElement>) => {

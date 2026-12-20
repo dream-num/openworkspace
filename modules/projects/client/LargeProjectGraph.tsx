@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { BranchLayout } from "./radial-layout";
 import type { Settings } from "sigma/settings";
 import { useT } from "@open-workspace/client-core/i18n";
-import { Maximize, Minimize, RotateCcw, ZoomIn, ZoomOut } from "@open-workspace/client-core/ui/icons";
+import { CenterFocus, Maximize, Minimize, ZoomIn, ZoomOut } from "@open-workspace/client-core/ui/icons";
 import type { ProjectRecord } from "@open-workspace/core/projects";
 import type { Category, RelationKind, relations } from "./project-relations";
 
@@ -259,7 +259,7 @@ function Controls({ groups, selected, choose, fallback, filter, lines, mode, bun
   return <div className="pg-camera">
     <button type="button" title={t("projects.graph.zoomIn")} onClick={() => camera.zoomIn()}><ZoomIn size={20}/></button>
     <button type="button" title={t("projects.graph.zoomOut")} onClick={() => camera.zoomOut()}><ZoomOut size={20}/></button>
-    <button type="button" title={t("projects.graph.reset")} onClick={() => camera.reset()}><RotateCcw size={18}/></button>
+    <button type="button" title={t("projects.graph.reset")} onClick={() => camera.reset()}><CenterFocus size={20}/></button>
     {document.fullscreenEnabled && <button type="button" title={t(expanded ? "projects.graph.collapse" : "projects.graph.expand")}
       onClick={() => {
         if (expanded) void document.exitFullscreen();

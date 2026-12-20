@@ -62,8 +62,6 @@ export const projectApi = {
     deadlineAt?: string;
     participants?: Array<{ userId: string; role: ProjectRole; responsibility?: string }>;
     bindings?: Array<{ resource: ResourceRef; bindingRole: GoalBindingRole; title?: string; pinnedRevision?: string; pinnedNativeRevision?: number }>;
-    createPrimaryDecision?: boolean;
-    primaryDecisionQuestion?: string;
   }): Promise<ProjectRecord> {
     return callCapability<ProjectRecord>(PROJECT_CAPABILITIES.goalCreate, input);
   },
@@ -146,7 +144,6 @@ export const projectApi = {
 
   createWatch(input: {
     projectId: string;
-    decisionId?: string;
     kind: GoalWatchKind;
     target: Record<string, unknown>;
     conditionSummary: string;
@@ -178,6 +175,9 @@ export const projectApi = {
     title?: string;
     audience?: string;
     prompt?: string;
+    purpose?: "progress" | "retrospective";
+    useModel?: boolean;
+    reviewNotes?: string;
     companionReportIds?: string[];
   }): Promise<GoalReportArtifact> {
     return callCapability<GoalReportArtifact>(PROJECT_CAPABILITIES.reportGenerate, input);

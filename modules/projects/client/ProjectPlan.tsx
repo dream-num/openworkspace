@@ -5,6 +5,7 @@ import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayTimeZone } from "@open-workspace/client-core/localization";
 import { displayDate } from "@open-workspace/client-core/model";
 import { errorText } from "@open-workspace/client-core/shell";
+import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { Check, ChevronRight, Link as LinkIcon, Plus, X } from "@open-workspace/client-core/ui/icons";
 import type { ProjectMilestone, ProjectPlan, ProjectRecord } from "@open-workspace/core/projects";
@@ -166,11 +167,11 @@ export function PlanControls({ goal, edit: editGoal, reload, initial, dismiss }:
         <label>{t("projects.plan.name")}<input required autoFocus maxLength={240} value={draft.title}
           onChange={event => setDraft({ ...draft, title: event.target.value })}/></label>
         <label>{t("projects.plan.date")}<LocalDateField type="date" required value={draft.date} onChange={e => setDraft({ ...draft, date: e.target.value })}/></label>
-        <label className="prj-check"><input type="checkbox" checked={draft.done} onChange={e => setDraft({ ...draft, done: e.target.checked })}/>{t("projects.plan.reached")}</label>
+        <label className="prj-check"><Checkbox checked={draft.done} onChange={e => setDraft({ ...draft, done: e.target.checked })}/>{t("projects.plan.reached")}</label>
         {!!tasks.size && <><label>{t("projects.plan.tasks")} · {draft.taskIds.length}
           <input type="search" placeholder={t("projects.plan.find")} value={search} onChange={e => { setSearch(e.target.value); setLimit(50); }}/></label>
           <div className="pp-choices">{matching.slice(0, limit).map(([id, row]) =>
-            <label className="prj-check" key={id}><input type="checkbox" checked={selected.has(id)}
+            <label className="prj-check" key={id}><Checkbox checked={selected.has(id)}
               onChange={e => setDraft({ ...draft, taskIds: e.target.checked ? [...draft.taskIds, id] : draft.taskIds.filter(key => key !== id) })}/>
               <bdi>{row.title}</bdi></label>)}{more(matching.length)}</div></>}
         {remaining.length !== plan.milestones.length && <button type="button" className="text-button pp-alert" disabled={busy}

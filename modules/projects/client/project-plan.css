@@ -29,7 +29,7 @@
 .pt-marker { border-left: 1px dashed var(--ow-color-primary); }
 .pt-marker i { display: block; margin: 3px 0 0 -5px; }
 .pt-marker[data-done=true] i { background: var(--ow-color-success); }
-.pt-bar[data-edit=true], .pt-point[data-edit=true] { cursor: grab; touch-action: none; user-select: none; }
+.pt-bar[data-edit=true], .pt-point[data-edit=true] { cursor: grab; user-select: none; }
 .pt-bar[data-edit=true]:hover, .pt-line [data-drag=true] { outline: 2px solid var(--pt-color); outline-offset: 2px; }
 .pt-line [data-drag=true] { cursor: grabbing; z-index: 1; }
 .pt-bar i { position: absolute; top: 0; height: 100%; width: 8px; cursor: ew-resize; }
@@ -42,7 +42,7 @@
 .pt-header .pt-track > div:has(.pt-add-date) { user-select: none; }
 .pt-header .pt-track > div[data-selected=true],
 .pt-header .pt-track > div:has(.pt-add-date:hover) { background: var(--ow-color-primary-container); }
-.pt-header .pt-track .pt-add-date { position: absolute; inset: 0; margin: 0; padding: 0; border-radius: 0; touch-action: pan-y; cursor: crosshair; }
+.pt-header .pt-track .pt-add-date { position: absolute; inset: 0; margin: 0; padding: 0; border-radius: 0; cursor: crosshair; }
 .pt-header .pt-add-date:focus-visible { outline: 2px solid var(--ow-color-primary); outline-offset: -2px; }
 .pt-composer .pt-choices { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
 .pt-composer .pt-choices button { padding: 6px 14px; gap: 6px; border: 1px solid var(--ow-color-outline-variant); font-size: 13px; }
@@ -65,7 +65,6 @@
 
 .pt-composer .pt-fields { margin: 0; border: 0; min-width: 0; padding: 0; display: grid; gap: 12px; }
 .pt-composer label.pt-busy { display: flex; gap: 8px; align-items: center; font-size: 13px; }
-.pt-composer label.pt-busy input { width: 16px; height: 16px; padding: 0; margin: 0; }
 .pt-composer .pt-submit small { min-width: 0; display: flex; align-items: center; gap: 5px; }
 .pt-composer .pt-submit bdi, .pt-extras bdi { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
 .pt-composer .pt-submit button, .pt-composer svg { flex-shrink: 0; }
@@ -80,15 +79,17 @@
 .pt-options button { width: 100%; justify-content: flex-start; gap: 8px; }
 .pt-extras .pt-choices:empty { display: none; }
 .pt-line[data-compare=true] { transform: translateY(-5px); }
-.pt-baseline { position: absolute; top: 25px; height: 8px; border-radius: 4px; background: var(--pt-muted); opacity: .68; }
-.pt-baseline[data-edit=true] { cursor: grab; touch-action: none; }
+.pt-line button.pt-baseline { position: absolute; top: 25px; height: 8px; padding: 0; border-radius: 4px; background: var(--pt-muted); opacity: .68; }
+.pt-baseline[data-edit=true] { cursor: grab; }
 .pt-baseline i { position: absolute; inset-block: -2px; width: 8px; cursor: ew-resize; }
 .pt-baseline i[data-part=start] { left: 0; }
 .pt-baseline i[data-part=end] { right: 0; }
 .pt-baseline:hover { opacity: 1; }
 .pt-key .pt-base-key::before { background: var(--pt-muted); height: 6px; }
 .pt-connector { position: absolute; top: 4px; width: 14px; height: 14px; margin-left: 3px; border-radius: 50%; border: 3px solid var(--pt-color); background: var(--pt-base); touch-action: none; cursor: crosshair; visibility: hidden; }
-.pt-row:hover .pt-connector, .pt-connector:active { visibility: visible; }
+@media (hover: hover) {
+  .pt-row:hover .pt-connector, .pt-connector:active { visibility: visible; }
+}
 .pt-row[data-target=true], .pt-row[data-target=true] .pt-name { background: var(--ow-color-primary-container); }
 .pt-link-hint { position: fixed; transform: translate(12px, 12px); pointer-events: none; z-index: 5; background: var(--ow-color-inverse-surface); color: var(--ow-color-on-inverse-surface); padding: 8px 12px; border-radius: 8px; font-size: 12px; }
 .pt-controls .pt-compare[aria-pressed=true] { background: var(--ow-color-primary-container); color: var(--ow-color-on-primary-container); gap: 4px; padding-inline: 12px; }
@@ -101,7 +102,8 @@
 .pt-owner > div { border: 1px solid var(--ow-color-outline-variant); border-radius: 8px; }
 .pt-owner-list { max-height: min(30dvh, 200px); overflow-y: auto; overscroll-behavior: contain; padding-block: 4px; border: 1px solid var(--ow-color-outline-variant); border-radius: 8px; }
 .pt-owner > div > button, .pt-owner-list > div > button { min-width: 0; flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0; min-height: 36px; color: inherit; background: transparent; border: none; cursor: pointer; }
-.pt-owner > div > button { min-height: 42px; }
+.pt-owner > div > .pc-chip { min-width: 0; }
+.pt-owner > div > button { min-height: 42px; min-width: 32px; justify-content: end; }
 .pt-owner-list > div:hover { background: var(--ow-color-state-hover); }
 .pt-owner button > bdi { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
@@ -120,8 +122,6 @@
 .pt-agenda bdi, .pt-related bdi { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pt-agenda [data-group=true]:is([data-zoom="0"], [data-zoom="1"]) svg { display: none; }
 .pt-agenda [data-group=true] span::before { content: "+"; }
-.pt-row { cursor: pointer; }
-.pt-row:focus-visible { outline: 2px solid var(--ow-color-primary); outline-offset: -2px; }
 .pt-marker button, .pt-marker > i { pointer-events: auto; position: relative; z-index: 1; }
 .pt-rows .pt-marker button { display: grid; place-items: center; padding: 0; width: 22px; height: 18px; margin-left: -11px; cursor: pointer; background: none; }
 .pt-marker button i { margin: 0; border: 1px solid var(--pt-base); }

@@ -267,8 +267,6 @@ function stepTitle(capability: string, scoped: boolean, t: ReturnType<typeof use
   if (capability === "office.slide.add") return t("copilot.step.addSlides");
   if (capability === "workspace.task.get") return t("copilot.step.checkTask");
   if (capability === "sites.part.read") return t("copilot.sitePart.read");
-  if (capability === "projects.decision.get") return t("copilot.step.readDecision");
-  if (capability === "projects.policy.listPins") return t("copilot.step.readPinnedPolicies");
   if (capability === "sites.part.replace") return t("copilot.sitePart.replace");
   if (scoped && capability === "automation.connection.read") return t("copilot.source.read");
   if (scoped && capability === knowledgeCapabilities.search.id) return t("copilot.source.search");
@@ -513,7 +511,6 @@ function TurnView({ turn, target, store, sourceLabels, showFeedbackRequest }: { 
 /** What to ask first, by what is open. */
 function suggestionsFor(resolved: ResolvedContext | null | undefined) {
   if (resolved?.providerId === providerId("projects", "project") && resolved.sight === "content") return ["summarizeProject", "whatCanYouDo"];
-  if (resolved?.providerId === providerId("projects", "detail") && resolved.sight === "content") return ["summarizeDecision", "whatCanYouDo"];
   if (resolved?.providerId === providerId("drive", "documents")) return hasDriveDocuments(resolved) ? ["referenceDocuments"] : [];
   if (resolved?.providerId === providerId("drive", "document")) return driveDocument(resolved) ? ["summarizeDriveDocument"] : ["whatCanYouDo"];
   if (inlineDocument(resolved) && resolved?.resources[0]?.may.edit) return ["inlineDocumentSummary", "summarizeFile", "whatCanYouDo"];
