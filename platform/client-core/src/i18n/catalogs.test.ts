@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { DEFAULT_LEARNING_EMPLOYEE_NOTICE } from "@open-workspace/core/learning";
 import { grantActs } from "@open-workspace/core/grant";
 import { argumentsOf, compareCatalogs } from "@open-workspace/intl/messages";
-import { englishMessages, missingMessages, pickLocalized, setOrganizationTexts } from "./index.ts";
+import { englishMessages, loadLocale, missingMessages, pickLocalized, registerMessages, setOrganizationTexts, translate } from "./index.ts";
 import english from "./messages.ts";
 import chinese from "./zh-CN.ts";
 
@@ -68,4 +68,34 @@ test("pickLocalized honors organization language packs, registers English source
 
 test("The localized learning notice tracks the default notice served to employees", () => {
   assert.equal(english["workspace.learning.notice"], DEFAULT_LEARNING_EMPLOYEE_NOTICE);
+});
+
+test("a failed English catalog waits for other modules before first paint and can be retried", async () => {
+  let fail = true;
+  let release!: () => void;
+  const slow = new Promise<void>(resolve => { release = resolve; });
+  registerMessages("missingChunk", {
+    "en-US": async () => {
+      if (fail) throw new Error("unavailable");
+      return { default: { "missingChunk.ready": "Ready" } };
+    },
+  });
+  registerMessages("delayedChunk", {
+    "en-US": async () => ({ default: { "delayedChunk.title": "Title" } }),
+    "zh-CN": async () => {
+      await slow;
+      return { default: { "delayedChunk.title": "标题" } };
+    },
+  });
+  await assert.rejects(loadLocale("en-US"), /unavailable/);
+  const painting = loadLocale("zh-CN").catch((error: Error) => {
+    assert.equal(error.message, "unavailable");
+    return translate("delayedChunk.title", "zh-CN");
+  });
+  await new Promise(resolve => setTimeout(resolve, 0));
+  release();
+  assert.equal(await painting, "标题");
+  fail = false;
+  await loadLocale("zh-CN");
+  assert.equal(translate("missingChunk.ready", "zh-CN"), "Ready");
 });
