@@ -3,6 +3,21 @@
 import actions from "./actions/messages.zh-CN.ts";
 
 export default {
+  "workspace.departments.unavailable": "部门不可用",
+  "workspace.departments.separator": "、",
+  "workspace.departments.search": "搜索部门名称、组织路径或负责人",
+  "workspace.departments.select": "选择部门",
+  "workspace.departments.heads": "已选 {count, number} 个部门 · {heads, number} 位不同负责人",
+  "workspace.departments.selected": "已选 {count, number} 个部门",
+  "workspace.departments.tree": "组织架构",
+  "workspace.departments.siblings": "与{name}同级",
+  "workspace.departments.fold": "收起{name}",
+  "workspace.departments.expand": "展开{name}",
+  "workspace.departments.noHead": "未设负责人",
+  "workspace.departments.none": "没有匹配的部门",
+  "workspace.departments.more": "显示更多",
+  "workspace.departments.gone": "请移除失效部门或补全负责人。",
+  "workspace.departments.minimum": "请至少选择 {count, number} 个部门，且负责人不能全部相同。",
   "workspace.prose.format": "文本格式",
   "workspace.prose.heading": "标题",
   "workspace.prose.bold": "加粗",

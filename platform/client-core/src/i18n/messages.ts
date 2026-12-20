@@ -3,6 +3,21 @@
 import actions from "./actions/messages.ts";
 
 export default {
+  "workspace.departments.unavailable": "Unavailable department",
+  "workspace.departments.separator": ", ",
+  "workspace.departments.search": "Search names, paths or department heads",
+  "workspace.departments.select": "Choose departments",
+  "workspace.departments.heads": "{count, number} selected · {heads, number} distinct heads",
+  "workspace.departments.selected": "{count, number} selected",
+  "workspace.departments.tree": "Organization",
+  "workspace.departments.siblings": "Peers of {name}",
+  "workspace.departments.fold": "Collapse {name}",
+  "workspace.departments.expand": "Expand {name}",
+  "workspace.departments.noHead": "No head assigned",
+  "workspace.departments.none": "No matching departments",
+  "workspace.departments.more": "Show more",
+  "workspace.departments.gone": "Remove unavailable departments or assign their heads.",
+  "workspace.departments.minimum": "Select at least {count, number} departments with distinct heads.",
   "workspace.prose.format": "Formatting",
   "workspace.prose.heading": "Heading",
   "workspace.prose.bold": "Bold",
