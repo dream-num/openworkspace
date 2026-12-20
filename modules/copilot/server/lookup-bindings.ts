@@ -72,8 +72,8 @@ export function bindings() {
 /** A message can describe an instant different from its transport timestamp.
  * Only bind an explicit UTC point and the one calendar start shown next to it.
  * Local date-only comparisons and event durations have separate proofs. */
-export function startDifference(answer: string, start: string | undefined, bodies: string[]) {
-  if (!start || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:00(?:\.000)?Z$/.test(start)) return;
+export function startDifference(answer: string, starts: string[], bodies: string[]) {
+  if (!starts.length) return;
   const records = [...new Set(bodies)];
   if (records.length !== 1) return;
   const body = records[0];
@@ -84,12 +84,15 @@ export function startDifference(answer: string, start: string | undefined, bodie
   const rest = body.slice(dates[0].index + date.length);
   const stamp = /^(?:T|\s+(?:at\s+)?)(\d\d:\d\d)(?::00(?:\.000)?)?(?:Z|\s+UTC)\b(?!\s*[+\u2212-])/i.exec(rest);
   if (!stamp) return;
-  const day = start.slice(0, 10);
-  if (date !== day) {
-    const [, monthDay] = /^(\d{1,2}) /.exec(date) ?? [];
-    const time = Date.parse(date + " 00:00 UTC");
-    if (!monthDay || Number(monthDay) !== Number(day.slice(8)) || time !== Date.parse(day + "T00:00:00Z")) return;
-  }
+  // The calendar range spans adjacent days to accommodate local time
+  // zones. An explicit UTC date narrows it before checking uniqueness.
+  const time = Date.parse(date + (/^\d{4}-/.test(date) ? "T00:00:00Z" : " 00:00 UTC"));
+  if (!Number.isFinite(time)) return;
+  const day = new Date(time).toISOString().slice(0, 10);
+  if (/^\d{4}-/.test(date) ? day !== date : Number(date.split(" ")[0]) !== Number(day.slice(8))) return;
+  const candidates = starts.filter(start => start.startsWith(day + "T"));
+  if (candidates.length !== 1 || !/T\d\d:\d\d:00(?:\.000)?Z$/.test(candidates[0])) return;
+  const start = candidates[0];
   const point = day + "T" + stamp[1] + ":00Z";
   const canonical = start.replace(".000Z", "Z");
   const text = answer.replaceAll(".000Z", "Z");

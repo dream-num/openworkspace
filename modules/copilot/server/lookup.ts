@@ -291,7 +291,7 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
   let review: ReturnType<typeof reviewCalculation>;
   let calculation: { text: string; result: number; column?: string; supplied?: number[]; subtotals?: number[] } | undefined;
   const durations: (number | undefined)[] = [];
-  let startInstant: string | undefined;
+  const starts: string[] = [];
   const plan: ToolDefinition = {
     name: "search_workspace_sources",
     description: (requested.size ? "Requested sources: " + [...requested].join(", ") + ". " : "") +
@@ -545,7 +545,7 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
             const minutes = record(event) ? (instant(event.end) - instant(event.start)) / 60000 : NaN;
             const valid = record(event) && minutes >= 0 && minutes === event.durationMinutes;
             durations.push(valid ? minutes : undefined);
-            if (valid && !paged && typeof event.start === "string") startInstant = event.start;
+            if (valid && !paged && typeof event.start === "string") starts.push(event.start);
           }
         }
         facts.collect(name, rows);
@@ -723,7 +723,7 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
         // An event length is not proof of a cross-source start difference.
         calendar: durations.length > 0,
         duration: durations.length === 1 && hits.size === 1 && !facts.bodies.length ? durations[0] : undefined,
-        gap: durations.length === 1 && !pages.size ? startDifference(answer, startInstant, facts.bodies) : undefined,
+        gap: starts.length === durations.length && !pages.size ? startDifference(answer, starts, facts.bodies) : undefined,
       });
     },
   };

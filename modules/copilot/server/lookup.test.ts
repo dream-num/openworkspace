@@ -954,7 +954,10 @@ test("a UTC difference requires one dated body and both reported instants", () =
   const stated = "Arrival 11 August 2032 at 04:18 UTC.";
   assert.ok(verify(stated));
   assert.ok(verify("Arrival 2032-08-11T04:18:00Z."));
+  const other = { ...booking, start: "2032-08-10T22:00:00.000Z", end: "2032-08-10T23:00:00.000Z" };
+  assert.ok(verify(stated, answer, [other, booking]));
   assert.equal(verify(stated, answer, [booking, booking]), false);
+  assert.equal(verify(stated, answer, [booking, { ...other, start: "invalid" }]), false);
   assert.equal(verify(stated, answer.replace("18 minutes", "19 minutes")), false);
   assert.equal(verify(stated, answer.replace("18 minutes", "60 minutes")), false);
   assert.equal(verify(stated, "Gap: 60 minutes."), false);
