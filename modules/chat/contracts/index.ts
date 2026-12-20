@@ -68,6 +68,25 @@ export const CONVERSATION_SUBJECT = "chat.conversation";
 /** A person as Chat shows them. A guest of the organization is `external`, labeled so wherever their name appears (CHAT-063). */
 export interface ChatPerson { id: string; name: string; email?: string; picture?: string; external?: boolean; state?: DirectoryMemberState }
 
+export type ReceiptStatus = "read" | "unread";
+export type ReceiptListInput = {
+  conversation: string;
+  messages: string[];
+  summary?: boolean;
+  status?: ReceiptStatus;
+  after?: string;
+};
+export interface ReceiptPage {
+  disabled: boolean;
+  seen: string[];
+  readers: Pick<ChatPerson, "id" | "name" | "picture" | "external">[];
+  unread?: ReceiptPage["readers"];
+  next?: string;
+  counts?: { message: string; count: number }[];
+  /** Both totals come with the first page of either status. */
+  totals?: Record<ReceiptStatus, number>;
+}
+
 const personProperties = {
   id: { type: "string" }, name: { type: "string" }, email: { type: "string" }, picture: { type: "string" },
   external: { type: "boolean", description: "A guest of the organization." },

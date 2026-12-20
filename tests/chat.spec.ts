@@ -2,7 +2,7 @@ import type { Mention } from "@open-workspace/chat-contracts";
 import { expect, test, type Locator, type Page, type Request, type WebSocket } from "@playwright/test";
 import { LIVE_ROUTE, readLiveClientMessage } from "../platform/core/src/live.ts";
 import { createTimeService, instant } from "../platform/intl/src/time.ts";
-import { api, call, closeAccounts, make, PAGE, prepareAccounts, remove, signInAs, visit, workIn } from "./support/accounts";
+import { api, call, closeAccounts, make, PAGE, prepareAccounts, remove, setAccountLanguage, signInAs, visit, workIn } from "./support/accounts";
 import { loadAdminConversation } from "./support/admin";
 import { clearAttention, openProduct } from "./support/workspace";
 
@@ -110,7 +110,25 @@ test("CHAT-174: a group reader list, a direct check and organization control ove
     expect(badge.x + badge.width).toBeLessThanOrEqual(bubble.x + 1);
     expect(badge.y).toBeLessThan(bubble.y + bubble.height);
     await count.click();
-    const dialog = ada.getByRole("dialog", { name: "Read by", exact: true });
+    const dialog = ada.getByRole("dialog", { name: "Read by 1", exact: true });
+    const read = dialog.getByRole("tab", { name: /^1\s*Read$/ });
+    const unread = dialog.getByRole("tab", { name: /^1\s*Unread$/ });
+    await expect(read).toHaveAttribute("aria-selected", "true");
+    await expect(dialog.getByRole("button", { name: "Close", exact: true })).toHaveCount(0);
+    const popup = (await dialog.boundingBox())!;
+    expect(Math.abs(popup.x + popup.width - badge.x)).toBeLessThan(10);
+    expect(Math.abs(popup.y + popup.height / 2 - badge.y - badge.height / 2)).toBeLessThan(2);
+    await own.locator(".ch-bubble").click();
+    await expect(dialog).toBeHidden();
+    await count.click();
+    await unread.click();
+    await expect(dialog.getByRole("button", { name: "Hedy Lamarr" })).toBeVisible();
+    await expect(dialog.getByText("Grace Hopper")).toHaveCount(0);
+    await expect(dialog.getByText("Ada Lovelace")).toHaveCount(0);
+    await unread.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(count).toBeFocused();
+    await count.press("Enter");
     const graceRow = dialog.getByRole("button", { name: "Grace Hopper", exact: true });
     await expect(graceRow.locator(".ch-avatar")).toBeVisible();
     let commonRequests = 0;
@@ -137,7 +155,10 @@ test("CHAT-174: a group reader list, a direct check and organization control ove
     ada.off("request", trackCommon);
     await shared.getByRole("button", { name: "Back" }).click();
     await expect(shared).toBeHidden();
-    await dialog.getByRole("button", { name: "Close", exact: true }).first().click();
+    await expect(ada).toHaveURL(new RegExp(`#/chat/c/${room.id}$`));
+    await graceRow.click();
+    await expect(ada).toHaveURL(new RegExp(`#/chat/c/${direct.id}$`));
+    await expect(dialog).toBeHidden();
 
     await hedy.bringToFront();
     await openConversation(hedy, room.id);
@@ -195,6 +216,148 @@ test("CHAT-174: a group reader list, a direct check and organization control ove
   } finally {
     await call(hedy, "chat.policy.update", { readReceipts: "personal" });
     await call(grace, "chat.preference.update", { readReceipts: true });
+  }
+});
+
+test("CHAT-174: a narrow receipt card loads more on scroll and retries without losing the first page", async () => {
+  const [, ada] = accounts;
+  const room = await call<Conversation>(ada, "chat.conversation.create", { kind: "space", name: "Release notes", people: [ids.grace] });
+  const post = await call<Message>(ada, "chat.message.send", { conversation: room.id, text: "Please review the latest release notes." });
+  const url = api("capabilities/chat.receipt.list");
+  const viewport = ada.viewportSize()!;
+  const locale = async () => (await call<{ preferences: { uiLocale: { own?: string; version: number } } }>(ada, "localization.preferences.get")).preferences.uiLocale;
+  const previous = await locale();
+  let attempts = 0;
+  await ada.route(url, async route => {
+    const { status, after } = route.request().postDataJSON();
+    if (!status) return route.continue();
+    const totals = { read: 0, unread: 51 };
+    const empty = { disabled: false, readers: [], seen: [] };
+    if (status === "read") return route.fulfill({ json: { ...empty, totals } });
+    if (!after) {
+      const unread = Array.from({ length: 50 }, (_, i) => ({ id: String(i), name: `Recipient ${i + 1}`, external: i === 0 }));
+      return route.fulfill({ json: { ...empty, totals, unread, next: "49" } });
+    }
+    if (++attempts === 1) return route.abort();
+    await route.fulfill({ json: { ...empty, unread: [{ id: "50", name: "Recipient 51" }] } });
+  });
+  try {
+    await ada.bringToFront();
+    await ada.setViewportSize({ width: 390, height: 844 });
+    await setAccountLanguage(ada, "zh-CN");
+    await visit(ada, `?pack=slack#/chat/c/${room.id}`);
+    const marker = ada.locator(`[data-receipt="${post.id}"]`).getByRole("button");
+    await marker.click();
+    const card = ada.getByRole("dialog", { name: /已读/ });
+    await expect(card.getByText("暂时没有人分享已读回执。")).toBeVisible();
+    await card.getByRole("tab", { name: /51\s*未读/ }).click();
+    await expect(card.getByRole("listitem")).toHaveCount(50);
+    await expect(card.getByRole("listitem").first().getByText("外部")).toBeVisible();
+    expect(attempts).toBe(0);
+    const box = (await card.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(390);
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.y + box.height).toBeLessThanOrEqual(844);
+    await card.locator(".ch-readers-list").evaluate(list => { list.scrollTop = list.scrollHeight; });
+    await expect(card.getByRole("alert")).toBeVisible();
+    await card.getByRole("button", { name: "重试" }).click();
+    await expect(card.getByRole("listitem")).toHaveCount(51);
+    await expect(card.getByText("Recipient 51")).toBeVisible();
+    expect(attempts).toBe(2);
+    await card.getByRole("button", { name: "Recipient 51" }).hover();
+    const profile = card.getByRole("dialog", { name: "Recipient 51" });
+    await expect(profile).toBeVisible();
+    await expect.poll(() => card.evaluate(node => {
+      const controls = node.querySelectorAll('[role="tab"], li:last-child > .ch-reader > .pc-trigger');
+      return Array.from(controls).every(control => {
+        const rect = control.getBoundingClientRect();
+        return control.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2));
+      });
+    })).toBe(true);
+    await ada.keyboard.press("Escape");
+    await expect(profile).toBeHidden();
+    await expect(card).toBeVisible();
+    await marker.click();
+    await expect(card).toBeHidden();
+  } finally {
+    await ada.unroute(url);
+    if (previous.own) await setAccountLanguage(ada, previous.own);
+    else await call(ada, "localization.preferences.reset", { expectedVersions: { uiLocale: (await locale()).version } });
+    await ada.setViewportSize(viewport);
+    await visit(ada, "?pack=google#/chat");
+  }
+});
+
+test("CHAT-174: an unread member opens a direct chat only on activation, even after inspecting a profile", async () => {
+  const [, ada] = accounts;
+  const room = await call<Conversation>(ada, "chat.conversation.create", { kind: "space", name: "Weekly check-in", people: [ids.hedy] });
+  const post = await call<Message>(ada, "chat.message.send", { conversation: room.id, text: "Can we meet on Wednesday?" });
+  await openConversation(ada, room.id);
+  const marker = ada.locator(`[data-receipt="${post.id}"]`).getByRole("button");
+  const card = ada.getByRole("dialog", { name: /Read by/ });
+  const member = card.getByRole("button", { name: "Hedy Lamarr", exact: true });
+  const profile = card.getByRole("dialog", { name: "Hedy Lamarr" });
+  const url = api("capabilities/chat.conversation.create");
+  let attempts = 0;
+  await ada.route(url, route => ++attempts === 1 ? route.abort() : route.continue());
+  try {
+    await marker.click();
+    await card.getByRole("tab", { name: /1\s*Unread/ }).click();
+    await member.hover();
+    await expect(profile).toBeVisible();
+    expect(attempts).toBe(0);
+    await member.locator(".ch-avatar").click();
+    await expect(card.getByRole("alert")).toBeVisible();
+    await expect(profile).toBeHidden();
+    await member.press("Enter");
+    await expect(card).toBeHidden();
+    const { conversation } = await call<{ conversation: string }>(ada, "chat.direct.find", { user: ids.hedy });
+    await expect(ada).toHaveURL(new RegExp(`#/chat/c/${conversation}$`));
+    expect(attempts).toBe(2);
+  } finally {
+    await ada.unroute(url);
+  }
+});
+
+test("CHAT-174: the open receipt card avoids a multi-line bubble on resize and closes when the marker scrolls away", async () => {
+  const [, ada] = accounts;
+  const room = await call<Conversation>(ada, "chat.conversation.create", { kind: "space", name: "Review thread", people: [ids.grace] });
+  await call(ada, "chat.message.send", { conversation: room.id, text: "Earlier notes\n".repeat(60) });
+  const post = await call<Message>(ada, "chat.message.send", { conversation: room.id, text: "Please review the draft before the next meeting. ".repeat(6) });
+  const viewport = ada.viewportSize()!;
+  try {
+    await ada.setViewportSize({ width: 1440, height: 900 });
+    await openConversation(ada, room.id);
+    const marker = ada.locator(`[data-receipt="${post.id}"]`).getByRole("button");
+    await marker.click();
+    const card = ada.getByRole("dialog", { name: /Read by/ });
+    await expect(card.getByRole("tab", { name: /1\s*Unread/ })).toBeVisible();
+    await expect(card).toHaveAttribute("data-side", "left");
+    await card.getByRole("tab", { name: /Unread/ }).click();
+    await card.getByRole("button", { name: "Grace Hopper" }).hover();
+    await expect(card.getByRole("dialog", { name: "Grace Hopper" })).toBeVisible();
+    await expect.poll(() => marker.evaluate(node => {
+      const box = node.getBoundingClientRect();
+      return node.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+    })).toBe(true);
+    await marker.click();
+    await expect(card).toBeHidden();
+    await marker.click();
+    await ada.setViewportSize({ width: 768, height: 640 });
+    await expect(card).toHaveAttribute("data-side", "top");
+    const bubble = ada.locator(`#message-${post.id} .ch-bubble`);
+    await expect.poll(async () => {
+      const popup = (await card.boundingBox())!;
+      const text = (await bubble.boundingBox())!;
+      return popup.y >= 0 && popup.y + popup.height <= text.y;
+    }).toBe(true);
+    await card.getByRole("tab", { name: /Unread/ }).click();
+    await expect(card.getByRole("button", { name: "Grace Hopper" })).toBeVisible();
+    await timeline(ada).evaluate(list => { list.scrollTop = 0; });
+    await expect(card).toBeHidden();
+  } finally {
+    await ada.setViewportSize(viewport);
   }
 });
 

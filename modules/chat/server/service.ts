@@ -1,7 +1,7 @@
 import { createHash, createHmac, randomUUID } from "node:crypto";
 import { channel } from "node:diagnostics_channel";
 import {
-  imageEmojiUrl, isTaskMention, TODO_REMINDER_MESSAGE_PREFIX, VIDEO_MESSAGE_SECONDS, type MessageClip,
+  imageEmojiUrl, isTaskMention, TODO_REMINDER_MESSAGE_PREFIX, VIDEO_MESSAGE_SECONDS, type MessageClip, type ReceiptListInput, type ReceiptPage,
   CHAT_COLLAGE_MAX_MEMBERS, CHAT_SECTION_MAX_COUNT, CHAT_SECTION_MAX_NAME, CHAT_VOICE_MESSAGE_USE, chatConversationAvatarUrl, chatRoute, chosenHistory, conversationKinds, CONVERSATION, CONVERSATION_SUBJECT, DEFAULT_QUICK_REACTIONS, normalizeQuickReactions, defaultSpaceSettings, describeHistory, extractFirstOutsideUrl, INBOX, MESSAGE,
   quoteOf, validateEphemeralTimers, type MessageQuote, type AnswerKept, type AgentAnswerState, type BridgeRecallWarning, type ChatApprovalCard, type ChatAuthor, type ChatConnector, type ChatInvitationView, type ChatSectionView, type ConversationAgent, type ChatMessage, type ChatNotification, type ChatPerson, type CommonConversations, type ConversationKind, type ConversationRole, type ConversationView,
   type EphemeralConversationView, type FileCard, type HistoryGrant, type MeetingCard, type Mention, type MessageEditDeletePolicy, type MessageTakeBackMode, type Notice, type NotifyLevel, type OutsideLinkPreview, type Permission, type RecalledText, type RemovalKind, type RemoveMessageResult, type RetentionSweepResult, type SharedRole, type SpaceSettings, type StarredMessageView, type TakeBackPolicy, type ThreadListInput, type ThreadState, type TodoReminderCard,
@@ -4170,12 +4170,13 @@ export function createChat(deps: ChatDeps) {
       return service.message(context, { conversation: conversation.id, message: stored.id });
     },
 
-    async receipts(context: ExecutionContext, input: { conversation: string; messages: string[]; after?: string; summary?: boolean }) {
+    async receipts(context: ExecutionContext, input: ReceiptListInput): Promise<ReceiptPage> {
       const { workspace } = context;
       const { conversation, member } = await within(context, input.conversation);
       const direct = conversation.kind === "direct";
       if (conversation.kind === "ephemeral" || conversation.kind === "self") throw messageNotFound();
       const ids = [...new Set(input.messages)];
+      if (input.status && (direct || input.summary)) throw new WorkspaceError("invalid_input", "Choose one group message for a receipt status list.");
       if (input.summary && (direct || input.after !== undefined)) throw new WorkspaceError("invalid_input", "A group receipt summary has no cursor.");
       if (!ids.length || ids.length > (direct || input.summary ? 100 : 1)) throw new WorkspaceError("invalid_input", "Choose one group message for a list or up to 100 outgoing messages for status.");
       const visibleMessages = async (current: StoredMember) => {
@@ -4192,48 +4193,67 @@ export function createChat(deps: ChatDeps) {
       const policy = await receiptPolicy(workspace);
       if (policy.mode === "off") return { disabled: true, readers: [], seen: [] };
       const positions = messages.map(message => message.position);
-      const readers: { id: string; name: string; picture?: string }[] = [];
+      const readers: ReceiptPage["readers"] = [];
       const counts = input.summary ? receiptCounts(messages) : undefined;
+      const totals = input.status && !input.after ? { read: 0, unread: 0 } : undefined;
       const seen = new Set<string>();
       const pageSize = 50;
       let next: string | undefined;
       let after = direct ? "" : input.after ?? "";
       // A full all-hands room fits in one range scan. Both SQL engines take
       // the role ids as one array parameter. Larger rooms continue by user id.
-      const limit = counts ? 10_000 : pageSize + 2;
+      const limit = counts || totals ? 10_000 : pageSize + 2;
       // Filter departed users before issuing a cursor. Pages never disclose a hidden user's id.
-      while (!next) {
-        // Allow for the author and one lookahead. The last visible reader is the next page's cursor.
-        const rows = await repository.sharedReads(workspace, conversation.id, first.thread, policy.key, Math.min(...positions), Math.max(...positions), after, limit);
+      while (!next || totals) {
+        // Scan both groups once for the totals. Subsequent pages seek directly into the selected group.
+        const rows = input.status
+          ? await repository.receiptAudience(workspace, conversation.id, {
+            thread: first.thread, position: first.position, policy: policy.key, personal: policy.mode === "personal",
+            after, limit, read: totals ? undefined : input.status === "read",
+          })
+          : await repository.sharedReads(workspace, conversation.id, first.thread, policy.key, Math.min(...positions), Math.max(...positions), after, limit);
         const candidates = rows.filter(row => first.app || row.user !== first.sender);
         const roles = await rolesOf(workspace, candidates.map(row => row.user));
-        const active = candidates.filter(({ user }) => roles.has(user) && (roles.get(user) !== "guest" || admitsGuests(conversation)));
-        if (direct) {
-          for (const message of messages) {
-            if (active.some(row => row.from <= message.position && row.through >= message.position)) seen.add(message.id);
+        const page: string[] = [];
+        for (const row of candidates) {
+          if (!roles.has(row.user) || (roles.get(row.user) === "guest" && !admitsGuests(conversation))) continue;
+          if ("read" in row) {
+            const status = row.read ? "read" : "unread";
+            if (totals) totals[status]++;
+            if (status !== input.status) continue;
+          } else if (direct) {
+            for (const message of messages) {
+              if (row.from <= message.position && row.through >= message.position) seen.add(message.id);
+            }
+            continue;
+          } else if (counts) {
+            counts.add(row.from, row.through);
+            continue;
           }
-          break;
+          if (!next) page.push(row.user);
         }
-        if (counts) {
-          for (const row of active) counts.add(row.from, row.through);
-          if (rows.length < limit) break;
-          after = rows[rows.length - 1].user;
-          continue;
-        }
-        const people = await peopleOf(workspace, active.map(row => row.user), roles);
-        for (const row of active) {
-          const person = people.get(row.user);
-          if (!person || person.state && person.state !== "active") continue;
-          if (readers.length === pageSize) {
-            next = readers[pageSize - 1].id;
-            break;
+        // A member can leave while the directory resolves names. Keep looking for a visible next row.
+        const batchSize = pageSize + 2;
+        for (let start = 0; !next && start < page.length; start += batchSize) {
+          const batch = page.slice(start, start + batchSize);
+          const people = await peopleOf(workspace, batch, roles);
+          for (const user of batch) {
+            const person = people.get(user);
+            if (!person || person.state && person.state !== "active") continue;
+            if (readers.length === pageSize) {
+              next = readers[pageSize - 1].id;
+              break;
+            }
+            readers.push({
+              id: person.id, name: person.name, ...(person.picture && { picture: person.picture }),
+              ...(input.status && person.external && { external: true }),
+            });
           }
-          readers.push({ id: person.id, name: person.name, ...(person.picture ? { picture: person.picture } : {}) });
         }
-        if (rows.length < pageSize + 2) break;
+        if (direct || rows.length < limit) break;
         after = rows[rows.length - 1].user;
       }
-      if (readers.length || seen.size || counts) {
+      if (readers.length || seen.size || counts || totals) {
         // Access, retention and policy can change while the directory resolves names.
         const reader = await currentReader(context);
         if (!reader) throw notFound();
@@ -4242,7 +4262,11 @@ export function createChat(deps: ChatDeps) {
         const latest = await receiptPolicy(workspace);
         if (latest.key !== policy.key) return { disabled: latest.mode === "off", readers: [], seen: [] };
       }
-      return { disabled: false, readers, seen: [...seen], ...(counts ? { counts: counts.result() } : {}), ...(next ? { next } : {}) };
+      return {
+        disabled: false, seen: [...seen],
+        ...(input.status === "unread" ? { readers: [], unread: readers } : { readers }),
+        ...(counts && { counts: counts.result() }), ...(totals && { totals }), ...(next && { next }),
+      };
     },
 
     async read(context: ExecutionContext, input: { conversation: string; thread?: string; message?: string; all?: boolean }) {

@@ -1,5 +1,5 @@
 import type {
-  ChatEmoji, ChatEmojiList, MessageClip, ThreadFilters, ThreadListInput,
+  ChatEmoji, ChatEmojiList, MessageClip, ReceiptListInput, ReceiptPage, ThreadFilters, ThreadListInput,
   CatchUp, ChatInvitationView, ChatPolicyView, ChatSectionView, DigestDelivery, DigestFrequency, DigestView, EphemeralPolicy,
   ExternalPolicy, FaqEntry, FileSharingPolicy, FlagView, HistoryDefault, HistoryToggleRole, InactiveMemberView, MessageTakeBackMode, PinView,
   RemoveMessageResult, RetentionSweepResult, SearchMessageType, SharedRole, SpaceTodoBoardItem, SpaceTodoBoardView, ThirdPartyAppsPolicy,
@@ -222,9 +222,8 @@ export const chatApi = {
   /** Starts a call from the conversation, or answers the one that runs there; the card is posted by the server. */
   startCall: (conversation: string, huddle = false) => callCapability<{ call: { id: string }; message: string }>("chat.call.start", { conversation, ...(huddle && { huddle }) }),
   createMeeting: (message: string) => callCapability<{ meeting: { code: string; link: string } }>("meet.meeting.create", {}, { idempotencyKey: `meeting-${message}` }),
-  receipts: (conversation: string, messages: string[], options: { after?: string; summary?: boolean } = {}) =>
-    callCapability<{ readers: Pick<ChatPerson, "id" | "name" | "picture">[]; next?: string; seen: string[]; disabled: boolean; counts?: { message: string; count: number }[] }>(
-      "chat.receipt.list", { conversation, messages, ...options }),
+  receipts: (conversation: string, messages: string[], options: Omit<ReceiptListInput, "conversation" | "messages"> = {}) =>
+    callCapability<ReceiptPage>("chat.receipt.list", { conversation, messages, ...options }),
   preference: (input: { conversation?: string; starred?: boolean; pinned?: boolean; hidden?: boolean; blocked?: boolean; muted?: boolean; notify?: NotifyLevel; conversationPausedUntil?: number | null; pausedUntil?: number | null; readReceipts?: boolean; outsideLinkPreviews?: boolean; quickReactions?: string[] }) =>
     callCapability<{ pausedUntil: number | null; readReceipts: boolean; receiptPolicy: ChatPolicyView["readReceipts"]; outsideLinkPreviews?: boolean; quickReactions?: string[] }>("chat.preference.update", input),
   previewLink: (url: string, conversation?: string) =>

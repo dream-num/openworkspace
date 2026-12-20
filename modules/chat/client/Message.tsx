@@ -3,6 +3,7 @@ import { LazyHairlineStage } from "@open-workspace/client-core/atmosphere";
 import { googleMeeting, workspaceMeeting } from "./meeting-link";
 import { callCardState, chatRoute, isTaskMention, extractFirstOutsideUrl, DEFAULT_QUICK_REACTIONS, MESSAGE, TODO_REMINDER_EVENT, TODO_REMINDER_MESSAGE_PREFIX, describeHistory, type CallNotice, type ChatApprovalCard, type ChatAuthor, type ChatMessage, type ChatPerson, type ConversationAgent, type ConversationView, type FileCard, type Notice, type TakeBackPolicy, type TodoReminderCard } from "@open-workspace/chat-contracts";
 import { MessageReceipt, Readers } from "./Receipts";
+import { External, personCardOf } from "./PersonLabel";
 import { Quote } from "./Quote";
 import { conversationHref, paneRoute, useHomePane } from "./home-pane";
 import type { TranslatedMention } from "@open-workspace/core/translation";
@@ -103,18 +104,7 @@ export function AuthorName({ author }: { author: ChatAuthor }) {
   return <>{author.name}{author.kind === "app" && !author.platform && !author.personalAgent && <span className="ch-app-label" data-testid={author.organizationAgent ? "chat-ai-badge" : undefined}>{t(author.organizationAgent ? "chat.organizationAgent" : "chat.appLabel")}</span>}</>;
 }
 
-/** Builds a DirectoryCard fallback for a Chat person so PersonCard opens cleanly even before or without directory indexing (OFF2). */
-export function personCardOf(person: ChatPerson): DirectoryCard {
-  return {
-    kind: "person",
-    id: person.id,
-    name: person.name,
-    ...(person.email ? { email: person.email } : {}),
-    ...(person.picture ? { picture: person.picture } : {}),
-    ...(person.external ? { guest: true as const } : {}),
-    ...(person.state ? { memberState: person.state } : {}),
-  };
-}
+export { External, personCardOf };
 
 /** Builds a DirectoryCard fallback for a Chat message sender so PersonCard opens cleanly even without Copilot directory indexing (OFF2). */
 function senderCardOf(sender: ChatAuthor): DirectoryCard | undefined {
@@ -133,11 +123,6 @@ function senderCardOf(sender: ChatAuthor): DirectoryCard | undefined {
     };
   }
   return undefined;
-}
-
-export function External() {
-  const t = useT();
-  return <span className="ch-chip external" title={t("chat.externalMeans")}>{t("chat.external")}</span>;
 }
 
 /** The way back from a file or resource link to the message that sent it (CHAT-043, CHAT-134). */
@@ -776,7 +761,7 @@ function MessageRow({ message, time, conversation, me, people, actions, compact,
       <RefreshCw size={group ? 30 : 24} aria-hidden/>
     </button>;
   } else if (receipts && mine && (group || conversation.kind === "direct")) {
-    marker = <MessageReceipt message={message} direct={!group} open={() => setReadersOpen(true)}/>;
+    marker = <MessageReceipt message={message} direct={!group}/>;
   }
   const hasBubble = !taskLink && Boolean(message.text || message.quote || message.voice);
   const [sheetOpen, setSheetOpen] = useState(false);

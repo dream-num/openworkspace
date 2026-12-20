@@ -1,4 +1,4 @@
-import { forwardingRules, previewForward, sendForward, setForwardDepartment, type ForwardInput, type ForwardSend, type ThreadListInput } from "@open-workspace/chat-contracts";
+import { forwardingRules, previewForward, sendForward, setForwardDepartment, type ForwardInput, type ForwardSend, type ReceiptListInput, type ThreadListInput } from "@open-workspace/chat-contracts";
 import { chatMessages } from "./summary-messages.ts";
 import type { chatForwardRules } from "./forward-rules.ts";
 import type { chatForwarding } from "./forward.ts";
@@ -358,6 +358,9 @@ const notification: JsonSchema = {
   },
 };
 const object = (properties: Record<string, JsonSchema>, required: string[] = []) => ({ type: "object" as const, additionalProperties: false, properties, required });
+const receiptMembers: JsonSchema = { type: "array", items: object({
+  id: { type: "string" }, name: { type: "string" }, picture: { type: "string" }, external: { type: "boolean" },
+}, ["id", "name"]) };
 
 // ---------------------------------------------------------------------------------------------------------------
 
@@ -1118,19 +1121,21 @@ export function chatCapabilities(chat: Chat, deps: { search(context: ExecutionCo
     }, (input, context) => chat.react(context, { ...(input as { conversation: string; message: string; emoji: string }), on: false })),
     query({
       id: "chat.receipt.list",
-      description: "Lists readers of a visible group message in pages of 50, or counts shared receipts for your outgoing group messages. In a direct chat, returns which of your messages the other person read. Never returns private read positions.",
+      description: "Lists members with or without shared receipts for a visible group message in pages of 50, or counts receipts for your outgoing group messages. In a direct chat, returns which of your messages the other person read. Never returns private read positions.",
       acts: [{ act: "read", resource: "chat.conversation", target: "conversation" }],
       input: object({
         conversation: conversationId, messages: { type: "array", items: messageId, minItems: 1, maxItems: 100, description: "One group message for a reader list, or up to 100 of your messages on one timeline for counts or direct checks." },
         summary: { type: "boolean", description: "Return counts only for your outgoing group messages. Omit after." },
+        status: { type: "string", enum: ["read", "unread"], description: "List members sharing receipts for one group message by status. The first page includes both totals. Unread means no shared receipt." },
         after: string("The next cursor from a group receipt page."),
       }, ["conversation", "messages"]),
       output: object({
-        readers: { type: "array", items: object({ id: { type: "string" }, name: { type: "string" }, picture: { type: "string" } }, ["id", "name"]) },
+        readers: receiptMembers, unread: receiptMembers,
+        totals: object({ read: { type: "integer", minimum: 0 }, unread: { type: "integer", minimum: 0 } }, ["read", "unread"]),
         counts: { type: "array", items: object({ message: messageId, count: { type: "integer", minimum: 0 } }, ["message", "count"]) },
         next: { type: "string" }, seen: { type: "array", items: { type: "string" } }, disabled: { type: "boolean" },
       }, ["readers", "seen", "disabled"]),
-    }, (input, context) => chat.receipts(context, input as { conversation: string; messages: string[]; after?: string; summary?: boolean })),
+    }, (input, context) => chat.receipts(context, input as ReceiptListInput)),
     command({
       id: "chat.read.mark", idempotent: true,
       acts: [{ act: "mark_read", resource: "chat.conversation", target: "conversation" }],
