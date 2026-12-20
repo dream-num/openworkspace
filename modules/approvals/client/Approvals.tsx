@@ -340,6 +340,8 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
               {(canManage || catalog?.canAnalyze) && <option value="records">{t("approvals.records")}</option>}
               {catalog?.canAnalyze && <option value="analytics">{t("approvals.analytics")}</option>}
             </SelectControl>
+            {isTemplatesRoute && !headerAction && <IconButton icon={FilePlus} label={t("approvals.nav.newRequest")}
+              onClick={() => setNewModalTemplateId("")}/>}
           </div>}
           <button
             ref={navigation}
@@ -542,6 +544,29 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
                 </label>
 
                 {!embedded && <>
+                  <div className="ap-filter-person">
+                    <span>{t("approvals.filter.person")}</span>
+                    {personFilter ? (
+                      <span className="ap-pill">
+                        <PersonChip id={personFilter.id} name={personFilter.name} size={22}/>
+                        <button
+                          type="button"
+                          aria-label={t("approvals.filter.clearPerson")}
+                          style={{ padding: 2 }}
+                          onClick={() => setPersonFilter(null)}
+                        >
+                          <X size={14} />
+                        </button>
+                      </span>
+                    ) : (
+                      <PeoplePicker
+                        label={t("approvals.filter.person")}
+                        placeholder={t("approvals.filter.personPlaceholder")}
+                        kinds={["person"]}
+                        onPick={(entry) => setPersonFilter({ id: entry.id, name: entry.name })}
+                      />
+                    )}
+                  </div>
                   {(!kindFilter || ["template", "file"].includes(kindFilter)) && <>
                     <label><span>{t("approvals.classification")}</span>
                       <SelectControl value={category === undefined ? "" : "c" + category}
@@ -600,29 +625,6 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
                     <DateField min={dateFrom} value={dateTo} onChange={(e) => setDateTo(e.target.value)} />
                   </label>
 
-                  <div className="ap-filter-person">
-                    <span>{t("approvals.filter.person")}</span>
-                    {personFilter ? (
-                      <span className="ap-pill">
-                        <PersonChip id={personFilter.id} name={personFilter.name} size={22}/>
-                        <button
-                          type="button"
-                          aria-label={t("approvals.filter.clearPerson")}
-                          style={{ padding: 2 }}
-                          onClick={() => setPersonFilter(null)}
-                        >
-                          <X size={14} />
-                        </button>
-                      </span>
-                    ) : (
-                      <PeoplePicker
-                        label={t("approvals.filter.person")}
-                        placeholder={t("approvals.filter.personPlaceholder")}
-                        kinds={["person"]}
-                        onPick={(entry) => setPersonFilter({ id: entry.id, name: entry.name })}
-                      />
-                    )}
-                  </div>
                   {filterCount > 0 && (
                     <button type="button" onClick={() => {
                       setCategory(undefined);
