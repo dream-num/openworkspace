@@ -251,6 +251,20 @@ test("free capacity accounts for existing commitments and does not deduct them t
   assert.deepEqual(tableFacts([["Room", "Capacity", "Buffer", "Booked"], ...rows], "What is the gross capacity?").deductions, []);
 });
 
+test("a verified balance is a calculation regardless of the question word", () => {
+  for (const prompt of [
+    "What is the available capacity in the spreadsheet?",
+    "How much space is available in the spreadsheet?",
+    "表格中的可用容量是多少？",
+  ]) {
+    const lookup = lookupSession(lookupIntent(prompt), [read("office.sheet.read")], prompt);
+    lookup.observe("office_sheet_read", JSON.stringify({ values: [["Capacity", "Booked"], [46, 11]] }));
+    assert.equal(lookup.verify("46 - 11 = 35"), true);
+    assert.equal(lookup.verify("46 - 11 = 34"), false);
+    assert.equal(lookup.verify("46"), false);
+  }
+});
+
 test("frequencies and elapsed minutes come from records rather than requester estimates", () => {
   const prompt = "What percent of the tickets have status Closed?";
   const lookup = lookupSession(lookupIntent(prompt), [read("office.sheet.read")], prompt);

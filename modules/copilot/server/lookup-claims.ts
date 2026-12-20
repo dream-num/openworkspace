@@ -172,6 +172,8 @@ export function supportedClaims(answer: string, prompt: string, records: string[
   const inputs = new Set(amounts(source));
   const deductions = tables.flatMap(table => table.deductions);
   if (deductions.length && amounts(text).length && !provesDeductions(text, deductions)) return false;
+  // A required ledger establishes calculation intent even for a plain "what is" question.
+  const calculate = deductions.length > 0 || calculation.test(prompt);
   const derived = new Set(tables.flatMap(table => [...table.derived]));
   if (/\bminutes?\b|\u5206\u949f/iu.test(prompt)) {
     const minutes = new Set<number>();
@@ -181,9 +183,9 @@ export function supportedClaims(answer: string, prompt: string, records: string[
     }
     if (minutes.size <= 32) for (const a of minutes) for (const b of minutes) if (a > b) derived.add(a - b);
   }
-  const missing = amounts(text).filter(n => !inputs.has(n) && !(calculation.test(prompt) && derived.has(n)));
+  const missing = amounts(text).filter(n => !inputs.has(n) && !(calculate && derived.has(n)));
   if (!missing.length) return true;
-  if (!calculation.test(prompt) || !inputs.size) return false;
+  if (!calculate || !inputs.size) return false;
   // A number in the question is an operand, never evidence for a direct answer.
   const provided = new Set(amounts(prompt));
   const operands = new Set([...inputs, ...provided]);
