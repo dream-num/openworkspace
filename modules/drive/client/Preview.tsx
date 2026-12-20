@@ -76,11 +76,13 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
   const canDownload = can(file, "canDownload");
   // Mounted originals are opened under their source's read permission.
   const restricted = !canDownload && !file.source;
-  const canDuplicate = can(file, "canDuplicate") && !restricted && !broken;
+  // A browser that cannot display TIFF or HEIC can still ask the image editor to convert it.
+  const invalidPdf = viewer === "pdf" && broken && !url;
+  const canDuplicate = can(file, "canDuplicate") && !restricted && !invalidPdf;
   const canRename = can(file, "canEdit");
   const canTrash = can(file, "canTrash");
   const notAllowed = t("drive.askForAccess");
-  const editUnavailable = broken ? t("drive.noPreviewAvailable") : !canDuplicate ? notAllowed : undefined;
+  const editUnavailable = invalidPdf ? t("drive.noPreviewAvailable") : !canDuplicate ? notAllowed : undefined;
   const save = blob && canDownload ? () => download(blob, file.name) : undefined;
   const Icon = uploadIcon(file);
 
@@ -261,7 +263,7 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
         <strong>{t("drive.noPreviewAvailable")}</strong>
         <span>{formatBytes(file.size ?? 0)}</span>
         <div>
-          {editors[0] && !broken && <button type="button" className="primary" disabled={!blob || !canDuplicate} title={canDuplicate ? undefined : notAllowed} onClick={() => openCopyDialog(editors[0])}>
+          {editors[0] && !invalidPdf && <button type="button" className="primary" disabled={!blob || !canDuplicate} title={editUnavailable} onClick={() => openCopyDialog(editors[0])}>
             {t("drive.preview.editWithApp", { app: productName(editors[0]) })}</button>}
           <button type="button" className="secondary" disabled={!save} title={canDownload ? undefined : notAllowed} onClick={save}>
             <Download size={16}/> {t("drive.download")}</button>
