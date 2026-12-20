@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { monthLanes, onProjectDay, projectMonth, scheduleSpan } from "./project-month.ts";
+import { monthLanes, onProjectDay, projectMonth, projectTimeline, timelineEdge, timelineWindow, scheduleSpan } from "./project-month.ts";
 
 test("the month range follows local weeks, including a short day, exclusive ends and milestones", () => {
   const month = projectMonth("America/New_York", 1, 0, Date.parse("2026-03-31T12:00:00Z"));
@@ -38,4 +38,37 @@ test("the month reserves continuous lanes and exposes hidden items on every affe
   assert.equal(dates[5].hidden, 1);
   assert.deepEqual(dates[6].entries, [span, overlap]);
   assert.equal(dates[7].hidden, 0);
+});
+
+test("continuous schedule uses local inclusive bounds and a small moving window", () => {
+  const start = Date.parse("2026-03-08T05:00:00Z");
+  const end = Date.parse("2026-03-09T04:00:00Z");
+  const axis = projectTimeline("America/New_York", "2026-01-01", [{ start, end }], ["2026-03-15", "2026-03-06"]);
+  assert.equal(axis.first, 90);
+  assert.equal(axis.last, axis.length - 91);
+  assert.equal(axis.dateAt(90), "2026-03-06");
+  assert.equal(axis.dateAt(axis.last), "2026-03-15");
+  assert.equal(axis.span({ start, end })?.first, 92);
+  assert.equal(axis.span({ start, end })?.last, 92);
+  const long = projectTimeline("UTC", "2026-12-01", [], ["2010-03-01", "2070-05-01"]);
+  const view = timelineWindow(60000, 1100, 26, long.length);
+  assert.ok(view.to - view.from < 61 && view.from > 2000);
+  assert.equal(projectTimeline("UTC", "2026-10-01", [], []).length, 181);
+});
+
+test("a lane arrow appears only after the last visible pixel of the bar or due date leaves the timeline", () => {
+  const span = { first: 10, last: 12 };
+  const direction = (left: number, width = 100) => timelineEdge(span, { left, width }, 36, false);
+  assert.equal(direction(260), "right");
+  assert.equal(direction(260.5), undefined);
+  assert.equal(direction(363), undefined);
+  assert.equal(direction(467.5), undefined);
+  assert.equal(direction(468), "left");
+  assert.equal(direction(0, 0), undefined);
+  const due = { first: 10, last: 10 };
+  const point = (left: number) => timelineEdge(due, { left, width: 100 }, 36, true);
+  assert.equal(point(269), "right");
+  assert.equal(point(272), undefined);
+  assert.equal(point(384), undefined);
+  assert.equal(point(387), "left");
 });

@@ -7,6 +7,10 @@ import { FILE_RESOURCE } from "@open-workspace/core/surface";
 import { nativePin } from "./material-source";
 import { projectRows, type Source } from "./project-sources";
 
+export function graphLink(project: string, type: string, id: string) {
+  return "#/projects/p/" + encodeURIComponent(project) + "?section=graph&focus=" + encodeURIComponent(JSON.stringify([type, id]));
+}
+
 export type Category = "target" | "milestone" | "person" | "file" | "approval" | "task" | "event" | "chat" | "link" | "flow" | "booking";
 export type RelationKind = "assigned" | "books" | "participates" | "attached" | "derived" | "includes" | "precedes" | "discussed" | "requested" | "mentions";
 export interface Connection { from: string; to: string; kind: RelationKind; evidence: string; project: string; quote?: string }

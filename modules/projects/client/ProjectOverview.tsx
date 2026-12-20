@@ -5,16 +5,18 @@ import { displayNumber, displayTimeZone } from "@open-workspace/client-core/loca
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { displayDate, formatWhen, trashedIds, type WorkspaceFile } from "@open-workspace/client-core/model";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { ChevronRight, Clock3, FolderKanban, CalendarDays, ClipboardList, ListChecks, MessagesSquare, Users } from "@open-workspace/client-core/ui/icons";
+import { ChevronRight, Radar, Clock3, FolderKanban, CalendarDays, ClipboardList, ListChecks, MessagesSquare, Users } from "@open-workspace/client-core/ui/icons";
 import { FILE_RESOURCE } from "@open-workspace/core/surface";
-import type { GoalWatch, ProjectRecord, ProjectSignal } from "@open-workspace/core/projects";
+import { DISCUSSION_EVENT, type GoalWatch, type ProjectRecord, type ProjectSignal } from "@open-workspace/core/projects";
 import { addDays, calendarDays, epochMilliseconds, instant } from "@open-workspace/intl/time";
 import { PlanSummary } from "./ProjectPlan";
 import { ProjectBrief } from "./ProjectBrief";
+import { hasRoom } from "./ProjectMeetings";
 import { ProjectChat } from "./ProjectChat";
 import { available } from "./project-groups";
 import { useApprovalRows } from "./ProjectApprovals";
-import { projectRows, scheduledItems, sourceKind, type ProjectRow } from "./project-sources";
+import { graphLink } from "./project-relations";
+import { projectRows, scheduledItems, sourceKind, type ProjectItem, type ProjectRow } from "./project-sources";
 
 const taskStates = ["done", "pending", "late"] as const;
 
@@ -77,7 +79,7 @@ export function ProjectOverview({ goal, watches, files, select, materials, check
   const tasks = [...new Map(rows.flatMap(row => row.kind === "task" && row.item && row.item.status !== "dismissed"
     ? [[row.item.id, row.item] as const] : [])).values()].map(item =>
     item.status === "open" && item.due !== undefined ? { ...item, overdue: item.due < now } : item);
-  const open = tasks.filter(task => task.status !== "done").sort((a, b) => (a.due ?? Infinity) - (b.due ?? Infinity));
+  const open = tasks.filter(task => task.status !== "done").sort((a, b) => (a.due ?? a.start ?? Infinity) - (b.due ?? b.start ?? Infinity));
   const groups = {
     done: tasks.filter(item => item.status === "done"),
     pending: open.filter(item => !item.overdue),
@@ -90,6 +92,15 @@ export function ProjectOverview({ goal, watches, files, select, materials, check
   const communication = goal.bindings.filter(binding => binding.communication || ["meeting", "conversation"].includes(sourceKind(binding) ?? ""));
   const date = (ms: number, allDay?: boolean) => displayDate(ms, locale, allDay
     ? { month: "short", day: "numeric" } : { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+  const eventLink = (item: ProjectItem) => {
+    if (item.kind !== "event" || item.start === undefined || !goal.scheduleId) return item.href;
+    const params = new URLSearchParams({ section: "progress", on: calendarDays(zone).day(item.start) });
+    if (goal.bindings.some(b => b.resource.type === DISCUSSION_EVENT && b.resource.id === item.id)) {
+      params.set("event", item.id);
+      if (item.occurrence) params.set("occurrence", item.occurrence);
+    }
+    return "#/projects/p/" + encodeURIComponent(goal.id) + "?" + params;
+  };
   const events = scheduledItems(rows).filter(item => item.kind !== "task" && (item.end ?? item.start!) >= now && item.start! < until);
   const rooms = rows.flatMap(row => row.kind === "conversation" && row.item ? [row.item] : []);
   const references = rows.flatMap(row => row.kind === "reference" && row.item ? [row.item] : []);
@@ -150,10 +161,10 @@ export function ProjectOverview({ goal, watches, files, select, materials, check
   }
   const recent = [...updates.values()].sort((a, b) => b.at - a.at);
   const completed = new Set(groups.done.map(item => item.href));
-  const facts: ProjectSignal[] = recent.filter(item =>
+  const facts: (ProjectSignal & { since?: boolean })[] = recent.filter(item =>
     !item.href.startsWith("#/tasks/item/") || completed.has(item.href)).slice(0, 3).map(item => ({
     ...item, kind: "progress", text: t(completed.has(item.href) ? "projects.brief.done" : item.linked ? "projects.brief.linked" : "projects.context.updated", { title: item.title }),
-    author: previous && item.at > previous ? t("projects.context.since") : undefined,
+    since: !!previous && item.at > previous,
   }));
   for (const item of open) {
     if (item.due === undefined || (!item.overdue && (item.end ?? 0) <= item.due + 1)) continue;
@@ -184,7 +195,7 @@ export function ProjectOverview({ goal, watches, files, select, materials, check
       at: Date.parse(goal.deadlineAt), text: t("projects.brief.deadline") });
   const ordered = owner ? [owner, ...team.filter(person => person !== owner)] : team;
   const badge = (person: typeof team[number]) => person.name || person.email || t(`workspace.project.role.${person.role}`);
-  const visibleTasks = filter ? groups[filter] : open.filter(task => task.href !== first?.href || goal.openFindingsCount);
+  const visibleTasks = filter ? groups[filter] : [];
   return <div className="po-summary">
     <ProjectBrief goal={goal} facts={facts} pending={!ready}/>
     {!ready ? <LoadingBar label={t("projects.summary.loading")}/>
@@ -235,8 +246,7 @@ export function ProjectOverview({ goal, watches, files, select, materials, check
           </a>)}</div>
       </section>
       <div className="po-main">
-        {materials}
-        <section className="po-approvals">
+        {!!approvals.length && <section className="po-approvals">
           <div className="po-heading">
             <h2>{t("projects.summary.approvalProgress")}</h2>
             <button type="button" onClick={() => select("approvals")}>{t("projects.summary.openApprovals")}<ChevronRight size={16}/></button>
@@ -249,18 +259,31 @@ export function ProjectOverview({ goal, watches, files, select, materials, check
             <span className="po-copy"><bdi>{request.title}</bdi><small><PersonChip id={request.requesterId} name={request.requesterName} size={22}/> · {formatWhen(request.updatedAt, locale)}</small></span>
             <small className="po-status" data-status={request.status}>{t(`projects.approval.state.${request.status}`)}</small>
           </a>)}
-        </section>
+        </section>}
         {(notices.length > 0 || events.length > 0) && <section className="po-card">
           {notices.slice(0, 2).map(item => <button type="button" className="po-line" key={item.id} onClick={() => {
             document.getElementById("project-reminders")?.focus();
           }}><span className="po-icon"><Clock3 size={18}/></span><bdi>{item.conditionSummary}</bdi><small>{t("projects.summary.reminder")}</small></button>)}
           {events.length > 0 && <div className="po-appointment">
-            <h3>{t("projects.summary.schedule")}</h3>
-            {events.slice(0, 3).map(item => <a key={item.href} className="po-line" href={item.href}>
-              <span className="po-icon"><CalendarDays size={18}/></span><bdi>{item.title}</bdi><small>{date(item.start!, item.allDay)}</small>
-            </a>)}
+            <div className="po-heading"><h2>{t("projects.summary.schedule")}</h2>
+              <small>{t("projects.summary.booked", { count: events.filter(hasRoom).length })}</small></div>
+            {events.slice(0, 3).map(item => <div className="po-event" key={item.href}>
+              <a className="po-line" href={eventLink(item)}>
+                <span className="po-icon"><CalendarDays size={18}/></span><bdi>{item.title}</bdi><small>{date(item.start!, item.allDay)}</small>
+              </a>
+              {item.kind === "event" && goal.bindings.some(b => b.resource.type === DISCUSSION_EVENT && b.resource.id === item.id) &&
+                <a className="po-event-graph" href={graphLink(goal.id, DISCUSSION_EVENT, item.id)}
+                  title={t("projects.plan.relations")} aria-label={t("projects.plan.eventRelations", { title: item.title, date: date(item.start!, item.allDay) })}>
+                  <Radar size={18}/>
+                </a>}
+            </div>)}
           </div>}
         </section>}
+        <div className="po-heading po-context"><h2>{t("projects.summary.context")}</h2>
+          <button type="button" onClick={() => select("graph")}>{t("projects.plan.relations")}<ChevronRight size={16}/></button>
+        </div>
+        {materials}
+        <details className="po-extra"><summary>{t("projects.summary.records")}</summary>
         {!goal.openFindingsCount && checks}
         {!!changes.length && <section className="po-card">
           <div className="po-heading"><h2>{t("projects.summary.recent")}</h2></div>
@@ -274,12 +297,6 @@ export function ProjectOverview({ goal, watches, files, select, materials, check
             </div>;
           })}
         </section>}
-      </div>
-      <aside className="po-side">
-        {chat && schedule && <ProjectChat key={goal.id + "/" + room?.id} room={room} workspace={goal.workspaceId}
-          active={goal.state === "active"} restricted={restrictedChat}
-          manage={goal.canEdit && goal.state === "active" ? () => select("communication") : undefined}/>}
-
         <section className="po-card">
           <div className="po-heading">
             <h2>{t("projects.summary.people")} · {displayNumber(team.length)}</h2>
@@ -320,6 +337,13 @@ export function ProjectOverview({ goal, watches, files, select, materials, check
             <span className="po-icon"><FolderKanban size={18}/></span><bdi>{item.title}</bdi><ChevronRight size={16}/>
           </a>)}
         </section>}
+        </details>
+      </div>
+      <aside className="po-side">
+        {chat && schedule && <ProjectChat key={goal.id + "/" + room?.id} room={room} workspace={goal.workspaceId}
+          active={goal.state === "active"} restricted={restrictedChat}
+          manage={goal.canEdit && goal.state === "active" ? () => select("communication") : undefined}/>}
+
         {children}
       </aside>
     </div>

@@ -30,3 +30,6 @@
   .pb-section + .pb-section { border: none; padding: 12px 0 0; border-top: 1px solid var(--pb-rule); }
   .pb .pg-questions { width: 100%; margin-inline-start: 0; }
 }
+.pb-evidence { margin-block-start: 4px; font-size: 12px; color: var(--pb-muted); }
+.pb-evidence summary { cursor: pointer; color: var(--ow-color-primary); }
+.pb-evidence a { font-size: 13px; overflow-wrap: anywhere; }

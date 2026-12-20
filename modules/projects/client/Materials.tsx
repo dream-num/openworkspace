@@ -14,6 +14,7 @@ import { FilePlus } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import type { ProjectRecord, GoalBinding } from "@open-workspace/core/projects";
 import { FILE_RESOURCE } from "@open-workspace/core/surface";
+import { graphLink } from "./project-relations";
 import { projectApi } from "./project-api";
 import { canCompareUpload, materialSource, nativePin, type MaterialSource } from "./material-source";
 
@@ -167,6 +168,7 @@ function Material({ item, source, busy, remove }: {
         }}>{t(!pinned || same ? "projects.view" : "projects.pinned")}</a>
           : item.retained ? <button type="button" className="text-button po-view" onClick={open}>{t("projects.pinned")}</button>
           : <span>{t("projects.unavailable")}</span>}
+        {file && <a href={graphLink(item.projectId, FILE_RESOURCE, item.resource.id)}>{t("projects.plan.relations")}</a>}
         {file && pinned && !same && <a href={filePath(file)} target="_blank" rel="noopener">{t("projects.latest")}</a>}
         {source && canCompare && <button type="button" className="text-button" onClick={() => setPreview({ compare: true, source })}>
           {t("projects.compare")}
