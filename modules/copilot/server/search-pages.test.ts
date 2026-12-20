@@ -306,3 +306,11 @@ test("a public field request binds the publisher separately from the reply forma
   assert.equal(pageIntent(ask + " Just the number. Then send it."), undefined);
   assert.equal(pageIntent(subject + " Which port? Just the number."), undefined);
 });
+
+test("a second subject cannot inherit the selected publication or reference", () => {
+  const publication = "Search Index for RFC 1234 Air Travel on docs.example. ";
+  assert.equal(pageIntent(publication + "When was RFC 9999 published? Give only the month and year."), undefined);
+  assert.equal(pageIntent("Search Index for Air Travel on docs.example. When was it published? Give only the month and year."), undefined);
+  const reference = "Using Index, find the HTTP Gone status reference on atlas.example. ";
+  assert.equal(pageIntent(reference + "What is the Not Found status code? Return only the digits."), undefined);
+});

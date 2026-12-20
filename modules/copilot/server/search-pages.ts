@@ -15,9 +15,12 @@ export function pageIntent(prompt: string): { publisher: string; title: string; 
     if (!target) return;
     const provider = target[1].toLowerCase(), publisher = host.toLowerCase().replace(/^www\./, "");
     const subject = target[2];
-    const code = /\s+reference$/i.test(subject) && /\b(?:status )?code$/i.test(question);
+    // Direct extraction is safe only for a self-reference. A different
+    // subject in the question must not inherit the first subject’s evidence.
+    const code = /\s+reference$/i.test(subject) && /^what is its (?:three-digit )?(?:status )?code$/i.test(question);
     const month = single.field === "month and year";
-    if (month && !/\bpublished\b/i.test(question)) return;
+    if (month && (!/^[a-z]{2,12} \d{1,8} [^\n?!]{1,180}$/i.test(subject) ||
+        !/^(?:what month and year|when) was it published$/i.test(question))) return;
     if (!month && (!/^[\w -]{2,110}$/.test(subject) || !code && !/^according to (?:that|the|this) page,/i.test(question))) return;
     const title = words(month ? subject : subject.replace(code ? / reference$/i : / page$/i, ""));
     if (!title) return;
