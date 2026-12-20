@@ -925,21 +925,28 @@ test("Office requests keep native creation and readback, with a separate path fo
   ];
   const native = [
     ["写一份文档", "doc"], ["Make a Word report", "doc"], ["写一份周报，不要直接生成 .docx", "doc"],
+    ["写一份周报，不要打印成 PDF", "doc"], ["Make a report without generating a PDF", "doc"],
     ["做一份 Excel 预算表，不要导出 XLSX", "sheet"], ["Make a PowerPoint", "slide"],
     ["Use input.csv to create a native workbook", "sheet"], ["Create a document from notes.docx", "doc"],
+    ["Use budget.pdf to create a native workbook", "sheet"], ["请根据合同.pdf创建一份原生文档", "doc"],
     ["请根据预算.xlsx创建一份原生工作簿", "sheet"],
     ["建立客户多维表", "base"], ["Create a smart table", "base"], ["画一张白板", "board"],
   ];
-  const copies = ["再导出一份", "Save as DOCX", "请转为 Excel 副本", "Export an XLSX copy, no CSV", "导出 Excel，不要导出 CSV"];
+  const copies = [
+    "再导出一份", "Save as DOCX", "请转为 Excel 副本", "Export an XLSX copy, no CSV", "导出 Excel，不要导出 CSV",
+    "把这个表格打印成 PDF", "Print this spreadsheet to PDF", "把文档转成 PDF 发给我", "Output a PDF of this presentation",
+    "把白板输出一个 PDF 到对话框", "Export as PDF", "给我一份 PDF 版本",
+  ];
   for (const size of [0, 150]) {
     const others = Array.from({ length: size }, (_, i) => catalogTool("app" + i + ".item.list", "app" + i));
-    const choices = await offeredFor([...others, ...entries], [...native.map(([prompt]) => prompt), "整理一下", ...copies]);
+    const choices = await offeredFor([...others, ...entries], [...native.map(([prompt]) => prompt), "整理一下", "总结 report.pdf", ...copies]);
     for (const [index, [, kind]] of native.entries()) {
       assert.ok(choices[index].includes("office.document.create"));
       assert.ok(choices[index].includes("office." + kind + ".read"));
       assert.ok(!choices[index].includes("office.document.export"));
     }
     assert.ok(!choices[native.length].includes("office.document.export"));
+    assert.ok(!choices[native.length + 1].includes("office.document.export"));
     for (const tools of choices.slice(-copies.length)) {
       for (const id of ["office.document.export", "workspace.task.get", "drive.file.search"]) assert.ok(tools.includes(id), id);
     }

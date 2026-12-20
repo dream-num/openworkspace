@@ -313,6 +313,8 @@ section:first-child > .dr-group { margin-top: 8px; }
 .dv-space { flex: 1; }
 .dv-button, .dv-menu > .popover-trigger { display: inline-grid; place-items: center; flex: 0 0 auto; width: 40px; height: var(--ow-control-height-40); border: 0; border-radius: var(--ow-radius-circle); background: transparent; color: var(--ow-color-on-preview-stage); text-decoration: none; }
 .dv-button:hover, .dv-menu > .popover-trigger:hover { background: var(--ow-color-preview-hover); }
+.dv-bar .panel-button { color: var(--ow-color-on-preview-stage); }
+.dv-bar .panel-button:not([data-panel="copilot"]):hover { background: var(--ow-color-preview-hover); }
 .dv-open { display: flex; flex: 0 0 auto; gap: 8px; }
 .dv-open button { display: inline-flex; align-items: center; gap: 8px; height: var(--ow-control-height-36); padding-block: 0; padding-inline: 10px 16px; border: 1px solid var(--ow-color-preview-outline); border-radius: var(--ow-radius-18); background: var(--ow-color-preview-control); color: var(--ow-color-on-preview-stage); font-weight: var(--ow-font-weight-medium); white-space: nowrap; }
 .dv-open button:hover { background: var(--ow-color-preview-control-hover); }

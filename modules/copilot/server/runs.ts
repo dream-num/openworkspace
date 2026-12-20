@@ -119,12 +119,14 @@ const officeKindsInSpeech: [string, RegExp][] = [
 ];
 function requestsOfficeCopy(prompt: string): boolean {
   // An input filename is not an export request. A declined format only rules out its own clause.
-  const declined = /\b(?:do not|don't|no|without|never)\s+(?:(?:an?|directly|generate|create|save|as)\s+)*\.?(?:export|download|save as|docx|xlsx|pptx|csv|tsv)/iu;
-  const declinedChinese = /(?:\u4e0d[\u8981\u7528]|\u65e0\u9700|\u4e0d\u9700\u8981)\s*(?:\u76f4\u63a5)?(?:\u5bfc\u51fa|\u4e0b\u8f7d|\u53e6\u5b58|(?:\u751f\u6210\s*)?\.?(?:docx|xlsx|pptx|csv|tsv))/iu;
+  const declined = /\b(?:do not|don't|no|without|never)\s+(?:(?:an?|directly|generate|create|make|output|produce|render|save|print(?:ing)?|export(?:ing)?|download(?:ing)?|as|to|into)\s+)*\.?(?:export|download|save as|print(?:ing)?|pdf|docx|xlsx|pptx|csv|tsv)/iu;
+  const declinedChinese = /(?:\u4e0d[\u8981\u7528]|\u65e0\u9700|\u4e0d\u9700\u8981)\s*(?:\u76f4\u63a5)?(?:\u5bfc\u51fa|\u4e0b\u8f7d|\u53e6\u5b58|\u6253\u5370|\u5217\u5370|(?:(?:\u751f\u6210|\u8f93\u51fa|\u8f6c(?:\u6362)?[\u4e3a\u6210])\s*)?(?:\u4e00[\u4efd\u4e2a\u5f20\u9875])?\s*\.?(?:pdf|docx|xlsx|pptx|csv|tsv))/iu;
   return prompt.split(/[,;!?\n\uff0c\u3002\uff1b\uff01\uff1f]|\.\s+|\bbut\b/iu).some(clause => {
     if (declined.test(clause) || declinedChinese.test(clause)) return false;
-    return /\b(?:export|download|save as)\b|[\u5bfc\u532f\u5c0e]\u51fa|\u4e0b\u8f7d|\u53e6\u5b58/iu.test(clause)
+    return /\b(?:export|download|save as|print)\b|[\u5bfc\u532f\u5c0e]\u51fa|\u4e0b\u8f7d|\u53e6\u5b58|\u6253\u5370|\u5217\u5370/iu.test(clause)
       || /(?:^|[^\w.-]|(?<![\p{L}\p{N}_-])\.)(?:docx|xlsx|pptx|csv|tsv)\b/iu.test(clause)
+      || /\b(?:to|as|into|in)\s+(?:an?\s+)?\.?pdf\b|\b(?:generate|create|make|output|produce|render|deliver|send|give(?:\s+me)?)\s+(?:an?\s+)?(?:[\w-]+\s+){0,2}\.?pdf\b|\bpdf\s+(?:copy|version|export|printout)\b/iu.test(clause)
+      || /(?:\u8f6c(?:\u6362)?[\u4e3a\u6210]|\u8f93\u51fa|\u751f\u6210|\u5236\u4f5c|\u4fdd\u5b58[\u4e3a\u6210]|(?:\u53d1)?\u7ed9\u6211|\u505a(?:\u4e00[\u4efd\u4e2a])?)\s*(?:\u4e00[\u4efd\u4e2a\u5f20\u9875])?\s*\.?pdf\b|\bpdf\s*(?:\u526f\u672c|\u7248\u672c|\u683c\u5f0f)/iu.test(clause)
       || /(?:word|excel|powerpoint|ppt)\s*(?:copy|\u526f\u672c)|\u8f6c(?:\u6362)?[\u4e3a\u6210]\s*(?:word|excel|powerpoint|ppt)/iu.test(clause);
   });
 }
@@ -136,12 +138,19 @@ function initialConversationTools(tools: AgentTool[], prompt: string, resolved?:
     if (reader) preferred.add(reader);
   }
   if (resolved?.moduleId === "office") {
-    const kind = resolved.resources[0]?.kind;
-    // An app surface without a resolved file can still offer the standard Office readers and writers.
-    for (const [type] of officeKindsInSpeech) {
-      if (kind && kind !== type) continue;
-      preferred.add("office." + type + ".read");
-      preferred.add("office." + type + ".write");
+    const rawKind = resolved.resources[0]?.kind;
+    const kind = rawKind === "smartdoc" ? "doc" : rawKind;
+    if (kind === "pdf") {
+      preferred.add("drive.pdf.read");
+    } else {
+      // An app surface without a resolved file can still offer the standard Office readers and writers.
+      for (const [type] of officeKindsInSpeech) {
+        if (kind && kind !== type) continue;
+        preferred.add("office." + type + ".read");
+        if (type === "board") preferred.add("office.board.add");
+        else if (type === "slide") preferred.add("office.slide.add");
+        else preferred.add("office." + type + ".write");
+      }
     }
     preferred.add("drive.file.list");
   }
@@ -161,7 +170,11 @@ function initialConversationTools(tools: AgentTool[], prompt: string, resolved?:
       preferred.add("office.board.read");
     }
   }
-  if (requestsOfficeCopy(prompt)) preferred.add("office.document.export");
+  if (requestsOfficeCopy(prompt)) {
+    preferred.add("office.document.export");
+    preferred.add("workspace.task.get");
+    if (resolved?.moduleId !== "office") preferred.add("drive.file.search");
+  }
   if (requestedPages(prompt).size) preferred.add("chat.link.read");
   if (!resolved || resolved.moduleId === "admin") preferred.add(PLAN_TOOL);
   const names = tools.filter(tool => preferred.has(tool.capability)).map(tool => tool.name);
@@ -875,12 +888,16 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
   }
 
   // Give the model the saved copy, not just a job it may mistake for a file. Slow exports stay trackable by ID.
-  async function officeCopy(live: Live, handle: unknown, signal: AbortSignal) {
+  // Headless Chromium PDF printing can take longer on browser cold-start or multi-page documents, so wait longer for PDF.
+  async function officeCopy(live: Live, handle: unknown, signal: AbortSignal, format?: string) {
     // The registry returns a TaskView. A call already inside a task can return the file directly.
     let task = handle as TaskView | undefined;
     if (task?.kind !== "workspace.capability.run") return handle;
     const id = task.id;
-    for (const ms of [200, 500, 1000, 2000, 4000]) {
+    const intervals = format === "pdf"
+      ? [200, 500, 1000, 1500, 2000, ...Array<number>(18).fill(2000)]
+      : [200, 500, 1000, 2000, 4000];
+    for (const ms of intervals) {
       await delay(ms, undefined, { signal });
       task = await registry.execute("workspace.task.get", { id }, acting(live), signal) as TaskView;
       if (task.state === "done") return task.output;
@@ -1211,8 +1228,9 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           if (entry.id === "automation.flow.run" && result && typeof result === "object" && "run" in result && typeof result.run === "string" && result.run) {
             (live.queuedFlows ??= new Set()).add(call);
           }
+          const exportFormat = typeof (input as { format?: unknown } | undefined)?.format === "string" ? (input as { format?: string }).format : undefined;
           const output = entry.id === "office.document.export" && selected.some(item => item.entry.id === "workspace.task.get")
-            ? await officeCopy(live, result, signal) : result;
+            ? await officeCopy(live, result, signal, exportFormat) : result;
           // A provider can report a failed tool in a successful transport envelope.
           // Reject it before recording a receipt, preview or citation.
           if ((entry.id === "automation.connection.read" || entry.id === "automation.datanode.read") &&

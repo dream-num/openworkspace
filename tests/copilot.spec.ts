@@ -664,6 +664,37 @@ test("a workbook requested from Drive opens in Sheets and an export adds a separ
   expect((await tool(request, "office_sheet_read", { id: book.id })).values).toEqual([["0012", 6, 350, 2100]]);
 });
 
+test("a PDF print request offers office.document.export and renders a downloadable PDF card in chat (COP-09)", async ({ page, request }) => {
+  const created = await request.post("/workspace-api/files", { data: { kind: "pdf", name: "Handbook", parentId: null } });
+  expect(created.ok()).toBe(true);
+  const { id } = await created.json() as { id: string };
+  await page.goto(`/#/file/${id}`);
+  await expect(page.locator(".univer-host canvas").first()).toBeVisible({ timeout: 20000 });
+  const side = await openPanel(page);
+  await expectPageContext(side, "Following page · Handbook");
+  await script([
+    { toolCalls: [{ name: "office_document_export", arguments: { id, format: "pdf" } }] },
+    { text: "The PDF is ready." },
+  ]);
+  await composer(page).fill("Print this document to PDF.");
+  await composer(page).press("Enter");
+  await expect(step(page, "office.document.export")).toContainText("Done", { timeout: 20000 });
+  await expect(side.locator(".cp-turn").last()).toHaveAttribute("data-state", "done");
+  const card = side.locator(".cp-turn").last().locator(".cp-output");
+  await expect(card).toBeVisible();
+  await expect(card.locator(".cp-output-title strong")).toHaveText("Handbook.pdf");
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    card.getByRole("button", { name: "Download", exact: true }).click(),
+  ]);
+  expect(download.suggestedFilename()).toBe("Handbook.pdf");
+  const bytes = await readFile(await download.path());
+  expect(bytes.subarray(0, 5).toString("ascii")).toBe("%PDF-");
+  const { first, context } = await officeModelContext();
+  expect(first.tools).toContain("office_document_export");
+  expect(context).toMatchObject({ provider: "office.pdf", readOnDemand: [{ tool: "drive_pdf_read", input: { id } }] });
+});
+
 test("in a sheet Copilot sees the file and the selection, and its reads and writes are shown as they happen (COP-03, COP-09)", async ({ page, request }) => {
   const id = await budget(request, page);
   const side = await openPanel(page);
