@@ -116,7 +116,13 @@ test("checkout fetches the exact Rust release, skips CI and refreshes on a sourc
   put("engines/target/build/lib.rs", "generated");
   await fetchEngines(options);
   assert.equal(requests.length, 2);
+  await fetchEngines({ ...options, env: { CI: "true" } });
+  assert.equal(readFileSync(file, "utf8"), tag);
   put("engines/search/src/lib.rs", "fn second() {}\n");
+  await fetchEngines({ ...options, env: { npm_config_offline: "true" } });
+  assert.equal(existsSync(file), false);
+  assert.equal(existsSync(file + ".release"), false);
+  assert.equal(requests.length, 2);
   await fetchEngines(options);
   assert.notEqual(engineRelease(base), tag);
   assert.equal(readFileSync(file, "utf8"), engineRelease(base));

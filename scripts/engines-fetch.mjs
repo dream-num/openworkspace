@@ -9,7 +9,8 @@ import { asset, engineFilename, engineRelease, engines, hostPlatform, platforms,
 const checksum = bytes => "sha256:" + createHash("sha256").update(bytes).digest("hex");
 
 export async function fetchEngines({ optional, env = process.env, fetcher = fetch, base = root, platform = hostPlatform() }) {
-  if (!platforms.includes(platform) || (optional && (env.CI || env.npm_config_offline === "true"))) return;
+  if (!platforms.includes(platform)) return;
+  const offline = optional && (env.CI || env.npm_config_offline === "true");
   const cache = join(base, ".data/engines-cache");
   let tag, metadata;
   for (const engine of engines(base)) {
@@ -20,14 +21,17 @@ export async function fetchEngines({ optional, env = process.env, fetcher = fetc
     const file = join(cache, name);
     const temporary = file + "." + randomUUID();
     try {
-      tag ??= engineRelease(base);
       // Existing loaders use the Cargo.lock suffix. Source-only changes must invalidate that cache too.
       const receipt = file + ".release";
       if (existsSync(file)) {
+        tag ??= engineRelease(base);
         const saved = await readFile(receipt, "utf8").catch(() => "");
         if (saved === tag + " " + checksum(await readFile(file))) continue;
         await rm(file, { force: true });
+        await rm(receipt, { force: true });
       }
+      if (offline) continue;
+      tag ??= engineRelease(base);
       const signal = AbortSignal.timeout(optional ? 15_000 : 60_000);
       if (!metadata) {
         const release = await fetcher("https://api.github.com/repos/dream-num/openworkspace/releases/tags/" + tag, { signal });

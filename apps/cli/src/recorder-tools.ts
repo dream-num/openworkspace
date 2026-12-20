@@ -53,8 +53,9 @@ type RecorderChoice = {
 export async function chooseRecorder({ home, env, mode, retry, ask, explicit }: RecorderChoice): Promise<RecorderMode | "skip"> {
   if (mode !== "local" || explicit || env.WORKSPACE_LOCAL_RECORDER?.trim().toLowerCase() === "on") return mode;
   if (recorderDisabled(home)) return "off";
+  if (env.CI || env.npm_config_offline === "true") return "skip";
   if (hasRecorderTools(home)) return "local";
-  if (env.CI || env.npm_config_offline === "true" || !ask) return "skip";
+  if (!ask) return "skip";
   const answer = await ask(recorderPrompt(retry, codecNotice));
   if (answer === undefined) return "skip";
   return /^(y|yes|是)$/i.test(answer.trim()) ? "local" : "off";
@@ -112,7 +113,9 @@ export async function installRecorderTools(home: string, mode: RecorderMode | "s
   if (mode === "local") {
     log(codecNotice + " Disable with WORKSPACE_LOCAL_RECORDER=off. See OpenH264-BINARY-LICENSE.txt.");
     const target = join(home, recorderRelease + "-" + platform);
-    if (!existsSync(target)) {
+    const cached = existsSync(target);
+    const usable = cached && await recorderTools(home, {}).then(() => true, () => false);
+    if (!usable) {
       const stage = await mkdtemp(join(home, ".tools-"));
       try {
         if (build) {
@@ -125,14 +128,15 @@ export async function installRecorderTools(home: string, mode: RecorderMode | "s
           }
         }
         await verifyRecorderTools(toolsAt(stage));
+        // Keep a damaged installation intact until its replacement has passed every check.
+        if (cached) await rm(target, { recursive: true, force: true });
         try { await rename(stage, target); }
         catch (error) {
           if (!existsSync(target)) throw error;
+          await recorderTools(home, {});
         }
       } finally { await rm(stage, { recursive: true, force: true }); }
     }
-    await verifyCodec(target);
-    await verifyRecorderTools(toolsAt(target));
   }
   await rm(disabled(home), { force: true });
 }
