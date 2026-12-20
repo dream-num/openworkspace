@@ -1,0 +1,51 @@
+name: Publish Rust engines
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/engine-release.yml"
+      - ".github/workflows/rust-engines.yml"
+      - "scripts/build-engines.mjs"
+      - "scripts/engine-licenses.mjs"
+      - "scripts/engines.mjs"
+      - "scripts/licenses.mjs"
+      - "scripts/publish-native.ts"
+      - "LICENSE"
+      - "engines/**/*.rs"
+      - "engines/**/*.toml"
+      - "engines/**/Cargo.lock"
+      - "engines/**/package.json"
+      - "services/mail/**/*.rs"
+      - "services/mail/**/*.toml"
+      - "services/mail/**/Cargo.lock"
+      - "services/mail/**/package.json"
+
+permissions:
+  contents: read
+
+jobs:
+  engines:
+    uses: ./.github/workflows/rust-engines.yml
+
+  publish:
+    if: github.repository == 'dream-num/openworkspace' && github.ref == 'refs/heads/main'
+    needs: engines
+    concurrency: publish-engines-${{ github.sha }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: engine-*
+          merge-multiple: true
+          path: native
+      - name: Verify and publish the platform binaries and license notices
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/publish-native.ts engines native release --publish
