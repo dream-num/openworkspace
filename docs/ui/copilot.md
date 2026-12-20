@@ -12,7 +12,7 @@ In the agent's meeting preparation settings, the employee can choose a short Cha
 
 ### Do not disturb
 
-The account menu, bell and **Later** on a reminder open the same workspace dialog. The 40 px icon control uses the bell header's existing size. The shared radio rows have a 44 px minimum height. A manual deadline and Calendar focus display their respective end times. Ending the manual pause leaves Calendar unchanged.
+The account menu, bell and **Later** on a reminder open the same workspace dialog. In the Google pack at 1440 × 900, the account panel measures 342 × 706 px with the 38 px pause row included. The 40 px icon control uses the bell header's existing size. The shared radio rows have a 44 px minimum height. A manual deadline and Calendar focus display their respective end times. Ending the manual pause leaves Calendar unchanged.
 
 Background preparation continues. The first current review after focus appears alone. A review with nothing left to do returns to the bell. During that session other earlier cards wait for the shortest **Later** interval (15 minutes), unless urgent, due before the next opportunity or explicitly snoozed until now. New items remain eligible. This applies to interruptions only and leaves the inbox available.
 
