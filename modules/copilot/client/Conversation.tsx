@@ -150,7 +150,7 @@ function SourceBar({ binding, disabled, store }: {
   const action = binding.summary ? t("copilot.context.refresh") : t("copilot.context.unpin");
   const Icon = binding.summary ? RefreshCw : X;
   return <div className="cp-source-bar">
-    <Pin size={15} aria-hidden/>
+    <Pin size={16} aria-hidden/>
     <SourceStatus source={binding} pinned/>
     <button type="button" disabled={disabled} aria-label={action}
       title={binding.summary ? action : t("copilot.context.unpinHint")}
