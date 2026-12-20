@@ -1,6 +1,6 @@
-import type { OrgTemplateSummary, StarterGallery } from "@open-workspace/core/document-management";
+import { defaultCategoryPosition, type OrgTemplateSummary, type StarterGallery } from "@open-workspace/core/document-management";
 import { useEffect, useState } from "react";
-import { templateText, type FileKind } from "../apps";
+import { templateCategoryName, templateText, type FileKind } from "../apps";
 import { callCapability } from "../capabilities";
 import { useLocale, useT } from "../i18n";
 import { nameFilter } from "../names";
@@ -40,7 +40,7 @@ export function useTemplateChoices(made: FileKind | undefined, gallery: StarterG
   published: OrgTemplateSummary[] | undefined, query: string, category: string) {
   const t = useT();
   const locale = useLocale();
-  const types = new Map<string, string>();
+  let types = new Map<string, string>();
   const choices: TemplateChoice[] = [];
   const label = (item: Pick<OrgTemplateSummary, "departmentName" | "scope">, name: string) =>
     name + " · " + (item.departmentName ?? t(`workspace.templates.scope.${item.scope ?? "organization"}`));
@@ -52,12 +52,19 @@ export function useTemplateChoices(made: FileKind | undefined, gallery: StarterG
       choices.push({ id: template.id, title: template.title, detail, category: id, template });
     }
   } else if (made && gallery) {
+    const positions = new Map<string, number>();
+    for (const entry of made.templates ?? []) {
+      if (!entry.category) continue;
+      const id = "default:" + entry.category;
+      if (!positions.has(id)) positions.set(id, defaultCategoryPosition(positions.size));
+    }
     const visible = (made.templates ?? []).filter(entry => !gallery.hidden.includes(entry.id));
     const assigned = new Map<string, string>();
     for (const group of gallery.categories) {
       const members = visible.filter(entry => group.starterIds.includes(entry.id));
       if (!members.length) continue;
-      types.set(group.id, label(group, group.name));
+      types.set(group.id, label(group, templateCategoryName(group, locale)));
+      positions.set(group.id, group.position ?? 100);
       for (const entry of members) assigned.set(entry.id, group.id);
     }
     for (const entry of visible) {
@@ -71,6 +78,7 @@ export function useTemplateChoices(made: FileKind | undefined, gallery: StarterG
         detail: templateText(made.id, entry, "subtitle", locale), category: id, label: id && types.get(id),
       });
     }
+    types = new Map([...types].sort(([a], [b]) => positions.get(a)! - positions.get(b)!));
   }
   const selected = types.has(category) ? category : "";
   const matches = nameFilter(query, locale);
