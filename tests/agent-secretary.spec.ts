@@ -334,7 +334,7 @@ test("a saved workbook opens in an unsent space or mail draft (COP-09, CHAT-041,
     await card.getByRole("button", { name: "Forward to chat" }).click();
     await picker.getByRole("combobox").fill("Product review");
     await expect(picker.getByRole("option").filter({ hasText: "Product review" })).toBeVisible();
-    await info.attach("space-picker", { body: await picker.screenshot(), contentType: "image/png" });
+    await info.attach("space-picker", { body: await page.screenshot(), contentType: "image/png" });
     await picker.getByText("Product review", { exact: true }).first().click();
     await expect(page).toHaveURL(server.origin + "/#/chat/c/" + room.id);
     await expect(page.locator(".ch-queue-item")).toHaveAttribute("data-file-name", name);

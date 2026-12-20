@@ -834,9 +834,13 @@ test("Smart Tables: scoped File > New + template picker, comments toggle/history
     await menu(page, "文件", "新建", "来自模板");
     const zhTemplateDialog = page.getByRole("dialog", { name: "智能表格模板" });
     await expect(zhTemplateDialog).toBeVisible({ timeout: 10_000 });
-    await expect(zhTemplateDialog.getByRole("button", { name: /Product catalog/ })).toBeVisible();
-    await expect(zhTemplateDialog.getByRole("button", { name: /Team tasks/ })).toBeVisible();
-    await zhTemplateDialog.getByRole("button", { name: "取消", exact: true }).click();
+    try {
+      await expect(zhTemplateDialog.getByRole("button", { name: /^产品目录/ })).toBeVisible();
+      await expect(zhTemplateDialog.getByRole("button", { name: /^团队任务/ })).toBeVisible();
+    } finally {
+      // The dialog must not block the language menu if a translated label regresses.
+      await zhTemplateDialog.getByRole("button", { name: "取消", exact: true }).click();
+    }
     await expect(zhTemplateDialog).toHaveCount(0);
   } finally {
     await menu(page, "文件", "语言", "English").catch(() => {});

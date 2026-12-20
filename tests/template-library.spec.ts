@@ -1,6 +1,38 @@
 import { expect, test } from "@playwright/test";
 import { call, closeAccounts, prepareAccounts, sessionUserId, setAccountLanguage, visit, workTogetherInNewOrganization } from "./support/accounts";
 
+test("the Chinese library shows default categories and previews before opening an editor", async ({ browser }) => {
+  const pages = await prepareAccounts(browser);
+  const [admin] = pages;
+  try {
+    await setAccountLanguage(admin, "zh-CN");
+    await visit(admin, "#/admin/p/office.document-management");
+    await admin.getByRole("button", { name: "模板分类", exact: true }).click();
+    await admin.getByLabel("目标应用").selectOption("sheet");
+    const groups = admin.getByRole("group", { name: "模板分类" });
+    await groups.getByRole("button", { name: /财务/ }).click();
+    await expect(admin.getByText("现金流预测", { exact: true })).toBeVisible();
+    await expect(admin.getByText("核对实际收支与近期付款")).toBeVisible();
+    await expect(admin.locator(".odm-tile img").first()).toBeVisible();
+    await admin.getByLabel("目标应用").selectOption("form");
+    await expect(groups).not.toContainText("财务");
+    await groups.getByRole("button", { name: /活动/ }).first().click();
+    await admin.setViewportSize({ width: 390, height: 844 });
+    await expect.poll(() => admin.locator(".ad-main").evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
+    await admin.getByRole("button", { name: "新建分类" }).click();
+    const dialog = admin.getByRole("dialog", { name: "新建分类" });
+    await dialog.getByRole("searchbox").fill("志愿者");
+    await expect(dialog.getByRole("checkbox")).toHaveCount(1);
+    await dialog.getByRole("checkbox", { name: "志愿者招募" }).check();
+    await expect(dialog.getByText("内置模板（已选 1 个）")).toBeVisible();
+    await admin.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+  } finally {
+    await setAccountLanguage(admin, "en-US");
+    await closeAccounts(pages);
+  }
+});
+
 test("a library type can publish an upload that a member finds, previews and copies", async ({ browser }) => {
   test.slow();
   const pages = await prepareAccounts(browser, "Grace Hopper");
@@ -10,9 +42,10 @@ test("a library type can publish an upload that a member finds, previews and cop
   try {
     await visit(admin, "#/admin/p/office.document-management");
     await admin.getByRole("button", { name: "Template categories" }).click();
-    await admin.getByLabel("Category name").fill(type);
     await admin.getByLabel("Visible to", { exact: true }).selectOption("organization");
     await admin.getByLabel("Target editor").selectOption("doc");
+    await admin.getByRole("button", { name: "New category" }).click();
+    await admin.getByLabel("Category name").fill(type);
     await admin.getByRole("button", { name: "Create category" }).click();
     await expect(admin.getByText("Template category saved.")).toBeVisible();
     await admin.getByRole("button", { name: "Templates", exact: true }).click();
@@ -32,7 +65,8 @@ test("a library type can publish an upload that a member finds, previews and cop
     await member.getByRole("tab", { name: /Organization templates/ }).click();
     await member.getByRole("button", { name: "Template gallery" }).click();
     await member.getByLabel("Published for").selectOption("organization");
-    await member.getByLabel("Template type", { exact: true }).selectOption(typeId);
+    const categories = member.getByRole("group", { name: "Template category" });
+    await categories.getByRole("button", { name: type + " · Organization", exact: true }).click();
     const search = member.getByRole("searchbox", { name: "Search templates" });
     await search.fill("absent");
     await expect(member.getByText("No matching templates.")).toBeVisible();
@@ -46,6 +80,144 @@ test("a library type can publish an upload that a member finds, previews and cop
     await call(admin, "office.template.type.update", { id: typeId, expectedVersion: 1, archived: true });
     expect(await call(member, "office.doc.read", { id })).toContain("We spotted nine swifts.");
     expect(await call(member, "office.template.org.list", { typeId })).toEqual([]);
+  } finally {
+    await closeAccounts(pages);
+  }
+});
+
+test("built-ins keep their defaults and only populated categories appear to members", async ({ browser }) => {
+  test.slow();
+  const pages = await prepareAccounts(browser, "Grace Hopper");
+  const [admin, member] = pages;
+  const name = "Registration desk";
+  const kind = "form";
+  const visibility = (hidden: boolean) => call(admin, "office.template.builtin.visibility", {
+    id: "event-registration", kind, scope: "organization", hidden,
+  });
+  try {
+    await workTogetherInNewOrganization(admin, member, `Starter library ${Date.now()}`);
+    const unavailable = "Previous starters";
+    await call(admin, "office.template.type.create", {
+      name: unavailable, kind, scope: "organization", starterIds: ["previous-starter"],
+    });
+    await visit(admin, "#/admin/p/office.document-management");
+    await admin.getByRole("button", { name: "Template categories" }).click();
+    await admin.getByLabel("Visible to", { exact: true }).selectOption("organization");
+    await admin.getByLabel("Target editor").selectOption(kind);
+    const categories = admin.getByRole("group", { name: "Template categories" });
+    await categories.getByRole("button", { name: /Events/ }).click();
+    await expect(admin.locator(".odm-tile")).toHaveCount(4);
+    await admin.getByRole("button", { name: "Edit", exact: true }).click();
+    await admin.getByLabel("Category name").fill("Team events");
+    await admin.getByRole("button", { name: "Save changes" }).click();
+    await expect(categories.getByRole("button", { name: /Team events/ })).toBeVisible();
+    await categories.getByRole("button", { name: /Feedback/ }).click();
+    await admin.getByRole("button", { name: "Edit", exact: true }).click();
+    await admin.getByLabel("Display order").fill("12");
+    await admin.getByRole("button", { name: "Save changes" }).click();
+    await expect(categories.getByRole("button", { name: /Feedback/ })).toHaveAttribute("aria-pressed", "true");
+    await expect(admin.getByRole("dialog")).toHaveCount(0);
+    await admin.getByRole("button", { name: "New category" }).click();
+    await admin.getByLabel("Category name").fill(name);
+    await admin.getByRole("checkbox", { name: "Event registration", exact: true }).check();
+    await test.info().attach("assign-starters", { contentType: "image/png", body: await admin.screenshot({ animations: "disabled" }) });
+    await admin.getByRole("button", { name: "Create category" }).click();
+    await expect(admin.getByText("Template category saved.")).toBeVisible();
+    const type = member.getByRole("group", { name: "Template category" });
+    async function gallery(route: string) {
+      await visit(member, route);
+      await member.getByRole("button", { name: "Template gallery" }).click();
+      await expect(type).toBeVisible();
+    }
+    await gallery("#/doc");
+    await expect(type).not.toContainText(name);
+    await expect(member.locator(".ph-template-choice")).toHaveCount(20);
+    await type.getByRole("button", { name: "Reports", exact: true }).click();
+    await expect(member.getByRole("button", { name: /^Annual report / })).toBeVisible();
+    await member.locator(".ph-template-choice img").evaluateAll(images => Promise.all(images.map(image => (image as HTMLImageElement).decode())));
+    await test.info().attach("doc-reports", { contentType: "image/png", body: await member.screenshot() });
+    await gallery("#/forms");
+    await expect(member.locator(".ph-template-choice")).toHaveCount(20);
+    await expect(type).not.toContainText(unavailable);
+    await expect(type.getByRole("button", { name: "Feedback · Organization" })).toBeVisible();
+    await setAccountLanguage(member, "zh-CN");
+    await visit(member, "#/forms");
+    await member.getByRole("button", { name: "模板库" }).click();
+    await expect(member.getByRole("button", { name: "反馈 · 组织", exact: true })).toBeVisible();
+    await expect(member.getByRole("button", { name: "Team events · 组织", exact: true })).toBeVisible();
+    const band = member.locator(".fm-gallery-band");
+    const covers = band.locator(".ph-template-preview img");
+    await expect(covers).toHaveCount(20);
+    await covers.evaluateAll(images => Promise.all(images.map(image => (image as HTMLImageElement).decode())));
+    await test.info().attach("forms-categories-zh", { contentType: "image/png", body: await band.screenshot({ animations: "disabled" }) });
+    await setAccountLanguage(member, "en-US");
+    await gallery("#/forms");
+    await type.getByRole("button", { name: "Team events · Organization", exact: true }).click();
+    await expect(member.locator(".ph-template-choice")).toHaveCount(3);
+    await type.getByRole("button", { name: name + " · Organization", exact: true }).click();
+    await expect(member.locator(".ph-template-choice")).toHaveCount(1);
+    await member.getByRole("button", { name: "Preview Event registration" }).click();
+    await expect(member.getByRole("dialog", { name: "Event registration" }).locator("canvas")).toBeVisible();
+    await member.keyboard.press("Escape");
+    await visibility(true);
+    await member.emulateMedia({ reducedMotion: "reduce" });
+    const resume = Promise.withResolvers<void>();
+    await member.route("**/capabilities/office.template.builtin.gallery", async route => {
+      await resume.promise;
+      await route.fulfill({ status: 503, json: { message: "Unavailable" } });
+    }, { times: 1 });
+    const progress = member.getByRole("progressbar", { name: "Template gallery" });
+    const featuredTitles = member.locator(".fm-featured .fm-template-title");
+    try {
+      await visit(member, "#/forms");
+      await expect(progress).toBeVisible();
+      await expect(progress).toHaveCSS("animation-duration", "0s");
+      await expect(featuredTitles).toHaveText(["Blank form"]);
+    } finally {
+      resume.resolve();
+    }
+    await expect(member.getByRole("alert")).toContainText("Couldn’t load templates.");
+    await expect(progress).toHaveCount(0);
+    await expect(featuredTitles).toHaveText(["Blank form"]);
+    await member.getByRole("button", { name: "Try again" }).click();
+    await member.getByRole("button", { name: "Template gallery" }).click();
+    await expect(type).toBeVisible();
+    await expect(member.locator(".ph-template-choice")).toHaveCount(19);
+    await expect(type).not.toContainText(name);
+    await expect(categories.getByText(name, { exact: true })).toBeVisible();
+    await visibility(false);
+    await gallery("#/forms");
+    await expect(type).toContainText(name);
+    await expect(member.locator(".ph-template-choice")).toHaveCount(20);
+    await categories.getByRole("button", { name: unavailable }).click();
+    const edit = admin.getByRole("button", { name: "Edit", exact: true });
+    await edit.click();
+    const previous = admin.getByRole("checkbox", { name: "previous-starter" });
+    await previous.uncheck();
+    await expect(previous).not.toBeChecked();
+    await previous.check();
+    await previous.uncheck();
+    await admin.getByRole("button", { name: "Save changes" }).click();
+    await expect(admin.getByText("Template category saved.")).toBeVisible();
+    await edit.click();
+    await expect(admin.getByRole("dialog", { name: "Edit category" })).toBeVisible();
+    await expect(previous).toHaveCount(0);
+    await admin.keyboard.press("Escape");
+    await expect(edit).toBeFocused();
+    await categories.getByRole("button", { name: "Team events" }).click();
+    await expect(admin.locator(".odm-tile")).toHaveCount(3);
+    await admin.getByRole("button", { name: "Retire", exact: true }).click();
+    await admin.getByRole("dialog").getByRole("button", { name: "Retire", exact: true }).click();
+    await expect(admin.getByRole("button", { name: "Restore", exact: true })).toBeVisible();
+    await gallery("#/forms");
+    await expect(type).not.toContainText("Team events");
+    await expect(member.locator(".ph-template-choice")).toHaveCount(17);
+    await admin.getByRole("button", { name: "Restore", exact: true }).click();
+    await admin.getByRole("dialog").getByRole("button", { name: "Restore", exact: true }).click();
+    await expect(admin.getByRole("button", { name: "Retire", exact: true })).toBeVisible();
+    await gallery("#/forms");
+    await expect(type).toContainText("Team events");
+    await expect(member.locator(".ph-template-choice")).toHaveCount(20);
   } finally {
     await closeAccounts(pages);
   }
@@ -78,7 +250,7 @@ test("removing a built-in from the organization gallery leaves existing files in
       await expect.poll(() => table.evaluate(node => node.getBoundingClientRect().width)).toBeGreaterThan(available - 4);
     }
     await admin.getByLabel("All templates").selectOption("builtin");
-    await expect(pane.getByText("1–12 of 160", { exact: true })).toBeVisible();
+    await expect(pane.getByText("1–12 of 180", { exact: true })).toBeVisible();
     await admin.getByRole("searchbox", { name: "Search templates" }).fill("Annual report");
     const row = admin.getByRole("row").filter({ hasText: "Operations and outlook" });
     async function toggle(name: string) {

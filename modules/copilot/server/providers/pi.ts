@@ -168,7 +168,7 @@ export function modelMessages(transcript: PiMessage[], linkedFlow?: AgentTask["l
  * The stream function pi calls for every model request: one `ModelService.generate` with the run's use, its text
  * streamed to pi as it arrives and its tool calls handed over at the end. A failure is told in the stream, as pi asks.
  */
-export function streamOver(models: Pick<ModelService, "generate">, task: Pick<AgentTask, "use" | "context" | "sourceRead" | "authorizeSources" | "maxTurns" | "onModelSource" | "officeFiles" | "contextSources" | "searchReadback" | "linkedFlow" | "prepareSearch" | "selectedSheet" | "initialRead" | "answerReview">, visible?: ReadonlySet<string>, pending?: ReadonlyMap<string, number>, required?: ReadonlySet<string>): StreamFn {
+export function streamOver(models: Pick<ModelService, "generate">, task: Pick<AgentTask, "use" | "context" | "sourceRead" | "authorizeSources" | "maxTurns" | "onModelSource" | "officeFiles" | "contextSources" | "searchReadback" | "linkedFlow" | "offerSearch" | "prepareSearch" | "selectedSheet" | "initialRead" | "answerReview">, visible?: ReadonlySet<string>, pending?: ReadonlyMap<string, number>, required?: ReadonlySet<string>): StreamFn {
   let refresh = task.initialRead;
   let requestedSource = false;
   let requestedAttachments = false;
@@ -224,6 +224,7 @@ export function streamOver(models: Pick<ModelService, "generate">, task: Pick<Ag
         let schemaRoom = materialBudget;
         const tools: ToolDefinition[] = getCurrentTools(transcript.messages)
           .filter(tool => {
+            if (task.offerSearch && !task.offerSearch(tool.name)) return false;
             if (tool.name === READ_CONTEXT && task.contextSources) return Object.keys(task.contextSources).length > 0;
             return !visible || visible.has(tool.name);
           })

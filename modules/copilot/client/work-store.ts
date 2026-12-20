@@ -3,6 +3,7 @@ import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useLiveEvents } from "@open-workspace/client-core/live";
 import type { AgentStatus } from "@open-workspace/copilot-contracts";
 import { requestOperations, type WorkspaceRequest } from "@open-workspace/core/request";
+import { loadAgent } from "./agent-store";
 
 /*
  * The agent's work on its own as the page shows it (WA2): its status and the requests its agent asked of the person
@@ -18,13 +19,22 @@ import { requestOperations, type WorkspaceRequest } from "@open-workspace/core/r
 export const workEvents = ["copilot.*", "workspace.request.*"];
 
 /** The agent's status, read again on its events; `undefined` until read, `null` for a person with no agent yet. */
-export function useWorkStatus() {
+export function useWorkStatus({ ensureAgent = false } = {}) {
   const [status, setStatus] = useState<AgentStatus | null>();
   const [error, setError] = useState("");
-  const load = useCallback(() => callCapability<AgentStatus>("copilot.agent.status").then((found) => { setStatus(found); setError(""); }, (failure: unknown) => {
-    setStatus(null);
-    setError(failure instanceof Error ? failure.message : String(failure));
-  }), []);
+  const load = useCallback(async () => {
+    try {
+      // On first visit, let the page's shared agent read create the agent before asking for its status.
+      // The passive background indicator should never create one.
+      if (ensureAgent) await loadAgent();
+      const found = await callCapability<AgentStatus>("copilot.agent.status");
+      setStatus(found);
+      setError("");
+    } catch (failure) {
+      setStatus(null);
+      setError(failure instanceof Error ? failure.message : String(failure));
+    }
+  }, [ensureAgent]);
   useEffect(() => { void load(); }, [load]);
   useLiveEvents(workEvents, () => void load(), () => void load());
   const working = status?.state === "working";

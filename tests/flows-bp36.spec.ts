@@ -176,9 +176,13 @@ test.describe("BP36 Flows parity", () => {
     await form.getByLabel("Recurrence").selectOption("weekdays");
     await form.getByLabel("Time", { exact: true }).fill("08:45");
     await form.getByLabel("Time zone (IANA)").selectOption("America/New_York");
+    await expect(form.getByLabel("Skipped hour (DST)")).toBeHidden();
+    await form.getByText("Advanced options", { exact: true }).click();
     await form.getByLabel("Skipped hour (DST)").selectOption("shiftForward");
     await form.getByLabel("Drive files").check();
     await expect(form.getByText("Upcoming runs")).toBeVisible();
+    await expect(form.locator(".ag-scheduled-preview")).toContainText("America/New_York");
+    await expect(form.getByRole("listitem").first()).toContainText("8:45");
     await form.getByRole("button", { name: "Schedule action" }).click();
 
     // 3. Scheduled action appears active with quota 1 of 10, cron + zone + next run time.

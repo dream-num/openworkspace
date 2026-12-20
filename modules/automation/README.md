@@ -59,6 +59,8 @@ The Studio editor accepts [Drive choices, workspace links and runtime variables]
 
 The **Send message** step previews the selected text for every destination before the author applies it. It accepts a fixed recipient or a member ID from flow data. Me belongs to an individually owned, unshared flow. Programs inspect the same result with `chat.flowmessage.preview` and run the action through `automation.flow.run`. See [the measured editor](../../docs/ui/flows.md#preview-a-chat-message).
 
+During **prepare**, the operations catalog can flag a known search cooldown on a read the caller already has. The indicator expires with that connection's wait. A caller must still handle a limit at execution.
+
 ## Offers to others
 
 - `automation.flow.create`, `list`, `update`, `delete`, `export`, `import` (Open Workflow DSL 1.0 YAML/JSON, event `automation.flow.imported`) and `automation.run.list`; the starter and step lists built from the registry; settings `automation.branchesPerFlow` (default 20) and `automation.activeScheduledActionsPerPerson` (default 10)

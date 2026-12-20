@@ -1,6 +1,6 @@
 import { contextRecords, pageBudget, readPage, READ_CONTEXT, skillRecords, type ContextSources } from "@open-workspace/server-core/agent-access";
 import { recapRequest, repeatedTopic } from "./recap.ts";
-import { resolvePage, pageIntent, pageLookup, searchMeasures, supportedNumber } from "./search-pages.ts";
+import { resolvePage, resolvePublication, pageIntent, pageLookup, searchMeasures, supportedNumber } from "./search-pages.ts";
 import { evidenceLinks, exactResult, lookupSources, requestsExactLink, sourceQuotes } from "./search-evidence.ts";
 import { personalReads, personalResult } from "./personal-context.ts";
 import { piProvider } from "./providers/pi.ts";
@@ -353,6 +353,7 @@ interface Live {
   page?: ReturnType<typeof pageLookup>;
   pageMiss?: boolean;
   incompleteRead?: boolean;
+  searchLimited?: boolean;
   searchQuotes?: Map<string, string | undefined>;
   lookupSheet?: { name: string; id?: string };
   skillFlows?: SkillFlow[];
@@ -994,7 +995,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
     // their apps out.
     const localOnly = live.memberSources || live.setup || live.bounded || live.flowProposal || live.shared;
     const [connections, nodes] = await Promise.all([
-      localOnly ? [] : outsideTools(registry, catalog, acting(live), keep, connector, sources?.sourceSelection.filter(item => item.kind === "connection")),
+      localOnly ? [] : outsideTools(registry, catalog, acting(live), keep, connector, sources?.sourceSelection.filter(item => item.kind === "connection"), live.page?.publication),
       localOnly || connector || sources ? [] : dataNodeTools(options.dataNodes?.(), catalog, acting(live), keep, live.conversation ? live.record.prompt : undefined),
     ]);
     let outside = [...connections, ...nodes];
@@ -1094,7 +1095,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
         field: { type: "string", enum: passageFields, description: "Use formula for spreadsheet expressions. By default searches values and other visible text." },
         query: { type: "string", minLength: 1, maxLength: 2000 }, type: { enum: types }, cursor: { type: "string" }, limit: { type: "integer", minimum: 1, maximum: 10 },
       }, required: types.length === 1 ? ["query"] : ["query", "type"], additionalProperties: false } }),
-      ...(as ? { request: as.request, title: as.title, ...(webSearch(as) && { searchProvider: as.connectorName?.trim().toLowerCase(), searchOperation: as.operation }) } : {}),
+      ...(as ? { request: as.request, title: as.title, ...(webSearch(as) && { searchProvider: as.connectorName?.trim().toLowerCase(), searchOperation: as.operation, searchCoolingDown: as.searchCoolingDown }) } : {}),
       ...(live.flowProposal && entry.id === live.flowProposal.save ? live.flowProposal.saveTool : {}),
       async execute(call, given, signal) {
         // A failed retry must not satisfy the lookup with an earlier result.
@@ -1335,7 +1336,9 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           if (entry.id === "automation.connection.read" && live.conversation && !live.bounded && !live.shared && !sources
             && !live.background && !connector && (live.page || requestsExactLink(live.record.prompt))) {
             if (live.page) {
-              const { answer, retry, article } = as && webSearch(as) ? resolvePage(live.page, material) : {};
+              const { answer, retry, article } = as?.publicationRead
+                ? { answer: resolvePublication(live.page, material) }
+                : as && webSearch(as) ? resolvePage(live.page, material) : {};
               if (answer) {
                 live.pageAnswer = answer;
                 live.linkEvidence?.add(answer);
@@ -1348,6 +1351,8 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
                 const text = (await copilotMessages(live.base))("copilot.lookup.sources");
                 if (live.pageMiss) return { text, isError: true, incompleteSource: true };
                 live.pageMiss = true;
+                const remainingTool = live.page.alternative();
+                if (remainingTool) return { text: JSON.stringify({ error: text, remainingTool }), isError: true };
                 const hint = live.page.refine(retry);
                 return { text: hint ? JSON.stringify({ error: text, suggestedSearch: hint }) : text, isError: true };
               }
@@ -1390,6 +1395,10 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           if (error instanceof Proposed) return { text: sources ? sourceUnavailable : error.message, isError: true };
           if (entry.id === "automation.connection.read" || entry.id === "automation.datanode.read") {
             live.incompleteRead = true;
+            if (live.page && isWorkspaceError(error) && error.code === "rate_limited") {
+              live.searchLimited = true;
+              return { text: (await copilotMessages(live.base))("copilot.lookup.rateLimited"), isError: true, incompleteSource: true };
+            }
             return { text: sources ? sourceUnavailable : (await copilotMessages(live.base))("copilot.lookup.operation"), isError: true, incompleteSource: true };
           }
           if (sources) return { text: sourceUnavailable, isError: true };
@@ -1945,7 +1954,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
     const sources = answerSources(record);
     // A provider may return a draft even after a tool signalled incomplete evidence.
     if (live.incompleteRead && result.state !== "cancelled" && !live.stopping) {
-      result = { state: "failed", answer: "", error: (await copilotMessages(live.base))("copilot.lookup.operation") };
+      result = { state: "failed", answer: "", error: (await copilotMessages(live.base))(live.searchLimited ? "copilot.lookup.rateLimited" : "copilot.lookup.operation") };
     }
     if (sources) {
       if (result.state === "done" && !live.stopping) {
@@ -2415,18 +2424,29 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
         const lookup = meeting && searchable ? lookupSources(prompt) : undefined;
         const search = lookup ? await copilotMessages(context) : undefined;
         if (lookup) live.searchQuotes = new Map([...lookup].map(id => [id, undefined]));
-        const availableTools = identity || discard || projectTurn ? [] : await toolsFor(
-          live, resolved?.moduleId, setup ? setupTool : bounded?.allows ?? live.flowProposal?.allows,
-          bounded || setup ? undefined : earlier.at(-1)?.prompt, includePlan ? 1 : 0, searchable || scopedDiscovery || linkedDiscovery,
-        );
         const page = searchable && live.conversation && !meeting && !live.shared && !live.background && !storedAttachments?.length ? pageIntent(prompt) : undefined;
         if (page) {
           live.page = pageLookup(page, measures);
           if (!page.month && !page.numeric && !page.code) live.linkEvidence = new Set();
         }
+        const availableTools = identity || discard || projectTurn ? [] : await toolsFor(
+          live, resolved?.moduleId, setup ? setupTool : bounded?.allows ?? live.flowProposal?.allows,
+          bounded || setup ? undefined : earlier.at(-1)?.prompt, includePlan ? 1 : 0, searchable || scopedDiscovery || linkedDiscovery,
+        );
         const tools = page ? availableTools.filter(tool => tool.searchProvider && (!page.provider || tool.searchProvider === page.provider))
           : previewList ? availableTools.filter(tool => tool.effect === "none")
           : lookup ? availableTools.filter(tool => lookup.has(tool.capability) || tool.capability === "mail.mailbox.list") : availableTools;
+        if (page?.provider && tools.length && tools.every(tool => tool.searchCoolingDown)) {
+          measures.search_cooldown_preflight_total++;
+          const error = (await copilotMessages(context))("copilot.lookup.rateLimited");
+          await finish(live, { state: "failed", answer: "", error });
+          return view(record, live);
+        }
+        if (live.page?.publication && tools.length === 2 && tools.some(tool => tool.searchOperation === "web_fetch")
+          && tools.some(tool => tool.searchOperation === "web_search")) {
+          tools.sort((a, b) => Number(b.searchOperation === "web_fetch") - Number(a.searchOperation === "web_fetch"));
+          live.page.pairReads(tools.map(tool => tool.name));
+        }
         if (includePlan && !lookup && !page) tools.push(planTool(live));
         if (connectorMention && !tools.length) throw new WorkspaceError("forbidden", "There are no allowed operations through a connection you may use for this mention.");
         if (sources && !projectTurn && !tools.length) throw new WorkspaceError("forbidden", sourceUnavailable);
@@ -2560,6 +2580,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           reviewedAddress ? "The initial mail_external_get in this turn is the fresh read. Check it before acting. Do not repeat a successful read until after saving. A reviewConflict requires a new confirmation." : "",
           discard ? "Acknowledge withdrawal of the unsaved group mail proposal in one sentence. No settings changed and no mail was sent." : "",
           listPolicy && !runbook ? "Changing group email delivery or send-as permissions requires a workspace administrator. A group owner or manager role alone is insufficient." : "",
+          live.page?.alternative() ? "For a known document identifier, prefer the bound original publication read. The application checks the publisher, title and header. If verification fails, only the remainingTool can supply independent evidence. Use public terms only." :
           page?.month ? "Search the named publisher for the numbered document and its publication date. Use the full title and document number. On a miss refine the query once. Only a verified publication header can supply the answer." :
           page ? "Search the web using the publisher and quoted subject. The application verifies the page title and URL. Only send public search terms. On a miss, refine the query once using suggestedSearch when present. Never substitute a related page." :
           live.linkEvidence ? "For an exact URL, compare multiple search results. Prefer the dedicated page over a general index. Return only a URL present in the results." : "",
@@ -2664,7 +2685,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           // A normal conversation acquires evidence only after the first successful search.
           get authorizeSources() { return answerSources(record) ? authorize : undefined; },
           get linkEvidence() { return live.linkEvidence; },
-          ...(live.page && { prepareSearch: (name: string, args: Record<string, unknown>) => {
+          ...(live.page && { offerSearch: live.page.available, prepareSearch: (name: string, args: Record<string, unknown>) => {
             const operation = tools.find(tool => tool.name === name)?.searchOperation;
             return operation && live.page ? live.page.prepare(operation, args) : args;
           } }),

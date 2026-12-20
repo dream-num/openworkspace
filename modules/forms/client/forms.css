@@ -93,39 +93,17 @@
   white-space: nowrap;
 }
 
-.fm-gallery-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-block-end: 18px;
-}
-
-.fm-gallery-filters button {
-  padding: 6px 14px;
-  min-height: 32px;
-  font-size: var(--ow-font-size-13);
-  font-weight: var(--ow-font-weight-medium);
-  border-radius: var(--ow-radius-pill);
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--ow-color-on-surface-variant);
-  cursor: pointer;
-}
-
-.fm-gallery-filters button:hover {
-  background: var(--ow-color-surface-container);
-}
-
-.fm-gallery-filters button[aria-pressed="true"] {
-  color: var(--ow-color-on-secondary-container);
-  background: var(--ow-color-secondary-container);
-}
-
-.fm-templates {
+.fm-templates,
+.fm-gallery-band .ph-template-row.expanded {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 20px 16px;
 }
+
+.fm-gallery-band .ph-template-choice { min-width: 0; }
+.fm-gallery-band .ph-template { width: 100%; height: auto; margin: 0; }
+.fm-gallery-band .ph-template-preview { height: auto; aspect-ratio: 4 / 3; }
+.fm-gallery-band .ph-template-empty { grid-column: 1 / -1; }
 
 .fm-templates.fm-featured {
   grid-template-columns: repeat(6, minmax(158px, 1fr));
@@ -2612,7 +2590,7 @@ video.fm-media {
 }
 
 @media (min-width: 721px) and (max-width: 1000px) {
-  .fm-templates { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .fm-gallery-band .ph-template-row.expanded { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 @media (max-width: 720px) {
@@ -2626,17 +2604,10 @@ video.fm-media {
     margin-block-end: 12px;
   }
 
-  .fm-templates {
+  .fm-templates,
+  .fm-gallery-band .ph-template-row.expanded {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
-  }
-
-  .fm-gallery-filters {
-    gap: 4px;
-  }
-
-  .fm-gallery-filters button {
-    padding-inline: 10px;
   }
 
   .fm-ai-bar {

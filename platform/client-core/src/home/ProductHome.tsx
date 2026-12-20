@@ -19,7 +19,7 @@ import { createFile, filesChanged, filesPlace, markFreshFile, sharingHere, updat
 import { byName, nameFilter } from "../names";
 import { composing, UserText } from "../text";
 import { FilePicker } from "../files/FilePicker";
-import { TemplateRow } from "./TemplateRow";
+import { StarterGalleryStatus, TemplateRow, useStarterGallery } from "./TemplateRow";
 import { HelpDialog, PhoneDrawer, SettingsDialog } from "./dialogs";
 import { useOfflineFiles, toggleFileOffline } from "./offline";
 import { useFileLayout, usePreference, writePreference } from "./preferences";
@@ -66,7 +66,6 @@ export default function ProductHome({ app, files }: AppPageProps) {
   const [drawer, setDrawer] = useState(false);
   const [gallery, setGallery] = useState(false);
   const [templateTab, setTemplateTab] = useState<"general" | "org">("general");
-  const [visibility, setVisibility] = useState<{ kind: string; hidden: Set<string> }>();
   const [orgTemplates, setOrgTemplates] = useState<OrgTemplateSummary[]>([]);
   const [creationPolicy, setCreationPolicy] = useState<CreationPolicy>();
   const [dialog, setDialog] = useState<"picker" | "settings" | "help">();
@@ -82,11 +81,11 @@ export default function ProductHome({ app, files }: AppPageProps) {
   const sort: Sort = storedSort && storedSort in sorts ? storedSort as Sort : "opened";
   const templatesHidden = usePreference("templates") === "hidden";
   const supportsOrgTemplates = sharingHere() && isOrgTemplateKind(kind) && apps().some(entry => entry.service === "office");
+  const starters = useStarterGallery(kind, supportsOrgTemplates);
 
   useEffect(() => {
     setTemplateTab("general");
     setGallery(false);
-    setVisibility(undefined);
     setOrgTemplates([]);
     if (!sharingHere()) return;
     let active = true;
@@ -94,9 +93,6 @@ export default function ProductHome({ app, files }: AppPageProps) {
       .then((policy) => { if (active) setCreationPolicy(policy); })
       .catch(() => undefined);
     if (supportsOrgTemplates) {
-      callCapability<{ id: string }[]>("office.template.builtin.hidden", { kind })
-        .then(list => { if (active) setVisibility({ kind, hidden: new Set(list.map(item => item.id)) }); })
-        .catch(error => { if (active) setError(errorText(error)); });
       callCapability<OrgTemplateSummary[]>("office.template.org.list", { kind })
         .then((list) => { if (active) setOrgTemplates(list); })
         .catch(() => undefined);
@@ -175,7 +171,7 @@ export default function ProductHome({ app, files }: AppPageProps) {
   };
   // Keep Blank and recent files available while checking the current gallery's audience.
   const productTemplates = (made.templates ?? []).filter(entry =>
-    !supportsOrgTemplates || visibility?.kind === kind && !visibility.hidden.has(entry.id));
+    starters.gallery && !starters.gallery.hidden.includes(entry.id));
   const homeLabel = t("workspace.productHome", { name: product });
   const other = nextInterfaceLocale(locale);
 
@@ -256,7 +252,7 @@ export default function ProductHome({ app, files }: AppPageProps) {
         <div className="ph-templates-inner">
           <div className="ph-templates-head">
             <h2 id="ph-templates-title">{t("workspace.startANewKind", nounParams(label))}</h2>
-            {supportsOrgTemplates && <div className="ph-template-tabs" role="tablist" aria-label={t("workspace.templateGallery")}>
+            {supportsOrgTemplates && orgTemplates.length > 0 && <div className="ph-template-tabs" role="tablist" aria-label={t("workspace.templateGallery")}>
               <button type="button" role="tab" className={`ph-template-tab ${templateTab === "general" ? "current" : ""}`}
                 aria-selected={templateTab === "general"} onClick={() => setTemplateTab("general")}>
                 {t("workspace.templates.general")}
@@ -274,7 +270,8 @@ export default function ProductHome({ app, files }: AppPageProps) {
             </Popover>
           </div>
           {creationDisabledReason && <p className="ph-policy-note" role="status">{creationDisabledReason}</p>}
-          <TemplateRow key={`${kind}-${templateTab}-${gallery}`} made={{ ...made, templates: productTemplates }} expanded={gallery}
+          {templateTab === "general" && <StarterGalleryStatus {...starters}/>}
+          <TemplateRow key={`${kind}-${templateTab}-${gallery}`} made={made} gallery={starters.gallery} expanded={gallery}
             published={templateTab === "org" && supportsOrgTemplates ? orgTemplates : undefined}
             disabledReason={creationDisabledReason} create={create} usePublished={createFromOrgTemplate}/>
         </div>

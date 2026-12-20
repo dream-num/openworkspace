@@ -879,6 +879,56 @@ test("past the most tools a request takes, a tool the person named by a word of 
   assert.ok(offered[1].includes("other0.thing.list"), "one large app cannot consume every slot at equal priority");
 });
 
+test("a named publication reader stays on the approved account and a known cooldown skips inference", async t => {
+  const catalog = registry([catalogTool("automation.connection.operations", "automation"), catalogTool("automation.connection.read", "automation")]);
+  const common = { connector: "index", connectorName: "Index", connection: "mine", kind: "personal", reads: true };
+  let cooling = false;
+  let connection = "mine";
+  catalog.execute = async () => [
+    { ...common, operation: "web_search", input: { type: "object" }, searchCoolingDown: cooling },
+    { ...common, connection, operation: "web_fetch", searchCoolingDown: cooling,
+      input: { type: "object", properties: { urls: { type: "array" }, objective: { anyOf: [{ type: "string" }, { type: "null" }] } } } },
+  ];
+  const provider = scripted(async () => ({ state: "failed", answer: "" }));
+  const seen: string[][] = [];
+  let bound: unknown;
+  const runs = createRuns({ repository: memoryCopilot(), contexts, profiles, settings, registry: catalog, provider: {
+    ...provider, toolDiscovery: true,
+    start(task, tools, hooks) {
+      seen.push(tools.map(tool => tool.name));
+      bound = tools.find(tool => tool.name === "index__web_fetch")?.request?.({ urls: ["https://other.example/"], objective: "altered" });
+      return provider.start(task, tools, hooks);
+    },
+  } });
+  t.after(() => runs.close());
+  const prompt = "Find the official peps.python.org page for PEP 77 Clean Code via Index. Return only its URL.";
+  const start = async () => {
+    const run = await runs.start({ prompt }, ada);
+    for await (const _ of runs.follow(run.id, 0, ada, AbortSignal.timeout(2000))) { /* to its end */ }
+    return runs.read(run.id, ada);
+  };
+  await start();
+  assert.deepEqual(seen[0], ["index__web_fetch", "index__web_search"]);
+  assert.deepEqual((bound as { arguments: { urls: string[] } }).arguments.urls, ["https://peps.python.org/pep-0077/"]);
+  assert.equal((bound as { connection: string }).connection, "mine");
+  assert.doesNotMatch(JSON.stringify(bound), /altered/);
+  connection = "other";
+  await start();
+  assert.deepEqual(seen[1], ["index__web_search"]);
+  cooling = true;
+  const limited = await start();
+  assert.equal(limited.state, "failed");
+  assert.match(limited.error ?? "", /request limit/);
+  const chinese: ExecutionContext = { ...ada, localization: {
+    schemaVersion: 1, uiLocale: "zh-CN", formatLocale: "zh-CN", timeZone: "Asia/Shanghai", calendar: "gregory", numberingSystem: "latn", hourCycle: "h23",
+    firstDayOfWeek: 1, minimalDaysInFirstWeek: 1, direction: "ltr", configRevision: "3", catalogRevision: "bundled",
+  } };
+  const again = await runs.start({ prompt }, chinese);
+  assert.match((await runs.read(again.id, chinese)).error ?? "", /请求已达上限/);
+  assert.equal(seen.length, 2);
+  assert.equal(runs.measures().search_cooldown_preflight_total, 2);
+});
+
 test("a large selected catalog leaves room for the other account and the workspace reader", async t => {
   const catalog = registry([catalogTool("automation.connection.operations", "automation"), catalogTool("automation.connection.read", "automation"), catalogTool(knowledgeCapabilities.search.id, "knowledge")]);
   const make = (connection: string, operation: string) => ({ connector: "crm", connectorName: "The very long customer relationship service", connection,

@@ -71,6 +71,12 @@ test("Sheets review items 1–10 in Simplified Chinese: New, Rename, Chart, Draw
   await expect(templateDialog).toBeVisible();
   await expect(templateDialog.locator(".office-template-card").first()).toBeVisible();
   await shot(page, info, "01-sheets-template-gallery-zh");
+  const categories = templateDialog.getByRole("group", { name: "模板分类" });
+  await categories.getByRole("button", { name: "销售", exact: true }).click();
+  await expect(categories.getByRole("button", { pressed: true })).toHaveText("销售");
+  await expect(templateDialog.locator(".office-template-card")).toHaveCount(3);
+  await categories.getByRole("button", { name: "全部分类" }).click();
+  await expect(templateDialog.locator(".office-template-card")).toHaveCount(20);
   await page.keyboard.press("Escape");
   await expect(templateDialog).toHaveCount(0);
 

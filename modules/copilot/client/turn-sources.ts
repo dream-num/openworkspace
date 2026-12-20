@@ -137,7 +137,7 @@ async function options(t: ReturnType<typeof useT>) {
   return { entries, error, manage: outside.status === "fulfilled" && Boolean(appById("connections")?.connectionManager) };
 }
 
-export function updateSource(selected: RunSourceSelection[], item: RunSourceSelection, include: boolean) {
+function updateSource(selected: RunSourceSelection[], item: RunSourceSelection, include: boolean) {
   const key = sourceKey(item);
   if (!include) return selected.filter(s => sourceKey(s) !== key);
   // Reauthorizing an account can replace its authorization without changing its key.
@@ -198,7 +198,7 @@ export function useTurnSources(identity: string | undefined, requested: boolean)
 }
 
 const draftKey = "ows.privateSecretary.sourceAuthorization";
-interface PendingDraft { scope: string; session?: string; text: string; tokens?: PromptToken[]; dictated: boolean; selected: RunSourceSelection[]; pending?: RunSourceSelection[] }
+interface PendingDraft { scope: string; session?: string; text: string; tokens?: PromptToken[]; dictated: boolean; selected: RunSourceSelection[] }
 
 function validSources(value: unknown): value is RunSourceSelection[] {
   return Array.isArray(value) && value.length <= CONTEXT_MAX_RESOURCES && value.every(s => s &&
@@ -217,7 +217,6 @@ export function takeSourceDraft(scope: string): PendingDraft | undefined {
     sessionStorage.removeItem(draftKey);
     if ((draft.session !== undefined && typeof draft.session !== "string") || typeof draft.text !== "string" || typeof draft.dictated !== "boolean" ||
         !validSources(draft.selected)) return;
-    if (!validSources(draft.pending)) delete draft.pending;
     if (!Array.isArray(draft.tokens) || !draft.tokens.every((token, i, tokens) => token && Number.isInteger(token.start) &&
       Number.isInteger(token.end) && token.start >= (tokens[i - 1]?.end ?? 0) && token.end > token.start + 2 &&
       (token.kind === "skill" || token.kind === "project" && typeof token.projectId === "string" && !!token.projectId &&

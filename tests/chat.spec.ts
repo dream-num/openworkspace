@@ -656,7 +656,7 @@ test("CAT-01 and CAT-21: two members follow a thread live, in order, and a phone
   await ada.getByRole("button", { name: "Create a space" }).click();
   const dialog = ada.getByRole("dialog", { name: "Create a space" });
   await dialog.getByLabel("Space name").fill(name);
-  await dialog.getByRole("textbox", { name: "Add people by name or email" }).fill("Grace");
+  await dialog.getByRole("combobox", { name: "Add people by name or email" }).fill("Grace");
   await dialog.getByRole("option", { name: /Grace Hopper/ }).click();
   await dialog.getByRole("button", { name: "Create" }).click();
   await expect(ada.getByRole("heading", { name, exact: true })).toBeVisible();
@@ -1689,7 +1689,7 @@ test("CAT-26 and CAT-30 to CAT-33: guests in a space that allows them, what they
     await members.click();
     await ada.getByRole("button", { name: "Add people" }).click();
     const add = ada.getByRole("dialog", { name: "Add people" });
-    await add.getByRole("textbox", { name: "Add people by name or email" }).fill("Katherine");
+    await add.getByRole("combobox", { name: "Add people by name or email" }).fill("Katherine");
     await add.getByRole("option", { name: /Katherine Johnson/ }).click();
     await expect(add.getByRole("radio")).toHaveCount(1);
     await expect(add.getByText("No earlier messages")).toBeVisible();
@@ -1697,7 +1697,7 @@ test("CAT-26 and CAT-30 to CAT-33: guests in a space that allows them, what they
     await expect(add).toHaveCount(0);
     if (await members.getAttribute("aria-pressed") !== "true") await members.click();
     await ada.getByRole("button", { name: "Add people" }).click();
-    await add.getByRole("textbox", { name: "Add people by name or email" }).fill("Hedy");
+    await add.getByRole("combobox", { name: "Add people by name or email" }).fill("Hedy");
     await add.getByRole("option", { name: /Hedy Lamarr/ }).click();
     await expect(add.getByRole("spinbutton", { name: "Number of messages" })).toHaveAttribute("max", "50");
     await add.getByRole("button", { name: "Cancel" }).click();

@@ -119,7 +119,7 @@ export interface MobileApp {
 }
 
 /** A ready-made starting point for a new file. The kind's editor knows how to fill a file from its `id`. */
-export interface KindTemplate { id: string; name: string; subtitle: string }
+export interface KindTemplate { id: string; name: string; subtitle: string; category?: string }
 
 /** What a list knows about a file when it draws a small picture of it without opening it. */
 export interface MiniatureProps { kind: Kind; templateId?: string; preview?: string }
@@ -531,8 +531,16 @@ export function appIdentityName(app: AppManifest, identity: AppIdentity) {
   return app.namedLabel ? translate(app.namedLabel, undefined, { name: identity.name }) : identity.name;
 }
 
+/** Ordering or retiring a catalog group keeps its translated name until an administrator renames it. */
+export function templateCategoryName(group: { name: string; defaultCategory?: string }, locale?: Locale) {
+  return group.defaultCategory === group.name ? translate(`workspace.templates.category.${group.name}`, locale) : group.name;
+}
+
 /** A template's name or subtitle in `locale`. */
 export function templateText(kind: Kind, template: KindTemplate, field: "name" | "subtitle", locale?: Locale) {
+  if (field === "subtitle" && !template.subtitle && template.category) {
+    return translate(`workspace.templates.category.${template.category}`, locale);
+  }
   const app = appOfKind(kind);
   return app ? translateText(`${messagesOf(app)}.template.${kind}.${template.id}.${field}`, template[field], locale) : template[field];
 }

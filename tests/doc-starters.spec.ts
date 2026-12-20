@@ -60,7 +60,7 @@ test("creating an English starter with a Chinese UI preserves its content across
     await page.goto("/#/doc");
     const gallery = page.locator(".ph-gallery-button");
     if (await gallery.getAttribute("aria-expanded") === "false") await gallery.click();
-    await page.getByText("Operations and outlook", { exact: true }).click();
+    await page.getByText("回顾经营情况，展望未来发展", { exact: true }).click();
     await expect(page.getByRole("menubar")).toBeVisible();
     await expect(page.locator(".save-status")).toContainText(/已保存/, { timeout: 30_000 });
   } finally { await resetPreferences({ request }); }

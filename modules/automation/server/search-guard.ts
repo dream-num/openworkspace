@@ -1,3 +1,4 @@
+import { WorkspaceError } from "@open-workspace/core/errors";
 import type { SharedCooldowns } from "@open-workspace/server-core/cluster/repository";
 import { retryAfter } from "@open-workspace/server-core/subscriptions/webhooks";
 import { RetryLater } from "@open-workspace/server-core/tasks";
@@ -9,6 +10,16 @@ export function quotaError(data: unknown, text = "") {
   }
   return [field(data, "code"), field(field(data, "error"), "code"), field(data, "error"), field(field(data, "error"), "message"), field(data, "message"), text].some(value =>
     value === 429 || (typeof value === "string" && /\b(?:rate ?limit(?:ed|ing)?|too many requests|quota exceeded)\b/i.test(value.replace(/[_-]/g, " "))));
+}
+
+/** Preserve the queue's wait as a public error before capability
+ * execution sanitizes non-workspace exceptions. Flows keep RetryLater. */
+export function searchLimit(error: unknown) {
+  if (error instanceof RetryLater && !error.unavailable) {
+    return new WorkspaceError("rate_limited", "The outside service rate limited this request.", {
+      retryAfter: Math.ceil(error.afterMs / 1000),
+    });
+  }
 }
 
 export type SearchGuard = ReturnType<typeof createSearchGuard>;
@@ -161,5 +172,8 @@ export function createSearchGuard(now: () => number, shared?: SharedCooldowns) {
     };
   }
 
-  return { operation, measures: () => ({ ...counts }) };
+  // A discovery hint can avoid an unnecessary model call on this worker.
+  // Dispatch always checks the shared deadline, including after discovery.
+  const coolingDown = (grant: string) => (local.get(grant) ?? 0) > now();
+  return { operation, coolingDown, measures: () => ({ ...counts }) };
 }

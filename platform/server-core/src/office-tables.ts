@@ -96,6 +96,8 @@ export interface LinkedSheetSyncRequest {
 }
 
 export interface OfficeFormsPort {
+  /** Starter removals for this caller never affect existing forms or their header artwork. */
+  hiddenFormStarters?(context: ExecutionContext): Promise<string[]>;
   /** Reads the schema (tableId, tableName, fields) of an existing smart table (`base`) file the caller may read. */
   readBaseSchema(caller: Caller, baseFileId: string, tableId?: string): Promise<{
     name: string;
