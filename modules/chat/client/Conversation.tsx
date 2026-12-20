@@ -1288,7 +1288,13 @@ export function Conversation({ manageMembers, onDirectAction, calls, narrow, pop
       <Headphones size={20}/>{t(huddle ? "chat.huddle.join" : "chat.huddle.start")}
     </Button>
   </Popover>;
-  return <VisibleReceipts conversation={view}><section data-wide={wide && !!side && !openThread} className={`ch-panel ch-conversation ${openThread && !compact ? "with-thread" : ""}`} aria-label={name}>
+  function openReaderChat(conversation: string) {
+    popup?.close();
+    onChanged();
+    location.hash = conversationHref({ conversation }, inHome);
+  }
+
+  return <VisibleReceipts conversation={view} me={me} onFound={openReaderChat}><section data-wide={wide && !!side && !openThread} className={`ch-panel ch-conversation ${openThread && !compact ? "with-thread" : ""}`} aria-label={name}>
     {!(threadOnly && openThread) && <header className="ch-conversation-head" data-kind={view.kind}>
       {!popup && <a className="ch-icon-button ch-back" href="#/chat" aria-label={t("chat.backHome")} title={t("chat.backHome")}><ArrowLeft size={20}/></a>}
       <span className="ch-conversation-avatar">
