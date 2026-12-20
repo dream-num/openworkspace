@@ -439,17 +439,25 @@ test("a task schedules a recurring discussion and opens a separate instant room 
   await form.getByRole("tab", { name: "Event details" }).click();
   await form.getByLabel("Repeat", { exact: true }).selectOption("weekly");
   const ending = form.getByLabel("Repeat ends", { exact: true });
+  const chooseEnding = async (value: string) => {
+    // selectOption alone leaves focus on the date or count that this choice removes.
+    // Focus the select as a user would so the dialog need not recover lost focus.
+    await ending.focus();
+    await ending.selectOption(value);
+  };
   await expect(ending).toHaveValue("project");
   await expect(form.locator(".cal-repeat-preview")).toContainText("Upcoming dates");
-  await ending.selectOption("date");
+  await chooseEnding("date");
   await form.getByLabel("End on date", { exact: true }).fill(deadline);
-  await ending.selectOption("count");
+  await chooseEnding("count");
   await form.getByLabel("Number of occurrences", { exact: true }).fill("3");
-  await ending.selectOption("project");
+  await chooseEnding("project");
   await expect(form.locator(".cal-meet-attached")).toBeVisible();
   const guest = form.getByLabel("Add guests", { exact: true });
   await guest.fill("Local user");
   const candidate = form.locator(".pp-option").first();
+  await expect(candidate).toBeVisible();
+  await expect(guest).toBeFocused();
   await candidate.locator(".pp-avatar").click();
   await expect(candidate.locator(".pc-popup")).toBeInViewport();
   await expect(form.getByRole("list", { name: "Guests" })).toBeHidden();
