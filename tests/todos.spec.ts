@@ -1,5 +1,5 @@
 import { test, expect, type APIRequestContext, type Page } from "@playwright/test";
-import { call, closeAccounts, prepareAccounts, visit } from "./support/accounts";
+import { call, closeAccounts, prepareAccounts, sessionUserId, visit } from "./support/accounts";
 import { clearAttention } from "./support/workspace";
 
 /*
@@ -593,6 +593,43 @@ test("tasks can be starred and unstarred from rows and the detail panel, viewed 
 });
 
 test.describe("with accounts", () => {
+  test("a shared task retries clearing the schedule without replaying a saved title", async ({ browser }) => {
+    const pages = await prepareAccounts(browser, "Grace Hopper");
+    const [owner, editor] = pages;
+    try {
+      const title = `Review the agenda ${Date.now()}`;
+      const task = await call<Todo>(owner, "todos.item.create", {
+        title, related: [await sessionUserId(editor)],
+        planned: { start: "2027-03-03T12:00", end: "2027-03-03T13:00", timeZone: "UTC" },
+      });
+      try {
+        await call(owner, "todos.item.update", { item: task.id, membersCanEdit: true });
+        await visit(editor, "#/calendar/tasks");
+        await editor.getByRole("complementary", { name: "Tasks" }).getByRole("button", { name: "Shared with me", exact: true }).click();
+        await editor.getByRole("button", { name: title, exact: true }).click();
+        const panel = dialog(editor, "Task");
+        const save = panel.getByRole("button", { name: "Save", exact: true });
+        const revised = title + " today";
+        await panel.getByPlaceholder("Title", { exact: true }).fill(revised);
+        await panel.getByRole("button", { name: "Choose the first day" }).click();
+        await editor.getByRole("button", { name: "Clear dates" }).click();
+        let updates = 0;
+        editor.on("request", request => { if (request.url().endsWith("/todos.item.update")) updates++; });
+        await editor.route("**/capabilities/todos.item.unschedule", route => route.abort(), { times: 1 });
+        await save.click();
+        await expect(panel.getByRole("alert")).toBeVisible();
+        await expect(panel.getByLabel("Start date of task")).toHaveValue("");
+        const partial = await call<Todo>(owner, "todos.item.get", { item: task.id });
+        expect(partial.title).toBe(revised);
+        expect(partial.planned).toBeDefined();
+        await save.click();
+        await expect(panel).toBeHidden();
+        expect(updates).toBe(1);
+        expect((await call<Todo>(owner, "todos.item.get", { item: task.id })).planned).toBeUndefined();
+      } finally { await call(owner, "todos.item.delete", { item: task.id }); }
+    } finally { await closeAccounts(pages); }
+  });
+
   test("LAT-17 and LAT-12: a to-do shared with @ and assigned reaches Grace without its source; its planned block is busy, never its title", async ({ browser }) => {
     const pages = await prepareAccounts(browser, "Grace Hopper");
     const [hedy, grace] = pages;

@@ -144,8 +144,13 @@ export function TodoPanel({ todo: given, draft, highlighted, lists, zone, me, on
         if (relatedIds.join() !== todo.related.map((person) => person.id).join()) changes.related = relatedIds;
         if (membersCanEdit !== todo.membersCanEdit) changes.membersCanEdit = membersCanEdit;
       }
-      const current = Object.keys(changes).length ? await todosApi.update(todo.id, { ...changes, expectedVersion: todo.version }) : todo;
-      if (changes.related) mentionMade();
+      let current = todo;
+      if (Object.keys(changes).length) {
+        current = await todosApi.update(todo.id, { ...changes, expectedVersion: todo.version });
+        // A failed second write must retry the draft dates against the version we just saved.
+        setTodo(current);
+        if (changes.related) mentionMade();
+      }
       const planned = todo.planned ? `${todo.planned.start.slice(0, 16)}|${todo.planned.end.slice(0, 16)}` : "";
       if (plan && `${plan.start}|${plan.end}` !== planned) await todosApi.schedule(todo.id, plan.start, plan.end, plan.timeZone, current.version);
       if (!plan && todo.planned) await todosApi.unschedule(todo.id, current.version);
