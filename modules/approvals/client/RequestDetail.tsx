@@ -400,7 +400,12 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
         <p><strong>{detail.title}</strong>{amount && " · " + amount}</p>
         {detail.resubmissionCount > 0 && <p>{t("approvals.detail.resubmittedCount", { count: detail.resubmissionCount })}</p>}
         <p>{t("approvals.detail.requester", { name: detail.requesterName })} · {formatTime(detail.createdAt, locale)}</p>
-        {decisionComment && <p>{decisionComment}</p>}
+        {confirm === "declined" && detail.canReturn && <p>{t("approvals.decision.final")}</p>}
+        <label className="ap-field">
+          <span>{t("approvals.detail.decisionComment")}</span>
+          <textarea value={decisionComment} placeholder={t("approvals.detail.decisionCommentPlaceholder")}
+            onChange={event => setDecisionComment(event.target.value)}/>
+        </label>
       </ConfirmAction>}
       <div className="ap-detail-grid" data-chain={showChain}>
         <div className="ap-form" style={{ gap: 16 }}>
@@ -486,7 +491,7 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
           )}
 
           {/* Submitted Form Values */}
-          <section className="ap-section-box">
+          <section className="ap-section-box ap-submitted">
             <h3>{t("approvals.detail.formHeading")}</h3>
             {detail.leaveCover && <div className="ap-row"><span>{t("approvals.cover.title")}</span>
               <PersonChip id={detail.leaveCover.delegateUserId} size={22}/></div>}
@@ -507,12 +512,11 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
             )}
           </section>
 
-          {/* Discussion Thread */}
-          <section className="ap-section-box">
-            <h3 className="ap-btn-inline" style={{ margin: 0 }}>
+          <details className="ap-section-box ap-discussion">
+            <summary>
               <MessageSquare size={16} />
-              {t("approvals.detail.discussion")}
-            </h3>
+              {t("approvals.detail.discussion")} ({detail.comments.length})
+            </summary>
             <div className="ap-comments">
               {detail.comments.length === 0 && <p className="ap-muted">{t("approvals.detail.noComments")}</p>}
               {detail.comments.map((c) => (
@@ -549,7 +553,7 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
                 </button>
               </div>
             )}
-          </section>
+          </details>
         </div>
 
         {/* Right Column: Approval Chain History */}
@@ -617,29 +621,10 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
       {/* Action bar for approver / submitter */}
       {(detail.canDecide || detail.canResubmit || detail.canWithdraw || detail.canAddApprover || detail.status === "pending") && (
         <section className="ap-section-box ap-review-actions" data-pinned={detail.canDecide || undefined}>
-          {detail.canDecide && (
-            <label className="ap-field">
-              <span>{t("approvals.detail.decisionComment")}</span>
-              <input
-                type="text"
-                value={decisionComment}
-                placeholder={t("approvals.detail.decisionCommentPlaceholder")}
-                disabled={busy}
-                onChange={(e) => setDecisionComment(e.target.value)}
-              />
-            </label>
-          )}
-
           <div className="ap-row ap-decision-actions">
             {detail.canDecide && (
               <button type="button" className="ap-more-actions" aria-expanded={moreActions} onClick={() => setMoreActions((open) => !open)}>
                 {t(moreActions ? "approvals.action.less" : "approvals.action.more")}<ChevronDown size={18} aria-hidden/>
-              </button>
-            )}
-            {detail.canReturn && (
-              <button type="button" className="ap-secondary ap-btn-inline ap-return" disabled={busy} onClick={() => setReturnOpen((v) => !v)}>
-                <RotateCcw size={16} />
-                {t("approvals.action.return")}
               </button>
             )}
             {detail.canResubmit && (
@@ -662,6 +647,12 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
             )}
           </div>
           <div className="ap-row ap-extra-actions" data-expanded={!detail.canDecide || moreActions}>
+            {detail.canReturn && (
+              <button type="button" className="ap-secondary ap-btn-inline ap-return" disabled={busy}
+                onClick={() => { setReturnOpen(!returnOpen); setMoreActions(false); }}>
+                <RotateCcw size={16} />{t("approvals.action.return")}
+              </button>
+            )}
             {detail.canAddApprover && (
               <button type="button" className="ap-secondary ap-btn-inline" disabled={busy} onClick={() => setAddApproverOpen((v) => !v)}>
                 <UserPlus size={16} />

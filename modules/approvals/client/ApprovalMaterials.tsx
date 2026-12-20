@@ -72,15 +72,16 @@ export default function ApprovalMaterials({ files, requestIds, catalog, onPrevie
   const entries = files.map(item => ({
     ...item, file: available?.find(file => file.id === item.fileId && !file.trashedAt),
   }));
-  const reviewable = entries.flatMap(({ file, versionNumber }) =>
-    file && !file.protected && !file.source && !versionNumber ? [file] : []);
+  const versions = Object.fromEntries(entries.flatMap(item => item.versionNumber ? [[item.fileId, item.versionNumber] as const] : []));
+  const reviewable = entries.flatMap(({ file }) =>
+    file && !file.protected && !file.source ? [file] : []);
   const downloadable = reviewable.filter(file => can(file, "canDownload"));
   async function downloadFiles() {
     if (!drive?.downloadArchive || downloading) return;
     setDownloading(true);
     setFailed(false);
     try {
-      await drive.downloadArchive(downloadable);
+      await drive.downloadArchive(downloadable, versions);
     } catch {
       setFailed(true);
     } finally {
@@ -96,7 +97,7 @@ export default function ApprovalMaterials({ files, requestIds, catalog, onPrevie
             const title = file?.name ?? (onChange ? name : undefined);
             const version = versionNumber ? "?viewSnapshot=1&docVersion=" + versionNumber : "";
             const label = title && versionNumber ? title + " · " + t("approvals.versionBadge", { version: versionNumber }) : title;
-            const canPreview = file && !versionNumber && reviewable.includes(file) && (onPreview || Viewer);
+            const canPreview = file && reviewable.includes(file) && (onPreview || Viewer);
             const body = <>
               {file && <ProductIcon kind={file.kind} size={20}/>}
               <span className="am-info"><UserText>{label ?? ""}</UserText>
@@ -104,7 +105,7 @@ export default function ApprovalMaterials({ files, requestIds, catalog, onPrevie
               </span>
             </>;
             return <div className="am-row" key={fileId + version}>
-              {file && canPreview ? <button type="button" className="am-preview" aria-label={label} aria-current={fileId === previewFileId || undefined}
+              {file && canPreview ? <button type="button" className="am-preview" aria-label={title} aria-current={fileId === previewFileId || undefined}
                 onClick={() => onPreview ? onPreview(file, reviewable) : setPreview(file.id)}>
                 {body}<Eye size={16} aria-hidden/>
               </button> : label ? <a href={"#/file/" + encodeURIComponent(fileId) + version} target="_blank" rel="noopener noreferrer">
@@ -160,7 +161,7 @@ export default function ApprovalMaterials({ files, requestIds, catalog, onPrevie
     </>}
     {linked && <LinkedRequest id={linked} onClose={() => setLinked("")}/>}
     {preview && Viewer && <Suspense fallback={<span role="status">{t("approvals.loading")}</span>}>
-      <Viewer files={reviewable} initialId={preview} onClose={() => setPreview("")}/>
+      <Viewer files={reviewable} versions={onChange && !Object.keys(versions).length ? undefined : versions} initialId={preview} onClose={() => setPreview("")}/>
     </Suspense>}
   </section>;
 }

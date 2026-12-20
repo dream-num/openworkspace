@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { argumentsOf, compareCatalogs } from "@open-workspace/intl/messages";
-import { approvalFieldTypes, approvalStarterTemplates } from "@open-workspace/core/approvals";
+import { approvalFieldTypes, approvalStarterTemplates, approvalStepModes, type ApprovalConditionOp, type ApprovalSubmitterAudience, type ApprovalTargetSpec } from "@open-workspace/core/approvals";
 import { localizeStarter } from "./starters.ts";
 import english from "./messages.ts";
 import chinese from "./messages.zh-CN.ts";
@@ -24,6 +24,22 @@ test("the designer names all current and legacy field types and starter categori
   ];
   for (const catalog of [english, chinese] as Record<string, string>[]) {
     for (const id of ids) assert.ok(catalog[id]?.trim(), id);
+  }
+});
+
+test("route helpers name every target, comparison, audience and approval mode in both languages", () => {
+  const targets: Record<ApprovalTargetSpec["kind"], true> = {
+    users: true, group: true, manager: true, manager_chain: true, department_head: true, department_heads: true,
+    organization_head: true, role: true, template_admins: true,
+  };
+  const options: Record<ApprovalConditionOp | ApprovalSubmitterAudience["kind"] | "and" | "or" | "not", true> = {
+    eq: true, neq: true, gt: true, gte: true, lt: true, lte: true, in: true, contains: true, and: true, or: true, not: true,
+    users: true, departments: true, groups: true, everyone: true, roles: true,
+  };
+  for (const catalog of [english, chinese] as Record<string, string>[]) {
+    for (const key of Object.keys(targets)) assert.ok(catalog[`approvals.target.${key}`], key);
+    for (const key of Object.keys(options)) assert.ok(catalog[`approvals.routing.${key}`], key);
+    for (const mode of approvalStepModes) assert.ok(catalog[`approvals.mode.${mode}`], mode);
   }
 });
 
