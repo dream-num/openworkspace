@@ -41,12 +41,10 @@ export function ComposerMenu(props: Props) {
   const [kind, setKind] = useState<Kind | undefined>(props.showConnections ? "connection" : undefined);
   // Rendering chips while picking would resize the composer and move the row under the pointer.
   const [pending, setPending] = useState(props.pendingSources);
-  const selected = pending ?? sources.selected;
   const [search, setSearch] = useState<string>();
   const filter = search?.trim().toLocaleLowerCase() ?? "";
   const projects = useMatchingProjects(kind === "project" ? filter : undefined, projectScope);
   const { skills, error } = useSkills();
-  const atLimit = selectedProjects.length + selected.length >= CONTEXT_MAX_RESOURCES;
   const heading = kind === "project" ? t("copilot.project.group") : kind === "skill" ? t("copilot.composer.skills")
     : kind === "connection" ? t("copilot.bp29.mode.connectors") : t("workspace.apps");
   const placeholder = kind === "project" ? t("copilot.project.find") : kind === "skill" ? t("copilot.composer.findSkill")
@@ -124,6 +122,8 @@ export function ComposerMenu(props: Props) {
   const items: Item[] = [];
   let loading = false, failed = false;
   if (kind === "project") {
+    // Inserting a project closes the menu without applying pending source edits.
+    const atLimit = selectedProjects.length + sources.selected.length >= CONTEXT_MAX_RESOURCES;
     loading = Boolean(projects.loading);
     failed = Boolean(projects.failed);
     const titles = new Map<string, number>();
@@ -147,6 +147,8 @@ export function ComposerMenu(props: Props) {
         pick: () => insert(skill.name) });
     }
   } else if (kind === "app" || kind === "connection") {
+    const selected = pending ?? sources.selected;
+    const atLimit = selectedProjects.length + selected.length >= CONTEXT_MAX_RESOURCES;
     failed = Boolean(sources.catalog?.error);
     loading = !sources.catalog;
     const entries = sources.catalog?.entries ?? [];
