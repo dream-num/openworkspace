@@ -49,6 +49,7 @@ export interface StoredApprovalTemplate {
 }
 
 export interface StoredApprovalTemplateVersion {
+  category?: string;
   id: string;
   workspaceId: string;
   templateId: string;
@@ -188,7 +189,21 @@ export interface ApprovalRequestFilter {
   limit?: number;
 }
 
+export interface ApprovalSettings {
+  workspaceId: string;
+  /** Empty for the organization catalog. A person id scopes private reports. */
+  ownerId: string;
+  revision: number;
+  categories?: import("@open-workspace/core/approvals").ApprovalCategory[];
+  reports?: import("@open-workspace/core/approvals").ApprovalReportPreset[];
+  dueAt?: number;
+}
+
 export interface ApprovalsRepository {
+  categoryUsage(workspaceId: string): Promise<{ id: string; category: string; published: string | null }[]>;
+  settings(workspaceId: string, ownerId: string): Promise<ApprovalSettings | undefined>;
+  saveSettings(settings: ApprovalSettings): Promise<boolean>;
+  dueReports(at: number): Promise<ApprovalSettings[]>;
   atomically<T>(work: (store: ApprovalsRepository) => Promise<T>): Promise<T>;
 
   // Templates & immutable versions

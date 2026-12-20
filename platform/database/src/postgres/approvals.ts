@@ -31,6 +31,27 @@ const ph = (n: number) => Array.from({ length: n }, (_, i) => `$${i + 1}`).join(
 
 export function postgresApprovals(database: PostgresDatabase): ApprovalsRepository {
   return repositoryOf<ApprovalsRepository>(database, {
+    async categoryUsage(on, workspace) {
+      return (await on.query<{ id: string; category: string; published: string | null }>(`SELECT t.id, t.category, v.category AS published
+        FROM approvals_templates t LEFT JOIN approvals_template_versions v
+          ON t.workspace_id = v.workspace_id AND t.id = v.template_id AND t.active_version = v.version_number
+        WHERE t.workspace_id = $1`, [workspace])).rows;
+    },
+    async settings(on, workspace, owner) {
+      const result = await on.query<{ settings_json: string }>("SELECT settings_json FROM approvals_settings WHERE workspace_id = $1 AND owner_id = $2", [workspace, owner]);
+      return result.rows[0] && JSON.parse(result.rows[0].settings_json);
+    },
+    async saveSettings(on, row) {
+      const result = await on.query(`INSERT INTO approvals_settings (workspace_id, owner_id, revision, settings_json, due_at)
+        VALUES ($1, $2, $3, $4, $5) ON CONFLICT (workspace_id, owner_id) DO UPDATE SET
+        revision = excluded.revision, settings_json = excluded.settings_json, due_at = excluded.due_at
+        WHERE approvals_settings.revision = excluded.revision - 1`, [row.workspaceId, row.ownerId, row.revision, JSON.stringify(row), row.dueAt ?? null]);
+      return result.rowCount === 1;
+    },
+    async dueReports(on, at) {
+      const rows = await on.query<{ settings_json: string }>("SELECT settings_json FROM approvals_settings WHERE due_at <= $1", [at]);
+      return rows.rows.map(row => JSON.parse(row.settings_json));
+    },
     listTemplates: async (on, workspaceId, filter = {}) => {
       const where = ["workspace_id = $1"];
       const params: unknown[] = [workspaceId];
@@ -85,8 +106,8 @@ export function postgresApprovals(database: PostgresDatabase): ApprovalsReposito
       await on.query(`INSERT INTO approvals_template_versions (
           workspace_id, id, template_id, version_number, name, description, form_schema_json, chain_spec_json,
           special_cases_json, timeout_config_json, department_overrides_json, submitter_audience_json,
-          flow_id, created_by, created_at
-        ) VALUES (${ph(15)})`, approvalTemplateVersionValues(version));
+          flow_id, created_by, created_at, category
+        ) VALUES (${ph(16)})`, approvalTemplateVersionValues(version));
     },
 
     listRequests: async (on, workspaceId, filter = {}) => {

@@ -171,6 +171,8 @@ export interface StoredFileLock {
 
 /** One file approval request stored in the database (BP55 Step 1). */
 export interface StoredFileApproval {
+  classification?: import("@open-workspace/core/approvals").ApprovalClassification;
+  requesterDepartmentId?: string;
   id: string;
   fileId: string;
   status: FileApprovalStatus;

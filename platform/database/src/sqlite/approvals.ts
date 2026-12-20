@@ -59,8 +59,8 @@ export function sqliteApprovals(database: SqliteDatabase): ApprovalsRepository {
   const putTemplateVersion = sql(`INSERT INTO approvals_template_versions (
       workspace_id, id, template_id, version_number, name, description, form_schema_json, chain_spec_json,
       special_cases_json, timeout_config_json, department_overrides_json, submitter_audience_json,
-      flow_id, created_by, created_at
-    ) VALUES (${marks(15)})`);
+      flow_id, created_by, created_at, category
+    ) VALUES (${marks(16)})`);
 
   const getRequest = sql("SELECT * FROM approvals_requests WHERE workspace_id = ? AND id = ?");
   const putRequest = sql(`INSERT INTO approvals_requests (
@@ -133,6 +133,26 @@ export function sqliteApprovals(database: SqliteDatabase): ApprovalsRepository {
   const deleteAgentDelegation = sql("DELETE FROM approvals_agent_delegations WHERE workspace_id = ? AND user_id = ? AND template_id = ?");
 
   return repositoryOf<ApprovalsRepository>(database, {
+    categoryUsage(workspace) {
+      return sql(`SELECT t.id, t.category, v.category AS published
+        FROM approvals_templates t LEFT JOIN approvals_template_versions v
+          ON t.workspace_id = v.workspace_id AND t.id = v.template_id AND t.active_version = v.version_number
+        WHERE t.workspace_id = ?`).all(workspace) as { id: string; category: string; published: string | null }[];
+    },
+    settings(workspace, owner) {
+      const row = sql("SELECT settings_json FROM approvals_settings WHERE workspace_id = ? AND owner_id = ?").get(workspace, owner) as { settings_json: string } | undefined;
+      return row && JSON.parse(row.settings_json);
+    },
+    saveSettings(row) {
+      return sql(`INSERT INTO approvals_settings (workspace_id, owner_id, revision, settings_json, due_at)
+        VALUES (?, ?, ?, ?, ?) ON CONFLICT (workspace_id, owner_id) DO UPDATE SET
+        revision = excluded.revision, settings_json = excluded.settings_json, due_at = excluded.due_at
+        WHERE approvals_settings.revision = excluded.revision - 1`).run(row.workspaceId, row.ownerId, row.revision, JSON.stringify(row), row.dueAt ?? null).changes > 0;
+    },
+    dueReports(at) {
+      const rows = sql("SELECT settings_json FROM approvals_settings WHERE due_at <= ?").all(at) as { settings_json: string }[];
+      return rows.map(row => JSON.parse(row.settings_json));
+    },
     listTemplates(workspaceId, filter = {}) {
       const where = ["workspace_id = ?"];
       const params: unknown[] = [workspaceId];
