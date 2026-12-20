@@ -1,6 +1,6 @@
 import { ICommandService, IContextService, LifecycleService, LifecycleStages, type LocaleType, type Univer } from "@univerjs/core";
 import type { FUniver } from "@univerjs/core/facade";
-import type { ITextWatermarkConfig } from "@univerjs/engine-render";
+import { IRenderManagerService, type ITextWatermarkConfig } from "@univerjs/engine-render";
 import type { Locale } from "@open-workspace/client-core/i18n";
 import { filter, firstValueFrom, fromEvent, map, merge, takeUntil, timer } from "rxjs";
 import type { CommandBridge } from "./session";
@@ -130,8 +130,17 @@ export function univerLocale(locale: Locale): LocaleType {
 /**
  * The watermark control of a session whose Univer registered `UniverWatermarkPlugin` and imported its Facade.
  * The plugin remembers the last watermark per browser, so the shell applies the file's own value on every mount.
+ * Passing `univer` also marks active render scenes dirty so products such as Base repaint immediately on change.
  */
-export const watermarkControl = (api: FUniver) => (text: string | undefined) => text
+export const watermarkControl = (api: FUniver, univer?: Univer) => (text: string | undefined) => {
   // The Facade fills every other field (size, color, spacing, rotation) from its defaults.
-  ? api.addWatermark(api.Enum.IWatermarkTypeEnum.Text, { content: text } as ITextWatermarkConfig)
-  : api.deleteWatermark();
+  if (text) api.addWatermark(api.Enum.IWatermarkTypeEnum.Text, { content: text } as ITextWatermarkConfig);
+  else api.deleteWatermark();
+  const injector = univer?.__getInjector();
+  if (injector?.has(IRenderManagerService)) {
+    for (const unit of injector.get(IRenderManagerService).getRenderAll().values()) {
+      unit.mainComponent?.makeDirty();
+      unit.scene.makeDirty();
+    }
+  }
+};

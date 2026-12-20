@@ -24,7 +24,7 @@ import { liveChannel } from "./live.ts";
  *   - Whether the signed-in user may initiate Projects (`canInitiateGoal`)
  *   - Which active Projects they participate in and their exact role (`owner`/`decider`/`contributor`/`observer`)
  *   - Which active Project is currently focused (`focusedProjectId`)
- *   - Whether contextual decision collection controls should appear (`mayShowDecisionButtons`)
+ *   - Whether communication can be added to a project (`mayAddToProject`)
  *
  * Syncs automatically on session changes and over the shared `live` channel whenever goals
  * or the organization's project creation policy change.
@@ -51,6 +51,7 @@ let inflight: Promise<ProjectIdentitySnapshot | undefined> | undefined;
 let stopLive: (() => void) | undefined;
 let initializedSessionWatch = false;
 const listeners = new Set<() => void>();
+const targets = new Map<string, { type: string; id: string; readers: number }>();
 
 function notify(): void {
   for (const listener of listeners) listener();
@@ -103,6 +104,7 @@ function resetForScope(nextScope: string | undefined): void {
   stopLive?.();
   stopLive = undefined;
   inflight = undefined;
+  targets.clear();
   activeScope = nextScope;
   state = {
     loaded: false,
@@ -146,7 +148,8 @@ export async function refreshProjectIdentity(): Promise<ProjectIdentitySnapshot 
   if (inflight) return inflight;
 
   const expectedScope = scope;
-  const run = callCapability<ProjectIdentitySnapshot>(PROJECT_CAPABILITIES.identityMe, {})
+  const bindingTargets = Array.from(targets.values(), ({ type, id }) => ({ type, id }));
+  const run = callCapability<ProjectIdentitySnapshot>(PROJECT_CAPABILITIES.identityMe, bindingTargets.length <= 100 ? { bindingTargets } : {})
     .then((snapshot) => {
       if (activeScope !== expectedScope) return undefined;
       const focusedProjectId = resolveFocusedProjectId(snapshot, state.focusedProjectId ?? readStoredFocus(expectedScope));
@@ -210,14 +213,14 @@ export function goalsForResource(type: string, id: string): ActiveGoalSummary[] 
 }
 
 /**
- * Determines whether decision-collection controls ("Use as evidence…", "Mark as a decision")
+ * Determines whether "Add to project" controls for selected communication
  * should be displayed for the signed-in caller across workspace apps.
  *
  * - Under `scoped` initiation policy (enterprise strict mode): ONLY users holding an active
  *   `owner`, `decider`, or `contributor` role on at least one active Project see collection buttons.
  * Project creation permission alone never implies an active project.
  */
-export function mayShowDecisionButtons(): boolean {
+export function mayAddToProject(): boolean {
   if (!isCurrentSuiteEnabled(FEATURE_SUITES.projectsCore)) return false;
   const who = currentSession();
   if (!who) return false;
@@ -241,6 +244,22 @@ export function useProjectIdentity(resource?: { type: string; id: string }) {
       void refreshProjectIdentity();
     }
   }, [scope, current.loaded]);
+
+  const type = resource?.type, id = resource?.id;
+  useEffect(() => {
+    if (!scope || !type || !id) return;
+    const key = JSON.stringify([scope, type, id]);
+    const target = targets.get(key) ?? { type, id, readers: 0 };
+    targets.set(key, target);
+    if (++target.readers === 1) {
+      // A shell read already in flight has no editor bindings. Wait for it
+      // before requesting the current set of open resources together.
+      void Promise.resolve(inflight).then(() => {
+        if (scope === activeScope && targets.has(key)) void refreshProjectIdentity();
+      });
+    }
+    return () => { if (!--target.readers) targets.delete(key); };
+  }, [scope, type, id]);
 
   const activeGoals = current.snapshot?.activeGoals ?? [];
   const resourceGoals = resource
@@ -269,7 +288,6 @@ export function useProjectIdentity(resource?: { type: string; id: string }) {
     hasActiveProjectIdentity: activeGoals.length > 0,
     hasActiveCollectorIdentity: current.snapshot?.hasActiveCollectorIdentity ?? false,
     hasActiveDeciderIdentity: current.snapshot?.hasActiveDeciderIdentity ?? false,
-    mayShowDecisionButtons: mayShowDecisionButtons(),
     setFocusedProjectId,
     refresh: refreshProjectIdentity,
   };

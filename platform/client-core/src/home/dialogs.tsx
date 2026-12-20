@@ -1,13 +1,14 @@
-import { lazy, Suspense, useId, type ReactNode } from "react";
+import { lazy, Suspense, useId, type ReactNode, type RefObject } from "react";
+import { LoadingBar } from "../ui/LoadingBar";
 import { X } from "../ui/icons";
 import { useT } from "../i18n";
 import { Modal } from "../shell";
 
 /** A modal dialog with a title; the dialogs of Drive and of the product home pages share it. */
-export function Dialog({ title, className, onClose, children }: {
-  title: string; className?: string; onClose: () => void; children: ReactNode;
+export function Dialog({ title, className, focus, onClose, children }: {
+  title: string; className?: string; focus?: RefObject<HTMLElement | null>; onClose: () => void; children: ReactNode;
 }) {
-  return <Modal className={className} labelledBy="ph-dialog-title" onClose={onClose}>
+  return <Modal className={className} labelledBy="ph-dialog-title" focus={focus} onClose={onClose}>
     <h2 id="ph-dialog-title">{title}</h2>
     {children}
   </Modal>;
@@ -18,11 +19,11 @@ const Settings = lazy(() => import("./preference-dialogs").then(({ SettingsDialo
 const Help = lazy(() => import("./preference-dialogs").then(({ HelpDialog }) => ({ default: HelpDialog })));
 
 export function SettingsDialog(props: { onClose: () => void }) {
-  return <Suspense fallback={null}><Settings {...props}/></Suspense>;
+  return <Suspense fallback={<LoadingBar placement="dialog"/>}><Settings {...props}/></Suspense>;
 }
 
 export function HelpDialog(props: { onClose: () => void }) {
-  return <Suspense fallback={null}><Help {...props}/></Suspense>;
+  return <Suspense fallback={<LoadingBar placement="dialog"/>}><Help {...props}/></Suspense>;
 }
 
 /** On a phone the navigation is a modal surface, with the same focus and dismissal rules as other dialogs. */

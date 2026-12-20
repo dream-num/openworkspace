@@ -1,9 +1,11 @@
+import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { displayDate } from "@open-workspace/client-core/model";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useSession } from "@open-workspace/client-core/account";
 import { callCapability as capability } from "@open-workspace/client-core/capabilities";
 import { translateText, useLocale, useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import "./regions.css";
 
@@ -135,7 +137,7 @@ export default function Regions() {
     <h1>{t("admin.regions.title")}</h1>
     <p className="ad-lead">{t("admin.regions.lead")}</p>
     {(refusal || failure) && <p className="ad-error" role="alert">{refusal || failure}</p>}
-    {!assignment && !failure && <p className="ad-message" role="status">{t("admin.loading")}</p>}
+    {!assignment && !failure && <LoadingBar label={t("admin.loading")}/>}
 
     {assignment && <section className="ad-section" aria-labelledby="rg-home">
       <h2 id="rg-home">{t("admin.regions.yours")}</h2>
@@ -338,7 +340,7 @@ export default function Regions() {
           items: move.inventory.map((entry) => `${move.copied?.[entry.kind] ?? 0}/${entry.items} ${entry.kind}`).join(", "),
         })}</p>}
         <ol className="rg-trail" aria-label={t("admin.regions.trail")}>{move.history.map((entry, index) => <li key={index}>
-          <span>{when(entry.at)}</span> {t(`admin.regions.state.${entry.state}`)}{entry.by && <> · {entry.by.name}</>}{entry.note && <> · {entry.note}</>}
+          <span>{when(entry.at)}</span> {t(`admin.regions.state.${entry.state}`)}{entry.by && <> · <PersonChip name={entry.by.name} size={22}/></>}{entry.note && <> · {entry.note}</>}
         </li>)}</ol>
         <div className="ad-actions">
           {move.state === "planned" && (deployment

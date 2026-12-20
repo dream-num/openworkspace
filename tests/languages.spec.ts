@@ -42,7 +42,7 @@ test("shows Drive, the app homes and every editor in Chinese with no text missin
     "/#/admin/p/console.audit", "/#/admin/p/console.tasks"]) {
     await page.goto(address);
     await expect(page.locator(".ad-main h1")).toBeVisible();
-    await expect(page.locator(".ad-main [role=status]")).toHaveCount(0);
+    await expect(page.locator(".ad-main :is([role=status], .ow-loading-bar)")).toHaveCount(0);
     if (address === "/#/admin/p/console.apps") {
       const running = page.locator(".ad-table tbody tr").filter({ has: page.locator(".ad-status.running") });
       const names = await running.locator("td:first-child").allTextContents();

@@ -6,13 +6,15 @@ import { UniverBasesPlugin } from "@univerjs-pro/bases";
 import { UniverBaseDashboardPlugin } from "@univerjs-pro/bases-dashboard";
 import { UniverBaseDashboardUIPlugin } from "@univerjs-pro/bases-dashboard-ui";
 import { UniverBasesThreadCommentUIPlugin } from "@univerjs-pro/bases-thread-comment-ui";
-import { IBaseUIStateService, UniverBasesUIPlugin } from "@univerjs-pro/bases-ui";
+import { UniverBasesUIPlugin } from "@univerjs-pro/bases-ui";
 import { WORKER_INIT_LICENSE } from "@univerjs-pro/license";
 import { IAttachmentIoService } from "@univerjs-pro/resources";
 import { UniverProFormulaEnginePlugin } from "@univerjs-pro/engine-formula";
+import { IRenderManagerService } from "@univerjs/engine-render";
 import { UniverRPCMainThreadPlugin } from "@univerjs/rpc";
-import { UniverUIPlugin } from "@univerjs/ui";
-import { UniverWatermarkPlugin } from "@univerjs/watermark";
+import { ThreadCommentPanelService } from "@univerjs/thread-comment-ui";
+import { ISidebarService, UniverUIPlugin } from "@univerjs/ui";
+import { UniverWatermarkPlugin, WatermarkService } from "@univerjs/watermark";
 import "@univerjs/thread-comment-ui/lib/index.css";
 import "@univerjs-pro/chart-ui/lib/index.css";
 import "@univerjs-pro/shape-editor-ui/lib/index.css";
@@ -31,22 +33,15 @@ import { watchPermissionAlerts } from "./permission-alerts";
 import { createProUniver } from "./pro";
 import { syncEditorTheme } from "./theme";
 import type { EditorContext, EditorSession, MountEditor } from "./session";
-import { accessibilityEntry, commandEntry, exportEntry, fileMenu, fullScreen, helpMenu, notificationSettingsEntry, undoRedo, watermarkMenu } from "./shared";
+import { accessibilityEntry, exportEntry, fileMenu, fullScreen, helpMenu, notificationSettingsEntry, undoRedo, watermarkMenu } from "./shared";
 import { session as readAccountSession } from "@open-workspace/client-core/account";
 import { appById } from "@open-workspace/client-core/apps";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { translate } from "@open-workspace/client-core/i18n";
 import { recentPeople, searchPeople } from "@open-workspace/client-core/people/directory";
-import {
-  hasDecisionEvidencePicker,
-  openDecisionEvidencePicker,
-} from "@open-workspace/client-core/decision-evidence-menu";
-import { DEFAULT_WORKSPACE } from "@open-workspace/core/context";
-import { contentRevision } from "@open-workspace/core/files";
 import { ClipboardList } from "@open-workspace/client-core/ui/icons";
 import type { MenuGroup } from "@open-workspace/client-core/ui/menu";
 import type { ToolEntry } from "@open-workspace/client-core/ui/Toolbar";
-import { buildBaseRecordEvidenceTarget, formatBaseRecordSummary } from "./evidence-anchor";
 import { basePeopleProvider } from "./base-people";
 import { phoneFor } from "./phone";
 import { rebindSnapshotUnitId } from "./snapshot-unit";
@@ -134,17 +129,10 @@ const localePacks = {
   ]),
 };
 
-export interface ActiveBaseRecord {
-  tableId: string;
-  tableName: string;
-  recordId: string;
-  summary: string;
-}
-
 export interface BaseSession extends EditorSession {
-  activeRecord: () => ActiveBaseRecord | undefined;
   openForm?: () => void;
   createForm?: () => void;
+  toggleComments: () => unknown;
 }
 
 /** On a phone the SDK's mobile interface draws the controls (phone.ts). */
@@ -190,8 +178,33 @@ export const mount: MountEditor<BaseSession> = async (container, file, data, opt
     if (joined) together!.register(univer, joined.plugins);
 
     const api = newAPI();
+    const injector = univer.__getInjector();
     stopTheme = syncEditorTheme(api);
     const isCommentEditor = dressComments(univer, api, container, locale);
+    const dirtyBaseScene = () => {
+      if (!injector.has(IRenderManagerService)) return;
+      for (const unit of injector.get(IRenderManagerService).getRenderAll().values()) {
+        unit.mainComponent?.makeDirty();
+        unit.scene.makeDirty();
+      }
+    };
+    // `WatermarkRenderController` only calls `mainComponent.makeDirty()`, which does not repaint Base's Scene
+    // layers when watermarks load from storage, update, or clear. Repaint on a microtask after its layer updates.
+    if (injector.has(WatermarkService)) {
+      const watchWatermark = injector.get(WatermarkService).updateConfig$.subscribe(() => {
+        queueMicrotask(dirtyBaseScene);
+      });
+      univer.onDispose(() => watchWatermark.unsubscribe());
+    }
+    const closeHistoryOverlay = () => {
+      // `bases-history-ui` mounts its viewer in a z-index 49 overlay inside `container`; its header Back button
+      // (first `button[data-u-comp="button"]`) is rendered immediately and calls `HistoryViewerController.close()`.
+      for (const child of Array.from(container.children)) {
+        if (!(child instanceof HTMLElement) || child.style.zIndex !== "49" || child.style.display === "none") continue;
+        child.querySelector<HTMLButtonElement>('button[data-u-comp="button"], [data-u-comp="sidebar"] header button')?.click();
+      }
+    };
+    const bridge = commandBridge(univer);
     type Snapshot = NonNullable<Parameters<typeof api.createBase>[0]>;
     watchPermissionAlerts(univer, file, options, joined?.worktree);
     if (together) await together.prepare(univer, api, "base", options, file, container);
@@ -205,7 +218,17 @@ export const mount: MountEditor<BaseSession> = async (container, file, data, opt
     const linkedForms = await linkedFormPromise;
     return {
       api,
-      commands: commandBridge(univer),
+      commands: bridge,
+      toggleComments: () => {
+        const sidebar = injector.has(ISidebarService) ? injector.get(ISidebarService) : undefined;
+        const panel = injector.has(ThreadCommentPanelService) ? injector.get(ThreadCommentPanelService) : undefined;
+        if (sidebar?.visible && panel?.panelVisible) {
+          sidebar.close();
+          return true;
+        }
+        closeHistoryOverlay();
+        return bridge.execute("base.operation.open-comment-panel");
+      },
       openForm: linkedForms.length ? () => {
         const active = api.getBaseUI().getActiveTableId();
         const form = linkedForms.find((entry) => entry.tableId === active) ?? linkedForms[0];
@@ -241,49 +264,8 @@ export const mount: MountEditor<BaseSession> = async (container, file, data, opt
         if (window.location.search) window.history.replaceState(null, "", window.location.pathname + window.location.hash);
       },
       preview: () => base.getTables().map((table) => table.getName()).join("\n").slice(0, 300),
-      activeRecord: () => {
-        const ui = api.getBaseUI();
-        const selection = ui.getSelection();
-        let detailRecordId: string | undefined;
-        let detailTableId: string | undefined;
-        try {
-          const uiState = univer.__getInjector().get(IBaseUIStateService).getState();
-          const detail = uiState.openPanels.recordDetail;
-          if (detail && detail.mode === "existing") {
-            detailRecordId = detail.recordId;
-            detailTableId = detail.tableId;
-          }
-        } catch {
-          // Optional detail panel state unavailable.
-        }
-        const selectionRecordId = selection && "recordId" in selection && selection.recordId
-          ? selection.recordId
-          : selection?.type === "grid-cell"
-            ? selection.selectedRecordIds?.[0]
-            : undefined;
-        const tableId = detailTableId
-          ?? selection?.tableId
-          ?? ui.getActiveTableId()
-          ?? base.getTables()[0]?.getId();
-        if (!tableId) return undefined;
-        const table = base.getTableById(tableId);
-        if (!table) return undefined;
-        const recordId = detailRecordId ?? selectionRecordId ?? table.getRecords()[0]?.getId();
-        if (!recordId) return undefined;
-        const record = table.getRecordById(recordId);
-        if (!record) return undefined;
-        const fields = table.getFields().map((f) => ({ id: f.getId(), name: f.getName() }));
-        const values = record.getValues() as Record<string, unknown>;
-        const summary = formatBaseRecordSummary(fields, values, table.getPrimaryFieldId());
-        return {
-          tableId,
-          tableName: table.getName(),
-          recordId,
-          summary,
-        };
-      },
       zoom: () => undefined,
-      watermark: watermarkControl(api),
+      watermark: watermarkControl(api, univer),
     };
   } catch (error) {
     stopTheme?.();
@@ -296,10 +278,13 @@ type Context = EditorContext<BaseSession>;
 
 export function menus(session: BaseSession): MenuGroup<Context>[] {
   return [
-    fileMenu<BaseSession>({ downloads: [exportEntry("Microsoft Excel (.xlsx)", "xlsx")] }),
+    fileMenu<BaseSession>({ kind: "base", downloads: [exportEntry("Microsoft Excel (.xlsx)", "xlsx")] }),
     { id: "edit", label: "Edit", entries: undoRedo<BaseSession>() },
     { id: "view", label: "View", entries: [
-      commandEntry(session, "view.comments", "Comments", "base.operation.open-comment-panel"),
+      {
+        id: "view.comments", label: "Comments", reason: "plugin",
+        run: session.commands.has("base.operation.open-comment-panel") ? ({ session: current }) => current.toggleComments() : undefined,
+      },
       watermarkMenu(session),
       "separator",
       fullScreen<BaseSession>(),
@@ -316,31 +301,7 @@ export function menus(session: BaseSession): MenuGroup<Context>[] {
           id: "tools.form.create", label: "Create form from table", phone: true,
           run: session.createForm,
         }] : []),
-        ...(hasDecisionEvidencePicker() ? [{
-          id: "tools.use-as-evidence.record",
-          label: "Use record as evidence…",
-          phone: true,
-          blocked: ({ session: currentSession }: Context) => currentSession.agent ? "agent" as const : false,
-          run: async ({ session: currentSession, file }: Context) => {
-            const active = currentSession.activeRecord();
-            if (!active) return false;
-            const account = await readAccountSession().catch(() => undefined);
-            const workspace = account?.principal?.workspace?.id ?? DEFAULT_WORKSPACE;
-            return openDecisionEvidencePicker(
-              buildBaseRecordEvidenceTarget({
-                workspace,
-                fileId: file.id,
-                fileName: file.name,
-                tableId: active.tableId,
-                tableName: active.tableName,
-                recordId: active.recordId,
-                summary: active.summary,
-                revision: String(contentRevision(file)),
-              }),
-            );
-          },
-        }] : []),
-        ...((session.openForm || session.createForm || hasDecisionEvidencePicker()) ? ["separator" as const] : []),
+        ...((session.openForm || session.createForm) ? ["separator" as const] : []),
         notificationSettingsEntry<BaseSession>(),
         accessibilityEntry<BaseSession>(),
       ],

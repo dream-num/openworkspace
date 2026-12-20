@@ -1,10 +1,11 @@
+import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useSession } from "@open-workspace/client-core/account";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
-import { Avatar } from "@open-workspace/client-core/PersonAvatar";
 import { displayDateFormatter } from "@open-workspace/client-core/model";
 import { errorText } from "@open-workspace/client-core/shell";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { TextField } from "@open-workspace/client-core/ui/TextField";
@@ -81,7 +82,7 @@ export function MeetMenu({ view, schedule, select, act }: {
   return <section className="ml-meet-menu">
     <MeetActions act={act}/>
     <h3>{t("mail.meet.mine")}</h3>
-    {error ? <p role="alert">{error}</p> : !meetings ? <p role="status">{t("mail.web.loading")}</p>
+    {error ? <p role="alert">{error}</p> : !meetings ? <LoadingBar label={t("mail.web.loading")}/>
       : !meetings.length && <p>{t("mail.meet.empty")}</p>}
     {meetings?.map(meeting => <div className="ml-meet-event" key={meeting.code}>
       <Button aria-pressed={view === meeting.code} onClick={() => select(meeting.code)}>
@@ -165,11 +166,11 @@ function MeetingDetails({ meeting, zone }: { meeting: Scheduled; zone: string })
       </section>
       <aside>
         <h2>{t("mail.meet.organizer")}</h2>
-        <div className="ml-meeting-person"><Avatar user={host} size={36}/><strong>{host.name}</strong></div>
+        <div className="ml-meeting-person"><PersonChip id={host.id} name={host.name} picture={host.picture} size={36}/></div>
         {guests.length > 0 && <>
           <h2>{t("mail.meet.invited", { count: guests.length })}</h2>
           {guests.map(person => <div key={person.id} className="ml-meeting-person">
-            <Avatar user={person} size={32}/><span>{person.name}</span>
+            <PersonChip id={person.id} name={person.name} picture={person.picture} size={32}/>
           </div>)}
         </>}
       </aside>
@@ -182,7 +183,7 @@ export function MeetPanel({ view, act, schedule, zone }: { view: string; act(act
   const selected = schedule.meetings?.find(item => item.code === view);
   return <main className="ml-panel ml-meet-panel">
     {selected ? <MeetingDetails key={selected.code} meeting={selected} zone={zone}/> : !schedule.meetings && !schedule.error
-      ? <p role="status">{t("mail.web.loading")}</p> : <div className="ml-meet-home">
+      ? <LoadingBar label={t("mail.web.loading")}/> : <div className="ml-meet-home">
       <Video size={48}/><h1>{t("mail.meet.home")}</h1>
       {view !== "home" && <p role="status">{schedule.error ?? t("mail.meet.unavailable")}</p>}
       <MeetActions act={act}/>
@@ -242,6 +243,6 @@ export function MeetDialog({ action, invite, share, close }: {
       <footer><Button className="ml-text-button" disabled={!share} title={!share ? t("mail.web.readOnly") : undefined}
         onClick={() => { close(); share?.(meetingLink(invite.code)); }}>{t("mail.meet.send")}</Button>
         <JoinNow code={invite.code}/></footer>
-    </> : invite?.error ? <p role="alert">{invite.error}</p> : <p role="status">{t("mail.web.loading")}</p>}
+    </> : invite?.error ? <p role="alert">{invite.error}</p> : <LoadingBar label={t("mail.web.loading")}/>}
   </dialog>;
 }

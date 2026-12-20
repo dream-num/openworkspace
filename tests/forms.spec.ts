@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 import { downloadSnapshot, menu, openProduct, startEmpty, tool } from "./support/workspace";
 import { resetOrganizationLanguage, resetPreferences, setLanguage } from "./support/localization";
 
@@ -14,6 +14,28 @@ test.beforeEach(startEmpty);
 test.beforeEach(resetOrganizationLanguage);
 test.beforeEach(resetPreferences);
 test.afterEach(resetPreferences);
+
+// The first form also initializes its backing smart table on a cold server.
+async function openStarter(card: Locator) {
+  const created = card.page().waitForResponse(response => response.url().endsWith("/forms.form.create"));
+  await card.click();
+  expect((await created).ok()).toBe(true);
+}
+
+// Exercise both crop directions with the gallery's own pictures.
+async function headerPicture(image: Locator, width: number, height: number) {
+  const data = await image.evaluate(async (img: HTMLImageElement, size) => {
+    await img.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = size.width;
+    canvas.height = size.height;
+    const scale = Math.max(canvas.width / img.naturalWidth, canvas.height / img.naturalHeight);
+    const w = img.naturalWidth * scale, h = img.naturalHeight * scale;
+    canvas.getContext("2d")!.drawImage(img, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+    return canvas.toDataURL().split(",")[1];
+  }, { width, height });
+  return Buffer.from(data, "base64");
+}
 
 test("selects existing smart table fields without copying columns, then submits into the selected table", async ({ page, request }) => {
   test.setTimeout(90_000);
@@ -80,8 +102,8 @@ test("selects existing smart table fields without copying columns, then submits 
   await page.keyboard.press("Escape");
   await button("Publish").click();
   await button("Publish form").click();
-  await expect(dialog.getByRole("status")).toContainText("Form published.");
-  await dialog.getByRole("button", { name: "Close" }).last().click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.locator(".fm-toast")).toContainText("Form published.");
   await page.getByRole("link", { name: "Preview" }).click();
   await page.getByLabel("Your name").fill("Taylor");
   await page.getByLabel("Design", { exact: true }).check();
@@ -244,7 +266,7 @@ test("filters illustrated templates and keeps the chosen artwork through editing
   const capture = async (name: string) => test.info().attach(name, { contentType: "image/png", body: await page.screenshot({ animations: "disabled" }) });
   const button = (name: string) => page.getByRole("button", { name, exact: true });
   const covers = page.locator(".fm-template-preview img");
-  const header = page.locator(".fm-header-art");
+  const header = page.locator(".fm-builder-col .fm-header-art, .fm-canvas .fm-header-art");
   const loaded = async () => covers.evaluateAll((images) => images.every((image) => (image as HTMLImageElement).naturalWidth > 0));
   await page.goto("/#/forms");
   await expect(covers).toHaveCount(5);
@@ -252,7 +274,7 @@ test("filters illustrated templates and keeps the chosen artwork through editing
   await expect(featured).toHaveCount(6);
   expect(await featured.evaluateAll((cards) => new Set(cards.map((card) => card.getBoundingClientRect().top)).size)).toBe(1);
   const registration = page.getByRole("button", { name: /Event registration/ });
-  await expect(registration.locator(".fm-mini-question")).toHaveText(["Full name*", "Email address*"]);
+  await expect(registration.locator("canvas")).toBeVisible();
   expect(await covers.first().evaluate((image) => image.clientHeight / image.parentElement!.clientHeight)).toBeLessThan(0.4);
   await expect.poll(loaded).toBeTruthy();
   await capture("featured");
@@ -267,24 +289,66 @@ test("filters illustrated templates and keeps the chosen artwork through editing
   await expect(covers).toHaveCount(4);
   const wedding = page.getByRole("button", { name: /Wedding RSVP/ });
   const original = await wedding.locator("img").getAttribute("src");
-  await wedding.click();
+  const address = await wedding.locator("img").evaluate((img: HTMLImageElement) => img.src);
+  await openStarter(wedding);
   await expect(header).toHaveAttribute("src", original!);
   await capture("wedding-editor");
-  await button("Customize theme").click();
-  const url = page.getByLabel("Header image URL");
+  await button("Change header").click();
+  const picker = page.getByRole("dialog", { name: "Form header" });
+  const thumbnail = picker.locator(".fm-header-thumbnail");
+  await expect(thumbnail.locator("canvas")).toBeVisible();
+  await expect(thumbnail.locator("img")).toHaveAttribute("src", original!);
+  await expect(picker.locator("button[aria-pressed=true]")).toHaveAccessibleName("Wedding RSVP");
+  const more = picker.getByRole("button", { name: "More options" });
+  const fromUrl = page.getByRole("menuitem", { name: "From URL" });
+  const url = picker.getByLabel("Header image URL");
+  await expect(picker.getByText("From URL")).toHaveCount(0);
+  await expect(url).toHaveCount(0);
+  await more.click();
+  await expect(fromUrl).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(fromUrl).toBeHidden();
+  await expect(picker).toBeVisible();
+  await more.press("Enter");
+  await fromUrl.press("Enter");
+  await expect(url).toBeFocused();
   const save = () => page.waitForResponse((response) => response.url().endsWith("/forms.form.update") && response.ok());
-  await Promise.all([save(), url.fill(original!)]);
-  await expect(header).toHaveCount(0);
-  await expect(page.locator(".fm-header-img")).toHaveAttribute("src", original!);
-  await Promise.all([save(), url.clear()]);
-  await page.reload();
+  await url.fill("javascript:bad");
+  await expect(picker.getByRole("alert")).toContainText("HTTP");
+  await expect(button("Apply header")).toBeDisabled();
+  await page.route("**/missing-banner.jpg", route => route.fulfill({ status: 404 }));
+  await url.fill(await page.evaluate(() => location.origin + "/missing-banner.jpg"));
+  await picker.getByRole("button", { name: "Preview" }).click();
+  await expect(picker.getByRole("alert")).toContainText("upload the image");
+  await expect(button("Apply header")).toBeDisabled();
+  await url.fill(address);
+  await picker.getByRole("button", { name: "Preview" }).click();
+  await expect(picker.getByRole("img", { name: "Header preview" })).toHaveAttribute("src", /^data:image\//);
   await expect(header).toHaveAttribute("src", original!);
+  await Promise.all([save(), button("Apply header").click()]);
+  await page.reload();
+  await expect(header).toHaveAttribute("src", /^data:image\//);
   await button("Customize theme").click();
-  await Promise.all([save(), button("Remove artwork").click()]);
+  await capture("theme-header");
+  await Promise.all([save(), button("Remove header").click()]);
   await expect(header).toHaveCount(0);
-  await button("Choose artwork").click();
+  await page.getByRole("complementary").getByRole("button", { name: "Add header" }).click();
   await expect(page.locator(".fm-art-picker button")).toHaveCount(20);
-  await Promise.all([save(), button("Group trip").click()]);
+  await expect(thumbnail.locator("img")).toHaveCount(0);
+  await button("Group trip").click();
+  await picker.getByRole("img", { name: "Header preview" }).evaluate((img: HTMLImageElement) => img.decode());
+  await expect(thumbnail.locator("img")).toHaveAttribute("src", (await button("Group trip").locator("img").getAttribute("src"))!);
+  await capture("header-picker");
+  await more.click();
+  await fromUrl.click();
+  await url.fill("bad");
+  await expect(button("Apply header")).toBeDisabled();
+  await picker.getByRole("button", { name: "Close image URL field" }).click();
+  await expect(more).toBeFocused();
+  await expect(url).toHaveCount(0);
+  await expect(picker.getByRole("alert")).toHaveCount(0);
+  await expect(picker.locator("button[aria-pressed=true]")).toHaveAccessibleName("Group trip");
+  await Promise.all([save(), button("Apply header").click()]);
   await expect(header).not.toHaveAttribute("src", original!);
   const replacement = await header.getAttribute("src");
   await page.reload();
@@ -292,8 +356,8 @@ test("filters illustrated templates and keeps the chosen artwork through editing
   await button("Publish").click();
   const dialog = page.getByRole("dialog", { name: "Publish & share" });
   await dialog.getByRole("button", { name: "Publish form" }).click();
-  await expect(dialog.getByRole("status")).toContainText("Form published.");
-  await dialog.getByRole("button", { name: "Close" }).last().click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.locator(".fm-toast")).toContainText("Form published.");
   await page.getByRole("link", { name: "Preview" }).click();
   await expect(header).toHaveAttribute("src", replacement!);
   await page.getByLabel("Your name").fill("Alex");
@@ -311,20 +375,132 @@ test("Chinese templates fit a phone and open with matching questions and artwork
   const featured = page.locator(".fm-featured .fm-template-card");
   await expect(featured).toHaveCount(6);
   expect(await featured.evaluateAll((cards) => new Set(cards.map((card) => card.getBoundingClientRect().top)).size)).toBe(1);
-  await expect(featured.nth(1).locator(".fm-mini-question")).toHaveText(["姓名*", "电子邮箱*"]);
+  await expect(featured.nth(1).locator("canvas")).toBeVisible();
   await page.getByRole("button", { name: "预订", exact: true }).click();
   const cake = page.getByRole("button", { name: /蛋糕定制/ });
   await expect(cake).toBeVisible();
   await expect(page.locator(".fm-template-card")).toHaveCount(4);
-  await expect(cake.locator(".fm-mini-question").first()).toContainText("预计几人分享？");
-  await expect(cake.locator(".fm-mini-select")).toHaveText("2 至 4 人");
   const src = await cake.locator("img").getAttribute("src");
   const overflow = () => page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
   expect(await overflow()).toBe(false);
-  await cake.click();
+  await openStarter(cake);
   await expect(page.locator(".fm-header-art")).toHaveAttribute("src", src!);
   await expect(page.getByLabel("题目标题").first()).toHaveText("预计几人分享？");
+  await page.getByRole("button", { name: "更换封面" }).click();
+  const picker = page.getByRole("dialog", { name: "表单封面" });
+  await picker.getByRole("img", { name: "封面预览" }).evaluate((img: HTMLImageElement) => img.decode());
+  await picker.locator(".fm-art-picker img").evaluateAll(images =>
+    Promise.all(images.slice(0, 8).map(image => (image as HTMLImageElement).decode())));
+  await test.info().attach("mobile-header", { contentType: "image/png", body: await page.screenshot() });
+  await expect(picker.getByText("上传图片")).toBeVisible();
+  await expect(picker.getByRole("button", { name: "从云端硬盘选择" })).toBeVisible();
+  await expect(picker.getByText("通过网址添加")).toHaveCount(0);
+  await picker.getByRole("button", { name: "更多选项" }).click();
+  const fromUrl = page.getByRole("menuitem", { name: "通过网址添加" });
+  await expect(fromUrl).toBeVisible();
+  await test.info().attach("mobile-header-more", { contentType: "image/png", body: await page.screenshot({ animations: "disabled" }) });
+  await fromUrl.click();
+  await picker.getByLabel("封面图片网址").fill("bad");
+  await expect(picker.getByRole("alert")).toContainText("请输入 HTTP");
+  await expect(picker.getByRole("button", { name: "应用封面" })).toBeDisabled();
+  expect(await picker.evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
+  await page.keyboard.press("Escape");
+  await expect(picker).toHaveCount(0);
+  await expect(page.locator(".fm-header-art")).toHaveAttribute("src", src!);
+  const photo = await headerPicture(page.locator(".fm-header-art"), 480, 240);
+  await page.getByRole("button", { name: "更换封面" }).click();
+  await picker.locator('input[type="file"]').setInputFiles({ name: "banner.png", mimeType: "image/png", buffer: photo });
+  await expect(picker.getByRole("img", { name: "封面预览" })).toHaveAttribute("src", /^data:image\//);
+  const vertical = picker.getByRole("slider", { name: "封面垂直位置" });
+  await vertical.press("End");
+  await expect(picker.locator(".fm-header-thumbnail img")).toHaveCSS("object-position", "50% 100%");
+  await expect(picker.locator(".fm-header-art")).toHaveCSS("object-position", "50% 100%");
+  await picker.getByRole("button", { name: "居中" }).click();
+  await expect(vertical).toHaveValue("50");
+  await vertical.press("Home");
+  await test.info().attach("mobile-header-crop", { contentType: "image/png", body: await page.screenshot() });
+  expect(await picker.evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
+  const saved = page.waitForResponse(response => response.url().endsWith("/forms.form.update") && response.ok());
+  await picker.getByRole("button", { name: "应用封面" }).click();
+  await saved;
+  await setLanguage(request, "en-US");
+  await page.reload();
+  await expect(page.locator(".fm-header-art")).toHaveAttribute("src", /^data:image\//);
+  await expect(page.locator(".fm-header-art")).toHaveCSS("object-position", "50% 0%");
+  await expect(page.getByLabel("Question title").first()).toHaveText("预计几人分享？");
+  await page.getByRole("button", { name: "Change header" }).click();
+  await expect(page.getByRole("slider", { name: "Vertical image position" })).toHaveValue("0");
+  await page.getByRole("button", { name: "Center", exact: true }).click();
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(page.locator(".fm-header-art")).toHaveCSS("object-position", "50% 0%");
+  await page.getByRole("button", { name: "Change header" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Remove header" }).click();
+  await expect(page.locator(".fm-header-art")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Add header" })).toBeVisible();
   expect(await overflow()).toBe(false);
+});
+
+test("a linked header can be copied and positioned without keeping the original URL", async ({ page, request }) => {
+  await page.goto("/#/forms");
+  const body = await headerPicture(page.locator(".fm-template-preview img").first(), 600, 100);
+  const url = await page.evaluate(() => location.origin + "/panorama.png");
+  await page.route(url, route => route.fulfill({ contentType: "image/png", body }));
+  const { id } = await tool(request, "forms_form_create", {
+    title: "Registration", templateId: "event-registration", theme: { headerImageUrl: url },
+  });
+  await page.goto(`/#/forms/${id}`);
+  await page.getByRole("button", { name: "Change header" }).click();
+  const picker = page.getByRole("dialog", { name: "Form header" });
+  await expect(picker.getByLabel("Header image URL")).toHaveCount(0);
+  await picker.getByRole("button", { name: "More options" }).click();
+  await page.getByRole("menuitem", { name: "From URL" }).click();
+  await expect(picker.getByLabel("Header image URL")).toHaveValue(url);
+  await expect(picker.locator(".fm-header-thumbnail img")).toHaveCount(0);
+  await picker.getByRole("button", { name: "Preview" }).click();
+  await picker.getByRole("slider", { name: "Horizontal image position" }).press("End");
+  await expect(picker.getByRole("slider")).toHaveCount(1);
+  await expect(picker.locator(".fm-header-thumbnail img")).toHaveCSS("object-position", "100% 50%");
+  const saved = page.waitForResponse(response => response.url().endsWith("/forms.form.update") && response.ok());
+  await picker.getByRole("button", { name: "Apply header" }).click();
+  await saved;
+  const { form } = await tool(request, "forms_form_get", { id });
+  expect(form.theme.headerImageUrl).toBe("");
+  expect(form.theme.headerPosition).toEqual({ x: 100, y: 50 });
+  await tool(request, "forms_form_publish", { id, audience: { kind: "organization" } });
+  await page.goto(`/#/forms/${id}/respond`);
+  await expect(page.locator(".fm-header-art")).toHaveAttribute("src", /^data:image\//);
+  await expect(page.locator(".fm-header-art")).toHaveCSS("object-position", "100% 50%");
+});
+
+test("the submit-another setting describes the confirmation button and respects the response limit", async ({ page, request }) => {
+  const form = await tool(request, "forms_form_create", {
+    title: "Visitor log",
+    questions: [{ id: "name", title: "Visitor", type: "short_answer", sectionId: "sec-1", order: 0, required: true }],
+  });
+  await page.goto(`/#/forms/${form.id}`);
+  await page.getByRole("tab", { name: "Settings" }).click();
+  const another = page.getByRole("switch", { name: /Show “Submit another response”/ });
+  const limit = page.getByRole("switch", { name: "Limit to 1 response per person" });
+  await expect(another).toBeChecked();
+  await expect(another).toHaveAccessibleDescription(/blank form/);
+  await limit.check();
+  await expect(another).toBeDisabled();
+  await expect(another).not.toBeChecked();
+  await expect(another).toHaveAccessibleDescription(/one per person/);
+  await limit.uncheck();
+  await expect(another).toBeChecked();
+  await another.uncheck();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("Settings saved");
+  await page.reload();
+  await page.getByRole("tab", { name: "Settings" }).click();
+  await expect(another).not.toBeChecked();
+  await tool(request, "forms_form_publish", { id: form.id, audience: { kind: "organization" } });
+  await page.goto(`/#/forms/${form.id}/respond`);
+  await page.getByLabel("Visitor").fill("Alex");
+  await page.getByRole("button", { name: "Submit", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("recorded");
+  await expect(page.getByRole("button", { name: "Submit another response" })).toHaveCount(0);
 });
 
 test("builds a branching form, publishes, submits a response, views summary & links a spreadsheet", async ({ page }) => {
@@ -352,7 +528,7 @@ test("builds a branching form, publishes, submits a response, views summary & li
 
   // Configure Option 2 to submit immediately (branching skip)
   await page.getByRole("button", { name: "More options", exact: true }).first().click();
-  await page.getByRole("switch", { name: "Show section routing" }).check();
+  await page.getByRole("switch", { name: "Go to section based on answer" }).check();
   await page.keyboard.press("Escape");
   const branchSelects = page.getByLabel("Go to section based on answer");
   await branchSelects.nth(1).selectOption("submit");
@@ -366,8 +542,8 @@ test("builds a branching form, publishes, submits a response, views summary & li
   const dialog = page.getByRole("dialog", { name: "Publish & share" });
   await expect(dialog).toBeVisible();
   await dialog.getByRole("button", { name: "Publish form" }).click();
-  await expect(dialog.getByRole("status")).toContainText("Form published.");
-  await dialog.getByRole("button", { name: "Close" }).last().click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.locator(".fm-toast")).toContainText("Form published.");
 
   // Open respondent preview & submit through both sections (Option 1 -> Section 2 -> Submit)
   await page.getByRole("link", { name: "Preview" }).click();
@@ -378,6 +554,9 @@ test("builds a branching form, publishes, submits a response, views summary & li
   await page.getByLabel("Dietary requirement").fill("Vegetarian");
   await page.getByRole("button", { name: "Submit" }).click();
   await expect(page.getByRole("status")).toContainText("recorded");
+  await page.getByRole("button", { name: "Submit another response" }).click();
+  await expect(page.getByLabel("Option 1")).not.toBeChecked();
+  await expect(page.getByRole("heading", { name: "Team Retreat Registration" })).toBeVisible();
 
   // Return to form workspace and inspect Responses Summary, Individual, and Link to spreadsheet
   await page.getByRole("button", { name: "Back" }).click();
@@ -411,8 +590,8 @@ test("runs a quiz template with delayed review, manual grade release & record lo
   await page.getByRole("button", { name: "Publish" }).click();
   const dialog = page.getByRole("dialog", { name: "Publish & share" });
   await dialog.getByRole("button", { name: "Publish form" }).click();
-  await expect(dialog.getByRole("status")).toContainText("Form published.");
-  await dialog.getByRole("button", { name: "Close" }).last().click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.locator(".fm-toast")).toContainText("Form published.");
 
   await page.getByRole("link", { name: "Preview" }).click();
   await page.locator('input[type="radio"]').first().check();
@@ -573,8 +752,8 @@ test("the Forms rail imports selected questions and persists media in the active
   await expect(tool("Add section")).toBeInViewport();
   await page.getByRole("button", { name: "Publish" }).click();
   await dialog.getByRole("button", { name: "Publish form" }).click();
-  await expect(dialog.getByRole("status")).toContainText("Form published.");
-  await dialog.getByRole("button", { name: "Close" }).last().click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.locator(".fm-toast")).toContainText("Form published.");
   await page.getByRole("link", { name: "Preview" }).click();
   await page.getByRole("button", { name: "Next", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Programme" })).toBeVisible();
@@ -628,8 +807,8 @@ test("the choice menu exposes relevant settings and persists independent mouse a
   await expect(page.getByRole("button", { name: "Remove “Other”" })).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
   await more.click();
-  await expect(page.getByRole("switch", { name: "Validation rules" })).toHaveCount(0);
-  const description = page.getByRole("switch", { name: "Show description" });
+  await expect(page.getByRole("switch", { name: "Response validation" })).toHaveCount(0);
+  const description = page.getByRole("switch", { name: "Description" });
   const shuffle = page.getByRole("switch", { name: "Shuffle option order" });
   for (const control of [description, shuffle]) {
     await expect(control).not.toBeChecked();
@@ -1012,8 +1191,8 @@ test("moving a branching question removes only routes that would loop back to it
   await expect(routes.last()).toHaveValue("goto:sec-remote");
   await button("Publish").click();
   await button("Publish form").click();
-  await expect(page.getByRole("dialog").getByRole("status")).toContainText("Form published.");
-  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.locator(".fm-toast")).toContainText("Form published.");
   await page.getByRole("link", { name: "Preview" }).click();
   await page.getByLabel("Full name").fill("Test attendee");
   await page.getByLabel("Email address").fill("attendee@example.com");
@@ -1073,8 +1252,8 @@ test("formatted prompts, lists, theme sizes and single-section instructions surv
   await expect(description.locator("li")).toHaveText(["Passport", "Ticket"]);
   await page.getByRole("button", { name: "Publish", exact: true }).click();
   await dialog.getByRole("button", { name: "Publish form" }).click();
-  await expect(dialog.getByRole("status")).toContainText("Form published.");
-  await dialog.getByRole("button", { name: "Close" }).last().click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.locator(".fm-toast")).toContainText("Form published.");
   await page.getByRole("link", { name: "Preview" }).click();
   await expect(page.getByRole("heading", { name: "Registration" })).toBeVisible();
   await expect(page.getByText("Before Friday")).toBeVisible();
@@ -1099,7 +1278,8 @@ test("question and option pictures and a Drive attachment remain visible on mobi
   await dialog.getByLabel("Alternative text").fill("Venue");
   await dialog.getByRole("button", { name: "Insert" }).click();
   await expect(card.getByRole("img", { name: "Venue" })).toBeVisible();
-  await card.getByRole("button", { name: "Attach files" }).click();
+  await card.getByRole("button", { name: "More options", exact: true }).click();
+  await page.locator(".fm-question-menu").getByRole("button", { name: "Attach reference file" }).click();
   await dialog.getByRole("tab", { name: "Upload" }).click();
   await dialog.locator('input[type="file"]').setInputFiles(picture);
   await expect(dialog.getByRole("list", { name: "Uploads" })).toContainText("Uploaded");
@@ -1122,8 +1302,8 @@ test("question and option pictures and a Drive attachment remain visible on mobi
   expect(await card.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
   await page.getByRole("button", { name: "Publish", exact: true }).click();
   await dialog.getByRole("button", { name: "Publish form" }).click();
-  await expect(dialog.getByRole("status")).toContainText("Form published.");
-  await dialog.getByRole("button", { name: "Close" }).last().click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.locator(".fm-toast")).toContainText("Form published.");
   await page.getByRole("link", { name: "Preview" }).click();
   await expect(page.getByRole("img", { name: "Venue" })).toBeVisible();
   await expect(page.getByRole("img", { name: "North gate" })).toBeVisible();
@@ -1143,7 +1323,7 @@ test("formatting can be cleared without changing the title or the question descr
   await toolbar.getByRole("button", { name: "Clear formatting" }).click();
   await expect(title.locator("i")).toHaveCount(0);
   await page.getByRole("button", { name: "More options", exact: true }).click();
-  await page.getByRole("switch", { name: "Show description" }).check();
+  await page.getByRole("switch", { name: "Description" }).check();
   await page.keyboard.press("Escape");
   const description = page.getByLabel("Question description");
   await description.fill("Bring a laptop");
@@ -1191,4 +1371,116 @@ test("restoring a cleared title keeps its formatting and plain replacements disc
   await expect(title.locator("i")).toHaveCount(0);
   await expect(page.getByLabel("Form description").getByRole("link")).toHaveCount(0);
   expect(errors).toEqual([]);
+});
+
+test("builder previews, file upload restrictions, scrolled question menu, auto-close publish, and home AI entry match Google Forms", async ({ page, request }) => {
+  await page.goto("/#/forms");
+
+  // Home Draft with AI is enabled even with an empty prompt and opens the draft dialog with examples
+  const homeDraftBtn = page.getByRole("button", { name: "Draft with AI" });
+  await expect(homeDraftBtn).toBeEnabled();
+  await homeDraftBtn.click();
+  const draftDialog = page.getByRole("dialog", { name: "Create a new form with AI" });
+  await expect(draftDialog).toBeVisible();
+  await expect(draftDialog.getByRole("button", { name: /cycling trip/ })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(draftDialog).toHaveCount(0);
+
+  // Create a multi-question form covering short_answer, paragraph, email, date, time, and file_upload
+  const created = await request.post("/workspace-api/capabilities/forms.form.create", {
+    data: {
+      title: "Parity check",
+      sections: [{ id: "s1", title: "Main", order: 0, nextAction: { kind: "submit" } }],
+      questions: [
+        { id: "q-short", sectionId: "s1", order: 0, type: "short_answer", title: "Full name", required: false },
+        { id: "q-long", sectionId: "s1", order: 1, type: "paragraph", title: "Notes", required: false },
+        { id: "q-email", sectionId: "s1", order: 2, type: "email", title: "Work email", required: false },
+        { id: "q-date", sectionId: "s1", order: 3, type: "date", title: "Event date", required: false },
+        { id: "q-time", sectionId: "s1", order: 4, type: "time", title: "Start time", required: false },
+        { id: "q-upload", sectionId: "s1", order: 5, type: "file_upload", title: "Attachments", required: false },
+      ],
+    },
+  });
+  expect(created.ok()).toBeTruthy();
+  const { id } = await created.json();
+  await page.setViewportSize({ width: 1280, height: 760 });
+  await page.goto(`/#/forms/${id}`);
+
+  // Preview lines: only short_answer and paragraph show short/long answer text
+  const card = (qid: string) => page.locator(`[data-builder-question-id="${qid}"]`);
+  await expect(card("q-short").locator(".fm-preview-line")).toHaveText("Short answer text");
+  await expect(card("q-long").locator(".fm-preview-line")).toHaveText("Long answer text");
+  await expect(card("q-email")).not.toContainText("Short answer text");
+  await expect(card("q-date").locator(".fm-preview-line")).toHaveText("Month, day, year");
+  await expect(card("q-date")).not.toContainText("Short answer text");
+  await expect(card("q-time").locator(".fm-preview-line")).toHaveText("Time");
+  await expect(card("q-time")).not.toContainText("Short answer text");
+  await expect(card("q-upload")).not.toContainText("Short answer text");
+
+  // No noisy inline "Attach reference file" button in question footers
+  await expect(card("q-short").locator(".fm-q-footer").getByRole("button", { name: "Attach reference file" })).toHaveCount(0);
+
+  // Date 3-dot menu supports Include time and never collapses when scrolled
+  await card("q-date").scrollIntoViewIfNeeded();
+  await card("q-date").getByRole("button", { name: "More options", exact: true }).click();
+  const menu = page.locator(".fm-question-menu");
+  await expect(menu).toBeVisible();
+  expect((await menu.boundingBox())!.height).toBeGreaterThan(120);
+  await menu.getByRole("switch", { name: "Include time" }).check();
+  await expect(card("q-date").locator(".fm-preview-line")).toHaveText(["Month, day, year", "Time"]);
+  await page.keyboard.press("Escape");
+
+  // Email 3-dot menu shows Show heading + Description + Response validation
+  await card("q-email").getByRole("button", { name: "More options", exact: true }).click();
+  await expect(menu).toContainText("Show");
+  await expect(menu.getByRole("switch", { name: "Description" })).toBeVisible();
+  await menu.getByRole("switch", { name: "Response validation" }).check();
+  await page.keyboard.press("Escape");
+  await expect(card("q-email").getByPlaceholder("^[A-Z]+-[0-9]+$")).toBeVisible();
+
+  // File upload inline configuration: specific types, max files, max size
+  const uploadCard = card("q-upload");
+  await uploadCard.scrollIntoViewIfNeeded();
+  await uploadCard.getByRole("switch", { name: "Allow only specific file types" }).check();
+  await uploadCard.getByRole("checkbox", { name: "PDF" }).check();
+  await uploadCard.getByLabel("Maximum number of files").selectOption("1");
+  await uploadCard.getByLabel("Maximum file size").selectOption("10");
+
+  // Verify the bottom-most question's 3-dot menu flips cleanly without collapsing
+  await uploadCard.getByRole("button", { name: "More options", exact: true }).click();
+  await expect(menu).toBeVisible();
+  expect((await menu.boundingBox())!.height).toBeGreaterThan(120);
+  await page.keyboard.press("Escape");
+
+  // Save, reload, verify upload config persisted
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("Form saved");
+  await page.reload();
+  await expect(uploadCard.getByRole("switch", { name: "Allow only specific file types" })).toBeChecked();
+  await expect(uploadCard.getByRole("checkbox", { name: "PDF" })).toBeChecked();
+  await expect(uploadCard.getByLabel("Maximum number of files")).toHaveValue("1");
+  await expect(uploadCard.getByLabel("Maximum file size")).toHaveValue("10");
+
+  // Publish auto-closes dialog and shows bottom toast with Copy link
+  await page.getByRole("button", { name: "Publish", exact: true }).click();
+  const publishDialog = page.getByRole("dialog", { name: "Publish & share" });
+  await publishDialog.getByRole("button", { name: "Publish form" }).click();
+  await expect(publishDialog).toHaveCount(0);
+  const toast = page.locator(".fm-toast");
+  await expect(toast).toContainText("Form published.");
+  await expect(toast.getByRole("button", { name: "Copy link" })).toBeVisible();
+
+  // Verify respondent runner enforces file upload type restriction & shows datetime-local for Include time
+  await page.getByRole("link", { name: "Preview" }).click();
+  await expect(page.locator('[data-question-id="q-date"] input[type="datetime-local"]')).toBeVisible();
+  const runnerUpload = page.locator('[data-question-id="q-upload"]');
+  await expect(runnerUpload).toContainText("Up to 1 file");
+  await expect(runnerUpload).toContainText("Max 10 MB each");
+  await expect(runnerUpload).toContainText("PDF");
+  await runnerUpload.locator('input[type="file"]').setInputFiles({
+    name: "notes.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("hello"),
+  });
+  await expect(page.getByRole("alert")).toContainText("notes.txt is not an allowed file type.");
 });

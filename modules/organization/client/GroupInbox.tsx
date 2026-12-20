@@ -1,10 +1,11 @@
+import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { useRef, useState, type KeyboardEvent } from "react";
 import { useSession } from "@open-workspace/client-core/account";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
-import { Avatar } from "@open-workspace/client-core/people/PeoplePicker";
 import { errorText } from "@open-workspace/client-core/shell";
 import { composing } from "@open-workspace/client-core/text";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Check, ChevronDown, CircleCheck, Clock3, Copy, MoveToInbox, Pencil, StickyNote, UserPlus } from "@open-workspace/client-core/ui/icons";
 import { Menu } from "@open-workspace/client-core/ui/Menu";
@@ -62,7 +63,7 @@ function AssigneePicker({ topic, assign }: { topic: GroupTopic; assign: (id: str
     triggerClassName="grp-assignee" triggerLabel={t("organization.groups.app.assignee")} className="grp-assignee-menu"
     trigger={<>
       {topic.assigneeId
-        ? <Avatar entry={{ kind: "person", id: topic.assigneeId, name: topic.assigneeName ?? "", picture: pictures.get(topic.assigneeId) }} size={22}/>
+        ? <PersonChip id={topic.assigneeId} name={topic.assigneeName} picture={pictures.get(topic.assigneeId)} size={22} avatarOnly defer embedded/>
         : <UserPlus size={16}/>}
       <span>{topic.assigneeName ?? t("organization.groups.app.unassigned")}</span><ChevronDown size={16}/>
     </>}>
@@ -74,10 +75,10 @@ function AssigneePicker({ topic, assign }: { topic: GroupTopic; assign: (id: str
         <UserPlus size={20}/><span>{t("organization.groups.app.unassigned")}</span>{!topic.assigneeId && <Check size={18}/>}
       </button>}
       {members.failure ? <GroupError message={members.failure} retry={members.reload}/> :
-        !results ? <p role="status">{t("organization.loading")}</p> :
+        !results ? <LoadingBar label={t("organization.loading")}/> :
         !results.length ? <p role="status">{t("organization.groups.noMatchingMembers")}</p> :
         results.map(member => <button key={member.userId} type="button" aria-pressed={member.userId === topic.assigneeId} onClick={() => select(member.userId)}>
-          <Avatar entry={{ kind: "person", id: member.userId, name: member.name, picture: pictures.get(member.userId) }} size={30}/>
+          <PersonChip id={member.userId} name={member.name} picture={pictures.get(member.userId)} size={30} avatarOnly defer embedded/>
           <span>{member.name}<small>{member.email}</small></span>
           {member.userId === topic.assigneeId && <Check size={18}/>}
         </button>)}

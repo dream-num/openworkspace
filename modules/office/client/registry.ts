@@ -2,17 +2,14 @@ import { CommandType } from "@univerjs/core";
 import { DISABLE_AUTO_FOCUS_KEY } from "@univerjs/ui";
 import type { EditorEvents, EditorModule } from "@open-workspace/client-core/editor/session";
 import { callCapability } from "@open-workspace/client-core/capabilities";
-import { subscribeDecisionEvidencePicker } from "@open-workspace/client-core/decision-evidence-menu";
 import { isPresentableKind } from "@open-workspace/core/call-presentation";
-import { contentRevision } from "@open-workspace/core/files";
 import { officeReviewCapabilities, type DocumentReviewSetting } from "@open-workspace/core/office-review";
 import type { OfficeKind } from "./kinds";
 import { registerMessages } from "@open-workspace/client-core/i18n";
 import type { EditorSession, OfficeMountOptions, ProductModule } from "./session";
 import { watchPassage } from "./knowledge-navigation";
-import { watchCommentStances } from "./comment-stances";
+import { watchCommentMenus } from "./comment-menus";
 import { watchOfficeLinkTarget } from "./link-target";
-import { resolvePinnedFileRevision } from "./historical-snapshot";
 import { comparisonOf } from "./compare";
 import { agentApp } from "./agent-page";
 
@@ -36,7 +33,8 @@ const products: Record<OfficeKind, () => Promise<ProductModule<any>>> = {
 };
 
 /** Tells the shell what a Univer editor does, in the shell's terms. Every command runs through the SDK's event. */
-function watch({ api }: EditorSession, unitId: string, events: EditorEvents, grown: Set<() => void>) {
+function watch(session: EditorSession, unitId: string, events: EditorEvents, grown: Set<() => void>) {
+  const { api } = session;
   const commands = api.addEvent(api.Event.CommandExecuted, (event) => {
     // A mutation is a change to a document. Other units, such as a cell editor's own document, are not the file.
     if (event.type === CommandType.MUTATION && (!event.params?.unitId || event.params.unitId === unitId)) events.edited();
@@ -45,13 +43,13 @@ function watch({ api }: EditorSession, unitId: string, events: EditorEvents, gro
     }
     events.acted();
   });
+  const stopSelection = session.watchSelection?.(() => events.acted());
   // Feature plugins register many commands only once the editor has rendered or settled.
   const lifecycle = api.addEvent(api.Event.LifeCycleChanged, () => events.grew());
   // What the editor learns from the server after it opened, such as the document's review setting.
   const told = () => events.grew();
   grown.add(told);
-  const stopEvidencePicker = subscribeDecisionEvidencePicker(() => events.grew());
-  return () => { stopEvidencePicker(); commands.dispose(); lifecycle.dispose(); grown.delete(told); };
+  return () => { stopSelection?.(); commands.dispose(); lifecycle.dispose(); grown.delete(told); };
 }
 
 /**
@@ -109,23 +107,10 @@ export async function load(kind: OfficeKind): Promise<EditorModule> {
           const isViewOverlay = Boolean((options as OfficeMountOptions).view);
           const isLiveCanvas = app === undefined && !isViewOverlay && !presenting;
           const isInteractive = app === undefined && !viewer && !presenting;
-          let latestPinnedRevision = String(contentRevision(file));
-          if (isLiveCanvas && options.collaboration) {
-            void resolvePinnedFileRevision(file.id, latestPinnedRevision).then((resolved) => {
-              latestPinnedRevision = resolved;
-            });
-          }
           const stopPassage = !file.protected && isLiveCanvas
             ? watchPassage(container, session, file.id, file.kind, options.locale) : undefined;
-          const stopCommentStances = !file.protected && isInteractive
-            ? watchCommentStances(
-                session,
-                file.id,
-                Boolean(file.capabilities?.canComment || file.capabilities?.canEdit),
-                file.name,
-                () => latestPinnedRevision,
-              )
-            : undefined;
+          const stopCommentMenus = !file.protected && isInteractive
+            ? watchCommentMenus(session, file.id) : undefined;
           const stopTarget = isLiveCanvas ? watchOfficeLinkTarget(session, file.id) : undefined;
           // @ in the text, for whoever may write in it (MN2), and in comments, for whoever may comment (MN3). Loaded with its editor's SDK packages, apart from the shell.
           let stopMentions: (() => void) | undefined, stopped = false;
@@ -134,7 +119,7 @@ export async function load(kind: OfficeKind): Promise<EditorModule> {
           } else if (!app && !presenting && session.mentionHost) {
             void import("./mention-cards").then(({ watchMentionCards }) => { if (!stopped) stopMentions = watchMentionCards(session.mentionHost!.injector, file.id); });
           }
-          return () => { stopped = true; stopMentions?.(); stopTarget?.(); stopCommentStances?.(); stopPassage?.(); stop(); };
+          return () => { stopped = true; stopMentions?.(); stopTarget?.(); stopCommentMenus?.(); stopPassage?.(); stop(); };
         },
         // The SDK's own switch for "do not reach for the keyboard". An editor that is still opening claims the
         // focus once, and a claim that fails against the shell's open menu is never made again: it then takes

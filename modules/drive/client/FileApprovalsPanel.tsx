@@ -1,3 +1,4 @@
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { appById } from "@open-workspace/client-core/apps";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { approvalReferences } from "@open-workspace/core/drive-approvals";
@@ -300,7 +301,7 @@ export function FileApprovalsPanel({ file, catalog, previewFileId, onMaterials, 
       : status && <p ref={feedback} className="dr-labels-status" role="status">{status}</p>}
 
     {status && decidedId && NextApproval && <Suspense fallback={null}><NextApproval excludeId={decidedId}/></Suspense>}
-    {loading && <p className="dr-labels-empty">{t("drive.approvals.loading")}</p>}
+    {loading && <LoadingBar label={t("drive.approvals.loading")}/>}
 
     {lock?.locked && <div className="dr-approval-lock-banner" role="status">
       <div className="dr-approval-lock-info">

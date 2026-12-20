@@ -1,4 +1,6 @@
+import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import type { FileSentRecord } from "@open-workspace/core/file-sending";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import {
   Archive, ArrowDown, ArrowUp, Bell, Check, ChevronDown, ChevronRight, CircleCheck, Clock3, Cloud, CloudUpload, Copy, Download,
   EllipsisVertical, ExternalLink, Eye, FileArchive, FileAudio, FileImage, FileUp, FileVideo, Folder, FolderInput, FolderKanban,
@@ -10,7 +12,6 @@ import {
 import { Fragment, lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type DragEvent as ReactDragEvent, type FormEvent as ReactFormEvent, type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { Overview, useSearchSources } from "./SearchSources";
-import { Avatar } from "@open-workspace/client-core/AccountMenu";
 import { PageSurface } from "@open-workspace/client-core/frames/PageSurface";
 import { CatalogThumbnail, coverMargins } from "@open-workspace/client-core/covers";
 import { readPreference, useFileLayout } from "@open-workspace/client-core/home/preferences";
@@ -964,7 +965,7 @@ export function Drive({ app, route, files }: AppPageProps) {
           ? <span className="dr-card-glyph"><FileMark file={file} size={40}/></span>
           : uploadGlyph(file)}</CatalogThumbnail>}
     </div>
-    {home && <div id={`dr-foot-${file.id}`} className="dr-card-foot"><Avatar user={me} size={24}/><span>{reason(file)}</span></div>}
+    {home && <div id={`dr-foot-${file.id}`} className="dr-card-foot"><PersonChip id={me.id} name={me.name} picture={me.picture} size={24} avatarOnly defer embedded/><span>{reason(file)}</span></div>}
   </div>;
   const columns = driveList ? ["drive.column.name", "drive.teamDrives.members"] : home ? ["drive.column.name", "drive.column.reason", "drive.column.owner", "drive.column.location"]
     // Search results say where each file is, as the reference product's do: a file found is a file to go to.
@@ -975,7 +976,7 @@ export function Drive({ app, route, files }: AppPageProps) {
     <td><span className="dr-row-name">{driveList ? <SharedDrivePicture file={file}/> : <FileMark file={file}/>}<FileName file={file}/>{sample(file)}{aiDisclosureBadge(file)}{lockBadge(file)}{labelBadges(file)}{shield(file)}
       {file.starred && <StarFilled size={14} className="dr-starred" aria-label={t("drive.starred")}/>}</span></td>
     {driveList ? <td>{memberLabel(file) ?? "—"}</td> : home ? <><td>{reason(file)}</td>
-      <td><span className="dr-row-place"><Avatar user={isMine(file) ? me : { id: file.owner?.id, name: owner(file) }} size={24}/><span><UserText>{owner(file)}</UserText></span></span></td>
+      <td><span className="dr-row-place"><PersonChip id={isMine(file) ? me.id : file.owner?.id} name={owner(file)} size={24}/></span></td>
       <td><span className="dr-row-place">{place(file)}</span></td></>
       : searching ? <><td>{formatWhen(file.modifiedAt, locale)}</td><td>{owner(file)}</td>
         <td><span className="dr-row-place">{place(file)}</span></td></>
@@ -1398,8 +1399,8 @@ export function Drive({ app, route, files }: AppPageProps) {
     <input ref={fileInput} type="file" multiple hidden aria-label={t("drive.fileUpload")} onChange={(event) => { receive(event.currentTarget.files); event.currentTarget.value = ""; }}/>
     <input ref={folderInput} type="file" multiple hidden aria-label={t("drive.folderUpload")} {...{ webkitdirectory: "" }}
       onChange={(event) => { receive(event.currentTarget.files, true); event.currentTarget.value = ""; }}/>
-    {refusedParts && <Suspense fallback={null}><PartsRefused refusal={refusedParts} onClose={() => setRefusedParts(undefined)}/></Suspense>}
-    {menu && <Suspense fallback={null}><FloatingMenu menu={menu} container={root} onClose={() => { setMenu(undefined); setSearchMenuChip(undefined); }}/></Suspense>}
+    {refusedParts && <Suspense fallback={<LoadingBar placement="dialog"/>}><PartsRefused refusal={refusedParts} onClose={() => setRefusedParts(undefined)}/></Suspense>}
+    {menu && <Suspense fallback={<LoadingBar placement="dialog"/>}><FloatingMenu menu={menu} container={root} onClose={() => { setMenu(undefined); setSearchMenuChip(undefined); }}/></Suspense>}
     {notice && <div className="dr-toast" role="status" data-testid="drive-toast"><span>{notice.text}</span>
       {notice.actions && notice.actions.length > 0 && <div className="dr-toast-actions">
         {notice.actions.map((toastAction) => (
@@ -1460,15 +1461,15 @@ export function Drive({ app, route, files }: AppPageProps) {
       </Dialog>;
     })()}
     {action && <FileDialog action={action} files={files} onSubmit={submit} onClose={() => setAction(undefined)}/>}
-    {advanced && <Suspense fallback={null}><AdvancedSearch initial={advanced} onClose={() => setAdvanced(undefined)}
+    {advanced && <Suspense fallback={<LoadingBar placement="dialog"/>}><AdvancedSearch initial={advanced} onClose={() => setAdvanced(undefined)}
       types={typeFilters().map((entry) => ({ id: entry, label: t(typeName(entry)) }))} owners={owners.map((entry) => ({ id: entry.id, label: entry.name }))}
       labels={labelDefs.map((entry) => ({ id: entry.id, label: entry.name }))} onSearch={(query) => { setAdvanced(undefined); runSearch(query); }}/></Suspense>}
-    {customRange && <Suspense fallback={null}><DateRangeDialog initial={customRange} onClose={() => setCustomRange(undefined)}
+    {customRange && <Suspense fallback={<LoadingBar placement="dialog"/>}><DateRangeDialog initial={customRange} onClose={() => setCustomRange(undefined)}
       onApply={(range) => { const base = customRange; setCustomRange(undefined); runSearch({ ...base, ...range }); }}/></Suspense>}
     {contentQuery !== undefined && scope && <WorkspaceSearch key={scope + page + (here?.id ?? "")} initial={contentQuery.text} files={files} close={() => setContentQuery(undefined)}
       scope={contentQuery.workspace ? undefined : here ? { place: { workspace, type: FILE_RESOURCE, id: here.id }, label: here.name } : { module: "drive", label: t("drive.drive") }}/>}
     {details && (sharingHere() && !isContainer(details.kind) ? (
-      <Suspense fallback={null}>
+      <Suspense fallback={<LoadingBar placement="dialog"/>}>
         <FileReviewDialog
           key={details.id}
           file={details}
@@ -1485,7 +1486,7 @@ export function Drive({ app, route, files }: AppPageProps) {
           onChanged={() => { filesChanged(); setDetailsKey((k) => k + 1); }}
         >
           {fileInformation}
-          {!isTrashed(files, details) && !details.source && can(details, "canDelete") && <Suspense fallback={null}>
+          {!isTrashed(files, details) && !details.source && can(details, "canDelete") && <Suspense fallback={<LoadingBar placement="dialog"/>}>
             <FileSpace id={details.id} onFreed={filesChanged}/>
           </Suspense>}
         </FileReviewDialog>
@@ -1495,7 +1496,7 @@ export function Drive({ app, route, files }: AppPageProps) {
         {fileInformation}
       </DetailsDialog>
     ))}
-    {approvalTarget && <Suspense fallback={null}>
+    {approvalTarget && <Suspense fallback={<LoadingBar placement="dialog"/>}>
       <FileApprovalModal
         file={approvalTarget}
         policy={approvalPolicy}
@@ -1508,14 +1509,14 @@ export function Drive({ app, route, files }: AppPageProps) {
         }}
       />
     </Suspense>}
-    {notifyTarget && <Suspense fallback={null}>
+    {notifyTarget && <Suspense fallback={<LoadingBar placement="dialog"/>}>
       <FileNotificationDialog
         fileId={notifyTarget.id}
         onClose={() => setNotifyTarget(undefined)}
         onSaved={() => setNotice({ text: t("drive.notificationSettingsSaved") })}
       />
     </Suspense>}
-    {publishTarget && <Suspense fallback={null}>
+    {publishTarget && <Suspense fallback={<LoadingBar placement="dialog"/>}>
       <PublishToDriveModal
         file={publishTarget}
         onClose={() => setPublishTarget(undefined)}
@@ -1527,7 +1528,7 @@ export function Drive({ app, route, files }: AppPageProps) {
     {orgTemplatesOpen && <OrgTemplatesModal parentId={parentId} creationPolicy={creationPolicy} onClose={() => setOrgTemplatesOpen(false)}
       onCreated={(file) => { setOrgTemplatesOpen(false); filesChanged(); open(file); }}/>}
     {importOpen && <Dialog title={t("drive.importFromTools")} className="ow-iw-dialog" onClose={() => setImportOpen(false)}>
-      <Suspense fallback={null}>
+      <Suspense fallback={<LoadingBar/>}>
         <ImportWizard mode="member" onCompleted={() => { filesChanged(); }} />
       </Suspense>
       <div className="dialog-actions">
@@ -1535,7 +1536,7 @@ export function Drive({ app, route, files }: AppPageProps) {
       </div>
     </Dialog>}
     {sharing && files.some((file) => file.id === sharing) && <ShareDialog file={files.find((file) => file.id === sharing)!} files={files} onClose={() => setSharing(undefined)}/>}
-    {managedDrive && files.some((file) => file.id === managedDrive.id && (mayManageDrive(file) || memberLabel(file) !== undefined)) && <Suspense fallback={null}>
+    {managedDrive && files.some((file) => file.id === managedDrive.id && (mayManageDrive(file) || memberLabel(file) !== undefined)) && <Suspense fallback={<LoadingBar placement="dialog"/>}>
       <TeamDriveDialog key={managedDrive.id} id={managedDrive.id} name={managedDrive.name} onClose={() => {
         if (linkedDrive) window.location.replace(filePath(linkedDrive));
         else setManagedDrive(undefined);

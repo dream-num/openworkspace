@@ -1,6 +1,8 @@
+import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { useCallback, useEffect, useId, useState } from "react";
 import { useT } from "@open-workspace/client-core/i18n";
 import { Modal } from "@open-workspace/client-core/shell";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { ChartColumn, X } from "@open-workspace/client-core/ui/icons";
 import type { Instant, TimeZoneId } from "@open-workspace/core/localization";
 import { calendarApi, type TimeInsightsView } from "./api";
@@ -55,7 +57,7 @@ export function TimeInsightsDialog({ from, to, zone, onClose }: {
         <input type="number" min={0} max={168} step={0.5} value={targetInput} onChange={(e) => setTargetInput(e.target.value)}/>
       </label>
 
-      {loading && <p className="cal-muted">{t("calendar.insights.loading")}</p>}
+      {loading && <LoadingBar label={t("calendar.insights.loading")}/>}
       {problem && <p className="cal-problem" role="alert">{problem}</p>}
 
       {data && !loading && (
@@ -106,7 +108,7 @@ export function TimeInsightsDialog({ from, to, zone, onClose }: {
               <ul className="cal-collab-list">
                 {data.topCollaborators.map((person) => (
                   <li key={person.id}>
-                    <span>{person.name}</span>
+                    <span><PersonChip id={person.id} name={person.name} size={22}/></span>
                     <span className="cal-muted">{formatHours(person.minutes)} · {t("calendar.insights.meetingCount", { count: person.eventCount })}</span>
                   </li>
                 ))}

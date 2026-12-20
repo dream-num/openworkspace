@@ -1,6 +1,6 @@
 import { LazyHairlineStage } from "@open-workspace/client-core/atmosphere";
 import { googleMeeting, workspaceMeeting } from "./meeting-link";
-import { callCardState, chatRoute, extractFirstOutsideUrl, DEFAULT_QUICK_REACTIONS, MESSAGE, TODO_REMINDER_EVENT, TODO_REMINDER_MESSAGE_PREFIX, describeHistory, type CallNotice, type ChatApprovalCard, type ChatAuthor, type ChatMessage, type ChatPerson, type ConversationAgent, type ConversationView, type FileCard, type Notice, type TakeBackPolicy, type TodoReminderCard } from "@open-workspace/chat-contracts";
+import { callCardState, chatRoute, isTaskMention, extractFirstOutsideUrl, DEFAULT_QUICK_REACTIONS, MESSAGE, TODO_REMINDER_EVENT, TODO_REMINDER_MESSAGE_PREFIX, describeHistory, type CallNotice, type ChatApprovalCard, type ChatAuthor, type ChatMessage, type ChatPerson, type ConversationAgent, type ConversationView, type FileCard, type Notice, type TakeBackPolicy, type TodoReminderCard } from "@open-workspace/chat-contracts";
 import { MessageReceipt, Readers } from "./Receipts";
 import { Quote } from "./Quote";
 import { conversationHref, paneRoute, useHomePane } from "./home-pane";
@@ -14,12 +14,12 @@ import { firstFace, type AgentFace, type AgentOwnerBadge, type FaceState } from 
 import type { DirectoryCard } from "@open-workspace/core/people";
 import { Avatar as PersonAvatar } from "@open-workspace/client-core/PersonAvatar";
 import { AgentAvatar } from "@open-workspace/client-core/AgentAvatar";
-import { DecisionStanceSlot, type DecisionStanceProposalTarget } from "@open-workspace/client-core/decision-stance-slot";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
-import { PersonName } from "@open-workspace/client-core/people/PersonCard";
+import { PersonChip, PersonName } from "@open-workspace/client-core/people/PersonCard";
 import { ResourceCard } from "@open-workspace/client-core/ResourceCard";
 import { DRIVE_FILE_TYPE, DRIVE_FOLDER_TYPE, isDriveFileCardType } from "@open-workspace/client-core/resource-links";
 import { errorText, ProductIcon } from "@open-workspace/client-core/shell";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Bookmark, Check, CircleCheck, CirclePause, Clock3, EllipsisVertical, Globe, Headphones, Link as LinkIcon, MarkChatUnread, MessageCircleReply, MoveToInbox, Pencil, Pin, Play, RefreshCw, Reply, SmilePlus, Star, StarFilled, Trash2, Undo2, Users, Video } from "@open-workspace/client-core/ui/icons";
 import { viewerFor } from "@open-workspace/client-core/uploads";
@@ -33,6 +33,7 @@ import { clock } from "./recording";
 import { MessageText } from "./Text";
 import { ThreadTaskStatus } from "./Task";
 import { formatMeetingRange, MeetingProposalCard } from "./SpaceMeeting";
+import { SpaceTaskCard } from "./SpaceTaskCard";
 import { PollCard } from "./SpacePolls";
 import { SurveyCard } from "./SpaceSurveys";
 import { OutsideLinkPreviewCard } from "./OutsideLinkPreviewCard";
@@ -53,12 +54,19 @@ export function agentPortrait(agent: ConversationAgent) {
   return { face: agent.face, personalAgent: true, owner };
 }
 
-export function Avatar({ person, size = 32, state }: {
+export function Avatar({ person, size = 32, state, plain, embedded = true }: {
+  plain?: boolean;
+  embedded?: boolean;
   person: ChatPerson & { kind?: string; face?: AgentFace; owner?: AgentOwnerBadge; personalAgent?: boolean; organizationAgent?: boolean; of?: string };
   size?: number;
   state?: FaceState;
 }) {
   const isAgentKind = person.kind === "app" || person.kind === "agent" || person.kind === "organizationAgent";
+  if (!plain && !isAgentKind) {
+    return <PersonName id={person.id} entry={person} label={person.name} fallbackCard={personCardOf(person)} defer embedded={embedded}>
+      <Avatar plain person={person} size={size} state={state}/>
+    </PersonName>;
+  }
   if (isAgentKind && (person.face || person.personalAgent || person.organizationAgent || person.owner)) {
     const resolvedOwner: AgentOwnerBadge | undefined = person.owner
       ?? (person.organizationAgent || person.kind === "organizationAgent"
@@ -440,7 +448,7 @@ function TodoReminderCardView({ card }: { card: TodoReminderCard }) {
   return <div className={`ch-todo-reminder ${state}`} role="group" aria-label={t("chat.todoReminder.card")} data-todo={card.todo} data-state={state}>
     <div className="ch-todo-reminder-info">
       <strong>{card.title}</strong>
-      <small>{card.owner.name ?? card.owner.id}{card.due ? ` · ${card.due}` : ""}</small>
+      <small><PersonChip id={card.owner.id} name={card.owner.name} size={20}/>{card.due ? ` · ${card.due}` : ""}</small>
     </div>
     {state === "done"
       ? <span className="ch-chip ch-todo-done" role="status"><Check size={14} aria-hidden/>{t("chat.tasks.done")}</span>
@@ -473,7 +481,7 @@ function ApprovalCardView({ card, conversationId, messageId }: { card: ChatAppro
   return <div className={`ch-todo-reminder ${live.status}`} role="group" aria-label={t("chat.approvalCard.card")} data-approval-card={live.requestId} data-state={live.status}>
     <div className="ch-todo-reminder-info">
       <strong>{live.title}</strong>
-      <small>{live.requesterName} · {live.summary}</small>
+      <small><PersonChip name={live.requesterName} size={20}/> · {live.summary}</small>
     </div>
     {live.canDecide
       ? <span style={{ display: "inline-flex", gap: 8 }}>
@@ -608,7 +616,7 @@ export type DisplayMessage = ChatMessage & { delivery?: "sending" | { retry(): v
 interface MessageProps {
   message: DisplayMessage; time: string; conversation: ConversationView; me: string; people: Map<string, ChatPerson>; actions: MessageActions;
   compact?: boolean; highlighted?: boolean; meetReady: boolean; takeBack?: TakeBackPolicy; canReedit?: boolean; onReedit?: (message: ChatMessage) => void;
-  stanceTarget?: DecisionStanceProposalTarget; children?: ReactNode;
+  children?: ReactNode;
 }
 
 /** Live per-message countdown badge shown on messages inside an ephemeral conversation (CHAT-158, CHAT-159). */
@@ -709,7 +717,7 @@ function positionMoreMenu(menu: HTMLDivElement, trigger: HTMLButtonElement, clos
   };
 }
 
-function MessageRow({ message, time, conversation, me, people, actions, compact, highlighted, meetReady, takeBack, canReedit, onReedit, stanceTarget, children, locale }: MessageProps & { locale: string }) {
+function MessageRow({ message, time, conversation, me, people, actions, compact, highlighted, meetReady, takeBack, canReedit, onReedit, children, locale }: MessageProps & { locale: string }) {
   const t = useT();
   const inHome = useHomePane();
   // A3's action and A5's automatic translation show their result the same way: in place of the text, with the
@@ -722,7 +730,9 @@ function MessageRow({ message, time, conversation, me, people, actions, compact,
   const pendingTodoReminder = !message.todoReminder && conversation.kind === "space" && message.sender.kind === "app"
     && (message.sender.personalAgent || message.sender.organizationAgent || message.sender.spaceAgent) && message.id.startsWith(TODO_REMINDER_MESSAGE_PREFIX);
   const mine = !app && message.sender.id === me;
-  const readable = Boolean(message.text && !message.voice && !message.unavailable && !message.removed && !message.notice);
+  const taskLink = conversation.kind === "space" && !app && !message.quote && !message.forwarded && !message.voice && !message.files.length
+    && isTaskMention(message, message.links) ? message.links?.[0] : undefined;
+  const readable = Boolean(!taskLink && message.text && !message.voice && !message.unavailable && !message.removed && !message.notice);
   const canTranslate = Boolean(actions.translate && readable && !translation);
   const automatic = actions.automatic;
   useEffect(() => {
@@ -766,7 +776,7 @@ function MessageRow({ message, time, conversation, me, people, actions, compact,
   } else if (receipts && mine && (group || conversation.kind === "direct")) {
     marker = <MessageReceipt message={message} direct={!group} open={() => setReadersOpen(true)}/>;
   }
-  const hasBubble = Boolean(message.text || message.quote || message.voice);
+  const hasBubble = !taskLink && Boolean(message.text || message.quote || message.voice);
   const [sheetOpen, setSheetOpen] = useState(false);
   const moreTriggerRef = useRef<HTMLButtonElement>(null);
   const moreMenuRef = useRef<HTMLDivElement>(null);
@@ -865,7 +875,7 @@ function MessageRow({ message, time, conversation, me, people, actions, compact,
         ? formatMessageWindowReason("delete", messageWindows.deleteWindowMinutes, t)
         : undefined;
   const quickEmojis = actions.quickReactions?.length ? actions.quickReactions.slice(0, 3) : [...DEFAULT_QUICK_REACTIONS];
-  const canEdit = Boolean(mine && actions.edit && !message.voice && !message.unavailable);
+  const canEdit = Boolean(!taskLink && mine && actions.edit && !message.voice && !message.unavailable);
 
   type MoreItem = {
     key: string;
@@ -911,7 +921,7 @@ function MessageRow({ message, time, conversation, me, people, actions, compact,
   if (actions.toInbox && !message.unavailable) {
     group2.push({ key: "toInbox", label: t("chat.forwardToInbox"), icon: <MoveToInbox size={18}/>, onSelect: () => actions.toInbox!(message) });
   }
-  if (actions.toTask && !message.unavailable) {
+  if (actions.toTask && !taskLink && !message.unavailable) {
     group2.push({ key: "toTask", label: t("chat.addToTasks"), icon: <CircleCheck size={18}/>, onSelect: () => actions.toTask!(message) });
   }
   if (actions.copyLink) {
@@ -1013,7 +1023,8 @@ function MessageRow({ message, time, conversation, me, people, actions, compact,
   const pending = message.pendingCards;
   const attachments = !removed && (pending || files.length > 0 || (message.links?.length ?? 0) > 0) && (
     <div className="ch-cards" data-message-content={!hasBubble || undefined} data-pending-cards={pending && !delivery ? message.id : undefined}>
-      {pending && <div className="ch-card-slots" role="status" aria-label={t("chat.loading")}>
+      {pending && <div className="ch-card-slots">
+        <LoadingBar placement="overlay" label={t("chat.loading")}/>
         {Array.from({ length: pending.files + pending.links }, (_, index) => (
           <div key={index} aria-hidden="true" className="ch-card-slot" data-kind={index >= pending.files ? "link" : message.clip ? "video" : "file"}/>
         ))}
@@ -1021,18 +1032,13 @@ function MessageRow({ message, time, conversation, me, people, actions, compact,
       {files.map(card => (
         <Card key={`file:${card.id}`} card={card} message={message} conversation={conversation} me={me}/>
       ))}
-      {(message.links ?? []).map((card, index) => (
-        <MessageResourceCard
-          key={`link:${card.ref.type}:${card.ref.id}:${index}`}
-          card={card}
-          message={message}
-          conversation={conversation}
-          me={me}
-        />
-      ))}
+      {taskLink ? <SpaceTaskCard key={taskLink.ref.id} card={taskLink} message={message} people={people} me={me}/>
+        : (message.links ?? []).map((card, index) => (
+          <MessageResourceCard key={`link:${card.ref.type}:${card.ref.id}:${index}`} card={card} message={message} conversation={conversation} me={me}/>
+        ))}
     </div>
   );
-  const bubble = !removed && (
+  const bubble = !removed && !taskLink && (
     <div data-message-content={hasBubble || message.unavailable || undefined} className={(() => {
       const agentSender = message.sender.kind === "app" && Boolean(message.sender.personalAgent || message.sender.organizationAgent || message.sender.spaceAgent);
       if (!app && !message.quote && !message.forwarded && isSingleEmoji(translation && !original ? translation.text : message.text)) return "ch-emoji-only";
@@ -1070,7 +1076,7 @@ function MessageRow({ message, time, conversation, me, people, actions, compact,
       setSheetOpen(true);
     }}>
     <div className="ch-gutter">{compact ? <span className="ch-hover-time">{time}</span> : clickableSender
-      ? <PersonName id={message.sender.id} entry={{ name: senderDisplayName }} fallbackCard={senderCard}><Avatar person={message.sender}/></PersonName>
+      ? <PersonName id={message.sender.id} entry={{ name: senderDisplayName }} fallbackCard={senderCard}><Avatar plain person={message.sender}/></PersonName>
       : <Avatar person={message.sender}/>}</div>
     <div className="ch-body">
       {!compact && <div className="ch-head">
@@ -1119,7 +1125,6 @@ function MessageRow({ message, time, conversation, me, people, actions, compact,
             title={names(reaction.people)} aria-label={t("chat.reaction", { emoji: reaction.emoji, count: reaction.count })}
             onClick={() => actions.react(message, reaction.emoji, !reaction.mine)}><EmojiGlyph value={reaction.emoji}/> <span>{reaction.count}</span></button>)}
         </div>}
-        {stanceTarget && <DecisionStanceSlot target={stanceTarget}/>}
       </>}
       {children}
     </div>

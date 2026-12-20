@@ -1,9 +1,10 @@
+import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { useCallback, useEffect, useState } from "react";
 import { firstFace, randomFace, agentPersonaIds, type AgentPersona } from "@open-workspace/core/agent-face";
 import { sharedAgentCapabilities as ops, type SharedAgent, type SharedAgents, type SharedAgentUpdate } from "@open-workspace/core/service-account";
 import { sessionScope, useSession } from "@open-workspace/client-core/account";
 import { AgentAvatar } from "@open-workspace/client-core/AgentAvatar";
-import { Avatar } from "@open-workspace/client-core/AccountMenu";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Dialog } from "@open-workspace/client-core/ui/Dialog";
 import { ArrowLeft, ChevronRight, Plus, RefreshCw } from "@open-workspace/client-core/ui/icons";
@@ -103,7 +104,7 @@ export function SharedAgentPanel({ selected }: { selected?: string }) {
 
     {failure && <p role="alert" className="error">{failure}</p>}
     {!failure && saved && !busy && !dirty && <p role="status">{t("identity.shared.saved")}</p>}
-    {!data && !failure && <p role="status">{t("identity.agents.loading")}</p>}
+    {!data && !failure && <LoadingBar label={t("identity.agents.loading")}/>}
     {data && !editing && <>
       <div className="id-shared-row id-shared-tools">
         {!!data.accounts.length && <TextField type="search" placeholder={t("identity.shared.filter")} aria-label={t("identity.shared.filter")}
@@ -123,7 +124,7 @@ export function SharedAgentPanel({ selected }: { selected?: string }) {
               <span><strong>{entry.name}</strong><small>{entry.purpose}</small></span>
             </span>
             <span className="id-shared-unit">{unit(entry)}</span>
-            <span className="id-shared-owner"><Avatar user={entry.responsible} size={24}/>{entry.responsible.name}</span>
+            <span className="id-shared-owner"><PersonChip id={entry.responsible.id} name={entry.responsible.name} size={24} embedded/></span>
             <Status account={entry}/><ChevronRight size={18}/>
           </button>)}
         </div>}
@@ -244,13 +245,13 @@ function Details({ account, data, unit, busy, onDirty, save }: {
         {dirty && <p role="status">{t("identity.shared.saveFirst")}</p>}
         <fieldset disabled={busy || dirty}>
           <div className="id-shared-row">
-            <Avatar user={account.responsible} size={32}/>
+            <PersonChip id={account.responsible.id} name={account.responsible.name} size={32} avatarOnly/>
             <span className="id-shared-name"><bdi>{account.responsible.name}</bdi><small>{t("identity.shared.owner")}</small></span>
             <Button onClick={() => { setTransfer(!transfer); setPerson(undefined); }}>
               {t(transfer ? "identity.sa.cancel" : "identity.shared.transfer")}</Button>
           </div>
           {account.maintainers?.map(entry => <div className="id-shared-row" key={entry.id}>
-            <Avatar user={entry} size={32}/>
+            <PersonChip id={entry.id} name={entry.name} size={32} avatarOnly/>
             <span className="id-shared-name"><bdi>{entry.name}</bdi><small>{t("identity.shared.maintainer")}</small></span>
             <Button aria-label={t("identity.shared.remove", { name: entry.name })} onClick={() =>
               setConfirm({ title: t("identity.shared.remove", { name: entry.name }), detail: t("identity.shared.removeHint", { name: account.name }), patch: { removeMaintainer: entry.id } })}>

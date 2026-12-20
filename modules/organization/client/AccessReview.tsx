@@ -1,5 +1,6 @@
+import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import type { AdminPageProps } from "@open-workspace/client-core/admin";
-import { Avatar } from "@open-workspace/client-core/AccountMenu";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Tabs } from "@open-workspace/client-core/ui/Tabs";
 import { AccessSource, EffectiveRow, Publications, ResourceLabel } from "./AccessDetails";
 import { reviewResources } from "./reviewResources";
@@ -333,14 +334,13 @@ function Review({ group, person }: { group: string; person: string }) {
       </section>
     )}
 
-    {loading && <p className="ad-message" role="status">{t("organization.loading")}</p>}
+    {loading && <LoadingBar label={t("organization.loading")}/>}
 
     {tab === "person" && personResult && !loading && (
       <div className="og-review-results">
         <div className="og-review-summary">
           <div className="og-review-item">
-            <Avatar size={40} user={{ id: personResult.person.userId, name: personResult.person.name,
-              picture: activeMembers.find(member => member.userId === personResult.person.userId)?.picture }}/>
+            <PersonChip id={personResult.person.userId} name={personResult.person.name} size={40} avatarOnly/>
             <div>
               <div className="og-review-title">
                 <strong>{personResult.person.name}</strong>
@@ -494,7 +494,7 @@ function Review({ group, person }: { group: string; person: string }) {
                     <tr key={person.userId}>
                       <td>
                         <div className="og-review-item">
-                          <Avatar size={32} user={{ id: person.userId, name: person.name }}/>
+                          <PersonChip id={person.userId} name={person.name} size={32} avatarOnly/>
                           <div>{person.name}{person.email && <span className="og-reading">{person.email}</span>}</div>
                         </div>
                       </td>
@@ -536,7 +536,7 @@ function ResourceGrants({ query }: { query: { type: string; id: string } }) {
   const t = useT();
   const { answer, failure } = useAnswer<AccessReviewGrant[]>("authorization.review.resource", query);
   if (failure) return <Failure text={failure}/>;
-  if (!answer) return <p role="status">{t("organization.loading")}</p>;
+  if (!answer) return <LoadingBar label={t("organization.loading")}/>;
   const grants = answer.filter(row => !row.publication);
   const links = answer.flatMap(row => row.publication ? [row.publication] : []);
   type Person = NonNullable<AccessReviewGrant["people"]>[number];
@@ -578,7 +578,7 @@ function ResourceGrants({ query }: { query: { type: string; id: string } }) {
         <tbody>{[...people.values()].sort((a, b) => a.person.name.localeCompare(b.person.name)).map(({ person, sources }) =>
           <EffectiveRow key={person.userId} role={person.role} decision={person}
             item={<div className="og-review-item">
-              <Avatar user={{ id: person.userId, name: person.name }} size={32}/>
+              <PersonChip id={person.userId} name={person.name} size={32} avatarOnly/>
               <a className="og-link" href={`#/admin/p/organization.accessReview/person/${encodeURIComponent(person.userId)}`}>{person.name}</a>
             </div>}>
             {sources.map((source, index) =>

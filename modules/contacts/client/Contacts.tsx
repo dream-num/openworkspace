@@ -10,6 +10,7 @@ import { useSidebarHeaderAction } from "@open-workspace/client-core/interface";
 import { PeoplePicker, type PickerEntry } from "@open-workspace/client-core/people/PeoplePicker";
 import { PersonName } from "@open-workspace/client-core/people/PersonCard";
 import { errorText, Modal, Popover } from "@open-workspace/client-core/shell";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import {
   ChevronDown, Menu, RotateCcw, Star, Building, ChevronLeft, CloudUpload, Contact as ContactIcon, Copy, Download, Merge, Pencil, Plus, Smartphone, Tag, Trash2, UserPlus, Users, X,
 } from "@open-workspace/client-core/ui/icons";
@@ -538,7 +539,7 @@ export default function Contacts({ app, route }: AppPageProps) {
           <header className="ct-actions"><button onClick={leaveDetail} aria-label={t("contacts.back")}><ChevronLeft size={20}/></button>
             <span/><button aria-label={t("contacts.star")} aria-pressed={!!selected.starred} onClick={() => void change(() => toggleStar(selected))}><Star filled={selected.starred}/></button><button className="ct-primary" onClick={() => open("edit")}>{t("contacts.edit")}</button>
             <button onClick={() => open("delete")}>{t("contacts.delete")}</button></header>
-          <div className="ct-person"><ContactAvatar contact={selected}/>
+          <div className="ct-person"><PersonName id={`contact:${selected.id}`} entry={{ name: selected.name.full, picture: selected.photo }} label={selected.name.full} defer><ContactAvatar contact={selected}/></PersonName>
             <div>
               <h1>{selected.name.full}</h1>
               {(selected.title || selected.company) && <p className="ct-muted">{[selected.title, selected.company].filter(Boolean).join(" · ")}</p>}
@@ -588,6 +589,7 @@ export default function Contacts({ app, route }: AppPageProps) {
               />
             </div>
           </header>
+          {loading && <LoadingBar label={t("contacts.loading")}/>}
 
           {section === "contacts" && <>
             {page.contacts.length ? <ContactList rows={page.contacts} chosen={chosen} labels={labels} busy={busy} hasMore={!!page.next}
@@ -599,7 +601,6 @@ export default function Contacts({ app, route }: AppPageProps) {
                 <button className="ct-primary" onClick={() => open("create")}>{t("contacts.create")}</button>
                 <button onClick={() => open("import")}>{t("contacts.import")}</button>
               </div>}</div>}
-            {loading && <p role="status">{t("contacts.loading")}</p>}
             {page.next && <button disabled={loading} onClick={() => void more()}>{t("contacts.more")}</button>}
           </>}
 
@@ -613,7 +614,7 @@ export default function Contacts({ app, route }: AppPageProps) {
             {shownTrash.map(({contact, deletedAt, reason}) => <div key={contact.id} className="ct-trash-row">
               <label className="ct-check-target"><input type="checkbox" aria-label={t("contacts.selectPerson", { name: contact.name.full })} checked={chosen.some(row => row.id === contact.id)}
                 onChange={e => setChosen(e.target.checked ? [...chosen, contact] : chosen.filter(row => row.id !== contact.id))}/></label>
-              <ContactAvatar contact={contact}/><strong>{contact.name.full}</strong><span>{t(reason === "merged" ? "contacts.reason.merged" : "contacts.reason.deleted")}</span>
+              <PersonName id="" entry={{ name: contact.name.full, picture: contact.photo }} label={contact.name.full}><ContactAvatar contact={contact}/></PersonName><strong>{contact.name.full}</strong><span>{t(reason === "merged" ? "contacts.reason.merged" : "contacts.reason.deleted")}</span>
               <time>{displayDate(deletedAt, locale, { dateStyle: "medium" })}</time>
               <button disabled={busy} aria-label={t("contacts.recoverPerson", {name: contact.name.full})} onClick={() => void change(() => changeTrash([contact], "recover"))}><RotateCcw size={20}/></button>
             </div>)}
@@ -633,7 +634,9 @@ export default function Contacts({ app, route }: AppPageProps) {
                 const titleCompany = [row.title, row.company].filter(Boolean).join(", ");
                 return <div key={row.id} className="ct-list-row ct-frequent-row">
                   <span className="ct-name">
-                    <span className="ct-avatar">{row.photo ? <img alt="" src={row.photo}/> : initials(row.name)}</span>
+                    <PersonName id={row.saved ? `contact:${row.id}` : `other:${row.id}`} entry={{ name: row.name, picture: row.photo }} label={t("contacts.preview", { name: row.name })} defer>
+                      <span className="ct-avatar">{row.photo ? <img alt="" src={row.photo}/> : initials(row.name)}</span>
+                    </PersonName>
                     {row.saved
                       ? <button className="ct-frequent-name" onClick={() => openDetail(row.id)}>{row.name}</button>
                       : <strong className="ct-name-text">{row.name}</strong>}
@@ -656,7 +659,7 @@ export default function Contacts({ app, route }: AppPageProps) {
             {otherContacts.length ? <div className="ct-list-rows">
               {otherContacts.map(entry => <div key={entry.id} className="ct-list-row">
                 <div className="ct-name">
-                  <span className="ct-avatar">{initials(entry.name || entry.email)}</span>
+                  <PersonName id={`other:${entry.id}`} entry={{ name: entry.name || entry.email }} label={entry.name || entry.email} defer><span className="ct-avatar">{initials(entry.name || entry.email)}</span></PersonName>
                   <div className="ct-row-meta">
                     <PersonName id={`other:${entry.id}`} entry={{ name: entry.name || entry.email }}/>
                     {(entry.email || entry.phone) && <span className="ct-muted">{entry.email || entry.phone}</span>}
@@ -672,7 +675,6 @@ export default function Contacts({ app, route }: AppPageProps) {
                 </div>
               </div>)}
             </div> : !loading && <div className="ct-empty"><UserPlus size={48}/><h2>{t("contacts.other.empty")}</h2></div>}
-            {loading && <p role="status">{t("contacts.loading")}</p>}
           </>}
 
           {section === "directory" && <>
@@ -705,14 +707,13 @@ export default function Contacts({ app, route }: AppPageProps) {
               <div className="ct-head"><b>{t("contacts.name")}</b><b>{t("contacts.email")}</b>{directoryData.departments.length > 0 ? <b>{t("contacts.directory.department")}</b> : <b>{t("contacts.jobTitle")}</b>}</div>
               {directoryData.entries.map(entry => <div key={entry.id} className="ct-dir-row">
                 <span className="ct-name">
-                  <Avatar user={entry} size={36} className="ct-avatar"/>
+                  <PersonName id={entry.id} entry={entry} label={entry.name} defer><Avatar user={entry} size={36} className="ct-avatar"/></PersonName>
                   <PersonName id={entry.id} entry={{ name: entry.name }}/>
                 </span>
                 <span>{entry.email ?? ""}</span>
                 <span>{[entry.departmentPath, entry.title].filter(Boolean).join(" · ")}</span>
               </div>)}
             </div> : !loading && <div className="ct-empty"><Users size={48}/><h2>{t("contacts.directory.empty")}</h2></div>}
-            {loading && <p role="status">{t("contacts.loading")}</p>}
           </>}
 
           {section === "external" && <>
@@ -724,14 +725,13 @@ export default function Contacts({ app, route }: AppPageProps) {
               <div className="ct-head"><b>{t("contacts.name")}</b><b>{t("contacts.email")}</b><b>{t("contacts.external.companyTitle")}</b></div>
               {externalPage.contacts.map(entry => <div key={entry.id} className="ct-dir-row">
                 <span className="ct-name">
-                  <span className="ct-avatar">{initials(entry.name.full)}</span>
+                  <PersonName id={`external:${entry.id}`} entry={{ name: entry.name.full }} label={entry.name.full} defer><span className="ct-avatar">{initials(entry.name.full)}</span></PersonName>
                   <PersonName id={`external:${entry.id}`} entry={{ name: entry.name.full }}/>
                 </span>
                 <span>{entry.emails[0] ?? ""}</span>
                 <span>{[entry.company, entry.title].filter(Boolean).join(" · ")}</span>
               </div>)}
             </div> : !loading && <div className="ct-empty"><Building size={48}/><h2>{t("contacts.external.empty")}</h2></div>}
-            {loading && <p role="status">{t("contacts.loading")}</p>}
           </>}
 
           {section === "mergeFix" && <>
@@ -749,7 +749,6 @@ export default function Contacts({ app, route }: AppPageProps) {
                 </div>
               </div>)}
             </div> : !loading && <div className="ct-empty"><Merge size={48}/><h2>{t("contacts.mergeFix.empty")}</h2></div>}
-            {loading && <p role="status">{t("contacts.loading")}</p>}
           </>}
         </>}
 

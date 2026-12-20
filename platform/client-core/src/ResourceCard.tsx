@@ -1,5 +1,5 @@
 import { AgentEntryMark } from "./AgentEntryMark";
-import { Avatar } from "./PersonAvatar";
+import { PersonChip } from "./people/PersonCard";
 import type { ResolvedCard, ResolvedCardOk } from "@open-workspace/core/resource-links";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { appById } from "./apps";
@@ -16,6 +16,7 @@ import {
 import { DRIVE_FILE_TYPE, DRIVE_FOLDER_TYPE, isDriveFileCardType } from "./resource-links";
 import { ProductIcon } from "./shell";
 import { clearSecretaryFocus, focusSecretaryComposer } from "./surface";
+import { LoadingBar } from "./ui/LoadingBar";
 import { Check, CircleAlert, File, History, Link as LinkIcon, Lock, Trash2 } from "./ui/icons";
 import "./resource-card.css";
 
@@ -128,7 +129,8 @@ export function ResourceCard({
 
   if (loading) {
     return (
-      <div className="ow-rc ow-rc-loading" role="status" aria-label={t("workspace.resourceCard.loading")} data-testid="resource-card" data-state="loading">
+      <div className="ow-rc ow-rc-loading" data-testid="resource-card" data-state="loading">
+        <LoadingBar label={t("workspace.resourceCard.loading")}/>
         <div className="ow-rc-head">
           <span className="ow-rc-skel ow-rc-skel-icon" aria-hidden="true"/>
           <span className="ow-rc-skel ow-rc-skel-title" aria-hidden="true"/>
@@ -265,7 +267,7 @@ export function ResourceCard({
       )}
       <div className="ow-rc-meta">
         <div className="ow-rc-row ow-rc-owner">
-          <Avatar user={{ ...card.owner, picture: card.owner.avatar }} className="ow-rc-avatar" size={20}/>
+          <PersonChip id={card.owner.id} name={card.owner.name} picture={card.owner.avatar} avatarOnly size={20} defer/>
           <span className="ow-rc-owner-text" title={ownerLine}>{ownerLine}</span>
           {accessControl && (
             <div className="ow-rc-access" onClick={(event) => event.stopPropagation()}>

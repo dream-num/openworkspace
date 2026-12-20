@@ -1,3 +1,4 @@
+import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import { displayDate } from "@open-workspace/client-core/model";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
@@ -8,6 +9,7 @@ import { Dialog } from "@open-workspace/client-core/home/dialogs";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
 import { askSecretary, provideAdminSurface } from "@open-workspace/client-core/surface";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { adminPrivilegeIds } from "@open-workspace/core/admin-privileges";
 import {
@@ -179,7 +181,7 @@ export default function AlertCenter() {
 
     {failure && <p className="ad-error" role="alert">{failure}</p>}
     {notice && <p className="ad-message" role="status">{notice}</p>}
-    {loading && !alerts && <p className="ad-message" role="status">{t("admin.loading")}</p>}
+    {loading && !alerts && <LoadingBar label={t("admin.loading")}/>}
 
     {alerts && (alerts.length === 0 ? <p className="ad-message">{t("admin.alerts.none")}</p> : (
       <div className="al-scroll">
@@ -238,7 +240,7 @@ export default function AlertCenter() {
           <dt>{t("admin.alerts.severity")}</dt><dd>{t(`admin.alerts.severity.${selected.severity}`)}</dd>
           <dt>{t("admin.alerts.kind")}</dt><dd>{t(`admin.alerts.kind.${selected.kind}`)}</dd>
           <dt>{t("admin.alerts.events")}</dt><dd>{selected.eventCount}</dd>
-          {selected.actorId && <><dt>{t("admin.alerts.actor")}</dt><dd><code className="ad-code">{selected.actorName ? `${selected.actorName} (${selected.actorId})` : selected.actorId}</code></dd></>}
+          {selected.actorId && <><dt>{t("admin.alerts.actor")}</dt><dd><PersonChip id={selected.actorId} name={selected.actorName} size={22}/> <code className="ad-code">{selected.actorId}</code></dd></>}
           {selected.resourceId && <><dt>{t("admin.alerts.resource")}</dt><dd><code className="ad-code">{selected.resourceId}</code></dd></>}
           <dt>{t("admin.alerts.firstSeen")}</dt><dd>{formatDateTime(selected.firstSeenAt)}</dd>
           <dt>{t("admin.alerts.lastSeen")}</dt><dd>{formatDateTime(selected.lastSeenAt)}</dd>

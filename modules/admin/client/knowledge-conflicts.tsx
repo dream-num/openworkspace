@@ -1,3 +1,5 @@
+import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { useCallback, useEffect, useState } from "react";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
@@ -127,7 +129,7 @@ export default function KnowledgeConflicts({ workspace }: { workspace: string })
       {notice && <p role="status" className="ad-conflicts-notice">{notice}</p>}
 
       {loading ? (
-        <p role="status" className="ad-message">{t("admin.conflicts.loading")}</p>
+        <LoadingBar label={t("admin.conflicts.loading")}/>
       ) : conflicts.length === 0 ? (
         <div className="ad-card">
           <p role="status">{t("admin.conflicts.empty")}</p>
@@ -154,7 +156,7 @@ export default function KnowledgeConflicts({ workspace }: { workspace: string })
                   <dd>{formatDate(conflict.overlapStart, openEnded)} → {formatDate(conflict.overlapEnd, openEnded)}</dd>
                   {conflict.assignedToOwnerId && <>
                     <dt>{t("admin.conflicts.owner")}</dt>
-                    <dd className="ad-code">{conflict.assignedToOwnerId}</dd>
+                    <dd><PersonChip id={conflict.assignedToOwnerId} size={22}/></dd>
                   </>}
                   {conflict.resolvedAt !== undefined && <>
                     <dt>{t("admin.conflicts.resolvedAt")}</dt>

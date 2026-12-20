@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { coverOf } from "./cover.ts";
 import {
+  acceptAttributeForExtensions,
   assertSafeRegex,
   baseFieldTypeForQuestion,
   buildPrefillQuery,
@@ -8,18 +10,51 @@ import {
   evaluateFormPath,
   evaluateSignInRequirement,
   formatAnswerForSheet,
+  formTemplates,
   gradeQuizResponse,
   isSafeHttpUrl,
+  localizeStarter,
   neutralizeSpreadsheetFormula,
   parsePrefillQuery,
   questionTypesForField,
   sanitizeResponseForRespondent,
+  selectedUploadCategories,
+  toggleUploadCategory,
   validateAllReachableAnswers,
   validateFormStructure,
   validateQuestionAnswer,
   type FormDefinition,
   type FormQuestion,
 } from "./index.ts";
+
+test("covers keep localized questions and visible choices, excluding quiz keys and remote URLs", () => {
+  const starter = (id: string, locale: string) => {
+    const template = localizeStarter(formTemplates.find(t => t.id === id)!, locale);
+    return { ...template, title: template.name };
+  };
+  const event = starter("event-registration", "en-US");
+  const cover = coverOf({ ...event, sections: [...event.sections].reverse(), questions: [...event.questions].reverse() });
+  assert.deepEqual(cover.questions.map(q => q.title), ["Full name", "Email address"]);
+  assert.equal(cover.headerArtwork, event.id);
+  const cake = starter("cake-order", "zh-CN");
+  const [question] = coverOf(cake).questions;
+  assert.equal(question.title, "预计几人分享？");
+  assert.deepEqual(question.options, ["2 至 4 人"]);
+  const quiz = starter("knowledge-quiz", "en-US");
+  const remote = coverOf({ ...quiz, theme: { ...quiz.theme, headerImageUrl: "https://example.org/photo" } });
+  assert.deepEqual(Object.keys(remote).sort(), ["accentColor", "backgroundColor", "questions", "title"]);
+  assert.ok(remote.questions.every(q => !("quiz" in q)));
+  for (const headerImageData of ["data:text/html;base64,AA==", "data:image/png;base64," + "a".repeat(512 * 1024)]) {
+    assert.ok(validateFormStructure({ ...event, theme: { ...event.theme, headerImageData } }).some(i => i.field === "theme.headerImageData"));
+  }
+  const custom = { ...event.theme, headerImageData: "data:image/png;base64,AAAA", headerPosition: { x: 0, y: 100 } };
+  assert.deepEqual(coverOf({ ...event, theme: custom }).headerPosition, { x: 0, y: 100 });
+  assert.equal(coverOf({ ...event, theme: { ...custom, headerImageData: null } }).headerPosition, undefined);
+  for (const x of [-1, 4.5, 101]) {
+    const theme = { ...custom, headerPosition: { x, y: 50 } };
+    assert.ok(validateFormStructure({ ...event, theme }).some(i => i.field === "theme.headerPosition"));
+  }
+});
 
 test("existing fields offer only question types that preserve the original column", () => {
   const types = ["text", "number", "currency", "rating", "date", "phone", "email", "singleSelect", "multiSelect"];
@@ -343,4 +378,31 @@ test("Forms keeps text formatting separate from answer values and only accepts s
   assert.ok(validate({ attachments: [{ id: "", name: "" }] }).length);
   assert.ok(validate({ options: [{ id: "o", label: "One", image: { url: "file:///map" } }] }).length);
   assert.equal(validateQuestionAnswer(question, "Ann").value, "Ann");
+});
+
+test("upload category helpers toggle disjoint extension sets and email/phone enforce custom regex validation", () => {
+  const withPdf = toggleUploadCategory(undefined, "pdf", true);
+  assert.deepEqual(withPdf, ["pdf"]);
+  const withPdfAndImg = toggleUploadCategory(withPdf, "image", true);
+  assert.deepEqual(selectedUploadCategories(withPdfAndImg), ["pdf", "image"]);
+  assert.match(acceptAttributeForExtensions(withPdfAndImg) ?? "", /\.pdf/);
+  assert.match(acceptAttributeForExtensions(withPdfAndImg) ?? "", /\.png/);
+  const backToPdf = toggleUploadCategory(withPdfAndImg, "image", false);
+  assert.deepEqual(backToPdf, ["pdf"]);
+  assert.equal(toggleUploadCategory(backToPdf, "pdf", false), undefined);
+
+  const emailQ: FormQuestion = {
+    id: "q-email", sectionId: "s", order: 0, type: "email", title: "Work email", required: true,
+    validation: { pattern: "@example\\.com$", patternMessage: "Use a company email." },
+  };
+  assert.deepEqual(validateQuestionAnswer(emailQ, "ada@example.com").issues, []);
+  const badEmail = validateQuestionAnswer(emailQ, "ada@other.org");
+  assert.equal(badEmail.issues[0]?.message, "Use a company email.");
+
+  const phoneQ: FormQuestion = {
+    id: "q-phone", sectionId: "s", order: 1, type: "phone", title: "Office phone", required: true,
+    validation: { pattern: "^\\+86", patternMessage: "Start with +86." },
+  };
+  assert.deepEqual(validateQuestionAnswer(phoneQ, "+86 13800138000").issues, []);
+  assert.equal(validateQuestionAnswer(phoneQ, "+1 555-0100").issues[0]?.message, "Start with +86.");
 });

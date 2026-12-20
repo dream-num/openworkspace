@@ -178,14 +178,15 @@ test("a compact drawer keeps shortcuts, hidden unread counts and the open conver
       await hedy.route(get, async route => { await gate.promise; await route.continue(); });
       await hedy.locator(oldest).click();
       const timeline = hedy.getByRole("log", { name: "Messages" });
-      const loading = timeline.getByRole("status").filter({ hasText: "Loading" });
+      const loading = timeline.getByRole("progressbar", { name: "Loading…" });
       await expect(hedy.locator(".ch-conversation-head")).toBeVisible();
       await expect(loading).toBeVisible();
       await info.attach(pack + " conversation loading", { body: await hedy.screenshot(), contentType: "image/png" });
       const panel = await timeline.boundingBox();
-      const spinner = await loading.locator("svg").boundingBox();
-      expect(Math.abs(spinner!.x + spinner!.width / 2 - panel!.x - panel!.width / 2)).toBeLessThan(2);
-      expect(Math.abs(spinner!.y + spinner!.height / 2 - panel!.y - panel!.height / 2)).toBeLessThan(24);
+      const bar = await loading.boundingBox();
+      expect(bar!.height).toBe(3);
+      expect(bar!.width).toBeGreaterThan(panel!.width * .9);
+      expect(Math.abs(bar!.y - panel!.y)).toBeLessThan(16);
       await expect(chatNav(hedy).getByRole("link", { name: "Home", exact: true })).toHaveAttribute("aria-current", "page");
       await expect(direct.locator('[href="#/chat/c/' + groups[0] + '"]')).toBeVisible();
       gate.resolve();
@@ -991,6 +992,7 @@ test("CHAT-020, AGH-230, AGH-260: composer tools expand Home and keep personal t
     await call(grace, "chat.message.send", { conversation: dm.id, text: "Have you seen the agenda?" });
     const before = await messages();
     for (const pack of ["google", "slack"]) {
+      const capture = async (name: string) => test.info().attach(name + "-" + pack, { body: await ada.screenshot({ animations: "disabled" }), contentType: "image/png" });
       const open = (room: Conversation) => visit(ada, "?pack=" + pack + "#/chat/c/" + room.id);
       const preview = async (room: Conversation) => {
         await visit(ada, "?pack=" + pack + "#/chat");
@@ -1002,6 +1004,7 @@ test("CHAT-020, AGH-230, AGH-260: composer tools expand Home and keep personal t
       await (await tools(main, true)).getByText("Create task").click();
       await expect(home).toHaveCount(0);
       await expect(tasks.getByLabel("Assign to a member")).toBeVisible();
+      await capture("home-space");
       await expect(main.getByRole("textbox", { name: "Message", exact: true })).toHaveText("Agenda draft");
       await ada.goBack();
       await expect(home).toBeVisible();
@@ -1015,6 +1018,7 @@ test("CHAT-020, AGH-230, AGH-260: composer tools expand Home and keep personal t
       await replyTools.getByText("Create task").click();
       await expect(thread).toHaveCount(0);
       await expect(tasks.getByLabel("Add a space task")).toBeVisible();
+      await capture("home-thread");
       await preview(group);
       await (await tools(main, true)).getByText("Create poll").click();
       await expect(ada.getByRole("complementary", { name: "Create a poll" })).toBeVisible();
@@ -1030,8 +1034,11 @@ test("CHAT-020, AGH-230, AGH-260: composer tools expand Home and keep personal t
       const post = survey.getByRole("button", { name: "Post survey" });
       await post.scrollIntoViewIfNeeded();
       await expect.poll(() => post.evaluate(node => window.innerHeight - node.getBoundingClientRect().bottom)).toBeGreaterThanOrEqual(180);
-      await (await tools(main, true)).getByText("Create task").click();
+      await ada.locator(".ch-conversation-head").getByRole("button", { name: "Open chat in a pop-up" }).click();
+      await (await tools(popup, true)).getByText("Create task").click();
+      await expect(popup).toHaveCount(0);
       await expect(tasks).toContainText("My Tasks");
+      await capture("popup-group");
       await open(self);
       await (await tools(main, false)).getByText("Create task").click();
       await expect(tasks.getByLabel("Title")).toBeVisible();
@@ -1047,6 +1054,7 @@ test("CHAT-020, AGH-230, AGH-260: composer tools expand Home and keep personal t
       await add.click();
       await expect(tasks.getByRole("alert")).toBeVisible();
       await expect(tasks.getByLabel("Title")).toHaveValue(title);
+      await capture("home-retry");
       await add.click();
       await expect(tasks).toHaveCount(0);
       const mine = (await items(ada)).filter(item => item.title === title);

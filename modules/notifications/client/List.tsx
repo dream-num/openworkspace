@@ -1,6 +1,6 @@
+import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { Fragment, useEffect, useRef, useState, type MouseEvent } from "react";
 import { useSession } from "@open-workspace/client-core/account";
-import { Avatar } from "@open-workspace/client-core/PersonAvatar";
 import { AgentAvatar } from "@open-workspace/client-core/AgentAvatar";
 import { appFor, appName, StaticIdentity, type AppIdentity } from "@open-workspace/client-core/apps";
 import { attentionText, openAttentionDetail } from "@open-workspace/client-core/attention";
@@ -8,6 +8,7 @@ import { translate, useLocale, useT } from "@open-workspace/client-core/i18n";
 import { activityCalendar, displayDateFormatter } from "@open-workspace/client-core/model";
 import { ProductIcon } from "@open-workspace/client-core/shell";
 import { UserText } from "@open-workspace/client-core/text";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Bell, Check, ChevronDown, Mail, Undo2, X } from "@open-workspace/client-core/ui/icons";
 import type { AgentOwnerBadge } from "@open-workspace/core/agent-face";
 import { isAttentionTodo } from "@open-workspace/core/attention";
@@ -134,14 +135,17 @@ function Rows({ status, kind, limit, variant, identity }: ListProps & { identity
   };
 
   if (failure) return <p className="nt-empty" role="alert">{failure}</p>;
-  if (!result) return <p className="nt-empty" role="status">{t("notifications.loading")}</p>;
+  if (!result) return <LoadingBar placement="list" label={t("notifications.loading")}/>;
   const { items: entries } = result;
   if (!entries.length) {
     let message = t("notifications.none");
     if (result.status === "dismissed") message = t("notifications.noneDismissed");
     if (result.status === "todo") message = t("notifications.noTasks");
     if (result.status === "unread") message = t("notifications.noneUnread");
-    return <p className="nt-empty" aria-busy={changing}><Bell size={48} aria-hidden/>{message}</p>;
+    return <>
+      {changing && <LoadingBar label={t("notifications.loading")}/>}
+      <p className="nt-empty" aria-busy={changing}><Bell size={48} aria-hidden/>{message}</p>
+    </>;
   }
   // The task queue is ordered by priority, so dates do not form contiguous groups there.
   const grouped = variant === "page" && result.status !== "todo";
@@ -155,6 +159,7 @@ function Rows({ status, kind, limit, variant, identity }: ListProps & { identity
     ? { kind: "person", id: sessionUser.id, name: sessionUser.name, ...(sessionUser.picture ? { picture: sessionUser.picture } : {}) }
     : undefined;
   return <>
+    {changing && <LoadingBar label={t("notifications.loading")}/>}
     <ul key={`${result.status}:${result.kind ?? ""}`} ref={list} className="nt-list" aria-busy={changing} inert={changing} aria-label={t("notifications.title")}>
       {entries.map((entry, index) => {
         const active = isAttentionTodo(entry.state);
@@ -183,7 +188,7 @@ function Rows({ status, kind, limit, variant, identity }: ListProps & { identity
                   size={40}
                   owner={entry.personalAgent.owner ?? sessionOwner}
                 />
-              ) : entry.actor ? <Avatar user={entry.actor} size={40} className="nt-initial"/> : <ProductIcon kind={entry.app} size={40}/>}
+              ) : entry.actor ? <PersonChip id={entry.actor.id} name={entry.actor.name} picture={entry.actor.picture} size={40} avatarOnly defer embedded/> : <ProductIcon kind={entry.app} size={40}/>}
             </span>
             <span className="nt-text">
               <span className="nt-title-row">
@@ -224,7 +229,7 @@ function Rows({ status, kind, limit, variant, identity }: ListProps & { identity
       loadMore();
     }}>{t("notifications.showMore")}{variant === "bell" && <ChevronDown size={18} aria-hidden/>}</button>}
     {!changing && scrollEnabled && (loadingMore || loadMore) && <span className="nt-scroll-status" role="status">
-      {loadingMore ? t("notifications.loading") : t("notifications.scrollMore")}
+      {loadingMore ? <LoadingBar label={t("notifications.loading")}/> : t("notifications.scrollMore")}
     </span>}
   </>;
 }

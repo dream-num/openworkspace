@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ComponentType, ReactNode } from "react";
 import type { IconComponent } from "./symbol";
 import { translate, translateText, type Locale } from "../i18n";
 import { filesPlace } from "../storage";
@@ -39,7 +39,7 @@ export interface MenuAction<C> {
   labelFor?: (context: C) => { key: string; label: string };
   /** Display form such as "Mod+Shift+H". The editor SDK owns the actual editing shortcuts. */
   shortcut?: string;
-  icon?: IconComponent;
+  icon?: IconComponent | ComponentType<{ size?: number }>;
   /** Absent when the action is unavailable; the entry then renders disabled with `reason`. */
   run?: (context: C) => unknown;
   checked?: (context: C) => boolean;
@@ -118,11 +118,15 @@ export function menuTexts<C>(namespace: string, groups: MenuGroup<C>[], context:
 /** The label of a menu group, such as "File", under `<namespace>.menu.<group id>`. */
 export const groupLabel = <C>(namespace: string, group: MenuGroup<C>, locale: Locale) => translateText(`${namespace}.menu.${group.id}`, group.label, locale);
 
+export function reasonFor(reason: UnavailableReason, locale: Locale) {
+  // What "offline" means depends on where the files are kept, which the storage knows.
+  return translate(reason === "local" ? filesPlace().note : reasons[reason], locale);
+}
+
 export function reasonText<C>(entry: MenuAction<C>, locale: Locale, context: C) {
   const blocked = entry.blocked?.(context);
   const reason = ((entry.run || entry.panel || entry.children) && blocked) || entry.reason || "unsupported";
-  // What "offline" means depends on where the files are kept, which the storage knows.
-  return translate(reason === "local" ? filesPlace().note : reasons[reason], locale);
+  return reasonFor(reason, locale);
 }
 
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform);

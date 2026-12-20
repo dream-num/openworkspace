@@ -5,9 +5,31 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { openPostgres } from "./postgres/database.ts";
 import { workspaceMigrations } from "./schema/index.ts";
+import { decisionEvidenceFromRow, type DecisionEvidenceRow } from "./schema/project-evidence.ts";
 import { openDatabase } from "./sqlite/database.ts";
 import { removeTestDirectory } from "./testing/directory.ts";
 import { startTestPostgres } from "./testing/postgres.ts";
+
+test("project evidence keeps the pinned source and never substitutes a parent for a damaged anchor", () => {
+  const anchor = {
+    resource: { workspace: "ws", type: "chat.message", id: "quote" },
+    anchor: { kind: "message", conversation: "renewal" },
+    revision: "4",
+  };
+  const row: DecisionEvidenceRow = {
+    id: "fact", workspace_id: "ws", decision_id: "record", kind: "fact", stance: null,
+    option_id: null, option_version: null, anchor_json: JSON.stringify(anchor), quote_json: null,
+    author_id: "ada", author_kind: "person", valid_from: 1, valid_to: null, recorded_at: 2,
+    superseded_at: null, superseded_by_id: null, assertion: "stated", confirmed_by: null,
+    confirmed_at: null, rejected_by: null, rejected_at: null, conditions_json: null, scope: null,
+    outcome_step_key: null, graded_outcome: null, provenance_json: "{}", summary: null,
+    basis_json: null, metadata_json: null,
+  };
+  assert.deepEqual(decisionEvidenceFromRow(row).anchor, anchor);
+  for (const anchor_json of ["", "{", "null", "{}"]) {
+    assert.throws(() => decisionEvidenceFromRow({ ...row, anchor_json }), /Invalid stored project evidence anchor/);
+  }
+});
 
 const before = workspaceMigrations.filter(step => step.id < 862);
 const seed = [
@@ -29,6 +51,8 @@ const seed = [
 ];
 
 async function verify(query: (sql: string) => Promise<unknown[]>) {
+  const [original] = await query("SELECT title, plan_json FROM decision_goals WHERE id = 'renewal'");
+  assert.deepEqual({ ...original as object }, { title: "Renewal", plan_json: null });
   const [pin] = await query(`SELECT b.id, b.pinned_revision, m.binding_id FROM decision_goal_bindings b
     LEFT JOIN project_material_versions m ON b.workspace_id = m.workspace_id AND b.id = m.binding_id WHERE b.id = 'pin'`);
   assert.deepEqual({ ...pin as object }, { id: "pin", pinned_revision: "collab:4", binding_id: null });

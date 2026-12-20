@@ -1,3 +1,4 @@
+import type { ScheduleChange } from "@open-workspace/core/projects";
 import type { LocalDateTime, PlainDate, PlainTime, TimeZoneId } from "@open-workspace/core/localization";
 import { token } from "@open-workspace/server-core/module";
 
@@ -77,6 +78,7 @@ export interface TaskRuleChange {
 }
 
 export interface TodoRecord {
+  scheduleChanges?: ScheduleChange[];
   id: string;
   workspace: string;
   list: string;
@@ -104,6 +106,8 @@ export interface TodoRecord {
   position: number;
   /** People added with @, who see it and follow it without owning it (CAL-007). */
   related: string[];
+  /** Members who show this space task in My Tasks. Following never grants access. */
+  followers?: { person: string; card?: { id: string; thread?: string } }[];
   /** Whether related members may change it, as its owner lets them. */
   membersCanEdit: boolean;
   /** The person it is assigned to, while it waits in their pending. */
@@ -141,6 +145,8 @@ export interface TodoStore {
   /** The to-dos a person owns, in every state, steps included. */
   owned(workspace: string, owner: string): Promise<TodoRecord[]>;
   /** The to-dos of these lists, in every state, steps included. */
+  /** Requested records and their direct steps, scoped to this workspace. */
+  itemsAndSteps(workspace: string, ids: string[]): Promise<TodoRecord[]>;
   inLists(workspace: string, lists: string[]): Promise<TodoRecord[]>;
   /** The to-dos a person is a related member of, or that are assigned to them. */
   involving(workspace: string, person: string): Promise<TodoRecord[]>;

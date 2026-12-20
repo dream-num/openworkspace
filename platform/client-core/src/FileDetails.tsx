@@ -1,3 +1,4 @@
+import { LoadingBar } from "./ui/LoadingBar";
 import { Fragment, lazy, Suspense } from "react";
 import { describe } from "./apps";
 import type { DetailsDialogProps } from "./FileDetailsDialog";
@@ -21,7 +22,7 @@ const FileDetailsDialog = lazy(() => import("./FileDetailsDialog"));
 
 /** File information is loaded when opened. The file lists only need the labels and sizes above. */
 export function DetailsDialog(props: DetailsDialogProps) {
-  return <Suspense fallback={null}><FileDetailsDialog {...props}/></Suspense>;
+  return <Suspense fallback={<LoadingBar placement="dialog"/>}><FileDetailsDialog {...props}/></Suspense>;
 }
 
 /** The same file facts in a standalone dialog or alongside a document preview. */

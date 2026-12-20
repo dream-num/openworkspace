@@ -249,9 +249,9 @@ test("COP-03: read only the selected Chat and review a personal draft before sen
       const dialog = page.getByRole("dialog", { name: "Task", exact: true });
       await expect(dialog.getByPlaceholder("Title")).toHaveValue(question);
       const task = page.url().split("/").pop()!;
-      await dialog.getByLabel("Planned date").fill("2026-12-03");
-      await dialog.getByLabel("Planned start").fill("14:00");
-      await dialog.getByLabel("Planned end").fill("14:45");
+      await dialog.getByLabel("Start date of task").fill("2026-12-03");
+      await dialog.getByLabel("Task start time").fill("14:00");
+      await dialog.getByLabel("Task end time").fill("14:45");
       await dialog.getByRole("button", { name: "Save", exact: true }).click();
       await expect.poll(async () => (await call("todos.item.get", { item: task })).planned?.start).toBe("2026-12-03T14:00:00");
       await page.goto(privateChat);
@@ -551,7 +551,7 @@ test("CHAT-134, COP-03: reopen separate Chat and file summaries and follow up in
       await page.route("**/capabilities/copilot.session.read", async route => { await resume.promise; await route.continue(); }, { times: 1 });
       try {
         await entry(summaries[0].title).click();
-        await expect(panel.locator(".cp-history-empty[role=status]")).toBeVisible();
+        await expect(panel.getByRole("progressbar", { name: "正在加载…" })).toBeVisible();
         await expect(panel.locator(".cp-text, .cp-composer textarea")).toHaveCount(0);
       } finally {
         resume.resolve();

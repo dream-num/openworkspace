@@ -16,7 +16,7 @@ test("tells who is asking and serves its modules' tools to MCP clients", async (
 
   // MCP clients talk to the server itself: the endpoint answers only requests addressed to this machine.
   // Every toolset, so that the list is every tool (the address without it lists the core ones, AGF-017).
-  const endpoint = "http://127.0.0.1:3010/workspace-api/mcp?toolsets=all";
+  const endpoint = `${SERVER}/workspace-api/mcp?toolsets=all`;
   const call = async (method: string, params: object) => (await request.post(endpoint, {
     headers: { Accept: "application/json, text/event-stream" }, data: { jsonrpc: "2.0", id: 1, method, params },
   })).json();
@@ -182,7 +182,7 @@ test("tells who is asking and serves its modules' tools to MCP clients", async (
     // To-dos, shown as Tasks beside the calendar: lists, to-dos and their pending, planned blocks, steps and assigning (L2).
     "todos_list_list", "todos_list_create", "todos_list_update", "todos_list_delete", "todos_list_access", "todos_list_share", "todos_list_unshare",
     "todos_item_list", "todos_item_get", "todos_item_create", "todos_item_update", "todos_item_schedule", "todos_item_unschedule",
-    "todos_item_complete", "todos_item_reopen", "todos_item_confirm", "todos_item_dismiss", "todos_item_assign", "todos_item_delete", "todos_item_delegate", "todos_item_review",
+    "todos_item_complete", "todos_item_reopen", "todos_item_confirm", "todos_item_dismiss", "todos_item_follow", "todos_item_assign", "todos_item_delete", "todos_item_delegate", "todos_item_review",
     "todos_rules_settings", "todos_rules_configure", "todos_rules_suggest", "todos_rules_accept", "todos_rules_undo",
     // Automatic translation in Chat and glossary lookup for document translation (A5, AI-07).
     "translation_status_get", "translation_automatic_set", "translation_glossary_list",
@@ -401,7 +401,7 @@ test("tells who is asking and serves its modules' tools to MCP clients", async (
     "projects_identity_me",
     "projects_material_read", "projects_project_remove", "projects_project_transfer",
     "workbench_activity_list",
-    "projects_project_create", "projects_project_get", "projects_project_list", "projects_project_update",
+    "projects_project_create", "projects_project_get", "projects_project_digest", "projects_project_list", "projects_project_update",
     "projects_project_participants_set", "projects_project_share_list", "projects_project_share_grant", "projects_project_share_revoke",
     "projects_project_bind", "projects_project_unbind", "projects_project_approval_start",
     "projects_project_archive", "projects_project_reopen",

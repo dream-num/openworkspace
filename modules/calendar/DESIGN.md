@@ -38,6 +38,8 @@ interface BusinessCalendar {
 
 The event types an event is stored in are `EventTime` and `EventSeries` of `platform/intl` (`recurrence.ts`): all-day with an exclusive end, in a zone of its own with its policy, floating, or an instant; a series with its RRULE, taken-out and added occurrences and overrides named by `recurrenceId`; `expandSeries` for a range and a viewer's zone; `overrideOccurrence` and `splitSeries` for "this event" and "this and following"; `importICalendar` and `exportICalendar` for exchange.
 
+Given only `ids`, `calendar.event.list` resolves up to 100 known series at once. The calendar and event placements are checked together. Missing and busy-only entries are omitted, and guest-list visibility applies to each result. Only schedule fields, visible participant ids, attachment references and resource bookings are returned. The range form still expands recurring events and exceptions. The local search index continues to exclude provider calendars and single-occurrence invitations.
+
 ### Built with L1
 
 Calendars and events on the workspace's own store, in `server/service.ts` with their schemas in `server/definitions.ts`. The page reads the same answers; their shapes are repeated in `client/api.ts` until L2 needs them on a second side and they move to `contracts/`.
@@ -135,7 +137,8 @@ In the workspace database, in both of its forms, every row with its workspace.
 
 - `client/todos.ts` asks the `todos` capabilities; `client/tasks-layout.ts` works out, without a browser, where Due marks and blocks go and what a drag changes: a block moved on the viewer's wall clock is sent back in its own zone, never shorter than a quarter of an hour; a due time is moved in its own zone, a due date by days.
 - The grid lays planned blocks out with events, side by side; a due date is a mark under the all-day events of its day, a due time a 2px line at its minute with its label, taking no height. Each is dragged with the pointer or moved with the arrows (a quarter of an hour, a day; Shift stretches a block), and opens the to-do's panel when pressed. The month view shows them as chips.
-- Create is a menu of Event and Task, as Google Calendar's; "Completed tasks" under My calendars hides done ones.
+- Create offers Event and Task. The view menu can hide completed tasks and show followed tasks. Space tasks and tasks shared through @ enter the personal grid for their owner by default. The viewer's separate choice to display followed work is stored per account on the device.
+- Task rows and details share `TodoSourceLink` (CAL-013). For visible links only, the page uses the reader's live file metadata, Chat conversation without preview or Mail thread without marking it read. Only the name is displayed. Loss of source access disables the link.
 - The Tasks view (`client/Tasks.tsx`): the filters of CAL-004, pending at the top with its count, one card per list shown, reordering by dragging or Alt with the arrows, and the panel (`client/TodoPanel.tsx`) with the due date and time, the planned time, the repetition, the list, steps, related members picked with @ in the notes or with the people picker, assigning, and the source.
 
 ### Built with G7

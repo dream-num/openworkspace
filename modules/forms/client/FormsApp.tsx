@@ -6,9 +6,11 @@ import { ProductIcon } from "@open-workspace/client-core/shell";
 import { useT } from "@open-workspace/client-core/i18n";
 import type { WorkspaceFile } from "@open-workspace/client-core/model";
 import { fileAsNow, listFiles } from "@open-workspace/client-core/storage";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import {
   Check,
   ChevronLeft,
+  Copy,
   Eye,
   Palette,
   Send,
@@ -38,7 +40,8 @@ import { DraftDialog } from "./FormAssistant";
 import { TableFieldsDialog } from "./TableFieldsDialog";
 import { FilePicker } from "@open-workspace/client-core/files/FilePicker";
 import { TextStyles, typography } from "./FormTypography";
-import { ArtworkPicker, TemplateGallery } from "./TemplateGallery";
+import { HeaderSetting, withoutHeader } from "./FormHeader";
+import { TemplateGallery } from "./TemplateGallery";
 import { FormRunner } from "./FormRunner";
 import { PublishDialog } from "./PublishDialog";
 import { ResponsesTab } from "./ResponsesTab";
@@ -159,7 +162,7 @@ function FormsHome({ app, query }: { app: AppPageProps["app"]; query: string }) 
               className="fm-ai-bar"
               onSubmit={(e) => {
                 e.preventDefault();
-                if (aiPrompt.trim().length >= 3) setDrafting(true);
+                if (!busy) setDrafting(true);
               }}
             >
               <input
@@ -175,7 +178,7 @@ function FormsHome({ app, query }: { app: AppPageProps["app"]; query: string }) 
                 <input type="checkbox" checked={aiQuiz} disabled={busy} onChange={(e) => setAiQuiz(e.target.checked)} />
                 {t("forms.badge.quiz")}
               </label>
-              <button type="submit" className="fm-btn fm-btn-primary" disabled={busy || aiPrompt.trim().length < 3}>
+              <button type="submit" className="fm-btn fm-btn-primary" disabled={busy}>
                 <AgentEntryMark size={16}/> {t("forms.home.aiDraftButton")}
               </button>
             </form>
@@ -299,6 +302,7 @@ export function FormWorkspace({
     }
   };
   const [showThemeDrawer, setShowThemeDrawer] = useState(false);
+  const [showHeader, setShowHeader] = useState(false);
   const themeTrigger = useRef<HTMLButtonElement>(null);
   const closeTheme = () => {
     setShowThemeDrawer(false);
@@ -306,6 +310,8 @@ export function FormWorkspace({
   };
   const [showDraft, setShowDraft] = useState(false);
   const [showPublish, setShowPublish] = useState(false);
+  const [publishNotice, setPublishNotice] = useState<{ kind: "published" | "closed"; link?: string } | null>(null);
+  const [copiedNotice, setCopiedNotice] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Reset tab & transient state cleanly whenever formId or initialTab changes (prevents cross-form state bleed!)
@@ -320,7 +326,10 @@ export function FormWorkspace({
     setLiveTitle(null);
     setResponseCount(null);
     setShowThemeDrawer(false);
+    setShowHeader(false);
     setShowPublish(false);
+    setPublishNotice(null);
+    setCopiedNotice(false);
     setError(null);
     void formsApi.get(formId).then(
       (res) => {
@@ -341,6 +350,12 @@ export function FormWorkspace({
     return () => { alive = false; };
   }, [formId]);
 
+  useEffect(() => {
+    if (!publishNotice) return;
+    const timer = window.setTimeout(() => setPublishNotice(null), 8000);
+    return () => window.clearTimeout(timer);
+  }, [publishNotice]);
+
   if (error) {
     return (
       <div className="fm-shell">
@@ -360,7 +375,7 @@ export function FormWorkspace({
     return (
       <div className="fm-shell">
         <div className="fm-canvas">
-          <div className="fm-card" role="status">{t("forms.loading")}</div>
+          <LoadingBar label={t("forms.loading")}/>
         </div>
       </div>
     );
@@ -478,7 +493,7 @@ export function FormWorkspace({
               <Eye size={16} /> <span className="fm-topbar-link-label">{t("forms.action.preview")}</span>
             </a>
             {result.canEdit && (
-              <button type="button" className="fm-btn fm-btn-primary fm-btn-pill" onClick={() => void afterSave(() => setShowPublish(true))}>
+              <button type="button" className="fm-btn fm-btn-primary fm-btn-pill" onClick={() => void afterSave(() => { setPublishNotice(null); setShowPublish(true); })}>
                 <Send size={16} /> {t("forms.action.publish")}
               </button>
             )}
@@ -529,6 +544,8 @@ export function FormWorkspace({
               canEdit={result.canEdit}
               liveTheme={effectiveTheme}
               onThemeChange={setLiveTheme}
+              showHeader={showHeader}
+              onShowHeader={setShowHeader}
               onTitlePreview={setLiveTitle}
               saveRef={saveRef}
               onDirtyChange={handleDirtyChange}
@@ -581,25 +598,8 @@ export function FormWorkspace({
               </div>
             </div>
 
-            <ArtworkPicker theme={effectiveTheme} onChange={setLiveTheme} />
-
+            <HeaderSetting theme={effectiveTheme} onEdit={() => setShowHeader(true)} onRemove={() => setLiveTheme(withoutHeader(effectiveTheme))} />
             <TextStyles theme={effectiveTheme} onChange={setLiveTheme} />
-
-            <div className="fm-field" style={{ flex: "none" }}>
-              <label htmlFor="fm-header-img-url">{t("forms.builder.headerImageLabel")}</label>
-              <input
-                id="fm-header-img-url"
-                className="fm-input"
-                placeholder={t("forms.builder.headerImagePlaceholder")}
-                value={effectiveTheme.headerImageUrl ?? ""}
-                onChange={(e) =>
-                  setLiveTheme((prev) => ({
-                    ...(prev ?? form.theme),
-                    headerImageUrl: e.target.value,
-                  }))
-                }
-              />
-            </div>
           </aside>
         )}
       </div>
@@ -609,13 +609,53 @@ export function FormWorkspace({
           key={form.id}
           form={form}
           onUpdated={updateFormState}
+          onPublished={(updated) => {
+            const link = updated.publicToken && updated.publishing.audience.kind === "public"
+              ? `${window.location.origin}/#/public-forms/${updated.publicToken}`
+              : `${window.location.origin}/#/forms/${updated.id}/respond`;
+            setCopiedNotice(false);
+            setPublishNotice({ kind: "published", link });
+          }}
+          onClosed={() => {
+            setCopiedNotice(false);
+            setPublishNotice({ kind: "closed" });
+          }}
           onOpenCollaborators={result.canEdit ? () => void openCollaboratorsShare(form.baseFileId) : undefined}
           onClose={() => setShowPublish(false)}
         />
       )}
 
+      {publishNotice && (
+        <div className="fm-toast" role="status">
+          <span>
+            {publishNotice.kind === "published" ? t("forms.publish.publishedNotice") : t("forms.publish.closedNotice")}
+          </span>
+          {publishNotice.link && (
+            <button
+              type="button"
+              className="fm-btn fm-btn-sm"
+              onClick={() => {
+                void navigator.clipboard?.writeText(publishNotice.link!).catch(() => undefined);
+                setCopiedNotice(true);
+              }}
+            >
+              {copiedNotice ? <Check size={16} /> : <Copy size={16} />}
+              {copiedNotice ? t("forms.action.copied") : t("forms.publish.copyLink")}
+            </button>
+          )}
+          <button
+            type="button"
+            className="fm-btn fm-btn-icon"
+            aria-label={t("forms.action.close")}
+            onClick={() => setPublishNotice(null)}
+          >
+            <X size={16} />
+          </button>
+        </div>
+      )}
+
       {shareTarget && (
-        <Suspense fallback={null}>
+        <Suspense fallback={<LoadingBar placement="dialog"/>}>
           <ShareDialog
             file={shareTarget.file}
             files={shareTarget.files}
@@ -840,12 +880,17 @@ function FormSettingsTab({ form, onSaved }: { form: FormDefinition; onSaved: (fo
           />
         </div>
         <div className="fm-setting-row">
-          <label className="fm-setting-label" htmlFor="fm-set-another">{t("forms.settings.showSubmitAnother")}</label>
+          <div className="fm-setting-copy">
+            <label className="fm-setting-label" htmlFor="fm-set-another">{t("forms.settings.showSubmitAnother")}</label>
+            <small id="fm-another-hint">{pub.limitOneResponse ? t("forms.settings.anotherLimited") : t("forms.settings.anotherHint")}</small>
+          </div>
           <input
             id="fm-set-another"
             type="checkbox"
             role="switch"
-            checked={post.showSubmitAnother}
+            aria-describedby="fm-another-hint"
+            disabled={pub.limitOneResponse}
+            checked={!pub.limitOneResponse && post.showSubmitAnother}
             onChange={(e) => setPost((prev) => ({ ...prev, showSubmitAnother: e.target.checked }))}
           />
         </div>
@@ -943,7 +988,7 @@ function RespondPage({ formId, query }: { formId: string; query: string }) {
     return (
       <div className="fm-shell">
         <div className="fm-canvas">
-          <div className="fm-card" role="status">{t("forms.loading")}</div>
+          <LoadingBar label={t("forms.loading")}/>
         </div>
       </div>
     );

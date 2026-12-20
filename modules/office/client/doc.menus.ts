@@ -1,20 +1,11 @@
 import { createElement } from "react";
-import { session as readAccountSession } from "@open-workspace/client-core/account";
-import {
-  hasDecisionEvidencePicker,
-  openDecisionEvidencePicker,
-} from "@open-workspace/client-core/decision-evidence-menu";
 import { can } from "@open-workspace/client-core/model";
 import { sharingHere } from "@open-workspace/client-core/storage";
-import { DEFAULT_WORKSPACE } from "@open-workspace/core/context";
-import { contentRevision } from "@open-workspace/core/files";
 import { translateEntry } from "./translation-entry";
-import { buildDocParagraphEvidenceTarget } from "./evidence-anchor";
-import { resolvePinnedFileRevision } from "./historical-snapshot";
 import {
   AlignCenter, AlignJustify, AlignLeft, AlignRight, Baseline, Bold, Highlighter, ImagePlus, IndentDecrease,
   IndentIncrease, Italic, Link, List, ListChecks, ListOrdered, MessageSquarePlus, PaintRoller, Printer,
-  RemoveFormatting, Underline, UnfoldVertical,
+  RemoveFormatting, SlidersHorizontal, Underline, UnfoldVertical, Upload,
 } from "@open-workspace/client-core/ui/icons";
 import { NamedStyleType, PresetListType, SectionType } from "@univerjs/core";
 import {
@@ -38,7 +29,7 @@ import { ShapeGallery } from "./ShapeGallery";
 import { TableGridPicker } from "./TableGridPicker";
 import { createWordCountDialog } from "./WordCountDialog";
 import {
-  accessibilityEntry, commandEntry, driveImageEntry, exportEntry, noExport, notificationSettingsEntry, commandRun,
+  accessibilityEntry, commandEntry, driveImageEntry, driveImageTool, exportEntry, noExport, notificationSettingsEntry, commandRun,
   fileMenu, findReplace, fontOptions, fullScreen, helpMenu, historyTools, unavailable,
   undoRedo, watermarkMenu, zoomTool, type CommandRef,
 } from "./shared";
@@ -172,6 +163,7 @@ function allMenus(session: DocSession): MenuGroup<Context>[] {
 
   return [
     fileMenu<DocSession>({
+      kind: session.pageless() ? "smartdoc" : "doc",
       // The list and its order are Google Docs' File › Download.
       downloads: [
         exportEntry("Microsoft Word (.docx)", "docx"),
@@ -448,31 +440,6 @@ function allMenus(session: DocSession): MenuGroup<Context>[] {
       translateEntry("doc", "Translate document"),
       // A paragraph is protected from its own menu, an object from its toolbar (PP1).
       command("tools.protect.doc", "Protect sections", commands.protection),
-      ...(hasDecisionEvidencePicker() ? [{
-        id: "tools.use-as-evidence.paragraph",
-        label: "Use paragraph as evidence…",
-        phone: true,
-        blocked: ({ session: currentSession }: Context) => currentSession.agent ? "agent" as const : false,
-        run: async ({ session: currentSession, file }: Context) => {
-          const active = currentSession.activeParagraph();
-          const account = await readAccountSession().catch(() => undefined);
-          const workspace = account?.principal?.workspace?.id ?? DEFAULT_WORKSPACE;
-          const pinnedRevision = await resolvePinnedFileRevision(file.id, String(contentRevision(file)));
-          return openDecisionEvidencePicker(
-            buildDocParagraphEvidenceTarget({
-              workspace,
-              fileId: file.id,
-              fileName: file.name,
-              start: active?.start ?? 0,
-              segmentId: active?.segmentId,
-              text: active?.text,
-              prefix: active?.prefix,
-              suffix: active?.suffix,
-              revision: pinnedRevision,
-            }),
-          );
-        },
-      }] : []),
       notificationSettingsEntry<DocSession>(),
       accessibilityEntry<DocSession>(),
     ] },
@@ -516,7 +483,12 @@ export function toolbar(session: DocSession): ToolEntry<Context>[] {
     "separator",
     { type: "button", id: "tool.link", label: "Insert link", icon: Link, shortcut: "Mod+K", run: run(commands.link) },
     { type: "button", id: "tool.comment", label: "Insert comment", icon: MessageSquarePlus, shortcut: "Mod+Alt+M", run: run(commands.comment) },
-    { type: "button", id: "tool.image", label: "Insert image", icon: ImagePlus, run: run(commands.image) },
+    { type: "menu", id: "tool.image", label: "Insert image", icon: ImagePlus, entries: [
+      { id: "tool.image.upload", label: "Upload from computer", icon: Upload,
+        blocked: ({ session: current }) => current.commands.has(commands.image) ? false : "plugin",
+        run: ({ session: current }) => current.commands.execute(commands.image) },
+      driveImageTool<DocSession>((current, part) => current.document.insertImage({ source: part, imageSourceType: current.api.Enum.ImageSourceType.UUID })),
+    ] },
     "separator",
     { type: "menu", id: "tool.align", label: "Align", icon: AlignLeft, iconFor: ({ format }) => alignIcons[format.align ?? "left"], arrow: true, layout: "row", entries: [
       { id: "tool.align.left", label: "Left", shortcut: "Mod+Shift+L", icon: AlignLeft, checked: ({ format }) => (format.align ?? "left") === "left", run: execute(AlignLeftCommand) },
@@ -533,14 +505,14 @@ export function toolbar(session: DocSession): ToolEntry<Context>[] {
         })),
         "separator" as const,
         {
-          id: "tool.spacing.before", label: "Add space before paragraph",
+          id: "tool.spacing.before", label: "Add space before paragraph", icon: UnfoldVertical,
           labelFor: ({ format }: Context) => (format.spaceAbove ?? 0) > 0
             ? { key: "remove", label: "Remove space before paragraph" }
             : { key: "add", label: "Add space before paragraph" },
           run: ({ session: current }: Context) => current.toggleParagraphSpace("above"),
         },
         {
-          id: "tool.spacing.after", label: "Add space after paragraph",
+          id: "tool.spacing.after", label: "Add space after paragraph", icon: UnfoldVertical,
           labelFor: ({ format }: Context) => (format.spaceBelow ?? 0) > 0
             ? { key: "remove", label: "Remove space after paragraph" }
             : { key: "add", label: "Add space after paragraph" },
@@ -548,7 +520,7 @@ export function toolbar(session: DocSession): ToolEntry<Context>[] {
         },
         "separator" as const,
       ] : []),
-      { id: "tool.spacing.custom", label: "Custom spacing", run: ({ session: current }) => current.commands.execute(commands.paragraph) },
+      { id: "tool.spacing.custom", label: "Custom spacing", icon: SlidersHorizontal, run: ({ session: current }) => current.commands.execute(commands.paragraph) },
     ] },
     { type: "button", id: "tool.list.check", label: "Checklist", icon: ListChecks, shortcut: "Mod+Shift+9",
       active: ({ format }) => Boolean(format.listType?.startsWith("CHECK_LIST")), run: execute(CheckListCommand) },

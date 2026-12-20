@@ -64,6 +64,14 @@ Read in the owner's Business Plus test organization ([references.md](references.
 | The board | One card per shown list, 680px wide, white, radius 16px, 1px `#f1f3f4`: the list's name 400 18px/24px `#1f1f1f` and ⋮; "Add a task" as a 662×32 text button (500 14px `#0b57d0` with an icon); each task an 18px ring, the title 14px/20px and under it a date chip 126×24, white, radius 15px, 1px `#c4c7c5`, with a clock and "Today, 4:30 PM" 500 12px/16px `#0b57d0`; on hover a drag handle, ⋮ and a star. A click opens the task in place: the row turns `#f0f4f9`, the title becomes editable, a "Details" field (12px/16px `#444746`) appears, the date chip gets ×, and a repeat button sits at the end |
 | Side panel | From Calendar's right rail, Tasks opens as a panel 320px wide, white, radius 28px, and the grid narrows: "TASKS" over the list chosen ("My Tasks ▾"), open in a new window, close; "Add a task" and ⋮; the tasks as on the board |
 
+### Task sources and the personal calendar (CAL-013, AGH-231)
+
+**Carry out.** The source sits first beneath the title and optional note. Its icon and name are one link to the original message, email, file or meeting action. A space task without an anchor links to its space. A personal task without a source has no label. A restricted reference shows a lock and no link. The same component appears in the task panel opened from the calendar.
+
+The Google date chip above sets the 24px height and 500 12px/16px type. The workspace source link uses a 16px Material Symbol, a 5px gap and an 8px radius on a tonal surface. The name truncates within the row, with its full text available on hover and to assistive technology. At 340px column and 390px phone widths, other chips wrap onto a new line. A flag identifies a deadline and a clock identifies scheduled time.
+
+Calendar's view menu includes **Tasks I follow**, initially off for each person. Turning it on shows followed space tasks and tasks shared with the person through @ when they have dates or planned times. Access stays unchanged, and only the owner's free/busy can include a planned block. A project calendar keeps its project scope.
+
 ## Private reminders and repeat intervals
 
 In the event editor, choose a repeat pattern and an interval. Timed events offer minutes and hours. Choosing an all-day event resets a sub-day repeat so the user can pick a date-based rule. Monthly events can follow either their date or their weekday. The reminder row follows the notification and number controls measured above. Choose one of the usual leads or enter a number of minutes up to one week. An invited reader can change their own reminder in the event popover. Calendar delivers through the workspace notification inbox, including while the Calendar page is closed. The interaction is exercised in `tests/calendar-reminders.spec.ts`.
@@ -97,7 +105,7 @@ Updated on 2026-12-09 from the live measurements above:
 | Snackbar | At the bottom centre, dark, at least 288×48, 14px `#f2f2f2`, with Undo (on Tasks completion/reopen) and a close button | Matches Google Calendar and Google Tasks snackbar |
 | Create (L2) | A menu 175px wide, rows 40px with padding 8px 16px: Event, Task, Out of office, Focus time, Working location, Appointment schedule | Matches all 6 items of Google Calendar's Create menu |
 | Planned block & Due mark (L2) | `#4285f4`, radius 6px, 14px white ring, draggable and resizable; Due mark chip (22px) in the all-day row or on a 2px line at its due time (red `#b3261e` when overdue) | Planned block matches Google Calendar's task chip; Due mark extends it per CAL-020/CAL-021 |
-| Tasks page (L2) | Page `#f8fafd`; 256px sidebar with Create 116×56, primary filters ("All tasks", "Starred") + smart filters, collapsible Lists with checkboxes/counts and "+ Create new list"; single 680px card or 340px multi-column board when 2+ lists are checked; `⋮` List options menu (Sort by, Rename, Delete list, Delete completed); 96px `#f0f4f9` inline composer & inline task editor with Today/Tomorrow/date-time chips; hover drag handle, `⋮` Task options, and Star; Undo snackbar; dedicated Tasks app tile in the launcher (`#/tasks`) with no right-side Tasks panel | Matches Google Tasks' layout, inline composer/editor, list options and multi-column board while keeping the full Task details dialog (steps, scheduling, sharing, agent work) one click away |
+| Tasks page (L2) | Page `#f8fafd`; 256px sidebar with Create 116×56, primary filters ("All tasks", "Starred") + smart filters, collapsible Lists with checkboxes/counts and "+ Create new list"; single 680px card or 340px columns when two or more lists are checked, starting at the first list even when the board overflows; `⋮` List options menu (Sort by, Rename, Delete list, Delete completed); 96px `#f0f4f9` inline composer & inline task editor with Today/Tomorrow/date-time chips; hover drag handle, `⋮` Task options, and Star; Undo snackbar; dedicated Tasks app tile in the launcher (`#/tasks`) with no right-side Tasks panel | Matches Google Tasks' layout, inline composer/editor, list options and multi-column board while keeping the full Task details dialog (steps, scheduling, sharing, agent work) one click away |
 | To-do panel (L2) | The task popover's frame, 496px on `#f0f4f9`, radius 28px; fields as the event dialog's rows; "Mark completed" tonal, 40px, `#c2e7ff`, radius 20px, 500 14px `#004a77` | Holds full scheduling, steps, people, assigning, source link and agent delivery |
 
 ## Day event details
@@ -166,6 +174,10 @@ An organizer opens the event from Meet to reschedule or cancel it. An invitee op
 
 The guest list uses a 32 px avatar and a 16 px response badge with a 2 px surface border. Accepted and declined invitations use a check and a cross. A pending invitation keeps the avatar clear. Text accompanies each state, including tentative responses and delegated attendance. The meeting action is shown near the time and guests, following the Google Calendar event surface.
 
+On a public booking page the host's avatar and name card use only published details. Loading the page or inspecting the host must never request a workspace session or query the directory.
+
+The [workspace people standard](README.md#people) applies to the quick editor, the full editor and event details, including project stakeholders. In Chrome at 1440 × 1060 and 390 × 844, selected guests in the editors have a 28 px avatar and a separate removal control in a 40 px row. The list scrolls independently when it exceeds the smaller of 240 px and 32% of the viewport height. Person cards can extend beyond the editor and stay within the viewport. In the embedded project toolbar, the link to Calendar shares the vertical center of the view selector.
+
 ![Chat controls and invitation responses before and after, and meeting actions in Google Calendar and Open Calendar](screens/meeting-controls.png)
 
 ## External calendar connection
@@ -177,6 +189,8 @@ At 1360 × 960 the previous Done footer started at y=607 and overlapped the writ
 A Google-originated meeting contributes availability. Google displays the event and attendee responses in its details. When a person opts to create a Google copy of an Open Calendar meeting, Google displays the Open Meet URL in the event description.
 
 ### Calendar controls and expanded editing
+
+Event color uses the same 56 × 36 px control in the project editor, docked draft and expanded Calendar form. An 18 × 18 px circular preview and a 16 px chevron sit 4 px apart. The native color picker covers the whole control, with a visible focus ring. Its internal padding cannot change the preview's proportions.
 
 In the Google skin, the external-calendar account, token and provider fields measured 56 px high. The shared checkbox measured 18 × 18 px in the form and the sidebar. The previous external-calendar checkbox measured 22 × 16 px because a text-input padding rule also applied to checkboxes. The whole label toggles the checkbox and Space toggles it with keyboard focus.
 

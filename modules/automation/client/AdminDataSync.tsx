@@ -1,7 +1,9 @@
+import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import type { AdminPageProps } from "@open-workspace/client-core/admin";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { formatWhen } from "@open-workspace/client-core/model";
 import { errorText, Modal } from "@open-workspace/client-core/shell";
 import type { OrganizationRole } from "@open-workspace/core/org-roles";
@@ -116,6 +118,7 @@ export default function AdminDataSync({ delegatedScopes }: AdminPageProps) {
   const canManageConnections = isOrgAdmin || connScopes.length > 0;
   const canManageGrants = isOrgAdmin || connScopes.length > 0 || grantScopes.length > 0;
 
+  const [loaded, setLoaded] = useState(false);
   const [tab, setTab] = useState<Tab>("connections");
   const [connections, setConnections] = useState<DataConnectionView[]>([]);
   const [personalConnections, setPersonalConnections] = useState<DataConnectionView[]>([]);
@@ -155,6 +158,8 @@ export default function AdminDataSync({ delegatedScopes }: AdminPageProps) {
       setLabels(lbls);
     } catch (error) {
       setProblem(errorText(error));
+    } finally {
+      setLoaded(true);
     }
   }, [isOrgAdmin]);
 
@@ -210,6 +215,7 @@ export default function AdminDataSync({ delegatedScopes }: AdminPageProps) {
   return <section className="fl-admin fl-ds-admin">
     <h1>{t("flows.datasync.admin.title")}</h1>
     <p className="ad-lead">{t("flows.datasync.admin.lead")}</p>
+    {!loaded && <LoadingBar/>}
     {problem && <p className="ad-error" role="alert">{problem}</p>}
     {notice && <p className="ad-message" role="status">{notice}</p>}
 
@@ -235,7 +241,7 @@ export default function AdminDataSync({ delegatedScopes }: AdminPageProps) {
           <Plus size={16}/>{t("flows.datasync.addConnection")}
         </button>}
       </div>
-      {connections.length === 0 ? <p className="ad-message">{t("flows.datasync.emptyConnections")}</p>
+      {!loaded ? null : connections.length === 0 ? <p className="ad-message">{t("flows.datasync.emptyConnections")}</p>
         : <div className="fl-ds-table-wrap"><table className="ad-table fl-conn-table">
           <thead>
             <tr>
@@ -296,7 +302,7 @@ export default function AdminDataSync({ delegatedScopes }: AdminPageProps) {
           <Plus size={16}/>{t("flows.datasync.publishNode")}
         </button>}
       </div>
-      {nodes.length === 0 ? <p className="ad-message">{t("flows.datasync.emptyNodes")}</p>
+      {!loaded ? null : nodes.length === 0 ? <p className="ad-message">{t("flows.datasync.emptyNodes")}</p>
         : <div className="fl-ds-table-wrap"><table className="ad-table fl-conn-table">
           <thead>
             <tr>
@@ -352,7 +358,7 @@ export default function AdminDataSync({ delegatedScopes }: AdminPageProps) {
           <p className="fl-field-hint">{t("flows.datasync.personalOversightLead")}</p>
         </div>
       </div>
-      {personalConnections.length === 0 ? <p className="ad-message">{t("flows.datasync.personalOversightEmpty")}</p>
+      {!loaded ? null : personalConnections.length === 0 ? <p className="ad-message">{t("flows.datasync.personalOversightEmpty")}</p>
         : <div className="fl-ds-table-wrap"><table className="ad-table fl-conn-table">
           <thead>
             <tr>
@@ -366,7 +372,7 @@ export default function AdminDataSync({ delegatedScopes }: AdminPageProps) {
           </thead>
           <tbody>
             {personalConnections.map((conn) => <tr key={conn.id} className={conn.enabled ? undefined : "fl-conn-off"}>
-              <td>{conn.ownerName ?? conn.ownerUserId}</td>
+              <td><PersonChip id={conn.ownerUserId} name={conn.ownerName} size={22}/></td>
               <td>
                 <strong>{conn.name}</strong>
                 <span className="fl-conn-sub">{conn.address}</span>
@@ -630,7 +636,7 @@ function NodeGrantsModal({
   onClose(): void;
 }) {
   const t = useT();
-  const [grants, setGrants] = useState<DataNodeGrantView[]>([]);
+  const [grants, setGrants] = useState<DataNodeGrantView[]>();
   const [orgRoles, setOrgRoles] = useState<OrganizationRole[]>([]);
   const [subjectKind, setSubjectKind] = useState<DataNodeGrantSubjectKind>("department");
   const [subjectId, setSubjectId] = useState(departments[0]?.id ?? "");
@@ -733,7 +739,7 @@ function NodeGrantsModal({
     </form>
 
     <div className="fl-ds-grant-list">
-      {grants.length === 0 ? <p className="fl-field-hint">{t("flows.datasync.noGrants")}</p>
+      {!grants ? !problem && <LoadingBar/> : grants.length === 0 ? <p className="fl-field-hint">{t("flows.datasync.noGrants")}</p>
         : grants.map((g) => <div key={g.id} className={`fl-ds-grant-row ${g.parentGrantId ? "child" : ""}`}>
           <div>
             <strong>{labelFor(g)}</strong>{" "}
@@ -752,7 +758,7 @@ function NodeGrantsModal({
 function NodeVersionsModal({ node, onClose }: { node: DataNodeAdminView; onClose(): void }) {
   const t = useT();
   const locale = useLocale();
-  const [versions, setVersions] = useState<DataNodeVersionView[]>([]);
+  const [versions, setVersions] = useState<DataNodeVersionView[]>();
   useEffect(() => {
     void api.dataNodeVersions(node.id).then((r) => setVersions(r.versions), () => setVersions([]));
   }, [node.id]);
@@ -760,7 +766,8 @@ function NodeVersionsModal({ node, onClose }: { node: DataNodeAdminView; onClose
   return <Modal className="file-dialog fl-conn-dialog" labelledBy="fl-ds-versions-title" onClose={onClose}>
     <h2 id="fl-ds-versions-title">{t("flows.datasync.versionsTitle", { name: node.name })}</h2>
     <div className="fl-ds-grant-list">
-      {versions.map((ver) => <div key={ver.version} className="fl-ds-version-row">
+      {!versions && <LoadingBar/>}
+      {versions?.map((ver) => <div key={ver.version} className="fl-ds-version-row">
         <div>
           <strong>v{ver.version}</strong> · {formatWhen(ver.createdAt, locale)}
           <span className="fl-conn-sub">{t("flows.datasync.rowLimitSummary", { limit: String(ver.rowLimit) })}</span>

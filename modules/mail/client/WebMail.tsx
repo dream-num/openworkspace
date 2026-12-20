@@ -1,3 +1,4 @@
+import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import { activityCalendar } from "@open-workspace/client-core/model";
 import { UndoSend, pendingSends, type PendingSend } from "./UndoSend";
@@ -8,10 +9,10 @@ import { useSession } from "@open-workspace/client-core/account";
 import { appById, appName, turnedOff, type AppPageProps } from "@open-workspace/client-core/apps";
 import { CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import {
-  hasDecisionEvidencePicker,
-  openDecisionEvidencePicker,
-  subscribeDecisionEvidencePicker,
-} from "@open-workspace/client-core/decision-evidence-menu";
+  hasProjectCommunicationPicker,
+  openProjectCommunicationPicker,
+  subscribeProjectCommunicationPicker,
+} from "@open-workspace/client-core/project-communication";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { useLiveEvents } from "@open-workspace/client-core/live";
 import { deviceTimeZone, useLocalizationPreferences } from "@open-workspace/client-core/localization";
@@ -20,6 +21,7 @@ import { DEFAULT_WORKSPACE } from "@open-workspace/core/context";
 import { GENERAL_CONTEXT } from "@open-workspace/core/surface";
 import { extractMailMessageParagraphs, isSelfHostedProvider, isTestAddress, MAILBOX_RESOURCE } from "@open-workspace/mail-contracts";
 import { download, errorText, Modal, Popover } from "@open-workspace/client-core/shell";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Select } from "@open-workspace/client-core/ui/Select";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import {
@@ -374,7 +376,7 @@ function Row({ message, mailbox, href, view, locale, labels, accountBadge, chang
     <label className="ml-select-hit"><input type="checkbox" aria-label={t("mail.files.select", { subject })} disabled={!actions.length} checked={selected} onChange={onSelect}/></label>
     <MessageStar message={message} change={changeStar}/>
     <a className="ml-message-link" href={href} onClick={onOpen ? (event) => { event.preventDefault(); onOpen(); } : undefined}>
-      <span className="ml-row-who">{view === "drafts" && <span className="ml-draft-mark">{t("mail.web.draftMark")} </span>}{who}</span>
+      <span className="ml-row-who">{view === "drafts" && <span className="ml-draft-mark">{t("mail.web.draftMark")} </span>}{view === "sent" || view === "drafts" ? who : <PersonChip name={who} size={20} embedded/>}</span>
       <span className="ml-row-what">{accountBadge && <span className="ml-account-pill">{accountBadge}</span>}{named.map((name) => <span key={name} className="ml-chip">{name}</span>)}<span className="ml-row-subject">{subject}</span>
         {message.preview && <span className="ml-row-preview"> – {message.preview}</span>}</span>
       {message.hasAttachment && !files && <Paperclip className="ml-row-clip" size={16} aria-label={t("mail.web.withAttachment")}/>}
@@ -411,14 +413,14 @@ function MailUseAsEvidenceButton({ mailboxId, message }: { mailboxId: string; me
   const t = useT();
   const who = useSession();
   const workspace = who?.principal?.workspace?.id ?? DEFAULT_WORKSPACE;
-  const evidencePickerReady = useSyncExternalStore(
-    subscribeDecisionEvidencePicker,
-    hasDecisionEvidencePicker,
+  const projectPickerReady = useSyncExternalStore(
+    subscribeProjectCommunicationPicker,
+    hasProjectCommunicationPicker,
   );
   const paragraphs = useMemo(() => extractMailMessageParagraphs(message).paragraphs, [message]);
   const pendingSelectionRef = useRef("");
   const [capturedSelection, setCapturedSelection] = useState("");
-  if (!evidencePickerReady) return null;
+  if (!projectPickerReady) return null;
 
   const readSelection = () => (typeof window !== "undefined" ? window.getSelection()?.toString()?.trim() ?? "" : "");
 
@@ -426,7 +428,7 @@ function MailUseAsEvidenceButton({ mailboxId, message }: { mailboxId: string; me
     const selectedText = index === undefined ? (pendingSelectionRef.current || readSelection()) : "";
     pendingSelectionRef.current = "";
     const paragraph = index !== undefined ? paragraphs[index] : paragraphs[0];
-    openDecisionEvidencePicker(
+    openProjectCommunicationPicker(
       buildMailParagraphEvidenceTarget({
         workspace,
         mailboxId,
@@ -439,7 +441,7 @@ function MailUseAsEvidenceButton({ mailboxId, message }: { mailboxId: string; me
   const openSelected = (text: string) => {
     const trimmed = text.trim();
     if (!trimmed) return;
-    openDecisionEvidencePicker(
+    openProjectCommunicationPicker(
       buildMailParagraphEvidenceTarget({
         workspace,
         mailboxId,
@@ -515,8 +517,8 @@ function MailUseAsEvidenceButton({ mailboxId, message }: { mailboxId: string; me
   );
 }
 
-function Conversation({ thread, mailbox, locale, assistant, timeZone, aiPanelOpen, onToggleAiPanel, onReply, onReplyWithText, onDraftSaved, onForward, onForwardAttached, onDownload, onDownloadMessage, onUnread, onBlockSender, back, labels, onMove, onLabel, onCreateLabel, changeStar, anchorHighlight, anchorBanner }: {
-  thread: ThreadAnswer; mailbox: Mailbox; locale: string; back: string; changeStar?: ChangeStar;
+function Conversation({ thread, targetMessage, mailbox, locale, assistant, timeZone, aiPanelOpen, onToggleAiPanel, onReply, onReplyWithText, onDraftSaved, onForward, onForwardAttached, onDownload, onDownloadMessage, onUnread, onBlockSender, back, labels, onMove, onLabel, onCreateLabel, changeStar, anchorHighlight, anchorBanner }: {
+  thread: ThreadAnswer; targetMessage?: string; mailbox: Mailbox; locale: string; back: string; changeStar?: ChangeStar;
   assistant?: Availability; timeZone: string; aiPanelOpen: boolean; onToggleAiPanel: () => void;
   labels?: MailLabel[]; onMove: (to: MailMove) => void; onLabel: (label: string, on: boolean) => void; onCreateLabel: () => void;
   onReply: (message: MailMessage, all: boolean, initialText?: string, destination?: string) => void; onReplyWithText: (message: MailMessage, text: string) => void; onDraftSaved: (notice: string) => void;
@@ -527,6 +529,11 @@ function Conversation({ thread, mailbox, locale, assistant, timeZone, aiPanelOpe
   anchorBanner?: AnchorBanner;
 }) {
   const t = useT();
+  const target = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    // Direct message links can point well below the first message. Part anchors handle their own positioning.
+    if (targetMessage && targetMessage !== thread.messages[0]?.id) target.current?.scrollIntoView({ block: "start" });
+  }, [targetMessage, thread.id]);
   const last = thread.messages[thread.messages.length - 1];
   const groups = last?.groupAddresses ?? [];
   const canSend = mailbox.rights.sendAs;
@@ -563,9 +570,9 @@ function Conversation({ thread, mailbox, locale, assistant, timeZone, aiPanelOpe
     {last && <ThreadAiTools key={`${mailbox.address}:${thread.id}:${last.id}`} mailbox={mailbox.address} message={last} canSend={canSend}
       assistant={assistant} timeZone={timeZone} panelOpen={aiPanelOpen} onTogglePanel={onToggleAiPanel}
       onReplyWithText={onReplyWithText} onDraftSaved={onDraftSaved}/>}
-    {thread.messages.map((message) => <section key={message.id} className="ml-message" aria-label={t("mail.web.messageFrom", { from: message.from })}>
+    {thread.messages.map((message) => <section key={message.id} ref={message.id === targetMessage ? target : undefined} className="ml-message" aria-label={t("mail.web.messageFrom", { from: message.from })}>
       <header>
-        <span className="ml-avatar large" aria-hidden="true">{initial(message.from)}</span>
+        <PersonChip name={message.from} size={40} avatarOnly/>
         <div className="ml-message-who">
           <strong>{message.from}</strong>
           <span className="ml-muted">{t("mail.web.toWhom", { to: [...message.to, ...message.cc].join(", ") || t("mail.web.noRecipients") })}</span>
@@ -1225,11 +1232,11 @@ export default function WebMail({ app, route }: AppPageProps) {
   const sidebar = { inline, expanded, meet, schedule, select: setMeet, act: meeting.act };
   if (!status || !mailboxes) return <PageSurface {...mailSurface} className={pageClass} chrome={chrome}
     sidebar={<MailSidebar {...sidebar} inbox="#/mail"><div className="ml-nav" aria-hidden/></MailSidebar>}>
-    <div className="ml-panel"><p className="ml-empty" role="status">{t("mail.web.loading")}</p></div>
+    <div className="ml-panel"><LoadingBar placement="list" label={t("mail.web.loading")}/></div>
   </PageSurface>;
   const closeSettings = () => setSettingsDialog(undefined);
   const dialog = settingsDialog && current?.address === settingsDialog.mailbox
-    ? <Suspense fallback={null}>{settingsDialog.type === "vacation"
+    ? <Suspense fallback={<LoadingBar placement="dialog"/>}>{settingsDialog.type === "vacation"
       ? <VacationDialog key={current.address} mailbox={current.address} zone={readerZone} onClose={closeSettings}/>
       : settingsDialog.type === "undo" ? <UndoPreferenceDialog workspace={organization} member={me} onClose={closeSettings}/>
       : settingsDialog.type === "signature" ? <SignatureDialog key={current.address} mailbox={current.address} onClose={closeSettings}/>
@@ -1460,9 +1467,10 @@ export default function WebMail({ app, route }: AppPageProps) {
         {notice && <p className="ml-notice" role="status">{notice} <button type="button" className="ml-text-button" onClick={() => setNotice("")}>{t("mail.web.dismiss")}</button></p>}
         {anchorBanner && !visibleThread && <p className={`ml-anchor-banner ${anchorBanner.kind}`} role="alert" data-anchor-status={anchorBanner.kind} data-anchor-reason={anchorBanner.reason}>{anchorBanner.text}</p>}
         {listProblem && !(anchorBanner && !visibleThread) && !anchorPending && <p className="ml-problem" role="alert">{listProblem}</p>}
-        {!listProblem && !(anchorBanner && !visibleThread) && place.message && !visibleThread && <p className="ml-empty" role="status">{t("mail.web.loading")}</p>}
+        {!listProblem && !(anchorBanner && !visibleThread) && place.message && !visibleThread && <LoadingBar label={t("mail.web.loading")}/>}
         {visibleThread && current && <Conversation thread={visibleThread} mailbox={current} locale={locale} assistant={status?.assistant} timeZone={readerZone}
           aiPanelOpen={aiPanel} onToggleAiPanel={() => setAiPanel((open) => !open)} changeStar={changeStar} back={back}
+          targetMessage={mailPath.startsWith("/mail/message/") && !place.anchor ? place.message : undefined}
           anchorHighlight={anchorHighlight} anchorBanner={anchorBanner}
           onReply={reply} onReplyWithText={(message, text) => reply(message, false, text)}
           onDraftSaved={(savedMsg) => { setNotice(savedMsg); loadFolders(); }}
@@ -1484,7 +1492,7 @@ export default function WebMail({ app, route }: AppPageProps) {
             <button type="button" className="ml-round" aria-label={t("mail.web.newer")} title={t("mail.web.newer")} disabled={position === 0} onClick={() => setPosition(Math.max(0, position - PAGE_SIZE))}><ChevronLeft size={20}/></button>
             <button type="button" className="ml-round" aria-label={t("mail.web.older")} title={t("mail.web.older")} disabled={position + PAGE_SIZE >= total} onClick={() => setPosition(position + PAGE_SIZE)}><ChevronRight size={20}/></button>
           </div>
-          {!list && <p className="ml-empty" role="status">{t("mail.web.loading")}</p>}
+          {!list && <LoadingBar placement="list" label={t("mail.web.loading")}/>}
           {list && !listed.length && <p className="ml-empty">{t(place.view === "search" ? "mail.web.nothingFound" : `mail.web.empty.${place.view}`)}</p>}
           {listed.length > 0 && <ul className="ml-list" aria-label={t("mail.web.messages")}>
             {listed.map((message) => {

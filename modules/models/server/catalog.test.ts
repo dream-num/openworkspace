@@ -107,6 +107,8 @@ test("supportsReasoningEffort and reasoningProviderOptions target supported fami
   assert.deepEqual(reasoningProviderOptions({ family: "google" }, "gemini-2.5-pro", "high"), { google: { thinkingConfig: { thinkingBudget: 24576 } } });
   const bailian = { family: "openai-compatible", preset: "qwen" } as const;
   assert.deepEqual(reasoningProviderOptions(bailian, "qwen3.7-plus", "off"), { connection: { enable_thinking: false } });
+  assert.deepEqual(reasoningProviderOptions(bailian, "qwen3.8-flash", "off"), { connection: { enable_thinking: false } });
+  assert.deepEqual(reasoningProviderOptions(bailian, "qwen3.8-max", "off"), { connection: { enable_thinking: false } });
   assert.equal(reasoningProviderOptions(bailian, "qwen3.7-plus"), undefined);
   assert.equal(reasoningProviderOptions(bailian, "qwen3.7-plus", "high"), undefined);
   assert.equal(reasoningProviderOptions(bailian, "unlisted", "off"), undefined);

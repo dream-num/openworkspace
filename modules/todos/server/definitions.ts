@@ -1,3 +1,4 @@
+import { scheduleChangeSchema, type ScheduleChange } from "@open-workspace/core/projects";
 import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { EventDefinition } from "@open-workspace/core/event";
 import { instantSchema, localDateTimeSchema, plainDateSchema, plainTimeSchema, timeZoneSchema, type Instant, type LocalDateTime, type PlainDate, type PlainTime, type TimeZoneId } from "@open-workspace/core/localization";
@@ -29,6 +30,7 @@ export interface PlannedView { start: LocalDateTime; end: LocalDateTime; timeZon
 export type SourceView = { type: string; id: string; anchor?: { kind: string; id: string; at?: number; thread?: string }; available: true } | { type: string; available: false };
 
 export interface TodoView {
+  scheduleChanges?: ScheduleChange[];
   id: string;
   list: string;
   owner: PersonView;
@@ -41,6 +43,7 @@ export interface TodoView {
   planned?: PlannedView;
   busy: boolean;
   starred: boolean;
+  following?: boolean;
   repeat?: { rule: string };
   series?: string;
   parent?: string;
@@ -90,6 +93,7 @@ const repeatInput: JsonSchema = {
   type: ["string", "null"], maxLength: 500,
   description: "How it repeats, as an RRULE counted from its due date, such as FREQ=WEEKLY;BYDAY=FR, with UNTIL or COUNT to end it. Needs a due date. null stops it repeating.",
 };
+const taskCardMessage = { type: "string", minLength: 1, description: "The message containing the task card to return to when the task has no other source." };
 const sourceInput: JsonSchema = {
   type: "object", additionalProperties: false, required: ["type", "id"],
   description: "What it came from, kept as a reference: a file, minutes, a message. Whoever reads the to-do sees it only if they may read it themselves.",
@@ -121,8 +125,10 @@ export const todoSchema: JsonSchema = {
   properties: {
     id: { type: "string" }, list: { type: "string" }, owner: person, title: { type: "string" }, notes: { type: "string" },
     state: { type: "string", enum: ["pending", "open", "done", "dismissed"], description: "pending waits for its owner, or the one it is assigned to, to confirm it." },
+    scheduleChanges: { type: "array", items: scheduleChangeSchema },
     due: dueSchema, overdue: { type: "boolean" }, planned: plannedSchema, busy: { type: "boolean", description: "Whether its planned block counts as busy in free and busy." },
     starred: { type: "boolean", description: "Whether the to-do is starred for quick access." },
+    following: { type: "boolean", description: "Whether the caller follows this space task in My Tasks." },
     repeat: { type: "object", additionalProperties: false, required: ["rule"], properties: { rule: { type: "string" } } },
     series: { type: "string", description: "The first to-do of the series a repeating one belongs to." },
     parent: { type: "string", description: "The to-do it is a step of." }, position: { type: "number" },
@@ -229,6 +235,8 @@ export const todoOperations = {
     input: {
       type: "object", additionalProperties: false,
       properties: {
+        ids: { type: "array", items: itemId, maxItems: 1000,
+          description: "Read these specific items with the same visibility as individual reads, including the owner's dismissed items. May be combined only with timeZone." },
         list: { ...listId, description: "Only this list's to-dos." },
         view: {
           type: "string", enum: ["all", "open", "pending", "overdue", "today", "upcoming", "undated", "assigned", "shared", "starred", "done"],
@@ -241,6 +249,19 @@ export const todoOperations = {
       },
     },
     output: { type: "object", additionalProperties: false, required: ["timeZone", "items"], properties: { timeZone: timeZoneSchema, items: { type: "array", items: todoSchema } } },
+  },
+  followItem: {
+    ...command, idempotent: true, id: "todos.item.follow",
+    acts: [{ act: "read", resource: "todos.todo", target: "item" }],
+    description: "Shows or hides another member's space task in the caller's My Tasks. Ownership and access stay the same.",
+    input: {
+      type: "object", additionalProperties: false, required: ["item", "following"],
+      properties: {
+        item: itemId, following: { type: "boolean", description: "Show the task in My Tasks while the caller can read it." },
+        message: taskCardMessage,
+      },
+    },
+    output: todoSchema,
   },
   getItem: {
     ...query, id: "todos.item.get",
@@ -272,8 +293,9 @@ export const todoOperations = {
       type: "object", additionalProperties: false, required: ["title"],
       properties: {
         title, notes, list: { ...listId, description: "The list. Left out: the caller's \"My tasks\", or the parent's list for a step." },
+        projectAssignee: { type: "string", description: "A member responsible for a new shared project task." },
         due: dueInput, dueTimeZone, planned: plannedInput, repeat: repeatInput,
-        busy: { type: "boolean", description: "Whether its planned block makes its owner busy. Default true." },
+        busy: { type: "boolean", description: "Whether its planned block makes its owner busy. Defaults to free for a shared project task and busy otherwise." },
         starred: { type: "boolean", description: "Whether the to-do starts starred. Default false." },
         parent: { ...itemId, description: "The to-do this is a step of, one level deep." },
         related: { ...people, description: "People to add as related members, as picking them with @ does: they see it and follow it, and are told." },
@@ -349,7 +371,7 @@ export const todoOperations = {
     ...command, id: "todos.item.confirm",
     acts: [{ act: "approve", resource: "todos.todo", target: "item", reaches: ["people"] }],
     description: "Accepts a pending to-do, one proposed to the caller or assigned to them, with any change to its title, due date or list. It needs no date. An assigned one becomes the caller's, the one who assigned it staying a related member.",
-    input: { type: "object", additionalProperties: false, required: ["item"], properties: { item: itemId, title, due: dueInput, dueTimeZone, list: listId, expectedVersion } },
+    input: { type: "object", additionalProperties: false, required: ["item"], properties: { item: itemId, title, due: dueInput, dueTimeZone, list: listId, message: taskCardMessage, expectedVersion } },
     output: todoSchema,
   },
   dismissItem: {
@@ -392,6 +414,8 @@ export const todoEvents = {
   dismissed: changedItem("todos.item.dismissed", "A pending to-do was declined: dismissed, or given back to whoever assigned it."),
   changed: changedItem("todos.item.changed", "A to-do's title, notes, due date, repetition, list, place, starred state, related members or parent changed; fields names them.",
     itemData({ fields: { type: "array", items: { type: "string" } } }, ["fields"])),
+  following: { ...changedItem("todos.item.following", "A person added or removed a space task in My Tasks.",
+    itemData({ following: { type: "boolean" } }, ["following"])), audience: "actor", flowSubjectRead: true } satisfies EventDefinition,
   scheduled: changedItem("todos.item.scheduled", "A to-do's planned block was put in the calendar, moved or stretched. Its due date did not change."),
   unscheduled: changedItem("todos.item.unscheduled", "A to-do's planned block was removed from the calendar; the to-do stays with its due date."),
   completed: changedItem("todos.item.completed", "A to-do was finished, or a repeating one's occurrence skipped; next names the occurrence it made.",

@@ -1,3 +1,4 @@
+import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import { isSuiteEnabled, sessionScope, useModelsConfigured, useSession } from "@open-workspace/client-core/account";
@@ -5,6 +6,7 @@ import { appById, turnedOff, type AppPageProps } from "@open-workspace/client-co
 import { CatalogThumbnail, coverMargins } from "@open-workspace/client-core/covers";
 import { PageSurface, SurfaceSearchBox } from "@open-workspace/client-core/frames/PageSurface";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { displayNumber, displayTimeZone, useLocalizationPreferences } from "@open-workspace/client-core/localization";
 import { displayDate, formatWhen, type WorkspaceFile } from "@open-workspace/client-core/model";
@@ -14,7 +16,6 @@ import { uploadIcon } from "@open-workspace/client-core/uploads";
 import { ArrowUp, CalendarDays, ChevronRight, ClipboardList, Clock3, FileText, FolderKanban, Plus, RefreshCw, Users, Video, Workflow } from "@open-workspace/client-core/ui/icons";
 import { EVENT_STORAGE_DAYS, type EventStorageDays } from "@open-workspace/core/event";
 import { addDays, calendarDays } from "@open-workspace/intl/time";
-import { Avatar } from "@open-workspace/client-core/PersonAvatar";
 import { categories, earliestDate, workWindow, type Category, type Period, type Recorded, type WorkWindow } from "./activity";
 import { ActivityFeed, Communications, Metrics, ProjectWork, TimeSummary, useOverview } from "./Overview";
 import { PeriodControl } from "./Periods";
@@ -126,7 +127,7 @@ function useWork(areas: Area[], period: Period, select: (value: Period) => void,
 function Status({ data, ids, empty }: { data: Results; ids: Source[]; empty: string }) {
   const t = useT();
   if (ids.some(id => data[id] === null)) return <p role="status">{t("workbench.unavailable")}</p>;
-  if (ids.some(id => data[id] === undefined)) return <p role="status">{t("workbench.loading")}</p>;
+  if (ids.some(id => data[id] === undefined)) return <LoadingBar label={t("workbench.loading")}/>;
   return ids.some(id => data[id]?.rows.length) ? null : <p role="status">{empty}</p>;
 }
 
@@ -197,7 +198,7 @@ function Dashboard({ areas, files, query, secretary, requests }: Props) {
       {found.map(item => <a key={item.href} href={item.href}>
         <small>{t(`workbench.title.${item.id}`)}</small><bdi>{item.title}</bdi>
       </a>)}
-      {!found.length && <p>{refreshing ? t("workbench.loading") : t("workbench.noMatch")}</p>}
+      {!found.length && (refreshing ? <LoadingBar label={t("workbench.loading")}/> : <p>{t("workbench.noMatch")}</p>)}
     </main>;
   }
   const changePeriod = (value: Period) => { refresh(); setPeriod(value); setState(undefined); setLimit(12); setProject(undefined); setCategory("all"); };
@@ -394,7 +395,7 @@ function Agenda({ row, first }: { row: Row; first: boolean }) {
     </a>
     <div>
       {row.guests?.length ? <span className="wb-guests">
-        {row.guests.slice(0, 3).map(guest => <Avatar key={guest.id} user={{ ...guest, name: guest.name! }} size={24}/>)}
+        {row.guests.slice(0, 3).map(guest => <PersonChip key={guest.id} id={guest.id} name={guest.name} size={24} avatarOnly/>)}
         <small>{t("workbench.guests", { count: row.guests.length })}</small>
       </span> : <small>{row.detail}</small>}
       {row.meeting ? <a href={row.meeting} target="_blank" rel="noopener noreferrer">

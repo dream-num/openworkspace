@@ -1,10 +1,11 @@
+import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useSession } from "@open-workspace/client-core/account";
 import { callCapability } from "@open-workspace/client-core/capabilities";
-import type { DecisionStanceProposalTarget } from "@open-workspace/client-core/decision-stance-slot";
 import { useT } from "@open-workspace/client-core/i18n";
 import { useLiveEvents } from "@open-workspace/client-core/live";
 import { errorText } from "@open-workspace/client-core/shell";
+import type { PinnedAnchor } from "@open-workspace/core/anchors";
 import { QUICK_STANCE_KINDS, type QuickStanceKind } from "@open-workspace/core/project-records";
 import type { EventEnvelope } from "@open-workspace/core/event";
 import "./decision-stance-bar.css";
@@ -35,17 +36,21 @@ interface DeciderInfo {
   name: string;
 }
 
+interface StanceProposal {
+  id: string;
+  decisionId: string;
+  decisionQuestion?: string;
+  optionId: string;
+  optionTitle?: string;
+  optionVersion: number;
+  anchor: PinnedAnchor;
+  sourceKind: "chat_message" | "chat_platform" | "office_comment" | "minutes_item";
+}
+
 interface StanceListResponse {
   decisionId?: string;
   decisionState?: string;
-  proposals: Array<{
-    id: string;
-    decisionId: string;
-    decisionQuestion?: string;
-    optionId: string;
-    optionTitle?: string;
-    optionVersion: number;
-  }>;
+  proposals: StanceProposal[];
   stances: StanceItemView[];
   history?: StanceItemView[];
   deciders: DeciderInfo[];
@@ -55,7 +60,34 @@ interface StanceListResponse {
 const STANCE_EVENT_PREFIX = ["projects", "stance", ""].join(".");
 const STANCE_LIVE_EVENTS = ["proposed", "set", "withdrawn"].map((name) => STANCE_EVENT_PREFIX + name);
 
-export default function DecisionStanceBar({ target }: { target: DecisionStanceProposalTarget }) {
+/** Existing requests live on their record, even if their source was a chat, comment or meeting. */
+export function RecordStances({ decisionId }: { decisionId: string }) {
+  const [targets, setTargets] = useState<StanceProposal[]>([]);
+  const [version, setVersion] = useState(0);
+  const refresh = useCallback(() => setVersion(value => value + 1), []);
+  useLiveEvents([STANCE_LIVE_EVENTS[0], "authorization.access.changed"], refresh, refresh);
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    setTargets([]);
+    void callCapability<StanceListResponse>("projects.stance.list", { decisionId }, { signal }).then(({ proposals }) => {
+      if (signal.aborted) return;
+      const seen = new Set<string>();
+      const visible: StanceProposal[] = [];
+      for (const proposal of proposals) {
+        const key = JSON.stringify([proposal.optionId, proposal.optionVersion]);
+        if (proposal.decisionId !== decisionId || seen.has(key) || !proposal.anchor) continue;
+        seen.add(key);
+        visible.push(proposal);
+      }
+      setTargets(visible);
+    }).catch(() => { if (!signal.aborted) setTargets([]); });
+    return () => controller.abort();
+  }, [decisionId, version]);
+  return <>{targets.map(target => <DecisionStanceBar key={target.id} target={target}/>)}</>;
+}
+
+function DecisionStanceBar({ target }: { target: StanceProposal }) {
   const t = useT();
   const session = useSession();
   const me = session?.principal?.user?.id ?? "";
@@ -123,8 +155,8 @@ export default function DecisionStanceBar({ target }: { target: DecisionStancePr
         ...(stance === "agree_with_conditions" ? { conditionText: text?.trim() } : {}),
         ...(stance === "question" ? { questionText: text?.trim() } : {}),
         anchor: target.anchor,
-        ...(target.proposalEvidenceId ? { proposalId: target.proposalEvidenceId } : {}),
-        sourcePlatform: `ow:${target.sourceKind}`,
+        proposalId: target.id,
+        sourcePlatform: target.sourceKind === "office_comment" ? "ow:comment" : target.sourceKind === "minutes_item" ? "ow:minutes" : "ow:chat",
       });
       setPendingInputMode(null);
       setInlineText("");
@@ -180,7 +212,7 @@ export default function DecisionStanceBar({ target }: { target: DecisionStancePr
     void submitStance(pendingInputMode, inlineText.trim());
   }
 
-  const proposalMeta = data?.proposals.find((p) => p.id === target.proposalEvidenceId) ?? data?.proposals[0];
+  const proposalMeta = data?.proposals.find((p) => p.id === target.id) ?? data?.proposals[0];
   const deciderNames = data?.deciders?.length
     ? data.deciders.map((d) => d.name || d.userId).join(", ")
     : t("projects.stance.designatedDecider");
@@ -296,7 +328,7 @@ export default function DecisionStanceBar({ target }: { target: DecisionStancePr
         <ul className="ds-list" data-testid="stance-list">
           {data.stances.map((item) => (
             <li key={item.id} className="ds-row" data-testid={`stance-row-${item.userId}`}>
-              <span className="ds-person">{item.userName || item.userId}</span>
+              <span className="ds-person"><PersonChip id={item.userId} name={item.userName} size={22}/></span>
               <span className={`ds-pill ${item.stance}`}>{t(`projects.stance.kind.${item.stance}`)}</span>
               {item.conditionText && <span className="ds-detail">“{item.conditionText}”</span>}
               {item.questionText && <span className="ds-detail">“{item.questionText}”</span>}
@@ -329,7 +361,7 @@ export default function DecisionStanceBar({ target }: { target: DecisionStancePr
           ) : (
             priorHistory.map((row) => (
               <li key={row.id} data-testid={`stance-history-row-${row.id}`}>
-                {row.userName || row.userId} · {t(`projects.stance.kind.${row.stance}`)}
+                <PersonChip id={row.userId} name={row.userName} size={22}/> · {t(`projects.stance.kind.${row.stance}`)}
                 {row.conditionText ? ` — “${row.conditionText}”` : ""}
                 {row.questionText ? ` — “${row.questionText}”` : ""} ({t("projects.stance.superseded")})
               </li>

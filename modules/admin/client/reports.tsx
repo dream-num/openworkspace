@@ -1,7 +1,9 @@
+import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { activityCalendar, displayDate } from "@open-workspace/client-core/model";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSession } from "@open-workspace/client-core/account";
 import { callCapability as capability } from "@open-workspace/client-core/capabilities";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { ChevronDown } from "@open-workspace/client-core/ui/icons";
 import { Dialog } from "@open-workspace/client-core/home/dialogs";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
@@ -288,6 +290,7 @@ export function Audit({ route }: { route?: string } = {}) {
   const [changeKind, setChangeKind] = useState(() => initial.get("changeKind") ?? "");
   const [exporting, setExporting] = useState(false);
   const [inspecting, setInspecting] = useState<AuditRecord>();
+  const closeDetails = useRef<HTMLButtonElement>(null);
   const [advanced, setAdvanced] = useState(false);
   const advancedCount = [outcome, search, kind, actedBy, person, file, task, operation, grant].filter((value) => value.trim()).length;
   const clearAdvanced = () => {
@@ -471,7 +474,7 @@ export function Audit({ route }: { route?: string } = {}) {
     </form>
     <p className="ad-hint">{t("admin.audit.copiesLeft")}</p>
     {failure && <p className="ad-error" role="alert">{failure}</p>}
-    {!records && !failure && <p className="ad-message" role="status">{t("admin.loading")}</p>}
+    {!records && !failure && <LoadingBar label={t("admin.loading")}/>}
     {records && (records.length === 0 ? <p className="ad-message">{t("admin.audit.none")}</p> : <div className="ad-scroll"><table className="ad-table ad-records ad-audit-table" aria-label={t("admin.audit.title")}>
       <thead><tr><th>{t("admin.audit.when")}</th><th>{t("admin.audit.who")}</th><th>{t("admin.audit.capability")}</th><th>{t("admin.audit.about")}</th><th>{t("admin.audit.ids")}</th><th>{t("admin.audit.through")}</th><th>{t("admin.audit.outcome")}</th><th><span className="ad-hidden">{t("admin.audit.details")}</span></th></tr></thead>
       <tbody>{records.map((record) => {
@@ -482,7 +485,7 @@ export function Audit({ route }: { route?: string } = {}) {
         <td>
           <div className="ad-actor-cell">
             <span>{record.actor.kind === "system" ? t("admin.audit.system") : record.delegation ? t("admin.audit.byApp", { person: record.actor.name, app: record.delegation.name })
-              : record.actor.agent ? t("admin.audit.byApp", { person: record.actor.name, app: record.actor.agent.name }) : record.actor.name}</span>
+              : record.actor.agent ? t("admin.audit.byApp", { person: record.actor.name, app: record.actor.agent.name }) : record.actor.kind === "person" ? <PersonChip id={record.actor.id} name={record.actor.name}/> : record.actor.name}</span>
             <div className="ad-actor-badges">
               {attr.actedBy === "agent" ? (
                 <span className="ad-actor-badge agent">
@@ -521,17 +524,17 @@ export function Audit({ route }: { route?: string } = {}) {
     </table></div>)}
     {more && records && <button type="button" className="ad-button ad-more" onClick={() => load(records[records.length - 1].id)}>{t("admin.more")}</button>}
     {inspecting && (
-      <Dialog title={inspecting.capability} onClose={() => setInspecting(undefined)}>
+      <Dialog title={inspecting.capability} focus={closeDetails} onClose={() => setInspecting(undefined)}>
         <dl className="ad-detail-list">
           <dt>{t("admin.audit.when")}</dt><dd>{when(inspecting.at)}</dd>
-          <dt>{t("admin.audit.who")}</dt><dd>{inspecting.actor.name} (<code className="ad-code">{inspecting.actor.id}</code> · {inspecting.actor.kind})</dd>
+          <dt>{t("admin.audit.who")}</dt><dd>{inspecting.actor.kind === "person" ? <PersonChip id={inspecting.actor.id} name={inspecting.actor.name}/> : inspecting.actor.name} (<code className="ad-code">{inspecting.actor.id}</code> · {inspecting.actor.kind})</dd>
           {(() => {
             const attr = auditAttributionOf(inspecting);
             const knownKind = attr.agentKind && (AGENT_KINDS as readonly string[]).includes(attr.agentKind) ? attr.agentKind : undefined;
             return <>
               <dt>{t("admin.audit.actedBy")}</dt>
               <dd>{attr.actedBy === "agent" ? t("admin.audit.actedBy.agent") : attr.actedBy === "person" ? t("admin.audit.actedBy.person") : t("admin.audit.system")}{knownKind ? ` · ${t(`admin.audit.agentKind.${knownKind}`)}` : ""}</dd>
-              {attr.onBehalfOfUserId && <><dt>{t("admin.audit.detail.onBehalfOf")}</dt><dd><code className="ad-code">{attr.onBehalfOfUserId}</code></dd></>}
+              {attr.onBehalfOfUserId && <><dt>{t("admin.audit.detail.onBehalfOf")}</dt><dd><PersonChip id={attr.onBehalfOfUserId}/> <code className="ad-code">{attr.onBehalfOfUserId}</code></dd></>}
               {attr.externalService && <><dt>{t("admin.audit.detail.externalService")}</dt><dd><code className="ad-code">{attr.externalService}</code></dd></>}
             </>;
           })()}
@@ -572,7 +575,7 @@ export function Audit({ route }: { route?: string } = {}) {
         <div className="ad-actions">
           <button type="button" className="ad-button" onClick={() => { setPerson(inspecting.actor.id); setAdvanced(true); setInspecting(undefined); }}>{t("admin.audit.filterActor")}</button>
           {inspecting.operation?.resource && <button type="button" className="ad-button" onClick={() => { setFile(inspecting.operation!.resource!.id); setAdvanced(true); setInspecting(undefined); }}>{t("admin.audit.filterResource")}</button>}
-          <button type="button" className="ad-button primary" onClick={() => setInspecting(undefined)}>{t("admin.dataExport.close")}</button>
+          <button type="button" ref={closeDetails} className="ad-button primary" onClick={() => setInspecting(undefined)}>{t("admin.dataExport.close")}</button>
         </div>
       </Dialog>
     )}
@@ -617,7 +620,7 @@ export function Tasks() {
         </tr>)}</tbody>
       </table></div>
     </section>}
-    {!tasks && !failure && <p className="ad-message" role="status">{t("admin.loading")}</p>}
+    {!tasks && !failure && <LoadingBar label={t("admin.loading")}/>}
     {tasks && (tasks.length === 0 ? <p className="ad-message">{t("admin.tasks.none")}</p> : <div className="ad-scroll"><table className="ad-table ad-records" aria-label={t("admin.tasks.title")}>
       <thead><tr><th>{t("admin.tasks.what")}</th><th>{t("admin.tasks.state")}</th><th>{t("admin.audit.who")}</th><th>{t("admin.tasks.asked")}</th><th>{t("admin.tasks.attempts")}</th><th><span className="ad-hidden">{t("admin.tasks.actions")}</span></th></tr></thead>
       <tbody>{tasks.map((task) => <tr key={task.id}>
@@ -625,7 +628,7 @@ export function Tasks() {
         <td className="ad-record-status"><span className={`ad-status task-${task.state}`}>{t(`admin.task.state.${task.state}`)}</span>
           {task.position !== undefined && <div className="ad-hint">{t("admin.tasks.position", { position: task.position + 1 })}</div>}
           {task.waitingFor && <div className="ad-hint">{task.waitingFor}</div>}</td>
-        <td data-label={t("admin.audit.who")}>{task.actor.kind === "system" ? t("admin.audit.system") : task.actor.name}</td>
+        <td data-label={t("admin.audit.who")}>{task.actor.kind === "system" ? t("admin.audit.system") : task.actor.kind === "person" ? <PersonChip id={task.actor.id} name={task.actor.name}/> : task.actor.name}</td>
         <td data-label={t("admin.tasks.asked")}>{when(task.createdAt)}</td>
         <td data-label={t("admin.tasks.attempts")}>{t("admin.tasks.attemptsOf", { attempts: task.attempts, most: task.maxAttempts })}</td>
         <td className="ad-row-actions">

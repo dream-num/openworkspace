@@ -77,6 +77,8 @@ export interface EditorSession {
   holdFocus?: (held: boolean) => void;
   /** Commits in-progress input (for example an open text editor) before a snapshot is taken. */
   prepareSave?: () => void;
+  /** Selects all content in the active editor surface when Mod+A reaches the shell outside text inputs. */
+  selectAll?: () => unknown;
   zoom: (ratio: number) => unknown;
   /** Absent when the product cannot report the selection's format yet. */
   selectionFormat?: () => SelectionFormat;
@@ -249,8 +251,10 @@ export interface EditorDialogProps {
 
 /** Application-level actions the menus can trigger; implemented once by the editor shell. */
 export interface AppActions {
-  /** Starts a file of any kind an installed app makes, next to the open one. */
-  newFile(kind: Kind): unknown;
+  /** Starts a file of any kind an installed app makes, next to the open one, optionally from a starter template. */
+  newFile(kind: Kind, options?: { templateId?: string; name?: string }): unknown;
+  /** Saves pending edits (or discards an untouched new file) and opens another workspace file by ID. */
+  openFile(id: string): unknown;
   openFiles(): unknown;
   openDialog(dialog: ComponentType<EditorDialogProps>): void;
   makeCopy(): unknown;

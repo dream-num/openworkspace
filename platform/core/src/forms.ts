@@ -1029,7 +1029,14 @@ export function validateQuestionAnswer(
         issues.push({ questionId: question.id, message: messages.email(question.title) });
         return { value: null, issues };
       }
-      return { value: raw.trim().toLowerCase(), issues };
+      const normalizedEmail = raw.trim().toLowerCase();
+      if (v.pattern) {
+        const re = assertSafeRegex(v.pattern);
+        if (normalizedEmail.length > MAX_TEXT_TEST_LENGTH || !re.test(normalizedEmail)) {
+          issues.push({ questionId: question.id, message: v.patternMessage || messages.pattern(question.title) });
+        }
+      }
+      return { value: normalizedEmail, issues };
     }
 
     case "phone": {
@@ -1037,7 +1044,14 @@ export function validateQuestionAnswer(
         issues.push({ questionId: question.id, message: messages.phone(question.title) });
         return { value: null, issues };
       }
-      return { value: raw.trim(), issues };
+      const trimmedPhone = raw.trim();
+      if (v.pattern) {
+        const re = assertSafeRegex(v.pattern);
+        if (trimmedPhone.length > MAX_TEXT_TEST_LENGTH || !re.test(trimmedPhone)) {
+          issues.push({ questionId: question.id, message: v.patternMessage || messages.pattern(question.title) });
+        }
+      }
+      return { value: trimmedPhone, issues };
     }
 
     case "date": {

@@ -18,6 +18,30 @@ async function make(page: Page, kind: string, name: string, mediaType?: string) 
 const box = (page: Page) => page.getByRole("searchbox", { name: "Search in Drive" });
 const names = (page: Page) => page.getByRole("main").getByRole("row").locator("strong").allTextContents();
 
+test("DS1: a slow Advanced search dialog gives feedback without moving the search field", async ({ page }) => {
+  await page.goto("/#/files");
+  const open = page.getByRole("search").getByRole("button", { name: "Advanced search" });
+  await expect(open).toBeVisible();
+  const before = await open.boundingBox();
+  const resume = Promise.withResolvers<void>();
+  await page.route("**/AdvancedSearch-*.js", async route => {
+    await resume.promise;
+    await route.continue();
+  });
+  const bar = page.getByRole("progressbar", { name: "Loading…" });
+  try {
+    await open.click();
+    await expect(bar).toBeVisible();
+    await expect(bar).toBeEmpty();
+    expect(await open.boundingBox()).toEqual(before);
+    await expect(page.getByRole("progressbar", { name: "Loading page…" })).toBeHidden();
+  } finally { resume.resolve(); }
+  await expect(page.getByRole("dialog", { name: "Advanced search" })).toBeVisible();
+  await expect(bar).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(open).toBeFocused();
+});
+
 test("DS1: the search box suggests files, Enter opens results whose chips and address hold the query", async ({ page }) => {
   await make(page, "folder", "Quarterly folder");
   await make(page, "doc", "Quarterly plan");
@@ -214,7 +238,11 @@ test("Home fits two full rows of suggestions and keeps the icon beside the title
   expect(icon!.x - bounds!.x).toBeCloseTo(16);
   expect(title!.x - bounds!.x).toBeCloseTo(48);
   expect(title!.y + title!.height / 2).toBeCloseTo(icon!.y + icon!.height / 2);
-  await expect(first.locator(".dr-card-foot .avatar")).toHaveCSS("width", "24px");
+  const owner = first.locator(".dr-card-foot .pc-face");
+  await expect(owner.locator(".pp-avatar")).toHaveCSS("width", "24px");
+  await owner.hover();
+  await expect(owner.locator(".pc-popup")).toBeInViewport();
+  await page.keyboard.press("Escape");
   await page.setViewportSize({ width: 1440, height: 900 });
   await expect(cards).toHaveCount(8);
   await page.getByRole("radio", { name: "List layout" }).click();

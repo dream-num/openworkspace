@@ -1,3 +1,4 @@
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import { requestAmount, RequestFields } from "./RequestFields";
@@ -273,7 +274,7 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
     }
   }
 
-  if (loading) return <p className="ap-muted">{t("approvals.loading")}</p>;
+  if (loading) return <LoadingBar label={t("approvals.loading")}/>;
   if (!detail) {
     return (
       <div>

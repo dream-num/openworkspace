@@ -1,9 +1,11 @@
+import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { displayMoney } from "@open-workspace/client-core/localization";
 import { useEffect, useMemo, useState } from "react";
 import type { AdminPageProps } from "@open-workspace/client-core/admin";
 import { useT } from "@open-workspace/client-core/i18n";
 import { provideAdminSurface } from "@open-workspace/client-core/surface";
 import { Modal } from "@open-workspace/client-core/shell";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Pencil, Plus, Search, Trash2, Upload } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { adminPrivilegeIds } from "@open-workspace/core/admin-roles";
@@ -120,7 +122,7 @@ export default function OrgRoles({ roleAssignments }: AdminPageProps) {
     {/* 1. Organization Roles Table */}
     <section className="og-section" aria-label={t("organization.orgRoles.definitionsTitle")}>
       <h2>{t("organization.orgRoles.definitionsTitle")}</h2>
-      {!roles.answer && !roles.failure && <p className="ad-message" role="status">{t("organization.loading")}</p>}
+      {!roles.answer && !roles.failure && <LoadingBar label={t("organization.loading")}/>}
       {roles.answer && (roleList.length === 0
         ? <p className="ad-message">{t("organization.orgRoles.none")}</p>
         : <div className="ad-scroll"><table className="ad-table og-table" aria-label={t("organization.orgRoles.definitionsTitle")}>
@@ -173,7 +175,7 @@ export default function OrgRoles({ roleAssignments }: AdminPageProps) {
             <tbody>{holders.answer.holders.map((holder) => <tr key={holder.id}>
               <td><strong>{holder.roleName ?? holder.roleId}</strong></td>
               <td>
-                <strong>{holder.userName ?? holder.userId}</strong>
+                <strong><PersonChip id={holder.userId} name={holder.userName} size={22}/></strong>
                 {holder.userEmail && <span className="og-reading">{holder.userEmail}</span>}
               </td>
               <td>

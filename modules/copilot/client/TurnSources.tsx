@@ -3,6 +3,7 @@ import { appById } from "@open-workspace/client-core/apps";
 import { useT } from "@open-workspace/client-core/i18n";
 import { PassageLinks } from "@open-workspace/client-core/knowledge";
 import { Modal, ProductIcon } from "@open-workspace/client-core/shell";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { ClipboardList, ExternalLink, FileAudio, Layers, Link, Search, X } from "@open-workspace/client-core/ui/icons";
 import { externalRecordLocator } from "@open-workspace/core/resource";
 import type { RunSourceCitation } from "@open-workspace/copilot-contracts";
@@ -13,7 +14,7 @@ type Sources = ReturnType<typeof useTurnSources>;
 export function SourceIcon({ option, size = 20 }: { option?: SourceOption; size?: number }) {
   if (option?.app) return <ProductIcon kind={option.app} size={size} menu/>;
   if (option?.selection.kind === "connection") return <Link size={size}/>;
-  switch (option?.selection.type) {
+  switch (option?.selection.kind === "workspace" ? option.selection.type : undefined) {
     case "minutes.summary": return <ClipboardList size={size}/>;
     case "transcription.transcript": return <FileAudio size={size}/>;
     case "automation.externalRef": return <ExternalLink size={size}/>;
@@ -46,7 +47,7 @@ export function SourcePicker({ sources, close, beforeAuthorize, returnHash }: {
   const [manage, setManage] = useState(false);
   const Manager = sources.catalog?.manage === false ? undefined : appById("connections")?.connectionManager;
   const options = sources.catalog?.entries.filter(option => sourceName(option).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
-  if (manage && Manager) return <Suspense fallback={null}><Manager onClose={() => { setManage(false); sources.refresh(); }} onChanged={sources.refresh}
+  if (manage && Manager) return <Suspense fallback={<LoadingBar placement="dialog"/>}><Manager onClose={() => { setManage(false); sources.refresh(); }} onChanged={sources.refresh}
     beforeAuthorize={beforeAuthorize} returnTo={location.pathname + location.search + returnHash}/></Suspense>;
   return <Modal labelledBy={title} className="cp-source-dialog" focus={input} onClose={close}>
     <header><h2 id={title}>{t("copilot.sources")}</h2><button type="button" className="cp-icon" aria-label={t("workspace.close")} onClick={close}><X size={20}/></button></header>
@@ -57,7 +58,7 @@ export function SourcePicker({ sources, close, beforeAuthorize, returnHash }: {
       {sources.selected.length > 0 && <button type="button" className="cp-link" onClick={() => { sources.setSelected([]); input.current?.focus(); }}>{t("copilot.source.clear")}</button>}
     </div>
     <div className="cp-source-options">
-      {!options && <p role="status">{t("copilot.loading")}</p>}
+      {!options && <LoadingBar label={t("copilot.loading")}/>}
       {sources.catalog?.error && <p role="alert">{t("copilot.source.loadFailed")} <button type="button" className="cp-link" onClick={sources.refresh}>{t("workspace.tryAgain")}</button></p>}
       {options?.length === 0 && <p role="status">{t("copilot.source.empty")}</p>}
       {(["workspace", "connection"] as const).map(kind => {
@@ -85,6 +86,10 @@ export function SourceCitations({ citations, sources }: { citations?: RunSourceC
   const passages = citations.flatMap(c => c.kind === "workspace" ? [c.passage] : []);
   const outside = citations.filter(c => c.kind === "connection");
   return <section className="cp-source-citations" aria-label={t("copilot.source.cited")}><h3>{t("copilot.source.cited")}</h3>
+    {citations.filter(c => c.kind === "project").map(c => <div className="cp-project-evidence" key={c.projectId}>
+      <a href={"#/projects/p/" + encodeURIComponent(c.projectId)}>{c.title}</a>
+      {c.items.map((item, index) => <a key={index} href={item.href}>{item.label}</a>)}
+    </div>)}
     {passages.length > 0 && <PassageLinks passages={passages} name={p => sources?.get(sourceKey({ kind: "workspace", type: p.resource.type }))?.name} newTab/>}
     {outside.length > 0 && <ul>{outside.map((c, i) => {
       const href = externalRecordLocator(c.href, true), id = externalRecordLocator(c.recordId);

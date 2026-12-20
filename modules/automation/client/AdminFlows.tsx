@@ -1,7 +1,9 @@
+import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { useState } from "react";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { formatWhen } from "@open-workspace/client-core/model";
 import { errorText } from "@open-workspace/client-core/shell";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { CirclePause } from "@open-workspace/client-core/ui/icons";
 import { api, useLoaded } from "./api";
 import { StageOutcomesPanel } from "./StageOutcomesPanel";
@@ -27,12 +29,12 @@ export default function AdminFlows() {
     <h1>{t("flows.admin.title")}</h1>
     <p className="ad-lead">{t("flows.admin.lead")} <a href="#/admin/automation">{t("flows.admin.settings")}</a></p>
     {problem && <p className="ad-error" role="alert">{problem}</p>}
-    {flows.error ? <p className="ad-error" role="alert">{errorText(flows.error)}</p> : !flows.value ? <p className="ad-message" role="status">{t("flows.loading")}</p>
+    {flows.error ? <p className="ad-error" role="alert">{errorText(flows.error)}</p> : !flows.value ? <LoadingBar label={t("flows.loading")}/>
       : !flows.value.length ? <p className="ad-message">{t("flows.admin.empty")}</p> : <table className="fl-table">
         <thead><tr><th>{t("flows.mine.name")}</th><th>{t("flows.admin.owner")}</th><th>{t("flows.admin.status")}</th><th>{t("flows.admin.builtFrom")}</th><th>{t("flows.admin.lastRuns")}</th><th>{t("flows.admin.actions")}</th></tr></thead>
         <tbody>{flows.value.map((flow) => <tr key={flow.id}>
           <td>{flow.name}<span className="fl-field-hint">{t("flows.admin.steps", { count: String(flow.steps) })}</span></td>
-          <td>{flow.owner.name}{flow.enabledBy && flow.enabledBy.id !== flow.owner.id && <span className="fl-field-hint">{t("flows.run.as", { name: flow.enabledBy.name })}</span>}</td>
+          <td><PersonChip id={flow.owner.id} name={flow.owner.name} size={22}/>{flow.enabledBy && flow.enabledBy.id !== flow.owner.id && <span className="fl-field-hint">{t("flows.run.as", { name: flow.enabledBy.name })}</span>}</td>
           <td>{flow.enabled ? <span className="fl-badge done">{t("flows.editor.on")}</span> : flow.paused ? <span className="fl-badge failed" title={flow.paused.reason}>{t("flows.admin.paused")}</span> : <span className="fl-badge">{t("flows.editor.off")}</span>}
             {flow.paused && <span className="fl-field-hint">{flow.paused.reason}</span>}</td>
           <td>{[flow.starter, ...flow.functions].filter(Boolean).join(", ")}</td>

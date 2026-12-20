@@ -10,6 +10,7 @@ import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayDate } from "@open-workspace/client-core/model";
 import { errorText } from "@open-workspace/client-core/shell";
 import { capability, provideSurface, providerId } from "@open-workspace/client-core/surface";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import {
   ArrowLeft,
   BookOpen,
@@ -61,6 +62,7 @@ import {
   type RecommendationLabelView,
 } from "./api";
 import { DecisionBriefPanel } from "./DecisionBriefPanel";
+import { RecordStances } from "./DecisionStanceBar";
 import { DecisionEvidencePanel } from "./DecisionEvidencePanel";
 import { ExtractionProposalsBanner } from "./ExtractionProposalsBanner";
 import { OutcomeLadderPanel } from "./OutcomeLadderPanel";
@@ -436,7 +438,7 @@ function RecordsPage({ app, route }: AppPageProps) {
               {statusMessage && <p className="dc-status" role="status">{statusMessage}</p>}
               {error && <p className="dc-error" role="alert">{error}</p>}
               {loading ? (
-                <p className="dc-muted" role="status">{t("projects.list.loading")}</p>
+                <LoadingBar placement="list" label={t("projects.list.loading")}/>
               ) : myInferred.length === 0 ? (
                 <p className="dc-empty">{t("projects.myInferred.empty")}</p>
               ) : (
@@ -568,7 +570,7 @@ function RecordsPage({ app, route }: AppPageProps) {
               {statusMessage && <p className="dc-status" role="status">{statusMessage}</p>}
               {error && <p className="dc-error" role="alert">{error}</p>}
               {loading ? (
-                <p className="dc-muted" role="status">{t("projects.list.loading")}</p>
+                <LoadingBar placement="list" label={t("projects.list.loading")}/>
               ) : proposals.length === 0 ? (
                 <p className="dc-empty">{t("projects.proposals.empty")}</p>
               ) : (
@@ -644,7 +646,7 @@ function RecordsPage({ app, route }: AppPageProps) {
                     </div>
                   </div>
                   {overviewError ? <p role="alert" className="dc-error">{overviewError}</p> : !projects
-                    ? <p role="status">{t("projects.list.loading")}</p>
+                    ? <LoadingBar placement="list" label={t("projects.list.loading")}/>
                     : <div className="dc-metrics">
                       {([
                         ["list", "total", "projects.nav.all", ListChecks],
@@ -767,7 +769,7 @@ function RecordsPage({ app, route }: AppPageProps) {
               </div>
 
               {loading && decisions.length === 0 ? (
-                <p className="dc-muted" role="status">{t("projects.list.loading")}</p>
+                <LoadingBar placement="list" label={t("projects.list.loading")}/>
               ) : decisions.length === 0 ? (
                 <p className="dc-empty">{t("projects.list.empty")}</p>
               ) : (
@@ -990,7 +992,7 @@ function DecisionDetailView({
   }
 
   if (loading && !decision) {
-    return <p className="dc-muted" role="status">{t("projects.detail.loading")}</p>;
+    return <LoadingBar label={t("projects.detail.loading")}/>;
   }
   if (!decision) {
     return (
@@ -1623,6 +1625,7 @@ function DecisionDetailView({
             onEvidenceChanged={() => setEvidenceRefreshKey((k) => k + 1)}
           />
 
+          {governanceEnabled && <RecordStances key={decision.id} decisionId={decision.id}/>}
           {/* Decision Evidence & Provenance (BP89) */}
           <DecisionEvidencePanel
             decision={decision}

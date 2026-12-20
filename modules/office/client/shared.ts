@@ -1,13 +1,16 @@
-import { createElement } from "react";
+import { createElement, type ComponentType } from "react";
 import { DriveImage } from "./DriveImage";
-import { Redo2, Undo2 } from "@open-workspace/client-core/ui/icons";
-import { localeNames, locales, translateText } from "@open-workspace/client-core/i18n";
-import { fileKinds } from "@open-workspace/client-core/apps";
-import { can } from "@open-workspace/client-core/model";
+import { loadDialog } from "@open-workspace/client-core/ui/LoadingBar";
+import { DriveAdd, Redo2, Undo2 } from "@open-workspace/client-core/ui/icons";
+import { localeNames, locales, nounParams, translate, translateText } from "@open-workspace/client-core/i18n";
+import { appById, describe, kindById } from "@open-workspace/client-core/apps";
+import { can, type Kind } from "@open-workspace/client-core/model";
+import { ProductIcon } from "@open-workspace/client-core/shell";
 import { sharingHere } from "@open-workspace/client-core/storage";
+import { focusSecretaryComposer } from "@open-workspace/client-core/surface";
 import { isFileOffline, toggleFileOffline } from "@open-workspace/client-core/home/offline";
 import type { MenuAction, MenuEntry, MenuGroup, UnavailableReason } from "@open-workspace/client-core/ui/menu";
-import type { ToolEntry } from "@open-workspace/client-core/ui/Toolbar";
+import type { ToolEntry, ToolMenuAction } from "@open-workspace/client-core/ui/Toolbar";
 import type { EditorContext, EditorSession } from "./session";
 
 // Menu and toolbar pieces every product shares. Product modules compose them with their own entries.
@@ -61,12 +64,20 @@ export function driveImageEntry<S extends EditorSession>(insert: (session: S, pa
   };
 }
 
+/** Toolbar Image menu item matching `insert.image.drive`. */
+export function driveImageTool<S extends EditorSession>(insert: (session: S, part: string) => Promise<unknown>): ToolMenuAction<Context<S>> {
+  return {
+    id: "tool.image.drive", label: "Image from Drive", icon: DriveAdd, blocked: ({ server }) => server ? false : "offline",
+    run: ({ app, session }) => app.openDialog((props) => createElement(DriveImage, { ...props, insert: (part) => insert(session, part) })),
+  };
+}
+
 /** Tools › Notification settings: opens the in-editor notification preferences dialog (backed by notifications module). */
 export function notificationSettingsEntry<S extends EditorSession>(): MenuAction<Context<S>> {
   return {
     id: "tools.notifications", label: "Notification settings",
     blocked: ({ server }) => !server || !sharingHere() ? "offline" : false,
-    run: async ({ app }) => app.openDialog((await import("./NotificationSettingsDialog")).NotificationSettingsDialog),
+    run: async ({ app }) => app.openDialog((await loadDialog(import("./NotificationSettingsDialog"))).NotificationSettingsDialog),
   };
 }
 
@@ -96,7 +107,19 @@ export function reviewBlocked(review: EditorSession["review"]): UnavailableReaso
   return review.limit?.code === "not_offered" ? "organization" : review.limit?.code === "kind" ? "unsupported" : false;
 }
 
+const productMenuIcons = new Map<Kind, ComponentType<{ size?: number }>>();
+function productMenuIcon(kind: Kind): ComponentType<{ size?: number }> {
+  let icon = productMenuIcons.get(kind);
+  if (!icon) {
+    icon = ({ size = 18 }) => createElement(ProductIcon, { kind, size, menu: true });
+    productMenuIcons.set(kind, icon);
+  }
+  return icon;
+}
+
 export interface FileMenuOptions<S extends EditorSession> {
+  /** This editor's own file kind, so File › New creates this product's type like Google Docs/Sheets/Slides. */
+  kind: Kind;
   /** Download formats in the order of the reference product; the Univer snapshot follows them. */
   downloads?: MenuEntry<Context<S>>[];
   /** Product entries placed above Print, such as page setup. */
@@ -105,12 +128,31 @@ export interface FileMenuOptions<S extends EditorSession> {
   print?: MenuAction<Context<S>>["run"];
 }
 
-export function fileMenu<S extends EditorSession>({ downloads = [], extras = [], print }: FileMenuOptions<S> = {}): MenuGroup<Context<S>> {
+export function fileMenu<S extends EditorSession>({ kind, downloads = [], extras = [], print }: FileMenuOptions<S>): MenuGroup<Context<S>> {
+  const own = kindById(kind);
+  const ownLabel = own?.label ?? kind;
   return {
     id: "file", label: "File", entries: [
-      // Every kind of file an installed app can start, this editor's own first among equals.
-      { id: "file.new", label: "New", children: fileKinds().filter((kind) => kind.creatable !== false).map((kind) => (
-        { id: `file.new.${kind.id}`, label: kind.label, run: ({ app }) => app.newFile(kind.id) })) },
+      // Mirrors Google Docs/Sheets/Slides: File › New offers this product's type, Help me create, and From a template.
+      { id: "file.new", label: "New", children: [
+        { id: `file.new.${kind}`, label: ownLabel, icon: productMenuIcon(kind), run: ({ app }) => app.newFile(kind) },
+        {
+          id: "file.new.help-create", label: "Help me create",
+          blocked: ({ server, session }) => session.agent ? "agent" : !appById("copilot") ? "unsupported" : !server ? "offline" : false,
+          run: ({ locale }) => {
+            const label = describe(kind, locale).label;
+            focusSecretaryComposer({ starter: translate("office.new.helpCreateStarter", locale, nounParams(label)) });
+          },
+        },
+        {
+          id: "file.new.template", label: "From a template",
+          blocked: ({ session }) => session.agent ? "agent" : false,
+          run: async ({ app }) => {
+            const { TemplatePickerDialog } = await loadDialog(import("./TemplatePickerDialog"));
+            app.openDialog((props) => createElement(TemplatePickerDialog, { ...props, app }));
+          },
+        },
+      ] },
       { id: "file.open", label: "Open", shortcut: "Mod+O", run: ({ app }) => app.openFiles() },
       { id: "file.import", label: "Import", run: ({ app }) => app.importFile(),
         blocked: ({ session, server }) => !session.exchange?.importFile ? "unsupported" : server ? false : "offline" },
@@ -148,14 +190,14 @@ export function fileMenu<S extends EditorSession>({ downloads = [], extras = [],
       { id: "file.details", label: "Details", run: ({ app }) => app.details() },
       // The document's own locale (G6), after Google Sheets' File › Settings; Language above stays the interface's.
       { id: "file.settings", label: "Settings", blocked: ({ server, session }) => session.agent ? "agent" : server ? false : "offline",
-        run: async ({ app }) => app.openDialog((await import("./DocumentSettingsDialog")).DocumentSettingsDialog) },
+        run: async ({ app }) => app.openDialog((await loadDialog(import("./DocumentSettingsDialog"))).DocumentSettingsDialog) },
       // "Agent changes need review" and the document's worktrees (AP5), beside the document's other settings.
       // On a phone it is among the editor's More actions, so that a reviewer merges from there too.
       { id: "file.review", label: "Agent changes", phone: true, blocked: ({ server, session }) => session.agent ? "agent" : server ? reviewBlocked(session.review) : "offline",
-        run: async ({ app }) => app.openDialog((await import("./AgentReviewDialog")).AgentReviewDialog) },
+        run: async ({ app }) => app.openDialog((await loadDialog(import("./AgentReviewDialog"))).AgentReviewDialog) },
       // Every protected part of the document, whom it names and how to ask for access to it (PP1), whatever the editor.
       { id: "file.parts", label: "Protected parts", phone: true, blocked: ({ server, session, kind }) => session.agent ? "agent" : kind === "pdf" ? "unsupported" : server ? false : "offline",
-        run: async ({ app }) => app.openDialog((await import("./ProtectedParts")).ProtectedPartsDialog) },
+        run: async ({ app }) => app.openDialog((await loadDialog(import("./ProtectedParts"))).ProtectedPartsDialog) },
       { id: "file.language", label: "Language", children: locales.map((locale) => ({
         id: `file.language.${locale}`, label: localeNames[locale], literal: true,
         checked: (context) => context.locale === locale, run: ({ app }) => app.setLocale(locale),
@@ -215,7 +257,7 @@ export function helpMenu<S extends EditorSession>(session: S, showPhoneLimits = 
     { id: "help.docs", label: "Univer documentation", run: () => window.open("https://docs.univer.ai", "_blank", "noopener") },
     ...(showPhoneLimits ? [{
       id: "help.phoneFeatures", label: "Feature availability on phones", phone: true,
-      run: async ({ app }: Context<S>) => app.openDialog((await import("./PhoneFeaturesDialog")).PhoneFeaturesDialog),
+      run: async ({ app }: Context<S>) => app.openDialog((await loadDialog(import("./PhoneFeaturesDialog"))).PhoneFeaturesDialog),
     }] : []),
     commandEntry(session, "help.shortcuts", "Keyboard shortcuts", "base-ui.operation.toggle-shortcut-panel",
       { shortcut: "Mod+/", reason: "unsupported" }),

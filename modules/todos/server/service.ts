@@ -1,3 +1,5 @@
+import { scheduleProjectId } from "@open-workspace/core/projects";
+import type { ProjectSchedule, ProjectSchedules } from "@open-workspace/server-core/projects";
 import { randomUUID, createHash } from "node:crypto";
 import type { Role } from "@open-workspace/core/access";
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
@@ -55,7 +57,11 @@ export const DEFAULT_REMINDER_MINUTES = 30;
 
 type ListView = "all" | "open" | "pending" | "overdue" | "today" | "upcoming" | "undated" | "assigned" | "shared" | "starred" | "done";
 
+interface ConfirmInput { item: string; title?: string; due?: string | null; dueTimeZone?: TimeZoneId; list?: string; expectedVersion?: number; message?: string }
+interface FollowInput { item: string; following: boolean; message?: string }
+
 interface ItemInput {
+  projectAssignee?: string;
   title?: string; notes?: string; list?: string; due?: string | null; dueTimeZone?: TimeZoneId; planned?: { start: string; end: string; timeZone?: TimeZoneId } | null;
   repeat?: string | null; busy?: boolean; starred?: boolean; parent?: string | null; related?: string[]; source?: TodoSource; proposed?: boolean; position?: number;
   membersCanEdit?: boolean; expectedVersion?: number;
@@ -96,10 +102,12 @@ export interface TodoService {
 }
 
 export function todoService(options: {
+  projects?: () => ProjectSchedules | undefined;
   repository: TodoRepository; events: Events; time: ITimeService; authorization?: Authorization; memberships?: Memberships; notifications?: Notifications;
   localization?: LocalizationService;
   checkMinutes?: (context: ExecutionContext, id: string) => Promise<void>;
   canReadMessage?: (context: ExecutionContext, conversation: string, message: string, thread?: string) => Promise<boolean>;
+  taskCard?: (context: ExecutionContext, conversation: string, message: string, item: string) => Promise<{ id: string; thread?: string } | undefined>;
   canReadMailbox?: (context: ExecutionContext, mailbox: string) => Promise<boolean>;
   learningCapture?: () => LearningCapturePort | undefined;
   agentWork?: ReturnType<typeof todoAgentWork>;
@@ -131,6 +139,19 @@ export function todoService(options: {
     if (context.actor.agent) return { kind: "agent", id: context.actor.agent.id, name: context.actor.agent.name, for: context.actor.id };
     if (context.actor.kind === "agent") return { kind: "agent", id: context.actor.id, name: context.actor.name };
     return { kind: "person", id: context.actor.id, name: context.actor.name };
+  }
+
+  function track(context: ExecutionContext, next: TodoRecord, fields: string[], previous?: TodoRecord) {
+    const span = (item?: TodoRecord) => item?.planned ? item.planned.start + " – " + item.planned.end : item?.due?.date;
+    const changed = span(previous) !== span(next) && previous;
+    // Older records have an authoritative creator but no edit trail before tracking began.
+    const history = previous?.scheduleChanges ?? (previous ? [{
+      by: previous.createdBy.id, name: previous.createdBy.name, at: instant(previous.createdAt), fields: ["created"],
+    }] : []);
+    next.scheduleChanges = [...history, {
+      by: context.actor.id, name: context.actor.name, at: instant(next.updatedAt), fields,
+      ...(changed && { from: span(previous), to: span(next) }),
+    }];
   }
 
   /* ---- Times. ---- */
@@ -187,7 +208,16 @@ export function todoService(options: {
   }
 
   /* ---- Lists and who reaches them. ---- */
-  async function listRecord(workspace: string, id: string): Promise<TodoListRecord | undefined> {
+  function projectList(workspace: string, item: Omit<ProjectSchedule, "members">): TodoListRecord {
+    return { workspace, id: item.id, title: item.title, owner: item.owner, primary: false, version: 0, createdAt: 0, updatedAt: 0 };
+  }
+  async function listRecord(workspace: string, id: string, context?: ExecutionContext): Promise<TodoListRecord | undefined> {
+    if (context && scheduleProjectId(id)) {
+      const scope = await options.projects?.()?.get(context, id);
+      if (!scope) return;
+      const stored = await repository.list(workspace, id);
+      return stored ? { ...stored, title: scope.title, owner: scope.owner } : projectList(workspace, scope);
+    }
     const kept = await repository.list(workspace, id);
     if (kept) return kept;
     const owner = primaryOwner(id);
@@ -200,12 +230,13 @@ export function todoService(options: {
     if (context.actor.kind === "system") return undefined;
     // A space's shared list follows conversation membership strictly via authorization (AGH-231): even the person who
     // triggered its creation loses access once they leave the space.
+    if (scheduleProjectId(list.id)) return (await options.projects?.()?.get(context, list.id))?.access;
     if (spaceIdOfTodoList(list.id)) return listLevelOf(await roleOn(context, LIST, list.id));
     if (list.owner === context.actor.id) return "manage";
     return listLevelOf(await roleOn(context, LIST, list.id));
   }
   async function requireList(context: ExecutionContext, id: string, needed: ListAccess) {
-    const list = await listRecord(context.workspace, id);
+    const list = await listRecord(context.workspace, id, context);
     const level = list && await listLevel(context, list);
     if (!list || !level) throw listNotFound();
     if (needed !== "read" && level === "read") throw new WorkspaceError("forbidden", "This list is shared with you to read: you cannot add or change its to-dos. Ask its owner.");
@@ -226,7 +257,7 @@ export function todoService(options: {
     return { id: list.id, title: list.title, owner: personView(list.owner, owners), primary: list.primary, ...(conversation ? { conversation } : {}), access: level, version: list.version };
   }
   async function reachableLists(context: ExecutionContext): Promise<{ list: TodoListRecord; level: ListAccess }[]> {
-    const own = (await repository.lists(context.workspace, context.actor.id)).filter((list) => !spaceIdOfTodoList(list.id));
+    const own = (await repository.lists(context.workspace, context.actor.id)).filter((list) => !spaceIdOfTodoList(list.id) && !scheduleProjectId(list.id));
     const found: { list: TodoListRecord; level: ListAccess }[] = [];
     if (!own.some((list) => list.primary)) found.push({ list: (await listRecord(context.workspace, primaryList(context.actor.id)))!, level: "manage" });
     for (const list of own) found.push({ list, level: "manage" });
@@ -235,9 +266,13 @@ export function todoService(options: {
   }
   async function sharedLists(context: ExecutionContext, seen?: Set<string>) {
     const shared: { list: TodoListRecord; level: ListAccess }[] = [];
+    for (const scope of await options.projects?.()?.list(context) ?? []) {
+      if (!seen?.has(scope.id)) shared.push({ list: projectList(context.workspace, scope), level: scope.access });
+    }
     for (const id of authorization ? await authorization.sharedWith(context, LIST) : []) {
+      if (scheduleProjectId(id)) continue;
       if (seen?.has(id)) continue;
-      const list = await listRecord(context.workspace, id);
+      const list = await listRecord(context.workspace, id, context);
       const level = list && await listLevel(context, list);
       if (list && level && level !== "manage") shared.push({ list, level });
     }
@@ -250,6 +285,10 @@ export function todoService(options: {
     if (context.actor.kind === "system") return undefined;
     const holder = record.parent ? await repository.todo(record.workspace, record.parent) ?? record : record;
     const me = context.actor.id;
+    if (scheduleProjectId(holder.list)) {
+      const level = checked ? checked.level : (await options.projects?.()?.get(context, holder.list))?.access;
+      return level === "write" ? "edit" : level;
+    }
     if (holder.owner === me) return "manage";
     let level: TodoAccess | undefined;
     if (holder.related.includes(me)) level = holder.membersCanEdit ? "edit" : "read";
@@ -286,15 +325,20 @@ export function todoService(options: {
       reviewActions: ["read", "create_child", "manage_access"],
       async reviewResources(context, id) {
         if (id) {
-          const list = await listRecord(context.workspace, id);
+          const list = await listRecord(context.workspace, id, context);
           return new Map(list ? [[id, list.title]] : []);
         }
         const reachable = await reachableLists(context);
         return new Map(reachable.map(({ list }) => [list.id, list.title]));
       },
-      async resolve(workspace, ids) {
+      async resolve(workspace, ids, context) {
         const placed = new Map<string, Placement>();
         for (const id of ids) {
+          if (scheduleProjectId(id)) {
+            const scope = await options.projects?.()?.get(context, id);
+            if (scope) placed.set(id, { owner: "", parents: [], boundary: { id, role: scope.access === "write" ? "editor" : "viewer" } });
+            continue;
+          }
           const list = await listRecord(workspace, id);
           if (!list) continue;
           // Once a space list's initial conversation grant is recorded (version >= 1), a boundary without a fixed role
@@ -326,7 +370,7 @@ export function todoService(options: {
           if (!list) continue;
           lists.set(list.id, list);
           const parent = await source(LIST, list.id);
-          const level = list.owner === actor.id && !spaceIdOfTodoList(list.id) ? "manage" : listLevelOf(parent.role);
+          const level = list.owner === actor.id && !spaceIdOfTodoList(list.id) && !scheduleProjectId(list.id) ? "manage" : listLevelOf(parent.role);
           placements.set(record.id, await itemPlacement(context, record, { list, level }));
           names.set(record.id, record.title);
           if (level) origins.set(record.id, list.title);
@@ -354,16 +398,15 @@ export function todoService(options: {
     const role: Role | undefined = level === "manage" ? "manager" : level === "edit" ? "editor" : level === "read" ? "viewer" : undefined;
     const me = context.actor.id;
     const assigned = holder.related.includes(me) || holder.assignedTo === me || holder.assignedBy === me;
-    return { owner: holder.owner, parents: [], boundary: {
+    return { owner: scheduleProjectId(holder.list) ? "" : holder.owner, parents: [], boundary: {
+      ...(scheduleProjectId(holder.list) && !role && { hidden: true }),
       id: `todos:${record.list}`, reviewSource: holder.owner === me ? "owner" : assigned ? "assignment" : "parent",
       ...(role ? { role } : {}), actions: { trash: false, move: false, share: false },
     } };
   }
 
   /* ---- To-dos as they are shown. ---- */
-  async function sourceView(context: ExecutionContext, record: TodoRecord, cache: Map<string, boolean>): Promise<TodoView["source"]> {
-    const source = record.source;
-    if (!source) return undefined;
+  async function sourceView(context: ExecutionContext, record: TodoRecord, source: TodoSource, cache: Map<string, boolean>): Promise<TodoView["source"]> {
     const message = source.type === "chat.conversation" && source.anchor?.kind === "message" ? source.anchor : undefined;
     const key = JSON.stringify([source.type, source.id, message?.thread, message?.id]);
     let open = cache.get(key);
@@ -388,7 +431,7 @@ export function todoService(options: {
     return due !== undefined ? record.plannedFrom > due : dateOf(record.planned.start) > record.due.date;
   }
   /** The to-dos as shown. `steps` are every step of them, when the caller read them already; else they are read here. */
-  async function views(context: ExecutionContext, records: { record: TodoRecord; level: TodoAccess }[], zone: TimeZoneId, steps?: TodoRecord[]): Promise<TodoView[]> {
+  async function views(context: ExecutionContext, records: { record: TodoRecord; level: TodoAccess }[], zone: TimeZoneId, steps?: TodoRecord[], detail = false): Promise<TodoView[]> {
     const stepsOf = new Map<string, TodoRecord[]>();
     for (const { record } of records) if (!record.parent) stepsOf.set(record.id, []);
     if (steps) {
@@ -399,17 +442,25 @@ export function todoService(options: {
     const known = await names(context.workspace, records.flatMap(({ record }) => [record.owner, ...record.related, ...record.assignedTo ? [record.assignedTo] : [], ...record.assignedBy ? [record.assignedBy] : []]));
     const sources = new Map<string, boolean>();
     const shown: TodoView[] = [];
+    const agentView = options.agentWork?.viewsFor(context);
     for (const { record, level } of records) {
       const own = (stepsOf.get(record.id) ?? []).filter((step) => step.state !== "dismissed");
       const due = record.due && dueAt(record.due);
       const latestRules = new Map(record.ruleChanges?.map(change => [change.rule, change]));
-      const source = record.source && await sourceView(context, record, sources);
+      const follower = record.followers?.find(entry => entry.person === context.actor.id);
+      const space = spaceIdOfTodoList(record.list);
+      // The card is a private shortcut for this reader. A real source always wins.
+      const origin = record.source ?? (space && follower?.card
+        ? { type: "chat.conversation", id: space, anchor: { kind: "message", ...follower.card } }
+        : undefined);
+      const source = origin && await sourceView(context, record, origin, sources);
       shown.push({
         id: record.id, list: record.list, owner: personView(record.owner, known), title: record.title, ...(record.notes ? { notes: record.notes } : {}), state: record.state,
         ...(record.due ? { due: { ...record.due, ...(due !== undefined ? { at: instant(due) } : {}) } } : {}), overdue: overdue(record, zone),
         ...(record.planned && record.plannedFrom !== undefined && record.plannedTo !== undefined
           ? { planned: { ...record.planned, startAt: instant(record.plannedFrom), endAt: instant(record.plannedTo), afterDue: afterDue(record) } } : {}),
         busy: record.busy, starred: Boolean(record.starred), ...(record.repeat ? { repeat: { rule: record.repeat.rule } } : {}), ...(record.series ? { series: record.series } : {}),
+        ...(follower && { following: true }),
         ...(record.parent ? { parent: record.parent } : {}), position: record.position,
         steps: { total: own.length, done: own.filter((step) => step.state === "done").length },
         related: record.related.map((id) => personView(id, known)), membersCanEdit: record.membersCanEdit,
@@ -418,7 +469,10 @@ export function todoService(options: {
         ...(record.meetingProposal?.acceptedInMeeting && { acceptedInMeeting: true }),
         ...(latestRules.size > 0 && record.owner === context.actor.id && { ruleChanges: [...latestRules.values()].map(change => ({ rule: change.rule, agent: change.agent, at: instant(change.at),
           canUndo: record.state === "open" && !(change.rule === "organizedMeeting" && record.agentWork) })) }),
-        ...(options.agentWork && await options.agentWork.view(context, record)),
+        ...(agentView && await agentView(record)),
+        ...(detail && { scheduleChanges: record.scheduleChanges ?? [{
+          by: record.createdBy.id, name: record.createdBy.name, at: instant(record.createdAt), fields: ["created"],
+        }] }),
         createdBy: record.createdBy, createdAt: instant(record.createdAt), updatedAt: instant(record.updatedAt),
         ...(record.completedAt !== undefined ? { completedAt: instant(record.completedAt) } : {}), ...(record.completedBy ? { completedBy: record.completedBy } : {}),
         version: record.version, access: level,
@@ -427,7 +481,7 @@ export function todoService(options: {
     return shown;
   }
   const one = async (context: ExecutionContext, record: TodoRecord, level: TodoAccess, zone?: TimeZoneId) =>
-    (await views(context, [{ record, level }], zone ?? context.localization?.timeZone ?? "UTC"))[0];
+    (await views(context, [{ record, level }], zone ?? context.localization?.timeZone ?? "UTC", undefined, true))[0];
 
   /* ---- Changes. ---- */
   const publish = (context: ExecutionContext, type: string, record: TodoRecord, data: object = {}) =>
@@ -586,16 +640,20 @@ export function todoService(options: {
         delete moved.agentWork;
         delete moved.ruleChanges;
         delete moved.heldRules;
+        track(context, moved, ["skipped"], current);
         await store.putTodo(moved);
         await publish(context, todoEvents.completed.type, moved, { skipped: true });
         return { item: moved };
       }
       const done: TodoRecord = { ...current, state: "done", completedAt: stamp, completedBy: context.actor.id, version: current.version + 1, updatedAt: stamp };
+      track(context, done, ["done"], current);
       await store.putTodo(done);
       if (input.steps === "complete") {
         for (const step of (await store.steps(context.workspace, current.id)).filter(step => step.state === "open")) {
           requireAccepted(context, step);
-          await store.putTodo({ ...step, state: "done", completedAt: stamp, completedBy: context.actor.id, version: step.version + 1, updatedAt: stamp });
+          const completed: TodoRecord = { ...step, state: "done", completedAt: stamp, completedBy: context.actor.id, version: step.version + 1, updatedAt: stamp };
+          track(context, completed, ["done"], step);
+          await store.putTodo(completed);
         }
       }
       let made: TodoRecord | undefined;
@@ -607,9 +665,11 @@ export function todoService(options: {
         };
         delete made.completedAt;
         delete made.completedBy;
+        delete made.followers;
         delete made.agentWork;
         delete made.ruleChanges;
         delete made.heldRules;
+        track(context, made, ["created"]);
         await store.putTodo(made);
         // Its steps come along open, as titles to do again.
         let position = 0;
@@ -654,7 +714,10 @@ export function todoService(options: {
     const repeat = input.repeat ? checkedRule(input.repeat) : undefined;
     if (repeat && !due) invalid("A repeating to-do needs a due date: its repetition is counted from it.");
     const planned = input.planned ? plannedOf(input.planned, context) : undefined;
-    const itemOwner = spaceIdOfTodoList(list.id) ? context.actor.id : list.owner;
+    const project = scheduleProjectId(list.id) ? await options.projects?.()?.get(context, list.id) : undefined;
+    if (input.projectAssignee && (!project || !project.members.includes(input.projectAssignee))) invalid("Choose a project member.");
+    if (project && (input.proposed || input.related?.length || input.repeat)) invalid("Shared project tasks follow project membership and cannot be proposals or repeat.");
+    const itemOwner = project ? input.projectAssignee ?? parent?.owner ?? context.actor.id : spaceIdOfTodoList(list.id) ? context.actor.id : list.owner;
     const related = (await members(context.workspace, input.related ?? [])).filter((id) => id !== itemOwner);
     const source = input.source ? await checkedSource(context, input.source) : undefined;
     const pending = Boolean(input.proposed) && !parent;
@@ -663,12 +726,14 @@ export function todoService(options: {
       await keptList(store, list);
       const record: TodoRecord = {
         id: randomUUID(), workspace: context.workspace, list: list.id, owner: itemOwner, title, ...(input.notes?.trim() ? { notes: input.notes.trim() } : {}),
-        state: pending ? "pending" : "open", ...(due ? { due } : {}), ...(planned ?? {}), busy: input.busy ?? true, starred: Boolean(input.starred),
+        state: pending ? "pending" : "open", ...(due ? { due } : {}), ...(planned ?? {}), busy: input.busy ?? !project, starred: Boolean(input.starred),
         ...(repeat && due ? { repeat: { rule: repeat, start: dueKey(due) } } : {}), ...(parent ? { parent: parent.id } : {}),
         position: await positionIn(store, { workspace: context.workspace, list: list.id, owner: itemOwner, ...(parent ? { parent: parent.id } : {}) }),
         related, membersCanEdit: false, ...(source ? { source } : {}), createdBy: creatorOf(context), version: 1, createdAt: stamp, updatedAt: stamp,
       };
+      track(context, record, ["created"]);
       await store.putTodo(record);
+      if (project && !parent) await options.projects?.()?.link(context, list.id, "todos.item", record.id);
       await publish(context, todoEvents.created.type, record, { state: record.state, ...(parent ? { parent: parent.id } : {}), by: record.createdBy.kind });
       await mentioned(context, record, related);
       return record;
@@ -704,6 +769,7 @@ export function todoService(options: {
     if (input.repeat !== undefined) {
       if (input.repeat === null) removed.push("repeat");
       else {
+        if (scheduleProjectId(record.list)) invalid("Shared project tasks cannot repeat.");
         if (record.parent) invalid("A step does not repeat; its parent may.");
         const due = changes.due ?? (removed.includes("due") ? undefined : record.due);
         if (!due) invalid("A repeating to-do needs a due date: its repetition is counted from it.");
@@ -736,6 +802,7 @@ export function todoService(options: {
     if (input.list !== undefined && input.list !== record.list) {
       if (record.parent) invalid("A step is in its parent's list: move its parent, or make it a to-do of its own first.");
       const { list } = await requireList(context, input.list, "write");
+      if (scheduleProjectId(list.id)) invalid("Link a personal task to a project without changing its access.");
       if (list.owner !== record.owner) invalid("A to-do moves between its owner's lists. To give it to someone, assign it with todos.item.assign.", { hintCapabilities: ["todos.item.assign"] });
       changes.list = list.id;
       moveSteps = list.id;
@@ -747,6 +814,7 @@ export function todoService(options: {
         if (record.parent) { removed.push("parent"); fields.push("parent"); }
       } else if (input.parent !== record.parent) {
         const parent = await checkedParent(context, input.parent, record);
+        if (scheduleProjectId(parent.list)) invalid("A personal task cannot move to a project list.");
         if (parent.owner !== record.owner) invalid("A to-do becomes a step of another of its owner's to-dos.");
         changes.parent = parent.id;
         changes.list = parent.list;
@@ -759,12 +827,18 @@ export function todoService(options: {
       if (!current || current.version !== record.version) throw new WorkspaceError("conflict", "This to-do changed meanwhile. Read it again and make the change from there.");
       const next = { ...current, ...changes, version: current.version + 1, updatedAt: stamp } as TodoRecord;
       for (const field of removed) delete next[field];
+      if (changes.list || changes.parent) delete next.followers;
       if (fields.includes("parent")) next.position = await positionIn(store, next);
       if (moveSteps) {
         if (target) await keptList(store, target);
         next.position = await positionIn(store, next);
-        for (const step of await store.steps(context.workspace, current.id)) await store.putTodo({ ...step, list: moveSteps, version: step.version + 1, updatedAt: stamp });
+        for (const step of await store.steps(context.workspace, current.id)) {
+          const moved = { ...step, list: moveSteps, version: step.version + 1, updatedAt: stamp };
+          track(context, moved, ["list"], step);
+          await store.putTodo(moved);
+        }
       }
+      track(context, next, fields, current);
       await store.putTodo(next);
       await publish(context, todoEvents.changed.type, next, { fields });
       await mentioned(context, next, added);
@@ -789,6 +863,7 @@ export function todoService(options: {
       next.ruleChanges = current.ruleChanges?.filter(change => change.rule !== "weeklyPlan");
       if (remove && current.ruleChanges?.some(change => change.rule === "weeklyPlan")) next.heldRules = [...new Set([...(current.heldRules ?? []), "weeklyPlan" as const])];
       if (remove) { delete next.planned; delete next.plannedFrom; delete next.plannedTo; }
+      track(context, next, ["planned"], current);
       await store.putTodo(next);
       await publish(context, remove ? todoEvents.unscheduled.type : todoEvents.scheduled.type, next);
       return next;
@@ -796,7 +871,15 @@ export function todoService(options: {
     return one(context, saved, level);
   }
 
-  async function confirm(context: ExecutionContext, input: { item: string; title?: string; due?: string | null; dueTimeZone?: TimeZoneId; list?: string; expectedVersion?: number }) {
+  async function cardFor(context: ExecutionContext, record: TodoRecord, message?: string) {
+    if (!message || record.source) return undefined;
+    const conversation = spaceIdOfTodoList(record.list);
+    const card = conversation && await options.taskCard?.(context, conversation, message, record.id);
+    if (!card) throw notFound();
+    return card;
+  }
+
+  async function confirm(context: ExecutionContext, input: ConfirmInput) {
     const record = await repository.todo(context.workspace, input.item);
     if (!record || record.state !== "pending") {
       if (record && (await levelOf(context, record))) throw new WorkspaceError("conflict", "This to-do is not pending: it was confirmed or declined already.");
@@ -822,6 +905,8 @@ export function todoService(options: {
     const title = input.title?.trim();
     if (input.title !== undefined && !title) invalid("A to-do needs a title.");
     const due = input.due ? dueOf(input.due, input.dueTimeZone, context) : undefined;
+    const card = await cardFor(context, record, input.message);
+    const space = spaceIdOfTodoList(record.list);
     const stamp = now();
     const saved = await repository.atomically(async (store) => {
       const current = await store.todo(context.workspace, record.id);
@@ -833,16 +918,21 @@ export function todoService(options: {
         version: current.version + 1, updatedAt: stamp,
       };
       if (input.due === null) delete next.due;
+      if (space && card) next.source = { type: "chat.conversation", id: space, anchor: { kind: "message", ...card } };
       if (next.meetingProposal) next.meetingProposal = { ...next.meetingProposal, confirmed: true };
       delete next.assignedTo;
+      if (next.followers) next.followers = next.followers.filter(entry => entry.person !== owner);
       if (list.id !== current.list) {
+        delete next.followers;
         next.position = await positionIn(store, next);
         for (const step of await store.steps(context.workspace, current.id)) {
           const nextStep = { ...step, list: list.id, owner, version: step.version + 1, updatedAt: stamp };
           if (owner !== step.owner) { delete nextStep.agentWork; delete nextStep.ruleChanges; delete nextStep.heldRules; }
+          track(context, nextStep, ["list"], step);
           await store.putTodo(nextStep);
         }
       }
+      track(context, next, ["confirmed"], current);
       await store.putTodo(next);
       await publish(context, todoEvents.confirmed.type, next);
       return next;
@@ -870,8 +960,9 @@ export function todoService(options: {
       const current = await store.todo(context.workspace, record.id);
       if (!current || current.version !== record.version) throw new WorkspaceError("conflict", "This to-do changed meanwhile. Read it again.");
       const giveBack = record.assignedTo && (!record.meetingProposal || record.meetingProposal.confirmed);
-      const next: TodoRecord = { ...record, state: giveBack ? "open" : "dismissed", version: record.version + 1, updatedAt: stamp };
+      const next: TodoRecord = { ...current, state: giveBack ? "open" : "dismissed", version: record.version + 1, updatedAt: stamp };
       delete next.assignedTo;
+      track(context, next, ["dismissed"], current);
       await store.putTodo(next);
       await publish(context, todoEvents.dismissed.type, next);
       return next;
@@ -889,10 +980,11 @@ export function todoService(options: {
     const saved = await repository.atomically(async (store) => {
       const current = await store.todo(context.workspace, record.id);
       if (!current || current.version !== record.version) throw new WorkspaceError("conflict", "This to-do changed meanwhile. Read it again.");
-      const next: TodoRecord = { ...record, state: "pending", assignedTo: input.to, assignedBy: context.actor.id, related: record.related.filter((id) => id !== input.to), version: record.version + 1, updatedAt: stamp };
+      const next: TodoRecord = { ...current, state: "pending", assignedTo: input.to, assignedBy: context.actor.id, related: record.related.filter((id) => id !== input.to), version: record.version + 1, updatedAt: stamp };
       delete next.agentWork;
       delete next.ruleChanges;
       delete next.heldRules;
+      track(context, next, ["assigned"], current);
       await store.putTodo(next);
       await publish(context, todoEvents.assigned.type, next, { to: input.to });
       if (notifications) {
@@ -907,8 +999,60 @@ export function todoService(options: {
     return one(context, saved, level);
   }
 
-  async function itemList(context: ExecutionContext, input: { list?: string; view?: ListView; starred?: boolean; from?: Instant; to?: Instant; timeZone?: TimeZoneId }) {
+  async function follow(context: ExecutionContext, input: FollowInput) {
+    const { record, level } = await reach(context, input.item);
+    const me = context.actor.id;
+    if (context.actor.kind !== "person" || context.role === "guest") throw new WorkspaceError("forbidden", "Only members can follow space tasks.");
+    const conversation = spaceIdOfTodoList(record.list);
+    if (!conversation || record.parent || record.owner === me) invalid("Follow another member's space task.");
+    // A former member can still read a related task and must be able to remove their own shortcut.
+    if (input.following) await requireList(context, record.list, "read");
+    const card = input.following ? await cardFor(context, record, input.message) : undefined;
+    const saved = await repository.atomically(async store => {
+      const current = await store.todo(context.workspace, record.id);
+      if (!current || current.list !== record.list || current.parent || current.owner !== record.owner ||
+        (current.state !== "open" && current.state !== "done")) throw notFound();
+      const followers = current.followers ?? [];
+      if (followers.some(entry => entry.person === me) === input.following) return current;
+      // This is the reader's preference. Leave the task's version and modification time alone.
+      const next = { ...current,
+        followers: input.following ? [...followers, { person: me, ...(card && { card }) }] : followers.filter(entry => entry.person !== me) };
+      await store.putTodo(next);
+      await publish(context, todoEvents.following.type, next, { following: input.following });
+      return next;
+    });
+    return one(context, saved, level);
+  }
+
+  // An explicit selection is a batch of individual reads. Count steps from the same
+  // snapshot, but never include a step just because its parent was requested.
+  async function selectedItems(context: ExecutionContext, ids: string[], zone: TimeZoneId) {
+    const wanted = new Set(ids);
+    const rows = await repository.itemsAndSteps(context.workspace, [...wanted]);
+    const lists = new Map<string, { list: TodoListRecord; level?: ListAccess }>();
+    const selected: { record: TodoRecord; level: TodoAccess }[] = [];
+    for (const record of rows) {
+      if (!wanted.has(record.id) || !visibleState(context, record)) continue;
+      // A step inherits access from its current parent, never a cached list.
+      if (!record.parent && (record.owner !== context.actor.id || scheduleProjectId(record.list)) && !lists.has(record.list)) {
+        const list = await listRecord(context.workspace, record.list);
+        if (list) lists.set(record.list, { list, level: await listLevel(context, list) });
+      }
+      const level = await levelOf(context, record, record.parent ? undefined : lists.get(record.list));
+      if (!level) continue;
+      if (context.actor.agent && authorization &&
+        !await authorization.check(context, ref(context.workspace, TODO, record.id), "read").catch(() => undefined)) continue;
+      selected.push({ record, level });
+    }
+    return { timeZone: zone, items: await views(context, selected, zone, rows) };
+  }
+
+  async function itemList(context: ExecutionContext, input: { ids?: string[]; list?: string; view?: ListView; starred?: boolean; from?: Instant; to?: Instant; timeZone?: TimeZoneId }) {
     const zone = zoneOf(input.timeZone, context);
+    if (input.ids) {
+      if (Object.keys(input).some(key => key !== "ids" && key !== "timeZone")) invalid("Select ids with timeZone only.");
+      return selectedItems(context, input.ids, zone);
+    }
     const me = context.actor.id;
     if ((input.from === undefined) !== (input.to === undefined)) invalid("Give from and to together.");
     const range = input.from !== undefined ? { from: epochMilliseconds(input.from), to: epochMilliseconds(input.to!) } : undefined;
@@ -930,9 +1074,15 @@ export function todoService(options: {
       const [owned, lists, involving] = await Promise.all([
         repository.owned(context.workspace, me), sharedLists(context), repository.involving(context.workspace, me),
       ]);
-      await add(owned, "manage");
+      await add(owned.filter(item => !scheduleProjectId(item.list)), "manage");
       const shared = lists.map((entry) => entry.list.id);
-      if (shared.length) await add(await repository.inLists(context.workspace, shared));
+      if (shared.length) {
+        const levels = new Map(lists.map(({ list, level }) => [list.id, level]));
+        for (const item of await repository.inLists(context.workspace, shared)) {
+          if (scheduleProjectId(item.list)) found.set(item.id, { record: item, level: levels.get(item.list) === "write" ? "edit" : "read" });
+          else await add([item]);
+        }
+      }
       await add(involving);
       for (const record of involving) await add(await repository.steps(context.workspace, record.id));
     }
@@ -1048,7 +1198,7 @@ export function todoService(options: {
       await events.publish(context, todoEvents.listShared.type, { list: list.id, subject: input.subject }, { subject: list.id });
       return own ? { list: list.id, entries: [] } : accessList(context, list);
     }),
-    capability<{ list?: string; view?: ListView; starred?: boolean; from?: Instant; to?: Instant; timeZone?: TimeZoneId }>(ops.listItems, (input, context) => itemList(context, input)),
+    capability<{ ids?: string[]; list?: string; view?: ListView; starred?: boolean; from?: Instant; to?: Instant; timeZone?: TimeZoneId }>(ops.listItems, (input, context) => itemList(context, input)),
     capability<{ item: string; timeZone?: TimeZoneId }>(ops.getItem, async (input, context) => {
       const { record, level } = await reach(context, input.item);
       return one(context, record, level, input.timeZone ? zoneOf(input.timeZone, context) : undefined);
@@ -1058,6 +1208,7 @@ export function todoService(options: {
       if (!options.agentWork) throw new WorkspaceError("not_configured", "Your personal agent is unavailable.");
       return one(context, await options.agentWork.decide(context, input), "manage");
     }))),
+    capability<FollowInput>(ops.followItem, (input, context) => follow(context, input)),
     capability<ItemInput & { item: string }>(ops.updateItem, (input, context) => update(context, input)),
     capability<{ item: string; start: string; end: string; timeZone?: TimeZoneId; expectedVersion?: number }>(ops.scheduleItem, (input, context) => plan(context, input, false)),
     capability<{ item: string }>(ops.unscheduleItem, (input, context) => plan(context, input, true)),
@@ -1069,9 +1220,12 @@ export function todoService(options: {
       }
       if (record.state !== "done") return one(context, record, level);
       const saved = await repository.atomically(async (store) => {
-        const next: TodoRecord = { ...record, state: "open", version: record.version + 1, updatedAt: now() };
+        const current = await store.todo(context.workspace, record.id);
+        if (!current || current.version !== record.version) throw new WorkspaceError("conflict", "This to-do changed meanwhile. Read it again.");
+        const next: TodoRecord = { ...current, state: "open", version: current.version + 1, updatedAt: now() };
         delete next.completedAt;
         delete next.completedBy;
+        track(context, next, ["reopened"], record);
         await store.putTodo(next);
         await publish(context, todoEvents.reopened.type, next);
         await tell(store, context, next, "reopened");
@@ -1080,13 +1234,20 @@ export function todoService(options: {
       await remindLater(context, record, saved);
       return one(context, saved, level);
     }),
-    capability<{ item: string; title?: string; due?: string | null; dueTimeZone?: TimeZoneId; list?: string }>(ops.confirmItem, (input, context) => confirm(context, input)),
+    capability<ConfirmInput>(ops.confirmItem, (input, context) => confirm(context, input)),
     capability<{ item: string }>(ops.dismissItem, (input, context) => dismiss(context, input)),
     capability<{ item: string; to: string }>(ops.assignItem, (input, context) => assign(context, input)),
     capability<{ item: string }>(ops.deleteItem, async (input, context) => {
-      const { record } = await reach(context, input.item, "manage");
+      const { record, level } = await reach(context, input.item, "edit");
+      if (level !== "manage") {
+        const project = scheduleProjectId(record.list) && await options.projects?.()?.get(context, record.list);
+        if (!project || project.access !== "write" || (record.createdBy.id !== context.actor.id && project.owner !== context.actor.id)) {
+          throw new WorkspaceError("forbidden", "Only the task manager, or its creator or owner in an editable project, can delete this task.");
+        }
+      }
       await repository.atomically(async (store) => {
         await store.removeTodo(context.workspace, record.id);
+        if (scheduleProjectId(record.list)) await options.projects?.()?.unlink(context, record.list, "todos.item", record.id);
         // About the list, so those who read it hear of it: the to-do itself is gone.
         await events.publish(context, todoEvents.deleted.type, { item: record.id, list: record.list }, { subject: record.list });
         await unmentioned(context, record, record.related);
@@ -1314,7 +1475,7 @@ export function todoService(options: {
       // Only ordinary lists have this placement. Steps inherit their parent's
       // rules and space boards have a conversation boundary. Use reach for both.
       const ordinary = rows.filter((entry): entry is { item: TodoRecord; list: TodoListRecord } =>
-        !!entry.list && !entry.item.parent && !spaceIdOfTodoList(entry.list.id));
+        !!entry.list && !entry.item.parent && !spaceIdOfTodoList(entry.list.id) && !scheduleProjectId(entry.list.id));
       if (!ordinary.length) return checked;
       const placements = new Map(ordinary.map(({ list }) => [list.id, { owner: list.owner, parents: [] }]));
       const access = await authorization.reach(context, LIST, placements);
@@ -1454,6 +1615,13 @@ export function todoService(options: {
           details: {
             state: record.state,
             listId: record.list,
+            ...(spaceIdOfTodoList(record.list) && !record.parent && {
+              version: record.version,
+              following: record.followers?.some(entry => entry.person === context.actor.id) ?? false,
+              canFollow: context.role !== "guest" && record.owner !== context.actor.id && (record.state === "open" || record.state === "done"),
+              canConfirm: record.state === "pending" && record.assignedTo === context.actor.id,
+              ...(record.assignedTo && { assignedTo: record.assignedTo }),
+            }),
             starred: record.starred,
             ...(record.due ? { due: record.due } : {}),
             ...(record.planned ? { planned: record.planned } : {}),

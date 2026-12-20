@@ -5,6 +5,30 @@ import { resetPreferences } from "./support/localization";
 // The editors in the editor shell: what a person does in a file, and what the shell does around it.
 test.beforeEach(startEmpty);
 
+test("a slow spreadsheet opens with a bar at the canvas edge without moving the canvas", async ({ page }) => {
+  await page.goto("/#/sheet");
+  const resume = Promise.withResolvers<void>();
+  await page.route("**/sheet-*.js", async route => {
+    await resume.promise;
+    await route.continue();
+  });
+  const bar = page.getByRole("progressbar", { name: "Opening spreadsheet…" });
+  try {
+    await page.getByRole("button", { name: /Blank spreadsheet/ }).click();
+    await expect(bar).toBeVisible();
+    await expect(bar).toBeEmpty();
+    await expect(page.getByRole("progressbar", { name: "Loading page…" })).toBeHidden();
+    const canvas = await page.locator(".univer-host").boundingBox();
+    expect(await bar.boundingBox()).toEqual({ ...canvas, height: 3 });
+    await expect(bar).toHaveCSS("animation-delay", "0.18s");
+    await page.evaluate(() => { document.documentElement.dir = "rtl"; });
+    await expect(bar).toHaveCSS("transform", "matrix(-1, 0, 0, 1, 0, 0)");
+    await page.evaluate(() => { document.documentElement.dir = "ltr"; });
+  } finally { resume.resolve(); }
+  await saved(page, 30_000);
+  await expect(bar).toBeHidden();
+});
+
 test("Office Help explains phone feature availability for the current file", async ({ page }, info) => {
   await openProduct(page, "Sheets");
   await page.getByRole("button", { name: /^Sales targets/ }).click();
@@ -127,7 +151,11 @@ test("sorts, filters and charts a spreadsheet through the application menus", as
   await page.keyboard.press("Shift+ArrowDown");
   await page.keyboard.press("Shift+ArrowDown");
   await menu(page, "Data", "Sort range", "Sort range A to Z");
-  await menu(page, "Insert", "Chart", "Column chart");
+  await menu(page, "Insert", "Chart");
+  const chartDialog = page.getByRole("dialog", { name: "Insert chart" });
+  await expect(chartDialog).toBeVisible();
+  await chartDialog.getByRole("button", { name: "Insert", exact: true }).click();
+  await expect(chartDialog).toHaveCount(0);
   await menu(page, "Data", "Create a filter");
   await expect(page.getByRole("alert")).toHaveCount(0);
   const exported = await downloadSnapshot(page);
@@ -562,4 +590,255 @@ test("Docs menus support rename focus, table grid, shape gallery, page elements,
   await expect(proofPanel.getByTestId("proofread-counter")).toHaveText("1 of 1");
   await proofPanel.getByRole("button", { name: "Close", exact: true }).click();
   await expect(proofPanel).toHaveCount(0);
+});
+
+test("Slides supports 4 playback modes, selection-aware spacing and formatting, toolbar Image menu, Background panel, Arrange distinction, rename and whole-Office Select All protection", async ({ page }) => {
+  await openProduct(page, "Slides");
+  await page.getByRole("button", { name: /^Monthly business review/ }).click();
+  await saved(page);
+
+  // 1a. Mod+A before focusing canvas must never highlight editor header/menu/toolbar DOM.
+  await page.keyboard.press("ControlOrMeta+a");
+  expect(await page.evaluate(() => window.getSelection()?.toString() ?? "")).toBe("");
+
+  // 2. Slideshow split button opens all 4 SDK playback modes; primary button and Play from beginning start presentation.
+  await page.getByRole("button", { name: "Slideshow: more options", exact: true }).click();
+  await expect(page.getByRole("menu", { name: "Slideshow" }).getByRole("menuitem")).toHaveText([
+    "Play from beginning",
+    "Play from current slide",
+    "Dual-screen from beginning",
+    "Dual-screen from current slide",
+  ]);
+  await page.getByRole("menuitem", { name: "Play from beginning", exact: true }).click();
+  const exit = page.getByText("Exit", { exact: true });
+  await expect(exit).toBeVisible();
+  await exit.click();
+  await expect(exit).toHaveCount(0);
+
+  // View menu exposes the 4-mode Slideshow submenu, enabled Presenter view, and disabled Watermark (3).
+  await menu(page, "View");
+  await expect(page.getByRole("menuitem", { name: "Presenter view", exact: true })).not.toHaveAttribute("aria-disabled", "true");
+  await expect(page.getByRole("menuitem", { name: "Watermark", exact: true })).toHaveAttribute("aria-disabled", "true");
+  await page.getByRole("menuitem", { name: "Slideshow", exact: true }).hover();
+  await expect(page.locator(".ow-menu.nested .ow-menu-item .ow-menu-label")).toHaveText([
+    "Play from beginning",
+    "Play from current slide",
+    "Dual-screen from beginning",
+    "Dual-screen from current slide",
+  ]);
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+
+  // 2b. Dual-screen audience URL (?playMode=1) hides editor header and toolbar chrome.
+  const audiencePage = await page.context().newPage();
+  const audienceUrl = new URL(page.url());
+  audienceUrl.searchParams.set("playMode", "1");
+  await audiencePage.goto(audienceUrl.toString());
+  await expect(audiencePage.locator(".univer-host")).toBeVisible();
+  await expect(audiencePage.locator(".editor-header")).toBeHidden();
+  await expect(audiencePage.locator(".ow-toolbar-bar")).toHaveCount(0);
+  await audiencePage.close();
+
+  // 4. Toolbar Image button opens upload + Drive menu matching Insert > Image.
+  await page.getByRole("button", { name: "Image", exact: true }).click();
+  await expect(page.getByRole("menu", { name: "Image" }).getByRole("menuitem")).toHaveText([
+    "Upload from computer",
+    "Image from Drive",
+  ]);
+  await page.keyboard.press("Escape");
+
+  // 6. File > Rename focuses and selects the full presentation title.
+  await menu(page, "File", "Rename");
+  const nameInput = page.getByRole("textbox", { name: "File name", exact: true });
+  await expect(nameInput).toBeFocused();
+  await page.keyboard.type("Quarterly Deck");
+  await page.keyboard.press("Enter");
+  await expect(nameInput).toHaveValue("Quarterly Deck");
+
+  // 9 & 10. Start a fresh blank slide: Theme is removed from toolbar and disabled in Slide menu; Background opens the panel;
+  // selection-dependent formatting and Arrange items stay disabled until objects are selected.
+  await page.getByRole("button", { name: "New slide", exact: true }).click();
+  await expect(page.getByRole("combobox", { name: "Theme", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Theme", exact: true })).toHaveCount(0);
+  await menu(page, "Slide");
+  await expect(page.getByRole("menuitem", { name: "Change theme", exact: true })).toHaveAttribute("aria-disabled", "true");
+  await page.keyboard.press("Escape");
+
+  await expect(page.getByRole("button", { name: "Bold", exact: true })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Line & paragraph spacing", exact: true })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Insert link", exact: true })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Background", exact: true })).toBeEnabled();
+  await page.getByRole("button", { name: "Background", exact: true }).click();
+  await expect(page.locator('[data-u-comp="sidebar"]')).toBeVisible();
+  await page.locator('[data-u-comp="sidebar"] button').first().click();
+
+  await menu(page, "Format");
+  await expect(page.getByRole("menuitem", { name: "Text", exact: true })).toHaveAttribute("aria-disabled", "true");
+  await expect(page.getByRole("menuitem", { name: "Line & paragraph spacing", exact: true })).toHaveAttribute("aria-disabled", "true");
+  await expect(page.getByRole("menuitem", { name: "Format options", exact: true })).toHaveAttribute("aria-disabled", "true");
+  await page.keyboard.press("Escape");
+
+  // 5 & 8. Insert 1 text box and select it: text controls + Line & paragraph spacing + Center on page activate,
+  // while Distribute stays disabled (< 3 objects) and Align / Distribute / Center on page use distinct icons.
+  await page.getByRole("button", { name: "Text box", exact: true }).click();
+  await page.keyboard.press("ControlOrMeta+a");
+  expect(await page.evaluate(() => window.getSelection()?.toString() ?? "")).toBe("");
+
+  await expect(page.getByRole("button", { name: "Bold", exact: true })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Line & paragraph spacing", exact: true })).toBeEnabled();
+  await page.getByRole("button", { name: "Line & paragraph spacing", exact: true }).click();
+  await page.getByRole("menuitemcheckbox", { name: "Double", exact: true }).click();
+  await page.getByRole("button", { name: "Line & paragraph spacing", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Add space before paragraph", exact: true }).click();
+
+  const spaced = await downloadSnapshot(page);
+  const lastSlide = spaced.data.slides[spaced.data.slideOrder.at(-1)];
+  const paragraphs = Object.values(lastSlide.elements as Record<string, { shapeData?: { shapeText?: { dataModel?: { doc?: { body?: { paragraphs?: { paragraphStyle?: { lineSpacing?: number; spaceAbove?: { v?: number } } }[] } } } } } }>)
+    .flatMap((el) => el.shapeData?.shapeText?.dataModel?.doc?.body?.paragraphs ?? []);
+  expect(paragraphs.some((p) => p.paragraphStyle?.lineSpacing === 2 && p.paragraphStyle?.spaceAbove?.v === 10)).toBe(true);
+
+  await menu(page, "Arrange");
+  const alignItem = page.getByRole("menuitem", { name: "Align", exact: true });
+  const distributeItem = page.getByRole("menuitem", { name: "Distribute", exact: true });
+  const centerItem = page.getByRole("menuitem", { name: "Center on page", exact: true });
+  await expect(alignItem).not.toHaveAttribute("aria-disabled", "true");
+  await expect(centerItem).not.toHaveAttribute("aria-disabled", "true");
+  await expect(distributeItem).toHaveAttribute("aria-disabled", "true");
+  const iconPaths = await Promise.all([alignItem, distributeItem, centerItem].map((item) => item.locator("svg path").first().getAttribute("d")));
+  expect(new Set(iconPaths).size).toBe(3);
+  await page.keyboard.press("Escape");
+
+  // With 3 objects selected via Mod+A, Distribute activates while chrome DOM stays unselected.
+  await page.getByRole("button", { name: "Shape", exact: true }).click();
+  await page.getByRole("button", { name: "Shape", exact: true }).click();
+  await page.keyboard.press("ControlOrMeta+a");
+  expect(await page.evaluate(() => window.getSelection()?.toString() ?? "")).toBe("");
+  await menu(page, "Arrange");
+  await expect(page.getByRole("menuitem", { name: "Distribute", exact: true })).not.toHaveAttribute("aria-disabled", "true");
+  await page.keyboard.press("Escape");
+
+  // 1b. Whole-Office Mod+A protection also holds in Docs and Sheets before canvas focus.
+  await openProduct(page, "Docs");
+  await page.getByRole("button", { name: /Blank document/ }).click();
+  await saved(page);
+  await page.keyboard.press("ControlOrMeta+a");
+  expect(await page.evaluate(() => window.getSelection()?.toString() ?? "")).toBe("");
+
+  await openProduct(page, "Sheets");
+  await page.getByRole("button", { name: /Blank spreadsheet/ }).click();
+  await saved(page);
+  await page.keyboard.press("ControlOrMeta+a");
+  expect(await page.evaluate(() => window.getSelection()?.toString() ?? "")).toBe("");
+});
+
+test("Smart Tables: scoped File > New + template picker, comments toggle/history handoff, immediate watermark repaint, no retired evidence item, and zh-CN parity", async ({ page }) => {
+  test.setTimeout(180_000);
+  await openProduct(page, "Smart Tables");
+  await page.getByText("Product catalog").first().click();
+  await saved(page, 60_000);
+
+  // 1. File > New is scoped strictly to 3 Google-aligned entries (not all 9 workspace kinds), with icons.
+  await menu(page, "File");
+  await page.getByRole("menuitem", { name: "New", exact: true }).hover();
+  await expect(page.locator(".ow-menu.nested .ow-menu-item .ow-menu-label")).toHaveText([
+    "Smart table", "Help me create", "From a template",
+  ]);
+  await expect(page.locator(".ow-menu.nested .ow-menu-item .ow-menu-mark svg")).toHaveCount(3);
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+
+  // 2. Tools menu omits the retired "Use record as evidence…" entry and keeps Accessibility disabled.
+  await menu(page, "Tools");
+  await expect(page.locator(".ow-menu:not(.nested) .ow-menu-label")).toHaveText([
+    "Create form from table", "Notification settings", "Accessibility",
+  ]);
+  await expect(page.getByRole("menuitem", { name: "Accessibility", exact: true })).toHaveAttribute("aria-disabled", "true");
+  await page.keyboard.press("Escape");
+
+  // 3. Mod+A outside inputs must not select shell header/menu DOM text.
+  await page.getByText("Still life", { exact: true }).first().click();
+  await page.keyboard.press("ControlOrMeta+a");
+  expect(await page.evaluate(() => window.getSelection()?.toString() ?? "")).toBe("");
+
+  // 4. Watermark applies and clears immediately on the active Base canvas without switching views.
+  const baseCanvas = page.locator(".univer-host canvas:visible").first();
+  await expect(baseCanvas).toBeVisible();
+  const sampleCanvas = () => baseCanvas.evaluate((el: HTMLCanvasElement) => el.toDataURL());
+  const beforeDraft = await sampleCanvas();
+  await menu(page, "View");
+  await page.getByRole("menuitem", { name: "Watermark", exact: true }).hover();
+  await expect(page.locator(".ow-menu.nested .ow-menu-item .ow-menu-mark svg")).toHaveCount(5);
+  await page.locator(".ow-menu.nested .ow-menu-label").getByText("Draft", { exact: true }).click();
+  await expect.poll(sampleCanvas, { timeout: 10_000 }).not.toBe(beforeDraft);
+
+  // Switch to Grid view ("All records") and confirm clearing Watermark repaints immediately there too.
+  await page.getByText("All records", { exact: true }).first().click();
+  await page.waitForTimeout(500);
+  const gridWithDraft = await sampleCanvas();
+  await menu(page, "View", "Watermark", "No watermark");
+  await expect.poll(sampleCanvas, { timeout: 10_000 }).not.toBe(gridWithDraft);
+
+  // 5. Comments: View > Comments toggles open and closed, closes Version history before opening, and record comments persist.
+  const sidebar = page.locator('[data-u-comp="sidebar"]');
+  await menu(page, "View", "Comments");
+  await expect(sidebar).toBeVisible({ timeout: 10_000 });
+  await expect(sidebar).toContainText("Comments");
+  await menu(page, "View", "Comments");
+  await expect(sidebar).toBeHidden({ timeout: 10_000 });
+
+  // Open Version history, then invoke View > Comments: Version history overlay must close so panels never stack.
+  await menu(page, "File", "Version history");
+  const historyBack = page.getByRole("button", { name: "Back", exact: true }).first();
+  await expect(historyBack).toBeVisible({ timeout: 20_000 });
+  await menu(page, "View", "Comments");
+  await expect(historyBack).toBeHidden({ timeout: 10_000 });
+  await expect(sidebar).toBeVisible({ timeout: 10_000 });
+  await menu(page, "View", "Comments");
+  await expect(sidebar).toBeHidden({ timeout: 10_000 });
+
+  // Add a real comment on the first record via Grid context menu and verify it renders in the Comments panel.
+  const box = await baseCanvas.boundingBox();
+  expect(box).not.toBeNull();
+  await page.mouse.click(box!.x + 120, box!.y + 60, { button: "right" });
+  await page.getByText("Add comment", { exact: true }).click();
+  await expect(sidebar).toBeVisible({ timeout: 10_000 });
+  await sidebar.locator("canvas").first().click();
+  await page.keyboard.type("Verify Base record comment");
+  await sidebar.getByRole("button", { name: "Comment", exact: true }).last().click();
+  await expect(sidebar).toContainText("Verify Base record comment", { timeout: 15_000 });
+  await menu(page, "View", "Comments");
+  await expect(sidebar).toBeHidden({ timeout: 10_000 });
+
+  // 6. File > New > From a template opens the Smart table template picker and creates a new Smart table.
+  await menu(page, "File", "New", "From a template");
+  const templateDialog = page.getByRole("dialog", { name: "Smart table templates" });
+  await expect(templateDialog).toBeVisible({ timeout: 10_000 });
+  await templateDialog.getByRole("button", { name: /Team tasks/i }).first().click();
+  await expect(templateDialog).toHaveCount(0);
+  await saved(page, 60_000);
+  await expect(page.getByRole("textbox", { name: "File name", exact: true })).toHaveValue("Team tasks");
+
+  // 7. Verify zh-CN menu parity (File > New, Tools, and template picker), always restoring en-US even on failure.
+  try {
+    await menu(page, "File", "Language", "简体中文");
+    await expect(page.getByRole("menubar").getByRole("menuitem", { name: "文件", exact: true })).toBeVisible({ timeout: 15_000 });
+    await page.getByRole("menubar").getByRole("menuitem", { name: "文件", exact: true }).click();
+    await page.getByRole("menuitem", { name: "新建", exact: true }).hover();
+    await expect(page.locator(".ow-menu.nested .ow-menu-item .ow-menu-label")).toHaveText(["智能表格", "秘书帮忙", "来自模板"]);
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Escape");
+    await page.getByRole("menubar").getByRole("menuitem", { name: "工具", exact: true }).click();
+    await expect(page.locator(".ow-menu:not(.nested) .ow-menu-label")).toHaveText(["从智能表格创建表单", "通知设置", "无障碍"]);
+    await page.keyboard.press("Escape");
+    await menu(page, "文件", "新建", "来自模板");
+    const zhTemplateDialog = page.getByRole("dialog", { name: "智能表格模板" });
+    await expect(zhTemplateDialog).toBeVisible({ timeout: 10_000 });
+    await expect(zhTemplateDialog.getByRole("button", { name: /Product catalog/ })).toBeVisible();
+    await expect(zhTemplateDialog.getByRole("button", { name: /Team tasks/ })).toBeVisible();
+    await zhTemplateDialog.getByRole("button", { name: "取消", exact: true }).click();
+    await expect(zhTemplateDialog).toHaveCount(0);
+  } finally {
+    await menu(page, "文件", "语言", "English").catch(() => {});
+  }
+  await expect(page.getByRole("menubar").getByRole("menuitem", { name: "File", exact: true })).toBeVisible({ timeout: 15_000 });
 });

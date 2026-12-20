@@ -1,9 +1,11 @@
+import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { useCallback, useEffect, useId, useState } from "react";
 import { useSession } from "@open-workspace/client-core/account";
 import { callCapability as capability } from "@open-workspace/client-core/capabilities";
 import { Dialog } from "@open-workspace/client-core/home/dialogs";
 import { useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import {
   BYTES_PER_GB, BYTES_PER_KB, BYTES_PER_MB, BYTES_PER_TB, adminStorageCapabilities, formatStorageBytes,
@@ -230,7 +232,7 @@ export default function Storage() {
     <p className="ad-lead">{t("admin.storage.lead")}</p>
     {failure && <p className="ad-message" role="alert">{failure}</p>}
     {notice && <p className="ad-message" role="status">{notice}</p>}
-    {!overview && !failure && <p className="ad-message" role="status">{t("admin.loading")}</p>}
+    {!overview && !failure && <LoadingBar label={t("admin.loading")}/>}
 
     {overview && <>
       <div className="stg-grid">
@@ -380,7 +382,7 @@ export default function Storage() {
                 {users.map((user) => (
                   <tr key={user.userId}>
                     <td className="ad-record-title">
-                      <div>{user.name}</div>
+                      <div><PersonChip id={user.userId} name={user.name} size={22}/></div>
                       {user.email && <div className="stg-muted">{user.email}</div>}
                     </td>
                     <td data-label={t("admin.storage.app.drive")}>{formatStorageBytes(user.byApp.drive)}</td>
@@ -476,7 +478,7 @@ export default function Storage() {
                 {overview.cleanup.largestFiles.map((item) => (
                   <tr key={item.id}>
                     <td className="ad-record-title">{item.name}</td>
-                    <td data-label={t("admin.storage.col.owner")}>{item.ownerName ?? item.ownerId ?? "—"}</td>
+                    <td data-label={t("admin.storage.col.owner")}>{item.ownerId ? <PersonChip id={item.ownerId} name={item.ownerName} size={22}/> : "—"}</td>
                     <td data-label={t("admin.storage.col.size")}><strong>{formatStorageBytes(item.bytes)}</strong></td>
                     <td className="stg-muted">{item.recommendation}</td>
                   </tr>

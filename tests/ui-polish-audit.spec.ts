@@ -299,7 +299,8 @@ test.describe("UI polish, layout & interactive health audit", () => {
       await page.keyboard.press("Escape");
 
       await page.goto("/#/calendar/tasks");
-      await expect(page.getByRole("button", { name: /Add a task/i })).toBeVisible();
+      const myTasks = page.getByRole("region", { name: "My Tasks", exact: true });
+      await expect(myTasks.getByRole("button", { name: "Add a task", exact: true })).toBeVisible();
       await assertNoOverflowOrRawKeys(page, "Calendar Tasks");
 
       // 3. Forms: gallery, blank creation, tabs, Publish dialog Escape close, and Dark Mode contrast
@@ -503,7 +504,7 @@ test.describe("UI polish, layout & interactive health audit", () => {
         const tab = hedy.getByRole("tab", { name: new RegExp(tabName, "i") });
         await tab.click();
         await expect(tab).toHaveAttribute("aria-selected", "true");
-        await expect(hedy.locator(".ad-main [role='status']", { hasText: /Loading/i })).toHaveCount(0);
+        await expect(hedy.locator(".ad-main .ow-loading-bar")).toHaveCount(0);
         await expect(hedy.locator(".ad-main section, .ad-main .ad-card, .ad-main table").first()).toBeVisible();
         await assertNoOverflowOrRawKeys(hedy, `AI Models › ${tabName}`);
       }

@@ -225,16 +225,17 @@ test("Admin: the delay and the switch for cards are the organization's, and a ca
     // Reopening a slow settings page must never offer a default switch before the saved policy arrives.
     const requested = Promise.withResolvers<void>();
     const release = Promise.withResolvers<void>();
+    // The console and the lazy Notifications page both read settings. Either can request them first.
     const settingsRoute = "**/capabilities/admin.setting.list";
     await hedy.route(settingsRoute, async route => {
       requested.resolve();
       await release.promise;
       await route.continue();
-    }, { times: 1 });
+    }, { times: 2 });
     try {
       await visit(hedy, "#/admin/p/notifications.settings");
       await requested.promise;
-      await expect(hedy.getByTestId("admin-notifications-page").getByRole("status")).toBeVisible();
+      await expect(hedy.getByTestId("admin-notifications-page").getByRole("progressbar")).toBeVisible();
       await expect(cards).toHaveCount(0);
     } finally {
       release.resolve();

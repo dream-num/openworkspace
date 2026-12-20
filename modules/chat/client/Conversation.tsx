@@ -1,4 +1,4 @@
-import { chatRoute, DEFAULT_HISTORY_OFF_EXPIRY_HOURS, MESSAGE_CREATED, quoteOf, type ChatMessage, type ChatPerson, type ConversationView, type EphemeralPolicy, type RecalledText } from "@open-workspace/chat-contracts";
+import { chatRoute, CONVERSATION, DEFAULT_HISTORY_OFF_EXPIRY_HOURS, MESSAGE_CREATED, quoteOf, type ChatMessage, type ChatPerson, type ConversationView, type EphemeralPolicy, type RecalledText } from "@open-workspace/chat-contracts";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import { openedPartnerPlace, useFeatureSuite, useSession } from "@open-workspace/client-core/account";
 import { getAppShellElement } from "@open-workspace/client-core/frames/shell-store";
@@ -9,15 +9,12 @@ import type { useChatCalls } from "./ChatCalls";
 import { appById, turnedOff } from "@open-workspace/client-core/apps";
 import { CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import {
-  hasDecisionEvidencePicker,
-  openDecisionEvidencePicker,
-  subscribeDecisionEvidencePicker,
-} from "@open-workspace/client-core/decision-evidence-menu";
+  hasProjectCommunicationPicker,
+  openProjectCommunicationPicker,
+  subscribeProjectCommunicationPicker,
+} from "@open-workspace/client-core/project-communication";
 import { useProjectIdentity } from "@open-workspace/client-core/project-identity";
-import type { DecisionStanceProposalTarget } from "@open-workspace/client-core/decision-stance-slot";
-import { API } from "@open-workspace/core/api";
 import { FEATURE_SUITES } from "@open-workspace/core/feature-suites";
-import type { PinnedAnchor } from "@open-workspace/core/anchors";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { Board, MemberPanel } from "./Board";
 import { ChatLoading } from "./ChatLoading";
@@ -59,8 +56,6 @@ import { messageId, type ChatStorage, type Pending } from "./local";
 import { AuthorName, Avatar, Card, External, MessageView, removedNoticeText, type DisplayMessage, type MessageActions, type Translation } from "./Message";
 import { buildChatMessageEvidenceTarget } from "./evidence-anchor";
 
-const STANCE_PROPOSED_EVENT = ["projects", "stance", "proposed"].join(".");
-const STANCE_PROPOSED_EVENTS = [STANCE_PROPOSED_EVENT];
 
 /*
  * An open conversation as Google Chat shows one: its name and people at the top, the main timeline grouped by day, the
@@ -119,13 +114,12 @@ function withPending(messages: ChatMessage[], pending: Pending[], sender: ChatPe
   return rows;
 }
 
-function Timeline({ readingSummary, messages, gap, fillGap, formatTime, conversation, me, people, actions, highlight, unreadFrom, unreadExplicit, meetReady, threadLink, canReedit, onReedit, stanceTargets }: {
+function Timeline({ readingSummary, messages, gap, fillGap, formatTime, conversation, me, people, actions, highlight, unreadFrom, unreadExplicit, meetReady, threadLink, canReedit, onReedit }: {
   gap?: HistoryGap; fillGap(): void;
   messages: DisplayMessage[]; formatTime(time: number): string; conversation: ConversationView; me: string; people: Map<string, ChatPerson>; actions: MessageActions;
   highlight?: string; unreadFrom?: number; unreadExplicit?: boolean; meetReady: boolean; threadLink?(message: ChatMessage): string;
   readingSummary?: (active: boolean) => void;
   canReedit(message: ChatMessage): boolean; onReedit(message: ChatMessage): void;
-  stanceTargets: ReadonlyMap<string, DecisionStanceProposalTarget>;
 }) {
   const t = useT();
   const locale = useLocale();
@@ -153,8 +147,7 @@ function Timeline({ readingSummary, messages, gap, fillGap, formatTime, conversa
     const compact = Boolean(previous?.sender.kind === "person" && message.sender.kind === "person" && !previous.notice && !message.notice && previous.sender.id === message.sender.id && message.sentAt - previous.sentAt < 5 * 60_000 && !message.removed);
     const replies = message.replies;
     shown.push(<MessageView key={message.id} message={message} time={formatTime(message.sentAt)} conversation={conversation} me={me} people={people} actions={actions}
-      compact={compact} highlighted={message.id === highlight} meetReady={meetReady} takeBack={conversation.takeBack} canReedit={canReedit(message)} onReedit={onReedit}
-      stanceTarget={stanceTargets.get(message.id)}>
+      compact={compact} highlighted={message.id === highlight} meetReady={meetReady} takeBack={conversation.takeBack} canReedit={canReedit(message)} onReedit={onReedit}>
       {replies && replies.replies > 0 && threadLink && <a className={`ch-thread-summary ${replies.unread ? "unread" : ""}`} href={threadLink(message)}>
         <span className="ch-repliers">{replies.repliers.map((person) => <Avatar key={person.id} person={person} size={20}/>)}</span>
         <span className="ch-replies">{t("chat.replies", { count: replies.replies })}</span>
@@ -251,72 +244,14 @@ export function Conversation({ manageMembers, onDirectAction, calls, narrow, pop
   const reeditSeq = useRef(0);
   const [bridgeWarning, setBridgeWarning] = useState("");
   const [forwarding, setForwarding] = useState<ChatMessage>();
-  const evidencePickerReady = useSyncExternalStore(
-    subscribeDecisionEvidencePicker,
-    hasDecisionEvidencePicker,
+  const projectPickerReady = useSyncExternalStore(
+    subscribeProjectCommunicationPicker,
+    hasProjectCommunicationPicker,
   );
   const projectIdentity = useProjectIdentity({ type: ["chat", "conversation"].join("."), id });
   const projectsCoreEnabled = useFeatureSuite(FEATURE_SUITES.projectsCore) && projectIdentity.loaded && !!projectIdentity.snapshot;
-  // Existing proposals are visible to authorized readers even when they collect no project materials.
-  const projectsGovernanceEnabled = useFeatureSuite(FEATURE_SUITES.projectsGovernance) && projectsCoreEnabled;
-  const [stanceTargets, setStanceTargets] = useState<Map<string, DecisionStanceProposalTarget>>(() => new Map());
-  const loadStanceProposals = useCallback(async () => {
-    if (!projectsGovernanceEnabled) {
-      setStanceTargets(new Map());
-      return;
-    }
-    try {
-      const res = await fetch(
-        `${API}/projects/stance-proposals?sourceKind=chat_message&sourcePrefix=${encodeURIComponent(`${id}:`)}`,
-        { credentials: "include", cache: "no-store" },
-      );
-      if (!res.ok) return;
-      const body = (await res.json()) as {
-        proposals?: Array<{
-          id: string;
-          decisionId: string;
-          optionId: string;
-          optionVersion: number;
-          sourceId: string;
-          anchor: PinnedAnchor;
-        }>;
-      };
-      const next = new Map<string, DecisionStanceProposalTarget>();
-      for (const prop of body.proposals ?? []) {
-        const msgId = prop.sourceId.startsWith(`${id}:`) ? prop.sourceId.slice(id.length + 1) : prop.anchor.resource.id;
-        if (!msgId || next.has(msgId)) continue;
-        next.set(msgId, {
-          decisionId: prop.decisionId,
-          optionId: prop.optionId,
-          optionVersion: prop.optionVersion,
-          proposalEvidenceId: prop.id,
-          anchor: prop.anchor,
-          sourceKind: "chat",
-        });
-      }
-      setStanceTargets(next);
-    } catch {
-      // Decisions module may be unavailable; ordinary messages show nothing new.
-    }
-  }, [id, projectsGovernanceEnabled]);
-  useEffect(() => {
-    setStanceTargets(new Map());
-    void loadStanceProposals();
-  }, [loadStanceProposals]);
-  useLiveEvents(
-    STANCE_PROPOSED_EVENTS,
-    useCallback(
-      (event: EventEnvelope) => {
-        if (event.type === STANCE_PROPOSED_EVENT) {
-          void loadStanceProposals();
-        }
-      },
-      [loadStanceProposals],
-    ),
-  );
   const meetingPicker = useRef<(() => void) | null>(null);
   const appPicker = useRef<(() => void) | null>(null);
-  const taskMention = useRef<((person: ChatPerson, title: string) => void) | null>(null);
   const [addingTask, setAddingTask] = useState(false);
   const [dialog, setDialog] = useState<"apps" | "members" | "add" | "settings" | "cover" | "forwardRules" | "leave" | "delete" | "clear" | "space" | "agent" | "arrangeMeeting" | "privacy" | "ephemeralTimers" | "endEphemeral">();
   useEffect(() => {
@@ -1213,14 +1148,13 @@ export function Conversation({ manageMembers, onDirectAction, calls, narrow, pop
         showToast(t("chat.addedToTasks"));
       }, (failure) => setError(errorText(failure))),
     } : {}),
-    ...(evidencePickerReady && projectsCoreEnabled && projectIdentity.hasActiveCollectorIdentity
+    ...(projectPickerReady && projectsCoreEnabled && projectIdentity.hasActiveCollectorIdentity
       ? {
           useAsEvidence: (entry: ChatMessage) => {
-            openDecisionEvidencePicker(
+            openProjectCommunicationPicker(
               buildChatMessageEvidenceTarget({
                 workspace: storage.workspace,
                 conversationId: id,
-                conversationName: name,
                 message: entry,
               }),
             );
@@ -1492,14 +1426,14 @@ export function Conversation({ manageMembers, onDirectAction, calls, narrow, pop
           {!loading && !messages.length && !main.pending.length && <p className="ch-empty">{view.kind === "self" ? t("chat.self.empty") : t("chat.noMessagesYet")}</p>}
           <div ref={timelineContent}>
             <Timeline readingSummary={mainArrivals.current?.readingSummary} messages={withPending(messages, main.pending, sender, retry)} gap={mainGap} fillGap={() => void fillGap()} formatTime={formatTime} conversation={view} me={me} people={people} actions={actions(false)} highlight={openThread ?? message}
-              unreadFrom={unreadFromState ?? readFrom.current} unreadExplicit={unreadExplicit} meetReady={meetReady} threadLink={threadLink} canReedit={canReedit} onReedit={handleReedit} stanceTargets={stanceTargets}/>
+              unreadFrom={unreadFromState ?? readFrom.current} unreadExplicit={unreadExplicit} meetReady={meetReady} threadLink={threadLink} canReedit={canReedit} onReedit={handleReedit}/>
           </div>
         </div>
         {directUnavailable ? unavailableBanner : peerDeparted
           ? <div className="ch-readonly-banner" role="status" data-testid="chat-departed-readonly-banner">
               {peerErased ? t("chat.readonly.erased") : t("chat.readonly.departed", { name })}
             </div>
-          : <Composer meetingPicker={meetingPicker} appPicker={appPicker} taskMention={taskMention} onCreateTask={createTask} onCreateActivity={canCreateActivity ? createInPanel : undefined} activeSurface={!mainCovered && !loading && view.id === id && !unavailable && thread === openThread && !openThread} workspace={storage.workspace} drafts={storage.drafts} voiceMode={voiceMode} onVoiceMode={chooseVoiceMode} key={`${id}/main`} conversation={view} me={me} people={memberList} editing={editing} quotePick={quotePick?.message.conversation === id && !quotePick.thread ? quotePick : undefined}
+          : <Composer meetingPicker={meetingPicker} appPicker={appPicker} onCreateTask={createTask} onCreateActivity={canCreateActivity ? createInPanel : undefined} activeSurface={!mainCovered && !loading && view.id === id && !unavailable && thread === openThread && !openThread} workspace={storage.workspace} drafts={storage.drafts} voiceMode={voiceMode} onVoiceMode={chooseVoiceMode} key={`${id}/main`} conversation={view} me={me} people={memberList} editing={editing} quotePick={quotePick?.message.conversation === id && !quotePick.thread ? quotePick : undefined}
               reedit={reeditPick && reeditPick.thread === null ? { key: reeditPick.key, draft: reeditPick.draft } : undefined}
               onReeditApplied={() => setReeditPick((current) => current?.thread === null ? undefined : current)}
               onSend={(draft) => send(draft)} onVoice={(clip) => sendVoice(clip)} onEdit={edit} onCancelEdit={() => setEditing(undefined)} onNotice={showToast}
@@ -1530,14 +1464,14 @@ export function Conversation({ manageMembers, onDirectAction, calls, narrow, pop
           {previewControls}
         </header>
         <div ref={threadScroller} className="ch-timeline thread" role="log" aria-live="polite" aria-label={t("chat.threadReplies")}>
-          {root ? <MessageView message={root} time={formatTime(root.sentAt)} conversation={view} me={me} people={people} actions={actions(true)} meetReady={meetReady} takeBack={view.takeBack} canReedit={canReedit(root)} onReedit={handleReedit} stanceTarget={stanceTargets.get(root.id)}/>
+          {root ? <MessageView message={root} time={formatTime(root.sentAt)} conversation={view} me={me} people={people} actions={actions(true)} meetReady={meetReady} takeBack={view.takeBack} canReedit={canReedit(root)} onReedit={handleReedit}/>
             : <p className="ch-notice">{t("chat.rootNotShared")}</p>}
           <div className="ch-reply-count">{t("chat.replies", { count: root?.replies?.replies ?? replies.length })}</div>
           {withPending(replies, threadPending.pending, sender, retry, root).map((reply, index) => <Fragment key={reply.id}>
             {!reply.delivery && replyGap && index > 0 && replies[index - 1].position < replyGap.before && reply.position >= replyGap.before &&
               <Button size="sm" className="ch-older" onClick={() => void fillGap(openThread)}>{t("chat.loadNewer")}</Button>}
             <div id={`reply-${reply.id}`}>
-              <MessageView message={reply} time={formatTime(reply.sentAt)} conversation={view} me={me} people={people} actions={actions(true)} highlighted={reply.id === message} meetReady={meetReady} takeBack={view.takeBack} canReedit={canReedit(reply)} onReedit={handleReedit} stanceTarget={stanceTargets.get(reply.id)}/>
+              <MessageView message={reply} time={formatTime(reply.sentAt)} conversation={view} me={me} people={people} actions={actions(true)} highlighted={reply.id === message} meetReady={meetReady} takeBack={view.takeBack} canReedit={canReedit(reply)} onReedit={handleReedit}/>
             </div>
           </Fragment>)}
         </div>
@@ -1554,9 +1488,15 @@ export function Conversation({ manageMembers, onDirectAction, calls, narrow, pop
       {side === "members" && !openThread && <MemberPanel conversation={view} onAdd={() => setDialog("add")} addReason={refused(view.may.addMembers)} onManage={() => setDialog("members")} onClose={() => setSide(undefined)}/>}
       {side === "tasks" && canUseTasks && !openThread && <SpaceTasksPanel key={view.id} conversation={view} me={me}
         adding={addingTask} onAdding={setAddingTask} onClose={() => setSide(undefined)}
-        onMention={!editing && view.may.post.allowed ? (person, title) => {
+        onMention={!editing && !loading && view.id === id && view.may.post.allowed ? async (person, item) => {
+          const text = "@" + person.name;
+          const resource = { workspace: storage.workspace, type: CONVERSATION, id };
+          await send({
+            text,
+            mentions: [{ ref: { kind: "person", id: person.id, resource }, start: 0, length: text.length }],
+            links: [{ url: "#/tasks/item/" + encodeURIComponent(item), ref: { workspace: storage.workspace, type: "todos.item", id: item } }],
+          });
           if (narrow || wide) setSide(undefined);
-          requestAnimationFrame(() => taskMention.current?.(person, title));
         } : undefined}/>}
       {side === "tasks" && canCreateTask && view.kind !== "space" && !openThread && <PersonalTaskPanel me={me}
         onClose={() => setSide(undefined)} onCreated={() => { setSide(undefined); showToast(t("chat.addedToTasks")); }}/>}

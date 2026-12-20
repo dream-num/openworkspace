@@ -1,12 +1,16 @@
-import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { Role, Subject } from "@open-workspace/core/access";
 import { callCapability } from "@open-workspace/client-core/capabilities";
+import { displayTimeZone } from "@open-workspace/client-core/localization";
+import { useLiveEvents } from "@open-workspace/client-core/live";
 import { useProjectIdentity } from "@open-workspace/client-core/project-identity";
 import { useT } from "@open-workspace/client-core/i18n";
-import { reminderInstant } from "./project-sources";
+import { reminderInstant, sourceKind } from "./project-sources";
 import { displayDate } from "@open-workspace/client-core/model";
+import { PeoplePicker } from "@open-workspace/client-core/people/PeoplePicker";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { errorText, Modal } from "@open-workspace/client-core/shell";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import {
   AppWindow,
   ArrowLeft,
@@ -34,6 +38,7 @@ import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { passageAnchorHref } from "@open-workspace/core/anchors";
 import {
   PROJECT_CAPABILITIES,
+  PROJECT_EVENTS,
   PROJECT_RESOURCE_TYPE,
   type ProjectRecord,
   type GoalAdvisorFinding,
@@ -53,21 +58,16 @@ import { projectApi } from "./project-api";
 import { Materials } from "./Materials";
 import { ProjectForm } from "./ProjectForm";
 import { Popover } from "@open-workspace/client-core/ui/Popover";
+import { ProjectGraph } from "./ProjectGraph";
 import { ProjectOverview } from "./ProjectOverview";
 import { ProjectApprovals } from "./ProjectApprovals";
 import { ProjectSections } from "./ProjectSections";
 import { Stakeholders } from "./Stakeholders";
 
-const mainTabs = ["overview", "communication", "people", "progress", "approvals"] as const;
+const mainTabs = ["overview", "communication", "people", "progress", "approvals", "graph"] as const;
 const moreTabs = ["related", "reference", "review", "automation"] as const;
 const tabs = [...mainTabs, ...moreTabs] as const;
 const DEPARTMENT_SUBJECT_KIND = ["organization", "department"].join(".") as `${string}.${string}`;
-
-interface DirectoryPerson {
-  id: string;
-  name: string;
-  email?: string;
-}
 
 interface DirectoryGroup {
   id: string;
@@ -120,30 +120,16 @@ function ReportFormatIcon({ format }: { format: GoalReportFormat }) {
 }
 
 async function fetchDirectoryCatalog(): Promise<{
-  people: DirectoryPerson[];
   groups: DirectoryGroup[];
   departments: DirectoryDepartment[];
 }> {
-  const [rawMembers, rawGroups, rawDepts] = await Promise.all([
-    callCapability<
-      | { user?: { id: string; name: string; email?: string }; id?: string; userId?: string; name?: string; email?: string }[]
-      | { members?: { user?: { id: string; name: string; email?: string }; id?: string; userId?: string; name?: string; email?: string }[] }
-    >("organization.member.list", {}).catch(() => []),
+  const [rawGroups, rawDepts] = await Promise.all([
     callCapability<DirectoryGroup[]>("organization.group.list", {}).catch(() => []),
     callCapability<{ departments?: DirectoryDepartment[] }>("organization.department.list", { includeArchived: false }).catch(() => ({ departments: [] })),
   ]);
-  const memberList = Array.isArray(rawMembers) ? rawMembers : (rawMembers?.members ?? []);
-  const people = memberList
-    .map((m) => ({
-      id: m.user?.id ?? m.id ?? m.userId ?? "",
-      name: m.user?.name ?? m.name ?? m.id ?? m.userId ?? "",
-      email: m.user?.email ?? m.email,
-    }))
-    .filter((m) => Boolean(m.id))
-    .sort((a, b) => a.name.localeCompare(b.name));
   const groups = (Array.isArray(rawGroups) ? rawGroups : []).sort((a, b) => a.name.localeCompare(b.name));
   const departments = (rawDepts?.departments ?? []).sort((a, b) => (a.displayPath || a.name).localeCompare(b.displayPath || b.name));
-  return { people, groups, departments };
+  return { groups, departments };
 }
 
 function GoalDialog({ id, title, icon, onClose, children }: {
@@ -192,10 +178,9 @@ function ShareGoalModal({
   const t = useT();
   const [tab, setTab] = useState<"user" | "group" | "department" | "members">("user");
   const [catalog, setCatalog] = useState<{
-    people: DirectoryPerson[];
     groups: DirectoryGroup[];
     departments: DirectoryDepartment[];
-  }>({ people: [], groups: [], departments: [] });
+  }>({ groups: [], departments: [] });
   const [selectedId, setSelectedId] = useState("");
   const [selectedRole, setSelectedRole] = useState<Role>("viewer");
 
@@ -205,8 +190,6 @@ function ShareGoalModal({
 
   const groupNameById = new Map(catalog.groups.map((g) => [g.id, g.name]));
   const deptNameById = new Map(catalog.departments.map((d) => [d.id, d.displayPath || d.name]));
-  const existingUsers = new Set([goal.ownerId]);
-  const userCandidates = catalog.people.filter((p) => !existingUsers.has(p.id));
 
   async function handleGrant(event: FormEvent) {
     event.preventDefault();
@@ -258,31 +241,13 @@ function ShareGoalModal({
 
           {tab === "members" ? <p>{t("projects.workspace.allNotice")}</p> : <div className="dg-inline-form-row">
             {tab === "user" ? (
-              userCandidates.length > 0 ? (
-                <SelectControl
-                  className="dg-select"
-                  value={selectedId}
-                  aria-label={t("projects.workspace.sharePersonLabel")}
-                  data-testid="goal-share-person-select"
-                  onChange={(e) => setSelectedId(e.target.value)}
-                >
-                  <option value="">{t("projects.workspace.shareSelectPerson")}</option>
-                  {userCandidates.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}{c.email ? ` (${c.email})` : ""}
-                    </option>
-                  ))}
-                </SelectControl>
-              ) : (
-                <input
-                  type="text"
-                  className="dg-input"
-                  value={selectedId}
-                  placeholder={t("projects.workspace.addParticipantPlaceholder")}
-                  data-testid="goal-share-person-input"
-                  onChange={(e) => setSelectedId(e.target.value)}
-                />
-              )
+              selectedId ? <div className="dg-person-meta">
+                <PersonChip id={selectedId}/>
+                <button type="button" className="dc-icon-btn" disabled={busy} aria-label={t("projects.workspace.cancel")}
+                  onClick={() => setSelectedId("")}><X size={16}/></button>
+              </div> : <PeoplePicker kinds={["person"]} exclude={[goal.ownerId]} disabled={busy}
+                label={t("projects.workspace.sharePersonLabel")} placeholder={t("projects.team.find")}
+                onPick={person => setSelectedId(person.id)}/>
             ) : tab === "group" ? (
               <SelectControl
                 className="dg-select"
@@ -358,8 +323,10 @@ function ShareGoalModal({
               return (
                 <div key={`${g.subject.kind}-${idx}`} className="dg-person-row" data-testid={`goal-share-grant-${g.subject.kind}`}>
                   <div className="dg-person-meta">
-                    {g.subject.kind === DEPARTMENT_SUBJECT_KIND ? <Building size={16} aria-hidden /> : <Users size={16} aria-hidden />}
-                    <strong style={{ fontSize: "13px" }}>{display}</strong>
+                    {g.subject.kind === "user" ? <PersonChip id={g.subject.id} name={g.label}/> : <>
+                      {g.subject.kind === DEPARTMENT_SUBJECT_KIND ? <Building size={16} aria-hidden /> : <Users size={16} aria-hidden />}
+                      <strong style={{ fontSize: "13px" }}>{display}</strong>
+                    </>}
                     <span className="dg-badge dg-badge-primary">{coreRoleLabel(g.role)}</span>
                   </div>
                   {isOwner && (
@@ -402,11 +369,6 @@ interface DisplayFinding {
   title: string;
   summary: string;
   anchors: GoalAdvisorFinding["anchors"];
-}
-
-function initialOf(name: string | undefined, fallback: string): string {
-  const clean = (name || fallback).trim();
-  return clean ? clean.slice(0, 1).toUpperCase() : "?";
 }
 
 function buildDisplayFindings(findings: GoalAdvisorFinding[]): {
@@ -588,33 +550,91 @@ export function ProjectDashboard({
   const [reportPrompt, setReportPrompt] = useState("");
   const [reportAudience, setReportAudience] = useState("");
 
+  const overview = section === "overview";
+  const request = useRef(0);
   const loadAll = useCallback(async () => {
+    const generation = ++request.current;
     setLoading(true);
     setError("");
     try {
       const [g, fRes, wRes, rRes, sRes] = await Promise.all([
-        projectApi.getGoal(projectId),
-        projectApi.listFindings(projectId).catch(() => ({ findings: [] })),
-        projectApi.listWatches(projectId).catch(() => ({ watches: [] })),
-        projectApi.listReports(projectId).catch(() => ({ reports: [] as GoalReportArtifact[] })),
+        projectApi.getGoal(projectId, displayTimeZone()),
+        overview ? projectApi.listFindings(projectId).catch(() => ({ findings: [] })) : { findings: [] },
+        overview ? projectApi.listWatches(projectId).catch(() => ({ watches: [] })) : { watches: [] },
+        overview ? projectApi.listReports(projectId).catch(() => ({ reports: [] as GoalReportArtifact[] })) : { reports: [] },
         projectApi.listShares(projectId).catch(() => ({ ownerId: "", grants: [] as GoalShareGrantView[] })),
       ]);
+      if (generation !== request.current) return;
       setGoal(g);
       setFindings(fRes.findings);
       setWatches(wRes.watches);
       setReports(rRes.reports);
       setShares(sRes.grants);
-
-      const records = await Promise.all(g.decisionIds.map(id => recordsApi.get(id).catch(() => undefined)));
-      setLinkedDecisions(records.filter((d): d is DecisionRecord => Boolean(d)));
     } catch (err) {
+      if (generation !== request.current) return;
+      setGoal(undefined);
       setError(errorText(err));
     } finally {
-      setLoading(false);
+      if (generation === request.current) setLoading(false);
     }
-  }, [projectId]);
+  }, [projectId, overview]);
 
-  useEffect(() => { void loadAll(); }, [loadAll]);
+  useEffect(() => {
+    if (!goal || section !== "approvals") return;
+    let active = true;
+    void Promise.all(goal.decisionIds.map(id => recordsApi.get(id).catch(() => undefined))).then(records => {
+      if (active) setLinkedDecisions(records.filter((d): d is DecisionRecord => Boolean(d)));
+    });
+    return () => { active = false; };
+  }, [goal, section]);
+
+  // A cold socket also validates the session. Give it time to start the first
+  // read before falling back to HTTP, then revalidate after any coverage gap.
+  const initial = useRef<number | undefined>(undefined);
+  useEffect(() => {
+    initial.current = window.setTimeout(() => {
+      initial.current = undefined;
+      void loadAll();
+    }, 400);
+    return () => clearTimeout(initial.current);
+  }, [loadAll]);
+
+  // A share or role can be removed in another window while this dashboard is open.
+  const verifyAccess = useCallback(() => {
+    const generation = ++request.current;
+    void projectApi.getGoal(projectId, displayTimeZone()).then(result => {
+      if (generation === request.current) setGoal(result);
+    }, () => {
+      if (generation === request.current) setGoal(undefined);
+    }).finally(() => { if (generation === request.current) setLoading(false); });
+  }, [projectId]);
+  useLiveEvents(["authorization.access.changed", ...Object.values(PROJECT_EVENTS)], verifyAccess, () => {
+    clearTimeout(initial.current);
+    initial.current = undefined;
+    void loadAll();
+  });
+  // A burst of task edits should refresh the projection once, even for a large import.
+  const [taskRevision, setTaskRevision] = useState(0);
+  const tasks = useMemo(() => new Set(goal?.bindings.filter(b => b.resource.type === "todos.item").map(b => b.resource.id)), [goal]);
+  const events = useMemo(() => new Set(goal?.bindings.filter(b => sourceKind(b) === "event").map(b => b.resource.id)), [goal]);
+  const followsCalendar = goal?.bindings.some(b => sourceKind(b) === "calendar");
+  useLiveEvents(events.size || followsCalendar ? ["calendar.event.*"] : [], event => {
+    const data = event.data as { event?: string };
+    if (followsCalendar || events.has(data.event ?? "")) setTaskRevision(n => n + 1);
+  });
+  useLiveEvents(tasks.size ? ["todos.item.*"] : [], event => {
+    const data = event.data as { item?: string; id?: string };
+    if (tasks.has(data.item ?? data.id ?? "")) setTaskRevision(n => n + 1);
+  });
+  useEffect(() => {
+    if (!taskRevision) return;
+    const timer = setTimeout(verifyAccess, 500);
+    return () => clearTimeout(timer);
+  }, [taskRevision, verifyAccess]);
+  useEffect(() => {
+    window.addEventListener("focus", verifyAccess);
+    return () => window.removeEventListener("focus", verifyAccess);
+  }, [verifyAccess]);
 
   // Give the side panel a live resource reference. The reader resolves it as the current user.
   const workspaceId = goal?.workspaceId;
@@ -678,7 +698,7 @@ export function ProjectDashboard({
     setNotice(t("projects.workspace.shareLinkCopied"));
   }
 
-  if (loading && !goal) return <p className="dc-muted" role="status">{t("projects.workspace.loading")}</p>;
+  if (loading && !goal) return <LoadingBar label={t("projects.workspace.loading")}/>;
   if (!goal) return <p className="dc-error" role="alert">{error || t("projects.workspace.notFound")}</p>;
 
   const watchFiles = new Map(goal.bindings.filter(item => item.resource.type === FILE_RESOURCE)
@@ -784,24 +804,18 @@ export function ProjectDashboard({
         </div>
 
         <div className="dg-hero-actions">
-          <button
-            type="button"
-            className="dg-share-pill"
-            data-testid={isOwner ? "goal-share-btn" : "goal-participants-btn"}
-            onClick={() => setShareOpen(true)}
-            title={t("projects.workspace.participantsHeading")}
-          >
-            <span className="dg-avatar-stack" aria-hidden>
-              {visibleAvatars.map((p) => (
-                <span key={p.userId} className="dg-avatar-dot">{initialOf(p.name, p.userId)}</span>
-              ))}
-              {extraCollaborators > 0 && (
-                <span className="dg-avatar-dot dg-avatar-more">+{extraCollaborators}</span>
-              )}
+          <div className="dg-share-pill">
+            <span className="dg-avatar-stack">
+              {visibleAvatars.map(person => <PersonChip key={person.userId} id={person.userId}
+                name={person.name ?? person.email} size={24} className="prj-avatar"/>)}
             </span>
-            <Share2 size={14} aria-hidden />
-            <span>{canManage ? t("projects.workspace.shareButton") : t("projects.workspace.accessButton")}</span>
-          </button>
+            <button type="button" data-testid={isOwner ? "goal-share-btn" : "goal-participants-btn"}
+              onClick={() => setShareOpen(true)} title={t("projects.workspace.participantsHeading")}>
+              {extraCollaborators > 0 && <span className="dg-avatar-more">+{extraCollaborators}</span>}
+              <Share2 size={14} aria-hidden/>
+              <span>{canManage ? t("projects.workspace.shareButton") : t("projects.workspace.accessButton")}</span>
+            </button>
+          </div>
 
           {canManage && goal.state === "active" && <button type="button" className="dg-btn dg-btn-ghost"
             onClick={() => setEditing(true)}>{t("projects.edit")}</button>}
@@ -1064,6 +1078,8 @@ export function ProjectDashboard({
             )}
           </section>
         </ProjectOverview>
+      ) : section === "graph" ? (
+        <ProjectGraph goal={goal} refresh={verifyAccess}/>
       ) : section === "people" ? (
         <Stakeholders goal={goal} currentUserId={currentUserId} reload={loadAll}/>
       ) : section === "approvals" ? <>
@@ -1108,9 +1124,9 @@ export function ProjectDashboard({
                 ))}
               </div>
         </section>}
-      </> : <ProjectSections key={section} section={section} goal={goal} canEdit={canCollect} reload={loadAll}/>}
+      </> : <ProjectSections editProject={() => setEditing(true)} key={section} section={section} goal={goal} canEdit={canCollect} reload={loadAll}/>}
       {editing && <ProjectForm workspaceId={goal.workspaceId} project={goal} close={() => setEditing(false)}
-        saved={updated => { setGoal(updated); setEditing(false); }}/>}
+        saved={() => { setEditing(false); void loadAll(); }}/>}
       {removing && <Dialog title={t("projects.delete")} className="prj-dialog" onClose={() => setRemoving(false)}>
         <p>{t("projects.deleteNote")}</p>
         <div className="dialog-actions">

@@ -4,6 +4,8 @@ For a person's indexed search, PostgreSQL can load tasks and their lists togethe
 
 How this part is built. What it owns and where it stands is in [README.md](README.md); the steps are in [PLAN.md](PLAN.md). Nothing here is built unless the README's "Today" line says so.
 
+For explicit task references, todos.item.list accepts ids with an optional timeZone. The repository loads the requested rows and their direct children in the requested workspace. The service checks individual visibility, reuses list access within this request and checks a step through its parent. Steps count toward progress and appear in results only if requested separately. A dismissed item retains the visibility of an individual read. The ordinary calendar list still excludes dismissed items.
+
 ## Shape
 
 `server/` only. The page that shows to-dos is Open Calendar's (`modules/calendar/client`: `Tasks.tsx`, `TodoPanel.tsx`, `TodoMarks.tsx`), since Tasks has no tile of its own and is reached from Calendar's switch (CAL-001); it calls these capabilities as any program does. The shapes it reads are repeated in `modules/calendar/client/todos.ts` until this module has a `contracts/` package.
@@ -36,6 +38,7 @@ interface TodoView {
 | `todos.list.access`, `.share`, `.unshare` | Whom a list is shared with: `read` (a viewer of `todos.list`) or `write` (an editor) | all |
 | `todos.item.list` | Everything the caller may see, steps included, filtered by `view` (including `starred`), `starred` boolean, or kept to what is due or planned between two instants for the calendar (pending ones left out) | all |
 | `todos.item.get`, `.create`, `.update`, `.delete` | One to-do; making one as the person, `proposed` into their pending or as a step; changing it from `expectedVersion` when given | all |
+| `todos.item.follow` | Show or hide another member's open or completed space task in My Tasks. Each reader sees only their own `following` flag and optional card reference. Following grants no access or editing rights. The actor-only `todos.item.following` event updates that reader's views without changing the shared task version or modification time. | all |
 | `todos.item.schedule`, `.unschedule` | The planned block, and only it | all |
 | `todos.item.complete`, `.reopen` | Done in every view; open steps refused until `steps` says `complete` or `leave`; a repeating to-do makes its next occurrence, or `skip` moves on | all |
 | `todos.item.confirm`, `.dismiss`, `.assign` | Pending: accepted, with any change of title, due date or list; declined; a to-do given to a member, who owns it once they confirm | all |
@@ -51,6 +54,7 @@ The setting `todos.reminderMinutes` (organization and person, 30 by default as G
 ## How it works
 
 - **Who sees what** (CAL-032). A list is its owner's, and is shared through grants on `todos.list`. A to-do is its owner's (the owner of its list), its related members' (to read, or to change when `membersCanEdit`), its assignee's while it waits in their pending, and whoever reads its list. A step goes by its parent. `todos.item` is registered with the authorization service with the same answer, so the live channel and outside subscriptions follow it; a person's Workspace Agent is also held to its own rules there (decision 0032). An administrator reads nobody's to-dos: there is no administrative capability.
+- **Task cards** (AGH-231, carry out). When the caller supplies a card message to `todos.item.follow` or `todos.item.confirm`, an existing task source takes precedence. Otherwise Chat must resolve the specified message in the same space to a readable card for this task. A follower's shortcut is private and goes away on unfollow. An assignee accepting from a card sets it as the source of the task. Both use the original message and thread IDs and are rechecked on each read. No titles or subjects are copied into references.
 - **The source** (CAL-013, LAT-09). Kept as a reference with an anchor; making a to-do asks whether its maker may read the source, and every read asks again for the reader. Without access the view says `available: false` and nothing else of it.
 - **Times** (CAL-024). A due date without a time is a `PlainDate`; with a time it is a wall clock with its zone, and its instant is worked out each time. A planned block is two wall clocks in a zone, kept with their instants for finding a range. A skipped or repeated local time is read as iCalendar reads it (shift forward, the earlier).
 - **Repeating** (CAL-005, LAT-15). A rule is counted from the series' first due (`repeat.start`); finishing an occurrence makes a new to-do at the first occurrence after it, its block moved by as many days, its steps copied open, and remembers the one before (`repeat.after`). A new rule moves the open occurrence to the first of the new rule after the last one done, so only what is to come moves. `skip` moves the open one on without finishing it.

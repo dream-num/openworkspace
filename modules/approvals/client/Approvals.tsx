@@ -1,3 +1,5 @@
+import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { CapabilityRefusal, capabilityText } from "@open-workspace/client-core/capabilities";
 import { displayMoney } from "@open-workspace/client-core/localization";
 import { activityCalendar, displayDate } from "@open-workspace/client-core/model";
@@ -464,7 +466,7 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
                     <span>{t("approvals.filter.person")}</span>
                     {personFilter ? (
                       <span className="ap-pill">
-                        {personFilter.name}
+                        <PersonChip id={personFilter.id} name={personFilter.name} size={22}/>
                         <button
                           type="button"
                           aria-label={t("approvals.filter.clearPerson")}
@@ -505,7 +507,7 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
               {notice && <p className="ap-notice" role="status">{notice}</p>}
 
               {error ? null : loading ? (
-                <p className="ap-muted">{t("approvals.loading")}</p>
+                <LoadingBar label={t("approvals.loading")}/>
               ) : items.length === 0 ? (
                 <div className="ap-empty">
                   {embedded && <CircleCheckBig size={48}/>}

@@ -1,6 +1,8 @@
+import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { deviceTimeZone } from "@open-workspace/client-core/localization";
 import { Modal } from "@open-workspace/client-core/shell";
 import { Button } from "@open-workspace/client-core/ui/Button";
@@ -147,7 +149,7 @@ function Available({ id }: { id: string }) {
   function close() { if (!pending) { choose(undefined); setNotice(""); } }
   return <div className="cb-public">
     <header>
-      <h2><span aria-hidden>{Array.from(host)[0]}</span>{host}</h2>
+      <h2><PersonChip name={host} size={36}/></h2>
       <h1>{info?.title ?? t("calendar.booking.page")}</h1>
       {info && <div className="cb-duration"><Clock3 size={20}/>{t("calendar.booking.duration", { count: info.durationMinutes })}</div>}
       {info && info.conferencing !== "none" && <div className="cb-duration"><Video size={20}/>{t("calendar.booking.videoHint")}</div>}
@@ -186,8 +188,9 @@ function Available({ id }: { id: string }) {
           <TextField type={q.type === "phone" ? "tel" : "text"} autoComplete={q.type === "phone" ? "tel" : "off"} required={q.required}
             pattern={q.required ? ".*\\S.*" : undefined} maxLength={300} disabled={pending} value={responses.get(q.id) ?? ""}
             onChange={e => setResponses(new Map(responses).set(q.id, e.target.value))}/></label>)}
-        <label>{challenge ? t("calendar.booking.verification", { prompt: challenge.prompt }) : t("calendar.booking.verificationLoading")}
-          <input inputMode="numeric" autoComplete="off" required maxLength={32} disabled={pending || !challenge} value={challengeAnswer} onChange={e => setChallengeAnswer(e.target.value)}/></label>
+        {!challenge && !notice && <LoadingBar label={t("calendar.booking.verificationLoading")}/>}
+        {challenge && <label>{t("calendar.booking.verification", { prompt: challenge.prompt })}
+          <input inputMode="numeric" autoComplete="off" required maxLength={32} disabled={pending} value={challengeAnswer} onChange={e => setChallengeAnswer(e.target.value)}/></label>}
         {notice && <p role="alert">{notice}</p>}
         <div className="cb-actions">
           <Button disabled={pending} onClick={close}>{t("calendar.cancel")}</Button>

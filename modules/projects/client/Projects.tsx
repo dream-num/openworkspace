@@ -9,6 +9,7 @@ import { displayDateTime } from "@open-workspace/client-core/model";
 import { useProjectIdentity } from "@open-workspace/client-core/project-identity";
 import { errorText } from "@open-workspace/client-core/shell";
 import { UserText } from "@open-workspace/client-core/text";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { FolderKanban, Plus, Search } from "@open-workspace/client-core/ui/icons";
 import type { ProjectRecord } from "@open-workspace/core/projects";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
@@ -53,7 +54,7 @@ function ProjectList({ workspaceId, currentUserId, create }: { workspaceId?: str
     window.history.replaceState(null, "", home);
   }, [create, workspaceId, identity.canInitiateGoal]);
   const [state, setState] = useState<"active" | "archived">("active");
-  const [data, setData] = useState<ProjectRecord[]>();
+  const [data, setData] = useState<Pick<ProjectRecord, "id" | "title" | "summary" | "updatedAt">[]>();
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
   const [scope, setScope] = useState<ProjectListScope>("all");
@@ -62,8 +63,8 @@ function ProjectList({ workspaceId, currentUserId, create }: { workspaceId?: str
     let active = true;
     setData(undefined);
     setError("");
-    void projectApi.listGoals({ state, scope, limit: 200 }).then(result => {
-      if (active) setData(result.goals);
+    void projectApi.listCards({ state, scope, limit: 200 }).then(result => {
+      if (active) setData(result.cards);
     }).catch(reason => { if (active) setError(errorText(reason)); });
     return () => { active = false; };
   }, [state, scope, attempt, workspaceId, currentUserId]);
@@ -101,7 +102,7 @@ function ProjectList({ workspaceId, currentUserId, create }: { workspaceId?: str
     </div>
     {!projects ? error ? <div className="error" role="alert">{error}
       <button className="text-button" onClick={() => setAttempt(n => n + 1)}>{t("workspace.tryAgain")}</button>
-    </div> : <p role="status">{t("projects.loading")}</p> : projects.length ? <ul className="prj-list">
+    </div> : <LoadingBar placement="list" label={t("projects.loading")}/> : projects.length ? <ul className="prj-list">
       {projects.map(project => <li key={project.id}>
         <a href={href(project.id)} className="prj-row">
           <FolderKanban size={24} aria-hidden/>
