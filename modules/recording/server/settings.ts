@@ -9,7 +9,7 @@ const deployment = { scopes: [], version: 1, effect: "live" as const };
 export const transcriptionAfter = ["off", "ready", "ready-or-partial"] as const;
 
 export const recordingSettings: ServerConfigDefinition[] = [
-  { key: "recording.allowed", version: 1, type: "boolean", default: false, effect: "live", scopes: ["organization"], narrows: true,
+  { key: "recording.allowed", version: 1, type: "boolean", default: false, effect: "live", scopes: ["installation", "organization"], narrows: true, retainResetVersion: true,
     label: "Allow recording", description: "Allow an authorized host to record. Organizations can turn recording off when the deployment allows it." },
   { key: "recording.autoStart", version: 1, type: "boolean", default: false, effect: "live", scopes: ["organization"],
     label: "Automatically record meetings", description: "Start recording microphones, cameras and screen shares when a host joins a Meet call with media. Recording must be allowed. Once stopped, it stays stopped until a host starts it again." },

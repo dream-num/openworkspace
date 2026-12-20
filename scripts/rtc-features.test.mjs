@@ -87,6 +87,17 @@ for (const engine of ["sqlite", "postgres"]) test(`${engine}: install-time selec
             assert.equal(settings.find(row => row.key === "recording.allowed").effective.value, false);
             const change = (key, value) => post("admin.setting.change", { key, value, expectedVersion: 0 });
             assert.equal((await change("recording.allowed", true)).statusCode, 403);
+            const deployment = { deployment: true, key: "recording.allowed", value: true, expectedVersion: 0 };
+            assert.equal((await post("admin.setting.preview", deployment)).json().value, true);
+            const allowed = await post("admin.setting.change", deployment);
+            assert.equal(allowed.statusCode, 200, allowed.body);
+            assert.equal(allowed.json().effective.source, "installation");
+            const read = async () => (await post("admin.setting.list", { scope: "organization" })).json().find(row => row.key === deployment.key);
+            assert.equal((await read()).effective.value, true);
+            assert.equal((await read()).deployment.own.version, 1);
+            assert.equal((await change("recording.allowed", false)).json().effective.value, false);
+            assert.equal((await read()).deployment.allowed, true);
+            assert.equal((await post("admin.setting.change", deployment)).statusCode, 409);
             assert.equal((await change("recording.retentionDays", 0)).statusCode, 400);
             assert.equal((await change("recording.retentionDays", 14)).json().effective.value, 14);
           }

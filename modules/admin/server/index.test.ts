@@ -77,3 +77,37 @@ test("a new module carries its own display name and setting translations into Ad
     "zh-CN": { label: "组件模式", description: "控制组件的行为方式。", options: { strict: "严格", open: "开放" } },
   });
 });
+
+test("only deployment administrators can opt in, and a host denial takes precedence over saved consent", async () => {
+  const key = "recording.allowed";
+  const definitions: ConfigDefinition[] = [uploads, {
+    key, version: 1, type: "boolean", label: "Allow recording", description: "Recording",
+    default: false, scopes: ["installation", "organization"], narrows: true, effect: "live",
+  }];
+  const repository = memoryConfig();
+  function server(env = {}) {
+    const configuration = createConfiguration({ definitions, deployment: loadDeployment(definitions, env), repository, secrets: sealedSecrets(repository, Buffer.alloc(32)) });
+    const all = adminCapabilities(configuration);
+    return { configuration, capability: (id: string) => all.find(entry => entry.definition.id === "admin.setting." + id)! };
+  }
+  const { configuration, capability } = server();
+  const administrator = as(undefined, true);
+  const enable = { key, value: true, deployment: true, expectedVersion: 0 };
+  for (const action of ["preview", "change"]) {
+    const run = (input: Record<string, unknown>, context = administrator) => capability(action).run(input, context);
+    await assert.rejects(async () => run(enable, as("owner")), { code: "forbidden" });
+    await assert.rejects(async () => run(enable, { ...administrator, scopes: ["admin", "read"] }), { code: "forbidden" });
+    await assert.rejects(async () => run({ ...enable, key: uploads.key }), { code: "forbidden" });
+    await assert.rejects(async () => run({ ...enable, groupId: "a" }), { code: "invalid_input" });
+    await assert.rejects(async () => run({ ...enable, expectedWorkspace: "other" }), { code: "conflict" });
+  }
+  await capability("change").run(enable, administrator);
+  await capability("change").run({ key, value: false, expectedVersion: 0 }, as("owner"));
+  assert.equal(await configuration.value(key, { organization: "acme" }), false);
+  assert.equal(await configuration.value(key, { organization: "second" }), true);
+  const locked = server({ WORKSPACE_RECORDING_ALLOWED: "false" });
+  assert.equal(await locked.configuration.value(key, { organization: "second" }), false);
+  await assert.rejects(async () => locked.capability("change").run({ ...enable, expectedVersion: 1 }, administrator), { code: "forbidden" });
+  await capability("change").run({ ...enable, value: false, expectedVersion: 1 }, administrator);
+  assert.equal(await configuration.value(key, { organization: "second" }), false);
+});

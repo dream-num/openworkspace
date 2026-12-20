@@ -3,6 +3,7 @@ import { expandAdmin, openAdminPage } from "./support/admin";
 import type { CatalogEntry } from "@open-workspace/core/capability";
 import type { DeliveryView, SubscriptionView } from "@open-workspace/core/subscription";
 import type { TaskView } from "@open-workspace/core/task";
+import { resetPreferences, setLanguage } from "./support/localization";
 import { startReceiver } from "./support/receiver";
 import { SERVER, startEmpty, tool } from "./support/workspace";
 
@@ -366,5 +367,44 @@ test("an administrator pauses and resumes a webhook and sees a test delivery rea
   } finally {
     try { if (subscription) await tool(request, "workspace_subscription_delete", { id: subscription }); }
     finally { await receiver.stop(); }
+  }
+});
+
+test("a deployment administrator allows recording and individual organizations can still opt out", async ({ page }) => {
+  await page.goto("/#/admin/recording");
+  const deployment = setting(page, "Allow recording for all organizations");
+  const organization = setting(page, "Allow recording");
+  await expect(deployment.locator(".ad-value")).toHaveText("Off");
+  await deployment.getByRole("button", { name: "Change" }).click();
+  await deployment.getByRole("checkbox").check();
+  await deployment.getByRole("button", { name: "Save" }).click();
+  await expect(organization.locator(".ad-value")).toHaveText("On");
+  await page.reload();
+  await expect(deployment.locator(".ad-value")).toHaveText("On");
+  await organization.getByRole("button", { name: "Change" }).click();
+  await organization.getByRole("checkbox").uncheck();
+  await organization.getByRole("button", { name: "Save" }).click();
+  await expect(organization.locator(".ad-value")).toHaveText("Off");
+  await expect(deployment.locator(".ad-value")).toHaveText("On");
+  await deployment.getByRole("button", { name: "Use the inherited value" }).click();
+  await expect(deployment.locator(".ad-value")).toHaveText("Off");
+});
+
+test("a deployment administrator allows recording from the Chinese console on a phone", async ({ page, request }) => {
+  await setLanguage(request, "zh-CN");
+  try {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/#/admin/recording");
+    const deployment = setting(page, "允许录制（所有组织）");
+    await expect(deployment.locator(".ad-value")).toHaveText("关");
+    await deployment.getByRole("button", { name: "更改" }).click();
+    await deployment.getByRole("checkbox").check();
+    await deployment.getByRole("button", { name: "保存" }).click();
+    await expect(setting(page, "允许录制").locator(".ad-value")).toHaveText("开");
+    await expect.poll(() => deployment.evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
+    await deployment.getByRole("button", { name: "使用继承的值" }).click();
+    await expect(deployment.locator(".ad-value")).toHaveText("关");
+  } finally {
+    await resetPreferences({ request });
   }
 });
