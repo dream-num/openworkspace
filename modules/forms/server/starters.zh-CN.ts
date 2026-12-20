@@ -1,3 +1,8 @@
+export const templateKeywords = {
+  "customer-feedback": "客户反馈 顾客反馈 满意度",
+  "creative-workshop": "陶艺工作坊 手工体验",
+};
+
 export const chineseDefaults = {
   title: "未命名表单",
   section: "第 1 节",

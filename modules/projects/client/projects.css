@@ -151,10 +151,9 @@
 .po-line:nth-child(even) .po-icon { background: var(--ow-color-success-container); color: var(--ow-color-on-success-container); }
 .po-summary .po-urgent { color: var(--ow-color-error); }
 .po-focus, .po-priority > .dg-card {
-  background: repeating-radial-gradient(circle at 80% 19%, transparent 0 7px, color-mix(in srgb, var(--ow-color-warning) 20%, transparent) 7px 8px, transparent 8px 9px) right top / 156px 148px no-repeat,
-    linear-gradient(110deg, color-mix(in srgb, var(--ow-color-rich-text-yellow) 32%, var(--ow-color-surface)), color-mix(in srgb, var(--ow-color-rich-text-yellow) 14%, var(--ow-color-surface)));
+  background: color-mix(in srgb, var(--ow-color-primary-container) 28%, var(--ow-color-surface));
   display: flex; flex-direction: column; justify-content: center;
-  padding: clamp(20px, 2vw, 36px); border-radius: 18px; border: none; min-width: 0;
+  padding: 16px 20px; border-radius: 18px; border: none; min-width: 0;
 }
 .ow-slack-root :is(.po-focus, .po-priority > .dg-card) {
   background: repeating-radial-gradient(circle at 80% 19%, transparent 0 7px, color-mix(in srgb, var(--ow-color-primary) 20%, transparent) 7px 8px, transparent 8px 9px) right top / 156px 148px no-repeat,
@@ -193,6 +192,10 @@
 .po-tasks p { margin-block: 6px; color: var(--po-muted); font-size: 13px; }
 .po-task-list { max-height: 128px; overflow-y: auto; }
 .po-line + .po-appointment { margin-top: 12px; padding-top: 14px; border-top: 1px solid var(--po-line); }
+.po-event { display: flex; align-items: center; gap: 4px; }
+.po-event .po-line { flex: 1; min-width: 0; }
+.po-event-graph { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: var(--ow-color-on-surface-variant); }
+.po-event-graph:hover { background: var(--ow-color-surface-tonal); color: var(--ow-color-primary); }
 .po-appointment h3 { margin: 0 0 4px; font-size: 14px; font-weight: 600; }
 .po-main .prj-materials { border: none; padding: 0; }
 .po-main .prj-bar h2 { display: flex; align-items: center; gap: 8px; }
@@ -261,3 +264,10 @@
   .po-focus { padding: 16px; }
   .po-main .prj-materials { padding: 0; }
 }
+.po-extra > summary { cursor: pointer; padding-block: 12px; font-weight: 500; color: var(--po-muted); }
+.po-extra > section { margin-block-end: 16px; }
+.po-main .po-context { margin: 0; }
+.po-main .po-context + .prj-materials { padding-block-start: 12px; }
+.po-summary .po-side > .dg-card { padding-block: 12px; }
+.po-summary .po-side .dg-subblock { margin: 0; }
+.po-summary .po-side .dg-card-head { margin: 0; }

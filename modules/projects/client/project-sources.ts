@@ -297,3 +297,19 @@ export async function copyProjectFlow(id: string, name: string): Promise<Project
   const original = await callCapability<{ definition: unknown }>("automation.flow.get", { id });
   return flow(await callCapability<Flow>("automation.flow.create", { definition: original.definition, name }));
 }
+
+// Expand only the calendars and series already admitted by the project read.
+// The viewer can have other calendars with private, unrelated events.
+export async function timelineOccurrences(rows: ProjectRow[], from: string, to: string, signal: AbortSignal) {
+  const timeZone = displayTimeZone();
+  const range = { from: time.dayBounds(from, timeZone).start, to: time.dayBounds(to, timeZone).start, timeZone };
+  const series = new Set(rows.flatMap(({ item }) => item?.kind === "event" && item.status === "series" ? [item.id] : []));
+  const calendars = new Set(rows.flatMap(({ item }) => item?.kind === "calendar" ? [item.id] : []));
+  const found: ProjectItem[] = [];
+  if (series.size) found.push(...(await events(range, undefined, signal)).filter(item => series.has(item.id)));
+  for (const calendar of calendars) {
+    if (signal.aborted) break;
+    found.push(...await events(range, calendar, signal));
+  }
+  return found;
+}

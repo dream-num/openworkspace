@@ -2,13 +2,14 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import type { IMutationInfo } from "@univerjs/core";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError, type ErrorBody, WorkspaceError } from "@open-workspace/core/errors";
+import { recordDocumentSave, savedDocument, type DocumentSave } from "@open-workspace/server-core/document-review";
 import { callerOf, type Documents } from "@open-workspace/server-core/documents";
 import type { TaskRun } from "@open-workspace/server-core/tasks";
 import type { Collaboration } from "../collaboration.ts";
 import type { ToolChange } from "../tool-changes.ts";
 
-type Progress = { stage: "done"; file: string; output: unknown } | {
-  stage: "submit"; file: string; output: unknown; mutations: IMutationInfo[]; revision: number; change: ToolChange;
+type Progress = { stage: "done"; file: string; output: unknown; receipt?: DocumentSave } | {
+  stage: "submit"; file: string; output: unknown; mutations: IMutationInfo[]; revision: number; change: ToolChange; target?: string | null;
 };
 export type Checkpoint = Progress | { stage: "failed"; file?: string; error: ErrorBody; previous?: Progress };
 
@@ -35,17 +36,20 @@ const attempt = new AsyncLocalStorage<TaskRun>();
 
 /** Called in the same workspace transaction as a catalog creation or snapshot change. */
 export async function savedResult(file: string, output: unknown) {
-  await attempt.getStore()?.saveCheckpoint({ stage: "done", file, output } satisfies Checkpoint);
+  const run = attempt.getStore();
+  if (!run) return;
+  const receipt = savedDocument(run.context, file);
+  await run.saveCheckpoint({ stage: "done", file, output, ...(receipt && { receipt }) } satisfies Checkpoint);
 }
 
 /** The workspace and SDK use separate transactions. Save the original mutations and response before sending them to the SDK. */
 export async function submitToolChange(collaboration: Collaboration, context: ExecutionContext, file: string, mutations: IMutationInfo[], revision: number, change: ToolChange, output: unknown) {
   const run = attempt.getStore();
-  if (run) {
-    change = { ...change, operationId: run.task.id };
-    await run.saveCheckpoint({ stage: "submit", file, mutations, revision, change, output } satisfies Checkpoint);
-  }
-  const committed = await collaboration.submit(callerOf(context), file, mutations, revision, change);
+  if (run) change = { ...change, operationId: run.task.id };
+  const committed = await collaboration.submit(callerOf(context), file, mutations, revision, change, run && {
+    // Persist after the route is resolved but before either SDK receives the mutations.
+    prepare: (target, base) => run.saveCheckpoint({ stage: "submit", file, mutations, revision: base, change, output, target } satisfies Checkpoint),
+  });
   await savedResult(file, output);
   return committed;
 }
@@ -60,8 +64,13 @@ export async function resumeTool(run: TaskRun, documents: Documents, collaborati
   }
   if (saved.stage === "submit") {
     if (!collaboration) throw new WorkspaceError("not_configured", "The collaboration service is needed to finish this change.");
-    await collaboration.submit(caller, saved.file, saved.mutations, saved.revision, saved.change);
-    await run.saveCheckpoint({ stage: "done", file: saved.file, output: saved.output } satisfies Checkpoint);
+    // Old checkpoints cannot prove whether the mutations were prepared on main or on a draft.
+    if (saved.target === undefined) throw new WorkspaceError("conflict", "The original edit destination is unknown. Read the document again.");
+    await collaboration.submit(caller, saved.file, saved.mutations, saved.revision, saved.change, { target: saved.target });
+    const receipt = savedDocument(run.context, saved.file);
+    await run.saveCheckpoint({ stage: "done", file: saved.file, output: saved.output, ...(receipt && { receipt }) } satisfies Checkpoint);
+  } else if (saved.receipt?.file === saved.file) {
+    recordDocumentSave(run.context, saved.receipt);
   }
   return saved.output;
 }

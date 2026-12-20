@@ -18,7 +18,7 @@ const sections = [
   { kind: "risk", Icon: TriangleAlert, empty: "projects.brief.noneRisk" },
 ] as const;
 
-export function ProjectBrief({ goal, facts, pending }: { goal: ProjectRecord; facts?: ProjectSignal[]; pending?: boolean }) {
+export function ProjectBrief({ goal, facts, pending }: { goal: ProjectRecord; facts?: (ProjectSignal & { since?: boolean })[]; pending?: boolean }) {
   const t = useT();
   const locale = useLocale();
   const configured = useModelsConfigured();
@@ -92,7 +92,7 @@ export function ProjectBrief({ goal, facts, pending }: { goal: ProjectRecord; fa
     return () => { controller.abort(); window.clearTimeout(timer); window.clearTimeout(retry); };
   }, [goal, revision, linked, active, configured, rooms, locale]);
 
-  const signals = [...(digest?.signals ?? []), ...(facts ?? [])];
+  const signals: (ProjectSignal & { since?: boolean })[] = [...(digest?.signals ?? []), ...(facts ?? [])];
   if (!facts && !linked) return null;
   const loading = pending || (linked && !digest);
   const partial = digest?.partial;
@@ -107,12 +107,18 @@ export function ProjectBrief({ goal, facts, pending }: { goal: ProjectRecord; fa
         const list = signals.filter(item => item.kind === kind);
         return <div key={kind} className="pb-section" data-kind={kind}>
           <h3><Icon size={17}/>{t(`projects.brief.${kind}`)} {!!list.length && <span>{list.length}</span>}</h3>
-          {!list.length && (loading ? <LoadingBar label={t("projects.summary.loading")}/> : <p>{t(partial ? "projects.brief.partial" : empty)}</p>)}
+          {!list.length && (loading ? <LoadingBar label={t("projects.summary.loading")}/> : <p>{t(partial ? "projects.brief.partial" : !linked && kind !== "progress" ? "projects.brief.noDiscussion" : empty)}</p>)}
           {list.slice(0, expanded ? list.length : 2).map((item, index) => <div key={item.href + index}>
             <a href={item.href} title={item.text}><div dir="auto">{item.summary || item.text}</div></a>
             <small>{item.summary && <>{t("projects.brief.ai")} · </>}
-              {item.author && <><PersonChip id={item.authorId} name={item.author} picture={item.authorPicture} size={20}/> · </>}
+              {item.since && <>{t("projects.context.since")} · </>}
+              {item.author && item.authorId && <><PersonChip id={item.authorId} name={item.author} picture={item.authorPicture} size={20}/> · </>}
               {formatWhen(item.at, locale)}</small>
+            {item.evidence && <details className="pb-evidence">
+              <summary>{t(`projects.brief.${item.evidence.relation}`)} · {t("projects.brief.previous")}</summary>
+              <a dir="auto" href={item.evidence.href}>{item.evidence.text}</a>
+              <small>{formatWhen(item.evidence.at, locale)}</small>
+            </details>}
           </div>)}
         </div>;
       })}

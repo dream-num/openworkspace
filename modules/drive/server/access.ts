@@ -492,6 +492,35 @@ export function filesAccess(repository: FilesRepository, authorization: Authoriz
     async reaches(caller: Caller, id: string, use: ContentUse, whole = use === "export") {
       try { await (whole ? guard : approved)(caller, id, use); return true; } catch (error) { if (isWorkspaceError(error) && error.code === "forbidden") return false; throw error; }
     },
+    /** Search only active names. Resolve permissions and Trash through the full ancestry
+     * of each candidate batch. Neither an inaccessible ID nor a count may reach the cursor. */
+    async lookup(caller: Caller, input: { query: string; type?: string; cursor?: string; limit?: number }) {
+      const query = input.query.trim();
+      if (!query) throw new WorkspaceError("invalid_input", "Give a word from the file name.");
+      const limit = input.limit ?? 5;
+      const files: Pick<WorkspaceFile, "id" | "name" | "kind" | "modifiedAt">[] = [];
+      let after = input.cursor ?? "";
+      const batch = 32;
+      for (;;) {
+        const ids = await repository.catalogIds(caller.workspace, after, batch, { query, type: input.type });
+        if (!ids.length) break;
+        const catalog = await repository.catalog(caller.workspace, ids);
+        const reached = await reach(caller, catalog);
+        const trashed = trashedIds(catalog);
+        const byId = new Map(catalog.map(file => [file.id, file]));
+        for (const id of ids) {
+          const file = byId.get(id);
+          if (!file || !reached.has(id) || trashed.has(id)) continue;
+          // A rename or move can race the candidate query.
+          if ((input.type && file.kind !== input.type) || !file.name.toLowerCase().includes(query.toLowerCase())) continue;
+          if (files.length === limit) return { files, nextCursor: files[limit - 1].id };
+          files.push({ id, name: file.name, kind: file.kind, modifiedAt: file.modifiedAt });
+        }
+        if (ids.length < batch) break;
+        after = ids[ids.length - 1];
+      }
+      return { files };
+    },
     /** The catalog as the caller may see it. */
     async visible(caller: Caller, purpose?: "listing") {
       const context = caller.context;

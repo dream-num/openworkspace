@@ -53,7 +53,11 @@ export function modelBatches<T>(records: readonly T[], limit = materialBudget, d
 
 /** Split prose only, never serialized objects, addresses or tool call pairs. */
 export function textParts(text: string, limit = materialBudget): string[] {
-  const parts: string[] = [];
+  return [...textWindows(text, limit)];
+}
+
+/** Readers that only need the first page can stop without splitting the entire source. */
+export function* textWindows(text: string, limit: number): Generator<string> {
   let start = 0;
   let boundary = 0;
   let used = 0;
@@ -64,7 +68,7 @@ export function textParts(text: string, limit = materialBudget): string[] {
     if (used + size > capacity && index > start) {
       // Prefer the last complete sentence or paragraph in the second half of this window.
       const end = boundary > start ? boundary : index;
-      parts.push(text.slice(start, end));
+      yield text.slice(start, end);
       start = end;
       used = textCost(text.slice(start, index)) * 3;
     }
@@ -72,8 +76,7 @@ export function textParts(text: string, limit = materialBudget): string[] {
     used += size;
     if (used >= capacity / 2 && /[\n.!?\u3002\uff01\uff1f]/u.test(char)) boundary = index;
   }
-  if (start < text.length || !parts.length) parts.push(text.slice(start));
-  return parts;
+  if (start < text.length || !text.length) yield text.slice(start);
 }
 
 /**

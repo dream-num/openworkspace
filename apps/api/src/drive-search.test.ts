@@ -65,6 +65,23 @@ for (const engine of ["sqlite", "postgres"] as const) {
     return { app, hedy, grace, program, http, tool, mcp, make, pages };
   };
 
+  test(`${engine}: keyword lookup pages visible file names without exposing unrelated or private files`, async t => {
+    const { app, hedy, grace, make, http, tool } = await start(t);
+    const ids = [await make("Final_100%"), await make("FINAL_100% summary")].sort();
+    await make("final_100% confidential", hedy);
+    await make("FinalX1000");
+    const input = { query: "final_100%", type: "doc", limit: 1 };
+    const first = await http("drive.file.lookup", input);
+    assert.deepEqual(first.files.map(file => file.id), [ids[0]]);
+    assert.equal(first.nextCursor, ids[0]);
+    const second = await tool("drive.file.lookup", { ...input, cursor: first.nextCursor });
+    assert.deepEqual(second.body.files.map((file: Found) => file.id), [ids[1]]);
+    assert.equal(second.body.nextCursor, undefined);
+    assert.deepEqual((await http("drive.file.lookup", { ...input, type: "site" })).files, []);
+    assert.equal((await app.capability("drive.file.lookup", { query: " " }, grace)).status, 400);
+    assert.equal((await app.capability("drive.file.lookup", { ...input, limit: 11 }, grace)).status, 400);
+  });
+
   test(`${engine}: GAT-25: names in several languages keep the server's order across pages, old cursors end with the sorting locale, and ids stay as they are`, async (t) => {
     const { app, grace, http, tool, mcp, make, pages } = await start(t);
     const ids = new Map<string, string>();

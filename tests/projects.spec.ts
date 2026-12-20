@@ -131,8 +131,11 @@ test("the overview counts a calendar event only once and keeps project actions i
   }
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/#/projects/p/" + project.id);
-  await expect(page.getByRole("link", { name: new RegExp(title) })).toHaveCount(1);
+  await expect(page.locator(".po-appointment .po-line").filter({ hasText: title })).toHaveCount(1);
+  await expect(page.locator(".po-event-graph")).toHaveAttribute("href", /section=graph&focus=/);
+  await page.getByRole("button", { name: "Project actions" }).click();
   await expect(page.getByTestId("goal-archive-btn")).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press("Escape");
   await expect(page.getByRole("button", { name: "More", exact: true })).toBeInViewport();
   await page.getByRole("button", { name: "Progress", exact: true }).click();
   await expect(page.locator(".pt-entry").filter({ hasText: title })).toHaveCount(1);

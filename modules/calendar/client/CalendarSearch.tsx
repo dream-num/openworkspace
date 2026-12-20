@@ -1,3 +1,4 @@
+import { DateRangeFields } from "@open-workspace/client-core/ui/DateRangeField";
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { PeoplePicker, useDirectoryEntries } from "@open-workspace/client-core/people/PeoplePicker";
 import { useT } from "@open-workspace/client-core/i18n";
@@ -18,6 +19,7 @@ export function CalendarSearchForm({ query, calendars, submit, close }: {
 }) {
   const t = useT();
   const params = new URLSearchParams(query);
+  const [dates, setDates] = useState({ from: params.get("from") ?? "", to: params.get("to") ?? "" });
   const [person, setPerson] = useState(params.get("person") ?? "");
   const [personText, setPersonText] = useState<string>();
   const [matched] = useDirectoryEntries(person && personText === undefined ? [person] : []);
@@ -28,7 +30,10 @@ export function CalendarSearchForm({ query, calendars, submit, close }: {
   useEffect(() => { input.current?.focus(); }, []);
   useEffect(() => {
     if (!options) return;
-    const outside = (event: PointerEvent) => { if (!form.current?.contains(event.target as Node)) setOptions(false); };
+    const outside = (event: PointerEvent) => {
+      if (event.target instanceof Element && event.target.closest(".ow-range-popup")) return;
+      if (!form.current?.contains(event.target as Node)) setOptions(false);
+    };
     document.addEventListener("pointerdown", outside);
     return () => document.removeEventListener("pointerdown", outside);
   }, [options]);
@@ -62,8 +67,8 @@ export function CalendarSearchForm({ query, calendars, submit, close }: {
       <input type="hidden" name="person" value={person}/>
       <label>{t("calendar.find.where")}<input name="location" maxLength={500} defaultValue={params.get("location") ?? ""}/></label>
       <label>{t("calendar.find.without")}<input name="without" maxLength={500} defaultValue={params.get("without") ?? ""}/></label>
-      <label>{t("calendar.find.from")}<input name="from" type="date" defaultValue={params.get("from") ?? ""}/></label>
-      <label>{t("calendar.find.to")}<input name="to" type="date" defaultValue={params.get("to") ?? ""}/></label>
+      <DateRangeFields startLabel={t("calendar.find.from")} endLabel={t("calendar.find.to")} startName="from" endName="to"
+        start={dates.from} end={dates.to} onRange={(from, to) => setDates({ from, to })}/>
       <button type="submit" className="cal-filled">{t("workspace.search")}</button>
     </div>
   </form>;

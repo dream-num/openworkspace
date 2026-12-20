@@ -294,7 +294,13 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const input = { calendar, title: "Review", time };
     await denied("calendar.event.create", input, reader);
     type Result = { id: string; version: number; scheduleChanges: { by: string }[]; busy: boolean; owner: { id: string } };
-    const meeting = await read<Result>("calendar.event.create", input, editor);
+    const meeting = await read<Result>("calendar.event.create", { ...input, attendees: ["grace"] }, editor);
+    const check = { people: ["bob", "grace"], from: time.start, to: time.end };
+    type Availability = { calendars: { busy: object[] }[] };
+    const busy = await read<Availability>("calendar.freebusy.query", check, other);
+    assert.deepEqual(busy.calendars.map(person => person.busy.length), [1, 1]);
+    const reschedule = await read<Availability>("calendar.freebusy.query", { ...check, excludeEventId: meeting.id }, editor);
+    assert.deepEqual(reschedule.calendars.map(person => person.busy.length), [0, 0]);
     const event = meeting.id;
     await read("calendar.event.update", { event, expectedVersion: meeting.version, title: "Final review" });
     const saved = await read<Result>("calendar.event.get", { event }, reader);

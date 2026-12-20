@@ -73,6 +73,8 @@ Univer's 231 packages (`@univerjs/*`, `@univerjs-pro/*`, `@univer-cli/*`) are un
 
 The Docs editor and the collaboration service import the pinned Apache-2.0 `@univerjs/docs-thread-comment` package directly for text-range comments. The Docs comments preset already installs the same version.
 
+The Office server loads `@univer-cli/svg-facade` under the same Univer SDK terms as the headless editor. It compiles authored SVG into editable presentation elements. The server uses `@babel/parser` (MIT) to validate the compiler output as data. The [CLI authoring guides](../modules/office/cli-guides/README.md) are distributed with their upstream Apache-2.0 license.
+
 The Office worker directly calls the Linux native loader in `@univerjs-pro/engine-formula-rust` 1.6.0 under Univer's terms. The standard headless factory already installs this package and its platform binding.
 
 The models module (A1) brought the Vercel AI SDK on 2026-11-22, twelve packages: `ai` 7.0.179 and its providers `@ai-sdk/openai` 4.0.122, `@ai-sdk/anthropic` 4.0.107, `@ai-sdk/google` 4.0.124 and `@ai-sdk/openai-compatible` 3.0.94, all Apache-2.0, with what they bring: `@ai-sdk/provider`, `@ai-sdk/provider-utils`, `@ai-sdk/gateway`, `@vercel/oidc` and `@workflow/serde` (Apache-2.0), `@standard-schema/spec` (MIT) and `json-schema` (AFL-2.1 or BSD-3-Clause, taken under BSD-3-Clause). `zod` (MIT), which the SDK asks its user to provide, was installed already for the MCP SDK and is now declared at the root. `@ai-sdk/gateway` and `@vercel/oidc` reach Vercel's gateway only for a model named by a string alone; the module always hands the SDK a model of one of its connections, so nothing is sent there.

@@ -243,7 +243,8 @@ copilotScenario("from a sheet, Copilot reads and writes the cells as the person,
 
   // The model was offered the capabilities an outside assistant of the person's is, and none of Copilot's own.
   const [first] = await asked();
-  assert.ok(first.tools.includes("office_sheet_read") && first.tools.includes("office_sheet_write") && first.tools.includes("drive_file_list"));
+  assert.ok(first.tools.includes("office_sheet_read") && first.tools.includes("office_sheet_write"));
+  assert.ok(first.tools.includes("drive_file_lookup") && !first.tools.includes("drive_file_list"), "offer keyword lookup before directory listing");
   assert.ok(!first.tools.some((name) => name.startsWith("copilot_")), "a run is never given Copilot's own capabilities");
   assert.ok(!first.tools.includes("models_connection_create"), "administration stays away from agents unless the organization opens it");
   assert.match(String(first.messages[0].content), /<context-[0-9a-f]+>[\s\S]*"name": "Budget"[\s\S]*office_sheet_read[\s\S]*<\/context-[0-9a-f]+>/);

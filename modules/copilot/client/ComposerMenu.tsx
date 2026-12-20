@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useT } from "@open-workspace/client-core/i18n";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { Check, ChevronLeft, ChevronRight, FolderKanban, FolderOpen, Layers, Link, Paperclip, Search, Settings, X } from "@open-workspace/client-core/ui/icons";
+import { CalendarDays, Check, ChevronLeft, ChevronRight, FolderKanban, FolderOpen, Layers, Link, Paperclip, Search, Settings, X } from "@open-workspace/client-core/ui/icons";
 import { CONTEXT_MAX_RESOURCES } from "@open-workspace/core/surface";
 import type { ProjectSelection } from "@open-workspace/copilot-contracts";
 import { rememberProject, useMatchingProjects } from "./ProjectMentions";
@@ -24,6 +24,7 @@ interface Props {
   canAttach: boolean;
   removeSources?: string;
   close(): void;
+  schedule?: () => void;
   upload(): void;
   drive(): void;
   showConnections: boolean;
@@ -187,6 +188,13 @@ export function ComposerMenu(props: Props) {
       {props.offerSources && branch("app", t("workspace.apps"), <Layers size={18}/>, props.sourceConflict)}
       {props.offerSources && connectors && branch("connection", t("copilot.bp29.mode.connectors"), <Link size={18}/>,
         selectedProjects.length ? t("copilot.composer.leaveProject") : props.sourceConflict)}
+      {props.schedule && <>
+        <hr className="cp-menu-divider"/>
+        <button type="button" role="menuitem" className="cp-menu-item" aria-haspopup="dialog"
+          onClick={() => { close(); props.schedule?.(); }}><CalendarDays size={18}/>
+          <span>{t(selectedProjects.length === 1 ? "copilot.composer.scheduleProject" : "copilot.composer.schedule")}</span>
+        </button>
+      </>}
     </> : <>
       <div className="cp-menu-head">
         <button type="button" className="cp-menu-item" aria-label={searching ? heading : undefined}

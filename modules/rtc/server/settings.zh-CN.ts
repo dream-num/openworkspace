@@ -62,7 +62,7 @@ export default {
   },
   "rtc.maxCallDurationMinutes": {
     label: "最长会议时长（分钟）",
-    description: "单场会议通话可运行的最长分钟数，最高 1440 分钟（24 小时）。达到时长上限的进行中通话将自动结束。",
+    description: "单场会议通话可运行的最长分钟数，默认 1440 分钟（24 小时），最高 1800 分钟（30 小时）。达到时长上限的进行中通话将自动结束。",
   },
   "rtc.signalingBurst": {
     label: "可连续发送的信令请求数",

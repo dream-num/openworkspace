@@ -1,3 +1,4 @@
+import { LocalDateField } from "@open-workspace/client-core/ui/TextField";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { useEffect, useState, type FormEvent } from "react";
 import { displayTimeZone } from "@open-workspace/client-core/localization";
@@ -114,7 +115,7 @@ export function ProjectForm({ workspaceId, currentUserId, project, close, saved 
         <textarea dir="auto" rows={2} maxLength={4000} value={criteria} onChange={event => setCriteria(event.target.value)}/>
       </label>
       <label>{t("projects.plan.deadline")}
-        <input type="datetime-local" value={deadline} onChange={event => setDeadline(event.target.value)}/>
+        <LocalDateField type="datetime-local" value={deadline} onChange={event => setDeadline(event.target.value)}/>
       </label>
       {!project && <>
         {history.length > 0 && <details>

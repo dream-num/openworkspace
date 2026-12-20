@@ -473,6 +473,29 @@ export function formCapabilities(service: FormsService, models?: ModelService): 
       },
     }, (input, context) => service.linkSheet(context, input as Parameters<FormsService["linkSheet"]>[1]), memberOrAdminServiceAvail),
 
+    cap<{ query: string; offset?: number; limit?: number }>({
+      ...query,
+      id: "forms.templates.search",
+      acts: [{ act: "read", resource: FORM_RESOURCE_TYPE }],
+      description: "Search starter names, descriptions, categories or IDs in Chinese or English. Returns only matching template IDs, localized names and illustration keys. Continue with the same query and offset=next.",
+      input: {
+        type: "object", required: ["query"], additionalProperties: false,
+        properties: {
+          query: { type: "string", minLength: 1, maxLength: 200 },
+          offset: { type: "integer", minimum: 0 },
+          limit: { type: "integer", minimum: 1, maximum: 10 },
+        },
+      },
+      output: {
+        type: "object", required: ["templates"], properties: {
+          templates: { type: "array", items: { type: "object", required: ["id", "name", "category"], properties: {
+            id: { type: "string" }, name: { type: "string" }, category: { type: "string" }, headerArtwork: { type: "string" },
+          } } },
+          next: { type: "integer" },
+        },
+      },
+    }, (input, context) => service.searchTemplates(context, input), memberOrAdminServiceAvail),
+
     cap({
       ...query,
       id: "forms.templates.list",

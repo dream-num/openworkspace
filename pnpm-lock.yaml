@@ -210,6 +210,9 @@ importers:
       '@aws-sdk/client-s3':
         specifier: 3.1175.0
         version: 3.1175.0
+      '@babel/parser':
+        specifier: 7.29.14
+        version: 7.29.14
       '@base-ui/react':
         specifier: 1.9.0
         version: 1.9.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -264,6 +267,9 @@ importers:
       '@univer-cli/headless-univer':
         specifier: 1.7.0-insiders.20261215-2bf0b01
         version: 1.7.0-insiders.20261215-2bf0b01(@univerjs-pro/resources@1.7.0-insiders.20261215-2bf0b01(react@19.3.1)(rxjs@7.8.2))(react@19.3.1)(rxjs@7.8.2)
+      '@univer-cli/svg-facade':
+        specifier: 1.7.0-insiders.20261215-2bf0b01
+        version: 1.7.0-insiders.20261215-2bf0b01
       '@univerjs-pro/bases':
         specifier: 1.7.0-insiders.20261215-2bf0b01
         version: 1.7.0-insiders.20261215-2bf0b01(react@19.3.1)
@@ -3725,6 +3731,9 @@ packages:
 
   '@univer-cli/headless-univer@1.7.0-insiders.20261215-2bf0b01':
     resolution: {integrity: sha512-TsjPCEOkScZzWOlVL+hTlMVG1OsQvHa5P8qu64wh9K3r7VIo/WRXgxU5YYFZe0hvKj0l/AjzrjPMhhLoouwvtQ==}
+
+  '@univer-cli/svg-facade@1.7.0-insiders.20261215-2bf0b01':
+    resolution: {integrity: sha512-Jf3LNLf7dd6AyRuzSsK7ETwPSkY2tkMno1MMgYsal9dckL2KjD/vXyiNDhDTgmHsAKcZjhNtkJAchxem0m3jhQ==}
 
   '@univer-cli/univer-render-page@1.7.0-insiders.20261215-2bf0b01':
     resolution: {integrity: sha512-J1B3HhouYBlcbrfJB9OG4zL06TRw04nIjwGNZCh+uUlvcFOQC9LpN6Ob6xG48ZUtikkDgKPRsTatEJBEc+RWqg==}
@@ -8550,6 +8559,8 @@ snapshots:
       - '@univerjs-pro/resources'
       - react
       - rxjs
+
+  '@univer-cli/svg-facade@1.7.0-insiders.20261215-2bf0b01': {}
 
   '@univer-cli/univer-render-page@1.7.0-insiders.20261215-2bf0b01(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(@univer-cli/univer-render-runtime@1.7.0-insiders.20261215-2bf0b01(react@19.3.1)(rxjs@7.8.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rxjs@7.8.2)':
     dependencies:

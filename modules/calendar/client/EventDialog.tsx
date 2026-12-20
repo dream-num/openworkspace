@@ -1,4 +1,9 @@
-import { EventTimes, GuestList, InviteGroup } from "./EventFields";
+import { CALL_DEFAULTS } from "@open-workspace/core/call";
+import { clock, eventSlot, minuteOf } from "./availability";
+import { AvailabilitySummary, MeetingLanes, useAvailability } from "./MeetingLanes";
+import type { EventSlot } from "./EventAvailability";
+import { LocalDateField } from "@open-workspace/client-core/ui/TextField";
+import { EventTimes, GuestList, InviteGroup, invalidMeeting, MeetingLimit } from "./EventFields";
 import { scheduleProjectId } from "@open-workspace/core/projects";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import type { GuestPermissions } from "@open-workspace/calendar-contracts/event";
@@ -20,12 +25,12 @@ import { AlignLeft, Building, Clock3, Globe, Monitor, Repeat, Users, Video, X } 
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import type { DstPolicy, PlainDate, TimeZoneId } from "@open-workspace/core/localization";
 import { MEETING_CODE } from "@open-workspace/core/meeting-code";
-import { addDays, createTimeService, dateOf, icalendarDstPolicy, timeOf } from "@open-workspace/intl/time";
+import { addDays, createTimeService, dateOf, epochMilliseconds, icalendarDstPolicy, isPlainDate, isPlainTime, timeOf } from "@open-workspace/intl/time";
 import { CalendarRefusal, calendarApi, type AiScheduleSuggestion, type CalendarExternalAccountView, type CalendarView, type EventKind, type EventView, type Occurrence, type ResourceView, type Scope, type TimeInput } from "./api";
 import type { SchedulingAnswer } from "@open-workspace/calendar-contracts/scheduling";
 import { AiScheduleAssistant } from "./AiScheduleAssistant";
 import { SchedulingSuggestion } from "./SchedulingSuggestion";
-import { formatRecurrence } from "@open-workspace/intl/recurrence";
+import { formatRecurrence, localOccurrences } from "@open-workspace/intl/recurrence";
 import { createEventMeeting } from "./event-meeting";
 import { editableRepeat, repeatChoices, type AnchorRect } from "./layout";
 
@@ -37,6 +42,7 @@ import { editableRepeat, repeatChoices, type AnchorRect } from "./layout";
 
 export interface Draft {
   addMeeting?: boolean;
+  findTime?: boolean;
   timeZone?: TimeZoneId;
   options?: EventOptions;
   files?: EventFiles;
@@ -75,23 +81,24 @@ export function ScopeDialog({ title, onChoose, onClose, choices = ["this", "foll
   </Modal>;
 }
 
-const pad = (value: number) => String(value).padStart(2, "0");
-const clock = (minutes: number) => `${pad(Math.floor(minutes / 60) % 24)}:${pad(minutes % 60)}`;
 
 const wallClock = createTimeService();
-const minuteOf = (clockTime: string) => Number(clockTime.slice(0, 2)) * 60 + Number(clockTime.slice(3, 5));
 
-export function EventDialog({ people, attachMeet, services, me, draft, fullscreen = false, event, occurrence, calendars, zone, onClose, onSaved }: {
+export function EventDialog({ booking, members, people, deadline, attachMeet, services, me, draft, fullscreen = false, event, occurrence, calendars, zone, onClose, onSaved }: {
+  booking?: boolean;
+  members?: { id: string; name: string }[];
   attachMeet?: boolean;
   people?: { id: string; name: string }[];
+  deadline?: string;
   services: EventServices;
   me: string; draft?: Draft; fullscreen?: boolean; event?: EventView; occurrence?: Occurrence; calendars: CalendarView[]; zone: TimeZoneId;
-  onClose: () => void; onSaved: (message: string, created?: string) => void;
+  onClose: () => void; onSaved: (message: string, created?: string, date?: string) => void;
 }) {
   const t = useT();
   const locale = useLocale();
   const heading = useId();
   const titleField = useRef<HTMLInputElement>(null);
+  const guestField = useRef<HTMLInputElement>(null);
   const writable = calendars.filter((calendar) => calendar.access === "write" || calendar.access === "manage");
   const { meetAvailable, canAddMeet, canSuggest } = services;
   const defaultConferencing = !event && canAddMeet && calendars.some((entry) => entry.defaultConferencing);
@@ -102,7 +109,7 @@ export function EventDialog({ people, attachMeet, services, me, draft, fullscree
   );
   const [files, setFiles] = useState<EventFiles>(draft?.files ?? { attachments: initialAttachments, names: {} });
   const otherAttachments = files.attachments;
-  const [finding, setFinding] = useState(false);
+  const [finding, setFinding] = useState(!!draft?.findTime);
   const [suggestionsOpen, setSuggestions] = useState(false);
   const suggestions = canSuggest && suggestionsOpen;
   const filesChanged = JSON.stringify(otherAttachments) !== JSON.stringify(initialAttachments);
@@ -110,14 +117,17 @@ export function EventDialog({ people, attachMeet, services, me, draft, fullscree
   // An occurrence of a series is shown at its own time; what the series is changed to is worked out when it is saved.
   const time = occurrence?.time ?? event?.time;
   const startMinutes = draft?.minutes ?? 9 * 60;
-  const endMinutes = draft?.endMinutes ?? Math.min(startMinutes + 60, 24 * 60 - 1);
+  const endMinutes = draft?.endMinutes ?? startMinutes + (draft?.addMeeting ? CALL_DEFAULTS.scheduledMinutes : 60);
   const [title, setTitle] = useState(event?.title ?? draft?.title ?? "");
   const [allDay, setAllDay] = useState(time ? time.kind === "allDay" : Boolean(draft?.allDay));
   const [startDate, setStartDate] = useState<string>(time ? (time.kind === "allDay" ? time.start : dateOf(time.start.replace(/Z$/, "").replace(/\.\d+$/, ""))) : draft!.date);
-  const [endDate, setEndDate] = useState<string>(time ? (time.kind === "allDay" ? addDays(time.end, -1) : dateOf(time.end.replace(/Z$/, "").replace(/\.\d+$/, ""))) : (draft!.endDate ?? draft!.date));
+  const [endDate, setEndDate] = useState<string>(time ? (time.kind === "allDay" ? addDays(time.end, -1) : dateOf(time.end.replace(/Z$/, "").replace(/\.\d+$/, ""))) : (endMinutes >= 1440 ? addDays(draft!.date, 1) : draft!.endDate ?? draft!.date));
   const [startTime, setStartTime] = useState(time && time.kind !== "allDay" ? timeOf(time.start.replace(/Z$/, "").replace(/\.\d+$/, "")).slice(0, 5) : clock(startMinutes));
-  const [endTime, setEndTime] = useState(time && time.kind !== "allDay" ? timeOf(time.end.replace(/Z$/, "").replace(/\.\d+$/, "")).slice(0, 5) : clock(Math.min(endMinutes, 24 * 60 - 1)));
+  const [endTime, setEndTime] = useState(time && time.kind !== "allDay" ? timeOf(time.end.replace(/Z$/, "").replace(/\.\d+$/, "")).slice(0, 5) : clock(endMinutes));
   const [timeZone, setTimeZone] = useState<TimeZoneId>(time?.kind === "zoned" ? time.timeZone : draft?.timeZone ?? zone);
+  const [ending, setEnding] = useState("project");
+  const [count, setCount] = useState("2");
+  const [until, setUntil] = useState("");
   const [rule, setRule] = useState<string | null>(event?.recurrence ?? draft?.recurrence ?? null);
   const [interval, setIntervalText] = useState(() => String(editableRepeat(event?.recurrence ?? draft?.recurrence ?? null)?.parsed.interval ?? 1));
   const [options, setOptions] = useState<EventOptions>(draft?.options ?? {
@@ -136,6 +146,7 @@ export function EventDialog({ people, attachMeet, services, me, draft, fullscree
   const [declineMessage, setDeclineMessage] = useState(event?.declineMessage ?? "");
   const [guest, setGuest] = useState("");
   const [guestOpen, setGuestOpen] = useState(false);
+  const [guestAbove, setGuestAbove] = useState(false);
   const [guestActive, setGuestActive] = useState(0);
   const [pendingGuest, setPendingGuest] = useState(false);
   const [calendar, setCalendar] = useState(event?.calendar ?? draft?.calendar ?? writable.find((entry) => entry.primary)?.id ?? writable[0]?.id ?? "");
@@ -160,6 +171,24 @@ export function EventDialog({ people, attachMeet, services, me, draft, fullscree
   const [meetingState, setMeetingState] = useState<"none" | "pending" | "attached">(initialMeeting ? "attached" : attachMeet || draft?.addMeeting ? "pending" : "none");
   const meetingDismissed = useRef(draft?.addMeeting === false);
   const [meetingCode, setMeetingCode] = useState<string | null>();
+  const slot: EventSlot = { date: startDate, endDate, startTime, endTime, allDay };
+  const meeting = meetingState !== "none";
+  const showLanes = meeting || guests.length > 0;
+  const availability = useAvailability(slot, timeZone, guests, showLanes, event?.id);
+  const overLimit = meeting && invalidMeeting(slot, timeZone, services.maxDuration);
+  const suggestedDuration = Math.min(CALL_DEFAULTS.scheduledMinutes, services.maxDuration);
+  function addVideo() {
+    meetingDismissed.current = false;
+    setMeetingState("pending");
+    // Preserve explicit grid selections, edits and multi-day events.
+    if (!event && !allDay && draft?.endMinutes === undefined && startDate === endDate && startTime === clock(startMinutes) && endTime === clock(endMinutes)) {
+      selectSlot(eventSlot(startDate, { start: startMinutes, end: startMinutes + suggestedDuration }));
+    }
+  }
+  function selectSlot(next: EventSlot) {
+    setStartDate(next.date); setEndDate(next.endDate); setStartTime(next.startTime); setEndTime(next.endTime);
+    setAllDay(next.allDay); setChoices(undefined); setChoice(undefined);
+  }
   const createdMeeting = useRef<string | undefined>(undefined);
   useEffect(() => {
     if (event) return;
@@ -186,10 +215,10 @@ export function EventDialog({ people, attachMeet, services, me, draft, fullscree
   useEffect(() => setGuestActive(0), [guestResults]);
   // Apply the organization's default conferencing policy once guests are added to a new event, unless the person removed it.
   useEffect(() => {
-    if (defaultConferencing && guests.length > 0 && meetingState === "none" && !meetingDismissed.current) {
-      setMeetingState("pending");
+    if (defaultConferencing && !allDay && guests.length > 0 && meetingState === "none" && !meetingDismissed.current) {
+      addVideo();
     }
-  }, [defaultConferencing, guests.length, meetingState]);
+  }, [defaultConferencing, allDay, guests.length, meetingState]);
   useEffect(() => {
     if (meetingState !== "attached" || !initialMeeting?.id || !meetAvailable) { setMeetingCode(undefined); return; }
     let active = true;
@@ -201,6 +230,40 @@ export function EventDialog({ people, attachMeet, services, me, draft, fullscree
   const zones = useMemo(() => eventTimeZones(zone), [zone]);
   const repeats = startDate ? repeatChoices(startDate as PlainDate, !allDay) : [];
   const repeating = editableRepeat(rule);
+  const showRepeatEnd = !event && (people || booking || meeting);
+  const canEndAtDeadline = deadline && startDate <= deadline;
+  const repeatEnd = ending === "project" && !canEndAtDeadline ? "never" : ending;
+  function showGuestSearch(input: HTMLInputElement) {
+    const bounds = input.getBoundingClientRect();
+    setGuestAbove(bounds.top > window.innerHeight - bounds.bottom);
+    setGuestOpen(true);
+  }
+  function newRule() {
+    if (!showRepeatEnd || !repeating || repeatEnd === "never") return rule;
+    if (repeatEnd === "count") return formatRecurrence({ ...repeating.parsed, count: Number(count), until: undefined });
+    const date = repeatEnd === "project" ? deadline! : until;
+    const limit = allDay ? { date } : { instant: wallClock.toInstant(date + "T23:59:59", timeZone, icalendarDstPolicy).instant! };
+    return formatRecurrence({ ...repeating.parsed, count: undefined, until: limit });
+  }
+  function previewDates() {
+    if (!showRepeatEnd || !repeating || !isPlainDate(startDate) || (!allDay && !isPlainTime(startTime))) return;
+    if (repeatEnd === "date" && (!isPlainDate(until) || until < startDate)) return;
+    if (repeatEnd === "count" && (!Number.isInteger(Number(count)) || Number(count) < 1 || Number(count) > 100000)) return;
+    const start = startDate + "T" + (allDay ? "00:00" : startTime);
+    const dates = [];
+    const format = new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", timeZone: "UTC" });
+    // Expand only a few occurrences using the same rule and zone as Save.
+    const toInstant = (local: string) => {
+      const at = wallClock.toInstant(local, timeZone, icalendarDstPolicy).instant;
+      return at ? epochMilliseconds(at) : undefined;
+    };
+    for (const local of localOccurrences({ start, recurrence: newRule() ?? undefined }, toInstant)) {
+      dates.push(format.format(Date.parse(dateOf(local) + "T12:00:00Z")));
+      if (dates.length === 3) break;
+    }
+    if (dates.length) return t("calendar.project.preview", { dates: dates.join(" · ") });
+  }
+  const preview = previewDates();
   const known = repeats.find((entry) => entry.rule === (repeating?.base ?? rule));
 
   const [applied, setApplied] = useState<{ exact: Extract<SchedulingAnswer, { state: "suggested" }>; start: string; end: string; zone: string }>();
@@ -269,7 +332,7 @@ export function EventDialog({ people, attachMeet, services, me, draft, fullscree
       let meetingId = createdMeeting.current;
       if (!meetingId) {
         const invitees = guests.map((entry) => entry.id).filter((id) => id !== me && !id.startsWith("google-guest:"));
-        meetingId = await createEventMeeting(ti, allDay ? zone : timeZone, title, rule, invitees);
+        meetingId = await createEventMeeting(ti, allDay ? zone : timeZone, title, event ? rule : newRule(), invitees);
         createdMeeting.current = meetingId;
       }
       return [...otherAttachments, { type: appointmentMeetingType, id: meetingId }];
@@ -286,12 +349,12 @@ export function EventDialog({ people, attachMeet, services, me, draft, fullscree
       if (!event) {
         const ti = timeInput();
         const attachments = await resolveAttachments(ti);
-        const created = await calendarApi.create({ ...details(), ...(attachments ? { attachments } : {}), ...(reminder !== null && { reminderMinutes: reminder }), ...(writeToExternal && writableExternalAccounts.length > 0 ? { writeToExternal: true, externalAccountId: writableExternalAccounts[0].id } : {}), time: ti, ...(calendar ? { calendar } : {}), ...(rule ? { recurrence: rule } : {}) });
+        const created = await calendarApi.create({ ...details(), ...(attachments ? { attachments } : {}), ...(reminder !== null && { reminderMinutes: reminder }), ...(writeToExternal && writableExternalAccounts.length > 0 ? { writeToExternal: true, externalAccountId: writableExternalAccounts[0].id } : {}), time: ti, ...(calendar ? { calendar } : {}), ...(rule ? { recurrence: newRule()! } : {}) });
         if (writeToExternal && !created.externalSync?.written) {
-          onSaved(t("calendar.coex.savedLocally"), created.id);
+          onSaved(t("calendar.coex.savedLocally"), created.id, startDate);
           return;
         }
-        onSaved(t("calendar.saved"), created.id);
+        onSaved(t("calendar.saved"), created.id, startDate);
         return;
       } else if (onlyReminder) {
         await calendarApi.reminder(event.id, reminder);
@@ -324,6 +387,7 @@ export function EventDialog({ people, attachMeet, services, me, draft, fullscree
   }
   const submit = (formEvent: FormEvent) => {
     formEvent.preventDefault();
+    if (overLimit) return;
     if (event?.recurrence && occurrence && !onlyReminder) setAsking(true);
     else void save();
   };
@@ -363,7 +427,7 @@ export function EventDialog({ people, attachMeet, services, me, draft, fullscree
     }
   }, [pendingGuest, guestSearch.loading]);
 
-  const saveButton = <Button type="submit" variant="filled" className="cal-filled" disabled={saving || pendingGuest || !calendar}>{people && !event && guests.length ? t("calendar.project.send", { count: guests.length }) : t("calendar.save")}</Button>;
+  const saveButton = <Button type="submit" variant="filled" className="cal-filled" disabled={saving || overLimit || pendingGuest || !calendar || (meetingState === "pending" && !canAddMeet)}>{(people || booking) && !event && guests.length ? t("calendar.project.send", { count: guests.length }) : t("calendar.save")}</Button>;
   return <Modal className={`cal-event-dialog cal-full-editor${fullscreen ? " cal-fullscreen" : ""}`} labelledBy={heading} onClose={onClose} focus={titleField}>
     <form onSubmit={submit}>
       <div className="cal-dialog-head">
@@ -372,7 +436,7 @@ export function EventDialog({ people, attachMeet, services, me, draft, fullscree
         <input ref={titleField} className="cal-title-field" aria-label={t("calendar.addTitle")} placeholder={t("calendar.addTitle")} value={title} onChange={(change) => setTitle(change.target.value)}/>
         {fullscreen && saveButton}
       </div>
-      {!fullscreen && !people && <div className="cal-kind-tabs" role="radiogroup" aria-label={t("calendar.eventKind.label")}>
+      {!fullscreen && !people && !booking && <div className="cal-kind-tabs" role="radiogroup" aria-label={t("calendar.eventKind.label")}>
         {(["default", "focusTime", "outOfOffice"] as const).map((kind) => (
           <Button key={kind} role="radio" aria-checked={eventKind === kind}
             className={`cal-kind-tab ${eventKind === kind ? "chosen" : ""}`}
@@ -392,7 +456,7 @@ export function EventDialog({ people, attachMeet, services, me, draft, fullscree
         </div>
       )}
       <div className="cal-editor-when">
-        <div className="cal-row"><Clock3 size={20} aria-hidden/>
+        <div className="cal-row cal-time-row"><Clock3 size={20} aria-hidden/>
           <EventTimes startDate={startDate} endDate={endDate} startTime={startTime} endTime={endTime} timeZone={timeZone} allDay={allDay} required
             setStartDate={setStartDate} setEndDate={setEndDate} setStartTime={setStartTime} setEndTime={setEndTime}/>
         </div>
@@ -425,23 +489,36 @@ export function EventDialog({ people, attachMeet, services, me, draft, fullscree
               if (change.target.validity.valid) setRule(formatRecurrence({ ...repeating.parsed, interval: change.target.valueAsNumber }));
             }}/><span>{t("calendar.repeatUnit", { unit: repeating.parsed.freq, count: repeating.parsed.interval })}</span>
           </label>}
+          {showRepeatEnd && repeating && <>
+            <SelectControl aria-label={t("calendar.project.end")} value={repeatEnd}
+              onChange={change => setEnding(change.target.value)}>
+              {canEndAtDeadline && <option value="project">{t("calendar.project.byDeadline", { date: deadline })}</option>}
+              <option value="date">{t("calendar.project.byDate")}</option>
+              <option value="count">{t("calendar.project.byCount")}</option>
+              <option value="never">{t("calendar.project.noEnd")}</option>
+            </SelectControl>
+            {repeatEnd === "date" && <LocalDateField type="date" min={startDate} value={until} required
+              aria-label={t("calendar.project.byDate")} onChange={e => setUntil(e.target.value)}/>}
+            {repeatEnd === "count" && <input type="number" min={1} max={100000} value={count} required
+              aria-label={t("calendar.project.byCount")} onChange={e => setCount(e.target.value)}/>}
+          </>}
+          {preview && <small className="cal-repeat-preview" aria-live="polite">{preview}</small>}
         </div></div>
       </div>
+      {overLimit && <MeetingLimit slot={slot} limit={services.maxDuration} select={selectSlot}/>}
       <div className="cal-editor-columns">
         <div className="cal-editor-details">
-          {fullscreen && <div className="cal-editor-tabs" role="tablist" aria-label={t("calendar.eventDetails")}>
+          <div className="cal-editor-tabs" role="tablist" aria-label={t("calendar.eventDetails")}>
             <Button role="tab" aria-selected={!finding} onClick={() => setFinding(false)}>{t("calendar.eventDetails")}</Button>
             <Button role="tab" aria-selected={finding} onClick={() => setFinding(true)}>{t("calendar.findTime")}</Button>
-          </div>}
-          {finding && startDate && endDate && <EventAvailability calendar={calendar} guests={guests} zone={timeZone}
-            slot={{ date: startDate, endDate, startTime, endTime, allDay }} select={slot => {
-              setStartDate(slot.date); setEndDate(slot.endDate); setStartTime(slot.startTime); setEndTime(slot.endTime);
-              setAllDay(false); setChoices(undefined); setChoice(undefined);
-            }}/>}
+            {!finding && guests.length > 0 && <AvailabilitySummary data={availability}/>}
+          </div>
+          {finding && (showLanes ? <MeetingLanes data={availability} select={selectSlot}/> :
+            startDate && endDate && <EventAvailability calendar={calendar} guests={guests} zone={timeZone} slot={slot} select={selectSlot}/>)}
           <div hidden={finding}>
             {(meetingState === "attached" || canAddMeet) && <div className="cal-row"><Video size={20} aria-hidden/>
               <div className="cal-fields cal-meet-row">
-                {meetingState === "none" && <Button variant="outlined" onClick={() => { meetingDismissed.current = false; setMeetingState("pending"); }}>{t("calendar.meet.add")}</Button>}
+                {meetingState === "none" && <Button variant="outlined" onClick={addVideo}>{t("calendar.meet.add")}</Button>}
                 {meetingState === "pending" && <div className="cal-meet-attached">
                   <span>{t("calendar.meet.pending")}</span>
                   <button type="button" className="cal-round small" aria-label={t("calendar.meet.remove")} title={t("calendar.meet.remove")} onClick={() => { meetingDismissed.current = true; setMeetingState("none"); }}><X size={16}/></button>
@@ -488,10 +565,11 @@ export function EventDialog({ people, attachMeet, services, me, draft, fullscree
                 setGuestOpen(false);
                 if (guest.trim() && !event.target.closest(".pc-holder")) setPendingGuest(true);
               }}>
-                <input role="combobox" aria-autocomplete="list" aria-expanded={guestOpen && Boolean(guest.trim())} aria-controls={`${heading}-people-list`}
+                <input ref={guestField} role="combobox" aria-autocomplete="list" aria-expanded={guestOpen && Boolean(guest.trim())} aria-controls={`${heading}-people-list`}
                   aria-activedescendant={guestOpen && guestResults[guestActive] ? `${heading}-people-list-${guestActive}` : undefined}
                   aria-label={t("calendar.addGuests")} placeholder={t("calendar.addGuests")} value={guest} autoComplete="off"
-                  onFocus={() => setGuestOpen(true)} onChange={(change) => { setPendingGuest(false); setGuest(change.target.value); setGuestOpen(true); }}
+                  onFocus={event => showGuestSearch(event.currentTarget)}
+                  onChange={event => { setPendingGuest(false); setGuest(event.target.value); showGuestSearch(event.currentTarget); }}
                   onKeyDown={(key) => {
                     if (inspectPerson(key)) return;
                     if (guestOpen && Boolean(guest.trim())) {
@@ -504,12 +582,12 @@ export function EventDialog({ people, attachMeet, services, me, draft, fullscree
                       else if (guest.trim()) setPendingGuest(true);
                     }
                   }}/>
-                {guestOpen && Boolean(guest.trim()) && <div className="pp-popup">
+                {guestOpen && Boolean(guest.trim()) && <div className="pp-popup" data-above={guestAbove}>
                   <PeopleList id={`${heading}-people-list`} label={t("workspace.people.people")} results={guestResults} active={guestActive} loading={guestSearch.loading} failed={guestSearch.failed} more={guestSearch.more} showSourceBadge
                     onPick={addGuestEntry} onActive={setGuestActive}/>
                 </div>}
               </div>
-              <InviteGroup people={people} guests={guests} change={setGuests}/>
+              <InviteGroup people={people ?? members} conversation={!!members} guests={guests} change={setGuests}/>
               <GuestList guests={guests} remove={id => setGuests(current => current.filter(guest => guest.id !== id))}/>
               {suggestions && allDay && <p>{t("calendar.noAvailability")}</p>}
               {canSuggest && (!fullscreen || suggestions) && suggest && <SchedulingSuggestion key={JSON.stringify([me, calendar, guests[0].id, startDate, startTime, endTime, timeZone])}
@@ -571,7 +649,13 @@ export function EventDialog({ people, attachMeet, services, me, draft, fullscree
         </div>
       </div>
       {problem && !choices && <p className="cal-problem" role="alert">{problem}</p>}
-      {!fullscreen && <div className="cal-dialog-actions">{saveButton}</div>}
+      {!fullscreen && <div className="cal-dialog-actions">
+        {finding && <Button className="cal-jump-guests" icon={Users} onClick={() => {
+          guestField.current?.scrollIntoView({ block: "center" });
+          guestField.current?.focus({ preventScroll: true });
+        }}>{t("calendar.addGuests")}</Button>}
+        {saveButton}
+      </div>}
     </form>
     {asking && <ScopeDialog title={t("calendar.editRecurring")} choices={permissionsChanged || declineMessage !== (event?.declineMessage ?? "") || color !== event?.color || lines !== event?.descriptionLines || rule !== event?.recurrence || meetingChanged || filesChanged || kindChanged || resourcesChanged ? ["following", "all"] : undefined} onClose={() => setAsking(false)} onChoose={(scope) => { setAsking(false); void save(scope); }}/>}
   </Modal>;

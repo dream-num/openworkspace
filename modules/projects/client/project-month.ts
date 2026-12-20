@@ -68,3 +68,58 @@ export function monthLanes<T extends { start?: number; end?: number }>(items: T[
   }
   return { weeks, dates };
 }
+
+// The axis is civil-date arithmetic. Never allocate one cell per day of a
+// long-running project, and never divide elapsed milliseconds by 24 hours.
+export function projectTimeline(zone: string, today: string, items: readonly { start?: number; end?: number }[], dates: readonly string[]) {
+  const clock = calendarDays(zone);
+  let first = "", last = "";
+  function include(date: string) {
+    if (!first || date < first) first = date;
+    if (!last || date > last) last = date;
+  }
+  let start = Infinity, finish = -Infinity;
+  for (const row of items) {
+    if (row.start === undefined) continue;
+    start = Math.min(start, row.start);
+    finish = Math.max(finish, row.start, (row.end ?? row.start) - 1);
+  }
+  if (Number.isFinite(start)) {
+    include(clock.day(start));
+    include(clock.day(finish));
+  }
+  for (const date of dates) include(date);
+  if (!first) include(today);
+  const origin = addDays(first, -90);
+  const index = (date: string) => daysBetween(origin, date);
+  const length = index(last) + 91;
+  const dateAt = (index: number) => addDays(origin, index);
+  function span(row: { start?: number; end?: number }) {
+    if (row.start === undefined) return;
+    const a = index(clock.day(row.start));
+    const b = index(clock.day(Math.max(row.start, (row.end ?? row.start) - 1)));
+    if (a >= length || b < 0) return;
+    return { first: Math.max(0, a), last: Math.min(length - 1, b), continued: a < 0, continues: b >= length };
+  }
+  return { origin, length, first: index(first), last: index(last), today: index(today), index, dateAt, span,
+    startAt: (index: number) => clock.start(dateAt(index)) };
+}
+
+export function timelineWindow(left: number, width: number, scale: number, count: number) {
+  const buffer = 8;
+  const from = Math.max(0, Math.floor(left / scale) - buffer);
+  const to = Math.min(count, Math.ceil((left + width) / scale) + buffer);
+  return { from, to, center: Math.min(count - 1, Math.floor((left + width / 2) / scale)) };
+}
+
+/** Use the unobscured timeline, without the extra columns rendered for scrolling. */
+export function timelineEdge(span: { first: number; last: number }, viewport: { left: number; width: number },
+  scale: number, point: boolean) {
+  if (!viewport.width) return;
+  // Due dates occupy a 12px square rotated around the middle of a day.
+  const center = (span.first + 0.5) * scale;
+  const start = point ? center - 6 * Math.SQRT2 : span.first * scale;
+  const end = point ? center + 6 * Math.SQRT2 : (span.last + 1) * scale;
+  if (end <= viewport.left) return "left";
+  if (start >= viewport.left + viewport.width) return "right";
+}

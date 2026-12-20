@@ -64,7 +64,7 @@ test("tells who is asking and serves its modules' tools to MCP clients", async (
     "organization_people_search", "organization_people_get", "organization_people_update", "directoryfixture_place_share", "directoryfixture_agent_add",
     // Protected places the caller manages (EN2) and module resource-role mappings (BP57 Step D).
     "authorization_protection_list", "authorization_resourceroles_list",
-    "drive_file_list", "drive_file_search", "drive_file_read", "drive_folder_create", "drive_file_update", "drive_file_trash", "drive_file_restore", "drive_file_copy",
+    "drive_file_list", "drive_file_lookup", "drive_file_search", "drive_file_read", "drive_folder_create", "drive_file_update", "drive_file_trash", "drive_file_restore", "drive_file_copy",
     // Personal samples can be read and withdrawn. Creating them follows the administration channel policy.
     "drive_samples_get", "drive_samples_remove",
     // A move's files checked against its source (EN1).
@@ -94,14 +94,14 @@ test("tells who is asking and serves its modules' tools to MCP clients", async (
     "drive_drive_member_add", "drive_drive_member_update", "drive_drive_member_remove", "drive_drive_serviceaccount_list",
     "drive_file_access_check", "drive_file_sent_list",
     "drive_access_get", "drive_access_explain", "drive_access_request", "office_file_cover", ...modules.covers.ready ? ["office_page_render"] : [],
-    "office_tool_submit", "office_tool_result", "office_document_create", "office_sheet_read", "office_sheet_write", "office_sheet_reshape",
+    "office_tool_submit", "office_tool_result", "office_skill_read", "office_document_create", "office_sheet_read", "office_sheet_write", "office_sheet_reshape",
     "office_sheet_cell_get", "office_sheet_cell_set", "office_doc_read", "office_mention_list", "office_mention_create", "office_mention_preference_get", "office_mention_preference_set", "office_doc_write", "office_doc_place", "office_doc_image_place",
     // The comments of every kind of document, with the people they mention (MN3).
     "office_comment_list", "office_comment_add", "office_comment_reply", "office_comment_resolve", "office_comment_edit", "office_comment_delete", "office_comment_reaction_set",
     "office_part_explain", "office_part_grant", "office_part_list", "office_part_protect", "office_part_request", "office_part_revoke", "office_part_unprotect", "office_part_update",
     // What keeps its place in a sheet, for whatever binds to it (S2), and a record worked out unsaved (S3).
     "office_range_list", "office_range_read", "office_range_append", "office_range_try", "office_range_name", "office_range_remove",
-    "office_slide_read", "office_slide_add", "office_slide_place", "office_slide_image_place", "office_slide_change", "office_base_read", "office_base_write", "office_base_reshape",
+    "office_slide_read", "office_slide_compile", "office_slide_add", "office_slide_place", "office_slide_image_place", "office_slide_change", "office_base_read", "office_base_write", "office_base_reshape",
     "office_board_read", "office_board_add", "office_board_change", "office_document_export", "office_doc_spoken_get",
     // A document's own locale, CSV imported with a preview, and what an export was made with (G6).
     "office_document_locale_get", "office_document_locale_update", "office_sheet_import_preview", "office_sheet_import", "office_export_get",
@@ -262,7 +262,7 @@ test("tells who is asking and serves its modules' tools to MCP clients", async (
     "sites_binding_list", "sites_binding_validate", "sites_binding_describe", "sites_binding_query", "sites_binding_try", "sites_binding_mutate", "sites_binding_export",
     "sites_binding_cell_read", "sites_binding_cell_write",
     // BP56: Forms bound 1:1 to smart tables (AI draft/suggest/summarize tools appear once a model is connected).
-    "forms_form_create", "forms_form_fields", "forms_form_get", "forms_form_list", "forms_form_update", "forms_form_delete", "forms_form_publish", "forms_form_unpublish", "forms_sheet_link", "forms_templates_list",
+    "forms_form_create", "forms_form_fields", "forms_form_get", "forms_form_list", "forms_form_update", "forms_form_delete", "forms_form_publish", "forms_form_unpublish", "forms_sheet_link", "forms_templates_list", "forms_templates_search",
     "forms_response_submit", "forms_response_list", "forms_response_get", "forms_response_mine", "forms_response_update", "forms_response_delete", "forms_response_summary",
     "forms_quiz_grade", "forms_quiz_release", "forms_policy_get",
     "notifications_device_list", "notifications_device_register", "notifications_device_revoke", "notifications_device_unregister",
@@ -432,7 +432,7 @@ test("tells who is asking and serves its modules' tools to MCP clients", async (
       "identity running"]);
   // A module whose place is made and which is not built yet is listed as planned. None is now: media was the last.
   expect(loaded.filter((module: Listed) => module.state === "planned").map((module: Listed) => module.id)).toEqual([]);
-  expect(loaded.find((module: { id: string }) => module.id === "office")).toMatchObject({ requires: ["workspace.documents"], provides: ["office.pending-change-worktrees", "office.forms-port", "office.base-reporting"] });
+  expect(loaded.find((module: { id: string }) => module.id === "office")).toMatchObject({ requires: ["workspace.documents"], provides: ["office.pending-change-worktrees", "office.worktree.covers", "office.forms-port", "office.base-reporting"] });
   // A tool that cannot do what was asked says why instead of failing the request.
   const refused = await call("tools/call", { name: "drive_folder_create", arguments: { project: "yes" } });
   expect(refused.result).toMatchObject({ isError: true, content: [{ type: "text", text: "name is needed. project must be boolean." }] });

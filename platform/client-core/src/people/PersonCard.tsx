@@ -8,7 +8,7 @@ import { currentSession, sessionScope, useSession } from "../account";
 import { AgentAvatar } from "../AgentAvatar";
 import { callCapability } from "../capabilities";
 import { translateParts, useLocale, useT } from "../i18n";
-import { UserText } from "../text";
+import { composing, UserText } from "../text";
 import { ArrowLeft, CalendarDays, Check, ChevronRight, Clock3, Copy, UserPlus, Users } from "../ui/icons";
 import { useComponent } from "../ui/useComponent";
 import { personActions, personSections } from "./actions";
@@ -301,7 +301,7 @@ export function inspectPerson(event: React.KeyboardEvent) {
 const OPEN_AFTER = 400;
 const CARD_WIDTH = 320;
 
-function placeUnder(trigger: HTMLElement, popup?: HTMLElement | null): CSSProperties {
+function placeUnder(trigger: HTMLElement, popup?: HTMLElement | null, positionCard?: PersonNameProps["positionCard"]): CSSProperties {
   const name = (trigger.firstElementChild?.matches(".pp-avatar, .ch-avatar, .sh-avatar, .ct-avatar, .m-avatar") && trigger.childElementCount === 1
     ? trigger.firstElementChild : trigger).getBoundingClientRect();
   const width = Math.min(CARD_WIDTH, window.innerWidth - 16);
@@ -316,7 +316,9 @@ function placeUnder(trigger: HTMLElement, popup?: HTMLElement | null): CSSProper
       top = above >= 8 ? Math.min(above, bottomLimit) : bottomLimit;
     }
   }
-  if (popup && typeof popup.showPopover === "function" && popup.matches(":popover-open")) return { left, top, width };
+  if (popup && typeof popup.showPopover === "function" && popup.matches(":popover-open")) {
+    return positionCard?.(trigger, { left, top, width, height: popup.offsetHeight }) ?? { left, top, width };
+  }
   return fixedPosition(trigger, left, top, width);
 }
 
@@ -385,6 +387,10 @@ const CLOSE_AFTER = 200;
 interface PersonNameProps {
   /** A surrounding row owns focus and activation, for example a picker option. */
   embedded?: boolean;
+  /** Keep the profile on hover and focus while the row has its own primary action. */
+  onActivate?: () => void;
+  /** Allow a scrolling list to keep its controls and the active row clear of a top-layer preview. */
+  positionCard?: (trigger: HTMLElement, card: { left: number; top: number; width: number; height: number }) => CSSProperties | undefined;
   fitViewport?: boolean;
   defer?: boolean;
   id: string;
@@ -404,7 +410,7 @@ export function PersonName(props: PersonNameProps) {
   return <PersonTrigger key={JSON.stringify([scope, props.id])} {...props}/>;
 }
 
-function PersonTrigger({ id, entry, label, embedded, fallbackCard, className = "", style, children, fitViewport = true, defer, chip }: PersonNameProps) {
+function PersonTrigger({ id, entry, label, embedded, onActivate, positionCard, fallbackCard, className = "", style, children, fitViewport = true, defer, chip }: PersonNameProps) {
   const t = useT();
   const popup = useId();
   const [card, setCard] = useState<RichPersonCard | null | undefined>();
@@ -428,7 +434,7 @@ function PersonTrigger({ id, entry, label, embedded, fallbackCard, className = "
     // focus containment and the DOM relationship to the trigger.
     const element = panel.current;
     if (fitViewport && element?.isConnected && typeof element.showPopover === "function" && !element.matches(":popover-open")) element.showPopover();
-    const measure = () => { if (trigger.current) setPlace(placeUnder(trigger.current, fitViewport ? element : null)); };
+    const measure = () => { if (trigger.current) setPlace(placeUnder(trigger.current, fitViewport ? element : null, positionCard)); };
     const resize = fitViewport && panel.current ? new ResizeObserver(measure) : undefined;
     if (panel.current) resize?.observe(panel.current);
     measure();
@@ -440,7 +446,7 @@ function PersonTrigger({ id, entry, label, embedded, fallbackCard, className = "
       window.removeEventListener("scroll", measure, true);
       window.removeEventListener("resize", measure);
     };
-  }, [shown, fitViewport]);
+  }, [shown, fitViewport, positionCard]);
   useEffect(() => {
     if (!embedded) return;
     const action = holder.current?.closest<HTMLElement>("button, a, [role=option], [role=button]");
@@ -495,6 +501,19 @@ function PersonTrigger({ id, entry, label, embedded, fallbackCard, className = "
     };
   }, [open]);
   const later = (next: boolean, wait: number) => { clearTimeout(timer.current); timer.current = setTimeout(() => setOpen(next), wait); };
+  const activate = () => {
+    clearTimeout(timer.current);
+    if (onActivate) {
+      pinned.current = false;
+      setOpen(false);
+      onActivate();
+      return;
+    }
+    setOpen(was => {
+      pinned.current = !was;
+      return !was;
+    });
+  };
   const close = (event: { key: string; stopPropagation(): void }) => {
     if (event.key !== "Escape" || !open) return;
     event.stopPropagation();
@@ -514,7 +533,7 @@ function PersonTrigger({ id, entry, label, embedded, fallbackCard, className = "
     onMouseEnter={() => { if (!pinned.current) later(true, OPEN_AFTER); }}
     onMouseLeave={() => { if (!pinned.current) later(false, CLOSE_AFTER); }}>
     <span ref={trigger} role={embedded ? "img" : "button"} className="pc-trigger" aria-label={label ?? (embedded || chip?.avatarOnly ? name : undefined)}
-      tabIndex={embedded ? undefined : 0} aria-haspopup={embedded ? undefined : "dialog"} aria-expanded={embedded ? undefined : shown} aria-controls={open && resolvedCard ? popup : undefined}
+      tabIndex={embedded ? undefined : 0} aria-haspopup={embedded || onActivate ? undefined : "dialog"} aria-expanded={embedded || onActivate ? undefined : shown} aria-controls={open && resolvedCard ? popup : undefined}
       onMouseDown={(event) => {
         if (trigger.current?.closest('[role="option"]')) {
           event.preventDefault();
@@ -530,12 +549,7 @@ function PersonTrigger({ id, entry, label, embedded, fallbackCard, className = "
         event.preventDefault();
         event.stopPropagation();
         pointerDown.current = false;
-        clearTimeout(timer.current);
-        setOpen((was) => {
-          const next = !was;
-          pinned.current = next;
-          return next;
-        });
+        activate();
       }}
       onFocus={() => {
         if (pointerDown.current) { pointerDown.current = false; return; }
@@ -543,15 +557,11 @@ function PersonTrigger({ id, entry, label, embedded, fallbackCard, className = "
       }}
       onBlur={(event) => leaveBlur(event.relatedTarget)}
       onKeyDown={(event) => {
+        if (composing(event)) return;
         if (event.key === "Enter" || event.key === " ") {
           event.preventDefault();
           event.stopPropagation();
-          clearTimeout(timer.current);
-          setOpen((was) => {
-            const next = !was;
-            pinned.current = next;
-            return next;
-          });
+          activate();
           return;
         }
         close(event);

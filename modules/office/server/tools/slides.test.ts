@@ -5,6 +5,7 @@ import { PageElementTypeEnum, resolveSlideElementTextDocument, type ISlideData }
 import { readConfig } from "@open-workspace/server-core/config";
 import { withUniver } from "./headless.ts";
 import { initialContent } from "./initial-content.ts";
+import { compileSlide } from "./slide-svg.ts";
 import { addSlides, changeSlide, openPresentation, readPresentation, reviewSlideTitle } from "./slides.ts";
 
 const license = readConfig({ WORKSPACE_DATA: "/tmp/workspace-unused" }).browserLicense;
@@ -51,4 +52,34 @@ test("creating a multi-slide presentation leaves slide 1 active, and adding slid
   });
   assert.equal(updated.slideOrder.length, 3);
   assert.equal(updated.activeSlideId, data.slideOrder[0]);
+});
+
+test("CLI SVG pages persist native text and geometry, preserve adjacent pages and replace in place", async () => {
+  const unit = { id: "svg-review", type: UniverInstanceType.UNIVER_SLIDE };
+  const svg = (text: string) => `<svg width="960" height="540">
+    <rect width="960" height="540" fill="#114466"/>
+    <path d="M55 60 L180 75 L120 30 Z" fill="#ffbb00"/>
+    <text x="480" y="180" text-anchor="middle" font-size="36" fill="#FFFFFF">${text}</text></svg>`;
+  const saved = await withUniver(license, unit, async api => {
+    const deck = openPresentation(api, unit.id, "Board review", undefined);
+    const first = await compileSlide(api, deck, { page: 1, svg: svg("目标"), notes: "Verify next week" });
+    await compileSlide(api, deck, { page: 2, svg: svg("Risks") });
+    const revised = await compileSlide(api, deck, { page: 1, svg: svg("新目标") });
+    assert.equal(revised.slides[0].id, first.slides[0].id);
+    await assert.rejects(compileSlide(api, deck, { page: 4, svg: svg("Wrong") }), /append/);
+    await assert.rejects(compileSlide(api, deck, { page: 1, svg: svg("Wrong").replace("960", "800") }), /size/);
+    await assert.rejects(compileSlide(api, deck, { page: 2, svg: '<svg><image href="file:///data.jpg"/></svg>' }), /self-contained/);
+    return deck.save();
+  });
+  await withUniver(license, unit, api => {
+    const deck = openPresentation(api, unit.id, "Board review", saved);
+    const { slides } = readPresentation(deck);
+    assert.equal(slides.length, 2);
+    assert.equal(slides[0].elements.length, 3);
+    assert.equal(slides[0].notes, "Verify next week");
+    assert.equal(slides[0].elements[2].text, "新目标");
+    assert.equal(slides[1].elements[2].text, "Risks");
+    changeSlide(deck, "set_text", { slide: 1, element: slides[0].elements[2].id, text: "Confirmed" });
+    assert.equal(readPresentation(deck).slides[0].elements[2].text, "Confirmed");
+  });
 });

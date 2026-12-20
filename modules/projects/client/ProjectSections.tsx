@@ -330,12 +330,10 @@ function Section(props: Props) {
   const [more, setMore] = useState(false);
   const [picker, setPicker] = useState<Picker>();
   const [draft, setDraft] = useState<Draft>();
-  const offset = 0;
-  const [monthOffset, setMonthOffset] = useState(0);
   const zone = displayTimeZone();
   const firstDay = useLocalizationPreferences()?.context.firstDayOfWeek ?? 7;
-  const month = useMemo(() => section === "progress" ? projectMonth(zone, firstDay, monthOffset) : undefined,
-    [section, zone, firstDay, monthOffset]);
+  const month = useMemo(() => section === "progress" ? projectMonth(zone, firstDay, 0) : undefined,
+    [section, zone, firstDay]);
   const [attempt, setAttempt] = useState(0);
   const [rows, setRows] = useState<ProjectRow[]>();
   const [failure, setFailure] = useState("");
@@ -349,11 +347,11 @@ function Section(props: Props) {
     const controller = new AbortController();
     const { signal } = controller;
     if (section !== "progress") setRows(undefined);
-    void projectRows(goal, kinds, offset, signal, month?.range).then((result) => {
+    void projectRows(goal, kinds, 0, signal, month?.range).then((result) => {
       if (!signal.aborted) setRows(result);
     }).catch((error) => { if (!signal.aborted) setFailure(errorText(error)); });
     return () => controller.abort();
-  }, [goal, kinds, offset, month, attempt]);
+  }, [goal, kinds, month, attempt]);
 
   function open(value?: Picker) {
     setDraft(undefined);
@@ -484,7 +482,7 @@ function Section(props: Props) {
               </Popover>
             </div>}
           </>}
-          create={canEdit && !busy ? (first, last) => prepare("", first, last) : undefined} rows={rows ?? pendingSchedule} month={month} offset={monthOffset} change={setMonthOffset}
+          create={canEdit && !busy ? (first, last) => prepare("", first, last) : undefined} rows={rows ?? pendingSchedule} month={month}
           deadline={goal.deadlineAt ? Date.parse(goal.deadlineAt) : undefined}/>
         {rows && <ScheduleSources rows={rows} unlink={canEdit ? unlink : undefined} busy={busy}/>}
       </> : rows && (!rows.length ? !communications.length && <p>{t(`projects.panel.empty.${section}`)}</p>
@@ -507,7 +505,7 @@ function Section(props: Props) {
         </div>
         <p>{t(picker === "event" ? "projects.scope.eventHelp" : "projects.scope.calendarHelp")}</p>
       </>}
-      <PickSource key={picker} kind={picker} goal={goal} busy={busy} offset={offset} select={(item) => perform(() => link(item))}/>
+      <PickSource key={picker} kind={picker} goal={goal} busy={busy} offset={0} select={(item) => perform(() => link(item))}/>
     </Modal>}
   </section>;
 }

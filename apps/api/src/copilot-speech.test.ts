@@ -156,9 +156,9 @@ copilotScenario("V5-06, V5-07: the speech model is sent the answer's text alone,
   await connect([["chat", "gpt-4.1"], ["speech", "tts-1"]]);
   // A file whose name a call of Copilot's reads: it is in the tool's answer, never in what is read aloud.
   assert.equal((await capability("office.document.create", { kind: "sheet", name: "CONFIDENTIAL-PLAN", rows: [["Item"], ["Rent"]] })).status, 200);
-  await script([{ toolCalls: [{ name: "drive_file_list", arguments: {} }] }, { text: "You have **one** file. It is a [sheet](https://example.test/s).\n\n```\nid: 1\n```" }]);
+  await script([{ toolCalls: [{ name: "drive_file_search", arguments: { limit: 5 } }] }, { text: "You have **one** file. It is a [sheet](https://example.test/s).\n\n```\nid: 1\n```" }]);
   const run = await ask("Which files do I have? Keep this between us.");
-  assert.deepEqual([run.state, run.steps.map((step) => [step.capability, step.outcome])], ["done", [["drive.file.list", "done"]]]);
+  assert.deepEqual([run.state, run.steps.map((step) => [step.capability, step.outcome])], ["done", [["drive.file.search", "done"]]]);
   // The model that answered did read the file's name, from the call.
   assert.match(JSON.stringify((await requests()).filter((request) => request.path === "/v1/chat/completions").at(-1)!.messages), /CONFIDENTIAL-PLAN/);
 

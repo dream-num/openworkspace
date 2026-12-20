@@ -173,6 +173,18 @@ copilotScenario("BP56 F.6: HTTP and MCP share template IDs and preserve independ
   const client = await app("Template author", ada);
   type Gallery = { templates: { id: string; theme: { headerArtwork: string } }[] };
   type Draft = FormDefinition & { theme: { headerArtwork: string | null; accentColor: string } };
+  type Matches = { templates: { id: string; name: string; headerArtwork: string }[]; next?: number };
+  const first = await ok<Matches>("forms.templates.search", { query: "events", limit: 1 }, ada);
+  assert.equal(first.templates.length, 1);
+  assert.equal(first.next, 1);
+  assert.ok(!("questions" in first.templates[0]));
+  const second = await mcpTool<Matches>("forms_templates_search", { query: "events", offset: first.next, limit: 1 }, client.headers);
+  assert.equal(second.isError, false);
+  assert.equal(second.value.templates.length, 1);
+  assert.notEqual(first.templates[0].id, second.value.templates[0].id);
+  const feedback = await ok<Matches>("forms.templates.search", { query: "客户 feedback" }, ada);
+  assert.ok(feedback.templates.some(item => item.headerArtwork === "customer-feedback"));
+  assert.deepEqual((await ok<Matches>("forms.templates.search", { query: "no-such-starter" }, ada)).templates, []);
   const gallery = await ok<Gallery>("forms.templates.list", {}, ada);
   const listed = await mcpTool<Gallery>("forms_templates_list", {}, client.headers);
   assert.equal(listed.isError, false);

@@ -1,3 +1,4 @@
+import { DateRangeFields } from "@open-workspace/client-core/ui/DateRangeField";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
@@ -75,8 +76,8 @@ export default function VacationDialog({ mailbox, zone, onClose }: { mailbox: st
           <fieldset className="ml-vacation-fields" disabled={!form.enabled || saving || stale || Boolean(loaded.restriction)}>
             <legend>{t("mail.vacation.message")}</legend>
             <div className="ml-vacation-dates">
-              <label>{t("mail.vacation.first")}<input type="date" value={form.start} max={form.end || undefined} onChange={event => setForm({ ...form, start: event.target.value })}/></label>
-              <label>{t("mail.vacation.last")}<input type="date" value={form.end} min={form.start || undefined} onChange={event => setForm({ ...form, end: event.target.value })}/></label>
+              <DateRangeFields startLabel={t("mail.vacation.first")} endLabel={t("mail.vacation.last")}
+                start={form.start} end={form.end} limitStart onRange={(start, end) => setForm({ ...form, start, end })}/>
             </div>
             <span className="ml-vacation-zone">{t("mail.vacation.zone", { zone })}</span>
             <label>{t("mail.web.subject")}<input type="text" maxLength={511} value={form.subject} onChange={event => setForm({ ...form, subject: event.target.value })}/></label>

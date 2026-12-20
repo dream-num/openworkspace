@@ -38,6 +38,7 @@ import {
   daysOf, inAllDayRow, layOut, monthDays, movedTimedRange, normalizedDateRange, normalizedMinuteRange,
   onDate, placeOf, routeOf, snapMinutes, step, type AnchorRect, type Place, type View,
 } from "./layout";
+import { nextAppointment } from "./availability";
 import { useEventServices } from "./EventFields";
 import { QuickCreatePopover } from "./QuickCreatePopover";
 import { useTasksView } from "./Tasks";
@@ -68,6 +69,7 @@ const columnStyle = ({ column, columns }: { column: number; columns: number }) =
   width: `calc((100% - 8px) / ${columns})`,
 });
 const time = createTimeService();
+
 const hiddenKey = (owner: string) => `ow.calendar.hidden.${owner}`;
 const followedKey = (owner: string) => `ow.calendar.tasks.followed.${owner}`;
 const doneKey = (owner: string) => `ow.calendar.tasks.done.${owner}`;
@@ -130,7 +132,12 @@ export default function Calendar(props: AppPageProps) {
 }
 
 export function InlineSchedule(props: ScheduleSurfaceProps) {
-  const [view] = useState(() => props.request || window.matchMedia("(max-width: 600px)").matches ? "day" : "week");
+  const [view] = useState(() => {
+    if (props.request) return "day";
+    const saved = history.state?.inlineSchedule;
+    if (saved?.scope === props.scope && saved.view) return saved.view;
+    return window.matchMedia("(max-width: 600px)").matches ? "day" : "week";
+  });
   return <CalendarGrid app={appById("calendar")!} route={"/calendar/" + view + "/" + props.date} files={[]} inline={props}/>;
 }
 
@@ -154,8 +161,10 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
   const place = localPlace ?? (tasks ? lastCalendar.current : placeOf(route, today));
   if (!tasks) lastCalendar.current = place;
   const notifyDate = inline?.onDateChange;
-  useEffect(() => { notifyDate?.(place.date); }, [notifyDate, place.date]);
-  const gridScroll = useRef(7 * HOUR - HOUR / 2);
+  useEffect(() => { notifyDate?.(place.date, place.view); }, [notifyDate, place.date, place.view]);
+  const prior = inline && !request ? history.state?.inlineSchedule : undefined;
+  const gridScroll = useRef<number>(prior && prior.scope === inline?.scope && prior.date === place.date
+    && typeof prior.scroll === "number" ? prior.scroll : 7 * HOUR - HOUR / 2);
   const searchQuery = route.split("?")[1] ?? "";
   const searchParams = new URLSearchParams(searchQuery);
   const finding = !tasks && searchParams.has("search");
@@ -367,11 +376,12 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
     }
     const create = params.get("create");
     if (!calendarsReady || (create !== "meeting" && create !== "event")) return;
-    setDialog({ kind: "new", draft: { date: placeDateRef.current, addMeeting: create === "meeting" } });
+    setDialog({ kind: "new", draft: create === "meeting"
+      ? { ...nextAppointment(placeDateRef.current, zone), addMeeting: true } : { date: placeDateRef.current } });
     params.delete("create");
     window.history.replaceState(null, "", "#" + path + (params.size ? "?" + params : ""));
     window.dispatchEvent(new Event("hashchange"));
-  }, [route, calendarsReady, calendars, t]);
+  }, [route, calendarsReady, calendars, zone, t]);
 
   useEffect(() => {
     const [path, search] = route.split("?");
@@ -566,8 +576,9 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
     setDialog(undefined);
     if (request) inline?.onClose();
   };
-  const saved = (message: string, created?: string) => {
-    inline?.onChanged(created);
+  const saved = (message: string, created?: string, date?: string) => {
+    if (date && inline && !request) setLocalPlace({ ...place, date });
+    inline?.onChanged(created, date);
     setDialog(undefined); setSnack(message); load(); loadLocations(); loadTodos(); };
   const shownTodos = todos.filter(todo => {
     if (!showDone && todo.state === "done") return false;
@@ -694,7 +705,8 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
         </button>}
       </div>}
     </div>
-    {inline ? <a className="cal-text-button" href={routeOf(place) + "?projectCalendar=" + encodeURIComponent(scope)}>{t("calendar.project.open")}</a> : switcher}
+    {inline ? <a className="cal-text-button" href={routeOf(place) + "?projectCalendar=" + encodeURIComponent(scope)}
+      onClick={() => history.replaceState({ ...history.state, inlineSchedule: { scope, ...place, scroll: gridScroll.current } }, "")}>{t("calendar.project.open")}</a> : switcher}
   </div>;
 
   const miniDays = monthDays(mini, firstDay);
@@ -732,12 +744,9 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
     if (!request || opened.current || !calendarsReady) return;
     if (request.kind === "create") {
       if (!target) return;
-      const now = time.toLocal(time.now(), zone);
-      const minutes = (Number(now.slice(11, 13)) + 1) * 60;
-      const next = place.date <= today && minutes >= 23 * 60;
       opened.current = true;
       setDialog({ kind: "new", draft: {
-        date: next ? addDays(today, 1) : place.date, minutes: next || place.date > today ? 540 : minutes,
+        ...nextAppointment(place.date, zone),
         title: request.title, addMeeting: request.meeting || undefined, calendar: target,
       } });
     } else if (occurrencesWindow === windowKey) {
@@ -761,7 +770,7 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
             ? { kind: "days", start: next.date, end: next.endDate ?? next.date }
             : { kind: "timed", day: next.date, startMin: next.minutes ?? 0, endMin: next.endDate && next.endDate > next.date ? 1440 : next.endMinutes ?? 0 } })}
           onMoreOptions={(fullDraft) => setDialog({ kind: "new", draft: fullDraft, fullscreen: true })}/>}
-        {dialog?.kind === "new" && <EventDialog services={eventServices} people={inline?.people} key={JSON.stringify([dialog.draft.date, dialog.draft.endDate, dialog.draft.minutes, dialog.draft.endMinutes, dialog.draft.allDay, dialog.draft.attendees])}
+        {dialog?.kind === "new" && <EventDialog services={eventServices} people={inline?.people} deadline={inline?.deadline} key={JSON.stringify([dialog.draft.date, dialog.draft.endDate, dialog.draft.minutes, dialog.draft.endMinutes, dialog.draft.allDay, dialog.draft.attendees])}
           me={me} fullscreen={dialog.fullscreen} draft={target ? { calendar: target, ...dialog.draft } : dialog.draft} calendars={destinations} zone={zone} onClose={closeDialog} onSaved={saved}/>}
         {dialog?.kind === "edit" && <EventDialog services={eventServices} people={inline?.people} me={me} attachMeet={dialog.attachMeet} event={dialog.event} occurrence={dialog.occurrence} calendars={calendars} zone={zone} onClose={closeDialog} onSaved={saved}/>}
         {dialog?.kind === "details" && <EventDetails occurrence={dialog.occurrence} anchor={dialog.anchor} highlighted={dialog.highlighted} calendars={calendars} zone={zone} onClose={closeDialog}

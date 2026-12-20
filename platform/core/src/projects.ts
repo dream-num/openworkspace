@@ -146,6 +146,7 @@ export type ProjectSignal = {
   authorId?: string;
   authorPicture?: string;
   summary?: string;
+  evidence?: { relation: "resolves" | "reopens"; href: string; at: number; text: string };
 };
 export interface ProjectDigest { signals: ProjectSignal[]; partial: boolean }
 

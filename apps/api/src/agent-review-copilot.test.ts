@@ -4,8 +4,11 @@ import { createInterface } from "node:readline";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { after, before, beforeEach } from "node:test";
-import type { DocumentWorktree, WorktreePreview } from "@open-workspace/core/office-review";
+import fastify from "fastify";
+import { routes } from "@open-workspace/core/api";
+import { WORKTREES_OFFERED, type DocumentWorktree, type WorktreePreview } from "@open-workspace/core/office-review";
 import { copilotScenario } from "./copilot-testing.ts";
+import { png } from "./media-testing.ts";
 import { accountsServer, turnOnWithDefaults, type Headers } from "./testing.ts";
 
 /*
@@ -29,11 +32,19 @@ beforeEach(() => fetch(`http://127.0.0.1:${stub.port}/stub/reset`, { method: "PO
 const script = (responses: object[]) =>
   fetch(`http://127.0.0.1:${stub.port}/stub/script`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model: "gpt-4.1", responses }) });
 
-interface Run { state: string; answer?: string; steps: { capability: string; outcome: string; reason?: string }[] }
+interface Run { state: string; answer?: string; steps: { capability: string; outcome: string; at: number; endedAt: number; reason?: string; outputFile?: string; outputWorktree?: string }[] }
 
 copilotScenario("a Copilot run's edit of a reviewed sheet lands in its agent's worktree, the agent submits it and cannot merge it, and the person merges it (AGP-AT-04)", async (context, db) => {
-  const { capability, mcp, person, database } = await accountsServer(context, { ...db,
-    WORKSPACE_TESTING: "1", WORKSPACE_WORKER: "embedded", WORKSPACE_WORKER_INTERVAL: "50", WORKSPACE_MODULES: "files,drive,office,exchange,admin,organization,authorization,models,copilot",
+  const covers = fastify();
+  const sheetPreviews: string[] = [];
+  covers.post("/cover/sheet", (request, reply) => {
+    sheetPreviews.push(JSON.stringify(request.body));
+    return reply.type("image/png").send(png(2, 2));
+  });
+  const address = await covers.listen({ host: "127.0.0.1", port: 0 });
+  context.after(() => covers.close());
+  const { capability, mcp, person, database, server } = await accountsServer(context, { ...db, WORKSPACE_COVERS_URL: address,
+    WORKSPACE_TESTING: "1", WORKSPACE_WORKER: "embedded", WORKSPACE_WORKER_INTERVAL: "50", WORKSPACE_MODULES: "files,drive,office,exchange,covers,admin,organization,authorization,models,copilot",
   });
   await database.accounts.addAdministrator("ada@example.com", Date.now());
   const ada = await person("ada", "owner");
@@ -47,15 +58,15 @@ copilotScenario("a Copilot run's edit of a reviewed sheet lands in its agent's w
   await ok("models.connection.test", { id: made.id });
   await ok("models.default.set", { kind: "chat", model: { connection: made.id, model: "gpt-4.1" } });
   await turnOnWithDefaults((id, input) => capability(id, input, ada));
-  await ok("admin.setting.change", { key: "features.worktree.enabled", value: true, expectedVersion: 0 });
+  await ok("admin.setting.change", { key: WORKTREES_OFFERED, value: true, expectedVersion: 0 });
 
   const quote = (await ok("office.document.create", { kind: "sheet", name: "Quote", rows: [["Item", "Price"], ["Desk", 100]] })).id as string;
   await ok("office.review.update", { id: quote, expectedVersion: 0, enabled: true });
   const values = async () => JSON.stringify((await ok("office.sheet.read", { id: quote })).values);
   const sheet = { schemaVersion: 1, contextId: "quote", workspaceId: "default", moduleId: "office", surfaceId: `sheet:${quote}`, capturedAt: Date.now(), providerId: "office.sheet",
     resources: [{ workspace: "default", type: "drive.file", id: quote }] };
-  async function ran(prompt: string) {
-    const started = await ok("copilot.run.start", { prompt, context: sheet });
+  async function ran(prompt: string, current = true) {
+    const started = await ok("copilot.run.start", { prompt, ...(current && { context: sheet }) });
     for (let tries = 0; tries < 400; tries++) {
       const { run } = await ok("copilot.run.read", { id: started.id }) as { run: Run };
       if (["done", "failed", "cancelled"].includes(run.state)) return run;
@@ -73,7 +84,23 @@ copilotScenario("a Copilot run's edit of a reviewed sheet lands in its agent's w
   assert.deepEqual([wrote.state, wrote.steps.map((step) => [step.capability, step.outcome])], ["done", [["office.sheet.write", "done"]]], JSON.stringify(wrote));
   assert.doesNotMatch(await values(), /Lamp/);
   const [kept] = await ok("office.worktree.list", { id: quote }) as DocumentWorktree[];
+  assert.deepEqual([wrote.steps[0].outputFile, wrote.steps[0].outputWorktree], [quote, kept.id]);
   assert.deepEqual([kept.state, kept.written.by.id, Boolean(kept.written.by.agent), kept.canMerge], ["written", "ada", true, false]);
+
+  // A Drive viewer may see the published file, never the private worktree cover.
+  const vera = await person("vera", "member");
+  await ok("drive.access.grant", { id: quote, subject: { kind: "user", id: "vera" }, role: "viewer" });
+  const cover = (id: string, worktree: string, headers: Headers) => server.app.inject({
+    method: "GET", url: routes.fileCover(id) + "?worktree=" + encodeURIComponent(worktree), headers,
+  });
+  assert.equal((await cover(quote, kept.id, vera)).statusCode, 403);
+  assert.equal((await cover(quote, "missing", ada)).statusCode, 404);
+  assert.equal(sheetPreviews.some(source => source.includes("Lamp")), false);
+  const image = await cover(quote, kept.id, ada);
+  assert.equal(image.statusCode, 200);
+  assert.equal(image.headers["cache-control"], "private, no-store");
+  assert.ok(sheetPreviews.some(source => source.includes("Lamp")));
+  assert.equal((await cover(quote, kept.id, vera)).statusCode, 403);
 
   // The agent submits its worktree and tries to merge it: submitting is its own, merging never is (AGP-052).
   await script([
@@ -97,7 +124,43 @@ copilotScenario("a Copilot run's edit of a reviewed sheet lands in its agent's w
   assert.match(JSON.stringify(preview.content), /Lamp[\s\S]*Chair|Chair[\s\S]*Lamp/, "the result holds the agent's lamp beside Ada's chair");
   const merged = await ok("office.worktree.merge", { id: quote, worktree: kept.id, expectedRevision: preview.revision }) as DocumentWorktree;
   assert.deepEqual([merged.state, merged.merged?.by.id, merged.submitted?.by.agent !== undefined], ["merged", "ada", true]);
+  assert.equal((await cover(quote, kept.id, ada)).statusCode, 404);
   const after = await values();
   assert.match(after, /Lamp/);
   assert.match(after, /Chair/);
+
+  // The same conversation can edit a personal file directly and keep a second
+  // file for review. Subsequent edits must continue in that exact branch.
+  const stock = (await ok("office.document.create", { kind: "sheet", name: "Stock", rows: [["Item"]] })).id as string;
+  const write = (id: string, cell: string, item: string) =>
+    ({ toolCalls: [{ name: "office_sheet_write", arguments: { id, cell, rows: [[item]] } }] });
+  await script([write(stock, "A2", "Shelf"), write(quote, "A5", "Bench"), write(quote, "A6", "Sofa"), { text: "Saved." }]);
+  const mixed = await ran("Update the two spreadsheets Stock and Quote.", false);
+  const [pending] = (await ok("office.worktree.list", { id: quote }) as DocumentWorktree[]).filter(item => item.state === "written");
+  assert.ok(pending, JSON.stringify(mixed));
+  context.diagnostic("Office writes in ms (direct, first draft, same draft): " + mixed.steps.map(step => step.endedAt - step.at).join(", "));
+  assert.equal((await cover(stock, pending.id, ada)).statusCode, 404);
+  assert.deepEqual(mixed.steps.map(step => [step.outputFile, step.outputWorktree]), [
+    [stock, undefined], [quote, pending.id], [quote, pending.id],
+  ], JSON.stringify(mixed));
+  assert.match(JSON.stringify(await ok("office.sheet.read", { id: stock })), /Shelf/);
+  assert.deepEqual(await ok("office.worktree.list", { id: stock }), []);
+  assert.doesNotMatch(await values(), /Bench|Sofa/);
+  for (const query of ["Bench", "Sofa"]) {
+    const matches = await ok("office.worktree.search", { id: quote, worktree: pending.id, query, limit: 1 });
+    assert.equal(matches.passages.length, 1);
+  }
+
+  // With the organization switch off, an ordinary edit still saves to main.
+  // A strict document is blocked and never produces a success card.
+  await ok("admin.setting.change", { key: WORKTREES_OFFERED, value: false, expectedVersion: 1 });
+  await script([write(stock, "A3", "Mirror"), write(quote, "A7", "Blocked"), { text: "One saved." }]);
+  assert.equal((await cover(quote, pending.id, ada)).statusCode, 404);
+  const disabled = await ran("Update the two spreadsheets Stock and Quote.", false);
+  assert.deepEqual(disabled.steps.map(step => [step.outcome, step.outputFile, step.outputWorktree]), [
+    ["done", stock, undefined], ["failed", undefined, undefined],
+  ], JSON.stringify(disabled));
+  assert.match(disabled.steps[1].reason ?? "", /not_enabled|does not offer worktrees/);
+  assert.match(JSON.stringify(await ok("office.sheet.read", { id: stock })), /Mirror/);
+  assert.doesNotMatch(await values(), /Bench|Sofa|Blocked/);
 });

@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
-import type { ChatMessage, CommonConversations, ConversationView } from "@open-workspace/chat-contracts";
+import type { ChatMessage, CommonConversations, ConversationView, ReceiptPage } from "@open-workspace/chat-contracts";
 import { peopleCapabilities } from "@open-workspace/core/people";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { ResourceResolver, SearchTokenResolver } from "@open-workspace/server-core/authorization";
@@ -347,17 +347,33 @@ test("CHAT-174: group readers are visible to another member, with private opt-ou
   assert.deepEqual((await list(fourth.id)).readers, []);
 });
 
+test("CHAT-174, CHAT-063: both receipt tabs identify guests without changing the original list", async () => {
+  const setup = chatFor(homeserver.url);
+  const { id: conversation } = await space(setup, ["grace", "hedy"], { allowsGuests: true });
+  const { id: message } = await setup.call<ChatMessage>("chat.message.send", { conversation, text: "Review" }, as("ada"));
+  const list = (status?: "read" | "unread") => setup.call<ReceiptPage>("chat.receipt.list", { conversation, messages: [message], status }, as("ada"));
+  assert.equal((await list("unread")).unread?.find(person => person.id === "hedy")?.external, true);
+  await setup.call("chat.read.mark", { conversation, message }, as("hedy"));
+  assert.equal((await list("read")).readers[0].external, true);
+  assert.equal((await list()).readers[0].external, undefined);
+});
+
 test("CHAT-174: the list rechecks membership after resolving names and honors history and thread boundaries", async t => {
   const setup = chatFor(homeserver.url);
   const { id: conversation } = await space(setup, ["grace"]);
   const send = (text: string, thread?: string) => setup.call<ChatMessage>("chat.message.send", { conversation, text, thread }, as("ada"));
   const list = (message: string, user: string) => setup.call<{ readers: { id: string }[] }>("chat.receipt.list", { conversation, messages: [message] }, as(user));
+  const unread = (message: string, user = "ada") => setup.call<ReceiptPage>("chat.receipt.list", { conversation, messages: [message], status: "unread" }, as(user));
   const old = await send("Before entry");
   await setup.call("chat.member.add", { conversation, people: ["bob"], history: { mode: "none" } }, as("ada"));
   const root = await send("After entry");
   const reply = await send("A reply", root.id);
   await setup.call("chat.read.mark", { conversation, message: root.id }, as("grace"));
   assert.equal(await refusal(list(old.id, "bob")), "not_found");
+  assert.equal(await refusal(unread(old.id, "bob")), "not_found");
+  assert.deepEqual((await unread(old.id)).totals, { read: 1, unread: 0 });
+  assert.deepEqual((await unread(root.id)).unread?.map(person => person.id), ["bob"]);
+  assert.deepEqual((await unread(reply.id)).totals, { read: 0, unread: 2 });
   assert.deepEqual((await list(reply.id, "bob")).readers, []);
   await setup.call("chat.read.mark", { conversation, message: reply.id, thread: root.id }, as("grace"));
   assert.deepEqual((await list(reply.id, "bob")).readers.map(person => person.id), ["grace"]);
@@ -367,7 +383,8 @@ test("CHAT-174: the list rechecks membership after resolving names and honors hi
     setup.roles.delete("bob");
     return result;
   });
-  assert.equal(await refusal(list(root.id, "bob")), "not_found");
+  assert.equal(await refusal(unread(root.id, "bob")), "not_found");
+  assert.deepEqual((await unread(root.id)).totals, { read: 1, unread: 0 });
 });
 
 test("CHAT-174: a 10,000-member room resolves only a page of readers and skips opt-outs", async t => {
@@ -407,6 +424,29 @@ test("CHAT-174: a 10,000-member room resolves only a page of readers and skips o
   assert.deepEqual(summary.counts, [{ message: message.id, count: 9997 }]);
   assert.deepEqual(summary.readers, []);
   assert.deepEqual(batches, [52, 52, 2]);
+  const roster = (id: string, status: "read" | "unread", after?: string) => setup.call<ReceiptPage>("chat.receipt.list",
+    { conversation, messages: [id], status, after }, as("ada"));
+  const shared = await roster(message.id, "read");
+  assert.deepEqual(shared.totals, { read: 9997, unread: 1 });
+  assert.deepEqual(shared.readers, first.readers);
+  assert.deepEqual((await roster(message.id, "read", shared.next)).readers, second.readers);
+  const fresh = await setup.call<ChatMessage>("chat.message.send", { conversation, text: "Another post" }, as("ada"));
+  const pending = await roster(fresh.id, "unread");
+  assert.deepEqual(pending.totals, { read: 0, unread: 9998 });
+  assert.equal(pending.unread?.length, 50);
+  assert.equal(pending.next, "viewer-0048");
+  const following = await roster(fresh.id, "unread", pending.next);
+  assert.deepEqual(following.unread?.slice(0, 2).map(person => person.id), ["viewer-0049", "viewer-0051"]);
+  assert.equal(following.totals, undefined);
+  setup.memberships.memberDisplay = async () => new Map([
+    ["viewer-0001", { userId: "viewer-0001", name: "", state: "erased" }],
+    ["viewer-0002", { userId: "viewer-0002", name: "Former member", state: "departed" }],
+  ]);
+  const changed = await roster(message.id, "read");
+  assert.equal(changed.readers.length, 50);
+  assert.equal(changed.next, "viewer-0052");
+  assert.equal((await roster(message.id, "read", changed.next)).readers[0].id, "viewer-0053");
+  assert.ok(batches.every(size => size <= 52));
 });
 
 test("CHAT-174: a batch counts only shared outgoing messages in a single visible timeline", async () => {

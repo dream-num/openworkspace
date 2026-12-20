@@ -80,6 +80,14 @@ test("Calendar search keeps the original view, finds occurrences across years an
     await expect(field).toBeFocused();
     await page.getByRole("button", { name: "Search options" }).click();
     await page.getByLabel("Where", { exact: true }).fill("orion");
+    const dates = page.locator(".cal-find-options input[type=date]");
+    await dates.first().fill("2028-04-01");
+    await page.getByRole("button", { name: "Choose the first day" }).click();
+    const picker = page.locator(".ow-range-popup");
+    await picker.locator('[data-date="2028-04-16"]').click();
+    await picker.locator('[data-date="2028-05-01"]').click();
+    await expect(dates.last()).toHaveValue("2028-05-01");
+    await dates.last().fill("2029-05-01");
     await field.fill("navigation acceptance");
     await field.press("Enter");
     const results = page.getByRole("button", { name: /Orion review/ });
@@ -132,24 +140,36 @@ test("a second grid press dismisses quick create before another slot can open it
   await expect(page.getByTestId("cal-ghost-month")).toHaveCount(0);
 });
 
-test("quick create and the full event editor share a two-click date range", async ({ page }) => {
+test("quick create and the full editor share single-day and cross-month date selection", async ({ page }) => {
   await page.goto("/#/calendar/week/2026-11-20");
   await page.locator('.cal-column[data-day="2026-11-20"]').click({ position: { x: 20, y: 10 * 48 } });
   const quick = dialog(page, "New event");
   await quick.locator("summary").click();
   await quick.getByRole("button", { name: "Choose the first day" }).click();
   const picker = page.locator(".ow-range-popup");
-  await picker.locator('[data-date="2026-11-21"]').click();
+  await expect(picker.getByRole("button", { name: "Single day" })).toHaveAttribute("aria-pressed", "true");
+  await expect(picker.locator(".ow-range-days")).toHaveCount(1);
+  await picker.getByRole("button", { name: "Range", exact: true }).click();
+  await expect(picker.locator(".ow-range-days")).toHaveCount(2);
+  await picker.locator('[data-date="2026-11-30"]').click();
+  await picker.locator('[data-date="2026-12-03"]').hover();
+  await expect(picker.locator("[data-between]")).toHaveCount(2);
+  await expect(picker.locator(".ow-range-footer")).toContainText("73 hours");
+  await picker.getByRole("button", { name: "Next month" }).click();
+  await expect(picker.locator("[data-between], [data-preview]")).toHaveCount(0);
+  await expect(picker.getByRole("status")).toHaveText("Choose the last day");
+  await picker.getByRole("button", { name: "Previous month" }).click();
   await page.keyboard.press("Escape");
   await expect(quick.getByLabel("Start date")).toHaveValue("2026-11-20");
   await quick.getByRole("button", { name: "Choose the first day" }).click();
   await picker.locator('[data-date="2026-11-21"]').click();
-  await picker.locator('[data-date="2026-11-21"]').click();
+  await expect(picker).toBeHidden();
   await expect(quick.getByLabel("Start date")).toHaveValue("2026-11-21");
   await expect(quick.getByLabel("End date")).toHaveValue("2026-11-21");
   await quick.getByRole("button", { name: "More options" }).click();
   const full = page.locator(".cal-full-editor");
   await full.getByRole("button", { name: "Choose the last day" }).click();
+  await expect(picker.locator('[data-date="2026-11-20"]')).toBeDisabled();
   await expect(picker.getByText("Clear dates")).toHaveCount(0);
   await picker.locator('[data-date="2026-11-21"]').focus();
   await page.keyboard.press("ArrowRight");
@@ -506,6 +526,49 @@ test("on a phone the side column is a drawer over the grid", async ({ page }) =>
 });
 
 test.describe("with accounts", () => {
+  test("the availability card scrolls people independently and keeps dates and times aligned on phones", async ({ browser }) => {
+    const pages = await prepareAccounts(browser, "Grace Hopper", "Ada Lovelace");
+    const [page] = pages;
+    try {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await visit(page, "#/calendar/week/2027-03-03");
+      await page.locator('.cal-column[data-day="2027-03-03"]').click({ position: { x: 20, y: 480 } });
+      const form = dialog(page, "New event");
+      for (const name of ["Grace Hopper", "Ada Lovelace"]) {
+        await form.getByLabel("Add guests").fill(name);
+        await form.locator(".pp-option").filter({ hasText: name }).first().click();
+      }
+      await form.getByRole("button", { name: "Find a time" }).click();
+      await expect(page.locator(".ml-person")).toHaveCount(3);
+      await expect(page.locator(".ml-arrows")).toHaveCount(0);
+      await page.getByRole("button", { name: "More options" }).click();
+      await form.getByRole("tab", { name: "Find a time" }).click();
+      for (const width of [390, 320]) {
+        await page.setViewportSize({ width, height: 844 });
+        const fields = form.locator(".cal-event-times");
+        const [firstDate, firstTime, lastDate, lastTime] = await fields.locator("input").evaluateAll(inputs =>
+          inputs.map(input => input.getBoundingClientRect().toJSON()));
+        expect(firstDate.y).toBe(firstTime.y);
+        expect(lastDate.y).toBe(lastTime.y);
+        expect(firstDate.x).toBe(lastDate.x);
+        expect(firstTime.x).toBe(lastTime.x);
+        expect(await fields.locator("input + span").evaluateAll(labels => labels.every(el => el.scrollWidth <= el.clientWidth))).toBe(true);
+      }
+      const viewport = form.locator(".ml-scroll");
+      const gutter = form.locator(".ml-ruler");
+      const left = (await gutter.boundingBox())!.x;
+      const start = await form.getByLabel("Start time").inputValue();
+      await form.getByRole("button", { name: "More participants" }).click();
+      await expect.poll(() => viewport.evaluate(el => el.scrollLeft)).toBeGreaterThan(100);
+      expect((await gutter.boundingBox())!.x).toBe(left);
+      await expect(form.getByLabel("Start time")).toHaveValue(start);
+      await form.getByRole("button", { name: "Previous participants" }).click();
+      await expect.poll(() => viewport.evaluate(el => el.scrollLeft)).toBe(0);
+    } finally {
+      await closeAccounts(pages);
+    }
+  });
+
   test("a calendar shared for free and busy only shows when its owner is busy, never what with (AT-36)", async ({ browser }) => {
     const pages = await prepareAccounts(browser, "Grace Hopper");
     const [hedy, grace] = pages;
@@ -531,6 +594,35 @@ test.describe("with accounts", () => {
         await expect(hedy.locator("body")).not.toContainText("Numbers");
         const search = { from: "2022-01-01T00:00:00Z", to: "2032-01-01T00:00:00Z", timeZone: "UTC", search: { words: stamp } };
         expect((await call<{ occurrences: Occurrence[] }>(hedy, "calendar.event.list", search)).occurrences).toEqual([]);
+        await visit(hedy, "#/calendar/week/2027-03-03?create=meeting");
+        const form = dialog(hedy, "New event");
+        await form.getByLabel("Time zone", { exact: true }).selectOption("UTC");
+        await form.getByLabel("Start date", { exact: true }).fill("2027-03-03");
+        await form.getByLabel("Start time").fill("12:00");
+        await expect(form.getByLabel("End time")).toHaveValue("12:30");
+        await form.getByLabel("Add guests").fill("Grace Hopper");
+        await form.locator(".pp-option").filter({ hasText: "Grace Hopper" }).first().click();
+        await form.getByRole("tab", { name: "Find a time" }).click();
+        await expect(form.locator(".ml-person")).toHaveCount(2);
+        await expect(form.locator(".ml-counts")).toContainText("1 conflict");
+        await expect(form.locator(".ml-block i")).toBeVisible();
+        await expect(form).not.toContainText(`Salary review ${stamp}`);
+        const band = form.locator(".ml-band");
+        await band.scrollIntoViewIfNeeded();
+        const bounds = (await band.boundingBox())!;
+        const x = bounds.x + bounds.width / 2, y = bounds.y + bounds.height / 2;
+        await hedy.mouse.move(x, y);
+        await hedy.mouse.down();
+        await hedy.mouse.move(x, y + 52, { steps: 6 });
+        await hedy.mouse.up();
+        await expect(form.getByLabel("Start time")).toHaveValue("13:00");
+        await expect(form.locator(".ml-counts")).toContainText("0 conflicts");
+        await form.getByLabel("End date", { exact: true }).fill("2027-03-05");
+        await expect(form.getByRole("button", { name: "Save", exact: true })).toBeDisabled();
+        await form.getByRole("button", { name: "Use 30 minutes" }).click();
+        await expect(form.getByLabel("End date", { exact: true })).toHaveValue("2027-03-03");
+        await expect(form.getByLabel("End time")).toHaveValue("13:30");
+        await form.getByRole("button", { name: "Close", exact: true }).click();
         await call(grace, "calendar.event.update", { event: made.id, expectedVersion: 1, visibility: "private" });
         await call(grace, "calendar.access.share", { calendar: hers.id, subject: { kind: "user", id: mine.owner.id }, level: "read" });
         expect((await call<{ occurrences: Occurrence[] }>(hedy, "calendar.event.list", search)).occurrences).toEqual([]);

@@ -97,7 +97,7 @@
 .pt-track > div[data-week=true] { box-shadow: inset 1px 0 var(--pt-rule); }
 .pt-track > div[data-off=true] { background: color-mix(in srgb, var(--pt-soft) 65%, var(--pt-base)); }
 .pt-header .pt-track > div { display: grid; gap: 4px; justify-items: center; padding: 8px 0 6px; font-size: 11px; color: var(--pt-muted); }
-.pt-header .pt-track b { text-align: center; color: var(--ow-color-on-surface); white-space: nowrap; width: 23px; line-height: 23px; border-radius: 50%; font-size: 12px; font-weight: 500; }
+.pt-header .pt-track b { text-align: center; color: var(--ow-color-on-surface); white-space: nowrap; width: 23px; height: 23px; line-height: 23px; border-radius: 50%; font-size: 12px; font-weight: 500; }
 .pt-header [data-muted=true] b { color: var(--ow-color-on-surface-muted); }
 .pt-header .pt-track [data-today=true] b { color: var(--ow-color-on-primary); background: var(--ow-color-primary); }
 .pt-grid [data-today=true] { background: color-mix(in srgb, var(--ow-color-primary) 8%, var(--pt-base)); }
@@ -202,4 +202,30 @@
   .pt-tools .pt-undated { margin-inline-end: auto; }
   .pt-tools .pt-compare[aria-pressed=true] { padding-inline: 7px; }
   .pt-controls .pt-compare svg { display: none; }
+}
+.pt-schedule .pt-track:not(.pt-grid) { position: relative; min-height: 38px; }
+.pt-schedule .pt-header .pt-track { min-height: 56px; }
+.pt-header .pt-track [data-first=true] { border-inline-start: 1px solid var(--ow-color-primary); color: var(--ow-color-primary); }
+.pt-row .pt-name > div { flex: 1; }
+.pt-row .pt-locate {
+  --size: 28px;
+  position: sticky; align-self: center; z-index: 1; flex: none;
+  width: var(--size); height: var(--size); border-radius: 50%; padding: 0;
+  color: var(--pt-color); background: var(--pt-base); border: 1px solid var(--pt-rule);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--ow-color-shadow) 14%, transparent);
+}
+/* Keep the sticky control out of the width used for dates and drag offsets. */
+.pt-locate[data-side=left] { left: calc(var(--pt-name) + 8px); margin-right: calc(-1 * var(--size)); }
+.pt-locate[data-side=right] { order: 1; right: 8px; margin-left: calc(-1 * var(--size)); }
+.pt-locate[data-side=right] svg { transform: rotate(180deg); }
+.pt-row .pt-locate:hover { background: color-mix(in srgb, var(--pt-color) 10%, var(--pt-base)); border-color: currentColor; }
+.pt-add-date, .pt-connector { touch-action: none; }
+.pt-track > div { box-sizing: border-box; }
+.pt-table { overflow-anchor: none; }
+@container (max-width: 720px) {
+  .pt-table { --pt-name: 148px; }
+  .pt-row .pt-name .pt-short { display: none; }
+  .pt-row .pt-name bdi { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; white-space: normal; overflow-wrap: anywhere; line-height: 1.3; }
+  .pt-row .pt-name { padding-inline: 5px; gap: 4px; }
+  .pt-row .pt-locate { --size: 32px; }
 }

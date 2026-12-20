@@ -355,6 +355,13 @@ function lonelyClocks(text: string, from: number, to: number, frame: TimeFrame, 
     const clock = clockAt(text, at);
     if (!clock || clock.end > to || !/[:\p{L}\u70b9\u9ede\u65f6]/u.test(clock.said)) continue;
     const start = at + text.slice(at).indexOf(clock.said);
+    // An item count in an outline request is not a standalone hour.
+    // A day, a daypart or an explicit minute still identifies a clock.
+    if (/[\u70b9\u9ede]$/.test(clock.said) && !/[\u65e9\u5348\u665a]/.test(clock.said) &&
+      /(?:\u5206(?:\u6210|\u4e3a)?|\u5217\u51fa|\u5f52\u7eb3\u4e3a|\u603b\u7ed3\u4e3a|\u4ee5\u4e0b|\u7b2c)\s*$/u.test(text.slice(Math.max(0, start - 12), start))) {
+      at = clock.end - 1;
+      continue;
+    }
     // Bare "one point" after a word is usually a degree or an aspect. Require a
     // scheduling cue there. An explicit day or part of day is already unambiguous.
     if (/^\u4e00[\u70b9\u9ede]$/.test(clock.said) && start && /\p{Script=Han}/u.test(text[start - 1]) &&

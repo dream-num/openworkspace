@@ -183,6 +183,34 @@ for (const engine of ["sqlite", "postgres"] as const) {
     currentMs += 61 * 60_000;
     const endedShort = (await ok("rtc.call.get", { call: second.call.id }, ada)).call;
     assert.equal(endedShort.state, "ended");
+    const scheduled = (minutes: number) => ({ start: currentMs, end: currentMs + minutes * 60_000, calendarEvent: false });
+    assert.equal((await app.capability("meet.meeting.create", scheduled(61), ada)).status, 400);
+    await ok("admin.setting.change", { key: "rtc.maxCallDurationMinutes", value: 1800, expectedVersion: 1 }, ada);
+    assert.equal((await ok("rtc.service.get", {}, bob)).defaults.maxDurationMinutes, 1800);
+    const extended = await ok("meet.meeting.create", scheduled(1800), ada);
+    const long = await ok("meet.session.join", { code: extended.meeting.code, clientKind: "page" }, ada);
+    assert.equal(long.join.call.maxDurationMinutes, 1800);
+    assert.equal((await app.capability("meet.meeting.create", scheduled(1801), ada)).status, 400);
+    assert.equal((await app.capability("admin.setting.change", { key: "rtc.maxCallDurationMinutes", value: 1801, expectedVersion: 2 }, ada)).status, 400);
+  });
+
+  test(`${engine}: BP27 — an organization cannot extend an explicit deployment duration limit`, async (t) => {
+    const databaseUrl = engine === "postgres" ? await postgresUrl() : undefined;
+    const app = await accountsServer(t, {
+      WORKSPACE_TESTING: "1",
+      WORKSPACE_MODULES: "organization,authorization,admin,rtc,meet",
+      WORKSPACE_RTC_MAX_CALL_DURATION_MINUTES: "60",
+      ...(databaseUrl ? { WORKSPACE_DATABASE: "postgres", WORKSPACE_DATABASE_URL: databaseUrl } : {}),
+    }, installed);
+    const owner = await app.person("ada", "owner");
+    await app.database.accounts.addAdministrator("ada@example.com", Date.now());
+    await app.database.accounts.claimAdministrator("ada@example.com", "ada");
+    const change = (value: number) => app.capability("admin.setting.change", {
+      key: "rtc.maxCallDurationMinutes", value, expectedVersion: 0,
+    }, owner);
+    assert.equal((await change(1800)).status, 403);
+    assert.equal((await change(30)).status, 200);
+    assert.equal((await app.capability("rtc.service.get", {}, owner)).body.defaults.maxDurationMinutes, 30);
   });
 
   test(`${engine}: BP27 — protected admission, waiting room, external invites, host delegation, hands & device preferences`, async (t) => {

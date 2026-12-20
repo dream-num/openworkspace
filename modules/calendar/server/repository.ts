@@ -284,6 +284,8 @@ export interface CalendarRepository {
   events(workspace: string, calendars: string[], from: number, to: number): Promise<EventRecord[]>;
   /** The events a person is invited to whose occurrences can fall between two instants. */
   invitations(workspace: string, person: string, from: number, to: number): Promise<EventRecord[]>;
+  /** Candidate organizer holds outside the primary calendar, used only for authorized busy intervals. */
+  projectEventsBy(workspace: string, person: string, from: number, to: number): Promise<EventRecord[]>;
   event(workspace: string, id: string, lock?: "update"): Promise<EventRecord | undefined>;
   /** Candidate rows and their calendars from a single snapshot. A missing calendar can be a virtual primary. */
   eventsForIndex?(workspace: string, ids: string[]): Promise<{ event: EventRecord; calendar?: CalendarRecord }[]>;

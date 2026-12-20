@@ -1,4 +1,4 @@
-import { normalizeAnchorQuote, QUOTE_CONTEXT_MAX_CHARS, type PassageAnchor, type PassageAnchorQuote, type SourcePassage } from "@open-workspace/core/knowledge";
+import { normalizeAnchorQuote, QUOTE_CONTEXT_MAX_CHARS, type PassageAnchor, type PassageAnchorQuote, type PassageField, type SourcePassage } from "@open-workspace/core/knowledge";
 import { BaseFieldType, type IBaseSnapshot, type IDocumentData, type IWorkbookData } from "@univerjs/core";
 import { getBoardConnectorLabelText, type IBoardData, type IBoardPageElement } from "@univerjs-pro/boards";
 import { indexPdf } from "./knowledge-pdf.ts";
@@ -89,11 +89,12 @@ function boardText(element: IBoardPageElement) {
   }
 }
 
-function indexBase(base: IBaseSnapshot, add: AddPassage) {
+function indexBase(base: IBaseSnapshot, add: AddPassage, done?: () => boolean) {
   for (const tableId of base.tableOrder ?? []) {
     const table = base.tables?.[tableId];
     if (!table) continue;
     for (const [recordId, record] of Object.entries(table.records ?? {})) {
+      if (done?.()) return;
       if (!record) continue;
       const parts: string[] = [];
       for (const fieldId of table.fieldOrder ?? []) {
@@ -124,14 +125,37 @@ function indexBase(base: IBaseSnapshot, add: AddPassage) {
 
 export function officePassages(kind: string, snapshot: unknown, includeSnapshotComments = true, dependencies?: SheetDependencies): SourcePassage[] {
   const passages: SourcePassage[] = [];
-  if (!snapshot || typeof snapshot !== "object") return passages;
-  const add = addPassage(passages, sourceLanguage((snapshot as { locale?: string }).locale));
+  const add = addPassage(passages, sourceLanguage((snapshot as { locale?: string } | null)?.locale));
+  visitOfficePassages(kind, snapshot, add, includeSnapshotComments, dependencies);
+  return passages;
+}
+
+/** Drafts have no shared search index. Retain only one page and stop on the first extra match. */
+export function searchOfficePassages(kind: string, snapshot: unknown, terms: string[], field: PassageField | undefined, start: number, limit: number) {
+  const passages: { anchor: PassageAnchor; text: string; field: PassageField }[] = [];
+  let skip = start;
+  let more = false;
+  visitOfficePassages(kind, snapshot, (anchor, input, actual = "body") => {
+    if (more || !input || (field ? field !== actual : actual === "formula")) return;
+    const text = plain(input);
+    const normalized = text.normalize("NFKC").toLowerCase();
+    if (!text || !terms.every(term => normalized.includes(term))) return;
+    if (skip > 0) skip--;
+    else if (passages.length < limit) passages.push({ anchor, text, field: actual });
+    else more = true;
+  }, true, undefined, () => more);
+  return { passages, more };
+}
+
+function visitOfficePassages(kind: string, snapshot: unknown, add: AddPassage, includeSnapshotComments: boolean, dependencies?: SheetDependencies, done?: () => boolean) {
+  if (!snapshot || typeof snapshot !== "object") return;
   if (kind === "doc" || kind === "smartdoc") {
     const doc = snapshot as IDocumentData;
     const collect = (body: IDocumentData["body"], segmentId?: string) => {
       if (typeof body?.dataStream !== "string") return;
       const stream = body.dataStream;
       for (const match of stream.matchAll(/[^\r\n]+/gu)) {
+        if (done?.()) return;
         const raw = match[0];
         const leadingWs = raw.length - raw.trimStart().length;
         const trailingWs = raw.length - raw.trimEnd().length;
@@ -145,34 +169,39 @@ export function officePassages(kind: string, snapshot: unknown, includeSnapshotC
       }
     };
     collect(doc.body);
+    if (done?.()) return;
     for (const [segmentId, segment] of [...Object.entries(doc.headers ?? {}), ...Object.entries(doc.footers ?? {})]) collect(segment?.body, segmentId);
   } else if (kind === "sheet") {
-    indexWorkbook(snapshot as IWorkbookData, add, dependencies);
+    indexWorkbook(snapshot as IWorkbookData, add, dependencies, done);
   } else if (kind === "slide") {
     const deck = snapshot as ISlideData;
     for (const [slideId, slide] of visibleSlides(deck)) {
       for (const elementId of slide.elementOrder ?? []) {
+        if (done?.()) return;
         const element = slide.elements?.[elementId];
         if (element && element.visible !== false) add({ kind: "slide", slideId, elementId }, slideElementText(element));
       }
+      if (done?.()) return;
       add({ kind: "slide", slideId }, slide.speakerNotes);
     }
   } else if (kind === "pdf") {
-    indexPdf(snapshot as IPdfUnitData, add);
+    indexPdf(snapshot as IPdfUnitData, add, done);
   } else if (kind === "base") {
-    indexBase(snapshot as IBaseSnapshot, add);
+    indexBase(snapshot as IBaseSnapshot, add, done);
   } else if (kind === "board") {
     const board = snapshot as IBoardData;
     for (const [pageId, page] of visibleBoardPages(board)) {
       for (const elementId of page.elementOrder ?? []) {
+        if (done?.()) return;
         const element = page.elements?.[elementId];
         if (element && element.visible !== false) add({ kind: "boardElement", pageId, elementId }, boardText(element));
       }
     }
   }
-  if (includeSnapshotComments) {
+  if (includeSnapshotComments && !done?.()) {
     for (const { subUnitId, thread } of commentLocations(kind, snapshot)) {
       for (const comment of [thread, ...thread.children ?? []]) {
+        if (done?.()) return;
         if (comment.threadId === thread.threadId && comment.id) {
           const text = comment.text?.dataStream;
           const quote = quoteForText(text);
@@ -181,5 +210,4 @@ export function officePassages(kind: string, snapshot: unknown, includeSnapshotC
       }
     }
   }
-  return passages;
 }

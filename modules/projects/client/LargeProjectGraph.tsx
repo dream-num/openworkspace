@@ -30,16 +30,23 @@ const settings: Partial<Settings> = {
   labelGridCellSize: 160, labelDensity: 0.35, labelRenderedSizeThreshold: 10, hideLabelsOnMove: true,
   defaultDrawNodeLabel(context, node) {
     if (!node.label) return;
+    const limit = context.canvas.width / context.getTransform().a;
+    // On phones the legend already names each branch. Reserve the small
+    // center for the project and the selected object, keeping nodes tappable.
+    if (limit < 480 && node.key.startsWith("arm")) return;
     context.save();
     context.font = "500 13px system-ui, sans-serif";
-    const characters = Array.from(node.label);
-    const label = characters.length > 24 ? characters.slice(0, 23).join("") + "…" : node.label;
+    const characters = Array.from(node.label).slice(0, limit < 480 ? 10 : 24);
+    const maxWidth = Math.max(24, Math.min(limit - 28, Math.max(node.x, limit - node.x) - node.size - 30));
+    while (characters.length > 1 && context.measureText(characters.join("") + "…").width > maxWidth) characters.pop();
+    const short = characters.join("");
+    const label = short === node.label ? short : short + "…";
     const width = context.measureText(label).width + 16;
-    const limit = context.canvas.width / context.getTransform().a;
     const arm = node.key.startsWith("arm");
     const outward = node.key.startsWith("n") && node.x < limit / 2 && node.x > width + node.size + 5;
     const right = arm ? node.x - width / 2 : outward ? node.x - width - node.size - 5 : node.x + node.size + 5;
-    const left = right + width > limit ? node.x - node.size - width - 5 : right;
+    const candidate = right + width > limit ? node.x - node.size - width - 5 : right;
+    const left = Math.max(4, Math.min(limit - width - 4, candidate));
     context.beginPath();
     context.roundRect(left, node.y - 12, width, 24, 8);
     context.fillStyle = "rgba(255, 255, 255, 0.96)";

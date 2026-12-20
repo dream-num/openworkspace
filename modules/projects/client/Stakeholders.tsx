@@ -235,6 +235,7 @@ function TeamDialog({ action, goal, groups, busy, error, close, run }: {
             <option value="observer">{t(roles.observer)}</option>
           </SelectControl>
         </label>}
+        <p className="prj-muted">{t("projects.team.visibility")}</p>
         <label>{t("projects.team.note")}
           <textarea rows={3} maxLength={500} value={note} disabled={busy} onChange={event => setNote(event.target.value)}/>
         </label>

@@ -8,6 +8,7 @@ import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Card } from "@open-workspace/client-core/ui/Card";
 import { useProjectIdentity } from "@open-workspace/client-core/project-identity";
+import { useMeetingScheduler } from "@open-workspace/client-core/meeting-scheduler";
 import { appById, appName } from "@open-workspace/client-core/apps";
 import { CONTEXT_MAX_RESOURCES } from "@open-workspace/core/surface";
 import { PROJECT_CAPABILITIES, type ProjectRecord } from "@open-workspace/core/projects";
@@ -336,10 +337,21 @@ function TurnView({ turn, target, store, sourceLabels, showFeedbackRequest }: { 
   const folder = ask?.capability === "drive.folder.create" && input && typeof input === "object" ? input : undefined;
   const article = useRef<HTMLElement>(null);
   const scoped = Boolean(run.sourceSelection?.length || run.searchSources);
-  const outputs = useMemo(() => {
-    if (scoped || (run.state !== "done" && run.state !== "failed")) return [];
-    return [...new Set(turn.parts.flatMap(part => part.kind === "step" && part.step.outcome === "done" && part.step.outputFile ? [part.step.outputFile] : []))];
-  }, [scoped, run.state, turn.parts]);
+  const savedOutputs = useMemo(() => {
+    // The visible-answer watcher drops citations on hide or revocation. Only
+    // show a derived file while its sources are still verified for this viewer.
+    if (scoped && !(run.searchSources && run.state === "done" && !run.error && run.sourceCitations?.length)) return [];
+    if (run.state !== "done" && run.state !== "failed") return [];
+    // One card per destination. A later worktree edit supersedes the initial empty file.
+    const files = new Map<string, string | undefined>();
+    for (const part of turn.parts) {
+      if (part.kind !== "step" || part.step.outcome !== "done" || !part.step.outputFile) continue;
+      files.set(part.step.outputFile, part.step.outputWorktree);
+    }
+    return [...files];
+  }, [scoped, run.searchSources, run.sourceCitations, run.error, run.state, turn.parts]);
+  // A stable ID list keeps the Markdown components (including editable drafts) mounted while typing.
+  const outputs = useMemo(() => savedOutputs.map(([id]) => id), [savedOutputs]);
   useEffect(() => {
     const element = article.current;
     if (!scoped || !element) return;
@@ -435,7 +447,7 @@ function TurnView({ turn, target, store, sourceLabels, showFeedbackRequest }: { 
       {turn.parts.map((part, index) => part.kind === "step"
         ? <ul key={part.step.call} className="cp-steps" aria-label={t("copilot.steps")}><Step step={part.step} labelKey={part.labelKey} scoped={scoped}/></ul>
         : dismissed || preview ? null : <div key={part.message + index} className="cp-text">{review ? <span className="cp-passage">{part.text}</span> : <Answer text={part.text} prompt={run.prompt} attachments={run.attachments} outputs={outputs} scoped={scoped} complete={run.state === "done"}/>}</div>)}
-      {showOutputs && <div className="cp-text cp-outputs">
+      {showOutputs && <div className="cp-outputs">
         {run.state === "failed" && <div className="cp-failed" role="alert">
           <strong>{t("copilot.failed")}</strong> {t("copilot.output.partial")}
           {run.error && <details className="cp-ask-details">
@@ -443,7 +455,7 @@ function TurnView({ turn, target, store, sourceLabels, showFeedbackRequest }: { 
             <code className="cp-step-diagnostic">{run.error}</code>
           </details>}
         </div>}
-        {outputs.map(id => <OutputFile key={id} id={id}/>)}
+        {savedOutputs.map(([id, worktree]) => <OutputFile key={JSON.stringify([id, worktree])} id={id} worktree={worktree}/>)}
       </div>}
       {working && !turn.parts.length && <p className="cp-thinking" role="status"><ProgressActivity size={18} className="cp-spin"/>{t("copilot.thinking")}</p>}
       {preview && <Card className="cp-notice-card cp-review">
@@ -522,6 +534,7 @@ function suggestionsFor(resolved: ResolvedContext | null | undefined) {
     return slideTitle(resolved) && resolved.resources[0]?.may.edit ? ["summarizeSlide", "suggestSlideTitle", "summarizeFile"] : ["summarizeSlide", "summarizeFile", "whatCanYouDo"];
   }
   if (resolved?.sight === "content" && resolved.providerId.endsWith(".sheet")) return ["summarizeSheet", "totalRow", "explainSelection"];
+  if (resolved?.moduleId === "projects") return ["whatCanYouDo"];
   const kind = resolved?.resources[0]?.kind;
   if (kind && !isContainer(kind)) return ["summarizeFile", "whatCanYouDo"];
   return ["whatCanYouDo", "recentFiles", "newSheet"];
@@ -539,6 +552,7 @@ export function Conversation({ wide = false, tools, setupStore, privateThread }:
   const { say, stop, dismissError, uploadFolder, useConversation } = store;
   const t = useT();
   const who = useSession();
+  const scheduler = useMeetingScheduler();
   const conversation = useConversation();
   const enterprise = useAvailability();
   const available = store.personal ? undefined : enterprise;
@@ -558,15 +572,22 @@ export function Conversation({ wide = false, tools, setupStore, privateThread }:
   const [exitAfter, setExitAfter] = useState(store.exitedProject.current);
   const previousRun = conversation.turns.at(-1)?.run;
   const inherited = previousRun && exitAfter !== previousRun.id ? previousRun.sourceSelection?.filter(item => item.kind === "project") ?? [] : [];
-  const projects: ProjectSelection[] = refs.length ? selections(refs, outgoing)
-    : inherited.map(({ projectId, linkedSince }) => ({ kind: "project", projectId, linkedSince }));
   const turnSources = useTurnSources(scope, !!menu || hasSources || draft.includes("@"));
   const { setSelected } = turnSources;
-  const limited = turnSources.selected.length > 0 || projects.length > 0;
+  const chosenProjects: ProjectSelection[] = refs.length ? selections(refs, outgoing)
+    : inherited.map(({ projectId, linkedSince }) => ({ kind: "project", projectId, linkedSince }));
+  const explicit = turnSources.selected.length > 0 || chosenProjects.length > 0;
+  const page = useActiveContext(!store.personal && !setupStore && !privateThread && (!explicit || (plusOpen && !menu.limited)));
+  const projectIdentity = useProjectIdentity();
+  const projectId = page.resolved?.providerId === providerId("projects", "project") ? page.resolved.resources[0]?.ref.id : undefined;
+  const [outside, setOutside] = useState<string>();
+  const currentProject = !explicit && !conversation.binding && !previousRun && scope && projectId && projectId !== outside
+    ? projectIdentity.activeGoals.find(entry => entry.id === projectId) : undefined;
+  const projects: ProjectSelection[] = currentProject ? [{ kind: "project", projectId: currentProject.id }] : chosenProjects;
+  const limited = explicit || !!currentProject;
   const selection = [...turnSources.selected, ...projects];
   // Keep suggestions and the footer in place while the checks and chips update together.
   const showLimited = plusOpen ? menu.limited : limited;
-  const page = useActiveContext(!setupStore && !privateThread && !showLimited);
   // Only offer actions that can use this conversation's source. A pin can outlive the page it came from.
   const active = conversation.binding && page.resolved && !matchesPage(conversation.binding, page.resolved)
     ? { ...page, resolved: undefined, provider: undefined }
@@ -1154,7 +1175,7 @@ export function Conversation({ wide = false, tools, setupStore, privateThread }:
   // Summaries open their own history, while a reply draft writes to the current one.
   const chatShortcuts = page.resolved?.moduleId === "chat" ? suggestionsFor(page.resolved).filter(key =>
     surfaceAction(key)?.field === "chatAction" && (key !== "draftChatReply" || active.resolved)) : [];
-  const suggestions = setupStore ? ["setupSite", "setupGroups", "setupPolicy"] : chatShortcuts.length ? chatShortcuts : suggestionsFor(active.resolved);
+  const suggestions = currentProject ? ["summarizeProject", "projectChanges", "projectRisks", "projectReview"] : setupStore ? ["setupSite", "setupGroups", "setupPolicy"] : chatShortcuts.length ? chatShortcuts : suggestionsFor(active.resolved);
   const first = who?.principal?.user.name.split(" ")[0];
   const voiceSelection: RunSourceSelection[] = going ? [] : selection.map(item =>
     item.kind === "project" ? { kind: "project", projectId: item.projectId, linkedSince: item.linkedSince } : item);
@@ -1239,9 +1260,10 @@ export function Conversation({ wide = false, tools, setupStore, privateThread }:
               : <SlideDraft deck={planning.deck} onClose={() => setPlanning(undefined)}/>}</div>;
   if (conversation.opening) return <LoadingBar label={t("copilot.loading")}/>;
   // Keep actions above the field. Read-only context shares the notice below it.
-  const searchOnly = showLimited && !going;
+  const searchOnly = showLimited && !currentProject && !going;
   const removeSources = limited && !going ? t("copilot.source.removeSources") : undefined;
-  const showPage = !privateThread && !searchOnly;
+  const leftProject = projectId && projectId === outside;
+  const showPage = !privateThread && !searchOnly && !(leftProject && !conversation.binding);
   const binding = showPage ? conversation.binding : undefined;
   const following = showPage && !binding;
   const files = following && active.resolved && hasDriveDocuments(active.resolved) ? active.resolved.resources : undefined;
@@ -1345,7 +1367,7 @@ export function Conversation({ wide = false, tools, setupStore, privateThread }:
             {driveOrganizeReason && driveOrganizeReason !== drivePdfAskReason && <p className="cp-plan-note">{driveOrganizeReason}</p>}
           </>}
         </div>}
-        {!blocked && !showLimited && !store.personal && <div className="cp-suggestions" role={setupStore ? "group" : "list"}>
+        {!blocked && !store.personal && (!showLimited || !!currentProject) && <div className="cp-suggestions" role={setupStore ? "group" : "list"}>
           {suggestions.map((key) => <button key={key} type="button" role={setupStore ? undefined : "listitem"} className="cp-chip" onClick={() => send(suggestion(key), "text", surfaceAction(key)?.action)}>
             {suggestion(key)}</button>)}
         </div>}
@@ -1405,6 +1427,7 @@ export function Conversation({ wide = false, tools, setupStore, privateThread }:
     {mailbox && !blocked && !going && <MailboxQuestion key={mailbox} mailbox={mailbox}/>}
     {currentDoc && !blocked && !going && <DocumentSources key={currentDoc} current={currentDoc} selected={documents}
       onChange={ids => setSources({ generation: active.generation, ids })}/>}
+    {scheduler.view}
     {offerSources && Manager && <Suspense fallback={<LoadingBar placement="dialog"/>}>
       <Manager returnTo={location.pathname + location.search + (privateThread ? location.hash : "#/copilot")}
         beforeAuthorize={beforeAuthorize} onChanged={turnSources.refresh}
@@ -1426,8 +1449,13 @@ export function Conversation({ wide = false, tools, setupStore, privateThread }:
     <div className="cp-dock">
       {tooManySources && <div className="cp-source-status" role="alert">{t("copilot.project.limit", { count: CONTEXT_MAX_RESOURCES })}</div>}
       {projectConflict && !unavailableProject && <div className="cp-source-status" role="alert">{t("copilot.project.conflict")}</div>}
+      {currentProject && <div className="cp-project-scope">
+        <span role="status">@<bdi>{currentProject.title}</bdi></span>
+        <button type="button" className="cp-link" onClick={() => setOutside(currentProject.id)}>{t("copilot.project.exit")}</button>
+      </div>}
       {!refs.length && inherited.length > 0 && <div className="cp-project-scope">
-        <span role="status">{unavailableProject ? t("copilot.project.pickAgain") : t("copilot.project.inherit", { projects: inherited.map(p => {
+        <span role="status">{previousRun?.state === "running" || previousRun?.state === "waiting"
+          ? t("copilot.project.checking") : unavailableProject ? t("copilot.project.pickAgain") : t("copilot.project.inherit", { projects: inherited.map(p => {
           const source = previousRun?.sourceCitations?.find(c => c.kind === "project" && c.projectId === p.projectId);
           return source?.kind === "project" ? "@" + source.title : t("copilot.project.unavailable");
         }).join(" · ") })}</span>
@@ -1436,7 +1464,7 @@ export function Conversation({ wide = false, tools, setupStore, privateThread }:
           setExitAfter(previousRun?.id);
         }}>{t("copilot.project.exit")}</button>
       </div>}
-      {!showLimited && ((previousRun && exitAfter === previousRun.id)) &&
+      {!showLimited && ((previousRun && exitAfter === previousRun.id) || leftProject) &&
         <div className="cp-project-scope" role="status">{t("copilot.project.workspace")}</div>}
       {tools && following && createPortal(
         <PageTools active={active} showTarget={showTarget} disabled={sourceDisabled} pin={source => { tools.close(); store.pin(source); }}/>,
@@ -1483,6 +1511,9 @@ export function Conversation({ wide = false, tools, setupStore, privateThread }:
             {plusOpen && <ComposerMenu prompt={prompt} sources={turnSources} offerSources={offerSources}
               projectScope={offerSources && !sourceConflict && !hasConnection ? scope : undefined}
               selectedProjects={projects}
+              schedule={!setupStore && scheduler.open && !unavailableProject ? () => scheduler.open?.({
+                projectId: projects.length === 1 ? projects[0].projectId : undefined,
+              }) : undefined}
               sourceConflict={sourceConflict} canAttach={canAttach} removeSources={removeSources}
               close={() => setMenu(undefined)} upload={() => fileInputRef.current?.click()}
               drive={() => setDrivePickerOpen(true)} showConnections={menu.view === "connection"}

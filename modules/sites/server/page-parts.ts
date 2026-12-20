@@ -8,10 +8,10 @@ const bindings = new Set(["data-workspace-list", "data-workspace-form", "data-wo
 interface Part { start: number; end: number; tag: string; binding?: string; cellMode?: "read" | "readwrite" }
 
 /** Offsets refer to the authored UTF-16 string, before the bridge, localization or bound rows are added. */
-export function pageParts(html: string): Part[] {
+function* authoredParts(html: string, query?: string): Generator<Part> {
   const root = parse(html, { sourceCodeLocationInfo: true });
   const stack: DefaultTreeAdapterMap["node"][] = [root];
-  const parts: Part[] = [];
+  const term = query?.trim().toLowerCase();
   while (stack.length) {
     const node = stack.pop()!;
     if ("tagName" in node) {
@@ -32,13 +32,32 @@ export function pageParts(html: string): Part[] {
             || (tag === "input" && CELL_INPUT_TYPES.includes(type));
           if (supported) cellMode = node.attrs.some(attr => attr.name === "disabled" || attr.name === "readonly") ? "read" : "readwrite";
         }
-        parts.push({ start: location.startOffset, end: location.endOffset, tag, ...(binding && { binding: binding.value }), ...(cellMode && { cellMode }) });
+        // Search only direct text. Inspecting each ancestor's entire source would
+        // duplicate hits and make deeply nested documents quadratic.
+        if (!term || tag === term || node.attrs.some(attr => (attr.name === "id" || attr.name === "class") && attr.value.toLowerCase().includes(term))
+          || node.childNodes.some(child => "value" in child && child.value.toLowerCase().includes(term))) {
+          yield { start: location.startOffset, end: location.endOffset, tag, ...(binding && { binding: binding.value }), ...(cellMode && { cellMode }) };
+        }
       }
       if (binding) continue;
     }
     if ("childNodes" in node) for (let i = node.childNodes.length - 1; i >= 0; i--) stack.push(node.childNodes[i]);
   }
-  return parts.sort((a, b) => a.start - b.start);
+}
+
+export function pageParts(html: string): Part[] {
+  return [...authoredParts(html)].sort((a, b) => a.start - b.start);
+}
+
+export function searchPageParts(html: string, query = "", offset = 0, limit = 10) {
+  const parts: Part[] = [];
+  let index = 0;
+  for (const part of authoredParts(html, query)) {
+    if (index++ < offset) continue;
+    if (parts.length === limit) return { parts, next: offset + parts.length };
+    parts.push(part);
+  }
+  return { parts };
 }
 
 /** Extract only structured cell declarations; the page's scripts and text never supply tool instructions. */
@@ -59,9 +78,8 @@ export function declaredCells(html: string) {
 }
 
 export function selectedPart(html: string, start: number) {
-  const part = pageParts(html).find(part => part.start === start);
-  if (!part) throw new WorkspaceError("invalid_input", "Select an authored element in this version of the page.");
-  return part;
+  for (const part of authoredParts(html)) if (part.start === start) return part;
+  throw new WorkspaceError("invalid_input", "Select an authored element in this version of the page.");
 }
 
 /** Mark only the private picking view. The stored and published HTML stay byte for byte as authored. */

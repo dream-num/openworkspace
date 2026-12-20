@@ -263,7 +263,7 @@ export interface FilesRepository {
   /** A superset for an ordinary reader's listing. Include owned entries, grants, mounts and shared drives, their subtrees and every ancestor. */
   catalogForReader?(workspace: string, reader: string, shared: string[]): Promise<OwnedFile[]>;
   /** Keyset page of source IDs for a background scan, without materializing file metadata or their owners. */
-  catalogIds(workspace: string, after: string, limit: number): Promise<string[]>;
+  catalogIds(workspace: string, after: string, limit: number, match?: { query: string; type?: string }): Promise<string[]>;
   /**
    * Adds an entry, as `owner`'s, or replaces the one with the same id in the organization, which keeps its owner.
    * Another organization's entry is never replaced. Stars and openings are not the entry's: they are marks.

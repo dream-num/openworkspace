@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { filenameQuery, requiresAdminAudit } from "./tool-discovery.ts";
 import { pageResults } from "./context-pages.ts";
-import { contextRecords, readPage, type ContextSources } from "@open-workspace/server-core/agent-access";
-import type { Message } from "@open-workspace/server-core/models";
+import { contextRecords, pageBudget, readPage, skillRecords, type ContextSources } from "@open-workspace/server-core/agent-access";
+import { textCost, type Message } from "@open-workspace/server-core/models";
 
 test("audit log requests are distinct from explicit Drive document tasks", () => {
   assert.ok(requiresAdminAudit("Read the audit logs."));
@@ -60,4 +60,37 @@ test("a large tool result can be paged to its last character in its own run only
   } while (offset !== undefined);
   assert.equal(text, output);
   assert.ok((await readPage({}, { source: "result/a" })).error);
+});
+
+test("a directory of 100,000 files serializes one page plus one lookahead and stays searchable", async t => {
+  let visited = 0;
+  const files = Array.from({ length: 100_000 }, (_, id) => ({ get name() { visited++; return "draft-" + id; } }));
+  const records = contextRecords({ files });
+  const sources = { files: async () => records };
+  const first = await readPage(sources, { source: "files", limit: 3 });
+  assert.equal(first.next, 3);
+  assert.equal(visited, 3); // count header and two files, then one lookahead
+  const start = performance.now();
+  const last = await readPage(sources, { source: "files", query: "DRAFT-99999" });
+  assert.deepEqual(last, { items: ['{"name":"draft-99999"}'] });
+  t.diagnostic("100,000 files, first page visited 3 files, last match in " + Math.round(performance.now() - start) + " ms");
+});
+
+test("long HTML supports a literal search across chunk boundaries and at the tail", async () => {
+  const needle = "C++[v2].*";
+  const html = "a".repeat(5998) + needle + "x".repeat(2_000_000) + needle + "\u{1F44B}";
+  const sources = { html: async () => contextRecords(html) };
+  const input = { source: "html", query: needle, limit: 1 };
+  const first = await readPage(sources, input);
+  assert.equal(first.next, 1);
+  assert.ok(first.items?.[0].includes(needle));
+  const last = await readPage(sources, { ...input, offset: first.next });
+  assert.ok(last.items?.[0].endsWith(needle + "\u{1F44B}"));
+  assert.equal(last.next, undefined);
+  assert.ok(textCost(JSON.stringify(last)) < pageBudget);
+});
+
+test("an unsuccessful skill search never expands to the unfiltered directory", async () => {
+  const skills = async () => skillRecords([{ name: "core", description: "Workspace" }]);
+  assert.deepEqual(await readPage({ skills }, { source: "skills", query: "missing" }), { items: [] });
 });

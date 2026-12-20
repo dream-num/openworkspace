@@ -1,3 +1,4 @@
+import { scheduleProjectId } from "@open-workspace/core/projects";
 import {
   inviteesOf, type AppointmentScheduleRecord, type BuildingRecord, type BusinessCalendarRecord, type BusinessCalendarVersion,
   type CalendarRecord, type CalendarRepository, type CalendarSubscriptionRecord, type EventRecord, type EventReminder,
@@ -53,6 +54,10 @@ export function memoryCalendar(): CalendarRepository {
     },
     async events(workspace, calendars, from, to) {
       return [...state.events.values()].filter((event) => event.workspace === workspace && calendars.includes(event.calendar) && overlaps(event, from, to)).map(copy);
+    },
+    async projectEventsBy(workspace, person, from, to) {
+      return [...state.events.values()].filter(event => event.workspace === workspace && event.createdBy === person
+        && scheduleProjectId(event.calendar) && overlaps(event, from, to)).map(copy);
     },
     async invitations(workspace, person, from, to) {
       return [...state.events.values()].filter((event) => event.workspace === workspace && inviteesOf(event).includes(person) && overlaps(event, from, to)).map(copy);

@@ -2,7 +2,7 @@ import { administrationLeftOut, type Availability, type CapabilityDefinition } f
 import type { ExecutionContext } from "@open-workspace/core/context";
 import type { EventDefinition } from "@open-workspace/core/event";
 import { passageAnchorSchema, passageFields, type PassageField } from "@open-workspace/core/knowledge";
-import { officePassages } from "../knowledge.ts";
+import { searchOfficePassages } from "../knowledge.ts";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { officeReviewCapabilities as ids, worktreeStates, type DocumentReviewUpdate } from "@open-workspace/core/office-review";
 import { worktreeStorageSummarySchema } from "@open-workspace/core/pending-changes";
@@ -160,14 +160,8 @@ export function reviewTools({ reviews, offered, engine }: ReviewToolOptions): Ca
         throw new WorkspaceError("precondition_failed", "This draft search position has expired. Search again.");
       }
       const start = offset ? Number(offset[2]) : 0;
-      const hits = officePassages(kind, snapshot).filter(passage => {
-        const actual = passage.field ?? "body";
-        if (field ? field !== actual : actual === "formula") return false;
-        const text = passage.text.normalize("NFKC").toLowerCase();
-        return terms.every(term => text.includes(term));
-      });
-      return { revision, passages: hits.slice(start, start + limit).map(p => ({ anchor: p.anchor, text: p.text, field: p.field ?? "body" })),
-        ...(start + limit < hits.length ? { nextCursor: revision + ":" + (start + limit) } : {}) };
+      const { passages, more } = searchOfficePassages(kind, snapshot, terms, field, start, limit);
+      return { revision, passages, ...(more ? { nextCursor: revision + ":" + (start + limit) } : {}) };
     }, working),
 
     defined<{ id: string }>({

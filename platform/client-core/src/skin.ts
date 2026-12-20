@@ -59,11 +59,11 @@ export const skinClasses: readonly string[] = [
   "ow-iw-hint", "ow-iw-info", "ow-iw-job-head", "ow-iw-job-title", "ow-iw-lead", "ow-iw-ok", "ow-iw-pill",
   "ow-iw-section-head", "ow-iw-stat", "ow-iw-stats", "ow-iw-tab", "ow-iw-table", "ow-iw-table-wrap", "ow-iw-tabs",
   "ow-iw-warn", "ow-kept", "ow-kept-dock", "ow-kept-place", "ow-layer", "ow-list", "ow-list-item", "ow-list-mark", "ow-list-shortcut", "ow-loading-bar",
-  "ow-loading-dialog", "ow-loading-list", "ow-loading-overlay", "ow-menu",
+  "ow-loading-dialog", "ow-loading-list", "ow-loading-overlay", "ow-local-date", "ow-menu",
   "ow-menu-arrow", "ow-menu-item", "ow-menu-mark", "ow-menu-panel", "ow-menu-separator", "ow-menubar", "ow-menubar-button", "ow-mirror",
   "ow-mode", "ow-mode-item", "ow-panel", "ow-panel-body", "ow-panel-button", "ow-panel-close", "ow-panel-head",
   "ow-popover-custom", "ow-popover-reset", "ow-popup", "ow-preset-grid", "ow-preset-line", "ow-preset-marker", "ow-preset-preview", "ow-preset-row", "ow-preset-tile",
-  "ow-range-calendar", "ow-range-days", "ow-range-field", "ow-range-footer", "ow-range-input", "ow-range-month", "ow-range-popup", "ow-range-trigger",
+  "ow-range-calendar", "ow-range-days", "ow-range-field", "ow-range-footer", "ow-range-input", "ow-range-month", "ow-range-months", "ow-range-popup", "ow-range-toolbar", "ow-range-trigger",
   "ow-rc", "ow-rc-access", "ow-rc-actions", "ow-rc-activity-icon", "ow-rc-avatar", "ow-rc-copied", "ow-rc-copy", "ow-rc-copy-wrap", "ow-rc-cover-img",
   "ow-rc-footer", "ow-rc-head", "ow-rc-icon", "ow-rc-meta", "ow-rc-miniature", "ow-rc-owner-text", "ow-rc-restricted", "ow-rc-row",
   "ow-rc-skel", "ow-rc-skel-icon", "ow-rc-skel-title", "ow-rc-state", "ow-rc-state-action", "ow-rc-state-text",
@@ -139,7 +139,7 @@ export const skinClasses: readonly string[] = [
  * The data attributes a skin may select on: the form factor and the print restriction the frames set, and the states
  * the behavior kit (Base UI) sets on its parts.
  */
-export const skinAttributes: readonly string[] = ["data-active", "data-after", "data-app", "data-before", "data-between", "data-checked", "data-compact", "data-disabled", "data-ending-style", "data-form-factor", "data-frame", "data-highlighted", "data-initial", "data-outside", "data-ow-pending", "data-panel", "data-panel-expanded", "data-phone-review", "data-popup-open", "data-print-restricted", "data-rail-collapsed", "data-selected", "data-shell-mode", "data-size", "data-starting-style", "data-state", "data-template", "data-theme", "data-tone", "data-tool", "data-tools-only", "data-variant", "data-width"];
+export const skinAttributes: readonly string[] = ["data-active", "data-after", "data-app", "data-before", "data-between", "data-checked", "data-compact", "data-disabled", "data-dual", "data-edge", "data-empty", "data-ending-style", "data-form-factor", "data-frame", "data-highlighted", "data-initial", "data-outside", "data-ow-pending", "data-panel", "data-panel-expanded", "data-phone-review", "data-popup-open", "data-preview", "data-print-restricted", "data-rail-collapsed", "data-selected", "data-shell-mode", "data-size", "data-starting-style", "data-state", "data-template", "data-theme", "data-tone", "data-tool", "data-tools-only", "data-variant", "data-width"];
 
 /** The rule preludes of a stylesheet: what stands before each block, without comments and quoted text. */
 function preludes(css: string): string[] {

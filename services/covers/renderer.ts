@@ -7,7 +7,7 @@ import { resolve } from "node:path";
 import { createUnitScreenshot, isUnitScreenshotError, type UnitScreenshotInput } from "@univer-cli/unit-screenshot";
 import { createUniverRenderRuntime, isUniverRenderError, resolveUniverRenderBrowser, type UniverPrintPdfInput } from "@univer-cli/univer-render-runtime";
 // The Unit types the screenshot SDK draws are the cover units of platform/core/src/api.ts. PDF Units are not among them.
-import type { CoverUnit, PrintableUnit } from "@open-workspace/core/api";
+import type { CoverUnit, PrintableUnit, RenderedLayoutReview } from "@open-workspace/core/api";
 import { createPdfCoverRenderer, PdfContentError } from "./pdf.ts";
 import { launch, type Browser } from "puppeteer-core";
 import { captureSite, SiteCoverError } from "./site.ts";
@@ -217,6 +217,70 @@ export function createCoverRenderer(options: { pageRoot: string; license?: strin
     },
     render(kind: CoverUnit | "site", data: Snapshot) {
       return enqueue(() => render(kind, data));
+    },
+    inspect(kind: "board" | "slide", data: Snapshot, page: number): Promise<RenderedLayoutReview> {
+      return enqueue(async (): Promise<RenderedLayoutReview> => {
+        const instance = await getRuntime();
+        const signal = AbortSignal.timeout(RENDER_TIMEOUT);
+        if (kind === "board") {
+          const pageId = data.activePageId ?? (Array.isArray(data.pageOrder) && data.pageOrder[0]);
+          if (typeof pageId !== "string") return { status: "unavailable" };
+          const result = await instance.captureBoardLayout({
+            unitType: kind, unitData: data, pages: [pageId], signal,
+          } as unknown as Parameters<Runtime["captureBoardLayout"]>[0]);
+          const analysis = result.pages[0]?.analysis;
+          if (analysis?.source !== "rendered") return { status: "unavailable" };
+          return {
+            status: "rendered", errors: analysis.summary.errorCount, warnings: analysis.summary.warningCount,
+            unresolved: analysis.summary.unresolvedConnectorCount,
+            issues: analysis.issues.slice(0, 12).map(item => ({
+              rule: item.rule, ids: [...item.elementIds, ...item.connectorIds].slice(0, 6),
+            })),
+          };
+        }
+        const result = await instance.captureSlideLayout({
+          unitType: kind, unitData: data, pages: [page], signal,
+        } as unknown as Parameters<Runtime["captureSlideLayout"]>[0]);
+        const layout = result.pages.find(item => item.page === page);
+        if (!layout) return { status: "unavailable" };
+        // Use the browser's measured glyph bounds. The declared text box
+        // alone cannot tell us if the actual letters fit on the page.
+        const issues: { rule: string; ids: string[] }[] = [];
+        // Limit pairwise comparisons on imported decks. Compiled pages
+        // already have a much smaller element limit.
+        if (layout.elements.length > 2000) return { status: "unavailable" };
+        const opaque = layout.elements.filter(element => element.visible !== false && element.shapeType === "rect" &&
+          !element.rotation && element.fill?.type === "solid" && (element.fill.opacity ?? 1) >= 0.99);
+        const text = layout.elements.flatMap(element => element.visible !== false && element.text?.content.trim()
+          ? [{ id: element.elementId, z: element.zIndex, ...element.text.ink }] : []);
+        for (const [i, box] of text.entries()) {
+          const right = box.left + box.width;
+          const bottom = box.top + box.height;
+          if (box.left < -1 || box.top < -1 || right > layout.pageWidth + 1 || bottom > layout.pageHeight + 1) {
+            issues.push({ rule: "text-outside-page", ids: [box.id] });
+          }
+          // A later filled rectangle can hide glyphs even when both text
+          // boxes fit. Ignore thin decorative rules and contact at the edge.
+          for (const shape of opaque) {
+            if (shape.zIndex <= box.z) continue;
+            const frame = shape.declared;
+            const x = Math.min(right, frame.left + frame.width) - Math.max(box.left, frame.left);
+            const y = Math.min(bottom, frame.top + frame.height) - Math.max(box.top, frame.top);
+            if (x > 2 && y > box.height / 2) {
+              issues.push({ rule: "text-covered", ids: [box.id, shape.elementId] });
+              break;
+            }
+          }
+          for (let j = 0; j < i && issues.length < 12; j++) {
+            const other = text[j];
+            const overlapX = Math.min(right, other.left + other.width) - Math.max(box.left, other.left);
+            const overlapY = Math.min(bottom, other.top + other.height) - Math.max(box.top, other.top);
+            if (overlapX > 2 && overlapY > 2) issues.push({ rule: "text-overlap", ids: [other.id, box.id] });
+          }
+          if (issues.length >= 12) break;
+        }
+        return { status: "rendered", errors: issues.length, issues };
+      });
     },
     renderPdf(bytes: Uint8Array, format: "png" | "webp" = "png") {
       return enqueue(() => pdf.render(bytes, format));

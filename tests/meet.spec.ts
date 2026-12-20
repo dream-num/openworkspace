@@ -314,6 +314,39 @@ test("RAT-33: a three-person call fills the available stage and keeps the contro
   } finally { await closeAccounts(pages); }
 });
 
+test("Meet schedules on a phone with Calendar availability and returns to the meeting list", async ({ browser }) => {
+  const pages = await prepareAccounts(browser, "Grace Hopper");
+  const [host] = pages;
+  try {
+    await host.setViewportSize({ width: 390, height: 844 });
+    await visit(host, "#/meet");
+    await host.getByRole("button", { name: "New meeting", exact: true }).click();
+    await host.getByRole("menuitem", { name: "Schedule meeting" }).click();
+    const form = host.locator(".cal-event-dialog");
+    await expect(form.locator(".ml-person")).toHaveCount(1);
+    const guests = form.getByRole("button", { name: "Add guests" });
+    await expect(guests).toBeInViewport();
+    await guests.click();
+    const search = form.getByRole("combobox", { name: "Add guests" });
+    await expect(search).toBeFocused();
+    await search.fill("Grace Hopper");
+    const person = form.getByRole("option").filter({ hasText: "Grace Hopper" });
+    await expect(person).toBeInViewport({ ratio: 1 });
+    await person.click();
+    await expect(form.locator(".ml-person")).toHaveCount(2);
+    await host.setViewportSize({ width: 320, height: 844 });
+    const save = form.getByRole("button", { name: "Save and invite (1)" });
+    await expect(guests).toBeInViewport({ ratio: 1 });
+    await expect(save).toBeInViewport({ ratio: 1 });
+    const title = "Meet planning " + Date.now();
+    await form.locator(".cal-title-field").fill(title);
+    await save.click();
+    await expect(form).toBeHidden();
+    await expect(host).toHaveURL(/#\/meet$/);
+    await expect(host.getByText(title, { exact: true }).first()).toBeVisible();
+  } finally { await closeAccounts(pages); }
+});
+
 test("a phone opens a device-free lobby, rotates and returns to the same call endpoint", async ({ browser }) => {
   const pages = await prepareAccounts(browser);
   const host = pages[0];

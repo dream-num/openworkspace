@@ -39,6 +39,8 @@ export const calendar: AppManifest = {
   startPage: true,
   Page: CalendarPage,
   Schedule: lazy(() => import("./Calendar").then(module => ({ default: module.InlineSchedule }))),
+  meetingScheduler: { requires: ["meet"], Dialog: lazy(() => import("./MeetingScheduler")) },
+  AvailabilityCard: lazy(() => import("./MeetingLanes")),
   publicPage: { path: "bookings", Page: lazy(() => import("./GuestBooking")) },
   resourceLinks: [
     {

@@ -35,6 +35,7 @@ export function sqliteFiles(database: SqliteDatabase): FilesRepository {
   `);
   const forReader = database.prepare(readerCatalogQuery("?1", "?2", "SELECT value FROM json_each(?3)"));
   const catalogIds = database.prepare("SELECT id FROM files WHERE workspace_id=? AND id>? ORDER BY id LIMIT ?");
+  const matchingIds = database.prepare("SELECT id FROM files WHERE workspace_id=? AND id>? AND instr(lower(name),lower(?))>0 AND (? IS NULL OR kind=?) ORDER BY id LIMIT ?");
   const related = database.prepare(catalogQuery("?1", "SELECT value FROM json_each(?2)"));
   // An entry is replaced only within its organization, and keeps its owner.
   const put = database.prepare(`
@@ -189,7 +190,11 @@ export function sqliteFiles(database: SqliteDatabase): FilesRepository {
       return row && publishSubmissionFromRow(row);
     },
     list: (workspace, owner) => (list.all(workspace, owner) as FileRow[]).map(fileEntry),
-    catalogIds: (workspace, after, limit) => (catalogIds.all(workspace, after, limit) as { id: string }[]).map(row => row.id),
+    catalogIds: (workspace, after, limit, match) => {
+      const rows = match ? matchingIds.all(workspace, after, match.query, match.type ?? null, match.type ?? null, limit)
+        : catalogIds.all(workspace, after, limit);
+      return (rows as { id: string }[]).map(row => row.id);
+    },
     catalogForReader(workspace, reader, shared) {
       const rows = forReader.all(workspace, reader, JSON.stringify(shared));
       return (rows as (FileRow & { owner_name: string | null })[]).map(ownedEntry);

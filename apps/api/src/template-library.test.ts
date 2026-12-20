@@ -177,12 +177,19 @@ test("Forms starter categories follow the library without enabling Office snapsh
     assert.equal(result.status, 200);
     return result.body.templates.map((entry: { id: string }) => entry.id);
   };
+  const search = async () => {
+    const result = await capability("forms.templates.search", { query: id, limit: 1 }, member);
+    assert.equal(result.status, 200);
+    return result.body.templates.map((entry: { id: string }) => entry.id);
+  };
   assert.ok((await list()).includes(id));
+  assert.deepEqual(await search(), [id]);
   assert.equal((await capability("office.template.org.publish", { title: "Not an Office snapshot", typeId: category.id }, owner)).status, 400);
   const update = (archived: boolean, expectedVersion: number) =>
     capability("office.template.type.update", { id: category.id, expectedVersion, archived }, owner);
   assert.equal((await update(true, 1)).status, 200);
   assert.ok(!(await list()).includes(id));
+  assert.deepEqual(await search(), []);
   // Removing a starter from the gallery must not invalidate a saved flow that creates from its ID.
   assert.equal((await capability("forms.form.create", { title: "Sign up", templateId: id }, member)).status, 200);
   assert.equal((await update(false, 2)).status, 200);

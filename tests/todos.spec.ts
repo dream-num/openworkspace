@@ -358,9 +358,12 @@ test("a task shows its creator and loads changes only on demand, including on a 
   expect(reads).toBe(0);
   await panel.getByRole("button", { name: "Choose the first day" }).click();
   const picker = page.locator(".ow-range-popup");
+  await expect(picker.locator(".ow-range-days")).toHaveCount(1);
   await picker.locator('[data-date="2027-01-31"]').click();
   await expect(picker.getByRole("status")).toHaveText("Choose the last day");
   await picker.getByRole("button", { name: "Next month" }).click();
+  await expect(picker.locator("[data-between], [data-preview]")).toHaveCount(0);
+  await expect(panel.getByLabel("End date of task")).toHaveValue("2027-02-01");
   await picker.locator('[data-date="2027-02-12"]').click();
   await expect(panel.getByLabel("Start date of task")).toHaveValue("2027-01-31");
   await expect(panel.getByLabel("End date of task")).toHaveValue("2027-02-12");

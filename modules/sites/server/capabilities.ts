@@ -17,7 +17,7 @@ import { bindingStateSchema, newBindingInput } from "./binding.capabilities.ts";
 import { checkedBindingTarget, type BindingInput, type Bindings } from "./bindings.ts";
 import { checkedNavigation, personOf, releaseOf, versionSummary, viaOf, type DraftChange, type Drafts, type Limits } from "./drafts.ts";
 import type { SitesRepository, StoredProject, StoredProposal, StoredVersion } from "./repository.ts";
-import { declaredCells, pageParts, selectedPart } from "./page-parts.ts";
+import { declaredCells, pageParts, searchPageParts, selectedPart } from "./page-parts.ts";
 import { templateFiles, templateIds, type TemplateId } from "./templates.ts";
 
 /*
@@ -478,16 +478,21 @@ export function siteCapabilities(options: CapabilityOptions): Capability[] {
       const text = /^(text\/|application\/(json|xml)|image\/svg)/.test(found.file.type);
       return { path, type: found.file.type, size: found.file.size, version: number, content: found.bytes.toString(text ? "utf8" : "base64"), encoding: text ? "utf8" : "base64" };
     }),
-    capability<{ site: string; path: string; version: number; start?: number }>({
+    capability<{ site: string; path: string; version: number; start?: number; query?: string; offset?: number; limit?: number }>({
       ...query, id: "sites.part.read",
       acts: [{ act: "read", resource: "sites.site", target: "site" }],
-      description: "List selectable HTML elements in one draft page, or read the authored HTML of one element by its start offset. Bound spreadsheet values are not part of this source.",
-      input: { type: "object", required: ["site", "path", "version"], additionalProperties: false, properties: partPage },
-      output: { type: "object", required: ["parts"], properties: { parts: { type: "array", items: partSchema } } },
-    }, async ({ site, path, version, start }, context) => {
+      description: "Search draft elements by tag, id, class or direct text using query. Continue with offset=next. Use start alone to read one element's authored HTML, excluding bound spreadsheet values.",
+      input: { type: "object", required: ["site", "path", "version"], additionalProperties: false, properties: {
+        ...partPage, query: { type: "string", maxLength: 200 }, offset: { type: "integer", minimum: 0 }, limit: { type: "integer", minimum: 1, maximum: 20 },
+      } },
+      output: { type: "object", required: ["parts"], properties: { parts: { type: "array", items: partSchema }, next: { type: "integer" } } },
+    }, async ({ site, path, version, start, query, offset, limit }, context) => {
       await access.preview(context, site);
       const html = await pageHtml(context, site, path, version);
-      if (start === undefined) return { parts: pageParts(html) };
+      if (start === undefined) {
+        if (query !== undefined || offset !== undefined || limit !== undefined) return searchPageParts(html, query, offset, limit);
+        return { parts: pageParts(html) };
+      }
       const part = selectedPart(html, start);
       return { parts: [{ ...part, html: html.slice(part.start, part.end) }] };
     }),

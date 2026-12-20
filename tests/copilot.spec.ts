@@ -223,6 +223,9 @@ test("sending a selected Site heading revises only that element in the draft", a
   await expect(composer(page)).toHaveValue("Change the selected heading to Agenda.");
   await panel(page).getByRole("button", { name: "Send", exact: true }).click();
   await expect(frame.locator("h1")).toHaveText("Agenda");
+  const output = panel(page).locator('.cp-output[data-kind="site"]');
+  await expect(output.locator("a")).toHaveAttribute("href", "#/file/" + site);
+  await expect(output.locator("img.file-cover")).toHaveAttribute("src", new RegExp(site));
   expect((await tool(request, "sites_file_read", { site, path })).content).toBe("<main><h1>Agenda</h1><p>Schedule</p></main>");
 });
 
@@ -307,8 +310,10 @@ test("desktop Sheets and Slides use the same measured panel as Docs", async ({ p
   await expect(inSheet).toHaveCSS("border-radius", "16px");
   await expect(inSheet).toHaveCSS("right", "8px");
   await expect(page.locator("#root")).toHaveCSS("margin-right", "0px");
-  const sheetHeader = (await page.locator(".editor-header").boundingBox())!;
-  expect(Math.round(sheetHeader.width)).toBe(1440);
+  // The editor header can remount after a slide opens or the panel is restored.
+  const header = page.locator(".editor-header");
+  const headerWidth = async () => Math.round((await header.boundingBox())?.width ?? 0);
+  await expect.poll(headerWidth).toBe(1440);
   await expect(page.locator(".univer-host")).toHaveCSS("margin-right", "368px");
   await expect(inSheet.locator(".cp-composer")).toHaveCSS("width", "326px");
   await expect(inSheet.locator(".cp-composer")).toHaveCSS("height", "88px");
@@ -321,7 +326,7 @@ test("desktop Sheets and Slides use the same measured panel as Docs", async ({ p
   await expect(inSlides).toHaveCSS("width", "360px");
   await expect(inSlides).toHaveCSS("border-radius", "16px");
   await expect(page.locator("#root")).toHaveCSS("margin-right", "0px");
-  expect(Math.round((await page.locator(".editor-header").boundingBox())!.width)).toBe(1440);
+  await expect.poll(headerWidth).toBe(1440);
   await expect(inSlides.getByRole("button", { name: "Send", exact: true })).toHaveCSS("height", "32px");
   await expect(inSlides.locator(".cp-composer")).toHaveCSS("width", "326px");
 
@@ -329,7 +334,7 @@ test("desktop Sheets and Slides use the same measured panel as Docs", async ({ p
   await page.goto(`/#/file/${smart.id}`);
   await expect(inSlides).toHaveCSS("width", "360px");
   await expect(page.locator("#root")).toHaveCSS("margin-right", "0px");
-  expect(Math.round((await page.locator(".editor-header").boundingBox())!.width)).toBe(1440);
+  await expect.poll(headerWidth).toBe(1440);
   await expect(page.locator(".univer-host")).toHaveCSS("margin-right", "368px");
 });
 
@@ -759,6 +764,81 @@ test("a Sheets shortcut cannot follow a worksheet name to another tab", async ({
   expect((await tool(request, "office_sheet_read", { id, sheet: selection.sheet, range: "A1" })).values).toEqual([[replacement]]);
 });
 
+test("a missing availability entry during reload is checked again before disabling Copilot", async ({ page }) => {
+  let lookups = 0;
+  await page.route(url => url.searchParams.get("availability")?.split(",").includes("copilot.run.start") === true, async route => {
+    if (++lookups > 1) return route.continue();
+    const response = await route.fetch();
+    const entries = await response.json() as { id: string }[];
+    await route.fulfill({ response, json: entries.filter(entry => entry.id !== "copilot.run.start") });
+  });
+  await page.goto("/#/files");
+  const side = await openPanel(page);
+  await expect.poll(() => lookups).toBeGreaterThan(1);
+  await expect(composer(page)).toBeEnabled();
+  await expect(side.locator(".cp-unavailable")).toHaveCount(0);
+});
+
+test("Office cards follow the actual destination when worktrees are off, enabled and required", async ({ page, request }) => {
+  const call = ok(request);
+  const key = "features.worktree.enabled";
+  const setting = async () => (await call("admin.setting.list", { scope: "organization" }) as
+    { key: string; own?: { version: number; value?: boolean } }[]).find(item => item.key === key)?.own;
+  const original = await setting();
+  try {
+    await setForOrganization(request, key, false);
+    const { id } = await call("office.document.create", { kind: "sheet", name: "Office card", rows: [["Item"]] });
+    await page.goto("/#/files");
+    const side = await openPanel(page);
+    const edit = async (row: number, item: string) => {
+      await script([{ toolCalls: [{ name: "office_sheet_write", arguments: { id, cell: "A" + row, rows: [[item]] } }] }, { text: "Saved." }]);
+      const turns = side.locator(".cp-turn");
+      const count = await turns.count();
+      await composer(page).fill("In spreadsheet Office card add " + item + " in A" + row + ".");
+      await composer(page).press("Enter");
+      const card = turns.nth(count).locator(".cp-output");
+      await expect(card).toBeVisible();
+      return card;
+    };
+    await expect((await edit(2, "Desk")).locator("a")).toHaveAttribute("href", "#/file/" + id);
+    await setForOrganization(request, key, true);
+    await expect((await edit(3, "Lamp")).locator("a")).toHaveAttribute("href", "#/file/" + id);
+    await call("office.review.update", { id, expectedVersion: 0, enabled: true });
+    const draft = await edit(4, "Chair");
+    const [branch] = await call("office.worktree.list", { id });
+    await expect(draft).toHaveAttribute("data-review", "written");
+    await expect(draft.locator("a")).toHaveAttribute("href", "#/file/" + id + "/worktree/" + branch.id);
+    await expect(draft.locator(".cp-output-actions")).toHaveCount(0);
+    const main = await call("office.sheet.read", { id });
+    expect(JSON.stringify(main.values)).not.toContain("Chair");
+    await call("office.worktree.discard", { id, worktree: branch.id });
+    await expect(side.getByText("This draft was discarded.")).toBeVisible();
+  } finally {
+    await call("admin.setting.change", { key, expectedVersion: (await setting())?.version ?? 0,
+      ...(original?.value === undefined ? { lock: null } : { value: original.value }) });
+  }
+});
+
+test("saved Sites and Forms link their own Drive covers in a private answer", async ({ page, request }) => {
+  await page.goto("/#/files");
+  const side = await openPanel(page);
+  for (const [kind, name, args] of [
+    ["site", "sites_project_create", { name: "Pottery studio", files: [{ path: "index.html", content: "<h1>Studio</h1>" }] }],
+    ["form", "forms_form_create", { title: "Workshop registration" }],
+  ] as const) {
+    await script([{ toolCalls: [{ name, arguments: args }] }, { text: "Saved." }]);
+    await composer(page).fill("Create a " + kind + " using " + name);
+    await composer(page).press("Enter");
+    const card = side.locator('.cp-output[data-kind="' + kind + '"]');
+    await expect(card).toBeVisible();
+    const { files } = await ok(request)("drive.file.search", { query: "title" in args ? args.title : args.name });
+    const file = files.find((entry: { kind: string }) => entry.kind === kind);
+    await expect(card.locator("a")).toHaveAttribute("href", "#/file/" + file.id);
+    await expect(card.locator("img.file-cover")).toHaveAttribute("src", new RegExp(file.id));
+    await expect(card.getByRole("button", { name: "Download" })).toHaveCount(0);
+  }
+});
+
 test("a workbook requested from Drive opens in Sheets and an export adds a separate copy (COP-09)", async ({ page, request }) => {
   await page.goto("/#/files");
   const side = await openPanel(page);
@@ -773,7 +853,7 @@ test("a workbook requested from Drive opens in Sheets and an export adds a separ
   const native = page.getByRole("gridcell", { name, exact: true });
   await expect(native).toHaveAttribute("data-kind", "sheet");
   const [book] = (await ok(request)("drive.file.search", { query: name })).files;
-  await expect(side.locator(".cp-text a")).toHaveAttribute("href", "#/file/" + book.id);
+  await expect(side.locator(".cp-output").getByRole("link")).toHaveAttribute("href", "#/file/" + book.id);
   await script([
     { toolCalls: [{ name: "office_document_export", arguments: { id: book.id, format: "xlsx" } }] },
     { text: "The export is ready." },
@@ -784,7 +864,7 @@ test("a workbook requested from Drive opens in Sheets and an export adds a separ
   await expect(side.locator(".cp-turn").last()).toHaveAttribute("data-state", "done");
   await expect(page.getByRole("gridcell", { name: name + ".xlsx", exact: true })).toHaveAttribute("data-kind", "upload");
   const copy = (await ok(request)("drive.file.search", { query: name + ".xlsx" })).files[0];
-  await expect(side.locator(".cp-turn").last().locator(".cp-text a")).toHaveAttribute("href", "#/file/" + copy.id);
+  await expect(side.locator(".cp-turn").last().locator(".cp-output").getByRole("link")).toHaveAttribute("href", "#/file/" + copy.id);
   const [download] = await Promise.all([
     page.waitForEvent("download"),
     side.locator(".cp-turn").last().getByRole("button", { name: "Download", exact: true }).click(),
@@ -1592,7 +1672,7 @@ test.describe("tidied transcripts and answers read aloud (V5)", () => {
     await page.goto("/");
     const side = await openPanel(page);
     // An answer after a call, with marks and a code block: only its words are for a voice.
-    await script([{ toolCalls: [{ name: "drive_file_list", arguments: {} }] }, { text: "You have **no** files.\n\n```\n[]\n```" }]);
+    await script([{ toolCalls: [{ name: "drive_file_search", arguments: { limit: 5 } }] }, { text: "You have **no** files.\n\n```\n[]\n```" }]);
     await ask(page, "Which files do I have?");
     await expect(side.locator(".cp-step")).toHaveCount(1);
     // Off unless asked for: the answer arrived and nothing was read.
@@ -1676,7 +1756,7 @@ test.describe("tidied transcripts and answers read aloud (V5)", () => {
     await turnOnWithDefaults(ok(request), ["copilot.answersAloud"]);
     await page.goto("/");
     const side = await openPanel(page);
-    await script([{ toolCalls: [{ name: "drive_file_list", arguments: {} }] }, { text: "You have **no** files." }]);
+    await script([{ toolCalls: [{ name: "drive_file_search", arguments: { limit: 5 } }] }, { text: "You have **no** files." }]);
     await ask(page, "Which files do I have?");
     // Nothing is read until the person asks.
     expect((await stubAsked()).filter((asked) => asked.path === "/v1/audio/speech")).toEqual([]);

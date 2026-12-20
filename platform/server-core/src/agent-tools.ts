@@ -26,9 +26,13 @@ export const readParameters = {
 };
 export type ToolSearch = { query: string; offset?: number; limit?: number };
 
+export function toolLimit(input: ToolSearch, reserved: number) {
+  return Math.min(input.limit ?? CONVERSATION_TOOLS, CONVERSATION_TOOLS - reserved);
+}
+
 export function toolPage(matches: string[], input: ToolSearch, reserved: number) {
   const offset = input.offset ?? 0;
-  const limit = Math.min(input.limit ?? CONVERSATION_TOOLS, CONVERSATION_TOOLS - reserved);
+  const limit = toolLimit(input, reserved);
   const available = matches.slice(offset, offset + limit);
   const next = offset + available.length;
   return { available, ...(next < matches.length && { next }) };
@@ -39,7 +43,7 @@ const invoke = "call_workspace_tool";
 const name = { type: "string", minLength: 1, maxLength: 200 };
 export const agentTools = [
   {
-    name: FIND_TOOLS, description: "Find APIs by operation, e.g. drive file list. * lists all. Continue at next.",
+    name: FIND_TOOLS, description: "Find APIs by operation, e.g. drive file search. Use keywords to narrow results and continue at next.",
     inputSchema: { ...findParameters, properties: { ...paging, query: { ...findParameters.properties.query, description: "API keywords only. No filenames, data or glob patterns." } } },
   },
   {
@@ -88,12 +92,24 @@ export async function agentRequest(
 
   if (tool === FIND_TOOLS) {
     const request = checked<ToolSearch>(tool, args);
-    const entries = (await registry.catalog(context)).filter(offered).map(entry => ({
-      name: toolName(entry.id), description: entry.description, effect: entry.effect,
-    }));
-    const names = request.query === "*" ? entries.map(entry => entry.name) : rankTools(entries, request.query);
+    // Rank static metadata first. Resolve availability only for matching
+    // candidates, and count offsets only after the caller's access checks.
+    const definitions = registry.definitions();
+    const matches = request.query === "*" ? definitions.map(entry => entry.id) : (() => {
+      const entries = definitions.map(entry => ({ name: toolName(entry.id), description: entry.description, id: entry.id }));
+      const ids = new Map(entries.map(entry => [entry.name, entry.id]));
+      return rankTools(entries, request.query).map(name => ids.get(name)!);
+    })();
+    const offset = request.offset ?? 0;
+    const target = offset + toolLimit(request, agentTools.length) + 1;
+    const entries: CatalogEntry[] = [];
+    for (let i = 0; i < matches.length && entries.length < target; i += CONVERSATION_TOOLS) {
+      const batch = await registry.catalog(context, matches.slice(i, i + CONVERSATION_TOOLS));
+      entries.push(...batch.filter(offered));
+    }
+    const names = entries.map(entry => toolName(entry.id));
     const page = toolPage(names, request, agentTools.length);
-    const byName = new Map(entries.map(entry => [entry.name, entry]));
+    const byName = new Map(entries.map(entry => [toolName(entry.id), entry]));
     const items = [];
     let remaining = pageBudget - 200;
     for (const key of page.available) {
@@ -116,12 +132,18 @@ export async function agentRequest(
     const { source } = request;
     if (source === "skills" || /^[a-z][a-z0-9-]*$/.test(source)) {
       const skills = await registry.execute("workspace.skills.list", {}, context) as { name: string; description: string; version: string }[];
-      const directory = skills.map(({ name, description, version }) => ({ name, description, version, source: "skill/" + name }));
-      if (source !== "skills" && !directory.some(item => item.name === source)) {
+      function* directory() {
+        const core = skills.find(skill => skill.name === "core");
+        if (core) yield { name: core.name, description: core.description, version: core.version, source: "skill/core" };
+        for (const { name, description, version } of skills) {
+          if (name !== "core") yield { name, description, version, source: "skill/" + name };
+        }
+      }
+      if (source !== "skills" && !skills.some(item => item.name === source)) {
         throw new WorkspaceError("invalid_input", "List the directory with source skills, then use the exact source from a matching entry.");
       }
       const filter = source === "skills" ? request : { source: "skills", query: source };
-      const page = await readPage({ skills: async () => skillRecords(directory) }, filter);
+      const page = await readPage({ skills: async () => skillRecords(directory()) }, filter);
       return { ...page, instructions: "Use source for full instructions." };
     }
     if (source.startsWith("skill/")) {
@@ -153,8 +175,8 @@ export async function agentRequest(
   const command = entry.kind === "command";
   try {
     if (output instanceof Picture) throw new WorkspaceError("unsupported", "Use the native operation for binary output.");
-    if (!request.page && textCost(JSON.stringify(output ?? null)) <= pageBudget) return output ?? null;
     const records = contextRecords(output);
+    if (!request.page && records.length <= 20 && textCost(JSON.stringify(output ?? null)) <= pageBudget) return output ?? null;
     const page = await readPage({ result: async () => records }, { ...request.page, source: "result" });
     if (page.next === undefined && !request.page) return page;
     const ticket = await results.retain(output, entry.kind, entry.id, request.input, caller, registry);

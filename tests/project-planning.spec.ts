@@ -207,8 +207,10 @@ test("select dates on the timeline, create a planned task and schedule one Calen
   await owners.locator("div > button[aria-pressed]").first().click();
   await expect(owners).toBeHidden();
   await expect(dialog.getByLabel("Task name")).toHaveValue("Prepare launch materials");
-  await expect(dialog.getByLabel("Start time")).toHaveValue(from + "T09:00");
-  await expect(dialog.getByLabel("End time")).toHaveValue(to + "T18:00");
+  await expect(dialog.getByLabel("Start date", { exact: true })).toHaveValue(from);
+  await expect(dialog.getByLabel("Start time")).toHaveValue("09:00");
+  await expect(dialog.getByLabel("End date", { exact: true })).toHaveValue(to);
+  await expect(dialog.getByLabel("End time")).toHaveValue("18:00");
   await dialog.getByRole("button", { name: "Plan", exact: true }).click();
   await dialog.getByRole("button", { name: "Use schedule dates" }).click();
   await expect(dialog.getByLabel("Planned start")).toHaveValue(from);
@@ -332,8 +334,10 @@ test("a project shows the task creator before history and stages range edits unt
     await expect(picker.locator("[data-between]")).toHaveCount(5);
     await page.screenshot({ path: info.outputPath("task-range.png") });
     await picker.locator('[data-date="2027-02-23"]').click();
-    await expect(form.getByLabel("开始时间")).toHaveValue("2027-02-17T09:15");
-    await expect(form.getByLabel("结束时间")).toHaveValue("2027-02-23T10:45");
+    await expect(form.getByLabel("开始日期", { exact: true })).toHaveValue("2027-02-17");
+    await expect(form.getByLabel("开始时间")).toHaveValue("09:15");
+    await expect(form.getByLabel("结束日期", { exact: true })).toHaveValue("2027-02-23");
+    await expect(form.getByLabel("结束时间")).toHaveValue("10:45");
     const baseline = form.locator(".pt-extras");
     await baseline.getByRole("button", { name: "计划", exact: true }).click();
     await baseline.getByRole("button", { name: "沿用当前排期" }).click();
@@ -381,8 +385,9 @@ test("a task previews one occurrence and expands the others without resetting a 
   const toggle = dialog.locator(".pt-more-meetings");
   const extra = Number((await toggle.innerText()).match(/\d+/)?.[0]);
   expect(extra).toBeGreaterThan(5);
-  const start = dialog.locator('input[type="datetime-local"]').first();
-  await start.fill(first + "T09:30");
+  await dialog.getByLabel("Start date", { exact: true }).fill(first);
+  const start = dialog.getByLabel("Start time");
+  await start.fill("09:30");
   await toggle.click();
   await expect(meetings).toHaveCount(extra + 1);
   const remaining = dialog.locator(".pt-other-meetings");
@@ -390,7 +395,7 @@ test("a task previews one occurrence and expands the others without resetting a 
   await meetings.last().scrollIntoViewIfNeeded();
   await toggle.click();
   await expect(meetings).toHaveCount(1);
-  await expect(start).toHaveValue(first + "T09:30");
+  await expect(start).toHaveValue("09:30");
   await page.setViewportSize({ width: 390, height: 844 });
   await toggle.click();
   await expect(dialog.getByRole("button", { name: "Save", exact: true })).toBeInViewport();
@@ -404,7 +409,8 @@ test("a task schedules a recurring discussion and opens a separate instant room 
     return response.json();
   };
   const today = calendarDays("UTC").today;
-  const project = await call("projects.project.create", { title: "Customer rollout" });
+  const deadline = addDays(today, 14);
+  const project = await call("projects.project.create", { title: "Customer rollout", deadlineAt: deadline + "T18:00:00.000Z" });
   const task = await call("todos.item.create", { list: project.scheduleId, title: "Confirm release" });
   const read = () => call("projects.project.get", { projectId: project.id });
   const personal = await call("calendar.event.create", {
@@ -416,11 +422,42 @@ test("a task schedules a recurring discussion and opens a separate instant room 
   await page.getByRole("button", { name: "Schedule meeting", exact: true }).click();
   const form = page.locator(".cal-event-dialog");
   await expect(form.locator(".cal-title-field")).toHaveValue(task.title);
+  await form.getByRole("tab", { name: "Find a time" }).click();
+  await expect(form.locator(".ml-person")).toHaveCount(1);
+  const viewport = page.viewportSize()!;
+  await page.setViewportSize({ width: 320, height: 844 });
+  const times = form.locator(".cal-event-times");
+  const rows = await times.locator("input").evaluateAll(inputs => inputs.map(input => input.getBoundingClientRect().top));
+  expect(rows[0]).toBe(rows[1]);
+  expect(rows[2]).toBe(rows[3]);
+  expect(await times.locator("input + span").evaluateAll(labels => labels.every(el => el.scrollWidth <= el.clientWidth))).toBe(true);
+  await page.setViewportSize(viewport);
+  const lanes = form.locator(".ml-grid");
+  await lanes.press("ArrowDown");
+  await lanes.press("Shift+ArrowDown");
+  await expect(form.locator(".ml-band")).toHaveCSS("height", "39px");
+  await form.getByRole("tab", { name: "Event details" }).click();
   await form.getByLabel("Repeat", { exact: true }).selectOption("weekly");
+  const ending = form.getByLabel("Repeat ends", { exact: true });
+  const chooseEnding = async (value: string) => {
+    // selectOption alone leaves focus on the date or count that this choice removes.
+    // Focus the select as a user would so the dialog need not recover lost focus.
+    await ending.focus();
+    await ending.selectOption(value);
+  };
+  await expect(ending).toHaveValue("project");
+  await expect(form.locator(".cal-repeat-preview")).toContainText("Upcoming dates");
+  await chooseEnding("date");
+  await form.getByLabel("End on date", { exact: true }).fill(deadline);
+  await chooseEnding("count");
+  await form.getByLabel("Number of occurrences", { exact: true }).fill("3");
+  await chooseEnding("project");
   await expect(form.locator(".cal-meet-attached")).toBeVisible();
   const guest = form.getByLabel("Add guests", { exact: true });
   await guest.fill("Local user");
   const candidate = form.locator(".pp-option").first();
+  await expect(candidate).toBeVisible();
+  await expect(guest).toBeFocused();
   await candidate.locator(".pp-avatar").click();
   await expect(candidate.locator(".pc-popup")).toBeInViewport();
   await expect(form.getByRole("list", { name: "Guests" })).toBeHidden();
@@ -451,6 +488,7 @@ test("a task schedules a recurring discussion and opens a separate instant room 
   const event = await call("calendar.event.get", { event: discussion.id });
   expect(event.calendar).toBe(project.scheduleId);
   expect(event.recurrence).toContain("FREQ=WEEKLY");
+  expect(event.recurrence).toContain("UNTIL=" + deadline.replaceAll("-", ""));
   expect(event.attachments).toHaveLength(1);
   const { meeting } = await call("meet.meeting.get", { meeting: event.attachments[0].id });
   expect(meeting.recurrence).toBe(event.recurrence);
@@ -463,6 +501,10 @@ test("a task schedules a recurring discussion and opens a separate instant room 
   await expect(overlay).toBeVisible();
   await calendar.getByText("Show my calendar").click();
   await expect(overlay).toHaveCount(0);
+  await calendar.getByRole("link", { name: "Open Calendar" }).click();
+  await expect(page).toHaveURL(/#\/calendar/);
+  await page.goBack();
+  await expect(calendar.locator(".cal-time")).toBeVisible();
   await page.locator(".pt-switch button").first().click();
   await entry.first().click();
   await page.getByRole("button", { name: "Meet now", exact: true }).click();

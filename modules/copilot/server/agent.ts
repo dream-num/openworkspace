@@ -70,6 +70,8 @@ export interface AgentTask {
   officeFiles?: ReadonlyMap<string, string | null>;
   /** Initial schemas for a large interactive catalog. The rest stay available to the run by lookup. */
   initialTools?: string[];
+  /** The model may need to return an entire HTML page in one validated tool call. */
+  siteDraft?: boolean;
   /** Refresh an explicitly named, previously reviewed target through the normal tool gates. */
   initialRead?: { name: string; input: Record<string, unknown> };
   contextSources?: ContextSources;

@@ -151,6 +151,8 @@ export default function SiteEditor({ file, files, returnTo }: FileViewProps) {
   const load = useCallback(async () => {
     try {
       const found = await getProject(site);
+      // An earlier read can finish after the live update that showed the next draft.
+      if (found.version < version.current) return;
       version.current = found.version;
       setProject(found);
       setFailure("");
@@ -164,7 +166,7 @@ export default function SiteEditor({ file, files, returnTo }: FileViewProps) {
   useEffect(() => setName(file.name), [file.name]);
   // What an agent or another editor changes arrives over the live channel: the draft is read again.
   useLiveEvents([...siteEventTypes], (event) => {
-    if ((event.data as { site?: string } | undefined)?.site === site) void load();
+    if (event.subject === site || (event.data as { site?: string } | undefined)?.site === site) void load();
   }, () => void load());
   // What is open here, for a reader such as Copilot (COP-03): the Site, the draft's version and the page, and where to
   // read the page and the Site's bindings to sheets, each with the reader's own permission. Nothing of their content.

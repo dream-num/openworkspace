@@ -6,7 +6,7 @@ The first release is M1.2 and M1.3 after the provider is ready. Its acceptance p
 
 ## CHAT-174 Read receipts
 
-Implemented for the discuss stage. Check the independent private and shared ranges on both stores, HTTP and MCP access, opt-out and restoration after a forced setting. The browser scenario verifies the admin selection, personal switch, the position of the outgoing group count and direct check, a reader's avatar and hover card, another member opening the list from More options and a direct message gaining and losing its check. Exercise overlapping ranges, policy changes, a 10,000-member room, cursor boundaries and the mixed load in [the performance report](../../tests/perf/chat-live.md).
+Implemented for the discuss stage. Check the independent private and shared ranges on both stores, HTTP and MCP access, opt-out and restoration after a forced setting. The browser scenario verifies the admin selection, personal switch, the position of the outgoing group count and direct check, the anchored read and unread totals, placement after resizing and scrolling away from a long message, scrolling and retry on a phone, a reader's avatar and hover card, opening a direct conversation from either tab and retrying a failed request, another member opening the list from More options and a direct message gaining and losing its check. Exercise overlapping ranges, policy changes, a 10,000-member room, cursor boundaries and the mixed load in [the performance report](../../tests/perf/chat-live.md).
 
 ## M1.0: Verification
 

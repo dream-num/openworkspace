@@ -4,6 +4,7 @@ import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { TaskView } from "@open-workspace/core/task";
 import { inOwnConversation } from "@open-workspace/server-core/capabilities";
+import { checkDocumentScope, observeDocumentSave, recordDocumentSave } from "@open-workspace/server-core/document-review";
 import { memoryOffice } from "../locale/memory.ts";
 import { isAutonomousOrAgentCall, isNotOffered, isOutsideAgentCall, isOwnSecretaryConversationCall, reviewHolds } from "./holds.ts";
 
@@ -16,6 +17,20 @@ const callers: Record<string, ExecutionContext> = {
   "an agent's own account": { ...person, actor: { id: "mochi", name: "Mochi", kind: "agent" } },
   "a service account": { ...person, channel: "http", actor: { id: "pricing", name: "Pricing", kind: "service" } },
 };
+
+test("a previous save pins the route for just its file and request, even at the same revision", () => {
+  const first = observeDocumentSave(person, "quote", { file: "quote", revision: 3 });
+  checkDocumentScope(first.context, "quote");
+  assert.throws(() => checkDocumentScope(first.context, "quote", ""), { code: "conflict" });
+  assert.throws(() => checkDocumentScope(first.context, "quote", "draft"), { code: "conflict" });
+  const next = observeDocumentSave(person, "quote");
+  recordDocumentSave(next.context, { file: "quote", revision: 3, worktree: "draft" });
+  checkDocumentScope(next.context, "quote", "draft");
+  assert.throws(() => checkDocumentScope(next.context, "quote"), { code: "conflict" });
+  assert.throws(() => checkDocumentScope(next.context, "quote", "different"), { code: "conflict" });
+  checkDocumentScope(next.context, "stock");
+  checkDocumentScope({ ...next.context, requestId: "another" }, "quote");
+});
 
 test("with the setting on, every caller but a person acting as themselves is held", async () => {
   const repository = memoryOffice();
