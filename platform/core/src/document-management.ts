@@ -380,6 +380,24 @@ export type OrgTemplateKind = (typeof ORG_TEMPLATE_KINDS)[number];
 export const isOrgTemplateKind = (value: string): value is OrgTemplateKind =>
   (ORG_TEMPLATE_KINDS as readonly string[]).includes(value);
 
+/** Forms uses the shared starter catalog but creates copies through forms.form.create. */
+export const STARTER_KINDS = [...ORG_TEMPLATE_KINDS, "form"] as const;
+export type StarterKind = (typeof STARTER_KINDS)[number];
+
+export interface StarterCategory {
+  id: string;
+  name: string;
+  scope: TemplateScope;
+  departmentName?: string;
+  starterIds: string[];
+}
+
+/** Per-member overrides. Unassigned starters keep the product's default category. */
+export interface StarterGallery {
+  hidden: string[];
+  categories: StarterCategory[];
+}
+
 export type OrgTemplateStatus = "published" | "archived";
 
 export const TEMPLATE_SCOPES = ["deployment", "organization", "department"] as const;
@@ -388,7 +406,8 @@ export type TemplateScope = (typeof TEMPLATE_SCOPES)[number];
 /** The owner and editor are fixed. Renaming a type leaves the ids of all its templates intact. */
 export interface LibraryType {
   id: string;
-  kind: OrgTemplateKind;
+  kind: StarterKind;
+  starterIds?: string[];
   name: string;
   scope: TemplateScope;
   departmentId?: string;
@@ -445,7 +464,7 @@ export const officeTemplateEvents = {
       type: "object", required: ["id", "kind", "scope", "hidden"],
       properties: {
         id: { type: "string", description: "The starter id." },
-        kind: { enum: [...ORG_TEMPLATE_KINDS], description: "The starter editor." },
+        kind: { enum: [...STARTER_KINDS], description: "The starter editor." },
         scope: { enum: [...TEMPLATE_SCOPES], description: "The affected audience." },
         departmentId: { type: "string", description: "The affected department, when applicable." },
         hidden: { type: "boolean", description: "Whether the entry is removed for this audience." },
@@ -464,7 +483,7 @@ export const officeTemplateEvents = {
         id: { type: "string", description: "The template type id." },
         scope: { enum: [...TEMPLATE_SCOPES], description: "The publication scope." },
         departmentId: { type: "string", description: "The target department when scoped to one." },
-        kind: { enum: [...ORG_TEMPLATE_KINDS], description: "The editor of entries of this type." },
+        kind: { enum: [...STARTER_KINDS], description: "The editor of entries of this type." },
         action: { enum: ["created", "updated", "retired", "restored"], description: "What happened to the template type." },
         version: { type: "integer", description: "The template type version." },
       },
