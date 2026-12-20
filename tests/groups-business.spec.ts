@@ -530,7 +530,7 @@ test("Nested groups across Chat, mail delivery, Drive revocation and Calendar in
       await button("Create a space").click();
       const name = "Research review";
       await dialog.getByLabel("Space name").fill(name);
-      await dialog.getByRole("textbox", { name: "Add people by name or email" }).fill("Research");
+      await dialog.getByRole("combobox", { name: "Add people by name or email" }).fill("Research");
       const match = dialog.getByRole("option", { name: /Research Lab/ });
       await expect(match).toBeVisible();
       await expect(dialog).not.toContainText("Research private policy");

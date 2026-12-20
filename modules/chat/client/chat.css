@@ -822,10 +822,12 @@ h2.ch-section-title { margin: 8px 0 0; font-size: var(--ow-font-size-13); font-w
 .ch-check small, .ch-radio small { display: block; color: var(--ow-color-on-surface-variant); font-weight: var(--ow-font-weight-regular); }
 .ch-history { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 12px; border: 1px solid var(--ow-color-outline-variant); border-radius: var(--ow-radius-8); }
 .ch-history input[type="number"] { width: 72px; margin: 0 6px; }
+.ch-people.pp-field { display: block; min-width: 0; }
 .ch-people-chosen { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 44px; padding: 6px 8px; border: 1px solid var(--ow-color-outline); border-radius: var(--ow-radius-8); }
 .ch-people-chosen:focus-within { border-color: var(--ow-color-primary); box-shadow: inset 0 0 0 1px var(--ow-color-primary); }
 .ch-people-chosen input { flex: 1; min-width: 160px; height: var(--ow-control-height-32); border: 0; outline: 0; box-shadow: none; background: transparent; font: inherit; color: inherit; }
 .ch-people-chosen input:focus { outline: none; border: 0; box-shadow: none; }
+.ch-dialog .rp-box > input:focus-visible { outline: none; }
 .ch-app-list { display: grid; gap: 12px; }
 .ch-app-list p { margin: 4px 0 0; color: var(--ow-color-on-surface-variant); }
 .ch-app-list .text-button { justify-self: start; }
@@ -1059,11 +1061,11 @@ h2.ch-section-title { margin: 8px 0 0; font-size: var(--ow-font-size-13); font-w
   .ch-settings-sections { flex: 0 0 auto; }
   .ch-settings-sections a { width: auto; }
 }
-/* "Find a chat" (BR1): the shared recipient picker with its list in place under the field, inside the dialog, which
-   keeps its height while the list changes. */
-.ch-dialog.ch-find { min-height: min(520px, calc(100vh - 32px)); }
-.ch-find .pp-popup { position: static; width: 100%; max-width: none; max-height: 392px; margin-top: 4px; box-shadow: none; }
-.ch-find .dialog-actions { margin-top: auto; }
+/* Find opens with its suggestions visible. Keep Cancel reachable above them. */
+.ch-dialog.ch-find { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.ch-find > h2 { margin: 0; }
+.ch-find-close { grid-area: 1 / 2; }
+.ch-find > :is(.rp-field, .ch-error) { grid-column: 1 / -1; }
 
 .ch-quote { position: relative; margin: 2px; padding: 10px 10px 10px 30px; border-radius: 18px 18px 8px 8px; background: var(--ow-color-surface); font-size: var(--ow-font-size-14); line-height: 20px; overflow-wrap: anywhere; }
 .ch-quote::before { content: "“"; position: absolute; inset-inline-start: 10px; color: var(--ow-color-primary); font-size: 22px; }
