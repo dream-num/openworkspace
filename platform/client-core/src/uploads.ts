@@ -11,6 +11,12 @@ import { attachmentIcons } from "./attachment-icons";
 /** How an uploaded file is shown. `none` offers a download, and an editor when one can convert the file. */
 export type Viewer = "image" | "video" | "audio" | "pdf" | "markdown" | "text" | "none";
 
+/** An iframe must receive PDF bytes with an explicit PDF type, even when the original had no type. */
+export async function pdfForPreview(blob: Blob): Promise<Blob | undefined> {
+  if (await blob.slice(0, 5).text() !== "%PDF-") return undefined;
+  return blob.slice(0, blob.size, "application/pdf");
+}
+
 type Named = Pick<WorkspaceFile, "name" | "mediaType">;
 
 export const extension = (name: string) => /\.([^.\\/]+)$/.exec(name)?.[1].toLowerCase() ?? "";
