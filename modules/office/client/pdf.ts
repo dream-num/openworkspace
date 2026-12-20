@@ -34,6 +34,7 @@ import type { MenuGroup } from "@open-workspace/client-core/ui/menu";
 import type { ToolEntry } from "@open-workspace/client-core/ui/Toolbar";
 import { can } from "@open-workspace/client-core/model";
 import { createFile, deleteFile, filePartUrl, openForCollaboration, updateFile } from "@open-workspace/client-core/storage";
+import { capability, providerId } from "@open-workspace/client-core/surface";
 import { phoneFor } from "./phone";
 import { commandBridge, packLanguage } from "./commands";
 import { watchPermissionAlerts } from "./permission-alerts";
@@ -471,6 +472,10 @@ export const mount: MountEditor<PdfSession> = async (container, file, data, opti
         const page = pdf.getPageByIndex(anchor.page - 1);
         return !!page && !!runtime.navigateToPage(file.id, page.getId());
       },
+      surface: () => ({
+        providerId: providerId("office", "pdf"),
+        contentRefs: [capability("drive.pdf.read", { id: file.id }, "The text of the open PDF")],
+      }),
       save: () => pdf.save(), dispose: () => { stopTheme?.(); univer.dispose(); },
       exchange: {
         imports: ["pdf"],

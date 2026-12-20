@@ -39,6 +39,7 @@ import { appById } from "@open-workspace/client-core/apps";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { translate } from "@open-workspace/client-core/i18n";
 import { recentPeople, searchPeople } from "@open-workspace/client-core/people/directory";
+import { capability, providerId } from "@open-workspace/client-core/surface";
 import { ClipboardList } from "@open-workspace/client-core/ui/icons";
 import type { MenuGroup } from "@open-workspace/client-core/ui/menu";
 import type { ToolEntry } from "@open-workspace/client-core/ui/Toolbar";
@@ -251,6 +252,10 @@ export const mount: MountEditor<BaseSession> = async (container, file, data, opt
         ui.openRecordDetail(anchor.recordId);
         return true;
       },
+      surface: () => ({
+        providerId: providerId("office", "base"),
+        contentRefs: [capability("office.base.read", { id: file.id }, "The tables and records in the open smart table")],
+      }),
       save: () => base.save(),
       exchange: {
         imports: ["xlsx", "xls", "csv", "tsv"],

@@ -41,26 +41,27 @@ export function exportTools(options: ExportOptions): Capability[] {
     const settings = await options.locales!.values(callerOf(context), file);
     const asked = context.taskId ? (await options.tasks?.get(context.taskId))?.createdAt : undefined;
     const localization = context.localization ?? productDefaults;
+    const printed = format === "pdf" && file.kind !== "pdf";
     return {
       workspace: context.workspace, id: key ?? randomUUID(), task: context.taskId ?? null, source: file.id, kind: file.kind, format, revision, file: null,
       uiLocale: localization.uiLocale, formatLocale: localization.formatLocale, timeZone: localization.timeZone,
       contentLanguage: settings.contentLanguage, calculationLocale: settings.calculationLocale, calculationTimeZone: settings.calculationTimeZone,
       dateSystem: settings.dateSystem, template: null,
-      converter: { name: format === "pdf" ? "@univer-cli/univer-render-runtime" : "@univerjs-pro/exchange-node", version: UNIVER_RELEASE },
+      converter: { name: printed ? "@univer-cli/univer-render-runtime" : "@univerjs-pro/exchange-node", version: UNIVER_RELEASE },
       // The printer uses fonts installed on the renderer. The SDK does not report individual font versions.
-      fonts: { provider: format === "pdf" ? "chromium" : "none", sets: [] },
+      fonts: { provider: printed ? "chromium" : "none", sets: [] },
       exportedBy: { id: context.actor.id, name: context.actor.name }, askedAt: new Date(asked ?? Date.now()).toISOString(),
     };
   }
   const exportCapability = capability<{ id: string; format?: string; name?: string; folder?: string | null; part?: string }>({
     ...command, execution: "task", id: "office.document.export", idempotent: false,
     acts: [{ act: "export", resource: "drive.file", target: "id", undo: "drive.file.trash" }],
-    description: `Exports a document of the editors to a file in Drive: a spreadsheet or a smart table as xlsx, csv or tsv, a document or smart doc as docx, a presentation or a whiteboard as pptx. With the render service, all except smart tables can also print to pdf. The file goes beside the document, or into folder, named after the document unless name says otherwise. A CSV holds one sheet or table: part names it, the first one unless given. Needs the right to take a copy out of the document. Returns a task. Its output is the new Drive file.`,
+    description: `Exports a document of the editors to a file in Drive: a spreadsheet or a smart table as xlsx, csv or tsv, a document or smart doc as docx, a presentation or a whiteboard as pptx, or a PDF document as pdf. With the render service, spreadsheets, documents, smart docs, presentations and whiteboards can also print to pdf. The file goes beside the document, or into folder, named after the document unless name says otherwise. A CSV holds one sheet or table: part names it, the first one unless given. Needs the right to take a copy out of the document. Returns a task. Its output is the new Drive file.`,
     input: {
       type: "object", required: ["id"],
       properties: {
         id,
-        format: { type: "string", enum: [...formats], description: "Left out: xlsx for a spreadsheet or smart table, docx for a document, pptx for a presentation or whiteboard." },
+        format: { type: "string", enum: [...formats], description: "Left out: xlsx for a spreadsheet or smart table, docx for a document, pptx for a presentation or whiteboard, pdf for a PDF document. Pass pdf to headless-print sheets, docs, smart docs, slides or boards." },
         name: { type: "string", description: "The new file's name. Left out, the document's name with the format's extension." },
         folder: { type: ["string", "null"], description: "The id of the folder to keep it in; null for the top of My files. Left out, the document's folder." },
         part: { type: "string", description: "For csv and tsv: the sheet or table, by name. Left out, the first." },
@@ -76,7 +77,8 @@ export function exportTools(options: ExportOptions): Capability[] {
       await documents.protect?.(caller, file.id, "export");
       throw new WorkspaceError("forbidden", `Exporting ${file.name} is not allowed to you by its settings.`);
     }
-    if (format === "pdf" && !await documents.allowed(caller, file.id, "print")) {
+    const printed = format === "pdf" && file.kind !== "pdf";
+    if (printed && !await documents.allowed(caller, file.id, "print")) {
       await documents.protect?.(caller, file.id, "download");
       throw new WorkspaceError("forbidden", `Printing ${file.name} is not allowed to you by its settings.`);
     }
@@ -95,7 +97,7 @@ export function exportTools(options: ExportOptions): Capability[] {
     const namedPart = present(part);
     const exportOptions = format === "csv" || format === "tsv"
       ? csvOptions(file.kind, (await collaboration.read(caller, file.id)).snapshot as Record<string, unknown>, namedPart) : undefined;
-    const bytes = await convert({ type, unitID: file.id, format, options: exportOptions, ...(format === "pdf" ? { expectedRevision: revision } : {}) }, context);
+    const bytes = await convert({ type, unitID: file.id, format, options: exportOptions, ...(printed ? { expectedRevision: revision } : {}) }, context);
     // Beside the document when the caller may add there, as a copy goes; at the top of their files otherwise.
     const parentId = folder !== undefined ? folder : file.parentId && await documents.allowed(caller, file.parentId, "create_child") ? file.parentId : null;
     const title = present(name)?.trim() ?? file.name;

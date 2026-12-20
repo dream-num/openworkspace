@@ -258,8 +258,9 @@ test("the @ list floats above the composer and distinguishes skills from app sou
     await menu.getByRole("menuitem", { name: "应用", exact: true }).click();
     await expect(menu.getByRole("menuitemcheckbox", { name: "日历活动" })).toBeChecked();
     await menu.getByRole("menuitemcheckbox", { name: "日历活动" }).click();
-    await expect(card.locator(".cp-selected-source")).toHaveCount(0);
+    await expect(card.locator(".cp-selected-source")).toHaveText("日历活动");
     await menu.getByRole("menuitem", { name: "完成" }).click();
+    await expect(card.locator(".cp-selected-source")).toHaveCount(0);
     await expect(field).toBeFocused();
     await expect(field).toHaveValue("下周有哪些重要会议？ ");
     await add.click();

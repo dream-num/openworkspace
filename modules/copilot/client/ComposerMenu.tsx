@@ -3,13 +3,13 @@ import { useT } from "@open-workspace/client-core/i18n";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Check, ChevronLeft, ChevronRight, FolderKanban, FolderOpen, Layers, Link, Paperclip, Search, Settings, X } from "@open-workspace/client-core/ui/icons";
 import { CONTEXT_MAX_RESOURCES } from "@open-workspace/core/surface";
-import type { ProjectSelection } from "@open-workspace/copilot-contracts";
+import type { ProjectSelection, RunSourceSelection } from "@open-workspace/copilot-contracts";
 import { rememberProject, useMatchingProjects } from "./ProjectMentions";
 import type { usePromptDraft } from "./PromptDraft";
 import { SkillIcon } from "./SkillChip";
 import { loadSkills, useSkills } from "./skill-store";
 import { SourceIcon } from "./TurnSources";
-import { appSources, matchesSource, sourceKey, type useTurnSources } from "./turn-sources";
+import { appSources, matchesSource, sourceKey, updateSource, type useTurnSources } from "./turn-sources";
 
 type Kind = "project" | "skill" | "app" | "connection";
 type Item = { id: string; name: string; detail?: string; hint?: string; icon: ReactNode; checked?: boolean; disabled?: boolean; pick(): void };
@@ -27,7 +27,8 @@ interface Props {
   upload(): void;
   drive(): void;
   showConnections: boolean;
-  manage(): void;
+  pendingSources?: RunSourceSelection[];
+  manage(pending?: RunSourceSelection[]): void;
 }
 
 /** The input keeps its selection mirror while focus is in this menu. Nothing
@@ -38,11 +39,12 @@ export function ComposerMenu(props: Props) {
   const root = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const [kind, setKind] = useState<Kind | undefined>(props.showConnections ? "connection" : undefined);
+  // Rendering chips while picking would resize the composer and move the row under the pointer.
+  const [pending, setPending] = useState(props.pendingSources);
   const [search, setSearch] = useState<string>();
   const filter = search?.trim().toLocaleLowerCase() ?? "";
   const projects = useMatchingProjects(kind === "project" ? filter : undefined, projectScope);
   const { skills, error } = useSkills();
-  const atLimit = selectedProjects.length + sources.selected.length >= CONTEXT_MAX_RESOURCES;
   const heading = kind === "project" ? t("copilot.project.group") : kind === "skill" ? t("copilot.composer.skills")
     : kind === "connection" ? t("copilot.bp29.mode.connectors") : t("workspace.apps");
   const placeholder = kind === "project" ? t("copilot.project.find") : kind === "skill" ? t("copilot.composer.findSkill")
@@ -120,6 +122,8 @@ export function ComposerMenu(props: Props) {
   const items: Item[] = [];
   let loading = false, failed = false;
   if (kind === "project") {
+    // Inserting a project closes the menu without applying pending source edits.
+    const atLimit = selectedProjects.length + sources.selected.length >= CONTEXT_MAX_RESOURCES;
     loading = Boolean(projects.loading);
     failed = Boolean(projects.failed);
     const titles = new Map<string, number>();
@@ -143,19 +147,21 @@ export function ComposerMenu(props: Props) {
         pick: () => insert(skill.name) });
     }
   } else if (kind === "app" || kind === "connection") {
+    const selected = pending ?? sources.selected;
+    const atLimit = selectedProjects.length + selected.length >= CONTEXT_MAX_RESOURCES;
     failed = Boolean(sources.catalog?.error);
     loading = !sources.catalog;
     const entries = sources.catalog?.entries ?? [];
+    const chosen = new Set(selected.filter(sources.current).map(sourceKey));
     const options = kind === "connection" ? entries.filter(option => option.selection.kind === "connection")
       : filter ? entries.filter(option => option.selection.kind === "workspace") : appSources(entries);
     for (const option of options) {
       if (!matchesSource(option, filter)) continue;
       const id = sourceKey(option.selection);
-      const checked = sources.chosen.has(id);
+      const checked = chosen.has(id);
       items.push({ id, name: option.name, detail: option.detail, icon: <SourceIcon option={option} size={18}/>, checked,
-        disabled: !checked && (atLimit || !sources.canAdd(option)), pick: () => {
-          if (checked) sources.remove(option.selection);
-          else sources.add(option);
+        disabled: !checked && atLimit, pick: () => {
+          setPending(updateSource(selected, option.selection, !checked));
           if (searching) root.current?.querySelector("input")?.focus();
         } });
     }
@@ -214,9 +220,13 @@ export function ComposerMenu(props: Props) {
       </div>
       {(kind === "app" || kind === "connection") && <div className="cp-menu-actions">
         {kind === "connection" && sources.catalog?.manage && <button type="button" role="menuitem" className="cp-menu-item"
-          aria-haspopup="dialog" onClick={props.manage}><Settings size={18}/><span>{t("copilot.source.manage")}</span></button>}
+          aria-haspopup="dialog" onClick={() => props.manage(pending)}><Settings size={18}/><span>{t("copilot.source.manage")}</span></button>}
         <button type="button" role="menuitem" className="cp-menu-item cp-menu-done"
-          onClick={() => { close(); prompt.focus(); }}>{t("copilot.source.done")}</button>
+          onClick={() => {
+            if (pending) sources.setSelected(pending);
+            close();
+            prompt.focus();
+          }}>{t("copilot.source.done")}</button>
       </div>}
     </>}
   </div>;

@@ -10,7 +10,8 @@ import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { PreviewMedia } from "@open-workspace/client-core/ui/PreviewMedia";
 import { Dialog } from "@open-workspace/client-core/home/dialogs";
 import { can, formatBytes, type Kind } from "@open-workspace/client-core/model";
-import { AppPanels } from "@open-workspace/client-core/panels";
+import { currentPack } from "@open-workspace/client-core/interface";
+import { AppPanels, PanelButtons } from "@open-workspace/client-core/panels";
 import { serverStatus } from "@open-workspace/client-core/server";
 import { download, errorText, FileDialog, filePath, Popover, ProductIcon } from "@open-workspace/client-core/shell";
 import { readUpload, stashPreviewSnapshot, updateFile } from "@open-workspace/client-core/storage";
@@ -73,6 +74,7 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
   const officePreview = isOfficePreviewable(file) && editors.length > 0;
   const format = officeFormatLabel(file);
   const { name } = fileLabel(file);
+  const fileFrameOwnsWorkspacePlaces = currentPack()?.capabilities?.fileFrameOwnsWorkspacePlaces !== false;
   const canDownload = can(file, "canDownload");
   // Mounted originals are opened under their source's read permission.
   const restricted = !canDownload && !file.source;
@@ -181,7 +183,7 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
         <span>{t("drive.preview.originalBadge", { format })}</span>
       </span>}
       <span className="dv-space"/>
-      {viewer === "pdf" && !restricted && !broken && <AppPanels current="drive"/>}
+      {viewer === "pdf" && !restricted && !broken && <><AppPanels current="drive"/>{fileFrameOwnsWorkspacePlaces && <PanelButtons/>}</>}
       {editors.length > 0 && (
         <fieldset className={`dv-edit-group ${editors.length > 1 ? "dv-edit-group-split" : ""}`}
           disabled={!canDuplicate || !blob} title={editUnavailable}>

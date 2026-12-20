@@ -425,20 +425,27 @@ test("Apps shows each product mark once and selects Tasks directly for the quest
   expect(apps.map(app => app.id)).toEqual(["drive", "calendar", "mail", "chat", "tasks", "contacts", "sites"]);
   for (const app of apps) expect(app.color, app.id).toBe(app.product);
   await expect(menu.getByText("Choose search sources")).toHaveCount(0);
+  const chip = composer.locator(".cp-selected-source");
+  const row = await tasks.boundingBox();
+  const bounds = await menu.boundingBox();
   await tasks.click();
   await expect(tasks).toBeChecked();
+  expect(await tasks.boundingBox()).toEqual(row);
+  await expect(chip).toHaveCount(0);
   const calendar = menu.getByRole("menuitemcheckbox", { name: "Calendar events", exact: true });
   await calendar.click();
   await expect(calendar).toBeChecked();
-  await expect(composer.locator(".cp-selected-source")).toHaveCount(2);
+  await expect(chip).toHaveCount(0);
+  expect(await menu.boundingBox()).toEqual(bounds);
+  expect(await tasks.boundingBox()).toEqual(row);
   await test.info().attach("apps-multiple", { body: await menu.screenshot(), contentType: "image/png" });
   await calendar.click();
   await expect(calendar).not.toBeChecked();
+  expect(await tasks.boundingBox()).toEqual(row);
   await menu.getByRole("menuitem", { name: "Done" }).click();
   await expect(menu).toHaveCount(0);
   await expect(field).toBeFocused();
   await expect(field).toHaveValue("What do I need to finish this week?");
-  const chip = composer.locator(".cp-selected-source");
   await expect(chip).toHaveText("Tasks");
   await expect(chip.locator("use")).toHaveAttribute("href", /#app-tasks$/);
   expect(reads).toHaveLength(0);
@@ -449,6 +456,56 @@ test("Apps shows each product mark once and selects Tasks directly for the quest
   expect(response.ok(), await response.text()).toBe(true);
   expect(response.request().postDataJSON().sourceSelection).toEqual([{ kind: "workspace", type: "todos.item" }]);
   await expect(chip).toHaveCount(0);
+});
+
+test("on a phone Done applies apps and connectors together and dismissal keeps the prior selection (AGT-27)", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route("**/capabilities/automation.connection.operations", route => route.fulfill({ json: [
+    { connector: "api:sales", connectorName: "Sales", connection: "shared", kind: "organization", reads: true },
+  ] }));
+  await page.goto("/#/copilot");
+  const composer = page.locator(".cp-composer");
+  const add = composer.getByRole("button", { name: "Add to prompt" });
+  const menu = composer.getByRole("menu", { name: "Add to prompt" });
+  const field = composer.getByRole("textbox");
+  const chips = composer.locator(".cp-selected-source");
+  const apps = menu.getByRole("menuitem", { name: "Apps", exact: true });
+  const tasks = menu.getByRole("menuitemcheckbox", { name: "Tasks", exact: true });
+  await field.fill("Prepare a weekly update.");
+  await add.click();
+  await apps.click();
+  await tasks.press("Space");
+  await expect(tasks).toBeChecked();
+  await page.keyboard.press("ArrowLeft");
+  await menu.getByRole("menuitem", { name: "Connectors" }).click();
+  const sales = menu.getByRole("menuitemcheckbox", { name: /Sales/ });
+  await expect(sales).toBeVisible();
+  const row = await sales.boundingBox();
+  await sales.click();
+  await expect(sales).toBeChecked();
+  expect(await sales.boundingBox()).toEqual(row);
+  await expect(chips).toHaveCount(0);
+  await menu.getByRole("menuitem", { name: "Done" }).click();
+  await expect(chips).toHaveText(["Tasks", /Sales/]);
+  await expect(field).toBeFocused();
+
+  await add.click();
+  await apps.click();
+  await tasks.click();
+  await expect(tasks).not.toBeChecked();
+  await expect(chips).toHaveCount(2);
+  await field.click();
+  await expect(menu).toHaveCount(0);
+  await expect(chips).toHaveCount(2);
+  await add.click();
+  await apps.click();
+  await expect(tasks).toBeChecked();
+  await tasks.click();
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+  await expect(menu).toHaveCount(0);
+  await expect(chips).toHaveText(["Tasks", /Sales/]);
+  await expect(field).toHaveValue("Prepare a weekly update.");
 });
 
 test("same-name connections keep their own selection without displaying internal IDs (AGT-27)", async ({ page }) => {
@@ -662,6 +719,37 @@ test("a workbook requested from Drive opens in Sheets and an export adds a separ
   const editor = await openDriveDocument(native);
   await expect(editor.locator('.univer-host canvas[id^="univer-sheet-main-canvas_"]')).toBeVisible();
   expect((await tool(request, "office_sheet_read", { id: book.id })).values).toEqual([["0012", 6, 350, 2100]]);
+});
+
+test("a PDF print request offers office.document.export and renders a downloadable PDF card in chat (COP-09)", async ({ page, request }) => {
+  const created = await request.post("/workspace-api/files", { data: { kind: "pdf", name: "Handbook", parentId: null } });
+  expect(created.ok()).toBe(true);
+  const { id } = await created.json() as { id: string };
+  await page.goto(`/#/file/${id}`);
+  await expect(page.locator(".univer-host canvas").first()).toBeVisible({ timeout: 20000 });
+  const side = await openPanel(page);
+  await expectPageContext(side, "Following page · Handbook");
+  await script([
+    { toolCalls: [{ name: "office_document_export", arguments: { id, format: "pdf" } }] },
+    { text: "The PDF is ready." },
+  ]);
+  await composer(page).fill("Print this document to PDF.");
+  await composer(page).press("Enter");
+  await expect(step(page, "office.document.export")).toContainText("Done", { timeout: 20000 });
+  await expect(side.locator(".cp-turn").last()).toHaveAttribute("data-state", "done");
+  const card = side.locator(".cp-turn").last().locator(".cp-output");
+  await expect(card).toBeVisible();
+  await expect(card.locator(".cp-output-title strong")).toHaveText("Handbook.pdf");
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    card.getByRole("button", { name: "Download", exact: true }).click(),
+  ]);
+  expect(download.suggestedFilename()).toBe("Handbook.pdf");
+  const bytes = await readFile(await download.path());
+  expect(bytes.subarray(0, 5).toString("ascii")).toBe("%PDF-");
+  const { first, context } = await officeModelContext();
+  expect(first.tools).toContain("office_document_export");
+  expect(context).toMatchObject({ provider: "office.pdf", readOnDemand: [{ tool: "drive_pdf_read", input: { id } }] });
 });
 
 test("in a sheet Copilot sees the file and the selection, and its reads and writes are shown as they happen (COP-03, COP-09)", async ({ page, request }) => {

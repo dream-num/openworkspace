@@ -545,9 +545,9 @@ export function Conversation({ wide = false, tools, setupStore, privateThread }:
   const setupNeeded = available?.state === "not_enabled" || available?.state === "not_configured";
   const prompt = usePromptDraft(edited);
   const { text: draft, tokens, field } = prompt;
-  const [menu, setMenu] = useState<"root" | "connection" | "manage">();
-  const plusOpen = menu === "root" || menu === "connection";
-  const Manager = menu === "manage" ? appById("connections")?.connectionManager : undefined;
+  const [menu, setMenu] = useState<{ view: "root" | "connection" | "manage"; pending?: RunSourceSelection[] }>();
+  const plusOpen = menu?.view === "root" || menu?.view === "connection";
+  const Manager = menu?.view === "manage" ? appById("connections")?.connectionManager : undefined;
   const identity = sessionScope(who);
   const scope = !setupStore && identity && who?.principal?.workspace?.role !== "guest"
     ? JSON.stringify([identity, privateThread?.session ?? "regular", privateThread?.generation ?? 0]) : undefined;
@@ -692,12 +692,14 @@ export function Conversation({ wide = false, tools, setupStore, privateThread }:
     prompt.reset(saved.text, saved.tokens);
     setDictated(saved.dictated);
     setSelected(saved.selected.filter(s => s.kind !== "project"));
-    setMenu("connection");
+    setMenu({ view: "connection", pending: saved.pending });
   }, [scope, setSelected, store]);
   const beforeAuthorize = () => {
     if (!scope) throw new Error(t("copilot.source.saveFailed"));
-    try { saveSourceDraft({ scope, session: privateThread ? undefined : conversation.session, text: draft, tokens, dictated, selected: turnSources.selected }); }
-    catch { throw new Error(t("copilot.source.saveFailed")); }
+    try {
+      saveSourceDraft({ scope, session: privateThread ? undefined : conversation.session, text: draft, tokens, dictated,
+        selected: turnSources.selected, pending: menu?.pending });
+    } catch { throw new Error(t("copilot.source.saveFailed")); }
   };
   // A tidied transcript waiting to be sent or undone, and whether the model is still at it (VOI-013).
   const [proposal, setProposal] = useState<TidyProposal>();
@@ -1397,7 +1399,7 @@ export function Conversation({ wide = false, tools, setupStore, privateThread }:
     {offerSources && Manager && <Suspense fallback={<LoadingBar placement="dialog"/>}>
       <Manager returnTo={location.pathname + location.search + (privateThread ? location.hash : "#/copilot")}
         beforeAuthorize={beforeAuthorize} onChanged={turnSources.refresh}
-        onClose={() => { turnSources.refresh(); setMenu("connection"); }}/>
+        onClose={() => { turnSources.refresh(); setMenu({ view: "connection", pending: menu?.pending }); }}/>
     </Suspense>}
     {offerSources && turnSources.catalog && !turnSources.ready && <p role="status" className="cp-source-status">{t("copilot.source.reselect")}</p>}
     {/* The workspace's one picker (OD3): files Copilot may read, not protected ones, up to the turn's limit. */}
@@ -1465,7 +1467,7 @@ export function Conversation({ wide = false, tools, setupStore, privateThread }:
               title={t("copilot.composer.add")}
               aria-haspopup="menu"
               aria-expanded={plusOpen}
-              onClick={() => setMenu(plusOpen ? undefined : "root")}
+              onClick={() => setMenu(plusOpen ? undefined : { view: "root" })}
             >
               <Plus size={24} aria-hidden/>
             </button>
@@ -1474,7 +1476,8 @@ export function Conversation({ wide = false, tools, setupStore, privateThread }:
               selectedProjects={projects}
               sourceConflict={sourceConflict} canAttach={canAttach} removeSources={removeSources}
               close={() => setMenu(undefined)} upload={() => fileInputRef.current?.click()}
-              drive={() => setDrivePickerOpen(true)} showConnections={menu === "connection"} manage={() => setMenu("manage")}/>}
+              drive={() => setDrivePickerOpen(true)} showConnections={menu.view === "connection"}
+              pendingSources={menu.pending} manage={pending => setMenu({ view: "manage", pending })}/>}
           </div>
           {!blocked && (privateThread ? privateRecorder : <Suspense fallback={null}>
             <VoiceInput key={sends} use={COPILOT_VOICE_USE} editor={field} richEditor={prompt.editor} onText={heard} showSettings={false} {...(hints.length ? { hints } : {})}/>

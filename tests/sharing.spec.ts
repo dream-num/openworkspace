@@ -49,6 +49,11 @@ test("an upload preview follows the current file permissions, including a downlo
     await expect(reader.getByRole("button", { name: "Add star" })).toBeEnabled();
     await reader.keyboard.press("Escape");
     await expect(reader.getByRole("button", { name: "Download", exact: true })).toBeEnabled();
+    const viewport = reader.viewportSize()!;
+    await reader.setViewportSize({ width: 320, height: 640 });
+    await expect(reader.getByRole("button", { name: "More actions" })).toBeInViewport({ ratio: 1 });
+    await expect.poll(() => reader.locator(".dv-bar").evaluate(bar => bar.scrollWidth - bar.clientWidth)).toBe(0);
+    await reader.setViewportSize(viewport);
     await open("editor");
     await expect(rename).toBeEnabled();
     await expect(trash).toBeDisabled();
@@ -62,7 +67,7 @@ test("an upload preview follows the current file permissions, including a downlo
     await expect(reader.getByText("Previewing this file requires permission to download the original.")).toBeVisible();
     await expect(reader.getByRole("button", { name: "Download", exact: true })).toBeDisabled();
     await expect(reader.getByTestId("drive-preview-edit-btn")).toBeDisabled();
-    await expect(reader.locator(".dv-stage iframe, .dv-stage [role=progressbar]")).toHaveCount(0);
+    await expect(reader.locator(".dv-stage iframe, .dv-stage [role=progressbar], .dv-bar .panel-button")).toHaveCount(0);
     expect((await reader.request.get(content)).status()).toBe(403);
     expect(await (await owner.request.get(content)).body()).toEqual(bytes);
     await visit(reader, "#/shared");

@@ -137,6 +137,15 @@ async function options(t: ReturnType<typeof useT>) {
   return { entries, error, manage: outside.status === "fulfilled" && Boolean(appById("connections")?.connectionManager) };
 }
 
+export function updateSource(selected: RunSourceSelection[], item: RunSourceSelection, include: boolean) {
+  const key = sourceKey(item);
+  if (!include) return selected.filter(s => sourceKey(s) !== key);
+  // Reauthorizing an account can replace its authorization without changing its key.
+  const same = selected.find(s => sourceKey(s) === key);
+  if (same) return selected.map(s => s === same ? item : s);
+  return selected.length >= CONTEXT_MAX_RESOURCES ? selected : [...selected, item];
+}
+
 export function useTurnSources(identity: string | undefined, requested: boolean) {
   const t = useT(), locale = useLocale();
   const translate = useRef(t);
@@ -180,21 +189,22 @@ export function useTurnSources(identity: string | undefined, requested: boolean)
   const ready = chosen.size === selected.length;
   const canAdd = (option: SourceOption) => selected.length < CONTEXT_MAX_RESOURCES || selected.some(item => sourceKey(item) === sourceKey(option.selection));
   function add(option: SourceOption) {
-    const key = sourceKey(option.selection);
-    setSelected(previous => {
-      const same = previous.find(item => sourceKey(item) === key);
-      if (same) return previous.map(item => item === same ? option.selection : item);
-      return previous.length >= CONTEXT_MAX_RESOURCES ? previous : [...previous, option.selection];
-    });
+    setSelected(previous => updateSource(previous, option.selection, true));
   }
   function remove(item: RunSourceSelection) {
-    setSelected(previous => previous.filter(s => sourceKey(s) !== sourceKey(item)));
+    setSelected(previous => updateSource(previous, item, false));
   }
   return { catalog, available, current, chosen, selected, ready, canAdd, add, remove, setSelected, refresh };
 }
 
 const draftKey = "ows.privateSecretary.sourceAuthorization";
-interface PendingDraft { scope: string; session?: string; text: string; tokens?: PromptToken[]; dictated: boolean; selected: RunSourceSelection[] }
+interface PendingDraft { scope: string; session?: string; text: string; tokens?: PromptToken[]; dictated: boolean; selected: RunSourceSelection[]; pending?: RunSourceSelection[] }
+
+function validSources(value: unknown): value is RunSourceSelection[] {
+  return Array.isArray(value) && value.length <= CONTEXT_MAX_RESOURCES && value.every(s => s &&
+    ((s.kind === "workspace" && typeof s.type === "string") ||
+      (s.kind === "connection" && typeof s.connection === "string" && typeof s.connector === "string" && (s.authorization === undefined || typeof s.authorization === "string"))));
+}
 
 /** Kept in this tab only, for a sign-in that leaves the workspace. Never restore another person's or an earlier secretary's conversation. */
 export function saveSourceDraft(draft: PendingDraft) { sessionStorage.setItem(draftKey, JSON.stringify(draft)); }
@@ -206,13 +216,13 @@ export function takeSourceDraft(scope: string): PendingDraft | undefined {
     if (draft.scope !== scope) return;
     sessionStorage.removeItem(draftKey);
     if ((draft.session !== undefined && typeof draft.session !== "string") || typeof draft.text !== "string" || typeof draft.dictated !== "boolean" ||
-        !Array.isArray(draft.selected) || draft.selected.length > CONTEXT_MAX_RESOURCES) return;
+        !validSources(draft.selected)) return;
+    if (!validSources(draft.pending)) delete draft.pending;
     if (!Array.isArray(draft.tokens) || !draft.tokens.every((token, i, tokens) => token && Number.isInteger(token.start) &&
       Number.isInteger(token.end) && token.start >= (tokens[i - 1]?.end ?? 0) && token.end > token.start + 2 &&
       (token.kind === "skill" || token.kind === "project" && typeof token.projectId === "string" && !!token.projectId &&
         (token.linkedSince === undefined || Number.isFinite(token.linkedSince))) &&
       (draft.text[token.start] === "@" || draft.text.startsWith(" @", token.start)) && draft.text[token.end - 1] === " ")) delete draft.tokens;
-    if (draft.selected.every(s => s && ((s.kind === "workspace" && typeof s.type === "string") ||
-      (s.kind === "connection" && typeof s.connection === "string" && typeof s.connector === "string" && (s.authorization === undefined || typeof s.authorization === "string"))))) return draft;
+    return draft;
   } catch { /* The browser may have discarded its tab storage. */ }
 }

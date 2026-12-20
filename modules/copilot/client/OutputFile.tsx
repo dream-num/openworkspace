@@ -24,7 +24,8 @@ function Preview({ file }: { file: WorkspaceFile }) {
   const cover = useCover(file);
   const preview = file.preview;
   const target = coverTargetFor(file);
-  return <span className="cp-output-preview" data-whole={target?.whole} aria-hidden>
+  const whole = target?.whole || (target?.render === "pdf" && Boolean(cover && cover.width > cover.height));
+  return <span className="cp-output-preview" data-whole={whole || undefined} aria-hidden>
     {cover && cover.revision === contentRevision(file) ? <img src={cover.url} alt="" style={target?.ownBackground ? { background: cover.edge } : undefined}/>
       : preview && !preview.startsWith("data:") ? <Miniature kind={file.kind} preview={preview}/>
       : <AttachmentIcon file={file} size={48}/>}
