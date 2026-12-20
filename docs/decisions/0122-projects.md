@@ -14,6 +14,8 @@ Preserve file versions when linked. Migrations 862–864 keep existing reference
 
 ## Project entry points
 
+The entry points below are historical. [0128](0128-project-approvals.md) retires the register, its programmatic actions and its administrative controls.
+
 The owner retired the standalone decision composer in Projects and Chat. This supersedes the manual composer and Chat action in DEC-BP-006 and the corresponding step in DEC-BP-AT-09a. Project participants start approvals from the project and can still link evidence from Chat. The register keeps the original sources, options, rationale and permissions of existing records. Programmatic record creation and the approval routing service remain available.
 
 Admin lists the project creation policy. Existing authorized links to decision rights and type configuration retain their suite and privilege checks. Keeping these links allows administrators to maintain policies that still apply to saved records.

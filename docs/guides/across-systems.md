@@ -18,7 +18,7 @@ Open Workspace stops where it can directly observe and is authorized ([decision 
 
 ## Three driver patterns (`Y.5`)
 
-Every flow, sub-flow, and decision action declares its **driver**: either `workspace` (Open Workspace) or a named outside system. Mixing drivers silently causes duplicate retries, conflicting timeouts, and phantom failures.
+Each flow and sub-flow declares its **driver** as either `workspace` (Open Workspace) or a named outside system. Mixing drivers silently causes duplicate retries, conflicting timeouts, and phantom failures.
 
 ### Pattern 1: Open Workspace drives
 
@@ -27,20 +27,20 @@ Use this pattern when an organizational decision or workspace event owns the end
 - **Responsibility:** Open Workspace owns waiting, retrying, timing out, compensating, and closing the run.
 - **Mechanism:** Flows (`modules/automation`) call registered outside connections (`automation.connection.call`, `automation.connection.wait`) carrying `Idempotency-Key` (`X6`), W3C `traceparent`, and `X-Open-Workspace-Correlation` (`Y.1`).
 - **Handover:**
-  - *Start:* Workspace capability, decision event (`projects.decision.decided`), or schedule.
+  - *Start:* Workspace capability, approval event (`approvals.request.completed`), or schedule.
   - *Outbound call:* Sends correlation headers and optional single-use callback URL (`POST /workspace-api/automation/callbacks/<token>`).
   - *Completion:* Outside system returns a receipt or posts a signed CloudEvents/Standard Webhooks callback confirming the business outcome (`Y.3`).
 
 ### Pattern 2: An outside system drives
 
-Use this pattern when an ERP, CRM, or ITSM owns the business transaction and delegates one bounded stage — such as a cross-functional decision, review meeting, or contract document — to Open Workspace (for example, an ERP purchase workflow asking Open Workspace to hold a supplier decision and return the chosen supplier).
+Use this pattern when an ERP, CRM, or ITSM owns the business transaction and delegates one bounded stage — such as a cross-functional decision, review meeting, or contract document — to Open Workspace (for example, an ERP purchase workflow asking Open Workspace to review a proposed supplier and return the approval status).
 
 - **Responsibility:** The outside system owns the overall workflow, retries, and business-level timeout. Open Workspace executes only its declared part, reports completion back once, and **never retries or times out the outside system's process**.
 - **Mechanism:** The outside system initiates work via an incoming-webhook flow starter (`BP52` Step C, accepting native structured or binary CloudEvents 1.0 in `BP80`), HTTP capability, or MCP call carrying its own `traceparent` / correlation header.
 - **Handover:**
   - *Start:* Inbound event or capability call declaring `driver: "<outside-system>"`, inbound trace context, and callback or subscribed completion event.
-  - *Workspace work:* Open Workspace runs its decision, approval, meeting, or document step under workspace rights and records a correlated trace segment.
-  - *Completion:* Open Workspace emits the declared completion event (signed CloudEvents via `workspace.subscription.create`) or delivers the declared callback payload (decision ID, chosen option, rationale summary, document reference, and correlation ID) and ends its part cleanly.
+  - *Workspace work:* Open Workspace runs its approval, meeting, or document step under workspace rights and records a correlated trace segment.
+  - *Completion:* Open Workspace emits the declared completion event (signed CloudEvents via `workspace.subscription.create`) or delivers the declared callback payload (approval request ID, status, document reference, and correlation ID) and ends its part cleanly.
 
 ### Pattern 3: An outside automation platform drives (n8n, Power Automate, Zapier, Make)
 
@@ -73,7 +73,7 @@ Open Workspace propagates one distributed trace across every hop:
   - `X-Open-Workspace-Correlation`: the workspace's correlation ID for systems that do not parse W3C Trace Context;
   - CloudEvents `traceparent` distributed-tracing extension on event deliveries.
 - **Inbound capture:** Incoming webhooks (including structured/binary CloudEvents 1.0), callbacks, HTTP API requests, and MCP calls preserve any incoming `traceparent` or `X-Open-Workspace-Correlation` and link the workspace work to that external trace.
-- **Stage and failure separation (`Y.2`):** The unified trace timeline (opened from a flow run, incident, process instance, or decision under caller rights) breaks duration into six time classes — **model processing**, **outside call**, **waiting for a person**, **waiting for an approval**, **waiting for an outside system**, and **queued** — and classifies failures into **model output invalid**, **outside error**, **refused by policy**, **declined by a person**, **expired waiting**, and **unknown**. Only AI-attributable failures count against LLMOps quality; outside errors route to AIOps; waiting for people feeds attention and decision lead-time measures.
+- **Stage and failure separation (`Y.2`):** The unified trace timeline (opened from a flow run, incident, or process instance under caller rights) breaks duration into six time classes — **model processing**, **outside call**, **waiting for a person**, **waiting for an approval**, **waiting for an outside system**, and **queued** — and classifies failures into **model output invalid**, **outside error**, **refused by policy**, **declined by a person**, **expired waiting**, and **unknown**. Only AI-attributable failures count against LLMOps quality; outside errors route to AIOps; waiting for people feeds attention and decision lead-time measures.
 
 ---
 
@@ -86,7 +86,7 @@ A `202 Accepted` HTTP response does not mean a business transaction succeeded. E
 | `sent` | Request left Open Workspace; no remote acceptance confirmed yet. | No (in flight) |
 | `accepted` | Remote endpoint acknowledged the request (e.g. HTTP 202), without a storage receipt. | No until confirmed |
 | `stored` | Confirmed persisted by read-back or explicit system receipt. | Yes (technical completion) |
-| `completed in business terms` | Confirmed by a callback or event from the system of record (e.g. customer accepted quote, invoice paid). | Yes — **highest label weight (`Y.9`)**, above human confirmation, reaching linked decisions and AI outputs via correlation even weeks later |
+| `completed in business terms` | Confirmed by a callback or event from the system of record (e.g. customer accepted quote, invoice paid). | Yes — **highest label weight (`Y.9`)**, above human confirmation, reaching linked outcomes and AI outputs via correlation even weeks later |
 | `unknown` | Unconfirmed or timed out without receipt from the remote system. | **Never** — displayed separately; excluded from success/failure rates, learning samples, and evaluation sets |
 
 ---

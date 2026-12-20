@@ -333,6 +333,8 @@ The full page keeps Search, Assistant tasks (when proactive work is enabled), re
 
 **Personal settings → Connected apps & security** shows the organization boundary and connected apps. **My connections** opens personal account settings. **Organization connectors** opens the Admin console for people who can manage connections across the organization. A saved link to `#/copilot/connectors` opens this settings pane.
 
+The 44 px New conversation button gains a shadow on hover. Its label and background keep the primary container colors, measured at 4.9:1 in Chrome with the light Google pack.
+
 In **Assistant tasks**, the overview prioritizes decisions and problems, followed by work in progress and recent results. **Scheduled actions** creates personal Studio flows and links to their editor and run history. The account page retains the full list of work settings (WAT-19, FLW-BP-AT-02).
 
 The panel and full page share regular conversations. **Open full page** in the panel header opens `#/copilot` in the same tab. Use **Return to side panel** to reopen the conversation alongside the original app after switching tools. A direct visit without a host page returns to the workspace home. The app launcher and navigation rail omit this page. Existing links still work. Opening the full page carries over a draft and its source choices when there are no files attached or selected. Signing in to an account from the panel returns to the full page. Private Chat retains its own conversation and returns there after sign-in.
