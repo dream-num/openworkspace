@@ -328,6 +328,7 @@ export interface ApprovalRoutePreview {
 }
 
 export interface ApprovalTemplateView {
+  publishedCategory?: string;
   /** Only present on list results for a caller allowed to change this template. */
   canEdit?: true;
   id: string;
@@ -355,7 +356,88 @@ export interface ApprovalTemplateView {
   publishedAt: number | null;
 }
 
+export const approvalCategoryIcons = ["folder", "people", "money", "cart", "office", "shield", "travel", "project", "key", "tag"] as const;
+export type ApprovalCategoryIcon = typeof approvalCategoryIcons[number];
+export const defaultApprovalCategories = {
+  general: "folder", hr: "people", finance: "money", procurement: "cart", administration: "office",
+  legal: "shield", travel: "travel", project: "project", it: "key", other: "tag",
+} as const satisfies Record<string, ApprovalCategoryIcon>;
+
+export interface ApprovalClassification {
+  id: string;
+  name: string;
+}
+
+export interface ApprovalCategory extends ApprovalClassification {
+  icon: ApprovalCategoryIcon;
+  enabled: boolean;
+  mergedInto?: string;
+  templateCount?: number;
+}
+
+export interface ApprovalCatalog {
+  revision: number;
+  categories: ApprovalCategory[];
+  canManage: boolean;
+  canAnalyze: boolean;
+  departments: { id: string; name: string }[];
+}
+
+export interface ApprovalCategoryEdit {
+  revision: number;
+  action: "create" | "edit" | "enable" | "disable" | "up" | "down" | "merge";
+  id?: string;
+  name?: string;
+  icon?: ApprovalCategoryIcon;
+  target?: string;
+}
+
+export interface ApprovalReportFilter {
+  kind?: "template" | "file";
+  departmentId?: string;
+  categoryId?: string;
+  templateId?: string;
+  state?: ApprovalRequestStatus;
+  original?: boolean;
+  dateFrom?: number;
+  dateTo?: number;
+}
+
+export interface ApprovalReportPreset {
+  id: string;
+  name: string;
+  filter: ApprovalReportFilter;
+  frequency: "off" | "weekly" | "monthly";
+  nextAt?: number;
+}
+
+export interface ApprovalMeasure {
+  id: string;
+  name: string;
+  total: number;
+  pending: number;
+  overdue: number;
+  completed: number;
+  returned: number;
+  duration: number;
+}
+
+export interface ApprovalReport {
+  templateOptions: { id: string; name: string }[];
+  total: ApprovalMeasure;
+  categories: ApprovalMeasure[];
+  departments: ApprovalMeasure[];
+  templates: ApprovalMeasure[];
+  stages: ApprovalMeasure[];
+  trend: ApprovalMeasure[];
+  presets: ApprovalReportPreset[];
+  revision: number;
+  dateFrom: number;
+  dateTo: number;
+}
+
 export interface ApprovalTemplateVersionView {
+  category?: string;
   id: string;
   workspaceId: string;
   templateId: string;
@@ -409,6 +491,7 @@ export interface ApprovalCommentView {
 }
 
 export interface ApprovalRequestDetail {
+  classification?: ApprovalClassification;
   leaveCover?: ApprovalCover;
   id: string;
   workspaceId: string;
@@ -447,6 +530,8 @@ export interface ApprovalRequestDetail {
 }
 
 export interface ApprovalHubItem {
+  classification?: ApprovalClassification;
+  requesterDepartmentId?: string | null;
   progressOnly?: { current: number; total: number; approved: number; required: number };
   id: string;
   kind: ApprovalSubjectKind;
@@ -1290,6 +1375,16 @@ export const approvalStarterTemplates: readonly ApprovalStarterTemplate[] = [
 
 /** All 7 declared outbox events for `modules/approvals` (C.5). */
 export const approvalsEvents = {
+  categoryChanged: {
+    type: "approvals.category.changed", version: 1, resource: APPROVAL_TEMPLATE_RESOURCE,
+    description: "An administrator changed the organization approval category catalog.",
+    data: { type: "object" as const, required: ["id", "action"], properties: { id: { type: "string" }, action: { type: "string" } } },
+  },
+  reportChanged: {
+    type: "approvals.report.changed", version: 1, resource: APPROVAL_DELEGATE_RESOURCE,
+    description: "A person saved or removed a private approval report or digest subscription.",
+    data: { type: "object" as const, required: ["id", "action"], properties: { id: { type: "string" }, action: { type: "string" } } },
+  },
   requestCreated: {
     type: "approvals.request.created",
     version: 1,

@@ -16,6 +16,8 @@ export interface ApprovalRoleResolver {
 }
 
 export interface DriveApprovalsPort {
+  /** Internal aggregate input only. No file ids, names, participants or approval contents. */
+  metrics?(workspace: string): Promise<Pick<FileApprovalView, "classification" | "requesterDepartmentId" | "createdAt" | "completedAt" | "status" | "dueAt">[]>;
   /** Lists file approval requests visible to the caller. */
   list(
     context: ExecutionContext,

@@ -43,6 +43,7 @@ export const departmentAdminPrivileges = [
 // Optional applications must not expand an existing department administrator's grants.
 export const delegatableAdminPrivileges = [
   ...departmentAdminPrivileges,
+  "approvals.analytics.read",
   "approvals.templates.manage",
   "projects.policies.draft",
   "identity.sharedagents.manage",

@@ -1,4 +1,5 @@
 import type {
+  ApprovalClassification,
   ApprovalChainSpec,
   ApprovalFormSchema,
   ApprovalStepMode,
@@ -7,6 +8,10 @@ import type {
 } from "@open-workspace/core/approvals";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { token } from "./module.ts";
+
+export const APPROVAL_CATEGORIES = token<{
+  resolve(context: ExecutionContext, id: string): Promise<ApprovalClassification>;
+}>("approvals.categories", "Resolve an active business category at submission");
 
 /*
  * Cross-module ports for BP55 Step 2 (`modules/approvals`):

@@ -97,6 +97,8 @@ export interface FileApprovalStepView {
 
 /** One file approval request with its steps and bound version metadata. */
 export interface FileApprovalView {
+  classification?: import("./approvals.ts").ApprovalClassification;
+  requesterDepartmentId?: string;
   id: string;
   workspace: string;
   fileId: string;
