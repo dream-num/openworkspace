@@ -800,7 +800,10 @@ test("several personal due tasks share one daily notification key and keep disti
   assert.ok(w.told.every(row => row.resource?.id === reference));
   items[0].state = "done";
   const remaining = (await w.work.conversation.read(ada)).notices;
-  assert.deepEqual(remaining.map(row => [row.dueGroup, row.todo?.title]), [[reference, "Inventory"]]);
+  assert.deepEqual(remaining.filter(row => row.dueGroup).map(row => [row.dueGroup, row.todo?.title]), [[reference, "Inventory"]]);
+  const history = remaining.find(row => !row.dueGroup);
+  assert.equal(history?.title, "This task reminder is no longer active.");
+  assert.equal(history?.todo, undefined);
 });
 
 test("a tomorrow reminder follows the employee's local day and working hours and checks the task again on delivery (WAT-03)", async (t) => {

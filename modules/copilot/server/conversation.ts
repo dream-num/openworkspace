@@ -116,8 +116,9 @@ export function createConversation(options: {
   async function present(context: ExecutionContext, entry: StoredNotice, work?: StoredWork, sourceActor?: ExecutionContext, records?: ProjectRecord[], overlaps?: ReturnType<typeof plannedOverlaps>): Promise<AgentNotice> {
     const event = entry.calendarEvent ? await calendar(context, entry.calendarEvent) : undefined;
     const texts = notificationTexts[context.localization?.uiLocale ?? "en-US"] ?? notificationTexts["en-US"];
-    const title = texts[messageId(entry)];
     const todo = entry.due ? await currentDueTodo(registry, context, options.time, entry.due) : undefined;
+    // Retain the private history entry without a stale title, task link or daily reminder reference.
+    const title = texts[entry.due && !todo ? "copilot.notify.conversation.pastDueReminder" : messageId(entry)];
     const projects = entry.projectReview && work?.projectReview && sourceActor
       ? await currentProjects(registry, sourceActor, work.projectReview, entry.id, now(), records, overlaps) : undefined;
     let minutes: AgentNotice["minutes"];
@@ -386,7 +387,7 @@ export function createConversation(options: {
         const batch = entries.slice(start, start + 4);
         const shown = await Promise.all(batch.map(entry => present(context, entry, work, actor, records, overlaps)));
         notices.push(...shown.filter((notice, index) =>
-          (!batch[index].due || notice.todo) && (!batch[index].minutes || notice.minutes) && (!batch[index].highlight || notice.highlight) && (!batch[index].meetingRecap || notice.meetingRecap)
+          (!batch[index].minutes || notice.minutes) && (!batch[index].highlight || notice.highlight) && (!batch[index].meetingRecap || notice.meetingRecap)
           && (!batch[index].projectReview || notice.projects)
           && (!batch[index].followup || notice.followup)
           && (!batch[index].preparation || notice.preparation),
