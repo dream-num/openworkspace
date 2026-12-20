@@ -390,5 +390,24 @@ export function reviewCalculation(draft: string, bodies: string[], prompt: strin
       if (observed.length > 64) return;
     }
   }
-  return calculationReview(scalarPlan(observed), amounts(draft));
+  const plan = scalarPlan(observed);
+  if (!plan || draft.length > 4000) return;
+  return {
+    instruction: plan.instruction, schema: plan.schema,
+    resolve(output: unknown) {
+      // Neither pass sees the other answer. The second chooses only the
+      // inputs. Keep the first answer subject to the full claim checks.
+      const proof = plan.evaluate(output);
+      if (!proof || observed.some(term => term.value === proof.result)) return;
+      const plain = normalizeNumbers(draft.replaceAll("*", ""));
+      let matched = false;
+      for (const match of plain.matchAll(/(?<![\w.])[-\u2212]?\d+(?:\.\d+)?(?!\w)/gu)) {
+        if (Number(match[0].replace("\u2212", "-")) !== proof.result) continue;
+        const unit = measureUnit(plain.slice(0, match.index), plain.slice(match.index + match[0].length));
+        if (unit && !proof.units.has(unit) || unit === "%") return;
+        matched = true;
+      }
+      if (matched) return { text: draft, result: proof.result, supplied: proof.supplied };
+    },
+  };
 }

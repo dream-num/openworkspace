@@ -110,58 +110,39 @@ export function scalarPlan(observed: Measurement[]) {
   if (observed.length < 2 || observed.length > 64 || !observed.some(x => x.source > 0)) return;
   const ids = observed.map((_, i) => "v" + (i + 1));
   const catalog = observed.map(({ source, value }, i) => ids[i] + "=" + value + " (record " + source + ")");
+  const properties = { expression: { type: "string", maxLength: 512, description: "Observation IDs separated by + or -." } };
   return {
-    instruction: "Write a single addition or subtraction expression for the requested quantity, using literal numeric inputs from the catalog. No equals sign, result, units or intermediate values. Each observation can be used once. Record 0 is the person's question. Do not cite the catalog indices in the answer. " + catalog.join(", "),
-    schema: { expression: { type: "string", maxLength: 1600, description: "Observed decimal numbers separated by + or -." } },
-    evaluate(plan: Row) {
-      if (!exact(plan, ["expression", "answer"]) || typeof plan.answer !== "string" ||
-          typeof plan.expression !== "string" || plan.expression.length > 1600) return;
-      const entries: Measurement[] = [];
-      const unused = observed.slice();
-      const supplied: number[] = [];
-      // A flat ledger has no functions, precedence rules or executable syntax.
+    instruction: "Independently derive the requested quantity. Return only an expression using observation IDs joined by + and -. Each ID can be used once. No literals, units, equality sign, result or other syntax. Return an empty expression if unsupported. Record 0 is the person's question. " + catalog.join(", "),
+    schema: { type: "object", additionalProperties: false, properties, required: ["expression"] },
+    evaluate(plan: unknown) {
+      if (!object(plan) || !exact(plan, ["expression"]) || typeof plan.expression !== "string" || plan.expression.length > 512) return;
+      // A flat ledger has no literals, functions, precedence rules or executable syntax.
       const expression = plan.expression.trim().replaceAll("\u2212", "-");
-      const number = /-?(?:0|[1-9]\d*)(?:\.\d+)?/y;
-      const operation = /\s*([+-])\s*/y;
-      let position = 0;
-      while (position < expression.length) {
-        let sign = 1;
-        if (position) {
-          operation.lastIndex = position;
-          const next = operation.exec(expression);
-          if (!next) return;
-          sign = next[1] === "-" ? -1 : 1;
-          position = operation.lastIndex;
-        }
-        number.lastIndex = position;
-        const token = number.exec(expression)?.[0];
-        if (!token || String(Number(token)) !== token.replace(/(\.\d*?[1-9])0+$|\.0+$/, "$1")) return;
-        position = number.lastIndex;
-        // A literal is a reference only when its provenance is unambiguous.
-        const value = Number(token);
-        const index = unused.findIndex(term => term.value === value);
-        if (index < 0) return;
-        const term = unused[index];
-        if (unused.some(other => other.value === value && (other.source !== term.source || other.unit !== term.unit))) return;
-        unused.splice(index, 1);
-        if (!term.source) supplied.push(value);
-        entries.push({ ...term, value: sign * value });
+      if (!/^v[1-9]\d?(?:\s*[+-]\s*v[1-9]\d?)+$/.test(expression)) return;
+      const entries: number[] = [];
+      const used = new Set<number>();
+      const supplied: number[] = [];
+      const units = new Set<string>();
+      for (const [, sign, id] of expression.matchAll(/([+-]?)\s*v(\d+)/g)) {
+        const index = Number(id) - 1;
+        const term = observed[index];
+        if (!term || used.has(index)) return;
+        used.add(index);
+        if (term.unit) units.add(term.unit);
+        if (!term.source) supplied.push(term.value);
+        entries.push(sign === "-" ? -term.value : term.value);
       }
-      if (entries.length < 2 || !entries.some(e => e.source !== 0)) return;
-      const [left, right] = plan.answer.replaceAll("*", "").split("[[result]]");
-      const unit = measureUnit(left, right);
-      const units = new Set(entries.map(e => e.unit).filter(Boolean));
-      if (units.size > 1 || unit && !units.has(unit)) return;
-      const result = sum(entries.map(x => x.value));
+      if (entries.length === supplied.length || units.size > 1) return;
+      const result = sum(entries);
       if (result === undefined) return;
-      return { result, supplied };
+      return { result, supplied, units };
     },
   };
 }
 
-/** The independent correction sees the reads, never the draft or its proposed
- * result. For free text, require agreement with the original numerical claim. */
-export function calculationReview(plan: ReturnType<typeof tablePlan> | ReturnType<typeof scalarPlan>, expected?: number[]) {
+/** Table operations can replace a draft only after validating the complete
+ * column selection and predicates against the current rows. */
+export function calculationReview(plan: ReturnType<typeof tablePlan>) {
   if (!plan) return;
   const properties = { ...plan.schema, answer: { type: "string",
     description: "Answer in the user's language. Use [[result]] exactly once for the computed value. Include requested explanations using only quoted inputs." } };
@@ -172,11 +153,10 @@ export function calculationReview(plan: ReturnType<typeof tablePlan> | ReturnTyp
       if (!object(data) || typeof data.answer !== "string" || data.answer.length > 4000 ||
           data.answer.split("[[result]]").length !== 2 ||
           /(?:\w|[.+%\u2212-]\s*)\[\[result\]\]|\[\[result\]\](?:[\w%]|\.\d|,\d|\s*[\u4e07\u4ebf])/u.test(data.answer.replaceAll("*", ""))) return;
-      const value = plan.evaluate(data);
-      const { result, supplied } = typeof value === "number" ? { result: value, supplied: [] } : value ?? {};
-      if (result === undefined || !Number.isFinite(result) || expected && !expected.includes(result)) return;
+      const result = plan.evaluate(data);
+      if (result === undefined || !Number.isFinite(result)) return;
       const column = typeof data.column === "string" && data.operation !== "count" ? data.column : undefined;
-      return { text: data.answer.replace("[[result]]", String(result)).trim(), result, column, supplied };
+      return { text: data.answer.replace("[[result]]", String(result)).trim(), result, column };
     },
   };
 }

@@ -651,9 +651,9 @@ test("a new quantity needs agreement with a bounded calculation over actual obse
     assert.equal(lookup.verify("39 kg"), false);
     assert.equal(lookup.verify("55 kg"), false);
     assert.ok(lookup.calculationSchema("55 kg"));
-    const sum = { expression: "47 + 8", answer: "[[result]] kg" };
+    const sum = { expression: "v1 + v2" };
     for (const invalid of [
-      { expression: "47 - 8" }, { expression: "47 + 47" }, { expression: "55" }, { expression: "47 + 8 * 1" },
+      { expression: "v1 - v2" }, { expression: "v1 + v1" }, { expression: "55" }, { expression: "v1 + v2 * 1" },
       { v3: "add" }, { answer: "-[[result]] kg" }, { answer: "[[result]]0" }, { result: 39 },
     ]) assert.equal(lookup.resolve("", { ...sum, ...invalid }), "");
     const result = lookup.resolve("", sum);
@@ -671,8 +671,8 @@ test("a correction cannot calculate with unobserved claims, metadata or incompat
   assert.equal(lookup.calculationSchema("17"), undefined);
   lookup.observe("office_doc_read", JSON.stringify("Quantity 11 km."));
   assert.ok(lookup.calculationSchema("17"));
-  assert.equal(lookup.resolve("", { answer: "[[result]]", expression: "6 + 11" }), "");
-  assert.equal(lookup.resolve("", { answer: "[[result]]", expression: "6 + 11 + 971" }), "");
+  assert.equal(lookup.resolve("", { expression: "v1 + v2" }), "");
+  assert.equal(lookup.resolve("", { expression: "v1 + v2 + v3" }), "");
 });
 
 test("aggregate review binds columns, filters, distinct keys and a complete table", () => {
@@ -738,14 +738,15 @@ test("grouped quantities remain atomic and rendered results cannot change scale 
   const prompt = "What is the balance in the document?";
   const session = lookupSession(lookupIntent(prompt), [read("office.doc.read")], prompt);
   session.observe("office_doc_read", JSON.stringify("Starting 1,200 kg. Received 8 kg."));
-  assert.ok(session.calculationSchema("1,208 kg"));
-  const terms = { expression: "1200 + 8" };
-  for (const answer of ["[[result]] km", "[[result]]e3", "[[result]].5", "[[result]]万", "[[result]]%"]) {
-    assert.equal(session.resolve("", { ...terms, answer }), "");
+  const terms = { expression: "v1 + v2" };
+  for (const draft of ["1,208 km", "1208e3", "1208.5", "1208万", "1208%"]) {
+    session.calculationSchema(draft);
+    assert.equal(session.resolve("", terms), "");
   }
-  assert.equal(session.resolve("", { ...terms, answer: "[[result]] kg" }), "1208 kg");
-  assert.equal(session.verify("1208 kg"), true);
-  assert.equal(session.resolve("", { ...terms, v3: "add", answer: "[[result]] kg" }), "");
+  assert.ok(session.calculationSchema("1,208 kg"));
+  assert.equal(session.resolve("", terms), "1,208 kg");
+  assert.equal(session.verify("1,208 kg"), true);
+  assert.equal(session.resolve("", { ...terms, v3: "add" }), "");
 });
 
 test("review cannot invent a distinct key or drop a filter when counting", () => {
@@ -785,9 +786,9 @@ test("a read of a previous table can participate in a new decision and an author
   assert.equal(session.complete(), false);
   session.observe(prior.name, JSON.stringify({ values: [["Zone", "Capacity"], ["A", 85]] }), prior.input);
   assert.equal(session.verify("140"), false);
-  assert.ok(session.calculationSchema("68"));
+  assert.ok(session.calculationSchema("68 remain."));
   assert.match(session.calculationInstruction()!, /v3=85/);
-  const answer = session.resolve("", { expression: "85 - 17", answer: "[[result]] remain." });
+  const answer = session.resolve("", { expression: "v3 - v1" });
   assert.equal(answer, "68 remain.");
   assert.ok(session.verify(answer));
 });
@@ -813,23 +814,22 @@ test("mixed calculations cannot select a value from a row outside the requested 
   session.observe("office_sheet_read", JSON.stringify({ values: [["Tier", "Quantity"], ["Silver", 85], ["Gold", 93]] }));
   assert.ok(session.calculationSchema("76"));
   assert.doesNotMatch(session.calculationInstruction()!, /93/);
-  assert.equal(session.resolve("", { expression: "93 - 17", answer: "[[result]]" }), "");
-  assert.equal(session.resolve("", { expression: "85 - 17", answer: "[[result]]" }), "");
+  assert.equal(session.resolve("", { expression: "v3 - v1" }), "");
+  assert.equal(session.resolve("", { expression: "v2 - v1" }), "");
 });
 
-test("a repeated body cannot supply an extra operand and equal values must have a unique source", () => {
+test("a repeated body cannot supply an extra operand and observation IDs distinguish identical quantities", () => {
   const prompt = "How much stock is available according to the email?";
   const session = lookupSession(lookupIntent(prompt), [read("mail.message.search")], prompt);
   const preview = "Started with 62 kg, removed 13 kg.";
   session.observe("mail_message_search", JSON.stringify({ messages: [{ preview }, { preview }] }));
-  assert.ok(session.calculationSchema("36 kg or 49 kg"));
-  const answer = "[[result]] kg";
-  assert.equal(session.resolve("", { answer, expression: "62 - 13 - 13" }), "");
-  assert.equal(session.resolve("", { answer, expression: "62 - 13" }), "49 kg");
+  assert.ok(session.calculationSchema("49 kg"));
+  assert.equal(session.resolve("", { expression: "v1 - v2 - v2" }), "");
+  assert.equal(session.resolve("", { expression: "v1 - v2" }), "49 kg");
   const mixed = lookupSession(lookupIntent(prompt), [read("mail.message.search")], prompt);
   mixed.observe("mail_message_search", JSON.stringify({ messages: [{ preview }, { preview: "Distance 13 km." }] }));
   assert.ok(mixed.calculationSchema("49 kg"));
-  assert.equal(mixed.resolve("", { answer, expression: "62 - 13" }), "");
+  assert.equal(mixed.resolve("", { expression: "v1 - v3" }), "");
 });
 
 test("a numeric table header can identify a currency but an unrelated text cell cannot", () => {
@@ -865,17 +865,17 @@ test("a proportion can account for both named categories only in a binary partit
   assert.equal(check([...rows, ["Missing"]], "2 Late, Early 3/5 = 60%"), false);
 });
 
-test("an arithmetic review consumes only exact literals and never executes an expression", () => {
+test("an arithmetic review consumes only observation IDs and never executes an expression", () => {
   const prompt = "How much remains in the agreement after a deduction of 12.5?";
   const session = lookupSession(lookupIntent(prompt), [read("office.doc.read")], prompt);
   session.observe("office_doc_read", JSON.stringify("Currency USD. Initial 94. Allocated 35."));
-  assert.ok(session.calculationSchema("46.5"));
-  const answer = "After deducting 12.5, USD [[result]] remains.";
-  for (const expression of ["94 / 2", "94 - 35 - 12.5 + 0", "94 - 35 - 12.5000000000000001", "94 - 35 - 12.5 = 46.5",
+  const answer = "After deducting 12.5, USD 46.5 remains.";
+  assert.ok(session.calculationSchema(answer));
+  for (const expression of ["v0 + v1", "v2 - v3 - v1;", "v2 - v3 - v1 = 46.5", "v2 - (v1 + v3)", "94 / 2", "94 - 35 - 12.5 + 0", "94 - 35 - 12.5000000000000001", "94 - 35 - 12.5 = 46.5",
     "94 - 35 - 12.5 +", "94 - 35 - 12.5;", "94 - 35 - 1.25e1", "94 - 35 - (12.5)", "94 - 35 - abs(12.5)"]) {
-    assert.equal(session.resolve("", { expression, answer }), "");
+    assert.equal(session.resolve("", { expression }), "");
   }
-  const result = session.resolve("", { expression: "94 - 35 − 12.50", answer });
+  const result = session.resolve("", { expression: "v2 - v3 − v1" });
   assert.equal(result, "After deducting 12.5, USD 46.5 remains.");
   assert.equal(session.verify(result), true);
 });
