@@ -544,6 +544,8 @@ export interface ApprovalRequestDetail {
   status: ApprovalRequestStatus;
   formSchema?: ApprovalFormSchema;
   formValues: Record<string, unknown>;
+  /** Submitted Drive versions for file answers, keyed by file ID. Absent on legacy requests. */
+  fieldFileVersions?: Record<string, number>;
   attachments: ApprovalAttachment[];
   relatedRequestIds?: string[];
   copyTo: { userId: string; name: string }[];
