@@ -1,0 +1,13 @@
+.ow-local-date { display: inline-grid; position: relative; min-width: 0; align-items: center; }
+.ow-range-input > .ow-local-date { display: grid; }
+.ow-local-date > input { grid-area: 1 / 1; min-width: 0; }
+.ow-local-date > span { display: none; }
+@supports selector(input::-webkit-datetime-edit) {
+  .ow-local-date > input:not(:focus)::-webkit-datetime-edit { opacity: 0; }
+  .ow-local-date > input:not(:focus) + span {
+    display: block; position: absolute; inset-inline: 0; align-self: center; pointer-events: none; padding-inline: 9px 28px;
+    overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px;
+    color: var(--ow-color-on-surface);
+  }
+  .ow-local-date > input:not(:focus) + span[data-empty="true"] { color: var(--ow-color-on-surface-variant); }
+}

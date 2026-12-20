@@ -4,6 +4,8 @@ import actions from "./actions/messages.ts";
 
 export default {
   ...actions,
+  "workspace.date.choose": "Choose date",
+  "workspace.time.choose": "Choose time",
   "workspace.emoji": "Emoji",
   "workspace.capability.admin.setting.member": "Review a member’s effective settings",
   "workspace.capability.authorization.review.resource": "Review effective access to a resource",
@@ -337,6 +339,11 @@ export default {
   "workspace.history.retry": "Retry",
   "workspace.history.loading": "Loading changes…",
   "workspace.history.empty": "No changes yet",
+  "workspace.range.mode": "Date selection",
+  "workspace.range.single": "Single day",
+  "workspace.range.interval": "Range",
+  "workspace.range.choose": "Choose a date",
+  "workspace.range.days": "{count, plural, one {# day} other {# days}}",
   "workspace.range.start": "Choose the first day",
   "workspace.range.end": "Choose the last day",
   "workspace.range.previous": "Previous month",

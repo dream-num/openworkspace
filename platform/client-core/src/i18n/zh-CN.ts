@@ -4,6 +4,8 @@ import actions from "./actions/messages.zh-CN.ts";
 
 export default {
   ...actions,
+  "workspace.date.choose": "选择日期",
+  "workspace.time.choose": "选择时间",
   "workspace.emoji": "表情符号",
   "workspace.capability.admin.setting.member": "查看成员的生效设置",
   "workspace.capability.authorization.review.resource": "查看资源的最终权限",
@@ -337,6 +339,11 @@ export default {
   "workspace.history.retry": "重试",
   "workspace.history.loading": "正在加载修改记录…",
   "workspace.history.empty": "暂无修改记录",
+  "workspace.range.mode": "日期选择方式",
+  "workspace.range.single": "单日",
+  "workspace.range.interval": "区间",
+  "workspace.range.choose": "选择日期",
+  "workspace.range.days": "共 {count, number} 天",
   "workspace.range.start": "选择开始日期",
   "workspace.range.end": "选择结束日期",
   "workspace.range.previous": "上个月",
@@ -1588,6 +1595,6 @@ export default {
   "workspace.project.openDashboard": "打开目标仪表盘",
   "workspace.project.role.owner": "负责人",
   "workspace.project.role.decider": "决策人",
-  "workspace.project.role.contributor": "协作者",
-  "workspace.project.role.observer": "知情人",
+  "workspace.project.role.contributor": "协作人",
+  "workspace.project.role.observer": "观察者",
 } satisfies Record<string, string>;

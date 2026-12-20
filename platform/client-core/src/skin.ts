@@ -63,7 +63,7 @@ export const skinClasses: readonly string[] = [
   "ow-menu-arrow", "ow-menu-item", "ow-menu-mark", "ow-menu-panel", "ow-menu-separator", "ow-menubar", "ow-menubar-button", "ow-mirror",
   "ow-mode", "ow-mode-item", "ow-panel", "ow-panel-body", "ow-panel-button", "ow-panel-close", "ow-panel-head",
   "ow-popover-custom", "ow-popover-reset", "ow-popup", "ow-preset-grid", "ow-preset-line", "ow-preset-marker", "ow-preset-preview", "ow-preset-row", "ow-preset-tile",
-  "ow-range-calendar", "ow-range-days", "ow-range-field", "ow-range-footer", "ow-range-input", "ow-range-month", "ow-range-popup", "ow-range-trigger",
+  "ow-range-calendar", "ow-range-days", "ow-range-field", "ow-range-footer", "ow-range-input", "ow-range-month", "ow-range-months", "ow-range-popup", "ow-range-toolbar", "ow-range-trigger",
   "ow-rc", "ow-rc-access", "ow-rc-actions", "ow-rc-activity-icon", "ow-rc-avatar", "ow-rc-copied", "ow-rc-copy", "ow-rc-copy-wrap", "ow-rc-cover-img",
   "ow-rc-footer", "ow-rc-head", "ow-rc-icon", "ow-rc-meta", "ow-rc-miniature", "ow-rc-owner-text", "ow-rc-restricted", "ow-rc-row",
   "ow-rc-skel", "ow-rc-skel-icon", "ow-rc-skel-title", "ow-rc-state", "ow-rc-state-action", "ow-rc-state-text",
