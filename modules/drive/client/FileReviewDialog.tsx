@@ -1,3 +1,4 @@
+import { Button } from "@open-workspace/client-core/ui/Button";
 import { useRef, useState, type ReactNode } from "react";
 import { reviewPath } from "./review-content";
 import ReviewFiles, { ReviewDeck } from "./ReviewFiles";
@@ -27,6 +28,7 @@ export default function FileReviewDialog({ files, mark, ownerLabel, initialRevie
   const [revision, setRevision] = useState(0);
   const [attachmentId, setAttachmentId] = useState<string>();
   const [expanded, setExpanded] = useState<string>();
+  const [historyVersion, setHistoryVersion] = useState<number>();
   const [materials, setMaterials] = useState<{ ids: string[]; versions?: Record<string, number> }>();
   const version = materials?.versions?.[file.id];
   const previewFiles = [file, ...(materials?.ids ?? []).flatMap(id => {
@@ -55,31 +57,33 @@ export default function FileReviewDialog({ files, mark, ownerLabel, initialRevie
       <IconButton icon={X} label={t("workspace.close")} onClick={onClose}/>
     </header>
     <div className="dr-review-switch">
-      <button type="button" aria-pressed={!review} aria-controls="dr-review-info" onClick={() => setReview(false)}>{t("drive.fileInformation")}</button>
-      <button type="button" aria-pressed={review} aria-controls="dr-review-approvals" onClick={() => setReview(true)}>{t("drive.approvals.heading")}</button>
+      <Button aria-pressed={!review} aria-controls="dr-review-info" onClick={() => setReview(false)}>{t("drive.fileInformation")}</Button>
+      <Button aria-pressed={review} aria-controls="dr-review-approvals" onClick={() => setReview(true)}>{t("drive.approvals.heading")}</Button>
     </div>
     <div className="dr-review-body" data-pane={review ? "review" : "info"}>
       <section ref={info} tabIndex={-1} className="dr-review-info" id="dr-review-info" aria-label={t("drive.fileInformation")}>
         {file.protected ? (
           <div className="dr-review-protected"><Lock size={20}/>{t("drive.protected")}</div>
         ) : (
-          !expanded && materials && <ReviewDeck versions={materials.versions} files={previewFiles} current={preview} mainId={file.id} revision={revision} onSelect={select}
+          !expanded && !historyVersion && materials && <ReviewDeck versions={materials.versions} files={previewFiles} current={preview} mainId={file.id} revision={revision} onSelect={select}
             onExpand={() => setExpanded(preview.id)}/>
         )}
-        {preview !== file && <button type="button" className="text-button dr-review-back" onClick={() => select(file)}>
+        {preview !== file && <Button className="text-button dr-review-back" onClick={() => select(file)}>
           <ArrowLeft size={16} aria-hidden/>{t("drive.review.back")}
-        </button>}
-        <details className="dr-review-facts">
+        </Button>}
+        <details className="dr-review-facts" open={!initialReview}>
           <summary>{t("drive.fileInformation")}</summary>
           <FileFacts file={file} files={files} ownerLabel={ownerLabel} rootLabel={file.shared ? t("drive.page.shared") : undefined}/>
           {children}
         </details>
       </section>
       <div className="dr-review-approvals" id="dr-review-approvals">
-        <FileApprovalsPanel {...panel} catalog={files} previewFileId={preview.id} onMaterials={setMaterials} onPreview={file.protected ? undefined : showPreview}
+        <FileApprovalsPanel {...panel} onHistory={setHistoryVersion} catalog={files} previewFileId={preview.id} onMaterials={setMaterials} onPreview={file.protected ? undefined : showPreview}
           onVersionConflict={() => { setAttachmentId(undefined); setExpanded(undefined); setRevision(value => value + 1); }}/>
       </div>
     </div>
+    {historyVersion && <ReviewFiles versions={{ [file.id]: historyVersion }} files={[file]} mainId={file.id}
+      initialId={file.id} onClose={() => setHistoryVersion(undefined)}/>}
     {expanded && <ReviewFiles versions={materials?.versions} files={previewFiles} initialId={expanded} mainId={file.id} onClose={() => setExpanded(undefined)}/>}
   </Modal>;
 }

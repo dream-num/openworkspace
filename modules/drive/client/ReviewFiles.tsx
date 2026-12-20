@@ -1,3 +1,4 @@
+import { Button } from "@open-workspace/client-core/ui/Button";
 import { useEffect, useId, useRef, useState } from "react";
 import { useT } from "@open-workspace/client-core/i18n";
 import type { WorkspaceFile } from "@open-workspace/client-core/model";
@@ -45,8 +46,8 @@ export function ReviewDeck({ files, current, mainId, revision, versions, onSelec
       {onExpand && <IconButton icon={Maximize} label={t("drive.review.expand")} onClick={onExpand}/>}
     </div>
     {files.length > 1 && <div className="dr-review-files">
-      {files.map(file => <button type="button" key={file.id} ref={file.id === current.id ? selected : undefined} aria-pressed={file.id === current.id} title={file.name}
-        onClick={() => onSelect(file)}><UserText>{file.name}</UserText></button>)}
+      {files.map(file => <Button key={file.id} ref={file.id === current.id ? selected : undefined} aria-pressed={file.id === current.id} title={file.name}
+        onClick={() => onSelect(file)}><UserText>{file.name}</UserText></Button>)}
     </div>}
     {versions && !version && <small role="status">{t("drive.review.unpinned")}</small>}
     <div className="dr-review-canvas" data-version={version} key={current.id} style={{ zoom: scalable ? zoom / 100 : 1 }}>
@@ -60,7 +61,7 @@ export function ReviewDeck({ files, current, mainId, revision, versions, onSelec
       </>}
       {scalable && <div className="dr-review-scale">
         <IconButton icon={ZoomOut} label={t("drive.review.zoomOut")} disabled={zoom <= 50} onClick={() => setZoom(zoom - 25)}/>
-        <button type="button" aria-label={t("drive.review.resetZoom")} onClick={() => setZoom(100)}>{zoom}%</button>
+        <Button aria-label={t("drive.review.resetZoom")} onClick={() => setZoom(100)}>{zoom}%</Button>
         <IconButton icon={ZoomIn} label={t("drive.review.zoomIn")} disabled={zoom >= 200} onClick={() => setZoom(zoom + 25)}/>
       </div>}
     </div>}
@@ -75,9 +76,9 @@ export default function ReviewFiles({ files, initialId, mainId, versions, onClos
   const [id, setId] = useState(initialId);
   const current = files.find(item => item.id === id);
   return <Modal className="dr-review-expanded" labelledBy={heading} onClose={onClose}>
-    <button type="button" id={heading} className="text-button dr-review-back" onClick={onClose}>
+    <Button id={heading} className="text-button dr-review-back" onClick={onClose}>
       <ArrowLeft size={18}/>{t("drive.review.return")}
-    </button>
+    </Button>
     {current ? <ReviewDeck current={current} files={files} versions={versions} onSelect={item => setId(item.id)} mainId={mainId}/>
       : <p role="status">{t("drive.noPreviewAvailable")}</p>}
   </Modal>;

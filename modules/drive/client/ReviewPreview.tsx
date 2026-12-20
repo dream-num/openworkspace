@@ -1,3 +1,4 @@
+import { Button } from "@open-workspace/client-core/ui/Button";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useT } from "@open-workspace/client-core/i18n";
 import type { WorkspaceFile } from "@open-workspace/client-core/model";
@@ -44,7 +45,7 @@ export function ReviewPreview({ file, version }: { file: WorkspaceFile; version?
   if (content === undefined) return loading;
   if (content === null) return <span role="alert">
     {t(version ? "drive.review.versionMissing" : "drive.noPreviewAvailable")}
-    <button type="button" className="text-button" onClick={() => retry(attempt + 1)}>{t("drive.preview.retry")}</button>
+    <Button className="text-button" onClick={() => retry(attempt + 1)}>{t("drive.preview.retry")}</Button>
   </span>;
   if ("text" in content) return <pre><UserText>{content.text}</UserText></pre>;
   if ("url" in content) {

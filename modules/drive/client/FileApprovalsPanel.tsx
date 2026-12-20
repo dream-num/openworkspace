@@ -1,3 +1,4 @@
+import { Button } from "@open-workspace/client-core/ui/Button";
 import { FormattedText } from "@open-workspace/client-core/ui/FormattedText";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { appById } from "@open-workspace/client-core/apps";
@@ -66,6 +67,7 @@ function StepApprovers({ step }: { step: FileApprovalStepView }) {
 }
 
 export interface FileApprovalsPanelProps {
+  onHistory?: (version: number) => void;
   onVersionConflict?: () => void;
   catalog?: WorkspaceFile[];
   previewFileId?: string;
@@ -81,7 +83,7 @@ export interface FileApprovalsPanelProps {
   onChanged: () => void;
 }
 
-export function FileApprovalsPanel({ file, catalog, focusApprovalId, previewFileId, onMaterials, onPreview, onVersionConflict, canEdit, guest, policy, refreshToken, onRequestApproval, onChanged }: FileApprovalsPanelProps) {
+export function FileApprovalsPanel({ file, catalog, focusApprovalId, previewFileId, onHistory, onMaterials, onPreview, onVersionConflict, canEdit, guest, policy, refreshToken, onRequestApproval, onChanged }: FileApprovalsPanelProps) {
   const t = useT();
   const locale = useLocale();
   const [data, setData] = useState<FileVersionsAndApprovals>();
@@ -165,9 +167,21 @@ export function FileApprovalsPanel({ file, catalog, focusApprovalId, previewFile
       versions: current ? { ...refs?.attachmentVersions, [file.id]: current.versionNumber } : undefined,
     });
   }, [approvals, data, references, onMaterials, file.id, focusApprovalId]);
-  const snapshots = useMemo(() => new Map(
-    data?.versions.map(version => [version.id, versionHref(file.id, version)] as const)
-  ), [data, file.id]);
+  const snapshots = useMemo(() => new Map(data?.versions.map(version => [version.id, version])), [data]);
+
+  function versionAction(version: FileVersionEntry | undefined, label: string, history = false) {
+    if (!version || file.protected) return label;
+    const props = {
+      className: history ? "dr-version-open-link" : undefined,
+      title: t("drive.approvals.viewVersion"),
+      "data-testid": history ? `drive-version-open-${version.versionNumber}` : undefined,
+    };
+    if (["doc", "sheet", "slide"].includes(file.kind)) {
+      return <a {...props} href={versionHref(file.id, version)} target="_blank" rel="noopener noreferrer">{label}</a>;
+    }
+    // Other file routes open the live resource. Only the embedded viewer can guarantee this revision.
+    return onHistory ? <Button {...props} size="sm" onClick={() => onHistory(version.versionNumber)}>{label}</Button> : label;
+  }
 
   if (isContainer(file.kind)) return null;
 
@@ -275,14 +289,14 @@ export function FileApprovalsPanel({ file, catalog, focusApprovalId, previewFile
       <input type="text" aria-label={t("drive.approvals.comment")} placeholder={t("drive.approvals.commentPlaceholder")}
         value={comments[approval.id] ?? ""} onChange={(e) => setComments((prev) => ({ ...prev, [approval.id]: e.target.value }))}/>
       <div className="dr-approval-decide-buttons">
-        <button type="button" className="text-button" disabled={busy}
+        <Button className="text-button" disabled={busy}
           onClick={() => setConfirm({ approval, decision: "declined" })}>
           <X size={14}/>{t("drive.approvals.decline")}
-        </button>
-        <button type="button" className="primary" disabled={busy}
+        </Button>
+        <Button variant="filled" className="primary" disabled={busy}
           onClick={() => setConfirm({ approval, decision: "approved" })}>
           <Check size={14}/>{t("drive.approvals.approve")}
-        </button>
+        </Button>
       </div>
     </div>;
   }
@@ -294,16 +308,16 @@ export function FileApprovalsPanel({ file, catalog, focusApprovalId, previewFile
       <h3><ShieldCheck size={16}/>{t("drive.approvals.heading")}</h3>
       <div className="dr-approvals-head-actions">
         {canEdit && !lock?.locked && !file.source && (
-          <button type="button" className="text-button" disabled={busy} onClick={() => void handleLock()}>
+          <Button className="text-button" disabled={busy} onClick={() => void handleLock()}>
             {t("drive.approvals.lockFile")}
-          </button>
+          </Button>
         )}
         {canEdit && !guest && !file.source && (
-          <button type="button" className="text-button" disabled={busy || !canRequest}
+          <Button className="text-button" disabled={busy || !canRequest}
             title={!canRequest ? t("drive.approvals.requestDisabled") : undefined}
             onClick={onRequestApproval}>
             {t("drive.approvals.requestAction")}
-          </button>
+          </Button>
         )}
       </div>
     </div>
@@ -335,9 +349,9 @@ export function FileApprovalsPanel({ file, catalog, focusApprovalId, previewFile
       {canEdit && <div className="dr-approval-unlock-bar">
         <input type="text" aria-label={t("drive.approvals.unlockReason")} placeholder={t("drive.approvals.unlockReasonPlaceholder")}
           value={unlockReason} onChange={(e) => setUnlockReason(e.target.value)}/>
-        <button type="button" className="primary" disabled={busy} onClick={() => void handleUnlock()}>
+        <Button variant="filled" className="primary" disabled={busy} onClick={() => void handleUnlock()}>
           {t("drive.approvals.unlockFile")}
-        </button>
+        </Button>
       </div>}
     </div>}
 
@@ -350,11 +364,7 @@ export function FileApprovalsPanel({ file, catalog, focusApprovalId, previewFile
             {t(`drive.approvals.status.${approval.status}`)}
           </span>
           <span className="dr-approval-meta">
-            {snapshots.has(approval.versionId) && !file.protected ? (
-              <a href={snapshots.get(approval.versionId)} target="_blank" rel="noopener noreferrer" title={t("drive.approvals.viewVersion")}>
-                {t("drive.approvals.versionTag", { version: String(approval.versionNumber) })}
-              </a>
-            ) : t("drive.approvals.versionTag", { version: String(approval.versionNumber) })}
+            {versionAction(snapshots.get(approval.versionId), t("drive.approvals.versionTag", { version: String(approval.versionNumber) }))}
             {" · "}
             {t(`drive.approvals.modeShort.${approval.mode}`)}
           </span>
@@ -428,9 +438,9 @@ export function FileApprovalsPanel({ file, catalog, focusApprovalId, previewFile
 
         {approval.canDecide && approval !== primary && decisionBar(approval)}
         {approval.canCancel && approval.status === "pending" && <div className="dr-approval-cancel-bar">
-          <button type="button" className="text-button" disabled={busy} onClick={() => void handleCancel(approval.id)}>
+          <Button className="text-button" disabled={busy} onClick={() => void handleCancel(approval.id)}>
             {t("drive.approvals.cancelRequest")}
-          </button>
+          </Button>
         </div>}
       </li>)}
     </ul>}
@@ -452,13 +462,7 @@ export function FileApprovalsPanel({ file, catalog, focusApprovalId, previewFile
                 {when(ver.createdAt)}
                 {displayNote ? ` · ${displayNote}` : ""}
               </span>
-              <a
-                className="dr-version-open-link"
-                href={snapshots.get(ver.id)}
-                data-testid={`drive-version-open-${ver.versionNumber}`}
-              >
-                {t("drive.approvals.viewVersion")}
-              </a>
+              {versionAction(ver, t("drive.approvals.viewVersion"), true)}
             </div>
             {ver.approvals.map((stamp) => (
               <div key={stamp.approvalId} className="dr-approval-stamp">
