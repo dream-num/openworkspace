@@ -93,6 +93,9 @@ export const placesOf = (workspace: string, user?: string): ConfigContext => ({ 
 // Settings offered at both scopes share one deployment value across all organizations.
 // Installation-only profiles (such as TURN credentials) keep their own explicit identifiers.
 export const deploymentSettings = { installation: "deployment" };
+export function deploymentChoice(definition: ConfigDefinition) {
+  return definition.deploymentChoice === true && definition.type === "enum" && definition.scopes.length === 1 && definition.scopes[0] === "installation";
+}
 export function deploymentSwitch(definition: ConfigDefinition) {
   return definition.type === "boolean" && definition.narrows && definition.scopes.includes("installation") && definition.scopes.includes("organization");
 }
@@ -239,7 +242,9 @@ export function createConfiguration(options: {
     if (definition.default !== undefined) found.push({ layer: "default", value: definition.default });
     const fixed = deployment.values.get(definition.key);
     if (fixed) found.push({ layer: fixed.source, value: fixed.value });
-    if (deploymentSwitch(definition)) {
+    if (deploymentChoice(definition)) {
+      at = { ...at, ...deploymentSettings };
+    } else if (deploymentSwitch(definition)) {
       // A host that explicitly denies a capability also overrides a previously saved opt-in.
       at = { ...at, installation: fixed?.value === false ? undefined : deploymentSettings.installation };
     }
@@ -609,7 +614,7 @@ export function createConfiguration(options: {
         const groups = hasGroup ? await groupsAt(at, true) : [];
         const depts = hasDept ? await departmentsAt(at, true) : [];
         const places: ConfigPlaces = { organization: at.organization, installation: at.installation, user: at.user };
-        if (at.installation !== deploymentSettings.installation && definitions.some(deploymentSwitch)) {
+        if (at.installation !== deploymentSettings.installation && definitions.some(definition => deploymentSwitch(definition) || deploymentChoice(definition))) {
           places.installation = at.installation ? [at.installation, deploymentSettings.installation] : deploymentSettings.installation;
         }
         if (depts.length) places.department = depts.map((id) => placeOf("department", { ...at, department: id }));
