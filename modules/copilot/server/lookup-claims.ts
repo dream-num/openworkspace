@@ -52,9 +52,14 @@ export function tableFacts(values: unknown[], prompt: string) {
       const named = [...counts.keys()].filter(value => words.includes(value.toLowerCase()));
       const column = words.includes(title.toLowerCase());
       if (distinct && column && !named.length) keys.push(index);
-      if (distinct && named.length) filters.set(index, new Set(named));
+      const included = named.filter(value => {
+        const at = words.indexOf(value.toLowerCase());
+        return !/(?:\b(?:not|except|exclude|excluding|without)\s+(?:the )?|\u6392\u9664|\u4e0d\u542b|\u4e0d\u8ba1)\s*$/u.test(words.slice(0, at)) &&
+          !/^\s*(?:\u4e0d\u7b97|\u4e0d\u8ba1|\u9664\u5916|\u6392\u9664)/u.test(words.slice(at + value.length));
+      });
+      if (included.length) filters.set(index, new Set(included));
       if (distinct) continue;
-      const selected = new Set(named.length ? named : column ? counts.keys() : []);
+      const selected = new Set(named.length ? included : column ? counts.keys() : []);
       for (const [value, count] of counts) {
         if (!selected.has(value)) continue;
         derived.add(rows.length);
@@ -72,8 +77,13 @@ export function tableFacts(values: unknown[], prompt: string) {
       if (positive.length) deductions.push(positive);
     }
   }
-  // A single named key has an unambiguous distinct count. Match exact category values
-  // within each column and intersect filters before counting that key.
+  // Marginal totals do not establish the size of the intersection.
+  if (!distinct && filters.size > 1 && [...filters.values()].every(set => set.size === 1)) {
+    const conditions = [...filters];
+    derived.clear();
+    derived.add(rows.filter(row => Array.isArray(row) && conditions.every(([index, options]) => options.has(row[index]))).length);
+  }
+  // A single named key has an unambiguous distinct count.
   if (keys.length === 1) {
     const unique = new Set<string>();
     const conditions = [...filters];
@@ -177,6 +187,12 @@ export function supportedClaims(answer: string, prompt: string, records: string[
   }
   const text = answer.replaceAll(urlPattern, " ");
   if (unsupportedAuthority(text, source.replaceAll(urlPattern, " "))) return false;
+  if (external) {
+    // API identifiers are exact names. A real citation does not support a made-up method.
+    const method = /\b[a-z][\w-]*\.[a-z]\w*[A-Z]\w*\b/g;
+    const known = new Set(source.replaceAll(urlPattern, " ").match(method));
+    if (text.match(method)?.some(name => !known.has(name))) return false;
+  }
   const ids = new Set(source.match(identifier));
   if (text.match(identifier)?.some(id => !ids.has(id))) return false;
   const units = (s: string) => s.replace(/(\d)\s*\*+\s*/g, "$1").match(currency)?.map(t => t.trim().toLowerCase()) ?? [];
@@ -193,13 +209,20 @@ export function supportedClaims(answer: string, prompt: string, records: string[
   // A required ledger establishes calculation intent even for a plain "what is" question.
   const calculate = deductions.length > 0 || calculation.test(prompt);
   const derived = new Set(tables.flatMap(table => [...table.derived]));
-  if (/\bminutes?\b|\u5206\u949f/iu.test(prompt)) {
+  if (/\bminutes?\b|\u5206\u949f/iu.test(prompt + " " + text)) {
     const minutes = new Set<number>();
-    for (const m of source.matchAll(/\b([01]?\d|2[0-3]):([0-5]\d)(?![:\d])/g)) {
+    for (const m of source.matchAll(/(?:\b|T)([01]?\d|2[0-3]):([0-5]\d)(?::\d\d)?(?!\d)/g)) {
       minutes.add(Number(m[1]) * 60 + Number(m[2]));
       if (minutes.size > 32) break;
     }
-    if (minutes.size <= 32) for (const a of minutes) for (const b of minutes) if (a > b) derived.add(a - b);
+    if (minutes.size >= 2 && minutes.size <= 32) {
+      const intervals = new Set<number>();
+      for (const a of minutes) for (const b of minutes) if (a > b) intervals.add(a - b);
+      for (const m of text.replaceAll("*", "").matchAll(/(\d+)\s*(?:minutes?\b|\u5206\u949f)/giu)) {
+        if (!intervals.has(Number(m[1])) && !source.includes(m[0])) return false;
+      }
+      for (const interval of intervals) derived.add(interval);
+    }
   }
   const reported = amounts(text);
   const missing = reported.filter(n => !inputs.has(n) && !(calculate && derived.has(n)));

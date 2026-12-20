@@ -1,3 +1,4 @@
+import { scanOutsideContent } from "@open-workspace/server-core/prompt-injection";
 import { incompleteEvidence } from "./search-evidence.ts";
 
 /** An exact page lookup needs a publisher and a subject from the user, independent of the model's query. */
@@ -182,13 +183,50 @@ type Row = Record<string, unknown>;
 
 // Search result records are provider envelopes. Keep their failure markers
 // separate from the user-defined columns in ordinary business tool results.
-function unusablePage(row: Row) {
+export function unusablePage(row: Row) {
   if (incompleteEvidence(row) || row.ok === false || row.success === false || row.status === "failed" || row.status === "error") return true;
   return [row.errors, row.warnings].some(issues => issues != null && (!Array.isArray(issues) || issues.length > 0));
 }
 
+/** Only for an approved, read-only public search. Keep the connector verdict and
+ * audit intact. A hidden character in one independently framed document excludes
+ * that entire document. Never split text on a delimiter supplied by a page. */
+export function isolatedSearchPages(result: unknown) {
+  if (!result || typeof result !== "object") return;
+  const { injectionFlagged, requiresDetailReview, matchedInjectionRules, data, ...envelope } = result as Row;
+  const hiddenOnly = (rules: unknown) => Array.isArray(rules) && rules.length === 1 && rules[0] === "unicode_zero_width_obfuscation";
+  if (envelope.outsideOrg !== true || injectionFlagged !== true || requiresDetailReview !== true ||
+      !hiddenOnly(matchedInjectionRules) || unusablePage(envelope) || !data || typeof data !== "object") return;
+  const { results, ...metadata } = data as Row;
+  if (!Array.isArray(results) || unusablePage(metadata)) return;
+  // Stay within the complete scan window of scanOutsideContent. Require the
+  // original finding to be reproducible and confined to the rejected records.
+  const raw = JSON.stringify(data);
+  const hidden = /[\u200b-\u200f\ufeff\u{e0000}-\u{e007f}]/u;
+  if (raw.length > 200_000 || !hiddenOnly(scanOutsideContent(raw).matchedRules) ||
+      hidden.test(JSON.stringify(metadata)) || scanOutsideContent(JSON.stringify(metadata)).flagged) return;
+  const clean = [];
+  const isolated = [];
+  for (const row of results) {
+    if (!row || typeof row !== "object" || unusablePage(row) || typeof row.title !== "string" || typeof row.url !== "string" ||
+        !Array.isArray(row.excerpts) || !row.excerpts.every((part: unknown) => typeof part === "string")) return;
+    const text = JSON.stringify(row);
+    const scan = scanOutsideContent(text);
+    if (scan.flagged && !hiddenOnly(scan.matchedRules)) return;
+    if (hidden.test(text)) {
+      isolated.push(row);
+      continue;
+    }
+    const url = URL.parse(row.url);
+    if (!url || !/^https?:$/.test(url.protocol) || url.username || url.password || scan.flagged) return;
+    clean.push({ title: row.title, url: row.url, excerpts: row.excerpts });
+  }
+  if (!clean.length || !hiddenOnly(scanOutsideContent(JSON.stringify(isolated)).matchedRules) || scanOutsideContent(JSON.stringify(clean)).flagged) return;
+  return { outsideOrg: true, data: clean };
+}
+
 // Read record headers, not links embedded in snippets, query echoes or metadata.
-function pages(data: unknown): Page[] {
+export function pages(data: unknown): Page[] {
   if (typeof data === "string") {
     if (/^\s*[[{]/.test(data)) {
       try { return pages(JSON.parse(data)); } catch { return []; }

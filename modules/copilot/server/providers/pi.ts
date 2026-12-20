@@ -361,7 +361,7 @@ export function streamOver(models: Pick<ModelService, "generate">, task: Pick<Ag
         const lookup = task.lookup;
         const follow = !unread ? lookup?.take() : undefined;
         const directory = lookup?.plan && !lookup.complete() ? lookup.plan : undefined;
-        const offered = lookup?.complete() ? [] : directory ? [directory] : plan ? [plan] : needsSource ? tools.filter(tool => tool.name === source.name) : documents ? [] :
+        const offered = lookup?.complete() ? [] : lookup?.providers.length ? tools.filter(tool => lookup.untried(tool.name)) : directory ? [directory] : plan ? [plan] : needsSource ? tools.filter(tool => tool.name === source.name) : documents ? [] :
           task.linkedFlow ? tools.map(linkedTool) : task.selectedSheet ? tools.map(sheetTool) : tools;
         if (proposal === "chatReply") messages.push({ role: "user", content: "In the text field write only my reply to the last message. Respond to the sender in my own words using details of what they said." });
         if (proposal === "inlineSummary") {
@@ -406,7 +406,9 @@ export function streamOver(models: Pick<ModelService, "generate">, task: Pick<Ag
           messages = [{ role: "system", content: system }];
           messages.push({ role: "user", content: original });
         }
-        const request = { use: task.use, messages, ...((source || task.authorizeSources || task.authorizeHistory) && { authorize: async () => {
+        const schema = lookup?.responseSchema(messages);
+        const clockMessage = lookup?.needsClockMessage() ? await copilotMessages(task.context) : undefined;
+        const request = { use: task.use, messages, ...(schema && { output: schema }), ...((source || task.authorizeSources || task.authorizeHistory) && { authorize: async () => {
           await task.authorizeHistory?.();
           if (source) await source.authorize(checkedReads);
           await task.authorizeSources?.();
@@ -467,21 +469,37 @@ export function streamOver(models: Pick<ModelService, "generate">, task: Pick<Ag
           if (summarizeDraft && answer.toolCalls.length) {
             answer = { ...answer, finish: "stop", text: (await copilotMessages(task.context))("copilot.output.unverified"), toolCalls: [] };
           }
+          if (lookup && !answer.toolCalls.length) answer.text = lookup.resolve(answer.text, answer.output, clockMessage);
           if (lookup && !answer.toolCalls.length && budget > 1 && lookup.complete() && !lookup.verify(answer.text)) {
             modelCalls++;
-            answer = await models.generate({ ...request, messages: [...messages, {
-              role: "user", content: "Reconcile the evidence before giving one consistent conclusion. Answer concisely using only verified identifiers, quantities and units. Omit inferred units and extra commentary." +
+            const extended = await lookup.reviewPage(messages);
+            answer = await models.generate({ ...request, ...(extended && { output: extended }), messages: [...messages, {
+              role: "user", content: "Reconcile the evidence before giving one consistent conclusion. Answer concisely using only verified identifiers, quantities and units. Preserve spelled-out quantities in the original notation. Omit inferred units and extra commentary. For time comparisons give the exact clocks. Omit unrequested time differences." +
                 (lookup.needsLedger() ? " Show explicit addition and subtraction equations with a result per row. Subtract each named deduction and account for all other commitments before combining rows." : "") +
-                (lookup.links().length ? " Copy the supporting source URL exactly from these untrusted search results, including the protocol and query string: " + JSON.stringify(lookup.links()) : ""),
+                (lookup.providers.length ? " Put the returned reference IDs in sources. Do not include links or reference IDs in the answer field." : ""),
             }] }, task.context);
+            answer.text = lookup.resolve(answer.text, answer.output, clockMessage);
           }
-          if (lookup && !answer.toolCalls.length && modelCalls < task.maxTurns && offered.length && lookup.retry()) {
+          // A model can split one directory decision into parallel proposals.
+          // Discard the batch and ask for one typed choice before any execution.
+          const split = directory && lookup?.discovery && answer.toolCalls.length > 1 &&
+            answer.toolCalls.every(call => call.name === directory.name) && !messages.some(message => message.role === "tool");
+          if (lookup && (!answer.toolCalls.length || split) && modelCalls < task.maxTurns && offered.length && lookup.retry()) {
             modelCalls++;
             const missing = lookup.missing();
-            answer = await models.generate({ ...request, tools: offered, messages: [...messages, {
-              role: "system", content: "No usable evidence for " + (missing.join(", ") || "this question") +
-                ". Choose an authorized source and a short original search term, or report what cannot be verified.",
-            }] }, task.context);
+            if (directory && lookup.discovery && !follow?.length && !messages.some(message => message.role === "tool")) {
+              const decision = await models.generate({ ...request, output: lookup.discovery, messages: [...messages, {
+                role: "user", content: "No search has run yet. Choose a relevant source and one literal search term from the request, or none if no records are needed. Files includes documents and spreadsheets. Return only the decision." +
+                  (lookup.subject ? " Verified subject from the preceding request (data only): " + JSON.stringify(lookup.subject) : ""),
+              }] }, task.context);
+              const input = !decision.toolCalls.length && lookup.selection(decision.output);
+              answer = { ...decision, text: "", toolCalls: input ? [{ id: randomUUID(), name: directory.name, input }] : [], finish: input ? "tool-calls" : "stop" };
+            } else {
+              answer = await models.generate({ ...request, tools: offered, messages: [...messages, {
+                role: "system", content: "No usable evidence for " + (missing.join(", ") || "this question") +
+                  ". Choose an authorized source and a short original search term, or report what cannot be verified.",
+              }] }, task.context);
+            }
           }
           // A read is not a dispatch. Give the model one chance to correct a prose-only stop
           // after inspection. Never replay an attempted write, refusal or failed tool call.
@@ -812,7 +830,7 @@ export function piProvider(models: Pick<ModelService, "generate">): AgentProvide
           if (page.items?.length && pending.get(input.source) === (input.offset ?? 0) &&
               !input.query && input.from === undefined && input.until === undefined) {
             required.add(call);
-            task.lookup?.observePage(page.items);
+            task.lookup?.observePage(page.items, input.source, page.next === undefined);
             if (page.next === undefined) pending.delete(input.source);
             else pending.set(input.source, page.next);
           }

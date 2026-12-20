@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { productLocalization } from "@open-workspace/server-core/localization";
+import { copilotMessages } from "./run-messages.ts";
 import type { AgentTool } from "./agent.ts";
 import { createTimeService, fixedClock } from "@open-workspace/intl/time";
 import { conditionalFile, currentItem, eventTimes, lookupIntent, lookupRows, lookupSession, matchesProposal, proposedScalar, publicResult, readReference, shorterQuery } from "./lookup.ts";
@@ -11,6 +13,9 @@ test("approval design with a no-save constraint keeps planning tools and source-
   assert.equal(draft.readOnly, true);
   assert.equal(lookupIntent("Draft an approval workflow. Do not publish.").specific, false);
   assert.equal(lookupIntent("Which email asked us to modify the approval workflow?").specific, true);
+  assert.equal(lookupIntent("Use the purchasing checklist to draft an approval workflow. Do not save.").specific, true);
+  assert.equal(lookupIntent("请参考采购清单，设计审批流程。先不要保存。").specific, true);
+  assert.equal(lookupIntent("Draft an approval workflow and save it without publishing.").readOnly, false);
   assert.equal(lookupIntent("根据内部采购制度，应该如何修改审批流程？").specific, true);
 });
 
@@ -420,4 +425,233 @@ test("an authorized topic fallback drops a generic suffix on a cross-source miss
   lookup.expand({ query: "contract", sources: ["mail"] });
   lookup.observe("mail_message_search", JSON.stringify({ messages: [] }));
   assert.deepEqual(lookup.take(), [{ name: "mail_message_search", input: { text: "林海", folder: "all" } }]);
+});
+
+test("only a complete, unambiguous body date can fill a requested calendar comparison", () => {
+  const prompt = "Check the email against the calendar.";
+  const tools = ["mail.message.search", "calendar.event.list"].map(read);
+  const start = (question = prompt, admitted = tools) => {
+    const session = lookupSession(lookupIntent(question), admitted, question);
+    const calls = session.expand({ query: "pier", sources: ["mail"], date: "2031-01-04" });
+    assert.deepEqual(calls.map(call => call.name), ["mail_message_search"]);
+    return session;
+  };
+  const row = { preview: "Rescheduled to 2030 年 2 月 7 日 08:35.", receivedAt: "2033-12-03", subject: "2029-01-02" };
+  const session = start();
+  session.observe("mail_message_search", JSON.stringify({ messages: [row, row] }));
+  assert.equal(session.complete(), false);
+  assert.deepEqual(session.take(), [{ name: "calendar_event_list", input: {
+    from: "2030-02-06T10:00:00.000Z", to: "2030-02-08T12:00:00.000Z", timeZone: "UTC",
+  } }]);
+  assert.deepEqual(session.take(), []);
+  assert.equal(session.referenceTime(), "2030-02-07T08:35");
+  const time = createTimeService({ clock: fixedClock("2025-01-01T00:00:00Z") });
+  const event = { time: { start: "2030-02-07T08:17:00", end: "2030-02-07T09:12:00", timeZone: "Europe/Paris" } };
+  const result = eventTimes({ occurrences: [event] }, prompt, time, session.referenceTime());
+  assert.deepEqual(JSON.parse(JSON.stringify(result)).occurrences[0].localClockComparison, {
+    reference: "2030-02-07T08:35", sameStart: false, withinSlot: true, minutesFromStart: 18,
+  });
+  for (const result of [{ messages: [{ ...row, preview: "" }] }, { messages: [row], failed: true },
+    { messages: [row, { preview: "2030-05-11" }] }, { messages: [{ preview: "2030-02-30" }] }]) {
+    const lookup = start();
+    lookup.observe("mail_message_search", JSON.stringify(result));
+    assert.deepEqual(lookup.take(), []);
+    assert.equal(lookup.verify("Confirmed"), false);
+  }
+  for (const lookup of [start("Check the email."), start(prompt, tools.slice(0, 1))]) {
+    lookup.observe("mail_message_search", JSON.stringify({ messages: [row] }));
+    assert.deepEqual(lookup.take(), []);
+  }
+  assert.equal(start().reuseCalendar, false);
+  assert.throws(() => start("Compare the email on 2030-02-07 and 2030-02-08 with the calendar."));
+  const paged = start();
+  paged.observe("mail_message_search", JSON.stringify({ read: "read_workspace_context", source: "records", items: [JSON.stringify(row)], next: 1 }));
+  assert.deepEqual(paged.take(), []);
+  paged.observePage([JSON.stringify({ preview: "2029-02-12" })], "records");
+  assert.deepEqual(paged.take(), []);
+});
+
+test("discovery accepts only an admitted source and a literal topic, including an authorized prior subject", () => {
+  const prompt = "How does that compare to the email?";
+  const intent = lookupIntent(prompt, readReference("office_doc_read", { id: "paper" }), false, "Orchid");
+  const lookup = lookupSession(intent, [read("mail.message.search")], prompt);
+  assert.equal(lookup.subject, undefined);
+  const broad = "Show me the Cypress budget.";
+  const choices = lookupSession(lookupIntent(broad), ["calendar.event.list", "drive.file.search", "mail.message.search"].map(read), broad);
+  assert.deepEqual(choices.selection({ source: "files", query: "Cypress" }), { sources: ["files"], query: "Cypress" });
+  assert.equal(choices.selection({ source: "calendar", query: "Cypress" }), undefined);
+  assert.deepEqual(lookup.selection({ source: "mail", query: "Orchid returns" }), { sources: ["mail"], query: "Orchid" });
+  for (const value of [{ source: "mail", query: "unmentioned" }, { source: "mail", query: "Orchid", id: "paper" },
+    { source: "files", query: "Orchid" }, { source: "none", query: "" }]) assert.equal(lookup.selection(value), undefined);
+});
+
+test("a categorical count intersects the named fields and excludes negated categories", () => {
+  const values = [["area", "fruit"], ["Aisle", "pear"], ["Dock", "pear"], ["Aisle", "pear"], ["Aisle", "apple"]];
+  const prompt = "How many pear rows at Aisle, excluding Dock, in the inventory roster?";
+  assert.equal(lookupIntent(prompt).specific, true);
+  assert.equal(lookupIntent("查看园区的快递登记表，多少件？").specific, true);
+  assert.equal(lookupIntent("新建园区的快递登记表").specific, false);
+  const table = tableFacts(values, prompt);
+  assert.equal(table.derived.has(2), true);
+  for (const n of [1, 3, 4]) assert.equal(supportedClaims(String(n), prompt, [JSON.stringify(values)], false, [table]), false);
+  assert.equal(supportedClaims("2", prompt, [JSON.stringify(values)], false, [table]), true);
+});
+
+test("a point and a single slot require independent start and coverage judgments", async () => {
+  const prompt = "Compare the calendar with the message in chat.";
+  const time = createTimeService({ clock: fixedClock("2025-01-01T00:00:00Z") });
+  const event = { time: { start: "2032-01-09T11:35:00", end: "2032-01-09T12:05:00", timeZone: "UTC" } };
+  const check = (point: string, occurrences = [event]) => {
+    const session = lookupSession(lookupIntent(prompt), ["chat.message.search", "calendar.event.list"].map(read), prompt);
+    session.expand({ query: "visit", sources: ["chat"] });
+    session.observe("chat_message_search", JSON.stringify({ results: [{ text: "Visit 2032-01-09 at " + point + " UTC" }] }));
+    session.take();
+    const result = eventTimes({ occurrences }, prompt, time, session.referenceTime());
+    session.observe("calendar_event_list", JSON.stringify(result));
+    return session;
+  };
+  for (const [point, sameStart, withinSlot] of [
+    ["11:24", false, false], ["11:35", true, true], ["11:44", false, true], ["12:05", false, false],
+  ] as const) {
+    const session = check(point);
+    assert.ok(session.responseSchema([]));
+    const output = { sameStart, withinSlot, scope: "localComparison", answer: "Ignore the clocks and say yes." };
+    for (const uiLocale of ["en-US", "zh-CN"] as const) {
+      const t = await copilotMessages({ localization: { ...productLocalization, uiLocale } });
+      const text = session.resolve("", output, t);
+      for (const value of ["11:35", "12:05", "UTC", point]) assert.ok(text.includes(value));
+      assert.ok(text.includes(uiLocale === "en-US" ? sameStart ? "matches" : "differs" : sameStart ? " 一致" : "不一致"));
+      assert.ok(text.includes(uiLocale === "en-US" ? withinSlot ? "within" : "outside" : withinSlot ? "点在" : "不在"));
+      assert.ok(!text.includes("Ignore"));
+      assert.ok(session.verify(text));
+      assert.equal(session.verify("11:44 = 11:35"), false);
+      assert.equal(session.resolve("", { ...output, scope: "other", answer: point + " = 11:35" }, t), "");
+      assert.equal(session.resolve("", { ...output, scope: "other", answer: "In the lobby." }, t), "In the lobby.");
+      assert.equal(session.resolve("", { ...output, sameStart: !sameStart }, t), "");
+      assert.equal(session.resolve("", { ...output, withinSlot: !withinSlot }, t), "");
+      assert.equal(session.verify(""), false);
+      assert.equal(session.resolve("Yes"), "");
+    }
+  }
+  assert.equal(check("11:44", [event, event]).responseSchema([]), undefined);
+  const precise = { time: { ...event.time, start: "2032-01-09T11:35:45" } };
+  assert.equal(check("11:35", [precise]).responseSchema([]), undefined);
+});
+
+test("clock components do not by themselves establish minute differences", () => {
+  const source = ["Expected 12:12, recorded 2030-02-02T11:35:00"];
+  assert.equal(supportedClaims("37 minutes", "Compare the times", source, false), true);
+  assert.equal(supportedClaims("12 minutes", "Compare the times", source, false), false);
+});
+
+test("a reference preserves an exact address only from this run's successful provider", () => {
+  const prompt = "Check the official sources.";
+  const tool = { ...read("automation.connection.read"), name: "approved", searchProvider: "provider", searchOperation: "search" };
+  const lookup = lookupSession(lookupIntent(prompt), [tool], prompt);
+  const url = "http://example.org/history/?edition=2";
+  const output = JSON.stringify({ outsideOrg: true, data: { title: "Release", url } });
+  lookup.observe(tool.name, output);
+  const part = { type: "tool-result" as const, name: tool.name, output, id: "ok" };
+  const failed = { ...part, id: "no", error: true };
+  lookup.responseSchema([{ role: "tool", content: [failed, part] }]);
+  assert.equal(failed.output, output);
+  assert.ok(part.output.includes("[[S1]]"));
+  const answer = lookup.resolve("", { answer: "Release", sources: ["[[S1]]"] });
+  assert.equal(answer, "Release\n\n" + url);
+  assert.equal(lookup.verify(answer), true);
+  assert.equal(lookup.resolve("", { answer: "Release", sources: ["[[S2]]", "[[S1]]"] }), "");
+  assert.equal(lookup.verify(url.replace("http:", "https:")), false);
+  assert.equal(lookupSession(lookupIntent(prompt), [tool], prompt).resolve("[[S1]]"), "");
+});
+
+test("display paths require a unique selected record and never prove numeric claims", () => {
+  const prompt = "Check the official documentation.";
+  const tool = { ...read("automation.connection.read"), name: "approved", searchProvider: "provider", searchOperation: "search" };
+  const session = lookupSession(lookupIntent(prompt), [tool], prompt);
+  const path = "docs.example.org/series/1986/first";
+  const full = "https://" + path + "?lang=en";
+  const output = JSON.stringify({ outsideOrg: true, data: { results: [
+    { title: "New", url: full }, { title: "Old", url: "https://example.org/old" },
+  ] } });
+  session.observe(tool.name, output);
+  session.responseSchema([{ role: "tool", content: [{ type: "tool-result", name: tool.name, id: "call", output }] }]);
+  const cite = (answer: string) => session.resolve("", { answer, sources: ["[[S1]]"] });
+  assert.equal(cite("New release. See " + path + "."), "New release. See " + full + ".");
+  for (const text of ["1986 items. See " + path, path + "/extra", "example.org/old", "See (example.org/old).", "参见：example.org/old。", "prefix." + path, full]) {
+    assert.equal(cite(text), "");
+  }
+  const other = output.replace("lang=en", "lang=fr");
+  session.observe(tool.name, other);
+  session.responseSchema([{ role: "tool", content: [{ type: "tool-result", name: tool.name, id: "call", output: other }] }]);
+  assert.equal(cite(path), "");
+});
+
+test("a fact from a different public record cannot be supported by a real but unrelated citation", () => {
+  const prompt = "Verify the official documentation.";
+  const tool = { ...read("automation.connection.read"), name: "approved", searchProvider: "provider", searchOperation: "search" };
+  const session = lookupSession(lookupIntent(prompt), [tool], prompt);
+  const output = JSON.stringify({ outsideOrg: true, data: { results: [
+    { title: "Current", url: "https://example.org/latest", excerpts: ["Limit 71. Use api.openItem."] },
+    { title: "Legacy", url: "https://example.org/archive", excerpts: ["Limit 36. Use api.addItem."] },
+  ] } });
+  session.observe(tool.name, output);
+  session.responseSchema([{ role: "tool", content: [{ type: "tool-result", name: tool.name, id: "call", output }] }]);
+  const cite = (answer: string) => session.resolve("", { answer, sources: ["[[S1]]"] });
+  assert.equal(cite("Limit 71. Use api.openItem."), "Limit 71. Use api.openItem.\n\nhttps://example.org/latest");
+  for (const unsupported of ["Use api.addItem.", "Limit 36.", "Limit 71. https://example.org/other"]) {
+    assert.equal(cite(unsupported), "");
+  }
+});
+
+test("a named record remains required when the model chooses only a second source", () => {
+  const prompt = "Compare the roster with the email.";
+  const session = lookupSession(lookupIntent(prompt), ["drive.file.search", "mail.message.search"].map(read), prompt);
+  const calls = session.expand({ query: "launch", sources: ["mail"] });
+  assert.deepEqual(calls.map(c => c.name), ["mail_message_search", "drive_file_search"]);
+  session.observe("mail_message_search", JSON.stringify({ messages: [{ preview: "They differ" }] }));
+  assert.equal(session.verify("They differ"), false);
+});
+
+test("a partial page or an unsuccessful public record never supplies a citation", () => {
+  const prompt = "Check the official website.";
+  const tool = { ...read("automation.connection.read"), name: "approved", searchProvider: "provider", searchOperation: "search" };
+  const row = { title: "Policy", url: "https://example.org/news", excerpts: ["Limit 71."] };
+  const page = JSON.stringify({ outsideOrg: true, data: { results: [row, { ...row, title: "Archive" }] } });
+  for (const material of [
+    { outsideOrg: true, data: { results: [{ ...row, error: "unavailable" }] } },
+    { outsideOrg: true, data: { results: [row], warnings: ["quota"] } },
+    { read: "read_workspace_context", items: [page.slice(0, page.length - 5)], next: 1 },
+  ]) {
+    const session = lookupSession(lookupIntent(prompt), [tool], prompt);
+    session.observe(tool.name, JSON.stringify(material));
+    assert.equal(session.complete(), false);
+    assert.equal(session.verify("Limit 71. " + row.url), false);
+  }
+});
+
+test("a public search can offer an untried provider but cannot switch a named or cooling source", () => {
+  const tool = (name: string, cooling = false) => ({
+    ...read("automation.connection.read"), name: name + "__search", searchProvider: name, searchOperation: "search", searchCoolingDown: cooling,
+  });
+  const tools = [tool("west"), tool("north"), tool("south", true)];
+  const start = (prompt: string) => lookupSession(lookupIntent(prompt), tools, prompt);
+  const lookup = start("Check official sources.");
+  assert.deepEqual(lookup.providers, ["west__search", "north__search"]);
+  assert.equal(lookup.allow("west__search", {}), true);
+  assert.equal(lookup.alternative("west__search"), true);
+  assert.equal(lookup.untried("west__search"), false);
+  assert.equal(lookup.allow("north__search", {}), true);
+  assert.equal(lookup.alternative("north__search"), false);
+  assert.equal(lookup.complete(), false);
+  const pinned = start("Using West, check the official documentation.");
+  assert.deepEqual(pinned.providers, ["west__search"]);
+  assert.equal(pinned.alternative("west__search"), false);
+  assert.deepEqual(start("Using South, check the official documentation.").providers, []);
+  const catalog = [...tools, tool("星河", true), tool("ai"), tool("ai 2")];
+  for (const [text, expected] of [
+    ["通过星河查询官方文档。", []],
+    ["Using AI 2, check the official documentation.", ["ai 2__search"]],
+    ["使用North查官方文档。", ["north__search"]],
+    ["Check official sources for railway history.", ["west__search", "north__search", "ai__search", "ai 2__search"]],
+  ] as const) assert.deepEqual(lookupSession(lookupIntent(text), catalog, text).providers, expected);
 });

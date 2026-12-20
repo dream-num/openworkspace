@@ -1573,3 +1573,68 @@ test("reauthorizing history keeps the verified active worksheet readback", async
   assert.equal(result.answer, "value");
   assert.ok(checked > 0);
 });
+
+test("a typed discovery decision after a prose stop or split plan must still pass the read gate", async () => {
+  const prompt = "Check the Cedar email.";
+  const tool: AgentTool = {
+    ...sheetRead, name: "mail_message_search", capability: "mail.message.search", input: { type: "object" },
+    execute: async () => ({ text: JSON.stringify({ messages: [{ preview: "Awaiting dispatch" }] }), isError: false }),
+  };
+  const proposals = ["first", "second"].map(id => ({ id, name: "search_workspace_sources", input: { query: id, sources: ["mail"] } }));
+  for (const stop of [{ text: "No record exists." }, { toolCalls: proposals }]) {
+    for (const deny of [true, false]) {
+      const { models, asked } = scriptedModels([
+        stop, { output: { source: "mail", query: "Cedar" } }, { text: "Awaiting dispatch" },
+      ]);
+      const { hooks, after, events } = recorder(() => deny ? { allow: false, outcome: "refused", reason: "Revoked" } : { allow: true });
+      const lookup = lookupSession(lookupIntent(prompt), [tool], prompt);
+      const result = await piProvider(models).start({
+        system: "S", history: [], prompt, use: "copilot.chat", maxTurns: 5, context, lookup, initialTools: [],
+      }, [tool], hooks).done;
+      assert.deepEqual(asked[1].output, lookup.discovery);
+      assert.equal(result.answer, deny ? "" : "Awaiting dispatch");
+      assert.equal(after.includes("mail.message.search:ok"), !deny);
+      assert.doesNotMatch(JSON.stringify(events), /No record exists/);
+    }
+  }
+});
+
+test("only a rejected public answer can spend a second page on its correction", async () => {
+  const prompt = "Check the official documentation for the new API method.";
+  const item = (name: string) => JSON.stringify({ outsideOrg: true, data: [
+    { title: name, url: "https://example.org/" + name, excerpts: ["Call app." + name + "Item."] },
+  ] });
+  for (const first of ["old", "new", "unknown"]) {
+    let reads = 0;
+    const tool: AgentTool = {
+      ...sheetRead, name: "approved", capability: "automation.connection.read", searchProvider: "provider", searchOperation: "search",
+      input: { type: "object" },
+      async execute() {
+        lookup.offerPage("approved", "result/ref", async () => {
+          reads++;
+          return [item("new"), item("unknown").slice(0, -1), JSON.stringify({ ...JSON.parse(item("unknown")), error: true })];
+        });
+        const text = JSON.stringify({ source: "result/ref", read: "read_workspace_context", items: [item("old")], next: 1, count: 4 });
+        return { text, isError: false };
+      },
+    };
+    const lookup = lookupSession(lookupIntent(prompt), [tool], prompt);
+    const answer = "Call app." + first + "Item.";
+    const { models, asked } = scriptedModels([
+      { toolCalls: [{ id: "query", name: tool.name, input: {} }] },
+      { output: { answer, sources: ["[[S1]]"] } },
+      { output: { answer, sources: ["[[S2]]"] } },
+    ]);
+    const result = await piProvider(models).start({
+      system: "S", history: [], prompt, use: "copilot.chat", maxTurns: 4, context, lookup, initialTools: [tool.name],
+    }, [tool], recorder().hooks).done;
+    assert.equal(reads, first === "old" ? 0 : 1);
+    assert.equal(result.answer, first === "unknown" ? "" : answer + "\n\nhttps://example.org/" + first);
+    assert.doesNotMatch(JSON.stringify(asked[1]), /app.newItem/);
+    if (reads) {
+      assert.match(JSON.stringify(asked[2].messages), /app.newItem/);
+      assert.doesNotMatch(JSON.stringify(asked[2].messages), /app.unknownItem/);
+      assert.match(JSON.stringify(asked[2].output), /S2/);
+    }
+  }
+});
