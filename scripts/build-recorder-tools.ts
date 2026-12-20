@@ -15,8 +15,8 @@ try {
   const tools = toolsAt(bundle);
   await verifyRecorderTools(tools);
   const sample = join(bundle, "sample.mp4");
-  execFileSync(tools.WORKSPACE_FFMPEG, ["-v", "error", "-f", "lavfi", "-i", "color=s=320x180:d=1",
-    "-f", "lavfi", "-i", "sine=duration=1", "-c:v", "libopenh264", "-c:a", "libopus", sample]);
+  execFileSync(tools.WORKSPACE_FFMPEG, ["-v", "error", "-filter_complex", "color=s=320x180:d=1[v];sine=duration=1[a]",
+    "-map", "[v]", "-map", "[a]", "-c:v", "libopenh264", "-c:a", "libopus", sample]);
   const streams = execFileSync(tools.WORKSPACE_FFPROBE, ["-v", "error", "-show_entries", "stream=codec_name", "-of", "csv=p=0", sample], { encoding: "utf8" });
   if (streams.trim().split(/\s+/).join(",") !== "h264,opus") throw new Error("The recorder tools could not encode and probe the meeting sample.");
   const binaries = Object.values(toolsAt(".")).map(path => path.replaceAll("\\", "/"));

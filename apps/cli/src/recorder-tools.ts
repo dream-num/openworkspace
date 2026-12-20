@@ -17,7 +17,7 @@ function hostPlatform() {
 }
 const platform = hostPlatform();
 export const recorderAsset = recorderRelease + "-" + platform + ".tar.gz";
-const release = "https://github.com/dream-num/open-workspace/releases/download/" + recorderRelease;
+const release = "https://github.com/dream-num/openworkspace/releases/download/" + recorderRelease;
 type Environment = Record<string, string | undefined>;
 export const recorderHome = (data: string) => join(data, "services", "recorder");
 const disabled = (home: string) => join(home, "disabled");
@@ -64,7 +64,7 @@ export async function verifyRecorderTools(tools: ReturnType<typeof toolsAt>) {
 
 async function fetchRelease(dir: string, fetcher: typeof fetch) {
   if (platform.endsWith("-musl")) return false;
-  const metadata = await fetcher("https://api.github.com/repos/dream-num/open-workspace/releases/tags/" + recorderRelease, { signal: AbortSignal.timeout(5000) });
+  const metadata = await fetcher("https://api.github.com/repos/dream-num/openworkspace/releases/tags/" + recorderRelease, { signal: AbortSignal.timeout(5000) });
   if ([403, 404, 429].includes(metadata.status)) return false;
   if (!metadata.ok) throw new Error(`Recorder release lookup failed (HTTP ${metadata.status}).`);
   const { assets } = await metadata.json() as { assets: { name: string; digest?: string }[] };

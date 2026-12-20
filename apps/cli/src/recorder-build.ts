@@ -156,7 +156,7 @@ export async function buildRecorderTools(output: string, fetcher: typeof fetch, 
     for (const [dir, file, name] of notices) {
       await copyFile(join(work, dir, file), join(output, name + ".txt"));
     }
-    await writeFile(join(output, "NOTICE.txt"), `FFmpeg 9.1 (LGPL-2.1-or-later), Opus 1.6.1, libvpx 1.17.0 and OpenH264 2.7.0 headers.\n${codecNotice} Downloaded separately at installation. See OpenH264-BINARY-LICENSE.txt.\nSources and build instructions: https://github.com/dream-num/open-workspace/releases/tag/${recorderRelease}\n` + recorderSources.map(s => s.url).join("\n") + "\n");
+    await writeFile(join(output, "NOTICE.txt"), `FFmpeg 9.1 (LGPL-2.1-or-later), Opus 1.6.1, libvpx 1.17.0 and OpenH264 2.7.0 headers.\n${codecNotice} Downloaded separately at installation. See OpenH264-BINARY-LICENSE.txt.\nSources and build instructions: https://github.com/dream-num/openworkspace/releases/tag/${recorderRelease}\n` + recorderSources.map(s => s.url).join("\n") + "\n");
   } finally {
     await rm(work, { recursive: true, force: true });
   }
