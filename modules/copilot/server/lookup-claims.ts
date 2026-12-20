@@ -216,7 +216,7 @@ export function historicalDifference(answer: string, previous: string, records: 
 }
 
 /** Compare the actual answer to successful results, never to model-proposed queries or tool errors. */
-export function supportedClaims(answer: string, prompt: string, records: string[], external: boolean, tables: ReturnType<typeof tableFacts>[] = [], proof: { result?: number; column?: string; supplied?: number[]; duration?: number } = {}) {
+export function supportedClaims(answer: string, prompt: string, records: string[], external: boolean, tables: ReturnType<typeof tableFacts>[] = [], proof: { result?: number; column?: string; supplied?: number[]; calendar?: boolean; duration?: number } = {}) {
   const { result: computed, column: computedColumn } = proof;
   // A provider may serialize an attempted call as text. It is neither a tool decision
   // nor a user-facing answer. Never execute it or publish it, even after a successful read.
@@ -323,6 +323,14 @@ export function supportedClaims(answer: string, prompt: string, records: string[
     offsets.add(m[3] === "Z" ? "+00:00" : m[3] ?? "");
     clocks.add(Number(m[1]) * 60 + Number(m[2]));
     if (clocks.size > 2) break;
+  }
+  // The question can supply the unit. A bare duration must not be
+  // established by a matching minute component or an unverified field.
+  const bare = /^\s*(-?\d+(?:\.\d+)?)\s*[.\u3002]?\s*$/u.exec(text.replaceAll("*", ""));
+  if (bare && /\bminutes?\b|\u5206\u949f/iu.test(prompt)) {
+    if (proof.duration !== undefined) return proof.duration === Number(bare[1]);
+    if (proof.calendar || clocks.size > 2 || offsets.size > 1) return false;
+    if (clocks.size === 2) return Math.max(...clocks) - Math.min(...clocks) === Number(bare[1]);
   }
   const timed = text.replaceAll("*", "").replace(/(-?\d+(?:\.\d+)?)\s*(?:minutes?\b|\u5206\u949f)/giu, (full, n) => Number(n) === proof.duration ? "" : full);
   if (offsets.size > 1 && /\d\s*(?:minutes?\b|\u5206\u949f)/iu.test(timed)) return false;

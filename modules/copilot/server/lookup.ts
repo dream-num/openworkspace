@@ -716,7 +716,8 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
       const compare = previous && intent.refresh && /compare|difference|change|\u6bd4|\u53d8\u52a8|\u53d8\u5316|\u5dee/iu.test(prompt);
       const result = calculation?.result ?? (compare ? historicalDifference(answer, previous, evidence) : undefined);
       return complete() && supportedClaims(answer, prompt, compare ? [...evidence, previous] : evidence, intent.publicSources, tables, {
-        result, column: calculation?.column, supplied: calculation?.supplied, duration: durations.length === 1 ? durations[0] : undefined,
+        result, column: calculation?.column, supplied: calculation?.supplied,
+        calendar: durations.length > 0, duration: durations.length === 1 ? durations[0] : undefined,
       });
     },
   };

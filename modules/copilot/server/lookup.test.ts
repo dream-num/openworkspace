@@ -891,6 +891,9 @@ test("an occurrence with multiple local clocks proves its own duration only from
     return session.verify(answer);
   }
   assert.equal(verify(95, "95 minutes"), true);
+  assert.equal(verify(95, "95"), true);
+  assert.equal(verify(35, "35"), false);
+  assert.equal(verify(95, "30"), false);
   assert.equal(verify(95, "35 minutes"), false);
   assert.equal(verify(35, "35 minutes"), false);
 });
