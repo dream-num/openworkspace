@@ -51,7 +51,16 @@ function resolution(text: string): "risk" | "difference" | undefined {
 function subject(text: string) {
   // Compare only the first substantive clause. Signatures, links and a
   // repeated status footer do not identify the issue being discussed.
-  const part = text.normalize("NFKC").toLowerCase().trim().split(/[.,;:!?\u3002\u3001\n]/u)[0];
+  const [part, ...rest] = text.normalize("NFKC").toLowerCase().trim().split(/[.,;:!?\u3002\u3001\n]/u);
+  // A later clause can concern a different issue. Only accept a subjectless
+  // resolution immediately following a concrete change to the first subject.
+  const closed = resolution(text);
+  if (closed && resolution(part) !== closed) {
+    if (closed !== "risk" || !/\u5df2(?:\u5f00\u901a|\u5b8c\u6210|\u4fee\u590d|\u6062\u590d)$/u.test(part) ||
+        !/^(?:\u5ef6\u671f)?\u98ce\u9669\u5df2\u89e3\u9664$/u.test(rest[0]?.trim() ?? "")) return;
+  }
+  const issues = text.match(/\b(?:risk|issue|blocker|difference|disagreement)\b|\u98ce\u9669|\u5206\u6b67/giu);
+  if (issues && issues.length > 1) return;
   const words = part.replace(/^(?:the |a |an )/u, "")
     .split(/\b(?:risk|issue|blocker|disagreement|difference|is|was|has|will|remains|resolved|delayed)\b|\u5df2|\u4ecd|\u5b58\u5728|\u98ce\u9669|\u6709\u5ef6\u671f|\u5206\u6b67|\u518d\u6b21/u)[0]
     .split(/\u7f3a\u5c11\u4e86?|\u7f3a\u4e4f|\u672a\u5b8c\u6210|\u5173\u4e8e/u).pop()!.trim();

@@ -48,3 +48,19 @@ test("a later concrete Chinese update supersedes the matching blocker only", () 
   assert.ok(!("room" in result));
   assert.equal(projectSignals([old, { ...update, text: "如果生产白名单已开通，延期风险已解除？" }]).at(-1)?.href, old.href);
 });
+
+test("a second subject in the same update cannot retire an unrelated warning", () => {
+  for (const [warning, mixed] of [
+    ["Gateway risk is high.", "Gateway risk remains open. Billing risk resolved."],
+    ["Gateway risk is high.", "Gateway risk remains open, Billing risk resolved."],
+    ["Gateway risk is high.", "Gateway risk remains open and billing risk resolved."],
+    ["网关配置有延期风险。", "网关配置风险持续，账单风险已解除。"],
+    ["Payment gateway risk is high. Billing risk is high.", "Payment gateway risk resolved."],
+  ]) {
+    const old = { room: "team", href: "#old", at: 1, text: warning };
+    const update = { room: "team", href: "#new", at: 2, text: mixed };
+    const signals = projectSignals([old, update]);
+    assert.deepEqual(signals.map(item => item.href), [update.href, old.href]);
+    assert.ok(signals.every(item => !item.evidence));
+  }
+});
