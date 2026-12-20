@@ -283,6 +283,11 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
   // A related file is still read through Pi. Issue it alongside the new
   // selection so that the prior result cannot preempt tool discovery.
   const repeat = intent.related && prior && !intent.publicSources && readers.has(prior.name) && admitted.has(prior.name) ? prior : undefined;
+  let repeated = !repeat;
+  function confirmRead(name: string, input: unknown) {
+    if (repeat && name === repeat.name && record(input) && input.id === repeat.input.id &&
+        Object.entries(repeat.input).every(([key, value]) => JSON.stringify(value) === JSON.stringify(input[key]))) repeated = true;
+  }
   let review: ReturnType<typeof reviewCalculation>;
   let calculation: { text: string; result: number } | undefined;
   const plan: ToolDefinition = {
@@ -356,7 +361,7 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
   };
   const complete = () => {
     if (intent.publicSources) return hits.has("web");
-    if (partial || link) return false;
+    if (partial || link || !repeated) return false;
     if (!evidence.length || (intent.refresh && !hits.has("files"))) return false;
     return [...requested].every(source => hits.has(source));
   };
@@ -473,6 +478,7 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
         const split = name === "office_doc_read" && (result.next !== undefined || result.items.length !== 1);
         if (split && (waiting || link)) partial = true;
         if (!split && !partial) facts.collect(name, result.items);
+        if (!split) confirmRead(name, input);
         hits.add("files");
         evidence.push(...result.items.map(String));
       }
@@ -494,6 +500,7 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
       if (result.files.length) return;
       empty.add("files");
     } else if (readers.has(name) && (typeof result === "string" && result.trim() || record(result) && Array.isArray(result.values) && result.values.length)) {
+      confirmRead(name, input);
       hits.add("files");
       const title = record(input) && typeof input.id === "string" ? titles.get(input.id) : undefined;
       if (title) evidence.push(title);

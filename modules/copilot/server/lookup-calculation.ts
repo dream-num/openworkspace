@@ -14,7 +14,7 @@ export function matrix(values: unknown[]) {
 type Table = NonNullable<ReturnType<typeof matrix>>;
 export type Filter = { column: number; value: string; exclude: boolean };
 
-function subset(table: Table, filters: Filter[]) {
+export function subset(table: Table, filters: Filter[]) {
   return table.rows.filter(row => filters.every(f => (row[f.column] === f.value) !== f.exclude));
 }
 
@@ -112,13 +112,13 @@ export function scalarPlan(observed: Measurement[]) {
   const catalog = observed.map(({ source, value }, i) => ids[i] + "=" + value + " (record " + source + ")");
   const role = { type: "string", enum: ["add", "subtract", "ignore"] };
   return {
-    instruction: "Assign each value one role. Add the starting quantity, subtract deductions, ignore unrelated figures and duplicate reports. Record 0 is the person's question. " + catalog.join(", "),
-    schema: Object.fromEntries(ids.map(id => [id, role])),
+    instruction: "Return roles in reading order, one for each value. Use add for the starting quantity and increases, subtract for deductions, ignore for unrelated figures or duplicate reports. Record 0 is the person's question. " + catalog.join(", "),
+    schema: { roles: { type: "array", items: role, minItems: ids.length, maxItems: ids.length } },
     evaluate(plan: Row) {
-      if (!exact(plan, [...ids, "answer"]) || typeof plan.answer !== "string") return;
+      if (!exact(plan, ["roles", "answer"]) || typeof plan.answer !== "string" ||
+          !Array.isArray(plan.roles) || plan.roles.length !== ids.length) return;
       const entries: Measurement[] = [];
-      for (const [i, id] of ids.entries()) {
-        const action = plan[id];
+      for (const [i, action] of plan.roles.entries()) {
         if (action === "ignore") continue;
         if (action !== "add" && action !== "subtract") return;
         const term = observed[i];

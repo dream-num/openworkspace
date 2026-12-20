@@ -1,4 +1,4 @@
-import { aggregate, calculationReview, matrix, measureUnit, scalarPlan, tablePlan, type Filter, type Measurement } from "./lookup-calculation.ts";
+import { aggregate, calculationReview, matrix, measureUnit, scalarPlan, subset, tablePlan, type Filter, type Measurement } from "./lookup-calculation.ts";
 import { evidenceLinks } from "./search-evidence.ts";
 
 const urlPattern = /https?:\/\/[^\s<>"'\x60\\()[\]\u3002\uff0c\uff08\uff09\uff1b\u3010\u3011]+/giu;
@@ -109,7 +109,11 @@ export function tableFacts(values: unknown[], prompt: string) {
     }
   }
   const plan = !ambiguous && !deductions.length && (!distinct || key !== undefined) ? tablePlan(data, filters, key) : undefined;
-  const quantities = rows.flat().filter((x): x is number => typeof x === "number" && Number.isFinite(x));
+  // Mixed-source arithmetic cannot use a value outside the requested rows.
+  // Distinct keys require a table aggregate with duplicate consistency checks.
+  const quantities = plan && !distinct
+    ? subset(data, filters).flat().filter((x): x is number => typeof x === "number" && Number.isFinite(x))
+    : [];
   return { derived, deductions, plan, quantities, shares: filters.length && ambiguous ? [] : shares };
 }
 
@@ -254,18 +258,23 @@ export function supportedClaims(answer: string, prompt: string, records: string[
   }
   // A written percentage supports its fractional form. Check the exact
   // multiplication against the stated base instead of enumerating products.
-  for (const rate of source.matchAll(/(\d+(?:\.\d+)?)\s*%/g)) {
-    const fraction = Number(rate[1]) / 100;
-    for (const match of normalizeNumbers(text).matchAll(/(\d+(?:\.\d+)?)\s*[\u00d7*]\s*(\d+(?:\.\d+)?)\s*=\s*(?:[$¥£€]|[A-Z]{3})?\s*(\d+(?:\.\d+)?)/gu)) {
-      const [, base, factor, result] = match.map(Number);
-      if (!inputs.has(base) || ![fraction, 1 + fraction, 1 - fraction].includes(factor)) continue;
-      // Compare base-ten integer products, including fractional rates.
-      const scale = 10 ** (match[2].split(".")[1]?.length ?? 0);
-      const multiplier = Number(match[2].replace(".", ""));
-      if (!Number.isSafeInteger(base * multiplier) || base * multiplier !== result * scale) return false;
-      derived.add(factor);
-      derived.add(result);
-    }
+  const factors = new Set<number>();
+  for (const rate of normalizeNumbers(source).matchAll(/(?<![\w.+\u2212-])(\d{1,8}(?:\.\d{1,4})?)\s*%/gu)) {
+    const unit = 100 * 10 ** (rate[1].split(".")[1]?.length ?? 0);
+    const n = Number(rate[1].replace(".", ""));
+    factors.add(n / unit);
+    factors.add((unit + n) / unit);
+    factors.add((unit - n) / unit);
+  }
+  for (const match of normalizeNumbers(text).matchAll(/(?<![\w.+\u2212-])(\d+(?:\.\d+)?)\s*[\u00d7*]\s*(\d+(?:\.\d+)?)\s*=\s*(?:[$¥£€]|[A-Z]{3})?\s*(\d+(?:\.\d+)?)/gu)) {
+    const [, base, factor, result] = match.map(Number);
+    if (!inputs.has(base) || !factors.has(factor)) continue;
+    // Compare base-ten integer products, including fractional rates.
+    const scale = 10 ** (match[2].split(".")[1]?.length ?? 0);
+    const multiplier = Number(match[2].replace(".", ""));
+    if (!Number.isSafeInteger(base * multiplier) || base * multiplier !== result * scale) return false;
+    derived.add(factor);
+    derived.add(result);
   }
   const deductions = tables.flatMap(table => table.deductions);
   if (deductions.length && reported.length && !provesDeductions(text, deductions, inputs, derived)) return false;
@@ -303,7 +312,8 @@ export function supportedClaims(answer: string, prompt: string, records: string[
 
 export function reviewCalculation(draft: string, bodies: string[], prompt: string, tables: ReturnType<typeof tableFacts>[]) {
   if (!amounts(draft).length || reversedVerdict(draft, prompt) || tables.length === 0 && !bodies.length) return;
-  if (tables.length && (!bodies.length || tables.some(t => t.deductions.length || !t.quantities?.length))) {
+  if (tables.length && bodies.length && tables.some(t => !t.quantities?.length)) return;
+  if (tables.length && !bodies.length) {
     return tables.length === 1 ? calculationReview(tables[0].plan) : undefined;
   }
   const observed: Measurement[] = [];

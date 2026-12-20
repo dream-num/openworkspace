@@ -473,8 +473,10 @@ export function streamOver(models: Pick<ModelService, "generate">, task: Pick<Ag
           if (lookup && !answer.toolCalls.length && budget > 1 && lookup.complete() && !lookup.verify(answer.text)) {
             modelCalls++;
             const extended = lookup.calculationSchema(answer.text) ?? await lookup.reviewPage(messages);
-            answer = await models.generate({ ...request, ...(extended && { output: extended }), messages: [...messages, {
-              role: "user", content: lookup.calculationInstruction() ?? "Reconcile the evidence before giving one consistent conclusion. Answer concisely using only verified identifiers, quantities and units. Preserve spelled-out quantities in the original notation. Omit inferred units and extra commentary. For time comparisons give the exact clocks. Omit unrequested time differences." +
+            const instruction = lookup.calculationInstruction();
+            answer = await models.generate({ ...request, ...(extended && { output: extended }),
+              ...(instruction && { maxOutputTokens: Math.min(model.maxTokens, 1200) }), messages: [...messages, {
+              role: "user", content: instruction ?? "Reconcile the evidence before giving one consistent conclusion. Answer concisely using only verified identifiers, quantities and units. Preserve spelled-out quantities in the original notation. Omit inferred units and extra commentary. For time comparisons give the exact clocks. Omit unrequested time differences." +
                 (lookup.needsLedger() ? " Show explicit addition and subtraction equations with a result per row. Subtract each named deduction and account for all other commitments before combining rows." : "") +
                 (lookup.providers.length ? " Put the returned reference IDs in sources. Do not include links or reference IDs in the answer field." : ""),
             }] }, task.context);
