@@ -29,7 +29,11 @@ import {
   CALENDAR_OOO_PORT,
 } from "@open-workspace/server-core/approvals";
 import { AUTHORIZATION } from "@open-workspace/server-core/authorization";
-import type { Capability } from "@open-workspace/server-core/capabilities";
+import { MODELS, translateFeatures } from "@open-workspace/server-core/models";
+import { chainContract, designRules } from "./design.ts";
+import featuresZhCN from "./features.zh-CN.ts";
+import { editSchema } from "./proposals.ts";
+import { CAPABILITIES, type Capability } from "@open-workspace/server-core/capabilities";
 import { DRIVE_APPROVALS_PORT } from "@open-workspace/server-core/drive-approvals";
 import { EVENTS } from "@open-workspace/server-core/events";
 import { LEARNING_CAPTURE } from "@open-workspace/server-core/learning";
@@ -131,6 +135,31 @@ const reportFilter: JsonSchema & { type: "object" } = {
   },
 };
 
+const revision = { type: "integer", minimum: 0, description: "The updatedAt value from the exact template you reviewed." };
+const designInput = {
+  id: idProp, expectedRevision: revision, scopeDepartmentId: { type: ["string", "null"] },
+  design: { type: "object", required: ["name", "formSchema", "chainSpec"], additionalProperties: false,
+    properties: { name: { type: "string" }, formSchema: anyObjectSchema, chainSpec: anyObjectSchema, specialCases: anyObjectSchema,
+      departmentOverrides: { type: "array", items: anyObjectSchema }, submitterAudience: anyObjectSchema },
+    description: "Editable template content. Omit to use the current stored draft. Read approvals.template.describe for the node schema." },
+};
+const authorOperations = {
+  describe: "Returns the approval rule catalog, editable node schema, step examples and the safe draft and publish sequence.",
+  plan: "Propose explicit approval edits by stable node id. Preserves other paths. No saving, sending or publishing. Use draft.save only after review.",
+  generate: "Draft or revise a dedicated approval template from a goal, using the configured model. Returns questions or a proposed design. Never publishes.",
+  validate: "Validate fields, reviewer rules and nested branches. Returns node-level diagnostics and suggested boundary examples.",
+  simulate: "Resolve up to 12 sample forms against a draft with real membership, department overrides and delegates. No submissions or notifications.",
+  review: "Compare a draft with its published version. Pass only id and expectedRevision for a stored draft to obtain its publication reviewKey.",
+};
+const authorIds = [...Object.keys(authorOperations).map(name => "approvals.template." + name), "approvals.template.draft.save"];
+const designOutput = {
+  type: "object", additionalProperties: false, required: ["design", "activeVersion", "issues", "samples", "changes"],
+  properties: { design: designInput.design, activeVersion: { type: "integer" }, revision, reviewKey: { type: "string" },
+    issues: { type: "array", items: anyObjectSchema }, changes: { type: "array", items: { type: "string" } },
+    questions: { type: "array", items: { type: "string" } }, samples: { type: "array", items: anyObjectSchema },
+    previews: { type: "array", items: anyObjectSchema } },
+};
+
 const TIMEOUT_SWEEP_MS = 60_000;
 
 export const approvals: ServerModule = {
@@ -140,7 +169,12 @@ export const approvals: ServerModule = {
     platform: PLATFORM_API,
     requires: [APPROVALS_REPOSITORY, EVENTS],
     provides: [APPROVAL_CATEGORIES, APPROVAL_CARD_ACTIONS, AWAY_DELEGATE_PORT, APPROVAL_BASE_RECORD_LOCKS],
+    models: [{ id: "approvals.design", kind: "chat", needs: ["structured-output"], sends: ["typed", "documents"],
+      label: "Approval designer", description: "Proposes edits to approval steps and fields for review." }],
+    aiFeatures: translateFeatures([{ id: "approvals.drafts", name: "Draft approval workflows", uses: ["approvals.design"], runs: "asked",
+      description: "Sends the goal, template name, fields and reviewer rules to draft changes. Does not publish." }], { "zh-CN": featuresZhCN }),
     optional: [
+      MODELS, CAPABILITIES,
       AUTHORIZATION,
       LOCALIZATION,
       MEMBERSHIPS,
@@ -182,6 +216,7 @@ export const approvals: ServerModule = {
         resourceKinds: [APPROVAL_TEMPLATE_RESOURCE],
         departmentScopable: true,
         capabilities: [
+          ...authorIds,
           "approvals.template.create",
           "approvals.template.update",
           "approvals.template.publish",
@@ -258,6 +293,7 @@ export const approvals: ServerModule = {
     const repository = services.get(APPROVALS_REPOSITORY);
     const service = createApprovalsService({
       repository,
+      models: services.find(MODELS), registry: services.find(CAPABILITIES),
       events: services.get(EVENTS),
       authorization: services.find(AUTHORIZATION),
       localization: services.find(LOCALIZATION),
@@ -931,6 +967,37 @@ export const approvals: ServerModule = {
         async ({ id }, context) => service.getTemplate(context, id),
       ),
 
+      ...Object.entries(authorOperations).map(([operation, description]) => cap<Parameters<typeof service.author>[1]>({
+        ...base, id: "approvals.template." + operation, kind: "query", effect: "none", idempotent: true,
+        administrative: true, requires: { scopes: ["read"] }, channels: ["http", "cli"], leftOut: administrationLeftOut,
+        acts: operation === "generate"
+          ? [{ act: "read", resource: APPROVAL_TEMPLATE_RESOURCE, reaches: ["outside"] }, { act: "spend", resource: "models.use" }]
+          : [{ act: "read", resource: APPROVAL_TEMPLATE_RESOURCE }],
+        openWorld: operation === "generate", description,
+        input: {
+          type: "object", additionalProperties: false,
+          ...(operation === "generate" ? { required: ["goal"] } : {}),
+          properties: operation === "describe" ? {} : {
+            ...designInput,
+            ...(operation === "plan" ? { edits: editSchema } : {}),
+            ...(operation === "generate" ? { goal: { type: "string", minLength: 1, maxLength: 6000 } } : {}),
+            ...(operation === "simulate" ? { samples: { type: "array", maxItems: 12, minItems: 1, items: anyObjectSchema },
+              requesterId: { ...idProp, description: "An active member inside your administrative scope. Defaults to you." } } : {}),
+          },
+        },
+        output: operation === "describe" ? anyObjectSchema : designOutput,
+      }, (input, context) => operation === "describe" ? {
+        ...designRules, chainSchema: chainContract, edits: editSchema,
+        example: { kind: "step", id: "manager", label: "Manager", mode: "all", target: { kind: "manager", level: 1 } },
+        sequence: ["plan", "validate", "simulate", "draft.save", "review", "publish"],
+      } : service.author(context, input, operation))),
+      cap<Parameters<typeof service.saveDesign>[1]>({
+        ...base, id: "approvals.template.draft.save", kind: "command", effect: "write", idempotent: false,
+        administrative: true, audited: true, requires: { scopes: ["write"] }, channels: ["http", "cli"], leftOut: administrationLeftOut,
+        acts: [{ act: "edit", resource: APPROVAL_TEMPLATE_RESOURCE }],
+        description: "Save editable approval template content as a draft only. Supply id and expectedRevision for updates. Never activates it.",
+        input: { type: "object", additionalProperties: false, required: ["design"], properties: designInput }, output: anyObjectSchema,
+      }, (input, context) => service.saveDesign(context, input)),
       cap<Parameters<typeof service.createTemplate>[1]>(
         {
           ...base,
@@ -964,7 +1031,7 @@ export const approvals: ServerModule = {
               reportingBaseFileId: { type: ["string", "null"], description: "Optional admin-owned smart table file id for read-only reporting sync." },
               reportingBaseTableId: { type: ["string", "null"], description: "Optional smart table id within the Base file." },
               templateAdminIds: { type: "array", items: idProp, description: "User ids of template administrators allowed to manage and read submissions." },
-              publish: { type: "boolean", description: "When true, publishes version 1 immediately." },
+              publish: { type: "boolean", description: "Only explicit true publishes version 1. Agents, MCP and CLI must save, review and publish separately." },
             },
           },
           output: anyObjectSchema,
@@ -992,6 +1059,7 @@ export const approvals: ServerModule = {
             required: ["id"],
             properties: {
               id: { ...idProp, description: "Approval template id to update." },
+              expectedRevision: revision,
               name: { type: "string", minLength: 1, maxLength: 200, description: "Updated display name." },
               description: { type: "string", maxLength: 1000, description: "Updated description." },
               category: { type: "string", maxLength: 80, description: "Updated category." },
@@ -1004,7 +1072,7 @@ export const approvals: ServerModule = {
               reportingBaseFileId: { type: ["string", "null"], description: "Reporting smart table file id." },
               reportingBaseTableId: { type: ["string", "null"], description: "Reporting smart table id." },
               templateAdminIds: { type: "array", items: idProp, description: "Replacement list of template admin user ids." },
-              publish: { type: "boolean", description: "Whether to publish a new immutable version immediately." },
+              publish: { type: "boolean", description: "Only explicit true publishes. Omit to save a draft. Agents, MCP and CLI must save, review and publish separately." },
             },
           },
           output: anyObjectSchema,
@@ -1012,7 +1080,7 @@ export const approvals: ServerModule = {
         async (input, context) => service.updateTemplate(context, input),
       ),
 
-      cap<{ id: string }>(
+      cap<{ id: string; expectedRevision?: number; reviewKey?: string }>(
         {
           ...base,
           id: "approvals.template.publish",
@@ -1030,11 +1098,12 @@ export const approvals: ServerModule = {
             type: "object",
             additionalProperties: false,
             required: ["id"],
-            properties: { id: { ...idProp, description: "Approval template id to publish." } },
+            properties: { id: { ...idProp, description: "Approval template id to publish." }, expectedRevision: revision,
+              reviewKey: { type: "string", description: "From approvals.template.review. Required with expectedRevision for agents, MCP and CLI." } },
           },
           output: anyObjectSchema,
         },
-        async ({ id }, context) => service.publishTemplate(context, id),
+        async ({ id, expectedRevision, reviewKey }, context) => service.publishTemplate(context, id, expectedRevision, reviewKey),
       ),
 
       cap<{ id: string }>(

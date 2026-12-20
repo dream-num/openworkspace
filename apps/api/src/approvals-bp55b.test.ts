@@ -6,6 +6,7 @@ import {
   approvalStarterTemplates,
   approvalsEvents,
   type ApprovalCatalog,
+  type ApprovalDesignReview,
   type ApprovalReport,
   type ApprovalHubItem,
   type ApprovalRequestDetail,
@@ -16,7 +17,7 @@ import type { ExecutionContext } from "@open-workspace/core/context";
 import { COLLABORATION, type Collaboration } from "@open-workspace/office-server/collaboration";
 import { APPROVAL_CARD_ACTIONS, type ApprovalCardActionsPort } from "@open-workspace/server-core/approvals";
 import { AGENT_ACCOUNTS, type AgentAccounts } from "@open-workspace/server-core/agents";
-import { CAPABILITIES, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import { CAPABILITIES, inOwnConversation, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { ServerModule } from "@open-workspace/server-core/module";
 import { softwareAuthenticator } from "@open-workspace/identity-server/authenticator";
 import { nameFirstAdministrator } from "./first-administrator.ts";
@@ -184,6 +185,91 @@ async function setup(context: TestContext, engine: Engine) {
 }
 
 for (const engine of ["sqlite", "postgres"] as const) {
+  test(`${engine}: approval authoring keeps plans isolated, resolves preview users and gates MCP publishing`, async t => {
+    const { ok, capability, mcp, ada, adaId, orgId, registry, grace, linus, carol, engDeptId, finDeptId } = await setup(t, engine);
+    const lead = { id: "lead", kind: "step", mode: "all", label: "Lead", target: { kind: "manager" } };
+    const final = { id: "final", kind: "step", mode: "all", label: "Final", target: { kind: "users", userIds: [carol.id] } };
+    const branch = { id: "threshold", kind: "branch", label: "Threshold", defaultSteps: [], branches: [
+      { id: "more", when: { kind: "leaf", field: "count", op: "gte", value: 3 }, steps: [final] },
+    ] };
+    const edits = [
+      { action: "rename", name: "Review" },
+      { action: "addField", field: { id: "count", label: "Count", type: "number", required: true } },
+      { action: "insert", node: lead }, { action: "insert", anchor: "lead", node: branch },
+    ];
+    const plan = await ok<ApprovalDesignReview>("approvals.template.plan", { edits }, ada);
+    assert.deepEqual(plan.issues, []);
+    assert.deepEqual(plan.samples.map(s => s.count).sort(), [2, 3, 4]);
+    const { design } = plan;
+    const agent = await ok<{ id: string; name: string }>("copilot.agent.get", {}, ada);
+    const secretary = () => inOwnConversation({
+      workspace: orgId, role: "owner", channel: "http", requestId: randomUUID(), scopes: ["read", "write"],
+      actor: { kind: "person", id: adaId, name: "Ada Lovelace", agent: { id: agent.id, name: agent.name } },
+    });
+    const proposal = await registry.execute("approvals.template.plan", { edits }, secretary()) as ApprovalDesignReview;
+    assert.deepEqual(proposal.design, design);
+    await assert.rejects(registry.execute("approvals.template.draft.save", { design }, secretary()), error => {
+      const body = (error as { toBody: () => { detail?: { resolution?: string } } }).toBody();
+      assert.equal(body.detail?.resolution, "approve_yourself");
+      return true;
+    });
+    const ambiguous = await ok<ApprovalDesignReview>("approvals.template.plan", {
+      design, edits: [{ action: "insert", node: { ...lead, id: "unknown", target: { kind: "department_head", departmentId: "Missing" } } }],
+    }, ada);
+    assert.equal(ambiguous.questions?.length, 1);
+    assert.deepEqual(ambiguous.design, design);
+    assert.equal((await capability("approvals.template.simulate", { design }, grace.headers)).status, 403);
+    const preview = await ok<ApprovalDesignReview>("approvals.template.simulate", {
+      design, requesterId: grace.id, samples: [{ count: 2 }, { count: 3 }],
+    }, ada);
+    assert.deepEqual(preview.previews?.map(p => p.steps.map(s => s.approvers[0].userId)), [[linus.id], [linus.id, carol.id]]);
+    const restricted = {
+      ...design, submitterAudience: { kind: "departments", ids: [engDeptId], includeDescendants: false },
+      departmentOverrides: [{ departmentId: engDeptId, includeDescendants: false, chainSpec: { nodes: [final] } }],
+    };
+    const local = await ok<ApprovalDesignReview>("approvals.template.simulate", {
+      design: restricted, requesterId: grace.id, samples: [{ count: 2 }],
+    }, ada);
+    assert.deepEqual(local.previews?.[0].steps.map(s => s.approvers[0].userId), [carol.id]);
+    const excluded = await ok<ApprovalDesignReview>("approvals.template.simulate", {
+      design: restricted, requesterId: carol.id, samples: [{ count: 2 }],
+    }, ada);
+    assert.equal(excluded.issues[0]?.code, "requester");
+    assert.equal(excluded.previews, undefined);
+    const invalid = await ok<ApprovalDesignReview>("approvals.template.validate", {
+      design: { ...design, chainSpec: { nodes: [{ ...lead, target: { kind: "department_heads", departmentIds: [engDeptId, finDeptId] } }] } },
+    }, ada);
+    assert.ok(invalid.issues.some(issue => issue.code === "heads" && issue.nodeId === "lead"));
+    const draft = await ok<ApprovalTemplateView>("approvals.template.draft.save", { design }, ada);
+    assert.equal(draft.activeVersion, 0);
+    const ref = { id: draft.id, expectedRevision: draft.updatedAt };
+    await ok("admin.setting.change", { key: "workspace.mcpAdministration", value: true, expectedVersion: 0 }, ada);
+    async function invoke<T>(name: string, args: object) {
+      const response = await mcp("tools/call", { name: "approvals_template_" + name, arguments: args }, ada);
+      const body = response.body as { result: { content: { text: string }[]; isError?: boolean } };
+      assert.ok(body.result && !body.result.isError, JSON.stringify(body));
+      return JSON.parse(body.result.content[0].text) as T;
+    }
+    const contract = await invoke<{ sequence: string[] }>("describe", {});
+    assert.ok(contract.sequence.includes("simulate"));
+    const old = await invoke<ApprovalDesignReview>("review", ref);
+    assert.ok(old.reviewKey);
+    const revised = await invoke<ApprovalDesignReview>("plan", { ...ref, edits: [{ action: "rename", name: "Updated" }] });
+    const saved = await invoke<ApprovalTemplateView>("draft_save", { ...ref, design: revised.design });
+    assert.equal(saved.activeVersion, 0);
+    assert.equal((await capability("approvals.template.draft.save", { ...ref, design }, ada)).status, 409);
+    const current = { id: draft.id, expectedRevision: saved.updatedAt };
+    assert.equal((await invoke<ApprovalDesignReview>("validate", current)).issues.length, 0);
+    assert.equal((await invoke<ApprovalDesignReview>("simulate", { ...current, requesterId: grace.id, samples: [{ count: 2 }] })).previews?.length, 1);
+    const review = await invoke<ApprovalDesignReview>("review", current);
+    assert.notEqual(review.reviewKey, old.reviewKey);
+    const refused = await mcp("tools/call", { name: "approvals_template_publish", arguments: { ...current, reviewKey: old.reviewKey } }, ada);
+    assert.ok((refused.body as { result: { isError?: boolean } }).result.isError);
+    const published = await invoke<ApprovalTemplateView>("publish", { ...current, reviewKey: review.reviewKey });
+    assert.equal(published.activeVersion, 1);
+    assert.equal(published.name, "Updated");
+  });
+
   test(`${engine}: BP55 Step 2 full lifecycle — Expense >10k, strict B.4 visibility, return/resubmit, immutable versioning, unified hub + MCP, Chat card & AP3 phone link, AX1 never-list + delegation, away delegate, dept admin, read-only reporting sync & BP21 legal hold`, async (t) => {
     const fx = await setup(t, engine);
     const {

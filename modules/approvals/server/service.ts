@@ -1,4 +1,6 @@
+import { isDeepStrictEqual } from "node:util";
 import { createTimeService, epochMilliseconds } from "@open-workspace/intl/time";
+import { peopleCapabilities, type PeopleSearchResult } from "@open-workspace/core/people";
 import { fileRef } from "@open-workspace/core/files";
 import { savedStarterText, starterSchema, starterText } from "@open-workspace/core/approval-starters";
 import { formatMoney, formatters } from "@open-workspace/intl/format";
@@ -7,7 +9,11 @@ import { approvalManagement } from "./management.ts";
 import { classificationOf, categoryMatches } from "./classification.ts";
 import english from "./messages.ts";
 import chinese from "./messages.zh-CN.ts";
-import { randomUUID } from "node:crypto";
+import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import type { ModelService } from "@open-workspace/server-core/models";
+import { inspectDesign } from "./design.ts";
+import { applyEdits, generateEdits, type DesignEdit } from "./proposals.ts";
+import { createHash, randomUUID } from "node:crypto";
 import {
   APPROVAL_REQUEST_RESOURCE,
   APPROVAL_TEMPLATE_RESOURCE,
@@ -18,6 +24,9 @@ import {
   defaultTimeoutConfig,
   normalizeSpecialCases,
   validateApprovalFormStructure,
+  type ApprovalDesign,
+  type ApprovalDesignInput,
+  type ApprovalDesignReview,
   type ApprovalAgentDelegationView,
   type ApprovalAttachment,
   type ApprovalChainSpec,
@@ -106,6 +115,8 @@ import type {
  */
 
 export interface ApprovalsServiceOptions {
+  registry?: CapabilityRegistry;
+  models?: ModelService;
   repository: ApprovalsRepository;
   events: Events;
   authorization?: Authorization;
@@ -429,7 +440,15 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       if (!deptChain.includes(template.scopeDepartmentId)) return false;
     }
 
-    const aud = audienceOverride ?? template.submitterAudience;
+    return matchesAudience(context, userId, audienceOverride ?? template.submitterAudience, projection);
+  }
+
+  async function matchesAudience(
+    context: ExecutionContext,
+    userId: string,
+    aud?: ApprovalSubmitterAudience,
+    projection?: { groups: string[]; departments: string[] },
+  ) {
     if (!aud || aud.kind === "everyone") return true;
     const ids = aud.ids ?? [];
     if (!ids.length) return true;
@@ -609,6 +628,184 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     }).catch(() => undefined);
   }
 
+  function reviewedChannel(context: ExecutionContext) {
+    return agentCall(context) || context.channel === "mcp" || context.channel === "cli";
+  }
+
+  function editable(input: ApprovalDesign): ApprovalDesign {
+    const { name, formSchema, chainSpec, specialCases, departmentOverrides, submitterAudience } = input;
+    return { name, formSchema, chainSpec, specialCases, departmentOverrides, submitterAudience };
+  }
+
+  async function checkRevision(context: ExecutionContext, existing: StoredApprovalTemplate, expected?: number) {
+    if (expected !== undefined && existing.updatedAt !== expected) {
+      throw new WorkspaceError("conflict", await message(context, "approvals.design.changed"));
+    }
+  }
+
+  async function changeTemplate(store: ApprovalsRepository, context: ExecutionContext, before: StoredApprovalTemplate, after: StoredApprovalTemplate) {
+    const current = await store.getTemplate(context.workspace, before.id, true);
+    if (!current || current.updatedAt !== before.updatedAt || current.activeVersion !== before.activeVersion) {
+      throw new WorkspaceError("conflict", await message(context, "approvals.design.changed"));
+    }
+    await store.putTemplate(after);
+  }
+
+  async function checkDirectory(context: ExecutionContext, design: ApprovalDesign) {
+    const issues: ApprovalDesignReview["issues"] = [];
+    const cache = new Map<string, string[]>();
+    const active = new Map<string, boolean>();
+    async function eligible(user: string) {
+      if (!active.has(user)) active.set(user, await activeMemberCheck(context.workspace, user));
+      return active.get(user);
+    }
+    async function visit(nodes: ApprovalChainSpec["nodes"]) {
+      for (const node of nodes) {
+        if (node.kind === "branch") {
+          for (const branch of node.branches) await visit(branch.steps);
+          await visit(node.defaultSteps ?? []);
+          continue;
+        }
+        const target = node.target;
+        if (target.kind === "users") {
+          for (const id of target.userIds ?? []) {
+            if (!await eligible(id)) {
+              issues.push({ nodeId: node.id, code: "inactive", severity: "error", message: await message(context, "approvals.design.inactive") });
+              break;
+            }
+          }
+        }
+        const ids = target.kind === "department_heads" ? target.departmentIds ?? []
+          : target.kind === "department_head" && target.departmentId ? [target.departmentId] : [];
+        if (!ids.length) continue;
+        let missing = false;
+        const heads = new Set<string>();
+        for (const id of ids) {
+          if (!cache.has(id)) {
+            const members: string[] = [];
+            for (const user of await memberships?.departmentHeadsOf?.(context.workspace, id) ?? []) {
+              if (await eligible(user)) members.push(user);
+            }
+            cache.set(id, members);
+          }
+          const members = cache.get(id)!;
+          if (!members.length) missing = true;
+          for (const member of members) heads.add(member);
+        }
+        if (missing || (target.kind === "department_heads" && heads.size < 2)) {
+          issues.push({ nodeId: node.id, code: "heads", severity: "error", message: await message(context, "approvals.design.heads") });
+        }
+      }
+    }
+    await visit(design.chainSpec.nodes);
+    for (const override of design.departmentOverrides ?? []) if (override.chainSpec) await visit(override.chainSpec.nodes);
+    return issues;
+  }
+
+  // Bind a review to one editor, stored revision and current department assignments.
+  async function reviewKey(context: ExecutionContext, template: StoredApprovalTemplate) {
+    const ids = new Set<string>();
+    function collect(nodes: ApprovalChainSpec["nodes"]) {
+      for (const node of nodes) {
+        if (node.kind === "branch") {
+          for (const branch of node.branches) collect(branch.steps);
+          collect(node.defaultSteps ?? []);
+        } else if (node.target.kind === "department_heads") {
+          for (const id of node.target.departmentIds) ids.add(id);
+        } else if (node.target.kind === "department_head" && node.target.departmentId) ids.add(node.target.departmentId);
+      }
+    }
+    collect(template.chainSpec.nodes);
+    for (const override of template.departmentOverrides) if (override.chainSpec) collect(override.chainSpec.nodes);
+    const heads = [];
+    for (const id of ids) heads.push([id, (await memberships?.departmentHeadsOf?.(context.workspace, id) ?? []).sort()]);
+    return createHash("sha256").update(JSON.stringify([context.workspace, context.actor.id, template.id,
+      template.updatedAt, template.activeVersion, heads])).digest("hex");
+  }
+
+  async function checkPublication(context: ExecutionContext, design: ApprovalDesign) {
+    const { issues } = await inspectDesign(context, design);
+    issues.push(...await checkDirectory(context, design));
+    const errors = issues.filter(item => item.severity === "error");
+    if (errors.length) throw new WorkspaceError("invalid_input", errors.map(item => item.message).join(" "));
+  }
+
+  async function author(context: ExecutionContext, input: ApprovalDesignInput & {
+    edits?: DesignEdit[]; goal?: string; samples?: Record<string, unknown>[]; requesterId?: string;
+  }, operation: string): Promise<ApprovalDesignReview> {
+    const existing = input.id ? await repository.getTemplate(context.workspace, input.id) : undefined;
+    if (input.id && !existing) throw new WorkspaceError("not_found", await message(context, "approvals.error.templateMissing"));
+    await assertCanManageTemplate(context, existing ? existing.scopeDepartmentId : input.scopeDepartmentId ?? null);
+    if (existing) await checkRevision(context, existing, input.expectedRevision);
+    const stored = existing && editable(existing);
+    const base = input.design ? editable(input.design) : stored ?? { name: "", formSchema: { fields: [] }, chainSpec: { nodes: [] } };
+    await inspectDesign(context, base);
+    const proposal = operation === "generate"
+      ? await generateEdits(options.models, context, input.goal!, base)
+      : { questions: [], edits: input.edits ?? [] };
+    const design = proposal.questions.length ? base : await applyEdits(context, base, proposal.edits, async () => {
+      if (!options.registry) return [];
+      const response = await options.registry.execute("organization.department.list", {}, { ...context, idempotencyKey: undefined }) as {
+        departments: { id: string; name: string; displayPath?: string }[];
+      };
+      return response.departments;
+    }, proposal.questions, async name => {
+      if (!options.registry || await activeMemberCheck(context.workspace, name)) return name;
+      const result = await options.registry.execute(peopleCapabilities.search.id, {
+        query: name.trim(), kinds: ["person"], limit: 50,
+      }, { ...context, idempotencyKey: undefined }) as PeopleSearchResult;
+      const matches = result.results.filter(item => !item.guest &&
+        (item.name === name.trim() || item.email?.toLowerCase() === name.trim().toLowerCase()));
+      if (!result.more && matches.length === 1) return matches[0].id;
+    });
+    const { issues, samples } = await inspectDesign(context, design);
+    issues.push(...await checkDirectory(context, design));
+    const active = existing?.activeVersion ? await repository.getTemplateVersion(context.workspace, existing.id, existing.activeVersion) : undefined;
+    const reference = operation === "plan" || operation === "generate" ? base : active ?? stored;
+    const changes = (Object.keys(design) as (keyof ApprovalDesign)[]).filter(key =>
+      !isDeepStrictEqual(reference?.[key], design[key]));
+    const result: ApprovalDesignReview = {
+      design, revision: existing?.updatedAt, activeVersion: existing?.activeVersion ?? 0, issues, samples, changes,
+      ...(proposal.questions.length ? { questions: proposal.questions } : {}),
+    };
+    if (issues.some(item => item.severity === "error") || proposal.questions.length) return result;
+    if (operation === "review" && existing && !input.design) result.reviewKey = await reviewKey(context, existing);
+    if (operation === "simulate") {
+      const requester = input.requesterId ?? context.actor.id;
+      const departments = await memberships?.departmentChain?.(context.workspace, { user: requester }) ?? [];
+      if (requester !== context.actor.id) {
+        if (!await activeMemberCheck(context.workspace, requester)) throw new WorkspaceError("forbidden", await message(context, "approvals.error.management"));
+        await assertCanManageTemplate(context, departments.at(-1) ?? null);
+        const scope = existing ? existing.scopeDepartmentId : input.scopeDepartmentId;
+        if (scope && !departments.includes(scope)) throw new WorkspaceError("forbidden", await message(context, "approvals.error.departmentScope"));
+      }
+      if (!await matchesAudience(context, requester, design.submitterAudience)) {
+        result.issues.push({ code: "requester", severity: "error", message: await message(context, "approvals.design.requester") });
+        return result;
+      }
+      const rules = resolveEffectiveTemplateConfig({
+        ...design, id: existing?.id ?? "draft", activeVersion: result.activeVersion,
+        specialCases: normalizeSpecialCases(design.specialCases), departmentOverrides: design.departmentOverrides ?? [],
+        templateAdminIds: existing?.templateAdminIds ?? [context.actor.id],
+      }, undefined, departments);
+      result.previews = [];
+      for (const values of input.samples ?? [{}]) {
+        result.previews.push(await resolveApprovalChain({
+          repository, memberships, orgRoles: options.orgRoles, calendarOoo: options.calendarOoo, now,
+          localization: context.localization, templateSlug: existing?.slug,
+        }, context.workspace, requester, rules, values));
+      }
+    }
+    return result;
+  }
+
+  async function saveDesign(context: ExecutionContext, input: ApprovalDesignInput & { design: ApprovalDesign }) {
+    const design = editable(input.design);
+    if (!input.id) return createTemplate(context, { ...design, scopeDepartmentId: input.scopeDepartmentId, publish: false });
+    if (input.expectedRevision === undefined) throw new WorkspaceError("conflict", await message(context, "approvals.design.changed"));
+    return updateTemplate(context, { id: input.id, ...design, expectedRevision: input.expectedRevision, publish: false });
+  }
+
   async function createTemplate(
     context: ExecutionContext,
     input: {
@@ -631,6 +828,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
   ): Promise<ApprovalTemplateView> {
     const scopeDeptId = input.scopeDepartmentId ?? null;
     await assertCanManageTemplate(context, scopeDeptId);
+    if (input.publish && reviewedChannel(context)) throw new WorkspaceError("precondition_failed", await message(context, "approvals.design.review"));
     const name = input.name.trim();
     if (!name) throw new WorkspaceError("invalid_input", await message(context, "approvals.error.name"));
     const effectiveFields = input.formSchema ? approvalFormFieldsOf(input.formSchema) : [];
@@ -693,6 +891,8 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       publishedAt: shouldPublish ? at : null,
     };
 
+    if (shouldPublish) await checkPublication(context, stored);
+    else await inspectDesign(context, stored);
     if (shouldPublish) {
       stored.flowId = await syncTemplateBackingFlow(context, stored, 1);
     }
@@ -761,6 +961,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
   async function updateTemplate(
     context: ExecutionContext,
     input: {
+      expectedRevision?: number;
       id: string;
       name?: string;
       description?: string;
@@ -781,7 +982,12 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     if (!existing) throw new WorkspaceError("not_found", await message(context, "approvals.error.templateMissing"));
     await assertCanManageTemplate(context, existing.scopeDepartmentId);
 
-    const at = now();
+    if (reviewedChannel(context) && input.expectedRevision === undefined) {
+      throw new WorkspaceError("conflict", await message(context, "approvals.design.changed"));
+    }
+    await checkRevision(context, existing, input.expectedRevision);
+    if (input.publish && reviewedChannel(context)) throw new WorkspaceError("precondition_failed", await message(context, "approvals.design.review"));
+    const at = Math.max(now(), existing.updatedAt + 1);
     const mergedSpecial = input.specialCases || input.timeoutConfig
       ? normalizeSpecialCases({
           ...existing.specialCases,
@@ -804,7 +1010,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     //   and all existing published rows in `approvals_template_versions` completely untouched!
     const existingVersions = await repository.listTemplateVersions(context.workspace, existing.id);
     const maxVersion = existingVersions.reduce((acc, v) => Math.max(acc, v.versionNumber), 0);
-    const shouldPublish = input.publish === true || (input.publish === undefined && existing.status === "published");
+    const shouldPublish = input.publish === true;
     const nextVersion = shouldPublish ? maxVersion + 1 : existing.activeVersion;
 
     let nextFormSchema = existing.formSchema;
@@ -840,6 +1046,8 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       publishedAt: shouldPublish ? at : existing.publishedAt,
     };
 
+    if (shouldPublish) await checkPublication(context, updated);
+    else await inspectDesign(context, updated);
     if (shouldPublish) {
       updated.flowId = await syncTemplateBackingFlow(context, updated, nextVersion);
     }
@@ -866,7 +1074,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       : undefined;
 
     await repository.atomically(async (store) => {
-      await store.putTemplate(updated);
+      await changeTemplate(store, context, existing, updated);
       if (snapshot) {
         await store.putTemplateVersion(snapshot);
         await events.publish(context, approvalsEvents.templatePublished.type, {
@@ -905,12 +1113,18 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     return templateViewOf(updated);
   }
 
-  async function publishTemplate(context: ExecutionContext, id: string): Promise<ApprovalTemplateView> {
+  async function publishTemplate(context: ExecutionContext, id: string, expectedRevision?: number, key?: string): Promise<ApprovalTemplateView> {
     const existing = await repository.getTemplate(context.workspace, id);
     if (!existing) throw new WorkspaceError("not_found", await message(context, "approvals.error.templateMissing"));
     await assertCanManageTemplate(context, existing.scopeDepartmentId);
 
-    const at = now();
+    await checkRevision(context, existing, expectedRevision);
+    await checkPublication(context, existing);
+    if ((reviewedChannel(context) || key !== undefined) &&
+      (!key || expectedRevision === undefined || key !== await reviewKey(context, existing))) {
+      throw new WorkspaceError("precondition_failed", await message(context, "approvals.design.review"));
+    }
+    const at = Math.max(now(), existing.updatedAt + 1);
     const existingVersions = await repository.listTemplateVersions(context.workspace, existing.id);
     const maxVersion = existingVersions.reduce((acc, v) => Math.max(acc, v.versionNumber), 0);
     const nextVersion = maxVersion + 1;
@@ -946,7 +1160,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     };
 
     await repository.atomically(async (store) => {
-      await store.putTemplate(updated);
+      await changeTemplate(store, context, existing, updated);
       await store.putTemplateVersion(versionRow);
       await events.publish(context, approvalsEvents.templatePublished.type, {
         templateId: updated.id,
@@ -985,8 +1199,8 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     const existing = await repository.getTemplate(context.workspace, id);
     if (!existing) throw new WorkspaceError("not_found", await message(context, "approvals.error.templateMissing"));
     await assertCanManageTemplate(context, existing.scopeDepartmentId);
-    const updated: StoredApprovalTemplate = { ...existing, status: "archived", updatedAt: now() };
-    await repository.putTemplate(updated);
+    const updated: StoredApprovalTemplate = { ...existing, status: "archived", updatedAt: Math.max(now(), existing.updatedAt + 1) };
+    await repository.atomically(store => changeTemplate(store, context, existing, updated));
     noteAudit(context, {
       resource: { workspace: context.workspace, type: APPROVAL_TEMPLATE_RESOURCE, id: updated.id },
     });
@@ -4001,6 +4215,8 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
   };
 
   return {
+    author,
+    saveDesign,
     createTemplate,
     updateTemplate,
     publishTemplate,
