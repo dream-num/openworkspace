@@ -17,6 +17,11 @@ export function installerLanguage(locale: string): InstallerLanguage {
   return "en-US";
 }
 
+export const recorderMessages = {
+  "en-US": (retry: string) => `Local meeting recording needs FFmpeg and ffprobe (LGPL) from GitHub and a separate OpenH264 download from Cisco.\nRecording stays off until an administrator allows it. You can install later with ${retry}.\nDownload the recording tools now? [y/N] `,
+  "zh-CN": (retry: string) => `本机会议录制需要从 GitHub 下载 LGPL 版 FFmpeg 和 ffprobe，并从 Cisco 单独下载 OpenH264。\n安装后仍需管理员允许录制。也可以稍后运行 ${retry} 补装。\n现在下载录制工具吗？[y/N] `,
+};
+
 export const installerMessages = {
   ...cohortTerminal,
   "en-US": {

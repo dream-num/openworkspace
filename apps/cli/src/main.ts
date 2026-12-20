@@ -1,6 +1,7 @@
 #!/usr/bin/env -S node --experimental-strip-types
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { nodeIo } from "./installer.ts";
 import { main } from "./cli.ts";
 
 /* Starts the command line: `pnpm ows <command>` or `pnpm cli <command>` in a copy of the repository. */
@@ -12,7 +13,7 @@ async function stdin() {
 }
 
 process.exitCode = await main(process.argv.slice(2), {
-  fetch, stdin,
+  fetch, stdin, ask: nodeIo().ask,
   stdinIsTTY: Boolean(process.stdin.isTTY),
   configDirectory: process.env.XDG_CONFIG_HOME || join(homedir(), ".config"),
   out: (line) => process.stdout.write(`${line}\n`),

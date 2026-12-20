@@ -26,6 +26,7 @@ import {
   resolveStartFeatures,
   rewriteOriginUrl,
   shouldStartCompanions,
+  shouldStartRecorder,
   stripAnsi,
   trustFormatForPlatform,
 } from "./start.mjs";
@@ -50,6 +51,7 @@ test("parseStartArgs parses defaults, flags, port forms, and ignores standalone 
     without: undefined,
     minimal: false,
     noMedia: false,
+    noRecorder: false,
     noCovers: false,
     devArgs: [],
   });
@@ -70,6 +72,7 @@ test("parseStartArgs parses defaults, flags, port forms, and ignores standalone 
     without: undefined,
     minimal: true,
     noMedia: false,
+    noRecorder: false,
     noCovers: false,
     devArgs: [],
   });
@@ -588,6 +591,7 @@ test("shouldStartCompanions, ensureLocalServiceSecrets, resolveStartFeatures, an
 
   // Local secrets persist deterministically across restarts and meet 32-byte minimum.
   const firstSecrets = ensureLocalServiceSecrets(dir);
+  assert.ok(Buffer.byteLength(firstSecrets.recorderSecret) >= 32);
   assert.ok(Buffer.byteLength(firstSecrets.mediaSecret) >= 32);
   assert.ok(Buffer.byteLength(firstSecrets.grantKey) >= 32);
   assert.ok(Buffer.byteLength(firstSecrets.callVoiceSecret) >= 32);
@@ -634,4 +638,19 @@ test("shouldStartCompanions, ensureLocalServiceSecrets, resolveStartFeatures, an
     services: "Chat (built-in) · Meet media & voice (ready)",
   });
   assert.match(bannerWithServices, /Services:\s+Chat \(built-in\) · Meet media & voice \(ready\)/);
+});
+
+test("the recorder follows feature and role selection, respects external settings and can be skipped separately", () => {
+  const enabled = (argv, env = {}, settings = {}, features = ["rtc", "recording"]) =>
+    shouldStartRecorder({ args: parseStartArgs(argv), env, selectedFeatures: new Set(features), settings });
+  assert.equal(enabled([]), true);
+  for (const flag of ["--no-recorder", "--minimal", "--no-media", "--dev"]) assert.equal(enabled([flag]), false);
+  for (const env of [{ WORKSPACE_ROLES: "worker" }, { WORKSPACE_LOCAL_RECORDER: "off" }, { WORKSPACE_LOCAL_COMPANIONS: "off" },
+    { WORKSPACE_RECORDING_URL: "http://external" }, { WORKSPACE_RECORDING_SECRET: "external" }, { WORKSPACE_MODULES: "rtc" }]) {
+    assert.equal(enabled([], env), false);
+  }
+  assert.equal(enabled([], {}, { "recording.recorderUrl": "http://external" }), false);
+  assert.equal(enabled([], {}, {}, ["rtc"]), false);
+  assert.equal(shouldStartCompanions({ args: parseStartArgs(["--no-recorder"]), env: {}, envFile: {}, selectedFeatures: new Set(["rtc"]) }).media, true);
+  assert.match(formatServicesSummary({ recorderReady: true }), /Recorder \(ready\)/);
 });

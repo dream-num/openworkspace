@@ -4,6 +4,7 @@ import { existsSync } from "node:fs";
 import { mkdir, mkdtemp, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { promisify } from "node:util";
+import { installerLanguage, recorderMessages } from "./installer-messages.ts";
 import { buildRecorderTools, codecNotice, downloadVerified, installCodec, recorderRelease, verifyCodec } from "./recorder-build.ts";
 
 const run = promisify(execFile);
@@ -36,6 +37,29 @@ export function recorderDisabled(home: string) {
 
 export function hasRecorderTools(home: string) {
   return existsSync(join(home, recorderRelease + "-" + platform));
+}
+
+type RecorderMode = ReturnType<typeof recorderMode>;
+type RecorderChoice = {
+  home: string;
+  env: Environment;
+  mode: RecorderMode;
+  retry: string;
+  ask?: (question: string) => Promise<string | undefined>;
+  explicit?: boolean;
+};
+
+/** No answer in a batch install leaves the decision to the next person at a terminal. */
+export async function chooseRecorder({ home, env, mode, retry, ask, explicit }: RecorderChoice): Promise<RecorderMode | "skip"> {
+  if (mode !== "local" || explicit || env.WORKSPACE_LOCAL_RECORDER?.trim().toLowerCase() === "on") return mode;
+  if (recorderDisabled(home)) return "off";
+  if (hasRecorderTools(home)) return "local";
+  if (env.CI || env.npm_config_offline === "true" || !ask) return "skip";
+  const language = installerLanguage(env.LC_ALL || env.LC_MESSAGES || env.LANG || Intl.DateTimeFormat().resolvedOptions().locale);
+  const question = recorderMessages[language === "zh-CN" ? language : "en-US"](retry);
+  const answer = await ask(codecNotice + "\n" + question);
+  if (answer === undefined) return "skip";
+  return /^(y|yes|是)$/i.test(answer.trim()) ? "local" : "off";
 }
 
 export function recorderEnabled(env: Environment, settings?: Record<string, unknown>) {
@@ -80,10 +104,11 @@ async function fetchRelease(dir: string, fetcher: typeof fetch) {
 }
 
 /** Publish the pair only after both executables passed verification. Never replace system tools. */
-export async function installRecorderTools(home: string, mode: ReturnType<typeof recorderMode>, fetcher: typeof fetch, log: (message: string) => void, build = false) {
+export async function installRecorderTools(home: string, mode: RecorderMode | "skip", fetcher: typeof fetch, log: (message: string) => void, build = false) {
+  if (mode === "skip" || mode === "external") return;
   await mkdir(home, { recursive: true, mode: 0o700 });
   if (mode === "off") {
-    await writeFile(disabled(home), "", { mode: 0o600 });
+    if (!recorderDisabled(home)) await writeFile(disabled(home), "", { mode: 0o600 });
     return;
   }
   if (mode === "local") {
