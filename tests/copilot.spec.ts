@@ -130,6 +130,29 @@ test("Full Copilot keeps the draft and returns to the original side panel after 
   await expect(composer(page)).toHaveValue(draft);
 });
 
+test("the secretary offers only approved personal model services and clears the key on provider change", async ({ page, request }) => {
+  await setForOrganization(request, "models.policy.memberKeys", ["text", "everyone", "provider:grok", "provider:qwen"]);
+  try {
+    await page.goto("/#/files");
+    const side = await openPanel(page);
+    await side.getByRole("button", { name: "Open full page" }).click();
+    await page.getByRole("button", { name: "Personal settings", exact: true }).click();
+    const settings = page.getByRole("dialog", { name: "Personal settings" });
+    await settings.getByRole("tab", { name: "Model service" }).click();
+    const select = settings.getByLabel("Provider");
+    await expect(select.locator("option")).toHaveCount(2);
+    await select.selectOption("grok");
+    const key = settings.getByLabel("Personal API key", { exact: true });
+    await expect(key).toHaveAttribute("type", "password");
+    await key.fill("synthetic-key");
+    await select.selectOption("qwen");
+    await expect(key).toHaveValue("");
+    await expect(settings.getByRole("button", { name: "Find models" })).toBeDisabled();
+  } finally {
+    await setForOrganization(request, "models.policy.memberKeys", []);
+  }
+});
+
 test("On a phone the navigation opens settings and the return control stays visible", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/#/copilot");

@@ -21,11 +21,12 @@ import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import type { VoiceEnding, VoiceState } from "@open-workspace/core/voice";
 import { COPILOT_VOICE_USE } from "@open-workspace/copilot-contracts";
 import { AgentSettings } from "./Agent";
+import { ModelSettings } from "./ModelSettings";
 import { Profile } from "./Profile";
 import { Skills } from "./Skills";
 import { chooseReading, refreshReading, useReading } from "./speech";
 
-export type PersonalSettingsTab = "agent" | "profile" | "skills" | "voice" | "connected";
+export type PersonalSettingsTab = "agent" | "profile" | "skills" | "voice" | "models" | "connected";
 
 export interface PersonalSettingsModalProps {
   open?: PersonalSettingsTab;
@@ -257,6 +258,7 @@ export function PersonalSettingsModal({ open, onClose, createSkill }: PersonalSe
   ];
 
   const inputAccessItems: NavItem[] = [
+    { id: "models", label: t("copilot.keys.title"), Icon: AgentEntryMark },
     { id: "voice", label: t("copilot.settings.tab.voice"), Icon: Mic },
     { id: "connected", label: t("copilot.settings.tab.connected"), Icon: ShieldCheck },
   ];
@@ -300,6 +302,7 @@ export function PersonalSettingsModal({ open, onClose, createSkill }: PersonalSe
         {tab === "agent" && <AgentSettings/>}
         {tab === "profile" && <div className="cp-settings-pane"><Profile/></div>}
         {tab === "skills" && modelsConfigured && <div className="cp-settings-pane"><Skills create={createSkill}/></div>}
+        {tab === "models" && <ModelSettings/>}
         {tab === "voice" && <VoiceSpeechSettings/>}
         {tab === "connected" && <ConnectedAccessSettings onClose={onClose}/>}
       </div>

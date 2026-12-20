@@ -146,7 +146,6 @@ function useReader() {
     loading: adminMe === undefined && !deployment,
     deployment,
     administers: anyModelsAccess,
-    canManageConnections: hasPriv(adminPrivilegeIds.modelsConnectionsManage),
     canManageBudget: hasPriv(adminPrivilegeIds.modelsBudgetManage),
     canManageFeatures: hasPriv(adminPrivilegeIds.modelsFeaturesManage),
     canManageLearning: hasPriv(adminPrivilegeIds.modelsLearningManage),
@@ -255,8 +254,8 @@ export default function AiModels({ route }: AdminPageProps) {
       <p><a className="ad-button primary" href="#/admin/p/workspace.featureSuites">{t("models.suiteDisabledTab.action")}</a></p>
     </section>}
     {reader.administers && !blockedByNoModel && tab === "roles" && <RolesTab setUp={setUp} onSetUp={openSetUp} canEdit={reader.canManageBudget} canReplay={reader.canManageReleases && aiOperationsEnabled}/>}
-    {reader.administers && tab === "connections" && <ConnectionsTab deployment={reader.deployment || reader.canManageConnections}/>}
-    {reader.administers && tab === "models" && <ModelsTab deployment={reader.deployment || reader.canManageConnections}/>}
+    {reader.administers && tab === "connections" && <ConnectionsTab deployment={reader.deployment}/>}
+    {reader.administers && tab === "models" && <ModelsTab deployment={reader.deployment}/>}
     {reader.administers && tab === "features" && <FeaturesTab setUp={setUp} onSetUp={openSetUp} modelsConfigured={modelsConfigured}/>}
     {reader.administers && tab === "policies" && <PoliciesTab canEdit={reader.canManageBudget}/>}
     {reader.administers && tab === "usage" && <UsageTab/>}
@@ -647,8 +646,8 @@ function ConnectionsTab({ deployment }: { deployment: boolean }) {
   return <section aria-labelledby="md-connections">
     <div className="md-heading">
       <p id="md-connections" className="ad-message">{t("models.connections.lead")}</p>
-      <button type="button" className="ad-button primary md-icon-button" disabled={!deployment} title={deployment ? undefined : t("models.deploymentOnly")}
-        onClick={() => { presets.reload(); setAdding(true); }}><Plus size={16}/>{t("models.connections.add")}</button>
+      {deployment ? <button type="button" className="ad-button primary md-icon-button"
+        onClick={() => { presets.reload(); setAdding(true); }}><Plus size={16}/>{t("models.connections.add")}</button> : <span className="md-hint">{t("models.deploymentOnly")}</span>}
     </div>
     <Failure text={connections.failure || presets.failure || failure}/>
     {connections.answer?.some((connection) => connection.health?.ok) && <div className="md-notice md-offer">
@@ -727,20 +726,23 @@ function AddConnection({ presets, onClose, onDone }: { presets: Preset[]; onClos
         setOwn(presets.find((entry) => entry.id === event.target.value)?.private ?? false);
       }}>{presets.map((each) => <option key={each.id} value={each.id}>{each.name}</option>)}</SelectControl></label>
     {chosen && <p className="md-hint">{chosen.description}</p>}
-    <label className="md-field">{t("models.name")}<input value={name} placeholder={chosen?.name} onChange={(event) => setName(event.target.value)}/></label>
-    <label className="md-field">{t("models.connections.address")}
-      <input type="url" value={address} placeholder={addressHint} required={!chosen?.address} onChange={(event) => setAddress(event.target.value)}/></label>
     <label className="md-field">{t("models.connections.key")}
       <input type="password" value={key} autoComplete="off" required={chosen?.key === "required"} onChange={(event) => setKey(event.target.value)}/></label>
     <p className="md-hint">{t("models.connections.keyHint")}</p>
-    <NetworkRoute preset={chosen} route={route} value={setRoute} own={own} address={address}/>
-    {!chosen?.address && <>
-      <label className="md-field">{t("models.connections.models")}
-        <input value={modelsText} placeholder={t("models.connections.modelsPlaceholder")} onChange={(event) => setModelsText(event.target.value)}/></label>
-      <p className="md-hint">{t("models.connections.modelsHint")}</p>
-    </>}
-    <label className="md-field">{t("models.connections.region")}<input value={region} onChange={(event) => setRegion(event.target.value)}/></label>
-    <label className="md-check"><input type="checkbox" checked={own} onChange={(event) => setOwn(event.target.checked)}/>{t("models.connections.private")}</label>
+    <details key={preset} open={!chosen?.address}>
+      <summary>{t("models.connections.advanced")}</summary>
+      <label className="md-field">{t("models.name")}<input value={name} placeholder={chosen?.name} onChange={(event) => setName(event.target.value)}/></label>
+      <label className="md-field">{t("models.connections.address")}
+        <input type="url" value={address} placeholder={addressHint} required={!chosen?.address} onChange={(event) => setAddress(event.target.value)}/></label>
+      <NetworkRoute preset={chosen} route={route} value={setRoute} own={own} address={address}/>
+      {!chosen?.address && <>
+        <label className="md-field">{t("models.connections.models")}
+          <input value={modelsText} placeholder={t("models.connections.modelsPlaceholder")} onChange={(event) => setModelsText(event.target.value)}/></label>
+        <p className="md-hint">{t("models.connections.modelsHint")}</p>
+      </>}
+      <label className="md-field">{t("models.connections.region")}<input value={region} onChange={(event) => setRegion(event.target.value)}/></label>
+      <label className="md-check"><input type="checkbox" checked={own} onChange={(event) => setOwn(event.target.checked)}/>{t("models.connections.private")}</label>
+    </details>
   </FormDialog>;
 }
 
@@ -1422,6 +1424,7 @@ function UsageTab() {
 
 interface PolicySetting { key: string; value?: unknown; source: string; locked?: { by: string; reason: string }; version: number }
 interface Policy {
+  memberProviders: { id: string; name: string }[];
   settings: PolicySetting[];
   budget: { month: number; spentMicros: number; meters: Record<Meter, number>; limitMicros?: number; personLimitMicros?: number; state: "ok" | "warning" | "reached"; warnPercent: number; interactive: "refuse" | "warn" };
   models: (Ref & { name: string; connectionName: string; private: boolean; enabled: boolean; allowed: boolean })[];
@@ -1429,7 +1432,7 @@ interface Policy {
 }
 /** The policy's settings by the last part of their keys, as models.policy.get lists them. */
 const policy = {
-  allowed: "allowedModels", personal: "personalChoice", privateData: "privateData", limit: "monthlyLimit", quota: "personMonthlyLimit", warn: "warnPercent", interactive: "interactive",
+  keys: "memberKeys", allowed: "allowedModels", personal: "personalChoice", privateData: "privateData", limit: "monthlyLimit", quota: "personMonthlyLimit", warn: "warnPercent", interactive: "interactive",
   ownWork: "ownWorkMonthlyLimit", conversations: "conversationMonthlyLimit", meeting: "meetingLimit", space: "spaceMonthlyLimit", replay: "replay", traceRetention: "retentionDays",
 } as const;
 const monthlyAmounts = [[policy.limit, "models.policies.limit"], [policy.quota, "models.policies.quota"],
@@ -1451,6 +1454,71 @@ const allowanceFields = [
  * company's own servers, and the budgets with what was spent this month. Each part is a setting, changed with
  * Admin's capability for settings against the version the policy was read at; a locked one is shown with the reason.
  */
+function MemberPolicy({ initial, providers, disabled, save }: {
+  initial: string[]; providers: Policy["memberProviders"]; disabled: boolean; save(value: string[]): void;
+}) {
+  const t = useT();
+  const [mode, setMode] = useState(initial[0] ?? "off");
+  const [everyone, setEveryone] = useState(!initial.length || initial.includes("everyone"));
+  const [selected, setSelected] = useState(initial);
+  const [models, setModels] = useState(initial.filter(value => value.startsWith("model:")).map(value => value.slice(6)).join(", "));
+  const checked = (id: string, label: string) => <label className="md-check" key={id}>
+    <input type="checkbox" checked={selected.includes(id)} disabled={disabled}
+      onChange={event => setSelected(event.target.checked ? [...selected, id] : selected.filter(value => value !== id))}/>{label}
+  </label>;
+  const approved = selected.filter(value => value.startsWith("provider:"));
+  const audience = everyone ? ["everyone"] : selected.filter(value => /^(group|department):/.test(value));
+  const sources = mode === "custom" ? selected.filter(value => value.startsWith("source:")) : [];
+  const invalid = mode !== "off" && (!approved.length || !audience.length || (mode === "custom" && !sources.length));
+  const ids = models.split(",").map(id => id.trim()).filter(Boolean).map(id => "model:" + id);
+  return <>
+    <label className="md-field">{t("models.keys.access")}
+      <SelectControl value={mode} disabled={disabled} onChange={event => setMode(event.target.value)}>
+        <option value="off">{t("models.keys.off")}</option>
+        <option value="text">{t("models.keys.text")}</option>
+        <option value="custom">{t("models.keys.custom")}</option>
+        <option value="full">{t("models.keys.full")}</option>
+      </SelectControl>
+    </label>
+    {mode !== "off" && <>
+      <p className="md-hint">{t("models.keys.hint")}</p>
+      {mode === "full" && <p className="md-hint">{t("models.keys.notice")}</p>}
+      <label className="md-field">{t("models.keys.audience")}
+        <SelectControl value={everyone ? "all" : "selected"} disabled={disabled} onChange={event => setEveryone(event.target.value === "all")}>
+          <option value="all">{t("models.keys.everyone")}</option>
+          <option value="selected">{t("models.keys.selected")}</option>
+        </SelectControl>
+      </label>
+      {!everyone && <MemberGroups checked={checked}/>}
+      {mode === "custom" && <div role="group" aria-label={t("models.keys.sources")}>
+        <h3>{t("models.keys.sources")}</h3>
+        {checked("source:drive", t("models.keys.drive"))}
+        {checked("source:calendar", t("models.keys.calendar"))}
+        {checked("source:mail", t("models.keys.mail"))}
+        {checked("source:chat", t("models.keys.chat"))}
+      </div>}
+      <h3>{t("models.keys.providers")}</h3>
+      {providers.map(item => checked("provider:" + item.id, item.name))}
+      <label className="md-field">{t("models.keys.specific")}
+        <input value={models} disabled={disabled} onChange={event => setModels(event.target.value)}/>
+      </label>
+    </>}
+    {(!disabled || initial.length > 0) && (mode !== "off" || initial.length > 0) &&
+      <button className="ad-button primary" disabled={disabled || invalid} onClick={() =>
+        save(mode === "off" ? [] : [mode, ...approved, ...audience, ...sources, ...ids])}>{t("models.save")}</button>}
+  </>;
+}
+
+function MemberGroups({ checked }: { checked(id: string, label: string): ReactNode }) {
+  const t = useT();
+  const groups = useAnswer<{ id: string; name: string; departmentId?: string }[]>("organization.group.list");
+  return <div role="group" aria-label={t("models.keys.scope")}>
+    <p className="md-hint">{t("models.keys.scope")}</p>
+    <Failure text={groups.failure}/>
+    {groups.answer?.map(group => checked(group.departmentId ? "department:" + group.departmentId : "group:" + group.id, group.name))}
+  </div>;
+}
+
 function PoliciesTab({ canEdit }: { canEdit: boolean }) {
   const t = useT();
   const locale = useLocale();
@@ -1522,6 +1590,14 @@ function PoliciesTab({ canEdit }: { canEdit: boolean }) {
         onChange={(event) => void save([{ key: policy.personal, value: event.target.checked }])}/>{t("models.policies.personal")}</label>
       <p className="md-hint">{t("models.policies.personalLead")}</p>
       <Lock name={policy.personal}/>
+    </div>
+    <div className="ad-section">
+      <h2>{t("models.keys.title")}</h2>
+      <MemberPolicy key={setting(policy.keys)?.version} initial={(setting(policy.keys)?.value as string[]) ?? []}
+        providers={read.answer.memberProviders} disabled={!canEdit || busy || Boolean(locked(policy.keys))}
+        save={value => void save([{ key: policy.keys, value }])}/>
+      {limited && <p className="md-hint">{t("models.keys.limited")}</p>}
+      <Lock name={policy.keys}/>
     </div>
 
     <div className="ad-section">
