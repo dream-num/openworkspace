@@ -282,6 +282,9 @@ export interface FilesRepository {
   /** A file's content, when the file is the organization's. */
   content(workspace: string, id: string): Promise<StoredContent | undefined>;
   putContent(workspace: string, id: string, content: StoredContent): Promise<void>;
+  /** An approved or submitted upload holds its own bytes until the file is removed. */
+  retainUpload(workspace: string, id: string, hash: string): Promise<boolean>;
+  retainedUpload(workspace: string, id: string, hash: string): Promise<string | undefined>;
   /**
    * Which of these keys of the store of bytes a file's content or one of its parts names, in any organization: the
    * cleanup removes the others (DRV-09). A key without a dot is a file's id, which content stored before N1 names by
