@@ -2,9 +2,11 @@ import { readFile } from "node:fs/promises";
 import { readZipArchive } from "../platform/server-core/src/data-export.ts";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import type { ApprovalStarterTemplate } from "../platform/core/src/approvals.ts";
+import { routes } from "../platform/core/src/api.ts";
+import { makeMinimalPdf } from "./support/pdf";
 import { accountRoutes } from "../platform/core/src/accounts.ts";
 import { CORE, freshServer, makeAdministrator, skipStarterPack } from "./support/first-run";
-import { captureApproval, expectBeside } from "./support/approval-layout";
+import { captureApproval, expectBeside, expectReview } from "./support/approval-layout";
 
 async function postCap<T = unknown>(page: Page, origin: string, id: string, input: object = {}): Promise<T> {
   const res = await page.request.post(`${origin}/workspace-api/capabilities/${id}`, {
@@ -30,7 +32,7 @@ async function joinMember(browser: Parameters<Parameters<typeof test>[1]>[0]["br
 
 test("Approvals Hub E2E: publish Discover starter template, live pre-submit route preview, return & resubmit, approve, and zh-CN parity", async ({ browser, page }) => {
   test.setTimeout(180_000);
-  const server = await freshServer(`${CORE},files,drive,office,automation,notifications,approvals`, "embedded");
+  const server = await freshServer(`${CORE},files,drive,office,exchange,automation,notifications,approvals`, "embedded");
   const extraContexts: Awaited<ReturnType<typeof browser.newContext>>[] = [];
   try {
     // 1. Admin Ada sets up workspace and invites Grace (requester) and Linus (manager)
@@ -233,6 +235,10 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     await expect(linked).toContainText("300");
     await captureApproval(linus.page, "approval-linked-desktop", linked);
     await linked.getByRole("button", { name: "Close" }).click();
+    // A later edit must change neither the approved evidence nor its portable ZIP entry.
+    await postCap(grace.page, server.origin, "office.sheet.write", {
+      id: attachments[1], cell: "AA65", rows: [["After submission"]],
+    });
     const archive = linus.page.waitForEvent("download");
     await pane.getByRole("button", { name: "Download ZIP (2)" }).click();
     const download = await archive;
@@ -242,6 +248,10 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     expect(entries.size).toBe(2);
     expect(entries.get("1 - Visit itinerary.univer.json")?.toString()).toContain("Customer visit itinerary");
     expect(entries.get("2 - Visit expenses.univer.json")?.toString()).toContain("Final reconciliation");
+    expect(entries.get("2 - Visit expenses.univer.json")?.toString()).not.toContain("After submission");
+    await postCap(grace.page, server.origin, "office.sheet.write", {
+      id: attachments[1], cell: "AA65", rows: [["Final reconciliation"]],
+    });
     await linus.page.evaluate(() => window.scrollTo(0, 0));
     await linus.page.setViewportSize({ width: 375, height: 812 });
     await expect(queue).toBeHidden();
@@ -308,6 +318,9 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     await postCap(grace.page, server.origin, "office.sheet.write", {
       id: report, cell: "A1", rows: [["Expense", "Budget", "Actual"], ["Airfare", 4200, 3800], ["Lodging", 300, 280], ["Total", 4500, 4080]],
     });
+    await postCap(grace.page, server.origin, "office.sheet.write", {
+      id: report, sheet: "Receipts", cell: "A1", rows: [["Reference", "Amount"], ["Train", 140], ["Taxi", 60]],
+    });
     await grace.page.goto(server.origin + "/#/files");
     await grace.page.getByRole("button", { name: "Actions for Travel budget" }).click();
     await grace.page.getByRole("menuitem", { name: "Request approval" }).click();
@@ -330,12 +343,18 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     await draft.getByRole("button", { name: "Send request" }).click();
     await expect(draft).toBeHidden();
 
+    await postCap(grace.page, server.origin, "office.doc.write", { id: attachments[0], text: "Replacement itinerary" });
     await linus.page.goto(server.origin + "/#/shared");
     await linus.page.getByRole("button", { name: "Actions for Travel budget" }).click();
     await linus.page.getByRole("menuitem", { name: "Version history & approvals" }).click();
+    async function verifyViewer(surface: Locator, id: string, marker: string) {
+      const docVersion = await expectReview(surface);
+      const result = await postCap<{ snapshot: unknown }>(linus.page, server.origin, "office.version.snapshot", { id, docVersion });
+      expect(JSON.stringify(result.snapshot)).toContain(marker);
+    }
     const review = linus.page.locator(".dr-review");
     const comment = review.getByLabel("Approval comment");
-    await expect(review.getByRole("cell", { name: "4080" })).toBeVisible();
+    await verifyViewer(review, report, "4080");
     const source = review.locator(".dr-review-source");
     const groups = review.locator(".am-group");
     await expect(source).toContainText("Main file");
@@ -343,37 +362,36 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     await expect(review.locator(".am-preview")).toHaveCount(4);
     await expectBeside(groups.first(), groups.last());
     await comment.fill("Checked the itinerary and receipts");
+    await expect(review.getByText("Receipts", { exact: true }).first()).toBeVisible();
     await captureApproval(linus.page, "drive-combined-desktop", review);
+    const receipts = review.getByText("Receipts", { exact: true }).first();
+    const previousColor = await receipts.evaluate(node => getComputedStyle(node).color);
+    await receipts.click();
+    await expect.poll(() => receipts.evaluate(node => getComputedStyle(node).color)).not.toBe(previousColor);
+    await verifyViewer(review, report, "Reference");
+    await captureApproval(linus.page, "drive-tabs-desktop", review);
     await review.locator(".am-materials").getByRole("button", { name: "Visit itinerary" }).click();
-    await expect(review.getByText(/Product workshop/)).toBeVisible();
+    await verifyViewer(review, attachments[0], "Product workshop");
     await expect(source).toContainText("Visit itinerary");
     await expect(review.locator(".am-materials").getByRole("button", { name: "Visit itinerary" })).toHaveAttribute("aria-current", "true");
     await captureApproval(linus.page, "drive-attachment-desktop", review);
     await review.getByRole("button", { name: "Next file" }).click();
     await expect(source).toContainText("Visit expenses");
-    await review.getByRole("button", { name: "Zoom in" }).click();
-    await expect(review.getByRole("button", { name: "Reset zoom" })).toHaveText("125%");
-    await review.getByRole("button", { name: "Reset zoom" }).click();
+    await expectReview(review);
     await review.getByRole("button", { name: "Full screen" }).click();
     const expanded = linus.page.locator(".dr-review-expanded");
-    await expect(expanded.getByRole("cell", { name: "Flight", exact: true })).toBeVisible();
-    await expanded.getByRole("button", { name: "Next rows" }).click();
-    await expanded.getByRole("button", { name: "Next columns" }).click();
-    await expect(expanded.getByRole("cell", { name: "Final reconciliation" })).toBeVisible();
+    await verifyViewer(expanded, attachments[1], "Final reconciliation");
     await captureApproval(linus.page, "drive-full-desktop", expanded);
     await expanded.getByRole("button", { name: "Back to approval" }).click();
     await review.getByRole("button", { name: "Back to main file" }).click();
-    await expect(review.getByRole("cell", { name: "4080" })).toBeVisible();
+    await verifyViewer(review, report, "4080");
     await linus.page.setViewportSize({ width: 375, height: 812 });
     await review.getByRole("button", { name: "Approvals & version history" }).click();
     await review.locator(".am-materials").getByRole("button", { name: "Visit itinerary" }).click();
-    await expect(expanded).toContainText("Product workshop");
+    await verifyViewer(expanded, attachments[0], "Product workshop");
     await captureApproval(linus.page, "drive-attachment-phone", expanded);
     await expanded.getByRole("button", { name: "Next file" }).click();
-    await expect(expanded.getByRole("cell", { name: "Flight", exact: true })).toBeVisible();
-    await expanded.getByRole("button", { name: "Next rows" }).click();
-    await expanded.getByRole("button", { name: "Next columns" }).click();
-    await expect(expanded.getByRole("cell", { name: "Final reconciliation" })).toBeVisible();
+    await verifyViewer(expanded, attachments[1], "Final reconciliation");
     await captureApproval(linus.page, "drive-full-phone", expanded);
     await expanded.getByRole("button", { name: "Back to approval" }).click();
     await expect(comment).toHaveValue("Checked the itinerary and receipts");
@@ -444,7 +462,7 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
       await linus.page.setViewportSize({ width, height });
       await captureApproval(linus.page, "approval-release-" + layout, pane);
       await documentButton.click();
-      await expect(expanded).toContainText("验证所有帮助链接与截图");
+      await verifyViewer(expanded, checklist, "验证所有帮助链接与截图");
       await captureApproval(linus.page, "approval-document-" + layout, expanded);
       await expanded.getByRole("button", { name: "返回审批" }).click();
     }
@@ -481,7 +499,7 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     await page.getByRole("link", { name: "打开审批中心" }).click();
     await page.getByRole("button", { name: "发起审批" }).first().click();
     const dialog = page.getByRole("dialog");
-    await dialog.getByRole("combobox", { name: "审批模板" }).selectOption(template.id);
+    await dialog.locator(".ap-choice").filter({ hasText: "请假申请" }).click();
     await expect(dialog.getByLabel(/请假类型/)).toHaveValue("Annual");
     await expect(dialog.getByLabel(/请假类型/).locator("option:checked")).toHaveText("年假");
     await expect(dialog).toContainText("直属主管审批");
@@ -516,7 +534,18 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     const bar = page.locator(".ph-bar");
     await expect.poll(async () => (await nav.boundingBox())!.y).toBeGreaterThanOrEqual((await bar.boundingBox())!.height - 1);
     await captureApproval(page, "approval-designer-desktop", designer);
+    const simulator = designer.locator(".ap-simulation");
+    await simulator.locator("summary").click();
+    await simulator.getByLabel("总天数").fill("5");
+    await expect(simulator.locator("li")).toHaveCount(1);
+    await simulator.getByLabel("总天数").fill("6");
+    await expect(simulator.locator("li")).toHaveCount(2);
+    await expect(simulator).toContainText("部门负责人");
+    await simulator.evaluate(element => element.scrollIntoView({ block: "center" }));
+    await captureApproval(page, "route-test-desktop", designer);
     await page.setViewportSize({ width: 375, height: 812 });
+    await simulator.evaluate(element => element.scrollIntoView({ block: "center" }));
+    await captureApproval(page, "route-test-phone", designer);
     await designer.getByRole("button", { name: "基本信息", exact: true }).click();
     await expect(designer.locator('[data-section="basics"]')).toBeFocused();
     await expect.poll(async () => (await nav.boundingBox())!.y).toBeGreaterThanOrEqual((await bar.boundingBox())!.height - 1);
@@ -611,6 +640,17 @@ test("Quick templates, formatted proposals, staged department review and approve
     const designer = page.locator(".ap-designer");
     await expect(designer.getByRole("button", { name: "Advanced setup" })).toBeVisible();
     await both(page, "quick-setup", designer);
+    await designer.getByLabel("Who reviews this request?").selectOption("sequence");
+    await expect(designer.locator(".ap-route-step")).toHaveCount(2);
+    for (const [layout, width, height] of [["desktop", 1440, 900], ["phone", 390, 844]] as const) {
+      await page.setViewportSize({ width, height });
+      const chain = designer.locator('[data-section="chain"]');
+      await chain.evaluate(node => node.scrollIntoView({ block: "center" }));
+      await expect(chain.locator(".ap-route-step").last()).toBeInViewport();
+      await captureApproval(page, "quick-sequence-" + layout, designer);
+    }
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await designer.getByLabel("Who reviews this request?").selectOption("manager");
     await designer.getByRole("button", { name: "Advanced setup" }).click();
     await designer.getByRole("button", { name: "Quick setup" }).click();
     await designer.getByRole("button", { name: "Cancel", exact: true }).click();
@@ -638,13 +678,46 @@ test("Quick templates, formatted proposals, staged department review and approve
       await departments.evaluate(element => element.scrollIntoView({ block: "center" }));
       await captureApproval(page, "department-setup-" + layout, departments);
     }
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const versions = designer.getByRole("button", { name: "Versions", exact: true });
+    await versions.click();
+    const comparison = designer.locator('[data-section="versions"]');
+    await expect(comparison).toContainText("No changes");
+    await designer.getByLabel("Template name", { exact: true }).fill("Updated policy review");
+    await versions.click();
+    await expect(comparison.getByRole("listitem")).toHaveText("Template name");
+    for (const [layout, width, height] of [["desktop", 1440, 900], ["phone", 390, 844]] as const) {
+      await page.setViewportSize({ width, height });
+      await versions.click();
+      await expect(comparison).toBeInViewport();
+      await captureApproval(page, "version-compare-" + layout, comparison);
+    }
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await designer.getByLabel("Template name", { exact: true }).fill("Policy review");
+    await designer.getByRole("button", { name: "Cancel", exact: true }).click();
+    await page.locator(".ap-card").filter({ hasText: "Policy review" }).getByRole("button", { name: "Duplicate" }).click();
+    await expect(designer.getByLabel("Template name", { exact: true })).toHaveValue("Copy of Policy review");
+    await expect(versions).toHaveCount(0);
+    await expect(designer.locator(".ap-route-step")).toHaveCount(3);
+    await designer.getByRole("button", { name: "Cancel", exact: true }).click();
     await author.page.goto(server.origin + "/#/approvals");
     await author.page.getByRole("button", { name: "New request" }).first().click();
     const form = author.page.getByRole("dialog", { name: "New approval request" });
-    await form.getByLabel("Approval template").selectOption(policy.id);
+    await form.getByRole("button", { name: "Add Policy review to favorites" }).click();
+    await both(author.page, "template-picker", form);
+    await form.locator(".ap-choice").filter({ hasText: "Policy review" }).click();
     await form.getByLabel("Request title").fill("Customer support coverage");
     const editor = form.getByRole("textbox", { name: "Proposal" });
     await editor.fill("Weekend coverage");
+    await form.getByLabel("Approval template").selectOption({ label: "Time off" });
+    await expect(form.getByLabel("Request title")).toHaveValue("");
+    await form.getByRole("button", { name: "Browse templates" }).click();
+    await expect(form).toContainText("Continue a draft");
+    await form.locator(".ap-choice").filter({ hasText: "Policy review" }).click();
+    await expect(editor).toContainText("Weekend coverage");
+    await expect(form.getByLabel("Request title")).toHaveValue("Customer support coverage");
+    await both(author.page, "draft-restored", form);
+    await editor.click();
     await editor.press("ControlOrMeta+A");
     await form.getByRole("button", { name: "Bold", exact: true }).click();
     await editor.press("ArrowRight");
@@ -676,7 +749,7 @@ test("Quick templates, formatted proposals, staged department review and approve
     await both(legal.page, "upcoming", legal.page.locator(".ap-progress").first());
     await legal.page.getByRole("button", { name: "New request" }).first().click();
     const leave = legal.page.getByRole("dialog", { name: "New approval request" });
-    await leave.getByLabel("Approval template").selectOption({ label: "Time off" });
+    await leave.locator(".ap-choice").filter({ hasText: "Time off" }).click();
     const today = new Date().toISOString().slice(0, 10);
     const end = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
     await leave.getByLabel("Start date").fill(today);
@@ -728,7 +801,8 @@ test("Quick templates, formatted proposals, staged department review and approve
 
     // Exercise a memo that exceeds both viewports and edit its final paragraph in expanded mode.
     await author.page.getByRole("button", { name: "New request" }).first().click();
-    await form.getByLabel("Approval template").selectOption(policy.id);
+    await form.locator(".ap-choice").filter({ hasText: "Policy review" }).click();
+    await expect(form.getByLabel("Request title")).toHaveValue("");
     await form.getByLabel("Request title").fill("Weekend coverage implementation plan");
     const notes = [
       "Pilot scope and responsibilities",
@@ -757,8 +831,166 @@ test("Quick templates, formatted proposals, staged department review and approve
     await form.getByRole("button", { name: "Submit request" }).click();
     await expect(form).toBeHidden();
     await expect(author.page.locator(".ap-reading-pane .ow-prose")).toContainText("Final review on Monday.");
+    await both(author.page, "long-reading", author.page.locator(".ap-reading-pane"));
+    await postCap(author.page, server.origin, "approvals.request.create", {
+      templateId: policy.id, title: "Service coverage handover", formValues: { reason: "Approve the handover plan." },
+    });
+    await manager.page.goto(server.origin + "/#/approvals");
+    await manager.page.getByText("Summary for this list").click();
+    await both(manager.page, "inbox-summary", manager.page.locator(".ap-bulk"));
+    await manager.page.getByRole("button", { name: "Select requests" }).click();
+    await manager.page.getByRole("checkbox", { name: "Service coverage handover" }).check();
+    await manager.page.getByRole("checkbox", { name: "Weekend coverage implementation plan" }).check();
+    await manager.page.getByRole("button", { name: "Approve selected (2)" }).click();
+    const confirm = manager.page.locator(".ow-confirm-action");
+    await both(manager.page, "multi-approve", confirm);
+    await confirm.getByRole("button", { name: "Confirm approval" }).click();
+    await expect(manager.page.getByText("Approved 2 requests.")).toBeVisible();
   } finally {
     for (const context of contexts) await context.close();
+    await server.stop();
+  }
+});
+
+test("Review layouts fit submitted material before revealing it and preserve native controls", async ({ browser, page }) => {
+  test.setTimeout(180_000);
+  const server = await freshServer(`${CORE},files,drive,office,exchange,automation,notifications,approvals`, "embedded");
+  const { origin } = server;
+  let member: Awaited<ReturnType<typeof joinMember>> | undefined;
+  try {
+    await page.goto(server.link);
+    await makeAdministrator(page);
+    await skipStarterPack(page);
+    await page.getByRole("button", { name: "Open the workspace" }).click();
+    const invite = await postCap<{ link: string }>(page, origin, "organization.invitation.create", {
+      email: "editor@example.com", role: "member", link: true,
+    });
+    member = await joinMember(browser, origin, invite.link, "Jordan Lee");
+    const reviewer = member.page;
+    const create = (input: object) => postCap<{ id: string }>(page, origin, "office.document.create", input);
+    const brief = await create({
+      kind: "doc", name: "Launch brief",
+      text: [
+        "# Launch brief", "Decision requested", "Approve the limited release of the partner portal to the pilot group on Monday.",
+        "# What changes", "Customers will be able to track project milestones, review signed proposals and contact the delivery team in one place.",
+        "# Readiness", "Support and Operations have reviewed the handover plan. They will meet at the end of the first two days to resolve open issues.",
+        ...Array.from({ length: 42 }, (_, i) => `Checkpoint ${i + 1}   Review feedback with the regional owners and document the next steps before expanding the pilot.`),
+      ].join("\n"),
+    });
+    const slides = await create({ kind: "slide", name: "Release plan", slides: [
+      { title: "Partner portal", body: "Pilot launch   /   Monday\nOperations and Support" },
+      { title: "Decision points", body: "Confirm the pilot group\nReview customer feedback\nSign off on the rollout" },
+    ] });
+    const board = await create({ kind: "board", name: "Service map" });
+    await postCap(page, origin, "office.board.add", { id: board.id, items: [
+      { type: "sticky", key: "pilot", color: "blue", text: "Pilot group", left: 1600, top: 1200 },
+      { type: "sticky", key: "feedback", color: "orange", text: "Collect feedback", left: 1880, top: 1200 },
+      { type: "sticky", key: "release", color: "green", text: "Roll out", left: 2160, top: 1200 },
+      { type: "connector", from: "pilot", to: "feedback" }, { type: "connector", from: "feedback", to: "release" },
+    ] });
+    const table = await create({ kind: "base", name: "Pilot participants" });
+    await postCap(page, origin, "office.base.write", { id: table.id, records: [{ values: { Name: "North division" } }, { values: { Name: "West division" } }] });
+    const bytes = makeMinimalPdf(["Partner portal   /   Pilot acceptance checklist", "Sign-off and delivery"]);
+    const upload = await page.request.post(origin + "/workspace-api/files", {
+      headers: { origin }, data: { kind: "upload", name: "Acceptance.pdf", mediaType: "application/pdf", size: bytes.length, parentId: null },
+    });
+    expect(upload.status(), await upload.text()).toBe(201);
+    const pdf = await upload.json();
+    const put = async (data: Buffer) => {
+      const saved = await page.request.put(origin + routes.fileBytes(pdf.id), { headers: { origin, "content-type": "application/octet-stream" }, data });
+      expect(saved.ok(), await saved.text()).toBe(true);
+    };
+    await put(bytes);
+    const files = [brief, slides, board, table, pdf];
+    for (const { id } of files) {
+      await postCap(page, origin, "drive.access.grant", { id, subject: { kind: "user", id: member.id }, role: "viewer" });
+    }
+    const template = await postCap<{ id: string }>(page, origin, "approvals.template.create", {
+      slug: "launch", name: "Launch review", category: "operations", publish: true,
+      formSchema: { fields: [{ id: "scope", label: "Scope", type: "short_text", required: true }] },
+      chainSpec: { nodes: [{ id: "lead", kind: "step", mode: "any_one", label: "Project lead", target: { kind: "users", userIds: [member.id] } }] },
+    });
+    const request = await postCap<{ id: string }>(page, origin, "approvals.request.create", {
+      templateId: template.id, title: "Partner portal pilot", formValues: { scope: "Pilot group" },
+      attachments: files.map(({ id }) => ({ fileId: id })),
+    });
+    await put(makeMinimalPdf(["This replacement must not appear in the submitted version."]));
+    await reviewer.setViewportSize({ width: 1440, height: 900 });
+    await reviewer.goto(origin + "/#/approvals/" + request.id);
+    // Sample every frame so that a passing final screenshot cannot hide an exposed, unfitted canvas.
+    const renderingErrors: string[] = [];
+    reviewer.on("pageerror", error => renderingErrors.push(error.message));
+    const flash = await reviewer.evaluateHandle(() => {
+      const issues = new Set<string>();
+      function sample() {
+        const host = document.querySelector<HTMLElement>(".dr-review-expanded .dv-office-host");
+        if (host && host.clientWidth > 0 && getComputedStyle(host).visibility === "visible" && Number(getComputedStyle(host).opacity) > 0) {
+          if (host.dataset.state === "loading") issues.add("Visible before fit");
+          if (host.querySelector('[data-u-comp="workbench-skeleton-toolbar"]')) issues.add("Visible placeholder");
+        }
+        requestAnimationFrame(sample);
+      }
+      sample();
+      return issues;
+    });
+    await reviewer.getByRole("button", { name: "Launch brief", exact: true }).click();
+    const viewer = reviewer.locator(".dr-review-expanded");
+    const tabs = viewer.locator(".dr-review-files");
+    const host = viewer.locator(".dv-office-host");
+    const select = async (name: string) => {
+      await tabs.getByRole("button", { name }).click();
+      await expectReview(viewer);
+      await expect(host).toHaveCSS("visibility", "visible");
+    };
+    for (const [layout, width, height] of [["desktop", 1440, 900], ["phone", 390, 844]] as const) {
+      await reviewer.setViewportSize({ width, height });
+      await select("Launch brief");
+      await captureApproval(reviewer, "fit-doc-" + layout, viewer);
+      const documentPage = host.locator("canvas:visible").first();
+      const start = await documentPage.screenshot();
+      await documentPage.hover();
+      await reviewer.mouse.wheel(0, 980);
+      await expect.poll(async () => (await documentPage.screenshot()).equals(start)).toBe(false);
+      await captureApproval(reviewer, "scroll-doc-" + layout, viewer);
+      await select("Release plan");
+      const next = viewer.getByRole("button", { name: "Next slide" });
+      await expect(next).toBeEnabled();
+      await expect(host.locator("[data-slide-ruler-axis]")).toHaveCount(0);
+      await expect(host.locator("[data-slide-canvas-host] canvas").first()).toBeVisible();
+      await next.click();
+      await expect(viewer.getByText("Slide 2 of 2")).toBeVisible();
+      await expect(next).toBeDisabled();
+      await captureApproval(reviewer, "fit-slides-" + layout, viewer);
+      if (layout === "phone") {
+        await reviewer.setViewportSize({ width: height, height: width });
+        await host.press("ArrowLeft");
+        await expect(viewer.getByText("Slide 1 of 2")).toBeVisible();
+        await captureApproval(reviewer, "fit-slides-landscape", viewer);
+        await reviewer.setViewportSize({ width, height });
+      }
+      await select("Service map");
+      await viewer.getByRole("button", { name: "Fit to content" }).click();
+      await captureApproval(reviewer, "fit-board-" + layout, viewer);
+      await select("Pilot participants");
+      await expect(viewer.locator(".dr-review-navigation")).toHaveCount(0);
+      await captureApproval(reviewer, "fit-base-" + layout, viewer);
+      const original = reviewer.waitForResponse(response => {
+        const url = new URL(response.url());
+        return url.pathname === routes.fileContent(pdf.id) && url.searchParams.get("docVersion") === "1";
+      });
+      await select("Acceptance.pdf");
+      expect(await (await original).body()).toEqual(bytes);
+      const pages = host.locator("[data-pdf-scroll-container]");
+      await expect(pages).toBeVisible();
+      await expect.poll(() => pages.evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
+      await captureApproval(reviewer, "fit-pdf-" + layout, viewer);
+      await pages.evaluate(node => { node.scrollTop = node.scrollHeight; });
+      await expect.poll(() => pages.evaluate(node => node.scrollTop)).toBeGreaterThan(0);
+    }
+    expect(await flash.evaluate(issues => Array.from(issues))).toEqual([]);
+    expect(renderingErrors).toEqual([]);
+  } finally {
+    await member?.ctx.close();
     await server.stop();
   }
 });

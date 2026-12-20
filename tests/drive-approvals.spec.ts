@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { api, call, closeAccounts, make, prepareAccounts, remove, sessionUserId, visit } from "./support/accounts";
-import { captureApproval, expectBeside } from "./support/approval-layout";
+import { captureApproval, expectBeside, expectReview } from "./support/approval-layout";
 
 /*
  * BP55 Step 1 — Drive File Approvals end-to-end acceptance scenarios (Part B.1, Part F):
@@ -51,6 +51,12 @@ test("BP55-AT-01: sequential Sheet approval, reset on edit, auto-lock, audited u
     expect(requestWidth).toBeGreaterThanOrEqual(560);
     expect(requestWidth).toBeLessThanOrEqual(640);
     await captureApproval(hedy, "drive-request-desktop", modal.locator("form"));
+    await modal.getByRole("button", { name: "Preview", exact: true }).click();
+    const beforeSend = hedy.locator(".dr-review-expanded");
+    await expect(beforeSend.locator(".dv-office-host")).toHaveAttribute("data-state", "ready", { timeout: 20000 });
+    await captureApproval(hedy, "before-send-desktop", beforeSend);
+    await beforeSend.getByRole("button", { name: "Back to approval" }).click();
+    await expect(modal.getByLabel("Message for approvers")).toHaveText("Please approve Q4 budget in order");
     await modal.getByRole("button", { name: "Send request" }).click();
     await expect(modal).toBeHidden();
     await expect(hedy.getByText("Approval request sent.")).toBeVisible();
@@ -77,8 +83,10 @@ test("BP55-AT-01: sequential Sheet approval, reset on edit, auto-lock, audited u
     const info = adaDialog.locator("#dr-review-info");
     const reviews = adaDialog.locator("#dr-review-approvals");
     await expectBeside(info, reviews);
-    await expect(info.getByRole("cell", { name: "Cloud", exact: true })).toBeVisible();
-    await expect(info.getByRole("cell", { name: "500", exact: true })).toBeVisible();
+    await expectReview(info, 1);
+    const original = await call<{ snapshot: unknown }>(ada, "office.version.snapshot", { id: sheetId, docVersion: 1 });
+    expect(JSON.stringify(original.snapshot)).toContain("Cloud");
+    expect(JSON.stringify(original.snapshot)).toContain("500");
     const snapshot = reviews.getByRole("link", { name: "Version 1", exact: true });
     await expect(snapshot).toHaveAttribute("href", /viewSnapshot=1&docVersion=1&revision=/);
     await expect(snapshot).toHaveAttribute("target", "_blank");
@@ -94,7 +102,7 @@ test("BP55-AT-01: sequential Sheet approval, reset on edit, auto-lock, audited u
     await adaDialog.getByRole("button", { name: "File information" }).click();
     await expect(info).toBeVisible();
     await expect(reviews).toBeHidden();
-    await expect(info.getByRole("cell", { name: "Cloud", exact: true })).toBeVisible();
+    await expectReview(info, 1);
     await captureApproval(ada, "drive-info-phone", info);
     await approvalTab.click();
     await expect(comment).toHaveValue("First pass looks good");
@@ -114,7 +122,10 @@ test("BP55-AT-01: sequential Sheet approval, reset on edit, auto-lock, audited u
     const hedyResetDialog = hedy.getByRole("dialog");
     await expect(hedyResetDialog.getByText(/Reset 1 time\(s\) after edits — now reviewing version 2/)).toBeVisible();
     await expect(hedyResetDialog.locator(".dr-approval-decision-pending")).toHaveCount(2);
-    await expect(hedyResetDialog.getByRole("cell", { name: "650", exact: true })).toBeVisible();
+    await expectReview(hedyResetDialog, 2);
+    const updated = await call<{ snapshot: unknown }>(hedy, "office.version.snapshot", { id: sheetId, docVersion: 2 });
+    expect(JSON.stringify(updated.snapshot)).toContain("650");
+    await captureApproval(hedy, "drive-reset-desktop", hedyResetDialog);
     await hedyResetDialog.getByRole("button", { name: "Close" }).click();
 
     // Step 5: Ada re-approves Version 2, then Grace approves Version 2 -> completes & locks automatically!
@@ -226,6 +237,16 @@ test("Drive checks access before sending and the inbox cannot approve an unseen 
     const item = reviewer.getByRole("article").filter({ hasText: name });
     await expect(item).toContainText("Version 1");
     await expect(item.getByRole("link", { name: "Review request" })).toHaveAttribute("href", /^\/#\/requests\//);
+    await item.getByRole("link", { name: "Review request" }).click();
+    const inbox = reviewer.locator(".dr-review");
+    await expectReview(inbox, 1);
+    await captureApproval(reviewer, "inbox-drive-desktop", inbox);
+    await reviewer.setViewportSize({ width: 390, height: 844 });
+    await inbox.getByRole("button", { name: "File information" }).click();
+    await expectReview(inbox, 1);
+    await captureApproval(reviewer, "inbox-drive-phone", inbox);
+    await inbox.getByRole("button", { name: "Close", exact: true }).click();
+    await reviewer.setViewportSize({ width: 1440, height: 900 });
     await revise(1900);
     await item.getByRole("button", { name: "Approve", exact: true }).click();
     await reviewer.getByRole("button", { name: "Confirm approval" }).click();
