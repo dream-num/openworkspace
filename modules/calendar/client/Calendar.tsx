@@ -1,6 +1,7 @@
 import { directoryEntries, searchPeople } from "@open-workspace/client-core/people/directory";
 import { PeoplePicker } from "@open-workspace/client-core/people/PeoplePicker";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from "react";
 import { appById, type AppPageProps, type ScheduleSurfaceProps } from "@open-workspace/client-core/apps";
 import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
@@ -18,7 +19,7 @@ import { useLiveEvents } from "@open-workspace/client-core/live";
 import { deviceTimeZone, useLocalizationPreferences } from "@open-workspace/client-core/localization";
 import {
   ArrowLeft, CalendarDays, CircleCheck, Search, Settings, Building, ChartColumn, Check, ChevronDown, ChevronLeft, ChevronRight, Compass,
-  EllipsisVertical, House, Menu, Plus, Users, Video, X,
+  EllipsisVertical, ExternalLink, House, Menu, Plus, Users, Video, X,
 } from "@open-workspace/client-core/ui/icons";
 import type { Instant, PlainDate, WeekDay } from "@open-workspace/core/localization";
 import { knowledgeCapabilities, type KnowledgePassage } from "@open-workspace/core/knowledge";
@@ -90,9 +91,10 @@ type Dialog =
   | { kind: "appointments"; create?: true; date?: PlainDate }
   | { kind: "todo"; todo?: Todo; draft?: TodoDraft };
 
-type GhostSelection =
+type GhostSelection = { title?: string } & (
   | { kind: "timed"; day: PlainDate; startMin: number; endMin: number }
-  | { kind: "days"; start: PlainDate; end: PlainDate };
+  | { kind: "days"; start: PlainDate; end: PlainDate }
+);
 
 interface Other { id: string; name: string; answer?: BusyAnswer }
 
@@ -192,6 +194,7 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
   // A standalone reminder has no project. Never fall back to the personal calendar for a missing project.
   const destination = request?.kind === "create" && !scope ? calendars.find(entry => entry.primary && entry.owner.id === me) : projectCalendar;
   const target = inline?.writable !== false && (destination?.access === "write" || destination?.access === "manage") ? destination.id : undefined;
+  const canCreate = !inline || !!target;
   const [calendarsReady, setCalendarsReady] = useState(false);
   const [unchecked, setUnchecked] = useState<Set<string>>(() => new Set(JSON.parse(localStorage.getItem(hiddenKey(me)) ?? "[]") as string[]));
   const [occurrences, setOccurrences] = useState<Occurrence[]>([]);
@@ -674,6 +677,7 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
       <button type="button" onClick={() => setDialog({ kind: "mailEvents" })}>{t("calendar.mail.title")}</button>
       <button type="button" onClick={() => setDialog({ kind: "externalCalendars" })}>{t("calendar.coex.title")}</button>
     </Popover></>}
+    {calendarsReady && !canCreate && <span>{t("workspace.viewOnly")}</span>}
     {inline && <label className="cal-overlay-toggle" title={t("calendar.project.personalHint")}>
       <Checkbox checked={overlay} onChange={() => setOverlay(!overlay)}/>{t("calendar.project.personal")}
     </label>}
@@ -708,7 +712,10 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
       </div>}
     </div>
     {inline ? <a className="cal-text-button" href={routeOf(place) + "?projectCalendar=" + encodeURIComponent(scope)}
-      onClick={() => history.replaceState({ ...history.state, inlineSchedule: { scope, ...place, scroll: gridScroll.current } }, "")}>{t("calendar.project.open")}</a> : switcher}
+      onClick={() => history.replaceState({ ...history.state, inlineSchedule: { scope, ...place, scroll: gridScroll.current } }, "")}
+      target="_blank" rel="noopener noreferrer" aria-label={t("calendar.project.openTab")} title={t("calendar.project.openTab")}>
+      {t("calendar.project.open")}<ExternalLink size={16} aria-hidden/>
+    </a> : switcher}
   </div>;
 
   const miniDays = monthDays(mini, firstDay);
@@ -723,7 +730,7 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
     },
   });
 
-  const activeGhost = dialog?.kind === "quickNew" ? dialog.ghost : undefined;
+  const activeGhost = dialog?.kind === "quickNew" ? { ...dialog.ghost, title: dialog.draft.title?.trim() } : undefined;
 
   const createMenuItems = (
     <>
@@ -766,6 +773,7 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
           key={JSON.stringify([dialog.draft.date, dialog.draft.endDate, dialog.draft.minutes, dialog.draft.endMinutes, dialog.draft.allDay])}
           draft={target ? { calendar: target, ...dialog.draft } : dialog.draft} anchor={dialog.anchor} calendars={destinations} todoLists={inline ? todoLists.filter(list => list.id === scope) : todoLists} todosOff={todosOff} zone={zone}
           onClose={closeDialog} onSaved={saved}
+          onTitleChange={title => setDialog({ ...dialog, draft: { ...dialog.draft, title } })}
           onWorkLocation={!locationsEnabled || place.view === "month" ? undefined : date => setDialog({ kind: "workLocation", date })}
           onAppointmentSchedule={!inline && place.view !== "month" && canSchedule ? date => setDialog({ kind: "appointments", create: true, date }) : undefined}
           onUndock={next => setDialog({ ...dialog, ghost: place.view === "month" || next.allDay
@@ -810,7 +818,7 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
             toLocal={toLocal} zone={zone} locale={locale}
             onDay={(day) => go({ view: "day", date: day })}
             onOpen={(occurrence, anchor) => setDialog({ kind: "details", occurrence, anchor })}
-            onSelectRange={(start, end, anchor) => (!inline || target) && setDialog({
+            onSelectRange={!canCreate ? undefined : (start, end, anchor) => setDialog({
               kind: "quickNew",
               draft: { date: start, endDate: end, allDay: true, anchor },
               anchor,
@@ -823,13 +831,13 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
             onDay={(day) => go({ view: "day", date: day })}
             onOpen={(occurrence, anchor) => setDialog({ kind: "details", occurrence, anchor })}
             onMoveEvent={(occ, dDays, dMin, dResize) => void moveEvent(occ, dDays, dMin, dResize)}
-            onSelectTime={(day, startMin, endMin, anchor) => (!inline || target) && setDialog({
+            onSelectTime={!canCreate ? undefined : (day, startMin, endMin, anchor) => setDialog({
               kind: "quickNew",
               draft: { date: day, endDate: day, minutes: startMin, endMinutes: endMin, allDay: false, anchor },
               anchor,
               ghost: { kind: "timed", day, startMin, endMin },
             })}
-            onSelectDays={(start, end, anchor) => (!inline || target) && setDialog({
+            onSelectDays={!canCreate ? undefined : (start, end, anchor) => setDialog({
               kind: "quickNew",
               draft: { date: start, endDate: end, allDay: true, anchor },
               anchor,
@@ -846,7 +854,7 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
     if (request) return <>{dialogs}</>;
     return <div className="cal-page cal-embedded">
       {navigation}
-      {panel}
+      {calendarsReady ? panel : <LoadingBar label={t("calendar.team.loading")}/>}
       {dialogs}
     </div>;
   }
@@ -987,8 +995,8 @@ function TimeGrid({ scrollPosition, days, today, occurrences, highlightedOccurre
   onDay: (day: PlainDate) => void;
   onOpen: (occurrence: Occurrence, anchor: HTMLButtonElement) => void;
   onMoveEvent: (occurrence: Occurrence, deltaDays: number, deltaMinutes: number, resizeDeltaMinutes: number) => void;
-  onSelectTime: (day: PlainDate, startMin: number, endMin: number, anchor: AnchorRect) => void;
-  onSelectDays: (start: PlainDate, end: PlainDate, anchor: AnchorRect) => void;
+  onSelectTime?: (day: PlainDate, startMin: number, endMin: number, anchor: AnchorRect) => void;
+  onSelectDays?: (start: PlainDate, end: PlainDate, anchor: AnchorRect) => void;
 }) {
   const t = useT();
   const label = useLabel();
@@ -1034,28 +1042,35 @@ function TimeGrid({ scrollPosition, days, today, occurrences, highlightedOccurre
 
   const startTimeDrag = (day: PlainDate) => (down: ReactPointerEvent<HTMLDivElement>) => {
     // The outside press dismisses quick create. Its release must not start another draft.
-    if (activeGhost || down.button !== 0 || down.target !== down.currentTarget) return;
+    if (!onSelectTime || activeGhost || down.button !== 0 || down.target !== down.currentTarget) return;
     const colEl = down.currentTarget;
     const rect = colEl.getBoundingClientRect();
     const startY = down.clientY - rect.top;
     const anchorMin = snapMinutes(startY, HOUR, 15);
-    const initialClientY = down.clientY;
+    const grid = scroller.current;
+    let clientY = down.clientY;
     let moved = false;
     let currentMin = anchorMin;
     setTimeDrag({ day, anchorMin, currentMin: Math.min(24 * 60, anchorMin + 60), moved: false });
 
-    const onMove = (ev: PointerEvent) => {
-      if (Math.abs(ev.clientY - initialClientY) >= 6) moved = true;
-      const liveRect = colEl.getBoundingClientRect();
-      const y = ev.clientY - liveRect.top;
+    // Scrolling a short project grid can extend a selection without another pointer move.
+    const updateRange = () => {
+      const y = clientY - colEl.getBoundingClientRect().top;
+      if (Math.abs(y - startY) >= 6) moved = true;
       currentMin = snapMinutes(y, HOUR, 15);
       setTimeDrag({ day, anchorMin, currentMin: moved ? currentMin : Math.min(24 * 60, anchorMin + 60), moved });
     };
-    const onUp = () => {
+    const onMove = (ev: PointerEvent) => {
+      clientY = ev.clientY;
+      updateRange();
+    };
+    const onUp = (ev: PointerEvent) => {
+      grid?.removeEventListener("scroll", updateRange);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onUp);
       setTimeDrag(undefined);
+      if (ev.type === "pointercancel") return;
       const liveRect = colEl.getBoundingClientRect();
       const range = moved
         ? normalizedMinuteRange(anchorMin, currentMin, 15)
@@ -1066,13 +1081,14 @@ function TimeGrid({ scrollPosition, days, today, occurrences, highlightedOccurre
         left: liveRect.left, top: topPx, right: liveRect.right, bottom: topPx + heightPx, width: liveRect.width, height: heightPx,
       }, down.clientX));
     };
+    grid?.addEventListener("scroll", updateRange);
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
     window.addEventListener("pointercancel", onUp);
   };
 
   const startAllDayDrag = (index: number) => (down: ReactPointerEvent<HTMLDivElement>) => {
-    if (activeGhost || down.button !== 0 || down.target !== down.currentTarget) return;
+    if (!onSelectDays || activeGhost || down.button !== 0 || down.target !== down.currentTarget) return;
     const container = down.currentTarget.parentElement;
     if (!container) return;
     const rect = container.getBoundingClientRect();
@@ -1084,11 +1100,12 @@ function TimeGrid({ scrollPosition, days, today, occurrences, highlightedOccurre
       currentIndex = rel;
       setAllDayDrag({ anchorIndex: index, currentIndex: rel });
     };
-    const onUp = () => {
+    const onUp = (ev: PointerEvent) => {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onUp);
       setAllDayDrag(undefined);
+      if (ev.type === "pointercancel") return;
       const { start, end } = normalizedDateRange(days[index], days[currentIndex]);
       const low = Math.min(index, currentIndex);
       const high = Math.max(index, currentIndex);
@@ -1105,6 +1122,8 @@ function TimeGrid({ scrollPosition, days, today, occurrences, highlightedOccurre
 
   const startEventPointer = (occurrence: Occurrence, mode: "move" | "resize") => (down: ReactPointerEvent<HTMLElement>) => {
     if (down.button !== 0 || !occurrence.canEdit || occurrence.recurring) return;
+    // A swipe can start on the event itself in the narrow project grid.
+    if (down.pointerType === "touch" && down.currentTarget.closest(".cal-embedded")) return;
     down.stopPropagation();
     const startX = down.clientX, startY = down.clientY;
     const colW = columnWidth();
@@ -1116,12 +1135,12 @@ function TimeGrid({ scrollPosition, days, today, occurrences, highlightedOccurre
       if (!active && Math.hypot(dx, dy) >= 5) active = true;
       if (active) setEventDrag({ id: occurrence.id, mode, dx: mode === "move" ? dx : 0, dy, active: true });
     };
-    const onUp = () => {
+    const onUp = (ev: PointerEvent) => {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onUp);
       setEventDrag(undefined);
-      if (!active) return;
+      if (!active || ev.type === "pointercancel") return;
       eventDragSkipClick.current = true;
       window.setTimeout(() => { eventDragSkipClick.current = false; }, 50);
       const snappedMin = Math.round(((dy / HOUR) * 60) / 15) * 15;
@@ -1194,7 +1213,7 @@ function TimeGrid({ scrollPosition, days, today, occurrences, highlightedOccurre
         })}
         {shownAllDayGhost && <div className="cal-bar cal-ghost-bar" data-testid="cal-ghost-allday"
           style={{ gridColumn: `${shownAllDayGhost.first + 1} / span ${shownAllDayGhost.span}`, gridRow: lanes + 1 }}>
-          {t("calendar.noTitle")}
+          {activeGhost?.title || t("calendar.noTitle")}
         </div>}
         {dateMarks.map((mark) => <DueMark key={`due:${mark.todo.id}`} todo={mark.todo} timed={false} hour={HOUR} zone={zone} columnWidth={columnWidth}
           style={{ gridColumn: mark.column + 1, gridRow: lanes + (shownAllDayGhost ? 1 : 0) + mark.row + 1 }} onOpen={() => todoActions.open(mark.todo)} onMove={(move) => todoActions.moveDue(mark.todo, move)}/>)}
@@ -1252,7 +1271,7 @@ function TimeGrid({ scrollPosition, days, today, occurrences, highlightedOccurre
                 left: 0,
                 width: "calc(100% - 8px)",
               }}>
-              <span className="cal-event-title">{t("calendar.noTitle")}</span>
+              <span className="cal-event-title">{activeGhost?.title || t("calendar.noTitle")}</span>
               <span className="cal-event-time">{formatClock(shownTimedGhost.start, locale)} – {formatClock(shownTimedGhost.end, locale)}</span>
             </div>
           )}
@@ -1273,7 +1292,7 @@ function MonthGrid({ days, month, today, showWeekends, occurrences, highlightedO
   onTodo: (todo: Todo) => void; toLocal: (at: Instant) => string; zone: string; locale: string;
   onDay: (day: PlainDate) => void;
   onOpen: (occurrence: Occurrence, anchor: HTMLButtonElement) => void;
-  onSelectRange: (start: PlainDate, end: PlainDate, anchor: AnchorRect) => void;
+  onSelectRange?: (start: PlainDate, end: PlainDate, anchor: AnchorRect) => void;
 }) {
   const t = useT();
   const label = useLabel();
@@ -1285,7 +1304,7 @@ function MonthGrid({ days, month, today, showWeekends, occurrences, highlightedO
   const dragRef = useRef<{ anchor: PlainDate; current: PlainDate } | undefined>(undefined);
 
   const startCellDrag = (day: PlainDate) => (down: ReactPointerEvent<HTMLDivElement>) => {
-    if (activeGhost || down.button !== 0) return;
+    if (!onSelectRange || activeGhost || down.button !== 0) return;
     if ((down.target as HTMLElement).closest("button")) return;
     const initial = { anchor: day, current: day };
     dragRef.current = initial;
@@ -1299,14 +1318,14 @@ function MonthGrid({ days, month, today, showWeekends, occurrences, highlightedO
         setDragRange(dragRef.current);
       }
     };
-    const onUp = () => {
+    const onUp = (ev: PointerEvent) => {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onUp);
       const final = dragRef.current;
       dragRef.current = undefined;
       setDragRange(undefined);
-      if (!final) return;
+      if (!final || ev.type === "pointercancel") return;
       const { start, end } = normalizedDateRange(final.anchor, final.current);
       const startEl = document.querySelector<HTMLElement>(`[data-month-day="${start}"]`);
       const endEl = document.querySelector<HTMLElement>(`[data-month-day="${end}"]`);
@@ -1381,7 +1400,7 @@ function MonthGrid({ days, month, today, showWeekends, occurrences, highlightedO
               insetInlineStart: `calc(${(ghostStartIdx / cols) * 100}% + 3px)`,
               width: `calc(${((ghostEndIdx - ghostStartIdx + 1) / cols) * 100}% - 10px)`,
             }}>
-            {t("calendar.noTitle")}
+            {activeGhost?.title || t("calendar.noTitle")}
           </div>
         )}
       </div>;

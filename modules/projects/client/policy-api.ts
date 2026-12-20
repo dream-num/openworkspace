@@ -1,5 +1,4 @@
 import { callCapability } from "@open-workspace/client-core/capabilities";
-import type { DecisionScope } from "@open-workspace/core/project-records";
 
 /*
  * Client capability wrappers for BP84-Lite Policies in Force
@@ -26,7 +25,6 @@ export interface PolicyView {
   supersedesPolicyId?: string;
   ownerUserId: string;
   departmentIds: string[];
-  decisionTypeIds: string[];
   approvedBy?: string;
   approvedAt?: string;
   approvalRequestId?: string;
@@ -35,24 +33,6 @@ export interface PolicyView {
   lastSeenVersion?: number;
   createdAt: string;
   updatedAt: string;
-}
-
-export interface DecisionPolicyPinView {
-  id: string;
-  workspaceId: string;
-  decisionId: string;
-  policyId: string;
-  policyVersionNumber: number;
-  policyTitle: string;
-  policyEffectiveFrom: string;
-  pinnedFileVersion?: string;
-  isException: boolean;
-  exceptionReason?: string;
-  exceptionScope?: DecisionScope;
-  exceptionScopeLabel?: string;
-  approvedByUserId?: string;
-  pinnedBy: string;
-  pinnedAt: string;
 }
 
 export interface PolicyAnswerCitation {
@@ -86,7 +66,6 @@ export const policiesApi = {
     asOf?: string;
     slug?: string;
     departmentId?: string;
-    decisionTypeId?: string;
     query?: string;
   } = {}): Promise<{ asOf: string; policies: PolicyView[] }> {
     return callCapability<{ asOf: string; policies: PolicyView[] }>("projects.policy.inForce", input);
@@ -98,30 +77,5 @@ export const policiesApi = {
 
   answerForDate(input: { question: string; asOf?: string; slug?: string }): Promise<PolicyAnswerResult> {
     return callCapability<PolicyAnswerResult>("projects.policy.answerForDate", input);
-  },
-
-  listPins(decisionId: string): Promise<{ pins: DecisionPolicyPinView[] }> {
-    return callCapability<{ pins: DecisionPolicyPinView[] }>("projects.policy.listPins", { decisionId });
-  },
-
-  pinToDecision(input: {
-    decisionId: string;
-    policyId?: string;
-    policySlug?: string;
-    isException?: boolean;
-    exceptionReason?: string;
-    exceptionScope?: DecisionScope;
-  }): Promise<DecisionPolicyPinView> {
-    return callCapability<DecisionPolicyPinView>("projects.policy.pinToDecision", input);
-  },
-
-  recordException(input: {
-    decisionId: string;
-    policyId?: string;
-    policySlug?: string;
-    reason: string;
-    scope?: DecisionScope;
-  }): Promise<DecisionPolicyPinView> {
-    return callCapability<DecisionPolicyPinView>("projects.policy.recordException", input);
   },
 };

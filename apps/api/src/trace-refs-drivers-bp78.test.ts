@@ -300,33 +300,29 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(readCorr, writeCorr, "CRM read and write-back MUST share X-Open-Workspace-Correlation");
     assert.equal(parsedReadTp.traceId, deriveTraceId(readCorr));
 
-    // Create a decision owned by Grace and record separated Y.2 stage times + ExternalRecordReference on the SAME correlationId!
-    const graceDecision = await okHttp<{ id: string }>(
-      "projects.decision.create",
-      { question: "Approve OPP-9001 15% discount?", ownerId: graceId, deciderIds: [graceId] },
-      grace,
-    );
+    // Use Grace's flow run as the trace's permission boundary.
+    const erp = await okHttp<{ id: string }>("automation.flow.create", { definition: {
+      document: { dsl: "1.0.0", namespace: "default", name: "erp-order", version: "1.0.0", title: "ERP order" }, do: [],
+    } }, grace);
     const nowMs = Date.now();
     await okHttp("automation.stages.record", {
       correlationId: readCorr,
-      decisionId: graceDecision.id,
       flowRunId: runId,
       stepKey: "draft-proposal",
       stageTimeClass: "model_processing",
       durationMs: 1400,
       startedAt: nowMs - 6000,
       endedAt: nowMs - 4600,
-    }, grace);
+    }, ada);
     await okHttp("automation.stages.record", {
       correlationId: readCorr,
-      decisionId: graceDecision.id,
       flowRunId: runId,
       stepKey: "owner-wait",
       stageTimeClass: "waiting_for_person",
       durationMs: 3200,
       startedAt: nowMs - 4600,
       endedAt: nowMs - 1400,
-    }, grace);
+    }, ada);
 
     // -----------------------------------------------------------------------
     // 3. Y.4 ExternalRecordReference (payload-free) & FINAL `outsideRecord` Anchor Kind
@@ -379,7 +375,6 @@ for (const engine of ["sqlite", "postgres"] as const) {
         href: "https://crm.example.com/opportunities/OPP-9001",
         lastSeenStatus: "Proposal Sent",
         lastSeenAt: "2026-12-09T09:00:00.000Z",
-        decisionId: graceDecision.id,
         correlationId: readCorr,
       },
       grace,
@@ -613,8 +608,8 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const badDriverRes = await callHttp(
       AUTOMATION_DRIVER_CAPABILITIES.declare,
       {
-        targetKind: "decision_action",
-        targetId: `${graceDecision.id}:erp-po`,
+        targetKind: "flow",
+        targetId: erp.id,
         driverKind: "outside_system",
         driverSystemName: "SAP ERP",
         retryPolicy: { maxRetries: 3, timeoutMs: 60_000 },
@@ -627,8 +622,8 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const erpDriver = await okHttp<DeclaredProcessDriver>(
       AUTOMATION_DRIVER_CAPABILITIES.declare,
       {
-        targetKind: "decision_action",
-        targetId: `${graceDecision.id}:erp-po`,
+        targetKind: "flow",
+        targetId: erp.id,
         driverKind: "outside_system",
         driverSystemName: "SAP ERP",
         connectionId: crmConnId,
@@ -653,7 +648,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
     // Verify retrieval & listing over MCP
     const fetchedDriver = await okMcp<DeclaredProcessDriver>(
       AUTOMATION_DRIVER_CAPABILITIES.get,
-      { targetKind: "decision_action", targetId: `${graceDecision.id}:erp-po` },
+      { targetKind: "flow", targetId: erp.id },
       graceMcp,
     );
     assert.equal(fetchedDriver.id, erpDriver.id);
@@ -700,7 +695,6 @@ for (const engine of ["sqlite", "postgres"] as const) {
       {
         id: erpDriver.id,
         correlationId: "erp-po-run-42",
-        decisionId: graceDecision.id,
         receipt: { meetingId: "meet-po-42", documentId: "doc-po-42", chosenSupplier: "Northwind" },
       },
       grace,
@@ -724,7 +718,6 @@ for (const engine of ["sqlite", "postgres"] as const) {
       {
         id: erpDriver.id,
         correlationId: "erp-po-run-42",
-        decisionId: graceDecision.id,
         receipt: { meetingId: "meet-po-42", documentId: "doc-po-42", chosenSupplier: "DuplicateAttempt" },
       },
       graceMcp,
@@ -836,29 +829,14 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(intactRef.connectionId, crmConnId);
     assert.equal(intactRef.lastSeenStatus, "Approved by Customer");
 
-    // Finding #1 + #5 (CRITICAL/HIGH): Decision with informed (Carol) & consulted (Dave) participants
-    const richDecision = await okHttp<{ id: string }>(
-      "projects.decision.create",
-      {
-        question: "Approve Enterprise Tier Renewal?",
-        ownerId: graceId,
-        deciderIds: [graceId],
-        consultedIds: [daveId],
-        informedIds: [carolId],
-      },
-      grace,
-    );
-    const sharedDecRef = await okHttp<{ id: string }>(
-      AUTOMATION_EXTERNAL_REF_CAPABILITIES.upsert,
-      {
-        connectionId: sharedConn.id,
-        recordId: "REN-500",
-        displayLabel: "Enterprise Renewal 500",
-        lastSeenStatus: "Draft",
-        decisionId: richDecision.id,
-      },
-      grace,
-    );
+    // An old external reference remains protected after its decision service is retired.
+    const richDecision = { id: "historical-renewal" };
+    const sharedDecRef = { id: "prior-ref-500" };
+    await harness.database.crossSystemTraces.upsertExternalReference({
+      ...sharedDecRef, workspaceId: "default", connectionId: sharedConn.id, systemName: "CRM",
+      recordId: "REN-500", recordType: "record", displayLabel: "Enterprise Renewal 500", lastSeenStatus: "Draft",
+      decisionId: richDecision.id, createdBy: graceId, createdAt: nowMs, updatedAt: nowMs,
+    });
     // Bob (sharedConn user, NOT on richDecision) cannot overwrite by natural key OR by id!
     const bobNaturalOverwrite = await callHttp(
       AUTOMATION_EXTERNAL_REF_CAPABILITIES.upsert,
@@ -870,9 +848,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
       bob,
     );
     assert.equal(bobNaturalOverwrite.status, 403, "Natural-key upsert over unreadable decision ref MUST fail closed");
-    // Carol (read-only informed) CAN read `sharedDecRef`, CANNOT upsert/refreshStatus!
-    const carolReadRef = await okHttp<{ id: string }>(AUTOMATION_EXTERNAL_REF_CAPABILITIES.get, { id: sharedDecRef.id }, carol);
-    assert.equal(carolReadRef.id, sharedDecRef.id);
+    assert.equal((await callHttp(AUTOMATION_EXTERNAL_REF_CAPABILITIES.get, { id: sharedDecRef.id }, carol)).status, 404);
     const carolWriteRef = await callHttp(
       AUTOMATION_EXTERNAL_REF_CAPABILITIES.upsert,
       { connectionId: sharedConn.id, recordId: "REN-500", displayLabel: "Carol Informed Overwrite", decisionId: richDecision.id },
@@ -884,7 +860,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
       { id: sharedDecRef.id, lastSeenStatus: "Mutated by informed" },
       carol,
     );
-    assert.equal(carolRefreshRef.status, 403, "Read-only informed member MUST NOT refreshStatus on decision-linked externalRef");
+    assert.equal(carolRefreshRef.status, 404, "Refresh must hide the unavailable reference just like get");
 
     // Finding #4 + #5 (HIGH): Delegated automation admin (`autoAdmin`) CANNOT bypass private decision ACLs OR incident ACLs!
     const autoAdminDecRef = await callHttp(AUTOMATION_EXTERNAL_REF_CAPABILITIES.get, { id: sharedDecRef.id }, autoAdmin);
@@ -915,7 +891,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
     });
     await okHttp("automation.stages.record", {
       correlationId: stripCorr,
-      decisionId: richDecision.id,
+      flowRunId: runId,
       stepKey: "outside-failure-step",
       stageTimeClass: "outside_call",
       failureClass: "outside_error",
@@ -923,17 +899,18 @@ for (const engine of ["sqlite", "postgres"] as const) {
       startedAt: nowMs - 1800,
       endedAt: nowMs - 1350,
       metadata: { aiopsIncidentId: "inc-secret-42", visibleTag: "kept" },
-    }, grace);
+    }, ada);
     const graceStripTimeline = await okHttp<UnifiedTraceTimeline>(
       AUTOMATION_TRACE_CAPABILITIES.timeline,
-      { decisionId: richDecision.id, correlationId: stripCorr },
+      { flowRunId: runId, correlationId: stripCorr },
       grace,
     );
     assert.equal(graceStripTimeline.summary.redactedSpanCount, 0, "Non-unrestricted caller MUST NOT see raw redactedSpanCount");
     assert.equal(graceStripTimeline.spans.some((s) => s.channel === "incident"), false);
-    assert.equal(graceStripTimeline.stages.length, 1);
-    assert.equal(graceStripTimeline.stages[0].metadata?.visibleTag, "kept");
-    assert.equal(graceStripTimeline.stages[0].metadata?.aiopsIncidentId, undefined, "aiopsIncidentId MUST be stripped for non-incident callers");
+    const failureStage = graceStripTimeline.stages.find(row => row.stepKey === "outside-failure-step");
+    assert.ok(failureStage);
+    assert.equal(failureStage.metadata?.visibleTag, "kept");
+    assert.equal(failureStage.metadata?.aiopsIncidentId, undefined, "aiopsIncidentId MUST be stripped for non-incident callers");
 
     // Finding #3 (HIGH): Personal / private assistant spans on a shared connector are isolated to their actor!
     const personalTraceId = "77777777777777777777777777777777";
@@ -994,8 +971,8 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const graceForbiddenConnDriver = await callHttp(
       AUTOMATION_DRIVER_CAPABILITIES.declare,
       {
-        targetKind: "decision_action",
-        targetId: `${richDecision.id}:bad-conn`,
+        targetKind: "flow",
+        targetId: erp.id,
         driverKind: "outside_system",
         driverSystemName: "SAP ERP",
         connectionId: bobConn.id,
@@ -1006,8 +983,8 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const badBackoffDriver = await callHttp(
       AUTOMATION_DRIVER_CAPABILITIES.declare,
       {
-        targetKind: "decision_action",
-        targetId: `${richDecision.id}:bad-backoff`,
+        targetKind: "flow",
+        targetId: erp.id,
         driverKind: "outside_system",
         driverSystemName: "SAP ERP",
         retryPolicy: { backoffMs: 500 },
@@ -1020,21 +997,19 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const richDriver = await okHttp<DeclaredProcessDriver>(
       AUTOMATION_DRIVER_CAPABILITIES.declare,
       {
-        targetKind: "decision_action",
-        targetId: `${richDecision.id}:erp-stage`,
+        targetKind: "flow",
+        targetId: erp.id,
         driverKind: "outside_system",
         driverSystemName: "SAP ERP",
       },
       grace,
     );
-    const daveReadDriver = await okHttp<DeclaredProcessDriver>(AUTOMATION_DRIVER_CAPABILITIES.get, { id: richDriver.id }, dave);
-    assert.equal(daveReadDriver.id, richDriver.id);
     const daveReportDriver = await callHttp(
       AUTOMATION_DRIVER_CAPABILITIES.reportHandover,
       { id: richDriver.id, receipt: { forged: true } },
       dave,
     );
-    assert.equal(daveReportDriver.status, 403, "Consulted member MUST NOT reportHandover on decision_action");
+    assert.equal(daveReportDriver.status, 404, "A flow driver is hidden from callers who cannot read the flow");
 
     // Bob's own flow + driver to test cross-user traceId theft & forged decisionId/flowRunId in reportHandover
     const bobFlowDef = {
@@ -1051,7 +1026,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
     // Forged decisionId / flowRunId / invalid traceparent / invalid correlationId MUST be rejected
     assert.equal(
-      (await callHttp(AUTOMATION_DRIVER_CAPABILITIES.reportHandover, { id: bobDriver.id, decisionId: graceDecision.id }, bob)).status,
+      (await callHttp(AUTOMATION_DRIVER_CAPABILITIES.reportHandover, { id: bobDriver.id, decisionId: richDecision.id }, bob)).status,
       403,
       "reportHandover MUST reject unauthorized decisionId",
     );

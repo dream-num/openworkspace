@@ -424,6 +424,8 @@ For embedding (MOD-02), a portal opens the picker or an individual editor withou
 
 ## 19. Coverage
 
+**Today.** Projects uses the same approval request across the page, HTTP, MCP, CLI and automation. Historical register data remains protected on both databases. See [0128](decisions/0128-project-approvals.md).
+
 Where each group of requirements stands. "Partly" means some of its P0 items hold in the running code.
 
 | Group | Standing | What exists | What is missing first |
@@ -473,7 +475,7 @@ Where each group of requirements stands. "Partly" means some of its P0 items hol
 | GLB globalization | Yes | Intl runtime, layered language/format/time-zone resolution, complete EN & `zh-CN` catalogs verified by `tests/languages.spec.ts`, five temporal types, graphemes/collation/RTL, document locales, at-rest data regions with department overrides (G1–G9, BP38) | Final translation & review of the remaining 17 languages (G3.2) and Univer native calculation time zone / RTL rendering |
 | [Workbench](../modules/workbench/README.md) | Implemented | An optional organization, group or personal start page. The viewer’s current work and dated activity use existing capabilities, events and audit records. |
 | [Projects](../modules/projects/README.md) | Implemented | Shared project dashboards, participants and grants, retained source revisions, linked communication and approvals, reader-specific automatic briefs, inline project references, relationship graphs, calendar and Gantt views, reports, schedule history and review. Calendar and Knowledge own the fact timeline. |
-| DEC project records (`modules/projects`) | Implemented | Full Phase 1 system of record for decisions (`BP73`–`BP93`, `BP82`): working decisions, versioned options, 19-kind W3C Web Annotation anchors & cross-app `"Use as evidence"` menus (`BP87`–`BP91`), bitemporal stated/inferred evidence & PROV-O lineage (`BP89`), non-voting stances (`BP90`), unified decision-rights matrix & bounded agent delegation (`BP74`), AI decision briefs, required rationale & precedent search with `"One-off: this case only"` labels (`BP75`), 11 starter decision types, post-decision reviews, legal holds, S.1 reporting & BP54 TRL JSONL / Croissant exports (`BP76`), separated process stage timings & graded outcomes (`BP77`), W3C `traceparent` timelines & payload-free external record references (`BP78`), outside connection health/circuit breakers & OTel GenAI (`BP79`), OCEL 2.0 / XES / BPMN 2.0 / CloudEvents standards (`BP80`), calendar coexistence (`BP81`), lightweight deadlines & validity windows (`BP83-Lite`), locked Policies in Force (`BP84-Lite`), forward-only evidence extraction (`BP92`), 8 progressive Feature Suites (`BP93`), plus account-menu `"Send feedback"`, localized EN/`zh-CN` Help Centre & 6-stage decision demo (`BP82`) | Phase 2 roadmap items deferred by [decision 0084](decisions/0084-phase-1-boundary.md): multi-criterion weighted scoring & outcome-reward model training, automated cross-org policy authoring, retroactive historical evidence mining, and two-way external calendar write-back |
+| Project sign-off (`BP73`–`BP93`) | Implemented | [Approvals owns the request](decisions/0128-project-approvals.md). Projects binds the request and shows its status. Process traces, standards exports and dated policies remain independent. | Legacy records remain in storage under their retention rules. The standalone register and associated tools are retired. |
 
 ## 20. Migration
 

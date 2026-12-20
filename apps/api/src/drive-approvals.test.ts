@@ -8,7 +8,6 @@ import type { ExecutionContext } from "@open-workspace/core/context";
 import type {
   DriveApprovalPolicy, FileApprovalHistoryEntry, FileApprovalView, FileLockState, FileVersionsAndApprovals,
 } from "@open-workspace/core/drive-approvals";
-import type { DecisionRecord } from "@open-workspace/core/project-records";
 import type { ServerModule } from "@open-workspace/server-core/module";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { softwareAuthenticator } from "@open-workspace/identity-server/authenticator";
@@ -120,18 +119,11 @@ async function setup(context: TestContext, engine: Engine) {
     await ok("drive.access.grant", { id: fileId, subject: { kind: "user", id: userId }, role }, ada);
   };
 
-  const linkedDecision = async (approvalId: string) => {
-    const { decisions } = await ok<{ decisions: DecisionRecord[] }>("projects.decision.list", { sourcePath: "structured" }, ada);
-    const linked = decisions.filter(item => item.source.sourceRef?.id === approvalId);
-    assert.equal(linked.length, 1);
-    return linked[0];
-  };
-
   const outboxTypes = async (type: string) =>
     (await database.work.outbox.list({ workspace: orgA, type, limit: 100 })).map((event) => event.data as Record<string, unknown>);
 
   return {
-    server, database, call, capability, mcp, app, confirm, ok, createFile, setSetting, share, linkedDecision, outboxTypes, approvalsPort, collaboration,
+    server, database, call, capability, mcp, app, confirm, ok, createFile, setSetting, share, outboxTypes, approvalsPort, collaboration,
     orgA, ada: { headers: ada, id: adaId }, grace, linus, bob, gus,
   };
 }
@@ -201,14 +193,10 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(afterReset.status, "pending");
     assert.equal(afterReset.versionNumber, 2, "edit during review bumps bound version to 2");
     assert.equal(afterReset.resetCount, 1);
-    const revised = await env.linkedDecision(requested.id);
-    assert.match(revised.question, /\(v2\)/);
-    assert.equal(revised.state, "ready");
-    assert.equal(revised.materials.length, 1);
-    const anchor = revised.materials[0].pinned?.anchor;
-    assert.ok(anchor?.kind === "source");
-    assert.match(anchor.href, /docVersion=2/);
-    assert.ok(revised.options.every(option => option.currentVersion === 2));
+    assert.notEqual(afterReset.versionId, requested.versionId);
+    const duringReview = await ok<FileVersionsAndApprovals>("drive.file.versions", { id: sheet.id }, ada.headers);
+    assert.equal(duringReview.approvals.find(item => item.id === requested.id)?.versionId, afterReset.versionId);
+    assert.equal(duringReview.versions.find(version => version.id === afterReset.versionId)?.versionNumber, 2);
     assert.equal(afterReset.steps[0].decision, "pending", "step 1 approval was reset back to pending");
     assert.equal(afterReset.steps[1].decision, "pending");
     assert.ok(afterReset.history.some((h) => h.eventKind === "reset_on_edit" && h.versionNumber === 2));
@@ -231,10 +219,8 @@ for (const engine of ["sqlite", "postgres"] as const) {
     }, linus.headers);
     assert.equal(completed.status, "approved");
     assert.equal(completed.versionNumber, 2);
-    const resolved = await env.linkedDecision(requested.id);
-    assert.equal(resolved.id, revised.id);
-    assert.equal(resolved.state, "decided");
-    assert.match(resolved.actions[0].title, /\(v2\)/);
+    assert.equal(completed.id, requested.id);
+    assert.equal(completed.versionId, afterReset.versionId);
     assert.ok(completed.approvalSummary?.includes("Grace Hopper"), `summary should name Grace: ${completed.approvalSummary}`);
     assert.ok(completed.approvalSummary?.includes("Linus Torvalds"), `summary should name Linus: ${completed.approvalSummary}`);
     assert.ok(completed.approvalSummary?.includes("version 2"), `summary should name version 2: ${completed.approvalSummary}`);
@@ -394,10 +380,10 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal((await ok<FileVersionsAndApprovals>("drive.file.versions", { id: selfFile.id }, ada.headers)).lock.locked, true);
     const cancelled = await ok<FileApprovalView>("drive.approval.cancel", { id: cancelTarget.id }, ada.headers);
     assert.equal(cancelled.status, "cancelled");
-    const withdrawn = await env.linkedDecision(cancelTarget.id);
-    assert.equal(withdrawn.state, "withdrawn");
-    assert.equal(withdrawn.actions[0].status, "cancelled");
-    assert.equal((await ok<FileVersionsAndApprovals>("drive.file.versions", { id: selfFile.id }, ada.headers)).lock.locked, false);
+    const afterCancel = await ok<FileVersionsAndApprovals>("drive.file.versions", { id: selfFile.id }, ada.headers);
+    assert.equal(afterCancel.approvals.find(item => item.id === cancelTarget.id)?.status, "cancelled");
+    assert.ok(afterCancel.history.some(item => item.eventKind === "cancelled" && item.approvalId === cancelTarget.id));
+    assert.equal(afterCancel.lock.locked, false);
   });
 
   test(`BP55 Step 1 (${engine}): directory targets (group, manager, department_head, role hook), per-dept/group policies, AP3 & MCP`, async (context) => {

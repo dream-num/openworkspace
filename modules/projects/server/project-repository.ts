@@ -23,7 +23,7 @@ import { token } from "@open-workspace/server-core/module";
 
 /*
  * Repository contract for Projects, Participants, Resource Bindings,
- * Asynchronous Advisor Findings, Post-Decision Watches, and Flexible Goal Reports
+ * Asynchronous Advisor Findings, Project Reminders, and Flexible Goal Reports
  * (ADR 0122; migrations 854–855 and 862–863).
  */
 
@@ -244,14 +244,12 @@ export function materializeGoalWatch(stored: StoredGoalWatch): GoalWatch {
   return {
     id: stored.id,
     projectId: stored.projectId,
-    ...(stored.decisionId ? { decisionId: stored.decisionId } : {}),
     kind: stored.kind,
     target: safeJson<Record<string, unknown>>(stored.targetJson, {}),
     conditionSummary: stored.conditionSummary,
     status: stored.status,
     ...(stored.triggeredAt !== null ? { triggeredAt: new Date(stored.triggeredAt).toISOString() } : {}),
     ...(stored.triggerDetailJson ? { triggerDetail: safeJson<Record<string, unknown>>(stored.triggerDetailJson, {}) } : {}),
-    ...(stored.linkedReviewId ? { linkedReviewId: stored.linkedReviewId } : {}),
     createdBy: stored.createdBy,
     createdAt: new Date(stored.createdAt).toISOString(),
     updatedAt: new Date(stored.updatedAt).toISOString(),
@@ -268,9 +266,11 @@ export function materializeGoalReport(stored: StoredGoalReport): GoalReportArtif
     ...(stored.audience ? { audience: stored.audience } : {}),
     ...(stored.prompt ? { prompt: stored.prompt } : {}),
     companionReportIds: safeJson<string[]>(stored.companionReportIdsJson, []),
-    evidenceRefs: safeJson<GoalReportEvidenceRef[]>(stored.evidenceRefsJson, []),
+    evidenceRefs: safeJson<GoalReportEvidenceRef[]>(stored.evidenceRefsJson, []).filter(ref =>
+      !("decisionId" in ref) && ref.resource.type !== "projects.decision"),
     generatedByKind: stored.generatedByKind,
-    href: stored.href,
+    // Older reports linked to the published site route, which cannot open a draft.
+    href: stored.format === "site" ? `#/file/${encodeURIComponent(stored.resourceId)}` : stored.href,
     createdBy: stored.createdBy,
     createdAt: new Date(stored.createdAt).toISOString(),
   };

@@ -80,7 +80,7 @@ export function ProjectChat({ room, workspace, active, restricted, manage }: {
     <div className="po-heading">
       <h2><a href={room.href}><bdi>{room.title}</bdi><ChevronRight size={16}/></a></h2>
       <span className="po-chat-people">{room.space.people.slice(0, 4).map(person =>
-        <PersonChip key={person.id} id={person.id} name={person.name} picture={person.picture} size={26} avatarOnly defer/>)}</span>
+        <PersonChip key={person.id} id={person.id} name={person.name} picture={person.picture} avatarOnly defer/>)}</span>
     </div>
     {!messages ? messages === null ? <p role="status">{t("projects.panel.unavailable")}</p> : <LoadingBar label={t("projects.loading")}/>
       : !messages.length ? <p>{t("projects.summary.noMessages")}</p>
@@ -88,7 +88,7 @@ export function ProjectChat({ room, workspace, active, restricted, manage }: {
         const mine = message.sender.id === me && message.sender.kind === "person";
         return <div key={message.id} className={"po-message" + (mine ? " po-mine" : "")}>
           <div><small><PersonChip id={message.sender.kind === "person" ? message.sender.id : undefined}
-            name={message.sender.name} picture={message.sender.picture} size={24} defer/> · {formatWhen(message.sentAt, locale)}</small>
+            name={message.sender.name} picture={message.sender.picture} size={20} defer/> · {formatWhen(message.sentAt, locale)}</small>
             <a dir="auto" href={"#" + conversationRoute(room.id, undefined, message.id)}>{message.text || t("projects.summary.inChat")}</a></div>
         </div>;
       })}

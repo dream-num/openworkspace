@@ -98,7 +98,7 @@ test("the launcher and product bar render the same app artwork in both themes", 
   expect(inks[0]).not.toBe(inks[1]);
 });
 
-test("Decisions, Forms and Sites show their own product marks on their home pages", async ({ page }) => {
+test("Projects, Forms and Sites show their own product marks on their home pages", async ({ page }) => {
   for (const [app, color] of [["projects", "#3267da"], ["forms", "#7746c0"], ["sites", "#5069ca"]]) {
     await page.goto(`/#/${app}`);
     const mark = page.locator(".ph-logo .product-icon");
@@ -188,15 +188,16 @@ test("the phone account drawer keeps its group typography and application colors
   await expect(page.locator(".ph-logo")).toHaveAccessibleName("Settings");
 });
 
-test("the decision search can use the full filter width on a phone", async ({ page }) => {
+test("the project search uses the full filter width on a phone after following an old bookmark", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/#/projects/records");
-  const filters = page.locator(".dc-list-filters");
-  const search = filters.getByRole("searchbox", { name: "Search" });
+  const filters = page.locator(".prj-bar");
+  const search = filters.getByRole("searchbox", { name: "Search projects" });
   await expect(search).toBeVisible();
-  const searchWidth = await search.evaluate(input => input.getBoundingClientRect().width);
-  const stateWidth = await filters.getByRole("combobox", { name: "State", exact: true }).evaluate(input => input.getBoundingClientRect().width);
-  expect(searchWidth).toBeGreaterThan(stateWidth * 2);
+  await expect(filters.getByRole("combobox", { name: "Project scope" })).toBeVisible();
+  const barWidth = await filters.evaluate(bar => bar.clientWidth);
+  expect(await filters.locator(".prj-search").evaluate(field => field.offsetWidth)).toBe(barWidth);
+  expect(await filters.evaluate(bar => bar.scrollWidth)).toBeLessThanOrEqual(barWidth + 1);
   await search.fill("Budget review");
   await expect(search).toHaveValue("Budget review");
 });

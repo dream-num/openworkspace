@@ -10,20 +10,20 @@ import { api, call, closeAccounts, prepareAccounts, visit, workIn } from "./supp
 
 /*
  * ADR 0122 — End-to-End Project, Shared Project access, Historical Snapshot,
- * Post-Decision Watchdog, Dual-Gated Attending Agent & Project Reports Verification.
+ * Project Reminders, Dual-Gated Attending Agent & Project Reports Verification.
  *
  * Covers:
  *   1. Scoped creation policy hides project creation from unauthorized members.
  *   2. Creating a Project grants live cross-app Project access by role (`owner`/`decider`/`contributor` vs `observer`).
  *   3. Dual-gated reminder/ringer attending agent stays hidden & fails closed without an AI model.
- *   4. Asynchronous Decision Advisor catches cross-source numeric/term mismatches.
- *   5. Drive Approval locks Quote v2, unlocking & editing to v3 trips post-decision watch & brings forward BP76 review.
+ *   4. The project advisor only raises findings grounded in the project.
+ *   5. Drive Approval locks Quote v2, unlocking & editing to v3 triggers the project reminder.
  *   6. Archiving the project & generating Smart Doc + Slides + Briefing Site with companion links and verified `[E#]` chain.
- *   7. Read-only live-authorized `viewer` opens generated Smart Doc -> expands "Attached Decision Chain" ->
+ *   7. Read-only live-authorized `viewer` opens generated Smart Doc -> expands "Report sources" ->
  *      clicks `[E1]` Quote v2 snapshot link -> opens read-only Univer historical snapshot with approval banner.
  */
 
-test("ADR 0122: Scoped project policy, shared Project access, advisor mismatch, watch trigger, Sites/Docs/Slides reports & viewer historical snapshot", async ({ browser }) => {
+test("ADR 0122: Scoped project policy, shared Project access, approval attachments, watch trigger, Sites/Docs/Slides reports & viewer historical snapshot", async ({ browser }) => {
   test.setTimeout(180_000);
   const accounts = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper", "Katherine Johnson");
   const [hedy, ada, grace, katherine] = accounts;
@@ -183,11 +183,9 @@ test("ADR 0122: Scoped project policy, shared Project access, advisor mismatch, 
           ...(currentVer.nativeRevision !== undefined ? { pinnedNativeRevision: currentVer.nativeRevision } : {}),
         },
       ],
-      createPrimaryDecision: true,
-      primaryDecisionQuestion: `Approve Acme Q4 Quote ${stamp} at 12% discount?`,
     });
     createdProjectId = goal.id;
-    expect(goal.primaryDecisionId).toBeTruthy();
+    expect(goal).not.toHaveProperty("primaryDecisionId");
     expect(goal.bindings).toHaveLength(1);
     expect(goal.bindings[0]).toMatchObject({ pinnedRevision, pinnedNativeRevision: currentVer.nativeRevision, retained: true });
 
@@ -219,45 +217,12 @@ test("ADR 0122: Scoped project policy, shared Project access, advisor mismatch, 
     await expect(katherineMsg.getByTestId("chat-make-decision")).toHaveCount(0);
     await test.info().attach("round2-observer", { body: await katherine.screenshot({ animations: "disabled" }), contentType: "image/png" });
 
-    // -----------------------------------------------------------------------
-    // 5. Add 12% option + 15% chat evidence -> Advisor detects mismatch!
-    // -----------------------------------------------------------------------
-    const decisionId = goal.primaryDecisionId!;
-    const opt = await call<{ option: { id: string } }>(ada, "projects.option.add", {
-      decisionId,
-      title: "Approve 12% discount ($88,000)",
-      summary: "Standard enterprise Q4 tier at 12% discount.",
-    });
-    await call(ada, "projects.evidence.add", {
-      decisionId,
-      kind: "fact",
-      summary: "Call transcript noted customer initially asked for 15% discount ($85,000).",
-      anchor: {
-        resource: { workspace: adaInfo.workspace, type: "chat.message", id: chatMsg.id },
-        anchor: {
-          kind: "message",
-          conversation: room.id,
-          quote: { exact: `Discussion note ${stamp}: customer asked for 15% discount on Q4 quote.` },
-        },
-      },
-    });
-
     const advisorRes = await call<{ created: GoalAdvisorFinding[]; findings: GoalAdvisorFinding[] }>(
       ada,
       "projects.project.advisor.run",
       { projectId: goal.id },
     );
-    expect(advisorRes.findings.some((f) => f.kind === "consistency_mismatch")).toBe(true);
-
-    // -----------------------------------------------------------------------
-    // 6. Grace decides + approves & locks Quote v2; post-approval edit to v3 triggers Watch!
-    // -----------------------------------------------------------------------
-    await call(ada, "projects.decision.update", { id: decisionId, state: "ready" });
-    await call(grace, "projects.decide", {
-      decisionId,
-      optionId: opt.option.id,
-      rationale: "Approved 12% discount ($88,000) per Q4 enterprise floor.",
-    });
+    expect(advisorRes.findings).toEqual([]);
 
     const approval = await call<{ id: string }>(ada, "drive.approval.request", {
       fileId: quoteSheet.id,
@@ -284,9 +249,30 @@ test("ADR 0122: Scoped project policy, shared Project access, advisor mismatch, 
       pinnedNativeRevision: approvedVer.nativeRevision,
     });
 
+    // Returning from a source document refreshes project access without clearing the user's chosen version.
+    await call(hedy, "approvals.template.create", {
+      name: `Quote review ${stamp}`, category: "finance", publish: true,
+      formSchema: { fields: [{ id: "amount", label: "Amount", type: "number", required: true }] },
+      chainSpec: { nodes: [{ id: "review", kind: "step", label: "Review", mode: "any_one",
+        target: { kind: "users", userIds: [graceInfo.id] } }] },
+    });
+    await visit(ada, `#/projects/p/${goal.id}?section=approvals`);
+    await ada.getByTestId("goal-start-approval-btn").click();
+    const attachment = ada.locator(".ap-check").filter({ hasText: quoteSheet.name }).locator('input:enabled').first();
+    await attachment.check();
+    const latest = await call<ProjectRecord>(ada, "projects.project.get", { projectId: goal.id });
+    const summary = "The quote is ready for sign-off.";
+    await call(ada, "projects.project.update", { projectId: goal.id, summary, expectedVersion: latest.version });
+    const refreshed = ada.waitForResponse(response => response.url().endsWith("/capabilities/projects.project.get"));
+    await ada.evaluate(() => window.dispatchEvent(new Event("focus")));
+    await (await refreshed).finished();
+    await expect(ada.locator(".dg-hero-summary")).toHaveText(summary);
+    await expect(attachment).toBeChecked();
+    await ada.keyboard.press("Escape");
+    await expect(ada.getByTestId("goal-start-approval-modal")).toBeHidden();
+
     const watch = await call<GoalWatch>(ada, "projects.project.watch.create", {
       projectId: goal.id,
-      decisionId,
       kind: "file_change",
       target: { fileId: quoteSheet.id },
       conditionSummary: "Re-review if Acme Q4 Quote is unlocked or modified after approval.",
@@ -312,14 +298,16 @@ test("ADR 0122: Scoped project policy, shared Project access, advisor mismatch, 
     });
     const triggered = watchesAfter.watches.find((w) => w.id === watch.id);
     expect(triggered?.status).toBe("triggered");
-    expect(triggered?.linkedReviewId).toBeTruthy();
+    expect(triggered).not.toHaveProperty("linkedReviewId");
 
     // -----------------------------------------------------------------------
     // 7. Generate Smart Doc, Slides and a Briefing Site before archiving the project
     // -----------------------------------------------------------------------
     await visit(ada, `#/projects/p/${goal.id}`);
     await expect(ada.getByTestId("goal-dashboard")).toBeVisible();
-    await expect(ada.getByTestId("goal-advisor-section")).toContainText(/terms mismatch|discussion terms differ/i);
+    const checks = ada.getByTestId("goal-advisor-section");
+    await expect(checks).toContainText("Project follow-up due");
+    await expect(checks).not.toContainText(/terms mismatch|discussion terms differ/i);
 
     const docReport = await call<GoalReportArtifact>(ada, "projects.project.report.generate", {
       projectId: goal.id,
@@ -347,7 +335,7 @@ test("ADR 0122: Scoped project policy, shared Project access, advisor mismatch, 
       note: "Q4 Acme Quote cycle completed with post-approval review tracked.",
     });
 
-    // Share generated Smart Doc with Katherine (read-only viewer!) so she can verify the Decision Chain & historical Quote v2 snapshot.
+    // Share generated Smart Doc with Katherine (read-only viewer!) so she can verify the report sources & historical Quote v2 snapshot.
     await call(ada, "drive.access.grant", {
       id: docReport.resource.id,
       subject: { kind: "user", id: katherineInfo.id },
@@ -355,7 +343,7 @@ test("ADR 0122: Scoped project policy, shared Project access, advisor mismatch, 
     });
 
     // -----------------------------------------------------------------------
-    // 8. Katherine (read-only viewer) opens Smart Doc report -> Attached Decision Chain ->
+    // 8. Katherine (read-only viewer) opens Smart Doc report -> Report sources ->
     //    clicks [E1] Quote v2 historical link -> read-only Univer historical snapshot!
     // -----------------------------------------------------------------------
     await visit(katherine, `#/file/${docReport.resource.id}`);
@@ -364,10 +352,11 @@ test("ADR 0122: Scoped project policy, shared Project access, advisor mismatch, 
     await chainToggle.click();
     const firstEvidenceLink = katherine.getByTestId("report-chain-ref-E1");
     await expect(firstEvidenceLink).toBeVisible();
-    await firstEvidenceLink.click();
-
-    await expect(katherine.getByTestId("historical-snapshot-viewer")).toBeVisible({ timeout: 20_000 });
-    await expect(katherine.getByTestId("historical-snapshot-banner")).toBeVisible();
+    const [snapshot] = await Promise.all([katherine.context().waitForEvent("page"), firstEvidenceLink.click()]);
+    await expect(snapshot.getByTestId("historical-snapshot-viewer")).toBeVisible({ timeout: 20_000 });
+    await expect(snapshot.getByTestId("historical-snapshot-banner")).toBeVisible();
+    await snapshot.close();
+    await expect(firstEvidenceLink).toBeVisible();
   } finally {
     if (createdProjectId) {
       await call(ada, "projects.project.archive", { projectId: createdProjectId, note: "Test teardown" }).catch(() => undefined);

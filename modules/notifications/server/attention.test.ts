@@ -188,6 +188,42 @@ async function setup(authorization?: Authorization) {
   };
 }
 
+test("retired project and assistant cards cannot reveal a question or run an action from history", async () => {
+  const { engine, service } = await setup();
+  const ada = as("ada");
+  for (const [app, category, type, kind] of [
+    ["projects", "decision", "projects.decision", "projects.waiting"],
+    ["copilot", "pending_change", "copilot.pending_change", "copilot.pending_change"],
+  ]) {
+    await service.notify(as("bob"), {
+      app, category, recipients: ["ada"], key: type,
+      resource: { type, id: "private" }, link: "/#/projects/private",
+      title: { id: "notifications.attention.custom", params: { text: "Private question" } },
+      attention: {
+        kind, level: "P1", decision: true, account: "Private question",
+        actions: [{ id: "confirm", label: "Confirm", capability: "copilot.pendingchange.confirm", input: { id: "private" }, fingerprint: "private" }],
+        secondLevelLinks: [{ kind: "other", label: "Open", href: "/#/projects/private" }],
+      },
+    });
+  }
+  const history = (await engine.list(ada, { status: "all" })).items;
+  assert.equal(history.length, 2);
+  assert.doesNotMatch(JSON.stringify(history), /private/i);
+  for (const card of history) {
+    assert.deepEqual(card.actions, []);
+    await assert.rejects(engine.get(ada, card.id), { code: "not_found" });
+  }
+  assert.deepEqual((await engine.list(ada, { status: "todo" })).items, []);
+  await service.notify(as("bob"), {
+    app: "projects", category: "reminder", recipients: ["ada"], key: "live",
+    resource: { type: "projects.project", id: "live" }, link: "/#/projects/p/live",
+    title: { id: "notifications.attention.custom", params: { text: "Schedule" } },
+  });
+  const inbox = (await service.list(ada, {})).notifications;
+  assert.doesNotMatch(JSON.stringify(inbox), /private/i);
+  assert.ok(inbox.some(item => item.link === "/#/projects/p/live"));
+});
+
 test("Revoking a task hides its decision data on every attention surface and prevents action by id", async () => {
   const readers = new Set(["ada"]);
   const { service, engine } = await setup({

@@ -2,17 +2,21 @@ import type { Authorization } from "@open-workspace/server-core/authorization";
 import type { Documents } from "@open-workspace/server-core/documents";
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { approvalRequestStatuses } from "@open-workspace/core/approvals";
+import { compareCatalogs } from "@open-workspace/intl/messages";
+import { productLocalization } from "@open-workspace/server-core/localization";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { Events } from "@open-workspace/server-core/events";
 import type { ModelService } from "@open-workspace/server-core/models";
+import english from "./messages.ts";
+import chinese from "./messages.zh-CN.ts";
 import { createGoalAdvisorService } from "./project-advisor-service.ts";
 import { memoryProjectsRepository } from "./project-repository.ts";
 import { createProjectsService } from "./project-service.ts";
 import { createGoalWatchService } from "./project-watch-service.ts";
 import { createGoalReportService } from "./report-service.ts";
 import { memoryProjectRecordsRepository } from "./repository.ts";
-import { createProjectRecordsService } from "./service.ts";
 
 const asUser = (id: string, name: string): ExecutionContext => ({
   workspace: "ws-1",
@@ -21,6 +25,15 @@ const asUser = (id: string, name: string): ExecutionContext => ({
   scopes: ["read", "write"],
   channel: "http",
   requestId: "req-rep-1",
+});
+
+test("retrospective templates cover approval and task states in both languages", async () => {
+  assert.deepEqual(await compareCatalogs(english, chinese), []);
+  for (const status of [...approvalRequestStatuses, "task.pending", "task.open", "task.done", "task.dismissed"] as const) {
+    const key = `projects.review.${status}` as const;
+    assert.ok(english[key], key);
+    assert.ok(chinese[key], key);
+  }
 });
 
 test("GoalReportService generates SmartDoc, Slides, and Briefing Site with companion links, verified [E#] anchors, and fail-closed resource lookup", async () => {
@@ -33,12 +46,10 @@ test("GoalReportService generates SmartDoc, Slides, and Briefing Site with compa
 
   const projectRecordsRepository = memoryProjectRecordsRepository();
   const goalsRepository = memoryProjectsRepository();
-  const decisionsService = createProjectRecordsService({ repository: projectRecordsRepository, events });
   const hidden = new Set<string>();
   const goalsService = createProjectsService({
     goalsRepository,
     projectRecordsRepository,
-    decisionsService,
     events,
     authorization: {
       register() {},
@@ -53,9 +64,10 @@ test("GoalReportService generates SmartDoc, Slides, and Briefing Site with compa
       async allowed() { return true; },
     }) as unknown as Documents,
     capabilities: () => ({
-      definitions: () => ["office.version.snapshot", "sites.project.get"].map(id => ({ id, kind: "query", effect: "none" })),
+      definitions: () => ["office.version.snapshot", "sites.project.get", "approvals.request.get"].map(id => ({ id, kind: "query", effect: "none" })),
       grantAllows: async () => true,
-      async execute(id: string, input: { site?: string }) {
+      async execute(id: string, input: { site?: string; id?: string }) {
+        if (id === "approvals.request.get") return { id: input.id };
         if (id === "sites.project.get") return { id: input.site };
         assert.equal(id, "office.version.snapshot");
         return { fileId: "sheet-acme", kind: "sheet", nativeRevision: 14, currentRevision: 14, snapshot: {} };
@@ -94,20 +106,13 @@ test("GoalReportService generates SmartDoc, Slides, and Briefing Site with compa
   const advisorService = createGoalAdvisorService({
     goalsRepository,
     goalsService,
-    projectRecordsRepository,
-    decisionsService,
-    evidenceService: undefined as unknown as Parameters<typeof createGoalAdvisorService>[0]["evidenceService"],
-    stanceService: undefined as unknown as Parameters<typeof createGoalAdvisorService>[0]["stanceService"],
     policyService: undefined as unknown as Parameters<typeof createGoalAdvisorService>[0]["policyService"],
-    precedentService: undefined as unknown as Parameters<typeof createGoalAdvisorService>[0]["precedentService"],
     events,
   });
   const watchService = createGoalWatchService({
     goalsRepository,
     goalsService,
     advisorService,
-    projectRecordsRepository,
-    reviewService: undefined as unknown as Parameters<typeof createGoalWatchService>[0]["reviewService"],
     events,
   });
 
@@ -117,6 +122,7 @@ test("GoalReportService generates SmartDoc, Slides, and Briefing Site with compa
     async execute(cap: string, input: Record<string, unknown>, ctx?: ExecutionContext) {
       executedCalls.push({ cap, input, idempotencyKey: ctx?.idempotencyKey });
       seq += 1;
+      if (cap === "approvals.request.get" && input.id === "budget") return { id: input.id, title: "Media budget", status: "returned" };
       if (cap === "sites.project.create") return { id: `site-${seq}` };
       if (cap === "office.document.create") return { id: `file-${seq}` };
       throw new Error(`Unexpected capability: ${cap}`);
@@ -124,12 +130,14 @@ test("GoalReportService generates SmartDoc, Slides, and Briefing Site with compa
   } as unknown as CapabilityRegistry;
 
   let modelCalled = false;
+  let modelResponse: string | undefined;
   const models = {
     async configured() {
       return true;
     },
     async generate() {
       modelCalled = true;
+      if (modelResponse !== undefined) return { text: modelResponse };
       return {
         text: JSON.stringify({
           executiveSummary: "Acme Q4 Quote v2 was approved by Bob under standard enterprise terms [E1].",
@@ -144,7 +152,6 @@ test("GoalReportService generates SmartDoc, Slides, and Briefing Site with compa
   const reportService = createGoalReportService({
     goalsRepository,
     goalsService,
-    decisionsService,
     advisorService,
     watchService,
     capabilities: () => registry,
@@ -217,7 +224,7 @@ test("GoalReportService generates SmartDoc, Slides, and Briefing Site with compa
   });
   assert.equal(siteReport.format, "site");
   assert.equal(siteReport.resource.type, "sites.site");
-  assert.equal(siteReport.href, `#/sites/${siteReport.resource.id}`);
+  assert.equal(siteReport.href, `#/file/${siteReport.resource.id}`);
   assert.deepEqual(new Set(siteReport.companionReportIds), new Set([docReport.id, slideReport.id]));
 
   const siteCall = executedCalls.find((c) => c.cap === "sites.project.create");
@@ -258,11 +265,86 @@ test("GoalReportService generates SmartDoc, Slides, and Briefing Site with compa
   assert.match(String(escapedCall.input.text), /14\\:30/);
   assert.match(String(escapedCall.input.text), /1\\:2/);
 
+  const reviewService = createGoalReportService({
+    goalsRepository, goalsService, advisorService, watchService, capabilities: () => registry, events,
+  });
+  const launch = await goalsService.createGoal(ada, {
+    title: "Launch",
+    bindings: ["budget", "revoked"].map(id => ({
+      bindingRole: "approval" as const, resource: { workspace: ada.workspace, type: "approvals.request", id },
+    })),
+  });
+  for (const uiLocale of ["en-US", "zh-CN"]) {
+    const report = await reviewService.generateReport({ ...ada, localization: { ...productLocalization, uiLocale } }, {
+      projectId: launch.id, format: "doc", reviewNotes: "Book the studio earlier.", prompt: "Internal drafting instructions",
+    });
+    const body = String(executedCalls.at(-1)?.input.text);
+    assert.ok(body.includes("Book the studio earlier."));
+    assert.doesNotMatch(body, /Internal drafting instructions|No decisions|revoked|Executive Summary/);
+    assert.ok(body.includes(uiLocale === "zh-CN" ? "已退回修改 · Media budget [E1]" : "Returned for changes · Media budget [E1]"));
+    assert.deepEqual(report.evidenceRefs.map(ref => ref.href), ["#/approvals/budget"]);
+  }
+
+  modelCalled = false;
+  for (const format of ["doc", "smartdoc", "slide", "site"] as const) {
+    const report = await reportService.generateReport({ ...ada, localization: { ...productLocalization, uiLocale: "zh-CN" } }, {
+      projectId: launch.id, format, purpose: "progress", useModel: false, audience: "Marketing", prompt: "Do not copy",
+    });
+    const output = JSON.stringify(executedCalls.at(-1)?.input);
+    assert.equal(report.generatedByKind, "template");
+    assert.equal(modelCalled, false);
+    assert.match(output, /进度汇报/);
+    assert.match(output, /Marketing/);
+    assert.match(output, /Media budget/);
+    assert.doesNotMatch(output, /Do not copy|revoked|Executive Summary/);
+    assert.deepEqual(report.evidenceRefs.map(ref => ref.href), ["#/approvals/budget"]);
+    assert.equal(report.href, `#/file/${report.resource.id}`);
+  }
+  await assert.rejects(reportService.generateReport(ada, {
+    projectId: launch.id, format: "slide", purpose: "retrospective",
+  }), { code: "invalid_input" });
+  for (modelResponse of ["{}", "not JSON", JSON.stringify({ executiveSummary: "Unverified [E999]" })]) {
+    const fallback = await reportService.generateReport(ada, { projectId: launch.id, format: "doc", purpose: "progress" });
+    assert.equal(fallback.generatedByKind, "template");
+    const body = String(executedCalls.at(-1)?.input.text);
+    assert.match(body, /Media budget \[E1\]/);
+    assert.doesNotMatch(body, /Unverified/);
+  }
   await goalsService.archiveGoal(ada, goal.id);
   const count = executedCalls.length;
   await assert.rejects(reportService.generateReport(ada, {
     projectId: goal.id, format: "smartdoc",
   }), { code: "precondition_failed" });
   assert.equal(executedCalls.length, count);
-  assert.equal(publishedEvents.filter((e) => e.type === "projects.project.report.generated").length, 4);
+  assert.equal(publishedEvents.filter((e) => e.type === "projects.project.report.generated").length, 13);
+
+  const largeProject = createGoalReportService({
+    goalsRepository, advisorService, watchService, capabilities: () => registry, events,
+    goalsService: {
+      ...goalsService,
+      async getGoal() {
+        return {
+          ...launch, title: "📊".repeat(120),
+          bindings: Array.from({ length: 500 }, (_, i) => ({
+            ...launch.bindings[0], id: String(i), title: `Task ${i}`, bindingRole: "supporting" as const,
+            resource: { workspace: ada.workspace, type: "todos.item", id: String(i) },
+            taskSchedule: { state: "open" as const, overdue: false },
+          })),
+        };
+      },
+    },
+  });
+  for (const format of ["doc", "site", "slide"] as const) {
+    const report = await largeProject.generateReport({ ...ada, localization: { ...productLocalization, uiLocale: "en-US" } }, {
+      projectId: launch.id, format, purpose: format === "doc" ? "retrospective" : "progress",
+    });
+    const artifact = executedCalls.at(-1)!.input;
+    assert.equal(report.title, artifact.name);
+    assert.ok(report.title.length <= 200);
+    assert.match(report.title, format === "doc" ? /^(?:📊)+… · Project review$/ : /^(?:📊)+… · Progress report$/);
+    if (format === "slide") {
+      assert.ok(Array.isArray(artifact.slides) && artifact.slides.length <= 100);
+      assert.equal(JSON.stringify(artifact.slides).match(/\[E\d+\]/g)?.length, 500);
+    }
+  }
 });

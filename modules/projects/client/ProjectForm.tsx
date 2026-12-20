@@ -12,6 +12,8 @@ import { PeoplePicker, type PickerEntry } from "@open-workspace/client-core/peop
 import { useProjectIdentity } from "@open-workspace/client-core/project-identity";
 import { errorText } from "@open-workspace/client-core/shell";
 import { limitedInput, UserText } from "@open-workspace/client-core/text";
+import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
+import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
 import type { ProjectRecord } from "@open-workspace/core/projects";
 import { projectApi } from "./project-api";
 import { available, createProjectGroup, groupDefaults } from "./project-groups";
@@ -30,12 +32,16 @@ export function ProjectForm({ workspaceId, currentUserId, project, close, saved 
   const t = useT();
   const identity = useProjectIdentity();
   const session = useSession();
+  const owner = session?.principal?.user;
+  const ownerId = currentUserId ?? owner?.id;
   const calendar = appById("calendar");
+  const [initial] = useState(project);
+  const [discard, setDiscard] = useState(false);
   const [title, setTitle] = useState(project?.title ?? "");
   const [summary, setSummary] = useState(project?.summary ?? "");
   const [objective, setObjective] = useState(project?.plan?.objective ?? "");
   const [criteria, setCriteria] = useState(project?.plan?.criteria ?? "");
-  const original = project?.deadlineAt ? createTimeService().toLocal(project.deadlineAt, displayTimeZone()).slice(0, 16) : "";
+  const original = initial?.deadlineAt ? createTimeService().toLocal(initial.deadlineAt, displayTimeZone()).slice(0, 16) : "";
   const [deadline, setDeadline] = useState(original);
   const [people, setPeople] = useState<PickerEntry[]>([]);
   const [history, setHistory] = useState<ProjectRecord[]>([]);
@@ -57,9 +63,19 @@ export function ProjectForm({ workspaceId, currentUserId, project, close, saved 
     return () => { active = false; };
   }, [project]);
 
+  const changed = !initial || title.trim() !== initial.title || summary.trim() !== (initial.summary ?? "")
+    || objective !== (initial.plan?.objective ?? "") || criteria !== (initial.plan?.criteria ?? "") || deadline !== original;
+  const stale = initial?.version !== project?.version;
+
+  function cancel() {
+    if (busy) return;
+    if (initial && changed) setDiscard(true);
+    else close();
+  }
+
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (busy || !title.trim() || created) return;
+    if (busy || !changed || stale || !title.trim() || created) return;
     setBusy(true);
     setError("");
     try {
@@ -76,7 +92,7 @@ export function ProjectForm({ workspaceId, currentUserId, project, close, saved 
       }
       const participants = people.map(person => ({ userId: person.id, role: "contributor" as const }));
       const result = await projectApi.createGoal({
-        ...details, participants, bindings: projectBindings(workspaceId, { referenceId }), createPrimaryDecision: false,
+        ...details, participants, bindings: projectBindings(workspaceId, { referenceId }),
       });
       // Each optional app owns its side effects. Never retry creation when only setup failed.
       const failures: string[] = [];
@@ -95,27 +111,33 @@ export function ProjectForm({ workspaceId, currentUserId, project, close, saved 
       setBusy(false);
     }
   }
-  const done = created ? () => saved(created) : close;
+  if (discard) return <Dialog title={t("projects.head.discardTitle")} className="prj-dialog" onClose={() => setDiscard(false)}>
+    <div className="dialog-actions">
+      <button autoFocus type="button" className="text-button" onClick={() => setDiscard(false)}>{t("projects.head.keepEditing")}</button>
+      <button type="button" className="primary" onClick={close}>{t("projects.head.discard")}</button>
+    </div>
+  </Dialog>;
+  const done = created ? () => saved(created) : cancel;
   return <Dialog title={t(project ? "projects.edit" : "projects.create")} className="prj-dialog" onClose={() => { if (!busy) done(); }}>
     {created ? <>
       <p>{t("projects.form.setup")}</p>
       <p role="alert">{error}</p>
       <button type="button" className="primary" onClick={done}>{t("projects.form.open")}</button>
-    </> : <form onSubmit={event => void submit(event)}>
+    </> : <form autoComplete="off" onSubmit={event => void submit(event)}>
       <label>{t("projects.name")}
-        <input autoFocus required dir="auto" value={title} onChange={event => setTitle(limitedInput(event, 240))}/>
+        <input disabled={busy} autoFocus required dir="auto" value={title} onChange={event => setTitle(limitedInput(event, 240))}/>
       </label>
       <label>{t("projects.summary")}
-        <textarea rows={3} dir="auto" value={summary} onChange={event => setSummary(limitedInput(event, 4000))}/>
+        <textarea disabled={busy} rows={3} dir="auto" value={summary} onChange={event => setSummary(limitedInput(event, 4000))}/>
       </label>
       <label>{t("projects.plan.objective")}
-        <input dir="auto" maxLength={1000} value={objective} onChange={event => setObjective(event.target.value)}/>
+        <input disabled={busy} dir="auto" maxLength={1000} value={objective} onChange={event => setObjective(event.target.value)}/>
       </label>
       <label>{t("projects.plan.criteria")}
-        <textarea dir="auto" rows={2} maxLength={4000} value={criteria} onChange={event => setCriteria(event.target.value)}/>
+        <textarea disabled={busy} dir="auto" rows={2} maxLength={4000} value={criteria} onChange={event => setCriteria(event.target.value)}/>
       </label>
       <label>{t("projects.plan.deadline")}
-        <LocalDateField type="datetime-local" value={deadline} onChange={event => setDeadline(event.target.value)}/>
+        <LocalDateField disabled={busy} type="datetime-local" value={deadline} onChange={event => setDeadline(event.target.value)}/>
       </label>
       {!project && <>
         {history.length > 0 && <details>
@@ -129,11 +151,16 @@ export function ProjectForm({ workspaceId, currentUserId, project, close, saved 
           </div>
           {referenceId && <ProjectReferencePlan key={referenceId} referenceId={referenceId}/>}
         </details>}
-        <PeoplePicker kinds={["person"]} label={t("projects.nav.people")} placeholder={t("projects.team.find")}
-          disabled={busy} exclude={[...(currentUserId ? [currentUserId] : []), ...people.map(item => item.id)]}
+        {ownerId && <div className="prj-actions prj-owner">
+          <span>{t("projects.team.owner")}</span>
+          <PersonChip id={ownerId} name={owner?.name ?? t("projects.plan.me")} picture={owner?.picture}/>
+        </div>}
+        <PeoplePicker floating inputId="project-member-search" kinds={["person"]} label={t("projects.nav.people")} placeholder={t("projects.team.add")}
+          disabled={busy} exclude={[...(ownerId ? [ownerId] : []), ...people.map(item => item.id)]}
           onPick={person => {
             if (person.guest) return setError(t("projects.team.guest"));
-            setPeople(items => [...items, person]);
+            if (person.id === ownerId) return;
+            setPeople(items => items.some(item => item.id === person.id) ? items : [...items, person]);
             setError("");
           }}/>
         {people.length > 0 && <div className="prj-actions">{people.map(person =>
@@ -143,24 +170,25 @@ export function ProjectForm({ workspaceId, currentUserId, project, close, saved 
               onClick={() => setPeople(items => items.filter(item => item.id !== person.id))}>×</button></span>)}</div>}
         {calendar && session && !turnedOff(calendar, session.servicesOff) && <p className="prj-muted">{t("projects.form.calendar")}</p>}
         {available("groups") && <label className="prj-check">
-          <input type="checkbox" checked={group} onChange={event => setGroup(event.target.checked)}/>{t("projects.form.group")}
+          <Checkbox checked={group} disabled={busy} onChange={event => setGroup(event.target.checked)}/>{t("projects.form.group")}
         </label>}
-        {group && <>
+        {group && <div className="prj-group-options">
           {available("chat") && <label className="prj-check">
-            <input type="checkbox" checked={chat} onChange={event => setChat(event.target.checked)}/>{t("projects.team.chat")}
+            <Checkbox checked={chat} disabled={busy} onChange={event => setChat(event.target.checked)}/>{t("projects.team.chat")}
           </label>}
           <label className="prj-check">
-            <input type="checkbox" checked={mail} onChange={event => setMail(event.target.checked)}/>{t("projects.team.mail")}
+            <Checkbox checked={mail} disabled={busy} onChange={event => setMail(event.target.checked)}/>{t("projects.team.mail")}
           </label>
           {mail && <label className="prj-check">
-            <input type="checkbox" checked={notify} onChange={event => setNotify(event.target.checked)}/>{t("projects.team.notify")}
+            <Checkbox checked={notify} disabled={busy} onChange={event => setNotify(event.target.checked)}/>{t("projects.team.notify")}
           </label>}
-        </>}
+        </div>}
       </>}
+      {stale && <p className="error" role="alert">{t("projects.head.changed")}</p>}
       {error && <p className="error" role="alert">{error}</p>}
       <div className="dialog-actions">
-        <button type="button" className="text-button" disabled={busy} onClick={close}>{t("workspace.cancel")}</button>
-        <button type="submit" className="primary" disabled={busy || !title.trim()}>{t(project ? "projects.save" : "projects.submit")}</button>
+        <button type="button" className="text-button" disabled={busy} onClick={cancel}>{t("workspace.cancel")}</button>
+        <button type="submit" className="primary" {...pendingButton(busy, !title.trim() || stale || !changed)}>{t(project ? "projects.save" : "projects.submit")}</button>
       </div>
     </form>}
   </Dialog>;

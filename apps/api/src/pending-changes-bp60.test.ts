@@ -25,7 +25,7 @@ import type { AuditRecord } from "@open-workspace/server-core/audit";
 import { CAPABILITIES, inOwnConversation, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import { DOCUMENT_REVIEW, type DocumentReview } from "@open-workspace/server-core/document-review";
 import type { ServerModule } from "@open-workspace/server-core/module";
-import { PENDING_CHANGES_PORT, type PendingChangesPort } from "@open-workspace/server-core/pending-changes";
+import { PENDING_CHANGES_PORT, PENDING_CHANGES_REPOSITORY, type PendingChangesPort, type PendingChangesRepository } from "@open-workspace/server-core/pending-changes";
 import { REQUESTS, type Requests } from "@open-workspace/server-core/requests";
 import { installed } from "./server.ts";
 import { accountsServer, turnOnWithDefaults, type Headers } from "./testing.ts";
@@ -63,11 +63,12 @@ const script = (responses: object[], promptIncludes?: string) =>
   });
 
 function probePending() {
-  const held: { port?: PendingChangesPort; registry?: CapabilityRegistry; requests?: Requests; documentReview?: DocumentReview } = {};
+  const held: { port?: PendingChangesPort; repository?: PendingChangesRepository; registry?: CapabilityRegistry; requests?: Requests; documentReview?: DocumentReview } = {};
   const module: ServerModule = {
-    manifest: { id: "probebp60", version: "0.0.1", platform: 1, optional: [PENDING_CHANGES_PORT, CAPABILITIES, REQUESTS, DOCUMENT_REVIEW] },
+    manifest: { id: "probebp60", version: "0.0.1", platform: 1, optional: [PENDING_CHANGES_PORT, PENDING_CHANGES_REPOSITORY, CAPABILITIES, REQUESTS, DOCUMENT_REVIEW] },
     start(_context, services) {
       held.port = services.find(PENDING_CHANGES_PORT);
+      held.repository = services.find(PENDING_CHANGES_REPOSITORY);
       held.registry = services.find(CAPABILITIES);
       held.requests = services.find(REQUESTS);
       held.documentReview = services.find(DOCUMENT_REVIEW);
@@ -246,7 +247,8 @@ dualDb("PND-BP-AT-01: own secretary writes directly with 'by your secretary' ver
 });
 
 dualDb("PND-BP-AT-02 & PND-BP-AT-03: autonomous worktree -> one-click confirm, AGP-052 refusal, and mandatory high-impact detail gates", async (context, _engine, vars) => {
-  const server = await accountsServer(context, vars);
+  const { module, held } = probePending();
+  const server = await accountsServer(context, vars, [...installed, module]);
   const { ok, mcpTool } = helpers(server);
   const ada = await server.person("ada", "admin");
   const assistant = await server.app("Autonomous Bot", ada);
@@ -272,6 +274,21 @@ dualDb("PND-BP-AT-02 & PND-BP-AT-03: autonomous worktree -> one-click confirm, A
   assert.equal(pending.requiresDetailReview, false);
   assert.equal(pending.canUndo, true);
   assert.ok(pending.computedFacts.summaryLines.length > 0, "deterministic server-computed facts must be populated");
+
+  // A retired project review must not consume the first slot or accept a confirmation by ID.
+  const store = held.repository!;
+  const active = await store.getPendingChange("default", pending.id);
+  assert.ok(active);
+  const legacyId = "retired-project-review";
+  await store.savePendingChange({
+    ...active, id: legacyId, targetKind: "projects.decision", targetId: "retired", worktreeId: undefined,
+    updatedAt: active.updatedAt + 1,
+  });
+  const page = await ok<{ items: PendingChangeView[] }>(pcIds.list, { limit: 1 }, ada);
+  assert.deepEqual(page.items.map(item => item.id), [pending.id]);
+  assert.equal((await server.capability(pcIds.get, { id: legacyId }, ada)).status, 404);
+  assert.equal((await server.capability(pcIds.confirm, { id: legacyId, fromCard: true }, ada)).status, 404);
+  assert.equal((await store.getPendingChange("default", legacyId))?.status, "pending");
 
   // AGP-052 HARD INVARIANT: agent/app and service account NEVER confirm or open details on pending changes (403).
   assert.equal((await server.capability(pcIds.confirm, { id: pending.id, fromCard: true }, assistant.headers)).status, 403);

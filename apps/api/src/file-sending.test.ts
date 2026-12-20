@@ -58,7 +58,7 @@ async function on(context: TestContext, engine: Engine) {
 for (const engine of ["sqlite", "postgres"] as const) {
   const where = engine === "sqlite" ? "SQLite" : "PostgreSQL";
 
-  test(`OD4-AT-03 on ${where}: calendar and decision attachments are recorded, and an abandoned sending rolls back`, async (context) => {
+  test(`OD4-AT-03 on ${where}: calendar and project attachments are recorded, and an abandoned sending rolls back`, async (context) => {
     const { as, capability, meet, documents, file, person, tool } = await on(context, engine);
     const ada = await person("ada", "member");
     const plan = await file(ada, "Roadmap");
@@ -67,10 +67,16 @@ for (const engine of ["sqlite", "postgres"] as const) {
       attachments: [{ type: "drive.file", id: plan.id }],
     }, ada);
     assert.equal(meeting.status, 200, JSON.stringify(meeting.body));
-    const decision = await capability("projects.decision.create", { question: "Approve the roadmap?", ownerId: "ada", deciderIds: ["ada"] }, ada);
-    assert.equal(decision.status, 200, JSON.stringify(decision.body));
-    const material = await tool("projects.material.attach", { decisionId: decision.body.id, kind: "document", title: "Roadmap", sourceResourceType: "drive.file", sourceResourceId: plan.id }, ada);
+    const project = await capability("projects.project.create", { title: "Roadmap" }, ada);
+    assert.equal(project.status, 200, JSON.stringify(project.body));
+    const material = await tool("projects.project.bind", {
+      projectId: project.body.id, bindingRole: "supporting", resource: { workspace: "default", type: "drive.file", id: plan.id },
+    }, ada);
     assert.equal(material.refused, false, JSON.stringify(material.body));
+    const retired = await documents().prepareSent!(as("ada"), [plan.id], {
+      app: "projects", resource: "projects.decision", place: "retired", name: "Private question",
+    });
+    await retired();
     const seen = await capability(fileSendingOperations.sentList, { id: plan.id }, ada);
     assert.deepEqual(seen.body.map((row: { app: string }) => row.app).sort(), ["calendar", "projects"]);
     const record = await documents().prepareSent!(as("ada"), [plan.id], { app: "meet", place: "call", resource: "meet.session" });

@@ -1,4 +1,6 @@
 import { expect, test } from "@playwright/test";
+import { expectReadableHover } from "./support/contrast";
+import { clickOnceWhilePending } from "./support/pending-action";
 import { instant } from "../platform/intl/src/time";
 import { expectSingleFocusRing, madeSheet, openProduct, SERVER, startEmpty, tool } from "./support/workspace";
 
@@ -108,6 +110,36 @@ test("project search fields show a single focus ring and standalone fields keep 
   await search.fill("Review 4");
   await expectSingleFocusRing(search);
   await expect(search).toHaveValue("Review 4");
+  const graph = page.locator(".pg");
+  await graph.getByRole("button", { name: "List", exact: true }).click();
+  await graph.locator(".pg-node").click();
+  await expect(search).toHaveValue("Review 4");
+  const source = graph.locator(".pg-proof a");
+  await expect(source).toHaveAttribute("href", /^#\/tasks\/item\//);
+  await expect(source).toHaveAttribute("target", "_blank");
+  const location = page.url();
+  const [tab] = await Promise.all([page.context().waitForEvent("page"), source.click()]);
+  await expect(tab.locator("body")).toContainText("Review 4");
+  await tab.close();
+  await page.bringToFront();
+  await expect(page).toHaveURL(location);
+  await expect(search).toHaveValue("Review 4");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator(".pg-evidence")).toHaveCount(0);
+  await graph.locator(".pg-node").click();
+  await expect(page.getByRole("dialog", { name: "Review 4" })).toBeInViewport();
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".pg-evidence")).toHaveCount(0);
+  await expect(search).toHaveValue("Review 4");
+  await graph.locator(".pg-node").click();
+  const close = page.locator(".pg-dialog .pg-kind button");
+  await expect(close).toBeInViewport();
+  await expect(close).toHaveCSS("border-top-width", "0px");
+  await close.click();
+  await search.fill("Nothing here");
+  await graph.getByRole("button", { name: "Clear filters" }).click();
+  await expect(search).toHaveValue("");
+  await expect(graph.locator(".pg-node[data-kind=task]")).toHaveCount(7);
 });
 
 test("the project counts all readable linked tasks and keeps restricted tasks out of drilldowns", async ({ page, request }) => {
@@ -221,6 +253,11 @@ test("the overview counts a calendar event only once and keeps project actions i
   await expect(page.locator(".pt-entry").filter({ hasText: title })).toHaveCount(1);
   await page.locator(".pt-sources button").first().click();
   await expect(page.getByRole("button", { name: /Unlink/ })).toHaveCount(2);
+  const projectRoute = page.url();
+  await page.locator(".pt-source button").filter({ hasText: title }).click();
+  await expect(page.locator(".cal-details-title")).toContainText(title);
+  await expect(page).toHaveURL(projectRoute);
+  await expect(page.locator(".pt-source a")).toHaveAttribute("target", "_blank");
 });
 
 test("a scheduled project reminder runs in the worker without a model or an open project", async ({ page, request }) => {
@@ -237,6 +274,50 @@ test("a scheduled project reminder runs in the worker without a model or an open
   }, { timeout: 20000 }).toEqual([watch.id]);
   await page.goto("/#/projects/p/" + projectId);
   await expect(page.getByTestId("goal-watch-triggered")).toContainText("Check the reply");
+});
+
+test("a progress report uses a template, protects retained files and leaves the project open", async ({ page, request }) => {
+  const { book } = await madeSheet(request);
+  const project = await tool(request, "projects_project_create", { title: "Launch readiness" });
+  await tool(request, "projects_project_bind", {
+    projectId: project.id, resource: { workspace: project.workspaceId, type: "drive.file", id: book.id }, bindingRole: "supporting",
+  });
+  await page.goto("/#/projects/p/" + project.id);
+  const location = page.url();
+  await expect(page.getByRole("button", { name: "Unlink", exact: true })).toBeVisible();
+  await page.getByTestId("goal-open-report-modal-btn").click();
+  const report = page.getByTestId("goal-report-modal");
+  await expect(report.getByTestId("goal-report-prompt-input")).toHaveCount(0);
+  await report.getByTestId("goal-generate-slide-btn").click();
+  await expect(report.getByTestId("goal-generate-slide-btn")).toHaveAttribute("aria-pressed", "true");
+  await expect(report.getByTestId("goal-generate-smartdoc-btn")).toHaveAttribute("aria-pressed", "false");
+  await expect(report).toContainText("prevents permanent project deletion");
+  const create = report.getByTestId("goal-report-create");
+  await expectReadableHover(create);
+  await page.route("**/capabilities/projects.project.report.generate", route => route.abort(), { times: 1 });
+  await create.click();
+  await expect(report.getByRole("alert")).toBeVisible();
+  await expect(report.getByTestId("goal-generate-slide-btn")).toHaveAttribute("aria-pressed", "true");
+  // Returning from the generated file rechecks access while the report list may still be loading.
+  const release = Promise.withResolvers<void>();
+  await page.route("**/capabilities/projects.project.report.list", async route => {
+    await release.promise;
+    await route.continue();
+  }, { times: 1 });
+  try {
+    const loading = page.waitForRequest("**/capabilities/projects.project.report.list");
+    await clickOnceWhilePending(create, "projects.project.report.generate");
+    await expect(report.getByRole("link")).toHaveAttribute("target", "_blank");
+    await loading;
+    const checked = page.waitForResponse("**/capabilities/projects.project.get");
+    await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+    await checked;
+  } finally { release.resolve(); }
+  await page.keyboard.press("Escape");
+  await expect(page.getByTestId("goal-report-card-slide")).toBeVisible();
+  await expect(page).toHaveURL(location);
+  await expect(page.locator(".prj-materials")).toContainText("prevent permanent project deletion");
+  await expect(page.getByRole("button", { name: "Unlink", exact: true })).toHaveCount(0);
 });
 
 test("a project keeps its chosen sheet, shows one action for the latest revision and can be reopened and found", async ({ page, request }) => {
@@ -276,10 +357,18 @@ test("a project keeps its chosen sheet, shows one action for the latest revision
   await expect(reminder).toContainText("Date check");
 
   await button("Edit project").click();
+  await expect(button("Save")).toBeDisabled();
   await projectName.fill(updated);
+  await page.keyboard.press("Escape");
+  await button("Keep editing").click();
+  await expect(projectName).toHaveValue(updated);
   await button("Save").click();
   await expect(heading.filter({ hasText: updated })).toBeVisible();
   await button("Archive").click();
+  await page.keyboard.press("Escape");
+  await expect(button("Reopen")).toHaveCount(0);
+  await button("Archive").click();
+  await page.getByTestId("goal-archive-confirm").click();
   await button("Reopen").click();
   await expect(button("Archive")).toBeVisible();
   await button("Back to projects").or(page.getByRole("link", { name: "Back to projects", exact: true })).click();
@@ -330,6 +419,7 @@ test("a project keeps its chosen sheet, shows one action for the latest revision
   await button("Add to project").click();
   await expect(linked).toHaveAttribute("href", original!);
   await button("Archive").click();
+  await page.getByTestId("goal-archive-confirm").click();
   await button("Delete project").click();
   await page.getByRole("dialog", { name: "Delete project" }).getByRole("button", { name: "Delete project" }).click();
   await expect(button("New project")).toBeVisible();
@@ -346,6 +436,7 @@ test("a project can reuse a previous checklist and follow tasks without mandator
   await name.fill(previous);
   await button("Create").click();
   await button("Archive").click();
+  await page.getByTestId("goal-archive-confirm").click();
   await expect(button("Reopen")).toBeVisible();
   await button("Back to projects").click();
   await button("New project").click();
@@ -353,6 +444,11 @@ test("a project can reuse a previous checklist and follow tasks without mandator
   await page.getByText("Use a past project as a reference").click();
   await button(previous).click();
   await expect(page.getByText("Checklist based on " + previous)).toBeVisible();
+  const participant = page.locator(".prj-dialog .psect-plan .pc-chip").first();
+  await participant.locator(".pc-trigger").focus();
+  await expect(participant.locator(".pc-popup")).toBeInViewport();
+  await page.keyboard.press("Escape");
+  await expect(name).toHaveValue("Renewal this year");
   await button("Create").click();
   const more = button("More");
   await expect(more).toBeVisible();
@@ -398,7 +494,7 @@ test("a project can reuse a previous checklist and follow tasks without mandator
   await button("Related projects").click();
   await expect(button("Add dependency")).toBeVisible();
   await button("Approvals").click();
-  await expect(page.getByRole("heading", { name: "Project approvals" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Project approvals", exact: true })).toBeVisible();
   await more.click();
   await button("Automation").click();
   await expect(button("Link workflow")).toBeVisible();
@@ -406,6 +502,7 @@ test("a project can reuse a previous checklist and follow tasks without mandator
   await button("Retrospective").click();
   await expect(button("Draft review document")).toBeVisible();
   await button("Archive").click();
+  await page.getByTestId("goal-archive-confirm").click();
   await expect(button("Reopen")).toBeVisible();
 });
 
@@ -446,14 +543,21 @@ test("shared drives stay separate and a project can create a team calendar, grou
   });
   expect(offset).toBeLessThanOrEqual(1);
   const projectRoute = page.url();
+  const opened = page.context().waitForEvent("page");
   await projectCalendar.click();
-  await expect(page.locator(".cal-project-filter")).toContainText(title);
-  await page.goto(projectRoute);
+  const fullCalendar = await opened;
+  await expect(fullCalendar.locator(".cal-project-filter")).toContainText(title);
+  await fullCalendar.close();
+  await expect(page).toHaveURL(projectRoute);
+  await expect(page.locator(".cal-embedded")).toBeVisible();
   await expect(page.getByTestId("goal-dashboard-title")).toHaveText(title);
   await button("Archive").click();
+  await page.getByTestId("goal-archive-confirm").click();
   await expect(button("Reopen")).toBeVisible();
   await page.getByTestId("goal-share-btn").click();
   await page.getByTestId("goal-share-tab-members").click();
   await page.getByTestId("goal-share-add-btn").click();
+  await expect(page.getByTestId("goal-share-grant-members")).toHaveCount(0);
+  await page.getByTestId("goal-share-confirm-btn").click();
   await expect(page.getByTestId("goal-share-grant-members")).toBeVisible();
 });

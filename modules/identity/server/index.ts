@@ -24,7 +24,6 @@ import { AGENT_DELEGATIONS, DELEGATION_POLICY, HOST_ACTS, hostActs } from "@open
 import { agentDelegations, delegationEvents, noDelegations } from "./delegations.ts";
 import { delegationCapabilities } from "./delegation-capabilities.ts";
 import { EVENTS, type Events } from "@open-workspace/server-core/events";
-import { FEATURE_SUITES } from "@open-workspace/server-core/feature-suites";
 import { LOCALIZATION } from "@open-workspace/server-core/localization";
 import { chatPlatformEvents, platformLinkEvents } from "@open-workspace/core/chat-platform-installations";
 import { CHAT_PLATFORMS } from "@open-workspace/server-core/chat-platforms";
@@ -58,7 +57,6 @@ import type { IncomingMessage } from "node:http";
 import { routes, SIGN_IN_ERROR, type Principal, type Session, type SignInError, type User } from "@open-workspace/core/api";
 import { DEFAULT_WORKSPACE } from "@open-workspace/core/context";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
-import { suiteDisabledReason } from "@open-workspace/core/feature-suites";
 import type { Config } from "@open-workspace/server-core/config";
 import { cookie, readCookie } from "@open-workspace/server-core/cookies";
 import { IDENTITY, LOCAL_USER, type Identity } from "@open-workspace/server-core/identity";
@@ -95,7 +93,6 @@ import { ACCOUNT_PROVISIONING, SCIM_DIRECTORY, type ScimDirectory } from "@open-
 import { POSTURE_SIGNALS } from "@open-workspace/server-core/security-posture";
 import { createAccountProvisioning, scimService, scimSettings } from "./scim.ts";
 import { orgSsoService } from "./sso-providers.ts";
-import type { ConfigDefinition } from "@open-workspace/core/configuration";
 import { checkLogoutToken, LogoutTokenError, seenTokens } from "./back-channel.ts";
 import { browserEvents } from "@open-workspace/core/protection";
 import { BROWSER_KEYS, principalBrowser, type BrowserKeys } from "@open-workspace/server-core/browsers";
@@ -173,7 +170,7 @@ export const administratorStep: SetupStepDeclaration = {
 export function accountModule(installation?: InstallationSessions): ServerModule {
   return {
     manifest: {
-      id: "identity", version: "0.1.0", platform: 1, essential: true, requires: [ACCOUNTS_REPOSITORY], optional: [{ ...HANDOVERS, lookup: "on-use" }, CHAT_PRIVATE_INBOX, { ...CHAT_FORWARD_DISPATCH, lookup: "on-use" }, { ...AI_FEEDBACK_PORT, lookup: "on-use" }, SETUP_PROBES, SERVER_SKILLS, CAPABILITIES, FEATURE_SUITES, MEMBERSHIPS, ADMIN_PRIVILEGES, { ...SCIM_DIRECTORY, lookup: "on-use" }, POSTURE_SIGNALS, APPS_REPOSITORY, CONFIGURATION, EVENTS, AUDIT_LOG, SECRETS, OUTBOUND_MAIL, CHAT_PLATFORMS, CHAT_PLATFORM_REPOSITORY, CHAT_TARGET_REPOSITORY, PLATFORM_GRANT_REPOSITORY, LOCALIZATION, TIME, OUTSIDE_TRANSPORT, KEPT_CONNECTIONS, OUTSIDE_SOCKET, TASKS, REQUESTS, INSIDE_AGENT_FEED, MENTION_TASK_RECORD, { ...MENTIONABLE, lookup: "on-use" }, { ...AUTHORIZATION, lookup: "on-use" }, DELEGATION_POLICY],
+      id: "identity", version: "0.1.0", platform: 1, essential: true, requires: [ACCOUNTS_REPOSITORY], optional: [{ ...HANDOVERS, lookup: "on-use" }, CHAT_PRIVATE_INBOX, { ...CHAT_FORWARD_DISPATCH, lookup: "on-use" }, { ...AI_FEEDBACK_PORT, lookup: "on-use" }, SETUP_PROBES, SERVER_SKILLS, CAPABILITIES, MEMBERSHIPS, ADMIN_PRIVILEGES, { ...SCIM_DIRECTORY, lookup: "on-use" }, POSTURE_SIGNALS, APPS_REPOSITORY, CONFIGURATION, EVENTS, AUDIT_LOG, SECRETS, OUTBOUND_MAIL, CHAT_PLATFORMS, CHAT_PLATFORM_REPOSITORY, CHAT_TARGET_REPOSITORY, PLATFORM_GRANT_REPOSITORY, LOCALIZATION, TIME, OUTSIDE_TRANSPORT, KEPT_CONNECTIONS, OUTSIDE_SOCKET, TASKS, REQUESTS, INSIDE_AGENT_FEED, MENTION_TASK_RECORD, { ...MENTIONABLE, lookup: "on-use" }, { ...AUTHORIZATION, lookup: "on-use" }, DELEGATION_POLICY],
       provides: [IDENTITY, SERVICE_ACCOUNTS, AGENT_ACCOUNTS, BROWSER_KEYS, CHAT_PRIVATE_SEND, CHAT_TARGETS, TASK_CREDENTIALS, TASK_BEARER, ACCOUNT_ADDRESSES, ACCOUNT_PROVISIONING, AGENT_DELEGATIONS, HOST_ACTS],
       configuration: translateSettings([chatDeliveryRetention, platformLinkLifetime, platformTaskInputHours, ...grantSettings, ...trustSettings, ...appSettings, ...serviceAccountSettings, ...ownAccountSettings, ...profileSettings, ...signInServiceSettings, ...sessionSettings, ...requirementSettings, ...passwordPolicySettings, ...transportSettings, ...browserSettings, ...scimSettings], { "zh-CN": settingsZhCN }),
       setup: [administratorStep],
@@ -399,66 +396,6 @@ export function accountModule(installation?: InstallationSessions): ServerModule
               outputKind: linked.outputKind,
               level: 2,
             });
-          },
-          async onStance({
-            row,
-            stance,
-            account,
-            requestId,
-          }: {
-            row: { id: string; workspace: string; platform: string; installation: string };
-            stance: {
-              decisionId: string;
-              optionId: string;
-              optionVersion: number;
-              proposalId?: string;
-              stance: "agree" | "disagree" | "agree_with_conditions" | "question";
-              conditionText?: string;
-              questionText?: string;
-            };
-            account: string;
-            requestId: string;
-          }) {
-            const suites = services.find(FEATURE_SUITES);
-            if (suites && !(await suites.isEnabled(row.workspace, "projects.governance"))) {
-              throw new WorkspaceError("not_enabled", suiteDisabledReason("projects.governance"));
-            }
-            const registry = services.find(CAPABILITIES);
-            if (!registry?.definitions().some((def) => def.id === "projects.stance.set")) return;
-            const memberships = services.find(MEMBERSHIPS);
-            let role: ExecutionContext["role"] = "member";
-            if (memberships) {
-              const places = await memberships.of(account).catch(() => []);
-              const found = places.find((p) => p.id === row.workspace);
-              if (!found || found.role === "guest") return;
-              role = found.role;
-            }
-            // Invoke via SYSTEM_ACTOR with verified human `onBehalfOfUserId` so `projects.stance.set`
-            // trusts the verified external `sourcePlatform` (impossible to spoof over HTTP/MCP) while
-            // still enforcing every live decision & proposal-source read check as `account`.
-            const as: ExecutionContext = {
-              workspace: row.workspace,
-              role,
-              actor: SYSTEM_ACTOR,
-              scopes: ["read", "write"],
-              channel: "automation",
-              requestId,
-            };
-            await registry.execute(
-              "projects.stance.set",
-              {
-                decisionId: stance.decisionId,
-                optionId: stance.optionId,
-                optionVersion: stance.optionVersion,
-                ...(stance.proposalId ? { proposalId: stance.proposalId } : {}),
-                stance: stance.stance,
-                ...(stance.conditionText ? { conditionText: stance.conditionText } : {}),
-                ...(stance.questionText ? { questionText: stance.questionText } : {}),
-                onBehalfOfUserId: account,
-                sourcePlatform: row.platform,
-              },
-              as,
-            );
           },
         };
         const refreshPrivatePosts = privateRevisionWorker(chat, tasks, sender, reach.inbox);

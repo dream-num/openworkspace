@@ -115,6 +115,7 @@ test("mixed categories unfold by type and the legend isolates a branch", async (
   await expect(page.locator(".pg-camera")).toBeVisible();
   const legend = page.locator(".pg-legend");
   await expect(legend.locator("button")).toHaveCount(6);
+  await expect(legend).toBeInViewport({ ratio: 0.99 });
   await page.evaluate(() => new Promise<void>(done => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
   await page.screenshot({ path: info.outputPath("categories.png"), animations: "disabled" });
   await legend.getByRole("button", { name: /Task/ }).click();
@@ -122,6 +123,14 @@ test("mixed categories unfold by type and the legend isolates a branch", async (
   await expect(page.locator(".pg-proof a")).toHaveAttribute("href", /^#\/tasks\/item\//);
   await legend.locator("button").click();
   await expect(page.locator(".pg-filters > span")).toContainText("144");
+  await page.locator(".pg-bar").getByRole("button", { name: "List" }).click();
+  await page.getByLabel("All relationships").selectOption("books");
+  await expect(page.locator(".pg-filters > span")).toContainText("48");
+  await expect(page.locator(".pg-node[data-kind=task]")).toHaveCount(0);
+  await page.getByLabel("All types").selectOption("booking");
+  await expect(page.locator(".pg-node")).toHaveCount(24);
+  await page.locator(".pg-node").first().click();
+  await expect(page.locator(".pg-connections")).toContainText("Launch review");
 });
 
 // The shared Drive reset leaves task events and indexing jobs in place.

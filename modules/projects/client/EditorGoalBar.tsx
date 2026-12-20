@@ -9,11 +9,12 @@ import {
   PROJECT_CAPABILITIES,
   type GoalReportArtifact,
 } from "@open-workspace/core/projects";
+import { ExternalLink } from "@open-workspace/client-core/ui/icons";
 import { FILE_RESOURCE } from "@open-workspace/core/surface";
 import { scheduledProject } from "./project-context";
 
 /*
- * Project context & "Attached Decision Chain" Drawer (ADR 0117).
+ * Project context and report sources (ADR 0117).
  *
  * Strictly invisible (`null`) unless:
  *   (a) The open Drive/Office file is bound to an active Project in which the caller participates, OR
@@ -197,6 +198,7 @@ export default function EditorGoalBar({ fileId, fileName }: EditorGoalSlotProps)
               type="button"
               className="text-button"
               data-testid="editor-attached-chain-toggle"
+              aria-expanded={drawerOpen}
               onClick={() => setDrawerOpen((prev) => !prev)}
             >
               {t("projects.editorBar.attachedChain", { count: report.evidenceRefs.length })}
@@ -239,10 +241,11 @@ export default function EditorGoalBar({ fileId, fileName }: EditorGoalSlotProps)
           style={{
             position: "fixed",
             top: "108px",
-            right: "16px",
+            insetInlineEnd: "16px",
             bottom: "24px",
             width: "340px",
-            maxWidth: "90vw",
+            maxWidth: "calc(100vw - 32px)",
+            boxSizing: "border-box",
             zIndex: 1100,
             overflowY: "auto",
             padding: "16px",
@@ -262,8 +265,8 @@ export default function EditorGoalBar({ fileId, fileName }: EditorGoalSlotProps)
             {t("projects.editorBar.drawerLead")}
           </p>
           <p style={{ fontSize: "var(--ow-font-size-12)" }}>
-            <a href={`#/projects/p/${encodeURIComponent(report.projectId)}`}>
-              {t("projects.editorBar.openGoalFromReport")}
+            <a href={`#/projects/p/${encodeURIComponent(report.projectId)}`} target="_blank" rel="noopener noreferrer">
+              {t("projects.editorBar.openGoalFromReport")} <ExternalLink size={14} aria-hidden/>
             </a>
           </p>
           {report.evidenceRefs.length === 0 ? (
@@ -287,10 +290,12 @@ export default function EditorGoalBar({ fileId, fileName }: EditorGoalSlotProps)
                   </div>
                   <a
                     href={ref.href}
+                    target="_blank" rel="noopener noreferrer"
+                    title={t("projects.panel.newTab", { name: ref.label })}
                     data-testid={`report-chain-ref-${ref.tag}`}
                     style={{ fontSize: "var(--ow-font-size-12)", color: "var(--ow-color-primary)" }}
                   >
-                    {t("projects.editorBar.jumpToSource")}
+                    {t("projects.editorBar.jumpToSource")} <ExternalLink size={14} aria-hidden/>
                   </a>
                 </li>
               ))}

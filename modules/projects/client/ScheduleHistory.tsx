@@ -5,6 +5,7 @@ import { displayTimeZone } from "@open-workspace/client-core/localization";
 import { displayDate, displayDateTime } from "@open-workspace/client-core/model";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
+import { ChevronDown } from "@open-workspace/client-core/ui/icons";
 import { APPROVAL_REQUEST_RESOURCE, type ApprovalRequestDetail } from "@open-workspace/core/approvals";
 import type { FactHistoryResult } from "@open-workspace/core/knowledge";
 import type { ProjectRecord } from "@open-workspace/core/projects";
@@ -149,8 +150,10 @@ export function ScheduleHistory({ goal, rows }: { goal: ProjectRecord; rows: Pro
   const [open, setOpen] = useState(false);
   const events = visibleEvents(rows);
   if (!events.length) return null;
-  return <section className="psect-plan">
-    <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>{t("projects.schedule.history")}</button>
+  return <section>
+    <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
+      {t("projects.schedule.history")}<ChevronDown size={16} aria-hidden/>
+    </button>
     {open && <Inspector goal={goal} events={events}/>}
   </section>;
 }

@@ -239,6 +239,12 @@ export function createNotifications(options: ServiceOptions): NotificationsServi
     const blocked = new Set<string>();
     for (const row of stored) {
       const resource = row.resource;
+      // Persisted cards outlive the handler that supplied their text, links and actions.
+      if (resource?.type === "projects.decision" ||
+        (row.app === "copilot" && row.category === "pending_change" && /^\/#\/projects\/[^/?#]+$/.test(row.link ?? ""))) {
+        blocked.add(row.id);
+        continue;
+      }
       if (!resource || !options.requiresRead?.(row.app, resource.type)) continue;
       if (!authorization) {
         blocked.add(row.id);

@@ -37,7 +37,6 @@ import { CAPABILITIES, type Capability } from "@open-workspace/server-core/capab
 import { DRIVE_APPROVALS_PORT } from "@open-workspace/server-core/drive-approvals";
 import { EVENTS } from "@open-workspace/server-core/events";
 import { LEARNING_CAPTURE } from "@open-workspace/server-core/learning";
-import { DECISION_SOURCE_PORT } from "@open-workspace/server-core/projects";
 import { MEMBERSHIPS } from "@open-workspace/server-core/memberships";
 import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
 import { NOTIFICATIONS } from "@open-workspace/server-core/notifications";
@@ -192,7 +191,6 @@ export const approvals: ServerModule = {
       { ...CALENDAR_OOO_PORT, lookup: "on-use" },
       { ...APPROVAL_TODOS_PORT, lookup: "on-use" },
       { ...LEARNING_CAPTURE, lookup: "on-use" },
-      { ...DECISION_SOURCE_PORT, lookup: "on-use" },
     ],
     events: Object.values(approvalsEvents),
     privileges: [
@@ -311,7 +309,6 @@ export const approvals: ServerModule = {
       calendarOoo: () => services.find(CALENDAR_OOO_PORT),
       todos: () => services.find(APPROVAL_TODOS_PORT),
       learning: () => services.find(LEARNING_CAPTURE),
-      decisionSources: () => services.find(DECISION_SOURCE_PORT),
       now: server.now,
     });
 

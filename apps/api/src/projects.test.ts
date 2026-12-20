@@ -74,8 +74,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
       assert.equal(project.ownerId, "ada");
       assert.equal(project.state, "active");
       assert.equal(project.canManage, true);
-      assert.equal(project.primaryDecisionId, undefined);
-      assert.deepEqual(project.decisionIds, []);
+      assert.ok(!("primaryDecisionId" in project) && !("decisionIds" in project));
       assert.deepEqual(project.bindings, []);
       assert.deepEqual(await run(caps.digest, { projectId }), { signals: [], partial: false });
       await assertDenied(caps.digest, { projectId }, participant);
@@ -190,7 +189,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const byOwner = await http<Page>(caps.goalList, { suggest: true, query: start.suggestions[0].owner });
     assert.deepEqual(byOwner.suggestions.map(s => s.id).sort(), [first.id, second.id].sort());
 
-    const review = await http<ProjectRecord>(caps.goalCreate, { title: "Renewal review", createPrimaryDecision: false });
+    const review = await http<ProjectRecord>(caps.goalCreate, { title: "Renewal review" });
     const template = await http<{ id: string }>("approvals.template.create", {
       slug: "renewal-check", name: "Check renewal", description: "Review the proposed terms",
       formSchema: { fields: [{ id: "note", label: "Purpose", type: "short_text", required: true }] },

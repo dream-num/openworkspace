@@ -1,14 +1,15 @@
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
-import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { Component, lazy, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { useModelsConfigured } from "@open-workspace/client-core/account";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayTimeZone } from "@open-workspace/client-core/localization";
 import { displayDate } from "@open-workspace/client-core/model";
+import { Modal } from "@open-workspace/client-core/shell";
 import { focusSecretaryComposer } from "@open-workspace/client-core/surface";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { CalendarDays, Check, ChevronRight, ClipboardList, FileText, FolderKanban, Link as LinkIcon, ListChecks, MessagesSquare, Radar, Search, Users, X } from "@open-workspace/client-core/ui/icons";
+import { CalendarDays, Check, ChevronRight, ClipboardList, ExternalLink, FileText, FolderKanban, Link as LinkIcon, ListChecks, MessagesSquare, Radar, Search, SlidersHorizontal, Users, X } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { PROJECT_CAPABILITIES, type ProjectRecord, type ProjectSuggestion } from "@open-workspace/core/projects";
 import { overlap } from "./booking-overlap";
@@ -46,7 +47,8 @@ export function ProjectQuestions({ goal }: { goal: ProjectRecord }) {
 type GraphData = { edges: Connection[]; projects: ProjectRecord[]; paths: Path[]; incomplete: boolean };
 type Group = ReturnType<typeof relations>[number];
 
-function Evidence({ group, projects, since, related, jump }: {
+function Evidence({ group, projects, since, related, jump, close, back, heading }: {
+  close?: () => void; back?: () => void; heading: string;
   related: { edge: Connection; path: Path }[]; jump(key: string): void; group: Group; projects: ProjectRecord[]; since: number }) {
   const t = useT();
   const locale = useLocale();
@@ -58,8 +60,11 @@ function Evidence({ group, projects, since, related, jump }: {
   const Icon = icons[item.category];
   const date = (value: number) => displayDate(value, locale, { dateStyle: "medium", timeStyle: "short" });
   return <aside className="pg-evidence" aria-label={t("projects.graph.record")} aria-live="polite">
-    <div className="pg-kind"><Icon size={18}/>{t(`projects.graph.${item.category}`)}</div>
-    <h3>{item.personId ? <PersonChip id={item.personId} name={item.title} size={32}/> : item.title}</h3>
+    <div className="pg-kind"><Icon size={18}/>{t(`projects.graph.${item.category}`)}
+      {close && <button type="button" onClick={close} aria-label={t("projects.panel.close")}><X size={20}/></button>}
+    </div>
+    {back && <button type="button" className="pg-back" onClick={back}>{t("projects.graph.back")}</button>}
+    <h3 id={heading}>{item.personId ? <PersonChip id={item.personId} name={item.title} size={32}/> : item.title}</h3>
     {(group.different || group.shared) && <p className="pg-fact">{t(group.different ? "projects.graph.diff" : "projects.graph.same")}</p>}
     {item.category === "booking" && group.shared && <div className="pg-simulation">
       <label>{t("projects.graph.simulate", { name: projects[0].title })}
@@ -81,7 +86,9 @@ function Evidence({ group, projects, since, related, jump }: {
             {path.personId ? <PersonChip id={path.personId} name={path.title} size={20} embedded defer/> : <bdi>{path.title}</bdi>}
           </button>
           {edge.quote && edge.quote !== path.title && <q>{edge.quote}</q>}
-          <a href={edge.evidence} title={t("projects.graph.evidence")} aria-label={t("projects.graph.evidence")}><LinkIcon size={16}/></a>
+          <a href={edge.evidence} target="_blank" rel="noopener noreferrer"
+            title={t("projects.graph.linkEvidence", { name: path.title })}
+            aria-label={t("projects.graph.linkEvidence", { name: path.title })}><ExternalLink size={16}/></a>
         </div>)}
         {limit < related.length && <button type="button" onClick={() => setLimit(n => n + 30)}>{t("projects.graph.next")}</button>}
       </div>
@@ -95,7 +102,9 @@ function Evidence({ group, projects, since, related, jump }: {
       {row.note && <p>{row.note}</p>}
       {row.start !== undefined && <span>{date(row.start)}{row.end !== undefined && " – " + date(row.end)}</span>}
       <small>{t("projects.graph.date", { when: date(Date.parse(row.added)) })}</small>
-      <a href={row.href}>{t("projects.graph.open")}<ChevronRight size={16}/></a>
+      <a href={row.href} target="_blank" rel="noopener noreferrer" title={t("projects.panel.newTab", { name: row.title })}>
+        {t("projects.graph.open")}<ExternalLink size={16} aria-hidden/>
+      </a>
     </div>)}
     {configured && <button type="button" className="pg-ask" onClick={() => ask(projects, [
       t("projects.graph.why", { title: item.title }), since ? t("projects.graph.since", { when: date(since) }) : "",
@@ -112,7 +121,8 @@ function Candidates({ id, choose }: { id: string; choose(id: string): void }) {
   useEffect(() => {
     const controller = new AbortController();
     void callCapability<{ suggestions: ProjectSuggestion[] }>(PROJECT_CAPABILITIES.goalList, { relatedTo: id, limit: 200 },
-      { signal: controller.signal }).then(result => setItems(result.suggestions)).catch(() => setError(true));
+      { signal: controller.signal }).then(result => { if (!controller.signal.aborted) setItems(result.suggestions); },
+        () => { if (!controller.signal.aborted) setError(true); });
     return () => controller.abort();
   }, [id]);
   return <div className="pg-candidates">
@@ -121,7 +131,9 @@ function Candidates({ id, choose }: { id: string; choose(id: string): void }) {
     {items?.length === 200 && <p role="status">{t("projects.graph.limit")}</p>}
     {items?.map(row => <div key={row.id}>
       <FolderKanban size={18}/><strong>{row.title}</strong>
-      <span>{[row.owner, ...(row.reasons ?? []).map(reason => t(`projects.graph.${reason}`))].filter(Boolean).join(" · ")}</span>
+      {row.state === "archived" && <span className="pg-archived">{t("projects.archived")}</span>}
+      {(row.ownerId || row.owner) && <PersonChip id={row.ownerId} name={row.owner} size={20} defer/>}
+      {!!row.reasons?.length && <span>{row.reasons.map(reason => t(`projects.graph.${reason}`)).join(" · ")}</span>}
       <button type="button" onClick={() => choose(row.id)}>{t("projects.graph.add")}</button>
     </div>)}
   </div>;
@@ -141,6 +153,21 @@ function layout(count: number, comparing: boolean) {
 
 export function ProjectGraph({ goal, refresh }: { goal: ProjectRecord; refresh(): void }) {
   const t = useT();
+  const container = useRef<HTMLElement>(null);
+  const heading = useId();
+  const [narrow, setNarrow] = useState(false);
+  const [options, setOptions] = useState(false);
+  const [viewing, setViewing] = useState(false);
+  const [inspected, setInspected] = useState<string>();
+  useEffect(() => {
+    const observer = new ResizeObserver(([entry]) => {
+      const compact = entry.contentRect.width <= 920;
+      setNarrow(compact);
+      if (!compact) setViewing(false);
+    });
+    observer.observe(container.current!);
+    return () => observer.disconnect();
+  }, []);
   const [requested] = useState(() => new URLSearchParams(location.hash.split("?")[1]).get("focus") ?? undefined);
   const [mode, setMode] = useState<"overview" | "focus" | "every">(requested ? "focus" : "overview");
   const [kind, setKind] = useState("");
@@ -160,7 +187,12 @@ export function ProjectGraph({ goal, refresh }: { goal: ProjectRecord; refresh()
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
-    setData(undefined);
+    // A focus refresh should keep the current scroll position only while the same bindings remain visible.
+    setData(current => {
+      const previous = current?.projects[0];
+      if (!previous || previous.version !== goal.version || previous.bindings.length !== goal.bindings.length) return;
+      return previous.bindings.every((item, i) => item.id === goal.bindings[i].id) ? current : undefined;
+    });
     setFailed(false);
     const load = async () => {
       const projects = [goal];
@@ -177,9 +209,17 @@ export function ProjectGraph({ goal, refresh }: { goal: ProjectRecord; refresh()
       }
       if (!signal.aborted) setData({ projects, paths, incomplete, edges });
     };
-    void load().catch(() => { if (!signal.aborted) setFailed(true); });
+    void load().catch(() => {
+      if (signal.aborted) return;
+      setData(undefined);
+      setFailed(true);
+    });
     return () => controller.abort();
   }, [goal, other]);
+  function firstPage() {
+    setInspected(undefined);
+    setPage(0);
+  }
   function compare(id: string) {
     setOther(id);
     setMode("overview");
@@ -187,22 +227,27 @@ export function ProjectGraph({ goal, refresh }: { goal: ProjectRecord; refresh()
     setDiscover(false);
     setData(undefined);
     setCommon(false);
-    setQuery("");
-    setPage(0);
+    firstPage();
     setSelected(undefined);
   }
   const since = useMemo(() => period ? Date.now() - period * day : 0, [period, data]);
-  const matches = useMemo(() => relations(data?.paths ?? [], category, since, common), [data, category, since, common]);
-  const groups = useMemo(() => {
-    const term = query.trim().toLocaleLowerCase();
-    return term ? matches.filter(group => group.rows.some(row => row.title.toLocaleLowerCase().includes(term))) : matches;
-  }, [matches, query]);
+  const matches = useMemo(() => relations(data?.paths ?? [], "", since, common), [data, since, common]);
   const references = useMemo(() => new Map(matches.map(group => [group.item.key, group.item])), [matches]);
   const connections = useMemo(() => (data?.edges ?? []).filter(edge => references.has(edge.from) && references.has(edge.to)),
     [references, data]);
   const kinds = useMemo(() => [...new Set(connections.map(edge => edge.kind))], [connections]);
-  const filtered = useMemo(() => kind && kinds.some(value => value === kind) ? connections.filter(edge => edge.kind === kind) : connections,
-    [connections, kind, kinds]);
+  const currentKind = kinds.find(value => value === kind) ?? "";
+  const filtered = useMemo(() => currentKind ? connections.filter(edge => edge.kind === currentKind) : connections,
+    [connections, currentKind]);
+  const groups = useMemo(() => {
+    const term = query.trim().toLocaleLowerCase();
+    const endpoints = currentKind ? new Set(filtered.flatMap(edge => [edge.from, edge.to])) : undefined;
+    return matches.filter(group => {
+      if (category && group.item.category !== category) return false;
+      if (endpoints && !endpoints.has(group.item.key)) return false;
+      return !term || group.rows.some(row => row.title.toLocaleLowerCase().includes(term));
+    });
+  }, [matches, category, currentKind, filtered, query]);
   const dense = groups.length > (other ? 4 : 6);
   const size = 40;
   const last = Math.max(0, Math.ceil(groups.length / size) - 1);
@@ -211,7 +256,9 @@ export function ProjectGraph({ goal, refresh }: { goal: ProjectRecord; refresh()
   const positions = list || dense ? [] : layout(visible.length, Boolean(other));
   const root = (index: number) => other ? (index ? 85 : 15) : 50;
   const focus = visible.find(group => group.item.key === selected) ?? visible[0];
-  const active = focus?.item.key;
+  // A related object outside the search can be inspected without discarding the result set.
+  const detail = (inspected ? matches.find(group => group.item.key === inspected) : undefined) ?? focus;
+  const active = detail?.item.key;
   const related = useMemo(() => filtered.flatMap(edge => {
     const key = edge.from === active ? edge.to : edge.to === active ? edge.from : undefined;
     const path = key && references.get(key);
@@ -246,71 +293,101 @@ export function ProjectGraph({ goal, refresh }: { goal: ProjectRecord; refresh()
     return [...totals.values()].sort((a, b) => b.count - a.count);
   }, [lines, mode, groups, other]);
   function choose(key: string) {
+    if (narrow) setViewing(true);
+    const index = indexes.get(key);
+    if (index === undefined) {
+      setInspected(key);
+      return;
+    }
+    setInspected(undefined);
     setSelected(key);
     setMode("focus");
-    const index = matches.findIndex(group => group.item.key === key);
-    if (query) setQuery("");
-    if (index >= 0) setPage(Math.floor(index / size));
+    setPage(Math.floor(index / size));
   }
-  return <section className="pg" aria-label={t("projects.nav.graph")}>
+  function closeDetail() {
+    setViewing(false);
+    setInspected(undefined);
+  }
+  const evidence = detail && data && <Evidence key={detail.item.key} related={related} jump={choose} since={since}
+    group={detail} projects={data.projects} close={narrow ? closeDetail : undefined} heading={heading}
+    back={detail !== focus ? () => setInspected(undefined) : undefined}/>;
+  const filterCount = [category, period, currentKind].filter(Boolean).length;
+  return <section ref={container} className="pg" aria-label={t("projects.nav.graph")}>
     <div className="pg-bar">
+      <div className="pg-toggle" role="group" aria-label={t("projects.graph.view")}>
+        {[false, true].map(value => <button type="button" key={String(value)} aria-pressed={list === value}
+          onClick={() => {
+            setList(value);
+            setUnavailable(false);
+            setPage(Math.max(0, Math.floor(groups.indexOf(focus) / size)));
+          }}>
+          {t(value ? "projects.graph.list" : "projects.graph.map")}</button>)}
+      </div>
+      {((data?.paths.length ?? 0) > 6 || query || dense) && <label className="pg-search">
+        <Search size={16}/><input type="search" value={query} placeholder={t("projects.graph.search")} aria-label={t("projects.graph.search")}
+          onChange={event => { setQuery(event.target.value); firstPage(); }}/>
+      </label>}
       {!other ? <button type="button" className="pg-discover" aria-expanded={discover} onClick={() => setDiscover(!discover)}>
-        <Search size={18}/>{t("projects.graph.discover")}</button> : <>
-        {data?.projects.map(project => <span key={project.id} className="pg-tag">@{project.title}</span>)}
+        <FolderKanban size={18}/>{t("projects.graph.discover")}</button> : <>
+        {data?.projects.map(project => <span key={project.id} className="pg-tag">
+          {project.title}{project.state === "archived" && <span className="pg-archived">{t("projects.archived")}</span>}
+        </span>)}
         <button type="button" onClick={() => compare("")}><X size={16}/>{t("projects.graph.remove")}</button>
       </>}
-      <div className="pg-toggle">{[false, true].map(value => <button type="button" key={String(value)} aria-pressed={list === value}
-        onClick={() => { setList(value); setUnavailable(false); setPage(Math.max(0, Math.floor(groups.indexOf(focus) / size))); }}>
-        {list === value && <Check size={16}/>}{t(value ? "projects.graph.list" : "projects.graph.map")}</button>)}</div>
     </div>
     {discover && <Candidates key={goal.updatedAt} id={goal.id} choose={compare}/>}
-    <div className="pg-filters">
-      <SelectControl className="ow-ui-select" aria-label={t("projects.graph.all")} value={category} onChange={event => { setCategory(event.target.value as Category | ""); setPage(0); }}>
-        <option value="">{t("projects.graph.all")}</option>
-        {categories.map(c => <option key={c} value={c}>{t(`projects.graph.${c}`)}</option>)}
-      </SelectControl>
-      <SelectControl className="ow-ui-select" aria-label={t("projects.graph.allTime")} value={String(period)} onChange={event => { setPeriod(Number(event.target.value)); setPage(0); }}>
-        <option value="0">{t("projects.graph.allTime")}</option>
-        <option value="7">{t("projects.graph.week")}</option>
-        <option value="30">{t("projects.graph.month")}</option>
-      </SelectControl>
-      {other && <button type="button" aria-pressed={common} onClick={() => { setCommon(!common); setPage(0); }}>
+    <div className="pg-filters" data-expanded={options}>
+      <button type="button" className="pg-options" aria-expanded={options} onClick={() => setOptions(!options)}>
+        <SlidersHorizontal size={16} aria-hidden/>{t("projects.graph.filters")}{filterCount > 0 && <b>{filterCount}</b>}
+      </button>
+      {other && <button className="pg-common" type="button" aria-pressed={common} onClick={() => { setCommon(!common); firstPage(); }}>
         {common && <Check size={16}/>}{t("projects.graph.common")}</button>}
-      {(matches.length > 6 || query || dense) && <label className="pg-search">
-        <Search size={16}/><input type="search" value={query} placeholder={t("projects.graph.search")} aria-label={t("projects.graph.search")}
-          onChange={event => { setQuery(event.target.value); setPage(0); }}/>
-      </label>}
-      {!!connections.length && <>
-        <div className="pg-toggle" role="group" aria-label={t("projects.graph.mode")}>
-          {(["overview", "focus", "every"] as const).map(value => <button type="button" key={value}
-            aria-pressed={mode === value} onClick={() => setMode(value)}>{t(`projects.graph.${value}`)}</button>)}
-        </div>
-        <SelectControl className="ow-ui-select" aria-label={t("projects.graph.types")} value={kind}
-          onChange={event => { setKind(event.target.value); setMode("every"); }}>
-          <option value="">{t("projects.graph.types")}</option>
-          {kinds.map(value => <option key={value} value={value}>{t(`projects.graph.${value}`)}</option>)}
+      <div className="pg-selects">
+        <SelectControl className="ow-ui-select" aria-label={t("projects.graph.all")} value={category} onChange={event => { setCategory(event.target.value as Category | ""); firstPage(); }}>
+          <option value="">{t("projects.graph.all")}</option>
+          {categories.map(c => <option key={c} value={c}>{t(`projects.graph.${c}`)}</option>)}
         </SelectControl>
-      </>}
+        <SelectControl className="ow-ui-select" aria-label={t("projects.graph.allTime")} value={String(period)} onChange={event => { setPeriod(Number(event.target.value)); firstPage(); }}>
+          <option value="0">{t("projects.graph.allTime")}</option>
+          <option value="7">{t("projects.graph.week")}</option>
+          <option value="30">{t("projects.graph.month")}</option>
+        </SelectControl>
+        {!!connections.length && <>
+          {!list && <div className="pg-toggle" role="group" aria-label={t("projects.graph.mode")}>
+            {(["overview", "focus", "every"] as const).map(value => <button type="button" key={value}
+              aria-pressed={mode === value} onClick={() => setMode(value)}>{t(`projects.graph.${value}`)}</button>)}
+          </div>}
+          <SelectControl className="ow-ui-select" aria-label={t("projects.graph.types")} value={currentKind}
+            onChange={event => { setKind(event.target.value); setMode("every"); firstPage(); }}>
+            <option value="">{t("projects.graph.types")}</option>
+            {kinds.map(value => <option key={value} value={value}>{t(`projects.graph.${value}`)}</option>)}
+          </SelectControl>
+        </>}
+      </div>
       {data && <span aria-live="polite">{t("projects.graph.count", { count: groups.length })}
         {!!lines.length && " · " + t("projects.graph.edgeCount", { count: lines.length })}</span>}
     </div>
-    {!!bundles.length && <div className="pg-bundles">
+    {!list && !!bundles.length && <div className="pg-bundles">
       {bundles.map(({ from, to, count, kind }) => <button type="button" key={[from, kind, to].join("/")}
         onClick={() => { setKind(kind); setMode("every"); }}>
         {t(`projects.graph.${from}`)} <span>{t(`projects.graph.${kind}`)}</span> {t(`projects.graph.${to}`)}
         <b>{t("projects.graph.edgeCount", { count })}</b>
       </button>)}
     </div>}
-    {lines.some(edge => edge.inferred) && <small className="pg-inferred">{t("projects.graph.hint")}</small>}
+    {!list && lines.some(edge => edge.inferred) && <small className="pg-inferred">{t("projects.graph.hint")}</small>}
     {unavailable && <p role="status">{t("projects.graph.fallback")}</p>}
     {(failed || data?.incomplete) && <p role="status">{t("projects.graph.error")} <button type="button" onClick={refresh}>{t("projects.graph.retry")}</button></p>}
     {!data && !failed && <LoadingBar label={t("projects.summary.loading")}/>}
-    {data && !groups.length && <p role="status">{t("projects.graph.empty")}</p>}
+    {data && !groups.length && <p role="status">{t("projects.graph.empty")}
+      {(filterCount > 0 || query || common) && <button type="button" onClick={() => {
+        setCategory(""); setQuery(""); setKind(""); setPeriod(0); setCommon(false); firstPage();
+      }}>{t("projects.graph.clear")}</button>}
+    </p>}
     {data && focus && <div className="pg-layout">
       <div className="pg-field">
         {!list && dense ? <GraphBoundary fallback={fallback}>
           <Suspense fallback={<LoadingBar label={t("projects.graph.arrange")}/>}>
-            <LargeProjectGraph groups={groups} projects={data.projects} selected={focus} choose={choose} bundles={bundles} lines={lines} mode={mode} fallback={fallback} filter={value => { setCategory(value); setPage(0); }}/>
+            <LargeProjectGraph groups={groups} projects={data.projects} selected={focus} choose={choose} bundles={bundles} lines={lines} mode={mode} fallback={fallback} filter={value => { setCategory(value); firstPage(); }}/>
           </Suspense>
         </GraphBoundary> : <div className={list ? "pg-list" : "pg-map"} key={list ? current : "map"}>
           {!list && <>
@@ -320,8 +397,7 @@ export function ProjectGraph({ goal, refresh }: { goal: ProjectRecord; refresh()
                 const { x, y } = positions[i];
                 const mid = (root(j) + x) / 2;
                 return <path key={project.id + group.item.key} data-active={focus === group}
-                  d={`M ${root(j)} 50 C ${mid} 50, ${mid} ${y}, ${x} ${y}`}
-                  onClick={() => choose(group.item.key)}/>;
+                  d={`M ${root(j)} 50 C ${mid} 50, ${mid} ${y}, ${x} ${y}`}/>;
               }))}
               {lines.map(({ i, j, inferred }) => {
                 const selected = visible[i] === focus || visible[j] === focus;
@@ -340,11 +416,12 @@ export function ProjectGraph({ goal, refresh }: { goal: ProjectRecord; refresh()
             const Icon = icons[item.category];
             return <button key={item.key} type="button" data-kind={item.category} className="pg-node"
               style={list ? undefined : { left: positions[index].x + "%", top: positions[index].y + "%" }}
-              data-muted={!list && mode === "focus" && focus !== group && !related.some(row => row.path.key === item.key)}
-              aria-pressed={focus === group} onClick={() => choose(item.key)}>
-              {item.personId ? <PersonChip id={item.personId} name={item.title} size={34} avatarOnly embedded defer/> : <i><Icon size={20}/></i>}
-              <span><small>{t(`projects.graph.${item.category}`)}{(other || list) && " · " + (group.shared ? t("projects.graph.both") : item.project.title)}</small>
-                <strong title={item.title}>{item.title}</strong></span>
+              data-muted={!list && !!lines.length && mode === "focus" && focus !== group && !related.some(row => row.path.key === item.key)}
+              aria-pressed={focus === group && (!narrow || selected === item.key)} aria-haspopup={narrow ? "dialog" : undefined} onClick={() => choose(item.key)}>
+              {!item.personId && <i><Icon size={20}/></i>}
+              <span><small>{t(`projects.graph.${item.category}`)}{other && " · " + (group.shared ? t("projects.graph.both") : item.project.title)}</small>
+                {item.personId ? <PersonChip id={item.personId} name={item.title} embedded defer/> : <strong title={item.title}>{item.title}</strong>}
+              </span>
               {list && <ChevronRight size={16}/>}
             </button>;
           })}
@@ -355,7 +432,7 @@ export function ProjectGraph({ goal, refresh }: { goal: ProjectRecord; refresh()
           <button type="button" disabled={current === last} onClick={() => setPage(current + 1)}>{t("projects.graph.next")}</button>
         </div>}
       </div>
-      <Evidence related={related} jump={choose} key={focus.item.key} since={since} group={focus} projects={data.projects}/>
+      {narrow ? viewing && <Modal className="pg-dialog" labelledBy={heading} onClose={closeDetail}>{evidence}</Modal> : evidence}
     </div>}
   </section>;
 }

@@ -50,7 +50,7 @@ import type { GenerateGoalReportInput, GoalReportService } from "./report-servic
 
 /*
  * Capability & CloudEvent declarations for Projects, Shared Project access,
- * Asynchronous Advisor, and Post-Decision Watches (ADR 0122).
+ * Asynchronous Advisor, and Project Reminders (ADR 0122).
  * Served identically over HTTP, MCP, CLI, and Flows.
  */
 
@@ -82,7 +82,6 @@ export const projectEvents: EventDefinition[] = [
       id: { type: "string" },
       title: { type: "string" },
       ownerId: { type: "string" },
-      primaryDecisionId: { type: "string" },
       participantIds: { type: "array", items: { type: "string" } },
     }, ["id", "title", "ownerId", "participantIds"]),
   },
@@ -102,14 +101,13 @@ export const projectEvents: EventDefinition[] = [
     type: PROJECT_EVENTS.goalArchived,
     version: 1,
     resource: PROJECT_RESOURCE_TYPE,
-    description: "A Project was archived with an immutable snapshot of its decisions, bindings, and evidence count.",
+    description: "A Project was archived with an immutable snapshot of its linked resources.",
     data: eventObj({
       id: { type: "string" },
       archivedBy: { type: "string" },
       archivedAt: { type: "string" },
-      decisionCount: { type: "integer", minimum: 0 },
-      evidenceCount: { type: "integer", minimum: 0 },
-    }, ["id", "archivedBy", "archivedAt", "decisionCount", "evidenceCount"]),
+      bindingCount: { type: "integer", minimum: 0 },
+    }, ["id", "archivedBy", "archivedAt", "bindingCount"]),
   },
   {
     type: PROJECT_EVENTS.goalReopened,
@@ -161,7 +159,7 @@ export const projectEvents: EventDefinition[] = [
     type: PROJECT_EVENTS.advisorFindingCreated,
     version: 1,
     resource: PROJECT_RESOURCE_TYPE,
-    description: "The asynchronous Decision Advisor recorded a consistency mismatch, policy breach, readiness gap, attending-agent recap, or watch trigger on a Project.",
+    description: "The asynchronous Project Advisor recorded a consistency mismatch, policy breach, readiness gap, attending-agent recap, or watch trigger on a Project.",
     data: eventObj({
       projectId: { type: "string" },
       findingId: { type: "string" },
@@ -290,7 +288,7 @@ export function createProjectCapabilities(options: {
       channels: [...allChannels],
       requires: { scopes: ["read"] },
       acts: [{ act: "read", resource: PROJECT_RESOURCE_TYPE }],
-      description: "Returns the caller's live Project access snapshot: whether they may initiate Projects under the admin policy, their active projects and roles, and whether decision-collection controls should appear across workspace apps (ADR 0122).",
+      description: "Returns the caller's live Project access snapshot: whether they may initiate Projects under the admin policy, their active projects and roles, and whether project collection controls should appear across workspace apps (ADR 0122).",
       input: { type: "object", additionalProperties: false, properties: {
         bindingTargets: { type: "array", maxItems: 100, items: eventObj({ type: idProp, id: idProp }, ["type", "id"]),
           description: "Limit boundResources to these readable references. An empty array asks for roles alone. Omit for all readable references." },
@@ -346,7 +344,7 @@ export function createProjectCapabilities(options: {
       channels: [...allChannels],
       requires: { scopes: ["write"] },
       acts: [{ act: "create", resource: PROJECT_RESOURCE_TYPE }],
-      description: "Creates a new Project (subject to the organization's project creation policy), assigns participant roles, binds initial resources, and optionally links a working decision (ADR 0122).",
+      description: "Creates a new Project (subject to the organization's project creation policy), assigns participant roles, and binds initial resources.",
       input: {
         type: "object",
         additionalProperties: false,
@@ -358,9 +356,6 @@ export function createProjectCapabilities(options: {
           deadlineAt: isoProp,
           participants: { type: "array", items: participantInputSchema },
           bindings: { type: "array", items: bindingInputSchema },
-          createPrimaryDecision: { type: "boolean" },
-          primaryDecisionQuestion: { type: "string", minLength: 1, maxLength: 1000 },
-          primaryDecisionTypeId: idProp,
         },
       },
       output: projectRecordSchema,
@@ -375,7 +370,7 @@ export function createProjectCapabilities(options: {
       channels: [...allChannels],
       requires: { scopes: ["read"] },
       acts: [{ act: "read", resource: PROJECT_RESOURCE_TYPE, target: "projectId" }],
-      description: "Reads a Project including its participants, bound resources, linked decisions, open advisor findings count, active watches count, and archive snapshot.",
+      description: "Reads a Project including its participants, bound resources, open advisor findings count, active watches count, and archive snapshot.",
       input: {
         type: "object",
         additionalProperties: false,
@@ -454,7 +449,7 @@ export function createProjectCapabilities(options: {
             type: "object", additionalProperties: false, required: ["id", "title", "state", "scope"],
             properties: {
               id: idProp, title: { type: "string" }, state: { type: "string", enum: [...PROJECT_STATES] },
-              owner: { type: "string" }, scope: { type: "string", enum: ["mine", "shared", "team"] },
+              ownerId: idProp, owner: { type: "string" }, scope: { type: "string", enum: ["mine", "shared", "team"] },
               reasons: { type: "array", items: { type: "string", enum: ["member", "resource", "linked"] } },
             },
           } },
@@ -514,7 +509,7 @@ export function createProjectCapabilities(options: {
       channels: [...allChannels],
       requires: { scopes: ["write"] },
       acts: [{ act: "edit", resource: PROJECT_RESOURCE_TYPE, target: "projectId" }],
-      description: "Replaces the participant list and roles (owner, decider, contributor, observer) on a Project and syncs roles to its primary decision.",
+      description: "Replaces the participant list and roles (owner, decider, contributor, observer) on a Project.",
       input: {
         type: "object",
         additionalProperties: false,
@@ -603,7 +598,7 @@ export function createProjectCapabilities(options: {
       channels: [...allChannels],
       requires: { scopes: ["write"] },
       acts: [{ act: "approve", resource: PROJECT_RESOURCE_TYPE, target: "projectId" }],
-      description: "Archives a completed Project with an immutable snapshot of its decisions, pinned bindings, and evidence chain.",
+      description: "Archives a completed Project with an immutable snapshot of its pinned resources.",
       input: {
         type: "object",
         additionalProperties: false,
@@ -648,7 +643,7 @@ export function createProjectCapabilities(options: {
       channels: [...allChannels],
       requires: { scopes: ["write"] },
       acts: [{ act: "edit", resource: PROJECT_RESOURCE_TYPE, target: "projectId" }],
-      description: "Runs the asynchronous Decision Advisor on a Project to check cross-source consistency, policy thresholds, pre-decision readiness, and counter-arguments (works deterministically with or without an AI model).",
+      description: "Runs the asynchronous Project Advisor on a Project to check cross-source consistency, policy thresholds, and missing inputs (works deterministically with or without an AI model).",
       input: {
         type: "object",
         additionalProperties: false,
@@ -676,7 +671,7 @@ export function createProjectCapabilities(options: {
       channels: [...allChannels],
       requires: { scopes: ["read"] },
       acts: [{ act: "read", resource: PROJECT_RESOURCE_TYPE, target: "projectId" }],
-      description: "Lists asynchronous Decision Advisor findings (consistency mismatches, policy breaches, readiness gaps, attending-agent recaps, and watch triggers) recorded on a Project.",
+      description: "Lists asynchronous Project Advisor findings (consistency mismatches, policy breaches, readiness gaps, attending-agent recaps, and watch triggers) recorded on a Project.",
       input: {
         type: "object",
         additionalProperties: false,
@@ -705,7 +700,7 @@ export function createProjectCapabilities(options: {
       channels: [...allChannels],
       requires: { scopes: ["write"] },
       acts: [{ act: "edit", resource: PROJECT_RESOURCE_TYPE, target: "projectId" }],
-      description: "Updates the status of a Decision Advisor finding on a Project to open, acknowledged, or resolved and returns the updated finding record.",
+      description: "Updates the status of a Project Advisor finding on a Project to open, acknowledged, or resolved and returns the updated finding record.",
       input: {
         type: "object",
         additionalProperties: false,
@@ -730,14 +725,13 @@ export function createProjectCapabilities(options: {
       channels: [...allChannels],
       requires: { scopes: ["write"] },
       acts: [{ act: "edit", resource: PROJECT_RESOURCE_TYPE, target: "projectId" }],
-      description: "Creates a project reminder for a date or a change to a linked, readable file. A linked decision may also need a review.",
+      description: "Creates and returns a project reminder for a date or a change to a linked file the caller can read.",
       input: {
         type: "object",
         additionalProperties: false,
         required: ["projectId", "kind", "target", "conditionSummary"],
         properties: {
           projectId: idProp,
-          decisionId: idProp,
           kind: { type: "string", enum: [...GOAL_WATCH_KINDS] },
           target: anyObject,
           conditionSummary: { type: "string", minLength: 1, maxLength: 500 },
@@ -861,7 +855,7 @@ export function createProjectCapabilities(options: {
       channels: [...allChannels],
       requires: { scopes: ["write"] },
       acts: [{ act: "share", resource: PROJECT_RESOURCE_TYPE, target: "projectId" }],
-      description: "Shares a Project with an individual user, organization group, department (`organization.department`), or all members through the unified authorization service, mirroring access to linked decisions without escalating underlying Drive file permissions.",
+      description: "Grant access to a user, group, organization.department or all members. The members subject only accepts viewer. Project access does not grant access to private files, conversations or approvals.",
       input: {
         type: "object",
         additionalProperties: false,
@@ -971,7 +965,7 @@ export function createProjectCapabilities(options: {
             channels: [...allChannels],
             requires: { scopes: ["write"] },
             acts: [{ act: "create", resource: PROJECT_RESOURCE_TYPE, target: "projectId" }],
-            description: "Generates an executive Briefing Site, Smart Doc, Document, or Slide deck from a Project with server-verified clickable [E#] evidence links and optional companion materials.",
+            description: "Create a private project draft from readable records. Use progress to report current work or retrospective for lessons learned (doc only). Omit purpose and reviewNotes for an executive briefing. No automatic sharing or publication.",
             input: {
               type: "object",
               additionalProperties: false,
@@ -982,6 +976,9 @@ export function createProjectCapabilities(options: {
                 title: { type: "string", minLength: 1, maxLength: 200 },
                 audience: { type: "string", maxLength: 200 },
                 prompt: { type: "string", maxLength: 2000 },
+                purpose: { type: "string", enum: ["progress", "retrospective"], description: "Progress summarizes current tasks and approvals. Retrospective requires doc." },
+                useModel: { type: "boolean", description: "Set false to use only project records. A template is available when no model is configured." },
+                reviewNotes: { type: "string", maxLength: 1500, description: "For doc, include these notes in a project retrospective. Use an empty string for a retrospective without notes." },
                 companionReportIds: { type: "array", items: idProp, maxItems: 12 },
                 generatedByKind: { type: "string", enum: [...GOAL_REPORT_GENERATOR_KINDS] },
               },

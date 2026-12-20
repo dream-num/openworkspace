@@ -13,7 +13,6 @@ import type { PreservedMaterial, ProjectMaterials } from "./material-repository.
 import { memoryProjectsRepository } from "./project-repository.ts";
 import { createProjectsService } from "./project-service.ts";
 import { memoryProjectRecordsRepository } from "./repository.ts";
-import { createProjectRecordsService } from "./service.ts";
 
 const owner: ExecutionContext = {
   workspace: "default", role: "member", scopes: ["read", "write"], channel: "http", requestId: "source",
@@ -67,7 +66,6 @@ async function fixture() {
   const projectRecordsRepository = memoryProjectRecordsRepository();
   const service = createProjectsService({
     projectRecordsRepository, events, goalsRepository: memoryProjectsRepository(),
-    decisionsService: createProjectRecordsService({ repository: projectRecordsRepository, events }),
     communication, goalPolicy: () => undefined, savedIds: repository.savedIds,
     governanceRepository: memoryProjectGovernanceRepository(),
     retention: () => ({

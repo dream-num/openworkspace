@@ -63,6 +63,14 @@ for (const [app, label] of [
     const list = app === "meet" ? page.getByRole("main") : page.locator(".ow-sidebar-list");
     await expect(action).toBeInViewport();
     await expect(list).toBeVisible();
+    if (app === "meet") {
+      // A single meeting is shorter than the empty state. Leave 16px of the loaded day below the fold in either case.
+      const day = list.locator(".mh-empty, .mh-list");
+      await expect(day).toBeVisible();
+      const bottom = await day.evaluate(el => el.getBoundingClientRect().bottom);
+      await page.setViewportSize({ width: 1440, height: Math.min(340, Math.floor(bottom) - 16) });
+      expect(await list.evaluate(el => el.scrollHeight - el.clientHeight)).toBeGreaterThan(0);
+    }
     const before = (await action.boundingBox())!;
     const navigation = app === "meet" ? page.locator(".mh-rail") : list;
     const bounds = await navigation.boundingBox();

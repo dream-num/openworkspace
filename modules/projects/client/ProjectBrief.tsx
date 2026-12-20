@@ -7,7 +7,7 @@ import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { useLiveEvents } from "@open-workspace/client-core/live";
 import { formatWhen } from "@open-workspace/client-core/model";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { CircleCheck, MessagesSquare, TriangleAlert } from "@open-workspace/client-core/ui/icons";
+import { ChevronDown, CircleCheck, MessagesSquare, TriangleAlert } from "@open-workspace/client-core/ui/icons";
 import { PROJECT_CAPABILITIES, type ProjectDigest, type ProjectRecord, type ProjectSignal } from "@open-workspace/core/projects";
 import { ProjectQuestions } from "./ProjectGraph";
 import "./project-brief.css";
@@ -30,6 +30,7 @@ export function ProjectBrief({ goal, facts, pending }: { goal: ProjectRecord; fa
   const linked = rooms.size > 0 || goal.bindings.some(b => b.communication);
   const [data, setData] = useState<{ goal: ProjectRecord; digest: ProjectDigest }>();
   const [expanded, setExpanded] = useState(false);
+  const [showDiscussion, setShowDiscussion] = useState(false);
   const [revision, refresh] = useState(0);
   const [active, setActive] = useState(!document.hidden);
   const lastModel = useRef(0);
@@ -98,7 +99,9 @@ export function ProjectBrief({ goal, facts, pending }: { goal: ProjectRecord; fa
   const partial = digest?.partial;
   return <section className="pb" aria-label={t(facts ? "projects.brief.title" : "projects.brief.discussion")}>
     <header>
-      <h2><AgentEntryMark size={22}/>{t(facts ? "projects.brief.title" : "projects.brief.discussion")}</h2>
+      <h2>{configured && <AgentEntryMark size={22}/>}{t(facts ? "projects.brief.title" : "projects.brief.discussion")}</h2>
+      {!facts && <button type="button" className="pb-toggle" aria-label={t("projects.brief.discussion")}
+        aria-expanded={showDiscussion} onClick={() => setShowDiscussion(!showDiscussion)}><ChevronDown size={18}/></button>}
       <span>{t("projects.brief.private")} · {partial ? t("projects.brief.partial") : t("projects.brief.access")}</span>
       <ProjectQuestions goal={goal}/>
     </header>
@@ -106,13 +109,13 @@ export function ProjectBrief({ goal, facts, pending }: { goal: ProjectRecord; fa
       {sections.map(({ kind, Icon, empty }) => {
         const list = signals.filter(item => item.kind === kind);
         return <div key={kind} className="pb-section" data-kind={kind}>
-          <h3><Icon size={17}/>{t(`projects.brief.${kind}`)} {!!list.length && <span>{list.length}</span>}</h3>
+          <h3><Icon size={18}/>{t(`projects.brief.${kind}`)} {!!list.length && <span>{list.length}</span>}</h3>
           {!list.length && (loading ? <LoadingBar label={t("projects.summary.loading")}/> : <p>{t(partial ? "projects.brief.partial" : !linked && kind !== "progress" ? "projects.brief.noDiscussion" : empty)}</p>)}
           {list.slice(0, expanded ? list.length : 2).map((item, index) => <div key={item.href + index}>
             <a href={item.href} title={item.text}><div dir="auto">{item.summary || item.text}</div></a>
             <small>{item.summary && <>{t("projects.brief.ai")} · </>}
               {item.since && <>{t("projects.context.since")} · </>}
-              {item.author && item.authorId && <><PersonChip id={item.authorId} name={item.author} picture={item.authorPicture} size={20}/> · </>}
+              {item.authorId ? <><PersonChip id={item.authorId} name={item.author} picture={item.authorPicture} size={20}/> · </> : item.author && <>{item.author} · </>}
               {formatWhen(item.at, locale)}</small>
             {item.evidence && <details className="pb-evidence">
               <summary>{t(`projects.brief.${item.evidence.relation}`)} · {t("projects.brief.previous")}</summary>

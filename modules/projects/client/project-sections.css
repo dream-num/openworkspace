@@ -11,29 +11,29 @@
 }
 .psect small, .psect-dialog small, .psect-plan small { display: block; margin-block-start: 3px; font-size: 12px; }
 .psect [role="alert"], .psect-dialog [role="alert"] { color: var(--ow-color-error); }
-.psect-header, .psect-tools, .psect-row, .psect-plan li {
+.psect-header, .psect-tools, .psect-row, .psect-plan > ul > li {
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
 }
 .psect-header { margin-block-end: 14px; }
 .psect-tools { justify-content: flex-start; gap: 6px; }
 .psect-tools > span { font-size: 13px; }
-.psect button:not(:where(.pt-native *, .pc-popup *)), .psect-dialog button:not(:where(.pc-popup *)), .psect-plan button {
+:is(.psect, .psect-dialog, .psect-plan) button:not(:where(.primary, .pt-native *, .pc-popup *)) {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; padding: 8px 12px;
   font: inherit; font-weight: var(--ow-font-weight-medium); border: none; border-radius: var(--ow-radius-pill);
   color: var(--ow-color-primary); background: transparent;
 }
-.psect button:not(:where(.pt-native *, .pc-popup *)):hover, .psect-dialog button:not(:where(.pc-popup *)):hover, .psect-plan button:hover { background: var(--ow-color-state-hover); }
+:is(.psect, .psect-dialog, .psect-plan) button:not(:where(.primary, .psect-primary, .pt-native *, .pc-popup *, :disabled)):hover { background: var(--ow-color-state-hover); }
 .psect button:not(:where(.pt-native *, .pc-popup *)):disabled, .psect-dialog button:not(:where(.pc-popup *)):disabled { cursor: default; opacity: .55; }
-.psect button.psect-primary, .psect-dialog button.psect-primary,
-.psect button.psect-primary:hover, .psect-dialog button.psect-primary:hover {
+:is(.psect, .psect-dialog) button.psect-primary {
   color: var(--ow-color-on-primary); background: var(--ow-color-primary); padding-inline: 16px; justify-self: start;
 }
-.psect a:not(:where(.pt-native *)) { color: var(--ow-color-primary); text-decoration: none; }
-.psect a:not(:where(.pt-native *)):hover { text-decoration: underline; }
+:is(.psect, .psect-dialog) button.psect-primary:hover:enabled { box-shadow: var(--ow-elevation-control); }
+.psect a:not(:where(.pt-native *, .pc-popup *, .pb-section *, .pcom *, .pt-entry *)) { color: var(--ow-color-primary); text-decoration: none; }
+.psect a:not(:where(.pt-native *, .pc-popup *, .pb-section *, .pcom *, .pt-entry *)):hover { text-decoration: underline; }
 .psect-tools a { padding: 8px; }
-.psect-list, .psect-plan ul { list-style: none; padding: 0; margin: 0; }
-.psect-row, .psect-plan li { padding-block: 10px; border-block-end: 1px solid var(--ow-color-outline-variant); }
-.psect-row > a, .psect-row > span, .psect-plan li > span { flex: 1; min-width: min(150px, 100%); }
+.psect-list, .psect-plan > ul { list-style: none; padding: 0; margin: 0; }
+.psect-row, .psect-plan > ul > li { padding-block: 10px; border-block-end: 1px solid var(--ow-color-outline-variant); }
+.psect-row > a, .psect-row > span, .psect-plan > ul > li > span { flex: 1; min-width: min(150px, 100%); }
 .psect-dialog .psect-tools + p { margin-block: 10px 16px; }
 .psect-dialog { width: min(520px, calc(100vw - 40px)); max-height: 88dvh; padding: 24px; box-sizing: border-box; overflow: auto; }
 .psect-stack, .psect-stack label { display: grid; gap: 12px; }
@@ -47,7 +47,8 @@
 .psect-draft-link { display: block; margin-block: 18px 12px; color: var(--ow-color-primary); overflow-wrap: anywhere; font-weight: 500; }
 .psect-dialog:has(.psect-draft-link) .psect-tools { margin-block-start: 22px; justify-content: flex-end; }
 .psect-picker { margin-block-start: 12px; max-height: 42dvh; overflow-y: auto; }
-.psect-picker button { display: block; width: 100%; text-align: start; color: inherit; border-radius: 8px; }
+.psect-picker > button, .psect-picker > .psect-row > button { display: block; width: 100%; text-align: start; color: inherit; border-radius: 8px; }
+.psect-picker > .psect-row > button { flex: 1 1 180px; min-width: 0; }
 .psect-plan { margin-block-start: 16px; padding: 16px; border: 1px solid var(--ow-color-outline-variant); border-radius: 12px; }
 .psect-plan h3 { margin: 0; }
 .psect-plan p:last-child { margin-block-end: 0; }

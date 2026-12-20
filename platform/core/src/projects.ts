@@ -1,9 +1,9 @@
 import type { JsonSchema } from "./capability.ts";
-import { pinnedAnchorSchema, type PinnedAnchor } from "./anchors.ts";
+import { passageAnchorHref, pinnedAnchorSchema, type PinnedAnchor } from "./anchors.ts";
 import { resourceRefSchema, type ResourceRef } from "./resource.ts";
 
 /*
- * Shared Project, Project access, Asynchronous Advisor, Post-Decision Watch,
+ * Shared Project, Project access, Asynchronous Advisor, Reminders,
  * and Flexible Goal Report contracts (ADR 0122).
  *
  * Pure TypeScript types, constants, JSON Schemas, and deterministic helpers shared across
@@ -15,6 +15,12 @@ export const PROJECT_RESOURCE_TYPE = "projects.project";
 /** Calendar and Tasks resolve this shared scope through the project's live membership. */
 export const projectScheduleId = (project: string) => "project:" + project;
 export const scheduleProjectId = (id: string) => id.startsWith("project:") ? id.slice(8) : undefined;
+
+/** Keep the selected text out of URLs. The source already has a message, paragraph or comment locator. */
+export function projectCommunicationHref({ resource, anchor, revision }: PinnedAnchor) {
+  if (anchor.kind !== "message" && anchor.kind !== "mailPart" && anchor.kind !== "comment") return;
+  return passageAnchorHref(resource, { ...anchor, quote: undefined }, { revision });
+}
 
 export interface TaskBaseline { taskId: string; start: string; end: string }
 export interface ScheduleChange {
@@ -108,6 +114,7 @@ export interface ProjectSuggestion {
   id: string;
   title: string;
   state: ProjectState;
+  ownerId?: string;
   owner?: string;
   scope: "mine" | "shared" | "team";
   reasons?: ("resource" | "member" | "linked")[];
@@ -271,14 +278,12 @@ export interface GoalAdvisorFinding {
 export interface GoalWatch {
   id: string;
   projectId: string;
-  decisionId?: string;
   kind: GoalWatchKind;
   target: Record<string, unknown>;
   conditionSummary: string;
   status: GoalWatchStatus;
   triggeredAt?: string;
   triggerDetail?: Record<string, unknown>;
-  linkedReviewId?: string;
   createdBy: string;
   createdAt: string;
   updatedAt: string;
@@ -287,7 +292,6 @@ export interface GoalWatch {
 export interface GoalReportEvidenceRef {
   tag: string;
   evidenceId?: string;
-  decisionId?: string;
   label: string;
   href: string;
   resource: ResourceRef;
@@ -324,8 +328,6 @@ export interface ProjectRecord {
   state: ProjectState;
   ownerId: string;
   deadlineAt?: string;
-  primaryDecisionId?: string;
-  decisionIds: string[];
   participants: GoalParticipant[];
   bindings: GoalBinding[];
   openFindingsCount: number;
@@ -348,7 +350,6 @@ export interface ActiveGoalSummary {
   canCollectEvidence: boolean;
   canDecide: boolean;
   canManageGoal: boolean;
-  primaryDecisionId?: string;
   deadlineAt?: string;
   openFindingsCount: number;
   boundResources: Array<{ type: string; id: string; bindingRole: GoalBindingRole; title?: string }>;
@@ -556,14 +557,12 @@ export const goalWatchSchema: JsonSchema = {
   properties: {
     id: { type: "string" },
     projectId: { type: "string" },
-    decisionId: { type: "string" },
     kind: { type: "string", enum: [...GOAL_WATCH_KINDS] },
     target: { type: "object" },
     conditionSummary: { type: "string" },
     status: { type: "string", enum: [...GOAL_WATCH_STATUSES] },
     triggeredAt: { type: "string" },
     triggerDetail: { type: "object" },
-    linkedReviewId: { type: "string" },
     createdBy: { type: "string" },
     createdAt: { type: "string" },
     updatedAt: { type: "string" },
@@ -577,7 +576,6 @@ export const goalReportEvidenceRefSchema: JsonSchema = {
   properties: {
     tag: { type: "string" },
     evidenceId: { type: "string" },
-    decisionId: { type: "string" },
     label: { type: "string" },
     href: { type: "string" },
     resource: resourceRefSchema,
@@ -612,7 +610,7 @@ export const projectRecordSchema: JsonSchema = {
   type: "object",
   additionalProperties: false,
   required: [
-    "id", "workspaceId", "title", "state", "ownerId", "decisionIds",
+    "id", "workspaceId", "title", "state", "ownerId",
     "participants", "bindings", "openFindingsCount", "activeWatchesCount", "reportsCount",
     "createdBy", "createdAt", "updatedAt", "version",
   ],
@@ -628,8 +626,6 @@ export const projectRecordSchema: JsonSchema = {
     deadlineAt: { type: "string" },
     canManage: { type: "boolean" },
     canEdit: { type: "boolean" },
-    primaryDecisionId: { type: "string" },
-    decisionIds: { type: "array", items: { type: "string" } },
     participants: { type: "array", items: goalParticipantSchema },
     bindings: { type: "array", items: goalBindingSchema },
     openFindingsCount: { type: "integer" },
@@ -660,7 +656,6 @@ export const activeGoalSummarySchema: JsonSchema = {
     canCollectEvidence: { type: "boolean" },
     canDecide: { type: "boolean" },
     canManageGoal: { type: "boolean" },
-    primaryDecisionId: { type: "string" },
     deadlineAt: { type: "string" },
     openFindingsCount: { type: "integer" },
     boundResources: {

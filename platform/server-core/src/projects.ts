@@ -29,7 +29,6 @@ import type {
   GradedOutcomeState,
   OutcomeStepDefinition,
   OutcomeStepState,
-  RecommendationAdoptionLabel,
   StanceKind,
 } from "@open-workspace/core/project-records";
 import type { PassageAnchorQuote } from "@open-workspace/core/knowledge";
@@ -499,81 +498,7 @@ export const DECISION_AGENT_REVIEW_PORT = token<DecisionAgentReviewPort>(
 );
 
 // ---------------------------------------------------------------------------
-// 5. DECISION_TRACE_EXPORT_PORT (BP76 / BP54 follow-up; Z.9, Z.17 E.13)
-// ---------------------------------------------------------------------------
-
-export interface DecisionTraceExportEvidenceEntry {
-  item: EvidenceItem;
-  rootOriginId: string;
-  sameSourceGroupId: string;
-  isRestatement: boolean;
-  /** True when the root origin or any ancestor in `wasDerivedFrom` was withdrawn or rejected. */
-  rootWithdrawnOrRejected?: boolean;
-}
-
-export interface DecisionTraceExportRecommendationLabel {
-  id: string;
-  recommendationId: string;
-  optionId: string;
-  recommendedVersion: number;
-  chosenOptionId: string;
-  chosenVersion?: number;
-  adoptionLabel: RecommendationAdoptionLabel;
-  preferencePair?: {
-    optionId: string;
-    recommendedVersion: number;
-    finalVersion: number;
-    recommendedSummary?: string;
-    finalSummary?: string;
-    proposingEvidenceId?: string;
-  };
-  byId: string;
-  byKind: "person" | "agent";
-  onBehalfOf?: string;
-  decidedAt: number;
-}
-
-export interface DecisionTraceExportRecord {
-  decision: DecisionRecord;
-  typeSlug?: string;
-  typeName?: string;
-  /** Organization-wide decisions may enter training exports; restricted decisions are retrieval/evaluation-only (DEC-BP-044). */
-  audience: "org_wide" | "restricted";
-  /** True when the decision or its project is currently protected by an active BP21 or decision legal hold. */
-  underLegalHold: boolean;
-  /** Distinct contributor user ids participating in this decision trace (for opt-out & erasure checks; never exported). */
-  contributorUserIds: string[];
-  evidence: DecisionTraceExportEvidenceEntry[];
-  recommendationLabels: DecisionTraceExportRecommendationLabel[];
-  reviews: Array<{
-    id: string;
-    status: string;
-    verdict?: "kept" | "adjusted" | "reversed";
-    reviewedAt?: string;
-  }>;
-}
-
-export interface DecisionTraceExportPort {
-  listTracesForDataset(
-    context: ExecutionContext,
-    filter?: {
-      decisionTypeIds?: readonly string[];
-      departmentIds?: readonly string[];
-      sinceMs?: number;
-      untilMs?: number;
-      limit?: number;
-    },
-  ): Promise<DecisionTraceExportRecord[]>;
-}
-
-export const DECISION_TRACE_EXPORT_PORT = token<DecisionTraceExportPort>(
-  "projects.trace-export",
-  "supplies structured decision traces with bitemporal evidence assertions, lineage, and E.2 option-version adoption labels for BP54 dataset export",
-  "on-use",
-);
-
-// ---------------------------------------------------------------------------
-// 6. PROJECT_INITIATION_POLICY_PORT (ADR 0122 — Single authorization service)
+// 5. PROJECT_INITIATION_POLICY_PORT (ADR 0122 — Single authorization service)
 // ---------------------------------------------------------------------------
 
 export interface ProjectInitiationPolicyPort {
@@ -638,11 +563,9 @@ export interface ProjectIdentityPort {
       sourcePath?: "rule" | "model" | "attending_agent";
     },
   ): Promise<GoalAdvisorFinding>;
-  /** Links an existing or newly created Decision ID into a Project. */
-  linkDecisionToGoal(context: ExecutionContext, projectId: string, decisionId: string): Promise<void>;
   /**
    * Notifies the goal watch & advisor layer that a workspace resource changed (for example, an
-   * approved quote sheet was unlocked/edited to a newer version), triggering post-decision watches.
+   * approved quote sheet was unlocked/edited to a newer version), triggering project reminders.
    */
   onResourceChanged(
     workspaceId: string,

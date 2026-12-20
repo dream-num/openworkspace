@@ -18,11 +18,11 @@
 .pb-section h3 { margin: 0 0 8px; font-size: 14px; font-weight: 600; }
 .pb-section h3 span { color: var(--pb-muted); font-size: 12px; font-weight: 400; }
 .pb-section h3 svg { color: var(--ow-color-success); }
-.pb-section[data-kind=difference] svg { color: var(--ow-color-tertiary); }
-.pb-section[data-kind=risk] svg { color: var(--ow-color-warning); }
-.pb-section a { display: block; color: inherit; line-height: 1.55; font-size: 14px; text-decoration: none; margin-top: 8px; }
-.pb-section a > div { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
-.pb-section a:hover > div { color: var(--ow-color-primary); text-decoration: underline; }
+.pb-section[data-kind=difference] h3 svg { color: var(--ow-color-tertiary); }
+.pb-section[data-kind=risk] h3 svg { color: var(--ow-color-warning); }
+.pb-section > div > a { display: block; color: inherit; line-height: 1.55; font-size: 14px; text-decoration: none; margin-top: 8px; }
+.pb-section > div > a > div { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.pb-section > div > a:hover > div { color: var(--ow-color-primary); text-decoration: underline; }
 .pb-section small { display: block; margin-top: 2px; }
 .pb .pb-more { cursor: pointer; border: 0; padding: 5px 0; background: transparent; color: var(--ow-color-primary); margin-top: 10px; font-size: 13px; }
 @container (max-width: 740px) {

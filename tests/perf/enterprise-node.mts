@@ -38,7 +38,7 @@ process.once("message", async ({ url, directory, pool, metrics, pgCalls, workday
     WORKSPACE_OIDC_ISSUER: "http://127.0.0.1:9", WORKSPACE_OIDC_CLIENT_ID: "workspace",
     WORKSPACE_EXCHANGE_UNIT_RUNTIME: "in-process", WORKSPACE_WORKER: "off", WORKSPACE_LOG_LEVEL: "error",
     ...(workday?.suite && { WORKSPACE_SECRET_KEY: workday.suite.key, WORKSPACE_TESTING: workday.suite.agent ? "1" : "0" }),
-    WORKSPACE_MODULES: "organization,authorization,admin,localization,files,drive,office,exchange,calendar,todos,forms,sites,contacts,automation,decisions"
+    WORKSPACE_MODULES: "organization,authorization,admin,localization,files,drive,office,exchange,calendar,todos,forms,sites,contacts,automation,projects"
       + (workday?.suite ? ",rtc,meet" : "") + (workday?.suite?.agent ? ",models,copilot" : "")
       + (workday ? ",chat" : "") + (workday && workday.searchMode !== "off" ? ",knowledge" : ""),
     ...(workday && {

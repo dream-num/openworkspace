@@ -15,40 +15,46 @@ import { WorkspaceError } from "@open-workspace/core/errors";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { Events } from "@open-workspace/server-core/events";
 import type { ModelService } from "@open-workspace/server-core/models";
+import { moduleMessages } from "@open-workspace/server-core/localization";
+import english from "./messages.ts";
+import chinese from "./messages.zh-CN.ts";
 import { createDiscussionDigest } from "./project-digest.ts";
-import { PROJECT_BRIEF_USE } from "./brief-service.ts";
+import { PROJECT_BRIEF_USE } from "./project-model.ts";
 import {
   materializeGoalFinding,
   type ProjectsRepository,
   type StoredGoalAdvisorFinding,
 } from "./project-repository.ts";
 import type { ProjectsService } from "./project-service.ts";
-import type { DecisionEvidenceService } from "./evidence-service.ts";
 import type { PoliciesService } from "./policy-service.ts";
-import type { PrecedentService } from "./precedent-service.ts";
-import type { ProjectRecordsRepository } from "./repository.ts";
-import type { createProjectRecordsService } from "./service.ts";
-import type { createDecisionStanceService } from "./stance-service.ts";
 
-/*
- * Serious, restrained Asynchronous Decision Advisor (ADR 0122).
- *
- * Works 100% deterministically without a model:
- *   1. Cross-source consistency check (meeting/discussion conditions vs bound primary artifact & decision options).
- *   2. Policy threshold check against approved in-force organization policies.
- *   3. Pre-decision readiness check (missing artifact pin, missing options, unanswered consulted stances).
- *   4. Counter-argument & precedent synthesis from objections, conditional stances, and prior decisions.
- */
+const messages = moduleMessages(english, { "zh-CN": chinese });
+const ruleMessages = [
+  ["projects.checks.pin", "projects.checks.pinHint"],
+  ["projects.checks.discount", "projects.checks.discountHint"],
+  ["projects.checks.amount", "projects.checks.amountHint"],
+  ["projects.checks.terms", "projects.checks.termsHint"],
+  ["projects.approval.alert", "projects.approval.next"],
+  ["projects.approval.approved", "projects.approval.details"],
+] as const;
+
+// Keep the stored rule text stable for deduplication and auto-resolution across languages.
+function forReader(row: StoredGoalAdvisorFinding, t: Awaited<ReturnType<typeof messages>>) {
+  const finding = materializeGoalFinding(row);
+  if (finding.sourcePath !== "rule") return finding;
+  for (const [title, summary] of ruleMessages) {
+    if (finding.title === english[title] && finding.summary === english[summary]) {
+      return { ...finding, title: t(title), summary: t(summary) };
+    }
+  }
+  return finding;
+}
+
 
 export interface GoalAdvisorServiceOptions {
   goalsRepository: ProjectsRepository;
   goalsService: ProjectsService;
-  projectRecordsRepository: ProjectRecordsRepository;
-  decisionsService: ReturnType<typeof createProjectRecordsService>;
-  evidenceService: DecisionEvidenceService;
-  stanceService: ReturnType<typeof createDecisionStanceService>;
   policyService: PoliciesService;
-  precedentService: PrecedentService;
   models?: () => ModelService | undefined;
   capabilities?: () => CapabilityRegistry | undefined;
   events: Events;
@@ -126,12 +132,7 @@ export function createGoalAdvisorService(options: GoalAdvisorServiceOptions) {
   const {
     goalsRepository,
     goalsService,
-    projectRecordsRepository,
-    decisionsService,
-    evidenceService,
-    stanceService,
     policyService,
-    precedentService,
     events,
   } = options;
 
@@ -167,7 +168,7 @@ export function createGoalAdvisorService(options: GoalAdvisorServiceOptions) {
     const anchorsJson = JSON.stringify(input.anchors ?? []);
     const duplicate = existingOpen.find(f => f.kind === input.kind && f.title === title && f.anchorsJson === anchorsJson);
     if (duplicate) {
-      return materializeGoalFinding(duplicate);
+      return forReader(duplicate, await messages(context));
     }
 
     const at = now();
@@ -195,7 +196,7 @@ export function createGoalAdvisorService(options: GoalAdvisorServiceOptions) {
       severity: stored.severity,
       title: stored.title,
     }, { subject: input.projectId });
-    return materializeGoalFinding(stored);
+    return forReader(stored, await messages(context));
   }
 
   async function listFindings(
@@ -208,7 +209,8 @@ export function createGoalAdvisorService(options: GoalAdvisorServiceOptions) {
       throw new WorkspaceError("invalid_input", `Unsupported finding status: ${String(status)}`);
     }
     const rows = await goalsService.visibleFindings(context, projectId, status);
-    return rows.map(materializeGoalFinding);
+    const t = await messages(context);
+    return rows.map(row => forReader(row, t));
   }
 
   async function updateFindingStatus(
@@ -235,7 +237,7 @@ export function createGoalAdvisorService(options: GoalAdvisorServiceOptions) {
     if (!updated || updated.projectId !== projectId) {
       throw new WorkspaceError("not_found", `Advisor finding "${findingId}" was not found on this goal.`);
     }
-    return materializeGoalFinding(updated);
+    return forReader(updated, await messages(context));
   }
 
   async function runAdvisor(
@@ -243,15 +245,10 @@ export function createGoalAdvisorService(options: GoalAdvisorServiceOptions) {
     projectId: string,
   ): Promise<{ created: GoalAdvisorFinding[]; findings: GoalAdvisorFinding[]; usedModel: boolean }> {
     const { goal, participants } = await goalsService.requireGoalAccess(context, projectId, "collect");
-    const [bindings, linkedDecisionIds, existingFindings] = await Promise.all([
+    const [bindings, existingFindings] = await Promise.all([
       goalsService.readableBindings(context, goal.id),
-      goalsRepository.listLinkedDecisionIds(context.workspace, goal.id),
       goalsService.visibleFindings(context, goal.id),
     ]);
-    const decisionIds = [...new Set([
-      ...(goal.primaryDecisionId ? [goal.primaryDecisionId] : []),
-      ...linkedDecisionIds,
-    ])];
 
     const created: GoalAdvisorFinding[] = [];
     const emit = async (finding: Omit<RecordAdvisorFindingInput, "projectId">) => {
@@ -275,31 +272,16 @@ export function createGoalAdvisorService(options: GoalAdvisorServiceOptions) {
       await emit({
         kind: "missing_input",
         severity: "warning",
-        title: "Primary artifact has no pinned version",
-        summary: "Pin the file version so reviewers can open the same material later.",
+        title: english["projects.checks.pin"],
+        summary: english["projects.checks.pinHint"],
         sourcePath: "rule",
       });
     } else if (primaryArtifact) {
-      await autoResolveRuleFinding("Primary artifact has no pinned version");
+      await autoResolveRuleFinding(english["projects.checks.pin"]);
     }
 
-    const hasDecider = participants.some((p) => p.role === "decider");
-    if (!hasDecider) {
-      await emit({
-        kind: "missing_input",
-        severity: "info",
-        title: "No separate decider assigned",
-        summary: "If sign-off is needed, choose who should approve the proposal.",
-        sourcePath: "rule",
-      });
-    } else {
-      await autoResolveRuleFinding("No separate decider assigned");
-    }
-
-    // Gather discussion/meeting/recap text vs structured artifact/option text across linked decisions.
     const discussionTexts: Array<{ text: string; anchor?: PinnedAnchor }> = [];
-    const artifactTexts: string[] = [];
-    const objectionSummaries: Array<{ text: string; anchor?: PinnedAnchor }> = [];
+    const artifactTexts = [goal.title, goal.summary ?? ""];
 
     for (const f of existingFindings) {
       if (f.kind === "attending_agent_recap") {
@@ -317,144 +299,35 @@ export function createGoalAdvisorService(options: GoalAdvisorServiceOptions) {
       .listPoliciesInForceForPort(context, {})
       .catch(() => []);
 
-    for (const dId of decisionIds) {
-      const decision = await decisionsService.getDecision(context, dId).catch(() => undefined);
-      if (!decision) continue;
 
-      if (decision.options.length === 0 && decision.state !== "decided") {
+    const allTerms = extractNormalizedTerms(artifactTexts.join(" "));
+    for (const pin of policiesInForce) {
+      const fullPolicy = await policyService.getPolicy(context, pin.policyId).catch(() => undefined);
+      const limits = fullPolicy?.policyLimits as Record<string, unknown> | undefined;
+      if (!limits) continue;
+      const maxDiscount = typeof limits.maxDiscountPct === "number" ? limits.maxDiscountPct : undefined;
+      if (maxDiscount !== undefined && allTerms.percentages.some((pct) => pct > maxDiscount)) {
         await emit({
-          kind: "missing_input",
-          severity: "warning",
-          title: "A linked record has no options yet",
-          summary: "Add at least one concrete option with summary and cost/risks before moving the decision to ready.",
+          kind: "policy_breach",
+          severity: "high",
+          title: english["projects.checks.discount"],
+          summary: english["projects.checks.discountHint"],
           sourcePath: "rule",
         });
       }
-
-      for (const opt of decision.options) {
-        const latest = opt.versions[opt.versions.length - 1];
-        if (latest) {
-          artifactTexts.push(`${opt.title} ${latest.summary} ${latest.cost ?? ""} ${(latest.needs ?? []).join(" ")}`);
-          for (const risk of latest.risks ?? []) {
-            objectionSummaries.push({ text: `Option "${opt.title}" risk: ${risk}` });
-          }
-        }
-      }
-      if (decision.choice?.conditions?.length) {
-        artifactTexts.push(decision.choice.conditions.join(" "));
-      }
-      for (const mat of decision.materials) {
-        artifactTexts.push(`${mat.title} ${mat.driftSummary ?? ""}`);
-      }
-
-      // Check stances for consulted gaps or conditional/objection feedback.
-      const stanceList = await stanceService.listStances(context, { decisionId: dId }).catch(() => undefined);
-      if (stanceList && stanceList.proposals.length > 0) {
-        const respondedUsers = new Set(stanceList.stances.map((s) => s.userId));
-        const contributors = decision.consultedIds;
-        const missingContributors = contributors.filter((uid) => !respondedUsers.has(uid));
-        if (missingContributors.length > 0 && decision.state !== "decided") {
-          await emit({
-            kind: "missing_input",
-            severity: "info",
-            title: `${missingContributors.length} invited participant(s) have not recorded a stance yet`,
-            summary: "Stance proposals are open on this project, and some invited participants have not yet stated their position or conditions.",
-            sourcePath: "rule",
-          });
-        }
-        for (const stance of stanceList.stances) {
-          if (stance.stance === "agree_with_conditions" && stance.conditionText) {
-            discussionTexts.push({ text: stance.conditionText, anchor: stance.anchor });
-            objectionSummaries.push({
-              text: `Conditional stance (${stance.userName ?? stance.userId}): ${stance.conditionText}`,
-              anchor: stance.anchor,
-            });
-          } else if (stance.stance === "disagree" || stance.stance === "question") {
-            const detail = stance.questionText || stance.conditionText || "Raised concern";
-            objectionSummaries.push({
-              text: `${stance.stance === "disagree" ? "Disagreement" : "Open question"} (${stance.userName ?? stance.userId}): ${detail}`,
-              anchor: stance.anchor,
-            });
-          }
-        }
-      }
-
-      // Inspect decision evidence items.
-      const evidenceList = await evidenceService.listEvidenceDetailed(context, { decisionId: dId }).catch(() => undefined);
-      if (evidenceList) {
-        for (const entry of evidenceList.entries) {
-          if (entry.redacted) continue;
-          const ev = entry.item;
-          const evText = [ev.summary ?? "", ...(ev.conditions ?? []), ev.quote?.exact ?? ""].filter(Boolean).join(" ");
-          if (!evText) continue;
-          const resType = ev.anchor.resource.type;
-          if (
-            resType === "meet.meeting"
-            || resType === "minutes.summary"
-            || resType === "chat.message"
-            || resType === "chat.conversation"
-            || resType === "mail.message"
-            || ev.kind === "condition"
-          ) {
-            discussionTexts.push({ text: evText, anchor: ev.anchor });
-          } else if (resType === "drive.file" || resType === "file") {
-            artifactTexts.push(evText);
-          }
-          if (ev.kind === "condition" || ev.kind === "correction" || ev.stance === "disagree" || ev.stance === "agree_with_conditions") {
-            objectionSummaries.push({ text: evText, anchor: ev.anchor });
-          }
-        }
-      }
-
-      // Precedent check for counter-brief context.
-      const precedents = await precedentService
-        .searchPrecedentsForPort(context, { query: decision.question, limit: 3 })
-        .catch(() => []);
-      if (precedents.length > 0) {
-        const top = precedents.filter((p) => p.decisionId !== decision.id).slice(0, 2);
-        if (top.length > 0) {
-          objectionSummaries.push({
-            text: `Relevant prior precedent(s): ${top.map((p) => `"${p.question}"`).join("; ")}`,
-          });
-        }
-      }
-
-      // Policy threshold checks against in-force policies.
-      const combinedDecisionText = `${decision.question} ${artifactTexts.join(" ")} ${discussionTexts.map((d) => d.text).join(" ")}`;
-      const allTerms = extractNormalizedTerms(combinedDecisionText);
-      const storedDecision = await projectRecordsRepository.getDecision(context.workspace, dId);
-      const hasExceptionForPolicy = new Set(
-        (storedDecision?.exceptions ?? []).map((ex) => ex.policyId),
-      );
-      for (const pin of policiesInForce) {
-        if (hasExceptionForPolicy.has(pin.policyId)) continue;
-        const fullPolicy = await policyService.getPolicy(context, pin.policyId).catch(() => undefined);
-        const limits = fullPolicy?.policyLimits as Record<string, unknown> | undefined;
-        if (!limits) continue;
-        const maxDiscount = typeof limits.maxDiscountPct === "number" ? limits.maxDiscountPct : undefined;
-        if (maxDiscount !== undefined && allTerms.percentages.some((pct) => pct > maxDiscount)) {
-          await emit({
-            kind: "policy_breach",
-            severity: "high",
-            title: "A discount exceeds a policy limit",
-            summary: "Check the discount policy and record any exception before submitting.",
-            sourcePath: "rule",
-          });
-        }
-        const maxAmount = typeof limits.maxAmount === "number" ? limits.maxAmount : undefined;
-        if (maxAmount !== undefined && allTerms.amounts.some((amt) => amt > maxAmount)) {
-          await emit({
-            kind: "policy_breach",
-            severity: "high",
-            title: "An amount exceeds a policy threshold",
-            summary: "Check who may approve this amount or record an exception.",
-            sourcePath: "rule",
-          });
-        }
+      const maxAmount = typeof limits.maxAmount === "number" ? limits.maxAmount : undefined;
+      if (maxAmount !== undefined && allTerms.amounts.some((amt) => amt > maxAmount)) {
+        await emit({
+          kind: "policy_breach",
+          severity: "high",
+          title: english["projects.checks.amount"],
+          summary: english["projects.checks.amountHint"],
+          sourcePath: "rule",
+        });
       }
     }
 
-    // Cross-source consistency check: terms raised in meetings/discussions missing from artifact/options.
+    // Check whether meeting terms are reflected in the project summary.
     const artifactJoined = artifactTexts.join(" ").toLowerCase();
     const artifactTerms = extractNormalizedTerms(artifactJoined);
     const mismatchReasons: string[] = [];
@@ -462,7 +335,7 @@ export function createGoalAdvisorService(options: GoalAdvisorServiceOptions) {
       const discTerms = extractNormalizedTerms(disc.text);
       for (const clause of discTerms.clauses) {
         if (!artifactJoined.includes(clause)) {
-          mismatchReasons.push(`"${clause}" was raised in discussion/evidence but is not reflected in the current options or artifact summary`);
+          mismatchReasons.push(`"${clause}" was raised in discussion/evidence but is not reflected in the project summary`);
         }
       }
       for (const pct of discTerms.percentages) {
@@ -475,19 +348,8 @@ export function createGoalAdvisorService(options: GoalAdvisorServiceOptions) {
       await emit({
         kind: "consistency_mismatch",
         severity: "high",
-        title: "Discussion terms differ from current option or quote",
-        summary: "Check payment terms, amounts and discounts against the source before submitting.",
-        sourcePath: "rule",
-      });
-    }
-
-    // Counter-argument & risk readiness brief when risks/objections/precedents exist.
-    if (objectionSummaries.length > 0) {
-      await emit({
-        kind: "counter_argument",
-        severity: "info",
-        title: "Pre-decision counter-brief & risk checkpoints",
-        summary: "Review open objections, precedents and risks in the linked records.",
+        title: english["projects.checks.terms"],
+        summary: english["projects.checks.termsHint"],
         sourcePath: "rule",
       });
     }
@@ -523,7 +385,7 @@ export function createGoalAdvisorService(options: GoalAdvisorServiceOptions) {
                 {
                   role: "system",
                   content:
-                    "You are an enterprise Decision Advisor (Chief-of-Staff) for Open Workspace. " +
+                    "You are an project advisor for Open Workspace. " +
                     "Review the authorized JSON snapshot of a Project and produce 1 to 2 serious, concrete, non-redundant advisory findings (e.g. commercial/margin risk, post-approval governance remediation, legal/renewal exposure, or missing executive sign-off). " +
                     "Do NOT repeat any item already in existingOpenFindings. NEVER invent facts, numbers, or names not in the JSON. " +
                     "Match the language of the goal title/summary. " +

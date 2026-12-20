@@ -944,8 +944,12 @@ a.cal-source:focus-visible { outline: 2px solid var(--ow-color-primary); outline
 .cal-task-span:hover .cal-stretch { border-inline-end: 3px solid currentColor; }
 
 .cal-page.cal-embedded { height: clamp(510px, 65dvh, 860px); min-width: 0; background: var(--ow-color-surface); }
+.cal-embedded :is(.cal-event.editable, .cal-task-block, .cal-due, .cal-due-line) { touch-action: auto; }
 .cal-embedded .cal-nav { flex-wrap: wrap; gap: 6px; padding: 10px 12px; }
-.cal-embedded .cal-nav > a.cal-text-button { display: inline-flex; align-items: center; }
+.cal-embedded .cal-nav > a.cal-text-button {
+  display: inline-flex; flex: none; align-items: center; gap: 6px; padding-inline: 8px;
+  font-size: 13px; text-decoration: none; margin-inline-start: 4px;
+}
 .cal-embedded .cal-period { font-size: 18px; flex: 1 0 auto; }
 .cal-embedded .cal-panel { margin: 0; min-height: 0; border-radius: 0; border-top: 1px solid var(--ow-color-outline-variant); }
 .cal-overlay-toggle { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 13px; margin-inline-end: 8px; }
@@ -961,7 +965,8 @@ a.cal-source:focus-visible { outline: 2px solid var(--ow-color-primary); outline
 @media (max-width: 600px) {
   .cal-embedded .cal-nav { padding-inline: 0; }
   .cal-embedded .cal-period { font-size: 16px; }
-  .cal-embedded .cal-overlay-toggle { order: 2; }
+  .cal-embedded .cal-overlay-toggle { order: 2; margin-inline-end: auto; }
+  .cal-embedded .cal-nav > a.cal-text-button { order: 3; margin-inline-start: auto; }
   .cal-embedded .cal-cell .cal-chip-time { display: none; }
 }
 

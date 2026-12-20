@@ -24,7 +24,7 @@ export const products = [
   { product: "contacts", module: "contacts", type: "contacts.contact", common: "vendor", rare: "cedar", text: "supplier representative" },
   { product: "tasks", module: "todos", type: "todos.item", common: "dispatch", rare: "cypress", text: "check outstanding deliveries" },
   { product: "sites", module: "sites", type: "sites.site", common: "handbook", rare: "elm", text: "regional office induction procedures" },
-  { product: "decisions", module: "projects", type: "projects.decision", common: "discount", rare: "maple", text: "approve customer pricing exception" },
+  { product: "projects", module: "projects", type: "projects.project", common: "discount", rare: "maple", text: "approve customer pricing exception" },
   { product: "policies", module: "projects", type: "projects.policy", common: "procurement", rare: "spruce", text: "obtain supplier approval before ordering" },
   { product: "automation", module: "automation", type: "automation.externalRef", common: "proposal", rare: "willow", text: "opportunity status pending" },
   { product: "transcript", module: "transcription", type: "transcription.transcript", common: "report", rare: "noon", text: "the weekly staffing budget review moved" },
@@ -78,7 +78,7 @@ export async function fixture(t: TestContext) {
     },
   };
   const api = await accountsServer(t, {
-    WORKSPACE_MODULES: "organization,authorization,admin,localization,files,drive,office,exchange,calendar,todos,contacts,mail,sites,chat,knowledge,decisions,automation,models,rtc,meet,recording,transcription,minutes,searchobserver",
+    WORKSPACE_MODULES: "organization,authorization,admin,localization,files,drive,office,exchange,calendar,todos,contacts,mail,sites,chat,knowledge,projects,automation,models,rtc,meet,recording,transcription,minutes,searchobserver",
     WORKSPACE_SITES_ORIGIN: "http://sites.test", WORKSPACE_CHAT_MATRIX_URL: "http://127.0.0.1:" + port, WORKSPACE_CHAT_MATRIX_JWT_KEY: secret,
     WORKSPACE_TESTING: "1", WORKSPACE_WORKER: "embedded", WORKSPACE_WORKER_INTERVAL: "100",
     ...(pg && { WORKSPACE_DATABASE: "postgres", WORKSPACE_DATABASE_URL: await pg.database() }),
@@ -123,7 +123,7 @@ export async function fixture(t: TestContext) {
     await ok("calendar.event.create", { calendar, title: words("calendar"), visibility: "private",
       time: { kind: "instant", start: "2031-05-01T09:00:00.000Z", end: "2031-05-01T09:30:00.000Z" } });
     pages.push({ path: "chapter" + i + ".html", content: "<h1>" + words("sites") + "</h1>" });
-    await ok("projects.decision.create", { question: words("decisions"), ownerId: "ada", deciderIds: ["ada"] });
+    await ok("projects.project.create", { title: words("projects") });
     const effectiveFrom = "2026-01-01T00:00:00.000Z";
     const policy = await ok("projects.policy.createDraft", { title: "Purchasing " + i, rulesText: words("policies"), departmentIds: [], effectiveFrom });
     await ok("projects.policy.approveAndLock", { policyId: policy.id, effectiveFrom });

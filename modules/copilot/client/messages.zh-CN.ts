@@ -184,7 +184,6 @@ export default {
   "copilot.app.copilot.name": "智能助手",
   "copilot.app.copilot.panel": "询问智能助手",
   "copilot.source.externalRecords": "外部记录",
-  "copilot.source.decisions": "项目记录",
   "copilot.source.unnamed": "工作区来源",
   "copilot.source.numbered": "{name}（{index, number}）",
   "copilot.source.projects": "项目概览",

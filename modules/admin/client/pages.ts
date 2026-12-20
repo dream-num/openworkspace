@@ -12,8 +12,6 @@ export const reportPages: AdminPage[] = [
   { id: "console.tasks", section: "reporting", name: "Tasks", messages: "admin", order: 15, privileges: { organization: [ids.adminTasksManage, ids.adminEventsRead] }, Page: lazy(() => import("./reports").then((module) => ({ default: module.Tasks }))) },
   // Organization trend summary, app adoption & member/admin activity reports (BP16).
   { id: "console.reports", section: "reporting", name: "Reports", messages: "admin", order: 20, privileges: { organization: [ids.adminReportsRead, ids.reportsRead] }, Page: lazy(() => import("./org-reports")) },
-  // Aggregate S.1-protected decision value measures by type & department (BP76; Z.9, Z.11).
-  { id: "projects.reporting", section: "reporting", name: "Project reports", messages: "admin", order: 25, requiresSuite: FEATURE_SUITES.projectsGovernance, privileges: { organization: [ids.adminProjectsManage, ids.adminReportsRead] }, Page: lazy(() => import("./AdminProjectReporting")) },
   // Member-submitted product feedback issues with optional edited screenshots (BP82; RD.3).
   { id: "console.feedback", section: "reporting", name: "Product feedback", messages: "admin", order: 28, privileges: { organization: [ids.adminReportsRead] }, Page: lazy(() => import("./AdminFeedback")) },
   // Security posture recommendations & score dashboard (BP31).
@@ -42,11 +40,7 @@ export const reportPages: AdminPage[] = [
   // leaves, above the outbound module's settings, and the notices administrators send.
   { id: "outbound.settings", section: "apps", name: "Workspace mail", messages: "admin", order: 36, privileges: { organization: [ids.outboundMailManage] }, Page: lazy(() => import("./mail-sending")) },
   { id: "projects.settings", section: "apps", name: "Projects", messages: "admin", order: 37, requiresSuite: FEATURE_SUITES.projectsCore, privileges: { organization: [ids.authorizationDecisionRightsManage] }, Page: lazy(() => import("./AdminProjectPolicy")) },
-  // Decision types, 11 starter templates & BP21 legal holds (BP76; Z.9, Z.10).
-  { id: "projects.apps", section: "apps", name: "Project governance", unlisted: true, messages: "admin", order: 38, requiresSuite: FEATURE_SUITES.projectsGovernance, privileges: { organization: [ids.adminProjectsManage] }, Page: lazy(() => import("./AdminProjectGovernance")) },
   { id: "notifications.notices", section: "directory", name: "Notices", messages: "admin", order: 45, Page: lazy(() => import("./notices")) },
-  // Unified authorization decision rights matrix & "Who decides this?" tester (BP74; Z.3, Z.3a, ADR 0086).
-  { id: "authorization.decisionRights", section: "directory", name: "Decision rights", unlisted: true, messages: "admin", order: 33, requiresSuite: FEATURE_SUITES.projectsGovernance, privileges: { organization: [ids.authorizationDecisionRightsManage], department: [ids.authorizationDecisionRightsManage] }, Page: lazy(() => import("./AdminDecisionRights")) },
   { id: "console.https", section: "account", name: "HTTPS and device trust", messages: "admin", order: 44, deployment: true, Page: lazy(() => import("./public-https")) },
   // The cluster's machines and join tokens (N2), the deployment's administrators' alone.
   { id: "console.cluster", section: "account", name: "Cluster", messages: "admin", order: 45, deployment: true, Page: lazy(() => import("./cluster")) },

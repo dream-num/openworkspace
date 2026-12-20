@@ -18,7 +18,6 @@ import type { Notifications } from "@open-workspace/server-core/notifications";
 import type { Events } from "@open-workspace/server-core/events";
 import type { ServiceAccounts } from "@open-workspace/server-core/service-accounts";
 import { RetryLater, type Tasks } from "@open-workspace/server-core/tasks";
-import type { DecisionSourcePort } from "@open-workspace/server-core/projects";
 import type { AutomationRepository, RunActor, RunWait } from "./repository.ts";
 import { matchesFilter, WAIT_EXPIRE, type EngineStep, type EngineStepResult, type startRunner } from "./runner.ts";
 
@@ -50,7 +49,6 @@ export interface DurableOptions {
   serviceAccounts?: ServiceAccounts;
   notifications?: Notifications;
   localize?: LocalizationResolver;
-  decisionSources?: () => DecisionSourcePort | undefined;
   /** The longest a run waits, in days (`automation.waitDays`). */
   waitDays(workspace: string): Promise<number>;
   now(): number;
@@ -80,20 +78,6 @@ export function startDurable(options: DurableOptions) {
       return true;
     });
     if (ended) {
-      if (wait.kind === "decision") {
-        const approved = Boolean((body as { approved?: boolean } | undefined)?.approved);
-        const note = (body as { note?: string } | undefined)?.note;
-        await options.decisionSources?.()?.syncResolution(context, {
-          sourceKind: "flow_step",
-          sourceRef: { workspace: wait.workspace, type: "automation.wait", id: wait.id },
-          state: state === "expired" ? "withdrawn" : "decided",
-          chosenOptionId: approved ? "Approve" : "Decline",
-          decidedBy: by?.id ?? context.actor.id,
-          decidedByKind: by?.agent ? "agent" : "person",
-          ...(note ? { rationale: note } : {}),
-          gradedOutcome: state === "expired" ? "unknown" : "completed_in_business_terms",
-        }).catch(() => undefined);
-      }
       await runner.wake(wait.workspace, wait.run);
     }
     return ended;
@@ -221,18 +205,6 @@ export function startDurable(options: DurableOptions) {
         }
       });
       wait = (await repository.waitOf(run.id, key))!;
-      // Z.2 / BP73: Flow decision step opens a structured decision keyed per wait/step (supports multi-step flows).
-      await options.decisionSources?.()?.propose(context, {
-        sourceKind: "flow_step",
-        sourceModule: "automation",
-        sourceRef: { workspace: run.workspace, type: "automation.wait", id: made.id },
-        sourcePath: "structured",
-        question: message,
-        ownerId: run.actor.id,
-        deciderIds: asked.map((entry) => entry.id),
-        externalSourceKey: `flow_step:${made.id}`,
-        fields: { waitId: made.id, flowId: run.flow, runId: run.id, step: key },
-      }).catch(() => undefined);
     }
     if (wait.state === "pending" && now() >= wait.until) {
       await repository.settleWait(wait.id, "expired", now());

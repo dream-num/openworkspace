@@ -3,16 +3,14 @@ import type { EventDefinition } from "./event.ts";
 /*
  * Canonical Workspace Feature Suites (BP93):
  *
- * Eight coherent workspace suites organize progressive disclosure across Admin, Apps, Capabilities,
+ * Workspace suites organize progressive disclosure across Admin, Apps, Capabilities,
  * MCP toolsets, Copilot tool budgets, and background callbacks:
  *   1. workspace.core       (default ON, locked)
  *   2. automation.flows     (default ON)
  *   3. projects.core       (default ON)
- *   4. projects.governance (default OFF, requires: ["projects.core"])
- *   5. policies             (default OFF)
- *   6. ai.assistant         (default ON, requiresModel: true)
- *   7. ai.operations        (default OFF, requiresModel: true)
- *   8. ai.extraction        (default OFF, requiresModel: true, requires: ["projects.core"])
+ *   4. policies             (default OFF)
+ *   5. ai.assistant         (default ON, requiresModel: true)
+ *   6. ai.operations        (default OFF, requiresModel: true)
  *
  * Pure types, constants, and dependency resolution helpers only — safe for both client and server.
  */
@@ -21,22 +19,18 @@ export const FEATURE_SUITES = {
   workspaceCore: "workspace.core",
   automationFlows: "automation.flows",
   projectsCore: "projects.core",
-  projectsGovernance: "projects.governance",
   policies: "policies",
   aiAssistant: "ai.assistant",
   aiOperations: "ai.operations",
-  aiExtraction: "ai.extraction",
 } as const;
 
 export const FEATURE_SUITE_IDS = [
   FEATURE_SUITES.workspaceCore,
   FEATURE_SUITES.automationFlows,
   FEATURE_SUITES.projectsCore,
-  FEATURE_SUITES.projectsGovernance,
   FEATURE_SUITES.policies,
   FEATURE_SUITES.aiAssistant,
   FEATURE_SUITES.aiOperations,
-  FEATURE_SUITES.aiExtraction,
 ] as const;
 
 export type FeatureSuiteId = (typeof FEATURE_SUITE_IDS)[number];
@@ -98,23 +92,8 @@ export const FEATURE_SUITES_CATALOG: readonly FeatureSuiteDefinition[] = [
     summary: "Organize people, communication, file revisions, tasks, schedules, approvals, reports and reviews around each project.",
     includes: [
       "Shared project dashboards, participant roles, approval requests and historical references",
-      "Anchored evidence and 'Use as evidence' menus across Chat, Office, Mail, and Meet",
-      "Precedent search, 1-line execution status, review reminders, and agent proposals (with review)",
-    ],
-  },
-  {
-    id: "projects.governance",
-    group: "projects",
-    defaultEnabled: false,
-    locked: false,
-    requires: ["projects.core"],
-    requiresModel: false,
-    name: "Project governance",
-    summary: "Apply existing governance rules to project records and review how outcomes changed over time.",
-    includes: [
-      "Existing decision rules and limits on delegated agent actions",
-      "Legal holds on records and project reports in Admin",
-      "Participant positions, source history and outcomes as of a selected date",
+      "Linked messages, meetings and file revisions",
+      "Progress, reminders, reports and retrospectives",
     ],
   },
   {
@@ -125,11 +104,10 @@ export const FEATURE_SUITES_CATALOG: readonly FeatureSuiteDefinition[] = [
     requires: [],
     requiresModel: false,
     name: "Policies in Force",
-    summary: "Approved locked policies with effective dates, 'My policies', date-aware assistant answers, and decision policy pinning.",
+    summary: "Approved locked policies with effective dates, 'My policies' and date-aware assistant answers.",
     includes: [
       "Approved locked policies with effective dates and supersession tracking",
       "Personal 'My policies' view and date-aware assistant answers",
-      "Decision policy pinning and exception tracking",
     ],
   },
   {
@@ -140,11 +118,11 @@ export const FEATURE_SUITES_CATALOG: readonly FeatureSuiteDefinition[] = [
     requires: [],
     requiresModel: true,
     name: "Everyday AI Assistant",
-    summary: "Copilot, Meeting Minutes, Decision Brief, and Rationale Draft. Automatically hidden when no AI model is configured.",
+    summary: "Copilot, meeting minutes, project summaries and reports. Automatically hidden when no AI model is configured.",
     includes: [
       "Workspace Copilot and personal Workspace Agent",
       "Meeting Minutes synthesis and transcript assistance",
-      "1-page AI Decision Brief and Draft Rationale",
+      "Project summaries and reports",
     ],
   },
   {
@@ -155,26 +133,10 @@ export const FEATURE_SUITES_CATALOG: readonly FeatureSuiteDefinition[] = [
     requires: [],
     requiresModel: true,
     name: "AI Operations & Datasets",
-    summary: "LLMOps, Learning dashboard, and BP54 TRL JSONL / Croissant decision-trace dataset exports. Automatically hidden when no AI model is configured.",
+    summary: "Manage model releases, evaluations and learning data. Automatically hidden when no AI model is configured.",
     includes: [
       "LLMOps configuration releases, sandboxes, and rollouts",
       "Learning dashboard, capture policies, and evaluations",
-      "BP54 TRL JSONL and Croissant decision-trace dataset exports",
-    ],
-  },
-  {
-    id: "ai.extraction",
-    group: "ai",
-    defaultEnabled: false,
-    locked: false,
-    requires: ["projects.core"],
-    requiresModel: true,
-    name: "Evidence Extraction",
-    summary: "Forward-only AI extraction of inferred evidence proposals across Office comments, Chat, Mail, Transcripts, and Minutes. Automatically hidden when no AI model is configured.",
-    includes: [
-      "Forward-only evidence extraction (zero retroactive mining)",
-      "Batched inferred evidence review banner on decision detail pages",
-      "Author-only confirmation and rejection of inferred positions",
     ],
   },
 ] as const;
@@ -208,7 +170,7 @@ export interface ResolvedFeatureSuitesState {
   modelsConfigured: boolean;
   /** Suites effectively visible to members (`enabled && (!requiresModel || modelsConfigured)`). */
   enabledSuites: FeatureSuiteId[];
-  /** All 8 suites with resolved state, dependency metadata, and effective visibility. */
+  /** All suites with resolved state, dependency metadata, and effective visibility. */
   suites: ResolvedFeatureSuite[];
   /** Suite IDs modified by the most recent `admin.featureSuites.set` mutation (including cascaded dependencies). */
   changedSuites?: FeatureSuiteId[];
@@ -297,7 +259,7 @@ export function defaultEnabledSuites(modelsConfigured = false): FeatureSuiteId[]
 }
 
 /**
- * Resolves all 8 workspace Feature Suites from stored per-workspace overrides and live model readiness.
+ * Resolves all workspace Feature Suites from stored per-workspace overrides and live model readiness.
  * Enforces lock (`workspace.core` always ON) and prerequisite integrity (`requires` must be ON).
  */
 export function resolveFeatureSuites(
@@ -350,8 +312,8 @@ export function resolveFeatureSuites(
 
 /**
  * Computes the exact set of suite updates needed when toggling `suiteId` to `enabled`:
- *   - Turning OFF a suite cascades OFF to every dependent suite (e.g. `projects.core` -> `projects.governance`, `ai.extraction`).
- *   - Turning ON a suite cascades ON to every prerequisite suite (e.g. `projects.governance` -> `projects.core`).
+ *   - Turning OFF a suite cascades OFF to every dependent suite.
+ *   - Turning ON a suite cascades ON to every prerequisite suite.
  */
 export function planFeatureSuiteToggle(
   current: readonly ResolvedFeatureSuite[],
@@ -385,28 +347,8 @@ export function planFeatureSuiteToggle(
  * `copilot.pendingchange.*`) that must remain unconditionally available.
  */
 export function suiteForCapability(capabilityId: string): FeatureSuiteId | undefined {
-  if (
-    capabilityId.startsWith("projects.stance.")
-    || capabilityId.startsWith("authorization.decisionRights.")
-    || capabilityId.startsWith("projects.type.")
-    || capabilityId.startsWith("projects.measures.")
-    || capabilityId.startsWith("projects.governance.")
-    || capabilityId === "projects.context.completeness"
-    || capabilityId === "projects.rights.list"
-    || capabilityId === "projects.rights.set"
-    || capabilityId === "projects.evidence.explain"
-    || capabilityId === "projects.evidence.mine"
-  ) {
-    return "projects.governance";
-  }
   if (capabilityId.startsWith("projects.policy.")) {
     return "policies";
-  }
-  if (
-    capabilityId.startsWith("knowledge.extraction.evidence.")
-    || capabilityId.startsWith("projects.extraction.")
-  ) {
-    return "ai.extraction";
   }
   if (
     capabilityId.startsWith("models.process.standards.")
@@ -427,7 +369,7 @@ export function suiteForCapability(capabilityId: string): FeatureSuiteId | undef
   ) {
     return "ai.operations";
   }
-  if (capabilityId.startsWith("projects.") || capabilityId === "copilot.projects.route") {
+  if (capabilityId.startsWith("projects.")) {
     return "projects.core";
   }
   if (
@@ -441,20 +383,13 @@ export function suiteForCapability(capabilityId: string): FeatureSuiteId | undef
 
 /**
  * Returns the disabled Feature Suite blocking `capabilityId`, or `undefined` if allowed under
- * `enabledSuites`. Handles capabilities unlocked by either of two suites (`projects.evidence.mine`
- * is unlocked whenever `projects.governance` OR `ai.extraction` is enabled).
+ * `enabledSuites`.
  */
 export function disabledSuiteForCapability(
   capabilityId: string,
   enabledSuites: ReadonlySet<FeatureSuiteId>,
   declaredSuite?: FeatureSuiteId,
 ): FeatureSuiteId | undefined {
-  if (capabilityId === "projects.evidence.mine") {
-    if (enabledSuites.has("projects.governance") || enabledSuites.has("ai.extraction")) {
-      return undefined;
-    }
-    return "projects.governance";
-  }
   const suite = declaredSuite ?? suiteForCapability(capabilityId);
   if (suite && !enabledSuites.has(suite)) return suite;
   return undefined;

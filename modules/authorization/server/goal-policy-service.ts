@@ -16,7 +16,7 @@ import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { ProjectInitiationPolicyPort } from "@open-workspace/server-core/projects";
 import type { Events } from "@open-workspace/server-core/events";
 import type { Memberships } from "@open-workspace/server-core/memberships";
-import { DECISION_RIGHTS_MANAGE_PRIVILEGE } from "./decision-rights-service.ts";
+import { adminPrivilegeIds } from "@open-workspace/core/admin-privileges";
 import {
   materializeProjectInitiationPolicy,
   type ProjectInitiationPolicyRepository,
@@ -87,11 +87,11 @@ export function createProjectInitiationPolicyService(deps: {
     if (priv) {
       const assignments = await priv.assignmentsForUser(context.workspace, context.actor.id);
       const hasOrgPrivilege = assignments.some(
-        (a) => a.scopeKind === "organization" && (a.effectivePrivileges ?? []).includes(DECISION_RIGHTS_MANAGE_PRIVILEGE),
+        (a) => a.scopeKind === "organization" && (a.effectivePrivileges ?? []).includes(adminPrivilegeIds.authorizationDecisionRightsManage),
       );
       if (hasOrgPrivilege) return;
     }
-    throw new WorkspaceError("forbidden", "Updating the Project initiation policy requires decision-rights administration permission.");
+    throw new WorkspaceError("forbidden", "Updating the Project initiation policy requires organization-wide project creation policy access.");
   }
 
   const port: ProjectInitiationPolicyPort = {
