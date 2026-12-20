@@ -119,6 +119,8 @@ export function RouteCanvas({ simulate, defaultLast, nodes, fields, departments,
   function shortcut(event: KeyboardEvent<HTMLDivElement>) {
     if (event.defaultPrevented || event.nativeEvent.isComposing || !(event.target instanceof HTMLElement) ||
         !event.currentTarget.contains(event.target)) return;
+    // A dialog can already cover the canvas while focus is still on its trigger.
+    if (event.currentTarget.closest('[aria-hidden="true"], [inert]')) return;
     if (event.key === "Escape" && fullscreen) {
       if (event.target.closest('[aria-expanded="true"], [role=dialog], [role=listbox]')) return;
       event.preventDefault();

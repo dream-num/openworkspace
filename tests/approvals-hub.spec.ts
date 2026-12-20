@@ -601,8 +601,15 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     await expect(label).toHaveValue(initialBranchLabel);
     await label.fill("替代分支");
     await expect(redo).toBeDisabled();
-    await tools.getByRole("button", { name: "模拟执行" }).click();
+    const simulate = tools.getByRole("button", { name: "模拟执行" });
     const simulation = page.locator(".ap-author-dialog");
+    // Escape immediately, before waiting for validation or the dialog's initial focus.
+    await simulate.click();
+    await expect(simulation).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(simulation).toBeHidden();
+    await expect(exit).toBeInViewport();
+    await simulate.click();
     await expect(simulation.locator(".ap-error").first()).toBeVisible();
     await expect(simulation.getByRole("button", { name: "开始模拟" })).toBeDisabled();
     await page.keyboard.press("Escape");
