@@ -15,9 +15,13 @@ export function requestAmount(detail: ApprovalRequestDetail) {
   const currency = schema.currencyFieldId ? detail.formValues[schema.currencyFieldId] : schema.defaultCurrency;
   if (typeof value === "number") return displayInputNumber(value, typeof currency === "string" ? currency : undefined);
   if (!value || typeof value !== "object") return;
-  const total = "amount" in value ? value.amount : "total" in value ? value.total : undefined;
   const unit = "currency" in value ? value.currency : currency;
-  if (typeof total === "number") return typeof unit === "string" && unit ? displayMoney(total, unit) : displayNumber(total);
+  if ("amount" in value && typeof value.amount === "number") {
+    return displayInputNumber(value.amount, typeof unit === "string" ? unit : undefined);
+  }
+  if ("total" in value && typeof value.total === "number") {
+    return typeof unit === "string" && unit ? displayMoney(value.total, unit) : displayNumber(value.total);
+  }
 }
 
 export function RequestFields({ detail }: { detail: ApprovalRequestDetail }) {

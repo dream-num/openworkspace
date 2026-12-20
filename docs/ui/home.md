@@ -6,7 +6,7 @@ The home pages of the seven products (`#/doc`, `#/smartdoc`, `#/sheet`, `#/slide
 
 | Area | Google, measured | This application |
 | --- | --- | --- |
-| Top bar | 64px high, white, 8px padding. Menu button 48px round, icon `#444746`. Product name 22px, `#1f1f1f`. Search field at most 720px wide, 48px high, `#f0f4f9`, 16px text, placeholder "Search" | The same. On the right are the language switch, the launcher (Drive and the products) and the account picture |
+| Top bar | 64px high, white, 8px padding. Menu button 48px round, icon `#444746`. Product name 22px, `#1f1f1f`. Search field at most 720px wide, 48px high, `#f0f4f9`, 16px text, placeholder "Search" | The same. On the right are the launcher (Drive and the products) and the account picture |
 | Drawer | 280px wide, shadow `0 0 16px rgba(0,0,0,.3)`, slides in over 0.25 s. Title row 64px. Entries 40px high, 24px left padding, radius 20px on the right, 14px/500. Dividers `#ebebeb` with 6px above and below | The same. The entries are the products, then Settings and Help & Feedback, then Drive. Where Google has its privacy and terms links, this shows where the files are kept |
 | Template strip | Full width on `#f0f4f9`; content 1140px wide. Title 16px in a 64px row. Template previews: Docs 144×185, Sheets 173×130, Slides 173×98, border `#c4c7c5`, radius 4px. Two lines of caption, 14px, the first at weight 500 | The same. Base and Board use the Sheets proportions, PDF the Docs proportions |
 | Recent files heading | 64px high, sticks under the top bar while scrolling. Title 16px/500. On the right: owner filter, list or grid, sort, file picker | The same |
