@@ -212,6 +212,8 @@ Read in the owner's Business Plus test organization at 1875×1116 and 2316×1068
 
 The supplied Google Chat references show a 164px menu with 36px rows. In this client the 40px call target stays beside a 24px arrow. The Meet invitation uses a 320×230px frame with a 316×180px illustration area, 2px outline and 20px corners. The workspace's Hairline meeting board shows a four-person discussion on a yellow background. A [huddle](https://support.google.com/meet/answer/14932552?hl=en) offers a headphone button beside the conversation and in the header. The card shows its address and Join until the room ends.
 
+The illustrated Meet invitation opens Meet in a new tab. The original tab keeps the conversation and any unsent draft (CHAT-073, CAT-43).
+
 The desktop Google Chat reference supplied on 2026-12-16 shows a dark call window extending past Chrome's bottom edge. Its site bar and close button belong to the browser. The window is about 340px wide at twice the CSS resolution. [Google Meet](https://support.google.com/meet/answer/13665919?hl=en) describes moving and resizing picture-in-picture across tabs and windows.
 
 [Desktop Chat calls](../../tests/chat.spec.ts) request a 340×280px [Document Picture-in-Picture window](https://developer.chrome.com/docs/web-platform/document-picture-in-picture) on start, Join or Accept. Chrome chooses the position and final size. The window shows the people, call controls and Back to tab. Closing it keeps the call in the conversation or in the dock after navigation.

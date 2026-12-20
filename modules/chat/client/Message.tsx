@@ -296,10 +296,9 @@ export function MeetingCardView({ meeting, ready }: { meeting: NonNullable<ChatM
   const t = useT();
   const locale = useLocale();
   const rich = Boolean(meeting.start || meeting.agenda);
-  const external = googleMeeting(meeting.link);
-  if (!rich && meeting.link && (external || (ready && workspaceMeeting(meeting.link)))) {
+  if (!rich && meeting.link && (googleMeeting(meeting.link) || (ready && workspaceMeeting(meeting.link)))) {
     return <div className="ch-meet-invite" role="group" aria-label={t("chat.meeting")}>
-      <a href={meeting.link} target={external ? "_blank" : undefined} rel="noopener noreferrer">
+      <a href={meeting.link} target="_blank" rel="noopener noreferrer">
         <div className="ch-meet-art" aria-hidden="true"><LazyHairlineStage variant="meet-empty" frameless alive/></div>
         <span><Video size={20} filled/>{t("chat.meeting.joinVideo")}</span>
       </a>
