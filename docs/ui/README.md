@@ -4,6 +4,7 @@ What the default suite does for a person and how its interface is built: Drive, 
 
 | Reference | Covers |
 | --- | --- |
+| [Frontend development standards](frontend-standards.md) | Required checks for text, interface packs, component behavior, loading and review |
 | [drive.md](drive.md) | Drive layout, uploads, Office files and shared drives |
 | [Workbench and Projects](workbench.md) | The configurable start page, project overview and navigation |
 | [home.md](home.md) | The home page each product has |
