@@ -53,7 +53,8 @@ export const listAttention = (input: { status?: AttentionFilterStatus; kind?: st
 export const nextAttentionCard = (resume?: AttentionResumeWindow) =>
   callCapability<AttentionNextCardResponse>("notifications.attention.nextcard", resume ? { resume } : {});
 export const presentAttention = (id: string) => callCapability<AttentionItemView>("notifications.attention.present", { id });
-export const collapseAttention = (id: string) => callCapability<AttentionItemView>("notifications.attention.collapse", { id });
+export const collapseAttention = (id: string, unshown = false) =>
+  callCapability<AttentionItemView>("notifications.attention.collapse", { id, ...(unshown && { unshown }) });
 export const actAttention = (input: { id: string; actionId: string; via: AttentionDecidedVia; note?: string; delegateUserId?: string }) =>
   callCapability<{ item: AttentionItemView; result?: unknown }>("notifications.attention.act", input);
 export const snoozeAttention = (id: string, until: number) => callCapability<AttentionItemView>("notifications.attention.snooze", { id, until });

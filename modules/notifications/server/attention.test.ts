@@ -376,6 +376,21 @@ test("resume rechecks expiry, completion, snoozes and deadline order before show
   assert.equal((await engine.nextCard(ada)).item?.id, previous.id);
 });
 
+test("obsolete reviews do not count as a negative reaction or reopen on a late presentation", async () => {
+  const { engine } = await setup();
+  const ada = as("ada");
+  const create = async () => (await engine.createItem(ada, { kind: "notifications.notice", title: "Review", level: "P2" })).items[0];
+  for (let i = 0; i < 3; i++) {
+    const item = await create();
+    await engine.collapse(ada, item.id, true);
+    await engine.present(ada, item.id);
+    assert.equal((await engine.nextCard(ada)).item, undefined);
+  }
+  const fresh = await create();
+  assert.equal(fresh.level, "P2");
+  assert.equal((await engine.nextCard(ada)).item?.id, fresh.id);
+});
+
 test("deferred cards cannot block new work, imminent deadlines or snoozes after the worker wakes them", async () => {
   const { engine, clock } = await setup();
   const ada = as("ada");

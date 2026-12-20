@@ -218,7 +218,7 @@ export interface AttentionEngine {
   get(context: ExecutionContext, id: string): Promise<{ item: AttentionItemView; history: AttentionHistoryEntry[] }>;
   nextCard(context: ExecutionContext, resume?: AttentionResumeWindow): Promise<AttentionNextCardResponse>;
   present(context: ExecutionContext, id: string): Promise<AttentionItemView>;
-  collapse(context: ExecutionContext, id: string): Promise<AttentionItemView>;
+  collapse(context: ExecutionContext, id: string, unshown?: boolean): Promise<AttentionItemView>;
   open(context: ExecutionContext, id: string): Promise<AttentionItemView>;
   act(context: ExecutionContext, input: { id: string; actionId: string; via: AttentionDecidedVia; note?: string; delegateUserId?: string }): Promise<{ item: AttentionItemView; result?: unknown }>;
   snooze(context: ExecutionContext, input: { id: string; until: number }): Promise<AttentionItemView>;
@@ -1140,7 +1140,7 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
         const item = await store.getAttentionItem(context.workspace, id);
         if (!item || item.userId !== userId) throw new WorkspaceError("not_found", "No such attention item of yours.");
         if (item.state === "decided" || item.state === "dismissed" || item.state === "expired") return item;
-        if (item.state === "snoozed" && (item.snoozeUntil ?? Infinity) > at) return item;
+        if (item.collapsedAt !== undefined || (item.state === "snoozed" && (item.snoozeUntil ?? Infinity) > at)) return item;
         const next: StoredAttentionItem = {
           ...item,
           state: item.state === "seen" ? "seen" : "presented",
@@ -1158,7 +1158,7 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
       return (await hydrateItems(context.workspace, userId, [updated]))[0];
     },
 
-    async collapse(context, id) {
+    async collapse(context, id, unshown = false) {
       const userId = personOf(context);
       const at = now();
       const updated = await repository.atomically(async (store) => {
@@ -1181,7 +1181,7 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
         await store.addAttentionHistory({
           workspaceId: next.workspaceId, id: randomUUID(), itemId: next.id, at, event: "collapsed", via: "card",
         });
-        await adjustKindReaction(store, context.workspace, userId, next.kind, "ignore", at);
+        if (!unshown) await adjustKindReaction(store, context.workspace, userId, next.kind, "ignore", at);
         await publishInbox(context, "notifications.attention.updated", userId, { itemId: next.id, state: next.state, level: next.level, via: "card" });
         return next;
       });
@@ -2336,15 +2336,18 @@ export function attentionCapabilities(engine: AttentionEngine): Capability[] {
       output: attentionItemViewSchema,
     }, (input, ctx) => engine.present(ctx, input.id)),
 
-    define<{ id: string }>({
+    define<{ id: string; unshown?: boolean }>({
       ...command,
       id: "notifications.attention.collapse",
       idempotent: true,
       acts: [{ act: "edit", resource: "notifications.attention" }],
       description: "Collapses an untouched P1 or P2 attention card back into the Bell without marking it seen after the collapse timeout; refuses P0 items which stay until handled.",
-      input: obj({ id: { type: "string", minLength: 1, description: "Attention item id." } }, ["id"]),
+      input: obj({
+        id: { type: "string", minLength: 1, description: "Attention item id." },
+        unshown: { type: "boolean", description: "The app suppressed a redundant card. Do not treat this as negative reader feedback." },
+      }, ["id"]),
       output: attentionItemViewSchema,
-    }, (input, ctx) => engine.collapse(ctx, input.id)),
+    }, (input, ctx) => engine.collapse(ctx, input.id, input.unshown)),
 
     define<{ id: string }>({
       ...command,

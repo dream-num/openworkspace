@@ -159,7 +159,7 @@ export default function AttentionCard() {
     if (!id) return;
     // A superseded review should neither take the first slot after focus nor mark the notice as read.
     if (resume.current && resume.current !== "quiet" && resume.current.lastId === id) resume.current = "quiet";
-    void collapseAttention(id).then(load, () => undefined);
+    void collapseAttention(id, true).then(load, () => undefined);
   }, [id, load]);
   const collapseSeconds = card?.cardCollapseSeconds ?? 30;
   // Relocating the card unmounts its old element without a blur or pointer-leave event.
@@ -170,13 +170,13 @@ export default function AttentionCard() {
   useEffect(() => {
     if (!item || item.level === "P0" || paused || showSnooze || busy !== "") return;
     const timer = window.setTimeout(() => {
-      void collapseAttention(item.id).then(() => {
+      void collapseAttention(item.id, inline || !host).then(() => {
         notifyAttentionChanged();
         void load();
       }, () => undefined);
     }, Math.max(5, collapseSeconds) * 1000);
     return () => window.clearTimeout(timer);
-  }, [item?.id, item?.level, collapseSeconds, paused, showSnooze, busy, load]);
+  }, [item?.id, item?.level, collapseSeconds, paused, showSnooze, busy, load, inline, host]);
 
   // Escape collapses non-P0 card (ignoring IME composition).
   useEffect(() => {
