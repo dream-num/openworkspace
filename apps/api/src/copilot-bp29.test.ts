@@ -617,6 +617,8 @@ onBothDatabases("BP29: workspace connectors (CRM + uploaded code + fake GitHub),
     providerId: `${moduleId}.surface`,
   });
 
+  const modelRequests = async () => (await (await fetch(`http://127.0.0.1:${stub.port}/stub/requests`)).json()) as { path: string; tools?: string[] }[];
+  const beforeLookup = (await modelRequests()).length;
   // 1) From Docs (`office`): invokes unified X8 CRM operation (`acme_generic_crm__lookup`)
   await scriptModel([
     { toolCalls: [{ name: "acme_generic_crm__lookup", arguments: { email: "dana@acme.example" } }] },
@@ -631,6 +633,10 @@ onBothDatabases("BP29: workspace connectors (CRM + uploaded code + fake GitHub),
   assert.equal(docsRun.state, "done", JSON.stringify(docsRun));
   const docsCaps = (docsRun.steps as { capability: string; outcome: string }[]).map((s) => `${s.capability}:${s.outcome}`);
   assert.ok(docsCaps.includes("automation.connection.read:done"), `Docs run must call automation.connection.read: ${docsCaps.join(", ")}`);
+
+  const lookupRequests = (await modelRequests()).slice(beforeLookup);
+  assert.ok(lookupRequests.some(request => request.tools?.includes("acme_generic_crm__lookup")));
+  assert.ok(lookupRequests.every(request => !request.tools?.includes("office_sheet_write")));
 
   // 2) From Calendar (`calendar`): invokes X8 CRM operation for attendee preparation
   await scriptModel([
@@ -666,8 +672,17 @@ onBothDatabases("BP29: workspace connectors (CRM + uploaded code + fake GitHub),
     `Chat run must execute X8 Code read: ${JSON.stringify(chatRun.steps)}`,
   );
 
-  // Also verify MAX_TOOLS=128 priority headroom: office_sheet_write is STILL offered alongside unified X8 outside tools!
-  const stubReqs = await (await fetch(`http://127.0.0.1:${stub.port}/stub/requests`)).json() as { path: string; tools?: string[] }[];
+  // Only a request that includes an edit should offer the writer alongside the CRM reader.
+  const beforeEdit = (await modelRequests()).length;
+  await scriptModel([{ text: "Which sheet should I update?" }]);
+  const editStart = await adaCap("copilot.run.start", {
+    prompt: "Check the CRM account for dana@acme.example and update the spreadsheet with the renewal date.",
+    context: makeCtx("office", "sheet:renewals"),
+  });
+  assert.equal(editStart.status, 200, JSON.stringify(editStart.body));
+  const edit = await waitRunDone(editStart.body.id as string, ada);
+  assert.equal(edit.state, "done", JSON.stringify(edit));
+  const stubReqs = (await modelRequests()).slice(beforeEdit);
   const officeChatReq = stubReqs.find((r) => r.path === "/v1/chat/completions" && r.tools?.includes("acme_generic_crm__lookup") && r.tools?.includes("office_sheet_write"));
   assert.ok(officeChatReq, "Office Copilot run must keep office_sheet_write alongside unified X8 connector tools under MAX_TOOLS=128");
 

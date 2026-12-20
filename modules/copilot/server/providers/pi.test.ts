@@ -7,6 +7,7 @@ import type { GenerateInput, GenerateResult, ModelService } from "@open-workspac
 import type { AgentHooks, AgentTool, GateAnswer, ProviderEvent } from "../agent.ts";
 import { matchingTools } from "../tool-discovery.ts";
 import { skillsBlock } from "../prompt.ts";
+import { lookupIntent, lookupSession } from "../lookup.ts";
 import { piProvider } from "./pi.ts";
 
 /*
@@ -1477,4 +1478,98 @@ test("an unexpected tool call during a tool-free draft summary cannot repeat the
   assert.equal(asked[1].tools, undefined);
   assert.equal(after.length, 1);
   assert.match(result.answer, /before I could verify/);
+});
+
+test("a stop requested on denied edit permission suppresses model guesses about roles", async () => {
+  let stopped: string | undefined;
+  const tool: AgentTool = {
+    ...sheetRead, capability: "drive.file.search", name: "drive_file_search", input: { type: "object" },
+    execute: async () => {
+      stopped = "Ask the owner for edit access.";
+      return { text: "Read only", isError: false };
+    },
+  };
+  const { models, asked } = scriptedModels([
+    { text: "You can change it.", toolCalls: [{ name: tool.name, id: "check", input: {} }] },
+    { text: "Any role works." },
+  ]);
+  const { hooks, events } = recorder();
+  const result = await piProvider(models).start({
+    system: "S", history: [], prompt: "Update my roster. Stop if read-only.", use: "copilot.chat", maxTurns: 3, context,
+    stoppedEdit: () => stopped,
+  }, [tool], hooks).done;
+  assert.equal(asked.length, 1);
+  assert.equal(result.answer, "Ask the owner for edit access.");
+  assert.doesNotMatch(JSON.stringify(events), /You can change it|Any role works/);
+});
+
+test("a directory selection reads the authorized hits and withholds ungrounded intermediate text", async () => {
+  const prompt = "Which warehouse is named in the service contract?";
+  const tools: AgentTool[] = [
+    { ...sheetRead, capability: "drive.file.search", name: "drive_file_search",
+      input: { type: "object", properties: { query: { type: "string" } }, required: ["query"] },
+      execute: async () => ({ text: JSON.stringify({ files: [{ id: "f", kind: "doc" }] }), isError: false }) },
+    { ...sheetRead, capability: "office.doc.read", name: "office_doc_read",
+      execute: async () => ({ text: JSON.stringify("Warehouse Rosewater"), isError: false }) },
+  ];
+  for (const deny of [true, false]) {
+    const { models, asked } = scriptedModels([
+      { text: "I guessed it was somewhere else.", toolCalls: [{ name: "search_workspace_sources", id: "plan", input: { query: "service", sources: ["files"] } }] },
+      { text: "Rosewater" },
+      { text: "I found it." },
+    ]);
+    const { hooks, after, events } = recorder(tool => deny && tool.name === "office_doc_read" ? { allow: false, outcome: "refused", reason: "Revoked" } : { allow: true });
+    const lookup = lookupSession(lookupIntent(prompt), tools, prompt);
+    const result = await piProvider(models).start({
+      system: "S", history: [], prompt, use: "copilot.chat", maxTurns: 6, context, initialTools: [], contextSources: {}, lookup,
+    }, tools, hooks).done;
+    assert.equal(asked[0].tools?.[0].name, "search_workspace_sources");
+    assert.equal(result.state, deny ? "failed" : "done");
+    assert.equal(result.answer, deny ? "" : "Rosewater");
+    assert.deepEqual(after.filter(step => step.endsWith(":ok")), deny ? ["drive.file.search:ok"] : ["drive.file.search:ok", "office.doc.read:ok"]);
+    assert.equal(events.some(event => event.type === "text.delta"), false);
+  }
+});
+
+test("a model cannot skip the source directory or change a qualified answer into a bare code", async () => {
+  const prompt = "Give me only the approval code from the document.";
+  const qualified = "No approval code was issued. K-510 is only the request ID.";
+  const tools: AgentTool[] = [
+    { ...sheetRead, name: "drive_file_search", capability: "drive.file.search",
+      input: { type: "object", properties: { query: { type: "string" } }, required: ["query"] },
+      execute: async () => ({ text: JSON.stringify({ files: [{ id: "f", kind: "doc" }] }), isError: false }) },
+    { ...sheetRead, name: "office_doc_read", capability: "office.doc.read",
+      execute: async () => ({ text: JSON.stringify("Request K-510. No approval."), isError: false }) },
+  ];
+  for (const direct of [true, false]) {
+    const { models } = scriptedModels([
+      { toolCalls: [direct ? { id: "raw", name: "office_doc_read", input: { id: "other" } }
+        : { id: "plan", name: "search_workspace_sources", input: { query: "application", sources: ["files"] } }] },
+      { text: qualified },
+    ]);
+    const { hooks, after } = recorder();
+    const lookup = lookupSession(lookupIntent(prompt), tools, prompt);
+    const result = await piProvider(models).start({
+      system: "S", history: [], prompt, use: "copilot.chat", maxTurns: 6, context, initialTools: [], contextSources: {}, lookup,
+    }, tools, hooks).done;
+    if (direct) {
+      assert.deepEqual(after, []);
+      assert.equal(result.state, "failed");
+    } else assert.equal(result.answer, qualified);
+  }
+});
+
+test("reauthorizing history keeps the verified active worksheet readback", async () => {
+  const { models } = scriptedModels([{ toolCalls: [{ id: "read", name: sheetRead.name, input: { range: "B2" } }] }]);
+  let checked = 0;
+  const result = await piProvider(models).start({
+    system: "S", history: [{ prompt: "Read A2", answer: "old" }], prompt: "Read B2", use: "copilot.chat", maxTurns: 3,
+    context, requireReadback: true, selectedSheet: { id: "book", sheet: "Sales", sheetId: "native" },
+    authorizeHistory: async () => { checked++; },
+  }, [{
+    ...sheetRead, input: { type: "object", properties: { id: { type: "string" }, sheet: { type: "string" }, range: { type: "string" } } },
+    execute: async () => ({ isError: false, text: "sheet", readback: "value" }),
+  }], recorder().hooks).done;
+  assert.equal(result.answer, "value");
+  assert.ok(checked > 0);
 });
