@@ -111,7 +111,7 @@ test("a deployment's administrator makes an organization, and its owner runs it 
     await expect(hedyPage).toHaveURL(`${PAGE}/#/admin`);
     await expect(switcher.locator("summary")).toContainText(name);
     await expect.poll(async () => (await session(hedyPage)).principal.workspace.id).toBe(made.id);
-    const project = await call<{ id: string }>(hedyPage, "projects.project.create", { title: "Organization launch plan", createPrimaryDecision: false });
+    const project = await call<{ id: string }>(hedyPage, "projects.project.create", { title: "Organization launch plan" });
     try {
       await hedyPage.reload();
       await expect(switcher.locator("summary")).toContainText(name);

@@ -74,7 +74,7 @@ test("scrolling a project calendar extends a drag and saves the event on that pr
   const calendar = page.locator(".cal-embedded");
   const grid = calendar.locator(".cal-scroll");
   try {
-    await expect(calendar.getByRole("status")).toBeVisible();
+    await expect(calendar.getByRole("progressbar")).toBeVisible();
     await expect(grid).toHaveCount(0);
   } finally { ready.resolve(); }
   await expect(grid).toBeVisible();

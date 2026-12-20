@@ -687,13 +687,6 @@ test("Effective access matches each reader, inherited changes and public form av
 
     // The public runner is separate from the form editor, its source table and the Drive file.
     await call(admin, "admin.setting.change", { key: "forms.public.allowed", value: true, expectedVersion: 0 });
-    const project = await create("projects.project.create", {
-      title: "Delivery dates", participants: [{ userId: writer.id, role: "contributor" }],
-    });
-    await denied(outside.page, "projects.project.get", { projectId: project.id });
-    expect(await entry(outside.id, "projects.project", project.id)).toBeUndefined();
-    await show(writer.id, "projects.project", "Delivery dates", "Commenter", "50-project");
-
     const form = await create("forms.form.create", {
       title: "Research sign-up",
       sections: [{ id: "s1", title: "Details", order: 0, nextAction: { kind: "submit" } }],
@@ -794,7 +787,7 @@ test("Effective access matches each reader, inherited changes and public form av
   });
 });
 
-test("Access review follows list membership, protected ranges, space membership and decision sharing", async ({ browser }) => {
+test("Access review follows list membership, protected ranges, space membership and project sharing", async ({ browser }) => {
   test.setTimeout(150_000);
   await withGroupMembers(browser, ["Writer", "Reader", "Unrelated"], async (admin, [writer, reader, outside]) => {
     const owner = await sessionUserId(admin);
@@ -922,6 +915,15 @@ test("Access review follows list membership, protected ranges, space membership 
     await call(admin, "calendar.access.remove", { calendar, subject: guest });
     expect(await access(writer.page)).toBeUndefined();
     expect(await entry(writer.id, "calendar.freebusy", calendar)).toBeUndefined();
+
+    const project = await create("projects.project.create", {
+      title: "Delivery dates", participants: [{ userId: writer.id, role: "contributor" }],
+    });
+    await call(writer.page, "projects.project.get", { projectId: project.id });
+    await denied(writer.page, "projects.project.update", { projectId: project.id, title: "Blocked" });
+    await denied(outside.page, "projects.project.get", { projectId: project.id });
+    expect(await entry(outside.id, "projects.project", project.id)).toBeUndefined();
+    await show(writer.id, "projects.project", "Delivery dates", "Commenter", "50-project");
 
     const form = await create("forms.form.create", {
       title: "Delivery survey",
