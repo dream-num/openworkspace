@@ -674,6 +674,7 @@ export default {
   "flows.actionInput.calendar.externalAccount.sync.to.hint": "默认同步到当前时间后 7 天。",
   "flows.actionInput.calendar.externalAccount.update.userWriteEnabled.hint": "本人是否同意将工作区日程写回此外部日历。",
   "flows.actionInput.calendar.freebusy.query.calendars.itemHint": "个人日历标识为 primary:用户标识。",
+  "flows.actionInput.calendar.freebusy.query.excludeEventId.hint": "忽略正在改期的日程。需要该日历的编辑权限。",
   "flows.actionInput.calendar.freebusy.query.from.hint": "范围的起始时刻。",
   "flows.actionInput.calendar.freebusy.query.people.hint": "指定要查询个人日历的成员。",
   "flows.actionInput.calendar.freebusy.query.people.itemHint": "填写组织成员标识。",
