@@ -13,7 +13,7 @@ import type { AddressInfo } from "node:net";
  * - `POST /test/fault` `{ "fault": "mux-fail" | "lose-segment" | "no-media" | "bad-digest" | "bad-joined-digest" | "foreign-address" | "slow-finalize" | "interrupt" }`
  *   makes what follows go wrong that way, until `POST /test/fault` `{}`: muxing fails with every segment valid; a
  *   track's second segment is cut off; nothing valid; a file's bytes differ from its manifest; tracks are answered at
- *   an address no deployment allows; finalizing answers `running` twice first; every track reports a segment cut
+ *   an address no deployment allows; finalizing answers `running` six times first; every track reports a segment cut
  *   short. `POST /test/forget` forgets every session, as a recorder that restarted.
  * - `GET /test/sessions` answers what it holds, with the RTP parameters and whether SRTP keys came, for assertions.
  *
@@ -144,7 +144,7 @@ const methods: Record<string, (request: Record<string, unknown>) => unknown> = {
   "session.finalize": (request) => {
     const session = sessionOf(request.recordingId);
     session.state = "finalizing";
-    if (fault === "slow-finalize" && session.finalizeAsked++ < 2) return { state: "running", progress: session.finalizeAsked / 3 };
+    if (fault === "slow-finalize" && session.finalizeAsked++ < 6) return { state: "running", progress: session.finalizeAsked / 7 };
     session.state = "finalized";
     return { state: "done", manifest: finish(session) };
   },

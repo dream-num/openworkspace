@@ -503,7 +503,8 @@ export function createRecordings(options: RecordingServiceOptions) {
       if (error instanceof RecorderError && error.code === "not_found") return conclude(recording, undefined, [], "The recorder no longer has this recording's files.");
       throw error;
     }
-    if (final.state === "running") throw new RetryLater("The recorder is muxing and checking the recording.", 2000);
+    // A long mix may need more polls than the queue allows for failed attempts.
+    if (final.state === "running") throw new WorkspaceError("rate_limited", "The recorder is muxing and checking the recording.", { retryable: true, retryAfter: 2 });
     if (final.state === "failed") return conclude(recording, undefined, [], `The recorder could not finish: ${final.reason}`);
     // The policy may have changed while the task waited: nothing is copied into a store it no longer allows (G9).
     const refused = await options.residency?.storing(context, recording.call);

@@ -163,7 +163,7 @@ export const recording: ServerModule = {
     // muxes a few at once; a waiting organization has a fair share; a recorder that keeps failing rests the queue.
     tasks.defineQueue({ name: RECORDING_QUEUE, concurrency: 2, timeoutMs: 10 * 60_000, maxWaiting: 1000, maxWaitingPerOrganization: 50, organizationShare: 1,
       breaker: { failures: 5, cooldownMs: 60_000 } });
-    tasks.define({ kind: FINALIZE_KIND, queue: RECORDING_QUEUE, description: "Join a stopped recording's tracks, check them and keep them.",
+    tasks.define({ kind: FINALIZE_KIND, queue: RECORDING_QUEUE, waitForService: true, description: "Join a stopped recording's tracks, check them and keep them.",
       run: ({ recording }: { recording: string }, { context, signal }) => recordings.finalize(recording, context, signal) });
 
     // The player and downloads read through here, and only here: every request, every range, asks for the right again (RTC-041).
