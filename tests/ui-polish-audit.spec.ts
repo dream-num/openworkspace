@@ -385,7 +385,9 @@ test.describe("UI polish, layout & interactive health audit", () => {
       await expect(page.locator(".md-mine-page .ad-card").first()).toBeVisible();
       const cardBorder = await page.locator(".md-mine-page .ad-card").first().evaluate((el) => getComputedStyle(el).borderTopWidth);
       expect(cardBorder).toBe("1px");
-      const eraseBtnRadius = await page.locator(".md-mine-page button.ad-button").last().evaluate((el) => parseFloat(getComputedStyle(el).borderTopLeftRadius));
+      const eraseButton = page.getByRole("button", { name: "Request erasure", exact: true });
+      await expect(eraseButton).toBeVisible();
+      const eraseBtnRadius = await eraseButton.evaluate((el) => parseFloat(getComputedStyle(el).borderTopLeftRadius));
       expect(eraseBtnRadius).toBeGreaterThanOrEqual(16);
       await accountNav.getByRole("link", { name: "Notifications", exact: true }).click();
       await expect(page).toHaveURL(/#\/notifications$/);
