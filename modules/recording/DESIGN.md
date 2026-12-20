@@ -1,6 +1,6 @@
 # Recording design
 
-Selecting Recording installs Calls. Call participation and permission to access the resulting recording are separate.
+Selecting Recording installs Calls. The [single-machine recorder](../../docs/decisions/0127-local-recorder.md) starts independently of consent. `recording.allowed` defaults to false, accepts a deployment administrator’s installation value and allows each organization to narrow it. An explicit host denial wins over any stored opt-in. The separate automatic recording preference remains off by default. Call participation and permission to access the resulting recording are separate.
 
 The install-time dependency list is in [module.json](module.json). Its [server manifest](server/index.ts) is discovered by the API entry. Leaving the feature out removes its manifest from the generated module list.
 
@@ -89,7 +89,7 @@ Google Meet: "Recordings are saved to a "Meet Recordings" folder in the Drive of
 ### Left for the packages that follow
 
 - R6: transcription starts from `recording.recording.ready` or `.partial` where the event says `transcription: "follows"`, reads the audio with `ARTIFACT_PERMISSIONS.job` as the `recorder`'s successor `speech`, and registers `transcription.transcript` with the recording as its source.
-- R9: capacity of the recorder and of exits measured; composed layouts.
+- R9 measures recorder and exit capacity. The optional v1 composition field identifies a separate meeting mix verified and stored under the same authorization as the original tracks.
 
 Hosts can include cameras and presentations when confirming a recording. Meet and Drive play and download the selected participant source or available segment. Native receivers acknowledge their RTP input only after its sockets open. Across hosts, the trusted media service returns its sender key to the recorder through signed RPC.
 

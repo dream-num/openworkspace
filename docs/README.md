@@ -168,6 +168,7 @@ Decisions so far:
 | [0123](decisions/0123-activity-retention.md) | Organization event retention and personal work reports |
 | [0124](decisions/0124-group-mail.md) | Separate group addresses, individual mail policies and verified replies |
 | [0126](decisions/0126-personal-models.md) | Separate interactive personal keys from enterprise model routing |
+| [0127](decisions/0127-local-recorder.md) | Provision local recording tools independently of deployment permission and automatic capture |
 
 ## Rules
 

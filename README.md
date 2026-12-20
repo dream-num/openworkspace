@@ -46,13 +46,16 @@ pnpm install --frozen-lockfile
 pnpm start
 ```
 
-`pnpm start` builds if needed and starts the full workspace in multi-user accounts mode with SQLite in `.data/`, built-in Chat, and auto-managed local Meet media, call-voice, and file-cover companion services, printing the one-time setup link on first run.
+The first terminal install offers optional [local meeting recording](docs/guides/installation.md#local-recording). Enter skips the download. Run `pnpm recorder:install` later to add the tools. Only a deployment administrator can allow recording across organizations.
+
+`pnpm start` builds if needed and starts the full workspace in multi-user accounts mode with SQLite in `.data/`, built-in Chat, and auto-managed local Meet media, call-voice, optional recording and file-cover companion services, printing the one-time setup link on first run.
 
 | Command | What it does |
 | --- | --- |
 | `pnpm start` | Build if needed and start the full workspace (picks the first free port in `3010–3030`). |
 | `pnpm start --https` | Auto-detect your private LAN IPv4 (or pass `--ip <ipv4>`), initialize a local HTTPS CA in `.data/lan-https/`, and serve `https://<ip>:<port>` so cameras, microphones, passkeys, and **Admin › HTTPS and device trust** work across devices. Add `--trust` to trust the local root CA on macOS, Windows, or Linux. |
-| `pnpm start --minimal` | Start without local Meet media, call-voice, or file-cover companion services (also `--no-media`, `--no-covers`). |
+| `pnpm start --minimal` | Start without local Meet media, call-voice, recording or file covers. |
+| `pnpm start --no-recorder` | Skip just the local recorder for this run. Use `WORKSPACE_LOCAL_RECORDER=off pnpm install` to skip [recording tools](docs/guides/installation.md#local-recording) and persist that choice. |
 | `pnpm start --only <list>` | Start core plus only the named features (or `--without <list>` to omit features). |
 | `pnpm start --fresh` | Start with a clean temporary directory (`.data/fresh-*`) to test first-run setup without touching `.data/`. |
 | `pnpm start --local` | Start in single-user local mode (`WORKSPACE_AUTH=local`) with no sign-in required. |
