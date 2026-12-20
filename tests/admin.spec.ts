@@ -386,6 +386,8 @@ test("a deployment administrator allows recording and individual organizations c
   await organization.getByRole("button", { name: "Save" }).click();
   await expect(organization.locator(".ad-value")).toHaveText("Off");
   await expect(deployment.locator(".ad-value")).toHaveText("On");
+  await organization.getByRole("button", { name: "Use the inherited value" }).click();
+  await expect(organization.locator(".ad-value")).toHaveText("On");
   await deployment.getByRole("button", { name: "Use the inherited value" }).click();
   await expect(deployment.locator(".ad-value")).toHaveText("Off");
 });

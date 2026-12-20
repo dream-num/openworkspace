@@ -98,6 +98,16 @@ for (const engine of ["sqlite", "postgres"]) test(`${engine}: install-time selec
             assert.equal((await change("recording.allowed", false)).json().effective.value, false);
             assert.equal((await read()).deployment.allowed, true);
             assert.equal((await post("admin.setting.change", deployment)).statusCode, 409);
+            assert.equal((await change("workspace.mcpAdministration", true)).statusCode, 200);
+            const reset = await server.app.inject({
+              method: "POST", url: "/workspace-api/mcp?toolsets=all", headers: { host: `localhost:${config.port}`, accept: "application/json, text/event-stream" },
+              payload: { jsonrpc: "2.0", id: 1, method: "tools/call", params: {
+                name: "admin_setting_change", arguments: { key: deployment.key, deployment: true, expectedVersion: 1 },
+              } },
+            });
+            assert.equal(reset.statusCode, 200, reset.body);
+            assert.ok(!reset.json().result?.isError && !reset.json().error, reset.body);
+            assert.equal((await read()).deployment.allowed, false);
             assert.equal((await change("recording.retentionDays", 0)).statusCode, 400);
             assert.equal((await change("recording.retentionDays", 14)).json().effective.value, 14);
           }
