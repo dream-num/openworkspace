@@ -160,7 +160,8 @@ export function calculationReview(plan: ReturnType<typeof tablePlan> | ReturnTyp
           /(?:\w|[.+%\u2212-]\s*)\[\[result\]\]|\[\[result\]\](?:[\w%]|\.\d|,\d|\s*[\u4e07\u4ebf])/u.test(data.answer.replaceAll("*", ""))) return;
       const result = plan.evaluate(data);
       if (result === undefined || !Number.isFinite(result) || expected && !expected.includes(result)) return;
-      return { text: data.answer.replace("[[result]]", String(result)).trim(), result };
+      const column = typeof data.column === "string" && data.operation !== "count" ? data.column : undefined;
+      return { text: data.answer.replace("[[result]]", String(result)).trim(), result, column };
     },
   };
 }

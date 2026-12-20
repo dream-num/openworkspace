@@ -837,10 +837,20 @@ test("a numeric table header can identify a currency but an unrelated text cell 
   const check = (values: unknown[][]) => supportedClaims("78 元", prompt, [JSON.stringify(values)], false, [tableFacts(values, prompt)]);
   assert.equal(check([["总额（元）"], [78]]), true);
   assert.equal(check([["名称", "数量"], ["总额（元）", 78]]), false);
+  const values = [["数量", "运费（元）"], [78, 9], [3, 2]];
+  assert.equal(check(values), false);
+  const session = lookupSession(lookupIntent(prompt), [read("office.sheet.read")], prompt);
+  session.observe("office_sheet_read", JSON.stringify({ values }));
+  assert.ok(session.calculationSchema("11 元"));
+  const request = { operation: "sum", column: "运费（元）", distinct: "", filters: [], answer: "[[result]] 元" };
+  assert.equal(session.verify(session.resolve("", request)), true);
+  assert.equal(session.verify(session.resolve("", { ...request, column: "数量" })), false);
 });
 
 test("offsets are not clocks and a third business time makes the difference ambiguous", () => {
   const records = ["10:25", "11:04", "+00:00", "-08:00"];
+  const instants = ["2027-06-01T10:25:00+02:00", "2027-06-01T11:04:00+00:00"];
+  assert.equal(supportedClaims("39 minutes", "How many minutes elapsed?", instants, false), false);
   assert.equal(supportedClaims("39 minutes", "Compare the times", records, false), true);
   assert.equal(supportedClaims("39 minutes", "Compare the times", [...records, "15:23"], false), false);
 });
@@ -851,5 +861,6 @@ test("a proportion can account for both named categories only in a binary partit
   const rows = [["Status"], ["Early"], ["Early"], ["Early"], ["Late"]];
   assert.equal(check(rows, "1 Late, Early 3/4 = 75%"), true);
   assert.equal(check(rows, "2 Late, Early 3/4 = 75%"), false);
+  assert.equal(check(rows, "3 Late, Early 1/4 = 25%"), false);
   assert.equal(check([...rows, ["Missing"]], "2 Late, Early 3/5 = 60%"), false);
 });

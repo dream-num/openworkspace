@@ -289,7 +289,7 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
         Object.entries(repeat.input).every(([key, value]) => JSON.stringify(value) === JSON.stringify(input[key]))) repeated = true;
   }
   let review: ReturnType<typeof reviewCalculation>;
-  let calculation: { text: string; result: number } | undefined;
+  let calculation: { text: string; result: number; column?: string } | undefined;
   const plan: ToolDefinition = {
     name: "search_workspace_sources",
     description: (requested.size ? "Requested sources: " + [...requested].join(", ") + ". " : "") +
@@ -705,7 +705,7 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
       if (review && calculation?.text !== answer) return false;
       const compare = previous && intent.refresh && /compare|difference|change|\u6bd4|\u53d8\u52a8|\u53d8\u5316|\u5dee/iu.test(prompt);
       const result = calculation?.result ?? (compare ? historicalDifference(answer, previous, evidence) : undefined);
-      return complete() && supportedClaims(answer, prompt, compare ? [...evidence, previous] : evidence, intent.publicSources, tables, result);
+      return complete() && supportedClaims(answer, prompt, compare ? [...evidence, previous] : evidence, intent.publicSources, tables, result, calculation?.column);
     },
   };
 }
