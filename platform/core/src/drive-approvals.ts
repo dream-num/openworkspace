@@ -66,6 +66,7 @@ export interface FileLockState extends FileLockSummary {
 
 /** One individual member's decision within a multi-user step (e.g. group with requireAll). */
 export interface FileApprovalMemberDecision {
+  onBehalfOfUserId?: string;
   userId: string;
   name?: string;
   decision: "approved" | "declined";
@@ -75,6 +76,7 @@ export interface FileApprovalMemberDecision {
 
 /** One resolved approver step in a file approval request. */
 export interface FileApprovalStepView {
+  delegates?: { userId: string; onBehalfOfUserId: string }[];
   id: string;
   approvalId: string;
   stepOrder: number;

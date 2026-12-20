@@ -146,6 +146,7 @@ export interface ApprovalFormField {
 
 export interface ApprovalFormSchema {
   fields: ApprovalFormField[];
+  leaveDates?: { start: string; end: string };
   /** Optional multi-page sections with conditional branching (shared BP56 form engine, Part C.3). */
   sections?: FormSection[];
   /** Optional canonical BP56 questions list (accepted interchangeably with `fields`). */
@@ -189,6 +190,7 @@ export type ApprovalTargetSpec =
   | { kind: "manager"; level?: number }
   | { kind: "manager_chain"; stopRule: ApprovalChainStopRule }
   | { kind: "organization_head" }
+  | { kind: "department_heads"; departmentIds: string[] }
   | { kind: "department_head"; departmentId?: string; walkToDepth?: number }
   | { kind: "role"; roleId: string; roleName?: string; walkUntilLimit?: boolean; stopRule?: ApprovalChainStopRule }
   | { kind: "template_admins" };
@@ -228,6 +230,8 @@ export interface ApprovalBranchSpec {
 export type ApprovalChainNode = ApprovalStepSpec | ApprovalBranchSpec;
 
 export interface ApprovalChainSpec {
+  /** Only anonymous stage counts are shared before a step becomes active. */
+  showUpcomingProgress?: boolean;
   nodes: ApprovalChainNode[];
   copyToUserIds?: string[];
   copyToRoleIds?: string[];
@@ -405,6 +409,7 @@ export interface ApprovalCommentView {
 }
 
 export interface ApprovalRequestDetail {
+  leaveCover?: ApprovalCover;
   id: string;
   workspaceId: string;
   templateId: string | null;
@@ -442,6 +447,7 @@ export interface ApprovalRequestDetail {
 }
 
 export interface ApprovalHubItem {
+  progressOnly?: { current: number; total: number; approved: number; required: number };
   id: string;
   kind: ApprovalSubjectKind;
   subjectRefId: string;
@@ -478,7 +484,14 @@ export interface ApprovalRequestPage {
   hasMore?: boolean;
 }
 
-export interface ApprovalDelegateView {
+export interface ApprovalCover {
+  delegateUserId: string;
+  templateIds?: string[];
+  transferPending?: boolean;
+}
+
+export interface ApprovalDelegateView extends ApprovalCover {
+  leaveRequestId?: string;
   workspaceId: string;
   userId: string;
   userName?: string;
@@ -1001,14 +1014,57 @@ export interface ApprovalStarterTemplate {
   nameZh: string;
   description: string;
   descriptionZh: string;
-  category: "finance" | "hr" | "travel" | "procurement" | "legal";
+  simple?: boolean;
+  category: "general" | "finance" | "hr" | "travel" | "procurement" | "legal";
   formSchema: ApprovalFormSchema;
   chainSpec: ApprovalChainSpec;
   specialCases: ApprovalSpecialCasesConfig;
 }
 
-/** The 5 built-in Discover starter templates (B.3). */
+function simpleStarter(
+  preset: Pick<ApprovalStarterTemplate, "slug" | "name" | "nameZh" | "description" | "descriptionZh" | "category" | "formSchema">,
+): ApprovalStarterTemplate {
+  return {
+    ...preset,
+    simple: true,
+    chainSpec: {
+      showUpcomingProgress: true,
+      nodes: [{ id: "manager", kind: "step", label: "Manager review", mode: "any_one", target: { kind: "manager", level: 1 } }],
+    },
+    specialCases: defaultSpecialCases(),
+  };
+}
+
+const explanation: ApprovalFormField = { id: "reason", label: "Details", type: "paragraph", required: true };
+const estimate: ApprovalFormField = { id: "amount", label: "Amount", type: "number", required: true, min: 0.01 };
+const unit: ApprovalFormField = { id: "currency", label: "Currency", type: "single_select", required: true, options: ["USD", "CNY", "EUR", "GBP", "JPY"] };
+
+/** Single-step forms and configurable Discover starters share the same versioned engine. */
 export const approvalStarterTemplates: readonly ApprovalStarterTemplate[] = [
+  simpleStarter({
+    slug: "simple-memo", category: "general", name: "General request", nameZh: "通用签报",
+    description: "Write a proposal and attach supporting documents.", descriptionZh: "撰写签报正文，按需附上文档或关联审批单。",
+    formSchema: { fields: [{ ...explanation, label: "Proposal" }] },
+  }),
+  simpleStarter({
+    slug: "simple-leave", category: "hr", name: "Time off", nameZh: "简易请假",
+    description: "Choose dates and arrange cover while you are away.", descriptionZh: "填写休假日期，可指定审批代理人。",
+    formSchema: { leaveDates: { start: "startDate", end: "endDate" }, fields: [
+      { id: "startDate", label: "Start date", type: "date", required: true },
+      { id: "endDate", label: "End date", type: "date", required: true },
+      { ...explanation, label: "Handover notes", required: false },
+    ] },
+  }),
+  simpleStarter({
+    slug: "simple-expenses", category: "finance", name: "Reimbursement", nameZh: "简易报销",
+    description: "Submit one total with receipts.", descriptionZh: "填写报销总额和事由，附上票据。",
+    formSchema: { fields: [estimate, unit, explanation], amountFieldId: "amount", currencyFieldId: "currency" },
+  }),
+  simpleStarter({
+    slug: "simple-purchase", category: "procurement", name: "Purchase", nameZh: "简易采购",
+    description: "Explain what you need and the estimated cost.", descriptionZh: "说明采购需求和预估金额。",
+    formSchema: { fields: [{ ...explanation, label: "Purchase details" }, estimate, unit], amountFieldId: "amount", currencyFieldId: "currency" },
+  }),
   {
     slug: "expense-claim",
     name: "Expense claim",
@@ -1079,6 +1135,7 @@ export const approvalStarterTemplates: readonly ApprovalStarterTemplate[] = [
     descriptionZh: "申请年假、病假、事假或育儿假。超过 5 天的休假自动升级至部门负责人审批。",
     category: "hr",
     formSchema: {
+      leaveDates: { start: "startDate", end: "endDate" },
       fields: [
         { id: "leaveType", label: "Leave type", type: "single_select", required: true, options: ["Annual", "Sick", "Personal", "Parental", "Other"] },
         { id: "startDate", label: "Start date", type: "date", required: true },

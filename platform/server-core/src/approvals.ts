@@ -268,7 +268,7 @@ export const CALENDAR_OOO_PORT = token<CalendarOooPort>(
 
 /** Provided by `modules/approvals/server` so `modules/notifications` can resolve a person's active away delegate (K.6). */
 export interface AwayDelegatePort {
-  getActiveDelegate(workspace: string, userId: string, at: number): Promise<{ delegateUserId: string; reason?: string } | undefined>;
+  getActiveDelegate(workspace: string, userId: string, at: number): Promise<{ delegateUserId: string; reason?: string; startsAt?: number; updatedAt?: number; transferPending?: boolean } | undefined>;
 }
 
 export const AWAY_DELEGATE_PORT = token<AwayDelegatePort>(
