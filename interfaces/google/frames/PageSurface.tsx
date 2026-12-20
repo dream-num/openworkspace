@@ -3,8 +3,6 @@ import { appById } from "@open-workspace/client-core/apps";
 import { AccountMenu } from "@open-workspace/client-core/AccountMenu";
 import { useBrand } from "@open-workspace/client-core/brand";
 import type { PageSurfaceProps } from "@open-workspace/client-core/frames/places";
-import { useLocale, useT } from "@open-workspace/client-core/i18n";
-import { chooseInterfaceLocale, nextInterfaceLocale } from "@open-workspace/client-core/localization";
 import { AppPanels } from "@open-workspace/client-core/panels";
 import { AppDisplayName, AppsLauncher, appPath, ProductIcon } from "@open-workspace/client-core/shell";
 import { PageBar, ShellBarFrame } from "./ShellBarFrame";
@@ -36,8 +34,6 @@ export function PageSurface({
   children,
 }: PageSurfaceProps) {
   const markLabel = useId();
-  const t = useT();
-  const locale = useLocale();
   const organization = useBrand();
 
   const renderBar = chrome?.bar !== false && Boolean(app || chrome?.barClassName);
@@ -109,7 +105,6 @@ export function PageSurface({
       </PageBar>
     );
   } else if (app) {
-    const other = chrome?.language === false ? undefined : nextInterfaceLocale(locale);
     const logo = brand ? brand.logo ?? organization?.logo?.url : undefined;
     const panelsMode = chrome?.appPanels ?? "before";
     bar = (
@@ -124,17 +119,6 @@ export function PageSurface({
         )}
         navigation={barNavigation}
         search={barSearch}
-        language={other && (
-          <button
-            type="button"
-            className="ph-language"
-            aria-label={`${t("workspace.language")}: ${other.label}`}
-            title={t("workspace.language")}
-            onClick={() => chooseInterfaceLocale(other.tag)}
-          >
-            {other.label}
-          </button>
-        )}
         panels={(
           <>
             {barActions}

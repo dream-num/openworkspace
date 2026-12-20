@@ -10,7 +10,6 @@ import { callCapability } from "../capabilities";
 import { AppPanels } from "../panels";
 import { appName, apps, describe, homeApp, templateText, type AppManifest, type AppPageProps } from "../apps";
 import { nounParams, useLocale, useT } from "../i18n";
-import { chooseInterfaceLocale, nextInterfaceLocale } from "../localization";
 import { Cover } from "../covers";
 import { Miniature } from "../Miniature";
 import { activityCalendar, formatActivity, isTrashed, type WorkspaceFile } from "../model";
@@ -173,7 +172,6 @@ export default function ProductHome({ app, files }: AppPageProps) {
   const productTemplates = (made.templates ?? []).filter(entry =>
     starters.gallery && !starters.gallery.hidden.includes(entry.id));
   const homeLabel = t("workspace.productHome", { name: product });
-  const other = nextInterfaceLocale(locale);
 
   const fileMenu = (file: WorkspaceFile) => {
     const serverFiles = sharingHere();
@@ -239,8 +237,6 @@ export default function ProductHome({ app, files }: AppPageProps) {
           aria-expanded={drawer} onClick={() => setDrawer(true)}><Menu size={24}/></button>}
         mark={<a className="ph-logo" href={appPath(app)} aria-label={homeLabel}><ProductIcon kind={app.id} size={40}/><span>{product}</span></a>}
         search={searchBox}
-        language={other && <button type="button" className="ph-language" aria-label={`${t("workspace.language")}: ${other.label}`} data-tooltip={t("workspace.language")}
-          onClick={() => chooseInterfaceLocale(other.tag)}>{other.label}</button>}
         panels={<AppPanels current={app.id}/>}
         launcher={<AppsLauncher current={app.id}/>}
         account={<AccountMenu/>}/>}

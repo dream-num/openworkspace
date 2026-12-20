@@ -174,12 +174,7 @@ test("a member given the Super administrator role works in the whole console, in
     const name = page.getByRole("textbox", { name: "Organization name" });
     await expect(name).toBeEnabled();
 
-    if (process.env.WORKSPACE_E2E_PACK === "slack") {
-      await setAccountLanguage(page, "zh-CN");
-    } else {
-      await page.locator("button.ph-language").click();
-      await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
-    }
+    await setAccountLanguage(page, "zh-CN");
     await visit(page, "#/admin/p/organization.users");
     await expect(page.getByRole("heading", { level: 1, name: "用户" })).toBeVisible();
     await visit(page, "#/admin/p/organization.organizations");

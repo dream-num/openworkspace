@@ -1423,6 +1423,7 @@ export default {
   "workspace.agentAvatar.ownerOf": "{agent} · {person}'s agent",
   "workspace.agentAvatar.formerOwnerOf": "{agent} · Formerly {person}'s agent",
   "workspace.agentAvatar.organizationOf": "{agent} · {organization} agent",
+  "workspace.account.languageAndRegion": "Language and region",
   "workspace.account.section.help": "Help & feedback",
   "workspace.productFeedback.menuEntry": "Send feedback",
   "workspace.productFeedback.title": "Send feedback",

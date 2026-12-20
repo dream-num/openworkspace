@@ -36,8 +36,6 @@ export interface PageChromeOptions {
   logoHref?: string;
   logoLabel?: string;
   logoText?: ReactNode;
-  /** Whether to show the language quick switcher in the inline bar (default true for standard bars). */
-  language?: boolean;
   /** Where per-app overlay panels (`AppPanels`) sit in an inline bar (`"before"` launcher, `"inside"` beforeLauncher, or `"none"`). */
   appPanels?: "before" | "inside" | "none";
   /** Whether to show the apps launcher in the inline bar (default true). */
@@ -151,8 +149,6 @@ export interface ShellBarFrameProps {
   search?: ReactNode;
   /** The page's own navigation, which a frame draws where a product has its search. Wins over `search`. */
   navigation?: ReactNode;
-  /** The switch to the other interface language. */
-  language?: ReactNode;
   /** The buttons of the side panels apps contribute. */
   panels?: ReactNode;
   /** The apps launcher, with the controls apps put before it. */

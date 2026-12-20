@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { api, call, closeAccounts, PAGE, prepareAccounts, visit, workIn } from "./support/accounts";
+import { api, call, closeAccounts, PAGE, prepareAccounts, setAccountLanguage, visit, workIn } from "./support/accounts";
 
 /*
  * BP57 Steps C & D + Part S.1 Minimum Group Size E2E:
@@ -185,16 +185,8 @@ test("BP57 Steps C & D + Part S.1: dynamic group rule builder & preview, cross-a
     await expect(hedy.getByRole("region", { name: "People analytics privacy" }).getByRole("spinbutton", { name: "Minimum people per cohort" })).toHaveValue("6");
 
     // Verify zh-CN translations render cleanly on Directory settings & Access review!
-    // The Slack shell does not provide the Google header language button.
     const setLocale = async (value: string) => {
-      if (process.env.WORKSPACE_E2E_PACK !== "slack") {
-        await hedy.locator("button.ph-language").click();
-        return;
-      }
-      const { preferences } = await call<{ preferences: { uiLocale: { version: number } } }>(hedy, "localization.preferences.get");
-      await call(hedy, "localization.preferences.update", {
-        changes: { uiLocale: { value, expectedVersion: preferences.uiLocale.version } },
-      });
+      await setAccountLanguage(hedy, value);
       await hedy.reload();
     };
     await setLocale("zh-CN");

@@ -1,6 +1,6 @@
 # Language and region settings
 
-The account menu opens Settings › Language and region at `#/settings`. The page puts the interface language, format region and time zone in one form with a preview of the saved format. It offers the browser's language and time zone before the person first sets those fields. The source and any organization lock appear beside the input. A person can clear an override and inherit that field again.
+The account menu shows the current language in its native spelling. Its Language and region link opens `#/settings` without changing the language. Signed-in product bars have no language toggle. Sign-in keeps its own chooser. The page puts the interface language, format region and time zone in one form with a preview of the saved format. It offers the browser's language and time zone before the person first sets those fields. The source and any organization lock appear beside the input. A person can clear an override and inherit that field again.
 
 Admin › Account › Language and region uses the workspace's settings forms. Each organization row includes the effective source, lock reason and saved version. Deployment administrators can open the read-only deployment view from that page.
 

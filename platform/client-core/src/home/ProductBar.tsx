@@ -2,8 +2,7 @@ import { createContext, useContext, useId, useRef, type ReactNode } from "react"
 import { AccountMenu } from "../AccountMenu";
 import type { AppManifest } from "../apps";
 import { useBrand } from "../brand";
-import { useLocale, useT } from "../i18n";
-import { chooseInterfaceLocale, nextInterfaceLocale } from "../localization";
+import { useT } from "../i18n";
 import { AppPanels } from "../panels";
 import { AppDisplayName, AppsLauncher, appPath, ProductIcon } from "../shell";
 import { Search, X } from "../ui/icons";
@@ -18,7 +17,7 @@ export const InsideAccountShell = createContext(false);
 
 /**
  * The bar across the top of an app's page, as Google's products have it: the product's mark and name, which lead to
- * its home; a search box when the app has one; the language, the apps launcher and the account. Drive and the file
+ * its home; a search box when the app has one; the apps launcher and the account. Drive and the file
  * apps' home pages draw their own, with the drawer they open.
  */
 export function ProductBar({ app, search, brand, navigation, drawer }: {
@@ -39,8 +38,6 @@ export function ProductBar({ app, search, brand, navigation, drawer }: {
   const insideAccountShell = useContext(InsideAccountShell);
   const insidePageSurface = useInsidePageSurface();
   const t = useT();
-  const locale = useLocale();
-  const other = nextInterfaceLocale(locale);
   const field = useRef<HTMLInputElement>(null);
   // A page of the organization's own falls back to the organization's brand, and then shows its logo once, here.
   const organization = useBrand();
@@ -60,8 +57,6 @@ export function ProductBar({ app, search, brand, navigation, drawer }: {
       {search.value && <button type="button" aria-label={t("workspace.clearSearch")} data-tooltip={t("workspace.clearSearch")}
         onClick={() => { search.onChange(""); field.current?.focus(); }}><X size={24}/></button>}
     </form>}
-    language={other && <button type="button" className="ph-language" aria-label={`${t("workspace.language")}: ${other.label}`} data-tooltip={t("workspace.language")}
-      onClick={() => chooseInterfaceLocale(other.tag)}>{other.label}</button>}
     panels={<AppPanels current={app.id}/>}
     launcher={<AppsLauncher current={app.id}/>}
     account={<AccountMenu organization={!brand}/>}/>;

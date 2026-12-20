@@ -37,9 +37,9 @@ export function OwnPageSurface({ className, rootRef, style, sidebar, aside, over
 }
 
 /** The bar across the top of an app's page, with its places in order. */
-export function OwnShellBarFrame({ variant, drawer, mark, search, navigation, language, panels, launcher, account }: ShellBarFrameProps) {
+export function OwnShellBarFrame({ variant, drawer, mark, search, navigation, panels, launcher, account }: ShellBarFrameProps) {
   return <header className={variant ? `ph-bar ${variant}` : "ph-bar"}>
-    {drawer}{mark}{navigation || search}{language}{panels}{launcher}{account}
+    {drawer}{mark}{navigation || search}{panels}{launcher}{account}
   </header>;
 }
 

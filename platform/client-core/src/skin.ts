@@ -109,7 +109,7 @@ export const skinClasses: readonly string[] = [
   "ph-bar-navigation", "ph-bar-start", "ph-brand-logo", "ph-card", "ph-card-meta", "ph-card-row", "ph-card-thumb",
   "ph-card-title", "ph-check", "ph-drawer", "ph-drawer-foot", "ph-drawer-head", "ph-empty", "ph-fab", "ph-file-home",
   "ph-file-menu", "ph-frame-sheet", "ph-frame-slide", "ph-gallery-button", "ph-grid", "ph-help", "ph-icon-button",
-  "ph-language", "ph-list", "ph-list-more", "ph-list-owner", "ph-list-row", "ph-logo", "ph-margins", "ph-menu",
+  "ph-list", "ph-list-more", "ph-list-owner", "ph-list-row", "ph-logo", "ph-margins", "ph-menu",
   "ph-menu-button", "ph-owner", "ph-planned-body", "ph-planned-note", "ph-policy-note",
   "ph-recent", "ph-recent-head", "ph-recent-tools", "ph-scrim", "ph-search", "ph-select", "ph-separator",
   "ph-settings", "ph-sort-label", "ph-switch", "ph-template", "ph-template-badge", "ph-template-blank", "ph-template-caption",

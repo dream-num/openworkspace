@@ -1425,6 +1425,7 @@ export default {
   "workspace.agentAvatar.ownerOf": "{agent} · {person} 的智能体",
   "workspace.agentAvatar.formerOwnerOf": "{agent} · 原 {person} 的智能体（已离职）",
   "workspace.agentAvatar.organizationOf": "{agent} · {organization} 组织智能体",
+  "workspace.account.languageAndRegion": "语言和地区",
   "workspace.account.section.help": "帮助与反馈",
   "workspace.productFeedback.menuEntry": "发送反馈",
   "workspace.productFeedback.title": "发送反馈",
