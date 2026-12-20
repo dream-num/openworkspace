@@ -651,9 +651,9 @@ test("a new quantity needs agreement with a bounded calculation over actual obse
     assert.equal(lookup.verify("39 kg"), false);
     assert.equal(lookup.verify("55 kg"), false);
     assert.ok(lookup.calculationSchema("55 kg"));
-    const sum = { roles: ["add", "add"], answer: "[[result]] kg" };
+    const sum = { add: [47, 8], subtract: [], answer: "[[result]] kg" };
     for (const invalid of [
-      { roles: ["add", "subtract"] }, { roles: ["ignore"] },
+      { add: [47], subtract: [8] }, { add: [47, 47] }, { add: [55] }, { add: [47, "8"] },
       { v3: "add" }, { answer: "-[[result]] kg" }, { answer: "[[result]]0" }, { result: 39 },
     ]) assert.equal(lookup.resolve("", { ...sum, ...invalid }), "");
     const result = lookup.resolve("", sum);
@@ -671,8 +671,8 @@ test("a correction cannot calculate with unobserved claims, metadata or incompat
   assert.equal(lookup.calculationSchema("17"), undefined);
   lookup.observe("office_doc_read", JSON.stringify("Quantity 11 km."));
   assert.ok(lookup.calculationSchema("17"));
-  assert.equal(lookup.resolve("", { answer: "[[result]]", roles: ["add", "add"] }), "");
-  assert.equal(lookup.resolve("", { answer: "[[result]]", roles: ["add", "add", "ignore"] }), "");
+  assert.equal(lookup.resolve("", { answer: "[[result]]", add: [6, 11], subtract: [] }), "");
+  assert.equal(lookup.resolve("", { answer: "[[result]]", add: [6, 11, 971], subtract: [] }), "");
 });
 
 test("aggregate review binds columns, filters, distinct keys and a complete table", () => {
@@ -739,7 +739,7 @@ test("grouped quantities remain atomic and rendered results cannot change scale 
   const session = lookupSession(lookupIntent(prompt), [read("office.doc.read")], prompt);
   session.observe("office_doc_read", JSON.stringify("Starting 1,200 kg. Received 8 kg."));
   assert.ok(session.calculationSchema("1,208 kg"));
-  const terms = { roles: ["add", "add"] };
+  const terms = { add: [1200, 8], subtract: [] };
   for (const answer of ["[[result]] km", "[[result]]e3", "[[result]].5", "[[result]]万", "[[result]]%"]) {
     assert.equal(session.resolve("", { ...terms, answer }), "");
   }
@@ -787,7 +787,7 @@ test("a read of a previous table can participate in a new decision and an author
   assert.equal(session.verify("140"), false);
   assert.ok(session.calculationSchema("68"));
   assert.match(session.calculationInstruction()!, /v3=85/);
-  const answer = session.resolve("", { roles: ["subtract", "ignore", "add"], answer: "[[result]] remain." });
+  const answer = session.resolve("", { add: [85], subtract: [17], answer: "[[result]] remain." });
   assert.equal(answer, "68 remain.");
   assert.ok(session.verify(answer));
 });
@@ -813,6 +813,43 @@ test("mixed calculations cannot select a value from a row outside the requested 
   session.observe("office_sheet_read", JSON.stringify({ values: [["Tier", "Quantity"], ["Silver", 85], ["Gold", 93]] }));
   assert.ok(session.calculationSchema("76"));
   assert.doesNotMatch(session.calculationInstruction()!, /93/);
-  assert.equal(session.resolve("", { roles: ["subtract", "ignore", "add"], answer: "[[result]]" }), "");
-  assert.equal(session.resolve("", { roles: ["subtract", "add"], answer: "[[result]]" }), "");
+  assert.equal(session.resolve("", { add: [93], subtract: [17], answer: "[[result]]" }), "");
+  assert.equal(session.resolve("", { add: [85], subtract: [17], answer: "[[result]]" }), "");
+});
+
+test("a repeated body cannot supply an extra operand and equal values must have a unique source", () => {
+  const prompt = "How much stock is available according to the email?";
+  const session = lookupSession(lookupIntent(prompt), [read("mail.message.search")], prompt);
+  const preview = "Started with 62 kg, removed 13 kg.";
+  session.observe("mail_message_search", JSON.stringify({ messages: [{ preview }, { preview }] }));
+  assert.ok(session.calculationSchema("36 kg or 49 kg"));
+  const answer = "[[result]] kg";
+  assert.equal(session.resolve("", { answer, add: [62], subtract: [13, 13] }), "");
+  assert.equal(session.resolve("", { answer, add: [62], subtract: [13] }), "49 kg");
+  const mixed = lookupSession(lookupIntent(prompt), [read("mail.message.search")], prompt);
+  mixed.observe("mail_message_search", JSON.stringify({ messages: [{ preview }, { preview: "Distance 13 km." }] }));
+  assert.ok(mixed.calculationSchema("49 kg"));
+  assert.equal(mixed.resolve("", { answer, add: [62], subtract: [13] }), "");
+});
+
+test("a numeric table header can identify a currency but an unrelated text cell cannot", () => {
+  const prompt = "核对表格总额。";
+  const check = (values: unknown[][]) => supportedClaims("78 元", prompt, [JSON.stringify(values)], false, [tableFacts(values, prompt)]);
+  assert.equal(check([["总额（元）"], [78]]), true);
+  assert.equal(check([["名称", "数量"], ["总额（元）", 78]]), false);
+});
+
+test("offsets are not clocks and a third business time makes the difference ambiguous", () => {
+  const records = ["10:25", "11:04", "+00:00", "-08:00"];
+  assert.equal(supportedClaims("39 minutes", "Compare the times", records, false), true);
+  assert.equal(supportedClaims("39 minutes", "Compare the times", [...records, "15:23"], false), false);
+});
+
+test("a proportion can account for both named categories only in a binary partition", () => {
+  const prompt = "How many orders are Late and what fraction are Early?";
+  const check = (values: string[][], answer: string) => supportedClaims(answer, prompt, [JSON.stringify(values)], false, [tableFacts(values, prompt)]);
+  const rows = [["Status"], ["Early"], ["Early"], ["Early"], ["Late"]];
+  assert.equal(check(rows, "1 Late, Early 3/4 = 75%"), true);
+  assert.equal(check(rows, "2 Late, Early 3/4 = 75%"), false);
+  assert.equal(check([...rows, ["Missing"]], "2 Late, Early 3/5 = 60%"), false);
 });

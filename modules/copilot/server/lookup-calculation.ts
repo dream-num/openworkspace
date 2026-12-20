@@ -110,19 +110,30 @@ export function scalarPlan(observed: Measurement[]) {
   if (observed.length < 2 || observed.length > 64 || !observed.some(x => x.source > 0)) return;
   const ids = observed.map((_, i) => "v" + (i + 1));
   const catalog = observed.map(({ source, value }, i) => ids[i] + "=" + value + " (record " + source + ")");
-  const role = { type: "string", enum: ["add", "subtract", "ignore"] };
+  const operands = { type: "array", maxItems: observed.length, items: { type: "number" } };
   return {
-    instruction: "Return roles in reading order, one for each value. Use add for the starting quantity and increases, subtract for deductions, ignore for unrelated figures or duplicate reports. Record 0 is the person's question. " + catalog.join(", "),
-    schema: { roles: { type: "array", items: role, minItems: ids.length, maxItems: ids.length } },
+    instruction: "Compute the requested quantity as sum(add) minus sum(subtract). Classify by the effect on the final answer: an increase in a cost or obligation reduces the remaining balance. Copy numeric values from this catalog, ignoring unrelated figures. Each input can be used once. Record 0 is the person's question. " + catalog.join(", "),
+    schema: {
+      add: { ...operands, description: "Starting values and increases, as numbers." },
+      subtract: { ...operands, description: "Amounts to deduct, empty for a total." },
+    },
     evaluate(plan: Row) {
-      if (!exact(plan, ["roles", "answer"]) || typeof plan.answer !== "string" ||
-          !Array.isArray(plan.roles) || plan.roles.length !== ids.length) return;
+      if (!exact(plan, ["add", "subtract", "answer"]) || typeof plan.answer !== "string" ||
+          !Array.isArray(plan.add) || !Array.isArray(plan.subtract) || !plan.add.length ||
+          plan.add.length + plan.subtract.length > observed.length) return;
       const entries: Measurement[] = [];
-      for (const [i, action] of plan.roles.entries()) {
-        if (action === "ignore") continue;
-        if (action !== "add" && action !== "subtract") return;
-        const term = observed[i];
-        entries.push({ ...term, value: action === "add" ? term.value : -term.value });
+      const unused = observed.slice();
+      for (const [sign, group] of [[1, plan.add], [-1, plan.subtract]] as const) {
+        for (const value of group) {
+          // A literal is a reference only when its provenance is unambiguous.
+          // Never choose between an estimate and a measured value, or two units.
+          const index = unused.findIndex(term => term.value === value);
+          if (index < 0) return;
+          const term = unused[index];
+          if (unused.some(other => other.value === value && (other.source !== term.source || other.unit !== term.unit))) return;
+          unused.splice(index, 1);
+          entries.push({ ...term, value: sign * term.value });
+        }
       }
       if (entries.length < 2 || !entries.some(e => e.source !== 0)) return;
       const [left, right] = plan.answer.replaceAll("*", "").split("[[result]]");
@@ -139,9 +150,9 @@ export function scalarPlan(observed: Measurement[]) {
 export function calculationReview(plan: ReturnType<typeof tablePlan> | ReturnType<typeof scalarPlan>, expected?: number[]) {
   if (!plan) return;
   const properties = { ...plan.schema, answer: { type: "string",
-    description: "Answer in the user's language. Use [[result]] exactly once for the computed value. No other quantities except quoted inputs." } };
+    description: "Answer in the user's language. Use [[result]] exactly once for the computed value. Include requested explanations using only quoted inputs." } };
   return {
-    instruction: plan.instruction + " Write a concise answer in the original language. The server computes the value. In answer use exactly the literal [[result]] once instead of the number, and omit intermediate results. If unsupported, leave answer empty.",
+    instruction: plan.instruction + " Write a complete answer in the original language including any requested inputs, working and sources. The server computes the value. In answer use exactly the literal [[result]] once instead of the number, and omit intermediate results. If unsupported, leave answer empty.",
     schema: { type: "object", additionalProperties: false, properties, required: Object.keys(properties) },
     resolve(data: unknown) {
       if (!object(data) || typeof data.answer !== "string" || data.answer.length > 4000 ||
