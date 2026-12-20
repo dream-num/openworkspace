@@ -203,6 +203,18 @@ test("an exact publisher read needs one complete matching header and an approved
   const record = { title, url, excerpts: ["# " + title] };
   const verify = (page: unknown, other = {}) => resolvePublication(subject, { outsideOrg: true, data: { results: [page], ...other } });
   assert.equal(verify(record), url);
+  for (const fence of ["~~~", "  \x60\x60\x60\x60", "   ~~~~"]) {
+    const example = fence + "example\n# " + title + "\n" + fence;
+    assert.equal(verify({ ...record, excerpts: [example] }), undefined);
+    assert.equal(verify({ ...record, excerpts: ["# " + title + "\n" + fence] }), undefined);
+    assert.equal(verify({ ...record, excerpts: ["# " + title + "\n" + example.replace(title, "Other")] }), url);
+  }
+  for (const flag of [{ success: false }, { ok: false }, { status: "failed" }, { status: "error" }, { errors: ["error"] }, { warnings: ["partial"] }]) {
+    const failed = { ...record, ...flag };
+    assert.equal(verify(failed), undefined);
+    assert.equal(matchingPage(subject, { outsideOrg: true, data: [failed] }), undefined);
+    assert.equal(matchingPage(subject, { outsideOrg: true, data: { ...flag, results: [record] } }), undefined);
+  }
   const history = { ...record, url: url.replace("/TR/", "/standards/history/") };
   assert.equal(matchingPage(subject, { outsideOrg: true, data: [history] }), undefined);
   assert.equal(matchingPage(subject, { outsideOrg: true, data: [history, record] }), url);
@@ -244,6 +256,10 @@ test("RFC masthead dates require a complete matching first row and no conflictin
   assert.equal(check(plain + "\nPublished:\nMay 1999"), "May 1999");
   assert.equal(check(plain + "\nPublished:\nJune 1999"), undefined);
   assert.equal(check(row + "\n| Published: | April 2001 |"), undefined);
+  assert.equal(check(row, "Published: May 1999"), "May 1999");
+  assert.equal(check(row, "Published: April 2001"), undefined);
+  assert.equal(check(row, "# RFC 5678\nPublished: May 1999"), undefined);
+  assert.equal(check("Published: May 1999"), undefined);
   assert.equal(check(row, "RFC 1234\nPublished: April 2001"), undefined);
   for (const other of [row.replace("1234", "1235"), row.replace("Air", "Sea"), "Other document\n" + row, row.replace("May", "Later")]) {
     assert.equal(check(other), undefined);

@@ -180,6 +180,13 @@ function words(text: string) {
 type Page = { url: string; title: string; excerpts?: unknown };
 type Row = Record<string, unknown>;
 
+// Search result records are provider envelopes. Keep their failure markers
+// separate from the user-defined columns in ordinary business tool results.
+function unusablePage(row: Row) {
+  if (incompleteEvidence(row) || row.ok === false || row.success === false || row.status === "failed" || row.status === "error") return true;
+  return [row.errors, row.warnings].some(issues => issues != null && (!Array.isArray(issues) || issues.length > 0));
+}
+
 // Read record headers, not links embedded in snippets, query echoes or metadata.
 function pages(data: unknown): Page[] {
   if (typeof data === "string") {
@@ -193,12 +200,12 @@ function pages(data: unknown): Page[] {
   }
   if (!data || typeof data !== "object") return [];
   const record = data as Row;
-  if (incompleteEvidence(record)) return [];
+  if (unusablePage(record)) return [];
   const web = record.web as Row | undefined;
-  const results = Array.isArray(data) ? data : record.results ?? (web && !incompleteEvidence(web) && web.results);
+  const results = Array.isArray(data) ? data : record.results ?? (web && !unusablePage(web) && web.results);
   if (!Array.isArray(results)) return [];
   return results.filter((item): item is Page => typeof item?.title === "string" && typeof item.url === "string"
-    && !incompleteEvidence(item));
+    && !unusablePage(item));
 }
 
 /** A numbered publication may put its acronym before or after its title.
@@ -231,11 +238,14 @@ function conflictingHeadings(text: string, title: string, subject: string, acron
 // and search-engine crawl dates are not publication metadata.
 function headerMonths(page: Page, title: string) {
   if (!Array.isArray(page.excerpts)) return [];
-  return page.excerpts.flatMap(excerpt => {
+  const dates: string[] = [];
+  const published = new Set<string>();
+  const [series, number] = title.split(" ");
+  const identifier = series + " " + number;
+  for (const excerpt of page.excerpts) {
     if (typeof excerpt !== "string") return [];
     const prefix = excerpt.length > 1600 ? excerpt.slice(0, 1600).replace(/[^\n]*$/, "") : excerpt;
     const header = prefix.split(/\b(?:Abstract|Contents|Introduction|References)\b/i)[0];
-    const dates: string[] = [];
     // Published RFCs also render their masthead as a three-column table.
     // Only the first row is a masthead. Bind both its identifier and subject.
     const top = /^\s*\| *(RFC \d+) *\|([^|\n]+)\| *([A-Za-z]+ [12]\d{3}) *\| *\r?\n\|[^|\n]+\|[^|\n]+\|[^|\n]+\|/.exec(header);
@@ -246,8 +256,6 @@ function headerMonths(page: Page, title: string) {
     }
     const lines = header.replace(/^Published:[ \t]*\r?\n(?=\w+ \d{4}\s*$)/gim, "Published: ").replace(/\[([^\]\n]+)\]\([^\n)]*\)/g, "$1").split(/\r?\n/).filter(line => line.trim());
     let heading = false;
-    const [series, number] = title.split(" ");
-    const identifier = series + " " + number;
     for (const line of lines) {
       const normalized = words(line.replace(/\bSTD\s+\d+\s*:/i, ""));
       // Ignore inconsistent identifiers, even on a result with an otherwise correct title.
@@ -257,19 +265,23 @@ function headerMonths(page: Page, title: string) {
         heading = true;
         continue;
       }
-      if (!heading && !(top && /^\s*\|?\s*Published:/i.test(line))) continue;
+      // Detached publication metadata may contradict a header in a
+      // different excerpt, but cannot establish a date on its own.
+      const field = /^\s*\|?\s*Published:\s*\|?\s*(.*?)\s*\|?\s*$/i.exec(line);
+      const explicit = field && publicationDate.exec(field[1]);
+      if (explicit) published.add(explicit[1]);
+      if (!heading) continue;
       // A subject tag or a bibliographic table row can separate the identifier
       // from its date. A new heading or unrelated label ends that association.
       if (!line.trimStart().startsWith("#") && (normalized === title.slice(identifier.length + 1)
         || (/^[-*\s]*[A-Z]{2,12}\s*$/.test(line) && title.split(" ").includes(normalized)))) continue;
       if (/^\s*\|\s*(?:STD|Obsoletes|Updates|Category):\s*\|[^|]+\|\s*$/i.test(line)) continue;
-      const field = /^\s*\|?\s*Published:\s*\|?\s*(.*?)\s*\|?\s*$/i.exec(line);
-      const date = publicationDate.exec(field?.[1] ?? line);
+      const date = field ? explicit : publicationDate.exec(line);
       if (date) dates.push(date[1]);
       else heading = false;
     }
-    return dates;
-  });
+  }
+  return dates.length ? [...dates, ...published] : [];
 }
 
 /** Keep numerical answers tied to the selected article. The model still
@@ -333,26 +345,39 @@ function articleCount(count: NonNullable<PageIntent["count"]>, excerpts: string[
   return found?.amount;
 }
 
+// Examples may contain headings. Discard fenced blocks as a unit and
+// reject excerpts that end inside a block rather than guessing its extent.
+function withoutExamples(text: string) {
+  const lines: string[] = [];
+  let fence: string | undefined;
+  for (const line of text.split(/\r?\n/)) {
+    const marker = /^ {0,3}(\x60{3,}|~{3,})(.*)$/.exec(line);
+    if (fence) {
+      if (marker?.[1].startsWith(fence) && !marker[2].trim()) fence = undefined;
+    } else if (marker) {
+      fence = marker[1];
+    } else lines.push(line);
+  }
+  return fence ? undefined : lines.join("\n");
+}
+
 /** A bound publication read is a single complete response for the exact requested
  * address. A redirect, a result list with failures or an echoed URL cannot attest it. */
 export function resolvePublication(intent: PageIntent, source: unknown) {
   const target = publicationTarget(intent);
   const row = source as Row;
   const data = row?.data as Row;
-  if (!target || row?.outsideOrg !== true || incompleteEvidence(row) || !data || incompleteEvidence(data)
+  if (!target || row?.outsideOrg !== true || unusablePage(row) || !data || unusablePage(data)
     || !Array.isArray(data.results) || data.results.length !== 1) return;
   const [page] = pages(data);
-  if (page?.url !== target || !Array.isArray(page.excerpts) || !page.excerpts.length
-    || !page.excerpts.every(text => typeof text === "string")) return;
-  for (const item of [row, data, data.results[0]]) {
-    for (const issues of [item.errors, item.warnings]) {
-      if (issues != null && (!Array.isArray(issues) || issues.length)) return;
-    }
+  if (page?.url !== target || !Array.isArray(page.excerpts) || !page.excerpts.length) return;
+  const excerpts: string[] = [];
+  for (const text of page.excerpts) {
+    if (typeof text !== "string") return;
+    const clean = withoutExamples(text);
+    if (clean === undefined) return;
+    excerpts.push(clean);
   }
-  // Code samples can contain Markdown-like comments. They cannot
-  // establish a title, and never hide a conflicting heading outside the fence.
-  const excerpts = page.excerpts.map(text => text.replace(/^\x60{3}[\w-]*[ \t]*\r?\n[\s\S]*?^\x60{3}[ \t]*\r?$/gm, ""));
-  if (excerpts.some(text => /^\x60{3}/m.test(text))) return;
   if (!intent.month && !excerpts.some(text =>
     [...text.matchAll(/^# (.+)$/gm)].some(match => words(match[1]) === intent.title))) return;
   return resolvePage(intent, { outsideOrg: true, data: [{ ...page, excerpts }] }).answer;
@@ -361,7 +386,7 @@ export function resolvePublication(intent: PageIntent, source: unknown) {
 /** Only publish evidence from a dedicated result. A search hint can never become a link. */
 export function resolvePage(intent: PageIntent, source: unknown): { answer?: string; retry?: string; article?: { title: string; url: string; excerpts: string[] } } {
   const row = source as Row;
-  if (!row?.outsideOrg || incompleteEvidence(row)) return {};
+  if (!row?.outsideOrg || unusablePage(row)) return {};
   const hosts = new Set<string>();
   const matches = new Set<string>();
   const specific = new Set<string>();
