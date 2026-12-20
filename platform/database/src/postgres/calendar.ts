@@ -231,5 +231,5 @@ function calendar(database: PostgresDatabase, reads: string[]) {
       await on.query(`INSERT INTO calendar_mail_imports (workspace_id, person_id, source_key, mailbox, message_id, event_id, category, imported_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
         ON CONFLICT (workspace_id, person_id, source_key) DO UPDATE SET event_id = excluded.event_id, imported_at = excluded.imported_at`, mailImportValues(entry));
     },
-  }, { lock: "calendar", reads, readJoins: ["calendar", "event", "events", "invitations", "businessCalendar", "businessCalendarVersion", "buildings", "building", "resources", "resource", "resourceEvents", "workLocations", "workspaceCalendars", "subscriptions", "mailImport", "mailImports"] });
+  }, { lock: "calendar", reads, readJoins: ["calendar", "event", "events", "projectEventsBy", "invitations", "businessCalendar", "businessCalendarVersion", "buildings", "building", "resources", "resource", "resourceEvents", "workLocations", "workspaceCalendars", "subscriptions", "mailImport", "mailImports"] });
 }

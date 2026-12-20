@@ -189,6 +189,6 @@ export function sqliteCalendar(database: SqliteDatabase): CalendarRepository {
     mailImport: (workspace, person, sourceKey) => { const row = oneMailImport.get(workspace, person, sourceKey) as MailImportRow | undefined; return row && mailImportRow(row); },
     mailImports: (workspace, person) => (listMailImports.all(workspace, person) as MailImportRow[]).map(mailImportRow),
     putMailImport: (entry) => void putMailImportSql.run(...mailImportValues(entry)),
-  }, { readJoins: ["calendar", "event", "events", "invitations", "businessCalendar", "businessCalendarVersion", "buildings", "building", "resources", "resource", "resourceEvents", "workLocations", "workspaceCalendars", "subscriptions", "mailImport", "mailImports"] });
+  }, { readJoins: ["calendar", "event", "events", "projectEventsBy", "invitations", "businessCalendar", "businessCalendarVersion", "buildings", "building", "resources", "resource", "resourceEvents", "workLocations", "workspaceCalendars", "subscriptions", "mailImport", "mailImports"] });
   return { ...store, deliverAtomically: change => store.atomically(inside => withTransactionReads(database, () => change(inside))) };
 }
