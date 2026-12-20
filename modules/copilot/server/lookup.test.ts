@@ -99,6 +99,18 @@ test("reversed predicates in an affirmative answer need a correction", () => {
   assert.equal(supportedClaims("Yes, both records are complete. The copies are valid.", "Check", ["complete"], false), true);
 });
 
+test("a local decision does not establish a wider obligation", () => {
+  const records = ["The supervisor asked staff to keep receipts."];
+  const check = (text: string) => supportedClaims(text, "What was requested?", records, false);
+  assert.equal(check("The supervisor requested receipts."), true);
+  assert.equal(check("Receipts are required by law."), false);
+  assert.equal(check("Corporate policy requires every employee to keep receipts."), false);
+  assert.equal(check("I cannot verify whether this is legally required."), true);
+  assert.equal(check("依据内部制度，这属于法定义务。"), false);
+  assert.equal(supportedClaims("Receipts are required by law.", "What applies?", ["Corporate policy requires receipts."], false), false);
+  assert.equal(supportedClaims("Corporate policy requires receipts.", "What applies?", ["Corporate policy requires receipts."], false), true);
+});
+
 test("a reconciliation answer cannot deny its own verdict using a synonym", () => {
   const prompt = "Is this a mistake?";
   assert.equal(supportedClaims("Yes, a mismatch. No accounting discrepancy exists.", prompt, [], false), false);
@@ -263,6 +275,15 @@ test("a verified balance is a calculation regardless of the question word", () =
     assert.equal(lookup.verify("46 - 11 = 34"), false);
     assert.equal(lookup.verify("46"), false);
   }
+});
+
+test("a difference can subtract a measured value from a requested one", () => {
+  const prompt = "Compare the recorded attendance with the target of 284. What is the gap?";
+  const observations = ["Attendance: 237"];
+  assert.equal(supportedClaims("237 attended, short by 47.", prompt, observations, false), true);
+  assert.equal(supportedClaims("237 attended, short by 48.", prompt, observations, false), false);
+  assert.equal(supportedClaims("47", prompt, observations, false), false);
+  assert.equal(supportedClaims("237, short by 47.", "What is the attendance?", observations, false), false);
 });
 
 test("frequencies and elapsed minutes come from records rather than requester estimates", () => {

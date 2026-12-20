@@ -144,6 +144,21 @@ function reversedVerdict(text: string, prompt: string) {
   }));
 }
 
+/** A business record can support the decision it records without establishing a
+ * legal obligation or an organization-wide rule. Keep those authorities separate. */
+function unsupportedAuthority(answer: string, source: string) {
+  const legal = /\b(?:by law|legally (?:binding|required|valid|effective|enforceable)|statutory|legal (?:basis|force|effect|authority)|under (?:the )?(?:law|regulations?))\b|\u6cd5\u5b9a|\u4f9d\u6cd5|\u6cd5\u5f8b(?:\u6548\u529b|\u4f9d\u636e|\u89c4\u5b9a|\u8981\u6c42|\u7ea6\u675f\u529b)/iu;
+  const policy = /\b(?:company|corporate|internal|organization(?:al)?) (?:polic(?:y|ies)|rules?|procedures?)\b|(?:\u516c\u53f8|\u4f01\u4e1a|\u7ec4\u7ec7|\u5185\u90e8)(?:\u89c4\u5b9a|\u5236\u5ea6|\u653f\u7b56|\u6d41\u7a0b|\u89c4\u7ae0)/iu;
+  const hasLegal = legal.test(source);
+  const hasPolicy = policy.test(source);
+  for (const clause of answer.split(/[.!?,\uff0c\n\u3002\uff01\uff1f]/u)) {
+    if (/\b(?:cannot|can't|unable to|insufficient evidence|could not) (?:confirm|determine|verify|establish|infer)\b|\u65e0\u6cd5(?:\u786e\u8ba4|\u8bc1\u660e|\u6838\u5b9e|\u5224\u65ad|\u65ad\u5b9a)/iu.test(clause)) continue;
+    if (!hasLegal && legal.test(clause)) return true;
+    if (!hasPolicy && policy.test(clause)) return true;
+  }
+  return false;
+}
+
 /** Compare the actual answer to successful results, never to model-proposed queries or tool errors. */
 export function supportedClaims(answer: string, prompt: string, records: string[], external: boolean, tables: ReturnType<typeof tableFacts>[] = []) {
   // A provider may serialize an attempted call as text. It is neither a tool decision
@@ -159,6 +174,7 @@ export function supportedClaims(answer: string, prompt: string, records: string[
     if (links.some(link => !address(link) || !urls.has(address(link)))) return false;
   }
   const text = answer.replaceAll(urlPattern, " ");
+  if (unsupportedAuthority(text, source.replaceAll(urlPattern, " "))) return false;
   const ids = new Set(source.match(identifier));
   if (text.match(identifier)?.some(id => !ids.has(id))) return false;
   const units = (s: string) => s.replace(/(\d)\s*\*+\s*/g, "$1").match(currency)?.map(t => t.trim().toLowerCase()) ?? [];
@@ -183,7 +199,8 @@ export function supportedClaims(answer: string, prompt: string, records: string[
     }
     if (minutes.size <= 32) for (const a of minutes) for (const b of minutes) if (a > b) derived.add(a - b);
   }
-  const missing = amounts(text).filter(n => !inputs.has(n) && !(calculate && derived.has(n)));
+  const reported = amounts(text);
+  const missing = reported.filter(n => !inputs.has(n) && !(calculate && derived.has(n)));
   if (!missing.length) return true;
   if (!calculate || !inputs.size) return false;
   // A number in the question is an operand, never evidence for a direct answer.
@@ -208,9 +225,12 @@ export function supportedClaims(answer: string, prompt: string, records: string[
     if (b) possible.add(100 * a / b);
   }
   // Quantities written in the user's question may be quoted alongside observed or derived figures.
-  const echoed = amounts(text).some(n => inputs.has(n));
+  const quoted = new Set(reported.filter(n => inputs.has(n)));
   return missing.every(n => {
-    if (echoed && provided.has(n)) return true;
+    if (quoted.size && provided.has(n)) return true;
+    // A requested quantity may exceed a measured limit. Bind the reverse
+    // difference to a quoted measurement, without turning it into a new operand.
+    for (const value of quoted) if (provided.has(n + value)) return true;
     if (possible.has(n)) return true;
     for (const a of operands) if (possible.has(n - a) || possible.has(n + a) || possible.has(a - n)) return true;
     return false;
