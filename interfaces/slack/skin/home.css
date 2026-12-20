@@ -154,6 +154,8 @@
 .ph-template-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-block-end: 16px; }
 .ph-template-filters :is(input, select) { height: var(--ow-control-height-36); min-width: 0; max-width: min(100%, 290px); padding-inline: 12px; background: var(--ow-color-surface); border: 1px solid var(--ow-color-outline-variant); border-radius: var(--ow-radius-sm); color: var(--ow-color-on-surface); font-size: var(--ow-font-size-14); }
 .ph-template-filters input { flex: 1 1 180px; }
+.ph-template-categories { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-inline-size: 0; }
+.ph-template-categories .ow-ui-chip { min-height: var(--ow-control-height-30); height: auto; max-inline-size: 100%; overflow-wrap: anywhere; }
 .ph-template-peek { position: absolute; inset-block-start: 6px; inset-inline-end: 6px; display: grid; place-items: center; width: var(--ow-control-height-32); height: var(--ow-control-height-32); padding: 0; border: 1px solid var(--ow-color-outline-variant); border-radius: var(--ow-radius-sm); background: var(--ow-color-surface); color: var(--ow-color-on-surface); }
 .ph-template-peek:hover { color: var(--ow-color-primary); }
 @media (hover: hover) {
