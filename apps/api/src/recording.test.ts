@@ -951,8 +951,9 @@ for (const engine of ["sqlite", "postgres"] as const) test(`${engine}: an upgrad
   });
 });
 
-for (const composition of [false, true]) for (const engine of ["sqlite", "postgres"] as const) test(`${engine}: playing, ranges, downloading, sharing and an old address follow current access without Drive or Office (${composition ? "mix" : "tracks"}, RAT-22)`, async (t) => {
-  const { app, recorder, who, start, enter, eventually, capability, reaches } = await recording(t, engine);
+for (const composition of [undefined, "mp4", "webm"]) for (const engine of ["sqlite", "postgres"] as const) test(`${engine}: playing, ranges, downloading, sharing and an old address follow current access without Drive or Office (${composition ?? "tracks"}, RAT-22)`, async (t) => {
+  const { app, recorder, who, start, enter, eventually, capability, reaches } = await recording(t, engine,
+    composition === "webm" ? { WORKSPACE_RECORDING_OUTPUT_FORMAT: "webm" } : {});
   if (composition) await recorder.fault("composition");
   const call = await start(["ada", "bob"]);
   const ada = await enter(who.ada, call.id);
@@ -965,7 +966,8 @@ for (const composition of [false, true]) for (const engine of ["sqlite", "postgr
   assert.deepEqual(ready.you, { role: "owner", read: true, export: true, share: true, delete: true });
   const object = ready.objects[0];
   if (composition) {
-    assert.equal(object.name, "meeting.mp4");
+    assert.equal(object.name, "meeting." + composition);
+    assert.equal(object.mediaType, "video/" + composition);
     assert.equal(object.track, undefined);
     assert.equal(ready.objects[1].track, ready.tracks[0].id);
   } else assert.equal(object.track, ready.tracks[0].id);

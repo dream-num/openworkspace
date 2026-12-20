@@ -329,8 +329,14 @@ for (const video of [
   const port = 55000 + 2 * Math.floor(Math.random() * 400);
   const recorder = createRecorder({ directory, receiveIp: "127.0.0.1", ports: [port, port + 1], segmentSeconds: 1, ffmpeg, ffprobe, capacity: { sessions: 1, tracks: 1 } });
   t.after(async () => { try { await recorder.close(); } finally { rmSync(directory, { recursive: true, force: true }); } });
-  await recorder.handle("session.open", { recordingId: "meeting", operationId: "open", workspace: "acme", mode: "tracks" });
-  const { target } = await recorder.handle("track.add", { recordingId: "meeting", operationId: "add", trackId: "camera", kind: "video" });
+  const open = { recordingId: "meeting", operationId: "open", workspace: "acme", mode: "tracks" as const };
+  const format = video.codec === "h264" ? "webm" : "mp4";
+  await recorder.handle("session.open", { ...open, ...(format === "webm" && { outputFormat: format }) });
+  // Retrying after a change in Admin must keep the format the recorder originally accepted.
+  await recorder.handle("session.open", { ...open, operationId: "retry", outputFormat: format === "mp4" ? "webm" : "mp4" });
+  const checkpoint = JSON.parse(readFileSync(join(directory, "meeting", "capture.json"), "utf8"));
+  assert.equal(checkpoint.outputFormat, format);
+  const { target } = await recorder.handle("track.add", { recordingId: "meeting", operationId: "add", trackId: "camera", kind: "video", source: "camera" });
   const { ready } = await recorder.handle("track.start", { recordingId: "meeting", trackId: "camera", rtpParameters: {
     codecs: [{ mimeType: "video/" + video.codec.toUpperCase(), payloadType: 96, clockRate: 90000,
       ...(video.codec === "h264" && { parameters: { "packetization-mode": 1 } }) }], encodings: [{ ssrc: 1235 }] } });
@@ -345,6 +351,10 @@ for (const video of [
   assert.equal(result.state, "done");
   if (result.state !== "done") return;
   const track = result.manifest.tracks[0];
+  if (encoders.includes("libopenh264") && encoders.includes("libvpx ")) {
+    assert.equal(result.manifest.composition?.name, "meeting." + format);
+    assert.equal(result.manifest.composition?.mediaType, "video/" + format);
+  }
   assert.equal(track.output?.mediaType, video.mediaType);
   assert.equal(track.output?.playable, true);
   const file = await recorder.objectPath("meeting", track.output!.name);

@@ -7,7 +7,7 @@ import type { CallRecordingStatus, RecordingMark, RecordingObject, RecordingQual
 import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError, isWorkspaceError } from "@open-workspace/core/errors";
 import { exitAddressAllowed, loopbackAddress, type MediaRtpParameters, type MediaSrtpParameters } from "@open-workspace/core/media-service";
-import { RECORDER_RPC, type RecorderManifest, type RecorderObject, type RecorderTrackResult } from "@open-workspace/core/recorder-service";
+import { isMeetingMix, RECORDER_RPC, type RecordingOutputFormat, type RecorderManifest, type RecorderObject, type RecorderTrackResult } from "@open-workspace/core/recorder-service";
 import { fileRef } from "@open-workspace/core/files";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import { appointmentMark } from "@open-workspace/server-core/agent-delegations";
@@ -304,7 +304,11 @@ export function createRecordings(options: RecordingServiceOptions) {
     if (recording.state === "requested") {
       if (!client) return fail(recording, "Recording needs a recorder service, and none is configured.");
       try {
-        const session = await client.call("session.open", { operationId: stableId("recorder.open", recording.id), recordingId: recording.id, workspace, mode: recording.mode, ...(recording.quality ? { quality: recording.quality } : {}) });
+        const outputFormat = await configuration.value<RecordingOutputFormat>("recording.outputFormat", placesOf(workspace)) ?? "mp4";
+        const session = await client.call("session.open", {
+          operationId: stableId("recorder.open", recording.id), recordingId: recording.id, workspace,
+          mode: recording.mode, outputFormat, ...(recording.quality ? { quality: recording.quality } : {}),
+        });
         // Every time the recorder gives counts from the moment it opened the session; that moment, by this clock, is the timeline's start.
         const startedAt = now() - Math.max(0, session.elapsedMs);
         const next: RecordingRecord = { ...recording, state: "starting", startedAt, revision: recording.revision + 1, updatedAt: now(),
@@ -544,8 +548,7 @@ export function createRecordings(options: RecordingServiceOptions) {
       }
     }
     const mix = final.manifest.composition;
-    if (mix?.playable && kept.some(item => !item.speech) && !kept.some(item => item.name === mix.name) &&
-        ((mix.name === "meeting.mp4" && mix.mediaType === "video/mp4") || (mix.name === "meeting.ogg" && mix.mediaType === "audio/ogg"))) {
+    if (mix?.playable && kept.some(item => !item.speech) && !kept.some(item => item.name === mix.name) && isMeetingMix(mix)) {
       signal.throwIfAborted();
       const combined = await keep(client, recording, mix).catch(error => {
         log(error, "Keeping the meeting mix failed");

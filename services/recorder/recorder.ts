@@ -14,7 +14,7 @@ import { join, resolve } from "node:path";
 import type { MediaRtpCodec, MediaRtpParameters, MediaSrtpParameters } from "@open-workspace/core/media-service";
 import {
   RECORDER_RPC, recorderRpcMethods,
-  type RecorderFinal, type RecorderManifest, type RecorderObject, type RecorderRpc, type RecorderRpcErrorCode, type RecorderRpcMethod, type RecorderSegment, type RecorderSpeechInput, type RecorderSpeechWindows, type RecorderSession, type RecorderTrack,
+  type RecordingOutputFormat, type RecorderFinal, type RecorderManifest, type RecorderObject, type RecorderRpc, type RecorderRpcErrorCode, type RecorderRpcMethod, type RecorderSegment, type RecorderSpeechInput, type RecorderSpeechWindows, type RecorderSession, type RecorderTrack,
 } from "@open-workspace/core/recorder-service";
 
 /*
@@ -67,7 +67,7 @@ interface Track {
   source?: RecorderRpc["track.add"]["request"]["source"]; prepareSpeech?: boolean; firstPacketMs?: number; endMs?: number; runs: Run[]; interrupted: number;
 }
 interface Session {
-  recordingId: string; workspace: string; mode: string; quality?: RecordingQuality; openedAt: number; state: RecorderSession["state"]; stoppedMs?: number;
+  recordingId: string; workspace: string; mode: string; quality?: RecordingQuality; outputFormat?: RecordingOutputFormat; openedAt: number; state: RecorderSession["state"]; stoppedMs?: number;
   tracks: Map<string, Track>; folder: string; opening?: Promise<void>; writing?: Promise<void>; final?: Promise<RecorderManifest>; failed?: string; manifest?: RecorderManifest; discarding?: Promise<void>;
 }
 
@@ -92,7 +92,7 @@ export function createRecorder(options: RecorderOptions) {
   const checkpointName = "capture.json";
   function snapshot(session: Session, manifest = session.manifest) {
     return {
-      version: 1, ...(manifest && { manifest }), workspace: session.workspace, mode: session.mode, quality: session.quality, openedAt: session.openedAt, elapsedMs: elapsed(session), stoppedMs: session.stoppedMs,
+      version: 1, ...(manifest && { manifest }), workspace: session.workspace, mode: session.mode, quality: session.quality, outputFormat: session.outputFormat, openedAt: session.openedAt, elapsedMs: elapsed(session), stoppedMs: session.stoppedMs,
       tracks: [...session.tracks.values()].filter(track => track.codec && track.runs.length).map(track => ({
         id: track.trackId, kind: track.kind, codec: { mimeType: String(track.codec!.mimeType), clockRate: Number(track.codec!.clockRate), channels: track.codec!.channels },
         source: track.source, prepareSpeech: track.prepareSpeech, firstPacketMs: track.firstPacketMs, endMs: track.endMs, runs: track.runs, interrupted: track.interrupted,
@@ -146,7 +146,7 @@ export function createRecorder(options: RecorderOptions) {
         }
         const stoppedMs = saved.stoppedMs ?? Math.max(0, Math.round(duration));
         const manifest = saved.manifest?.recordingId === entry.name && Array.isArray(saved.manifest.tracks) ? saved.manifest : undefined;
-        sessions.set(entry.name, { recordingId: entry.name, workspace: saved.workspace, mode: saved.mode, quality: saved.quality, openedAt: saved.openedAt, folder, tracks, stoppedMs,
+        sessions.set(entry.name, { recordingId: entry.name, workspace: saved.workspace, mode: saved.mode, quality: saved.quality, outputFormat: saved.outputFormat, openedAt: saved.openedAt, folder, tracks, stoppedMs,
           state: manifest ? "finalized" : "stopped", manifest });
       } catch (error) {
         if (error instanceof RecorderRefusal && error.code === "unavailable") throw error;
@@ -375,7 +375,7 @@ export function createRecorder(options: RecorderOptions) {
     }
     const stoppedMs = session.stoppedMs ?? elapsed(session);
     const inputs = tracks.map(track => ({ ...track, source: session.tracks.get(track.trackId)?.source }));
-    const composition = await compose(session.folder, inputs, stoppedMs, session.quality).catch(() => {
+    const composition = await compose(session.folder, inputs, stoppedMs, session.quality, session.outputFormat).catch(() => {
       log("The meeting mix could not be produced. Keeping the original tracks.");
       return undefined;
     });
@@ -418,7 +418,8 @@ export function createRecorder(options: RecorderOptions) {
       if (sessions.size + preparations.size >= options.capacity.sessions) throw new RecorderRefusal("capacity", "This recorder records as many sessions as it may.");
       const folder = join(directory, recordingId);
       const quality = request.quality === "high" || request.quality === "screen_hd" ? request.quality : "standard";
-      const session: Session = { recordingId, quality, workspace: String(request.workspace ?? ""), mode: String(request.mode ?? "audio"), openedAt: now(), state: "open", tracks: new Map(), folder };
+      const outputFormat = request.outputFormat === "webm" ? "webm" : "mp4";
+      const session: Session = { recordingId, quality, outputFormat, workspace: String(request.workspace ?? ""), mode: String(request.mode ?? "audio"), openedAt: now(), state: "open", tracks: new Map(), folder };
       sessions.set(recordingId, session);
       try {
         // An unknown legacy or corrupt directory can still contain private files. Never overwrite it with a new take.

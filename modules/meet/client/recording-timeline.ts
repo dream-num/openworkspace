@@ -1,4 +1,5 @@
 import type { RecordingObject, RecordingTrack, RecordingView, TranscriptSegment } from "@open-workspace/core/call-artifacts";
+import { isMeetingMix } from "@open-workspace/core/recorder-service";
 
 interface Span { startMs: number; endMs: number; fileStart: number }
 export interface TrackClock { track?: RecordingTrack; part?: number; spans: Span[] }
@@ -47,7 +48,7 @@ export function replayClocks(recording: Pick<RecordingView, "tracks" | "objects"
     const owners = recording.tracks.filter(track => (object.track === undefined || object.track === track.id) &&
       (track.object === object.name || track.segments.some(part => part.object === object.name)));
     if (!Number.isFinite(object.durationMs) || object.durationMs <= 0) continue;
-    const mix = !owners.length && !object.track && (object.name === "meeting.mp4" || object.name === "meeting.ogg");
+    const mix = !owners.length && !object.track && isMeetingMix(object);
     if (!mix && owners.length !== 1) continue;
     const [track] = owners;
     // A meeting mix includes silence and empty tiles before late arrivals, so its clock begins at zero.

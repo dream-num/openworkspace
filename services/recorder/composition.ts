@@ -4,7 +4,7 @@ import { constants, setPriority } from "node:os";
 import { join } from "node:path";
 import type { TrackSource } from "@open-workspace/core/call";
 import type { RecordingQuality } from "@open-workspace/core/call-artifacts";
-import type { RecorderObject, RecorderTrackResult } from "@open-workspace/core/recorder-service";
+import { meetingMixes, type RecordingOutputFormat, type RecorderObject, type RecorderTrackResult } from "@open-workspace/core/recorder-service";
 import type { recorderObjects } from "./objects.ts";
 
 type Input = RecorderTrackResult & { source?: TrackSource };
@@ -34,7 +34,7 @@ function layout(screens: number, cameras: number, quality: RecordingQuality) {
 }
 
 /** The input names are private, locally generated track outputs. Only numeric offsets enter the filter graph. */
-function mix(inputs: Input[], duration: number, quality: RecordingQuality) {
+function mix(inputs: Input[], duration: number, quality: RecordingQuality, format: RecordingOutputFormat) {
   const screens = inputs.filter(item => item.source === "screen");
   const cameras = inputs.filter(item => item.source === "camera");
   const video = [...screens, ...cameras];
@@ -56,8 +56,10 @@ function mix(inputs: Input[], duration: number, quality: RecordingQuality) {
       // eof_action=pass prevents a departed participant's last frame from staying in the meeting.
       graph.push(`[base${i}][tile${i}]overlay=${left}:${top}:eof_action=pass:repeatlast=0[base${i + 1}]`);
     });
-    output.push("-map", `[base${video.length}]`, "-c:v", "libopenh264", "-threads:v", "1", "-pix_fmt", "yuv420p",
-      "-b:v", quality === "standard" ? "2500k" : "5000k", "-g", "60", "-movflags", "+faststart");
+    output.push("-map", `[base${video.length}]`, "-c:v", format === "webm" ? "libvpx" : "libopenh264", "-threads:v", "1", "-pix_fmt", "yuv420p",
+      "-b:v", quality === "standard" ? "2500k" : "5000k", "-g", "60");
+    if (format === "webm") output.push("-deadline", "good", "-cpu-used", "4");
+    else output.push("-movflags", "+faststart");
   }
   if (audio.length) {
     const labels = audio.map((input, i) => {
@@ -68,9 +70,9 @@ function mix(inputs: Input[], duration: number, quality: RecordingQuality) {
     graph.push(labels.join("") + `amix=inputs=${audio.length}:duration=longest:normalize=0,alimiter=level=0:latency=1,apad,atrim=duration=${duration}[sound]`);
     output.push("-map", "[sound]", "-c:a", "libopus", "-threads:a", "1", "-b:a", "96k");
   }
-  const name = video.length ? "meeting.mp4" : "meeting.ogg";
+  const { name, mediaType } = video.length ? meetingMixes[format] : meetingMixes.ogg;
   args.push("-filter_complex", graph.join(";"), ...output, "-t", String(duration), name);
-  return { args, name, mediaType: video.length ? "video/mp4" : "audio/ogg", audio: !!audio.length };
+  return { args, name, mediaType, audio: !!audio.length };
 }
 
 async function render(ffmpeg: string, cwd: string, args: string[], signal: AbortSignal) {
@@ -93,15 +95,15 @@ async function render(ffmpeg: string, cwd: string, args: string[], signal: Abort
 /** Serialize background work across the recorder. Never render while an input is being captured into this session. */
 export function meetingComposer(ffmpeg: string, inspect: ReturnType<typeof recorderObjects>, signal: AbortSignal) {
   let tail = Promise.resolve();
-  return function compose(folder: string, inputs: Input[], stoppedMs: number, quality: RecordingQuality = "standard"): Promise<RecorderObject | undefined> {
+  return function compose(folder: string, inputs: Input[], stoppedMs: number, quality: RecordingQuality = "standard", format: RecordingOutputFormat = "mp4"): Promise<RecorderObject | undefined> {
     // A joined file with a cut no longer has a single offset. Keep original tracks and their documented gaps.
-    if (inputs.length < 2 || !Number.isSafeInteger(stoppedMs) || stoppedMs <= 0 ||
+    if (!inputs.length || (inputs.length === 1 && inputs[0].kind === "audio") || !Number.isSafeInteger(stoppedMs) || stoppedMs <= 0 ||
         inputs.some(input => !input.source || !input.output?.playable || !input.segments.length ||
           input.segments.some((segment, i) => segment.state !== "valid" || !Number.isSafeInteger(segment.startMs) ||
             segment.startMs < 0 || segment.startMs >= stoppedMs || (i && segment.startMs !== input.segments[i - 1].endMs)))) {
       return Promise.resolve(undefined);
     }
-    const plan = mix(inputs, stoppedMs / 1000, quality);
+    const plan = mix(inputs, stoppedMs / 1000, quality, format);
     if (inputs.some(input => input.output?.name === plan.name)) return Promise.resolve(undefined);
     const work = tail.then(async () => {
       try {

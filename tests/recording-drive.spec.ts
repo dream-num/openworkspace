@@ -110,14 +110,15 @@ test("the organizer and an invitee play a filed recording, and an uninvited coll
     await expect(reader.getByRole("link", { name: "Download" })).toBeVisible();
 
     const tracks = reader.getByRole("combobox", { name: "Recording track" });
-    const mixed = tracks.getByRole("option", { name: "Meeting video with audio (MP4)" });
+    const webm = process.env.WORKSPACE_RECORDING_OUTPUT_FORMAT === "webm";
+    const mixed = tracks.getByRole("option", { name: webm ? "Meeting video with audio (WebM)" : "Meeting video with audio (MP4)" });
     if (process.env.WORKSPACE_TEST_EXPECT_COMPOSITION === "ready") await expect(mixed).toHaveCount(1);
     if (await mixed.count()) {
-      await expect(tracks).toHaveValue("meeting.mp4");
+      await expect(tracks).toHaveValue(webm ? "meeting.webm" : "meeting.mp4");
       const video = reader.locator("video.mr-player");
       await video.evaluate((element: HTMLVideoElement) => element.play());
       await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.videoWidth)).toBe(1280);
-      await expect(reader.getByRole("link", { name: "Download" })).toHaveAttribute("href", /meeting\.mp4\?download=1$/);
+      await expect(reader.getByRole("link", { name: "Download" })).toHaveAttribute("href", webm ? /meeting\.webm\?download=1$/ : /meeting\.mp4\?download=1$/);
     }
     await expect(tracks.getByRole("option")).toHaveCount(4 + await mixed.count());
     await tracks.selectOption({ label: "Ada Lovelace · Microphone" });
