@@ -667,7 +667,8 @@ export function normalizeSpecialCases(input?: Partial<ApprovalSpecialCasesConfig
   if (!input) return base;
   return {
     approverIsSubmitter: input.approverIsSubmitter ?? base.approverIsSubmitter,
-    duplicateApprover: input.duplicateApprover ?? base.duplicateApprover,
+    // Older stored templates used ask_again for a separate decision at each step.
+    duplicateApprover: String(input.duplicateApprover) === "ask_again" ? "require_each" : input.duplicateApprover ?? base.duplicateApprover,
     noApproverFound: input.noApproverFound ?? base.noApproverFound,
     timeouts: {
       remindAfterHours:
@@ -678,7 +679,7 @@ export function normalizeSpecialCases(input?: Partial<ApprovalSpecialCasesConfig
         typeof input.timeouts?.escalateAfterHours === "number" && input.timeouts.escalateAfterHours > 0
           ? input.timeouts.escalateAfterHours
           : base.timeouts.escalateAfterHours,
-      action: input.timeouts?.action ?? base.timeouts.action,
+      action: String(input.timeouts?.action) === "escalate_template_admins" ? "reassign_template_admins" : input.timeouts?.action ?? base.timeouts.action,
       source: input.timeouts?.source?.trim() || base.timeouts.source,
     },
     awayDelegate: {
