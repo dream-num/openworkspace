@@ -37,10 +37,10 @@ export interface IndexedSource extends PassageSource {
     points: ReadonlyMap<string, ExtractionPoint>;
   } }) | undefined>;
   /**
-   * Optional Drive/document version retention probe for historical `asOf` passage queries (BP68 U.1/U.3).
-   * Returns a map from resource key (`resource.id`) to either `"all"` or the set of currently retained version IDs.
+   * Version retention for historical passage queries (BP68 U.1/U.3). A source may supply a set of
+   * retained versions or check membership by projection format without enumerating every past version.
    */
-  retainedVersions?(context: ExecutionContext, resources: readonly ResourceRef[]): Promise<ReadonlyMap<string, ReadonlySet<string> | "all">>;
+  retainedVersions?(context: ExecutionContext, resources: readonly ResourceRef[]): Promise<ReadonlyMap<string, Pick<ReadonlySet<string>, "has"> | "all">>;
   /**
    * Optional current write/edit check for asserting or modifying facts backed by a resource (BP68 U.1/U.4).
    * Returns the set of resource IDs the caller currently holds edit permission on (excluding trashed or protected resources).
