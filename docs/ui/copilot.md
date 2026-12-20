@@ -226,6 +226,21 @@ There is no Google page to follow for the Agent page; its lists follow Workspace
 
 Held by `tests/agent.spec.ts`, written and not run in the batch that built it.
 
+#### Work schedule and limits
+
+Account → Autonomous tasks and Copilot → Task overview share the same settings. The account page opens them by default. The overview keeps them collapsed until requested. The rows follow the [account settings](settings.md) layout, with a heading, a description and an action that moves below the description on narrow screens.
+
+Measured in Chrome with the Google interface in Chinese at 1440 × 900 and 390 × 844 CSS pixels:
+
+| Part | Desktop | Phone |
+| --- | --- | --- |
+| Personal checks | The interval field is 132 px wide. The field and Save are 40 px high and align along the bottom. The estimate appears below them. | Controls wrap below the minimum interval and its source. |
+| Daily report | The editor is a 568 × 498 px dialog. Recipient and source each use a full row. The remaining fields use two columns. | The dialog is 358 px wide. The fields form one column. |
+| Recipient search | Results float over the form at the field's width of 520 px. Opening them leaves the dialog bounds unchanged. | The field and results are 322 px wide. The form scrolls when height is limited. |
+| Scheduled actions | Recurrence, time and zone sit together. The preview uses the selected time zone. A disclosure holds daylight saving and missed runs. | Fields stack in reading order. |
+
+Escape closes the suggestions first, then the dialog. Review shows the selected person and delivery rule before confirmation. Edit keeps the choices. Covered by `tests/personal-daily-report.spec.ts`, `tests/agent.spec.ts` and `tests/flows-bp36.spec.ts`.
+
 ### Weekly reports and mail follow-ups (WA3)
 
 Mail follow-ups check conversations in `open-workspace-mail`, Gmail and Microsoft 365. The secretary skips individual IMAP messages and partial conversations because they cannot establish whether the employee already replied.

@@ -176,6 +176,8 @@ test.describe("BP36 Flows parity", () => {
     await form.getByLabel("Recurrence").selectOption("weekdays");
     await form.getByLabel("Time", { exact: true }).fill("08:45");
     await form.getByLabel("Time zone (IANA)").selectOption("America/New_York");
+    await expect(form.getByLabel("Skipped hour (DST)")).toBeHidden();
+    await form.getByText("Advanced options", { exact: true }).click();
     await form.getByLabel("Skipped hour (DST)").selectOption("shiftForward");
     await form.getByLabel("Drive files").check();
     await expect(form.getByText("Upcoming runs")).toBeVisible();

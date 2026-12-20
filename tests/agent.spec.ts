@@ -173,6 +173,48 @@ test("an administrator chooses a calendar interval for the checks employees see 
   }
 });
 
+test("personal checks use the workspace limits and keep the saved interval across languages", async ({ page, request }) => {
+  const api = ok(request);
+  await agentOf(request);
+  const before = await api("copilot.wake.get", {});
+  try {
+    await setLanguage(request, "zh-CN");
+    await page.goto("/#/agent");
+    const cadence = page.getByTestId("personal-wake-cadence");
+    const field = cadence.getByRole("spinbutton");
+    const save = cadence.getByRole("button", { name: "保存" });
+    await expect(cadence).toContainText("最短间隔");
+    await expect(cadence).not.toContainText("default");
+    await expect(save).toBeDisabled();
+    await field.fill("0");
+    await expect(cadence.getByRole("alert")).toBeVisible();
+    await expect(save).toBeDisabled();
+    await field.fill("45");
+    await expect(page.getByTestId("personal-wake-preview")).toBeVisible();
+    const inputBox = await field.boundingBox();
+    const saveBox = await save.boundingBox();
+    expect(saveBox?.height).toBe(inputBox?.height);
+    expect(saveBox?.y).toBe(inputBox?.y);
+    await clickOnceWhilePending(save, "copilot.wake.set");
+    await expect(cadence).toContainText("你的设置");
+    await setLanguage(request, "en-US");
+    await page.goto("about:blank");
+    await page.goto("/#/copilot/tasks");
+    await page.getByText("Work schedule and limits", { exact: true }).click();
+    await expect(field).toHaveValue("45");
+    await page.setViewportSize({ width: 390, height: 844 });
+    expect(await cadence.evaluate(node => node.scrollWidth - node.clientWidth)).toBe(0);
+    await cadence.getByRole("button", { name: "Use default" }).click();
+    await expect(field).toHaveValue(String(before.effectiveMinutes));
+  } finally {
+    const saved = await api("copilot.wake.get", {});
+    if (saved.ownMinutes !== before.ownMinutes) {
+      await api("copilot.wake.set", { wakeMinutes: before.ownMinutes ?? null, expectedVersion: saved.ownVersion });
+    }
+    await resetPreferences({ request });
+  }
+});
+
 test("a monthly AI budget has its own employee-facing notice in English and Chinese", async ({ page, request }) => {
   const api = ok(request);
   const agent = await agentOf(request);
