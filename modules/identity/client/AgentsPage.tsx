@@ -262,7 +262,9 @@ function Rules({ rules, organization }: { rules: AgentRuleView[]; organization: 
   };
   const rows = rules.map(rule => ({
     rule,
-    label: said(`copilot.rule.${rule.key.replace(/^copilot\./, "")}`, rule.label),
+    label: rule.key.startsWith("copilot.")
+      ? said(rule.key.replace(/^copilot\./, "copilot.rule."), rule.label)
+      : said(`identity.agents.effect.${rule.key}`, rule.label),
     setting: value(rule),
     source: said(`identity.agents.level.${rule.level}`, rule.level),
   })).filter(row => [row.label, row.setting, row.source].some(text => text.toLowerCase().includes(query)));
