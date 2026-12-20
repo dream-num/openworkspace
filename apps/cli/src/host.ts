@@ -86,7 +86,7 @@ const wantsHelp = (args: string[]) => args.includes("--help") || args.includes("
 const hostHelp: Record<string, string> = {
   install: `Usage: ows install [--data <dir>] [--port <port>] [--ip <private-ipv4> | --domain <fqdn>] [--extra-ip <ip>] [--hostname <name>] [--platform linux|darwin|win32] [--user <account>] [--env-file <file>] [--https-port <port>] [--media-ports <first-last>] [--backend auto|ufw|firewalld|windows|pf] [--recorder | --no-recorder | --build-recorder] [--dry-run] [--json]
 
-Prepare a single-machine installation: local CA or ACME TLS plan, OS service definition (systemd, launchd, or Windows PowerShell helper), and host firewall rules. The first terminal install offers local recording tools (default no). Use --recorder to download or --no-recorder to disable them. OpenH264 Video Codec provided by Cisco Systems, Inc.`,
+Prepare a single-machine installation: local CA or ACME TLS plan, OS service definition (systemd, launchd, or Windows PowerShell helper), and host firewall rules. The first interactive install asks whether to install meeting recording tools on this server. Press Enter to skip. Use --recorder to install them later or --no-recorder to disable them. OpenH264 Video Codec provided by Cisco Systems, Inc.`,
   license: `Usage: ows license set [--data <dir>] [--file <file>] [--json]
 
 Store a Univer deployment license pair (.zip with license.txt + licenseKey.txt, or .json with license and licenseKey) into <data>/license.json (mode 0600) without printing secrets.
@@ -921,11 +921,11 @@ export async function hostCommand(
     } catch (error) {
       const reason = error instanceof Error ? error.message.split("\n")[0] : String(error);
       if (recorder !== "local" || downloadRecorder || buildRecorder || serviceEnv.WORKSPACE_LOCAL_RECORDER?.trim().toLowerCase() === "on") {
-        throw new CliError("Could not install the local recorder. " + reason, exitCodes.failed, {
+        throw new CliError("Could not install the meeting recorder on this server. " + reason, exitCodes.failed, {
           hint: "Check the recorder download and build tools, or run ows install --no-recorder to skip it.",
         });
       }
-      terminal.err("Local recorder unavailable. Run ows install --recorder to retry. " + reason);
+      terminal.err("The meeting recorder is unavailable on this server. Run ows install --recorder to retry. " + reason);
       recorderStatus = "skip";
     }
     await mkdir(join(data, "service"), { recursive: true, mode: 0o700 });

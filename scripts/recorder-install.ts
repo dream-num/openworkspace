@@ -30,6 +30,6 @@ if (installedFeatures(root, env).selected.has("recording") && !(optional && (env
     await installRecorderTools(home, mode, optional ? automatic : fetch, console.log, !optional && process.argv.includes("--build"));
   } catch (error) {
     if (!optional) throw error;
-    console.warn("Local recorder unavailable. Run pnpm recorder:install to retry.", (error as Error).message.split("\n")[0]);
+    console.warn("The meeting recorder is unavailable on this server. Run pnpm recorder:install to retry.", (error as Error).message.split("\n")[0]);
   }
 }

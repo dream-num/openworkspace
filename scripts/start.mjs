@@ -506,7 +506,7 @@ export function formatHelp() {
     "  --without <list>   Start all features except the named ones (comma-separated)",
     "  --minimal          Skip local Meet media, call-voice, recording and file covers services",
     "  --no-media         Skip local Meet media, call-voice and recording services",
-    "  --no-recorder      Skip the local recorder for this run. OpenH264 Video Codec provided by Cisco Systems, Inc.",
+    "  --no-recorder      Skip the meeting recorder on this server for this run. OpenH264 Video Codec provided by Cisco Systems, Inc.",
     "  --no-covers        Skip starting the local file covers companion service",
     "  --fresh            Use a clean temporary data directory under .data/fresh-*",
     "  --local            Start in single-user local mode without accounts",

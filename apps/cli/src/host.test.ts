@@ -307,7 +307,7 @@ test("ows install checks both downloads before enabling the recorder and respect
   assert.equal(JSON.parse(external.out.join("\n")).recorder, "external");
 });
 
-test("local recording asks once, defaults to no and never prompts in batch jobs", async t => {
+test("server recording asks once in English, defaults to no and never prompts in batch jobs", async t => {
   const work = await temporary(t, "recorder-choice");
   const data = join(work, "data");
   const { shell, err } = terminal(work);
@@ -330,7 +330,13 @@ test("local recording asks once, defaults to no and never prompts in batch jobs"
   assert.equal(recorderDisabled(recorderHome(data)), true);
   assert.equal(await main(install, shell, {}), exitCodes.ok);
   assert.equal(prompts.length, 1);
-  assert.match(prompts[0], /现在下载录制工具吗/);
+  assert.match(prompts[0], /Meeting recording runs on this OWS server/);
+  assert.match(prompts[0], /Participants need no extra software/);
+  assert.match(prompts[0], /deployment administrator/);
+  assert.match(prompts[0], /Hosts and co-hosts/);
+  assert.match(prompts[0], /ows install --recorder/);
+  assert.match(prompts[0], /Install meeting recording tools on this server\? \[y\/N\] $/);
+  assert.doesNotMatch(prompts[0], /\p{Script=Han}/u);
   assert.match(prompts[0], /OpenH264 Video Codec provided by Cisco Systems, Inc\./);
   assert.equal(await main([...install, "--recorder", "--no-recorder"], shell, {}), exitCodes.usage);
 
@@ -340,6 +346,6 @@ test("local recording asks once, defaults to no and never prompts in batch jobs"
   shell.fetch = async () => { requests++; return Response.error(); };
   assert.equal(await main(["install", "--data", fresh], shell, { LANG: "en_US" }), exitCodes.ok);
   assert.match(err.join("\n"), /ows install --recorder to retry/);
-  assert.match(prompts[1], /Download the recording tools now\? \[y\/N\]/);
+  assert.equal(prompts[1], prompts[0]);
   assert.equal(requests, 1);
 });

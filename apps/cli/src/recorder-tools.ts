@@ -4,7 +4,7 @@ import { existsSync } from "node:fs";
 import { mkdir, mkdtemp, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { promisify } from "node:util";
-import { installerLanguage, recorderMessages } from "./installer-messages.ts";
+import { recorderPrompt } from "./installer-messages.ts";
 import { buildRecorderTools, codecNotice, downloadVerified, installCodec, recorderRelease, verifyCodec } from "./recorder-build.ts";
 
 const run = promisify(execFile);
@@ -55,9 +55,7 @@ export async function chooseRecorder({ home, env, mode, retry, ask, explicit }: 
   if (recorderDisabled(home)) return "off";
   if (hasRecorderTools(home)) return "local";
   if (env.CI || env.npm_config_offline === "true" || !ask) return "skip";
-  const language = installerLanguage(env.LC_ALL || env.LC_MESSAGES || env.LANG || Intl.DateTimeFormat().resolvedOptions().locale);
-  const question = recorderMessages[language === "zh-CN" ? language : "en-US"](retry);
-  const answer = await ask(codecNotice + "\n" + question);
+  const answer = await ask(recorderPrompt(retry, codecNotice));
   if (answer === undefined) return "skip";
   return /^(y|yes|是)$/i.test(answer.trim()) ? "local" : "off";
 }

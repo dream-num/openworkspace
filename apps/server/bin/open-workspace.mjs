@@ -57,8 +57,8 @@ Usage:
 
 Server & host commands (on this machine):
   ows install [--data DIRECTORY] [--recorder | --no-recorder | --build-recorder] [--dry-run]
-  OpenH264 Video Codec provided by Cisco Systems, Inc. Use --no-recorder to disable.
-      Prepare this host and install local recording tools unless disabled.
+      Prepare this server. Meeting recording tools are optional. Press Enter to skip installation.
+      OpenH264 Video Codec provided by Cisco Systems, Inc. Use --no-recorder to disable.
   ows start [--no-recorder] [--lan-https] [--data DIRECTORY] [--port PORT] [--features drive,office,… | --without chat,meet | --interactive | --answers FILE] [--roles api,collab,worker | live | gateway | search]
       Start Open Workspace (default command). Installs all built features on first run with no prompt; pass --features or --without to customize, or --interactive to choose in the terminal.
       Data lives in ~/.open-workspace (or WORKSPACE_DATA / --data); people open http://localhost:3010.
