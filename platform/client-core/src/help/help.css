@@ -138,8 +138,7 @@
 
 .ow-help-search:focus-within {
   outline: 2px solid var(--ow-color-focus-ring);
-  outline-offset: 1px;
-  border-color: var(--ow-color-primary);
+  outline-offset: -1px;
 }
 
 .ow-help-search input {
