@@ -2,14 +2,14 @@ import { Fragment, createElement } from "react";
 import {
   BaselineOffset, BooleanNumber, BuildTextUtils, DataStreamTreeTokenType, DEFAULT_DOCUMENT_PARAGRAPH_LINE_SPACING,
   DEFAULT_DOCUMENT_PARAGRAPH_SPACE_ABOVE, DEFAULT_DOCUMENT_PARAGRAPH_SPACE_BELOW, DocumentFlavor, DrawingTypeEnum,
-  getDocsEmptySnapshot, HorizontalAlign, IPermissionService, IUniverInstanceService, mergeLocales, NamedStyleType,
+  getDocsEmptySnapshot, HorizontalAlign, ICommandService, IPermissionService, IUniverInstanceService, mergeLocales, NamedStyleType,
   resolveDocumentParagraphBullet, SpacingRule,
   type DocumentDataModel, type IDocumentData, type Injector,
 } from "@univerjs/core";
 import { DocSelectionManagerService, DocSkeletonManagerService, DocStateChangeManagerService, setDocumentPermissionValue } from "@univerjs/docs";
 import { UnitAction } from "@univerjs/protocol";
 import {
-  ChangeListNestingLevelCommand, getStyleInTextRange, SetDocZoomRatioCommand, SetInlineFormatFontSizeCommand,
+  ChangeListNestingLevelCommand, getStyleInTextRange, SetDocZoomRatioCommand, SetDocZoomRatioOperation, SetInlineFormatFontSizeCommand,
 } from "@univerjs/docs-ui";
 import { DocumentEditArea, IRenderManagerService } from "@univerjs/engine-render";
 import { ExchangeDocType } from "@univerjs-pro/exchange-client";
@@ -84,7 +84,7 @@ export const createMount = (flavor: DocumentFlavor.TRADITIONAL | DocumentFlavor.
   const joined = together && await together.collaborationPlugins(kind, container, true, file.protected, file.id, options.view, options.presentation, file.capabilities);
   const type = univerLocale(locale);
   const packs = await docLocales[packLanguage(locale)]();
-  const phone = await phoneFor(formFactor, () => import("./phone.doc"));
+  const phone = !options.review && await phoneFor(formFactor, () => import("./phone.doc"));
   const [resolvedLocale, editorLicense] = await Promise.all([placed, resolvedLicense]);
   const { univer, univerAPI } = createUniver({
     ...editorTheme(),
@@ -383,6 +383,18 @@ export const createMount = (flavor: DocumentFlavor.TRADITIONAL | DocumentFlavor.
       // The marks around tables and blocks are control characters; a file list shows the words only.
       preview: () => document.getBody().dataStream.slice(0, 500).replace(/\r/g, "\n").replace(/[\u0000-\u0008\u000b-\u001f]/g, "").split("\n")
         .map((line) => line.trim()).filter(Boolean).slice(0, 6).join("\n"),
+      fitPreview: options.review ? async () => {
+        const canvas = container.querySelector("canvas");
+        if (!canvas?.clientWidth) return false;
+        // The renderer scales both 20px gutters with the page. Leave room for the vertical scrollbar.
+        const width = model?.getDocumentStyle().pageSize?.width;
+        if (!pageless() && width && width > 0) {
+          const zoomRatio = Math.max(1, container.clientWidth - 12) / (width + 40);
+          await injector.get(ICommandService).executeCommand(SetDocZoomRatioOperation.id,
+            { unitId: file.id, zoomRatio }, { onlyLocal: true });
+        }
+        return true;
+      } : undefined,
       zoom: (ratio) => univerAPI.executeCommand(SetDocZoomRatioCommand.id, { documentId: file.id, zoomRatio: ratio }),
       pageless,
       inTable,

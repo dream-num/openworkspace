@@ -21,7 +21,7 @@ import { UniverSlidesPrintPlugin } from "@univerjs-pro/slides-print";
 import { UniverSlidesTablePlugin } from "@univerjs-pro/slides-table";
 import { UniverSlidesTableUIPlugin } from "@univerjs-pro/slides-table-ui";
 import { UniverSlidesThreadCommentUIPlugin } from "@univerjs-pro/slides-thread-comment-ui";
-import { EndSlideTextEditingCommand, hasActiveSlideTextEditor, ISlideDrawingStateService, UniverSlidesUIPlugin } from "@univerjs-pro/slides-ui";
+import { EndSlideTextEditingCommand, hasActiveSlideTextEditor, ISlideDrawingStateService, ISlideRulerStateService, UniverSlidesUIPlugin } from "@univerjs-pro/slides-ui";
 import { DocSelectionManagerService, UniverDocsPlugin } from "@univerjs/docs";
 import {
   AlignCenterCommand, AlignLeftCommand, AlignRightCommand, DeleteLeftCommand, DocSelectAllCommand, getStyleInTextRange,
@@ -232,7 +232,7 @@ export type PageEdge = "left" | "center" | "right" | "top" | "middle" | "bottom"
 /** On a phone the SDK's mobile interface draws the controls (phone.ts). */
 export const phone = true;
 
-export function registerSlideCanvas(univer: import("@univerjs/core").Univer, container: HTMLElement, editorLicense: string, collaborating: boolean) {
+export function registerSlideCanvas(univer: import("@univerjs/core").Univer, container: HTMLElement, editorLicense: string, collaborating: boolean, review = false) {
   // The license goes first: Pro plugins that depend on it would otherwise register it without a key.
   univer.registerPlugin(UniverLicensePlugin, { license: editorLicense });
   univer.registerPlugin(UniverRenderEnginePlugin);
@@ -244,7 +244,7 @@ export function registerSlideCanvas(univer: import("@univerjs/core").Univer, con
   univer.registerPlugin(UniverDrawingUIPlugin);
   univer.registerPlugin(UniverSlidesPlugin);
   // Chart, table and shape renderers use the Slides UI services even when the original is read-only.
-  univer.registerPlugin(UniverSlidesUIPlugin);
+  univer.registerPlugin(UniverSlidesUIPlugin, review ? { showPlaceholder: false } : {});
   // The rest follows the Univer `all-unit` example: charts and tables, comments, then print.
   univer.registerPlugin(UniverSlidesChartPlugin);
   univer.registerPlugin(UniverSlidesChartUIPlugin);
@@ -277,7 +277,7 @@ export const mount: MountEditor<SlideSession> = async (container, file, data, op
 
   let stopTheme: (() => void) | undefined;
   try {
-    registerSlideCanvas(univer, container, editorLicense, Boolean(together));
+    registerSlideCanvas(univer, container, editorLicense, Boolean(together), options.review);
     univer.registerPlugin(UniverSlidesThreadCommentUIPlugin);
     univer.registerPlugin(UniverSlidesPrintPlugin);
     registerExchangeClient(univer);
@@ -310,7 +310,7 @@ export const mount: MountEditor<SlideSession> = async (container, file, data, op
       id: file.id,
       name: file.name,
     });
-    if (!deck.getActiveSlide()) {
+    if (options.review || !deck.getActiveSlide()) {
       const first = deck.getSlideByIndex(0);
       if (first) deck.setActiveSlide(first);
     }
@@ -348,6 +348,7 @@ export const mount: MountEditor<SlideSession> = async (container, file, data, op
     }
 
     // The bridge between the SDK's selection on the canvas and the application's menus.
+    if (options.review) injector.get(ISlideRulerStateService).setVisible(false);
     const drawings = injector.get(ISlideDrawingStateService);
     const instances = injector.get(IUniverInstanceService);
     const docSelections = injector.get(DocSelectionManagerService);
@@ -611,6 +612,26 @@ export const mount: MountEditor<SlideSession> = async (container, file, data, op
       },
       preview: () => (deck.getSlideByIndex(0)?.getElements().flatMap((element) =>
         "getText" in element ? [element.getText().getPlainText() ?? ""] : []) ?? []).filter(Boolean).join("\n").slice(0, 300),
+      previewPages: options.review ? {
+        count: deck.getSlides().length,
+        show(index) {
+          const slide = deck.getSlideByIndex(index);
+          if (slide) deck.setActiveSlide(slide);
+        },
+      } : undefined,
+      fitPreview: options.review ? async () => {
+        const host = container.querySelector<HTMLElement>("[data-slide-canvas-host='true']");
+        if (!host?.clientWidth || !host.clientHeight || !host.querySelector("canvas")) return false;
+        const page = deck.getActiveSlide()?.getPageSize() ?? deck.getPageSize();
+        const gutter = 12;
+        const zoomRatio = Math.min(
+          Math.max(1, host.clientWidth - 2 * gutter) / page.width,
+          Math.max(1, host.clientHeight - 2 * gutter) / page.height,
+        );
+        await injector.get(ICommandService).executeCommand(SetSlideZoomRatioOperation.id,
+          { unitId: file.id, zoomRatio }, { onlyLocal: true });
+        return true;
+      } : undefined,
       zoom: (ratio) => api.executeCommand(SetSlideZoomRatioOperation.id, { unitId: file.id, zoomRatio: ratio }),
       addSlide: (layout) => {
         prepareSave();
