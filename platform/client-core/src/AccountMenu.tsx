@@ -181,6 +181,6 @@ export function AccountMenu({ organization = true, status, children }: {
     offset={10}
     inset={0}
   >
-    <Suspense fallback={<div className="account-panel"><LoadingBar/></div>}><AccountPanel>{shared?.item}{children}</AccountPanel></Suspense>
+    <Suspense fallback={<div className="account-panel"><LoadingBar/></div>}><AccountPanel workspaceItem={shared?.item}>{children}</AccountPanel></Suspense>
   </Popover></>;
 }

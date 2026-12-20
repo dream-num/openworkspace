@@ -47,10 +47,10 @@ function Remaining({ until }: { until: number }) {
   return t("workspace.quiet.hoursMinutesLeft", { hours, minutes });
 }
 
-export function DoNotDisturbEntry({ until, onOpen }: { until: number | null; onOpen(): void }) {
+export function DoNotDisturbEntry({ until, onOpen }: { until: number | null; onOpen?(): void }) {
   const t = useT();
   return <div className="account-card ow-ui-quiet-menu">
-    <button type="button" className="account-row" aria-haspopup="dialog" onClick={onOpen}>
+    <button type="button" className="account-row" aria-haspopup="dialog" aria-busy={!onOpen} disabled={!onOpen} onClick={onOpen}>
       <Moon size={18} filled={!!until}/>
       <span className="account-row-label">{t(until ? "workspace.doNotDisturbOn" : "workspace.doNotDisturb")}</span>
       {until && <small><Remaining until={until}/></small>}
