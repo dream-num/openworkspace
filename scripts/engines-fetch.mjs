@@ -4,6 +4,7 @@ import { existsSync } from "node:fs";
 import { chmod, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { join } from "node:path";
+import { fetchNativeAsset } from "../apps/cli/src/native-download.ts";
 import { asset, engineFilename, engineRelease, engines, hostPlatform, platforms, root } from "./engines.mjs";
 
 const checksum = bytes => "sha256:" + createHash("sha256").update(bytes).digest("hex");
@@ -32,15 +33,16 @@ export async function fetchEngines({ optional, env = process.env, fetcher = fetc
       }
       if (offline) continue;
       tag ??= engineRelease(base);
-      const signal = AbortSignal.timeout(optional ? 15_000 : 60_000);
+      const timeoutMs = optional ? 15_000 : 60_000;
       if (!metadata) {
+        const signal = AbortSignal.timeout(timeoutMs);
         const release = await fetcher("https://api.github.com/repos/dream-num/openworkspace/releases/tags/" + tag, { signal });
         if (!release.ok) throw new Error("release unavailable");
         metadata = await release.json();
       }
       const entry = metadata.assets.find(value => value.name === name);
       if (!entry?.digest?.match(/^sha256:[0-9a-f]{64}$/)) throw new Error("matching verified binary unavailable");
-      const response = await fetcher(entry.browser_download_url, { signal });
+      const response = await fetchNativeAsset(fetcher, entry.browser_download_url, timeoutMs);
       if (!response.ok) throw new Error("asset unavailable");
       const bytes = Buffer.from(await response.arrayBuffer());
       if (checksum(bytes) !== entry.digest) throw new Error("invalid checksum");

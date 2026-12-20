@@ -4,6 +4,7 @@ import { existsSync } from "node:fs";
 import { mkdir, mkdtemp, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { promisify } from "node:util";
+import { fetchNativeAsset } from "./native-download.ts";
 import { recorderPrompt } from "./installer-messages.ts";
 import { buildRecorderTools, codecNotice, downloadVerified, installCodec, recorderRelease, verifyCodec } from "./recorder-build.ts";
 
@@ -95,10 +96,12 @@ async function fetchRelease(dir: string, fetcher: typeof fetch) {
   if (!asset) return false;
   if (!asset.digest?.match(/^sha256:[0-9a-f]{64}$/)) throw new Error("No verified recorder tool archive for this platform.");
   const archive = join(dir, "tools.tar.gz");
-  await downloadVerified(fetcher, release + "/" + recorderAsset, asset.digest.slice(7), archive);
+  // The build recipe uses fixed deadlines for source builds. Installed binaries use idle timeouts instead.
+  const download: typeof fetch = (url, init) => fetchNativeAsset(fetcher, url, 60_000, init?.redirect);
+  await downloadVerified(download, release + "/" + recorderAsset, asset.digest.slice(7), archive);
   await run("tar", ["-xzf", "tools.tar.gz"], { cwd: dir });
   await rm(archive);
-  await installCodec(dir, fetcher);
+  await installCodec(dir, download);
   return true;
 }
 

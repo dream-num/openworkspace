@@ -14,6 +14,8 @@ Changes to the build inputs on main publish the recorder and Rust engines indepe
 
 ## Consequences
 
+Each prebuilt download has its own idle timeout. Every nonempty chunk renews it. The installers allow 60 seconds without progress for recorder tools and explicitly requested Rust engines. Optional Rust downloads allow 15 seconds without progress. Release metadata keeps a separate request deadline.
+
 The installer verifies the release archive against its SHA-256 digest and checks both programs. Only a separate, explicit build command invokes a compiler. A matching prebuild saves setup time and lets hosts without compilers use the recorder. The release carries the matching sources, notices and build recipe. This follows the [FFmpeg exception](0019-licenses.md). See the [installation guide](../guides/installation.md#local-recording) for choices and prerequisites.
 
 The recorder copies live streams and composes compatible tracks after capture for review. One low-priority job runs at a time. The player keeps the originals if composition fails. No second browser capture or client encoder is required. A deployment administrator chooses MP4 (H.264 and Opus, the default) or WebM (VP8 and Opus). The recorder keeps this choice with the session across retries and restarts. Both formats accept mixed VP8 and H.264 tracks. Forcing the live codec to follow the export would constrain browser negotiation and hardware acceleration. Audio-only mixes use Ogg. This avoids an additional AAC encoder. Available resolution depends on the publisher and layout.

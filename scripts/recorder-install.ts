@@ -24,10 +24,7 @@ if (installedFeatures(root, env).selected.has("recording") && !(optional && (env
         finally { reader.close(); tty.close(); }
       },
     });
-    const timeout = AbortSignal.timeout(60_000);
-    const automatic: typeof fetch = (url, init) => fetch(url, { ...init,
-      signal: init?.signal ? AbortSignal.any([timeout, init.signal]) : timeout });
-    await installRecorderTools(home, mode, optional ? automatic : fetch, console.log, !optional && process.argv.includes("--build"));
+    await installRecorderTools(home, mode, fetch, console.log, !optional && process.argv.includes("--build"));
   } catch (error) {
     if (!optional) throw error;
     console.warn("The meeting recorder is unavailable on this server. Run pnpm recorder:install to retry.", (error as Error).message.split("\n")[0]);

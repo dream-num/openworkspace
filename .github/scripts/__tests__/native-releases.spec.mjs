@@ -1,9 +1,13 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { once } from "node:events";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { PassThrough, Readable } from "node:stream";
 import { test } from "node:test";
+import { setImmediate as nextTurn } from "node:timers/promises";
+import { fetchNativeAsset } from "../../../apps/cli/src/native-download.ts";
 import { recorderAsset } from "../../../apps/cli/src/recorder-tools.ts";
 import { recorderRelease } from "../../../apps/cli/src/recorder-build.ts";
 import { asset, engineRelease, engines, platforms, root } from "../../../scripts/engines.mjs";
@@ -82,6 +86,55 @@ test("only a complete verified draft can go public and retries preserve a publis
   calls.length = 0;
   publishRelease(plan, sha, run);
   assert.deepEqual(calls.map(args => args[1]), ["view"]);
+});
+
+test("binary downloads keep making progress past the idle deadline and release their timers", async t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const source = PassThrough();
+  let signal;
+  const fetcher = async (url, init) => {
+    assert.equal(init.redirect, "error");
+    signal = init.signal;
+    return { ok: true, body: Readable.toWeb(source) };
+  };
+  const response = await fetchNativeAsset(fetcher, "https://example.com/codec", 60_000, "error");
+  const reader = response.body.getReader();
+  for (const part of ["one", "two", "three"]) {
+    t.mock.timers.tick(45_000);
+    source.write(part);
+    assert.equal(Buffer.from((await reader.read()).value).toString(), part);
+    assert.equal(signal.aborted, false);
+  }
+  source.end();
+  assert.equal((await reader.read()).done, true);
+  await nextTurn();
+  t.mock.timers.tick(90_000);
+  assert.equal(signal.aborted, false);
+});
+
+test("the idle timeout also covers a server that never sends headers", async t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const fetcher = async (_url, { signal }) => {
+    await once(signal, "abort");
+    throw signal.reason;
+  };
+  const request = fetchNativeAsset(fetcher, "https://example.com/archive", 60_000);
+  t.mock.timers.tick(60_000);
+  await assert.rejects(request, /stopped making progress/);
+});
+
+test("a stalled binary aborts a pending read without accepting the partial body", async t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const source = PassThrough();
+  const fetcher = async () => ({ ok: true, body: Readable.toWeb(source) });
+  const response = await fetchNativeAsset(fetcher, "https://example.com/engine", 15_000);
+  const reader = response.body.getReader();
+  source.write("partial");
+  assert.equal((await reader.read()).done, false);
+  const stalled = reader.read();
+  t.mock.timers.tick(15_000);
+  await assert.rejects(stalled, /stopped making progress/);
+  assert.ok(source.destroyed);
 });
 
 test("checkout fetches the exact Rust release, skips CI and refreshes on a source-only change", async t => {
