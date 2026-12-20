@@ -550,6 +550,7 @@ export default {
   "workspace.capability.copilot.agent.highlight.reply": "回复智能体重点提醒",
   "workspace.capability.copilot.agent.highlights.configure": "配置智能体重点摘要",
   "workspace.capability.copilot.agent.list": "列出个人智能体",
+  "workspace.capability.copilot.agent.project.stage": "准备项目文档修订稿供审阅",
   "workspace.capability.copilot.agent.resume": "继续运行个人智能体",
   "workspace.capability.copilot.agent.status": "查看个人智能体状态",
   "workspace.capability.copilot.agent.step": "执行智能体的下一步",

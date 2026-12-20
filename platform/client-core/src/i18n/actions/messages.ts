@@ -550,6 +550,7 @@ export default {
   "workspace.capability.copilot.agent.highlight.reply": "Reply to agent highlight",
   "workspace.capability.copilot.agent.highlights.configure": "Configure agent highlights",
   "workspace.capability.copilot.agent.list": "List personal agents",
+  "workspace.capability.copilot.agent.project.stage": "Prepare a project document revision for review",
   "workspace.capability.copilot.agent.resume": "Resume personal agent",
   "workspace.capability.copilot.agent.status": "View status of personal agent",
   "workspace.capability.copilot.agent.step": "Run the next agent step",
