@@ -213,9 +213,20 @@ export function memoryFiles(options: MemoryOptions = {}): FilesRepository {
       await pause();
       return [...files.values()].filter((entry) => entry.workspace === workspace && entry.owner === owner).map((entry) => structuredClone(entry.file));
     },
-    async catalogIds(workspace, after, limit) {
+    async catalogIds(workspace, after, limit, match) {
       await pause();
-      return [...files.values()].filter(entry => entry.workspace === workspace && entry.file.id > after).map(entry => entry.file.id).sort().slice(0, limit);
+      const ids: string[] = [];
+      const term = match?.query.toLowerCase();
+      for (const entry of files.values()) {
+        const { id, name, kind } = entry.file;
+        if (entry.workspace !== workspace || id <= after || (match?.type && kind !== match.type)) continue;
+        if (term && !name.toLowerCase().includes(term)) continue;
+        if (ids.length === limit && id >= ids[limit - 1]) continue;
+        const at = ids.findIndex(other => other > id);
+        ids.splice(at < 0 ? ids.length : at, 0, id);
+        if (ids.length > limit) ids.pop();
+      }
+      return ids;
     },
     async catalog(workspace, ids) {
       await pause();
@@ -228,8 +239,8 @@ export function memoryFiles(options: MemoryOptions = {}): FilesRepository {
           current = entry.file.parentId;
         }
       }
-      return [...files.values()].filter(entry => entry.workspace === workspace && (!ids || included.has(entry.file.id)))
-        .map(entry => ({ ...structuredClone(entry.file), owner: entry.owner }));
+      const selected = ids ? [...included].map(id => files.get(id)!) : [...files.values()].filter(entry => entry.workspace === workspace);
+      return selected.map(entry => ({ ...structuredClone(entry.file), owner: entry.owner }));
     },
     async put(workspace, owner, file) {
       writing();

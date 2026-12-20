@@ -1299,6 +1299,20 @@ export const files: ServerModule = {
             ...(aiDisclosure?.containsAiGenerated ? { aiDisclosure } : {}),
           }));
       }),
+      capability<{ query: string; type?: string; cursor?: string; limit?: number }>({
+        ...query, id: "drive.file.lookup",
+        acts: [{ act: "reach", resource: "drive.file" }],
+        description: "Find active files by a literal part of the name. Use the original words and optional kind in type. Continue in ID order with nextCursor as cursor and the same query and type.",
+        input: { type: "object", additionalProperties: false, required: ["query"], properties: {
+          query: { type: "string", minLength: 1, maxLength: 200 }, type: { type: "string", minLength: 1, maxLength: 64 },
+          cursor: { type: "string", minLength: 1, maxLength: 512 }, limit: { type: "integer", minimum: 1, maximum: 10 },
+        } },
+        output: { type: "object", required: ["files"], properties: {
+          files: { type: "array", items: { type: "object", required: ["id", "name", "kind", "modifiedAt"], properties: {
+            id, name: { type: "string" }, kind: { type: "string" }, modifiedAt: { type: "integer" },
+          } } }, nextCursor: { type: "string" },
+        } },
+      }, (input, context) => access.lookup(callerOf(context), input)),
       capability<FileSearchInput>({ ...query, ...fileSearchDefinition }, async (input, context) => {
         // What is searched, ordered and paged is the caller's own view of the catalog, never the catalog (GLB-048).
         const caller = callerOf(context);

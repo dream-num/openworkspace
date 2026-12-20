@@ -60,6 +60,7 @@ import type { AiDisclosurePort } from "@open-workspace/server-core/ai-disclosure
 import type { FileAiDisclosureSummary } from "@open-workspace/core/ai-disclosure";
 import { agentCall } from "@open-workspace/server-core/agents";
 import { starterDefaults } from "./starters.ts";
+import { templateKeywords } from "./starters.zh-CN.ts";
 import { draftFormWithModel, suggestOptionsWithModel, suggestQuestionsWithModel, summarizeResponsesWithModel } from "./ai.ts";
 import { FormsPublicRateLimiter, generateLocalChallenge, hashClientIp, verifyChallengeToken } from "./challenge.ts";
 import type { FormsRepository, StoredForm, StoredFormResponse } from "./repository.ts";
@@ -295,6 +296,11 @@ export function createFormsService(options: FormsServiceOptions) {
   const challengeRateLimiter = new FormsPublicRateLimiter();
   const publicLookupRateLimiter = new FormsPublicRateLimiter();
   const publicMissRateLimiter = new FormsPublicRateLimiter();
+
+  async function visibleStarters(context: ExecutionContext) {
+    const hidden = new Set(await officeForms.hiddenFormStarters?.(context));
+    return formTemplates.filter(template => !hidden.has(template.id));
+  }
 
   async function coverableForm(workspace: string, fileId: string) {
     const form = await repository.getFormByFileId(workspace, fileId);
@@ -836,9 +842,23 @@ export function createFormsService(options: FormsServiceOptions) {
     },
     async listTemplates(context: ExecutionContext) {
       requireMemberOrAdminService(context, "list form templates");
-      const hidden = new Set(await officeForms.hiddenFormStarters?.(context));
-      return formTemplates.filter(template => !hidden.has(template.id))
-        .map(template => localizeStarter(template, context.localization?.uiLocale));
+      return (await visibleStarters(context)).map(template => localizeStarter(template, context.localization?.uiLocale));
+    },
+    async searchTemplates(context: ExecutionContext, { query, offset = 0, limit = 5 }: { query: string; offset?: number; limit?: number }) {
+      requireMemberOrAdminService(context, "search form templates");
+      const terms = query.trim().toLowerCase().split(/\s+/);
+      if (!terms[0]) throw new WorkspaceError("invalid_input", "Give a keyword to search template names or categories.");
+      const templates = [];
+      let matched = 0;
+      for (const template of await visibleStarters(context)) {
+        const { id, name, zhName, category, description, zhDescription } = template;
+        const keywords = Object.hasOwn(templateKeywords, id) ? templateKeywords[id as keyof typeof templateKeywords] : "";
+        const text = [id, name, zhName, category, description, zhDescription, keywords].join(" ").toLowerCase();
+        if (!terms.every(term => text.includes(term)) || matched++ < offset) continue;
+        if (templates.length === limit) return { templates, next: offset + limit };
+        templates.push({ id, name: context.localization?.uiLocale === "zh-CN" ? zhName : name, category, headerArtwork: template.theme.headerArtwork });
+      }
+      return { templates };
     },
 
     async formFields(context: ExecutionContext, input: { baseFileId: string; tableId?: string }) {
