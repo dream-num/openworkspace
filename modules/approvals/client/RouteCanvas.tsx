@@ -1,7 +1,8 @@
-import { Fragment, useRef, useState, type ReactNode } from "react";
+import { Fragment, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useT } from "@open-workspace/client-core/i18n";
+import { Button } from "@open-workspace/client-core/ui/Button";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
-import { ArrowDown, ArrowUp, Check, Copy, GitBranch, Plus, RotateCcw, Send, Trash2, Users } from "@open-workspace/client-core/ui/icons";
+import { ArrowDown, ArrowLeft, ArrowUp, Check, Copy, GitBranch, Play, Plus, Redo2, Send, Trash2, Undo2, Users } from "@open-workspace/client-core/ui/icons";
 import type { ApprovalChainNode, ApprovalFormField, ApprovalTargetSpec } from "@open-workspace/core/approvals";
 import type { DepartmentOption } from "./api";
 import "./workflow.css";
@@ -9,7 +10,9 @@ import "./workflow.css";
 type Path = ApprovalChainNode[];
 type Target = ApprovalTargetSpec["kind"];
 type Slot = { key: string; index: number };
+type Snapshot = { nodes: Path; current?: string; folded: string[]; detail: boolean };
 interface Props {
+  simulate?: () => void;
   defaultLast: boolean;
   nodes: Path;
   fields: ApprovalFormField[];
@@ -28,13 +31,14 @@ function duplicate(node: ApprovalChainNode): ApprovalChainNode {
   };
 }
 
-export function RouteCanvas({ defaultLast, nodes, fields, departments, label, change, create, edit }: Props) {
+export function RouteCanvas({ simulate, defaultLast, nodes, fields, departments, label, change, create, edit }: Props) {
   const t = useT();
   const [current, select] = useState<string | undefined>(() => defaultLast ? nodes.at(-1)?.id : (nodes.find(n => n.kind === "branch" || n.target.kind === "department_heads") ?? nodes[0])?.id);
   const [slot, insert] = useState<Slot>();
   const [term, search] = useState("");
-  const [history, remember] = useState<Path[]>([]);
-  const [redo, forward] = useState<Path[]>([]);
+  const [history, remember] = useState<Snapshot[]>([]);
+  const [redo, forward] = useState<Snapshot[]>([]);
+  const typing = useRef<Element | null>(null);
   const [detail, showDetail] = useState(defaultLast);
   const panel = useRef<HTMLElement>(null);
   const chart = useRef<HTMLDivElement>(null);
@@ -55,19 +59,38 @@ export function RouteCanvas({ defaultLast, nodes, fields, departments, label, ch
     insert(at);
     focus(panel.current);
   }
+  function snapshot(): Snapshot {
+    return { nodes, current, folded, detail: detail && !!current };
+  }
   function commit(next: Path) {
-    remember([...history.slice(-29), nodes]);
+    // Keep a continuous edit in one field together, including IME composition.
+    const field = document.activeElement;
+    const input = field && panel.current?.contains(field) && field.matches("input:not([type=checkbox]):not([type=radio]), textarea") ? field : null;
+    if (!input || input !== typing.current) remember([...history.slice(-29), snapshot()]);
+    typing.current = input;
     forward([]);
     change(next);
   }
-  function travel(stack: Path[], back: boolean) {
-    const next = stack.at(-1);
+  function travel(back: boolean) {
+    const next = (back ? history : redo).at(-1);
     if (!next) return;
-    remember(back ? history.slice(0, -1) : [...history, nodes]);
-    forward(back ? [...redo, nodes] : redo.slice(0, -1));
-    change(next);
+    typing.current = null;
+    remember(back ? history.slice(0, -1) : [...history, snapshot()]);
+    forward(back ? [...redo, snapshot()] : redo.slice(0, -1));
+    change(next.nodes);
     insert(undefined);
-    select(next[0]?.id);
+    select(next.current);
+    fold(next.folded);
+    showDetail(next.detail);
+  }
+  function shortcut(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.defaultPrevented || event.nativeEvent.isComposing || event.altKey || !(event.ctrlKey || event.metaKey)) return;
+    if (!(event.target instanceof HTMLElement) || !event.currentTarget.contains(event.target) ||
+        event.target.closest("input, textarea, select, [contenteditable], [role=combobox], [role=dialog]")) return;
+    const key = event.key.toLowerCase();
+    if (key !== "z" && !(key === "y" && event.ctrlKey && !event.shiftKey)) return;
+    event.preventDefault();
+    travel(key === "z" && !event.shiftKey);
   }
   function summary(node: ApprovalChainNode) {
     if (node.kind === "branch") return t("approvals.author.firstMatch");
@@ -82,6 +105,7 @@ export function RouteCanvas({ defaultLast, nodes, fields, departments, label, ch
   let inspector: ReactNode;
   function draw(path: Path, key: string, update: (next: Path) => void, depth: number): ReactNode {
     function move(from: number, to: number) {
+      if (from === to) return;
       const next = path.slice();
       next.splice(to, 0, ...next.splice(from, 1));
       update(next);
@@ -122,7 +146,7 @@ export function RouteCanvas({ defaultLast, nodes, fields, departments, label, ch
         const active = current === node.id;
         if (active) inspector = <>
           <div className="ap-step-head"><span className="ap-pill">{t("approvals.routing.count", { index: index + 1 })}</span>
-            <div className="ap-row">
+            <div className="ap-row ap-command">
               <IconButton icon={ArrowUp} disabled={!index} label={t("approvals.routing.up")} onClick={() => move(index, index - 1)}/>
               <IconButton icon={ArrowDown} disabled={index === path.length - 1} label={t("approvals.routing.down")} onClick={() => move(index, index + 1)}/>
               <IconButton icon={Copy} label={t("approvals.author.copy")} onClick={() => {
@@ -132,7 +156,9 @@ export function RouteCanvas({ defaultLast, nodes, fields, departments, label, ch
               }}/>
               <IconButton icon={Trash2} label={t("approvals.action.remove")} onClick={() => {
                 update(path.filter(item => item !== node));
-                select((path[index + 1] ?? path[index - 1])?.id);
+                const adjacent = path[index + 1] ?? path[index - 1];
+                select(adjacent?.id);
+                if (!adjacent) showDetail(false);
               }}/>
             </div>
           </div>
@@ -181,18 +207,28 @@ export function RouteCanvas({ defaultLast, nodes, fields, departments, label, ch
     </div>;
   }
   const path = draw(nodes, "root", commit, 0);
-  return <div className="ap-builder" data-detail={detail || undefined}>
+  const modifier = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl";
+  return <div className="ap-builder" data-detail={detail || undefined} onKeyDown={shortcut}>
+    <div role="group" aria-label={t("approvals.designer.nav.chain")} className="ap-command ap-route-tools">
+      <IconButton icon={Undo2} disabled={!history.length} label={t("approvals.author.undo")}
+        title={t("approvals.author.undo") + " (" + modifier + "+Z)"} aria-keyshortcuts="Control+Z Meta+Z" onClick={() => travel(true)}/>
+      <IconButton icon={Redo2} disabled={!redo.length} label={t("approvals.author.redo")}
+        title={t("approvals.author.redo") + " (" + modifier + "+Shift+Z)"} aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z Control+Y" onClick={() => travel(false)}/>
+      <span className="ap-tool-divider" aria-hidden/>
+      <Button icon={GitBranch} aria-label={t("approvals.designer.addBranch")} title={t("approvals.designer.addBranch")} onClick={() => {
+        const branch = create("branch");
+        commit([...nodes, branch]);
+        choose(branch.id);
+      }}><span>{t("approvals.designer.addBranch")}</span></Button>
+      {simulate && <Button icon={Play} variant="tonal" onClick={simulate}>{t("approvals.author.simulation")}</Button>}
+    </div>
     <div className="ap-map" ref={chart} tabIndex={-1}>
-      <div className="ap-row">
-        <IconButton icon={RotateCcw} disabled={!history.length} label={t("approvals.author.undo")} onClick={() => travel(history, true)}/>
-        <button type="button" disabled={!redo.length} onClick={() => travel(redo, false)}>{t("approvals.author.redo")}</button>
-      </div>
       <div className="ap-marker"><Send size={16}/>{t("approvals.author.start")}</div>
       {path}
       <div className="ap-marker"><Check size={16}/>{t("approvals.author.end")}</div>
     </div>
-    <aside className="ap-inspect" ref={panel} tabIndex={-1}>
-      <button type="button" className="ap-return" onClick={() => { showDetail(false); focus(chart.current); }}>{t("approvals.author.back")}</button>
+    <aside className="ap-inspect" ref={panel} tabIndex={-1} onBlur={() => { typing.current = null; }}>
+      <button type="button" className="ap-return" onClick={() => { showDetail(false); focus(chart.current); }}><ArrowLeft size={20}/>{t("approvals.author.back")}</button>
       {inspector ?? <p>{t("approvals.author.guide")}</p>}
     </aside>
   </div>;

@@ -6,8 +6,8 @@
   .ap-page > .ap-layout { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); }
   .ap-layout .ap-panel:not(.ap-inbox) { min-height: 0; overflow: auto; }
 }
-.ap-layout button, .ap-modal button { font: inherit; cursor: pointer; }
-.ap-nav button, .ap-panel button, .ap-modal button {
+.ap-layout button:where(:not(.ap-command button)), .ap-modal button { font: inherit; cursor: pointer; }
+.ap-nav button, .ap-panel button:where(:not(.ap-command button)), .ap-modal button {
   border: 0; background: transparent; border-radius: var(--ow-radius-pill);
   color: var(--ow-color-primary); padding: 8px 16px;
   transition: background-color var(--ow-motion-duration-short) var(--ow-motion-easing), box-shadow var(--ow-motion-duration-short) var(--ow-motion-easing);
@@ -16,7 +16,7 @@
   display: flex; align-items: center; gap: 12px; height: var(--ow-control-height-44);
   color: var(--ow-color-on-surface-variant); text-align: start; font-weight: var(--ow-font-weight-medium);
 }
-.ap-nav button:not(.ap-create):not(.ap-active):hover, .ap-panel button:not(.ap-primary):not(.ap-danger):hover, .ap-modal button:not(.ap-primary):not(.ap-danger):hover {
+.ap-nav button:not(.ap-create):not(.ap-active):hover, .ap-panel button:where(:not(.ap-command button)):not(.ap-primary):not(.ap-danger):hover, .ap-modal button:not(.ap-primary):not(.ap-danger):hover {
   background: var(--ow-color-state-hover);
 }
 .ap-nav .ap-create {
@@ -61,7 +61,7 @@
 .ap-secondary { border: 1px solid var(--ow-color-outline) !important; color: var(--ow-color-primary) !important; }
 .ap-danger { background: var(--ow-color-error) !important; color: var(--ow-color-on-primary) !important; font-weight: var(--ow-font-weight-medium); }
 .ap-btn-inline { display: inline-flex; align-items: center; gap: 6px; }
-.ap-panel button:disabled, .ap-modal button:disabled { opacity: 0.4; cursor: default; }
+.ap-panel button:where(:not(.ap-command button)):disabled, .ap-modal button:disabled { opacity: 0.4; cursor: default; }
 
 .ap-filter-toggle { display: none; }
 .ap-filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 18px; padding: 12px 14px; border-radius: var(--ow-radius-16); background: var(--ow-color-surface-tonal); }

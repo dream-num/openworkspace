@@ -27,7 +27,11 @@ Choose cover in a leave request, or open **Delegations** in the Approval Center.
 
 ### Designing an approval workflow
 
-For BP55 B.2–B.4 (**prepare**, **decide**, **review**), start from a quick template or an empty request. In Advanced setup, use a plus between two steps to insert a reviewer or a condition at that position. A branch runs the first matching path, then rejoins the main sequence. Use separate branch steps when both checks must run. Select a step to edit it. The phone view offers a return to the route. You can reorder within a path without dragging, duplicate a subtree, or undo an edit.
+For BP55 B.2–B.4 (**prepare**, **decide**, **review**), start from a quick template or an empty request. In Advanced setup, use a plus between two steps to insert a reviewer or a condition at that position. A branch runs the first matching path, then rejoins the main sequence. Use separate branch steps when both checks must run. Select a step to edit it. The phone view offers a return to the route. You can reorder within a path without dragging, duplicate a subtree, or undo an edit. The route toolbar keeps undo, redo, branch insertion and simulation together while inspecting steps. With focus on the route, use Ctrl/Cmd+Z to undo or Ctrl/Cmd+Shift+Z to redo. Text inputs keep native undo. Simulation shows resolved reviewers, skips, substitutions and copies without sending tasks.
+
+Supply `samples` to `approvals.template.plan` or `approvals.template.generate` to validate and simulate the returned proposal in a single read. The simulator enforces the same requester and department scope as a standalone simulation. The `planExample` in `approvals.template.describe` shows the payload.
+
+For assistant or program edits, use `addField` for new fields and `updateField` with an existing ID and type to change its label or required flag. Use complete department paths when names repeat. Ambiguous matches return questions and leave the original draft intact.
 
 Use the organization picker to search by department path or head, narrow to siblings, or choose multiple departments. A parent selection covers that department alone. Each selected department needs an active head and joint review needs distinct people. A department added later enters the picker on refresh. Existing reviewer rules retain their IDs.
 

@@ -5,6 +5,7 @@ import { PeoplePicker } from "@open-workspace/client-core/people/PeoplePicker";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Dialog } from "@open-workspace/client-core/ui/Dialog";
+import { Check, Play, Sparkles } from "@open-workspace/client-core/ui/icons";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { approvalFormFieldsOf, normalizeSpecialCases, type ApprovalConditionExpr, type ApprovalChainNode, type ApprovalDesignInput, type ApprovalDesignReview, type ApprovalDesign } from "@open-workspace/core/approvals";
 import { approvalsApi, type DepartmentOption, type OrgRoleOption } from "./api";
@@ -74,7 +75,9 @@ function Summary({ design, directory }: { design: ApprovalDesign; directory: Dir
     {route(design.chainSpec.nodes)}
     <details className="ap-review-rules">
       <summary>{t("approvals.author.details")}</summary>
-      <p>{fields.map(field => field.label).join(" · ")}</p>
+      <ul>{fields.map(field => <li key={field.id}>
+        {field.label}{field.required && <span className="ap-pill">{t("approvals.designer.required")}</span>}
+      </li>)}</ul>
       <p>{t("approvals.author.schedule", { reminder: rules.timeouts.remindAfterHours, escalation: rules.timeouts.escalateAfterHours })}</p>
       <p>{t(rules.awayDelegate.enabled ? "approvals.author.awayOn" : "approvals.author.awayOff")}</p>
       {design.departmentOverrides?.map(item => <div key={item.departmentId}>
@@ -131,10 +134,10 @@ export function DesignTools({ tool, input, slug, close, apply, publish, stored, 
     onOpenChange={open => { if (!open) close(); }}
     actions={<>
       <Button variant="text" onClick={close}>{t("approvals.action.cancel")}</Button>
-      {tool === "review" ? <Button variant="filled" disabled={busy || blocked} onClick={() => result && publish(result)}>{t("approvals.author.publish")}</Button>
-        : accept ? <Button variant="filled" onClick={() => apply(result.design)}>{t("approvals.author.apply")}</Button>
-        : <Button variant="filled" disabled={busy || (assistant ? !goal.trim() : blocked)} onClick={run}>
-          {t(simulate ? "approvals.author.run" : "approvals.author.generate")}
+      {tool === "review" ? <Button variant="filled" icon={Check} disabled={busy || blocked} onClick={() => result && publish(result)}>{t("approvals.author.publish")}</Button>
+        : accept ? <Button variant="filled" icon={Check} onClick={() => apply(result.design)}>{t("approvals.author.apply")}</Button>
+        : <Button variant="filled" icon={simulate ? Play : Sparkles} disabled={busy || (assistant ? !goal.trim() : blocked)} onClick={run}>
+          {t(assistant ? "approvals.author.generate" : tested ? "approvals.author.again" : "approvals.author.run")}
         </Button>}
     </>}>
     {busy && <LoadingBar placement="dialog" label={t("approvals.author.busy")}/>}
@@ -148,7 +151,7 @@ export function DesignTools({ tool, input, slug, close, apply, publish, stored, 
     </>}
     {error && <p role="alert" className="ap-error">{error}</p>}
     {result?.questions?.map((question, index) => <p key={index} className="ap-help">{question}</p>)}
-    {!!result?.issues.length && <section><strong>{t("approvals.author.needs")}</strong>
+    {!result?.questions?.length && !!result?.issues.length && <section><strong>{t("approvals.author.needs")}</strong>
       {result.issues.map((issue, i) => <p key={i} className={issue.severity === "error" ? "ap-error" : "ap-help"}>
         {issue.nodeId && <strong>{input.design.chainSpec.nodes.find(n => n.id === issue.nodeId)?.label ?? issue.nodeId} · </strong>}{issue.message}
       </p>)}
@@ -156,30 +159,44 @@ export function DesignTools({ tool, input, slug, close, apply, publish, stored, 
     {simulate && result && <>
       <p className="ap-help">{t("approvals.author.testHelp")}</p>
       <div className="ap-field">
+        <span>{t("approvals.author.as")}</span>
         {requesterId ? <div className="ap-row"><PersonChip id={requesterId}/>
-          <Button variant="text" onClick={() => { setRequester(undefined); setTested(false); }}>{t("approvals.author.me")}</Button></div>
-          : <PeoplePicker kinds={["person"]} label={t("approvals.author.as")} placeholder={t("approvals.author.me")}
+          <Button disabled={busy} variant="text" onClick={() => { setRequester(undefined); setTested(false); }}>{t("approvals.author.me")}</Button></div>
+          : <PeoplePicker disabled={busy} kinds={["person"]} label={t("approvals.author.as")} placeholder={t("approvals.author.me")}
             onPick={entry => { setRequester(entry.id); setTested(false); }}/>}
       </div>
-      {result.samples.length > 0 && <div className="ap-row">{result.samples.map((entry, i) => {
+      {result.samples.length > 0 && <div className="ap-samples"><small>{t("approvals.author.examples")}</small>{result.samples.map((entry, i) => {
         const [id, value] = Object.entries(entry)[0];
-        return <Button key={i} size="sm" variant="outlined" disabled={busy} onClick={() => sample({ ...values, ...entry })}>
+        return <Button key={i} size="sm" variant="outlined" active={values[id] === value} aria-pressed={values[id] === value} disabled={busy} onClick={() => sample({ ...values, ...entry })}>
           {approvalFormFieldsOf(input.design.formSchema).find(f => f.id === id)?.label ?? id} · {String(value)}
         </Button>;
       })}</div>}
       <FormFieldsInput schema={input.design.formSchema} templateSlug={slug} values={values} onChange={sample}
         fieldErrors={preview?.fieldErrors} submitted={!!preview} disabled={busy}/>
-      {preview && <section aria-live="polite" ref={el => { if (el) el.scrollIntoView({ block: "nearest" }); }}>
-        <strong>{t("approvals.author.route")}</strong>
+      {preview && <section className="ap-simulation" aria-live="polite" ref={el => { if (el) el.scrollIntoView({ block: "nearest" }); }}>
+        <strong>{t(preview.blockingErrors.length ? "approvals.author.needs" : "approvals.author.route")}</strong>
+        {preview.appliedOverrideDepartmentId && <small>{t("approvals.author.overrideApplied", {
+          name: directory.departments.find(d => d.id === preview.appliedOverrideDepartmentId)?.displayPath ?? t("workspace.departments.unavailable"),
+        })}</small>}
         {preview.blockingErrors.map((text, i) => <p key={i} className="ap-error">{text}</p>)}
         {preview.warnings.map((text, i) => <p key={i} className="ap-help">{text}</p>)}
         <ol className="ap-route-summary">{preview.steps.map((step, i) => <li key={i}>
-          <strong>{step.label}</strong>
+          <div className="ap-row">
+            <span className="ap-pill">{t("approvals.routing.count", { index: i + 1 })}</span>
+            <strong>{step.label}</strong>
+            <small>{t(step.skippedReason ? "approvals.stepStatus.skipped" : `approvals.mode.${step.mode}`)}</small>
+          </div>
+          {step.skippedReason && <small>{step.skippedReason}</small>}
+          {step.autoPassCandidate && <small>{t("approvals.preview.autoPassHint")}</small>}
           <div className="ap-row">{step.approvers.map(person => <span key={person.userId}>
             <PersonChip id={person.userId} name={person.name}/>{person.delegatedFromName && <small>← {person.delegatedFromName}</small>}
           </span>)}</div>
           {step.notes?.map((note, n) => <small key={n}>{note}</small>)}
         </li>)}</ol>
+        {!!preview.copyTo.length && <div className="ap-row">
+          <strong>{t("approvals.preview.copyToList")}</strong>
+          {preview.copyTo.map(person => <PersonChip key={person.userId} id={person.userId} name={person.name}/>)}
+        </div>}
       </section>}
     </>}
     {!simulate && result && !result.questions?.length && <>

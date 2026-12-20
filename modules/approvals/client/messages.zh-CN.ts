@@ -1,4 +1,7 @@
 export default {
+  "approvals.author.again": "重新模拟",
+  "approvals.author.examples": "试用条件值",
+  "approvals.author.overrideApplied": "已应用部门例外规则（{name}）",
   "approvals.author.overrideHelp": "选择部门后复制当前流程，之后可单独编辑。申请人所在部门的规则优先于上级部门规则。",
   "approvals.author.addOverride": "添加部门专属流程",
   "approvals.author.removeOverride": "移除部门例外规则",
@@ -64,7 +67,7 @@ export default {
   "approvals.author.notice": "组织配置的模型将收到需求、模板名称、字段名称和审批规则。建议经你确认后才会写入草稿。",
   "approvals.author.generate": "生成建议",
   "approvals.author.apply": "应用到草稿",
-  "approvals.author.simulation": "模拟实际审批人",
+  "approvals.author.simulation": "模拟执行",
   "approvals.author.review": "审阅变更",
   "approvals.author.publish": "确认发布",
   "approvals.author.version": "当前版本 v{version, number}。本次修改仅对新申请生效。",

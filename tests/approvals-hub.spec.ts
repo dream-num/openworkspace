@@ -568,8 +568,36 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     await page.setViewportSize({ width: 375, height: 812 });
     await designer.getByRole("button", { name: "表单字段", exact: true }).click();
     await captureApproval(page, "approval-blank-phone", designer);
-    await designer.getByRole("button", { name: "添加条件分支" }).click();
+    const tools = designer.locator(".ap-route-tools");
+    const undo = tools.getByRole("button", { name: "撤销" });
+    const redo = tools.getByRole("button", { name: "重做" });
+    await expect(undo).toBeDisabled();
+    await expect(redo).toBeDisabled();
+    await tools.getByRole("button", { name: "添加条件分支" }).click();
     await expect(designer.getByLabel("判断字段")).toHaveValue("title");
+    await expect(undo).toBeVisible();
+    await undo.click();
+    await expect(designer.locator(".ap-node")).toHaveCount(1);
+    await redo.click();
+    await expect(designer.getByLabel("判断字段")).toHaveValue("title");
+    const label = designer.locator(".ap-inspect .ap-branch input").first();
+    const initialBranchLabel = await label.inputValue();
+    await label.selectText();
+    await label.pressSequentially("ABC");
+    await undo.click();
+    await expect(label).toHaveValue(initialBranchLabel);
+    await tools.getByRole("button", { name: "添加条件分支" }).press("Control+Shift+z");
+    await expect(label).toHaveValue("ABC");
+    await tools.getByRole("button", { name: "添加条件分支" }).press("Meta+z");
+    await expect(label).toHaveValue(initialBranchLabel);
+    await label.fill("替代分支");
+    await expect(redo).toBeDisabled();
+    await tools.getByRole("button", { name: "模拟执行" }).click();
+    const simulation = page.locator(".ap-author-dialog");
+    await expect(simulation.locator(".ap-error").first()).toBeVisible();
+    await expect(simulation.getByRole("button", { name: "开始模拟" })).toBeDisabled();
+    await page.keyboard.press("Escape");
+    await expect(label).toHaveValue("替代分支");
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.getByRole("button", { name: "取消", exact: true }).click();
     await page.goto(`${server.origin}/#/flows/approvals/templates?starter=expense-claim`);
@@ -627,9 +655,25 @@ test("An assistant proposal stays local until the author reviews and confirms pu
     await fetch(`http://127.0.0.1:${stub.port}/stub/script`, {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ model: "gpt-4.1", responses: [
+        { text: JSON.stringify({
+          name: "Leave", questions: [], fields: [{ id: "days", type: "number", label: "Days", required: true }],
+          nodes: [{ id: "manager", label: "Manager", kind: "step", mode: "all", target: { kind: "manager", level: 1 } }],
+          settings: { awayDelegate: true, showUpcomingProgress: null, remindAfterHours: null, escalateAfterHours: null },
+        }) },
+        { text: JSON.stringify({ questions: [], edits: [{ action: "insert", node: {
+          id: "wrong", label: "Substituted reviewer", kind: "step", mode: "all", target: { kind: "users", userIds: ["someone-else"] },
+        } }] }) },
         { text: JSON.stringify({ questions: ["Which level?"], edits: [] }) },
         { text: JSON.stringify({ questions: [], edits }) },
       ] }),
+    });
+    const created = await call("approvals.template.generate", { goal: "Create a leave workflow with required days and a manager review." });
+    expect(created).toMatchObject({
+      issues: [], design: {
+        name: "Leave", formSchema: { fields: [{ id: "days", required: true }] },
+        chainSpec: { nodes: [{ target: { kind: "manager", level: 1 } }] },
+        specialCases: { awayDelegate: { enabled: true } },
+      },
     });
     await page.goto(`${server.origin}/#/approvals/templates`);
     await page.getByRole("button", { name: "New template", exact: true }).click();
@@ -637,6 +681,10 @@ test("An assistant proposal stays local until the author reviews and confirms pu
     await designer.getByRole("button", { name: "Draft with assistant" }).click();
     const dialog = page.locator(".ap-author-dialog");
     const goal = dialog.getByLabel("Describe what to add or change");
+    await goal.fill("Add a review by Jordan Doe.");
+    await dialog.getByText("Suggest changes").click();
+    await expect(dialog.getByRole("alert")).toContainText("could not be verified");
+    await expect(dialog.getByText("Apply to draft")).toHaveCount(0);
     await goal.fill("Add a management review to policy release.");
     await dialog.getByText("Suggest changes").click();
     await expect(dialog.getByText("Which level?")).toBeVisible();

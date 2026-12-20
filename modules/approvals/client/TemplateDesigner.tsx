@@ -3,13 +3,14 @@ import { DesignTools, type Tool } from "./DesignTools";
 import { RouteCanvas } from "./RouteCanvas";
 import { PeoplePicker } from "@open-workspace/client-core/people/PeoplePicker";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
+import { Button } from "@open-workspace/client-core/ui/Button";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
 import { displayMoney } from "@open-workspace/client-core/localization";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
-import { ArrowUp, ArrowDown, Archive, Check, FlaskConical, GitBranch, Sparkles, Layers, Plus, RefreshCw, Trash2 } from "@open-workspace/client-core/ui/icons";
+import { ArrowUp, ArrowDown, Archive, Check, Play, GitBranch, Sparkles, Layers, Plus, RefreshCw, Trash2 } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import {
   approvalFormFieldsOf,
@@ -603,12 +604,6 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
     };
   }
 
-  function addBranchNode() {
-    const node = makeNode("branch");
-    setSelectNew(value => value + 1);
-    setDraft(prev => ({ ...prev, nodes: [...prev.nodes, node] }));
-  }
-
   const routeFields = approvalFormFieldsOf(starterSchema(draft.slug, draft.formSchema, locale));
   const audience = draft.submitterAudience;
   const members = audience.kind === "groups" ? groups : audience.kind === "roles" ? roles : departments;
@@ -912,10 +907,10 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
               setAdvanced(true);
             }}/>}
           <div className="ap-mode-bar">
-            <button type="button" className="ap-btn-inline" onClick={() => setTool("assistant")}>
-              <Sparkles size={18}/>{t("approvals.author.assistant")}
-            </button>
-            {beforePlan && <button type="button" onClick={() => { setDraft(beforePlan); setBeforePlan(undefined); }}>
+            <div className="ap-command"><Button icon={Sparkles} variant="tonal" onClick={() => setTool("assistant")}>
+              {t("approvals.author.assistant")}
+            </Button></div>
+            {beforePlan && <button type="button" onClick={() => { setDraft(beforePlan); setBeforePlan(undefined); setSelectNew(0); }}>
               {t("approvals.author.undoPlan")}
             </button>}
             <strong>{t(advanced ? "approvals.setup.advanced" : "approvals.setup.simple")}</strong>
@@ -1331,14 +1326,8 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
           <div className="ap-designer-section" data-section="chain" tabIndex={-1}>
             <div className="ap-row" style={{ justifyContent: "space-between" }}>
               <h3 style={{ margin: 0 }}>{t(advanced ? "approvals.designer.chainHeading" : "approvals.designer.nav.chain")}</h3>
-              <button type="button" className="ap-btn-inline" onClick={() => setTool("simulation")}>
-                <FlaskConical size={18}/>{t("approvals.author.simulation")}
-              </button>
-              {advanced && <div className="ap-row">
-                <button type="button" className="ap-secondary ap-btn-inline" onClick={addBranchNode}>
-                  <Plus size={16} />
-                  {t("approvals.designer.addBranch")}
-                </button>
+              {!advanced && <div className="ap-command">
+                <Button icon={Play} variant="tonal" onClick={() => setTool("simulation")}>{t("approvals.author.simulation")}</Button>
               </div>}
             </div>
             <label className="ap-check"><input type="checkbox" checked={!!draft.chain.showUpcomingProgress}
@@ -1356,7 +1345,7 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
                 <option value="department_heads">{t("approvals.target.department_heads")}</option>
               </SelectControl>
             </label>}
-            {advanced ? <RouteCanvas key={draftSource + selectNew} defaultLast={selectNew > 0}
+            {advanced ? <RouteCanvas simulate={() => setTool("simulation")} key={draftSource + selectNew} defaultLast={selectNew > 0}
               nodes={draft.nodes} fields={routeFields} departments={departments}
               label={node => node.label ? starterText(draft.slug, "node." + node.id, node.label, locale) : t("approvals.designer.branchTitle")}
               change={nodes => setDraft(prev => ({ ...prev, nodes }))} create={makeNode}
@@ -1571,24 +1560,23 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
           )}
 
           </>}
-          <div className="ap-row ap-designer-actions">
+          <div className="ap-row ap-designer-actions ap-command">
             {error && <p role="alert" className="ap-error">{error}</p>}
             {notice && <p role="status" className="ap-notice">{notice}</p>}
-            <button type="button" className="ap-primary ap-btn-inline" disabled={busy || !draft.name.trim() || needsApprovers} onClick={() => setTool("review")}>
-              <Check size={16} />
-              {t("approvals.action.savePublish")}
-            </button>
-            <button type="button" className="ap-secondary" disabled={busy || !draft.name.trim() || needsApprovers} onClick={() => saveTemplate(false)}>
-              {t("approvals.action.saveDraft")}
-            </button>
             {changed && <small className={draftError ? "ap-error" : "ap-muted"}>{t(draftError ? "approvals.chooser.failed" : restored ? "approvals.chooser.restored" : "approvals.chooser.saved")}</small>}
-            <button type="button" disabled={busy} onClick={() => {
+            <Button disabled={busy} onClick={() => {
               if (draftError && !window.confirm(t("approvals.chooser.lost"))) return;
               if (!changed) writeDraft(resumeKey);
               setEditing(false);
             }}>
               {t("approvals.action.cancel")}
-            </button>
+            </Button>
+            <Button variant="outlined" disabled={busy || !draft.name.trim() || needsApprovers} onClick={() => saveTemplate(false)}>
+              {t("approvals.action.saveDraft")}
+            </Button>
+            <Button variant="filled" icon={Check} disabled={busy || !draft.name.trim() || needsApprovers} onClick={() => setTool("review")}>
+              {t("approvals.action.savePublish")}
+            </Button>
           </div>
         </DesignerWorkspace>
       ) : (
