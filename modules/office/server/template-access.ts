@@ -1,5 +1,5 @@
 import type { ExecutionContext } from "@open-workspace/core/context";
-import type { LibraryManagement, LibraryType, OrgTemplateSummary } from "@open-workspace/core/document-management";
+import { STARTER_KINDS, type LibraryManagement, type LibraryType, type OrgTemplateSummary, type StarterGallery, type StarterKind } from "@open-workspace/core/document-management";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { isUnrestrictedOrgAdmin, originalWorkspaceRole, type AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import type { Identity } from "@open-workspace/server-core/identity";
@@ -23,6 +23,18 @@ export function templateConflict(): never {
 
 export function missingTemplate(): never {
   throw new WorkspaceError("not_found", "No such template is available.");
+}
+
+/** Explicit removals and retired categories use the same membership snapshot on all surfaces. */
+export async function starterLibraries(services: LibraryServices, context: ExecutionContext, kind?: StarterKind) {
+  const rows = await services.repository.hiddenStarters(context.workspace);
+  const access = await libraryAccess(services, context, false, rows.some(row => row.scope === "department"));
+  const libraries = new Map<StarterKind, StarterGallery>();
+  for (const editor of kind ? [kind] : STARTER_KINDS) {
+    const removed = rows.filter(row => row.kind === editor && access.receives(row));
+    libraries.set(editor, access.gallery(editor, new Set(removed.map(row => row.id))));
+  }
+  return libraries;
 }
 
 /** A request's audience is derived from current membership. Management grants never widen the member gallery. */
@@ -115,6 +127,29 @@ export async function libraryAccess(services: LibraryServices, context: Executio
     if (type.scope !== "department") return true;
     return !!type.departmentId && names.has(type.departmentId) && memberOf.has(type.departmentId);
   }
+  // Resolve audience before returning names, counts or links. A more specific category wins;
+  // removing a starter at any applicable scope always wins over assigning it to a category.
+  function gallery(kind: StarterKind, removed: Set<string>): StarterGallery {
+    const categories: StarterGallery["categories"] = [];
+    const priority = { department: 0, organization: 1, deployment: 2 };
+    const eligible = stored.filter(type => member && type.kind === kind && type.starterIds?.length && receives(type))
+      .sort((a, b) => priority[a.scope] - priority[b.scope] || a.position - b.position || a.id.localeCompare(b.id));
+    const assigned = new Set<string>();
+    for (const type of eligible) {
+      const starterIds: string[] = [];
+      for (const id of type.starterIds ?? []) {
+        if (removed.has(id) || assigned.has(id)) continue;
+        assigned.add(id);
+        if (type.archived) removed.add(id);
+        else starterIds.push(id);
+      }
+      if (starterIds.length) categories.push({
+        id: type.id, name: type.name, scope: type.scope, starterIds,
+        ...(type.departmentId ? { departmentName: names.get(type.departmentId) } : {}),
+      });
+    }
+    return { hidden: [...removed], categories };
+  }
   function settings(): LibraryManagement {
     return {
       deployment, organization,
@@ -125,5 +160,5 @@ export async function libraryAccess(services: LibraryServices, context: Executio
   function position(entry: OrgTemplateEntry) {
     return typeOf(entry)?.position ?? Number.MAX_SAFE_INTEGER;
   }
-  return { manages, receives, writable, visible, find, settings, summary, position };
+  return { manages, receives, writable, visible, find, settings, summary, position, gallery };
 }

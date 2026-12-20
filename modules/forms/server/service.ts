@@ -834,9 +834,11 @@ export function createFormsService(options: FormsServiceOptions) {
       requireMemberOrAdminService(context, "read Forms governance policy");
       return effectivePolicy(context.workspace, context.actor.id);
     },
-    listTemplates(context?: ExecutionContext) {
-      if (context) requireMemberOrAdminService(context, "list form templates");
-      return formTemplates.map((template) => localizeStarter(template, context?.localization?.uiLocale));
+    async listTemplates(context: ExecutionContext) {
+      requireMemberOrAdminService(context, "list form templates");
+      const hidden = new Set(await officeForms.hiddenFormStarters?.(context));
+      return formTemplates.filter(template => !hidden.has(template.id))
+        .map(template => localizeStarter(template, context.localization?.uiLocale));
     },
 
     async formFields(context: ExecutionContext, input: { baseFileId: string; tableId?: string }) {

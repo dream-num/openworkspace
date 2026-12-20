@@ -4,12 +4,12 @@ import { getSlidesEmptySnapshot, type ISlideData } from "@univerjs-pro/slides";
 import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import {
-  isOrgTemplateKind, officeTemplateEvents, ORG_TEMPLATE_KINDS, TEMPLATE_SCOPES,
-  type HiddenStarter, type OrgTemplateKind, type OrgTemplateStatus, type OrgTemplateSummary,
+  isOrgTemplateKind, officeTemplateEvents, ORG_TEMPLATE_KINDS, STARTER_KINDS, TEMPLATE_SCOPES,
+  type HiddenStarter, type StarterKind, type OrgTemplateKind, type OrgTemplateStatus, type OrgTemplateSummary,
 } from "@open-workspace/core/document-management";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { fileEntrySchema } from "@open-workspace/core/files";
-import { libraryAccess, missingTemplate, templateConflict, type LibraryServices } from "./template-access.ts";
+import { libraryAccess, missingTemplate, starterLibraries, templateConflict, type LibraryServices } from "./template-access.ts";
 import { bindTemplateImages, requireSelfContained, templateUpload } from "./template-upload.ts";
 import type { CoverStore } from "./covers/store.ts";
 import type { templateCovers } from "./covers/templates.ts";
@@ -341,6 +341,31 @@ export function orgTemplateCapabilities(options: LibraryServices & {
     ...typeCapabilities(options),
     {
       definition: {
+        ...base, id: "office.template.builtin.gallery", kind: "query", effect: "none", idempotent: true,
+        channels: [...memberChannels], requires: { scopes: ["read"] }, acts: [{ act: "read", resource: "office.template" }],
+        description: "Lists hidden starters and the caller's category assignments for one product. Other starters keep their defaults.",
+        input: {
+          type: "object", required: ["kind"], additionalProperties: false,
+          properties: { kind: { enum: [...STARTER_KINDS], description: "Target editor." } },
+        },
+        output: {
+          type: "object", required: ["hidden", "categories"], properties: {
+            hidden: { type: "array", items: { type: "string" } },
+            categories: { type: "array", items: {
+              type: "object", required: ["id", "name", "scope", "starterIds"], properties: {
+                id: { type: "string" }, name: { type: "string" }, scope: { enum: [...TEMPLATE_SCOPES] },
+                departmentName: { type: "string" }, starterIds: { type: "array", items: { type: "string" } },
+              },
+            } },
+          },
+        },
+      },
+      async run({ kind }: { kind: StarterKind }, context: ExecutionContext) {
+        return (await starterLibraries(options, context, kind)).get(kind)!;
+      },
+    } as Capability,
+    {
+      definition: {
         ...base, id: "office.template.org.cover", kind: "query", effect: "none", idempotent: true,
         channels: [...memberChannels], requires: { scopes: ["read"] }, acts: [{ act: "read", resource: "office.template", target: "id" }],
         description: "Returns one permitted template's rendered first page, or the status while the cover worker prepares it.",
@@ -376,26 +401,24 @@ export function orgTemplateCapabilities(options: LibraryServices & {
         input: {
           type: "object", additionalProperties: false, properties: {
             managedOnly: { type: "boolean", description: "Return only removals the caller can administer, including their audience." },
-            kind: { enum: [...ORG_TEMPLATE_KINDS], description: "Filter by editor." },
+            kind: { enum: [...STARTER_KINDS], description: "Filter by editor." },
           },
         },
         output: { type: "array", items: {
           type: "object", required: ["id", "kind"], properties: {
-            id: { type: "string" }, kind: { enum: [...ORG_TEMPLATE_KINDS] },
+            id: { type: "string" }, kind: { enum: [...STARTER_KINDS] },
             scope: { enum: [...TEMPLATE_SCOPES] }, departmentId: { type: "string" },
           },
         } },
       },
-      async run(input: { managedOnly?: boolean; kind?: OrgTemplateKind }, context: ExecutionContext) {
-        const entries = (await repository.hiddenStarters(context.workspace)).filter(row => !input.kind || row.kind === input.kind);
-        if (!entries.length) return [];
-        const access = await libraryAccess(options, context, !!input.managedOnly, true);
-        if (input.managedOnly) return entries.filter(access.manages);
-        const unique = new Map<string, Pick<HiddenStarter, "id" | "kind">>();
-        for (const row of entries) {
-          if (access.receives(row)) unique.set(`${row.kind}:${row.id}`, { id: row.id, kind: row.kind });
+      async run(input: { managedOnly?: boolean; kind?: StarterKind }, context: ExecutionContext) {
+        if (input.managedOnly) {
+          const access = await libraryAccess(options, context, true);
+          return (await repository.hiddenStarters(context.workspace))
+            .filter(row => (!input.kind || row.kind === input.kind) && access.manages(row));
         }
-        return [...unique.values()];
+        const libraries = await starterLibraries(options, context, input.kind);
+        return [...libraries].flatMap(([kind, data]) => data.hidden.map(id => ({ kind, id })));
       },
     } as Capability,
     {
@@ -406,7 +429,7 @@ export function orgTemplateCapabilities(options: LibraryServices & {
           type: "object", required: ["id", "kind", "scope", "hidden"], additionalProperties: false,
           properties: {
             id: { type: "string", minLength: 1, maxLength: 128, pattern: "^[A-Za-z0-9._-]+$", description: "Built-in template id." },
-            kind: { enum: [...ORG_TEMPLATE_KINDS], description: "Target editor." },
+            kind: { enum: [...STARTER_KINDS], description: "Target editor." },
             scope: { enum: [...TEMPLATE_SCOPES], description: "Audience affected by this change." },
             departmentId: { type: "string", minLength: 1, description: "Required only for a department." },
             hidden: { type: "boolean", description: "True removes the gallery entry. False restores it in this scope." },

@@ -48,6 +48,7 @@ import {
 import { coverClient } from "../covers/client.ts";
 import { createCoverStore } from "../covers/store.ts";
 import { templateCovers } from "../covers/templates.ts";
+import { starterLibraries } from "../template-access.ts";
 import { orgTemplateCapabilities, templateSettings } from "../templates.ts";
 import settingsZhCN from "../settings.zh-CN.ts";
 import featuresZhCN from "../features.zh-CN.ts";
@@ -352,10 +353,19 @@ export const office: ServerModule = {
     const collaboration = main && reviews ? reviews.routed(main) : main;
     const getBaseRecordLocks = () =>
       mergeBaseRecordLocks(() => services.find(BASE_RECORD_LOCKS), () => services.find(APPROVAL_BASE_RECORD_LOCKS));
-    services.provide(OFFICE_FORMS_PORT, createOfficeFormsPort({ documents, collaboration, events, license, baseRecordLocks: getBaseRecordLocks }));
     const { fileOf, onUnit } = unitSessions({ documents, collaboration, license, onDirectEdit: recordDirectSecretaryEdit });
     // A document's own locale and the context of its exports (G6), where the database keeps them.
     const repository = services.find(OFFICE_REPOSITORY);
+    const library = repository && {
+      repository, memberships: () => services.find(MEMBERSHIPS),
+      identity: () => services.find(IDENTITY), privileges: () => services.find(ADMIN_PRIVILEGES),
+    };
+    services.provide(OFFICE_FORMS_PORT, {
+      ...createOfficeFormsPort({ documents, collaboration, events, license, baseRecordLocks: getBaseRecordLocks }),
+      async hiddenFormStarters(context) {
+        return library ? (await starterLibraries(library, context, "form")).get("form")!.hidden : [];
+      },
+    });
     const locales = repository && documentLocales({ repository, documents, snapshots: collaboration ?? documents, localization: services.find(LOCALIZATION), events });
     /** Tells the workspace that a tool changed a document, once the change is kept. */
     const changed = async (context: ExecutionContext, capability: string, file: WorkspaceFile, revision: number | undefined) => {
@@ -865,10 +875,9 @@ export const office: ServerModule = {
     const coverSweep = covers && config.roles.includes("worker")
       ? setInterval(() => { void coverStore.sweepStale().catch(() => undefined); }, 60 * 60_000) : undefined;
     coverSweep?.unref();
-    const templates = repository ? orgTemplateCapabilities({
-      repository, documents, collaboration, license, events, configuration, blobs, covers, coverStore,
+    const templates = library ? orgTemplateCapabilities({
+      ...library, documents, collaboration, license, events, configuration, blobs, covers, coverStore,
       sites, labels: services.find(FILE_LABELS),
-      memberships: () => services.find(MEMBERSHIPS), identity: () => services.find(IDENTITY), privileges: () => services.find(ADMIN_PRIVILEGES),
     }) : [];
     const snapshots = versionSnapshotTools({ documents, collaboration: main, blobs, configuration, driveApprovals: () => services.find(DRIVE_APPROVALS_PORT) });
     // Periodic staleness sweep (default 7d re-sync/remind, 30d discard) across all workspaces with active worktrees.

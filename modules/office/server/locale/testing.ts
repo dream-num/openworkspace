@@ -145,12 +145,12 @@ export function officeRepositoryContract(name: string, make: () => OfficeReposit
   test(`${name}: deployment templates are opt-in, versioned and independent of department templates`, async () => {
     const store = await make();
     const common = { workspace: "default", kind: "doc", position: 1, archived: false, version: 1 } as const;
-    const publicType = { ...common, id: "t1", name: "Briefs", scope: "deployment" } as const;
+    const publicType = { ...common, id: "t1", name: "Briefs", scope: "deployment" as const, starterIds: ["finance", "progress"] };
     const privateType = { ...common, id: "t2", name: "Briefs", scope: "department", departmentId: "sales" } as const;
     await store.createTemplateType(publicType);
     await store.createTemplateType(privateType);
     assert.deepEqual(await store.templateTypes("other"), [publicType]);
-    const renamed = { ...publicType, version: 2, name: "Memos", position: 3 };
+    const renamed = { ...publicType, version: 2, name: "Memos", position: 3, starterIds: ["decision"] };
     assert.equal(await store.updateTemplateType(renamed, 1), true);
     assert.equal(await store.updateTemplateType({ ...renamed, archived: true }, 1), false);
     assert.deepEqual(await store.templateTypes("other"), [renamed]);
