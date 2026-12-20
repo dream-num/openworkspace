@@ -1,4 +1,5 @@
 import { useRef, useState, type ReactNode } from "react";
+import { reviewPath } from "./review-content";
 import ReviewFiles, { ReviewDeck } from "./ReviewFiles";
 import { FileFacts } from "@open-workspace/client-core/FileDetails";
 import { useT } from "@open-workspace/client-core/i18n";
@@ -26,8 +27,9 @@ export default function FileReviewDialog({ files, mark, ownerLabel, initialRevie
   const [revision, setRevision] = useState(0);
   const [attachmentId, setAttachmentId] = useState<string>();
   const [expanded, setExpanded] = useState<string>();
-  const [materials, setMaterials] = useState<string[]>([]);
-  const previewFiles = [file, ...materials.flatMap(id => {
+  const [materials, setMaterials] = useState<{ ids: string[]; versions?: Record<string, number> }>();
+  const version = materials?.versions?.[file.id];
+  const previewFiles = [file, ...(materials?.ids ?? []).flatMap(id => {
     const item = files.find(candidate => candidate.id === id);
     return item && item.id !== file.id && !item.protected && !item.trashedAt && !item.source ? [item] : [];
   })];
@@ -37,8 +39,7 @@ export default function FileReviewDialog({ files, mark, ownerLabel, initialRevie
     setAttachmentId(item.id !== file.id ? item.id : undefined);
     info.current?.scrollTo({ top: 0 });
   }
-  function showPreview(item: WorkspaceFile, attachments: WorkspaceFile[]) {
-    setMaterials(attachments.map(entry => entry.id));
+  function showPreview(item: WorkspaceFile) {
     if (window.matchMedia("(max-width: 820px)").matches) {
       setExpanded(item.id);
       return;
@@ -50,7 +51,7 @@ export default function FileReviewDialog({ files, mark, ownerLabel, initialRevie
     <header className="dr-review-head">
       {mark}
       <h2 id="dr-review-title" title={file.name}><UserText>{file.name}</UserText></h2>
-      {review && !file.protected && <IconButton className="dr-review-open" icon={ExternalLink} label={t("drive.openInNewTab")} href={filePath(file)} target="_blank" rel="noopener noreferrer"/>}
+      {review && materials && !file.protected && (!version || ["sheet", "doc", "slide"].includes(file.kind)) && <IconButton className="dr-review-open" icon={ExternalLink} label={t("drive.openInNewTab")} href={version ? reviewPath(file, version) : filePath(file)} target="_blank" rel="noopener noreferrer"/>}
       <IconButton icon={X} label={t("workspace.close")} onClick={onClose}/>
     </header>
     <div className="dr-review-switch">
@@ -62,7 +63,7 @@ export default function FileReviewDialog({ files, mark, ownerLabel, initialRevie
         {file.protected ? (
           <div className="dr-review-protected"><Lock size={20}/>{t("drive.protected")}</div>
         ) : (
-          <ReviewDeck files={previewFiles} current={preview} mainId={file.id} revision={revision} onSelect={select}
+          !expanded && materials && <ReviewDeck versions={materials.versions} files={previewFiles} current={preview} mainId={file.id} revision={revision} onSelect={select}
             onExpand={() => setExpanded(preview.id)}/>
         )}
         {preview !== file && <button type="button" className="text-button dr-review-back" onClick={() => select(file)}>
@@ -79,6 +80,6 @@ export default function FileReviewDialog({ files, mark, ownerLabel, initialRevie
           onVersionConflict={() => { setAttachmentId(undefined); setExpanded(undefined); setRevision(value => value + 1); }}/>
       </div>
     </div>
-    {expanded && <ReviewFiles files={previewFiles} initialId={expanded} mainId={file.id} onClose={() => setExpanded(undefined)}/>}
+    {expanded && <ReviewFiles versions={materials?.versions} files={previewFiles} initialId={expanded} mainId={file.id} onClose={() => setExpanded(undefined)}/>}
   </Modal>;
 }

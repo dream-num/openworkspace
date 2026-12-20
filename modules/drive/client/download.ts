@@ -2,11 +2,12 @@ import { portableSnapshot } from "@open-workspace/core/files";
 import { can, type WorkspaceFile } from "@open-workspace/client-core/model";
 import { download } from "@open-workspace/client-core/shell";
 import { readContent } from "@open-workspace/client-core/storage";
+import { reviewContent } from "./review-content";
 
 /** Keep downloads from Drive and approval attachments in the same portable format. */
-export async function downloadEntry(file: WorkspaceFile) {
+export async function downloadEntry(file: WorkspaceFile, version?: number) {
   if (!can(file, "canDownload")) return;
-  const content = await readContent(file.id);
+  const content = version ? await reviewContent(file, version) : await readContent(file.id);
   if (content instanceof Blob) return { name: file.importName ?? file.name, blob: content };
   if (content === undefined) return;
   return {
@@ -15,11 +16,11 @@ export async function downloadEntry(file: WorkspaceFile) {
   };
 }
 
-export async function downloadArchive(files: WorkspaceFile[]) {
+export async function downloadArchive(files: WorkspaceFile[], versions?: Record<string, number>) {
   const { zipSync } = await import("fflate");
   const entries: Record<string, Uint8Array> = Object.create(null);
   for (const [index, file] of files.entries()) {
-    const entry = !file.protected && !file.trashedAt && !file.source && await downloadEntry(file);
+    const entry = !file.protected && !file.trashedAt && !file.source && await downloadEntry(file, versions?.[file.id]);
     if (!entry) throw new Error("Attachment unavailable");
     // Flat, unique paths even if several attachments share a name or contain separators.
     const name = entry.name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, "_");

@@ -69,8 +69,9 @@ export interface FileApprovalsPanelProps {
   onVersionConflict?: () => void;
   catalog?: WorkspaceFile[];
   previewFileId?: string;
+  focusApprovalId?: string;
   onPreview?: (file: WorkspaceFile, files: WorkspaceFile[]) => void;
-  onMaterials?: (ids: string[]) => void;
+  onMaterials?: (materials: { ids: string[]; versions?: Record<string, number> }) => void;
   file: WorkspaceFile;
   canEdit: boolean;
   guest: boolean;
@@ -80,7 +81,7 @@ export interface FileApprovalsPanelProps {
   onChanged: () => void;
 }
 
-export function FileApprovalsPanel({ file, catalog, previewFileId, onMaterials, onPreview, onVersionConflict, canEdit, guest, policy, refreshToken, onRequestApproval, onChanged }: FileApprovalsPanelProps) {
+export function FileApprovalsPanel({ file, catalog, focusApprovalId, previewFileId, onMaterials, onPreview, onVersionConflict, canEdit, guest, policy, refreshToken, onRequestApproval, onChanged }: FileApprovalsPanelProps) {
   const t = useT();
   const locale = useLocale();
   const [data, setData] = useState<FileVersionsAndApprovals>();
@@ -136,8 +137,12 @@ export function FileApprovalsPanel({ file, catalog, previewFileId, onMaterials, 
   function materialsFor(id: string) {
     const refs = references.get(id);
     if (!Materials || !refs) return null;
+    const approval = data?.approvals.find(item => item.id === id);
     return <Suspense fallback={null}>
-      <Materials catalog={catalog} previewFileId={previewFileId} onPreview={onPreview} files={refs.attachmentIds.map(fileId => ({ fileId }))}
+      <Materials catalog={catalog} previewFileId={previewFileId} onPreview={onPreview && ((item, files) => {
+        if (approval) onMaterials?.({ ids: refs.attachmentIds, versions: { ...refs.attachmentVersions, [file.id]: approval.versionNumber } });
+        onPreview(item, files);
+      })} files={refs.attachmentIds.map(fileId => ({ fileId, versionNumber: refs.attachmentVersions[fileId] }))}
         requestIds={refs.relatedRequestIds}/>
     </Suspense>;
   }
@@ -148,13 +153,18 @@ export function FileApprovalsPanel({ file, catalog, previewFileId, onMaterials, 
       if (item.canDecide) return 0;
       return item.status === "pending" ? 1 : 2;
     };
-    return [...(data?.approvals ?? [])].sort((a, b) => priority(a) - priority(b));
-  }, [data]);
+    return (data?.approvals ?? []).filter(item => !focusApprovalId || item.id === focusApprovalId)
+      .sort((a, b) => priority(a) - priority(b));
+  }, [data, focusApprovalId]);
   useEffect(() => {
-    if (!data || !onMaterials) return;
-    const current = approvals.find(approval => approval.status === "pending");
-    onMaterials(current ? references.get(current.id)?.attachmentIds ?? [] : []);
-  }, [approvals, data, references, onMaterials]);
+    if (!data || !onMaterials || (focusApprovalId && !approvals.length)) return;
+    const current = approvals[0];
+    const refs = current && references.get(current.id);
+    onMaterials({
+      ids: refs?.attachmentIds ?? [],
+      versions: current ? { ...refs?.attachmentVersions, [file.id]: current.versionNumber } : undefined,
+    });
+  }, [approvals, data, references, onMaterials, file.id, focusApprovalId]);
   const snapshots = useMemo(() => new Map(
     data?.versions.map(version => [version.id, versionHref(file.id, version)] as const)
   ), [data, file.id]);
@@ -331,7 +341,7 @@ export function FileApprovalsPanel({ file, catalog, previewFileId, onMaterials, 
       </div>}
     </div>}
 
-    {data && data.approvals.length === 0 && <p className="dr-labels-empty">{t("drive.approvals.none")}</p>}
+    {data && approvals.length === 0 && <p className="dr-labels-empty">{t("drive.approvals.none")}</p>}
 
     {approvals.length > 0 && <ul className="dr-approval-list">
       {approvals.map((approval) => <li key={approval.id} className="dr-approval-card" data-actionable={approval.canDecide || undefined}>

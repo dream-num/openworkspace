@@ -1,3 +1,4 @@
+import ReviewFiles from "./ReviewFiles";
 import { FormattedTextEditor } from "@open-workspace/client-core/ui/FormattedText";
 import { Suspense, useEffect, useState } from "react";
 import { appById } from "@open-workspace/client-core/apps";
@@ -13,7 +14,7 @@ import { useT } from "@open-workspace/client-core/i18n";
 import { activityCalendar, type WorkspaceFile } from "@open-workspace/client-core/model";
 import { PeoplePicker } from "@open-workspace/client-core/people/PeoplePicker";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
-import { errorText, Modal } from "@open-workspace/client-core/shell";
+import { ConfirmAction, errorText, Modal } from "@open-workspace/client-core/shell";
 import { UserText } from "@open-workspace/client-core/text";
 import { ArrowDown, ArrowUp, Plus, X } from "@open-workspace/client-core/ui/icons";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
@@ -40,6 +41,8 @@ export default function FileApprovalModal({ file, policy, onClose, onRequested }
   const t = useT();
   const session = useSession();
   const selfId = session?.principal?.user?.id;
+  const [discard, setDiscard] = useState(false);
+  const [preview, setPreview] = useState(false);
   const [accessCheck, setAccessCheck] = useState<FileAccessCheck>();
   const [personQuery, setPersonQuery] = useState("");
   const [groups, setGroups] = useState<OrgGroup[]>([]);
@@ -200,13 +203,20 @@ export default function FileApprovalModal({ file, policy, onClose, onRequested }
     return <FileAccessDialog check={accessCheck} onCancel={() => setAccessCheck(undefined)} onDone={send}/>;
   }
 
-  return <Modal className="dr-approval-modal" labelledBy="dr-approval-modal-title" onClose={() => { if (!busy) onClose(); }}>
+  function close() {
+    if (busy) return;
+    if (unadded || approvers.length || message || files.length || relatedRequestIds.length || dueDate || lockOnRequest) return setDiscard(true);
+    onClose();
+  }
+
+  return <Modal className="dr-approval-modal" labelledBy="dr-approval-modal-title" onClose={close}>
     <header className="dr-review-head">
       <div>
         <h2 id="dr-approval-modal-title">{t("drive.approvals.requestTitle")}</h2>
         <p className="dr-approval-subtitle" title={file.name}><UserText>{file.name}</UserText></p>
       </div>
-      <IconButton icon={X} label={t("workspace.close")} disabled={busy} onClick={onClose}/>
+      {!file.protected && <button type="button" className="text-button" onClick={() => setPreview(true)}>{t("drive.review.view")}</button>}
+      <IconButton icon={X} label={t("workspace.close")} disabled={busy} onClick={close}/>
     </header>
 
     <form id="dr-approval-form" className="dr-approval-form" onSubmit={event => { event.preventDefault(); void send(); }}>
@@ -331,10 +341,13 @@ export default function FileApprovalModal({ file, policy, onClose, onRequested }
     <footer className="dr-approval-footer">
       {error && <p className="dr-labels-error" role="alert">{error}</p>}
       <div className="dialog-actions">
-        <button type="button" className="text-button" disabled={busy} onClick={onClose}>{t("drive.approvals.cancel")}</button>
+        <button type="button" className="text-button" disabled={busy} onClick={close}>{t("drive.approvals.cancel")}</button>
         <button type="submit" form="dr-approval-form" className="primary" disabled={busy || !approvers.length || Boolean(unadded)}
           title={!approvers.length ? t("drive.approvals.errorNoApprovers") : undefined}>{t("drive.approvals.sendRequest")}</button>
       </div>
     </footer>
+    {discard && <ConfirmAction title={t("drive.review.discard")} action={t("drive.review.discardAction")}
+      onClose={() => setDiscard(false)} onConfirm={onClose}><p><UserText>{file.name}</UserText></p></ConfirmAction>}
+    {preview && <ReviewFiles files={[file]} initialId={file.id} mainId={file.id} onClose={() => setPreview(false)}/>}
   </Modal>;
 }
