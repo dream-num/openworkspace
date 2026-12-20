@@ -965,7 +965,7 @@ export function createProjectCapabilities(options: {
             channels: [...allChannels],
             requires: { scopes: ["write"] },
             acts: [{ act: "create", resource: PROJECT_RESOURCE_TYPE, target: "projectId" }],
-            description: "Create a private project draft from readable records. Use progress to report current work or retrospective for lessons learned (doc only). Omit purpose for an executive briefing. No automatic sharing or publication.",
+            description: "Create a private project draft from readable records. Use progress to report current work or retrospective for lessons learned (doc only). Omit purpose and reviewNotes for an executive briefing. No automatic sharing or publication.",
             input: {
               type: "object",
               additionalProperties: false,

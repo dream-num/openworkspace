@@ -15,7 +15,7 @@ export default {
   "flows.actionInput.projects.project.digest.summarize.label": "生成讨论摘要",
   "flows.actionInput.projects.project.get.taskBindingsOnly.label": "只读取关联任务",
   "flows.actionInput.projects.project.get.taskBindingsOnly.hint": "进度检查只返回有权查看的任务及其计划引用，跳过关联文件、消息和日程。",
-  "flows.actionInput.projects.project.report.generate.purpose.hint": "进度汇报总结当前任务和审批。项目复盘仅支持文档格式。不指定用途时生成简报。",
+  "flows.actionInput.projects.project.report.generate.purpose.hint": "进度汇报总结当前任务和审批。项目复盘仅支持文档格式。未指定用途且未提供复盘笔记时生成简报。",
   "flows.actionInput.projects.project.report.generate.purpose.option.progress": "进度汇报",
   "flows.actionInput.projects.project.report.generate.purpose.option.retrospective": "项目复盘",
   "flows.actionInput.projects.project.report.generate.useModel.label": "使用 AI 生成草稿",
