@@ -781,13 +781,13 @@ test("a read of a previous table can participate in a new decision and an author
   session.observe(calls[0].name, JSON.stringify({ messages: [{ preview: "Sold 17" }] }));
   assert.equal(session.complete(), false);
   assert.equal(session.verify("17"), false);
-  session.observe(prior.name, JSON.stringify({ values: [["Zone", "Capacity"], ["A", 85]] }), { id: "other" });
+  session.observe(prior.name, JSON.stringify({ values: [["Zone", "Capacity"], ["A", 91]] }), { id: "other" });
   assert.equal(session.complete(), false);
   session.observe(prior.name, JSON.stringify({ values: [["Zone", "Capacity"], ["A", 85]] }), prior.input);
   assert.equal(session.verify("140"), false);
   assert.ok(session.calculationSchema("68"));
-  assert.match(session.calculationInstruction()!, /v2=85/);
-  const answer = session.resolve("", { roles: ["subtract", "add", "ignore"], answer: "[[result]] remain." });
+  assert.match(session.calculationInstruction()!, /v3=85/);
+  const answer = session.resolve("", { roles: ["subtract", "ignore", "add"], answer: "[[result]] remain." });
   assert.equal(answer, "68 remain.");
   assert.ok(session.verify(answer));
 });
