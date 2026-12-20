@@ -249,6 +249,24 @@ test("ADR 0122: Scoped project policy, shared Project access, advisor mismatch, 
       pinnedNativeRevision: approvedVer.nativeRevision,
     });
 
+    // Returning from a source document refreshes project access without clearing the user's chosen version.
+    await call(hedy, "approvals.template.create", {
+      name: `Quote review ${stamp}`, category: "finance", publish: true,
+      formSchema: { fields: [{ id: "amount", label: "Amount", type: "number", required: true }] },
+      chainSpec: { nodes: [{ id: "review", kind: "step", label: "Review", mode: "any_one",
+        target: { kind: "users", userIds: [graceInfo.id] } }] },
+    });
+    await visit(ada, `#/projects/p/${goal.id}?section=approvals`);
+    await ada.getByTestId("goal-start-approval-btn").click();
+    const attachment = ada.locator(".ap-check").filter({ hasText: quoteSheet.name }).locator('input:enabled').first();
+    await attachment.check();
+    const refreshed = ada.waitForResponse(response => response.url().endsWith("/capabilities/projects.project.get"));
+    await ada.evaluate(() => window.dispatchEvent(new Event("focus")));
+    await (await refreshed).finished();
+    await expect(attachment).toBeChecked();
+    await ada.keyboard.press("Escape");
+    await expect(ada.getByTestId("goal-start-approval-modal")).toBeHidden();
+
     const watch = await call<GoalWatch>(ada, "projects.project.watch.create", {
       projectId: goal.id,
       kind: "file_change",

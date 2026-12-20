@@ -98,17 +98,17 @@ function StartRequest({ goal, templates, requests, close, done }: {
 }) {
   const t = useT();
   const Form = appById("approvals")?.approvalForm;
+  // Keep the versions shown when the dialog opened. Submission rechecks them against live access and pins.
+  const [bindings] = useState(goal.bindings);
   const [materials, setMaterials] = useState<Material[]>();
   const [checked, setChecked] = useState<string[]>([]);
   useEffect(() => {
     const controller = new AbortController();
-    setMaterials(undefined);
-    setChecked([]);
-    void linkedFiles(goal.bindings, controller.signal).then((items) => {
+    void linkedFiles(bindings, controller.signal).then((items) => {
       if (!controller.signal.aborted) setMaterials(items);
     });
     return () => controller.abort();
-  }, [goal.bindings]);
+  }, [bindings]);
   async function submit(input: Parameters<ApprovalFormProps["onSubmit"]>[0]) {
     const attachments: ApprovalAttachment[] = [];
     if (checked.length) {
@@ -117,7 +117,8 @@ function StartRequest({ goal, templates, requests, close, done }: {
       for (const id of checked) {
         const selected = materials?.find((item) => item.binding.id === id);
         const live = sources.find((item) => item.binding.id === id);
-        if (!live?.version || !selected?.version || live.version.id !== selected.version.id ||
+        if (!live?.version || !selected?.version || live.binding.resource.id !== selected.binding.resource.id ||
+          live.version.id !== selected.version.id ||
           live.name !== selected.name || live.version.versionNumber !== selected.version.versionNumber) {
           throw new Error(t("projects.approval.changed"));
         }
