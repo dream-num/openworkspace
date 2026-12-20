@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import type { LocalizationPreferencesView } from "@open-workspace/core/localization-settings";
-import { formatMoney, type Formatters } from "@open-workspace/intl/format";
+import { isLocalDateTime, isPlainDate, isPlainTime } from "@open-workspace/intl/time";
+import { formatInputNumber, formatMoney, type Formatters } from "@open-workspace/intl/format";
 import { applyLoadedLocale, getLocale, locales, setLocale, useLocale } from "./i18n";
 
 let preferences: LocalizationPreferencesView | undefined;
@@ -21,6 +22,20 @@ export function useFormatLocale() {
 
 export function displayNumber(amount: number, options?: Intl.NumberFormatOptions) {
   return formats?.number(amount, options) ?? new Intl.NumberFormat(getLocale(), options).format(amount);
+}
+
+export function displayInputNumber(value: number, currency?: string) {
+  return formatInputNumber({ number: displayNumber }, value, currency);
+}
+
+/** Form dates and clock times have no time zone. Leave incomplete or legacy answers as entered. */
+export function displayLocalField(type: string, value: unknown) {
+  if (!formats) return;
+  if (type === "date") {
+    if (isPlainDate(value)) return formats.plainDate(value);
+    if (isLocalDateTime(value)) return formats.localDateTime(value);
+  }
+  if (type === "time" && isPlainTime(value)) return formats.plainTime(value);
 }
 
 export function displayMoney(amount: number, currency: string, precision?: Parameters<typeof formatMoney>[3]) {

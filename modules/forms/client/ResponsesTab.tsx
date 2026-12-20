@@ -1,7 +1,6 @@
 import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
-import { isLocalDateTime, isPlainDate, isPlainTime } from "@open-workspace/intl/time";
-import { displayFormats, displayMoney, displayNumber } from "@open-workspace/client-core/localization";
+import { displayInputNumber, displayLocalField, displayMoney, displayNumber } from "@open-workspace/client-core/localization";
 import { useEffect, useState } from "react";
 import { useT } from "@open-workspace/client-core/i18n";
 import {
@@ -44,7 +43,7 @@ function formatBytes(bytes?: number): string {
 }
 
 function formatCurrency(val: CurrencyAnswer): string {
-  return displayMoney(val.amount, val.currency || "USD");
+  return displayInputNumber(val.amount, val.currency || "USD");
 }
 
 function parseFileItems(raw: unknown): FileUploadAnswerItem[] {
@@ -126,13 +125,9 @@ function FormattedAnswer({
     return <strong style={{ fontSize: 15 }}>{formatCurrency(value as CurrencyAnswer)}</strong>;
   }
 
-  if (typeof value === "number") return <span>{displayNumber(value)}</span>;
-  const formats = displayFormats();
-  if (formats && q.type === "date") {
-    if (isPlainDate(value)) return <span>{formats.plainDate(value)}</span>;
-    if (isLocalDateTime(value)) return <span>{formats.localDateTime(value)}</span>;
-  }
-  if (formats && q.type === "time" && isPlainTime(value)) return <span>{formats.plainTime(value)}</span>;
+  if (typeof value === "number") return <span>{displayInputNumber(value)}</span>;
+  const temporal = displayLocalField(q.type, value);
+  if (temporal !== undefined) return <span>{temporal}</span>;
 
   if (q.type === "file_upload") {
     const files = parseFileItems(value);
@@ -200,9 +195,10 @@ function FormattedAnswer({
         ];
     const currency = data.currency ?? q.lineItemCurrency;
     const cell = (value: string | number | undefined, type: string) => {
-      if (typeof value !== "number") return value ?? "—";
-      return type === "currency" && currency ? displayMoney(value, currency) : displayNumber(value);
+      if (typeof value !== "number") return displayLocalField(type, value) ?? value ?? "—";
+      return displayInputNumber(value, type === "currency" ? currency : undefined);
     };
+    const total = (value: number) => currency ? displayMoney(value, currency) : displayNumber(value);
     const amountCol = q.lineItemAmountColumn ?? "amount";
     const visibleCols = cols.filter((c) => c.id !== amountCol);
     return (
@@ -218,13 +214,13 @@ function FormattedAnswer({
             {(data.rows ?? []).map((row, idx) => (
               <tr key={idx}>
                 {visibleCols.map((c) => <td key={c.id}>{cell(row[c.id], c.type)}</td>)}
-                <td style={{ textAlign: "end", fontVariantNumeric: "tabular-nums" }}>{cell(row[amountCol] ?? 0, "currency")}</td>
+                <td style={{ textAlign: "end", fontVariantNumeric: "tabular-nums" }}>{total(Number(row[amountCol] ?? 0))}</td>
               </tr>
             ))}
           </tbody>
         </table>
         <div style={{ textAlign: "end", fontSize: 13 }}>
-          <strong>{lineTotalFormat(currency ? displayMoney(data.total ?? 0, currency) : displayNumber(data.total ?? 0))}</strong>
+          <strong>{lineTotalFormat(total(data.total ?? 0))}</strong>
         </div>
       </div>
     );
