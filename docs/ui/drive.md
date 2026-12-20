@@ -208,7 +208,11 @@ At 820px wide or less, **Version history & approvals** opens the review pane and
 
 Business requests use up to 960px with the route preview alongside the fields. At 860px wide or less the preview follows the fields. Matrix questions scroll within the field. The approval list remains beside an open business request when the content area has at least 840px.
 
-[Drive scenarios](../../tests/drive-approvals.spec.ts) and [Approval Center scenarios](../../tests/approvals-hub.spec.ts) capture desktop and 375 × 812 layouts as Playwright attachments.
+Drive messages and business request paragraphs share a formatting toolbar. The editor starts at 148px high. Expanded writing uses up to 960px by 92dvh and fills the viewport at widths up to 600px. Pasting inserts plain text. Headings, emphasis and lists are stored as readable text and rendered using a fixed set of elements. File attachments keep their own access checks.
+
+The quick template gallery uses two columns above 760px and one below. At a panel width of 820px or more, quick setup places form fields alongside the approval chain. Advanced setup keeps section navigation outside the scrolling form. When the request reading pane is 740px or narrower, 40px **Request details** and **Approval chain** controls switch between the two views. The decision area stays available in both. These are workspace stylesheet measurements.
+
+[Drive scenarios](../../tests/drive-approvals.spec.ts) and [Approval Center scenarios](../../tests/approvals-hub.spec.ts) capture desktop, 390 × 844 and 375 × 812 layouts as Playwright attachments.
 
 ## Shared drive approvers
 

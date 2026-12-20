@@ -2,6 +2,14 @@
 
 How `modules/approvals` is built. What it owns and where it stands is in [README.md](README.md); steps are in [PLAN.md](PLAN.md).
 
+## Routing, progress and cover
+
+A quick template creates a normal versioned definition. The request records step identifiers and its version. When a waiting step activates, the resolver checks its people against the directory and current delegation windows. A `department_heads` step needs eligible heads for every selected department and at least two distinct people. All-of review fails closed if delegation or role conflicts collapse the required seats. Concurrent decisions serialize on the active step and re-evaluate a vote against the same step when a peer has just voted.
+
+Templates may enable `showUpcomingProgress`. The unfiltered All view can then show a waiting reviewer the current stage and counts without the title, requester, contents, links or actions. Link search excludes these summaries. The normal B.4 read check applies to every detail view.
+
+The form schema declares the start and end date fields for optional leave cover. Submission converts inclusive calendar days in the requester's time zone and stores the plan with the request. Final approval rechecks eligibility and installs a still-relevant rule in the same transaction. A returned, declined or withdrawn request cannot install cover. Migration 875 adds nullable scope, pending transfer and leave reference metadata to existing rules. Reassignment preserves recorded votes and replaces outstanding tasks for eligible transfers. Drive resolves unscoped cover through the shared port and independently verifies file access. Votes retain the original reviewer and the person who acted.
+
 ## Shape
 
 Template list entries include `canEdit` for the current caller. The list and mutation check use the same department scope. A template's visibility and access to approval records are separate from editing its definition. The designer and Workbench use this flag to open an editable template by id and recheck the list on entry.

@@ -9,9 +9,17 @@ Technical design: [DESIGN.md](DESIGN.md). Implementation plan: [PLAN.md](PLAN.md
 | Work packages | BP55 Step 2 |
 | Requirements | Part B (B.2, B.3, B.3a, B.4), C.4, C.5, Part F |
 | Depends on | `platform/core`, `platform/server-core`, `platform/client-core`, `platform/intl` |
-| Today | Built (`server/`, `client/`, `skills/admin-approvals/`, migrations `635`–`639`). |
+| Today | Built (`server/`, `client/`, `skills/admin-approvals/`, migrations `635`–`639` and `875`). |
 
 The `organization_head` step resolves active business heads from the directory at routing time. The requester cannot approve their own submission. When no eligible head remains, preview and submission report a blocking issue even if the template normally falls back to administrators. An explicit administrator target remains available for administrative approvals.
+
+### Preparing and deciding a request
+
+Small teams can publish a general request, time off, reimbursement or purchase with one manager review. **Customize** starts an unsaved draft. Quick setup exposes the fields, required flags, audience scope and reviewer. **Advanced setup** opens the full designer, including line items, conditions, multiple stages and cross-department review. Switching views keeps the same draft.
+
+Both Drive and business requests accept formatted text, files and links to earlier requests. A future reviewer can see stage counts when the template opts in. Record access still starts when the request reaches their stage unless another read grant applies.
+
+Choose cover in a leave request, or open **Delegations** in the Approval Center. Leave cover starts only after final approval and within the chosen dates. One active or scheduled rule is supported per person. Choosing specific templates excludes Drive. Including pending work transfers eligible undecided assignments. Clear the rule to reclaim them.
 
 ## Owns
 
