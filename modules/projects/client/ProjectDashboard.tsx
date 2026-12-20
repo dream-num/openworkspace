@@ -175,8 +175,12 @@ export function ProjectDashboard({
   const [accessUnavailable, setAccessUnavailable] = useState(false);
   const overview = section === "overview";
   const request = useRef(0);
+  // Focus and live events recheck the project alone. They must not discard an
+  // in-flight refresh of reports, reminders or sharing after a successful edit.
+  const detailsRequest = useRef(0);
   const loadAll = useCallback(async () => {
     const generation = ++request.current;
+    detailsRequest.current = generation;
     setLoading(true);
     setError("");
     try {
@@ -187,8 +191,8 @@ export function ProjectDashboard({
         overview ? projectApi.listReports(projectId).catch(() => ({ reports: [] as GoalReportArtifact[] })) : { reports: [] },
         projectApi.listShares(projectId).catch(() => undefined),
       ]);
-      if (generation !== request.current) return;
-      setGoal(g);
+      if (generation === request.current) setGoal(g);
+      if (generation !== detailsRequest.current) return;
       setFindings(fRes.findings);
       setWatches(wRes.watches);
       setReports(rRes.reports);
@@ -221,7 +225,9 @@ export function ProjectDashboard({
     void projectApi.getGoal(projectId, displayTimeZone()).then(result => {
       if (generation === request.current) setGoal(result);
     }, () => {
-      if (generation === request.current) setGoal(undefined);
+      if (generation !== request.current) return;
+      detailsRequest.current = 0;
+      setGoal(undefined);
     }).finally(() => { if (generation === request.current) setLoading(false); });
   }, [projectId]);
   useLiveEvents(["authorization.access.changed", ...Object.values(PROJECT_EVENTS)], verifyAccess, () => {

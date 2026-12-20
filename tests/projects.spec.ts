@@ -298,8 +298,21 @@ test("a progress report uses a template, protects retained files and leaves the 
   await create.click();
   await expect(report.getByRole("alert")).toBeVisible();
   await expect(report.getByTestId("goal-generate-slide-btn")).toHaveAttribute("aria-pressed", "true");
-  await clickOnceWhilePending(create, "projects.project.report.generate");
-  await expect(report.getByRole("link")).toHaveAttribute("target", "_blank");
+  // Returning from the generated file rechecks access while the report list may still be loading.
+  const release = Promise.withResolvers<void>();
+  await page.route("**/capabilities/projects.project.report.list", async route => {
+    await release.promise;
+    await route.continue();
+  }, { times: 1 });
+  try {
+    const loading = page.waitForRequest("**/capabilities/projects.project.report.list");
+    await clickOnceWhilePending(create, "projects.project.report.generate");
+    await expect(report.getByRole("link")).toHaveAttribute("target", "_blank");
+    await loading;
+    const checked = page.waitForResponse("**/capabilities/projects.project.get");
+    await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+    await checked;
+  } finally { release.resolve(); }
   await page.keyboard.press("Escape");
   await expect(page.getByTestId("goal-report-card-slide")).toBeVisible();
   await expect(page).toHaveURL(location);
