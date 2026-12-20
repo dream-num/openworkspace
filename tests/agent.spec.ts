@@ -176,20 +176,27 @@ test("an administrator chooses a calendar interval for the checks employees see 
 test("personal checks use the workspace limits and keep the saved interval across languages", async ({ page, request }) => {
   const api = ok(request);
   await agentOf(request);
+  const key = "copilot.agentWakeSchedule";
+  const schedule = async () => ((await api("admin.setting.list", { scope: "organization" })) as { key: string; own: { version: number; value?: string } }[])
+    .find(row => row.key === key)!.own;
+  const original = await schedule();
   const before = await api("copilot.wake.get", {});
   try {
+    // A one-minute inherited schedule allows five minutes even though the default minimum setting is ten.
+    await api("admin.setting.change", { key, value: "FREQ=MINUTELY;INTERVAL=1", expectedVersion: original.version });
     await setLanguage(request, "zh-CN");
     await page.goto("/#/agent");
     const cadence = page.getByTestId("personal-wake-cadence");
     const field = cadence.getByRole("spinbutton");
     const save = cadence.getByRole("button", { name: "保存" });
-    await expect(cadence).toContainText("最短间隔");
+    await expect(cadence).toContainText("最短间隔 1 分钟");
+    await expect(field).toHaveAttribute("min", "1");
     await expect(cadence).not.toContainText("default");
     await expect(save).toBeDisabled();
     await field.fill("0");
     await expect(cadence.getByRole("alert")).toBeVisible();
     await expect(save).toBeDisabled();
-    await field.fill("45");
+    await field.fill("5");
     await expect(page.getByTestId("personal-wake-preview")).toBeVisible();
     const inputBox = await field.boundingBox();
     const saveBox = await save.boundingBox();
@@ -201,16 +208,18 @@ test("personal checks use the workspace limits and keep the saved interval acros
     await page.goto("about:blank");
     await page.goto("/#/copilot/tasks");
     await page.getByText("Work schedule and limits", { exact: true }).click();
-    await expect(field).toHaveValue("45");
+    await expect(field).toHaveValue("5");
     await page.setViewportSize({ width: 390, height: 844 });
     expect(await cadence.evaluate(node => node.scrollWidth - node.clientWidth)).toBe(0);
     await cadence.getByRole("button", { name: "Use default" }).click();
-    await expect(field).toHaveValue(String(before.effectiveMinutes));
+    await expect(field).toHaveValue("1");
   } finally {
     const saved = await api("copilot.wake.get", {});
     if (saved.ownMinutes !== before.ownMinutes) {
       await api("copilot.wake.set", { wakeMinutes: before.ownMinutes ?? null, expectedVersion: saved.ownVersion });
     }
+    const current = await schedule();
+    if (current.version !== original.version) await api("admin.setting.change", { key, value: original.value, expectedVersion: current.version });
     await resetPreferences({ request });
   }
 });

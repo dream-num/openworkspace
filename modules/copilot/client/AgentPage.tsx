@@ -138,7 +138,12 @@ function PersonalWakeCadence({ onSaved }: { onSaved: () => void }) {
   useEffect(() => { void load(); }, [load]);
 
   const parsed = Number(minutes);
-  const valid = !!state && Number.isInteger(parsed) && parsed >= state.minMinutes && parsed <= 1440;
+  // Without an explicit minimum the inherited schedule sets the floor. A personal
+  // override hides that schedule, so leave the parent check to the server then.
+  const minimum = state?.minSource === "default"
+    ? state.source === "user" ? undefined : state.effectiveMinutes
+    : state?.minMinutes;
+  const valid = !!state && Number.isInteger(parsed) && parsed >= (minimum ?? 1) && parsed <= 1440;
   useEffect(() => {
     if (!valid) { setPreview(undefined); return; }
     let cancelled = false;
@@ -172,14 +177,15 @@ function PersonalWakeCadence({ onSaved }: { onSaved: () => void }) {
     <div className="ag-setting-row">
       <div>
         <h3><Clock3 size={20} aria-hidden/>{t("copilot.work.cadenceTitle")}</h3>
-        <p>{t("copilot.work.cadenceFloor", { min: state.minMinutes, source: t(cadenceSource[state.source]) })}</p>
+        <p>{minimum === undefined ? t(cadenceSource[state.source])
+          : t("copilot.work.cadenceFloor", { min: minimum, source: t(cadenceSource[state.source]) })}</p>
       </div>
       <form className="ag-buttons" onSubmit={event => {
         event.preventDefault();
         if (valid && changed && !state.locked) void actions.run("save", () => save(parsed));
       }}>
-        <TextField label={t("copilot.work.cadenceInterval")} type="number" min={state.minMinutes} max={1440} required value={minutes}
-          disabled={!!actions.pending || Boolean(state.locked)}
+        <TextField label={t("copilot.work.cadenceInterval")} type="number" min={minimum ?? 1} max={1440} required value={minutes}
+          disabled={!!actions.pending || Boolean(state.locked) || (minimum ?? 1) > 1440}
           onChange={event => { setMinutes(event.target.value); setProblem(""); setNotice(""); }}/>
         {state.ownMinutes !== undefined && !state.locked &&
           <Button {...actions.click("reset", () => save(null))}>{t("copilot.work.cadenceReset")}</Button>}
@@ -189,7 +195,7 @@ function PersonalWakeCadence({ onSaved }: { onSaved: () => void }) {
       </form>
     </div>
     {state.locked && <p>{t("copilot.profile.locked", { reason: state.locked.reason })}</p>}
-    {changed && !valid && <p className="cp-error" role="alert">{t("copilot.work.cadenceRange", { min: state.minMinutes })}</p>}
+    {changed && !valid && <p className="cp-error" role="alert">{t("copilot.work.cadenceRange", { min: minimum ?? 1 })}</p>}
     {preview && <p className="ag-estimate" data-testid="personal-wake-preview">
       {t("copilot.work.cadencePreview", {
         wakes: preview.totalWakesPerMonth,
