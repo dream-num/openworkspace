@@ -1071,6 +1071,30 @@ test("a private answer can retry a bad total but cannot create a second file ove
   } finally { runs.close(); }
 });
 
+test("compact Drive lookup results allow links to the matches without granting invented IDs or producing a save card", async t => {
+  const catalog = registry([catalogTool("drive.file.lookup", "drive"), catalogTool("office.document.create", "office", "command")]);
+  catalog.execute = async capability => {
+    assert.equal(capability, "drive.file.lookup");
+    return { files: [{ id: "book1", kind: "sheet", name: "Stock", modifiedAt: 1 }] };
+  };
+  const provider = piProvider({ async generate(input) {
+    if (!input.messages.some(message => message.role === "tool")) {
+      return { text: "", finish: "tool-calls", toolCalls: [{ id: "lookup", name: "drive_file_lookup", input: { query: "Stock" } }], usage: {} };
+    }
+    return { text: "See [Stock](#/file/book1) and [Unknown](#/file/other).", finish: "stop", toolCalls: [], usage: {} };
+  } });
+  const runs = createRuns({ repository: memoryCopilot(), registry: catalog, contexts, profiles, settings, provider });
+  t.after(() => runs.close());
+  const started = await runs.start({ prompt: "Use drive_file_lookup to link the Stock spreadsheet." }, ada);
+  for await (const event of runs.follow(started.id, 0, ada, AbortSignal.timeout(5000))) {
+    if (event.type === "tool.ended") assert.equal(event.outputFile, undefined);
+  }
+  const run = await runs.read(started.id, ada);
+  assert.equal(run.state, "done");
+  assert.match(run.answer, /#\/file\/book1/);
+  assert.doesNotMatch(run.answer, /#\/file\/other/);
+});
+
 test("a later task query records the completed Office copy, never an unrelated task's file", async () => {
   const catalog = registry([
     { ...catalogTool("office.document.export", "office", "command"), acts: [{ act: "export", resource: "drive.file", target: "id" }] },

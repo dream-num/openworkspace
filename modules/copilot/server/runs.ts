@@ -1371,8 +1371,11 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
             if (entry.id === "drive.file.search" || entry.id === "drive.file.lookup" || entry.id === "drive.file.list") {
               const candidates = Array.isArray(output) ? output : (output as { files?: unknown[] })?.files;
               for (const candidate of candidates ?? []) {
-                const ref = fileIn(candidate, live.record.workspace);
-                if (ref && !live.officeFiles.has(ref.id)) live.officeFiles.set(ref.id, null);
+                // Authorized keyword hits deliberately omit parentId. Only accept this compact
+                // shape from lookup, never as evidence that a write produced a file.
+                const id = entry.id === "drive.file.lookup" ? (candidate as { id?: unknown } | null)?.id
+                  : fileIn(candidate, live.record.workspace)?.id;
+                if (typeof id === "string" && id && !live.officeFiles.has(id)) live.officeFiles.set(id, null);
               }
             }
           }
