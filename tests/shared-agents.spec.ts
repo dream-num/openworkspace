@@ -49,6 +49,9 @@ test("shared agents are separate from personal settings and access ends on revoc
     await expect(rules).toContainText("自主程度");
     await expect(rules).toContainText("提交表单");
     await expect(rules).not.toContainText(/forMe|Agent autonomy|\b(change|free)\b/);
+    // Filtering can scroll the tabs off screen when this account has connected apps above the rules.
+    await expect(tabs).toBeInViewport({ ratio: 1 });
+    const before = await tabs.boundingBox();
     const filter = rules.getByRole("searchbox", { name: "筛选规则" });
     await filter.fill("提交表单");
     await expect(rules.getByRole("listitem")).toHaveCount(1);
@@ -56,7 +59,6 @@ test("shared agents are separate from personal settings and access ends on revoc
     await expect(rules.getByRole("status")).toHaveText("没有匹配的规则。");
     await filter.press("Escape");
     await expect(rules).toContainText("自主程度");
-    const before = await tabs.boundingBox();
     await member.getByRole("tab", { name: "权限", exact: true }).press("ArrowRight");
     const shared = member.getByRole("tab", { name: "公共智能体" });
     await expect(shared).toBeFocused();
