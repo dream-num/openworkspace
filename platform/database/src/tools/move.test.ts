@@ -1193,8 +1193,8 @@ async function seeded() {
   // BP93 workspace Feature Suites overrides (migration 800).
   const featureSuites = sqliteFeatureSuites(database);
   await featureSuites.putMany("default", [
-    { suiteId: "projects.governance", enabled: true, updatedBy: "u-ada", updatedAt: now + 13 },
-    { suiteId: "ai.extraction", enabled: true, updatedBy: "u-ada", updatedAt: now + 13 },
+    { suiteId: "policies", enabled: true, updatedBy: "u-ada", updatedAt: now + 13 },
+    { suiteId: "ai.operations", enabled: true, updatedBy: "u-ada", updatedAt: now + 13 },
   ]);
   // BP82 product feedback issues (migration 825).
   const productFeedback = sqliteProductFeedback(database);

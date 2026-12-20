@@ -638,11 +638,9 @@ export interface ProjectIdentityPort {
       sourcePath?: "rule" | "model" | "attending_agent";
     },
   ): Promise<GoalAdvisorFinding>;
-  /** Links an existing or newly created Decision ID into a Project. */
-  linkDecisionToGoal(context: ExecutionContext, projectId: string, decisionId: string): Promise<void>;
   /**
    * Notifies the goal watch & advisor layer that a workspace resource changed (for example, an
-   * approved quote sheet was unlocked/edited to a newer version), triggering post-decision watches.
+   * approved quote sheet was unlocked/edited to a newer version), triggering project reminders.
    */
   onResourceChanged(
     workspaceId: string,
