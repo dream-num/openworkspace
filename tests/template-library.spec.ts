@@ -143,8 +143,8 @@ test("built-ins keep their defaults and only populated categories appear to memb
     await setAccountLanguage(member, "zh-CN");
     await visit(member, "#/forms");
     await member.getByRole("button", { name: "模板库" }).click();
-    await expect(member.getByRole("button", { name: "反馈 · 组织" })).toBeVisible();
-    await expect(member.getByRole("button", { name: "Team events · 组织" })).toBeVisible();
+    await expect(member.getByRole("button", { name: "反馈 · 组织", exact: true })).toBeVisible();
+    await expect(member.getByRole("button", { name: "Team events · 组织", exact: true })).toBeVisible();
     await setAccountLanguage(member, "en-US");
     await gallery("#/forms");
     await type.getByRole("button", { name: "Team events · Organization", exact: true }).click();
