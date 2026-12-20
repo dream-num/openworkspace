@@ -2173,5 +2173,27 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const final = await ok<ApprovalRequestDetail>("approvals.request.get", { id: restricted.id }, grace.headers);
     assert.equal(final.status, outcomes[0].status === 200 ? "withdrawn" : "approved");
     assert.ok(final.steps.every(step => step.status !== "active"));
+
+    // If the insertion wins the lock, approving the previously last step must hand off to it.
+    const single = await ok<ApprovalTemplateView>("approvals.template.create", {
+      name: "Additional sign-off", formSchema: memo.formSchema, publish: true,
+      chainSpec: { nodes: [{ id: "sign", kind: "step", label: "Sign", mode: "all", target: { kind: "users", userIds: [bob.id] } }] },
+    }, ada);
+    const last = await ok<ApprovalRequestDetail>("approvals.request.create", {
+      templateId: single.id, formValues: { reason },
+    }, grace.headers);
+    const [addition, decision] = await Promise.all([
+      capability("approvals.approver.add", { id: last.id, position: "after_current", userId: carol.id }, bob.headers),
+      capability("approvals.request.decide", { id: last.id, decision: "approved" }, bob.headers),
+    ]);
+    assert.equal(decision.status, 200);
+    const queued = await ok<ApprovalRequestDetail>("approvals.request.get", { id: last.id }, grace.headers);
+    if (addition.status === 200) {
+      assert.equal(queued.status, "pending");
+      assert.equal(queued.steps.find(step => step.status === "active")?.assignedUsers[0].userId, carol.id);
+    } else {
+      assert.equal(addition.status, 409);
+      assert.equal(queued.status, "approved");
+    }
   });
 }
