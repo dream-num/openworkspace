@@ -1,5 +1,6 @@
 import type { ITimeService } from "@open-workspace/intl/time";
 import type { Message, ToolDefinition } from "@open-workspace/server-core/models";
+import type { copilotMessages } from "./run-messages.ts";
 import type { AgentTool } from "./agent.ts";
 import { requestsNewSite } from "./authoring.ts";
 import { supportedClaims, tableFacts } from "./lookup-claims.ts";
@@ -16,6 +17,30 @@ export function shorterQuery(query: string) {
   const head = clean.match(/^[\p{L}\p{N}_-]+/u)?.[0] ?? "";
   const term = head.replace(/(?:\u9879\u76ee\u7ec4|\u9879\u76ee|\u8ba1\u5212|\u5c0f\u7ec4|\u56e2\u961f|\u516c\u53f8|\u90e8\u95e8|\u5de5\u4f5c\u7ec4|\u91c7\u8d2d|\u5ba2\u6237|\u4ea7\u54c1|\u8ba2\u5355|\u5de5\u4f5c\u8868|\u5408\u540c|\u8868\u683c|\u62a5\u544a|\u901a\u77e5|\u4f1a\u8bae|\u5468\u62a5|\u8bd5\u70b9|\u670d\u52a1|\u8fd0\u8425|\u8d44\u6599|\u6587\u6863|\u8bb0\u5f55|\u6d3b\u52a8).*$/u, "");
   if (term.length >= 2 && term.length < query.length) return term;
+}
+
+function sourceLabel(link: string) {
+  const url = URL.parse(link)!;
+  return url.hostname + url.pathname;
+}
+
+// Some models echo a displayed path as prose. Its digits are not quantities.
+// Only bind an exact, unambiguous label to an independently selected ID.
+function bindLabels(text: string, references: Map<string, string>, cited: Set<string>) {
+  const remaining = new Set(cited);
+  let invalid = false;
+  const body = text.replace(/(?:[\w-]+\.)+[a-z]+\/[^\s<>"'\x60\\()[\]\u3002\uff0c\uff08\uff09\uff1b\u3010\u3011]*/giu, (token, index: number) => {
+    if (index && /[\w@/.+-]/.test(text[index - 1])) invalid = true;
+    const label = token.replace(/[.,\u3002\uff0c]$/u, "");
+    const matches = [...references.keys()].filter(url => sourceLabel(url) === label);
+    if (matches.length !== 1 || !cited.has(matches[0])) {
+      invalid = true;
+      return token;
+    }
+    remaining.delete(matches[0]);
+    return matches[0] + token.slice(label.length);
+  });
+  return invalid ? "" : [body, ...remaining].join("\n\n");
 }
 
 const operations = {
@@ -75,7 +100,8 @@ export function eventTimes(result: unknown, prompt: string, time: ITimeService, 
       const clocks = [...new Set(["UTC", ...zones])].map(zone => ({ zone, start: time.toLocal(from, zone), end: time.toLocal(to, zone) }));
       // Comparing labels is not a zone conversion. Keep start equality distinct
       // from a point falling inside a longer time slot.
-      const comparison = reference && [start, end].every(local => local.startsWith(reference.slice(0, 11))) ? {
+      const comparison = reference && [start, end].every(local =>
+        local.startsWith(reference.slice(0, 11)) && /^(?::00(?:\.0+)?)?$/.test(local.slice(16))) ? {
         localClockComparison: {
           reference, sameStart: reference === start.slice(0, 16),
           withinSlot: reference >= start.slice(0, 16) && reference < end.slice(0, 16),
@@ -286,6 +312,9 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
   const clocks = new Set<string>();
   let reference: string | undefined;
   let waiting = false;
+  let slot: { date: string; point: string; start: string; end: string; zone: string; sameStart: boolean; withinSlot: boolean } | undefined;
+  let resolved: string | undefined;
+  let occurrences = 0;
   const pages = new Map<string, string>();
   const queue: Call[] = [];
   const seen = new Set<string>();
@@ -402,6 +431,7 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
       }
       return;
     }
+    const paged = record(result) && result.read === "read_workspace_context";
     if (waiting && record(result) && result.read === "read_workspace_context" && typeof result.source === "string" && result.next !== undefined) {
       pages.set(result.source, name);
     }
@@ -451,6 +481,25 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
       if (!Array.isArray(rows)) return;
       if (!rows.length) empty.add(source);
       if (rows.length) {
+        if (source === "calendar" && reference) {
+          // When the two predicates disagree, a single yes/no can misrepresent
+          // either of them. Never choose between multiple events on the user's behalf.
+          occurrences += rows.length;
+          const event = rows[0];
+          slot = undefined;
+          if (!paged && occurrences === 1 && record(event) && record(event.time) && record(event.localClockComparison)) {
+            const { start, end, timeZone } = event.time;
+            const comparison = event.localClockComparison;
+            if (comparison.reference === reference && typeof comparison.sameStart === "boolean" && typeof comparison.withinSlot === "boolean" &&
+                typeof start === "string" && typeof end === "string" && typeof timeZone === "string") {
+              slot = {
+                date: reference.slice(0, 10), zone: timeZone,
+                point: reference.slice(11), start: start.slice(11, 16), end: end.slice(11, 16),
+                sameStart: comparison.sameStart, withinSlot: comparison.withinSlot,
+              };
+            }
+          }
+        }
         collectDates(name, rows);
         hits.add(source);
         evidence.push(JSON.stringify(rows, null, 1));
@@ -496,10 +545,20 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
       return true;
     },
     needsLedger: () => tables.some(table => table.deductions.length),
-    // Assign references only in successful, visible public tool results. The
-    // original evidence remains immutable for verification and reauthorization.
-    cite(messages: Message[]) {
-      if (!intent.publicSources || !complete()) return;
+    responseSchema(messages: Message[]) {
+      if (!complete()) return;
+      if (slot) return {
+        type: "object", additionalProperties: false, required: ["scope", "sameStart", "withinSlot", "answer"],
+        properties: {
+          scope: { type: "string", enum: ["localComparison", "other"],
+            description: "Use localComparison to compare the source time with the calendar start and interval on the same clock. Use other for unrelated questions, conversions or different zones." },
+          sameStart: { type: "boolean", description: "Do the displayed local readings have the same start?" },
+          withinSlot: { type: "boolean", description: "Does the displayed point fall in the half-open slot?" },
+          answer: { type: "string", description: "Empty for localComparison. Otherwise answer the question using the evidence." },
+        },
+      };
+      if (!intent.publicSources) return;
+      // Only successful, visible public records can supply a citation ID.
       const links = new Set(evidenceLinks({ outsideOrg: true, data: evidence }));
       for (const message of messages) {
         if (message.role !== "tool") continue;
@@ -513,8 +572,7 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
               id = "[[S" + (references.size + 1) + "]]";
               references.set(link, id);
             }
-            const url = URL.parse(link)!;
-            return id + " (" + url.hostname + url.pathname + ")";
+            return id + " (" + sourceLabel(link) + ")";
           });
         }
       }
@@ -526,7 +584,25 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
         },
       };
     },
-    resolve(answer: string, output?: unknown) {
+    resolve(answer: string, output?: unknown, t?: Awaited<ReturnType<typeof copilotMessages>>) {
+      if (slot) {
+        resolved = undefined;
+        if (!record(output) || output.sameStart !== slot.sameStart || output.withinSlot !== slot.withinSlot) return "";
+        // The model selects the scope. Render both predicates from the verified
+        // clocks so that generated prose cannot contradict the comparison.
+        if (output.scope === "localComparison" && t) {
+          resolved = t("copilot.lookup.clockComparison", {
+            date: slot.date, point: slot.point, start: slot.start, end: slot.end, zone: slot.zone,
+            same: String(slot.sameStart), inside: String(slot.withinSlot),
+          });
+        } else if (output.scope === "other" && typeof output.answer === "string") {
+          // A different question may need a conversion or a location. A prose
+          // restatement of the same pair must go through the typed comparison.
+          if (output.answer.includes(slot.point) && output.answer.includes(slot.start)) return "";
+          resolved = output.answer.trim();
+        }
+        return resolved ?? "";
+      }
       if (!intent.publicSources) return answer;
       if (!references.size) return "";
       if (!record(output) || typeof output.answer !== "string" || !output.answer.trim() ||
@@ -540,11 +616,13 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
       }
       const text = output.answer.trim();
       if (/https?:\/\/|\[\[S/i.test(text)) return "";
-      const full = [text, ...cited].join("\n\n");
+      const full = bindLabels(text, references, cited);
       if (!supportedClaims(full, prompt, [...cited].map(url => documents.get(url)!), true)) return "";
       return full;
     },
+    needsClockMessage: () => !!slot,
     verify(answer: string) {
+      if (!answer.trim() || slot && answer !== resolved) return false;
       if (intent.publicSources && /\[\[S/i.test(answer)) return false;
       const compare = previous && (intent.related || intent.refresh && /compare|difference|change|\u6bd4|\u53d8\u52a8|\u53d8\u5316|\u5dee/iu.test(prompt));
       return complete() && supportedClaims(answer, prompt, compare ? [...evidence, previous] : evidence, intent.publicSources, tables);

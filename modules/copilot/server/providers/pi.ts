@@ -406,8 +406,9 @@ export function streamOver(models: Pick<ModelService, "generate">, task: Pick<Ag
           messages = [{ role: "system", content: system }];
           messages.push({ role: "user", content: original });
         }
-        const citations = lookup?.cite(messages);
-        const request = { use: task.use, messages, ...(citations && { output: citations }), ...((source || task.authorizeSources || task.authorizeHistory) && { authorize: async () => {
+        const schema = lookup?.responseSchema(messages);
+        const clockMessage = lookup?.needsClockMessage() ? await copilotMessages(task.context) : undefined;
+        const request = { use: task.use, messages, ...(schema && { output: schema }), ...((source || task.authorizeSources || task.authorizeHistory) && { authorize: async () => {
           await task.authorizeHistory?.();
           if (source) await source.authorize(checkedReads);
           await task.authorizeSources?.();
@@ -468,15 +469,15 @@ export function streamOver(models: Pick<ModelService, "generate">, task: Pick<Ag
           if (summarizeDraft && answer.toolCalls.length) {
             answer = { ...answer, finish: "stop", text: (await copilotMessages(task.context))("copilot.output.unverified"), toolCalls: [] };
           }
-          if (lookup && !answer.toolCalls.length) answer.text = lookup.resolve(answer.text, answer.output);
+          if (lookup && !answer.toolCalls.length) answer.text = lookup.resolve(answer.text, answer.output, clockMessage);
           if (lookup && !answer.toolCalls.length && budget > 1 && lookup.complete() && !lookup.verify(answer.text)) {
             modelCalls++;
             answer = await models.generate({ ...request, messages: [...messages, {
-              role: "user", content: "Reconcile the evidence before giving one consistent conclusion. Answer concisely using only verified identifiers, quantities and units. Omit inferred units and extra commentary. For time comparisons give the exact clocks. Omit unrequested time differences." +
+              role: "user", content: "Reconcile the evidence before giving one consistent conclusion. Answer concisely using only verified identifiers, quantities and units. Preserve spelled-out quantities in the original notation. Omit inferred units and extra commentary. For time comparisons give the exact clocks. Omit unrequested time differences." +
                 (lookup.needsLedger() ? " Show explicit addition and subtraction equations with a result per row. Subtract each named deduction and account for all other commitments before combining rows." : "") +
                 (lookup.providers.length ? " Put the returned reference IDs in sources. Do not include links or reference IDs in the answer field." : ""),
             }] }, task.context);
-            answer.text = lookup.resolve(answer.text, answer.output);
+            answer.text = lookup.resolve(answer.text, answer.output, clockMessage);
           }
           if (lookup && !answer.toolCalls.length && modelCalls < task.maxTurns && offered.length && lookup.retry()) {
             modelCalls++;

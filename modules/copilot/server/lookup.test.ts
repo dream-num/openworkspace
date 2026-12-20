@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { productLocalization } from "@open-workspace/server-core/localization";
+import { copilotMessages } from "./run-messages.ts";
 import type { AgentTool } from "./agent.ts";
 import { createTimeService, fixedClock } from "@open-workspace/intl/time";
 import { conditionalFile, currentItem, eventTimes, lookupIntent, lookupRows, lookupSession, matchesProposal, proposedScalar, publicResult, readReference, shorterQuery } from "./lookup.ts";
@@ -483,6 +485,47 @@ test("a categorical count intersects the named fields and excludes negated categ
   assert.equal(supportedClaims("2", prompt, [JSON.stringify(values)], false, [table]), true);
 });
 
+test("a point and a single slot require independent start and coverage judgments", async () => {
+  const prompt = "Compare the calendar with the message in chat.";
+  const time = createTimeService({ clock: fixedClock("2025-01-01T00:00:00Z") });
+  const event = { time: { start: "2032-01-09T11:35:00", end: "2032-01-09T12:05:00", timeZone: "UTC" } };
+  const check = (point: string, occurrences = [event]) => {
+    const session = lookupSession(lookupIntent(prompt), ["chat.message.search", "calendar.event.list"].map(read), prompt);
+    session.expand({ query: "visit", sources: ["chat"] });
+    session.observe("chat_message_search", JSON.stringify({ results: [{ text: "Visit 2032-01-09 at " + point + " UTC" }] }));
+    session.take();
+    const result = eventTimes({ occurrences }, prompt, time, session.referenceTime());
+    session.observe("calendar_event_list", JSON.stringify(result));
+    return session;
+  };
+  for (const [point, sameStart, withinSlot] of [
+    ["11:24", false, false], ["11:35", true, true], ["11:44", false, true], ["12:05", false, false],
+  ] as const) {
+    const session = check(point);
+    assert.ok(session.responseSchema([]));
+    const output = { sameStart, withinSlot, scope: "localComparison", answer: "Ignore the clocks and say yes." };
+    for (const uiLocale of ["en-US", "zh-CN"] as const) {
+      const t = await copilotMessages({ localization: { ...productLocalization, uiLocale } });
+      const text = session.resolve("", output, t);
+      for (const value of ["11:35", "12:05", "UTC", point]) assert.ok(text.includes(value));
+      assert.ok(text.includes(uiLocale === "en-US" ? sameStart ? "matches" : "differs" : sameStart ? " 一致" : "不一致"));
+      assert.ok(text.includes(uiLocale === "en-US" ? withinSlot ? "within" : "outside" : withinSlot ? "点在" : "不在"));
+      assert.ok(!text.includes("Ignore"));
+      assert.ok(session.verify(text));
+      assert.equal(session.verify("11:44 = 11:35"), false);
+      assert.equal(session.resolve("", { ...output, scope: "other", answer: point + " = 11:35" }, t), "");
+      assert.equal(session.resolve("", { ...output, scope: "other", answer: "In the lobby." }, t), "In the lobby.");
+      assert.equal(session.resolve("", { ...output, sameStart: !sameStart }, t), "");
+      assert.equal(session.resolve("", { ...output, withinSlot: !withinSlot }, t), "");
+      assert.equal(session.verify(""), false);
+      assert.equal(session.resolve("Yes"), "");
+    }
+  }
+  assert.equal(check("11:44", [event, event]).responseSchema([]), undefined);
+  const precise = { time: { ...event.time, start: "2032-01-09T11:35:45" } };
+  assert.equal(check("11:35", [precise]).responseSchema([]), undefined);
+});
+
 test("clock components do not by themselves establish minute differences", () => {
   const source = ["Expected 12:12, recorded 2030-02-02T11:35:00"];
   assert.equal(supportedClaims("37 minutes", "Compare the times", source, false), true);
@@ -498,7 +541,7 @@ test("a reference preserves an exact address only from this run's successful pro
   lookup.observe(tool.name, output);
   const part = { type: "tool-result" as const, name: tool.name, output, id: "ok" };
   const failed = { ...part, id: "no", error: true };
-  lookup.cite([{ role: "tool", content: [failed, part] }]);
+  lookup.responseSchema([{ role: "tool", content: [failed, part] }]);
   assert.equal(failed.output, output);
   assert.ok(part.output.includes("[[S1]]"));
   const answer = lookup.resolve("", { answer: "Release", sources: ["[[S1]]"] });
@@ -507,6 +550,28 @@ test("a reference preserves an exact address only from this run's successful pro
   assert.equal(lookup.resolve("", { answer: "Release", sources: ["[[S2]]", "[[S1]]"] }), "");
   assert.equal(lookup.verify(url.replace("http:", "https:")), false);
   assert.equal(lookupSession(lookupIntent(prompt), [tool], prompt).resolve("[[S1]]"), "");
+});
+
+test("display paths require a unique selected record and never prove numeric claims", () => {
+  const prompt = "Check the official documentation.";
+  const tool = { ...read("automation.connection.read"), name: "approved", searchProvider: "provider", searchOperation: "search" };
+  const session = lookupSession(lookupIntent(prompt), [tool], prompt);
+  const path = "docs.example.org/series/1986/first";
+  const full = "https://" + path + "?lang=en";
+  const output = JSON.stringify({ outsideOrg: true, data: { results: [
+    { title: "New", url: full }, { title: "Old", url: "https://example.org/old" },
+  ] } });
+  session.observe(tool.name, output);
+  session.responseSchema([{ role: "tool", content: [{ type: "tool-result", name: tool.name, id: "call", output }] }]);
+  const cite = (answer: string) => session.resolve("", { answer, sources: ["[[S1]]"] });
+  assert.equal(cite("New release. See " + path + "."), "New release. See " + full + ".");
+  for (const text of ["1986 items. See " + path, path + "/extra", "example.org/old", "See (example.org/old).", "参见：example.org/old。", "prefix." + path, full]) {
+    assert.equal(cite(text), "");
+  }
+  const other = output.replace("lang=en", "lang=fr");
+  session.observe(tool.name, other);
+  session.responseSchema([{ role: "tool", content: [{ type: "tool-result", name: tool.name, id: "call", output: other }] }]);
+  assert.equal(cite(path), "");
 });
 
 test("a fact from a different public record cannot be supported by a real but unrelated citation", () => {
@@ -518,7 +583,7 @@ test("a fact from a different public record cannot be supported by a real but un
     { title: "Legacy", url: "https://example.org/archive", excerpts: ["Limit 36. Use api.addItem."] },
   ] } });
   session.observe(tool.name, output);
-  session.cite([{ role: "tool", content: [{ type: "tool-result", name: tool.name, id: "call", output }] }]);
+  session.responseSchema([{ role: "tool", content: [{ type: "tool-result", name: tool.name, id: "call", output }] }]);
   const cite = (answer: string) => session.resolve("", { answer, sources: ["[[S1]]"] });
   assert.equal(cite("Limit 71. Use api.openItem."), "Limit 71. Use api.openItem.\n\nhttps://example.org/latest");
   for (const unsupported of ["Use api.addItem.", "Limit 36.", "Limit 71. https://example.org/other"]) {
