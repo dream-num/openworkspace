@@ -8,7 +8,7 @@ import type { ServerContext } from "@open-workspace/server-core/module";
 
 /*
  * Authenticated HTTP routes for Project access, Projects, Asynchronous Advisor,
- * and Post-Decision Watches (ADR 0122).
+ * and Project Reminders (ADR 0122).
  *
  * Every route requires live identity (`allow("read" | "write", { pipeline: true })`)
  * and dispatches exclusively through `CapabilityRegistry.execute(...)`.
@@ -217,11 +217,11 @@ export function registerGoalRoutes(options: {
     }
   });
 
-  // --- Asynchronous Decision Advisor ---
+  // --- Asynchronous Project Advisor ---
 
   app.post<{ Params: { projectId: string } }>(`${API}/projects/p/:projectId/advisor/run`, {
     preHandler: allow("write", { pipeline: true }),
-    schema: { tags: ["projects"], summary: "Run the Decision Advisor on a Project" },
+    schema: { tags: ["projects"], summary: "Run the Project Advisor on a Project" },
   }, async (request, reply) => {
     try {
       return await exec(request, PROJECT_CAPABILITIES.advisorRun, { projectId: request.params.projectId });
@@ -234,7 +234,7 @@ export function registerGoalRoutes(options: {
     `${API}/projects/p/:projectId/advisor/findings`,
     {
       preHandler: allow("read", { pipeline: true }),
-      schema: { tags: ["projects"], summary: "List Decision Advisor findings on a Project" },
+      schema: { tags: ["projects"], summary: "List Project Advisor findings on a Project" },
     },
     async (request, reply) => {
       try {
@@ -252,7 +252,7 @@ export function registerGoalRoutes(options: {
     `${API}/projects/p/:projectId/advisor/findings/:findingId`,
     {
       preHandler: allow("write", { pipeline: true }),
-      schema: { tags: ["projects"], summary: "Update status of a Decision Advisor finding" },
+      schema: { tags: ["projects"], summary: "Update status of a Project Advisor finding" },
     },
     async (request, reply) => {
       try {
@@ -267,11 +267,11 @@ export function registerGoalRoutes(options: {
     },
   );
 
-  // --- Post-Decision Watches ---
+  // --- Project Reminders ---
 
   app.post<{ Params: { projectId: string }; Body: Record<string, unknown> }>(`${API}/projects/p/:projectId/watches`, {
     preHandler: allow("write", { pipeline: true }),
-    schema: { tags: ["projects"], summary: "Create a post-decision watch on a Project" },
+    schema: { tags: ["projects"], summary: "Create a reminder on a Project" },
   }, async (request, reply) => {
     try {
       const watch = await exec(request, PROJECT_CAPABILITIES.watchCreate, {
@@ -288,7 +288,7 @@ export function registerGoalRoutes(options: {
     `${API}/projects/p/:projectId/watches`,
     {
       preHandler: allow("read", { pipeline: true }),
-      schema: { tags: ["projects"], summary: "List post-decision watches on a Project" },
+      schema: { tags: ["projects"], summary: "List reminderes on a Project" },
     },
     async (request, reply) => {
       try {
@@ -304,7 +304,7 @@ export function registerGoalRoutes(options: {
 
   app.post<{ Params: { projectId: string } }>(`${API}/projects/p/:projectId/watches/evaluate`, {
     preHandler: allow("write", { pipeline: true }),
-    schema: { tags: ["projects"], summary: "Evaluate post-decision watches on a Project" },
+    schema: { tags: ["projects"], summary: "Evaluate reminderes on a Project" },
   }, async (request, reply) => {
     try {
       return await exec(request, PROJECT_CAPABILITIES.watchEvaluate, { projectId: request.params.projectId });
@@ -317,7 +317,7 @@ export function registerGoalRoutes(options: {
     `${API}/projects/p/:projectId/watches/:watchId/dismiss`,
     {
       preHandler: allow("write", { pipeline: true }),
-      schema: { tags: ["projects"], summary: "Dismiss a post-decision watch" },
+      schema: { tags: ["projects"], summary: "Dismiss a reminder" },
     },
     async (request, reply) => {
       try {

@@ -74,10 +74,7 @@ export function createGoalPassageSource(options: {
       if (resource.type !== PROJECT_RESOURCE_TYPE) return undefined;
       const goal = await goalsRepository.getGoal(resource.workspace, resource.id);
       if (!goal) return undefined;
-      const [linkedIds, reports] = await Promise.all([
-        goalsRepository.listLinkedDecisionIds(resource.workspace, goal.id),
-        goalsRepository.listReports(resource.workspace, goal.id),
-      ]);
+      const reports = await goalsRepository.listReports(resource.workspace, goal.id);
       const lines: string[] = [
         `Project: ${goal.title} (${goal.state})`,
         ...(goal.summary ? [goal.summary] : []),
@@ -85,7 +82,6 @@ export function createGoalPassageSource(options: {
         ...(goal.plan?.criteria ? ["Acceptance: " + goal.plan.criteria] : []),
         // Task-level facts require their own access check on each read.
         ...(goal.plan?.milestones.map(mark => [mark.done ? "Completed" : "Milestone", mark.date, mark.title].join(" · ")) ?? []),
-        ...(linkedIds.length ? [`Linked decisions: ${linkedIds.length}`] : []),
         ...(reports.length ? [`Generated reports: ${reports.length}`] : []),
       ];
       return {

@@ -14,7 +14,7 @@ Open Workspace {{version}}. Work as the current person. Use their selected proje
 
 - Check `capability:projects.identity.me` for current roles and creation rights. An administrator manages scoped creation under **Admin › Apps › Projects**.
 - Use `capability:projects.project.list` to search active or archived projects. For a similar earlier project, check what materials, roles, meetings and approvals were needed. Treat these as suggestions. Never copy old grants, recipients or enabled automations.
-- Start with `capability:projects.project.create`. A name is sufficient. The member may work without a formal decision, an approval process or an agent.
+- Start with `capability:projects.project.create`. A name is sufficient. The member may work without an approval process or an agent.
 - Use `capability:projects.project.get` to inspect the current project, participants and readable bindings. Use `capability:projects.project.update` for changes. Check the current version before writing.
 - Use `capability:projects.project.participants.set` for the team. Inspect `capability:projects.project.share.list` before changing access with `capability:projects.project.share.grant` or `capability:projects.project.share.revoke`. Group membership, project access and original file permissions are separate. Only the owner can transfer ownership using `capability:projects.project.transfer`.
 

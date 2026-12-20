@@ -4,38 +4,7 @@ import { moduleMessages, productLocalization, type LocalizationService } from "@
 import english from "./messages.ts";
 import chinese from "./messages.zh-CN.ts";
 import { randomUUID } from "node:crypto";
-import {
-  APPROVAL_REQUEST_RESOURCE,
-  APPROVAL_TEMPLATE_RESOURCE,
-  approvalFormFieldsOf,
-  approvalsEvents,
-  approvalStarterTemplates,
-  defaultSpecialCases,
-  defaultTimeoutConfig,
-  normalizeSpecialCases,
-  validateApprovalFormStructure,
-  type ApprovalAgentDelegationView,
-  type ApprovalAttachment,
-  type ApprovalChainSpec,
-  type ApprovalCommentView,
-  type ApprovalDelegateView,
-  type ApprovalFormSchema,
-  type ApprovalHubItem,
-  type ApprovalHubView,
-  type ApprovalRequestDetail,
-  type ApprovalRequestStatus,
-  type ApprovalRoutePreview,
-  type ApprovalSpecialCasesConfig,
-  type ApprovalStepDecision,
-  type ApprovalStepView,
-  type ApprovalSubjectKind,
-  type ApprovalSubmitterAudience,
-  type ApprovalTemplateStatus,
-  type ApprovalTemplateVersionView,
-  type ApprovalTemplateView,
-  type ApprovalTimeoutConfig,
-  type DepartmentRouteOverride,
-} from "@open-workspace/core/approvals";
+import { APPROVAL_REQUEST_RESOURCE, APPROVAL_TEMPLATE_RESOURCE, approvalFormFieldsOf, approvalsEvents, approvalStarterTemplates, defaultTimeoutConfig, normalizeSpecialCases, validateApprovalFormStructure, type ApprovalAgentDelegationView, type ApprovalAttachment, type ApprovalChainSpec, type ApprovalCommentView, type ApprovalDelegateView, type ApprovalFormSchema, type ApprovalHubItem, type ApprovalHubView, type ApprovalRequestDetail, type ApprovalRequestStatus, type ApprovalRoutePreview, type ApprovalSpecialCasesConfig, type ApprovalStepDecision, type ApprovalStepView, type ApprovalSubjectKind, type ApprovalSubmitterAudience, type ApprovalTemplateStatus, type ApprovalTemplateVersionView, type ApprovalTemplateView, type ApprovalTimeoutConfig, type DepartmentRouteOverride } from "@open-workspace/core/approvals";
 import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
 import { defaultExplicitLabel, hasExplicitAiDisclosureText } from "@open-workspace/core/ai-disclosure";
 import { WorkspaceError } from "@open-workspace/core/errors";
@@ -63,7 +32,6 @@ import { fingerprintOf } from "@open-workspace/server-core/capabilities";
 import type { DriveApprovalsPort } from "@open-workspace/server-core/drive-approvals";
 import type { Events } from "@open-workspace/server-core/events";
 import type { LearningCapturePort } from "@open-workspace/server-core/learning";
-import type { DecisionSourcePort } from "@open-workspace/server-core/projects";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { Notifications } from "@open-workspace/server-core/notifications";
 import type { OrganizationRolesPort } from "@open-workspace/server-core/org-roles";
@@ -119,7 +87,6 @@ export interface ApprovalsServiceOptions {
   calendarOoo?: () => CalendarOooPort | undefined;
   todos?: () => ApprovalTodosPort | undefined;
   learning?: () => LearningCapturePort | undefined;
-  decisionSources?: () => DecisionSourcePort | undefined;
   now?: () => number;
 }
 
@@ -717,23 +684,6 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       }
     });
 
-    if (versionRow) {
-      try {
-        await options.decisionSources?.()?.syncApprovalTemplate?.(context, {
-          id: stored.id,
-          slug: stored.slug,
-          name: stored.name,
-          description: stored.description,
-          scopeDepartmentId: stored.scopeDepartmentId,
-          requiredMaterials: approvalFormFieldsOf(stored.formSchema)
-            .filter((f) => f.required)
-            .map((f) => f.label),
-        });
-      } catch {
-        // Isolate post-commit decision-type sync so template publish & audit logging never fail.
-      }
-    }
-
     noteAudit(context, {
       resource: { workspace: context.workspace, type: APPROVAL_TEMPLATE_RESOURCE, id: stored.id },
       resourceRevision: stored.activeVersion,
@@ -863,23 +813,6 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       }
     });
 
-    if (snapshot) {
-      try {
-        await options.decisionSources?.()?.syncApprovalTemplate?.(context, {
-          id: updated.id,
-          slug: updated.slug,
-          name: updated.name,
-          description: updated.description,
-          scopeDepartmentId: updated.scopeDepartmentId,
-          requiredMaterials: approvalFormFieldsOf(updated.formSchema)
-            .filter((f) => f.required)
-            .map((f) => f.label),
-        });
-      } catch {
-        // Isolate post-commit decision-type sync so template publish & audit logging never fail.
-      }
-    }
-
     noteAudit(context, {
       resource: { workspace: context.workspace, type: APPROVAL_TEMPLATE_RESOURCE, id: updated.id },
       resourceRevision: nextVersion,
@@ -937,21 +870,6 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
         publishedBy: context.actor.id,
       }, { subject: updated.id });
     });
-
-    try {
-      await options.decisionSources?.()?.syncApprovalTemplate?.(context, {
-        id: updated.id,
-        slug: updated.slug,
-        name: updated.name,
-        description: updated.description,
-        scopeDepartmentId: updated.scopeDepartmentId,
-        requiredMaterials: approvalFormFieldsOf(updated.formSchema)
-          .filter((f) => f.required)
-          .map((f) => f.label),
-      });
-    } catch {
-      // Isolate post-commit decision-type sync so template publish & audit logging never fail.
-    }
 
     noteAudit(context, {
       resource: { workspace: context.workspace, type: APPROVAL_TEMPLATE_RESOURCE, id: updated.id },
@@ -1752,31 +1670,6 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       resourceRevision: lockedVersion,
     });
 
-    // Z.2 / BP73: Register this approval request as a structured decision without copying the approval record.
-    // Strictly expose ONLY active/reached step approvers as deciders (never future waiting-step approvers, B.4).
-    const reachedApproverIds = [...new Set(steps.filter((s) => s.status !== "waiting").flatMap((s) => s.assignedUserIds).filter(Boolean))];
-    await options.decisionSources?.()?.propose(context, {
-      sourceKind: "approval",
-      sourceModule: "approvals",
-      sourceRef: { workspace: context.workspace, type: APPROVAL_REQUEST_RESOURCE, id: request.id },
-      sourcePath: "structured",
-      question: request.title,
-      typeId: template.slug,
-      typeSlug: template.slug,
-      ownerId: request.requesterId,
-      deciderIds: reachedApproverIds,
-      informedIds: copyToUserIds,
-      ...(primaryDeptId ? { departmentId: primaryDeptId } : {}),
-      fields: {
-        approvalRequestId: request.id,
-        templateId: template.id,
-        templateSlug: template.slug,
-        templateName: template.name,
-        ...(preview.amount !== undefined ? { amount: preview.amount } : {}),
-        ...(preview.currency ? { currency: preview.currency } : {}),
-      },
-    }).catch(() => undefined);
-
     const freshSteps = await repository.listSteps(context.workspace, request.id);
     return buildRequestDetail(context, request, freshSteps, template);
   }
@@ -2118,17 +2011,6 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
 
     if (nextActiveStep) {
       await notifyStepAssigned(context, updatedRequest, nextActiveStep, versionSnap?.name ?? template?.name, template?.slug);
-      // Z.2 / BP73: Now that the next step is active, add its newly reached approvers to the linked decision's deciderIds.
-      await options.decisionSources?.()?.propose(context, {
-        sourceKind: "approval",
-        sourceModule: "approvals",
-        sourceRef: { workspace: context.workspace, type: APPROVAL_REQUEST_RESOURCE, id: updatedRequest.id },
-        sourcePath: "structured",
-        question: updatedRequest.title,
-        typeId: template?.slug,
-        ownerId: updatedRequest.requesterId,
-        deciderIds: nextActiveStep.assignedUserIds.filter(Boolean),
-      }).catch(() => undefined);
     }
     if ((updatedRequest.status === "approved" || updatedRequest.status === "declined") && notifications) {
       const tellUsers = [...new Set([updatedRequest.requesterId, ...updatedRequest.copyToUserIds])];
@@ -2149,17 +2031,6 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     const freshSteps = await repository.listSteps(context.workspace, request.id);
     if (updatedRequest.status === "approved" || updatedRequest.status === "declined") {
       await recordLearningTrajectory(context, updatedRequest, updatedRequest.status, freshSteps);
-      // Z.2 / BP73: Transition the linked decision to decided when the approval completes.
-      await options.decisionSources?.()?.syncResolution(context, {
-        sourceKind: "approval",
-        sourceRef: { workspace: context.workspace, type: APPROVAL_REQUEST_RESOURCE, id: updatedRequest.id },
-        state: "decided",
-        chosenOptionId: updatedRequest.status === "approved" ? "Approve" : "Decline",
-        decidedBy: context.actor.id,
-        decidedByKind: decidedByAgent ? "agent" : "person",
-        rationale: input.comment?.trim() || `Approval ${updatedRequest.status} by ${nameOf(people, context.actor.id)}.`,
-        gradedOutcome: "completed_in_business_terms",
-      }).catch(() => undefined);
     }
 
     noteAudit(context, {
@@ -2533,13 +2404,6 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       await completeTodosForUsers(context.workspace, request.id, s.assignedUserIds);
     }
 
-    await options.decisionSources?.()?.syncResolution(context, {
-      sourceKind: "approval",
-      sourceRef: { workspace: context.workspace, type: APPROVAL_REQUEST_RESOURCE, id: updated.id },
-      state: "withdrawn",
-      rationale: input.reason?.trim() || "Approval request withdrawn.",
-    }).catch(() => undefined);
-
     return buildRequestDetail(context, updated, steps, template);
   }
 
@@ -2688,16 +2552,6 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
 
     if (stepToNotify) {
       await notifyStepAssigned(context, request, stepToNotify, template?.name, template?.slug, notifyOnlyUsers);
-      await options.decisionSources?.()?.propose(context, {
-        sourceKind: "approval",
-        sourceModule: "approvals",
-        sourceRef: { workspace: context.workspace, type: APPROVAL_REQUEST_RESOURCE, id: request.id },
-        sourcePath: "structured",
-        question: request.title,
-        typeId: template?.slug,
-        ownerId: request.requesterId,
-        deciderIds: stepToNotify.assignedUserIds.filter(Boolean),
-      }).catch(() => undefined);
     }
 
     const freshSteps = await repository.listSteps(context.workspace, request.id);

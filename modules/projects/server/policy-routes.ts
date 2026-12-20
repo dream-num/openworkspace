@@ -11,7 +11,7 @@ import { POLICY_CAPABILITIES } from "./policy-capabilities.ts";
  *
  * Every route enforces live identity via `allow("read" | "write", { pipeline: true })`
  * and dispatches exclusively through `CapabilityRegistry.execute(...)`.
- * Static policy routes are registered before `:policyId` / `:decisionId` parameter routes.
+ * Static policy routes are registered before `:policyId` parameter routes.
  */
 
 const HTTP_STATUS: Record<ErrorCode, number> = {
@@ -37,7 +37,7 @@ function sendError(request: FastifyRequest, reply: FastifyReply, error: unknown)
     if (body.retryAfter !== undefined) reply.header("Retry-After", String(body.retryAfter));
     return reply.code(code).send(body);
   }
-  request.log.error(error, "Unhandled decision policies route error.");
+  request.log.error(error, "Unhandled policies route error.");
   return reply.code(500).send({ code: "internal", message: "An internal error occurred." });
 }
 
@@ -92,7 +92,7 @@ export function registerPolicyRoutes(options: {
   });
 
   app.get<{
-    Querystring: { asOf?: string; slug?: string; departmentId?: string; decisionTypeId?: string; query?: string };
+    Querystring: { asOf?: string; slug?: string; departmentId?: string; query?: string };
   }>(`${API}/projects/policies/in-force`, {
     preHandler: allow("read", { pipeline: true }),
     schema: {
@@ -106,7 +106,6 @@ export function registerPolicyRoutes(options: {
         ...(q.asOf ? { asOf: q.asOf } : {}),
         ...(q.slug ? { slug: q.slug } : {}),
         ...(q.departmentId ? { departmentId: q.departmentId } : {}),
-        ...(q.decisionTypeId ? { decisionTypeId: q.decisionTypeId } : {}),
         ...(q.query ? { query: q.query } : {}),
       });
     } catch (error) {
@@ -229,74 +228,6 @@ export function registerPolicyRoutes(options: {
         return await exec(request, POLICY_CAPABILITIES.get, {
           policyId: request.params.policyId,
         });
-      } catch (error) {
-        return sendError(request, reply, error);
-      }
-    },
-  );
-
-  // --- Decision Policy Pinning & Exceptions ---
-
-  app.get<{ Params: { decisionId: string } }>(
-    `${API}/projects/:decisionId/policies`,
-    {
-      preHandler: allow("read", { pipeline: true }),
-      schema: {
-        tags: ["projects"],
-        summary: "List pinned policy versions and exceptions on a readable decision",
-      },
-    },
-    async (request, reply) => {
-      try {
-        return await exec(request, POLICY_CAPABILITIES.listPins, {
-          decisionId: request.params.decisionId,
-        });
-      } catch (error) {
-        return sendError(request, reply, error);
-      }
-    },
-  );
-
-  app.post<{ Params: { decisionId: string }; Body: Record<string, unknown> }>(
-    `${API}/projects/:decisionId/policies/pin`,
-    {
-      preHandler: allow("write", { pipeline: true }),
-      schema: {
-        tags: ["projects"],
-        summary: "Pin an approved in-force policy version onto a decision (with optional exception)",
-      },
-    },
-    async (request, reply) => {
-      try {
-        const body = asPlainBody(request.body);
-        const created = await exec(request, POLICY_CAPABILITIES.pinToDecision, {
-          ...body,
-          decisionId: request.params.decisionId,
-        });
-        return reply.code(201).send(created);
-      } catch (error) {
-        return sendError(request, reply, error);
-      }
-    },
-  );
-
-  app.post<{ Params: { decisionId: string }; Body: Record<string, unknown> }>(
-    `${API}/projects/:decisionId/policies/exception`,
-    {
-      preHandler: allow("write", { pipeline: true }),
-      schema: {
-        tags: ["projects"],
-        summary: "Record an above-limit one-off exception against an in-force policy version on a decision",
-      },
-    },
-    async (request, reply) => {
-      try {
-        const body = asPlainBody(request.body);
-        const created = await exec(request, POLICY_CAPABILITIES.recordException, {
-          ...body,
-          decisionId: request.params.decisionId,
-        });
-        return reply.code(201).send(created);
       } catch (error) {
         return sendError(request, reply, error);
       }

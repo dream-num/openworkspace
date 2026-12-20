@@ -7,16 +7,13 @@ import { createTasks } from "@open-workspace/server-core/tasks";
 import { memoryTasks } from "@open-workspace/server-core/tasks/memory";
 import { memoryProjectPoliciesRepository, POLICY_RESOURCE } from "./policy-repository.ts";
 import { createPoliciesService } from "./policy-service.ts";
-import { memoryProjectRecordsRepository } from "./repository.ts";
 
 test("Policy search checks the effective interval at read time without changing historical citations", async () => {
   const policiesRepository = memoryProjectPoliciesRepository();
   let now = 9;
-  const noDecision = async () => assert.fail("A policy search must not open a decision.");
   const source = createPoliciesService({
-    policiesRepository, projectRecordsRepository: memoryProjectRecordsRepository(), now: () => now,
+    policiesRepository, now: () => now,
     events: createEvents({ outbox: memoryOutbox(), tasks: createTasks({ repository: memoryTasks() }) }),
-    requireReadableDecision: noDecision, requireEditableDecision: noDecision,
   }).createPolicyPassageSource();
   const context: ExecutionContext = {
     workspace: "studio", actor: { id: "ada", name: "Ada", kind: "person" }, scopes: ["read"], role: "member", channel: "http", requestId: "policy",
