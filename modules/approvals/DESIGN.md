@@ -2,6 +2,18 @@
 
 How `modules/approvals` is built. What it owns and where it stands is in [README.md](README.md); steps are in [PLAN.md](PLAN.md).
 
+## Authoring and release (BP55, prepare and decide)
+
+The authoring surface and programs use the same template, form, recursive chain and version contracts. The Studio canvas provides the interaction reference. The approval editor owns its rendering and never imports another module's client. Branch order is significant. A condition group contains typed leaves, nested all/any groups or an exclusion. A copied branch receives fresh IDs throughout. The shared department picker accepts authorized directory entries and emits IDs only after confirmation.
+
+The `approvals.template` family supports HTTP and CLI. Administrative MCP exposure follows the organization setting and requires an administrative grant. The administrator's own agent uses the existing interactive administration policy. None of these operations grants the right to decide a request.
+
+1. Read `describe` for targets, comparison operators, schema, edit shape and example. Use `get` for the template ID and updatedAt. For example, run `ows call approvals.template.describe '{}' --json`. MCP uses the same IDs with dots replaced by underscores.
+2. `plan` applies ordered edits to a copy. `generate` sends the goal and template context to the configured structured-output model. The same edit interpreter handles both. Unresolved department names yield questions and discard the partial proposal. Neither path executes generated code or saves a template.
+3. `validate` checks references, nesting, termination rules and directory assignments. `simulate` resolves form samples through the request resolver using a permitted requester, department overrides and delegates. It writes no requests, notifications or assignments. Samples are examples, not exhaustive path coverage.
+4. `draft.save` requires the current expectedRevision when editing. Saving leaves published snapshots intact. Review a stored draft by ID and revision with `review`. Its reviewKey binds the editor, workspace, version, revision and current department heads. Confirm before `publish`. A stale key requires a fresh review. Pass the same idempotency key on network retries. The repository checks the revision inside the write transaction. Existing requests retain their starting version.
+5. Grant checks run on each call. A department administrator may only simulate as another member within the managed scope. Report suggestions derive from the caller's filtered aggregates. They never update the workflow.
+
 ## Routing, progress and cover
 
 A quick template creates a normal versioned definition. The request records step identifiers and its version. When a waiting step activates, the resolver checks its people against the directory and current delegation windows. A `department_heads` step needs eligible heads for every selected department and at least two distinct people. All-of review fails closed if delegation or role conflicts collapse the required seats. Concurrent decisions serialize on the active step and re-evaluate a vote against the same step when a peer has just voted.

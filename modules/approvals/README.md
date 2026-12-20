@@ -25,6 +25,14 @@ File attachments use the Drive port to record a version at submission. Readers n
 
 Choose cover in a leave request, or open **Delegations** in the Approval Center. Leave cover starts only after final approval and within the chosen dates. One active or scheduled rule is supported per person. Choosing specific templates excludes Drive. Including pending work transfers eligible undecided assignments. Clear the rule to reclaim them.
 
+### Designing an approval workflow
+
+For BP55 B.2–B.4 (**prepare**, **decide**, **review**), start from a quick template or an empty request. In Advanced setup, use a plus between two steps to insert a reviewer or a condition at that position. A branch runs the first matching path, then rejoins the main sequence. Use separate branch steps when both checks must run. Select a step to edit it. The phone view offers a return to the route. You can reorder within a path without dragging, duplicate a subtree, or undo an edit.
+
+Use the organization picker to search by department path or head, narrow to siblings, or choose multiple departments. A parent selection covers that department alone. Each selected department needs an active head and joint review needs distinct people. A department added later enters the picker on refresh. Existing reviewer rules retain their IDs.
+
+The assistant can propose a new route or revise an existing draft when an administrator enables **Draft approval workflows** in AI models. The goal, template name, field labels and routing rules go to the configured chat model. Check the proposal, apply it locally, simulate with representative values and review the release before confirming. An administrator can perform the same work without a model through the rule editor or structured plan edits.
+
 ### Business categories and reports
 
 For BP55 B.2–B.4 (**prepare**, **decide**, **review**), open **Approval Center → Business categories** or **Admin → Apps → Approvals**. Both edit the same organization catalog. Ten localized categories are available initially. New templates select an active category. Drive requests can leave it blank. Submitted names and requester departments stay with the request across subsequent changes.
