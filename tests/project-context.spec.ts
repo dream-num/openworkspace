@@ -200,7 +200,7 @@ test("project references, traceable relationships, scoped follow-ups and revocat
       if (args.suggest) requestsForProjects.push(args);
     });
     await add.click();
-    await expect(picker.getByRole("menuitem")).toHaveCount(6);
+    await expect(picker.getByRole("menuitem")).toHaveCount(7);
     await capture("13-add");
     expect(requestsForProjects).toHaveLength(0);
     await picker.getByRole("menuitem", { name: "\u9879\u76ee", exact: true }).click();
@@ -244,7 +244,7 @@ test("project references, traceable relationships, scoped follow-ups and revocat
     await expect(editor.locator("[data-mention=project]")).toHaveCount(1);
     await choose("\u9879\u76ee");
     await picker.getByRole("button", { name: "\u9879\u76ee", exact: true }).click();
-    await expect(picker.getByRole("menuitem")).toHaveCount(6);
+    await expect(picker.getByRole("menuitem")).toHaveCount(7);
     await add.click();
     await editor.press("Backspace");
     await expect(field).toHaveValue("");
@@ -430,7 +430,9 @@ test("project references, traceable relationships, scoped follow-ups and revocat
     await saved(page, 30_000);
     await page.locator('.univer-host canvas[id^="univer-sheet-main-canvas_"]').click({ position: { x: 76, y: 35 }, timeout: 15_000 });
     await menu(page, "Insert", "Comment");
-    await page.keyboard.type(comment);
+    // Insert the complete quote in one input event. A sheet refresh during
+    // individual key presses can reset the caret in the comment editor.
+    await page.keyboard.insertText(comment);
     await page.getByRole("button", { name: "Comment", exact: true }).click({ timeout: 15_000 });
     await saved(page, 20_000);
     const card = page.locator('[id^="PANEL-"], [id^="CELL-"]').filter({ hasText: comment, visible: true }).first();
@@ -485,6 +487,32 @@ test("project references, traceable relationships, scoped follow-ups and revocat
     await page.keyboard.press("Escape");
     await expect(sharing).toBeHidden();
     expect((await mine("projects.project.list", { suggest: true, query: "\u5ba2\u6237" })).suggestions).toEqual([]);
+    await page.goto(server.origin + "/#/copilot");
+    const prompt = page.locator(".cp-composer textarea").last();
+    await prompt.fill("@" + release.title);
+    await page.locator(".cp-mention").getByText(release.title, { exact: true }).click();
+    await page.keyboard.insertText("Prepare a private brief");
+    const draft = await prompt.inputValue();
+    await page.locator(".cp-plus-trigger:visible").last().click();
+    await page.getByRole("menuitem", { name: "\u9884\u7ea6\u9879\u76ee\u4f1a\u8bae" }).click();
+    const booking = page.locator(".cal-event-dialog");
+    await expect(booking.locator(".cal-title-field")).toHaveValue(release.title);
+    await expect(booking.locator(".ml-person")).toHaveCount(1);
+    const created = page.waitForResponse(response => response.url().endsWith("/capabilities/calendar.event.create"));
+    await booking.getByRole("button", { name: "\u4fdd\u5b58", exact: true }).click();
+    const meeting = await (await created).json();
+    expect(meeting.calendar).toBe(release.scheduleId);
+    expect(meeting.description ?? "").toBe("");
+    await expect(booking).toBeHidden();
+    await expect(prompt).toHaveValue(draft);
+    // Access can change after the project was added to the prompt.
+    await admin("projects.project.archive", { projectId: release.id, note: "Delivery complete" });
+    await page.locator(".cp-plus-trigger:visible").last().click();
+    await page.getByRole("menuitem", { name: "\u9884\u7ea6\u9879\u76ee\u4f1a\u8bae" }).click();
+    await expect(page.getByRole("dialog").getByRole("alert")).toContainText("\u9879\u76ee\u5df2\u5f52\u6863");
+    await expect(booking).toBeHidden();
+    await expect(prompt).toHaveValue(draft);
+    await capture("22-archived-booking", page);
   } catch (reason) {
     await capture("owner-failure", page).catch(() => undefined);
     await capture("failure").catch(() => undefined);

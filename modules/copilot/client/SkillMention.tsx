@@ -218,7 +218,8 @@ export function PromptText({ run }: { run: RunView }) {
     appendUntil(start);
     const citation = run.sourceCitations?.find(c => c.kind === "project" && c.projectId === projectId);
     if (citation) parts.push(<ProjectChip key={start} href={"#/projects/p/" + encodeURIComponent(projectId)} mention={run.prompt.slice(start, end)}/>);
-    else parts.push(<span key={start}>{t("copilot.project.unavailable")}</span>);
+    else parts.push(<span key={start}>{t(run.state === "running" || run.state === "waiting"
+      ? "copilot.project.checking" : "copilot.project.unavailable")}</span>);
     from = end;
   }
   appendUntil(run.prompt.length);

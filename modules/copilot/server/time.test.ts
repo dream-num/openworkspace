@@ -81,6 +81,9 @@ test("the same words are read in the task's own time zone: where it is already M
   const nine = only(readTimes("tomorrow at 9:00", tokyo, time));
   assert.deepEqual(nine.value, { kind: "dateTime", local: "2026-12-01T09:00:00", timeZone: "Asia/Tokyo", instant: "2026-12-01T00:00:00.000Z" });
   assert.deepEqual(readTimes("先顾哪一点？语气再客气一点。态度好一点，语速慢一点。", newYork, time), []);
+  assert.deepEqual(readTimes("请用中文分三点回答，列出 3 点建议。", newYork, time), []);
+  assert.deepEqual(readTimes("归纳为以下两点。第一点是风险。", newYork, time), []);
+  assert.equal(only(readTimes("下午三点开会，分三点总结", newYork, time)).text, "下午三点");
   assert.equal(only(readTimes("改到一点见", newYork, time)).text, "一点");
   assert.equal(only(readTimes("下午一点见", newYork, time)).text, "下午一点");
   const afternoon = only(readTimes("明天下午三点半", newYork, time));

@@ -1,3 +1,4 @@
+import { PROJECT_RESOURCE_TYPE } from "@open-workspace/core/projects";
 import type { PromptToken } from "./project-references";
 import { useSyncExternalStore } from "react";
 import { currentSession, session as whoIsHere } from "@open-workspace/client-core/account";
@@ -216,7 +217,11 @@ export function createConversationStore(mode: "regular" | "setup" | "identity" |
       const draftTarget = action === "draftChatReply" ? surfaceDraftTarget() : undefined;
       // A question limited to chosen sources must never include the open app.
       const fixed = !action || options?.refresh ? state.binding?.surface : undefined;
-      const context = personal || mode === "private" || sourceSelection || summaryRequest ? undefined : await captureContext(setup, fixed);
+      const captured = personal || mode === "private" || sourceSelection || summaryRequest ? undefined : await captureContext(setup, fixed);
+      // A project is admitted through its checked source selection. Exiting that
+      // scope must also stop the ambient surface from resending it.
+      const context = !fixed && captured?.moduleId === "projects" && captured.resources.some(item => item.type === PROJECT_RESOURCE_TYPE)
+        ? undefined : captured;
       if (revision !== generation || (action && surfaceGeneration() !== checkedGeneration)) return;
       let session = state.session ?? upcoming;
       if (lookup) {
