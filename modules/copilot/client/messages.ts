@@ -212,7 +212,6 @@ export default {
   "copilot.source.workspace": "Workspace sources",
   "copilot.source.connections": "Connected accounts",
   "copilot.source.manage": "Manage connections",
-  "copilot.source.done": "Done",
   "copilot.source.cited": "Sources used",
   "copilot.source.read": "Read the selected connection",
   "copilot.source.search": "Search workspace sources",

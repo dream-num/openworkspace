@@ -214,7 +214,6 @@ export default {
   "copilot.source.workspace": "工作区来源",
   "copilot.source.connections": "已连接的账户",
   "copilot.source.manage": "管理连接",
-  "copilot.source.done": "完成",
   "copilot.source.cited": "引用来源",
   "copilot.source.read": "读取所选连接",
   "copilot.source.search": "检索工作区资料",
