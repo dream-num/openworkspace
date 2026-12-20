@@ -54,6 +54,7 @@ test("published data sources retain their own discovery path without overriding 
 });
 
 test("locating a file and recalling a note preserve discovery without bypassing explicit sources", () => {
+  assert.equal(lookupIntent("Make certain the signed records match.").specific, true);
   assert.equal(lookupIntent("Where are the contracts?").specific, false);
   assert.equal(lookupIntent("Read back our previous notes.").specific, false);
   assert.equal(lookupIntent("Where is the shipment according to the invoice?").specific, true);

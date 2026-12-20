@@ -1056,13 +1056,14 @@ test("discovery preserves requested outputs and excludes writes for official-sou
     catalogTool("office.document.create", "office", "command"),
     catalogTool("drive.file.search", "drive"),
   ];
-  const [site, report, sheet, official, limited] = await offeredFor(entries, [
+  const [site, report, sheet, official, limited, comparison] = await offeredFor(entries, [
     "创建一个官网", "Make a report without generating a PDF", "Can you make a spreadsheet?",
     "请核对官网公布的交付日期。", "Read-only. Can you make a spreadsheet?",
+    "Make sure the invoice matches the contract. Do not edit anything.",
   ], false, undefined, true);
   assert.ok(site.includes("sites.project.create"));
   for (const tools of [report, sheet]) assert.ok(tools.includes("office.document.create"));
-  for (const tools of [official, limited]) {
+  for (const tools of [official, limited, comparison]) {
     assert.ok(!tools.includes("sites.project.create"));
     assert.ok(!tools.includes("office.document.create"));
   }
