@@ -4,6 +4,7 @@ import {
 } from "@open-workspace/core/address-book";
 import { SEARCH_LIMIT, type DirectoryEntry, type DirectoryKind } from "@open-workspace/core/people";
 import { Avatar } from "./DirectoryAvatar";
+import { PeoplePopup } from "./PeoplePopup";
 import { LoadingBar } from "../ui/LoadingBar";
 import { useT } from "../i18n";
 import { inspectPerson, PersonName } from "./PersonCard";
@@ -150,7 +151,7 @@ export function usePeopleSearch(query: string | undefined, { kinds, sources, inc
 }
 
 export { Avatar } from "./DirectoryAvatar";
-export { PeoplePopup } from "./PeoplePopup";
+export { PeoplePopup };
 
 /** What a row says under the name: an address, a guest's mark, an agent's person, a group's or label's size. */
 function useDetail() {
@@ -242,12 +243,15 @@ const ordered = (results: PickerEntry[]) => SECTIONS.flatMap(({ kind }) => resul
  * A field that picks people where there is no text to mention them in. Typing narrows the list from the first
  * character; an empty field shows the place and recent people on focus.
  */
-export function PeoplePicker({ label, placeholder, onPick, kinds, sources, includeContacts, includeLabels, among, exclude, disabled, showSourceBadge, inputId, value, onValueChange, searchOnFocus = true, additional = [] }: PeopleQuery & {
+export function PeoplePicker({ label, placeholder, onPick, kinds, sources, includeContacts, includeLabels, among, exclude, disabled, showSourceBadge, inputId, value, onValueChange, searchOnFocus = true, additional = [], floating }: PeopleQuery & {
   label: string; placeholder?: string; onPick: (entry: PickerEntry) => void; disabled?: boolean; showSourceBadge?: boolean;
+  /** Keep results above clipping or scrolling containers, aligned with the field. */
+  floating?: boolean;
   searchOnFocus?: boolean; additional?: PickerEntry[];
   inputId?: string; value?: string; onValueChange?: (next: string) => void;
 }) {
   const id = useId();
+  const anchor = useRef<HTMLInputElement>(null);
   const [internalText, setInternalText] = useState("");
   const text = value !== undefined ? value : internalText;
   const setText = (next: string) => {
@@ -271,12 +275,14 @@ export function PeoplePicker({ label, placeholder, onPick, kinds, sources, inclu
     const needle = pending.trim().toLowerCase();
     if ([results[0].name, results[0].email].some(value => value?.toLowerCase() === needle)) pick(results[0]);
   }, [pending, visible, text, found.loading]);
+  const list = visible && <PeopleList id={`${id}-list`} label={label} results={results} active={active} loading={found.loading} failed={found.failed} more={found.more}
+    showSourceBadge={showSourceBadge ?? unified} onPick={pick} onActive={setActive}/>;
   return <div className="pp-field" onBlur={event => {
     if (event.currentTarget.contains(event.relatedTarget)) return;
     setPending(undefined);
     setOpen(false);
   }}>
-    <input id={inputId} type="text" role="combobox" aria-label={label} placeholder={placeholder} value={text} disabled={disabled} autoComplete="off"
+    <input ref={anchor} id={inputId} type="text" role="combobox" aria-label={label} placeholder={placeholder} value={text} disabled={disabled} autoComplete="off"
       aria-expanded={visible} aria-controls={visible ? `${id}-list` : undefined} aria-autocomplete="list" aria-activedescendant={visible && results[active] ? `${id}-list-${active}` : undefined}
       onChange={(event) => { setPending(undefined); setText(event.target.value); setOpen(true); }}
       onFocus={() => setOpen(true)}
@@ -288,8 +294,7 @@ export function PeoplePicker({ label, placeholder, onPick, kinds, sources, inclu
         if (event.key === "Escape") event.stopPropagation();
         listKeys(event, results, active, setActive, pick, () => setOpen(false));
       }}/>
-    {visible && <div className="pp-popup"><PeopleList id={`${id}-list`} label={label} results={results} active={active} loading={found.loading} failed={found.failed} more={found.more}
-      showSourceBadge={showSourceBadge ?? unified} onPick={pick} onActive={setActive}/></div>}
+    {list && (floating ? <PeoplePopup anchor={anchor}>{list}</PeoplePopup> : <div className="pp-popup">{list}</div>)}
   </div>;
 }
 

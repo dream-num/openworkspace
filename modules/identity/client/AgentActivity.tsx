@@ -182,7 +182,7 @@ export function ActivityList({ read, undo, empty, label }: { read: ReadTasks; un
       <button type="button" className={placeFilter === "all" ? "primary" : "secondary"} onClick={() => setPlaceFilter("all")}>{t("identity.agents.filterAll")}</button>
       <button type="button" className={placeFilter === "places" ? "primary" : "secondary"} onClick={() => setPlaceFilter("places")}>{t("identity.agents.filterPlaces")}</button>
     </div>}
-    {visible && !visible.length && <p className="ca-row">{empty}</p>}
+    {visible && !visible.length && <p className="ca-row ma-empty">{empty}</p>}
     {visible && visible.length > 0 && <ul className="ma-tasks" aria-label={label}>
       {visible.map((task) => <Task key={task.id} task={task} undo={undo} pending={actions.pending} onUndo={(step) => void undoStep(task, step)}/>)}
     </ul>}

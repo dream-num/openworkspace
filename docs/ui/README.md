@@ -318,14 +318,14 @@ The shared people picker, the @ menu, the mention pill, the person card (PE1) an
 
 ## MCP / CLI settings
 
-The account menu's connection page reuses the personal Settings layout, with one column of outlined cards and the same account and product navigation. Chromium measured the light page on 2026-11-22. The reference is the workspace’s [Language and region page](settings.md). The shared account menu follows the [measured account controls](drive.md). Client examples follow the [VS Code MCP configuration reference](https://code.visualstudio.com/docs/agents/reference/mcp-configuration) and [Claude Code MCP guide](https://code.claude.com/docs/en/mcp).
+The account menu opens the [personal settings layout](settings.md#account-page-layout) with a column of outlined cards. Client examples follow the [VS Code MCP configuration reference](https://code.visualstudio.com/docs/agents/reference/mcp-configuration) and [Claude Code MCP guide](https://code.claude.com/docs/en/mcp). Chrome measured the Google pack on 2026-12-20.
 
-| Viewport | Card width | Horizontal content | Row padding | Border / radius | Heading |
-| --- | --- | --- | --- | --- | --- |
-| 1440 × 900 | 688 px | 1440 px | 16 × 24 px | 1 px #e0e3e7 / 8 px | Google Sans Variable, 28/36 px |
-| 390 × 844 | 358 px | 390 px | 16 × 24 px | 1 px #e0e3e7 / 8 px | Google Sans Variable, 28/36 px |
+| Viewport | Card width | Row padding | Border / radius | Heading |
+| --- | --- | --- | --- | --- |
+| 1440 × 900 | 792 px | 16 × 24 px | 1 px / 12 px | 24/32 px |
+| 390 × 844 | 358 px | 16 × 16 px | 1 px / 12 px | 24/32 px |
 
-In a side-by-side comparison at 1440 px, the Settings and connection panels measured 736 px and 720 px. At 390 px both panels filled the viewport, with 16 px on each side. The Settings form uses a 32 px desktop heading and a 24 px mobile heading. The connection page groups several setup methods under a centered 28 px heading at both widths. The browser tests attach cropped views of Settings, the keyboard-opened client examples and a granted test app with its revocation control focused at each size.
+The desktop card previously measured 688 px. It now shares the width and leading edge of My agents and Connections. A copy action sits inside each code block, below its text on phones. Commands stay left-to-right in either reading direction. Changing the tool selection replaces the address and clears the copy status for all three affected snippets. If clipboard access fails, a message explains how to copy the selectable text manually.
 
 The VS Code example is JSON for the client's workspace `mcp.json`. The Claude Code example is a terminal command. Both copy the selected address and share the workspace’s copy control. Local deployments show that they need no token. On a deployment with accounts, the page leads to My agents, where the person's connected apps are listed with what each may do and disconnected ([sign-in.md](sign-in.md#my-agents)). The CLI card gives instructions for running from a checkout and shows device sign-in only on deployments with accounts.
 

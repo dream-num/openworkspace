@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
 import { connectorSignIns, mcpProviders, type ConnectorSignInKind, type ConnectorView, type OfferedConnector } from "@open-workspace/automation-contracts/connectors";
 import type {
   DataConnectionView, PersonalConnectionPolicy, PersonalOutboundWritePolicy,
@@ -13,8 +13,12 @@ import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { formatWhen } from "@open-workspace/client-core/model";
 import { errorText, Modal } from "@open-workspace/client-core/shell";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
+import { Button } from "@open-workspace/client-core/ui/Button";
+import { Dialog as AccountDialog } from "@open-workspace/client-core/ui/Dialog";
+import { TextField } from "@open-workspace/client-core/ui/TextField";
+import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import { Link, Plus } from "@open-workspace/client-core/ui/icons";
-import { SelectControl } from "@open-workspace/client-core/ui/Select";
+import { Select } from "@open-workspace/client-core/ui/Select";
 import "./flows.css";
 import "./connectors.css";
 
@@ -183,7 +187,7 @@ function ConnectionList({ manager, tab, inline }: { manager?: ConnectionManagerP
 
   const cards = <>
       <Heading id="cn-manager-title">{t("flows.connectors.title")}</Heading>
-      <p className="cn-lead">{t("flows.connectors.lead")}</p>
+      <p className={manager || tab ? "cn-lead" : "ac-lead"}>{t("flows.connectors.lead")}</p>
       {tab && <nav className="fl-library-tabs" aria-label={t("flows.connectors.title")}>
         {tabs.map(key => <a key={key} href={`#/flows/connections/${key}`} aria-current={tab === key ? "page" : undefined}>{t(`flows.hub.tabs.${key}`)}</a>)}
       </nav>}
@@ -248,8 +252,8 @@ function ConnectionList({ manager, tab, inline }: { manager?: ConnectionManagerP
             {provider.name}
             <span>{t(provider.registrationOrigin ? "flows.connectors.login" : provider.id === "github" ? "flows.connectors.personalToken" : "flows.connectors.appRequired")}</span>
           </button>)}
+          <Button className="cn-custom" icon={Plus} variant="outlined" onClick={() => setAdding("custom")}>{t("flows.connectors.addServer")}</Button>
         </div>
-        <div className="cn-actions"><button type="button" className="text-button" onClick={() => setAdding("custom")}>{t("flows.connectors.addServer")}</button></div>
       </section>}
 
       {!manager && (!tab || tab === "mine") && <PersonalDataConnectionsSection/>}
@@ -257,7 +261,7 @@ function ConnectionList({ manager, tab, inline }: { manager?: ConnectionManagerP
   return <>
     {manager ? !adding && !keyFor && <Modal className="file-dialog cn-manager" labelledBy="cn-manager-title" onClose={manager.onClose}>
       {cards}<div className="dialog-actions"><button type="button" className="text-button" onClick={manager.onClose}>{t("flows.connectors.close")}</button></div>
-    </Modal> : <main className={tab ? "cn-page cn-studio" : "cn-page"}>{cards}</main>}
+    </Modal> : <main className={tab ? "cn-page cn-studio" : "ac-page cn-page"}>{cards}</main>}
     {keyFor && <KeyDialog connector={keyFor} onClose={() => setKeyFor(undefined)} onDone={updated}/>}
     {adding && <AddServer provider={adding === "custom" ? undefined : adding} onClose={() => setAdding(undefined)} onDone={async made => {
       setAdding(undefined);
@@ -269,24 +273,29 @@ function ConnectionList({ manager, tab, inline }: { manager?: ConnectionManagerP
 
 function Dialog({ title, action, onClose, onSubmit, disabled, children }: { title: ReactNode; action: string; onClose: () => void; onSubmit: () => Promise<unknown>; disabled?: boolean; children: ReactNode }) {
   const t = useT();
-  const [busy, setBusy] = useState(false);
+  const form = useId();
+  const pending = usePendingAction();
   const [failure, setFailure] = useState("");
-  const submit = async (event: FormEvent) => {
+  const submit = (event: FormEvent) => {
     event.preventDefault();
-    setBusy(true);
-    try { await onSubmit(); onClose(); } catch (error) { setFailure(errorText(error)); setBusy(false); }
+    if (disabled) return;
+    void pending.run("submit", async () => {
+      setFailure("");
+      try { await onSubmit(); onClose(); }
+      catch (error) { setFailure(errorText(error)); }
+    });
   };
-  return <Modal className="file-dialog fl-conn-dialog" labelledBy="cn-dialog-title" onClose={onClose}>
-    <form onSubmit={(event) => void submit(event)}>
-      <h2 id="cn-dialog-title">{title}</h2>
+  return <AccountDialog open className="cn-dialog" title={title} closeLabel={t("flows.connectors.close")}
+    onOpenChange={open => { if (!open && !pending.pending) onClose(); }}
+    actions={<>
+      <Button disabled={!!pending.pending} onClick={onClose}>{t("flows.cancel")}</Button>
+      <Button variant="filled" form={form} type="submit" {...pending.button("submit", disabled)}>{action}</Button>
+    </>}>
+    <form id={form} onSubmit={submit} onChange={() => setFailure("")}>
       {children}
-      {failure && <p className="error" role="alert">{failure}</p>}
-      <div className="dialog-actions">
-        <button type="button" className="text-button" onClick={onClose}>{t("flows.cancel")}</button>
-        <button className="text-button" disabled={busy || disabled}>{action}</button>
-      </div>
+      {failure && <p className="cn-error" role="alert">{failure}</p>}
     </form>
-  </Modal>;
+  </AccountDialog>;
 }
 
 /** A connector signed in to with a key: the person gives theirs, sealed at once and never shown again. */
@@ -296,7 +305,7 @@ function KeyDialog({ connector, onClose, onDone }: { connector: OfferedConnector
   return <Dialog title={t("flows.connectors.connectTo", { name: connector.name })} action={t("flows.connectors.connect")} disabled={!key.trim()} onClose={onClose}
     onSubmit={() => callCapability("automation.connector.connect", { connector: connector.id, key: key.trim() }).then(onDone)}>
     <p>{t("flows.connectors.keyLead")}</p>
-    <label className="fl-conn-field">{t("flows.connectors.key")}<input type="password" autoComplete="off" value={key} onChange={(event) => setKey(event.target.value)}/></label>
+    <TextField label={t("flows.connectors.key")} type="password" autoComplete="off" value={key} onChange={(event) => setKey(event.target.value)}/>
   </Dialog>;
 }
 
@@ -316,7 +325,7 @@ function AddServer({ provider, onClose, onDone }: { provider?: Provider; onClose
   const title = provider ? <><ProviderMark id={provider.id}/>{t("flows.connectors.connectTo", { name: preset })}</> : t("flows.connectors.addServer");
   const action = !provider ? t("flows.connectors.add")
     : kind === "key" ? t("flows.connectors.verifyKey") : t("flows.connectors.continue", { name: preset });
-  const nameField = <label className="fl-conn-field">{t("flows.mine.name")}<input value={name} maxLength={80} onChange={event => setName(event.target.value)}/></label>;
+  const nameField = <TextField label={t("flows.mine.name")} value={name} maxLength={80} onChange={event => setName(event.target.value)}/>;
   const changeKind = (value: ConnectorSignInKind) => {
     setKind(value);
     setClientId(""); setClientSecret(""); setScope(""); setKey("");
@@ -332,34 +341,34 @@ function AddServer({ provider, onClose, onDone }: { provider?: Provider; onClose
     <p>{t("flows.connectors.addLead")}</p>
     {!provider && <>
       {nameField}
-      <label className="fl-conn-field">{t("flows.connectors.address")}<input type="url" value={address} onChange={event => setAddress(event.target.value)}/></label>
-      <label className="fl-conn-field">{t("flows.connectors.signIn")}<SelectControl value={kind} onChange={event => changeKind(event.target.value as ConnectorSignInKind)}>
+      <TextField label={t("flows.connectors.address")} type="url" value={address} onChange={event => setAddress(event.target.value)}/>
+      <Select label={t("flows.connectors.signIn")} value={kind} onChange={event => changeKind(event.target.value as ConnectorSignInKind)}>
         {connectorSignIns.map(signIn => <option key={signIn} value={signIn}>{t(`flows.connectors.signInKind.${signIn}`)}</option>)}
-      </SelectControl></label>
+      </Select>
     </>}
     {automatic && <p>{t("flows.connectors.loginHint", { name: preset })}</p>}
     {kind === "oauth" && !automatic && <>
       {clientGuides[providerId] && <p><a href={clientGuides[providerId]} target="_blank" rel="noopener noreferrer">{t("flows.connectors.setupGuide", { name: preset })}</a></p>}
-      <RedirectUri/>
-      <label className="fl-conn-field">{t("flows.connections.clientId")}<input value={clientId} autoComplete="off" onChange={event => setClientId(event.target.value)}/></label>
-      <label className="fl-conn-field">{t("flows.connectors.optionalSecret")}<input type="password" autoComplete="off" value={clientSecret} onChange={event => setClientSecret(event.target.value)}/></label>
-      <label className="fl-conn-field">{t("flows.connectors.optionalScope")}<input value={scope} onChange={event => setScope(event.target.value)}/></label>
+      <RedirectUri wrap/>
+      <TextField label={t("flows.connections.clientId")} value={clientId} autoComplete="off" onChange={event => setClientId(event.target.value)}/>
+      <TextField label={t("flows.connectors.optionalSecret")} type="password" autoComplete="off" value={clientSecret} onChange={event => setClientSecret(event.target.value)}/>
+      <TextField label={t("flows.connectors.optionalScope")} value={scope} onChange={event => setScope(event.target.value)}/>
     </>}
     {kind === "key" && <>
       {provider && <p>
         {providerId === "github" && <>{t("flows.connectors.githubHint")} </>}
         <a href={tokenGuides[providerId]} target="_blank" rel="noopener noreferrer">{t(providerId === "github" ? "flows.connectors.createToken" : "flows.connectors.tokenGuide")}</a>
       </p>}
-      <label className="fl-conn-field">{t(provider ? tokenLabels[providerId] ?? "flows.connectors.accessToken" : "flows.connectors.key")}<input type="password" autoComplete="off" value={key} onChange={event => setKey(event.target.value)}/></label>
+      <TextField label={t(provider ? tokenLabels[providerId] ?? "flows.connectors.accessToken" : "flows.connectors.key")} type="password" autoComplete="off" value={key} onChange={event => setKey(event.target.value)}/>
       {provider && <p className="fl-conn-hint">{t("flows.connectors.tokenHint", { name: preset })}</p>}
     </>}
     {provider && <details className="fl-conn-group">
       <summary>{t("flows.connectors.moreOptions")}</summary>
       {nameField}
       {kind === "oauth" && registration.choice}
-      {tokenGuides[providerId] && <button type="button" className="text-button" onClick={() => changeKind(kind === "key" ? "oauth" : "key")}>
+      {tokenGuides[providerId] && <Button onClick={() => changeKind(kind === "key" ? "oauth" : "key")}>
         {t(kind === "key" ? "flows.connectors.useOAuth" : "flows.connectors.useToken")}
-      </button>}
+      </Button>}
     </details>}
   </Dialog>;
 }
@@ -446,7 +455,7 @@ function PersonalDataConnectionsSection() {
         </div>)}
       </div>}
     {policy?.allowed && <div className="cn-actions">
-      <button type="button" className="text-button" onClick={() => setAdding(true)}>{t("flows.datasync.personal.add")}</button>
+      <Button icon={Plus} variant="outlined" onClick={() => setAdding(true)}>{t("flows.datasync.personal.add")}</Button>
     </div>}
     {editing && <EditPersonalConnection connection={editing} onClose={() => setEditing(undefined)}
       onDone={() => { setStatusById({}); load(); }}/>}
@@ -472,11 +481,9 @@ function EditPersonalConnection({ connection, onClose, onDone }: {
       onDone();
     }}>
     <p>{connection.address}</p>
-    <label className="fl-conn-field">{t("flows.mine.name")}<input value={name} maxLength={120} onChange={event => setName(event.target.value)}/></label>
+    <TextField label={t("flows.mine.name")} value={name} maxLength={120} onChange={event => setName(event.target.value)}/>
     {(connection.kind !== "http" || connection.config.authKind && connection.config.authKind !== "none") &&
-      <label className="fl-conn-field">{t("flows.hub.replace")}
-        <input type="password" value={secret} autoComplete="new-password" onChange={event => setSecret(event.target.value)}/>
-      </label>}
+      <TextField label={t("flows.hub.replace")} type="password" value={secret} autoComplete="new-password" onChange={event => setSecret(event.target.value)}/>}
   </Dialog>;
 }
 
@@ -495,7 +502,7 @@ export function AddPersonalDataConnectionDialog({ onClose, onDone, write = false
       onDone(made);
     }}>
     <p>{t(write ? "flows.hub.personalWrite" : "flows.datasync.personal.addLead")}</p>
-    <label className="fl-conn-field">{t("flows.mine.name")}<input value={name} maxLength={120} onChange={(e) => setName(e.target.value)}/></label>
+    <TextField label={t("flows.mine.name")} value={name} maxLength={120} onChange={(e) => setName(e.target.value)}/>
     {picker}
     {fields}
     <p className="fl-conn-hint">{t("flows.datasync.secretHint")}</p>

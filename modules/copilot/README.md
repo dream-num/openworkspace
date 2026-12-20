@@ -4,6 +4,8 @@ The workspace's own assistant in the client, and each person's Workspace Agent: 
 
 For business questions the agent can use [graph context](../knowledge/README.md#business-context-for-studio-and-workspace-agent) under its person's grants. During an eligible proactive wake it can ask Studio for a review template once per day. The agent proposes the review once and remembers the request even if dismissed. A structured risk supports a weekly review of that specific object. When the sorter flags a current blocker and the server matches its event text to a single visible open task, it can suggest a manual read-only check. Expand the proposal to read current evidence. Accepting saves an inactive flow. Turning it on remains a separate choice. The normal wake settings, model availability, working hours and budget still apply.
 
+For factual questions in a private conversation the agent can choose a set of readable sources together. File matches are opened under the caller's permissions. A title alone cannot support an answer. Follow-ups recheck access to the files used by earlier turns.
+
 Technical design: [DESIGN.md](DESIGN.md). Implementation plan: [PLAN.md](PLAN.md).
 
 | | |

@@ -204,8 +204,13 @@ test.describe("Connections for people and agents", () => {
       expect(await services.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
       await services.getByRole("button", { name: /GitHub/ }).click();
       const github = page.getByRole("dialog", { name: "Connect GitHub" });
+      await expect(github).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(github).toBeHidden();
+      await expect(services.getByRole("button", { name: /GitHub/ })).toBeFocused();
+      await page.keyboard.press("Enter");
       const token = github.getByLabel("Personal access token");
-      await expect(github.locator("svg use")).toHaveAttribute("href", /#mcp-github$/);
+      await expect(github.locator("svg.cn-provider-mark use")).toHaveAttribute("href", /#mcp-github$/);
       await expect(token).toHaveAttribute("type", "password");
       await expect(github.getByRole("link", { name: /fine-grained/ })).toHaveAttribute("href", "https://github.com/settings/personal-access-tokens/new");
       await expect(github.getByLabel("Client ID")).toHaveCount(0);

@@ -1,13 +1,15 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { routes } from "@open-workspace/core/api";
 import { administers } from "@open-workspace/core/organization";
 import { useSession } from "@open-workspace/client-core/account";
 import type { AppPageProps } from "@open-workspace/client-core/apps";
 import { ProductBar } from "@open-workspace/client-core/home/bar";
 import { useT } from "@open-workspace/client-core/i18n";
-import { Copy, KeyRound, Keyboard, Link } from "@open-workspace/client-core/ui/icons";
+import { Button } from "@open-workspace/client-core/ui/Button";
+import { Radio } from "@open-workspace/client-core/ui/Radio";
+import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
+import { Check, ChevronDown, Copy, KeyRound, Keyboard, Link } from "@open-workspace/client-core/ui/icons";
 import "./connect.css";
-import "./agents.css";
 
 /** The toolsets the page offers to put in the address; `core` is what the address lists without one (AGF-017). */
 const toolsetChoices = ["core", "all"] as const;
@@ -15,12 +17,28 @@ const toolsetChoices = ["core", "all"] as const;
 /** A line to copy, with its button. */
 function Copyable({ label, value }: { label: string; value: string }) {
   const t = useT();
-  const [copied, setCopied] = useState(false);
+  const action = usePendingAction();
+  const [feedback, setFeedback] = useState<"copied" | "failed">();
+  useEffect(() => {
+    if (feedback !== "copied") return;
+    const timer = window.setTimeout(() => setFeedback(undefined), 2000);
+    return () => window.clearTimeout(timer);
+  }, [feedback]);
+  const copy = async () => {
+    setFeedback(undefined);
+    try {
+      await navigator.clipboard.writeText(value);
+      setFeedback("copied");
+    } catch {
+      setFeedback("failed");
+    }
+  };
   return <div className="ca-copy">
-    <code aria-label={label}>{value}</code>
-    <button type="button" className="text-button" aria-label={t("identity.connect.copyOf", { what: label })} onClick={() => void navigator.clipboard?.writeText(value).then(() => setCopied(true), () => setCopied(false))}>
-      <Copy size={16}/>{copied ? t("identity.connect.copied") : t("identity.connect.copy")}
-    </button>
+    <code dir="ltr" aria-label={label}>{value}</code>
+    <Button icon={feedback === "copied" ? Check : Copy} aria-label={t("identity.connect.copyOf", { what: label })} {...action.click("copy", copy)}>
+      <span role="status">{t(feedback === "copied" ? "identity.connect.copied" : "identity.connect.copy")}</span>
+    </Button>
+    {feedback === "failed" && <span role="alert">{t("identity.connect.copyFailed")}</span>}
   </div>;
 }
 
@@ -41,28 +59,27 @@ export default function ConnectAssistant({ app }: AppPageProps) {
   const scopeText = (scope: string) => t(scope === "read" ? "workspace.appCanRead" : scope === "write" ? "workspace.appCanWrite" : "workspace.appCanAdminister");
   return <div className="ph ca-shell">
     <ProductBar app={app}/>
-    <main className="ca-page">
+    <main className="ac-page ca-page">
       <h1>{t("identity.connect.title")}</h1>
-      <p className="ca-lead">{t("identity.connect.lead")}</p>
+      <p className="ac-lead">{t("identity.connect.lead")}</p>
 
       <section className="ca-card" aria-labelledby="ca-mcp">
         <header><Link size={24}/><div><h2 id="ca-mcp">{t("identity.connect.mcpTitle")}</h2><p>{t("identity.connect.mcpLead")}</p></div></header>
         <div className="ca-row">
           <h3>{t("identity.connect.address")}</h3>
-          <Copyable label={t("identity.connect.address")} value={address}/>
+          <Copyable key={address} label={t("identity.connect.address")} value={address}/>
           <fieldset className="ca-choice">
             <legend>{t("identity.connect.tools")}</legend>
-            {toolsetChoices.map((choice) => <label key={choice}>
-              <input type="radio" name="toolsets" value={choice} checked={toolsets === choice} onChange={() => setToolsets(choice)}/>
-              {t(choice === "core" ? "identity.connect.toolsCore" : "identity.connect.toolsAll")}
-            </label>)}
+            {toolsetChoices.map((choice) => <Radio key={choice} name="toolsets" value={choice}
+              checked={toolsets === choice} onChange={() => setToolsets(choice)}
+              label={t(choice === "core" ? "identity.connect.toolsCore" : "identity.connect.toolsAll")}/>)}
           </fieldset>
           <p className="ca-note">{t("identity.connect.toolAccess")}</p>
-          <details className="ca-clients"><summary>{t("identity.connect.clientExamples")}</summary>
+          <details className="ca-clients"><summary>{t("identity.connect.clientExamples")}<ChevronDown size={18} aria-hidden/></summary>
             <h3>{t("identity.connect.vscode")}</h3>
-            <Copyable label={t("identity.connect.vscode")} value={JSON.stringify({ servers: { workspace: { type: "http", url: address } } }, null, 2)}/>
+            <Copyable key={address} label={t("identity.connect.vscode")} value={JSON.stringify({ servers: { workspace: { type: "http", url: address } } }, null, 2)}/>
             <h3>{t("identity.connect.claudeCode")}</h3>
-            <Copyable label={t("identity.connect.claudeCode")} value={`claude mcp add --transport http workspace '${address}'`}/>
+            <Copyable key={address + "-claude"} label={t("identity.connect.claudeCode")} value={`claude mcp add --transport http workspace '${address}'`}/>
           </details>
         </div>
         <div className="ca-row">
@@ -93,7 +110,7 @@ export default function ConnectAssistant({ app }: AppPageProps) {
 
       <section className="ca-card" aria-labelledby="ca-apps">
         <header><KeyRound size={24}/><div><h2 id="ca-apps">{t("identity.connect.agentsTitle")}</h2><p>{withAccounts ? t("identity.connect.agentsLead") : t("identity.connect.noTokens")}</p></div></header>
-        {withAccounts && <div className="ca-row"><a className="ma-link" href="#/agents">{t("identity.connect.agentsOpen")}</a></div>}
+        {withAccounts && <div className="ca-row"><Button variant="outlined" href="#/agents">{t("identity.connect.agentsOpen")}</Button></div>}
       </section>
     </main>
   </div>;

@@ -72,6 +72,9 @@ export interface AgentTask {
   initialTools?: string[];
   /** The model may need to return an entire HTML page in one validated tool call. */
   siteDraft?: boolean;
+  lookup?: import("./lookup.ts").Lookup;
+  /** The caller asked to stop when the file does not allow edits. */
+  stoppedEdit?: () => string | undefined;
   /** Refresh an explicitly named, previously reviewed target through the normal tool gates. */
   initialRead?: { name: string; input: Record<string, unknown> };
   contextSources?: ContextSources;
@@ -83,6 +86,8 @@ export interface AgentTask {
   use: string;
   /** Reopen the sources of earlier tool results before the model receives them again. */
   authorizeSources?(): Promise<void>;
+  /** Inherited reads must not change the current turn’s output mode. */
+  authorizeHistory?(): Promise<void>;
   /** A direct lookup can only publish values from the authorized tool. */
   requireReadback?: boolean | "publication";
   /** Bound only for a direct lookup in the active worksheet. */

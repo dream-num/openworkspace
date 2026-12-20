@@ -11,8 +11,8 @@
 
 /** The class names of the components, as a skin styles them. */
 export const skinClasses: readonly string[] = [
-  "ac-body", "ac-content", "ac-drawer", "ac-drawer-toggle", "ac-nav", "ac-nav-foot", "ac-nav-head", "ac-nav-label",
-  "ac-nav-link", "ac-nav-section", "ac-rail", "ac-shell", "account", "account-app-mark",
+  "ac-body", "ac-confirm", "ac-content", "ac-drawer", "ac-drawer-toggle", "ac-lead", "ac-nav", "ac-nav-foot", "ac-nav-head", "ac-nav-label",
+  "ac-nav-link", "ac-nav-section", "ac-page", "ac-rail", "ac-shell", "account", "account-app-mark",
   "account-appearance-locked", "account-appearance-palettes", "account-appearance-row", "account-appearance-swatch", "account-appearance-swatches", "account-appearance-theme",
   "account-brand",
   "account-brand-logo", "account-brand-mark", "account-brand-name", "account-card", "account-chevron", "account-close",

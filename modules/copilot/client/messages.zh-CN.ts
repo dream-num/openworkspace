@@ -677,6 +677,7 @@ export default {
   "copilot.rule.agentWriteActions": "在工作区中更改",
   "copilot.rule.agentExternalActions": "任何离开工作区的操作",
   "copilot.rule.agentDestructiveActions": "无法撤销的操作（如删除）",
+  "copilot.rule.agentSubmitForms": "提交表单",
   "copilot.rule.agentOutsideMail": "发送到组织外的邮件",
   "copilot.rule.agentSpeaksChat": "在 Chat 中代你发言",
   "copilot.rule.agentSpeaksMail": "通过邮件代你发言",

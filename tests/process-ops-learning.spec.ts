@@ -299,6 +299,11 @@ test("Admin inspects Process Map bottlenecks, AI task participation, 6 measures,
     const erasureCard = hedyMine.getByRole("region", { name: "Erase my learning data" });
     await erasureCard.getByLabel("Reason (optional)").fill("Verify self-service erasure in E2E");
     await erasureCard.getByRole("button", { name: "Request erasure" }).click();
+    const confirm = hedy.getByRole("dialog", { name: "Erase learning data?" });
+    await confirm.getByRole("button", { name: "Cancel" }).click();
+    await expect(erasureCard.getByLabel("Reason (optional)")).toHaveValue("Verify self-service erasure in E2E");
+    await erasureCard.getByRole("button", { name: "Request erasure" }).click();
+    await confirm.getByRole("button", { name: "Erase data" }).click();
     await expect(hedyMine.getByRole("status").first()).toContainText(/Erasure recorded:/i);
     await expect(hedyMine).toContainText(/Erasure active/i);
   } finally {

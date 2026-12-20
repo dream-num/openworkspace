@@ -1,38 +1,42 @@
-/*
- * "MCP / CLI settings" & Account Security, after Google Account's "Your connections to third-party apps & services":
- * a column of cards under a title and a lead. The measures are in the "MCP / CLI settings" section of docs/ui/README.md.
- */
-.ca-page { box-sizing: border-box; max-width: 45rem; margin: 0 auto; padding: 2rem 1rem 3rem; color: var(--ow-color-on-surface); }
-.ca-page h1 { margin: 0 0 .5rem; font: var(--ow-font-weight-regular) var(--ow-font-size-28)/var(--ow-font-line-36) var(--ow-font-family-display); text-align: center; }
-.ca-lead { margin: 0 auto 1.5rem; max-width: 36rem; color: var(--ow-color-on-surface-variant); font-size: var(--ow-font-size-16); line-height: var(--ow-font-line-24); text-align: center; }
-.ca-card { margin: 0 0 1.5rem; border: 1px solid var(--ow-color-outline-variant); border-radius: var(--ow-radius-12); background: var(--ow-color-surface); overflow: hidden; }
-.ca-card > header { display: flex; gap: 1rem; align-items: flex-start; padding: 1.5rem 1.5rem 1rem; }
-.ca-card > header svg { flex: none; color: var(--ow-color-primary); }
-.ca-card h2 { margin: 0 0 .25rem; font: var(--ow-font-weight-regular) var(--ow-font-size-22)/var(--ow-font-line-28) var(--ow-font-family-display); }
-.ca-card header p { margin: 0; color: var(--ow-color-on-surface-variant); font-size: var(--ow-font-size-14); line-height: var(--ow-font-line-20); }
-.ca-row { display: grid; gap: .5rem; padding: 1rem 1.5rem; border-top: 1px solid var(--ow-color-outline-variant); }
-.ca-row > .text-button { justify-self: start; margin: 0; }
+/* Personal sign-in, agent permissions and assistant setup share the same account cards. */
+.ca-card { margin: 0 0 16px; border: 1px solid var(--ow-color-outline-variant); border-radius: var(--ow-radius-12); background: var(--ow-color-surface); overflow: hidden; }
+.ca-card > header { display: flex; gap: 12px; align-items: flex-start; padding: 20px var(--ac-inset) 16px; }
+.ca-card > header > svg { flex: none; color: var(--ow-color-primary); width: 20px; height: 20px; margin-top: 2px; }
+.ca-card h2 { margin: 0 0 4px; font: var(--ow-font-weight-medium) var(--ow-font-size-18)/var(--ow-font-line-24) var(--ow-font-family-display); }
+.ca-card header p, .ca-info { margin: 0; color: var(--ow-color-on-surface-variant); font-size: var(--ow-font-size-14); line-height: var(--ow-font-line-20); }
+.ca-info { display: flex; align-items: flex-start; gap: 12px; padding: 16px var(--ac-inset); margin-bottom: 16px; border-radius: var(--ow-radius-12); background: var(--ow-color-surface-container-low); }
+.ca-info svg { flex: none; color: var(--ow-color-primary); }
+.ca-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 0; padding: 16px var(--ac-inset); border-top: 1px solid var(--ow-color-outline-variant); font-size: var(--ow-font-size-14); line-height: var(--ow-font-line-20); }
+.ca-row > :is(.text-button,.ow-ui-btn) { justify-self: start; margin: 0; }
 .ca-row > span { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
-.ca-row > span .text-button { margin: 0; }
-.ca-row label { display: grid; gap: 6px; max-width: 360px; font-size: var(--ow-font-size-14); color: var(--ow-color-on-surface-variant); }
+.ca-row .ow-ui-field { max-width: 400px; }
 .ca-row h3 { margin: 0; font: var(--ow-font-weight-medium) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-display); }
-.ca-row p { margin: 0; font-size: var(--ow-font-size-14); line-height: var(--ow-font-line-20); }
-.ca-copy { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
-.ca-copy code { flex: 1 1 18rem; min-width: 0; padding: .5rem .75rem; border-radius: var(--ow-radius-4); background: var(--ow-color-surface-container); font: var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-mono); overflow-wrap: anywhere; }
-.ca-copy .text-button { display: inline-flex; gap: .375rem; align-items: center; margin: 0; }
+.ca-row p { margin: 0; }
+.ca-copy { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: start; background: var(--ow-color-surface-container-low); border: 1px solid var(--ow-color-outline-variant); border-radius: var(--ow-radius-8); padding: 4px; }
+.ca-copy code { padding: 10px 8px; font: var(--ow-font-size-13)/var(--ow-font-line-20) var(--ow-font-family-mono); white-space: pre-wrap; overflow-wrap: anywhere; user-select: all; }
+.ca-copy [role="alert"] { grid-column: 1 / -1; padding: 0 8px 8px; color: var(--ow-color-error); }
 .ca-note { color: var(--ow-color-on-surface-variant); }
-.ca-choice { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; margin: 0; padding: 0; border: 0; font-size: var(--ow-font-size-14); }
-.ca-choice legend { padding: 0; margin-bottom: .25rem; font-weight: var(--ow-font-weight-medium); }
-.ca-choice label { display: inline-flex; gap: .5rem; align-items: center; min-height: 2.5rem; }
-.ca-scopes { margin: 0; padding-inline-start: 1.25rem; font-size: var(--ow-font-size-14); line-height: var(--ow-font-line-24); }
+.ca-choice { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 8px 0 0; min-width: 0; padding: 0; border: 0; }
+.ca-choice legend { padding: 0; font-weight: var(--ow-font-weight-medium); }
+.ca-choice .ow-ui-radio { min-height: var(--ow-control-height-40); cursor: pointer; }
+.ca-scopes { display: grid; gap: 8px; margin: 4px 0 0; padding: 0; list-style: none; }
+.ca-scopes li { display: grid; grid-template-columns: 7rem 1fr; gap: 12px; align-items: baseline; }
+.ca-scopes code { justify-self: start; border-radius: var(--ow-radius-4); background: var(--ow-color-surface-container); padding: 2px 8px; font: var(--ow-font-size-13)/var(--ow-font-line-20) var(--ow-font-family-mono); }
 .ca-apps { margin: 0; padding: 0; list-style: none; }
 .ca-apps li { grid-template-columns: 1fr auto; align-items: center; }
 .ca-apps li div { display: grid; gap: .125rem; font-size: var(--ow-font-size-14); }
 .ca-apps li span { color: var(--ow-color-on-surface-variant); }
 .ca-error { margin: 0; padding: 1rem 1.5rem; color: var(--ow-color-error); }
 
-.ca-clients { margin-top: 1rem; }
-.ca-clients summary { cursor: pointer; }
-.ca-clients h3 { margin-top: 1rem; }
-.ca-clients code { white-space: pre-wrap; }
-.sec-codes { white-space: pre; columns: 2; }
+.ca-clients { margin-top: 4px; }
+.ca-clients summary { display: flex; gap: 8px; align-items: center; min-height: var(--ow-control-height-40); color: var(--ow-color-primary); font-weight: var(--ow-font-weight-medium); cursor: pointer; }
+.ca-clients summary::-webkit-details-marker { display: none; }
+.ca-clients[open] summary svg { transform: rotate(180deg); }
+.ca-clients h3 { margin: 12px 0 8px; }
+.sec-codes { white-space: pre; columns: 2; overflow-x: auto; }
+
+@media (max-width: 600px) {
+  .ca-copy { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .ca-copy .ow-ui-btn { justify-self: end; }
+  .ca-apps li { grid-template-columns: minmax(0, 1fr); }
+}

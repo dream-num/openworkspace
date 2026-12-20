@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { DEFAULT_LEARNING_EMPLOYEE_NOTICE } from "@open-workspace/core/learning";
 import { grantActs } from "@open-workspace/core/grant";
 import { argumentsOf, compareCatalogs } from "@open-workspace/intl/messages";
 import { englishMessages, missingMessages, pickLocalized, setOrganizationTexts } from "./index.ts";
@@ -63,4 +64,8 @@ test("pickLocalized honors organization language packs, registers English source
   } finally {
     setOrganizationTexts(undefined);
   }
+});
+
+test("The localized learning notice tracks the default notice served to employees", () => {
+  assert.equal(english["workspace.learning.notice"], DEFAULT_LEARNING_EMPLOYEE_NOTICE);
 });
