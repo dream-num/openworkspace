@@ -8,6 +8,10 @@ With Recording selected, run `pnpm install` and `pnpm start` in the checkout. Fo
 
 **Permission starts off.** As a deployment administrator, open **Admin › Apps › Recording › Allow recording for all organizations**, choose **Change**, check **On** and save. The change applies immediately. Each organization can still turn off **Allow recording** for itself. If a host explicitly sets `WORKSPACE_RECORDING_ALLOWED=false` or sets `recording.allowed` to false in the deployment file, remove the denial and restart before using Admin. **Automatically record meetings** is a separate setting and defaults to off.
 
+**Choose the file format.** In **Admin › Apps › Recording › Meeting recording format**, a deployment administrator can select **MP4 (H.264 + Opus)**, the default, or **WebM (VP8 + Opus)** for all organizations. The host fallback is `WORKSPACE_RECORDING_OUTPUT_FORMAT=mp4` or `webm`. Each session takes the current setting when it opens. A change leaves current and saved recordings alone.
+
+Both options accept VP8 and H.264 cameras and presentations in the same meeting. Meet keeps its negotiated codecs, effects and capture resolution. The recorder copies tracks during the call and renders the chosen video after capture. Audio-only mixes use Ogg with Opus. Interrupted inputs or a missing encoder can leave just the original tracks. A WebM deployment still needs H.264 decoding for H.264 sources.
+
 | Choice | Checkout | Installed server |
 | --- | --- | --- |
 | Disable local recording tools | `WORKSPACE_LOCAL_RECORDER=off pnpm install` | `ows install --no-recorder` |
@@ -19,7 +23,7 @@ These options leave existing recordings, tools and the media service alone. Set 
 
 The installer downloads a matching archive from GitHub Releases, checks its SHA-256 digest and tests both tools before moving them into the cache. Planned hosts are glibc Linux and macOS on x64 and arm64, and Windows x64. Until a matching release is available, use the explicit build command. A missing package never triggers compilation during a normal install. A checkout can continue without the optional service. To provide your own compatible tools set both `WORKSPACE_FFMPEG` and `WORKSPACE_FFPROBE`.
 
-OpenH264 Video Codec provided by Cisco Systems, Inc. Each host downloads the unmodified module separately from `ciscobinary.openh264.org`. The installer verifies its pinned SHA-256 and saves [Cisco's license](https://www.openh264.org/BINARY_LICENSE.txt) in `OpenH264-BINARY-LICENSE.txt` beside the notices. Review the conditions for your use, especially for paid video services. Use the disable and restore commands above to control use of this module. The download requires tar and bzip2 (or 7z on Windows). The Apple silicon test build occupied about 13 MiB on disk.
+OpenH264 Video Codec provided by Cisco Systems, Inc. Each host downloads the unmodified module separately from `ciscobinary.openh264.org`. The installer verifies its pinned SHA-256 and saves [Cisco's license](https://www.openh264.org/BINARY_LICENSE.txt) in `OpenH264-BINARY-LICENSE.txt` beside the notices. Review the conditions for your use, especially for paid video services. Use the disable and restore commands above to control use of this module. The download requires tar and bzip2 (or 7z on Windows). The Apple silicon test build occupied about 14 MiB on disk.
 
 Building the [pinned sources](../../apps/cli/src/recorder-build.ts) also requires a compiler toolchain, make, pkg-config, a POSIX shell and tar with xz support. Use patchelf on Linux, Command Line Tools and pkgconf on macOS, or MSYS2 UCRT64 on Windows. Tools stay outside the system PATH.
 

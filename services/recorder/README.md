@@ -85,7 +85,7 @@ The contract is [`platform/core/src/recorder-service.ts`](../../platform/core/sr
 ## Tests
 
 ```sh
-node --experimental-strip-types --test recorder.test.ts check-ffmpeg.test.mjs
+node --experimental-strip-types --test recorder.test.ts composition.test.ts check-ffmpeg.test.mjs
 ```
 
 It sends three seconds of Opus over RTP, lets the sender go quiet, then stops the recording. Both one-second segments and the default ten-minute segment must preserve all three seconds in the signed file. Repeated start and stop requests share one capture, and its ports become available after FFmpeg finishes writing. The test requires FFmpeg with libopus. The workspace's API tests use [a recorder fixture](../../tests/support/recorder.ts).
@@ -102,7 +102,7 @@ To verify an encrypted exit, give the recorder its reachable private IPv4 addres
 
 ## Meeting playback
 
-After capture, two or more continuous sources can produce a meeting mix. Presentations take the main area and cameras share the side strip. Without a presentation, cameras share a grid. The standard canvas is 720p and the higher quality canvas is 1080p. A mix keeps each source on the meeting clock and preserves the separate files. A cut, an unavailable encoder or an invalid result leaves the original tracks playable. The recorder serializes low-priority composition. It uses Cisco OpenH264 and Opus for MP4, or Opus in Ogg for audio alone.
+After capture, continuous video sources or multiple microphones can produce a meeting mix. Presentations take the main area and cameras share the side strip. Without a presentation, cameras share a grid. The standard canvas is 720p and the higher quality canvas is 1080p. A mix keeps each source on the meeting clock and preserves the separate files. A cut, an unavailable encoder or an invalid result leaves the original tracks playable. The recorder serializes low-priority composition. The optional `session.open.outputFormat` is saved with the session. Choose `mp4` (default, Cisco OpenH264) or `webm` (libvpx VP8). Both accept VP8 and H.264 together and use Opus when audio is present. Mixed audio alone uses Ogg. The original camera, presentation and microphone files keep their input codecs.
 
 OpenH264 Video Codec provided by Cisco Systems, Inc. The [local installer](../../docs/guides/installation.md#local-recording) obtains the shared module directly from Cisco, checks its digest and retains the full notice. Keep it out of redistribution archives.
 

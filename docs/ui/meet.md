@@ -382,4 +382,4 @@ Measured in production Chrome ([`tests/meet-live-translation.spec.ts`](../../tes
 
 ### Meeting mix in the recording player
 
-The existing source selector lists the meeting video or mixed audio first when present. Individual participant sources stay available. No dimensions or tokens change. The native [recording scenario](../../tests/recording-drive.spec.ts) checks playback and access changes. A new side-by-side reference measurement is pending.
+The existing source selector lists the meeting video or mixed audio first when present. The video label follows the actual file (MP4 or WebM), even after the administrator switches formats. Individual participant sources stay available. No dimensions or tokens change. The native [recording scenario](../../tests/recording-drive.spec.ts) checks playback and access changes. A new side-by-side reference measurement is pending.

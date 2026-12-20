@@ -89,7 +89,7 @@ Google Meet: "Recordings are saved to a "Meet Recordings" folder in the Drive of
 ### Left for the packages that follow
 
 - R6: transcription starts from `recording.recording.ready` or `.partial` where the event says `transcription: "follows"`, reads the audio with `ARTIFACT_PERMISSIONS.job` as the `recorder`'s successor `speech`, and registers `transcription.transcript` with the recording as its source.
-- R9 measures recorder and exit capacity. The optional v1 composition field identifies a separate meeting mix verified and stored under the same authorization as the original tracks.
+- R9 measures recorder and exit capacity. The recorder snapshots the deployment’s `recording.outputFormat` in `session.open`. MP4 is the default for older sessions. The optional v1 composition field identifies a separate meeting mix verified and stored under the same authorization as the original tracks.
 
 Hosts can include cameras and presentations when confirming a recording. Meet and Drive play and download the selected participant source or available segment. Native receivers acknowledge their RTP input only after its sockets open. Across hosts, the trusted media service returns its sender key to the recorder through signed RPC.
 

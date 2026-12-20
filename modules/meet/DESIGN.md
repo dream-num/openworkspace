@@ -225,4 +225,4 @@ In Admin › Apps › AI models › Features, an organization enables each stage
 
 ### Meeting mix playback (R5)
 
-The existing source picker lists the verified meeting mix first. Its media clock starts at meeting time zero. The original microphones and cameras retain their track offsets and transcript anchors. Live effects, camera acquisition and the WebRTC sender pipeline are unchanged.
+The existing source picker lists the verified meeting mix first and labels the actual MP4 or WebM file. The output setting is independent of the camera, presentation and effects pipelines. Its media clock starts at meeting time zero. The original microphones and cameras retain their track offsets and transcript anchors. Live effects, camera acquisition and the WebRTC sender pipeline are unchanged.
