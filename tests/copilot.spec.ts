@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { deviceVoices, voiceFixture } from "./support/device-voices";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { fullscreenIcon } from "./support/fullscreen";
+import { expectReadableHover } from "./support/contrast";
 import { synthesizedMicrophone } from "./support/microphone";
 import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
 import { SPEECH_KEY, startSpeechStub } from "./support/speech-stub.mjs";
@@ -102,6 +103,7 @@ test("Full Copilot opens straight into chat and returns to the original side pan
   await open.click();
   const main = page.locator(".cp-main");
   await expect(main.getByRole("textbox", { name: /^Ask / })).toHaveValue(draft);
+  await expectReadableHover(page.locator(".cp-new"));
   await test.info().attach("copilot-desktop", { body: await page.screenshot(), contentType: "image/png" });
   await expect(side).toHaveCount(0);
   await expect(main.getByRole("button", { name: "Personal settings" })).toHaveCount(0);
@@ -340,8 +342,8 @@ test("desktop Sheets and Slides use the same measured panel as Docs", async ({ p
 
 test("the composer follows pages silently and only shows a pinned project across pages and history (COP-03, COP-12)", async ({ page, request }) => {
   const title = "Launch plans and milestones for the spring product announcement";
-  const project = await ok(request)("projects.project.create", { title, createPrimaryDecision: false });
-  const other = await ok(request)("projects.project.create", { title: "Q4 review", createPrimaryDecision: false });
+  const project = await ok(request)("projects.project.create", { title });
+  const other = await ok(request)("projects.project.create", { title: "Q4 review" });
   try {
     await page.goto("/#/projects/p/" + project.id);
     await expect(page.getByTestId("goal-dashboard-title")).toHaveText(title);
@@ -382,24 +384,16 @@ test("the composer follows pages silently and only shows a pinned project across
   }
 });
 
-test("Chinese project and project record labels never substitute a resource id for a name (COP-03)", async ({ page, request }) => {
-  const project = await ok(request)("projects.project.create", { title: "春季发布会", createPrimaryDecision: false });
+test("Chinese project labels never substitute a resource id for a name (COP-03)", async ({ page, request }) => {
+  const project = await ok(request)("projects.project.create", { title: "春季发布会" });
   try {
     await setLanguage(request, "zh-CN");
     await page.goto("/#/projects/p/" + project.id);
     await page.locator('button[data-panel="copilot"]').click();
     const side = page.locator('aside.side-panel[data-panel="copilot"]');
-    const source = side.locator(".cp-context[role=status]");
     await expectPageContext(side, "当前项目 · 春季发布会", "工具");
+    await expect(side.getByText("总结当前项目记录", { exact: true })).toHaveCount(0);
     await expect(side.locator(".cp-source-bar")).toHaveCount(0);
-    const decision = await ok(request)("projects.decision.create", { question: "是否更改日期？" });
-    await page.goto("/#/projects/" + decision.id);
-    await expect(page.getByText("总结当前项目记录", { exact: true })).toBeVisible();
-    await side.getByRole("button", { name: "工具", exact: true }).click();
-    await expect(source).toHaveText("你提问时可以读取当前项目记录");
-    await side.getByRole("menuitem", { name: "固定上下文" }).click();
-    await expect(source).toHaveText("已固定 · 项目记录");
-    await expect(source).toHaveAttribute("title", "已固定 · 项目记录");
   } finally {
     await resetPreferences({ request });
     await capability(request, "projects.project.archive", { projectId: project.id });
@@ -617,7 +611,7 @@ test("same-name connections keep their own selection without displaying internal
 
 test("@ can narrow a named project to its linked tasks without sending the current page (AGF-033)", async ({ page, request }) => {
   const call = ok(request);
-  const project = await call("projects.project.create", { title: "秋季新品发布会 " + Date.now(), createPrimaryDecision: false });
+  const project = await call("projects.project.create", { title: "秋季新品发布会 " + Date.now() });
   const task = await call("todos.item.create", { title: "确认场地" });
   const other = await call("todos.item.create", { title: "其他项目的场地" });
   try {

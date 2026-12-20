@@ -6,18 +6,14 @@ import { fileURLToPath } from "node:url";
 import { after, before, test, type TestContext } from "node:test";
 import { API, type Session } from "@open-workspace/core/api";
 import { toolName, type CatalogEntry } from "@open-workspace/core/capability";
-import { DECISION_CAPABILITIES, type DecisionRecord, type EvidenceItem } from "@open-workspace/core/project-records";
 import {
   AUTOMATION_OUTCOME_CAPABILITIES,
   AUTOMATION_STAGE_CAPABILITIES,
-  DECISION_OUTCOME_CAPABILITIES,
   FAILURE_CLASSES,
   MODELS_OUTCOME_LABEL_CAPABILITIES,
   OUTCOMES_STAGES_EVENTS,
   STAGE_TIME_CLASSES,
   type AttributedBusinessOutcomeLabel,
-  type DecisionOutcomeLadderResult,
-  type DecisionOutcomeStepView,
   type GradedOutcomeSummary,
   type N6LabelWeightEntry,
   type OutsideGradedOutcomeRecord,
@@ -30,10 +26,10 @@ import { accountsServer, turnOnWithDefaults, type Headers } from "./testing.ts";
 
 /*
  * BP77 — Separated Stage Times & Failure Classes (Y.2), Graded Outcomes & Isolated Unknown (Y.3),
- * Highest-Weight Business Labels in N.6 (Y.9), and Bitemporal Decision Outcome Ladder (Z.17 E.6).
+ * Highest-Weight Business Labels in N.6 (Y.9), and approval-independent process metrics.
  *
  * Verified across BOTH SQLite and PostgreSQL over BOTH HTTP and MCP:
- *   - Part P.3 (Model-free operation): stages, graded outcomes, and decision outcome ladder work cleanly
+ *   - Part P.3 (Model-free operation): stages and graded outcomes work cleanly
  *     with zero model configured (AI/learning hooks cleanly no-op), while models.learning.outcomes.* report
  *     `not_configured` and stay absent from MCP tools/list.
  *   - XSY-BP-AT-01 (stages): all 6 StageTimeClass & 6 FailureClass values; LLMOps counts ONLY
@@ -45,12 +41,8 @@ import { accountsServer, turnOnWithDefaults, type Headers } from "./testing.ts";
  *     from succeeded/failed rates and excluded from learning/eval exports.
  *   - XSY-BP-AT-03 & XSY-BP-AT-07 (Y.9 highest-weight business labels): `completed_in_business_terms` sits
  *     strictly above human confirmation in N.6 weight table (100 > 90 > 80 > 50); weeks-later confirmation
- *     attributes back via correlationId to leading AI output, task, and decision, and enters eval_set while
+ *     attributes back via correlationId to leading AI output, and task and enters eval_set while
  *     `unknown` is strictly excluded.
- *   - DEC-AT-101 & DEC-AT-107 (Z.17 E.6 bitemporal outcome ladder): default ordered discount steps
- *     (approved -> quote_sent -> accepted_by_customer -> contract_signed -> paid), custom steps, optional
- *     DECISION_EVIDENCE_PORT call, withdrawal reversal 7 days later where live view shows withdrawn while
- *     `knownAt: signingDay` still answers "accepted" and review view displays withdrawals.
  */
 
 const STUB_KEY = "stub-key-for-tests";
@@ -62,9 +54,6 @@ const MODEL_FREE_BP77_CAPS = [
   AUTOMATION_OUTCOME_CAPABILITIES.record,
   AUTOMATION_OUTCOME_CAPABILITIES.list,
   AUTOMATION_OUTCOME_CAPABILITIES.summary,
-  DECISION_OUTCOME_CAPABILITIES.recordStep,
-  DECISION_OUTCOME_CAPABILITIES.withdrawStep,
-  DECISION_OUTCOME_CAPABILITIES.list,
 ] as const;
 
 const MODEL_DEPENDENT_BP77_CAPS = [
@@ -138,7 +127,7 @@ async function setupServer(context: TestContext, engine: "sqlite" | "postgres") 
 }
 
 for (const engine of ["sqlite", "postgres"] as const) {
-  test(`BP77 full suite on ${engine.toUpperCase()} (HTTP + MCP): P.3 model-free, Y.2 stages/attribution/S.1, Y.3 graded outcomes/unknown isolation, Y.9 highest-weight business labels, Z.17 E.6 bitemporal outcome ladder`, async (t) => {
+  test(`BP77 full suite on ${engine.toUpperCase()} (HTTP + MCP): P.3 model-free, Y.2 stages/attribution/S.1, Y.3 graded outcomes/unknown isolation, Y.9 highest-weight business labels`, async (t) => {
     const { harness, callHttp, okHttp, okMcp, listMcpTools } = await setupServer(t, engine);
 
     const ada = await harness.person("ada", "owner", "default");
@@ -241,24 +230,20 @@ for (const engine of ["sqlite", "postgres"] as const) {
     // 2. XSY-BP-AT-01 (stages) — 6 StageTimeClass, 6 FailureClass, Attribution & S.1
     // =========================================================================
     const stageCorr = `corr-stages-${randomUUID().slice(0, 8)}`;
-    const stageDecision = await okHttp<DecisionRecord>("projects.decision.create", {
-      question: "Approve Q3 enterprise discount quote?",
-      typeId: "customer-discount",
-    }, ada);
 
     // Record 2 successful model_processing steps + 1 model_output_invalid failure => AI error rate MUST be 1/3.
     await okHttp(AUTOMATION_STAGE_CAPABILITIES.record, {
-      correlationId: stageCorr, decisionId: stageDecision.id, stepKey: "draft-quote-1",
+      correlationId: stageCorr, stepKey: "draft-quote-1",
       stageTimeClass: "model_processing", durationMs: 1200, modelUse: "copilot.chat",
       metadata: { departmentId: bigDept.id },
     }, ada);
     await okMcp(AUTOMATION_STAGE_CAPABILITIES.record, {
-      correlationId: stageCorr, decisionId: stageDecision.id, stepKey: "draft-quote-2",
+      correlationId: stageCorr, stepKey: "draft-quote-2",
       stageTimeClass: "model_processing", durationMs: 800, modelUse: "copilot.chat",
       metadata: { departmentId: bigDept.id },
     }, adaMcp);
     await okHttp(AUTOMATION_STAGE_CAPABILITIES.record, {
-      correlationId: stageCorr, decisionId: stageDecision.id, stepKey: "draft-quote-invalid",
+      correlationId: stageCorr, stepKey: "draft-quote-invalid",
       stageTimeClass: "model_processing", failureClass: "model_output_invalid",
       durationMs: 500, modelUse: "copilot.chat",
       metadata: { departmentId: bigDept.id },
@@ -267,7 +252,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
     // Record ALL other 5 StageTimeClass values and ALL other 5 non-AI FailureClass values!
     // NONE of these failures may inflate LLMOps AI error rate!
     const outsideErrRec = await okHttp<{ stage: ProcessStageTimingRecord; attributionOwner?: string; aiopsIncidentId?: string }>(AUTOMATION_STAGE_CAPABILITIES.record, {
-      correlationId: stageCorr, decisionId: stageDecision.id, stepKey: "crm-push",
+      correlationId: stageCorr, stepKey: "crm-push",
       stageTimeClass: "outside_call", failureClass: "outside_error",
       durationMs: 2400, connectionId: "crm-prod",
       metadata: { departmentId: bigDept.id },
@@ -275,31 +260,31 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(outsideErrRec.attributionOwner, "aiops");
     assert.ok(outsideErrRec.aiopsIncidentId, "outside_error must route directly to AIOps and return aiopsIncidentId");
     await okHttp(AUTOMATION_STAGE_CAPABILITIES.record, {
-      correlationId: stageCorr, decisionId: stageDecision.id, stepKey: "policy-gate",
+      correlationId: stageCorr, stepKey: "policy-gate",
       stageTimeClass: "outside_call", failureClass: "refused_by_policy",
       durationMs: 150, connectionId: "crm-prod",
       metadata: { departmentId: bigDept.id },
     }, ada);
     await okHttp(AUTOMATION_STAGE_CAPABILITIES.record, {
-      correlationId: stageCorr, decisionId: stageDecision.id, stepKey: "rep-review",
+      correlationId: stageCorr, stepKey: "rep-review",
       stageTimeClass: "waiting_for_person", failureClass: "declined_by_person",
       durationMs: 15_000,
       metadata: { departmentId: bigDept.id },
     }, ada);
     await okMcp(AUTOMATION_STAGE_CAPABILITIES.record, {
-      correlationId: stageCorr, decisionId: stageDecision.id, stepKey: "finance-signoff",
+      correlationId: stageCorr, stepKey: "finance-signoff",
       stageTimeClass: "waiting_for_approval", failureClass: "expired_waiting",
       durationMs: 45_000,
       metadata: { departmentId: smallDept.id },
     }, adaMcp);
     await okHttp(AUTOMATION_STAGE_CAPABILITIES.record, {
-      correlationId: stageCorr, decisionId: stageDecision.id, stepKey: "erp-settlement",
+      correlationId: stageCorr, stepKey: "erp-settlement",
       stageTimeClass: "waiting_for_outside_system", failureClass: "unknown",
       durationMs: 8000, connectionId: "erp-prod",
       metadata: { departmentId: smallDept2.id },
     }, ada);
     await okHttp(AUTOMATION_STAGE_CAPABILITIES.record, {
-      correlationId: stageCorr, decisionId: stageDecision.id, stepKey: "worker-queue",
+      correlationId: stageCorr, stepKey: "worker-queue",
       stageTimeClass: "queued", durationMs: 950,
       metadata: { departmentId: bigDept.id },
     }, ada);
@@ -396,31 +381,31 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const gradedCorr = `corr-graded-${randomUUID().slice(0, 8)}`;
     // Record full progression on quotes.send: sent -> accepted -> stored -> completed_in_business_terms
     const gSent = await okHttp<{ outcome: OutsideGradedOutcomeRecord }>(AUTOMATION_OUTCOME_CAPABILITIES.record, {
-      correlationId: gradedCorr, decisionId: stageDecision.id, connectionId: connCreated.id,
+      correlationId: gradedCorr, connectionId: connCreated.id,
       operationId: "quotes.send", gradedOutcome: "sent",
     }, ada);
     // Confirmation method was auto-resolved from the connection operation's declared confirmationMethod!
     assert.equal(gSent.outcome.confirmationMethod, "webhook_receipt");
 
     await okMcp(AUTOMATION_OUTCOME_CAPABILITIES.record, {
-      correlationId: gradedCorr, decisionId: stageDecision.id, connectionId: connCreated.id,
+      correlationId: gradedCorr, connectionId: connCreated.id,
       operationId: "quotes.send", gradedOutcome: "accepted",
       receipt: { httpStatus: 202, queueId: "q-202" },
     }, adaMcp);
     await okHttp(AUTOMATION_OUTCOME_CAPABILITIES.record, {
-      correlationId: gradedCorr, decisionId: stageDecision.id, connectionId: connCreated.id,
+      correlationId: gradedCorr, connectionId: connCreated.id,
       operationId: "quotes.send", gradedOutcome: "stored",
       receipt: { crmQuoteId: "QT-881" },
     }, ada);
     await okMcp(AUTOMATION_OUTCOME_CAPABILITIES.record, {
-      correlationId: gradedCorr, decisionId: stageDecision.id, connectionId: connCreated.id,
+      correlationId: gradedCorr, connectionId: connCreated.id,
       operationId: "quotes.send", gradedOutcome: "completed_in_business_terms",
       receipt: { erpOrderId: "SO-881", settled: true },
     }, adaMcp);
 
     // Record a separate operation whose webhook receipt never arrives -> `unknown`!
     await okHttp(AUTOMATION_OUTCOME_CAPABILITIES.record, {
-      correlationId: gradedCorr, decisionId: stageDecision.id, connectionId: connCreated.id,
+      correlationId: gradedCorr, connectionId: connCreated.id,
       operationId: "invoices.settle", gradedOutcome: "unknown",
       receipt: { reason: "webhook_timeout" },
     }, ada);
@@ -452,173 +437,6 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(outcomeSumHttp.businessCompletionRate, 1);
     assert.equal(outcomeSumHttp.excludedFromLearningCount, 1);
     assert.deepEqual(outcomeSumMcp, outcomeSumHttp);
-
-    // =========================================================================
-    // 4. DEC-AT-101 & DEC-AT-107 — Z.17 E.6 Bitemporal Decision Outcome Ladder
-    // =========================================================================
-    const discountDecision = await okHttp<DecisionRecord>("projects.decision.create", {
-      question: "Approve 12% discount for Horizon Retail annual renewal?",
-      typeId: "customer-discount",
-    }, ada);
-
-    // Default ordered ladder has the 5 customer-discount steps!
-    const initialLadder = await okHttp<DecisionOutcomeLadderResult>(
-      DECISION_OUTCOME_CAPABILITIES.list,
-      { decisionId: discountDecision.id },
-      ada,
-    );
-    assert.deepEqual(
-      initialLadder.steps.map((s) => s.stepKey),
-      ["approved", "quote_sent", "accepted_by_customer", "contract_signed", "paid"],
-    );
-
-    const day1 = "2026-11-01T09:00:00.000Z";
-    const day2 = "2026-11-02T10:00:00.000Z";
-    const signingDay = "2026-11-03T14:00:00.000Z";
-    const withdrawalDay = "2026-11-10T16:30:00.000Z"; // 7 days later!
-
-    const evBefore = await okHttp<{ items: EvidenceItem[] }>(
-      DECISION_CAPABILITIES.evidenceList,
-      { decisionId: discountDecision.id, kind: "outcome_step" },
-      ada,
-    );
-    await okHttp(DECISION_OUTCOME_CAPABILITIES.recordStep, {
-      decisionId: discountDecision.id,
-      stepKey: "approved",
-      gradedOutcome: "stored",
-      validFrom: day1,
-      externalRecord: { label: "Approval #AP-77", systemName: "Open Workspace Approvals" },
-    }, ada);
-    const evAfterApproved = await okHttp<{ items: EvidenceItem[] }>(
-      DECISION_CAPABILITIES.evidenceList,
-      { decisionId: discountDecision.id, kind: "outcome_step" },
-      ada,
-    );
-    assert.ok(evAfterApproved.items.length > evBefore.items.length, "Live DECISION_EVIDENCE_PORT.recordOutcomeEvidence must persist outcome_step evidence");
-    assert.ok(
-      evAfterApproved.items.some((e) => e.outcomeStepKey === "approved" && e.gradedOutcome === "stored"),
-      "Live BP89 evidence store must contain the recorded approved outcome step",
-    );
-
-    await okHttp(DECISION_OUTCOME_CAPABILITIES.recordStep, {
-      decisionId: discountDecision.id,
-      stepKey: "quote_sent",
-      gradedOutcome: "sent",
-      validFrom: day2,
-      externalRecord: { label: "Quote #Q-900", systemName: "Acme CRM", recordId: "Q-900" },
-    }, ada);
-
-    // Record accepted_by_customer via HTTP REST route and contract_signed via MCP!
-    const restRecRes = await harness.call(
-      "POST",
-      `${API}/projects/${encodeURIComponent(discountDecision.id)}/outcomes/steps`,
-      {
-        stepKey: "accepted_by_customer",
-        gradedOutcome: "accepted",
-        validFrom: signingDay,
-        externalRecord: { label: "Quote #Q-900 Accepted", systemName: "Acme CRM", recordId: "Q-900", lastSeenStatus: "accepted" },
-        reason: "Customer signed acceptance in CRM portal",
-      },
-      ada,
-    );
-    assert.equal(restRecRes.status, 200, JSON.stringify(restRecRes.body));
-    const acceptedStepBody = restRecRes.body as { step: DecisionOutcomeStepView; ladder: DecisionOutcomeLadderResult };
-    assert.ok(acceptedStepBody.step.evidenceId, "evidenceId from DECISION_EVIDENCE_PORT must be stored on outcome step");
-
-    const signedMcp = await okMcp<{ step: DecisionOutcomeStepView; ladder: DecisionOutcomeLadderResult }>(
-      DECISION_OUTCOME_CAPABILITIES.recordStep,
-      {
-        decisionId: discountDecision.id,
-        stepKey: "contract_signed",
-        gradedOutcome: "stored",
-        validFrom: signingDay,
-        externalRecord: { label: "Contract #CTR-900", systemName: "DocSign" },
-      },
-      adaMcp,
-    );
-    const signingRecordedAt = signedMcp.step.recordedAt!;
-
-    // Mark `paid` as `unknown` (unconfirmed billing check) -> MUST be excluded from completionRate!
-    const paidUnknown = await okHttp<{ ladder: DecisionOutcomeLadderResult }>(
-      DECISION_OUTCOME_CAPABILITIES.recordStep,
-      {
-        decisionId: discountDecision.id,
-        stepKey: "paid",
-        gradedOutcome: "unknown",
-        validFrom: signingDay,
-        reason: "Billing webhook not received yet",
-      },
-      ada,
-    );
-    assert.equal(paidUnknown.ladder.summary.unknownCount, 1);
-    assert.equal(paidUnknown.ladder.summary.reachedCount, 4);
-    assert.equal(paidUnknown.ladder.summary.knownStepsCount, 4);
-    assert.equal(paidUnknown.ladder.summary.completionRate, 1, "Unconfirmed unknown step must be excluded from completion rate");
-
-    // 7 days later: customer withdraws acceptance -> append-only bitemporal reversal via MCP!
-    const withdrawnRes = await okMcp<{ withdrawal: DecisionOutcomeStepView; endedValidTo: string; ladder: DecisionOutcomeLadderResult }>(
-      DECISION_OUTCOME_CAPABILITIES.withdrawStep,
-      {
-        decisionId: discountDecision.id,
-        stepKey: "accepted_by_customer",
-        validFrom: withdrawalDay,
-        reason: "Customer withdrew discount acceptance 7 days after signing",
-      },
-      adaMcp,
-    );
-    assert.equal(withdrawnRes.withdrawal.status, "withdrawn");
-    assert.equal(withdrawnRes.endedValidTo, withdrawalDay);
-
-    // 4a. Live view (asOf: now, knownAt: now) shows `withdrawn` AND exposes withdrawal in review list!
-    const liveLadder = await okHttp<DecisionOutcomeLadderResult>(
-      DECISION_OUTCOME_CAPABILITIES.list,
-      { decisionId: discountDecision.id },
-      ada,
-    );
-    const liveAccepted = liveLadder.steps.find((s) => s.stepKey === "accepted_by_customer")!;
-    assert.equal(liveAccepted.status, "withdrawn");
-    assert.equal(liveLadder.withdrawals.length, 1);
-    assert.equal(liveLadder.withdrawals[0]?.stepKey, "accepted_by_customer");
-    assert.match(liveLadder.withdrawals[0]?.reason ?? "", /withdrew discount acceptance/i);
-
-    // 4b. DEC-AT-107 Bitemporal query: "What did we know on the day of signing?" (`knownAt = signingRecordedAt`)
-    // MUST STILL answer `"reached"` / `"accepted"`!
-    const restHistoricalRes = await harness.call(
-      "GET",
-      `${API}/projects/${encodeURIComponent(discountDecision.id)}/outcomes?asOf=${encodeURIComponent(signingDay)}&knownAt=${encodeURIComponent(signingRecordedAt)}`,
-      undefined,
-      ada,
-    );
-    assert.equal(restHistoricalRes.status, 200, JSON.stringify(restHistoricalRes.body));
-    const historicalLadder = restHistoricalRes.body as DecisionOutcomeLadderResult;
-    const histAccepted = historicalLadder.steps.find((s) => s.stepKey === "accepted_by_customer")!;
-    assert.equal(histAccepted.status, "reached", "knownAt on signing day MUST still return reached");
-    assert.equal(histAccepted.gradedOutcome, "accepted", "knownAt on signing day MUST still return accepted");
-    assert.equal(histAccepted.validTo, undefined, "Prior recorded row was NEVER overwritten");
-
-    // 4c. Retrospective valid-time view (`asOf = signingDay`, `knownAt = now`): shows `reached` with `validTo = withdrawalDay`!
-    const retroLadder = await okMcp<DecisionOutcomeLadderResult>(
-      DECISION_OUTCOME_CAPABILITIES.list,
-      { decisionId: discountDecision.id, asOf: signingDay },
-      adaMcp,
-    );
-    const retroAccepted = retroLadder.steps.find((s) => s.stepKey === "accepted_by_customer")!;
-    assert.equal(retroAccepted.status, "reached");
-    assert.equal(retroAccepted.validTo, withdrawalDay);
-
-    // 4d. Customizable step on the outcome ladder works cleanly too.
-    const customStep = await okHttp<{ step: DecisionOutcomeStepView; ladder: DecisionOutcomeLadderResult }>(
-      DECISION_OUTCOME_CAPABILITIES.recordStep,
-      {
-        decisionId: discountDecision.id,
-        stepKey: "renewal_onboarded",
-        stepOrder: 6,
-        label: "Renewal onboarded",
-        gradedOutcome: "completed_in_business_terms",
-      },
-      ada,
-    );
-    assert.ok(customStep.ladder.steps.some((s) => s.stepKey === "renewal_onboarded" && s.status === "reached"));
 
     // =========================================================================
     // 5. XSY-BP-AT-03 & XSY-BP-AT-07 — Y.9 Business Outcomes as Highest-Weight Labels
@@ -703,10 +521,9 @@ for (const engine of ["sqlite", "postgres"] as const) {
       createdAt: fourteenDaysAgoMs,
     });
 
-    // 2) Record a leading stage linked to the same correlationId & decisionId.
+    // 2) Record a leading stage linked to the same correlationId.
     await okHttp(AUTOMATION_STAGE_CAPABILITIES.record, {
       correlationId: weeksLaterCorr,
-      decisionId: discountDecision.id,
       stepKey: "ai-draft-discount",
       stageTimeClass: "model_processing",
       durationMs: 1100,
@@ -719,7 +536,6 @@ for (const engine of ["sqlite", "postgres"] as const) {
     // 3) 14 days later, ERP confirms invoice paid (`completed_in_business_terms`) on the same correlationId!
     const paidConfirm = await okHttp<{ outcome: OutsideGradedOutcomeRecord }>(AUTOMATION_OUTCOME_CAPABILITIES.record, {
       correlationId: weeksLaterCorr,
-      decisionId: discountDecision.id,
       connectionId: connCreated.id,
       operationId: "invoices.settle",
       gradedOutcome: "completed_in_business_terms",
@@ -743,7 +559,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(label.outcomeId, paidConfirm.outcome.id);
     assert.equal(label.weightTier, "business_confirmed_highest");
     assert.equal(label.numericWeight, 100);
-    assert.equal(label.decisionId, discountDecision.id);
+    assert.equal(label.decisionId, undefined);
     assert.ok(label.attributedAiOutputIds.includes(leadingAiOutputId), "Must attribute back to leading AI output via correlationId");
     assert.ok(label.attributedTaskIds.includes(leadingTaskId), "Must attribute back to leading task via correlationId");
     assert.ok(label.lagDays >= 13.5, `Expected ~14-day lag attribution, got ${label.lagDays} days`);
@@ -804,176 +620,18 @@ for (const engine of ["sqlite", "postgres"] as const) {
     );
 
     // =========================================================================
-    // 6. Verify ALL 4 declared BP77 events landed in outbox!
+    // 6. Only automation events are emitted for process outcomes.
     // =========================================================================
     const outboxEvents = await harness.database.work.outbox.list({ workspace: "default", limit: 500 });
     const eventTypes = new Set(outboxEvents.map((e) => e.type));
     assert.ok(eventTypes.has(OUTCOMES_STAGES_EVENTS.stageRecorded), "automation.stage.recorded must be published");
     assert.ok(eventTypes.has(OUTCOMES_STAGES_EVENTS.outcomeGraded), "automation.outcome.graded must be published");
-    assert.ok(eventTypes.has(OUTCOMES_STAGES_EVENTS.outcomeStepRecorded), "projects.outcome.stepRecorded must be published");
-    assert.ok(eventTypes.has(OUTCOMES_STAGES_EVENTS.outcomeStepWithdrawn), "projects.outcome.stepWithdrawn must be published");
+    assert.equal(eventTypes.has(OUTCOMES_STAGES_EVENTS.outcomeStepRecorded), false);
+    assert.equal(eventTypes.has(OUTCOMES_STAGES_EVENTS.outcomeStepWithdrawn), false);
 
     // =========================================================================
-    // 7. Adversarial Security, S.1 Privacy, Bitemporal Races & Hardening Regressions
+    // 7. Adversarial Security, S.1 Privacy & Hardening Regressions
     // =========================================================================
-
-    // --- Finding #12: MCP step records actorKind="agent" & provenance wasGeneratedBy.kind="outside_agent" ---
-    assert.equal(signedMcp.step.actorKind, "agent", "MCP-recorded outcome step must have actorKind='agent'");
-    const liveOutcomeEvidence = await okHttp<{ items: EvidenceItem[] }>(
-      DECISION_CAPABILITIES.evidenceList,
-      { decisionId: discountDecision.id, kind: "outcome_step", includeSuperseded: true },
-      ada,
-    );
-    const signedEvidence = liveOutcomeEvidence.items.find(
-      (item) => item.decisionId === discountDecision.id && item.outcomeStepKey === "contract_signed",
-    );
-    assert.equal(signedEvidence?.provenance.wasGeneratedBy.kind, "outside_agent", "MCP step provenance must be outside_agent in live BP89");
-
-    // --- Finding #5 (withdrawal evidence non-zero-width): validTo MUST be omitted on withdrawal evidence ---
-    const withdrawEvidence = liveOutcomeEvidence.items.find(
-      (item) => item.decisionId === discountDecision.id && item.outcomeStepKey === "accepted_by_customer" && item.gradedOutcome === "unknown",
-    );
-    assert.ok(withdrawEvidence?.validFrom, "Withdrawal evidence must carry validFrom in live BP89");
-    assert.equal(withdrawEvidence?.validTo, undefined, "Withdrawal evidence must omit validTo (never zero-width validFrom===validTo)");
-
-    // --- Finding #7: Double-withdrawal on already-withdrawn step MUST fail with 409 conflict (never duplicate!) ---
-    const secondWithdraw = await callHttp(DECISION_OUTCOME_CAPABILITIES.withdrawStep, {
-      decisionId: discountDecision.id,
-      stepKey: "accepted_by_customer",
-      reason: "Duplicate withdrawal attempt",
-    }, ada);
-    assert.equal(secondWithdraw.status, 409, `Double withdrawal must fail with 409 conflict (got ${secondWithdraw.status}): ${JSON.stringify(secondWithdraw.body)}`);
-    const afterDoubleWithdraw = await okHttp<DecisionOutcomeLadderResult>(
-      DECISION_OUTCOME_CAPABILITIES.list,
-      { decisionId: discountDecision.id },
-      ada,
-    );
-    assert.equal(afterDoubleWithdraw.withdrawals.length, 1, "Double withdrawal must never duplicate withdrawals");
-
-    // --- Finding #4: REST routes dispatch through CapabilityRegistry (AJV schema + audited: true) ---
-    const restBadPayload = await harness.call(
-      "POST",
-      `${API}/projects/${encodeURIComponent(discountDecision.id)}/outcomes/steps`,
-      { stepKey: "approved", unknownInjectedProp: true },
-      ada,
-    );
-    assert.equal(restBadPayload.status, 400, "REST outcome step route must enforce AJV additionalProperties=false via CapabilityRegistry");
-    const restAuditRecords = await harness.database.work.audit.list({
-      workspace: "default",
-      capability: DECISION_OUTCOME_CAPABILITIES.recordStep,
-      limit: 20,
-    });
-    assert.ok(restAuditRecords.length >= 1, "REST projects.outcome.recordStep must write audit records via CapabilityRegistry pipeline");
-
-    // --- Finding #1: No blanket admin bypass AND no stale `createdBy` bypass on Outcome Ladders ---
-    const bobPrivate = await okHttp<DecisionRecord>("projects.decision.create", {
-      question: "Private team staffing decision (no admin participant)",
-      typeId: "customer_discount",
-      deciderIds: [bobId],
-      informedIds: [carolId],
-    }, bob);
-
-    // Org owner/admin `ada` is NOT a participant -> MUST get 404 on list, recordStep, withdrawStep, AND REST route!
-    const adaReadPrivate = await callHttp(DECISION_OUTCOME_CAPABILITIES.list, { decisionId: bobPrivate.id }, ada);
-    assert.equal(adaReadPrivate.status, 404, "Org admin who is not a participant must NOT read private outcome ladder");
-    const adaRestPrivate = await harness.call("GET", `${API}/projects/${encodeURIComponent(bobPrivate.id)}/outcomes`, undefined, ada);
-    assert.equal(adaRestPrivate.status, 404, "REST route must also refuse non-participant org admin");
-    const adaRecordPrivate = await callHttp(DECISION_OUTCOME_CAPABILITIES.recordStep, {
-      decisionId: bobPrivate.id,
-      stepKey: "approved",
-      gradedOutcome: "accepted",
-    }, ada);
-    assert.equal(adaRecordPrivate.status, 404, "Non-participant org admin must NOT write private outcome ladder");
-
-    // Read-only `informed` participant `carol` CAN read, CANNOT write or withdraw!
-    const carolReadPrivate = await okHttp<DecisionOutcomeLadderResult>(DECISION_OUTCOME_CAPABILITIES.list, { decisionId: bobPrivate.id }, carol);
-    assert.equal(carolReadPrivate.decisionId, bobPrivate.id);
-    const carolWritePrivate = await callHttp(DECISION_OUTCOME_CAPABILITIES.recordStep, {
-      decisionId: bobPrivate.id,
-      stepKey: "approved",
-      gradedOutcome: "accepted",
-    }, carol);
-    assert.equal(carolWritePrivate.status, 403, "Read-only informed viewer must NOT record outcome steps");
-
-    // Transfer ownership away from creator `bob` to `grace`, removing `bob` from all live participant lists
-    // while `bob` remains in `createdBy` -> stale `createdBy` MUST get 404!
-    const storedBobPrivate = await harness.database.projectRecords.getDecision("default", bobPrivate.id);
-    assert.ok(storedBobPrivate);
-    await harness.database.projectRecords.putDecision({
-      ...storedBobPrivate,
-      ownerId: graceId,
-      deciderIds: [graceId],
-      consultedIds: [],
-      informedIds: [carolId],
-      version: storedBobPrivate.version + 1,
-    });
-    const staleCreatorRead = await callHttp(DECISION_OUTCOME_CAPABILITIES.list, { decisionId: bobPrivate.id }, bob);
-    assert.equal(staleCreatorRead.status, 404, "Stale createdBy user removed from decision participants must NOT access outcome ladder");
-    const newOwnerRead = await okHttp<DecisionOutcomeLadderResult>(DECISION_OUTCOME_CAPABILITIES.list, { decisionId: bobPrivate.id }, grace);
-    assert.equal(newOwnerRead.decisionId, bobPrivate.id);
-
-    // --- Finding #5: `sourceAnchor` fail-closed write check, live read masking, and evidencePort error propagation ---
-    const privateAdaDoc = await okHttp<{ id: string }>("office.document.create", {
-      kind: "doc",
-      name: "BP77 Private Pricing Doc",
-    }, ada);
-    const sharedWithGrace = await okHttp<DecisionRecord>("projects.decision.create", {
-      question: "Shared pricing review with private source doc",
-      typeId: "customer_discount",
-      deciderIds: [adaId],
-      consultedIds: [graceId],
-    }, ada);
-
-    // Grace tries to attach Ada's private Drive doc as sourceAnchor -> 403!
-    const graceAttachUnreadable = await callHttp(DECISION_OUTCOME_CAPABILITIES.recordStep, {
-      decisionId: sharedWithGrace.id,
-      stepKey: "approved",
-      gradedOutcome: "accepted",
-      sourceAnchor: {
-        resource: { workspace: "default", type: "drive.file", id: privateAdaDoc.id },
-        anchor: { kind: "file" },
-      },
-    }, grace);
-    assert.equal(graceAttachUnreadable.status, 403, "Unreadable sourceAnchor must be rejected fail-closed");
-
-    // Cross-workspace sourceAnchor -> 403!
-    const crossWsAnchor = await callHttp(DECISION_OUTCOME_CAPABILITIES.recordStep, {
-      decisionId: sharedWithGrace.id,
-      stepKey: "approved",
-      gradedOutcome: "accepted",
-      sourceAnchor: {
-        resource: { workspace: "other-org", type: "drive.file", id: privateAdaDoc.id },
-        anchor: { kind: "file" },
-      },
-    }, ada);
-    assert.equal(crossWsAnchor.status, 403, "Cross-workspace sourceAnchor must be rejected");
-
-    // Ada attaches her private Drive doc -> Ada sees sourceAnchor, Grace sees it masked (`undefined`)!
-    await okHttp(DECISION_OUTCOME_CAPABILITIES.recordStep, {
-      decisionId: sharedWithGrace.id,
-      stepKey: "approved",
-      gradedOutcome: "accepted",
-      sourceAnchor: {
-        resource: { workspace: "default", type: "drive.file", id: privateAdaDoc.id },
-        anchor: { kind: "file" },
-      },
-    }, ada);
-    const adaSharedLadder = await okHttp<DecisionOutcomeLadderResult>(DECISION_OUTCOME_CAPABILITIES.list, { decisionId: sharedWithGrace.id }, ada);
-    const graceSharedLadder = await okHttp<DecisionOutcomeLadderResult>(DECISION_OUTCOME_CAPABILITIES.list, { decisionId: sharedWithGrace.id }, grace);
-    assert.equal(adaSharedLadder.steps.find((s) => s.stepKey === "approved")?.sourceAnchor?.resource.id, privateAdaDoc.id);
-    assert.equal(graceSharedLadder.steps.find((s) => s.stepKey === "approved")?.sourceAnchor, undefined, "Unreadable sourceAnchor must be masked on read");
-
-    // Live BP89 evidence privacy mirrors ladder masking: Grace sees the outcome step evidence redacted!
-    const graceSharedEvidence = await okHttp<{ entries: { item: EvidenceItem; redacted: boolean }[] }>(
-      DECISION_CAPABILITIES.evidenceList,
-      { decisionId: sharedWithGrace.id, kind: "outcome_step" },
-      grace,
-    );
-    assert.equal(
-      graceSharedEvidence.entries.some((e) => e.item.outcomeStepKey === "approved" && e.redacted === true),
-      true,
-      "Live BP89 must also redact outcome_step evidence whose sourceAnchor Grace cannot read",
-    );
 
     // --- Finding #2 & #6: Write/read authorization, AIOps incident gating & redaction, duplicate `input.id` 409 ---
     // Unprivileged member `bob` cannot record or read org-wide stages or outcomes!
@@ -994,48 +652,6 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal((await callHttp(AUTOMATION_OUTCOME_CAPABILITIES.summary, {}, bob)).status, 403, "Unprivileged member must NOT summarize org-wide outcomes");
     assert.equal((await callHttp(MODELS_OUTCOME_LABEL_CAPABILITIES.list, {}, bob)).status, 403, "Non-admin must NOT list attributed business outcome labels");
     assert.equal((await callHttp(MODELS_OUTCOME_LABEL_CAPABILITIES.attribute, { outcomeId: paidConfirm.outcome.id }, bob)).status, 403, "Non-admin must NOT invoke models.learning.outcomes.attribute");
-
-    // Non-participant admin `ada` cannot inspect stages/outcomes scoped to `bobPrivate` (now owned by `grace`)!
-    assert.equal((await callHttp(AUTOMATION_STAGE_CAPABILITIES.summary, { decisionId: bobPrivate.id }, ada)).status, 404);
-    assert.equal((await callHttp(AUTOMATION_OUTCOME_CAPABILITIES.list, { decisionId: bobPrivate.id }, ada)).status, 404);
-
-    // Unprivileged decision owner `grace` recording `outside_error` on her OWN decision:
-    // - succeeds (200),
-    // - does NOT create a new AIOps incident (incident count stays unchanged!),
-    // - receives NO `aiopsIncidentId`!
-    const incidentsBeforeGrace = (await okHttp<unknown[]>("admin.incident.list", {}, ada)).length;
-    const graceOwnStage = await okHttp<{ stage: ProcessStageTimingRecord; aiopsIncidentId?: string }>(
-      AUTOMATION_STAGE_CAPABILITIES.record,
-      {
-        correlationId: `corr-grace-own-${randomUUID().slice(0, 8)}`,
-        decisionId: bobPrivate.id,
-        stepKey: "grace-outside-step",
-        stageTimeClass: "outside_call",
-        failureClass: "outside_error",
-        durationMs: 300,
-      },
-      grace,
-    );
-    const incidentsAfterGrace = (await okHttp<unknown[]>("admin.incident.list", {}, ada)).length;
-    assert.equal(incidentsAfterGrace, incidentsBeforeGrace, "Unprivileged decision editor must NOT create P1 AIOps incidents");
-    assert.equal(graceOwnStage.aiopsIncidentId, undefined, "Unprivileged caller must never receive aiopsIncidentId");
-
-    // Admin `ada` records an `outside_error` on `sharedWithGrace` -> creates/correlates an AIOps incident,
-    // visible to `ada` in decision summary, but STRIPPED (`[]`) for non-AIOps participant `grace`!
-    const adaSharedOutside = await okHttp<{ aiopsIncidentId?: string }>(AUTOMATION_STAGE_CAPABILITIES.record, {
-      correlationId: `corr-shared-aiops-${randomUUID().slice(0, 8)}`,
-      decisionId: sharedWithGrace.id,
-      stepKey: "erp-shared-fail",
-      stageTimeClass: "outside_call",
-      failureClass: "outside_error",
-      durationMs: 500,
-      httpStatus: 503,
-    }, ada);
-    assert.ok(adaSharedOutside.aiopsIncidentId);
-    const adaSharedSummary = await okHttp<ProcessStageSummary>(AUTOMATION_STAGE_CAPABILITIES.summary, { decisionId: sharedWithGrace.id }, ada);
-    const graceSharedSummary = await okHttp<ProcessStageSummary>(AUTOMATION_STAGE_CAPABILITIES.summary, { decisionId: sharedWithGrace.id }, grace);
-    assert.ok(adaSharedSummary.aiOpsRouting.incidentIds.includes(adaSharedOutside.aiopsIncidentId));
-    assert.deepEqual(graceSharedSummary.aiOpsRouting.incidentIds, [], "Non-AIOps participant must have aiOpsRouting.incidentIds redacted");
 
     // Duplicate `input.id` MUST fail with 409 conflict (no silent overwrite via ON CONFLICT DO UPDATE)!
     const fixedStageId = `fixed-stage-${randomUUID().slice(0, 8)}`;
@@ -1072,15 +688,14 @@ for (const engine of ["sqlite", "postgres"] as const) {
     }, ada);
     assert.equal(dupOutcomeRes.status, 409, "Duplicate outcome input.id must fail with 409 conflict");
 
-    // Non-admin decision owner `grace` CANNOT supersede an existing org-wide outcome by reusing its correlationId!
+    // Non-admin `grace` CANNOT supersede an existing org-wide outcome by reusing its correlationId!
     const hijackOutcome = await callHttp(AUTOMATION_OUTCOME_CAPABILITIES.record, {
       correlationId: weeksLaterCorr,
-      decisionId: bobPrivate.id,
       connectionId: connCreated.id,
       operationId: "invoices.settle",
       gradedOutcome: "unknown",
     }, grace);
-    assert.equal(hijackOutcome.status, 403, "Non-admin decision editor must NOT supersede another process's genuine outcome");
+    assert.equal(hijackOutcome.status, 403, "Non-admin member must NOT supersede another process's genuine outcome");
 
     // --- Finding #10: `aiAttempts` MUST NOT be diluted by non-AI stage carrying `modelUse` ---
     const dilutionCorr = `corr-no-dilution-${randomUUID().slice(0, 8)}`;

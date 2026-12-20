@@ -1,15 +1,8 @@
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
 import { test, type TestContext } from "node:test";
 import { API, type Session } from "@open-workspace/core/api";
 import { toolName, type CatalogEntry } from "@open-workspace/core/capability";
-import type { ExecutionContext } from "@open-workspace/core/context";
-import type { DecisionRecord } from "@open-workspace/core/project-records";
-import type {
-  DecisionPolicyPinView,
-  PolicyAnswerResult,
-  PolicyView,
-} from "@open-workspace/projects-server/policy-service";
+import type { PolicyAnswerResult, PolicyView } from "@open-workspace/projects-server/policy-service";
 import { PROJECT_RECORDS_PORT, type ProjectRecordsPort } from "@open-workspace/server-core/projects";
 import { EVENTS, type Events } from "@open-workspace/server-core/events";
 import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
@@ -171,9 +164,6 @@ for (const engine of ["sqlite", "postgres"] as const) {
       "projects.policy.mine",
       "projects.policy.markOpened",
       "projects.policy.get",
-      "projects.policy.pinToDecision",
-      "projects.policy.recordException",
-      "projects.policy.listPins",
       "projects.policy.answerForDate",
     ];
     for (const capId of expectedCaps) {
@@ -519,7 +509,6 @@ for (const engine of ["sqlite", "postgres"] as const) {
       rulesText: "Sales reps may offer up to 15% discount; above 15% requires VP exception.",
       policyLimits: { max_standard_discount: "15%" },
       departmentIds: [salesDept.id],
-      decisionTypeIds: ["customer_discount"],
     }, admin)).body as PolicyView;
     const salesPolicyV1 = (await call(
       "POST",
@@ -701,204 +690,10 @@ for (const engine of ["sqlite", "postgres"] as const) {
     );
     assert.ok(!factsApr20.body.facts.some((f) => f.value === "$200/night"), "v1 fact must be closed on 20 April");
 
-    // =========================================================================
-    // DEC-BP-AT-29: Decision policy pinning, one-off exception & PROJECT_RECORDS_PORT
-    // =========================================================================
-
-    const decision = await okHttp<DecisionRecord>("projects.decision.create", {
-      question: "Approve 22% enterprise renewal discount for Acme Corp?",
-      typeId: "customer_discount",
-      departmentId: salesDept.id,
-      ownerId: salesId,
-      deciderIds: [salesId],
-      informedIds: [viewerId],
-      options: [{ title: "Approve 22% discount", summary: "Annual prepayment required" }],
-    }, salesMember);
-
-    // Security check: read-only viewer (Dave, informed) is REFUSED pinToDecision and recordException!
-    const viewerPin = await call(
-      "POST",
-      `${API}/projects/${decision.id}/policies/pin`,
-      { policyId: salesPolicyV1.id },
-      viewerMember,
-    );
-    assert.equal(viewerPin.status, 403);
-
-    const viewerEx = await call(
-      "POST",
-      `${API}/projects/${decision.id}/policies/exception`,
-      { policyId: salesPolicyV1.id, reason: "Unauthorized exception" },
-      viewerMember,
-    );
-    assert.equal(viewerEx.status, 403);
-
-    // Security check (Finding 4): Bob (Sales) CANNOT pin Engineering On-Call policy (uniform 404, no existence oracle!).
-    const pinEngAttempt = await call(
-      "POST",
-      `${API}/projects/${decision.id}/policies/pin`,
-      { policyId: engPolicyV1.id },
-      salesMember,
-    );
-    assert.equal(pinEngAttempt.status, 404);
-
-    // Security check (Finding 5): pinning future-dated not-yet-in-force policy (travelV3, effective 2030) is refused (409)!
-    const pinFutureAttempt = await call(
-      "POST",
-      `${API}/projects/${decision.id}/policies/pin`,
-      { policyId: travelV3.id },
-      salesMember,
-    );
-    assert.equal(pinFutureAttempt.status, 409, "Future-dated not-yet-in-force policy must be refused on pinToDecision");
-
-    // Security check (Finding 5): non-admin cannot spoof approvedByUserId on recordException (403)!
-    const spoofApproverAttempt = await call(
-      "POST",
-      `${API}/projects/${decision.id}/policies/exception`,
-      {
-        policyId: salesPolicyV1.id,
-        reason: "Trying to forge admin approval",
-        approvedByUserId: adminId,
-      },
-      salesMember,
-    );
-    assert.equal(spoofApproverAttempt.status, 403, "Non-admin must NOT be able to spoof approvedByUserId");
-
-    // Pin Sales Discount Policy v1 & record an above-limit "one-off: this case only" exception!
-    const exceptionRes = await call(
-      "POST",
-      `${API}/projects/${decision.id}/policies/exception`,
-      {
-        policyId: salesPolicyV1.id,
-        reason: "22% exceeds standard 15% cap; multi-year upfront commitment secured.",
-        scope: "this_case_only",
-      },
-      salesMember,
-    );
-    assert.equal(exceptionRes.status, 201, JSON.stringify(exceptionRes.body));
-    const exceptionPin = exceptionRes.body as DecisionPolicyPinView;
-    assert.equal(exceptionPin.policyId, salesPolicyV1.id);
-    assert.equal(exceptionPin.policyVersionNumber, 1);
-    assert.equal(exceptionPin.isException, true);
-    assert.equal(exceptionPin.exceptionScope, "this_case_only");
-    assert.equal(exceptionPin.exceptionScopeLabel, "one-off: this case only");
-
-    // Verify listPins via MCP and hydrated DecisionRecord via HTTP both contain the pinned policy & exception for Bob (Sales)!
-    const pinsMcp = await callMcp<{ pins: DecisionPolicyPinView[] }>(
-      "projects.policy.listPins",
-      { decisionId: decision.id },
-      salesMcp,
-    );
-    assert.equal(pinsMcp.isError, false, pinsMcp.text);
-    assert.equal(pinsMcp.body.pins.length, 1);
-    assert.equal(pinsMcp.body.pins[0]!.isException, true);
-    assert.equal(pinsMcp.body.pins[0]!.exceptionScopeLabel, "one-off: this case only");
-
-    const hydratedDecision = await okHttp<DecisionRecord>("projects.decision.get", { id: decision.id }, salesMember);
-    assert.ok(hydratedDecision.policiesApplied.some((p) => p.policyId === salesPolicyV1.id && p.version === "v1"));
-    assert.ok(hydratedDecision.exceptions.some((e) => e.policyId === salesPolicyV1.id && e.scope === "this_case_only"));
-
-    // CRITICAL Security Regression (Finding 1): Cross-department decision viewer (Dave, informed, NOT in Sales)
-    // MUST NOT see Sales-scoped pinned policies or exceptions in decision.get, decision.list, OR brief.generate!
-    const viewerDecision = await okHttp<DecisionRecord>("projects.decision.get", { id: decision.id }, viewerMember);
-    assert.equal(
-      viewerDecision.policiesApplied.some((p) => p.policyId === salesPolicyV1.id),
-      false,
-      "Unreadable department-scoped policy pin MUST be filtered out in projects.decision.get",
-    );
-    assert.equal(
-      viewerDecision.exceptions.some((e) => e.policyId === salesPolicyV1.id),
-      false,
-      "Unreadable department-scoped policy exception MUST be filtered out in projects.decision.get",
-    );
-
-    const viewerList = await okHttp<{ decisions: DecisionRecord[] }>("projects.decision.list", {}, viewerMember);
-    const listedForViewer = viewerList.decisions.find((d) => d.id === decision.id);
-    assert.ok(listedForViewer);
-    assert.equal(listedForViewer!.policiesApplied.some((p) => p.policyId === salesPolicyV1.id), false);
-    assert.equal(listedForViewer!.exceptions.some((e) => e.policyId === salesPolicyV1.id), false);
-
-    const viewerMcp = (await app("ViewerBriefBot", viewerMember, "read write")).headers;
-    const viewerBriefMcp = await callMcp<{ brief: { applicablePoliciesInForce: Array<{ policyId: string }> } }>(
-      "projects.brief.generate",
-      {
-        decisionId: decision.id,
-        generatedByKind: "outside_agent",
-        submittedBrief: {
-          optionsAndTradeoffs: [],
-          unknowns: [],
-        },
-      },
-      viewerMcp,
-    );
-    assert.equal(viewerBriefMcp.isError, false, viewerBriefMcp.text);
-    assert.equal(
-      viewerBriefMcp.body.brief.applicablePoliciesInForce.some((p) => p.policyId === salesPolicyV1.id),
-      false,
-      "Unreadable department-scoped pinned policy MUST be filtered out of generated Decision Brief",
-    );
-
-    // Finding 5: Withdrawn decision & legal-hold decision refuse policy pinning/exception mutations!
-    const withdrawnDec = await okHttp<DecisionRecord>("projects.decision.create", {
-      question: "Withdrawn discount draft?",
-      ownerId: salesId,
-      deciderIds: [salesId],
-    }, salesMember);
-    await okHttp("projects.decision.withdraw", { id: withdrawnDec.id, reason: "No longer needed" }, salesMember);
-    const pinWithdrawn = await call(
-      "POST",
-      `${API}/projects/${withdrawnDec.id}/policies/pin`,
-      { policyId: salesPolicyV1.id },
-      salesMember,
-    );
-    assert.equal(pinWithdrawn.status, 409, "Withdrawn decision must refuse policy pinning");
-
-    // BP93: Enable `projects.governance` before verifying legal-hold enforcement on policy pinning.
-    await okHttp("admin.featureSuites.set", { suiteId: "projects.governance", enabled: true }, admin);
-    const heldDec = await okHttp<DecisionRecord>("projects.decision.create", {
-      question: "Legal hold discount decision?",
-      ownerId: salesId,
-      deciderIds: [salesId],
-    }, salesMember);
-    await okHttp("projects.governance.hold.place", {
-      decisionId: heldDec.id,
-      reason: "Active litigation hold",
-    }, admin);
-    const pinUnderHold = await call(
-      "POST",
-      `${API}/projects/${heldDec.id}/policies/pin`,
-      { policyId: salesPolicyV1.id },
-      salesMember,
-    );
-    assert.ok(
-      pinUnderHold.status === 409 || pinUnderHold.status === 403 || pinUnderHold.status === 423,
-      `Expected refusal under legal hold, got ${pinUnderHold.status}: ${JSON.stringify(pinUnderHold.body)}`,
-    );
-
-    // Verify PROJECT_RECORDS_PORT.listPoliciesInForce returns applicable policies in force cleanly!
-    const port = getProjectRecordsPort();
-    assert.ok(port.listPoliciesInForce, "PROJECT_RECORDS_PORT.listPoliciesInForce must be wired");
-    const salesCtx: ExecutionContext = {
-      workspace: "default",
-      actor: { kind: "person", id: salesId, name: "Bob Sales" },
-      role: "member",
-      scopes: ["read"],
-      channel: "http",
-      requestId: randomUUID(),
-      correlationId: randomUUID(),
-    };
-    const portPolicies = await port.listPoliciesInForce!(salesCtx, {
-      departmentId: salesDept.id,
-      decisionTypeId: "customer_discount",
-      asOf: "2026-04-20",
-    });
-    assert.ok(portPolicies.some((p) => p.policyId === salesPolicyV1.id && p.version === "v1"));
-    assert.ok(!portPolicies.some((p) => p.policyId === engPolicyV1.id));
-
-    // Verify all 3 policy events were emitted cleanly!
     const emittedTypes = new Set(observedEvents.map((e) => e.type));
     assert.ok(emittedTypes.has("projects.policy.approved"));
-    assert.ok(emittedTypes.has("projects.policy.pinned"));
-    assert.ok(emittedTypes.has("projects.policy.excepted"));
+    assert.ok(!emittedTypes.has("projects.policy.pinned"));
+    assert.ok(!emittedTypes.has("projects.policy.excepted"));
     assert.ok(adminId);
   });
 }

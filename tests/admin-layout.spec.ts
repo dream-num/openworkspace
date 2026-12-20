@@ -130,7 +130,6 @@ test("populated Admin pages and a rule with multiple deciders fit narrow screens
   try {
     const org = await call<{ id: string }>(admin, "organization.organization.create", { name: `Admin layout ${Date.now()}` });
     await workIn(admin, org.id);
-    await call(admin, "admin.featureSuites.set", { suiteId: "projects.governance", enabled: true });
     const main = admin.getByRole("main");
 
     const connector = await call<{ id: string }>(admin, "automation.admin.connector.create", {
@@ -163,23 +162,11 @@ test("populated Admin pages and a rule with multiple deciders fit narrow screens
     await admin.setViewportSize({ width: 620, height: 768 });
     await expectToFit(main);
     await expectToFit(main.locator(".ad-scroll").filter({ hasText: "Confidential" }));
-
-    await visit(admin, "#/admin/p/projects.apps");
-    await admin.getByTestId("seed-starter-types-btn").click();
-    await expect(admin.getByTestId("decision-types-table")).toBeVisible();
-    await expectToFit(main);
-    await expectToFit(main.locator(".ad-scroll").filter({ has: admin.getByTestId("decision-types-table") }));
-
+    await visit(admin, "#/admin/p/projects.settings");
+    await expect(admin.getByTestId("goal-policy-mode-everyone")).toBeVisible();
     await admin.setViewportSize({ width: 390, height: 844 });
-    await visit(admin, "#/admin/p/authorization.decisionRights");
-    await admin.getByTestId("dr-add-rule-btn").click();
-    const dialog = admin.getByTestId("dr-rule-dialog");
-    await dialog.getByRole("button", { name: "Add decider" }).click();
-    await expect(dialog.getByTestId("dr-decider-id-1")).toBeVisible();
-    const person = dialog.getByTestId("dr-decider-id-0");
-    await expect.poll(() => person.evaluate((node) => node.clientWidth)).toBeGreaterThan(180);
-    await admin.setViewportSize({ width: 320, height: 640 });
-    await expectToFit(dialog);
+    await expectToFit(main);
+
   } finally {
     await closeAccounts(pages);
   }

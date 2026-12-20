@@ -805,12 +805,12 @@ test.describe("Flows in a workspace of one's own", () => {
   });
 
   test("a phone library follows a saved edit and keeps the agent and product artwork", async ({ page, context, request }) => {
-    const title = "Review the decision register";
+    const title = "Review active projects";
     const flow = await capability<Flow>(request, "automation.flow.create", { definition: {
-      document: { ...head("review-register", title), metadata: { agentStarter: { condition: "Review a changed decision." } } },
+      document: { ...head("review-register", title), metadata: { agentStarter: { condition: "Review an updated project." } } },
       schedule: { on: { any: [{ with: { type: "files.file.changed" } }] } },
       do: [
-        { review: { call: "projects.decision.list:1@default", with: {} } },
+        { review: { call: "projects.project.list:1@default", with: {} } },
         { zones: { call: "calendar.timezone.list:1@default", with: {} } },
         { register: { call: "office.document.create:1@default", with: { kind: "sheet", name: "Register" } } },
         { sites: { call: "sites.project.list:1@default", with: {} } },

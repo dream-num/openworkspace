@@ -687,6 +687,13 @@ test("Effective access matches each reader, inherited changes and public form av
 
     // The public runner is separate from the form editor, its source table and the Drive file.
     await call(admin, "admin.setting.change", { key: "forms.public.allowed", value: true, expectedVersion: 0 });
+    const project = await create("projects.project.create", {
+      title: "Delivery dates", participants: [{ userId: writer.id, role: "contributor" }],
+    });
+    await denied(outside.page, "projects.project.get", { projectId: project.id });
+    expect(await entry(outside.id, "projects.project", project.id)).toBeUndefined();
+    await show(writer.id, "projects.project", "Delivery dates", "Commenter", "50-project");
+
     const form = await create("forms.form.create", {
       title: "Research sign-up",
       sections: [{ id: "s1", title: "Details", order: 0, nextAction: { kind: "submit" } }],
@@ -915,20 +922,6 @@ test("Access review follows list membership, protected ranges, space membership 
     await call(admin, "calendar.access.remove", { calendar, subject: guest });
     expect(await access(writer.page)).toBeUndefined();
     expect(await entry(writer.id, "calendar.freebusy", calendar)).toBeUndefined();
-
-    // A consulted participant can contribute to the decision, but cannot change its governance.
-    const decision = await create("projects.decision.create", {
-      question: "Select a date", deciderIds: [reader.id], consultedIds: [writer.id],
-    });
-    const updated = await call<{ question: string }>(writer.page, "projects.decision.update", {
-      id: decision.id, question: "Select a delivery date",
-    });
-    expect(updated.question).toBe("Select a delivery date");
-    await denied(writer.page, "projects.decision.update", { id: decision.id, deciderIds: [writer.id] });
-    await denied(outside.page, "projects.decision.get", { id: decision.id });
-    expect((await entry(writer.id, "projects.decision", decision.id))?.actions?.edit?.allowed).toBe(true);
-    expect(await entry(outside.id, "projects.decision", decision.id)).toBeUndefined();
-    await show(writer.id, "projects.decision", updated.question, "Commenter", "50-decision");
 
     const form = await create("forms.form.create", {
       title: "Delivery survey",

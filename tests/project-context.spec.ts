@@ -57,7 +57,7 @@ test("project references, traceable relationships, scoped follow-ups and revocat
     const skill = await mine("copilot.skill.create", { markdown: "---\nname: \u9879\u76ee\u5c0f\u7ed3\ndescription: \u6574\u7406\u9879\u76ee\u8fdb\u5c55\u4e0e\u5f85\u529e\u4e8b\u9879\u3002\n---\n\nWrite a concise recap." });
     await mine("copilot.skill.turnon", { id: skill.id });
 
-    const create = (title: string, summary?: string) => admin("projects.project.create", { title, summary, createPrimaryDecision: false });
+    const create = (title: string, summary?: string) => admin("projects.project.create", { title, summary });
     const release = await create("\u4f01\u4e1a\u7248\u53d1\u5e03", "\u5b8c\u6210\u4f01\u4e1a\u7248\u8fc1\u79fb\u9a8c\u8bc1\uff0c\u53d1\u5e03\u524d\u8865\u9f50\u8fc1\u79fb\u6307\u5357\u548c\u56de\u6eda\u65b9\u6848\u3002");
     const delivery = await create("\u5ba2\u6237 A \u4ea4\u4ed8", "\u4ea4\u4ed8\u524d\u9700\u6838\u5bf9\u4f01\u4e1a\u7248\u8fc1\u79fb\u6e05\u5355\u3002");
     await admin("projects.project.update", { projectId: delivery.id, expectedVersion: delivery.version,
@@ -83,6 +83,9 @@ test("project references, traceable relationships, scoped follow-ups and revocat
     for (const project of [release, delivery, archived]) await admin("projects.project.share.grant", { projectId: project.id, subject, role: "viewer" });
     const candidates = await mine("projects.project.list", { suggest: true, query: "\u5ba2\u6237" });
     expect(candidates.suggestions.map((p: { id: string }) => p.id).sort()).toEqual([delivery.id, archived.id].sort());
+    for (const project of [delivery, archived]) {
+      expect(candidates.suggestions).toContainEqual(expect.objectContaining({ id: project.id, ownerId: project.ownerId }));
+    }
     expect(JSON.stringify(candidates)).not.toContain(hidden.id);
     expect(candidates.goals).toEqual([]);
     const digest = await mine("projects.project.digest", { projectId: release.id });
@@ -110,10 +113,21 @@ test("project references, traceable relationships, scoped follow-ups and revocat
     await expect(reader.locator(".pg-node").filter({ hasText: sheet.name })).toBeVisible();
     await capture("01-graph");
     await reader.locator(".pg-discover").click();
-    await reader.locator(".pg-candidates > div").filter({ hasText: "\u5171\u540c\u6765\u6e90" }).getByRole("button").click();
+    const suggestion = reader.locator(".pg-candidates > div").filter({ hasText: "\u5171\u540c\u6765\u6e90" });
+    const archivedCandidate = reader.locator(".pg-candidates > div").filter({ hasText: "\u5df2\u5f52\u6863" });
+    await expect(archivedCandidate).toContainText(delivery.title);
+    await expect(suggestion.locator(".pg-archived")).toHaveCount(0);
+    await capture("01-similar-names");
+    await suggestion.locator(".pc-chip-name").hover();
+    await expect(suggestion.getByRole("dialog")).toBeInViewport();
+    await expect(suggestion.locator(".pc-email")).toBeVisible();
+    await capture("01-suggested-owner");
+    await reader.keyboard.press("Escape");
+    await suggestion.getByRole("button", { name: "\u52a0\u5165\u6bd4\u8f83" }).click();
     await reader.getByRole("button", { name: "\u4ec5\u5171\u540c\u5173\u7cfb" }).click();
     await reader.locator(".pg-node").filter({ hasText: sheet.name }).click();
     await expect(reader.locator(".pg-proof")).toHaveCount(2);
+    await expect(reader.locator(".pg-node[data-kind=person]")).toHaveCSS("opacity", "1");
     await expect(reader.locator(".pg-proof a").first()).toHaveAttribute("href", /nativeRevision=2$/);
     await expect(reader.locator(".pg-proof a").last()).toHaveAttribute("href", /nativeRevision=3$/);
     await capture("02-comparison");
@@ -405,11 +419,10 @@ test("project references, traceable relationships, scoped follow-ups and revocat
     await capture("08-discussion");
     await admin("chat.message.send", { conversation: space.id, text: "\u56de\u6eda\u6f14\u7ec3\u811a\u672c\u5df2\u7ecf\u66f4\u65b0\u3002" });
     await expect(briefing).toContainText("\u56de\u6eda\u6f14\u7ec3\u811a\u672c");
-    expect((await mine("projects.project.get", { projectId: release.id })).decisionIds).toEqual([]);
+    expect((await mine("projects.project.get", { projectId: release.id })).decisionIds).toBeUndefined();
     await capture("08-summary");
 
-    // Even a project owner with governance enabled never sees a decision prompt in a conversation.
-    await admin("admin.featureSuites.set", { suiteId: "projects.governance", enabled: true });
+    // Even a project owner never sees a decision prompt in a conversation.
     const polling: string[] = [];
     page.on("request", request => {
       if (/stance-proposals|projects\.stance\.list/.test(request.url())) polling.push(request.url());

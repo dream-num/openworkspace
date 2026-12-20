@@ -251,7 +251,6 @@ test("tells who is asking and serves its modules' tools to MCP clients", async (
     "knowledge_expertise_search", "knowledge_expertise_mine", "knowledge_expertise_correct", "knowledge_searchbackend_status", "knowledge_searchbackend_test", "knowledge_search_rebuild",
     "knowledge_ontology_suggestions", "knowledge_ontology_propose",
     "knowledge_fact_record", "knowledge_facts_list", "knowledge_fact_history", "knowledge_conflict_list", "knowledge_conflict_resolve",
-    // BP92: Forward-only decision evidence extraction (`ai.extraction`, default OFF under BP93) is omitted until enabled.
     "knowledge_notebook_list", "knowledge_notebook_get", "knowledge_notebook_create", "knowledge_notebook_update", "knowledge_notebook_delete",
     "knowledge_notebook_source_add", "knowledge_notebook_source_remove",
     "sites_access_get", "sites_draft_update", "sites_draft_versions", "sites_file_read", "sites_part_read", "sites_part_replace", "sites_home_check", "sites_home_get", "sites_preview_create",
@@ -369,34 +368,9 @@ test("tells who is asking and serves its modules' tools to MCP clients", async (
     "approvals_approver_add", "approvals_request_comment", "approvals_request_summarize", "approvals_request_remind",
     "approvals_template_starters", "approvals_template_list", "approvals_template_get",
     "approvals_delegate_get", "approvals_agent_delegation_list",
-    // BP73: Working decisions, versioned options, pinned materials, recommendations, rationale, linked actions, and human-confirmed proposals (model-free ready).
-    "projects_decision_create", "projects_decision_get", "projects_decision_list", "projects_decision_update", "projects_decision_withdraw", "projects_decision_reopen",
-    "projects_option_add", "projects_option_update", "projects_option_remove",
-    "projects_material_attach", "projects_material_detach",
-    "projects_recommend", "projects_decide", "projects_action_link",
-    "projects_proposal_list", "projects_proposal_confirm", "projects_proposal_decline",
-    // BP74: "who decides this?", guidance routing, and delegated agent decisions (projects.core; authorization_decisionRights_* is gated by projects.governance under BP93).
-    "copilot_projects_route",
-    "projects_rights_whoDecides", "projects_agent_decide", "projects_agent_review", "projects_agent_reopen", "projects_agent_listUnreviewed",
     // BP77: Separated stage timings, graded outside outcomes, and bitemporal decision outcome ladder (model-free ready).
     "automation_stages_record", "automation_stages_summary",
     "automation_outcomes_record", "automation_outcomes_list", "automation_outcomes_summary",
-    "projects_outcome_recordStep", "projects_outcome_withdrawStep", "projects_outcome_list",
-    // BP89: Bitemporal decision evidence items and decision anchor resolution (`projects_evidence_explain` & `projects_evidence_mine` are gated by `projects.governance`, default OFF under BP93).
-    "projects_anchor_resolve",
-    "projects_evidence_list", "projects_evidence_add", "projects_evidence_update", "projects_evidence_withdraw",
-    "projects_evidence_confirm",
-    // BP90: Non-voting one-action stances (`projects.governance`, default OFF under BP93) are omitted until enabled.
-    // BP75: Decision briefs (read/list/share), bitemporal rationale history/record, rights-filtered precedents, and explicit conditions (model-free ready; brief.generate & rationale.draft require a model for humans).
-    "projects_brief_get", "projects_brief_list", "projects_brief_share",
-    "projects_condition_add", "projects_condition_list",
-    "projects_precedent_exceptionCount", "projects_precedent_search",
-    "projects_rationale_history", "projects_rationale_record",
-    // BP76: Lightweight post-decision reviews (projects.core); types, completeness, holds, measures, and datasets are gated by projects.governance / ai.operations under BP93.
-    "projects_review_complete", "projects_review_get", "projects_review_list", "projects_review_schedule", "projects_review_triggerDue",
-    // BP83-Lite: Lightweight decision time controls (deadline, option closing, validity windows, supersession, task links; projects.core).
-    "projects_time_checkDue", "projects_time_get", "projects_time_linkTask", "projects_time_set",
-    // ADR 0117: Projects, Shared Project access, Asynchronous Advisor, Post-Decision Watches, and Flexible Goal Reports.
     "authorization_project_policy_get", "authorization_project_policy_set",
     "projects_identity_me",
     "projects_material_read", "projects_project_remove", "projects_project_transfer",
@@ -409,7 +383,6 @@ test("tells who is asking and serves its modules' tools to MCP clients", async (
     "projects_project_watch_create", "projects_project_watch_list", "projects_project_watch_evaluate", "projects_project_watch_dismiss",
     "projects_project_report_generate", "projects_project_report_list", "projects_project_report_resource",
     // BP84-Lite: projects_policy_* (`policies`, default OFF under BP93) is omitted until enabled.
-    // BP92: projects_extraction_inbox (`ai.extraction`, default OFF under BP93) is omitted until enabled.
     // Outside subscriptions are the host's, as tasks are (X1).
     ...["subscription_create", "subscription_list", "subscription_get", "subscription_update", "subscription_delete", "subscription_rotate", "subscription_test",
       "delivery_list", "event_list"].map((name) => `workspace_${name}`),

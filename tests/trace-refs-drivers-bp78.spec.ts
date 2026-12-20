@@ -61,19 +61,15 @@ test("BP78: Unified Trace Timeline (traceparent + stage badges + outside driver 
   });
   const crmConnId = createdConn.id;
 
-  // 2. Create a decision owned by Ada (Grace is NOT a participant) and a correlated trace across
-  //    separated Y.2 stages, an outside-system declared driver (SAP ERP), and an ExternalRecordReference!
+  // Tie the trace to an ordinary flow owned by Ada. Only the administrator records global timings.
   const correlationId = `corr-bp78-e2e-${stamp}`;
-  const decision = await call<{ id: string }>(ada, "projects.decision.create", {
-    question: `Approve Q4 ERP purchase terms ${stamp}?`,
-    ownerId: adaId,
-    deciderIds: [adaId],
-  });
-
-  // Declare ERP-driven outside_system process driver and report completion strictly once (as decision owner Ada)!
+  const flow = await call<{ id: string }>(ada, "automation.flow.create", { definition: {
+    document: { dsl: "1.0.0", namespace: "default", name: "erp-purchase", version: "1.0.0", title: "ERP purchase" },
+    do: [],
+  } });
   const declared = await call<{ id: string }>(ada, "automation.driver.declare", {
-    targetKind: "decision_action",
-    targetId: `${decision.id}:erp-purchase`,
+    targetKind: "flow",
+    targetId: flow.id,
     driverKind: "outside_system",
     driverSystemName: "SAP ERP",
     connectionId: crmConnId,
@@ -84,36 +80,34 @@ test("BP78: Unified Trace Timeline (traceparent + stage badges + outside driver 
   const reported = await call<{ reported: boolean; traceparent: string }>(ada, "automation.driver.reportHandover", {
     id: declared.id,
     correlationId,
-    decisionId: decision.id,
-    receipt: { documentId: `doc-${stamp}`, decisionId: decision.id },
+    receipt: { documentId: `doc-${stamp}`, flowId: flow.id },
   });
   expect(reported.reported).toBe(true);
   expect(reported.traceparent).toMatch(/^00-[0-9a-f]{32}-[0-9a-f]{16}-01$/);
 
   // Record separated Y.2 stage durations on the same correlationId (model_processing, outside_call, waiting_for_person)
   const t0 = stamp - 10_000;
-  await call(ada, "automation.stages.record", {
+  await call(hedy, "automation.stages.record", {
     correlationId,
-    decisionId: decision.id,
+    connectionId: crmConnId,
     stepKey: "draft-proposal",
     stageTimeClass: "model_processing",
     durationMs: 1_800,
     startedAt: t0,
     endedAt: t0 + 1_800,
   });
-  await call(ada, "automation.stages.record", {
+  await call(hedy, "automation.stages.record", {
     correlationId,
-    decisionId: decision.id,
+    connectionId: crmConnId,
     stepKey: "crm-read-write",
     stageTimeClass: "outside_call",
-    connectionId: crmConnId,
     durationMs: 650,
     startedAt: t0 + 1_800,
     endedAt: t0 + 2_450,
   });
-  await call(ada, "automation.stages.record", {
+  await call(hedy, "automation.stages.record", {
     correlationId,
-    decisionId: decision.id,
+    connectionId: crmConnId,
     stepKey: "owner-review",
     stageTimeClass: "waiting_for_person",
     durationMs: 4_500,
@@ -134,7 +128,6 @@ test("BP78: Unified Trace Timeline (traceparent + stage badges + outside driver 
     href: `https://crm.example.com/opportunities/${recordId}`,
     lastSeenStatus: "Proposal Approved",
     lastSeenAt: "2026-12-09T09:30:00.000Z",
-    decisionId: decision.id,
     correlationId,
   });
 

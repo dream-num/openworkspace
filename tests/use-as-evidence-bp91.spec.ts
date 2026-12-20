@@ -18,7 +18,6 @@ import { menu, saved } from "./support/workspace";
  *   1. Add one chat message, email paragraph and Office comment to a project without a formal decision.
  *   2. Verify the saved text and source location without including surrounding messages or file disclosures.
  *   3. Check that Office menus, transcript segments and minutes offer no decision actions.
- *   4. Check that the existing decision has no new evidence or inferred positions.
  */
 
 const NATIVE_MAIL_SECRET = "bp91-use-as-evidence-mail-secret";
@@ -55,11 +54,6 @@ async function setOrgSetting(page: Page, key: string, value: unknown) {
   });
 }
 
-interface EvidenceListResponse {
-  items: EvidenceItem[];
-  summary: { total: number; statedCount: number; inferredCount: number; activeCount: number };
-}
-
 test("BP91: add selected communications without creating decision evidence", async ({ browser }) => {
   test.setTimeout(240_000);
   const accounts = await prepareAccounts(browser, "Ada Lovelace");
@@ -81,33 +75,12 @@ test("BP91: add selected communications without creating decision evidence", asy
     const adaId = adaSession.principal.user.id;
     const stamp = Date.now();
 
-    // Create a working decision with an option bumped to v2.
-    const question = `BP91 Enterprise Renewal Terms ${stamp}?`;
-    const decision = await call<{ id: string }>(ada, "projects.decision.create", {
-      question,
-      deciderIds: [adaId],
-    });
-    const addedOpt = await call<{ option: { id: string } }>(ada, "projects.option.add", {
-      decisionId: decision.id,
-      title: "12% annual prepayment",
-      summary: "Initial draft",
-    });
-    await call(ada, "projects.option.update", {
-      decisionId: decision.id,
-      optionId: addedOpt.option.id,
-      summary: "Revised v2 with annual prepayment lock-in",
-    });
-    await call(ada, "projects.decision.update", {
-      id: decision.id,
-      state: "ready",
-    });
-
     // -------------------------------------------------------------------------
     // 1. Preserve one chat message in an independent project.
     // -------------------------------------------------------------------------
     const project = await call<ProjectRecord>(ada, "projects.project.create", { title: `Release review ${stamp}` });
     projectId = project.id;
-    expect(project.primaryDecisionId).toBeUndefined();
+    expect(project).not.toHaveProperty("primaryDecisionId");
     const readProject = () => call<ProjectRecord>(ada, "projects.project.get", { projectId: project.id });
     const addToProject = ada.getByRole("dialog", { name: "Add to project", exact: true });
     const saveCommunication = async (kind: string, text: string) => {
@@ -117,7 +90,7 @@ test("BP91: add selected communications without creating decision evidence", asy
       await expect(addToProject).toContainText("access to the original");
       await addToProject.getByRole("combobox").selectOption(project.id);
       await addToProject.getByRole("button", { name: "Add to project", exact: true }).click();
-      await expect(addToProject.getByRole("status")).toContainText(project.title);
+      await expect(addToProject.getByRole("status")).toContainText(project.title, { timeout: 30_000 });
       await expect(addToProject.getByRole("link", { name: "Open project" })).toHaveAttribute(
         "href", `#/projects/p/${project.id}?section=communication`,
       );
@@ -152,7 +125,6 @@ test("BP91: add selected communications without creating decision evidence", asy
     expect(chat.retained).toBe(true);
     expect(chat.communication?.resource.id).toBe(chatMsg.id);
     expect(chat.communication?.anchor).toEqual({ kind: "message", conversation: room.id, quote: { exact: chatQuote } });
-    expect((await call<EvidenceListResponse>(ada, "projects.evidence.list", { decisionId: decision.id })).items).toHaveLength(0);
 
     // 2. Only the selected email paragraph is saved. The mailbox and surrounding text remain private.
     const mailUrl = await startNativeMailStandIn();
@@ -252,10 +224,58 @@ test("BP91: add selected communications without creating decision evidence", asy
     await addToProject.getByRole("link", { name: "Open project" }).click();
     const communication = ada.locator(".psect");
     await expect(communication.getByRole("heading", { name: "Communication" })).toBeVisible();
+    await expect(communication.getByRole("heading", { name: /Quoted passages/ })).toBeVisible();
+    await expect(communication.getByRole("heading", { name: /Linked channels/ })).toBeVisible();
     for (const text of [chatQuote, mailPara2, commentText]) await expect(communication).toContainText(text);
     await expect(communication).not.toContainText(mailPara1);
     await expect(communication).not.toContainText(mailPara3);
-    expect((await readProject()).decisionIds).toEqual([]);
+    expect(await readProject()).not.toHaveProperty("decisionIds");
+
+    const backToProject = async () => {
+      await visit(ada, `#/projects/p/${project.id}?section=communication`);
+      await expect(communication).toContainText(chatQuote, { timeout: 30_000 });
+    };
+    const excerpt = (text: string) => communication.getByRole("listitem").filter({ hasText: text });
+    const original = (text: string) => excerpt(text).getByRole("link", { name: /View original/ });
+    const addedBy = excerpt(chatQuote).locator(".pc-chip");
+    await addedBy.locator(".pc-trigger").focus();
+    await expect(addedBy.getByRole("dialog")).toBeInViewport();
+    await ada.keyboard.press("Escape");
+    for (const text of [chatQuote, mailPara2, commentText]) {
+      await expect(excerpt(text).locator("blockquote")).toHaveText(text);
+      await expect(original(text)).not.toHaveAttribute("href", /quote=/);
+    }
+    const projectRoute = ada.url();
+    await excerpt(chatQuote).locator("blockquote").click();
+    await expect(ada).toHaveURL(projectRoute);
+    const viewport = ada.viewportSize()!;
+    await ada.setViewportSize({ width: 390, height: 844 });
+    const brief = communication.locator(".pb-toggle");
+    await expect(brief).toHaveAttribute("aria-expanded", "false");
+    await expect(communication.locator(".pb-grid")).toBeHidden();
+    await expect(original(commentText)).toBeInViewport();
+    const channels = communication.getByRole("button", { name: "Linked channels" });
+    await channels.click();
+    await expect(communication.getByRole("button", { name: "Link chat" })).toBeVisible();
+    await channels.click();
+    await brief.click();
+    await expect(communication.locator(".pb-grid")).toBeVisible();
+    await brief.click();
+    await ada.setViewportSize(viewport);
+    await expect(communication.locator(".pb-grid")).toBeVisible();
+    await original(chatQuote).click();
+    await expect(msgLocator).toBeInViewport();
+    await backToProject();
+    await original(mailPara2).click();
+    await expect(ada.locator('mark[data-anchor-highlight="true"]')).toHaveText(mailPara2);
+    await backToProject();
+    await original(commentText).click();
+    await expect(thread).toBeInViewport({ timeout: 30_000 });
+    await backToProject();
+    await excerpt(mailPara2).getByRole("button", { name: "Actions for Email paragraph" }).click();
+    await expect(ada.getByRole("button", { name: /Unlink.*Email paragraph/ })).toBeVisible();
+    await ada.keyboard.press("Escape");
+    await expect(original(mailPara2)).toBeVisible();
 
     // Tools in ordinary files never solicit governance evidence.
     const docParagraph = `DocEvidence-${stamp}: Multi-year enterprise discounts above 10% require CFO countersignature.`;
@@ -283,11 +303,6 @@ test("BP91: add selected communications without creating decision evidence", asy
     await visit(ada, `#/file/${baseFile.id}`);
     await saved(ada, 60_000);
     await verifyTools();
-    const finalList = await call<EvidenceListResponse>(ada, "projects.evidence.list", {
-      decisionId: decision.id,
-    });
-    expect(finalList.summary.inferredCount).toBe(0);
-    expect(finalList.items).toEqual([]);
   } finally {
     if (projectId) await call(ada, "projects.project.archive", { projectId, note: "Communication verified" }).catch(() => undefined);
     if (createdFiles.length) await remove(ada, ...createdFiles).catch(() => undefined);
@@ -352,16 +367,6 @@ test("DEC-AT-109 (BP91): Meet transcript segments and minutes stay free of decis
     const stamp = Date.now();
     // Meeting collection is available only to a contributor on an active project.
     await invoke("projects.project.create", { title: `Quarterly pricing review ${stamp}` });
-    const decision = await invoke<{ id: string }>("projects.decision.create", {
-      question: `BP91 Quarterly Pricing Review ${stamp}?`,
-      deciderIds: [userId],
-    });
-    const option = await invoke<{ option: { id: string } }>("projects.option.add", {
-      decisionId: decision.id,
-      title: "Cap discount at 12%",
-      summary: "Agreed at weekly staff review",
-    });
-
     // Seed a finished recording, a ready transcript, and ready minutes directly into the database (ZERO models needed).
     const audio = await readFile(new URL("./support/silent-microphone.ogg", import.meta.url));
     const callId = `bp91-call-${stamp}`;
@@ -446,11 +451,6 @@ test("DEC-AT-109 (BP91): Meet transcript segments and minutes stay free of decis
     await expect(page.locator('[data-testid*="use-as-evidence"]')).toHaveCount(0);
     await expect(page.locator('[data-testid^="minutes-propose-item-"]')).toHaveCount(0);
     await expect(page.getByTestId("decision-stance-bar")).toHaveCount(0);
-    const evidence = await invoke<EvidenceListResponse>("projects.evidence.list", {
-      decisionId: decision.id,
-    });
-    expect(evidence.summary.inferredCount).toBe(0);
-    expect(evidence.items).toEqual([]);
   } finally {
     await db.close();
     await server.stop();

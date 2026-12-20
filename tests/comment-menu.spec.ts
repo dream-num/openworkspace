@@ -17,7 +17,6 @@ test.beforeAll(async ({ browser }) => {
 });
 test.afterAll(async () => {
   if (projectId && accounts?.[1]) await call(accounts[1], "projects.project.archive", { projectId });
-  if (accounts?.[0]) await call(accounts[0], "admin.featureSuites.set", { suiteId: "projects.governance", enabled: false }).catch(() => {});
   await closeAccounts(accounts ?? []);
 });
 
@@ -27,15 +26,9 @@ const evidence = (page: Page) => page.getByTestId("office-comment-use-as-evidenc
 
 test("comment menus on the panel and the cell offer project links without decision actions", async () => {
   test.setTimeout(180_000);
-  const [hedy, ada, grace] = accounts;
+  const [, ada, grace] = accounts;
   const stamp = Date.now();
   for (const page of accounts) await page.setViewportSize({ width: 1440, height: 900 });
-  await call(hedy, "admin.featureSuites.set", { suiteId: "projects.governance", enabled: true });
-  const question = `Which week do we launch ${stamp}, given that marketing needs three weeks of notice before it?`;
-  const decision = await call<{ id: string }>(hedy, "projects.decision.create", { question, deciderIds: [await sessionUserId(ada), await sessionUserId(grace)] });
-  await call(hedy, "projects.option.add", { decisionId: decision.id, title: "The second week of March", summary: "With marketing" });
-  await call(hedy, "projects.decision.update", { id: decision.id, state: "ready" });
-
   const sheet = await make(ada, "sheet", `Comment menu ${stamp}`);
   await call(ada, "drive.access.grant", { id: sheet, subject: { kind: "user", id: await sessionUserId(grace) }, role: "editor" });
   const text = `Is ${stamp} final?`;
