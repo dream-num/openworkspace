@@ -177,11 +177,12 @@ export function memoryApprovals(): ApprovalsRepository {
         .slice(0, limit)
         .map(clone);
     },
-    async listWorkspacesWithActiveSteps() {
+    async listSweepWorkspaces() {
       const set = new Set<string>();
       for (const step of steps.values()) {
         if (step.status === "active") set.add(step.workspaceId);
       }
+      for (const rule of delegates.values()) if (rule.active) set.add(rule.workspaceId);
       return [...set].sort((a, b) => a.localeCompare(b));
     },
     async putStep(step) {

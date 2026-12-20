@@ -136,8 +136,9 @@ export function postgresApprovals(database: PostgresDatabase): ApprovalsReposito
           const syncMap = r.resolvedChain?.reportingSync as Record<string, unknown> | undefined;
           return Boolean(syncMap && Object.hasOwn(syncMap, baseFileId));
         }),
-    getRequest: async (on, workspaceId, id) => {
-      const row = (await on.query<ApprovalRequestRow>("SELECT * FROM approvals_requests WHERE workspace_id = $1 AND id = $2", [workspaceId, id])).rows[0];
+    getRequest: async (on, workspaceId, id, lock) => {
+      const sql = "SELECT * FROM approvals_requests WHERE workspace_id = $1 AND id = $2";
+      const row = (await on.query<ApprovalRequestRow>(lock === "update" ? sql + " FOR UPDATE" : sql, [workspaceId, id])).rows[0];
       return row ? approvalRequestFromRow(row) : undefined;
     },
     putRequest: async (on, request) => {
@@ -182,8 +183,11 @@ export function postgresApprovals(database: PostgresDatabase): ApprovalsReposito
     },
     listActiveStepsDue: async (on, workspaceId, beforeMs, limit = 100) =>
       (await on.query<ApprovalStepRow>('SELECT * FROM approvals_steps WHERE workspace_id = $1 AND status = \'active\' AND due_at IS NOT NULL AND due_at <= $2 ORDER BY due_at ASC, id COLLATE "C" ASC LIMIT $3', [workspaceId, beforeMs, limit])).rows.map(approvalStepFromRow),
-    listWorkspacesWithActiveSteps: async (on) =>
-      (await on.query<{ workspace_id: string }>('SELECT DISTINCT workspace_id FROM approvals_steps WHERE status = \'active\' ORDER BY workspace_id COLLATE "C" ASC')).rows.map((row) => row.workspace_id),
+    listSweepWorkspaces: async (on) =>
+      (await on.query<{ workspace_id: string }>(`
+        SELECT workspace_id COLLATE "C" AS workspace_id FROM approvals_steps WHERE status = 'active'
+        UNION SELECT workspace_id COLLATE "C" FROM approvals_away_delegates WHERE active = 1
+        ORDER BY workspace_id`)).rows.map(row => row.workspace_id),
     putStep: async (on, step) => {
       await on.query(`INSERT INTO approvals_steps (
           workspace_id, id, request_id, step_order, label, mode, status, target_spec_json,

@@ -364,7 +364,7 @@ export const approvals: ServerModule = {
       timeoutSweeper = setInterval(() => {
         void service.management.deliverReports().catch(() => undefined);
         void repository
-          .listWorkspacesWithActiveSteps()
+          .listSweepWorkspaces()
           .then(async (workspaces) => {
             for (const workspaceId of workspaces) {
               await service.sweepTimeouts(workspaceId).catch(() => undefined);

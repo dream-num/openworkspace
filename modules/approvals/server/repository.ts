@@ -220,7 +220,7 @@ export interface ApprovalsRepository {
   // Requests & steps
   listRequests(workspaceId: string, filter?: ApprovalRequestFilter): Promise<StoredApprovalRequest[]>;
   listRequestsSyncedToBase(workspaceId: string, baseFileId: string): Promise<StoredApprovalRequest[]>;
-  getRequest(workspaceId: string, id: string): Promise<StoredApprovalRequest | undefined>;
+  getRequest(workspaceId: string, id: string, lock?: "update"): Promise<StoredApprovalRequest | undefined>;
   putRequest(request: StoredApprovalRequest): Promise<void>;
   deleteRequest(workspaceId: string, id: string): Promise<boolean>;
 
@@ -229,7 +229,7 @@ export interface ApprovalsRepository {
   getStep(workspaceId: string, id: string, lock?: "update"): Promise<StoredApprovalStep | undefined>;
   getStepByAp3Request(workspaceId: string, ap3RequestId: string): Promise<StoredApprovalStep | undefined>;
   listActiveStepsDue(workspaceId: string, beforeMs: number, limit?: number): Promise<StoredApprovalStep[]>;
-  listWorkspacesWithActiveSteps(): Promise<string[]>;
+  listSweepWorkspaces(): Promise<string[]>;
   putStep(step: StoredApprovalStep): Promise<void>;
   deleteStepsForRequest(workspaceId: string, requestId: string): Promise<void>;
 
