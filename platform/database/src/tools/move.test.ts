@@ -812,6 +812,10 @@ async function seeded() {
   });
   // BP55 Step 2 approvals tables (migrations 635-639): templates, versions, requests, steps, comments, chat cards, away delegates, agent delegations.
   const approvals = sqliteApprovals(database);
+  await approvals.saveSettings({
+    workspaceId: "default", ownerId: "", revision: 1,
+    categories: [{ id: "finance", name: "Finance", icon: "money", enabled: true }],
+  });
   await approvals.putTemplate({
     id: "tmpl-move-1", workspaceId: "default", slug: "expense-move", name: "Expense Move", description: "Expense claim",
     category: "finance", status: "published", activeVersion: 1, scopeDepartmentId: null,
@@ -1902,6 +1906,7 @@ function expectedTables() {
     { table: "forms_public_challenges", rows: 1 },
     { table: "forms_response_uploads", rows: 1 },
     { table: "forms_sheet_sync_state", rows: 1 },
+    { table: "approvals_settings", rows: 1 },
     { table: "approvals_templates", rows: 1 },
     { table: "approvals_template_versions", rows: 1 },
     { table: "approvals_requests", rows: 1 },
@@ -2194,6 +2199,7 @@ test("a moved installation reads the same in PostgreSQL, and every table has its
   );
   assert.deepEqual(await calCoexMoved.googleEventLinks("default", "google-account-move"), await calCoexBefore.googleEventLinks("default", "google-account-move"));
   const [approvalsBefore, approvalsMoved] = [sqliteApprovals(source), postgresApprovals(target)];
+  assert.deepEqual(await approvalsMoved.settings("default", ""), await approvalsBefore.settings("default", ""));
   assert.deepEqual(await approvalsMoved.listTemplates("default"), await approvalsBefore.listTemplates("default"));
   assert.deepEqual(await approvalsMoved.listTemplateVersions("default", "tmpl-move-1"), await approvalsBefore.listTemplateVersions("default", "tmpl-move-1"));
   assert.deepEqual(await approvalsMoved.listRequests("default"), await approvalsBefore.listRequests("default"));
