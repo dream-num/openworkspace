@@ -412,6 +412,24 @@ test("the settings choose what each app tells, list the phones push reaches, and
     await expect(ada.getByRole("heading", { name: "Desktop notifications" })).toBeVisible();
     await expect(ada.getByRole("switch", { name: /Show notifications on the desktop/ })).toBeVisible();
 
+    const kinds = ada.getByRole("searchbox", { name: "Filter notification kinds" });
+    await kinds.fill("zzzzzz");
+    await expect(ada.getByText("No notification kinds match your search.")).toBeVisible();
+    await kinds.press("Escape");
+    await expect(kinds).toHaveValue("");
+
+    // Typing the first digit must not restore the old value or send an incomplete preference.
+    const timeout = ada.getByRole("spinbutton", { name: /Card auto-collapse timeout/ });
+    await timeout.clear();
+    await timeout.pressSequentially("120");
+    await timeout.press("Enter");
+    await expect(timeout).toHaveValue("120");
+    await timeout.fill("301");
+    await timeout.press("Tab");
+    await expect(timeout).toHaveValue("120");
+    await ada.getByLabel("Add digest time").fill("09:00");
+    await expect(ada.getByRole("button", { name: "Add time", exact: true })).toBeDisabled();
+
     // The phone is listed, and a test notification reaches it.
     const phones = ada.getByRole("region", { name: "Phones" });
     const phoneRow = phones.getByRole("listitem").filter({ hasText: phoneName });

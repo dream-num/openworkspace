@@ -675,6 +675,7 @@ export default {
   "copilot.rule.agentWriteActions": "Changes in the workspace",
   "copilot.rule.agentExternalActions": "Anything that leaves the workspace",
   "copilot.rule.agentDestructiveActions": "What cannot be undone, such as deleting",
+  "copilot.rule.agentSubmitForms": "Submitting forms",
   "copilot.rule.agentOutsideMail": "Mail outside the organization",
   "copilot.rule.agentSpeaksChat": "Speaking for you in Chat",
   "copilot.rule.agentSpeaksMail": "Speaking for you by mail",

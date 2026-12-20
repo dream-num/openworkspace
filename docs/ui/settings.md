@@ -4,6 +4,14 @@ The account menu opens Settings › Language and region at `#/settings`. The pag
 
 Admin › Account › Language and region uses the workspace's settings forms. Each organization row includes the effective source, lock reason and saved version. Deployment administrators can open the read-only deployment view from that page.
 
+## Account page layout
+
+Personal account pages opt into the shared AccountShell column. It follows Autonomous tasks, with a maximum width of 840 px, 24 px side padding on desktop and 16 px on phones. The additional section navigation on Language and region occupies a separate 240 px track when space allows. Chrome measured the same 792 px content width in the Google pack at 1440 × 900 for Language and region, Signing in and security, Notifications, My agents, MCP / CLI settings, Connections and learning privacy. Before this change the corresponding page widths varied from 536 to 1152 px. The setup wizard retains its own layout.
+
+Connections groups the eleven service presets and the custom server action in one responsive grid. Personal data connections have their own policy and action. Shared dialogs keep the title and actions visible while long OAuth and database forms scroll. The read-only redirect URL wraps and selects on focus. An account without permission to add its own servers still sees the organization notice.
+
+Language and region and the learning privacy page display the translated default notice and preserve the organization's own text. Both ask for confirmation before a learning-data erasure request. Cancelling preserves an optional reason already entered.
+
 ## App launcher
 
 In the Google pack, each app tile, organization link and full-page shortcut in the nine-dot menu opens a separate browser tab. The source tab keeps its route and unsaved work. Pinning and opening a side panel stay in place. The Slack rail and its overflow menu retain in-place workspace navigation.

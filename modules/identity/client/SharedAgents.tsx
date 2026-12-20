@@ -87,12 +87,12 @@ export function SharedAgentPanel({ selected }: { selected?: string }) {
     ? account.departmentName ?? t("identity.shared.unavailable") : t("identity.shared.root");
   const filtered = data?.accounts.filter(entry => [entry.name, unit(entry), entry.responsible.name]
     .some(value => value.toLowerCase().includes(search.trim().toLowerCase()))) ?? [];
+  const refreshButton = <Button icon={RefreshCw} disabled={busy} onClick={() => navigate("refresh")}>{t("identity.shared.refresh")}</Button>;
   return <section className="id-shared" aria-label={t("identity.shared.title")} aria-busy={busy}>
     <header className="id-shared-row">
       {editing ? <Button icon={ArrowLeft} disabled={busy} onClick={() => navigate("back")}>
         {t("identity.shared.back")}</Button> : <p>{t("identity.shared.lead")}</p>}
-      <Button icon={RefreshCw} disabled={busy} onClick={() => navigate("refresh")}>
-        {t("identity.shared.refresh")}</Button>
+      {(editing || !data) && refreshButton}
     </header>
     {discard && <Confirm title={t("identity.shared.discard")} detail={t("identity.shared.unsaved")} action={t("identity.shared.discardAction")}
       close={() => setDiscard(undefined)} apply={() => {
@@ -109,6 +109,7 @@ export function SharedAgentPanel({ selected }: { selected?: string }) {
       <div className="id-shared-row id-shared-tools">
         {!!data.accounts.length && <TextField type="search" placeholder={t("identity.shared.filter")} aria-label={t("identity.shared.filter")}
           value={search} onChange={event => setSearch(event.target.value)}/>}
+        {refreshButton}
         {(data.organization || data.departments.length > 0) && <Button icon={Plus} variant="filled" disabled={busy}
           onClick={() => select("new")}>{t("identity.shared.create")}</Button>}
       </div>
@@ -145,7 +146,7 @@ function Confirm({ title, detail, action, close, apply }: {
   title: string; detail: string; action: string; close: () => void; apply: () => void;
 }) {
   const t = useT();
-  return <Dialog open title={title} description={detail} onOpenChange={open => { if (!open) close(); }}
+  return <Dialog open className="ac-confirm" title={title} description={detail} onOpenChange={open => { if (!open) close(); }}
     actions={<>
       <Button onClick={close}>{t("identity.sa.cancel")}</Button>
       <Button variant="danger" onClick={apply}>{action}</Button>

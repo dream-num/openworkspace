@@ -2,6 +2,10 @@ import { startTransition, useActionState, useEffect, useMemo, useOptimistic, use
 import { useModelsConfigured, useSession } from "@open-workspace/client-core/account";
 import { appName, startPageApps, type AppPageProps } from "@open-workspace/client-core/apps";
 import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
+import { DEFAULT_LEARNING_EMPLOYEE_NOTICE } from "@open-workspace/core/learning";
+import { Button } from "@open-workspace/client-core/ui/Button";
+import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
+import { Dialog } from "@open-workspace/client-core/ui/Dialog";
 import { ProductBar } from "@open-workspace/client-core/home/bar";
 import { localeNames, useLocale, useT } from "@open-workspace/client-core/i18n";
 import { applyLocalization, deviceTimeZone, refreshLocalization, useLocalizationPreferences } from "@open-workspace/client-core/localization";
@@ -59,6 +63,7 @@ export default function LanguageAndRegion({ app }: AppPageProps) {
   const [startPage, setStartPage] = useState<StartPagePreferenceView>();
   const [choice, previewChoice] = useOptimistic(startPage?.personalChoice ?? "");
   const [learningNotice, setLearningNotice] = useState<LearningEmployeeNotice>();
+  const [confirmErasure, setConfirmErasure] = useState(false);
   const [learningBusy, setLearningBusy] = useState(false);
   const [erasureResult, setErasureResult] = useState<LearningErasureRecord>();
   useEffect(() => {
@@ -219,13 +224,14 @@ export default function LanguageAndRegion({ app }: AppPageProps) {
     <ProductBar app={app}/>
     <div className="lr-layout">
       <nav className="lr-nav" aria-label={t("localization.title")}>
+        {(["uiLocale", "formatLocale", "timeZone"] as const).map(name =>
+          <button type="button" key={name} disabled={!prefs} onClick={() => document.getElementById(`settings-${name}`)?.focus()}>{t(labels[name])}</button>)}
         {startPage?.personalAllowed && (
           <button type="button" onClick={() => document.getElementById("settings-startPage")?.focus()}>{t("localization.startPage.title")}</button>
         )}
-        {(["uiLocale", "formatLocale", "timeZone"] as const).map(name =>
-          <button type="button" key={name} disabled={!prefs} onClick={() => document.getElementById(`settings-${name}`)?.focus()}>{t(labels[name])}</button>)}
+        {learningNotice && <Button onClick={() => document.getElementById("settings-learning")?.focus()}>{t("localization.learning.title")}</Button>}
       </nav>
-      <main className="lr-settings">
+      <main className="ac-page lr-settings">
         <h1>{t("localization.title")}</h1>
         {error && <div className="lr-message" role="alert">
           <p>{error.code === "conflict" ? t("localization.conflict") : error.message}</p>
@@ -284,9 +290,9 @@ export default function LanguageAndRegion({ app }: AppPageProps) {
           </div>
           {notice?.section === "start" && !error && <Snackbar className="lr-saved" message={notice.text}/>}
         </section>}
-        {learningNotice && <section id="settings-learning" className="lr-form" aria-label={t("localization.learning.title")}>
+        {learningNotice && <section id="settings-learning" tabIndex={-1} className="lr-form" aria-label={t("localization.learning.title")}>
           <h2>{t("localization.learning.title")}</h2>
-          <p>{learningNotice.notice}</p>
+          <p>{learningNotice.notice === DEFAULT_LEARNING_EMPLOYEE_NOTICE ? t("workspace.learning.notice") : learningNotice.notice}</p>
           <p>
             {learningNotice.contentEnabledApps.length > 0
               ? t("localization.learning.contentOn", { apps: learningNotice.contentEnabledApps.join(", ") })
@@ -295,9 +301,8 @@ export default function LanguageAndRegion({ app }: AppPageProps) {
           <div className="lr-field">
             <div className="lr-toggle">
               <label htmlFor="learningContentOptOut">{t("localization.learning.optOutContent")}</label>
-              <input
+              <Checkbox
                 id="learningContentOptOut"
-                type="checkbox"
                 checked={learningNotice.optOut.contentOptOut}
                 disabled={learningBusy || learningNotice.erased}
                 onChange={(e) => void updateLearningOptOut({ contentOptOut: e.target.checked })}
@@ -307,9 +312,8 @@ export default function LanguageAndRegion({ app }: AppPageProps) {
           <div className="lr-field">
             <div className="lr-toggle">
               <label htmlFor="learningStructureOptOut">{t("localization.learning.optOutStructure")}</label>
-              <input
+              <Checkbox
                 id="learningStructureOptOut"
-                type="checkbox"
                 checked={learningNotice.optOut.structureOptOut}
                 disabled={learningBusy || learningNotice.erased}
                 onChange={(e) => void updateLearningOptOut({ structureOptOut: e.target.checked })}
@@ -317,13 +321,19 @@ export default function LanguageAndRegion({ app }: AppPageProps) {
             </div>
           </div>
           <div className="lr-detail">
-            <button type="button" className="text-button" disabled={learningBusy} onClick={() => void requestLearningErasure()}>
+            <Button variant="outlined" disabled={learningBusy} onClick={() => setConfirmErasure(true)}>
               {t("localization.learning.requestErasure")}
-            </button>
+            </Button>
           </div>
           {notice?.section === "learning" && <Snackbar className="lr-saved" message={notice.text}/>}
           {erasureResult && <p role="status">{erasureResult.adminNotice}</p>}
         </section>}
+        {confirmErasure && <Dialog open className="ac-confirm" onOpenChange={setConfirmErasure} title={t("workspace.learning.eraseTitle")} actions={<>
+          <Button onClick={() => setConfirmErasure(false)}>{t("workspace.cancel")}</Button>
+          <Button variant="danger" onClick={() => { setConfirmErasure(false); void requestLearningErasure(); }}>{t("workspace.learning.erase")}</Button>
+        </>}>
+          {t("workspace.learning.eraseBody")}
+        </Dialog>}
       </main>
     </div>
   </div>;

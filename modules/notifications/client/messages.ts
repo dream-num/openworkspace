@@ -165,6 +165,8 @@ export default {
   "notifications.attention.removeDigestTime": "Remove {time}",
   "notifications.attention.addDigestTimeLabel": "Add digest time",
   "notifications.attention.addDigestTime": "Add time",
+  "notifications.attention.filterKinds": "Filter notification kinds",
+  "notifications.attention.noKinds": "No notification kinds match your search.",
   "notifications.attention.desktopKinds": "Extra desktop notification kinds",
   "notifications.attention.desktopKindsHint": "P0 items notify on desktop automatically; select any additional kinds you want as desktop notifications.",
   "notifications.attention.delegateHeading": "Away & escalation delegate",
