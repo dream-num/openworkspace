@@ -264,7 +264,7 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
   };
   // On a prose-only stop, ask for one typed decision, including abstention.
   // No free-form completion can be parsed as a call or supply a capability id.
-  const choices = options.filter(s => !requested.size || requested.has(s));
+  const choices = options.filter(s => requested.size ? requested.has(s) : s !== "calendar");
   const discovery = choices.length && !intent.publicSources && !cell && !choices.includes("calendar") ? {
     type: "object", additionalProperties: false, required: ["source", "query"],
     properties: { source: { type: "string", enum: ["none", ...choices] }, query: { type: "string", maxLength: 200 } },
@@ -467,7 +467,7 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
   return {
     requiresPages: (name: string) => waiting && (name === operations.mail || name === operations.chat || name === "office_doc_read"),
     plan: options.length && !intent.publicSources ? plan : undefined, providers, expand, observe, observeSheet,
-    take, selection, discovery, subject: intent.subject,
+    take, selection, discovery, subject: previous ? intent.subject : undefined,
     referenceTime: () => reference,
     reuseCalendar: requested.size === 1 && requested.has("calendar") && !stated.size && !dateHint,
     complete,

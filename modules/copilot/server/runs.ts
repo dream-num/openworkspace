@@ -2473,6 +2473,9 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
       }
       const summary = await summaryTitle(context, fileSummary ? storedAttachments?.[0].name : undefined, input.chatAction, resolved);
       let title = "";
+      // A source-bound turn cannot enter history. Retain a local membership
+      // check for its user's literal subject, never the answer or passages.
+      let citedRequest: { run: string; includes: (term: string) => boolean } | undefined;
       const earlier = await repository.atomically(async (store) => {
         if (recording && (await store.work(context.workspace, context.actor.id))?.voiceClaim?.token !== recording.token)
           throw new WorkspaceError("conflict", "The conversation changed before the recording was sent.");
@@ -2518,6 +2521,8 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           if (!turn.answer) return [];
           if (!answerSources(turn)) return [turn];
           if (!turn.context?.searchPassages || !turn.steps.some(step => step.readReference)) return [];
+          const question = turn.prompt;
+          citedRequest = { run: turn.id, includes: term => question.includes(term) };
           return [{ ...turn, prompt: "", answer: "" }];
         });
       });
@@ -2559,7 +2564,8 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
         // preceding user request and its still-readable file. Never use assistant prose.
         if (prior?.input.id === id && last) {
           const word = file.name.trim().split(/\s+/)[0];
-          if (word.length >= 2 && word.length <= 64 && last.prompt.includes(word)) relatedSubject = word;
+          if (word.length >= 2 && word.length <= 64 &&
+              (last.prompt.includes(word) || citedRequest?.run === last.id && citedRequest.includes(word))) relatedSubject = word;
         }
         return true;
       };

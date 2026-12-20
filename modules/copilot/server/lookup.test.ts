@@ -461,6 +461,11 @@ test("discovery accepts only an admitted source and a literal topic, including a
   const prompt = "How does that compare to the email?";
   const intent = lookupIntent(prompt, readReference("office_doc_read", { id: "paper" }), false, "Orchid");
   const lookup = lookupSession(intent, [read("mail.message.search")], prompt);
+  assert.equal(lookup.subject, undefined);
+  const broad = "Show me the Cypress budget.";
+  const choices = lookupSession(lookupIntent(broad), ["calendar.event.list", "drive.file.search", "mail.message.search"].map(read), broad);
+  assert.deepEqual(choices.selection({ source: "files", query: "Cypress" }), { sources: ["files"], query: "Cypress" });
+  assert.equal(choices.selection({ source: "calendar", query: "Cypress" }), undefined);
   assert.deepEqual(lookup.selection({ source: "mail", query: "Orchid returns" }), { sources: ["mail"], query: "Orchid" });
   for (const value of [{ source: "mail", query: "unmentioned" }, { source: "mail", query: "Orchid", id: "paper" },
     { source: "files", query: "Orchid" }, { source: "none", query: "" }]) assert.equal(lookup.selection(value), undefined);
