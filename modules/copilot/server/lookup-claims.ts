@@ -104,7 +104,7 @@ export function tableFacts(values: unknown[], prompt: string) {
   const key = keys.length === 1 ? keys[0] : undefined;
   if (!ambiguous && (distinct ? key !== undefined : filters.length)) {
     derived.clear();
-    const count = aggregate(data, filters, "count", -1, key);
+    const count = aggregate(data, filters, "count", -1, key)?.result;
     if (count !== undefined) {
       derived.add(count);
       if (!distinct && filters.length === 1) {
@@ -278,9 +278,18 @@ export function supportedClaims(answer: string, prompt: string, records: string[
         const clauses = text.toLowerCase().split(/[\n;\uff1b\uff0c\u3002]|,\s+|\.\s+/u);
         const named = (name: string) => clauses.filter(line => line.includes(name.toLowerCase()));
         const main = named(binary.numerator), other = named(binary.other);
-        if (main.length !== 1 || other.length !== 1 || main[0] === other[0] ||
-            rates(main[0]).length !== 1 || rates(main[0])[0] !== percent || other[0].includes("%") ||
-            amounts(main[0]).some(n => ![part, total, percent].includes(n))) continue;
+        const rateLines = main.filter(line => line.includes("%"));
+        if (rateLines.length !== 1 || other.length !== 1 || main.includes(other[0]) || other[0].includes("%")) continue;
+        const line = rateLines[0];
+        if (rates(line).length !== 1 || rates(line)[0] !== percent ||
+            amounts(line).some(n => ![part, total, percent].includes(n))) continue;
+        // A separate detail line for the numerator can repeat its count,
+        // but cannot introduce a different count or a second percentage.
+        const details = main.filter(item => item !== line);
+        if (details.some(item => {
+          const values = amounts(item);
+          return values.length !== 1 || values[0] !== part;
+        })) continue;
         const count = amounts(other[0]);
         if (count.length !== 1 || count[0] !== total - part) continue;
         derived.add(total - part);
@@ -426,7 +435,7 @@ export function reviewCalculation(draft: string, bodies: string[], prompt: strin
   if (!amounts(draft).length || reversedVerdict(draft, prompt) || tables.length === 0 && !bodies.length) return;
   if (tables.length && bodies.length && tables.some(t => !t.quantities?.length)) return;
   if (tables.length && !bodies.length) {
-    return tables.length === 1 ? calculationReview(tables[0].plan) : undefined;
+    return tables.length === 1 ? calculationReview(tables[0].plan, draft) : undefined;
   }
   const observed: Measurement[] = [];
   // A message can occur in several folders or in overlapping search results.

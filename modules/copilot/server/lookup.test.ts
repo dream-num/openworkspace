@@ -968,3 +968,36 @@ test("a UTC difference requires one dated body and both reported instants", () =
     assert.equal(verify(body), false, body);
   }
 });
+
+test("verified table working is rendered from the selected cells without copying the reviewer's prose", () => {
+  const prompt = "Calculate total Mass for Silver by unique Box.";
+  const values = [["Tier", "Box", "Mass"], ["Silver", "A", 12], ["Gold", "C", 60], ["Silver", "B", -5], ["Silver", "A", 12], ["Silver", "C", 3]];
+  const plan = { filters: [{ field: "Tier", value: "Silver", exclude: false }], distinct: "Box", column: "Mass",
+    operation: "sum", answer: "Unverified source: [[result]] and [[result]]" };
+  function check(draft: string, data: unknown = plan, rows = values) {
+    const session = lookupSession(lookupIntent(prompt), [read("office.sheet.read")], prompt);
+    session.observe("office_sheet_read", JSON.stringify({ values: rows }));
+    assert.ok(session.calculationSchema(draft));
+    const answer = session.resolve("", data);
+    return session.verify(answer) ? answer : "";
+  }
+  const draft = "Working: 12 + (−5) + 3 = 10.";
+  assert.equal(check(draft), "12 + (-5) + 3 = 10");
+  assert.equal(check("12 - 5 + 3 = 10"), "12 + (-5) + 3 = 10");
+  for (const text of ["12 + 5 + 3 = 10", "12 + (-5) = 7", "12 - 2 = 10", "12 + (-5) + 3 = 11",
+    "1 2 + (-5) + 3 = 10", "12 - 5 + 3 = 10%", "12 - 5 + 3 = 10 + 60"]) assert.equal(check(text), "");
+  assert.equal(check(draft, { ...plan, filters: [] }), "");
+  assert.equal(check(draft, { ...plan, distinct: "" }), "");
+  assert.equal(check(draft, plan, [...values, ["Silver", "A", 11]]), "");
+});
+
+test("repeated category details must agree with the numerator of the verified rate", () => {
+  const prompt = "How many parcels are Lost and what percentage are Delivered?";
+  const values = [["State"], ["Delivered"], ["Lost"], ["Delivered"], ["Delivered"]];
+  const check = (answer: string) => supportedClaims(answer, prompt, [JSON.stringify(values)], false, [tableFacts(values, prompt)]);
+  assert.equal(check("Lost: 1\nDelivered: 3\nDelivered share: 3/4 = 75%"), true);
+  for (const detail of ["Delivered: 1", "Delivered: 4", "Delivered: 3 or 4", "Delivered: 75%", "Delivered: 3 Lost"]) {
+    assert.equal(check("Lost: 1\n" + detail + "\nDelivered share: 3/4 = 75%"), false);
+  }
+  assert.equal(check("Lost: 1\nDelivered: 3\nLost share: 3/4 = 75%"), false);
+});

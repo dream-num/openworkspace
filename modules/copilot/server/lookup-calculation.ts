@@ -46,12 +46,12 @@ export function aggregate(table: Table, filters: Filter[], operation: string, co
     }
     rows = [...groups.values()];
   }
-  if (operation === "count") return rows.length;
+  if (operation === "count") return { result: rows.length };
   const cells = rows.map(row => row[column]);
   if (!cells.length || !cells.every((n): n is number => typeof n === "number" && Number.isFinite(n))) return;
-  if (operation === "sum") return sum(cells);
-  if (operation === "min") return Math.min(...cells);
-  if (operation === "max") return Math.max(...cells);
+  if (operation === "sum") return { result: sum(cells), terms: cells };
+  if (operation === "min") return { result: Math.min(...cells) };
+  if (operation === "max") return { result: Math.max(...cells) };
 }
 
 const field = { type: "string", maxLength: 128 };
@@ -140,9 +140,22 @@ export function scalarPlan(observed: Measurement[]) {
   };
 }
 
+// Two independent witnesses: the selected cells in row order and a full
+// addition in the first answer. Render the equation from the cells alone.
+// No untrusted prose, extra operands or model-supplied row counts survive.
+function checkedSum(draft: string, terms: number[], result: number) {
+  if (terms.length < 2 || terms.length > 64 || draft.length > 4000) return;
+  const expression = terms.map((n, i) => i === 0 ? String(n) : n < 0 ? " + (" + n + ")" : " + " + n).join("") + " = " + result;
+  const compact = (value: string) => value.replace(/[ \t]+/g, "").replace(/\+\((-\d+(?:\.\d+)?)\)/g, "$1");
+  const lines = draft.replaceAll("**", "").replaceAll("\u2212", "-").split(/[\n:\uff1a]/u);
+  const expected = compact(expression);
+  const agrees = lines.some(line => !/\d\s+\d/u.test(line) && compact(line.trim().replace(/[.\u3002]$/u, "")) === expected);
+  if (agrees) return expression;
+}
+
 /** Table operations can replace a draft only after validating the complete
  * column selection and predicates against the current rows. */
-export function calculationReview(plan: ReturnType<typeof tablePlan>) {
+export function calculationReview(plan: ReturnType<typeof tablePlan>, draft: string) {
   if (!plan) return;
   const properties = { ...plan.schema, answer: { type: "string",
     description: "Answer in the user's language. Use [[result]] exactly once for the computed value. Include requested explanations using only quoted inputs." } };
@@ -151,11 +164,17 @@ export function calculationReview(plan: ReturnType<typeof tablePlan>) {
     schema: { type: "object", additionalProperties: false, properties, required: Object.keys(properties) },
     resolve(data: unknown) {
       if (!object(data) || typeof data.answer !== "string" || data.answer.length > 4000 ||
-          data.answer.split("[[result]]").length !== 2 ||
+          !data.answer.includes("[[result]]") ||
           /(?:\w|[.+%\u2212-]\s*)\[\[result\]\]|\[\[result\]\](?:[\w%]|\.\d|,\d|\s*[\u4e07\u4ebf])/u.test(data.answer.replaceAll("*", ""))) return;
-      const result = plan.evaluate(data);
+      const calculation = plan.evaluate(data);
+      const result = calculation?.result;
       if (result === undefined || !Number.isFinite(result)) return;
       const column = typeof data.column === "string" && data.operation !== "count" ? data.column : undefined;
+      // The single insertion rule applies to generated prose. An independently
+      // verified equation replaces the entire template without substituting into it.
+      const equation = calculation?.terms && checkedSum(draft, calculation.terms, result);
+      if (equation) return { text: equation, result, column };
+      if (data.answer.split("[[result]]").length !== 2) return;
       return { text: data.answer.replace("[[result]]", String(result)).trim(), result, column };
     },
   };
