@@ -112,6 +112,7 @@
   color: var(--ow-color-on-chrome);
   box-shadow: none;
   transition: background-color var(--ow-motion-duration-short) var(--ow-motion-easing), border-color var(--ow-motion-duration-short) var(--ow-motion-easing);
+  --ow-color-focus-ring: var(--ow-color-on-chrome);
   --ow-color-on-surface: var(--ow-color-on-chrome);
   --ow-color-on-surface-variant: color-mix(in srgb, var(--ow-color-on-chrome) 84%, transparent);
   --ow-color-surface: color-mix(in srgb, var(--ow-color-on-chrome) 26%, var(--ow-color-chrome));
@@ -123,6 +124,10 @@
   background: color-mix(in srgb, var(--ow-color-on-chrome) 28%, transparent);
   border-color: color-mix(in srgb, var(--ow-color-on-chrome) 45%, transparent);
   box-shadow: none;
+}
+.ow-slack-bar-search form[role="search"]:has(input:focus-visible) {
+  outline: 2px solid var(--ow-color-focus-ring);
+  outline-offset: -2px;
 }
 .ow-slack-bar-search form[role="search"] button {
   display: inline-grid;
