@@ -19,6 +19,10 @@ Small teams can publish a general request, time off, reimbursement or purchase w
 
 Both Drive and business requests accept formatted text, files and links to earlier requests. A future reviewer can see stage counts when the template opts in. Record access still starts when the request reaches their stage unless another read grant applies.
 
+For **prepare** and **decide** (BP55), a requester can search, favorite and reuse templates. Unfinished requests and template changes are scoped to the current tab, account and workspace. The route simulator evaluates sample values without submitting or resolving people. The server resolves the actual route. The inbox can approve selected eligible requests after checking each displayed step. A failed decision stays visible for review.
+
+File attachments use the Drive port to record a version at submission. Readers need their own file access. File decisions open the shared Drive review surface, scoped to the selected request.
+
 Choose cover in a leave request, or open **Delegations** in the Approval Center. Leave cover starts only after final approval and within the chosen dates. One active or scheduled rule is supported per person. Choosing specific templates excludes Drive. Including pending work transfers eligible undecided assignments. Clear the rule to reclaim them.
 
 ## Owns
