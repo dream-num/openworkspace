@@ -252,7 +252,7 @@ export default {
   "flows.actionDescription.chat.reaction.add": "用表情回应指定消息。",
   "flows.actionDescription.chat.reaction.remove": "取消本人对消息的表情回应。",
   "flows.actionDescription.chat.read.mark": "更新本人在会话主时间线上的已读位置。",
-  "flows.actionDescription.chat.receipt.list": "查看哪些群聊成员已读指定消息。",
+  "flows.actionDescription.chat.receipt.list": "查看群消息的已读和未读名单、已读人数或私信的已读状态。",
   "flows.actionDescription.chat.recipient.search": "搜索可以接收本人消息的人员和会话。",
   "flows.actionDescription.chat.section.assign": "将本人参加的会话归入指定分组。",
   "flows.actionDescription.chat.section.create": "在个人侧栏添加用于整理会话的分组。",

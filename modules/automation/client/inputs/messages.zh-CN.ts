@@ -1042,6 +1042,8 @@ export default {
   "flows.actionInput.chat.receipt.list.conversation.hint": "从会话列表或创建结果获取会话标识。",
   "flows.actionInput.chat.receipt.list.messages.hint": "查询已读名单填一条群消息，查计数或状态可填同一会话中本人发送的最多 100 条消息。",
   "flows.actionInput.chat.receipt.list.messages.itemHint": "从消息列表获取消息标识。",
+  "flows.actionInput.chat.receipt.list.status.hint": "按已读或未读列出共享回执的群成员，首页包含两组人数。未读表示尚无共享回执。",
+  "flows.actionInput.chat.receipt.list.status.option.read": "已读",
   "flows.actionInput.chat.receipt.list.summary.hint": "仅返回本人所发群消息的计数，不填分页位置。",
   "flows.actionInput.chat.recipient.search.from.hint": "填写来源会话，系统按会话规则提供可选目标。",
   "flows.actionInput.chat.recipient.search.from.label": "来源会话",
