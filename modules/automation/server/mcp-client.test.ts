@@ -4,7 +4,7 @@ import { mcpProviderFor, mcpProviders } from "@open-workspace/automation-contrac
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { RetryLater } from "@open-workspace/server-core/tasks";
 import { memoryCluster, sharedCooldowns } from "@open-workspace/server-core/cluster/repository";
-import { createSearchGuard } from "./search-guard.ts";
+import { createSearchGuard, searchLimit } from "./search-guard.ts";
 import { createMcpClient } from "./mcp-client.ts";
 import { outsideRecords } from "./outside-records.ts";
 
@@ -147,7 +147,7 @@ test("a second search client blocks the same grant across workers until the data
         return { status: 429, headers: { "retry-after": "60" }, text: "", truncated: false };
       },
     });
-    return { open: (key: string) => client.open("https://index.example/mcp", undefined, undefined, key), measures: searchGuard.measures };
+    return { cooling: searchGuard.coolingDown, open: (key: string) => client.open("https://index.example/mcp", undefined, undefined, key), measures: searchGuard.measures };
   }
   const first = worker();
   const second = worker();
@@ -158,8 +158,11 @@ test("a second search client blocks the same grant across workers until the data
   assert.equal(first.measures().search_rate_limited_total, 1);
   assert.equal(second.measures().search_cooldown_blocked_total, 1);
   assert.equal(second.measures().search_requests_total, 0);
+  assert.equal(second.cooling("one"), true);
+  assert.equal(second.cooling("two"), false);
   await assert.rejects(second.open("two"), RetryLater);
   at += 59_000;
+  assert.equal(second.cooling("one"), false);
   await assert.rejects(second.open("one"), RetryLater);
   assert.equal(sent, 3);
 });
@@ -203,9 +206,11 @@ test("search cooldown is per grant and stops requests before another handshake",
       if (method === "notifications/initialized") return { status: 202, headers: {}, text: "", truncated: false };
       assert.equal(method, "tools/call");
       if (status === 200) {
-        const result = header === "structured"
-          ? { isError: true, content: [], structuredContent: { error: { code: "RATE_LIMIT_EXCEEDED" } } }
-          : { isError: !!header, content: [{ type: "text", text: "Rate limit exceeded. Wait 24 hours." }] };
+        const result = header === "metadata"
+          ? { _meta: { "ai.exa/rateLimited": true }, content: [{ type: "text", text: "Not an answer" }] }
+          : header === "structured"
+            ? { isError: true, content: [], structuredContent: { error: { code: "RATE_LIMIT_EXCEEDED" } } }
+            : { isError: !!header, content: [{ type: "text", text: "Rate limit exceeded. Wait 24 hours." }] };
         return { status, headers: { "content-type": "application/json" }, text: JSON.stringify({ jsonrpc: "2.0", id, result }), truncated: false };
       }
       return { status, headers: { "retry-after": header }, text: "not evidence", truncated: false };
@@ -240,6 +245,14 @@ test("search cooldown is per grant and stops requests before another handshake",
   await assert.rejects(lookup("five"), limited(30_000));
   await assert.rejects(open("five"), limited(30_000));
   assert.equal(methods.length, 21);
+  header = "metadata";
+  await assert.rejects(lookup("six"), (error: unknown) => {
+    assert.equal(searchLimit(error)?.code, "rate_limited");
+    assert.equal(searchLimit(error)?.toBody().retryAfter, 30);
+    return limited(30_000)(error);
+  });
+  await assert.rejects(open("six"), limited(30_000));
+  assert.equal(methods.length, 24);
 });
 
 test("a search cannot wait beyond its budget for a JSON-RPC reply after HTTP acceptance", { timeout: 3000 }, async () => {

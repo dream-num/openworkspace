@@ -399,6 +399,7 @@ export interface UsableOperation {
   connection: string;
   /** Opaque current grant used to pin reads from a private question. Reconnecting issues a new grant. */
   authorization?: string;
+  searchCoolingDown?: boolean;
   kind: "personal" | "organization";
   operation: string;
   title?: string;
@@ -538,7 +539,7 @@ const offered = { ...shape({
   if: agentKind, then: { required: ["card"] },
 };
 const usable = shape({
-  connector: id, connectorName: text, connection: id, authorization: id, kind: { enum: ["personal", "organization"] }, operation: text, title: text, description: text,
+  connector: id, connectorName: text, connection: id, authorization: id, searchCoolingDown: { type: "boolean" }, kind: { enum: ["personal", "organization"] }, operation: text, title: text, description: text,
   input: { type: "object" }, reads: { type: "boolean" },
 }, ["connector", "connectorName", "connection", "kind", "operation", "input", "reads"]);
 

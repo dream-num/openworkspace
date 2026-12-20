@@ -126,18 +126,18 @@ test("BP29: Workspace connectors (generic CRM, uploaded code folder, GitHub) and
     await billing.click();
     await expect(billing).toBeChecked();
     await expect(composer.getByRole("menuitemcheckbox", { checked: true })).toHaveCount(2);
-    await expect(composer.locator(".cp-selected-source")).toHaveCount(0);
+    await expect(composer.locator(".cp-selected-source")).toHaveCount(2);
     expect(await acme.boundingBox()).toEqual(row);
     await billing.click();
-    await composer.getByRole("menuitem", { name: "Done" }).click();
+    await composer.getByRole("textbox").click();
     await expect(composer.getByRole("button", { name: /Remove Acme CRM/ })).toBeVisible();
     await expect(composer.getByRole("textbox")).toBeFocused();
     await add.click();
     await composer.getByRole("menuitem", { name: "Connectors" }).click();
     await expect(acme).toBeChecked();
     await acme.click();
-    await expect(composer.locator(".cp-selected-source")).toHaveCount(1);
-    await composer.getByRole("menuitem", { name: "Done" }).click();
+    await expect(composer.locator(".cp-selected-source")).toHaveCount(0);
+    await add.click();
     await expect(composer.locator(".cp-selected-source")).toHaveCount(0);
 
     await page.getByRole("button", { name: "Personal settings" }).click();

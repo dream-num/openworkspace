@@ -30,7 +30,6 @@
 .cp-composer-menu .cp-menu-choices[data-kind="connection"] small { display: block; max-width: 100%; }
 .cp-composer-menu .cp-menu-actions { display: flex; align-items: center; flex-shrink: 0; border-block-start: 1px solid var(--ow-color-outline-variant); padding-top: 4px; margin-top: 4px; }
 .cp-menu-actions .cp-menu-item { width: auto; flex-shrink: 1; gap: 6px; padding-inline: 8px; }
-.cp-menu-actions .cp-menu-done { flex: none; margin-inline-start: auto; color: var(--ow-color-primary); font-weight: var(--ow-font-weight-medium); }
 .cp-composer-menu .cp-menu-head { display: flex; align-items: center; flex-shrink: 0; }
 .cp-composer-menu .cp-menu-head .cp-menu-item { width: auto; font-weight: var(--ow-font-weight-medium); }
 .cp-composer-menu .cp-menu-head .cp-icon { margin-inline-start: auto; flex-shrink: 0; }
@@ -359,6 +358,12 @@
 .cp-composer-bar .ow-voice-meter, .cp-composer-bar .ow-voice-time { align-self: center; }
 .cp-composer-bar .ow-voice-time { margin-inline-end: auto; color: var(--ow-color-on-surface-variant); font: var(--ow-font-size-13)/var(--ow-font-line-20) var(--ow-font-family-body); }
 
+/* Reserve one chip row only inside the two multi-select lists. Wrapping would move the menu above the field. */
+.cp-composer:has(.cp-menu-choices:is([data-kind="app"], [data-kind="connection"])) {
+  &:not(:has(.cp-selected-sources))::before { content: ""; flex: 0 0 32px; }
+  & .cp-selected-sources { flex: 0 0 32px; flex-wrap: nowrap; scrollbar-width: none; }
+  & .cp-selected-source { flex: none; }
+}
 .cp-selected-source:hover:not(:disabled) { background: var(--ow-color-surface-tonal); }
 .cp-selected-sources { display: flex; flex-wrap: wrap; gap: 6px; max-block-size: min(120px, 22dvh); overflow: auto; }
 .cp-selected-source { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; max-width: 100%; border: 1px solid transparent; border-radius: 16px; padding: 0 12px;

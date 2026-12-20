@@ -430,22 +430,27 @@ test("Apps shows each product mark once and selects Tasks directly for the quest
   await expect(menu.getByText("Choose search sources")).toHaveCount(0);
   const chip = composer.locator(".cp-selected-source");
   const row = await tasks.boundingBox();
+  const input = await field.boundingBox();
   const bounds = await menu.boundingBox();
   await tasks.click();
   await expect(tasks).toBeChecked();
   expect(await tasks.boundingBox()).toEqual(row);
-  await expect(chip).toHaveCount(0);
+  await expect(chip).toHaveText("Tasks");
+  expect(await field.boundingBox()).toEqual(input);
   const calendar = menu.getByRole("menuitemcheckbox", { name: "Calendar events", exact: true });
   await calendar.click();
   await expect(calendar).toBeChecked();
-  await expect(chip).toHaveCount(0);
+  await expect(chip).toHaveText(["Tasks", "Calendar events"]);
+  expect(await field.boundingBox()).toEqual(input);
   expect(await menu.boundingBox()).toEqual(bounds);
   expect(await tasks.boundingBox()).toEqual(row);
   await test.info().attach("apps-multiple", { body: await menu.screenshot(), contentType: "image/png" });
   await calendar.click();
   await expect(calendar).not.toBeChecked();
+  await expect(chip).toHaveText("Tasks");
   expect(await tasks.boundingBox()).toEqual(row);
-  await menu.getByRole("menuitem", { name: "Done" }).click();
+  await expect(menu.getByRole("menuitem", { name: "Done" })).toHaveCount(0);
+  await field.click();
   await expect(menu).toHaveCount(0);
   await expect(field).toBeFocused();
   await expect(field).toHaveValue("What do I need to finish this week?");
@@ -461,7 +466,7 @@ test("Apps shows each product mark once and selects Tasks directly for the quest
   await expect(chip).toHaveCount(0);
 });
 
-test("on a phone Done applies apps and connectors together and dismissal keeps the prior selection (AGT-27)", async ({ page }) => {
+test("on a phone selecting apps and connectors survives typing, toggling and closing the menu (AGT-27)", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.route("**/capabilities/automation.connection.operations", route => route.fulfill({ json: [
     { connector: "api:sales", connectorName: "Sales", connection: "shared", kind: "organization", reads: true },
@@ -474,7 +479,6 @@ test("on a phone Done applies apps and connectors together and dismissal keeps t
   const chips = composer.locator(".cp-selected-source");
   const apps = menu.getByRole("menuitem", { name: "Apps", exact: true });
   const tasks = menu.getByRole("menuitemcheckbox", { name: "Tasks", exact: true });
-  await field.fill("Prepare a weekly update.");
   await add.click();
   await apps.click();
   await tasks.press("Space");
@@ -487,28 +491,85 @@ test("on a phone Done applies apps and connectors together and dismissal keeps t
   await sales.click();
   await expect(sales).toBeChecked();
   expect(await sales.boundingBox()).toEqual(row);
-  await expect(chips).toHaveCount(0);
-  await menu.getByRole("menuitem", { name: "Done" }).click();
+  await expect(chips).toHaveText(["Tasks", /Sales/]);
+  await expect(menu.getByRole("menuitem", { name: "Done" })).toHaveCount(0);
+  await field.click();
   await expect(chips).toHaveText(["Tasks", /Sales/]);
   await expect(field).toBeFocused();
+  await page.keyboard.insertText("Prepare a weekly update.");
+  await expect(field).toHaveValue("Prepare a weekly update.");
+
+  await add.click();
+  await apps.click();
+  await expect(tasks).toBeChecked();
+  const before = await tasks.boundingBox();
+  await tasks.click();
+  await expect(tasks).not.toBeChecked();
+  await expect(chips).toHaveText([/Sales/]);
+  expect(await tasks.boundingBox()).toEqual(before);
+  await add.click();
+  await expect(menu).toHaveCount(0);
+  await expect(chips).toHaveText([/Sales/]);
+  await add.click();
+  await apps.click();
+  await expect(tasks).not.toBeChecked();
+  await tasks.click();
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+  await expect(menu).toHaveCount(0);
+  await expect(chips).toHaveText([/Sales/, "Tasks"]);
+  await expect(field).toBeFocused();
+  await expect(field).toHaveValue("Prepare a weekly update.");
 
   await add.click();
   await apps.click();
   await tasks.click();
-  await expect(tasks).not.toBeChecked();
+  await menu.getByRole("menuitemcheckbox", { name: "Calendar events" }).click();
+  await page.route("**/capabilities/copilot.run.start", route => route.abort());
+  const sent = page.waitForRequest(req => req.url().endsWith("/capabilities/copilot.run.start"));
+  await composer.locator(".cp-send").click();
+  expect((await sent).postDataJSON().sourceSelection).toEqual([
+    { kind: "connection", connector: "api:sales", connection: "shared" },
+    { kind: "workspace", type: "calendar.event" },
+  ]);
+});
+
+test("checking the last account keeps the scrolled list and the prompt still (AGT-27)", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const accounts = Array.from({ length: 12 }, (_, i) => ({
+    connector: "api:team" + i, connectorName: "Sales team " + i, connection: "shared", kind: "organization", reads: true,
+  }));
+  await page.route("**/capabilities/automation.connection.operations", route => route.fulfill({ json: accounts }));
+  await page.goto("/#/copilot");
+  const composer = page.locator(".cp-composer");
+  await composer.getByRole("button", { name: "Add to prompt" }).click();
+  await composer.getByRole("menuitem", { name: "Connectors" }).click();
+  const list = composer.locator(".cp-menu-choices");
+  const items = list.getByRole("menuitemcheckbox");
+  const last = items.last();
+  await expect(items).toHaveCount(accounts.length);
+  await last.scrollIntoViewIfNeeded();
+  const scroll = await list.evaluate(el => el.scrollTop);
+  expect(scroll).toBeGreaterThan(0);
+  const row = await last.boundingBox();
+  const field = composer.getByRole("textbox");
+  const input = await field.boundingBox();
+  const chips = composer.locator(".cp-selected-source");
+  for (const count of [1, 0, 1]) {
+    await last.click();
+    await expect(chips).toHaveCount(count);
+    expect(await last.boundingBox()).toEqual(row);
+    expect(await list.evaluate(el => el.scrollTop)).toBe(scroll);
+    expect(await field.boundingBox()).toEqual(input);
+  }
+  await items.nth(10).click();
   await expect(chips).toHaveCount(2);
+  // A fractional chip width can extend past the integer scroll limit by less than a pixel.
+  await expect(chips.last()).toBeInViewport({ ratio: 0.99 });
+  expect(await last.boundingBox()).toEqual(row);
   await field.click();
-  await expect(menu).toHaveCount(0);
   await expect(chips).toHaveCount(2);
-  await add.click();
-  await apps.click();
-  await expect(tasks).toBeChecked();
-  await tasks.click();
-  await page.keyboard.press("Escape");
-  await page.keyboard.press("Escape");
-  await expect(menu).toHaveCount(0);
-  await expect(chips).toHaveText(["Tasks", /Sales/]);
-  await expect(field).toHaveValue("Prepare a weekly update.");
+  await expect(field).toBeFocused();
 });
 
 test("same-name connections keep their own selection without displaying internal IDs (AGT-27)", async ({ page }) => {
@@ -525,7 +586,9 @@ test("same-name connections keep their own selection without displaying internal
   await expect(second).toBeVisible();
   await expect(menu).not.toContainText("internal-");
   await second.click();
-  await menu.getByRole("menuitem", { name: "Done" }).click();
+  await composer.getByRole("button", { name: "Add to prompt" }).press("Shift+Tab");
+  await expect(menu).toHaveCount(0);
+  await expect(composer.getByRole("textbox")).toBeFocused();
   await expect(composer.locator(".cp-selected-source")).toHaveAccessibleName("Remove Sales (2) · Organization connection");
   await composer.getByRole("textbox").fill("Check the pipeline.");
   await page.route("**/capabilities/copilot.run.start", route => route.abort());
@@ -1802,9 +1865,8 @@ test("Side panel: one full page action, personal settings in Tools and connector
   await expect(addMenu.getByRole("menuitem", { name: "Skills", exact: true })).toBeVisible();
   await addMenu.getByRole("menuitem", { name: "Connectors" }).click();
   await expect(addMenu.getByRole("status")).toHaveText("No connections are available for questions yet.");
-  for (const name of ["Manage connections", "Done"]) {
-    await expect(addMenu.getByRole("menuitem", { name, exact: true })).toBeInViewport({ ratio: 1 });
-  }
+  await expect(addMenu.getByRole("menuitem", { name: "Manage connections" })).toBeInViewport({ ratio: 1 });
+  await expect(addMenu.getByRole("menuitem", { name: "Done" })).toHaveCount(0);
   expect(await addMenu.evaluate(menu => menu.scrollWidth <= menu.clientWidth)).toBe(true);
   await addButton.click();
   await expect(addMenu).toHaveCount(0);

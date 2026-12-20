@@ -258,8 +258,10 @@ test("project references, traceable relationships, scoped follow-ups and revocat
     await picker.getByRole("button", { name: "\u67e5\u627e\u6765\u6e90\u6216\u8d26\u6237" }).click();
     await search.fill("\u65e5\u5386");
     await entries.filter({ hasText: "\u65e5\u5386\u6d3b\u52a8" }).click();
-    await picker.getByRole("menuitem", { name: "\u5b8c\u6210" }).click();
+    await expect(panel.locator(".cp-selected-source")).toHaveText("\u65e5\u5386\u6d3b\u52a8");
     await panel.locator(".cp-selected-source").click();
+    await expect(picker).toHaveCount(0);
+    await expect(panel.locator(".cp-selected-source")).toHaveCount(0);
     await choose("\u6280\u80fd");
     await expect(entries.filter({ hasText: "\u9879\u76ee\u5c0f\u7ed3" })).toBeVisible();
     await capture("19-skills");

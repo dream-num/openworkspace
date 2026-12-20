@@ -39,6 +39,8 @@ Needs: X1, F1.
 
 Proves: AGT-10, AGT-11.
 
+X8 regression coverage in `server/mcp-client.test.ts` checks explicit quota metadata, per-grant isolation and expiry after a shared wait.
+
 ## F2: Words and AI
 
 Needs: F1.
