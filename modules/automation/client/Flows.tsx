@@ -2,7 +2,7 @@ import { Suspense, useMemo, useState } from "react";
 import { sessionScope, useSession } from "@open-workspace/client-core/account";
 import { appById, turnedOff, type AppPageProps } from "@open-workspace/client-core/apps";
 import { Modal, Popover } from "@open-workspace/client-core/shell";
-import { PageSurface } from "@open-workspace/client-core/frames/PageSurface";
+import { PageSurface, SurfaceSidebar } from "@open-workspace/client-core/frames/PageSurface";
 import { useT } from "@open-workspace/client-core/i18n";
 import { currentPack, useSidebarHeaderAction } from "@open-workspace/client-core/interface";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
@@ -77,15 +77,15 @@ export default function Flows({ app, route }: AppPageProps) {
   ) : undefined;
   const rail = headerAction ? "fl-docked" : editor ? "fl-collapsed fl-editor-rail" : collapsed ? "fl-collapsed" : "";
   const sidebar = (
-    <nav className={`fl-nav ${rail}`} aria-label={t("flows.nav.studio")}>
-      {!headerAction && (Skills ? <Popover className="fl-create-menu" label={t("flows.nav.new")} icon={<Plus size={24}/>} align="start">
+    <SurfaceSidebar listClassName="fl-links" className={`fl-nav ${rail}`} aria-label={t("flows.nav.studio")}
+      action={!headerAction && (Skills ? <Popover className="fl-create-menu" label={t("flows.nav.new")} icon={<Plus size={24}/>} align="start">
         {createMenuItems}
       </Popover> : <button type="button" className="fl-create" aria-label={t("flows.nav.create")} title={t("flows.nav.create")} disabled={creating} onClick={create}>
-        <Plus size={24}/><span>{t("flows.nav.create")}</span></button>)}
+        <Plus size={24}/><span>{t("flows.nav.create")}</span></button>)}>
       {links.map(({ href, label, Icon, current }) => <a key={href} href={href} aria-label={t(label)} title={t(label)} aria-current={current ? "page" : undefined}>
         <Icon size={20} filled={current}/><span>{t(label)}</span>
       </a>)}
-    </nav>
+    </SurfaceSidebar>
   );
   const toggle = !docked && !editor && <IconButton className="fl-nav-toggle" icon={Menu}
     label={t(collapsed ? "flows.nav.expand" : "flows.nav.collapse")} aria-expanded={!collapsed} onClick={() => setCollapsed(!collapsed)}/>;

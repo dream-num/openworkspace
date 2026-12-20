@@ -12,7 +12,7 @@ import {
 import { Fragment, lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type DragEvent as ReactDragEvent, type FormEvent as ReactFormEvent, type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { Overview, useSearchSources } from "./SearchSources";
-import { PageSurface } from "@open-workspace/client-core/frames/PageSurface";
+import { PageSurface, SurfaceSidebar } from "@open-workspace/client-core/frames/PageSurface";
 import { CatalogThumbnail, coverMargins } from "@open-workspace/client-core/covers";
 import { readPreference, useFileLayout } from "@open-workspace/client-core/home/preferences";
 import { Dialog, HelpDialog, PhoneDrawer, SettingsDialog } from "@open-workspace/client-core/home/dialogs";
@@ -1178,9 +1178,9 @@ export function Drive({ app, route, files }: AppPageProps) {
     }))),
   ];
 
-  const sidebar = <aside className="dr-side">
-      {!phone && !headerAction && <button type="button" className="dr-new" aria-haspopup="menu" disabled={!mayAdd} title={mayAdd ? undefined : notAllowed} onClick={showNew}>
-        <NewMark size={24}/><span>{t("drive.new")}</span></button>}
+  const sidebar = <SurfaceSidebar as="aside" listClassName="dr-side-list" className="dr-side"
+      action={!phone && !headerAction && <button type="button" className="dr-new" aria-haspopup="menu" disabled={!mayAdd} title={mayAdd ? undefined : notAllowed} onClick={showNew}>
+        <NewMark size={24}/><span>{t("drive.new")}</span></button>}>
       <nav aria-label={t("drive.drive")} onClick={(event) => { if (navOpen && (event.target as HTMLElement).closest("a")) closeDrawer(); }}>
         {navigationGroups(arrangeNavigation("files", sideEntries)).map((group, index) => group.length ? <div key={index} className="dr-nav-group">
           {group.map((entry) => <Fragment key={entry.id}>{entry.node}</Fragment>)}
@@ -1190,7 +1190,7 @@ export function Drive({ app, route, files }: AppPageProps) {
         <span className="dr-meter"><i className={storageStatus !== "ok" ? `dr-meter-${storageStatus}` : undefined} style={{ width: `${storageBarPct}%` }}/></span>
         <span>{usage}</span>
       </a>}
-    </aside>;
+    </SurfaceSidebar>;
 
   const sidebarAction = !phone && headerAction ? (
     <IconButton
