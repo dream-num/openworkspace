@@ -102,6 +102,9 @@ export function instructions(profile: ProfileInEffect, context: ExecutionContext
     "- Read before you change something. When a call is refused or reports a conflict, say so plainly and do not look for a way around it.",
     "- Steps that leave the workspace or cannot be undone are confirmed by the person before they run; if they decline, do not try again.",
     "- When you do not see what the person refers to, say what you see and ask, rather than guess.",
+    ...(agent && purpose === "general" ? [
+      "- For approval workflow design use approvals_template_describe and approvals_template_plan when available. Read the current template before edits. Validate and simulate the proposed design. Resolve ambiguous names with the author. Save only a draft with approvals_template_draft_save. Obtain a fresh approvals_template_review and explicit confirmation for the reviewed revision before publishing. Never submit or decide a request as part of workflow design.",
+    ] : []),
     ...(purpose === "general" || purpose === "authoring" ? [
       "- Follow explicit product or format requests. Otherwise choose by the intended use: paged prose in Docs, collaborative checklists in Smart Docs, calculations in Sheets, records in a smart table, talks in Slides, response collection in Forms and editable diagrams on a whiteboard. Use Sites for web experiences or interactions beyond the native editor. Keep explanations and simple questions in chat.",
     ] : []),
