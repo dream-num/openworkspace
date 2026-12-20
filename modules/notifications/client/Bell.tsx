@@ -1,16 +1,19 @@
 import { useState, type MouseEvent } from "react";
+import { useSession, useSessionAccountItem } from "@open-workspace/client-core/account";
 import { useT } from "@open-workspace/client-core/i18n";
 import { Popover } from "@open-workspace/client-core/shell";
 import { ATTENTION_FILTER_KINDS } from "@open-workspace/core/attention";
-import { Bell as BellIcon, ChevronRight, Settings } from "@open-workspace/client-core/ui/icons";
+import { Bell as BellIcon, ChevronRight, Moon, Settings } from "@open-workspace/client-core/ui/icons";
+import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import { mark, notificationRoute, refresh, useUnread, type AttentionFilterStatus } from "./data";
+import { mark, notificationRoute, refresh, setPauseDialog, useUnread, type AttentionFilterStatus } from "./data";
 import { NotificationFilters, NotificationList } from "./List";
 import "./notifications.css";
 
 export default function Bell() {
   const t = useT();
   const unread = useUnread();
+  const quiet = useSessionAccountItem(useSession())?.quiet;
   const [status, setStatus] = useState<AttentionFilterStatus>("all");
   const [kind, setKind] = useState("");
   if (unread === undefined) return null;
@@ -21,11 +24,13 @@ export default function Bell() {
   };
   const shown = unread > 99 ? "99+" : String(unread);
   return <Popover className="nt-bell" label={unread ? t("notifications.bellUnread", { count: unread }) : t("notifications.title")} offset={8}
-    icon={<><BellIcon size={24} filled={unread > 0}/>{unread > 0 && <span className="nt-badge" aria-hidden>{shown}</span>}</>}>
+    icon={<>{quiet ? <Moon size={24} filled/> : <BellIcon size={24} filled={unread > 0}/>}{unread > 0 && <span className="nt-badge" aria-hidden>{shown}</span>}</>}>
     <div className="nt-panel">
       <div className="nt-head">
         <h2>{t("notifications.title")}</h2>
         {status !== "dismissed" && <button type="button" className="nt-text-button" disabled={!unread} onClick={all}>{unread ? t("notifications.markAllReadCount", { count: unread }) : t("notifications.markAllRead")}</button>}
+        <IconButton icon={Moon} label={t(quiet ? "workspace.doNotDisturbOn" : "workspace.doNotDisturb")}
+          aria-haspopup="dialog" onClick={() => setPauseDialog(true)}/>
         <a className="nt-icon-button" href="#/notifications/settings" aria-label={t("notifications.settings")} title={t("notifications.settings")}><Settings size={20}/></a>
       </div>
       <div className="nt-bell-filters" onClick={(event) => event.stopPropagation()}>
