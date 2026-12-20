@@ -1,3 +1,4 @@
+import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { useEffect, useRef, useState } from "react";
 import { AiFeedbackControls } from "@open-workspace/client-core/AiFeedbackControls";
 import { AiFeedbackRequestBar } from "@open-workspace/client-core/AiFeedbackRequestBar";
@@ -66,7 +67,8 @@ export function RecordingMinutes({ transcript, clocks, play, target }: {
   const linkedItem = useRef<HTMLLIElement>(null), linkedSegment = useRef<HTMLSpanElement>(null);
   const [proposed, setProposed] = useState<number>();
   const [nativeEditor, setNativeEditor] = useState(false), [showUncited, setShowUncited] = useState(false);
-  const [pending, setPending] = useState(false), [problem, setProblem] = useState<string>();
+  const [operation, setOperation] = useState<string>(), [problem, setProblem] = useState<string>();
+  const pending = !!operation;
   const [draft, setDraft] = useState<{ item: number; revision: number; text: string; assigneeId?: string | null; dueDate?: string | null }>();
   const read = useRecordingResult<MeetingSummary>("minutes.summary.get", "summary", id);
   useEffect(() => {
@@ -86,49 +88,49 @@ export function RecordingMinutes({ transcript, clocks, play, target }: {
   }, [read.result?.id, read.result?.state, target]);
   async function propose() {
     if (!read.result?.you?.proposeTodos || pending) return;
-    setPending(true); setProblem(undefined);
+    setOperation("propose"); setProblem(undefined);
     try {
       const result = await callCapability<{ actions: number }>(proposeMinutesTodos.id, { summary: read.result.id, expectedRevision: read.result.revision });
       if (mounted.current) setProposed(result.actions);
     } catch (error) { if (mounted.current) setProblem(errorText(error)); }
-    finally { if (mounted.current) { setPending(false); read.refresh(); } }
+    finally { if (mounted.current) { setOperation(undefined); read.refresh(); } }
   }
   async function generate() {
-    setPending(true); setProblem(undefined);
+    setOperation("generate"); setProblem(undefined);
     try {
       const created = await callCapability<{ summary: string }>("minutes.summary.generate", { transcript: transcript.id, expectedRevision: transcript.revision });
       if (mounted.current) setId(created.summary);
     } catch (error) { if (mounted.current) setProblem(errorText(error)); }
-    finally { if (mounted.current) setPending(false); }
+    finally { if (mounted.current) setOperation(undefined); }
   }
   async function save() {
     if (!id || !draft || pending) return;
-    setPending(true); setProblem(undefined);
+    setOperation("save"); setProblem(undefined);
     try {
       await callCapability("minutes.summary.edit", { summary: id, expectedRevision: draft.revision, item: draft.item, text: draft.text, assigneeId: draft.assigneeId, dueDate: draft.dueDate });
       if (mounted.current) setDraft(undefined);
     } catch (error) { if (mounted.current) setProblem(errorText(error)); }
-    finally { if (mounted.current) { setPending(false); read.refresh(); } }
+    finally { if (mounted.current) { setOperation(undefined); read.refresh(); } }
   }
   async function createDocument() {
     const minutes = read.result;
     if (!minutes?.you?.createDocument || pending) return;
-    setPending(true); setProblem(undefined);
+    setOperation("create"); setProblem(undefined);
     try {
       await callCapability(minutesDocumentCommand.id, { summary: minutes.id, expectedRevision: minutes.revision });
       void recordImplicitFeedbackSignal(minutes.id, "inserted", "meeting_minutes");
     } catch (error) { if (mounted.current) setProblem(errorText(error)); }
-    finally { if (mounted.current) { setPending(false); read.refresh(); } }
+    finally { if (mounted.current) { setOperation(undefined); read.refresh(); } }
   }
   async function exportText() {
     if (!id || pending) return;
-    setPending(true); setProblem(undefined);
+    setOperation("export"); setProblem(undefined);
     try {
       const file = await callCapability<{ markdown: string }>("minutes.summary.export", { summary: id });
       void recordImplicitFeedbackSignal(id, "copied", "meeting_minutes");
       if (mounted.current) download(new Blob([file.markdown], { type: "text/markdown;charset=utf-8" }), "meeting-minutes.md");
     } catch (error) { if (mounted.current) setProblem(errorText(error)); }
-    finally { if (mounted.current) setPending(false); }
+    finally { if (mounted.current) setOperation(undefined); }
   }
   if (!available) return null;
   const found = read.result;
@@ -139,7 +141,7 @@ export function RecordingMinutes({ transcript, clocks, play, target }: {
   return <section aria-label={t("meet.minutes.title")} className="mr-transcript mr-minutes">
     <h2>{t("meet.minutes.title")}</h2>
     {!id && <><p>{t("meet.minutes.destination")}</p>
-      <Button variant="tonal" disabled={pending} onClick={() => void generate()}>{t("meet.minutes.generate")}</Button></>}
+      <Button variant="tonal" {...pendingButton(operation === "generate", pending)} onClick={() => void generate()}>{t("meet.minutes.generate")}</Button></>}
     {(problem || read.problem) && <p role="alert">{problem || read.problem}</p>}
     {minutes && <>
       <p role="status">{t(minutes.modelAccessDenied ? "meet.minutes.modelDenied" : `meet.minutes.state.${minutes.state}`)}</p>
@@ -172,7 +174,7 @@ export function RecordingMinutes({ transcript, clocks, play, target }: {
                 onChange={event => setDraft({ ...draft, dueDate: event.target.value || null })}/></label>
               {item.suggestedDue?.date && <Button disabled={pending} onClick={() => setDraft({ ...draft, dueDate: item.suggestedDue!.date })}>{t("meet.minutes.useDate")}</Button>}
             </>}
-            <Button variant="tonal" disabled={pending || !draft.text.trim() || draft.revision !== minutes.revision} onClick={() => void save()}>{t("meet.minutes.save")}</Button>
+            <Button variant="tonal" {...pendingButton(operation === "save", pending || !draft.text.trim() || draft.revision !== minutes.revision)} onClick={() => void save()}>{t("meet.minutes.save")}</Button>
             <Button disabled={pending} onClick={() => { setDraft(undefined); setProblem(undefined); }}>{t("meet.minutes.cancel")}</Button>
           </div> : <Button icon={Pencil} disabled={pending || !!draft} onClick={() => setDraft({ item: index, text: item.text, revision: minutes.revision })}>
             {t(item.kind === "action" && !item.assigneeId && !item.suggestedOwner?.user ? "meet.minutes.chooseOwner" : "meet.minutes.edit")}</Button>)}
@@ -188,9 +190,9 @@ export function RecordingMinutes({ transcript, clocks, play, target }: {
       </details>}
       <div className="mr-transcript-actions">
         {nativeEditor && minutes.documentRef && <a href={`#/file/${encodeURIComponent(minutes.documentRef.id)}`}>{t("meet.minutes.openDoc")}</a>}
-        {nativeEditor && minutes.you?.createDocument && <Button disabled={pending} onClick={() => void createDocument()}>{t("meet.minutes.createDoc")}</Button>}
-        {minutes.you?.export && <Button variant="outlined" icon={Download} disabled={pending} onClick={() => void exportText()}>{t("meet.minutes.download")}</Button>}
-        {minutes.you?.proposeTodos && <Button disabled={pending} onClick={() => void propose()}>{t("meet.minutes.proposeTasks")}</Button>}
+        {nativeEditor && minutes.you?.createDocument && <Button {...pendingButton(operation === "create", pending)} onClick={() => void createDocument()}>{t("meet.minutes.createDoc")}</Button>}
+        {minutes.you?.export && <Button variant="outlined" icon={Download} {...pendingButton(operation === "export", pending)} onClick={() => void exportText()}>{t("meet.minutes.download")}</Button>}
+        {minutes.you?.proposeTodos && <Button {...pendingButton(operation === "propose", pending)} onClick={() => void propose()}>{t("meet.minutes.proposeTasks")}</Button>}
       </div>
       {minutes.you?.shareEvidence && <EvidenceAccess key={minutes.id} minutes={minutes}/>}
       {proposed !== undefined && <p role="status">{t("meet.minutes.tasksProposed", { count: proposed })}</p>}

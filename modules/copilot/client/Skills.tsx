@@ -1,3 +1,4 @@
+import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { useEffect, useState } from "react";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import { useModelsConfigured, useSession } from "@open-workspace/client-core/account";
@@ -142,7 +143,7 @@ function Describe({ onDrafted, onCancel }: { onDrafted(text: SkillText): void; o
     {error && <p className="cp-error" role="alert">{error}</p>}
     <div className="cp-profile-actions">
       <button type="button" className="secondary" onClick={onCancel}>{t("copilot.skills.cancel")}</button>
-      <button type="submit" className="primary" disabled={!words.trim() || busy}>{t("copilot.skills.draft")}</button>
+      <button type="submit" className="primary" {...pendingButton(busy, !words.trim())}>{t("copilot.skills.draft")}</button>
     </div>
   </form>;
 }

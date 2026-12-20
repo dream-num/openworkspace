@@ -3,6 +3,7 @@ import { api, call, closeAccounts, PAGE, prepareAccounts, remove, visit } from "
 import { turnOff, turnOnWithDefaults } from "./support/features";
 import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
 import { SERVER } from "./support/workspace";
+import { clickOnceWhilePending } from "./support/pending-action";
 
 /*
  * "Agent changes need review" (AP5; AGP-050 to AGP-053), on the server with accounts, as a document's owner sees it
@@ -468,7 +469,7 @@ test("BP60 Part N: pending changes panel one-click confirm, high-impact detail g
       await expect(card).toContainText(/cells? added/i);
       const confirmBtn = card.getByRole("button", { name: "Confirm", exact: true });
       await expect(confirmBtn).toBeEnabled();
-      await confirmBtn.click();
+      await clickOnceWhilePending(confirmBtn, "copilot.pendingchange.confirm");
       await expect.poll(values, { timeout: 20_000 }).toContain("Lamp");
 
       // High-impact change (deleting a sheet) on Phone (390×844): Confirm is disabled until View details is clicked!

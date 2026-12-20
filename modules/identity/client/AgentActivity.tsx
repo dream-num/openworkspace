@@ -1,3 +1,4 @@
+import { pendingButton, usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import { activityCalendar, displayDate } from "@open-workspace/client-core/model";
 import { useCallback, useEffect, useState } from "react";
 import type { ActivityStep, ActivityTask } from "@open-workspace/core/agent-activity";
@@ -68,7 +69,7 @@ function sentenceOf(t: Translate, locale: string, when: string, task: ActivityTa
   return [lead, ...counted, ...(task.state === "running" ? [t("identity.agents.task.running")] : [])].join(" ");
 }
 
-function Step({ step, undo, busy, onUndo }: { step: ActivityStep; undo: boolean; busy: boolean; onUndo(): void }) {
+function Step({ step, undo, pending, onUndo }: { step: ActivityStep; undo: boolean; pending?: string; onUndo(): void }) {
   const t = useT();
   const { locale, exact } = useWhen();
   const phrase = stepPhrase(t, locale, step);
@@ -103,14 +104,14 @@ function Step({ step, undo, busy, onUndo }: { step: ActivityStep; undo: boolean;
     </dl>
     <div className="ma-step-actions">
       {link && step.outcome === "done" && !undone && <a className="ma-link" href={link}><ExternalLink size={16}/>{t("identity.agents.step.open", { name: step.resource?.name ? embedded(step.resource.name) : t("identity.agents.step.result") })}</a>}
-      {undo && step.undo.available && <button type="button" className="secondary" disabled={busy} aria-label={t("identity.agents.undoOf", { what: phrase })} onClick={onUndo}><Undo2 size={18}/>{t("identity.agents.undo")}</button>}
+      {undo && step.undo.available && <button type="button" className="secondary" {...pendingButton(pending === step.operation, !!pending)} aria-label={t("identity.agents.undoOf", { what: phrase })} onClick={onUndo}><Undo2 size={18}/>{t("identity.agents.undo")}</button>}
     </div>
     {undone && <p className="ma-note">{t("identity.agents.undone", { date: exact(step.undo.undoneAt!) })}</p>}
     {step.outcome === "done" && !step.undo.available && !undone && <p className="ma-note">{t("identity.agents.noUndo")}</p>}
   </li>;
 }
 
-function Task({ task, undo, busy, onUndo }: { task: ActivityTask; undo: boolean; busy: boolean; onUndo(step: ActivityStep): void }) {
+function Task({ task, undo, pending, onUndo }: { task: ActivityTask; undo: boolean; pending?: string; onUndo(step: ActivityStep): void }) {
   const t = useT();
   const { locale, spoken } = useWhen();
   const fromKey = `identity.agents.from.${task.from.kind}`;
@@ -136,7 +137,7 @@ function Task({ task, undo, busy, onUndo }: { task: ActivityTask; undo: boolean;
         <dt>{t("identity.agents.taskId")}</dt><dd><code>{task.id}</code></dd>
       </dl>
       <ol className="ma-steps" aria-label={t("identity.agents.steps")}>
-        {task.steps.map((step) => <Step key={step.operation} step={step} undo={undo} busy={busy} onUndo={() => onUndo(step)}/>)}
+        {task.steps.map((step) => <Step key={step.operation} step={step} undo={undo} pending={pending} onUndo={() => onUndo(step)}/>)}
       </ol>
     </details>
   </li>;
@@ -153,7 +154,7 @@ export function ActivityList({ read, undo, empty, label }: { read: ReadTasks; un
   const [tasks, setTasks] = useState<ActivityTask[]>();
   const [next, setNext] = useState<string>();
   const [failure, setFailure] = useState("");
-  const [busy, setBusy] = useState(false);
+  const actions = usePendingAction();
   const [placeFilter, setPlaceFilter] = useState<"all" | "places">("all");
   const load = useCallback((before?: string) => {
     read(before ? { before } : {}).then((found) => {
@@ -163,8 +164,7 @@ export function ActivityList({ read, undo, empty, label }: { read: ReadTasks; un
     }, (error: unknown) => setFailure(errorText(error)));
   }, [read]);
   useEffect(() => { setTasks(undefined); load(); }, [load]);
-  async function undoStep(task: ActivityTask, step: ActivityStep) {
-    setBusy(true);
+  const undoStep = (task: ActivityTask, step: ActivityStep) => actions.run(step.operation, async () => {
     setFailure("");
     try {
       await callCapability("identity.activity.undo", { operation: step.operation });
@@ -172,8 +172,7 @@ export function ActivityList({ read, undo, empty, label }: { read: ReadTasks; un
       const { tasks: [fresh] } = await read({ task: task.id });
       setTasks((shown) => shown?.map((each) => each.id === task.id && fresh ? fresh : each));
     } catch (error) { setFailure(errorText(error)); }
-    setBusy(false);
-  }
+  });
   const hasPlaces = Boolean(tasks?.some((task) => task.place));
   const visible = tasks && placeFilter === "places" ? tasks.filter((task) => Boolean(task.place)) : tasks;
   return <>
@@ -185,7 +184,7 @@ export function ActivityList({ read, undo, empty, label }: { read: ReadTasks; un
     </div>}
     {visible && !visible.length && <p className="ca-row">{empty}</p>}
     {visible && visible.length > 0 && <ul className="ma-tasks" aria-label={label}>
-      {visible.map((task) => <Task key={task.id} task={task} undo={undo} busy={busy} onUndo={(step) => void undoStep(task, step)}/>)}
+      {visible.map((task) => <Task key={task.id} task={task} undo={undo} pending={actions.pending} onUndo={(step) => void undoStep(task, step)}/>)}
     </ul>}
     {next && <div className="ca-row"><button type="button" className="text-button" onClick={() => load(next)}>{t("identity.agents.activity.more")}</button></div>}
   </>;

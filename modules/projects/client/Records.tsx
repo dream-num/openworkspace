@@ -1,3 +1,4 @@
+import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { FILE_RESOURCE_TYPE } from "@open-workspace/core/files";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import { FilePicker } from "@open-workspace/client-core/files/FilePicker";
@@ -2010,7 +2011,7 @@ function DecisionDetailView({
                         type="button"
                         className="dc-secondary dc-btn-inline"
                         data-testid="decision-rationale-draft-btn"
-                        disabled={busy || rationaleDrafting}
+                        {...pendingButton(rationaleDrafting, busy, t("projects.rationale.drafting"))}
                         onClick={() => {
                           setRationaleDrafting(true);
                           setError("");
@@ -2032,7 +2033,7 @@ function DecisionDetailView({
                       >
                         <AgentEntryMark size={14}/>
                         <span>
-                          {rationaleDrafting ? t("projects.rationale.drafting") : t("projects.rationale.draftButton")}
+                          {t("projects.rationale.draftButton")}
                         </span>
                       </button>
                     )}

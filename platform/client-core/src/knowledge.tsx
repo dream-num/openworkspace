@@ -1,3 +1,4 @@
+import { pendingButton } from "./ui/usePendingAction";
 import { AgentEntryMark } from "./AgentEntryMark";
 import { LoadingBar } from "./ui/LoadingBar";
 import { SelectControl } from "./ui/Select";
@@ -297,7 +298,7 @@ function SearchBody({ files, initial = "", scope, name, newTab, zone = displayTi
         <h3>{t("workspace.search.sources")}</h3>
         {results.passages.length > 0 && <AiReportProblemMenu outputId={`search:${query.trim().slice(0, 120)}`} outputKind="search_result"/>}
       </div>
-      {results.passages.length ? <>{Identity && <Identity>{identity => identity?.active && <button type="button" className="ws-ask" disabled={Boolean(busy)} onClick={() => void ask()}>
+      {results.passages.length ? <>{Identity && <Identity>{identity => identity?.active && <button type="button" className="ws-ask" {...pendingButton(busy === "answer", Boolean(busy))} onClick={() => void ask()}>
         <AgentEntryMark size={24}/>{t("workspace.search.ask", { name: identity.name })}</button>}</Identity>}
         <PassageLinks files={files} passages={results.passages} name={name} newTab={newTab} highlight={query} action={action}/></> : <p>{t("workspace.search.empty")}</p>}
       {results.nextCursor && <button type="button" className="text-button" disabled={Boolean(busy)} onClick={() => search(undefined, results.nextCursor)}>{t("workspace.search.more")}</button>}

@@ -1,3 +1,4 @@
+import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import { useCallback, useEffect, useId, useState } from "react";
 import {
   officeReviewCapabilities as ids, type DocumentReviewSetting, type DocumentWorktree, type WorktreeParty, type WorktreeStep,
@@ -32,7 +33,8 @@ export function AgentReviewDialog({ file, onClose }: EditorDialogProps) {
   const [worktrees, setWorktrees] = useState<DocumentWorktree[]>();
   const [pendingByWorktree, setPendingByWorktree] = useState<Map<string, PendingChangeView>>(new Map());
   const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
+  const actions = usePendingAction();
+  const busy = !!actions.pending;
   /** The switch as the person just set it, shown while the server keeps it; what the server answers replaces it. */
   const [asked, setAsked] = useState<boolean>();
   /** The submitted worktree whose merge the reviewer looks at, in the dialog's place (MergeReview.tsx). */
@@ -68,9 +70,7 @@ export function AgentReviewDialog({ file, onClose }: EditorDialogProps) {
   }, [load]);
 
   /** One change, then the dialog shows what the server keeps: the answer alone could be stale beside the list. */
-  async function change(work: () => Promise<unknown>) {
-    if (busy) return;
-    setBusy(true);
+  const change = (key: string, work: () => Promise<unknown>) => actions.run(key, async () => {
     setError("");
     try {
       await work();
@@ -78,19 +78,17 @@ export function AgentReviewDialog({ file, onClose }: EditorDialogProps) {
     } catch (cause) {
       setError(cause instanceof CapabilityRefusal && cause.code === "conflict" ? t("office.review.conflict") : messageOf(cause));
       await load().catch(() => undefined);
-    } finally {
-      setBusy(false);
     }
-  }
+  });
   const toggle = async (enabled: boolean) => {
     if (busy) return;
     setAsked(enabled);
-    try { await change(() => callCapability(ids.update, { id: file.id, expectedVersion: setting!.version, enabled })); } finally { setAsked(undefined); }
+    try { await change(ids.update, () => callCapability(ids.update, { id: file.id, expectedVersion: setting!.version, enabled })); } finally { setAsked(undefined); }
   };
-  const act = (capability: string, worktree: string, more: object = {}) => change(() => callCapability(capability, { id: file.id, worktree, ...more }));
+  const act = (capability: string, worktree: string, more: object = {}) => change(capability + worktree, () => callCapability(capability, { id: file.id, worktree, ...more }));
   const discardWorktree = (worktree: DocumentWorktree, pending?: PendingChangeView) =>
-    pending ? change(() => callCapability(pcIds.discard, { id: pending.id })) : act(ids.discard, worktree.id);
-  const confirmPending = (pending: PendingChangeView) => change(async () => {
+    pending ? change(ids.discard + worktree.id, () => callCapability(pcIds.discard, { id: pending.id })) : act(ids.discard, worktree.id);
+  const confirmPending = (pending: PendingChangeView) => change(pcIds.confirm + pending.id, async () => {
     const res = await callCapability<{ status: "confirmed" | "conflict"; conflictMessage?: string }>(pcIds.confirm, {
       id: pending.id,
       fromCard: !pending.detailOpenedAt,
@@ -153,8 +151,8 @@ export function AgentReviewDialog({ file, onClose }: EditorDialogProps) {
                   <button type="button" className="secondary" disabled title={t("office.review.openHidden")} aria-describedby={`${id}-closed-${worktree.id}`}>{t("office.review.join")}</button>
                   <span className="office-settings-limit" id={`${id}-closed-${worktree.id}`}>{t("office.review.openHidden")}</span>
                 </>}
-                {worktree.canSubmit && <button type="button" className="secondary" disabled={busy} onClick={() => { void act(ids.submit, worktree.id); }}>{t("office.review.submit")}</button>}
-                {canOneClickConfirm && pending && <button type="button" className="primary" disabled={busy} onClick={() => { void confirmPending(pending); }}>{t("office.review.confirm")}</button>}
+                {worktree.canSubmit && <button type="button" className="secondary" {...actions.button(ids.submit + worktree.id)} onClick={() => { void act(ids.submit, worktree.id); }}>{t("office.review.submit")}</button>}
+                {canOneClickConfirm && pending && <button type="button" className="primary" {...actions.button(pcIds.confirm + pending.id)} onClick={() => { void confirmPending(pending); }}>{t("office.review.confirm")}</button>}
                 {worktree.state === "submitted" && worktree.canPreview && <button type="button" className={worktree.canMerge && !canOneClickConfirm ? "primary" : "secondary"} disabled={busy}
                   onClick={() => setReviewing(worktree)}>{t("office.review.review")}</button>}
                 {worktree.state === "submitted" && !worktree.canPreview && <>
@@ -162,7 +160,7 @@ export function AgentReviewDialog({ file, onClose }: EditorDialogProps) {
                   <span className="office-settings-limit" id={`${id}-hidden-${worktree.id}`}>{t("office.review.reviewHidden")}</span>
                 </>}
                 {pending?.requiresDetailReview && !pending.detailOpenedAt && worktree.canMerge && <span className="office-settings-limit">{t("office.review.detailsRequired")}</span>}
-                {worktree.canDiscard && <button type="button" className="text-button" disabled={busy} onClick={() => { void discardWorktree(worktree, pending); }}>{t("office.review.discard")}</button>}
+                {worktree.canDiscard && <button type="button" className="text-button" {...actions.button(ids.discard + worktree.id)} onClick={() => { void discardWorktree(worktree, pending); }}>{t("office.review.discard")}</button>}
               </div></td>
             </tr>;
           })}</tbody>

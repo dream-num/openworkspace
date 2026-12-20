@@ -366,3 +366,9 @@ Covered by [copilot.spec.ts](../../tests/copilot.spec.ts), [workspace-agent.spec
 ### Saving a proposed flow
 
 On the Agent page, **Waiting for you** contains inline proposals. In Chrome at 1440 × 900 a flow proposal now measures 440 px across, down from the full 792 px content row. At 390 × 844 it measures 366 px with a 12 px margin on either side. The evidence disclosure reads its source only when opened. A 36 px summary target and 40 px actions keep the request link and **Decline** available alongside **Save as draft**. The link moves above the buttons at narrow widths. Other requests keep their existing layout and wording. See [the browser test](../../tests/agent-flows.spec.ts).
+
+## Agent action buttons
+
+During preparation, decision and execution, a button that starts an agent request keeps its footprint and accessible name. It shows a centered 18 px ring in the foreground color with a 2.5 px stroke. The ring turns once every 750 ms and stays still with reduced motion. The button is disabled and reports `aria-busy` until the request settles. Conflicting actions stay disabled without a ring. Once a conversation starts streaming, **Stop** is available. Opening a panel or preparing an unsent prompt needs no loading state.
+
+Use `usePendingAction` from client-core for actions that share a lock. Use `pendingButton` when an existing request lifecycle owns the state. Both work on native buttons and the shared button components.

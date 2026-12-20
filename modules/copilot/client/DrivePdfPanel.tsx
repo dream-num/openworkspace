@@ -1,3 +1,4 @@
+import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { useEffect, useState } from "react";
 import type { PdfAskResult, PdfSpokenResult } from "@open-workspace/core/drive-ai";
 import { callCapability } from "@open-workspace/client-core/capabilities";
@@ -30,7 +31,7 @@ export function DrivePdfPanel({ file, initialMode, askReason, spokenReason, onCl
   const t = useT();
   const [mode, setMode] = useState<"ask" | "spoken">(initialMode);
   const [question, setQuestion] = useState("");
-  const [asking, setAsking] = useState(false);
+  const [asking, setAsking] = useState<"ask" | "summarize">();
   const [askResult, setAskResult] = useState<PdfAskResult>();
   const [speaking, setSpeaking] = useState(false);
   const [saveToDrive, setSaveToDrive] = useState(false);
@@ -58,7 +59,7 @@ export function DrivePdfPanel({ file, initialMode, askReason, spokenReason, onCl
   async function runAsk(kind: "ask" | "summarize") {
     const trimmed = question.trim();
     if (kind === "ask" && !trimmed) return;
-    setAsking(true);
+    setAsking(kind);
     setError(undefined);
     try {
       const answer = await callCapability<PdfAskResult>(capability("drive.pdf.ask"), {
@@ -70,7 +71,7 @@ export function DrivePdfPanel({ file, initialMode, askReason, spokenReason, onCl
     } catch (failure) {
       setError(errorMessage(failure));
     } finally {
-      setAsking(false);
+      setAsking(undefined);
     }
   }
 
@@ -105,15 +106,15 @@ export function DrivePdfPanel({ file, initialMode, askReason, spokenReason, onCl
       <form className="cp-drive-form" onSubmit={(event) => { event.preventDefault(); void runAsk("ask"); }}>
         <label className="cp-drive-label" htmlFor="cp-pdf-question">{t("copilot.drivePdf.questionLabel")}</label>
         <textarea id="cp-pdf-question" className="cp-drive-textarea" rows={2} value={question}
-          disabled={asking || Boolean(askReason)}
+          disabled={Boolean(asking || askReason)}
           placeholder={t("copilot.drivePdf.questionPlaceholder")}
           onChange={(event) => setQuestion(event.target.value)}/>
         {askReason && <p className="cp-plan-note">{askReason}</p>}
         <div className="cp-plan-actions">
-          <button type="submit" className="cp-chip cp-plan-approve" disabled={asking || Boolean(askReason) || !question.trim()}>
+          <button type="submit" className="cp-chip cp-plan-approve" {...pendingButton(asking === "ask", Boolean(asking || askReason) || !question.trim())}>
             {t("copilot.drivePdf.askSubmit")}
           </button>
-          <button type="button" className="cp-chip" disabled={asking || Boolean(askReason)} onClick={() => void runAsk("summarize")}>
+          <button type="button" className="cp-chip" {...pendingButton(asking === "summarize", Boolean(asking || askReason))} onClick={() => void runAsk("summarize")}>
             {t("copilot.drivePdf.summarize")}
           </button>
           <button type="button" className="cp-chip" onClick={onClose}>{t("copilot.deck.close")}</button>
@@ -142,7 +143,7 @@ export function DrivePdfPanel({ file, initialMode, askReason, spokenReason, onCl
       </label>
       {spokenReason && <p className="cp-plan-note">{spokenReason}</p>}
       <div className="cp-plan-actions">
-        <button type="button" className="cp-chip cp-plan-approve" disabled={speaking || Boolean(spokenReason)} onClick={() => void runSpoken()}>
+        <button type="button" className="cp-chip cp-plan-approve" {...pendingButton(speaking, Boolean(spokenReason))} onClick={() => void runSpoken()}>
           {t("copilot.drivePdf.spokenCreate")}
         </button>
         <button type="button" className="cp-chip" onClick={onClose}>{t("copilot.deck.close")}</button>

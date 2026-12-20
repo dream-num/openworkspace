@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { CORE, freshServer, makeAdministrator } from "./support/first-run";
+import { clickOnceWhilePending } from "./support/pending-action";
 import { createHomeserver } from "./support/matrix-homeserver.mjs";
 
 test("an employee reviews one recipient, source, local time and expiry before enabling or stopping the daily report", async ({ page, browser }, info) => {
@@ -42,7 +43,7 @@ test("an employee reviews one recipient, source, local time and expiry before en
       expect(bounds && bounds.x + bounds.width).toBeLessThanOrEqual(width);
       await info.attach("review-daily-report-" + width, { body: await panel.screenshot(), contentType: "image/png" });
     }
-    await panel.getByRole("button", { name: "Confirm recurring delivery" }).click();
+    await clickOnceWhilePending(panel.getByRole("button", { name: "Confirm recurring delivery" }), "copilot.dailyreport.confirm");
     await expect(panel.getByRole("button", { name: "Stop daily delivery" })).toBeVisible();
     await page.reload(); await expect(panel).toContainText("Grace Hopper");
     await expect(panel).toContainText("My Calendar working days");

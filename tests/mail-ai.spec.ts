@@ -1,6 +1,7 @@
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { expect, test } from "@playwright/test";
+import { clickOnceWhilePending } from "./support/pending-action";
 import { turnOnWithDefaults } from "./support/features";
 import { firstDayInbox } from "./support/first-day-inbox";
 import { freshServer, makeAdministrator, WITH_AI } from "./support/first-run";
@@ -139,7 +140,11 @@ test("BP24: Mail AI compose refinement, contextual replies, thread summary, meet
         actionItems: [{ text: "Book 30-minute renewal call with Dana", owner: "Ada", due: "This week" }],
       }),
     }]);
-    await summarizeBtn.click();
+    const width = await summarizeBtn.evaluate(button => button.clientWidth);
+    await clickOnceWhilePending(summarizeBtn, "mail.ai.summarize", async () => {
+      expect(await summarizeBtn.evaluate(button => button.clientWidth)).toBe(width);
+      await expect(suggestTimesBtn).not.toHaveAttribute("aria-busy");
+    });
     const summaryCard = page.getByRole("region", { name: "Thread summary" });
     await expect(summaryCard).toBeVisible();
     await expect(summaryCard).toContainText("Finalize contract before December 20");
@@ -155,7 +160,7 @@ test("BP24: Mail AI compose refinement, contextual replies, thread summary, meet
         reason: "30-minute renewal sync requested by Dana",
       }),
     }]);
-    await suggestTimesBtn.click();
+    await clickOnceWhilePending(suggestTimesBtn, "mail.ai.times.suggest");
     const timesCard = page.getByRole("region", { name: "Suggested meeting times" });
     await expect(timesCard).toBeVisible();
     await expect(timesCard).toContainText("Checked against Calendar availability");
@@ -173,7 +178,7 @@ test("BP24: Mail AI compose refinement, contextual replies, thread summary, meet
         ],
       }),
     }]);
-    await suggestRepliesBtn.click();
+    await clickOnceWhilePending(suggestRepliesBtn, "mail.ai.reply");
     const repliesCard = page.getByRole("region", { name: "Suggested replies" });
     await expect(repliesCard).toBeVisible();
     await expect(repliesCard).toContainText("CRM context included");
@@ -188,7 +193,7 @@ test("BP24: Mail AI compose refinement, contextual replies, thread summary, meet
     // Refine draft using "Help me write" -> Formalize -> Replace draft (still never auto-sent!).
     await composer.getByRole("button", { name: "Help me write", exact: true }).click();
     await script([{ text: "Dear Dana,\n\nI would be pleased to meet this week to finalize the Acme Q4 Renewal agreement and onboarding milestones." }]);
-    await composer.getByRole("button", { name: "Formalize", exact: true }).click();
+    await clickOnceWhilePending(composer.getByRole("button", { name: "Formalize", exact: true }), "mail.ai.draft");
     await expect(composer.getByText("I would be pleased to meet this week")).toBeVisible();
     await composer.getByRole("button", { name: "Replace draft", exact: true }).click();
     await expect(bodyBox).toContainText("I would be pleased to meet this week");

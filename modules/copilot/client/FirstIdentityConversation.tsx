@@ -1,3 +1,4 @@
+import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
@@ -20,13 +21,14 @@ export function FirstIdentityConversation({ onThinking, onSaving, onSaved, onSki
   const [store] = useState(() => createConversationStore("identity"));
   const conversation = store.useConversation();
   const [message, setMessage] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState<"say" | "save">();
+  const saving = pending === "save";
   const [saved, setSaved] = useState(false);
   const [failure, setFailure] = useState("");
   const last = conversation.turns.at(-1)?.run;
   const proposal = last?.context?.identityProposal;
   const mounted = useRef(true);
-  const working = busy || Boolean(running(conversation));
+  const working = !!pending || Boolean(running(conversation));
 
   useEffect(() => {
     mounted.current = true;
@@ -35,12 +37,12 @@ export function FirstIdentityConversation({ onThinking, onSaving, onSaved, onSki
   useEffect(() => { onThinking(working); return () => onThinking(false); }, [working, onThinking]);
 
   async function say(text: string) {
-    setBusy(true);
+    setPending("say");
     setFailure("");
     try {
       await store.say(text);
       if (!mounted.current) await store.stop();
-    } finally { setBusy(false); }
+    } finally { setPending(undefined); }
   }
   async function send(event: FormEvent) {
     event.preventDefault();
@@ -52,9 +54,8 @@ export function FirstIdentityConversation({ onThinking, onSaving, onSaved, onSki
   }
   async function confirm() {
     if (!proposal || working) return;
-    onSaving(true);
+    setPending("save"); onSaving(true);
     setFailure("");
-    setBusy(true);
     try {
       const agent = await changeAgent({ name: proposal.name, persona: proposal.persona }, proposal.expectedVersion);
       onSaved(proposal.expectedVersion, agent.version, { name: agent.name, persona: agent.persona });
@@ -63,10 +64,10 @@ export function FirstIdentityConversation({ onThinking, onSaving, onSaved, onSki
     } catch (error) {
       if (error instanceof CapabilityRefusal && error.code === "conflict") await loadAgent(true);
       setFailure(error instanceof Error ? error.message : String(error));
-    } finally { setBusy(false); onSaving(false); }
+    } finally { setPending(undefined); onSaving(false); }
   }
   return <section aria-label={t("copilot.setup.intro.heading")} className="cp-identity-talk">
-    {!last && <Button variant="tonal" icon={Sparkles} disabled={working} onClick={() => void say(t("copilot.setup.intro.greet"))}>{t("copilot.setup.intro.greet")}</Button>}
+    {!last && <Button variant="tonal" icon={Sparkles} {...pendingButton(working && !last, working)} onClick={() => void say(t("copilot.setup.intro.greet"))}>{t("copilot.setup.intro.greet")}</Button>}
     <div role="log" aria-label={t("copilot.setup.intro.heading")} aria-live="polite">
       {conversation.turns.map(({ run }) => <div className="cp-turn" key={run.id}>
         <p className="cp-prompt">{run.prompt}</p>
@@ -80,14 +81,14 @@ export function FirstIdentityConversation({ onThinking, onSaving, onSaved, onSki
         <p className="cp-notice-title"><Sparkles size={20} aria-hidden/><bdi>{proposal.name}</bdi></p>
         <p>{t(`copilot.personaHint.${proposal.persona}`)}</p>
         <div className="cp-card-actions">
-          <Button icon={Check} variant="filled" disabled={working} onClick={() => void confirm()}>
+          <Button icon={Check} variant="filled" {...pendingButton(saving, working)} onClick={() => void confirm()}>
             {t("copilot.setup.intro.confirm", { name: proposal.name, persona: t(`copilot.persona.${proposal.persona}`) })}
           </Button>
         </div>
       </Card>}
       <form className="cp-card-actions" onSubmit={event => void send(event)}>
         <TextField label={t("copilot.setup.intro.reply")} value={message} disabled={working} onChange={event => setMessage(event.target.value)}/>
-        <Button type="submit" icon={Send} variant="tonal" disabled={working || !message.trim()}>{t("copilot.send")}</Button>
+        <Button type="submit" icon={Send} variant="tonal" {...pendingButton(working && !!last && !saving, working || !message.trim())}>{t("copilot.send")}</Button>
       </form>
     </>}
     {(failure || conversation.error) && <p role="alert">{failure || conversation.error}</p>}

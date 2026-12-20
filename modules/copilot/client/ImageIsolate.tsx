@@ -1,3 +1,4 @@
+import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { useState, type ChangeEvent } from "react";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
@@ -164,8 +165,8 @@ export function ImageIsolate({ target, onClose }: { target: IsolateTarget; onClo
     {error && <p role="alert" className="cp-plan-error">{error}</p>}
     {busy && <p role="status">{t(busy === "placing" ? "copilot.illustration.placing" : "copilot.imageIsolate.working")}</p>}
     <div className="cp-plan-actions">
-      <button type="button" className="cp-chip" disabled={Boolean(busy) || !source} onClick={() => void isolate()}>{t(preview ? "copilot.illustration.again" : "copilot.imageIsolate.run")}</button>
-      {preview && <button type="button" className="cp-chip cp-plan-approve" disabled={Boolean(busy)} onClick={() => void insert()}>{t("copilot.illustration.insert")}</button>}
+      <button type="button" className="cp-chip" {...pendingButton(busy === "isolating", Boolean(busy) || !source)} onClick={() => void isolate()}>{t(preview ? "copilot.illustration.again" : "copilot.imageIsolate.run")}</button>
+      {preview && <button type="button" className="cp-chip cp-plan-approve" {...pendingButton(busy === "placing", Boolean(busy))} onClick={() => void insert()}>{t("copilot.illustration.insert")}</button>}
       <button type="button" className="cp-chip" disabled={busy === "placing"} onClick={onClose}>{t("copilot.deck.cancel")}</button>
     </div>
   </section>;

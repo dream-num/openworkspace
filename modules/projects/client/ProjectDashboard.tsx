@@ -1,3 +1,4 @@
+import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { Role, Subject } from "@open-workspace/core/access";
 import { callCapability } from "@open-workspace/client-core/capabilities";
@@ -467,32 +468,32 @@ function GenerateBriefingModal({
         <button
           type="button"
           className="dc-primary dg-btn"
-          disabled={busy !== ""}
+          {...pendingButton(busy === "report-site", busy !== "", t("projects.workspace.generating"))}
           data-testid="goal-generate-site-btn"
           onClick={() => void onGenerate("site")}
         >
           <AppWindow size={16} aria-hidden />
-          <span>{busy === "report-site" ? t("projects.workspace.generating") : t("projects.workspace.generateSite")}</span>
+          <span>{t("projects.workspace.generateSite")}</span>
         </button>
         <button
           type="button"
           className="dg-btn dg-btn-ghost"
-          disabled={busy !== ""}
+          {...pendingButton(busy === "report-smartdoc", busy !== "", t("projects.workspace.generating"))}
           data-testid="goal-generate-smartdoc-btn"
           onClick={() => void onGenerate("smartdoc")}
         >
           <FileText size={16} aria-hidden />
-          <span>{busy === "report-smartdoc" ? t("projects.workspace.generating") : t("projects.workspace.generateSmartDoc")}</span>
+          <span>{t("projects.workspace.generateSmartDoc")}</span>
         </button>
         <button
           type="button"
           className="dg-btn dg-btn-ghost"
-          disabled={busy !== ""}
+          {...pendingButton(busy === "report-slide", busy !== "", t("projects.workspace.generating"))}
           data-testid="goal-generate-slide-btn"
           onClick={() => void onGenerate("slide")}
         >
           <Slideshow size={16} aria-hidden />
-          <span>{busy === "report-slide" ? t("projects.workspace.generating") : t("projects.workspace.generateSlide")}</span>
+          <span>{t("projects.workspace.generateSlide")}</span>
         </button>
       </div>
     </GoalDialog>

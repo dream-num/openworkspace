@@ -1,3 +1,4 @@
+import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import { useEffect, useRef, useState } from "react";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
@@ -40,6 +41,7 @@ function LiveCall({ id, session, name, device }: CallProps) {
     device.muted = value;
     showMuted(value);
   }
+  const sending = usePendingAction();
   const [heard, setHeard] = useState(""), [draft, setDraft] = useState("");
   const [problem, setProblem] = useState("");
   const mic = useRef<ListeningSession | undefined>(undefined);
@@ -141,9 +143,16 @@ function LiveCall({ id, session, name, device }: CallProps) {
     {playback.problem && <p role="alert">{playback.reason || t("copilot.call.playbackError")}</p>}
     <button type="button" onClick={() => { stopReading(); setMuted(!muted); }}>{t(muted ? "copilot.call.unmute" : "copilot.call.mute")}</button>
     {playback.phase && <button type="button" onClick={stopReading}>{t("copilot.call.interrupt")}</button>}
-    {draft && <form onSubmit={e => { e.preventDefault(); stopReading(); void store.say(draft, "voice"); setDraft(""); setMuted(false); }}>
-      <label>{t("copilot.call.review")}<textarea value={draft} onChange={e => setDraft(e.target.value)}/></label>
-      <button type="submit">{t("copilot.send")}</button>
+    {draft && <form onSubmit={e => {
+      e.preventDefault();
+      void sending.run("send", async () => {
+        stopReading();
+        await store.say(draft, "voice");
+        setDraft(""); setMuted(false);
+      });
+     }}>
+      <label>{t("copilot.call.review")}<textarea value={draft} disabled={!!sending.pending} onChange={e => setDraft(e.target.value)}/></label>
+      <button type="submit" {...sending.button("send", !draft.trim())}>{t("copilot.send")}</button>
     </form>}
     {latest?.state === "waiting" && <p>{t("copilot.call.approval")}</p>}
   </div>;

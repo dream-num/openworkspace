@@ -1,3 +1,4 @@
+import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { useEffect, useRef, useState } from "react";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
@@ -33,7 +34,7 @@ export function AgentVoicePlayer({ run }: { run: RunView }) {
     }
   }
   return <div>
-    {!loaded && <button type="button" disabled={busy} onClick={() => void listen()}>{t("copilot.voiceMessage.play")}</button>}
+    {!loaded && <button type="button" {...pendingButton(busy)} onClick={() => void listen()}>{t("copilot.voiceMessage.play")}</button>}
     <audio ref={player} controls hidden={!loaded} aria-label={t("copilot.voiceMessage.play")}/>
     {failed && <span role="alert">{t("copilot.voiceMessage.failed")}</span>}
   </div>;

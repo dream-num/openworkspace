@@ -1,3 +1,4 @@
+import { clickOnceWhilePending } from "./support/pending-action";
 import { readFile } from "node:fs/promises";
 import { deviceVoices, voiceFixture } from "./support/device-voices";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
@@ -423,7 +424,7 @@ test("a workbook requested from Drive opens in Sheets and an export adds a separ
     { text: "The workbook is in Drive." },
   ]);
   await composer(page).fill("Make an Excel workbook named Pilot stock.");
-  await composer(page).press("Enter");
+  await clickOnceWhilePending(side.getByRole("button", { name: "Send", exact: true }), "copilot.run.start");
   await expect(step(page, "office.document.create")).toContainText("Done");
   const native = page.getByRole("gridcell", { name, exact: true });
   await expect(native).toHaveAttribute("data-kind", "sheet");

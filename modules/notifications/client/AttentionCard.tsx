@@ -1,3 +1,4 @@
+import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useSession } from "@open-workspace/client-core/account";
@@ -316,7 +317,7 @@ export default function AttentionCard() {
 
     <div className="nt-at-card-actions">
       <IconButton icon={BellOff} className="nt-at-card-mute" label={t("notifications.attention.stopSuggesting")}
-        data-testid="attention-card-mute" disabled={busy !== ""} onClick={() => void onMuteKind()}/>
+        data-testid="attention-card-mute" {...pendingButton(busy === "mute", busy !== "")} onClick={() => void onMuteKind()}/>
       <Button
         icon={Clock3}
         expanded={showSnooze}
@@ -337,7 +338,7 @@ export default function AttentionCard() {
       {canConfirmFromCard && primaryAction && <Button
         variant="filled"
         data-testid="attention-card-primary"
-        disabled={busy !== ""}
+        {...pendingButton(busy === primaryAction.id, busy !== "")}
         onClick={() => void onPrimary(primaryAction)}
       >
         {attentionDefaultText(t, primaryAction.label)}

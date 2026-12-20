@@ -1,3 +1,4 @@
+import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { displayMoney } from "@open-workspace/client-core/localization";
 import { displayDate } from "@open-workspace/client-core/model";
 import { useCallback, useEffect, useRef, useMemo, useState } from "react";
@@ -413,7 +414,7 @@ function PendingSafetyPanel() {
         })}
       </p>}
       {storage === null && <p className="ad-hint">{t("copilot.adminControls.pending.storageUnavailable")}</p>}
-      <p><button type="button" className="ad-button" disabled={!storage || busy !== ""} onClick={() => void runSweep()}>
+      <p><button type="button" className="ad-button" {...pendingButton(busy === "sweep", !storage || busy !== "")} onClick={() => void runSweep()}>
         {t("copilot.adminControls.pending.runSweep")}
       </button></p>
     </section>
@@ -441,7 +442,7 @@ function PendingSafetyPanel() {
             {flag.status === "flagged" ? <div className="ad-row-actions">
               <input className="ad-input" type="text" placeholder={t("copilot.adminControls.pending.clearReasonPlaceholder")}
                 value={clearReasons[flag.id] ?? ""} onChange={(e) => setClearReasons((prev) => ({ ...prev, [flag.id]: e.target.value }))}/>
-              <button type="button" className="ad-button" disabled={busy !== ""} onClick={() => void clearFlag(flag)}>
+              <button type="button" className="ad-button" {...pendingButton(busy === flag.id, busy !== "")} onClick={() => void clearFlag(flag)}>
                 {t("copilot.adminControls.pending.clearAction")}
               </button>
             </div> : (flag.clearReason ?? "—")}

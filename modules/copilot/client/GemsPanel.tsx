@@ -1,3 +1,4 @@
+import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { useCallback, useEffect, useState } from "react";
 import { ReadOnlyAnswer } from "./Answer";
 import { AiFeedbackControls } from "@open-workspace/client-core/AiFeedbackControls";
@@ -170,7 +171,7 @@ export function GemsPanel() {
         </label>)}
       </fieldset>}
       <div className="cp-plan-actions">
-        <button type="button" className="cp-chip cp-plan-approve" disabled={Boolean(busy) || !name.trim() || !instructions.trim()} onClick={() => void saveGem()}>
+        <button type="button" className="cp-chip cp-plan-approve" {...pendingButton(busy === "save", Boolean(busy) || !name.trim() || !instructions.trim())} onClick={() => void saveGem()}>
           {t("copilot.bp29.gems.create")}
         </button>
       </div>
@@ -195,7 +196,7 @@ export function GemsPanel() {
               <h3>{selected.name}</h3>
               {selected.description && <p className="cp-note">{selected.description}</p>}
             </div>
-            <button type="button" className="cp-chip" disabled={Boolean(busy)} onClick={() => void deleteGem(selected.id)}>
+            <button type="button" className="cp-chip" {...pendingButton(busy === "delete", Boolean(busy))} onClick={() => void deleteGem(selected.id)}>
               {t("copilot.bp29.common.delete")}
             </button>
           </div>
@@ -206,8 +207,8 @@ export function GemsPanel() {
             <textarea rows={3} value={prompt} disabled={Boolean(busy) || runOffered !== true} placeholder={t("copilot.bp29.gems.promptPlaceholder")} onChange={(e) => setPrompt(e.target.value)}/>
           </label>
           <div className="cp-plan-actions">
-            <button type="button" className="cp-chip cp-plan-approve" disabled={Boolean(busy) || runOffered !== true || !prompt.trim()} onClick={() => void runGem()}>
-              {t(busy === "run" ? "copilot.bp29.gems.running" : "copilot.bp29.gems.run")}
+            <button type="button" className="cp-chip cp-plan-approve" {...pendingButton(busy === "run", Boolean(busy) || runOffered !== true || !prompt.trim(), t("copilot.bp29.gems.running"))} onClick={() => void runGem()}>
+              {t("copilot.bp29.gems.run")}
             </button>
           </div>
           {answer && <article className="cp-bp-result" aria-label={t("copilot.bp29.gems.answer")}>

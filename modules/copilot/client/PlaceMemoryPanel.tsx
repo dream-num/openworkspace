@@ -1,3 +1,4 @@
+import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import { useCallback, useEffect, useState } from "react";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
@@ -32,7 +33,8 @@ export function PlaceMemoryPanel() {
   const [category, setCategory] = useState<PlaceMemoryCategory>("rule");
   const [text, setText] = useState("");
   const [editing, setEditing] = useState<{ id: string; text: string; category: PlaceMemoryCategory; version: number }>();
-  const [busy, setBusy] = useState(false);
+  const actions = usePendingAction();
+  const busy = !!actions.pending;
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -70,32 +72,30 @@ export function PlaceMemoryPanel() {
 
   useEffect(loadEntries, [loadEntries]);
 
-  const run = async (work: () => Promise<unknown>) => {
-    setBusy(true);
+  const run = (key: string, work: () => Promise<unknown>) => actions.run(key, async () => {
     setError("");
     try { await work(); loadEntries(); return true; }
     catch (failure) { setError(errorText(failure)); return false; }
-    finally { setBusy(false); }
-  };
+  });
 
   const add = async () => {
     if (!placeId || !text.trim()) return;
-    if (await run(() => callCapability("copilot.place.memory.add", { placeKind: kind, placeId, category, text: text.trim() }))) {
+    if (await run("add", () => callCapability("copilot.place.memory.add", { placeKind: kind, placeId, category, text: text.trim() }))) {
       setText("");
     }
   };
 
   const saveEdit = async () => {
     if (!placeId || !editing || !editing.text.trim()) return;
-    if (await run(() => callCapability("copilot.place.memory.update", {
+    if (await run("update", () => callCapability("copilot.place.memory.update", {
       placeKind: kind, placeId, id: editing.id, expectedVersion: editing.version, text: editing.text.trim(), category: editing.category,
     }))) {
       setEditing(undefined);
     }
   };
 
-  const forget = (id: string) => void run(() => callCapability("copilot.place.memory.forget", { placeKind: kind, placeId, id }));
-  const clearAll = () => void run(() => callCapability("copilot.place.memory.clear", { placeKind: kind, placeId }));
+  const forget = (id: string) => void run("forget:" + id, () => callCapability("copilot.place.memory.forget", { placeKind: kind, placeId, id }));
+  const clearAll = () => void run("clear", () => callCapability("copilot.place.memory.clear", { placeKind: kind, placeId }));
 
   return <section className="cp-place-memory" aria-label={t("copilot.placeMemory.title")}>
     <h3>{t("copilot.placeMemory.title")}</h3>
@@ -124,7 +124,7 @@ export function PlaceMemoryPanel() {
               <input aria-label={t("copilot.placeMemory.editText")} value={editing.text} maxLength={PLACE_MEMORY_TEXT_MAX} disabled={busy}
                 onChange={(event) => setEditing({ ...editing, text: event.target.value })}/>
               <div className="cp-place-memory-actions">
-                <button type="button" className="primary" disabled={busy || !editing.text.trim()} onClick={() => void saveEdit()}>{t("copilot.placeMemory.save")}</button>
+                <button type="button" className="primary" {...actions.button("update", !editing.text.trim())} onClick={() => void saveEdit()}>{t("copilot.placeMemory.save")}</button>
                 <button type="button" className="secondary" disabled={busy} onClick={() => setEditing(undefined)}>{t("copilot.placeMemory.cancel")}</button>
               </div>
             </li> : <li key={entry.id}>
@@ -134,7 +134,7 @@ export function PlaceMemoryPanel() {
               </div>
               {canManage && <div className="cp-place-memory-actions">
                 <button type="button" className="secondary" disabled={busy} onClick={() => setEditing({ id: entry.id, text: entry.text, category: entry.category, version: entry.version })}>{t("copilot.placeMemory.edit")}</button>
-                <button type="button" className="secondary" disabled={busy} onClick={() => forget(entry.id)}>{t("copilot.placeMemory.forget")}</button>
+                <button type="button" className="secondary" {...actions.button("forget:" + entry.id)} onClick={() => forget(entry.id)}>{t("copilot.placeMemory.forget")}</button>
               </div>}
             </li>)}
           </ul>}
@@ -145,9 +145,9 @@ export function PlaceMemoryPanel() {
             </SelectControl>
             <input id="cp-place-memory-input" aria-label={t("copilot.placeMemory.add")} value={text} maxLength={PLACE_MEMORY_TEXT_MAX} disabled={busy}
               placeholder={t(`copilot.placeMemory.placeholder.${kind}`)} onChange={(event) => setText(event.target.value)}/>
-            <button type="submit" className="secondary" disabled={busy || !text.trim()}>{t("copilot.placeMemory.add")}</button>
+            <button type="submit" className="secondary" {...actions.button("add", !text.trim())}>{t("copilot.placeMemory.add")}</button>
           </form>}
-          {canManage && Boolean(entries.length) && <button type="button" className="secondary" disabled={busy} onClick={clearAll}>{t("copilot.placeMemory.clear")}</button>}
+          {canManage && Boolean(entries.length) && <button type="button" className="secondary" {...actions.button("clear")} onClick={clearAll}>{t("copilot.placeMemory.clear")}</button>}
         </>}
     {error && <p className="cp-error" role="alert">{error}</p>}
   </section>;

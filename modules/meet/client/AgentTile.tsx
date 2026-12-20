@@ -1,3 +1,4 @@
+import { pendingButton, usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useSession } from "@open-workspace/client-core/account";
 import { AgentAvatar } from "@open-workspace/client-core/AgentAvatar";
@@ -229,7 +230,7 @@ export function AgentPerson({ person, state, call, host, summary, hasFloor, onFl
       <small>{[person.role === "participant" ? "" : t(`meet.role.${person.role}`), agentRole === "host" ? t("meet.hosting.hosting") : t("meet.hosting.attending"), said(state, reconnecting)].filter(Boolean).join(" · ")}</small>
     </span>
     {host && agentRole === "attending" && call && summary && (
-      <button type="button" className="mp-floor" data-testid="give-floor-button" disabled={busy} aria-pressed={Boolean(hasFloor)} onClick={() => void toggleFloor()}>
+      <button type="button" className="mp-floor" data-testid="give-floor-button" {...pendingButton(busy)} aria-pressed={Boolean(hasFloor)} onClick={() => void toggleFloor()}>
         {hasFloor ? t("meet.hosting.releaseFloor") : t("meet.hosting.giveFloor")}
       </button>
     )}
@@ -296,20 +297,17 @@ export function formatHostAct(t: ReturnType<typeof useT>, act: CallHostActNotice
  */
 export function PendingHostConfirmations({ agent, refresh }: { agent?: HostingAgent; refresh(): void }) {
   const t = useT();
-  const [busyId, setBusyId] = useState<string>();
+  const decisions = usePendingAction();
   const [problem, setProblem] = useState<string>();
   const pending = agent?.pending;
   if (!pending?.length) return null;
   const decide = async (id: string, decision: "approve" | "decline") => {
-    setBusyId(id);
     setProblem(undefined);
     try {
       await callCapability("workspace.request.decide", { id, decision });
       refresh();
     } catch (error) {
       setProblem(errorText(error));
-    } finally {
-      setBusyId(undefined);
     }
   };
   return <div className="mc-confirm-stack" role="region" aria-label={t("meet.hosting.confirmRegion")}>
@@ -320,8 +318,8 @@ export function PendingHostConfirmations({ agent, refresh }: { agent?: HostingAg
       </div>
       <p className="mc-confirm-body">{item.message}</p>
       <div className="mc-confirm-actions">
-        <button type="button" className="mc-confirm-approve" disabled={busyId === item.id} onClick={() => void decide(item.id, "approve")}>{t("meet.hosting.confirmApprove")}</button>
-        <button type="button" className="mc-confirm-decline" disabled={busyId === item.id} onClick={() => void decide(item.id, "decline")}>{t("meet.hosting.confirmDecline")}</button>
+        <button type="button" className="mc-confirm-approve" {...decisions.click("approve:" + item.id, () => decide(item.id, "approve"))}>{t("meet.hosting.confirmApprove")}</button>
+        <button type="button" className="mc-confirm-decline" {...decisions.click("decline:" + item.id, () => decide(item.id, "decline"))}>{t("meet.hosting.confirmDecline")}</button>
       </div>
     </div>)}
     {problem && <p className="mp-problem" role="alert">{problem}</p>}
@@ -385,7 +383,8 @@ function SeriesMemorySection({ meeting, canManage }: { meeting: string; canManag
   const [category, setCategory] = useState<PlaceMemoryCategory>("decision");
   const [draft, setDraft] = useState("");
   const [editing, setEditing] = useState<{ id: string; text: string; category: PlaceMemoryCategory; version: number }>();
-  const [busy, setBusy] = useState(false);
+  const actions = usePendingAction();
+  const busy = !!actions.pending;
   const [problem, setProblem] = useState<string>();
 
   const load = useCallback(() => {
@@ -394,12 +393,11 @@ function SeriesMemorySection({ meeting, canManage }: { meeting: string; canManag
   }, [meeting]);
   useEffect(load, [load]);
 
-  const act = async (work: () => Promise<unknown>) => {
-    setProblem(undefined); setBusy(true);
+  const act = (key: string, work: () => Promise<unknown>) => actions.run(key, async () => {
+    setProblem(undefined);
     try { await work(); load(); return true; }
     catch (error) { setProblem(errorText(error)); return false; }
-    finally { setBusy(false); }
-  };
+  });
 
   return <div className="mh-memory" role="region" aria-label={t("meet.seriesMemory.title")}>
     <h4>{t("meet.seriesMemory.title")}</h4>
@@ -412,15 +410,15 @@ function SeriesMemorySection({ meeting, canManage }: { meeting: string; canManag
       <input aria-label={t("meet.seriesMemory.editText")} value={editing.text} maxLength={PLACE_MEMORY_TEXT_MAX} disabled={busy}
         onChange={(event) => setEditing({ ...editing, text: event.target.value })}/>
       <div className="mh-actions">
-        <button type="button" className="mh-action" disabled={busy || !editing.text.trim()}
-          onClick={() => void act(() => callCapability("copilot.place.memory.update", { placeKind: "meeting_series", placeId: meeting, id: entry.id, expectedVersion: editing.version, text: editing.text.trim(), category: editing.category })).then((ok) => { if (ok) setEditing(undefined); })}>{t("meet.seriesMemory.save")}</button>
+        <button type="button" className="mh-action" {...actions.button("update:" + entry.id, !editing.text.trim())}
+          onClick={() => void act("update:" + entry.id, () => callCapability("copilot.place.memory.update", { placeKind: "meeting_series", placeId: meeting, id: entry.id, expectedVersion: editing.version, text: editing.text.trim(), category: editing.category })).then((ok) => { if (ok) setEditing(undefined); })}>{t("meet.seriesMemory.save")}</button>
         <button type="button" className="mh-action" disabled={busy} onClick={() => setEditing(undefined)}>{t("meet.seriesMemory.cancel")}</button>
       </div>
     </li> : <li key={entry.id}>
       <span className="mh-memory-text"><span className="mh-memory-chip">{t(`meet.seriesMemory.category.${entry.category}`)}</span>{entry.text}</span>
       {canManage && <span className="mh-memory-btns">
         <button type="button" className="mh-memory-btn" disabled={busy} onClick={() => setEditing({ id: entry.id, text: entry.text, category: entry.category, version: entry.version })}>{t("meet.seriesMemory.edit")}</button>
-        <button type="button" className="mh-memory-btn" disabled={busy} onClick={() => void act(() => callCapability("copilot.place.memory.forget", { placeKind: "meeting_series", placeId: meeting, id: entry.id }))}>{t("meet.seriesMemory.forget")}</button>
+        <button type="button" className="mh-memory-btn" {...actions.button("forget:" + entry.id)} onClick={() => void act("forget:" + entry.id, () => callCapability("copilot.place.memory.forget", { placeKind: "meeting_series", placeId: meeting, id: entry.id }))}>{t("meet.seriesMemory.forget")}</button>
       </span>}
     </li>)}</ul> : <p className="mh-hint">{t("meet.seriesMemory.empty")}</p>}
     {canManage && <div className="mh-memory-add">
@@ -430,11 +428,11 @@ function SeriesMemorySection({ meeting, canManage }: { meeting: string; canManag
       </SelectControl>
       <input aria-label={t("meet.seriesMemory.add")} value={draft} maxLength={PLACE_MEMORY_TEXT_MAX} disabled={busy}
         placeholder={t("meet.seriesMemory.placeholder")} onChange={(event) => setDraft(event.target.value)}/>
-      <button type="button" className="mh-memory-btn" disabled={busy || !draft.trim()}
-        onClick={() => void act(() => callCapability("copilot.place.memory.add", { placeKind: "meeting_series", placeId: meeting, text: draft.trim(), category })).then((ok) => { if (ok) setDraft(""); })}>{t("meet.seriesMemory.add")}</button>
+      <button type="button" className="mh-memory-btn" {...actions.button("add", !draft.trim())}
+        onClick={() => void act("add", () => callCapability("copilot.place.memory.add", { placeKind: "meeting_series", placeId: meeting, text: draft.trim(), category })).then((ok) => { if (ok) setDraft(""); })}>{t("meet.seriesMemory.add")}</button>
     </div>}
-    {canManage && entries.length > 0 && <button type="button" className="mh-memory-btn mh-stop" disabled={busy}
-      onClick={() => void act(() => callCapability("copilot.place.memory.clear", { placeKind: "meeting_series", placeId: meeting }))}>{t("meet.seriesMemory.clear")}</button>}
+    {canManage && entries.length > 0 && <button type="button" className="mh-memory-btn mh-stop" {...actions.button("clear")}
+      onClick={() => void act("clear", () => callCapability("copilot.place.memory.clear", { placeKind: "meeting_series", placeId: meeting }))}>{t("meet.seriesMemory.clear")}</button>}
     {problem && <p className="mp-problem" role="alert">{problem}</p>}
   </div>;
 }
@@ -450,7 +448,8 @@ export function HostingAgentControls({ call, meeting, agent, listening, me, refr
   const said = useAgentStateText();
   const refusal = useRefusal();
   const [problem, setProblem] = useState<string>();
-  const [busy, setBusy] = useState(false);
+  const actions = usePendingAction();
+  const busy = !!actions.pending;
   const [hearWhy, setHearWhy] = useState<string>();
   const [chosenSkill, setChosenSkill] = useState("");
   const [extraInstructions, setExtraInstructions] = useState("");
@@ -466,10 +465,10 @@ export function HostingAgentControls({ call, meeting, agent, listening, me, refr
     void listeningAvailability().then((reason) => { if (active) setHearWhy(reason === undefined ? undefined : reason || tRef.current("meet.hosting.hearUnavailable")); }, () => undefined);
     return () => { active = false; };
   }, [call]);
-  const act = async (work: () => Promise<unknown>) => {
-    setProblem(undefined); setSkillSaved(false); setBusy(true);
-    try { await work(); refresh(); } catch (error) { setProblem(errorText(error)); } finally { setBusy(false); }
-  };
+  const act = (key: string, work: () => Promise<unknown>) => actions.run(key, async () => {
+    setProblem(undefined); setSkillSaved(false);
+    try { await work(); refresh(); } catch (error) { setProblem(errorText(error)); }
+  });
   const person = agent?.participant;
   const held = agent?.state === "held";
   const why = refusal(agent?.appoint);
@@ -481,7 +480,7 @@ export function HostingAgentControls({ call, meeting, agent, listening, me, refr
   const attendanceOn = Boolean(agent?.settings?.attendance);
   const listenDisabledReason = agent?.delegation && agent.delegation.appointedBy !== me ? t("meet.hosting.onlyHostListen") : (!isListening ? hearWhy : undefined);
   const updateAdmitRule = (patch: Partial<CallAgentAdmitRule>) =>
-    void act(() => callCapability("meet.agent.update", { call, revision: agent!.delegation!.revision, admitRule: { ...admitRule, ...patch } }));
+    void act("admit", () => callCapability("meet.agent.update", { call, revision: agent!.delegation!.revision, admitRule: { ...admitRule, ...patch } }));
   const availableSkills = agent?.availableSkills ?? [];
   const skillChanged = chosenSkill !== (agent?.settings?.skill ?? "") || extraInstructions !== (agent?.settings?.instructions ?? "");
   return <section className="mh-controls" aria-labelledby="mh-title">
@@ -498,22 +497,22 @@ export function HostingAgentControls({ call, meeting, agent, listening, me, refr
             <span>{t("meet.hosting.hearLabel")}</span>
             <input type="checkbox" role="switch" checked={isListening} disabled={busy || !!listenDisabledReason}
               aria-label={t("meet.hosting.hearLabel")}
-              onChange={(event) => void act(() => callCapability("meet.listening.set", { call, on: event.target.checked }))}/>
+              onChange={(event) => void act("listening", () => callCapability("meet.listening.set", { call, on: event.target.checked }))}/>
           </label>
           {listenDisabledReason && <p className="mh-why">{listenDisabledReason}</p>}
           <label className="mh-toggle" title={notAppointer}>
             <span>{t("meet.hosting.notesLabel")}</span>
             <input type="checkbox" role="switch" checked={notesOn} disabled={busy || !!notAppointer}
               aria-label={t("meet.hosting.notesLabel")}
-              onChange={(event) => void act(() => callCapability("meet.agent.update", { call, revision: agent.delegation!.revision, notes: event.target.checked }))}/>
+              onChange={(event) => void act("notes", () => callCapability("meet.agent.update", { call, revision: agent.delegation!.revision, notes: event.target.checked }))}/>
           </label>
           <p className="mh-hint">{t("meet.hosting.notesHint")}</p>
         </div>
         <div className="mh-actions">
           {held
-            ? <button type="button" className="mh-action" disabled={busy || !!notAppointer} title={notAppointer} onClick={() => void act(() => callCapability("meet.agent.resume", { call }))}><Play size={20}/>{t("meet.hosting.resume")}</button>
-            : <button type="button" className="mh-action" disabled={busy} onClick={() => void act(() => callCapability("meet.agent.hold", { call }))}><CirclePause size={20}/>{t("meet.hosting.hold")}</button>}
-          <button type="button" className="mh-action mh-stop" disabled={busy} onClick={() => void act(() => callCapability("meet.agent.stop", { call }))}><StopCircle size={20}/>{t("meet.hosting.stop")}</button>
+            ? <button type="button" className="mh-action" {...actions.button("resume", !!notAppointer)} title={notAppointer} onClick={() => void act("resume", () => callCapability("meet.agent.resume", { call }))}><Play size={20}/>{t("meet.hosting.resume")}</button>
+            : <button type="button" className="mh-action" {...actions.button("hold")} onClick={() => void act("hold", () => callCapability("meet.agent.hold", { call }))}><CirclePause size={20}/>{t("meet.hosting.hold")}</button>}
+          <button type="button" className="mh-action mh-stop" {...actions.button("stop")} onClick={() => void act("stop", () => callCapability("meet.agent.stop", { call }))}><StopCircle size={20}/>{t("meet.hosting.stop")}</button>
         </div>
         {held && notAppointer && <p className="mh-why">{notAppointer}</p>}
       </div>
@@ -540,8 +539,8 @@ export function HostingAgentControls({ call, meeting, agent, listening, me, refr
               onChange={(event) => { setExtraInstructions(event.target.value); setSkillSaved(false); }}/>
           </label>
           <p className="mh-hint">{t("meet.hosting.skillSecurityHint")}</p>
-          <button type="button" className="mh-action" disabled={busy || !skillChanged}
-            onClick={() => void act(async () => {
+          <button type="button" className="mh-action" {...actions.button("skill", !skillChanged)}
+            onClick={() => void act("skill", async () => {
               await callCapability("meet.agent.update", {
                 call, revision: agent.delegation!.revision, skill: chosenSkill, instructions: extraInstructions,
               });
@@ -561,7 +560,7 @@ export function HostingAgentControls({ call, meeting, agent, listening, me, refr
           return <label key={cap} className="mh-perm-row" title={disabledReason}>
             <span>{t(labelKey)}</span>
             <SelectControl aria-label={t(labelKey)} value={value} disabled={busy || !!disabledReason}
-              onChange={(event) => void act(() => callCapability("meet.agent.update", { call, revision: agent.delegation!.revision, lists: moveCapability(agent.delegation!, cap, event.target.value as ListedRuling) }))}>
+              onChange={(event) => void act("lists", () => callCapability("meet.agent.update", { call, revision: agent.delegation!.revision, lists: moveCapability(agent.delegation!, cap, event.target.value as ListedRuling) }))}>
               <option value="free" disabled={askOnlyByOrg || forbiddenByOrg}>{t("meet.hosting.perm.free")}</option>
               <option value="ask" disabled={forbiddenByOrg}>{t("meet.hosting.perm.ask")}</option>
               <option value="never">{t("meet.hosting.perm.never")}</option>
@@ -584,7 +583,7 @@ export function HostingAgentControls({ call, meeting, agent, listening, me, refr
           <span>{t("meet.hosting.attendanceLabel")}</span>
           <input type="checkbox" role="switch" checked={attendanceOn} disabled={busy || !!notAppointer}
             aria-label={t("meet.hosting.attendanceLabel")}
-            onChange={(event) => void act(() => callCapability("meet.agent.update", { call, revision: agent.delegation!.revision, attendance: event.target.checked }))}/>
+            onChange={(event) => void act("attendance", () => callCapability("meet.agent.update", { call, revision: agent.delegation!.revision, attendance: event.target.checked }))}/>
         </label>
       </div>
       {agent.activity && agent.activity.length > 0 && <div className="mh-activity" data-testid="agent-activity-list">
@@ -601,8 +600,8 @@ export function HostingAgentControls({ call, meeting, agent, listening, me, refr
           {availableSkills.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}{entry.isDefault ? ` (${t("meet.hosting.skillDefaultTag")})` : ""}</option>)}
         </SelectControl>
       </label>}
-      <button type="button" className="mh-appoint" disabled={busy || !!why} title={why}
-        onClick={() => void act(() => callCapability("meet.agent.appoint", { call, ...(chosenSkill ? { skill: chosenSkill } : {}) }))}>{t("meet.hosting.appoint")}</button>
+      <button type="button" className="mh-appoint" {...actions.button("appoint", !!why)} title={why}
+        onClick={() => void act("appoint", () => callCapability("meet.agent.appoint", { call, ...(chosenSkill ? { skill: chosenSkill } : {}) }))}>{t("meet.hosting.appoint")}</button>
       {why && <p className="mh-why">{why}</p>}
     </>}
     {meeting && <SeriesMemorySection meeting={meeting} canManage/>}
@@ -642,7 +641,8 @@ export function LobbyAgent({ meetingView, agent, refresh, refreshMeeting }: {
   const me = session?.principal?.user.id;
   const isGuest = session?.principal?.workspace?.role === "guest";
   const [problem, setProblem] = useState<string>();
-  const [busy, setBusy] = useState(false);
+  const actions = usePendingAction();
+  const busy = !!actions.pending;
   const myPlan = meetingView.attendingAgents?.find((entry) => entry.person === me && entry.enabled);
   const [updateText, setUpdateText] = useState(myPlan?.update ?? "");
   const [editingUpdate, setEditingUpdate] = useState(Boolean(myPlan?.update));
@@ -657,10 +657,10 @@ export function LobbyAgent({ meetingView, agent, refresh, refreshMeeting }: {
     <ul>{plannedAttending.map((entry) => <li key={entry.person}><AgentMark/><span>{entry.label ?? entry.agentName ?? entry.personName ?? entry.person}</span></li>)}</ul>
   </div>;
 
-  const act = async (work: () => Promise<unknown>) => {
-    setProblem(undefined); setBusy(true);
-    try { await work(); refresh(); refreshMeeting?.(); } catch (error) { setProblem(errorText(error)); } finally { setBusy(false); }
-  };
+  const act = (key: string, work: () => Promise<unknown>) => actions.run(key, async () => {
+    setProblem(undefined);
+    try { await work(); refresh(); refreshMeeting?.(); } catch (error) { setProblem(errorText(error)); }
+  });
 
   const canOfferAttend = meetingView.you !== "host" && (meetingView.you === "invited" || meetingView.you === "cohost" || isGuest);
   const attendDisabledReason = isGuest
@@ -671,7 +671,7 @@ export function LobbyAgent({ meetingView, agent, refresh, refreshMeeting }: {
 
   const saveAttendPlan = (formEvent: FormEvent) => {
     formEvent.preventDefault();
-    void act(() => callCapability("meet.attendee.agent.set", { meeting, enabled: true, update: updateText }));
+    void act("save", () => callCapability("meet.attendee.agent.set", { meeting, enabled: true, update: updateText }));
   };
 
   const attendCard = canOfferAttend && <div className="mg-attend-card" data-testid="lobby-attend-card">
@@ -682,9 +682,9 @@ export function LobbyAgent({ meetingView, agent, refresh, refreshMeeting }: {
         <small>{attendDisabledReason ?? t("meet.attend.lobbyLine")}</small>
       </span>
       {myPlan
-        ? <button type="button" className="mg-agent-undo" disabled={busy} onClick={() => void act(() => callCapability("meet.attendee.agent.set", { meeting, enabled: false }))}>{t("meet.attend.cancel")}</button>
-        : <button type="button" className="mg-agent-start" data-testid="lobby-send-agent" disabled={busy || !!attendDisabledReason} title={attendDisabledReason}
-            onClick={() => void act(() => callCapability("meet.attendee.agent.set", { meeting, enabled: true, ...(updateText.trim() ? { update: updateText } : {}) }))}>{t("meet.attend.send")}</button>}
+        ? <button type="button" className="mg-agent-undo" {...actions.button("cancel")} onClick={() => void act("cancel", () => callCapability("meet.attendee.agent.set", { meeting, enabled: false }))}>{t("meet.attend.cancel")}</button>
+        : <button type="button" className="mg-agent-start" data-testid="lobby-send-agent" {...actions.button("attend", !!attendDisabledReason)} title={attendDisabledReason}
+            onClick={() => void act("attend", () => callCapability("meet.attendee.agent.set", { meeting, enabled: true, ...(updateText.trim() ? { update: updateText } : {}) }))}>{t("meet.attend.send")}</button>}
       {!attendDisabledReason && <button type="button" className="mg-disclosure" aria-expanded={editingUpdate}
         aria-controls="mg-attend-update" onClick={() => setEditingUpdate(!editingUpdate)}>
         {t("meet.attend.updateLabel")}{editingUpdate ? <ChevronUp size={20}/> : <ChevronDown size={20}/>}
@@ -696,7 +696,7 @@ export function LobbyAgent({ meetingView, agent, refresh, refreshMeeting }: {
         <textarea data-testid="lobby-agent-update" value={updateText} maxLength={1000} rows={2}
           placeholder={t("meet.attend.updatePlaceholder")} onChange={(event) => setUpdateText(event.target.value)}/>
       </label>
-      {myPlan && <button type="submit" className="mg-agent-save" disabled={busy}>{t("meet.attend.save")}</button>}
+      {myPlan && <button type="submit" className="mg-agent-save" {...actions.button("save")}>{t("meet.attend.save")}</button>}
     </form>}
     {problem && <span className="mp-problem" role="alert">{problem}</span>}
   </div>;
@@ -708,7 +708,7 @@ export function LobbyAgent({ meetingView, agent, refresh, refreshMeeting }: {
     return <>
       <div className="mg-agent" role="status"><AgentMark/>
         <span>{name ? t("meet.hosting.lobbyHosting", { name }) : t("meet.hosting.lobbyWaiting", { host: host.name })}</span>
-        {agent.waiting && mine && <button type="button" className="mg-agent-undo" disabled={busy} onClick={() => void act(() => callCapability("meet.agent.stop", { meeting }))}>{t("meet.hosting.cancel")}</button>}
+        {agent.waiting && mine && <button type="button" className="mg-agent-undo" {...actions.button("stop")} onClick={() => void act("stop", () => callCapability("meet.agent.stop", { meeting }))}>{t("meet.hosting.cancel")}</button>}
         {problem && <span role="alert">{problem}</span>}
       </div>
       {plannedNotice}
@@ -721,7 +721,7 @@ export function LobbyAgent({ meetingView, agent, refresh, refreshMeeting }: {
     <div className="mg-agent-card">
       <AgentMark/>
       <span className="mg-agent-text"><strong>{t("meet.hosting.lobbyTitle")}</strong><small>{why ?? t("meet.hosting.lobbyLine")}</small></span>
-      <button type="button" className="mg-agent-start" disabled={busy || !!why} title={why} onClick={() => void act(() => callCapability("meet.agent.appoint", { meeting }))}>{t("meet.hosting.lobbyAppoint")}</button>
+      <button type="button" className="mg-agent-start" {...actions.button("appoint", !!why)} title={why} onClick={() => void act("appoint", () => callCapability("meet.agent.appoint", { meeting }))}>{t("meet.hosting.lobbyAppoint")}</button>
       {problem && <span className="mp-problem" role="alert">{problem}</span>}
     </div>
     {plannedNotice}

@@ -1,3 +1,4 @@
+import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { displayDateFormatter } from "@open-workspace/client-core/model";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { callCapability } from "@open-workspace/client-core/capabilities";
@@ -138,7 +139,7 @@ export function SourcesPanel({ call, agent, tick }: { call: string; agent?: Host
           {entry.openQuestionId ? (
             <span className="ms-noted">{t("meet.sources.notedBadge")}</span>
           ) : (
-            <button type="button" className="ms-note-btn" disabled={noting === entry.id} onClick={() => void noteQuestion(entry)}>
+            <button type="button" className="ms-note-btn" {...pendingButton(noting === entry.id)} onClick={() => void noteQuestion(entry)}>
               {t("meet.sources.noteForMinutes")}
             </button>
           )}
@@ -176,8 +177,8 @@ export function SourcesPanel({ call, agent, tick }: { call: string; agent?: Host
               disabled={busy || held}
               maxLength={4000}
             />
-            <button type="submit" disabled={busy || held || !question.trim()}>
-              {busy ? t("meet.sources.asking") : t("meet.sources.askSend")}
+            <button type="submit" {...pendingButton(busy, held || !question.trim(), t("meet.sources.asking"))}>
+              {t("meet.sources.askSend")}
             </button>
           </div>
           {held && <p className="ms-hint">{t("meet.sources.agentHeld")}</p>}

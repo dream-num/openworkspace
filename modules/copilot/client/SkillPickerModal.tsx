@@ -1,3 +1,4 @@
+import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { useEffect, useId, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import { useModelsConfigured } from "@open-workspace/client-core/account";
@@ -391,9 +392,9 @@ export default function SkillPickerModal({
         />
         <div className="cp-picker-draft-actions">
           <p className="cp-picker-security">{t("copilot.skillPicker.neverWidens")}</p>
-          <button type="submit" className="secondary" disabled={!recurringPrompt.trim() || drafting || creating || !personalSkillsAllowed}>
+          <button type="submit" className="secondary" {...pendingButton(drafting, !recurringPrompt.trim() || creating || !personalSkillsAllowed, t("copilot.skills.drafting"))}>
             <AgentEntryMark size={16}/>
-            <span>{t(drafting ? "copilot.skills.drafting" : "copilot.skillPicker.draftAction")}</span>
+            <span>{t("copilot.skillPicker.draftAction")}</span>
           </button>
         </div>
       </form>
@@ -435,7 +436,7 @@ export default function SkillPickerModal({
           <button
             type="submit"
             className="primary"
-            disabled={creating || !personalSkillsAllowed || !drafted.name.trim() || !drafted.description.trim() || !drafted.instructions.trim()}
+            {...pendingButton(creating, !personalSkillsAllowed || !drafted.name.trim() || !drafted.description.trim() || !drafted.instructions.trim())}
           >
             {t("copilot.skillPicker.createAndTurnOn")}
           </button>
@@ -524,10 +525,10 @@ export default function SkillPickerModal({
             <button
               type="submit"
               className="primary"
-              disabled={!parsedImport.skill || importing || !personalSkillsAllowed}
+              {...pendingButton(importing, !parsedImport.skill || !personalSkillsAllowed, t("copilot.skillPicker.importing"))}
             >
               <Import size={16} aria-hidden="true"/>
-              <span>{t(importing ? "copilot.skillPicker.importing" : "copilot.skillPicker.importAction")}</span>
+              <span>{t("copilot.skillPicker.importAction")}</span>
             </button>
           </div>
         </div>

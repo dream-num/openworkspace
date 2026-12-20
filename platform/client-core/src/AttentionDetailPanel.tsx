@@ -1,3 +1,4 @@
+import { pendingButton } from "./ui/usePendingAction";
 import { AgentEntryMark } from "./AgentEntryMark";
 import { displayDate } from "./model";
 import { useCallback, useEffect, useState } from "react";
@@ -338,7 +339,7 @@ export default function AttentionDetailPanel({ id }: { id: string }) {
                 key={action.id}
                 type="button"
                 className={action.primary ? "at-btn at-btn-primary" : "at-btn"}
-                disabled={busy !== ""}
+                {...pendingButton(busy === action.id, busy !== "")}
                 data-testid={`attention-detail-action-${action.id}`}
                 onClick={() => void runAction(action)}
               >
@@ -402,7 +403,7 @@ export default function AttentionDetailPanel({ id }: { id: string }) {
               placeholder={t("workspace.attention.askChangesPlaceholder")}
               onChange={(event) => setAskNote(event.target.value)}
             />
-            <button type="button" className="at-btn at-btn-primary" disabled={busy !== "" || !askNote.trim()} onClick={() => void runAskChanges()}>
+            <button type="button" className="at-btn at-btn-primary" {...pendingButton(busy === "ask_changes", busy !== "" || !askNote.trim())} onClick={() => void runAskChanges()}>
               {t("workspace.attention.sendChanges")}
             </button>
           </div>}
@@ -428,7 +429,7 @@ export default function AttentionDetailPanel({ id }: { id: string }) {
               placeholder={t("workspace.attention.handOverNotePlaceholder")}
               onChange={(event) => setHandoverNote(event.target.value)}
             />
-            <button type="button" className="at-btn at-btn-primary" disabled={busy !== "" || !delegateUserId.trim()} onClick={() => void runHandOver()}>
+            <button type="button" className="at-btn at-btn-primary" {...pendingButton(busy === "hand_over", busy !== "" || !delegateUserId.trim())} onClick={() => void runHandOver()}>
               {t("workspace.attention.confirmHandOver")}
             </button>
           </div>}

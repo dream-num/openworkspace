@@ -1,3 +1,4 @@
+import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { useState } from "react";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
@@ -121,8 +122,8 @@ export function DocProofread({ doc, onClose }: { doc: OpenDoc; onClose(): void }
     {error && <p role="alert" className="cp-plan-error">{error}</p>}
     {busy && <p role="status">{t(busy === "applying" ? "copilot.docProofread.applying" : "copilot.docProofread.checking")}</p>}
     <div className="cp-plan-actions">
-      <button type="button" className="cp-chip" disabled={Boolean(busy)} onClick={() => void check()}>{t(review ? "copilot.docDraft.again" : "copilot.docProofread.check")}</button>
-      {canApply && <button type="button" className="cp-chip cp-plan-approve" disabled={Boolean(busy)} onClick={() => void apply()}>{t("copilot.docProofread.applySelected")}</button>}
+      <button type="button" className="cp-chip" {...pendingButton(busy === "checking", Boolean(busy))} onClick={() => void check()}>{t(review ? "copilot.docDraft.again" : "copilot.docProofread.check")}</button>
+      {canApply && <button type="button" className="cp-chip cp-plan-approve" {...pendingButton(busy === "applying", Boolean(busy))} onClick={() => void apply()}>{t("copilot.docProofread.applySelected")}</button>}
       <button type="button" className="cp-chip" disabled={busy === "applying"} onClick={onClose}>{t("copilot.deck.cancel")}</button>
     </div>
   </section>;

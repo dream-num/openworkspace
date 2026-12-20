@@ -1,3 +1,4 @@
+import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import { CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { useSession } from "@open-workspace/client-core/account";
@@ -191,8 +192,8 @@ export function Discover({ compact, approvals }: { compact?: boolean; approvals?
         {help && <div id={`${id}-help`} role="alert" className="fl-draft-help"><CircleAlert size={18}/><span>{t(help)}</span></div>}
         <div className="fl-describe-actions">
           <p id={`${id}-note`} className="fl-field-hint">{drafts && !ready ? t(drafts.state === "not_enabled" ? "flows.describe.disabled" : "flows.describe.unavailable") : t("flows.describe.note")}</p>
-          <button type="submit" className="fl-button primary fl-describe-create" disabled={!ready || drafting || !words.trim()}>
-            <AgentEntryMark size={18}/>{drafting ? t("flows.describe.creating") : t("flows.describe.create")}</button>
+          <button type="submit" className="fl-button primary fl-describe-create" {...pendingButton(drafting, !ready || !words.trim(), t("flows.describe.creating"))}>
+            <AgentEntryMark size={18}/>{t("flows.describe.create")}</button>
         </div>
         {!compact && !help && ready && !drafting && <div className="fl-prompt-examples">
           {["summary", "meeting", "schedule"].map((example) => <button type="button" className="fl-example" key={example}

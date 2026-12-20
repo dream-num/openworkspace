@@ -1,3 +1,4 @@
+import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import type { ChatPerson, ConversationView, SpaceTodoBoardItem, SpaceTodoBoardView } from "@open-workspace/chat-contracts";
 import { CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
@@ -46,7 +47,8 @@ export function SpaceTasksPanel({ conversation, me, adding, onAdding, onClose, o
   const [removing, setRemoving] = useState<SpaceTodoBoardItem>();
   const [options, setOptions] = useState(false);
   const [showDone, setShowDone] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const actions = usePendingAction();
+  const busy = !!actions.pending;
   const [error, setError] = useState("");
   const [members, setMembers] = useState<ChatPerson[]>();
   const partial = conversation.people.length < conversation.memberCount;
@@ -81,17 +83,15 @@ export function SpaceTasksPanel({ conversation, me, adding, onAdding, onClose, o
   useLiveEvents(["todos.*", "chat.todos.*"], scheduleLoad, load);
   useEffect(() => () => window.clearTimeout(soon.current), []);
 
-  async function act(work: () => Promise<unknown>, posting = false) {
+  const act = (key: string, work: () => Promise<unknown>, posting = false) => actions.run(key, async () => {
     setError("");
-    setBusy(true);
     try { await work(); }
     catch (failure) {
       setError(posting && failure instanceof CapabilityRefusal && failure.code === "not_enabled" ? t("chat.tasks.cardUnavailable") : errorText(failure));
     } finally {
       if (!posting) load();
-      setBusy(false);
     }
-  }
+  });
 
   function cancelEditor() {
     onAdding(false);
@@ -113,10 +113,10 @@ export function SpaceTasksPanel({ conversation, me, adding, onAdding, onClose, o
     const edit = () => { onAdding(false); setEditing(item); };
     return <li key={item.id} data-todo={item.id} data-state={item.state}>
       {editing?.id === item.id && !adding ? editor(editing) : <div className={finished ? "ch-task-row done" : "ch-task-row"}>
-        <button type="button" className={finished ? "ch-task-ring done" : "ch-task-ring"} disabled={busy || !mine || waiting}
+        <button type="button" className={finished ? "ch-task-ring done" : "ch-task-ring"} {...actions.button("toggle:" + item.id, !mine || waiting)}
           title={mine ? t(finished ? "chat.tasks.reopen" : "chat.tasks.markDone") : t("chat.tasks.ownerOnly")}
           aria-label={t(finished ? "chat.tasks.reopenNamed" : "chat.tasks.markDoneNamed", { title: item.title })}
-          onClick={() => void act(() => finished ? chatApi.reopenTodo(item.id) : chatApi.completeTodo(item.id))}>
+          onClick={() => void act("toggle:" + item.id, () => finished ? chatApi.reopenTodo(item.id) : chatApi.completeTodo(item.id))}>
           {finished && <Check size={14}/>}
         </button>
         <div className="ch-task-info">
@@ -135,8 +135,8 @@ export function SpaceTasksPanel({ conversation, me, adding, onAdding, onClose, o
           <span className="ch-task-person-name">{owner.id === me ? t("chat.tasks.mine") : name}</span>
         </PersonName>
         <div className="ch-task-actions">
-          {onMention && person && <button type="button" disabled={busy} className="ch-icon-button" title={t("chat.tasks.discuss")} aria-label={t("chat.tasks.discuss")}
-            onClick={() => void act(() => onMention(person, item.id), true)}><MessageSquare size={18}/></button>}
+          {onMention && person && <button type="button" {...actions.button("mention:" + item.id)} className="ch-icon-button" title={t("chat.tasks.discuss")} aria-label={t("chat.tasks.discuss")}
+            onClick={() => void act("mention:" + item.id, () => onMention(person, item.id), true)}><MessageSquare size={18}/></button>}
           {mine && <button type="button" disabled={busy} className="ch-icon-button" aria-label={t("chat.tasks.remove")} title={t("chat.tasks.remove")}
             onClick={() => setRemoving(item)}><Trash2 size={18}/></button>}
         </div>
@@ -148,7 +148,7 @@ export function SpaceTasksPanel({ conversation, me, adding, onAdding, onClose, o
     if (!board) return null;
     const list = board.list;
     return <TaskEditor item={item} people={people} me={me} busy={busy} cancel={cancelEditor}
-      save={(title, notes, due, to) => void act(async () => {
+      save={(title, notes, due, to) => void act("save", async () => {
         // Keep new assignments private while the second request is in flight and if it fails.
         const saved = item
           ? await chatApi.updateSpaceTodo(item.id, { title, notes, expectedVersion: item.version,
@@ -168,7 +168,7 @@ export function SpaceTasksPanel({ conversation, me, adding, onAdding, onClose, o
     </header>
     {options && board && (<label className="ch-check ch-tasks-pref">
         <input type="checkbox" checked={board.remindInPrivate} disabled={busy}
-          onChange={(event) => void act(() => chatApi.setSpaceTodoPreferences(conversation.id, event.target.checked))}/>
+          onChange={(event) => void act("preferences", () => chatApi.setSpaceTodoPreferences(conversation.id, event.target.checked))}/>
         <span>{t("chat.tasks.remindPrivate")}</span>
       </label>)}
     {error && <p className="ch-error" role="alert">{error}</p>}
@@ -190,8 +190,8 @@ export function SpaceTasksPanel({ conversation, me, adding, onAdding, onClose, o
               </span>
             </div>
             <div className="ch-task-pending-actions">
-              <button type="button" className="text-button" disabled={busy} onClick={() => void act(() => chatApi.dismissTodo(item.id))}>{t("chat.tasks.dismiss")}</button>
-              <button type="button" className="text-button ch-task-confirm" disabled={busy} onClick={() => void act(() => chatApi.confirmTodo(item.id, item.version))}>{t("chat.tasks.confirm")}</button>
+              <button type="button" className="text-button" {...actions.button("dismiss:" + item.id)} onClick={() => void act("dismiss:" + item.id, () => chatApi.dismissTodo(item.id))}>{t("chat.tasks.dismiss")}</button>
+              <button type="button" className="text-button ch-task-confirm" {...actions.button("confirm:" + item.id)} onClick={() => void act("confirm:" + item.id, () => chatApi.confirmTodo(item.id, item.version))}>{t("chat.tasks.confirm")}</button>
             </div>
           </li>;
         })}</ul>

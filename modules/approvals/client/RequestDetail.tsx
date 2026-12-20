@@ -1,3 +1,4 @@
+import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import { displayMoney } from "@open-workspace/client-core/localization";
 import { displayDate } from "@open-workspace/client-core/model";
@@ -38,7 +39,9 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
   const locale = useLocale();
   const [detail, setDetail] = useState<ApprovalRequestDetail | null>(null);
   const [loading, setLoading] = useState(true);
-  const [busy, setBusy] = useState(false);
+  const summaryAction = usePendingAction();
+  const [editing, setEditing] = useState(false);
+  const busy = editing || !!summaryAction.pending;
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
@@ -82,7 +85,7 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
 
   async function decide(decision: "approved" | "declined") {
     if (!detail) return;
-    setBusy(true);
+    setEditing(true);
     setError("");
     setNotice("");
     try {
@@ -98,13 +101,13 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
     } catch (cause) {
       setError(errorText(cause));
     } finally {
-      setBusy(false);
+      setEditing(false);
     }
   }
 
   async function submitReturn() {
     if (!detail || !returnComment.trim()) return;
-    setBusy(true);
+    setEditing(true);
     setError("");
     setNotice("");
     try {
@@ -117,13 +120,13 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
     } catch (cause) {
       setError(errorText(cause));
     } finally {
-      setBusy(false);
+      setEditing(false);
     }
   }
 
   async function submitResubmit() {
     if (!detail) return;
-    setBusy(true);
+    setEditing(true);
     setError("");
     setNotice("");
     try {
@@ -141,13 +144,13 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
     } catch (cause) {
       setError(errorText(cause));
     } finally {
-      setBusy(false);
+      setEditing(false);
     }
   }
 
   async function withdraw() {
     if (!detail) return;
-    setBusy(true);
+    setEditing(true);
     setError("");
     setNotice("");
     try {
@@ -158,13 +161,13 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
     } catch (cause) {
       setError(errorText(cause));
     } finally {
-      setBusy(false);
+      setEditing(false);
     }
   }
 
   async function submitAddApprover() {
     if (!detail || !addApproverPick) return;
-    setBusy(true);
+    setEditing(true);
     setError("");
     setNotice("");
     try {
@@ -183,13 +186,13 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
     } catch (cause) {
       setError(errorText(cause));
     } finally {
-      setBusy(false);
+      setEditing(false);
     }
   }
 
   async function postComment() {
     if (!detail || !commentText.trim()) return;
-    setBusy(true);
+    setEditing(true);
     setError("");
     try {
       const created = await approvalsApi.commentRequest({ id: detail.id, body: commentText.trim() });
@@ -198,27 +201,24 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
     } catch (cause) {
       setError(errorText(cause));
     } finally {
-      setBusy(false);
+      setEditing(false);
     }
   }
 
   async function runSummarize() {
     if (!detail) return;
-    setBusy(true);
     setError("");
     try {
       const res = await approvalsApi.summarizeRequest({ id: detail.id, draftComment: true });
       setSummary(res);
     } catch (cause) {
       setError(errorText(cause));
-    } finally {
-      setBusy(false);
     }
   }
 
   async function sendReminder() {
     if (!detail) return;
-    setBusy(true);
+    setEditing(true);
     setError("");
     setNotice("");
     try {
@@ -228,7 +228,7 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
     } catch (cause) {
       setError(errorText(cause));
     } finally {
-      setBusy(false);
+      setEditing(false);
     }
   }
 
@@ -393,7 +393,7 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
                     {t("approvals.action.withdraw")}
                   </button>
                 )}
-                <button type="button" className="ap-secondary ap-btn-inline" disabled={busy} onClick={runSummarize}>
+                <button type="button" className="ap-secondary ap-btn-inline" {...summaryAction.click("summarize", runSummarize, editing)}>
                   <AgentEntryMark size={16}/>
                   {t("approvals.action.summarize")}
                 </button>

@@ -4,6 +4,7 @@ import { turnOff, turnOnWithDefaults } from "./support/features";
 import { synthesizedMicrophone } from "./support/microphone";
 import { resetPreferences, setLanguage } from "./support/localization";
 import { SERVER, startEmpty } from "./support/workspace";
+import { clickOnceWhilePending } from "./support/pending-action";
 
 /*
  * The Workspace Agent at work on its own in the page (WA2): the Agent entry in the account menu under the agent's own name
@@ -285,7 +286,7 @@ test("what the agent proposes waits on its page; Ada accepts it there, then undo
   await expect(related).toBeVisible();
   const changeId = await related.locator(".cp-pending-card").getAttribute("data-pending-id");
   expect(changeId).toBeTruthy();
-  await overview.locator(".ag-proposal").getByRole("button", { name: "Approve" }).click();
+  await clickOnceWhilePending(overview.locator(".ag-proposal").getByRole("button", { name: "Approve" }), "copilot.pendingchange.confirm");
   await expect(overview.locator(".ag-proposal")).toHaveCount(0);
   await expect(tasksButton).not.toContainText("waiting");
   const change = page.locator(`[data-pending-id="${changeId}"]`);
@@ -305,7 +306,7 @@ test("what the agent proposes waits on its page; Ada accepts it there, then undo
   const made = tasks.locator(".ma-task").filter({ hasText: "Create Acme notes" }).first();
   await expect(made.locator("summary")).toContainText("did this for you: Create Acme notes");
   await made.locator("summary").click();
-  await made.getByRole("button", { name: "Undo: Create Acme notes", exact: true }).click();
+  await clickOnceWhilePending(made.getByRole("button", { name: "Undo: Create Acme notes", exact: true }), "identity.activity.undo");
   // Once it is in the trash the page no longer names the folder; the step says it was undone.
   await expect(tasks.locator(".ma-step .ma-chip", { hasText: "Undone" }).first()).toBeVisible();
 });
@@ -354,11 +355,11 @@ test("the background work is shown above the conversation while Ada talks to the
   const line = panel.getByRole("status").filter({ hasText: `${agent.name} is working on: Prepare the Acme brief.` });
   await expect(line).toBeVisible({ timeout: 15_000 });
   await expect(line.getByRole("link")).toHaveAttribute("href", "#/agent");
-  await line.getByRole("button", { name: "Stop" }).click();
+  await clickOnceWhilePending(line.getByRole("button", { name: "Stop" }), "copilot.agent.stop");
   await expect(line).toHaveCount(0, { timeout: 5_000 });
   await page.goto("/#/agent");
   await expect(agentPage(page).getByText("Stopped", { exact: true })).toBeVisible();
-  await agentPage(page).getByRole("button", { name: "Resume" }).click();
+  await clickOnceWhilePending(agentPage(page).getByRole("button", { name: "Resume" }), "copilot.agent.resume");
   await expect(agentPage(page).getByRole("button", { name: "Stop" })).toBeVisible();
 });
 

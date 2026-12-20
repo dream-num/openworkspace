@@ -1,3 +1,4 @@
+import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { useAppearance } from "@open-workspace/client-core/interface";
 import { useSession } from "@open-workspace/client-core/account";
@@ -202,7 +203,7 @@ export function PresentFileDialog({ initialTitle, call, presenting, host, agent,
     {!!files?.length && !matches?.length && <p className="mc-present-dialog-empty" role="status">{t("meet.present.noMatch")}</p>}
     {matches && matches.length > 0 && <ul className="mc-present-file-list">
       {matches.map((file) => <li key={file.id}>
-        <button type="button" className="mc-present-file-item" disabled={!!starting || (lecture && (!canLecture || !!unavailable || agent?.state === "held"))} data-file-id={file.id} onClick={() => void choose(file)}>
+        <button type="button" className="mc-present-file-item" {...pendingButton(starting === file.id, !!starting || (lecture && (!canLecture || !!unavailable || agent?.state === "held")))} data-file-id={file.id} onClick={() => void choose(file)}>
           <span className="mc-present-file-icon">{iconForKind(file.kind as PresentableKind)}</span>
           <span className="mc-present-file-name" title={file.name}>{file.name}
             {duplicates.has(file.name) && <small>{modified.format(file.modifiedAt)} · {file.id.slice(-8)}</small>}
@@ -308,7 +309,8 @@ export function PresentationStage({ appearance, call, presenting, isPresenter, h
   const [consoleOpen, setConsoleOpen] = useState(false);
   const [startedAt, setStartedAt] = useState(0);
   const [full, setFull] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState<"stop" | "lecture" | "stopNarration" | "takeOver" | "follow">();
+  const busy = !!pending;
   const [narratingLocal, setNarratingLocal] = useState(false);
   const [narrateWhy, setNarrateWhy] = useState<string>();
   const [effectiveRights, setEffectiveRights] = useState<PresentationEffectiveRights>();
@@ -560,14 +562,14 @@ export function PresentationStage({ appearance, call, presenting, isPresenter, h
   }, [isPresenter, lecture, following, snapshotRevision, presenting.view]);
 
   const stopPresenting = useCallback(async () => {
-    setBusy(true);
+    setPending("stop");
     try {
       await callCapability("meet.present.stop", { call });
       onChanged();
     } catch (error) {
       onError(errorText(error));
     } finally {
-      setBusy(false);
+      setPending(undefined);
     }
   }, [call, onChanged, onError]);
 
@@ -584,7 +586,7 @@ export function PresentationStage({ appearance, call, presenting, isPresenter, h
   }, [call, onChanged, onError]);
 
   const controlNarration = useCallback(async (action: "lecture" | "pause" | "resume" | "stop") => {
-    setBusy(true);
+    setPending(action === "stop" ? "stopNarration" : "lecture");
     try {
       await callCapability(PRESENT_NARRATE, { call, action });
       setNarratingLocal(false);
@@ -592,24 +594,24 @@ export function PresentationStage({ appearance, call, presenting, isPresenter, h
     } catch (error) {
       onError(errorText(error));
     } finally {
-      setBusy(false);
+      setPending(undefined);
     }
   }, [call, onChanged, onError]);
 
   const takeOver = useCallback(async () => {
-    setBusy(true);
+    setPending("takeOver");
     try {
       await callCapability("meet.present.start", { call, file: fileId, takeover: true });
       onChanged();
     } catch (error) {
       onError(errorText(error));
     } finally {
-      setBusy(false);
+      setPending(undefined);
     }
   }, [call, fileId, onChanged, onError]);
 
   const followPresenter = useCallback(async () => {
-    setBusy(true);
+    setPending("follow");
     try {
       const latest = await callCapability<{ presentation?: CallPresentation; effectiveRights?: PresentationEffectiveRights }>("meet.present.get", { call });
       if (latest.effectiveRights) setEffectiveRights(latest.effectiveRights);
@@ -626,7 +628,7 @@ export function PresentationStage({ appearance, call, presenting, isPresenter, h
     } catch (error) {
       onError(errorText(error));
     } finally {
-      setBusy(false);
+      setPending(undefined);
     }
   }, [call, onError]);
 
@@ -721,7 +723,7 @@ export function PresentationStage({ appearance, call, presenting, isPresenter, h
           <button
             type="button"
             className="mc-file-btn primary"
-            disabled={busy || (lecture !== "playing" && !!narrateDisabledReason)}
+            {...pendingButton(pending === "lecture", busy || (lecture !== "playing" && !!narrateDisabledReason))}
             title={lecture !== "playing" ? narrateDisabledReason : undefined}
             data-testid="presentation-lecture"
             onClick={() => void controlNarration(lecture === "playing" ? "pause" : lecture === "paused" ? "resume" : "lecture")}
@@ -730,7 +732,7 @@ export function PresentationStage({ appearance, call, presenting, isPresenter, h
           </button>
         )}
         {canTriggerNarration && (isNarrating || lecture ? (
-          <button type="button" className="mc-file-btn" disabled={busy} data-testid="presentation-narration-stop" onClick={() => void controlNarration("stop")}>
+          <button type="button" className="mc-file-btn" {...pendingButton(pending === "stopNarration", busy)} data-testid="presentation-narration-stop" onClick={() => void controlNarration("stop")}>
             <StopCircle size={16}/>{t("meet.present.stopNarration")}
           </button>
         ) : (
@@ -746,7 +748,7 @@ export function PresentationStage({ appearance, call, presenting, isPresenter, h
           </button>
         ))}
         {!isPresenter && !following && (
-          <button type="button" className="mc-file-btn primary" disabled={busy} data-testid="presentation-follow" onClick={() => void followPresenter()}>
+          <button type="button" className="mc-file-btn primary" {...pendingButton(pending === "follow", busy)} data-testid="presentation-follow" onClick={() => void followPresenter()}>
             <Eye size={16}/>{t("meet.present.followPresenter")}
           </button>
         )}
@@ -768,12 +770,12 @@ export function PresentationStage({ appearance, call, presenting, isPresenter, h
           <ExternalLink size={16}/>{openEditorLabel}
         </button>}
         {!isPresenter && host && (
-          <button type="button" className="mc-file-btn" disabled={busy} data-testid="presentation-takeover" onClick={() => void takeOver()}>
+          <button type="button" className="mc-file-btn" {...pendingButton(pending === "takeOver", busy)} data-testid="presentation-takeover" onClick={() => void takeOver()}>
             {t("meet.present.takeOver")}
           </button>
         )}
         {(isPresenter || host) && (
-          <button type="button" className="mc-file-btn mc-file-stop" disabled={busy} data-testid="presentation-stop" onClick={() => void stopPresenting()}>
+          <button type="button" className="mc-file-btn mc-file-stop" {...pendingButton(pending === "stop", busy)} data-testid="presentation-stop" onClick={() => void stopPresenting()}>
             <StopCircle size={16}/>{t("meet.control.stopPresenting")}
           </button>
         )}

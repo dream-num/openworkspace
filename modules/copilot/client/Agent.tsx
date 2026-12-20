@@ -1,3 +1,4 @@
+import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import { useEffect, useState } from "react";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
@@ -31,6 +32,8 @@ export function AgentSettings() {
   const [rules, setRules] = useState<AgentRule[]>();
   const [groups, setGroups] = useState<Map<string, string>>(new Map());
   const [notes, setNotes] = useState<AgentNote[]>();
+  const identity = usePendingAction();
+  const memory = usePendingAction();
   const [note, setNote] = useState("");
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
@@ -76,7 +79,7 @@ export function AgentSettings() {
   const memoryOff = rules?.find((rule) => ruleName(rule.key) === "agentMemory")?.value === false;
 
   return <div className="cp-agent">
-    <form className="cp-agent-identity" aria-label={t("copilot.agent.title")} onSubmit={(event) => { event.preventDefault(); void save(); }}>
+    <form className="cp-agent-identity" aria-label={t("copilot.agent.title")} onSubmit={(event) => { event.preventDefault(); void identity.run("save", save); }}>
       <div className="cp-agent-head">
         <AgentFaceView face={draft.face} seed={agent.id} size={96} label={agent.label} mood="happy" still={agent.state === "suspended" || reducedMotion()}/>
         <div>
@@ -97,7 +100,7 @@ export function AgentSettings() {
       </div>
       <FaceControls face={draft.face} first={agent.firstFace} onChange={face => setDraft({ ...draft, face })}/>
       {status && <p className="cp-outcome" role="status">{status}</p>}
-      <div className="cp-profile-actions"><button type="submit" className="primary">{t("copilot.agent.save")}</button></div>
+      <div className="cp-profile-actions"><button type="submit" className="primary" {...identity.button("save")}>{t("copilot.agent.save")}</button></div>
     </form>
 
     <section className="cp-rules" aria-label={t("copilot.rules.title")}>
@@ -124,13 +127,13 @@ export function AgentSettings() {
       <p className="cp-intro">{memoryOff ? t("copilot.memory.off") : t("copilot.memory.intro")}</p>
       {notes && !notes.length && <p className="cp-in-effect">{t("copilot.memory.empty")}</p>}
       <ul>{notes?.map((entry) => <li key={entry.id}>{entry.text}
-        <button type="button" className="secondary" onClick={() => void removeNote(entry.id)}>{t("copilot.memory.remove")}</button></li>)}</ul>
-      {!memoryOff && <form onSubmit={(event) => { event.preventDefault(); void addNote(); }}>
+        <button type="button" className="secondary" {...memory.click("remove:" + entry.id, () => removeNote(entry.id))}>{t("copilot.memory.remove")}</button></li>)}</ul>
+      {!memoryOff && <form onSubmit={(event) => { event.preventDefault(); void memory.run("add", addNote); }}>
         <label htmlFor="cp-memory-note">{t("copilot.memory.add")}</label>
-        <input id="cp-memory-note" value={note} maxLength={AGENT_NOTE_MAX} placeholder={t("copilot.memory.placeholder")} onChange={(event) => setNote(event.target.value)}/>
-        <button type="submit" className="secondary">{t("copilot.memory.add")}</button>
+        <input id="cp-memory-note" disabled={!!memory.pending} value={note} maxLength={AGENT_NOTE_MAX} placeholder={t("copilot.memory.placeholder")} onChange={(event) => setNote(event.target.value)}/>
+        <button type="submit" className="secondary" {...memory.button("add", !note.trim())}>{t("copilot.memory.add")}</button>
       </form>}
-      {Boolean(notes?.length) && <button type="button" className="secondary" onClick={() => void removeNote()}>{t("copilot.memory.clear")}</button>}
+      {Boolean(notes?.length) && <button type="button" className="secondary" {...memory.click("clear", () => removeNote())}>{t("copilot.memory.clear")}</button>}
     </section>
     <PlaceMemoryPanel/>
     {error && <p className="cp-error" role="alert">{error}</p>}

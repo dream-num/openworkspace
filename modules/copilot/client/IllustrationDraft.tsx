@@ -1,3 +1,4 @@
+import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { useState } from "react";
 import { AiFeedbackControls } from "@open-workspace/client-core/AiFeedbackControls";
 import { recordImplicitFeedbackSignal } from "@open-workspace/client-core/ai-feedback";
@@ -190,10 +191,10 @@ export function IllustrationDraft({ target, onClose }: { target: IllustrationTar
     {error && <p role="alert" className="cp-plan-error">{error}</p>}
     {busy && <p role="status">{t(busy === "drawing" ? "copilot.illustration.drawing" : "copilot.illustration.placing")}</p>}
     <div className="cp-plan-actions">
-      <button type="button" className="cp-chip" disabled={Boolean(busy) || !prompt.trim()} onClick={() => void ask()}>
+      <button type="button" className="cp-chip" {...pendingButton(busy === "drawing", Boolean(busy) || !prompt.trim())} onClick={() => void ask()}>
         {t(preview ? "copilot.illustration.again" : "copilot.illustration.create")}
       </button>
-      {preview && <button type="button" className="cp-chip cp-plan-approve" disabled={Boolean(busy)} onClick={() => void insert()}>
+      {preview && <button type="button" className="cp-chip cp-plan-approve" {...pendingButton(busy === "placing", Boolean(busy))} onClick={() => void insert()}>
         {t("copilot.illustration.insert")}
       </button>}
       <button type="button" className="cp-chip" disabled={busy === "placing"} onClick={onClose}>{t("copilot.deck.cancel")}</button>

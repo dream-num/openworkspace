@@ -1,3 +1,4 @@
+import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { useState } from "react";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
@@ -25,7 +26,7 @@ export function SlideDraft({ deck, onClose }: { deck: OpenDeck; onClose(): void 
   const [sources, setSources] = useState<string[]>([]);
   const [draft, setDraft] = useState<{ slide: Drafted; notices?: string[]; revision: number; selected?: string }>();
   const [selected] = useState(() => { const now = revisionNow(deck); return "slide" in now ? now.slide : undefined; });
-  const [busy, setBusy] = useState<"drafting" | "placing">();
+  const [busy, setBusy] = useState<"drafting" | "insert" | "replace">();
   const [error, setError] = useState<string>();
   const [placed, setPlaced] = useState<"insert" | "replace">();
 
@@ -44,7 +45,7 @@ export function SlideDraft({ deck, onClose }: { deck: OpenDeck; onClose(): void 
   }
   async function place(mode: "insert" | "replace") {
     if (!draft) return;
-    setBusy("placing");
+    setBusy(mode);
     setError(undefined);
     try {
       await callCapability(capability("office.slide.place"), { id: deck.id, slide: draft.slide, mode, expectedRevision: draft.revision, ...(draft.selected ? { slideId: draft.selected } : {}) });
@@ -75,10 +76,10 @@ export function SlideDraft({ deck, onClose }: { deck: OpenDeck; onClose(): void 
     {error && <p role="alert" className="cp-plan-error">{error}</p>}
     {busy && <p role="status">{t(busy === "drafting" ? "copilot.slideDraft.drafting" : "copilot.slideDraft.placing")}</p>}
     <div className="cp-plan-actions">
-      <button type="button" className="cp-chip" disabled={Boolean(busy) || !instructions.trim()} onClick={() => void ask()}>{t(draft ? "copilot.slideDraft.again" : "copilot.slideDraft.create")}</button>
-      {draft?.selected && <button type="button" className="cp-chip cp-plan-approve" disabled={Boolean(busy)} onClick={() => void place("replace")}>{t("copilot.slideDraft.replace")}</button>}
-      {draft && <button type="button" className={`cp-chip${draft.selected ? "" : " cp-plan-approve"}`} disabled={Boolean(busy)} onClick={() => void place("insert")}>{t("copilot.slideDraft.insert")}</button>}
-      <button type="button" className="cp-chip" disabled={busy === "placing"} onClick={onClose}>{t("copilot.deck.cancel")}</button>
+      <button type="button" className="cp-chip" {...pendingButton(busy === "drafting", Boolean(busy) || !instructions.trim())} onClick={() => void ask()}>{t(draft ? "copilot.slideDraft.again" : "copilot.slideDraft.create")}</button>
+      {draft?.selected && <button type="button" className="cp-chip cp-plan-approve" {...pendingButton(busy === "replace", Boolean(busy))} onClick={() => void place("replace")}>{t("copilot.slideDraft.replace")}</button>}
+      {draft && <button type="button" className={`cp-chip${draft.selected ? "" : " cp-plan-approve"}`} {...pendingButton(busy === "insert", Boolean(busy))} onClick={() => void place("insert")}>{t("copilot.slideDraft.insert")}</button>}
+      <button type="button" className="cp-chip" disabled={busy === "insert" || busy === "replace"} onClick={onClose}>{t("copilot.deck.cancel")}</button>
     </div>
   </section>;
 }

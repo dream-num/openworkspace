@@ -329,9 +329,9 @@
 .cp-plus-trigger:focus-visible { outline: 2px solid var(--ow-color-focus-ring); outline-offset: 2px; }
 .cp-round { display: inline-grid; place-items: center; flex: 0 0 auto; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--ow-radius-circle); cursor: pointer;
   transition: background-color var(--ow-motion-duration-short) var(--ow-motion-easing), color var(--ow-motion-duration-short) var(--ow-motion-easing); }
-.cp-send { background: var(--ow-color-primary); color: var(--ow-color-on-primary); }
-.cp-send:hover:not(:disabled) { background: color-mix(in srgb, var(--ow-color-primary) 88%, var(--ow-color-on-surface)); }
 .cp-send:disabled { background: var(--ow-color-surface-container-highest); color: var(--ow-color-on-surface-disabled); cursor: default; }
+.cp-send, .cp-send[data-ow-pending] { background: var(--ow-color-primary); color: var(--ow-color-on-primary); }
+.cp-send:hover:not(:disabled) { background: color-mix(in srgb, var(--ow-color-primary) 88%, var(--ow-color-on-surface)); }
 .cp-stop { background: var(--ow-color-secondary-container); color: var(--ow-color-on-secondary-container); }
 .cp-stop:hover { background: color-mix(in srgb, var(--ow-color-secondary-container) 86%, var(--ow-color-on-surface)); }
 .cp-round:focus-visible { outline: 2px solid var(--ow-color-focus-ring); outline-offset: 2px; }

@@ -1,3 +1,4 @@
+import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { Fragment, useRef, useState } from "react";
 import type { Availability } from "@open-workspace/core/capability";
 import { MAIL_PROOFREAD_BODY_LIMIT, MAIL_WRITING_PROMPT_LIMIT, type MailAiDraftAction, type MailCorrection } from "@open-workspace/mail-contracts";
@@ -14,7 +15,8 @@ export function WritingHelp({ mailbox, body, subject, recipients, availability, 
   const t = useT();
   const [mode, setMode] = useState<"write" | "proofread" | "refine">();
   const [prompt, setPrompt] = useState("");
-  const [working, setWorking] = useState(false);
+  const [pending, setPending] = useState<"write" | "proofread" | MailAiDraftAction>();
+  const working = !!pending;
   const [proposal, setProposal] = useState<{ text: string; notices: string[]; changes?: MailCorrection[]; action?: MailAiDraftAction }>();
   const [skipped, setSkipped] = useState<Set<number>>(() => new Set());
   const [problem, setProblem] = useState("");
@@ -28,29 +30,27 @@ export function WritingHelp({ mailbox, body, subject, recipients, availability, 
     currentRequest.current++;
     setMode(undefined);
     setProposal(undefined);
-    setWorking(false);
+    setPending(undefined);
     setProblem("");
   }
   async function generate(action: "write" | "proofread") {
     if (working || reason || (action === "write" ? !prompt.trim() : !body.trim() || tooLong)) return;
     const request = ++currentRequest.current;
     setSkipped(new Set());
-    setMode(action);
-    setWorking(true);
+    setPending(action);
     setProposal(undefined);
     setProblem("");
     try {
       const answer = action === "write" ? await mailApi.suggestDraft(mailbox, prompt) : await mailApi.proofreadDraft(mailbox, body);
       if (request === currentRequest.current) setProposal(answer);
     } catch (error) { if (request === currentRequest.current) setProblem(errorText(error)); }
-    finally { if (request === currentRequest.current) setWorking(false); }
+    finally { if (request === currentRequest.current) { setMode(action); setPending(undefined); } }
   }
 
   async function refine(action: Exclude<MailAiDraftAction, "draft">) {
     if (working || reason || !body.trim()) return;
     const request = ++currentRequest.current;
-    setMode("refine");
-    setWorking(true);
+    setPending(action);
     setProposal(undefined);
     setProblem("");
     try {
@@ -63,7 +63,7 @@ export function WritingHelp({ mailbox, body, subject, recipients, availability, 
       });
       if (request === currentRequest.current) setProposal({ text: answer.text, notices: answer.notices, action: answer.action });
     } catch (error) { if (request === currentRequest.current) setProblem(errorText(error)); }
-    finally { if (request === currentRequest.current) setWorking(false); }
+    finally { if (request === currentRequest.current) { setMode("refine"); setPending(undefined); } }
   }
 
   const changes = proposal?.changes ?? [];
@@ -89,8 +89,7 @@ export function WritingHelp({ mailbox, body, subject, recipients, availability, 
     {mode && !reason && <section className="ml-writing" aria-label={t(mode === "proofread" ? "mail.writing.proofread" : "mail.writing.title")}>
       {mode === "write" ? <label>{t("mail.writing.prompt")}<textarea autoFocus value={prompt} maxLength={MAIL_WRITING_PROMPT_LIMIT} disabled={working}
         onChange={event => { setPrompt(event.target.value); setProposal(undefined); setProblem(""); }}/></label>
-        : mode === "refine" ? <><strong>{t(proposal?.action ? `mail.ai.refine.${proposal.action}` : "mail.ai.refine.title")}</strong>
-          {working && <p role="status">{t("mail.writing.working")}</p>}</>
+        : mode === "refine" ? <strong>{t(proposal?.action ? `mail.ai.refine.${proposal.action}` : "mail.ai.refine.title")}</strong>
         : <><strong>{t("mail.writing.original")}</strong>
           {parts.length > 0 && <p>{t("mail.writing.chooseCorrections")}</p>}
           <p className="ml-writing-proposal">{parts.map((part, i) => {
@@ -101,7 +100,7 @@ export function WritingHelp({ mailbox, body, subject, recipients, availability, 
             return <Fragment key={i}>{part.gap}<button type="button" className="ml-correction" aria-pressed={!skipped.has(i)} aria-label={label}
               title={label} onClick={() => toggle(i)}>{part.original || "+"}</button></Fragment>;
           })}{tail}</p></>}
-      {mode === "proofread" && working && <p role="status">{t("mail.writing.checking")}</p>}
+      {working && <p role="status">{t(pending === "proofread" ? "mail.writing.checking" : "mail.writing.working")}</p>}
       {proposal && <>
         {mode === "proofread" && <strong>{t(proposal.text === body ? "mail.writing.unchanged" : "mail.writing.corrected")}</strong>}
         {(mode === "write" || mode === "refine" || proposal.text !== body) && <p className="ml-writing-proposal">{mode === "proofread" ? selected : proposal.text}</p>}
@@ -110,13 +109,13 @@ export function WritingHelp({ mailbox, body, subject, recipients, availability, 
       {problem && <p role="alert">{problem}</p>}
       {mode === "write" && tooLong && <p>{t("mail.writing.tooLong", { count: MAIL_PROOFREAD_BODY_LIMIT })}</p>}
       {mode === "write" && body.trim() && <div className="ml-writing-refine-row" role="group" aria-label={t("mail.ai.refine.title")}>
-        {REFINEMENTS.map((action) => <button key={action} type="button" className="ml-ai-chip" disabled={working}
+        {REFINEMENTS.map((action) => <button key={action} type="button" className="ml-ai-chip" {...pendingButton(pending === action, working)}
           onClick={() => void refine(action)}>{t(`mail.ai.refine.${action}`)}</button>)}
       </div>}
       <div className="ml-writing-actions">{mode === "write" && <>
-        <button type="button" className="ml-text-button" disabled={working || !prompt.trim()} onClick={() => void generate("write")}>
-          {t(working ? "mail.writing.working" : "mail.writing.generate")}</button>
-        {body.trim() && <button type="button" className="ml-text-button" disabled={working || tooLong}
+        <button type="button" className="ml-text-button" {...pendingButton(pending === "write", working || !prompt.trim())} onClick={() => void generate("write")}>
+          {t("mail.writing.generate")}</button>
+        {body.trim() && <button type="button" className="ml-text-button" {...pendingButton(pending === "proofread", working || tooLong)}
           onClick={() => void generate("proofread")}>{t("mail.writing.proofread")}</button>}
       </>}
       {proposal && mode === "write" && <button type="button" className="ml-text-button" onClick={() => insert(proposal.text)}>{t("mail.writing.insert")}</button>}

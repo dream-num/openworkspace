@@ -1,3 +1,4 @@
+import { clickOnceWhilePending } from "./support/pending-action";
 import { expect, test, type Page, type Route } from "@playwright/test";
 import { firstDayInbox } from "./support/first-day-inbox";
 import { freshServer, makeAdministrator, WITH_AI } from "./support/first-run";
@@ -129,7 +130,7 @@ test("a writer reviews proposed text for a new email and inserts it without send
     const writing = dialog.getByRole("region", { name: "Help me write" });
     await writing.getByRole("textbox").fill(prompt);
     await script();
-    await writing.getByRole("button", { name: "Generate", exact: true }).click();
+    await clickOnceWhilePending(writing.getByRole("button", { name: "Generate", exact: true }), "mail.draft.suggest");
     await expect(writing.getByText(proposal, { exact: true })).toBeVisible();
     await expect(body).toHaveValue("Retain this signature.");
     await body.fill("New manual wording.");

@@ -1,3 +1,4 @@
+import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { useState } from "react";
 import { ReadOnlyAnswer } from "./Answer";
 import { callCapability } from "@open-workspace/client-core/capabilities";
@@ -51,13 +52,13 @@ export function SheetAiCell({ sheet, onClose }: { sheet: OpenSheet; onClose(): v
   const [prompt, setPrompt] = useState("");
   const [contextRange, setContextRange] = useState("");
   const [answer, setAnswer] = useState<AiCellAnswer>();
-  const [busy, setBusy] = useState<"evaluating" | "applying">();
+  const [busy, setBusy] = useState<"evaluating" | "applying" | "scanning">();
   const [error, setError] = useState<string>();
 
   async function run(apply: boolean, scanFormulas = false) {
     const now = sheetRevisionNow(sheet);
     if ("reason" in now) { setError(t(now.reason)); return; }
-    setBusy(apply ? "applying" : "evaluating");
+    setBusy(scanFormulas ? "scanning" : apply ? "applying" : "evaluating");
     setError(undefined);
     try {
       const target = targetRange.trim();
@@ -104,12 +105,12 @@ export function SheetAiCell({ sheet, onClose }: { sheet: OpenSheet; onClose(): v
       {answer.notices?.map((notice) => <p key={notice} className="cp-plan-note">{notice}</p>)}
     </article>}
     {error && <p role="alert" className="cp-plan-error">{error}</p>}
-    {busy && <p role="status">{t(busy === "applying" ? "copilot.sheetAi.applying" : "copilot.sheetAi.working")}</p>}
+    {busy && <p role="status">{t(busy !== "evaluating" ? "copilot.sheetAi.applying" : "copilot.sheetAi.working")}</p>}
     <div className="cp-plan-actions">
-      <button type="button" className="cp-chip" disabled={Boolean(busy) || !prompt.trim() || !targetRange.trim()} onClick={() => void run(false)}>{t("copilot.sheetAi.preview")}</button>
-      <button type="button" className="cp-chip cp-plan-approve" disabled={Boolean(busy) || !prompt.trim() || !targetRange.trim()} onClick={() => void run(true)}>{t("copilot.sheetAi.cell.run")}</button>
-      <button type="button" className="cp-chip" disabled={Boolean(busy)} onClick={() => void run(true, true)}>{t("copilot.sheetAi.cell.scanFormulas")}</button>
-      <button type="button" className="cp-chip" disabled={busy === "applying"} onClick={onClose}>{t("copilot.deck.close")}</button>
+      <button type="button" className="cp-chip" {...pendingButton(busy === "evaluating", Boolean(busy) || !prompt.trim() || !targetRange.trim())} onClick={() => void run(false)}>{t("copilot.sheetAi.preview")}</button>
+      <button type="button" className="cp-chip cp-plan-approve" {...pendingButton(busy === "applying", Boolean(busy) || !prompt.trim() || !targetRange.trim())} onClick={() => void run(true)}>{t("copilot.sheetAi.cell.run")}</button>
+      <button type="button" className="cp-chip" {...pendingButton(busy === "scanning", Boolean(busy))} onClick={() => void run(true, true)}>{t("copilot.sheetAi.cell.scanFormulas")}</button>
+      <button type="button" className="cp-chip" disabled={busy === "applying" || busy === "scanning"} onClick={onClose}>{t("copilot.deck.close")}</button>
     </div>
   </section>;
 }
@@ -199,8 +200,8 @@ export function SheetGenerate({ sheet, onClose }: { sheet: OpenSheet; onClose():
     {error && <p role="alert" className="cp-plan-error">{error}</p>}
     {busy && <p role="status">{t(busy === "applying" ? "copilot.sheetAi.applying" : "copilot.sheetAi.working")}</p>}
     <div className="cp-plan-actions">
-      <button type="button" className="cp-chip" disabled={Boolean(busy) || !instructions.trim()} onClick={() => void ask()}>{t(preview ? "copilot.docDraft.again" : "copilot.sheetAi.preview")}</button>
-      {preview && <button type="button" className="cp-chip cp-plan-approve" disabled={Boolean(busy)} onClick={() => void apply()}>{t("copilot.sheetAi.generate.insert")}</button>}
+      <button type="button" className="cp-chip" {...pendingButton(busy === "generating", Boolean(busy) || !instructions.trim())} onClick={() => void ask()}>{t(preview ? "copilot.docDraft.again" : "copilot.sheetAi.preview")}</button>
+      {preview && <button type="button" className="cp-chip cp-plan-approve" {...pendingButton(busy === "applying", Boolean(busy))} onClick={() => void apply()}>{t("copilot.sheetAi.generate.insert")}</button>}
       <button type="button" className="cp-chip" disabled={busy === "applying"} onClick={onClose}>{t("copilot.deck.cancel")}</button>
     </div>
   </section>;
@@ -286,8 +287,8 @@ export function SheetRevise({ sheet, onClose }: { sheet: OpenSheet; onClose(): v
     {error && <p role="alert" className="cp-plan-error">{error}</p>}
     {busy && <p role="status">{t(busy === "applying" ? "copilot.sheetAi.applying" : "copilot.sheetAi.working")}</p>}
     <div className="cp-plan-actions">
-      <button type="button" className="cp-chip" disabled={Boolean(busy) || !instructions.trim()} onClick={() => void ask()}>{t(preview ? "copilot.docDraft.again" : "copilot.sheetAi.preview")}</button>
-      {preview && <button type="button" className="cp-chip cp-plan-approve" disabled={Boolean(busy)} onClick={() => void apply()}>{t("copilot.sheetAi.revise.apply")}</button>}
+      <button type="button" className="cp-chip" {...pendingButton(busy === "revising", Boolean(busy) || !instructions.trim())} onClick={() => void ask()}>{t(preview ? "copilot.docDraft.again" : "copilot.sheetAi.preview")}</button>
+      {preview && <button type="button" className="cp-chip cp-plan-approve" {...pendingButton(busy === "applying", Boolean(busy))} onClick={() => void apply()}>{t("copilot.sheetAi.revise.apply")}</button>}
       <button type="button" className="cp-chip" disabled={busy === "applying"} onClick={onClose}>{t("copilot.deck.cancel")}</button>
     </div>
   </section>;
@@ -418,10 +419,10 @@ export function SheetCanvas({ sheet, onClose }: { sheet: OpenSheet; onClose(): v
     {busy && <p role="status">{t(busy === "applying" ? "copilot.sheetAi.applying" : "copilot.sheetAi.working")}</p>}
     <div className="cp-plan-actions">
       {!canvas
-        ? <button type="button" className="cp-chip cp-plan-approve" disabled={Boolean(busy) || !instructions.trim()} onClick={() => void generate(false)}>{t("copilot.sheetAi.canvas.create")}</button>
+        ? <button type="button" className="cp-chip cp-plan-approve" {...pendingButton(busy === "creating", Boolean(busy) || !instructions.trim())} onClick={() => void generate(false)}>{t("copilot.sheetAi.canvas.create")}</button>
         : <>
-          <button type="button" className="cp-chip" disabled={Boolean(busy) || !refineText.trim()} onClick={() => void generate(true)}>{t("copilot.sheetAi.canvas.refineAction")}</button>
-          <button type="button" className="cp-chip cp-plan-approve" disabled={Boolean(busy)} onClick={() => void apply()}>{t("copilot.sheetAi.canvas.apply")}</button>
+          <button type="button" className="cp-chip" {...pendingButton(busy === "refining", Boolean(busy) || !refineText.trim())} onClick={() => void generate(true)}>{t("copilot.sheetAi.canvas.refineAction")}</button>
+          <button type="button" className="cp-chip cp-plan-approve" {...pendingButton(busy === "applying", Boolean(busy))} onClick={() => void apply()}>{t("copilot.sheetAi.canvas.apply")}</button>
         </>}
       <button type="button" className="cp-chip" disabled={busy === "applying"} onClick={onClose}>{t("copilot.deck.cancel")}</button>
     </div>

@@ -1,3 +1,4 @@
+import { pendingButton, usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ClipboardEvent, type DragEvent, type KeyboardEvent, type ReactNode } from "react";
 import { Answer, CodeBlock, CopyText, InsertReply } from "./Answer";
 import { OutputFile } from "./OutputFile";
@@ -254,6 +255,7 @@ function ReadAloud({ run, owner }: { run: RunView; owner: symbol }) {
 
 function TurnView({ turn, target, store, sourceLabels, showFeedbackRequest }: { turn: Turn; target: boolean; store: typeof conversationStore; sourceLabels?: ReadonlyMap<string, SourceOption>; showFeedbackRequest?: boolean }) {
   const { say, answer } = store;
+  const decisions = usePendingAction();
   const t = useT();
   const { run } = turn;
   const ask = turn.ask;
@@ -328,8 +330,8 @@ function TurnView({ turn, target, store, sourceLabels, showFeedbackRequest }: { 
   const showOutputs = outputs.length > 0 && !dismissed && !preview;
   const actions = <>
     {run.state === "done" && run.answer.trim() && (passage || title || summary || (box && run.context?.slideParagraphs)) && !target && applied !== "done" && !dismissed && <div className="cp-card-actions">
-      <Button variant="filled" disabled={applied === "saving"} onClick={() => void applyProposal()}>{t(summary ? "copilot.doc.acceptSummary" : box ? "copilot.slide.applyText" : title ? "copilot.slide.applyTitle" : turn.proofreading ? "copilot.doc.applyCorrections" : "copilot.doc.applyPassage")}</Button>
-      {box && <Button variant="outlined" disabled={applied === "saving"} onClick={() => void applyProposal("below")}>{t("copilot.slide.insertBelow")}</Button>}
+      <Button variant="filled" {...pendingButton(applied === "saving" && placed === "replace", applied === "saving")} onClick={() => void applyProposal()}>{t(summary ? "copilot.doc.acceptSummary" : box ? "copilot.slide.applyText" : title ? "copilot.slide.applyTitle" : turn.proofreading ? "copilot.doc.applyCorrections" : "copilot.doc.applyPassage")}</Button>
+      {box && <Button variant="outlined" {...pendingButton(applied === "saving" && placed === "below", applied === "saving")} onClick={() => void applyProposal("below")}>{t("copilot.slide.insertBelow")}</Button>}
       {summary && <Button variant="outlined" disabled={applied === "saving"} onClick={() => store.discardSummary(run.id)}>{t("copilot.doc.discardSummary")}</Button>}
       {turn.proofreading && <Button variant="outlined" disabled={applied === "saving"} onClick={() => store.dismissCorrections(run.id)}>{t("copilot.doc.dismissCorrections")}</Button>}
     </div>}
@@ -355,7 +357,7 @@ function TurnView({ turn, target, store, sourceLabels, showFeedbackRequest }: { 
     </p>
     {run.voiceMessage && <AgentVoicePlayer run={run}/>}
     {working && target && run.target?.name && <p className="cp-target" role="status">{t("copilot.workingOn", { name: run.target.name })}</p>}
-    <TimeNote run={run} onChoose={(text) => void say(text, "text")}/>
+    <TimeNote run={run} onChoose={(text) => say(text, "text")}/>
     <div className="cp-answer">
       {turn.parts.map((part, index) => part.kind === "step"
         ? <ul key={part.step.call} className="cp-steps" aria-label={t("copilot.steps")}><Step step={part.step} labelKey={part.labelKey} scoped={scoped}/></ul>
@@ -408,8 +410,8 @@ function TurnView({ turn, target, store, sourceLabels, showFeedbackRequest }: { 
       {turn.run.context?.providerId === SETUP_CONTEXT && turn.ask.input !== undefined && <div className="cp-text"><CodeBlock language="json" source={JSON.stringify(turn.ask.input, null, 2)} complete/></div>}
       <details className="cp-ask-details"><summary>{t("copilot.source.details")}</summary><code>{turn.ask.capability}</code></details>
       <div className="cp-ask-actions">
-        <Button variant="outlined" onClick={() => void answer(turn, false)}>{t("copilot.ask.deny")}</Button>
-        <Button variant="filled" onClick={() => void answer(turn, true)}>{t("copilot.ask.allow")}</Button>
+        <Button variant="outlined" {...decisions.click("deny", () => answer(turn, false))}>{t("copilot.ask.deny")}</Button>
+        <Button variant="filled" {...decisions.click("allow", () => answer(turn, true))}>{t("copilot.ask.allow")}</Button>
       </div>
       {/* The question is a request (AP3): it is decided here, on its page, or on a phone, by the same decision. */}
       <p className="cp-ask-elsewhere">{t("copilot.ask.elsewhere")} <a href={turn.ask.link ?? `#/requests/${encodeURIComponent(turn.ask.id)}`}>{t("copilot.ask.open")}</a></p>
@@ -588,7 +590,8 @@ export function Conversation({ wide = false, onAgent: _onAgent, setupStore, priv
   const currentDoc = !conversation.binding && editor && (editor.providerId === providerId("office", "doc") || editor.providerId === providerId("office", "smartdoc")) ? editor.resources[0]?.ref.id : undefined;
   // Whether the draft holds words the person said and kept to review: sent after editing, it is still a spoken prompt.
   const [dictated, setDictated] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
+  const requests = usePendingAction();
+  const submitting = !!requests.pending;
   const previousGeneration = useRef(store.generation);
   useEffect(() => {
     if (!scope) return;
@@ -960,10 +963,10 @@ export function Conversation({ wide = false, onAgent: _onAgent, setupStore, priv
     atEnd.current = true;
     if (!going && limited) {
       if (!turnSources.ready || action || sourceConflict) return false;
-      setSubmitting(true);
-      void say(effectiveText, input, undefined, undefined, { sourceSelection: sources }).then(accepted => {
-        if (accepted) resetComposer("");
-      }).finally(() => { setSubmitting(false); requestAnimationFrame(prompt.focus); });
+      void requests.run("send", async () => {
+        if (await say(effectiveText, input, undefined, undefined, { sourceSelection: sources })) resetComposer("");
+        requestAnimationFrame(prompt.focus);
+      });
       return true;
     }
     // Sending settles a proposal: what stands in the composer goes, and the words as said are let go.
@@ -972,12 +975,12 @@ export function Conversation({ wide = false, onAgent: _onAgent, setupStore, priv
     setDictated(false);
     clearAttachments();
     if (!action && !going && driveSelection) {
-      void say(effectiveText, input, "referenceDocuments", active.generation, outgoingAttachments ? { attachments: outgoingAttachments } : undefined);
+      void requests.run("send", () => say(effectiveText, input, "referenceDocuments", active.generation, outgoingAttachments ? { attachments: outgoingAttachments } : undefined));
     } else if (!action && !going && currentDoc && documents.length) {
-      void say(effectiveText, input, "referenceDocuments", active.generation, { documents, ...(outgoingAttachments ? { attachments: outgoingAttachments } : {}) });
+      void requests.run("send", () => say(effectiveText, input, "referenceDocuments", active.generation, { documents, ...(outgoingAttachments ? { attachments: outgoingAttachments } : {}) }));
       setSources(undefined);
     } else {
-      void say(effectiveText, input, action, action ? active.generation : undefined, outgoingAttachments ? { attachments: outgoingAttachments } : undefined);
+      void requests.run("send", () => say(effectiveText, input, action, action ? active.generation : undefined, outgoingAttachments ? { attachments: outgoingAttachments } : undefined));
     }
     requestAnimationFrame(prompt.focus);
     return true;
@@ -1357,7 +1360,7 @@ export function Conversation({ wide = false, onAgent: _onAgent, setupStore, priv
         {!picking && !plusOpen && <SkillMenu mention={mention}/>}
         {offerSources && <SelectedSources sources={turnSources} disabled={submitting}/>}
         <PendingAttachmentTray items={attachments} onRemove={removeAttachment} disabled={submitting}/>
-        <PromptField draft={prompt} label={promptLabel} disabled={unavailable || submitting}
+        <PromptField draft={prompt} label={promptLabel} disabled={unavailable || (limited && submitting)}
           controls={mention.options.length || mention.status || mention.loading ? mention.id : undefined} selected={mention.options.length ? `${mention.id}-${mention.active}` : undefined}
           onKeyDown={keys} onPaste={handlePaste} onBlur={mention.close}/>
         <div className="cp-composer-bar">
@@ -1385,8 +1388,8 @@ export function Conversation({ wide = false, onAgent: _onAgent, setupStore, priv
             <VoiceInput key={sends} use={COPILOT_VOICE_USE} editor={field} richEditor={prompt.editor} onText={heard} showSettings={false} {...(hints.length ? { hints } : {})}/>
           </Suspense>)}
           {going && !draft.trim()
-            ? <button type="button" className="cp-round cp-stop" aria-label={t("copilot.stop")} title={t("copilot.stop")} onClick={() => void stop()}><StopCircle size={20} aria-hidden/></button>
-            : <button type="submit" className="cp-round cp-send" aria-label={t("copilot.send")} title={t("copilot.send")} disabled={!canSubmit}><ArrowUp size={18} aria-hidden/></button>}
+            ? <button type="button" className="cp-round cp-stop" aria-label={t("copilot.stop")} title={t("copilot.stop")} {...requests.click("stop", stop)}><StopCircle size={20} aria-hidden/></button>
+            : <button type="submit" className="cp-round cp-send" aria-label={t("copilot.send")} title={t("copilot.send")} {...pendingButton(Boolean(conversation.pending) || requests.pending === "send", !canSubmit)}><ArrowUp size={18} aria-hidden/></button>}
         </div>
       </form>
       <div className="cp-notice">

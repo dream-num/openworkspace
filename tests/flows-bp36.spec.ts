@@ -2,6 +2,7 @@ import { expect, test, type APIRequestContext } from "@playwright/test";
 import { turnOff, turnOnWithDefaults } from "./support/features";
 import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
 import { SERVER, startEmpty } from "./support/workspace";
+import { clickOnceWhilePending } from "./support/pending-action";
 
 /*
  * BP36 Flows parity browser acceptance (FLW-BP-AT-01, FLW-BP-AT-02; docs/parity/business-plus.md S13):
@@ -205,7 +206,7 @@ test.describe("BP36 Flows parity", () => {
     await page.goto("/#/agent");
     const backRow = section.locator(".ag-scheduled-row").filter({ hasText: "Morning Drive digest" });
     await expect(backRow).toContainText("Last run: done");
-    await backRow.getByRole("button", { name: "Pause" }).click();
+    await clickOnceWhilePending(backRow.getByRole("button", { name: "Pause" }), "automation.flow.turnoff");
     await expect(backRow).toContainText("Paused");
     await expect(section.getByText("0 of 10 active")).toBeVisible();
 

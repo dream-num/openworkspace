@@ -1,3 +1,4 @@
+import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { useEffect, useRef, useState } from "react";
 import type { FlowDocument, FlowFunction, FlowStarter } from "@open-workspace/automation-contracts";
 import { readFlow, walk, type Slot } from "@open-workspace/automation-contracts/tree";
@@ -49,7 +50,7 @@ export function AiStepPicker({ definition, slot, functions, starters, choices, f
       <div className="fl-add-search">
         <input autoFocus aria-label={t("flows.suggest.goal")} placeholder={t("flows.suggest.goal")} maxLength={500}
           value={goal} disabled={busy} onChange={event => { setGoal(event.target.value); setAnswer(undefined); }}/>
-        <button type="submit" className="fl-text-button" disabled={busy || !goal.trim()}>{t(busy ? "flows.suggest.pending" : "flows.suggest.send")}</button>
+        <button type="submit" className="fl-text-button" {...pendingButton(busy, !goal.trim(), t("flows.suggest.pending"))}>{t("flows.suggest.send")}</button>
       </div>
       <span className="fl-field-hint">{t("flows.suggest.notice")}</span>
       {answer && !answer.size && <span role="status" className="fl-field-hint">{t("flows.suggest.fallback")}</span>}

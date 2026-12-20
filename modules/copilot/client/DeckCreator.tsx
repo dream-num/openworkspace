@@ -1,3 +1,4 @@
+import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { useState } from "react";
 import { AiFeedbackControls } from "@open-workspace/client-core/AiFeedbackControls";
 import { AiFeedbackRequestBar } from "@open-workspace/client-core/AiFeedbackRequestBar";
@@ -100,11 +101,11 @@ export function DeckCreator() {
         <textarea rows={3} value={instructions} disabled={Boolean(busy) || offered !== true} placeholder={t("copilot.bp29.decks.instructionsPlaceholder")} onChange={(e) => setInstructions(e.target.value)}/>
       </label>
       <div className="cp-plan-actions">
-        <button type="button" className="cp-chip" disabled={Boolean(busy) || offered !== true || !instructions.trim()} onClick={() => void planOutline()}>
-          {t(busy === "plan" ? "copilot.deck.planning" : "copilot.bp29.decks.plan")}
+        <button type="button" className="cp-chip" {...pendingButton(busy === "plan", Boolean(busy) || offered !== true || !instructions.trim(), t("copilot.deck.planning"))} onClick={() => void planOutline()}>
+          {t("copilot.bp29.decks.plan")}
         </button>
-        {outline && <button type="button" className="cp-chip cp-plan-approve" disabled={Boolean(busy) || offered !== true} onClick={() => void applyDeck()}>
-          {t(busy === "apply" ? "copilot.deck.making" : "copilot.bp29.decks.create")}
+        {outline && <button type="button" className="cp-chip cp-plan-approve" {...pendingButton(busy === "apply", Boolean(busy) || offered !== true, t("copilot.deck.making"))} onClick={() => void applyDeck()}>
+          {t("copilot.bp29.decks.create")}
         </button>}
       </div>
     </div>

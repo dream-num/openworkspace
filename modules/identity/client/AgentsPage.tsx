@@ -1,3 +1,4 @@
+import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import { displayDate } from "@open-workspace/client-core/model";
 import { useCallback, useEffect, useState } from "react";
 import type { OAuthClientPolicyRules } from "@open-workspace/core/api";
@@ -271,7 +272,7 @@ function PendingChangesTab({ scope }: { scope?: string }) {
   const t = useT();
   const [items, setItems] = useState<PendingChangeView[]>([]);
   const [expandedId, setExpandedId] = useState<string>();
-  const [busyId, setBusyId] = useState<string>();
+  const actions = usePendingAction();
   const [statusMsg, setStatusMsg] = useState("");
   const [failure, setFailure] = useState("");
 
@@ -295,9 +296,7 @@ function PendingChangesTab({ scope }: { scope?: string }) {
     void load();
   }, [load, scope]);
 
-  async function runAction(id: string, work: () => Promise<void>, successMessage?: string) {
-    if (busyId) return;
-    setBusyId(id);
+  const runAction = (key: string, work: () => Promise<void>, successMessage?: string) => actions.run(key, async () => {
     setFailure("");
     setStatusMsg("");
     try {
@@ -306,19 +305,17 @@ function PendingChangesTab({ scope }: { scope?: string }) {
       await load();
     } catch (error) {
       setFailure(errorText(error));
-    } finally {
-      setBusyId(undefined);
     }
-  }
+  });
 
-  const openDetails = (item: PendingChangeView) => runAction(item.id, async () => {
+  const openDetails = (item: PendingChangeView) => runAction("details:" + item.id, async () => {
     if (!item.detailOpenedAt && (item.status === "pending" || item.status === "changes_requested")) {
       await callCapability(pcIds.markOpened, { id: item.id });
     }
     setExpandedId((prev) => prev === item.id ? undefined : item.id);
   });
 
-  const confirmItem = (item: PendingChangeView, fromCard: boolean) => runAction(item.id, async () => {
+  const confirmItem = (item: PendingChangeView, fromCard: boolean) => runAction("confirm:" + item.id, async () => {
     const res = await callCapability<{ status: "confirmed" | "conflict"; conflictMessage?: string }>(pcIds.confirm, {
       id: item.id,
       fromCard,
@@ -329,11 +326,11 @@ function PendingChangesTab({ scope }: { scope?: string }) {
     }
   }, t("identity.agents.pending.confirmedNotice"));
 
-  const discardItem = (item: PendingChangeView) => runAction(item.id, async () => {
+  const discardItem = (item: PendingChangeView) => runAction("discard:" + item.id, async () => {
     await callCapability(pcIds.discard, { id: item.id });
   }, t("identity.agents.pending.discardedNotice"));
 
-  const undoItem = (item: PendingChangeView) => runAction(item.id, async () => {
+  const undoItem = (item: PendingChangeView) => runAction("undo:" + item.id, async () => {
     await callCapability(pcIds.undo, { id: item.id, kind: "pending_change" });
   }, t("identity.agents.pending.undoneNotice"));
 
@@ -357,7 +354,6 @@ function PendingChangesTab({ scope }: { scope?: string }) {
       {activeItems.map((item) => {
         const isExpanded = expandedId === item.id;
         const canConfirmCard = !item.requiresDetailReview || item.detailOpenedAt !== undefined;
-        const isBusy = busyId === item.id;
         return <li key={item.id} className="ma-item" data-pending-id={item.id} data-priority={item.priority}>
           <div>
             <strong><UserText>{item.summary}</UserText></strong>
@@ -386,15 +382,15 @@ function PendingChangesTab({ scope }: { scope?: string }) {
             </div>}
           </div>
           <div className="ma-item-actions">
-            <button type="button" className="text-button" disabled={isBusy} data-testid={`agents-pending-details-${item.id}`} onClick={() => void openDetails(item)}>
+            <button type="button" className="text-button" {...actions.button("details:" + item.id)} data-testid={`agents-pending-details-${item.id}`} onClick={() => void openDetails(item)}>
               {isExpanded ? t("identity.agents.pending.hideDetails") : t("identity.agents.pending.viewDetails")}
             </button>
             {(isExpanded || canConfirmCard) && (
-              <button type="button" className="primary" disabled={isBusy} data-testid={`agents-pending-confirm-${item.id}`} onClick={() => void confirmItem(item, !isExpanded && !item.detailOpenedAt)}>
+              <button type="button" className="primary" {...actions.button("confirm:" + item.id)} data-testid={`agents-pending-confirm-${item.id}`} onClick={() => void confirmItem(item, !isExpanded && !item.detailOpenedAt)}>
                 <Check size={16}/>{t("identity.agents.pending.confirm")}
               </button>
             )}
-            <button type="button" className="text-button" disabled={isBusy} data-testid={`agents-pending-discard-${item.id}`} onClick={() => void discardItem(item)}>
+            <button type="button" className="text-button" {...actions.button("discard:" + item.id)} data-testid={`agents-pending-discard-${item.id}`} onClick={() => void discardItem(item)}>
               <X size={16}/>{t("identity.agents.pending.discard")}
             </button>
           </div>
@@ -410,7 +406,7 @@ function PendingChangesTab({ scope }: { scope?: string }) {
             {item.targetLabel && <span><UserText>{item.targetLabel}</UserText></span>}
           </div>
           <div className="ma-item-actions">
-            <button type="button" className="text-button" disabled={busyId === item.id} data-testid={`agents-pending-undo-${item.id}`} onClick={() => void undoItem(item)}>
+            <button type="button" className="text-button" {...actions.button("undo:" + item.id)} data-testid={`agents-pending-undo-${item.id}`} onClick={() => void undoItem(item)}>
               {t("identity.agents.pending.undo")}
             </button>
           </div>

@@ -1,3 +1,4 @@
+import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { inCall, watchInCall } from "@open-workspace/client-core/capture/call-presence";
@@ -108,7 +109,7 @@ function IncomingCalls() {
         <Button
           variant="outlined"
           icon={SupportAgent}
-          disabled={agentBusy}
+          {...pendingButton(agentBusy)}
           data-testid="meet-ring-send-agent"
           onClick={() => void sendAgent()}
         >
