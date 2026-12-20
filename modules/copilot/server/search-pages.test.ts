@@ -255,6 +255,10 @@ test("RFC masthead dates require a complete matching first row and no conflictin
   const compact = "RFC 1234 | Air Travel | May 1999\nAuthor | Standards Track | [Page] Category: Standards Track Published: May 1999 ISSN: 0000";
   assert.equal(check(compact), "May 1999");
   assert.equal(check(compact.replace("Published: May", "Published: June")), undefined);
+  const detached = "Category: Standards Track Published: June 1999 ISSN: 0000";
+  assert.equal(check(compact, detached), undefined);
+  assert.equal(check(detached, compact), undefined);
+  assert.equal(check(detached), undefined);
   const plain = row.replace("| --- | --- | --- |", "| Author | Standards Track | [Page] |");
   assert.equal(check(plain + "\nPublished:\nMay 1999"), "May 1999");
   assert.equal(check(plain + "\nPublished:\nJune 1999"), undefined);

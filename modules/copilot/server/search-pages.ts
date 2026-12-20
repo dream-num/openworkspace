@@ -254,12 +254,12 @@ function headerMonths(page: Page, title: string) {
     const publicationDate = /^[-*#\s]*((?:January|February|March|April|May|June|July|August|September|October|November|December) [12]\d{3})\.?\s*$/;
     if (top) {
       if (words(top[1] + " " + top[2]) !== title || !publicationDate.test(top[3])) return [];
-      // Text renderers can drop the outer pipes and flatten the
-      // bibliographic fields onto a single line below the masthead.
-      for (const match of header.matchAll(/\bPublished:\s*\|?\s*([A-Za-z]+ [12]\d{3})\b/gi)) {
-        if (match[1] !== top[3]) return [];
-      }
       dates.push(top[3]);
+    }
+    // Renderers may flatten the metadata onto one line or return it in
+    // another excerpt. It can contradict a heading but cannot replace it.
+    for (const match of header.matchAll(/\bPublished:\s*\|?\s*([A-Za-z]+ [12]\d{3})\b/gi)) {
+      published.add(match[1]);
     }
     const lines = header.replace(/^Published:[ \t]*\r?\n(?=\w+ \d{4}\s*$)/gim, "Published: ").replace(/\[([^\]\n]+)\]\([^\n)]*\)/g, "$1").split(/\r?\n/).filter(line => line.trim());
     let heading = false;
@@ -272,8 +272,6 @@ function headerMonths(page: Page, title: string) {
         heading = true;
         continue;
       }
-      // Detached publication metadata may contradict a header in a
-      // different excerpt, but cannot establish a date on its own.
       const field = /^\s*\|?\s*Published:\s*\|?\s*(.*?)\s*\|?\s*$/i.exec(line);
       const explicit = field && publicationDate.exec(field[1]);
       if (explicit) published.add(explicit[1]);
