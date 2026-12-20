@@ -296,8 +296,19 @@ export interface NotificationStreamProps {
   mentions?: (before?: number) => Promise<{ rows: { id: string; at: number; unread: boolean; content: ReactNode }[]; next?: number }>;
 }
 
+/** Private notices may offer an in-place review. The host keeps the review open across card and bell refreshes. */
+export interface NotificationReviewProps {
+  reference: string;
+  placement: "card" | "list";
+  later?: ReactNode;
+  /** A refreshed private notice may no longer have anything to review. */
+  onEmpty?(): void;
+  open(render: (close: (completed?: boolean) => void) => ReactNode): void;
+}
+
 export interface AppManifest {
   notificationFeed?: NotificationFeed;
+  notificationReview?: { resourceType: string; Content: ComponentType<NotificationReviewProps> };
   NotificationStream?: ComponentType<NotificationStreamProps>;
   /** The first part of the app's addresses: `#/<id>` and everything under it. */
   id: string;

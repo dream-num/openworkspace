@@ -3,11 +3,10 @@ import { sanitizePackLayout, type InterfacePackLayout } from "@open-workspace/co
 import { isPanelPinned, PanelButtons, togglePanel, togglePanelPinned, useOpenPanel, usePanelApps, usePinnedPanels } from "./panels";
 import { LoadingBar } from "./ui/LoadingBar";
 import { ArrowLeft, ChevronRight, CircleHelp, ExternalLink, File, FolderClosed, FolderKanban, Grip, HardDrive, Pin, PinOff, RotateCcw } from "./ui/icons";
-import { lazy, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { ModalProps, PopoverProps } from "./overlays";
 export { PopoverPlacement, type PopoverPlacementOptions } from "./overlays/placement";
 import { isSuiteEnabled, sessionScope, useSession } from "./account";
-import { useProjectIdentity } from "./project-identity";
 import { useDelegatedAdminScopes } from "./admin";
 import { administers } from "@open-workspace/core/organization";
 import { appFor, appIdentityName, appName, apps, panelLabel, turnedOff, type AppManifest } from "./apps";
@@ -171,78 +170,12 @@ export function AppsLauncherButton({ current }: { current: string }) {
 }
 
 /**
- * Calm, restrained top-bar indicator for the user's focused Project (ADR 0117).
- * Completely invisible (`null`) whenever the user holds zero active Project roles.
- */
-function ProjectIndicator() {
-  const t = useT();
-  const id = useId();
-  const { activeGoals, focusedGoal, setFocusedProjectId } = useProjectIdentity();
-  if (!focusedGoal || activeGoals.length === 0) return null;
-  const roleLabel = t(`workspace.project.role.${focusedGoal.myRole}`);
-  const label = t("workspace.project.switchLabel");
-  return (
-    <Popover
-      className="ow-goal-indicator"
-      label={label}
-      triggerLabelledBy={`${id}-title ${id}-role ${id}-label`}
-      title={`${focusedGoal.title} · ${roleLabel}`}
-      icon={
-        <span
-          data-testid="shell-goal-indicator"
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: "6px",
-            maxWidth: "220px",
-            padding: "4px 10px",
-            borderRadius: "var(--ow-radius-pill)",
-            background: "var(--ow-color-surface-container-high)",
-            border: "1px solid var(--ow-color-outline-variant)",
-            fontSize: "var(--ow-font-size-12)",
-            color: "var(--ow-color-on-surface)",
-            whiteSpace: "nowrap",
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-          }}
-        >
-          <span id={`${id}-title`} style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{focusedGoal.title}</span>
-          <span id={`${id}-role`} style={{ color: "var(--ow-color-on-surface-variant)", fontSize: "var(--ow-font-size-11)" }}>
-            · {roleLabel}
-          </span>
-          <span id={`${id}-label`} hidden>{label}</span>
-        </span>
-      }
-      offset={8}
-    >
-      <div style={{ padding: "6px 10px", fontSize: "var(--ow-font-size-12)", color: "var(--ow-color-on-surface-variant)" }}>
-        {t("workspace.project.activeHeading")}
-      </div>
-      {activeGoals.map((g) => (
-        <button
-          key={g.id}
-          type="button"
-          data-testid={`shell-goal-option-${g.id}`}
-          onClick={() => setFocusedProjectId(g.id)}
-          style={{ fontWeight: g.id === focusedGoal.id ? 600 : 400 }}
-        >
-          {g.title} ({t(`workspace.project.role.${g.myRole}`)})
-        </button>
-      ))}
-      <a href={`#/projects/p/${encodeURIComponent(focusedGoal.id)}`} data-testid="shell-goal-open-dashboard">
-        {t("workspace.project.openDashboard")}
-      </a>
-    </Popover>
-  );
-}
-
-/**
  * The apps behind the nine-dot button: the apps this person is offered and their organization's links, in the groups
  * the interface pack arranges them in (navigation.ts), each group a card of tiles. It closes when an app is chosen, on
  * Escape, and on a click anywhere else.
  */
 export function AppsLauncher({ current, help, beforeLauncher }: { current: string; beforeLauncher?: ReactNode; help?: { label: string; action: string; open(): void } }) {
-  return <><ProjectIndicator/><PanelButtons/><HeaderStatusWidgets/><HelpTrigger help={help}/>{beforeLauncher}<AppsLauncherButton current={current}/></>;
+  return <><PanelButtons/><HeaderStatusWidgets/><HelpTrigger help={help}/>{beforeLauncher}<AppsLauncherButton current={current}/></>;
 }
 
 const LAUNCHER_COMMUNICATION = new Set(["mail", "meet", "chat", "contacts", "groups", "calendar", "tasks"]);

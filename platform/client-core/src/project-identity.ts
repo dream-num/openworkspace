@@ -23,7 +23,6 @@ import { liveChannel } from "./live.ts";
  * Single source of truth across Drive, Office, Chat, Mail, Calendar, Meet, and Shell for:
  *   - Whether the signed-in user may initiate Projects (`canInitiateGoal`)
  *   - Which active Projects they participate in and their exact role (`owner`/`decider`/`contributor`/`observer`)
- *   - Which active Project is currently focused (`focusedProjectId`)
  *   - Whether communication can be added to a project (`mayAddToProject`)
  *
  * Syncs automatically on session changes and over the shared `live` channel whenever goals
@@ -33,10 +32,8 @@ import { liveChannel } from "./live.ts";
 export interface ProjectIdentityState {
   loaded: boolean;
   snapshot?: ProjectIdentitySnapshot;
-  focusedProjectId?: string;
 }
 
-const FOCUS_STORAGE_PREFIX = "ow.project.focus.";
 const LIVE_EVENT_TYPES = [
   PROJECT_EVENTS.goalCreated,
   PROJECT_EVENTS.goalUpdated,
@@ -57,37 +54,6 @@ function notify(): void {
   for (const listener of listeners) listener();
 }
 
-function readStoredFocus(scope: string): string | undefined {
-  try {
-    return typeof sessionStorage !== "undefined"
-      ? (sessionStorage.getItem(`${FOCUS_STORAGE_PREFIX}${scope}`) || undefined)
-      : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
-function writeStoredFocus(scope: string | undefined, projectId: string | undefined): void {
-  if (!scope) return;
-  try {
-    if (typeof sessionStorage === "undefined") return;
-    if (projectId) sessionStorage.setItem(`${FOCUS_STORAGE_PREFIX}${scope}`, projectId);
-    else sessionStorage.removeItem(`${FOCUS_STORAGE_PREFIX}${scope}`);
-  } catch {
-    // Ignore storage quota or private-mode restrictions.
-  }
-}
-
-function resolveFocusedProjectId(
-  snapshot: ProjectIdentitySnapshot | undefined,
-  preferred: string | undefined,
-): string | undefined {
-  const active = snapshot?.activeGoals ?? [];
-  if (active.length === 0) return undefined;
-  if (preferred && active.some((g) => g.id === preferred)) return preferred;
-  return active[0]?.id;
-}
-
 function ensureSessionWatcher(): void {
   if (initializedSessionWatch) return;
   initializedSessionWatch = true;
@@ -106,10 +72,7 @@ function resetForScope(nextScope: string | undefined): void {
   inflight = undefined;
   targets.clear();
   activeScope = nextScope;
-  state = {
-    loaded: false,
-    focusedProjectId: nextScope ? readStoredFocus(nextScope) : undefined,
-  };
+  state = { loaded: false };
   notify();
 }
 
@@ -141,7 +104,7 @@ export async function refreshProjectIdentity(): Promise<ProjectIdentitySnapshot 
     resetForScope(scope);
   }
   if (!isCurrentSuiteEnabled(FEATURE_SUITES.projectsCore)) {
-    state = { loaded: true, snapshot: undefined, focusedProjectId: undefined };
+    state = { loaded: true, snapshot: undefined };
     notify();
     return undefined;
   }
@@ -152,9 +115,7 @@ export async function refreshProjectIdentity(): Promise<ProjectIdentitySnapshot 
   const run = callCapability<ProjectIdentitySnapshot>(PROJECT_CAPABILITIES.identityMe, bindingTargets.length <= 100 ? { bindingTargets } : {})
     .then((snapshot) => {
       if (activeScope !== expectedScope) return undefined;
-      const focusedProjectId = resolveFocusedProjectId(snapshot, state.focusedProjectId ?? readStoredFocus(expectedScope));
-      writeStoredFocus(expectedScope, focusedProjectId);
-      state = { loaded: true, snapshot, focusedProjectId };
+      state = { loaded: true, snapshot };
       ensureLiveSubscription(expectedScope);
       notify();
       return snapshot;
@@ -194,14 +155,6 @@ export function subscribeProjectIdentity(listener: () => void): () => void {
     listeners.delete(listener);
     unsubSession();
   };
-}
-
-export function setFocusedProjectId(projectId: string | undefined): void {
-  const next = resolveFocusedProjectId(state.snapshot, projectId);
-  if (next === state.focusedProjectId) return;
-  writeStoredFocus(activeScope, next);
-  state = { ...state, focusedProjectId: next };
-  notify();
 }
 
 export function goalsForResource(type: string, id: string): ActiveGoalSummary[] {
@@ -252,7 +205,7 @@ export function useProjectIdentity(resource?: { type: string; id: string }) {
     const target = targets.get(key) ?? { type, id, readers: 0 };
     targets.set(key, target);
     if (++target.readers === 1) {
-      // A shell read already in flight has no editor bindings. Wait for it
+      // An identity read already in flight has no editor bindings. Wait for it
       // before requesting the current set of open resources together.
       void Promise.resolve(inflight).then(() => {
         if (scope === activeScope && targets.has(key)) void refreshProjectIdentity();
@@ -271,11 +224,6 @@ export function useProjectIdentity(resource?: { type: string; id: string }) {
         ),
       )
     : [];
-  const focusedGoal =
-    resourceGoals[0]
-    ?? activeGoals.find((g) => g.id === current.focusedProjectId)
-    ?? activeGoals[0];
-
   return {
     loaded: current.loaded,
     snapshot: current.snapshot,
@@ -283,12 +231,9 @@ export function useProjectIdentity(resource?: { type: string; id: string }) {
     initiationPolicyMode: current.snapshot?.initiationPolicyMode ?? "everyone",
     activeGoals,
     resourceGoals,
-    focusedGoal,
-    focusedProjectId: focusedGoal?.id,
     hasActiveProjectIdentity: activeGoals.length > 0,
     hasActiveCollectorIdentity: current.snapshot?.hasActiveCollectorIdentity ?? false,
     hasActiveDeciderIdentity: current.snapshot?.hasActiveDeciderIdentity ?? false,
-    setFocusedProjectId,
     refresh: refreshProjectIdentity,
   };
 }
