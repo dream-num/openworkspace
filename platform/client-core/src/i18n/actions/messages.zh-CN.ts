@@ -1459,6 +1459,7 @@ export default {
   "workspace.capability.office.slide.narrate": "朗读幻灯片",
   "workspace.capability.office.slide.place": "插入幻灯片",
   "workspace.capability.office.slide.proofread": "校对演示文稿",
+  "workspace.capability.office.template.builtin.gallery": "获取内置模板分类和可见性",
   "workspace.capability.office.template.builtin.hidden": "列出已移除的内置模板",
   "workspace.capability.office.template.builtin.visibility": "设置内置模板的可见范围",
   "workspace.capability.office.template.org.cover": "获取模板封面",

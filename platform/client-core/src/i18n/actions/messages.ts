@@ -1459,6 +1459,7 @@ export default {
   "workspace.capability.office.slide.narrate": "Narrate slide",
   "workspace.capability.office.slide.place": "Insert a slide",
   "workspace.capability.office.slide.proofread": "Proofread presentation",
+  "workspace.capability.office.template.builtin.gallery": "Get built-in template categories and visibility",
   "workspace.capability.office.template.builtin.hidden": "List hidden built-in templates",
   "workspace.capability.office.template.builtin.visibility": "Set built-in template visibility",
   "workspace.capability.office.template.org.cover": "Get a template cover",
