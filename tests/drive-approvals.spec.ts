@@ -213,8 +213,11 @@ test("Drive checks access before sending and the inbox cannot approve an unseen 
     const access = owner.getByRole("dialog", { name: "Share with them?" });
     await expect(access).toContainText("Ada Lovelace");
     await captureApproval(owner, "drive-sharing-check-phone", access);
+    await owner.setViewportSize({ width: 1440, height: 900 });
+    await captureApproval(owner, "drive-sharing-check-desktop", access);
+    await owner.setViewportSize({ width: 375, height: 812 });
     await access.getByRole("button", { name: "Cancel" }).click();
-    await expect(dialog.getByLabel("Message for approvers")).toHaveValue("Check the travel total");
+    await expect(dialog.getByLabel("Message for approvers")).toHaveText("Check the travel total");
     await send.click();
     await access.getByRole("button", { name: "Share and send" }).click();
     await expect(owner.getByText("Approval request sent.")).toBeVisible();
@@ -228,6 +231,10 @@ test("Drive checks access before sending and the inbox cannot approve an unseen 
     await reviewer.getByRole("button", { name: "Confirm approval" }).click();
     await expect(reviewer.getByRole("alert")).toContainText("Review the latest details");
     await expect(item).toContainText("Version 2");
+    await captureApproval(reviewer, "drive-conflict-desktop", item);
+    await reviewer.setViewportSize({ width: 390, height: 844 });
+    await captureApproval(reviewer, "drive-conflict-phone", item);
+    await reviewer.setViewportSize({ width: 1440, height: 900 });
     await visit(reviewer, "#/flows/approvals");
     await expect(item).toContainText("Version 2");
     await item.getByRole("button", { name: "Decline", exact: true }).click();
