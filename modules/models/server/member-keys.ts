@@ -163,6 +163,7 @@ export function memberKeys(options: Options) {
     if ("refused" in slot) throw await failed(context);
     const active = AbortSignal.any([caller, slot.signal]);
     let usage;
+    let answer;
     try {
       if (!request) {
         const listed = await provider.listModels(active);
@@ -174,7 +175,7 @@ export function memberKeys(options: Options) {
       active.throwIfAborted();
       if (JSON.stringify(result).includes(key)) throw await failed(context);
       usage = result.usage;
-      return result;
+      answer = result;
     } catch {
       throw await failed(context);
     } finally {
@@ -185,6 +186,10 @@ export function memberKeys(options: Options) {
         operation: "generate", outcome: usage ? "done" : "failed", attempt: 0, ...usage,
       });
     }
+    // Accounting can block on another transaction. Revalidate after it before any text or binding is released.
+    await check();
+    active.throwIfAborted();
+    return answer;
   }
 
   async function chat(context: ExecutionContext, stamp: string): Promise<MemberChat> {
@@ -236,18 +241,20 @@ export function memberKeys(options: Options) {
     }, async ({ credential }, context) => {
       await person(context);
       const { workspace, actor } = context;
+      const ref = reference(workspace, actor.id);
+      const version = await secrets.version?.(ref);
       const previous = await binding(context);
       let replacement = "";
       if (credential) {
         const access = await grant(context);
-        if (!access) throw await denied(context);
+        if (version === undefined || !access) throw await denied(context);
         const result = await request(context, credential, access, previous?.revision, {
           messages: [{ role: "user", content: "Reply with OK." }], maxOutputTokens: 512,
         });
         if (Array.isArray(result) || !result.text.trim() || result.toolCalls.length) throw await failed(context);
         replacement = JSON.stringify({ ...credential, workspace, owner: actor.id, revision: randomUUID(), verifiedAt: Date.now() });
       }
-      await secrets.write(replacement, reference(workspace, actor.id));
+      await secrets.write(replacement, ref, undefined, credential ? version : undefined);
       await options.events?.publish(context, "models.policy.changed", { scope: "person", settings: [policyKeys.memberKeys] }, { subject: "person:" + actor.id });
       return state(context);
     }),

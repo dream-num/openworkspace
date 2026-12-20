@@ -249,9 +249,11 @@ export function createConversationStore(mode: "regular" | "setup" | "identity" |
       const box = action === "reviseSlideText" || action === "bulletSlideText" ? slideTextBox(context) : undefined;
       const title = action === "suggestSlideTitle" ? slideTitle(context) : undefined;
       const shortcut = purpose ? { [purpose.field]: purpose.action } : {};
-      const run = await callCapability<RunView>("copilot.run.start", {
+      const run = personal ? await callCapability<RunView>("copilot.personal.start", {
+        prompt: text, memberTicket: personal.memberTicket, ...(session && { session }),
+      }) : await callCapability<RunView>("copilot.run.start", {
         prompt: text,
-        ...(personal ?? how),
+        ...how,
         ...shortcut,
         ...(summaryRequest && { summarizeAttachment: true }),
         ...(sourceSelection && { sourceSelection }),

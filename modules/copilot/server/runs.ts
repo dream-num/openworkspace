@@ -2,6 +2,7 @@ import { contextRecords, pageBudget, readPage, READ_CONTEXT, skillRecords, type 
 import { recapRequest, repeatedTopic } from "./recap.ts";
 import { resolvePage, pageIntent, pageLookup, searchMeasures, supportedNumber } from "./search-pages.ts";
 import { evidenceLinks, exactResult, lookupSources, requestsExactLink, sourceQuotes } from "./search-evidence.ts";
+import { personalReads, personalResult } from "./personal-context.ts";
 import { piProvider } from "./providers/pi.ts";
 import { type ModelService, compactEvidence, excerpts, materialBudget, textCost } from "@open-workspace/server-core/models";
 import { CONVERSATION_TOOLS, filenamePrefix, filenameQuery, FIND_TOOLS, groupMailPolicy, groupMailPreview, matchingReads, matchingTools, requestedSearches, requiresAdminAudit } from "./tool-discovery.ts";
@@ -327,16 +328,8 @@ function linkedFlows(choice: Choice) {
   };
 }
 
-// Add individual read operations only after checking their response shape. A module prefix
-// would also admit future cross-app searches and tools with side effects.
-const personalReads: Record<string, string[]> = {
-  drive: ["drive.file.list", "drive.file.search", "drive.file.read"],
-  calendar: ["calendar.event.list", "calendar.event.get"],
-  mail: ["mail.mailbox.list", "mail.message.search"],
-  chat: ["chat.message.search", "chat.message.list", "chat.message.get"],
-};
-
 interface Live {
+  checkMember?: () => Promise<void>;
   memberSources?: string[];
   record: StoredRun;
   mailReview?: ReturnType<typeof addressReview>;
@@ -1210,6 +1203,10 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
             }
             return current;
           });
+          if (live.memberSources) {
+            const projected = personalResult(entry.id, result);
+            return { text: clip(JSON.stringify(projected), TOOL_TEXT), isError: false };
+          }
           if (entry.id === "automation.flow.get" && live.binding) live.requiredInputs = requiredFlowInputs(result, live.binding.flow);
           if (entry.id === "automation.flow.run" && result && typeof result === "object" && "run" in result && typeof result.run === "string" && result.run) {
             (live.queuedFlows ??= new Set()).add(call);
@@ -1371,6 +1368,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           return { text: clip(serialized, TOOL_TEXT), isError: false };
         } catch (error) {
           forgetTaskReads(live.record);
+          if (live.memberSources) return { text: sourceUnavailable, isError: true, incompleteSource: true };
           if (error instanceof Proposed) return { text: sources ? sourceUnavailable : error.message, isError: true };
           if (entry.id === "automation.connection.read" || entry.id === "automation.datanode.read") {
             live.incompleteRead = true;
@@ -1722,7 +1720,8 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
 
   /** A best-effort removal event wakes streams. Tool admission also reads the particular turn from shared storage. */
   async function requireKeptRun(live: Live) {
-    if (!live.record.session.startsWith(privateChatPrefix) && !answerSources(live.record)) return;
+    if (!live.checkMember && !live.record.session.startsWith(privateChatPrefix) && !answerSources(live.record)) return;
+    await live.checkMember?.();
     const record = live.record;
     const kept = await repository.run(record.workspace, record.id);
     if (live.removed || !sameTurn(record, kept)) {
@@ -2344,6 +2343,8 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
       });
       if (live.conversation && !sources && !bounded && !meeting) live.mailReview = addressReview(mailHistory);
       if (self) live.self = self;
+      // A tool may have waited for approval on another replica since the last provider call.
+      if (member) live.checkMember = async () => { await options.memberChat!(context, input.memberTicket!); };
       lives.set(runKey(record.workspace, record.id), live);
       emit(live, { type: "run.started", session: sessionId, prompt, ...said, ...(target ? { target } : {}), ...used, ...(storedAttachments ? { attachments: structuredClone(storedAttachments) } : {}) });
       try {
@@ -2728,6 +2729,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
       const { record, live } = await own(run, context, true);
       const waiting = record.state === "waiting" && record.steps.some(step => step.outcome === "waiting" && step.pendingRequest === askId);
       if (!waiting || !options.requests) throw new WorkspaceError("conflict", "That question is no longer waiting for an answer.");
+      if (allow && live?.checkMember) await requireKeptRun(live);
       await options.requests.decide(context, askId, allow ? "approve" : "decline");
       for (const look of waiters.get(askId) ?? []) look();
       return readView(record, live, context);
@@ -2736,6 +2738,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
     async steer(run: string, text: string, context: ExecutionContext, input?: PromptInput) {
       const { record, live } = await own(run, context, true);
       if (!live || live.ended || !live.agent) throw new WorkspaceError("conflict", "This run has ended: write in the conversation to start another.");
+      if (live.checkMember) await requireKeptRun(live);
       if (!text.trim()) throw new WorkspaceError("invalid_input", "Say what Copilot should take into account.");
       const said = spoken(input);
       // What the person says may settle a question of time the run waits on, under the frame it started with (G8).

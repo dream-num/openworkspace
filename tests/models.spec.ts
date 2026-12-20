@@ -294,7 +294,7 @@ test("the organization's policy: a person's own model falls back when no longer 
   await tab(page, "Policies").click();
   await expect(page.getByRole("heading", { name: "Models allowed", level: 2 })).toBeVisible();
   const keys = page.locator(".ad-section").filter({ has: page.getByRole("heading", { name: "Personal API keys" }) });
-  const access = keys.getByLabel("Access", { exact: true });
+  const access = keys.getByRole("combobox", { name: "Access", exact: true });
   await expect(access).toHaveValue("off");
   await access.selectOption("custom");
   await keys.getByLabel("xAI · Grok").check();

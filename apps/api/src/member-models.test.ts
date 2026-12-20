@@ -90,7 +90,7 @@ test("personal model keys stay with one member, one policy revision and one expl
   const input = { ticket, prompt: marker, history: [] };
   await denied("models.key.ask", input, other);
   await denied("models.key.ask", { ...input, attachments: ["office"] });
-  await denied("copilot.run.start", { memberTicket: ticket, prompt: marker });
+  await denied("copilot.personal.start", { memberTicket: ticket, prompt: marker });
   const count = calls;
   const mcp = await app.mcp("tools/call", { name: "models_key_ask", arguments: input }, member);
   assert.match(JSON.stringify(mcp.body), /error/i);
@@ -114,21 +114,30 @@ test("personal model keys stay with one member, one policy revision and one expl
   await ok("organization.group.member.add", { id: group.id, kind: "user", member: "grace", role: "member" });
   const custom = (await ok("models.key.get", {}, member)).active!.ticket;
   const prompt = "Say OK.";
-  await denied("copilot.run.start", { memberTicket: custom, prompt, session: "enterprise-session" });
-  await denied("copilot.run.start", { memberTicket: custom, prompt, attachments: ["office"] });
-  const run = await ok<{ id: string; session: string }>("copilot.run.start", { memberTicket: custom, prompt }, member);
+  await denied("copilot.personal.start", { memberTicket: custom, prompt, session: "enterprise-session" });
+  await denied("copilot.personal.start", { memberTicket: custom, prompt, attachments: ["office"] });
+  const run = await ok<{ id: string; session: string }>("copilot.personal.start", { memberTicket: custom, prompt }, member);
   await t.waitFor(async () => (await ok<{ run: { state: string } }>("copilot.run.read", { id: run.id }, member)).run.state === "done", { timeout: 10_000 });
   await denied("copilot.run.start", { session: run.session, prompt });
   const tools = requests.at(-1)?.tools?.map(tool => tool.function.name) ?? [];
   assert.ok(tools.includes("drive_file_search"));
   assert.ok(tools.every(name => /^drive_file_(list|search|read)$/.test(name)));
   await ok("organization.group.member.remove", { id: group.id, kind: "user", member: "grace" });
-  await denied("copilot.run.start", { memberTicket: custom, prompt });
+  await denied("copilot.personal.start", { memberTicket: custom, prompt });
   await allow(["full", "everyone", "provider:grok"]);
-  await denied("copilot.run.start", { memberTicket: custom, prompt });
+  await denied("copilot.personal.start", { memberTicket: custom, prompt });
   await ok("admin.setting.change", { key: "models.policy.privateData", value: ["documents"], expectedVersion: 0 });
   assert.equal((await ok("models.key.get", {}, member)).mode, "off");
   await allow(policy);
+  // Two verifications of the same revision must not resurrect a concurrently removed key.
+  held = async () => {
+    held = undefined;
+    await ok("models.key.set", { credential: null }, member);
+  };
+  const stale = await app.capability("models.key.set", { credential }, member);
+  assert.notEqual(stale.status, 200);
+  assert.equal((await ok("models.key.get", {}, member)).saved, false);
+  await ok("models.key.set", { credential }, member);
   const next = (await ok("models.key.get", {}, member)).active!.ticket;
   held = async () => allow([]);
   const late = await app.capability("models.key.ask", { ...input, ticket: next }, member);
