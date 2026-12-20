@@ -531,17 +531,18 @@ export function documentReviews(options: ReviewOptions) {
         const file = await fileOf(context, id);
         return { ...await needEngine().read(caller, { worktree: open.id, unit: id }), kind: file.kind };
       },
-      async submit(caller, id, mutations, baseRevision, change) {
+      async submit(caller, id, mutations, baseRevision, change, checkpoint) {
         const context = caller.context;
-        if (!context) return main.submit(caller, id, mutations, baseRevision, change);
+        if (!context) return main.submit(caller, id, mutations, baseRevision, change, checkpoint);
         const held = await holds(context, id);
-        const from = reads.get(context)?.get(id);
+        const from = checkpoint?.target !== undefined ? checkpoint.target : reads.get(context)?.get(id);
         // null denotes a direct read. An empty string denotes main read as the base of a new draft.
         // Never apply mutations prepared in one scope to another, even at identical revision numbers.
         const again = () => new WorkspaceError("conflict", "The document or its review policy changed. Read it again before editing.", { retryable: true });
         if (from !== undefined && (from !== null) !== held) throw again();
         if (!held) {
           checkDocumentScope(context, id);
+          await checkpoint?.prepare?.(null, baseRevision);
           const revision = await main.submit(caller, id, mutations, baseRevision, change);
           if (mutations.length) recordDocumentSave(context, { file: id, revision });
           return revision;
@@ -555,6 +556,7 @@ export function documentReviews(options: ReviewOptions) {
         checkDocumentScope(context, id, open?.id ?? "");
         if (from !== undefined && from !== (open?.id ?? "")) throw again();
         if (open) {
+          await checkpoint?.prepare?.(open.id, baseRevision);
           const rev = await drafts.submit(caller, { worktree: open.id, unit: id }, mutations, baseRevision, change);
           recordDocumentSave(context, { file: id, revision: rev, worktree: open.id });
           await syncPendingChangeForWorktree(context, open, file);
@@ -564,6 +566,8 @@ export function documentReviews(options: ReviewOptions) {
         const at = { worktree: made.id, unit: id };
         // The change was made on the revision the call read. A main document that moved since is another content.
         if (created.baseRevision !== baseRevision) throw again();
+        // A newly created draft has its own revision sequence, independent of main.
+        await checkpoint?.prepare?.(made.id, created.revision);
         const rev = await drafts.submit(caller, at, mutations, created.revision, change);
         recordDocumentSave(context, { file: id, revision: rev, worktree: made.id });
         await syncPendingChangeForWorktree(context, made, file);

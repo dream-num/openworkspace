@@ -70,6 +70,13 @@ interface FileUnit { file: true; workspace: string; kind: string }
 export const isFileUnit = (metadata: Record<string, unknown> | undefined): metadata is Record<string, unknown> & FileUnit =>
   metadata?.file === true && typeof metadata.workspace === "string";
 
+/** Queued mutations are replayable only against the exact SDK unit they were prepared for. */
+export interface SubmissionCheckpoint {
+  /** null is the published file. A draft must be identified even if its revision matches the file's. */
+  target?: string | null;
+  prepare?(worktree: string | null, revision: number): Promise<void>;
+}
+
 /** What other modules do with the documents through collaboration. */
 export interface Collaboration {
   /**
@@ -88,7 +95,7 @@ export interface Collaboration {
    * A change a program made, as the mutations it ran: submitted as one changeset by the caller, as any participant's
    * change is. The service transforms it over what others confirmed since `baseRevision`. Answers the new revision.
    */
-  submit(caller: Caller, id: string, mutations: IMutationInfo[], baseRevision: number, change?: ToolChange | { submissionId: string }): Promise<number>;
+  submit(caller: Caller, id: string, mutations: IMutationInfo[], baseRevision: number, change?: ToolChange | { submissionId: string }, checkpoint?: SubmissionCheckpoint): Promise<number>;
   /** A prepared private checklist mutation must pass its source, destination and exact revision at the final database write. */
   submitChecklist?(caller: Caller, id: string, mutations: IMutationInfo[], baseRevision: number, rows: string[][],
     guard: (write: () => Promise<void>) => Promise<boolean>): Promise<number>;
@@ -1060,8 +1067,10 @@ export function setUpCollaboration(options: CollaborationOptions) {
         kind: file.kind,
       };
     },
-    async submit(caller, id, mutations, baseRevision, change) {
+    async submit(caller, id, mutations, baseRevision, change, checkpoint) {
       if (!mutations.length) return baseRevision;
+      if (checkpoint?.target != null) throw new WorkspaceError("conflict", "The saved draft is no longer available.");
+      await checkpoint?.prepare?.(null, baseRevision);
       if ((await fileFor(caller, id)).protected) await protectedFor(caller, id, "collaborate");
       const { type } = await collaboration.open(caller, id);
       const stable = change && "submissionId" in change ? change.submissionId : undefined;
