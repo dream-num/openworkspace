@@ -545,7 +545,7 @@ export function Conversation({ wide = false, tools, setupStore, privateThread }:
   const setupNeeded = available?.state === "not_enabled" || available?.state === "not_configured";
   const prompt = usePromptDraft(edited);
   const { text: draft, tokens, field } = prompt;
-  const [menu, setMenu] = useState<{ view: "root" | "connection"; displayed: RunSourceSelection[] } | { view: "manage" }>();
+  const [menu, setMenu] = useState<{ view: "root" | "connection"; limited: boolean } | { view: "manage" }>();
   const plusOpen = menu?.view === "root" || menu?.view === "connection";
   const Manager = menu?.view === "manage" ? appById("connections")?.connectionManager : undefined;
   const identity = sessionScope(who);
@@ -564,9 +564,8 @@ export function Conversation({ wide = false, tools, setupStore, privateThread }:
   const { setSelected } = turnSources;
   const limited = turnSources.selected.length > 0 || projects.length > 0;
   const selection = [...turnSources.selected, ...projects];
-  // Only freeze layout while picking. The draft, menu and send action always use the live selection.
-  const displayed = plusOpen ? menu.displayed : turnSources.selected;
-  const showLimited = displayed.length > 0 || projects.length > 0;
+  // Keep suggestions and the footer in place while the checks and chips update together.
+  const showLimited = plusOpen ? menu.limited : limited;
   const page = useActiveContext(!setupStore && !privateThread && !showLimited);
   // Only offer actions that can use this conversation's source. A pin can outlive the page it came from.
   const active = conversation.binding && page.resolved && !matchesPage(conversation.binding, page.resolved)
@@ -696,7 +695,7 @@ export function Conversation({ wide = false, tools, setupStore, privateThread }:
     setDictated(saved.dictated);
     const selected = saved.selected.filter(s => s.kind !== "project");
     setSelected(selected);
-    setMenu({ view: "connection", displayed: selected });
+    setMenu({ view: "connection", limited: selected.length > 0 });
   }, [scope, setSelected, store]);
   const beforeAuthorize = () => {
     if (!scope) throw new Error(t("copilot.source.saveFailed"));
@@ -715,7 +714,7 @@ export function Conversation({ wide = false, tools, setupStore, privateThread }:
   const plusRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!plusOpen) return;
-    // Let the pointer land before the chips resize the composer under the field or Send.
+    // Let the click land before the chips can wrap and move the field or Send.
     const closeOutside = (event: Event) => {
       if (!plusRef.current?.contains(event.target as Node)) setMenu(undefined);
     };
@@ -1409,7 +1408,7 @@ export function Conversation({ wide = false, tools, setupStore, privateThread }:
     {offerSources && Manager && <Suspense fallback={<LoadingBar placement="dialog"/>}>
       <Manager returnTo={location.pathname + location.search + (privateThread ? location.hash : "#/copilot")}
         beforeAuthorize={beforeAuthorize} onChanged={turnSources.refresh}
-        onClose={() => { turnSources.refresh(); setMenu({ view: "connection", displayed: turnSources.selected }); }}/>
+        onClose={() => { turnSources.refresh(); setMenu({ view: "connection", limited }); }}/>
     </Suspense>}
     {offerSources && turnSources.catalog && !turnSources.ready && <p role="status" className="cp-source-status">{t("copilot.source.reselect")}</p>}
     {/* The workspace's one picker (OD3): files Copilot may read, not protected ones, up to the turn's limit. */}
@@ -1462,7 +1461,7 @@ export function Conversation({ wide = false, tools, setupStore, privateThread }:
           <ul>{files.map(({ ref, name }) => <li key={ref.id}>{name?.trim() || t("copilot.attachments.file")}</li>)}</ul>
         </details>}
         {showTarget && !files && <ContextChip {...active}/>}
-        {offerSources && <SelectedSources sources={turnSources} selected={displayed} disabled={submitting}/>}
+        {offerSources && <SelectedSources sources={turnSources} disabled={submitting}/>}
         <PendingAttachmentTray items={attachments} onRemove={removeAttachment} disabled={submitting}/>
         <PromptField draft={prompt} label={promptLabel} disabled={unavailable || (limited && submitting)}
           controls={mention.options.length || mention.status || mention.loading ? mention.id : undefined} selected={mention.options.length ? `${mention.id}-${mention.active}` : undefined}
@@ -1477,7 +1476,7 @@ export function Conversation({ wide = false, tools, setupStore, privateThread }:
               title={t("copilot.composer.add")}
               aria-haspopup="menu"
               aria-expanded={plusOpen}
-              onClick={() => setMenu(plusOpen ? undefined : { view: "root", displayed: turnSources.selected })}
+              onClick={() => setMenu(plusOpen ? undefined : { view: "root", limited })}
             >
               <Plus size={24} aria-hidden/>
             </button>

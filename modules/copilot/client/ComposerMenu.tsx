@@ -73,7 +73,7 @@ export function ComposerMenu(props: Props) {
   }, [kind, searching]);
   useLayoutEffect(() => {
     if (list.current) list.current.scrollTop = 0;
-  }, [kind, filter, projects.key]);
+  }, [kind, filter, kind === "project" ? projects.key : undefined]);
 
   function keys(event: KeyboardEvent<HTMLDivElement>) {
     if (event.nativeEvent.isComposing) return;

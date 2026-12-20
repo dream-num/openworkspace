@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from "react";
 import { useT } from "@open-workspace/client-core/i18n";
 import { PassageLinks } from "@open-workspace/client-core/knowledge";
 import { ProductIcon } from "@open-workspace/client-core/shell";
@@ -14,11 +15,18 @@ export function SourceIcon({ option, size = 20 }: { option?: SourceOption; size?
   return <Icon size={size}/>;
 }
 
-export function SelectedSources({ sources, selected, disabled }: { sources: Sources; selected: Sources["selected"]; disabled: boolean }) {
+export function SelectedSources({ sources, disabled }: { sources: Sources; disabled: boolean }) {
   const t = useT();
-  if (!selected.length) return null;
-  return <div className="cp-selected-sources" role="group" aria-label={t("copilot.source.selected")}>
-    {selected.map(selection => {
+  const strip = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const row = strip.current;
+    if (row && row.scrollWidth > row.clientWidth) {
+      row.scrollLeft = row.matches(":dir(rtl)") ? -row.scrollWidth : row.scrollWidth;
+    }
+  }, [sources.selected.length]);
+  if (!sources.selected.length) return null;
+  return <div ref={strip} className="cp-selected-sources" role="group" aria-label={t("copilot.source.selected")}>
+    {sources.selected.map(selection => {
       const key = sourceKey(selection), option = sources.current(selection);
       const name = option ? sourceName(option) : t(sources.catalog ? "copilot.source.unavailable" : "copilot.loading");
       return <button type="button" className="cp-selected-source" key={key} disabled={disabled}
