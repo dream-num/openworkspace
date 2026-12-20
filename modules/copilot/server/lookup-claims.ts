@@ -216,7 +216,8 @@ export function historicalDifference(answer: string, previous: string, records: 
 }
 
 /** Compare the actual answer to successful results, never to model-proposed queries or tool errors. */
-export function supportedClaims(answer: string, prompt: string, records: string[], external: boolean, tables: ReturnType<typeof tableFacts>[] = [], computed?: number, computedColumn?: string) {
+export function supportedClaims(answer: string, prompt: string, records: string[], external: boolean, tables: ReturnType<typeof tableFacts>[] = [], proof: { result?: number; column?: string; supplied?: number[]; duration?: number } = {}) {
+  const { result: computed, column: computedColumn } = proof;
   // A provider may serialize an attempted call as text. It is neither a tool decision
   // nor a user-facing answer. Never execute it or publish it, even after a successful read.
   if (/<\/?(?:tool_call|function_call)\b/i.test(answer) ||
@@ -258,7 +259,10 @@ export function supportedClaims(answer: string, prompt: string, records: string[
   const inputs = new Set(observed);
   const reported = amounts(text);
   const derived = new Set(tables.flatMap(table => [...table.derived]));
-  if (computed !== undefined && Number.isFinite(computed)) derived.add(computed);
+  if (computed !== undefined && Number.isFinite(computed)) {
+    derived.add(computed);
+    for (const value of proof.supplied ?? []) derived.add(value);
+  }
   // Bind a percentage to its numerator and denominator. An observed
   // denominator is not itself an alternative answer to a count.
   const shares = tables.flatMap(table => table.shares ?? []);
@@ -320,10 +324,11 @@ export function supportedClaims(answer: string, prompt: string, records: string[
     clocks.add(Number(m[1]) * 60 + Number(m[2]));
     if (clocks.size > 2) break;
   }
-  if (offsets.size > 1 && /\d\s*(?:minutes?\b|\u5206\u949f)/iu.test(text.replaceAll("*", ""))) return false;
+  const timed = text.replaceAll("*", "").replace(/(-?\d+(?:\.\d+)?)\s*(?:minutes?\b|\u5206\u949f)/giu, (full, n) => Number(n) === proof.duration ? "" : full);
+  if (offsets.size > 1 && /\d\s*(?:minutes?\b|\u5206\u949f)/iu.test(timed)) return false;
   if (clocks.size === 2 && offsets.size === 1) {
     const interval = Math.max(...clocks) - Math.min(...clocks);
-    for (const m of text.replaceAll("*", "").matchAll(/(\d+)\s*(?:minutes?\b|\u5206\u949f)/giu)) {
+    for (const m of timed.matchAll(/(\d+)\s*(?:minutes?\b|\u5206\u949f)/giu)) {
       if (interval !== Number(m[1]) && !source.includes(m[0])) return false;
     }
     if (/\bminutes?\b|\u5206\u949f/iu.test(prompt + " " + text)) derived.add(interval);
@@ -360,11 +365,12 @@ export function reviewCalculation(draft: string, bodies: string[], prompt: strin
   for (const [source, body] of [prompt, ...unique].entries()) {
     // Neither transport metadata nor clocks, dates, IDs or hyperlinks are measures.
     const plain = normalizeNumbers(body.replace(/\d{4}-\d{2}-\d{2}|\d{1,2}:\d{2}(?::\d{2})?|\d{4}\s*\u5e74\s*\d{1,2}\s*\u6708\s*\d{1,2}\s*\u65e5/g, " "));
+    const currencyCode = plain.match(/\bcurrency\s*:?\s*([a-z]{3})\b/iu)?.[1];
     for (const match of plain.matchAll(/(?<![\w.])[-\u2212]?\d+(?:\.\d+)?(?!\w)/gu)) {
       const offset = match.index;
       const prefix = plain.slice(Math.max(0, offset - 8), offset);
       const suffix = plain.slice(offset + match[0].length, offset + match[0].length + 16).trim();
-      const unit = measureUnit(prefix, suffix);
+      const unit = measureUnit(prefix, suffix) ?? measureUnit(currencyCode ?? "", "");
       observed.push({ source, value: Number(match[0].replace("\u2212", "-")), unit });
       if (observed.length > 64) return;
     }

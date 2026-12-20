@@ -289,7 +289,8 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
         Object.entries(repeat.input).every(([key, value]) => JSON.stringify(value) === JSON.stringify(input[key]))) repeated = true;
   }
   let review: ReturnType<typeof reviewCalculation>;
-  let calculation: { text: string; result: number; column?: string } | undefined;
+  let calculation: { text: string; result: number; column?: string; supplied?: number[] } | undefined;
+  const durations: (number | undefined)[] = [];
   const plan: ToolDefinition = {
     name: "search_workspace_sources",
     description: (requested.size ? "Requested sources: " + [...requested].join(", ") + ". " : "") +
@@ -535,6 +536,15 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
             }
           }
         }
+        if (source === "calendar") {
+          for (const event of rows) {
+            // Calendar adapters render the same instant in multiple zones.
+            // Verify elapsed time from absolute endpoints, never their clock labels.
+            const instant = (s: unknown) => typeof s === "string" && /^\d{4}-\d\d-\d\dT.*Z$/.test(s) ? Date.parse(s) : NaN;
+            const minutes = record(event) ? (instant(event.end) - instant(event.start)) / 60000 : NaN;
+            durations.push(record(event) && minutes >= 0 && minutes === event.durationMinutes ? minutes : undefined);
+          }
+        }
         facts.collect(name, rows);
         hits.add(source);
         evidence.push(JSON.stringify(rows, null, 1));
@@ -705,7 +715,9 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
       if (review && calculation?.text !== answer) return false;
       const compare = previous && intent.refresh && /compare|difference|change|\u6bd4|\u53d8\u52a8|\u53d8\u5316|\u5dee/iu.test(prompt);
       const result = calculation?.result ?? (compare ? historicalDifference(answer, previous, evidence) : undefined);
-      return complete() && supportedClaims(answer, prompt, compare ? [...evidence, previous] : evidence, intent.publicSources, tables, result, calculation?.column);
+      return complete() && supportedClaims(answer, prompt, compare ? [...evidence, previous] : evidence, intent.publicSources, tables, {
+        result, column: calculation?.column, supplied: calculation?.supplied, duration: durations.length === 1 ? durations[0] : undefined,
+      });
     },
   };
 }

@@ -110,37 +110,51 @@ export function scalarPlan(observed: Measurement[]) {
   if (observed.length < 2 || observed.length > 64 || !observed.some(x => x.source > 0)) return;
   const ids = observed.map((_, i) => "v" + (i + 1));
   const catalog = observed.map(({ source, value }, i) => ids[i] + "=" + value + " (record " + source + ")");
-  const operands = { type: "array", maxItems: observed.length, items: { type: "number" } };
   return {
-    instruction: "Compute the requested quantity as sum(add) minus sum(subtract). Classify by the effect on the final answer: an increase in a cost or obligation reduces the remaining balance. Copy numeric values from this catalog, ignoring unrelated figures. Each input can be used once. Record 0 is the person's question. " + catalog.join(", "),
-    schema: {
-      add: { ...operands, description: "Starting values and increases, as numbers." },
-      subtract: { ...operands, description: "Amounts to deduct, empty for a total." },
-    },
+    instruction: "Write a single addition or subtraction expression for the requested quantity, using literal numeric inputs from the catalog. No equals sign, result, units or intermediate values. Each observation can be used once. Record 0 is the person's question. Do not cite the catalog indices in the answer. " + catalog.join(", "),
+    schema: { expression: { type: "string", maxLength: 1600, description: "Observed decimal numbers separated by + or -." } },
     evaluate(plan: Row) {
-      if (!exact(plan, ["add", "subtract", "answer"]) || typeof plan.answer !== "string" ||
-          !Array.isArray(plan.add) || !Array.isArray(plan.subtract) || !plan.add.length ||
-          plan.add.length + plan.subtract.length > observed.length) return;
+      if (!exact(plan, ["expression", "answer"]) || typeof plan.answer !== "string" ||
+          typeof plan.expression !== "string" || plan.expression.length > 1600) return;
       const entries: Measurement[] = [];
       const unused = observed.slice();
-      for (const [sign, group] of [[1, plan.add], [-1, plan.subtract]] as const) {
-        for (const value of group) {
-          // A literal is a reference only when its provenance is unambiguous.
-          // Never choose between an estimate and a measured value, or two units.
-          const index = unused.findIndex(term => term.value === value);
-          if (index < 0) return;
-          const term = unused[index];
-          if (unused.some(other => other.value === value && (other.source !== term.source || other.unit !== term.unit))) return;
-          unused.splice(index, 1);
-          entries.push({ ...term, value: sign * term.value });
+      const supplied: number[] = [];
+      // A flat ledger has no functions, precedence rules or executable syntax.
+      const expression = plan.expression.trim().replaceAll("\u2212", "-");
+      const number = /-?(?:0|[1-9]\d*)(?:\.\d+)?/y;
+      const operation = /\s*([+-])\s*/y;
+      let position = 0;
+      while (position < expression.length) {
+        let sign = 1;
+        if (position) {
+          operation.lastIndex = position;
+          const next = operation.exec(expression);
+          if (!next) return;
+          sign = next[1] === "-" ? -1 : 1;
+          position = operation.lastIndex;
         }
+        number.lastIndex = position;
+        const token = number.exec(expression)?.[0];
+        if (!token || String(Number(token)) !== token.replace(/(\.\d*?[1-9])0+$|\.0+$/, "$1")) return;
+        position = number.lastIndex;
+        // A literal is a reference only when its provenance is unambiguous.
+        const value = Number(token);
+        const index = unused.findIndex(term => term.value === value);
+        if (index < 0) return;
+        const term = unused[index];
+        if (unused.some(other => other.value === value && (other.source !== term.source || other.unit !== term.unit))) return;
+        unused.splice(index, 1);
+        if (!term.source) supplied.push(value);
+        entries.push({ ...term, value: sign * value });
       }
       if (entries.length < 2 || !entries.some(e => e.source !== 0)) return;
       const [left, right] = plan.answer.replaceAll("*", "").split("[[result]]");
       const unit = measureUnit(left, right);
       const units = new Set(entries.map(e => e.unit).filter(Boolean));
       if (units.size > 1 || unit && !units.has(unit)) return;
-      return sum(entries.map(x => x.value));
+      const result = sum(entries.map(x => x.value));
+      if (result === undefined) return;
+      return { result, supplied };
     },
   };
 }
@@ -158,10 +172,11 @@ export function calculationReview(plan: ReturnType<typeof tablePlan> | ReturnTyp
       if (!object(data) || typeof data.answer !== "string" || data.answer.length > 4000 ||
           data.answer.split("[[result]]").length !== 2 ||
           /(?:\w|[.+%\u2212-]\s*)\[\[result\]\]|\[\[result\]\](?:[\w%]|\.\d|,\d|\s*[\u4e07\u4ebf])/u.test(data.answer.replaceAll("*", ""))) return;
-      const result = plan.evaluate(data);
+      const value = plan.evaluate(data);
+      const { result, supplied } = typeof value === "number" ? { result: value, supplied: [] } : value ?? {};
       if (result === undefined || !Number.isFinite(result) || expected && !expected.includes(result)) return;
       const column = typeof data.column === "string" && data.operation !== "count" ? data.column : undefined;
-      return { text: data.answer.replace("[[result]]", String(result)).trim(), result, column };
+      return { text: data.answer.replace("[[result]]", String(result)).trim(), result, column, supplied };
     },
   };
 }
