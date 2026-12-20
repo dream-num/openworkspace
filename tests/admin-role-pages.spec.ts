@@ -202,6 +202,9 @@ test("a member given the Super administrator role works in the whole console, in
     for (const { id, name, description } of labels) {
       expect(name, id ?? "").toMatch(/[\u4e00-\u9fff]/);
       expect(description, id ?? "").toMatch(/[\u4e00-\u9fff]/);
+      // These IDs stayed the same when the project policies changed scope.
+      if (id === "authorization.decisionRights.manage") expect(name).toBe("项目创建策略");
+      if (id === "admin.projects.manage") expect(name).toBe("项目配置");
     }
     const search = dialog.getByRole("searchbox", { name: "筛选权限" });
     for (const query of ["访问权限说明", "admin.access.read", "Access explanations"]) {
