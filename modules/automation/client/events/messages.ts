@@ -33,6 +33,8 @@ export default {
   "flows.event.admin.startpage.policy.changed": "Start page policy changed",
   "flows.event.admin.storage.limit.changed": "Storage limit changed",
   "flows.event.admin.storage.threshold.reached": "Storage threshold reached",
+  "flows.event.approvals.category.changed": "Approval category changed",
+  "flows.event.approvals.report.changed": "Approval report changed",
   "flows.event.approvals.request.assigned": "Approval request assigned",
   "flows.event.approvals.request.completed": "Approval request completed",
   "flows.event.approvals.request.created": "Approval request created",

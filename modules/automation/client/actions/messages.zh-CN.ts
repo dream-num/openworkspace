@@ -20,6 +20,7 @@ export default {
   "flows.actionDescription.admin.interface.get": "查看组织为当前账号提供的界面方案。",
   "flows.actionDescription.admin.me": "查看本人当前具有的管理权限和可管理范围。",
   "flows.actionDescription.approvals.approver.add": "在当前步骤加签，或紧接着插入新的审批步骤。",
+  "flows.actionDescription.approvals.category.list": "列出审批业务分类、分类合并关系、可筛选的部门及本人拥有的管理权限。",
   "flows.actionDescription.approvals.hub.list": "汇总本人在各应用参与的审批，方便集中处理。",
   "flows.actionDescription.approvals.request.comment": "在指定申请的讨论区添加一条评论。",
   "flows.actionDescription.approvals.request.create": "按已发布模板提交填写好的表单并启动审批。",
