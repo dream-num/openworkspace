@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
+import { displayFormats } from "@open-workspace/client-core/localization";
 import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import { formatWhen } from "@open-workspace/client-core/model";
 import { UserText } from "@open-workspace/client-core/text";
@@ -114,9 +115,9 @@ export function ScheduledActions() {
     return () => { active = false; };
   }, [creating, cron, timeZone, dstSkipped, dstRepeated]);
 
-  const upcoming = useMemo(() => preview && new Intl.DateTimeFormat(locale, {
-    timeZone: preview.timeZone, month: "short", day: "numeric", weekday: "short", hour: "numeric", minute: "2-digit",
-  }), [preview, locale]);
+  const upcoming = (local: string) => displayFormats()?.localDateTime(local, {
+    month: "short", day: "numeric", weekday: "short", hour: "numeric", minute: "2-digit",
+  }) ?? local;
   const ready = data?.availability.state === "ready";
   const atLimit = Boolean(data && data.activeCount >= data.limit);
 
@@ -254,10 +255,10 @@ export function ScheduledActions() {
           </label>)}
         </div>
       </fieldset>
-      {preview && upcoming && preview.occurrences.length > 0 && <div className="ag-scheduled-preview">
+      {preview && preview.occurrences.length > 0 && <div className="ag-scheduled-preview">
         <strong>{t("copilot.scheduled.preview")}</strong> ({preview.timeZone})
         <ul>{preview.occurrences.slice(0, 3).map(item => <li key={item.occurrence}>
-          {item.at ? upcoming.format(Date.parse(item.at)) : t("copilot.scheduled.skipped", { time: item.occurrence })}
+          {item.at ? upcoming(item.shownAs ?? item.occurrence) : t("copilot.scheduled.skipped", { time: upcoming(item.occurrence) })}
         </li>)}</ul>
       </div>}
       {previewError && <p className="cp-error" role="alert">{previewError}</p>}
@@ -266,7 +267,7 @@ export function ScheduledActions() {
           setCreating(false);
           requestAnimationFrame(() => createButton.current?.focus());
         }}>{t("copilot.scheduled.cancel")}</Button>
-        <Button type="submit" variant="filled" {...actions.button("create", !name.trim() || !prompt.trim() || !cron.trim() || atLimit || !!previewError, t("copilot.scheduled.saving"))}>
+        <Button type="submit" variant="filled" {...actions.button("create", !name.trim() || !prompt.trim() || !cron.trim() || atLimit, t("copilot.scheduled.saving"))}>
           {t("copilot.scheduled.create")}
         </Button>
       </div>

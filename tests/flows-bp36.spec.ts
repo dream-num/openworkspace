@@ -181,6 +181,8 @@ test.describe("BP36 Flows parity", () => {
     await form.getByLabel("Skipped hour (DST)").selectOption("shiftForward");
     await form.getByLabel("Drive files").check();
     await expect(form.getByText("Upcoming runs")).toBeVisible();
+    await expect(form.locator(".ag-scheduled-preview")).toContainText("America/New_York");
+    await expect(form.getByRole("listitem").first()).toContainText("8:45");
     await form.getByRole("button", { name: "Schedule action" }).click();
 
     // 3. Scheduled action appears active with quota 1 of 10, cron + zone + next run time.
