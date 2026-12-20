@@ -63,6 +63,10 @@ Nothing. Brand guidelines and template contents are the organization's own choic
 
 ## Manage built-in entries
 
+- In Template categories, choose the editor and audience and expand Built-in templates. Select the starters to assign. Clear a selection to return it to its inherited category. Empty categories stay editable here and disappear from member galleries.
+- Use `starterIds` in category creation and updates. An update replaces the selection only when supplied. Use an empty list to clear it. A starter can belong to one category per audience. A department assignment takes priority over organization and deployment assignments. The `form` editor accepts built-in assignments only.
+- Use `capability:office.template.builtin.gallery` with the editor kind to see assigned categories and removals as the current member.
+
 - Use `capability:office.template.builtin.hidden` with `managedOnly` to see removals for the audiences this administrator manages.
 - Call `capability:office.template.builtin.visibility` with the catalog id, kind, scope and hidden flag. Include the department id only for a department. A removal affects the product gallery for this audience. Other removals remain in force and existing files are unchanged.
 

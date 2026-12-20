@@ -118,6 +118,8 @@ The [template library](../../docs/design/template-library.md) offers 20 workbook
 
 Each new template has a single English edition across all workspace languages. The 140 WebP covers in `client/covers` show the corresponding templates with original sample content. The 56 WebP illustrations and photographs in `client/starter-photos` were generated with OpenAI image generation for distribution with this project. At creation time the [image helper](client/starter-photos.ts) decodes the requested local images and fits them to the template. Created documents own their pictures. No publisher asset, remote image service or new font file is required.
 
+Office, Sites and Forms use the same [built-in category and visibility rules](../../docs/design/template-library.md#implemented-collection). The editor and the product home derive filters from visible templates.
+
 In Admin, open Apps › Files & documents › Template library to manage shared entries and their categories. The adjacent Document branding page controls defaults for new files. See [the administrator runbook](skills/admin-document-management/SKILL.md) for the type, scope and version rules and [the converter](client/template-import.ts) for accepted file extensions.
 
 ## Native editor language packs
