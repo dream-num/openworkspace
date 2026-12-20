@@ -137,7 +137,7 @@ export const notifications: ServerModule = {
       },
     ],
   },
-  async start({ config, app, isOn, modules = [] }, services) {
+  async start({ config, app, isOn, now, modules = [] }, services) {
     const configuration = services.get(CONFIGURATION);
     const events = services.find(EVENTS);
     const requests = services.find(REQUESTS);
@@ -146,6 +146,7 @@ export const notifications: ServerModule = {
     const providers = [createApns(), createFcm(), createHuawei(), createHonor(), createXiaomi(), createOppo(), createVivo()];
     const protectedTargets = modules.flatMap(manifest => manifest.notificationResources ?? []);
     const service = createNotifications({
+      now,
       requiresRead: (app, type) => protectedTargets.some(target => target.app === app && target.type === type),
       authorization: () => services.find(AUTHORIZATION),
       repository: services.get(NOTIFICATIONS_REPOSITORY), tasks: services.get(TASKS), renderer, configuration, providers, events,
@@ -164,6 +165,7 @@ export const notifications: ServerModule = {
     service.source(NOTICE_APP);
     let cachedActionSigningKey: Buffer | undefined;
     const attention = createAttentionEngine({
+      now,
       repository: services.get(NOTIFICATIONS_REPOSITORY),
       configuration,
       tasks: services.get(TASKS),
