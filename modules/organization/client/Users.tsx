@@ -600,7 +600,7 @@ function AssignManagerDialog({ member, members, onClose, onDone }: { member: Mem
     }).then(onDone)}>
     <label className="og-field">
       {t("organization.departments.manager")}
-      <SelectControl value={managerId} onChange={(event) => setManagerId(event.target.value)} autoFocus>
+      <SelectControl value={managerId} onChange={(event) => setManagerId(event.target.value)}>
         <option value="">{t("organization.departments.noManager")}</option>
         {candidates.map((candidate) => (
           <option key={candidate.userId} value={candidate.userId}>
@@ -660,7 +660,7 @@ function Invite({
     }}>
     <p>{leadText}</p>
     <label className="og-field">{t("organization.email")}
-      <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoFocus required/></label>
+      <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required/></label>
     <label className="og-field">{t("organization.role")}
       <SelectControl value={role} onChange={(event) => {
         const nextRole = event.target.value as WorkspaceRole;
@@ -706,7 +706,7 @@ function Reading({ member, self, onClose, onDone }: { member: Member; self: bool
     onSubmit={() => capability(peopleCapabilities.update.id, { ...(self ? {} : { userId: member.userId }), reading: value.trim() }).then(onDone)}>
     <p>{t("organization.users.readingLead")}</p>
     <label className="og-field">{t("organization.users.reading")}
-      <input value={value} maxLength={200} onChange={(event) => setValue(event.target.value)} autoFocus/></label>
+      <input value={value} maxLength={200} onChange={(event) => setValue(event.target.value)}/></label>
   </FormDialog>;
 }
 

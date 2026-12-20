@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { call, closeAccounts, prepareAccounts, sessionUserId, visit, workTogetherInNewOrganization } from "./support/accounts";
+import { call, closeAccounts, prepareAccounts, sessionUserId, setAccountLanguage, visit, workTogetherInNewOrganization } from "./support/accounts";
 
 test("a library type can publish an upload that a member finds, previews and copies", async ({ browser }) => {
   test.slow();
@@ -174,6 +174,15 @@ test("a delegated template manager can open the library but cannot enter documen
     await expect(manager.getByRole("link", { name: "Document branding" })).toHaveCount(0);
     await visit(manager, "#/admin/p/office.document-branding");
     await expect(manager.getByRole("alert")).toHaveText("You do not have permission to open this Admin page.");
+    for (const [locale, label, category] of [["en-US", "Add templates", "General"], ["zh-CN", "添加模板", "通用"]]) {
+      await setAccountLanguage(manager, locale);
+      await visit(manager, "#/admin/p/office.document-management");
+      const add = manager.getByRole("button", { name: label });
+      await add.press("Enter");
+      await expect(manager.getByRole("dialog").getByRole("textbox", { name: /^(Category|分类)$/ })).toHaveValue(category);
+      await manager.keyboard.press("Escape");
+      await expect(add).toBeFocused();
+    }
   } finally {
     await closeAccounts(pages);
   }

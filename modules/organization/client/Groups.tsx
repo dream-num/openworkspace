@@ -134,7 +134,7 @@ function GroupDialog({ group, onClose, onSaved, policy }: { policy?: boolean; gr
     onSubmit={() => capability<Group>("organization.group.save", {
       ...(group ? { id: group.id } : { policyOnly }), name: name.trim(), ...(!policyOnly && email.trim() ? { email: email.trim() } : {}), ...(description.trim() ? { description: description.trim() } : {}),
     }).then(onSaved)}>
-    <label className="og-field">{t("organization.name")}<input value={name} onChange={(event) => setName(event.target.value)} autoFocus required/></label>
+    <label className="og-field">{t("organization.name")}<input value={name} onChange={(event) => setName(event.target.value)} required/></label>
     {!group && <label className="og-check"><Checkbox checked={policyOnly} onChange={e => setPolicyOnly(e.target.checked)}/>{t("organization.groups.policyOnly")}</label>}
     {!policyOnly && <label className="og-field">{t("organization.groups.address")}<input type="email" value={email} onChange={(event) => setEmail(event.target.value)}/></label>}
     <label className="og-field">{t("organization.description")}<textarea rows={3} value={description} onChange={(event) => setDescription(event.target.value)}/></label>

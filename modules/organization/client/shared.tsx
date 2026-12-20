@@ -4,14 +4,24 @@ import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type R
 import { useSession } from "@open-workspace/client-core/account";
 import { holdsPrivilege, isSuperAdministrator, useAdminGrants } from "@open-workspace/client-core/admin";
 import { CapabilityRefusal, callCapability as capability } from "@open-workspace/client-core/capabilities";
-import { useLocale, useT } from "@open-workspace/client-core/i18n";
+import { translateText, useLocale, useT } from "@open-workspace/client-core/i18n";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { errorText, Modal } from "@open-workspace/client-core/shell";
 import type { AdminPrivilegeId } from "@open-workspace/core/admin-privileges";
+import { isPrebuiltAdminRoleId, type AdminPrivilegeDefinition } from "@open-workspace/core/admin-roles";
 import { administers, type Member, type WorkspaceRole } from "@open-workspace/core/organization";
 import "./organization.css";
 
 export { capability };
+
+/** Only registered roles have catalog text. Keep custom names and descriptions exactly as entered. */
+export function adminRoleText(id: string, field: "name" | "description", value: string) {
+  return isPrebuiltAdminRoleId(id) ? translateText(`organization.admin.role.${id.slice("prebuilt:".length)}.${field}`, value) : value;
+}
+
+export function privilegeName(privilege: AdminPrivilegeDefinition) {
+  return translateText(`organization.admin.privilege.${privilege.id}.name`, privilege.name ?? privilege.id);
+}
 
 export function HeadsDialog({ title, lead, headIds, members, onClose, save }: {
   title: string;

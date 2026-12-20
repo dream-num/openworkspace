@@ -120,7 +120,7 @@ function AddTrustedDomain({ onClose, onDone }: { onClose: () => void; onDone: ()
   return <FormDialog title={t("organization.trustedDomains.add")} action={t("organization.trustedDomains.add")} disabled={!domain.trim()} onClose={onClose}
     onSubmit={() => capability(trustedDomainCapabilities.add.id, { domain: domain.trim(), ...(note.trim() ? { note: note.trim() } : {}) }).then(onDone)}>
     <p>{t("organization.trustedDomains.addLead")}</p>
-    <label className="og-field">{t("organization.trustedDomains.domain")}<input value={domain} onChange={(event) => setDomain(event.target.value)} placeholder={t("organization.trustedDomains.placeholder")} autoFocus required/></label>
+    <label className="og-field">{t("organization.trustedDomains.domain")}<input value={domain} onChange={(event) => setDomain(event.target.value)} placeholder={t("organization.trustedDomains.placeholder")} required/></label>
     <label className="og-field">{t("organization.trustedDomains.note")}<input value={note} onChange={(event) => setNote(event.target.value)} maxLength={200}/></label>
   </FormDialog>;
 }

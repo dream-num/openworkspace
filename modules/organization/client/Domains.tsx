@@ -68,6 +68,6 @@ function AddDomain({ onClose, onDone }: { onClose: () => void; onDone: () => voi
   return <FormDialog title={t("organization.domains.add")} action={t("organization.domains.add")} disabled={!domain.trim()} onClose={onClose}
     onSubmit={() => capability("organization.domain.add", { domain: domain.trim() }).then(onDone)}>
     <p>{t("organization.domains.addLead")}</p>
-    <label className="og-field">{t("organization.domains.domain")}<input value={domain} onChange={(event) => setDomain(event.target.value)} autoFocus required/></label>
+    <label className="og-field">{t("organization.domains.domain")}<input value={domain} onChange={(event) => setDomain(event.target.value)} required/></label>
   </FormDialog>;
 }

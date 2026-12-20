@@ -39,7 +39,8 @@ export function TemplatePublishDialog({ library, initialType, editing, onSaved, 
   const target = chosen?.departmentId ? `department/${chosen.departmentId}` : chosen?.scope;
   const audience = destinations.find(place => place.id === target);
   const [title, setTitle] = useState(editing?.title ?? "");
-  const [category, setCategory] = useState(editing?.category ?? "General");
+  const defaultCategory = t("office.admin.docMgmt.defaultCategory");
+  const [category, setCategory] = useState(editing?.category ?? defaultCategory);
   const [description, setDescription] = useState(editing?.description ?? "");
   const [source, setSource] = useState("");
   const [content, setContent] = useState("");
@@ -88,7 +89,7 @@ export function TemplatePublishDialog({ library, initialType, editing, onSaved, 
     setBusy(true);
     setError("");
     const common = {
-      ...(!typeId ? { category: category.trim() || "General" } : !editing ? { typeId } : {}),
+      ...(!typeId ? { category: category.trim() || defaultCategory } : !editing ? { typeId } : {}),
       description: description.trim(),
     };
     const send = async (name: string, data: object) => {

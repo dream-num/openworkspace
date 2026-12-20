@@ -22,7 +22,7 @@ import { adminPrivilegeIds, type AdminMeResult, type AdminRole } from "@open-wor
 import type { Department } from "@open-workspace/core/departments";
 import type { OrganizationRole } from "@open-workspace/core/org-roles";
 import { workspaceRoles, type Group, type Member } from "@open-workspace/core/organization";
-import { capability, Failure, Heading, useAnswer, useRefusal, useRoleName } from "./shared";
+import { adminRoleText, capability, Failure, Heading, useAnswer, useRefusal, useRoleName } from "./shared";
 
 function triggerDownload(filename: string, mediaType: string, content: string) {
   const blob = new Blob([content], { type: mediaType });
@@ -133,7 +133,7 @@ function Review({ group, person }: { group: string; person: string }) {
     if (subjectKind === "department") {
       return activeDepartments.map((d) => ({ id: d.id, label: d.displayPath ?? d.name }));
     }
-    return adminRoleList.map((r) => ({ id: r.id, label: r.name }));
+    return adminRoleList.map((r) => ({ id: r.id, label: adminRoleText(r.id, "name", r.name) }));
   }, [subjectKind, groups.answer, orgRoles.answer, activeDepartments, adminRoleList, t]);
 
   const runPersonReview = async (offset = 0) => {
@@ -402,7 +402,7 @@ function Review({ group, person }: { group: string; person: string }) {
                 <tbody>
                   {personResult.adminRoles.map((role, idx) => (
                     <tr key={`${role.roleId}-${idx}`}>
-                      <td><strong>{role.roleName}</strong></td>
+                      <td><strong>{adminRoleText(role.roleId, "name", role.roleName)}</strong></td>
                       <td>
                         <span className="og-dept-badge">
                           {role.scopeKind === "organization"

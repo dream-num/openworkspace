@@ -65,7 +65,7 @@ function Create({ onClose, onDone }: { onClose: () => void; onDone: () => void }
   return <FormDialog title={t("organization.organizations.create")} action={t("organization.create")} disabled={!name.trim()} onClose={onClose}
     onSubmit={() => capability("organization.organization.create", { name: name.trim(), ...(owner.trim() ? { owner: owner.trim() } : {}) }).then(onDone)}>
     <p>{t("organization.organizations.createLead")}</p>
-    <label className="og-field">{t("organization.name")}<input value={name} onChange={(event) => setName(event.target.value)} autoFocus required/></label>
+    <label className="og-field">{t("organization.name")}<input value={name} onChange={(event) => setName(event.target.value)} required/></label>
     <label className="og-field">{t("organization.organizations.owner")}<input type="email" value={owner} onChange={(event) => setOwner(event.target.value)}/></label>
   </FormDialog>;
 }

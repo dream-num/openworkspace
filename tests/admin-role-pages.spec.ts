@@ -45,6 +45,8 @@ test("a member given an admin role finds the pages the role reaches, and no othe
       has: ["organization.users", "organization.csvImport", "organization.units", "organization.account", "organization.domains"],
       not: ["console.roles", "console.audit", "chat.settings", "identity.authentication", "console.apps"],
     },
+    groups: { has: ["organization.groups", "organization.audiences"], not: ["identity.authentication", "organization.users", "console.roles"] },
+    department_admin: { has: ["organization.users", "organization.units", "console.reports"], not: ["identity.authentication", "organization.account"] },
     help_desk: { has: ["organization.users", "identity.sessions"], not: ["console.roles", "organization.account", "identity.authentication"] },
     security: {
       has: ["identity.authentication", "identity.sso", "console.alerts", "console.audit", "console.roles", "security.apps"],
@@ -182,6 +184,33 @@ test("a member given the Super administrator role works in the whole console, in
     }
     await visit(page, "#/admin/p/organization.users");
     await expect(page.getByRole("heading", { level: 1, name: "用户" })).toBeVisible();
+    const { privileges } = await call<{ privileges: { id: string }[] }>(page, "admin.privileges.list");
+    await visit(page, "#/admin/p/console.roles");
+    const roles = page.getByRole("table", { name: "管理员角色列表" });
+    await expect(roles).toContainText("超级管理员");
+    await expect(roles).toContainText("审核查看者");
+    await page.getByRole("button", { name: "创建自定义角色" }).click();
+    const dialog = page.getByRole("dialog", { name: "创建自定义角色" });
+    const entries = dialog.locator(".og-dept-checklist label");
+    await expect(entries).toHaveCount(privileges.length);
+    const labels = await entries.evaluateAll(items => items.map(item => ({
+      id: item.querySelector("code")?.textContent,
+      name: item.querySelector("strong")?.textContent,
+      description: item.querySelector(".og-reading")?.textContent,
+    })));
+    expect(labels.map(label => label.id).sort()).toEqual(privileges.map(privilege => privilege.id).sort());
+    for (const { id, name, description } of labels) {
+      expect(name, id ?? "").toMatch(/[\u4e00-\u9fff]/);
+      expect(description, id ?? "").toMatch(/[\u4e00-\u9fff]/);
+    }
+    const search = dialog.getByRole("searchbox", { name: "筛选权限" });
+    for (const query of ["访问权限说明", "admin.access.read", "Access explanations"]) {
+      await search.fill(query);
+      await expect(entries).toHaveCount(1);
+      await expect(entries).toContainText("admin.access.read");
+    }
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
     await visit(page, "#/admin/p/organization.organizations");
     await expect(page.getByRole("alert")).toHaveText("您没有权限打开这个管理页面。");
   } finally {

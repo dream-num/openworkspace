@@ -145,8 +145,10 @@ for (const [pack, height] of [["google", 40], ["slack", 36]] as const) {
     await expect(active).toHaveAttribute("aria-selected", "true");
     await expect(active).toBeFocused();
     expect(await expectRow([active, former], height)).toEqual(initial);
-    await page.getByRole("button", { name: "Invite new user" }).click();
+    const invite = page.getByRole("button", { name: "Invite new user" });
+    await invite.press("Enter");
     const dialog = page.getByRole("dialog");
+    await expect(dialog.getByRole("textbox", { name: "Email" })).toBeFocused();
     for (const width of [1440, 390, 320]) {
       await page.setViewportSize({ width, height: 900 });
       const email = await box(dialog.getByRole("textbox", { name: "Email" }));
@@ -158,6 +160,8 @@ for (const [pack, height] of [["google", 40], ["slack", 36]] as const) {
       const [, send] = await expectRow(["Cancel", "Send invitation"].map(name => dialog.getByRole("button", { name })), height);
       expect(Math.abs(send.x + send.width - role.x - role.width)).toBeLessThanOrEqual(1);
     }
+    await page.keyboard.press("Escape");
+    await expect(invite).toBeFocused();
   });
 
   test(`${pack} form actions keep their icon sizes and centers when the rail moves to the bottom`, async ({ page }) => {
@@ -322,6 +326,11 @@ for (const [pack, height] of [["google", 40], ["slack", 36]] as const) {
 
 test("Dynamic group rules fit a phone and dismiss one layer at a time", async ({ page }) => {
   await page.goto("/#/admin/p/organization.groups");
+  const create = page.getByRole("button", { name: "Create group", exact: true });
+  await create.press("Enter");
+  await expect(page.getByRole("dialog").getByRole("textbox").first()).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(create).toBeFocused();
   const trigger = page.getByRole("button", { name: "Create dynamic group" });
   await trigger.click();
   const dialog = page.getByRole("dialog", { name: "Create dynamic group" });
