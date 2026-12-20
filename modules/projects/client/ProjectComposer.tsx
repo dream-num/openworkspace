@@ -1,3 +1,4 @@
+import { DateRangeField } from "@open-workspace/client-core/ui/DateRangeField";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { useId, useRef, useState } from "react";
 import { useSession } from "@open-workspace/client-core/account";
@@ -22,6 +23,35 @@ export function useProjectMeetings() {
     && !session?.servicesOff?.includes("meet") && !session?.servicesOff?.includes("rtc");
 }
 
+export function useTaskTimes(initialStart: string, initialEnd: string, defaultHours: number) {
+  const [start, setStart] = useState(initialStart);
+  const [end, setEnd] = useState(initialEnd);
+  const duration = start && end > start ? localMilliseconds(end) - localMilliseconds(start) : 0;
+  // Moving just the start keeps the duration. Choosing two days keeps both wall times.
+  function move(value: string) {
+    setStart(value);
+    setEnd(value ? shift(value, duration || defaultHours * hour) : "");
+  }
+  function onRange(first: string, last: string) {
+    const next = first + (start.slice(10) || "T09:00");
+    setStart(next);
+    setEnd(last + (end || shift(next, defaultHours * hour)).slice(10));
+  }
+  return { start, end, invalid: !!(start || end) && !duration, move, setEnd, onRange };
+}
+
+export function TaskTimes({ times, zone, disabled }: {
+  times: ReturnType<typeof useTaskTimes>; zone: string; disabled: boolean;
+}) {
+  const t = useT();
+  const { start, end, onRange, move, setEnd } = times;
+  const range = { start, end, onRange, timeZone: zone, disabled, withTime: true, showLabel: true, onClear: () => move("") };
+  return <div className="pt-times">
+    <DateRangeField {...range} edge="start" label={t("projects.plan.start")} required={!!end} onChange={move}/>
+    <DateRangeField {...range} edge="end" label={t("projects.plan.end")} required={!!start} onChange={setEnd}/>
+  </div>;
+}
+
 export function ProjectComposer({ draft, goal, busy, problem, close, create }: {
   draft: Draft; goal: ProjectRecord; busy: boolean; problem: string; close(): void;
   create(work: () => Promise<ProjectItem>): void;
@@ -37,8 +67,8 @@ export function ProjectComposer({ draft, goal, busy, problem, close, create }: {
   const today = now.slice(0, 10);
   const [title, setTitle] = useState(draft.title);
   const [due, setDue] = useState("");
-  const [start, setStart] = useState(draft.first ? draft.first + "T09:00" : "");
-  const [end, setEnd] = useState(draft.last ? draft.last + "T18:00" : "");
+  const times = useTaskTimes(draft.first ? draft.first + "T09:00" : "", draft.last ? draft.last + "T18:00" : "", 9);
+  const { start, end, invalid, move } = times;
   const others = goal.participants.filter(person => person.userId !== session?.principal?.user.id);
   const [extras, setExtras] = useState(() => taskExtras());
   const [assignee, setAssignee] = useState("");
@@ -51,12 +81,6 @@ export function ProjectComposer({ draft, goal, busy, problem, close, create }: {
   const owner = people.find(person => person.value === assignee) ?? people[0];
   const [occupied, setOccupied] = useState(false);
   const [created, setCreated] = useState<ProjectItem>();
-  const duration = start && end && start < end ? localMilliseconds(end) - localMilliseconds(start) : 0;
-  const invalid = !!(start || end) && !duration;
-  function move(value: string) {
-    setStart(value);
-    setEnd(value ? shift(value, duration || 9 * hour) : "");
-  }
   const submit = t("projects.panel.createTask");
   const name = title.trim();
   return <Modal className="psect-dialog pt-composer" labelledBy={heading} onClose={() => { if (!busy) close(); }}>
@@ -89,10 +113,7 @@ export function ProjectComposer({ draft, goal, busy, problem, close, create }: {
             {t(i ? "projects.plan.tomorrow" : "projects.month.today")}</button>)}
           <button type="button" aria-pressed={!start && !end} onClick={() => move("")}>{t("projects.plan.noBlock")}</button>
         </div>
-        <div className="pt-times">
-          <label>{t("projects.plan.start")}<input type="datetime-local" value={start} required={!!end} onChange={e => move(e.target.value)}/></label>
-          <label>{t("projects.plan.end")}<input type="datetime-local" value={end} required={!!start} onChange={e => setEnd(e.target.value)}/></label>
-        </div>
+        <TaskTimes times={times} zone={zone} disabled={busy || !!created}/>
         {invalid && <p className="pp-alert">{t("projects.plan.rangeError")}</p>}
         <div className="pt-times">
           <div className="pt-owner" onKeyDown={event => {

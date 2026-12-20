@@ -2,6 +2,7 @@ import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
 import { useState } from "react";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
+import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import type { PlainDate, TimeZoneId } from "@open-workspace/core/localization";
 import { calendarApi, type AiScheduleResult, type AiScheduleSuggestion } from "./api";
 
@@ -18,12 +19,12 @@ export function AiScheduleAssistant({ attendees, date, timeZone, durationMinutes
   const locale = useLocale();
   const [prompt, setPrompt] = useState("");
   const [needRoom, setNeedRoom] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const actions = usePendingAction();
+  const busy = !!actions.pending;
   const [result, setResult] = useState<AiScheduleResult>();
   const [error, setError] = useState<string>();
 
   const ask = async () => {
-    setBusy(true);
     setError(undefined);
     setResult(undefined);
     try {
@@ -42,8 +43,6 @@ export function AiScheduleAssistant({ attendees, date, timeZone, durationMinutes
       setResult(answer);
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : String(failure));
-    } finally {
-      setBusy(false);
     }
   };
 
@@ -63,9 +62,9 @@ export function AiScheduleAssistant({ attendees, date, timeZone, durationMinutes
         <Checkbox checked={needRoom} disabled={busy} onChange={(e) => setNeedRoom(e.target.checked)}/>
         <span>{t("calendar.ai.needRoom")}</span>
       </label>
-      <button type="button" className="cal-tonal" disabled={busy}
-        onClick={() => void ask()}>
-        {busy ? t("calendar.checkingTime") : t("calendar.ai.findSlots")}
+      <button type="button" className="cal-tonal" {...actions.button("suggest", false, t("calendar.checkingTime"))}
+        onClick={() => void actions.run("suggest", ask)}>
+        {t("calendar.ai.findSlots")}
       </button>
     </div>
     {error && <p className="cal-problem" role="alert">{error}</p>}

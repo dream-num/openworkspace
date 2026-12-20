@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { PlanControls } from "./ProjectPlan";
-import { useProjectMeetings } from "./ProjectComposer";
+import { TaskTimes, useProjectMeetings, useTaskTimes } from "./ProjectComposer";
 import { hasRoom, useScheduleSurface } from "./ProjectMeetings";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { Dialog } from "@open-workspace/client-core/home/dialogs";
@@ -13,9 +13,10 @@ import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { translateParts, useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayNumber, displayTimeZone } from "@open-workspace/client-core/localization";
 import { displayDate, displayDateFormatter } from "@open-workspace/client-core/model";
+import { ChangeHistory } from "@open-workspace/client-core/ui/ChangeHistory";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { Video, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, ListChecks, Maximize, Minimize, Search, ZoomIn, ZoomOut } from "@open-workspace/client-core/ui/icons";
-import { addDays, addLocal, calendarDays, createTimeService, daysBetween, instant, localMilliseconds, weekDayOf } from "@open-workspace/intl/time";
+import { addDays, calendarDays, createTimeService, daysBetween, instant, weekDayOf } from "@open-workspace/intl/time";
 import { ProjectMonth, stateOf } from "./ProjectMonth";
 import { scheduleSpan, type ProjectMonthGrid } from "./project-month";
 import { task, type Task, scheduledItems, type ProjectItem, type ProjectRow } from "./project-sources";
@@ -605,34 +606,19 @@ function TaskTiming({ goal, reload, task, close, editable, start: call, schedule
   editable: boolean; start?(): void; schedule?(): void; related: ProjectItem[]; open(item: ProjectItem): void;
   goal: ProjectRecord; reload(): void; task: ProjectItem; close(): void }) {
   const t = useT();
-  const locale = useLocale();
+  const creator = task.createdBy;
   const zone = task.timeZone ?? displayTimeZone();
   const local = (at: number) => createTimeService().toLocal(instant(at), zone).slice(0, 16);
   const originalStart = task.end ? local(task.start!) : "";
   const originalEnd = task.end ? local(task.end) : "";
-  const [start, setStart] = useState(originalStart);
-  const [end, setEnd] = useState(originalEnd);
+  const times = useTaskTimes(originalStart, originalEnd, 1);
+  const { start, end, invalid } = times;
   const [snapshot] = useState(goal);
   const [initial] = useState(() => taskExtras(snapshot.plan, task.id));
   const [extras, setExtras] = useState(initial);
-  const [history, setHistory] = useState<ScheduleChange[]>([]);
-  const [loadHistory, setLoadHistory] = useState(!!task.projectList);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [planSaved, setPlanSaved] = useState(false);
-  useEffect(() => {
-    if (!loadHistory) return;
-    const controller = new AbortController();
-    void callCapability<{ scheduleChanges?: ScheduleChange[] }>("todos.item.get", { item: task.id }, { signal: controller.signal })
-      .then(item => setHistory(item.scheduleChanges ?? []), reason => { if (!controller.signal.aborted) setError(errorText(reason)); });
-    return () => controller.abort();
-  }, [task.id, loadHistory]);
-  function move(value: string) {
-    if (value) setEnd(start && end > start ? addLocal(value, localMilliseconds(end) - localMilliseconds(start)).slice(0, 16) : addLocal(value, 3600000).slice(0, 16));
-    else setEnd("");
-    setStart(value);
-  }
-  const invalid = !!(start || end) && (!start || end <= start);
   async function save() {
     if (!editable || busy || invalid || invalidExtras(extras)) return;
     setBusy(true);
@@ -660,32 +646,30 @@ function TaskTiming({ goal, reload, task, close, editable, start: call, schedule
         <a href={task.href}>{t("projects.plan.taskOpen")}</a>
       </div>
       {!!related.length && <TaskDiscussions items={related} open={open}/>}
-      {editable && <><div className="pt-times">
-        <label>{t("projects.plan.start")}<input type="datetime-local" value={start} onChange={e => move(e.target.value)}/></label>
-        <label>{t("projects.plan.end")}<input type="datetime-local" value={end} onChange={e => setEnd(e.target.value)}/></label>
-      </div>
+      {editable && <><TaskTimes times={times} zone={zone} disabled={busy}/>
       {invalid && <p className="pp-alert">{t("projects.plan.rangeError")}</p>}
-      {start && <button type="button" disabled={busy} className="text-button" onClick={() => move("")}>{t("projects.plan.clear")}</button>}
       <fieldset className="pt-fields" disabled={busy || planSaved}>
         <TaskExtras id={task.id} goal={snapshot} value={extras} change={setExtras} first={start.slice(0, 10)} last={end.slice(0, 10)}/>
       </fieldset></>}
-      {!loadHistory && <button type="button" className="text-button" onClick={() => setLoadHistory(true)}>{t("projects.plan.history")}</button>}
-      {!!history.length && <details className="pt-history" open={!task.projectList || undefined}>
-        <summary>{t("projects.plan.history")} · {translateParts("projects.plan.author", {
-          name: <PersonChip key={history[0].by} id={history[0].by} name={history[0].name} size={20}/>,
-        })}</summary>
-        <div>{history.slice().reverse().map((record, i) => <p key={i}>
-          {translateParts(record.fields.includes("created") ? "projects.plan.added"
-            : record.fields.includes("done") ? "projects.plan.doneBy"
-            : record.fields.includes("reopened") ? "projects.plan.reopenedBy"
-            : record.fields.includes("planned") ? "projects.plan.scheduling" : "projects.plan.changed", {
-              name: <PersonChip key={record.by} id={record.by} name={record.name} size={20}/>,
-            })}
-          {" · "}{displayDate(Date.parse(record.at), locale, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
+      <ChangeHistory<ScheduleChange> key={task.id} className="pt-history" label={t("projects.plan.history")}
+        creator={creator && translateParts("projects.plan.author", {
+          name: creator.kind === "person" ? <PersonChip key={creator.id} id={creator.id} name={creator.name} size={20}/>
+            : <bdi key={creator.id}>{creator.name ?? creator.id}</bdi>,
+        })}
+        load={async signal => {
+          const item = await callCapability<{ scheduleChanges?: ScheduleChange[] }>("todos.item.get", { item: task.id }, { signal });
+          return item.scheduleChanges ?? [];
+        }}
+        describe={record => translateParts(record.fields.includes("created") ? "projects.plan.added"
+          : record.fields.includes("done") ? "projects.plan.doneBy"
+          : record.fields.includes("reopened") ? "projects.plan.reopenedBy"
+          : record.fields.includes("planned") ? "projects.plan.scheduling" : "projects.plan.changed", {
+            name: <PersonChip key={record.by} id={record.by} name={record.name} size={20}/>,
+          })}
+        details={record => <>
           {record.from && <small>{record.from.replace(/T(\d\d:\d\d)(:\d\d)?/g, " $1")}</small>}
           {record.to && <small>→ {record.to.replace(/T(\d\d:\d\d)(:\d\d)?/g, " $1")}</small>}
-        </p>)}</div>
-      </details>}
+        </>}/>
       {error && <p role="alert" className="pp-alert">{error}</p>}
       <div className="dialog-actions pt-submit">
         <small>{zone}</small>

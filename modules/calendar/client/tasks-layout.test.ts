@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createTimeService } from "@open-workspace/intl/time";
-import { dueMarks, extractSelectionAnchor, movedBlock, movedDue, positionBetween, snapped, tasksPlace } from "./tasks-layout.ts";
+import { dueMarks, extractSelectionAnchor, movedBlock, movedDue, positionBetween, snapped, startsAfterDue, tasksPlace } from "./tasks-layout.ts";
 import type { Todo } from "./todos.ts";
 
 const time = createTimeService();
@@ -33,6 +33,14 @@ test("a due date is a mark in its day's all-day row wherever the viewer is; a du
   assert.deepEqual(inLondon.dates.map((mark) => mark.column), [5]);
   assert.deepEqual(inLondon.times.map((mark) => [mark.day, mark.minutes]), [["2026-11-27", 8 * 60]]);
   assert.deepEqual(dueMarks([todo("later", { due: { date: "2026-12-04" } })], week, (at) => time.toLocal(at, "UTC")), { dates: [], times: [] });
+});
+
+test("the draft warning respects a date-only deadline and compares times across zones", () => {
+  const start = "2026-11-26T17:00";
+  assert.equal(startsAfterDue(time, start, "Asia/Tokyo", "2026-11-26", "UTC"), false);
+  assert.equal(startsAfterDue(time, start, "Asia/Tokyo", "2026-11-25", "UTC"), true);
+  assert.equal(startsAfterDue(time, start, "Asia/Tokyo", "2026-11-26T08:00", "UTC"), false);
+  assert.equal(startsAfterDue(time, start, "Asia/Tokyo", "2026-11-26T07:59", "UTC"), true);
 });
 
 test("dragging a block moves only the planned time, in the block's own zone; stretching moves its end (LAT-03)", () => {

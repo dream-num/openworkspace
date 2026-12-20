@@ -130,7 +130,7 @@ In the workspace database, in both of its forms, every row with its workspace.
 - A date worked out in working days, and a schedule that keeps to working days, name the calendar's version. A new version rewrites nothing: `compare` lists what it would move, and whoever owns the result moves it (GLB-033).
 - A zone is never taken from the server: left out, it is the caller's resolved time zone, and a caller without one is asked to name it.
 - The top of Open Calendar switches between Calendar and Tasks; both pages share the header, and the choice is remembered (CAL-001).
-- A to-do with a due date is drawn as a Due mark, in the day's all-day row without a time and at its time in the grid with one, taking no height and no busy time; one with a planned time as a block apart from events. Dragging or stretching the block calls `todos.item.schedule`; dragging the Due mark calls `todos.item.update` with the due date; "Remove from calendar" calls `todos.item.unschedule` (CAL-020 to CAL-022).
+- A to-do with a due date is drawn as a Due mark, in the day's all-day row without a time and at its time in the grid with one, taking no height and no busy time; one with a planned time as a block apart from events. Dragging or stretching the block calls `todos.item.schedule`; dragging the Due mark calls `todos.item.update` with the due date; clearing the dates in the planned time picker calls `todos.item.unschedule` on Save (CAL-020 to CAL-022).
 - Changes reach every open view through the live channel (K2) as `todos.item.*` events; done is struck through and kept unless hidden (CAL-030).
 
 ### Built with L2
@@ -140,6 +140,10 @@ In the workspace database, in both of its forms, every row with its workspace.
 - Create offers Event and Task. The view menu can hide completed tasks and show followed tasks. Space tasks and tasks shared through @ enter the personal grid for their owner by default. The viewer's separate choice to display followed work is stored per account on the device.
 - Task rows and details share `TodoSourceLink` (CAL-013). For visible links only, the page uses the reader's live file metadata, Chat conversation without preview or Mail thread without marking it read. Only the name is displayed. Loss of source access disables the link.
 - The Tasks view (`client/Tasks.tsx`): the filters of CAL-004, pending at the top with its count, one card per list shown, reordering by dragging or Alt with the arrows, and the panel (`client/TodoPanel.tsx`) with the due date and time, the planned time, the repetition, the list, steps, related members picked with @ in the notes or with the people picker, assigning, and the source.
+
+### Task assistant (L4, LAT-20 to LAT-22)
+
+The task owner sees one card using the personal agent's shared identity. Opening a rule preview reads `todos.rules.suggest`. Opening draft instructions is local. Only the handoff calls `todos.item.delegate`. Rule acceptance and undo refresh the task and its schedule in place so the draft instructions survive. The panel hides rule actions while dates have unsaved edits, since the server calculates proposals from the saved dates. Existing draft progress, review and delivery links stay visible.
 
 ### Built with G7
 

@@ -1,4 +1,4 @@
-import { GuestList, InviteGroup } from "./EventFields";
+import { EventTimes, GuestList, InviteGroup } from "./EventFields";
 import { scheduleProjectId } from "@open-workspace/core/projects";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import type { GuestPermissions } from "@open-workspace/calendar-contracts/event";
@@ -393,14 +393,8 @@ export function EventDialog({ people, attachMeet, services, me, draft, fullscree
       )}
       <div className="cal-editor-when">
         <div className="cal-row"><Clock3 size={20} aria-hidden/>
-          <div className="cal-fields">
-            <input type="date" aria-label={t("calendar.startDate")} value={startDate} required
-              onChange={(change) => { const next = change.target.value; if (endDate < next || endDate === startDate) setEndDate(next); setStartDate(next); }}/>
-            {!allDay && <input type="time" aria-label={t("calendar.startTime")} value={startTime} required onChange={(change) => setStartTime(change.target.value)}/>}
-            <span aria-hidden>–</span>
-            {!allDay && <input type="time" aria-label={t("calendar.endTime")} value={endTime} required onChange={(change) => setEndTime(change.target.value)}/>}
-            <input type="date" aria-label={t("calendar.endDate")} value={endDate} min={startDate} required onChange={(change) => setEndDate(change.target.value)}/>
-          </div>
+          <EventTimes startDate={startDate} endDate={endDate} startTime={startTime} endTime={endTime} timeZone={timeZone} allDay={allDay} required
+            setStartDate={setStartDate} setEndDate={setEndDate} setStartTime={setStartTime} setEndTime={setEndTime}/>
         </div>
         {!allDay && <div className="cal-row"><Globe size={20} aria-hidden/>
           <SelectControl aria-label={t("calendar.timeZone")} value={timeZone} onChange={(change) => setTimeZone(change.target.value)}>

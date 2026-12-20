@@ -6,6 +6,7 @@ import { FilePicker } from "@open-workspace/client-core/files/FilePicker";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { useT } from "@open-workspace/client-core/i18n";
 import { createFile } from "@open-workspace/client-core/storage";
+import { DateRangeField } from "@open-workspace/client-core/ui/DateRangeField";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { Bell, CalendarDays, ChevronDown, Lock, Paperclip, X } from "@open-workspace/client-core/ui/icons";
 import { eventCapabilities, type CalendarView, type EventView, type Visibility } from "./api";
@@ -41,6 +42,28 @@ export type EventServices = ReturnType<typeof useEventServices>;
 export function eventTimeZones(zone: string) {
   const supported = Intl.supportedValuesOf?.("timeZone") ?? [];
   return [...new Set(["UTC", zone, ...supported])];
+}
+
+export function EventTimes({ startDate, endDate, startTime, endTime, timeZone, allDay, required, setStartDate, setEndDate, setStartTime, setEndTime }: {
+  startDate: string; endDate: string; startTime: string; endTime: string; timeZone: string; allDay: boolean; required?: boolean;
+  setStartDate: (date: string) => void; setEndDate: (date: string) => void;
+  setStartTime: (time: string) => void; setEndTime: (time: string) => void;
+}) {
+  const t = useT();
+  const range = {
+    start: startDate, end: endDate, timeZone, required,
+    onRange(first: string, last: string) { setStartDate(first); setEndDate(last); },
+  };
+  return <div className="cal-fields">
+    <DateRangeField {...range} edge="start" label={t("calendar.startDate")} onChange={next => {
+      if (endDate < next || endDate === startDate) setEndDate(next);
+      setStartDate(next);
+    }}/>
+    {!allDay && <input type="time" aria-label={t("calendar.startTime")} value={startTime} required={required} onChange={event => setStartTime(event.target.value)}/>}
+    <span aria-hidden>–</span>
+    {!allDay && <input type="time" aria-label={t("calendar.endTime")} value={endTime} required={required} onChange={event => setEndTime(event.target.value)}/>}
+    <DateRangeField {...range} edge="end" label={t("calendar.endDate")} onChange={setEndDate}/>
+  </div>;
 }
 
 export interface EventOptions {

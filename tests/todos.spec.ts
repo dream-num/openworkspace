@@ -7,7 +7,7 @@ import { clearAttention } from "./support/workspace";
  * as Calendar shows them (docs/ui/calendar.md): the Calendar and Tasks switch, the Tasks view with its measures, a
  * to-do confirmed, planned in the grid, finished there and seen done in Tasks (LAT-01 with a to-do made by hand), the
  * block dragged and stretched without its due date (LAT-03), the due date moved apart from the block (LAT-04),
- * "Remove from calendar" (LAT-05), done on one page seen on another (LAT-06), a due time as a mark (LAT-14), steps
+ * clearing a block in the picker (LAT-05), done on one page seen on another (LAT-06), a due time as a mark (LAT-14), steps
  * (LAT-16), and with accounts, a to-do shared with @ and assigned (LAT-17) and a planned block as busy (LAT-12).
  * The week shown is November 22 to 28, 2026, in UTC: Wednesday the 25th, Thursday the 26th, Friday the 27th.
  */
@@ -313,19 +313,70 @@ test("LAT-03 to LAT-05: the block is dragged and stretched, the due date moved i
   await chip.click();
   const panel = dialog(page, "Task");
   await panel.getByLabel("Due date", { exact: true }).fill("2026-11-25");
+  await expect(panel.getByText("After the due date")).toBeVisible();
   await panel.getByRole("button", { name: "Save", exact: true }).click();
   await expect(snackbar(page, "Task saved")).toBeVisible();
   await expect(chip).toHaveAccessibleName("Prepare the slides, planned 2:00 PM – 3:00 PM, After the due date");
   await expect(page.locator(".cal-allday-days .cal-due")).toHaveCSS("grid-column-start", "4");
 
-  // LAT-05: "Remove from calendar" takes the block; the to-do stays with its due date.
+  // LAT-05: Clearing a block waits for Save and leaves the due date intact.
   await chip.click();
-  await dialog(page, "Task").getByRole("button", { name: "Remove from calendar" }).click();
-  await expect(snackbar(page, "Removed from calendar")).toBeVisible();
+  await panel.getByRole("button", { name: "Choose the first day" }).click();
+  await page.getByRole("button", { name: "Clear dates" }).click();
+  await expect(panel.getByLabel("Start date of task")).toHaveValue("");
+  await expect(panel.getByLabel("End date of task")).toHaveValue("");
+  await expect(panel.getByText("After the due date")).toBeHidden();
+  await expect(panel.getByLabel("Due date", { exact: true })).toHaveValue("2026-11-25");
+  await page.keyboard.press("Escape");
+  await chip.click();
+  await expect(panel.getByLabel("Start date of task")).toHaveValue("2026-11-26");
+  await panel.getByRole("button", { name: "Choose the last day" }).click();
+  await page.getByRole("button", { name: "Clear dates" }).click();
+  await panel.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(snackbar(page, "Task saved")).toBeVisible();
   await expect(chip).toHaveCount(0);
   await expect(dueMark(page, "Prepare the slides")).toBeVisible();
   now = await capability<Todo>(request, "todos.item.get", { item: made.id });
   expect([now.planned, now.due, now.state]).toEqual([undefined, { date: "2026-11-25" }, "open"]);
+});
+
+test("a task shows its creator and loads changes only on demand, including on a phone", async ({ page, request }, info) => {
+  const title = "Plan the kickoff";
+  const item = await capability<Todo>(request, "todos.item.create", { title, planned: {
+    start: "2027-01-30T10:15", end: "2027-02-01T11:45", timeZone: "UTC",
+  } });
+  await capability(request, "todos.item.update", { item: item.id, notes: "Confirm attendees" });
+  let reads = 0;
+  page.on("request", event => { if (event.url().endsWith("/todos.item.get")) reads++; });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/#/tasks");
+  await page.getByRole("button", { name: title, exact: true }).click();
+  const panel = dialog(page, "Task");
+  const history = panel.getByRole("button", { name: "Change history" });
+  await expect(history).toHaveAttribute("aria-expanded", "false");
+  await expect(panel.getByText(/Created by/)).toBeVisible();
+  expect(reads).toBe(0);
+  await panel.getByRole("button", { name: "Choose the first day" }).click();
+  const picker = page.locator(".ow-range-popup");
+  await picker.locator('[data-date="2027-01-31"]').click();
+  await expect(picker.getByRole("status")).toHaveText("Choose the last day");
+  await picker.getByRole("button", { name: "Next month" }).click();
+  await picker.locator('[data-date="2027-02-12"]').click();
+  await expect(panel.getByLabel("Start date of task")).toHaveValue("2027-01-31");
+  await expect(panel.getByLabel("End date of task")).toHaveValue("2027-02-12");
+  await expect(panel.getByLabel("Task start time")).toHaveValue("10:15");
+  await expect(panel.getByLabel("Task end time")).toHaveValue("11:45");
+  expect((await panel.getByLabel("Start date of task").boundingBox())!.y).toBe((await panel.getByLabel("Task start time").boundingBox())!.y);
+  await history.click();
+  await expect(panel.getByText(/Updated by/)).toBeVisible();
+  await history.click();
+  await history.click();
+  await expect(panel.getByText(/Updated by/)).toBeVisible();
+  expect(reads).toBe(1);
+  expect(await panel.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+  const list = (await panel.locator(".ow-history-list").boundingBox())!;
+  expect(list.y + list.height).toBeLessThanOrEqual((await panel.locator(".cal-dialog-actions").boundingBox())!.y);
+  await page.screenshot({ path: info.outputPath("task-history-phone.png") });
 });
 
 test("LAT-06: finishing in Tasks shows done on the calendar open in another window within two seconds, and undoing it opens it there again", async ({ page, request, context }) => {

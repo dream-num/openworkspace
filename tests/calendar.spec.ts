@@ -132,6 +132,32 @@ test("a second grid press dismisses quick create before another slot can open it
   await expect(page.getByTestId("cal-ghost-month")).toHaveCount(0);
 });
 
+test("quick create and the full event editor share a two-click date range", async ({ page }) => {
+  await page.goto("/#/calendar/week/2026-11-20");
+  await page.locator('.cal-column[data-day="2026-11-20"]').click({ position: { x: 20, y: 10 * 48 } });
+  const quick = dialog(page, "New event");
+  await quick.locator("summary").click();
+  await quick.getByRole("button", { name: "Choose the first day" }).click();
+  const picker = page.locator(".ow-range-popup");
+  await picker.locator('[data-date="2026-11-21"]').click();
+  await page.keyboard.press("Escape");
+  await expect(quick.getByLabel("Start date")).toHaveValue("2026-11-20");
+  await quick.getByRole("button", { name: "Choose the first day" }).click();
+  await picker.locator('[data-date="2026-11-21"]').click();
+  await picker.locator('[data-date="2026-11-21"]').click();
+  await expect(quick.getByLabel("Start date")).toHaveValue("2026-11-21");
+  await expect(quick.getByLabel("End date")).toHaveValue("2026-11-21");
+  await quick.getByRole("button", { name: "More options" }).click();
+  const full = page.locator(".cal-full-editor");
+  await full.getByRole("button", { name: "Choose the last day" }).click();
+  await expect(picker.getByText("Clear dates")).toHaveCount(0);
+  await picker.locator('[data-date="2026-11-21"]').focus();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Enter");
+  await expect(full.getByLabel("End date")).toHaveValue("2026-11-22");
+  await expect(full.getByLabel("Start time")).toHaveValue("10:00");
+});
+
 test("dragging the quick-create header moves only the form and keeps the draft in place", async ({ page }) => {
   await page.goto("/#/calendar/week/2026-11-20");
   const friday = page.locator('.cal-column[data-day="2026-11-20"]');

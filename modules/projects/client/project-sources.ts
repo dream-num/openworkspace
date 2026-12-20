@@ -1,6 +1,6 @@
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { displayTimeZone } from "@open-workspace/client-core/localization";
-import { PROJECT_RESOURCE_TYPE, scheduleProjectId, type ProjectRecord, type GoalBinding, type GoalBindingRole } from "@open-workspace/core/projects";
+import { PROJECT_RESOURCE_TYPE, type ProjectRecord, type ProjectTaskSchedule, type GoalBinding, type GoalBindingRole } from "@open-workspace/core/projects";
 import { conversationRoute } from "@open-workspace/core/navigation";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import type { TaskState } from "@open-workspace/core/task";
@@ -29,7 +29,7 @@ interface Booking { id: string; name: string; status: "accepted" | "declined" }
 export type ProjectItem = EventLinks & {
   editable?: boolean;
   version?: number;
-  projectList?: string;
+  createdBy?: ProjectTaskSchedule["createdBy"];
   occurrence?: string;
   meeting?: boolean;
   assignee?: string;
@@ -77,7 +77,7 @@ export function sourceKind(binding: Binding): Source | undefined {
 interface Calendar { id: string; name: string; access: string }
 interface Occurrence extends EventLinks { meeting?: boolean; resources?: Booking[]; event: string; calendar: string; recurrenceId: string; title: string; start: string; end: string; time: EventTime; hidden?: boolean }
 export interface Task {
-  projectList?: string; list?: string;
+  createdBy?: ProjectTaskSchedule["createdBy"];
   access?: string; owner?: { id?: string; name?: string }; assignedTo?: { id?: string; name?: string };
   editable?: boolean; version?: number; assignee?: { id?: string; name?: string };
   id: string; title: string; state: "pending" | "open" | "done" | "dismissed";
@@ -129,7 +129,7 @@ export const task = (row: Task): ProjectItem => {
   return {
     timeZone: row.planned?.timeZone ?? row.due?.timeZone,
     editable: row.editable ?? (row.access === "manage" || row.access === "edit"),
-    projectList: row.projectList ?? (row.list && scheduleProjectId(row.list) ? row.list : undefined),
+    createdBy: row.createdBy,
     version: row.version, assignee: assignee?.name, assigneeId: assignee?.id, dueDate: row.due?.date, dueAt: row.due?.at,
     kind: "task", id: row.id, title: row.title, updatedAt: row.updatedAt, status: row.state, notes: row.notes, overdue: row.overdue, href: "#/tasks/item/" + encode(row.id),
     due: row.due ? (row.due.at ? epochMilliseconds(row.due.at) : epochMilliseconds(time.dayBounds(addDays(row.due.date, 1), displayTimeZone()).start) - 1) : undefined,

@@ -132,9 +132,10 @@ export function useTasksView({ active, me, zone, item, list, anchor, passage, on
       }
       if (!targetTaskId) return;
       try {
-        const todo = await todosApi.get(targetTaskId);
+        // Recheck access even on a deep link, without fetching the edit trail until it is opened.
+        const [todo] = await todosApi.items({ ids: [targetTaskId], timeZone: zone });
         if (!current) return;
-        if (todo.state === "dismissed") {
+        if (!todo || todo.state === "dismissed") {
           setPanel(undefined);
           setHighlightedTask(undefined);
           setAnchorNotice(undefined);
@@ -171,7 +172,7 @@ export function useTasksView({ active, me, zone, item, list, anchor, passage, on
       }
     })();
     return () => { current = false; };
-  }, [active, item, list, anchor, passage, me, t]);
+  }, [active, item, list, anchor, passage, me, zone, t]);
   useEffect(() => {
     if (!highlightedTask) return;
     const row = boardRef.current?.querySelector<HTMLElement>('li[data-anchor-highlight="true"]');
