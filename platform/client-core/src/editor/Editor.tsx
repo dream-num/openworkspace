@@ -27,7 +27,7 @@ import { DEFAULT_WORKSPACE } from "@open-workspace/core/context";
 import { CHANGED_ELSEWHERE, contentRevision, type DraftReason, type FileDraft } from "@open-workspace/core/files";
 import { FILE_RESOURCE } from "@open-workspace/core/surface";
 import {
-  createFile, discardDraft, discardFreshFile, draftAsCopy, draftOf, duplicateFile, fileAsNow, filesChanged, filesPlace, isFreshFile, keepDraft, keepFreshFile, listFiles,
+  createFile, deleteFile, discardDraft, discardFreshFile, draftAsCopy, draftOf, duplicateFile, fileAsNow, filesChanged, filesPlace, isFreshFile, keepDraft, keepFreshFile, listFiles,
   markFreshFile, openForCollaboration, readContent, readDraft, saveContent, sharingHere, takePreviewSnapshot, updateFile,
 } from "../storage";
 import { entryLabel, isAvailable, menuTexts, reasonFor, reasonText, shortcutText, type MenuAction, type MenuEntry, type MenuGroup } from "../ui/menu";
@@ -492,13 +492,20 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, form, setD
     const together = sharingHere();
     const opening = closing.current.then(async () => {
       if (!alive) return;
+      // When the server converts an uploaded file directly into Drive parts and a collaboration unit (e.g. PDF),
+      // skip downloading the raw bytes to the browser and let `openForCollaboration` perform the conversion in place.
+      const serverConverts = Boolean(together && kindById(kind)?.serverImport && entry.importName && writable);
       const [product, early, who] = await Promise.all([
-        loadEditor(kind, form), together && !entry.importName ? Promise.resolve(undefined) : readContent(entry.id), together ? whoIsHere() : undefined,
+        loadEditor(kind, form),
+        together && (!entry.importName || serverConverts) ? Promise.resolve(undefined) : readContent(entry.id),
+        together ? whoIsHere() : undefined,
       ]);
       if (!alive) return;
       // An editor that does not collaborate has no unit on the server: its content is the file's own there too, and
       // is read once the editor is known to be such a one (the image editor is, modules/media).
-      const stored = together && !entry.importName && !product.collaborates ? await readContent(entry.id) : early;
+      const stored = together && (!entry.importName || serverConverts) && !product.collaborates
+        ? await readContent(entry.id)
+        : early;
       if (!alive) return;
       // An upload not converted yet has no unit; someone who may not edit it reads a conversion made here instead.
       const person = together && product.collaborates && !(stored instanceof Blob && !writable) ? who?.principal?.user : undefined;
@@ -547,6 +554,7 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, form, setD
       // The unit is made from what the server keeps, or from the conversion or the template just made.
       const opened = person ? await openForCollaboration(entry.id, converted || templated ? snapshot : undefined) : undefined;
       if (person && converted && writable) await updateFile(entry.id, { importName: undefined });
+      else if (serverConverts) filesChanged();
       if (!alive || discardingIdRef.current === entry.id) return;
       const session: EditorSession = await product.mount(container, entry, person ? undefined : snapshot, {
         // The native phone workbenches expose authoring controls. Readers use the permission-filtered workspace toolbar.
@@ -797,18 +805,29 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, form, setD
     },
     importFile: () => {
       const exchange = loaded?.session.exchange;
-      if (!exchange?.importFile) return false;
+      if (!exchange?.importFile && !exchange?.importToFile) return false;
       const input = document.createElement("input");
       input.type = "file";
       input.accept = exchange.imports.map((extension) => `.${extension}`).join(",");
       input.onchange = () => {
         const source = input.files?.[0];
         if (source) run(() => working("workspace.importing", async () => {
+          if (exchange.importToFile) {
+            const created = await exchange.importToFile(source, file.parentId);
+            await leave(() => `#/file/${created.id}`);
+            return;
+          }
           const data = await exchange.importFile!(source);
           if (!data) throw new Error(t("workspace.theFileCouldNotBeImported"));
           // The imported snapshot becomes a new file next to this one; the editor gives it the new file's ID when it opens.
           const created = await createFile(kind, file.parentId, { name: source.name.replace(/\.[^.]+$/, "") });
-          await saveContent(created.id, data, "");
+          try {
+            await saveContent(created.id, data, "");
+          } catch (error) {
+            await updateFile(created.id, { trashedAt: Date.now() }).catch(() => undefined);
+            await deleteFile(created.id).catch(() => undefined);
+            throw error;
+          }
           await leave(() => `#/file/${created.id}`);
         }));
       };

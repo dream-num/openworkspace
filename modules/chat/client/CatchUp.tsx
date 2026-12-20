@@ -1,3 +1,4 @@
+import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import type { CatchUp, ConversationView } from "@open-workspace/chat-contracts";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
@@ -56,8 +57,8 @@ export function CatchUpOffer({ conversation, readingSummary }: { conversation: C
 
   return <div className="ch-catchup">
     {!result && <div className="ch-catchup-offer">
-      <button type="button" className="ch-catchup-button" disabled={!ready || busy} aria-describedby={reason ? `catchup-why-${conversation.id}` : undefined}
-        title={reason} onClick={() => void ask()}><AgentEntryMark size={18}/><span>{busy ? t("chat.catchUp.working") : t("chat.catchUp.offer")}</span></button>
+      <button type="button" className="ch-catchup-button" {...pendingButton(busy, !ready, t("chat.catchUp.working"))} aria-describedby={reason ? `catchup-why-${conversation.id}` : undefined}
+        title={reason} onClick={() => void ask()}><AgentEntryMark size={18}/><span>{t("chat.catchUp.offer")}</span></button>
       {reason && <small id={`catchup-why-${conversation.id}`} className="ch-catchup-why">{reason}</small>}
     </div>}
     {error && <p className="ch-catchup-error" role="alert">{error}</p>}

@@ -1,3 +1,4 @@
+import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { useState } from "react";
 import { ReadOnlyAnswer } from "./Answer";
 import type { DriveOrganizeApplyResult, DriveOrganizePlan } from "@open-workspace/core/drive-ai";
@@ -97,7 +98,7 @@ export function DriveOrganizePanel({ target, unavailableReason, onClose }: {
         onChange={(event) => setInstructions(event.target.value)}/>
       {unavailableReason && <p className="cp-plan-note">{unavailableReason}</p>}
       <div className="cp-plan-actions">
-        <button type="submit" className="cp-chip cp-plan-approve" disabled={previewing || applying || Boolean(unavailableReason)}>
+        <button type="submit" className="cp-chip cp-plan-approve" {...pendingButton(previewing, applying || Boolean(unavailableReason))}>
           {t("copilot.driveOrganize.preview")}
         </button>
         <button type="button" className="cp-chip" onClick={onClose}>{t("copilot.deck.close")}</button>
@@ -130,7 +131,7 @@ export function DriveOrganizePanel({ target, unavailableReason, onClose }: {
       </ul> : <p className="cp-plan-note">{t("copilot.driveOrganize.noActions")}</p>}
       {plan.skipped.length > 0 && <p className="cp-plan-note">{t("copilot.driveOrganize.skippedCount", { count: plan.skipped.length })}</p>}
       <div className="cp-plan-actions">
-        <button type="button" className="cp-chip cp-plan-approve" disabled={applying || selected.size === 0} onClick={() => void apply()}>
+        <button type="button" className="cp-chip cp-plan-approve" {...pendingButton(applying, selected.size === 0)} onClick={() => void apply()}>
           {t("copilot.driveOrganize.apply")}
         </button>
         <button type="button" className="cp-chip" disabled={applying} onClick={() => setPlan(undefined)}>

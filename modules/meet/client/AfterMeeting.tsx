@@ -1,3 +1,4 @@
+import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import { useCallback, useEffect, useState } from "react";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
@@ -158,7 +159,7 @@ export function AfterMeetingControls({
 export function MinutesPosts({ meeting, call }: { meeting: MeetingView; call?: string }) {
   const t = useT();
   const [posts, setPosts] = useState<MeetingMinutesPostView[]>([]);
-  const [busy, setBusy] = useState(false);
+  const approvals = usePendingAction();
   const [problem, setProblem] = useState<string>();
   const share = meeting.postMinutes?.share ?? "viewer";
 
@@ -180,7 +181,6 @@ export function MinutesPosts({ meeting, call }: { meeting: MeetingView; call?: s
 
   const approvePost = async (post: MeetingMinutesPostView) => {
     setProblem(undefined);
-    setBusy(true);
     try {
       await callCapability("meet.minutes.post", {
         meeting: meeting.id,
@@ -191,8 +191,6 @@ export function MinutesPosts({ meeting, call }: { meeting: MeetingView; call?: s
       loadPosts();
     } catch (error) {
       setProblem(errorText(error));
-    } finally {
-      setBusy(false);
     }
   };
 
@@ -213,8 +211,7 @@ export function MinutesPosts({ meeting, call }: { meeting: MeetingView; call?: s
             type="button"
             className="mh-appoint"
             data-testid="approve-post-minutes"
-            disabled={busy}
-            onClick={() => void approvePost(post)}
+            {...approvals.click(post.call + ":" + post.summary, () => approvePost(post))}
           >
             {t("meet.afterMeeting.approveAndPost")}
           </button>

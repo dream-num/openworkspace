@@ -1,3 +1,4 @@
+import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { useState } from "react";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
@@ -41,7 +42,7 @@ export function MailboxQuestion({ mailbox }: { mailbox: string }) {
       <form className="cp-card-actions" onSubmit={event => { event.preventDefault(); void ask(); }}>
         <TextField label={t("copilot.mail.historyQuestion", { mailbox })} value={question} maxLength={2000} disabled={pending}
           onChange={event => { setQuestion(event.target.value); setAnswer(undefined); setFailure(undefined); }}/>
-        <Button icon={Search} variant="tonal" type="submit" disabled={pending || !question.trim()}>{t("copilot.mail.historyAsk")}</Button>
+        <Button icon={Search} variant="tonal" type="submit" {...pendingButton(pending, !question.trim())}>{t("copilot.mail.historyAsk")}</Button>
       </form>
       {pending && <p className="cp-thinking" role="status">{t("copilot.mail.historySearching")}</p>}
       {failure && <p role="alert">{failure}</p>}

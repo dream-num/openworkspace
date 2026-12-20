@@ -1,17 +1,31 @@
 import { createElement } from "react";
 import { UniverPdfsExchangeClientPlugin } from "@univerjs-pro/pdfs-exchange-client";
 import "@univerjs-pro/pdfs-exchange-client/facade";
-import { FilePlus2, Highlighter, ImagePlus, MousePointer2, Pencil, Printer, Strikethrough, Type, Underline } from "@open-workspace/client-core/ui/icons";
-import { getPdfsEmptySnapshot, PdfEditorToolMode, UniverPdfsPlugin } from "@univerjs-pro/pdfs";
+import {
+  AlignCenter, AlignJustify, AlignLeft, AlignRight, FilePlus2, Highlighter, ImagePlus, MousePointer2, Pencil, Printer,
+  Strikethrough, Type, Underline,
+} from "@open-workspace/client-core/ui/icons";
+import {
+  HorizontalAlign, ICommandService, ImageSourceType, IUndoRedoService, IUniverInstanceService, UniverInstanceType,
+  type DocumentDataModel,
+} from "@univerjs/core";
+import {
+  ApplyPdfHistoryCommand, ApplyPdfMutationBatchMutation, composePdfEditorSessionState, emuToPt, getPdfsEmptySnapshot,
+  isSemanticEditableObject, PdfEditorMutationReason, PdfEditorMutationSource, PdfEditorToolMode, pdfEditTextAction,
+  PdfListPresetId, PdfObjectType, PdfTextAnchor, pdfUpdateParagraphStyleAction, pdfUpdateTextStyleAction, ptToEmu,
+  UniverPdfsPlugin, type IPdfEditorMutationBatch, type IPdfEditorSession, type IPdfParagraph, type IPdfTextObject,
+  type PdfDocumentModel, type PdfEditorMutation,
+} from "@univerjs-pro/pdfs";
 import { UniverPdfEditorPlugin } from "@univerjs-pro/pdfs-editor";
 import { UniverPdfsPrintPlugin } from "@univerjs-pro/pdfs-print";
 import {
-  IPdfEditorRuntimeService, PdfInsertDividerCommand, PdfInsertListCommand, PdfInsertPageCommand, PdfInsertParagraphCommand, PdfInsertTableCommand,
+  fitPdfManagedImageIntoPage, getPdfPageVisibleModelBox, IPdfEditorRuntimeService, PdfInsertDividerCommand,
+  PdfInsertListCommand, PdfInsertPageCommand, PdfInsertParagraphCommand, PdfInsertService, PdfInsertTableCommand,
   PdfInsertTextBoxCommand, UniverPdfsUIPlugin,
 } from "@univerjs-pro/pdfs-ui";
-import { UniverDocsPlugin } from "@univerjs/docs";
-import { UniverDocsUIPlugin } from "@univerjs/docs-ui";
-import { UniverUIPlugin } from "@univerjs/ui";
+import { DocSelectionManagerService, UniverDocsPlugin } from "@univerjs/docs";
+import { AlignOperationCommand, UniverDocsUIPlugin } from "@univerjs/docs-ui";
+import { CopyCommand, CutCommand, PasteCommand, UniverUIPlugin } from "@univerjs/ui";
 import "@univerjs/docs-ui/lib/index.css";
 import "@univerjs-pro/pdfs-ui/lib/index.css";
 import "@univerjs-pro/pdfs-print/lib/index.css";
@@ -19,16 +33,18 @@ import "@univerjs-pro/pdfs/facade";
 import type { MenuGroup } from "@open-workspace/client-core/ui/menu";
 import type { ToolEntry } from "@open-workspace/client-core/ui/Toolbar";
 import { can } from "@open-workspace/client-core/model";
+import { createFile, deleteFile, filePartUrl, openForCollaboration, updateFile } from "@open-workspace/client-core/storage";
 import { phoneFor } from "./phone";
 import { commandBridge, packLanguage } from "./commands";
 import { watchPermissionAlerts } from "./permission-alerts";
 import { createProUniver } from "./pro";
 import { rebindSnapshotUnitId } from "./snapshot-unit";
 import { syncEditorTheme } from "./theme";
-import type { EditorContext, EditorSession, MountEditor } from "./session";
 import { TableGridPicker } from "./TableGridPicker";
+import type { EditorContext, EditorSession, MountEditor } from "./session";
 import {
-  accessibilityEntry, commandEntry, exportEntry, commandRun, fileMenu, fullScreen, helpMenu, historyTools, notificationSettingsEntry, pickImage, unavailable, undoRedo, zoomMenu, zoomTool, type CommandRef,
+  accessibilityEntry, commandEntry, commandRun, driveImageEntry, exportEntry, fileMenu, fullScreen, helpMenu,
+  historyTools, notificationSettingsEntry, unavailable, undoRedo, zoomMenu, zoomTool, type CommandRef,
 } from "./shared";
 
 const localePacks = {
@@ -74,12 +90,238 @@ const localePacks = {
   ]),
 };
 
+type PdfAlign = "left" | "center" | "right" | "justify";
+type PdfAlignTarget =
+  | { kind: "textbox"; pageId: string; objectId: string; align: Exclude<PdfAlign, "justify"> }
+  | { kind: "story"; storyId: string; blockIds: string[]; align: PdfAlign };
+
+type PdfViewFlag = "showOrganizer" | "showAnnotations" | "continuousScroll";
+
 export interface PdfSession extends EditorSession {
-  /** Inserts an image from a URL or data URL into the first page. */
-  addImage: (source: string) => Promise<unknown>;
+  /** Inserts an image from a URL, data URL, or Drive part into the currently active page. */
+  addImage: (source: string, fromDrivePart?: boolean) => Promise<unknown>;
+  /** Returns the currently selected text box, paragraph, list, or table cell target for horizontal alignment. */
+  alignTarget: () => PdfAlignTarget | undefined;
+  /** Aligns the currently selected text box, paragraph, list, or table cell. */
+  alignText: (align: PdfAlign) => Promise<boolean>;
+  /** Whether an editable image (overlay or native) is currently selected. */
+  hasSelectedImage: () => boolean;
+  /** Whether an editable overlay object is currently selected. */
+  hasSelectedOverlay: () => boolean;
+  /** Whether the current selection can be flipped (image or editable overlay object). */
+  hasFlippableSelection: () => boolean;
+  /** Whether anything is currently selected for deletion. */
+  hasDeletableSelection: () => boolean;
+  /** Active PDF tool mode (Select, Highlight, Underline, Strikethrough, Draw). */
+  toolMode: () => PdfEditorToolMode;
+  /** Current boolean state of one PDF view toggle. */
+  viewFlag: (key: PdfViewFlag) => boolean;
 }
 
 export const phone = true;
+
+function anchorToAlign(anchor: PdfTextAnchor | undefined): Exclude<PdfAlign, "justify"> {
+  if (anchor === PdfTextAnchor.MIDDLE) return "center";
+  if (anchor === PdfTextAnchor.END) return "right";
+  return "left";
+}
+
+function alignToAnchor(align: Exclude<PdfAlign, "justify">): PdfTextAnchor {
+  if (align === "center") return PdfTextAnchor.MIDDLE;
+  if (align === "right") return PdfTextAnchor.END;
+  return PdfTextAnchor.START;
+}
+
+function toHorizontalAlign(align: PdfAlign): HorizontalAlign {
+  if (align === "center") return HorizontalAlign.CENTER;
+  if (align === "right") return HorizontalAlign.RIGHT;
+  if (align === "justify") return HorizontalAlign.JUSTIFIED;
+  return HorizontalAlign.LEFT;
+}
+
+function fromHorizontalAlign(align: HorizontalAlign | undefined): PdfAlign | undefined {
+  if (align === HorizontalAlign.CENTER) return "center";
+  if (align === HorizontalAlign.RIGHT) return "right";
+  if (align === HorizontalAlign.JUSTIFIED || align === HorizontalAlign.BOTH || align === HorizontalAlign.DISTRIBUTED) return "justify";
+  if (align === HorizontalAlign.LEFT) return "left";
+  return undefined;
+}
+
+/**
+ * Re-aligns cached `text-frame` glyph coordinates per visual line within the text box's width so the PDF
+ * canvas renderer draws aligned text immediately (and bypasses any stale `PDF_TEXT_DISPLAY` cache from an
+ * earlier inline edit). Returns runs unchanged when `text-frame` glyph positions are not present.
+ */
+function realignTextFrameRuns(
+  runs: IPdfTextObject["runs"],
+  bbox: IPdfTextObject["bbox"],
+  align: Exclude<PdfAlign, "justify">,
+): IPdfTextObject["runs"] {
+  if (!runs?.length) return runs;
+  const hasTextFrame = runs.some((run) => run.glyphs?.positionSpace === "text-frame" && run.glyphs.positions?.length);
+  if (!hasTextFrame) return runs;
+
+  const boxWidthEmu = Math.max(0, bbox[2] - bbox[0]);
+  const lineToleranceEmu = ptToEmu(1);
+  interface GlyphEntry {
+    runIndex: number;
+    glyphIndex: number;
+    x: number;
+    y: number;
+    advanceEmu: number;
+  }
+  const lines: { y: number; entries: GlyphEntry[] }[] = [];
+  let currentLine: { y: number; entries: GlyphEntry[] } | undefined;
+
+  runs.forEach((run, runIndex) => {
+    const glyphs = run.glyphs;
+    const positions = glyphs?.positionSpace === "text-frame" ? glyphs.positions : undefined;
+    if (!positions?.length) return;
+    const chars = Array.from(run.text);
+    const advances = glyphs?.advances;
+    const fallbackAdvanceEmu = ptToEmu((run.fontSize || 12) * 0.5);
+    chars.forEach((ch, glyphIndex) => {
+      const pos = positions[glyphIndex];
+      if (!pos || ch === "\n" || ch === "\r") {
+        if (ch === "\n" || ch === "\r") currentLine = undefined;
+        return;
+      }
+      const [x, y] = pos;
+      if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+      const advPt = advances?.[glyphIndex];
+      const nextPos = positions[glyphIndex + 1];
+      const advanceEmu = advPt !== undefined && Number.isFinite(advPt)
+        ? ptToEmu(advPt)
+        : nextPos && Math.abs(nextPos[1] - y) <= lineToleranceEmu && nextPos[0] > x
+          ? nextPos[0] - x
+          : fallbackAdvanceEmu;
+      if (!currentLine || Math.abs(currentLine.y - y) > lineToleranceEmu) {
+        currentLine = { y, entries: [] };
+        lines.push(currentLine);
+      }
+      currentLine.entries.push({ runIndex, glyphIndex, x, y, advanceEmu });
+    });
+  });
+
+  if (!lines.length) return runs;
+  const nextPositionsByRun = runs.map((run) =>
+    run.glyphs?.positionSpace === "text-frame" && run.glyphs.positions
+      ? run.glyphs.positions.map(([x, y]): [number, number] => [x, y])
+      : undefined,
+  );
+  for (const line of lines) {
+    if (!line.entries.length) continue;
+    let lineStart = Infinity;
+    let lineEnd = -Infinity;
+    for (const entry of line.entries) {
+      if (entry.x < lineStart) lineStart = entry.x;
+      if (entry.x + entry.advanceEmu > lineEnd) lineEnd = entry.x + entry.advanceEmu;
+    }
+    const lineWidth = Math.max(0, lineEnd - lineStart);
+    const targetStart = align === "right"
+      ? Math.max(0, boxWidthEmu - lineWidth)
+      : align === "center"
+        ? Math.max(0, (boxWidthEmu - lineWidth) / 2)
+        : 0;
+    const deltaX = targetStart - lineStart;
+    for (const entry of line.entries) {
+      const positions = nextPositionsByRun[entry.runIndex];
+      if (positions?.[entry.glyphIndex]) {
+        positions[entry.glyphIndex] = [Math.round(entry.x + deltaX), entry.y];
+      }
+    }
+  }
+
+  return runs.map((run, index) => {
+    const positions = nextPositionsByRun[index];
+    if (!positions || !run.glyphs) return run;
+    return { ...run, glyphs: { ...run.glyphs, positions, positionSpace: "text-frame" as const } };
+  });
+}
+
+function paragraphsWithAlign(textBox: IPdfTextObject, align: Exclude<PdfAlign, "justify">): IPdfParagraph[] {
+  if (textBox.paragraphs?.length) return textBox.paragraphs.map((paragraph) => ({ ...paragraph, align }));
+  const runs = textBox.runs ?? [];
+  const paragraphs: IPdfParagraph[] = [];
+  let current: number[] = [];
+  runs.forEach((run, index) => {
+    const parts = run.text.split("\n");
+    parts.forEach((_part, partIndex) => {
+      if (partIndex > 0) {
+        paragraphs.push({ runIndexes: current.length ? current : [index], align });
+        current = [];
+      }
+      if (!current.includes(index)) current.push(index);
+    });
+  });
+  paragraphs.push({ runIndexes: current.length ? current : [0], align });
+  return paragraphs;
+}
+
+function measureImageDimensions(src: string): Promise<{ width: number; height: number }> {
+  return new Promise((resolve) => {
+    const fallback = { width: 320, height: 200 };
+    if (typeof Image === "undefined") return resolve(fallback);
+    const img = new Image();
+    img.onload = () => resolve({
+      width: img.naturalWidth > 0 ? img.naturalWidth : fallback.width,
+      height: img.naturalHeight > 0 ? img.naturalHeight : fallback.height,
+    });
+    img.onerror = () => resolve(fallback);
+    img.src = src;
+  });
+}
+
+function resolvePdfAlignTarget(state: IPdfEditorSession): PdfAlignTarget | undefined {
+  const anchor = state.selection.anchors.find((item) => item.id === state.selection.primaryAnchorId) ?? state.selection.anchors[0];
+  if (!anchor || !("objectId" in anchor) || !anchor.objectId) return undefined;
+  const overlay = state.editState.overlayObjects[anchor.objectId];
+  if (!overlay || overlay.object.locked || !isSemanticEditableObject(overlay.object)) return undefined;
+
+  if (overlay.object.type === PdfObjectType.TABLE) {
+    const cellId = "cellId" in anchor ? anchor.cellId : undefined;
+    const cell = cellId ? overlay.object.cells.find((item) => item.id === cellId) : undefined;
+    const story = cell?.contentStoryId ? state.editState.overlayTextStories[cell.contentStoryId] : undefined;
+    if (!story?.blocks.length) return undefined;
+    return {
+      kind: "story",
+      storyId: story.id,
+      blockIds: story.blocks.map((block) => block.id),
+      align: story.blocks[0]?.align ?? "left",
+    };
+  }
+
+  if (overlay.object.type !== PdfObjectType.TEXT_BOX) return undefined;
+  const textBox = overlay.object as IPdfTextObject;
+  if (textBox.textStoryId) {
+    const story = state.editState.overlayTextStories[textBox.textStoryId];
+    if (!story?.blocks.length) return undefined;
+    const targetBlockId = "blockId" in anchor && anchor.blockId && story.blocks.some((b) => b.id === anchor.blockId)
+      ? anchor.blockId
+      : undefined;
+    const blocks = targetBlockId ? story.blocks.filter((b) => b.id === targetBlockId) : story.blocks;
+    return {
+      kind: "story",
+      storyId: story.id,
+      blockIds: blocks.map((block) => block.id),
+      align: blocks[0]?.align ?? "left",
+    };
+  }
+
+  const current = textBox.paragraphs?.[0]?.align;
+  const align: Exclude<PdfAlign, "justify"> = current === "center" || current === "right" || current === "left"
+    ? current
+    : anchorToAlign(textBox.textAnchor);
+  return { kind: "textbox", pageId: overlay.pageId, objectId: textBox.id, align };
+}
+
+function resolveSelectedOverlay(state: IPdfEditorSession) {
+  const anchor = state.selection.anchors.find((item) => item.id === state.selection.primaryAnchorId) ?? state.selection.anchors[0];
+  if (!anchor || !("objectId" in anchor) || !anchor.objectId) return undefined;
+  const overlay = state.editState.overlayObjects[anchor.objectId];
+  if (!overlay || overlay.object.locked || !isSemanticEditableObject(overlay.object)) return undefined;
+  return overlay;
+}
 
 export const mount: MountEditor<PdfSession> = async (container, file, data, options) => {
   const { locale } = options;
@@ -113,23 +355,273 @@ export const mount: MountEditor<PdfSession> = async (container, file, data, opti
       await (await import("./pdf-starters")).preparePdf(initial, file.templateId);
     }
     const pdf = loaded || api.createPdf({ ...(data ? rebindSnapshotUnitId(data as Data, file.id) : initial), id: file.id, name: file.name });
+    const injector = univer.__getInjector();
+    // Read-only viewer mounts register `UniverPdfsUIPlugin` with `editor.enabled = false`, omitting editor DI services.
+    const runtime = injector.has(IPdfEditorRuntimeService) ? injector.get(IPdfEditorRuntimeService) : undefined;
+    const insertService = injector.has(PdfInsertService) ? injector.get(PdfInsertService) : undefined;
+    const commandService = injector.get(ICommandService);
+    const docSelectionService = injector.has(DocSelectionManagerService) ? injector.get(DocSelectionManagerService) : undefined;
+    const undoRedoService = injector.get(IUndoRedoService);
+    const instanceService = injector.get(IUniverInstanceService);
+    const editable = can(file, "canEdit");
+    const collaboration = together ? together.collaborationState(univer, api, file.id, undefined) : undefined;
+
+    const getModel = () => instanceService.getUnit<PdfDocumentModel>(file.id, UniverInstanceType.UNIVER_PDF) ?? undefined;
+    const getSessionState = () => {
+      const parts = runtime?.getStateParts(file.id);
+      return parts ? composePdfEditorSessionState(parts) : undefined;
+    };
+    const activePage = () => {
+      const parts = runtime?.getStateParts(file.id);
+      const activeId = parts?.ephemeral.viewport?.activePageId ?? parts?.local.selection.activePageId;
+      if (activeId) {
+        const matched = pdf.getPages().find((page) => page.getId() === activeId);
+        if (matched) return matched;
+      }
+      return pdf.getPageByIndex(0);
+    };
+
+    /** Applies one or more durable PDF mutations atomically with undo/redo and live canvas invalidation. */
+    async function commitMutations(reason: PdfEditorMutationReason, mutations: PdfEditorMutation[]): Promise<boolean> {
+      const model = getModel();
+      if (!model || !mutations.length) return false;
+      const now = Date.now();
+      const baseRevision = model.getEditState().revision;
+      const batch: IPdfEditorMutationBatch = {
+        id: `${file.id}:batch:${crypto.randomUUID().slice(0, 12)}`,
+        documentId: file.id,
+        reason,
+        createdAt: now,
+        baseRevision,
+        atomic: true,
+        mutations: mutations.map((mutation, index) => ({ ...mutation, sequence: baseRevision + index + 1 })),
+      };
+      const applied = await commandService.executeCommand(ApplyPdfMutationBatchMutation.id, { unitId: file.id, batch });
+      if (!applied) return false;
+      runtime?.recordMutationBatch(file.id, batch, true);
+      const inverses = batch.mutations.map((mutation) => mutation.inverse).reverse();
+      if (inverses.every((inverse): inverse is PdfEditorMutation => Boolean(inverse))) {
+        if (!instanceService.getFocusedUnit()) instanceService.focusUnit(file.id);
+        undoRedoService.pushUndoRedo({
+          unitID: file.id,
+          id: batch.id,
+          undoMutations: [{ id: ApplyPdfHistoryCommand.id, params: { unitId: file.id, source: PdfEditorMutationSource.UNDO, mutations: inverses, atomic: true } }],
+          redoMutations: [{ id: ApplyPdfHistoryCommand.id, params: { unitId: file.id, source: PdfEditorMutationSource.REDO, mutations: batch.mutations, atomic: true } }],
+        });
+      }
+      return true;
+    }
+
+    const activeInlineDoc = (): DocumentDataModel | undefined => {
+      if (!runtime) return undefined;
+      const focused = instanceService.getFocusedUnit();
+      if (focused?.type === UniverInstanceType.UNIVER_DOC && runtime.getTextEditorHostUnitId(focused.getUnitId()) === file.id) {
+        return focused as DocumentDataModel;
+      }
+      return instanceService.getAllUnitsForType<DocumentDataModel>(UniverInstanceType.UNIVER_DOC)
+        .find((doc) => runtime.getTextEditorHostUnitId(doc.getUnitId()) === file.id);
+    };
+
+    const alignTarget = (): PdfAlignTarget | undefined => {
+      if (!editable) return undefined;
+      const state = getSessionState();
+      const base = state ? resolvePdfAlignTarget(state) : undefined;
+      const inlineDoc = activeInlineDoc();
+      if (!inlineDoc) return base;
+      const liveAlign = fromHorizontalAlign(inlineDoc.getBody()?.paragraphs?.[0]?.paragraphStyle?.horizontalAlign);
+      if (base?.kind === "textbox") {
+        const safeAlign = liveAlign && liveAlign !== "justify" ? liveAlign : base.align;
+        return { ...base, align: safeAlign };
+      }
+      if (base?.kind === "story") {
+        return { ...base, align: liveAlign ?? base.align };
+      }
+      return { kind: "story", storyId: "", blockIds: [], align: liveAlign ?? "left" };
+    };
+
+    const hasSelectedImage = (): boolean => {
+      if (!editable || !insertService) return false;
+      const selected = insertService.getSelectedImage()?.object;
+      return Boolean(selected && selected.type === PdfObjectType.IMAGE && !selected.locked && isSemanticEditableObject(selected));
+    };
+
+    const hasSelectedOverlay = (): boolean => {
+      if (!editable) return false;
+      const state = getSessionState();
+      return Boolean(state && resolveSelectedOverlay(state));
+    };
+
     return {
       api, commands: commandBridge(univer),
-      ...(together ? { collaboration: together.collaborationState(univer, api, file.id, undefined) } : {}),
+      ...(collaboration ? { collaboration } : {}),
+      prepareSave() { void runtime?.commitCanvasEdit(file.id); },
+      selectionFormat() {
+        const target = alignTarget();
+        return target ? { align: target.align } : {};
+      },
+      watchSelection(acted) {
+        if (!runtime) return () => {};
+        const subscription = runtime.changed$.subscribe((event) => {
+          if (event.unitId === file.id) acted();
+        });
+        return () => subscription.unsubscribe();
+      },
       focusPassage({ anchor }) {
-        if (anchor.kind !== "page") return false;
+        if (anchor.kind !== "page" || !runtime) return false;
         const page = pdf.getPageByIndex(anchor.page - 1);
-        return !!page && !!univer.__getInjector().get(IPdfEditorRuntimeService).navigateToPage(file.id, page.getId());
+        return !!page && !!runtime.navigateToPage(file.id, page.getId());
       },
       save: () => pdf.save(), dispose: () => { stopTheme?.(); univer.dispose(); },
       exchange: {
         imports: ["pdf"],
         importFile: (source) => api.importPdfToSnapshotAsync(source),
-        exports: { pdf: () => api.exportPdfBySnapshotAsync(pdf.save()) },
+        ...(together ? {
+          // Upload raw PDF bytes and let the workspace server convert directly into Drive file parts and a unit,
+          // avoiding a huge inline-base64 JSON round-trip through the browser and ensuring images/fonts render.
+          importToFile: async (source: File, parentId: string | null) => {
+            const created = await createFile("pdf", parentId, {
+              name: source.name.replace(/\.[^.]+$/, ""),
+              blob: source,
+              importName: source.name,
+            });
+            try {
+              await openForCollaboration(created.id);
+              return created;
+            } catch (error) {
+              await updateFile(created.id, { trashedAt: Date.now() }).catch(() => undefined);
+              await deleteFile(created.id).catch(() => undefined);
+              throw error;
+            }
+          },
+        } : {}),
+        exports: {
+          pdf: async () => {
+            await runtime?.commitCanvasEdit(file.id);
+            if (together) {
+              await collaboration?.flush();
+              return api.exportPdfByUnitIdAsync(file.id);
+            }
+            return api.exportPdfBySnapshotAsync(pdf.save());
+          },
+        },
       },
       preview: () => `${pdf.getPages().length}`,
       zoom: (ratio) => api.executeCommand("pdf.operation.set-zoom-ratio", { zoomRatio: ratio }),
-      addImage: async (source) => await pdf.getPageByIndex(0)?.insertImageAsync(source) ?? false,
+      addImage: async (source, fromDrivePart = false) => {
+        const page = activePage();
+        if (!page) return false;
+        const pageModel = getModel()?.getDocument().pages.find((item) => item.id === page.getId());
+        const probeSrc = fromDrivePart ? filePartUrl(file.id, source) : source;
+        const natural = await measureImageDimensions(probeSrc);
+        if (pageModel) {
+          const bbox = fitPdfManagedImageIntoPage(natural, getPdfPageVisibleModelBox(pageModel));
+          return await page.insertImageAsync(source, {
+            ...(fromDrivePart ? { imageSourceType: ImageSourceType.UUID } : {}),
+            left: emuToPt(bbox[0]),
+            top: emuToPt(bbox[1]),
+            width: emuToPt(bbox[2] - bbox[0]),
+            height: emuToPt(bbox[3] - bbox[1]),
+          });
+        }
+        return await page.insertImageAsync(source, fromDrivePart ? { imageSourceType: ImageSourceType.UUID } : undefined);
+      },
+      alignTarget,
+      alignText: async (align) => {
+        if (!editable || !runtime) return false;
+        const inlineDoc = activeInlineDoc();
+        if (inlineDoc && docSelectionService) {
+          const current = alignTarget();
+          if (current?.kind === "textbox" && align === "justify") return false;
+          const unitId = inlineDoc.getUnitId();
+          instanceService.focusUnit(unitId);
+          const search = { unitId, subUnitId: unitId };
+          let ranges = docSelectionService.getDocRanges(search);
+          if (!ranges.length) {
+            const endOffset = Math.max(0, (inlineDoc.getBody()?.dataStream.length ?? 2) - 2);
+            docSelectionService.replaceDocRanges([{ startOffset: 0, endOffset }], search);
+            ranges = docSelectionService.getDocRanges(search);
+          }
+          const alignType = toHorizontalAlign(align);
+          const paragraphs = inlineDoc.getBody()?.paragraphs ?? [];
+          const selectedParagraphs = paragraphs.filter((paragraph) =>
+            ranges.some((range) => range.startOffset <= paragraph.startIndex && range.endOffset >= paragraph.startIndex)
+            || ranges.length === 0,
+          );
+          const targetParagraphs = selectedParagraphs.length ? selectedParagraphs : paragraphs;
+          if (targetParagraphs.length && targetParagraphs.every((p) => p.paragraphStyle?.horizontalAlign === alignType)) {
+            return true;
+          }
+          return Boolean(await commandService.executeCommand(AlignOperationCommand.id, { alignType }));
+        }
+        await runtime.commitCanvasEdit(file.id);
+        const model = getModel();
+        const state = getSessionState();
+        if (!model || !state) return false;
+        const target = resolvePdfAlignTarget(state);
+        if (!target) return false;
+        const now = Date.now();
+        const createId = (prefix: string) => `${file.id}:${prefix}:${crypto.randomUUID().slice(0, 12)}`;
+        const actionContext = {
+          documentId: file.id,
+          editState: model.getEditState(),
+          selection: state.selection,
+          baseRevision: model.getEditState().revision,
+          now,
+          createId,
+        };
+
+        if (target.kind === "story") {
+          const story = model.getEditState().overlayTextStories[target.storyId];
+          if (!story) return false;
+          const mutations: PdfEditorMutation[] = [];
+          for (const blockId of target.blockIds) {
+            const currentBlock = story.blocks.find((block) => block.id === blockId);
+            if (!currentBlock) continue;
+            const res = pdfUpdateParagraphStyleAction.execute(actionContext, {
+              storyId: target.storyId,
+              blockId,
+              patch: { align },
+              currentBlock,
+            });
+            if (res.batch?.mutations.length) mutations.push(...res.batch.mutations);
+          }
+          return commitMutations(PdfEditorMutationReason.EDIT_STYLE, mutations);
+        }
+
+        // Plain TEXT_BOX supports left / center / right via `textAnchor` (and paragraph layout align if committed).
+        if (align === "justify") return false;
+        const overlay = model.getEditState().overlayObjects[target.objectId];
+        if (!overlay || overlay.object.type !== PdfObjectType.TEXT_BOX) return false;
+        const textBox = overlay.object as IPdfTextObject;
+        const mutations: PdfEditorMutation[] = [];
+        const styleResult = pdfUpdateTextStyleAction.execute(actionContext, {
+          pageId: target.pageId,
+          objectId: target.objectId,
+          textAnchor: alignToAnchor(align),
+        });
+        if (styleResult.batch?.mutations.length) mutations.push(...styleResult.batch.mutations);
+        const runs = realignTextFrameRuns(textBox.runs, textBox.bbox, align);
+        const text = (runs ?? []).map((run) => run.text).join("");
+        const textResult = pdfEditTextAction.execute(actionContext, {
+          pageId: target.pageId,
+          objectId: target.objectId,
+          text,
+          runs,
+          paragraphs: paragraphsWithAlign(textBox, align),
+        });
+        if (textResult.batch?.mutations.length) mutations.push(...textResult.batch.mutations);
+        return commitMutations(PdfEditorMutationReason.EDIT_STYLE, mutations);
+      },
+      hasSelectedImage,
+      hasSelectedOverlay,
+      hasFlippableSelection: () => hasSelectedImage() || hasSelectedOverlay(),
+      hasDeletableSelection: () => {
+        if (!editable) return false;
+        const state = getSessionState();
+        return Boolean(state && state.selection.anchors.length > 0);
+      },
+      toolMode: () => runtime?.getStateParts(file.id)?.local.mode ?? PdfEditorToolMode.SELECT,
+      viewFlag: (key) => Boolean(runtime?.getStateParts(file.id)?.ephemeral.view?.[key]),
     };
   } catch (error) {
     stopTheme?.();
@@ -146,12 +638,14 @@ const commands = {
   toolMode: "pdf.operation.set-tool-mode",
   toggleView: "pdf.operation.toggle-view",
   inspector: "pdf.operation.toggle-inspector",
+  insertImage: "pdf.command.insert.image",
   deleteSelection: "pdf.command.delete-selection",
   arrange: "pdf.command.arrange-selection",
   flip: "pdf.command.flip-selection",
   rotate: "pdf.command.rotate-image-selection",
   clearInk: "pdf.command.clear-active-page-ink",
 } as const;
+
 // The SDK's editing modes that work on existing content, in the order of Adobe Acrobat's comment tools.
 const modes = [
   { mode: PdfEditorToolMode.SELECT, label: "Select", icon: MousePointer2 },
@@ -161,16 +655,47 @@ const modes = [
   { mode: PdfEditorToolMode.INK, label: "Draw", icon: Pencil },
 ];
 
-const insertImage = async ({ session }: Context) => {
-  const source = await pickImage();
-  return source ? session.addImage(source) : undefined;
-};
-const execute = (command: { id: string }) => ({ session }: Context) => session.commands.execute(command.id);
+// The SDK's 12 PDF list presets (`PdfListPresetId`), matching its exact level 0/1/2 markers in a 3x2 visual grid.
+const pdfBullets: readonly { value: PdfListPresetId; label: string; preview: readonly [string, string, string] }[] = [
+  { value: PdfListPresetId.UNORDERED_DISC, label: "Filled circles", preview: ["•", "◦", "▪"] },
+  { value: PdfListPresetId.UNORDERED_CIRCLE, label: "Hollow circles", preview: ["◦", "•", "▪"] },
+  { value: PdfListPresetId.UNORDERED_SQUARE, label: "Squares", preview: ["▪", "•", "◦"] },
+  { value: PdfListPresetId.UNORDERED_DIAMOND, label: "Diamonds", preview: ["◆", "◇", "▪"] },
+  { value: PdfListPresetId.UNORDERED_CHECK, label: "Check marks", preview: ["✓", "•", "◦"] },
+  { value: PdfListPresetId.UNORDERED_ARROW, label: "Arrows", preview: ["➜", "▸", "•"] },
+];
+const pdfNumberings: readonly { value: PdfListPresetId; label: string; preview: readonly [string, string, string] }[] = [
+  { value: PdfListPresetId.ORDERED_DECIMAL_DOT, label: "1., 2., 3.", preview: ["1.", "2.", "3."] },
+  { value: PdfListPresetId.ORDERED_DECIMAL_PAREN, label: "1), 2), 3)", preview: ["1)", "2)", "3)"] },
+  { value: PdfListPresetId.ORDERED_MULTILEVEL, label: "1., 1.1., 1.1.1.", preview: ["1.", "1.1.", "1.1.1."] },
+  { value: PdfListPresetId.ORDERED_ALPHA, label: "A., a., A.", preview: ["A.", "a.", "A."] },
+  { value: PdfListPresetId.ORDERED_NUMBER_ALPHA, label: "1., a., 1.", preview: ["1.", "a.", "1."] },
+  { value: PdfListPresetId.ORDERED_DECIMAL_ZERO, label: "01., 02., 03.", preview: ["01.", "02.", "03."] },
+];
+
+const alignIcons = {
+  left: AlignLeft,
+  center: AlignCenter,
+  right: AlignRight,
+  justify: AlignJustify,
+} as const;
+
+const execute = (command: { id: string }, params?: object) => ({ session }: Context) => session.commands.execute(command.id, params);
 
 // Google has no PDF editor, so the menus keep the arrangement of Docs and Slides and add the SDK's PDF tools.
 export function menus(session: PdfSession): MenuGroup<Context>[] {
-  const command = (id: string, label: string, target: CommandRef, params?: object) =>
-    commandEntry(session, id, label, target, { params });
+  const command = (id: string, label: string, target: CommandRef, extra?: Parameters<typeof commandEntry<PdfSession>>[4]) =>
+    commandEntry(session, id, label, target, extra);
+  const needsAlign = ({ session: current }: Context) => !current.alignTarget() && ("selection" as const);
+  const needsJustify = ({ session: current }: Context) => {
+    const target = current.alignTarget();
+    if (!target) return "selection" as const;
+    return target.kind === "textbox" ? ("unsupported" as const) : false;
+  };
+  const needsImage = ({ session: current }: Context) => !current.hasSelectedImage() && ("selection" as const);
+  const needsOverlay = ({ session: current }: Context) => !current.hasSelectedOverlay() && ("selection" as const);
+  const needsFlippable = ({ session: current }: Context) => !current.hasFlippableSelection() && ("selection" as const);
+
   return [
     fileMenu<PdfSession>({
       kind: "pdf",
@@ -180,14 +705,20 @@ export function menus(session: PdfSession): MenuGroup<Context>[] {
     { id: "edit", label: "Edit", entries: [
       ...undoRedo<PdfSession>(),
       "separator",
-      command("edit.delete", "Delete", commands.deleteSelection),
+      command("edit.cut", "Cut", CutCommand, { shortcut: "Mod+X" }),
+      command("edit.copy", "Copy", CopyCommand, { shortcut: "Mod+C" }),
+      command("edit.paste", "Paste", PasteCommand, { shortcut: "Mod+V" }),
+      "separator",
+      command("edit.delete", "Delete", commands.deleteSelection, {
+        blocked: ({ session: current }) => !current.hasDeletableSelection() && "selection",
+      }),
       "separator",
       unavailable("edit.find", "Find and replace", "unsupported", "Mod+Shift+H"),
     ] },
     { id: "view", label: "View", entries: [
-      command("view.organizer", "Page thumbnails", commands.toggleView, { key: "showOrganizer" }),
-      command("view.annotations", "Annotations", commands.toggleView, { key: "showAnnotations" }),
-      command("view.continuous", "Continuous scrolling", commands.toggleView, { key: "continuousScroll" }),
+      command("view.organizer", "Page thumbnails", commands.toggleView, { params: { key: "showOrganizer" }, checked: ({ session: current }) => current.viewFlag("showOrganizer") }),
+      command("view.annotations", "Annotations", commands.toggleView, { params: { key: "showAnnotations" }, checked: ({ session: current }) => current.viewFlag("showAnnotations") }),
+      command("view.continuous", "Continuous scrolling", commands.toggleView, { params: { key: "continuousScroll" }, checked: ({ session: current }) => current.viewFlag("continuousScroll") }),
       command("view.inspector", "Properties panel", commands.inspector),
       unavailable("view.comments", "Comments", "unsupported"),
       "separator",
@@ -195,10 +726,31 @@ export function menus(session: PdfSession): MenuGroup<Context>[] {
       fullScreen<PdfSession>(),
     ] },
     { id: "insert", label: "Insert", entries: [
-      { id: "insert.image", label: "Image", run: insertImage },
+      { id: "insert.image", label: "Image", children: [
+        command("insert.image.upload", "Upload from computer", commands.insertImage),
+        driveImageEntry<PdfSession>((current, part) => current.addImage(part, true)),
+      ] },
       command("insert.text", "Text box", PdfInsertTextBoxCommand),
       command("insert.paragraph", "Paragraph", PdfInsertParagraphCommand),
-      command("insert.list", "List", PdfInsertListCommand),
+      { id: "insert.list", label: "List", children: [
+        {
+          id: "insert.list.bullet", label: "Bulleted list", layout: "grid",
+          run: session.commands.has(PdfInsertListCommand.id) ? execute(PdfInsertListCommand, { value: PdfListPresetId.UNORDERED_DISC }) : undefined,
+          children: pdfBullets.map(({ value, label, preview }) => ({
+            ...command(`insert.list.bullet.${value}`, label, PdfInsertListCommand, { params: { value } }),
+            preview,
+          })),
+        },
+        {
+          id: "insert.list.ordered", label: "Numbered list", layout: "grid",
+          run: session.commands.has(PdfInsertListCommand.id) ? execute(PdfInsertListCommand, { value: PdfListPresetId.ORDERED_DECIMAL_DOT }) : undefined,
+          children: pdfNumberings.map(({ value, label, preview }) => ({
+            ...command(`insert.list.ordered.${value}`, label, PdfInsertListCommand, { params: { value } }),
+            literal: true,
+            preview,
+          })),
+        },
+      ] },
       {
         id: "insert.table", label: "Table", reason: "plugin",
         panel: session.commands.has(PdfInsertTableCommand.id)
@@ -212,20 +764,37 @@ export function menus(session: PdfSession): MenuGroup<Context>[] {
       "separator",
       command("insert.page", "Page", PdfInsertPageCommand),
     ] },
-    { id: "arrange", label: "Arrange", entries: [
-      { id: "arrange.order", label: "Order", children: [
-        command("arrange.order.forward", "Bring forward", commands.arrange, { delta: 1 }),
-        command("arrange.order.backward", "Send backward", commands.arrange, { delta: -1 }),
+    { id: "format", label: "Format", entries: [
+      { id: "format.alignment", label: "Align", blocked: needsAlign, children: [
+        { id: "format.align.left", label: "Left", blocked: needsAlign, checked: ({ format }) => format.align === "left", run: ({ session: current }) => current.alignText("left") },
+        { id: "format.align.center", label: "Center", blocked: needsAlign, checked: ({ format }) => format.align === "center", run: ({ session: current }) => current.alignText("center") },
+        { id: "format.align.right", label: "Right", blocked: needsAlign, checked: ({ format }) => format.align === "right", run: ({ session: current }) => current.alignText("right") },
+        { id: "format.align.justify", label: "Justified", blocked: needsJustify, checked: ({ format }) => format.align === "justify", run: ({ session: current }) => current.alignText("justify") },
       ] },
-      { id: "arrange.rotate", label: "Rotate", children: [
-        command("arrange.rotate.clockwise", "Rotate clockwise 90°", commands.rotate, { direction: "right" }),
-        command("arrange.rotate.counter", "Rotate counter-clockwise 90°", commands.rotate, { direction: "left" }),
-        command("arrange.rotate.horizontal", "Flip horizontally", commands.flip, { axis: "horizontal" }),
-        command("arrange.rotate.vertical", "Flip vertically", commands.flip, { axis: "vertical" }),
+      "separator",
+      { id: "format.image", label: "Image", blocked: needsImage, children: [
+        command("format.image.rotate-clockwise", "Rotate clockwise 90°", commands.rotate, { params: { direction: "right" }, blocked: needsImage }),
+        command("format.image.rotate-counter", "Rotate counter-clockwise 90°", commands.rotate, { params: { direction: "left" }, blocked: needsImage }),
+        "separator",
+        command("format.image.flip-horizontal", "Flip horizontally", commands.flip, { params: { axis: "horizontal" }, blocked: needsImage }),
+        command("format.image.flip-vertical", "Flip vertically", commands.flip, { params: { axis: "vertical" }, blocked: needsImage }),
+      ] },
+    ] },
+    { id: "arrange", label: "Arrange", entries: [
+      { id: "arrange.order", label: "Order", blocked: needsOverlay, children: [
+        command("arrange.order.forward", "Bring forward", commands.arrange, { params: { delta: 1 }, blocked: needsOverlay }),
+        command("arrange.order.backward", "Send backward", commands.arrange, { params: { delta: -1 }, blocked: needsOverlay }),
+      ] },
+      { id: "arrange.flip", label: "Flip", blocked: needsFlippable, children: [
+        command("arrange.rotate.horizontal", "Flip horizontally", commands.flip, { params: { axis: "horizontal" }, blocked: needsFlippable }),
+        command("arrange.rotate.vertical", "Flip vertically", commands.flip, { params: { axis: "vertical" }, blocked: needsFlippable }),
       ] },
     ] },
     { id: "tools", label: "Tools", entries: [
-      ...modes.map(({ mode, label }) => command(`tools.mode.${mode}`, label, commands.toolMode, { mode })),
+      ...modes.map(({ mode, label }) => command(`tools.mode.${mode}`, label, commands.toolMode, {
+        params: { mode },
+        checked: ({ session: current }) => current.toolMode() === mode,
+      })),
       command("tools.clear-ink", "Clear drawings on this page", commands.clearInk),
       "separator",
       notificationSettingsEntry<PdfSession>(),
@@ -237,18 +806,38 @@ export function menus(session: PdfSession): MenuGroup<Context>[] {
 
 export function toolbar(session: PdfSession): ToolEntry<Context>[] {
   const run = (target: CommandRef, params?: object) => commandRun(session, target, params);
+  const needsAlign = ({ session: current }: Context) => !current.alignTarget() && ("selection" as const);
+  const needsJustify = ({ session: current }: Context) => {
+    const target = current.alignTarget();
+    if (!target) return "selection" as const;
+    return target.kind === "textbox" ? ("unsupported" as const) : false;
+  };
   return [
     ...historyTools<PdfSession>(),
     { type: "button", id: "tool.print", label: "Print", icon: Printer, run: run(commands.print) },
     "separator",
     zoomTool<PdfSession>(),
     "separator",
-    ...modes.map(({ mode, label, icon }): ToolEntry<Context> => (
-      { type: "button", id: `tool.mode.${mode}`, label, icon, run: run(commands.toolMode, { mode }) })),
+    ...modes.map(({ mode, label, icon }): ToolEntry<Context> => ({
+      type: "button", id: `tool.mode.${mode}`, label, icon,
+      active: ({ session: current }) => current.toolMode() === mode,
+      run: run(commands.toolMode, { mode }),
+    })),
     "separator",
     { type: "button", id: "tool.text", label: "Text box", icon: Type, showLabel: true, run: execute(PdfInsertTextBoxCommand) },
-    { type: "button", id: "tool.image", label: "Image", icon: ImagePlus, showLabel: true, run: insertImage },
-    "separator",
+    { type: "button", id: "tool.image", label: "Image", icon: ImagePlus, showLabel: true, run: run(commands.insertImage) },
     { type: "button", id: "tool.page", label: "Page", icon: FilePlus2, showLabel: true, run: execute(PdfInsertPageCommand) },
+    "separator",
+    {
+      type: "menu", id: "tool.align", label: "Align", icon: AlignLeft,
+      iconFor: ({ format }) => alignIcons[format.align ?? "left"],
+      arrow: true, layout: "row", blocked: needsAlign,
+      entries: [
+        { id: "tool.align.left", label: "Left", icon: AlignLeft, checked: ({ format }) => format.align === "left", run: ({ session: current }) => current.alignText("left") },
+        { id: "tool.align.center", label: "Center", icon: AlignCenter, checked: ({ format }) => format.align === "center", run: ({ session: current }) => current.alignText("center") },
+        { id: "tool.align.right", label: "Right", icon: AlignRight, checked: ({ format }) => format.align === "right", run: ({ session: current }) => current.alignText("right") },
+        { id: "tool.align.justify", label: "Justified", icon: AlignJustify, blocked: needsJustify, checked: ({ format }) => format.align === "justify", run: ({ session: current }) => current.alignText("justify") },
+      ],
+    },
   ];
 }

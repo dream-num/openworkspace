@@ -1,24 +1,19 @@
 import { useEffect, useState } from "react";
 import { appById } from "@open-workspace/client-core/apps";
-import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { useLiveEvents } from "@open-workspace/client-core/live";
+import type { PendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import { requestPage } from "@open-workspace/core/request";
 import { todosApi, type Todo } from "./todos";
 
-const faces = { queued: "thinking", working: "working", in_review: "waiting", accepted: "done", failed: "blocked" } as const;
-
-export function TodoDraftReview({ todo, onChange, onError }: { todo: Todo; onChange: (todo: Todo) => void; onError: (error: unknown) => void }) {
+export function TodoDraftReview({ todo, agent, expanded, actions, onChange, onError, onSubmitted }: {
+  todo: Todo; agent?: string; expanded: boolean; actions: PendingAction; onChange(todo: Todo): void; onError(error: unknown): void; onSubmitted(): void;
+}) {
   const t = useT();
-  const [agent, setAgent] = useState<{ name: string; state: string }>();
   const [instruction, setInstruction] = useState("");
-  const [busy, setBusy] = useState(false);
   const work = todo.agentWork;
-  const loadAgent = () => { void callCapability<{ name: string; state: string }>("copilot.agent.get").then(setAgent, () => setAgent(undefined)); };
-  useEffect(loadAgent, []);
-  useLiveEvents(["copilot.agent.*"], loadAgent, loadAgent);
   useLiveEvents(["todos.item.changed"], event => {
-    if (event.subject === todo.id) void todosApi.get(todo.id).then(onChange, onError);
+    if (event.subject === todo.id) void todosApi.items({ ids: [todo.id] }).then(([found]) => { if (found) onChange(found); }, onError);
   });
   // A stopped worker or a pending approval can change progress before the task handler emits another event.
   useEffect(() => {
@@ -27,43 +22,41 @@ export function TodoDraftReview({ todo, onChange, onError }: { todo: Todo; onCha
     let timer: number;
     function refresh() {
       timer = window.setTimeout(() => {
-        void todosApi.get(todo.id).then(found => { if (active) onChange(found); }, () => {}).finally(() => { if (active) refresh(); });
+        void todosApi.items({ ids: [todo.id] }).then(([found]) => { if (active && found) onChange(found); }, () => {}).finally(() => { if (active) refresh(); });
       }, 3000);
     }
     refresh();
     return () => { active = false; window.clearTimeout(timer); };
   }, [todo.id, work?.state, onChange]);
-  const Mark = appById("agent")?.Mark;
-  const face = { size: 28, state: work ? faces[work.state] : "idle" as const };
-  async function decide(operation: () => Promise<Todo>) {
-    setBusy(true);
-    try { onChange(await operation()); setInstruction(""); } catch (error) { onError(error); } finally { setBusy(false); }
+  function decide(key: string, operation: () => Promise<Todo>) {
+    void actions.run(key, async () => {
+      try { onChange(await operation()); setInstruction(""); onSubmitted(); } catch (error) { onError(error); }
+    });
   }
-  if (!agent && !work) return null;
-  return <section className="cal-todo-steps">
-    {agent && <h3>{Mark && <Mark {...face}/>} {agent.name}</h3>}
+  const canAsk = todo.canDelegate && expanded;
+  return <>
     {work && <p role="status">{t(`calendar.tasks.draft.${work.state}`)}</p>}
     {work?.file && <p><a href={`#/file/${encodeURIComponent(work.file)}`}>{t("calendar.tasks.draft.open")}</a></p>}
     {work?.acceptedLink && work.file && work.acceptedDigest && appById("flows") && <p>
       <a href={`#/flows/report/${encodeURIComponent(work.file)}/${work.acceptedDigest}`}>{t("calendar.tasks.draft.propose")}</a></p>}
-    {work?.acceptedLink && <label className="cal-fields">{t("calendar.tasks.draft.acceptedLink")}<input type="url" readOnly
+    {work?.acceptedLink && <label className="cal-draft-field">{t("calendar.tasks.draft.acceptedLink")}<input type="url" readOnly
       value={new URL(work.acceptedLink, window.location.origin).href} onFocus={event => event.currentTarget.select()}/></label>}
     {work?.error && <p role="alert">{work.error}</p>}
     {work?.request && <p><a href={requestPage(work.request)}>{t("calendar.tasks.draft.approval")}</a></p>}
-    {todo.state === "open" && agent?.state === "active" && (todo.canDelegate || work?.state === "in_review") && <>
-      <label className="cal-fields">{t(work?.state === "in_review" ? "calendar.tasks.draft.feedback" : "calendar.tasks.draft.instruction")}
-        <textarea rows={2} maxLength={8192} value={instruction} onChange={event => setInstruction(event.target.value)}/>
+    {todo.state === "open" && agent && (canAsk || work?.state === "in_review") && <>
+      <label className="cal-draft-field">{t(work?.state === "in_review" ? "calendar.tasks.draft.feedback" : "calendar.tasks.draft.instruction")}
+        <textarea rows={2} disabled={!!actions.pending} maxLength={8192} value={instruction} onChange={event => setInstruction(event.target.value)}/>
       </label>
-      <div className="cal-dialog-actions">
-        {todo.canDelegate && <button type="button" className="cal-text-button" disabled={busy}
-          onClick={() => void decide(() => todosApi.delegate(todo.id, todo.version, instruction.trim()))}>{t("calendar.tasks.draft.delegate", { name: agent.name })}</button>}
+      <div className="cal-draft-actions">
+        {canAsk && <button type="button" className="cal-tonal" {...actions.button("delegate")}
+          onClick={() => decide("delegate", () => todosApi.delegate(todo.id, todo.version, instruction.trim()))}>{t("calendar.tasks.draft.delegate", { name: agent })}</button>}
         {work?.state === "in_review" && <>
-          <button type="button" className="cal-text-button" disabled={busy || !instruction.trim() || !work.file}
-            onClick={() => void decide(() => todosApi.review(todo.id, todo.version, "revise", instruction.trim()))}>{t("calendar.tasks.draft.revise")}</button>
-          <button type="button" className="cal-tonal" disabled={busy || !work.file}
-            onClick={() => void decide(() => todosApi.review(todo.id, todo.version, "accept"))}>{t("calendar.tasks.draft.accept")}</button>
+          <button type="button" className="cal-text-button" {...actions.button("revise", !instruction.trim() || !work.file)}
+            onClick={() => decide("revise", () => todosApi.review(todo.id, todo.version, "revise", instruction.trim()))}>{t("calendar.tasks.draft.revise")}</button>
+          <button type="button" className="cal-tonal" {...actions.button("accept", !work.file)}
+            onClick={() => decide("accept", () => todosApi.review(todo.id, todo.version, "accept"))}>{t("calendar.tasks.draft.accept")}</button>
         </>}
       </div>
     </>}
-  </section>;
+  </>;
 }

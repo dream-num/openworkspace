@@ -1,3 +1,4 @@
+import { DateRangeField } from "@open-workspace/client-core/ui/DateRangeField";
 import { useMemo, useState } from "react";
 import { useT } from "@open-workspace/client-core/i18n";
 import { Check, Plus, X } from "@open-workspace/client-core/ui/icons";
@@ -58,6 +59,11 @@ export function TaskExtras({ goal, id, value, change, first, last }: {
     return <button type="button" aria-expanded={expanded[key]} aria-pressed={expanded[key] || filled}
       onClick={() => setExpanded({ ...expanded, [key]: !expanded[key] })}><Icon size={14}/>{label}</button>;
   }
+  const baseline = {
+    start: value.start, end: value.end, showLabel: true,
+    onRange: (start: string, end: string) => change({ ...value, start, end }),
+    onClear: () => change({ ...value, start: "", end: "" }),
+  };
   return <div className="pt-extras">
     <div className="pt-choices">
       {button("plan", t("projects.plan.baseline"), !!value.start)}
@@ -72,16 +78,12 @@ export function TaskExtras({ goal, id, value, change, first, last }: {
     {expanded.plan && <section>
       <div className="psect-header">
         <strong>{t("projects.plan.onlyGantt")}</strong>
-        {value.start || value.end ? <button type="button" onClick={() => change({ ...value, start: "", end: "" })}>{t("projects.plan.remove")}</button>
-          : first && last && <button type="button" onClick={() => change({ ...value, start: first, end: last })}>{t("projects.plan.copy")}</button>}
+        {!value.start && !value.end && first && last && <button type="button" onClick={() => baseline.onRange(first, last)}>{t("projects.plan.copy")}</button>}
       </div>
       <div className="pt-times">
-        <label>{t("projects.plan.baseStart")}<input type="date" value={value.start} onChange={event => {
-          const start = event.target.value;
-          change({ ...value, start, end: start > value.end ? start : value.end });
-        }}/></label>
-        <label>{t("projects.plan.baseEnd")}<input type="date" min={value.start} value={value.end}
-          onChange={e => change({ ...value, end: e.target.value })}/></label>
+        <DateRangeField {...baseline} edge="start" label={t("projects.plan.baseStart")}
+          onChange={start => baseline.onRange(start, start > value.end ? start : value.end)}/>
+        <DateRangeField {...baseline} edge="end" label={t("projects.plan.baseEnd")} onChange={end => baseline.onRange(value.start, end)}/>
       </div>
     </section>}
     {expanded.links && <section>

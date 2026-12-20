@@ -1,3 +1,4 @@
+import { pendingButton, usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import { useState } from "react";
 import type { Availability } from "@open-workspace/core/capability";
 import type { MailAiReplyResult, MailAiSuggestTimesResult, MailAiSummaryResult, MailAiTimeSlot, MailMessage } from "@open-workspace/mail-contracts";
@@ -53,7 +54,7 @@ export function ThreadAiTools({
   const [replyBusy, setReplyBusy] = useState(false);
   const [replies, setReplies] = useState<MailAiReplyResult>();
   const [replyProblem, setReplyProblem] = useState("");
-  const [savingDraft, setSavingDraft] = useState(false);
+  const drafts = usePendingAction();
 
   async function runSummarize() {
     if (summaryBusy || reason) return;
@@ -113,8 +114,7 @@ export function ThreadAiTools({
   }
 
   async function saveReplyDraft(text: string) {
-    if (savingDraft || !canSend) return;
-    setSavingDraft(true);
+    if (!canSend) return;
     setReplyProblem("");
     try {
       await mailApi.saveDraft({
@@ -131,25 +131,23 @@ export function ThreadAiTools({
       onDraftSaved(t("mail.ai.reply.savedDraft"));
     } catch (failure) {
       setReplyProblem(errorText(failure));
-    } finally {
-      setSavingDraft(false);
     }
   }
 
   return <div className="ml-ai-zone">
     <div className="ml-ai-bar" role="group" aria-label={t("mail.ai.threadActions")}>
-      <button type="button" className="ml-ai-pill" disabled={Boolean(reason) || summaryBusy} title={reason ?? t("mail.ai.summary.action")}
+      <button type="button" className="ml-ai-pill" {...pendingButton(summaryBusy, Boolean(reason), t("mail.ai.summary.working"))} title={reason ?? t("mail.ai.summary.action")}
         onClick={() => void runSummarize()}>
-        <AgentEntryMark size={16}/><span>{t(summaryBusy ? "mail.ai.summary.working" : "mail.ai.summary.action")}</span>
+        <AgentEntryMark size={16}/><span>{t("mail.ai.summary.action")}</span>
       </button>
-      <button type="button" className="ml-ai-pill" disabled={Boolean(reason) || timesBusy} title={reason ?? t("mail.ai.times.action")}
+      <button type="button" className="ml-ai-pill" {...pendingButton(timesBusy, Boolean(reason), t("mail.ai.times.working"))} title={reason ?? t("mail.ai.times.action")}
         onClick={() => void runSuggestTimes()}>
-        <AgentEntryMark size={16}/><span>{t(timesBusy ? "mail.ai.times.working" : "mail.ai.times.action")}</span>
+        <AgentEntryMark size={16}/><span>{t("mail.ai.times.action")}</span>
       </button>
-      <button type="button" className="ml-ai-pill" disabled={Boolean(reason) || !canSend || replyBusy}
+      <button type="button" className="ml-ai-pill" {...pendingButton(replyBusy, Boolean(reason) || !canSend, t("mail.ai.reply.working"))}
         title={reason ?? (!canSend ? t("mail.web.readOnly") : t("mail.ai.reply.action"))}
         onClick={() => void runSuggestReplies()}>
-        <AgentEntryMark size={16}/><span>{t(replyBusy ? "mail.ai.reply.working" : "mail.ai.reply.action")}</span>
+        <AgentEntryMark size={16}/><span>{t("mail.ai.reply.action")}</span>
       </button>
       <button type="button" className={`ml-ai-pill ${panelOpen ? "active" : ""}`} aria-pressed={panelOpen} onClick={onTogglePanel}>
         <AgentEntryMark size={16}/><span>{t("mail.ai.panel.open")}</span>
@@ -201,8 +199,8 @@ export function ThreadAiTools({
               <span>{slot.label}</span>
               <div className="ml-ai-slot-actions">
                 {booked ? <a className="ml-text-button" href="#/calendar"><Check size={16} aria-hidden="true"/> {t("mail.ai.times.booked")}</a>
-                  : <button type="button" className="ml-outlined" disabled={bookingSlot === slot.start} onClick={() => void bookSlot(slot)}>
-                    {t(bookingSlot === slot.start ? "mail.ai.times.booking" : "mail.ai.times.book")}
+                  : <button type="button" className="ml-outlined" {...pendingButton(bookingSlot === slot.start, !!bookingSlot, t("mail.ai.times.booking"))} onClick={() => void bookSlot(slot)}>
+                    {t("mail.ai.times.book")}
                   </button>}
               </div>
             </li>;
@@ -236,7 +234,7 @@ export function ThreadAiTools({
               <button type="button" className="ml-outlined" onClick={() => onReplyWithText(message, item.text)}>
                 {t("mail.ai.reply.openDraft")}
               </button>
-              <button type="button" className="ml-text-button" disabled={savingDraft} onClick={() => void saveReplyDraft(item.text)}>
+              <button type="button" className="ml-text-button" {...drafts.click(String(idx), () => saveReplyDraft(item.text), !canSend)}>
                 {t("mail.ai.reply.saveDraft")}
               </button>
             </div>

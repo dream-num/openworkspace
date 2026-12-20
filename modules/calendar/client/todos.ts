@@ -47,20 +47,20 @@ export interface RuleProposal { item: string; expectedVersion: number; rule: Tas
 export const todosApi = {
   rules: () => callCapability<RuleSettings>("todos.rules.settings"),
   configureRules: (enabled: TaskRule[], expectedVersion: number) => callCapability<RuleSettings>("todos.rules.configure", { enabled, expectedVersion }),
-  suggest: (item: string) => callCapability<{ proposal?: RuleProposal }>("todos.rules.suggest", { item }),
+  suggest: (item: string, signal: AbortSignal) => callCapability<{ proposal?: RuleProposal }>("todos.rules.suggest", { item }, { signal }),
   acceptRule: (proposal: RuleProposal) => callCapability<{ applied: boolean }>("todos.rules.accept", { ...proposal }),
   undoRule: (item: string, expectedVersion: number, rule: TaskRule) => callCapability<{ undone: boolean }>("todos.rules.undo", { item, expectedVersion, rule }),
   lists: () => callCapability<TodoList[]>("todos.list.list"),
   createList: (title: string) => callCapability<TodoList>("todos.list.create", { title }),
   renameList: (list: string, title: string, expectedVersion: number) => callCapability<TodoList>("todos.list.update", { list, title, expectedVersion }),
   deleteList: (list: string) => callCapability<{ deleted: boolean }>("todos.list.delete", { list }),
-  items: (input: { list?: string; view?: TodoView; starred?: boolean; from?: Instant; to?: Instant; timeZone?: TimeZoneId }) =>
+  items: (input: { ids?: string[]; list?: string; view?: TodoView; starred?: boolean; from?: Instant; to?: Instant; timeZone?: TimeZoneId }) =>
     callCapability<{ items?: Todo[] }>("todos.item.list", input).then((answer) => Array.isArray(answer?.items) ? answer.items : []),
-  get: (item: string) => callCapability<Todo>("todos.item.get", { item }),
+  get: (item: string, signal?: AbortSignal) => callCapability<Todo>("todos.item.get", { item }, { signal }),
   create: (input: TodoChanges & { title: string; planned?: { start: string; end: string; timeZone?: TimeZoneId }; proposed?: boolean }) => callCapability<Todo>("todos.item.create", input),
   update: (item: string, changes: TodoChanges) => callCapability<Todo>("todos.item.update", { item, ...changes }),
-  schedule: (item: string, start: string, end: string, timeZone: TimeZoneId) => callCapability<Todo>("todos.item.schedule", { item, start, end, timeZone }),
-  unschedule: (item: string) => callCapability<Todo>("todos.item.unschedule", { item }),
+  schedule: (item: string, start: string, end: string, timeZone: TimeZoneId, expectedVersion?: number) => callCapability<Todo>("todos.item.schedule", { item, start, end, timeZone, expectedVersion }),
+  unschedule: (item: string, expectedVersion: number) => callCapability<Todo>("todos.item.unschedule", { item, expectedVersion }),
   /** Keeps the refusal's detail: with open steps, the server asks whether to finish them too (CAL-006). */
   complete: (item: string, options: { steps?: "complete" | "leave"; skip?: boolean } = {}) => capability<{ item: Todo; next?: Todo }>("todos.item.complete", { item, ...options }),
   reopen: (item: string) => callCapability<Todo>("todos.item.reopen", { item }),

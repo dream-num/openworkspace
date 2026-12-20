@@ -1,3 +1,4 @@
+import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import { LazyHairlineStage } from "@open-workspace/client-core/atmosphere";
 import { googleMeeting, workspaceMeeting } from "./meeting-link";
 import { callCardState, chatRoute, isTaskMention, extractFirstOutsideUrl, DEFAULT_QUICK_REACTIONS, MESSAGE, TODO_REMINDER_EVENT, TODO_REMINDER_MESSAGE_PREFIX, describeHistory, type CallNotice, type ChatApprovalCard, type ChatAuthor, type ChatMessage, type ChatPerson, type ConversationAgent, type ConversationView, type FileCard, type Notice, type TakeBackPolicy, type TodoReminderCard } from "@open-workspace/chat-contracts";
@@ -498,16 +499,17 @@ function ApprovalCardView({ card, conversationId, messageId }: { card: ChatAppro
 function AnswerFeedback({ message, conversation }: { message: ChatMessage; conversation: ConversationView }) {
   const t = useT();
   const [state, setState] = useState(message.agentAnswer!);
+  const feedback = usePendingAction();
   const [error, setError] = useState("");
   useEffect(() => setState(message.agentAnswer!), [message.agentAnswer]);
   const manager = conversation.kind === "space" && conversation.role === "manager";
-  const say = (verdict: "helpful" | "wrong" | "corrected") => void chatApi.answerFeedback(conversation.id, message.id, verdict)
+  const say = (verdict: "helpful" | "wrong" | "corrected") => chatApi.answerFeedback(conversation.id, message.id, verdict)
     .then((next) => setState({ ...(next.disputed ? { disputed: true as const } : {}), ...(next.mine ? { mine: next.mine as "helpful" } : {}) }), (failure) => setError(errorText(failure)));
   return <div className="ch-answer-feedback" role="group" aria-label={t("chat.answer.feedback")}>
     {state.disputed && <span className="ch-chip ch-disputed" role="status">{t("chat.answer.disputed")}</span>}
-    <button type="button" className="text-button" aria-pressed={state.mine === "helpful"} onClick={() => say("helpful")}>{t("chat.answer.helpful")}</button>
-    <button type="button" className="text-button" aria-pressed={state.mine === "wrong"} onClick={() => say("wrong")}>{t("chat.answer.wrong")}</button>
-    {manager && state.disputed && <button type="button" className="text-button" onClick={() => say("corrected")}>{t("chat.answer.corrected")}</button>}
+    <button type="button" className="text-button" aria-pressed={state.mine === "helpful"} {...feedback.click("helpful", () => say("helpful"))}>{t("chat.answer.helpful")}</button>
+    <button type="button" className="text-button" aria-pressed={state.mine === "wrong"} {...feedback.click("wrong", () => say("wrong"))}>{t("chat.answer.wrong")}</button>
+    {manager && state.disputed && <button type="button" className="text-button" {...feedback.click("corrected", () => say("corrected"))}>{t("chat.answer.corrected")}</button>}
     {error && <span className="ch-error" role="alert">{error}</span>}
   </div>;
 }

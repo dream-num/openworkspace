@@ -1,3 +1,4 @@
+import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
@@ -92,7 +93,8 @@ export function AgendaPanel({
   refresh(): void;
 }) {
   const t = useT();
-  const [busy, setBusy] = useState(false);
+  const actions = usePendingAction();
+  const busy = !!actions.pending;
   const [problem, setProblem] = useState<string>();
   const [goalDraft, setGoalDraft] = useState("");
   const [itemTitle, setItemTitle] = useState("");
@@ -108,18 +110,15 @@ export function AgendaPanel({
     setGoalDraft(view?.agenda.goal ?? "");
   }, [view?.agenda.goal]);
 
-  const run = async (work: () => Promise<unknown>) => {
-    setBusy(true);
+  const run = (work: () => Promise<unknown>, key = "agenda") => actions.run(key, async () => {
     setProblem(undefined);
     try {
       await work();
       refresh();
     } catch (error) {
       setProblem(errorText(error));
-    } finally {
-      setBusy(false);
     }
-  };
+  });
 
   if (!view) {
     return <div className="ma-panel"><LoadingBar placement="list" label={t("meet.agenda.loading")}/></div>;
@@ -180,9 +179,9 @@ export function AgendaPanel({
   const sendInstruction = (event: FormEvent) => {
     event.preventDefault();
     const text = instruction.trim();
-    if (!text) return;
+    if (!text || busy) return;
     setInstruction("");
-    void run(() => callCapability("meet.agent.instruct", { call, instruction: text }));
+    void run(() => callCapability("meet.agent.instruct", { call, instruction: text }), "instruct");
   };
 
   return (
@@ -451,7 +450,7 @@ export function AgendaPanel({
               placeholder={t("meet.agenda.instructPlaceholder")}
               aria-label={t("meet.agenda.instructPlaceholder")}
             />
-            <button type="submit" className="ma-btn-primary" disabled={busy || !instruction.trim()}>{t("meet.agenda.send")}</button>
+            <button type="submit" className="ma-btn-primary" {...actions.button("instruct", !instruction.trim())}>{t("meet.agenda.send")}</button>
           </form>
         </section>
       )}

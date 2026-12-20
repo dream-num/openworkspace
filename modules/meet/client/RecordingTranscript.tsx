@@ -1,3 +1,4 @@
+import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { useEffect, useRef, useState } from "react";
 import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
@@ -61,7 +62,8 @@ export function RecordingTranscript({ recording, clocks, media, play, compact }:
   const [id, setId] = useState<string>();
   const [revision, setRevision] = useState<number>();
   const { result, problem: readProblem, refresh } = useRecordingResult<Transcript>("transcription.transcript.get", "transcript", id, revision);
-  const [problem, setProblem] = useState<string>(), [pending, setPending] = useState(false);
+  const [problem, setProblem] = useState<string>(), [operation, setOperation] = useState<string>();
+  const pending = !!operation;
   const mounted = useRef(false);
   useEffect(() => {
     mounted.current = true;
@@ -74,12 +76,12 @@ export function RecordingTranscript({ recording, clocks, media, play, compact }:
     return () => { live = mounted.current = false; };
   }, [recording.id, recording.revision]);
   async function request() {
-    setPending(true); setProblem(undefined);
+    setOperation("request"); setProblem(undefined);
     try {
       const created = await callCapability<{ transcript: string }>("transcription.transcript.create", { recording: recording.id });
       if (mounted.current) setId(created.transcript);
     } catch (error) { if (mounted.current) setProblem(errorText(error)); }
-    finally { if (mounted.current) setPending(false); }
+    finally { if (mounted.current) setOperation(undefined); }
   }
   const [driveLink, setDriveLink] = useState<{ file: string; name: string }>();
   const [sharingFile, setSharingFile] = useState<WorkspaceFile>();
@@ -95,7 +97,7 @@ export function RecordingTranscript({ recording, clocks, media, play, compact }:
   }
   async function fileInDrive() {
     if (!result?.you?.export) return;
-    setPending(true); setProblem(undefined);
+    setOperation("file"); setProblem(undefined);
     try {
       const filed = await callCapability<{ file: string; name: string }>("transcription.transcript.file", {
         transcript: result.id,
@@ -107,16 +109,16 @@ export function RecordingTranscript({ recording, clocks, media, play, compact }:
         refresh();
       }
     } catch (error) { if (mounted.current) setProblem(errorText(error)); }
-    finally { if (mounted.current) setPending(false); }
+    finally { if (mounted.current) setOperation(undefined); }
   }
   async function exportSubtitles() {
     if (!result?.you?.export) return;
-    setPending(true); setProblem(undefined);
+    setOperation("export"); setProblem(undefined);
     try {
       const file = await callCapability<{ webvtt: string }>("transcription.transcript.export", { transcript: result.id, expectedRevision: result.revision });
       if (mounted.current) download(new Blob([file.webvtt], { type: "text/vtt;charset=utf-8" }), "meeting-transcript.vtt");
     } catch (error) { if (mounted.current) setProblem(errorText(error)); }
-    finally { if (mounted.current) setPending(false); }
+    finally { if (mounted.current) setOperation(undefined); }
   }
   if (!installed || !loaded || (!id && !["owner", "manager", "editor"].includes(recording.you.role ?? ""))) return null;
   const trigger = compact && <Button expanded={expanded} onClick={() => setExpanded(!expanded)}>{t("meet.transcript.title")}</Button>;
@@ -126,7 +128,7 @@ export function RecordingTranscript({ recording, clocks, media, play, compact }:
     {!id && <>
       {recording.transcription === "queue_full" && recording.you.role === "owner" && <p role="status">{t("meet.transcript.queueFull")}</p>}
       <p>{t("meet.transcript.destination")}</p>
-      <Button variant="tonal" disabled={pending} onClick={() => void request()}>{t("meet.transcript.generate")}</Button>
+      <Button variant="tonal" {...pendingButton(operation === "request", pending)} onClick={() => void request()}>{t("meet.transcript.generate")}</Button>
     </>}
     {(problem || readProblem) && <p role="alert">{problem || readProblem}</p>}
     {result && <>
@@ -150,11 +152,11 @@ export function RecordingTranscript({ recording, clocks, media, play, compact }:
       )}
       {result.state === "ready" && result.you?.export && (
         <div className="mr-transcript-actions">
-          <Button data-testid="transcript-file-drive" variant="tonal" icon={FileText} disabled={pending} onClick={() => void fileInDrive()}>
+          <Button data-testid="transcript-file-drive" variant="tonal" icon={FileText} {...pendingButton(operation === "file", pending)} onClick={() => void fileInDrive()}>
             {t(result.driveFile || driveLink ? "meet.transcript.updateDrive" : "meet.transcript.saveToDrive")}
           </Button>
           {filedId && <Button variant="outlined" icon={Users} onClick={() => void shareDocument()}>{t("meet.transcript.shareDocument")}</Button>}
-          <Button variant="outlined" icon={Download} disabled={pending} onClick={() => void exportSubtitles()}>{t("meet.transcript.download")}</Button>
+          <Button variant="outlined" icon={Download} {...pendingButton(operation === "export", pending)} onClick={() => void exportSubtitles()}>{t("meet.transcript.download")}</Button>
         </div>
       )}
       {result.state === "ready" && result.you?.export && <p className="mr-note">{t("meet.transcript.saveAudience")}</p>}

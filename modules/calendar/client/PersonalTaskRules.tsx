@@ -1,5 +1,6 @@
+import type { PendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import type { TimeZoneId } from "@open-workspace/core/localization";
 import { appointmentTime } from "./format";
@@ -25,24 +26,43 @@ export function PersonalTaskRules() {
   </details>;
 }
 
-export function TaskRuleActions({ todo, mine, zone, onError, onChanged }: { todo: Todo; mine: boolean; zone: TimeZoneId; onError: (e: unknown) => void; onChanged: () => void }) {
-  const t = useT(), locale = useLocale(), [proposal, setProposal] = useState<RuleProposal | null>(), [working, setWorking] = useState(false);
-  useEffect(() => { setProposal(undefined); }, [todo.id, todo.version]);
-  async function perform(action: () => Promise<unknown>) {
-    setWorking(true);
-    try { await action(); } catch (error) { onError(error); } finally { setWorking(false); }
+// Leave permission, availability and meeting provenance checks to the suggestion service.
+export function taskRuleFor(todo: Todo): TaskRule | undefined {
+  if (!todo.due || todo.assignedTo || todo.parent) return;
+  if (todo.state === "pending" && todo.source?.type === "minutes.summary" && !todo.sourceChanged) return "organizedMeeting";
+  if (todo.state === "open" && (!todo.planned || todo.ruleChanges?.some(change => change.rule === "weeklyPlan"))) return "weeklyPlan";
+}
+
+export function TaskRuleActions({ todo, preview, proposal, actions, zone, datesEdited, onRetry, onError, onChanged }: {
+  todo: Todo; preview: boolean; proposal: RuleProposal | "failed" | null | undefined; actions: PendingAction;
+  zone: TimeZoneId; datesEdited: boolean; onRetry(): void; onError(error: unknown): void; onChanged(): Promise<void>;
+}) {
+  const t = useT(), locale = useLocale();
+  const result = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => { result.current?.scrollIntoView({ block: "nearest" }); }, [preview, proposal]);
+
+  function perform(key: string, action: () => Promise<unknown>) {
+    void actions.run(key, async () => {
+      try { await action(); await onChanged(); } catch (error) { onError(error); }
+    });
   }
   return <>
-    {todo.ruleChanges?.map(change => <div className="cal-row" key={change.rule}><span>{t(`calendar.tasks.ruleBy.${change.rule}`, { agent: change.agent.name })}</span>
-      {mine && change.canUndo && <button type="button" className="cal-text-button" disabled={working}
-        onClick={() => void perform(async () => { await todosApi.undoRule(todo.id, todo.version, change.rule); onChanged(); })}>{t("calendar.tasks.ruleUndo")}</button>}</div>)}
-    {mine && !todo.assignedTo && todo.due && (todo.state === "open" || todo.state === "pending") && <div className="cal-row">
-      {proposal === undefined && <button type="button" className="cal-text-button" disabled={working}
-        onClick={() => void perform(async () => setProposal((await todosApi.suggest(todo.id)).proposal ?? null))}>{t("calendar.tasks.rulePreview")}</button>}
-      {proposal === null && <span role="status">{t("calendar.tasks.ruleNone")}</span>}
-      {proposal && <><span>{proposal.start && proposal.end ? appointmentTime({ start: proposal.start, end: proposal.end }, zone, locale, true) : t("calendar.tasks.ruleConfirm")}</span>
-        <button type="button" className="cal-tonal" disabled={working}
-          onClick={() => void perform(async () => { await todosApi.acceptRule(proposal); onChanged(); })}>{t("calendar.tasks.ruleAccept")}</button></>}
+    {todo.ruleChanges?.map(change => <div className="cal-rule-action" key={change.rule}>
+      <span>{t(`calendar.tasks.ruleBy.${change.rule}`, { agent: change.agent.name })}</span>
+      {change.canUndo && !datesEdited && <button type="button" className="cal-text-button" {...actions.button(change.rule)}
+        onClick={() => perform(change.rule, () => todosApi.undoRule(todo.id, todo.version, change.rule))}>{t("calendar.tasks.ruleUndo")}</button>}
+    </div>)}
+    {preview && <div ref={result} className="cal-rule-action" role="status">
+      {proposal === undefined && <span>{t(todo.state === "pending" ? "calendar.tasks.ruleLoading" : "calendar.tasks.findOpening")}</span>}
+      {proposal === null && <span>{t("calendar.tasks.ruleNone")}</span>}
+      {proposal === "failed" && <span>{t("calendar.tasks.ruleFailed")}</span>}
+      {(proposal === "failed" || actions.pending === "retry") && <button type="button" className="cal-text-button"
+        {...actions.button("retry")} onClick={onRetry}>{t("calendar.tasks.ruleRetry")}</button>}
+      {proposal && proposal !== "failed" && <><span>{proposal.start && proposal.end
+        ? <>{appointmentTime({ start: proposal.start, end: proposal.end }, zone, locale, true)}<small>{t("calendar.tasks.firstOpening")}</small></>
+        : t("calendar.tasks.ruleConfirm")}</span>
+        <button type="button" className="cal-tonal" {...actions.button("apply")}
+          onClick={() => perform("apply", () => todosApi.acceptRule(proposal))}>{t("calendar.tasks.ruleAccept")}</button></>}
     </div>}
   </>;
 }

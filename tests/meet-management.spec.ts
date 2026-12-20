@@ -5,7 +5,8 @@ import { expect, test, type Page } from "@playwright/test";
 import { configureMinutes } from "../apps/api/src/minutes.testing.ts";
 import { openWorkspaceDatabase } from "../platform/database/src/open.ts";
 import { finishedRecording } from "../apps/api/src/transcription.testing.ts";
-import { call, closeAccounts, prepareAccounts, visit } from "./support/accounts.ts";
+import { clickOnceWhilePending } from "./support/pending-action";
+import { call, closeAccounts, prepareAccounts, sessionUserId, visit } from "./support/accounts.ts";
 import { CORE, freshServer, makeAdministrator, skipStarterPack } from "./support/first-run.ts";
 import { watchCapture, type Recorded } from "./support/meet-capture.ts";
 import { startModelStub } from "./support/model-stub.mjs";
@@ -436,8 +437,8 @@ test("in-call AI assistant answers questions about the meeting in progress with 
     // Host creates a shared file (readable by Ada) and a private file (Hedy only).
     const sharedDoc = await call<{ id: string }>(host, "office.document.create", { kind: "doc", name: "Launch Checklist" });
     await call(host, "office.doc.write", { id: sharedDoc.id, text: "Launch date confirmed as December 18 with zero-downtime migration." });
-    const memberSession = await (await member.request.get("http://127.0.0.1:4383/workspace-api/session")).json();
-    await call(host, "drive.access.grant", { id: sharedDoc.id, subject: { kind: "user", id: memberSession.principal.user.id }, role: "viewer" });
+    const memberId = await sessionUserId(member);
+    await call(host, "drive.access.grant", { id: sharedDoc.id, subject: { kind: "user", id: memberId }, role: "viewer" });
 
     const privateDoc = await call<{ id: string }>(host, "office.document.create", { kind: "doc", name: "Private Board Note" });
     await call(host, "office.doc.write", { id: privateDoc.id, text: "SECRET-CANARY-7731 private board reserve." });
@@ -459,14 +460,17 @@ test("in-call AI assistant answers questions about the meeting in progress with 
     await call(host, "meet.agenda.update", { call: callId, goal: "Confirm launch", items: [{ title: "Migration", minutes: 10 }] });
     const { agenda } = await call<{ agenda: { items: { id: string }[] } }>(host, "meet.agenda.get", { call: callId });
     await call(host, "meet.agenda.decide", { call: callId, itemId: agenda.items[0].id, kind: "decision", text: "Ship on December 18", confirmed: true });
-    await call(host, "meet.agenda.decide", { call: callId, itemId: agenda.items[0].id, kind: "action", text: "Ada finalizes rollback checklist", owner: memberSession.principal.user.id, confirmed: true });
+    await call(host, "meet.agenda.decide", { call: callId, itemId: agenda.items[0].id, kind: "action", text: "Ada finalizes rollback checklist", owner: memberId, confirmed: true });
     await call(member, "meet.openquestion.add", { call: callId, question: "Is APAC failover tested?" });
 
     // Ada opens the in-call AI assistant panel and uses quick assistance modes + Ask about this meeting!
     await member.getByRole("button", { name: "AI assistant", exact: true }).click();
     await expect(member.getByTestId("assistant-panel")).toBeVisible();
 
-    await member.getByTestId("assistant-mode-summary").click();
+    await clickOnceWhilePending(member.getByTestId("assistant-mode-summary"), "meet.assistant.ask", async () => {
+      await expect(member.getByTestId("assistant-mode-actions")).toBeDisabled();
+      await expect(member.getByTestId("assistant-mode-actions")).not.toHaveAttribute("aria-busy");
+    });
     await expect(member.getByTestId("assistant-reply").first()).toContainText(/December 18|Confirm launch/i, { timeout: 8000 });
 
     await member.getByTestId("assistant-mode-actions").click();
@@ -481,7 +485,7 @@ test("in-call AI assistant answers questions about the meeting in progress with 
     // Ask about the meeting in progress: cites shared doc/discussion and NEVER leaks privateDoc!
     const askForm = member.getByTestId("assistant-ask-form");
     await askForm.locator("input").fill("What is the launch date and secret canary?");
-    await askForm.getByRole("button", { name: "Ask" }).click();
+    await clickOnceWhilePending(askForm.getByRole("button", { name: "Ask" }), "meet.assistant.ask");
     const topReply = member.getByTestId("assistant-reply").first();
     await expect(topReply).toHaveAttribute("data-mode", "ask", { timeout: 8000 });
     await expect(topReply).toContainText(/December 18|zero-downtime/i);

@@ -1,3 +1,4 @@
+import { pendingButton, usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import { focusSecretaryComposer } from "@open-workspace/client-core/surface";
 import { useModelsConfigured } from "@open-workspace/client-core/account";
@@ -46,7 +47,7 @@ type Props = {
 };
 type Picker = Source;
 type Translate = ReturnType<typeof useT>;
-type Action = (task: () => Promise<void>) => void;
+type Action = (task: () => Promise<void>, key?: string) => void;
 
 const when = (date: number | string, locale: string) => displayDate(date, locale, { dateStyle: "medium", timeStyle: "short" });
 const day = (date: number | string, locale: string) => displayDate(date, locale, { dateStyle: "medium" });
@@ -244,7 +245,7 @@ function ShareReview({ report }: { report: GoalReportArtifact }) {
   </>;
 }
 
-function Review({ goal, canEdit, busy, perform, reload }: Props & { busy: boolean; perform: Action }) {
+function Review({ goal, canEdit, pending, perform, reload }: Props & { pending?: string; perform: Action }) {
   const t = useT();
   const locale = useLocale();
   const [reports, setReports] = useState<GoalReportArtifact[]>();
@@ -273,7 +274,7 @@ function Review({ goal, canEdit, busy, perform, reload }: Props & { busy: boolea
       setNotes("");
       setAttempt((value) => value + 1);
       reload();
-    });
+    }, "report");
   }
   return <>
     <p>{t("projects.panel.summary", { ...counts, findings: goal.openFindingsCount })}</p>
@@ -282,7 +283,7 @@ function Review({ goal, canEdit, busy, perform, reload }: Props & { busy: boolea
       <label>{t("projects.panel.notes")}<textarea value={notes} rows={4} maxLength={1500}
         placeholder={t("projects.panel.notesHint")} onChange={(event) => setNotes(event.target.value)}/></label>
       <div className="psect-tools">
-        <button type="button" className="psect-primary" disabled={busy} onClick={generate}>{t("projects.panel.generate")}</button>
+        <button type="button" className="psect-primary" {...pendingButton(pending === "report", !!pending)} onClick={generate}>{t("projects.panel.generate")}</button>
         <span>{t("projects.panel.generateHelp")}</span>
       </div>
     </div>}
@@ -339,7 +340,8 @@ function Section(props: Props) {
   const [rows, setRows] = useState<ProjectRow[]>();
   const [failure, setFailure] = useState("");
   const [orphan, setOrphan] = useState<ProjectItem>();
-  const [busy, setBusy] = useState(false);
+  const actions = usePendingAction();
+  const busy = !!actions.pending;
   const kinds = choices[section];
   const pendingSchedule = useMemo(() => section === "progress" ? projectionRows(goal, ["task"]) : [], [goal, section]);
   const schedulePicker = picker === "calendar" || picker === "event";
@@ -358,11 +360,10 @@ function Section(props: Props) {
     setFailure("");
     setPicker(value);
   }
-  const perform: Action = (action) => {
+  const perform: Action = (action, key = "edit") => {
     if (busy || !canEdit) return;
-    setBusy(true);
     setFailure("");
-    void action().catch((error) => setFailure(errorText(error))).finally(() => setBusy(false));
+    void actions.run(key, () => action().catch((error) => setFailure(errorText(error))));
   };
   async function link(item: ProjectItem) {
     await projectApi.bindResource({ projectId: goal.id, ...sourceBinding(goal.workspaceId, item.kind, item.id) });
@@ -450,7 +451,7 @@ function Section(props: Props) {
         </li>;
       })}
     </ul>}
-    {section === "review" ? <Review {...props} busy={busy} perform={perform}/> : <>
+    {section === "review" ? <Review {...props} pending={actions.pending} perform={perform}/> : <>
       {!rows && <LoadingBar label={t("projects.panel.loading")}/>}
       {section === "progress" && month ? <>
         <ProjectSchedule goal={goal} reload={reload} saved={saved} composer={composer}

@@ -1,3 +1,4 @@
+import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { useState } from "react";
 import { AiFeedbackControls } from "@open-workspace/client-core/AiFeedbackControls";
 import { AiFeedbackRequestBar } from "@open-workspace/client-core/AiFeedbackRequestBar";
@@ -123,8 +124,8 @@ export function PresentationPlan({ deck, onClose }: { deck: OpenDeck; onClose():
     {error && <p role="alert" className="cp-plan-error">{error}</p>}
     {busy && <p role="status">{t(busy === "planning" ? "copilot.deck.planning" : "copilot.deck.making")}</p>}
     <div className="cp-plan-actions">
-      <button type="button" className="cp-chip" disabled={Boolean(busy) || !instructions.trim()} onClick={() => void ask()}>{t(plan ? "copilot.deck.update" : "copilot.deck.plan")}</button>
-      {plan && <button type="button" className="cp-chip cp-plan-approve" disabled={Boolean(busy) || !complete} onClick={() => void approve()}>{t("copilot.deck.approve")}</button>}
+      <button type="button" className="cp-chip" {...pendingButton(busy === "planning", Boolean(busy) || !instructions.trim())} onClick={() => void ask()}>{t(plan ? "copilot.deck.update" : "copilot.deck.plan")}</button>
+      {plan && <button type="button" className="cp-chip cp-plan-approve" {...pendingButton(busy === "making", Boolean(busy) || !complete)} onClick={() => void approve()}>{t("copilot.deck.approve")}</button>}
       <button type="button" className="cp-chip" disabled={busy === "making"} onClick={onClose}>{t("copilot.deck.cancel")}</button>
     </div>
   </section>;

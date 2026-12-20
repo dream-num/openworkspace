@@ -1,3 +1,4 @@
+import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { useEffect, useState } from "react";
 import { useFeatureSuite } from "@open-workspace/client-core/account";
 import { useT } from "@open-workspace/client-core/i18n";
@@ -38,7 +39,7 @@ export function WhoDecidesBadge({
   const t = useT();
   const governanceEnabled = useFeatureSuite(FEATURE_SUITES.projectsGovernance);
   const [rights, setRights] = useState<ResolvedDecisionRightsView | undefined>();
-  const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState<"confirm" | "decline" | "reopen">();
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
@@ -97,7 +98,7 @@ export function WhoDecidesBadge({
   }
 
   async function handleReview(action: "confirm" | "decline") {
-    setBusy(true);
+    setPending(action);
     setError("");
     setNotice("");
     try {
@@ -114,12 +115,12 @@ export function WhoDecidesBadge({
     } catch (failure) {
       setError(errorText(failure));
     } finally {
-      setBusy(false);
+      setPending(undefined);
     }
   }
 
   async function handleReopen() {
-    setBusy(true);
+    setPending("reopen");
     setError("");
     setNotice("");
     try {
@@ -131,7 +132,7 @@ export function WhoDecidesBadge({
     } catch (failure) {
       setError(errorText(failure));
     } finally {
-      setBusy(false);
+      setPending(undefined);
     }
   }
 
@@ -197,7 +198,7 @@ export function WhoDecidesBadge({
             <Button
               variant="filled"
               icon={Check}
-              disabled={busy}
+              {...pendingButton(pending === "confirm", !!pending)}
               data-testid="agent-review-confirm-btn"
               onClick={() => void handleReview("confirm")}
             >
@@ -206,7 +207,7 @@ export function WhoDecidesBadge({
             <Button
               variant="outlined"
               icon={X}
-              disabled={busy}
+              {...pendingButton(pending === "decline", !!pending)}
               data-testid="agent-review-decline-btn"
               onClick={() => void handleReview("decline")}
             >
@@ -225,7 +226,7 @@ export function WhoDecidesBadge({
             <Button
               variant="outlined"
               icon={RotateCw}
-              disabled={busy}
+              {...pendingButton(pending === "reopen", !!pending)}
               data-testid="agent-reopen-btn"
               onClick={() => void handleReopen()}
             >

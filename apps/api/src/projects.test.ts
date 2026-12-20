@@ -309,7 +309,11 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const item = first.id;
     const data = await read<ProjectRecord>(caps.goalGet, { projectId, scheduleZone: "UTC" }, editor);
     assert.ok(data.bindings.some(binding => binding.resource.id === event));
-    assert.ok(data.bindings.some(binding => binding.resource.id === item && binding.taskSchedule?.editable));
+    const schedule = data.bindings.find(binding => binding.resource.id === item)?.taskSchedule;
+    assert.ok(schedule?.editable);
+    assert.equal(schedule.assignee?.id, "ada");
+    assert.equal(schedule.createdBy?.kind, "person");
+    assert.equal(schedule.createdBy?.id, "bob");
     const plan = { milestones: [], dependencies: [], featuredEvents: [event],
       discussions: [{ taskId: item, type: "calendar.event", id: event }], baselines: [{ taskId: item, start: "2030-04-01", end: "2030-04-02" }] };
     await read(caps.goalUpdate, { ...change(data), plan }, editor);

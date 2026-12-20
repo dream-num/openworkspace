@@ -1,3 +1,4 @@
+import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { useState } from "react";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
@@ -28,7 +29,7 @@ export function DocCondense({ doc, onClose }: { doc: OpenDoc; onClose(): void })
   const [style, setStyle] = useState<CondenseStyle>("concise");
   const [instructions, setInstructions] = useState("");
   const [preview, setPreview] = useState<{ answer: CondenseAnswer; revision: number; beforeParagraph?: string }>();
-  const [busy, setBusy] = useState<"condensing" | "applying">();
+  const [busy, setBusy] = useState<"condensing" | "insert" | "replace">();
   const [error, setError] = useState<string>();
   const [done, setDone] = useState<"insert" | "replace">();
 
@@ -54,7 +55,7 @@ export function DocCondense({ doc, onClose }: { doc: OpenDoc; onClose(): void })
 
   async function place(mode: "insert" | "replace") {
     if (!preview) return;
-    setBusy("applying");
+    setBusy(mode);
     setError(undefined);
     try {
       await callCapability<CondenseAnswer>(capability("office.doc.condense"), {
@@ -98,12 +99,12 @@ export function DocCondense({ doc, onClose }: { doc: OpenDoc; onClose(): void })
       {preview.answer.notices?.map((notice) => <p key={notice} className="cp-plan-note">{notice}</p>)}
     </article>}
     {error && <p role="alert" className="cp-plan-error">{error}</p>}
-    {busy && <p role="status">{t(busy === "applying" ? "copilot.docDraft.placing" : "copilot.docCondense.working")}</p>}
+    {busy && <p role="status">{t(busy !== "condensing" ? "copilot.docDraft.placing" : "copilot.docCondense.working")}</p>}
     <div className="cp-plan-actions">
-      <button type="button" className="cp-chip" disabled={Boolean(busy)} onClick={() => void ask()}>{t(preview ? "copilot.docDraft.again" : "copilot.docCondense.run")}</button>
-      {preview && <button type="button" className="cp-chip cp-plan-approve" disabled={Boolean(busy)} onClick={() => void place("insert")}>{t("copilot.docDraft.insert")}</button>}
-      {preview && <button type="button" className="cp-chip" disabled={Boolean(busy)} onClick={() => void place("replace")}>{t("copilot.docDraft.replace")}</button>}
-      <button type="button" className="cp-chip" disabled={busy === "applying"} onClick={onClose}>{t("copilot.deck.cancel")}</button>
+      <button type="button" className="cp-chip" {...pendingButton(busy === "condensing", Boolean(busy))} onClick={() => void ask()}>{t(preview ? "copilot.docDraft.again" : "copilot.docCondense.run")}</button>
+      {preview && <button type="button" className="cp-chip cp-plan-approve" {...pendingButton(busy === "insert", Boolean(busy))} onClick={() => void place("insert")}>{t("copilot.docDraft.insert")}</button>}
+      {preview && <button type="button" className="cp-chip" {...pendingButton(busy === "replace", Boolean(busy))} onClick={() => void place("replace")}>{t("copilot.docDraft.replace")}</button>}
+      <button type="button" className="cp-chip" disabled={busy === "insert" || busy === "replace"} onClick={onClose}>{t("copilot.deck.cancel")}</button>
     </div>
   </section>;
 }

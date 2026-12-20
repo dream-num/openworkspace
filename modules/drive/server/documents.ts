@@ -396,6 +396,16 @@ export function documentsOf(repository: FilesRepository, announce: Announce, acc
       const key = blobOf(id, content);
       return key && content ? { key, size: content.size ?? file.size, sha256: content.sha256, type: content.mediaType ?? file.mediaType ?? "application/octet-stream" } : undefined;
     },
+    async importBytes(caller, id) {
+      const file = await find(caller, id);
+      if (!file || !file.importName || !await access.may(caller, id, "edit")) return undefined;
+      await access.guard(caller, id, "collaborate");
+      await uploads.approvals?.assertUnlocked(caller.workspace, id);
+      const content = await repository.content(caller.workspace, id);
+      if (content?.kind !== "bytes") return undefined;
+      const key = blobOf(id, content);
+      return key ? { key, name: file.importName, size: content.size ?? file.size } : undefined;
+    },
     mirror: async (by, id, content, collabRevision, opts) => {
       const serialized = JSON.stringify(content.snapshot);
       const hash = createHash("sha256").update(serialized).digest("hex");
@@ -416,7 +426,7 @@ export function documentsOf(repository: FilesRepository, announce: Announce, acc
           if (!alreadyTracked) return undefined;
         }
         const now = Date.now();
-        const { owner, ownerName: _name, ...entry } = file;
+        const { owner, ownerName: _name, importName: _importName, ...entry } = file;
         const updated = { ...entry, preview: content.preview || entry.preview, savedAt: now, modifiedAt: now };
         await store.put(workspace, owner, updated);
         await store.putContent(workspace, id, { kind: "snapshot", body: serialized });

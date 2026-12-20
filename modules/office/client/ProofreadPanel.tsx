@@ -1,3 +1,4 @@
+import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { Availability } from "@open-workspace/core/capability";
 import { administers } from "@open-workspace/core/organization";
@@ -234,7 +235,7 @@ function DocProofreadPanelBody({ file, flush, controls }: {
           placeholder={t("office.proofread.focusExample")}
           onChange={(event) => setFocus(event.target.value)}
         />
-        <button type="submit" className="secondary" disabled={!ready || Boolean(busy)}>
+        <button type="submit" className="secondary" {...pendingButton(busy === "checking", !ready || Boolean(busy))}>
           {t(checkedOnce ? "office.proofread.recheck" : "office.proofread.check")}
         </button>
       </form>

@@ -4,6 +4,7 @@ import { turnOnWithDefaults } from "./support/features";
 import { firstDayInbox } from "./support/first-day-inbox";
 import { freshServer, makeAdministrator, WITH_AI } from "./support/first-run";
 import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
+import { clickOnceWhilePending } from "./support/pending-action";
 
 async function prepareSecretary(page: Page, server: Awaited<ReturnType<typeof freshServer>>, model: Awaited<ReturnType<typeof startModelStub>>) {
   await page.goto(server.link);
@@ -62,8 +63,9 @@ test("the employee opens their weekly report and edits a mail reply before revie
     await expect(note.getByRole("button", { name: "Review before sending" })).toBeDisabled();
     const oversized = '"'.repeat(4000);
     await editor.fill(oversized);
-    await note.getByRole("button", { name: "Review before sending" }).click();
+    await clickOnceWhilePending(note.getByRole("button", { name: "Review before sending" }), "copilot.agent.followup.reply");
     await expect(note.getByRole("alert")).toContainText("Shorten it here");
+    await expect(note.getByRole("button", { name: "Review before sending" })).toBeEnabled();
     await expect(editor).toHaveValue(oversized);
     const answer = "The review is on Friday.\n" + "Reviewed in detail. ".repeat(35) + "End of the reviewed reply.";
     await note.getByRole("textbox", { name: "Reply draft" }).fill(answer);

@@ -1,3 +1,4 @@
+import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { ReadOnlyAnswer } from "./Answer";
 import { useEffect, useState, type FormEvent } from "react";
 import {
@@ -234,7 +235,7 @@ export default function Notebooks({ initialId }: { initialId?: string }) {
 
   async function generateBrief(kind: NotebookBriefKind) {
     if (!detail || selectedSources.size === 0) return;
-    setBusy("brief"); setError("");
+    setBusy("brief:" + kind); setError("");
     try {
       await callCapability<NotebookBriefResult>("knowledge.notebook.brief", {
         notebookId: detail.id,
@@ -376,7 +377,7 @@ export default function Notebooks({ initialId }: { initialId?: string }) {
                 <input value={question} maxLength={2000} disabled={aiDisabled || Boolean(busy)}
                   placeholder={t("copilot.notebooks.questionPlaceholder")} aria-label={t("copilot.notebooks.questionPlaceholder")}
                   onChange={e => setQuestion(e.target.value)}/>
-                <button type="submit" className="nb-btn" disabled={aiDisabled || Boolean(busy) || !question.trim() || selectedSources.size === 0}
+                <button type="submit" className="nb-btn" {...pendingButton(busy === "ask", aiDisabled || Boolean(busy) || !question.trim() || selectedSources.size === 0)}
                   title={aiDisabled ? modelStatus.reason : undefined}>
                   <Send size={16}/>{t("copilot.notebooks.ask")}
                 </button>
@@ -388,14 +389,14 @@ export default function Notebooks({ initialId }: { initialId?: string }) {
               <div className="nb-brief-actions">
                 {notebookBriefKinds.map(kind => (
                   <button key={kind} type="button" className="nb-btn nb-btn-tonal"
-                    disabled={aiDisabled || Boolean(busy) || selectedSources.size === 0}
+                    {...pendingButton(busy === "brief:" + kind, aiDisabled || Boolean(busy) || selectedSources.size === 0)}
                     title={aiDisabled ? modelStatus.reason : undefined}
                     onClick={() => void generateBrief(kind)}>
                     {t(briefLabels[kind])}
                   </button>
                 ))}
               </div>
-              {busy === "brief" && <p className="nb-muted" role="status">{t("copilot.notebooks.briefGenerating")}</p>}
+              {busy?.startsWith("brief:") && <p className="nb-muted" role="status">{t("copilot.notebooks.briefGenerating")}</p>}
               {detail.notes.length === 0 ? <p className="nb-muted">{t("copilot.notebooks.notesEmpty")}</p> : (
                 <div className="nb-notes-list">
                   {detail.notes.map(note => (

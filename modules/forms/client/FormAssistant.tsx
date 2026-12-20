@@ -1,3 +1,4 @@
+import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import { useT } from "@open-workspace/client-core/i18n";
@@ -37,11 +38,12 @@ function useGeneration<T>(load: () => Promise<T>, start: boolean) {
   return { result, loading, error, generate };
 }
 
-function Prompt({ inputRef, value, onChange, onSubmit, disabled, placeholder, limit = 1000, minLength = 1, retry, children }: {
+function Prompt({ inputRef, value, onChange, onSubmit, loading, disabled, placeholder, limit = 1000, minLength = 1, retry, children }: {
   inputRef?: RefObject<HTMLTextAreaElement | null>;
   value: string;
   onChange: (value: string) => void;
   onSubmit: () => void;
+  loading: boolean;
   disabled: boolean;
   placeholder: string;
   limit?: number;
@@ -64,7 +66,7 @@ function Prompt({ inputRef, value, onChange, onSubmit, disabled, placeholder, li
         }} />
       {children}
       <button className="fm-btn fm-btn-icon fm-btn-primary" type="submit" aria-label={action} title={action}
-        disabled={!canSubmit}>
+        {...pendingButton(loading, !canSubmit)}>
         {retry ? <RefreshCw size={20} /> : <ArrowUp size={20} />}
       </button>
     </form>
@@ -115,11 +117,11 @@ export function DraftDialog({ initialPrompt = "", initialQuiz = false, onClose }
         <>
           <button type="button" className="fm-btn fm-btn-ghost" disabled={creating}
             onClick={() => onClose(prompt, quiz)}>{t("forms.ai.discard")}</button>
-          <button type="button" className="fm-btn fm-btn-primary fm-btn-pill" disabled={!current || loading || creating}
-            onClick={() => void accept()}>{creating ? t("forms.home.creating") : t("forms.home.create")}</button>
+          <button type="button" className="fm-btn fm-btn-primary fm-btn-pill" {...pendingButton(creating, !current || loading, t("forms.home.creating"))}
+            onClick={() => void accept()}>{t("forms.home.create")}</button>
         </>
       )}>
-      <Prompt inputRef={promptRef} value={prompt} onChange={setPrompt} onSubmit={generate} disabled={loading || creating} limit={4000} minLength={1}
+      <Prompt inputRef={promptRef} value={prompt} onChange={setPrompt} onSubmit={generate} loading={loading} disabled={loading || creating} limit={4000} minLength={1}
         placeholder={t("forms.home.aiPromptPlaceholder")} retry={current}>
         <label className="fm-row">
           <input type="checkbox" checked={quiz} disabled={loading || creating} onChange={(e) => setQuiz(e.target.checked)} />
@@ -195,7 +197,7 @@ export function QuestionSuggestions({ suggest, onClose, onInsert, automatic }: I
     <section className="fm-ai-inline" ref={panel} aria-label={t("forms.builder.aiWrite")}
       onKeyDown={(e) => { if (e.key === "Escape" && !e.nativeEvent.isComposing) onClose(); }}>
       <div className="fm-row-nowrap">
-        <Prompt value={goal} onChange={setGoal} onSubmit={generate} disabled={loading}
+        <Prompt value={goal} onChange={setGoal} onSubmit={generate} loading={loading} disabled={loading}
           placeholder={automatic ? t("forms.builder.aiSuggest") : t("forms.builder.aiPrompt")} retry={current || (automatic && !goal.trim())} />
         {!result && (loading || error) && <Dismiss onClose={onClose} />}
       </div>
@@ -262,7 +264,7 @@ export function OptionSuggestions({ suggest, onClose, questionId, onAdd }: Inlin
       onKeyDown={(e) => { if (e.key === "Escape" && !e.nativeEvent.isComposing) close(); }}>
       {error && <span role="alert">{error}</span>}
       {loading ? <span role="status">{t("forms.builder.generating")}</span> : editing ? (
-        <Prompt value={goal} onChange={setGoal} onSubmit={generate} disabled={loading}
+        <Prompt value={goal} onChange={setGoal} onSubmit={generate} loading={loading} disabled={loading}
           placeholder={t("forms.builder.optionPrompt")} />
       ) : (
         <>

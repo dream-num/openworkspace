@@ -1,7 +1,8 @@
 import { attentionDefaultText } from "@open-workspace/client-core/attention";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { kindById, type FileRevisions } from "@open-workspace/client-core/apps";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
+import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { callCapability, capabilityLabel, capabilityText } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
@@ -32,29 +33,35 @@ import "./copilot.css";
 export function usePendingChanges(listedRequests: string[]) {
   // A proposal and its linked change must reflect the same set of outstanding requests.
   const requestKey = listedRequests.join(",");
-  const [revision, setRevision] = useState(0);
+  const latest = useRef({ requestKey, revision: 0 });
   const [result, setResult] = useState<{
     requestKey: string; loaded: boolean; items: PendingChangeView[]; directEdits: DirectSecretaryEditView[];
   }>();
 
-  useEffect(() => {
-    let live = true;
-    void callCapability<{ items: PendingChangeView[]; directEdits?: DirectSecretaryEditView[] }>(pcIds.list, {
+  const refresh = useCallback(async () => {
+    const { requestKey } = latest.current;
+    const revision = ++latest.current.revision;
+    await callCapability<{ items: PendingChangeView[]; directEdits?: DirectSecretaryEditView[] }>(pcIds.list, {
       statuses: ["pending", "changes_requested", "confirmed"],
       includeDirectEdits: true,
       limit: 50,
     }).then(res => {
-      if (live) setResult({ requestKey, loaded: true, items: res.items, directEdits: (res.directEdits ?? []).filter(edit => edit.canUndo) });
+      if (revision === latest.current.revision) setResult({ requestKey, loaded: true, items: res.items, directEdits: (res.directEdits ?? []).filter(edit => edit.canUndo) });
     }, () => {
-      if (live) setResult({ requestKey, loaded: false, items: [], directEdits: [] });
+      if (revision === latest.current.revision) setResult({ requestKey, loaded: false, items: [], directEdits: [] });
     });
-    return () => { live = false; };
-  }, [requestKey, revision]);
+  }, []);
+
+  useEffect(() => {
+    latest.current.requestKey = requestKey;
+    void refresh();
+    return () => { latest.current.revision++; };
+  }, [requestKey, refresh]);
 
   const current = result?.requestKey === requestKey ? result : undefined;
   return {
     items: current?.items ?? [], directEdits: current?.directEdits ?? [], loaded: current?.loaded,
-    refresh: () => setRevision(value => value + 1),
+    refresh,
   };
 }
 
@@ -66,36 +73,32 @@ export function PendingChangesPanel({ changes, listedRequests = [], compact, sho
   const [expandedId, setExpandedId] = useState<string>();
   const [noteForId, setNoteForId] = useState<string>();
   const [revisionNote, setRevisionNote] = useState("");
-  const [busyId, setBusyId] = useState<string>();
+  const actions = usePendingAction();
   const [snoozedIds, setSnoozedIds] = useState<string[]>([]);
   const [showSnoozed, setShowSnoozed] = useState(false);
   const [statusMsg, setStatusMsg] = useState("");
   const [error, setError] = useState("");
 
-  async function runAction(id: string, work: () => Promise<void>, successMessage?: string) {
-    if (busyId) return;
-    setBusyId(id);
+  const runAction = (key: string, work: () => Promise<void>, successMessage?: string) => actions.run(key, async () => {
     setError("");
     setStatusMsg("");
     try {
       await work();
       if (successMessage) setStatusMsg(successMessage);
-      refresh();
+      await refresh();
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : String(failure));
-    } finally {
-      setBusyId(undefined);
     }
-  }
+  });
 
-  const openDetails = (item: PendingChangeView) => runAction(item.id, async () => {
+  const openDetails = (item: PendingChangeView) => runAction("details:" + item.id, async () => {
     if (!item.detailOpenedAt && (item.status === "pending" || item.status === "changes_requested")) {
       await callCapability(pcIds.markOpened, { id: item.id });
     }
     setExpandedId((prev) => prev === item.id ? undefined : item.id);
   });
 
-  const confirmItem = (item: PendingChangeView, fromCard: boolean) => runAction(item.id, async () => {
+  const confirmItem = (item: PendingChangeView, fromCard: boolean) => runAction("confirm:" + item.id, async () => {
     const res = await callCapability<{ status: "confirmed" | "conflict"; conflictMessage?: string }>(pcIds.confirm, {
       id: item.id,
       fromCard,
@@ -106,7 +109,7 @@ export function PendingChangesPanel({ changes, listedRequests = [], compact, sho
     }
   }, t("copilot.pending.confirmedNotice"));
 
-  const requestChanges = (item: PendingChangeView) => runAction(item.id, async () => {
+  const requestChanges = (item: PendingChangeView) => runAction("revise:" + item.id, async () => {
     const trimmed = revisionNote.trim();
     if (!trimmed) throw new Error(t("copilot.pending.noteRequired"));
     await callCapability(pcIds.requestChanges, { id: item.id, note: trimmed });
@@ -114,11 +117,11 @@ export function PendingChangesPanel({ changes, listedRequests = [], compact, sho
     setRevisionNote("");
   }, t("copilot.pending.changesRequestedNotice"));
 
-  const discardItem = (item: PendingChangeView) => runAction(item.id, async () => {
+  const discardItem = (item: PendingChangeView) => runAction("discard:" + item.id, async () => {
     await callCapability(pcIds.discard, { id: item.id });
   }, t("copilot.pending.discardedNotice"));
 
-  const snoozeItem = (item: PendingChangeView) => runAction(item.id, async () => {
+  const snoozeItem = (item: PendingChangeView) => runAction("snooze:" + item.id, async () => {
     const attList = await callCapability<{ items?: Array<{ id: string; resource?: { type: string; id: string } }> }>("notifications.attention.list", {
       status: "todo",
       kind: PENDING_CHANGE_RESOURCE,
@@ -131,11 +134,11 @@ export function PendingChangesPanel({ changes, listedRequests = [], compact, sho
     setSnoozedIds((prev) => prev.includes(item.id) ? prev : [...prev, item.id]);
   }, t("copilot.pending.snoozedNotice"));
 
-  const undoPending = (item: PendingChangeView) => runAction(item.id, async () => {
+  const undoPending = (item: PendingChangeView) => runAction("undoPending:" + item.id, async () => {
     await callCapability(pcIds.undo, { id: item.id, kind: "pending_change" });
   }, t("copilot.pending.undoneNotice"));
 
-  const undoDirect = (edit: DirectSecretaryEditView) => runAction(edit.id, async () => {
+  const undoDirect = (edit: DirectSecretaryEditView) => runAction("undoDirect:" + edit.id, async () => {
     await callCapability(pcIds.undo, { id: edit.id, kind: "direct_edit" });
   }, t("copilot.pending.undoneNotice"));
 
@@ -155,7 +158,6 @@ export function PendingChangesPanel({ changes, listedRequests = [], compact, sho
     const facts = item.computedFacts.summaryLines.map(line => attentionDefaultText(t, line)).filter(line => line !== title);
     const isExpanded = expandedId === item.id;
     const canConfirmCard = !item.requiresDetailReview || item.detailOpenedAt !== undefined;
-    const isBusy = busyId === item.id;
     return <li key={item.id} className="cp-pending-card" data-pending-id={item.id} data-priority={item.priority}>
       <div className="cp-pending-head">
         <div className="cp-pending-badges">
@@ -199,31 +201,31 @@ export function PendingChangesPanel({ changes, listedRequests = [], compact, sho
 
       {noteForId === item.id && <div className="cp-pending-note">
         <input type="text" value={revisionNote} onChange={(e) => setRevisionNote(e.target.value)}
-          placeholder={t("copilot.pending.notePlaceholder")} aria-label={t("copilot.pending.noteLabel")} disabled={isBusy}/>
-        <Button variant="filled" disabled={isBusy || !revisionNote.trim()} onClick={() => void requestChanges(item)}>
+          placeholder={t("copilot.pending.notePlaceholder")} aria-label={t("copilot.pending.noteLabel")} disabled={!!actions.pending}/>
+        <Button variant="filled" {...actions.button("revise:" + item.id, !revisionNote.trim())} onClick={() => void requestChanges(item)}>
           {t("copilot.pending.sendChanges")}
         </Button>
-        <Button variant="outlined" disabled={isBusy} onClick={() => { setNoteForId(undefined); setRevisionNote(""); }}>
+        <Button variant="outlined" disabled={!!actions.pending} onClick={() => { setNoteForId(undefined); setRevisionNote(""); }}>
           {t("copilot.pending.cancel")}
         </Button>
       </div>}
 
       <div className="cp-pending-actions">
-        {canConfirmCard && <Button variant="filled" icon={Check} disabled={isBusy}
+        {canConfirmCard && <Button variant="filled" icon={Check} {...actions.button("confirm:" + item.id)}
           onClick={() => void confirmItem(item, !isExpanded && !item.detailOpenedAt)}>
           {t("copilot.pending.confirm")}
         </Button>}
-        <Button variant="outlined" disabled={isBusy} onClick={() => void openDetails(item)}>
+        <Button variant="outlined" {...actions.button("details:" + item.id)} onClick={() => void openDetails(item)}>
           {isExpanded ? t("copilot.pending.hideDetails") : t("copilot.pending.viewDetails")}
         </Button>
-        {item.worktreeId && <Button variant="outlined" disabled={isBusy}
+        {item.worktreeId && <Button variant="outlined" disabled={!!actions.pending}
           onClick={() => setNoteForId((prev) => prev === item.id ? undefined : item.id)}>
           {t("copilot.pending.askForChanges")}
         </Button>}
-        <Button variant="outlined" disabled={isBusy} onClick={() => void snoozeItem(item)}>
+        <Button variant="outlined" {...actions.button("snooze:" + item.id)} onClick={() => void snoozeItem(item)}>
           {t("copilot.pending.later")}
         </Button>
-        <Button variant="outlined" icon={X} disabled={isBusy} onClick={() => void discardItem(item)}>
+        <Button variant="outlined" icon={X} {...actions.button("discard:" + item.id)} onClick={() => void discardItem(item)}>
           {t("copilot.pending.discard")}
         </Button>
       </div>
@@ -264,7 +266,7 @@ export function PendingChangesPanel({ changes, listedRequests = [], compact, sho
             <span className="ag-detail">{t("copilot.pending.byYourSecretary", { capability: capabilityLabel(t, edit.capability) })}</span>
           </div>
           <CompareEdit edit={edit}/>
-          <Button variant="outlined" disabled={busyId === edit.id} onClick={() => void undoDirect(edit)}>
+          <Button variant="outlined" {...actions.button("undoDirect:" + edit.id)} onClick={() => void undoDirect(edit)}>
             {t("copilot.pending.undo")}
           </Button>
         </li>)}
@@ -273,7 +275,7 @@ export function PendingChangesPanel({ changes, listedRequests = [], compact, sho
             <strong><UserText>{capabilityText(t, item.summary)}</UserText></strong>
             <span className="ag-detail">{t("copilot.pending.confirmedCanUndo")}</span>
           </div>
-          <Button variant="outlined" disabled={busyId === item.id} onClick={() => void undoPending(item)}>
+          <Button variant="outlined" {...actions.button("undoPending:" + item.id)} onClick={() => void undoPending(item)}>
             {t("copilot.pending.undo")}
           </Button>
         </li>)}

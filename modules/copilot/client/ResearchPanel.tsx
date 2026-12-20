@@ -1,3 +1,4 @@
+import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { useCallback, useEffect, useState } from "react";
 import { ReadOnlyAnswer } from "./Answer";
 import { AiFeedbackControls } from "@open-workspace/client-core/AiFeedbackControls";
@@ -80,8 +81,8 @@ export function ResearchPanel() {
         <span>{t("copilot.bp29.research.exportToDoc")}</span>
       </label>
       <div className="cp-plan-actions">
-        <button type="button" className="cp-chip cp-plan-approve" disabled={busy || offered !== true || !query.trim()} onClick={() => void runResearch()}>
-          {t(busy ? "copilot.bp29.research.running" : "copilot.bp29.research.run")}
+        <button type="button" className="cp-chip cp-plan-approve" {...pendingButton(busy, offered !== true || !query.trim(), t("copilot.bp29.research.running"))} onClick={() => void runResearch()}>
+          {t("copilot.bp29.research.run")}
         </button>
       </div>
     </div>

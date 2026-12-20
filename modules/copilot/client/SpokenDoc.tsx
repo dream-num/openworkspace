@@ -1,3 +1,4 @@
+import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
@@ -180,7 +181,7 @@ export function SpokenDoc({ doc, onClose }: { doc: OpenDoc; onClose(): void }) {
     {generating && <p role="status">{t("copilot.spokenDoc.generating")}</p>}
     {error && <p role="alert" className="cp-plan-error">{error}</p>}
     <div className="cp-plan-actions">
-      <button type="button" className="cp-chip cp-plan-approve" disabled={generating || loading} onClick={() => void generate()}>
+      <button type="button" className="cp-chip cp-plan-approve" {...pendingButton(generating, loading)} onClick={() => void generate()}>
         {t(spoken ? "copilot.spokenDoc.update" : "copilot.spokenDoc.create")}
       </button>
       <button type="button" className="cp-chip" onClick={onClose}>{t("copilot.deck.close")}</button>

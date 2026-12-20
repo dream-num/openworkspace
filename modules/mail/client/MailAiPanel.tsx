@@ -1,3 +1,4 @@
+import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import { displayMoney } from "@open-workspace/client-core/localization";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
@@ -127,8 +128,8 @@ export function MailAiPanel({
           <textarea id="ml-ai-question" rows={2} maxLength={MAIL_AI_QUESTION_LIMIT} disabled={Boolean(assistantReason) || asking}
             placeholder={t(scope === "thread" && messageId ? "mail.ai.ask.placeholderThread" : "mail.ai.ask.placeholder")}
             value={question} onChange={(event) => setQuestion(event.target.value)}/>
-          <button type="submit" className="ml-filled" disabled={Boolean(assistantReason) || asking || !question.trim()}>
-            {t(asking ? "mail.ai.ask.working" : "mail.ai.ask.submit")}
+          <button type="submit" className="ml-filled" {...pendingButton(asking, Boolean(assistantReason) || !question.trim(), t("mail.ai.ask.working"))}>
+            {t("mail.ai.ask.submit")}
           </button>
         </form>
         {qaProblem && <p className="ml-problem" role="alert">{qaProblem}</p>}

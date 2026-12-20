@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useMemo, useState } from "react";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
+import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import { formatWhen } from "@open-workspace/client-core/model";
 import { UserText } from "@open-workspace/client-core/text";
 import { Clock3, ExternalLink, Play, Plus, StopCircle, Trash2 } from "@open-workspace/client-core/ui/icons";
@@ -52,7 +53,7 @@ export function ScheduledActions() {
   const [data, setData] = useState<ScheduledActionList>();
   const [zonesList, setZonesList] = useState<string[]>();
   const [creating, setCreating] = useState(false);
-  const [busy, setBusy] = useState("");
+  const actions = usePendingAction();
   const [problem, setProblem] = useState("");
 
   const [name, setName] = useState("");
@@ -130,9 +131,8 @@ export function ScheduledActions() {
     setTools((current) => current.includes(toolId) ? current.filter((item) => item !== toolId) : [...current, toolId]);
   };
 
-  const submit = async () => {
+  const submit = () => actions.run("create", async () => {
     if (!name.trim() || !prompt.trim() || !cron.trim()) return;
-    setBusy("create");
     setProblem("");
     try {
       await callCapability<ScheduledActionView>("copilot.schedule.create", {
@@ -152,13 +152,10 @@ export function ScheduledActions() {
       await load();
     } catch (error) {
       setProblem(error instanceof Error ? error.message : String(error));
-    } finally {
-      setBusy("");
     }
-  };
+  });
 
-  const toggle = async (action: ScheduledActionView) => {
-    setBusy(action.id);
+  const toggle = (action: ScheduledActionView) => actions.run("toggle:" + action.id, async () => {
     setProblem("");
     try {
       if (action.enabled) await callCapability("automation.flow.turnoff", { id: action.id });
@@ -166,23 +163,18 @@ export function ScheduledActions() {
       await load();
     } catch (error) {
       setProblem(error instanceof Error ? error.message : String(error));
-    } finally {
-      setBusy("");
     }
-  };
+  });
 
-  const remove = async (action: ScheduledActionView) => {
-    setBusy(action.id);
+  const remove = (action: ScheduledActionView) => actions.run("remove:" + action.id, async () => {
     setProblem("");
     try {
       await callCapability("automation.flow.delete", { id: action.id });
       await load();
     } catch (error) {
       setProblem(error instanceof Error ? error.message : String(error));
-    } finally {
-      setBusy("");
     }
-  };
+  });
 
   return <section className="ag-section ag-scheduled" aria-labelledby="ag-scheduled-heading">
     <div className="ag-scheduled-head">
@@ -192,7 +184,7 @@ export function ScheduledActions() {
       </div>
       <div className="ag-scheduled-controls">
         {data && <span className="ag-chip" role="status">{t("copilot.scheduled.quota", { active: String(data.activeCount), limit: String(data.limit) })}</span>}
-        <button type="button" className="primary" disabled={!ready || creating || busy !== ""} onClick={() => { setCreating(true); setProblem(""); }}>
+        <button type="button" className="primary" disabled={!ready || creating || !!actions.pending} onClick={() => { setCreating(true); setProblem(""); }}>
           <Plus size={16}/>{t("copilot.scheduled.new")}
         </button>
       </div>
@@ -287,10 +279,10 @@ export function ScheduledActions() {
       </div>}
       {previewError && <p className="cp-error" role="alert">{previewError}</p>}
       <div className="ag-buttons">
-        <button type="submit" className="primary" disabled={busy === "create" || !name.trim() || !prompt.trim() || !cron.trim() || atLimit}>
-          {busy === "create" ? t("copilot.scheduled.saving") : t("copilot.scheduled.create")}
+        <button type="submit" className="primary" {...actions.button("create", !name.trim() || !prompt.trim() || !cron.trim() || atLimit, t("copilot.scheduled.saving"))}>
+          {t("copilot.scheduled.create")}
         </button>
-        <button type="button" className="secondary" onClick={() => setCreating(false)}>{t("copilot.scheduled.cancel")}</button>
+        <button type="button" className="secondary" disabled={!!actions.pending} onClick={() => setCreating(false)}>{t("copilot.scheduled.cancel")}</button>
       </div>
     </form>}
 
@@ -314,10 +306,10 @@ export function ScheduledActions() {
           </div>
         </div>
         <div className="ag-buttons">
-          <button type="button" className="secondary" disabled={busy === action.id || (!action.enabled && (!ready || atLimit))} onClick={() => void toggle(action)}>
+          <button type="button" className="secondary" {...actions.button("toggle:" + action.id, !action.enabled && (!ready || atLimit))} onClick={() => void toggle(action)}>
             {action.enabled ? <><StopCircle size={16}/>{t("copilot.scheduled.pause")}</> : <><Play size={16}/>{t("copilot.scheduled.resume")}</>}
           </button>
-          <button type="button" className="secondary" aria-label={t("copilot.scheduled.deleteNamed", { name: action.name })} disabled={busy === action.id} onClick={() => void remove(action)}>
+          <button type="button" className="secondary" aria-label={t("copilot.scheduled.deleteNamed", { name: action.name })} {...actions.button("remove:" + action.id)} onClick={() => void remove(action)}>
             <Trash2 size={16}/>{t("copilot.scheduled.delete")}
           </button>
         </div>

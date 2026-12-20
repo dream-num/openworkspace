@@ -1,5 +1,5 @@
 import type { Instant, LocalDateTime, PlainDate, TimeZoneId } from "@open-workspace/core/localization";
-import { addDays, addLocal, dateOf, icalendarDstPolicy, localMilliseconds, type ITimeService } from "@open-workspace/intl/time";
+import { addDays, addLocal, dateOf, icalendarDstPolicy, isLocalDateTime, localMilliseconds, type ITimeService } from "@open-workspace/intl/time";
 import type { Todo } from "./todos";
 
 /*
@@ -98,6 +98,14 @@ export const placedBlock = (todo: Todo) => ({ id: `todo:${todo.id}`, start: todo
 
 /** A local time in a zone as an instant, the way the server reads a planned block (a skipped time shifted forward). */
 const instantOf = (time: ITimeService, local: LocalDateTime, zone: TimeZoneId) => time.toInstant(local, zone, icalendarDstPolicy).instant!;
+
+/** A date-only deadline covers the entire day. Timed deadlines and plans can use different zones. */
+export function startsAfterDue(time: ITimeService, start: string, planZone: TimeZoneId, due: string, dueZone: TimeZoneId) {
+  if (!due || !isLocalDateTime(start)) return false;
+  if (due.length === 10) return dateOf(start) > due;
+  return isLocalDateTime(due) && instantOf(time, start, planZone) > instantOf(time, due, dueZone);
+}
+
 const pad = (value: number) => String(value).padStart(2, "0");
 /** An instant on a zone's wall clock to the minute, as a form and the server take it. */
 const minuteOf = (time: ITimeService, at: Instant, zone: TimeZoneId) => time.toLocal(at, zone).slice(0, 16);

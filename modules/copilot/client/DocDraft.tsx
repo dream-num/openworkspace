@@ -1,3 +1,4 @@
+import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { useEffect, useState } from "react";
 import { AiFeedbackControls } from "@open-workspace/client-core/AiFeedbackControls";
 import { AiFeedbackRequestBar } from "@open-workspace/client-core/AiFeedbackRequestBar";
@@ -86,7 +87,7 @@ export function DocDraft({ doc, onClose }: { doc: OpenDoc; onClose(): void }) {
   const [sample, setSample] = useState<{ id: string; name: string }>();
   const [sources, setSources] = useState<string[]>([]);
   const [draft, setDraft] = useState<{ blocks: DraftBlock[]; sample?: DraftAnswer["sample"]; notices?: string[]; revision: number; beforeParagraph?: string }>();
-  const [busy, setBusy] = useState<"drafting" | "placing">();
+  const [busy, setBusy] = useState<"drafting" | "insert" | "replace">();
   const [error, setError] = useState<string>();
   const [placed, setPlaced] = useState<"insert" | "replace">();
 
@@ -114,7 +115,7 @@ export function DocDraft({ doc, onClose }: { doc: OpenDoc; onClose(): void }) {
 
   async function place(mode: "insert" | "replace") {
     if (!draft) return;
-    setBusy("placing");
+    setBusy(mode);
     setError(undefined);
     try {
       await callCapability(capability("office.doc.place"), {
@@ -155,10 +156,10 @@ export function DocDraft({ doc, onClose }: { doc: OpenDoc; onClose(): void }) {
     {error && <p role="alert" className="cp-plan-error">{error}</p>}
     {busy && <p role="status">{t(busy === "drafting" ? "copilot.docDraft.drafting" : "copilot.docDraft.placing")}</p>}
     <div className="cp-plan-actions">
-      <button type="button" className="cp-chip" disabled={Boolean(busy) || !instructions.trim()} onClick={() => void ask()}>{t(draft ? "copilot.docDraft.again" : "copilot.docDraft.create")}</button>
-      {draft && <button type="button" className="cp-chip cp-plan-approve" disabled={Boolean(busy)} onClick={() => void place("insert")}>{t("copilot.docDraft.insert")}</button>}
-      {draft && <button type="button" className="cp-chip" disabled={Boolean(busy)} onClick={() => void place("replace")}>{t("copilot.docDraft.replace")}</button>}
-      <button type="button" className="cp-chip" disabled={busy === "placing"} onClick={onClose}>{t("copilot.deck.cancel")}</button>
+      <button type="button" className="cp-chip" {...pendingButton(busy === "drafting", Boolean(busy) || !instructions.trim())} onClick={() => void ask()}>{t(draft ? "copilot.docDraft.again" : "copilot.docDraft.create")}</button>
+      {draft && <button type="button" className="cp-chip cp-plan-approve" {...pendingButton(busy === "insert", Boolean(busy))} onClick={() => void place("insert")}>{t("copilot.docDraft.insert")}</button>}
+      {draft && <button type="button" className="cp-chip" {...pendingButton(busy === "replace", Boolean(busy))} onClick={() => void place("replace")}>{t("copilot.docDraft.replace")}</button>}
+      <button type="button" className="cp-chip" disabled={busy === "insert" || busy === "replace"} onClick={onClose}>{t("copilot.deck.cancel")}</button>
     </div>
   </section>;
 }

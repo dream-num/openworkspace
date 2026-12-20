@@ -7,6 +7,7 @@ import { appointmentMeetingType } from "@open-workspace/calendar-contracts/booki
 import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { useSession } from "@open-workspace/client-core/account";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
+import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import { composing } from "@open-workspace/client-core/text";
 import { useLiveEvents } from "@open-workspace/client-core/live";
 import { Button } from "@open-workspace/client-core/ui/Button";
@@ -59,7 +60,7 @@ function PersonalBrief({ occurrence, offer }: { occurrence: Occurrence; offer: b
   const { event, recurrenceId, start } = occurrence;
   const [brief, setBrief] = useState<Preparation>();
   const [choice, setChoice] = useState<PreparationChoice>();
-  const [busy, setBusy] = useState(false);
+  const prep = usePendingAction();
   const [error, setError] = useState("");
   const read = useCallback(() => {
     void callCapability<Preparation>("copilot.meetingprep.get", { event, recurrenceId, start }).then(setBrief, () => {});
@@ -71,14 +72,13 @@ function PersonalBrief({ occurrence, offer }: { occurrence: Occurrence; offer: b
     void callCapability<PreparationChoice>("copilot.meetingprep.settings", {}).then(setChoice, () => {});
   }, [offer]);
   async function enable() {
-    if (!choice || busy) return;
-    setBusy(true); setError("");
+    if (!choice) return;
+    setError("");
     try {
       await callCapability("copilot.agent.get", {});
       setChoice(await callCapability<PreparationChoice>("copilot.meetingprep.configure", { enabled: true, expectedVersion: choice.version }));
       read();
     } catch (problem) { setError(errorText(problem)); }
-    finally { setBusy(false); }
   }
   if (brief?.file) return <div className="cal-details-row"><Paperclip size={20} aria-hidden/>
     <a href={`#/file/${encodeURIComponent(brief.file)}`}>{t("calendar.privateMeetingBrief")}</a></div>;
@@ -88,7 +88,7 @@ function PersonalBrief({ occurrence, offer }: { occurrence: Occurrence; offer: b
   if (!offer || !choice?.allowed) return null;
   return <div className="cal-details-row"><Paperclip size={20} aria-hidden/><div>
     {choice.enabled ? <span role="status">{t("calendar.prep.enabled")}</span>
-      : <Button variant="outlined" disabled={busy} onClick={() => void enable()}>{t("calendar.prep.enable")}</Button>}
+      : <Button variant="outlined" {...prep.button("enable")} onClick={() => void prep.run("enable", enable)}>{t("calendar.prep.enable")}</Button>}
     {error && <p role="alert">{error}</p>}
   </div></div>;
 }
@@ -161,7 +161,7 @@ export function EventDetails({ canAddMeet, featured, toggleFeatured, occurrence,
   const [answering, setAnswering] = useState<Response>();
   const [updateText, setUpdateText] = useState("");
   const [savedNotice, setSavedNotice] = useState(false);
-  const [savingUpdate, setSavingUpdate] = useState(false);
+  const replies = usePendingAction();
   const session = useSession();
   const me = session?.principal?.user.id;
   const isGuest = session?.principal?.workspace?.role === "guest";
@@ -240,7 +240,7 @@ export function EventDetails({ canAddMeet, featured, toggleFeatured, occurrence,
     : event?.allowAttendingAgents === false
       ? t("calendar.agent.hostDisabled")
       : undefined;
-  const respond = async (answer: Response, scope?: Scope, update?: string) => {
+  const respond = (answer: Response, scope?: Scope, update?: string, key: string = answer) => replies.run(key, async () => {
     setProblem(undefined);
     setSavedNotice(false);
     try {
@@ -255,19 +255,14 @@ export function EventDetails({ canAddMeet, featured, toggleFeatured, occurrence,
       if (refreshed) setEvent(refreshed);
       if (answer === "agent") setSavedNotice(true);
     } catch (failure) { setProblem(failure instanceof Error ? failure.message : String(failure)); }
-  };
+  });
   // Google Calendar asks whether an answer to a repeating event is for this event or all of them.
   const answer = (choice: Response) => occurrence.recurring && invitedToAll
     ? setAnswering(choice)
     : void respond(choice, occurrence.recurring ? "this" : undefined, choice === "agent" ? updateText : undefined);
   const saveUpdate = async (formEvent: FormEvent) => {
     formEvent.preventDefault();
-    setSavingUpdate(true);
-    try {
-      await respond("agent", occurrence.recurring && !invitedToAll ? "this" : undefined, updateText);
-    } finally {
-      setSavingUpdate(false);
-    }
+    await respond("agent", occurrence.recurring && !invitedToAll ? "this" : undefined, updateText, "save");
   };
   const responseOf = (personId: string) =>
     event?.responses?.find((entry) => entry.person === personId && entry.recurrenceId === occurrence.recurrenceId)
@@ -369,9 +364,9 @@ export function EventDetails({ canAddMeet, featured, toggleFeatured, occurrence,
         <span>{t("calendar.going")}</span>
         <div className="cal-rsvp-choices">
           {(["accepted", "declined", "tentative"] as const).map((choice) => <button key={choice} type="button" className="cal-rsvp-choice" aria-pressed={response === choice}
-            onClick={() => answer(choice)}>{t(`calendar.response.${choice}`)}</button>)}
+            {...replies.button(choice)} onClick={() => answer(choice)}>{t(`calendar.response.${choice}`)}</button>)}
           <button type="button" className="cal-rsvp-choice cal-rsvp-agent" data-testid="rsvp-send-agent" aria-pressed={response === "agent"}
-            disabled={Boolean(agentDisabledReason)} title={agentDisabledReason}
+            {...replies.button("agent", !!agentDisabledReason)} title={agentDisabledReason}
             onClick={() => answer("agent")}>{t("calendar.response.agent")}</button>
         </div>
       </div>
@@ -379,14 +374,14 @@ export function EventDetails({ canAddMeet, featured, toggleFeatured, occurrence,
       {response === "agent" && !agentDisabledReason && <form className="cal-agent-update" onSubmit={(formEvent) => void saveUpdate(formEvent)}>
         <label className="cal-agent-update-label">
           <span>{t("calendar.agent.updateLabel")}</span>
-          <textarea data-testid="rsvp-agent-update" value={updateText} maxLength={1000} rows={3}
+          <textarea data-testid="rsvp-agent-update" disabled={!!replies.pending} value={updateText} maxLength={1000} rows={3}
             placeholder={t("calendar.agent.updatePlaceholder")}
             onChange={(change) => { setUpdateText(change.target.value); setSavedNotice(false); }}/>
         </label>
         <p className="cal-agent-hint">{t("calendar.agent.updateHint")}</p>
         <div className="cal-agent-update-actions">
           {savedNotice && <span className="cal-agent-saved" role="status">{t("calendar.agent.saved")}</span>}
-          <Button type="submit" variant="filled" disabled={savingUpdate}>{t("calendar.agent.saveUpdate")}</Button>
+          <Button type="submit" variant="filled" {...replies.button("save")}>{t("calendar.agent.saveUpdate")}</Button>
         </div>
       </form>}
     </div>}

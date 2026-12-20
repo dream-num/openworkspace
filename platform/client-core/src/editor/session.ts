@@ -203,6 +203,11 @@ export interface Exchange {
   imports: string[];
   /** Converts a file into a snapshot that can be stored as a new file of this product. */
   importFile?: (file: File) => Promise<unknown>;
+  /**
+   * Imports a file directly into a new Drive file (for example, uploading raw PDF bytes so the server converts them
+   * into Drive file parts and a collaboration unit without round-tripping a huge JSON snapshot through the browser).
+   */
+  importToFile?: (file: File, parentId: string | null) => Promise<{ id: string }>;
   /** Converts the open file. Keys are the extensions the product exports. */
   exports: Record<string, () => Promise<Blob | undefined>>;
 }

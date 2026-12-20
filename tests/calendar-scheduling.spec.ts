@@ -86,6 +86,8 @@ test("the Calendar assistant suggests only a common opening and waits for the or
       await offer(at("11:00"));
       await suggest.click();
       await captured;
+      await expect(suggest).toBeDisabled();
+      await expect(suggest).toHaveAttribute("aria-busy", "true");
       await dialog.getByLabel("End time").fill("09:30");
     } finally { deliver(); }
     await delivered;

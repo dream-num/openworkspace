@@ -1,3 +1,4 @@
+import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { useEffect, useState } from "react";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
@@ -72,7 +73,7 @@ function SettingsForm() {
           {events.map(item => <option key={item.event} value={item.event}>{item.title}</option>)}
         </SelectControl></label>}
       </>}
-      <button type="submit">{t("copilot.call.save")}</button>
+      <button type="submit" {...pendingButton(busy)}>{t("copilot.call.save")}</button>
     </fieldset>
     {notice && <p role="status">{notice}</p>}
     {problem && <p role="alert">{problem}</p>}

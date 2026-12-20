@@ -1,3 +1,4 @@
+import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import { displayDateFormatter } from "@open-workspace/client-core/model";
 import { useState, type FormEvent } from "react";
 import { callCapability } from "@open-workspace/client-core/capabilities";
@@ -23,16 +24,14 @@ export function AssistantPanel({ call, agent }: { call: string; agent?: HostingA
   const locale = useLocale();
   const [question, setQuestion] = useState("");
   const [privateMode, setPrivateMode] = useState(true);
-  const [busy, setBusy] = useState(false);
+  const actions = usePendingAction();
   const [problem, setProblem] = useState<string>();
   const [replies, setReplies] = useState<MeetAssistantReply[]>([]);
 
   const hasHostingAgent = Boolean(agent?.delegation && agent.participant && agent.state !== "held");
   const time = displayDateFormatter(locale, { hour: "numeric", minute: "2-digit" });
 
-  const runAssist = async (mode: MeetAssistantMode, text?: string, isPrivate?: boolean) => {
-    if (busy) return;
-    setBusy(true);
+  const runAssist = (mode: MeetAssistantMode, text?: string, isPrivate?: boolean) => actions.run(mode, async () => {
     setProblem(undefined);
     try {
       const { reply } = await callCapability<{ reply: MeetAssistantReply }>("meet.assistant.ask", {
@@ -45,10 +44,8 @@ export function AssistantPanel({ call, agent }: { call: string; agent?: HostingA
       if (mode === "ask") setQuestion("");
     } catch (error) {
       setProblem(errorText(error));
-    } finally {
-      setBusy(false);
     }
-  };
+  });
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -83,7 +80,7 @@ export function AssistantPanel({ call, agent }: { call: string; agent?: HostingA
             type="button"
             className="ma-chip"
             data-testid={`assistant-mode-${mode}`}
-            disabled={busy}
+            {...actions.button(mode)}
             onClick={() => void runAssist(mode, undefined, true)}
           >
             {t(`meet.assistant.mode.${mode}`)}
@@ -120,11 +117,11 @@ export function AssistantPanel({ call, agent }: { call: string; agent?: HostingA
             onChange={(event) => setQuestion(event.target.value)}
             placeholder={t("meet.assistant.askPlaceholder")}
             aria-label={t("meet.assistant.askPlaceholder")}
-            disabled={busy}
+            disabled={!!actions.pending}
             maxLength={4000}
           />
-          <button type="submit" disabled={busy || !question.trim()}>
-            {busy ? t("meet.sources.asking") : t("meet.sources.askSend")}
+          <button type="submit" {...actions.button("ask", !question.trim())}>
+            {t("meet.sources.askSend")}
           </button>
         </div>
       </form>

@@ -1,0 +1,30 @@
+.ow-range-field { display: grid; gap: 6px; min-width: 0; }
+.ow-range-input { position: relative; min-width: 0; }
+.ow-range-input input::-webkit-calendar-picker-indicator { display: none; }
+.ow-range-input .ow-range-trigger {
+  position: absolute; inset-inline-end: 3px; inset-block: 0; margin-block: auto;
+  display: grid; place-items: center; width: 32px; height: 32px; padding: 0;
+  border-radius: 50%; color: var(--ow-color-on-surface-variant);
+}
+.ow-range-input .ow-range-trigger:is(:hover, [aria-expanded=true]) { background: var(--ow-color-state-hover); color: var(--ow-color-primary); }
+/* The trigger may live in a modal, above the default popover layer. */
+.ow-ui-popover-positioner:has(.ow-range-popup) { z-index: 110; }
+.ow-ui-popover.ow-range-popup {
+  box-sizing: border-box; width: min(288px, calc(100vw - 16px)); max-height: var(--available-height);
+  overflow: auto; overscroll-behavior: contain; border-radius: var(--ow-radius-16);
+}
+.ow-range-calendar { font: 14px/20px var(--ow-font-family-body); }
+.ow-range-month, .ow-range-footer { display: flex; align-items: center; gap: 4px; min-height: 32px; }
+.ow-range-month strong { font-weight: 500; margin-inline: 6px auto; }
+.ow-range-days { display: grid; grid-template-columns: repeat(7, 1fr); align-items: center; text-align: center; margin-block: 4px 8px; }
+.ow-range-days span { color: var(--ow-color-on-surface-variant); font-size: 12px; line-height: 26px; }
+.ow-range-days button {
+  height: 34px; padding: 0; cursor: pointer; color: inherit; font: inherit; font-size: 13px;
+  border: none; border-radius: 18px; background: transparent;
+}
+.ow-range-days [data-outside] { color: var(--ow-color-on-surface-variant); }
+.ow-range-days button[aria-current=date] { box-shadow: inset 0 0 0 1px var(--ow-color-primary); }
+.ow-range-days button:not([aria-pressed=true]):hover { background: var(--ow-color-state-hover); }
+.ow-range-days [data-between] { background: var(--ow-color-primary-container); color: var(--ow-color-on-primary-container); border-radius: 0; }
+.ow-range-days button[aria-pressed=true] { background: var(--ow-color-primary); color: var(--ow-color-on-primary); }
+.ow-range-footer { justify-content: space-between; border-block-start: 1px solid var(--ow-color-outline-variant); padding-block-start: 6px; padding-inline-start: 6px; font-size: 13px; }

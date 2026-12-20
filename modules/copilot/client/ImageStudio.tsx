@@ -1,3 +1,4 @@
+import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { useState } from "react";
 import { AiFeedbackControls } from "@open-workspace/client-core/AiFeedbackControls";
 import { recordImplicitFeedbackSignal } from "@open-workspace/client-core/ai-feedback";
@@ -104,8 +105,8 @@ export function ImageStudio() {
         </label>
       </div>
       <div className="cp-plan-actions">
-        <button type="button" className="cp-chip cp-plan-approve" disabled={Boolean(busy) || offered !== true || !prompt.trim()} onClick={() => void generate()}>
-          {t(busy === "generate" ? "copilot.bp29.images.generating" : "copilot.bp29.images.generate")}
+        <button type="button" className="cp-chip cp-plan-approve" {...pendingButton(busy === "generate", Boolean(busy) || offered !== true || !prompt.trim(), t("copilot.bp29.images.generating"))} onClick={() => void generate()}>
+          {t("copilot.bp29.images.generate")}
         </button>
       </div>
     </div>
@@ -121,8 +122,8 @@ export function ImageStudio() {
         <input type="text" value={editInstructions} disabled={Boolean(busy) || offered !== true} placeholder={t("copilot.bp29.images.editPlaceholder")} onChange={(e) => setEditInstructions(e.target.value)}/>
       </label>
       <div className="cp-plan-actions">
-        <button type="button" className="cp-chip" disabled={Boolean(busy) || offered !== true || !editInstructions.trim()} onClick={() => void edit()}>
-          {t(busy === "edit" ? "copilot.bp29.images.editing" : "copilot.bp29.images.edit")}
+        <button type="button" className="cp-chip" {...pendingButton(busy === "edit", Boolean(busy) || offered !== true || !editInstructions.trim(), t("copilot.bp29.images.editing"))} onClick={() => void edit()}>
+          {t("copilot.bp29.images.edit")}
         </button>
       </div>
       <AiFeedbackControls outputId={result.outputId ?? `copilot-image:${result.mode}`} outputKind="generated_image"/>

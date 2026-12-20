@@ -1,3 +1,4 @@
+import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { useState } from "react";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
@@ -21,7 +22,7 @@ export function MeetingPreview({ preview }: { preview: NonNullable<AgentNotice["
   return <><ul>{preview.points.map(point => <li key={point.route}><a href={"#" + point.route}><UserText>{point.text}</UserText></a></li>)}</ul>
     <div className="cp-card-actions">
       {preview.file ? <Button variant="tonal" icon={FileText} href={`#/file/${encodeURIComponent(preview.file)}`}>{t("copilot.private.openPreparation")}</Button>
-        : <Button variant="filled" icon={FileText} disabled={busy} onClick={() => void expand()}>{t("copilot.private.expandPreparation")}</Button>}
+        : <Button variant="filled" icon={FileText} {...pendingButton(busy)} onClick={() => void expand()}>{t("copilot.private.expandPreparation")}</Button>}
     </div>
     {error && <p role="alert">{error}</p>}</>;
 }

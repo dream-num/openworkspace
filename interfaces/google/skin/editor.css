@@ -197,8 +197,9 @@
 /* Compact horizontal icon strip for toolbar Alignment dropdown (Google Docs 4-icon row). */
 .ow-tool-row { display: inline-flex; align-items: center; gap: 2px; padding: 4px; }
 .ow-row-item { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: var(--ow-control-height-32); color: var(--ow-color-on-surface-variant); background: transparent; border-radius: var(--ow-radius-4); outline: 0; cursor: pointer; transition: background-color var(--ow-motion-duration-short) var(--ow-motion-easing); }
-.ow-row-item:hover, .ow-row-item[data-highlighted] { background: var(--ow-color-state-hover-variant); }
+.ow-row-item:not([data-disabled]):hover, .ow-row-item:not([data-disabled])[data-highlighted] { background: var(--ow-color-state-hover-variant); }
 .ow-row-item[data-checked] { background: var(--ow-color-primary-container); color: var(--ow-color-on-primary-container); }
+.ow-row-item[data-disabled] { opacity: .38; cursor: default; }
 .ow-colors { padding: 8px; }
 
 /* Share the second row with the full menu when the presentation controls need the title row. */

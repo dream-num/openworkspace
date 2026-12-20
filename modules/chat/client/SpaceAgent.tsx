@@ -1,3 +1,4 @@
+import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import { spaceAgentDutiesBuilt, type ConversationAgent, type ConversationView, type FaqEntry } from "@open-workspace/chat-contracts";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import { appById } from "@open-workspace/client-core/apps";
@@ -114,7 +115,8 @@ export function SpaceAgentDialog({ navigation, conversation, catalog, onClose, o
   const [editingMemory, setEditingMemory] = useState<{ id: string; text: string; category: PlaceMemoryCategory; version: number }>();
   // The frequent question a manager is editing, with its words as they type them (AGH-214).
   const [editing, setEditing] = useState<{ id: string; question: string; answer: string }>();
-  const [busy, setBusy] = useState(false);
+  const actions = usePendingAction();
+  const busy = !!actions.pending;
   // The switch shows what was asked at once, and goes back if the server refuses it.
   const [mode, setMode] = useState<SpaceAgentView["mode"]>();
   const may = conversation.may.appointAgent;
@@ -140,13 +142,11 @@ export function SpaceAgentDialog({ navigation, conversation, catalog, onClose, o
     setChoice((current) => current ?? (found.offers?.space?.id ?? (found.offers?.own ? "" : found.offers?.organization[0]?.id)));
   }, (failure) => setError(errorText(failure)));
   useEffect(load, [conversation.id, conversation.agent?.mode, conversation.agent?.id]);
-  async function act(work: () => Promise<unknown>, close = false) {
+  const act = (key: string, work: () => Promise<unknown>, close = false) => actions.run(key, async () => {
     setError("");
-    setBusy(true);
     try { await work(); onChanged(); if (close) onClose(); else load(); return true; }
     catch (failure) { setError(errorText(failure)); return false; }
-    finally { setBusy(false); }
-  }
+  });
   const agent: SpaceAgentView | undefined = read?.agent;
   const manages = may.allowed;
   const actRulesList: SpaceAgentActRule[] = Object.entries(actChanges).map(([capability, ruling]) => ({ capability, ruling }));
@@ -231,17 +231,17 @@ export function SpaceAgentDialog({ navigation, conversation, catalog, onClose, o
         onChange={(event) => setEditing({ ...editing, answer: event.target.value })}/></label>
       <div className="dialog-actions">
         <button type="button" className="text-button" disabled={busy} onClick={() => setEditing(undefined)}>{t("chat.faq.cancel")}</button>
-        <button type="button" className="text-button" disabled={busy || !editing.question.trim() || !editing.answer.trim()}
-          onClick={() => void act(() => chatApi.changeFaq(conversation.id, entry.id, entry.version, "edit", { question: editing.question.trim(), answer: editing.answer.trim() })).then((done) => { if (done) setEditing(undefined); })}>{t("chat.faq.save")}</button>
+        <button type="button" className="text-button" {...actions.button("edit:" + entry.id, !editing.question.trim() || !editing.answer.trim())}
+          onClick={() => void act("edit:" + entry.id, () => chatApi.changeFaq(conversation.id, entry.id, entry.version, "edit", { question: editing.question.trim(), answer: editing.answer.trim() })).then((done) => { if (done) setEditing(undefined); })}>{t("chat.faq.save")}</button>
       </div>
     </li> : <li key={entry.id} data-state={entry.state}>
       <span><strong>{entry.question}</strong><small>{entry.answer}</small>{entry.state === "proposed" && <small className="ch-chip">{t("chat.faq.proposed")}</small>}</span>
       {manages && <button type="button" className="text-button" disabled={busy}
         onClick={() => setEditing({ id: entry.id, question: entry.question, answer: entry.answer })}>{t("chat.faq.edit")}</button>}
-      {manages && entry.state === "proposed" && <button type="button" className="text-button" disabled={busy}
-        onClick={() => void act(() => chatApi.changeFaq(conversation.id, entry.id, entry.version, "accept"))}>{t("chat.faq.accept")}</button>}
-      {manages && <button type="button" className="text-button" disabled={busy}
-        onClick={() => void act(() => chatApi.changeFaq(conversation.id, entry.id, entry.version, "remove"))}>{t("chat.faq.remove")}</button>}
+      {manages && entry.state === "proposed" && <button type="button" className="text-button" {...actions.button("accept:" + entry.id)}
+        onClick={() => void act("accept:" + entry.id, () => chatApi.changeFaq(conversation.id, entry.id, entry.version, "accept"))}>{t("chat.faq.accept")}</button>}
+      {manages && <button type="button" className="text-button" {...actions.button("remove:" + entry.id)}
+        onClick={() => void act("remove:" + entry.id, () => chatApi.changeFaq(conversation.id, entry.id, entry.version, "remove"))}>{t("chat.faq.remove")}</button>}
     </li>)}</ul> : <p className="ch-note">{t("chat.faq.none")}</p>}
   </section>;
   const memoryList = <section className="ch-agent-memory" aria-label={t("chat.spaceMemory.title")}>
@@ -255,15 +255,15 @@ export function SpaceAgentDialog({ navigation, conversation, catalog, onClose, o
         onChange={(event) => setEditingMemory({ ...editingMemory, text: event.target.value })}/>
       <div className="dialog-actions">
         <button type="button" className="text-button" disabled={busy} onClick={() => setEditingMemory(undefined)}>{t("chat.spaceMemory.cancel")}</button>
-        <button type="button" className="text-button" disabled={busy || !editingMemory.text.trim()}
-          onClick={() => void act(() => chatApi.updateSpaceMemory(conversation.id, entry.id, editingMemory.version, { text: editingMemory.text.trim(), category: editingMemory.category })).then((done) => { if (done) setEditingMemory(undefined); })}>{t("chat.spaceMemory.save")}</button>
+        <button type="button" className="text-button" {...actions.button("update:" + entry.id, !editingMemory.text.trim())}
+          onClick={() => void act("update:" + entry.id, () => chatApi.updateSpaceMemory(conversation.id, entry.id, editingMemory.version, { text: editingMemory.text.trim(), category: editingMemory.category })).then((done) => { if (done) setEditingMemory(undefined); })}>{t("chat.spaceMemory.save")}</button>
       </div>
     </li> : <li key={entry.id}>
       <span><small className="ch-chip">{t(`chat.spaceMemory.category.${entry.category}`)}</small>{entry.text}</span>
       {manages && <button type="button" className="text-button" disabled={busy}
         onClick={() => setEditingMemory({ id: entry.id, text: entry.text, category: entry.category, version: entry.version })}>{t("chat.spaceMemory.edit")}</button>}
-      {manages && <button type="button" className="text-button" disabled={busy}
-        onClick={() => void act(() => chatApi.forgetSpaceMemory(conversation.id, entry.id))}>{t("chat.spaceMemory.forget")}</button>}
+      {manages && <button type="button" className="text-button" {...actions.button("forget:" + entry.id)}
+        onClick={() => void act("forget:" + entry.id, () => chatApi.forgetSpaceMemory(conversation.id, entry.id))}>{t("chat.spaceMemory.forget")}</button>}
     </li>)}</ul> : <p className="ch-note">{t("chat.spaceMemory.empty")}</p>}
     {manages && <div className="ch-agent-memory-add">
       <SelectControl aria-label={t("chat.spaceMemory.categoryLabel")} value={memoryCategory} disabled={busy}
@@ -272,11 +272,11 @@ export function SpaceAgentDialog({ navigation, conversation, catalog, onClose, o
       </SelectControl>
       <input aria-label={t("chat.spaceMemory.add")} value={memoryDraft} maxLength={PLACE_MEMORY_TEXT_MAX} disabled={busy}
         placeholder={t("chat.spaceMemory.placeholder")} onChange={(event) => setMemoryDraft(event.target.value)}/>
-      <button type="button" className="text-button" disabled={busy || !memoryDraft.trim()}
-        onClick={() => void act(() => chatApi.addSpaceMemory(conversation.id, memoryDraft.trim(), memoryCategory)).then((done) => { if (done) setMemoryDraft(""); })}>{t("chat.spaceMemory.add")}</button>
+      <button type="button" className="text-button" {...actions.button("add", !memoryDraft.trim())}
+        onClick={() => void act("add", () => chatApi.addSpaceMemory(conversation.id, memoryDraft.trim(), memoryCategory)).then((done) => { if (done) setMemoryDraft(""); })}>{t("chat.spaceMemory.add")}</button>
     </div>}
-    {manages && memories.length > 0 && <button type="button" className="text-button destructive" disabled={busy}
-      onClick={() => void act(() => chatApi.clearSpaceMemory(conversation.id))}>{t("chat.spaceMemory.clear")}</button>}
+    {manages && memories.length > 0 && <button type="button" className="text-button destructive" {...actions.button("clear")}
+      onClick={() => void act("clear", () => chatApi.clearSpaceMemory(conversation.id))}>{t("chat.spaceMemory.clear")}</button>}
   </section>;
   const offers = read?.offers;
   const appointable = [
@@ -377,7 +377,7 @@ export function SpaceAgentDialog({ navigation, conversation, catalog, onClose, o
           onChange={(event) => {
             const next = event.target.checked ? "managed" : "mentioned";
             setMode(next);
-            void act(() => chatApi.agentMode(conversation.id, next)).then((done) => { if (!done) setMode(undefined); });
+            void act("mode", () => chatApi.agentMode(conversation.id, next)).then((done) => { if (!done) setMode(undefined); });
           }}/>
         <span><strong>{t("chat.spaceAgent.managed")}</strong><small>{t(`chat.spaceAgent.mode.${mode ?? agent.mode}Means`)}</small></span></label>
         : <p className="ch-agent-mode"><strong>{t(`chat.spaceAgent.mode.${agent.mode}`)}</strong> · {t(`chat.spaceAgent.mode.${agent.mode}Means`)}</p>}
@@ -417,10 +417,10 @@ export function SpaceAgentDialog({ navigation, conversation, catalog, onClose, o
       {/* Any manager stops it, also where the organization turned agents off since (AGH-004). */}
       {agent && conversation.role === "manager" && <button type="button" className="text-button destructive" disabled={busy} onClick={() => setStopping(true)}>{t("chat.spaceAgent.stop")}</button>}
       <button type="button" className="text-button" onClick={onClose}>{t("chat.close")}</button>
-      {agent && manages && <button type="button" className="text-button ch-agent-primary" disabled={busy}
-        onClick={() => void act(() => chatApi.updateAgent(conversation.id, agent.revision, settings), true)}>{t("chat.spaceAgent.save")}</button>}
-      {!agent && read && <button type="button" className="text-button ch-agent-primary" disabled={!manages || busy || choice === undefined} title={manages ? undefined : t(`chat.why.${(may as { why: string }).why}`)}
-        onClick={() => void act(() => chatApi.appointAgent(conversation.id, { ...settings, ...(choice ? { agent: choice } : {}) }), true)}>{t("chat.spaceAgent.appoint")}</button>}
+      {agent && manages && <button type="button" className="text-button ch-agent-primary" {...actions.button("save")}
+        onClick={() => void act("save", () => chatApi.updateAgent(conversation.id, agent.revision, settings), true)}>{t("chat.spaceAgent.save")}</button>}
+      {!agent && read && <button type="button" className="text-button ch-agent-primary" {...actions.button("appoint", !manages || choice === undefined)} title={manages ? undefined : t(`chat.why.${(may as { why: string }).why}`)}
+        onClick={() => void act("appoint", () => chatApi.appointAgent(conversation.id, { ...settings, ...(choice ? { agent: choice } : {}) }), true)}>{t("chat.spaceAgent.appoint")}</button>}
     </div>
     {/* The workspace's one picker (OD3): files and whole folders, as sources the agent may read. */}
     {picking && <FilePicker title={t("chat.addFromDrive")} action={t("chat.insert")} multiple folders limit={SPACE_AGENT_SOURCES_MAX} already={sources.map((source) => source.id)}

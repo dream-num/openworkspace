@@ -1,3 +1,4 @@
+import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import { useT } from "@open-workspace/client-core/i18n";
 import { displayFormats } from "@open-workspace/client-core/localization";
 import { Clock3 } from "@open-workspace/client-core/ui/icons";
@@ -28,8 +29,9 @@ function weekdayName(day: number, locale: string) {
   return new Intl.DateTimeFormat(locale, { weekday: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2024, 0, day)));
 }
 
-export function TimeNote({ run, onChoose }: { run: RunView; onChoose(text: string): void }) {
+export function TimeNote({ run, onChoose }: { run: RunView; onChoose(text: string): Promise<unknown> }) {
   const t = useT();
+  const choices = usePendingAction();
   const time = run.time;
   if (!time?.mentions.length) return null;
   const { frame } = time;
@@ -44,7 +46,7 @@ export function TimeNote({ run, onChoose }: { run: RunView; onChoose(text: strin
           <span>{t("copilot.time.which", { words: mention.text })}</span>
           <span className="cp-time-choices">
             {(mention.candidates ?? []).map((candidate) => <button key={JSON.stringify(candidate.value)} type="button" className="cp-chip"
-              aria-label={t("copilot.time.choose", { value: shown(candidate.value) })} onClick={() => onChoose(said(candidate.value))}>{shown(candidate.value)}</button>)}
+              aria-label={t("copilot.time.choose", { value: shown(candidate.value) })} {...choices.click(mention.start + ":" + said(candidate.value), () => onChoose(said(candidate.value)))}>{shown(candidate.value)}</button>)}
           </span>
           {!working && <span className="cp-time-hint">{t("copilot.time.nextTurn")}</span>}
         </>}

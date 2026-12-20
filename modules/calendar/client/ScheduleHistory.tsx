@@ -1,15 +1,18 @@
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
-import { translateParts, useLocale, useT } from "@open-workspace/client-core/i18n";
-import { displayDate } from "@open-workspace/client-core/model";
+import { translateParts, useT } from "@open-workspace/client-core/i18n";
+import { ChangeHistory } from "@open-workspace/client-core/ui/ChangeHistory";
+import { todosApi, type Todo } from "./todos";
 import type { ScheduleChange } from "@open-workspace/core/projects";
 import { displayTimeZone } from "@open-workspace/client-core/localization";
 import { createTimeService } from "@open-workspace/intl/time";
 
 const clock = createTimeService();
 
-export function ScheduleHistory({ changes }: { changes?: ScheduleChange[] }) {
-  const t = useT(), locale = useLocale();
-  if (!changes?.length) return null;
+export function ScheduleHistory({ changes, todo }: { changes?: ScheduleChange[]; todo?: Todo }) {
+  const t = useT();
+  if (!todo && !changes?.length) return null;
+  const creator = todo?.createdBy;
+  const creation = changes?.find(change => change.fields.includes("created"));
   const range = (span: string) => {
     const times = span.split(" – ").map(value => /(?:Z|[+-]\d\d:\d\d)$/.test(value)
       ? clock.toLocal(value, displayTimeZone()).slice(0, 16) : value.slice(0, 16));
@@ -22,12 +25,13 @@ export function ScheduleHistory({ changes }: { changes?: ScheduleChange[] }) {
     : change.from || change.to ? "calendar.project.moved" : "calendar.project.changed", {
       name: <PersonChip key={change.by} id={change.by} name={change.name} size={20}/>,
     });
-  return <details className="cal-project-history">
-    <summary>{by(changes[0])} · {t("calendar.project.history")} ({changes.length})</summary>
-    <div>{changes.slice().reverse().map((item, index) => <p key={index}>
-      {by(item)} · {displayDate(Date.parse(item.at), locale, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
+  const author = creator ? (creator.kind === "person"
+    ? translateParts("calendar.project.created", { name: <PersonChip key={creator.id} id={creator.id} name={creator.name} size={20}/> })
+    : t(`calendar.tasks.madeBy.${creator.kind}`, { name: creator.name ?? creator.id })) : creation && by(creation);
+  return <ChangeHistory className="cal-project-history" creator={author} label={t("calendar.project.history")}
+    entries={todo?.scheduleChanges ?? changes} load={todo ? async signal => (await todosApi.get(todo.id, signal)).scheduleChanges ?? [] : undefined}
+    describe={by} details={item => <>
       {item.from && <small>{range(item.from)}</small>}
       {item.to && <small>→ {range(item.to)}</small>}
-    </p>)}</div>
-  </details>;
+    </>}/>;
 }

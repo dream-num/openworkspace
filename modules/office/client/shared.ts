@@ -155,7 +155,7 @@ export function fileMenu<S extends EditorSession>({ kind, downloads = [], extras
       ] },
       { id: "file.open", label: "Open", shortcut: "Mod+O", run: ({ app }) => app.openFiles() },
       { id: "file.import", label: "Import", run: ({ app }) => app.importFile(),
-        blocked: ({ session, server }) => !session.exchange?.importFile ? "unsupported" : server ? false : "offline" },
+        blocked: ({ session, server }) => !(session.exchange?.importFile || session.exchange?.importToFile) ? "unsupported" : server ? false : "offline" },
       { id: "file.copy", label: "Make a copy", run: ({ app }) => app.makeCopy() },
       "separator",
       { id: "file.share", label: "Share", children: [

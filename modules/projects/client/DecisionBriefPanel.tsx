@@ -1,3 +1,4 @@
+import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { useCallback, useEffect, useState } from "react";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import { useModelsConfigured } from "@open-workspace/client-core/account";
@@ -47,7 +48,8 @@ export function DecisionBriefPanel({ decision, locale, canEdit, onUpdated }: Dec
   const [selectedBriefId, setSelectedBriefId] = useState<string>("");
   const [conditions, setConditions] = useState<DecisionConditionView[]>([]);
   const [loading, setLoading] = useState(true);
-  const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState<"generate" | "share" | "condition">();
+  const busy = !!pending;
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
@@ -94,7 +96,7 @@ export function DecisionBriefPanel({ decision, locale, canEdit, onUpdated }: Dec
   const activeBrief = briefs.find((b) => b.id === selectedBriefId) ?? briefs[0];
 
   async function handleGenerate() {
-    setBusy(true);
+    setPending("generate");
     setError("");
     setNotice("");
     try {
@@ -109,14 +111,14 @@ export function DecisionBriefPanel({ decision, locale, canEdit, onUpdated }: Dec
     } catch (failure) {
       setError(errorText(failure));
     } finally {
-      setBusy(false);
+      setPending(undefined);
     }
   }
 
   async function handleShare(e: React.FormEvent) {
     e.preventDefault();
     if (!activeBrief || !recipientUserId.trim()) return;
-    setBusy(true);
+    setPending("share");
     setError("");
     setNotice("");
     setShareResult(undefined);
@@ -138,14 +140,14 @@ export function DecisionBriefPanel({ decision, locale, canEdit, onUpdated }: Dec
     } catch (failure) {
       setError(errorText(failure));
     } finally {
-      setBusy(false);
+      setPending(undefined);
     }
   }
 
   async function handleAddCondition(e: React.FormEvent) {
     e.preventDefault();
     if (!condText.trim()) return;
-    setBusy(true);
+    setPending("condition");
     setError("");
     setNotice("");
     try {
@@ -164,7 +166,7 @@ export function DecisionBriefPanel({ decision, locale, canEdit, onUpdated }: Dec
     } catch (failure) {
       setError(errorText(failure));
     } finally {
-      setBusy(false);
+      setPending(undefined);
     }
   }
 
@@ -211,7 +213,7 @@ export function DecisionBriefPanel({ decision, locale, canEdit, onUpdated }: Dec
                 className="dc-primary dc-btn-inline"
                 data-testid="decision-brief-generate"
                 onClick={() => void handleGenerate()}
-                disabled={busy}
+                {...pendingButton(pending === "generate", busy)}
               >
                 <AgentEntryMark size={16}/>
                 <span>
@@ -292,7 +294,7 @@ export function DecisionBriefPanel({ decision, locale, canEdit, onUpdated }: Dec
                     type="submit"
                     className="dc-primary"
                     data-testid="decision-brief-share-submit"
-                    disabled={busy || !recipientUserId.trim()}
+                    {...pendingButton(pending === "share", busy || !recipientUserId.trim())}
                   >
                     {t("projects.brief.shareSubmit")}
                   </button>
@@ -614,7 +616,7 @@ export function DecisionBriefPanel({ decision, locale, canEdit, onUpdated }: Dec
                 type="submit"
                 className="dc-primary"
                 data-testid="decision-condition-submit"
-                disabled={busy || !condText.trim()}
+                {...pendingButton(pending === "condition", busy || !condText.trim())}
               >
                 {t("projects.conditions.addSubmit")}
               </button>

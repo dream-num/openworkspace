@@ -4,6 +4,7 @@ import { addPassage, officePassages } from "./knowledge.ts";
 import { officeCanonicalPassages } from "./knowledge-canonical.ts";
 import { mkdir } from "node:fs/promises";
 import { Readable } from "node:stream";
+import { buffer } from "node:stream/consumers";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Socket } from "node:net";
 import { resolve } from "node:path";
@@ -75,6 +76,7 @@ import { EMBEDDED_FILES, pictureParts } from "./embedded-files.ts";
 import { EXPORT_READS, exportReadsGuarded, partsFileStore, UNIT_HINT } from "./embedded-parts.ts";
 import { partRecorder } from "./parts.ts";
 import { inlinePicturesToParts, namedInHistory } from "./pictures.ts";
+import { importPdfForFile, inlinePdfStreamsToParts } from "./pdf-import.ts";
 import { forgetPicturesMoved, movePictures } from "./pictures-move.ts";
 import { CALL_PRESENTATIONS, PRESENTATION_COLLAB } from "@open-workspace/server-core/call-presentations";
 import { PENDING_CHANGES_PORT } from "@open-workspace/server-core/pending-changes";
@@ -384,8 +386,26 @@ export const exchange: ServerModule = {
       },
       ...(parts ? {
         // Each picture as the person who made the document would add it; one refused (too large, over the quota) stays inline.
-        inlinePictures: (caller, id, snapshot) => inlinePicturesToParts(snapshot, async (bytes, mediaType) =>
-          (await parts.documents.putPart!(caller, id, { bytes, mediaType }).catch(() => undefined))?.name),
+        inlinePictures: async (caller, id, snapshot) => {
+          const put = async (bytes: Uint8Array, mediaType: string, fileName?: string) =>
+            (await parts.documents.putPart!(caller, id, { bytes, mediaType, ...(fileName ? { fileName } : {}) }).catch(() => undefined))?.name;
+          return (await inlinePicturesToParts(snapshot, put)) + (await inlinePdfStreamsToParts(snapshot, put));
+        },
+        ...(parts.documents.importBytes ? {
+          importPdf: async (caller, id, fileName) => {
+            const raw = await parts.documents.importBytes!(caller, id);
+            if (!raw) return undefined;
+            const bytes = new Uint8Array(await buffer(await parts.blobs.read(raw.key)));
+            try {
+              return await importPdfForFile(bytes, raw.name || fileName, id, async (data, mediaType, name) =>
+                (await parts.documents.putPart!(caller, id, { bytes: data, mediaType, ...(name ? { fileName: name } : {}) })).name);
+            } catch (error) {
+              if (isWorkspaceError(error)) throw error;
+              app.log.warn({ err: error, file: id }, "PDF import failed");
+              throw new WorkspaceError("invalid_input", "The PDF file could not be imported.");
+            }
+          },
+        } : {}),
       } : {}),
     });
     // Fail-closed authorization for UniverFileService routes: UnitEmbedded assets follow the exact Drive, EN2

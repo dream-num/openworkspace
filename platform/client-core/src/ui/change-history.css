@@ -1,0 +1,14 @@
+.ow-change-history { border-block-start: 1px solid var(--ow-color-outline-variant); padding-block-start: 8px; color: var(--ow-color-on-surface-variant); font-size: 13px; }
+.ow-history-heading { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
+.ow-history-heading > span { min-width: 0; overflow-wrap: anywhere; }
+.ow-change-history .ow-history-heading > button, .ow-history-list [role="alert"] button {
+  display: inline-flex; align-items: center; gap: 4px; margin-inline-start: auto; min-height: 32px; padding-inline: 10px;
+  border: 0; border-radius: 16px; background: transparent; color: var(--ow-color-primary); font: inherit; font-weight: 500; cursor: pointer;
+}
+.ow-change-history .ow-history-heading > button:hover { background: var(--ow-color-state-hover); }
+.ow-history-heading > button[aria-expanded=true] svg { transform: rotate(180deg); }
+.ow-history-list { max-height: min(25dvh, 220px); overflow: auto; overscroll-behavior: contain; }
+.ow-history-list > div { padding-block: 8px; }
+.ow-history-list > div + div { border-block-start: 1px solid var(--ow-color-outline-variant); }
+.ow-history-list time, .ow-history-list small { font-size: 12px; font-variant-numeric: tabular-nums; }
+.ow-history-list small { display: block; margin-block-start: 3px; overflow-wrap: anywhere; }

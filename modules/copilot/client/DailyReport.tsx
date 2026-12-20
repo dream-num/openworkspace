@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
+import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import { RecipientPicker } from "@open-workspace/client-core/people/RecipientPicker";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
@@ -14,7 +15,8 @@ export function DailyReport() {
   const [source, setSource] = useState<DailyReportSource>("completedTasks"), [time, setTime] = useState("18:00");
   const [frequency, setFrequency] = useState<DailyReportFrequency>("daily");
   const [zone, setZone] = useState(Intl.DateTimeFormat().resolvedOptions().timeZone), [through, setThrough] = useState("");
-  const [busy, setBusy] = useState(false), [error, setError] = useState("");
+  const actions = usePendingAction();
+  const [error, setError] = useState("");
   useEffect(() => { void callCapability<DailyReportView>("copilot.dailyreport.get").then(setCurrent, () => {}); }, []);
   if (!current) return null;
   const rule = current.rule;
@@ -28,20 +30,19 @@ export function DailyReport() {
   }
   async function submit(revoke = false) {
     if (!current || !revoke && !recipient) return;
-    setBusy(true); setError("");
+    setError("");
     try {
       const next = revoke
         ? await callCapability<DailyReportView>("copilot.dailyreport.revoke", { expectedVersion: current.version })
         : await callCapability<DailyReportView>("copilot.dailyreport.confirm", { expectedVersion: current.version, recipient: recipient!.id, source, frequency, time, timeZone: zone, through });
       setCurrent(next); setMode("view");
     } catch (problem) { setError(problem instanceof Error ? problem.message : String(problem)); }
-    finally { setBusy(false); }
   }
   return <fieldset className="ag-approvals ag-daily"><legend>{t("copilot.daily.title")}</legend>
     {mode === "view" ? <>
       {rule && <p>{current.expired && <strong>{t("copilot.daily.expired")} </strong>}{t("copilot.daily.summary", { person: rule.recipientName, source: sourceName(rule.source), frequency: frequencyName(rule.frequency), time: rule.time, zone: rule.timeZone, date: rule.through })}</p>}
-      <Button onClick={edit}>{t(rule ? "copilot.daily.edit" : "copilot.daily.set")}</Button>
-      {rule && <Button disabled={busy} onClick={() => void submit(true)}>{t("copilot.daily.stop")}</Button>}
+      <Button disabled={!!actions.pending} onClick={edit}>{t(rule ? "copilot.daily.edit" : "copilot.daily.set")}</Button>
+      {rule && <Button {...actions.button("stop")} onClick={() => void actions.run("stop", () => submit(true))}>{t("copilot.daily.stop")}</Button>}
     </> : mode === "edit" ? <form onSubmit={event => { event.preventDefault(); if (recipient) setMode("review"); }}>
       <RecipientPicker label={t("copilot.daily.recipient")} placeholder={t("copilot.daily.recipient")} kinds={["member"]}
         onPick={person => { if (person.id && !person.external) setRecipient({ id: person.id, name: person.name }); }}/>
@@ -55,8 +56,8 @@ export function DailyReport() {
       <Button onClick={() => setMode("view")}>{t("copilot.daily.cancel")}</Button>
     </form> : <div>
       <p>{t("copilot.daily.summary", { person: recipient!.name, source: sourceName(source), frequency: frequencyName(frequency), time, zone, date: through })}</p>
-      <Button variant="filled" disabled={busy} onClick={() => void submit()}>{t("copilot.daily.confirm")}</Button>
-      <Button disabled={busy} onClick={() => setMode("edit")}>{t("copilot.daily.edit")}</Button>
+      <Button variant="filled" {...actions.button("confirm")} onClick={() => void actions.run("confirm", submit)}>{t("copilot.daily.confirm")}</Button>
+      <Button disabled={!!actions.pending} onClick={() => setMode("edit")}>{t("copilot.daily.edit")}</Button>
     </div>}
     {error && <p role="alert" className="cp-error">{error}</p>}
   </fieldset>;

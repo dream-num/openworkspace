@@ -14,6 +14,7 @@ import { ScheduledActions } from "./ScheduledActions";
 import { ProductBar } from "@open-workspace/client-core/home/bar";
 import { repeatIntervalLabel } from "@open-workspace/intl/recurrence";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
+import { usePendingAction, type PendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import { UserText } from "@open-workspace/client-core/text";
 import { Check, CircleAlert, CirclePause, Workflow, ExternalLink, Play, ProgressActivity, Settings, StopCircle, X } from "@open-workspace/client-core/ui/icons";
 import { CALENDAR_EVENT_RESOURCE, type FailureView, type WakePreview } from "@open-workspace/copilot-contracts";
@@ -241,19 +242,18 @@ export function TaskOverview({ work, files, includeSchedule }: { work: ReturnTyp
   const { agent } = useAgent();
   const { status, error, load } = work;
   const { asked, load: loadAsked } = useAsked(status ? status.agent.id : undefined);
-  const [busy, setBusy] = useState("");
+  const actions = usePendingAction();
   const [problem, setProblem] = useState("");
-  const act = async (key: string, work: () => Promise<unknown>) => {
-    setBusy(key); setProblem("");
+  const act = (key: string, work: () => Promise<unknown>) => actions.run(key, async () => {
+    setProblem("");
     try { await work(); } catch (failure) { setProblem(failure instanceof Error ? failure.message : String(failure)); }
-    setBusy("");
     await Promise.all([load(), loadAsked()]);
-  };
+  });
   const time = (at: number) => displayDateTime(at);
   const waiting = (asked ?? []).filter((request) => request.state === "waiting" && request.mayDecide);
   const listedRequests = waiting.map(request => request.id);
   const changes = usePendingChanges(listedRequests);
-  const decide = (id: string, decision: "approve" | "decline") => act(id, async () => {
+  const decide = (id: string, decision: "approve" | "decline") => act(decision + ":" + id, async () => {
     // Deciding through the linked change records the decision and answers the request in one operation.
     const change = changes.items.find(item => item.requestId === id && !item.worktreeId
       && (item.status === "pending" || item.status === "changes_requested"));
@@ -283,10 +283,10 @@ export function TaskOverview({ work, files, includeSchedule }: { work: ReturnTyp
           </div>
           <div className="ag-actions">
             {status.state === "stopped"
-              ? <Button variant="outlined" icon={Play} disabled={busy !== ""} onClick={() => act("resume", () => callCapability("copilot.agent.resume"))}>{t("copilot.work.resume")}</Button>
+              ? <Button variant="outlined" icon={Play} {...actions.button("resume")} onClick={() => act("resume", () => callCapability("copilot.agent.resume"))}>{t("copilot.work.resume")}</Button>
               : <>
-                <Button variant="outlined" disabled={busy !== "" || !status.proactive.on || status.state === "notConfigured"} onClick={() => act("wake", () => callCapability("copilot.agent.wake"))}>{t("copilot.work.checkNow")}</Button>
-                <Button variant="outlined" icon={StopCircle} disabled={busy !== ""} onClick={() => act("stop", () => callCapability("copilot.agent.stop"))}>{t("copilot.work.stop")}</Button>
+                <Button variant="outlined" {...actions.button("wake", !status.proactive.on || status.state === "notConfigured")} onClick={() => act("wake", () => callCapability("copilot.agent.wake"))}>{t("copilot.work.checkNow")}</Button>
+                <Button variant="outlined" icon={StopCircle} {...actions.button("stop")} onClick={() => act("stop", () => callCapability("copilot.agent.stop"))}>{t("copilot.work.stop")}</Button>
               </>}
             {!compact && <IconButton icon={Settings} href="#/copilot/agent" label={t("copilot.work.settings")}/>}
           </div>
@@ -296,7 +296,7 @@ export function TaskOverview({ work, files, includeSchedule }: { work: ReturnTyp
         {(!compact || waiting.length > 0) && <section className="ag-section" aria-labelledby="ag-proposals">
           <h2 id="ag-proposals">{t("copilot.work.proposals")}{waiting.length > 0 && <span className="ag-count">{waiting.length}</span>}</h2>
           {waiting.length
-            ? <ul className="ag-list">{waiting.map((request) => <Proposal key={request.id} request={request} busy={busy !== "" || changes.loaded === undefined}
+            ? <ul className="ag-list">{waiting.map((request) => <Proposal key={request.id} request={request} actions={actions} disabled={changes.loaded === undefined}
                 onAccept={() => decide(request.id, "approve")}
                 onDecline={() => decide(request.id, "decline")}/>)}</ul>
             : <p className="ag-empty">{t("copilot.work.noProposals")}</p>}
@@ -385,7 +385,7 @@ function proposalSubject(request: WorkspaceRequest) {
  * A request the person's agent asked of them (AP3): what it would do, to whom, why, and the request's own page, where
  * the same decision is made with everything it binds shown. Approving here is the same decision as there.
  */
-function Proposal({ request, busy, onAccept, onDecline }: { request: WorkspaceRequest; busy: boolean; onAccept: () => void; onDecline: () => void }) {
+function Proposal({ request, actions, disabled, onAccept, onDecline }: { request: WorkspaceRequest; actions: PendingAction; disabled: boolean; onAccept: () => void; onDecline: () => void }) {
   const t = useT();
   const to = request.shown?.recipients ?? request.shown?.guests ?? [];
   const description = request.description?.split(/(?<=[.!?])\s/)[0];
@@ -416,8 +416,8 @@ function Proposal({ request, busy, onAccept, onDecline }: { request: WorkspaceRe
     </div>
     <div className="ag-buttons">
       {savesFlow && <a className="ag-link" href={requestPage(request.id)}><ExternalLink size={16}/>{t("copilot.work.openRequest")}</a>}
-      <Button variant="filled" icon={Check} disabled={busy} onClick={onAccept}>{t(savesFlow ? "copilot.work.saveDraft" : "copilot.work.accept")}</Button>
-      <Button variant="outlined" icon={X} disabled={busy} onClick={onDecline}>{t("copilot.work.decline")}</Button>
+      <Button variant="filled" icon={Check} {...actions.button("approve:" + request.id, disabled)} onClick={onAccept}>{t(savesFlow ? "copilot.work.saveDraft" : "copilot.work.accept")}</Button>
+      <Button variant="outlined" icon={X} {...actions.button("decline:" + request.id, disabled)} onClick={onDecline}>{t("copilot.work.decline")}</Button>
     </div>
   </li>;
 }

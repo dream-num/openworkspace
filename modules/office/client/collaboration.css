@@ -2,6 +2,9 @@
    its own beside the product's menus; it would say the same thing a second time. */
 .univer-host [role="status"][aria-live="polite"][aria-atomic="true"] { display: none; }
 
+/* Keep Univer SDK's top toast notifications below the workspace menu bar and toolbar so they never block controls. */
+.univer-host [data-sonner-toaster][data-y-position="top"] { top: 120px !important; }
+
 /* The line over a browser agent's page (AGP-053), centred at the editor's top edge in the interface pack's colours of
    a notice, and out of the way of the pointer. */
 .office-agent-banner { position: absolute; inset-block-start: 8px; inset-inline: 0; z-index: 20; display: flex; justify-content: center; pointer-events: none; }

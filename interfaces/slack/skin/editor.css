@@ -158,8 +158,9 @@
 .ow-preset-tile[data-checked] .ow-preset-line { background: var(--ow-color-primary); }
 .ow-tool-row { display: inline-flex; align-items: center; gap: 2px; padding: 4px; }
 .ow-row-item { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: var(--ow-control-height-30); color: var(--ow-color-on-surface-variant); background: transparent; border-radius: var(--ow-radius-xs); outline: 0; cursor: pointer; }
-.ow-row-item:hover, .ow-row-item[data-highlighted] { background: var(--ow-color-state-hover); color: var(--ow-color-on-surface); }
+.ow-row-item:not([data-disabled]):hover, .ow-row-item:not([data-disabled])[data-highlighted] { background: var(--ow-color-state-hover); color: var(--ow-color-on-surface); }
 .ow-row-item[data-checked] { background: var(--ow-color-primary-container); color: var(--ow-color-on-primary-container); }
+.ow-row-item[data-disabled] { opacity: .38; cursor: default; }
 .ow-colors { padding: 8px; }
 .ow-popover-reset { display: block; width: 100%; height: var(--ow-control-height-30); margin-bottom: 6px; padding: 0 8px; font: inherit; font-size: var(--ow-font-size-13); color: var(--ow-color-on-surface); text-align: start; background: transparent; border: 0; border-radius: var(--ow-radius-xs); }
 .ow-popover-reset:hover { background: var(--ow-color-state-hover); }

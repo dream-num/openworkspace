@@ -1,3 +1,4 @@
+import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { useCallback, useEffect, useState } from "react";
 import { ReadOnlyAnswer } from "./Answer";
 import { useModelsConfigured } from "@open-workspace/client-core/account";
@@ -57,8 +58,8 @@ export function BriefingPanel() {
         <h2>{t("copilot.bp29.briefing.title")}</h2>
         <p className="cp-note">{t("copilot.bp29.briefing.subtitle")}</p>
       </div>
-      <button type="button" className="cp-chip cp-plan-approve" disabled={busy} onClick={() => void compile(Boolean(briefing))}>
-        {t(busy ? "copilot.bp29.briefing.generating" : briefing ? "copilot.bp29.briefing.refresh" : "copilot.bp29.briefing.generate")}
+      <button type="button" className="cp-chip cp-plan-approve" {...pendingButton(busy, false, t("copilot.bp29.briefing.generating"))} onClick={() => void compile(Boolean(briefing))}>
+        {t(briefing ? "copilot.bp29.briefing.refresh" : "copilot.bp29.briefing.generate")}
       </button>
     </header>
 

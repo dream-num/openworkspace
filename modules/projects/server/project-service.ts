@@ -605,7 +605,7 @@ export function createProjectsService(options: ProjectsServiceOptions) {
   }
 
   function taskProjection(result: unknown, scheduleZone?: string) {
-    const { title, state, updatedAt, overdue, due, planned, version, access, owner, assignedTo, source, list } = result as ProjectTaskSchedule & {
+    const { title, state, updatedAt, overdue, due, planned, version, access, owner, assignedTo, createdBy, source, list } = result as ProjectTaskSchedule & {
       title: string; list?: string; access?: string; owner?: ProjectTaskSchedule["assignee"]; assignedTo?: ProjectTaskSchedule["assignee"];
       source?: { type: string; id: string; available: boolean };
     };
@@ -613,6 +613,7 @@ export function createProjectsService(options: ProjectsServiceOptions) {
     const taskSchedule = scheduleZone && state ? {
       state, updatedAt, overdue, version, ...(list && scheduleProjectId(list) && { projectList: list }), editable: access === "manage" || access === "edit",
       ...(person && { assignee: { id: person.id, name: person.name } }),
+      ...(createdBy && { createdBy: { kind: createdBy.kind, id: createdBy.id, name: createdBy.name } }),
       ...(source?.available && source.id && { source: { type: source.type, id: source.id } }),
       ...(due && { due: { date: due.date, at: due.at, timeZone: due.timeZone } }),
       ...(planned && { planned: { startAt: planned.startAt, endAt: planned.endAt, timeZone: planned.timeZone } }),

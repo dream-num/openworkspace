@@ -1,3 +1,4 @@
+import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import { displayMoney, displayNumber } from "@open-workspace/client-core/localization";
 import { useEffect, useState } from "react";
@@ -533,9 +534,9 @@ export function ResponsesTab({ form, canEdit, onFormUpdated, onCountChange }: Re
                 <FileSpreadsheet size={16} /> {t("forms.responses.linkSheet")}
               </button>
             ) : null}
-            <button type="button" className="fm-btn fm-btn-sm" disabled={busy || !hasOpenAnswers}
+            <button type="button" className="fm-btn fm-btn-sm" {...pendingButton(summarizing, busy || !hasOpenAnswers, t("forms.builder.generating"))}
               title={hasOpenAnswers ? undefined : t("forms.responses.aiNeedsText")} onClick={() => void handleAiSummarize()}>
-              <AgentEntryMark size={16}/> {summarizing ? t("forms.builder.generating") : t("forms.responses.aiSummarize")}
+              <AgentEntryMark size={16}/> {t("forms.responses.aiSummarize")}
             </button>
           </div>
         </div>

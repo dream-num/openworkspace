@@ -1,3 +1,4 @@
+import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { useEffect, useState } from "react";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
@@ -86,7 +87,7 @@ export function SlideNarration({ deck, onClose }: { deck: OpenDeck; onClose(): v
       {result.notices?.map((notice) => <p key={notice} className="cp-plan-note">{notice}</p>)}
     </div>}
     <div className="cp-plan-actions">
-      <button type="button" className="cp-chip cp-plan-approve" disabled={busy} onClick={() => void narrate()}>
+      <button type="button" className="cp-chip cp-plan-approve" {...pendingButton(busy)} onClick={() => void narrate()}>
         {t(result ? "copilot.slideNarration.again" : "copilot.slideNarration.generate")}
       </button>
       <button type="button" className="cp-chip" disabled={busy} onClick={onClose}>{t("copilot.deck.close")}</button>

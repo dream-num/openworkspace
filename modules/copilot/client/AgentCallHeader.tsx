@@ -1,3 +1,4 @@
+import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { sessionScope, useSession } from "@open-workspace/client-core/account";
 import { callCapability } from "@open-workspace/client-core/capabilities";
@@ -46,7 +47,8 @@ function ScopedHeader({ scope }: { scope: string }) {
   const t = useT();
   const { agent } = useAgent();
   const [call, setCall] = useState<AgentCallInvitation>();
-  const [busy, setBusy] = useState(false), [problem, setProblem] = useState("");
+  const actions = usePendingAction();
+  const [problem, setProblem] = useState("");
   const [paused, setPaused] = useState(false);
   const version = useRef(0);
   const refresh = useCallback(async () => {
@@ -79,8 +81,6 @@ function ScopedHeader({ scope }: { scope: string }) {
   }, [ringing, call?.id, call?.expiresAt, refresh]);
   if (!call || !(ringing || call.state === "accepted")) return null;
   const respond = async (decision: "accept" | "decline" | "end") => {
-    if (busy) return;
-    setBusy(true);
     setProblem("");
     if (decision === "end") { consent = undefined; setPaused(true); }
     try {
@@ -91,7 +91,7 @@ function ScopedHeader({ scope }: { scope: string }) {
     } catch (error) {
       setProblem(error instanceof Error ? error.message : String(error));
       void refresh();
-    } finally { setBusy(false); }
+    }
   };
   const device = !paused && consent?.scope === scope && consent.invitation === call.id ? consent.device : undefined;
   return <aside className="cp-call" role={ringing ? "alertdialog" : "region"} aria-label={t("copilot.call.title")}>
@@ -99,14 +99,14 @@ function ScopedHeader({ scope }: { scope: string }) {
     <strong>{agent ? (ringing ? t("copilot.call.incomingNamed", { name: agent.name }) : agent.name) : t(ringing ? "copilot.call.incoming" : "copilot.call.title")}</strong>
     {ringing ? <>
       <p>{t("copilot.call.consent")}</p>
-      <button type="button" disabled={busy} onClick={() => void respond("accept")}>{t("copilot.call.accept")}</button>
-      <button type="button" disabled={busy} onClick={() => void respond("decline")}>{t("copilot.call.decline")}</button>
+      <button type="button" {...actions.click("accept", () => respond("accept"))}>{t("copilot.call.accept")}</button>
+      <button type="button" {...actions.click("decline", () => respond("decline"))}>{t("copilot.call.decline")}</button>
     </> : <>
       {device
         ? agent && <Suspense fallback={<LoadingBar/>}><ActiveCall key={call.id} id={call.id} session={call.session} name={agent.name} device={device}/></Suspense>
-        : <button type="button" disabled={busy} onClick={() => { consent = acceptedHere(scope, call.id); setPaused(false); setCall({ ...call }); }}>{t("copilot.call.resume")}</button>}
+        : <button type="button" disabled={!!actions.pending} onClick={() => { consent = acceptedHere(scope, call.id); setPaused(false); setCall({ ...call }); }}>{t("copilot.call.resume")}</button>}
       <a href="#/chat/agent">{t("copilot.call.chat")}</a>
-      <button type="button" disabled={busy} onClick={() => void respond("end")}>{t("copilot.call.end")}</button>
+      <button type="button" {...actions.click("end", () => respond("end"))}>{t("copilot.call.end")}</button>
     </>}
     {problem && <p role="alert">{problem}</p>}
   </aside>;

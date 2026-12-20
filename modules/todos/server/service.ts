@@ -1211,7 +1211,7 @@ export function todoService(options: {
     capability<FollowInput>(ops.followItem, (input, context) => follow(context, input)),
     capability<ItemInput & { item: string }>(ops.updateItem, (input, context) => update(context, input)),
     capability<{ item: string; start: string; end: string; timeZone?: TimeZoneId; expectedVersion?: number }>(ops.scheduleItem, (input, context) => plan(context, input, false)),
-    capability<{ item: string }>(ops.unscheduleItem, (input, context) => plan(context, input, true)),
+    capability<{ item: string; expectedVersion?: number }>(ops.unscheduleItem, (input, context) => plan(context, input, true)),
     capability<{ item: string; steps?: "complete" | "leave"; skip?: boolean }>(ops.completeItem, (input, context) => complete(context, input)),
     capability<{ item: string }>(ops.reopenItem, async (input, context) => {
       const { record, level } = await reach(context, input.item, "edit");

@@ -3,6 +3,7 @@ import type { TestContext } from "node:test";
 import { expect, test, type Page } from "@playwright/test";
 import { mediaStandIn } from "../apps/api/src/rtc-media.testing.ts";
 import { freshServer, makeAdministrator, WITH_AI } from "./support/first-run";
+import { clickOnceWhilePending } from "./support/pending-action";
 
 /*
  * Attend for me, end to end in Chrome (MA10; docs/requirements-agent-host.md: AGH-190 to AGH-193; HAT-65 to HAT-67):
@@ -110,7 +111,7 @@ test("Calendar RSVP 'Send my agent', Meet attending badge & floor control, host 
     await expect(sendAgentBtn).toBeEnabled({ timeout: 15_000 });
     await expect(gracePage.getByRole("button", { name: "Enable private briefs before my meetings" })).toBeVisible();
     await expect(sendAgentBtn).toBeInViewport({ ratio: 1 });
-    await sendAgentBtn.click();
+    await clickOnceWhilePending(sendAgentBtn, "calendar.event.respond");
     const updateField = gracePage.getByTestId("rsvp-agent-update");
     await expect(updateField).toBeVisible();
     await updateField.fill("Q4 launch checklist is signed off.");
@@ -146,7 +147,7 @@ test("Calendar RSVP 'Send my agent', Meet attending badge & floor control, host 
     await expect(attendingRow.getByTestId("attending-for")).toHaveText("Attending for Grace Hopper");
     const floorBtn = attendingRow.getByTestId("give-floor-button");
     await expect(floorBtn).toHaveText("Give floor");
-    await floorBtn.click();
+    await clickOnceWhilePending(floorBtn, "meet.agent.floor");
     await expect(floorBtn).toHaveText("Return floor", { timeout: 15_000 });
     await expect(floorBtn).toHaveAttribute("aria-pressed", "true");
 

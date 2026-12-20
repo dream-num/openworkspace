@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { CORE, freshServer, makeAdministrator } from "./support/first-run.ts";
 import { turnOnWithDefaults } from "./support/features";
 import { startModelStub } from "./support/model-stub.mjs";
+import { clickOnceWhilePending } from "./support/pending-action";
 
 test("LAT-20: Bob gives his confirmed task to Juniper, opens the draft, requests changes and accepts the result", async ({ page, browser }, info) => {
   test.setTimeout(Math.max(info.timeout, 120_000));
@@ -41,13 +42,31 @@ test("LAT-20: Bob gives his confirmed task to Juniper, opens the draft, requests
     const path = server.origin + "/#/calendar/tasks/item/" + task.id;
     await bob.goto(path);
     const panel = bob.getByRole("dialog");
-    await expect(panel.getByRole("button", { name: "Give to Juniper" })).toHaveCount(0);
+    await expect(panel.getByRole("button", { name: "Draft a document" })).toHaveCount(0);
     await panel.getByRole("button", { name: "Confirm", exact: true }).click();
     await expect(bob.getByRole("status").filter({ hasText: "Task confirmed" })).toBeVisible();
     await bob.goto(path);
-    await panel.getByLabel("Instructions for the draft (optional)").fill("Summarize renewals.");
+    const assistant = panel.getByRole("region", { name: "Juniper", exact: true });
+    const prepare = assistant.getByRole("button", { name: "Draft a document" });
+    await expect(assistant.getByRole("button", { name: "Find a time" })).toHaveCount(0);
+    await expect(prepare).toHaveAttribute("aria-expanded", "false");
+    const instructions = panel.getByLabel("Instructions for the draft (optional)");
+    await expect(instructions).toBeHidden();
+    await panel.screenshot({ path: info.outputPath("task-details.png") });
+    await prepare.click();
+    await instructions.fill("Summarize renewals.");
+    await prepare.click();
+    await expect(panel.getByRole("button", { name: "Ask Juniper to draft" })).toBeHidden();
+    await prepare.click();
+    await expect(instructions).toHaveValue("Summarize renewals.");
+    const submit = (await panel.getByRole("button", { name: "Ask Juniper to draft" }).boundingBox())!;
+    expect(submit.y + submit.height).toBeLessThanOrEqual((await panel.locator(".cal-dialog-actions").boundingBox())!.y);
+    await panel.screenshot({ path: info.outputPath("draft-request.png") });
     await answer("# Renewals\nThree customers renewed.");
-    await panel.getByRole("button", { name: "Give to Juniper" }).click();
+    await clickOnceWhilePending(assistant.getByRole("button", { name: "Ask Juniper to draft" }), "todos.item.delegate", async () => {
+      await expect(prepare).toBeDisabled();
+      await expect(instructions).toBeDisabled();
+    });
     await expect(panel.getByText("Draft ready for your review")).toBeVisible({ timeout: 30_000 });
     await expect(panel.getByRole("button", { name: "Mark completed", exact: true })).toBeDisabled();
     const first = await employee("todos.item.get", { item: task.id });

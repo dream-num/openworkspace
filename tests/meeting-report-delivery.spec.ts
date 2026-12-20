@@ -109,7 +109,8 @@ for (const database of ["sqlite", "postgres"]) test(database + ": a spoken commi
       responses: [{ toolCalls: [{ name: "give_answer", arguments: { text: "The checked number is 47." } }] }, { text: "Done." }]
         .map(response => ({ ...response, promptIncludes: "Prepare a private editable draft for" })) } });
     expect(scripted.ok()).toBe(true);
-    await taskView.getByRole("button", { name: "Give to Juniper" }).click();
+    await taskView.getByRole("button", { name: "Draft a document" }).click();
+    await taskView.getByRole("button", { name: "Ask Juniper to draft" }).click();
     await expect(taskView.getByText("Draft ready for your review")).toBeVisible({ timeout: 30000 });
     await taskView.getByRole("button", { name: "Accept draft" }).click();
     await expect(taskView.getByText("You accepted the draft")).toBeVisible();

@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { addDays, calendarDays } from "../platform/intl/src/time";
+import { resetPreferences, setLanguage } from "./support/localization";
 import { SERVER, startEmpty } from "./support/workspace";
 
 test.beforeEach(startEmpty);
@@ -287,6 +288,74 @@ test("select dates on the timeline, create a planned task and schedule one Calen
   const task = () => call("todos.item.get", { item: record.resource.id });
   await expect.poll(async () => (await task()).planned.start.slice(0, 10)).toBe(addDays(from, 1));
   expect((await read()).plan.baselines[0].start).toBe(addDays(from, -1));
+});
+
+test("a project shows the task creator before history and stages range edits until save", async ({ page, request }, info) => {
+  const call = async (id: string, data: object) => {
+    const response = await request.post(SERVER + "/workspace-api/capabilities/" + id, { data });
+    expect(response.ok(), id).toBe(true);
+    return response.json();
+  };
+  const project = await call("projects.project.create", { title: "Launch readiness" });
+  const task = await call("todos.item.create", { list: project.scheduleId, title: "Review launch brief", due: "2027-02-28",
+    planned: { start: "2027-02-16T09:15", end: "2027-02-26T10:45", timeZone: "Asia/Shanghai" } });
+  const read = () => call("todos.item.get", { item: task.id });
+  let reads = 0;
+  page.on("request", event => { if (event.url().endsWith("/todos.item.get")) reads++; });
+  await setLanguage(request, "zh-CN");
+  try {
+    await page.goto("/#/projects/p/" + project.id + "?section=progress");
+    const open = page.locator(".pt-entry a").filter({ hasText: task.title });
+    await open.click();
+    const form = page.locator(".pt-composer");
+    const history = form.getByRole("button", { name: "修改记录" });
+    await expect(history).toHaveAttribute("aria-expanded", "false");
+    await expect(form.locator(".pt-history .pc-chip")).toHaveCount(1);
+    await expect(form.getByText("取消排期")).toHaveCount(0);
+    await form.screenshot({ path: info.outputPath("task-schedule.png") });
+    expect(reads).toBe(0);
+    await page.route("**/capabilities/todos.item.get", route => route.abort(), { times: 1 });
+    await history.click();
+    await expect(form.getByRole("alert")).toContainText("无法加载修改记录");
+    await form.getByRole("button", { name: "重试" }).click();
+    await expect(form.locator(".pt-history time")).toBeVisible();
+    await history.click();
+    await history.click();
+    expect(reads).toBe(2);
+    await history.click();
+    const picker = page.locator(".ow-range-popup");
+    const choose = form.getByRole("button", { name: "选择开始日期" });
+    await choose.click();
+    await picker.locator('[data-date="2027-02-17"]').click();
+    await expect(picker.getByRole("status")).toHaveText("选择结束日期");
+    await picker.locator('[data-date="2027-02-23"]').hover();
+    await expect(picker.locator("[data-between]")).toHaveCount(5);
+    await page.screenshot({ path: info.outputPath("task-range.png") });
+    await picker.locator('[data-date="2027-02-23"]').click();
+    await expect(form.getByLabel("开始时间")).toHaveValue("2027-02-17T09:15");
+    await expect(form.getByLabel("结束时间")).toHaveValue("2027-02-23T10:45");
+    const baseline = form.locator(".pt-extras");
+    await baseline.getByRole("button", { name: "计划", exact: true }).click();
+    await baseline.getByRole("button", { name: "沿用当前排期" }).click();
+    await baseline.getByRole("button", { name: "选择开始日期" }).click();
+    await picker.locator('[data-date="2027-02-21"]').click();
+    await picker.locator('[data-date="2027-02-18"]').click();
+    await expect(baseline.getByLabel("计划开始")).toHaveValue("2027-02-18");
+    await expect(baseline.getByLabel("计划结束")).toHaveValue("2027-02-21");
+    await form.getByRole("button", { name: "保存", exact: true }).click();
+    await expect(form).toBeHidden();
+    await expect.poll(async () => (await read()).planned.start).toBe("2027-02-17T09:15:00");
+    await open.click();
+    await choose.click();
+    await picker.getByRole("button", { name: "清除日期" }).click();
+    await expect(form.getByLabel("结束时间")).toHaveValue("");
+    await form.getByRole("button", { name: "保存", exact: true }).click();
+    await expect(form).toBeHidden();
+    await expect.poll(async () => (await read()).planned).toBeUndefined();
+    expect((await read()).due.date).toBe("2027-02-28");
+    const saved = await call("projects.project.get", { projectId: project.id });
+    expect(saved.plan.baselines).toEqual([{ taskId: task.id, start: "2027-02-18", end: "2027-02-21" }]);
+  } finally { await resetPreferences({ request }); }
 });
 
 test("a task previews one occurrence and expands the others without resetting a draft", async ({ page, request }) => {

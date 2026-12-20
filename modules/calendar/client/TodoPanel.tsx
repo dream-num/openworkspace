@@ -1,8 +1,9 @@
+import { DateRangeField } from "@open-workspace/client-core/ui/DateRangeField";
 import { DriveLinkCards } from "@open-workspace/client-core/files/DriveLinkCards";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
 import { spaceIdOfTodoList } from "@open-workspace/core/space-todos";
 import { scheduleProjectId } from "@open-workspace/core/projects";
-import { addDays, daysBetween } from "@open-workspace/intl/time";
+import { addDays, createTimeService, daysBetween } from "@open-workspace/intl/time";
 import { ScheduleHistory } from "./ScheduleHistory";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { translateParts, useLocale, useT } from "@open-workspace/client-core/i18n";
@@ -11,14 +12,14 @@ import { mentionMade } from "@open-workspace/client-core/people/MentionNotice";
 import { PeoplePicker, useMentions } from "@open-workspace/client-core/people/PeoplePicker";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { Modal } from "@open-workspace/client-core/shell";
-import { AlignLeft, ArrowDown, ArrowUp, AtSign, CalendarDays, Clock3, ListChecks, Lock, Repeat, Star, StarFilled, Trash2, UserPlus, Users, X } from "@open-workspace/client-core/ui/icons";
+import { AlignLeft, ArrowDown, ArrowUp, CalendarDays, Clock3, ListChecks, Lock, Repeat, Star, StarFilled, Trash2, UserPlus, Users, X } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import type { PlainDate, TimeZoneId } from "@open-workspace/core/localization";
 import { CalendarRefusal } from "./api";
 import { dateText } from "./format";
 import { repeatChoices } from "./layout";
-import { TaskRuleActions } from "./PersonalTaskRules";
-import { TodoDraftReview } from "./TodoDraftReview";
+import { TaskAssistant } from "./TaskAssistant";
+import { startsAfterDue } from "./tasks-layout";
 import { TodoSourceLink } from "./TodoSourceLink";
 import { dueInput, todosApi, type Todo, type TodoChanges, type TodoList } from "./todos";
 
@@ -32,6 +33,7 @@ import { dueInput, todosApi, type Todo, type TodoChanges, type TodoList } from "
 
 export interface TodoDraft { date?: PlainDate; list?: string; parent?: string }
 
+const time = createTimeService();
 const pad = (value: number) => String(value).padStart(2, "0");
 const plusHour = (clock: string) => { const [hours, minutes] = clock.split(":").map(Number); return `${pad(Math.min(23, hours + 1))}:${pad(minutes)}`; };
 
@@ -42,15 +44,6 @@ export function TodoPanel({ todo: given, draft, highlighted, lists, zone, me, on
   const locale = useLocale();
   const heading = useId();
   const [todo, setTodo] = useState(given);
-  const [history, setHistory] = useState(given?.scheduleChanges);
-  useEffect(() => {
-    if (!todo || todo.scheduleChanges) return;
-    let active = true;
-    void todosApi.get(todo.id).then(detail => {
-      if (active && detail.version === todo.version) setHistory(detail.scheduleChanges);
-    }, () => { if (active) setHistory(undefined); });
-    return () => { active = false; };
-  }, [todo]);
   const [starred, setStarred] = useState(given?.starred ?? false);
   useEffect(() => { setTodo(given); setStarred(given?.starred ?? false); }, [given]);
   const editable = !todo || todo.access !== "read";
@@ -78,13 +71,41 @@ export function TodoPanel({ todo: given, draft, highlighted, lists, zone, me, on
   const [problem, setProblem] = useState<string>();
   const dueZone = todo?.due?.timeZone ?? zone;
   const planZone = todo?.planned?.timeZone ?? zone;
+  const due = dueDate ? dueInput(dueDate as PlainDate, dueTime || undefined) : null;
+  const savedDue = todo?.due ? dueInput(todo.due.date, todo.due.time?.slice(0, 5)) : null;
+  const datesEdited = due !== savedDue || planDate !== (todo?.planned?.start.slice(0, 10) ?? "")
+    || planLast !== (todo?.planned?.end.slice(0, 10) ?? "")
+    || !!todo?.planned && (planStart !== todo.planned.start.slice(11, 16) || planEnd !== todo.planned.end.slice(11, 16));
+  const late = due && planDate && planStart && startsAfterDue(time, `${planDate}T${planStart}`, planZone, due, dueZone);
+  const planRange = {
+    start: planDate, end: planLast, timeZone: planZone, disabled: !editable,
+    onRange(first: string, last: string) { setPlanDate(first); setPlanLast(last); },
+    onClear() { setPlanDate(""); setPlanLast(""); },
+  };
   const choices = dueDate ? repeatChoices(dueDate as PlainDate) : [];
   const own = lists.filter((entry) => entry.id === list || (!todo && entry.access !== "read") || (entry.owner.id === (todo?.owner.id ?? me) && entry.access === "manage"));
 
-  const loadSteps = () => { if (todo && !todo.parent) void todosApi.items({}).then((found) => setSteps(found.filter((item) => item.parent === todo.id).sort((left, right) => left.position - right.position)), () => setSteps([])); };
-  useEffect(loadSteps, [todo?.id, todo?.version]);
+  useEffect(() => {
+    if (!todo || todo.parent || !todo.steps.total) { setSteps([]); return; }
+    let active = true;
+    void todosApi.items({}).then(found => {
+      if (active) setSteps(found.filter(item => item.parent === todo.id).sort((left, right) => left.position - right.position));
+    }, () => { if (active) setSteps([]); });
+    return () => { active = false; };
+  }, [todo]);
   const fail = (failure: unknown) => setProblem(failure instanceof Error ? failure.message : String(failure));
-  const refresh = async (message: string) => { if (todo) setTodo(await todosApi.get(todo.id)); onChanged(message, true); };
+  async function refresh(message: string, updatePlan = false) {
+    if (!todo) return;
+    const [found] = await todosApi.items({ ids: [todo.id], timeZone: zone });
+    if (found) setTodo(found);
+    if (found && updatePlan) {
+      setPlanDate(found.planned?.start.slice(0, 10) ?? "");
+      setPlanLast(found.planned?.end.slice(0, 10) ?? "");
+      setPlanStart(found.planned?.start.slice(11, 16) ?? "09:00");
+      setPlanEnd(found.planned?.end.slice(11, 16) ?? "10:00");
+    }
+    onChanged(message, !!found);
+  }
 
   // A person picked with @ in the notes is a related member too (CAL-007).
   const picked = [...new Set(mentions.draft.picked.map((mention) => mention.id))].filter((id) => !related.some((person) => person.id === id) && id !== (todo?.owner.id ?? me));
@@ -94,7 +115,6 @@ export function TodoPanel({ todo: given, draft, highlighted, lists, zone, me, on
     event?.preventDefault();
     const name = title.trim();
     if (!name) { setProblem(t("calendar.tasks.needsTitle")); return; }
-    const due = dueDate ? dueInput(dueDate as PlainDate, dueTime || undefined) : null;
     const zoneOfDue = dueDate && dueTime ? { dueTimeZone: dueZone } : {};
     if (planDate && (!planStart || !planEnd || (planLast || planDate) + planEnd <= planDate + planStart)) {
       setProblem(t("calendar.tasks.timeError"));
@@ -115,8 +135,7 @@ export function TodoPanel({ todo: given, draft, highlighted, lists, zone, me, on
       const changes: TodoChanges = {};
       if (name !== todo.title) changes.title = name;
       if (mentions.draft.text !== (todo.notes ?? "")) changes.notes = mentions.draft.text;
-      const before = todo.due ? dueInput(todo.due.date, todo.due.time?.slice(0, 5)) : null;
-      if (due !== before) Object.assign(changes, { due }, zoneOfDue);
+      if (due !== savedDue) Object.assign(changes, { due }, zoneOfDue);
       if ((repeat || null) !== (todo.repeat?.rule ?? null)) changes.repeat = repeat || null;
       if (busy !== todo.busy) changes.busy = busy;
       if (starred !== todo.starred) changes.starred = starred;
@@ -125,11 +144,16 @@ export function TodoPanel({ todo: given, draft, highlighted, lists, zone, me, on
         if (relatedIds.join() !== todo.related.map((person) => person.id).join()) changes.related = relatedIds;
         if (membersCanEdit !== todo.membersCanEdit) changes.membersCanEdit = membersCanEdit;
       }
-      if (Object.keys(changes).length) await todosApi.update(todo.id, changes);
-      if (changes.related) mentionMade();
+      let current = todo;
+      if (Object.keys(changes).length) {
+        current = await todosApi.update(todo.id, { ...changes, expectedVersion: todo.version });
+        // A failed second write must retry the draft dates against the version we just saved.
+        setTodo(current);
+        if (changes.related) mentionMade();
+      }
       const planned = todo.planned ? `${todo.planned.start.slice(0, 16)}|${todo.planned.end.slice(0, 16)}` : "";
-      if (plan && `${plan.start}|${plan.end}` !== planned) await todosApi.schedule(todo.id, plan.start, plan.end, plan.timeZone);
-      if (!plan && todo.planned) await todosApi.unschedule(todo.id);
+      if (plan && `${plan.start}|${plan.end}` !== planned) await todosApi.schedule(todo.id, plan.start, plan.end, plan.timeZone, current.version);
+      if (!plan && todo.planned) await todosApi.unschedule(todo.id, current.version);
       onChanged(t("calendar.tasks.saved"));
     } catch (failure) { fail(failure); }
   }
@@ -157,7 +181,7 @@ export function TodoPanel({ todo: given, draft, highlighted, lists, zone, me, on
       onChanged(t(updated.starred ? "calendar.tasks.starred" : "calendar.tasks.unstarred"), true);
     } catch (failure) { fail(failure); }
   };
-  const stepAct = (work: () => Promise<unknown>) => async () => { try { await work(); loadSteps(); await refresh(t("calendar.tasks.saved")); } catch (failure) { fail(failure); } };
+  const stepAct = (work: () => Promise<unknown>) => async () => { try { await work(); await refresh(t("calendar.tasks.saved")); } catch (failure) { fail(failure); } };
   const moveStep = (index: number, by: -1 | 1) => {
     const target = steps[index + by];
     if (!target) return;
@@ -217,19 +241,23 @@ export function TodoPanel({ todo: given, draft, highlighted, lists, zone, me, on
         </div>
       </div>
       <div className="cal-row"><Clock3 size={20} aria-hidden/>
-        <div className="cal-fields">
+        <div className="cal-fields cal-task-times">
           <span className="cal-field-label">{t("calendar.tasks.planned")}</span>
-          <input type="date" aria-label={t("calendar.tasks.plannedDate")} value={planDate} disabled={!editable} onChange={change => {
-            const date = change.target.value;
-            setPlanLast(date && planDate && planLast ? addDays(date, daysBetween(planDate, planLast)) : date);
-            setPlanDate(date);
-          }}/>
-          <input type="time" aria-label={t("calendar.tasks.plannedStart")} value={planStart} disabled={!editable || !planDate} onChange={(change) => { setPlanStart(change.target.value); if (planDate === planLast && change.target.value >= planEnd) setPlanEnd(plusHour(change.target.value)); }}/>
-          <span aria-hidden>–</span>
-          <input type="date" min={planDate} aria-label={t("calendar.tasks.lastDate")} value={planLast} disabled={!editable || !planDate} onChange={change => setPlanLast(change.target.value)}/>
-          <input type="time" aria-label={t("calendar.tasks.plannedEnd")} value={planEnd} disabled={!editable || !planDate} onChange={(change) => setPlanEnd(change.target.value)}/>
-          {todo?.planned && editable && <button type="button" className="cal-text-button" onClick={act(() => todosApi.unschedule(todo.id), t("calendar.tasks.unscheduled"))}>{t("calendar.tasks.removeFromCalendar")}</button>}
-          {todo?.planned?.afterDue && <span className="cal-late">{t("calendar.tasks.afterDue")}</span>}
+          <div>
+            <DateRangeField {...planRange} edge="start" label={t("calendar.tasks.plannedDate")} onChange={date => {
+              const last = date && planDate && planLast ? addDays(date, daysBetween(planDate, planLast)) : date;
+              planRange.onRange(date, last);
+            }}/>
+            <input type="time" aria-label={t("calendar.tasks.plannedStart")} value={planStart} disabled={!editable || !planDate} onChange={change => {
+              setPlanStart(change.target.value);
+              if (planDate === planLast && change.target.value >= planEnd) setPlanEnd(plusHour(change.target.value));
+            }}/>
+          </div>
+          <div>
+            <DateRangeField {...planRange} edge="end" label={t("calendar.tasks.lastDate")} disabled={!editable || !planDate} onChange={setPlanLast}/>
+            <input type="time" aria-label={t("calendar.tasks.plannedEnd")} value={planEnd} disabled={!editable || !planDate} onChange={change => setPlanEnd(change.target.value)}/>
+          </div>
+          {late && <span className="cal-late">{t("calendar.tasks.afterDue")}</span>}
         </div>
       </div>
       {!project && !todo?.parent && !draft?.parent && <div className="cal-row"><Repeat size={20} aria-hidden/>
@@ -286,7 +314,6 @@ export function TodoPanel({ todo: given, draft, highlighted, lists, zone, me, on
           {managing && todo && <label className="cal-check"><Checkbox checked={membersCanEdit} onChange={(change) => setMembersCanEdit(change.target.checked)}/>{t("calendar.tasks.membersCanEdit")}</label>}
         </div>
       </div>}
-      <ScheduleHistory changes={todo?.scheduleChanges ?? history}/>
       {todo && managing && !todo.parent && todo.state !== "done" && <div className="cal-row"><UserPlus size={20} aria-hidden/>
         <div className="cal-fields">
           {todo.assignedTo ? <span>{translateParts("calendar.tasks.waitsFor", {
@@ -299,11 +326,9 @@ export function TodoPanel({ todo: given, draft, highlighted, lists, zone, me, on
       {todo && (todo.source || spaceIdOfTodoList(todo.list)) && <div className="cal-row cal-source-row">
         <TodoSourceLink todo={todo} spaceName={lists.find(entry => entry.id === todo.list)?.title} me={me} detail/>
       </div>}
-      {todo && <TaskRuleActions todo={todo} mine={todo.owner.id === me} zone={zone} onError={fail} onChanged={() => onChanged(t("calendar.tasks.ruleUpdated"))}/>}
-      {todo && (todo.canDelegate || todo.agentWork) && <TodoDraftReview todo={todo} onChange={setTodo} onError={fail}/>}
-      {todo && todo.createdBy.kind !== "person" && <div className="cal-row"><AtSign size={20} aria-hidden/>
-        <span className="cal-muted">{t(`calendar.tasks.madeBy.${todo.createdBy.kind}`, { name: todo.createdBy.name ?? todo.createdBy.id })}</span>
-      </div>}
+      {todo && todo.owner.id === me && <TaskAssistant key={todo.id} todo={todo} zone={zone} datesEdited={datesEdited} onChange={setTodo} onError={fail}
+        onRuleChanged={() => refresh(t("calendar.tasks.ruleUpdated"), true)}/>}
+      {todo && <ScheduleHistory key={todo.version} todo={todo}/>}
 
       {problem && <p className="cal-problem" role="alert">{problem}</p>}
       {asking !== undefined && <div className="cal-todo-ask" role="alertdialog" aria-label={t("calendar.tasks.openStepsQuestion", { count: asking })}>

@@ -208,6 +208,7 @@ export const projectPlanSchema: JsonSchema = {
 
 export interface ProjectTaskSchedule {
   projectList?: string;
+  createdBy?: { kind: "person" | "agent" | "app"; id: string; name?: string };
   version?: number;
   editable?: boolean;
   assignee?: { id: string; name?: string };
@@ -490,6 +491,10 @@ export const goalBindingSchema: JsonSchema = {
       properties: {
         state: { type: "string", enum: ["pending", "open", "done", "dismissed"] },
         projectList: { type: "string" },
+        createdBy: {
+          type: "object", additionalProperties: false, required: ["kind", "id"],
+          properties: { kind: { type: "string", enum: ["person", "agent", "app"] }, id: { type: "string" }, name: { type: "string" } },
+        },
         version: { type: "integer" }, editable: { type: "boolean" },
         assignee: { type: "object", required: ["id"], properties: { id: { type: "string" }, name: { type: "string" } } },
         source: { type: "object", required: ["type", "id"], properties: { type: { type: "string" }, id: { type: "string" } } },

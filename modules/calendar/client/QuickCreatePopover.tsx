@@ -1,4 +1,4 @@
-import { GuestList, InviteGroup } from "./EventFields";
+import { EventTimes, GuestList, InviteGroup } from "./EventFields";
 import { PeoplePicker } from "@open-workspace/client-core/people/PeoplePicker";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent } from "react";
@@ -147,7 +147,7 @@ export function QuickCreatePopover({ people, services, draft, anchor, calendars,
   useEffect(() => {
     if (!floating) return;
     const onPointerDown = (ev: PointerEvent) => {
-      if (popoverRef.current?.contains(ev.target as Node)) return;
+      if (popoverRef.current?.contains(ev.target as Node) || (ev.target instanceof Element && ev.target.closest(".ow-range-popup"))) return;
       onClose();
     };
     const onKey = (ev: KeyboardEvent) => {
@@ -285,17 +285,8 @@ export function QuickCreatePopover({ people, services, draft, anchor, calendars,
             <span>{summaryDate} · {timeRange}</span>
             <small>{timeZone}{mode === "event" && selectedRepeat && ` · ${t(`calendar.repeat.${selectedRepeat.id}`, { day: weekday })}`}</small>
           </summary>
-          <div className="cal-fields">
-            <input type="date" aria-label={t("calendar.startDate")} value={startDate} onChange={(ev) => {
-              const next = ev.target.value;
-              setStartDate(next);
-              if (endDate === startDate || endDate < next) setEndDate(next);
-            }}/>
-            {!allDay && <input type="time" aria-label={t("calendar.startTime")} value={startTime} onChange={(ev) => setStartTime(ev.target.value)}/>}
-            <span>–</span>
-            {!allDay && <input type="time" aria-label={t("calendar.endTime")} value={endTime} onChange={(ev) => setEndTime(ev.target.value)}/>}
-            <input type="date" aria-label={t("calendar.endDate")} value={endDate} min={startDate} onChange={(ev) => setEndDate(ev.target.value)}/>
-          </div>
+          <EventTimes startDate={startDate} endDate={endDate} startTime={startTime} endTime={endTime} timeZone={timeZone} allDay={allDay}
+            setStartDate={setStartDate} setEndDate={setEndDate} setStartTime={setStartTime} setEndTime={setEndTime}/>
           <div className="cal-quick-time-opts">
             <label className="cal-check"><Checkbox checked={allDay} onChange={(ev) => setAllDay(ev.target.checked)}/>{t("calendar.allDay")}</label>
             {!allDay && <SelectControl aria-label={t("calendar.timeZone")} value={timeZone} onChange={e => setTimeZone(e.target.value)}>

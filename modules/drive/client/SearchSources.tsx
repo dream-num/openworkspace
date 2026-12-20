@@ -1,3 +1,4 @@
+import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { useEffect, useRef, useState } from "react";
 import { AiReportProblemMenu } from "@open-workspace/client-core/AiReportProblemItem";
 import { appById, appName } from "@open-workspace/client-core/apps";
@@ -80,8 +81,8 @@ export function Overview({ question, modules, files }: { question: string; modul
     finally { setBusy(false); }
   }
   return <div className="dr-overview">
-    <Button className="dr-text" disabled={busy} onClick={() => void ask()}>
-      <Bolt size={20}/>{t(busy ? "workspace.search.answering" : "drive.find.overview")}</Button>
+    <Button className="dr-text" {...pendingButton(busy, false, t("workspace.search.answering"))} onClick={() => void ask()}>
+      <Bolt size={20}/>{t("drive.find.overview")}</Button>
     {error && <p role="alert">{error}</p>}
     {answer && <div className="dr-answer" role="status"><p>{answer.found ? answer.answer : t("workspace.search.noAnswer")}</p>
       {answer.found && <AiReportProblemMenu outputId={`search-answer:${question.trim().slice(0, 120)}`} outputKind="search_result"/>}

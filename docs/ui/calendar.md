@@ -150,7 +150,7 @@ The desktop General controls for language, region and time zone are recorded in 
 
 ## Personal task rules
 
-The Tasks sidebar holds a collapsed **My task rules** control with two employee-owned checkboxes. The existing task detail panel offers a preview for dated tasks and shows which agent made a planning or confirmation change, with an undo button for each rule. The sidebar and task panel retain the dimensions recorded above.
+The Tasks sidebar holds a collapsed **My task rules** control with two employee-owned checkboxes. The task assistant offers **Find a time** for eligible dated tasks or **Review meeting action** for pending actions from meeting notes. **Find a time** checks calendar availability on demand, without calling a model. For tasks due this week it shows the first opening in working hours before the deadline, allowing 30 minutes for a new block. While a request is pending, the initiating button shows the [shared spinner](copilot.md#agent-action-buttons) and the card disables conflicting actions. A failed preview offers a retry. Acceptance and undo refresh the schedule in place and keep any unsent draft instructions (LAT-21, LAT-22). The sidebar and task panel retain the dimensions recorded above.
 
 ## Confirming a meeting action
 
@@ -209,6 +209,12 @@ Selecting Task in a time slot creates a planned block. Selecting Task with All d
 The earlier comparison below shows the title, event-type choices and schedule summary at the same scale in Chrome. The available event types depend on the enabled applications and account.
 
 ![Google Calendar and Open Workspace quick event controls](screens/calendar-quick-controls.png)
+
+### Scheduling and reviewing tasks (CAL-020, CAL-021, LAT-05, LAT-20)
+
+The quick composer, full event editor, task panel and Projects schedule and baseline fields share one range picker. Open the start calendar and choose two days. Choose the same day twice for a single day. The end calendar can adjust just the end. Escape discards an unfinished selection. Keyboard entry remains available in the fields. The picker preserves wall times and the selected zone. **Clear dates** in an optional range changes the draft. Saving a cleared schedule keeps the task, its deadline and the project baseline.
+
+The creator and **Change history** sit below the actions in both task views. Opening history loads any missing entries and keeps them for the current view. One card shows the agent’s name and the available actions. **Draft a document** opens optional instructions. Only the explicit handoff starts a private draft (LAT-20). A draft waiting for review shows its link and review controls immediately. The task panel uses the Google Tasks frame measured above. The two-click range, history and delegation controls are workspace extensions.
 
 ### Toolbar, Tasks and search
 
