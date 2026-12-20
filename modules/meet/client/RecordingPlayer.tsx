@@ -54,8 +54,7 @@ export function RecordingPlayer({ recording, clocks, position, onSelect, onMedia
   }
   function showClock(event: SyntheticEvent<HTMLMediaElement>) {
     const name = event.currentTarget.dataset.object;
-    const seconds = event.currentTarget.currentTime;
-    const ms = name === "meeting.mp4" || name === "meeting.ogg" ? seconds * 1000 : name && meetingTime(clocks.get(name), seconds);
+    const ms = name && meetingTime(clocks.get(name), event.currentTarget.currentTime);
     if (!name || typeof ms !== "number") { setAt(undefined); return; }
     const second = Math.floor(ms / 1000);
     setAt(current => current?.object === name && current.second === second ? current : { object: name, second });

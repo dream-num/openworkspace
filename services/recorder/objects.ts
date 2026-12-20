@@ -11,11 +11,14 @@ export function recorderObjects(ffprobe: string) {
       const parts: Buffer[] = [];
       child.stdout.on("data", (chunk: Buffer) => parts.push(chunk));
       child.once("error", () => resolve({ playable: false, durationMs: 0 }));
-      child.once("exit", (code) => {
+      child.once("close", (code) => {
         try {
           const found = JSON.parse(Buffer.concat(parts).toString()) as { format?: { duration?: string }; streams?: { codec_type: string }[] };
           const durationMs = Math.round(Number(found.format?.duration ?? 0) * 1000);
-          resolve({ playable: code === 0 && (found.streams?.length ?? 0) > 0 && durationMs > 0, durationMs });
+          const kinds = found.streams?.map(stream => stream.codec_type) ?? [];
+          const expected = mediaType.startsWith("video/") ? "video" : "audio";
+          const playable = code === 0 && durationMs > 0 && kinds.includes(expected) && (!requireAudio || kinds.includes("audio"));
+          resolve({ playable, durationMs });
         } catch { resolve({ playable: false, durationMs: 0 }); }
       });
     });

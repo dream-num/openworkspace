@@ -34,6 +34,7 @@ test("the meeting mix keeps late audio and video on the meeting clock and preser
   const guest = await track("camera", "guest.webm", 0, "color=green:s=320x180:d=1");
   const mic = await track("microphone", "voice.ogg", 250, "sine=duration=0.5");
   const other = await track("microphone", "guest.ogg", 500, "sine=frequency=880:duration=0.5");
+  assert.equal((await inspect(folder, camera.output.name, "video/webm", true)).playable, false);
   const inputs = [mic, screen, guest, camera, other];
   const video = await compose(folder, inputs, 1000, "screen_hd");
   assert.equal(video?.name, "meeting.mp4");
