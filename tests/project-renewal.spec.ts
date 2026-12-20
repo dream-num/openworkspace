@@ -23,7 +23,7 @@ import { api, call, closeAccounts, prepareAccounts, visit, workIn } from "./supp
  *      clicks `[E1]` Quote v2 snapshot link -> opens read-only Univer historical snapshot with approval banner.
  */
 
-test("ADR 0122: Scoped project policy, shared Project access, advisor mismatch, watch trigger, Sites/Docs/Slides reports & viewer historical snapshot", async ({ browser }) => {
+test("ADR 0122: Scoped project policy, shared Project access, approval attachments, watch trigger, Sites/Docs/Slides reports & viewer historical snapshot", async ({ browser }) => {
   test.setTimeout(180_000);
   const accounts = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper", "Katherine Johnson");
   const [hedy, ada, grace, katherine] = accounts;
@@ -260,9 +260,13 @@ test("ADR 0122: Scoped project policy, shared Project access, advisor mismatch, 
     await ada.getByTestId("goal-start-approval-btn").click();
     const attachment = ada.locator(".ap-check").filter({ hasText: quoteSheet.name }).locator('input:enabled').first();
     await attachment.check();
+    const latest = await call<ProjectRecord>(ada, "projects.project.get", { projectId: goal.id });
+    const summary = "The quote is ready for sign-off.";
+    await call(ada, "projects.project.update", { projectId: goal.id, summary, expectedVersion: latest.version });
     const refreshed = ada.waitForResponse(response => response.url().endsWith("/capabilities/projects.project.get"));
     await ada.evaluate(() => window.dispatchEvent(new Event("focus")));
     await (await refreshed).finished();
+    await expect(ada.locator(".dg-hero-summary")).toHaveText(summary);
     await expect(attachment).toBeChecked();
     await ada.keyboard.press("Escape");
     await expect(ada.getByTestId("goal-start-approval-modal")).toBeHidden();
@@ -301,7 +305,9 @@ test("ADR 0122: Scoped project policy, shared Project access, advisor mismatch, 
     // -----------------------------------------------------------------------
     await visit(ada, `#/projects/p/${goal.id}`);
     await expect(ada.getByTestId("goal-dashboard")).toBeVisible();
-    await expect(ada.getByTestId("goal-advisor-section")).toContainText(/terms mismatch|discussion terms differ/i);
+    const checks = ada.getByTestId("goal-advisor-section");
+    await expect(checks).toContainText("Project follow-up due");
+    await expect(checks).not.toContainText(/terms mismatch|discussion terms differ/i);
 
     const docReport = await call<GoalReportArtifact>(ada, "projects.project.report.generate", {
       projectId: goal.id,
