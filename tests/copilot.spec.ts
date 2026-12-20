@@ -837,7 +837,7 @@ test("a workbook requested from Drive opens in Sheets and an export adds a separ
   const native = page.getByRole("gridcell", { name, exact: true });
   await expect(native).toHaveAttribute("data-kind", "sheet");
   const [book] = (await ok(request)("drive.file.search", { query: name })).files;
-  await expect(side.locator(".cp-text a")).toHaveAttribute("href", "#/file/" + book.id);
+  await expect(side.locator(".cp-output").getByRole("link")).toHaveAttribute("href", "#/file/" + book.id);
   await script([
     { toolCalls: [{ name: "office_document_export", arguments: { id: book.id, format: "xlsx" } }] },
     { text: "The export is ready." },
@@ -848,7 +848,7 @@ test("a workbook requested from Drive opens in Sheets and an export adds a separ
   await expect(side.locator(".cp-turn").last()).toHaveAttribute("data-state", "done");
   await expect(page.getByRole("gridcell", { name: name + ".xlsx", exact: true })).toHaveAttribute("data-kind", "upload");
   const copy = (await ok(request)("drive.file.search", { query: name + ".xlsx" })).files[0];
-  await expect(side.locator(".cp-turn").last().locator(".cp-text a")).toHaveAttribute("href", "#/file/" + copy.id);
+  await expect(side.locator(".cp-turn").last().locator(".cp-output").getByRole("link")).toHaveAttribute("href", "#/file/" + copy.id);
   const [download] = await Promise.all([
     page.waitForEvent("download"),
     side.locator(".cp-turn").last().getByRole("button", { name: "Download", exact: true }).click(),
