@@ -1,3 +1,4 @@
+import type { TrackSource } from "./call.ts";
 import type { RecordingQuality } from "./call-artifacts.ts";
 import type { MediaExitTarget, MediaRtpParameters, MediaSrtpParameters } from "./media-service.ts";
 
@@ -140,6 +141,8 @@ export interface RecorderManifest {
   /** From the session's start, when capture stopped. */
   stoppedMs: number;
   tracks: RecorderTrackResult[];
+  /** An optional meeting-time mix. The originals remain authoritative for transcript anchors. */
+  composition?: RecorderObject;
 }
 export type RecorderFinal = { state: "running"; progress?: number } | { state: "done"; manifest: RecorderManifest } | { state: "failed"; reason: string };
 
@@ -148,7 +151,7 @@ export interface RecorderRpc {
   /** Opens a session, or answers the one this recording has. */
   "session.open": { request: { operationId: string; recordingId: string; workspace: string; mode: RecorderMode; quality?: RecordingQuality }; response: RecorderSession };
   /** Opens a receiving address for a track and answers it; the workspace checks it before any exit is made there. */
-  "track.add": { request: { operationId: string; recordingId: string; trackId: string; kind: "audio" | "video"; prepareSpeech?: boolean }; response: { target: MediaExitTarget } };
+  "track.add": { request: { operationId: string; recordingId: string; trackId: string; kind: "audio" | "video"; source?: TrackSource; prepareSpeech?: boolean }; response: { target: MediaExitTarget } };
   /** Starts listening with what the exit sends; answers once it can receive, which is when the exit is resumed. */
   "track.start": { request: { recordingId: string; trackId: string; rtpParameters: MediaRtpParameters; srtp?: MediaSrtpParameters }; response: { ready: true } };
   /** Ends a track: its last segment is closed and kept. */
