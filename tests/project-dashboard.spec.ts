@@ -126,7 +126,10 @@ test("the project header stays in place and inspecting a person leaves the curre
     const tabs = page.getByRole("navigation", { name: "Launch planning" });
     const content = page.locator(".prj-body");
     const tab = (name: string) => tabs.getByRole("button", { name, exact: true });
+    const records = content.getByText("Members and related records", { exact: true });
     const author = content.locator(".po-change .pc-chip").first();
+    await expect(author).toBeHidden();
+    await records.click();
     await expect(author.locator(".pc-chip-name")).toHaveText("Ada Lovelace");
     await expect(content.locator(".po-focus .pc-chip-name")).toHaveText("Ada Lovelace");
     const url = page.url();
@@ -150,9 +153,10 @@ test("the project header stays in place and inspecting a person leaves the curre
       await expect(content.locator(".prj-team")).toBeVisible();
       expect(await content.evaluate(el => el.scrollTop)).toBe(0);
       await tab("Overview").click();
+      await records.click();
       await expect(author).toBeVisible();
     }
-    const member = content.locator(".po-side .pc-chip").filter({ hasText: "Grace Hopper" });
+    const member = content.locator(".po-extra .pc-chip").filter({ hasText: "Grace Hopper" });
     await member.locator(".pc-chip-name").tap();
     await expect(member.getByRole("dialog")).toBeInViewport();
     await page.keyboard.press("Escape");
