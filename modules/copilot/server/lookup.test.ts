@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { AgentTool } from "./agent.ts";
 import { createTimeService, fixedClock } from "@open-workspace/intl/time";
-import { conditionalFile, currentItem, eventTimes, lookupIntent, lookupRows, lookupSession, publicResult, readReference, shorterQuery } from "./lookup.ts";
+import { conditionalFile, currentItem, eventTimes, lookupIntent, lookupRows, lookupSession, matchesProposal, proposedScalar, publicResult, readReference, shorterQuery } from "./lookup.ts";
 import { supportedClaims, tableFacts } from "./lookup-claims.ts";
 
 function read(capability: string): AgentTool {
@@ -51,6 +51,43 @@ test("published data sources retain their own discovery path without overriding 
   assert.equal(lookupIntent("Find the official documentation for MCP.").specific, true);
   assert.equal(lookupIntent("Check the invoice totals in the report.").specific, true);
   assert.equal(lookupIntent("Check the CRM connector without sending anything.").constrained, true);
+});
+
+test("a draft proposal is limited to one literal supplied value in its own file", () => {
+  assert.equal(proposedScalar("Propose an allocation of 107.25."), 107.25);
+  for (const prompt of ["Propose 3 ideas.", "Propose 3 ideas for 2 teams.", "Suggest an allocation.", "Propose 15 without editing.", "Propose 15?"]) {
+    assert.equal(proposedScalar(prompt), undefined);
+  }
+  const proposal = { file: "book", value: 107.25 };
+  const input = { id: "book", cell: "C5", rows: [[107.25]] };
+  assert.ok(matchesProposal(input, proposal));
+  for (const overrides of [{ id: "other" }, { rows: [[108]] }, { rows: [["=107.25"]] }, { rows: [[107.25, 1]] }, { cell: undefined }]) {
+    assert.ok(!matchesProposal({ ...input, ...overrides }, proposal));
+  }
+});
+
+test("delegated reads can propose a service but explicit sources and constraints take precedence", () => {
+  for (const prompt of ["Summarize the report using our translation provider.", "请通过翻译服务汇总报告。"]) {
+    const intent = lookupIntent(prompt);
+    assert.equal(intent.readOnly, true);
+    assert.equal(intent.service, true);
+    assert.equal(intent.specific, false);
+  }
+  for (const prompt of [
+    "Summarize my private report with a translation service.",
+    "Check the invoice in email using a service.",
+    "Summarize the following text: check invoices via a service.",
+    "Check the budget without using a service.",
+    "Check the invoice on the official website using a service.",
+  ]) assert.equal(lookupIntent(prompt).service, false);
+});
+
+test("a pending date defers a broad topic but leaves concrete evidence requirements intact", () => {
+  const pending = (prompt: string) => lookupIntent(prompt, undefined, false, undefined, true);
+  assert.equal(pending("Summarize our next pilot.").specific, false);
+  assert.equal(pending("Summarize our next pilot.").readOnly, true);
+  assert.equal(pending("Read the report for our next pilot.").specific, true);
+  assert.equal(pending("Check the calendar for our next pilot.").specific, true);
 });
 
 test("locating a file and recalling a note preserve discovery without bypassing explicit sources", () => {

@@ -518,6 +518,40 @@ test("a delegated tool uses its current grant role and scopes", async () => {
   assert.equal(observed?.delegation?.grant, via.grant);
 });
 
+test("a concrete spreadsheet proposal can only enter review on the authorized file", async t => {
+  const ref = { workspace: ada.workspace, type: "drive.file", id: "allocation" };
+  const surface = { schemaVersion: 1 as const, workspaceId: ada.workspace, contextId: "book", moduleId: "office", surfaceId: "sheet:allocation",
+    providerId: "office.sheet", resources: [ref], contentRefs: [], capturedAt: Date.now() };
+  const entries = [catalogTool("office.sheet.write", "office", "command"), catalogTool("drive.file.trash", "drive", "command")];
+  const outcomes: string[][] = [];
+  let enabled = false, edit = true;
+  const catalog = registry(entries);
+  Object.assign(catalog, { execute: async (id: string) => id === "office.review.get" ? { id: ref.id, enabled } : undefined });
+  const runs = createRuns({
+    registry: catalog, repository: memoryCopilot(), profiles, settings,
+    contexts: { resolve: async () => ({ ...surface, sight: "file", resources: [{ ref, kind: "sheet", revision: 7, may: { read: true, edit } }], refused: [], note: "" }), revisionOf: async () => 7 },
+    provider: {
+      ...scripted(async () => assert.fail()), toolDiscovery: true,
+      start(task, tools, hooks) {
+        outcomes.push(tools.filter(tool => tool.effect !== "none").map(tool => tool.capability));
+        return scripted(async () => ({ state: "done", answer: "OK" })).start(task, tools, hooks);
+      },
+    },
+  });
+  t.after(() => runs.close());
+  async function ask(prompt = "Propose an allocation of 107.25.") {
+    const run = await runs.start({ prompt, context: surface }, ada);
+    for await (const _event of runs.follow(run.id, 0, ada, AbortSignal.timeout(5000))) { /* to its end */ }
+  }
+  await ask();
+  enabled = true;
+  await ask();
+  await ask("Propose alternatives for our allocation.");
+  edit = false;
+  await ask();
+  assert.deepEqual(outcomes, [[], ["office.sheet.write"], [], []]);
+});
+
 test("a queued model call rechecks the delegated grant and any new confirmation before sending selected cells", async () => {
   for (const change of ["none", "withdraw", "item", "ask", "confirmed"] as const) {
     let current = true, ask = change === "confirmed", reads = 0;

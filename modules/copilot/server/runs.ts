@@ -1,5 +1,5 @@
 import { authoringGuide, officeGuideRequest, researchGuide, researchTools, workspaceResearch, boardRequested, mentionsForms, mentionsSites, officeKindsInSpeech, referencesCurrentSite, requestsNewSite } from "./authoring.ts";
-import { conditionalFile, currentItem, eventTimes, lookupIntent, lookupRows, lookupSession, messageTimes, publicResult, readReference } from "./lookup.ts";
+import { conditionalFile, currentItem, eventTimes, lookupIntent, lookupRows, lookupSession, matchesProposal, messageTimes, proposedScalar, publicResult, readReference } from "./lookup.ts";
 import { contextRecords, pageBudget, readPage, READ_CONTEXT, skillRecords, type ContextSources } from "@open-workspace/server-core/agent-access";
 import { recapRequest, repeatedTopic } from "./recap.ts";
 import { resolvePage, resolvePublication, pageIntent, pageLookup, searchMeasures, supportedNumber } from "./search-pages.ts";
@@ -38,7 +38,7 @@ import { administers } from "@open-workspace/core/organization";
 import { FILE_RESOURCE } from "@open-workspace/core/surface";
 import {
   AUTONOMOUS_USE, IDENTITY_CONTEXT, SETUP_CONTEXT, setupContext, endedStates, type RunTime, type TimeFrame, type CopilotRuns, type CurrentWork, type WorkSource, type PromptInput, type RunAttachment, type ResolvedContext, type RunAsk, type RunEvent, type RunState, type RunTarget, type RunView,
-  pinnedContext, type SessionSummary, type SessionView, type StartRun,
+  pendingTime, pinnedContext, type SessionSummary, type SessionView, type StartRun,
   copilotRunStarted, copilotSessionRemoved, type SkillFlow,
 } from "@open-workspace/copilot-contracts";
 import { appointmentMark, carryAppointment } from "@open-workspace/server-core/agent-delegations";
@@ -433,6 +433,7 @@ interface Live {
   readFileIds?: Set<string>;
   readOnly?: boolean;
   confirmExternal?: boolean;
+  proposal?: { file: string; value: number; revision: number };
   editGuard?: { reason?: string };
   sourceLookup?: ReturnType<typeof lookupSession>;
   /** Returned text snippets from BP30-labeled files read mid-run (V.4). */
@@ -575,7 +576,8 @@ function confirmsChanges(live: { mention?: AgentRunRequest }, entry: Pick<Catalo
 }
 
 /** Keep discovery, admission and execution under the same ceiling, including calls invented by a provider. */
-function allowedEffect(live: Live, effect: AgentTool["effect"]) {
+function allowedEffect(live: Live, effect: AgentTool["effect"], capability: string) {
+  if (live.proposal && effect === "write") return capability === "office.sheet.write";
   return !live.readOnly || effect === "none" || live.confirmExternal && effect === "external";
 }
 
@@ -1175,7 +1177,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
       ...(as ? { request: as.request, title: as.title, ...(webSearch(as) && { searchProvider: as.connectorName?.trim().toLowerCase(), searchOperation: as.operation, searchCoolingDown: as.searchCoolingDown }) } : {}),
       ...(live.flowProposal && entry.id === live.flowProposal.save ? live.flowProposal.saveTool : {}),
       async execute(call, given, signal) {
-        if (!allowedEffect(live, entry.effect)) throw new WorkspaceError("forbidden", "Only reads are available for this question.");
+        if (!allowedEffect(live, entry.effect, entry.id) || live.proposal && entry.effect === "write" && !matchesProposal(given, live.proposal)) throw new WorkspaceError("forbidden", "Only reads are available for this question.");
         // A failed retry must not satisfy the lookup with an earlier result.
         if (live.searchQuotes?.has(entry.id)) live.searchQuotes.set(entry.id, undefined);
         if (live.page?.numeric && entry.id === "automation.connection.read") live.article = undefined;
@@ -1255,7 +1257,10 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           // save personal edits directly, and a no-op has no receipt.
           const fileId = entry.module === "office" && live.conversation && !live.shared && !live.bounded && !sources
             ? (input as { id?: unknown })?.id : undefined;
-          const observation = typeof fileId === "string" ? observeDocumentSave(authorized, fileId, live.officeSaves?.get(fileId)) : undefined;
+          // Office uses the empty worktree id for the base of a new draft. Pin it through the queue:
+          // a changed policy or an existing draft must fail rather than silently editing a different target.
+          const draft = live.proposal && entry.effect === "write" ? { file: live.proposal.file, revision: live.proposal.revision, worktree: "" } : undefined;
+          const observation = typeof fileId === "string" ? observeDocumentSave(authorized, fileId, draft ?? live.officeSaves?.get(fileId)) : undefined;
           const context = observation?.context ?? authorized;
           request = context.requestId;
           // What the agent may do during this call is read before it, outside any module's transaction (WA1). The
@@ -1974,7 +1979,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
     };
     return {
       async before({ id, tool, input }, signal) {
-        if (!allowedEffect(live, tool.effect)) return decide(id, { allow: false, outcome: "refused", reason: "Only reads are available for this question." });
+        if (!allowedEffect(live, tool.effect, tool.capability) || live.proposal && tool.effect === "write" && !matchesProposal(input, live.proposal)) return decide(id, { allow: false, outcome: "refused", reason: "Only reads are available for this question." });
         // The answer a run gives of the shape it was asked for is no capability: it reaches nothing (WA4).
         if (tool.capability === ANSWER_TOOL && live.answer) return decide(id, { allow: true });
         // In a run that answers in public, only what the turn was offered is called: a tool that was not is refused
@@ -2650,7 +2655,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           && !input.mailAction && !live.mailReview?.hasPrevious && !live.skillFlows?.length && !requestedPages(prompt).size;
         const priorRanges = authorizedHistory.at(-1)?.steps.flatMap(step => step.outcome === "done" && step.calendarRange ? [step.calendarRange] : []);
         const calendarFollowUp = priorRanges?.length === 1;
-        const intent = ordinary ? lookupIntent(prompt, prior, calendarFollowUp, relatedSubject) : undefined;
+        const intent = ordinary ? lookupIntent(prompt, prior, calendarFollowUp, relatedSubject, timing.time?.mentions.some(pendingTime)) : undefined;
         if (intent?.refresh && prior && !checked.get(prior.input.id) && !resolved) {
           const answer = (await copilotMessages(context))("copilot.lookup.unverified");
           emit(live, { type: "text.done", message: randomUUID(), text: answer });
@@ -2669,10 +2674,17 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
         }
         live.readOnly = intent?.readOnly;
         if (intent?.readOnly) {
-          // An unscoped question may surface an external proposal (AGT-23), but cannot run it silently.
-          const unscoped = !resolved || resolved.sight === "page" && !resolved.refused.length;
-          live.confirmExternal = unscoped && !intent.specific && !intent.constrained;
-          tools = tools.filter(tool => tool.capability !== PLAN_TOOL && allowedEffect(live, tool.effect));
+          // An active resource needs an explicit request for a service. External proposals always wait for approval (AGT-23).
+          const unscoped = !resolved || !resolved.refused.length && !resolved.resources.length && !resolved.contentRefs.length && !resolved.adminContext;
+          live.confirmExternal = (unscoped || intent.service && !resolved?.refused.length) && !intent.specific && !intent.constrained;
+          const value = proposedScalar(prompt);
+          if (value !== undefined && !intent.specific && resolved?.moduleId === "office" && !resolved.refused.length && resolved.resources.length === 1 &&
+              main?.kind === "sheet" && main.ref.type === FILE_RESOURCE && main.may.edit && main.revision !== undefined) {
+            const id = main.ref.id;
+            const review = await registry.execute("office.review.get", { id }, acting(live)).catch(() => undefined) as { id?: string; enabled?: boolean } | undefined;
+            if (review?.id === id && review.enabled === true) live.proposal = { file: id, value, revision: main.revision };
+          }
+          tools = tools.filter(tool => tool.capability !== PLAN_TOOL && allowedEffect(live, tool.effect, tool.capability));
         }
         if (connectorMention && !tools.length) throw new WorkspaceError("forbidden", "There are no allowed operations through a connection you may use for this mention.");
         if (sources && !projectTurn && !tools.length) throw new WorkspaceError("forbidden", sourceUnavailable);
