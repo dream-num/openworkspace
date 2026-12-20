@@ -910,5 +910,15 @@ test("the independent sum cannot endorse a conflicting equation, scale or sign i
     "63 + 14 = 14 kg. New balance 77 kg.", "63 + 14 = -77 kg. New balance 77 kg."]) {
     assert.equal(approve(text), false, text);
   }
-  for (const text of ["77 kg", "63 + 14 = 77 kg", "14+63 = **77** kg"]) assert.equal(approve(text), true, text);
+  for (const text of ["77 kg", "63 + 14 = 77 kg", "14+63 = **77** kg", "63 kg + 14 kg = 77 kg"]) assert.equal(approve(text), true, text);
+});
+
+test("a currency marker cannot separate the sign from the verified amount", () => {
+  const prompt = "What is the remaining balance on the invoice?";
+  const session = lookupSession(lookupIntent(prompt), [read("office.doc.read")], prompt);
+  session.observe("office_doc_read", JSON.stringify("Opening USD 63. Received USD 14."));
+  for (const [amount, valid] of [["-$77", false], ["−USD 77", false], ["$-77", false], ["$77", true]] as const) {
+    assert.ok(session.calculationSchema("Balance: " + amount));
+    assert.equal(session.verify(session.resolve("", { expression: "v1 + v2" })), valid, amount);
+  }
 });

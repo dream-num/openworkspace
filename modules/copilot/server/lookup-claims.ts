@@ -362,8 +362,15 @@ export function supportedClaims(answer: string, prompt: string, records: string[
 
 /** A draft that shows its work must display the same signed inputs. A
  * correct total elsewhere in the prose cannot validate a false equation. */
-function agreesWithLedger(text: string, entries: number[], result: number) {
-  const plain = text.replaceAll("\u2212", "-").replaceAll(currency, "").replaceAll("**", "");
+function agreesWithLedger(text: string, entries: number[], result: number, units: Set<string>) {
+  // Keep the sign attached to its value even when a currency symbol
+  // intervenes. Only remove a repeated unit shared by the chosen inputs.
+  const plain = text.replaceAll("\u2212", "-").replaceAll("**", "").replaceAll(currency, "")
+    .replace(/(\d)\s*([\p{L}]+)(?=\s*[+\-=])/gu, (all, digit, label) => {
+      const unit = measureUnit("", label);
+      return unit && units.has(unit) ? digit : all;
+    });
+  if (result > 0 && amounts(plain).includes(-result)) return false;
   if (/\d\s*[*\u00d7/\u00f7^]\s*\d/u.test(plain)) return false;
   const sequence = /(?<![\w.])-?\d+(?:\.\d+)?(?:\s*[+-]\s*\d+(?:\.\d+)?)+(?!\w)/g;
   const remaining = plain.replace(sequence, (formula, at: number) => {
@@ -424,7 +431,7 @@ export function reviewCalculation(draft: string, bodies: string[], prompt: strin
       // inputs. Keep the first answer subject to the full claim checks.
       const proof = plan.evaluate(output);
       if (!proof || observed.some(term => term.value === proof.result)) return;
-      if (!agreesWithLedger(normalizeNumbers(draft), proof.entries, proof.result)) return;
+      if (!agreesWithLedger(normalizeNumbers(draft), proof.entries, proof.result, proof.units)) return;
       const plain = normalizeNumbers(draft.replaceAll("*", ""));
       let matched = false;
       for (const match of plain.matchAll(/(?<![\w.])[-\u2212]?\d+(?:\.\d+)?(?!\w)/gu)) {
