@@ -1,11 +1,18 @@
 import { useState } from "react";
-import { STARTER_KINDS, type LibraryManagement, type LibraryType, type StarterKind } from "@open-workspace/core/document-management";
-import { describe, kindById, templateText } from "@open-workspace/client-core/apps";
+import {
+  defaultCategoryPosition, STARTER_KINDS, type HiddenStarter, type LibraryManagement, type LibraryType, type OrgTemplateSummary, type StarterKind,
+} from "@open-workspace/core/document-management";
+import { describe, kindById, templateCategoryName, templateText } from "@open-workspace/client-core/apps";
 import { callCapability } from "@open-workspace/client-core/capabilities";
+import { TemplatePicture } from "@open-workspace/client-core/covers";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
-import { errorText } from "@open-workspace/client-core/shell";
+import { Miniature } from "@open-workspace/client-core/Miniature";
+import { errorText, Modal, ProductIcon } from "@open-workspace/client-core/shell";
 import { UserText } from "@open-workspace/client-core/text";
+import { Button } from "@open-workspace/client-core/ui/Button";
+import { Archive, Layers, Pencil, Plus, RotateCcw, X } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
+import { CategoryEditor } from "./CategoryEditor";
 
 export function useDestinations(library: LibraryManagement) {
   const t = useT();
@@ -16,65 +23,135 @@ export function useDestinations(library: LibraryManagement) {
   ];
 }
 
-export function TemplateTypes({ library, refresh }: { library: LibraryManagement; refresh: (created?: LibraryType) => Promise<void> }) {
+export interface Category {
+  id: string;
+  name: string;
+  position: number;
+  defaultCategory?: string;
+  type?: LibraryType;
+}
+
+export interface Starter {
+  id: string;
+  title: string;
+  group: string;
+  detail: string;
+  removed: boolean;
+  assigned?: LibraryType;
+}
+
+interface Props {
+  library: LibraryManagement;
+  templates: OrgTemplateSummary[];
+  hidden: HiddenStarter[];
+  refresh: (created?: LibraryType) => Promise<void>;
+}
+
+export function TemplateTypes(props: Props) {
+  const { library } = props;
   const t = useT();
   const locale = useLocale();
-  const [editing, setEditing] = useState<LibraryType>();
-  const [name, setName] = useState("");
-  const [kind, setKind] = useState<StarterKind>("doc");
-  const [starterIds, setStarterIds] = useState<string[]>([]);
-  const [rank, setRank] = useState(100);
+  const destinations = useDestinations(library);
+  const editors = STARTER_KINDS.filter(id => kindById(id) || library.types.some(type => type.kind === id));
+  const [kind, setKind] = useState(editors[0]);
   const [target, setTarget] = useState("");
+  const destination = destinations.find(item => item.id === target) ?? destinations[0];
+  if (!destination || !kind) return <p className="odm-empty">{t("office.admin.library.empty")}</p>;
+
+  return <section className="odm-section odm-types">
+    <div className="odm-filters">
+      <label className="odm-app-select">
+        <ProductIcon kind={kind} size={24}/>
+        <SelectControl aria-label={t("office.admin.library.kind")} value={kind}
+          onChange={event => setKind(event.target.value as StarterKind)}>
+          {editors.map(id => <option key={id} value={id}>{describe(id, locale).label}</option>)}
+        </SelectControl>
+      </label>
+      <div className="odm-scope-select">
+        <label htmlFor="odm-audience">{t("office.admin.library.audience")}</label>
+        <SelectControl id="odm-audience" className="ad-input" value={destination.id} onChange={event => setTarget(event.target.value)}>
+          {destinations.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+        </SelectControl>
+      </div>
+    </div>
+    <CategoryBrowser key={kind + ":" + destination.id} {...props} kind={kind} destination={destination}/>
+  </section>;
+}
+
+function CategoryBrowser({ library, hidden, templates, refresh, kind, destination }: Props & {
+  kind: StarterKind; destination: { id: string; name: string };
+}) {
+  const t = useT();
+  const locale = useLocale();
+  const [selected, setSelected] = useState("");
+  const [dialog, setDialog] = useState<"create" | "edit" | "toggle">();
+  const [preview, setPreview] = useState<Starter | OrgTemplateSummary>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const destinations = useDestinations(library);
-  const selected = target || destinations[0]?.id;
-  const groups = new Map<string, { id: string; name: string }[]>();
-  const templates = kindById(kind)?.templates ?? [];
-  for (const entry of templates) {
+  const departmentId = destination.id.startsWith("department/") ? destination.id.slice("department/".length) : undefined;
+  const scope = departmentId ? "department" : destination.id;
+  const inScope = (item: Pick<LibraryType, "scope" | "departmentId" | "kind">) =>
+    item.kind === kind && item.scope === scope && item.departmentId === departmentId;
+  const types = library.types.filter(inScope);
+  const removed = new Set(hidden.filter(inScope).map(item => item.id));
+  const original = new Set<string>();
+  const starters: Starter[] = [];
+  for (const entry of kindById(kind)?.templates ?? []) {
     if (!entry.category) continue;
-    const group = groups.get(entry.category) ?? [];
-    group.push({ id: entry.id, name: templateText(kind, entry, "name", locale) });
-    groups.set(entry.category, group);
+    original.add(entry.category);
+    starters.push({
+      id: entry.id, title: templateText(kind, entry, "name", locale),
+      detail: entry.subtitle ? templateText(kind, entry, "subtitle", locale) : "",
+      group: entry.category, removed: removed.has(entry.id), assigned: types.find(type => type.starterIds?.includes(entry.id)),
+    });
   }
-  // A temporarily uninstalled editor must not leave assignments that cannot be cleared.
-  const unavailable = editing?.starterIds?.filter(id => !templates.some(entry => entry.id === id && entry.category));
-  if (unavailable?.length) groups.set("", unavailable.map(id => ({ id, name: id })));
-  const assigned = new Map<string, string>();
-  for (const type of library.types) {
-    const destination = type.departmentId ? `department/${type.departmentId}` : type.scope;
-    if (type.kind !== kind || type.id === editing?.id || destination !== selected) continue;
-    for (const id of type.starterIds ?? []) assigned.set(id, type.name);
+
+  // A default needs a stored record only after its first edit. Its identity survives a rename or an empty group.
+  const categories: Category[] = types.map(type => ({ ...type, type, name: templateCategoryName(type, locale) }));
+  for (const [index, category] of [...original].entries()) {
+    if (types.some(type => type.defaultCategory === category)) continue;
+    categories.push({
+      id: "default:" + category, name: t(`workspace.templates.category.${category}`),
+      position: defaultCategoryPosition(index), defaultCategory: category,
+    });
   }
-  function choose(type?: LibraryType) {
-    setEditing(type);
-    setName(type?.name ?? "");
-    setKind(type?.kind ?? "doc");
-    setStarterIds(type?.starterIds ?? []);
-    setRank(type?.position ?? 100);
-    setTarget(type?.departmentId ? `department/${type.departmentId}` : type?.scope ?? "");
-    setError("");
+  const rows = categories.sort((a, b) => a.position - b.position).map(category => {
+    const members = starters.filter(entry => entry.assigned ? entry.assigned.id === category.id : entry.group === category.defaultCategory);
+    const shared = templates.filter(item => item.kind === kind && item.typeId === category.id);
+    const count = members.filter(item => !item.removed).length + shared.filter(item => item.status === "published").length;
+    return { category, members, shared, count };
+  });
+  const current = rows.find(row => row.category.id === selected) ?? rows[0];
+  const active = current?.category;
+  const retired = active?.type?.archived;
+  const frame = kindById(kind)?.frame ?? "page";
+
+  function open(action: typeof dialog) {
     setNotice("");
-  }
-  async function change(toggle?: LibraryType) {
     setError("");
-    setNotice("");
+    setDialog(action);
+  }
+
+  async function change(details: { name: string; position: number; starterIds?: string[]; archived?: boolean }) {
+    if (busy) return;
     setBusy(true);
+    setError("");
+    const category = dialog === "create" ? undefined : active;
+    const type = category?.type;
+    const defaultCategory = category?.defaultCategory;
+    if (category && defaultCategory && details.name === category.name) {
+      details = { ...details, name: type?.name ?? defaultCategory };
+    }
     try {
-      const type = toggle ?? editing;
-      const details = { name: name.trim(), position: rank, starterIds };
       const result = type
-        ? await callCapability<LibraryType>("office.template.type.update", {
-          id: type.id, expectedVersion: type.version, ...(toggle ? { archived: !toggle.archived } : details),
-        })
+        ? await callCapability<LibraryType>("office.template.type.update", { id: type.id, expectedVersion: type.version, ...details })
         : await callCapability<LibraryType>("office.template.type.create", {
-          ...details, kind, ...(selected.startsWith("department/")
-            ? { scope: "department", departmentId: selected.slice("department/".length) }
-            : { scope: selected }),
+          ...details, kind, scope, departmentId, defaultCategory,
         });
-      await refresh(!type ? result : undefined);
-      choose();
+      await refresh(dialog === "create" ? result : undefined);
+      setSelected(result.id);
+      setDialog(undefined);
       setNotice(t("office.admin.library.success"));
     } catch (err) {
       setError(t(errorText(err)));
@@ -83,69 +160,77 @@ export function TemplateTypes({ library, refresh }: { library: LibraryManagement
     }
   }
 
-  return <section className="odm-section odm-types">
-    <h2>{t("office.admin.library.manage")}</h2>
-    <p className="odm-muted">{t("office.admin.library.help")}</p>
-    {error && <p className="ad-error" role="alert">{error}</p>}
+  return <>
+    <Button variant="filled" icon={Plus} className="odm-new-category" onClick={() => open("create")}>
+      {t("office.admin.library.newCategory")}
+    </Button>
     {notice && <p className="ad-message" role="status">{notice}</p>}
-    <form className="odm-card" onSubmit={event => { event.preventDefault(); void change(); }}>
-      <div className="odm-row">
-        <label htmlFor="odm-type-name">{t("office.admin.library.typeName")}</label>
-        <input id="odm-type-name" className="ad-input" maxLength={60} value={name} onChange={e => setName(e.target.value)} required/>
+    <div className="odm-browser">
+      <div className="odm-rail" role="group" aria-label={t("office.admin.library.manage")}>
+        <h2>{t("office.admin.library.manage")}</h2>
+        {rows.map(({ category, count }) =>
+          <button key={category.id} type="button" aria-pressed={category === active} onClick={() => { setSelected(category.id); setNotice(""); }}>
+            <UserText>{category.name}</UserText>
+            {category.type?.archived ? <small>{t("office.admin.library.retired")}</small> : <span>{count}</span>}
+          </button>)}
       </div>
-      <div className="odm-row">
-        <label htmlFor="odm-type-audience">{t("office.admin.library.audience")}</label>
-        <SelectControl id="odm-type-audience" className="ad-input" disabled={!!editing} value={selected}
-          onChange={e => { setTarget(e.target.value); setStarterIds([]); }}>
-          {destinations.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
-        </SelectControl>
-      </div>
-      <div className="odm-row">
-        <label htmlFor="odm-type-editor">{t("office.admin.library.kind")}</label>
-        <SelectControl id="odm-type-editor" className="ad-input" disabled={!!editing} value={kind}
-          onChange={e => { setKind(e.target.value as StarterKind); setStarterIds([]); }}>
-          {STARTER_KINDS.filter(id => kindById(id) || editing?.kind === id).map(id => <option key={id} value={id}>{describe(id, locale).label}</option>)}
-        </SelectControl>
-      </div>
-      <div className="odm-row">
-        <label htmlFor="odm-type-rank">{t("office.admin.library.rank")}</label>
-        <input type="number" id="odm-type-rank" className="ad-input" min={0} max={9999} value={rank} onChange={e => setRank(Number(e.target.value))}/>
-      </div>
-      {groups.size > 0 && <details className="odm-starters">
-        <summary>{t("office.admin.library.starters", { count: starterIds.length })}</summary>
-        <p className="odm-muted">{t("office.admin.library.starterHint")}</p>
-        {[...groups].map(([group, entries]) => <fieldset key={group}>
-          <legend>{group ? t(`workspace.templates.category.${group}`) : t("office.admin.library.unavailableStarters")}</legend>
-          {entries.map(entry => <label key={entry.id}>
-            <input type="checkbox" checked={starterIds.includes(entry.id)} disabled={busy || assigned.has(entry.id) && !starterIds.includes(entry.id)}
-              onChange={event => setStarterIds(event.target.checked
-                ? [...starterIds, entry.id] : starterIds.filter(id => id !== entry.id))}/>
-            <UserText>{entry.name}</UserText>
-            {assigned.has(entry.id) && <small className="odm-muted"><UserText>{assigned.get(entry.id)}</UserText></small>}
-          </label>)}
-        </fieldset>)}
-      </details>}
-      <div className="odm-inline">
-        <button type="submit" className="ad-button primary" disabled={!selected || busy || !name.trim()}>
-          {t(editing ? "office.admin.library.save" : "office.admin.library.create")}
-        </button>
-        {editing && <button type="button" className="ad-button" onClick={() => choose()}>{t("office.admin.library.cancel")}</button>}
-      </div>
-    </form>
-    {library.types.map(type => <div className="odm-type-item" key={type.id}>
-      <div>
-        <strong><UserText>{type.name}</UserText></strong>
-        <div className="odm-muted">{describe(type.kind, locale).label} · <UserText>{type.departmentId
-          ? library.departments.find(dept => dept.id === type.departmentId)?.name : t(`office.admin.library.${type.scope}`)}</UserText>
-          {type.archived && <> · {t("office.admin.library.retired")}</>}
+      {current && <div className="odm-collection">
+        <div className="odm-collection-head">
+          <div>
+            <h2><UserText>{active.name}</UserText></h2>
+            <div className="odm-muted">{t(active.defaultCategory ? "office.admin.library.defaultCategory" : "office.admin.library.customCategory")}
+              {" · "}{t("office.admin.library.count", { count: current.count })}</div>
+          </div>
+          <div className="odm-inline">
+            <Button variant="outlined" size="sm" icon={Pencil} onClick={() => open("edit")}>{t("office.admin.library.edit")}</Button>
+            <Button size="sm" icon={retired ? RotateCcw : Archive} onClick={() => open("toggle")}>
+              {t(retired ? "office.admin.library.restore" : "office.admin.library.retire")}
+            </Button>
+          </div>
         </div>
+        {(retired || !current.count) && <div className="odm-empty-category">
+          <Layers size={24}/>
+          <p>{t(retired ? "office.admin.library.retiredHint" : "office.admin.library.emptyHint")}</p>
+        </div>}
+        <div className="odm-gallery">
+          {[...current.members, ...current.shared].map(item => {
+            const shared = "status" in item;
+            const hidden = shared ? item.status === "archived" : item.removed;
+            return <button type="button" className="odm-tile" key={(shared ? "published:" : "builtin:") + item.id}
+              onClick={() => setPreview(item)}>
+              <span className="odm-picture" data-frame={frame}>
+                {shared ? <TemplatePicture template={item} manage/> : <Miniature kind={kind} templateId={item.id}/>}
+              </span>
+              <strong><UserText>{item.title}</UserText></strong>
+              {hidden ? <small>{t("office.admin.library.hidden")}</small> : shared ? <small>{t("office.admin.library.shared")}</small>
+                : item.detail && <small><UserText>{item.detail}</UserText></small>}
+            </button>;
+          })}
+        </div>
+      </div>}
+    </div>
+    {(dialog === "edit" || dialog === "create") && <CategoryEditor kind={kind} destination={destination.name}
+      category={dialog === "edit" ? active : undefined} starters={starters} busy={busy} error={error}
+      onClose={() => setDialog(undefined)} save={change}/>}
+    {dialog === "toggle" && <Modal className="odm-confirm" labelledBy="odm-confirm-title" onClose={() => { if (!busy) setDialog(undefined); }}>
+      <h2 id="odm-confirm-title">{t(retired ? "office.admin.library.restoreTitle" : "office.admin.library.retireTitle", { name: active.name })}</h2>
+      <p>{t(retired ? "office.admin.library.restoreHint" : "office.admin.library.retireHint", { audience: destination.name })}</p>
+      {error && <p className="ad-error" role="alert">{error}</p>}
+      <div className="dialog-actions">
+        <Button onClick={() => setDialog(undefined)} disabled={busy}>{t("workspace.cancel")}</Button>
+        <Button variant="filled" disabled={busy} onClick={() => void change({ name: active.name, position: active.position, archived: !retired })}>
+          {t(retired ? "office.admin.library.restore" : "office.admin.library.retire")}
+        </Button>
       </div>
-      <div className="odm-inline">
-        <button type="button" disabled={busy} className="ad-button" onClick={() => choose(type)}>{t("office.admin.library.edit")}</button>
-        <button type="button" disabled={busy} className="ad-button" onClick={() => void change(type)}>
-          {t(type.archived ? "office.admin.library.restore" : "office.admin.library.retire")}
-        </button>
+    </Modal>}
+    {preview && <Modal className="odm-inspect" labelledBy="odm-preview-title" onClose={() => setPreview(undefined)}>
+      <div className="odm-list-head">
+        <h2 id="odm-preview-title"><UserText>{preview.title}</UserText></h2>
+        <button type="button" className="odm-icon" aria-label={t("workspace.close")} onClick={() => setPreview(undefined)}><X size={20}/></button>
       </div>
-    </div>)}
-  </section>;
+      <div className="odm-large"><span className="odm-picture" data-frame={frame}>
+        {"status" in preview ? <TemplatePicture template={preview} manage/> : <Miniature kind={kind} templateId={preview.id}/>}
+      </span></div>
+    </Modal>}
+  </>;
 }

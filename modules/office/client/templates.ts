@@ -23,7 +23,7 @@ type Template = {
   slides?: { title: string; subtitle: string }[];
 };
 
-/** The gallery and the language catalog both use the same English edition. */
+/** The gallery translates these labels independently of the sample documents and artwork. */
 export const officeStarters: Template[] = [
   { id: "annualreport", kind: "doc", name: "Annual report", subtitle: "Operations and outlook", category: "reports", style: "gold" },
   { id: "ceramics", kind: "doc", name: "Creative proposal", subtitle: "Photography services and fees", category: "projects", style: "clay" },
