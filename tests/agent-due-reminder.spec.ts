@@ -358,8 +358,22 @@ test("finish a guided review from Drive and resume at the saved step in the bell
     }
     await page.bringToFront();
     await expect(card).toContainText(project.title);
-    await card.getByRole("button", { name: "Review report" }).click();
+    await card.getByTestId("attention-card-later").click();
+    await card.getByRole("button", { name: "1 hour", exact: true }).click();
+    await expect(card).toHaveCount(0);
     const report = page.getByRole("dialog", { name: "Write a progress report" });
+    const fromBell = async () => {
+      await page.locator(".nt-bell > .popover-trigger").click();
+      await page.locator(".nt-panel").getByRole("button", { name: "Review report" }).click();
+      await expect(report).toBeVisible();
+    };
+    await fromBell();
+    const closed = page.waitForResponse(response => response.url().endsWith("/notifications.attention.collapse"));
+    await report.getByRole("button", { name: "Cancel" }).click();
+    const snoozed = await (await closed).json();
+    expect(snoozed.state).toBe("snoozed");
+    expect(snoozed.snoozeUntil).toBeGreaterThan(Date.now());
+    await fromBell();
     const desktop = page.viewportSize();
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(report).toBeVisible();

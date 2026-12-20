@@ -1168,6 +1168,8 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
           throw new WorkspaceError("conflict", "P0 items stay until handled and never auto-collapse.");
         }
         if (item.state === "decided" || item.state === "dismissed" || item.state === "expired") return item;
+        // Closing a bell review or a stale card in another tab must not cancel a newer snooze.
+        if (item.state === "snoozed" || item.collapsedAt !== undefined) return item;
         // Collapses back into Bell WITHOUT being marked seen (K.4)!
         const next: StoredAttentionItem = {
           ...item,

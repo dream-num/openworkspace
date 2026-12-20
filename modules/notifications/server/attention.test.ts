@@ -387,6 +387,10 @@ test("deferred cards cannot block new work, imminent deadlines or snoozes after 
   await engine.present(ada, later.id);
   await engine.collapse(ada, later.id);
   await engine.snooze(ada, { id: later.id, until: clock.now + 60_000 });
+  const closed = await engine.collapse(ada, later.id);
+  assert.equal(closed.state, "snoozed");
+  assert.equal(closed.snoozeUntil, clock.now + 60_000);
+  assert.equal(closed.collapsedAt, undefined);
   const due = await add("Sign today", "P2", clock.now + 300_000);
   const resume = { lastId: "handled", resumedAt: clock.now, nextAt: clock.now + 900_000 };
   const next = () => engine.nextCard(ada, resume);
@@ -395,7 +399,8 @@ test("deferred cards cannot block new work, imminent deadlines or snoozes after 
   assert.equal((await next()).item, undefined);
   assert.equal((await next()).waitingCount, 1);
   clock.now += 1000;
-  const fresh = await add("New task", "P2");
+  // Use a different kind. The three preceding reactions lower the priority of ordinary notices.
+  const [fresh] = (await engine.createItem(ada, { kind: "todos.task.due", title: "New task", level: "P2" })).items;
   assert.equal((await next()).item?.id, fresh.id);
   await engine.dismiss(ada, { id: fresh.id });
   clock.now += 60_000;
