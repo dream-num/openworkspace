@@ -10,7 +10,8 @@ import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { PreviewMedia } from "@open-workspace/client-core/ui/PreviewMedia";
 import { Dialog } from "@open-workspace/client-core/home/dialogs";
 import { formatBytes, type Kind } from "@open-workspace/client-core/model";
-import { AppPanels } from "@open-workspace/client-core/panels";
+import { currentPack } from "@open-workspace/client-core/interface";
+import { AppPanels, PanelButtons } from "@open-workspace/client-core/panels";
 import { serverStatus } from "@open-workspace/client-core/server";
 import { download, errorText, FileDialog, filePath, Popover, ProductIcon } from "@open-workspace/client-core/shell";
 import { readUpload, stashPreviewSnapshot, updateFile } from "@open-workspace/client-core/storage";
@@ -72,6 +73,7 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
   const officePreview = isOfficePreviewable(file) && editors.length > 0;
   const format = officeFormatLabel(file);
   const { name } = fileLabel(file);
+  const fileFrameOwnsWorkspacePlaces = currentPack()?.capabilities?.fileFrameOwnsWorkspacePlaces !== false;
   const awaitingBytes = waiting || (!blob && (!file.savedAt || Boolean(error)));
   const Icon = uploadIcon(file);
 
@@ -162,7 +164,7 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
         <span>{t("drive.preview.originalBadge", { format })}</span>
       </span>}
       <span className="dv-space"/>
-      {viewer === "pdf" && <AppPanels current="drive"/>}
+      {viewer === "pdf" && <><AppPanels current="drive"/>{fileFrameOwnsWorkspacePlaces && <PanelButtons/>}</>}
       {editors.length > 0 && (
         <div className={`dv-edit-group ${editors.length > 1 ? "dv-edit-group-split" : ""}`}>
           <button

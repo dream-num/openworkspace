@@ -47,6 +47,7 @@
     "./frames/places": "./src/frames/places.ts",
     "./frames/shell-store": "./src/frames/shell-store.ts",
     "./home": "./src/home/index.ts",
+    "./home/templates": "./src/home/TemplateRow.tsx",
     "./home/bar": "./src/home/ProductBar.tsx",
     "./home/dialogs": "./src/home/dialogs.tsx",
     "./home/offline": "./src/home/offline.ts",

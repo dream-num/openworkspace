@@ -123,7 +123,10 @@ export function memoryOffice(): OfficeRepository {
     async updateTemplateType(record, expectedVersion) {
       const kept = types.get(record.id);
       if (!kept || kept.workspace !== record.workspace || kept.version !== expectedVersion) return false;
-      types.set(record.id, { ...kept, name: record.name, position: record.position, archived: record.archived, version: record.version });
+      const next = { ...kept, name: record.name, position: record.position, archived: record.archived, version: record.version };
+      if (record.starterIds?.length) next.starterIds = [...record.starterIds];
+      else delete next.starterIds;
+      types.set(record.id, next);
       return true;
     },
     async orgTemplates(workspace, filter = {}) {

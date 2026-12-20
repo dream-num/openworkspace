@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from "react";
-import { ORG_TEMPLATE_KINDS, type LibraryManagement, type OrgTemplateKind, type OrgTemplateSummary } from "@open-workspace/core/document-management";
+import { ORG_TEMPLATE_KINDS, type LibraryManagement, type LibraryType, type OrgTemplateKind, type OrgTemplateSummary } from "@open-workspace/core/document-management";
 import { describe, kindById } from "@open-workspace/client-core/apps";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
@@ -31,7 +31,8 @@ export function TemplatePublishDialog({ library, initialType, editing, onSaved, 
   const t = useT();
   const locale = useLocale();
   const destinations = useDestinations(library);
-  const types = library.types.filter(type => !type.archived || type.id === editing?.typeId);
+  const types = library.types.filter((type): type is LibraryType & { kind: OrgTemplateKind } =>
+    type.kind !== "form" && (!type.archived || type.id === editing?.typeId));
   const selected = types.find(type => type.id === initialType) ?? (!library.organization ? types[0] : undefined);
   const [typeId, setTypeId] = useState(editing ? editing.typeId ?? "" : selected?.id ?? "");
   const [kind, setKind] = useState<OrgTemplateKind>(editing?.kind ?? selected?.kind ?? "doc");

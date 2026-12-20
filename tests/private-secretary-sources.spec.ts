@@ -111,8 +111,12 @@ for (const database of ["sqlite", "postgres"]) test(database + ": a member selec
         await expect(picker.getByRole("menuitemcheckbox", { name, exact: true })).toBeVisible();
       }
       const minutes = picker.getByRole("menuitemcheckbox", { name: "Meeting minutes" });
+      const bounds = await picker.boundingBox();
       await minutes.click();
-      await expect(panel.locator(".cp-selected-source")).toHaveCount(2);
+      await expect(minutes).toBeChecked();
+      await expect(panel.locator(".cp-selected-source")).toHaveCount(0);
+      await expect(panel.locator(".cp-composer + .cp-notice [role=status]")).toHaveCount(0);
+      expect(await picker.boundingBox()).toEqual(bounds);
       await expect(search).toBeFocused();
       await minutes.click();
       await capture("panel-apps");
@@ -188,6 +192,10 @@ for (const database of ["sqlite", "postgres"]) test(database + ": a member selec
     await expect(thread.locator(".cp-composer + .cp-notice")).toContainText("only the selected sources");
     await thread.getByRole("button", { name: "Add to prompt" }).click();
     await thread.getByRole("menuitem", { name: "Connectors" }).click();
+    const organization = picker.getByRole("menuitemcheckbox", { name: /Sales Cloud.*Sales team/ });
+    await organization.click();
+    await expect(organization).toBeChecked();
+    await expect(selected.getByRole("button")).toHaveCount(1);
     await thread.getByRole("menuitem", { name: "Manage connections" }).click();
     await member.getByRole("button", { name: "Add an MCP server" }).click();
     const adding = member.getByRole("dialog", { name: "Add an MCP server" });
@@ -206,12 +214,12 @@ for (const database of ["sqlite", "postgres"]) test(database + ": a member selec
     await expect(picker.getByRole("menuitemcheckbox", { name: /Sales records API.*Organization connection/ })).toBeVisible();
     await expect(picker.getByRole("menuitemcheckbox", { name: /Unlisted API/ })).toHaveCount(0);
     const personal = picker.getByRole("menuitemcheckbox", { name: /Sales Cloud.*ada@sales\.example/ });
-    const organization = picker.getByRole("menuitemcheckbox", { name: /Sales Cloud.*Sales team/ });
     await expect(personal).not.toBeChecked();
-    await organization.click();
+    await expect(organization).toBeChecked();
     await personal.click();
     await expect(organization).toBeChecked();
     await expect(personal).toBeChecked();
+    await expect(selected.getByRole("button")).toHaveCount(1);
     await capture("connector-menu-accounts");
     const measures = await member.evaluate(() => Object.fromEntries([".cp-composer", ".cp-composer-menu", ".cp-plus-trigger", ".cp-menu-choices", ".cp-menu-actions"].map(selector => {
       const { width, height } = document.querySelector(selector)!.getBoundingClientRect();

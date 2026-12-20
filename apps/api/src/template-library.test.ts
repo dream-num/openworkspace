@@ -57,6 +57,33 @@ test("a delegated template administrator cannot reach sibling templates or widen
   await ok(visibility, { ...starter, hidden: false }, manager);
   assert.deepEqual(await ok(hidden, {}, reader), []);
   const brief = { name: "Briefs", scope: "department", kind: "doc" };
+  const gallery = "office.template.builtin.gallery";
+  const group = await ok("office.template.type.create", {
+    ...brief, name: "Team reports", departmentId: engineering.id, starterIds: [starter.id],
+  }, manager);
+  const reports = () => ok(gallery, { kind: "doc" }, reader);
+  assert.equal((await capability("office.template.type.create", {
+    ...brief, name: "Duplicate", departmentId: engineering.id, starterIds: [starter.id],
+  }, manager)).status, 409);
+  const empty = await ok("office.template.type.create", { ...brief, name: "Waiting", departmentId: engineering.id }, manager);
+  assert.equal((await capability("office.template.type.update", {
+    id: empty.id, expectedVersion: 1, starterIds: [starter.id],
+  }, manager)).status, 409);
+  assert.deepEqual((await reports()).categories.map((row: { id: string }) => row.id), [group.id]);
+  assert.deepEqual((await ok(gallery, { kind: "sheet" }, reader)).categories, []);
+  assert.deepEqual((await ok(gallery, { kind: "doc" }, outside)).categories, []);
+  const tool = await mcp("tools/call", { name: "office_template_builtin_gallery", arguments: { kind: "doc" } }, reader);
+  assert.match(JSON.stringify(tool.body.result), /Team reports/);
+  await ok(visibility, starter, manager);
+  assert.deepEqual(await reports(), { hidden: [starter.id], categories: [] });
+  assert.ok((await ok("office.template.type.list", {}, manager)).types.some((type: { id: string }) => type.id === group.id));
+  await move(finance.id);
+  assert.deepEqual(await reports(), { hidden: [], categories: [] });
+  await move(engineering.id);
+  await ok(visibility, { ...starter, hidden: false }, manager);
+  assert.equal((await reports()).categories[0].name, "Team reports");
+  await ok("office.template.type.update", { id: group.id, expectedVersion: 1, starterIds: [] }, manager);
+  assert.deepEqual(await reports(), { hidden: [], categories: [] });
   const sibling = await ok("office.template.type.create", { ...brief, departmentId: finance.id });
   const team = await ok("office.template.type.create", { ...brief, departmentId: engineering.id }, manager);
   for (const scope of ["organization", "deployment"]) {
@@ -100,6 +127,32 @@ test("a delegated template administrator cannot reach sibling templates or widen
   assert.equal((await capability("office.template.org.update", { id: entry.id, expectedVersion: 1, title: "Forbidden" }, manager)).status, 403);
   assert.equal((await ok("office.template.org.delete", { id: entry.id, expectedVersion: 1 })).deleted, true);
   assert.match(JSON.stringify(await ok("office.doc.read", { id: made.body.id }, reader)), /Engineering only/);
+});
+
+test("Forms starter categories follow the library without enabling Office snapshot publication", async t => {
+  const { capability, person } = await accountsServer(t, { ...options, WORKSPACE_MODULES: options.WORKSPACE_MODULES + ",forms" });
+  const owner = await person("owner", "owner");
+  const member = await person("member", "member");
+  const id = "event-registration";
+  const { body: category, status } = await capability("office.template.type.create", {
+    name: "Sign-ups", kind: "form", scope: "organization", starterIds: [id],
+  }, owner);
+  assert.equal(status, 200);
+  const list = async () => {
+    const result = await capability("forms.templates.list", {}, member);
+    assert.equal(result.status, 200);
+    return result.body.templates.map((entry: { id: string }) => entry.id);
+  };
+  assert.ok((await list()).includes(id));
+  assert.equal((await capability("office.template.org.publish", { title: "Not an Office snapshot", typeId: category.id }, owner)).status, 400);
+  const update = (archived: boolean, expectedVersion: number) =>
+    capability("office.template.type.update", { id: category.id, expectedVersion, archived }, owner);
+  assert.equal((await update(true, 1)).status, 200);
+  assert.ok(!(await list()).includes(id));
+  // Removing a starter from the gallery must not invalidate a saved flow that creates from its ID.
+  assert.equal((await capability("forms.form.create", { title: "Sign up", templateId: id }, member)).status, 200);
+  assert.equal((await update(false, 2)).status, 200);
+  assert.ok((await list()).includes(id));
 });
 
 test("only a deployment administrator can share across organizations", async t => {

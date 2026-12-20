@@ -117,20 +117,26 @@ test("BP29: Workspace connectors (generic CRM, uploaded code folder, GitHub) and
     for (const name of [/Acme CRM/, /Billing Folder/, /Platform GitHub/]) {
       await expect(composer.getByRole("menuitemcheckbox", { name })).toBeVisible();
     }
-    await composer.getByRole("menuitemcheckbox", { name: /Acme CRM/ }).click();
+    const acme = composer.getByRole("menuitemcheckbox", { name: /Acme CRM/ });
+    const row = await acme.boundingBox();
+    await acme.click();
+    await expect(acme).toBeChecked();
+    expect(await acme.boundingBox()).toEqual(row);
     const billing = composer.getByRole("menuitemcheckbox", { name: /Billing Folder/ });
     await billing.click();
     await expect(billing).toBeChecked();
     await expect(composer.getByRole("menuitemcheckbox", { checked: true })).toHaveCount(2);
-    await expect(composer.locator(".cp-selected-source")).toHaveCount(2);
+    await expect(composer.locator(".cp-selected-source")).toHaveCount(0);
+    expect(await acme.boundingBox()).toEqual(row);
     await billing.click();
     await composer.getByRole("menuitem", { name: "Done" }).click();
     await expect(composer.getByRole("button", { name: /Remove Acme CRM/ })).toBeVisible();
     await expect(composer.getByRole("textbox")).toBeFocused();
     await add.click();
     await composer.getByRole("menuitem", { name: "Connectors" }).click();
-    await expect(composer.getByRole("menuitemcheckbox", { name: /Acme CRM/ })).toBeChecked();
-    await composer.getByRole("menuitemcheckbox", { name: /Acme CRM/ }).click();
+    await expect(acme).toBeChecked();
+    await acme.click();
+    await expect(composer.locator(".cp-selected-source")).toHaveCount(1);
     await composer.getByRole("menuitem", { name: "Done" }).click();
     await expect(composer.locator(".cp-selected-source")).toHaveCount(0);
 

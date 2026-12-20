@@ -55,6 +55,7 @@ import type { EditorContext, EditorSession, MountEditor } from "./session";
 import { accessibilityEntry, commandEntry, commandRun, exportEntry, fileMenu, fullScreen, helpMenu, notificationSettingsEntry, undoRedo } from "./shared";
 import { translate } from "@open-workspace/client-core/i18n";
 import { routes } from "@open-workspace/client-core/server";
+import { capability, providerId } from "@open-workspace/client-core/surface";
 import type { MenuGroup } from "@open-workspace/client-core/ui/menu";
 import { phoneFor } from "./phone";
 import { boardResourceRegistrations } from "./board-resources";
@@ -277,6 +278,10 @@ export const mount: MountEditor<BoardSession> = async (container, file, data, op
         if ((anchor.pageId && anchor.pageId !== pageId) || !board.getElement(anchor.elementId)) return false;
         return board.focusElement(anchor.elementId, { x: container.clientWidth / 2, y: container.clientHeight / 2 });
       },
+      surface: () => ({
+        providerId: providerId("office", "board"),
+        contentRefs: [capability("office.board.read", { id: file.id }, "The items on the open whiteboard")],
+      }),
       save: () => board.save(), dispose: () => { stopTheme?.(); univer.dispose(); },
       // The Server SDK's Exchange Service rejects boards, so the workspace server converts this one with exchange-node.
       exchange: { imports: [], exports: { pptx: async () => {

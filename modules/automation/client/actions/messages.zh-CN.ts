@@ -948,6 +948,7 @@ export default {
   "flows.actionDescription.office.slide.place": "将已经核对的单页草稿放入演示文稿。",
   "flows.actionDescription.office.slide.proofread": "检查演示文稿中的幻灯片文字与演讲者备注，给出拼写和校对建议。",
   "flows.actionDescription.office.slide.read": "按顺序读取演示文稿的各页及其内容。",
+  "flows.actionDescription.office.template.builtin.gallery": "查询应用中对当前用户隐藏的内置模板及可见的分类调整。其余模板沿用默认分类。",
   "flows.actionDescription.office.template.builtin.hidden": "查询当前用户不可见的内置模板，管理员也可查询自己移除的模板。",
   "flows.actionDescription.office.template.org.cover": "读取指定版本的模板封面或查询生成进度。",
   "flows.actionDescription.office.template.org.list": "浏览组织模板库中可使用的模板。",

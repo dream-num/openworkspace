@@ -128,6 +128,17 @@ test("every approval starter translates labels without changing stored choices o
   }
 });
 
+test("every built-in has a default category in both languages without changing its identity", async () => {
+  const english = (await import("../platform/client-core/src/i18n/messages.ts")).default;
+  const chinese = (await import("../platform/client-core/src/i18n/zh-CN.ts")).default;
+  const groups = [...officeStarters, ...siteStarters, ...formTemplates];
+  assert.equal(groups.length, 180);
+  for (const entry of groups) {
+    const key = `workspace.templates.category.${entry.category}`;
+    assert.ok(english[key] && chinese[key], entry.id);
+  }
+});
+
 test("the new gallery keeps the same English titles and subtitles in both catalogs", async () => {
   const office = (await import("../modules/office/client/messages.zh-CN.ts")).default;
   const sites = (await import("../modules/sites/client/messages.zh-CN.ts")).default;

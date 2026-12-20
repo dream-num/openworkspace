@@ -472,7 +472,7 @@ scenario("PDF printing sends the latest snapshot to the renderer and saves its o
   });
   provider.post("/private/print/doc", (_request, reply) => reply.type("application/pdf").send(Buffer.from("%PDF-")));
   const address = await provider.listen({ host: "127.0.0.1", port: 0 });
-  const { server, http, mcp, made } = await workspace(context, { ...variables, WORKSPACE_COVERS_URL: address + "/private" });
+  const { server, call, http, mcp, made } = await workspace(context, { ...variables, WORKSPACE_COVERS_URL: address + "/private" });
   const book = await made("sheet", "Budget");
   await http("office.sheet.write", { id: book, rows: [["Travel"]], cell: "A1" });
   const result = await mcp("office.document.export", { id: book, format: "pdf", name: "Report.pdf" });
@@ -482,6 +482,12 @@ scenario("PDF printing sends the latest snapshot to the renderer and saves its o
   const bytes = await server.app.inject({ method: "GET", url: `/workspace-api/files/${result.output.id}/content` });
   assert.deepEqual(bytes.rawPayload, pdf);
   assert.equal((await http("office.document.export", { id: book, format: "pdf" })).name, "Budget.pdf");
+  // Native Univer PDF documents export directly through exchange-node without the Chromium print service.
+  const nativePdf = (await call("POST", "/workspace-api/files", { kind: "pdf", name: "Handbook", parentId: null })).body.id as string;
+  const exportedPdf = await http("office.document.export", { id: nativePdf, format: "pdf" });
+  assert.deepEqual([exportedPdf.name, exportedPdf.mediaType], ["Handbook.pdf", "application/pdf"]);
+  const exportedPdfBytes = await server.app.inject({ method: "GET", url: `/workspace-api/files/${exportedPdf.id}/content` });
+  assert.equal(exportedPdfBytes.rawPayload.subarray(0, 5).toString("ascii"), "%PDF-");
   const doc = await made("doc", "Broken");
   const bad = await mcp("office.document.export", { id: doc, format: "pdf" });
   assert.equal(bad.refused, true);

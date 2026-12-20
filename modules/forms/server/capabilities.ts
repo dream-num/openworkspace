@@ -484,7 +484,7 @@ export function formCapabilities(service: FormsService, models?: ModelService): 
         required: ["templates"],
         properties: { templates: { type: "array", items: { type: "object" } } },
       },
-    }, (_input, context) => ({ templates: service.listTemplates(context) }), memberOrAdminServiceAvail),
+    }, async (_input, context) => ({ templates: await service.listTemplates(context) }), memberOrAdminServiceAvail),
 
     cap({
       ...write,

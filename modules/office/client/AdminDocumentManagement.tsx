@@ -62,7 +62,7 @@ export default function AdminDocumentManagement() {
         <p className="ad-lead">{t("office.admin.docMgmt.lead")}</p>
       </div>
       {view === "templates" && <button type="button" className="ad-button primary" onClick={() => setDialog("new")}
-        disabled={!library || !library.organization && !library.types.some(type => !type.archived)}>
+        disabled={!library || !library.organization && !library.types.some(type => type.kind !== "form" && !type.archived)}>
         <Plus size={20}/>{t("office.admin.library.add")}
       </button>}
     </div>

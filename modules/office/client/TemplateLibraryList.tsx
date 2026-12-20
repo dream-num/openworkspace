@@ -1,6 +1,6 @@
 import { useState } from "react";
 import {
-  ORG_TEMPLATE_KINDS, type HiddenStarter, type LibraryManagement, type OrgTemplateKind, type OrgTemplateSummary, type TemplateCover,
+  STARTER_KINDS, type HiddenStarter, type LibraryManagement, type LibraryType, type StarterKind, type OrgTemplateSummary, type TemplateCover,
 } from "@open-workspace/core/document-management";
 import { describe, kindById, templateText } from "@open-workspace/client-core/apps";
 import { callCapability } from "@open-workspace/client-core/capabilities";
@@ -15,10 +15,11 @@ import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { useDestinations } from "./TemplateTypes";
 
 interface Entry {
-  kind: OrgTemplateKind;
+  kind: StarterKind;
   id: string;
   title: string;
   detail: string;
+  category?: string;
   audience: string;
   removed: boolean;
   retired?: boolean;
@@ -62,7 +63,7 @@ export function TemplateLibraryList({ library, templates, hidden, edit, refresh,
   const [dialog, setDialog] = useState<{ item: Entry; preview?: boolean }>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const editors = ORG_TEMPLATE_KINDS.filter(kindById);
+  const editors = STARTER_KINDS.filter(kindById);
   const selected = destinations.find(item => item.id === target) ?? destinations[0];
   const departmentId = selected?.id.startsWith("department/") ? selected.id.slice("department/".length) : undefined;
   const scope = departmentId ? "department" : selected?.id;
@@ -73,15 +74,26 @@ export function TemplateLibraryList({ library, templates, hidden, edit, refresh,
     removed: template.status === "archived", retired: !!template.typeId && retired.has(template.typeId),
     audience: template.departmentName ?? t(`office.admin.library.${template.scope ?? "organization"}`),
   }));
-  const builtins: Entry[] = editors.flatMap(editor => (kindById(editor)?.templates ?? []).map(entry => ({
-    id: entry.id, kind: editor, title: templateText(editor, entry, "name", locale), detail: templateText(editor, entry, "subtitle", locale),
-    removed: removed.has(editor + ":" + entry.id), audience: t("office.admin.library.builtin"),
-  })));
+  const assignments = new Map<string, LibraryType>();
+  for (const type of library.types) {
+    if (type.scope !== scope || type.departmentId !== departmentId) continue;
+    for (const id of type.starterIds ?? []) assignments.set(type.kind + ":" + id, type);
+  }
+  const builtins: Entry[] = editors.flatMap(editor => (kindById(editor)?.templates ?? []).map(entry => {
+    const key = editor + ":" + entry.id;
+    const type = assignments.get(key);
+    const category = type?.name ?? (entry.category && t(`workspace.templates.category.${entry.category}`));
+    return {
+      id: entry.id, kind: editor, title: templateText(editor, entry, "name", locale),
+      detail: templateText(editor, entry, "subtitle", locale), category,
+      removed: removed.has(key), retired: type?.archived, audience: t("office.admin.library.builtin"),
+    };
+  }));
   const matches = nameFilter(query, locale);
   const filtered = [...shared, ...builtins].filter(entry => {
     if (kind && entry.kind !== kind) return false;
     if (source === "shared" && !entry.shared || source === "builtin" && entry.shared || source === "removed" && !entry.removed && !entry.retired) return false;
-    return matches([entry.title, entry.detail, entry.audience, entry.shared?.description].join(" "));
+    return matches([entry.title, entry.detail, entry.category, entry.audience, entry.shared?.description].join(" "));
   });
   const last = Math.max(0, Math.ceil(filtered.length / pageSize) - 1);
   const current = Math.min(last, page);
@@ -125,7 +137,7 @@ export function TemplateLibraryList({ library, templates, hidden, edit, refresh,
         </SelectControl>
       </label>
     </div>
-    {!library.organization && !library.types.some(type => !type.archived) && <p className="ad-message">{t("office.admin.library.empty")}</p>}
+    {!library.organization && !library.types.some(type => type.kind !== "form" && !type.archived) && <p className="ad-message">{t("office.admin.library.empty")}</p>}
     {error && !dialog && <p className="ad-error" role="alert">{error}</p>}
     <div className="odm-catalog">
       <div className="odm-tools">
@@ -165,6 +177,7 @@ export function TemplateLibraryList({ library, templates, hidden, edit, refresh,
                 <Picture item={item}/>
                 <span><strong><UserText>{item.title}</UserText></strong>
                   <small><UserText>{item.detail}</UserText></small>
+                  {item.category && item.category !== item.detail && <small className="odm-audience"><UserText>{item.category}</UserText></small>}
                   {shared && <small className="odm-audience"><UserText>{item.audience}</UserText></small>}</span>
               </button></td>
               <td><span className="odm-product"><ProductIcon kind={item.kind} size={18}/>{describe(item.kind, locale).label}</span></td>

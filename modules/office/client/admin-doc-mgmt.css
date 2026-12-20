@@ -8,6 +8,11 @@
   background: var(--ow-color-surface); margin-block-end: 16px;
 }
 .odm-card .ad-input { inline-size: 100%; max-inline-size: 100%; }
+.odm-starters { grid-column: 1 / -1; min-inline-size: 0; }
+.odm-starters summary { cursor: pointer; color: var(--ow-color-primary); font-weight: var(--ow-font-weight-medium); }
+.odm-starters fieldset { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 8px; min-inline-size: 0; margin: 14px 0; padding: 0; border: none; }
+.odm-starters legend { margin-block-end: 8px; font-weight: var(--ow-font-weight-medium); }
+.odm-starters label { display: flex; align-items: center; gap: 6px; overflow-wrap: anywhere; }
 .odm-row { display: grid; gap: 6px; min-width: 0; }
 .odm-row label { font-size: var(--ow-font-size-13); font-weight: var(--ow-font-weight-medium); color: var(--ow-color-on-surface); }
 .odm-inline { min-width: 0; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
