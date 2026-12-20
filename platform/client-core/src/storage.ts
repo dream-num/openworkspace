@@ -116,9 +116,10 @@ export const readFile = async (id: string) => (await listFiles()).find((file) =>
 export const readContent = async (id: string) => (await store()).content(id);
 
 /** Uploaded bytes, or undefined while the server has an entry awaiting its first upload. */
-export async function readUpload(id: string): Promise<Blob | undefined> {
+export async function readUpload(id: string, version?: number): Promise<Blob | undefined> {
   const selected = await store();
-  if (selected === remote) return remoteUpload(id);
+  if (selected === remote) return remoteUpload(id, version);
+  if (version !== undefined) return undefined;
   const bytes = await selected.content(id);
   if (!(bytes instanceof Blob)) throw new Error("The uploaded file is unavailable.");
   return bytes;

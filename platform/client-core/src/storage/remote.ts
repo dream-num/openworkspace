@@ -35,10 +35,10 @@ async function call(path: string, init?: RequestInit) {
 const known = new Map<string, number>();
 
 /** Whether the server has content for a file, and the content when it has. */
-async function fetchContent(id: string, requireFile = false) {
-  const response = turnedAway(await fetch(at(routes.fileContent(id)), { cache: "no-store" }));
+async function fetchContent(id: string, requireFile = false, version?: number) {
+  const response = turnedAway(await fetch(at(routes.fileContent(id) + (version ? "?docVersion=" + version : "")), { cache: "no-store" }));
   const revision = response.headers.get(CONTENT_REVISION);
-  if (revision) known.set(id, Number(revision));
+  if (!version && revision) known.set(id, Number(revision));
   // 204: the file has nothing saved yet. 404: the file itself is gone.
   if (response.status === 204) return undefined;
   if (response.status === 404) {
@@ -50,8 +50,8 @@ async function fetchContent(id: string, requireFile = false) {
 }
 
 /** A preview may wait for a newly created entry's bytes. A missing or inaccessible file cannot be previewed. */
-export async function remoteUpload(id: string): Promise<Blob | undefined> {
-  const response = await fetchContent(id, true);
+export async function remoteUpload(id: string, version?: number): Promise<Blob | undefined> {
+  const response = await fetchContent(id, true, version);
   if (!response) return undefined;
   if (response.headers.get(CONTENT_KIND) !== "bytes") throw new Error("The uploaded file is unavailable.");
   return response.blob();

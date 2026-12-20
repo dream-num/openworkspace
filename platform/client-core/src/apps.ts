@@ -304,8 +304,9 @@ export interface AppManifest {
   approvalNext?: ComponentType<{ excludeId: string }>;
   approvalMaterials?: ComponentType<ApprovalMaterialsProps>;
   /** Let other apps review files using Drive's read-only viewer and download rules. */
-  fileReview?: ComponentType<{ files: WorkspaceFile[]; initialId: string; onClose: () => void }>;
-  downloadArchive?: (files: WorkspaceFile[]) => Promise<void>;
+  fileApprovalReview?: ComponentType<{ fileId: string; approvalId: string; onClose: () => void; onChanged: () => void }>;
+  fileReview?: ComponentType<{ files: WorkspaceFile[]; versions?: Record<string, number>; initialId: string; onClose: () => void }>;
+  downloadArchive?: (files: WorkspaceFile[], versions?: Record<string, number>) => Promise<void>;
   /** A lazy navigation rail a pack may keep beside a related app's own sidebar. */
   companionRail?: ComponentType;
   /** App-owned recent entries for a navigation flyout, loaded only while open. */
