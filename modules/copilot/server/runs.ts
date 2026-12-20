@@ -2670,7 +2670,8 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
         live.readOnly = intent?.readOnly;
         if (intent?.readOnly) {
           // An unscoped question may surface an external proposal (AGT-23), but cannot run it silently.
-          live.confirmExternal = !resolved && !intent.specific && !intent.constrained;
+          const unscoped = !resolved || resolved.sight === "page" && !resolved.refused.length;
+          live.confirmExternal = unscoped && !intent.specific && !intent.constrained;
           tools = tools.filter(tool => tool.capability !== PLAN_TOOL && allowedEffect(live, tool.effect));
         }
         if (connectorMention && !tools.length) throw new WorkspaceError("forbidden", "There are no allowed operations through a connection you may use for this mention.");
