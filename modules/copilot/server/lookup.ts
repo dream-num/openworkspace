@@ -97,7 +97,8 @@ const mutation = /(?:^|[,.!?]\s*|\b(?:please|then|and|also|could you|can you|wou
 const constraint = /\b(?:do not|don't|never|without|leave .{0,24}unchanged|read[- ]only|no changes)\b|\u4e0d\u8981|\u522b\u52a8|\u4e0d\u8981\u52a8|\u4e0d\u4fee\u6539|\u53ea\u8bfb|\u5148\u522b/iu;
 const question = /[?\uff1f]|\b(?:what|which|who|how|where|when|why|make\s+(?:sure|certain)|give me|tell me|show me|find|check|look up|compare|reconcile|verify|calculate|confirm|list|explain|review|summarize|read)\b|\u67e5|\u6838|\u786e\u8ba4|\u544a\u8bc9|\u8ba1\u7b97|\u7b97\u51fa|\u5bf9\u6bd4|\u5bf9\u7167|\u6bd4\u8f83|\u5bf9\u4e00\u4e0b|\u54ea\u4e9b|\u4ec0\u4e48|\u591a\u5c11|\u54ea[\u4e2a\u5bb6\u5929\u6761\u4e00]|\u8bf4\u660e|\u5217\u51fa|\u6c47\u603b|\u6574\u7406|\u603b\u7ed3|\u5206\u6790|\u63d0\u9192|\u53ea\u80fd|\u53ea\u5217|\u80fd\u5426|\u6709\u6ca1\u6709|\u8c01/iu;
 const web = /\b(?:official|original|primary|public)\s+(?:sources?|announcements?|documentation|docs?|links?|pages?|urls?|website)|\b(?:source|official)\s+url|\blink to the (?:official|public|recommendation|standard|specification)\b|\b(?:on the web|online sources?)\b|\u5b98\u65b9(?:\u6587\u6863|\u8bf4\u660e|\u94fe\u63a5|\u516c\u544a|\u7f51\u7ad9|\u8d44\u6599)|\u5b98\u7f51|\u539f\u59cb\u8bf4\u660e|\u8054\u7f51\u67e5/iu;
-const business = /\b(?:orders?|quotes?|invoices?|polic(?:y|ies)|contracts?|amendment|register|documents?|records?|handbook|memo|notes?|brief|signed|notices?|survey|report|spreadsheet|sheets?|bookings?|review|handoff|returns?|budget|supplier|customer|pilot|dispatch|shipment|receipts?|supervisor|agreement|tickets?|reservations?|deadline)\b|\u8ba2\u5355|\u91c7\u8d2d|\u8868\u683c|\u53f0\u8d26|\u8d26\u8868|\u8bb0\u5f55|\u62a5\u8868|\u51ed\u636e|\u51ed\u8bc1|\u901a\u77e5|\u5ba1\u6279|\u62a5\u544a|[\u5468\u5e74\u6708\u65e5]\u62a5|\u5408\u540c|\u534f\u8bae|\u9879\u76ee|\u8bd5\u70b9|\u6392\u671f|\u73ed\u7ec4|\u5ba2\u6237|\u4ed3\u5e93|\u6587\u4ef6|\u6587\u6863|\u7b7e\u6536|\u786e\u8ba4\u51fd|\u6392\u73ed|\u51fa\u52e4|\u627f\u8bfa|\u62a5\u9500|\u9000\u6b3e|\u6d3b\u52a8|\u53d8\u66f4\u8868|\u5728\u5e93|\u6279\u6b21|\u68c0[\u6d4b\u9a8c]\u5355/iu;
+const topic = /\b(?:review|pilot)\b|\u9879\u76ee|\u8bd5\u70b9/iu;
+const business = /\b(?:orders?|quotes?|invoices?|polic(?:y|ies)|contracts?|amendment|register|documents?|records?|handbook|memo|notes?|brief|signed|notices?|survey|report|spreadsheet|sheets?|bookings?|handoff|returns?|budget|supplier|customer|dispatch|shipment|receipts?|supervisor|agreement|tickets?|reservations?|deadline)\b|\u8ba2\u5355|\u91c7\u8d2d|\u8868\u683c|\u53f0\u8d26|\u8d26\u8868|\u8bb0\u5f55|\u62a5\u8868|\u51ed\u636e|\u51ed\u8bc1|\u901a\u77e5|\u5ba1\u6279|\u62a5\u544a|[\u5468\u5e74\u6708\u65e5]\u62a5|\u5408\u540c|\u534f\u8bae|\u6392\u671f|\u73ed\u7ec4|\u5ba2\u6237|\u4ed3\u5e93|\u6587\u4ef6|\u6587\u6863|\u7b7e\u6536|\u786e\u8ba4\u51fd|\u6392\u73ed|\u51fa\u52e4|\u627f\u8bfa|\u62a5\u9500|\u9000\u6b3e|\u6d3b\u52a8|\u53d8\u66f4\u8868|\u5728\u5e93|\u6279\u6b21|\u68c0[\u6d4b\u9a8c]\u5355/iu;
 const channels: [Source, RegExp][] = [
   ["mail", /\b(?:e-?mails?|emailed|inbox|mail|mailbox)\b|\u90ae\u4ef6|\u90ae\u7bb1|\u6536\u4ef6\u7bb1/iu],
   ["chat", /\b(?:chats?|thread|team conversation|team channel|group messages?)\b|\u7fa4[\u804a\u91cc\u4e2d]|\u7fa4\u6d88\u606f|\u804a\u5929|\u79c1\u804a|\u7fa4\u7ec4|\u73ed\u7ec4\u7fa4/iu],
@@ -117,7 +118,8 @@ export function lookupIntent(prompt: string, prior?: PriorRead, calendarFollowUp
   const outside = /\b(?:nodes?|connectors?|data (?:connections?|sources?)|mcp)\b|\u6570\u636e\u8282\u70b9|\u6570\u636e\u8fde\u63a5|\u8fde\u63a5\u5668|\u6570\u636e\u6e90/iu.test(prompt);
   const refresh = !!prior && !change && !outside && !publicSources && !supplied && !sources.length && (fresh.test(prompt) ||
     /\b(?:same|that|its|their|her|his|remaining)\b|\u540c\u4e00|\u521a\u624d|\u4e4b\u524d|\u5b83\u7684/iu.test(prompt));
-  const constrained = constraint.test(prompt);
+  const advice = /\b(?:suggest|recommend|propose|brainstorm)\b|\u5efa\u8bae|\u63a8\u8350|\u51fa\u4e3b\u610f/iu.test(prompt);
+  const constrained = constraint.test(prompt) || advice;
   const lookup = question.test(prompt) || publicSources || refresh || constrained || /\u63d0\u4f9b|\u62a5\u7ed9/iu.test(prompt);
   const guarded = /\bif\b[^.?!]{0,45}\bread[- ]only\b|(?:\u82e5|\u5982\u679c)[^\uff0c\u3002]{0,18}\u53ea\u8bfb/iu.test(prompt);
   const readOnly = lookup && (!change || /^(?:read[- ]only|\u53ea\u8bfb)|\u4e0d\u8981(?:\u4fee\u6539|\u5199\u5165|\u53d1\u9001)|\b(?:leave [^.]{0,32} unchanged|no changes|(?:do not|don't|never) (?:edit|modify|change|write|update|delete) anything)\b/iu.test(prompt) || publicSources);
@@ -126,12 +128,12 @@ export function lookupIntent(prompt: string, prior?: PriorRead, calendarFollowUp
   // Locating an item and recalling the person's notes use the existing discovery and memory paths.
   const locate = /^(?:where (?:is|are)|locate|find the location of) [^?]+\??$/iu.test(prompt.trim()) && !/\b(?:in|on|from|according to)\b/iu.test(prompt);
   const recall = /\b(?:read back|repeat|recall|remember) (?:my|our|the previous)\b/iu.test(prompt);
-  // A request for ideas may use "review" as its only question verb. Require evidence
-  // for a named source or an independent factual request even when advice follows.
-  const advice = /\b(?:suggest|recommend|propose|brainstorm)\b|\u5efa\u8bae|\u63a8\u8350|\u51fa\u4e3b\u610f/iu.test(prompt)
-    && !internal && !ownFile.test(prompt) && !question.test(prompt.replace(/\breview\b|\u5206\u6790/giu, ""))
-    && !/\b(?:according to|based on|from|records?|reports?|results?|data|notes?)\b|\u6839\u636e|\u8bb0\u5f55|\u62a5\u544a|\u6570\u636e/iu.test(prompt);
-  const specific = !supplied && (publicSources || refresh || !outside && (sources.length > 0 || !locate && !recall && !advice && business.test(prompt)));
+  // Advice about a broad topic need not cite a record. Concrete sources and
+  // separate factual requests still require evidence, even in the same turn.
+  const openAdvice = advice && !question.test(prompt.replace(/\breview\b|\u5206\u6790/giu, ""));
+  const namedSource = internal || ownFile.test(prompt) || /\b(?:according to|based on|results?|data)\b|\u6839\u636e|\u6570\u636e|\u653f\u7b56|\u5236\u5ea6|\.(?:docx?|xlsx?|pptx?|pdf|csv|md|txt)\b/iu.test(prompt);
+  const factual = business.test(prompt) || advice && namedSource || !openAdvice && topic.test(prompt);
+  const specific = !supplied && (publicSources || refresh || !outside && (sources.length > 0 || !locate && !recall && factual));
   return { readOnly, constrained, stopIfReadOnly, related, subject: related && !publicSources ? relatedSubject : undefined, guarded, publicSources, sources, refresh, specific: readOnly && specific };
 }
 

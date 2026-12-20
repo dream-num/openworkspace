@@ -66,9 +66,14 @@ test("open-ended advice stays read-only without suppressing independent evidence
     const intent = lookupIntent(prompt);
     assert.equal(intent.readOnly, true);
     assert.equal(intent.specific, false);
+    assert.equal(intent.constrained, true);
   }
   for (const prompt of [
     "Review the budget report and propose alternatives.",
+    "Review the contract A-123 and suggest revisions.",
+    "Review the travel policy and recommend changes.",
+    "Review roadmap.pdf and suggest changes.",
+    "分析费用制度并给出建议。",
     "Review the calendar and suggest a better slot.",
     "Verify the shipment deadline and recommend a response.",
     "根据项目记录分析并给出建议。",
