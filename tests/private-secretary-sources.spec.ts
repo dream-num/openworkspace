@@ -7,11 +7,11 @@ import { CLIENT_ID, CLIENT_SECRET, startMcpService } from "./support/mcp-service
 import { synthesizedMicrophone } from "./support/microphone";
 import { startModelStub, STUB_KEY } from "./support/model-stub.mjs";
 
-async function openSources(container: Locator) {
+async function openSources(container: Locator, section = "Connectors") {
   await expect(container.getByRole("button", { name: "Sources", exact: true })).toHaveCount(0);
   await container.getByRole("button", { name: "Add to prompt", exact: true }).click();
-  await container.getByRole("menuitem", { name: "Apps and accounts", exact: true }).click();
-  await container.getByRole("menuitem", { name: "Choose search sources", exact: true }).click();
+  await container.getByRole("menuitem", { name: section, exact: true }).click();
+  return container.getByRole("menu", { name: "Add to prompt" });
 }
 
 for (const database of ["sqlite", "postgres"]) test(database + ": a member selects sources, authorizes one account and returns to the private secretary (AGT-27, AGT-28)", async ({ page, browser }, info) => {
@@ -80,27 +80,43 @@ for (const database of ["sqlite", "postgres"]) test(database + ": a member selec
     await synthesizedMicrophone(member, server.origin);
     await test.step("Use the same sources in the side panel and full page without sending the open app", async () => {
       await member.goto(server.origin + "/#/drive");
+      // A hash change can keep the shell that loaded before the administrator enabled the assistant.
+      await member.reload();
       await member.locator('button[data-panel="copilot"]').click();
       const panel = member.locator(".cp-panel");
-      const picker = member.getByRole("dialog", { name: "Sources", exact: true });
+      const picker = panel.getByRole("menu", { name: "Add to prompt" });
       const field = panel.getByRole("textbox", { name: "Ask Juniper" });
       const question = "Find the sales record for op-1.";
+      await panel.getByRole("button", { name: "Tools", exact: true }).click();
+      await panel.getByRole("menuitem", { name: "Personal settings" }).click();
+      const settings = member.getByRole("dialog", { name: "Personal settings" });
+      await settings.getByRole("tab", { name: "Connected apps & security" }).click();
+      await expect(settings.getByRole("link", { name: /My connections/ })).toHaveAttribute("href", "#/connections");
+      await expect(settings.locator('a[href="#/admin/p/automation.connectors"]')).toHaveCount(0);
+      await settings.getByRole("button", { name: "Close", exact: true }).click();
       await field.fill(question);
-      await openSources(panel);
-      await expect(picker.getByRole("searchbox")).toBeFocused();
-      for (const name of ["External records", "Project records", "Project overviews", "Policies"])
-        await expect(picker.getByRole("checkbox", { name, exact: true })).toBeVisible();
-      await picker.getByRole("checkbox", { name: "Meeting minutes" }).check();
-      await picker.getByRole("searchbox").fill("Sales records");
-      await picker.getByRole("checkbox", { name: /Sales records API/ }).check();
-      await expect(picker.getByRole("status")).toHaveText("Selected for this question (2)");
-      await picker.getByRole("button", { name: "Clear all" }).click();
-      await expect(picker.getByRole("searchbox")).toBeFocused();
-      await picker.getByRole("searchbox").clear();
-      await expect(picker.getByRole("checkbox", { name: "Meeting minutes" })).not.toBeChecked();
-      await picker.getByRole("checkbox", { name: /Sales records API/ }).check();
-      await capture("panel-source-picker");
-      await picker.getByRole("button", { name: "Done" }).click();
+      await panel.getByRole("button", { name: "Add to prompt" }).click();
+      await panel.getByRole("menuitem", { name: "Connectors" }).click();
+      await expect(panel.getByRole("menuitemcheckbox", { name: /Sales Cloud.*Sales team/ })).toBeVisible();
+      await expect(panel.getByRole("menuitemcheckbox", { name: /Unlisted API/ })).toHaveCount(0);
+      await panel.getByRole("menuitemcheckbox", { name: /Sales records API/ }).click();
+      await expect(picker.getByRole("menuitemcheckbox", { name: /Sales records API/ })).toBeChecked();
+      await picker.getByRole("button", { name: "Connectors", exact: true }).click();
+      await picker.getByRole("menuitem", { name: "Apps", exact: true }).click();
+      await picker.getByRole("button", { name: "Find sources or accounts" }).click();
+      const search = picker.getByRole("searchbox");
+      await expect(search).toBeFocused();
+      for (const name of ["External records", "Project records", "Project overviews", "Organization policies", "Meeting minutes"]) {
+        await search.fill(name);
+        await expect(picker.getByRole("menuitemcheckbox", { name, exact: true })).toBeVisible();
+      }
+      const minutes = picker.getByRole("menuitemcheckbox", { name: "Meeting minutes" });
+      await minutes.click();
+      await expect(panel.locator(".cp-selected-source")).toHaveCount(2);
+      await expect(search).toBeFocused();
+      await minutes.click();
+      await capture("panel-apps");
+      await picker.getByRole("menuitem", { name: "Done" }).click();
       await expect(field).toBeFocused();
       const notice = panel.locator(".cp-composer + .cp-notice");
       await expect(notice.getByRole("status")).toContainText("only the selected sources");
@@ -128,9 +144,11 @@ for (const database of ["sqlite", "postgres"]) test(database + ": a member selec
       await expect(panel).toHaveCount(0);
       await expect(member.locator('button[data-panel="copilot"]')).toHaveCount(0);
       await full.getByRole("button", { name: "New conversation" }).click();
-      await openSources(full);
-      await picker.getByRole("checkbox", { name: "Meeting minutes" }).check();
-      await picker.getByRole("button", { name: "Done" }).click();
+      const apps = await openSources(full, "Apps");
+      await apps.getByRole("button", { name: "Find sources or accounts" }).click();
+      await apps.getByRole("searchbox").fill("Meeting minutes");
+      await apps.getByRole("menuitemcheckbox", { name: "Meeting minutes" }).click();
+      await apps.getByRole("menuitem", { name: "Done" }).click();
       await expect(full.getByRole("button", { name: "Remove Meeting minutes" })).toBeVisible();
       await full.getByRole("button", { name: "New conversation" }).click();
       await expect(full.getByRole("button", { name: "Remove Meeting minutes" })).toHaveCount(0);
@@ -147,7 +165,7 @@ for (const database of ["sqlite", "postgres"]) test(database + ": a member selec
     expect((await opening).postDataJSON().deferSourceAnswers).toBe(true);
     const thread = member.getByRole("region", { name: "Juniper", exact: true });
     const field = thread.getByRole("textbox", { name: "Ask Juniper" });
-    const picker = member.getByRole("dialog", { name: "Sources", exact: true });
+    const picker = thread.getByRole("menu", { name: "Add to prompt" });
     await expect(field).toBeVisible();
     await expect(member.locator('button[data-panel="copilot"], .cp-panel')).toHaveCount(0);
     await expect(member.locator("body")).not.toHaveClass(/panel-open/);
@@ -168,9 +186,9 @@ for (const database of ["sqlite", "postgres"]) test(database + ": a member selec
     const selected = thread.getByRole("group", { name: "Sources for this question" });
     await expect(selected.getByRole("button", { name: "Remove Meeting minutes" })).toBeVisible();
     await expect(thread.locator(".cp-composer + .cp-notice")).toContainText("only the selected sources");
-    await openSources(thread);
-    await expect(picker.getByRole("searchbox")).toBeFocused();
-    await picker.getByRole("button", { name: "Manage connections" }).click();
+    await thread.getByRole("button", { name: "Add to prompt" }).click();
+    await thread.getByRole("menuitem", { name: "Connectors" }).click();
+    await thread.getByRole("menuitem", { name: "Manage connections" }).click();
     await member.getByRole("button", { name: "Add an MCP server" }).click();
     const adding = member.getByRole("dialog", { name: "Add an MCP server" });
     await adding.getByRole("textbox", { name: "Name" }).fill("Pipeline archive");
@@ -184,28 +202,18 @@ for (const database of ["sqlite", "postgres"]) test(database + ": a member selec
     await member.getByRole("button", { name: "Connect Sales Cloud" }).click();
     await member.getByRole("link", { name: "Sign in as ada" }).click();
     await expect(member).toHaveURL(threadURL);
-    await expect(picker.getByRole("checkbox", { name: "Meeting minutes" })).toBeChecked();
-    await expect(picker.getByRole("checkbox", { name: /Sales records API.*Organization connection/ })).toBeVisible();
-    await expect(picker.getByRole("checkbox", { name: /Unlisted API/ })).toHaveCount(0);
-    const personal = picker.getByRole("checkbox", { name: /Sales Cloud.*ada@sales\.example/ });
-    const organization = picker.getByRole("checkbox", { name: /Sales Cloud.*Sales team/ });
+    await expect(selected.getByRole("button", { name: "Remove Meeting minutes" })).toBeVisible();
+    await expect(picker.getByRole("menuitemcheckbox", { name: /Sales records API.*Organization connection/ })).toBeVisible();
+    await expect(picker.getByRole("menuitemcheckbox", { name: /Unlisted API/ })).toHaveCount(0);
+    const personal = picker.getByRole("menuitemcheckbox", { name: /Sales Cloud.*ada@sales\.example/ });
+    const organization = picker.getByRole("menuitemcheckbox", { name: /Sales Cloud.*Sales team/ });
     await expect(personal).not.toBeChecked();
-    await organization.check();
-    await personal.check();
-    const row = personal.locator("..");
-    const checkBox = (await personal.boundingBox())!;
-    const rowText = await row.locator("span").evaluate(label => {
-      const text = document.createRange();
-      text.selectNodeContents(label.firstChild!);
-      return text.getBoundingClientRect().toJSON() as { x: number; y: number; height: number };
-    });
-    expect(checkBox.x + checkBox.width).toBeLessThan(rowText.x);
-    expect(Math.abs(checkBox.y + checkBox.height / 2 - rowText.y - rowText.height / 2)).toBeLessThan(4);
-    const input = (await picker.getByRole("searchbox").boundingBox())!, icon = (await picker.locator(".cp-source-query svg").boundingBox())!;
-    expect(icon.x + icon.width).toBeLessThan(input.x);
-    expect(Math.abs(icon.y + icon.height / 2 - input.y - input.height / 2)).toBeLessThan(3);
-    await capture("source-picker-accounts");
-    const measures = await member.evaluate(() => Object.fromEntries([".cp-composer", ".cp-source-dialog", ".cp-plus-trigger", ".cp-source-query", ".cp-source-option"].map(selector => {
+    await organization.click();
+    await personal.click();
+    await expect(organization).toBeChecked();
+    await expect(personal).toBeChecked();
+    await capture("connector-menu-accounts");
+    const measures = await member.evaluate(() => Object.fromEntries([".cp-composer", ".cp-composer-menu", ".cp-plus-trigger", ".cp-menu-choices", ".cp-menu-actions"].map(selector => {
       const { width, height } = document.querySelector(selector)!.getBoundingClientRect();
       return [selector, { width, height }];
     })));
@@ -213,16 +221,18 @@ for (const database of ["sqlite", "postgres"]) test(database + ": a member selec
     await writeFile(layout, JSON.stringify(measures));
     await info.attach("source-layout.json", { path: layout, contentType: "application/json" });
     await member.setViewportSize({ width: 800, height: 480 });
-    const choices = picker.locator(".cp-source-options");
-    await expect.poll(() => choices.evaluate(element => element.scrollHeight > element.clientHeight)).toBe(true);
-    const footer = picker.locator("footer");
+    const choices = picker.locator(".cp-menu-choices");
+    const footer = picker.locator(".cp-menu-actions");
+    await expect(footer).toBeInViewport();
     const actionTop = (await footer.boundingBox())!.y;
     await choices.evaluate(element => { element.scrollTop = element.scrollHeight; });
-    await expect.poll(() => choices.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
     expect((await footer.boundingBox())!.y).toBe(actionTop);
-    await expect(picker.getByRole("checkbox", { name: /Sales records API/ })).toBeInViewport();
+    const apiSource = picker.getByRole("menuitemcheckbox", { name: /Sales records API/ });
+    await apiSource.scrollIntoViewIfNeeded();
+    await expect(apiSource).toBeInViewport();
+    expect((await footer.boundingBox())!.y).toBe(actionTop);
     await member.setViewportSize({ width: 1440, height: 747 });
-    await picker.getByRole("button", { name: "Done" }).click();
+    await picker.getByRole("menuitem", { name: "Done" }).click();
     await expect(field).toHaveValue(prompt + " ");
     await expect(selected.getByRole("button")).toHaveCount(3);
     await selected.getByRole("button", { name: /Remove Sales Cloud.*Sales team/ }).click();
@@ -308,19 +318,19 @@ for (const database of ["sqlite", "postgres"]) test(database + ": a member selec
       await expect.poll(() => voiceFixture(reading).then(f => f.speaking)).toBe(false);
 
       await openSources(thread);
-      await picker.getByRole("button", { name: "Manage connections" }).click();
+      await picker.getByRole("menuitem", { name: "Manage connections" }).click();
       await member.getByRole("button", { name: /^(Sign in to Sales Cloud again|Connect Sales Cloud)$/ }).click();
       await member.getByRole("link", { name: "Sign in as bob" }).click();
       await expect(member).toHaveURL(threadURL);
-      const otherAccount = picker.getByRole("checkbox", { name: /Sales Cloud.*bob@sales\.example/ });
+      const otherAccount = picker.getByRole("menuitemcheckbox", { name: /Sales Cloud.*bob@sales\.example/ });
       await expect(otherAccount).not.toBeChecked();
-      await picker.getByRole("button", { name: "Done" }).click();
+      await picker.getByRole("menuitem", { name: "Done" }).click();
       await expect(field).toHaveValue(followup + " ");
       await expect(thread.getByRole("button", { name: "Send", exact: true })).toBeDisabled();
       await expect(selected.getByRole("button", { name: "Remove Unavailable source" })).toBeVisible();
       await openSources(thread);
-      await otherAccount.check();
-      await picker.getByRole("button", { name: "Done" }).click();
+      await otherAccount.click();
+      await picker.getByRole("menuitem", { name: "Done" }).click();
       await expect(thread.getByRole("button", { name: "Send", exact: true })).toBeEnabled();
       await expect(selected.getByRole("button")).toHaveCount(1);
       await selected.getByRole("button", { name: /Remove Sales Cloud.*bob@sales\.example/ }).click();
@@ -335,8 +345,8 @@ for (const database of ["sqlite", "postgres"]) test(database + ": a member selec
     await expect(answer.getByText("Acme renewal is valued at 12,000.", { exact: true })).toHaveCount(0);
 
     await openSources(thread);
-    await picker.getByRole("checkbox", { name: /Sales records API.*Organization connection/ }).check();
-    await picker.getByRole("button", { name: "Done" }).click();
+    await picker.getByRole("menuitemcheckbox", { name: /Sales records API.*Organization connection/ }).click();
+    await picker.getByRole("menuitem", { name: "Done" }).click();
     await script([{ toolCalls: [{ name: "sales_records_api__opportunities", arguments: { id: "op-1" } }] }, { text: "This renewal has a sales record." }]);
     await field.fill("Find opportunity op-1 in our sales records.");
     const restRun = member.waitForResponse(response => response.url().endsWith("/capabilities/copilot.run.start"));

@@ -390,6 +390,24 @@ test("a pin distinguishes sources within the same resource and ignores paginatio
   }
 });
 
+test("pins keep the identifiers needed to read a project, decision policies or site without using them as names", () => {
+  for (const [providerId, type, capability, key] of [
+    ["projects.project", "projects.project", "projects.project.get", "projectId"],
+    ["projects.detail", "projects.decision", "projects.policy.listPins", "decisionId"],
+    ["sites.editor", "drive.file", "sites.file.read", "site"],
+  ]) {
+    const resource = { workspace: ada.workspace, type, id: "internal-id" };
+    const input = { [key]: resource.id, ...(key === "site" && { path: "index.html" }) };
+    const ref = { resource, capability, description: "Source", input };
+    const pinned = pinnedContext({
+      contextId: "page", moduleId: providerId.split(".")[0], surfaceId: "page", providerId,
+      sight: "content", note: "", resources: [{ ref: resource, may: { read: true, edit: false } }], refused: [],
+      contentRefs: [{ ...ref, input: { ...input, draft: "unsent", revision: 7 } }],
+    });
+    assert.deepEqual(pinned, { name: "", contentRefs: [ref] });
+  }
+});
+
 test("a Sites element selected at a draft offset cannot be pinned across revisions", () => {
   const resource = { workspace: ada.workspace, type: "drive.file", id: "launch-site" };
   const input = { site: resource.id, path: "index.html", start: 12, version: 7 };

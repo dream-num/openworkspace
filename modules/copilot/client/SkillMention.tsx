@@ -2,11 +2,10 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent
 import { useModelsConfigured } from "@open-workspace/client-core/account";
 import { useT } from "@open-workspace/client-core/i18n";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { PROJECT_RESOURCE_TYPE } from "@open-workspace/core/projects";
 import { ProjectChip, rememberProject, useMatchingProjects } from "./ProjectMentions";
 import { references } from "./project-references";
 import { ChevronLeft, ChevronRight, FolderKanban, Workflow } from "@open-workspace/client-core/ui/icons";
-import { sourceKey, sourceName, type SourceOption } from "./turn-sources";
+import { appSources, matchesSource, sourceKey, type SourceOption } from "./turn-sources";
 import type { RunView } from "@open-workspace/copilot-contracts";
 import { loadSkills, useSkills } from "./skill-store";
 import { SkillChip, SkillIcon } from "./SkillChip";
@@ -27,11 +26,6 @@ function mentionAt(text: string, caret: number) {
 
 type MentionOption = { id: string; name: string; detail?: string; source?: SourceOption; flow?: boolean; projectId?: string; preview?: string; action?(): void };
 type Group = { label: string; options: MentionOption[]; start: number };
-const appOrder = ["drive", "calendar", "mail", "chat"];
-function rank(source: SourceOption) {
-  const at = appOrder.indexOf(source.app ?? "");
-  return at < 0 ? appOrder.length : at;
-}
 
 export function useSkillMention(draft: ReturnType<typeof usePromptDraft>, sources?: {
   projectScope?: string; onlySources: boolean; options: SourceOption[]; add(option: SourceOption): void;
@@ -50,7 +44,9 @@ export function useSkillMention(draft: ReturnType<typeof usePromptDraft>, source
   const typed = found?.typed.toLocaleLowerCase() ?? "";
   const projectsOnly = Boolean(open && projectAt === found.at);
   const { choices } = useManualFlows(Boolean(modelsConfigured && open && !sources?.onlySources && !projectsOnly));
-  const projectRows = useMatchingProjects(open ? found.typed : undefined, sources?.projectScope, !projectsOnly && !typed);
+  const projectLabel = t("copilot.project.group");
+  const browseProjects = typed.trim() === projectLabel.toLocaleLowerCase();
+  const projectRows = useMatchingProjects(open ? (browseProjects ? "" : found.typed) : undefined, sources?.projectScope, !projectsOnly && !typed);
   const groups: Group[] = [];
   const options: MentionOption[] = [];
   function group(label: string, items: MentionOption[]) {
@@ -79,20 +75,17 @@ export function useSkillMention(draft: ReturnType<typeof usePromptDraft>, source
       projects.push({ action: () => setProjectAt(found.at), id: "projects-all", name: t("copilot.project.all") });
     if (projectRows.failed)
       projects.push({ action: projectRows.next, id: "projects-retry", name: t("workspace.tryAgain") });
-    group(t("copilot.project.group"), projects);
+    group(projectLabel, projects);
   }
   if (open && !projectsOnly) {
-    // The full source picker still offers a workspace-wide project search. Here
-    // each project is a specific inline reference, distinct from a search app.
-    const matches = (sources?.options ?? []).filter(item =>
-      !(projectRows.available && item.selection.kind === "workspace" && item.selection.type === PROJECT_RESOURCE_TYPE) &&
-      (sourceName(item).toLocaleLowerCase().includes(typed) || item.app?.includes(typed) ||
-        (item.app === "drive" && t("copilot.source.driveAlias").toLocaleLowerCase().includes(typed))));
-    matches.sort((a, b) => rank(a) - rank(b));
-    for (const kind of ["workspace", "connection"] as const) {
-      group(t(kind === "workspace" ? "workspace.apps" : "copilot.source.connections"),
-        matches.filter(item => item.selection.kind === kind).map(source => ({ id: sourceKey(source.selection), name: source.name, detail: source.detail, source })));
+    const matches = (sources?.options ?? []).filter(item => !item.searchOnly && matchesSource(item, typed));
+    const option = (source: SourceOption) => ({ id: sourceKey(source.selection), name: source.name, detail: source.detail, source });
+    group(t("workspace.apps"), appSources(matches).map(option));
+    // Keep the initial list short. All other sources are also available in Apps or Connectors.
+    if (typed.trim() && !(browseProjects && projectRows.available)) {
+      group(t("copilot.source.workspace"), matches.filter(item => !item.app && item.selection.kind === "workspace").map(option));
     }
+    group(t("copilot.source.connections"), matches.filter(item => item.selection.kind === "connection").map(option));
   }
   // Async project or source results can shift rows under the keyboard selection.
   const index = Math.max(0, options.findIndex(option => option.id === highlighted));

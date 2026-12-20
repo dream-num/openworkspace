@@ -86,7 +86,8 @@ test("Copilot offers the person's own agent; they rename it Mochi, change its fa
   await expect(face.locator(".cp-face-still")).toHaveCount(0);
   await expect(listed.locator(".cp-agent-label").filter({ hasText: agent.label })).toBeVisible();
 
-  await listed.getByRole("button", { name: "Personal settings" }).click();
+  await listed.getByRole("button", { name: "Tools", exact: true }).click();
+  await listed.getByRole("menuitem", { name: "Personal settings" }).click();
   const settingsDialog = page.getByRole("dialog", { name: "Personal settings" });
   const identity = settingsDialog.getByRole("form", { name: "Your agent" });
   await identity.getByRole("textbox", { name: "Name" }).fill("Mochi");

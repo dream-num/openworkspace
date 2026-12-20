@@ -42,7 +42,7 @@ test("Drive summarizes one native document and answers questions about the docum
     await expect(panel).toBeVisible();
     await expect(shortcut).toHaveCount(0);
     await row(page, title).click();
-    const label = panel.getByRole("status").filter({ hasText: "Can read " + title + " when you ask" });
+    const label = panel.locator(".cp-composer").getByRole("status").filter({ hasText: "Selected file · " + title });
     await expect(label).toBeVisible();
     await expect(shortcut).toBeVisible();
     const measures = { panel: await panel.boundingBox(), context: await label.boundingBox(), suggestion: await shortcut.boundingBox() };
@@ -56,7 +56,7 @@ test("Drive summarizes one native document and answers questions about the docum
     await expect(row(page, otherTitle)).toHaveAttribute("aria-selected", "true");
     await expect(shortcut).toHaveCount(0);
     const compare = panel.getByRole("listitem").filter({ hasText: "Compare the selected documents" });
-    const sourceList = panel.getByText("Can read 2 selected documents when you ask", { exact: true });
+    const sourceList = panel.getByText("2 selected documents", { exact: true });
     await expect(compare).toBeVisible();
     await sourceList.click();
     await expect(panel.locator(".cp-source-list li")).toHaveText([title, otherTitle]);
@@ -149,7 +149,7 @@ test("Drive summarizes one native document and answers questions about the docum
     await side(page, "Trash").click();
     await row(page, otherTitle).click();
     await expect(row(page, otherTitle)).toHaveAttribute("aria-selected", "true");
-    await expect(panel.getByRole("status").filter({ hasText: "Can read " + otherTitle })).toHaveCount(0);
+    await expect(panel.getByRole("status").filter({ hasText: "Selected file · " + otherTitle })).toHaveCount(0);
     await expect(shortcut).toHaveCount(0);
 
     await test.step("Drive admits twenty sources and refuses the entire next selection", async () => {
@@ -160,7 +160,7 @@ test("Drive summarizes one native document and answers questions about the docum
       const first = row(page, "Source 1");
       await first.click();
       await first.press("ControlOrMeta+a");
-      await expect(panel.getByText("Can read 20 selected documents when you ask", { exact: true })).toBeVisible();
+      await expect(panel.getByText("20 selected documents", { exact: true })).toBeVisible();
       await add(21);
       const twentyFirst = row(page, "Source 21");
       await twentyFirst.click({ modifiers: ["ControlOrMeta"] });

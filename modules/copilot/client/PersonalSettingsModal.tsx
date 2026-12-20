@@ -18,11 +18,13 @@ import {
   X,
 } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
+import { adminPrivilegeIds, type AdminMeResult } from "@open-workspace/core/admin-roles";
 import type { VoiceEnding, VoiceState } from "@open-workspace/core/voice";
 import { COPILOT_VOICE_USE } from "@open-workspace/copilot-contracts";
 import { AgentSettings } from "./Agent";
 import { Profile } from "./Profile";
 import { Skills } from "./Skills";
+import { WorkspaceAppsCard } from "./WorkspaceAppsCard";
 import { chooseReading, refreshReading, useReading } from "./speech";
 
 export type PersonalSettingsTab = "agent" | "profile" | "skills" | "voice" | "connected";
@@ -178,13 +180,34 @@ function VoiceSpeechSettings() {
 
 function ConnectedAccessSettings({ onClose }: { onClose: () => void }) {
   const t = useT();
+  const session = useSession();
+  const connections = appById("connections");
+  const available = Boolean(connections && !turnedOff(connections, session?.servicesOff));
+  const [access, setAccess] = useState<AdminMeResult>();
+  const principal = session?.principal;
+  useEffect(() => {
+    if (!available || !principal?.workspace || !appById("admin")) return;
+    let live = true;
+    void callCapability<AdminMeResult>("admin.me").then(me => {
+      if (live) setAccess(me);
+    }, () => { if (live) setAccess(undefined); });
+    return () => { live = false; };
+  }, [available, principal?.workspace?.id, principal?.user.id]);
+  const manageOrganization = available && access && access.workspace === principal?.workspace?.id && access.userId === principal.user.id &&
+    (access.isUnrestrictedAdmin || access.orgWidePrivileges.includes(adminPrivilegeIds.automationConnectionsManage));
   const cards = [
-    {
-      href: "#/copilot/connectors",
+    ...(available ? [{
+      href: "#/connections",
       Icon: Link,
       title: t("copilot.settings.connected.connectorsTitle"),
       description: t("copilot.settings.connected.connectorsDesc"),
-    },
+    }] : []),
+    ...(manageOrganization ? [{
+      href: "#/admin/p/automation.connectors",
+      Icon: ShieldCheck,
+      title: t("copilot.settings.connected.organizationTitle"),
+      description: t("copilot.settings.connected.organizationDesc"),
+    }] : []),
     {
       href: "#/agents",
       Icon: AgentEntryMark,
@@ -211,6 +234,7 @@ function ConnectedAccessSettings({ onClose }: { onClose: () => void }) {
         <h3>{t("copilot.settings.tab.connected")}</h3>
         <p className="cp-intro">{t("copilot.settings.connected.intro")}</p>
       </div>
+      <WorkspaceAppsCard/>
       <div className="cp-settings-links">
         {cards.map(({ href, Icon, title, description }) => (
           <a key={href} href={href} className="cp-settings-link-card" onClick={onClose}>

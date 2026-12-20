@@ -15,6 +15,12 @@ export interface Binding {
   file?: RunAttachment;
 }
 
+/** Pins without a display name, including saved conversations, can carry the resource id in its place. */
+export function bindingName(source: Binding) {
+  const name = source.name.trim();
+  return name === source.surface.resources[0]?.id ? "" : name;
+}
+
 /** Page actions may share a pinned history only when they address the same source. */
 export function matchesPage(binding: Binding, page: SurfaceDescription | ResolvedContext) {
   const pinned = binding.surface;

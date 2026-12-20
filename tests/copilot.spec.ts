@@ -7,7 +7,8 @@ import { synthesizedMicrophone } from "./support/microphone";
 import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
 import { SPEECH_KEY, startSpeechStub } from "./support/speech-stub.mjs";
 import { turnOff, turnOnWithDefaults } from "./support/features";
-import { SERVER, saved, startEmpty, tool, openDriveDocument } from "./support/workspace";
+import { resetPreferences, setLanguage } from "./support/localization";
+import { SERVER, saved, startEmpty, tool, openDriveDocument, expectPageContext } from "./support/workspace";
 
 /*
  * Copilot in the page (C1): the button in every header opens the panel on the right, as Gemini's side panel does; the
@@ -90,7 +91,7 @@ async function openPanel(page: Page) {
   await expect(panel(page)).toBeVisible();
   return panel(page);
 }
-test("Full Copilot keeps the draft and returns to the original side panel after changing tools", async ({ page }) => {
+test("Full Copilot opens straight into chat and returns to the original side panel with the draft", async ({ page }) => {
   await page.goto("/#/files");
   const side = await openPanel(page);
   const original = page.url();
@@ -109,12 +110,10 @@ test("Full Copilot keeps the draft and returns to the original side panel after 
   const settings = page.getByRole("dialog", { name: "Personal settings" });
   await settings.getByRole("tab", { name: "Instructions & style" }).click();
   await settings.getByRole("button", { name: "Close", exact: true }).click();
-  await main.getByRole("tab", { name: "Chat", exact: true }).focus();
-  await page.keyboard.press("ArrowRight");
-  await expect(main.getByRole("tab", { name: "Gems" })).toBeFocused();
-  await page.keyboard.press("ArrowRight");
-  await page.keyboard.press("Enter");
-  await expect(main.getByRole("tab", { name: "Research" })).toHaveAttribute("aria-selected", "true");
+  await expect(main.getByRole("tablist")).toHaveCount(0);
+  await expect(main.getByRole("combobox", { name: "Copilot workspace tools" })).toHaveCount(0);
+  await expect(main.getByRole("region", { name: "Connected apps" })).toHaveCount(0);
+  await expect(main.getByRole("textbox", { name: /^Ask / })).toHaveValue(draft);
   const dock = main.getByRole("button", { name: "Return to side panel" });
   await expect(dock).toBeInViewport();
   expect(await fullscreenIcon(dock)).not.toBe(enterIcon);
@@ -137,10 +136,10 @@ test("On a phone the navigation opens settings and the return control stays visi
   await expect(main.getByRole("textbox", { name: /^Ask / })).toBeInViewport();
   expect(await main.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
   await test.info().attach("copilot-phone", { body: await page.screenshot(), contentType: "image/png" });
-  const picker = main.getByRole("combobox", { name: "Copilot workspace tools" });
-  await picker.selectOption("research");
-  await expect(picker).toHaveValue("research");
-  await picker.selectOption("chat");
+  await expect(main.getByRole("combobox", { name: "Copilot workspace tools" })).toHaveCount(0);
+  await main.getByRole("button", { name: "Add to prompt" }).click();
+  await expect(main.getByRole("menuitem", { name: "Connectors" })).toBeInViewport();
+  await page.keyboard.press("Escape");
   await main.getByRole("button", { name: "Copilot navigation" }).click();
   const menu = page.getByRole("dialog", { name: "Copilot navigation" });
   await menu.getByRole("button", { name: "Personal settings" }).click();
@@ -311,6 +310,194 @@ test("desktop Sheets and Slides use the same measured panel as Docs", async ({ p
   await expect(page.locator(".univer-host")).toHaveCSS("margin-right", "368px");
 });
 
+test("the composer follows pages silently and only shows a pinned project across pages and history (COP-03, COP-12)", async ({ page, request }) => {
+  const title = "Launch plans and milestones for the spring product announcement";
+  const project = await ok(request)("projects.project.create", { title, createPrimaryDecision: false });
+  const other = await ok(request)("projects.project.create", { title: "Q4 review", createPrimaryDecision: false });
+  try {
+    await page.goto("/#/projects/p/" + project.id);
+    await expect(page.getByTestId("goal-dashboard-title")).toHaveText(title);
+    const side = await openPanel(page);
+    const source = side.locator(".cp-context[role=status]");
+    await expect(side.locator(".cp-dock .cp-context, .cp-source-bar")).toHaveCount(0);
+    await expect(side.getByRole("button", { name: "Pin context" })).toHaveCount(0);
+    await expect(side.getByText("Summarize this project", { exact: true })).toBeVisible();
+    const tools = side.getByRole("button", { name: "Tools", exact: true });
+    await tools.click();
+    await expect(source).toHaveAttribute("title", "Project · " + title);
+    expect(await source.locator("span").evaluate(node => node.scrollWidth > node.clientWidth && getComputedStyle(node).textOverflow === "ellipsis")).toBe(true);
+    await side.getByRole("menuitem", { name: "Pin context" }).click();
+    await expect(side.locator(".cp-composer .cp-source-bar")).toContainText("Pinned · " + title);
+    await expect(side.locator(".cp-notice .cp-context")).toHaveCount(0);
+    await page.goto("/#/projects/p/" + other.id);
+    await expect(page.getByTestId("goal-dashboard-title")).toHaveText(other.title);
+    await expect(source).toHaveText("Pinned · " + title);
+    const start = page.waitForRequest(req => req.url().endsWith("/copilot.run.start"));
+    await script([{ text: "Ready." }]);
+    await composer(page).fill("Review the milestone plan.");
+    await composer(page).press("Enter");
+    const input = (await start).postDataJSON();
+    expect(input.pinContext).toBe(true);
+    expect(input.context.resources).toMatchObject([{ id: project.id }]);
+    expect(input.context.contentRefs).toMatchObject([{ capability: "projects.project.get", input: { projectId: project.id } }]);
+    expect(JSON.stringify(input.context)).not.toContain(title);
+    await expect(side.locator(".cp-turn")).toHaveAttribute("data-state", "done");
+    await side.getByRole("button", { name: "New conversation" }).click();
+    await expectPageContext(side, "Project · " + other.title);
+    await side.getByRole("button", { name: "Conversations" }).click();
+    await side.getByRole("button", { name: /^Review the milestone plan/ }).click();
+    await expect(source).toHaveText("Pinned · " + title);
+    await side.getByRole("button", { name: "Unpin" }).click();
+    await expectPageContext(side, "Project · " + other.title);
+  } finally {
+    for (const projectId of [project.id, other.id]) await capability(request, "projects.project.archive", { projectId });
+  }
+});
+
+test("Chinese project and project record labels never substitute a resource id for a name (COP-03)", async ({ page, request }) => {
+  const project = await ok(request)("projects.project.create", { title: "春季发布会", createPrimaryDecision: false });
+  try {
+    await setLanguage(request, "zh-CN");
+    await page.goto("/#/projects/p/" + project.id);
+    await page.locator('button[data-panel="copilot"]').click();
+    const side = page.locator('aside.side-panel[data-panel="copilot"]');
+    const source = side.locator(".cp-context[role=status]");
+    await expectPageContext(side, "当前项目 · 春季发布会", "工具");
+    await expect(side.locator(".cp-source-bar")).toHaveCount(0);
+    const decision = await ok(request)("projects.decision.create", { question: "是否更改日期？" });
+    await page.goto("/#/projects/" + decision.id);
+    await expect(page.getByText("总结当前项目记录", { exact: true })).toBeVisible();
+    await side.getByRole("button", { name: "工具", exact: true }).click();
+    await expect(source).toHaveText("你提问时可以读取当前项目记录");
+    await side.getByRole("menuitem", { name: "固定上下文" }).click();
+    await expect(source).toHaveText("已固定 · 项目记录");
+    await expect(source).toHaveAttribute("title", "已固定 · 项目记录");
+  } finally {
+    await resetPreferences({ request });
+    await capability(request, "projects.project.archive", { projectId: project.id });
+  }
+});
+
+test("Apps shows each product mark once and selects Tasks directly for the question (AGT-27)", async ({ page }) => {
+  await page.goto("/#/copilot");
+  const composer = page.locator(".cp-composer");
+  const menu = composer.getByRole("menu", { name: "Add to prompt" });
+  const field = composer.getByRole("textbox");
+  const reads: string[] = [];
+  page.on("request", event => {
+    if (event.url().endsWith("/capabilities/todos.item.list")) reads.push(event.url());
+  });
+  await field.fill("What do I need to finish this week?");
+  await composer.getByRole("button", { name: "Add to prompt" }).click();
+  await menu.getByRole("menuitem", { name: "Apps", exact: true }).click();
+  const tasks = menu.getByRole("menuitemcheckbox", { name: "Tasks", exact: true });
+  await expect(tasks).toBeVisible();
+  await expect(menu.getByText(/Project overviews|Project records|Decision records|Organization policies/)).toHaveCount(0);
+  const marks = menu.getByRole("menuitemcheckbox").locator(".product-icon use");
+  const apps = await marks.evaluateAll(nodes => nodes.map(node => ({
+    id: node.getAttribute("href")?.split("#app-")[1],
+    color: getComputedStyle(node).color,
+    product: getComputedStyle(node.closest(".product-icon")!.firstElementChild!).color,
+  })));
+  expect(apps.map(app => app.id)).toEqual(["drive", "calendar", "mail", "chat", "tasks", "contacts", "sites"]);
+  for (const app of apps) expect(app.color, app.id).toBe(app.product);
+  await expect(menu.getByText("Choose search sources")).toHaveCount(0);
+  await tasks.click();
+  await expect(tasks).toBeChecked();
+  const calendar = menu.getByRole("menuitemcheckbox", { name: "Calendar events", exact: true });
+  await calendar.click();
+  await expect(calendar).toBeChecked();
+  await expect(composer.locator(".cp-selected-source")).toHaveCount(2);
+  await test.info().attach("apps-multiple", { body: await menu.screenshot(), contentType: "image/png" });
+  await calendar.click();
+  await expect(calendar).not.toBeChecked();
+  await menu.getByRole("menuitem", { name: "Done" }).click();
+  await expect(menu).toHaveCount(0);
+  await expect(field).toBeFocused();
+  await expect(field).toHaveValue("What do I need to finish this week?");
+  const chip = composer.locator(".cp-selected-source");
+  await expect(chip).toHaveText("Tasks");
+  await expect(chip.locator("use")).toHaveAttribute("href", /#app-tasks$/);
+  expect(reads).toHaveLength(0);
+  await script([{ text: "There are no matching tasks." }]);
+  const started = page.waitForResponse(r => r.url().endsWith("/capabilities/copilot.run.start"));
+  await field.press("Enter");
+  const response = await started;
+  expect(response.ok(), await response.text()).toBe(true);
+  expect(response.request().postDataJSON().sourceSelection).toEqual([{ kind: "workspace", type: "todos.item" }]);
+  await expect(chip).toHaveCount(0);
+});
+
+test("same-name connections keep their own selection without displaying internal IDs (AGT-27)", async ({ page }) => {
+  const connections = ["internal-b", "internal-a"].map(connection => ({
+    connector: "api:" + connection, connectorName: "Sales", connection, kind: "organization", reads: true,
+  }));
+  await page.route("**/capabilities/automation.connection.operations", route => route.fulfill({ json: connections }));
+  await page.goto("/#/copilot");
+  const composer = page.locator(".cp-composer");
+  await composer.getByRole("button", { name: "Add to prompt" }).click();
+  const menu = composer.getByRole("menu");
+  await menu.getByRole("menuitem", { name: "Connectors" }).click();
+  const second = menu.getByRole("menuitemcheckbox", { name: /Sales \(2\)/ });
+  await expect(second).toBeVisible();
+  await expect(menu).not.toContainText("internal-");
+  await second.click();
+  await menu.getByRole("menuitem", { name: "Done" }).click();
+  await expect(composer.locator(".cp-selected-source")).toHaveAccessibleName("Remove Sales (2) · Organization connection");
+  await composer.getByRole("textbox").fill("Check the pipeline.");
+  await page.route("**/capabilities/copilot.run.start", route => route.abort());
+  const sent = page.waitForRequest(req => req.url().endsWith("/capabilities/copilot.run.start"));
+  await composer.locator(".cp-send").click();
+  expect((await sent).postDataJSON().sourceSelection).toEqual([
+    { kind: "connection", connector: "api:internal-b", connection: "internal-b" },
+  ]);
+});
+
+test("@ can narrow a named project to its linked tasks without sending the current page (AGF-033)", async ({ page, request }) => {
+  const call = ok(request);
+  const project = await call("projects.project.create", { title: "秋季新品发布会 " + Date.now(), createPrimaryDecision: false });
+  const task = await call("todos.item.create", { title: "确认场地" });
+  const other = await call("todos.item.create", { title: "其他项目的场地" });
+  try {
+    await call("projects.project.bind", {
+      projectId: project.id, resource: { workspace: project.workspaceId, type: "todos.item", id: task.id }, bindingRole: "supporting",
+    });
+    await setLanguage(request, "zh-CN");
+    await page.goto("/#/files");
+    await page.locator('button[data-panel="copilot"]').click();
+    const side = page.locator('aside.side-panel[data-panel="copilot"]');
+    const field = side.locator(".cp-composer").getByRole("textbox");
+    const list = side.getByRole("listbox");
+    await field.fill("@项目");
+    const option = list.getByRole("option").filter({ hasText: project.title });
+    await expect(option).toBeVisible();
+    await expect(list.getByRole("option", { name: /项目记录|决策记录/ })).toHaveCount(0);
+    await field.fill("查看@秋季");
+    await option.click();
+    await page.keyboard.insertText("的待办 @任务");
+    const tasks = list.getByRole("option", { name: "任务", exact: true });
+    await expect(tasks.locator("use")).toHaveAttribute("href", /#app-tasks$/);
+    await expect(list.getByText(task.title)).toHaveCount(0);
+    await expect(list.getByText(other.title)).toHaveCount(0);
+    await tasks.click();
+    await expect(side.locator(".cp-selected-source")).toHaveText("任务");
+    await expect(side.locator(".cp-prompt-field .cp-inline-project")).toHaveText(project.title);
+    await script([{ text: "确认场地 [S1]" }]);
+    const requestSent = page.waitForRequest(req => req.url().endsWith("/copilot.run.start"));
+    await side.locator(".cp-send").click();
+    const input = (await requestSent).postDataJSON();
+    expect(input.context).toBeUndefined();
+    expect(input.sourceSelection).toMatchObject([{ kind: "workspace", type: "todos.item" }, { kind: "project", projectId: project.id }]);
+    await expect(side.locator(".cp-project-evidence a").filter({ hasText: task.title })).toHaveAttribute("href", "#/tasks/item/" + task.id);
+    await expect(side.locator(".cp-project-evidence a").filter({ hasText: other.title })).toHaveCount(0);
+  } finally {
+    await resetPreferences({ request });
+    await capability(request, "projects.project.archive", { projectId: project.id });
+    await capability(request, "todos.item.delete", { item: task.id });
+    await capability(request, "todos.item.delete", { item: other.id });
+  }
+});
+
 test("from an app without a context provider the panel says Copilot does not see the app, and still answers (SAT-04)", async ({ page }) => {
   await page.goto("/#/contacts");
   const entry = page.locator('button[data-panel="copilot"]');
@@ -326,7 +513,7 @@ test("from an app without a context provider the panel says Copilot does not see
   expect(Math.round(box.x + box.width)).toBe(1440);
   expect(Math.round(box.width)).toBe(360);
   await expect(page.locator('button[data-panel="copilot"]')).toHaveAttribute("aria-pressed", "true");
-  await expect(side.getByRole("status").filter({ hasText: "This app doesn't share what's on screen with Copilot" })).toBeVisible();
+  await expectPageContext(side, "This app doesn't share what's on screen with Copilot");
   await expect(side.getByRole("heading", { name: /^Hello/ })).toBeVisible();
   await script([{ text: "I can read and change your files, sheets and documents, as you could." }]);
   await side.getByRole("listitem").filter({ hasText: "What can you do for me?" }).click();
@@ -457,7 +644,7 @@ test("a workbook requested from Drive opens in Sheets and an export adds a separ
 test("in a sheet Copilot sees the file and the selection, and its reads and writes are shown as they happen (COP-03, COP-09)", async ({ page, request }) => {
   const id = await budget(request, page);
   const side = await openPanel(page);
-  await expect(side.getByRole("status").filter({ hasText: /^Sees Budget/ })).toBeVisible();
+  await expectPageContext(side, /^Range A1(:A1)? · Budget$/);
   await script([
     { toolCalls: [{ name: "office_sheet_read", arguments: { id, range: "A1:B3" } }] },
     { toolCalls: [{ name: "office_sheet_write", arguments: { id, cell: "A4", rows: [["Total", "=SUM(B2:B3)"]] } }] },
@@ -490,7 +677,7 @@ for (const kind of ["doc", "smartdoc", "slide"] as const) {
     if (kind === "slide") await tool(request, "office_slide_add", { id: file.id, slides: [{ title: name, body: original }] });
     await page.goto(`/#/file/${file.id}`);
     const side = await openPanel(page);
-    await expect(side.getByRole("status").filter({ hasText: name })).toHaveAttribute("data-sight", "content");
+    await expectPageContext(side, "Following page · " + name);
     const read = kind === "slide" ? "office_slide_read" : "office_doc_read";
     await script([
       { toolCalls: [{ name: read, arguments: { id: file.id } }] },
@@ -559,6 +746,7 @@ test("the assistant summarizes the selected Docs passage without reading its nei
   const privateLine = "Internal budget is 9317.";
   const { id, range, original } = await selectOpeningPassage(page, request, selected, privateLine);
   const side = await openPanel(page);
+  await expectPageContext(side, "Selected text · Pilot plan");
   await script([{ toolCalls: [{ name: "office_doc_read", arguments: { id, range } }] }, { text: "Friday launch." }]);
   await composer(page).fill("Summarize my selected passage.");
   await composer(page).press("Enter");
@@ -784,7 +972,7 @@ test("a call that leaves the workspace waits for Allow; moving to another app ke
   // The person moves to Sites meanwhile: the panel stays, sees the new app, and the task still works on the sheet.
   await page.evaluate(() => { location.hash = "#/sites"; });
   await expect(page.getByRole("button", { name: "Blank site", exact: true })).toBeVisible();
-  await expect(panel(page).getByRole("status").filter({ hasText: "This app doesn't share what's on screen with Copilot" })).toBeVisible();
+  await expectPageContext(panel(page), "This app doesn't share what's on screen with Copilot");
   await expect(panel(page).locator(".cp-target")).toHaveText("Still working on Budget");
   await panel(page).getByRole("button", { name: "Allow", exact: true }).click();
   await expect(step(page, "modelsfixture.text.summarize")).toContainText("Done");
@@ -809,7 +997,8 @@ test("a person changes their agent.md: their items take effect with their source
   await setForOrganization(request, "copilot.policy", "Never share anyone's salary.");
   await page.goto("/");
   const side = await openPanel(page);
-  await side.getByRole("button", { name: "Personal settings" }).click();
+  await side.getByRole("button", { name: "Tools", exact: true }).click();
+  await side.getByRole("menuitem", { name: "Personal settings", exact: true }).click();
   const settingsDialog = page.getByRole("dialog", { name: "Personal settings" });
   await settingsDialog.getByRole("tab", { name: "Instructions & style" }).click();
   await expect(settingsDialog.getByRole("region", { name: "Your organization's policy" })).toContainText("Never share anyone's salary.");
@@ -1314,7 +1503,8 @@ test.describe("tidied transcripts and answers read aloud (V5)", () => {
     await expect(readButton(page)).toHaveAttribute("aria-pressed", "false");
 
     // The person's choice, in Personal settings › Voice & speech: each new answer is read as it arrives.
-    await side.getByRole("button", { name: "Personal settings" }).click();
+    await side.getByRole("button", { name: "Tools", exact: true }).click();
+    await side.getByRole("menuitem", { name: "Personal settings", exact: true }).click();
     const settingsDialog = page.getByRole("dialog", { name: "Personal settings" });
     await settingsDialog.getByRole("tab", { name: "Voice & speech" }).click();
     const always = settingsDialog.getByRole("checkbox", { name: "Read answers aloud" });
@@ -1332,7 +1522,8 @@ test.describe("tidied transcripts and answers read aloud (V5)", () => {
     expect((await stubAsked()).filter((asked) => asked.path === "/v1/audio/speech").map((asked) => asked.input)).toEqual(["You have no files.", "You're welcome."]);
 
     // Turned off again: the reading ends, and the next answer is not read.
-    await side.getByRole("button", { name: "Personal settings" }).click();
+    await side.getByRole("button", { name: "Tools", exact: true }).click();
+    await side.getByRole("menuitem", { name: "Personal settings", exact: true }).click();
     await settingsDialog.getByRole("tab", { name: "Voice & speech" }).click();
     await expect(always).toBeChecked();
     await always.click();
@@ -1389,7 +1580,7 @@ test("Copilot shows the time it read a request in, asks which day ambiguous word
   }
 });
 
-test("Option A side panel: calm header Tools menu, resize/expand with Escape collapse, 2-tier composer + menu, unified Personal settings modal, and context chip text", async ({ page }) => {
+test("Side panel: one full page action, personal settings in Tools and connectors in Add to prompt", async ({ page }) => {
   await page.goto("/");
   const side = await openPanel(page);
 
@@ -1398,38 +1589,21 @@ test("Option A side panel: calm header Tools menu, resize/expand with Escape col
   await expect(side.locator(".cp-composer .ow-voice-mic")).toBeVisible();
   await expect(side.locator(".cp-composer .ow-voice-settings")).toHaveCount(0);
 
-  // Context chip renders without empty resource name artifacts.
-  const contextChip = side.locator(".cp-context");
-  await expect(contextChip).toBeVisible();
-  await expect(contextChip).not.toContainText("Sees  and");
+  await expectPageContext(side, "Current app · Drive");
 
-  // The full page is one click away. Tools can also expand the panel over the current app.
+  // The full page is one click away. Escape dismisses Tools without closing the side panel.
   await expect(side.getByRole("button", { name: "Open full page" })).toBeVisible();
   const toolsButton = side.getByRole("button", { name: "Tools", exact: true });
   await toolsButton.click();
   const toolsMenu = side.getByRole("menu", { name: "Tools" });
   await expect(toolsMenu).toBeVisible();
-  for (const label of ["Gems", "Research", "Daily briefing", "Connectors", "Expand panel in place"]) {
-    await expect(toolsMenu.getByRole("menuitem", { name: label, exact: true })).toBeVisible();
-  }
-  await toolsButton.click();
-  await expect(toolsMenu).toHaveCount(0);
-
-  // Docked panel exposes a vertical resize separator; Expand enters full-window mode and Escape collapses back to docked.
-  const resizer = side.locator(".side-panel-resizer");
-  await expect(resizer).toBeVisible();
-  await expect(resizer).toHaveAttribute("role", "separator");
-  await toolsButton.click();
-  const expand = toolsMenu.getByRole("menuitem", { name: "Expand panel in place" });
-  const enterIcon = await fullscreenIcon(expand);
-  await expand.click();
-  await expect(side).toHaveAttribute("data-panel-expanded", "true");
-  expect(await fullscreenIcon(side.getByRole("button", { name: "Dock to side" }))).not.toBe(enterIcon);
-  await expect(resizer).toHaveCount(0);
+  await expect(toolsMenu.getByRole("menuitem", { name: "Personal settings" })).toBeVisible();
+  await expect(toolsMenu.getByRole("menuitem", { name: /Gems|Research|Daily briefing|Connectors|Expand panel in place/ })).toHaveCount(0);
+  await expect(side.getByRole("button", { name: "Personal settings" })).toHaveCount(0);
   await page.keyboard.press("Escape");
-  await expect(side).toBeVisible();
-  await expect(side).not.toHaveAttribute("data-panel-expanded", "true");
-  await expect(resizer).toBeVisible();
+  await expect(toolsMenu).toHaveCount(0);
+  await expect(toolsButton).toBeFocused();
+  await expect(side.locator(".side-panel-resizer")).toHaveAttribute("role", "separator");
 
   // Composer "+" menu offers @ Skills.
   const addButton = side.getByRole("button", { name: "Add to prompt", exact: true });
@@ -1437,11 +1611,15 @@ test("Option A side panel: calm header Tools menu, resize/expand with Escape col
   const addMenu = side.getByRole("menu", { name: "Add to prompt" });
   await expect(addMenu).toBeVisible();
   await expect(addMenu.getByRole("menuitem", { name: "Skills", exact: true })).toBeVisible();
+  await addMenu.getByRole("menuitem", { name: "Connectors" }).click();
+  await expect(addMenu.getByRole("status")).toHaveText("No connections are available for questions yet.");
+  await expect(addMenu.getByRole("menuitem", { name: "Manage connections" })).toBeVisible();
   await addButton.click();
   await expect(addMenu).toHaveCount(0);
 
   // Unified Personal settings modal lists the expected categories.
-  await side.getByRole("button", { name: "Personal settings", exact: true }).click();
+  await side.getByRole("button", { name: "Tools", exact: true }).click();
+  await side.getByRole("menuitem", { name: "Personal settings", exact: true }).click();
   const settingsDialog = page.getByRole("dialog", { name: "Personal settings" });
   await expect(settingsDialog).toBeVisible();
   for (const tabName of ["My agent", "Instructions & style", "Voice & speech", "Connected apps & security"]) {

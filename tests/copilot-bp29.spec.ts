@@ -110,22 +110,46 @@ test("BP29: Workspace connectors (generic CRM, uploaded code folder, GitHub) and
     expect((await call("automation.connector.check", { connector: gh.id })).reads).toBe(1);
 
     await page.goto(site.origin + "/#/copilot");
-    const appsCard = page.getByRole("region", { name: "Connected apps" });
+    const composer = page.locator(".cp-composer");
+    const add = composer.getByRole("button", { name: "Add to prompt" });
+    await add.click();
+    await composer.getByRole("menuitem", { name: "Connectors" }).click();
+    for (const name of [/Acme CRM/, /Billing Folder/, /Platform GitHub/]) {
+      await expect(composer.getByRole("menuitemcheckbox", { name })).toBeVisible();
+    }
+    await composer.getByRole("menuitemcheckbox", { name: /Acme CRM/ }).click();
+    const billing = composer.getByRole("menuitemcheckbox", { name: /Billing Folder/ });
+    await billing.click();
+    await expect(billing).toBeChecked();
+    await expect(composer.getByRole("menuitemcheckbox", { checked: true })).toHaveCount(2);
+    await expect(composer.locator(".cp-selected-source")).toHaveCount(2);
+    await billing.click();
+    await composer.getByRole("menuitem", { name: "Done" }).click();
+    await expect(composer.getByRole("button", { name: /Remove Acme CRM/ })).toBeVisible();
+    await expect(composer.getByRole("textbox")).toBeFocused();
+    await add.click();
+    await composer.getByRole("menuitem", { name: "Connectors" }).click();
+    await expect(composer.getByRole("menuitemcheckbox", { name: /Acme CRM/ })).toBeChecked();
+    await composer.getByRole("menuitemcheckbox", { name: /Acme CRM/ }).click();
+    await composer.getByRole("menuitem", { name: "Done" }).click();
+    await expect(composer.locator(".cp-selected-source")).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Personal settings" }).click();
+    const settings = page.getByRole("dialog", { name: "Personal settings" });
+    await settings.getByRole("tab", { name: "Connected apps & security" }).click();
+    const appsCard = settings.getByRole("region", { name: "Connected apps", exact: true });
     await expect(appsCard).toBeVisible();
     await appsCard.getByRole("button", { name: "This organization only" }).click();
     await expect(appsCard).toContainText("Drive");
     await expect(appsCard.getByText(/that you have permission to use/)).toBeVisible();
     await page.keyboard.press("Escape");
 
-    // Open Connectors tab: unified ConnectionsOverview lists all 3 X6/X8 connectors and links to Settings & Admin.
-    await page.getByRole("tab", { name: "Connectors" }).click();
-    const panel = page.getByRole("region", { name: "Workspace connectors" });
-    await expect(panel).toBeVisible();
-    await expect(panel).toContainText("Acme CRM");
-    await expect(panel).toContainText("Billing Folder");
-    await expect(panel).toContainText("Platform GitHub");
-    await expect(panel.getByRole("link", { name: "Settings › Connections" })).toBeVisible();
-    await panel.getByRole("link", { name: "Admin › Connections" }).click();
+    await expect(settings.getByRole("link", { name: /My connections/ })).toHaveAttribute("href", "#/connections");
+    await settings.getByRole("button", { name: "Close", exact: true }).click();
+    // A previously bookmarked overview now opens the same settings pane.
+    await page.goto(site.origin + "/#/copilot/connectors");
+    await expect(settings.getByRole("tab", { name: "Connected apps & security" })).toHaveAttribute("aria-selected", "true");
+    await settings.getByRole("link", { name: /Organization connectors/ }).click();
     await expect(page.getByRole("heading", { name: "Outside services and agents", level: 1 })).toBeVisible();
     await expect(page.getByRole("main")).toContainText("Acme CRM");
     await expect(page.getByRole("main")).toContainText("Platform GitHub");
@@ -165,8 +189,9 @@ test("BP29: Reusable specialist assistants (Gems), research reports with Drive e
     await page.goto(site.origin + "/#/copilot");
 
     // 1. Gems: create & run specialist assistant
-    await page.getByRole("tab", { name: "Gems" }).click();
+    await page.goto(site.origin + "/#/copilot/gems");
     const gemsPanel = page.getByRole("region", { name: "Specialist assistants (Gems)" });
+    await expect(page.getByRole("button", { name: "Back to chat" })).toBeVisible();
     await gemsPanel.getByRole("button", { name: "New Gem" }).click();
     await gemsPanel.getByLabel("Name").fill("Launch Specialist");
     await gemsPanel.getByLabel("Description").fill("Tracks Q4 launch dates");
@@ -180,7 +205,7 @@ test("BP29: Reusable specialist assistants (Gems), research reports with Drive e
     await expect(gemsPanel.getByRole("article", { name: "Specialist answer" })).toContainText("Q4 Launch Plan");
 
     // 2. Research reports: run & export to Drive Doc
-    await page.getByRole("tab", { name: "Research" }).click();
+    await page.goto(site.origin + "/#/copilot/research");
     const researchPanel = page.getByRole("region", { name: "Research reports" });
     await researchPanel.getByLabel("Research topic or question").fill("Summarize Q4 launch readiness");
     await researchPanel.getByLabel("Export finished report to a Drive Doc").check();
@@ -188,14 +213,14 @@ test("BP29: Reusable specialist assistants (Gems), research reports with Drive e
     await expect(researchPanel.getByRole("link", { name: "Open exported Doc" })).toBeVisible();
 
     // 3. Daily spoken summaries: audio player when speech is enabled
-    await page.getByRole("tab", { name: "Daily briefing" }).click();
+    await page.goto(site.origin + "/#/copilot/briefing");
     const briefingPanel = page.getByRole("region", { name: "Daily spoken summary" });
     await briefingPanel.getByRole("button", { name: "Generate daily briefing" }).click();
     await expect(briefingPanel).toContainText("Spoken audio ready");
     await expect(briefingPanel.locator("audio")).toBeVisible();
 
     // 4. Image studio: generate and edit PNG image
-    await page.getByRole("tab", { name: "Images" }).click();
+    await page.goto(site.origin + "/#/copilot/images");
     const imagePanel = page.getByRole("region", { name: "Image studio" });
     await imagePanel.getByLabel("Image prompt").fill("Clean isometric workspace diagram");
     await imagePanel.getByRole("button", { name: "Generate image" }).click();
@@ -230,7 +255,7 @@ test("BP29: Reusable specialist assistants (Gems), research reports with Drive e
         ],
       },
     });
-    await page.getByRole("tab", { name: "Decks" }).click();
+    await page.goto(site.origin + "/#/copilot/decks");
     const deckPanel = page.getByRole("region", { name: "Create a presentation" });
     await deckPanel.getByLabel("Presentation name (optional)").fill("Q4 Board Deck");
     await deckPanel.getByLabel("What should the deck cover?").fill("Q4 launch plan and milestones");

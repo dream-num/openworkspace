@@ -13,6 +13,17 @@ export const side = (page: Page, name: string) => page.getByRole("navigation", {
 /** A file or folder in Drive's grid layout. One click selects it and a double click opens it, as in Google Drive. */
 export const cell = (page: Page, name: string) => page.getByRole("gridcell", { name, exact: true });
 export const row = (page: Page, name: string) => page.getByRole("row", { name, exact: true });
+/** Automatic context is available on demand, without a row in the composer. */
+export async function expectPageContext(panel: Locator, label: string | RegExp, tools = "Tools") {
+  const button = panel.getByRole("button", { name: tools, exact: true });
+  await button.click();
+  const source = panel.getByRole("menu", { name: tools, exact: true }).getByRole("status");
+  await expect(source).toBeVisible();
+  await expect(source).toContainText(label);
+  await expect(panel.locator(".cp-dock .cp-context, .cp-source-bar")).toHaveCount(0);
+  await button.click();
+}
+
 /** A native document opens in its own tab while Drive keeps its current view. */
 export async function openDriveDocument(target: Locator) {
   const [editor] = await Promise.all([target.page().waitForEvent("popup"), target.dblclick()]);

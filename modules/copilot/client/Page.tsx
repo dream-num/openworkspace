@@ -11,7 +11,6 @@ import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { ArrowLeft, ChevronRight, ListChecks, Menu, MessageSquarePlus, Minimize, Search, Settings, X } from "@open-workspace/client-core/ui/icons";
 import { WorkSummary } from "./BackgroundWork";
 import { BriefingPanel } from "./BriefingPanel";
-import { ConnectionsOverview } from "./ConnectionsOverview";
 import { Conversation } from "./Conversation";
 import { DeckCreator } from "./DeckCreator";
 import { GemsPanel } from "./GemsPanel";
@@ -19,7 +18,6 @@ import { History } from "./History";
 import { ImageStudio } from "./ImageStudio";
 import { PersonalSettingsModal, useStudioSkills } from "./PersonalSettingsModal";
 import { ResearchPanel } from "./ResearchPanel";
-import { WorkspaceAppsCard } from "./WorkspaceAppsCard";
 import { useAgent } from "./agent-store";
 import { dockToSide } from "./page-navigation";
 import { startOver } from "./store";
@@ -30,7 +28,8 @@ const Notebooks = lazy(() => import("./Notebooks"));
 const TaskOverview = lazy(() => import("./AgentPage").then((module) => ({ default: module.TaskOverview })));
 const ScheduledActions = lazy(() => import("./ScheduledActions").then((module) => ({ default: module.ScheduledActions })));
 
-const tools = ["chat", "gems", "research", "briefing", "images", "decks", "connectors"] as const;
+// Keep bookmarked tools reachable without putting a mode switcher above the conversation.
+const tools = ["gems", "research", "briefing", "images", "decks"] as const;
 
 export default function Page({ app, route, files }: AppPageProps) {
   const t = useT();
@@ -45,12 +44,12 @@ export default function Page({ app, route, files }: AppPageProps) {
   const taskStatus = work.status;
   const showTasks = session?.principal?.workspace && session.principal.workspace.role !== "guest" && taskStatus?.proactive.on;
   const tasks = section === "tasks" || section === "scheduled";
-  const showTools = !tasks && section !== "search" && section !== "notebooks";
+  const mode = tools.find(id => id === section && (id !== "briefing" || session?.modelsConfigured));
+  const showBack = tasks || section === "search" || section === "notebooks" || Boolean(mode);
   const heading = tasks ? t("copilot.nav.tasks") : section === "search" ? t("copilot.search.title")
-    : section === "notebooks" ? t("copilot.notebooks.heading") : title;
-  const modes = tools.filter(id => id !== "briefing" || session?.modelsConfigured);
-  const mode = modes.find(id => id === section) ?? "chat";
+    : section === "notebooks" ? t("copilot.notebooks.heading") : mode ? t(`copilot.bp29.mode.${mode}`) : title;
   const settings = section === "agent" || section === "profile" ? section
+    : section === "connectors" ? "connected"
     : section === "skills" && session?.modelsConfigured && !studio ? "skills" : undefined;
 
   useEffect(() => {
@@ -62,12 +61,7 @@ export default function Page({ app, route, files }: AppPageProps) {
     location.hash = path ? `#/copilot/${path}` : "#/copilot";
   }
 
-  const toolTabs = tasks
-    ? [{ value: "tasks", label: t("copilot.nav.overview") }, { value: "scheduled", label: t("copilot.scheduled.title") }]
-    : modes.map(id => ({ value: id, label: t(`copilot.bp29.mode.${id}`) }));
-  const selected = tasks ? section : mode;
-  const toolsLabel = tasks ? heading : t("copilot.bp29.modes.label");
-  const selectTool = (id: string) => navigate(id === "chat" ? "" : id);
+  const taskTabs = [{ value: "tasks", label: t("copilot.nav.overview") }, { value: "scheduled", label: t("copilot.scheduled.title") }];
 
   const navigation = <>
     <button type="button" className="cp-new" onClick={() => { navigate(); startOver(); }}><MessageSquarePlus size={20} aria-hidden/>{t("copilot.newConversation")}</button>
@@ -110,16 +104,15 @@ export default function Page({ app, route, files }: AppPageProps) {
     <main className="cp-main" aria-label={heading}>
       <div className="cp-page-head">
         <button type="button" className="cp-icon cp-nav-toggle" aria-label={t("copilot.nav.title")} onClick={() => setMenuOpen(true)}><Menu size={20}/></button>
-        {!showTools && <button type="button" className="cp-back-chat" aria-label={t("copilot.nav.backToChat")} onClick={() => navigate()}>
+        {showBack && <button type="button" className="cp-back-chat" aria-label={t("copilot.nav.backToChat")} onClick={() => navigate()}>
           <ArrowLeft size={18} aria-hidden/><span>{t("copilot.nav.backToChat")}</span>
         </button>}
-        {(showTools || tasks) && <>
-          <Tabs className="cp-bp-modes" aria-label={toolsLabel} value={selected} items={toolTabs} onValueChange={selectTool}/>
-          <SelectControl className="cp-tool-picker" aria-label={toolsLabel} value={selected} onChange={event => selectTool(event.target.value)}>
-            {toolTabs.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+        {tasks && <>
+          <Tabs className="cp-bp-modes" aria-label={heading} value={section} items={taskTabs} onValueChange={navigate}/>
+          <SelectControl className="cp-tool-picker" aria-label={heading} value={section} onChange={event => navigate(event.target.value)}>
+            {taskTabs.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
           </SelectControl>
         </>}
-        {showTools && <WorkspaceAppsCard/>}
         <button type="button" className="cp-dock-button" aria-label={t("copilot.nav.dock")} title={t("copilot.nav.dock")} onClick={dockToSide}>
           <Minimize size={20} aria-hidden/><span>{t("copilot.nav.dock")}</span>
         </button>
@@ -131,7 +124,7 @@ export default function Page({ app, route, files }: AppPageProps) {
       </div> : section === "search" ? <UnifiedSearch files={files}/> : section === "notebooks" ? (
         <Suspense fallback={<LoadingBar/>}><Notebooks initialId={sub ? decodeURIComponent(sub) : undefined}/></Suspense>
       ) : <>
-        {mode === "chat" && <>
+        {!mode && <>
           <WorkSummary {...work} href="#/copilot/tasks"/>
           <Conversation wide/>
         </>}
@@ -140,7 +133,6 @@ export default function Page({ app, route, files }: AppPageProps) {
         {mode === "briefing" && <BriefingPanel/>}
         {mode === "images" && <ImageStudio/>}
         {mode === "decks" && <DeckCreator/>}
-        {mode === "connectors" && <ConnectionsOverview/>}
       </>}
     </main>
   </PageSurface>;

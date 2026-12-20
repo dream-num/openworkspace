@@ -185,6 +185,7 @@ test("project references, traceable relationships, scoped follow-ups and revocat
     const choose = async (name: string) => {
       await add.click();
       await picker.getByRole("menuitem", { name, exact: true }).click();
+      await expect(picker.getByRole("group", { name, exact: true })).toBeVisible();
     };
     const entries = picker.getByRole("menuitemcheckbox");
     const pages: Promise<number>[] = [];
@@ -199,7 +200,7 @@ test("project references, traceable relationships, scoped follow-ups and revocat
       if (args.suggest) requestsForProjects.push(args);
     });
     await add.click();
-    await expect(picker.getByRole("menuitem")).toHaveCount(5);
+    await expect(picker.getByRole("menuitem")).toHaveCount(6);
     await capture("13-add");
     expect(requestsForProjects).toHaveLength(0);
     await picker.getByRole("menuitem", { name: "\u9879\u76ee", exact: true }).click();
@@ -243,7 +244,7 @@ test("project references, traceable relationships, scoped follow-ups and revocat
     await expect(editor.locator("[data-mention=project]")).toHaveCount(1);
     await choose("\u9879\u76ee");
     await picker.getByRole("button", { name: "\u9879\u76ee", exact: true }).click();
-    await expect(picker.getByRole("menuitem")).toHaveCount(5);
+    await expect(picker.getByRole("menuitem")).toHaveCount(6);
     await add.click();
     await editor.press("Backspace");
     await expect(field).toHaveValue("");
@@ -251,12 +252,13 @@ test("project references, traceable relationships, scoped follow-ups and revocat
     await expect(editor.locator("[data-mention=project]")).toHaveCount(1);
     await editor.press("ControlOrMeta+Shift+z");
     await expect(field).toHaveValue("");
-    await choose("\u5e94\u7528\u4e0e\u8d26\u53f7");
+    await choose("\u5e94\u7528");
     await expect(entries.filter({ hasText: "\u65e5\u5386\u6d3b\u52a8" })).toBeVisible();
     await capture("18-apps");
     await picker.getByRole("button", { name: "\u67e5\u627e\u6765\u6e90\u6216\u8d26\u6237" }).click();
     await search.fill("\u65e5\u5386");
     await entries.filter({ hasText: "\u65e5\u5386\u6d3b\u52a8" }).click();
+    await picker.getByRole("menuitem", { name: "\u5b8c\u6210" }).click();
     await panel.locator(".cp-selected-source").click();
     await choose("\u6280\u80fd");
     await expect(entries.filter({ hasText: "\u9879\u76ee\u5c0f\u7ed3" })).toBeVisible();

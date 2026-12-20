@@ -5,13 +5,41 @@ import { appById, appName, apps } from "@open-workspace/client-core/apps";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { useLiveEvents } from "@open-workspace/client-core/live";
+import { BookOpen, ClipboardList, ExternalLink, FactCheck, FileAudio } from "@open-workspace/client-core/ui/icons";
 import { PROJECT_EVENTS } from "@open-workspace/core/projects";
 import { CONTEXT_MAX_RESOURCES } from "@open-workspace/core/surface";
 import { meetingPreviewSourceChanges, secretarySourceChanges, type RunSourceSelection } from "@open-workspace/copilot-contracts";
 
-export interface SourceOption { selection: RunSourceSelection; name: string; detail: string; app?: string }
+export interface SourceOption {
+  selection: RunSourceSelection;
+  name: string;
+  detail: string;
+  app?: string;
+  icon?: typeof BookOpen;
+  alias?: string;
+  searchOnly?: boolean;
+}
+
 export const sourceKey = (item: RunSourceSelection) => JSON.stringify(item.kind === "project" ? [item.kind, item.projectId] : item.kind === "workspace" ? [item.kind, item.type] : [item.kind, item.connector, item.connection]);
 export const sourceName = (option: SourceOption) => [option.name, option.detail].filter(Boolean).join(" · ");
+export function matchesSource(option: SourceOption, query: string) {
+  const term = query.trim().toLocaleLowerCase();
+  return [sourceName(option), option.app, option.alias].some(value => value?.toLocaleLowerCase().includes(term));
+}
+
+// App search lists resource types. Both composer shortcuts offer each app once,
+// with projects handled by their own picker.
+const appOrder = new Map(["drive", "calendar", "mail", "chat", "tasks"].map((id, index) => [id, index]));
+export function appSources(options: SourceOption[]) {
+  const byApp = new Map<string, SourceOption>();
+  for (const option of options) {
+    if (!option.app || option.selection.kind !== "workspace" || option.searchOnly) continue;
+    if (!byApp.has(option.app)) byApp.set(option.app, option);
+  }
+  const rank = (source: SourceOption) => appOrder.get(source.app ?? "") ?? appOrder.size;
+  return [...byApp.values()].sort((a, b) => rank(a) - rank(b));
+}
+
 const sourceChanges = ["authorization.access.changed", "knowledge.indexing.changed", "automation.connector.changed", "automation.connection.connected", "automation.connection.disconnected", "automation.connection.changed"];
 
 const sourceEvents = [...meetingPreviewSourceChanges, "minutes.summary.edited", "recording.recording.deleted", "authorization.access.changed", "todos.item.changed", "todos.item.assigned", "todos.item.completed", "todos.item.deleted", "todos.item.dismissed", "todos.list.deleted", ...secretarySourceChanges];
@@ -41,12 +69,23 @@ export function useSourceRefresh(answers?: typeof conversationStore.checkedAnswe
 
 interface Offered { id: string; enabled: boolean; connection?: { id: string; account?: string; state: string }; organization: { id: string; name: string }[] }
 interface ReadOperation { connector: string; connectorName: string; connection: string; authorization?: string; kind: "personal" | "organization"; reads: boolean }
-const workspaceLabels: Record<string, Record<string, string>> = {
-  automation: { externalRef: "copilot.source.externalRecords" },
-  projects: { decision: "copilot.source.decisions", project: "copilot.source.projects", policy: "copilot.source.policies" },
-  minutes: { summary: "copilot.source.minutes" }, chat: { message: "copilot.source.chat" }, drive: { file: "copilot.source.files" },
-  mail: { message: "copilot.source.mail" }, calendar: { event: "copilot.source.calendar" }, contacts: { contact: "copilot.source.contacts" },
-  transcription: { transcript: "copilot.source.transcripts" }, todos: { item: "copilot.source.tasks" },
+// A source with its own symbol is searchable but has no independent app in the launcher.
+interface WorkspaceSource { label: string; icon?: SourceOption["icon"]; alias?: string; searchOnly?: boolean }
+const workspaceSources: Record<string, Record<string, WorkspaceSource>> = {
+  automation: { externalRef: { label: "copilot.source.externalRecords", icon: ExternalLink } },
+  projects: {
+    project: { label: "copilot.source.projects", searchOnly: true },
+    decision: { label: "copilot.source.decisions", icon: FactCheck, searchOnly: true },
+    policy: { label: "copilot.source.policies", icon: BookOpen, alias: "copilot.source.policiesAlias" },
+  },
+  minutes: { summary: { label: "copilot.source.minutes", icon: ClipboardList } },
+  transcription: { transcript: { label: "copilot.source.transcripts", icon: FileAudio } },
+  chat: { message: { label: "copilot.source.chat" } },
+  drive: { file: { label: "copilot.source.files", alias: "copilot.source.driveAlias" } },
+  mail: { message: { label: "copilot.source.mail" } },
+  calendar: { event: { label: "copilot.source.calendar" } },
+  contacts: { contact: { label: "copilot.source.contacts" } },
+  todos: { item: { label: "copilot.source.tasks", alias: "copilot.source.tasksAlias" } },
 };
 
 async function options(t: ReturnType<typeof useT>) {
@@ -59,8 +98,10 @@ async function options(t: ReturnType<typeof useT>) {
   const add = (option: SourceOption) => found.set(sourceKey(option.selection), option);
   if (workspace.status === "fulfilled") for (const { type, module } of workspace.value.sources) {
     const app = appById(module) ?? apps().find(item => item.service === module);
-    const label = workspaceLabels[module]?.[type.slice(module.length + 1)];
-    add({ selection: { kind: "workspace", type }, name: label ? t(label) : app ? appName(app) : type, detail: "", app: app?.id });
+    const source = workspaceSources[module]?.[type.slice(module.length + 1)];
+    const name = source ? t(source.label) : app ? appName(app) : t("copilot.source.unnamed");
+    add({ selection: { kind: "workspace", type }, name, detail: "", searchOnly: source?.searchOnly,
+      app: source?.icon ? undefined : app?.id, icon: source?.icon, alias: source?.alias && t(source.alias) });
   }
   if (operations.status === "fulfilled") {
     const connectors = new Map(outside.status === "fulfilled" ? outside.value.connectors.map(c => [c.id, c] as const) : []);
@@ -77,18 +118,23 @@ async function options(t: ReturnType<typeof useT>) {
     }
   }
   const entries = [...found.values()];
-  const labels = new Set<string>(), repeated = new Set<string>();
-  for (const option of entries) {
+  const labels = new Map<string, string[]>();
+  for (const [key, option] of found) {
     const label = sourceName(option);
-    if (labels.has(label)) repeated.add(label);
-    labels.add(label);
+    const group = labels.get(label);
+    if (group) group.push(key);
+    else labels.set(label, [key]);
   }
-  for (const option of entries) if (repeated.has(sourceName(option))) {
-    const id = option.selection.kind === "connection" ? option.selection.connection : option.selection.kind === "project" ? option.selection.projectId : option.selection.type;
-    option.detail = [option.detail, id].filter(Boolean).join(" · ");
+  for (const group of labels.values()) {
+    if (group.length < 2) continue;
+    // Keep duplicate names distinct across refreshes without showing private connection IDs.
+    group.sort().forEach((key, i) => {
+      const option = found.get(key)!;
+      option.name = t("copilot.source.numbered", { name: option.name, index: i + 1 });
+    });
   }
   const error = [outside, operations, workspace].some(result => result.status === "rejected" && result.reason?.code !== "not_found");
-  return { entries, error, manage: outside.status === "fulfilled" };
+  return { entries, error, manage: outside.status === "fulfilled" && Boolean(appById("connections")?.connectionManager) };
 }
 
 export function useTurnSources(identity: string | undefined, requested: boolean) {

@@ -128,6 +128,54 @@ test("WAT-29: Ada describes a skill, reads the draft, names it and turns it on; 
   await expect(page.getByRole("listbox", { name: "Skills" })).toHaveCount(0);
 });
 
+test("@ lists Tasks and policies while app search retains project records", async ({ page, request }) => {
+  await setLanguage(request, "zh-CN");
+  try {
+    await page.goto("/#/copilot");
+    const card = page.locator(".cp-composer");
+    const field = card.getByRole("textbox");
+    const list = card.getByRole("listbox");
+    const apps = list.getByRole("group", { name: "应用", exact: true });
+    const tasks = apps.getByRole("option", { name: "任务", exact: true });
+    await field.fill("@");
+    await expect(tasks).toBeVisible();
+    await expect(apps.getByRole("option", { name: /项目概览|项目记录|决策记录|组织制度|会议逐字稿|会议纪要|外部记录/ })).toHaveCount(0);
+    const marks = apps.locator(".product-icon use");
+    const logos = await marks.evaluateAll(nodes => nodes.map(node => node.getAttribute("href")));
+    expect(new Set(logos).size).toBe(logos.length);
+    await field.fill("请查看@任务");
+    await expect(tasks).toBeVisible();
+    await field.press("Enter");
+    await expect(field).toHaveValue("请查看");
+    const remove = card.getByRole("button", { name: /移除任务/ });
+    await remove.click();
+    await field.fill("@待办");
+    await tasks.click();
+    await remove.click();
+    const workspace = list.getByRole("group", { name: "工作区来源" });
+    await field.fill("@记录");
+    await expect(workspace.getByRole("option", { name: "外部记录" })).toBeVisible();
+    await expect(workspace.getByRole("option", { name: /项目记录|决策记录/ })).toHaveCount(0);
+    await field.fill("@政策");
+    await workspace.getByRole("option", { name: "组织制度" }).click();
+    await expect(card.locator(".cp-selected-source")).toHaveText("组织制度");
+    await card.getByRole("button", { name: "添加到提问" }).click();
+    await card.getByRole("menuitem", { name: "应用", exact: true }).click();
+    const menu = card.getByRole("menu", { name: "添加到提问" });
+    await expect(menu.getByText("选择搜索来源")).toHaveCount(0);
+    await menu.getByRole("button", { name: "查找来源或账户" }).click();
+    const search = menu.getByRole("searchbox");
+    await search.fill("项目");
+    await expect(menu.getByRole("menuitemcheckbox", { name: "项目记录", exact: true })).toBeVisible();
+    await expect(menu.getByText("决策记录")).toHaveCount(0);
+    await search.fill("政策");
+    await expect(menu.getByRole("menuitemcheckbox", { name: "组织制度" })).toBeChecked();
+    await menu.getByRole("menuitem", { name: "完成" }).click();
+  } finally {
+    await resetPreferences({ request });
+  }
+});
+
 test("the @ list floats above the composer and distinguishes skills from app sources", async ({ page, request, browserName }) => {
   const name = `巡店汇总 ${Date.now()}`;
   const skill = await capability<Skill>(request, "copilot.skill.create", { markdown: `---\nname: ${name}\ndescription: 汇总门店巡检记录。\n---\n\n按区域整理巡检记录。` });
@@ -200,20 +248,18 @@ test("the @ list floats above the composer and distinguishes skills from app sou
     await expect(page.locator(".cp-dock > .cp-context")).toHaveCount(0);
     expect(await notice.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
 
-    // The same + opens the full picker, including sources chosen with @.
+    // Apps reflects sources chosen with @.
     const add = card.getByRole("button", { name: "添加到提问" });
     const menu = card.getByRole("menu", { name: "添加到提问" });
     await expect(card.getByRole("button", { name: "来源", exact: true })).toHaveCount(0);
     await add.click();
     await expect(menu.getByRole("menuitem", { name: "技能" })).toBeDisabled();
     await expect(menu.getByRole("menuitem", { name: "从设备上传" })).toBeDisabled();
-    await menu.getByRole("menuitem", { name: "应用与账号" }).click();
+    await menu.getByRole("menuitem", { name: "应用", exact: true }).click();
     await expect(menu.getByRole("menuitemcheckbox", { name: "日历活动" })).toBeChecked();
-    await menu.getByRole("menuitem", { name: "选择搜索来源" }).click();
-    const picker = page.getByRole("dialog", { name: "来源", exact: true });
-    await expect(picker.getByRole("checkbox", { name: "日历活动" })).toBeChecked();
-    await picker.getByRole("button", { name: "清空选择" }).click();
-    await picker.getByRole("button", { name: "完成" }).click();
+    await menu.getByRole("menuitemcheckbox", { name: "日历活动" }).click();
+    await expect(card.locator(".cp-selected-source")).toHaveCount(0);
+    await menu.getByRole("menuitem", { name: "完成" }).click();
     await expect(field).toBeFocused();
     await expect(field).toHaveValue("下周有哪些重要会议？ ");
     await add.click();

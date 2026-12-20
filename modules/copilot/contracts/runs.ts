@@ -213,7 +213,7 @@ export type MailAction = typeof mailActions[number];
 export const chatActions = ["summarizeChat", "summarizeUnreadChat", "summarizeChatWithDocuments", "draftChatReply"] as const;
 export type ChatAction = typeof chatActions[number];
 
-const pinnedIdentifiers = ["id", "conversation", "thread", "mailbox", "message", "sheetId", "slideId", "path", "decision"];
+const pinnedIdentifiers = ["id", "conversation", "thread", "mailbox", "message", "sheetId", "slideId", "site", "path", "projectId", "decisionId", "decision"];
 
 /** A single resource can contain several messages, threads, sheets or slides. */
 export function samePinnedContent(pinned: ContentRef[] = [], current: ContentRef[] = []) {
@@ -233,7 +233,7 @@ export function pinnedContext(context: ResolvedContext, action?: ChatAction) {
   const view = context.viewState;
   const chatName = context.moduleId === "chat" && view && typeof view === "object" && "conversationName" in view
     ? view.conversationName : undefined;
-  const name = typeof chatName === "string" && chatName.trim() ? chatName : main.name || main.ref.id;
+  const name = typeof chatName === "string" && chatName.trim() ? chatName : main.name ?? "";
   const contentRefs = context.contentRefs.map(({ resource, capability, description, input }) => {
     const ids: Record<string, unknown> = {};
     for (const key of pinnedIdentifiers) {
