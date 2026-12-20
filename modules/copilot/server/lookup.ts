@@ -204,12 +204,42 @@ function calendarDay(date?: string): date is string {
   return !!date && /^\d{4}-\d\d-\d\d$/.test(date) && Number.isFinite(Date.parse(date)) && new Date(date).toISOString().slice(0, 10) === date;
 }
 
+/** Match the full configured name, including spaces. A Latin word may
+ * abut Chinese text but may not be part of a different Latin word. */
+function namedSearches(prompt: string, searches: AgentTool[]) {
+  const normalize = (text: string) => text.normalize("NFKC").toLowerCase().trim().replace(/\s+/gu, " ");
+  const text = normalize(prompt);
+  const word = /[\p{Script=Latin}\p{N}_]/u;
+  const matches = searches.flatMap(tool => {
+    const name = normalize(tool.searchProvider ?? "");
+    if (!name) return [];
+    const found = [];
+    for (let start = text.indexOf(name); start >= 0; start = text.indexOf(name, start + name.length)) {
+      const end = start + name.length;
+      if (word.test(name[0]) && word.test(text[start - 1] ?? "")) continue;
+      if (word.test(name.at(-1)!) && word.test(text[end] ?? "")) continue;
+      found.push({ tool, start, end });
+    }
+    return found;
+  });
+  // An exact longer name takes precedence over its shorter alias.
+  const pinned = new Set<AgentTool>();
+  let until = -1;
+  let previous = -1;
+  for (const match of matches.sort((a, b) => a.start - b.start || b.end - a.end)) {
+    if (match.end < until || match.end === until && match.start !== previous) continue;
+    pinned.add(match.tool);
+    previous = match.start;
+    until = match.end;
+  }
+  return searches.filter(tool => pinned.has(tool));
+}
+
 /** A plan only expands to read tools already admitted for this person. It has no execution port. */
 export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: string, prior?: PriorRead, previous?: string, dateHint?: string, active?: PriorRead) {
   const admitted = new Set(tools.filter(t => t.effect === "none" && t.name === t.capability.replaceAll(".", "_")).map(t => t.name));
   const searches = tools.filter(t => intent.publicSources && t.effect === "none" && t.searchProvider && t.searchOperation?.includes("search"));
-  const names = prompt.toLowerCase().split(/[^\p{L}\p{N}_-]+/u);
-  const pinned = searches.filter(t => names.includes(t.searchProvider!.toLowerCase()));
+  const pinned = namedSearches(prompt, searches);
   const providers = (pinned.length ? pinned : searches).filter(t => !t.searchCoolingDown).map(t => t.name);
   const options = (Object.keys(operations) as Source[]).filter(k => admitted.has(operations[k]));
   const requested = new Set(intent.sources);

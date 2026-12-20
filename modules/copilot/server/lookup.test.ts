@@ -565,4 +565,11 @@ test("a public search can offer an untried provider but cannot switch a named or
   assert.deepEqual(pinned.providers, ["west__search"]);
   assert.equal(pinned.alternative("west__search"), false);
   assert.deepEqual(start("Using South, check the official documentation.").providers, []);
+  const catalog = [...tools, tool("星河", true), tool("ai"), tool("ai 2")];
+  for (const [text, expected] of [
+    ["通过星河查询官方文档。", []],
+    ["Using AI 2, check the official documentation.", ["ai 2__search"]],
+    ["使用North查官方文档。", ["north__search"]],
+    ["Check official sources for railway history.", ["west__search", "north__search", "ai__search", "ai 2__search"]],
+  ] as const) assert.deepEqual(lookupSession(lookupIntent(text), catalog, text).providers, expected);
 });
