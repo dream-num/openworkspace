@@ -46,7 +46,8 @@ function localeOf(context: LocalizationContext) {
 const toDate = (value: InstantValue) => value instanceof Date ? value : new Date(value);
 
 export function formatters(context: LocalizationContext): Formatters {
-  const key = `${context.formatLocale}|${context.calendar}|${context.numberingSystem}|${context.hourCycle}|${context.timeZone}`;
+  const currencyDisplay = context.currencyDisplay ?? "symbol";
+  const key = `${context.formatLocale}|${context.calendar}|${context.numberingSystem}|${context.hourCycle}|${context.timeZone}|${currencyDisplay}`;
   const known = cache.get(key);
   if (known) {
     cache.delete(key);
@@ -58,7 +59,10 @@ export function formatters(context: LocalizationContext): Formatters {
   const numberFormat = (options: Intl.NumberFormatOptions = {}) => {
     const id = JSON.stringify(options);
     let format = numbers.get(id);
-    if (!format) numbers.set(id, format = new Intl.NumberFormat(locale, options));
+    if (!format) {
+      const style = options.style === "currency" ? { currencyDisplay, ...options } : options;
+      numbers.set(id, format = new Intl.NumberFormat(locale, style));
+    }
     return format;
   };
   const plurals = new Map<string, Intl.PluralRules>();

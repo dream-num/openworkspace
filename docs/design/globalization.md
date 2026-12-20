@@ -37,7 +37,11 @@ The four settings and the details under them (calendar, numbering system, hour c
 | Deployment | `WORKSPACE_` variables, read once at start | Defaults, the supported list, the fallback language; hard limits nobody below can widen |
 | Organization | Its administrator, in Admin | Defaults for its members; which languages members may choose; a lock on any field, with a reason |
 | Installation | An administrator, for one module where the module declares it | A module's own default, such as a site's languages |
-| Person | The person, in Settings | Their own value of every field the organization left open; "follow this device's time zone" as a mode they turn on |
+| Department | A permitted administrator | Inherit from the organization through the primary department path, with defaults and locks at each level |
+| Group | A permitted administrator | Apply exceptions in the configured group order within the limits of inherited locks |
+| Person | The person, in Settings | Change unlocked language, regional format and time zone preferences, including whether to follow the device |
+
+Currency display follows the same hierarchy through the group level. Administrators choose a symbol, narrow symbol, currency code or localized name. Each business module retains its own currency defaults, precision and calculation rules.
 
 Admin shows, for every field, the value, whether it is inherited and from where, the lock and its reason, the expected version and whether every process has applied it (GLB-016). Resetting removes a layer's value; it does not write the inherited one.
 

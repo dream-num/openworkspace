@@ -15,6 +15,11 @@ export default {
     label: "后备语言",
     description: "请求的界面语言不可用时使用的后备语言。",
   },
+  "localization.currencyDisplay": {
+    label: "货币显示方式",
+    description: "设置金额原币种的显示方式，不进行汇率换算。",
+    options: { symbol: "货币符号", code: "币种代码", name: "货币名称", narrowSymbol: "简短货币符号" },
+  },
   "localization.followDevice": {
     label: "跟随此设备",
     description: "组织允许时，使用设备时区显示个人内容。",

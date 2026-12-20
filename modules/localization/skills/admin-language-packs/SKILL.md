@@ -20,6 +20,8 @@ Open Workspace {{version}}. Use this when an organization's people should start 
 
 ## Check first
 
+- Read `setting:localization.currencyDisplay` with `capability:admin.setting.list`. Each business module supplies the currency and precision. The policy controls presentation only.
+- Language, regional format, time zone, device mode and currency policies accept `department` and `group` scopes. Supply the matching departmentId or groupId when reading or changing a policy. Ancestor locks take priority over more specific values. The organization determines which languages are available.
 - `capability:admin.setting.list` with scope `organization`: `setting:localization.uiLocale`, `setting:localization.formatLocale`, `setting:localization.timeZone`, `setting:localization.followDevice` and `setting:localization.allowedUiLocales`, each with its value, its lock and its version. With scope `deployment`, which only the deployment's administrators may read: `setting:localization.fallbackUiLocale` and `setting:localization.catalogMode`. An organization's administrator does not see those two; `capability:localization.catalog.list` tells them how the deployment provides packs.
 - `capability:localization.catalog.list`: each interface language, whether the release translates it completely, partly or not yet, how the deployment provides packs, and the organization's current pack of each with its version.
 - `capability:localization.catalog.get` with a `locale`: the pack's texts at its current version, or a `version` asked for, and every published version.

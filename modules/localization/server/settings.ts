@@ -1,7 +1,7 @@
 import type { ConfigValue } from "@open-workspace/core/configuration";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { catalogModes } from "@open-workspace/core/language-packs";
-import { FALLBACK_LANGUAGE, interfaceLanguages, productDefaults } from "@open-workspace/core/localization";
+import { currencyDisplays, FALLBACK_LANGUAGE, interfaceLanguages, productDefaults } from "@open-workspace/core/localization";
 import { localizationSettingKeys as keys } from "@open-workspace/core/localization-settings";
 import { isTimeZone } from "@open-workspace/intl/context";
 import { canonicalize } from "@open-workspace/intl/negotiate";
@@ -25,7 +25,8 @@ export function timeZone(value: ConfigValue) {
   return zone;
 }
 
-const preferences = { version: 1, scopes: ["organization", "user"], effect: "live", retainResetVersion: true } satisfies Partial<ServerConfigDefinition>;
+const policy = { version: 1, scopes: ["organization", "department", "group"], effect: "live", retainResetVersion: true } satisfies Partial<ServerConfigDefinition>;
+const preferences = { ...policy, scopes: [...policy.scopes, "user"] } satisfies Partial<ServerConfigDefinition>;
 const deployment = { version: 1, scopes: [], effect: "restart" } satisfies Partial<ServerConfigDefinition>;
 
 export const settings: ServerConfigDefinition[] = [{
@@ -52,6 +53,11 @@ export const settings: ServerConfigDefinition[] = [{
 }, {
   ...preferences, key: keys.followDevice, type: "boolean", default: false,
   label: "Follow this device", description: "Use the device's time zone for personal display whenever the organization allows it.",
+}, {
+  ...policy, key: keys.currencyDisplay, type: "enum", options: [...currencyDisplays],
+  optionLabels: { symbol: "Symbol", code: "Currency code", name: "Currency name", narrowSymbol: "Narrow symbol" },
+  default: "symbol", env: "WORKSPACE_I18N_CURRENCY_DISPLAY",
+  label: "Currency display", description: "How to show the original currency of an amount. This does not convert amounts.",
 }, {
   ...preferences, key: keys.allowedUiLocales, type: "list", scopes: ["organization"], minimumItems: 1, narrows: true,
   env: "WORKSPACE_I18N_SUPPORTED_UI_LOCALES", default: availableLanguages,

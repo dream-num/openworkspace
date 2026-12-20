@@ -150,6 +150,22 @@ test("a translation may put a noun in either of its forms", async () => {
   assert.deepEqual(await compareCatalogs({ "workspace.blankKind": "Blank {lowerNoun}" }, { "workspace.blankKind": "空白{noun}" }), []);
 });
 
+test("currency display is isolated across readers and preserves the transaction currency and precision", () => {
+  const { context } = deriveContext({ uiLocale: "zh-CN", formatLocale: "en-US", timeZone: "America/New_York" });
+  const code = formatters({ ...context, currencyDisplay: "code" });
+  const symbol = formatters(context);
+  assert.match(formatMoney(code, -1234.567, "KWD"), /KWD\s*1,234\.567/);
+  assert.match(formatMoney(code, 1234, "JPY"), /JPY\s*1,234$/);
+  assert.equal(formatMoney(symbol, 1234, "JPY"), "¥1,234");
+  assert.equal(formatMoney(symbol, 0, "USD"), "$0.00");
+  assert.notEqual(code.messages.key, symbol.messages.key);
+  const names = formatters({ ...context, currencyDisplay: "name" });
+  assert.equal(formatMoney(names, 2, "USD"), "2.00 US dollars");
+  const narrow = formatters({ ...context, currencyDisplay: "narrowSymbol" });
+  assert.equal(formatMoney(narrow, 2, "CAD"), "$2.00");
+  assert.equal(formatMoney(code, 0.000015, "USD", { maximumFractionDigits: 6 }).replace(/\s/g, ""), "USD0.000015");
+});
+
 test("GLB-039: currency and precision stay independent of language and format region", () => {
   const display = formatters(deriveContext({ uiLocale: "zh-CN", formatLocale: "de-DE", timeZone: "Asia/Tokyo" }).context);
   for (const currency of ["USD", "CNY", "JPY", "KWD"]) {
