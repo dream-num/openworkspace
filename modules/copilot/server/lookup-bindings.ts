@@ -1,0 +1,70 @@
+import { incompleteEvidence } from "./search-evidence.ts";
+
+export const operations = {
+  files: "drive_file_search", chat: "chat_message_search", mail: "mail_message_search",
+  calendar: "calendar_event_list", knowledge: "knowledge_search",
+};
+export type Source = keyof typeof operations;
+
+const fields = new Map<string, string>([[operations.mail, "preview"], [operations.chat, "text"]]);
+
+/** Only payload fields from successful internal reads are eligible. No file
+ * names, message metadata, model prose or public search snippets. */
+export function payloads(name: string, rows: unknown[]) {
+  const field = fields.get(name);
+  const values: string[] = [];
+  for (const row of rows) {
+    if (name === "office_doc_read" && typeof row === "string") values.push(row);
+    if (!field || !row || typeof row !== "object" || Array.isArray(row) || incompleteEvidence(row as Record<string, unknown>)) continue;
+    const text = (row as Record<string, unknown>)[field];
+    if (typeof text === "string") values.push(text);
+  }
+  return values;
+}
+
+export function recordDates(text: string, dates: Set<string>) {
+  for (const match of text.matchAll(/(?<!\d)(\d{4})(?:-(\d\d)-(\d\d)(?!\d)|\s*\u5e74\s*(\d{1,2})\s*\u6708\s*(\d{1,2})\s*\u65e5)/gu)) {
+    dates.add([match[1], (match[2] ?? match[4]).padStart(2, "0"), (match[3] ?? match[5]).padStart(2, "0")].join("-"));
+    if (dates.size > 1) break;
+  }
+}
+
+/** The planner selects a pair, never an argument path. Bind only a search
+ * term between two explicitly requested and admitted internal sources. */
+export function joins(requested: Set<Source>, available: Source[]) {
+  const sources = available.filter(s => requested.has(s) && (s === "mail" || s === "chat" || s === "files"));
+  return sources.flatMap(from => sources.filter(s => s !== from).map(to => ({ from, to, id: from + "->" + to })));
+}
+
+export function bindings() {
+  const dates = new Set<string>();
+  const clocks = new Set<string>();
+  const identifiers = new Map<Source, Set<string>>();
+  const bodies: string[] = [];
+  return {
+    bodies,
+    collect(name: string, rows: unknown[]) {
+      const source = name === "office_doc_read" ? "files" : name === operations.mail ? "mail" : "chat";
+      for (const body of payloads(name, rows)) {
+        bodies.push(body);
+        recordDates(body, dates);
+        for (const match of body.matchAll(/(?<![\d:])(?:[01]\d|2[0-3]):[0-5]\d(?![:\d]|\s*(?:am|pm)\b)/giu)) {
+          clocks.add(match[0]);
+          if (clocks.size > 1) break;
+        }
+        const values = identifiers.get(source) ?? new Set<string>();
+        for (const match of body.matchAll(/\b[A-Z][A-Z0-9]{1,11}-\d{2,10}\b/g)) {
+          values.add(match[0]);
+          if (values.size > 1) break;
+        }
+        identifiers.set(source, values);
+      }
+    },
+    day: () => dates.size === 1 ? [...dates][0] : undefined,
+    clock: () => clocks.size === 1 ? [...clocks][0] : undefined,
+    identifier(source: Source) {
+      const values = identifiers.get(source);
+      return values?.size === 1 ? [...values][0] : undefined;
+    },
+  };
+}

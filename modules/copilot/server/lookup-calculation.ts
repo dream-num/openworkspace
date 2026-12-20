@@ -1,0 +1,136 @@
+/** A calculation is local to one completed read plan. The model can name
+ * observations and select an operation, never provide code or its result. */
+type Row = Record<string, unknown>;
+const object = (value: unknown): value is Row => !!value && typeof value === "object" && !Array.isArray(value);
+const exact = (row: Row, keys: string[]) => Object.keys(row).length === keys.length && keys.every(k => Object.hasOwn(row, k));
+
+export function matrix(values: unknown[]) {
+  const [header, ...rows] = values;
+  if (!Array.isArray(header) || !header.length || header.length > 128 || !rows.length || rows.length > 1000 ||
+      !rows.every((row): row is unknown[] => Array.isArray(row) && row.length === header.length)) return;
+  return { header, rows };
+}
+
+type Table = NonNullable<ReturnType<typeof matrix>>;
+export type Filter = { column: number; value: string; exclude: boolean };
+
+function subset(table: Table, filters: Filter[]) {
+  return table.rows.filter(row => filters.every(f => (row[f.column] === f.value) !== f.exclude));
+}
+
+// Decimal quantities share one integer scale. Never round a result to make a claim pass.
+function sum(values: number[]) {
+  if (!values.length || values.some(n => !Number.isFinite(n) || /e/i.test(String(n)))) return;
+  const scale = 10 ** Math.max(...values.map(n => String(n).split(".")[1]?.length ?? 0));
+  if (!Number.isSafeInteger(scale)) return;
+  let total = 0;
+  for (const n of values) {
+    const units = Math.round(n * scale);
+    if (!Number.isSafeInteger(units) || units / scale !== n) return;
+    total += units;
+    if (!Number.isSafeInteger(total)) return;
+  }
+  return total / scale;
+}
+
+export function aggregate(table: Table, filters: Filter[], operation: string, column: number, distinct = -1) {
+  let rows = subset(table, filters);
+  if (distinct >= 0) {
+    const groups = new Map<unknown, unknown[]>();
+    for (const row of rows) {
+      const key = row[distinct];
+      if (!(typeof key === "string" && key.trim()) && !Number.isSafeInteger(key)) return;
+      const previous = groups.get(key);
+      if (previous && operation !== "count" && previous[column] !== row[column]) return;
+      groups.set(key, row);
+    }
+    rows = [...groups.values()];
+  }
+  if (operation === "count") return rows.length;
+  const cells = rows.map(row => row[column]);
+  if (!cells.length || !cells.every((n): n is number => typeof n === "number" && Number.isFinite(n))) return;
+  if (operation === "sum") return sum(cells);
+  if (operation === "min") return Math.min(...cells);
+  if (operation === "max") return Math.max(...cells);
+}
+
+const field = { type: "string", maxLength: 128 };
+const filters = { type: "array", maxItems: 12, items: {
+  type: "object", additionalProperties: false, required: ["field", "value", "exclude"],
+  properties: { field, value: field, exclude: { type: "boolean" } },
+} };
+
+export function tablePlan(table: Table, required: Filter[], key?: number) {
+  const { header, rows } = table;
+  if (!header.every((x): x is string => typeof x === "string" && !!x.trim() && x.length <= 128) ||
+      new Set(header).size !== header.length) return;
+  const column = field;
+  return {
+    schema: {
+      operation: { type: "string", enum: ["count", "sum", "min", "max"] },
+      column: { ...column, description: "Numeric column, empty for row count." },
+      distinct: { ...column, description: "Deduplicate by this field only when requested, otherwise empty." },
+      filters: { ...filters, description: "All requested conditions, AND together. Use exact column names and cell strings." },
+    },
+    evaluate(plan: Row) {
+      if (!exact(plan, ["operation", "column", "distinct", "filters", "answer"]) ||
+          typeof plan.operation !== "string" || typeof plan.column !== "string" || typeof plan.distinct !== "string" ||
+          !Array.isArray(plan.filters) || plan.filters.length > 12) return;
+      const column = header.indexOf(plan.column), distinct = header.indexOf(plan.distinct);
+      if (plan.operation === "count" ? plan.column !== "" : column < 0) return;
+      if (plan.distinct && distinct < 0 || key !== undefined && distinct !== key) return;
+      const predicates: Filter[] = [];
+      for (const f of plan.filters) {
+        if (!object(f) || !exact(f, ["field", "value", "exclude"]) || typeof f.field !== "string" ||
+            typeof f.value !== "string" || !f.value.trim() || f.value.length > 128 || typeof f.exclude !== "boolean") return;
+        const column = header.indexOf(f.field);
+        if (column < 0 || predicates.some(p => p.column === column) ||
+            !rows.some(row => row[column] === f.value) || rows.some(row => typeof row[column] !== "string")) return;
+        predicates.push({ column, value: f.value, exclude: f.exclude });
+      }
+      if (required.some(f => !predicates.some(p => p.column === f.column && p.value === f.value && p.exclude === f.exclude))) return;
+      return aggregate(table, predicates, plan.operation, column, distinct);
+    },
+  };
+}
+
+export type Measurement = { value: number; unit?: string; source: number; offset: number };
+export function scalarPlan(observed: Measurement[]) {
+  if (observed.length < 2 || observed.length > 64) return;
+  const ids = observed.map(({ source, value }, i) => "v" + (i + 1) + "@" + source + "=" + value);
+  const operand = { type: "string", enum: ids };
+  return {
+    schema: {
+      positive: { type: "array", items: operand, minItems: 1, maxItems: 16, description: "Observed terms to add. IDs give occurrence, record and value in reading order." },
+      negative: { type: "array", items: operand, maxItems: 16, description: "Only terms the evidence or question requires subtracting." },
+    },
+    evaluate(plan: Row) {
+      if (!exact(plan, ["positive", "negative", "answer"]) || !Array.isArray(plan.positive) ||
+          !Array.isArray(plan.negative) || !plan.positive.length || plan.positive.length > 16 || plan.negative.length > 16) return;
+      const additions = plan.positive.length;
+      const selected = [...plan.positive, ...plan.negative];
+      if (selected.length < 2 || new Set(selected).size !== selected.length || selected.some(id => !ids.includes(id))) return;
+      const entries = selected.map(id => observed[ids.indexOf(id)]);
+      if (new Set(entries.map(x => x.unit).filter(Boolean)).size > 1) return;
+      return sum(entries.map((x, i) => i < additions ? x.value : -x.value));
+    },
+  };
+}
+
+/** The independent correction sees the reads, never the draft or its proposed
+ * result. For free text, require agreement with the original numerical claim. */
+export function calculationReview(plan: ReturnType<typeof tablePlan> | ReturnType<typeof scalarPlan>, expected?: number[]) {
+  if (!plan) return;
+  const properties = { ...plan.schema, answer: { type: "string",
+    description: "Answer in the user's language. Use [[result]] exactly once for the computed value. No other quantities except quoted inputs." } };
+  return {
+    schema: { type: "object", additionalProperties: false, properties, required: Object.keys(properties) },
+    resolve(data: unknown) {
+      if (!object(data) || typeof data.answer !== "string" || data.answer.length > 4000 ||
+          data.answer.split("[[result]]").length !== 2 || /[\d.+-]\[\[result\]\]|\[\[result\]\][\d%]/.test(data.answer)) return;
+      const result = plan.evaluate(data);
+      if (result === undefined || !Number.isFinite(result) || expected && !expected.includes(result)) return;
+      return { text: data.answer.replace("[[result]]", String(result)).trim(), result };
+    },
+  };
+}

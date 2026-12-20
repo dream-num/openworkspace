@@ -643,3 +643,93 @@ test("a public search can offer an untried provider but cannot switch a named or
     ["Check official sources for railway history.", ["west__search", "north__search", "ai__search", "ai 2__search"]],
   ] as const) assert.deepEqual(lookupSession(lookupIntent(text), catalog, text).providers, expected);
 });
+
+test("a new quantity needs agreement with a bounded calculation over actual observations", () => {
+  for (const prompt of ["What is the updated figure in the document?", "Calculate the figure in the document.", "核对文档里的现有数量。"]) {
+    const lookup = lookupSession(lookupIntent(prompt), [read("office.doc.read")], prompt);
+    lookup.observe("office_doc_read", JSON.stringify("Opening 47 kg. Received 8 kg."));
+    assert.equal(lookup.verify("39 kg"), false);
+    assert.equal(lookup.verify("55 kg"), false);
+    assert.ok(lookup.calculationSchema("55 kg"));
+    const sum = { positive: ["v1@1=47", "v2@1=8"], negative: [], answer: "[[result]] kg" };
+    for (const invalid of [
+      { positive: ["v1@1=47"], negative: ["v2@1=8"] }, { positive: ["v1@1=47", "v1@1=47"] },
+      { negative: ["v3@2=0"] }, { answer: "-[[result]] kg" }, { answer: "[[result]]0" }, { result: 39 },
+    ]) assert.equal(lookup.resolve("", { ...sum, ...invalid }), "");
+    const result = lookup.resolve("", sum);
+    assert.equal(result, "55 kg");
+    assert.equal(lookup.verify(result), true);
+    assert.equal(lookup.verify("55 kg plus 55 kg"), false);
+  }
+});
+
+test("a correction cannot calculate with unobserved claims, metadata or incompatible measures", () => {
+  const prompt = "Compare the email and the report.";
+  const tools = ["drive.file.search", "mail.message.search", "office.doc.read"].map(read);
+  const lookup = lookupSession(lookupIntent(prompt), tools, prompt);
+  lookup.observe("mail_message_search", JSON.stringify({ messages: [{ preview: "Recorded 6 kg", id: 971 }] }));
+  assert.equal(lookup.calculationSchema("17"), undefined);
+  lookup.observe("office_doc_read", JSON.stringify("Quantity 11 km."));
+  assert.ok(lookup.calculationSchema("17"));
+  assert.equal(lookup.resolve("", { answer: "[[result]]", positive: ["v1@1=6", "v2@2=11"], negative: [] }), "");
+  assert.equal(lookup.resolve("", { answer: "[[result]]", positive: ["v1@1=6", "v2@1=971"], negative: [] }), "");
+});
+
+test("aggregate review binds columns, filters, distinct keys and a complete table", () => {
+  const prompt = "Summarize the Silver shipments in the spreadsheet.";
+  const sheet = (values: unknown[]) => {
+    const session = lookupSession(lookupIntent(prompt), [read("office.sheet.read")], prompt);
+    session.observe("office_sheet_read", JSON.stringify({ values }));
+    return session;
+  };
+  const values = [["Tier", "Box", "Mass"], ["Silver", "A", 2.4], ["Silver", "B", 1.2], ["Gold", "C", 13], ["Silver", "B", 1.2]];
+  const session = sheet(values);
+  const plan = { filters: [{ field: "Tier", value: "Silver", exclude: false }], distinct: "Box", column: "Mass",
+    operation: "sum", answer: "Mass [[result]]" };
+  assert.ok(session.calculationSchema("3.6"));
+  for (const invalid of [{ column: "Unknown" }, { column: "Tier" }, { filters: [] }, { operation: "eval" },
+    { distinct: "__proto__" }, { filters: [{ field: "Tier", value: "Gold", exclude: false }] }]) {
+    assert.equal(session.resolve("", { ...plan, ...invalid }), "");
+  }
+  assert.equal(session.resolve("", plan), "Mass 3.6");
+  assert.equal(session.verify("Mass 3.6"), true);
+  const conflicting = sheet([...values, ["Silver", "B", 7]]);
+  assert.ok(conflicting.calculationSchema("3.6"));
+  assert.equal(conflicting.resolve("", plan), "");
+  assert.equal(sheet([...values, ["partial"]]).calculationSchema("3.6"), undefined);
+  assert.equal(sheet([["Tier", "Tier"], ["Silver", "Gold"]]).calculationSchema("3.6"), undefined);
+});
+
+test("a typed reference connects only requested internal reads after the last page", () => {
+  const prompt = "Compare the email reference against the team chat.";
+  const tools = ["mail.message.search", "chat.message.search", "drive.file.search"].map(read);
+  const plan = { query: "Delivery", sources: ["mail", "chat"], reference: "mail->chat" };
+  const start = () => lookupSession(lookupIntent(prompt), tools, prompt);
+  const session = start();
+  assert.deepEqual(session.expand(plan).map(c => c.name), ["mail_message_search"]);
+  session.observe("mail_message_search", JSON.stringify({ read: "read_workspace_context", source: "r", next: 1,
+    items: [JSON.stringify({ preview: "Delivery ref BX-615.", subject: "TX-527" })] }));
+  assert.deepEqual(session.take(), []);
+  session.observePage([JSON.stringify({ preview: "BX-615 shipped" })], "r");
+  assert.deepEqual(session.take(), [{ name: "chat_message_search", input: { query: "BX-615" } }]);
+  assert.deepEqual(session.take(), []);
+  for (const preview of ["No reference", "BX-615 and AB-931", "https://outside.invalid"]) {
+    const missing = start();
+    missing.expand(plan);
+    missing.observe("mail_message_search", JSON.stringify({ messages: [{ preview }] }));
+    assert.deepEqual(missing.take(), []);
+    assert.equal(missing.complete(), false);
+  }
+  for (const reference of ["mail->files", "mail->web", "mail->chat.id", "mail->mail"]) {
+    assert.throws(() => start().expand({ ...plan, reference }));
+  }
+  const denied = lookupSession(lookupIntent(prompt), [tools[0], { ...tools[1], effect: "write" }], prompt);
+  assert.throws(() => denied.expand(plan));
+});
+
+test("API names must occur in the cited content across naming conventions", () => {
+  const url = "https://example.org/spec";
+  const check = (method: string) => supportedClaims("Use " + method + " " + url, "Which API?", ["Use api.get, api.add_entry and api.openItem. " + url], true);
+  for (const method of ["api.get", "api.add_entry", "api.openItem"]) assert.ok(check(method));
+  for (const method of ["api.put", "api.remove_entry", "api.deleteItem", "nested.api.get"]) assert.equal(check(method), false);
+});
