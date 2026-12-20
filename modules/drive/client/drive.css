@@ -39,8 +39,8 @@
 .dr-bar-end { display: flex; align-items: center; gap: 4px; margin-inline-start: auto; padding-inline-start: 12px; }
 
 /* Side column */
-.dr-side { display: flex; flex-direction: column; align-items: flex-start; min-height: 0; padding: 8px 16px 0; }
-.dr-side-list { margin: 16px -16px 0; padding: 0 16px 16px; }
+.dr-side { display: flex; flex-direction: column; align-items: flex-start; min-height: 0; padding: 8px 16px 16px; }
+.dr-side-list { margin: 16px -16px -16px; padding: 0 16px 16px; }
 .dr-new { display: inline-flex; align-items: center; flex: 0 0 auto; gap: 12px; height: var(--ow-control-height-56); padding-block: 0; padding-inline: 16px 20px; border: 0; border-radius: var(--ow-radius-16); background: var(--ow-color-surface); box-shadow: var(--ow-elevation-control); font-weight: var(--ow-font-weight-medium); }
 .dr-new:hover { background: var(--ow-color-raised-surface-hover); box-shadow: var(--ow-elevation-popup); }
 .dr-side nav { display: grid; gap: 16px; width: 224px; }
