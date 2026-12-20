@@ -94,6 +94,9 @@ function calendar(database: PostgresDatabase, reads: string[]) {
     },
     events: async (on, workspace, calendars, from, to) => calendars.length === 0 ? [] : (await on.query<EventRow>(
       "SELECT * FROM calendar_events WHERE workspace_id = $1 AND calendar_id = ANY($2::text[]) AND first_at < $3 AND (last_at IS NULL OR last_at > $4)", [workspace, calendars, to, from])).rows.map(eventRow),
+    projectEventsBy: async (on, workspace, person, from, to) => (await on.query<EventRow>(
+      "SELECT * FROM calendar_events WHERE workspace_id = $1 AND created_by = $2 AND calendar_id LIKE 'project:%' AND first_at < $3 AND (last_at IS NULL OR last_at > $4)",
+      [workspace, person, to, from])).rows.map(eventRow),
     invitations: async (on, workspace, person, from, to) => (await on.query<EventRow>(`SELECT e.* FROM calendar_events e JOIN calendar_event_attendees a ON a.workspace_id = e.workspace_id AND a.event_id = e.id
       WHERE e.workspace_id = $1 AND a.person_id = $2 AND e.first_at < $3 AND (e.last_at IS NULL OR e.last_at > $4)`, [workspace, person, to, from])).rows.map(eventRow),
     async event(on, workspace, id, lock) {
