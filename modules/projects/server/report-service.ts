@@ -14,6 +14,7 @@ import {
 } from "@open-workspace/core/projects";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { formatters } from "@open-workspace/intl/format";
+import { text } from "@open-workspace/intl/text";
 import { moduleMessages, productLocalization } from "@open-workspace/server-core/localization";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { Events } from "@open-workspace/server-core/events";
@@ -434,9 +435,12 @@ export function createGoalReportService(options: GoalReportServiceOptions) {
     }
     function slides() {
       const deck = [{ layout: "title", title: t("projects.progress.cover"), body: [goal.title, ...meta].join("\n") }];
+      // Office accepts 100 slides including the cover. Reserve a partial page per section before grouping.
+      const total = sections.reduce((count, section) => count + section.items.length, 0);
+      const perSlide = Math.max(5, Math.ceil(total / (100 - sections.length)));
       for (const section of sections) {
-        for (let i = 0; i < section.items.length; i += 5) {
-          deck.push({ layout: "title_and_body", title: section.heading, body: section.items.slice(i, i + 5).join("\n") });
+        for (let i = 0; i < section.items.length; i += perSlide) {
+          deck.push({ layout: "title_and_body", title: section.heading, body: section.items.slice(i, i + perSlide).join("\n") });
         }
       }
       return deck;
@@ -897,8 +901,13 @@ footer { max-width: 980px; margin: 0 auto 36px; padding: 0 32px; color: var(--ow
         : [];
     const companionIds = companions.map((c) => c.id);
 
-    const reportTitle = input.title?.trim() || review?.(isReview ? "projects.review.title" : "projects.progress.title", { title: goal.title })
-      || `${goal.title} — ${formatLabelOf(input.format)}`;
+    const defaultTitle = (title: string) => review
+      ? review(isReview ? "projects.review.title" : "projects.progress.title", { title })
+      : `${title} — ${formatLabelOf(input.format)}`;
+    // Projects allow 240 characters. Keep the localized report type within the destination's 200-character limit.
+    const room = 200 - defaultTitle("").length;
+    const shortTitle = goal.title.length > room ? goal.title.slice(0, text.before(goal.title, room)).trimEnd() + "…" : goal.title;
+    const reportTitle = input.title?.trim() || defaultTitle(shortTitle);
     const audience = input.audience?.trim() || undefined;
     const prompt = input.prompt?.trim() || undefined;
     const createdAtMs = now();

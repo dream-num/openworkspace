@@ -605,7 +605,6 @@ export default {
   "projects.panel.flowCopyNotice": "工作流副本默认关闭。启用前，请在 Studio 中核对每个步骤、接收人和关联资源。",
   "projects.panel.copyFlow": "复制为未启用的草稿",
   "projects.panel.flowName": "{project} · {flow}",
-  "projects.panel.reportTitle": "{title} · 项目复盘",
   "projects.panel.reportPrompt": "为负责人起草项目复盘。梳理目标、实际成果、审批结果和遗留问题，为每项成果标明依据。将缺失信息标为待确认，列出下次可复用的做法。",
   "projects.panel.archiveNote": "归档说明 · {note}",
   "projects.panel.notes": "复盘补充说明",

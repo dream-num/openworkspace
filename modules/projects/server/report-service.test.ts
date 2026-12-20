@@ -317,4 +317,34 @@ test("GoalReportService generates SmartDoc, Slides, and Briefing Site with compa
   }), { code: "precondition_failed" });
   assert.equal(executedCalls.length, count);
   assert.equal(publishedEvents.filter((e) => e.type === "projects.project.report.generated").length, 13);
+
+  const largeProject = createGoalReportService({
+    goalsRepository, advisorService, watchService, capabilities: () => registry, events,
+    goalsService: {
+      ...goalsService,
+      async getGoal() {
+        return {
+          ...launch, title: "📊".repeat(120),
+          bindings: Array.from({ length: 500 }, (_, i) => ({
+            ...launch.bindings[0], id: String(i), title: `Task ${i}`, bindingRole: "supporting" as const,
+            resource: { workspace: ada.workspace, type: "todos.item", id: String(i) },
+            taskSchedule: { state: "open" as const, overdue: false },
+          })),
+        };
+      },
+    },
+  });
+  for (const format of ["doc", "site", "slide"] as const) {
+    const report = await largeProject.generateReport({ ...ada, localization: { ...productLocalization, uiLocale: "en-US" } }, {
+      projectId: launch.id, format, purpose: format === "doc" ? "retrospective" : "progress",
+    });
+    const artifact = executedCalls.at(-1)!.input;
+    assert.equal(report.title, artifact.name);
+    assert.ok(report.title.length <= 200);
+    assert.match(report.title, format === "doc" ? /^(?:📊)+… · Project review$/ : /^(?:📊)+… · Progress report$/);
+    if (format === "slide") {
+      assert.ok(Array.isArray(artifact.slides) && artifact.slides.length <= 100);
+      assert.equal(JSON.stringify(artifact.slides).match(/\[E\d+\]/g)?.length, 500);
+    }
+  }
 });

@@ -297,7 +297,7 @@ function Review({ goal, canEdit, pending, perform, reload, reviewNotes: notes, s
     setCreated(undefined);
     perform(async () => {
       const report = await projectApi.generateReport({
-        projectId: goal.id, format: "doc", title: t("projects.panel.reportTitle", { title: goal.title }),
+        projectId: goal.id, format: "doc",
         purpose: "retrospective", useModel: configured, reviewNotes: notes.trim(),
         ...(configured && { prompt: t("projects.panel.reportPrompt") }),
       });

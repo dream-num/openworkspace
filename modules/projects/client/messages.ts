@@ -605,7 +605,6 @@ export default {
   "projects.panel.flowCopyNotice": "Copies start disabled. Review every step, recipient and resource in Studio before enabling a copy.",
   "projects.panel.copyFlow": "Copy as disabled draft",
   "projects.panel.flowName": "{project} · {flow}",
-  "projects.panel.reportTitle": "{title} · Project review",
   "projects.panel.reportPrompt": "Prepare a project review for the owner. Summarize objectives, actual outcomes, approvals and unresolved issues. Cite evidence for each outcome. Mark gaps for confirmation and suggest what to reuse next time.",
   "projects.panel.archiveNote": "Archive note · {note}",
   "projects.panel.notes": "Points to include in the review",
