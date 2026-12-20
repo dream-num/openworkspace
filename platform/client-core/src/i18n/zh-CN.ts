@@ -3,6 +3,16 @@
 import actions from "./actions/messages.zh-CN.ts";
 
 export default {
+  "workspace.prose.format": "文本格式",
+  "workspace.prose.heading": "标题",
+  "workspace.prose.bold": "加粗",
+  "workspace.prose.italic": "斜体",
+  "workspace.prose.underline": "下划线",
+  "workspace.prose.bullets": "项目符号列表",
+  "workspace.prose.numbers": "编号列表",
+  "workspace.prose.clear": "清除格式",
+  "workspace.prose.expand": "展开编辑器",
+  "workspace.prose.collapse": "返回表单",
   ...actions,
   "workspace.emoji": "表情符号",
   "workspace.capability.admin.setting.member": "查看成员的生效设置",

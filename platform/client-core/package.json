@@ -79,6 +79,7 @@
     "./text": "./src/text.ts",
     "./theme": "./src/theme.ts",
     "./emoji": "./src/emoji.ts",
+    "./ui/FormattedText": "./src/ui/FormattedText.tsx",
     "./ui/Badge": "./src/ui/Badge.tsx",
     "./ui/Banner": "./src/ui/Banner.tsx",
     "./ui/Button": "./src/ui/Button.tsx",

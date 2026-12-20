@@ -3,6 +3,16 @@
 import actions from "./actions/messages.ts";
 
 export default {
+  "workspace.prose.format": "Formatting",
+  "workspace.prose.heading": "Heading",
+  "workspace.prose.bold": "Bold",
+  "workspace.prose.italic": "Italic",
+  "workspace.prose.underline": "Underline",
+  "workspace.prose.bullets": "Bulleted list",
+  "workspace.prose.numbers": "Numbered list",
+  "workspace.prose.clear": "Clear formatting",
+  "workspace.prose.expand": "Expand editor",
+  "workspace.prose.collapse": "Return to form",
   ...actions,
   "workspace.emoji": "Emoji",
   "workspace.capability.admin.setting.member": "Review a member’s effective settings",

@@ -1,0 +1,28 @@
+.ow-prose {
+  min-width: 0; font-size: var(--ow-font-size-15, 15px); line-height: 1.65; white-space: pre-wrap;
+  color: var(--ow-color-on-surface); overflow-wrap: anywhere; text-align: start; font-weight: 400;
+}
+.ow-prose :is(ul,ol) { margin-block: 6px; padding-inline-start: 24px; }
+.ow-prose.ow-prose h2 { font-size: 1.24em; line-height: 1.4; margin-block: .6em .25em; font-weight: 500; }
+.ow-prose.ow-prose h2:first-child { margin-block-start: 0; }
+.ow-prose-editor { min-width: 0; border-radius: 12px; border: 1px solid var(--ow-color-outline); overflow: hidden; }
+.ow-prose-editor:focus-within { border-color: var(--ow-color-primary); box-shadow: 0 0 0 1px var(--ow-color-primary); }
+.ow-prose-tools { display: flex; align-items: center; flex-wrap: wrap; background: var(--ow-color-surface-container-low); padding: 4px; }
+.ow-prose-editor .ow-prose-tools button {
+  display: grid; place-items: center; color: var(--ow-color-on-surface-variant); cursor: pointer;
+  min-width: 0; width: 36px; height: 36px; border: 0; padding: 0; background: transparent; border-radius: 50%;
+}
+.ow-prose-tools button:last-child { margin-inline-start: auto; }
+.ow-prose-editor .ow-prose-tools button:hover { background: var(--ow-color-state-hover); }
+.ow-prose-editor .ow-prose-tools button[aria-pressed=true] { background: var(--ow-color-primary-container); color: var(--ow-color-on-primary-container); }
+.ow-prose-editor .ow-prose { min-height: 148px; max-height: 48dvh; padding: 14px 16px; outline: none; overflow: auto; cursor: text; }
+.ow-prose-editor .ow-prose:empty::before { content: attr(data-placeholder); color: var(--ow-color-on-surface-variant); pointer-events: none; }
+.ow-prose-dialog.ow-prose-dialog { width: min(960px, 96vw); height: 92dvh; max-width: none; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+.ow-prose-dialog > h2 { font-size: 20px; margin: 0; }
+.ow-prose-dialog .ow-prose-editor { flex: 1; display: flex; flex-direction: column; }
+.ow-prose-dialog .ow-prose { flex: 1; max-height: none; padding: 24px clamp(16px, 7vw, 72px); font-size: 16px; }
+@media (max-width: 600px) {
+  .ow-prose-dialog.ow-prose-dialog { width: 100vw; height: 100dvh; max-height: none; padding: 14px; border-radius: 0; }
+  .ow-prose-editor .ow-prose-tools button { flex: 1; max-width: 44px; height: 40px; }
+  .ow-prose-editor .ow-prose { font-size: 16px; }
+}
