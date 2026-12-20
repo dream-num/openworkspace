@@ -1503,7 +1503,8 @@ export function eventCapabilities(options: {
     }), ...capability<{ people?: string[]; calendars?: string[]; excludeEventId?: string; from: Instant; to: Instant; timeZone?: TimeZoneId }>(ops.freeBusy, async (input, context) => {
       const { from, to } = range(input);
       const viewerZone = zoneOf(input.timeZone, context);
-      if (input.excludeEventId) await writable(context, input.excludeEventId, {});
+      // A guest allowed to invite others cannot move an event or infer its private roster.
+      if (input.excludeEventId) await writable(context, input.excludeEventId);
       const targets = [...new Set([...(input.people ?? []).map(primaryId), ...input.calendars ?? []])];
       if (!targets.length) invalid("Name the people or the calendars to ask about.");
       const wlOn = await options.workingLocationEnabled?.(context.workspace) ?? true;

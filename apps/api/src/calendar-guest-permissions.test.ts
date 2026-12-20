@@ -20,6 +20,9 @@ test("event guest options allow only the selected changes and protect a hidden r
   assert.deepEqual((await get(guest)).attendees.map(({ id }: { id: string }) => id), ["grace"]);
   const search = { from: "2036-05-10T00:00:00Z", to: "2036-05-11T00:00:00Z", timeZone: "UTC", search: { person: "bob" } };
   assert.deepEqual((await call("event.list", search, guest)).occurrences, []);
+  const reschedule = { people: ["bob"], from: search.from, to: search.to, excludeEventId: event };
+  assert.equal((await app.capability("calendar.freebusy.query", reschedule, guest)).status, 403);
+  assert.deepEqual((await call("freebusy.query", reschedule, owner)).calendars[0].busy, []);
   const collaborators = async () => (await call("insights.get", { from: search.from, to: search.to, timeZone: "UTC" }, guest))
     .topCollaborators.map(({ id }: { id: string }) => id);
   const find = async (person: string, who: Headers) => {

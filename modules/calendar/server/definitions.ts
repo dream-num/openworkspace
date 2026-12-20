@@ -503,7 +503,7 @@ export const eventOperations = {
     input: {
       type: "object", additionalProperties: false, required: ["from", "to"],
       properties: {
-        excludeEventId: { ...eventId, description: "Ignore the event being edited. Requires permission to edit it." },
+        excludeEventId: { ...eventId, description: "Ignore the event being rescheduled. Requires write access to its calendar." },
         people: { type: "array", maxItems: 50, items: personId, description: "Members, for their own calendars and invitations." },
         calendars: { type: "array", maxItems: 50, items: calendarId }, ...range,
         timeZone: { ...timeZoneSchema, description: "Whose days all-day events are placed in. Left out: the caller's own." },
