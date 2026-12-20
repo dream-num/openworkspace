@@ -47,6 +47,10 @@ Events, carrying ids and field names, never titles or dates: `todos.item.created
 
 The setting `todos.reminderMinutes` (organization and person, 30 by default as Google Calendar's default notification) says how long before a due time its owner is reminded.
 
+### Confirming an offered work block
+
+For a first block offered in the private agent conversation (WA2, CAL-023, CAL-024), `todos.item.schedule` accepts `onlyIfFree` with `expectedVersion`. Tasks checks the caller still owns an open, unscheduled task. It asks Calendar for a working opening immediately before the write, then rechecks the task revision and overlapping task blocks inside the Tasks transaction. The Calendar query runs outside that transaction because Calendar reads the Tasks busy source. A separate calendar event can still race a simultaneous task commit. Calendar marks a block busy for other people according to its existing busy flag. Personal task planning also protects blocks the owner chose to show as free. Manual scheduling keeps its existing behavior.
+
 ## Data
 
 `todo_lists`, `todos` and `todo_people` (migrations 181 and 445, `platform/database/src/schema/todos.ts`). A to-do's row has in columns what it is found by (list, owner, parent, state, starred, the instants its planned block runs between) and the rest as JSON text; `todo_people` holds its related members and its assignee, so "Shared with me" and a person's pending are found by index.

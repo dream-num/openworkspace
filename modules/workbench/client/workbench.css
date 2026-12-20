@@ -293,9 +293,6 @@
   .wb-secretary button[type="button"] { display: none; }
 }
 @media (max-width: 520px) {
-  .wb-page:has(.ow-goal-indicator) .ph-logo > span:last-child { display: none; }
-  .wb-page .ow-goal-indicator .popover-trigger > span { width: clamp(40px, calc(100vw - 267px), 165px); box-sizing: border-box; }
-  .wb-page .ow-goal-indicator .popover-trigger > span > span + span { display: none; }
   .wb-main > .wb-heading { gap: 6px; }
   .wb-heading h1 { font-size: 20px; }
   .wb-main .wb-refresh { margin-inline-start: auto; }

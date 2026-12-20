@@ -366,7 +366,7 @@ export function createProjectCapabilities(options: {
       output: projectRecordSchema,
     }, (input, context) => goalsService.createGoal(context, input)),
 
-    define<{ projectId: string; scheduleZone?: string }>({
+    define<{ projectId: string; scheduleZone?: string; taskBindingsOnly?: boolean }>({
       ...base,
       id: PROJECT_CAPABILITIES.goalGet,
       kind: "query",
@@ -380,11 +380,13 @@ export function createProjectCapabilities(options: {
         type: "object",
         additionalProperties: false,
         required: ["projectId"],
-        properties: { projectId: idProp, scheduleZone: { type: "string", minLength: 1, maxLength: 128,
+        properties: { projectId: idProp, taskBindingsOnly: { type: "boolean",
+          description: "Limit bindings and plan references to readable tasks. Skip linked files, messages and events during progress checks." },
+          scheduleZone: { type: "string", minLength: 1, maxLength: 128,
           description: "Include readable task and event schedules in this IANA time zone, and group conversation participants without message previews." } },
       },
       output: projectRecordSchema,
-    }, ({ projectId, scheduleZone }, context) => goalsService.getGoal(context, projectId, scheduleZone)),
+    }, ({ projectId, scheduleZone, taskBindingsOnly }, context) => goalsService.getGoal(context, projectId, scheduleZone, taskBindingsOnly)),
 
     define<{ projectId: string; summarize?: boolean }>({
       ...base, id: PROJECT_CAPABILITIES.digest, kind: "query", effect: "none", idempotent: true,

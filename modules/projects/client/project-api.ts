@@ -29,8 +29,8 @@ export interface TeamMemberSummary {
 }
 
 export const projectApi = {
-  identityMe(): Promise<ProjectIdentitySnapshot> {
-    return callCapability<ProjectIdentitySnapshot>(PROJECT_CAPABILITIES.identityMe, {});
+  identityMe(bindingTargets?: { type: string; id: string }[]): Promise<ProjectIdentitySnapshot> {
+    return callCapability<ProjectIdentitySnapshot>(PROJECT_CAPABILITIES.identityMe, { bindingTargets });
   },
 
   listCards(filter: { state: ProjectState; scope: ProjectListScope; limit: number }) {

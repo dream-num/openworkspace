@@ -189,7 +189,9 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
   const [calendars, setCalendars] = useState<CalendarView[]>([]);
   const scope = inline?.scope ?? searchParams.get("projectCalendar") ?? "";
   const projectCalendar = scheduleProjectId(scope) ? calendars.find(entry => entry.id === scope) : undefined;
-  const target = inline?.writable !== false && projectCalendar?.access === "write" ? projectCalendar.id : undefined;
+  // A standalone reminder has no project. Never fall back to the personal calendar for a missing project.
+  const destination = request?.kind === "create" && !scope ? calendars.find(entry => entry.primary && entry.owner.id === me) : projectCalendar;
+  const target = inline?.writable !== false && (destination?.access === "write" || destination?.access === "manage") ? destination.id : undefined;
   const [calendarsReady, setCalendarsReady] = useState(false);
   const [unchecked, setUnchecked] = useState<Set<string>>(() => new Set(JSON.parse(localStorage.getItem(hiddenKey(me)) ?? "[]") as string[]));
   const [occurrences, setOccurrences] = useState<Occurrence[]>([]);
@@ -757,7 +759,7 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
     }
   }, [request, calendarsReady, target, zone, today, place.date, occurrencesWindow, windowKey, shown, t]);
 
-  const destinations = inline ? calendars.filter(entry => entry.id === scope) : calendars;
+  const destinations = inline ? calendars.filter(entry => entry.id === (target ?? scope)) : calendars;
   const dialogs = taskView ? <TodoMentionNotice onChanged={loadTodos}/> : <>
         {snack && <div className="cal-snackbar" role="status">{snack}<button type="button" className="cal-round tiny" aria-label={t("calendar.close")} onClick={() => setSnack(undefined)}><X size={16}/></button></div>}
         {dialog?.kind === "quickNew" && <QuickCreatePopover services={eventServices} people={inline?.people}
@@ -836,7 +838,7 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
         )}
       </div>;
   if (inline) {
-    const issue = problem || anchorProblem || (calendarsReady && (!projectCalendar || request?.kind === "create" && !target)
+    const issue = problem || anchorProblem || (calendarsReady && (!destination || request?.kind === "create" && !target)
       ? t("calendar.anchor.unavailable") : "");
     if (issue) return <div className="cal-problem" role="alert">{issue}
       {request && <button type="button" className="cal-text-button" onClick={inline.onClose}>{t("calendar.close")}</button>}

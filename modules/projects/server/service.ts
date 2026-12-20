@@ -1445,7 +1445,12 @@ export function createProjectRecordsService(options: ProjectRecordsServiceOption
     }
 
     const record = await hydrateDecision(context, stored);
-    await notifyWaitingDeciders(context, stored, record.options);
+    // Office draft owners already have the pending-change card with its comparison and mandatory review gate.
+    // Keep the linked project decision, without asking the same owner to approve a second time.
+    const mirroredDraft = context.actor.kind === "system" && input.source?.module === "copilot"
+      && input.fields?.sourceKind === "pending_change" && typeof input.fields.worktreeId === "string"
+      && stored.deciderIds.every(id => id === input.ownerId);
+    if (!mirroredDraft) await notifyWaitingDeciders(context, stored, record.options);
     return record;
   }
 

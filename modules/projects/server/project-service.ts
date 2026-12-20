@@ -733,13 +733,15 @@ export function createProjectsService(options: ProjectsServiceOptions) {
     };
   }
 
-  async function visibleBindings(context: ExecutionContext, projectId: string, bookings?: Set<string>, scheduleZone?: string, discussionsOnly = false) {
+  async function visibleBindings(context: ExecutionContext, projectId: string, bookings?: Set<string>, scheduleZone?: string, selection?: "discussions" | "tasks") {
     const result: (StoredGoalBinding & ScheduleFields & { communication?: PinnedAnchor })[] = [];
     // Keep source reads bounded. Preserve binding order for citations and reuse the
     // authorized file/task names so the graph does not request each one a second time.
     const readable = new Map<string, Promise<(ScheduleFields & { name?: string }) | undefined>>();
     const all = await goalsRepository.listBindings(context.workspace, projectId);
-    const bindings = discussionsOnly ? all.filter(b => b.resourceType === COMMUNICATION || b.resourceType === "chat.conversation") : all;
+    let bindings = all;
+    if (selection === "discussions") bindings = all.filter(b => b.resourceType === COMMUNICATION || b.resourceType === "chat.conversation");
+    if (selection === "tasks") bindings = all.filter(b => b.resourceType === "todos.item");
     const batches = new Map<string, Map<string, ScheduleFields & { name?: string }>>();
     for (const type of ["todos.item", "chat.conversation", "calendar.event", "drive.file"] as const) {
       const ids = bindings.filter(b => b.resourceType === type).map(b => b.resourceId);
@@ -811,7 +813,7 @@ export function createProjectsService(options: ProjectsServiceOptions) {
 
   async function readableBindings(context: ExecutionContext, projectId: string, discussionsOnly = false) {
     await requireGoalAccess(context, projectId, "read");
-    return visibleBindings(context, projectId, undefined, undefined, discussionsOnly);
+    return visibleBindings(context, projectId, undefined, undefined, discussionsOnly ? "discussions" : undefined);
   }
 
   async function withPreserved<T>(
@@ -851,11 +853,12 @@ export function createProjectsService(options: ProjectsServiceOptions) {
     goal: StoredProject,
     preloadedParticipants?: StoredGoalParticipant[],
     scheduleZone?: string,
+    taskBindingsOnly = false,
   ): Promise<ProjectRecord> {
     const workspaceId = context.workspace;
     const [participants, bindings, decisionIds, openFindings, activeWatches, reports, savedIds] = await Promise.all([
       preloadedParticipants ? Promise.resolve(preloadedParticipants) : goalsRepository.listParticipants(workspaceId, goal.id),
-      visibleBindings(context, goal.id, undefined, scheduleZone),
+      visibleBindings(context, goal.id, undefined, scheduleZone, taskBindingsOnly ? "tasks" : undefined),
       goalsRepository.listLinkedDecisionIds(workspaceId, goal.id),
       visibleFindings(context, goal.id, "open"),
       goalsRepository.listWatches(workspaceId, { projectId: goal.id, status: "watching" }),
@@ -1057,9 +1060,9 @@ export function createProjectsService(options: ProjectsServiceOptions) {
     return hydrateGoal(context, stored, participants);
   }
 
-  async function getGoal(context: ExecutionContext, projectId: string, scheduleZone?: string): Promise<ProjectRecord> {
+  async function getGoal(context: ExecutionContext, projectId: string, scheduleZone?: string, taskBindingsOnly = false): Promise<ProjectRecord> {
     const { goal, participants } = await requireGoalAccess(context, projectId, "read");
-    return hydrateGoal(context, goal, participants, scheduleZone);
+    return hydrateGoal(context, goal, participants, scheduleZone, taskBindingsOnly);
   }
 
   async function suggestionPage(
@@ -1120,6 +1123,8 @@ export function createProjectsService(options: ProjectsServiceOptions) {
     if (input.state && !PROJECT_STATES.includes(input.state)) {
       throw new WorkspaceError("invalid_input", `Unsupported goal state: ${String(input.state)}`);
     }
+    // Personal suggestions require ownership or direct participation. No team tree or shared catalog is needed.
+    if (input.suggest && input.scope === "mine" && !input.relatedTo) return suggestionPage(context, input, new Set(), new Set());
     const related = input.relatedTo ? await requireGoalAccess(context, input.relatedTo, "read") : undefined;
     const resources = new Set<string>();
     const basis = related ? await visibleBindings(context, related.goal.id, resources) : [];

@@ -173,6 +173,7 @@ export const todos: ServerModule = {
     }) : undefined;
     services.provide(PERSONAL_TASK_RULES, rules?.worker ?? { enabled: async () => false, run: async () => {}, owner: async () => undefined });
     const service = todoService({
+      busy: services.find(BUSY_TIME),
       projects: () => services.find(PROJECT_IDENTITY_PORT)?.schedules,
       repository: services.get(TODO_REPOSITORY), events: services.get(EVENTS), time, agentWork, checkMinutes,
       async canReadMessage(context, conversation, message, thread) {

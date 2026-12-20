@@ -332,6 +332,7 @@ export const todoOperations = {
       type: "object", additionalProperties: false, required: ["item", "start", "end"],
       properties: {
         item: itemId, expectedVersion,
+        onlyIfFree: { type: "boolean", description: "Accept a suggested first block only while this is your open, unplanned task and the time is still free within working hours. Requires expectedVersion." },
         start: { ...localDateTimeSchema, description: "Where the block starts, such as 2026-11-26T14:00." },
         end: { ...localDateTimeSchema, description: "Where it ends, after its start." },
         timeZone: { ...timeZoneSchema, description: "The zone of start and end. Left out: the caller's own." },

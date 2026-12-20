@@ -293,7 +293,7 @@ select.ad-input { min-height: var(--ow-control-height-default); height: auto; pa
   .ph-bar-start { gap: 4px; }
   .ph-bar .ph-bar-end { grid-column: 3; gap: 4px; padding: 0; }
   /* Leave the menu and search reachable when a project is active. */
-  .ph-bar .ph-logo > span:last-child, .ph-bar .ow-goal-indicator { display: none; }
+  .ph-bar .ph-logo > span:last-child { display: none; }
   .ph-bar .ph-search { grid-area: 1 / 2; position: relative; width: 42px; height: var(--ow-control-height-46); }
   .ph-search button { margin: 0; }
   .ph-search:not(:focus-within) input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
