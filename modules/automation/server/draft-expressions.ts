@@ -7,6 +7,7 @@ export const expressionInstructions = [
   'Bind dynamic values to real fields. For input named city use {"$path":"input.city"}. For event field code use {"$path":"event.code"}. For the result of a step named inspect use {"$path":"inspect"} or {"$path":"inspect.title"} for its title. Use {"$path":"item.field"} within a loop. Replace these identifiers with actual declared names.',
   'For a structured result going into a string use {"$path":"inspect","as":"text"}. Compose labels and fields as {"$text":["Label: ",{"$path":"inspect.title"}]}. Never place a reference inside quotation marks as plain text.',
   'Use {"left":{"$path":"inspect.title"},"op":"eq","right":"literal"} for checkIf.when. Operators: eq, ne, gt, gte, lt, lte, contains, notEmpty (omit right). For forEach.in use a reference to an array. Keep dynamic inputs distinct from static AI instructions.',
+  'Use {"all":[comparison, comparison]} for AND or {"any":[comparison, comparison]} for OR. Groups can contain groups. For A AND (B OR C), use {"all":[A,{"any":[B,C]}]}. Use a nested checkIf inside a path only when the outcomes have different steps. Keep literal types. Never replace a missing condition with true.',
 ].join("\n");
 
 type Fields = Record<string, unknown>;
@@ -105,7 +106,7 @@ export function compileReferences(plan: unknown, maxDepth: number, events: Reado
       if (as === "text") return "${ " + writePath(ref) + " | tostring }";
       if (as === undefined) return valueOf([ref]);
     }
-    function condition(spec: Fields) {
+    function comparison(spec: Fields) {
       if (Object.keys(spec).some(key => !["left", "op", "right"].includes(key))) return;
       const ref = path(spec.left);
       if (!ref || typeof spec.op !== "string") return;
@@ -116,6 +117,23 @@ export function compileReferences(plan: unknown, maxDepth: number, events: Reado
       if (right === undefined) return;
       if (spec.op === "contains") return left + " | contains(" + right + ")";
       if (Object.hasOwn(operators, spec.op)) return [left, operators[spec.op as keyof typeof operators], right].join(" ");
+    }
+    function condition(spec: Fields, level = 1): string | undefined {
+      const mode = Object.hasOwn(spec, "all") ? "all" : Object.hasOwn(spec, "any") ? "any" : undefined;
+      if (!mode) return comparison(spec);
+      if (level > maxDepth) return;
+      const rows = spec[mode];
+      if (Object.keys(spec).length !== 1 || !Array.isArray(rows) || !rows.length) return;
+      const parts: string[] = [];
+      for (const row of rows) {
+        if (!object(row)) return;
+        const term = condition(row, level + 1);
+        if (!term) return;
+        // Pipes bind more loosely than boolean operators. Keep each pipe local to its comparison.
+        const grouped = Object.hasOwn(row, "all") || Object.hasOwn(row, "any");
+        parts.push(grouped || row.op === "contains" || row.op === "notEmpty" ? `(${term})` : term);
+      }
+      return parts.join(mode === "all" ? " and " : " or ");
     }
     for (const step of steps) {
       if (!object(step)) continue;
@@ -136,7 +154,7 @@ export function compileReferences(plan: unknown, maxDepth: number, events: Reado
       } else if (step.kind === "checkIf") {
         if (object(step.when)) {
           const expression = condition(step.when);
-          if (!expression) problems.push("Use a supported comparison of a visible field and a literal or field.");
+          if (!expression) problems.push("Use a supported comparison of a visible field and a literal or field. For several comparisons, supply a non-empty all or any list.");
           else step.when = expression;
         }
         for (const branch of [step.yes, step.otherwise]) if (object(branch)) visit(branch.steps, visible, loop, depth + 1);

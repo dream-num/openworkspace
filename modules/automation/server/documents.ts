@@ -40,7 +40,7 @@ import type { Tables } from "./tables.ts";
 import type { Judgments } from "./judgment.ts";
 import { agentStarterOf, AGENT_STEP, startsOnAgent } from "@open-workspace/automation-contracts/judgment";
 import { isAiStep } from "@open-workspace/automation-contracts/ai";
-import { verifyFlow, type Limits, type VerifyOptions } from "./verify.ts";
+import { branchConditions, verifyFlow, type Limits, type VerifyOptions } from "./verify.ts";
 
 /*
  * Flows kept as files (F1; FLW-001 to FLW-042). A flow is a Drive file of kind `flow` whose content is its Open
@@ -622,6 +622,11 @@ export function documentCapabilities(options: DocumentOptions) {
     if (input.mode === "test") {
       const malformed = workflowSchemaError(definition);
       if (malformed) throw new WorkspaceError("invalid_input", `This draft does not match Open Workflow ${flowDslVersion}: ${malformed.pointer} ${malformed.message}.`);
+      for (const node of walk(readFlow(definition))) {
+        for (const { issue } of branchConditions(node)) {
+          if (issue) throw new WorkspaceError("invalid_input", `${issue.pointer}: ${issue.message} ${issue.fix}`);
+        }
+      }
     }
     let workflowInput: unknown = input.input;
     if (!definition.schedule) {
@@ -784,7 +789,7 @@ export function flowCapabilities(flows: DocumentFlows, options: Pick<DocumentOpt
     capability<{ id: string; revision: number }>({
       ...query, id: ops.verify.id, input: ops.verify.input, output: ops.verify.output,
       acts: [{ act: "read", resource: "automation.flow", target: "id" }],
-      description: "Runs the checks before turning a flow on, for one revision, as the caller: every step exists, is offered to flows and can run here; every input is filled and of the right type; every variable is there on every path; the caller may do each step now; loops and steps stay within limits. Each finding names its step and how to fix it.",
+      description: "Checks a saved revision as the caller before testing or enabling it. Validates steps, input types, variables on each path, permissions and limits. A switch takes the first matching case. Give every case a when expression except the last fallback. Fix errors at the reported pointers with automation.flow.update using expectedRevision, then verify the new draft revision.",
     }, async ({ id, revision }, context) => {
       const { flow } = await flows.visible(context, id);
       const definition = await flows.at(context, flow, revision);

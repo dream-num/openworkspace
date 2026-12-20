@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { flowDslVersion, type FlowDocument } from "@open-workspace/automation-contracts";
 import {
   addPath, checkIfTask, exportAs, insertTask, isAvailable, listFilterOf, listFilterTask, loopTask, moveTask, readFlow, removePath, removeTask, schemaOfValue, slotOf, taskAt, variablesAt, walk, withListFilter,
-  type FunctionShape,
+  setPathCondition, unfinishedCondition, type FunctionShape,
 } from "@open-workspace/automation-contracts/tree";
 
 /* The flowchart's reading of a definition and its edits by insertion (contracts/tree.ts; FLW-011, FLW-012). */
@@ -60,6 +60,24 @@ test("a Check if is a block of a switch and one sequence per path, drawn side by
   assert.ok(two.kind === "branch", "a block whose last path went keeps the one before it as the path taken otherwise");
   if (two.kind !== "branch") return;
   assert.deepEqual(two.paths.map((path) => [path.label, path.when === undefined]), [["Over 1,000", false], ["Exactly 1,000", true]]);
+});
+
+test("a draft with a missing comparison remains editable, preserving case names and the fallback", () => {
+  const flow = empty();
+  flow.do = [{ review: { do: [
+    { decide: { switch: [{ high: { then: "approve" } }, { normal: { then: "record" } }] } },
+    { approve: { do: [], then: "exit" } },
+    { record: { do: [] } },
+  ] } }];
+  const [branch] = readFlow(flow);
+  assert.ok(branch.kind === "branch");
+  assert.equal(branch.paths[0].when, unfinishedCondition);
+  const when = "${ $workflow.input.amount > 1000 }";
+  const corrected = setPathCondition(flow, branch.pointer, "approve", when);
+  assert.deepEqual(setPathCondition(corrected, branch.pointer, "record", when), corrected);
+  const [saved] = readFlow(corrected);
+  assert.ok(saved.kind === "branch");
+  assert.deepEqual(saved.paths.map(path => [path.caseName, path.when]), [["high", when], ["normal", undefined]]);
 });
 
 test("moving a step to another + point redraws the chart; nothing is left unconnected", () => {
