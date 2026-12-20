@@ -1,12 +1,24 @@
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { cp, copyFile, readFile, readdir, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 
 const run = promisify(execFile);
-export const recorderRelease = "recorder-ffmpeg-9.1-3";
+// The installed CLI is transpiled. Its builder records the checkout's exact tag before that transformation.
+function releaseTag(): string {
+  if (import.meta.url.endsWith(".js")) {
+    return JSON.parse(readFileSync(new URL("../../../package.json", import.meta.url), "utf8")).recorderRelease;
+  }
+  const digest = createHash("sha256");
+  for (const file of ["./recorder-build.ts", "../../../scripts/build-recorder-tools.ts"]) {
+    digest.update(readFileSync(new URL(file, import.meta.url), "utf8").replaceAll("\r\n", "\n")).update("\0");
+  }
+  return "recorder-ffmpeg-9.1-" + digest.digest("hex").slice(0, 20);
+}
+export const recorderRelease = releaseTag();
 export const recorderSources = [
   { name: "ffmpeg-9.1", file: "ffmpeg-9.1.tar.xz", url: "https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz",
     sha256: "1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433" },

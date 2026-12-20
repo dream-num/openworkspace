@@ -7,6 +7,7 @@ import { ModuleKind, ScriptTarget } from "tsrs/proto";
 import { API } from "tsrs/sync";
 import { readManifest, workspacePackages } from "../../scripts/workspace.mjs";
 import { engines, platforms } from "../../scripts/engines.mjs";
+import { recorderRelease } from "../cli/src/recorder-build.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "../..");
@@ -112,7 +113,7 @@ try {
   for (const asset of [...skills, "modules/automation/server/schema", "modules/office/cli-guides"]) {
     await cp(join(root, asset), join(temp, "runtime", asset), { recursive: true });
   }
-  await writeFile(join(temp, "runtime/package.json"), JSON.stringify({ type: "module", version: main.version }) + "\n");
+  await writeFile(join(temp, "runtime/package.json"), JSON.stringify({ type: "module", version: main.version, recorderRelease }) + "\n");
   await cp(join(here, "bin"), join(temp, "bin"), { recursive: true });
   await readFile(join(root, "dist/index.html"));
   await cp(join(root, "dist"), join(temp, "web"), { recursive: true, dereference: true });
