@@ -714,10 +714,9 @@ export function Conversation({ wide = false, tools, setupStore, privateThread }:
   const plusRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!plusOpen) return;
-    // Handle outside clicks after the target acts, since closing unmounts the toolbar chips.
-    // A menu action can replace the clicked row before the event reaches the document.
+    // Let the click land before the chips can wrap and move the field or Send.
     const closeOutside = (event: Event) => {
-      if (plusRef.current && !event.composedPath().includes(plusRef.current)) setMenu(undefined);
+      if (!plusRef.current?.contains(event.target as Node)) setMenu(undefined);
     };
     const onKeyUp = (event: globalThis.KeyboardEvent) => {
       if (event.key === "Tab") closeOutside(event);
@@ -728,11 +727,11 @@ export function Conversation({ wide = false, tools, setupStore, privateThread }:
       event.stopPropagation();
       setMenu(undefined);
     };
-    document.addEventListener("click", closeOutside);
+    document.addEventListener("click", closeOutside, true);
     document.addEventListener("keyup", onKeyUp);
     document.addEventListener("keydown", onKeyDown);
     return () => {
-      document.removeEventListener("click", closeOutside);
+      document.removeEventListener("click", closeOutside, true);
       document.removeEventListener("keyup", onKeyUp);
       document.removeEventListener("keydown", onKeyDown);
     };
@@ -1248,7 +1247,6 @@ export function Conversation({ wide = false, tools, setupStore, privateThread }:
   const files = following && active.resolved && hasDriveDocuments(active.resolved) ? active.resolved.resources : undefined;
   const showTarget = Boolean(following && active.resolved && hasExplicitTarget(active.resolved));
   const sourceDisabled = blocked || Boolean(going) || submitting;
-  const sourceChips = offerSources && <SelectedSources sources={turnSources} disabled={submitting} picking={plusOpen}/>;
   return <div
     className={`cp-conversation ${wide ? "cp-wide" : ""}`}
     onDragEnter={handleDragEnter}
@@ -1463,7 +1461,7 @@ export function Conversation({ wide = false, tools, setupStore, privateThread }:
           <ul>{files.map(({ ref, name }) => <li key={ref.id}>{name?.trim() || t("copilot.attachments.file")}</li>)}</ul>
         </details>}
         {showTarget && !files && <ContextChip {...active}/>}
-        {!plusOpen && sourceChips}
+        {offerSources && <SelectedSources sources={turnSources} disabled={submitting}/>}
         <PendingAttachmentTray items={attachments} onRemove={removeAttachment} disabled={submitting}/>
         <PromptField draft={prompt} label={promptLabel} disabled={unavailable || (limited && submitting)}
           controls={mention.options.length || mention.status || mention.loading ? mention.id : undefined} selected={mention.options.length ? `${mention.id}-${mention.active}` : undefined}
@@ -1490,7 +1488,6 @@ export function Conversation({ wide = false, tools, setupStore, privateThread }:
               drive={() => setDrivePickerOpen(true)} showConnections={menu.view === "connection"}
               manage={() => setMenu({ view: "manage" })}/>}
           </div>
-          {plusOpen && sourceChips}
           {!blocked && (privateThread ? privateRecorder : <Suspense fallback={null}>
             <VoiceInput key={sends} use={COPILOT_VOICE_USE} editor={field} richEditor={prompt.editor} onText={heard} showSettings={false} {...(hints.length ? { hints } : {})}/>
           </Suspense>)}

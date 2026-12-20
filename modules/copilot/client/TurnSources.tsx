@@ -15,22 +15,19 @@ export function SourceIcon({ option, size = 20 }: { option?: SourceOption; size?
   return <Icon size={size}/>;
 }
 
-export function SelectedSources({ sources, disabled, picking }: { sources: Sources; disabled: boolean; picking: boolean }) {
+export function SelectedSources({ sources, disabled }: { sources: Sources; disabled: boolean }) {
   const t = useT();
   const strip = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const row = strip.current;
-    if (row && row.scrollWidth > row.clientWidth) {
-      row.scrollLeft = row.matches(":dir(rtl)") ? -row.scrollWidth : row.scrollWidth;
-    }
+    if (row && row.scrollHeight > row.clientHeight) row.scrollTop = row.scrollHeight;
   }, [sources.selected.length]);
   if (!sources.selected.length) return null;
   return <div ref={strip} className="cp-selected-sources" role="group" aria-label={t("copilot.source.selected")}>
     {sources.selected.map(selection => {
       const key = sourceKey(selection), option = sources.current(selection);
       const name = option ? sourceName(option) : t(sources.catalog ? "copilot.source.unavailable" : "copilot.loading");
-      // The menu checkboxes offer the same toggle. Tab must land on a control that survives dismissal.
-      return <button type="button" className="cp-selected-source" key={key} disabled={disabled} tabIndex={picking ? -1 : undefined}
+      return <button type="button" className="cp-selected-source" key={key} disabled={disabled}
         title={t("copilot.source.remove", { name })} aria-label={t("copilot.source.remove", { name })} onClick={() => sources.remove(selection)}>
         <SourceIcon option={option} size={16}/><span className="cp-source-name">{name}</span><X size={14}/>
       </button>;

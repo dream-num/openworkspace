@@ -358,9 +358,6 @@
 
 .cp-selected-source:hover:not(:disabled) { background: var(--ow-color-surface-tonal); }
 .cp-selected-sources { display: flex; flex-wrap: wrap; gap: 6px; max-block-size: min(120px, 22dvh); overflow: auto; }
-/* While picking, use the space between Add and the voice controls so no chip can move the menu. */
-.cp-composer-bar .cp-selected-sources { flex: 1 1 0; min-width: 0; flex-wrap: nowrap; scrollbar-width: none; }
-.cp-composer-bar .cp-selected-source { flex: none; padding-inline: 6px; gap: 2px; font-size: var(--ow-font-size-13); }
 .cp-selected-source { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; max-width: 100%; border: 1px solid transparent; border-radius: 16px; padding: 0 12px;
   background: var(--ow-color-primary-container); color: var(--ow-color-primary); font: var(--ow-font-weight-medium) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-body); cursor: pointer; }
 .cp-selected-source :is(svg, .product-icon) { flex-shrink: 0; }

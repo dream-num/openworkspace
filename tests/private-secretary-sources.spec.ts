@@ -111,14 +111,17 @@ for (const database of ["sqlite", "postgres"]) test(database + ": a member selec
         await expect(picker.getByRole("menuitemcheckbox", { name, exact: true })).toBeVisible();
       }
       const minutes = picker.getByRole("menuitemcheckbox", { name: "Meeting minutes" });
-      const bounds = await picker.boundingBox();
+      const bounds = (await picker.boundingBox())!;
+      const input = await field.boundingBox();
       await minutes.click();
       await expect(minutes).toBeChecked();
       await expect(panel.locator(".cp-selected-source")).toHaveCount(2);
       await expect(panel.locator(".cp-composer + .cp-notice [role=status]")).toHaveCount(0);
-      expect(await picker.boundingBox()).toEqual(bounds);
+      expect((await picker.boundingBox())!.y).toBeLessThan(bounds.y);
+      expect(await field.boundingBox()).toEqual(input);
       await expect(search).toBeFocused();
       await minutes.click();
+      expect(await picker.boundingBox()).toEqual(bounds);
       await capture("panel-apps");
       await field.click();
       await expect(field).toBeFocused();
