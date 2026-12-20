@@ -1,8 +1,9 @@
 import type { ITimeService } from "@open-workspace/intl/time";
-import type { ToolDefinition } from "@open-workspace/server-core/models";
+import type { Message, ToolDefinition } from "@open-workspace/server-core/models";
 import type { AgentTool } from "./agent.ts";
 import { requestsNewSite } from "./authoring.ts";
 import { supportedClaims, tableFacts } from "./lookup-claims.ts";
+import { pages as searchPages } from "./search-pages.ts";
 import { evidenceLinks, incompleteEvidence } from "./search-evidence.ts";
 
 type Call = { name: string; input: Record<string, unknown> };
@@ -53,7 +54,7 @@ export function messageTimes(result: unknown) {
 }
 
 /** Resolve clock changes from the actual occurrence, including DST, with the workspace time service. */
-export function eventTimes(result: unknown, prompt: string, time: ITimeService) {
+export function eventTimes(result: unknown, prompt: string, time: ITimeService, reference?: string) {
   if (!record(result) || !Array.isArray(result.occurrences)) return result;
   const words = prompt.toLowerCase();
   const zones = time.zones().filter(zone => {
@@ -69,7 +70,16 @@ export function eventTimes(result: unknown, prompt: string, time: ITimeService) 
       const from = convert(start), to = convert(end);
       if (!from || !to) return event;
       const clocks = [...new Set(["UTC", ...zones])].map(zone => ({ zone, start: time.toLocal(from, zone), end: time.toLocal(to, zone) }));
-      return { ...event, clocks, durationMinutes: (Date.parse(to) - Date.parse(from)) / 60000 };
+      // Comparing labels is not a zone conversion. Keep start equality distinct
+      // from a point falling inside a longer time slot.
+      const comparison = reference && [start, end].every(local => local.startsWith(reference.slice(0, 11))) ? {
+        localClockComparison: {
+          reference, sameStart: reference === start.slice(0, 16),
+          withinSlot: reference >= start.slice(0, 16) && reference < end.slice(0, 16),
+          minutesFromStart: (Date.parse(reference + "Z") - Date.parse(start.slice(0, 16) + "Z")) / 60000,
+        },
+      } : {};
+      return { ...event, clocks, durationMinutes: (Date.parse(to) - Date.parse(from)) / 60000, ...comparison };
     } catch {
       // An ambiguous, floating or all-day event must keep its original semantics.
       return event;
@@ -105,6 +115,8 @@ const channels: [Source, RegExp][] = [
   ["calendar", /\b(?:calendar|booking|scheduled|appointment|handoff|time slot|meeting|slot)\b|\u65e5\u5386|\u65e5\u7a0b|\u6392\u671f|\u5f69\u6392|\u4f1a\u8bae\u65f6\u95f4/iu],
 ];
 const fresh = /\b(?:again|latest|recheck|refresh|updated|current|now|re-verify)\b|\u521a|\u91cd\u65b0|\u518d\u6b21|\u6700\u65b0|\u73b0\u5728|\u91cd\u67e5|\u590d\u6838|\u53d8\u52a8|\u64a4\u9500|\u6743\u9650\u6709\u53d8/iu;
+// Compound record names need not contain a standalone word for "file".
+const namedRecord = /\b(?:reports?|rosters?|ledgers?|worksheets?|checklists?|catalogues?)\b|\p{Script=Han}{2,}(?:\u8868|\u6e05\u5355|\u540d\u5355|\u540d\u518c|\u767b\u8bb0\u7c3f)(?=$|[\s\p{P}\u91cc\u4e2d\u7684\u4e0a])/iu;
 const ownFile = /\b(?:documents?|signed|sign-off|amendment|spreadsheet|handbook|register|invoice|quote|brief|files?)\b|\u91c7\u8d2d\u5355|\u9a8c\u6536\u8bb0\u5f55|\u786e\u8ba4\u51fd|\u5408\u540c|\u534f\u8bae|\u53f0\u8d26|\u8868\u683c|\u6587\u4ef6|\u6587\u6863/iu;
 
 const proposalRequest = /^(?:(?:please\s+)?propose\b|(?:\u8bf7)?\u63d0\u8bae)/iu;
@@ -156,7 +168,7 @@ export function lookupIntent(prompt: string, prior?: PriorRead, calendarFollowUp
   const openAdvice = advice && !question.test(prompt.replace(/\breview\b|\u5206\u6790/giu, ""));
   const namedSource = internal || ownFile.test(prompt) || /\b(?:according to|based on|results?|data)\b|\u6839\u636e|\u6570\u636e|\u653f\u7b56|\u5236\u5ea6|\.(?:docx?|xlsx?|pptx?|pdf|csv|md|txt)\b/iu.test(prompt);
   // Resolve ambiguous dates before inferring a record from a broad topic. An explicit source still needs evidence.
-  const factual = business.test(prompt) || advice && namedSource || !openAdvice && (!pendingDate || namedSource) && topic.test(prompt);
+  const factual = namedRecord.test(prompt) || business.test(prompt) || advice && namedSource || !openAdvice && (!pendingDate || namedSource) && topic.test(prompt);
   // Delegation can offer a proposal, never permission to run it. Only use the person's own request.
   const service = readOnly && !supplied && !internal && !publicSources && !constrained && !refresh && !sources.length &&
     /\b(?:with|using|via|through)\s+(?:(?:a|the|our|my)\s+)?(?:[\w-]+\s+){0,3}(?:service|provider|integration)\b|(?:\u4f7f\u7528|\u901a\u8fc7|\u7528)[^\u3002\uff0c\n]{0,16}(?:\u670d\u52a1|\u96c6\u6210)/iu.test(prompt);
@@ -176,14 +188,27 @@ export function conditionalFile(prompt: string, result: unknown, input?: unknown
 export type LookupIntent = ReturnType<typeof lookupIntent>;
 export type Lookup = ReturnType<typeof lookupSession>;
 
+/** A date can fill a missing parameter, never name an operation, target or identity. */
+function recordDates(text: string, dates: Set<string>) {
+  for (const match of text.matchAll(/(?<!\d)(\d{4})(?:-(\d\d)-(\d\d)(?!\d)|\s*\u5e74\s*(\d{1,2})\s*\u6708\s*(\d{1,2})\s*\u65e5)/gu)) {
+    const date = [match[1], (match[2] ?? match[4]).padStart(2, "0"), (match[3] ?? match[5]).padStart(2, "0")].join("-");
+    dates.add(date);
+    if (dates.size > 1) break;
+  }
+}
+
+function calendarDay(date?: string): date is string {
+  return !!date && /^\d{4}-\d\d-\d\d$/.test(date) && Number.isFinite(Date.parse(date)) && new Date(date).toISOString().slice(0, 10) === date;
+}
+
 /** A plan only expands to read tools already admitted for this person. It has no execution port. */
 export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: string, prior?: PriorRead, previous?: string, dateHint?: string, active?: PriorRead) {
   const admitted = new Set(tools.filter(t => t.effect === "none" && t.name === t.capability.replaceAll(".", "_")).map(t => t.name));
-  const providers = tools.filter(t => t.effect === "none" && t.searchProvider && t.searchOperation?.includes("search")).map(t => t.name);
+  const providers = tools.filter(t => intent.publicSources && t.effect === "none" && t.searchProvider && t.searchOperation?.includes("search")).map(t => t.name);
   const options = (Object.keys(operations) as Source[]).filter(k => admitted.has(operations[k]));
   const requested = new Set(intent.sources);
   const empty = new Set<string>();
-  if (!intent.publicSources && ownFile.test(prompt)) requested.add("files");
+  if (!intent.publicSources && (ownFile.test(prompt) || !intent.sources.length && namedRecord.test(prompt))) requested.add("files");
   const coordinates = /\b(?:sheets?|spreadsheets?|cells?|worksheet)\b|\u5355\u5143\u683c|\u8868\u683c|\u5de5\u4f5c\u8868|\u8868\u4e2d|\u8868\u91cc|\u8868\u7684|\u6570\u503c/iu.test(prompt) && !intent.publicSources && admitted.has("office_sheet_read")
     ? prompt.match(/\b[A-Z]{1,3}[1-9]\d{0,5}\b/g) : undefined;
   const cell = coordinates?.length === 1 ? coordinates[0] : undefined;
@@ -192,7 +217,7 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
     name: "search_workspace_sources",
     description: (requested.size ? "Requested sources: " + [...requested].join(", ") + ". " : "") +
       (cell ? "Locate the named spreadsheet in Drive even when closed. You can request the cell directly by address. " : "") +
-      "Search accessible workspace records by one distinctive original project or client name. Select all relevant sources together. Files includes reading the matching documents and spreadsheets. For calendar include the local date. Mail searches the personal inbox. Use a short fallback term if the first phrase is too specific.",
+      "Search accessible workspace records by one distinctive original project or client name. Select all relevant sources together. Files includes reading the matching documents and spreadsheets. For calendar include the local date if provided, otherwise select the record containing it too. Mail searches the personal inbox. Use a short fallback term if the first phrase is too specific.",
     input: { type: "object", additionalProperties: false, required: ["query", "sources"], properties: {
       query: { type: "string", minLength: 1, maxLength: 200 },
       fallback: { type: "string", minLength: 1, maxLength: 200 },
@@ -201,13 +226,41 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
       date: { type: "string", description: "YYYY-MM-DD of the event" },
     } },
   };
+  // On a prose-only stop, ask for one typed decision, including abstention.
+  // No free-form completion can be parsed as a call or supply a capability id.
+  const choices = options.filter(s => !requested.size || requested.has(s));
+  const discovery = choices.length && !intent.publicSources && !cell && !choices.includes("calendar") ? {
+    type: "object", additionalProperties: false, required: ["source", "query"],
+    properties: { source: { type: "string", enum: ["none", ...choices] }, query: { type: "string", maxLength: 200 } },
+  } : undefined;
+  function selection(value: unknown) {
+    if (!discovery || !record(value) || Object.keys(value).length !== 2 || typeof value.query !== "string" ||
+        !choices.some(s => s === value.source)) return;
+    const query = value.query.trim();
+    if (!query || query.length > 200) return;
+    const term = query.toLowerCase();
+    if (intent.subject && term.includes(intent.subject.toLowerCase())) return { query: intent.subject, sources: [value.source] };
+    if (!prompt.toLowerCase().includes(term)) return;
+    return { query, sources: [value.source] };
+  }
+  const stated = new Set<string>();
+  recordDates(prompt, stated);
+  const dates = new Set<string>();
+  const dependent = requested.has("calendar") && requested.size > 1 && !dateHint && !stated.size && options.includes("calendar");
+  const clocks = new Set<string>();
+  let reference: string | undefined;
+  let waiting = false;
+  const pages = new Map<string, string>();
   const queue: Call[] = [];
   const seen = new Set<string>();
+  const attempted = new Set<string>();
   const hits = new Set<string>();
   const terms = new Map<string, string>();
   const opened = new Set<string>();
   const titles = new Map<string, string>();
   const evidence: string[] = [];
+  const references = new Map<string, string>();
+  const documents = new Map<string, string>();
   const tables: ReturnType<typeof tableFacts>[] = [];
   let range: string | undefined;
   let retries = 0;
@@ -217,7 +270,7 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
     const name = operations[s];
     if (s === "mail") return { name, input: { text: query, folder: "all" } };
     if (s === "calendar") {
-      if (!date || !/^\d{4}-\d\d-\d\d$/.test(date) || !Number.isFinite(Date.parse(date)) || new Date(date).toISOString().slice(0, 10) !== date) throw new Error("Choose a calendar date.");
+      if (!calendarDay(date)) throw new Error("Choose a calendar date.");
       const day = Date.parse(date);
       // Cover the same local day across all UTC offsets. The person may name a different zone than their calendar.
       return { name, input: { from: new Date(day - 14 * 3600000).toISOString(), to: new Date(day + 36 * 3600000).toISOString(), timeZone: "UTC" } };
@@ -243,10 +296,11 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
     // A partial plan cannot remove one side of a comparison explicitly requested by the person.
     const selection = new Set<Source>(input.sources);
     for (const source of requested) if (options.includes(source) && !hits.has(source)) selection.add(source);
-    const localDate = /(\d{4})\s*\u5e74\s*(\d{1,2})\s*\u6708\s*(\d{1,2})\s*\u65e5/u.exec(prompt);
-    const date = typeof input.date === "string" && /^\d{4}-\d\d-\d\d$/.test(input.date.trim()) ? input.date.trim()
-      : dateHint ?? (localDate ? [localDate[1], localDate[2].padStart(2, "0"), localDate[3].padStart(2, "0")].join("-") : undefined);
-    if (!date && selection.size > 1) selection.delete("calendar");
+    const date = dateHint ?? (stated.size === 1 ? [...stated][0] : typeof input.date === "string" ? input.date.trim() : undefined);
+    if (dependent && selection.delete("calendar")) {
+      waiting = !hits.has("calendar");
+      if (!selection.size) throw new Error("Choose a record with an unambiguous event date.");
+    } else if (!date && selection.size > 1) selection.delete("calendar");
     return [...selection].map(s => {
       const subject = s === "mail" || s === "chat" ? intent.subject : undefined;
       // A title can include a module or project suffix that is absent from the other source.
@@ -255,6 +309,32 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
       if (retry && retry !== query && retry.length <= 200 && s !== "calendar") terms.set(operations[s], retry);
       return search(s, query, date);
     });
+  }
+  function collectDates(name: string, rows: unknown[]) {
+    if (!waiting) return;
+    const field = name === operations.mail ? "preview" : name === operations.chat ? "text" : undefined;
+    for (const row of rows) {
+      const body = field && record(row) && !incompleteEvidence(row) ? row[field] : name === "office_doc_read" ? row : undefined;
+      if (typeof body !== "string") continue;
+      recordDates(body, dates);
+      for (const match of body.matchAll(/(?<![\d:])(?:[01]\d|2[0-3]):[0-5]\d(?![:\d]|\s*(?:am|pm)\b)/giu)) {
+        clocks.add(match[0]);
+        if (clocks.size > 1) break;
+      }
+    }
+  }
+  function take() {
+    // Wait for every participating read and its pages. A partial or conflicting
+    // result must not turn into a wide calendar query or a guessed date.
+    if (!queue.length && !pages.size && waiting && dates.size === 1 && [...requested].every(s => s === "calendar" || hits.has(s))) {
+      const [date] = dates;
+      if (calendarDay(date)) {
+        waiting = false;
+        if (clocks.size === 1) reference = date + "T" + [...clocks][0];
+        queue.push(search("calendar", "", date));
+      }
+    }
+    return queue.splice(0);
   }
   function observeSheet(result: unknown) {
     if (record(result) && !result.note && !incompleteEvidence(result) && Array.isArray(result.values)) {
@@ -272,10 +352,18 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
         ? result.items.join("\n") : JSON.stringify(publicResult(result)?.data ?? "");
 
       if (/https?:\/\//i.test(page)) {
+        let content = publicResult(result)?.data;
+        if (!content) {
+          try { content = publicResult(JSON.parse(page))?.data; } catch { /* A page can be a text excerpt. */ }
+        }
+        for (const item of searchPages(content)) documents.set(item.url, JSON.stringify(item));
         hits.add("web");
         evidence.push(page);
       }
       return;
+    }
+    if (waiting && record(result) && result.read === "read_workspace_context" && typeof result.source === "string" && result.next !== undefined) {
+      pages.set(result.source, name);
     }
     if (record(result) && result.read === "read_workspace_context" && Array.isArray(result.items) && Object.hasOwn(collection, name)) {
       const rows = result.items.flatMap(text => {
@@ -287,6 +375,7 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
     }
     if (record(result) && Array.isArray(result.items) && readers.has(name) && result.read === "read_workspace_context") {
       if (result.items.length) {
+        collectDates(name, result.items);
         hits.add("files");
         evidence.push(...result.items.map(String));
       }
@@ -311,6 +400,7 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
       hits.add("files");
       const title = record(input) && typeof input.id === "string" ? titles.get(input.id) : undefined;
       if (title) evidence.push(title);
+      collectDates(name, [result]);
       if (name === "office_sheet_read") observeSheet(result);
       evidence.push(typeof result === "string" ? result : JSON.stringify(result.values, null, 1));
       return;
@@ -321,6 +411,7 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
       if (!Array.isArray(rows)) return;
       if (!rows.length) empty.add(source);
       if (rows.length) {
+        collectDates(name, rows);
         hits.add(source);
         evidence.push(JSON.stringify(rows, null, 1));
         return;
@@ -334,13 +425,23 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
     }
   }
   return {
+    requiresPages: (name: string) => waiting && (name === operations.mail || name === operations.chat || name === "office_doc_read"),
     plan: options.length && !intent.publicSources ? plan : undefined, providers, expand, observe, observeSheet,
-    take: () => queue.splice(0),
+    take, selection, discovery, subject: intent.subject,
+    referenceTime: () => reference,
     complete,
     noMatches: () => !intent.publicSources && !evidence.length && (empty.size > 0 || !planned && !observed),
-    observePage(items: string[]) { evidence.push(...items); },
+    observePage(items: string[], source = "", last = true) {
+      const name = pages.get(source);
+      if (last) pages.delete(source);
+      if (name) collectDates(name, name === "office_doc_read" ? items : items.flatMap(text => {
+        try { return [JSON.parse(text)]; } catch { return []; }
+      }));
+      evidence.push(...items);
+    },
     prior: !intent.publicSources && prior && readers.has(prior.name) && admitted.has(prior.name) ? prior : undefined,
     has: (name: string) => admitted.has(name) && (readers.has(name) || options.some(key => operations[key] === name)),
+    untried: (name: string) => providers.includes(name) && !attempted.has(name),
     retry: () => !complete() && retries++ === 0,
     missing: () => [...requested].filter(s => !hits.has(s)),
     allow(name: string, input: Record<string, unknown>) {
@@ -348,15 +449,61 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
       if (seen.has(key)) return false;
       if (intent.publicSources && !providers.includes(name)) return false;
       if (readers.has(name) && typeof input.id === "string") opened.add(input.id);
+      if (intent.publicSources) attempted.add(name);
       seen.add(key);
       return true;
     },
     needsLedger: () => tables.some(table => table.deductions.length),
-    links() {
-      if (!intent.publicSources) return [];
-      return evidenceLinks({ outsideOrg: true, data: evidence }).filter(url => url.length <= 320).slice(0, 8);
+    // Assign references only in successful, visible public tool results. The
+    // original evidence remains immutable for verification and reauthorization.
+    cite(messages: Message[]) {
+      if (!intent.publicSources || !complete()) return;
+      const links = new Set(evidenceLinks({ outsideOrg: true, data: evidence }));
+      for (const message of messages) {
+        if (message.role !== "tool") continue;
+        for (const part of message.content) {
+          if (part.type !== "tool-result" || part.error || !providers.includes(part.name) || typeof part.output !== "string") continue;
+          part.output = part.output.replace(/\[\[S\d+\]\]/g, "").replace(/https?:\/\/[^\s<>"\x60\\()[\]]+/giu, link => {
+            if (!links.has(link) || link.length > 320 || documents.size && !documents.has(link)) return link;
+            let id = references.get(link);
+            if (!id) {
+              if (references.size >= 16) return link;
+              id = "[[S" + (references.size + 1) + "]]";
+              references.set(link, id);
+            }
+            const url = URL.parse(link)!;
+            return id + " (" + url.hostname + url.pathname + ")";
+          });
+        }
+      }
+      if (references.size) return {
+        type: "object", additionalProperties: false, required: ["answer", "sources"],
+        properties: {
+          answer: { type: "string", description: "Answer only. No URLs or citation labels." },
+          sources: { type: "array", description: "Select the smallest set of primary sources supporting the answer. Omit duplicates and tangential records.", items: { type: "string", enum: [...references.values()] } },
+        },
+      };
+    },
+    resolve(answer: string, output?: unknown) {
+      if (!intent.publicSources) return answer;
+      if (!references.size) return documents.size ? "" : answer;
+      if (!record(output) || typeof output.answer !== "string" || !output.answer.trim() ||
+          !Array.isArray(output.sources) || !output.sources.length || output.sources.length > references.size) return "";
+      const urls = new Map([...references].map(([url, id]) => [id, url]));
+      const cited = new Set<string>();
+      for (const id of output.sources) {
+        const url = urls.get(id);
+        if (!url || cited.has(url)) return "";
+        cited.add(url);
+      }
+      const text = output.answer.trim();
+      if (/https?:\/\/|\[\[S/i.test(text)) return "";
+      const full = [text, ...cited].join("\n\n");
+      if (documents.size && !supportedClaims(full, prompt, [...cited].map(url => documents.get(url)!), true)) return "";
+      return full;
     },
     verify(answer: string) {
+      if (intent.publicSources && /\[\[S/i.test(answer)) return false;
       const compare = previous && (intent.related || intent.refresh && /compare|difference|change|\u6bd4|\u53d8\u52a8|\u53d8\u5316|\u5dee/iu.test(prompt));
       return complete() && supportedClaims(answer, prompt, compare ? [...evidence, previous] : evidence, intent.publicSources, tables);
     },

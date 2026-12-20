@@ -412,3 +412,109 @@ test("an authorized topic fallback drops a generic suffix on a cross-source miss
   lookup.observe("mail_message_search", JSON.stringify({ messages: [] }));
   assert.deepEqual(lookup.take(), [{ name: "mail_message_search", input: { text: "林海", folder: "all" } }]);
 });
+
+test("only a complete, unambiguous body date can fill a requested calendar comparison", () => {
+  const prompt = "Check the email against the calendar.";
+  const tools = ["mail.message.search", "calendar.event.list"].map(read);
+  const start = (question = prompt, admitted = tools) => {
+    const session = lookupSession(lookupIntent(question), admitted, question);
+    const calls = session.expand({ query: "pier", sources: ["mail"], date: "2031-01-04" });
+    assert.deepEqual(calls.map(call => call.name), ["mail_message_search"]);
+    return session;
+  };
+  const row = { preview: "Rescheduled to 2030 年 2 月 7 日 08:35.", receivedAt: "2033-12-03", subject: "2029-01-02" };
+  const session = start();
+  session.observe("mail_message_search", JSON.stringify({ messages: [row, row] }));
+  assert.equal(session.complete(), false);
+  assert.deepEqual(session.take(), [{ name: "calendar_event_list", input: {
+    from: "2030-02-06T10:00:00.000Z", to: "2030-02-08T12:00:00.000Z", timeZone: "UTC",
+  } }]);
+  assert.deepEqual(session.take(), []);
+  assert.equal(session.referenceTime(), "2030-02-07T08:35");
+  const time = createTimeService({ clock: fixedClock("2025-01-01T00:00:00Z") });
+  const event = { time: { start: "2030-02-07T08:17:00", end: "2030-02-07T09:12:00", timeZone: "Europe/Paris" } };
+  const result = eventTimes({ occurrences: [event] }, prompt, time, session.referenceTime());
+  assert.deepEqual(JSON.parse(JSON.stringify(result)).occurrences[0].localClockComparison, {
+    reference: "2030-02-07T08:35", sameStart: false, withinSlot: true, minutesFromStart: 18,
+  });
+  for (const result of [{ messages: [{ ...row, preview: "" }] }, { messages: [row], failed: true },
+    { messages: [row, { preview: "2030-05-11" }] }, { messages: [{ preview: "2030-02-30" }] }]) {
+    const lookup = start();
+    lookup.observe("mail_message_search", JSON.stringify(result));
+    assert.deepEqual(lookup.take(), []);
+    assert.equal(lookup.verify("Confirmed"), false);
+  }
+  for (const lookup of [start("Check the email."), start(prompt, tools.slice(0, 1))]) {
+    lookup.observe("mail_message_search", JSON.stringify({ messages: [row] }));
+    assert.deepEqual(lookup.take(), []);
+  }
+  const paged = start();
+  paged.observe("mail_message_search", JSON.stringify({ read: "read_workspace_context", source: "records", items: [JSON.stringify(row)], next: 1 }));
+  assert.deepEqual(paged.take(), []);
+  paged.observePage([JSON.stringify({ preview: "2029-02-12" })], "records");
+  assert.deepEqual(paged.take(), []);
+});
+
+test("discovery accepts only an admitted source and a literal topic, including an authorized prior subject", () => {
+  const prompt = "How does that compare to the email?";
+  const intent = lookupIntent(prompt, readReference("office_doc_read", { id: "paper" }), false, "Orchid");
+  const lookup = lookupSession(intent, [read("mail.message.search")], prompt);
+  assert.deepEqual(lookup.selection({ source: "mail", query: "Orchid returns" }), { sources: ["mail"], query: "Orchid" });
+  for (const value of [{ source: "mail", query: "unmentioned" }, { source: "mail", query: "Orchid", id: "paper" },
+    { source: "files", query: "Orchid" }, { source: "none", query: "" }]) assert.equal(lookup.selection(value), undefined);
+});
+
+test("a categorical count intersects the named fields and excludes negated categories", () => {
+  const values = [["area", "fruit"], ["Aisle", "pear"], ["Dock", "pear"], ["Aisle", "pear"], ["Aisle", "apple"]];
+  const prompt = "How many pear rows at Aisle, excluding Dock, in the inventory roster?";
+  assert.equal(lookupIntent(prompt).specific, true);
+  assert.equal(lookupIntent("查看园区的快递登记表，多少件？").specific, true);
+  assert.equal(lookupIntent("新建园区的快递登记表").specific, false);
+  const table = tableFacts(values, prompt);
+  assert.equal(table.derived.has(2), true);
+  assert.equal(table.derived.has(1), false);
+  assert.equal(supportedClaims("2", prompt, [JSON.stringify(values)], false, [table]), true);
+});
+
+test("clock components do not by themselves establish minute differences", () => {
+  const source = ["Expected 12:12, recorded 2030-02-02T11:35:00"];
+  assert.equal(supportedClaims("37 minutes", "Compare the times", source, false), true);
+  assert.equal(supportedClaims("12 minutes", "Compare the times", source, false), false);
+});
+
+test("a reference preserves an exact address only from this run's successful provider", () => {
+  const prompt = "Check the official sources.";
+  const tool = { ...read("automation.connection.read"), name: "approved", searchProvider: "provider", searchOperation: "search" };
+  const lookup = lookupSession(lookupIntent(prompt), [tool], prompt);
+  const url = "http://example.org/history/?edition=2";
+  const output = JSON.stringify({ outsideOrg: true, data: { title: "Release", url } });
+  lookup.observe(tool.name, output);
+  const part = { type: "tool-result" as const, name: tool.name, output, id: "ok" };
+  const failed = { ...part, id: "no", error: true };
+  lookup.cite([{ role: "tool", content: [failed, part] }]);
+  assert.equal(failed.output, output);
+  assert.ok(part.output.includes("[[S1]]"));
+  const answer = lookup.resolve("", { answer: "Release", sources: ["[[S1]]"] });
+  assert.equal(answer, "Release\n\n" + url);
+  assert.equal(lookup.verify(answer), true);
+  assert.equal(lookup.resolve("", { answer: "Release", sources: ["[[S2]]", "[[S1]]"] }), "");
+  assert.equal(lookup.verify(url.replace("http:", "https:")), false);
+  assert.equal(lookupSession(lookupIntent(prompt), [tool], prompt).resolve("[[S1]]"), "[[S1]]");
+});
+
+test("a fact from a different public record cannot be supported by a real but unrelated citation", () => {
+  const prompt = "Verify the official documentation.";
+  const tool = { ...read("automation.connection.read"), name: "approved", searchProvider: "provider", searchOperation: "search" };
+  const session = lookupSession(lookupIntent(prompt), [tool], prompt);
+  const output = JSON.stringify({ outsideOrg: true, data: { results: [
+    { title: "Current", url: "https://example.org/latest", excerpts: ["Limit 71. Use api.openItem."] },
+    { title: "Legacy", url: "https://example.org/archive", excerpts: ["Limit 36. Use api.addItem."] },
+  ] } });
+  session.observe(tool.name, output);
+  session.cite([{ role: "tool", content: [{ type: "tool-result", name: tool.name, id: "call", output }] }]);
+  const cite = (answer: string) => session.resolve("", { answer, sources: ["[[S1]]"] });
+  assert.equal(cite("Limit 71. Use api.openItem."), "Limit 71. Use api.openItem.\n\nhttps://example.org/latest");
+  for (const unsupported of ["Use api.addItem.", "Limit 36.", "Limit 71. https://example.org/other"]) {
+    assert.equal(cite(unsupported), "");
+  }
+});

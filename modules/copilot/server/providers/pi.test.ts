@@ -1573,3 +1573,25 @@ test("reauthorizing history keeps the verified active worksheet readback", async
   assert.equal(result.answer, "value");
   assert.ok(checked > 0);
 });
+
+test("a typed discovery decision after a prose stop must still pass the read gate", async () => {
+  const prompt = "Check the Cedar email.";
+  const tool: AgentTool = {
+    ...sheetRead, name: "mail_message_search", capability: "mail.message.search", input: { type: "object" },
+    execute: async () => ({ text: JSON.stringify({ messages: [{ preview: "Awaiting dispatch" }] }), isError: false }),
+  };
+  for (const deny of [true, false]) {
+    const { models, asked } = scriptedModels([
+      { text: "No record exists." }, { output: { source: "mail", query: "Cedar" } }, { text: "Awaiting dispatch" },
+    ]);
+    const { hooks, after, events } = recorder(() => deny ? { allow: false, outcome: "refused", reason: "Revoked" } : { allow: true });
+    const lookup = lookupSession(lookupIntent(prompt), [tool], prompt);
+    const result = await piProvider(models).start({
+      system: "S", history: [], prompt, use: "copilot.chat", maxTurns: 5, context, lookup, initialTools: [],
+    }, [tool], hooks).done;
+    assert.deepEqual(asked[1].output, lookup.discovery);
+    assert.equal(result.answer, deny ? "" : "Awaiting dispatch");
+    assert.equal(after.includes("mail.message.search:ok"), !deny);
+    assert.doesNotMatch(JSON.stringify(events), /No record exists/);
+  }
+});
