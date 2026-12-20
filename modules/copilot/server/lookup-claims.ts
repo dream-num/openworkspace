@@ -14,6 +14,22 @@ function amounts(text: string) {
     .map(match => Number(match[0].replace("\u2212", "-"))).filter(Number.isFinite);
 }
 
+/** Count commitments against a gross balance only. An available/net field may
+ * already exclude them, and an explicit request for gross capacity must not double-charge them. */
+function capacityCommitments(head: unknown[], prompt: string) {
+  const headers = head.map(cell => typeof cell === "string" ? cell.trim().toLowerCase().replace(/[-_]+/g, " ") : "");
+  const available = /\b(?:available|availability|remaining|uncommitted|spare|free|surplus|shortfall|shortage|left over)\b|\u53ef\u7528|\u7a7a\u4f59|\u5269\u4f59|\u7f3a\u53e3|\u7ed3\u4f59/iu;
+  if (!available.test(prompt) || headers.some(title => available.test(title) || /^net\b/.test(title))) return new Set<number>();
+  const gross = /^(?:on hand|gross|capacity|total capacity|total|balance|stock|supply|\u603b\u91cf|\u603b\u5bb9\u91cf|\u5e93\u5b58|\u5728\u5e93|\u4f59\u989d)$/u;
+  const commitments = new Set<number>();
+  if (headers.filter(title => gross.test(title)).length !== 1) return commitments;
+  const occupied = /^(?:(?:already )?(?:pre ?allocated|allocated|reserved|committed|earmarked|booked|encumbered)(?: (?:amount|units|capacity|quantity))?|\u5df2?(?:\u9884\u5206\u914d|\u5206\u914d|\u5360\u7528|\u9884\u8ba2|\u9501\u5b9a|\u9884\u7559|\u627f\u8bfa)(?:\u91cf|\u6570)?)$/u;
+  for (const [index, title] of headers.entries()) {
+    if (occupied.test(title)) commitments.add(index);
+  }
+  return commitments;
+}
+
 /** A table can establish counts without containing any numeric cells. Only use complete rows,
  * and keep computed frequencies separate from the original quantities. */
 export function tableFacts(values: unknown[], prompt: string) {
@@ -22,6 +38,7 @@ export function tableFacts(values: unknown[], prompt: string) {
   const [head, ...rows] = values;
   if (!Array.isArray(head) || !rows.length || head.length > 128 || rows.length > 1000 ||
     !rows.every(row => Array.isArray(row) && row.length === head.length)) return { derived, deductions };
+  const commitments = capacityCommitments(head, prompt);
   const words = prompt.toLowerCase();
   const distinct = /\b(?:unique|distinct|deduplicate)\b|\u53bb\u91cd|\u4e0d\u91cd\u590d/iu.test(prompt);
   const keys: number[] = [];
@@ -49,8 +66,8 @@ export function tableFacts(values: unknown[], prompt: string) {
     // the column verbatim but then silently drops it from its own calculation.
     const label = title.trim().toLowerCase();
     const at = words.indexOf(label);
-    if (at < 0 || label.length < 2 || !cells.every(cell => Number.isSafeInteger(cell) && cell >= 0)) continue;
-    if (/(?:\b(?:deduct(?:ing)?|subtract(?:ing)?|minus|less|without (?:using|spending|drawing on|touching))\s+(?:the\s+)?|\u6263\u9664|\u6263\u51cf|\u51cf\u53bb|\u4e0d\u52a8\u7528|\u4e0d\u4f7f\u7528)\s*$/u.test(words.slice(0, at))) {
+    if (label.length < 2 || !cells.every(cell => Number.isSafeInteger(cell) && cell >= 0)) continue;
+    if (commitments.has(index) || at >= 0 && /(?:\b(?:deduct(?:ing)?|subtract(?:ing)?|minus|less|without (?:using|spending|drawing on|touching))\s+(?:the\s+)?|\u6263\u9664|\u6263\u51cf|\u51cf\u53bb|\u4e0d\u52a8\u7528|\u4e0d\u4f7f\u7528)\s*$/u.test(words.slice(0, at))) {
       const positive = cells.filter(n => n > 0);
       if (positive.length) deductions.push(positive);
     }
@@ -100,10 +117,13 @@ function address(link: string) {
 /** A leading affirmative cannot be published if a later sentence negates the same claim.
  * Only compare repeated terms, not distinct subjects on opposite sides of a comparison. */
 function reversedVerdict(text: string, prompt: string) {
-  const [lead, ...rest] = text.toLowerCase().replaceAll("*", "").split(/[\u3002\uff01\uff1f.!?\n]/u);
+  // Different nouns can express the same reconciliation verdict. Normalize the
+  // conclusion only, leaving the source text and quantities untouched.
+  const normalize = (s: string) => s.toLowerCase().replace(/\b(?:errors?|mistakes?|mismatches|mismatch|discrepanc(?:y|ies))\b/g, "discrepancy");
+  const [lead, ...rest] = normalize(text).replaceAll("*", "").split(/[\u3002\uff01\uff1f.!?\n]/u);
   if (!/^\s*(?:yes\b|\u662f\u7684|\u5bf9\u7684|\u6ca1\u9519)/u.test(lead)) return false;
-  const asked = /\b(?:is|was|would) (?:this|it|that) (?:an? )?([a-z]{4,})\s*\?/i.exec(prompt)?.[1]?.toLowerCase();
-  if (asked && rest.some(line => line.trim().startsWith("no " + asked))) return true;
+  const asked = /\b(?:is|was|would) (?:this|it|that) (?:an? )?([a-z]{4,})\s*\?/i.exec(normalize(prompt))?.[1];
+  if (asked && rest.some(line => line.trim().startsWith("no " + asked) || asked === "discrepancy" && /^\s*no (?:\w+ ){1,2}discrepancy\b/.test(line))) return true;
   // Compare explicit conclusions, not every adjective in the evidence. A leading answer can
   // reverse itself through a negative prefix as well as a separate "not".
   const predicate = /\b([a-z]+)\s+(?:is|are|was|were|seem|seems)\s+(?:both\s+)?([a-z]{5,})\b/gu;

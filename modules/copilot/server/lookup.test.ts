@@ -3,7 +3,7 @@ import { test } from "node:test";
 import type { AgentTool } from "./agent.ts";
 import { createTimeService, fixedClock } from "@open-workspace/intl/time";
 import { conditionalFile, currentItem, eventTimes, lookupIntent, lookupRows, lookupSession, publicResult, readReference, shorterQuery } from "./lookup.ts";
-import { supportedClaims } from "./lookup-claims.ts";
+import { supportedClaims, tableFacts } from "./lookup-claims.ts";
 
 function read(capability: string): AgentTool {
   return {
@@ -97,6 +97,14 @@ test("reversed predicates in an affirmative answer need a correction", () => {
   assert.equal(supportedClaims("Yes, both records are incomplete. The records are complete.", "Check", ["complete"], false), false);
   assert.equal(supportedClaims("Yes, the west is available. The east is unavailable.", "Check", ["open"], false), true);
   assert.equal(supportedClaims("Yes, both records are complete. The copies are valid.", "Check", ["complete"], false), true);
+});
+
+test("a reconciliation answer cannot deny its own verdict using a synonym", () => {
+  const prompt = "Is this a mistake?";
+  assert.equal(supportedClaims("Yes, a mismatch. No accounting discrepancy exists.", prompt, [], false), false);
+  assert.equal(supportedClaims("Yes. No error was found.", prompt, [], false), false);
+  assert.equal(supportedClaims("Yes, a mismatch. No payment has been made.", prompt, [], false), true);
+  assert.equal(supportedClaims("No, there is no discrepancy.", prompt, [], false), true);
 });
 
 test("localized citation punctuation delimits an exact evidence URL", () => {
@@ -229,6 +237,18 @@ test("a named deduction needs arithmetic support, not just a mention of every fi
   assert.equal(lookup.verify("80 - 13 - 12 = 55, 50 - 9 - 14 = 28"), false);
   assert.equal(lookup.verify("80 - 13 - 12 = 55, 50 - 9 - 14 = 27"), true);
   assert.equal(lookup.verify("Cannot verify the uncommitted amount."), true);
+});
+
+test("free capacity accounts for existing commitments and does not deduct them twice from net values", () => {
+  const prompt = "How much space is available after deducting Buffer?";
+  const rows = [["A", 46, 7, 11], ["B", 34, 3, 9]];
+  const facts = tableFacts([["Room", "Capacity", "Buffer", "Booked"], ...rows], prompt);
+  const supported = (answer: string) => supportedClaims(answer, prompt, [JSON.stringify(rows)], false, [facts]);
+  assert.equal(supported("46 - 7 = 39, 34 - 3 = 31"), false);
+  assert.equal(supported("46 - 7 - 11 = 28, 34 - 3 - 9 = 22"), true);
+  assert.deepEqual(tableFacts([["Room", "Available", "Buffer", "Booked"], ...rows], prompt).deductions, [[7, 3]]);
+  assert.deepEqual(tableFacts([["区", "总容量", "空", "已占用"], ...rows], "还有多少可用？").deductions, [[11, 9]]);
+  assert.deepEqual(tableFacts([["Room", "Capacity", "Buffer", "Booked"], ...rows], "What is the gross capacity?").deductions, []);
 });
 
 test("frequencies and elapsed minutes come from records rather than requester estimates", () => {
