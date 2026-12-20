@@ -19,7 +19,7 @@ export function subset(table: Table, filters: Filter[]) {
 }
 
 // Decimal quantities share one integer scale. Never round a result to make a claim pass.
-function sum(values: number[]) {
+export function sum(values: number[]) {
   if (!values.length || values.some(n => !Number.isFinite(n) || /e/i.test(String(n)))) return;
   const scale = 10 ** Math.max(...values.map(n => String(n).split(".")[1]?.length ?? 0));
   if (!Number.isSafeInteger(scale)) return;

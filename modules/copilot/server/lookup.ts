@@ -3,7 +3,7 @@ import type { Message, ToolDefinition } from "@open-workspace/server-core/models
 import type { copilotMessages } from "./run-messages.ts";
 import type { AgentTool } from "./agent.ts";
 import { requestsNewSite } from "./authoring.ts";
-import { bindings, joins, operations, recordDates, type Source } from "./lookup-bindings.ts";
+import { bindings, joins, operations, recordDates, startDifference, type Source } from "./lookup-bindings.ts";
 import { historicalDifference, reviewCalculation, supportedClaims, tableFacts } from "./lookup-claims.ts";
 import { pages as searchPages, unusablePage } from "./search-pages.ts";
 import { evidenceLinks, incompleteEvidence } from "./search-evidence.ts";
@@ -289,8 +289,9 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
         Object.entries(repeat.input).every(([key, value]) => JSON.stringify(value) === JSON.stringify(input[key]))) repeated = true;
   }
   let review: ReturnType<typeof reviewCalculation>;
-  let calculation: { text: string; result: number; column?: string; supplied?: number[] } | undefined;
+  let calculation: { text: string; result: number; column?: string; supplied?: number[]; subtotals?: number[] } | undefined;
   const durations: (number | undefined)[] = [];
+  let startInstant: string | undefined;
   const plan: ToolDefinition = {
     name: "search_workspace_sources",
     description: (requested.size ? "Requested sources: " + [...requested].join(", ") + ". " : "") +
@@ -542,7 +543,9 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
             // Verify elapsed time from absolute endpoints, never their clock labels.
             const instant = (s: unknown) => typeof s === "string" && /^\d{4}-\d\d-\d\dT.*Z$/.test(s) ? Date.parse(s) : NaN;
             const minutes = record(event) ? (instant(event.end) - instant(event.start)) / 60000 : NaN;
-            durations.push(record(event) && minutes >= 0 && minutes === event.durationMinutes ? minutes : undefined);
+            const valid = record(event) && minutes >= 0 && minutes === event.durationMinutes;
+            durations.push(valid ? minutes : undefined);
+            if (valid && !paged && typeof event.start === "string") startInstant = event.start;
           }
         }
         facts.collect(name, rows);
@@ -716,8 +719,9 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
       const compare = previous && intent.refresh && /compare|difference|change|\u6bd4|\u53d8\u52a8|\u53d8\u5316|\u5dee/iu.test(prompt);
       const result = calculation?.result ?? (compare ? historicalDifference(answer, previous, evidence) : undefined);
       return complete() && supportedClaims(answer, prompt, compare ? [...evidence, previous] : evidence, intent.publicSources, tables, {
-        result, column: calculation?.column, supplied: calculation?.supplied,
+        result, column: calculation?.column, supplied: calculation?.supplied, subtotals: calculation?.subtotals,
         calendar: durations.length > 0, duration: durations.length === 1 ? durations[0] : undefined,
+        gap: durations.length === 1 && !pages.size ? startDifference(answer, startInstant, facts.bodies) : undefined,
       });
     },
   };

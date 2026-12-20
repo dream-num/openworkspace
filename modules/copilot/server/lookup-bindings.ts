@@ -68,3 +68,32 @@ export function bindings() {
     },
   };
 }
+
+/** A message can describe an instant different from its transport timestamp.
+ * Only bind an explicit UTC point and the one calendar start shown next to it.
+ * Local date-only comparisons and event durations have separate proofs. */
+export function startDifference(answer: string, start: string | undefined, bodies: string[]) {
+  if (!start || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:00(?:\.000)?Z$/.test(start)) return;
+  const records = [...new Set(bodies)];
+  if (records.length !== 1) return;
+  const body = records[0];
+  const times = [...body.matchAll(/(?<![\d:])(?:[01]\d|2[0-3]):[0-5]\d(?::\d\d)?/g)];
+  const dates = [...body.matchAll(/\b(?:\d{4}-\d\d-\d\d|\d{1,2} (?:January|February|March|April|May|June|July|August|September|October|November|December) \d{4})(?=T|\b)/giu)];
+  if (times.length !== 1 || dates.length !== 1) return;
+  const date = dates[0][0];
+  const rest = body.slice(dates[0].index + date.length);
+  const stamp = /^(?:T|\s+(?:at\s+)?)(\d\d:\d\d)(?::00(?:\.000)?)?(?:Z|\s+UTC)\b(?![+-])/i.exec(rest);
+  if (!stamp) return;
+  const day = start.slice(0, 10);
+  if (date !== day) {
+    const [, monthDay] = /^(\d{1,2}) /.exec(date) ?? [];
+    const time = Date.parse(date + " 00:00 UTC");
+    if (!monthDay || Number(monthDay) !== Number(day.slice(8)) || time !== Date.parse(day + "T00:00:00Z")) return;
+  }
+  const point = day + "T" + stamp[1] + ":00Z";
+  const canonical = start.replace(".000Z", "Z");
+  const text = answer.replaceAll(".000Z", "Z");
+  if (!text.includes(point) || !text.includes(canonical)) return;
+  const gap = Math.abs(Date.parse(canonical) - Date.parse(point)) / 60000;
+  if (Number.isSafeInteger(gap) && gap > 0) return gap;
+}

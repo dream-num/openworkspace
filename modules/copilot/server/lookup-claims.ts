@@ -1,4 +1,4 @@
-import { aggregate, calculationReview, matrix, measureUnit, scalarPlan, subset, tablePlan, type Filter, type Measurement } from "./lookup-calculation.ts";
+import { aggregate, calculationReview, matrix, measureUnit, scalarPlan, subset, sum, tablePlan, type Filter, type Measurement } from "./lookup-calculation.ts";
 import { evidenceLinks } from "./search-evidence.ts";
 
 const urlPattern = /https?:\/\/[^\s<>"'\x60\\()[\]\u3002\uff0c\uff08\uff09\uff1b\u3010\u3011]+/giu;
@@ -216,7 +216,7 @@ export function historicalDifference(answer: string, previous: string, records: 
 }
 
 /** Compare the actual answer to successful results, never to model-proposed queries or tool errors. */
-export function supportedClaims(answer: string, prompt: string, records: string[], external: boolean, tables: ReturnType<typeof tableFacts>[] = [], proof: { result?: number; column?: string; supplied?: number[]; calendar?: boolean; duration?: number } = {}) {
+export function supportedClaims(answer: string, prompt: string, records: string[], external: boolean, tables: ReturnType<typeof tableFacts>[] = [], proof: { result?: number; column?: string; supplied?: number[]; subtotals?: number[]; calendar?: boolean; duration?: number; gap?: number } = {}) {
   const { result: computed, column: computedColumn } = proof;
   // A provider may serialize an attempted call as text. It is neither a tool decision
   // nor a user-facing answer. Never execute it or publish it, even after a successful read.
@@ -262,6 +262,7 @@ export function supportedClaims(answer: string, prompt: string, records: string[
   if (computed !== undefined && Number.isFinite(computed)) {
     derived.add(computed);
     for (const value of proof.supplied ?? []) derived.add(value);
+    for (const value of proof.subtotals ?? []) derived.add(value);
   }
   // Bind a percentage to its numerator and denominator. An observed
   // denominator is not itself an alternative answer to a count.
@@ -332,8 +333,14 @@ export function supportedClaims(answer: string, prompt: string, records: string[
     if (proof.calendar || clocks.size > 2 || offsets.size > 1) return false;
     if (clocks.size === 2) return Math.max(...clocks) - Math.min(...clocks) === Number(bare[1]);
   }
-  const timed = text.replaceAll("*", "").replace(/(-?\d+(?:\.\d+)?)\s*(?:minutes?\b|\u5206\u949f)/giu, (full, n) => Number(n) === proof.duration ? "" : full);
-  if (offsets.size > 1 && /\d\s*(?:minutes?\b|\u5206\u949f)/iu.test(timed)) return false;
+  const timed = text.replaceAll("*", "").replace(/(-?\d+(?:\.\d+)?)\s*(?:minutes?\b|\u5206\u949f)/giu, (full, n) => {
+    if (Number(n) === proof.gap) {
+      derived.add(Number(n));
+      return "";
+    }
+    return proof.gap === undefined && Number(n) === proof.duration ? "" : full;
+  });
+  if ((proof.calendar || offsets.size > 1) && /\d\s*(?:minutes?\b|\u5206\u949f)/iu.test(timed)) return false;
   if (clocks.size === 2 && offsets.size === 1) {
     const interval = Math.max(...clocks) - Math.min(...clocks);
     for (const m of timed.matchAll(/(\d+)\s*(?:minutes?\b|\u5206\u949f)/giu)) {
@@ -373,23 +380,46 @@ function agreesWithLedger(text: string, entries: number[], result: number, units
   if (result > 0 && amounts(plain).includes(-result)) return false;
   if (/\d\s*[*\u00d7/\u00f7^]\s*\d/u.test(plain)) return false;
   const sequence = /(?<![\w.])-?\d+(?:\.\d+)?(?:\s*[+-]\s*\d+(?:\.\d+)?)+(?!\w)/g;
-  const remaining = plain.replace(sequence, (formula, at: number) => {
+  const pending = new Map<number, number[]>();
+  const subtotals: number[] = [];
+  let equations = 0;
+  for (const match of plain.matchAll(sequence)) {
+    if (++equations >= entries.length) return;
+    const formula = match[0];
     const terms = formula.replaceAll(/\s/g, "").match(/[+-]?\d+(?:\.\d+)?/g)!.map(Number);
-    const tail = plain.slice(at + formula.length);
-    const equation = /^\s*=/.test(tail);
-    const total = /^\s*=\s*[^\d\n+-]*?(-?\d+(?:\.\d+)?)/u.exec(tail);
-    if (equation && (!total || Number(total[1]) !== result)) return formula;
-    if (terms.length !== entries.length) return formula;
-    const unused = entries.slice();
+    const tail = plain.slice(match.index + formula.length);
+    const shown = /^\s*=\s*[^\d\n+\-=]*?(-?\d+(?:\.\d+)?)/u.exec(tail);
+    const value = sum(terms);
+    if (value === undefined || (shown ? value !== Number(shown[1]) : /^\s*=/.test(tail))) return;
+
+    // Each intermediate must be defined before use and consumed exactly
+    // once. Substitute its original signed observations, never just its value.
+    const expanded: number[] = [];
     for (const term of terms) {
-      const index = unused.indexOf(term);
-      if (index < 0) return formula;
-      unused.splice(index, 1);
+      const subtotal = pending.get(Math.abs(term));
+      if (subtotal) {
+        pending.delete(Math.abs(term));
+        for (const input of subtotal) expanded.push(term < 0 ? -input : input);
+      } else expanded.push(term);
     }
-    return " ";
-  });
-  // Reject unsupported notation, a reversed sign or a partial match.
-  return !/\d\s*[+-]\s*\d|[+-]\s+\d|\d\s*[+-]\s*\(|\)\s*[+-]\s*\d/u.test(remaining);
+    if (expanded.length > entries.length) return;
+    if (value === result) {
+      const unused = entries.slice();
+      for (const term of expanded) {
+        const i = unused.indexOf(term);
+        if (i < 0) return;
+        unused.splice(i, 1);
+      }
+      if (unused.length || pending.size) return;
+    } else {
+      if (!shown || value <= 0 || subtotals.includes(value) || entries.some(term => Math.abs(term) === value)) return;
+      pending.set(value, expanded);
+      subtotals.push(value);
+    }
+  }
+  const remaining = plain.replace(sequence, " ");
+  if (pending.size || /\d\s*[+-]\s*\d|[+-]\s+\d|\d\s*[+-]\s*\(|\)\s*[+-]\s*\d/u.test(remaining)) return;
+  return subtotals;
 }
 
 export function reviewCalculation(draft: string, bodies: string[], prompt: string, tables: ReturnType<typeof tableFacts>[]) {
@@ -431,7 +461,8 @@ export function reviewCalculation(draft: string, bodies: string[], prompt: strin
       // inputs. Keep the first answer subject to the full claim checks.
       const proof = plan.evaluate(output);
       if (!proof || observed.some(term => term.value === proof.result)) return;
-      if (!agreesWithLedger(normalizeNumbers(draft), proof.entries, proof.result, proof.units)) return;
+      const subtotals = agreesWithLedger(normalizeNumbers(draft), proof.entries, proof.result, proof.units);
+      if (!subtotals) return;
       const plain = normalizeNumbers(draft.replaceAll("*", ""));
       let matched = false;
       for (const match of plain.matchAll(/(?<![\w.])[-\u2212]?\d+(?:\.\d+)?(?!\w)/gu)) {
@@ -440,7 +471,7 @@ export function reviewCalculation(draft: string, bodies: string[], prompt: strin
         if (unit && !proof.units.has(unit) || unit === "%") return;
         matched = true;
       }
-      if (matched) return { text: draft, result: proof.result, supplied: proof.supplied };
+      if (matched) return { text: draft, result: proof.result, supplied: proof.supplied, subtotals };
     },
   };
 }

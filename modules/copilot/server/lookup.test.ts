@@ -922,3 +922,43 @@ test("a currency marker cannot separate the sign from the verified amount", () =
     assert.equal(session.verify(session.resolve("", { expression: "v1 + v2" })), valid, amount);
   }
 });
+
+test("displayed subtotals must expand to the same signed observations exactly once", () => {
+  const prompt = "What remains in the report?";
+  const session = lookupSession(lookupIntent(prompt), [read("office.doc.read")], prompt);
+  session.observe("office_doc_read", JSON.stringify("Total USD 900. Deduct USD 210, USD 35 and USD 45."));
+  function check(draft: string) {
+    assert.ok(session.calculationSchema(draft));
+    return session.verify(session.resolve("", { expression: "v1 - v2 - v3 - v4" }));
+  }
+  assert.ok(check("$210 + $35 = $245. $245 + $45 = $290. Remaining: $900 − $290 = $610."));
+  assert.ok(check("900 - 210 = 690. 690 - 35 - 45 = 610."));
+  for (const draft of [
+    "900 - 290 = 610.", "210 + 35 = 245. 900 - 210 - 35 - 45 = 610.",
+    "210 + 35 = 244. 900 - 244 - 45 = 610.", "210 + 35 = 245. 900 - 245 - 245 = 610.",
+    "210 - 35 = 175. 900 - 175 - 115 = 610.", "900 - 290 = 610. 210 + 35 + 45 = 290.",
+  ]) assert.equal(check(draft), false, draft);
+});
+
+test("a UTC difference requires one dated body and both reported instants", () => {
+  const prompt = "Compare the calendar time and the email.";
+  const booking = { start: "2032-08-11T04:00:00.000Z", end: "2032-08-11T05:00:00.000Z", durationMinutes: 60 };
+  const answer = "2032-08-11T04:00:00Z and 2032-08-11T04:18:00Z. Gap: 18 minutes.";
+  function verify(preview: string, reply = answer, occurrences = [booking]) {
+    const session = lookupSession(lookupIntent(prompt), ["calendar.event.list", "mail.message.search"].map(read), prompt);
+    session.observe("calendar_event_list", JSON.stringify({ occurrences }));
+    session.observe("mail_message_search", JSON.stringify({ messages: [{ preview, sentAt: "2032-08-10T13:20:45Z" }] }));
+    return session.verify(reply);
+  }
+  const stated = "Arrival 11 August 2032 at 04:18 UTC.";
+  assert.ok(verify(stated));
+  assert.ok(verify("Arrival 2032-08-11T04:18:00Z."));
+  assert.equal(verify(stated, answer, [booking, booking]), false);
+  assert.equal(verify(stated, answer.replace("18 minutes", "19 minutes")), false);
+  assert.equal(verify(stated, answer.replace("18 minutes", "60 minutes")), false);
+  assert.equal(verify(stated, "18 minutes."), false);
+  for (const body of ["04:18 UTC", "11 August 2032 at 04:18", stated + " Earlier 03:17 UTC.",
+    "11 August 2032 at 04:18 UTC+2", "2032-08-12T04:18:00Z", "2032-08-11T04:18:11Z"]) {
+    assert.equal(verify(body), false, body);
+  }
+});
