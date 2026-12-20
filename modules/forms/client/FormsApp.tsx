@@ -4,12 +4,15 @@ import { appById, type AppPageProps } from "@open-workspace/client-core/apps";
 import { PageSurface, SurfaceSearchBox } from "@open-workspace/client-core/frames/PageSurface";
 import { ProductIcon } from "@open-workspace/client-core/shell";
 import { useT } from "@open-workspace/client-core/i18n";
+import { StarterGalleryStatus, useStarterGallery } from "@open-workspace/client-core/home/templates";
 import type { WorkspaceFile } from "@open-workspace/client-core/model";
-import { fileAsNow, listFiles } from "@open-workspace/client-core/storage";
+import { fileAsNow, listFiles, sharingHere } from "@open-workspace/client-core/storage";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import {
   Check,
   ChevronLeft,
+  ChevronsDownUp,
+  ChevronsUpDown,
   Copy,
   Eye,
   Palette,
@@ -21,6 +24,8 @@ import {
 
 const ShareDialog = lazy(() => import("@open-workspace/client-core/sharing/ShareDialog"));
 import {
+  FORM_KIND,
+  formTemplates,
   templateById,
   type FormDefinition,
   type FormPostSubmit,
@@ -84,6 +89,10 @@ function FormsHome({ app, query }: { app: AppPageProps["app"]; query: string }) 
   const baseFileId = fromTable || picked;
   const { forms, refresh, error: listError } = useFormList();
   const [search, setSearch] = useState("");
+  const [expanded, setExpanded] = useState(false);
+  const starters = useStarterGallery(FORM_KIND, sharingHere());
+  const { gallery } = starters;
+  const hasTemplates = gallery && formTemplates.some(entry => !gallery.hidden.includes(entry.id));
   const [aiQuiz, setAiQuiz] = useState(false);
   const [drafting, setDrafting] = useState(false);
   const [aiPrompt, setAiPrompt] = useState("");
@@ -182,11 +191,16 @@ function FormsHome({ app, query }: { app: AppPageProps["app"]; query: string }) 
                 <AgentEntryMark size={16}/> {t("forms.home.aiDraftButton")}
               </button>
             </form>
+            {hasTemplates && <button type="button" className="ph-gallery-button" aria-expanded={expanded}
+              onClick={() => setExpanded(!expanded)}>
+              {t("workspace.templateGallery")}{expanded ? <ChevronsDownUp size={18}/> : <ChevronsUpDown size={18}/>}
+            </button>}
           </div>
 
           {(error || listError) && <div className="fm-banner fm-banner-error" role="alert" style={{ marginBottom: 14 }}>{error || listError}</div>}
 
-          <TemplateGallery busy={busy} onBlank={handleCreateBlank} onCreate={handleCreateFromTemplate} />
+          <StarterGalleryStatus {...starters}/>
+          <TemplateGallery gallery={gallery} expanded={!!hasTemplates && expanded} busy={busy} onBlank={handleCreateBlank} onCreate={handleCreateFromTemplate} />
         </div>
       </section>
 

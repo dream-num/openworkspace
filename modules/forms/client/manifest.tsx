@@ -3,7 +3,7 @@ import type { AppManifest, MiniatureProps } from "@open-workspace/client-core/ap
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { registerMessages } from "@open-workspace/client-core/i18n";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { FORM_KIND, FORM_RESOURCE_TYPE, type FormDefinition } from "@open-workspace/forms-contracts";
+import { FORM_KIND, FORM_RESOURCE_TYPE, formStarterTitles, type FormDefinition } from "@open-workspace/forms-contracts";
 import { artworkIcon } from "@open-workspace/client-core/ui/symbol";
 import sprite from "./product-mark.svg?no-inline";
 
@@ -36,7 +36,7 @@ export const forms: AppManifest = {
       title: "Untitled form",
       color: "#7746c0",
       icon: FormsMark,
-      frame: "page",
+      frame: "sheet",
       create: async ({ parentId, name, templateId }) => {
         const created = await callCapability<FormDefinition>("forms.form.create", {
           title: name,
@@ -56,13 +56,9 @@ export const forms: AppManifest = {
       View: lazy(() => import("./FormFileView")),
       Miniature: FormMiniature,
       SavedCover: lazy(() => import("./FormCover")),
-      templates: [
-        { id: "event-registration", name: "Event registration", subtitle: "Events" },
-        { id: "customer-feedback", name: "Customer feedback", subtitle: "Feedback" },
-        { id: "expense-request", name: "Expense & purchase order", subtitle: "Operations" },
-        { id: "knowledge-quiz", name: "Knowledge assessment quiz", subtitle: "Quiz" },
-        { id: "employee-pulse", name: "Anonymous employee pulse", subtitle: "HR" },
-      ],
+      templates: Object.entries(formStarterTitles).map(([id, entry]) => ({
+        id, ...entry, subtitle: "",
+      })),
     },
   ],
   resourceLinks: [

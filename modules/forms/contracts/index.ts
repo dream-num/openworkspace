@@ -5,5 +5,6 @@ export * from "./validation.ts";
 export * from "./branching.ts";
 export * from "./quiz.ts";
 export * from "./prefill.ts";
+export { formStarterTitles } from "./gallery.ts";
 export * from "./templates.ts";
 export * from "./starters.ts";
