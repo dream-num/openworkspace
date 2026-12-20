@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { prebuiltAdminRoles } from "@open-workspace/core/admin-roles";
 import { delegatableAdminPrivileges } from "@open-workspace/core/departments";
 import { actions } from "@open-workspace/core/access";
 import { accessReviewViaKinds, publicationActions } from "@open-workspace/core/access-review";
@@ -12,6 +13,13 @@ import { reviewResources } from "./reviewResources.ts";
 import english from "./messages.ts";
 import chinese from "./messages.zh-CN.ts";
 
+test("Prebuilt administrator roles have translated labels and descriptions", () => {
+  for (const role of prebuiltAdminRoles) {
+    const key = `organization.admin.role.${role.id.slice("prebuilt:".length)}`;
+    for (const part of ["name", "description"]) assert.ok(Object.hasOwn(chinese, `${key}.${part}`), role.id);
+  }
+});
+
 test("Every optional department responsibility has a localized name", () => {
   for (const privilege of delegatableAdminPrivileges) {
     const key = `organization.adminscopes.priv.${privilege}`;
@@ -22,7 +30,7 @@ test("Every optional department responsibility has a localized name", () => {
 test("The organization pages' Chinese catalog has every message, with its English source's arguments (GLB-021)", async () => {
   const own = Object.fromEntries(Object.entries(chinese).filter(([id]) => id in english));
   assert.deepEqual(await compareCatalogs(english, own), []);
-  // The console pages and the Groups launcher entry keep their English beside the entry.
+  // Console pages, role and privilege definitions and the Groups launcher keep their English beside the entry.
   for (const [id, text] of Object.entries(chinese).filter(([id]) => !(id in english))) {
     assert.match(id, /^organization\.(admin\.|app\.groups\.(name|description)$)/);
     assert.equal((await argumentsOf(text)).size, 0, id);

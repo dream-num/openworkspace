@@ -389,6 +389,12 @@ An unencrypted space with Tasks enabled shows a **Tasks** button next to Files. 
 
 CA6 ([requirements-agent-host.md](../requirements-agent-host.md), AGH-250 to AGH-253). Google Chat has no space-agent scheduling poll to measure, so its parts are made of Chat's measured cards, dialogs, and chips. In a space whose agent has the Meetings duty enabled, non-guest members have **Arrange meeting** in the thread header and under More options, opening a dialog with title, duration (`15`, `30`, `45`, `60` min), participant checkboxes, and optional agenda. The agent posts a time-slot poll card (`ch-meeting-poll`, max-width 440px, radius 12px) listing up to three candidate times formatted in each reader's own time zone and locale, each with a Vote toggle and vote count; only the asker sees **Confirm** and a viewer/editor access selector for post-meeting minutes. Once confirmed, the card shows the scheduled status, agenda, and direct **Join** Meet link; at start time the agent posts a rich meeting card (`ch-card.meeting.rich`) with title, time range, agenda, and Join link, and after the meeting posts the shared minutes document card (`SharedCover`). `tests/chat-space-meetings.spec.ts` keeps screenshots at 1440 × 900 and 390 × 844.
 
+Both **Join** links open the scheduled meeting in a new tab and leave the thread open (CHAT-073, AGH-251, AGH-252). The confirmed poll pairs the chosen time with the [shared tonal button](../../platform/client-core/src/ui/Button.tsx) and a video camera icon. The time can wrap while the button stays centered vertically at the trailing edge. Its [standard height](README.md#control-geometry-across-interface-packs) is 40px in Google and 36px in Slack.
+
+| Confirmed poll before | Confirmed poll now |
+| --- | --- |
+| ![Join as a text link beside the chosen time](screens/chat-meeting-before.png) | ![Join as a video button beside the chosen time](screens/chat-meeting-after.png) |
+
 ### Managing the group
 
 CA3 ([requirements-agent-host.md](../requirements-agent-host.md), AGH-220 to AGH-227). Google Chat has a pinned board in the space header ("Pinned messages") and join approval in Space settings, but no space-agent governance panel, rule flags or inactive-member proposals; those parts follow Chat's measured dialog, side-panel and header controls.

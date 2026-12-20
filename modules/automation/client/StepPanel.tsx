@@ -2,6 +2,7 @@ import { ownMentionReceived } from "@open-workspace/core/chat-platform-installat
 import { chatFlowSend, chatFlowSource } from "@open-workspace/core/recipient";
 import { useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { FLOW_SCHEDULE_METADATA, type FlowDocument, type FlowFinding, type FlowFunction, type FlowSchedule, type FlowScheduleSettings, type FlowStarter, type FlowTask } from "@open-workspace/automation-contracts";
+import { displayTimeZone } from "@open-workspace/client-core/localization";
 import type { DstPolicy } from "@open-workspace/core/localization";
 import { expressionBody, isExpression, parse, pathOf, piecesOf, valueOf, writePath, type Piece } from "@open-workspace/automation-contracts/expression";
 import {
@@ -1479,10 +1480,6 @@ const SCHEDULE_MODES: ScheduleMode[] = ["daily", "weekdays", "weekly", "monthly"
 const WEEKDAYS = ["1", "2", "3", "4", "5", "6", "0"] as const;
 const DAYS_OF_MONTH = Array.from({ length: 28 }, (_, index) => String(index + 1));
 
-function browserTimeZone(): string {
-  try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"; } catch { return "UTC"; }
-}
-
 function zoneGroup(zone: string) {
   switch (zone.split("/")[0]) {
     case "Asia": return "flows.groups.asia";
@@ -1554,7 +1551,7 @@ function ScheduleStarterFields({ definition, activeSchedule, editable, onChange 
   const loadedZones = useLoaded(() => api.timeZones(), []);
   const zones = useMemo(() => {
     const base = loadedZones.value?.zones?.length ? loadedZones.value.zones : fallbackZones();
-    const list = new Set<string>([browserTimeZone(), ...base]);
+    const list = new Set<string>([displayTimeZone(), ...base]);
     if (timeZone) list.add(timeZone);
     return [...list].sort();
   }, [loadedZones.value, timeZone]);
@@ -1726,7 +1723,7 @@ function StarterPanel({ file, definition, starters, editable, onChange, findings
       if (!next.input) next.input = { schema: { format: "json", document: { type: "object", properties: {} } } };
     } else if (value === TIMED) {
       next.schedule = { cron: "0 9 * * 1-5" };
-      next.document = { ...next.document, metadata: { ...metadata, [FLOW_SCHEDULE_METADATA]: { timeZone: browserTimeZone(), dst: { skipped: "skip", repeated: "earlier" }, expired: "cancel" } } };
+      next.document = { ...next.document, metadata: { ...metadata, [FLOW_SCHEDULE_METADATA]: { timeZone: displayTimeZone(), dst: { skipped: "skip", repeated: "earlier" }, expired: "cancel" } } };
       delete next.input;
     } else if (value) { next.schedule = { on: { one: { with: { type: value } } } }; delete next.input; } else delete next.schedule;
     onChange(next);

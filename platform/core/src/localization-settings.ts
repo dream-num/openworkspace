@@ -12,6 +12,7 @@ export const localizationSettingKeys = {
   timeZone: "localization.timeZone",
   followDevice: "localization.followDevice",
   allowedUiLocales: "localization.allowedUiLocales",
+  currencyDisplay: "localization.currencyDisplay",
 } as const;
 
 type PreferenceValues = Required<Pick<LocalizationPreferences, "uiLocale" | "formatLocale" | "timeZone">> & { followDevice: boolean };
@@ -57,7 +58,7 @@ export interface LocalizationPreferencesReset extends LocalizationPreferencesInp
 }
 
 export interface LocalizationPreferencesChanged {
-  scope: "user" | "organization";
+  scope: "user" | "organization" | "department" | "group";
   /** Settings changed by one save, with their resulting versions. */
   versions: Partial<Record<keyof typeof localizationSettingKeys, number>>;
 }
@@ -76,7 +77,7 @@ const preferenceState = (value: JsonSchema): JsonSchema => ({
     value, own: value, configured: value, version, source: { enum: [...configLayers, "device"] },
     locked: {
       type: "object", additionalProperties: false, required: ["by", "reason"],
-      properties: { by: { enum: configLayers }, reason: { type: "string" } },
+      properties: { by: { enum: configLayers }, reason: { type: "string" }, departmentId: { type: "string" }, groupId: { type: "string" } },
     },
   },
 });
@@ -143,11 +144,11 @@ export const localizationPreferencesCapabilities = {
 
 export const localizationPreferencesChanged: EventDefinition = {
   type: "localization.preferences.changed", version: 1,
-  description: "Personal or organization language and region settings changed. The versions identify which settings to read again.",
+  description: "Language, region or currency settings changed. The versions identify which settings to read again.",
   data: {
     type: "object", additionalProperties: false, required: ["scope", "versions"],
     properties: {
-      scope: { enum: ["user", "organization"] },
+      scope: { enum: ["user", "organization", "department", "group"] },
       versions: {
         type: "object", minProperties: 1, additionalProperties: false,
         properties: Object.fromEntries(Object.keys(localizationSettingKeys).map((key) => [key, { ...version, minimum: 1 }])),

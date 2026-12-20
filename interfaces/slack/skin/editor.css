@@ -47,6 +47,28 @@
 .editor-share > .popover-trigger .editor-caret { margin-inline-start: 2px; fill: currentColor; }
 .editor-share .popover-items { min-width: 210px; }
 .editor-share .popover-items svg { color: var(--ow-color-on-surface-variant); }
+/* Compact single-row desktop header for editors with their own docked workbench (e.g. Smart Tables). */
+.editor-compact .editor-header { min-height: var(--ow-control-height-44); padding-block: 4px; padding-inline: 8px 12px; }
+.editor-compact .editor-home { flex-basis: 32px; width: 32px; height: var(--ow-control-height-32); }
+.editor-compact .editor-more[data-popup-open] { background: var(--ow-color-state-hover); color: var(--ow-color-on-surface); }
+
+/* Floating top-start capsule over full-bleed canvas editors (e.g. Whiteboard). */
+.editor-stage { position: relative; flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.editor-floating .editor-float { position: absolute; inset-block-start: 20px; inset-inline-start: 20px; z-index: 25; display: flex; align-items: center; gap: 4px; box-sizing: border-box; max-inline-size: calc(100% - 40px); min-height: var(--ow-control-height-48); padding-block: 6px; padding-inline: 6px 8px; border: 1px solid var(--ow-color-outline-variant); border-radius: var(--ow-radius-md); background: var(--ow-color-surface); box-shadow: var(--ow-elevation-menu); user-select: none; transition: margin-inline-start var(--ow-motion-duration-short) var(--ow-motion-easing); }
+.editor-float-menu { display: inline-flex; align-items: center; gap: 2px; height: var(--ow-control-height-36); padding-block: 0; padding-inline: 6px 4px; border: 0; border-radius: var(--ow-radius-sm); background: transparent; color: var(--ow-color-on-surface-variant); cursor: pointer; text-decoration: none; }
+.editor-float-menu:hover, .editor-float-menu[data-popup-open] { background: var(--ow-color-state-hover); color: var(--ow-color-on-surface); }
+.editor-float-menu .editor-caret { fill: currentColor; }
+.editor-float-divider { flex: 0 0 auto; width: 1px; height: var(--ow-control-height-18); margin-inline: 2px; background: var(--ow-color-outline-variant); }
+.editor-float .editor-name { max-width: min(24vw, 240px); margin-inline-end: 0; }
+.editor-float .editor-name > span, .editor-float .editor-name > input { height: var(--ow-control-height-26); font: var(--ow-font-weight-bold) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-display); }
+.editor-float .editor-return { margin-inline-start: 2px; }
+.editor-float .editor-share > .popover-trigger { height: var(--ow-control-height-30); padding-inline: 10px 8px; }
+@media (max-width: 1080px) {
+  .editor-float .editor-share > .popover-trigger span { display: none; }
+  .editor-float .editor-share > .popover-trigger { padding-inline: 8px 6px; }
+  .editor-float .editor-name { max-width: min(18vw, 160px); }
+}
+
 .univer-host { position: relative; flex: 1 1 auto; min-width: 0; min-height: 0; isolation: isolate; }
 .univer-mount { width: 100%; height: 100%; }
 .editor-message { min-height: 140px; }
@@ -175,6 +197,6 @@
   .ow-search { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .editor-home, .ow-search { transition: none; }
+  .editor-home, .editor-float, .ow-search { transition: none; }
 }
 }

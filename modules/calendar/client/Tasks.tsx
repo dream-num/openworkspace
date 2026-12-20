@@ -6,6 +6,7 @@ import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type DragEvent, type KeyboardEvent } from "react";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
+import { useFormatLocale } from "@open-workspace/client-core/localization";
 import { useSidebarHeaderAction } from "@open-workspace/client-core/interface";
 import { composing } from "@open-workspace/client-core/text";
 import { useLiveEvents } from "@open-workspace/client-core/live";
@@ -342,7 +343,7 @@ export function TodoChips({ todo, zone, today, me, spaceName, onClearDue }: {
   todo: Todo; zone: TimeZoneId; today: PlainDate; me: string; onClearDue?: () => void;
 }) {
   const t = useT();
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const dayWord = (date: PlainDate) => date === today ? t("calendar.tasks.today") : date === addDays(today, 1) ? t("calendar.tasks.tomorrow") : date === addDays(today, -1) ? t("calendar.tasks.yesterday")
     : dateText(date, locale, { weekday: "short", month: "short", day: "numeric" });
   const due = todo.due && (todo.due.at
@@ -397,7 +398,8 @@ function ListCard({ list, allLists, listNameOf, name, todos, stepsOf, highlighte
   onFail: (failure: unknown) => void;
 }) {
   const t = useT();
-  const locale = useLocale();
+  const locale = useFormatLocale();
+  const language = useLocale();
   const storageId = list?.id ?? name;
   const [sortMode, setSortMode] = useState<SortMode>(() => (localStorage.getItem(sortKey(me, storageId)) as SortMode | null) ?? "order");
   const [menuOpen, setMenuOpen] = useState(false);
@@ -437,8 +439,8 @@ function ListCard({ list, allLists, listNameOf, name, todos, stepsOf, highlighte
   // Manual positions belong to a single list. Keep linked space rows outside that ordering.
   const local = list?.primary ? active.filter(todo => todo.list === list.id) : active;
   const open = sortMode === "order" && list?.primary
-    ? [...sortTodos(local, sortMode, locale), ...active.filter(todo => todo.list !== list.id)]
-    : sortTodos(active, sortMode, locale);
+    ? [...sortTodos(local, sortMode, language), ...active.filter(todo => todo.list !== list.id)]
+    : sortTodos(active, sortMode, language);
   const done = todos.filter((todo) => todo.state === "done");
   // Clearing a personal list must not delete completed work from a shared space.
   const completedInList = list?.primary ? done.filter(todo => todo.list === list.id) : done;
@@ -771,7 +773,7 @@ function InlineTaskEditor({ todo, zone, today, tomorrow, onSave, onOpenDetails, 
   onOpenDetails: () => void; onClose: () => void;
 }) {
   const t = useT();
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const [title, setTitle] = useState(todo.title);
   const [notes, setNotes] = useState(todo.notes ?? "");
   const [showPicker, setShowPicker] = useState(false);

@@ -480,7 +480,8 @@ export default function Storage() {
                     <td className="ad-record-title">{item.name}</td>
                     <td data-label={t("admin.storage.col.owner")}>{item.ownerId ? <PersonChip id={item.ownerId} name={item.ownerName} size={22}/> : "—"}</td>
                     <td data-label={t("admin.storage.col.size")}><strong>{formatStorageBytes(item.bytes)}</strong></td>
-                    <td className="stg-muted">{item.recommendation}</td>
+                    <td className="stg-muted">{item.kind === "trash" ? t("admin.storage.removeTrash")
+                      : item.kind === "large_file" ? t("admin.storage.reviewFile") : item.recommendation}</td>
                   </tr>
                 ))}
               </tbody>

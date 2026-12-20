@@ -456,7 +456,7 @@ export function shownMigration(move: MigrationRecord): MigrationView {
 
 export function regionCapabilities(options: {
   repository: RegionRepository; events: Events; residency: Residency; moves: Moves; home: string;
-  operations(workspace: string): Promise<unknown>;
+  operations(workspace: string, context: ExecutionContext): Promise<unknown>;
   compliance?(workspace: string): Promise<ComplianceReport>;
   memberships?: () => Memberships | undefined;
   now?(): number;
@@ -632,7 +632,7 @@ export function regionCapabilities(options: {
     }),
     capability<Record<string, never>>(ops.getOperations, async (_input, context) => {
       deployment(context, "see what the server runs on");
-      return options.operations(context.workspace);
+      return options.operations(context.workspace, context);
     }),
   ];
 }

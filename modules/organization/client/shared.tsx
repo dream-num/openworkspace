@@ -7,16 +7,17 @@ import { CapabilityRefusal, callCapability as capability } from "@open-workspace
 import { translateText, useLocale, useT } from "@open-workspace/client-core/i18n";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { errorText, Modal } from "@open-workspace/client-core/shell";
-import type { AdminPrivilegeId } from "@open-workspace/core/admin-privileges";
 import { isPrebuiltAdminRoleId, type AdminPrivilegeDefinition } from "@open-workspace/core/admin-roles";
+import type { AdminPrivilegeId } from "@open-workspace/core/admin-privileges";
 import { administers, type Member, type WorkspaceRole } from "@open-workspace/core/organization";
 import "./organization.css";
 
 export { capability };
 
-/** Only registered roles have catalog text. Keep custom names and descriptions exactly as entered. */
-export function adminRoleText(id: string, field: "name" | "description", value: string) {
-  return isPrebuiltAdminRoleId(id) ? translateText(`organization.admin.role.${id.slice("prebuilt:".length)}.${field}`, value) : value;
+/** Only registry roles have translated labels. A custom role's name and description belong to its author. */
+export function adminRoleText(id: string, text: string = id, part: "name" | "description" = "name") {
+  if (!isPrebuiltAdminRoleId(id)) return text;
+  return translateText(`organization.admin.role.${id.slice("prebuilt:".length)}.${part}`, text);
 }
 
 export function privilegeName(privilege: AdminPrivilegeDefinition) {

@@ -77,7 +77,7 @@ export default function WorkspaceMail() {
           <tbody>
             <tr><th scope="row">{t("admin.mail.state")}</th><td>
               <span className={`ad-status${view.state === "ready" ? "" : view.state === "failing" ? " refused" : " planned"}`}>{t(`admin.mail.state.${view.state}`)}</span>
-              {view.reason && <p className="ad-hint">{view.reason}</p>}
+              {view.reason && <p className="ad-hint">{view.route === "off" ? t("admin.mail.chooseRoute") : view.reason}</p>}
             </td></tr>
             <tr><th scope="row">{t("admin.mail.route")}</th><td>{t(`admin.mail.route.${view.route}`, { host: view.smtp.host ?? "", port: view.smtp.port })}</td></tr>
             <tr><th scope="row">{t("admin.mail.from")}</th><td>

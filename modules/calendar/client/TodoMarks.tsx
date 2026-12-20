@@ -1,5 +1,6 @@
 import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
-import { useLocale, useT } from "@open-workspace/client-core/i18n";
+import { useT } from "@open-workspace/client-core/i18n";
+import { useFormatLocale } from "@open-workspace/client-core/localization";
 import type { TimeZoneId } from "@open-workspace/core/localization";
 import { timeText } from "./format";
 import { snapped } from "./tasks-layout";
@@ -95,7 +96,7 @@ export function TodoBlock({ todo, span = false, style, hour, zone, columnWidth, 
   onOpen: () => void; onComplete: () => void; onMove: (move: GridMove) => void;
 }) {
   const t = useT();
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const movable = todo.access !== "read";
   const drag = useDrag(hour, columnWidth, onMove, onOpen);
   const start = timeText(todo.planned!.startAt, zone, locale), end = timeText(todo.planned!.endAt, zone, locale);
@@ -121,7 +122,7 @@ export function DueMark({ todo, timed, style, hour, zone, columnWidth, onOpen, o
   todo: Todo; timed: boolean; style: CSSProperties; hour: number; zone: TimeZoneId; columnWidth: () => number; onOpen: () => void; onMove: (move: GridMove) => void;
 }) {
   const t = useT();
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const movable = todo.access !== "read";
   const drag = useDrag(hour, columnWidth, onMove, onOpen);
   const done = todo.state === "done";

@@ -18,7 +18,7 @@ import { ProfileAvatarControls } from "./ProfileAvatarControls";
 import { callCapability } from "./capabilities";
 import { openFeedbackDialog } from "./feedback/trigger";
 import { formFactorChoice, setFormFactor, useFormFactor } from "./formFactor";
-import { useT } from "./i18n";
+import { localeNames, useLocale, useT } from "./i18n";
 import { forgetCards } from "./people/directory";
 import {
   accountDisplayName,
@@ -37,6 +37,7 @@ import {
   ChevronRight,
   CircleHelp,
   Compass,
+  Globe,
   ListChecks,
   Lock,
   LogOut,
@@ -118,6 +119,7 @@ function FirstTimeSetup({ guest }: { guest: boolean }) {
 export default function AccountPanel({ workspaceItem, children }: { workspaceItem?: ReactNode; children?: ReactNode }) {
   const t = useT();
   const who = useSession();
+  const locale = useLocale();
   const accountApps = useAccountApps();
   const nameFieldId = useId();
   const bioFieldId = useId();
@@ -224,7 +226,8 @@ export default function AccountPanel({ workspaceItem, children }: { workspaceIte
     : fixed && <button type="button" className="account-footer-action" onClick={() => setFormFactor("auto")}><Smartphone size={18}/>{t("workspace.mobileVersion")}</button>;
 
   // Promote Settings into the quick actions when the current account can open it.
-  const quickSettings = withAccounts && current ? accountApps.find((app) => app.id === "settings") : undefined;
+  const settings = accountApps.find((app) => app.id === "settings");
+  const quickSettings = withAccounts && current ? settings : undefined;
   const excludedIds = quickSettings ? new Set<string>([quickSettings.id]) : undefined;
   const groups = groupAccountApps(accountApps, excludedIds);
 
@@ -437,6 +440,19 @@ export default function AccountPanel({ workspaceItem, children }: { workspaceIte
       </div>)}
 
       {failure && <p className="account-note" role="alert">{failure}</p>}
+
+      {settings && (
+        <div className="account-section">
+          <div className="account-card">
+            <a className="account-row" href={appPath(settings)}>
+              <Globe size={20}/>
+              <span className="account-row-label">{t("workspace.account.languageAndRegion")}</span>
+              <span>{localeNames[locale] ?? locale}</span>
+              <ChevronRight size={16} className="account-chevron ow-mirror"/>
+            </a>
+          </div>
+        </div>
+      )}
 
       {groups.map((group) => (
         <div key={group.id} className="account-section">

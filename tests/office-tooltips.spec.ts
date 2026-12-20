@@ -209,10 +209,12 @@ test("other Univer Office editors (Sheets, Slides, Smart Tables, Whiteboard, PDF
       await expect(page.locator(".ow-tooltip"), `${product} Univer button #${idx} must not open .ow-tooltip`).toHaveCount(0);
     }
 
-    // Confirm OWS header icon button still gets its `.ow-tooltip` on the same editor page.
-    const starBtn = page.getByRole("button", { name: "Add star", exact: true });
-    await starBtn.hover();
+    // Confirm OWS chrome icon button still gets its `.ow-tooltip` on the same editor page.
+    // Whiteboard moves Star into its floating top-start product menu, so verify that floating menu button's tooltip.
+    const expectedTooltip = product === "Whiteboard" ? "Whiteboard menu" : "Add star";
+    const chromeBtn = page.getByRole("button", { name: expectedTooltip, exact: true });
+    await chromeBtn.hover();
     await expect(page.locator(".ow-tooltip")).toBeVisible({ timeout: 5_000 });
-    await expect(page.locator(".ow-tooltip")).toHaveText("Add star");
+    await expect(page.locator(".ow-tooltip")).toHaveText(expectedTooltip);
   }
 });

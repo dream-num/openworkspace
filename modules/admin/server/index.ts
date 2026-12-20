@@ -11,7 +11,7 @@ import { administers } from "@open-workspace/core/organization";
 import { MINIMUM_GROUP_SIZE_SETTING_KEY, validateMinimumGroupSize } from "@open-workspace/core/privacy";
 import { ADMIN_PRIVILEGES, ADMIN_ROLE_REPOSITORY, grantedAdminPrivilege, isUnrestrictedOrgAdmin, type AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import { CAPABILITIES, type Capability } from "@open-workspace/server-core/capabilities";
-import { CONFIGURATION, deploymentChoice, deploymentSettings, deploymentSwitch, placesOf, type ChangeRequest, type ConfigContext, type ConfigurationService } from "@open-workspace/server-core/config/service";
+import { CONFIGURATION, deploymentChoice, deploymentSettings, deploymentSwitch, placesOf, type ChangeRequest, type ConfigContext, type ConfigReader, type ConfigurationService } from "@open-workspace/server-core/config/service";
 import { INSTALLED_INTERFACES } from "@open-workspace/server-core/config/interface";
 import { AUDIT_LOG, noteAudit } from "@open-workspace/server-core/audit";
 import { EVENTS, type Events } from "@open-workspace/server-core/events";
@@ -400,8 +400,8 @@ export function adminCapabilities(configuration: ConfigurationService, localizat
     if (scope === "group" && !definition.scopes.includes("group")) throw new WorkspaceError("forbidden", "This setting does not support IT group exceptions.");
     return definition;
   };
-  const effective = (key: string, at: ConfigContext) => key === localizationSettingKeys.uiLocale && localization && !at.department && !at.group
-    ? localization.defaultLanguage(at.organization) : configuration.resolve(key, at);
+  const effective = (key: string, at: ConfigContext) => key === localizationSettingKeys.uiLocale && localization
+    ? localization.defaultLanguage(at.organization, at) : configuration.resolve(key, at);
   type Change = Target & { key: string; value?: unknown; lock?: string | null; expectedVersion: number; expectedWorkspace?: string };
   const run: Record<string, (input: never, context: ExecutionContext) => unknown> = {
     "admin.setting.list": async (input: Target & { scope: "deployment" | "organization" | "department" | "group" | "user" }, context: ExecutionContext) => {
@@ -473,8 +473,10 @@ export function adminCapabilities(configuration: ConfigurationService, localizat
       const settings = [];
       for (const def of configuration.definitions()) {
         if (def.type === "secret" || !(def.scopes.includes("department") || def.scopes.includes("group"))) continue;
-        const current = await configuration.inspectMember(def.key, at, { groups, departments });
-        const proposed = next ? await configuration.inspectMember(def.key, at, next) : undefined;
+        const resolve = def.key === localizationSettingKeys.uiLocale && localization
+          ? (reader: ConfigReader) => localization.defaultLanguage(workspace, at, reader) : undefined;
+        const current = await configuration.inspectMember(def.key, at, { groups, departments }, resolve);
+        const proposed = next ? await configuration.inspectMember(def.key, at, next, resolve) : undefined;
         settings.push({ key: def.key, label: def.label, translations: def.translations, floor: def.floor,
           ...current, ...(proposed ? { next: proposed.effective } : {}) });
       }

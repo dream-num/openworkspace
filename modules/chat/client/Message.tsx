@@ -311,7 +311,7 @@ export function MeetingCardView({ meeting, ready }: { meeting: NonNullable<ChatM
         <span className="ch-card-name">{meeting.title || t("chat.meeting")}</span>
         {meeting.start && meeting.end && <small className="ch-card-meeting-time">{formatMeetingRange(meeting.start, meeting.end, locale)}</small>}
       </div>
-      {meeting.link && ready ? <a className="ch-card-open" href={meeting.link} target={meeting.link.startsWith("#") ? undefined : "_blank"} rel="noopener noreferrer">{t("chat.join")}</a>
+      {meeting.link && ready ? <a className="ch-card-open" href={meeting.link} target="_blank" rel="noopener noreferrer">{t("chat.join")}</a>
         : <span className="ch-card-open disabled" title={t("chat.meetingWaits")}>{t("chat.join")}</span>}
     </div>
     {meeting.agenda && <p className="ch-card-meeting-agenda">{meeting.agenda}</p>}

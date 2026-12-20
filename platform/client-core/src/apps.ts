@@ -13,7 +13,7 @@ import type { ResourceLinkDeclaration } from "@open-workspace/core/resource-link
 import { registerResourceLinks, resetResourceLinks } from "./resource-links";
 import type { BrandSource } from "./brand";
 import { callCapability } from "./capabilities";
-import type { EditorModule } from "./editor/session";
+import type { EditorChrome, EditorModule } from "./editor/session";
 import type { FormFactor } from "./formFactor";
 import { translate, translateText, type Locale } from "./i18n";
 import { containers, isContainer, type Kind, type WorkspaceFile } from "./model";
@@ -210,6 +210,8 @@ export interface FileKind {
   mobile?: MobileKind;
   /** Capabilities the editor reads only when mounted. A change reopens it after flushing the old session. */
   mountCapabilities?: (keyof FileCapabilities)[];
+  /** Initial desktop editor shell chrome before the editor module resolves, preventing header flash. */
+  chrome?: EditorChrome;
   /** False for a kind that people do not start from nothing, as an upload. */
   creatable?: boolean;
   /** Optional module-owned creator when creating a file of this kind needs extra server state (e.g. Forms + bound smart table). */

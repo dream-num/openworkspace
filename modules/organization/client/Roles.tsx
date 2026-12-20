@@ -91,10 +91,13 @@ function RoleDirectory({ route, delegatedScopes, roleAssignments }: AdminPagePro
     () => new Map((departments.answer?.departments ?? []).map((dept) => [dept.id, dept])),
     [departments.answer],
   );
-  const privilegeById = useMemo(
-    () => new Map((privilegesCatalog.answer?.privileges ?? []).map((priv) => [priv.id, priv])),
-    [privilegesCatalog.answer],
-  );
+  const privileges = useMemo(() => (privilegesCatalog.answer?.privileges ?? []).map(privilege => ({
+    ...privilege,
+    name: privilegeName(privilege),
+    description: translateText(`organization.admin.privilege.${privilege.id}.description`, privilege.description),
+    registryText: [privilege.name, privilege.description].join(" "),
+  })), [privilegesCatalog.answer, t]);
+  const privilegeById = useMemo(() => new Map(privileges.map(privilege => [privilege.id, privilege])), [privileges]);
   const holders = (role: string) => (members.answer ?? []).filter((member) => member.role === role && member.state === "active");
   const activeMembers = useMemo(
     () => (members.answer ?? []).filter((member) => member.state === "active" && member.role !== "guest"),
@@ -208,11 +211,11 @@ function RoleDirectory({ route, delegatedScopes, roleAssignments }: AdminPagePro
         </tr></thead>
         <tbody>{adminRoles.answer.roles.map((role) => <tr key={role.id}>
           <td>
-            <strong>{adminRoleText(role.id, "name", role.name)}</strong>{" "}
+            <strong>{adminRoleText(role.id, role.name)}</strong>{" "}
             {role.prebuilt
               ? <span className="og-dept-badge"><Lock size={14}/> {t("organization.adminroles.prebuiltBadge")}</span>
               : <span className="og-dept-badge primary">{t("organization.adminroles.customBadge")}</span>}
-            {role.description && <span className="og-reading">{adminRoleText(role.id, "description", role.description)}</span>}
+            {role.description && <span className="og-reading">{adminRoleText(role.id, role.description, "description")}</span>}
           </td>
           <td data-label={t("organization.adminroles.scope")}>
             <span className="og-dept-badge">
@@ -223,10 +226,9 @@ function RoleDirectory({ route, delegatedScopes, roleAssignments }: AdminPagePro
             {role.allPrivileges || role.privileges.includes("*")
               ? <span className="og-dept-badge primary">{t("organization.adminroles.allPrivileges")}</span>
               : <div className="og-chip-list">
-                  {role.privileges.slice(0, 6).map((privId) => {
-                    const privilege = privilegeById.get(privId);
-                    return <span key={privId} className="og-dept-badge" title={privId}>{privilege ? privilegeName(privilege) : privId}</span>;
-                  })}
+                  {role.privileges.slice(0, 6).map((privId) => <span key={privId} className="og-dept-badge" title={privId}>
+                    {privilegeById.get(privId)?.name ?? privId}
+                  </span>)}
                   {role.privileges.length > 6 && <span className="og-dept-badge">
                     {t("organization.adminroles.morePrivileges", { count: role.privileges.length - 6 })}
                   </span>}
@@ -277,7 +279,7 @@ function RoleDirectory({ route, delegatedScopes, roleAssignments }: AdminPagePro
                 <span className="og-dept-badge">{t(`organization.groups.kind.${entry.principalKind}`)}</span>
               </td>
               <td>
-                <strong>{adminRoleText(entry.roleId, "name", entry.roleName ?? entry.roleId)}</strong>
+                <strong>{adminRoleText(entry.roleId, entry.roleName)}</strong>
                 {entry.rolePrebuilt
                   ? <span className="og-reading">{t("organization.adminroles.prebuiltBadge")}</span>
                   : <span className="og-reading">{t("organization.adminroles.customBadge")}</span>}
@@ -367,7 +369,7 @@ function RoleDirectory({ route, delegatedScopes, roleAssignments }: AdminPagePro
 
     {(creatingRole || editingRole) && <CustomRoleDialog
       role={editingRole}
-      privileges={privilegesCatalog.answer?.privileges ?? []}
+      privileges={privileges}
       onClose={() => { setCreatingRole(false); setEditingRole(undefined); }}
       onSaved={() => { setCreatingRole(false); setEditingRole(undefined); reloadAll(); }}
     />}
@@ -443,7 +445,7 @@ function RoleDirectory({ route, delegatedScopes, roleAssignments }: AdminPagePro
 
 function CustomRoleDialog({ role, privileges, onClose, onSaved }: {
   role?: AdminRole;
-  privileges: AdminPrivilegeDefinition[];
+  privileges: (AdminPrivilegeDefinition & { registryText: string })[];
   onClose: () => void;
   onSaved: () => void;
 }) {
@@ -458,12 +460,10 @@ function CustomRoleDialog({ role, privileges, onClose, onSaved }: {
     const byModule = new Map<string, AdminPrivilegeDefinition[]>();
     for (const priv of privileges) {
       const mod = priv.module ?? "workspace";
-      const name = privilegeName(priv);
-      const description = translateText(`organization.admin.privilege.${priv.id}.description`, priv.description);
       const section = translateText(`organization.admin.privilegeModule.${mod}`, mod);
-      if (q && ![priv.id, mod, section, priv.name, name, priv.description, description].some(text => text?.toLowerCase().includes(q))) continue;
+      if (q && ![priv.id, mod, section, priv.registryText, priv.name, priv.description].some(text => text?.toLowerCase().includes(q))) continue;
       const list = byModule.get(mod) ?? [];
-      list.push({ ...priv, name, description });
+      list.push(priv);
       byModule.set(mod, list);
     }
     return [...byModule.entries()].sort(([a], [b]) => a.localeCompare(b));
@@ -600,7 +600,7 @@ function AssignAdminRoleDialog({ initialMember, roles, members, groups, departme
         setScopeKind("organization");
       }} required>
         <option value="" disabled>{t("organization.grants.chooseRole")}</option>
-        {available.map((r) => <option key={r.id} value={r.id}>{adminRoleText(r.id, "name", r.name)}</option>)}
+        {available.map((r) => <option key={r.id} value={r.id}>{adminRoleText(r.id, r.name)}</option>)}
       </SelectControl>
     </label>
     <GrantRecipient members={members} groups={groups} fixed={initialMember} kind={principalKind} id={principalId}

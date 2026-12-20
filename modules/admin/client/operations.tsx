@@ -5,6 +5,7 @@ import type { SettingTranslation } from "@open-workspace/core/configuration";
 import { FALLBACK_LANGUAGE } from "@open-workspace/core/localization";
 import { errorText } from "@open-workspace/client-core/shell";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
+import { providerName } from "./provider-name";
 import "./regions.css";
 
 /*
@@ -36,7 +37,15 @@ export default function Operations() {
   const [packs, setPacks] = useState<Pack[]>();
   const [failure, setFailure] = useState("");
   useEffect(() => {
-    capability<Report>("region.operations.get").then(setReport, (error: unknown) => setFailure(errorText(error)));
+    let active = true;
+    setFailure("");
+    capability<Report>("region.operations.get").then(
+      answer => { if (active) setReport(answer); },
+      (error: unknown) => { if (active) setFailure(errorText(error)); },
+    );
+    return () => { active = false; };
+  }, [locale]);
+  useEffect(() => {
     // Every language a person can choose: its catalogs are fetched as the page fetches them, and what they lack is counted.
     // The last language of every chain is the source of the texts: it lacks none by definition.
     void Promise.all(locales.map(async (tag) => {
@@ -105,7 +114,7 @@ export default function Operations() {
         {report.providers.length === 0 ? <p className="ad-message">{t("admin.operations.noProviders")}</p> : <div className="ad-scroll"><table className="ad-table ad-records" aria-labelledby="op-providers">
           <thead><tr><th>{t("admin.operations.provider")}</th><th>{t("admin.operations.kind")}</th><th>{t("admin.operations.providerRegion")}</th><th>{t("admin.operations.does")}</th><th>{t("admin.operations.policy")}</th></tr></thead>
           <tbody>{report.providers.map((provider) => <tr key={provider.id}>
-            <td className="ad-record-title">{provider.name} <code className="ad-code">{provider.id}</code></td>
+            <td className="ad-record-title">{providerName(provider)} <code className="ad-code">{provider.id}</code></td>
             <td data-label={t("admin.operations.kind")}>{provider.kind}</td>
             <td data-label={t("admin.operations.providerRegion")}>{provider.region ? <code className="ad-code">{provider.region}</code> : t("admin.operations.notDeclared")}{provider.private && <span className="ad-status">{t("admin.operations.private")}</span>}</td>
             <td data-label={t("admin.operations.does")}>{[provider.stores && t("admin.operations.stores"), provider.processes && t("admin.operations.processes")].filter(Boolean).join(", ")}</td>

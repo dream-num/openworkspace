@@ -1,0 +1,18 @@
+export default {
+  "region.operations.icu": "The runtime formats all {count, number} interface languages itself (ICU {version}).",
+  "region.operations.fallback": "The runtime does not format {tags} itself. Numbers and dates use fallback formats. Run Node.js with full ICU.",
+  "region.operations.timeZones": "Time zones are release {version} of the IANA database, with {count, number} zones.",
+  "region.operations.unknownZone": "The release of the time zone database is not known here, so schedules are not planned by it.",
+  "region.operations.zoneFailure": "Time zones cannot be trusted here ({reason}). Schedules and deadlines that depend on them stop.",
+  "region.operations.languages": "{missing, number} of {count, number} interface languages have no texts of their own yet and are shown in their fallback language.",
+  "region.operations.complete": "Every interface language has texts of its own.",
+  "region.operations.fonts": "This server registers no font set. It does not manage fonts or versions for Chinese, Japanese, Korean or Arabic.",
+  "region.operations.providerFailure": "{modules} could not say where its providers keep and compute data. {reason}",
+  "region.operations.providers": "{count, plural, one {# provider has} other {# providers have}} declared where they keep and compute data.",
+  "region.operations.none": "No module has declared providers outside the workspace's own stores.",
+  "region.operations.residency": "The residency check answers. The policy is read from {keys}.",
+  "region.operations.residencyFailure": "The residency check cannot be made, so work that stores, processes or sends an organization's data stops. {reason}",
+  "region.operations.moves": "Organizations can be moved to another region.",
+  "region.operations.noMoves": "This deployment runs one region. A move can be planned but cannot be started.",
+  "region.operations.unknown": "unknown",
+};

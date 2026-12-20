@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { useLocale, useT } from "@open-workspace/client-core/i18n";
+import { useT } from "@open-workspace/client-core/i18n";
+import { useFormatLocale } from "@open-workspace/client-core/localization";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { ChevronLeft, ChevronRight, Minus, Plus, X } from "@open-workspace/client-core/ui/icons";
@@ -49,7 +50,7 @@ export function PeriodFields({ row, change }: { row: BookingPeriod; change: (row
 function DatePicker({ date, firstDay, exclude, pick, close }: {
   date: string; firstDay: WeekDay; exclude: string[]; pick: (date: string) => void; close: () => void;
 }) {
-  const t = useT(), locale = useLocale();
+  const t = useT(), locale = useFormatLocale();
   const [cursor, setCursor] = useState(date);
   const start = weekStart(cursor.slice(0, 8) + "01", firstDay);
   const days = Array.from({ length: 42 }, (_, i) => addDays(start, i));
@@ -89,7 +90,7 @@ export function AdjustedHours({ date, firstDay, windows, rows, change }: {
   date: string; firstDay: WeekDay; windows: BookingWindow[]; rows: BookingAdjustment[];
   change: (rows: BookingAdjustment[], focus?: string) => void;
 }) {
-  const t = useT(), locale = useLocale();
+  const t = useT(), locale = useFormatLocale();
   const [editing, setEditing] = useState<string>();
   const trigger = useRef<HTMLElement | null>(null);
   const close = () => { setEditing(undefined); trigger.current?.focus({ preventScroll: true }); };

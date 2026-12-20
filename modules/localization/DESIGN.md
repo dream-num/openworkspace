@@ -8,7 +8,9 @@ How this part is built. What it owns and where it stands is in [README.md](READM
 
 ## Contracts
 
-The [settings contracts](../../platform/core/src/localization-settings.ts) define the personal capabilities and the versioned change event. The `LOCALIZATION` token takes an organization and optional person and returns a context. Admin uses its existing configuration capabilities for organization defaults and deployment reads.
+The [settings contracts](../../platform/core/src/localization-settings.ts) define the personal capabilities and the versioned change event. The `LOCALIZATION` token takes an organization and optional person and returns a context. Admin uses its existing configuration capabilities for organization defaults, inherited department settings, group exceptions and deployment reads. The configuration service resolves the member's primary department path and ordered groups before applying unlocked personal preferences. The organization limits which interface languages can be chosen.
+
+Currency display is an administrator policy. `WORKSPACE_I18N_CURRENCY_DISPLAY` defaults to `symbol`. An organization, department or group can choose `symbol`, `narrowSymbol`, `code` or `name`. Business modules still own the currency, precision and stored value. Contexts created before this policy use `symbol`.
 
 The [language pack contracts](../../platform/core/src/language-packs.ts) (G3.2) define an organization's pack of one interface language and its versions, the `localization.catalog.*` capabilities and the `localization.catalog.published` event. They take the place of the `MessageCatalogManifest` and `TranslationOverride` the requirements name:
 

@@ -4,7 +4,7 @@ import {
   AlignHorizontalLeft, AlignHorizontalRight, AlignHorizontalSpaceAround, AlignJustify, AlignLeft, AlignRight,
   AlignVerticalJustifyCenter, AlignVerticalJustifyEnd, AlignVerticalJustifyStart, AlignVerticalSpaceAround, AppWindow,
   ArrowDown, ArrowDownAZ, ArrowUp, ArrowUpDown, Article, Bell, Bold, Bookmark, BookmarkAdd, BookOpen, CalendarDays,
-  CenterFocus, ChartColumn, ChartLine, CircleCheckBig, CircleChevronDown, ClipboardList, ClipboardPaste, ClipboardType, Clock3,
+  CenterFocus, ChartColumn, ChartLine, CircleCheckBig, CircleChevronDown, CircleHelp, ClipboardList, ClipboardPaste, ClipboardType, Clock3,
   Code, Columns2, Columns3, Copy, CopyPlus, Dataset, DollarSign, Download, DriveAdd, Droplet, ExternalLink, Eye,
   EyeOff, File, FileCode, FileImage, FilePlus, FileSpreadsheet, FileText, FileType, Flip, FlipToBack,
   FolderInput, FolderOpen, FormatQuote, FormatSize, GalleryVertical, GitBranch, Globe, Grid2X2, Grid3x3, Group, Hash,
@@ -413,6 +413,7 @@ const icons: Record<string, IconComponent> = {
   "arrange.ungroup": Ungroup,
 
   // Help menu
+  "help": CircleHelp,
   "help.docs": BookOpen,
   "help.phoneFeatures": Smartphone,
   "help.shortcuts": Keyboard,

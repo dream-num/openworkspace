@@ -34,10 +34,10 @@ const panel = (page: Page) => page.locator('[data-u-comp="sidebar"]');
 const active = (page: Page) => panel(page).locator('[data-comment-active="true"]');
 
 async function openComments(page: Page) {
-  // In Docs the caret can already have opened the panel.
+  // In Docs the caret can already have opened the panel; Board and Base use Univer's native Open comments button.
   const heading = panel(page).getByText("Comments", { exact: true });
   await expect(async () => {
-    if (!await heading.isVisible()) await page.getByRole("button", { name: "Comments", exact: true }).first().click();
+    if (!await heading.isVisible()) await page.getByRole("button", { name: /^(Open )?comments$/i }).first().click();
     await expect(heading).toBeVisible({ timeout: 2_000 });
   }).toPass({ timeout: 20_000 });
 }

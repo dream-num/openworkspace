@@ -168,7 +168,7 @@ export const meet: AppManifest = {
 };
 ```
 
-The page starts with the platform's product bar (`ProductBar` from `@universpace/ows-client-core/home/bar`): the app's mark and name, an optional search box, the language, the launcher and the account picture, as every app has them. It can use the platform's icons (`ProductIcon`), popover menus and dialogs as well.
+The page starts with the platform's product bar (`ProductBar` from `@universpace/ows-client-core/home/bar`): the app's mark and name, an optional search box, the launcher and the account picture, as every app has them. It can use the platform's icons (`ProductIcon`), popover menus and dialogs as well.
 
 ### A side panel, and what the person has open
 

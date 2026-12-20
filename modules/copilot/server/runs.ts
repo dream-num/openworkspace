@@ -2836,7 +2836,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
         const dates = timing.time?.mentions.flatMap(m => m.value?.kind === "date" ? [m.value.date] : []) ?? [];
         const reference = resolved?.contentRefs.map(ref => readReference(toolName(ref.capability), ref.input)).find(Boolean);
         const current = reference && currentItem(prompt, resolved?.resources.find(resource => resource.ref.id === reference.input.id)?.name);
-        const repeat = intent?.refresh || intent?.related && !last?.answer;
+        const repeat = intent?.refresh || intent?.related && !!last && last === previous.at(-1);
         const evidence = intent?.specific && discover && !sheetTarget && !recap && !runbook && !live.linkEvidence &&
           (!resolved || resolved.moduleId === "office") && !filenamePrefix(prompt) && !filenameQuery(prompt)
           && (intent.publicSources || intent.refresh || !tools.some(t => t.capability === "automation.datanode.read" && initialTools?.includes(t.name)))

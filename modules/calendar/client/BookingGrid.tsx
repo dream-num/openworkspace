@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { useLocale, useT } from "@open-workspace/client-core/i18n";
+import { useT } from "@open-workspace/client-core/i18n";
+import { useFormatLocale } from "@open-workspace/client-core/localization";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { ChevronLeft, ChevronRight } from "@open-workspace/client-core/ui/icons";
 import type { AppointmentSlot, PublicAppointmentPage } from "@open-workspace/calendar-contracts/booking";
@@ -18,7 +19,7 @@ function columnCount() {
 function Slots({ date, slots, zone, choose }: {
   date: string; slots: AppointmentSlot[]; zone: string; choose: (slot: AppointmentSlot) => void;
 }) {
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const labels = slots.map(slot => timeText(slot.start, zone, locale));
   const seen = new Set<string>(), repeated = new Set<string>();
   for (const label of labels) {
@@ -42,7 +43,7 @@ export function BookingGrid({ date, today, zone, page, navigate, choose, search,
   navigate: (date: string) => void; choose: (slot: AppointmentSlot) => void;
   search: (after: string) => void; searching: boolean; exhausted: boolean;
 }) {
-  const locale = useLocale(), t = useT();
+  const locale = useFormatLocale(), t = useT();
   const [columns, setColumns] = useState(columnCount);
   useEffect(() => {
     const resize = () => setColumns(columnCount());

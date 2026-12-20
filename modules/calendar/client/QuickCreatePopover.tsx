@@ -12,7 +12,8 @@ import { availabilityCard } from "@open-workspace/client-core/apps";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { createEventMeeting } from "./event-meeting";
 import { Button } from "@open-workspace/client-core/ui/Button";
-import { useLocale, useT } from "@open-workspace/client-core/i18n";
+import { useT } from "@open-workspace/client-core/i18n";
+import { useFormatLocale } from "@open-workspace/client-core/localization";
 import { Modal } from "@open-workspace/client-core/shell";
 import { composing } from "@open-workspace/client-core/text";
 import { AlignLeft, Building, CalendarDays, ChevronDown, Clock3, ListChecks, Users, Video, X } from "@open-workspace/client-core/ui/icons";
@@ -59,7 +60,7 @@ export function QuickCreatePopover({ people, services, draft, anchor, calendars,
   onAppointmentSchedule?: (date: PlainDate) => void;
 }) {
   const t = useT();
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const session = useSession();
   const heading = useId();
   const popoverRef = useRef<HTMLDivElement>(null);

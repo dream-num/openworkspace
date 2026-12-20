@@ -106,6 +106,88 @@ test("two organizations and an MCP caller resolve independently, and stale admin
   assert.equal(current.preferences.timeZone.source, "user");
 });
 
+test("department defaults, group exceptions and locks follow the member without rewriting personal preferences", async (context) => {
+  const { capability, person } = await accountsServer(context, defaults);
+  const owner = await person("ada", "owner");
+  const member = await person("lee", "member");
+  const manage = async (name: string, input: object) => {
+    const result = await capability(name, input, owner);
+    assert.equal(result.status, 200, JSON.stringify(result.body));
+    return result.body;
+  };
+  const parent = await manage("organization.department.create", { name: "Company" });
+  const team = await manage("organization.department.create", { name: "Sales", parentId: parent.id });
+  const sibling = await manage("organization.department.create", { name: "Design" });
+  const assign = (id: string) => manage("organization.member.departments.set", { userId: "lee", primaryDepartmentId: id });
+  const read = async () => (await capability(get, { deviceTimeZone: "Europe/Paris" }, member)).body;
+  await assign(team.id);
+  await manage(admin, { departmentId: parent.id, key: keys.formatLocale, value: "de-DE", expectedVersion: 0 });
+  await manage(admin, { departmentId: team.id, key: keys.uiLocale, value: "zh-CN", expectedVersion: 0 });
+  await manage(admin, { departmentId: parent.id, key: keys.currencyDisplay, value: "name", expectedVersion: 0 });
+  const before = await read();
+  assert.equal(before.context.uiLocale, "zh-CN");
+  assert.equal(before.context.currencyDisplay, "name");
+  assert.equal(before.preferences.formatLocale.source, "department");
+  assert.equal(before.context.formatLocale, "de-DE");
+  assert.equal((await capability(get, {}, owner)).body.context.currencyDisplay, "symbol");
+  assert.equal((await capability(admin, { key: keys.currencyDisplay, value: "USD", expectedVersion: 0 }, owner)).status, 400);
+  assert.equal((await capability(admin, { key: keys.currencyDisplay, value: "symbol", departmentId: team.id, expectedVersion: 0 }, member)).status, 403);
+  const group = await manage("organization.group.create", { name: "Travel" });
+  await manage("organization.group.member.add", { id: group.id, kind: "user", member: "lee" });
+  await manage(admin, { groupId: group.id, key: keys.formatLocale, value: "en-GB", expectedVersion: 0 });
+  await manage(admin, { groupId: group.id, key: keys.currencyDisplay, value: "code", expectedVersion: 0 });
+  const grouped = await read();
+  assert.equal(grouped.preferences.formatLocale.source, "group");
+  assert.equal(grouped.context.currencyDisplay, "code");
+  assert.notEqual(grouped.context.configRevision, before.context.configRevision);
+  const finance = await manage("organization.group.create", { name: "Finance" });
+  await manage("organization.group.member.add", { id: finance.id, kind: "user", member: "lee" });
+  await manage(admin, { groupId: finance.id, key: keys.currencyDisplay, value: "narrowSymbol", expectedVersion: 0 });
+  const order = (groupIds: string[], expectedVersion: number) =>
+    manage("admin.setting.exception.order.set", { key: keys.currencyDisplay, groupIds, expectedVersion });
+  await order([finance.id, group.id], 0);
+  assert.equal((await read()).context.currencyDisplay, "narrowSymbol");
+  await order([group.id, finance.id], 1);
+  assert.equal((await read()).context.currencyDisplay, "code");
+  await manage(admin, { departmentId: parent.id, key: keys.currencyDisplay, lock: "Company policy", value: "name", expectedVersion: 1 });
+  const company = (await capability("localization.resolution.explain", {}, member)).body;
+  assert.equal(company.context.currencyDisplay, "name");
+  assert.equal(company.trace.find((item: { field: string }) => item.field === "currencyDisplay").locked, true);
+  assert.equal((await capability(update, { changes: {
+    timeZone: { value: "Asia/Tokyo", expectedVersion: 0 }, followDevice: { value: true, expectedVersion: 0 },
+    formatLocale: { value: "fr-FR", expectedVersion: 0 },
+  } }, member)).status, 200);
+  await manage(admin, { departmentId: parent.id, key: keys.timeZone, value: "Asia/Kathmandu", lock: "Branch hours", expectedVersion: 0 });
+  const locked = await read();
+  assert.equal(locked.context.timeZone, "Asia/Kathmandu");
+  assert.equal(locked.preferences.timeZone.locked.by, "department");
+  assert.equal(locked.preferences.timeZone.own, "Asia/Tokyo");
+  assert.equal(locked.context.formatLocale, "fr-FR");
+  assert.equal((await capability(update, { changes: { timeZone: { value: "UTC", expectedVersion: 1 } } }, member)).status, 403);
+  assert.equal((await capability(reset, { expectedVersions: { formatLocale: 1 } }, member)).body.context.formatLocale, "en-GB");
+  await manage(admin, { key: keys.allowedUiLocales, value: ["en-US"], expectedVersion: 0 });
+  assert.equal((await read()).context.uiLocale, "en-US");
+  const inspect = async (primaryDepartmentId: string) => {
+    const view = await manage("admin.setting.member", { userId: "lee", assignment: { primaryDepartmentId, secondaryDepartmentIds: [] } });
+    return view.settings.find((setting: { key: string }) => setting.key === keys.uiLocale);
+  };
+  const restricted = await inspect(sibling.id);
+  assert.equal(restricted.effective.value, "en-US");
+  assert.equal(restricted.next.value, "en-US");
+  assert.ok(restricted.trace.some((entry: { value?: string }) => entry.value === "zh-CN"));
+  await manage(admin, { key: keys.allowedUiLocales, expectedVersion: 1 });
+  assert.equal((await read()).context.uiLocale, "zh-CN");
+  await assign(sibling.id);
+  const transfer = await inspect(team.id);
+  assert.equal(transfer.effective.value, "en-US");
+  assert.equal(transfer.next.value, "zh-CN");
+  const moved = await read();
+  assert.equal(moved.context.uiLocale, "en-US");
+  assert.equal(moved.context.timeZone, "Europe/Paris");
+  assert.equal(moved.preferences.timeZone.configured, "Asia/Tokyo");
+  assert.equal(moved.context.currencyDisplay, "code");
+});
+
 async function localServer(context: TestContext, variables: Record<string, string>, available = installed) {
   const data = mkdtempSync(join(tmpdir(), "workspace-localization-"));
   let service: WorkspaceServer | undefined;

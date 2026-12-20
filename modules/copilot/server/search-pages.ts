@@ -1,32 +1,38 @@
 import { scanOutsideContent } from "@open-workspace/server-core/prompt-injection";
-import { incompleteEvidence } from "./search-evidence.ts";
+import { exactField, incompleteEvidence } from "./search-evidence.ts";
 
 /** An exact page lookup needs a publisher and a subject from the user, independent of the model's query. */
 export function pageIntent(prompt: string): { publisher: string; title: string; provider?: string; month?: boolean; code?: boolean; numeric?: boolean; count?: { subject: string; unit: string } } | undefined {
-  // A named reference lookup must not silently switch to a different
-  // provider or answer from model memory if discovery failed.
-  const reference = /^using ([\w-]+), (?:look up|find) (?:the )?([\w -]{2,100}?) reference on ((?:[a-z0-9-]+\.)+[a-z]{2,})\. What is its (?:three-digit )?(?:status )?code\? (?:return|give) only (?:the )?digits\.?$/i.exec(prompt.trim());
-  if (reference) {
-    const [, provider, subject, publisher] = reference;
-    return { publisher: publisher.toLowerCase().replace(/^www\./, ""), title: words(subject), provider: provider.toLowerCase(), code: true };
-  }
-  const fact = /^(?:search|use) ([\w-]+) for (?:the )?([\w -]{2,100}?)(?: page)? on ((?:[a-z0-9-]+\.)+[a-z]{2,})\. According to that page, [^?!\n]{1,250}\? (?:give|return) only (?:the )?(?:number|digits?)\b[^?!\n]{0,48}$/i.exec(prompt.trim());
-  if (fact) {
-    const [, provider, subject, publisher] = fact;
-    const title = words(subject);
+  const single = exactField(prompt);
+  if (single && ["number", "digits", "digit", "month and year"].includes(single.field)) {
+    // Bind the source independently of the requested output. Never infer the
+    // publisher from the model's arguments or from an untrusted search result.
+    const parts = /^([^\n?!]{1,320}?) on ((?:[a-z0-9-]+\.)+[a-z]{2,})\.\s+([^?!\n]{1,250})\?$/i.exec(single.question);
+    if (!parts) return;
+    const [, instruction, host, question] = parts;
+    const target = /^(?:search|use) ([\w-]+) for (?:the )?(.+)$/i.exec(instruction) ??
+      /^using ([\w-]+), (?:look up|find) (?:the )?(.+)$/i.exec(instruction);
+    if (!target) return;
+    const provider = target[1].toLowerCase(), publisher = host.toLowerCase().replace(/^www\./, "");
+    const subject = target[2];
+    // Direct extraction is safe only for a self-reference. A different
+    // subject in the question must not inherit the first subject’s evidence.
+    const code = /\s+reference$/i.test(subject) && /^what is its (?:three-digit )?(?:status )?code$/i.test(question);
+    const month = single.field === "month and year";
+    if (month && (!/^[a-z]{2,12} \d{1,8} [^\n?!]{1,180}$/i.test(subject) ||
+        !/^(?:what month and year|when) was it published$/i.test(question))) return;
+    if (!month && (!/^[\w -]{2,110}$/.test(subject) || !code && !/^according to (?:that|the|this) page,/i.test(question))) return;
+    const title = words(month ? subject : subject.replace(code ? / reference$/i : / page$/i, ""));
     if (!title) return;
-    // Narrow possession counts only when the question itself names the
-    // article subject. Do not infer a unit from the provider's wording.
-    const question = /, how many ([a-z]+) (?:does|do) ([a-z -]+) have\?/i.exec(prompt);
-    const owner = question && words(question[2]);
-    const count = question && owner && (title === owner || title.startsWith(owner + " "))
-      ? { subject: owner, unit: words(question[1]) } : undefined;
-    return { publisher: publisher.toLowerCase().replace(/^www\./, ""), title, provider: provider.toLowerCase(), numeric: true, ...(count && { count }) };
-  }
-  const dated = /^(?:search|use) ([\w-]+) for ([a-z]{2,12} \d{1,8} [^\n?!]{1,180}) on ((?:[a-z0-9-]+\.)+[a-z]{2,})\. (?:what month and year|when) was it published\? (?:return|give) only (?:the )?(?:full )?(?:english )?month and year\.?$/i.exec(prompt.trim());
-  if (dated) {
-    const [, provider, subject, publisher] = dated;
-    return { publisher: publisher.toLowerCase().replace(/^www\./, ""), title: words(subject), provider: provider.toLowerCase(), month: true };
+    const intent = { publisher, title, provider };
+    if (code) return month ? undefined : { ...intent, code: true };
+    if (month) return { ...intent, month: true };
+    // A possession count names both the owner and the unit in the question.
+    const quantity = /\bhow many ([a-z]+) (?:does|do) ([a-z -]+) have$/i.exec(question);
+    const owner = quantity && words(quantity[2]);
+    const count = quantity && owner && (title === owner || title.startsWith(owner + " "))
+      ? { subject: owner, unit: words(quantity[1]) } : undefined;
+    return { ...intent, numeric: true, ...(count && { count }) };
   }
   const request = /^(?:please\s+)?(?:find|search for|look up|fetch) (?:the )?official ([a-z0-9.-]+) (?:web)?page (?:about|for|on) (.+?)(?: (?:in ([\w-]+) search results|(?:using|via) ([\w-]+)))?[.!]?\s+(?:return|give|reply with) only (?:its |the )?(?:exact )?url[.!]?$/iu.exec(prompt.trim())
     ?? /^(?:\u8bf7)?(?:\u67e5\u627e|\u641c\u7d22|\u627e\u5230)\s*([a-z0-9.-]+)\s*\u5b98\u65b9(?:\u5173\u4e8e)?(.+?)\u7684?\u9875\u9762[\uff0c\u3002, ]+\u53ea\u8fd4\u56de(?:\u51c6\u786e)?(?:URL|\u94fe\u63a5|\u7f51\u5740)[\u3002.]?$/iu.exec(prompt.trim());

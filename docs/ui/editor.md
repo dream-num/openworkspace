@@ -129,7 +129,7 @@ Someone who may only view sees a "View only" pill after the move button, 28px hi
 Docs and Slides keep zoom and the permission-checked print action in their read-only toolbars. Commenters also get Insert comment. The Docs Editing switch and the Slides filmstrip creation button appear only with edit access. Changing a role updates these controls in the open file. On phones these two products use the workspace review toolbar for viewers and commenters, and the native mobile workbench for editors.
 
 - The toolbar's remaining differences are listed in its section above.
-- Base and Board keep the SDK's own toolbars; below the title bar they do not follow Google's layout.
+- Base and Board keep the SDK's own toolbars and drop the Google-style menu bar on desktop ([menus/pdf-base-board.md](menus/pdf-base-board.md)): Smart Tables uses a compact single-row title bar (48 px in Google, 44 px in Slack) with a **More actions** menu and omits duplicate Comments/Version history header buttons; Whiteboard renders full-bleed with no top bar, placing a floating top-start capsule (`20px` inset) with the **Whiteboard menu** logo dropdown (for exiting and workspace file actions), inline title rename, save state and **Share**.
 
 ## On a phone
 

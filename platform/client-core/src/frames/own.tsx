@@ -37,24 +37,26 @@ export function OwnPageSurface({ className, rootRef, style, sidebar, aside, over
 }
 
 /** The bar across the top of an app's page, with its places in order. */
-export function OwnShellBarFrame({ variant, drawer, mark, search, navigation, language, panels, launcher, account }: ShellBarFrameProps) {
+export function OwnShellBarFrame({ variant, drawer, mark, search, navigation, panels, launcher, account }: ShellBarFrameProps) {
   return <header className={variant ? `ph-bar ${variant}` : "ph-bar"}>
-    {drawer}{mark}{navigation || search}{language}{panels}{launcher}{account}
+    {drawer}{mark}{navigation || search}{panels}{launcher}{account}
   </header>;
 }
 
 /** The frame around an open file, with its places in order and the editor's node last but the overlays. */
 export function OwnEditorFrame({
-  root, kind, phone, menusHidden, printRestricted, home, name, fileActions, access, back, saveState, menus, actions, panels, account,
+  root, kind, phone, chrome = "full", floatingBar, menusHidden, printRestricted, home, name, fileActions, access, back, saveState, menus, actions, panels, account,
   toolbar, error, status, canvas, overlays,
 }: EditorFrameProps) {
-  return <main ref={root} className={`editor-shell editor-${kind} editor-${phone ? "mobile" : "desktop"} ${menusHidden ? "menus-hidden" : ""}`}
+  const floating = !phone && chrome === "floating";
+  const chromeClass = !phone && chrome !== "full" ? ` editor-${chrome}` : "";
+  return <main ref={root} className={`editor-shell editor-${kind} editor-${phone ? "mobile" : "desktop"}${chromeClass} ${menusHidden ? "menus-hidden" : ""}`}
     data-print-restricted={printRestricted || undefined}>
-    <header className="editor-header">{home}{name}{fileActions}{access}{back}{saveState}{menus}{actions}{panels}{account}</header>
+    {!floating && <header className="editor-header">{home}{name}{fileActions}{access}{back}{saveState}{menus}{actions}{panels}{account}</header>}
     {toolbar}
     {error}
     {status}
-    {canvas}
+    {floating ? <div className="editor-stage">{canvas}{floatingBar}</div> : canvas}
     {overlays}
   </main>;
 }

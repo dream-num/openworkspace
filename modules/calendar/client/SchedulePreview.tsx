@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useLocale, useT } from "@open-workspace/client-core/i18n";
+import { useT } from "@open-workspace/client-core/i18n";
+import { useFormatLocale } from "@open-workspace/client-core/localization";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { ArrowLeft, CalendarDays, ChevronLeft, ChevronRight } from "@open-workspace/client-core/ui/icons";
@@ -22,7 +23,7 @@ export function SchedulePreview({ anchor, setAnchor, adjustments, firstDay, zone
   firstDay: WeekDay; zone: string; calendar: string; windows: BookingWindow[]; duration: number; expanded: boolean; onBack: () => void;
 }) {
   const t = useT();
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const days = daysOf({ view: "week", date: anchor }, firstDay);
   const today = time.today(zone);
   const from = time.dayBounds(days[0], zone).start, to = time.dayBounds(days[6], zone).end;

@@ -1,7 +1,8 @@
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
 import { useState } from "react";
-import { useLocale, useT } from "@open-workspace/client-core/i18n";
+import { useT } from "@open-workspace/client-core/i18n";
+import { useFormatLocale } from "@open-workspace/client-core/localization";
 import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import type { PlainDate, TimeZoneId } from "@open-workspace/core/localization";
 import { calendarApi, type AiScheduleResult, type AiScheduleSuggestion } from "./api";
@@ -16,7 +17,7 @@ export function AiScheduleAssistant({ attendees, date, timeZone, durationMinutes
   onApply: (suggestion: AiScheduleSuggestion, draftTitle?: string) => void;
 }) {
   const t = useT();
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const [prompt, setPrompt] = useState("");
   const [needRoom, setNeedRoom] = useState(false);
   const actions = usePendingAction();

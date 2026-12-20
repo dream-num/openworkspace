@@ -176,19 +176,14 @@ test("a member given the Super administrator role works in the whole console, in
     const name = page.getByRole("textbox", { name: "Organization name" });
     await expect(name).toBeEnabled();
 
-    if (process.env.WORKSPACE_E2E_PACK === "slack") {
-      await setAccountLanguage(page, "zh-CN");
-    } else {
-      await page.locator("button.ph-language").click();
-      await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
-    }
+    await setAccountLanguage(page, "zh-CN");
     await visit(page, "#/admin/p/organization.users");
     await expect(page.getByRole("heading", { level: 1, name: "用户" })).toBeVisible();
     const { privileges } = await call<{ privileges: { id: string }[] }>(page, "admin.privileges.list");
     await visit(page, "#/admin/p/console.roles");
     const roles = page.getByRole("table", { name: "管理员角色列表" });
     await expect(roles).toContainText("超级管理员");
-    await expect(roles).toContainText("审核查看者");
+    await expect(roles).toContainText("审计查看员");
     await page.getByRole("button", { name: "创建自定义角色" }).click();
     const dialog = page.getByRole("dialog", { name: "创建自定义角色" });
     const entries = dialog.locator(".og-dept-checklist label");

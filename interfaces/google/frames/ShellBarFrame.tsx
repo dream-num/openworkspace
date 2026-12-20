@@ -21,12 +21,12 @@ export function PageBar({ className, ...props }: ComponentPropsWithoutRef<"heade
 
 /**
  * The bar of Google's products (docs/ui/home.md): the mark at the start, the search or the page's navigation in the
- * middle, and the language, the panels, the launcher and the account at the end.
+ * middle, and the panels, the launcher and the account at the end.
  */
-export function ShellBarFrame({ variant, drawer, mark, search, navigation, language, panels, launcher, account }: ShellBarFrameProps) {
+export function ShellBarFrame({ variant, drawer, mark, search, navigation, panels, launcher, account }: ShellBarFrameProps) {
   return <PageBar className={variant ? `ph-bar ${variant}` : "ph-bar"} data-tools-only={(!variant && !search && !navigation) || undefined}>
     <div className="ph-bar-start">{drawer}{mark}</div>
     {navigation ? <div className="ph-bar-navigation">{navigation}</div> : search || <div/>}
-    <div className="ph-bar-end">{language}{panels}{launcher}{account}</div>
+    <div className="ph-bar-end">{panels}{launcher}{account}</div>
   </PageBar>;
 }

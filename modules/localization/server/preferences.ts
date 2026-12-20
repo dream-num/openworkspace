@@ -1,16 +1,17 @@
 import { createHash } from "node:crypto";
 import type { ConfigLayer, EffectiveSetting, StoredSettingState } from "@open-workspace/core/configuration";
 import { BUNDLED_CATALOG, packRevision, type LanguagePackVersion } from "@open-workspace/core/language-packs";
-import type { ResolutionTrace } from "@open-workspace/core/localization";
+import type { CurrencyDisplay, ResolutionTrace } from "@open-workspace/core/localization";
 import { localizationSettingKeys as keys, type LocalizationPreferencesView, type LocalizationResolution } from "@open-workspace/core/localization-settings";
 import { deriveContext } from "@open-workspace/intl/context";
-import type { ConfigContext, ConfigReader, ConfigurationService } from "@open-workspace/server-core/config/service";
+import { placesOf, type ConfigContext, type ConfigReader, type ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { LocalizationSubject } from "@open-workspace/server-core/localization";
 import { availableLanguages, fallbackKey, timeZone } from "./settings.ts";
 
 /** The same person may keep different preferences in each organization. */
 export function places({ workspace, user }: LocalizationSubject): ConfigContext {
-  return { organization: workspace, ...(user ? { user: JSON.stringify([workspace, user]) } : {}) };
+  // The configuration service scopes personal keys to the organization and uses the raw id for membership.
+  return placesOf(workspace, user);
 }
 
 export const offeredLanguages = (setting: EffectiveSetting) => (setting.value as string[]).filter((tag) => availableLanguages.includes(tag));
@@ -32,13 +33,12 @@ async function uiLanguage(reader: ConfigReader, at: ConfigContext, setting: Effe
     locked = { by: "organization", reason };
     skipped.push({ source: "organization", reason });
   }
-  if (!allowed.includes(String(selected.value)) && selected.source === "user") {
-    skipped.push({ source: "user", reason: `${selected.value} is not allowed by the organization.` });
-    selected = await reader.resolve(keys.uiLocale, { organization: at.organization });
-  }
-  if (!allowed.includes(String(selected.value)) && selected.source === "organization") {
-    skipped.push({ source: "organization", reason: `${selected.value} is outside the allowed languages.` });
-    selected = await reader.resolve(keys.uiLocale);
+  // A narrower language policy can temporarily hide a saved preference at any level.
+  for (const scope of ["user", "group", "department", "organization"] as const) {
+    if (allowed.includes(String(selected.value))) break;
+    if (selected.source !== scope) continue;
+    skipped.push({ source: scope, reason: `${selected.value} is outside the allowed languages.` });
+    selected = await reader.resolve(keys.uiLocale, at, scope);
   }
   if (!allowed.includes(String(selected.value))) {
     skipped.push({ source: traceSource(selected.source), reason: `${selected.value} is outside the allowed languages.` });
@@ -47,9 +47,9 @@ async function uiLanguage(reader: ConfigReader, at: ConfigContext, setting: Effe
   return { ...selected, key: keys.uiLocale, locked, skipped };
 }
 
-export async function defaultLanguage(configuration: ConfigurationService, organization?: string): Promise<EffectiveSetting> {
-  const at = { organization };
-  const reader = await configuration.snapshot(at, [keys.allowedUiLocales, keys.uiLocale, fallbackKey]);
+export async function defaultLanguage(configuration: ConfigurationService, organization?: string, target?: ConfigContext, projection?: ConfigReader): Promise<EffectiveSetting> {
+  const at = { ...target, organization };
+  const reader = projection ?? await configuration.snapshot(at, [keys.allowedUiLocales, keys.uiLocale, fallbackKey]);
   const policy = await reader.resolve(keys.allowedUiLocales, at);
   const setting = await reader.resolve(keys.uiLocale, at);
   const fallback = await reader.resolve(fallbackKey);
@@ -57,7 +57,7 @@ export async function defaultLanguage(configuration: ConfigurationService, organ
   return effective;
 }
 
-function traceOf(field: "uiLocale" | "formatLocale" | "timeZone", setting: EffectiveSetting, own: StoredSettingState,
+function traceOf(field: "uiLocale" | "formatLocale" | "timeZone" | "currencyDisplay", setting: EffectiveSetting, own: StoredSettingState = { version: 0 },
   source: ConfigLayer | "device" = setting.source, passed: Skipped = []): ResolutionTrace {
   const locked = setting.locked;
   const skipped = locked && own.value !== undefined ? [...passed, { source: "user", reason: locked.reason }] : passed;
@@ -89,22 +89,25 @@ export function createPreferences(configuration: ConfigurationService, currentPa
   return async (subject: LocalizationSubject, deviceTimeZone?: string): Promise<LocalizationPreferencesView & LocalizationResolution> => {
     const at = places(subject);
     const prefs = [keys.uiLocale, keys.formatLocale, keys.timeZone, keys.followDevice] as const;
-    const reader = await configuration.snapshot(at, [keys.allowedUiLocales, ...prefs, fallbackKey]);
-    const [policy, language, region, zone, follow] = await Promise.all([keys.allowedUiLocales, ...prefs].map((key) => reader.resolve(key, at)));
+    const settings = [keys.allowedUiLocales, ...prefs, keys.currencyDisplay];
+    const reader = await configuration.snapshot(at, [...settings, fallbackKey]);
+    const [policy, language, region, zone, follow, display] = await Promise.all(settings.map((key) => reader.resolve(key, at)));
     const [ownLanguage, ownRegion, ownZone, ownFollow] = await Promise.all(prefs.map((key) => at.user ? reader.stored(key, "user", at) : { version: 0 }));
-    const organizationVersions = await Promise.all([keys.allowedUiLocales, ...prefs].map(async (key) => (await reader.stored(key, "organization", at)).version));
+    const organizationVersions = await Promise.all(settings.map(async (key) => (await reader.stored(key, "organization", at)).version));
     const allowedUiLocales = offeredLanguages(policy);
     const fallback = await reader.resolve(fallbackKey);
     const selected = await uiLanguage(reader, at, language, allowedUiLocales, policy, fallback);
     const deviceZone = deviceTimeZone && follow.value && !zone.locked ? timeZone(deviceTimeZone) : undefined;
     const source = deviceZone ? "device" : zone.source;
-    const revision = createHash("sha256").update(JSON.stringify([policy, language, region, zone, follow, fallback, selected.value,
+    const revision = createHash("sha256").update(JSON.stringify([policy, language, region, zone, follow, display, fallback, selected.value,
       organizationVersions, ownLanguage.version, ownRegion.version, ownZone.version, ownFollow.version])).digest("hex");
     const derived = derive(String(selected.value), String(region.value), deviceZone ?? String(zone.value));
     // The texts are those of the organization's current pack of the language when it has one: the page loads that
     // version, and caches by it, so an older load never replaces a newer one (GLB-022, GAT-08).
     const pack = await currentPack(subject.workspace, String(selected.value));
-    const context = Object.freeze({ ...derived.context, configRevision: revision, catalogRevision: pack ? packRevision(pack) : BUNDLED_CATALOG });
+    const context = Object.freeze({ ...derived.context,
+      currencyDisplay: display.value as CurrencyDisplay,
+      configRevision: revision, catalogRevision: pack ? packRevision(pack) : BUNDLED_CATALOG });
     return {
       workspace: subject.workspace, context, allowedUiLocales,
       preferences: {
@@ -113,7 +116,8 @@ export function createPreferences(configuration: ConfigurationService, currentPa
         followDevice: preference(follow, ownFollow, Boolean(follow.value)),
       },
       trace: [traceOf("uiLocale", selected, ownLanguage, selected.source, selected.skipped), traceOf("formatLocale", region, ownRegion),
-        traceOf("timeZone", { ...zone, value: context.timeZone }, ownZone, source), ...derived.trace.map((entry) => ({ ...entry }))],
+        traceOf("timeZone", { ...zone, value: context.timeZone }, ownZone, source), traceOf("currencyDisplay", display),
+        ...derived.trace.map((entry) => ({ ...entry }))],
     };
   };
 }

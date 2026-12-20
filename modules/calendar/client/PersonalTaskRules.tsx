@@ -1,7 +1,8 @@
 import type { PendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { useLocale, useT } from "@open-workspace/client-core/i18n";
+import { useT } from "@open-workspace/client-core/i18n";
+import { useFormatLocale } from "@open-workspace/client-core/localization";
 import type { TimeZoneId } from "@open-workspace/core/localization";
 import { appointmentTime } from "./format";
 import { todosApi, type RuleProposal, type RuleSettings, type TaskRule, type Todo } from "./todos";
@@ -37,7 +38,7 @@ export function TaskRuleActions({ todo, preview, proposal, actions, zone, datesE
   todo: Todo; preview: boolean; proposal: RuleProposal | "failed" | null | undefined; actions: PendingAction;
   zone: TimeZoneId; datesEdited: boolean; onRetry(): void; onError(error: unknown): void; onChanged(): Promise<void>;
 }) {
-  const t = useT(), locale = useLocale();
+  const t = useT(), locale = useFormatLocale();
   const result = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => { result.current?.scrollIntoView({ block: "nearest" }); }, [preview, proposal]);
 

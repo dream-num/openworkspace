@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
-import { navigation, row, saved, openProduct, menu, resource, downloadSnapshot, madeSheet, startEmpty } from "./support/workspace";
+import { navigation, row, saved, openProduct, menu, editorMenu, resource, downloadSnapshot, madeSheet, startEmpty } from "./support/workspace";
 import { resetPreferences } from "./support/localization";
 
 // The editors in the editor shell: what a person does in a file, and what the shell does around it.
@@ -732,41 +732,58 @@ test("Slides supports 4 playback modes, selection-aware spacing and formatting, 
   expect(await page.evaluate(() => window.getSelection()?.toString() ?? "")).toBe("");
 });
 
-test("Smart Tables: scoped File > New + template picker, comments toggle/history handoff, immediate watermark repaint, no retired evidence item, and zh-CN parity", async ({ page }) => {
+test("Smart Tables: compact single-row header without menubar, More actions menu, comments/history handoff, immediate watermark repaint, and zh-CN parity", async ({ page }, info) => {
   test.setTimeout(180_000);
   await openProduct(page, "Smart Tables");
   await page.getByText("Product catalog").first().click();
   await saved(page, 60_000);
 
-  // 1. File > New is scoped strictly to 3 Google-aligned entries (not all 9 workspace kinds), with icons.
-  await menu(page, "File");
+  // 0. Compact single-row header: no menubar, no duplicate Version history button (Univer BaseToolbar renders it),
+  // while one-click Comments stays available alongside Create form, Share, and More actions.
+  await expect(page.getByRole("menubar")).toHaveCount(0);
+  const header = page.locator(".editor-header");
+  await expect(header).toBeVisible();
+  const headerBox = await header.boundingBox();
+  expect(headerBox!.height).toBeLessThanOrEqual(52);
+  await expect(header.getByRole("button", { name: "Version history", exact: true })).toHaveCount(0);
+  await expect(header.getByRole("button", { name: "Comments", exact: true })).toBeVisible();
+  await expect(header.getByRole("button", { name: "Create form", exact: true })).toBeVisible();
+  await expect(header.getByRole("button", { name: "Share", exact: true })).toBeVisible();
+  await info.attach("smart-tables-compact-header", { body: await page.screenshot(), contentType: "image/png" });
+
+  // 1. More actions > New is scoped strictly to 3 entries with icons, and omits disabled stubs & header/toolbar duplicates.
+  const moreButton = page.getByRole("button", { name: "More actions", exact: true });
+  await moreButton.click();
+  const rootLabels = page.locator(".ow-menu:not(.nested) .ow-menu-label");
+  await expect(rootLabels.getByText("Create form from table", { exact: true })).toBeVisible();
+  await expect(rootLabels.getByText("Notification settings", { exact: true })).toBeVisible();
+  for (const omitted of ["Accessibility", "Print", "Email", "Rename", "Move", "Version history", "Comments", "Use record as evidence…"]) {
+    await expect(rootLabels.getByText(omitted, { exact: true })).toHaveCount(0);
+  }
   await page.getByRole("menuitem", { name: "New", exact: true }).hover();
   await expect(page.locator(".ow-menu.nested .ow-menu-item .ow-menu-label")).toHaveText([
     "Smart table", "Help me create", "From a template",
   ]);
   await expect(page.locator(".ow-menu.nested .ow-menu-item .ow-menu-mark svg")).toHaveCount(3);
   await page.keyboard.press("Escape");
-  await page.keyboard.press("Escape");
-
-  // 2. Tools menu omits the retired "Use record as evidence…" entry and keeps Accessibility disabled.
-  await menu(page, "Tools");
-  await expect(page.locator(".ow-menu:not(.nested) .ow-menu-label")).toHaveText([
-    "Create form from table", "Notification settings", "Accessibility",
+  await page.getByRole("menuitem", { name: "Help", exact: true }).hover();
+  await expect(page.locator(".ow-menu.nested .ow-menu-item .ow-menu-label")).toHaveText([
+    "Univer documentation", "Feature availability on phones",
   ]);
-  await expect(page.getByRole("menuitem", { name: "Accessibility", exact: true })).toHaveAttribute("aria-disabled", "true");
+  await page.keyboard.press("Escape");
   await page.keyboard.press("Escape");
 
-  // 3. Mod+A outside inputs must not select shell header/menu DOM text.
+  // 2. Mod+A outside inputs must not select shell header DOM text.
   await page.getByText("Still life", { exact: true }).first().click();
   await page.keyboard.press("ControlOrMeta+a");
   expect(await page.evaluate(() => window.getSelection()?.toString() ?? "")).toBe("");
 
-  // 4. Watermark applies and clears immediately on the active Base canvas without switching views.
+  // 3. Watermark applies and clears immediately on the active Base canvas without switching views.
   const baseCanvas = page.locator(".univer-host canvas:visible").first();
   await expect(baseCanvas).toBeVisible();
   const sampleCanvas = () => baseCanvas.evaluate((el: HTMLCanvasElement) => el.toDataURL());
   const beforeDraft = await sampleCanvas();
-  await menu(page, "View");
+  await moreButton.click();
   await page.getByRole("menuitem", { name: "Watermark", exact: true }).hover();
   await expect(page.locator(".ow-menu.nested .ow-menu-item .ow-menu-mark svg")).toHaveCount(5);
   await page.locator(".ow-menu.nested .ow-menu-label").getByText("Draft", { exact: true }).click();
@@ -776,25 +793,26 @@ test("Smart Tables: scoped File > New + template picker, comments toggle/history
   await page.getByText("All records", { exact: true }).first().click();
   await page.waitForTimeout(500);
   const gridWithDraft = await sampleCanvas();
-  await menu(page, "View", "Watermark", "No watermark");
+  await editorMenu(page, "Watermark", "No watermark");
   await expect.poll(sampleCanvas, { timeout: 10_000 }).not.toBe(gridWithDraft);
 
-  // 5. Comments: View > Comments toggles open and closed, closes Version history before opening, and record comments persist.
+  // 4. Comments: compact header Comments button toggles open and closed, closes native Version history before opening, and record comments persist.
   const sidebar = page.locator('[data-u-comp="sidebar"]');
-  await menu(page, "View", "Comments");
+  const commentsBtn = header.getByRole("button", { name: "Comments", exact: true });
+  await commentsBtn.click();
   await expect(sidebar).toBeVisible({ timeout: 10_000 });
   await expect(sidebar).toContainText("Comments");
-  await menu(page, "View", "Comments");
+  await commentsBtn.click();
   await expect(sidebar).toBeHidden({ timeout: 10_000 });
 
-  // Open Version history, then invoke View > Comments: Version history overlay must close so panels never stack.
-  await menu(page, "File", "Version history");
+  // Open Version history via Univer BaseToolbar, then invoke Comments: Version history overlay must close so panels never stack.
+  await page.locator(".univer-host").getByRole("button", { name: "Version history", exact: true }).click();
   const historyBack = page.getByRole("button", { name: "Back", exact: true }).first();
   await expect(historyBack).toBeVisible({ timeout: 20_000 });
-  await menu(page, "View", "Comments");
+  await commentsBtn.click();
   await expect(historyBack).toBeHidden({ timeout: 10_000 });
   await expect(sidebar).toBeVisible({ timeout: 10_000 });
-  await menu(page, "View", "Comments");
+  await commentsBtn.click();
   await expect(sidebar).toBeHidden({ timeout: 10_000 });
 
   // Add a real comment on the first record via Grid context menu and verify it renders in the Comments panel.
@@ -807,11 +825,11 @@ test("Smart Tables: scoped File > New + template picker, comments toggle/history
   await page.keyboard.type("Verify Base record comment");
   await sidebar.getByRole("button", { name: "Comment", exact: true }).last().click();
   await expect(sidebar).toContainText("Verify Base record comment", { timeout: 15_000 });
-  await menu(page, "View", "Comments");
+  await commentsBtn.click();
   await expect(sidebar).toBeHidden({ timeout: 10_000 });
 
-  // 6. File > New > From a template opens the Smart table template picker and creates a new Smart table.
-  await menu(page, "File", "New", "From a template");
+  // 5. More actions > New > From a template opens the Smart table template picker and creates a new Smart table.
+  await editorMenu(page, "New", "From a template");
   const templateDialog = page.getByRole("dialog", { name: "Smart table templates" });
   await expect(templateDialog).toBeVisible({ timeout: 10_000 });
   await templateDialog.getByRole("button", { name: /Team tasks/i }).first().click();
@@ -819,19 +837,20 @@ test("Smart Tables: scoped File > New + template picker, comments toggle/history
   await saved(page, 60_000);
   await expect(page.getByRole("textbox", { name: "File name", exact: true })).toHaveValue("Team tasks");
 
-  // 7. Verify zh-CN menu parity (File > New, Tools, and template picker), always restoring en-US even on failure.
+  // 6. Verify zh-CN menu parity (More actions > New, Form, Notification settings, and template picker), restoring en-US.
   try {
-    await menu(page, "File", "Language", "简体中文");
-    await expect(page.getByRole("menubar").getByRole("menuitem", { name: "文件", exact: true })).toBeVisible({ timeout: 15_000 });
-    await page.getByRole("menubar").getByRole("menuitem", { name: "文件", exact: true }).click();
+    await editorMenu(page, "Language", "简体中文");
+    const zhMore = page.getByRole("button", { name: "更多操作", exact: true });
+    await expect(zhMore).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole("menubar")).toHaveCount(0);
+    await zhMore.click();
+    await expect(page.locator(".ow-menu:not(.nested) .ow-menu-label").getByText("从智能表格创建表单", { exact: true })).toBeVisible();
+    await expect(page.locator(".ow-menu:not(.nested) .ow-menu-label").getByText("通知设置", { exact: true })).toBeVisible();
     await page.getByRole("menuitem", { name: "新建", exact: true }).hover();
     await expect(page.locator(".ow-menu.nested .ow-menu-item .ow-menu-label")).toHaveText(["智能表格", "秘书帮忙", "来自模板"]);
     await page.keyboard.press("Escape");
     await page.keyboard.press("Escape");
-    await page.getByRole("menubar").getByRole("menuitem", { name: "工具", exact: true }).click();
-    await expect(page.locator(".ow-menu:not(.nested) .ow-menu-label")).toHaveText(["从智能表格创建表单", "通知设置", "无障碍"]);
-    await page.keyboard.press("Escape");
-    await menu(page, "文件", "新建", "来自模板");
+    await editorMenu(page, "新建", "来自模板");
     const zhTemplateDialog = page.getByRole("dialog", { name: "智能表格模板" });
     await expect(zhTemplateDialog).toBeVisible({ timeout: 10_000 });
     try {
@@ -843,9 +862,72 @@ test("Smart Tables: scoped File > New + template picker, comments toggle/history
     }
     await expect(zhTemplateDialog).toHaveCount(0);
   } finally {
-    await menu(page, "文件", "语言", "English").catch(() => {});
+    await editorMenu(page, "语言", "English").catch(() => {});
   }
-  await expect(page.getByRole("menubar").getByRole("menuitem", { name: "File", exact: true })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("button", { name: "More actions", exact: true })).toBeVisible({ timeout: 15_000 });
+});
+
+test("Whiteboard: full-bleed canvas with floating top-start logo menu, inline rename, Share, non-overlap and exit", async ({ page }, info) => {
+  test.setTimeout(120_000);
+  await openProduct(page, "Whiteboard");
+  await page.getByRole("button", { name: /Blank whiteboard/ }).click();
+  await saved(page, 30_000);
+
+  // Full-bleed canvas: no top header bar and no menubar.
+  await expect(page.locator(".editor-header")).toHaveCount(0);
+  await expect(page.getByRole("menubar")).toHaveCount(0);
+
+  // Floating top-start capsule holds Whiteboard menu, inline rename, save status, and Share without touching SDK's top-right toolbar.
+  const floatBar = page.locator(".editor-float");
+  const canvasHost = page.locator(".univer-host");
+  const sdkTopRight = page.locator('[data-board-top-right-menu="true"]');
+  await expect(floatBar).toBeVisible();
+  await expect(sdkTopRight).toBeVisible();
+  const [floatBox, canvasBox, rightBox] = await Promise.all([floatBar.boundingBox(), canvasHost.boundingBox(), sdkTopRight.boundingBox()]);
+  expect(floatBox).not.toBeNull();
+  expect(canvasBox).not.toBeNull();
+  expect(rightBox).not.toBeNull();
+  expect(Math.abs(floatBox!.x - canvasBox!.x - 20)).toBeLessThanOrEqual(4);
+  expect(Math.abs(floatBox!.y - canvasBox!.y - 20)).toBeLessThanOrEqual(4);
+  expect(floatBox!.x + floatBox!.width).toBeLessThan(rightBox!.x);
+
+  // Opening Univer's docked 260 px Shape Sidebar shifts the floating capsule clear of it and restores it on close.
+  await page.locator('.univer-host button[aria-label="Shape"]:visible, .univer-host button[title="Shape"]:visible').first().click();
+  await page.getByText("More shapes", { exact: false }).first().click();
+  const shapePanel = page.locator("[data-board-shape-panel]").first();
+  await expect(shapePanel).toBeVisible();
+  await expect.poll(async () => (await floatBar.boundingBox())!.x).toBeGreaterThanOrEqual(canvasBox!.x + 276);
+  await shapePanel.locator("button").first().click();
+  await expect(shapePanel).toBeHidden();
+  await expect.poll(async () => Math.abs((await floatBar.boundingBox())!.x - canvasBox!.x - 20)).toBeLessThanOrEqual(4);
+
+  // Inline rename and Share trigger are directly exposed on the floating capsule.
+  const titleInput = floatBar.getByRole("textbox", { name: "File name", exact: true });
+  await titleInput.click();
+  await titleInput.fill("Sprint architecture");
+  await titleInput.press("Enter");
+  await expect(titleInput).toHaveValue("Sprint architecture");
+  await floatBar.getByRole("button", { name: "Share", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Copy link", exact: true })).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  // Logo menu omits redundant SDK-owned items (Print, Undo, Cut, Chart, Accessibility) and keeps workspace actions + exit.
+  const logoMenu = floatBar.getByRole("button", { name: "Whiteboard menu", exact: true });
+  await logoMenu.click();
+  const menuLabels = page.locator(".ow-menu:not(.nested) .ow-menu-label");
+  await expect(menuLabels.first()).toHaveText("Whiteboard home");
+  await expect(menuLabels.getByText("Download", { exact: true })).toBeVisible();
+  await expect(menuLabels.getByText("Settings", { exact: true })).toBeVisible();
+  await expect(menuLabels.getByText("Protected parts", { exact: true })).toBeVisible();
+  for (const omitted of ["Print", "Undo", "Cut", "Chart", "Rename", "Accessibility"]) {
+    await expect(menuLabels.getByText(omitted, { exact: true })).toHaveCount(0);
+  }
+  await info.attach("whiteboard-floating-menu", { body: await page.screenshot(), contentType: "image/png" });
+
+  // Exiting via the floating logo menu returns to Whiteboard home with the renamed board saved.
+  await menuLabels.first().click();
+  await expect(page.getByRole("heading", { name: "Recent whiteboards" })).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator(".ph-card-title").first()).toHaveText("Sprint architecture");
 });
 
 /** Builds a minimal single-page scanned-image PDF (an embedded RGB XObject filling the center of the page). */

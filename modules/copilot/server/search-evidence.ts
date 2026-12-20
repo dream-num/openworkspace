@@ -123,6 +123,15 @@ export function skillLookup(prompt: string) {
   };
 }
 
+/** Keep a request for one literal field separate from source and subject
+ * selection. Extra instructions invalidate the entire shortcut. */
+export function exactField(prompt: string) {
+  const match = /^(.*\?)\s*(?:(?:return|give|show|reply with)\s+)?(?:just|only)\s+(?:the\s+)?(?:full\s+)?(?:english\s+)?(title|code|digits?|number|month and year)[.!]?$/i.exec(prompt.trim());
+  if (match && match[1].indexOf("?") === match[1].length - 1) {
+    return { question: match[1], field: match[2].toLowerCase() };
+  }
+}
+
 export function exactResult(prompt: string, capability: string, result: unknown, filename?: string, input?: unknown, operationDescription?: string) {
   if (!result || typeof result !== "object") return;
   const source = result as Row;
@@ -143,12 +152,13 @@ export function exactResult(prompt: string, capability: string, result: unknown,
     if (name?.includes(filename)) return name;
   }
   if (capability !== "automation.connection.read" || !source.outsideOrg) return;
+  const single = exactField(prompt);
   const data = source.data;
   // Only copy a single opaque code from a lookup explicitly described as
   // returning that kind of code. Do not infer a field from the connector name.
   if (typeof data === "string" && /^[A-Z]{2,4}[0-9][A-Za-z0-9]{4,59}$/.test(data)
     && !/^(?:ERR|FAIL|HTTP|DENY|AUTH|WARN|NULL|NONE|NAN|BAD|STOP)\d/.test(data)) {
-    const code = /^(?:what|which) ([a-z -]{1,48}) code does (?:the )?([\w -]{1,48}) report for ([\w -]{1,64})\?\s*(?:just|only) (?:the )?code[.!]?$/i.exec(prompt.trim());
+    const code = /^(?:what|which) ([a-z -]{1,48}) code does (?:the )?([\w -]{1,48}) report for ([\w -]{1,64})\?$/i.exec(single?.field === "code" ? single.question : "");
     const declared = /^(?:read|get|look up) (?:one|a|an) ([a-z -]{1,48}) code\.?$/i.exec(operationDescription?.trim() ?? "");
     const selectors = Object.values(source.sentArguments ?? {});
     const operation = typeof source.operation === "string" && source.operation.toLowerCase().replace(/[._-]/g, " ");
@@ -157,7 +167,7 @@ export function exactResult(prompt: string, capability: string, result: unknown,
       && typeof source.connector === "string" && source.connector.toLowerCase() === code[2].toLowerCase()
       && selectors.length === 1 && selectors[0] === code[3]) return data;
   }
-  const title = /^what is the (?:exact )?title of the first (.+?) search result from ([\w -]+)\?\s*(?:just|only) (?:the )?title[.!]?$/i.exec(prompt.trim());
+  const title = /^what is the (?:exact )?title of the first (.+?) search result from ([\w -]+)\?$/i.exec(single?.field === "title" ? single.question : "");
   if (title && Array.isArray(data) && !data[0]?.injectionFlagged && typeof source.connector === "string"
     && source.connector.toLowerCase() === title[2].toLowerCase()) {
     const query = (source.sentArguments as Row)?.query;

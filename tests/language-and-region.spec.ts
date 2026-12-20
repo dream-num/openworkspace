@@ -33,7 +33,7 @@ test("saves independent language, format and zone preferences, and follows the d
   const { preferences: initial } = await preferences(request);
   await page.goto("/");
   await page.getByRole("button", { name: /^Account:/ }).click();
-  await page.getByRole("link", { name: "Settings", exact: true }).click();
+  await page.getByRole("link", { name: "Language and region English", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Language and region" })).toBeVisible();
   const suggestions = [initial.uiLocale, initial.timeZone].some((field) => field.version === 0 && !field.locked);
   await expect(page.getByRole("button", { name: "Use device suggestions" })).toHaveCount(suggestions ? 1 : 0);
@@ -192,6 +192,37 @@ test("resetting a dirty field refuses an unseen change after a different field w
   await reset("formatLocale").click();
   await expect(page.getByRole("alert")).toBeVisible();
   expect((await preferences(request)).preferences.formatLocale.own).toBe("fr-FR");
+});
+
+test("approval date filters include the full local day across the DST transition", async ({ page, request }) => {
+  const { preferences: current } = await preferences(request);
+  const update = await request.post(`${SERVER}/workspace-api/capabilities/localization.preferences.update`, { data: {
+    changes: { timeZone: { value: "America/New_York", expectedVersion: current.timeZone.version } },
+  } });
+  expect(update.ok()).toBeTruthy();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/#/approvals");
+  await page.locator(".ap-filter-toggle").click();
+  const dates = page.locator('.ap-filters input[type="date"]');
+  await dates.first().fill("2026-03-08");
+  const query = page.waitForRequest(req => req.url().endsWith("/approvals.hub.list") && req.postDataJSON().dateTo !== undefined);
+  await dates.last().fill("2026-03-08");
+  expect((await query).postDataJSON()).toMatchObject({
+    dateFrom: Date.parse("2026-03-08T05:00:00Z"), dateTo: Date.parse("2026-03-09T03:59:59.999Z"),
+  });
+});
+
+test("currency policy changes the display of the original amount independently of the interface language", async ({ page, request }) => {
+  await page.goto("/#/admin/localization");
+  const display = page.getByRole("region", { name: "Currency display", exact: true });
+  await display.getByRole("button", { name: "Change", exact: true }).click();
+  await display.getByLabel("Currency display", { exact: true }).selectOption("code");
+  await display.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(display).toContainText("Currency code");
+  await page.goto("/#/settings");
+  await expect(page.getByText(/USD\s*12,345\.67/)).toBeVisible();
+  const { context } = await preferences(request);
+  expect([context.uiLocale, context.currencyDisplay]).toEqual(["en-US", "code"]);
 });
 
 test("shows deployment defaults read-only and rejects a stale organization save (GAT-06, GAT-08)", async ({ context, page }) => {

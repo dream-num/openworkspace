@@ -10,6 +10,9 @@ import type { JsonSchema } from "./capability.ts";
  * shape has a JSON Schema beside it, because a type alone checks nothing on the wire (GLB-007).
  */
 
+export const currencyDisplays = ["symbol", "code", "name", "narrowSymbol"] as const;
+export type CurrencyDisplay = typeof currencyDisplays[number];
+
 /** A BCP 47 language tag, canonical: `en-US`, `zh-Hant-HK`. */
 export type LocaleTag = string;
 /** An IANA time zone id: `UTC`, `Asia/Tokyo`, `America/New_York`. */
@@ -85,6 +88,8 @@ export interface LocalizationPreferences {
  */
 export interface LocalizationContext {
   schemaVersion: 1;
+  /** Optional for contexts saved before currency policies. */
+  currencyDisplay?: CurrencyDisplay;
   uiLocale: LocaleTag;
   formatLocale: LocaleTag;
   timeZone: TimeZoneId;
@@ -100,7 +105,7 @@ export interface LocalizationContext {
 
 /** Where one field's value came from, and why it is not what was asked for when it is not. */
 export interface ResolutionTrace {
-  field: keyof LocalizationPreferences | "direction";
+  field: keyof LocalizationPreferences | "direction" | "currencyDisplay";
   requestedValue?: unknown;
   effectiveValue: unknown;
   /** `user`, `installation`, `organization`, `deployment`, `product`, or `derived` from the format region. */
@@ -179,6 +184,7 @@ export const localizationContextSchema: JsonSchema = {
   type: "object", additionalProperties: false,
   required: ["schemaVersion", "uiLocale", "formatLocale", "timeZone", "calendar", "numberingSystem", "hourCycle", "firstDayOfWeek", "minimalDaysInFirstWeek", "direction", "configRevision", "catalogRevision"],
   properties: {
+    currencyDisplay: { enum: [...currencyDisplays] },
     schemaVersion: { const: 1 }, uiLocale: localeTagSchema, formatLocale: localeTagSchema, timeZone: timeZoneSchema,
     calendar: { type: "string", examples: ["gregory"] }, numberingSystem: { type: "string", examples: ["latn"] }, hourCycle, firstDayOfWeek: weekDay,
     minimalDaysInFirstWeek: { type: "integer", minimum: 1, maximum: 7 }, direction: { type: "string", enum: ["ltr", "rtl"] },
@@ -191,7 +197,7 @@ export const resolutionTraceSchema: JsonSchema = {
   required: ["field", "effectiveValue", "source", "locked"],
   examples: [{ field: "uiLocale", effectiveValue: "en-US", source: "product", locked: false }],
   properties: {
-    field: { enum: [...Object.keys(preferenceProperties), "direction"] },
+    field: { enum: [...Object.keys(preferenceProperties), "direction", "currencyDisplay"] },
     requestedValue: {}, effectiveValue: {}, source: { type: "string" }, locked: { type: "boolean" },
     fallbackReason: { type: "string" },
     skipped: {

@@ -1,9 +1,9 @@
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { useLocale, useT } from "@open-workspace/client-core/i18n";
+import { useT } from "@open-workspace/client-core/i18n";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { deviceTimeZone } from "@open-workspace/client-core/localization";
+import { useFormatLocale, displayTimeZone } from "@open-workspace/client-core/localization";
 import { Modal } from "@open-workspace/client-core/shell";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Clock3, Users, Video } from "@open-workspace/client-core/ui/icons";
@@ -35,8 +35,8 @@ const manageGuest = (action: "get" | "cancel", token: string, signal?: AbortSign
   request<ManagedBooking>(`${endpoint}/manage/${action}`, { token }, signal);
 
 function Available({ id }: { id: string }) {
-  const t = useT(), locale = useLocale();
-  const [zone, setZone] = useState(deviceTimeZone);
+  const t = useT(), locale = useFormatLocale();
+  const [zone, setZone] = useState(displayTimeZone);
   const [date, setDate] = useState(() => time.today(zone));
   const zones = useMemo(() => [...new Set([zone, "UTC", ...(Intl.supportedValuesOf?.("timeZone") ?? [])])].sort(), [zone]);
   const [refresh, setRefresh] = useState(0);

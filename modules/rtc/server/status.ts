@@ -1,4 +1,7 @@
 import { randomUUID } from "node:crypto";
+import { moduleMessages } from "@open-workspace/server-core/localization";
+import english from "./messages.ts";
+import chinese from "./messages.zh-CN.ts";
 import { currentRelays } from "./relay-settings.ts";
 import { CALL_DEFAULTS, type IceServer } from "@open-workspace/core/call";
 import { administrationLeftOut } from "@open-workspace/core/capability";
@@ -31,6 +34,7 @@ export interface DeploymentCheck { id: string; state: CheckState; affects: "disp
 
 const SECRET_BYTES = MEDIA_RPC.secretBytes;
 /** Addresses only a private network reaches (RFC 1918, RFC 4193, loopback and link-local). */
+const statusMessages = moduleMessages(english, { "zh-CN": chinese });
 const PRIVATE = /^(10\.|127\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|0\.0\.0\.0$|::1?$|f[cd][0-9a-f]{2}:|fe80:|localhost$)/i;
 type DescribedNode = Omit<MediaNode, "nodeId" | "bootId">;
 
@@ -96,67 +100,76 @@ export function rtcStatus({ configuration, residency, cluster, describe, probe =
     if (!administers(context.role) && !context.scopes.includes("admin")) throw new WorkspaceError("forbidden", "Only administrators check how calls are set up.");
     const settings = await deployment();
     const chosen = await provider();
+    const t = await statusMessages(context);
     const checks: DeploymentCheck[] = [];
     const add = (id: string, state: CheckState, affects: DeploymentCheck["affects"], message: string) => checks.push({ id, state, affects, message });
-    add("provider", "ok", "business", `Calls are bound to ${chosen.name}, on the workspace's signaling protocol ${chosen.protocols.signaling} and media protocol ${chosen.protocols.media}. ${chosen.interoperation.length ? `Outside clients that can join: ${chosen.interoperation.join(", ")}.` : "No outside client can join its calls: not Matrix clients, SIP or the telephone network."}`);
+    add("provider", "ok", "business", t("rtc.status.provider", {
+      name: chosen.name, signaling: chosen.protocols.signaling, media: chosen.protocols.media,
+      clients: chosen.interoperation.length
+        ? t("rtc.status.clients", { clients: chosen.interoperation.join(", ") }) : t("rtc.status.noClients"),
+    }));
 
     let node: DescribedNode | undefined;
     if (!cluster && !settings.url) {
-      add("media", "degraded", "display", "No media service is set (WORKSPACE_RTC_MEDIA_URL and WORKSPACE_RTC_MEDIA_SECRET): calls ring and people join them, without audio or video.");
+      add("media", "degraded", "display", t("rtc.status.mediaMissing"));
     } else if (!settings.secretOk) {
-      add("media", "failed", "business", `The media service's secret is missing or shorter than ${SECRET_BYTES} bytes (WORKSPACE_RTC_MEDIA_SECRET): no call can have audio or video.`);
+      add("media", "failed", "business", t("rtc.status.secretMissing", { length: SECRET_BYTES }));
     } else {
       try {
         node = cluster ? (await chooseMediaNode(await cluster(settings.secret!, settings.timeoutMs))).description
           : await (describe ?? defaultDescribe)(settings.url!, settings.secret!, settings.timeoutMs);
-        if (node.protocol !== MEDIA_RPC.version) add("media", "failed", "business", `The media service speaks protocol ${node.protocol}, and this workspace speaks ${MEDIA_RPC.version}.`);
-        else add("media", "ok", "business", `The media service answers, signed with the secret: ${node.engine.name} ${node.engine.version}, ${node.rooms} rooms now, ${node.capacity.workers} workers of ${node.capacity.consumersPerWorker} consumers each.`);
+        if (node.protocol !== MEDIA_RPC.version) add("media", "failed", "business", t("rtc.status.protocol", { media: node.protocol, workspace: MEDIA_RPC.version }));
+        else add("media", "ok", "business", t("rtc.status.connected", { engine: node.engine.name, version: node.engine.version, rooms: node.rooms, workers: node.capacity.workers, consumers: node.capacity.consumersPerWorker }));
       } catch (error) {
         const refused = error instanceof MediaServiceError && error.code === "unauthenticated";
-        add("media", "failed", "business", refused ? "The media service refused the workspace's secret: both must be set to the same one." : "The media service did not answer in time, or not with the workspace's secret. People stay in their calls without audio or video until it does.");
+        add("media", "failed", "business", refused ? t("rtc.status.refused") : t("rtc.status.timeout"));
       }
     }
     if (cluster || settings.url) add("grantKey", settings.grantKeyOk ? "ok" : "failed", "business", settings.grantKeyOk
-      ? "Join grants are signed with the deployment's key, the same on every server of the workspace."
-      : "No join grant key of at least 32 bytes is set (WORKSPACE_RTC_GRANT_KEY): no device is given access to a call's media.");
+      ? t("rtc.status.grant")
+      : t("rtc.status.noGrant"));
 
     // Without the region module there is no residency policy to hold the media to, and nothing to say about it.
     if ((cluster || settings.url) && residency.enforced) {
       const where = await residency.region();
       const refused = await residency.refusal(context, undefined, false);
       if (refused) add("region", "failed", "business", refused.reason);
-      else if (!where) add("region", "degraded", "business", "The media service's region is not declared (WORKSPACE_RTC_MEDIA_REGION). An organization whose policy limits where its data is processed gets calls without audio or video.");
-      else add("region", "ok", "business", `The media service is declared in ${where}, where your organization allows its data to be processed.`);
+      else if (!where) add("region", "degraded", "business", t("rtc.status.missingRegion"));
+      else add("region", "ok", "business", t("rtc.status.region", { region: where }));
     }
 
     // Where browsers reach the media, and whether the media stops when the workspace is gone (RTC-025, RTC-033).
     if (node) {
       const network = node.network;
-      if (!network) add("network", "degraded", "display", "The media service does not say where browsers reach its media ports, so this cannot be checked. Its ports must be open to people in calls, UDP first and TCP as the fallback.");
+      if (!network) add("network", "degraded", "display", t("rtc.status.network"));
       else {
-        const ports = network.ports.first === network.ports.last ? `port ${network.ports.first}` : `ports ${network.ports.first} to ${network.ports.last}`;
-        const open = `${network.protocols.map((protocol) => protocol.toUpperCase()).join(" and ")} ${ports}${network.webRtcServer ? ", a port per worker" : ", a port per connection"}`;
+        const { first, last } = network.ports;
+        const ports = first === last ? t("rtc.status.port", { port: first }) : t("rtc.status.ports", { first, last });
+        const protocols = network.protocols.map((protocol) => protocol.toUpperCase()).join(t("rtc.status.and"));
+        const open = t(network.webRtcServer ? "rtc.status.worker" : "rtc.status.connection", { protocols, ports });
         const inside = network.addresses.filter((address) => PRIVATE.test(address));
-        if (!network.addresses.length) add("network", "degraded", "display", `The media service listens on every address and announces none (WORKSPACE_RTC_ANNOUNCED_ADDRESS): browsers are told its own addresses, which those outside its network may not reach. Open ${open}.`);
-        else if (inside.length === network.addresses.length) add("network", "degraded", "display", `The media service announces ${inside.join(", ")}, an address only its own network reaches: people elsewhere get no audio or video unless TURN relays it. Announce its public address (WORKSPACE_RTC_ANNOUNCED_ADDRESS) and open ${open}.`);
-        else add("network", "ok", "display", `Browsers reach the media at ${network.addresses.join(", ")} on ${open}: these must be open in the firewall.`);
+        if (!network.addresses.length) add("network", "degraded", "display", t("rtc.status.allAddresses", { open }));
+        else if (inside.length === network.addresses.length) add("network", "degraded", "display", t("rtc.status.private", { addresses: inside.join(", "), open }));
+        else add("network", "ok", "display", t("rtc.status.reachable", { addresses: network.addresses.join(", "), open }));
       }
       add("lease", node.leases ? "ok" : "degraded", "display", node.leases
-        ? `The media service stops a device's media when the workspace has not renewed it for ${(await configuration.value<number>("rtc.mediaLeaseSeconds")) ?? CALL_DEFAULTS.leaseSeconds} seconds: someone removed loses audio and video within that time even when the workspace cannot reach the service.`
-        : "The media service does not say it enforces the media authorization lease: when the workspace cannot reach it, someone removed from a call keeps their audio and video until it can.");
+        ? t("rtc.status.lease", { seconds: (await configuration.value<number>("rtc.mediaLeaseSeconds")) ?? CALL_DEFAULTS.leaseSeconds })
+        : t("rtc.status.noLease"));
     }
 
     const parsed = settings.turn.map((address) => ({ address, parsed: parseIceUrl(address) }));
     const invalid = parsed.filter((entry) => !entry.parsed).map((entry) => entry.address);
     const relays = parsed.flatMap((entry) => entry.parsed?.relay ? [entry.parsed] : []);
-    const lifetime = settings.credentialSeconds >= 3600 ? `${Math.round(settings.credentialSeconds / 3600)} hours` : `${Math.round(settings.credentialSeconds / 60)} minutes`;
-    if (invalid.length) add("turn", "failed", "business", `These are not STUN or TURN addresses: ${invalid.join(", ")}.`);
-    else if (relays.length && !settings.turnSecret) add("turn", "failed", "business", "TURN servers are set without the secret their short-lived credentials are made with (WORKSPACE_RTC_TURN_SECRET).");
-    else if (!settings.turn.length) add("turn", "degraded", "display", "No STUN or TURN server is set (WORKSPACE_RTC_TURN_URLS): a device on a network that blocks UDP cannot reach the media.");
-    else if (!relays.length) add("turn", "degraded", "display", "Only STUN servers are set: STUN finds a device's address and relays nothing, so a device on a network that blocks UDP cannot reach the media. Add a TURN server over TCP or TLS.");
-    else if (!relays.some((relay) => relay.transport !== "udp")) add("turn", "degraded", "display", `TURN is set only over UDP: a network that lets only TCP or TLS out cannot reach the media. Add turn:…?transport=tcp or turns:…. Devices get credentials that last ${lifetime}.`);
-    else if (relays.some((relay) => relay.transport === "tls" && relay.port === 443)) add("turn", "ok", "display", `Devices get the STUN and TURN servers with a TURN credential of their own that lasts ${lifetime}, made again when they restart their connection; TURN is reachable over TCP or TLS (including TLS on port 443 for strict proxies).`);
-    else add("turn", "ok", "display", `Devices get the STUN and TURN servers with a TURN credential of their own that lasts ${lifetime}, made again when they restart their connection; TURN is reachable over TCP or TLS too.`);
+    const lifetime = settings.credentialSeconds >= 3600
+      ? t("rtc.status.hours", { count: Math.round(settings.credentialSeconds / 3600) })
+      : t("rtc.status.minutes", { count: Math.round(settings.credentialSeconds / 60) });
+    if (invalid.length) add("turn", "failed", "business", t("rtc.status.invalid", { addresses: invalid.join(", ") }));
+    else if (relays.length && !settings.turnSecret) add("turn", "failed", "business", t("rtc.status.turnSecret"));
+    else if (!settings.turn.length) add("turn", "degraded", "display", t("rtc.status.noTurn"));
+    else if (!relays.length) add("turn", "degraded", "display", t("rtc.status.stun"));
+    else if (!relays.some((relay) => relay.transport !== "udp")) add("turn", "degraded", "display", t("rtc.status.udp", { lifetime }));
+    else if (relays.some((relay) => relay.transport === "tls" && relay.port === 443)) add("turn", "ok", "display", t("rtc.status.tls", { lifetime }));
+    else add("turn", "ok", "display", t("rtc.status.turn", { lifetime }));
 
     // Each address asked as a browser would, so that what is blocked is located, not guessed (RAT-16).
     if (settings.turn.length && !invalid.length) {

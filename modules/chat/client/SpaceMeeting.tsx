@@ -3,6 +3,7 @@ import type { ChatPerson, ConversationView, SharedRole } from "@open-workspace/c
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayDate } from "@open-workspace/client-core/model";
 import { errorText } from "@open-workspace/client-core/shell";
+import { Button } from "@open-workspace/client-core/ui/Button";
 import { Check, Video } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import type { SpaceMeetingView } from "@open-workspace/core/space-meeting";
@@ -192,10 +193,12 @@ export function MeetingProposalCard({ proposal: initial, conversation, me, peopl
       </label>
     </div>}
     {!open && chosenSlot && <footer className="ch-meeting-poll-foot">
-      <span>{formatMeetingRange(chosenSlot.start, chosenSlot.end, locale)}</span>
-      {proposal.meetLink && (meetReady
-        ? <a className="ch-card-open" href={proposal.meetLink} target={proposal.meetLink.startsWith("#") ? undefined : "_blank"} rel="noopener noreferrer">{t("chat.join")}</a>
-        : <span className="ch-card-open disabled" title={t("chat.meetingWaits")}>{t("chat.join")}</span>)}
+      <span className="ch-meeting-slot-time">{formatMeetingRange(chosenSlot.start, chosenSlot.end, locale)}</span>
+      {proposal.meetLink && <span title={meetReady ? undefined : t("chat.meetingWaits")}>
+        <Button variant="tonal" icon={Video} href={proposal.meetLink} target="_blank" rel="noopener noreferrer" disabled={!meetReady}>
+          {t("chat.join")}
+        </Button>
+      </span>}
     </footer>}
     {error && <p className="ch-error" role="alert">{error}</p>}
   </section>;

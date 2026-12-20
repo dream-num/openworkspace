@@ -3,7 +3,7 @@ import { useSession } from "@open-workspace/client-core/account";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { RelaySettings } from "./call-relays";
 import { callCapability as capability } from "@open-workspace/client-core/capabilities";
-import { translateText, useT } from "@open-workspace/client-core/i18n";
+import { translateText, useLocale, useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
 import "./regions.css";
 
@@ -32,6 +32,7 @@ function CheckName({ id }: { id: string }) {
 /** Apps › Calls. */
 export default function Calls() {
   const t = useT();
+  const locale = useLocale();
   const deployment = useSession()?.principal?.scopes.includes("admin");
   const [report, setReport] = useState<Report>();
   const [failure, setFailure] = useState("");
@@ -41,7 +42,7 @@ export default function Calls() {
     return capability<Report>("rtc.deployment.check")
       .then((answer) => { setReport(answer); setFailure(""); }, (error: unknown) => setFailure(errorText(error)))
       .finally(() => setBusy(false));
-  }, []);
+  }, [locale]);
   useEffect(() => void load(), [load]);
 
   return <>

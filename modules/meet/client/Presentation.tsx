@@ -7,7 +7,7 @@ import { editorFor, kindById } from "@open-workspace/client-core/apps";
 import { callCapability, capabilityAvailability } from "@open-workspace/client-core/capabilities";
 import type { EditorSession, PresentationBridge, PresentationDeckState } from "@open-workspace/client-core/editor/session";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
-import { deviceTimeZone, useLocalizationPreferences } from "@open-workspace/client-core/localization";
+import { useFormatLocale, deviceTimeZone, useLocalizationPreferences } from "@open-workspace/client-core/localization";
 import { useLiveEvents } from "@open-workspace/client-core/live";
 import { errorText, Modal } from "@open-workspace/client-core/shell";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
@@ -66,7 +66,7 @@ const iconForKind = (kind: PresentableKind) =>
 export function PresentFileDialog({ initialTitle, call, presenting, host, agent, me, listening, onError, onStarted, onClose }: PresentDialogProps) {
   const t = useT();
   const title = useId();
-  const locale = useLocale(), zone = useLocalizationPreferences()?.context.timeZone ?? deviceTimeZone();
+  const locale = useFormatLocale(), zone = useLocalizationPreferences()?.context.timeZone ?? deviceTimeZone();
   const modified = new Intl.DateTimeFormat(locale, { timeZone: zone, dateStyle: "short", timeStyle: "short" });
   const [files, setFiles] = useState<WorkspaceFile[]>();
   const [problem, setProblem] = useState<string>();

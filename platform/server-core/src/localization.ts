@@ -5,13 +5,14 @@ import { deriveContext } from "@open-workspace/intl/context";
 import { formatters } from "@open-workspace/intl/format";
 import { formatMessage, loadMessageRuntime, type MessageParams } from "@open-workspace/intl/messages";
 import { fallbackChain } from "@open-workspace/intl/negotiate";
+import type { ConfigContext, ConfigReader } from "./config/service.ts";
 import { token } from "./module.ts";
 
 export interface LocalizationSubject { workspace: string; user?: string }
 export type LocalizationResolver = (subject: LocalizationSubject) => Promise<LocalizationContext>;
 export interface LocalizationService {
   resolve: LocalizationResolver;
-  defaultLanguage(organization?: string): Promise<EffectiveSetting>;
+  defaultLanguage(organization?: string, target?: ConfigContext, reader?: ConfigReader): Promise<EffectiveSetting>;
 }
 export const LOCALIZATION = token<LocalizationService>("workspace.localization", "the language, format region and time zone of one call");
 

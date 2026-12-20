@@ -3,7 +3,8 @@ import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { appointmentTime } from "./format";
 import type { TimeZoneId } from "@open-workspace/core/localization";
-import { useLocale, useT } from "@open-workspace/client-core/i18n";
+import { useT } from "@open-workspace/client-core/i18n";
+import { useFormatLocale } from "@open-workspace/client-core/localization";
 import { Modal } from "@open-workspace/client-core/shell";
 import { Globe, Plus, RefreshCw, ShieldCheck, Trash2, X } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
@@ -28,7 +29,7 @@ export function ExternalCalendarsDialog({ onClose, onChanged, reconnect, result,
   onChanged: (message: string) => void;
 }) {
   const t = useT();
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const heading = useId();
   const [connections, setConnections] = useState<CalendarProviderConnectionView[]>([]);
   const [accounts, setAccounts] = useState<CalendarExternalAccountView[]>([]);

@@ -1,7 +1,8 @@
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useSession } from "@open-workspace/client-core/account";
 import { appById, turnedOff } from "@open-workspace/client-core/apps";
-import { useLocale, useT } from "@open-workspace/client-core/i18n";
+import { useT } from "@open-workspace/client-core/i18n";
+import { useFormatLocale } from "@open-workspace/client-core/localization";
 import { Modal } from "@open-workspace/client-core/shell";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
@@ -30,7 +31,7 @@ function Section({ icon: Icon, title, hint, fold, children }: {
 
 function WeekHours({ windows, change }: { windows: BookingWindow[]; change: (next: BookingWindow[]) => void }) {
   const t = useT();
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const [copy, setCopy] = useState<WeekDay>();
   const [targets, setTargets] = useState<WeekDay[]>([]);
   const names = useMemo(() => {

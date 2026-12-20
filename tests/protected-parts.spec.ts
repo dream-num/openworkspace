@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { call, closeAccounts, make, prepareAccounts, remove, sessionUserId, visit } from "./support/accounts";
-import { menu, saved } from "./support/workspace";
+import { editorMenu, menu, saved } from "./support/workspace";
 
 /*
  * Protected parts of a document (PP1, decision 0095), as two people with accounts see them: in Sheets and in Docs the
@@ -209,7 +209,8 @@ test("Slides, smart tables and whiteboards ask for each protected part as itself
         // 1 is the SDK's UnitAction.Edit.
         expect(objectActions.find(({ objectID }) => objectID === part.id)?.actions.find(({ action }) => action === 1)?.allowed, kind).toBe(allowed);
       }
-      await menu(grace, "File", "Protected parts");
+      if (kind === "slide") await menu(grace, "File", "Protected parts");
+      else await editorMenu(grace, "Protected parts");
       await expect(grace.getByRole("dialog", { name: "Protected parts" }).getByRole("listitem", { name: "Agreed" })).toContainText("You can't change it");
       await test.info().attach(`${kind}-parts.png`, { contentType: "image/png", body: await grace.screenshot() });
     }

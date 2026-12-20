@@ -190,7 +190,12 @@ test("BP91: add selected communications without creating decision evidence", asy
     await saved(ada, 60_000);
 
     const verifyTools = async () => {
-      await menu(ada, "Tools");
+      const menubar = ada.locator(".editor-shell").getByRole("menubar");
+      if (await menubar.count()) {
+        await menu(ada, "Tools");
+      } else {
+        await ada.locator(".editor-shell button.editor-more, .editor-shell button.editor-float-menu").first().click();
+      }
       await expect(ada.getByRole("menu").filter({ visible: true }).last()).toBeVisible();
       await expect(ada.getByRole("menuitem", { name: /as evidence/i })).toHaveCount(0);
       await ada.keyboard.press("Escape");

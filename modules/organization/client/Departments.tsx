@@ -604,7 +604,7 @@ export default function Departments({ route, delegatedScopes }: AdminPageProps) 
                             {coveringAdmins.map(({ assignment, scopePath, inherited }) => (
                               <li key={assignment.id} className="og-dept-head-chip">
                                 {assignment.principalKind === "user" ? <PersonChip id={assignment.principalId} name={assignment.principalName}/> : <strong>{assignment.principalName ?? assignment.principalId}</strong>}
-                                <span className="og-dept-badge primary">{adminRoleText(assignment.roleId, "name", assignment.roleName ?? assignment.roleId)}</span>
+                                <span className="og-dept-badge primary">{adminRoleText(assignment.roleId, assignment.roleName)}</span>
                                 <small>{inherited ? t("organization.departments.adminInheritedFrom", { path: scopePath }) : scopePath}</small>
                               </li>
                             ))}

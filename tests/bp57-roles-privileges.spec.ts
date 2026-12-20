@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { api, call, closeAccounts, PAGE, prepareAccounts, visit, workIn } from "./support/accounts";
+import { api, call, closeAccounts, PAGE, prepareAccounts, setAccountLanguage, visit, workIn } from "./support/accounts";
 
 /*
  * BP57 Steps A & B E2E — Admin › Account › Admin roles (8 prebuilt roles, custom role creation with
@@ -199,13 +199,15 @@ test("ROL-BP-AT-01 to ROL-BP-AT-04: prebuilt & custom admin roles, scoped assign
     await hedy.setViewportSize({ width: 1440, height: 900 });
 
     // Verify zh-CN renders cleanly on Organization roles & Admin roles without raw message keys
-    await hedy.locator("button.ph-language").click();
+    await setAccountLanguage(hedy, "zh-CN");
+    await hedy.reload();
     await expect(hedy.locator("html")).toHaveAttribute("lang", "zh-CN");
     await expect(hedy.getByRole("heading", { name: "组织角色", level: 1 })).toBeVisible();
     await expect(hedy.getByRole("heading", { name: "职责分离（SoD）", level: 2 })).toBeVisible();
     await visit(hedy, "#/admin/p/console.roles");
     await expect(hedy.getByRole("heading", { name: "管理员角色列表", level: 2 })).toBeVisible();
-    await hedy.locator("button.ph-language").click();
+    await setAccountLanguage(hedy, "en-US");
+    await hedy.reload();
     await expect(hedy.locator("html")).toHaveAttribute("lang", "en-US");
   } finally {
     for (const ctx of extraContexts) await ctx.close().catch(() => {});

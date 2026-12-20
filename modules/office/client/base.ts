@@ -33,7 +33,7 @@ import { watchPermissionAlerts } from "./permission-alerts";
 import { createProUniver } from "./pro";
 import { syncEditorTheme } from "./theme";
 import type { EditorContext, EditorSession, MountEditor } from "./session";
-import { accessibilityEntry, exportEntry, fileMenu, fullScreen, helpMenu, notificationSettingsEntry, undoRedo, watermarkMenu } from "./shared";
+import { exportEntry, fileMenu, fullScreen, helpMenu, notificationSettingsEntry, watermarkMenu } from "./shared";
 import { session as readAccountSession } from "@open-workspace/client-core/account";
 import { appById } from "@open-workspace/client-core/apps";
 import { callCapability } from "@open-workspace/client-core/capabilities";
@@ -138,6 +138,10 @@ export interface BaseSession extends EditorSession {
 
 /** On a phone the SDK's mobile interface draws the controls (phone.ts). */
 export const phone = true;
+/** Smart Tables uses a compact single-row desktop header without a menu bar; workspace actions live under More. */
+export const chrome = "compact" as const;
+/** Univer's Base toolbar renders Version history natively; Comments stays one-click in the compact header. */
+export const nativeReviewControls = { history: true } as const;
 
 export const mount: MountEditor<BaseSession> = async (container, file, data, options) => {
   const { locale, formFactor } = options;
@@ -290,37 +294,38 @@ export const mount: MountEditor<BaseSession> = async (container, file, data, opt
 
 type Context = EditorContext<BaseSession>;
 
+// Univer's Base toolbar already owns table/view/field controls, Undo/Redo, Version history and Search;
+// the compact header exposes inline rename, Star, Move, one-click Comments, Form action and Share.
+// The More button keeps only workspace-level actions not already one click away.
 export function menus(session: BaseSession): MenuGroup<Context>[] {
   return [
-    fileMenu<BaseSession>({ kind: "base", downloads: [exportEntry("Microsoft Excel (.xlsx)", "xlsx")] }),
-    { id: "edit", label: "Edit", entries: undoRedo<BaseSession>() },
+    fileMenu<BaseSession>({
+      kind: "base",
+      email: false,
+      share: false,
+      rename: false,
+      move: false,
+      history: false,
+      print: false,
+      downloads: [exportEntry("Microsoft Excel (.xlsx)", "xlsx")],
+    }),
     { id: "view", label: "View", entries: [
       {
-        id: "view.comments", label: "Comments", reason: "plugin",
+        // Exposed directly as the one-click Comments header button (and phone review bar); omit duplicate in More.
+        id: "view.comments", label: "Comments", reason: "plugin", inMenu: false,
         run: session.commands.has("base.operation.open-comment-panel") ? ({ session: current }) => current.toggleComments() : undefined,
       },
       watermarkMenu(session),
       "separator",
+      // Kept in More even when a linked form already exists (the header button switches to "Open form"), so users can create another form for another table.
+      ...(session.createForm ? [{
+        id: "tools.form.create", label: "Create form from table", phone: true,
+        run: session.createForm,
+      }] : []),
+      notificationSettingsEntry<BaseSession>(),
       fullScreen<BaseSession>(),
     ] },
-    {
-      id: "tools",
-      label: "Tools",
-      entries: [
-        ...(session.openForm ? [{
-          id: "tools.form.open", label: "Open linked form", phone: true,
-          run: session.openForm,
-        }] : []),
-        ...(session.createForm ? [{
-          id: "tools.form.create", label: "Create form from table", phone: true,
-          run: session.createForm,
-        }] : []),
-        ...((session.openForm || session.createForm) ? ["separator" as const] : []),
-        notificationSettingsEntry<BaseSession>(),
-        accessibilityEntry<BaseSession>(),
-      ],
-    },
-    helpMenu(session),
+    helpMenu(session, true, false),
   ];
 }
 

@@ -1,3 +1,4 @@
+import { displayDate, displayDateTime } from "@open-workspace/client-core/model";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { useCallback, useEffect, useState } from "react";
@@ -16,7 +17,7 @@ type ConflictFilter = "open" | "resolved" | "all";
 function formatDate(ms: number | null | undefined, openLabel: string): string {
   if (ms === null || ms === undefined) return openLabel;
   try {
-    return new Date(ms).toISOString().slice(0, 10);
+    return displayDate(ms, "en-US", { dateStyle: "medium" });
   } catch {
     return String(ms);
   }
@@ -25,7 +26,7 @@ function formatDate(ms: number | null | undefined, openLabel: string): string {
 function formatDateTime(ms: number | null | undefined): string {
   if (ms === null || ms === undefined) return "—";
   try {
-    return new Date(ms).toISOString().replace("T", " ").slice(0, 16) + "Z";
+    return displayDateTime(ms);
   } catch {
     return String(ms);
   }

@@ -124,13 +124,33 @@ export interface FileMenuOptions<S extends EditorSession> {
   downloads?: MenuEntry<Context<S>>[];
   /** Product entries placed above Print, such as page setup. */
   extras?: MenuEntry<Context<S>>[];
-  /** Opens the product's print dialog. Absent when the product has no print plugin. */
-  print?: MenuAction<Context<S>>["run"];
+  /** Opens the product's print dialog. Absent shows disabled Print (Google parity); `false` omits the entry. */
+  print?: MenuAction<Context<S>>["run"] | false;
+  /** Set `false` to omit Import when the product has no import flow in its compact/floating menu. */
+  import?: boolean;
+  /** Set `false` to omit Share submenu when Share is already exposed directly beside the menu trigger. */
+  share?: boolean;
+  /** Set `false` to omit the disabled Email stub in compact/floating menus. */
+  email?: boolean;
+  /** Set `false` to omit Rename when inline rename sits directly beside the menu trigger. */
+  rename?: boolean;
+  /** Set `false` to omit Move when the title bar already exposes a direct Move button. */
+  move?: boolean;
+  /** Set `false` to omit Version history when the editor's native settings/toolbar already owns it. */
+  history?: boolean;
 }
 
-export function fileMenu<S extends EditorSession>({ kind, downloads = [], extras = [], print }: FileMenuOptions<S>): MenuGroup<Context<S>> {
+export function fileMenu<S extends EditorSession>({
+  kind, downloads = [], extras = [], print,
+  import: includeImport = true, share: includeShare = true, email: includeEmail = true,
+  rename: includeRename = true, move: includeMove = true, history: includeHistory = true,
+}: FileMenuOptions<S>): MenuGroup<Context<S>> {
   const own = kindById(kind);
   const ownLabel = own?.label ?? kind;
+  const tail: MenuEntry<Context<S>>[] = [
+    ...extras,
+    ...(print === false ? [] : [{ id: "file.print", label: "Print", shortcut: "Mod+P", reason: "unsupported" as const, run: print }]),
+  ];
   return {
     id: "file", label: "File", entries: [
       // Mirrors Google Docs/Sheets/Slides: File › New offers this product's type, Help me create, and From a template.
@@ -154,33 +174,33 @@ export function fileMenu<S extends EditorSession>({ kind, downloads = [], extras
         },
       ] },
       { id: "file.open", label: "Open", shortcut: "Mod+O", run: ({ app }) => app.openFiles() },
-      { id: "file.import", label: "Import", run: ({ app }) => app.importFile(),
-        blocked: ({ session, server }) => !(session.exchange?.importFile || session.exchange?.importToFile) ? "unsupported" : server ? false : "offline" },
+      ...(includeImport ? [{ id: "file.import", label: "Import", run: ({ app }: Context<S>) => app.importFile(),
+        blocked: ({ session, server }: Context<S>) => !(session.exchange?.importFile || session.exchange?.importToFile) ? "unsupported" as const : server ? false as const : "offline" as const }] : []),
       { id: "file.copy", label: "Make a copy", run: ({ app }) => app.makeCopy() },
       "separator",
-      { id: "file.share", label: "Share", children: [
+      ...(includeShare ? [{ id: "file.share", label: "Share", children: [
         { id: "file.share.people", label: "Share with others",
-          blocked: ({ session, app }) => session.agent ? "agent" : app?.share ? false : "offline",
-          run: ({ app }) => app?.share?.() },
+          blocked: ({ session, app }: Context<S>) => session.agent ? "agent" as const : app?.share ? false as const : "offline" as const,
+          run: ({ app }: Context<S>) => app?.share?.() },
         // On a browser agent's page the person's own actions are left to the person (AGP-053).
-        { id: "file.share.link", label: "Copy link", run: ({ app }) => app.copyLink(), blocked: ({ session }) => session.agent ? "agent" : false },
-      ] },
-      unavailable("file.email", "Email", "server"),
+        { id: "file.share.link", label: "Copy link", run: ({ app }: Context<S>) => app.copyLink(), blocked: ({ session }: Context<S>) => session.agent ? "agent" as const : false as const },
+      ] }] : []),
+      ...(includeEmail ? [unavailable<Context<S>>("file.email", "Email", "server")] : []),
       { id: "file.download", label: "Download", children: [
         ...downloads,
         ...(downloads.length ? ["separator" as const] : []),
         { id: "file.download.snapshot", label: "Univer snapshot (.univer.json)", run: ({ app }) => app.download() },
       ] },
       "separator",
-      { id: "file.rename", label: "Rename", run: ({ app }) => app.rename() },
-      { id: "file.move", label: "Move", run: ({ app }) => app.move() },
+      ...(includeRename ? [{ id: "file.rename", label: "Rename", run: ({ app }: Context<S>) => app.rename() }] : []),
+      ...(includeMove ? [{ id: "file.move", label: "Move", run: ({ app }: Context<S>) => app.move() }] : []),
       { id: "file.trash", label: "Move to trash", run: ({ app }) => app.trash() },
       "separator",
-      { id: "file.history", label: "Version history",
-        blocked: ({ session, file, kind, server }) => session.agent ? "agent"
-          : !session.collaboration?.history ? (server && (kind === "pdf" || Boolean(session.collaboration)) ? "unsupported" : "offline")
-          : !file || !can(file, "canReadHistory") ? "access" : false,
-        run: ({ session }) => session.collaboration?.history?.() },
+      ...(includeHistory ? [{ id: "file.history", label: "Version history",
+        blocked: ({ session, file, kind, server }: Context<S>) => session.agent ? "agent" as const
+          : !session.collaboration?.history ? (server && (kind === "pdf" || Boolean(session.collaboration)) ? "unsupported" as const : "offline" as const)
+          : !file || !can(file, "canReadHistory") ? "access" as const : false as const,
+        run: ({ session }: Context<S>) => session.collaboration?.history?.() }] : []),
       // A local workspace is always available offline; on a server each non-protected file is toggled individually.
       { id: "file.offline", label: "Make available offline",
         checked: ({ file, server }) => !server ? true : Boolean(file && isFileOffline(file.id, file.protected)),
@@ -202,9 +222,7 @@ export function fileMenu<S extends EditorSession>({ kind, downloads = [], extras
         id: `file.language.${locale}`, label: localeNames[locale], literal: true,
         checked: (context) => context.locale === locale, run: ({ app }) => app.setLocale(locale),
       })) },
-      "separator",
-      ...extras,
-      { id: "file.print", label: "Print", shortcut: "Mod+P", reason: "unsupported", run: print },
+      ...(tail.length ? ["separator" as const, ...tail] : []),
     ],
   };
 }
@@ -252,15 +270,15 @@ export function fullScreen<S extends EditorSession>(): MenuAction<Context<S>> {
   return { id: "view.fullscreen", label: "Full screen", run: ({ app }) => app.fullScreen() };
 }
 
-export function helpMenu<S extends EditorSession>(session: S, showPhoneLimits = true): MenuGroup<Context<S>> {
+export function helpMenu<S extends EditorSession>(session: S, showPhoneLimits = true, showShortcuts = true): MenuGroup<Context<S>> {
   return { id: "help", label: "Help", entries: [
     { id: "help.docs", label: "Univer documentation", run: () => window.open("https://docs.univer.ai", "_blank", "noopener") },
     ...(showPhoneLimits ? [{
       id: "help.phoneFeatures", label: "Feature availability on phones", phone: true,
       run: async ({ app }: Context<S>) => app.openDialog((await loadDialog(import("./PhoneFeaturesDialog"))).PhoneFeaturesDialog),
     }] : []),
-    commandEntry(session, "help.shortcuts", "Keyboard shortcuts", "base-ui.operation.toggle-shortcut-panel",
-      { shortcut: "Mod+/", reason: "unsupported" }),
+    ...(showShortcuts ? [commandEntry(session, "help.shortcuts", "Keyboard shortcuts", "base-ui.operation.toggle-shortcut-panel",
+      { shortcut: "Mod+/", reason: "unsupported" })] : []),
   ] };
 }
 

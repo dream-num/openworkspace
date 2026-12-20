@@ -1,7 +1,7 @@
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { useLocale, useT } from "@open-workspace/client-core/i18n";
-import { deviceTimeZone } from "@open-workspace/client-core/localization";
+import { useT } from "@open-workspace/client-core/i18n";
+import { useFormatLocale, displayTimeZone } from "@open-workspace/client-core/localization";
 import { Modal } from "@open-workspace/client-core/shell";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Button } from "@open-workspace/client-core/ui/Button";
@@ -10,7 +10,7 @@ import type { GuestBookingReceipt, ManagedBooking, PrivateBooking } from "@open-
 import { bookingSummary, bookingZone } from "./format";
 
 function AppointmentCard({ booking, zone, cancelled }: { booking: GuestBookingReceipt; zone: string; cancelled?: boolean }) {
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const start = new Date(booking.start);
   return <div className="cb-appointment">
     <div aria-hidden>{start.toLocaleDateString(locale, { timeZone: zone, day: "numeric" })}
@@ -82,7 +82,7 @@ export function BookingManagement({ reference, request, signedIn = false, backgr
       {booking.cancelled && <div className="cb-mark cb-cross"><X size={48}/></div>}
       <h1 id="cb-managed">{t(booking.cancelled ? "calendar.booking.cancelled" : "calendar.booking.manage")}</h1>
       {signedIn && <div>{t("calendar.booking.reference", { reference })}</div>}
-      <AppointmentCard booking={booking} zone={deviceTimeZone()} cancelled={booking.cancelled}/>
+      <AppointmentCard booking={booking} zone={displayTimeZone()} cancelled={booking.cancelled}/>
       {!booking.cancelled && <>
         {guest && <div className="cb-booked-by"><Users size={20}/><div><h2>{t("calendar.booking.by")}</h2>
           <PersonChip name={guest.name} email={guest.email}/><br/>{guest.email}

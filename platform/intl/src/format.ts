@@ -46,7 +46,8 @@ function localeOf(context: LocalizationContext) {
 const toDate = (value: InstantValue) => value instanceof Date ? value : new Date(value);
 
 export function formatters(context: LocalizationContext): Formatters {
-  const key = `${context.formatLocale}|${context.calendar}|${context.numberingSystem}|${context.hourCycle}|${context.timeZone}`;
+  const currencyDisplay = context.currencyDisplay ?? "symbol";
+  const key = `${context.formatLocale}|${context.calendar}|${context.numberingSystem}|${context.hourCycle}|${context.timeZone}|${currencyDisplay}`;
   const known = cache.get(key);
   if (known) {
     cache.delete(key);
@@ -58,7 +59,10 @@ export function formatters(context: LocalizationContext): Formatters {
   const numberFormat = (options: Intl.NumberFormatOptions = {}) => {
     const id = JSON.stringify(options);
     let format = numbers.get(id);
-    if (!format) numbers.set(id, format = new Intl.NumberFormat(locale, options));
+    if (!format) {
+      const style = options.style === "currency" ? { currencyDisplay, ...options } : options;
+      numbers.set(id, format = new Intl.NumberFormat(locale, style));
+    }
     return format;
   };
   const plurals = new Map<string, Intl.PluralRules>();
@@ -109,10 +113,19 @@ export function formatters(context: LocalizationContext): Formatters {
   return made;
 }
 
+/** Show entered values without rounding them to the usual decimal or currency precision.
+ * Below one thousandth, significant digits also preserve inputs smaller than 20 decimal places.
+ * Computed totals keep the precision chosen by the business operation. */
+export function formatInputNumber(display: Pick<Formatters, "number">, value: number, currency?: string) {
+  const precision = value !== 0 && Math.abs(value) < 0.001
+    ? { maximumSignificantDigits: 17 } : { maximumFractionDigits: 20 };
+  return currency ? formatMoney(display, value, currency, precision) : display.number(value, precision);
+}
+
 /** Format the original currency, including its minor units. Keep unrecognized legacy input visible without guessing a currency. */
 export function formatMoney(
   display: Pick<Formatters, "number">, amount: number, currency: string,
-  precision: Pick<Intl.NumberFormatOptions, "minimumFractionDigits" | "maximumFractionDigits"> = {},
+  precision: Pick<Intl.NumberFormatOptions, "minimumFractionDigits" | "maximumFractionDigits" | "maximumSignificantDigits"> = {},
 ) {
   const code = currency.trim();
   if (!/^[a-zA-Z]{3}$/.test(code)) return [display.number(amount, precision), code].filter(Boolean).join(" ");

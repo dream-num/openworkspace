@@ -133,7 +133,7 @@ function Review({ group, person }: { group: string; person: string }) {
     if (subjectKind === "department") {
       return activeDepartments.map((d) => ({ id: d.id, label: d.displayPath ?? d.name }));
     }
-    return adminRoleList.map((r) => ({ id: r.id, label: adminRoleText(r.id, "name", r.name) }));
+    return adminRoleList.map((r) => ({ id: r.id, label: adminRoleText(r.id, r.name) }));
   }, [subjectKind, groups.answer, orgRoles.answer, activeDepartments, adminRoleList, t]);
 
   const runPersonReview = async (offset = 0) => {
@@ -402,7 +402,7 @@ function Review({ group, person }: { group: string; person: string }) {
                 <tbody>
                   {personResult.adminRoles.map((role, idx) => (
                     <tr key={`${role.roleId}-${idx}`}>
-                      <td><strong>{adminRoleText(role.roleId, "name", role.roleName)}</strong></td>
+                      <td><strong>{adminRoleText(role.roleId, role.roleName)}</strong></td>
                       <td>
                         <span className="og-dept-badge">
                           {role.scopeKind === "organization"

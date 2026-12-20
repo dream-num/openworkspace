@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { AvailabilitySlot } from "@open-workspace/client-core/apps";
-import { useLocale, useT } from "@open-workspace/client-core/i18n";
-import { useLocalizationPreferences } from "@open-workspace/client-core/localization";
+import { useT } from "@open-workspace/client-core/i18n";
+import { useFormatLocale, useLocalizationPreferences } from "@open-workspace/client-core/localization";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { ChevronLeft, ChevronRight } from "@open-workspace/client-core/ui/icons";
@@ -24,7 +24,7 @@ export type EventSlot = AvailabilitySlot;
 export function EventAvailability({ slot, zone, calendar, guests, select }: {
   slot: EventSlot; zone: TimeZoneId; calendar: string; guests: { id: string; name?: string }[]; select(value: EventSlot): void;
 }) {
-  const t = useT(), locale = useLocale();
+  const t = useT(), locale = useFormatLocale();
   const firstDay = (useLocalizationPreferences()?.context.firstDayOfWeek ?? 7) as WeekDay;
   const [view, setView] = useState<"day" | "week">("day");
   const [anchor, setAnchor] = useState(slot.date);

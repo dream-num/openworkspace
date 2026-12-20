@@ -75,10 +75,10 @@ export const localization: ServerModule = {
     const read = createPreferences(configuration, (workspace, locale) => current.pack(workspace, locale));
     services.provide(LOCALIZATION, {
       resolve: async (subject) => (await read(subject)).context,
-      defaultLanguage: (organization) => defaultLanguage(configuration, organization),
+      defaultLanguage: (organization, target, reader) => defaultLanguage(configuration, organization, target, reader),
     });
     configuration.onChange("localization", async (scope, at, changes, reader, context) => {
-      if (!context || (scope !== "user" && scope !== "organization")) throw new WorkspaceError("forbidden", "A localization change needs a caller in the organization.");
+      if (!context || scope === "installation") throw new WorkspaceError("forbidden", "A localization change needs a caller in the organization.");
       const language = changes.find(({ key }) => key === keys.uiLocale)?.state.value;
       if (language !== undefined && !offeredLanguages(await reader.resolve(keys.allowedUiLocales, at)).includes(String(language))) {
         throw new WorkspaceError("forbidden", `${language} is not one of the organization's allowed interface languages.`);

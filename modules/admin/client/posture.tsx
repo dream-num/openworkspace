@@ -42,7 +42,7 @@ export default function SecurityPosture() {
     } finally {
       setLoading(false);
     }
-  }, [category, severity]);
+  }, [category, severity, locale]);
 
   useEffect(() => { void load(); }, [load]);
 

@@ -420,14 +420,15 @@ test("Cross-Office audit in Chinese: Docs, Slides, Base, Board and PDF (New, Ren
   await shot(page, info, "07-pdf-tools-icons-zh");
   await page.keyboard.press("Escape");
 
-  // 4. Smart Tables (Base) & Whiteboard (Board): File > New (3 entries each)
-  for (const [kind, expectedLabel] of [["base", "智能表格"], ["board", "白板"]] as const) {
+  // 4. Smart Tables (Base) & Whiteboard (Board): compact/floating menu > New (3 entries each), no menubar
+  for (const [kind, expectedLabel, menuTrigger] of [["base", "智能表格", "更多操作"], ["board", "白板", "白板菜单"]] as const) {
     const file = await (await request.post(`${SERVER}/workspace-api/capabilities/office.document.create`, {
       data: { kind, name: `测试${expectedLabel}` },
     })).json() as { id: string };
     await page.goto(`/#/file/${file.id}`);
     await savedZh(page);
-    await page.getByRole("menubar").getByRole("menuitem", { name: "文件", exact: true }).click();
+    await expect(page.getByRole("menubar")).toHaveCount(0);
+    await page.getByRole("button", { name: menuTrigger, exact: true }).click();
     await page.getByRole("menu").locator(".ow-menu-label").getByText("新建", { exact: true }).hover();
     await expect(page.locator(".ow-menu.nested .ow-menu-label")).toHaveText([expectedLabel, "秘书帮忙", "来自模板"]);
     await page.keyboard.press("Escape");

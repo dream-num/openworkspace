@@ -106,6 +106,8 @@ export interface EditorSession {
    * Absent: a reader knows which file is open and says it does not see inside it.
    */
   surface?: (saved: boolean) => EditorSurface;
+  /** Optional inline-start offset (px) for floating editor chrome while a docked start panel is open. */
+  floatingInsetStart?: (listener: (px: number) => void) => () => void;
   /** Optional editor-owned floating overlay rendered inside the shell's overlay layer (for example, live word count or non-modal review panel). */
   overlay?: (context: { locale: Locale; file: WorkspaceFile; flush: () => Promise<void>; openDialog: AppActions["openDialog"] }) => ReactNode;
   /**
@@ -307,6 +309,15 @@ export interface EditorContext<S = EditorSession> {
 }
 
 /**
+ * How the editor shell frames an editor on desktop:
+ * - `"full"` (default): two-row title bar with menu bar, plus optional toolbar.
+ * - `"compact"`: slim single-row title bar without a menu bar; workspace menus collapse into a More button.
+ * - `"floating"`: full-bleed canvas with no top bar; a floating top-start capsule holds the product logo menu,
+ *   editable title, save state, and Share controls.
+ */
+export type EditorChrome = "full" | "compact" | "floating";
+
+/**
  * An editor is one module: how to mount it, and the menus and tools the shell shows for it. The module loads
  * when a file of its kind opens, so a page that shows no editor never pays for one.
  */
@@ -314,6 +325,10 @@ export interface EditorModule<S = EditorSession> {
   mount: MountEditor<S>;
   /** Whether it can be mounted for collaboration (`MountOptions.collaboration`). */
   collaborates?: boolean;
+  /** Desktop shell chrome arrangement (defaults to `"full"`). */
+  chrome?: EditorChrome;
+  /** Review controls that the editor's native workbench already renders on desktop, so the shell omits duplicates. */
+  nativeReviewControls?: { history?: boolean; comments?: boolean };
   menus: (session: S) => MenuGroup<EditorContext<S>>[];
   toolbar: (session: S) => ToolEntry<EditorContext<S>>[];
   /** Prominent actions for the title bar, such as starting a slideshow. */
