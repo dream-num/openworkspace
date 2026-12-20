@@ -86,6 +86,7 @@ test("a suggested recipient must still be the task owner and a project participa
   assert.equal(focusOf({ ...notice, project: other }), "Approve budget");
   assert.equal(contactFor(other, record, "me"), undefined);
   assert.equal(contactFor(project, { ...record, id: "different" }, "me"), undefined);
+  assert.equal(contactFor(project, record, ""), undefined);
   assert.equal(contactFor(project, record, "u"), undefined);
   assert.equal(contactFor(project, record, "me")?.email, "ada@example.com");
   assert.equal(contactFor(project, { ...record, participants: [] }, "me"), undefined);

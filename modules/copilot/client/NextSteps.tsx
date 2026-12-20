@@ -18,6 +18,7 @@ import { TextArea } from "@open-workspace/client-core/ui/TextArea";
 import { TextField } from "@open-workspace/client-core/ui/TextField";
 import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import type { AgentConversation, ScheduledActionList } from "@open-workspace/copilot-contracts";
+import type { Principal } from "@open-workspace/core/api";
 import { PROJECT_CAPABILITIES, type ProjectRecord } from "@open-workspace/core/projects";
 import { createTimeService } from "@open-workspace/intl/time";
 import { contactFor, currentSource, dashboard, focusOf, linkedFiles, reviewFacts, stepOperations, steps, suggestions, type Person, type Step, type StepSource } from "./next-steps";
@@ -131,6 +132,9 @@ export function NextSteps({ source: live, refresh, review, secondary, direct }: 
   if (review) entries.push({ id: "review", icon: ListChecks, label: t("copilot.projectAlert.review"), onSelect: review });
   const primary = first && allowed(first) ? first : undefined;
   const next = primary && plan[plan.indexOf(primary) + 1];
+  const principal = session?.principal;
+  const loadFailed = failed || (session !== undefined && !principal);
+  const loading = !available || !context || session === undefined;
   const unavailable = current && (!allowed(current) || current === "update" && context && !linkedFiles(context.project).length);
   return <>
     {!direct && <div className="cp-next-row">
@@ -144,29 +148,27 @@ export function NextSteps({ source: live, refresh, review, secondary, direct }: 
       {!!entries.length && <Menu className="cp-next-menu" trigger={<Ellipsis size={20}/>} triggerLabel={t("copilot.next.more")}
         triggerClassName="ow-ui-icon-btn cp-next-overflow" entries={entries}/>}
     </div>}
-    {current && (!available || !context || completed || failed || unavailable) &&
+    {current && (loading || loadFailed || completed || unavailable) &&
       <Dialog open onOpenChange={value => { if (!value) close(); }} title={title} closeLabel={t("copilot.close")} className="cp-next">
-        {failed ? <p role="alert">{t("copilot.next.loadFailed")}</p> : !available || !context ? <LoadingBar placement="dialog" label={t("copilot.loading")}/>
+        {loadFailed ? <p role="alert">{t("copilot.next.loadFailed")}</p> : loading ? <LoadingBar placement="dialog" label={t("copilot.loading")}/>
           : completed ? "file" in completed ? <OutputFile id={completed.file}/> :
             <Button href={completed.href} variant="tonal">{t(current === "update" ? "copilot.next.reviewChange" : "copilot.next.open")}</Button>
           : <p role="status">{t("copilot.next.unavailable", { action: label(current) })}</p>}
       </Dialog>}
-    {current && context && available && !unavailable && !completed && !failed &&
-      <ReviewStep key={current} step={current} source={source} project={context.project} verify={verify}
+    {current && principal && context && available && !unavailable && !completed && !failed &&
+      <ReviewStep key={`${scope}:${current}`} principal={principal} step={current} source={source} project={context.project} verify={verify}
         progress={index >= 0 && plan.length > 1 ? t("copilot.next.progressStep", { index: index + 1, count: plan.length }) : undefined}
         prior={prior && "file" in prior ? prior : undefined} guided={guided} inPlace={!!direct}
         close={close} done={result => done(current, result)}/>}
   </>;
 }
 
-function ReviewStep({ step, source, project, close, verify, done, prior, progress, guided, inPlace }: {
-  step: Step; source: StepSource; project?: ProjectRecord; close(): void; verify(): Promise<void>; done(result: Result): void;
+function ReviewStep({ principal, step, source, project, close, verify, done, prior, progress, guided, inPlace }: {
+  principal: Principal; step: Step; source: StepSource; project?: ProjectRecord; close(): void; verify(): Promise<void>; done(result: Result): void;
   prior?: PreparedFile; progress?: string; guided: boolean; inPlace: boolean;
 }) {
   const t = useT();
-  const session = useSession();
-  const principal = session?.principal;
-  const self = principal?.user.id ?? "";
+  const self = principal.user.id;
   const zone = displayTimeZone();
   const focus = focusOf(source);
   const topic = project?.title ?? source.meetingRecap?.title ?? source.title;
@@ -260,7 +262,7 @@ function ReviewStep({ step, source, project, close, verify, done, prior, progres
         showNative(true);
       } else if (step === "chat") {
         const prepare = appById("chat")?.prepareChatDraft;
-        if (!prepare || !principal?.workspace || !people.length) throw new Error(t("copilot.next.loadFailed"));
+        if (!prepare || !principal.workspace || !people.length) throw new Error(t("copilot.next.loadFailed"));
         const room = await save<{ id: string }>(op, { kind: people.length === 1 ? "direct" : "group", people: people.map(row => row.id), id: key });
         const route = await prepare({ workspace: principal.workspace.id, user: self, conversation: room.id, text, revision: key });
         if (!route) throw new Error(t("copilot.next.chatFailed"));

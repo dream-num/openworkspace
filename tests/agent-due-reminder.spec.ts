@@ -161,6 +161,7 @@ test("the personal agent follows up on project progress without meetings and lin
     expect((await call("chat.message.list", { conversation: room })).messages).toMatchObject([{ notice: { kind: "created" }, text: "" }]);
     await page.keyboard.press("Escape");
     const email = await pick("Draft an email");
+    await expect(email.getByLabel("To", { exact: true })).toHaveValue("");
     const mailbox = "alice@openworkspace.test";
     const address = "bob@openworkspace.test";
     await email.getByRole("combobox", { name: "From", exact: true }).selectOption(mailbox);

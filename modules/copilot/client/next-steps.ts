@@ -55,7 +55,7 @@ export function reviewFacts(source: StepSource, risk: (item: ProjectReview["item
 export function contactFor(review: ProjectReview, project: ProjectRecord, self: string): Person | undefined {
   const first = review.items[0];
   const id = first?.prerequisite?.id ?? first?.openTask?.id ?? first?.taskId;
-  if (!id || review.id !== project.id) return;
+  if (!self || !id || review.id !== project.id) return;
   const task = project.bindings.find(binding => binding.resource.type === "todos.item"
     && binding.resource.workspace === project.workspaceId && binding.resource.id === id)?.taskSchedule;
   const owner = task?.assignee;
