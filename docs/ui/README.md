@@ -126,8 +126,8 @@ The seven editors share a title bar (product icon, file name, star, move, save s
 | Docs | Paged documents. Word import and export, paragraph styles, lists, tables, images, links, shapes, charts, LaTeX formulas, calculated formulas, callouts, code blocks, quotes, content controls, table of contents, footnotes and endnotes, breaks, headers and footers, page setup, comments, find and replace, word count, print | Collaboration and version history |
 | Smart Docs | Pageless documents with the same editor and menus as Docs, showing only what does not need pages, plus columns. A Word file can be imported as a smart doc | Table of contents, footnotes, breaks, headers and footers and page setup need pages and are not offered |
 | Slides | Layouts, text boxes, shapes, images, tables, charts, themes, backgrounds, transitions, speaker notes, comments, aligning, distributing, rotating, flipping and ordering objects, duplicating and deleting slides, slideshow, print, PowerPoint import and export | Collaboration and version history. Presenter view, SmartArt, line spacing |
-| Smart Tables | The SDK's Base interface: tables, views, fields, filter, group, sort, dashboards. The application adds the title bar, menus, comments and watermark, and Excel and CSV import and export | Version history. The SDK has no print |
-| Whiteboard | The SDK's Board interface: shapes and text, mind maps, tables, charts, ink. The application adds the title bar, menus, comments and print, and export to PNG, JPEG and PowerPoint (the current page) | Version history. The SDK imports no Office files. The asset library needs assets from the application |
+| Smart Tables | The SDK's Base interface: tables, views, fields, filter, group, sort, dashboards, comments and version history. The application adds a compact single-row title bar (inline title, linked Form action, Share, and a More actions menu with watermark and Excel/CSV import and export) | The SDK has no print |
+| Whiteboard | The SDK's full-bleed Board interface: shapes and text, mind maps, tables, charts, ink, comments, version history, print and PNG/JPEG export. The application adds a floating top-start capsule (logo menu to exit and run workspace actions including PowerPoint export, inline title rename, save status and Share) | The SDK imports no Office files |
 | PDF | A new blank PDF; text boxes, paragraphs, lists, tables, rules, images and pages; annotation tools (highlight, underline, strikethrough, freehand); properties; zoom; print. An existing PDF can be edited after the server imports it | The SDK has no comments or version history for PDF |
 
 Import and export of Office and PDF files need the workspace server.
@@ -154,8 +154,8 @@ Two more labels appear in the tables: **Added** is an entry Google does not have
 | Sheets | File, Edit, View, Insert, Format, Data, Tools, Help |
 | Slides | File, Edit, View, Insert, Format, Slide, Arrange, Tools, Help |
 | PDF | File, Edit, View, Insert, Arrange, Tools, Help |
-| Smart Tables | File, Edit, View, Help; the rest stays in the SDK's interface |
-| Whiteboard | File, Edit, View, Insert, Help; the rest stays in the SDK's canvas toolbar |
+| Smart Tables | No menu bar; compact single-row title bar with More actions menu (File, Watermark, Forms, Help); the rest stays in the SDK's interface |
+| Whiteboard | No top bar or menu bar; floating top-start logo menu (exit and workspace File actions); editing, comments, history, print and PNG/JPEG export stay in the SDK's floating canvas chrome |
 
 ## How the SDK is put together
 

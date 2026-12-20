@@ -39,35 +39,36 @@ An existing PDF opens after the workspace server has converted it. Without the s
 
 ## Smart Tables
 
-The SDK's Base keeps its own layout: tables, views, fields, filter, group, sort and dashboards are all in the SDK's interface. The application provides the title bar and five menus, defined in [base.ts](../../../modules/office/client/base.ts).
+The SDK's Base keeps its own docked layout: tables, views, fields, filter, group, sort, dashboards, undo/redo, search and version history are all in the SDK's interface. On desktop the application uses a compact single-row title bar (product home link, inline file name, star, move, save state, one-click Comments, linked Form action, Share, and a **More actions** menu button) with no menu bar and no duplicate header Version history button. Defined in [base.ts](../../../modules/office/client/base.ts).
 
-| Menu | Entry | Verdict | How, or why not | Verified |
+| Section | Entry | Verdict | How, or why not | Verified |
 | --- | --- | --- | --- | --- |
-| File | New | Available | Scoped to three entries like Google Docs/Sheets/Slides: Smart table (blank), Help me create (focuses Copilot), and From a template (opens the Smart table template picker) | `tests/editors.spec.ts` |
-| File | Import | Available (needs the workspace server) | `importBaseToSnapshotAsync`; takes xlsx, xls, csv, tsv | ⚠ Not verified on its own |
-| File | Download › Microsoft Excel (.xlsx) | Available (needs the workspace server) | `exportBaseBySnapshotAsync` | The download is an `.xlsx` with a zip structure |
-| File | Print | Disabled | The SDK has no print for Base | |
-| Edit | Undo, Redo | Available | The Facade | |
-| View | Comments | Available | Toggles the comments sidebar (`base.operation.open-comment-panel` / `ISidebarService.close`) and closes any open Version history overlay first; record comments are created from the record context menu and record badges | `tests/editors.spec.ts`, `tests/office-comment-mentions.spec.ts` |
-| View | Watermark | Available | Univer's watermark plugin with immediate Base scene repaint across canvas views (Grid, Gallery, Kanban, Calendar, Gantt); DOM-rendered Dashboard views do not paint the canvas overlay | `tests/editors.spec.ts` |
-| Tools | Create form from table / Open linked form | Available | Opens or creates a linked Form bound to the active table | |
-| Tools | Notification settings | Available (needs the workspace server) | Opens per-file notification preferences (`FileNotificationDialog`) | |
-| Tools | Accessibility | Disabled | Not supported by the SDK | `tests/editors.spec.ts` |
+| More actions | New | Available | Scoped to three entries like Google Docs/Sheets/Slides: Smart table (blank), Help me create (focuses Copilot), and From a template (opens the Smart table template picker) | `tests/editors.spec.ts` |
+| More actions | Import | Available (needs the workspace server) | `importBaseToSnapshotAsync`; takes xlsx, xls, csv, tsv | ⚠ Not verified on its own |
+| More actions | Download › Microsoft Excel (.xlsx) | Available (needs the workspace server) | `exportBaseBySnapshotAsync` | The download is an `.xlsx` with a zip structure |
+| More actions | Watermark | Available | Univer's watermark plugin with immediate Base scene repaint across canvas views (Grid, Gallery, Kanban, Calendar, Gantt); DOM-rendered Dashboard views do not paint the canvas overlay | `tests/editors.spec.ts` |
+| More actions | Create form from table | Available | Creates a new linked Form for any table in the smart table (kept in More even after a first form switches the header button to **Open form**) | `tests/forms.spec.ts` |
+| More actions | Notification settings | Available (needs the workspace server) | Opens per-file notification preferences (`FileNotificationDialog`) | |
+| More actions | Full screen | Available | Toggles full screen on the editor shell | |
+| More actions › Help | Univer documentation, Feature availability on phones | Available | Opens docs or phone limits dialog (omits the unsupported Keyboard shortcuts stub) | |
+| Compact title bar & native toolbar | Rename, Star, Move, Comments, Open/Create form, Share, Version history | Available | Exposed one click away in the compact title bar or Univer's native `BaseToolbar`, and omitted from More actions to avoid duplication | `tests/editors.spec.ts`, `tests/collaboration.spec.ts`, `tests/office-comment-mentions.spec.ts` |
 
 ## Whiteboard
 
-The SDK's Board keeps its canvas toolbar, with shapes and text, mind maps, tables, charts and ink. The LaTeX formula plugin is registered and not verified yet ⚠. The application provides the title bar and five menus, defined in [board.ts](../../../modules/office/client/board.ts).
+The SDK's Board keeps its full-bleed canvas layout: the left floating tool strip (shapes, text, stickies, mind maps, tables, charts, ink, resources, comments), the top-right floating bar (mode switch, find, layers, theme, comments, undo/redo, and the native Settings menu with version history, print, and PNG/JPEG export), and the bottom-right zoom and shortcut controls. The LaTeX formula plugin is registered and not verified yet ⚠.
 
-| Menu | Entry | Verdict | How, or why not | Verified |
+On desktop the application draws no top header bar and no menu bar: a floating top-start capsule (`20px` inset, shifting right when Univer's docked 260px shape sidebar opens) holds the **Whiteboard menu** logo dropdown (with **Whiteboard home** / return link and Star at the top), inline file name editing, save status, collaborator avatars, and **Share** (plus side panels and account in packs where the editor frame owns workspace places). Defined in [board.ts](../../../modules/office/client/board.ts).
+
+| Section | Entry | Verdict | How, or why not | Verified |
 | --- | --- | --- | --- | --- |
-| File | Download › Microsoft PowerPoint (.pptx) | Available (needs the workspace server) | The Server SDK's Exchange Service refuses boards, so the workspace server has its own `POST /workspace-api/export/board`, which converts with `exportToBuffer` of `exchange-node`. The current page becomes one slide | After adding a shape with text the download is `Untitled board.pptx`, and the slide has that text. An empty page says there is nothing to export |
-| File | Download › PNG, JPEG | Available | `boards-print.operation.export-image` | The downloads are `Untitled board.png` and `.jpeg` |
-| File | Print | Available | `boards-print.operation.print` | The command succeeds |
-| Edit | Cut, Copy, Delete | Available | `board.operation.cut-selection` and the like | ⚠ |
-| View | Comments | Available | `board.operation.open-comment-panel` | The comment panel opens |
-| Insert | Chart | Available | `board.operation.insert.open-chart-dialog` | The chart dialog opens |
-| Insert | Comment | Available | `board.operation.start-comment-placement` | The command succeeds |
+| Whiteboard menu | Whiteboard home (or Return to …) | Available | Flushes pending changes and returns to the Whiteboard home page or caller route | `tests/board-starters.spec.ts`, `tests/editors.spec.ts` |
+| Whiteboard menu | New | Available | Scoped to Whiteboard (blank), Help me create, and From a template | `tests/office-review.spec.ts` |
+| Whiteboard menu | Download › Microsoft PowerPoint (.pptx) | Available (needs the workspace server) | The Server SDK's Exchange Service refuses boards, so the workspace server has its own `POST /workspace-api/export/board`, which converts with `exportToBuffer` of `exchange-node`. The current page becomes one slide | `tests/exchange.spec.ts` |
+| Whiteboard menu | Download › Univer snapshot (.univer.json) | Available | Downloads the portable `.univer.json` snapshot | `tests/editors.spec.ts`, `tests/board-starters.spec.ts` |
+| Whiteboard menu | Star, Move, Move to trash, Offline, Details, Settings, Agent changes, Protected parts, Notification settings, Language, Full screen | Available | Standard workspace file actions (inline Rename sits directly in the floating capsule) | `tests/editors.spec.ts`, `tests/protected-parts.spec.ts` |
+| Native Settings menu | Print, Save as › PNG / JPEG, Version history | Available | Handled natively by Univer's `boards-print` and `boards-history-ui` plugins inside the top-right Settings menu | |
+| Native top-right bar | Undo, Redo, Comments, Find, Layers, Theme | Available | Handled natively by Univer's Board toolbar and `boards-thread-comment-ui` | `tests/office-comment-navigation.spec.ts` |
 
 An empty board has nothing to put out: the SDK then refuses the picture export, the PowerPoint export and printing, and the application says so.
 
-The board's asset library plugin is installed and not connected: it needs asset packs from the application, and its panel is empty without them.
+The board's asset library plugin is connected to the workspace's curated shape packs ([board-resources.ts](../../../modules/office/client/board-resources.ts)).

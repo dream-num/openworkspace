@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode, Ref } from "react";
 import type { AppManifest } from "../apps";
+import type { EditorChrome } from "../editor/session";
 
 /*
  * The frames' places (U2, docs/design/interface.md, section 6; U6, docs/design/interface-packs.md, section 4.2).
@@ -187,6 +188,10 @@ export interface EditorFrameProps {
   kind: string;
   /** Whether the editor draws its own controls on a phone and the frame keeps one row (formFactor.ts). */
   phone: boolean;
+  /** Desktop shell chrome: full two-row bar, compact single-row bar, or floating top-start capsule. */
+  chrome?: EditorChrome;
+  /** Floating top-start bar rendered over the canvas when `chrome === "floating"` on desktop. */
+  floatingBar?: ReactNode;
   /** "Hide the menus": the title and the menu bar go, the toolbar stays. */
   menusHidden: boolean;
   /** Printing is not allowed: a frame hides the page from print. */

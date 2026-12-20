@@ -1,7 +1,7 @@
 import { Menu } from "@base-ui/react/menu";
 import { PersonChip } from "../people/PersonCard";
 import { openedPartnerPlace } from "../account";
-import { ArrowLeft, CircleAlert, CloudCheck, CloudUpload, EllipsisVertical, Eye, FolderInput, History, Link, Lock, MessageSquareText, Star, UserPlus, StarFilled } from "../ui/icons";
+import { ArrowLeft, CircleAlert, CloudCheck, CloudUpload, Ellipsis, EllipsisVertical, Eye, FolderInput, History, Link, Lock, MessageSquareText, Star, UserPlus, StarFilled } from "../ui/icons";
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type RefObject } from "react";
 import type { FileCapabilities } from "@open-workspace/core/access";
 import type { FileSyncFreshness } from "@open-workspace/core/data-sync";
@@ -35,13 +35,13 @@ import { arrangeEditor } from "./arrangement";
 import { editorFrame } from "../frames/own";
 import { PageSurface } from "../frames/PageSurface";
 import { claimEditorFocus } from "../ui/focus";
-import { MenuBar } from "../ui/MenuBar";
+import { MenuBar, MenuButton } from "../ui/MenuBar";
 import { Toolbar, toolTexts, type ToolEntry } from "../ui/Toolbar";
 import { currentPack, loadSkinPart } from "../interface";
 import { download, FileDialog, Popover, ProductIcon, ShareDialog } from "../shell";
 import { useOfflineFiles } from "../home/offline";
 import { serverStatus } from "../server";
-import type { AppActions, EditorContext, EditorDialogProps, EditorModule, EditorSession, SelectionFormat } from "./session";
+import type { AppActions, EditorChrome, EditorContext, EditorDialogProps, EditorModule, EditorSession, SelectionFormat } from "./session";
 import { DraftDialog, type DraftPlace } from "./DraftDialog";
 
 void loadSkinPart("editor");
@@ -165,6 +165,11 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, form, setD
   useEffect(() => {
     setPeople([]);
     return loaded?.session.collaboration?.people?.(setPeople);
+  }, [loaded]);
+  const [floatInset, setFloatInset] = useState(0);
+  useEffect(() => {
+    setFloatInset(0);
+    return loaded?.session.floatingInsetStart?.(setFloatInset);
   }, [loaded]);
 
   const [saveState, setSaveState] = useState<SaveState>("saved");
@@ -914,23 +919,112 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, form, setD
 
   // On a phone the frame is one row for an editor that draws its own controls there, and the desktop frame otherwise.
   const phoneFrame = form === "mobile" && (loaded ? loaded.product.phone === true : true);
+  const chrome: EditorChrome = phoneFrame ? "full" : (loaded?.product.chrome ?? kindById(kind)?.chrome ?? "full");
+  const nativeReviewControls = phoneFrame ? undefined : loaded?.product.nativeReviewControls;
   const phoneActions = phoneFrame && view ? view.searchable.flatMap(group => group.entries.filter(
     (entry): entry is MenuAction<EditorContext> => entry !== "separator" && (Boolean(entry.phone) || (reviewOnPhone && entry.id === "view.comments")))) : [];
   const Frame = editorFrame();
   const fileFrameOwnsWorkspacePlaces = currentPack()?.capabilities?.fileFrameOwnsWorkspacePlaces !== false;
+  const holdEditorFocus = (active: boolean) => {
+    if (loaded?.session.holdFocus) loaded.session.holdFocus(active);
+    else if (host.current) host.current.inert = active;
+  };
+  const menuLabel = translate("workspace.productMenu", locale, { name: owner ? appName(owner, locale) : kindLabel });
+  // The hidden copy of the name gives the field the width of its text.
+  const nameField = <span className="editor-name"><span aria-hidden>{title || " "}</span>
+    <input ref={nameInput} aria-label={t("workspace.fileName")} value={title} dir="auto" readOnly={!editable} onChange={(event) => setTitle(limitedInput(event, NAME_LENGTH))}
+      onBlur={rename} onKeyDown={(event) => { if (event.key === "Enter" && !composing(event)) event.currentTarget.blur(); }}/>
+  </span>;
+  const aiDisclosure = <>
+    {aiMark.activeText && (
+      <span className="editor-view-only" data-testid="office-ai-text-mark" title={t("workspace.aiDisclosure.activeTextMeans")}>
+        {t("workspace.aiDisclosure.activeText")}
+      </span>
+    )}
+    {!aiMark.activeText && aiMark.editedHistory && (
+      <span className="editor-view-only" data-testid="office-ai-text-history" title={t("workspace.aiDisclosure.editedHistoryMeans")}>
+        {t("workspace.aiDisclosure.editedHistory")}
+      </span>
+    )}
+    {!aiMark.activeText && !aiMark.editedHistory && aiMark.containsAi && (
+      <span className="editor-view-only" data-testid="office-ai-media-mark" title={t("workspace.aiDisclosure.containsAiMeans")}>
+        {t("workspace.aiDisclosure.containsAi")}
+      </span>
+    )}
+  </>;
+  const accessBadge = !editable && (can(file, "canComment")
+    ? <span className="editor-view-only" title={t("workspace.commentOnlyMeans")}><MessageSquareText size={18}/>{t("workspace.commentOnly")}</span>
+    : <span className="editor-view-only" title={t("workspace.viewOnlyMeans")}><Eye size={18}/>{t("workspace.viewOnly")}</span>);
+  // Opened from a Chat thread or another app's page: the way back, which saves first (CHAT-043).
+  const backLink = returnTo && <a className="editor-return" href={`#${returnTo.route}`} onClick={(event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    void leave(() => home).catch(handleError);
+  }}><ArrowLeft size={18} className="ow-mirror"/>{t(returnLabel(returnTo))}</a>;
+  const saveBadge = loaded && <span className="save-status" role="status" title={status}>
+    {busy ? <><CloudUpload size={18}/>{t(busy)}</> : saveState === "saved" ? <><CloudCheck size={18}/><span className="sr-only">{t(filesPlace().saved)}</span></>
+      : saveState === "saving" ? <><CloudUpload size={18}/>{t("workspace.saving")}</>
+      : saveState === "connecting" ? <><CloudUpload size={18}/><span className="ow-connecting">{t("workspace.connecting")}</span></>
+        : <button className="icon-button" onClick={() => run(() => flushRef.current())}><CircleAlert size={16}/> {t("workspace.retrySave")}</button>}
+  </span>;
+  const peoplePopover = people.length > 0 && !lost && <Popover focus={roster} label={translate("workspace.editor.peopleHere", locale, { count: people.length })} icon={<Avatar user={people[0]} size={32}/>}>
+    <ul ref={roster} tabIndex={-1} className="editor-people" aria-label={t("workspace.editor.otherPeople")}>
+      {people.map(person => <li key={person.id}><PersonChip id={person.id} name={person.name}/></li>)}
+    </ul>
+  </Popover>;
+  const sharePopover = <Popover className="editor-share" label={t("workspace.share")} icon={<><Lock size={chrome === "floating" ? 16 : 18}/><span>{t("workspace.share")}</span>
+    <svg className="editor-caret" width={18} height={18} viewBox="0 0 18 18" aria-hidden><path d="M5 7.5l4 4 4-4z"/></svg></>}>
+    <button type="button" disabled={!sharingHere()} title={sharingHere() ? undefined : t("workspace.availableOnceTheServerIsConnected")}
+      onClick={() => { keepFreshFile(file.id); run(async () => setPanel({ type: "share", files: await listFiles() })); }}><UserPlus size={18}/>{t("workspace.shareWithOthers")}</button>
+    <button type="button" onClick={() => run(() => app.copyLink())}><Link size={18}/>{t("workspace.copyLink")}</button>
+  </Popover>;
+  const panelNodes = fileFrameOwnsWorkspacePlaces ? <><AppPanels current={owner?.id ?? kind}/><PanelButtons/></> : <AppPanels current={owner?.id ?? kind}/>;
+  const accountNode = fileFrameOwnsWorkspacePlaces ? <AccountMenu/> : undefined;
+  const floatingLeading: MenuEntry<EditorContext>[] = [
+    {
+      id: "file.home", label: returnTo ? t(returnLabel(returnTo)) : homeLabel, literal: true, icon: ArrowLeft,
+      run: () => leave(() => home),
+    },
+    {
+      id: "file.star", label: t(file.starred ? "workspace.removeStar" : "workspace.addStar"), literal: true,
+      icon: file.starred ? StarFilled : Star,
+      run: () => { keepFreshFile(file.id); return updateFile(file.id, { starred: !file.starred }); },
+    },
+  ];
+  const floatingBar = chrome === "floating" && !audienceMode ? (
+    <div className="editor-float" style={floatInset ? { marginInlineStart: floatInset, maxInlineSize: `calc(100% - ${40 + floatInset}px)` } : undefined}>
+      {context && view && view.menus.length > 0 ? <MenuButton
+        groups={view.menus} leading={floatingLeading} context={context} run={run}
+        label={menuLabel} tooltip={menuLabel} messages={messages} align="start" sideOffset={12} className="editor-float-menu"
+        onActive={holdEditorFocus}
+        trigger={<><ProductIcon kind={kind} size={24}/><svg className="editor-caret" width={16} height={16} viewBox="0 0 18 18" aria-hidden><path d="M5 7.5l4 4 4-4z"/></svg></>}/>
+        : <a className="editor-float-menu" href={home} aria-label={homeLabel} data-tooltip={returnTo ? t(returnLabel(returnTo)) : homeLabel} onClick={(event) => {
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          void leave(() => home).catch(handleError);
+        }}><ProductIcon kind={kind} size={24}/></a>}
+      {backLink}
+      <span className="editor-float-divider" aria-hidden/>
+      {nameField}
+      {aiDisclosure}
+      {accessBadge}
+      {saveBadge}
+      <span className="editor-float-divider" aria-hidden/>
+      {peoplePopover}
+      {sharePopover}
+      {fileFrameOwnsWorkspacePlaces ? <><span className="editor-float-divider" aria-hidden/>{panelNodes}{accountNode}</> : panelNodes}
+    </div>
+  ) : undefined;
   return <PageSurface mode="file" app={owner} title={file.name} chrome={{ bar: false }}>
-    <Frame root={shell} kind={kind} phone={phoneFrame} menusHidden={menusHidden || audienceMode} printRestricted={!canPrint || lost}
+    <Frame root={shell} kind={kind} phone={phoneFrame} chrome={chrome} floatingBar={floatingBar}
+      menusHidden={(chrome === "full" && menusHidden) || audienceMode} printRestricted={!canPrint || lost}
     // Opening a related file makes its product mark a way back to the source.
     home={<a className="editor-home" href={home} aria-label={homeLabel} data-tooltip={returnTo ? t(returnLabel(returnTo)) : homeLabel} onClick={(event) => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       void leave(() => home).catch(handleError);
-    }}><ProductIcon kind={kind} size={36}/></a>}
-    // The hidden copy of the name gives the field the width of its text.
-    name={<span className="editor-name"><span aria-hidden>{title || " "}</span>
-      <input ref={nameInput} aria-label={t("workspace.fileName")} value={title} dir="auto" readOnly={!editable} onChange={(event) => setTitle(limitedInput(event, NAME_LENGTH))}
-        onBlur={rename} onKeyDown={(event) => { if (event.key === "Enter" && !composing(event)) event.currentTarget.blur(); }}/>
-    </span>}
+    }}><ProductIcon kind={kind} size={chrome === "compact" ? 28 : 36}/></a>}
+    name={nameField}
     fileActions={<>
       <button className={`editor-tool ${file.starred ? "starred" : ""}`} type="button" data-tooltip={t(file.starred ? "workspace.removeStar" : "workspace.addStar")}
         aria-label={t(file.starred ? "workspace.removeStar" : "workspace.addStar")} aria-pressed={Boolean(file.starred)}
@@ -938,58 +1032,25 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, form, setD
       <button className="editor-tool" type="button" data-tooltip={can(file, "canMove") ? t("workspace.move") : undefined}
         title={can(file, "canMove") ? undefined : t("workspace.askForAccess")} aria-label={t("workspace.move")}
         disabled={!can(file, "canMove")} onClick={() => app.move()}><FolderInput size={18}/></button>
-      {aiMark.activeText && (
-        <span className="editor-view-only" data-testid="office-ai-text-mark" title={t("workspace.aiDisclosure.activeTextMeans")}>
-          {t("workspace.aiDisclosure.activeText")}
-        </span>
-      )}
-      {!aiMark.activeText && aiMark.editedHistory && (
-        <span className="editor-view-only" data-testid="office-ai-text-history" title={t("workspace.aiDisclosure.editedHistoryMeans")}>
-          {t("workspace.aiDisclosure.editedHistory")}
-        </span>
-      )}
-      {!aiMark.activeText && !aiMark.editedHistory && aiMark.containsAi && (
-        <span className="editor-view-only" data-testid="office-ai-media-mark" title={t("workspace.aiDisclosure.containsAiMeans")}>
-          {t("workspace.aiDisclosure.containsAi")}
-        </span>
-      )}
+      {aiDisclosure}
     </>}
-    access={!editable && (can(file, "canComment")
-      ? <span className="editor-view-only" title={t("workspace.commentOnlyMeans")}><MessageSquareText size={18}/>{t("workspace.commentOnly")}</span>
-      : <span className="editor-view-only" title={t("workspace.viewOnlyMeans")}><Eye size={18}/>{t("workspace.viewOnly")}</span>)}
-    // Opened from a Chat thread or another app's page: the way back, which saves first (CHAT-043).
-    back={returnTo && <a className="editor-return" href={`#${returnTo.route}`} onClick={(event) => {
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      void leave(() => home).catch(handleError);
-    }}><ArrowLeft size={18} className="ow-mirror"/>{t(returnLabel(returnTo))}</a>}
-    saveState={loaded && <span className="save-status" role="status" title={status}>
-      {busy ? <><CloudUpload size={18}/>{t(busy)}</> : saveState === "saved" ? <><CloudCheck size={18}/><span className="sr-only">{t(filesPlace().saved)}</span></>
-        : saveState === "saving" ? <><CloudUpload size={18}/>{t("workspace.saving")}</>
-        : saveState === "connecting" ? <><CloudUpload size={18}/><span className="ow-connecting">{t("workspace.connecting")}</span></>
-          : <button className="icon-button" onClick={() => run(() => flushRef.current())}><CircleAlert size={16}/> {t("workspace.retrySave")}</button>}
-    </span>}
+    access={accessBadge}
+    back={backLink}
+    saveState={saveBadge}
     // While a menu is open the editor leaves the keyboard alone: one that is still settling after it opened would
     // otherwise take the focus for its canvas, which closes the submenu someone has just opened. An editor that can hold
     // back is asked to. One that cannot is made inert, which is cruder: a claim on the keyboard made against `inert`
     // fails, and the Univer editors never made theirs again.
-    menus={context && view && <MenuBar groups={view.menus} context={context} run={run} label={t("workspace.menuBar")} messages={messages}
-      onActive={(active) => {
-        if (loaded?.session.holdFocus) loaded.session.holdFocus(active);
-        else if (host.current) host.current.inert = active;
-      }}/>}
+    menus={chrome === "full" && context && view && <MenuBar groups={view.menus} context={context} run={run} label={t("workspace.menuBar")} messages={messages}
+      onActive={holdEditorFocus}/>}
     actions={<>
-      {people.length > 0 && !lost && <Popover focus={roster} label={translate("workspace.editor.peopleHere", locale, { count: people.length })} icon={<Avatar user={people[0]} size={32}/>}>
-        <ul ref={roster} tabIndex={-1} className="editor-people" aria-label={t("workspace.editor.otherPeople")}>
-          {people.map(person => <li key={person.id}><PersonChip id={person.id} name={person.name}/></li>)}
-        </ul>
-      </Popover>}
+      {peoplePopover}
       {context && phoneActions.length > 0 && <Popover label={t("workspace.editorActions")} icon={<EllipsisVertical size={20}/>}>
         {phoneActions.map(entry => <button key={entry.id} type="button" disabled={!isAvailable(entry, context)}
           title={!isAvailable(entry, context) ? reasonText(entry, locale, context) : undefined}
           onClick={() => run(() => entry.run!(context))}>{entryLabel(messages, entry, locale, context)}</button>)}
       </Popover>}
-      {(() => {
+      {!nativeReviewControls?.history && (() => {
         // Versions are the collaboration service's: there to open for someone who may see them.
         const history = loaded?.session.collaboration?.history;
         const why = !history ? t("workspace.availableOnceTheServerIsConnected") : can(file, "canReadHistory") ? "" : t("workspace.askForAccess");
@@ -997,7 +1058,7 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, form, setD
           data-tooltip={why ? undefined : t("workspace.versionHistory")}
           title={why ? `${t("workspace.versionHistory")}: ${why}` : undefined} onClick={() => run(() => history!())}><History size={20}/></button>;
       })()}
-      {comments && context && isAvailable(comments, context) && <button type="button" className="editor-round" aria-label={t("workspace.comments")} data-tooltip={t("workspace.comments")}
+      {!nativeReviewControls?.comments && comments && context && isAvailable(comments, context) && <button type="button" className="editor-round" aria-label={t("workspace.comments")} data-tooltip={t("workspace.comments")}
         onMouseDown={(event) => event.preventDefault()} onClick={() => run(() => comments.run!(context))}><MessageSquareText size={20}/></button>}
       {context && view?.actions.map((action) => {
         if (action === "separator") return null;
@@ -1058,15 +1119,16 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, form, setD
         }
         return null;
       })}
-      <Popover className="editor-share" label={t("workspace.share")} icon={<><Lock size={18}/><span>{t("workspace.share")}</span>
-        <svg className="editor-caret" width={18} height={18} viewBox="0 0 18 18" aria-hidden><path d="M5 7.5l4 4 4-4z"/></svg></>}>
-        <button type="button" disabled={!sharingHere()} title={sharingHere() ? undefined : t("workspace.availableOnceTheServerIsConnected")}
-          onClick={() => { keepFreshFile(file.id); run(async () => setPanel({ type: "share", files: await listFiles() })); }}><UserPlus size={18}/>{t("workspace.shareWithOthers")}</button>
-        <button type="button" onClick={() => run(() => app.copyLink())}><Link size={18}/>{t("workspace.copyLink")}</button>
-      </Popover>
+      {sharePopover}
+      {chrome === "compact" && context && view && view.menus.length > 0 && <MenuButton
+        groups={view.menus} context={context} run={run}
+        label={t("workspace.editorActions")} tooltip={t("workspace.editorActions")}
+        messages={messages} align="end" sideOffset={10} className="editor-round editor-more"
+        onActive={holdEditorFocus}
+        trigger={<Ellipsis size={20}/>}/>}
     </>}
-    panels={fileFrameOwnsWorkspacePlaces ? <><AppPanels current={owner?.id ?? kind}/><PanelButtons/></> : <AppPanels current={owner?.id ?? kind}/>}
-    account={fileFrameOwnsWorkspacePlaces ? <AccountMenu/> : undefined}
+    panels={panelNodes}
+    account={accountNode}
     // Products that keep the SDK's own layout, such as Base and Board, define no application toolbar.
     toolbar={!audienceMode && context && view && view.tools.length > 0 && <Toolbar entries={view.tools} menus={view.searchable} context={context} run={run} label={t("workspace.editingToolbar")} messages={messages}
       modes={editable && loaded?.product.modes} collapsed={menusHidden} onCollapse={setMenusHidden}/>}

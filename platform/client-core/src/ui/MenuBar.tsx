@@ -1,7 +1,7 @@
 import { Menu, type MenuRootActions } from "@base-ui/react/menu";
 import { Menubar } from "@base-ui/react/menubar";
 import { ArrowRight, Check } from "./icons";
-import { useRef } from "react";
+import { useRef, type ReactNode } from "react";
 import { useLocale, type Locale } from "../i18n";
 import { consumeEditorFocusClaim, useEditorFocus } from "./focus";
 import { entryLabel, groupLabel, isAvailable, reasonText, shortcutText, type MenuEntry, type MenuGroup } from "./menu";
@@ -135,4 +135,76 @@ export function MenuBar<C>({ groups, context, run, label, messages, onActive }: 
     {groups.map((group) => <MenuBarGroup key={group.id} group={group} context={context} run={run} locale={locale}
       messages={messages} done={done} onGroupOpenChange={onGroupOpenChange}/>)}
   </Menubar>;
+}
+
+/** Flattens menu groups into a single dropdown list while keeping Help tucked as a submenu at the end. */
+function flattenMenuGroups<C>(groups: MenuGroup<C>[], leading: MenuEntry<C>[] = []): MenuEntry<C>[] {
+  const result: MenuEntry<C>[] = [];
+  const append = (entries: MenuEntry<C>[]) => {
+    const visible = entries.filter((entry) => entry === "separator" || entry.inMenu !== false);
+    const clean = visible.filter((entry, index, list) =>
+      entry !== "separator" || (index > 0 && index < list.length - 1 && list[index - 1] !== "separator"));
+    if (!clean.length) return;
+    if (result.length && result.at(-1) !== "separator") result.push("separator");
+    result.push(...clean);
+  };
+  if (leading.length) append(leading);
+  for (const group of groups) {
+    if (!group.entries.length) continue;
+    if (group.id === "help") append([{ id: group.id, label: group.label, children: group.entries }]);
+    else append(group.entries);
+  }
+  return result;
+}
+
+/** Single-trigger editor menu button used by compact and floating editor frames in place of a full menu bar. */
+export function MenuButton<C>({
+  groups, leading, context, run, label, tooltip, messages, onActive, className, trigger, align = "start", sideOffset = 8,
+}: {
+  groups: MenuGroup<C>[];
+  leading?: MenuEntry<C>[];
+  context: C;
+  run: Run;
+  label: string;
+  tooltip?: string;
+  messages: string;
+  onActive?: (active: boolean) => void;
+  className?: string;
+  trigger: ReactNode;
+  align?: "start" | "end";
+  sideOffset?: number;
+}) {
+  const locale = useLocale();
+  const { remember, back } = useEditorFocus();
+  const actions = useRef<MenuRootActions | null>(null);
+  const closed = useRef("");
+  const entries = flattenMenuGroups(groups, leading);
+  function done() {
+    const reason = closed.current;
+    if (reason === "item-press" || reason === "imperative-action") {
+      const target = consumeEditorFocusClaim();
+      if (target) return target;
+      const active = document.activeElement;
+      if (active instanceof HTMLElement && active !== document.body && !active.closest(".ow-layer")) return false;
+      return back();
+    }
+    consumeEditorFocusClaim();
+    if (reason === "escape-key" || reason === "outside-press") return back();
+    return true;
+  }
+  return <Menu.Root modal={false} actionsRef={actions} onOpenChange={(open, details) => {
+    if (!open) closed.current = details.reason;
+    onActive?.(open);
+  }}>
+    <Menu.Trigger className={className} aria-label={label} data-tooltip={tooltip} onPointerDownCapture={remember} onFocusCapture={remember}>
+      {trigger}
+    </Menu.Trigger>
+    <Menu.Portal>
+      <Menu.Positioner className="ow-layer" side="bottom" align={align} sideOffset={sideOffset}>
+        <Menu.Popup className="ow-menu" data-variant="menu-button" finalFocus={done} aria-label={label}>
+          <Entries entries={entries} context={context} run={run} close={() => actions.current?.close()} locale={locale} messages={messages}/>
+        </Menu.Popup>
+      </Menu.Positioner>
+    </Menu.Portal>
+  </Menu.Root>;
 }

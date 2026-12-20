@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
-import { cell, saved, menu, downloadSnapshot, startEmpty, openDriveDocument } from "./support/workspace";
+import { cell, saved, menu, editorMenu, downloadSnapshot, startEmpty, openDriveDocument } from "./support/workspace";
 
 // Office files in and out, through the workspace server.
 test.beforeEach(startEmpty);
@@ -46,7 +46,7 @@ test("opens an uploaded file with an editor and exports a board as PowerPoint", 
   await page.goto("/#/board");
   await page.getByRole("button", { name: /Blank whiteboard/ }).click();
   await saved(page);
-  await menu(page, "File", "Download", "Microsoft PowerPoint (.pptx)");
+  await editorMenu(page, "Download", "Microsoft PowerPoint (.pptx)");
   await expect(page.getByRole("alert")).toContainText("nothing to export");
   await page.locator(".univer-host").getByRole("button", { name: "Text", exact: true }).click();
   await page.mouse.click(700, 450);
@@ -57,7 +57,7 @@ test("opens an uploaded file with an editor and exports a board as PowerPoint", 
   // Without a server license the SDK allows ten exports a month; the export is checked while quota remains.
   if (status.modules.exchange?.exportQuota?.remaining !== 0) {
     const pending = page.waitForEvent("download");
-    await menu(page, "File", "Download", "Microsoft PowerPoint (.pptx)");
+    await editorMenu(page, "Download", "Microsoft PowerPoint (.pptx)");
     const deck = await pending;
     expect(deck.suggestedFilename()).toBe("Untitled whiteboard.pptx");
     expect((await readFile(await deck.path())).subarray(0, 2).toString()).toBe("PK");

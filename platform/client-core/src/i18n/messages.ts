@@ -687,6 +687,7 @@ export default {
   "workspace.planned.note": "Its place in the workspace is ready, and it is not built yet. Nothing here keeps any data.",
   "workspace.planned.title": "{app} is coming",
   "workspace.productHome": "{name} home",
+  "workspace.productMenu": "{name} menu",
   "workspace.recentKinds": "Recent {lowerNoun}",
   "workspace.remove": "Remove",
   "workspace.removeStar": "Remove star",

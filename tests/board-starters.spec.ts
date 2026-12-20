@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { IBoardData } from "@univerjs-pro/boards";
-import { downloadSnapshot, openProduct, saved, startEmpty } from "./support/workspace";
+import { downloadSnapshot, editorMenu, openProduct, saved, startEmpty } from "./support/workspace";
 
 test.beforeEach(startEmpty);
 
@@ -28,7 +28,7 @@ test("a launch map keeps its connections when a sticky moves and changes text", 
   await page.keyboard.type("Bus riders");
   await page.mouse.click(725, 801);
   const url = page.url();
-  await page.getByRole("link", { name: "Whiteboard home" }).click();
+  await editorMenu(page, "Whiteboard home");
   await expect(page.locator(".ph-gallery-button")).toBeVisible({ timeout: 90_000 });
   await page.goto(url);
   await saved(page, 30_000);

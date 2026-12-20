@@ -103,7 +103,15 @@ test("shows Drive, the app homes and every editor in Chinese with no text missin
       await page.locator(".ph-template").nth(card).click();
       await expect(page.getByRole("status", { name: "已保存到云端硬盘", exact: true })).toContainText("已保存到云端硬盘", { timeout: 60_000 });
       // The editor declares its menus' and toolbar's texts once they are built.
-      await expect(page.getByRole("menubar")).toBeVisible();
+      if (kind === "base") {
+        await expect(page.getByRole("menubar")).toHaveCount(0);
+        await expect(page.getByRole("button", { name: "更多操作", exact: true })).toBeVisible();
+      } else if (kind === "board") {
+        await expect(page.getByRole("menubar")).toHaveCount(0);
+        await expect(page.getByRole("button", { name: "白板菜单", exact: true })).toBeVisible();
+      } else {
+        await expect(page.getByRole("menubar")).toBeVisible();
+      }
       for (const entry of await missing(page)) found.set(entry.id, entry);
     }
   }

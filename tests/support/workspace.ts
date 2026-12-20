@@ -94,6 +94,7 @@ export async function openProduct(page: Page, name: string) {
       return;
     }
     if (PRODUCT_ROUTES[name]) {
+      await page.keyboard.press("Escape");
       await page.goto(`/${PRODUCT_ROUTES[name]}`);
       return;
     }
@@ -114,12 +115,25 @@ export async function menu(page: Page, ...path: string[]) {
   // Entries are matched by their label alone: the accessible name of some also carries the shortcut.
   for (const name of rest) await page.getByRole("menu").locator(".ow-menu-label").getByText(name, { exact: true }).last().click();
 }
+
+/** Runs an entry from a compact/floating editor's single dropdown menu (More actions or product logo menu). */
+export async function editorMenu(page: Page, ...path: string[]) {
+  await page.locator(".editor-shell button.editor-more, .editor-shell button.editor-float-menu").first().click();
+  for (const name of path) await page.getByRole("menu").locator(".ow-menu-label").getByText(name, { exact: true }).last().click();
+}
 export const resource = (snapshot: { data: { resources?: { name: string; data: string }[] } }, name: string) =>
   snapshot.data.resources?.find((entry) => entry.name === name)?.data ?? "";
 
 export async function downloadSnapshot(page: Page) {
   const pending = page.waitForEvent("download", { timeout: 20_000 });
-  await menu(page, "File", "Download", "Univer snapshot (.univer.json)");
+  const menubar = page.locator(".editor-shell").getByRole("menubar");
+  const single = page.locator(".editor-shell button.editor-more, .editor-shell button.editor-float-menu").first();
+  await menubar.or(single).waitFor({ state: "visible" });
+  if (await menubar.isVisible()) {
+    await menu(page, "File", "Download", "Univer snapshot (.univer.json)");
+  } else {
+    await editorMenu(page, "Download", "Univer snapshot (.univer.json)");
+  }
   const download = await pending;
   return JSON.parse(await readFile(await download.path(), "utf8"));
 }

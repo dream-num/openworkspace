@@ -70,9 +70,19 @@ test.describe("one person", () => {
       try {
         await page.goto(`/#/${kind}`);
         await page.locator(".ph-template").first().click();
-        const open = page.locator(".editor-header-actions").getByRole("button", { name: title, exact: true });
-        await expect(open).toBeEnabled({ timeout: 60_000 });
-        await open.click();
+        if (kind === "board") {
+          const topRight = page.locator('[data-board-top-right-menu="true"]');
+          await expect(topRight).toBeVisible({ timeout: 60_000 });
+          await topRight.locator("button:visible").last().click();
+          const entry = page.getByText(title, { exact: true }).filter({ visible: true }).first();
+          await expect(entry).toBeVisible({ timeout: 20_000 });
+          await entry.click();
+        } else {
+          const scope = kind === "base" ? page.locator(".univer-host") : page.locator(".editor-header-actions");
+          const open = scope.getByRole("button", { name: title, exact: true });
+          await expect(open).toBeEnabled({ timeout: 60_000 });
+          await open.click();
+        }
         await expect(page.getByText(current, { exact: true })).toBeVisible({ timeout: 20_000 });
         await expect(page.getByText(title, { exact: true }).filter({ visible: true }).first()).toBeVisible();
         await expect(page.getByText("edit-history-ui.")).toHaveCount(0);

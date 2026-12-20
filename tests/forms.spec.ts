@@ -1,5 +1,5 @@
 import { expect, test, type Locator } from "@playwright/test";
-import { downloadSnapshot, menu, openProduct, startEmpty, tool } from "./support/workspace";
+import { downloadSnapshot, editorMenu, openProduct, startEmpty, tool } from "./support/workspace";
 import { resetOrganizationLanguage, resetPreferences, setLanguage } from "./support/localization";
 
 /*
@@ -164,7 +164,7 @@ test("starts on the active smart table, cancels without creating, and keeps Open
   await button("Cancel").click();
   await expect(button("Create form")).toBeVisible({ timeout: 30_000 });
   expect((await tool(request, "forms_form_list", {})).forms).toHaveLength(0);
-  await menu(page, "Tools", "Create form from table");
+  await editorMenu(page, "Create form from table");
   await dialog.getByLabel("Data table").selectOption({ label: "Guests" });
   await dialog.getByLabel(/Email/).check();
   await button("Create form").click();
@@ -172,7 +172,7 @@ test("starts on the active smart table, cancels without creating, and keeps Open
   const url = page.url();
   await page.getByRole("link", { name: "Smart table" }).click();
   await expect(button("Open form")).toBeVisible({ timeout: 30_000 });
-  await menu(page, "Tools", "Create form from table");
+  await editorMenu(page, "Create form from table");
   await expect(dialog.getByLabel("Data table")).toBeVisible();
   await dialog.getByLabel("Data table").selectOption({ index: 0 });
   await dialog.getByLabel("Form title").fill("Mailing list");
@@ -196,7 +196,7 @@ test("starts on the active smart table, cancels without creating, and keeps Open
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.getByRole("link", { name: "智能表格", exact: true }).click();
   await expect(button("打开表单")).toBeVisible({ timeout: 30_000 });
-  await menu(page, "工具", "从智能表格创建表单");
+  await editorMenu(page, "从智能表格创建表单");
   await expect(dialog.getByLabel("数据表", { exact: true })).toBeVisible();
   await test.info().attach("desktop-fields-zh", { contentType: "image/png", body: await page.screenshot({ animations: "disabled" }) });
   await button("取消").click();

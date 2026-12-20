@@ -41,7 +41,7 @@ const card = (page: Page, text: string): Locator => page.locator('[id^="PANEL-"]
 async function openComments(page: Page) {
   const title = page.locator('[data-u-comp="sidebar"]').getByText("Comments", { exact: true });
   await expect(async () => {
-    if (!await title.isVisible()) await page.getByRole("button", { name: "Comments", exact: true }).first().click();
+    if (!await title.isVisible()) await page.getByRole("button", { name: /^(Open )?comments$/i }).first().click();
     await expect(title).toBeVisible({ timeout: 2000 });
   }).toPass({ timeout: 20_000 });
 }

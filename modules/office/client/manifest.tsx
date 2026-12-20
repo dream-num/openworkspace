@@ -17,7 +17,7 @@ import sprite from "./product-marks.svg?no-inline";
  * (registry.ts) at that moment; the home pages are the platform's page for apps that make files.
  */
 
-type Product = { name: string } & Pick<FileKind, "label" | "plural" | "title" | "color" | "icon" | "frame" | "margins" | "cover" | "converts" | "convertsOnUpload" | "serverImport" | "mountCapabilities">;
+type Product = { name: string } & Pick<FileKind, "label" | "plural" | "title" | "color" | "icon" | "frame" | "margins" | "cover" | "converts" | "convertsOnUpload" | "serverImport" | "mountCapabilities" | "chrome">;
 
 const spreadsheets = ["xlsx", "xls", "csv", "tsv"];
 
@@ -43,12 +43,12 @@ const products: Record<OfficeKind, Product> = {
   // The SDK calls these Bases and Boards; the names people see say what they are.
   base: {
     name: "Smart Tables", label: "Smart table", plural: "Smart tables", title: "Untitled smart table", color: "#b37af6", icon: artworkIcon(sprite, "app-tables"),
-    frame: "sheet", margins: true, cover: { unit: "base" }, converts: spreadsheets,
+    frame: "sheet", margins: true, cover: { unit: "base" }, converts: spreadsheets, chrome: "compact",
   },
   // A board's background carries on around its cover; a slide sits on paper, with the frame's white above and below.
   board: {
     name: "Whiteboard", label: "Whiteboard", plural: "Whiteboards", title: "Untitled whiteboard", color: "#fd8b3f", icon: artworkIcon(sprite, "app-whiteboard"),
-    frame: "sheet", cover: { unit: "board", whole: true, ownBackground: true },
+    frame: "sheet", cover: { unit: "board", whole: true, ownBackground: true }, chrome: "floating",
   },
   pdf: { name: "PDF", label: "PDF", plural: "PDFs", title: "Untitled PDF", color: "#f56858", icon: FileType, cover: { unit: "doc" }, converts: ["pdf"], serverImport: true, mountCapabilities: ["canEdit", "canPrint"] },
 };

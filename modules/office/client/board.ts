@@ -10,11 +10,11 @@ import { UniverBoardsTablePlugin } from "@univerjs-pro/boards-table";
 import { UniverBoardsPrintPlugin } from "@univerjs-pro/boards-print";
 import { UniverBoardsTableUIPlugin } from "@univerjs-pro/boards-table-ui";
 import { UniverBoardsThreadCommentUIPlugin } from "@univerjs-pro/boards-thread-comment-ui";
-import { BoardInteractionMode, BoardTextEditingService, BoardViewportService, SetBoardInteractionModeOperation, UniverBoardsUIPlugin } from "@univerjs-pro/boards-ui";
+import { BoardInteractionMode, BoardTextEditingService, BoardViewportService, IBoardUIStateService, SetBoardInteractionModeOperation, UniverBoardsUIPlugin } from "@univerjs-pro/boards-ui";
 import { UniverResourcesPlugin } from "@univerjs-pro/resources";
 import { UniverResourcesUIPlugin } from "@univerjs-pro/resources-ui";
 import { createInternalEditorID, IUniverInstanceService, ObjectPermissionService } from "@univerjs/core";
-import { filter, take } from "rxjs";
+import { distinctUntilChanged, filter, map, take } from "rxjs";
 import { UniverDocsLatexPlugin } from "@univerjs-pro/docs-latex";
 import { UniverDocsLatexUIPlugin } from "@univerjs-pro/docs-latex-ui";
 import { UniverInkPlugin } from "@univerjs-pro/ink";
@@ -52,7 +52,7 @@ import { watchPermissionAlerts } from "./permission-alerts";
 import { createProUniver } from "./pro";
 import { syncEditorTheme } from "./theme";
 import type { EditorContext, EditorSession, MountEditor } from "./session";
-import { accessibilityEntry, commandEntry, commandRun, exportEntry, fileMenu, fullScreen, helpMenu, notificationSettingsEntry, undoRedo } from "./shared";
+import { exportEntry, fileMenu, fullScreen, helpMenu, notificationSettingsEntry } from "./shared";
 import { translate } from "@open-workspace/client-core/i18n";
 import { routes } from "@open-workspace/client-core/server";
 import { capability, providerId } from "@open-workspace/client-core/surface";
@@ -177,13 +177,14 @@ export const localePacks = {
   ]),
 };
 
-export interface BoardSession extends EditorSession {
-  /** Opens the SDK's chart dialog for the active page. */
-  insertChart: () => unknown;
-}
+export interface BoardSession extends EditorSession {}
 
 /** On a phone the SDK's mobile interface draws the controls (phone.ts). */
 export const phone = true;
+/** Whiteboard renders full-bleed with a floating top-start workspace capsule; Univer owns its canvas chrome. */
+export const chrome = "floating" as const;
+/** Univer's top-right toolbar and settings menu already provide Comments and Version history. */
+export const nativeReviewControls = { history: true, comments: true } as const;
 
 export function registerBoardCanvas(univer: import("@univerjs/core").Univer, container: HTMLElement, locale: string, review = false) {
   // The Board keeps its own layout: the canvas tool strip and settings menu are the SDK's interface.
@@ -310,9 +311,14 @@ export const mount: MountEditor<BoardSession> = async (container, file, data, op
         return true;
       } : undefined,
       zoom: () => undefined,
-      insertChart: () => {
-        const { activePageId, pageOrder } = board.getData();
-        return api.executeCommand(commands.chart, { unitId: file.id, subUnitId: activePageId ?? pageOrder[0], left: 160, top: 120 });
+      // Shift the floating top-start capsule clear of Univer's 260 px docked shape sidebar when it opens.
+      floatingInsetStart(listener) {
+        if (!injector.has(IBoardUIStateService)) return () => {};
+        const subscription = injector.get(IBoardUIStateService).state$.pipe(
+          map((state) => state.shapeSidebarOpen ? 260 : 0),
+          distinctUntilChanged(),
+        ).subscribe(listener);
+        return () => subscription.unsubscribe();
       },
     };
   } catch (error) {
@@ -324,52 +330,28 @@ export const mount: MountEditor<BoardSession> = async (container, file, data, op
 
 type Context = EditorContext<BoardSession>;
 
-// Commands of the Board plugins, by ID.
-const commands = {
-  print: "boards-print.operation.print",
-  exportImage: "boards-print.operation.export-image",
-  cut: "board.operation.cut-selection",
-  copy: "board.operation.copy-selection",
-  deleteSelection: "board.operation.delete-selection",
-  chart: "board.operation.insert.open-chart-dialog",
-  comment: "board.operation.start-comment-placement",
-  commentPanel: "board.operation.open-comment-panel",
-} as const;
-
+// Univer's native Board workbench already owns editing tools, Undo/Redo, Comments, Version history, Print and PNG/JPEG
+// export in its floating canvas toolbars and top-right settings menu. The floating logo menu exposes workspace-level
+// actions only.
 export function menus(session: BoardSession): MenuGroup<Context>[] {
-  const command = (id: string, label: string, target: string, shortcut?: string) => commandEntry(session, id, label, target, { shortcut });
   return [
     fileMenu<BoardSession>({
       kind: "board",
+      import: false,
+      share: false,
+      email: false,
+      rename: false,
+      history: false,
+      print: false,
       downloads: [
         exportEntry("Microsoft PowerPoint (.pptx)", "pptx"),
-        commandEntry(session, "file.download.png", "PNG image (.png)", commands.exportImage, { params: { format: "png" } }),
-        commandEntry(session, "file.download.jpeg", "JPEG image (.jpeg)", commands.exportImage, { params: { format: "jpeg" } }),
       ],
-      print: commandRun(session, commands.print),
     }),
-    { id: "edit", label: "Edit", entries: [
-      ...undoRedo<BoardSession>(),
-      "separator",
-      command("edit.cut", "Cut", commands.cut, "Mod+X"),
-      command("edit.copy", "Copy", commands.copy, "Mod+C"),
-      command("edit.delete", "Delete", commands.deleteSelection),
-    ] },
-    { id: "view", label: "View", entries: [
-      command("view.comments", "Comments", commands.commentPanel),
-      "separator",
-      fullScreen<BoardSession>(),
-    ] },
-    { id: "insert", label: "Insert", entries: [
-      { id: "insert.chart", label: "Chart", reason: "plugin",
-        run: session.commands.has(commands.chart) ? ({ session }) => session.insertChart() : undefined },
-      command("insert.comment", "Comment", commands.comment, "Mod+Alt+M"),
-    ] },
     { id: "tools", label: "Tools", entries: [
       notificationSettingsEntry<BoardSession>(),
-      accessibilityEntry<BoardSession>(),
+      fullScreen<BoardSession>(),
     ] },
-    helpMenu(session),
+    helpMenu(session, true, false),
   ];
 }
 

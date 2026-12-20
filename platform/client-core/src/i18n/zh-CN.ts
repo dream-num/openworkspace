@@ -687,6 +687,7 @@ export default {
   "workspace.planned.note": "它在工作区中的位置已经准备好，但还没有开发完成。这里暂不保存任何数据。",
   "workspace.planned.title": "{app}即将推出",
   "workspace.productHome": "{name}首页",
+  "workspace.productMenu": "{name}菜单",
   "workspace.recentKinds": "近期{noun}",
   "workspace.remove": "移除",
   "workspace.removeStar": "移除星标",
