@@ -280,6 +280,8 @@ export default {
   "meet.recording.none": "No recordings you can open.",
   "meet.recording.videoTracks": "Microphones, cameras and shared screens are being recorded as separate tracks.",
   "meet.recording.includeVideo": "Include cameras and shared screens",
+  "meet.recording.combinedVideo": "Meeting video with audio (MP4)",
+  "meet.recording.combinedAudio": "Meeting audio (Ogg)",
   "meet.recording.sourceLabel": "Recording track",
   "meet.recording.screen": "Shared screen",
   "meet.recording.screenAudio": "Shared screen audio",

@@ -249,7 +249,9 @@ async function nativeEngine(options: MediasoupOptions): Promise<NativeEngine> {
         async createExit({ producer, target, srtp }) {
           const plain = await router.createPlainTransport({
             listenInfo: { protocol: "udp", ip: options.listenIp },
-            rtcpMux: target.rtcpPort === undefined, comedia: false,
+            // FFmpeg sends no WebRTC bandwidth estimates. The default estimate can pin a recorder
+            // to the thumbnail even when the publisher is already sending an HD layer.
+            enableBwe: false, rtcpMux: target.rtcpPort === undefined, comedia: false,
             ...(srtp ? { enableSrtp: true, srtpCryptoSuite: srtp.cryptoSuite } : {}),
           });
           try {

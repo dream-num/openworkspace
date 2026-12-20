@@ -42,6 +42,8 @@ export function RecordingPlayer({ recording, clocks, position, onSelect, onMedia
   const labels = { microphone: "meet.devices.microphone", camera: "meet.devices.camera", screen: "meet.recording.screen", "screen-audio": "meet.recording.screenAudio" } as const;
   function label(name: string) {
     const track = recording.tracks.find(item => item.object === name || item.segments.some(part => part.object === name));
+    if (!track && name === "meeting.mp4") return t("meet.recording.combinedVideo");
+    if (!track && name === "meeting.ogg") return t("meet.recording.combinedAudio");
     if (!track) return name;
     const source = t(labels[track.source]);
     const caption = t("meet.recording.source", { name: track.user.name, source });
@@ -52,7 +54,8 @@ export function RecordingPlayer({ recording, clocks, position, onSelect, onMedia
   }
   function showClock(event: SyntheticEvent<HTMLMediaElement>) {
     const name = event.currentTarget.dataset.object;
-    const ms = name && meetingTime(clocks.get(name), event.currentTarget.currentTime);
+    const seconds = event.currentTarget.currentTime;
+    const ms = name === "meeting.mp4" || name === "meeting.ogg" ? seconds * 1000 : name && meetingTime(clocks.get(name), seconds);
     if (!name || typeof ms !== "number") { setAt(undefined); return; }
     const second = Math.floor(ms / 1000);
     setAt(current => current?.object === name && current.second === second ? current : { object: name, second });

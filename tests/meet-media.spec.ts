@@ -473,7 +473,7 @@ test("a slow main camera yields secondary tiles while speech and presentation ke
 
 test("camera backgrounds reach the other participant and reuse one capture (RTC-010, RAT-33)", async ({ browser }) => {
   const seconds = Number(process.env.MEET_BACKGROUND_SECONDS ?? 0);
-  test.setTimeout(180_000 + seconds * 5000);
+  test.setTimeout(180_000 + seconds * 7000);
   const pages = await prepareAccounts(browser, "Ada Lovelace");
   const [host, member] = pages;
   try {
@@ -560,6 +560,21 @@ test("camera backgrounds reach the other participant and reuse one capture (RTC-
       expect(stats.fps).toBeGreaterThan(0);
     }
     await sample("soft");
+    if (seconds && process.env.WORKSPACE_TEST_EXPECT_COMPOSITION === "ready") {
+      const { meeting: current } = await call<{ meeting: { call: { id: string } } }>(host, "meet.meeting.get", { code: meeting.code });
+      const id = current.call.id;
+      const before = await made(host);
+      const { recording } = await call<{ recording: { id: string } }>(host, "recording.recording.start", { call: id, mode: "tracks", quality: "high" });
+      await expect.poll(async () => {
+        const view = await call<{ tracks: { state: string; offsetMs?: number }[] }>(host, "recording.recording.get", { recording: recording.id });
+        return view.tracks.filter(track => track.state === "receiving" && track.offsetMs !== undefined).length;
+      }, { timeout: 30_000 }).toBe(2);
+      await sample("soft-recording");
+      expect(await made(host)).toEqual(before);
+      await call(host, "recording.recording.stop", { call: id });
+      await sample("soft-finalizing");
+      await ready();
+    }
     await option("Blur background").click();
     await plays(incoming);
     await sample("blur");

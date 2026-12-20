@@ -55,6 +55,7 @@ function finish(session: Session) {
   };
   return {
     recordingId: session.recordingId, stoppedMs: stopped,
+    ...(fault === "composition" && { composition: { ...object("meeting.mp4", "video", stopped), mediaType: "video/mp4" } }),
     tracks: [...session.tracks.values()].filter((track) => track.firstPacketMs !== undefined).map((track) => {
       const start = track.firstPacketMs!, end = sample && track.kind === "audio" ? start + 120 : track.endMs ?? stopped, middle = Math.round((start + end) / 2);
       const extension = track.kind === "audio" ? "ogg" : "webm";
