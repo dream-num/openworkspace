@@ -714,9 +714,10 @@ export function Conversation({ wide = false, tools, setupStore, privateThread }:
   const plusRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!plusOpen) return;
-    // Let the click land before the chips can wrap and move the field or Send.
+    // Handle outside clicks after the target acts, since closing unmounts the toolbar chips.
+    // A menu action can replace the clicked row before the event reaches the document.
     const closeOutside = (event: Event) => {
-      if (!plusRef.current?.contains(event.target as Node)) setMenu(undefined);
+      if (plusRef.current && !event.composedPath().includes(plusRef.current)) setMenu(undefined);
     };
     const onKeyUp = (event: globalThis.KeyboardEvent) => {
       if (event.key === "Tab") closeOutside(event);
@@ -727,11 +728,11 @@ export function Conversation({ wide = false, tools, setupStore, privateThread }:
       event.stopPropagation();
       setMenu(undefined);
     };
-    document.addEventListener("click", closeOutside, true);
+    document.addEventListener("click", closeOutside);
     document.addEventListener("keyup", onKeyUp);
     document.addEventListener("keydown", onKeyDown);
     return () => {
-      document.removeEventListener("click", closeOutside, true);
+      document.removeEventListener("click", closeOutside);
       document.removeEventListener("keyup", onKeyUp);
       document.removeEventListener("keydown", onKeyDown);
     };
@@ -1247,7 +1248,7 @@ export function Conversation({ wide = false, tools, setupStore, privateThread }:
   const files = following && active.resolved && hasDriveDocuments(active.resolved) ? active.resolved.resources : undefined;
   const showTarget = Boolean(following && active.resolved && hasExplicitTarget(active.resolved));
   const sourceDisabled = blocked || Boolean(going) || submitting;
-  const sourceChips = offerSources && <SelectedSources sources={turnSources} disabled={submitting}/>;
+  const sourceChips = offerSources && <SelectedSources sources={turnSources} disabled={submitting} picking={plusOpen}/>;
   return <div
     className={`cp-conversation ${wide ? "cp-wide" : ""}`}
     onDragEnter={handleDragEnter}

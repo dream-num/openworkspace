@@ -459,6 +459,14 @@ test("Apps shows each product mark once and selects Tasks directly for the quest
   await expect(chip).toHaveText("Tasks");
   expect((await chip.boundingBox())!.y).toBeLessThan((await field.boundingBox())!.y);
   await expect(chip.locator("use")).toHaveAttribute("href", /#app-tasks$/);
+  await composer.getByRole("button", { name: "Add to prompt" }).click();
+  await menu.getByRole("menuitem", { name: "Apps", exact: true }).click();
+  await tasks.press("End");
+  await page.keyboard.press("Tab");
+  await expect(menu).toHaveCount(0);
+  await expect(toolbar.locator(".ow-voice-mic")).toBeFocused();
+  await expect(chip).toHaveText("Tasks");
+  await expect(chip).not.toHaveAttribute("tabindex", "-1");
   expect(reads).toHaveLength(0);
   await script([{ text: "There are no matching tasks." }]);
   const started = page.waitForResponse(r => r.url().endsWith("/capabilities/copilot.run.start"));
