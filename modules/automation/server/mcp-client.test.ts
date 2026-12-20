@@ -4,7 +4,7 @@ import { mcpProviderFor, mcpProviders } from "@open-workspace/automation-contrac
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { RetryLater } from "@open-workspace/server-core/tasks";
 import { memoryCluster, sharedCooldowns } from "@open-workspace/server-core/cluster/repository";
-import { createSearchGuard } from "./search-guard.ts";
+import { createSearchGuard, searchLimit } from "./search-guard.ts";
 import { createMcpClient } from "./mcp-client.ts";
 import { outsideRecords } from "./outside-records.ts";
 
@@ -246,7 +246,11 @@ test("search cooldown is per grant and stops requests before another handshake",
   await assert.rejects(open("five"), limited(30_000));
   assert.equal(methods.length, 21);
   header = "metadata";
-  await assert.rejects(lookup("six"), limited(30_000));
+  await assert.rejects(lookup("six"), (error: unknown) => {
+    assert.equal(searchLimit(error)?.code, "rate_limited");
+    assert.equal(searchLimit(error)?.toBody().retryAfter, 30);
+    return limited(30_000)(error);
+  });
   await assert.rejects(open("six"), limited(30_000));
   assert.equal(methods.length, 24);
 });

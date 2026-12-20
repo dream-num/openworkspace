@@ -19,7 +19,7 @@ import type { AgentActor, ExecutionContext } from "@open-workspace/core/context"
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
 import { mentionTaskCapabilities } from "@open-workspace/core/mention";
 import type { MentionTaskView } from "@open-workspace/core/mention-task";
-import { RetryLater, type Tasks } from "@open-workspace/server-core/tasks";
+import type { Tasks } from "@open-workspace/server-core/tasks";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import type { ActivitySkillRef } from "@open-workspace/core/skills";
 import { readableNow, type Audiences } from "@open-workspace/server-core/audiences";
@@ -1377,7 +1377,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           if (error instanceof Proposed) return { text: sources ? sourceUnavailable : error.message, isError: true };
           if (entry.id === "automation.connection.read" || entry.id === "automation.datanode.read") {
             live.incompleteRead = true;
-            if (live.page && ((error instanceof RetryLater && !error.unavailable) || (isWorkspaceError(error) && error.code === "rate_limited"))) {
+            if (live.page && isWorkspaceError(error) && error.code === "rate_limited") {
               live.searchLimited = true;
               return { text: (await copilotMessages(live.base))("copilot.lookup.rateLimited"), isError: true, incompleteSource: true };
             }
@@ -2419,6 +2419,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           : previewList ? availableTools.filter(tool => tool.effect === "none")
           : lookup ? availableTools.filter(tool => lookup.has(tool.capability) || tool.capability === "mail.mailbox.list") : availableTools;
         if (page?.provider && tools.length && tools.every(tool => tool.searchCoolingDown)) {
+          measures.search_cooldown_preflight_total++;
           const error = (await copilotMessages(context))("copilot.lookup.rateLimited");
           await finish(live, { state: "failed", answer: "", error });
           return view(record, live);

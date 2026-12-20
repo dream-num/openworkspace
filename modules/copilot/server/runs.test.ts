@@ -926,6 +926,7 @@ test("a named publication reader stays on the approved account and a known coold
   const again = await runs.start({ prompt }, chinese);
   assert.match((await runs.read(again.id, chinese)).error ?? "", /请求已达上限/);
   assert.equal(seen.length, 2);
+  assert.equal(runs.measures().search_cooldown_preflight_total, 2);
 });
 
 test("a large selected catalog leaves room for the other account and the workspace reader", async t => {

@@ -62,7 +62,7 @@ export function publicationTarget(intent: PageIntent) {
 
 export function searchMeasures() {
   return {
-    search_page_runs_total: 0, search_evidence_hits_total: 0, search_evidence_misses_total: 0,
+    search_cooldown_preflight_total: 0, search_page_runs_total: 0, search_evidence_hits_total: 0, search_evidence_misses_total: 0,
     search_initial_hits_total: 0, search_refinements_total: 0, search_duplicates_blocked_total: 0,
     search_budget_blocked_total: 0, search_terms_pruned_total: 0,
   };

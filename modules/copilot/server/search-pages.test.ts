@@ -78,7 +78,7 @@ test("lookup measures separate repeated queries, fresh terms, exhaustion and fin
   assert.ok(second.take("search", { query: "private subject" }));
   second.finish(true);
   assert.deepEqual(counts, {
-    search_page_runs_total: 2, search_evidence_hits_total: 1, search_evidence_misses_total: 1,
+    search_cooldown_preflight_total: 0, search_page_runs_total: 2, search_evidence_hits_total: 1, search_evidence_misses_total: 1,
     search_initial_hits_total: 1, search_refinements_total: 1, search_duplicates_blocked_total: 1,
     search_budget_blocked_total: 1, search_terms_pruned_total: 1,
   });
