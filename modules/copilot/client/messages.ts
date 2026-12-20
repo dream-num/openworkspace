@@ -182,7 +182,6 @@ export default {
   "copilot.nav.title": "Copilot navigation",
   "copilot.work.named": "Autonomous tasks · {name}",
   "copilot.source.externalRecords": "External records",
-  "copilot.source.decisions": "Project records",
   "copilot.source.unnamed": "Workspace source",
   "copilot.source.numbered": "{name} ({index, number})",
   "copilot.source.projects": "Project overviews",

@@ -106,7 +106,10 @@ for (const database of ["sqlite", "postgres"]) test(database + ": a member selec
       await picker.getByRole("button", { name: "Find sources or accounts" }).click();
       const search = picker.getByRole("searchbox");
       await expect(search).toBeFocused();
-      for (const name of ["External records", "Project records", "Project overviews", "Organization policies", "Meeting minutes"]) {
+      await search.fill("Project");
+      await expect(picker.getByRole("menuitemcheckbox", { name: "Project overviews", exact: true })).toBeVisible();
+      await expect(picker.getByRole("menuitemcheckbox", { name: "Project records", exact: true })).toHaveCount(0);
+      for (const name of ["External records", "Organization policies", "Meeting minutes"]) {
         await search.fill(name);
         await expect(picker.getByRole("menuitemcheckbox", { name, exact: true })).toBeVisible();
       }
