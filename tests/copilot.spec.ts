@@ -310,8 +310,10 @@ test("desktop Sheets and Slides use the same measured panel as Docs", async ({ p
   await expect(inSheet).toHaveCSS("border-radius", "16px");
   await expect(inSheet).toHaveCSS("right", "8px");
   await expect(page.locator("#root")).toHaveCSS("margin-right", "0px");
-  const sheetHeader = (await page.locator(".editor-header").boundingBox())!;
-  expect(Math.round(sheetHeader.width)).toBe(1440);
+  // The editor header can remount after a slide opens or the panel is restored.
+  const header = page.locator(".editor-header");
+  const headerWidth = async () => Math.round((await header.boundingBox())?.width ?? 0);
+  await expect.poll(headerWidth).toBe(1440);
   await expect(page.locator(".univer-host")).toHaveCSS("margin-right", "368px");
   await expect(inSheet.locator(".cp-composer")).toHaveCSS("width", "326px");
   await expect(inSheet.locator(".cp-composer")).toHaveCSS("height", "88px");
@@ -324,7 +326,7 @@ test("desktop Sheets and Slides use the same measured panel as Docs", async ({ p
   await expect(inSlides).toHaveCSS("width", "360px");
   await expect(inSlides).toHaveCSS("border-radius", "16px");
   await expect(page.locator("#root")).toHaveCSS("margin-right", "0px");
-  expect(Math.round((await page.locator(".editor-header").boundingBox())!.width)).toBe(1440);
+  await expect.poll(headerWidth).toBe(1440);
   await expect(inSlides.getByRole("button", { name: "Send", exact: true })).toHaveCSS("height", "32px");
   await expect(inSlides.locator(".cp-composer")).toHaveCSS("width", "326px");
 
@@ -332,7 +334,7 @@ test("desktop Sheets and Slides use the same measured panel as Docs", async ({ p
   await page.goto(`/#/file/${smart.id}`);
   await expect(inSlides).toHaveCSS("width", "360px");
   await expect(page.locator("#root")).toHaveCSS("margin-right", "0px");
-  expect(Math.round((await page.locator(".editor-header").boundingBox())!.width)).toBe(1440);
+  await expect.poll(headerWidth).toBe(1440);
   await expect(page.locator(".univer-host")).toHaveCSS("margin-right", "368px");
 });
 
