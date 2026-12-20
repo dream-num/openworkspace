@@ -29,6 +29,8 @@ Proves: SAT-02, SAT-04 (`apps/api/src/copilot.test.ts`, `tests/copilot.spec.ts`)
 
 ## C1.3: An agent and the panel
 
+- [x] Bind dependent reads to authorized data and check computed claims with a bounded plan (COP-03, COP-08, COP-10, COP-12, review). Covered by `server/lookup.test.ts` and `server/search-pages.test.ts`.
+
 - [x] Check read-only source selections, access on follow-up and evidence before publication (COP-03, COP-08, review).
 
 - [x] Model service in personal settings offers enterprise choice and separately approved personal conversations. Temporary text stays outside agent context. Custom reads and full runs use separate conversation IDs. [Acceptance](../../apps/api/src/member-models.test.ts).

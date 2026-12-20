@@ -295,3 +295,14 @@ test("only independently scanned public records survive a localized hidden-chara
     { data: { ...result.data, metadata: tainted } }, { data: { ...result.data, more: "x".repeat(200000) } },
   ]) assert.equal(isolatedSearchPages({ ...result, ...patch }), undefined);
 });
+
+test("a public field request binds the publisher separately from the reply format", () => {
+  const subject = "Using Archive, find a ferry schedule on port.example.";
+  const ask = subject + " According to this page, how many departures are there?";
+  const expected = { publisher: "port.example", title: "a ferry schedule", provider: "archive", numeric: true };
+  for (const suffix of ["Just the number.", "Show only the digits.", "Reply with only the number."]) {
+    assert.deepEqual(pageIntent(ask + " " + suffix), expected);
+  }
+  assert.equal(pageIntent(ask + " Just the number. Then send it."), undefined);
+  assert.equal(pageIntent(subject + " Which port? Just the number."), undefined);
+});
