@@ -99,22 +99,25 @@ test("built-ins keep their defaults and only populated categories appear to memb
     await expect(member.getByRole("dialog", { name: "Event registration" }).locator("canvas")).toBeVisible();
     await member.keyboard.press("Escape");
     await visibility(true);
+    await member.emulateMedia({ reducedMotion: "reduce" });
     const resume = Promise.withResolvers<void>();
     await member.route("**/capabilities/office.template.builtin.gallery", async route => {
       await resume.promise;
       await route.fulfill({ status: 503, json: { message: "Unavailable" } });
     }, { times: 1 });
     const progress = member.getByRole("progressbar", { name: "Template gallery" });
+    const featuredTitles = member.locator(".fm-featured .fm-template-title");
     try {
       await visit(member, "#/forms");
       await expect(progress).toBeVisible();
-      await expect(member.locator(".ph-template-choice")).toHaveCount(0);
+      await expect(progress).toHaveCSS("animation-duration", "0s");
+      await expect(featuredTitles).toHaveText(["Blank form"]);
     } finally {
       resume.resolve();
     }
     await expect(member.getByRole("alert")).toContainText("Couldn’t load templates.");
     await expect(progress).toHaveCount(0);
-    await expect(member.locator(".ph-template-choice")).toHaveCount(0);
+    await expect(featuredTitles).toHaveText(["Blank form"]);
     await member.getByRole("button", { name: "Try again" }).click();
     await member.getByRole("button", { name: "Template gallery" }).click();
     await expect(type).toBeVisible();
