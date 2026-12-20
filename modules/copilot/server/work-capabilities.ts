@@ -47,6 +47,7 @@ const notice: JsonSchema = { type: "object", required: ["id", "kind", "at", "tit
   preparation: { type: "object", required: ["event", "recurrenceId", "start", "points"], properties: { event: { type: "string" }, recurrenceId: { type: "string" }, start: { type: "string" }, file: { type: "string" },
     points: { type: "array", items: { type: "object", required: ["text", "route"], properties: { text: { type: "string" }, route: { type: "string" } } } } } },
   todo: linkedTask,
+  dueGroup: { type: "string" },
   agenda: { type: "array", items: { type: "object", required: ["projectId", "taskId", "title", "version"], properties: {
     projectId: { type: "string" }, taskId: { type: "string" }, title: { type: "string" }, version: { type: "integer" }, blocked: { type: "boolean" },
     block: { type: "object", required: ["start", "end", "timeZone", "startAt", "endAt"], properties: {
@@ -55,6 +56,7 @@ const notice: JsonSchema = { type: "object", required: ["id", "kind", "at", "tit
   } } },
   projects: { type: "array", items: { type: "object", required: ["id", "title", "items"], properties: {
     id: { type: "string" }, title: { type: "string" }, followUp: { type: "boolean" }, routine: { type: "string" }, delegated: { type: "boolean" }, reminder: { type: "string" },
+    dueGroups: { type: "array", items: { type: "string" } },
     steps: { type: "array", items: { enum: [...noticeSteps] } },
     items: { type: "array", items: { type: "object", required: ["kind", "title", "date", "count"], properties: {
       count: { type: "integer", minimum: 1 },

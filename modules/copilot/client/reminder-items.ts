@@ -12,15 +12,17 @@ export interface ReminderItem {
 export function reminderItems(notices: AgentNotice[], reference: string): ReminderItem[] {
   const slots = notices.flatMap(notice => notice.agenda ?? []);
   const projects: ReminderItem[] = [];
+  const due: ReminderItem[] = [];
   for (const notice of notices) {
-    if (notice.id === reference && !notice.projects) {
+    if ((notice.id === reference || notice.dueGroup === reference) && !notice.projects) {
       const { id, title, minutes, meetingRecap, todo, preparation } = notice;
       if (!minutes && !meetingRecap && !todo && !preparation) continue;
       const source = { id, title, minutes, meetingRecap, todo };
-      return [{ source, preparation, plan: suggestions(source) }];
+      due.push({ source, preparation, plan: suggestions(source) });
+      continue;
     }
     for (const project of notice.projects ?? []) {
-      if ((project.reminder ?? notice.id) !== reference) continue;
+      if ((project.reminder ?? notice.id) !== reference && !project.dueGroups?.includes(reference)) continue;
       const source = { id: notice.id, title: notice.title, project };
       projects.push({ source, plan: suggestions(source) });
     }
@@ -39,7 +41,7 @@ export function reminderItems(notices: AgentNotice[], reference: string): Remind
     if (row.plan.length) return row;
     return calendar.find(item => item.source === row.source) ?? row;
   });
-  return [...primary, ...calendar.filter(item => !primary.includes(item))];
+  return [...primary, ...due, ...calendar.filter(item => !primary.includes(item))];
 }
 
 export interface ReviewReceipt {

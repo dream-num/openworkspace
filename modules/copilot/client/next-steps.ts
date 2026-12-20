@@ -53,15 +53,16 @@ export function reviewFacts(source: StepSource, risk: (item: ProjectReview["item
 
 /** Suggest a confirmed task owner only. Project membership, meeting attendance and names in text are not consent to contact. */
 export function contactFor(review: ProjectReview, project: ProjectRecord, self: string): Person | undefined {
-  const targets = review.items.flatMap(row => [row.prerequisite?.id, row.openTask?.id, row.taskId]).filter(Boolean);
-  for (const id of targets) {
-    const task = project.bindings.find(binding => binding.resource.type === "todos.item" && binding.resource.id === id)?.taskSchedule;
-    const owner = task?.assignee;
-    if (task?.state !== "open" || !owner || owner.id === self) continue;
-    const member = project.participants.find(person => person.userId === owner.id);
-    if (!member && project.ownerId !== owner.id) continue;
-    return { id: owner.id, name: member?.name || owner.name || owner.id, ...(member?.email && { email: member.email }) };
-  }
+  const first = review.items[0];
+  const id = first?.prerequisite?.id ?? first?.openTask?.id ?? first?.taskId;
+  if (!id || review.id !== project.id) return;
+  const task = project.bindings.find(binding => binding.resource.type === "todos.item"
+    && binding.resource.workspace === project.workspaceId && binding.resource.id === id)?.taskSchedule;
+  const owner = task?.assignee;
+  if (task?.state !== "open" || !owner || owner.id === self) return;
+  const member = project.participants.find(person => person.userId === owner.id);
+  if (!member && project.ownerId !== owner.id) return;
+  return { id: owner.id, name: member?.name || owner.name || owner.id, ...(member?.email && { email: member.email }) };
 }
 
 export function currentSource(source: StepSource, notices: AgentNotice[]) {

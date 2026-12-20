@@ -50,7 +50,7 @@ const groups: Step[][] = [
 
 async function readContext(source: StepSource, signal: AbortSignal) {
   const project = source.project ? await callCapability<ProjectRecord>(PROJECT_CAPABILITIES.goalGet,
-    { projectId: source.project.id }, { signal }) : undefined;
+    { projectId: source.project.id, scheduleZone: displayTimeZone() }, { signal }) : undefined;
   return { project };
 }
 
@@ -111,7 +111,7 @@ export function NextSteps({ source: live, refresh, review, secondary, direct }: 
       throw new Error(t("copilot.material.changed"));
     }
     if (context?.project) {
-      const fresh = await callCapability<ProjectRecord>(PROJECT_CAPABILITIES.goalGet, { projectId: context.project.id });
+      const fresh = await callCapability<ProjectRecord>(PROJECT_CAPABILITIES.goalGet, { projectId: context.project.id, scheduleZone: displayTimeZone() });
       if (fresh.state !== "active" || fresh.version !== context.project.version) throw new Error(t("copilot.material.changed"));
       if (source.project && (current === "chat" || current === "mail")) {
         const self = session?.principal?.user.id ?? "";

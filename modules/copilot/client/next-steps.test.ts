@@ -43,6 +43,17 @@ test("an urgent time block comes before another project's draft without duplicat
   assert.deepEqual(rows.map(row => row.slot?.taskId ?? row.plan[0]), ["rush", "contract", "later"]);
 });
 
+test("the daily reminder keeps live tasks and the project covering one task after its sibling is completed", () => {
+  const daily = ["Budget", "Inventory", "Other"].map((id, index) => ({
+    ...notice, id, todo: { id, title: id }, dueGroup: index < 2 ? "first-day" : "another-day",
+  }));
+  assert.deepEqual(reminderItems(daily, "first-day").map(row => row.source.todo?.id), ["Budget", "Inventory"]);
+  assert.deepEqual(reminderItems(daily.slice(1), "first-day").map(row => row.source.todo?.id), ["Inventory"]);
+  const linked = { ...notice, projects: [{ ...project, dueGroups: ["first-day"] }] };
+  assert.deepEqual(reminderItems([linked, ...daily.slice(1)], "first-day").map(row => row.source.project?.id ?? row.source.todo?.id),
+    [project.id, "Inventory"]);
+});
+
 test("offer the next decision for one notice without inventing another task", () => {
   const source = { ...notice, project };
   assert.equal(focusOf(source), "Order desks");
@@ -60,7 +71,7 @@ test("offer the next decision for one notice without inventing another task", ()
 
 test("a suggested recipient must still be the task owner and a project participant", () => {
   const record = {
-    workspaceId: "w", participants: [{ userId: "u", name: "Ada", email: "ada@example.com" }],
+    id: project.id, workspaceId: "w", participants: [{ userId: "u", name: "Ada", email: "ada@example.com" }],
     bindings: [
       { resource: { type: "todos.item", id: "t", workspace: "w" }, taskSchedule: { state: "open", assignee: { id: "u" } } },
       { resource: { type: "drive.file", id: "current", workspace: "w" }, pinnedNativeRevision: 4 },
@@ -68,6 +79,13 @@ test("a suggested recipient must still be the task owner and a project participa
       { resource: { type: "drive.file", id: "current", workspace: "w" }, pinnedNativeRevision: 0 },
     ],
   } as ProjectRecord;
+  const other: ProjectReview = { ...project, items: [
+    { ...project.items[0], taskId: "t", prerequisite: { id: "mine", title: "Approve budget" } },
+    ...project.items,
+  ] };
+  assert.equal(focusOf({ ...notice, project: other }), "Approve budget");
+  assert.equal(contactFor(other, record, "me"), undefined);
+  assert.equal(contactFor(project, { ...record, id: "different" }, "me"), undefined);
   assert.equal(contactFor(project, record, "u"), undefined);
   assert.equal(contactFor(project, record, "me")?.email, "ada@example.com");
   assert.equal(contactFor(project, { ...record, participants: [] }, "me"), undefined);

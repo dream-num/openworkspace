@@ -795,6 +795,12 @@ test("several personal due tasks share one daily notification key and keep disti
     assert.deepEqual((await w.work.conversation.read(ada)).notices.map(row => row.todo?.title).sort(), ["Budget", "Inventory"]);
   });
   assert.equal(new Set(w.told.map(row => row.key)).size, 1);
+  const reference = w.told[0].resource?.id;
+  assert.ok(reference);
+  assert.ok(w.told.every(row => row.resource?.id === reference));
+  items[0].state = "done";
+  const remaining = (await w.work.conversation.read(ada)).notices;
+  assert.deepEqual(remaining.map(row => [row.dueGroup, row.todo?.title]), [[reference, "Inventory"]]);
 });
 
 test("a tomorrow reminder follows the employee's local day and working hours and checks the task again on delivery (WAT-03)", async (t) => {

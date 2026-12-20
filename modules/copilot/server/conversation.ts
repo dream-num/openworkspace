@@ -28,6 +28,10 @@ import { highlightFormats, highlightSources, type HighlightFormat, type Highligh
 
 export const privateChatPrefix = "agent-chat-";
 export const personalAgentSession = (person: string) => privateChatPrefix + createHash("sha256").update(person).digest("hex");
+// All tasks on the same local due day share one opaque target, even when the first one is finished.
+function reminderReference(context: ExecutionContext, entry: StoredNotice) {
+  return entry.due ? "due-day-" + createHash("sha256").update(JSON.stringify([context.workspace, context.actor.id, entry.due.date])).digest("hex") : entry.id;
+}
 const callback = "copilot.agent.callback";
 const resumeHighlight = "copilot.agent.highlight.resume";
 const outputKey = (format: HighlightFormat, revision: string) => format + ":" + revision;
@@ -255,7 +259,7 @@ export function createConversation(options: {
       ...(report && { report: { id: report.id, name: report.name } }),
       ...(followup && mail && { followup: { ...followup, subject: mail.message.subject,
         recipients: mail.recipients, reply: mail.recipients.length ? followup.reply : undefined } }),
-      ...(minutes && { minutes }), ...(meetingRecap && { meetingRecap }), ...(preparation && { preparation }), ...(todo && { todo }),
+      ...(minutes && { minutes }), ...(meetingRecap && { meetingRecap }), ...(preparation && { preparation }), ...(todo && { todo, dueGroup: reminderReference(context, entry) }),
       ...(projects?.length && { projects }),
       ...(entry.attendeeNotes && { attendeeNotes: entry.attendeeNotes }),
       ...(entry.request ? { request: entry.request } : {}) };
@@ -303,7 +307,7 @@ export function createConversation(options: {
       && row.reasons.some(reason => ["deadline", "missed", "today", "overdue", "behind", "conflict", "overlap"].includes(reason.kind)));
     if (!entry.request && !quiet) await options.notifications?.notify(context, {
       app: "copilot", category: "message", recipients: [context.actor.id], includeActor: true,
-      ...(review && { resource: { type: "copilot.notice", id: entry.id } }),
+      ...(review && { resource: { type: "copilot.notice", id: reminderReference(context, entry) } }),
       ...(risk && { attention: { kind: "notifications.notice", level: "P1" as const } }),
       // Keep one private link per due task but only one external reminder for that local due day.
       key: `copilot.private:${context.actor.id}:${entry.due ? "due-day:" + entry.due.date : entry.id}`, title: { id: messageId(entry) }, link: review ? "/#/notifications?source=copilot" : "/#/chat/agent",
@@ -382,7 +386,7 @@ export function createConversation(options: {
         const batch = entries.slice(start, start + 4);
         const shown = await Promise.all(batch.map(entry => present(context, entry, work, actor, records, overlaps)));
         notices.push(...shown.filter((notice, index) =>
-          (!batch[index].minutes || notice.minutes) && (!batch[index].highlight || notice.highlight) && (!batch[index].meetingRecap || notice.meetingRecap)
+          (!batch[index].due || notice.todo) && (!batch[index].minutes || notice.minutes) && (!batch[index].highlight || notice.highlight) && (!batch[index].meetingRecap || notice.meetingRecap)
           && (!batch[index].projectReview || notice.projects)
           && (!batch[index].followup || notice.followup)
           && (!batch[index].preparation || notice.preparation),
@@ -407,8 +411,19 @@ export function createConversation(options: {
         });
         if (agenda.length) latest.agenda = agenda;
       }
-      // A linked project task already has its next action here. Keep other tomorrow reminders intact.
-      const covered = new Set(notices.flatMap(entry => entry.projects?.flatMap(project => project.items.map(item => item.taskId)) ?? []));
+      // A linked task has one actionable row. Keep that row reachable through its daily reminder too.
+      const groups = new Map(notices.flatMap(entry => entry.todo && entry.dueGroup ? [[entry.todo.id, entry.dueGroup] as const] : []));
+      const covered = new Set<string>();
+      for (const project of notices.flatMap(entry => entry.projects ?? [])) {
+        const references = new Set<string>();
+        for (const item of project.items) {
+          if (!item.taskId) continue;
+          covered.add(item.taskId);
+          const reference = groups.get(item.taskId);
+          if (reference) references.add(reference);
+        }
+        if (references.size) project.dueGroups = [...references];
+      }
       const visible = notices.filter(entry => !entry.todo || !covered.has(entry.todo.id));
       return { session, ...(work.conversationClearedAt !== undefined && { generation: work.conversationClearedAt }), notices: visible, highlightPreferences: highlightPreferences(work.chatHighlights), calling: work.calling ?? defaultCalling, ...(current ? { invitation: current } : {}) };
     },

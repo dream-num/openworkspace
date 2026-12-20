@@ -74,8 +74,9 @@ export interface AgentNotice {
   };
   preparation?: { event: string; recurrenceId: string; start: string; points: { text: string; route: string }[]; file?: string };
   todo?: { id: string; title: string };
+  dueGroup?: string;
   agenda?: ProjectSlot[];
-  projects?: { id: string; title: string; items: ProjectAlert[]; followUp?: boolean; routine?: string; steps?: NoticeStep[]; delegated?: boolean; reminder?: string }[];
+  projects?: { id: string; title: string; items: ProjectAlert[]; followUp?: boolean; routine?: string; steps?: NoticeStep[]; delegated?: boolean; reminder?: string; dueGroups?: string[] }[];
   report?: { id: string; name: string };
   followup?: { mailbox: string; message: string; item: string; subject: string; excerpt: string; recipients: string[]; reply?: string };
   attendeeNotes?: { id: string; call: string; meeting?: string; meetingTitle?: string; agentName: string; summary: string; spokeUpdate: boolean; itemCount: number };
