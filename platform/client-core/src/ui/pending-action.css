@@ -1,0 +1,27 @@
+/* Preserve the original layout and accessible name, including for icon-only actions. */
+button[data-ow-pending]:disabled {
+  position: relative;
+  cursor: progress;
+  opacity: 1;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+}
+button[data-ow-pending]:disabled > * { opacity: 0; }
+button[data-ow-pending]:disabled::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  margin: auto;
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  border: 2.5px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: ow-action-spin 750ms linear infinite;
+}
+@keyframes ow-action-spin { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) {
+  button[data-ow-pending]:disabled::after { animation: none; }
+}
