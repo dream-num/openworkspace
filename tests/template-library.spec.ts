@@ -145,6 +145,11 @@ test("built-ins keep their defaults and only populated categories appear to memb
     await member.getByRole("button", { name: "模板库" }).click();
     await expect(member.getByRole("button", { name: "反馈 · 组织", exact: true })).toBeVisible();
     await expect(member.getByRole("button", { name: "Team events · 组织", exact: true })).toBeVisible();
+    const band = member.locator(".fm-gallery-band");
+    const covers = band.locator(".ph-template-preview img");
+    await expect(covers).toHaveCount(20);
+    await covers.evaluateAll(images => Promise.all(images.map(image => (image as HTMLImageElement).decode())));
+    await test.info().attach("forms-categories-zh", { contentType: "image/png", body: await band.screenshot({ animations: "disabled" }) });
     await setAccountLanguage(member, "en-US");
     await gallery("#/forms");
     await type.getByRole("button", { name: "Team events · Organization", exact: true }).click();
