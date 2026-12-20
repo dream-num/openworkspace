@@ -77,12 +77,13 @@ export function tableFacts(values: unknown[], prompt: string) {
       if (positive.length) deductions.push(positive);
     }
   }
-  // A single named key has an unambiguous distinct count. Match exact category values
-  // within each column and intersect filters before counting that key.
+  // Marginal totals do not establish the size of the intersection.
   if (!distinct && filters.size > 1 && [...filters.values()].every(set => set.size === 1)) {
     const conditions = [...filters];
+    derived.clear();
     derived.add(rows.filter(row => Array.isArray(row) && conditions.every(([index, options]) => options.has(row[index]))).length);
   }
+  // A single named key has an unambiguous distinct count.
   if (keys.length === 1) {
     const unique = new Set<string>();
     const conditions = [...filters];

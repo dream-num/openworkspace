@@ -1485,11 +1485,13 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
               for (const link of evidenceLinks(material)) live.linkEvidence.add(link);
             }
           }
+          let publicRecords: unknown[] | undefined;
           if (live.sourceLookup && entry.id === "automation.connection.read") {
             const data = publicResult(material) ?? (as && webSearch(as) && live.sourceLookup.providers.includes(as.name)
               ? isolatedSearchPages(material) : undefined);
             if (!data) return { text: (await copilotMessages(live.base))("copilot.lookup.sources"), isError: true };
             material = data;
+            publicRecords = data.data.map(row => ({ outsideOrg: true, data: [row] }));
           }
           if (live.readOnly && entry.id === "chat.message.search") material = messageTimes(material);
           if (live.readOnly && entry.id === "calendar.event.list" && options.time) {
@@ -1497,7 +1499,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           }
           // Keep the receipt outside paged content. The model must be able to distinguish
           // a saved draft from a main-file edit without enumerating the file's worktrees.
-          const records = live.contextSources ? contextRecords(live.sourceLookup ? lookupRows(toolName(entry.id), material) ?? material : material) : undefined;
+          const records = live.contextSources ? contextRecords(publicRecords ?? (live.sourceLookup ? lookupRows(toolName(entry.id), material) ?? material : material)) : undefined;
           if (saved) {
             // A full replacement normally echoes the complete body. Verify the saved
             // structure instead of paying for another copy of the source in history.
@@ -2977,7 +2979,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           }),
           ...(evidence?.prior && { initialRead: evidence.prior }),
           ...(calendarFollowUp && !intent?.publicSources && intent?.sources.includes("calendar") && dates.length === 0
-            && evidence?.has("calendar_event_list") && { initialRead: { name: "calendar_event_list", input: priorRanges[0] } }),
+            && evidence?.reuseCalendar && evidence.has("calendar_event_list") && { initialRead: { name: "calendar_event_list", input: priorRanges[0] } }),
           ...(reviewedAddress && { initialRead: { name: toolName("mail.external.get"), input: { scope: "address", id: reviewedAddress } } }),
           // A normal conversation acquires evidence only after the first successful search.
           get authorizeSources() {

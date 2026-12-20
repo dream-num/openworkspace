@@ -448,6 +448,8 @@ test("only a complete, unambiguous body date can fill a requested calendar compa
     lookup.observe("mail_message_search", JSON.stringify({ messages: [row] }));
     assert.deepEqual(lookup.take(), []);
   }
+  assert.equal(start().reuseCalendar, false);
+  assert.throws(() => start("Compare the email on 2030-02-07 and 2030-02-08 with the calendar."));
   const paged = start();
   paged.observe("mail_message_search", JSON.stringify({ read: "read_workspace_context", source: "records", items: [JSON.stringify(row)], next: 1 }));
   assert.deepEqual(paged.take(), []);
@@ -472,7 +474,7 @@ test("a categorical count intersects the named fields and excludes negated categ
   assert.equal(lookupIntent("新建园区的快递登记表").specific, false);
   const table = tableFacts(values, prompt);
   assert.equal(table.derived.has(2), true);
-  assert.equal(table.derived.has(1), false);
+  for (const n of [1, 3, 4]) assert.equal(supportedClaims(String(n), prompt, [JSON.stringify(values)], false, [table]), false);
   assert.equal(supportedClaims("2", prompt, [JSON.stringify(values)], false, [table]), true);
 });
 
@@ -499,7 +501,7 @@ test("a reference preserves an exact address only from this run's successful pro
   assert.equal(lookup.verify(answer), true);
   assert.equal(lookup.resolve("", { answer: "Release", sources: ["[[S2]]", "[[S1]]"] }), "");
   assert.equal(lookup.verify(url.replace("http:", "https:")), false);
-  assert.equal(lookupSession(lookupIntent(prompt), [tool], prompt).resolve("[[S1]]"), "[[S1]]");
+  assert.equal(lookupSession(lookupIntent(prompt), [tool], prompt).resolve("[[S1]]"), "");
 });
 
 test("a fact from a different public record cannot be supported by a real but unrelated citation", () => {
@@ -516,5 +518,31 @@ test("a fact from a different public record cannot be supported by a real but un
   assert.equal(cite("Limit 71. Use api.openItem."), "Limit 71. Use api.openItem.\n\nhttps://example.org/latest");
   for (const unsupported of ["Use api.addItem.", "Limit 36.", "Limit 71. https://example.org/other"]) {
     assert.equal(cite(unsupported), "");
+  }
+});
+
+test("a named record remains required when the model chooses only a second source", () => {
+  const prompt = "Compare the roster with the email.";
+  const session = lookupSession(lookupIntent(prompt), ["drive.file.search", "mail.message.search"].map(read), prompt);
+  const calls = session.expand({ query: "launch", sources: ["mail"] });
+  assert.deepEqual(calls.map(c => c.name), ["mail_message_search", "drive_file_search"]);
+  session.observe("mail_message_search", JSON.stringify({ messages: [{ preview: "They differ" }] }));
+  assert.equal(session.verify("They differ"), false);
+});
+
+test("a partial page or an unsuccessful public record never supplies a citation", () => {
+  const prompt = "Check the official website.";
+  const tool = { ...read("automation.connection.read"), name: "approved", searchProvider: "provider", searchOperation: "search" };
+  const row = { title: "Policy", url: "https://example.org/news", excerpts: ["Limit 71."] };
+  const page = JSON.stringify({ outsideOrg: true, data: { results: [row, { ...row, title: "Archive" }] } });
+  for (const material of [
+    { outsideOrg: true, data: { results: [{ ...row, error: "unavailable" }] } },
+    { outsideOrg: true, data: { results: [row], warnings: ["quota"] } },
+    { read: "read_workspace_context", items: [page.slice(0, page.length - 5)], next: 1 },
+  ]) {
+    const session = lookupSession(lookupIntent(prompt), [tool], prompt);
+    session.observe(tool.name, JSON.stringify(material));
+    assert.equal(session.complete(), false);
+    assert.equal(session.verify("Limit 71. " + row.url), false);
   }
 });

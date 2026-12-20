@@ -183,7 +183,7 @@ type Row = Record<string, unknown>;
 
 // Search result records are provider envelopes. Keep their failure markers
 // separate from the user-defined columns in ordinary business tool results.
-function unusablePage(row: Row) {
+export function unusablePage(row: Row) {
   if (incompleteEvidence(row) || row.ok === false || row.success === false || row.status === "failed" || row.status === "error") return true;
   return [row.errors, row.warnings].some(issues => issues != null && (!Array.isArray(issues) || issues.length > 0));
 }

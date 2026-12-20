@@ -3,7 +3,7 @@ import type { Message, ToolDefinition } from "@open-workspace/server-core/models
 import type { AgentTool } from "./agent.ts";
 import { requestsNewSite } from "./authoring.ts";
 import { supportedClaims, tableFacts } from "./lookup-claims.ts";
-import { pages as searchPages } from "./search-pages.ts";
+import { pages as searchPages, unusablePage } from "./search-pages.ts";
 import { evidenceLinks, incompleteEvidence } from "./search-evidence.ts";
 
 type Call = { name: string; input: Record<string, unknown> };
@@ -28,11 +28,14 @@ const collection: Record<string, string> = { drive_file_search: "files", chat_me
 
 /** Extract only the data returned by a successful search. Request parameters never count as evidence. */
 export function publicResult(result: unknown) {
-  if (!record(result) || result.outsideOrg !== true || incompleteEvidence(result) || !result.data) return;
-  if (record(result.data) && incompleteEvidence(result.data)) return;
+  if (!record(result) || result.outsideOrg !== true || unusablePage(result) || !result.data) return;
+  if (record(result.data) && unusablePage(result.data)) return;
   const data = JSON.parse(JSON.stringify(result.data, (key, value) =>
     /^(?:sent_?arguments|arguments|query|request|input|metadata|_meta)$/i.test(key) ? undefined : value));
-  return { outsideOrg: true, data };
+  // A malformed or failed search envelope is never a free-text fallback.
+  const rows = searchPages(record(data) && typeof data.url === "string" && !("results" in data) ? [data] : data);
+  if (!rows.length) return;
+  return { outsideOrg: true, data: rows };
 }
 
 /** Page the collection itself, retaining the adapter identity separately from its returned text. */
@@ -208,7 +211,7 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
   const options = (Object.keys(operations) as Source[]).filter(k => admitted.has(operations[k]));
   const requested = new Set(intent.sources);
   const empty = new Set<string>();
-  if (!intent.publicSources && (ownFile.test(prompt) || !intent.sources.length && namedRecord.test(prompt))) requested.add("files");
+  if (!intent.publicSources && (ownFile.test(prompt) || namedRecord.test(prompt))) requested.add("files");
   const coordinates = /\b(?:sheets?|spreadsheets?|cells?|worksheet)\b|\u5355\u5143\u683c|\u8868\u683c|\u5de5\u4f5c\u8868|\u8868\u4e2d|\u8868\u91cc|\u8868\u7684|\u6570\u503c/iu.test(prompt) && !intent.publicSources && admitted.has("office_sheet_read")
     ? prompt.match(/\b[A-Z]{1,3}[1-9]\d{0,5}\b/g) : undefined;
   const cell = coordinates?.length === 1 ? coordinates[0] : undefined;
@@ -296,7 +299,8 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
     // A partial plan cannot remove one side of a comparison explicitly requested by the person.
     const selection = new Set<Source>(input.sources);
     for (const source of requested) if (options.includes(source) && !hits.has(source)) selection.add(source);
-    const date = dateHint ?? (stated.size === 1 ? [...stated][0] : typeof input.date === "string" ? input.date.trim() : undefined);
+    if (selection.has("calendar") && stated.size > 1) throw new Error("Choose one event date.");
+    const date = [...stated][0] ?? dateHint ?? (typeof input.date === "string" ? input.date.trim() : undefined);
     if (dependent && selection.delete("calendar")) {
       waiting = !hits.has("calendar");
       if (!selection.size) throw new Error("Choose a record with an unambiguous event date.");
@@ -348,17 +352,20 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
     if (!result) return;
     if (providers.includes(name)) {
       if (record(result) && (result.error || result.failed || result.isError || result.injectionFlagged || result.requiresDetailReview)) return;
-      const page = record(result) && result.read === "read_workspace_context" && Array.isArray(result.items)
-        ? result.items.join("\n") : JSON.stringify(publicResult(result)?.data ?? "");
-
-      if (/https?:\/\//i.test(page)) {
-        let content = publicResult(result)?.data;
-        if (!content) {
-          try { content = publicResult(JSON.parse(page))?.data; } catch { /* A page can be a text excerpt. */ }
+      // The server pages independently wrapped search records. A fragment of
+      // a record cannot support a claim, even when it contains a valid link.
+      const parts = record(result) && result.read === "read_workspace_context" && Array.isArray(result.items)
+        ? result.items.flatMap(item => {
+          try { return [JSON.parse(item)]; } catch { return []; }
+        }) : [result];
+      for (const part of parts) {
+        for (const item of publicResult(part)?.data ?? []) {
+          if (!evidenceLinks({ outsideOrg: true, data: item.url }).includes(item.url)) continue;
+          const page = JSON.stringify(item);
+          documents.set(item.url, page);
+          hits.add("web");
+          evidence.push(page);
         }
-        for (const item of searchPages(content)) documents.set(item.url, JSON.stringify(item));
-        hits.add("web");
-        evidence.push(page);
       }
       return;
     }
@@ -429,6 +436,7 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
     plan: options.length && !intent.publicSources ? plan : undefined, providers, expand, observe, observeSheet,
     take, selection, discovery, subject: intent.subject,
     referenceTime: () => reference,
+    reuseCalendar: requested.size === 1 && requested.has("calendar") && !stated.size && !dateHint,
     complete,
     noMatches: () => !intent.publicSources && !evidence.length && (empty.size > 0 || !planned && !observed),
     observePage(items: string[], source = "", last = true) {
@@ -464,7 +472,7 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
         for (const part of message.content) {
           if (part.type !== "tool-result" || part.error || !providers.includes(part.name) || typeof part.output !== "string") continue;
           part.output = part.output.replace(/\[\[S\d+\]\]/g, "").replace(/https?:\/\/[^\s<>"\x60\\()[\]]+/giu, link => {
-            if (!links.has(link) || link.length > 320 || documents.size && !documents.has(link)) return link;
+            if (!links.has(link) || link.length > 320 || !documents.has(link)) return link;
             let id = references.get(link);
             if (!id) {
               if (references.size >= 16) return link;
@@ -486,7 +494,7 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
     },
     resolve(answer: string, output?: unknown) {
       if (!intent.publicSources) return answer;
-      if (!references.size) return documents.size ? "" : answer;
+      if (!references.size) return "";
       if (!record(output) || typeof output.answer !== "string" || !output.answer.trim() ||
           !Array.isArray(output.sources) || !output.sources.length || output.sources.length > references.size) return "";
       const urls = new Map([...references].map(([url, id]) => [id, url]));
@@ -499,7 +507,7 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
       const text = output.answer.trim();
       if (/https?:\/\/|\[\[S/i.test(text)) return "";
       const full = [text, ...cited].join("\n\n");
-      if (documents.size && !supportedClaims(full, prompt, [...cited].map(url => documents.get(url)!), true)) return "";
+      if (!supportedClaims(full, prompt, [...cited].map(url => documents.get(url)!), true)) return "";
       return full;
     },
     verify(answer: string) {
