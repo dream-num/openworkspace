@@ -551,9 +551,18 @@ function ConditionGroup({ rules, label, variables, onChange, depth, remove }: {
       const schema = condition.left && schemaOfValue(valueOf([condition.left]), variables);
       const types = typesOf(schema);
       const numeric = types.includes("number") || types.includes("integer");
-      const boolean = types.includes("boolean") && !types.includes("string") && !condition.quoted && ["==", "!="].includes(condition.operator);
+      const booleanField = types.includes("boolean") && !types.includes("string");
+      const boolean = booleanField && !condition.quoted && ["==", "!="].includes(condition.operator);
       const set = (change: Partial<Condition>) => {
-        const next = writeCondition({ ...condition, ...change }, false, types.includes("string") || Boolean(condition.quoted && !numeric));
+        const updated = { ...condition, ...change };
+        // Contains always compares text. Restore the field's type when switching back to equality.
+        if (condition.operator === "contains" && (change.operator === "==" || change.operator === "!=")) {
+          if (booleanField) {
+            updated.quoted = false;
+            if (!["true", "false"].includes(updated.right)) updated.right = "";
+          } else if (numeric && !types.includes("string") && !Number.isFinite(Number(updated.right))) updated.right = "";
+        }
+        const next = writeCondition(updated, false, types.includes("string") || Boolean(updated.quoted && !numeric));
         replace(expressionBody(next));
       };
       return <div className="fl-field fl-rule" key={index}>

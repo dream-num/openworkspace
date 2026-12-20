@@ -26,6 +26,15 @@ test("Studio preserves quoted values and nested conditions when editing another 
   assert.equal(readRules('${ ($workflow.input.title | tostring | contains("bad"quote")) }'), undefined);
 });
 
+test("Fields named 'and' and 'or' stay editable beside a logical operator", () => {
+  const when = "${ $workflow.input.and == true or $workflow.input.or == false }";
+  const rules = readRules(when);
+  assert.ok(rules);
+  assert.equal(rules.join, "or");
+  assert.deepEqual(rules.parts, ["$workflow.input.and == true", "$workflow.input.or == false"]);
+  assert.equal(joinRules(rules.parts, rules.join), when);
+});
+
 test("A group keeps its own operator, parentheses and incomplete rows when a sibling changes", () => {
   const when = '${ $workflow.input.amount > 5000 and ($workflow.input.urgent == true or ($workflow.input.team == "Sales" and $workflow.input.approved == false)) }';
   const rules = readRules(when);

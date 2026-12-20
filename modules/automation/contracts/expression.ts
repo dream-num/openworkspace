@@ -145,7 +145,8 @@ export function conditionParts(source: string) {
   let depth = 0;
   let start = 0;
   let wrapped = source.startsWith("(") && source.endsWith(")");
-  for (const token of tokenize(source)) {
+  const tokens = tokenize(source);
+  for (const [index, token] of tokens.entries()) {
     if (token.kind === "punct") {
       if (["(", "[", "{"].includes(token.value)) depth++;
       if ([")", "]", "}"].includes(token.value)) depth--;
@@ -153,6 +154,7 @@ export function conditionParts(source: string) {
       if (!depth && token.at !== source.length - 1) wrapped = false;
     }
     if (depth || token.kind !== "ident" || (token.value !== "and" && token.value !== "or")) continue;
+    if (tokens[index - 1]?.value === ".") continue;
     if (join && join !== token.value) return undefined;
     join = token.value;
     parts.push(source.slice(start, token.at).trim());
