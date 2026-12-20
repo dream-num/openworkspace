@@ -1,0 +1,76 @@
+name: Build LGPL recorder tools
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/recorder-tools.yml"
+      - "scripts/build-recorder-tools.ts"
+      - "apps/cli/src/recorder-build.ts"
+      - "apps/cli/src/recorder-tools.ts"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: ubuntu-24.04, args: --sources }
+          - { runner: ubuntu-24.04-arm }
+          - { runner: macos-15 }
+          - { runner: macos-15-intel }
+          - { runner: windows-2025 }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y patchelf bzip2
+      - if: runner.os == 'macOS'
+        run: command -v pkg-config || brew install pkgconf
+      - if: runner.os != 'Windows'
+        run: node scripts/build-recorder-tools.ts .data/recorder-release ${{ matrix.args }}
+      - if: runner.os == 'Windows'
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          path-type: inherit
+          install: bzip2 tar xz make diffutils perl mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-pkgconf
+      - if: runner.os == 'Windows'
+        shell: msys2 {0}
+        run: node scripts/build-recorder-tools.ts .data/recorder-release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: recorder-${{ matrix.runner }}
+          path: .data/recorder-release/*
+          if-no-files-found: error
+
+  draft:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: recorder-*
+          merge-multiple: true
+          path: release
+      - name: Prepare a draft with all sources and notices for review
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(node --input-type=module -e "import { recorderRelease } from './apps/cli/src/recorder-build.ts'; console.log(recorderRelease)")
+          (cd release && sha256sum * > SHA256SUMS)
+          gh release create "$tag" release/* --target "$GITHUB_SHA" --draft --prerelease --latest=false \
+            --title "$tag" --notes "Standalone LGPL FFmpeg and ffprobe with Opus and libvpx. OpenH264 Video Codec provided by Cisco Systems, Inc. Downloaded separately on the host, never bundled. Each bundle includes the notices. Exact sources and build recipe attached. Rebuild with Node 24 using node scripts/build-recorder-tools.ts from this tag."
