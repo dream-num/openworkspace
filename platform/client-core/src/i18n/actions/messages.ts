@@ -1,4 +1,8 @@
 export default {
+  "workspace.capability.approvals.category.list": "List approval categories",
+  "workspace.capability.approvals.category.change": "Manage approval categories",
+  "workspace.capability.approvals.report.get": "View approval analytics",
+  "workspace.capability.approvals.report.save": "Manage saved approval reports",
   "workspace.capability.admin.access.explain": "Explain access rights",
   "workspace.capability.admin.alert.evaluate": "Evaluate admin alert",
   "workspace.capability.admin.alert.get": "View admin alert",

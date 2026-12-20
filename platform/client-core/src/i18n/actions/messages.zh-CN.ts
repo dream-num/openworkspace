@@ -1,4 +1,8 @@
 export default {
+  "workspace.capability.approvals.category.list": "列出审批业务分类",
+  "workspace.capability.approvals.category.change": "管理审批业务分类",
+  "workspace.capability.approvals.report.get": "查看审批统计",
+  "workspace.capability.approvals.report.save": "管理已保存的审批报表",
   "workspace.capability.admin.access.explain": "解释访问权限",
   "workspace.capability.admin.alert.evaluate": "评估管理警报",
   "workspace.capability.admin.alert.get": "查看管理警报",
