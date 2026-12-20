@@ -20,9 +20,7 @@ export function SelectedSources({ sources, disabled }: { sources: Sources; disab
   const strip = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const row = strip.current;
-    if (row && row.scrollWidth > row.clientWidth) {
-      row.scrollLeft = row.matches(":dir(rtl)") ? -row.scrollWidth : row.scrollWidth;
-    }
+    if (row && row.scrollHeight > row.clientHeight) row.scrollTop = row.scrollHeight;
   }, [sources.selected.length]);
   if (!sources.selected.length) return null;
   return <div ref={strip} className="cp-selected-sources" role="group" aria-label={t("copilot.source.selected")}>

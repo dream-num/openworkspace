@@ -40,7 +40,7 @@ export default function Page({ app, route, files }: AppPageProps) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const studio = useStudioSkills();
-  const work = useWorkStatus();
+  const work = useWorkStatus({ ensureAgent: true });
   const taskStatus = work.status;
   const showTasks = session?.principal?.workspace && session.principal.workspace.role !== "guest" && taskStatus?.proactive.on;
   const tasks = section === "tasks" || section === "scheduled";

@@ -63,7 +63,8 @@ Nothing. Brand guidelines and template contents are the organization's own choic
 
 ## Manage built-in entries
 
-- In Template categories, choose the editor and audience and expand Built-in templates. Select the starters to assign. Clear a selection to return it to its inherited category. Empty categories stay editable here and disappear from member galleries.
+- In Template categories, choose the editor and audience. The list shows default and custom groups with counts. Select a group to preview its templates, rename it, change its order, retire it or restore it. Use New category or Edit to search for and assign starters by their thumbnail and title. Clear a selection to return it to its inherited category. Empty categories stay editable here and disappear from member galleries.
+- To edit a default group for the first time, create a type with its `defaultCategory` catalog key. Use that same key as its name to keep the translated label or give it a custom name. The server resolves the original members. Use custom categories for uploads.
 - Use `starterIds` in category creation and updates. An update replaces the selection only when supplied. Use an empty list to clear it. A starter can belong to one category per audience. A department assignment takes priority over organization and deployment assignments. The `form` editor accepts built-in assignments only.
 - Use `capability:office.template.builtin.gallery` with the editor kind to see assigned categories and removals as the current member.
 

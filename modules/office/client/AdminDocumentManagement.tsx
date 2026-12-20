@@ -62,7 +62,7 @@ export default function AdminDocumentManagement() {
         <p className="ad-lead">{t("office.admin.docMgmt.lead")}</p>
       </div>
       {view === "templates" && <button type="button" className="ad-button primary" onClick={() => setDialog("new")}
-        disabled={!library || !library.organization && !library.types.some(type => type.kind !== "form" && !type.archived)}>
+        disabled={!library || !library.organization && !library.types.some(type => type.kind !== "form" && !type.defaultCategory && !type.archived)}>
         <Plus size={20}/>{t("office.admin.library.add")}
       </button>}
     </div>
@@ -79,7 +79,7 @@ export default function AdminDocumentManagement() {
     {!library && !error && <LoadingBar/>}
     {library && view === "templates" && <TemplateLibraryList key={catalogVersion} library={library} templates={templates} hidden={hidden}
       edit={setDialog} refresh={loadTemplates} onNotice={setNotice}/>}
-    {library && view === "types" && <TemplateTypes library={library} refresh={loadTemplates}/>}
+    {library && view === "types" && <TemplateTypes library={library} templates={templates} hidden={hidden} refresh={loadTemplates}/>}
     {dialog && library && <TemplatePublishDialog library={library} initialType={selectedType}
       editing={dialog === "new" ? undefined : dialog} onSaved={published}
       onClose={partial => { if (partial) void published(false); else setDialog(undefined); }}/>}

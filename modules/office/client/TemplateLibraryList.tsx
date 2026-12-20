@@ -2,7 +2,7 @@ import { useState } from "react";
 import {
   STARTER_KINDS, type HiddenStarter, type LibraryManagement, type LibraryType, type StarterKind, type OrgTemplateSummary, type TemplateCover,
 } from "@open-workspace/core/document-management";
-import { describe, kindById, templateText } from "@open-workspace/client-core/apps";
+import { describe, kindById, templateCategoryName, templateText } from "@open-workspace/client-core/apps";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { TemplatePicture } from "@open-workspace/client-core/covers";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
@@ -75,14 +75,16 @@ export function TemplateLibraryList({ library, templates, hidden, edit, refresh,
     audience: template.departmentName ?? t(`office.admin.library.${template.scope ?? "organization"}`),
   }));
   const assignments = new Map<string, LibraryType>();
+  const defaults = new Map<string, LibraryType>();
   for (const type of library.types) {
     if (type.scope !== scope || type.departmentId !== departmentId) continue;
+    if (type.defaultCategory) defaults.set(type.kind + ":" + type.defaultCategory, type);
     for (const id of type.starterIds ?? []) assignments.set(type.kind + ":" + id, type);
   }
   const builtins: Entry[] = editors.flatMap(editor => (kindById(editor)?.templates ?? []).map(entry => {
     const key = editor + ":" + entry.id;
-    const type = assignments.get(key);
-    const category = type?.name ?? (entry.category && t(`workspace.templates.category.${entry.category}`));
+    const type = assignments.get(key) ?? defaults.get(editor + ":" + entry.category);
+    const category = type ? templateCategoryName(type, locale) : (entry.category && t(`workspace.templates.category.${entry.category}`));
     return {
       id: entry.id, kind: editor, title: templateText(editor, entry, "name", locale),
       detail: templateText(editor, entry, "subtitle", locale), category,
@@ -137,7 +139,7 @@ export function TemplateLibraryList({ library, templates, hidden, edit, refresh,
         </SelectControl>
       </label>
     </div>
-    {!library.organization && !library.types.some(type => type.kind !== "form" && !type.archived) && <p className="ad-message">{t("office.admin.library.empty")}</p>}
+    {!library.organization && !library.types.some(type => type.kind !== "form" && !type.defaultCategory && !type.archived) && <p className="ad-message">{t("office.admin.library.empty")}</p>}
     {error && !dialog && <p className="ad-error" role="alert">{error}</p>}
     <div className="odm-catalog">
       <div className="odm-tools">

@@ -416,6 +416,7 @@ test("Apps shows each product mark once and selects Tasks directly for the quest
     if (event.url().endsWith("/capabilities/todos.item.list")) reads.push(event.url());
   });
   await field.fill("What do I need to finish this week?");
+  const initialHeight = (await composer.boundingBox())!.height;
   await composer.getByRole("button", { name: "Add to prompt" }).click();
   await menu.getByRole("menuitem", { name: "Apps", exact: true }).click();
   const tasks = menu.getByRole("menuitemcheckbox", { name: "Tasks", exact: true });
@@ -431,14 +432,21 @@ test("Apps shows each product mark once and selects Tasks directly for the quest
   for (const app of apps) expect(app.color, app.id).toBe(app.product);
   await expect(menu.getByText("Choose search sources")).toHaveCount(0);
   const chip = composer.locator(".cp-selected-source");
-  const row = await tasks.boundingBox();
-  const input = await field.boundingBox();
-  const bounds = await menu.boundingBox();
+  const initial = (await composer.boundingBox())!;
+  expect(initial.height).toBe(initialHeight);
+  const before = (await menu.boundingBox())!;
+  const gap = initial.y - before.y - before.height;
+  expect(gap).toBe(8);
   await tasks.click();
   await expect(tasks).toBeChecked();
-  expect(await tasks.boundingBox()).toEqual(row);
   await expect(chip).toHaveText("Tasks");
-  expect(await field.boundingBox()).toEqual(input);
+  const expanded = (await composer.boundingBox())!;
+  const bounds = (await menu.boundingBox())!;
+  expect(expanded.y).toBeLessThan(initial.y);
+  expect(expanded.y - bounds.y - bounds.height).toBe(gap);
+  const row = await tasks.boundingBox();
+  const input = await field.boundingBox();
+  expect((await chip.boundingBox())!.y).toBeLessThan(input!.y);
   const calendar = menu.getByRole("menuitemcheckbox", { name: "Calendar events", exact: true });
   await calendar.click();
   await expect(calendar).toBeChecked();
@@ -489,10 +497,8 @@ test("on a phone selecting apps and connectors survives typing, toggling and clo
   await menu.getByRole("menuitem", { name: "Connectors" }).click();
   const sales = menu.getByRole("menuitemcheckbox", { name: /Sales/ });
   await expect(sales).toBeVisible();
-  const row = await sales.boundingBox();
   await sales.click();
   await expect(sales).toBeChecked();
-  expect(await sales.boundingBox()).toEqual(row);
   await expect(chips).toHaveText(["Tasks", /Sales/]);
   await expect(menu.getByRole("menuitem", { name: "Done" })).toHaveCount(0);
   await field.click();
@@ -504,11 +510,9 @@ test("on a phone selecting apps and connectors survives typing, toggling and clo
   await add.click();
   await apps.click();
   await expect(tasks).toBeChecked();
-  const before = await tasks.boundingBox();
   await tasks.click();
   await expect(tasks).not.toBeChecked();
   await expect(chips).toHaveText([/Sales/]);
-  expect(await tasks.boundingBox()).toEqual(before);
   await add.click();
   await expect(menu).toHaveCount(0);
   await expect(chips).toHaveText([/Sales/]);
@@ -536,7 +540,7 @@ test("on a phone selecting apps and connectors survives typing, toggling and clo
   ]);
 });
 
-test("checking the last account keeps the scrolled list and the prompt still (AGT-27)", async ({ page }) => {
+test("checking a scrolled account wraps chips above the prompt and keeps the list position (AGT-27)", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const accounts = Array.from({ length: 12 }, (_, i) => ({
     connector: "api:team" + i, connectorName: "Sales team " + i, connection: "shared", kind: "organization", reads: true,
@@ -544,7 +548,10 @@ test("checking the last account keeps the scrolled list and the prompt still (AG
   await page.route("**/capabilities/automation.connection.operations", route => route.fulfill({ json: accounts }));
   await page.goto("/#/copilot");
   const composer = page.locator(".cp-composer");
-  await composer.getByRole("button", { name: "Add to prompt" }).click();
+  const add = composer.getByRole("button", { name: "Add to prompt" });
+  await expect(add).toBeEnabled();
+  const originalHeight = (await composer.boundingBox())!.height;
+  await add.click();
   await composer.getByRole("menuitem", { name: "Connectors" }).click();
   const list = composer.locator(".cp-menu-choices");
   const items = list.getByRole("menuitemcheckbox");
@@ -553,24 +560,31 @@ test("checking the last account keeps the scrolled list and the prompt still (AG
   await last.scrollIntoViewIfNeeded();
   const scroll = await list.evaluate(el => el.scrollTop);
   expect(scroll).toBeGreaterThan(0);
-  const row = await last.boundingBox();
   const field = composer.getByRole("textbox");
-  const input = await field.boundingBox();
   const chips = composer.locator(".cp-selected-source");
+  const height = async () => (await composer.boundingBox())!.height;
+  expect(await height()).toBe(originalHeight);
   for (const count of [1, 0, 1]) {
     await last.click();
     await expect(chips).toHaveCount(count);
-    expect(await last.boundingBox()).toEqual(row);
+    if (count) expect(await height()).toBeGreaterThan(originalHeight);
+    else expect(await height()).toBe(originalHeight);
     expect(await list.evaluate(el => el.scrollTop)).toBe(scroll);
-    expect(await field.boundingBox()).toEqual(input);
   }
+  const oneRow = await height();
   await items.nth(10).click();
   await expect(chips).toHaveCount(2);
-  // A fractional chip width can extend past the integer scroll limit by less than a pixel.
-  await expect(chips.last()).toBeInViewport({ ratio: 0.99 });
-  expect(await last.boundingBox()).toEqual(row);
+  expect(await height()).toBeGreaterThan(oneRow);
+  expect((await chips.last().boundingBox())!.y).toBeGreaterThan((await chips.first().boundingBox())!.y);
+  expect((await chips.last().boundingBox())!.y).toBeLessThan((await field.boundingBox())!.y);
+  expect(await list.evaluate(el => el.scrollTop)).toBe(scroll);
+  await items.nth(9).click();
+  await items.nth(8).click();
+  await expect(chips).toHaveCount(4);
+  await expect(chips.last()).toBeInViewport({ ratio: 1 });
+  expect(await composer.locator(".cp-selected-sources").evaluate(el => el.scrollTop)).toBeGreaterThan(0);
   await field.click();
-  await expect(chips).toHaveCount(2);
+  await expect(chips).toHaveCount(4);
   await expect(field).toBeFocused();
 });
 

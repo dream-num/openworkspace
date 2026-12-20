@@ -5,6 +5,9 @@ import { useModelsConfigured } from "@open-workspace/client-core/account";
 import type { AppPageProps } from "@open-workspace/client-core/apps";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Button } from "@open-workspace/client-core/ui/Button";
+import { Card } from "@open-workspace/client-core/ui/Card";
+import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
+import { TextField } from "@open-workspace/client-core/ui/TextField";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { callCapability, capabilityLabel } from "@open-workspace/client-core/capabilities";
 import { FlowReview } from "./FlowReview";
@@ -16,10 +19,11 @@ import { repeatIntervalLabel } from "@open-workspace/intl/recurrence";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { usePendingAction, type PendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import { UserText } from "@open-workspace/client-core/text";
-import { Check, CircleAlert, CirclePause, Workflow, ExternalLink, Play, ProgressActivity, Settings, StopCircle, X } from "@open-workspace/client-core/ui/icons";
+import { ChartColumn, Check, ChevronDown, CircleAlert, CirclePause, Clock3, ExternalLink, FactCheck, History, Play, ProgressActivity, Settings, SlidersHorizontal, StopCircle, Video, Workflow, X } from "@open-workspace/client-core/ui/icons";
 import { CALENDAR_EVENT_RESOURCE, type FailureView, type WakePreview } from "@open-workspace/copilot-contracts";
 import { pendingChangeCapabilities } from "@open-workspace/core/pending-changes";
 import { requestOperations, requestPage, type WorkspaceRequest } from "@open-workspace/core/request";
+import type { ConfigLayer } from "@open-workspace/core/configuration";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import { FILE_RESOURCE } from "@open-workspace/core/surface";
 import { useAgent } from "./agent-store";
@@ -58,6 +62,7 @@ function ApprovalRule() {
   const t = useT();
   const [rule, setRule] = useState<{ flows: string[]; version: number }>();
   const [asked, setAsked] = useState<Asked[]>([]);
+  const actions = usePendingAction();
   const [problem, setProblem] = useState("");
   const load = useCallback(async () => {
     setRule(await callCapability<{ flows: string[]; version: number }>("copilot.approvals.get").catch(() => undefined));
@@ -68,36 +73,47 @@ function ApprovalRule() {
   }, []);
   useEffect(() => { void load(); }, [load]);
   if (!rule) return null;
-  const choose = async (flows: string[]) => {
+  const choose = (flows: string[]) => actions.run("choose", async () => {
     setProblem("");
     try { setRule(await callCapability<{ flows: string[]; version: number }>("copilot.approvals.set", { flows, expectedVersion: rule.version })); } catch (failure) {
       setProblem(failure instanceof Error ? failure.message : String(failure));
       await load();
     }
-  };
+  });
   const every = rule.flows.includes("*");
   const named: Asked[] = [...asked, ...rule.flows.filter((flow) => flow !== "*" && !asked.some((entry) => entry.flow === flow)).map((flow) => ({ flow }))];
-  return <fieldset className="ag-approvals">
-    <legend className="ag-text">{t("copilot.work.approvals")}</legend>
-    <p className="ag-detail">{t("copilot.work.approvalsLead")}</p>
-    <label className="ag-check"><input type="checkbox" checked={every} onChange={(event) => void choose(event.target.checked ? ["*"] : [])}/>{t("copilot.work.approvalsEvery")}</label>
-    {!every && named.map((entry) => <label key={entry.flow} className="ag-check">
-      <input type="checkbox" checked={rule.flows.includes(entry.flow)} onChange={(event) => void choose(event.target.checked ? [...rule.flows, entry.flow] : rule.flows.filter((flow) => flow !== entry.flow))}/>
+  return <section className="ag-setting" role="group" aria-labelledby="ag-approvals" aria-busy={!!actions.pending}>
+    <div className="ag-setting-row">
+      <div>
+        <h3 id="ag-approvals"><FactCheck size={20} aria-hidden/>{t("copilot.work.approvals")}</h3>
+        <p>{t("copilot.work.approvalsLead")}</p>
+      </div>
+      <label className="ag-check"><Checkbox checked={every} disabled={!!actions.pending} onChange={event => void choose(event.target.checked ? ["*"] : [])}/>{t("copilot.work.approvalsEvery")}</label>
+    </div>
+    {!every && named.map(entry => <label key={entry.flow} className="ag-check">
+      <Checkbox checked={rule.flows.includes(entry.flow)} disabled={!!actions.pending}
+        onChange={event => void choose(event.target.checked ? [...rule.flows, entry.flow] : rule.flows.filter(flow => flow !== entry.flow))}/>
       {entry.name ?? entry.flow}
     </label>)}
-    {!every && !named.length && <p className="ag-empty">{t("copilot.work.approvalsNone")}</p>}
+    {!every && !named.length && <p>{t("copilot.work.approvalsNone")}</p>}
     {problem && <p className="cp-error" role="alert">{problem}</p>}
-  </fieldset>;
+  </section>;
 }
 
 const PrivateConversation = lazy(() => import("./PrivateConversation"));
+
+const cadenceSource = {
+  default: "copilot.profile.source.default", user: "copilot.profile.source.person", organization: "copilot.profile.source.organization",
+  department: "copilot.adminControls.cadence.scopeDepartment", group: "copilot.adminControls.scope.group",
+  installation: "copilot.profile.source.deployment", file: "copilot.profile.source.deployment", environment: "copilot.profile.source.deployment",
+} as const satisfies Record<ConfigLayer, string>;
 
 function PersonalWakeCadence({ onSaved }: { onSaved: () => void }) {
   const t = useT();
   type WakeState = {
     effectiveSchedule: string;
     effectiveMinutes: number;
-    source: string;
+    source: ConfigLayer;
     ownMinutes?: number;
     ownVersion: number;
     minMinutes: number;
@@ -105,9 +121,9 @@ function PersonalWakeCadence({ onSaved }: { onSaved: () => void }) {
     locked?: { by: string; reason: string };
   };
   const [state, setState] = useState<WakeState>();
-  const [minutes, setMinutes] = useState("10");
+  const [minutes, setMinutes] = useState("");
   const [preview, setPreview] = useState<WakePreview>();
-  const [saving, setSaving] = useState(false);
+  const actions = usePendingAction();
   const [notice, setNotice] = useState("");
   const [problem, setProblem] = useState("");
 
@@ -122,19 +138,24 @@ function PersonalWakeCadence({ onSaved }: { onSaved: () => void }) {
   useEffect(() => { void load(); }, [load]);
 
   const parsed = Number(minutes);
+  // Without an explicit minimum the inherited schedule sets the floor. A personal
+  // override hides that schedule, so leave the parent check to the server then.
+  const minimum = state?.minSource === "default"
+    ? state.source === "user" ? undefined : state.effectiveMinutes
+    : state?.minMinutes;
+  const valid = !!state && Number.isInteger(parsed) && parsed >= (minimum ?? 1) && parsed <= 1440;
   useEffect(() => {
-    if (!Number.isInteger(parsed) || parsed < 1 || parsed > 1440) { setPreview(undefined); return; }
+    if (!valid) { setPreview(undefined); return; }
     let cancelled = false;
     void callCapability<WakePreview>("copilot.wake.preview", { scope: "person", wakeMinutes: parsed })
       .then((res) => { if (!cancelled) setPreview(res); }, () => { if (!cancelled) setPreview(undefined); });
     return () => { cancelled = true; };
-  }, [parsed]);
+  }, [parsed, valid]);
 
   if (!state) return null;
 
   async function save(nextMinutes: number | null) {
     if (!state) return;
-    setSaving(true);
     setProblem("");
     setNotice("");
     try {
@@ -148,43 +169,34 @@ function PersonalWakeCadence({ onSaved }: { onSaved: () => void }) {
       onSaved();
     } catch (failure) {
       setProblem(failure instanceof Error ? failure.message : String(failure));
-    } finally {
-      setSaving(false);
     }
   }
 
-  return <div className="ag-cadence" data-testid="personal-wake-cadence">
-    <h3>{t("copilot.work.cadenceTitle")}</h3>
-    <p className="ag-detail">
-      {t("copilot.work.cadenceFloor", { min: state.minMinutes, source: state.source })}
-      {state.locked ? ` · ${t("copilot.profile.locked", { reason: state.locked.reason })}` : ""}
-    </p>
-    <div className="ag-buttons">
-      <label className="ag-text">
-        {t("copilot.work.cadenceInterval")}
-        <input
-          type="number"
-          min={1}
-          max={1440}
-          value={minutes}
-          disabled={saving || Boolean(state.locked)}
-          onChange={(event) => setMinutes(event.target.value)}
-        />
-      </label>
-      <Button
-        variant="outlined"
-        disabled={saving || Boolean(state.locked) || !Number.isInteger(parsed) || parsed < 1 || parsed > 1440}
-        onClick={() => void save(parsed)}
-      >
-        {t("copilot.profile.save")}
-      </Button>
-      {state.ownMinutes !== undefined && !state.locked && (
-        <Button variant="outlined" disabled={saving} onClick={() => void save(null)}>
-          {t("copilot.work.cadenceReset")}
+  const changed = parsed !== (state.ownMinutes ?? state.effectiveMinutes);
+  return <section className="ag-setting ag-cadence" data-testid="personal-wake-cadence">
+    <div className="ag-setting-row">
+      <div>
+        <h3><Clock3 size={20} aria-hidden/>{t("copilot.work.cadenceTitle")}</h3>
+        <p>{minimum === undefined ? t(cadenceSource[state.source])
+          : t("copilot.work.cadenceFloor", { min: minimum, source: t(cadenceSource[state.source]) })}</p>
+      </div>
+      <form className="ag-buttons" onSubmit={event => {
+        event.preventDefault();
+        if (valid && changed && !state.locked) void actions.run("save", () => save(parsed));
+      }}>
+        <TextField label={t("copilot.work.cadenceInterval")} type="number" min={minimum ?? 1} max={1440} required value={minutes}
+          disabled={!!actions.pending || Boolean(state.locked) || (minimum ?? 1) > 1440}
+          onChange={event => { setMinutes(event.target.value); setProblem(""); setNotice(""); }}/>
+        {state.ownMinutes !== undefined && !state.locked &&
+          <Button {...actions.click("reset", () => save(null))}>{t("copilot.work.cadenceReset")}</Button>}
+        <Button type="submit" variant="outlined" {...actions.button("save", Boolean(state.locked) || !valid || !changed)}>
+          {t("copilot.profile.save")}
         </Button>
-      )}
+      </form>
     </div>
-    {preview && <p className="ag-detail" data-testid="personal-wake-preview">
+    {state.locked && <p>{t("copilot.profile.locked", { reason: state.locked.reason })}</p>}
+    {changed && !valid && <p className="cp-error" role="alert">{t("copilot.work.cadenceRange", { min: minimum ?? 1 })}</p>}
+    {preview && <p className="ag-estimate" data-testid="personal-wake-preview">
       {t("copilot.work.cadencePreview", {
         wakes: preview.totalWakesPerMonth,
         spend: displayMoney(preview.estimatedMonthlySpendUsd, "USD"),
@@ -192,7 +204,7 @@ function PersonalWakeCadence({ onSaved }: { onSaved: () => void }) {
     </p>}
     {notice && <p className="cp-bp-ok" role="status">{notice}</p>}
     {problem && <p className="cp-error" role="alert">{problem}</p>}
-  </div>;
+  </section>;
 }
 
 function MeetingPreparation() {
@@ -212,12 +224,15 @@ function MeetingPreparation() {
     catch (error) { setProblem(error instanceof Error ? error.message : String(error)); }
     finally { setSaving(false); }
   }
-  return <div><label className="ag-check"><input type="checkbox" checked={setting.enabled} disabled={saving || !setting.allowed && !setting.enabled}
-    onChange={event => void choose(event.target.checked)}/>{t("copilot.work.prepareMeetings")}</label>
-    {setting.enabled && <label className="ag-check"><input type="checkbox" checked={setting.lightweight} disabled={saving || !setting.allowed}
+  return <section className="ag-setting" aria-busy={saving}>
+    <h3><Video size={20} aria-hidden/>{t("copilot.work.meetingTitle")}</h3>
+    <label className="ag-check"><Checkbox checked={setting.enabled} disabled={saving || !setting.allowed && !setting.enabled}
+      onChange={event => void choose(event.target.checked)}/>{t("copilot.work.prepareMeetings")}</label>
+    {setting.enabled && <label className="ag-check"><Checkbox checked={setting.lightweight} disabled={saving || !setting.allowed}
       onChange={event => void choose(event.target.checked, true)}/>{t("copilot.work.lightPreparation")}</label>}
-    {!setting.allowed && <p className="ag-detail">{t("copilot.work.preparationDisabled")}</p>}
-    {problem && <p className="cp-error" role="alert">{problem}</p>}</div>;
+    {!setting.allowed && <p>{t("copilot.work.preparationDisabled")}</p>}
+    {problem && <p className="cp-error" role="alert">{problem}</p>}
+  </section>;
 }
 
 export default function AgentPage(props: AppPageProps) {
@@ -226,7 +241,7 @@ export default function AgentPage(props: AppPageProps) {
 
 function WorkPage({ app, files }: AppPageProps) {
   const t = useT();
-  const work = useWorkStatus();
+  const work = useWorkStatus({ ensureAgent: true });
   return <div className="cp-page ag-page">
     <ProductBar app={app}/>
     <main className="ag-main" aria-label={t("copilot.work.title")}>
@@ -262,6 +277,9 @@ export function TaskOverview({ work, files, includeSchedule }: { work: ReturnTyp
     return callCapability(pendingChangeCapabilities.confirm, { id: change.id, fromCard: true });
   });
   const compact = !includeSchedule;
+  const agentLabel = agent?.owner?.name
+    ? t("workspace.agentAvatar.ownerOf", { agent: agent.name, person: agent.owner.name })
+    : status?.agent.label ?? agent?.name ?? "";
   const heldByMonthlyBudget = status?.state === "idle" && status.failures.some(failure => failure.budgetPeriod === "month");
 
   return <>
@@ -272,9 +290,9 @@ export function TaskOverview({ work, files, includeSchedule }: { work: ReturnTyp
       </>}
       {status && <>
         <header className="ag-head">
-          {agent && <AgentFaceView face={agent.face} seed={agent.id} size={56} state={faceOf[status.state] ?? "idle"} label={agent.label} still={status.state === "stopped" || status.state === "suspended"}/>}
+          {agent && <AgentFaceView face={agent.face} seed={agent.id} size={56} state={faceOf[status.state] ?? "idle"} label={agentLabel} still={status.state === "stopped" || status.state === "suspended"}/>}
           <div className="ag-who">
-            <h1 className="ag-name">{compact ? status.agent.name : status.agent.label}</h1>
+            <h1 className="ag-name">{compact ? status.agent.name : agentLabel}</h1>
             <p className="ag-state" data-state={status.state}>
               <span className="ag-chip">{t(`copilot.work.state.${status.state}`)}</span>
               <span className="ag-reason">{t(heldByMonthlyBudget ? "copilot.work.reason.monthlyBudget" : `copilot.work.reason.${status.state}`, { name: status.agent.name })}</span>
@@ -293,79 +311,88 @@ export function TaskOverview({ work, files, includeSchedule }: { work: ReturnTyp
         </header>
         {problem && <p className="cp-error" role="alert">{problem}</p>}
 
-        {(!compact || waiting.length > 0) && <section className="ag-section" aria-labelledby="ag-proposals">
-          <h2 id="ag-proposals">{t("copilot.work.proposals")}{waiting.length > 0 && <span className="ag-count">{waiting.length}</span>}</h2>
-          {waiting.length
-            ? <ul className="ag-list">{waiting.map((request) => <Proposal key={request.id} request={request} actions={actions} disabled={changes.loaded === undefined}
-                onAccept={() => decide(request.id, "approve")}
-                onDecline={() => decide(request.id, "decline")}/>)}</ul>
-            : <p className="ag-empty">{t("copilot.work.noProposals")}</p>}
-        </section>}
+        <Card className="ag-overview">
+          {(!compact || waiting.length > 0) && <section className="ag-section" aria-labelledby="ag-proposals">
+            <h2 id="ag-proposals">{t("copilot.work.proposals")}{waiting.length > 0 && <span className="ag-count">{waiting.length}</span>}</h2>
+            {waiting.length
+              ? <ul className="ag-list">{waiting.map((request) => <Proposal key={request.id} request={request} actions={actions} disabled={changes.loaded === undefined}
+                  onAccept={() => decide(request.id, "approve")}
+                  onDecline={() => decide(request.id, "decline")}/>)}</ul>
+              : <p className="ag-empty">{t("copilot.work.noProposals")}</p>}
+          </section>}
 
-        <PendingChangesPanel changes={changes} listedRequests={listedRequests} compact={compact}
-          showClear={Boolean(asked && !waiting.length && !status.waiting && !status.current.length && !status.failures.length)}/>
+          <PendingChangesPanel changes={changes} listedRequests={listedRequests} compact={compact}
+            showClear={Boolean(asked && !waiting.length && !status.waiting && !status.current.length && !status.failures.length)}/>
 
-        {status.failures.length > 0 && <section className="ag-section" aria-labelledby="ag-failures">
-          <h2 id="ag-failures">{t("copilot.work.failures")}<span className="ag-count">{status.failures.length}</span></h2>
-          <ul className="ag-list">{status.failures.map((failure) => <Failure key={failure.id} failure={failure} name={status.agent.name}/>)}</ul>
-        </section>}
+          {status.failures.length > 0 && <section className="ag-section" aria-labelledby="ag-failures">
+            <h2 id="ag-failures">{t("copilot.work.failures")}<span className="ag-count">{status.failures.length}</span></h2>
+            <ul className="ag-list">{status.failures.map((failure) => <Failure key={failure.id} failure={failure} name={status.agent.name}/>)}</ul>
+          </section>}
 
-        {(!compact || status.current.length > 0) && <section className="ag-section" aria-labelledby="ag-now">
-          <h2 id="ag-now">{t("copilot.work.now")}{status.current.length > 0 && <span className="ag-count">{status.current.length}</span>}</h2>
-          {status.current.length
-            ? <ul className="ag-list">{status.current.map((work) => <li key={work.run} className="ag-row"><ProgressActivity size={18} className="cp-spin"/><span className="ag-text"><UserText>{work.prompt}</UserText></span><span className="ag-time">{time(work.startedAt)}</span></li>)}</ul>
-            : <p className="ag-empty">{t("copilot.work.nothingNow")}</p>}
-        </section>}
+          {(!compact || status.current.length > 0) && <section className="ag-section" aria-labelledby="ag-now">
+            <h2 id="ag-now">{t("copilot.work.now")}{status.current.length > 0 && <span className="ag-count">{status.current.length}</span>}</h2>
+            {status.current.length
+              ? <ul className="ag-list">{status.current.map((work) => <li key={work.run} className="ag-row"><ProgressActivity size={18} className="cp-spin"/><span className="ag-text"><UserText>{work.prompt}</UserText></span><span className="ag-time">{time(work.startedAt)}</span></li>)}</ul>
+              : <p className="ag-empty">{t("copilot.work.nothingNow")}</p>}
+          </section>}
 
-        {(!compact || status.outputs.length > 0) && <section className="ag-section" aria-labelledby="ag-outputs">
-          <h2 id="ag-outputs">{t("copilot.work.outputs")}{status.outputs.length > 0 && <span className="ag-count">{status.outputs.length}</span>}</h2>
-          {status.outputs.length
-            ? <ul className="ag-list">{status.outputs.map((entry) => {
-              const file = entry.resource?.type === FILE_RESOURCE ? files.find(item => item.id === entry.resource?.id) : undefined;
-              const action = capabilityLabel(t, entry.capability, { description: entry.title, input: file });
-              const href = hrefOf(entry.resource);
-              return <li key={entry.id} className="ag-row">
-                <span className="ag-text">
-                  <UserText>{file ? file.name : action}</UserText>
-                  <span className="ag-detail">{file && action} {time(entry.at)}</span>
-                </span>
-                {href && <a className="ag-link" href={href}><ExternalLink size={16}/>{t("copilot.work.open")}</a>}
-              </li>;
-            })}</ul>
-            : <p className="ag-empty">{t("copilot.work.noOutputs")}</p>}
-        </section>}
+          {(!compact || status.outputs.length > 0) && <section className="ag-section" aria-labelledby="ag-outputs">
+            <h2 id="ag-outputs">{t("copilot.work.outputs")}{status.outputs.length > 0 && <span className="ag-count">{status.outputs.length}</span>}</h2>
+            {status.outputs.length
+              ? <ul className="ag-list">{status.outputs.map((entry) => {
+                const file = entry.resource?.type === FILE_RESOURCE ? files.find(item => item.id === entry.resource?.id) : undefined;
+                const action = capabilityLabel(t, entry.capability, { description: entry.title, input: file });
+                const href = hrefOf(entry.resource);
+                return <li key={entry.id} className="ag-row">
+                  <span className="ag-text">
+                    <UserText>{file ? file.name : action}</UserText>
+                    <span className="ag-detail">{file && action} {time(entry.at)}</span>
+                  </span>
+                  {href && <a className="ag-link" href={href}><ExternalLink size={16}/>{t("copilot.work.open")}</a>}
+                </li>;
+              })}</ul>
+              : <p className="ag-empty">{t("copilot.work.noOutputs")}</p>}
+          </section>}
 
-        <section className="ag-section" aria-labelledby="ag-activity">
-          <h2 id="ag-activity">{t("copilot.work.activity")}</h2>
-          <p className="ag-empty">{t("copilot.work.activityLead", { agent: status.agent.name })}</p>
-          <a className="ag-link" href={`#/agents/activity/${encodeURIComponent(status.agent.id)}`}><ExternalLink size={16}/>{t("copilot.work.activityOpen")}</a>
-        </section>
+          <section className="ag-section ag-setting-row" aria-labelledby="ag-activity">
+            <div>
+              <h2 id="ag-activity"><History size={20} aria-hidden/>{t("copilot.work.activity")}</h2>
+              <p className="ag-empty">{t("copilot.work.activityLead", { agent: status.agent.name })}</p>
+            </div>
+            <Button icon={ExternalLink} href={`#/agents/activity/${encodeURIComponent(status.agent.id)}`}>{t("copilot.work.activityOpen")}</Button>
+          </section>
+        </Card>
 
         {includeSchedule && <ScheduledActions/>}
 
         <details className="ag-preferences" open={includeSchedule}>
-          <summary>{t("copilot.work.preferences")}</summary>
-          <section className="ag-section" aria-labelledby="ag-budget">
-            <h2 id="ag-budget">{t("copilot.work.budget")}</h2>
-            <p className="ag-text">{t("copilot.work.budgetUsed", { used: status.budget.used, limit: status.budget.limit })}</p>
-            <div className="ag-meter" role="meter" aria-label={t("copilot.work.budget")} aria-valuemin={0} aria-valuemax={status.budget.limit} aria-valuenow={status.budget.used}>
-              <span style={{ width: `${status.budget.limit ? Math.min(100, Math.round(status.budget.used / status.budget.limit * 100)) : 100}%` }}/>
-            </div>
-          </section>
-
-          <section className="ag-section" aria-labelledby="ag-settings">
-            <h2 id="ag-settings">{t("copilot.work.settingsTitle")}</h2>
-            <p className="ag-text">{t(status.proactive.on ? "copilot.work.proactiveOn" : "copilot.work.proactiveOff")}</p>
-            <p className="ag-text">{t(status.hours.source === "calendar" ? "copilot.work.hoursCalendar" : "copilot.work.hoursDefault", {
-              hours: status.hours.hours.map((segment) => `${segment.start}–${segment.end}`).join(", "), zone: status.hours.timeZone,
-            })}</p>
-            {status.wakeSchedule && <p className="ag-text">{t("copilot.work.checkInterval", { interval: repeatIntervalLabel(status.wakeSchedule, locale) })}</p>}
+          <summary>{t("copilot.work.preferences")}<ChevronDown size={20} aria-hidden/></summary>
+          <Card className="ag-options">
+            <section className="ag-setting" aria-labelledby="ag-budget">
+              <div className="ag-setting-row">
+                <h2 id="ag-budget"><ChartColumn size={20} aria-hidden/>{t("copilot.work.budget")}</h2>
+                <p>{t("copilot.work.budgetUsed", { used: status.budget.used, limit: status.budget.limit })}</p>
+              </div>
+              <div className="ag-meter" role="meter" aria-label={t("copilot.work.budget")} aria-valuemin={0} aria-valuemax={status.budget.limit} aria-valuenow={status.budget.used}>
+                <span style={{ width: `${status.budget.limit ? Math.min(100, Math.round(status.budget.used / status.budget.limit * 100)) : 100}%` }}/>
+              </div>
+            </section>
+            <section className="ag-setting" aria-labelledby="ag-settings">
+              <div className="ag-setting-row">
+                <h2 id="ag-settings"><SlidersHorizontal size={20} aria-hidden/>{t("copilot.work.settingsTitle")}</h2>
+                <Button href="#/copilot/agent" icon={Settings}>{t("copilot.work.settings")}</Button>
+              </div>
+              <p>{t(status.proactive.on ? "copilot.work.proactiveOn" : "copilot.work.proactiveOff")}</p>
+              <p>{t(status.hours.source === "calendar" ? "copilot.work.hoursCalendar" : "copilot.work.hoursDefault", {
+                hours: status.hours.hours.map((segment) => `${segment.start}–${segment.end}`).join(", "), zone: status.hours.timeZone,
+              })}</p>
+              {status.wakeSchedule && <p>{t("copilot.work.checkInterval", { interval: repeatIntervalLabel(status.wakeSchedule, locale) })}</p>}
+            </section>
             <PersonalWakeCadence onSaved={() => { void load(); }}/>
             <MeetingPreparation/>
             <DailyReport/>
             <ApprovalRule/>
-            <a className="ag-link" href="#/copilot/agent">{t("copilot.work.settings")}</a>
-          </section>
+          </Card>
         </details>
       </>}
   </>;

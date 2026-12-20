@@ -118,16 +118,23 @@ test("BP29: Workspace connectors (generic CRM, uploaded code folder, GitHub) and
       await expect(composer.getByRole("menuitemcheckbox", { name })).toBeVisible();
     }
     const acme = composer.getByRole("menuitemcheckbox", { name: /Acme CRM/ });
-    const row = await acme.boundingBox();
+    const menu = composer.getByRole("menu");
+    const gap = async () => {
+      const bounds = (await menu.boundingBox())!;
+      return (await composer.boundingBox())!.y - bounds.y - bounds.height;
+    };
+    const before = (await acme.boundingBox())!;
+    expect(await gap()).toBe(8);
     await acme.click();
     await expect(acme).toBeChecked();
-    expect(await acme.boundingBox()).toEqual(row);
+    expect((await acme.boundingBox())!.y).toBeLessThan(before.y);
+    expect(await gap()).toBe(8);
     const billing = composer.getByRole("menuitemcheckbox", { name: /Billing Folder/ });
     await billing.click();
     await expect(billing).toBeChecked();
     await expect(composer.getByRole("menuitemcheckbox", { checked: true })).toHaveCount(2);
     await expect(composer.locator(".cp-selected-source")).toHaveCount(2);
-    expect(await acme.boundingBox()).toEqual(row);
+    expect(await gap()).toBe(8);
     await billing.click();
     await composer.getByRole("textbox").click();
     await expect(composer.getByRole("button", { name: /Remove Acme CRM/ })).toBeVisible();

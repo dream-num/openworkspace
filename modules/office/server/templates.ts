@@ -354,7 +354,7 @@ export function orgTemplateCapabilities(options: LibraryServices & {
             categories: { type: "array", items: {
               type: "object", required: ["id", "name", "scope", "starterIds"], properties: {
                 id: { type: "string" }, name: { type: "string" }, scope: { enum: [...TEMPLATE_SCOPES] },
-                departmentName: { type: "string" }, starterIds: { type: "array", items: { type: "string" } },
+                defaultCategory: { type: "string" }, departmentName: { type: "string" }, position: { type: "integer" }, starterIds: { type: "array", items: { type: "string" } },
               },
             } },
           },
@@ -478,6 +478,7 @@ export function orgTemplateCapabilities(options: LibraryServices & {
       }, context: ExecutionContext) => {
         const access = await libraryAccess(options, context, true);
         const type = access.writable(input.typeId);
+        if (type?.defaultCategory) throw new WorkspaceError("invalid_input", "Choose a custom category for an uploaded template.");
         if (type?.archived) throw new WorkspaceError("invalid_input", "Restore the type before publishing a template.");
         const title = checkedText(input.title, "title", MAX_TITLE, true);
         const description = checkedText(input.description, "description", MAX_DESCRIPTION, false);

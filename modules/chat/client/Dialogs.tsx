@@ -3,14 +3,15 @@ import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { rememberPick } from "@open-workspace/client-core/people/directory";
 import { composing } from "@open-workspace/client-core/text";
-import { PeopleList, usePeopleSearch, type PickerEntry } from "@open-workspace/client-core/people/PeoplePicker";
-import { PersonName } from "@open-workspace/client-core/people/PersonCard";
+import { PeopleList, PeoplePopup, usePeopleSearch, type PickerEntry } from "@open-workspace/client-core/people/PeoplePicker";
+import { inspectPerson, PersonName } from "@open-workspace/client-core/people/PersonCard";
 import { RecipientPicker } from "@open-workspace/client-core/people/RecipientPicker";
 import type { Recipient } from "@open-workspace/core/recipient";
 import { FileAccessDialog } from "@open-workspace/client-core/files/FileAccessDialog";
 import { errorText, Modal } from "@open-workspace/client-core/shell";
 import type { FileAccessCheck } from "@open-workspace/core/file-sending";
 import { Button } from "@open-workspace/client-core/ui/Button";
+import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { X } from "@open-workspace/client-core/ui/icons";
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import { chatApi, openRecipient, type FileCheck, type Member } from "./api";
@@ -53,10 +54,13 @@ export function PeopleField({ chosen, onChange, exclude = [], label, allowExtern
 }) {
   const t = useT();
   const listId = useId();
+  const anchor = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
+  const [open, setOpen] = useState(false);
+  const visible = open && Boolean(query.trim());
   const [active, setActive] = useState(0);
   const [externalNotice, setExternalNotice] = useState("");
-  const { results, loading, failed, more } = usePeopleSearch(query.trim() || undefined, {
+  const { results, loading, failed, more } = usePeopleSearch(visible ? query.trim() : undefined, {
     kinds: ["person", "group"], sources: allowExternal ? ["directory", "contact", "other", "external", "group"] : ["directory", "group"],
     exclude: [...exclude, ...chosen.map(entry => entry.id)],
   });
@@ -67,6 +71,7 @@ export function PeopleField({ chosen, onChange, exclude = [], label, allowExtern
 
   const pick = (entry: PickerEntry) => {
     if (expanding) return;
+    setOpen(false);
     if (entry.kind === "group") {
       setExpanding(true);
       void callCapability<{ members: { userId: string; name: string }[] }>("organization.group.members.expanded", { id: entry.id })
@@ -98,35 +103,46 @@ export function PeopleField({ chosen, onChange, exclude = [], label, allowExtern
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (composing(event)) return;
+    if (event.key === "Backspace" && !query && chosen.length) {
+      onChange(chosen.slice(0, -1));
+      return;
+    }
+    if (!visible) {
+      if (event.key === "ArrowDown") setOpen(true);
+      return;
+    }
+    if (inspectPerson(event)) return;
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       if (!found.length) return;
       event.preventDefault();
       setActive((current) => (current + (event.key === "ArrowDown" ? 1 : found.length - 1)) % found.length);
-    } else if (event.key === "Enter" && found[active] && !event.nativeEvent.isComposing) {
+    } else if (event.key === "Enter") {
       event.preventDefault();
-      pick(found[active]);
-    } else if (event.key === "Backspace" && !query && chosen.length) {
-      onChange(chosen.slice(0, -1));
+      if (found[active]) pick(found[active]);
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      setOpen(false);
     }
   };
 
-  return <div className="ch-people">
-    <div className="ch-people-chosen">
+  return <div className="pp-field ch-people" onBlur={event => {
+    if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+  }}>
+    <div ref={anchor} className="ch-people-chosen">
       {chosen.map((person) => <span key={person.id} className="ch-chip person"><Avatar embedded={false} person={person} size={20}/>{person.name}{person.external && <External/>}
         <button type="button" aria-label={t("chat.removePerson", { name: person.name })} onClick={() => onChange(chosen.filter((entry) => entry.id !== person.id))}><X size={14}/></button></span>)}
-      <input disabled={expanding} aria-label={label} placeholder={label} value={query} onChange={(event) => { setQuery(event.target.value); setExternalNotice(""); }} onKeyDown={onKeyDown} autoFocus/>
+      <input disabled={expanding} role="combobox" aria-label={label} placeholder={label} value={query} autoComplete="off" autoFocus
+        aria-expanded={visible} aria-controls={visible ? listId : undefined} aria-autocomplete="list"
+        aria-activedescendant={visible && found[active] ? `${listId}-${active}` : undefined}
+        onFocus={() => setOpen(true)} onClick={() => setOpen(true)} onKeyDown={onKeyDown}
+        onChange={event => { setQuery(event.target.value); setExternalNotice(""); setOpen(true); }}/>
     </div>
     {externalNotice && <p className="ch-warning" role="status">{externalNotice}</p>}
-    {query.trim() && <PeopleList
-      id={listId}
-      label={t("chat.people")}
-      results={found}
-      active={active}
-      loading={loading} failed={failed} more={more}
-      showSourceBadge={allowExternal}
-      onPick={pick}
-      onActive={setActive}
-    />}
+    {visible && <PeoplePopup anchor={anchor}>
+      <PeopleList id={listId} label={t("chat.people")} results={found} active={active} loading={loading} failed={failed} more={more}
+        showSourceBadge={allowExternal} onPick={pick} onActive={setActive}/>
+    </PeoplePopup>}
   </div>;
 }
 
@@ -195,7 +211,7 @@ export function FindChatDialog({ onClose, onFound }: { onClose: () => void; onFo
   return <Dialog title={t("chat.find.title")} onClose={cancel} className="ch-find">
     <RecipientPicker label={t("chat.find.label")} placeholder={t("chat.find.label")} kinds={["me", "member", "conversation"]} onPick={(recipient) => void go(recipient)} autoFocus/>
     {error && <p className="ch-error" role="alert">{error}</p>}
-    <div className="dialog-actions"><button type="button" className="text-button" onClick={cancel}>{t("chat.cancel")}</button></div>
+    <IconButton className="ch-find-close" icon={X} label={t("chat.cancel")} onClick={cancel}/>
   </Dialog>;
 }
 

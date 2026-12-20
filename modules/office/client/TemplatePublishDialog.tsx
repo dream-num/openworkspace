@@ -32,7 +32,7 @@ export function TemplatePublishDialog({ library, initialType, editing, onSaved, 
   const locale = useLocale();
   const destinations = useDestinations(library);
   const types = library.types.filter((type): type is LibraryType & { kind: OrgTemplateKind } =>
-    type.kind !== "form" && (!type.archived || type.id === editing?.typeId));
+    type.kind !== "form" && (type.id === editing?.typeId || !type.defaultCategory && !type.archived));
   const selected = types.find(type => type.id === initialType) ?? (!library.organization ? types[0] : undefined);
   const [typeId, setTypeId] = useState(editing ? editing.typeId ?? "" : selected?.id ?? "");
   const [kind, setKind] = useState<OrgTemplateKind>(editing?.kind ?? selected?.kind ?? "doc");

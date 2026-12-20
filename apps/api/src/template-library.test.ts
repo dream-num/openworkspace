@@ -129,6 +129,40 @@ test("a delegated template administrator cannot reach sibling templates or widen
   assert.match(JSON.stringify(await ok("office.doc.read", { id: made.body.id }, reader)), /Engineering only/);
 });
 
+test("edited defaults follow explicit moves and retain their identity through retirement and renaming", async t => {
+  const { capability, person } = await accountsServer(t, options);
+  const owner = await person("owner", "owner");
+  const reader = await person("reader", "member");
+  const kind = "sheet";
+  const create = "office.template.type.create";
+  const update = "office.template.type.update";
+  const finance = ["cashflow", "year", "profit", "aging", "event", "reconcile", "wallet"];
+  const input = { kind, scope: "organization", name: "Treasury", defaultCategory: "finance", position: 1 };
+  const gallery = async () => (await capability("office.template.builtin.gallery", { kind }, reader)).body;
+  assert.equal((await capability(create, input, reader)).status, 403);
+  const { status, body: base } = await capability(create, input, owner);
+  assert.equal(status, 200);
+  assert.equal(base.defaultCategory, "finance");
+  assert.equal((await capability(create, { ...input, defaultCategory: "unknown" }, owner)).status, 400);
+  assert.equal((await capability(create, { ...input, defaultCategory: "constructor" }, owner)).status, 400);
+  assert.equal((await capability("office.template.org.publish", { title: "Upload", typeId: base.id, rows: [["Value"]] }, owner)).status, 400);
+  assert.deepEqual((await gallery()).categories[0].starterIds, finance);
+  assert.equal((await capability(create, { ...input, name: "Duplicate" }, owner)).status, 409);
+  const { body: custom } = await capability(create, { kind, scope: input.scope, name: "Cash", starterIds: ["cashflow"] }, owner);
+  const groups = (await gallery()).categories;
+  assert.deepEqual(groups[0].starterIds, finance.slice(1));
+  assert.deepEqual(groups[1].starterIds, ["cashflow"]);
+  assert.equal((await capability(update, { id: base.id, expectedVersion: 1, archived: true }, owner)).status, 200);
+  assert.deepEqual((await gallery()).hidden, finance.slice(1));
+  assert.equal((await capability(update, { id: custom.id, expectedVersion: 1, starterIds: [] }, owner)).status, 200);
+  assert.deepEqual((await gallery()).hidden, finance);
+  assert.equal((await capability(update, { id: base.id, expectedVersion: 2, archived: false, name: "Forecast" }, owner)).status, 200);
+  const restored = await gallery();
+  assert.equal(restored.categories[0].name, "Forecast");
+  assert.deepEqual(restored.categories[0].starterIds, finance);
+  assert.deepEqual(restored.hidden, []);
+});
+
 test("Forms starter categories follow the library without enabling Office snapshot publication", async t => {
   const { capability, person } = await accountsServer(t, { ...options, WORKSPACE_MODULES: options.WORKSPACE_MODULES + ",forms" });
   const owner = await person("owner", "owner");

@@ -4,6 +4,7 @@ import { WorkspaceError } from "@open-workspace/core/errors";
 import { isUnrestrictedOrgAdmin, originalWorkspaceRole, type AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import type { Identity } from "@open-workspace/server-core/identity";
 import type { Memberships } from "@open-workspace/server-core/memberships";
+import { defaultStarters } from "./starter-groups.ts";
 import type { LibraryTypeRecord, OfficeRepository, OrgTemplateEntry, OrgTemplateRecord } from "./locale/repository.ts";
 
 export interface LibraryServices {
@@ -132,19 +133,29 @@ export async function libraryAccess(services: LibraryServices, context: Executio
   function gallery(kind: StarterKind, removed: Set<string>): StarterGallery {
     const categories: StarterGallery["categories"] = [];
     const priority = { department: 0, organization: 1, deployment: 2 };
-    const eligible = stored.filter(type => member && type.kind === kind && type.starterIds?.length && receives(type))
+    const eligible = stored.filter(type => member && type.kind === kind && (type.starterIds?.length || type.defaultCategory) && receives(type))
       .sort((a, b) => priority[a.scope] - priority[b.scope] || a.position - b.position || a.id.localeCompare(b.id));
-    const assigned = new Set<string>();
+    // Explicit moves outrank the original group within each audience, even if that group was renamed or retired.
+    const assigned = new Map<string, LibraryType>();
+    for (const scope of ["department", "organization", "deployment"] as const) {
+      const scoped = eligible.filter(type => type.scope === scope);
+      for (const type of scoped) {
+        for (const id of type.starterIds ?? []) if (!assigned.has(id)) assigned.set(id, type);
+      }
+      for (const type of scoped) {
+        for (const id of defaultStarters(kind, type.defaultCategory)) if (!assigned.has(id)) assigned.set(id, type);
+      }
+    }
     for (const type of eligible) {
-      const starterIds: string[] = [];
-      for (const id of type.starterIds ?? []) {
-        if (removed.has(id) || assigned.has(id)) continue;
-        assigned.add(id);
-        if (type.archived) removed.add(id);
-        else starterIds.push(id);
+      const candidates = [...defaultStarters(kind, type.defaultCategory), ...(type.starterIds ?? [])];
+      const starterIds = candidates.filter(id => !removed.has(id) && assigned.get(id) === type);
+      if (type.archived) {
+        for (const id of starterIds) removed.add(id);
+        continue;
       }
       if (starterIds.length) categories.push({
-        id: type.id, name: type.name, scope: type.scope, starterIds,
+        id: type.id, name: type.name, scope: type.scope, position: type.position, starterIds,
+        ...(type.defaultCategory ? { defaultCategory: type.defaultCategory } : {}),
         ...(type.departmentId ? { departmentName: names.get(type.departmentId) } : {}),
       });
     }

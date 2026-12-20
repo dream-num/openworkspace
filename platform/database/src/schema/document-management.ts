@@ -116,6 +116,12 @@ export const starterCategoriesMigration: Migration = {
   id: 875, name: "assign built-in templates to scoped library categories", sqlite: starterCategories, postgres: starterCategories,
 };
 
+const starterDefaults = "ALTER TABLE office_template_types ADD COLUMN default_category TEXT;";
+
+export const starterDefaultsMigration: Migration = {
+  id: 876, name: "remember edited default template groups", sqlite: starterDefaults, postgres: starterDefaults,
+};
+
 export interface HiddenStarterRow extends Omit<HiddenStarter, "departmentId"> {
   department_id: string;
 }
@@ -214,6 +220,7 @@ export interface LibraryTypeRow {
   id: string;
   kind: LibraryTypeRecord["kind"];
   starter_ids: string;
+  default_category: string | null;
   name: string;
   scope: LibraryTypeRecord["scope"];
   department_id: string | null;
@@ -224,6 +231,7 @@ export interface LibraryTypeRow {
 
 export const templateTypeValues = (type: LibraryTypeRecord) => [
   type.id, type.workspace, type.kind, type.name, type.scope, type.departmentId ?? null, type.position, Number(type.archived), type.version, JSON.stringify(type.starterIds ?? []),
+  type.defaultCategory ?? null,
 ];
 
 export const templateTypeFromRow = (row: LibraryTypeRow): LibraryTypeRecord => ({
@@ -231,6 +239,7 @@ export const templateTypeFromRow = (row: LibraryTypeRow): LibraryTypeRecord => (
   ...(row.department_id ? { departmentId: row.department_id } : {}),
   position: row.position, archived: Boolean(row.archived), version: row.version,
   ...(row.starter_ids !== "[]" ? { starterIds: JSON.parse(row.starter_ids) } : {}),
+  ...(row.default_category ? { defaultCategory: row.default_category } : {}),
 });
 
 export const deploymentTemplates = "type_id IN (SELECT id FROM office_template_types WHERE scope = 'deployment')";

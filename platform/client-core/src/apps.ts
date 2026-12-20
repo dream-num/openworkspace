@@ -531,6 +531,11 @@ export function appIdentityName(app: AppManifest, identity: AppIdentity) {
   return app.namedLabel ? translate(app.namedLabel, undefined, { name: identity.name }) : identity.name;
 }
 
+/** Ordering or retiring a catalog group keeps its translated name until an administrator renames it. */
+export function templateCategoryName(group: { name: string; defaultCategory?: string }, locale?: Locale) {
+  return group.defaultCategory === group.name ? translate(`workspace.templates.category.${group.name}`, locale) : group.name;
+}
+
 /** A template's name or subtitle in `locale`. */
 export function templateText(kind: Kind, template: KindTemplate, field: "name" | "subtitle", locale?: Locale) {
   if (field === "subtitle" && !template.subtitle && template.category) {
