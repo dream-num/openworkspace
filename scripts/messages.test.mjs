@@ -22,6 +22,8 @@ test("UI checks cover translated loading placeholders and literal accessible tex
   for (const source of [
     "<input placeholder='Search files'/>",
     '<button onClick={() => open()} aria-description="Open editor"/>',
+    '<Button icon={<Check/>} aria-label="Open"/>',
+    '<button disabled={count > 0} title="Open"/>',
     '<button aria-label={"Open"}/>',
     '<button data-tooltip="Create"/>',
     '<div role="status">{t("demo.wait")}</div>',
