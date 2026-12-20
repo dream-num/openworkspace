@@ -1,3 +1,5 @@
+import { LeaveCover } from "./CoverFields";
+import type { ApprovalCover } from "@open-workspace/core/approvals";
 import type { ApprovalFormProps } from "@open-workspace/client-core/apps";
 import { displayMoney } from "@open-workspace/client-core/localization";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
@@ -73,6 +75,7 @@ export function RequestModal(props: RequestModalProps | ApprovalFormProps) {
   const [submitted, setSubmitted] = useState(false);
   const [title, setTitle] = useState(initialTitle);
   const [formValues, setFormValues] = useState<Record<string, unknown>>(() => host ? {} : initialValuesFor(template));
+  const [cover, setCover] = useState<ApprovalCover>();
   const [files, setFiles] = useState<ApprovalAttachment[]>([]);
   const [relatedRequestIds, setRelatedRequestIds] = useState<string[]>([]);
   const [copyTo, setCopyTo] = useState<{ id: string; name: string }[]>([]);
@@ -84,6 +87,7 @@ export function RequestModal(props: RequestModalProps | ApprovalFormProps) {
 
   useEffect(() => {
     setPreview(null);
+    setCover(undefined);
     setSubmitted(false);
     setFormValues(host ? {} : initialValuesFor(template));
     setTitle(initialTitle);
@@ -134,7 +138,7 @@ export function RequestModal(props: RequestModalProps | ApprovalFormProps) {
         const field = fields.current?.querySelector<HTMLElement>("[data-invalid]");
         const issue = field ?? fields.current?.querySelector<HTMLElement>('[role="alert"]');
         issue?.scrollIntoView({ block: "center" });
-        field?.querySelector<HTMLElement>("input, textarea, select")?.focus({ preventScroll: true });
+        field?.querySelector<HTMLElement>("input, textarea, select, [contenteditable]")?.focus({ preventScroll: true });
       });
       return;
     }
@@ -150,6 +154,7 @@ export function RequestModal(props: RequestModalProps | ApprovalFormProps) {
       if ("onSubmit" in props) await props.onSubmit(input);
       else props.onCreated(await approvalsApi.createRequest({
         ...input,
+        leaveCover: cover,
         attachments: files.map(({ fileId }) => ({ fileId })),
         relatedRequestIds,
       }));
@@ -203,6 +208,7 @@ export function RequestModal(props: RequestModalProps | ApprovalFormProps) {
 
             {schema && host?.supplement?.({ schema, values: formValues, onChange: setFormValues, disabled: busy })}
 
+            {!host && schema?.leaveDates && <LeaveCover value={cover} onChange={setCover} templates={published} busy={busy}/>}
             {!host && template && <ApprovalMaterials files={files} requestIds={relatedRequestIds} disabled={busy}
               onChange={(attachments, ids) => { setFiles(attachments); setRelatedRequestIds(ids); }}/>}
 
@@ -309,7 +315,7 @@ export function RequestModal(props: RequestModalProps | ApprovalFormProps) {
                                 ? ` · ${displayMoney(person.approvalLimit.amount, person.approvalLimit.currency)}`
                                 : ""}
                               {person.delegatedFromName ? (
-                                <>{" · "}<OnBehalfOf userId={person.delegatedFromUserId} name={person.delegatedFromName} template={onBehalfTemplate} /></>
+                                <span className="ap-proxy"><OnBehalfOf userId={person.delegatedFromUserId} name={person.delegatedFromName} template={onBehalfTemplate} /></span>
                               ) : null}
                             </span>
                           ))}
@@ -365,7 +371,7 @@ export function RequestModal(props: RequestModalProps | ApprovalFormProps) {
           <button
             type="button"
             className="ap-primary"
-            disabled={busy || !templateId || previewLoading || !preview || routingErrors.length > 0}
+            disabled={busy || !!cover && (!cover.delegateUserId || cover.templateIds?.length === 0) || !templateId || previewLoading || !preview || routingErrors.length > 0}
             data-testid={host?.testIds?.submit}
             onClick={submit}
           >

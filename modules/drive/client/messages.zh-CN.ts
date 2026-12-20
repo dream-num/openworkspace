@@ -1,6 +1,8 @@
 // Drive's messages in Simplified Chinese.
 // Written by the catalog generator of G3.1; kept by hand from now on.
 export default {
+  "drive.approvals.onBehalf": "代签，原审批人",
+  "drive.approvals.stageCount": "已通过 {done}/{total} 个节点",
   "drive.review.nextColumns": "下一页列",
   "drive.review.previousColumns": "上一页列",
   "drive.review.nextRows": "下一页行",

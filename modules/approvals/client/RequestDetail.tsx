@@ -1,3 +1,6 @@
+import { StageProgress } from "./StageProgress";
+import { LeaveCover } from "./CoverFields";
+import type { ApprovalCover } from "@open-workspace/core/approvals";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
@@ -49,6 +52,7 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
     if (error || notice) feedback.current?.scrollIntoView({ block: "nearest" });
   }, [error, notice]);
   const chain = useRef<HTMLElement>(null);
+  const [showChain, setShowChain] = useState(false);
   const [moreActions, setMoreActions] = useState(false);
   const [confirm, setConfirm] = useState<"approved" | "declined">();
   const [decided, setDecided] = useState(false);
@@ -66,6 +70,7 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
   const [addApproverPos, setAddApproverPos] = useState<"current_step" | "after_current">("after_current");
   const [addApproverLabel, setAddApproverLabel] = useState("");
   const [commentText, setCommentText] = useState("");
+  const [cover, setCover] = useState<ApprovalCover>();
   const [summary, setSummary] = useState<ApprovalSummaryResult | null>(null);
 
   async function load() {
@@ -74,6 +79,7 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
     try {
       const next = await approvalsApi.getRequest(id);
       setDetail(next);
+      setCover(next.leaveCover);
       setResubmitTitle(next.title);
       setResubmitValues(next.formValues);
       setFiles(next.attachments);
@@ -91,8 +97,49 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
     setReturnOpen(false);
     setResubmitOpen(false);
     setAddApproverOpen(false);
+    setShowChain(false);
     void load();
   }, [id]);
+
+  // Never replace a decision the reviewer is composing. Refresh observers on
+  // foregrounding and while they follow an open request.
+  useEffect(() => {
+    if (!detail || detail.status !== "pending" || detail.canDecide || busy || resubmitOpen) return;
+    let stopped = false;
+    let fetching = false;
+    async function update() {
+      if (fetching || document.hidden) return;
+      fetching = true;
+      try {
+        const next = await approvalsApi.getRequest(id);
+        if (stopped) return;
+        if (next.status !== detail?.status || next.updatedAt !== detail?.updatedAt ||
+            next.canDecide !== detail?.canDecide || JSON.stringify(next.steps) !== JSON.stringify(detail?.steps)) {
+          setDetail(next);
+          if (next.canResubmit) {
+            setResubmitValues(next.formValues);
+            setResubmitTitle(next.title);
+            setCover(next.leaveCover);
+          }
+          onChanged();
+        }
+      } catch (cause) {
+        if (!stopped && cause instanceof CapabilityRefusal && (cause.code === "not_found" || cause.code === "forbidden")) {
+          setDetail(null);
+          setError(errorText(cause));
+        }
+      } finally {
+        fetching = false;
+      }
+    }
+    const timer = window.setInterval(update, 15000);
+    window.addEventListener("focus", update);
+    return () => {
+      stopped = true;
+      window.clearInterval(timer);
+      window.removeEventListener("focus", update);
+    };
+  }, [id, detail, busy, resubmitOpen]);
 
   const activeStep = detail?.steps.find(step => step.status === "active");
 
@@ -168,6 +215,7 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
         id: detail.id,
         title: resubmitTitle.trim() || detail.title,
         formValues: resubmitValues,
+        leaveCover: cover,
         attachments: files.map(file => file.versionNumber ? file : { fileId: file.fileId }),
         relatedRequestIds,
         ...(resubmitNote.trim() ? { note: resubmitNote.trim() } : {}),
@@ -292,6 +340,9 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
   }
 
   const amount = requestAmount(detail);
+  const lastReturned = detail.steps.reduce((order, s) => s.status === "returned" ? s.stepOrder : order, -1);
+  const currentStages = detail.steps.filter(s => s.stepOrder > lastReturned && s.status !== "skipped");
+  const stageNumber = currentStages.findIndex(s => s.status === "active") + 1;
   const [requesterBefore, requesterAfter = ""] = t("approvals.detail.requester", { name: "\u0000" }).split("\u0000");
   const onBehalfTemplate = t("approvals.onBehalfOf", { name: "\u0000" });
 
@@ -324,12 +375,14 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
         </span>
         {detail.templateName && <span>{t("approvals.detail.template", { name: detail.templateName })}</span>}
         <span>{formatTime(detail.createdAt, locale)}</span>
-        <button type="button" className="ap-jump-chain" onClick={() => {
-          chain.current?.focus({ preventScroll: true });
-          chain.current?.scrollIntoView({ block: "start" });
-        }}>
-          {t("approvals.detail.chainHeading")}
-        </button>
+      </div>
+      <div className="ap-mobile-tabs">
+        <button type="button" aria-pressed={!showChain} onClick={() => setShowChain(false)}>{t("approvals.detail.formHeading")}</button>
+        <button type="button" aria-pressed={showChain} onClick={() => {
+          setMoreActions(false);
+          setShowChain(true);
+          requestAnimationFrame(() => chain.current?.focus({ preventScroll: true }));
+        }}>{t("approvals.detail.chainHeading")}</button>
       </div>
 
       {error && (
@@ -349,7 +402,7 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
         <p>{t("approvals.detail.requester", { name: detail.requesterName })} · {formatTime(detail.createdAt, locale)}</p>
         {decisionComment && <p>{decisionComment}</p>}
       </ConfirmAction>}
-      <div className="ap-detail-grid">
+      <div className="ap-detail-grid" data-chain={showChain}>
         <div className="ap-form" style={{ gap: 16 }}>
           {/* Secretary Summary Panel */}
           {summary && (
@@ -408,6 +461,7 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
                 <input type="text" value={resubmitTitle} onChange={(e) => setResubmitTitle(e.target.value)} disabled={busy} />
               </label>
               <FormFieldsInput templateSlug={detail.templateSlug} schema={detail.formSchema} values={resubmitValues} onChange={setResubmitValues} disabled={busy} />
+              {detail.formSchema.leaveDates && <LeaveCover value={cover} onChange={setCover} busy={busy}/>}
               <ApprovalMaterials files={files} requestIds={relatedRequestIds} disabled={busy} excludeRequestId={detail.id}
                 onChange={(attachments, ids) => { setFiles(attachments); setRelatedRequestIds(ids); }}/>
               <label className="ap-field">
@@ -434,6 +488,8 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
           {/* Submitted Form Values */}
           <section className="ap-section-box">
             <h3>{t("approvals.detail.formHeading")}</h3>
+            {detail.leaveCover && <div className="ap-row"><span>{t("approvals.cover.title")}</span>
+              <PersonChip id={detail.leaveCover.delegateUserId} size={22}/></div>}
             <RequestFields detail={detail}/>
             <ApprovalMaterials files={detail.attachments} requestIds={detail.relatedRequestIds ?? []}/>
 
@@ -499,6 +555,9 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
         {/* Right Column: Approval Chain History */}
         <aside ref={chain} className="ap-section-box" tabIndex={-1}>
           <h3>{t("approvals.detail.chainHeading")}</h3>
+          {stageNumber > 0 && activeStep && <StageProgress current={stageNumber} total={currentStages.length}
+            approved={activeStep.decisions.filter(d => d.decision === "approved").length}
+            required={activeStep.mode === "all" ? activeStep.assignedUsers.length : 1}/>}
           <div className="ap-steps">
             {detail.steps.map((step) => (
               <div key={step.id} className={`ap-step ${step.status === "active" ? "ap-step-active" : ""}`}>
@@ -509,14 +568,17 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
                   <span className={`ap-pill ap-pill-status-${step.status}`}>{t(`approvals.stepStatus.${step.status}`)}</span>
                 </div>
                 <div className="ap-chip-row">
-                  <span className="ap-pill">
+                  {step.assignedUsers.length > 1 && <span className="ap-pill">
                     {step.mode === "all" ? t("approvals.mode.all") : t("approvals.mode.any_one")}
-                  </span>
-                  {step.assignedUsers.map((u) => (
+                  </span>}
+                  {step.mode === "all" && step.assignedUsers.length > 1 && <span className="ap-muted">
+                    {t("approvals.progress.votes", { approved: step.decisions.filter(d => d.decision === "approved").length, required: step.assignedUsers.length })}
+                  </span>}
+                  {step.assignedUsers.filter(u => !step.decisions.some(d => d.userId === u.userId)).map((u) => (
                     <span key={u.userId} className={`ap-pill ${u.onBehalfOfName ? "ap-pill-delegate" : ""}`} style={{ paddingBlock: 2, paddingInline: "3px 10px" }}>
                       <PersonChip id={u.userId} name={u.name} size={20} />
                       {u.roleName ? ` (${u.roleName})` : ""}
-                      {u.onBehalfOfName ? <>{" · "}<OnBehalfOf userId={u.onBehalfOfUserId} name={u.onBehalfOfName} template={onBehalfTemplate} /></> : null}
+                      {u.onBehalfOfName && <span className="ap-proxy"><OnBehalfOf userId={u.onBehalfOfUserId} name={u.onBehalfOfName} template={onBehalfTemplate} /></span>}
                     </span>
                   ))}
                 </div>
@@ -543,9 +605,10 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
                     {d.comment && <p>{d.comment}</p>}
                   </div>
                 ))}
-                {step.notes && step.notes.length > 0 && (
-                  <small className="ap-muted">{step.notes.join(" · ")}</small>
-                )}
+                {step.notes && step.notes.length > 0 && <details className="ap-muted">
+                  <summary>{t("approvals.progress.notes")}</summary>
+                  <p>{step.notes.join(" · ")}</p>
+                </details>}
               </div>
             ))}
           </div>

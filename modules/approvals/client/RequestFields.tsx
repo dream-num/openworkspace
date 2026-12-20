@@ -1,3 +1,4 @@
+import { FormattedText } from "@open-workspace/client-core/ui/FormattedText";
 import { Suspense } from "react";
 import { appById } from "@open-workspace/client-core/apps";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
@@ -27,6 +28,7 @@ export function RequestFields({ detail }: { detail: ApprovalRequestDetail }) {
       && ["short_answer", "short_text", "paragraph"].includes(field.type)) {
       return <a href={val} target="_blank" rel="noopener noreferrer">{t("approvals.detail.openReference")}</a>;
     }
+    if (field.type === "paragraph" && typeof val === "string" && val) return <FormattedText value={val}/>;
     if (typeof val === "string" && detail?.templateSlug && field.type === "single_select") {
       return starterChoice(detail.templateSlug, field, val, locale);
     }
@@ -98,7 +100,7 @@ export function RequestFields({ detail }: { detail: ApprovalRequestDetail }) {
         {detail.formSchema.fields
           .filter((f) => f.type !== "line_items")
           .map((f) => (
-            <div key={f.id}>
+            <div key={f.id} style={f.type === "paragraph" ? { gridColumn: "1 / -1" } : undefined}>
               <dt>{f.label}</dt>
               <dd>{renderFormValue(f, detail.formValues[f.id])}</dd>
             </div>

@@ -1,3 +1,4 @@
+import { FormattedTextEditor } from "@open-workspace/client-core/ui/FormattedText";
 import { displayMoney } from "@open-workspace/client-core/localization";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
@@ -228,21 +229,12 @@ export function FormFieldsInput({
     }
 
     if (field.type === "paragraph") {
-      return (
-        <label key={field.id} className="ap-field">
-          <span>
-            {field.label}
-            {field.required ? " *" : ""}
-          </span>
-          <textarea
-            value={typeof val === "string" ? val : ""}
-            placeholder={field.placeholder}
-            disabled={disabled || field.readOnly}
-            onChange={(e) => setField(field.id, e.target.value)}
-          />
-          {field.description && <small className="ap-muted">{field.description}</small>}
-        </label>
-      );
+      return <div key={field.id} className="ap-field">
+        <span>{field.label}{field.required ? " *" : ""}</span>
+        <FormattedTextEditor label={field.label} value={typeof val === "string" ? val : ""}
+          placeholder={field.placeholder} disabled={disabled || field.readOnly} onChange={text => setField(field.id, text)}/>
+        {field.description && <small className="ap-muted">{field.description}</small>}
+      </div>;
     }
 
     if (field.type === "multiple_choice") {

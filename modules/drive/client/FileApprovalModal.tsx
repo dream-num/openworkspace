@@ -1,3 +1,4 @@
+import { FormattedTextEditor } from "@open-workspace/client-core/ui/FormattedText";
 import { Suspense, useEffect, useState } from "react";
 import { appById } from "@open-workspace/client-core/apps";
 import type { ApprovalAttachment } from "@open-workspace/core/approvals";
@@ -311,11 +312,11 @@ export default function FileApprovalModal({ file, policy, onClose, onRequested }
         </label>
       </div>
 
-      <label className="dr-labels-field">
+      <div className="dr-labels-field">
         <span>{t("drive.approvals.message")}</span>
-        <textarea disabled={busy} rows={2} maxLength={2000} aria-label={t("drive.approvals.message")} placeholder={t("drive.approvals.messagePlaceholder")}
-          value={message} onChange={(e) => setMessage(e.target.value)}/>
-      </label>
+        <FormattedTextEditor disabled={busy} label={t("drive.approvals.message")} placeholder={t("drive.approvals.messagePlaceholder")}
+          value={message} onChange={setMessage}/>
+      </div>
 
       {Materials && <Suspense fallback={null}>
         <Materials files={files} requestIds={relatedRequestIds} excludeFileId={file.id} disabled={busy}

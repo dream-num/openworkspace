@@ -1,3 +1,5 @@
+import { FormattedText } from "@open-workspace/client-core/ui/FormattedText";
+import { StageProgress } from "./StageProgress";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { CapabilityRefusal, capabilityText } from "@open-workspace/client-core/capabilities";
@@ -81,6 +83,7 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
   const [filtersOpen, setFiltersOpen] = useState(false);
   const filterCount = [kindFilter, stateFilter, templateFilter, personFilter, dateFrom, dateTo].filter(Boolean).length;
 
+  const navigation = useRef<HTMLElement>(null);
   const queue = useRef<HTMLElement>(null);
   const [items, setItems] = useState<ApprovalHubItem[]>([]);
   const [awaitingCount, setAwaitingCount] = useState(0);
@@ -172,6 +175,19 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
   }, [loadList, detailId, view, kindFilter, stateFilter, templateFilter, personFilter, dateFrom, dateTo, refreshTick]);
 
   useEffect(() => {
+    const nav = navigation.current;
+    if (!nav) return;
+    function reveal() {
+      if (!nav || nav.scrollWidth <= nav.clientWidth) return;
+      nav.querySelector(".ap-active")?.scrollIntoView({ block: "nearest", inline: "center" });
+    }
+    const resize = new ResizeObserver(reveal);
+    resize.observe(nav);
+    reveal();
+    return () => resize.disconnect();
+  }, [embedded, isTemplatesRoute, detailId, view, headerAction]);
+
+  useEffect(() => {
     const list = queue.current;
     const active = list?.querySelector<HTMLElement>('[aria-current="page"]');
     if (!list || !active || !list.clientHeight) return;
@@ -244,7 +260,7 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
         <IconButton icon={FilePlus} size="sm" label={t("approvals.nav.newRequest")} onClick={() => setNewModalTemplateId("")}/>
       ) : undefined}
       sidebar={!embedded && (
-        <nav className="ap-nav" aria-label={t("approvals.nav.label")}>
+        <nav ref={navigation} className="ap-nav" aria-label={t("approvals.nav.label")}>
           {!headerAction && (
             <button
               type="button"
@@ -351,7 +367,7 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
               {!embedded && items.length > 0 && (
                 <nav ref={queue} className="ap-queue" aria-label={t(`approvals.view.${view}`)}>
                   <strong>{t(`approvals.view.${view}`)}</strong>
-                  {items.map((item) => (
+                  {items.filter(item => !item.progressOnly).map((item) => (
                     <a
                       key={item.id}
                       href={item.kind === "template" ? `#${base}/${encodeURIComponent(item.id)}` : fileRequest(item) ?? item.link}
@@ -517,6 +533,11 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
               ) : (
                 <div className="ap-list">
                   {items.map((item) => {
+                    if (item.progressOnly) return <article className="ap-card" key={item.id}>
+                      <strong>{item.title} · {item.id.slice(0, 8)}</strong>
+                      <StageProgress {...item.progressOnly} showVotes/>
+                      <small className="ap-muted">{t("approvals.progress.private")}</small>
+                    </article>;
                     const review = fileRequest(item);
                     return <article key={item.id} className="ap-card">
                       <div className="ap-card-top">
@@ -592,7 +613,9 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
                         <span>{formatTime(item.updatedAt, locale)}</span>
                       </div>
 
-                      {item.summary && item.summary !== item.title && <p className="ap-muted">{item.kind === "agent" ? capabilityText(t, item.summary) : item.summary}</p>}
+                      {item.summary && item.summary !== item.title && (item.kind === "file"
+                        ? <div className="ap-muted ap-file-summary"><FormattedText value={item.summary}/></div>
+                        : <p className="ap-muted">{item.kind === "agent" ? capabilityText(t, item.summary) : item.summary}</p>)}
                     </article>;
                   })}
                 </div>

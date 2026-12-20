@@ -1,3 +1,5 @@
+import { CoverScope } from "./CoverFields";
+import type { ApprovalCover } from "@open-workspace/core/approvals";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { displayMoney, displayTimeZone } from "@open-workspace/client-core/localization";
 import { activityCalendar } from "@open-workspace/client-core/model";
@@ -30,6 +32,7 @@ export function DelegationModal({ templates, onClose }: DelegationModalProps) {
   const titleId = useId();
   const [tab, setTab] = useState<"away" | "agent">("away");
   const [away, setAway] = useState<ApprovalDelegateView | null>(null);
+  const [scope, setScope] = useState<Pick<ApprovalCover, "templateIds" | "transferPending">>({});
   const [delegatePick, setDelegatePick] = useState<{ id: string; name: string } | null>(null);
   const [startDate, setStartDate] = useState(() => activityCalendar().today);
   const [endDate, setEndDate] = useState(() => addDays(activityCalendar().today, 7));
@@ -56,6 +59,7 @@ export function DelegationModal({ templates, onClose }: DelegationModalProps) {
       ]);
       setAway(awayRes.delegate);
       if (awayRes.delegate) {
+        setScope({ templateIds: awayRes.delegate.templateIds, transferPending: awayRes.delegate.transferPending });
         setDelegatePick({
           id: awayRes.delegate.delegateUserId,
           name: awayRes.delegate.delegateUserName ?? awayRes.delegate.delegateUserId,
@@ -86,6 +90,7 @@ export function DelegationModal({ templates, onClose }: DelegationModalProps) {
       // The delegate's end is inclusive.
       const endsAt = epochMilliseconds(time.dayBounds(endDate, zone).end) - 1;
       const res = await approvalsApi.setAwayDelegate({
+        ...scope,
         delegateUserId: delegatePick.id,
         startsAt,
         endsAt,
@@ -108,6 +113,7 @@ export function DelegationModal({ templates, onClose }: DelegationModalProps) {
     try {
       await approvalsApi.setAwayDelegate({ active: false });
       setAway(null);
+      setScope({});
       setDelegatePick(null);
       setReason("");
       setNotice(t("approvals.delegation.cleared"));
@@ -185,6 +191,7 @@ export function DelegationModal({ templates, onClose }: DelegationModalProps) {
       {tab === "away" ? (
         <div className="ap-modal-body ap-form">
           <p className="ap-muted">{t("approvals.delegation.awayHelp")}</p>
+          {away?.leaveRequestId && <a href={"#/approvals/" + encodeURIComponent(away.leaveRequestId)} onClick={onClose}>{t("approvals.cover.source")}</a>}
           <div className="ap-field">
             <span>{t("approvals.delegation.delegatePerson")}</span>
             <PeoplePicker
@@ -215,8 +222,11 @@ export function DelegationModal({ templates, onClose }: DelegationModalProps) {
               disabled={busy}
             />
           </label>
+          <fieldset disabled={busy} className="ap-cover">
+            <CoverScope value={scope} onChange={setScope} templates={templates}/>
+          </fieldset>
           <div className="ap-row">
-            <button type="button" className="ap-primary" disabled={busy || !delegatePick || !startDate || !endDate || endDate < startDate} onClick={saveAway}>
+            <button type="button" className="ap-primary" disabled={busy || scope.templateIds?.length === 0 || !delegatePick || !startDate || !endDate || endDate < startDate} onClick={saveAway}>
               {t("approvals.action.save")}
             </button>
             {away && (

@@ -45,7 +45,7 @@ interface TemplateDesignerProps {
 
 const designerSections = ["basics", "fields", "chain", "specialCases", "reporting", "versions"] as const;
 
-function DesignerWorkspace({ hasVersions, children }: { hasVersions: boolean; children: ReactNode }) {
+function DesignerWorkspace({ simple, hasVersions, children }: { simple: boolean; hasVersions: boolean; children: ReactNode }) {
   const t = useT();
   const editor = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState<typeof designerSections[number]>("basics");
@@ -58,8 +58,8 @@ function DesignerWorkspace({ hasVersions, children }: { hasVersions: boolean; ch
   }
 
   return (
-    <div className="ap-designer">
-      <nav className="ap-designer-nav" aria-label={t("approvals.templates.heading")}>
+    <div className="ap-designer" data-simple={simple || undefined}>
+      {!simple && <nav className="ap-designer-nav" aria-label={t("approvals.templates.heading")}>
         {designerSections.map((section) => (section !== "versions" || hasVersions) && (
           <button type="button" key={section} aria-current={current === section ? "location" : undefined}
             onClick={event => {
@@ -69,7 +69,7 @@ function DesignerWorkspace({ hasVersions, children }: { hasVersions: boolean; ch
             {t(`approvals.designer.nav.${section}`)}
           </button>
         ))}
-      </nav>
+      </nav>}
       <div ref={editor} className="ap-form" style={{ gap: 16 }}>
         {children}
       </div>
@@ -119,6 +119,7 @@ function createEmptyDraft(t: ReturnType<typeof useT>) {
         { id: "reason", label: t("approvals.draft.details"), type: "paragraph" },
       ],
     } as ApprovalFormSchema,
+    chain: { showUpcomingProgress: true } as Omit<ApprovalTemplateView["chainSpec"], "nodes">,
     nodes: [
       { id: "step-1", kind: "step", label: t("approvals.draft.manager"), mode: "any_one", target: { kind: "manager", level: 1 } },
     ] as ApprovalChainNode[],
@@ -139,6 +140,7 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
   const [groups, setGroups] = useState<{ id: string; name: string }[]>([]);
   const [departments, setDepartments] = useState<DepartmentOption[]>([]);
   const [roles, setRoles] = useState<OrgRoleOption[]>([]);
+  const [advanced, setAdvanced] = useState(false);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(() => createEmptyDraft(t));
   const [versions, setVersions] = useState<ApprovalTemplateVersionView[]>([]);
@@ -160,16 +162,22 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
     const starter = starters.find((s) => s.slug === initialStarterSlug);
     if (!starter) return;
     setOpenedStarter(initialStarterSlug);
+    customizeStarter(starter);
+  }, [initialStarterSlug, canManage, starters, openedStarter]);
+
+  function customizeStarter(starter: ApprovalStarterTemplate) {
+    setAdvanced(!starter.simple);
     setError("");
     setNotice("");
     setDraft({
       id: "",
       name: starter.name,
-      slug: "",
+      slug: templates.some(item => item.slug === starter.slug) ? "" : starter.slug,
       category: starter.category,
       description: starter.description,
       scopeDepartmentId: "",
       formSchema: structuredClone(starter.formSchema),
+      chain: structuredClone(starter.chainSpec),
       nodes: structuredClone(starter.chainSpec.nodes),
       specialCases: structuredClone(starter.specialCases),
       departmentOverrides: [],
@@ -178,7 +186,7 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
     });
     setVersions([]);
     setEditing(true);
-  }, [initialStarterSlug, canManage, starters, openedStarter]);
+  }
 
   useEffect(() => {
     if (!initialEditId || initialStarterSlug || !templates.length) return;
@@ -191,8 +199,10 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
   async function openEdit(template: ApprovalTemplateView) {
     setError("");
     setNotice("");
+    setAdvanced(!starters.find(item => item.slug === template.slug)?.simple || template.chainSpec.nodes.length !== 1);
     setDraft({
       id: template.id,
+      chain: structuredClone(template.chainSpec),
       name: template.name,
       slug: template.slug,
       category: template.category,
@@ -217,28 +227,29 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
   function openNew() {
     setError("");
     setNotice("");
+    setAdvanced(false);
     setDraft(createEmptyDraft(t));
     setVersions([]);
     setEditing(true);
   }
 
-  async function installStarter(starter: ApprovalStarterTemplate, publishNow: boolean) {
+  async function publishStarter(starter: ApprovalStarterTemplate) {
     setBusy(true);
     setError("");
     setNotice("");
     try {
-      const created = await approvalsApi.createTemplate({
+      await approvalsApi.createTemplate({
+        ...(!templates.some(item => item.slug === starter.slug) ? { slug: starter.slug } : {}),
         name: starter.name,
         description: starter.description,
         category: starter.category,
         formSchema: starter.formSchema,
         chainSpec: starter.chainSpec,
         specialCases: starter.specialCases,
-        publish: publishNow,
+        publish: true,
       });
       onRefresh();
-      setNotice(publishNow ? t("approvals.templates.publishedNotice") : t("approvals.templates.savedNotice"));
-      if (!publishNow) await openEdit(created);
+      setNotice(t("approvals.templates.publishedNotice"));
     } catch (cause) {
       setError(errorText(cause));
     } finally {
@@ -246,7 +257,10 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
     }
   }
 
-  const needsApprovers = draft.nodes.some(node => node.kind === "step" && node.target.kind === "users" && !node.target.userIds.length);
+  const needsApprovers = !draft.nodes.length || draft.nodes.some(node => node.kind === "step" && (
+    (node.target.kind === "users" && !node.target.userIds.length) ||
+    (node.target.kind === "department_heads" && node.target.departmentIds.length < 2)
+  ));
   async function saveTemplate(publish: boolean) {
     setBusy(true);
     setError("");
@@ -257,7 +271,7 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
         description: draft.description.trim(),
         category: draft.category.trim() || "general",
         formSchema: draft.formSchema,
-        chainSpec: { nodes: draft.nodes },
+        chainSpec: { ...draft.chain, nodes: draft.nodes },
         specialCases: draft.specialCases,
         timeoutConfig: draft.specialCases.timeouts,
         departmentOverrides: draft.departmentOverrides,
@@ -505,7 +519,10 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
   function updateTarget(idx: number, target: ApprovalTargetSpec) {
     setDraft((prev) => ({
       ...prev,
-      nodes: prev.nodes.map((n, i) => (i === idx && n.kind === "step" ? { ...n, target } : n)),
+      nodes: prev.nodes.map((n, i) => (i === idx && n.kind === "step" ? {
+        ...n, target,
+        ...(target.kind === "department_heads" && n.target.kind !== target.kind ? { mode: "all" as const } : {}),
+      } : n)),
     }));
   }
 
@@ -518,7 +535,7 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
       <div className="ap-panel-head" style={{ marginBottom: 0 }}>
         <div>
           <h1>{t("approvals.templates.heading")}</h1>
-          <p className="ap-muted">{t("approvals.templates.subtitle")}</p>
+          {!editing && <p className="ap-muted">{t("approvals.templates.subtitle")}</p>}
         </div>
         {canManage && !editing && (
           <button type="button" className="ap-primary ap-btn-inline" onClick={openNew}>
@@ -535,7 +552,13 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
       {!editing && notice && <p className="ap-notice" role="status">{notice}</p>}
 
       {editing ? (
-        <DesignerWorkspace hasVersions={versions.length > 0}>
+        <DesignerWorkspace simple={!advanced} hasVersions={versions.length > 0}>
+          <div className="ap-mode-bar">
+            <strong>{t(advanced ? "approvals.setup.advanced" : "approvals.setup.simple")}</strong>
+            <button type="button" className="ap-secondary" onClick={() => setAdvanced(!advanced)}>
+              {t(advanced ? "approvals.setup.simple" : "approvals.setup.advanced")}
+            </button>
+          </div>
           <div className="ap-designer-section" data-section="basics" tabIndex={-1}>
             <h3>{t("approvals.designer.basics")}</h3>
             <div className="ap-row">
@@ -543,7 +566,7 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
                 <span>{t("approvals.designer.name")}</span>
                 <input type="text" value={savedStarterText(draft.slug, "name", draft.name, locale)} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
               </label>
-              <label className="ap-field" style={{ flex: 1 }}>
+              {advanced && <><label className="ap-field" style={{ flex: 1 }}>
                 <span>{t("approvals.designer.category")}</span>
                 <SelectControl value={categories.includes(draft.category) ? draft.category : ""}
                   onChange={(e) => setDraft({ ...draft, category: e.target.value })}>
@@ -557,6 +580,7 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
                   <input type="text" value={draft.category} onChange={(e) => setDraft({ ...draft, category: e.target.value })} />
                 </label>
               )}
+              </>}
               {(departments.length > 0 || draft.scopeDepartmentId) && <label className="ap-field" style={{ flex: 1 }}>
                 <span>{t("approvals.designer.scopeDepartment")}</span>
                 <SelectControl
@@ -573,12 +597,25 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
                 </SelectControl>
               </label>}
             </div>
-            <label className="ap-field">
+            {advanced ? <label className="ap-field">
               <span>{t("approvals.designer.description")}</span>
               <textarea value={savedStarterText(draft.slug, "description", draft.description, locale)} onChange={(e) => setDraft({ ...draft, description: e.target.value })} />
-            </label>
+            </label> : draft.description && <p className="ap-muted">{draft.description}</p>}
           </div>
 
+          {!advanced ? <section className="ap-designer-section">
+            <h3>{t("approvals.designer.formFields")}</h3>
+            {draft.formSchema.fields.map((field, idx) => <div className="ap-row" key={field.id}>
+              <label className="ap-field" style={{ flex: 1 }}>
+                <span>{t(`approvals.fieldType.${field.type}`)}</span>
+                <input value={starterText(draft.slug, "field." + field.id, field.label, locale)}
+                  onChange={event => updateField(idx, { label: event.target.value })}/>
+              </label>
+              <label className="ap-check"><input type="checkbox" checked={!!field.required}
+                disabled={field.readOnly} onChange={event => updateField(idx, { required: event.target.checked })}/>
+                {t("approvals.designer.required")}</label>
+            </div>)}
+          </section> : <>
           <div className="ap-designer-section" data-section="fields" tabIndex={-1}>
             <div className="ap-row" style={{ justifyContent: "space-between" }}>
               <h3 style={{ margin: 0 }}>{t("approvals.designer.formFields")}</h3>
@@ -923,10 +960,11 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
             })}
           </div>
 
+          </>}
           <div className="ap-designer-section" data-section="chain" tabIndex={-1}>
             <div className="ap-row" style={{ justifyContent: "space-between" }}>
-              <h3 style={{ margin: 0 }}>{t("approvals.designer.chainHeading")}</h3>
-              <div className="ap-row">
+              <h3 style={{ margin: 0 }}>{t(advanced ? "approvals.designer.chainHeading" : "approvals.designer.nav.chain")}</h3>
+              {advanced && <div className="ap-row">
                 <button type="button" className="ap-secondary ap-btn-inline" onClick={addStepNode}>
                   <Plus size={16} />
                   {t("approvals.designer.addStep")}
@@ -935,14 +973,19 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
                   <Plus size={16} />
                   {t("approvals.designer.addBranch")}
                 </button>
-              </div>
+              </div>}
             </div>
+            <label className="ap-check"><input type="checkbox" checked={!!draft.chain.showUpcomingProgress}
+              onChange={event => setDraft({ ...draft, chain: { ...draft.chain, showUpcomingProgress: event.target.checked } })}/>
+              {t("approvals.setup.progress")}</label>
 
-            {draft.nodes.map((node, idx) =>
+            {!advanced && (draft.nodes.length !== 1 || draft.nodes[0]?.kind !== "step" || !["manager", "users"].includes(draft.nodes[0].target.kind))
+              ? <p className="ap-muted">{t("approvals.setup.preserved", { count: draft.nodes.length })}</p>
+              : draft.nodes.map((node, idx) =>
               node.kind === "step" ? (
                 <div key={node.id} className="ap-step">
                   <div className="ap-row">
-                    <label className="ap-field" style={{ flex: 1.5 }}>
+                    {advanced && <label className="ap-field" style={{ flex: 1.5 }}>
                       <span>{t("approvals.detail.stepLabel")}</span>
                       <input
                         type="text"
@@ -954,8 +997,8 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
                           }))
                         }
                       />
-                    </label>
-                    <label className="ap-field" style={{ flex: 1 }}>
+                    </label>}
+                    {(advanced || node.target.kind === "users") && <label className="ap-field" style={{ flex: 1 }}>
                       <span>{t("approvals.designer.stepMode")}</span>
                       <SelectControl
                         value={node.mode}
@@ -971,7 +1014,7 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
                         <option value="any_one">{t("approvals.mode.any_one")}</option>
                         <option value="all">{t("approvals.mode.all")}</option>
                       </SelectControl>
-                    </label>
+                    </label>}
                     <label className="ap-field" style={{ flex: 1.2 }}>
                       <span>{t("approvals.designer.targetKind")}</span>
                       <SelectControl
@@ -982,6 +1025,7 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
                           else if (kind === "manager_chain") updateTarget(idx, managerChain());
                           else if (kind === "group") updateTarget(idx, { kind: "group", groupId: "" });
                           else if (kind === "organization_head") updateTarget(idx, { kind: "organization_head" });
+                          else if (kind === "department_heads") updateTarget(idx, { kind, departmentIds: [] });
                           else if (kind === "department_head") updateTarget(idx, { kind: "department_head" });
                           else if (kind === "role") {
                             if (roles.length) updateTarget(idx, { kind: "role", roleId: roles[0].id });
@@ -991,23 +1035,38 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
                       >
                         <option value="manager">{t("approvals.target.manager")}</option>
                         <option value="users">{t("approvals.target.users")}</option>
+                        {advanced && <>
+                        <option value="department_heads">{t("approvals.target.department_heads")}</option>
                         <option value="manager_chain">{t("approvals.target.manager_chain")}</option>
                         {(departments.length > 0 || node.target.kind === "department_head") && <option value="department_head">{t("approvals.target.department_head")}</option>}
                         <option value="group">{t("approvals.target.group")}</option>
                         {(roles.length > 0 || node.target.kind === "role") && <option value="role">{t("approvals.target.role")}</option>}
                         <option value="organization_head">{t("approvals.target.organization_head")}</option>
-                        <option value="template_admins">{t("approvals.target.template_admins")}</option>
+                        <option value="template_admins">{t("approvals.target.template_admins")}</option></>}
                       </SelectControl>
                     </label>
-                    <button
+                    {advanced && <button
                       type="button"
                       aria-label={t("approvals.action.remove")}
                       onClick={() => setDraft((prev) => ({ ...prev, nodes: prev.nodes.filter((_, i) => i !== idx) }))}
                     >
                       <Trash2 size={16} />
-                    </button>
+                    </button>}
                   </div>
 
+                  {node.target.kind === "department_heads" && <div className="ap-department-list">
+                    <p className="ap-muted">{t("approvals.setup.departments")}</p>
+                    {departments.map(dept => {
+                      if (node.target.kind !== "department_heads") return null;
+                      const selected = node.target.departmentIds;
+                      return <label className="ap-check" key={dept.id}>
+                        <input type="checkbox" checked={selected.includes(dept.id)}
+                          onChange={event => updateTarget(idx, { kind: "department_heads", departmentIds: event.target.checked
+                            ? [...selected, dept.id] : selected.filter(id => id !== dept.id) })}/>
+                        {dept.displayPath?.replace(/^\//, "") || dept.name}
+                      </label>;
+                    })}
+                  </div>}
                   {node.target.kind === "users" && <ApproverPicker ids={node.target.userIds}
                     onChange={userIds => updateTarget(idx, { kind: "users", userIds })}/>}
                   {node.target.kind === "group" && <div className="ap-field">
@@ -1185,6 +1244,7 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
           </div>
 
           {/* All 6 Special Cases (B.3a) */}
+          {advanced && <>
           <div className="ap-designer-section" data-section="specialCases" tabIndex={-1}>
             <h3>{t("approvals.designer.specialCasesHeading")}</h3>
             <div className="ap-row">
@@ -1327,6 +1387,7 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
             </div>
           )}
 
+          </>}
           <div className="ap-row ap-designer-actions">
             {error && <p role="alert" className="ap-error">{error}</p>}
             {notice && <p role="status" className="ap-notice">{notice}</p>}
@@ -1345,7 +1406,7 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
       ) : (
         <>
           {/* Published & Draft Templates List */}
-          <section className="ap-form">
+          {(templates.length > 0 || !canManage) && <section className="ap-form">
             <h2>{t("approvals.templates.yourTemplates")}</h2>
             {templates.length === 0 ? (
               <p className="ap-muted">{t("approvals.templates.empty")}</p>
@@ -1392,14 +1453,13 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
                 ))}
               </div>
             )}
-          </section>
+          </section>}
 
-          {/* 5 Built-in Discover Starter Templates (B.3) */}
-          <section className="ap-form">
-            <h2>{t("approvals.templates.startersHeading")}</h2>
-            <div className="ap-starters">
-              {starters.map((starter) => (
-                <article key={starter.slug} className="ap-starter">
+          {[true, false].map(simple => <section key={String(simple)} className="ap-form">
+            <h2>{t(simple ? "approvals.setup.quick" : "approvals.templates.startersHeading")}</h2>
+            <div className="ap-starters" data-simple={simple || undefined}>
+              {starters.filter(item => !!item.simple === simple).map((starter) => (
+                <article key={starter.slug} className={simple ? "ap-quick" : "ap-starter"}>
                   <div>
                     <div className="ap-row" style={{ justifyContent: "space-between", marginBottom: 6 }}>
                       <strong>{starter.name}</strong>
@@ -1413,7 +1473,7 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
                         type="button"
                         className="ap-primary"
                         disabled={busy}
-                        onClick={() => installStarter(starter, true)}
+                        onClick={() => publishStarter(starter)}
                       >
                         {t("approvals.templates.usePublish")}
                       </button>
@@ -1421,7 +1481,7 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
                         type="button"
                         className="ap-secondary"
                         disabled={busy}
-                        onClick={() => installStarter(starter, false)}
+                        onClick={() => customizeStarter(starter)}
                       >
                         {t("approvals.templates.customize")}
                       </button>
@@ -1430,7 +1490,7 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
                 </article>
               ))}
             </div>
-          </section>
+          </section>)}
         </>
       )}
     </div>

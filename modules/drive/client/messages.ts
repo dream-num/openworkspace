@@ -1,6 +1,8 @@
 // Drive's messages in English, their source (ICU MessageFormat).
 // Written by the catalog generator of G3.1; kept by hand from now on.
 export default {
+  "drive.approvals.onBehalf": "on behalf of",
+  "drive.approvals.stageCount": "{done} of {total} stages approved",
   "drive.review.nextColumns": "Next columns",
   "drive.review.previousColumns": "Previous columns",
   "drive.review.nextRows": "Next rows",

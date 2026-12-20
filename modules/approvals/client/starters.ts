@@ -1,7 +1,7 @@
 import type { ApprovalStarterTemplate } from "@open-workspace/core/approvals";
 import { starterChain, starterChoice, starterSchema, starterSummary } from "@open-workspace/core/approval-starters";
 
-/** A fresh designer draft is authored in the creator's language. These five starters only branch on numbers. */
+/** A fresh designer draft is authored in the creator's language. These starters only branch on numbers. */
 export function localizeStarter(source: ApprovalStarterTemplate, locale: string) {
   const starter = structuredClone(source);
   const { slug } = starter;

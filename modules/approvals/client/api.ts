@@ -1,3 +1,4 @@
+import type { ApprovalCover } from "@open-workspace/core/approvals";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import type {
   ApprovalAgentDelegationView,
@@ -76,6 +77,7 @@ export const approvalsApi = {
     templateId: string;
     title?: string;
     formValues: Record<string, unknown>;
+    leaveCover?: ApprovalCover;
     attachments?: ApprovalAttachment[];
     relatedRequestIds?: string[];
     copyToUserIds?: string[];
@@ -91,6 +93,7 @@ export const approvalsApi = {
     id: string;
     title?: string;
     formValues: Record<string, unknown>;
+    leaveCover?: ApprovalCover;
     attachments?: ApprovalAttachment[];
     relatedRequestIds?: string[];
     note?: string;
@@ -190,6 +193,8 @@ export const approvalsApi = {
 
   setAwayDelegate: (input: {
     delegateUserId?: string | null;
+    templateIds?: string[];
+    transferPending?: boolean;
     startsAt?: number;
     endsAt?: number;
     reason?: string;

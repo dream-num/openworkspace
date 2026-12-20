@@ -1,3 +1,4 @@
+import { FormattedText } from "@open-workspace/client-core/ui/FormattedText";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { appById } from "@open-workspace/client-core/apps";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -364,11 +365,14 @@ export function FileApprovalsPanel({ file, catalog, previewFileId, onMaterials, 
         {approval.resetCount > 0 && approval.status === "pending" && (
           <p className="dr-approval-reset-note">{t("drive.approvals.resetNotice", { count: String(approval.resetCount), version: String(approval.versionNumber) })}</p>
         )}
-        {approval.message && <p className="dr-approval-message"><UserText>{approval.message}</UserText></p>}
+        {approval.message && <FormattedText value={approval.message}/>}
         {materialsFor(approval.id)}
         {approval.approvalSummary && (
           <p className="dr-approval-stamp"><CircleCheck size={14}/><span><UserText>{stamps.get(approval.id) ?? approval.approvalSummary}</UserText></span></p>
         )}
+        {approval.steps.length > 1 && <div className="dr-approval-meta">
+          {t("drive.approvals.stageCount", { done: approval.steps.filter(s => s.decision === "approved").length, total: approval.steps.length })}
+        </div>}
         <ol className="dr-approval-steps">
           {approval.steps.map((step) => <li key={step.id} className="dr-approval-step">
             <span className="dr-approval-step-who">
@@ -378,6 +382,10 @@ export function FileApprovalsPanel({ file, catalog, previewFileId, onMaterials, 
             <span className={`dr-approval-decision dr-approval-decision-${step.decision}`}>
               {t(`drive.approvals.step.${step.decision}`)}
             </span>
+            {[...(step.delegates ?? []), ...(step.memberDecisions ?? []).filter(v => v.onBehalfOfUserId)].map(v =>
+              <span className="dr-approval-step-decider" key={v.userId}>
+                <PersonChip id={v.userId} size={18}/> {t("drive.approvals.onBehalf")} <PersonChip id={v.onBehalfOfUserId!} size={18}/>
+              </span>)}
             {step.requireAll && step.resolvedUserIds.length > 1 && <span className="dr-approval-meta">
               {t("drive.approvals.groupProgress", {
                 approved: step.memberDecisions?.filter(vote => vote.decision === "approved").length ?? 0,
