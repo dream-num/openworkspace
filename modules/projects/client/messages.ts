@@ -83,7 +83,6 @@ export default {
   "projects.plan.item": "Task or event",
   "projects.plan.dates": "Schedule",
   "projects.plan.noResults": "No matching items",
-  "projects.plan.clear": "Remove from calendar",
   "projects.plan.saving": "Saving…",
   "projects.plan.objective": "Project objective",
   "projects.plan.criteria": "Acceptance criteria",

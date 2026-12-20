@@ -83,7 +83,6 @@ export default {
   "projects.plan.item": "任务或日程",
   "projects.plan.dates": "排期",
   "projects.plan.noResults": "没有匹配的事项",
-  "projects.plan.clear": "取消排期",
   "projects.plan.saving": "正在保存…",
   "projects.plan.objective": "项目目标",
   "projects.plan.criteria": "验收标准",
