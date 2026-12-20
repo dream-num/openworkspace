@@ -25,7 +25,7 @@ test("a project starts with one owner and only offers people who have not been p
     for (const width of [1100, 390]) {
       await ada.setViewportSize({ width, height: 690 });
       await picker.scrollIntoViewIfNeeded();
-      await expect(dialog.locator(".pp-popup")).toBeInViewport({ ratio: 0.99 });
+      await expect(dialog.locator(".pp-popup:popover-open")).toBeInViewport({ ratio: 0.99 });
       await expect(dialog.getByRole("option").first()).toBeInViewport({ ratio: 0.99 });
       await ada.screenshot({ path: info.outputPath("people-" + width + ".png"), animations: "disabled" });
     }
@@ -68,6 +68,18 @@ test("a project starts with one owner and only offers people who have not been p
       expect.objectContaining({ userId: await sessionUserId(ada), role: "owner" }),
       expect.objectContaining({ userId: await sessionUserId(grace), role: "contributor" }),
     ]));
+
+    await ada.locator(".prj-tabs").getByRole("button", { name: "Stakeholders" }).click();
+    await ada.getByRole("button", { name: "Add stakeholder", exact: true }).click();
+    const team = ada.locator(".prj-team-dialog");
+    await team.getByRole("combobox", { name: "Search by name or email" }).click();
+    await expect(team.getByRole("option").filter({ hasText: "Katherine Johnson" })).toBeVisible();
+    await expect(team.getByRole("option").filter({ hasText: /Ada Lovelace|Grace Hopper/ })).toHaveCount(0);
+    await expect(team.locator(".pp-popup:popover-open")).toBeInViewport({ ratio: 0.99 });
+    await ada.screenshot({ path: info.outputPath("stakeholders-390.png"), animations: "disabled" });
+    await ada.keyboard.press("Escape");
+    await expect(team.getByRole("listbox")).toBeHidden();
+    await expect(team).toBeVisible();
   } finally {
     await finishProjects(accounts, ada, active);
   }

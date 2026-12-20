@@ -47,20 +47,10 @@
 .prj-list > li { border-block-start: 1px solid var(--ow-color-outline-variant); }
 .prj-row { color: inherit; text-decoration: none; padding: 18px 10px; gap: 16px; }
 .prj-row > svg, .prj-empty > svg { color: var(--ow-color-primary); flex-shrink: 0; }
-/* A translated dialog would clip the fixed picker and person card to the dialog bounds. */
+/* Keep fixed person cards independent of the dialog bounds. */
 .app-dialog:is(.prj-dialog, .dg-dialog, .pt-composer) { inset: 0; margin: auto; translate: none; height: fit-content; }
 .prj-dialog .pp-field { display: block; min-width: 0; margin-block: 12px; }
 .prj-owner { gap: 12px; }
-:is(.prj-dialog, .dg-dialog) .pp-field > .pp-popup {
-  position: static; width: 100%; max-height: min(34dvh, 240px); margin-block: 4px; overscroll-behavior: contain;
-}
-@supports (position-area: block-end) and (anchor-scope: --project-picker) {
-  :is(.prj-dialog, .dg-dialog) .pp-field { anchor-scope: --project-picker; anchor-name: --project-picker; }
-  :is(.prj-dialog, .dg-dialog) .pp-field > .pp-popup {
-    position: fixed; inset: auto; position-anchor: --project-picker; position-area: block-end;
-    position-try-fallbacks: flip-block; position-visibility: anchors-visible; width: anchor-size(width);
-  }
-}
 .prj-info { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; }
 .prj-info > .pc-chip { justify-self: start; }
 .prj-info strong, .prj-info span:not(:where(.pc-holder, .pc-holder *)) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

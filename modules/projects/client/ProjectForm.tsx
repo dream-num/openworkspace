@@ -155,7 +155,7 @@ export function ProjectForm({ workspaceId, currentUserId, project, close, saved 
           <span>{t("projects.team.owner")}</span>
           <PersonChip id={ownerId} name={owner?.name ?? t("projects.plan.me")} picture={owner?.picture}/>
         </div>}
-        <PeoplePicker inputId="project-member-search" kinds={["person"]} label={t("projects.nav.people")} placeholder={t("projects.team.add")}
+        <PeoplePicker floating inputId="project-member-search" kinds={["person"]} label={t("projects.nav.people")} placeholder={t("projects.team.add")}
           disabled={busy} exclude={[...(ownerId ? [ownerId] : []), ...people.map(item => item.id)]}
           onPick={person => {
             if (person.guest) return setError(t("projects.team.guest"));
