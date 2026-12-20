@@ -150,6 +150,7 @@ export function usePeopleSearch(query: string | undefined, { kinds, sources, inc
 }
 
 export { Avatar } from "./DirectoryAvatar";
+export { PeoplePopup } from "./PeoplePopup";
 
 /** What a row says under the name: an address, a guest's mark, an agent's person, a group's or label's size. */
 function useDetail() {
