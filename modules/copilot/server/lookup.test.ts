@@ -934,6 +934,7 @@ test("displayed subtotals must expand to the same signed observations exactly on
   assert.ok(check("$210 + $35 = $245. $245 + $45 = $290. Remaining: $900 − $290 = $610."));
   assert.ok(check("900 - 210 = 690. 690 - 35 - 45 = 610."));
   for (const draft of [
+    "210 + 35 = 245 kg. 900 - 245 - 45 = 610.", "210 + 35 = 245%. 900 - 245 - 45 = 610.",
     "900 - 290 = 610.", "210 + 35 = 245. 900 - 210 - 35 - 45 = 610.",
     "210 + 35 = 244. 900 - 244 - 45 = 610.", "210 + 35 = 245. 900 - 245 - 245 = 610.",
     "210 - 35 = 175. 900 - 175 - 115 = 610.", "900 - 290 = 610. 210 + 35 + 45 = 290.",
@@ -956,8 +957,10 @@ test("a UTC difference requires one dated body and both reported instants", () =
   assert.equal(verify(stated, answer, [booking, booking]), false);
   assert.equal(verify(stated, answer.replace("18 minutes", "19 minutes")), false);
   assert.equal(verify(stated, answer.replace("18 minutes", "60 minutes")), false);
+  assert.equal(verify(stated, "Gap: 60 minutes."), false);
   assert.equal(verify(stated, "18 minutes."), false);
   for (const body of ["04:18 UTC", "11 August 2032 at 04:18", stated + " Earlier 03:17 UTC.",
+    "11 August 2032 at 04:18 UTC +2", "11 August 2032 at 04:18 UTC −03:00",
     "11 August 2032 at 04:18 UTC+2", "2032-08-12T04:18:00Z", "2032-08-11T04:18:11Z"]) {
     assert.equal(verify(body), false, body);
   }

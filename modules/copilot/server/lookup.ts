@@ -720,7 +720,9 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
       const result = calculation?.result ?? (compare ? historicalDifference(answer, previous, evidence) : undefined);
       return complete() && supportedClaims(answer, prompt, compare ? [...evidence, previous] : evidence, intent.publicSources, tables, {
         result, column: calculation?.column, supplied: calculation?.supplied, subtotals: calculation?.subtotals,
-        calendar: durations.length > 0, duration: durations.length === 1 ? durations[0] : undefined,
+        // An event length is not proof of a cross-source start difference.
+        calendar: durations.length > 0,
+        duration: durations.length === 1 && hits.size === 1 && !facts.bodies.length ? durations[0] : undefined,
         gap: durations.length === 1 && !pages.size ? startDifference(answer, startInstant, facts.bodies) : undefined,
       });
     },

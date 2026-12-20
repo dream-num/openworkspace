@@ -82,7 +82,7 @@ export function startDifference(answer: string, start: string | undefined, bodie
   if (times.length !== 1 || dates.length !== 1) return;
   const date = dates[0][0];
   const rest = body.slice(dates[0].index + date.length);
-  const stamp = /^(?:T|\s+(?:at\s+)?)(\d\d:\d\d)(?::00(?:\.000)?)?(?:Z|\s+UTC)\b(?![+-])/i.exec(rest);
+  const stamp = /^(?:T|\s+(?:at\s+)?)(\d\d:\d\d)(?::00(?:\.000)?)?(?:Z|\s+UTC)\b(?!\s*[+\u2212-])/i.exec(rest);
   if (!stamp) return;
   const day = start.slice(0, 10);
   if (date !== day) {

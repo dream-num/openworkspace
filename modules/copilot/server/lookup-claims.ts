@@ -466,10 +466,11 @@ export function reviewCalculation(draft: string, bodies: string[], prompt: strin
       const plain = normalizeNumbers(draft.replaceAll("*", ""));
       let matched = false;
       for (const match of plain.matchAll(/(?<![\w.])[-\u2212]?\d+(?:\.\d+)?(?!\w)/gu)) {
-        if (Number(match[0].replace("\u2212", "-")) !== proof.result) continue;
+        const value = Number(match[0].replace("\u2212", "-"));
+        if (value !== proof.result && !subtotals.includes(Math.abs(value))) continue;
         const unit = measureUnit(plain.slice(0, match.index), plain.slice(match.index + match[0].length));
         if (unit && !proof.units.has(unit) || unit === "%") return;
-        matched = true;
+        if (value === proof.result) matched = true;
       }
       if (matched) return { text: draft, result: proof.result, supplied: proof.supplied, subtotals };
     },
