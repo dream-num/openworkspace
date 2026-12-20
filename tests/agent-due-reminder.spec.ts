@@ -338,6 +338,9 @@ test("finish a guided review from Drive and resume at the saved step in the bell
     await card.getByTestId("attention-card-later").click();
     await card.getByRole("button", { name: "Do not disturb", exact: true }).click();
     const quiet = page.getByRole("dialog", { name: "Do not disturb", exact: true });
+    await quiet.evaluate(element => element.setAttribute("dir", "rtl"));
+    await expect(quiet).toBeInViewport({ ratio: 0.99 });
+    await quiet.evaluate(element => element.removeAttribute("dir"));
     await quiet.getByRole("radio", { name: /^1 hour/ }).click();
     await quiet.getByRole("button", { name: "Turn on" }).click();
     await expect(quiet).toBeHidden();

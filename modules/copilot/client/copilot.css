@@ -907,7 +907,6 @@ button.cp-skill-flow:hover { background: var(--ow-color-secondary-container); }
 .ag-cadence .ow-ui-field { width: 132px; }
 .ag-setting p.ag-estimate { margin-block-start: 4px; font-size: var(--ow-font-size-13); }
 .ag-daily-dialog.ow-ui-dialog { box-sizing: border-box; width: min(568px, calc(100vw - 32px)); }
-.ag-daily-dialog:dir(rtl) { transform: translate(50%, -50%); }
 :root[data-theme="dark"] :is(.ag-daily-form, .ag-scheduled-form) input:is([type="time"], [type="date"]) { color-scheme: dark; }
 .ag-daily-dialog .ow-ui-dialog-body { overflow: auto; margin: -4px; padding: 4px; }
 .ag-daily-form, .ag-scheduled-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
