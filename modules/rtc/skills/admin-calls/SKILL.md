@@ -65,9 +65,10 @@ For a cluster in a single media region, use `setting:rtc.mediaCluster` (`WORKSPA
 5. `setting:recording.transcription`: whether a transcript is made by itself once a recording ends: `off`, `ready` (after a complete recording) or `ready-or-partial`. Nothing starts by itself unless an administrator says so; where no transcript can be made, the recording says `not_configured` and stays as it is.
 
 6. `setting:recording.autoStart` starts tracks on the first media-enabled Meet host or co-host admission. The recording indicator is visible to participants. A host can stop it. Joining again leaves it stopped.
-7. `setting:recording.quality` chooses the organization's default shared-screen and video recording quality: `standard` (720p), `high` (1080p) or `screen_hd` (high-detail shared screen). Hosts can override this per recording or per meeting auto-capture profile.
-8. `setting:transcription.fileInDrive` automatically saves an organizer's finished automatic meeting transcript as a Drive document in their Meet Recordings folder.
-9. `setting:minutes.automatic` requests a private cited draft after the organizer's automatic transcript finishes. Enable Meeting minutes for the organization and select a structured-output model. With Drive and Office installed, the organizer receives an editable Smart Doc in My Drive. Both automatic settings default to off.
+7. `setting:recording.outputFormat` lets a deployment administrator choose MP4 (H.264 and Opus, the default) or WebM (VP8 and Opus) in **Meeting recording format** for all organizations. For `admin_setting_change`, use `deployment: true`, `value` of `mp4` or `webm`, and the current version. This applies to the final video mix of new recordings. Audio-only mixes stay in Ogg.
+8. `setting:recording.quality` chooses the organization's default shared-screen and video recording quality: `standard` (720p), `high` (1080p) or `screen_hd` (high-detail shared screen). Hosts can override this per recording or per meeting auto-capture profile.
+9. `setting:transcription.fileInDrive` automatically saves an organizer's finished automatic meeting transcript as a Drive document in their Meet Recordings folder.
+10. `setting:minutes.automatic` requests a private cited draft after the organizer's automatic transcript finishes. Enable Meeting minutes for the organization and select a structured-output model. With Drive and Office installed, the organizer receives an editable Smart Doc in My Drive. Both automatic settings default to off.
 
 ### Live captions
 

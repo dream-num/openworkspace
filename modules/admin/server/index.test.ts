@@ -78,6 +78,36 @@ test("a new module carries its own display name and setting translations into Ad
   });
 });
 
+test("only a deployment administrator can change an explicitly offered installation choice", async () => {
+  const key = "recording.outputFormat";
+  const choice: ConfigDefinition = {
+    key, version: 1, type: "enum", options: ["mp4", "webm"], label: "Recording format", description: "Video output",
+    default: "mp4", scopes: ["installation"], deploymentChoice: true, effect: "live",
+  };
+  const definitions = [choice, { ...choice, key: "profile.private", deploymentChoice: false }];
+  const repository = memoryConfig();
+  const configuration = createConfiguration({ definitions, deployment: loadDeployment(definitions, {}), repository, secrets: sealedSecrets(repository, Buffer.alloc(32)) });
+  const all = adminCapabilities(configuration);
+  const capability = (id: string) => all.find(entry => entry.definition.id === "admin.setting." + id)!;
+  const administrator = as(undefined, true);
+  const select = { key, value: "webm", deployment: true, expectedVersion: 0 };
+  assert.deepEqual(keys(await capability("list").run({ scope: "organization" }, as("owner"))), []);
+  for (const action of ["preview", "change"]) {
+    const run = (input: Record<string, unknown>, context = administrator) => capability(action).run(input, context);
+    await assert.rejects(async () => run(select, as("owner")), { code: "forbidden" });
+    await assert.rejects(async () => run({ ...select, deployment: false }, as("owner")), { code: "forbidden" });
+    await assert.rejects(async () => run({ ...select, key: "profile.private" }), { code: "forbidden" });
+    await assert.rejects(async () => run(select, { ...administrator, scopes: ["admin", "read"] }), { code: "forbidden" });
+  }
+  await capability("change").run(select, administrator);
+  await assert.rejects(async () => capability("change").run(select, administrator), { code: "conflict" });
+  const at = { organization: "second" };
+  assert.equal(await configuration.value(key, at), "webm");
+  assert.equal((await (await configuration.snapshot(at, [key])).resolve(key, at)).value, "webm");
+  await capability("change").run({ key, deployment: true, expectedVersion: 1 }, administrator);
+  assert.equal(await configuration.value(key, at), "mp4");
+});
+
 test("only deployment administrators can opt in, and a host denial takes precedence over saved consent", async () => {
   const key = "recording.allowed";
   const definitions: ConfigDefinition[] = [uploads, {

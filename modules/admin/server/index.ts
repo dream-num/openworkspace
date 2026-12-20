@@ -11,7 +11,7 @@ import { administers } from "@open-workspace/core/organization";
 import { MINIMUM_GROUP_SIZE_SETTING_KEY, validateMinimumGroupSize } from "@open-workspace/core/privacy";
 import { ADMIN_PRIVILEGES, ADMIN_ROLE_REPOSITORY, grantedAdminPrivilege, isUnrestrictedOrgAdmin, type AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import { CAPABILITIES, type Capability } from "@open-workspace/server-core/capabilities";
-import { CONFIGURATION, deploymentSettings, deploymentSwitch, placesOf, type ChangeRequest, type ConfigContext, type ConfigurationService } from "@open-workspace/server-core/config/service";
+import { CONFIGURATION, deploymentChoice, deploymentSettings, deploymentSwitch, placesOf, type ChangeRequest, type ConfigContext, type ConfigurationService } from "@open-workspace/server-core/config/service";
 import { INSTALLED_INTERFACES } from "@open-workspace/server-core/config/interface";
 import { AUDIT_LOG, noteAudit } from "@open-workspace/server-core/audit";
 import { EVENTS, type Events } from "@open-workspace/server-core/events";
@@ -79,8 +79,8 @@ import settingsZhCN from "./settings.zh-CN.ts";
 
 /*
  * Admin (ADM-01 to ADM-06): the settings of every module, as the configuration service resolves them, for the
- * people who administer the deployment. The deployment's own settings are shown as its environment set them and
- * are not changed here (ENV-03); an organization's are changed with the version they were read at (ADM-05). A
+ * people who administer the deployment. Only declared switches and choices have a deployment editor. Other
+ * host settings stay read-only (ENV-03). Each change uses the version the administrator read (ADM-05). A
  * module's settings appear here by being declared in its manifest, with nothing to add to Admin (ADM-02, AT-39).
  *
  * These capabilities are served over HTTP to the Admin page, and to apps over MCP only where an organization opened
@@ -130,7 +130,7 @@ const settingSchema: JsonSchema = {
   type: "object", required: ["key", "module", "label", "description", "type", "scopes", "effect", "variable", "effective"],
   properties: {
     key: { type: "string" }, module: { type: "string" }, moduleDisplay: serviceDisplaySchema, label: { type: "string" }, description: { type: "string" }, type: { type: "string" },
-    variable: { type: "string" }, scopes: { type: "array", items: { type: "string" } }, effect: { type: "string" }, narrows: { type: "boolean" }, floor: { type: "boolean" },
+    deploymentChoice: { type: "boolean" }, variable: { type: "string" }, scopes: { type: "array", items: { type: "string" } }, effect: { type: "string" }, narrows: { type: "boolean" }, floor: { type: "boolean" },
     options: { type: "array", items: { type: "string" } }, optionLabels: { type: "object", additionalProperties: { type: "string" } },
     translations: { type: "object", additionalProperties: settingTranslationSchema },
     minimum: { type: "number" }, maximum: { type: "number" }, default: anything, version: { type: "integer" },
@@ -143,7 +143,7 @@ const changeInput: JsonSchema & { type: "object" } = {
   type: "object", required: ["key", "expectedVersion"], additionalProperties: false,
   properties: {
     key: { type: "string", description: "The setting, such as files.maxUploadMegabytes." },
-    deployment: { type: "boolean", description: "Change the limit for every organization. Requires deployment administration and a switch offered at both scopes." },
+    deployment: { type: "boolean", description: "Change a deployment switch or choice for every organization. Requires deployment administration." },
     value: { description: "The new value; left out, the own value is removed and the setting inherits again." },
     lock: { type: ["string", "null"], description: "A reason locks the setting for layers below; null lifts the lock." },
     expectedVersion: { type: "integer", minimum: 0, description: "The version of the setting at this scope when it was read: 0 when it had none." },
@@ -192,18 +192,18 @@ const definitions: CapabilityDefinition[] = [{
 }, {
   ...query, id: "admin.setting.preview", kind: "query", effect: "none", idempotent: true,
   acts: [{ act: "read", resource: "admin.setting" }],
-  description: "Checks a change of a deployment switch, organization, department or group setting as admin.setting.change would, and answers with the value that would be in effect, without keeping anything.",
+  description: "Checks a change of a deployment, organization, department or group setting as admin.setting.change would, and answers with the value that would be in effect, without keeping anything.",
   input: { ...changeInput, properties: { ...changeInput.properties as Record<string, JsonSchema>, includeImpact: { type: "boolean" } } },
   output: { ...effectiveSchema, properties: { ...effectiveSchema.properties as Record<string, JsonSchema>, impact: { type: "object" } } },
 }, {
   ...query, id: "admin.setting.change", kind: "command", effect: "write", idempotent: false,
   acts: [{ act: "change", resource: "workspace.setting" }],
-  description: "Changes a deployment switch (for deployment administrators), an organization setting, a department setting (for organization or scoped department administrators), or an IT group policy exception (for organization administrators on any group, or scoped department administrators holding settings.department on in-scope department groups). Refused when someone saved since `expectedVersion`, when a safety floor would be loosened, or when a higher layer locked the setting.",
+  description: "Changes a deployment switch or choice (for deployment administrators), an organization setting, a department setting (for organization or scoped department administrators), or an IT group policy exception (for organization administrators on any group, or scoped department administrators holding settings.department on in-scope department groups). Refused when someone saved since `expectedVersion`, when a safety floor would be loosened, or when a higher layer locked the setting.",
   input: changeInput, output: { type: "object", required: ["own", "effective"], properties: { own: ownSchema, effective: effectiveSchema } },
 }, {
   ...query, id: "admin.setting.history", kind: "query", effect: "none", idempotent: true,
   acts: [{ act: "read", resource: "admin.setting" }],
-  description: "The change history of a deployment switch, organization, department or group setting, newest first, with who made each change.",
+  description: "The change history of a deployment, organization, department or group setting, newest first, with who made each change.",
   input: {
     type: "object", required: ["key"], additionalProperties: false,
     properties: { key: { type: "string" }, deployment: { type: "boolean" }, departmentId: departmentSettingIdSchema, groupId: groupSettingIdSchema },
@@ -251,7 +251,7 @@ function allowed(context: ExecutionContext, scope: "deployment" | "organization"
 
 const deploymentSettingChanged = {
   type: "admin.deployment.setting.changed", version: 1, resource: "workspace.setting",
-  description: "A deployment administrator changed the limit for all organizations.",
+  description: "A deployment administrator changed a setting for all organizations.",
   data: { type: "object" as const, required: ["key", "version"], additionalProperties: false,
     properties: { key: { type: "string" }, version: { type: "integer" } } },
 };
@@ -367,7 +367,7 @@ export function adminCapabilities(configuration: ConfigurationService, localizat
       allowed(context, "deployment");
       if (!context.scopes.includes("write")) throw new WorkspaceError("forbidden", "Changing the deployment requires write access.");
       if (input.departmentId !== undefined || input.groupId !== undefined || "lock" in input) {
-        throw new WorkspaceError("invalid_input", "A deployment switch does not take a department, group or lock.");
+        throw new WorkspaceError("invalid_input", "A deployment setting does not take a department, group or lock.");
       }
       organization(context, input.expectedWorkspace);
       return { scope: "installation" as const, at: deploymentSettings, adminScope: undefined, group: undefined };
@@ -395,7 +395,7 @@ export function adminCapabilities(configuration: ConfigurationService, localizat
   const settable = (key: string, scope: "installation" | "organization" | "department" | "group") => {
     const definition = configuration.definition(key);
     if (!definition) throw new WorkspaceError("not_found", `${key} is not a setting of this server.`);
-    if (scope === "installation" && !deploymentSwitch(definition)) throw new WorkspaceError("forbidden", "This setting is not a deployment switch.");
+    if (scope === "installation" && !deploymentSwitch(definition) && !deploymentChoice(definition)) throw new WorkspaceError("forbidden", "This setting cannot be changed for the deployment.");
     if (scope === "department" && !definition.scopes.includes("department")) throw new WorkspaceError("forbidden", "This setting cannot be configured per department.");
     if (scope === "group" && !definition.scopes.includes("group")) throw new WorkspaceError("forbidden", "This setting does not support IT group exceptions.");
     return definition;
@@ -434,6 +434,11 @@ export function adminCapabilities(configuration: ConfigurationService, localizat
       });
       return Promise.all(shown.map(async (definition) => {
         const { key } = definition;
+        if (deploymentChoice(definition) && context.scopes.includes("admin")) {
+          const snapshot = await configuration.snapshot(deploymentSettings, [key]);
+          const own = await snapshot.stored(key, "installation", deploymentSettings);
+          return describe(configuration, definition, await snapshot.resolve(key, deploymentSettings), own, labels);
+        }
         const snapshot = deploymentSwitch(definition) && (scope === "organization" || scope === "deployment")
           ? await configuration.snapshot(at, [key]) : undefined;
         const own = (scope === "organization" || scope === "department" || scope === "group") && definition.scopes.includes(scope)

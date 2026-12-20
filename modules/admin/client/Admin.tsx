@@ -57,6 +57,7 @@ interface Setting {
   minimum?: number; maximum?: number; default?: ConfigValue;
   scopes: string[]; narrows?: boolean; floor?: boolean; effect: string;
   effective: EffectiveSetting; own?: StoredSettingState;
+  deploymentChoice?: boolean;
   deployment?: { allowed: boolean; effective?: EffectiveSetting; own?: StoredSettingState };
 }
 
@@ -357,6 +358,7 @@ function SettingsList({ settings, policy, panel, panelOf, picker, provider, ...r
 
 function SettingRow(props: Omit<ComponentProps<typeof SettingEditor>, "installation">) {
   const { setting } = props;
+  if (setting.deploymentChoice) return <SettingEditor {...props} installation/>;
   const limit = setting.deployment;
   if (!limit?.effective) return <SettingEditor {...props}/>;
   return <>
@@ -415,6 +417,7 @@ function SettingEditor({ context, setting, installation, onSaved, workspace, dep
   const lockedHere = Boolean(effective.locked) && effective.locked!.by === scope
     && (scope !== "department" || !effective.locked!.departmentId || effective.locked!.departmentId === departmentId)
     && (scope !== "group" || !effective.locked!.groupId || effective.locked!.groupId === groupId);
+  const deploymentSwitch = installation && setting.deployment;
   const blocked = !installation && setting.deployment?.allowed === false;
   const editable = Boolean(own) && setting.scopes.includes(scope) && (!effective.locked || lockedHere);
   const canLock = localization || setting.scopes.includes("group") || setting.scopes.includes("department");
@@ -500,9 +503,9 @@ function SettingEditor({ context, setting, installation, onSaved, workspace, dep
   return <section className="ad-setting" aria-labelledby={headingId} data-setting-key={setting.key} data-setting-scope={scope} onClick={() => { if (!installation) onSelect?.(setting); }}>
     <div className="ad-setting-head">
       {context && <span className="ad-setting-context">{context}</span>}
-      <h3 id={headingId}>{installation ? t("admin.deploymentSwitch", { label: label(setting, locale) }) : label(setting, locale)}</h3>
-      <p>{installation ? t("admin.deploymentSwitchHint") : description(setting, locale)}</p>
-      {installation && !own && <p>{t("admin.deploymentSwitchHost", { variable: setting.variable })}</p>}
+      <h3 id={headingId}>{deploymentSwitch ? t("admin.deploymentSwitch", { label: label(setting, locale) }) : label(setting, locale)}</h3>
+      <p>{deploymentSwitch ? t("admin.deploymentSwitchHint") : description(setting, locale)}</p>
+      {deploymentSwitch && !own && <p>{t("admin.deploymentSwitchHost", { variable: setting.variable })}</p>}
       {blocked && <p>{t("admin.deploymentSwitchOff")}</p>}
     </div>
     <div className="ad-setting-body">

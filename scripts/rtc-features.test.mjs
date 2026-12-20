@@ -86,6 +86,14 @@ for (const engine of ["sqlite", "postgres"]) test(`${engine}: install-time selec
           if (expected.includes("recording")) {
             assert.equal(settings.find(row => row.key === "recording.allowed").effective.value, false);
             const change = (key, value) => post("admin.setting.change", { key, value, expectedVersion: 0 });
+            const format = { key: "recording.outputFormat", deployment: true, expectedVersion: 0, value: "webm" };
+            assert.equal(settings.find(row => row.key === format.key).effective.value, "mp4");
+            assert.equal((await change(format.key, "webm")).statusCode, 403);
+            assert.equal((await post("admin.setting.change", { ...format, value: "avi" })).statusCode, 400);
+            assert.equal((await post("admin.setting.change", format)).json().effective.value, "webm");
+            const saved = (await post("admin.setting.list", { scope: "organization" })).json().find(row => row.key === format.key);
+            assert.equal(saved.effective.value, "webm");
+            assert.equal(saved.own.version, 1);
             assert.equal((await change("recording.allowed", true)).statusCode, 403);
             const deployment = { deployment: true, key: "recording.allowed", value: true, expectedVersion: 0 };
             assert.equal((await post("admin.setting.preview", deployment)).json().value, true);
