@@ -21,6 +21,21 @@ const missing = (page: Page) => page.evaluate(() =>
 // Each kind of file and how many of its home page's template cards to open: the blank one, and one from a template.
 const kinds: [string, number][] = [["doc", 2], ["smartdoc", 2], ["sheet", 2], ["slide", 2], ["base", 1], ["board", 1], ["pdf", 1]];
 
+test("dynamic group examples translate the job title and preserve CEL identifiers", async ({ page, request }) => {
+  for (const [locale, pack, create, mode, title] of [
+    ["en-US", "google", "Create dynamic group", "Expression (CEL)", "Sales manager"],
+    ["zh-CN", "slack", "创建动态群组", "表达式（CEL）", "销售经理"],
+  ]) {
+    await setLanguage(request, locale);
+    await page.goto(`/?pack=${pack}#/admin/p/organization.groups`);
+    await page.getByRole("button", { name: create }).click();
+    const dialog = page.getByRole("dialog", { name: create });
+    await dialog.getByRole("button", { name: mode }).click();
+    await expect(dialog.locator("textarea")).toHaveAttribute("placeholder", `title == "${title}" && department_and_below == "dept-sales"`);
+    await page.keyboard.press("Escape");
+  }
+});
+
 test("shows Drive, the app homes and every editor in Chinese with no text missing", async ({ page, request }) => {
   test.setTimeout(240_000);
   await setLanguage(request, "zh-CN");

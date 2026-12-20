@@ -928,6 +928,7 @@ export default {
   "organization.dynamic.removeCondition": "Remove condition",
   "organization.dynamic.expressionPreview": "Rule expression",
   "organization.dynamic.celLabel": "Rule expression (CEL)",
+  "organization.dynamic.celExample": "title == \"Sales manager\" && department_and_below == \"dept-sales\"",
   "organization.dynamic.celHint": "Supports ==, !=, in [...], .contains(), .startsWith(), has(), &&, ||, and ! over non-self-editable attributes.",
   "organization.dynamic.cannotSwitchVisual": "This nested expression cannot be flattened into a single-level visual rule; keep editing in Expression (CEL) mode.",
   "organization.dynamic.ruleRequired": "Provide a name and at least one valid condition.",

@@ -515,7 +515,7 @@ export function DynamicGroupDialog({
               <textarea
                 rows={3}
                 value={celText}
-                placeholder='title == "Sales manager" && department_and_below == "dept-sales"'
+                placeholder={t("organization.dynamic.celExample")}
                 onChange={(e) => { setCelText(e.target.value); setPreview(undefined); }}
               />
               <span className="og-hint">{t("organization.dynamic.celHint")}</span>
