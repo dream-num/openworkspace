@@ -1613,7 +1613,10 @@ test("Side panel: one full page action, personal settings in Tools and connector
   await expect(addMenu.getByRole("menuitem", { name: "Skills", exact: true })).toBeVisible();
   await addMenu.getByRole("menuitem", { name: "Connectors" }).click();
   await expect(addMenu.getByRole("status")).toHaveText("No connections are available for questions yet.");
-  await expect(addMenu.getByRole("menuitem", { name: "Manage connections" })).toBeVisible();
+  for (const name of ["Manage connections", "Done"]) {
+    await expect(addMenu.getByRole("menuitem", { name, exact: true })).toBeInViewport({ ratio: 1 });
+  }
+  expect(await addMenu.evaluate(menu => menu.scrollWidth <= menu.clientWidth)).toBe(true);
   await addButton.click();
   await expect(addMenu).toHaveCount(0);
 
