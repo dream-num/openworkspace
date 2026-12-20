@@ -149,12 +149,14 @@ function reversedVerdict(text: string, prompt: string) {
 function unsupportedAuthority(answer: string, source: string) {
   const legal = /\b(?:by law|legally (?:binding|required|valid|effective|enforceable)|statutory|legal (?:basis|force|effect|authority)|under (?:the )?(?:law|regulations?))\b|\u6cd5\u5b9a|\u4f9d\u6cd5|\u6cd5\u5f8b(?:\u6548\u529b|\u4f9d\u636e|\u89c4\u5b9a|\u8981\u6c42|\u7ea6\u675f\u529b)/iu;
   const policy = /\b(?:company|corporate|internal|organization(?:al)?) (?:polic(?:y|ies)|rules?|procedures?)\b|(?:\u516c\u53f8|\u4f01\u4e1a|\u7ec4\u7ec7|\u5185\u90e8)(?:\u89c4\u5b9a|\u5236\u5ea6|\u653f\u7b56|\u6d41\u7a0b|\u89c4\u7ae0)/iu;
-  const hasLegal = legal.test(source);
-  const hasPolicy = policy.test(source);
-  for (const clause of answer.split(/[.!?,\uff0c\n\u3002\uff01\uff1f]/u)) {
-    if (/\b(?:cannot|can't|unable to|insufficient evidence|could not) (?:confirm|determine|verify|establish|infer)\b|\u65e0\u6cd5(?:\u786e\u8ba4|\u8bc1\u660e|\u6838\u5b9e|\u5224\u65ad|\u65ad\u5b9a)/iu.test(clause)) continue;
-    if (!hasLegal && legal.test(clause)) return true;
-    if (!hasPolicy && policy.test(clause)) return true;
+  const unsupported = [legal, policy].filter(pattern => !pattern.test(source));
+  const uncertain = /\b(?:cannot|can't|unable to|insufficient evidence|could not) (?:confirm|determine|verify|establish|infer)\b|\u65e0\u6cd5(?:\u786e\u8ba4|\u8bc1\u660e|\u6838\u5b9e|\u5224\u65ad|\u65ad\u5b9a)/iu;
+  const clauses = answer.split(/[.!?,;\uff0c\uff1b\n\u3002\uff01\uff1f]|\b(?:and|but|yet|whereas|however|although|while)\b|\u4f46|\u5374|\u7136\u800c|\u800c\u4e14/iu);
+  for (const clause of clauses) {
+    for (const pattern of unsupported) {
+      const claim = pattern.exec(clause);
+      if (claim && !uncertain.test(clause.slice(0, claim.index))) return true;
+    }
   }
   return false;
 }

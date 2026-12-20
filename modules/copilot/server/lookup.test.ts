@@ -106,6 +106,10 @@ test("a local decision does not establish a wider obligation", () => {
   assert.equal(check("Receipts are required by law."), false);
   assert.equal(check("Corporate policy requires every employee to keep receipts."), false);
   assert.equal(check("I cannot verify whether this is legally required."), true);
+  assert.equal(check("Receipts are required by law but I cannot confirm company policy."), false);
+  assert.equal(check("I cannot confirm the legal basis but internal policy requires receipts."), false);
+  assert.equal(check("I cannot confirm the legal basis or verify internal policy."), true);
+  assert.equal(check("无法确认公司制度但依法必须保留凭据。"), false);
   assert.equal(check("依据内部制度，这属于法定义务。"), false);
   assert.equal(supportedClaims("Receipts are required by law.", "What applies?", ["Corporate policy requires receipts."], false), false);
   assert.equal(supportedClaims("Corporate policy requires receipts.", "What applies?", ["Corporate policy requires receipts."], false), true);
