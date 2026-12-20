@@ -6,6 +6,8 @@ import { routes } from "../platform/core/src/api.ts";
 import { makeMinimalPdf } from "./support/pdf";
 import { accountRoutes } from "../platform/core/src/accounts.ts";
 import { CORE, freshServer, makeAdministrator, skipStarterPack } from "./support/first-run";
+import { turnOnWithDefaults } from "./support/features";
+import { startModelStub, STUB_KEY } from "./support/model-stub.mjs";
 import { captureApproval, expectBeside, expectReview } from "./support/approval-layout";
 
 async function postCap<T = unknown>(page: Page, origin: string, id: string, input: object = {}): Promise<T> {
@@ -575,7 +577,8 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     await expect(page.locator('input[value="报销标题"]')).toBeVisible();
     await expect(designer.locator(".ap-field-settings select")).toHaveValue("totalAmount");
     await expect(designer.locator('.ap-field-settings input[value="USD"]')).toBeVisible();
-    await expect(page.locator('input[value="直属主管审核"]')).toBeVisible();
+    await designer.locator(".ap-node").filter({ hasText: "直属主管审核" }).click();
+    await expect(designer.locator('.ap-inspect input[value="直属主管审核"]')).toBeVisible();
     await page.goto(server.origin + "/#/approvals/templates?starter=simple-expenses");
     await expect(designer.getByRole("button", { name: "高级编排" })).toBeVisible();
     await expect(designer.locator('input[value="简易报销"]')).toBeVisible();
@@ -593,6 +596,66 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     expect(missingZh.filter((m) => m.id.startsWith("approvals."))).toEqual([]);
   } finally {
     await Promise.all(extraContexts.map((c) => c.close().catch(() => undefined)));
+    await server.stop();
+  }
+});
+
+test("An assistant proposal stays local until the author reviews and confirms publication", async ({ page }) => {
+  test.setTimeout(180_000);
+  const server = await freshServer(`${CORE},files,drive,office,automation,features,models,notifications,approvals`, "embedded");
+  const stub = await startModelStub();
+  const call = (id: string, input: object = {}) => postCap(page, server.origin, id, input);
+  try {
+    await page.goto(server.link);
+    await makeAdministrator(page);
+    await page.getByRole("button", { name: "Later", exact: true }).click();
+    await page.getByRole("button", { name: "Workspace starter pack", exact: true }).click();
+    await skipStarterPack(page);
+    await page.getByRole("button", { name: "Open the workspace" }).click();
+    const { id } = await postCap<{ id: string }>(page, server.origin, "models.connection.create", {
+      preset: "openai-compatible", name: "Approval test", address: stub.url, key: STUB_KEY,
+    });
+    await call("models.connection.test", { id });
+    await call("models.default.set", { kind: "chat", model: { connection: id, model: "gpt-4.1" } });
+    await turnOnWithDefaults(call, ["approvals.drafts"]);
+    const edits = [
+      { action: "rename", name: "Policy release" },
+      { action: "insert", anchor: "step-1", node: {
+        id: "joint", label: "Management review", kind: "step", mode: "all", target: { kind: "manager", level: 2 },
+      } },
+    ];
+    await fetch(`http://127.0.0.1:${stub.port}/stub/script`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ model: "gpt-4.1", responses: [
+        { text: JSON.stringify({ questions: ["Which level?"], edits: [] }) },
+        { text: JSON.stringify({ questions: [], edits }) },
+      ] }),
+    });
+    await page.goto(`${server.origin}/#/approvals/templates`);
+    await page.getByRole("button", { name: "New template", exact: true }).click();
+    const designer = page.locator(".ap-designer");
+    await designer.getByRole("button", { name: "Draft with assistant" }).click();
+    const dialog = page.locator(".ap-author-dialog");
+    const goal = dialog.getByLabel("Describe what to add or change");
+    await goal.fill("Add a management review to policy release.");
+    await dialog.getByText("Suggest changes").click();
+    await expect(dialog.getByText("Which level?")).toBeVisible();
+    await expect(dialog.getByText("Apply to draft")).toHaveCount(0);
+    await goal.fill("Name it Policy release. Ask the second-level manager after the team lead.");
+    await dialog.getByText("Suggest changes").click();
+    await expect(dialog.getByText("Management review")).toBeVisible();
+    await dialog.getByText("Apply to draft").click();
+    await expect(designer.locator(".ap-node")).toHaveCount(2);
+    await designer.getByRole("button", { name: "Save and publish" }).click();
+    await expect(dialog.getByText("Management review")).toBeVisible();
+    const before = await postCap<{ templates: unknown[] }>(page, server.origin, "approvals.template.list", { includeAll: true });
+    expect(before.templates).toHaveLength(0);
+    await dialog.getByRole("button", { name: "Confirm publication" }).click();
+    await expect(designer.getByText("Template version published.")).toBeVisible();
+    const after = await postCap<{ templates: { name: string; activeVersion: number }[] }>(page, server.origin, "approvals.template.list");
+    expect(after.templates).toMatchObject([{ name: "Policy release", activeVersion: 1 }]);
+  } finally {
+    await stub.close();
     await server.stop();
   }
 });
@@ -671,7 +734,9 @@ test("Quick templates, formatted proposals, staged department review and approve
     await page.reload();
     await page.locator(".ap-card").filter({ hasText: "Policy review" }).getByRole("button", { name: "Edit", exact: true }).click();
     await designer.getByRole("button", { name: "Approval chain", exact: true }).click();
-    const departments = designer.locator(".ap-department-list");
+    await designer.locator(".ap-node").filter({ hasText: "Legal and Operations" }).click();
+    await designer.locator(".ap-inspect .ow-dept-trigger").click();
+    const departments = page.locator(".ow-dept-dialog");
     await expect(departments.getByRole("checkbox", { checked: true })).toHaveCount(2);
     for (const layout of ["desktop", "phone"]) {
       if (layout === "phone") await page.setViewportSize({ width: 390, height: 844 });
@@ -679,6 +744,10 @@ test("Quick templates, formatted proposals, staged department review and approve
       await captureApproval(page, "department-setup-" + layout, departments);
     }
     await page.setViewportSize({ width: 1440, height: 900 });
+    await departments.getByRole("searchbox").fill("Legal");
+    await expect(departments.getByRole("checkbox")).toHaveCount(1);
+    await page.keyboard.press("Escape");
+    await expect(departments).toBeHidden();
     const versions = designer.getByRole("button", { name: "Versions", exact: true });
     await versions.click();
     const comparison = designer.locator('[data-section="versions"]');
@@ -698,7 +767,10 @@ test("Quick templates, formatted proposals, staged department review and approve
     await page.locator(".ap-card").filter({ hasText: "Policy review" }).getByRole("button", { name: "Duplicate" }).click();
     await expect(designer.getByLabel("Template name", { exact: true })).toHaveValue("Copy of Policy review");
     await expect(versions).toHaveCount(0);
-    await expect(designer.locator(".ap-route-step")).toHaveCount(3);
+    const copiedNodes = designer.locator(".ap-node");
+    await expect(copiedNodes).toHaveCount(3);
+    await copiedNodes.last().click();
+    await expect(designer.locator('.ap-inspect input[value="Final sign-off"]')).toBeVisible();
     await designer.getByRole("button", { name: "Cancel", exact: true }).click();
     await author.page.goto(server.origin + "/#/approvals");
     await author.page.getByRole("button", { name: "New request" }).first().click();

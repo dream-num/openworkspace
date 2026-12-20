@@ -2,6 +2,7 @@ import { Suspense, useEffect, useState } from "react";
 import type { ApprovalRequestDetail } from "@open-workspace/core/approvals";
 import { appById, type ApprovalMaterialsProps } from "@open-workspace/client-core/apps";
 import { FilePicker } from "@open-workspace/client-core/files/FilePicker";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { can, displayDate, type WorkspaceFile } from "@open-workspace/client-core/model";
 import { ProductIcon } from "@open-workspace/client-core/shell";
@@ -160,7 +161,7 @@ export default function ApprovalMaterials({ files, requestIds, catalog, onPrevie
         }}/>}
     </>}
     {linked && <LinkedRequest id={linked} onClose={() => setLinked("")}/>}
-    {preview && Viewer && <Suspense fallback={<span role="status">{t("approvals.loading")}</span>}>
+    {preview && Viewer && <Suspense fallback={<LoadingBar label={t("approvals.loading")}/>}>
       <Viewer files={reviewable} versions={onChange && !Object.keys(versions).length ? undefined : versions} initialId={preview} onClose={() => setPreview("")}/>
     </Suspense>}
   </section>;

@@ -12,6 +12,7 @@ import { appById } from "@open-workspace/client-core/apps";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useSession } from "@open-workspace/client-core/account";
 import type { AppPageProps, EmbeddedPageProps } from "@open-workspace/client-core/apps";
+import { DepartmentPicker } from "@open-workspace/client-core/people/DepartmentPicker";
 import { PageSurface, SurfaceSidebar } from "@open-workspace/client-core/frames/PageSurface";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { useSidebarHeaderAction } from "@open-workspace/client-core/interface";
@@ -550,14 +551,11 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
                         <option value="c">{t("approvals.unclassified")}</option>
                       </SelectControl>
                     </label>
-                    {!!catalog?.departments.length && <label><span>{t("approvals.department")}</span>
-                      <SelectControl value={department === undefined ? "" : "d" + department}
-                        onChange={e => setDepartment(e.target.value ? e.target.value.slice(1) : undefined)}>
-                        <option value="">{t("approvals.filter.all")}</option>
-                        {catalog.departments.map(d => <option key={d.id} value={"d" + d.id}>{d.name}</option>)}
-                        <option value="d">{t("approvals.noDepartment")}</option>
-                      </SelectControl>
-                    </label>}
+                    {!!catalog?.departments.length && <div className="ap-field"><span>{t("approvals.department")}</span>
+                      <DepartmentPicker label={t("approvals.department")} empty={t("approvals.filter.all")}
+                        ids={department === undefined ? [] : [department]} onChange={ids => setDepartment(ids[0])}
+                        items={[...catalog.departments, { id: "", name: t("approvals.noDepartment") }]}/>
+                    </div>}
                     {catalog?.categories.some(c => c.mergedInto) && <label><span>{t("approvals.grouping")}</span>
                       <SelectControl value={original ? "original" : "current"} onChange={e => {
                         setOriginal(e.target.value === "original");

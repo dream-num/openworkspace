@@ -1,6 +1,7 @@
 import { FormattedText } from "@open-workspace/client-core/ui/FormattedText";
 import { Suspense } from "react";
 import { appById } from "@open-workspace/client-core/apps";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayMoney } from "@open-workspace/client-core/localization";
 import { starterChoice } from "@open-workspace/core/approval-starters";
@@ -37,7 +38,7 @@ export function RequestFields({ detail }: { detail: ApprovalRequestDetail }) {
       const files = typeof val === "string" && val ? [{ fileId: val }] : Array.isArray(val)
         ? val.flatMap(item => item?.driveFileId ? [{ fileId: item.driveFileId }] : []) : [];
       if (!files.length || !Materials) return "—";
-      return <Suspense fallback={t("approvals.loading")}><Materials files={files} requestIds={[]}/></Suspense>;
+      return <Suspense fallback={<LoadingBar label={t("approvals.loading")}/>}><Materials files={files} requestIds={[]}/></Suspense>;
     }
     if (field.type === "line_items") {
       const rows = Array.isArray(val)

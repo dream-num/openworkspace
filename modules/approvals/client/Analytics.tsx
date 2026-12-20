@@ -1,3 +1,4 @@
+import { DepartmentPicker } from "@open-workspace/client-core/people/DepartmentPicker";
 import { useEffect, useId, useState } from "react";
 import { useT } from "@open-workspace/client-core/i18n";
 import { displayNumber } from "@open-workspace/client-core/localization";
@@ -128,6 +129,8 @@ export function Analytics({ catalog, onOpen, initial }: {
   const close = () => { if (!busy) { setModal(undefined); setError(""); } };
   const count = Object.values(filter).filter(value => value !== undefined && value !== false).length;
   const max = Math.max(1, ...rows.map(r => r.total));
+  const backlog = report?.stages.filter(stage => stage.overdue > 0).sort((a, b) => b.overdue - a.overdue)[0];
+  const returned = report?.templates.filter(template => template.returned > 0).sort((a, b) => b.returned - a.returned)[0];
   return <section className="ap-management">
     <div className="ap-management-head">
       <div><h2>{t("approvals.analytics")}</h2>
@@ -188,11 +191,10 @@ export function Analytics({ catalog, onOpen, initial }: {
           {catalog.categories.filter(c => filter.original || !c.mergedInto).map(c => <option key={c.id} value={"c" + c.id}>{c.name}</option>)}
           <option value="c">{t("approvals.unclassified")}</option>
         </SelectControl></label>
-      <label><span>{t("approvals.department")}</span>
-        <SelectControl value={filter.departmentId ?? ""} onChange={e => apply({ ...filter, departmentId: e.target.value || undefined })}>
-          <option value="">{t("approvals.filter.all")}</option>
-          {catalog.departments.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
-        </SelectControl></label>
+      <div className="ap-field"><span>{t("approvals.department")}</span>
+        <DepartmentPicker items={catalog.departments} label={t("approvals.department")} empty={t("approvals.filter.all")}
+          ids={filter.departmentId ? [filter.departmentId] : []} onChange={ids => apply({ ...filter, departmentId: ids[0] })}/>
+      </div>
       <label><span>{t("approvals.filter.state")}</span>
         <SelectControl value={filter.state ?? ""} onChange={e => apply({ ...filter, state: (e.target.value || undefined) as ApprovalReportFilter["state"] })}>
           <option value="">{t("approvals.filter.all")}</option>
@@ -212,6 +214,11 @@ export function Analytics({ catalog, onOpen, initial }: {
           ["overdue", displayNumber(total.overdue)], ["average", average(total)]] as const).map(([id, value]) =>
           <div key={id}><span>{t(`approvals.report.${id}`)}</span><strong>{value}</strong></div>)}
       </div>
+      {(backlog || returned) && <aside className="ap-help">
+        <strong>{t("approvals.author.insights")}</strong>
+        {backlog && <p>{t("approvals.author.backlog", { step: label(backlog, "stages"), count: backlog.overdue })}</p>}
+        {returned && <p>{t("approvals.author.returns", { template: label(returned, "templates"), count: returned.returned })}</p>}
+      </aside>}
       <div className="ap-breakdown">
         <label className="ap-field ap-group-picker">
           <SelectControl aria-label={t("approvals.report.group")} value={group} onChange={e => setGroup(e.target.value as Group)}>

@@ -1,0 +1,88 @@
+.ap-builder { display: grid; min-width: 0; gap: 12px; grid-template-columns: minmax(0, 1.2fr) minmax(328px, 1fr); align-items: start; }
+.ap-map, .ap-inspect { border-radius: var(--ow-radius-16); min-width: 0; padding: 16px; scroll-margin-block: calc(var(--ap-header-height) + 84px) 108px; }
+.ap-map { background: var(--ow-color-surface-tonal); container-type: inline-size; }
+.ap-marker, .ap-slot { display: flex; align-items: center; justify-content: center; }
+.ap-marker { gap: 8px; margin-inline: auto; width: fit-content; padding: 8px 18px; background: var(--ow-color-surface);
+  border: 1px solid var(--ow-color-outline-variant); border-radius: var(--ow-radius-pill); }
+.ap-slot { height: 48px; position: relative; }
+.ap-slot::before { content: ""; background: var(--ow-color-outline-variant); position: absolute; width: 2px; height: 100%; }
+.ap-panel .ap-slot button { display: grid; place-items: center; padding: 0; width: 32px; height: 32px; position: relative;
+  background: var(--ow-color-surface); border: 1px solid var(--ow-color-outline); }
+.ap-panel .ap-slot button[aria-pressed=true] { background: var(--ow-color-primary); color: var(--ow-color-on-primary); }
+.ap-map > .ap-route-path { max-width: 680px; margin-inline: auto; }
+.ap-panel .ap-node, .ap-panel .ap-insert-list button {
+  display: flex; gap: 12px; align-items: center; width: 100%; text-align: start; min-height: 64px;
+  padding: 12px 14px; background: var(--ow-color-surface); color: var(--ow-color-on-surface);
+  border: 1px solid var(--ow-color-outline-variant); border-radius: var(--ow-radius-12);
+}
+.ap-panel .ap-node[aria-pressed=true] { background: var(--ow-color-primary-container); border-color: var(--ow-color-primary); color: var(--ow-color-on-primary-container); }
+.ap-node > span, .ap-insert-list span { min-width: 0; overflow-wrap: anywhere; }
+.ap-node .ap-pill { margin-inline-start: auto; }
+.ap-node svg, .ap-insert-list svg { flex: none; color: var(--ow-color-primary); }
+.ap-node small, .ap-lanes small, .ap-insert-list small { display: block; margin-top: 4px; line-height: 1.45; font-size: var(--ow-font-size-13); color: var(--ow-color-on-surface-variant); }
+.ap-panel .ap-fold { display: block; margin: 4px auto; font-size: var(--ow-font-size-13); }
+.ap-lanes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 10px; }
+.ap-lanes[data-nested=true] { grid-template-columns: minmax(0, 1fr); }
+.ap-lanes section { text-align: center; min-width: 0; padding: 8px; border-inline-start: 2px solid var(--ow-color-outline-variant); background: var(--ow-color-surface-container-low); border-radius: var(--ow-radius-12); }
+.ap-lanes section > button, .ap-lanes section > strong { overflow-wrap: anywhere; font-size: var(--ow-font-size-14); display: block; margin-inline: auto; padding: 6px; }
+.ap-lanes .ap-node { padding: 10px; gap: 6px; flex-wrap: wrap; }
+.ap-inspect { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; border: 1px solid var(--ow-color-outline-variant); }
+.ap-inspect h3, .ap-inspect p { margin: 0; }
+.ap-inspect > .ap-route-tree > .ap-step { padding: 0; border: 0; }
+.ap-route-settings, .ap-insert-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.ap-help { font-size: var(--ow-font-size-14); line-height: 1.6; background: var(--ow-color-surface-tonal); color: var(--ow-color-on-surface-variant); padding: 12px; border-radius: var(--ow-radius-12); margin: 0; }
+.ap-route-settings .ap-help { flex: 1 1 100%; }
+.ap-panel .ap-inspect .ap-return { display: none; }
+.ap-override { padding-block: 12px; border-block-start: 1px solid var(--ow-color-outline-variant); }
+.ap-override > .ap-row { margin-block: 12px; justify-content: space-between; }
+.ap-predicates { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.ap-predicates > div { border-bottom: 1px solid var(--ow-color-outline-variant); }
+.ap-inspect .ap-condition { flex-direction: column; align-items: stretch; }
+.ap-inspect .ap-condition > :not(strong) { flex: auto; }
+.ap-inspect fieldset { min-width: 0; padding: 10px; border: 1px solid var(--ow-color-outline-variant); border-radius: var(--ow-radius-12); }
+.ap-inspect input[type=search] { padding: 12px; border-radius: var(--ow-radius-pill); border: 1px solid var(--ow-color-outline); color: inherit; background: var(--ow-color-surface); font: inherit; }
+.ap-inspect .ap-step-head .ap-row { gap: 2px; }
+.ap-inspect .ap-step-head .ap-row button { padding: 6px; }
+@container approvals (min-width: 920px) {
+  .ap-inspect { position: sticky; top: calc(var(--ap-header-height) + 12px); max-height: calc(100dvh - 245px); overflow: auto; }
+  .ap-layout .ap-designer:not([data-simple]) { grid-template-columns: 146px minmax(0, 1fr); gap: 14px; }
+}
+@container approvals (max-width: 919px) {
+  .ap-builder { grid-template-columns: minmax(0, 1fr); }
+  .ap-map, .ap-inspect { padding: 12px; }
+  .ap-panel .ap-inspect .ap-return { display: block; justify-self: start; }
+  .ap-panel .ap-slot button { height: 44px; width: 44px; }
+  .ap-slot { height: 60px; }
+}
+
+.ow-ui-dialog.ap-author-dialog { box-sizing: border-box; width: min(670px, calc(100vw - 32px)); overflow: hidden; }
+.ap-author-dialog .ow-ui-dialog-body { display: grid; align-content: start; grid-template-columns: minmax(0, 1fr); overflow: auto; gap: 14px; padding: 4px; }
+.ap-author-dialog .ow-ui-dialog-body > * { min-width: 0; }
+.ap-author-dialog h3 { margin-block: 0; }
+.ap-route-summary { margin: 0; padding-inline-start: 24px; display: grid; gap: 8px; }
+.ap-route-summary > li { background: var(--ow-color-surface); border-radius: var(--ow-radius-12); padding: 12px; overflow-wrap: anywhere; }
+.ap-route-summary > li > strong { display: inline-block; margin-bottom: 4px; }
+.ap-route-summary ol { margin-block: 8px; border-inline-start: 2px solid var(--ow-color-primary-container); padding-inline-start: 32px; }
+.ap-route-summary ol li { background: var(--ow-color-surface-tonal); }
+.ap-review-rules summary { cursor: pointer; color: var(--ow-color-primary); padding-block: 8px; }
+.ap-route-summary small { display: block; color: var(--ow-color-on-surface-variant); }
+.ap-designer .ap-mode-bar { flex-wrap: wrap; }
+.ap-panel:has(.ap-designer) { --ap-header-height: 0px; }
+.ap-designer-actions { z-index: 2; box-shadow: 0 32px 0 32px var(--ow-color-surface); clip-path: inset(0 0 -64px); }
+.ap-designer-actions > small { order: 1; min-width: 0; }
+@container approvals (max-width: 560px) {
+  .ap-designer-actions > small { flex-basis: 100%; }
+}
+.ap-designer-nav { box-shadow: 0 -24px 0 0 var(--ow-color-surface); }
+@container approvals (max-width: 919px) {
+  .ap-builder[data-detail] .ap-map, .ap-builder:not([data-detail]) .ap-inspect { display: none; }
+  .ap-builder .ap-inspect, .ap-builder .ap-map { scroll-margin-block-start: 72px; }
+  .ap-builder .ap-return { min-height: 44px; padding-inline: 4px; }
+  .ap-builder :is(.ap-field input, .ap-field textarea, input[type=search]) { font-size: var(--ow-font-size-16); }
+  .ap-designer-section[data-section="chain"] { padding-inline: 8px; }
+  .ap-builder .ap-map, .ap-builder .ap-inspect { padding-inline: 8px; }
+  .ap-inspect .ap-step { padding-inline: 0; }
+}
+@media (max-width: 640px) {
+  .ow-ui-dialog.ap-author-dialog { height: 100dvh; width: 100vw; border-radius: 0; max-height: none; padding: 16px; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+}

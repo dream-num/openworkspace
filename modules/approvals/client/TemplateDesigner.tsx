@@ -1,3 +1,6 @@
+import { DepartmentPicker } from "@open-workspace/client-core/people/DepartmentPicker";
+import { DesignTools, type Tool } from "./DesignTools";
+import { RouteCanvas } from "./RouteCanvas";
 import { PeoplePicker } from "@open-workspace/client-core/people/PeoplePicker";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
@@ -6,16 +9,18 @@ import { displayMoney } from "@open-workspace/client-core/localization";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
-import { ArrowUp, ArrowDown, Archive, Check, GitBranch, Layers, Plus, RefreshCw, Trash2 } from "@open-workspace/client-core/ui/icons";
+import { ArrowUp, ArrowDown, Archive, Check, FlaskConical, GitBranch, Sparkles, Layers, Plus, RefreshCw, Trash2 } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import {
   approvalFormFieldsOf,
   defaultSpecialCases,
+  normalizeSpecialCases,
   formQuestionTypes,
   normalizeFieldOptions,
   type ApprovalChainNode,
   type ApprovalSubmitterAudience,
   type ApprovalFieldType,
+  type ApprovalDesignReview,
   type ApprovalFormField,
   type ApprovalFormSchema,
   type ApprovalSpecialCasesConfig,
@@ -73,7 +78,11 @@ function DesignerWorkspace({ simple, hasVersions, children }: { simple: boolean;
           </button>
         ))}
       </nav>}
-      <div ref={editor} className="ap-form" style={{ gap: 16 }}>
+      <div ref={editor} className="ap-form" style={{ gap: 16 }} onFocusCapture={event => {
+        const section = event.target.closest<HTMLElement>("[data-section]")?.dataset.section;
+        const active = designerSections.find(item => item === section);
+        if (active) setCurrent(active);
+      }}>
         {children}
       </div>
     </div>
@@ -111,6 +120,7 @@ function decodeBranch(val: string): FormBranchTarget {
 function createEmptyDraft(t: ReturnType<typeof useT>) {
   return {
     id: "" as string,
+    revision: undefined as number | undefined,
     name: "",
     slug: "",
     category: "general",
@@ -149,6 +159,16 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
   const [advanced, setAdvanced] = useState(false);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(() => createEmptyDraft(t));
+  const [release, setRelease] = useState<ApprovalTemplateView>();
+  const [tool, setTool] = useState<Tool>();
+  const [beforePlan, setBeforePlan] = useState<typeof draft>();
+  const input = useMemo(() => ({
+    id: draft.id || undefined, scopeDepartmentId: draft.scopeDepartmentId || null, expectedRevision: draft.revision,
+    design: {
+      name: draft.name, formSchema: draft.formSchema, chainSpec: { ...draft.chain, nodes: draft.nodes }, specialCases: draft.specialCases,
+      departmentOverrides: draft.departmentOverrides, submitterAudience: draft.submitterAudience,
+    },
+  }), [draft]);
   const [versions, setVersions] = useState<ApprovalTemplateVersionView[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -170,6 +190,8 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
     setRestored(!!current);
     setDraftError(false);
     routes.current.clear();
+    setSelectNew(0);
+    setBeforePlan(undefined);
     setEditing(true);
   }
   const changed = editing && JSON.stringify(draft) !== baseline.current;
@@ -180,6 +202,7 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
       setDraftError(false);
       return;
     }
+    setNotice("");
     const ok = writeDraft(resumeKey, { original: baseline.current, draft, advanced });
     setDraftError(!ok);
     if (!ok) {
@@ -210,7 +233,7 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
     setError("");
     setNotice("");
     begin({
-      id: "",
+      id: "", revision: undefined,
       name: starter.name,
       slug: templates.some(item => item.slug === starter.slug) ? "" : starter.slug,
       category: activeCategory(starter.category),
@@ -240,7 +263,7 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
     setError("");
     setNotice("");
     begin({
-      id: copy ? "" : template.id,
+      id: copy ? "" : template.id, revision: copy ? undefined : template.updatedAt,
       chain: structuredClone(template.chainSpec),
       name: copy ? t("approvals.routing.duplicate", { name: template.name }) : template.name,
       slug: copy ? "" : template.slug,
@@ -296,7 +319,16 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
     }
   }
 
-  const needsApprovers = !draft.nodes.length || incompleteRoute(draft.nodes, approvalFormFieldsOf(draft.formSchema)) ||
+  function changeOverride(index: number, patch: Partial<DepartmentRouteOverride>) {
+    setDraft(prev => ({
+      ...prev,
+      departmentOverrides: prev.departmentOverrides.map((item, i) => i === index ? { ...item, ...patch } : item),
+    }));
+  }
+
+  const needsApprovers = draft.departmentOverrides.some(item => item.chainSpec &&
+    (!item.chainSpec.nodes.length || incompleteRoute(item.chainSpec.nodes, approvalFormFieldsOf(draft.formSchema)))) ||
+    !draft.nodes.length || incompleteRoute(draft.nodes, approvalFormFieldsOf(draft.formSchema)) ||
     (draft.submitterAudience.kind !== "everyone" && !draft.submitterAudience.ids?.length);
   async function saveTemplate(publish: boolean) {
     setBusy(true);
@@ -319,7 +351,9 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
       };
       let next = draft;
       if (draft.id) {
-        const updated = await approvalsApi.updateTemplate({ id: draft.id, ...payload });
+        const updated = await approvalsApi.updateTemplate({ id: draft.id, expectedRevision: draft.revision, ...payload });
+        next = { ...draft, revision: updated.updatedAt };
+        setDraft(next);
         const full = await approvalsApi.getTemplate(updated.id);
         setVersions(full.versions);
       } else {
@@ -328,11 +362,12 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
           ...(draft.slug.trim() ? { slug: draft.slug.trim() } : {}),
           scopeDepartmentId: draft.scopeDepartmentId || null,
         });
-        next = { ...draft, id: created.id, slug: created.slug };
+        next = { ...draft, id: created.id, slug: created.slug, revision: created.updatedAt };
         setDraft(next);
         const full = await approvalsApi.getTemplate(created.id);
         setVersions(full.versions);
       }
+      setBeforePlan(undefined);
       baseline.current = JSON.stringify(next);
       writeDraft(resumeKey);
       setDraftSource("edit." + next.id);
@@ -346,12 +381,14 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
     }
   }
 
-  async function publishExisting(id: string) {
+  async function publishExisting(id: string, review: ApprovalDesignReview) {
     setBusy(true);
     setError("");
     setNotice("");
     try {
-      await approvalsApi.publishTemplate(id);
+      setRelease(undefined);
+      if (!review.reviewKey) throw new Error(review.issues.map(item => item.message).join(" "));
+      await approvalsApi.publishTemplate(id, review.revision, review.reviewKey);
       setNotice(t("approvals.templates.publishedNotice"));
       onRefresh();
     } catch (cause) {
@@ -510,7 +547,7 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
 
   function newStep(): ApprovalStepSpec {
     return {
-      id: `step-${Date.now()}`,
+      id: crypto.randomUUID(),
       kind: "step",
       label: t("approvals.draft.step"),
       mode: "any_one",
@@ -518,10 +555,7 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
     };
   }
 
-  function addStepNode() {
-    const step = newStep();
-    setDraft((prev) => ({ ...prev, nodes: [...prev.nodes, step] }));
-  }
+  const [selectNew, setSelectNew] = useState(0);
 
   const amountFields = draft.formSchema.fields.filter(field => field.type === "currency" || field.type === "number" ||
     field.type === "line_items" || field.id === draft.formSchema.amountFieldId);
@@ -536,21 +570,27 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
     };
   }
 
-  function addBranchNode() {
-    const node: ApprovalChainNode = {
-      id: `branch-${Date.now()}`,
+  function makeNode(kind: ApprovalTargetSpec["kind"] | "branch"): ApprovalChainNode {
+    if (kind !== "branch") {
+      const target: ApprovalTargetSpec = kind === "manager_chain" ? managerChain() :
+        kind === "department_heads" ? { kind, departmentIds: [] } : kind === "users" ? { kind, userIds: [] } :
+        kind === "role" ? { kind, roleId: "" } : kind === "group" ? { kind, groupId: "" } : { kind };
+      return { ...newStep(), label: t(`approvals.target.${kind}`), target, mode: kind === "department_heads" ? "all" : "any_one" };
+    }
+    return {
+      id: crypto.randomUUID(),
       kind: "branch",
       label: t("approvals.draft.condition"),
       branches: [
         {
-          id: `cond-${Date.now()}`,
+          id: crypto.randomUUID(),
           label: t("approvals.draft.branch"),
           when: amountField
-            ? { kind: "leaf", field: amountField, op: "gt", value: 10000 }
+            ? { kind: "leaf", field: amountField, op: "gt", value: "" }
             : { kind: "leaf", field: draft.formSchema.fields[0]?.id ?? "", op: "eq", value: "" },
           steps: [
             {
-              id: `bstep-${Date.now()}`,
+              id: crypto.randomUUID(),
               kind: "step",
               label: t("approvals.draft.escalated"),
               mode: "any_one",
@@ -561,7 +601,12 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
       ],
       defaultSteps: [],
     };
-    setDraft((prev) => ({ ...prev, nodes: [...prev.nodes, node] }));
+  }
+
+  function addBranchNode() {
+    const node = makeNode("branch");
+    setSelectNew(value => value + 1);
+    setDraft(prev => ({ ...prev, nodes: [...prev.nodes, node] }));
   }
 
   const routeFields = approvalFormFieldsOf(starterSchema(draft.slug, draft.formSchema, locale));
@@ -612,29 +657,14 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
       if (node.kind !== "step") return;
       replace(index, { ...node, target, mode: target.kind === "department_heads" && node.target.kind !== target.kind ? "all" : node.mode });
     }
-    function move(index: number, offset: number) {
-      const ordered = [...nodes];
-      ordered.splice(index + offset, 0, ...ordered.splice(index, 1));
-      change(ordered);
-    }
     return <div className="ap-route-tree">{nodes.map((node, idx) => {
       const label = node.label ? starterText(draft.slug, "node." + node.id, node.label, locale) : t("approvals.designer.branchTitle");
-      const actions = advanced && <div className="ap-row">
-        {nodes.length > 1 && <>
-          <IconButton icon={ArrowUp} size="sm" disabled={idx === 0} label={t("approvals.routing.up")} onClick={() => move(idx, -1)}/>
-          <IconButton icon={ArrowDown} size="sm" disabled={idx === nodes.length - 1} label={t("approvals.routing.down")} onClick={() => move(idx, 1)}/>
-        </>}
-        <IconButton icon={Trash2} size="sm" label={t("approvals.action.remove")} onClick={() => change(nodes.filter((_, i) => idx !== i))}/>
-      </div>;
       if (node.kind === "branch") {
-        const path = (steps: ApprovalChainNode[], update: (steps: ApprovalChainNode[]) => void) => <>
-          {renderRoute(steps, update)}
-          <button type="button" className="ap-secondary ap-btn-inline" onClick={() => update([...steps, newStep()])}>
-            <Plus size={16}/>{t("approvals.designer.addStep")}
-          </button>
-        </>;
         return <div className="ap-step ap-branch" key={node.id}>
-          <div className="ap-step-head"><strong>{label}</strong>{actions}</div>
+          <label className="ap-field"><span>{t("approvals.detail.stepLabel")}</span>
+            <input value={label} onChange={e => replace(idx, { ...node, label: e.target.value })}/>
+          </label>
+          <p className="ap-help">{t("approvals.author.help.branch")}</p>
           {node.branches.map((branch, i) => {
             const patch = (value: Partial<typeof branch>) => replace(idx, {
               ...node, branches: node.branches.map((row, index) => i === index ? { ...row, ...value } : row),
@@ -645,7 +675,16 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
                 {node.branches.length > 1 && <IconButton icon={Trash2} size="sm" label={t("approvals.action.remove")}
                   onClick={() => replace(idx, { ...node, branches: node.branches.filter(item => item !== branch) })}/>}
               </div>
-              {path(branch.steps, steps => patch({ steps }))}
+              <div className="ap-row">
+                {node.branches.length > 1 && [-1, 1].map(offset => <IconButton key={offset} icon={offset < 0 ? ArrowUp : ArrowDown}
+                  disabled={!node.branches[i + offset]} label={t(offset < 0 ? "approvals.routing.up" : "approvals.routing.down")}
+                  onClick={() => {
+                    const branches = [...node.branches];
+                    branches.splice(i + offset, 0, ...branches.splice(i, 1));
+                    replace(idx, { ...node, branches });
+                  }}/>)}
+                {branch.steps.map(step => <span className="ap-pill" key={step.id}>{step.label}</span>)}
+              </div>
             </div>;
           })}
           <button type="button" className="ap-btn-inline" onClick={() => replace(idx, {
@@ -657,19 +696,15 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
           <div className="ap-branch-path">
             <strong>{t("approvals.routing.otherwise")}</strong>
             {!node.defaultSteps.length && <span className="ap-muted">{t("approvals.routing.skip")}</span>}
-            {path(node.defaultSteps, defaultSteps => replace(idx, { ...node, defaultSteps }))}
+            {node.defaultSteps.map(step => <span key={step.id} className="ap-pill">{step.label}</span>)}
           </div>
         </div>;
       }
       const selected = node.target;
       const multi = ["users", "department_heads", "group", "role"].includes(selected.kind);
       return <div className="ap-step ap-route-step" key={node.id}>
-        <div className="ap-step-head">
-          <span className="ap-pill">{t("approvals.routing.count", { index: idx + 1 })}</span>
-          <strong>{label}</strong>{actions}
-        </div>
-        <details open={!advanced || node === first || multi || !node.label || node.label === t("approvals.draft.step")}>
-          <summary hidden={!advanced}>{t(`approvals.target.${selected.kind}`)}{multi && " · " + t(`approvals.mode.${node.mode}`)}</summary>
+        {!advanced && <div className="ap-step-head"><strong>{label}</strong></div>}
+        <div className="ap-route-settings">
           <div className="ap-row">
             {advanced && <label className="ap-field" style={{ flex: 1 }}>
               <span>{t("approvals.detail.stepLabel")}</span>
@@ -720,19 +755,16 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
                 onChange={event => updateTarget(idx, { ...selected, level: Math.max(1, Math.min(10, Number(event.target.value))) })}/>
             </label>}
           </div>
-          {node.target.kind === "department_heads" && <div className="ap-department-list">
-            <p className="ap-muted">{t("approvals.setup.departments")}</p>
-            {departments.map(dept => {
-              if (node.target.kind !== "department_heads") return null;
-              const selected = node.target.departmentIds;
-              return <label className="ap-check" key={dept.id}>
-                <input type="checkbox" checked={selected.includes(dept.id)}
-                  onChange={event => updateTarget(idx, { kind: "department_heads", departmentIds: event.target.checked
-                    ? [...selected, dept.id] : selected.filter(id => id !== dept.id) })}/>
-                {dept.displayPath?.replace(/^\//, "") || dept.name}
-              </label>;
-            })}
+          {advanced && <p className="ap-help">{t(`approvals.author.help.${selected.kind}`)}</p>}
+          {multi && <p className="ap-help">{t(`approvals.author.${node.mode}`)}</p>}
+          {selected.kind === "department_heads" && <div className="ap-department-list">
+            <DepartmentPicker items={departments} ids={selected.departmentIds} label={t("approvals.target.department_heads")}
+              multiple minimumHeads={2} onChange={departmentIds => updateTarget(idx, { kind: "department_heads", departmentIds })}/>
+            <small>{t("approvals.setup.departments")}</small>
           </div>}
+          {selected.kind === "department_head" && <DepartmentPicker items={departments} ids={selected.departmentId ? [selected.departmentId] : []}
+            label={t("approvals.target.department_head")} empty={t("approvals.author.requesterDept")} minimumHeads={1}
+            onChange={ids => updateTarget(idx, { ...selected, departmentId: ids[0] })}/>}
           {node.target.kind === "users" && <ApproverPicker ids={node.target.userIds}
             onChange={userIds => updateTarget(idx, { kind: "users", userIds })}/>}
           {node.target.kind === "group" && <div className="ap-field">
@@ -750,7 +782,7 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
                     const kind = e.target.value;
                     if (kind === "levels") updateTarget(idx, { kind: "manager_chain", stopRule: { kind: "levels", maxLevels: 2 } });
                     else if (kind === "until_title_or_role")
-                      updateTarget(idx, { kind: "manager_chain", stopRule: { kind: "until_title_or_role", title: "Director" } });
+                      updateTarget(idx, { kind: "manager_chain", stopRule: { kind: "until_title_or_role", title: "" } });
                     else if (kind === "until_department_level")
                       updateTarget(idx, { kind: "manager_chain", stopRule: { kind: "until_department_level", targetDepth: 1 } });
                     else
@@ -768,6 +800,32 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
                   )}
                 </SelectControl>
               </label>
+              <p className="ap-help">{t(`approvals.author.${node.target.stopRule.kind}`)}</p>
+              {selected.kind === "manager_chain" && selected.stopRule.kind === "until_title_or_role" && (() => {
+                const stop = selected.stopRule;
+                return <>
+                  <label className="ap-field"><span>{t("approvals.author.title")}</span>
+                    <input value={stop.title ?? ""} onChange={e => updateTarget(idx, { ...selected, stopRule: { ...stop, title: e.target.value } })}/>
+                  </label>
+                  <label className="ap-field"><span>{t("approvals.designer.orgRole")}</span>
+                    <SelectControl value={stop.roleId ?? ""} onChange={e => updateTarget(idx, { ...selected, stopRule: { ...stop, roleId: e.target.value || undefined } })}>
+                      <option value="">{t("approvals.author.noRole")}</option>
+                      {roles.map(role => <option key={role.id} value={role.id}>{role.name}</option>)}
+                    </SelectControl>
+                  </label>
+                  <label className="ap-check"><Checkbox checked={!!stop.untilDepartmentHead}
+                    onChange={e => updateTarget(idx, { ...selected, stopRule: { ...stop, untilDepartmentHead: e.target.checked } })}/>
+                    {t("approvals.author.headStop")}</label>
+                </>;
+              })()}
+              {selected.kind === "manager_chain" && selected.stopRule.kind === "until_department_level" && <label className="ap-field">
+                <span>{t("approvals.author.depth")}</span>
+                <input type="number" min={0} value={selected.stopRule.targetDepth}
+                  onChange={e => updateTarget(idx, { ...selected, stopRule: { kind: "until_department_level", targetDepth: Math.max(0, Number(e.target.value)) } })}/>
+              </label>}
+              {selected.kind === "manager_chain" && selected.stopRule.kind === "until_approval_limit" &&
+                <p>{t("approvals.author.basis", { field: routeFields.find(field => field.id === amountField)?.label ?? t("approvals.routing.fieldMissing"),
+                  currency: selected.stopRule.currency ?? draft.formSchema.defaultCurrency ?? "USD" })}</p>}
               {node.target.stopRule.kind === "levels" && (
                 <label className="ap-field" style={{ width: 120 }}>
                   <span>{t("approvals.designer.maxLevels")}</span>
@@ -795,7 +853,8 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
                 value={node.target.roleId}
                 onChange={(e) => updateTarget(idx, { kind: "role", roleId: e.target.value })}
               >
-                {roles.length === 0 && <option value={node.target.roleId}>{node.target.roleId}</option>}
+                {!node.target.roleId && <option value="">{t("approvals.author.noRole")}</option>}
+                {roles.length === 0 && node.target.roleId && <option value={node.target.roleId}>{node.target.roleId}</option>}
                 {roles.map((r) => (
                   <option key={r.id} value={r.id}>
                     {r.name}
@@ -807,7 +866,7 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
               </SelectControl>
             </label>
           )}
-        </details>
+        </div>
       </div>;
     })}</div>;
   }
@@ -830,6 +889,9 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
         )}
       </div>
 
+      {release && <DesignTools tool="review" stored slug={release.slug} directory={{ departments, groups, roles }}
+        input={{ id: release.id, expectedRevision: release.updatedAt, design: release }}
+        close={() => setRelease(undefined)} apply={() => {}} publish={review => void publishExisting(release.id, review)}/>}
       {!editing && error && (
         <p role="alert" className="ap-error">
           {error}
@@ -839,7 +901,23 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
 
       {editing ? (
         <DesignerWorkspace simple={!advanced} hasVersions={versions.length > 0}>
+          {tool && <DesignTools directory={{ departments, groups, roles }} tool={tool} input={input} slug={draft.slug} close={() => setTool(undefined)}
+            publish={() => { setTool(undefined); void saveTemplate(true); }}
+            apply={design => {
+              setBeforePlan(draft);
+              setDraft({ ...draft, name: design.name, nodes: design.chainSpec.nodes, chain: design.chainSpec,
+                formSchema: design.formSchema, specialCases: normalizeSpecialCases(design.specialCases) });
+              setSelectNew(n => n + 1);
+              setTool(undefined);
+              setAdvanced(true);
+            }}/>}
           <div className="ap-mode-bar">
+            <button type="button" className="ap-btn-inline" onClick={() => setTool("assistant")}>
+              <Sparkles size={18}/>{t("approvals.author.assistant")}
+            </button>
+            {beforePlan && <button type="button" onClick={() => { setDraft(beforePlan); setBeforePlan(undefined); }}>
+              {t("approvals.author.undoPlan")}
+            </button>}
             <strong>{t(advanced ? "approvals.setup.advanced" : "approvals.setup.simple")}</strong>
             <button type="button" className="ap-secondary" onClick={() => setAdvanced(!advanced)}>
               {t(advanced ? "approvals.setup.simple" : "approvals.setup.advanced")}
@@ -858,21 +936,12 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
                   {categories.filter(c => c.enabled).map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
                 </SelectControl>
               </label>
-              {(departments.length > 0 || draft.scopeDepartmentId) && <label className="ap-field" style={{ flex: 1 }}>
+              {(departments.length > 0 || draft.scopeDepartmentId) && <div className="ap-field" style={{ flex: 1 }}>
                 <span>{t("approvals.designer.scopeDepartment")}</span>
-                <SelectControl
-                  value={draft.scopeDepartmentId}
-                  disabled={Boolean(draft.id)}
-                  onChange={(e) => setDraft({ ...draft, scopeDepartmentId: e.target.value })}
-                >
-                  <option value="">{t("approvals.designer.orgWide")}</option>
-                  {departments.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.displayPath ?? d.name}
-                    </option>
-                  ))}
-                </SelectControl>
-              </label>}
+                <DepartmentPicker disabled={!!draft.id} items={departments} ids={draft.scopeDepartmentId ? [draft.scopeDepartmentId] : []}
+                  label={t("approvals.designer.scopeDepartment")} empty={t("approvals.designer.orgWide")}
+                  onChange={ids => setDraft({ ...draft, scopeDepartmentId: ids[0] ?? "" })}/>
+              </div>}
             </div>
             <label className="ap-field">
               <span>{t("approvals.routing.who")}</span>
@@ -883,7 +952,8 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
             </label>
             {audience.kind === "users" ? <ApproverPicker submitters ids={audience.ids ?? []} onChange={ids => setAudience({ ...audience, ids })}/> :
               audience.kind !== "everyone" && <div className="ap-row">
-                {members.map(item => <label key={item.id} className="ap-check">
+                {audience.kind === "departments" ? <DepartmentPicker items={departments} multiple label={t("approvals.routing.departments")}
+                  ids={audience.ids ?? []} onChange={ids => setAudience({ ...audience, ids })}/> : members.map(item => <label key={item.id} className="ap-check">
                   <input type="checkbox" checked={!!audience.ids?.includes(item.id)}
                     onChange={event => setAudience({ ...audience, ids: event.target.checked
                       ? [...(audience.ids ?? []), item.id] : audience.ids?.filter(id => id !== item.id) })}/>{item.name}
@@ -1261,11 +1331,10 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
           <div className="ap-designer-section" data-section="chain" tabIndex={-1}>
             <div className="ap-row" style={{ justifyContent: "space-between" }}>
               <h3 style={{ margin: 0 }}>{t(advanced ? "approvals.designer.chainHeading" : "approvals.designer.nav.chain")}</h3>
+              <button type="button" className="ap-btn-inline" onClick={() => setTool("simulation")}>
+                <FlaskConical size={18}/>{t("approvals.author.simulation")}
+              </button>
               {advanced && <div className="ap-row">
-                <button type="button" className="ap-secondary ap-btn-inline" onClick={addStepNode}>
-                  <Plus size={16} />
-                  {t("approvals.designer.addStep")}
-                </button>
                 <button type="button" className="ap-secondary ap-btn-inline" onClick={addBranchNode}>
                   <Plus size={16} />
                   {t("approvals.designer.addBranch")}
@@ -1278,7 +1347,7 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
 
             {!advanced && <label className="ap-field">
               <span>{t("approvals.routing.method")}</span>
-              <SelectControl value={preset} onChange={event => chooseRoute(event.target.value)}>
+              <SelectControl value={preset} disabled={preset === "custom"} onChange={event => chooseRoute(event.target.value)}>
                 {(preset === "custom" || routes.current.has("custom")) && <option value="custom">{t("approvals.routing.custom")}</option>}
                 <option value="manager">{t("approvals.target.manager")}</option>
                 <option value="sequence">{t("approvals.routing.sequence")}</option>
@@ -1287,10 +1356,64 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
                 <option value="department_heads">{t("approvals.target.department_heads")}</option>
               </SelectControl>
             </label>}
-            {!advanced && preset === "custom"
-              ? <p className="ap-muted">{t("approvals.setup.preserved", { count: draft.nodes.length })}</p>
+            {advanced ? <RouteCanvas key={draftSource + selectNew} defaultLast={selectNew > 0}
+              nodes={draft.nodes} fields={routeFields} departments={departments}
+              label={node => node.label ? starterText(draft.slug, "node." + node.id, node.label, locale) : t("approvals.designer.branchTitle")}
+              change={nodes => setDraft(prev => ({ ...prev, nodes }))} create={makeNode}
+              edit={(node, change) => renderRoute([node], nodes => change(nodes[0]))}/>
+              : preset === "custom"
+              ? <div className="ap-help">
+                <p>{t("approvals.setup.preserved", { count: draft.nodes.length })}</p>
+                <ol>{draft.nodes.map(node => <li key={node.id}>{node.label || t("approvals.designer.branchTitle")}</li>)}</ol>
+                <button type="button" onClick={() => setAdvanced(true)}>{t("approvals.author.openRoute")}</button>
+              </div>
               : renderRoute(draft.nodes, nodes => setDraft({ ...draft, nodes }))}
+            {advanced && <details className="ap-copy-to">
+              <summary>{t("approvals.author.cc")}</summary>
+              <p className="ap-muted">{t("approvals.author.ccHelp")}</p>
+              <ApproverPicker ids={draft.chain.copyToUserIds ?? []} submitters
+                onChange={copyToUserIds => setDraft({ ...draft, chain: { ...draft.chain, copyToUserIds } })}/>
+            </details>}
             {advanced && <RouteTest nodes={localized(draft.nodes)} fields={routeFields}/>}
+            {advanced && <details className="ap-copy-to">
+              <summary>{t("approvals.author.section.departmentOverrides")}</summary>
+              <p className="ap-muted">{t("approvals.author.overrideHelp")}</p>
+              {draft.departmentOverrides.map((item, index) => {
+                const department = departments.find(d => d.id === item.departmentId);
+                const name = department?.displayPath || department?.name || t("workspace.departments.unavailable");
+                return <details key={item.departmentId} className="ap-override">
+                  <summary>{name}</summary>
+                  <div className="ap-row">
+                    <label className="ap-check"><Checkbox checked={item.includeDescendants}
+                      onChange={event => changeOverride(index, { includeDescendants: event.target.checked })}/>
+                      {t("approvals.routing.sub")}
+                    </label>
+                    <button type="button" onClick={() => setDraft(prev => ({
+                      ...prev, departmentOverrides: prev.departmentOverrides.filter((_, i) => i !== index),
+                    }))}>{t("approvals.author.removeOverride")}</button>
+                  </div>
+                  {item.chainSpec ? <RouteCanvas defaultLast={false} nodes={item.chainSpec.nodes} departments={departments} fields={routeFields}
+                    label={node => node.label || t("approvals.designer.branchTitle")} create={makeNode}
+                    change={nodes => changeOverride(index, { chainSpec: { ...item.chainSpec, nodes } })}
+                    edit={(node, change) => renderRoute([node], nodes => change(nodes[0]))}/> :
+                    <p>{t("approvals.author.inherited")}</p>}
+                </details>;
+              })}
+              <DepartmentPicker label={t("approvals.author.addOverride")} empty={t("approvals.author.addOverride")}
+                items={departments} ids={[]} onChange={ids => {
+                  const departmentId = ids[0];
+                  if (!departmentId) return;
+                  if (draft.departmentOverrides.some(item => item.departmentId === departmentId)) {
+                    setError(t("approvals.author.alreadyConfigured"));
+                    return;
+                  }
+                  setError("");
+                  setDraft(prev => ({ ...prev, departmentOverrides: [...prev.departmentOverrides, {
+                    departmentId, includeDescendants: false,
+                    chainSpec: structuredClone({ ...prev.chain, nodes: prev.nodes }),
+                  }] }));
+                }}/>
+            </details>}
             {needsApprovers && <p className="ap-error">{t("approvals.routing.validation")}</p>}
           </div>
 
@@ -1298,6 +1421,7 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
           {advanced && <>
           <div className="ap-designer-section" data-section="specialCases" tabIndex={-1}>
             <h3>{t("approvals.designer.specialCasesHeading")}</h3>
+            <p className="ap-help">{t("approvals.author.exceptions")}</p>
             <div className="ap-row">
               <label className="ap-field" style={{ flex: 1 }}>
                 <span>{t("approvals.special.approverIsSubmitter")}</span>
@@ -1367,6 +1491,20 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
                   }
                 />
               </label>
+              <label className="ap-field" style={{ flex: 1 }}>
+                <span>{t("approvals.author.timeoutAction")}</span>
+                <SelectControl value={draft.specialCases.timeouts.action} onChange={event => updateSpecialCases({
+                  timeouts: { ...draft.specialCases.timeouts, action: event.target.value as ApprovalSpecialCasesConfig["timeouts"]["action"] },
+                })}>
+                  <option value="escalate_next_level">{t("approvals.author.toManager")}</option>
+                  <option value="reassign_template_admins">{t("approvals.author.toAdmins")}</option>
+                  <option value="expire">{t("approvals.author.expire")}</option>
+                </SelectControl>
+              </label>
+            </div>
+            {draft.specialCases.timeouts.escalateAfterHours <= draft.specialCases.timeouts.remindAfterHours &&
+              <p role="alert" className="ap-error">{t("approvals.author.timing")}</p>}
+            <div className="ap-row">
               <label className="ap-check">
                 <Checkbox
                   checked={draft.specialCases.awayDelegate.enabled}
@@ -1436,7 +1574,7 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
           <div className="ap-row ap-designer-actions">
             {error && <p role="alert" className="ap-error">{error}</p>}
             {notice && <p role="status" className="ap-notice">{notice}</p>}
-            <button type="button" className="ap-primary ap-btn-inline" disabled={busy || !draft.name.trim() || needsApprovers} onClick={() => saveTemplate(true)}>
+            <button type="button" className="ap-primary ap-btn-inline" disabled={busy || !draft.name.trim() || needsApprovers} onClick={() => setTool("review")}>
               <Check size={16} />
               {t("approvals.action.savePublish")}
             </button>
@@ -1488,7 +1626,7 @@ export function TemplateDesigner({ categories, templates, starters: originals, c
                               {t("approvals.routing.copy")}
                             </button>
                             {tpl.status === "draft" && (
-                              <button type="button" className="ap-secondary" disabled={busy} onClick={() => publishExisting(tpl.id)}>
+                              <button type="button" className="ap-secondary" disabled={busy} onClick={() => setRelease(tpl)}>
                                 {t("approvals.action.publish")}
                               </button>
                             )}

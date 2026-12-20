@@ -1,4 +1,5 @@
-import type { ApprovalCover } from "@open-workspace/core/approvals";
+import type { DepartmentChoice } from "@open-workspace/client-core/people/DepartmentPicker";
+import type { ApprovalCover, ApprovalDesignInput, ApprovalDesignReview } from "@open-workspace/core/approvals";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import type {
   ApprovalCatalog, ApprovalCategoryEdit, ApprovalReport, ApprovalReportFilter, ApprovalReportPreset,
@@ -44,11 +45,7 @@ export interface ReportingSyncResult {
   lockedRecordIds: string[];
 }
 
-export interface DepartmentOption {
-  id: string;
-  name: string;
-  displayPath?: string;
-}
+export type DepartmentOption = DepartmentChoice;
 
 export interface OrgRoleOption {
   id: string;
@@ -149,6 +146,10 @@ export const approvalsApi = {
     }),
 
   // Templates & Starters
+  reviewDesign: (input: ApprovalDesignInput) => callCapability<ApprovalDesignReview>("approvals.template.review", input),
+  planDesign: (input: ApprovalDesignInput & { goal: string }) => callCapability<ApprovalDesignReview>("approvals.template.generate", input),
+  simulateDesign: (input: ApprovalDesignInput & { samples: Record<string, unknown>[]; requesterId?: string }) =>
+    callCapability<ApprovalDesignReview>("approvals.template.simulate", input),
   listStarters: () => callCapability<{ starters: ApprovalStarterTemplate[] }>("approvals.template.starters", {}),
 
   listTemplates: (input: { status?: ApprovalTemplateStatus; category?: string; includeAll?: boolean } = {}) =>
@@ -176,6 +177,7 @@ export const approvalsApi = {
   }) => callCapability<ApprovalTemplateView>("approvals.template.create", input),
 
   updateTemplate: (input: {
+    expectedRevision?: number;
     id: string;
     name?: string;
     description?: string;
@@ -192,7 +194,7 @@ export const approvalsApi = {
     publish?: boolean;
   }) => callCapability<ApprovalTemplateView>("approvals.template.update", input),
 
-  publishTemplate: (id: string) => callCapability<ApprovalTemplateView>("approvals.template.publish", { id }),
+  publishTemplate: (id: string, expectedRevision?: number, reviewKey?: string) => callCapability<ApprovalTemplateView>("approvals.template.publish", { id, expectedRevision, reviewKey }),
 
   archiveTemplate: (id: string) => callCapability<ApprovalTemplateView>("approvals.template.archive", { id }),
 

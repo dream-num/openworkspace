@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from "react";
 import { approvalRequestStatuses, type ApprovalHubItem, type ApprovalRequestDetail, type ApprovalRequestStatus, type ApprovalTemplateView } from "@open-workspace/core/approvals";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayMoney } from "@open-workspace/client-core/localization";
 import { activityCalendar, displayDate } from "@open-workspace/client-core/model";
@@ -143,7 +144,7 @@ export function ApprovalPicker({ selected, exclude, onClose, onPick }: {
         </label>
         <IconButton icon={Eye} label={t("approvals.materials.preview", { name: item.title })} onClick={() => setPreview(item.id)}/>
       </div>)}
-      {error ? <p role="alert">{error}</p> : loading ? <p role="status">{t("approvals.loading")}</p>
+      {error ? <p role="alert">{error}</p> : loading ? <LoadingBar label={t("approvals.loading")}/>
         : hasMore && last ? <button type="button" className="text-button" onClick={() => setAfter({ id: last.id, createdAt: last.createdAt })}>{t("approvals.materials.loadMore")}</button>
         : !visible.length && <p role="status">{t("approvals.materials.empty")}</p>}
     </div>

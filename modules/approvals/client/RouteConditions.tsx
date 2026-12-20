@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useT } from "@open-workspace/client-core/i18n";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import {
-  flattenChainNodes, type ApprovalChainNode, type ApprovalConditionExpr,
+  flattenChainNodes, normalizeFieldOptions, type ApprovalChainNode, type ApprovalConditionExpr,
   type ApprovalConditionOp, type ApprovalFormField, type ApprovalTemplateVersionView,
 } from "@open-workspace/core/approvals";
 
@@ -57,35 +57,66 @@ export function Condition({ expr, fields, change }: {
   expr: ApprovalConditionExpr; fields: ApprovalFormField[]; change: (expr: ApprovalConditionExpr) => void;
 }) {
   const t = useT();
+  function blank(): RecordValue {
+    return { kind: "leaf", field: fields[0]?.id ?? "", op: "eq", value: "" };
+  }
   if (expr.kind === "not") return <fieldset><legend>{t("approvals.routing.not")}</legend>
     <Condition expr={expr.condition} fields={fields} change={condition => change({ ...expr, condition })}/>
+    <button type="button" onClick={() => change(expr.condition)}>{t("approvals.author.include")}</button>
   </fieldset>;
-  if (expr.kind !== "leaf") return <fieldset>
-    <legend>{t(`approvals.routing.${expr.kind}`)}</legend>
-    {expr.conditions.map((child, index) => <Condition key={index} expr={child} fields={fields}
-      change={next => change({ ...expr, conditions: expr.conditions.map((item, i) => index === i ? next : item) })}/>)}
+  if (expr.kind !== "leaf") return <fieldset className="ap-predicates">
+    <legend>{t("approvals.author.group")}</legend>
+    <SelectControl aria-label={t("approvals.author.group")} value={expr.kind}
+      onChange={event => change({ ...expr, kind: event.target.value === "and" ? "and" : "or" })}>
+      {["and", "or"].map(kind => <option key={kind} value={kind}>{t(`approvals.routing.${kind}`)}</option>)}
+    </SelectControl>
+    {expr.conditions.map((child, index) => <div key={index}>
+      <Condition expr={child} fields={fields}
+        change={next => change({ ...expr, conditions: expr.conditions.map((item, i) => index === i ? next : item) })}/>
+      <button type="button" onClick={() => {
+        const rest = expr.conditions.filter((_, i) => i !== index);
+        change(rest.length > 1 ? { ...expr, conditions: rest } : rest[0] ?? blank());
+      }}>{t("approvals.action.remove")}</button>
+    </div>)}
+    <button type="button" onClick={() => change({ ...expr, conditions: [...expr.conditions, blank()] })}>
+      {t("approvals.author.addCondition")}
+    </button>
   </fieldset>;
 
   const selected = fields.find(item => item.id === expr.field);
+  const choices = normalizeFieldOptions(selected?.options);
+  const options = operators.filter(op => op === expr.op || !selected || (["gt", "gte", "lt", "lte"].includes(op)
+    ? numeric(selected) : op !== "contains" || !numeric(selected)));
   function update(raw: string, condition: RecordValue) {
     const value = condition.op === "in" ? raw.split(",").map(text => text.trim()) :
       numeric(selected) && raw !== "" && Number.isFinite(Number(raw)) ? Number(raw) : raw;
     change({ ...condition, value });
   }
-  return <div className="ap-condition">
+  return <><div className="ap-condition">
     <strong>{t("approvals.routing.if")}</strong>
     <SelectControl aria-label={t("approvals.designer.condField")} value={expr.field}
-      onChange={event => change({ ...expr, field: event.target.value, value: "" })}>
+      onChange={event => change({ ...expr, field: event.target.value, op: "eq", value: "" })}>
       {!selected && <option value={expr.field}>{expr.field.startsWith("$") ? expr.field : t("approvals.routing.fieldMissing")}</option>}
       {fields.map(field => <option key={field.id} value={field.id}>{field.label}</option>)}
     </SelectControl>
     <SelectControl aria-label={t("approvals.designer.condOp")} value={expr.op}
       onChange={event => update(String(expr.value ?? ""), { ...expr, op: event.target.value as ApprovalConditionOp })}>
-      {operators.map(op => <option key={op} value={op}>{t(`approvals.routing.${op}`)}</option>)}
+      {options.map(op => <option key={op} value={op}>{t(`approvals.routing.${op}`)}</option>)}
     </SelectControl>
-    <input aria-label={t("approvals.designer.condValue")} type={numeric(selected) && expr.op !== "in" ? "number" : "text"}
-      value={String(expr.value ?? "")} onChange={event => update(event.target.value, expr)}/>
-  </div>;
+    {choices?.length && (expr.op === "eq" || expr.op === "neq") ?
+      <SelectControl aria-label={t("approvals.designer.condValue")} value={String(expr.value ?? "")}
+        onChange={event => update(event.target.value, expr)}>
+        <option value="">{t("approvals.designer.condValue")}</option>
+        {expr.value && !choices.some(item => item.label === expr.value) ? <option>{String(expr.value)}</option> : null}
+        {choices.map(item => <option key={item.id} value={item.label}>{item.label}</option>)}
+      </SelectControl> :
+      <input aria-label={t("approvals.designer.condValue")} type={numeric(selected) && expr.op !== "in" ? "number" : "text"}
+      value={String(expr.value ?? "")} onChange={event => update(event.target.value, expr)}/>}
+  </div>
+  <div className="ap-row">
+    <button type="button" onClick={() => change({ kind: "and", conditions: [expr, blank()] })}>{t("approvals.author.addCondition")}</button>
+    <button type="button" onClick={() => change({ kind: "not", condition: expr })}>{t("approvals.routing.not")}</button>
+  </div></>;
 }
 
 export function RouteTest({ nodes, fields }: { nodes: ApprovalChainNode[]; fields: ApprovalFormField[] }) {

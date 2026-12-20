@@ -17,6 +17,7 @@ import { nextSectionFrom, orderedSectionsOf, type CurrencyAnswer, type FileUploa
 import { starterChoice } from "@open-workspace/core/approval-starters";
 import { AttachFiles } from "./ApprovalMaterials";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
+import { DepartmentPicker } from "@open-workspace/client-core/people/DepartmentPicker";
 import { DateField } from "./DateField";
 import { approvalsApi, type DepartmentOption } from "./api";
 
@@ -606,35 +607,13 @@ export function FormFieldsInput({
     if (field.type === "department") {
       const currentDept = typeof val === "string" ? val : "";
       return (
-        <label key={field.id} className="ap-field">
-          <span>
-            {field.label}
-            {field.required ? " *" : ""}
-          </span>
-          {departments.length > 0 ? (
-            <SelectControl
-              value={currentDept}
-              disabled={disabled || field.readOnly}
-              onChange={(e) => setField(field.id, e.target.value)}
-            >
-              <option value="">{t("approvals.form.selectDepartment")}</option>
-              {departments.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.displayPath ?? d.name}
-                </option>
-              ))}
-            </SelectControl>
-          ) : (
-            <input
-              type="text"
-              value={currentDept}
-              placeholder={field.placeholder ?? t("approvals.form.selectDepartment")}
-              disabled={disabled || field.readOnly}
-              onChange={(e) => setField(field.id, e.target.value)}
-            />
-          )}
+        <div key={field.id} className="ap-field">
+          <span>{field.label}{field.required ? " *" : ""}</span>
+          <DepartmentPicker items={departments} label={field.label} ids={currentDept ? [currentDept] : []}
+            disabled={disabled || field.readOnly} empty={field.placeholder ?? t("approvals.form.selectDepartment")}
+            onChange={ids => setField(field.id, ids[0] ?? "")}/>
           {field.description && <small className="ap-muted">{field.description}</small>}
-        </label>
+        </div>
       );
     }
 
