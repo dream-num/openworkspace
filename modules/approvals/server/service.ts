@@ -3,6 +3,8 @@ import { fileRef } from "@open-workspace/core/files";
 import { savedStarterText, starterSchema, starterText } from "@open-workspace/core/approval-starters";
 import { formatMoney, formatters } from "@open-workspace/intl/format";
 import { moduleMessages, productLocalization, type LocalizationService } from "@open-workspace/server-core/localization";
+import { approvalManagement } from "./management.ts";
+import { classificationOf, categoryMatches } from "./classification.ts";
 import english from "./messages.ts";
 import chinese from "./messages.zh-CN.ts";
 import { randomUUID } from "node:crypto";
@@ -143,6 +145,7 @@ function slugify(name: string): string {
 export function createApprovalsService(options: ApprovalsServiceOptions) {
   const { repository, events, authorization, memberships, requests, notifications, retention } = options;
   const now = options.now ?? Date.now;
+  const management = approvalManagement(options);
 
   // ---------------------------------------------------------------------------
   // People & directory helpers
@@ -670,7 +673,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       slug,
       name,
       description: input.description?.trim() ?? "",
-      category: input.category?.trim() || "general",
+      category: (await management.resolve(context, input.category?.trim() || "general")).id,
       status: shouldPublish ? "published" : "draft",
       activeVersion: shouldPublish ? 1 : 0,
       scopeDepartmentId: scopeDeptId,
@@ -700,6 +703,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
           workspaceId: context.workspace,
           templateId: id,
           versionNumber: 1,
+          category: stored.category,
           name: stored.name,
           description: stored.description,
           formSchema: stored.formSchema,
@@ -820,7 +824,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       ...existing,
       name: input.name?.trim() || existing.name,
       description: input.description !== undefined ? input.description.trim() : existing.description,
-      category: input.category?.trim() || existing.category,
+      category: (await management.resolve(context, input.category?.trim() || existing.category)).id,
       status: shouldPublish ? "published" : existing.status,
       activeVersion: nextVersion,
       departmentOverrides: input.departmentOverrides ?? existing.departmentOverrides,
@@ -846,6 +850,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
           workspaceId: context.workspace,
           templateId: updated.id,
           versionNumber: nextVersion,
+          category: updated.category,
           name: updated.name,
           description: updated.description,
           formSchema: updated.formSchema,
@@ -910,9 +915,11 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     const maxVersion = existingVersions.reduce((acc, v) => Math.max(acc, v.versionNumber), 0);
     const nextVersion = maxVersion + 1;
 
+    const category = (await management.resolve(context, existing.category)).id;
     const flowId = await syncTemplateBackingFlow(context, existing, nextVersion);
     const updated: StoredApprovalTemplate = {
       ...existing,
+      category,
       status: "published",
       activeVersion: nextVersion,
       flowId,
@@ -924,6 +931,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       workspaceId: context.workspace,
       templateId: updated.id,
       versionNumber: nextVersion,
+      category: updated.category,
       name: updated.name,
       description: updated.description,
       formSchema: updated.formSchema,
@@ -992,7 +1000,6 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     const manageScope = await resolveTemplateManageScope(context);
     const all = await repository.listTemplates(context.workspace, {
       ...(filter.status ? { status: filter.status } : {}),
-      ...(filter.category ? { category: filter.category } : {}),
     });
     const out: ApprovalTemplateView[] = [];
     for (const tmpl of all) {
@@ -1013,6 +1020,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
             publishedSnap
               ? templateViewOf({
                   ...tmpl,
+                  category: publishedSnap.category ?? tmpl.category,
                   name: publishedSnap.name,
                   description: publishedSnap.description,
                   formSchema: publishedSnap.formSchema,
@@ -1027,7 +1035,16 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
         }
       }
     }
-    return out;
+    const usage = repository.categoryUsage(context.workspace);
+    const { categories } = await management.catalog(context, false, usage);
+    const published = new Map((await usage).map(row => [row.id, row.published]));
+    const effective = (id: string) => categories.find(c => c.id === id)?.mergedInto ?? id;
+    for (const t of out) {
+      t.category = effective(t.category);
+      const active = published.get(t.id);
+      if (active) t.publishedCategory = effective(active);
+    }
+    return filter.category ? out.filter(t => t.category === filter.category) : out;
   }
 
   async function getTemplate(
@@ -1048,6 +1065,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       !canManage && activeSnap
         ? templateViewOf({
             ...tmpl,
+            category: activeSnap.category ?? tmpl.category,
             name: activeSnap.name,
             description: activeSnap.description,
             formSchema: activeSnap.formSchema,
@@ -1058,6 +1076,9 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
             submitterAudience: activeSnap.submitterAudience,
           })
         : templateViewOf(tmpl);
+    const { categories } = await management.catalog(context, false);
+    view.category = categories.find(c => c.id === view.category)?.mergedInto ?? view.category;
+    if (activeSnap?.category) view.publishedCategory = categories.find(c => c.id === activeSnap.category)?.mergedInto ?? activeSnap.category;
     return { template: view, versions: versions.map(templateVersionViewOf) };
   }
 
@@ -1534,6 +1555,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       workspaceId: request.workspaceId,
       templateId: request.templateId,
       templateVersion: request.templateVersion,
+      classification: classificationOf(request),
       templateName: name ? savedStarterText(template?.slug ?? "", "name", name, context.localization?.uiLocale) : null,
       ...(flowId ? { flowId } : {}),
       ...(flowRunId ? { flowRunId } : {}),
@@ -1763,6 +1785,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       copyToUserIds,
       currentStepIndex: activatedIndex,
       resolvedChain: {
+        classification: await management.resolve(context, versionSnap?.category ?? template.category),
         leaveCover, showUpcomingProgress: rules.chainSpec.showUpcomingProgress === true,
         amount: preview.amount,
         currency: preview.currency,
@@ -3028,6 +3051,11 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       completedFrom?: number;
       completedBefore?: number;
       personId?: string;
+      records?: boolean;
+      offset?: number;
+      categoryId?: string;
+      original?: boolean;
+      departmentId?: string;
       limit?: number;
       picker?: { query?: string; after?: { createdAt: number; id: string } };
     } = {},
@@ -3038,6 +3066,11 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     const byCompletion = filter.completedFrom !== undefined || filter.completedBefore !== undefined;
     const t = await approvalMessages(context);
     const items: ApprovalHubItem[] = [];
+    const classified = filter.records || filter.categoryId !== undefined || filter.departmentId !== undefined;
+    const categories = filter.categoryId !== undefined ? (await management.catalog(context, false)).categories : [];
+    const matches = (classification?: import("@open-workspace/core/approvals").ApprovalClassification, department?: string | null) =>
+      (filter.departmentId === undefined || filter.departmentId === (department ?? "")) &&
+      categoryMatches(categories, { categoryId: filter.categoryId, original: filter.original }, classification);
 
     // 1. Native Template Approval Requests (strict B.4 record-level read visibility!)
     if (filter.picker || !filter.kind || filter.kind === "template") {
@@ -3058,7 +3091,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
           completedBefore: filter.completedBefore,
           // The requester sees their own requests. One extra matching row proves overflow.
           after,
-          limit: filter.picker ? pageSize : byCompletion && view === "sent" && !filter.personId ? limit + 1 : 500,
+          limit: filter.picker || classified ? pageSize : byCompletion && view === "sent" && !filter.personId ? limit + 1 : 500,
         });
         const reqIds = rawRequests.map((r) => r.id);
         const allSteps = await repository.listStepsByRequests(context.workspace, reqIds);
@@ -3072,13 +3105,14 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
         const people = await peopleMap(context.workspace, requesterIds);
 
         for (const req of rawRequests) {
+          if (!matches(classificationOf(req), req.requesterDepartmentId)) continue;
           const steps = stepsByReq.get(req.id) ?? [];
           const tmpl = req.templateId ? tmplById.get(req.templateId) : undefined;
           // STRICT B.4 VISIBILITY CHECK:
           const audience = readAudienceOf(actorId, req, steps, tmpl);
           if (!audience) {
             // A progress summary grants no record access. Never expose it through link search or person filters.
-            if (view === "all" && !filter.picker && !filter.personId && !filter.templateId && !byCompletion &&
+            if (view === "all" && !classified && !filter.picker && !filter.personId && !filter.templateId && !byCompletion &&
                 req.status === "pending" && req.resolvedChain.showUpcomingProgress === true &&
                 steps.some(s => s.status === "waiting" && s.assignedUserIds.includes(actorId))) {
               const returned = steps.reduce((last, row) =>
@@ -3129,6 +3163,8 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
           items.push({
             id: req.id,
             kind: "template",
+            classification: classificationOf(req),
+            requesterDepartmentId: req.requesterDepartmentId,
             subjectRefId: req.templateId ?? req.id,
             title: req.title,
             status: req.status,
@@ -3156,7 +3192,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
           });
           if (filter.picker && items.length > limit) break;
         }
-        if (!filter.picker || items.length > limit || rawRequests.length < pageSize) break;
+        if ((!filter.picker && !classified) || (filter.picker && items.length > limit) || rawRequests.length < pageSize || byCompletion) break;
         const last = rawRequests[rawRequests.length - 1];
         after = { id: last.id, createdAt: last.createdAt };
       }
@@ -3168,8 +3204,9 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     if (drivePort && (!filter.kind || filter.kind === "file") && !filter.templateId && view !== "copied_to_me") {
       const roleFilter =
         view === "awaiting_me" ? "awaiting" : view === "sent" ? "requested" : view === "decided_by_me" ? "decided" : "all";
-      const fileApprovals = await drivePort.list(context, { role: roleFilter, limit }).catch(() => []);
+      const fileApprovals = await drivePort.list(context, { role: roleFilter }).catch(() => []);
       for (const fa of fileApprovals) {
+        if (!matches(fa.classification, fa.requesterDepartmentId)) continue;
         const mappedStatus: ApprovalRequestStatus =
           fa.status === "cancelled" ? "withdrawn" : fa.status === "pending" ? "pending" : fa.status === "approved" ? "approved" : "declined";
         if (filter.state && mappedStatus !== filter.state) continue;
@@ -3181,6 +3218,8 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
         items.push({
           id: `file:${fa.id}`,
           kind: "file",
+          classification: fa.classification,
+          requesterDepartmentId: fa.requesterDepartmentId,
           subjectRefId: fa.id,
           title: fa.fileName ? t("approvals.hub.file", { name: fa.fileName }) : t("approvals.hub.fileId", { id: fa.fileId }),
           status: mappedStatus,
@@ -3203,7 +3242,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
 
     // 3. Flow Approval Steps (via APPROVAL_FLOW_PORT)
     const flowPort = options.flowApprovals?.();
-    if (flowPort && (!filter.kind || filter.kind === "flow") && !filter.templateId && view !== "copied_to_me") {
+    if (!classified && flowPort && (!filter.kind || filter.kind === "flow") && !filter.templateId && view !== "copied_to_me") {
       const flowDecisions = await flowPort.listDecisions(context, { limit }).catch(() => []);
       for (const fd of flowDecisions) {
         const mappedStatus: ApprovalRequestStatus =
@@ -3240,7 +3279,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     }
 
     // 4. Access Requests & Agent Confirmations (via AP3 REQUESTS, deduplicating template & file backing AP3 requests!)
-    if (requests && (!filter.kind || filter.kind === "access" || filter.kind === "agent") && !filter.templateId && view !== "copied_to_me") {
+    if (!classified && requests && (!filter.kind || filter.kind === "access" || filter.kind === "agent") && !filter.templateId && view !== "copied_to_me") {
       const rolesToQuery: ("asker" | "decider" | "decided")[] =
         view === "awaiting_me"
           ? ["decider"]
@@ -3292,7 +3331,8 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     }
 
     if (!byCompletion) items.sort((a, b) => b.updatedAt - a.updatedAt || b.createdAt - a.createdAt || a.id.localeCompare(b.id));
-    return { items: items.slice(0, limit), ...(items.length > limit ? { hasMore: true } : {}) };
+    const offset = filter.offset ?? 0;
+    return { items: items.slice(offset, offset + limit), ...(items.length > offset + limit ? { hasMore: true } : {}) };
   }
 
   // ---------------------------------------------------------------------------
@@ -3337,6 +3377,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       { name: "Currency", type: "text" },
       { name: "Submitted At", type: "date" },
       { name: "Completed At", type: "date" },
+      { name: "Business category", type: "text" },
       { name: "Decision Summary", type: "text" },
     ];
 
@@ -3354,6 +3395,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
         externalKey: r.id,
         values: {
           "Approval ID": r.id,
+          "Business category": classificationOf(r)?.name ?? "",
           Title: r.title,
           Status: r.status,
           Requester: nameOf(people, r.requesterId),
@@ -3965,6 +4007,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     archiveTemplate,
     listTemplates,
     getTemplate,
+    management,
     canManageAnyTemplate,
     listStarterTemplates,
     previewRoute,

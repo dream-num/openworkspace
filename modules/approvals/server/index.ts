@@ -1,5 +1,8 @@
 import {
   type ApprovalCover,
+  approvalCategoryIcons,
+  type ApprovalCategoryEdit,
+  type ApprovalReportFilter,
   APPROVAL_DELEGATE_RESOURCE,
   APPROVAL_REQUEST_RESOURCE,
   APPROVAL_TEMPLATE_RESOURCE,
@@ -16,6 +19,7 @@ import { LOCALIZATION } from "@open-workspace/server-core/localization";
 import { ADMIN_PRIVILEGES } from "@open-workspace/server-core/admin-roles";
 import { AGENT_ACCOUNTS } from "@open-workspace/server-core/agents";
 import {
+  APPROVAL_CATEGORIES,
   APPROVAL_CARD_ACTIONS,
   APPROVAL_CHAT_CARDS,
   APPROVAL_FLOW_PORT,
@@ -50,6 +54,7 @@ import { createApprovalsService } from "./service.ts";
 
 const notificationTexts = {
   "en-US": {
+    "approvals.notify.report": "{name} · {total} requests, {pending} pending, {overdue} overdue",
     "approvals.notify.assigned": "Approval needed: {title} ({step})",
     "approvals.notify.summary": "{summary}",
     "approvals.notify.copied": "Copied on approval: {title}",
@@ -58,6 +63,7 @@ const notificationTexts = {
     "approvals.notify.reminder": "Reminder: approval waiting on {title} ({step})",
   },
   "zh-CN": {
+    "approvals.notify.report": "{name} · 共 {total} 单，待处理 {pending} 单，已逾期 {overdue} 单",
     "approvals.notify.assigned": "待您审批：{title}（{step}）",
     "approvals.notify.summary": "{summary}",
     "approvals.notify.copied": "抄送审批：{title}",
@@ -114,6 +120,17 @@ const memberAvailability = (context: ExecutionContext): Availability => {
   return { state: "ready" };
 };
 
+const reportFilter: JsonSchema & { type: "object" } = {
+  type: "object", additionalProperties: false,
+  properties: {
+    categoryId: { type: "string", maxLength: 80 }, original: { type: "boolean" },
+    departmentId: { type: "string", maxLength: 200 }, templateId: idProp,
+    kind: { type: "string", enum: ["template", "file"] },
+    state: { type: "string", enum: [...approvalRequestStatuses] },
+    dateFrom: { type: "integer", minimum: 0 }, dateTo: { type: "integer", minimum: 0 },
+  },
+};
+
 const TIMEOUT_SWEEP_MS = 60_000;
 
 export const approvals: ServerModule = {
@@ -122,7 +139,7 @@ export const approvals: ServerModule = {
     version: "0.1.0",
     platform: PLATFORM_API,
     requires: [APPROVALS_REPOSITORY, EVENTS],
-    provides: [APPROVAL_CARD_ACTIONS, AWAY_DELEGATE_PORT, APPROVAL_BASE_RECORD_LOCKS],
+    provides: [APPROVAL_CATEGORIES, APPROVAL_CARD_ACTIONS, AWAY_DELEGATE_PORT, APPROVAL_BASE_RECORD_LOCKS],
     optional: [
       AUTHORIZATION,
       LOCALIZATION,
@@ -145,6 +162,18 @@ export const approvals: ServerModule = {
     ],
     events: Object.values(approvalsEvents),
     privileges: [
+      {
+        id: "approvals.categories.manage", name: "Approval categories",
+        description: "Manage organization-wide business categories for Drive and template approvals.",
+        acts: ["edit"], resourceKinds: [APPROVAL_TEMPLATE_RESOURCE],
+        departmentScopable: false, capabilities: ["approvals.category.change"],
+      },
+      {
+        id: "approvals.analytics.read", name: "Approval analytics",
+        description: "View aggregate approval statistics for the organization or assigned requester departments. Grants no access to individual requests.",
+        acts: ["read"], resourceKinds: [APPROVAL_REQUEST_RESOURCE],
+        departmentScopable: true, capabilities: ["approvals.report.get"],
+      },
       {
         id: "approvals.templates.manage",
         name: "Approval templates",
@@ -250,6 +279,7 @@ export const approvals: ServerModule = {
       now: server.now,
     });
 
+    services.provide(APPROVAL_CATEGORIES, { resolve: service.management.resolve });
     services.provide(APPROVAL_CARD_ACTIONS, service.cardActionsPort);
     const lockedReportingRecordsByTable = async (workspace: string, baseFileId: string): Promise<Map<string, Set<string>>> => {
       const byTable = new Map<string, Set<string>>();
@@ -296,6 +326,7 @@ export const approvals: ServerModule = {
     let timeoutSweeper: NodeJS.Timeout | undefined;
     if (server.config.worker !== "off") {
       timeoutSweeper = setInterval(() => {
+        void service.management.deliverReports().catch(() => undefined);
         void repository
           .listWorkspacesWithActiveSteps()
           .then(async (workspaces) => {
@@ -322,6 +353,44 @@ export const approvals: ServerModule = {
     });
 
     const capabilities: Capability[] = [
+      cap({
+        ...base, id: "approvals.category.list", kind: "query", effect: "none", idempotent: true,
+        requires: { scopes: ["read"] }, channels: [...allChannels],
+        acts: [{ act: "read", resource: APPROVAL_TEMPLATE_RESOURCE }],
+        description: "Lists business categories, merged keys, department filters and the caller's management permissions.",
+        input: { type: "object", additionalProperties: false, properties: {} }, output: anyObjectSchema,
+      }, (_, context) => service.management.catalog(context)),
+      cap<ApprovalCategoryEdit>({
+        ...base, id: "approvals.category.change", kind: "command", effect: "write", idempotent: false,
+        administrative: true, audited: true, requires: { scopes: ["write"] }, channels: ["http", "cli"],
+        leftOut: administrationLeftOut, acts: [{ act: "edit", resource: APPROVAL_TEMPLATE_RESOURCE }],
+        description: "Creates, edits, reorders, deactivates, restores or merges a category without rewriting historical records.",
+        input: {
+          type: "object", additionalProperties: false, required: ["revision", "action"],
+          properties: {
+            revision: { type: "integer", minimum: 0 }, id: idProp, target: idProp,
+            name: { type: "string", maxLength: 80 }, icon: { type: "string", enum: [...approvalCategoryIcons] },
+            action: { type: "string", enum: ["create", "edit", "up", "down", "enable", "disable", "merge"] },
+          },
+        }, output: anyObjectSchema,
+      }, (input, context) => service.management.change(context, input)),
+      cap<ApprovalReportFilter>({
+        ...base, id: "approvals.report.get", kind: "query", effect: "none", idempotent: true,
+        administrative: true, audited: true, requires: { scopes: ["read"] }, channels: ["http", "cli"],
+        leftOut: administrationLeftOut, acts: [{ act: "read", resource: APPROVAL_REQUEST_RESOURCE }],
+        description: "Aggregates Drive and template approvals in the authorized requester departments. Defaults to the last 30 calendar days.",
+        input: reportFilter, output: anyObjectSchema,
+      }, (input, context) => service.management.report(context, input)),
+      cap<import("./management.ts").ReportChange>({
+        ...base, id: "approvals.report.save", kind: "command", effect: "write", idempotent: false,
+        audited: true, requires: { scopes: ["write"] }, channels: ["http", "cli"], leftOut: personalOnlyLeftOut,
+        acts: [{ act: "edit", resource: APPROVAL_DELEGATE_RESOURCE }],
+        description: "Saves or removes a private report with optional recurring approval summaries, rechecking access on delivery.",
+        input: { type: "object", additionalProperties: false, required: ["revision"], properties: {
+          revision: { type: "integer", minimum: 0 }, name: { type: "string", maxLength: 80 }, remove: idProp,
+          frequency: { type: "string", enum: ["off", "weekly", "monthly"] }, filter: reportFilter,
+        } }, output: anyObjectSchema,
+      }, (input, context) => service.management.saveReport(context, input), requireHumanMember),
       // -----------------------------------------------------------------------
       // Unified Approvals Hub & Requests
       cap<{
@@ -331,6 +400,11 @@ export const approvals: ServerModule = {
         templateId?: string;
         dateFrom?: number;
         dateTo?: number;
+        records?: boolean;
+        offset?: number;
+        categoryId?: string;
+        original?: boolean;
+        departmentId?: string;
         personId?: string;
         limit?: number;
         picker?: { query?: string; after?: { createdAt: number; id: string } };
@@ -355,6 +429,11 @@ export const approvals: ServerModule = {
               templateId: { ...idProp, description: "Optional approval template id filter." },
               dateFrom: { type: "integer", minimum: 0, description: "Optional start timestamp filter in milliseconds." },
               dateTo: { type: "integer", minimum: 0, description: "Optional end timestamp filter in milliseconds." },
+              records: { type: "boolean", description: "Limit to Drive and template approvals with record-level access." },
+              offset: { type: "integer", minimum: 0, description: "Skip this many visible records in the sorted result." },
+              categoryId: { type: "string", maxLength: 80, description: "Business category id. Empty selects unclassified approvals." },
+              original: { type: "boolean", description: "Use the submitted key before merges." },
+              departmentId: { type: "string", maxLength: 200, description: "Requester department at submission." },
               personId: { ...idProp, description: "Optional requester or approver user id filter." },
               picker: {
                 type: "object", additionalProperties: false,
@@ -379,7 +458,7 @@ export const approvals: ServerModule = {
         },
         async (input, context) => {
           const result = await service.listHub(context, input);
-          return input.picker ? result : { items: result.items };
+          return input.picker || input.records || input.categoryId !== undefined || input.departmentId !== undefined ? result : { items: result.items };
         },
       ),
 

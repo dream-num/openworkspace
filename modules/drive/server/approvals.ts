@@ -23,10 +23,13 @@ import type { ServerConfigDefinition } from "@open-workspace/server-core/config/
 import { callerOf, type Caller } from "@open-workspace/server-core/documents";
 import type { ApprovalRoleResolver, DriveApprovalsPort } from "@open-workspace/server-core/drive-approvals";
 import type { ProjectIdentityPort, DecisionSourcePort } from "@open-workspace/server-core/projects";
+import { moduleMessages } from "@open-workspace/server-core/localization";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { Requests } from "@open-workspace/server-core/requests";
 import type { FilesAccess } from "./access.ts";
 import type { Announce } from "./documents.ts";
+import english from "./messages.ts";
+import chinese from "./messages.zh-CN.ts";
 import type {
   FilesRepository, OwnedFile, StoredContent, StoredFileApproval, StoredFileApprovalHistory,
   StoredFileApprovalStep, StoredFileLock, StoredFileVersion,
@@ -52,6 +55,8 @@ import { isMounted } from "./sources.ts";
  * - Integrates with AP3's request service for phone/link decisions and expiry tracking, and exposes
  *   `DRIVE_APPROVALS_PORT` for Wave 2's `modules/approvals` hub.
  */
+
+const approvalMessages = moduleMessages(english, { "zh-CN": chinese });
 
 export const DRIVE_APPROVAL_REQUEST_ALLOWED = "drive.approvals.requestAllowed";
 export const DRIVE_APPROVAL_ALLOW_EXTERNAL = "drive.approvals.allowExternalApprovers";
@@ -85,6 +90,7 @@ const MAX_MESSAGE = 50_000;
 const MAX_COMMENT = 2_000;
 
 export interface DriveApprovalsOptions {
+  categories?: () => { resolve(context: ExecutionContext, id: string): Promise<NonNullable<FileApprovalView["classification"]>> } | undefined;
   awayDelegate?: () => AwayDelegatePort | undefined;
   authorization?: Authorization;
   repository: FilesRepository;
@@ -1006,6 +1012,8 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
         versionId: a.versionId,
         contentRevision: a.contentRevision,
         ...(a.contentHash ? { contentHash: a.contentHash } : {}),
+        classification: a.classification,
+        requesterDepartmentId: a.requesterDepartmentId,
         requestedBy: a.requestedBy,
         requestedByName: nameOf(people, a.requestedBy),
         ...(a.message ? { message: a.message } : {}),
@@ -1055,6 +1063,7 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
       dueAt?: number;
       lockOnRequest?: boolean;
       attachmentIds?: string[];
+      categoryId?: string;
       relatedRequestIds?: string[];
     },
   ): Promise<FileApprovalView> {
@@ -1084,6 +1093,12 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
     }
 
     const attachmentIds = [...new Set(input.attachmentIds)].filter(id => id !== file.id);
+    const classification = input.categoryId ? await options.categories?.()?.resolve(context, input.categoryId) : undefined;
+    if (input.categoryId && !classification) {
+      const t = await approvalMessages(context);
+      throw new WorkspaceError("not_configured", t("drive.approvals.categoryUnavailable"));
+    }
+    const requesterDepartmentId = (await memberships?.departmentChain?.(workspace, { user }))?.at(-1);
     const relatedRequestIds = [...new Set(input.relatedRequestIds)];
     if (attachmentIds.length) {
       for (const id of attachmentIds) await access.check(caller, id, "read");
@@ -1147,6 +1162,7 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
         contentRevision: version.contentRevision,
         ...(version.contentHash ? { contentHash: version.contentHash } : {}),
         requestedBy: user,
+        classification, requesterDepartmentId,
         ...(message ? { message } : {}),
         ...(dueAt !== undefined ? { dueAt } : {}),
         lockOnRequest,
@@ -2236,6 +2252,8 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
     requestId: { type: "string" },
     link: { type: "string" },
     resetCount: { type: "integer" },
+    classification: { type: "object", properties: { id: { type: "string" }, name: { type: "string" } } },
+    requesterDepartmentId: { type: "string" },
     approvalSummary: { type: "string" },
     createdAt: { type: "number" },
     updatedAt: { type: "number" },
@@ -2293,6 +2311,7 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
             dueAt: { type: "number", description: "Optional due date timestamp in milliseconds since 1970." },
             lockOnRequest: { type: "boolean", description: "When true, locks the file immediately while under review." },
             attachmentIds: { type: "array", items: { type: "string", minLength: 1 }, description: "Supporting Drive files, without changing the version-bound subject." },
+            categoryId: { type: "string", minLength: 1, maxLength: 80, description: "Active business category from approvals.category.list." },
             relatedRequestIds: { type: "array", maxItems: 200, items: { type: "string", minLength: 1 }, description: "Related prior approval requests." },
           },
         },
@@ -2556,6 +2575,10 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
   }
 
   const port: DriveApprovalsPort = {
+    async metrics(workspace) {
+      return (await repository.fileApprovals(workspace)).map(({ classification, requesterDepartmentId, createdAt, completedAt, status, dueAt }) =>
+        ({ classification, requesterDepartmentId, createdAt, completedAt, status, dueAt }));
+    },
     refreshDelegates,
     list: (context, filter) => listApprovals(context, filter),
     get: (context, id) => getApproval(context, id),

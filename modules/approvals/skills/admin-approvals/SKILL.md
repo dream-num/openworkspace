@@ -24,6 +24,12 @@ Use this runbook when setting up or maintaining approval templates, conditional 
 2. Read any template and its immutable version history with `capability:approvals.template.get`.
 3. Confirm whether the administrator holds organization-wide or department-scoped `approvals.templates.manage` privileges before editing org-wide templates versus department-scoped templates (`scopeDepartmentId`).
 
+## Business categories and analytics
+
+Use `capability:approvals.category.list` to inspect the catalog and its current revision. With organization-wide `approvals.categories.manage`, use `capability:approvals.category.change` with that revision. Check template usage before disabling. Confirm the destination before merging. The old id remains queryable, but a merge cannot be reversed. Refresh after a revision conflict.
+
+With `approvals.analytics.read`, use `capability:approvals.report.get` for aggregates within the requester's department scope. The default is the last 30 days. Compare the combined view with `original: true` to split merged keys. An empty category id selects requests with no classification. Individual drill-downs through `capability:approvals.hub.list` require independent record access. A signed-in person can save filters and subscribe to private summaries with `capability:approvals.report.save`.
+
 ## Steps
 
 1. Create a new template with `capability:approvals.template.create` (defining `formSchema`, `chainSpec`, `specialCases`, optional `departmentOverrides`, `submitterAudience`, and `scopeDepartmentId` for department administrators).
