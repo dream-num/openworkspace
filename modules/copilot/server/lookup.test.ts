@@ -651,10 +651,10 @@ test("a new quantity needs agreement with a bounded calculation over actual obse
     assert.equal(lookup.verify("39 kg"), false);
     assert.equal(lookup.verify("55 kg"), false);
     assert.ok(lookup.calculationSchema("55 kg"));
-    const sum = { positive: ["v1@1=47", "v2@1=8"], negative: [], answer: "[[result]] kg" };
+    const sum = { v1: "add", v2: "add", answer: "[[result]] kg" };
     for (const invalid of [
-      { positive: ["v1@1=47"], negative: ["v2@1=8"] }, { positive: ["v1@1=47", "v1@1=47"] },
-      { negative: ["v3@2=0"] }, { answer: "-[[result]] kg" }, { answer: "[[result]]0" }, { result: 39 },
+      { v1: "add", v2: "subtract" }, { v2: "ignore" },
+      { v3: "add" }, { answer: "-[[result]] kg" }, { answer: "[[result]]0" }, { result: 39 },
     ]) assert.equal(lookup.resolve("", { ...sum, ...invalid }), "");
     const result = lookup.resolve("", sum);
     assert.equal(result, "55 kg");
@@ -671,8 +671,8 @@ test("a correction cannot calculate with unobserved claims, metadata or incompat
   assert.equal(lookup.calculationSchema("17"), undefined);
   lookup.observe("office_doc_read", JSON.stringify("Quantity 11 km."));
   assert.ok(lookup.calculationSchema("17"));
-  assert.equal(lookup.resolve("", { answer: "[[result]]", positive: ["v1@1=6", "v2@2=11"], negative: [] }), "");
-  assert.equal(lookup.resolve("", { answer: "[[result]]", positive: ["v1@1=6", "v2@1=971"], negative: [] }), "");
+  assert.equal(lookup.resolve("", { answer: "[[result]]", v1: "add", v2: "add" }), "");
+  assert.equal(lookup.resolve("", { answer: "[[result]]", v1: "add", v3: "add" }), "");
 });
 
 test("aggregate review binds columns, filters, distinct keys and a complete table", () => {
@@ -739,13 +739,13 @@ test("grouped quantities remain atomic and rendered results cannot change scale 
   const session = lookupSession(lookupIntent(prompt), [read("office.doc.read")], prompt);
   session.observe("office_doc_read", JSON.stringify("Starting 1,200 kg. Received 8 kg."));
   assert.ok(session.calculationSchema("1,208 kg"));
-  const terms = { positive: ["v1@1=1200", "v2@1=8"], negative: [] };
+  const terms = { v1: "add", v2: "add" };
   for (const answer of ["[[result]] km", "[[result]]e3", "[[result]].5", "[[result]]万", "[[result]]%"]) {
     assert.equal(session.resolve("", { ...terms, answer }), "");
   }
   assert.equal(session.resolve("", { ...terms, answer: "[[result]] kg" }), "1208 kg");
   assert.equal(session.verify("1208 kg"), true);
-  assert.equal(session.resolve("", { ...terms, positive: ["v2@1=200", "v3@1=8"], answer: "[[result]] kg" }), "");
+  assert.equal(session.resolve("", { ...terms, v3: "add", answer: "[[result]] kg" }), "");
 });
 
 test("review cannot invent a distinct key or drop a filter when counting", () => {
@@ -768,4 +768,32 @@ test("a split row invalidates a dependent search even after an intact match", ()
   session.observePage(['{"preview":"AB-', '931"}'], "r");
   assert.deepEqual(session.take(), []);
   assert.equal(session.complete(), false);
+});
+
+test("a read of a previous table can participate in a new decision and an authorized calculation", () => {
+  const prompt = "How does that compare with the email?";
+  const prior = readReference("office_sheet_read", { id: "saved", range: "A1:B2" })!;
+  const tools = ["office.sheet.read", "mail.message.search"].map(read);
+  const session = lookupSession(lookupIntent(prompt, prior, false, "Stadium"), tools, prompt, prior, "Old estimate 140");
+  assert.equal(session.prior, undefined);
+  const calls = session.expand({ sources: ["mail"], query: "Stadium" });
+  assert.deepEqual(calls, [{ name: "mail_message_search", input: { text: "Stadium", folder: "all" } }, prior]);
+  session.observe(calls[0].name, JSON.stringify({ messages: [{ preview: "Sold 17" }] }));
+  session.observe(prior.name, JSON.stringify({ values: [["Zone", "Capacity"], ["A", 85]] }), prior.input);
+  assert.equal(session.verify("140"), false);
+  assert.ok(session.calculationSchema("68"));
+  assert.match(session.calculationInstruction()!, /v2=85/);
+  const answer = session.resolve("", { v1: "subtract", v2: "add", answer: "[[result]] remain." });
+  assert.equal(answer, "68 remain.");
+  assert.ok(session.verify(answer));
+});
+
+test("a rate needs a valid equation and model-supplied dates cannot stand in for operands", () => {
+  const source = ["Recorded amount 300, rate 7%."];
+  assert.ok(supportedClaims("300 × 0.07 = 21", "Verify", source, false));
+  assert.equal(supportedClaims("300 × 0.07 = 20", "Verify", source, false), false);
+  const prompt = "Check the appointment on 23 April 2027.";
+  const lookup = lookupSession(lookupIntent(prompt), [read("calendar.event.list")], prompt);
+  lookup.observe("calendar_event_list", JSON.stringify({ occurrences: [{ title: "Booked" }] }));
+  assert.equal(lookup.calculationSchema("2004"), undefined);
 });

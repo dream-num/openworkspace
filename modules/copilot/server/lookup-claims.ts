@@ -109,7 +109,8 @@ export function tableFacts(values: unknown[], prompt: string) {
     }
   }
   const plan = !ambiguous && !deductions.length && (!distinct || key !== undefined) ? tablePlan(data, filters, key) : undefined;
-  return { derived, deductions, plan, shares: filters.length && ambiguous ? [] : shares };
+  const quantities = rows.flat().filter((x): x is number => typeof x === "number" && Number.isFinite(x));
+  return { derived, deductions, plan, quantities, shares: filters.length && ambiguous ? [] : shares };
 }
 
 function provesDeductions(text: string, columns: number[][], inputs: Set<number>, derived: Set<number>) {
@@ -251,6 +252,21 @@ export function supportedClaims(answer: string, prompt: string, records: string[
     if (!total || 100 * part / total !== percent) return false;
     if (inputs.has(part) && inputs.has(total)) derived.add(percent);
   }
+  // A written percentage supports its fractional form. Check the exact
+  // multiplication against the stated base instead of enumerating products.
+  for (const rate of source.matchAll(/(\d+(?:\.\d+)?)\s*%/g)) {
+    const fraction = Number(rate[1]) / 100;
+    for (const match of normalizeNumbers(text).matchAll(/(\d+(?:\.\d+)?)\s*[\u00d7*]\s*(\d+(?:\.\d+)?)\s*=\s*(?:[$¥£€]|[A-Z]{3})?\s*(\d+(?:\.\d+)?)/gu)) {
+      const [, base, factor, result] = match.map(Number);
+      if (!inputs.has(base) || ![fraction, 1 + fraction, 1 - fraction].includes(factor)) continue;
+      // Compare base-ten integer products, including fractional rates.
+      const scale = 10 ** (match[2].split(".")[1]?.length ?? 0);
+      const multiplier = Number(match[2].replace(".", ""));
+      if (!Number.isSafeInteger(base * multiplier) || base * multiplier !== result * scale) return false;
+      derived.add(factor);
+      derived.add(result);
+    }
+  }
   const deductions = tables.flatMap(table => table.deductions);
   if (deductions.length && reported.length && !provesDeductions(text, deductions, inputs, derived)) return false;
   // A duration requires two clocks. A timestamp component is not a duration.
@@ -286,8 +302,10 @@ export function supportedClaims(answer: string, prompt: string, records: string[
 }
 
 export function reviewCalculation(draft: string, bodies: string[], prompt: string, tables: ReturnType<typeof tableFacts>[]) {
-  if (!amounts(draft).length) return;
-  if (tables.length) return tables.length === 1 ? calculationReview(tables[0].plan) : undefined;
+  if (!amounts(draft).length || reversedVerdict(draft, prompt) || tables.length === 0 && !bodies.length) return;
+  if (tables.length && (!bodies.length || tables.some(t => t.deductions.length || !t.quantities?.length))) {
+    return tables.length === 1 ? calculationReview(tables[0].plan) : undefined;
+  }
   const observed: Measurement[] = [];
   for (const [source, body] of [prompt, ...bodies].entries()) {
     // Neither transport metadata nor clocks, dates, IDs or hyperlinks are measures.
@@ -298,6 +316,13 @@ export function reviewCalculation(draft: string, bodies: string[], prompt: strin
       const suffix = plain.slice(offset + match[0].length, offset + match[0].length + 16).trim();
       const unit = measureUnit(prefix, suffix);
       observed.push({ source, value: Number(match[0].replace("\u2212", "-")), unit });
+      if (observed.length > 64) return;
+    }
+  }
+  for (const [index, table] of tables.entries()) {
+    const source = bodies.length + index + 1;
+    for (const value of table.quantities ?? []) {
+      observed.push({ source, value });
       if (observed.length > 64) return;
     }
   }

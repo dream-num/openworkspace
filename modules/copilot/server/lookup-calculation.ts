@@ -65,6 +65,7 @@ export function tablePlan(table: Table, required: Filter[], key?: number) {
   if (!header.every((x): x is string => typeof x === "string" && !!x.trim() && x.length <= 128) ||
       new Set(header).size !== header.length) return;
   return {
+    instruction: "Choose count, sum, min or max. Give exact column names and every filter as field, value, exclude. For count leave column empty. Leave distinct empty unless the person asked to deduplicate.",
     schema: {
       operation: { type: "string", enum: ["count", "sum", "min", "max"] },
       column: { ...field, description: "Numeric column, empty for row count." },
@@ -106,27 +107,29 @@ export function measureUnit(left: string, right: string) {
 
 export type Measurement = { value: number; unit?: string; source: number };
 export function scalarPlan(observed: Measurement[]) {
-  if (observed.length < 2 || observed.length > 64) return;
-  const ids = observed.map(({ source, value }, i) => "v" + (i + 1) + "@" + source + "=" + value);
-  const operand = { type: "string", enum: ids };
+  if (observed.length < 2 || observed.length > 64 || !observed.some(x => x.source > 0)) return;
+  const ids = observed.map((_, i) => "v" + (i + 1));
+  const catalog = observed.map(({ source, value }, i) => ids[i] + "=" + value + " (record " + source + ")");
+  const role = { type: "string", enum: ["add", "subtract", "ignore"] };
   return {
-    schema: {
-      positive: { type: "array", items: operand, minItems: 1, maxItems: 16, description: "Observed terms to add. IDs give occurrence, record and value in reading order. Record 0 is the request, usable only as an explicit operand." },
-      negative: { type: "array", items: operand, maxItems: 16, description: "Only terms the evidence or question requires subtracting." },
-    },
+    instruction: "Assign each value one role. Add the starting quantity, subtract deductions, ignore unrelated figures and duplicate reports. Record 0 is the person's question. " + catalog.join(", "),
+    schema: Object.fromEntries(ids.map(id => [id, role])),
     evaluate(plan: Row) {
-      if (!exact(plan, ["positive", "negative", "answer"]) || !Array.isArray(plan.positive) ||
-          !Array.isArray(plan.negative) || !plan.positive.length || plan.positive.length > 16 || plan.negative.length > 16) return;
-      const additions = plan.positive.length;
-      const selected = [...plan.positive, ...plan.negative];
-      if (selected.length < 2 || new Set(selected).size !== selected.length || selected.some(id => !ids.includes(id))) return;
-      const entries = selected.map(id => observed[ids.indexOf(id)]);
-      if (!entries.some(e => e.source !== 0) || typeof plan.answer !== "string") return;
+      if (!exact(plan, [...ids, "answer"]) || typeof plan.answer !== "string") return;
+      const entries: Measurement[] = [];
+      for (const [i, id] of ids.entries()) {
+        const action = plan[id];
+        if (action === "ignore") continue;
+        if (action !== "add" && action !== "subtract") return;
+        const term = observed[i];
+        entries.push({ ...term, value: action === "add" ? term.value : -term.value });
+      }
+      if (entries.length < 2 || !entries.some(e => e.source !== 0)) return;
       const [left, right] = plan.answer.replaceAll("*", "").split("[[result]]");
       const unit = measureUnit(left, right);
       const units = new Set(entries.map(e => e.unit).filter(Boolean));
       if (units.size > 1 || unit && !units.has(unit)) return;
-      return sum(entries.map((x, i) => i < additions ? x.value : -x.value));
+      return sum(entries.map(x => x.value));
     },
   };
 }
@@ -138,6 +141,7 @@ export function calculationReview(plan: ReturnType<typeof tablePlan> | ReturnTyp
   const properties = { ...plan.schema, answer: { type: "string",
     description: "Answer in the user's language. Use [[result]] exactly once for the computed value. No other quantities except quoted inputs." } };
   return {
+    instruction: plan.instruction + " Write a concise answer in the original language. The server computes the value. In answer use exactly the literal [[result]] once instead of the number, and omit intermediate results. If unsupported, leave answer empty.",
     schema: { type: "object", additionalProperties: false, properties, required: Object.keys(properties) },
     resolve(data: unknown) {
       if (!object(data) || typeof data.answer !== "string" || data.answer.length > 4000 ||

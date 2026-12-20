@@ -280,6 +280,9 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
   const links = joins(requested, options);
   const facts = bindings();
   let link: typeof links[number] | undefined;
+  // A related file is still read through Pi. Issue it alongside the new
+  // selection so that the prior result cannot preempt tool discovery.
+  const repeat = intent.related && prior && !intent.publicSources && readers.has(prior.name) && admitted.has(prior.name) ? prior : undefined;
   let review: ReturnType<typeof reviewCalculation>;
   let calculation: { text: string; result: number } | undefined;
   const plan: ToolDefinition = {
@@ -384,7 +387,7 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
       waiting = !hits.has("calendar");
       if (!selection.size) throw new Error("Choose a record with an unambiguous event date.");
     } else if (!date && selection.size > 1) selection.delete("calendar");
-    return [...selection].map(s => {
+    const calls = [...selection].map(s => {
       const subject = s === "mail" || s === "chat" ? intent.subject : undefined;
       // A title can include a module or project suffix that is absent from the other source.
       const topic = subject && (shorterQuery(subject) ?? subject);
@@ -392,6 +395,8 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
       if (retry && retry !== query && retry.length <= 200 && s !== "calendar") terms.set(operations[s], retry);
       return search(s, query, date);
     });
+    if (repeat && !opened.has(repeat.input.id)) calls.push(repeat);
+    return calls;
   }
   function take() {
     // A partial or conflicting result must not generate a dependent call.
@@ -550,7 +555,7 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
       if (name && name !== "office_doc_read") facts.collect(name, decodePage(items));
       evidence.push(...items);
     },
-    prior: !intent.publicSources && prior && readers.has(prior.name) && admitted.has(prior.name) ? prior : undefined,
+    prior: !repeat && !intent.publicSources && prior && readers.has(prior.name) && admitted.has(prior.name) ? prior : undefined,
     has: (name: string) => admitted.has(name) && (readers.has(name) || options.some(key => operations[key] === name)),
     untried: (name: string) => providers.includes(name) && !attempted.has(name),
     alternative: (name: string) => !pinned.length && providers.includes(name) && providers.some(other => other !== name && !attempted.has(other)),
@@ -570,6 +575,7 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
       review = reviewCalculation(draft, facts.bodies, prompt, tables);
       return review?.schema;
     },
+    calculationInstruction: () => review?.instruction,
     needsLedger: () => tables.some(table => table.deductions.length),
     offerPage(name: string, source: string, read: () => Promise<string[]>) {
       if (providers.includes(name)) continuation = { name, source, read };
