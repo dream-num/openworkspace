@@ -102,6 +102,8 @@ test("uploads Office original, previews read-only without duplicating, confirms 
   const edit = page.getByTestId("drive-preview-edit-btn");
   for (const width of [390, 320, 1440]) {
     await page.setViewportSize({ width, height: 900 });
+    // A form factor change mounts a new viewer. The previous one can still report ready during the resize.
+    await expect(page.locator("html")).toHaveAttribute("data-form-factor", width === 1440 ? "desktop" : "mobile");
     await expect(previewHost).toHaveAttribute("data-state", "ready", { timeout: 30_000 });
     await expect(edit).toBeInViewport({ ratio: 1 });
     await expect(page.getByRole("button", { name: "More actions", exact: true })).toBeInViewport({ ratio: 1 });
