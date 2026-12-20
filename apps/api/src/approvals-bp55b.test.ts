@@ -5,6 +5,8 @@ import { accountRoutes, type PasskeyCreation } from "@open-workspace/core/accoun
 import {
   approvalStarterTemplates,
   approvalsEvents,
+  type ApprovalCatalog,
+  type ApprovalReport,
   type ApprovalHubItem,
   type ApprovalRequestDetail,
   type ApprovalRoutePreview,
@@ -538,6 +540,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
       fileId: doc.id,
       mode: "parallel",
       approvers: [{ kind: "user", userId: carol.id }, { kind: "user", userId: linus.id }],
+      categoryId: "finance",
       message: "Please sign off on Board Deck",
     }, grace.headers);
 
@@ -623,7 +626,39 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.deepEqual(withdrawn.relatedRequestIds, [req.id, awayReq.id]);
     assert.ok(withdrawn.steps.every(step => step.status !== "active" && step.status !== "waiting"));
 
-    // 14. Verify ALL 7 declared approval events exist in the transactional outbox!
+    // Catalog changes never reclassify earlier decisions or grant access to raw records.
+    const info = await ok<ApprovalCatalog>("approvals.category.list", {}, ada);
+    assert.equal(info.categories.length, 10);
+    assert.ok(info.canAnalyze && info.canManage);
+    const catalogMcp = await mcp("tools/call", { name: "approvals_category_list", arguments: {} }, linus.headers);
+    assert.ok(JSON.stringify(catalogMcp.body).includes("procurement"));
+    assert.equal((await capability("approvals.report.get", {}, grace.headers)).status, 403);
+    const add = { action: "create", name: "Board", icon: "folder", revision: info.revision };
+    assert.equal((await capability("approvals.category.change", add, bob.headers)).status, 403);
+    const added = await ok<ApprovalCatalog>("approvals.category.change", add, ada);
+    assert.equal((await capability("approvals.category.change", add, ada)).status, 409);
+    assert.equal((await capability("approvals.category.change", { ...add, name: " board ", revision: added.revision }, ada)).status, 400);
+    const target = added.categories.find(c => c.name === "Board")!.id;
+    const changed = await ok<ApprovalCatalog>("approvals.category.change", {
+      revision: added.revision, action: "edit", id: "finance", name: "Accounting",
+    }, ada);
+    await ok("approvals.category.change", { action: "merge", revision: changed.revision, id: "finance", target }, ada);
+    const byCategory = await ok<{ items: ApprovalHubItem[] }>("approvals.hub.list", { view: "all", categoryId: target }, linus.headers);
+    assert.equal(byCategory.items.find(i => i.id === req.id)?.classification?.name, "Finance");
+    assert.equal(byCategory.items.find(i => i.fileId === doc.id)?.classification?.name, "Finance");
+    const rollup = await ok<ApprovalReport>("approvals.report.get", { categoryId: target }, ada);
+    assert.ok(rollup.total.total >= 2);
+    const original = await ok<ApprovalReport>("approvals.report.get", { categoryId: "finance", original: true }, ada);
+    assert.equal(original.total.total, rollup.total.total);
+    assert.equal(original.categories[0].id, "finance");
+    const saved = await ok<{ id: string }>("approvals.report.save", {
+      name: "Board activity", filter: { categoryId: target }, frequency: "weekly", revision: rollup.revision,
+    }, ada);
+    const latest = await ok<ApprovalReport>("approvals.report.get", {}, ada);
+    assert.ok(latest.presets[0].nextAt);
+    await ok("approvals.report.save", { remove: saved.id, revision: latest.revision }, ada);
+
+    // 14. Verify all declared approval events exist in the transactional outbox.
     const publishedTypes = new Set(await outboxTypes());
     for (const def of Object.values(approvalsEvents)) {
       assert.ok(publishedTypes.has(def.type), `Expected outbox to contain event ${def.type}`);
@@ -633,7 +668,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const deptAdminRole = await ok<{ id: string }>("admin.role.create", {
       name: "Engineering Approval Admin",
       description: "Manages approval templates for Engineering only",
-      privileges: ["approvals.templates.manage"],
+      privileges: ["approvals.templates.manage", "approvals.analytics.read"],
     }, ada);
     await ok("admin.role.assignment.assign", {
       roleId: deptAdminRole.id,
@@ -642,6 +677,12 @@ for (const engine of ["sqlite", "postgres"] as const) {
       scopeKind: "department",
       scopes: [{ departmentId: engDeptId, includeDescendants: true }],
     }, ada);
+
+    const limited = await ok<ApprovalReport>("approvals.report.get", {}, bob.headers);
+    assert.ok(limited.departments.every(d => d.id === engDeptId));
+    assert.equal(limited.presets.length, 0);
+    assert.equal((await capability("approvals.report.get", { departmentId: finDeptId }, bob.headers)).status, 403);
+    assert.equal((await capability("approvals.request.get", { id: req.id }, bob.headers)).status, 404);
 
     // Bob CAN create a template scoped to Engineering
     const engTpl = await ok<ApprovalTemplateView>("approvals.template.create", {
@@ -866,7 +907,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
     // Save draft edits (`publish: false`) on already-published v1 -> MUST NOT overwrite v1 in approvals_template_versions!
     const afterDraftSave = await ok<ApprovalTemplateView>("approvals.template.update", {
       id: immTpl.id,
-      name: "Draft Edited Name",
+      name: "Draft Edited Name", category: "finance",
       formSchema: { fields: [{ id: "draftField", label: "Draft Field", type: "short_text", required: true }] },
       publish: false,
     }, ada);
@@ -878,6 +919,11 @@ for (const engine of ["sqlite", "postgres"] as const) {
     // Non-admin submitter reading published template STILL sees immutable v1, NOT unpublished draft edits!
     const graceReadTpl = await ok<{ template: ApprovalTemplateView }>("approvals.template.get", { id: immTpl.id }, grace.headers);
     assert.equal(graceReadTpl.template.name, "Immutable V1");
+    assert.equal(graceReadTpl.template.category, "general");
+    const pinned = await ok<ApprovalRequestDetail>("approvals.request.create", {
+      templateId: immTpl.id, formValues: { v1Field: "Before republishing" },
+    }, grace.headers);
+    assert.equal(pinned.classification?.id, "general");
     assert.equal(graceReadTpl.template.formSchema.fields[0].id, "v1Field");
 
     // Archive and re-publish -> MUST allocate v2, NEVER overwrite v1!
@@ -888,6 +934,8 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const v2Snap = await database.approvals.getTemplateVersion(orgId, immTpl.id, 2);
     assert.equal(v1StillIntact?.name, "Immutable V1");
     assert.equal(v2Snap?.name, "Draft Edited Name");
+    assert.equal(v2Snap?.category, "finance");
+    assert.equal((await ok<ApprovalRequestDetail>("approvals.request.get", { id: pinned.id }, grace.headers)).classification?.id, "general");
 
     // DB-level immutability: attempting to overwrite existing versionNumber=1 MUST fail!
     await assert.rejects(

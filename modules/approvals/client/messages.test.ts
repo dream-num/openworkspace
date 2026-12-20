@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { argumentsOf, compareCatalogs } from "@open-workspace/intl/messages";
-import { approvalFieldTypes, approvalStarterTemplates, approvalStepModes, type ApprovalConditionOp, type ApprovalSubmitterAudience, type ApprovalTargetSpec } from "@open-workspace/core/approvals";
+import { approvalCategoryIcons, defaultApprovalCategories, approvalFieldTypes, approvalStarterTemplates, approvalStepModes, type ApprovalConditionOp, type ApprovalSubmitterAudience, type ApprovalTargetSpec } from "@open-workspace/core/approvals";
 import { localizeStarter } from "./starters.ts";
 import english from "./messages.ts";
 import chinese from "./messages.zh-CN.ts";
@@ -20,7 +20,9 @@ test("the designer names all current and legacy field types and starter categori
   const ids = [
     ...approvalFieldTypes.map(type => `approvals.fieldType.${type}`),
     ...approvalStarterTemplates.map(starter => `approvals.category.${starter.category}`),
-    "approvals.category.general",
+    ...Object.keys(defaultApprovalCategories).map(key => "approvals.category." + key),
+    ...approvalCategoryIcons.map(key => "approvals.icon." + key),
+    ...["off", "weekly", "monthly", "categories", "departments", "templates", "stages", "trend", "pending", "rate", "average", "returned", "name", "total"].map(key => "approvals.report." + key),
   ];
   for (const catalog of [english, chinese] as Record<string, string>[]) {
     for (const id of ids) assert.ok(catalog[id]?.trim(), id);

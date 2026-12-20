@@ -437,7 +437,7 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
 
     // A custom non-financial request can be reviewed with its own document.
     const publication = await postCap<{ id: string }>(page, server.origin, "approvals.template.create", {
-      slug: "release-review", name: "内容发布审批", category: "operations", publish: true,
+      slug: "release-review", name: "内容发布审批", category: "project", publish: true,
       formSchema: { fields: [
         { id: "scope", label: "发布范围", type: "short_text", required: true },
         { id: "notes", label: "发布说明", type: "paragraph" },
@@ -906,7 +906,7 @@ test("Review layouts fit submitted material before revealing it and preserve nat
       await postCap(page, origin, "drive.access.grant", { id, subject: { kind: "user", id: member.id }, role: "viewer" });
     }
     const template = await postCap<{ id: string }>(page, origin, "approvals.template.create", {
-      slug: "launch", name: "Launch review", category: "operations", publish: true,
+      slug: "launch", name: "Launch review", category: "project", publish: true,
       formSchema: { fields: [{ id: "scope", label: "Scope", type: "short_text", required: true }] },
       chainSpec: { nodes: [{ id: "lead", kind: "step", mode: "any_one", label: "Project lead", target: { kind: "users", userIds: [member.id] } }] },
     });
@@ -991,6 +991,180 @@ test("Review layouts fit submitted material before revealing it and preserve nat
     expect(renderingErrors).toEqual([]);
   } finally {
     await member?.ctx.close();
+    await server.stop();
+  }
+});
+
+test("Business categories across Admin, the Approval Center, reports and Drive", async ({ browser, page }) => {
+  test.setTimeout(180_000);
+  const server = await freshServer(`${CORE},files,drive,office,exchange,automation,notifications,approvals`, "embedded");
+  const { origin } = server;
+  let reviewer: Awaited<ReturnType<typeof joinMember>> | undefined;
+  const go = (path: string) => page.goto(origin + "/#/" + path);
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  const dialog = page.getByRole("dialog");
+  const panel = page.locator(".ap-panel");
+  async function both(name: string, surface: Locator, focus?: Locator) {
+    for (const [layout, width, height] of [["desktop", 1440, 900], ["phone", 390, 844]] as const) {
+      await page.setViewportSize({ width, height });
+      if (focus) await focus.evaluate(el => el.scrollIntoView({ block: "center" }));
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      });
+      await captureApproval(page, name + "-" + layout, surface);
+    }
+    await page.setViewportSize({ width: 1440, height: 900 });
+  }
+  try {
+    await page.goto(server.link);
+    await makeAdministrator(page);
+    await skipStarterPack(page);
+    await button("Open the workspace").click();
+    const invite = await postCap<{ link: string }>(page, origin, "organization.invitation.create", {
+      email: "lee@example.com", role: "member", link: true,
+    });
+    reviewer = await joinMember(browser, origin, invite.link, "Jordan Lee");
+    await reviewer.page.goto(origin + "/#/approvals");
+    await expect(reviewer.page.getByRole("heading", { name: "Awaiting me" })).toBeVisible();
+    await expect(reviewer.page.locator(".ap-nav")).not.toContainText("Business categories");
+    await expect(reviewer.page.locator(".ap-nav")).not.toContainText("Analytics");
+    const memberPanel = reviewer.page.locator(".ap-panel");
+    await reviewer.page.goto(origin + "/#/approvals/categories");
+    await expect(memberPanel.getByRole("alert")).toContainText("organization-wide category access");
+    await expect(memberPanel.locator(".ap-category")).toHaveCount(0);
+    await reviewer.page.goto(origin + "/#/approvals/analytics");
+    await expect(memberPanel.getByRole("alert")).toContainText("permission to view this report");
+    await expect(memberPanel.locator(".ap-metrics")).toHaveCount(0);
+    await reviewer.page.goto(origin + "/#/approvals");
+    const prefs = await postCap<{ preferences: { uiLocale: { version: number } } }>(page, origin, "localization.preferences.get");
+    await postCap(page, origin, "localization.preferences.update", {
+      changes: { uiLocale: { value: "zh-CN", expectedVersion: prefs.preferences.uiLocale.version } },
+    });
+    const team = await postCap<{ id: string }>(page, origin, "organization.department.create", { name: "客户成功部" });
+    const account = await page.request.get(origin + "/workspace-api/session").then(r => r.json());
+    await postCap(page, origin, "organization.member.departments.set", { userId: account.principal.user.id, primaryDepartmentId: team.id });
+    await go("admin/p/approvals.management");
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
+    await expect(page.locator(".ap-category")).toHaveCount(10);
+    await both("admin", page.locator(".ap-admin"));
+    await button("新建分类").click();
+    await dialog.getByLabel("分类名称").fill("财务");
+    await dialog.getByRole("button", { name: "保存", exact: true }).click();
+    await expect(dialog.getByRole("alert")).toContainText("不重复");
+    await both("duplicate", dialog);
+    await dialog.getByLabel("分类名称").fill("客户交付");
+    await dialog.getByRole("button", { name: "项目", exact: true }).click();
+    await dialog.getByRole("button", { name: "保存", exact: true }).click();
+    await expect(dialog).toBeHidden();
+    await go("approvals/categories");
+    await expect(panel.getByText("客户交付", { exact: true })).toBeVisible();
+    await button("上移客户交付").click();
+    await expect(page.locator(".ap-category").nth(9)).toContainText("客户交付");
+    await button("编辑客户交付").click();
+    await dialog.getByLabel("分类名称").fill("客户服务");
+    await both("edit-category", dialog);
+    await dialog.getByRole("button", { name: "保存", exact: true }).click();
+    await expect(panel.getByText("客户服务", { exact: true })).toBeVisible();
+    const catalog = await postCap<{ categories: { id: string; name: string }[] }>(page, origin, "approvals.category.list");
+    const service = catalog.categories.find(c => c.name === "客户服务")!.id;
+    const titles = [
+      ["project", "项目立项", "客户自助服务平台一期", "华东区试点方案"],
+      ["finance", "费用申请", "季度渠道推广预算", "办公设备更新"],
+      ["hr", "人事申请", "产品设计师招聘计划"],
+      ["legal", "合同审查", "年度服务框架协议"],
+      [service, "交付验收", "首批客户交付确认", "服务支持排班", "客户培训安排"],
+    ];
+    for (const [category, name, ...subjects] of titles) {
+      const template = await postCap<{ id: string }>(page, origin, "approvals.template.create", {
+        name, category, publish: true,
+        formSchema: { fields: [{ id: "scope", label: "事项说明", type: "short_text", required: true }] },
+        chainSpec: { nodes: [{ id: "review", kind: "step", mode: "any_one", label: "负责人审核", target: { kind: "users", userIds: [reviewer.id] } }] },
+      });
+      for (const [i, title] of subjects.entries()) {
+        const result = await postCap<{ id: string }>(page, origin, "approvals.request.create", {
+          templateId: template.id, title, formValues: { scope: title + "，请确认执行范围及时间安排。" },
+        });
+        if (i === 1) await postCap(reviewer.page, origin, "approvals.request.decide", { id: result.id, decision: "approved" });
+        if (i === 2) await postCap(reviewer.page, origin, "approvals.request.return", { id: result.id, comment: "请补充培训日程。" });
+      }
+    }
+    await go("approvals/templates");
+    await button("新建模板").click();
+    await page.getByLabel("模板名称", { exact: true }).fill("服务变更申请");
+    await page.getByRole("combobox", { name: "业务分类", exact: true }).selectOption(service);
+    await expect(page.locator(".ap-designer")).toContainText("草稿已保存在此标签页");
+    await both("template-category", page.locator(".ap-designer"));
+    await button("取消").click();
+
+    const { id } = await postCap<{ id: string }>(page, origin, "office.document.create", {
+      kind: "doc", name: "客户服务交接计划", text: "# 客户服务交接计划\n交接范围\n客户支持、现场培训与验收记录。\n\n第一阶段 · 资料核对\n确认项目联系人与服务时间，补齐验收材料。\n\n第二阶段 · 服务交接\n安排两场客户培训，并在交接后跟踪首周反馈。",
+    });
+    await postCap(page, origin, "drive.access.grant", { id, subject: { kind: "user", id: reviewer.id }, role: "viewer" });
+    await go("files");
+    await button("客户服务交接计划 的操作").click();
+    await page.getByRole("menuitem", { name: "发起审批" }).click();
+    await dialog.getByLabel("选择人员").fill("Jordan");
+    await dialog.getByRole("option", { name: /Jordan Lee/ }).click();
+    await dialog.getByLabel("业务分类").selectOption(service);
+    await dialog.getByLabel("审批说明").fill("请确认交接范围及培训安排。");
+    await both("drive-category", dialog, dialog.getByLabel("业务分类"));
+    await dialog.getByRole("button", { name: "发起审批", exact: true }).click();
+    await expect(dialog).toBeHidden();
+    await go("approvals/categories");
+    await expect(panel.getByText("客户服务", { exact: true })).toBeVisible();
+    await both("categories", panel);
+    await button("编辑客户服务").click();
+    await dialog.getByRole("button", { name: "合并分类" }).click();
+    await dialog.getByLabel("目标分类").selectOption("project");
+    await both("merge-category", dialog);
+    await dialog.getByRole("button", { name: "合并分类" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(panel.getByText("已合并至项目")).toBeVisible();
+    await button("统计分析").click();
+    await expect(panel.locator(".ap-metrics strong").first()).toHaveText("10");
+    await both("analytics", panel);
+    for (const [label, key] of [["部门分布", "departments"], ["模板使用", "usage"], ["耗时节点", "stages"], ["每日趋势", "trend"], ["业务分类", "categories"]]) {
+      await panel.getByRole("button", { name: label, exact: true }).click();
+      await expect(panel.locator(".ap-measure").first()).toBeVisible();
+      if (key === "stages") {
+        for (const [, name] of titles) await expect(panel.getByText(name + " · 负责人审核", { exact: true })).toBeVisible();
+      }
+      if (key !== "categories") await both("report-" + key, panel, panel.locator(".ap-breakdown"));
+    }
+    await panel.getByRole("button", { name: "筛选", exact: true }).click();
+    await panel.getByLabel("分类口径").selectOption("original");
+    await expect(panel.locator(".ap-measure").getByRole("button", { name: "客户服务" })).toBeVisible();
+    await both("report-filters", panel, panel.locator(".ap-filters"));
+    await both("original", panel, panel.locator(".ap-breakdown"));
+    await panel.getByRole("button", { name: "保存报表" }).click();
+    await dialog.getByLabel("报表名称").fill("各类申请办理情况");
+    await dialog.getByLabel("接收统计摘要").selectOption("weekly");
+    await both("subscribe", dialog);
+    await dialog.getByRole("button", { name: "保存", exact: true }).click();
+    await expect(dialog).toBeHidden();
+    await expect(panel.getByLabel("已保存的报表")).toContainText("各类申请办理情况");
+    const download = page.waitForEvent("download");
+    await button("导出 CSV").click();
+    const csv = await readFile(await (await download).path(), "utf8");
+    expect(csv).toContain("客户服务");
+    expect(csv).toContain("交付验收 · 负责人审核");
+    expect(csv).not.toContain("首批客户交付确认");
+    await panel.locator(".ap-measure").getByRole("button", { name: "客户服务" }).click();
+    await expect(panel.locator(".ap-list article")).toHaveCount(4);
+    await both("filtered", panel);
+    await panel.locator(".ap-card-title").filter({ hasText: "客户服务交接计划" }).click();
+    await expect(dialog).toContainText("业务分类 · 客户服务");
+    await expectReview(dialog);
+    await both("drive-detail", dialog);
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await panel.locator(".ap-card-title").filter({ hasText: "首批客户交付确认" }).click();
+    await expect(panel).toContainText("业务分类 · 客户服务");
+    await both("request-detail", panel);
+  } finally {
+    await reviewer?.ctx.close();
     await server.stop();
   }
 });

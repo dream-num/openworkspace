@@ -1,3 +1,4 @@
+import { defaultApprovalCategories } from "@open-workspace/core/approvals";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { compareCatalogs } from "@open-workspace/intl/messages";
@@ -6,4 +7,7 @@ import chinese from "./messages.zh-CN.ts";
 
 test("server messages have matching Chinese translations and ICU arguments (GLB-021)", async () => {
   assert.deepEqual(await compareCatalogs(english, chinese), []);
+  for (const key of Object.keys(defaultApprovalCategories)) {
+    for (const catalog of [english, chinese]) assert.ok(Object.hasOwn(catalog, "approvals.category." + key));
+  }
 });

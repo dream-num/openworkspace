@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  approvalsEvents,
   approvalStarterTemplates,
   convertCurrencyAmount,
   defaultSpecialCases,
@@ -34,6 +35,12 @@ import { createApprovalsService } from "./service.ts";
  */
 
 const WORKSPACE = "ws-chain";
+
+function approvalEventsFixture() {
+  const events = createEvents({ outbox: memoryOutbox(), tasks: createTasks({ repository: memoryTasks() }) });
+  events.declare("approvals", Object.values(approvalsEvents));
+  return events;
+}
 
 interface MockPerson {
   id: string;
@@ -877,7 +884,7 @@ test("security regressions: no allSkipped auto-approval, DoA FX fail-closed, neg
 
 test("personal approved requests survive a page of newer submissions from other employees", async () => {
   const { deps, repository } = makeFixture([{ id: "me", name: "Me" }, { id: "other", name: "Other" }]);
-  const events = createEvents({ outbox: memoryOutbox(), tasks: createTasks({ repository: memoryTasks() }) });
+  const events = approvalEventsFixture();
   const service = createApprovalsService({ ...deps, events });
   for (let i = 0; i <= 500; i++) {
     await repository.putRequest({
@@ -919,6 +926,123 @@ test("personal approved requests survive a page of newer submissions from other 
   assert.equal(overflow.hasMore, true);
   assert.equal(overflow.items[0].completedAt, 701);
   assert.equal(overflow.items.at(-1)?.completedAt, 502);
+});
+
+test("custom legacy template keys remain manageable and category changes reject stale revisions", async () => {
+  const { deps, repository } = makeFixture([{ id: "owner", name: "Owner" }]);
+  const events = approvalEventsFixture();
+  const service = createApprovalsService({ ...deps, events });
+  const owner = {
+    workspace: WORKSPACE, actor: { id: "owner", name: "Owner", kind: "person" as const },
+    role: "admin" as const, scopes: ["read" as const, "write" as const], channel: "http" as const, requestId: "settings",
+  };
+  const template = await service.createTemplate(owner, {
+    name: "Partner review", category: "project", publish: true,
+    formSchema: { fields: [{ id: "scope", label: "Scope", type: "short_text" }] },
+    chainSpec: { nodes: [{ id: "lead", kind: "step", label: "Leader", mode: "any_one", target: { kind: "manager", level: 1 } }] },
+  });
+  const stored = await repository.getTemplate(WORKSPACE, template.id);
+  assert.ok(stored);
+  await repository.putTemplate({ ...stored, category: "operations" });
+  const catalog = await service.management.catalog(owner);
+  assert.equal(catalog.categories.find(c => c.id === "operations")?.templateCount, 1);
+  assert.equal(catalog.categories.find(c => c.id === "project")?.templateCount, 1);
+  await assert.rejects(service.management.change(owner, { revision: 0, action: "disable", id: "project" }), { code: "conflict" });
+  const disabled = await service.management.change(owner, { revision: 0, action: "disable", id: "it" });
+  await assert.rejects(service.management.resolve(owner, "it"), { code: "invalid_input" });
+  await assert.rejects(service.management.change(owner, { revision: 0, action: "enable", id: "it" }), { code: "conflict" });
+  const restored = await service.management.change(owner, { revision: disabled.revision, action: "enable", id: "it" });
+  assert.equal((await service.management.resolve(owner, "it")).id, "it");
+  await assert.rejects(service.management.change(owner, {
+    revision: restored.revision, action: "merge", id: "operations", target: "operations",
+  }), { code: "invalid_input" });
+  const merged = await service.management.change(owner, {
+    revision: restored.revision, action: "merge", id: "operations", target: "project",
+  });
+  assert.equal(merged.categories.find(c => c.id === "project")?.templateCount, 1);
+  await service.management.change(owner, { revision: merged.revision, action: "merge", id: "project", target: "general" });
+  assert.equal((await service.management.resolve(owner, "operations")).id, "general");
+  const elsewhere = await service.management.catalog({ ...owner, workspace: "another-workspace" });
+  assert.equal(elsewhere.categories.some(c => c.id === "operations"), false);
+  assert.ok(elsewhere.categories.find(c => c.id === "project")?.enabled);
+});
+
+test("large approval reports keep unclassified history separate and enforce delivery permissions", async () => {
+  const { deps, repository } = makeFixture([{ id: "owner", name: "Owner" }]);
+  const events = approvalEventsFixture();
+  let at = Date.UTC(2026, 11, 5);
+  let authorized = true;
+  const deliveries: string[] = [];
+  const service = createApprovalsService({
+    ...deps, events, now: () => at,
+    memberships: {
+      ...deps.memberships,
+      async membership() { return { state: "active", role: authorized ? "admin" : "member" }; },
+    },
+    notifications: {
+      catalog() {},
+      async withdraw() {},
+      async notify(_context, request) {
+        deliveries.push(request.key);
+        return { told: request.recipients };
+      },
+    },
+  });
+  const owner = {
+    workspace: WORKSPACE, actor: { id: "owner", name: "Owner", kind: "person" as const },
+    role: "admin" as const, scopes: ["read" as const, "write" as const], channel: "http" as const, requestId: "report",
+  };
+  for (let i = 0; i < 502; i++) {
+    await repository.putRequest({
+      workspaceId: WORKSPACE, id: "r" + i, templateId: null, templateVersion: null, subjectKind: "template",
+      subjectRefId: null, title: "Private renewal", requesterId: i ? "owner" : "other", requesterDepartmentId: null,
+      status: "approved", formValues: {}, attachments: [], copyToUserIds: [], currentStepIndex: 0,
+      resolvedChain: i > 400 ? {} : { classification: { id: "hr", name: "People" } },
+      resubmissionCount: 0, createdAt: at - 1000, completedAt: at, updatedAt: at,
+    });
+  }
+  const report = await service.management.report(owner, {});
+  assert.equal(report.total.total, 502);
+  assert.equal(report.total.duration, 502000);
+  assert.equal(JSON.stringify(report).includes("Private renewal"), false);
+  assert.equal((await service.management.report(owner, { categoryId: "" })).total.total, 101);
+  assert.equal((await service.management.report(owner, { dateFrom: at, dateTo: at })).total.total, 0);
+  const last = await service.listHub(owner, { records: true, categoryId: "hr", offset: 399, limit: 10 });
+  assert.equal(last.items.length, 1);
+  assert.equal(last.items[0].classification?.name, "People");
+  assert.equal(last.hasMore, undefined);
+  const settings = await service.management.saveReport(owner, { name: "Review", frequency: "weekly", revision: 0 });
+  await service.management.deliverReports();
+  assert.deepEqual(deliveries, []);
+  at += 7 * 86_400_000;
+  await service.management.deliverReports();
+  await service.management.deliverReports();
+  assert.deepEqual(deliveries, [`approvals.report:${settings.id}:${at}`]);
+  authorized = false;
+  at += 7 * 86_400_000;
+  await service.management.deliverReports();
+  assert.equal(deliveries.length, 1);
+
+  authorized = true;
+  async function removeReport(remove: string) {
+    const current = await service.management.report(owner, {});
+    await service.management.saveReport(owner, { remove, revision: current.revision });
+  }
+  await removeReport(settings.id);
+  at = Date.UTC(2027, 0, 31);
+  const monthly = await service.management.saveReport(owner, {
+    name: "Month end", frequency: "monthly", revision: (await service.management.report(owner, {})).revision,
+  });
+  at = Date.UTC(2027, 1, 28) - 1;
+  await service.management.deliverReports();
+  assert.equal(deliveries.length, 1);
+  at++;
+  await service.management.deliverReports();
+  assert.equal(deliveries[1], `approvals.report:${monthly.id}:${at}`);
+  await removeReport(monthly.id);
+  at = Date.UTC(2027, 3, 1);
+  await service.management.deliverReports();
+  assert.equal(deliveries.length, 2);
 });
 
 test("sweepRetention fails closed with not_configured when BP21 retention port is unavailable (Finding #8)", async () => {
