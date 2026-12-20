@@ -8,6 +8,7 @@ import { needsPersonalActivation } from "@open-workspace/automation-contracts/ch
 import { INCOMING_WEBHOOK_STARTER_KEY } from "@open-workspace/automation-contracts/incoming-webhooks";
 import { startsOnAgent } from "@open-workspace/automation-contracts/judgment";
 import { useSession } from "@open-workspace/client-core/account";
+import { useFormFactor } from "@open-workspace/client-core/form-factor";
 import { CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayDateTime, formatWhen } from "@open-workspace/client-core/model";
@@ -24,7 +25,7 @@ import { CapabilityPicker } from "./CapabilityPicker";
 import { suggestedSteps } from "./suggestions";
 import { AiStepPicker } from "./AiStepPicker";
 import { taskFor, type Choice } from "./discovery";
-import { Chart, runPointer, STARTER, stepName } from "./Chart";
+import { Chart, runPointer, STARTER, stepName, type Insertion } from "./Chart";
 import { RunSummary, StepDetail, stepsByPointer } from "./Run";
 import { OrganizationApprovals } from "./OrganizationApprovals";
 import { Activity } from "./Home";
@@ -56,7 +57,7 @@ export function FlowEditor({ id, back, me }: { id: string; back: string; me?: st
   const [problem, setProblem] = useState("");
   const [selected, setSelected] = useState<string>(STARTER);
   const [side, setSide] = useState<Side>("step");
-  const [adding, setAdding] = useState<Slot>();
+  const [adding, setAdding] = useState<Insertion>();
   const [zoom, setZoom] = useState(100);
   const [name, setName] = useState("");
   const [runId, setRunId] = useState<string>();
@@ -224,30 +225,37 @@ export function FlowEditor({ id, back, me }: { id: string; back: string; me?: st
     save(previous);
   };
   const showSide = (next: Side) => { setAdding(undefined); setSide(next); };
-  const openPicker = (slot: Slot) => {
-    insertionButton.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    setAdding(slot);
+  const openPicker = (insertion: Insertion, trigger: HTMLButtonElement) => {
+    insertionButton.current = trigger;
+    setAdding(insertion);
   };
   const closePicker = () => {
     setAdding(undefined);
-    insertionButton.current?.focus();
+    const button = insertionButton.current;
+    requestAnimationFrame(() => button?.focus());
   };
 
+  const reveal = (pointer: string) => {
+    setSelected(pointer);
+    showSide("step");
+    requestAnimationFrame(() => {
+      const card = canvas.current?.querySelector<HTMLElement>('.fl-card-main[aria-pressed="true"]');
+      card?.focus({ preventScroll: true });
+      card?.closest(".fl-card")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    });
+  };
   const choose = (choice: Choice) => {
     if (!adding) return;
     const { name, task } = taskFor(definition, choice, t);
-    const inserted = insertTask(definition, adding.sequence, adding.index, name, task);
-    setAdding(undefined);
+    const inserted = insertTask(definition, adding.slot.sequence, adding.slot.index, name, task);
     change(inserted.document);
-    setSelected(inserted.pointer);
-    setSide("step");
-    requestAnimationFrame(() => canvas.current?.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus({ preventScroll: true }));
+    reveal(inserted.pointer);
   };
   const move = (pointer: string, slot: Slot) => {
     const moved = moveTask(definition, pointer, slot.sequence, slot.index);
     if (moved.document === definition) return;
     change(moved.document);
-    setSelected(moved.pointer);
+    reveal(moved.pointer);
   };
   const remove = (pointer: string) => {
     change(removeTask(definition, pointer));
@@ -372,7 +380,7 @@ export function FlowEditor({ id, back, me }: { id: string; back: string; me?: st
         </header>
         <div className="fl-canvas" ref={canvas}>
           <div className="fl-zoomed" style={zoom === 100 ? undefined : { transform: `scale(${zoom / 100})` }}>
-            <Chart definition={definition} functions={functions} starters={starters} findings={findings} selected={side === "test" || side === "step" ? selected : undefined}
+            <Chart definition={definition} functions={functions} starters={starters} findings={findings} inserting={adding?.slot} selected={side === "test" || side === "step" ? selected : undefined}
               onSelect={(pointer) => { setSelected(pointer); if (side !== "test") showSide("step"); }}
               onRemove={editable && side !== "test" ? remove : undefined} onInsert={editable && side !== "test" ? openPicker : undefined} onMove={editable && side !== "test" ? (pointer, slot) => move(pointer, slot) : undefined}
               steps={side === "test" && test.value ? stepsByPointer(test.value) : undefined} ended={Boolean(test.value && finished(test.value.state))}/>
@@ -394,13 +402,13 @@ export function FlowEditor({ id, back, me }: { id: string; back: string; me?: st
         </div>
       </div>
       <aside key={adding ? "add" : side === "step" ? selected : side} className="fl-side" aria-label={t(adding ? "flows.add.title" : `flows.editor.side.${side}`)}>
-        {adding ? <AddStep key={adding.sequence + adding.index} definition={definition} slot={adding} functions={functions} starters={starters}
+        {adding ? <AddStep definition={definition} insertion={adding} functions={functions} starters={starters}
           onClose={closePicker} onChoose={choose}/> : <>
           {side === "step" && <StepPanel file={id} definition={definition} node={node} selected={selected} functions={functions} starters={starters} findings={findings ?? []} editable={editable} activeSchedule={flow.enabled ? flow.schedule : undefined}
             onChange={change} onRemove={remove} onMove={shift} onPlace={move}/>}
           {side === "step" && selected === STARTER && startsOnAgent(definition) && <Judgments id={id} locale={locale}/>}
           {side === "activity" && <div className="fl-panel"><h2>{t("flows.editor.side.activity")}</h2><Activity compact onlyFlow={id}/></div>}
-          {side === "checks" && <Checks findings={findings} nodes={all} onPick={(pointer) => { setSelected(pointer); setSide("step"); }}/>}
+          {side === "checks" && <Checks findings={findings} nodes={all} onPick={reveal}/>}
           {side === "versions" && <Versions id={id} flow={flow} revision={revision.current} locale={locale}/>}
           {side === "test" && <TestRun flow={flow} definition={definition} first={nodes[0]} revision={revision.current} starters={starters} run={test.value} reload={() => void test.reload()}
             onRun={(started) => { setRunId(started); setSelected(STARTER); }} selected={selected} node={node} me={me} canRun={canRun}/>}
@@ -514,29 +522,41 @@ function Versions({ id, flow, revision, locale }: { id: string; flow: FlowView; 
 }
 
 /** Chooses what is added at a + point: a Check if, a loop, a wait, a failure path, an approval, or any step a module offers to flows. */
-function AddStep({ definition, slot, functions, starters, onClose, onChoose }: {
-  definition: FlowDocument; slot: Slot; functions: Map<string, FlowFunction>; starters: FlowStarter[]; onClose(): void;
+function AddStep({ definition, insertion, functions, starters, onClose, onChoose }: {
+  definition: FlowDocument; insertion: Insertion; functions: Map<string, FlowFunction>; starters: FlowStarter[]; onClose(): void;
   onChoose(choice: Choice): void;
 }) {
   const t = useT();
   const available = useLoaded(api.suggestionAvailability, []);
+  const { slot, path, detail } = insertion;
+  const phone = useFormFactor() === "mobile";
+  const search = useRef<HTMLInputElement>(null);
+  const close = useRef<HTMLButtonElement>(null);
   const [ask, setAsk] = useState(false);
+  useEffect(() => {
+    if (!ask && !phone) search.current?.focus();
+  }, [ask, phone, slot]);
   const choices = useMemo(() => [...functions.values()], [functions]);
   const suggestions = useMemo(() => suggestedSteps(definition, slot, functions, starters, t), [definition, slot, functions, starters, t]);
-  return <div className="fl-add" role="dialog" aria-labelledby="fl-add-title" onKeyDown={(event) => {
-    if (event.key === "Escape") { event.stopPropagation(); onClose(); }
-  }}>
+  const content = <>
     <div className="fl-add-head">
       <h2 id="fl-add-title">{t("flows.add.title")}</h2>
       {available.value?.state === "ready" && <button type="button" className="fl-text-button" aria-pressed={ask} onClick={() => setAsk(!ask)}>
         {t(ask ? "flows.suggest.browse" : "flows.suggest.ask")}
       </button>}
-      <button type="button" className="fl-icon-button" aria-label={t("flows.add.close")} onClick={onClose}><X size={20}/></button>
+      <button ref={close} type="button" className="fl-icon-button" aria-label={t("flows.add.close")} onClick={onClose}><X size={20}/></button>
     </div>
-    {ask ? <AiStepPicker definition={definition} slot={slot} functions={functions} starters={starters} choices={choices} onChoose={onChoose}
-      fallback={suggestions}/> : <CapabilityPicker functions={choices} suggestions={suggestions}
+    {path.length > 0 && <div className="fl-insertion" aria-live="polite">
+      <strong>{path.join(" › ")}</strong>{detail && <span>{detail}</span>}
+    </div>}
+    {ask ? <AiStepPicker key={`${slot.sequence}#${slot.index}`} definition={definition} slot={slot} functions={functions} starters={starters} choices={choices} onChoose={onChoose}
+      fallback={suggestions}/> : <CapabilityPicker searchRef={search} compact={phone} functions={choices} suggestions={suggestions}
       onChoose={({ choice }) => { if (choice.kind !== "event") onChoose(choice); }}/>}
-  </div>;
+  </>;
+  if (phone) return <Modal className="fl-add fl-add-sheet" labelledBy="fl-add-title" focus={close} onClose={onClose}>{content}</Modal>;
+  return <div className="fl-add" role="dialog" aria-labelledby="fl-add-title" onKeyDown={event => {
+    if (event.key === "Escape" && !event.defaultPrevented && !event.nativeEvent.isComposing) { event.stopPropagation(); onClose(); }
+  }}>{content}</div>;
 }
 
 /** A test run of the draft on chosen input, watched card by card on the chart (FLW-021). */

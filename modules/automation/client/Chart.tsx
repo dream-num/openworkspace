@@ -34,6 +34,12 @@ import { operatorLabels, readCondition, readRules, type Condition, type RuleGrou
  * onto one moves there (FLW-012). The drag follows the pointer, so a mouse, a pen and a finger drag alike.
  */
 
+export interface Insertion {
+  slot: Slot;
+  path: string[];
+  detail?: string;
+}
+
 export interface ChartProps {
   definition: FlowDocument;
   functions: Map<string, FlowFunction>;
@@ -41,7 +47,8 @@ export interface ChartProps {
   selected?: string;
   onSelect?(pointer: string): void;
   /** Where a step is added: shown as a + between cards when given. */
-  onInsert?(slot: Slot): void;
+  inserting?: Slot;
+  onInsert?(insertion: Insertion, trigger: HTMLButtonElement): void;
   onRemove?(pointer: string): void;
   onMove?(pointer: string, slot: Slot): void;
   findings?: FlowFinding[];
@@ -252,6 +259,7 @@ export function Chart(props: ChartProps) {
   });
   // Open the selected step even if a check or a move led into a previously collapsed branch.
   const selected = props.selected;
+  const highlighted = props.inserting ? undefined : selected;
   const running = Boolean(props.steps);
   useEffect(() => {
     if (running) {
@@ -266,7 +274,9 @@ export function Chart(props: ChartProps) {
   const parents = selected ? trail(selected) : [];
   const active = requested && (!selected || prefixOf(requested.pointer, selected)) ? requested : undefined;
   const visibleParents = active ? parents.filter(({ branch }) => prefixOf(active.pointer, branch.pointer)) : parents;
-  const focused = running || !props.onInsert ? undefined : visibleParents[2]?.branch ?? active;
+  // A check can jump past several unopened branches. Show the parent that contains the selected card.
+  const scope = visibleParents.length > 2 ? visibleParents.at(-1)?.branch : active;
+  const focused = running || !props.onInsert ? undefined : scope;
   const crumbs = focused ? trail(focused.pointer) : [];
   const navigate = (pointer: string, whole = false) => {
     setFocus(whole ? undefined : pointer);
@@ -299,11 +309,41 @@ export function Chart(props: ChartProps) {
     window.addEventListener("pointerup", up);
   };
 
-  const plus = (slot: Slot, last = false) => {
+  // Describe the insertion point, even when a containing path is above the current view.
+  function insertion(slot: Slot, previous?: FlowNode): Insertion {
+    const path: string[] = [];
+    let detail: string | undefined;
+    for (const node of walk(nodes)) {
+      if (!prefixOf(node.pointer, slot.sequence)) continue;
+      if (node.kind === "branch") {
+        const route = node.paths.find(item => prefixOf(item.sequence, slot.sequence));
+        if (!route) continue;
+        path.push(route.label);
+        if (route.sequence === slot.sequence) {
+          if (route.when === undefined) detail = t("flows.condition.fallback");
+          else if (readRules(route.when)) detail = conditionLine(route.when);
+        }
+      } else if (node.kind === "loop") path.push(t("flows.step.forEach"));
+      else if (node.kind === "group") path.push(node.name);
+      else if (node.kind === "try") path.push(t(prefixOf(node.handler, slot.sequence) ? "flows.chart.catchBody" : "flows.chart.tryBody"));
+    }
+    if (previous?.kind === "branch") {
+      path.push(t("flows.condition.merge"));
+      detail = t("flows.add.afterPaths");
+    } else if (previous?.kind === "loop") {
+      path.push(t("flows.step.afterLoop"));
+      detail = undefined;
+    }
+    return { slot, path, detail };
+  }
+
+  const plus = (slot: Slot, previous?: FlowNode, last = false) => {
     if (!props.onInsert) return null;
     const key = `${slot.sequence}#${slot.index}`;
+    const active = props.inserting?.sequence === slot.sequence && props.inserting.index === slot.index;
     return <li role="none" key={`plus-${key}`} data-slot={key} className={`fl-plus ${last ? "last" : ""} ${over === key ? "over" : ""} ${dragging ? "dropping" : ""}`}>
-      <button type="button" aria-label={t("flows.chart.add")} title={t("flows.chart.add")} onClick={() => props.onInsert!(slot)}><Plus size={16}/>{last && slot.sequence === "/do" && <span>{t("flows.add.title")}</span>}</button>
+      <button type="button" aria-label={t("flows.chart.add")} title={t("flows.chart.add")} aria-expanded={active} aria-haspopup="dialog"
+        onClick={event => props.onInsert!(insertion(slot, previous), event.currentTarget)}><Plus size={16}/>{last && slot.sequence === "/do" && <span>{t("flows.add.title")}</span>}</button>
     </li>;
   };
 
@@ -330,8 +370,8 @@ export function Chart(props: ChartProps) {
     const errors = problems.filter((finding) => finding.severity === "error");
     const recorded = runPointer(node);
     const shown = state(props.steps?.has(recorded) ? recorded : node.pointer);
-    return <div className={`fl-card ${props.selected === node.pointer ? "selected" : ""} ${errors.length ? "invalid" : problems.length ? "warned" : ""} ${shown ? `run ${shown.className}` : ""} ${dragging === node.pointer ? "dragging" : ""}`}>
-      <button type="button" className="fl-card-main" aria-pressed={props.selected === node.pointer} onClick={open ?? (() => props.onSelect?.(node.pointer))} data-pointer={node.pointer}>
+    return <div className={`fl-card ${highlighted === node.pointer ? "selected" : ""} ${errors.length ? "invalid" : problems.length ? "warned" : ""} ${shown ? `run ${shown.className}` : ""} ${dragging === node.pointer ? "dragging" : ""}`}>
+      <button type="button" className="fl-card-main" aria-pressed={highlighted === node.pointer} onClick={open ?? (() => props.onSelect?.(node.pointer))} data-pointer={node.pointer}>
         <span className="fl-card-icon" aria-hidden>{icon}</span>
         <span className="fl-card-text">
           <span className="fl-card-heading"><span className="fl-card-title">{title}</span>
@@ -416,8 +456,8 @@ export function Chart(props: ChartProps) {
   const sequence = (list: FlowNode[], at: string): ReactNode[] => {
     sequenceLengths.set(at, list.length);
     return [
-      ...list.flatMap((node, index) => [plus({ sequence: at, index }), <li key={node.pointer} className={`fl-node fl-${node.kind}`}>{draw(node)}</li>]),
-      plus({ sequence: at, index: list.length }, true),
+      ...list.flatMap((node, index) => [plus({ sequence: at, index }, list[index - 1]), <li key={node.pointer} className={`fl-node fl-${node.kind}`}>{draw(node)}</li>]),
+      plus({ sequence: at, index: list.length }, list.at(-1), true),
     ];
   };
 
@@ -439,7 +479,10 @@ export function Chart(props: ChartProps) {
           <div className="fl-branch-head">
             {card(node, <GitBranch size={20}/>, t("flows.step.checkIf"), undefined, summary, separate ? () => navigate(node.pointer) : undefined)}
             {!separate && <button type="button" className="fl-fold" aria-expanded={open} aria-label={t(open ? "flows.chart.fold" : "flows.chart.unfold")} title={t(open ? "flows.chart.fold" : "flows.chart.unfold")}
-              onClick={() => fold(node.pointer)}>{open ? <ChevronDown size={18}/> : <ChevronRight size={18}/>}</button>}
+              onClick={() => {
+                if (props.inserting && prefixOf(node.pointer, props.inserting.sequence)) props.onSelect?.(node.pointer);
+                fold(node.pointer);
+              }}>{open ? <ChevronDown size={18}/> : <ChevronRight size={18}/>}</button>}
           </div>
           {separate ? <button type="button" className="fl-text-button fl-enter" onClick={() => navigate(node.pointer)}>
             {t("flows.condition.enter", { count: String(node.paths.length) })}<ChevronRight size={16}/>
@@ -530,8 +573,8 @@ export function Chart(props: ChartProps) {
   return <ol ref={chart} className="fl-seq fl-root" aria-label={t("flows.chart.steps")}>
     <li className="fl-node fl-starter">
       <span className="fl-chart-label">{t("flows.chart.starter")}</span>
-      <div className={`fl-card starter ${props.selected === STARTER ? "selected" : ""} ${starterProblems.some((finding) => finding.severity === "error") ? "invalid" : ""}`}>
-        <button type="button" className="fl-card-main" aria-pressed={props.selected === STARTER} onClick={() => props.onSelect?.(STARTER)} data-pointer={STARTER}>
+      <div className={`fl-card starter ${highlighted === STARTER ? "selected" : ""} ${starterProblems.some((finding) => finding.severity === "error") ? "invalid" : ""}`}>
+        <button type="button" className="fl-card-main" aria-pressed={highlighted === STARTER} onClick={() => props.onSelect?.(STARTER)} data-pointer={STARTER}>
           <span className="fl-card-icon" aria-hidden><MarkIcon mark={mark} size={"app" in mark ? 24 : 20}/></span>
           <span className="fl-card-text">
             <span className="fl-card-heading">
@@ -547,7 +590,8 @@ export function Chart(props: ChartProps) {
     {nodes.length ? sequence(nodes, "/do") : <li className="fl-node fl-empty-step">
       <div className={`fl-card ${findings.has("/do") ? "invalid" : ""}`}>
         {props.onInsert
-          ? <button type="button" className="fl-card-main" onClick={() => props.onInsert?.({ sequence: "/do", index: 0 })}>
+          ? <button type="button" className="fl-card-main" aria-expanded={Boolean(props.inserting)} aria-haspopup="dialog"
+            onClick={event => props.onInsert?.({ slot: { sequence: "/do", index: 0 }, path: [] }, event.currentTarget)}>
             <span className="fl-card-icon" aria-hidden><Plus size={20}/></span>{t("flows.chart.chooseStep")}
           </button>
           : <span className="fl-card-main">{t("flows.chart.noSteps")}</span>}

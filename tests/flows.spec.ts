@@ -362,6 +362,34 @@ test.describe("Flows in a workspace of one's own", () => {
     await expect(page.locator(".fl-manual-input").nth(1).getByRole("checkbox")).toBeChecked();
   });
 
+  test("switching from Contains back to equality preserves boolean values", async ({ page, request }) => {
+    const flow = await capability<Flow>(request, "automation.flow.create", { definition: {
+      document: head("urgent", "Review urgent work"),
+      input: { schema: { format: "json", document: { type: "object", properties: { urgent: { type: "boolean", title: "Urgent" } } } } },
+      do: [checkIf("priority", "${ $workflow.input.urgent == true }", [{ notify: { set: { urgent: true } } }])],
+    } });
+    await page.goto(`/#/flows/f/${flow.id}`);
+    const branch = page.locator(".fl-branch-head");
+    await branch.locator(".fl-card").click();
+    const panel = page.getByRole("complementary", { name: "Step" });
+    const operator = panel.getByRole("combobox", { name: "Comparison" });
+    const choice = panel.getByRole("combobox", { name: "Value", exact: true });
+    await expect(choice).toHaveValue("true");
+    await operator.selectOption("contains");
+    await operator.selectOption("==");
+    await expect(choice).toHaveValue("true");
+    await expect(branch).toContainText("Urgent = Yes");
+    await operator.selectOption("contains");
+    await panel.getByRole("textbox", { name: "Value", exact: true }).fill("other");
+    await operator.selectOption("!=");
+    await expect(choice).toHaveValue("");
+    await expect(page.getByRole("switch")).toBeDisabled();
+    await choice.selectOption("false");
+    await expect(page.getByRole("switch")).toBeEnabled();
+    await page.reload();
+    await expect(branch).toContainText("Urgent ≠ No");
+  });
+
   test("Check if checks every rule, previews the boundary and highlights the path that ran", async ({ page, request }) => {
     const flow = await capability<Flow>(request, "automation.flow.create", { definition: {
       document: head("review-amount", "Review expenses"),
@@ -652,6 +680,7 @@ test.describe("Flows in a workspace of one's own", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.getByRole("button", { name: "Choose a step" }).click();
     const picker = page.getByRole("dialog", { name: "Add a step" });
+    await picker.getByRole("button", { name: "Filters", exact: true }).click();
     await picker.getByRole("combobox", { name: "All apps" }).click();
     await groups.getByRole("button", { name: "Communication" }).click();
     await page.getByRole("option", { name: "Calendar", exact: true }).click();
@@ -662,6 +691,7 @@ test.describe("Flows in a workspace of one's own", () => {
     await info.attach("studio-phone-steps", { body: await picker.screenshot(), contentType: "image/png" });
     await picker.getByRole("button", { name: "Close" }).click();
     await page.getByRole("button", { name: "Choose a step" }).click();
+    await picker.getByRole("button", { name: "Filters", exact: true }).click();
     await picker.getByRole("combobox", { name: "All items" }).selectOption("favorites");
     await expect(picker.locator(".fl-option")).toHaveCount(1);
     await expect(page.locator("html")).toHaveJSProperty("scrollWidth", 390);
@@ -1005,6 +1035,7 @@ test.describe("Flows in a workspace of one's own", () => {
     await picker.getByRole("searchbox").fill("timezone");
     await expect(suggested).toHaveCount(0);
     await picker.getByRole("searchbox").clear();
+    await picker.getByRole("button", { name: "Filters", exact: true }).click();
     await picker.getByRole("combobox", { name: "All types" }).selectOption("action");
     await expect(suggested).toHaveCount(0);
     await picker.getByRole("button", { name: "Clear filters" }).click();
@@ -1046,6 +1077,76 @@ test.describe("Flows in a workspace of one's own", () => {
     await picker.getByRole("searchbox").fill("For each");
     await picker.getByRole("button", { name: /^For each/ }).click();
     await expect(page.locator(".fl-loop")).toContainText("Choose a list");
+  });
+
+  test("Checks reveals the exact action five branches deep", async ({ page, request }) => {
+    let steps: object[] = [{ missingSpace: { call: "flowsfixture.chat.message.list:1@default", with: {} } }];
+    for (let index = 5; index > 0; index--) steps = [checkIf(`check${index}`, "${ true }", steps, [`Review ${index}`, "Skip"])];
+    const flow = await capability<Flow>(request, "automation.flow.create", { definition: {
+      document: head("deep-review", "Review requests"), do: steps,
+    } });
+    await page.goto(`/#/flows/f/${flow.id}`);
+    await page.getByRole("button", { name: "1 issue" }).click();
+    await page.getByRole("button", { name: "Go to missingSpace" }).click();
+    const target = page.locator('[data-pointer$="/missingSpace"]');
+    await expect(target).toBeFocused();
+    await expect(target).toBeInViewport();
+    await expect(page.getByRole("navigation", { name: "Branch navigation" })).toContainText("Review 4");
+    await page.getByRole("textbox", { name: "space", exact: true }).fill("finance");
+    await expect(page.getByRole("button", { name: "Checks pass" })).toBeVisible();
+  });
+
+  test("switching insertion points keeps the search and adds only to the highlighted path", async ({ page, request }, info) => {
+    const flow = await capability<Flow>(request, "automation.flow.create", { definition: {
+      document: head("routing", "Expense review"),
+      input: { schema: { format: "json", document: { type: "object", properties: { amount: { type: "number", title: "Amount" } } } } },
+      do: [checkIf("amount", "${ $workflow.input.amount > 5000 }", [
+        checkIf("budget", "${ $workflow.input.amount > 9000 }", [], ["Finance", "Director"]),
+      ], ["Review", "Manager"])],
+    } });
+    await page.goto(`/#/flows/f/${flow.id}`);
+    const add = (name: string) => page.getByRole("region", { name, exact: true }).locator(".fl-plus.last button").last();
+    const merge = page.locator(".fl-root > .fl-plus.last button");
+    const picker = page.getByRole("dialog", { name: "Add a step" });
+    const location = picker.locator(".fl-insertion");
+    const search = picker.getByRole("searchbox");
+    await add("Finance").click();
+    await expect(location).toContainText("Review › Finance");
+    await expect(location).toContainText("Amount > 9000");
+    await expect(page.locator(".fl-card.selected")).toHaveCount(0);
+    await search.fill("delay");
+    await merge.click();
+    await expect(location).toContainText("Paths rejoin");
+    expect(await merge.evaluate(button => getComputedStyle(button).color !== getComputedStyle(button).backgroundColor)).toBe(true);
+    await expect(location).not.toContainText("Finance");
+    await expect(search).toHaveValue("delay");
+    await expect(search).toBeFocused();
+    await add("Director").click();
+    await expect(location).toContainText("Review › Director");
+    await expect(location).toContainText("When no earlier condition matches");
+    await expect(add("Director")).toHaveAttribute("aria-expanded", "true");
+    await expect(merge).toHaveAttribute("aria-expanded", "false");
+    await expect(search).toHaveValue("delay");
+    await info.attach("studio-insertion-point", { body: await page.locator(".fl-editor").screenshot(), contentType: "image/png" });
+    await search.press("ArrowDown");
+    await expect(picker.locator(".fl-option").first()).toBeFocused();
+    await page.keyboard.press("ArrowUp");
+    await expect(search).toBeFocused();
+    await search.dispatchEvent("keydown", { key: "Enter", isComposing: true });
+    await expect(picker).toBeVisible();
+    await search.press("Enter");
+    const inserted = page.getByRole("region", { name: "Director" }).locator(".fl-wait .fl-card-main");
+    await expect(inserted).toBeFocused();
+    await expect(inserted).toBeInViewport();
+    await expect(page.locator(".fl-wait")).toHaveCount(1);
+    await expect(page.getByRole("status").filter({ hasText: "Checks pass" })).toBeVisible();
+    await page.reload();
+    await expect(inserted).toBeVisible();
+    await merge.click();
+    await search.fill("delay");
+    await search.press("ArrowDown");
+    await page.keyboard.press("Enter");
+    await expect(page.locator(".fl-root > .fl-wait .fl-card-main")).toBeFocused();
   });
 
   test("the step picker restores keyboard focus and step menu edits persist through undo and redo", async ({ page, request }) => {
@@ -1383,6 +1484,31 @@ test.describe("Flows in a workspace of one's own", () => {
 test.describe("Browsing Studio on a touch screen", () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
   test.beforeEach(startEmpty);
+
+  test("a phone tap beside the plus opens the step sheet with room for results", async ({ page, request }, info) => {
+    const flow = await capability<Flow>(request, "automation.flow.create", { definition: {
+      document: head("phone", "Review"), do: [{ pause: { wait: { minutes: 5 } } }],
+    } });
+    try {
+      for (const pack of ["google", "slack"]) {
+        await page.goto(`/?pack=${pack}#/flows/f/${flow.id}`);
+        const plus = page.locator(".fl-root > .fl-plus").first().getByRole("button");
+        await plus.scrollIntoViewIfNeeded();
+        const bounds = (await plus.boundingBox())!;
+        await page.touchscreen.tap(bounds.x - 4, bounds.y + bounds.height / 2);
+        const picker = page.getByRole("dialog", { name: "Add a step" });
+        await expect(picker).toBeVisible();
+        await expect(picker.getByRole("searchbox")).not.toBeFocused();
+        await expect(picker.getByRole("combobox")).toHaveCount(0);
+        await expect(picker.locator(".fl-option").nth(4)).toBeInViewport({ ratio: 1 });
+        await info.attach(`studio-${pack}-phone-steps`, { body: await page.screenshot(), contentType: "image/png" });
+        await picker.getByRole("button", { name: "Filters", exact: true }).tap();
+        await expect(picker.getByRole("combobox", { name: "All types" })).toBeVisible();
+        await picker.getByRole("button", { name: "Close" }).tap();
+        await expect(plus).toBeFocused();
+      }
+    } finally { await deleteFlows(request); }
+  });
 
   test("filtering by category needs no typing and resets when the menu closes", async ({ page }) => {
     await page.goto("/#/flows/catalog");

@@ -223,6 +223,8 @@ export default {
   "flows.add.loopLine": "对列表中的每一项重复执行步骤",
   "flows.add.search": "搜索步骤",
   "flows.add.title": "添加步骤",
+  "flows.add.afterPaths": "无论走哪条路径，完成后都从这里继续。",
+  "flows.add.filters": "筛选",
   "flows.add.unavailable": "此处不可用",
   "flows.admin.actions": "操作",
   "flows.admin.builtFrom": "构成",

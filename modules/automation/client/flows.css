@@ -117,6 +117,15 @@
 .fl-plus button { display: inline-flex; flex: none; justify-content: center; align-items: center; width: 24px; height: 24px; padding: 0; border: 1px solid var(--ow-color-outline); border-radius: var(--ow-radius-circle); background: var(--ow-color-page); color: var(--ow-color-on-surface-variant); cursor: pointer; opacity: .85; }
 .fl-plus button:hover, .fl-plus button:focus-visible, .fl-plus.over button { border-color: var(--ow-color-primary); background: var(--ow-color-primary-container); color: var(--ow-color-primary); opacity: 1; }
 .fl-plus.over { background: var(--ow-color-primary); }
+.fl-plus button { position: relative; }
+/* Leave the connector small but make its full gap a target for tapping or dropping. */
+.fl-plus button::after { content: ""; position: absolute; inset: -9px; }
+.fl-plus.last button::after { inset-block: -7px; }
+.fl-editor .fl-root > .fl-plus.last button::after { inset: -2px; }
+.fl-path:has(> .fl-seq > .fl-plus button[aria-expanded="true"]), .fl-empty-step .fl-card:has([aria-expanded="true"]) { border-color: var(--ow-color-primary); }
+.fl-path:has(> .fl-seq > .fl-plus button[aria-expanded="true"]) > .fl-path-heading .fl-path-label {
+  color: var(--ow-color-on-primary); background: var(--ow-color-primary);
+}
 .fl-root > .fl-starter + .fl-plus { min-height: 40px; }
 .fl-card { container-type: inline-size; box-sizing: border-box; position: relative; width: min(600px, 100%); border: 1px solid var(--ow-color-outline-variant); border-radius: var(--ow-radius-12); background: var(--ow-color-page); }
 .fl-card:hover { border-color: var(--ow-color-outline); }
@@ -814,6 +823,35 @@
 .fl-add-list h3 { grid-column: 1 / -1; }
 .fl-add-list .fl-option { justify-content: center; min-height: 72px; background: var(--ow-color-page); }
 .fl-add-list .fl-option:hover:not(:disabled) { background: var(--ow-color-secondary-container); }
+.fl-add-list .fl-option:focus-visible { outline: 2px solid var(--ow-color-primary); outline-offset: -2px; }
+.fl-add-list .fl-option:enabled .fl-option-line { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.fl-insertion {
+  display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: 4px 10px; overflow-wrap: anywhere;
+  margin-block: 6px 8px; max-height: 20dvh; overflow-y: auto; color: var(--ow-color-on-surface-variant);
+  font: var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-body);
+}
+.fl-insertion strong {
+  padding: 4px 12px; border-radius: var(--ow-radius-16); font-weight: var(--ow-font-weight-medium);
+  color: var(--ow-color-on-primary-container); background: var(--ow-color-primary-container);
+}
+.fl-editor .app-dialog.fl-add-sheet {
+  top: auto; bottom: 0; translate: -50% 0; width: min(100%, 720px); height: min(88dvh, 800px); max-height: 100dvh;
+  padding: 16px 16px max(8px, env(safe-area-inset-bottom)); border-radius: var(--ow-radius-16) var(--ow-radius-16) 0 0;
+}
+.fl-add-sheet .fl-add-head { gap: 4px; flex-wrap: wrap; }
+.fl-add-sheet .fl-add-head h2 { font-size: var(--ow-font-size-20); }
+.fl-add-sheet .fl-add-search { margin-block: 8px 4px; }
+.fl-add-sheet .fl-add-search input { font-size: var(--ow-font-size-16); }
+.fl-add-sheet .fl-catalog-count { flex-wrap: wrap; gap: 4px; }
+.fl-add-sheet .fl-catalog-count button { min-height: var(--ow-control-height-40); }
+.fl-add-sheet [aria-expanded="true"].fl-text-button svg { rotate: 180deg; }
+.fl-add-sheet .fl-add-list { min-height: 100px; overscroll-behavior: contain; }
+.fl-add-sheet .fl-add-list .fl-option { min-height: 64px; }
+.fl-add-sheet .fl-add-list section { gap: 6px; }
+.fl-add-sheet .fl-add-list h3 { margin-block: 4px; }
+@media (max-height: 540px) {
+  .fl-editor .app-dialog.fl-add-sheet { height: 100dvh; padding-block: 8px; }
+}
 .fl-add-search input { color: var(--ow-color-on-surface); min-width: 0; }
 @media (min-width: 721px) {
   .fl-editor .fl-editor-body { margin-inline-end: 24px; margin-bottom: 24px; }
@@ -860,6 +898,10 @@
 }
 .fl-editor .fl-root > .fl-plus.last { min-height: 60px; }
 .fl-editor .fl-root > .fl-plus.last button { gap: 6px; width: auto; padding-inline: 16px; height: 40px; border: 0; border-radius: var(--ow-radius-pill); color: var(--ow-color-primary); opacity: 1; white-space: nowrap; }
+.fl-editor .fl-canvas .fl-plus button[aria-expanded="true"] {
+  border-color: var(--ow-color-primary); color: var(--ow-color-on-primary); background: var(--ow-color-primary);
+  box-shadow: 0 0 0 4px var(--ow-color-primary-container); opacity: 1;
+}
 .fl-featured-preview { display: flex; flex-direction: column; justify-content: space-between; align-items: start; gap: 16px; width: 20%; padding: 24px 18px; text-align: start; border: 0; border-radius: var(--ow-radius-24); background: var(--ow-color-tertiary-container); color: var(--ow-color-on-tertiary-container); font: var(--ow-font-weight-medium) var(--ow-font-size-16)/var(--ow-font-line-24) var(--ow-font-family-display); cursor: pointer; }
 .fl-featured-preview svg { padding: 6px; box-sizing: content-box; border-radius: 50%; background: var(--ow-color-surface); color: var(--ow-color-tertiary); }
 .fl-featured-navigation { position: absolute; inset-inline-end: calc(40% + 40px); bottom: 16px; }

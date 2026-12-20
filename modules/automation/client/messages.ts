@@ -221,6 +221,8 @@ export default {
   "flows.add.loopLine": "Repeat steps for each item of a list",
   "flows.add.search": "Search steps",
   "flows.add.title": "Add a step",
+  "flows.add.afterPaths": "Continue here whichever path finishes.",
+  "flows.add.filters": "Filters",
   "flows.add.tryLine": "Take other steps when a step fails",
   "flows.add.unavailable": "Not available here",
   "flows.add.waitLine": "Wait for minutes, hours or days",

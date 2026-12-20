@@ -1,5 +1,5 @@
 import { Combobox } from "@base-ui/react/combobox";
-import { useId, useMemo, useRef, useState, type RefObject } from "react";
+import { useId, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import { ProductIcon } from "@open-workspace/client-core/shell";
 import { appOfModule } from "./FlowMarks";
 import { useSession } from "@open-workspace/client-core/account";
@@ -38,11 +38,12 @@ export function useShortcuts(list: "flows" | "capabilities" | "recent") {
   return { ids, update };
 }
 
-export function SearchField({ label, value, onChange, focus, inputRef }: {
+export function SearchField({ label, value, onChange, focus, inputRef, onKeyDown }: {
   label: string; value: string; onChange(value: string): void; focus?: boolean; inputRef?: RefObject<HTMLInputElement | null>;
+  onKeyDown?(event: KeyboardEvent<HTMLInputElement>): void;
 }) {
   return <label className="fl-add-search"><Search size={18}/><input ref={inputRef} autoFocus={focus} type="search" aria-label={label} placeholder={label}
-    value={value} onChange={event => onChange(event.target.value)}/></label>;
+    value={value} onKeyDown={onKeyDown} onChange={event => onChange(event.target.value)}/></label>;
 }
 
 /** Group and search inside the popup. Only selecting a result changes the saved value. */
@@ -106,8 +107,8 @@ export function Filter({ id, label, placeholder = label, value, options, onChang
 
 const noEvents: FlowStarter[] = [];
 
-export function CapabilityPicker({ functions, starters = noEvents, library, suggestions, mode, searchRef, onChoose }: {
-  searchRef?: RefObject<HTMLInputElement | null>;
+export function CapabilityPicker({ functions, starters = noEvents, library, suggestions, mode, searchRef, compact, onChoose }: {
+  searchRef?: RefObject<HTMLInputElement | null>; compact?: boolean;
   functions?: FlowFunction[]; starters?: FlowStarter[]; library?: boolean; suggestions?: Map<string, Suggestion>; mode?: "goal" | "results"; onChoose(entry: Entry): void;
 }) {
   const t = useT();
@@ -119,6 +120,10 @@ export function CapabilityPicker({ functions, starters = noEvents, library, sugg
   const [type, setType] = useState("");
   const [view, setView] = useState("");
   const [limit, setLimit] = useState(pageSize);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const searchInput = useRef<HTMLInputElement>(null);
+  const input = searchRef ?? searchInput;
+  const list = useRef<HTMLDivElement>(null);
   const reset = () => { setQuery(""); setApp(""); setType(""); setView(""); setLimit(pageSize); };
   const words = query.trim().toLowerCase();
   const apps = useMemo(() => {
@@ -173,16 +178,35 @@ export function CapabilityPicker({ functions, starters = noEvents, library, sugg
     groups.get(group)!.push(entry);
   }
   const search = library ? "flows.catalog.search" : functions ? "flows.add.search" : "flows.catalog.searchEvents";
+  function navigate(event: KeyboardEvent<HTMLElement>) {
+    if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const target = event.target;
+    if (target === input.current && event.key === "Enter") {
+      // A disabled first match must never select a different operation.
+      event.preventDefault();
+      if (words) list.current?.querySelector<HTMLButtonElement>(".fl-option")?.click();
+      return;
+    }
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    const buttons = Array.from(list.current?.querySelectorAll<HTMLButtonElement>(".fl-option:enabled") ?? []);
+    const index = buttons.findIndex(button => button === target);
+    if (index < 0 && target !== input.current) return;
+    event.preventDefault();
+    if (event.key === "ArrowDown") buttons[index + 1]?.focus();
+    else if (index === 0) input.current?.focus();
+    else buttons.at(index < 0 ? -1 : index - 1)?.focus();
+  }
   return <>
     {!mode && <>
-      <SearchField label={t(search)} value={query} onChange={value => { setQuery(value); setLimit(pageSize); }} focus={!library && !searchRef} inputRef={searchRef}/>
-      <div className="fl-filters fl-catalog-filters">
+      <SearchField label={t(search)} value={query} onChange={value => { setQuery(value); setLimit(pageSize); }}
+        focus={!library && !searchRef} inputRef={input} onKeyDown={navigate}/>
+      {(!compact || filtersOpen) && <div className="fl-filters fl-catalog-filters">
         <Filter label={t("flows.catalog.apps")} value={app} options={apps.map(([name, { group }]) => [name, name, t(group)])} onChange={value => { setApp(value); setLimit(pageSize); }}/>
         {functions && <Filter label={t("flows.catalog.types")} value={type} options={Object.entries(types)
           .filter(([key]) => library || key !== "event").map(([key, label]) => [key, t(label)])} onChange={value => { setType(value); setLimit(pageSize); }}/>}
         <Filter label={t("flows.catalog.all")} value={view} options={[["common", t("flows.catalog.common")], ["recent", t("flows.catalog.recent")], ["favorites", t("flows.catalog.favorites")]]}
           onChange={value => { setView(value); setLimit(pageSize); }}/>
-      </div>
+      </div>}
     </>}
     {library && !words && !app && !type && !view && <section className="fl-catalog-apps" aria-label={t("flows.catalog.apps")}>
       {apps.slice(0, expanded ? apps.length : 6).map(([name, { product, events, steps }]) =>
@@ -197,8 +221,11 @@ export function CapabilityPicker({ functions, starters = noEvents, library, sugg
     <div className="fl-catalog-count">
       <span role="status">{results.length ? t("flows.catalog.results", { count: results.length }) : t(search === "flows.add.search" ? "flows.add.noMatches" : "flows.catalog.empty")}</span>
       {(app || type || view || query) && <button type="button" className="fl-text-button" onClick={reset}>{t("flows.activity.clearFilters")}</button>}
+      {compact && <button type="button" className="fl-text-button" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(!filtersOpen)}>
+        {t("flows.add.filters")}<ChevronDown size={16}/>
+      </button>}
     </div>
-    <div className="fl-add-list" key={JSON.stringify([app, type, words, view, mode])}>
+    <div className="fl-add-list" ref={list} onKeyDown={navigate} key={JSON.stringify([app, type, words, view, mode])}>
       {[...groups].map(([group, items]) => <section key={group} aria-label={group || undefined}>
         {group && <h3>{group}</h3>}
         {items.map(entry => {
