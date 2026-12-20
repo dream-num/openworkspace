@@ -1,9 +1,10 @@
 import { createElement } from "react";
+import { of } from "rxjs";
 import {
   ArrangeTypeEnum, BooleanNumber, BuildTextUtils, CommandType, CustomCommandExecutionError,
   DEFAULT_DOCUMENT_PARAGRAPH_LINE_SPACING, DEFAULT_DOCUMENT_PARAGRAPH_SPACE_ABOVE, DEFAULT_DOCUMENT_PARAGRAPH_SPACE_BELOW,
   HorizontalAlign, IAuthzIoService, ICommandService, IImageIoService, IMentionIOService, IPermissionService,
-  IUndoRedoService, IUniverInstanceService, mergeLocales, RichTextValue, SpacingRule, Univer, UniverInstanceType,
+  IUndoRedoService, IUniverInstanceService, mergeLocales, mergeOverrideWithDependencies, RichTextValue, SpacingRule, Univer, UniverInstanceType,
   VerticalAlign, type DocumentDataModel, type Injector,
 } from "@univerjs/core";
 import { UnitAction } from "@univerjs/protocol";
@@ -232,6 +233,22 @@ export type PageEdge = "left" | "center" | "right" | "top" | "middle" | "bottom"
 /** On a phone the SDK's mobile interface draws the controls (phone.ts). */
 export const phone = true;
 
+// The default ruler service persists changes across all decks and tabs. A
+// read-only preview has no rulers and must never write the editor preference.
+class ReviewSlidesUIPlugin extends UniverSlidesUIPlugin {
+  protected override _getDependencies(editorEnabled: boolean) {
+    const rulers: ISlideRulerStateService = {
+      visible$: of(false),
+      getVisible: () => false,
+      setVisible() {},
+      toggleVisible() {},
+    };
+    return mergeOverrideWithDependencies(super._getDependencies(editorEnabled), [
+      [ISlideRulerStateService, { useValue: rulers }],
+    ]);
+  }
+}
+
 export function registerSlideCanvas(univer: import("@univerjs/core").Univer, container: HTMLElement, editorLicense: string, collaborating: boolean, review = false) {
   // The license goes first: Pro plugins that depend on it would otherwise register it without a key.
   univer.registerPlugin(UniverLicensePlugin, { license: editorLicense });
@@ -244,7 +261,8 @@ export function registerSlideCanvas(univer: import("@univerjs/core").Univer, con
   univer.registerPlugin(UniverDrawingUIPlugin);
   univer.registerPlugin(UniverSlidesPlugin);
   // Chart, table and shape renderers use the Slides UI services even when the original is read-only.
-  univer.registerPlugin(UniverSlidesUIPlugin, review ? { showPlaceholder: false } : {});
+  if (review) univer.registerPlugin(ReviewSlidesUIPlugin, { showPlaceholder: false });
+  else univer.registerPlugin(UniverSlidesUIPlugin);
   // The rest follows the Univer `all-unit` example: charts and tables, comments, then print.
   univer.registerPlugin(UniverSlidesChartPlugin);
   univer.registerPlugin(UniverSlidesChartUIPlugin);
@@ -348,7 +366,6 @@ export const mount: MountEditor<SlideSession> = async (container, file, data, op
     }
 
     // The bridge between the SDK's selection on the canvas and the application's menus.
-    if (options.review) injector.get(ISlideRulerStateService).setVisible(false);
     const drawings = injector.get(ISlideDrawingStateService);
     const instances = injector.get(IUniverInstanceService);
     const docSelections = injector.get(DocSelectionManagerService);

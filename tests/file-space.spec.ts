@@ -59,6 +59,7 @@ test("OD2-AT-20, OD2-AT-23 and OD2-AT-24: the owner frees the pictures only olde
     await hedy.reload();
     await saved(hedy);
     const before = await slideShown(hedy);
+    const rulers = await hedy.locator("[data-slide-ruler-axis]:visible").count();
 
     // Grace may edit the file and does not manage it: its details say nothing of freeing.
     const hers = await details(grace, name, "#/shared");
@@ -88,6 +89,7 @@ test("OD2-AT-20, OD2-AT-23 and OD2-AT-24: the owner frees the pictures only olde
     // The presentation is drawn as it was, pixel for pixel.
     await visit(hedy, `#/file/${id}`);
     await saved(hedy);
+    await expect(hedy.locator("[data-slide-ruler-axis]:visible")).toHaveCount(rulers);
     await expect.poll(async () => (await slideShown(hedy)).equals(before), { timeout: 30_000 }).toBe(true);
 
     // The versions in which the picture was placed show it as removed: opened one after the other, they draw it.
