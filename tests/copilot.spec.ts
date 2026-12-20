@@ -1593,7 +1593,7 @@ test.describe("tidied transcripts and answers read aloud (V5)", () => {
     await page.goto("/");
     const side = await openPanel(page);
     // An answer after a call, with marks and a code block: only its words are for a voice.
-    await script([{ toolCalls: [{ name: "drive_file_list", arguments: {} }] }, { text: "You have **no** files.\n\n```\n[]\n```" }]);
+    await script([{ toolCalls: [{ name: "drive_file_search", arguments: { limit: 5 } }] }, { text: "You have **no** files.\n\n```\n[]\n```" }]);
     await ask(page, "Which files do I have?");
     await expect(side.locator(".cp-step")).toHaveCount(1);
     // Off unless asked for: the answer arrived and nothing was read.
@@ -1677,7 +1677,7 @@ test.describe("tidied transcripts and answers read aloud (V5)", () => {
     await turnOnWithDefaults(ok(request), ["copilot.answersAloud"]);
     await page.goto("/");
     const side = await openPanel(page);
-    await script([{ toolCalls: [{ name: "drive_file_list", arguments: {} }] }, { text: "You have **no** files." }]);
+    await script([{ toolCalls: [{ name: "drive_file_search", arguments: { limit: 5 } }] }, { text: "You have **no** files." }]);
     await ask(page, "Which files do I have?");
     // Nothing is read until the person asks.
     expect((await stubAsked()).filter((asked) => asked.path === "/v1/audio/speech")).toEqual([]);

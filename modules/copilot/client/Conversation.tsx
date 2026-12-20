@@ -349,7 +349,8 @@ function TurnView({ turn, target, store, sourceLabels, showFeedbackRequest }: { 
     }
     return [...files];
   }, [scoped, run.searchSources, run.sourceCitations, run.error, run.state, turn.parts]);
-  const outputs = savedOutputs.map(([id]) => id);
+  // A stable ID list keeps the Markdown components (including editable drafts) mounted while typing.
+  const outputs = useMemo(() => savedOutputs.map(([id]) => id), [savedOutputs]);
   useEffect(() => {
     const element = article.current;
     if (!scoped || !element) return;
@@ -445,7 +446,7 @@ function TurnView({ turn, target, store, sourceLabels, showFeedbackRequest }: { 
       {turn.parts.map((part, index) => part.kind === "step"
         ? <ul key={part.step.call} className="cp-steps" aria-label={t("copilot.steps")}><Step step={part.step} labelKey={part.labelKey} scoped={scoped}/></ul>
         : dismissed || preview ? null : <div key={part.message + index} className="cp-text">{review ? <span className="cp-passage">{part.text}</span> : <Answer text={part.text} prompt={run.prompt} attachments={run.attachments} outputs={outputs} scoped={scoped} complete={run.state === "done"}/>}</div>)}
-      {showOutputs && <div className="cp-text cp-outputs">
+      {showOutputs && <div className="cp-outputs">
         {run.state === "failed" && <div className="cp-failed" role="alert">
           <strong>{t("copilot.failed")}</strong> {t("copilot.output.partial")}
           {run.error && <details className="cp-ask-details">

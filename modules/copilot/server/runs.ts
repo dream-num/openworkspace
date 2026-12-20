@@ -1206,9 +1206,12 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
             : baseCalled;
           const requested = sources && entry.id === sourceSearch ? scopedQuery(sources, supplied)
             : live.flowProposal?.input(entry.id) ?? (live.bounded ? live.bounded.check(entry.id, supplied as Record<string, unknown>) : supplied);
-          let input = (entry.id === sourceSearch || entry.id === "knowledge.answer") && !live.bounded && requested && typeof requested === "object"
+          // A meeting lookup verifies complete source pages before quoting up to five excerpts.
+          // A smaller discovery page can introduce a cursor and invalidate otherwise complete evidence.
+          const quoteSource = live.searchQuotes?.has(entry.id);
+          let input = (entry.id === sourceSearch || entry.id === "knowledge.answer") && !quoteSource && !live.bounded && requested && typeof requested === "object"
             ? { expandEntities: true, ...requested } : requested;
-          if (discover && input && typeof input === "object" &&
+          if (discover && !quoteSource && input && typeof input === "object" &&
               ((entry.id === sourceSearch && !sources && !live.bounded) || entry.id === "office.worktree.search" || entry.id === "drive.file.search" || (entry.id === "sites.part.read" && !("start" in input)))) {
             const limit = "limit" in input ? input.limit : undefined;
             const cap = entry.id === sourceSearch || entry.id === "office.worktree.search" ? 4 : 10;

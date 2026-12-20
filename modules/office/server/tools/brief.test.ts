@@ -36,6 +36,20 @@ test("both Markdown layouts keep native tables, list semantics, runs and links a
   }
 });
 
+test("both document layouts preserve times, revisions and source labels without rewriting links or code", async () => {
+  for (const modern of [true, false]) {
+    const id = modern ? "modern" : "paged";
+    await withUniver(license, { id, type: kinds.doc }, async api => {
+      const text = "Source (crm:Acme) at 14:30, v2:3. [Details](https://example.org/id:3) and `key:Value`. Args {\"limit\":5}.";
+      const doc = await documentFromMarkdown(api, id, "Report", text, modern);
+      const snapshot = doc.save();
+      assert.match(textOf(snapshot), /Source \(crm:Acme\) at 14:30, v2:3/);
+      assert.ok(snapshot.body?.customRanges?.some(r => r.properties?.url === "https://example.org/id:3"));
+      assert.match(textOf(snapshot), /key:Value/);
+    });
+  }
+});
+
 test("native columns stay editable in a smart doc and cannot silently change a paged layout", async () => {
   const text = "# Tasks\n\n::::columns{#work}\n\n:::column{#left}\n\nPlan\n\n:::\n\n:::column{#right}\n\nDeliver\n\n:::\n\n::::";
   const file = { id: "columns", name: "Tasks" };

@@ -96,11 +96,12 @@ export async function newSmartDocument(api: FUniver, id: string, name: string, m
   ]);
   registerDocMarkdownRuntime(api);
   const compile = (source: string) => compileDocMarkdown(source, { targetUnitId: id, title: name });
-  // The Markdown compiler can parse the minutes in a schedule as an inline
-  // directive. Retry only that diagnostic. Leave literal code and links alone.
+  // The compiler treats times, revisions and connector labels (14:30, v2:3,
+  // crm:Acme) as directives. Retry once for embedded prose, preserving links,
+  // code and explicit directives with a label or attributes.
   const compiled = await compile(markdown).catch((error: unknown) => {
-    if (!(error instanceof DocMarkdownCompileError) || !error.diagnostics.some(d => d.code === "MARKDOWN_DIRECTIVE" && /^Unknown inline directive: \d{2}$/.test(d.message))) throw error;
-    const escaped = markdown.replace(/^```[\s\S]*?^```.*$|^~~~[\s\S]*?^~~~.*$|`[^`]*`|https?:\/\/\S+|(?<=\d):(?=[0-5]\d(?!\d))/gm,
+    if (!(error instanceof DocMarkdownCompileError) || !error.diagnostics.some(d => d.code === "MARKDOWN_DIRECTIVE" && d.message.startsWith("Unknown inline directive: "))) throw error;
+    const escaped = markdown.replace(/^```[\s\S]*?^```.*$|^~~~[\s\S]*?^~~~.*$|`[^`]*`|https?:\/\/\S+|(?<=[\p{L}\p{N}"]):(?=[a-zA-Z0-9][\w-]*(?![\w\-[{]))/gmu,
       match => match === ":" ? "\\:" : match);
     if (escaped === markdown) throw error;
     return compile(escaped);
