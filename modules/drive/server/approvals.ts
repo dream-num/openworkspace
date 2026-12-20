@@ -247,6 +247,13 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
     });
   }
 
+  async function retainUpload(store: FilesRepository, workspace: string, file: { id: string; kind: string }, version: StoredFileVersion) {
+    if (file.kind !== "upload") return;
+    if (!version.contentHash || !await store.retainUpload(workspace, file.id, version.contentHash)) {
+      throw new WorkspaceError("conflict", "The submitted upload is no longer available.");
+    }
+  }
+
   async function ensureCurrentVersion(
     store: FilesRepository,
     workspace: string,
@@ -376,7 +383,7 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
     const delegates = await fileDelegates(workspace, approval, steps);
     const askContext = await approvalRequester(workspace, requesterContext, approval);
     const history = await repository.fileApprovalHistory(workspace, { approvalId: approval.id });
-    const { attachmentIds, relatedRequestIds } = approvalReferences(history.find(event => event.eventKind === "requested")?.detail);
+    const { attachmentIds, attachmentVersions, relatedRequestIds } = approvalReferences(history.find(event => event.eventKind === "requested")?.detail);
     for (const step of active) {
       const internalUsers = step.resolvedUserIds
         .filter((uid) => !uid.startsWith("external:") && uid !== approval.requestedBy)
@@ -403,7 +410,7 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
           resource: { type: "drive.file", id: approval.fileId, name: fileName },
           shown: {
             targetVersion: String(approval.versionNumber),
-            ...(attachmentIds.length ? { attachments: attachmentIds.map(id => ({ id })) } : {}),
+            ...(attachmentIds.length ? { attachments: attachmentIds.map(id => ({ id, ...(attachmentVersions[id] ? { version: String(attachmentVersions[id]) } : {}) })) } : {}),
             ...(relatedRequestIds.length ? { relatedRequestIds } : {}),
             ...(approval.dueAt ? { dueAt: new Date(approval.dueAt).toISOString() } : {}),
           },
@@ -505,6 +512,7 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
 
     // Reset every pending approval on this file so every approver must approve the new version!
     const pendingApprovals = await store.fileApprovals(workspace, { fileId: file.id, status: "pending" });
+    if (pendingApprovals.length) await retainUpload(store, workspace, file, version);
     const resetRequestsToWithdraw: string[] = [];
     const resetApprovalIds: string[] = [];
 
@@ -1124,6 +1132,11 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
         throw new WorkspaceError("not_found", "The file is no longer available.");
       }
       const version = await ensureCurrentVersion(store, workspace, freshFile, user, at);
+      await retainUpload(store, workspace, freshFile, version);
+      const attachmentVersions: Record<string, number> = Object.create(null);
+      for (const id of attachmentIds) {
+        attachmentVersions[id] = await pinAttachment(store, caller, id);
+      }
       const approvalRecord: StoredFileApproval = {
         id: approvalId,
         fileId: freshFile.id,
@@ -1170,7 +1183,7 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
         actorId: user,
         detail: {
           mode, lockOnRequest, approverIds, ...(message ? { message } : {}), ...(dueAt !== undefined ? { dueAt } : {}),
-          ...(attachmentIds.length ? { attachmentIds } : {}),
+          ...(attachmentIds.length ? { attachmentIds, attachmentVersions } : {}),
           ...(relatedRequestIds.length ? { relatedRequestIds } : {}),
         },
         createdAt: at,
@@ -1976,6 +1989,21 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
     return lockStateOf(workspace, fileId);
   }
 
+  async function pinAttachment(store: FilesRepository, caller: ReturnType<typeof callerOf>, id: string, version?: number) {
+    const { workspace, user } = caller;
+    const items = await store.catalog(workspace, [id]);
+    const file = items.find(item => item.id === id);
+    if (!file || isContainer(file.kind) || isTrashed(items, file) || isMounted(file) || file.protected) {
+      throw new WorkspaceError("invalid_input", "Choose an available Drive file as an attachment.");
+    }
+    const current = await ensureCurrentVersion(store, workspace, file, user, now());
+    const selected = version === undefined || version === current.versionNumber ? current :
+      (await store.fileVersions(workspace, id)).find(entry => entry.versionNumber === version);
+    if (!selected) throw new WorkspaceError("invalid_input", "The requested attachment version is not available.");
+    await retainUpload(store, workspace, file, selected);
+    return selected.versionNumber;
+  }
+
   async function fileVersionsAndApprovals(context: ExecutionContext, fileId: string): Promise<FileVersionsAndApprovals> {
     const caller = callerOf(context);
     const { workspace, user } = caller;
@@ -2534,6 +2562,11 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
     decide: (context, input) => decideApproval(context, input),
     cancel: (context, id, reason) => cancelApproval(context, id, reason),
     versions: (context, fileId) => fileVersionsAndApprovals(context, fileId),
+    async pinAttachment(context, fileId, version) {
+      const caller = callerOf(context);
+      await access.check(caller, fileId, "read");
+      return repository.atomically(store => pinAttachment(store, caller, fileId, version));
+    },
     registerRoleResolver(resolver) { roleResolver = resolver; },
   };
 

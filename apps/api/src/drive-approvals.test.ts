@@ -148,6 +148,9 @@ for (const engine of ["sqlite", "postgres"] as const) {
     await share(sheet.id, linus.id, "editor");
     await share(sheet.id, bob.id, "viewer");
 
+    const supporting = await createFile({ name: "Assumptions", kind: "doc" }, ada.headers);
+    await ok("office.doc.write", { id: supporting.id, text: "Submitted version" }, ada.headers);
+    await share(supporting.id, grace.id, "viewer");
     // 2. Request approval in sequential order from Grace then Linus.
     const dueAt = Date.now() + 7 * 86_400_000;
     const requested = await ok<FileApprovalView>("drive.approval.request", {
@@ -155,6 +158,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
       mode: "sequential",
       approvers: [{ kind: "user", userId: grace.id }, { kind: "user", userId: linus.id }],
       message: "Please review Q4 budget numbers",
+      attachmentIds: [supporting.id],
       dueAt,
     }, ada.headers);
     assert.equal(requested.status, "pending");
@@ -163,6 +167,12 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(requested.steps.length, 2);
     assert.equal(requested.steps[0].decision, "pending");
     assert.equal(requested.steps[1].decision, "pending");
+
+    await ok("office.doc.write", { id: supporting.id, text: "Later revision" }, ada.headers);
+    const review = await ok<FileVersionsAndApprovals>("drive.file.versions", { id: sheet.id }, grace.headers);
+    const original = review.history.find(event => event.approvalId === requested.id && event.eventKind === "requested");
+    assert.deepEqual(original?.detail?.attachmentVersions, { [supporting.id]: 1 });
+    assert.equal((await ok<FileVersionsAndApprovals>("drive.file.versions", { id: supporting.id }, grace.headers)).currentVersion, 2);
 
     const requestedEvents = await outboxTypes("drive.approval.requested");
     assert.equal(requestedEvents.filter((e) => e.approvalId === requested.id).length, 1);
@@ -356,6 +366,13 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const pdfAfterUpload = await ok<FileApprovalDetailView>("drive.approval.get", { id: pdfApproval.id }, ada.headers);
     assert.equal(pdfAfterUpload.versionNumber, 2);
     assert.equal(pdfAfterUpload.resetCount, 1);
+    const retained = (version: number, headers: Headers) => call("GET", routes.fileContent(pdf.id) + "?docVersion=" + version, undefined, headers);
+    const oldBytes = await retained(1, grace.headers);
+    assert.equal(oldBytes.status, 200);
+    assert.equal(String(oldBytes.body), pdfV1);
+    assert.equal(String((await retained(2, grace.headers)).body), pdfV2);
+    assert.equal((await retained(3, grace.headers)).status, 404);
+    assert.ok([403, 404].includes((await retained(1, linus.headers)).status));
     // Approve PDF -> auto-locks -> subsequent PUT bytes rejected with 409!
     await ok("drive.approval.decide", { id: pdfApproval.id, decision: "approved" }, grace.headers);
     const putBlocked = await call("PUT", routes.fileBytes(pdf.id), pdfV3, {

@@ -1580,11 +1580,19 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       if (id === previous?.id) throw new WorkspaceError("invalid_input", await message(context, "approvals.error.selfLink"));
       await assertCanReadRequest(context, id);
     }
-    for (const id of new Set(attachments.map(file => file.fileId))) {
+    const pinned: ApprovalAttachment[] = [];
+    const drive = options.driveApprovals?.();
+    const seen = new Set<string>();
+    for (const item of attachments) {
+      const id = item.fileId;
+      if (seen.has(id)) throw new WorkspaceError("invalid_input", await message(context, "approvals.error.attachment"));
+      seen.add(id);
       if (!id) throw new WorkspaceError("invalid_input", await message(context, "approvals.error.attachment"));
       await authorization?.check(context, fileRef(context.workspace, id), "read");
+      const versionNumber = await drive?.pinAttachment?.(context, id, item.versionNumber);
+      pinned.push(versionNumber ? { ...item, versionNumber } : item);
     }
-    return { attachments, relatedRequestIds };
+    return { attachments: pinned, relatedRequestIds };
   }
 
   async function validateCover(context: ExecutionContext, owner: string, cover: ApprovalCover, start: number, end: number) {

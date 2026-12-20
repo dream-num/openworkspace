@@ -912,12 +912,18 @@ export const files: ServerModule = {
         return reply.send({ removed });
       });
 
-      scope.get<WithId>(routes.fileContent(":id"), {
+      scope.get<WithId & { Querystring: { docVersion?: number } }>(routes.fileContent(":id"), {
         preHandler: allow("read", { capability: "drive.file.read", input: (request) => ({ id: (request.params as { id: string }).id }) }),
-        schema: { summary: "A file's content", description: `The ${CONTENT_KIND} header says what it is: an editor's snapshot as JSON, or the bytes of an uploaded file. A file with nothing saved yet answers 204.`, tags, params: idParams },
+        schema: { summary: "A file's content", description: `The ${CONTENT_KIND} header says what it is: an editor's snapshot as JSON, or the bytes of an uploaded file. A file with nothing saved yet answers 204. For uploads, docVersion reads the exact bytes retained for approval.`, tags, params: idParams,
+          querystring: { type: "object", properties: { docVersion: { type: "integer", minimum: 1 } } },
+        },
       }, async (request, reply) => {
         const caller = me(request);
         const file = await allowed(caller, request.params.id, "read");
+        const version = request.query.docVersion;
+        if (version !== undefined && (file.kind !== "upload" || isMounted(file))) {
+          throw new WorkspaceError("invalid_input", "Only an uploaded file has retained approval bytes.");
+        }
         reply.header("Cache-Control", PRIVATE).header(CONTENT_REVISION, contentRevision(file));
         // A mounted file's bytes are its source's, asked for there as the caller at this request and kept nowhere here.
         if (isMounted(file)) {
@@ -933,7 +939,17 @@ export const files: ServerModule = {
           if (/(?:html|svg|xml)/i.test(mediaType)) reply.header("Content-Disposition", "attachment");
           return reply.send(Readable.from(opened.bytes));
         }
-        const stored = await repository.content(caller.workspace, file.id);
+        let stored = await repository.content(caller.workspace, file.id);
+        if (version !== undefined) {
+          const pin = (await repository.fileVersions(caller.workspace, file.id)).find(entry => entry.versionNumber === version);
+          if (!pin?.contentHash) throw new WorkspaceError("not_found", "The requested file version is unavailable.");
+          const blob = await repository.retainedUpload(caller.workspace, file.id, pin.contentHash);
+          if (!blob && (stored?.kind !== "bytes" || stored.sha256 !== pin.contentHash)) {
+            throw new WorkspaceError("not_found", "The requested file version is no longer retained.");
+          }
+          if (blob) stored = { kind: "bytes", blob, size: pin.size, mediaType: file.mediaType, sha256: pin.contentHash };
+          reply.header(CONTENT_REVISION, pin.contentRevision);
+        }
         // A protected file's content reaches only a browser approved for it, with a fresh proof (EN2), and so does the
         // answer that it has none yet.
         await access.guard(caller, file.id, !stored || stored.kind === "snapshot" ? "open" : "download");

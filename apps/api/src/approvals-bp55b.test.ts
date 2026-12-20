@@ -615,7 +615,11 @@ for (const engine of ["sqlite", "postgres"] as const) {
       reason: "No longer needed",
     }, grace.headers);
     assert.equal(withdrawn.status, "withdrawn");
-    assert.deepEqual(withdrawn.attachments, [{ fileId: doc.id }]);
+    assert.deepEqual(withdrawn.attachments, [{ fileId: doc.id, versionNumber: 1 }]);
+    assert.equal((await capability("approvals.request.create", {
+      templateId: dupTemplate.id, formValues: { title: "Unavailable version" },
+      attachments: [{ fileId: doc.id, versionNumber: 999 }],
+    }, grace.headers)).status, 400);
     assert.deepEqual(withdrawn.relatedRequestIds, [req.id, awayReq.id]);
     assert.ok(withdrawn.steps.every(step => step.status !== "active" && step.status !== "waiting"));
 
