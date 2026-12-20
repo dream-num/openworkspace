@@ -33,6 +33,8 @@ The bell opens on All. Google uses 36px rounded filter buttons with a filled sel
 
 The desktop notification kinds can be filtered by their displayed name. Escape clears the filter and selections persist across searches. Digest times have individual remove buttons. The add action is disabled for duplicate or empty times. The collapse timeout waits for blur or Enter before saving a complete value from 5 to 300 seconds. Escape and invalid input restore the previous value.
 
+Delegate results open in the shared people popup above the card. The list follows the width of the field and can open upward near the bottom of the viewport. Typing keeps the field in place. The [settings test](../../tests/notifications.spec.ts) checks that the result can receive a pointer event before scrolling it into view.
+
 The full inbox scrolls independently of the account navigation. The page tabs stay at the top of the content pane, with the status filters directly below them. Changing a filter returns the list to the top.
 
 The header reserves a place for the bell while its unread count loads. In the bell and the inbox, the selected filter keeps the same width. The previous result remains visible and inert until the new filter finishes loading. A new filter starts with its first page and manual pagination.

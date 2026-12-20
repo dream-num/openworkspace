@@ -430,6 +430,21 @@ test("the settings choose what each app tells, list the phones push reaches, and
     await ada.getByLabel("Add digest time").fill("09:00");
     await expect(ada.getByRole("button", { name: "Add time", exact: true })).toBeDisabled();
 
+    // Check the result before a Playwright click can scroll a clipped card to expose it.
+    const delegate = ada.getByRole("combobox", { name: "Choose attention delegate" });
+    await delegate.evaluate(input => input.scrollIntoView({ block: "center" }));
+    const field = await delegate.boundingBox();
+    await delegate.pressSequentially("Gra");
+    const colleague = ada.getByRole("option", { name: /Grace Hopper/ }).first();
+    await expect(colleague).toBeInViewport();
+    expect(await colleague.evaluate(option => {
+      const rect = option.getBoundingClientRect();
+      return option.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2));
+    })).toBe(true);
+    expect(await delegate.boundingBox()).toEqual(field);
+    await delegate.press("Escape");
+    await expect(colleague).toBeHidden();
+
     // The phone is listed, and a test notification reaches it.
     const phones = ada.getByRole("region", { name: "Phones" });
     const phoneRow = phones.getByRole("listitem").filter({ hasText: phoneName });

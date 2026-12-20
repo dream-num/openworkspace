@@ -191,7 +191,7 @@ function Details({ account, data, unit, busy, onDirty, save }: {
   const picker = <div className="id-shared-person">
     {person ? <div className="id-shared-row"><strong>{person.name}</strong>
       <Button disabled={busy} onClick={() => setPerson(undefined)}>{t("identity.shared.other")}</Button></div>
-      : <PeoplePicker kinds={["person"]} disabled={busy} label={t("identity.shared.pick")} placeholder={t("identity.shared.pick")}
+      : <PeoplePicker floating kinds={["person"]} disabled={busy} label={t("identity.shared.pick")} placeholder={t("identity.shared.pick")}
         exclude={account ? [account.responsible.id, ...(transfer ? [] : (account.maintainers ?? []).map(entry => entry.id))] : []}
         onPick={entry => setPerson({ id: entry.id, name: entry.name })}/>}
   </div>;

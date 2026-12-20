@@ -287,7 +287,7 @@ function SettingsView() {
             {t("notifications.attention.delegateClear")}
           </button>
         </p>}
-        <div className="nt-delegate"><PeoplePicker
+        <div className="nt-delegate"><PeoplePicker floating
           kinds={["person"]}
           label={t("notifications.attention.delegatePickerLabel")}
           placeholder={t("notifications.attention.delegatePlaceholder")}

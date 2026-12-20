@@ -149,7 +149,6 @@
 .nt-muted-list { padding-block: 16px; border-block-start: 1px solid var(--ow-color-outline-variant); }
 .nt-muted-list .nt-note strong { display: block; color: var(--ow-color-on-surface); font-size: var(--ow-font-size-14); font-weight: var(--ow-font-weight-medium); margin-block-end: 4px; }
 .nt-delegate .pp-field { width: min(100%, 480px); min-width: 0; }
-.nt-delegate .pp-popup { width: 100%; box-sizing: border-box; }
 .nt-kind-search { max-width: 400px; margin-bottom: 8px; }
 .nt-muted-chips, .nt-delegate, .nt-kind-search { padding-inline: var(--ac-inset); }
 .nt-muted-chips, .nt-new-time { display: flex; align-items: center; flex-wrap: wrap; gap: var(--ow-control-gap-inline); }
