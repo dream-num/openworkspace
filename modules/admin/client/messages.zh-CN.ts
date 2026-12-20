@@ -1026,7 +1026,7 @@ export default {
   "admin.mail.state.failing": "上一封邮件发送失败",
   "admin.mail.route": "发送途径",
   "admin.mail.chooseRoute": "请选择组织自己的邮件服务器或 SMTP 中继来发送邮件。",
-  "admin.mail.route.off": "无：尚未选择发送方式",
+  "admin.mail.route.off": "尚未选择发送方式",
   "admin.mail.route.server": "组织自己的邮件服务器",
   "admin.mail.route.smtp": "SMTP 中继 {host}，端口 {port}",
   "admin.mail.from": "发件人",

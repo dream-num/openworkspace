@@ -993,7 +993,7 @@ export default {
   "admin.mail.state.failing": "Last message failed",
   "admin.mail.route": "Sends through",
   "admin.mail.chooseRoute": "Choose the organization's own mail server or an SMTP relay to send mail.",
-  "admin.mail.route.off": "Nothing: no way to send is chosen",
+  "admin.mail.route.off": "No way to send is chosen",
   "admin.mail.route.server": "Your organization's own mail server",
   "admin.mail.route.smtp": "The SMTP relay {host}, port {port}",
   "admin.mail.from": "Sends as",
