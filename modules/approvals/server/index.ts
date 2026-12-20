@@ -30,7 +30,7 @@ import {
 } from "@open-workspace/server-core/approvals";
 import { AUTHORIZATION } from "@open-workspace/server-core/authorization";
 import { MODELS, translateFeatures } from "@open-workspace/server-core/models";
-import { chainContract, designRules } from "./design.ts";
+import { chainContract, designRules, planExample } from "./design.ts";
 import featuresZhCN from "./features.zh-CN.ts";
 import { editSchema } from "./proposals.ts";
 import { CAPABILITIES, type Capability } from "@open-workspace/server-core/capabilities";
@@ -141,11 +141,11 @@ const designInput = {
   design: { type: "object", required: ["name", "formSchema", "chainSpec"], additionalProperties: false,
     properties: { name: { type: "string" }, formSchema: anyObjectSchema, chainSpec: anyObjectSchema, specialCases: anyObjectSchema,
       departmentOverrides: { type: "array", items: anyObjectSchema }, submitterAudience: anyObjectSchema },
-    description: "Editable template content. Omit to use the current stored draft. Read approvals.template.describe for the node schema." },
+    description: "Editable template content. Use {name, formSchema: {fields: [{id, label, type, required}]}, chainSpec: {nodes: [...]}}. Omit to use the stored draft. Read approvals.template.describe for the node schema." },
 };
 const authorOperations = {
   describe: "Returns the approval rule catalog, editable node schema, step examples and the safe draft and publish sequence.",
-  plan: "Propose explicit approval edits by stable node id. Preserves other paths. No saving, sending or publishing. Use draft.save only after review.",
+  plan: "Propose and validate an approval template. For a new template send design and samples together. For edits send id and edits. Samples run the simulator on that exact proposal. Returns design, issues, and previews without saving.",
   generate: "Draft or revise a dedicated approval template from a goal, using the configured model. Returns questions or a proposed design. Never publishes.",
   validate: "Validate fields, reviewer rules and nested branches. Returns node-level diagnostics and suggested boundary examples.",
   simulate: "Resolve up to 12 sample forms against a draft with real membership, department overrides and delegates. No submissions or notifications.",
@@ -981,12 +981,13 @@ export const approvals: ServerModule = {
             ...designInput,
             ...(operation === "plan" ? { edits: editSchema } : {}),
             ...(operation === "generate" ? { goal: { type: "string", minLength: 1, maxLength: 6000 } } : {}),
-            ...(operation === "simulate" ? { samples: { type: "array", maxItems: 12, minItems: 1, items: anyObjectSchema },
+            ...(operation === "simulate" || operation === "plan" || operation === "generate" ? { samples: { type: "array", maxItems: 12, minItems: 1, items: anyObjectSchema },
               requesterId: { ...idProp, description: "An active member inside your administrative scope. Defaults to you." } } : {}),
           },
         },
         output: operation === "describe" ? anyObjectSchema : designOutput,
       }, (input, context) => operation === "describe" ? {
+        planExample,
         ...designRules, chainSchema: chainContract, edits: editSchema,
         example: { kind: "step", id: "manager", label: "Manager", mode: "all", target: { kind: "manager", level: 1 } },
         sequence: ["plan", "validate", "simulate", "draft.save", "review", "publish"],

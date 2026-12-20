@@ -770,7 +770,8 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     };
     if (issues.some(item => item.severity === "error") || proposal.questions.length) return result;
     if (operation === "review" && existing && !input.design) result.reviewKey = await reviewKey(context, existing);
-    if (operation === "simulate") {
+    // Resolve the exact proposal when an author supplies examples. This avoids retranscribing a nested draft across tool calls.
+    if (operation === "simulate" || ((operation === "plan" || operation === "generate") && input.samples?.length)) {
       const requester = input.requesterId ?? context.actor.id;
       const departments = await memberships?.departmentChain?.(context.workspace, { user: requester }) ?? [];
       if (requester !== context.actor.id) {

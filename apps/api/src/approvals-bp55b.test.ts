@@ -201,6 +201,34 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.deepEqual(plan.issues, []);
     assert.deepEqual(plan.samples.map(s => s.count).sort(), [2, 3, 4]);
     const { design } = plan;
+    const revision = await ok<ApprovalDesignReview>("approvals.template.plan", {
+      design, edits: [{ action: "updateField", field: { id: "count", type: "number", label: "Units", required: false } }],
+    }, ada);
+    assert.deepEqual(revision.changes, ["formSchema"]);
+    assert.deepEqual(revision.design.formSchema.fields, [{ id: "count", label: "Units", type: "number", required: false }]);
+    assert.deepEqual(revision.design.chainSpec, design.chainSpec);
+    const child = await ok<{ id: string }>("organization.department.create", { name: "Review", parentId: engDeptId, headIds: [linus.id] }, ada);
+    await ok("organization.department.create", { name: "Review", parentId: finDeptId, headIds: [carol.id] }, ada);
+    const forDepartment = (departmentId: string) => ok<ApprovalDesignReview>("approvals.template.plan", {
+      design, edits: [{ action: "replace", anchor: "final", node: { ...final, target: { kind: "department_head", departmentId } } }],
+    }, ada);
+    const sharedName = await forDepartment("Review");
+    assert.ok(sharedName.questions?.length);
+    assert.deepEqual(sharedName.design, design);
+    const exact = await forDepartment("Engineering / Review");
+    assert.deepEqual(exact.issues, []);
+    assert.deepEqual(exact.design.chainSpec.nodes[1], { ...branch, branches: [{
+      ...branch.branches[0], steps: [{ ...final, target: { kind: "department_head", departmentId: child.id } }],
+    }] });
+    for (const value of [[], [""], [{}], ["a", null]]) {
+      const invalid = await ok<ApprovalDesignReview>("approvals.template.validate", {
+        design: { ...design, chainSpec: { nodes: [{ ...branch, branches: [{
+          ...branch.branches[0], when: { kind: "leaf", field: "count", op: "in", value },
+        }] }] } },
+      }, ada);
+      assert.equal(invalid.issues[0]?.code, "value");
+      assert.deepEqual(invalid.samples, []);
+    }
     const incomplete = await ok<ApprovalDesignReview>("approvals.template.plan", {
       design, edits: [{ action: "replace", anchor: branch.id, node: {
         ...branch, branches: [{ ...branch.branches[0], when: { kind: "leaf", field: "count", op: "gte", value: "" } }],
@@ -259,6 +287,18 @@ for (const engine of ["sqlite", "postgres"] as const) {
     }
     const contract = await invoke<{ sequence: string[] }>("describe", {});
     assert.ok(contract.sequence.includes("simulate"));
+    const combined = await invoke<ApprovalDesignReview>("plan", {
+      design, requesterId: grace.id, samples: [{ count: 2 }, { count: 3 }, { count: 4 }],
+    });
+    assert.deepEqual(combined.issues, []);
+    assert.deepEqual(combined.previews?.map(p => p.steps.map(step => step.approvers[0].userId)), [
+      [linus.id], [linus.id, carol.id], [linus.id, carol.id],
+    ]);
+    const unavailable = await invoke<ApprovalDesignReview>("plan", {
+      design: restricted, requesterId: carol.id, samples: [{ count: 3 }],
+    });
+    assert.equal(unavailable.issues[0]?.code, "requester");
+    assert.equal(unavailable.previews, undefined);
     const old = await invoke<ApprovalDesignReview>("review", ref);
     assert.ok(old.reviewKey);
     const revised = await invoke<ApprovalDesignReview>("plan", { ...ref, edits: [{ action: "rename", name: "Updated" }] });

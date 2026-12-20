@@ -24,9 +24,26 @@ export const designRules = {
   stops: ["levels", "until_title_or_role", "until_department_level", "until_approval_limit"],
   modes: { all: "All must approve. One decline ends the request.", any_one: "The first decision ends this step, including a decline." },
   branches: "Try branches in order. Only the first match runs. Otherwise run defaultSteps, then continue with the next node.",
+  manager: "A single approval by the requester's Nth supervisor. Level 1 is the direct manager. Use level 2 for one additional approval after level 1. A department head is a different role.",
+  manager_chain: "Walk every supervisor from the requester up to the stop rule. Do not repeat a preceding manager step.",
   department_heads: "At least two department IDs and two distinct eligible reviewers. Selecting a parent never adds its children.",
   revision: "Read updatedAt as expectedRevision. Draft changes are private to template managers until explicitly published.",
 };
+export const planExample = {
+  design: {
+    name: "Time off",
+    formSchema: { fields: [{ id: "days", type: "number", label: "Days", required: true }] },
+    chainSpec: { nodes: [
+      { id: "first", kind: "step", label: "Manager", mode: "all", target: { kind: "manager", level: 1 } },
+      { id: "duration", kind: "branch", label: "Duration", defaultSteps: [], branches: [{
+        id: "long", label: "Extended", when: { kind: "leaf", field: "days", op: "gt", value: 3 },
+        steps: [{ id: "next", kind: "step", label: "Second level", mode: "all", target: { kind: "manager", level: 2 } }],
+      }] },
+    ] },
+  },
+  samples: [{ days: 2 }, { days: 3 }, { days: 4 }],
+} satisfies { design: ApprovalDesign; samples: Record<string, unknown>[] };
+
 const schema = {
   type: "object", required: ["nodes"], properties: { nodes: path, showUpcomingProgress: { type: "boolean" }, copyToUserIds: names, copyToRoleIds: names },
   definitions: {
@@ -62,7 +79,8 @@ const validDesign = ajv.compile<ApprovalDesign>({
   type: "object", required: ["name", "formSchema", "chainSpec"], properties: {
     name: { type: "string" }, formSchema: { type: "object", properties: {
       fields: { type: "array", items: { type: "object", required: ["id", "type", "label"], properties: {
-        id: text, type: { enum: approvalFieldTypes }, label: { type: "string" },
+        id: text, type: { enum: approvalFieldTypes }, label: { type: "string" }, required: { type: "boolean" },
+        options: { type: "array", items: { anyOf: [{ type: "string" }, { type: "object", required: ["label"], properties: { label: text } }] } },
       } } }, questions: { type: "array", items: object }, sections: { type: "array", items: object },
     } }, chainSpec: object, specialCases: { type: "object", properties: {
       approverIsSubmitter: { enum: ["skip", "escalate_next_level"] }, duplicateApprover: { enum: ["auto_pass", "require_each", "ask_again"] },
@@ -90,7 +108,7 @@ export async function inspectDesign(context: ExecutionContext, design: ApprovalD
   if (design.formSchema.amountFieldId) fieldIds.add(design.formSchema.amountFieldId);
   const contextFields = ["amount", "currency", "$requesterId", "$requester.userId", "$requester.title", "$requester.costCenter", "$requester.departmentId", "$requester.departmentPath"];
   if (!design.name.trim()) add("name");
-  if (!fields.length || fields.length !== new Set(fields.map(field => field.id)).size) add("fields");
+  if (!fields.length || fields.some(field => !field.label?.trim()) || fields.length !== new Set(fields.map(field => field.id)).size) add("fields");
   if (design.submitterAudience && design.submitterAudience.kind !== "everyone" && !design.submitterAudience.ids?.length) add("audience");
   const departments = new Set<string>();
   for (const override of design.departmentOverrides ?? []) {
@@ -109,7 +127,8 @@ export async function inspectDesign(context: ExecutionContext, design: ApprovalD
     }
     if (!fieldIds.has(expr.field) && !contextFields.includes(expr.field)) add("field", id);
     const value = expr.value;
-    if (value == null || !String(value).trim() || (expr.op === "in" && !Array.isArray(value))) return add("value", id);
+    const scalar = (item: unknown) => typeof item === "boolean" || typeof item === "number" || (typeof item === "string" && !!item.trim());
+    if (expr.op === "in" ? !Array.isArray(value) || !value.length || !value.every(scalar) : !scalar(value)) return add("value", id);
     if (expr.field.startsWith("$") || samples.length >= 24) return;
     const options = fields.find(field => field.id === expr.field)?.options;
     const other = options?.map(option => typeof option === "string" ? option : option.label).find(label => label !== value);

@@ -1,4 +1,5 @@
 export default {
+  "approvals.design.unconfirmed": "The proposed reviewer could not be verified against your instructions. Enter their full name or work email and try again.",
   "approvals.design.requester": "This person cannot submit this template. Choose someone in the submitter audience.",
   "approvals.design.override": "Only one route per department can take effect. Combine the duplicate routes.",
   "approvals.design.person": "Enter the work email for {name} to identify one active reviewer.",

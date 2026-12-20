@@ -1,4 +1,5 @@
 export default {
+  "approvals.design.unconfirmed": "建议中的审批人与需求不符。请填写审批人的全名或工作邮箱后重试。",
   "approvals.design.requester": "该成员不在发起范围内，请选择有发起权限的模拟申请人。",
   "approvals.design.override": "同一部门只有一条专属流程能生效，请合并重复的部门规则。",
   "approvals.design.person": "请填写 {name} 的工作邮箱，以便匹配唯一的在职审批人。",
