@@ -2,7 +2,7 @@ import type { InterfaceThemeMode } from "@open-workspace/core/interface";
 import { useSession } from "./account";
 import { persistLocalAppearance } from "./boot";
 import { callCapability } from "./capabilities";
-import { useT } from "./i18n";
+import { translateText, useT } from "./i18n";
 import { currentPack, packDescriptor, useAppearance } from "./interface";
 import { Popover } from "./shell";
 import { Lock, Monitor, Moon, Palette } from "./ui/icons";
@@ -78,6 +78,7 @@ export function AppearanceSection({ compact = false }: { compact?: boolean }) {
           <div className="account-appearance-swatches" role="radiogroup" aria-label={t("workspace.appearance.palette")}>
             {palettes.map((entry) => {
               const selected = appearance.palette === entry.id;
+              const label = translateText(`workspace.appearance.palette.${pack?.id ?? desc?.id}.${entry.id}`, entry.label);
               return (
                 <button
                   key={entry.id}
@@ -87,11 +88,11 @@ export function AppearanceSection({ compact = false }: { compact?: boolean }) {
                   disabled={appearance.paletteLocked}
                   data-testid={`appearance-palette-${entry.id}`}
                   className={`account-appearance-swatch ${selected ? "active" : ""}`}
-                  title={entry.label}
+                  title={label}
                   onClick={() => choosePalette(entry.id)}
                 >
                   <span style={{ background: appearance.resolvedTheme === "dark" && entry.darkSwatch ? entry.darkSwatch : entry.swatch }} aria-hidden/>
-                  <span>{entry.label}</span>
+                  <span>{label}</span>
                 </button>
               );
             })}

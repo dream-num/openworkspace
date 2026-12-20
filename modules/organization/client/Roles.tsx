@@ -510,7 +510,7 @@ function CustomRoleDialog({ role, privileges, onClose, onSaved }: {
           {list.map((priv) => <label key={priv.id} className="og-check">
             <Checkbox checked={selected.includes(priv.id)} onChange={() => toggle(priv.id)}/>
             <span>
-              <strong>{priv.name ?? priv.id}</strong> (<code>{priv.id}</code>)
+              <span><strong>{priv.name ?? priv.id}</strong> (<code>{priv.id}</code>)</span>
               {priv.departmentScopable && <> <span className="og-dept-badge">{t("organization.adminroles.deptScopable")}</span></>}
               <span className="og-reading">{priv.description}</span>
             </span>
