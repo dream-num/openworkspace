@@ -897,3 +897,18 @@ test("an occurrence with multiple local clocks proves its own duration only from
   assert.equal(verify(95, "35 minutes"), false);
   assert.equal(verify(35, "35 minutes"), false);
 });
+
+test("the independent sum cannot endorse a conflicting equation, scale or sign in the draft", () => {
+  const prompt = "Verify the remaining mass from the report.";
+  const session = lookupSession(lookupIntent(prompt), [read("office.doc.read")], prompt);
+  session.observe("office_doc_read", JSON.stringify("Opening 63 kg. Received 14 kg."));
+  const approve = (draft: string) => {
+    assert.ok(session.calculationSchema(draft));
+    return session.verify(session.resolve("", { expression: "v1 + v2" }));
+  };
+  for (const text of ["63 - 14 = 77 kg", "Balance: − 77 kg", "Balance: - 77 kg", "63 × 14 = 77 kg",
+    "63 + 14 = 14 kg. New balance 77 kg.", "63 + 14 = -77 kg. New balance 77 kg."]) {
+    assert.equal(approve(text), false, text);
+  }
+  for (const text of ["77 kg", "63 + 14 = 77 kg", "14+63 = **77** kg"]) assert.equal(approve(text), true, text);
+});

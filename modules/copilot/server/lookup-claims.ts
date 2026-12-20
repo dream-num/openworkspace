@@ -360,6 +360,31 @@ export function supportedClaims(answer: string, prompt: string, records: string[
   return reported.every(n => inputs.has(n) || derived.has(n));
 }
 
+/** A draft that shows its work must display the same signed inputs. A
+ * correct total elsewhere in the prose cannot validate a false equation. */
+function agreesWithLedger(text: string, entries: number[], result: number) {
+  const plain = text.replaceAll("\u2212", "-").replaceAll(currency, "").replaceAll("**", "");
+  if (/\d\s*[*\u00d7/\u00f7^]\s*\d/u.test(plain)) return false;
+  const sequence = /(?<![\w.])-?\d+(?:\.\d+)?(?:\s*[+-]\s*\d+(?:\.\d+)?)+(?!\w)/g;
+  const remaining = plain.replace(sequence, (formula, at: number) => {
+    const terms = formula.replaceAll(/\s/g, "").match(/[+-]?\d+(?:\.\d+)?/g)!.map(Number);
+    const tail = plain.slice(at + formula.length);
+    const equation = /^\s*=/.test(tail);
+    const total = /^\s*=\s*[^\d\n+-]*?(-?\d+(?:\.\d+)?)/u.exec(tail);
+    if (equation && (!total || Number(total[1]) !== result)) return formula;
+    if (terms.length !== entries.length) return formula;
+    const unused = entries.slice();
+    for (const term of terms) {
+      const index = unused.indexOf(term);
+      if (index < 0) return formula;
+      unused.splice(index, 1);
+    }
+    return " ";
+  });
+  // Reject unsupported notation, a reversed sign or a partial match.
+  return !/\d\s*[+-]\s*\d|[+-]\s+\d|\d\s*[+-]\s*\(|\)\s*[+-]\s*\d/u.test(remaining);
+}
+
 export function reviewCalculation(draft: string, bodies: string[], prompt: string, tables: ReturnType<typeof tableFacts>[]) {
   if (!amounts(draft).length || reversedVerdict(draft, prompt) || tables.length === 0 && !bodies.length) return;
   if (tables.length && bodies.length && tables.some(t => !t.quantities?.length)) return;
@@ -399,6 +424,7 @@ export function reviewCalculation(draft: string, bodies: string[], prompt: strin
       // inputs. Keep the first answer subject to the full claim checks.
       const proof = plan.evaluate(output);
       if (!proof || observed.some(term => term.value === proof.result)) return;
+      if (!agreesWithLedger(normalizeNumbers(draft), proof.entries, proof.result)) return;
       const plain = normalizeNumbers(draft.replaceAll("*", ""));
       let matched = false;
       for (const match of plain.matchAll(/(?<![\w.])[-\u2212]?\d+(?:\.\d+)?(?!\w)/gu)) {

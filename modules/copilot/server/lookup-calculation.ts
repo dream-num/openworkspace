@@ -135,7 +135,7 @@ export function scalarPlan(observed: Measurement[]) {
       if (entries.length === supplied.length || units.size > 1) return;
       const result = sum(entries);
       if (result === undefined) return;
-      return { result, supplied, units };
+      return { result, supplied, units, entries };
     },
   };
 }
