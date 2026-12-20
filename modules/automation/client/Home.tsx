@@ -139,10 +139,12 @@ function DescribeFlow({ compact, draftingState, loadFailed }: { compact?: boolea
       setDrafting(false);
     }
   };
+  // A late availability response must never discard a description that someone has started.
+  if (unavailable && !words) return <p className="fl-field-hint" role="status">{t(note)}</p>;
   return <form className="fl-describe" aria-busy={drafting} aria-label={t("flows.describe.title")} onSubmit={(event) => { event.preventDefault(); void describe(); }}>
     <label htmlFor={id}>{t("flows.describe.title")}</label>
     <textarea ref={prompt} id={id} rows={2} maxLength={4000} value={words} placeholder={t("flows.describe.placeholder")}
-      disabled={drafting || (unavailable && !words)} readOnly={unavailable} aria-keyshortcuts="Control+Enter Meta+Enter"
+      disabled={drafting} readOnly={unavailable} aria-keyshortcuts="Control+Enter Meta+Enter"
       aria-invalid={help ? true : undefined} aria-describedby={help ? `${id}-help` : `${id}-note`} onKeyDown={(event) => {
         if (event.key === "Enter" && (event.metaKey || event.ctrlKey) && !event.nativeEvent.isComposing) { event.preventDefault(); void describe(); }
       }} onChange={(event) => { setProblem(""); setHelp(undefined); setWords(event.target.value); }}/>
@@ -165,7 +167,7 @@ function DescribeFlow({ compact, draftingState, loadFailed }: { compact?: boolea
  * Discover (FLW-010), after Workspace Studio's: a box to describe a flow in words, the way to start from scratch, and
  * the templates by what they are for. A described flow is drafted by a model as a proposal, saved here as a flow that
  * is off and opened as its flowchart: nothing runs until its person has read it and turned it on. Where no model
- * serves drafting, the box is shown disabled with the reason.
+ * serves drafting, the reason replaces the empty box.
  */
 export function Discover({ compact, approvals }: { compact?: boolean; approvals?: boolean }) {
   const t = useT();

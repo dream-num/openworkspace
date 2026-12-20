@@ -197,14 +197,31 @@ test("an unavailable start prompts for clarification in the current language wit
   }
 });
 
-test("where no model serves it, describing a flow is shown disabled with the reason", async ({ page, request }) => {
+test("where no model serves it, the reason replaces an empty description but keeps typed words", async ({ page, request }) => {
   await use(request, "automation.draft", false);
   try {
     await page.goto("/#/flows");
     const describe = page.getByRole("form", { name: "Describe a flow" });
-    await expect(describe.getByRole("textbox", { name: "Describe a flow" })).toBeDisabled();
-    await expect(describe).toContainText("Flows from words is turned off for your organization.");
+    const reason = "Flows from words is turned off for your organization.";
+    await expect(page.getByRole("status").filter({ hasText: reason })).toBeVisible();
+    await expect(describe).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Start from scratch" })).toBeEnabled();
+    const pending = Promise.withResolvers<void>();
+    await page.route("**/capabilities?availability=*", async route => {
+      if (route.request().url().includes("automation.flow.draft")) await pending.promise;
+      await route.continue();
+    });
+    await page.route("**/capabilities/automation.template.list", async route => { await pending.promise; await route.continue(); });
+    const input = describe.getByRole("textbox");
+    try {
+      await page.reload();
+      await input.fill("Review requests every Friday");
+    } finally { pending.resolve(); }
+    await expect(describe).toContainText(reason);
+    await expect(input).toHaveValue("Review requests every Friday");
+    await expect(input).not.toBeEditable();
+    await expect(describe.getByRole("button", { name: "Create" })).toBeDisabled();
+    expect(await (await fetch(`http://127.0.0.1:${stub.port}/stub/requests`)).json()).toEqual([]);
   } finally {
     await use(request, "automation.draft", true);
   }
