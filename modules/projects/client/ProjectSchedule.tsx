@@ -396,6 +396,7 @@ function Gantt({ track, mark: openMark, compare, reload, items, timeline, zoom, 
                       }}
                       onPointerUp={event => {
                         if (active?.pointer !== event.pointerId) return;
+                        if (active.days) skipBarClick.current = true;
                         setDrag(undefined);
                         void drop(item, active);
                       }}
