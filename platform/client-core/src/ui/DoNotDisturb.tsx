@@ -7,7 +7,7 @@ import { errorText } from "../shell";
 import { Button } from "./Button";
 import { Dialog } from "./Dialog";
 import { Radio } from "./Radio";
-import { TextField } from "./TextField";
+import { LocalDateField } from "./TextField";
 import { ChevronRight, Moon } from "./icons";
 import "./DoNotDisturb.css";
 
@@ -74,7 +74,7 @@ export function DoNotDisturbDialog({ until, focusUntil, durations, onClose, onSa
   const [duration, setDuration] = useState<number | "custom" | undefined>(until ? undefined : durations[0]);
   const [end, setEnd] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<{ message: string; invalid?: boolean }>();
   const day = displayFormats()?.day;
   const resumeTime = (at: number) => displayDate(at, locale, day && day(at) === day(now)
     ? { hour: "numeric", minute: "2-digit" }
@@ -82,13 +82,13 @@ export function DoNotDisturbDialog({ until, focusUntil, durations, onClose, onSa
 
   async function save(pausedUntil: number | null) {
     if (busy) return;
-    setError("");
+    setError(undefined);
     setBusy(true);
     try {
       await onSave(pausedUntil);
       onClose();
     } catch (failure) {
-      setError(errorText(failure));
+      setError({ message: errorText(failure) });
       setBusy(false);
     }
   }
@@ -99,7 +99,7 @@ export function DoNotDisturbDialog({ until, focusUntil, durations, onClose, onSa
     const now = Date.now();
     const deadline = duration === "custom" ? customDeadline(end, zone) : now + duration * minute;
     if (deadline === undefined || deadline <= now) {
-      setError(t("workspace.quiet.invalid"));
+      setError({ message: t("workspace.quiet.invalid"), invalid: true });
       return;
     }
     void save(deadline);
@@ -115,7 +115,7 @@ export function DoNotDisturbDialog({ until, focusUntil, durations, onClose, onSa
     {until ? <p>{t(focusUntil ? "workspace.quiet.manual" : "workspace.quiet.active", { time: resumeTime(until) })}</p>
       : !focusUntil && <p>{t("workspace.quiet.hint")}</p>}
     {focusUntil && <p>{t("workspace.quiet.focus", { time: resumeTime(focusUntil) })}</p>}
-    <form id={group} onSubmit={submit} noValidate onChange={() => setError("")}>
+    <form id={group} onSubmit={submit} noValidate onChange={() => setError(undefined)}>
       <fieldset disabled={busy} aria-label={t("workspace.doNotDisturb")}>
         {durations.map(value => {
           const label = value % 60 === 0 ? t("workspace.pauseDurationHours", { count: value / 60 }) : t("workspace.pauseMinutes", { count: value });
@@ -129,10 +129,14 @@ export function DoNotDisturbDialog({ until, focusUntil, durations, onClose, onSa
           <Radio name={group} checked={duration === "custom"} onChange={() => setDuration("custom")}/>
           <span>{t("workspace.quiet.custom")}</span>
         </label>
-        {duration === "custom" && <TextField className="ow-ui-quiet-end" label={t("workspace.quiet.end", { zone })}
-          type="datetime-local" value={end} onChange={event => setEnd(event.target.value)}/>}
+        {duration === "custom" && <div className="ow-ui-quiet-end">
+          <label className="ow-ui-field-label" htmlFor={`${group}-end`}>{t("workspace.quiet.end", { zone })}</label>
+          <LocalDateField id={`${group}-end`} className="ow-ui-input" type="datetime-local" value={end}
+            aria-invalid={error?.invalid} aria-describedby={error?.invalid ? `${group}-error` : undefined}
+            onChange={event => setEnd(event.target.value)}/>
+        </div>}
       </fieldset>
-      {error && <p role="alert">{error}</p>}
+      {error && <p id={`${group}-error`} role="alert">{error.message}</p>}
     </form>
   </Dialog>;
 }

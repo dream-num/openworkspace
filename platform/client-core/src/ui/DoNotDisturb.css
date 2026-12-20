@@ -13,8 +13,9 @@
 .ow-ui-quiet-option:has(:checked) { background: var(--ow-color-secondary-container); color: var(--ow-color-on-secondary-container); font-weight: var(--ow-font-weight-medium); }
 .ow-ui-quiet-option:has(:checked) small { color: inherit; }
 .ow-ui-quiet-option:last-of-type { margin-top: 4px; }
-.ow-ui-quiet-end { display: grid; gap: 6px; margin: 10px 12px 0; font-size: var(--ow-font-size-13); }
-.ow-ui-quiet-end input { width: 100%; min-width: 0; }
+.ow-ui-quiet-end { display: grid; gap: var(--ow-control-gap-label); margin: 10px 0; }
+.ow-ui-quiet-end input { box-sizing: border-box; width: 100%; min-width: 0; }
+:root[data-theme="dark"] .ow-ui-quiet-end input { color-scheme: dark; }
 .ow-ui-quiet-dialog p { margin: 0 0 10px; color: var(--ow-color-on-surface-variant); font: var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-body); }
 .ow-ui-quiet-dialog p[role=alert] { color: var(--ow-color-error); }
 .ow-ui-quiet-dialog .ow-ui-quiet-resume { margin-inline-end: auto; }

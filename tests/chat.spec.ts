@@ -1333,8 +1333,11 @@ test("CHAT-032: a custom Chat pause respects the reader's zone and can be ended 
     await end.fill("2000-01-01T10:00");
     await dialog.getByRole("button", { name: "开启" }).click();
     await expect(dialog.getByRole("alert")).toContainText("未来时间");
+    await expect(end).toHaveAccessibleDescription(/未来时间/);
+    await expect(end).toBeInViewport({ ratio: 0.99 });
     const deadline = (Math.floor(Date.now() / 60_000) + 90) * 60_000;
     await end.fill(createTimeService().toLocal(instant(deadline), before.context.timeZone).slice(0, 16));
+    await expect(end).not.toHaveAttribute("aria-invalid", "true");
     await dialog.getByRole("button", { name: "开启" }).click();
     await expect(dialog).toBeHidden();
     expect((await call<{ pausedUntil: number }>(grace, "chat.preference.update")).pausedUntil).toBe(deadline);
