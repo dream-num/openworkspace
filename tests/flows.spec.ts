@@ -1092,7 +1092,7 @@ test.describe("Flows in a workspace of one's own", () => {
     await expect(target).toBeFocused();
     await expect(target).toBeInViewport();
     await expect(page.getByRole("navigation", { name: "Branch navigation" })).toContainText("Review 4");
-    await page.getByRole("textbox", { name: "space", exact: true }).fill("finance");
+    await page.getByRole("textbox", { name: "Space", exact: true }).fill("finance");
     await expect(page.getByRole("button", { name: "Checks pass" })).toBeVisible();
   });
 
