@@ -189,7 +189,66 @@
   .ow-estop-link:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
 }
 
+/* An SDK can hide its own scrollbar too. A non-inherited marker keeps the event handler out of that subtree. */
+@property --ow-overlay-scrollbar {
+  syntax: "*";
+  inherits: false;
+  initial-value: off;
+}
+
 @layer ow-utilities {
+  /* Fields own text selection, caret scrolling and resizing. The editor shell also mounts workspace DOM
+     editors inside .univer-mount. Only match Univer below body since it sets .univer-dark on the root. */
+  @scope (.ow-scrollbars, .ow-scrollbars [data-ow-dom-editor]) to (input, textarea, select, [contenteditable],
+      body :is(
+      [class*="univer-"], [id^="univer-popup-portal"], [data-u-comp], [data-u-command],
+      [data-doc-float-toolbar], [data-u-context-menu-submenu])) {
+    :scope, * {
+      --ow-overlay-scrollbar: on;
+      scrollbar-width: none !important;
+    }
+    @media (forced-colors: active) {
+      :scope, * {
+        scrollbar-width: auto !important;
+        scrollbar-color: auto !important;
+      }
+    }
+  }
+  :where(.ow-scrollbars) .ow-scroll-thumb {
+    /* Inset the paint inside the 12px drag target, keeping its center still as the pointer approaches. */
+    --thumb-inset: 4px;
+    position: fixed;
+    top: 0;
+    left: 0; /* physical: viewport coordinates from getBoundingClientRect, including RTL */
+    z-index: 1000;
+    pointer-events: none;
+    clip-path: inset(0 var(--thumb-inset) round var(--ow-radius-pill));
+    opacity: 0;
+  }
+  .ow-scroll-thumb[data-axis="x"] { clip-path: inset(var(--thumb-inset) 0 round var(--ow-radius-pill)); }
+  .ow-scroll-thumb[data-active] { --thumb-inset: 3px; }
+  .ow-scroll-thumb[data-state="visible"] { opacity: .8; }
+  @media (prefers-reduced-motion: no-preference) {
+    .ow-scroll-thumb {
+      transition: opacity var(--ow-motion-duration-short), background-color var(--ow-motion-duration-short),
+        clip-path var(--ow-motion-duration-short) var(--ow-motion-easing);
+    }
+  }
+  @media print { .ow-scroll-thumb { display: none; } }
+
+  /* Keep the action outside the scrollport. Narrow navigation rows scroll horizontally. */
+  .ow-sidebar-list {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: inherit;
+    align-self: stretch;
+    gap: inherit;
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+  }
+  .ow-sidebar-list > * { flex-shrink: 0; }
+
   /* Text for screen readers only, such as a label that a picture stands for on the screen. */
   .sr-only { position: absolute; overflow: hidden; width: 1px; height: 1px; padding: 0; clip-path: inset(50%); white-space: nowrap; }
 
