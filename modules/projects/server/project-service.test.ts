@@ -209,6 +209,23 @@ function buildHarness(
 }
 
 describe("ProjectsService + Advisor + Project Reminders (ADR 0122)", () => {
+  it("reindexes all project overviews after an upgrade, including tied rows past 500", async () => {
+    const h = buildHarness(new Set(["ada"]));
+    const actor = ctx("ada");
+    const ids = new Set<string>();
+    for (let i = 0; i < 503; i++) ids.add((await h.goalsService.createGoal(actor, { title: "Release " + i })).id);
+    const source = createGoalPassageSource(h);
+    assert.ok(source.projectionVersion);
+    let cursor: string | undefined;
+    do {
+      const page = await source.existing(actor.workspace, cursor, 100);
+      assert.ok(page.resources.length <= 100);
+      for (const ref of page.resources) assert.ok(ids.delete(ref.id));
+      cursor = page.nextCursor;
+    } while (cursor);
+    assert.equal(ids.size, 0);
+  });
+
   it("continues tied project suggestions without rereading earlier pages or trusting recent ids", async () => {
     const h = buildHarness(new Set(["ada", "bob"]));
     const actor = ctx("ada");
@@ -703,7 +720,10 @@ describe("ProjectsService + Advisor + Project Reminders (ADR 0122)", () => {
     const snapshot = await passageSource.read(goalRef);
     assert.ok(snapshot && snapshot.passages[0]?.text.includes("Ada Q4 Enterprise Pricing"));
     assert.equal(snapshot.revision, vpRev[0]);
-    assert.doesNotMatch(snapshot.revision, /^\d+$/, "pre-approval overview revisions must be stale");
+    const history = (await passageSource.retainedVersions!(ctx("vp"), [goalRef])).get(goalRef.id);
+    assert.ok(history && history !== "all");
+    assert.equal(history.has(String(adaGoal.version)), false, "the archived overview still included a decision count");
+    assert.equal(history.has(snapshot.revision), true);
     assert.doesNotMatch(snapshot.passages[0].text, /Linked decisions/i);
   });
 
