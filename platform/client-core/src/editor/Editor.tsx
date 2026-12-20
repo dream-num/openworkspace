@@ -492,17 +492,20 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, form, setD
     const together = sharingHere();
     const opening = closing.current.then(async () => {
       if (!alive) return;
-      const [product, who] = await Promise.all([
-        loadEditor(kind, form), together ? whoIsHere() : undefined,
-      ]);
-      if (!alive) return;
       // When the server converts an uploaded file directly into Drive parts and a collaboration unit (e.g. PDF),
       // skip downloading the raw bytes to the browser and let `openForCollaboration` perform the conversion in place.
-      const serverConverts = Boolean(together && product.collaborates && product.serverImport && entry.importName && writable);
-      // An editor that does not collaborate has no unit on the server: its content is the file's own there too.
-      const stored = !together || (entry.importName && !serverConverts) || !product.collaborates
+      const serverConverts = Boolean(together && kindById(kind)?.serverImport && entry.importName && writable);
+      const [product, early, who] = await Promise.all([
+        loadEditor(kind, form),
+        together && (!entry.importName || serverConverts) ? Promise.resolve(undefined) : readContent(entry.id),
+        together ? whoIsHere() : undefined,
+      ]);
+      if (!alive) return;
+      // An editor that does not collaborate has no unit on the server: its content is the file's own there too, and
+      // is read once the editor is known to be such a one (the image editor is, modules/media).
+      const stored = together && (!entry.importName || serverConverts) && !product.collaborates
         ? await readContent(entry.id)
-        : undefined;
+        : early;
       if (!alive) return;
       // An upload not converted yet has no unit; someone who may not edit it reads a conversion made here instead.
       const person = together && product.collaborates && !(stored instanceof Blob && !writable) ? who?.principal?.user : undefined;

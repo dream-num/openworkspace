@@ -119,8 +119,6 @@ export interface PdfSession extends EditorSession {
 }
 
 export const phone = true;
-/** Uploaded PDFs are converted on the workspace server directly into Drive file parts and a collaboration unit. */
-export const serverImport = true;
 
 function anchorToAlign(anchor: PdfTextAnchor | undefined): Exclude<PdfAlign, "justify"> {
   if (anchor === PdfTextAnchor.MIDDLE) return "center";
@@ -358,10 +356,11 @@ export const mount: MountEditor<PdfSession> = async (container, file, data, opti
     }
     const pdf = loaded || api.createPdf({ ...(data ? rebindSnapshotUnitId(data as Data, file.id) : initial), id: file.id, name: file.name });
     const injector = univer.__getInjector();
-    const runtime = injector.get(IPdfEditorRuntimeService);
-    const insertService = injector.get(PdfInsertService);
+    // Read-only viewer mounts register `UniverPdfsUIPlugin` with `editor.enabled = false`, omitting editor DI services.
+    const runtime = injector.has(IPdfEditorRuntimeService) ? injector.get(IPdfEditorRuntimeService) : undefined;
+    const insertService = injector.has(PdfInsertService) ? injector.get(PdfInsertService) : undefined;
     const commandService = injector.get(ICommandService);
-    const docSelectionService = injector.get(DocSelectionManagerService);
+    const docSelectionService = injector.has(DocSelectionManagerService) ? injector.get(DocSelectionManagerService) : undefined;
     const undoRedoService = injector.get(IUndoRedoService);
     const instanceService = injector.get(IUniverInstanceService);
     const editable = can(file, "canEdit");
@@ -369,11 +368,11 @@ export const mount: MountEditor<PdfSession> = async (container, file, data, opti
 
     const getModel = () => instanceService.getUnit<PdfDocumentModel>(file.id, UniverInstanceType.UNIVER_PDF) ?? undefined;
     const getSessionState = () => {
-      const parts = runtime.getStateParts(file.id);
+      const parts = runtime?.getStateParts(file.id);
       return parts ? composePdfEditorSessionState(parts) : undefined;
     };
     const activePage = () => {
-      const parts = runtime.getStateParts(file.id);
+      const parts = runtime?.getStateParts(file.id);
       const activeId = parts?.ephemeral.viewport?.activePageId ?? parts?.local.selection.activePageId;
       if (activeId) {
         const matched = pdf.getPages().find((page) => page.getId() === activeId);
@@ -399,7 +398,7 @@ export const mount: MountEditor<PdfSession> = async (container, file, data, opti
       };
       const applied = await commandService.executeCommand(ApplyPdfMutationBatchMutation.id, { unitId: file.id, batch });
       if (!applied) return false;
-      runtime.recordMutationBatch(file.id, batch, true);
+      runtime?.recordMutationBatch(file.id, batch, true);
       const inverses = batch.mutations.map((mutation) => mutation.inverse).reverse();
       if (inverses.every((inverse): inverse is PdfEditorMutation => Boolean(inverse))) {
         if (!instanceService.getFocusedUnit()) instanceService.focusUnit(file.id);
@@ -414,6 +413,7 @@ export const mount: MountEditor<PdfSession> = async (container, file, data, opti
     }
 
     const activeInlineDoc = (): DocumentDataModel | undefined => {
+      if (!runtime) return undefined;
       const focused = instanceService.getFocusedUnit();
       if (focused?.type === UniverInstanceType.UNIVER_DOC && runtime.getTextEditorHostUnitId(focused.getUnitId()) === file.id) {
         return focused as DocumentDataModel;
@@ -440,7 +440,7 @@ export const mount: MountEditor<PdfSession> = async (container, file, data, opti
     };
 
     const hasSelectedImage = (): boolean => {
-      if (!editable) return false;
+      if (!editable || !insertService) return false;
       const selected = insertService.getSelectedImage()?.object;
       return Boolean(selected && selected.type === PdfObjectType.IMAGE && !selected.locked && isSemanticEditableObject(selected));
     };
@@ -454,19 +454,20 @@ export const mount: MountEditor<PdfSession> = async (container, file, data, opti
     return {
       api, commands: commandBridge(univer),
       ...(collaboration ? { collaboration } : {}),
-      prepareSave() { void runtime.commitCanvasEdit(file.id); },
+      prepareSave() { void runtime?.commitCanvasEdit(file.id); },
       selectionFormat() {
         const target = alignTarget();
         return target ? { align: target.align } : {};
       },
       watchSelection(acted) {
+        if (!runtime) return () => {};
         const subscription = runtime.changed$.subscribe((event) => {
           if (event.unitId === file.id) acted();
         });
         return () => subscription.unsubscribe();
       },
       focusPassage({ anchor }) {
-        if (anchor.kind !== "page") return false;
+        if (anchor.kind !== "page" || !runtime) return false;
         const page = pdf.getPageByIndex(anchor.page - 1);
         return !!page && !!runtime.navigateToPage(file.id, page.getId());
       },
@@ -495,7 +496,7 @@ export const mount: MountEditor<PdfSession> = async (container, file, data, opti
         } : {}),
         exports: {
           pdf: async () => {
-            await runtime.commitCanvasEdit(file.id);
+            await runtime?.commitCanvasEdit(file.id);
             if (together) {
               await collaboration?.flush();
               return api.exportPdfByUnitIdAsync(file.id);
@@ -526,9 +527,9 @@ export const mount: MountEditor<PdfSession> = async (container, file, data, opti
       },
       alignTarget,
       alignText: async (align) => {
-        if (!editable) return false;
+        if (!editable || !runtime) return false;
         const inlineDoc = activeInlineDoc();
-        if (inlineDoc) {
+        if (inlineDoc && docSelectionService) {
           const current = alignTarget();
           if (current?.kind === "textbox" && align === "justify") return false;
           const unitId = inlineDoc.getUnitId();
@@ -619,8 +620,8 @@ export const mount: MountEditor<PdfSession> = async (container, file, data, opti
         const state = getSessionState();
         return Boolean(state && state.selection.anchors.length > 0);
       },
-      toolMode: () => runtime.getStateParts(file.id)?.local.mode ?? PdfEditorToolMode.SELECT,
-      viewFlag: (key) => Boolean(runtime.getStateParts(file.id)?.ephemeral.view?.[key]),
+      toolMode: () => runtime?.getStateParts(file.id)?.local.mode ?? PdfEditorToolMode.SELECT,
+      viewFlag: (key) => Boolean(runtime?.getStateParts(file.id)?.ephemeral.view?.[key]),
     };
   } catch (error) {
     stopTheme?.();

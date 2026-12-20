@@ -309,11 +309,6 @@ export interface EditorModule<S = EditorSession> {
   mount: MountEditor<S>;
   /** Whether it can be mounted for collaboration (`MountOptions.collaboration`). */
   collaborates?: boolean;
-  /**
-   * Whether the workspace server converts an unconverted upload (`importName` set) directly inside
-   * `openForCollaboration(id)` instead of having the browser download, convert, and re-upload a JSON snapshot.
-   */
-  serverImport?: boolean;
   menus: (session: S) => MenuGroup<EditorContext<S>>[];
   toolbar: (session: S) => ToolEntry<EditorContext<S>>[];
   /** Prominent actions for the title bar, such as starting a slideshow. */

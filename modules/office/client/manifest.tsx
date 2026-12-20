@@ -17,7 +17,7 @@ import sprite from "./product-marks.svg?no-inline";
  * (registry.ts) at that moment; the home pages are the platform's page for apps that make files.
  */
 
-type Product = { name: string } & Pick<FileKind, "label" | "plural" | "title" | "color" | "icon" | "frame" | "margins" | "cover" | "converts" | "convertsOnUpload" | "mountCapabilities">;
+type Product = { name: string } & Pick<FileKind, "label" | "plural" | "title" | "color" | "icon" | "frame" | "margins" | "cover" | "converts" | "convertsOnUpload" | "serverImport" | "mountCapabilities">;
 
 const spreadsheets = ["xlsx", "xls", "csv", "tsv"];
 
@@ -50,7 +50,7 @@ const products: Record<OfficeKind, Product> = {
     name: "Whiteboard", label: "Whiteboard", plural: "Whiteboards", title: "Untitled whiteboard", color: "#fd8b3f", icon: artworkIcon(sprite, "app-whiteboard"),
     frame: "sheet", cover: { unit: "board", whole: true, ownBackground: true },
   },
-  pdf: { name: "PDF", label: "PDF", plural: "PDFs", title: "Untitled PDF", color: "#f56858", icon: FileType, cover: { unit: "doc" }, converts: ["pdf"], mountCapabilities: ["canEdit", "canPrint"] },
+  pdf: { name: "PDF", label: "PDF", plural: "PDFs", title: "Untitled PDF", color: "#f56858", icon: FileType, cover: { unit: "doc" }, converts: ["pdf"], serverImport: true, mountCapabilities: ["canEdit", "canPrint"] },
 };
 
 // A browser agent's page carries the app's token in its address: it is taken out before the page draws, and before the

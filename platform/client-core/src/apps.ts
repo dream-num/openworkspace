@@ -187,6 +187,11 @@ export interface FileKind {
   /** Extensions of uploaded files that the kind's editor can open by converting them. */
   converts?: string[];
   /**
+   * Whether the workspace server converts an unconverted upload (`importName` set) directly inside
+   * `openForCollaboration`, so the editor skips downloading the raw bytes to the browser.
+   */
+  serverImport?: boolean;
+  /**
    * Asked before an upload becomes a file of this kind, when a person chooses to edit it: refuses one the editor could
    * not open, with a message for the person, so that no file is left that opens in nothing; or makes the file itself,
    * where only the server can convert the upload. Answers nothing when Drive's own conversion does.
