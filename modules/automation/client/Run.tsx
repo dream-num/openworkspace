@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import type { FlowFunction, FlowRunError, FlowRunStep, FlowRunView, FlowStarter, FlowView } from "@open-workspace/automation-contracts";
 import type { DataSyncStepSummary } from "@open-workspace/automation-contracts/data-sync";
+import { readFlow, walk, type FlowNode } from "@open-workspace/automation-contracts/tree";
 import { useSession } from "@open-workspace/client-core/account";
 import { CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { formatWhen } from "@open-workspace/client-core/model";
@@ -10,7 +11,7 @@ import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { ArrowLeft, Check, Play, RotateCw, X } from "@open-workspace/client-core/ui/icons";
 import { api, finished, useAutomationAdminPrivileges, useLoaded, usePolling } from "./api";
 import { failureMessage } from "./labels";
-import { Chart, STARTER } from "./Chart";
+import { Chart, runPointer, STARTER } from "./Chart";
 import { TraceTimelinePanel } from "./TraceTimelinePanel";
 
 /*
@@ -49,7 +50,7 @@ export function decisionOf(output: unknown): { decision: boolean; reason: string
 }
 
 /** The selected card of a run: its state, what went in and out, and what to do when it failed or waits. */
-export function StepDetail({ run, pointer, onChanged, mine }: { run: FlowRunView; pointer: string; onChanged(): void; mine: boolean }) {
+export function StepDetail({ run, pointer, node, onChanged, mine }: { run: FlowRunView; pointer: string; node?: FlowNode; onChanged(): void; mine: boolean }) {
   const t = useT();
   const locale = useLocale();
   // An administrator who reads a run that waits for approval answers it where they are (AGF-015).
@@ -57,6 +58,7 @@ export function StepDetail({ run, pointer, onChanged, mine }: { run: FlowRunView
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState("");
   const steps = run.steps.filter((step) => step.pointer === pointer);
+  const branch = node?.kind === "branch" ? node : undefined;
   const act = async (work: () => Promise<unknown>) => {
     setBusy(true); setFailure("");
     try { await work(); onChanged(); } catch (error) { setFailure(errorText(error)); } finally { setBusy(false); }
@@ -68,9 +70,9 @@ export function StepDetail({ run, pointer, onChanged, mine }: { run: FlowRunView
   if (!steps.length) return <div className="fl-panel-form"><p className="fl-panel-empty">{t(finished(run.state) ? "flows.run.notReached" : "flows.run.notYet")}</p></div>;
   return <div className="fl-panel-form">
     {steps.map((step, index) => <section key={index} className="fl-step-detail" aria-label={step.name ?? pointer}>
-      <div className="fl-panel-head"><h2>{step.name}{step.iteration ? ` · ${t("flows.run.iteration", { number: step.iteration.map((value) => String(value + 1)).join(".") })}` : ""}</h2>
+      <div className="fl-panel-head"><h2>{branch ? t("flows.step.checkIf") : step.name}{step.iteration ? ` · ${t("flows.run.iteration", { number: step.iteration.map((value) => String(value + 1)).join(".") })}` : ""}</h2>
         <span className={`fl-badge ${step.preview ? "preview" : step.confirm ? "confirm" : step.state}`}>{t(`flows.state.${step.preview && step.state === "done" ? "preview" : step.confirm && step.state === "waiting" ? "confirm" : step.state}`)}</span></div>
-      <p className="fl-panel-lead">{t("flows.run.attempt", { count: String(step.attempt) })}{step.durationMs !== undefined ? ` · ${t("flows.run.took", { ms: String(step.durationMs) })}` : ""}{step.path ? ` · ${t("flows.run.path", { name: step.path })}` : ""}</p>
+      <p className="fl-panel-lead">{t("flows.run.attempt", { count: String(step.attempt) })}{step.durationMs !== undefined ? ` · ${t("flows.run.took", { ms: String(step.durationMs) })}` : ""}{step.path ? ` · ${t("flows.run.path", { name: branch?.paths.find(path => path.caseName === step.path)?.label ?? step.path })}` : ""}</p>
       {step.error && <div className="fl-failure" role="alert">
         <p className="fl-failure-message">{failureMessage(step.error, t)}</p>
         <p>{hintText(step.error, run.actor?.name ?? "", t)}</p>
@@ -182,6 +184,8 @@ export function RunPage({ id, functions, starters, me }: { id: string; functions
   if (run.error) return <p className="fl-error" role="alert">{run.error instanceof CapabilityRefusal ? run.error.message : errorText(run.error)}</p>;
   if (!run.value) return <LoadingBar label={t("flows.loading")}/>;
   const definition = revision.value;
+  const node = definition && shown ? [...walk(readFlow(definition))].find(entry => entry.pointer === shown) : undefined;
+  const recorded = node ? runPointer(node) : shown;
   return <div className="fl-run-page">
     <div className="fl-run-head">
       <a className="fl-back" href="#/flows/activity" aria-label={t("flows.nav.activity")}><ArrowLeft size={20}/></a>
@@ -195,7 +199,7 @@ export function RunPage({ id, functions, starters, me }: { id: string; functions
         : <ol className="fl-seq" aria-label={t("flows.chart.steps")}>{run.value.steps.map((step) => <li key={`${step.pointer}${step.iteration?.join(".") ?? ""}`}>
           <button type="button" className="fl-card-main" onClick={() => setSelected(step.pointer)}>{step.name} · {t(`flows.state.${step.state}`)}</button></li>)}</ol>}</div>
       <aside className="fl-side" aria-label={t("flows.run.details")}>
-        {shown ? <StepDetail run={run.value} pointer={shown} mine={run.value.actor?.id === me} onChanged={() => void run.reload()}/> : <p className="fl-panel-empty">{t("flows.run.pick")}</p>}
+        {shown ? <StepDetail run={run.value} pointer={recorded && steps.has(recorded) ? recorded : shown} node={node} mine={run.value.actor?.id === me} onChanged={() => void run.reload()}/> : <p className="fl-panel-empty">{t("flows.run.pick")}</p>}
       </aside>
     </div>
     <TraceTimelinePanel flowRunId={run.value.id} compact/>

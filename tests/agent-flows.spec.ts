@@ -123,7 +123,16 @@ test.describe("The Workspace Agent and flows", () => {
     await panel.getByRole("combobox", { name: "Starts" }).selectOption({ label: "When my agent decides" });
     await panel.getByLabel("Condition").fill("When the customer has signed and legal has approved");
     await panel.getByRole("button", { name: "Watch something" }).click();
-    await panel.getByRole("combobox", { name: "Event" }).selectOption("files.file.changed");
+    const event = panel.getByRole("button", { name: "Event", exact: true });
+    await event.click();
+    const events = page.getByRole("dialog", { name: "App event" });
+    await events.getByRole("searchbox").fill("files.file.changed");
+    await events.locator(".fl-option").first().click();
+    await event.click();
+    await events.getByRole("searchbox").press("Escape");
+    await expect(event).toBeFocused();
+    await expect.poll(async () => (await capability<{ definition: { schedule: unknown } }>(request, "automation.flow.get", { id: made.id })).body.definition.schedule)
+      .toMatchObject({ on: { any: [{ with: { type: "files.file.changed" } }] } });
     await panel.getByLabel("Run within (hours)").fill("24");
     await expect(page.locator(".fl-starter")).toContainText("When the customer has signed and legal has approved");
     await expect.poll(async () => JSON.stringify((await capability<{ definition: unknown }>(request, "automation.flow.get", { id: made.id })).body.definition))

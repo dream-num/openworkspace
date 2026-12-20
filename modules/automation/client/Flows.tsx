@@ -1,4 +1,4 @@
-import { Suspense, useMemo, useState } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 import { sessionScope, useSession } from "@open-workspace/client-core/account";
 import { appById, turnedOff, type AppPageProps } from "@open-workspace/client-core/apps";
 import { Modal, Popover } from "@open-workspace/client-core/shell";
@@ -9,15 +9,16 @@ import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { BookOpen, CircleCheckBig, Compass, ConversionPath, LayoutGrid, Link, Menu, Plus } from "@open-workspace/client-core/ui/icons";
 import { api, useLoaded } from "./api";
-import { StudioConnections } from "./Connections";
 import { CapabilityLibrary } from "./CapabilityLibrary";
-import { FlowEditor } from "./Editor";
 import { ExternalReferenceView } from "./ExternalReferenceView";
 import { Activity, Discover, MyFlows, useCreateFlow } from "./Home";
 import { RunPage } from "./Run";
 import { ReportDeliveryPage } from "./ShareReport";
 import { TraceTimelinePanel } from "./TraceTimelinePanel";
 import "./flows.css";
+
+const FlowEditor = lazy(() => import("./Editor").then(module => ({ default: module.FlowEditor })));
+const StudioConnections = lazy(() => import("./Connections").then(module => ({ default: module.StudioConnections })));
 
 /** Studio keeps one navigation rail across the flow library, skills, approvals and connections (FLW-001). */
 export default function Flows({ app, route }: AppPageProps) {
@@ -100,11 +101,13 @@ export default function Flows({ app, route }: AppPageProps) {
       </div>
     </Modal>}
     {editor ? <div className="fl-editor-page">{problem && <p role="alert" className="fl-error">{problem}</p>}
-      <FlowEditor key={id} id={id} back="#/flows/mine" me={me}/></div> :
+      <Suspense fallback={<LoadingBar label={t("flows.loading")}/>}>
+        <FlowEditor key={id} id={id} back="#/flows/mine" me={me}/>
+      </Suspense></div> :
     <div key={library ? "library" : place} className={`fl-main ${library || contributed || place === "catalog" ? "fl-library" : ""} ${place === "skills" ? "fl-skills" : ""}`}>
       {problem && <p role="alert" className="fl-error">{problem}</p>}
-      {place === "catalog" ? <CapabilityLibrary key={sessionScope(session)}/> : place === "connections" ? <StudioConnections tab={id}/> : contributed ? <Suspense fallback={<LoadingBar label={t("flows.loading")}/>}>
-        {Content ? <Content base={`/flows/${place}`} route={route}/> : <p role="status">{t("flows.nav.unavailable")}</p>}
+      {place === "catalog" ? <CapabilityLibrary key={sessionScope(session)}/> : contributed ? <Suspense fallback={<LoadingBar label={t("flows.loading")}/>}>
+        {place === "connections" ? <StudioConnections tab={id}/> : Content ? <Content base={`/flows/${place}`} route={route}/> : <p role="status">{t("flows.nav.unavailable")}</p>}
       </Suspense> : library ? <main>
         <h1>{t("flows.nav.label")}</h1>
         <nav className="fl-library-tabs" aria-label={t("flows.nav.label")}>
