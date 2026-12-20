@@ -176,6 +176,8 @@ export async function readableSentPlaces(context: ExecutionContext, records: Sto
   };
   const out: StoredSentPlace[] = [];
   for (const record of records) {
+    // Retired destinations can still contain the question in their saved display name.
+    if (record.resource === "projects.decision") continue;
     if (record.by === context.actor.id && !agentCall(context) || await reads(record.resource, record.place)) out.push(record);
   }
   return out;

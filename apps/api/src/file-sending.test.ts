@@ -73,6 +73,10 @@ for (const engine of ["sqlite", "postgres"] as const) {
       projectId: project.body.id, bindingRole: "supporting", resource: { workspace: "default", type: "drive.file", id: plan.id },
     }, ada);
     assert.equal(material.refused, false, JSON.stringify(material.body));
+    const retired = await documents().prepareSent!(as("ada"), [plan.id], {
+      app: "projects", resource: "projects.decision", place: "retired", name: "Private question",
+    });
+    await retired();
     const seen = await capability(fileSendingOperations.sentList, { id: plan.id }, ada);
     assert.deepEqual(seen.body.map((row: { app: string }) => row.app).sort(), ["calendar", "projects"]);
     const record = await documents().prepareSent!(as("ada"), [plan.id], { app: "meet", place: "call", resource: "meet.session" });

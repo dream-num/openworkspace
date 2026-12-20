@@ -702,6 +702,9 @@ describe("ProjectsService + Advisor + Project Reminders (ADR 0122)", () => {
     assert.ok(kathRev[0], "shared observer should read goal in Knowledge/Ontology");
     const snapshot = await passageSource.read(goalRef);
     assert.ok(snapshot && snapshot.passages[0]?.text.includes("Ada Q4 Enterprise Pricing"));
+    assert.equal(snapshot.revision, vpRev[0]);
+    assert.doesNotMatch(snapshot.revision, /^\d+$/, "pre-approval overview revisions must be stale");
+    assert.doesNotMatch(snapshot.passages[0].text, /Linked decisions/i);
   });
 
   it("respects managerVisibility toggle, supports OA approval initiation + ontology events", async () => {

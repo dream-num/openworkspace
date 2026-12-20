@@ -17,6 +17,9 @@ import type { ProjectsService } from "./project-service.ts";
  * events strictly under the caller's live `requireGoalAccess(..., "read")` permission.
  */
 
+// The old overview included a linked-decision count even at the same project version.
+const overviewRevision = (version: number) => `overview-v2:${version}`;
+
 export function createGoalPassageSource(options: {
   goalsRepository: ProjectsRepository;
   goalsService: ProjectsService;
@@ -47,7 +50,7 @@ export function createGoalPassageSource(options: {
         }
         try {
           const { goal } = await goalsService.requireGoalAccess(context, res.id, "read");
-          out.push(String(goal.version));
+          out.push(overviewRevision(goal.version));
         } catch {
           out.push(undefined);
         }
@@ -86,7 +89,7 @@ export function createGoalPassageSource(options: {
       ];
       return {
         resource,
-        revision: String(goal.version),
+        revision: overviewRevision(goal.version),
         updatedAt: goal.updatedAt,
         places: [],
         passages: [
