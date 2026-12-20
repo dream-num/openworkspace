@@ -335,6 +335,7 @@ export const meet: ServerModule = {
       }, { ...caller, idempotencyKey: "meet.calendar:" + meeting.id });
     }
     const service = createMeetService({
+      maxDurationMinutes: workspace => configuration.value<number>("rtc.maxCallDurationMinutes", placesOf(workspace)),
       documents: () => services.find(DOCUMENTS), resourceLinks: () => services.find(RESOURCE_LINKS),
       repository, calls, attendance: services.find(CALL_ATTENDANCE), events: services.find(EVENTS), memberships: services.find(MEMBERSHIPS), time: services.find(TIME),
       trustedDomains: () => services.find(TRUSTED_DOMAINS),

@@ -187,7 +187,7 @@ export function createCallService(repository: RtcRepository, directory: Pick<Mem
     : undefined;
   const maxMinutesFor = async (store: RtcRepository, workspace: string) => {
     const raw = await store.readRules(() => options.maxDurationMinutes?.(workspace) ?? Promise.resolve(CALL_DEFAULTS.maxDurationMinutes));
-    return Math.max(1, Math.min(CALL_DEFAULTS.maxDurationMinutes, Math.floor(raw || CALL_DEFAULTS.maxDurationMinutes)));
+    return Math.max(1, Math.min(CALL_DEFAULTS.durationCeilingMinutes, Math.floor(raw || CALL_DEFAULTS.maxDurationMinutes)));
   };
   const durationExceeded = (c: CallRecord, limitMinutes: number) =>
     !callOver(c.state) && c.startedAt !== undefined && now() - c.startedAt >= limitMinutes * 60_000;

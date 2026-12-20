@@ -183,6 +183,15 @@ for (const engine of ["sqlite", "postgres"] as const) {
     currentMs += 61 * 60_000;
     const endedShort = (await ok("rtc.call.get", { call: second.call.id }, ada)).call;
     assert.equal(endedShort.state, "ended");
+    const scheduled = (minutes: number) => ({ start: currentMs, end: currentMs + minutes * 60_000, calendarEvent: false });
+    assert.equal((await app.capability("meet.meeting.create", scheduled(61), ada)).status, 400);
+    await ok("admin.setting.change", { key: "rtc.maxCallDurationMinutes", value: 1800, expectedVersion: 1 }, ada);
+    assert.equal((await ok("rtc.service.get", {}, bob)).defaults.maxDurationMinutes, 1800);
+    const extended = await ok("meet.meeting.create", scheduled(1800), ada);
+    const long = await ok("meet.session.join", { code: extended.meeting.code, clientKind: "page" }, ada);
+    assert.equal(long.join.call.maxDurationMinutes, 1800);
+    assert.equal((await app.capability("meet.meeting.create", scheduled(1801), ada)).status, 400);
+    assert.equal((await app.capability("admin.setting.change", { key: "rtc.maxCallDurationMinutes", value: 1801, expectedVersion: 2 }, ada)).status, 400);
   });
 
   test(`${engine}: BP27 — protected admission, waiting room, external invites, host delegation, hands & device preferences`, async (t) => {

@@ -85,7 +85,10 @@ export function rtcStatus({ configuration, residency, cluster, describe, probe =
       media: await media(context),
       // Devices are given what can be used: STUN as it is, TURN only with the secret its credentials are made with.
       turn: { configured: settings.turn.length > 0, delivered: settings.turn.length > 0 && (settings.turnSecret || !settings.turn.some((url) => parseIceUrl(url)?.relay)) },
-      defaults: { screenSharing: await configuration.value<string>("rtc.screenSharing", placesOf(context.workspace)) ?? "everyone" },
+      defaults: {
+        screenSharing: await configuration.value<string>("rtc.screenSharing", placesOf(context.workspace)) ?? "everyone",
+        maxDurationMinutes: await configuration.value<number>("rtc.maxCallDurationMinutes", placesOf(context.workspace)) ?? CALL_DEFAULTS.maxDurationMinutes,
+      },
     };
   }
 
@@ -300,7 +303,7 @@ export function statusCapabilities(status: ReturnType<typeof rtcStatus>): Capabi
         properties: {
           provider: providerSchema, media: mediaSchema,
           turn: { type: "object", required: ["configured", "delivered"], properties: { configured: { type: "boolean" }, delivered: { type: "boolean", description: "Whether devices joining a call are given the servers, each TURN server with a credential of their own that expires." } } },
-          defaults: { type: "object", required: ["screenSharing"], properties: { screenSharing: { enum: ["everyone", "hosts"] } } },
+          defaults: { type: "object", required: ["screenSharing"], properties: { screenSharing: { enum: ["everyone", "hosts"] }, maxDurationMinutes: { type: "integer", minimum: 1, maximum: CALL_DEFAULTS.durationCeilingMinutes } } },
         },
       },
     },
