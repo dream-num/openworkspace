@@ -2,6 +2,10 @@
 
 What a server needs, which database to choose, and how to keep and move its data. Running a copy on one's own machine is in the [README](../../README.md#run-locally); licenses, accounts and modules are set as it says there. For a step-by-step single-machine trial on a private LAN IP (`192.168.x.x`) with one-click OS trust, phone QR codes, outbound-internet push notifications and AI features, and what still waits for a public domain, see the [local-network trial guide](trial.md).
 
+## Native engines
+
+The [engine workflow](../../.github/workflows/engine-release.yml) publishes the search binding and native mail executable separately from the OWS server. A checkout tries the release matching its Rust sources and build inputs during online `pnpm install`. Use `pnpm engines:fetch` to retry. Local builds and installed platform packages take precedence. The packaged server continues to use optional npm dependencies.
+
 ## Local recording
 
 With Recording selected, run `pnpm install` and `pnpm start` in the checkout. For the installed server, run `ows install` and `ows start` with the same data directory. At the first interactive installation, answer **y** to download the local tools. **Enter skips the download.** The choice is local to the data directory. CI, offline and unattended installs skip the question. The installer keeps the LGPL build of `ffmpeg` and `ffprobe` under `<data>/services/recorder`. Once installed, the local recorder starts in a separate process on loopback. Existing external recorder settings take precedence. A packaged server still needs a [media service](../../apps/server/README.md) for calls.
@@ -21,7 +25,7 @@ Both options accept VP8 and H.264 cameras and presentations in the same meeting.
 
 These options leave existing recordings, tools and the media service alone. Set `WORKSPACE_LOCAL_RECORDER=off` in the environment to keep skipping it across installations. External services use `WORKSPACE_RECORDING_URL` and `WORKSPACE_RECORDING_SECRET`. To prohibit recording altogether, turn off the deployment setting.
 
-The installer downloads a matching archive from GitHub Releases, checks its SHA-256 digest and tests both tools before moving them into the cache. Planned hosts are glibc Linux and macOS on x64 and arm64, and Windows x64. Until a matching release is available, use the explicit build command. A missing package never triggers compilation during a normal install. A checkout can continue without the optional service. To provide your own compatible tools set both `WORKSPACE_FFMPEG` and `WORKSPACE_FFPROBE`.
+The installer downloads a matching archive from GitHub Releases, checks its SHA-256 digest and tests both tools before moving them into the cache. The [recorder workflow](../../.github/workflows/recorder-tools.yml) publishes verified tools for glibc Linux and macOS on x64 and arm64, and Windows x64. Checkout and packaged installers select the same recipe-specific tag. If a build is still running, retry the install once it finishes or use the explicit build command. A missing package never triggers compilation during a normal install. A checkout can continue without the optional service. To provide your own compatible tools set both `WORKSPACE_FFMPEG` and `WORKSPACE_FFPROBE`.
 
 OpenH264 Video Codec provided by Cisco Systems, Inc. Each host downloads the unmodified module separately from `ciscobinary.openh264.org`. The installer verifies its pinned SHA-256 and saves [Cisco's license](https://www.openh264.org/BINARY_LICENSE.txt) in `OpenH264-BINARY-LICENSE.txt` beside the notices. Review the conditions for your use, especially for paid video services. Use the disable and restore commands above to control use of this module. The download requires tar and bzip2 (or 7z on Windows). The Apple silicon test build occupied about 14 MiB on disk.
 

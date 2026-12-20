@@ -30,7 +30,7 @@ Set `WORKSPACE_RECORDING_SECRET` to the secret configured in the workspace befor
 
 Follow [Local recording](../../docs/guides/installation.md#local-recording) for the automatically managed process. FFmpeg writes the incoming tracks. FFprobe checks the resulting files and their durations. The launcher supplies both paths and a private secret. No process receives media until an authorized recording starts.
 
-Run `node scripts/build-recorder-tools.ts .data/recorder-release --sources` from the repository root with Node 24 to reproduce the native archive and retain its exact sources. The manual [recorder tools workflow](../../.github/workflows/recorder-tools.yml) assembles the platform archives, source archives, license notices, build script and checksums for review in a draft release. Keep the sources available with the binaries and use a new release tag for any input or recipe change.
+Run `node scripts/build-recorder-tools.ts .data/recorder-release --sources` from the repository root with Node 24 to reproduce the native archive and retain its exact sources. After build inputs land on main, the [recorder tools workflow](../../.github/workflows/recorder-tools.yml) publishes a separate prerelease with the five platform archives, source archives, license notices, build script and checksums. The tag includes a digest of the build and packaging recipes. A manual run on main can retry a failed publication. Published tags stay unchanged.
 
 ## What it needs
 

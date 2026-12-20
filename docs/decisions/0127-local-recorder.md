@@ -8,6 +8,10 @@ A checkout with Recording selected and a host prepared by `ows install` offer pr
 
 The recorder can be ready while recording is forbidden. A deployment administrator can opt in across organizations in Admin. Organizations may restrict that decision. An explicit host denial always takes precedence. The initial value of both permission and automatic capture remains off.
 
+## Distribution
+
+Changes to the build inputs on main publish the recorder and Rust engines independently to GitHub Releases. The installer selects a tag derived from the matching inputs. Looking up the newest OWS release would tie a native fix to the product schedule and could select an incompatible build. The publisher stages a draft, verifies every uploaded digest, and then marks the component as a prerelease. Product release jobs accept only product tags beginning with `v`. Standalone publications leave the product's Latest release, server tarball, npm packages and container registry untouched.
+
 ## Consequences
 
 The installer verifies the release archive against its SHA-256 digest and checks both programs. Only a separate, explicit build command invokes a compiler. A matching prebuild saves setup time and lets hosts without compilers use the recorder. The release carries the matching sources, notices and build recipe. This follows the [FFmpeg exception](0019-licenses.md). See the [installation guide](../guides/installation.md#local-recording) for choices and prerequisites.
