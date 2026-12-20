@@ -544,12 +544,14 @@ test("a concrete spreadsheet proposal can only enter review on the authorized fi
     for await (const _event of runs.follow(run.id, 0, ada, AbortSignal.timeout(5000))) { /* to its end */ }
   }
   await ask();
+  await ask("请提议配额为305。");
   enabled = true;
   await ask();
+  await ask("请提议配额为305。");
   await ask("Propose alternatives for our allocation.");
   edit = false;
   await ask();
-  assert.deepEqual(outcomes, [[], ["office.sheet.write"], [], []]);
+  assert.deepEqual(outcomes, [[], [], ["office.sheet.write"], ["office.sheet.write"], [], []]);
 });
 
 test("a queued model call rechecks the delegated grant and any new confirmation before sending selected cells", async () => {

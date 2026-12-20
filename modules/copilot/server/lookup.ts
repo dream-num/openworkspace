@@ -107,17 +107,24 @@ const channels: [Source, RegExp][] = [
 const fresh = /\b(?:again|latest|recheck|refresh|updated|current|now|re-verify)\b|\u521a|\u91cd\u65b0|\u518d\u6b21|\u6700\u65b0|\u73b0\u5728|\u91cd\u67e5|\u590d\u6838|\u53d8\u52a8|\u64a4\u9500|\u6743\u9650\u6709\u53d8/iu;
 const ownFile = /\b(?:documents?|signed|sign-off|amendment|spreadsheet|handbook|register|invoice|quote|brief|files?)\b|\u91c7\u8d2d\u5355|\u9a8c\u6536\u8bb0\u5f55|\u786e\u8ba4\u51fd|\u5408\u540c|\u534f\u8bae|\u53f0\u8d26|\u8868\u683c|\u6587\u4ef6|\u6587\u6863/iu;
 
+const proposalRequest = /^(?:(?:please\s+)?propose\b|(?:\u8bf7)?\u63d0\u8bae)/iu;
+
 /** A concrete proposed scalar is eligible for an isolated draft, never a direct edit. */
 export function proposedScalar(prompt: string) {
   if (constraint.test(prompt) || /[?\uff1f:\n\uff1a]/u.test(prompt)) return;
-  if (!/^(?:please\s+)?propose\b|^(?:\u8bf7)?\u63d0\u8bae/iu.test(prompt.trim())) return;
+  if (!proposalRequest.test(prompt.trim())) return;
   if (!/(?:\b(?:of|at|to)\s+|=|[\u4e3a\u81f3])\s*[-+]?\d+(?:\.\d+)?[.\u3002]?\s*$/iu.test(prompt)) return;
   const values = prompt.match(/[-+]?\d+(?:\.\d+)?/gu);
-  if (values?.length === 1 && Number.isFinite(Number(values[0]))) return Number(values[0]);
+  if (values?.length !== 1 || values[0].length > 32) return;
+  const value = Number(values[0]);
+  const literal = values[0].replace(/^\+/u, "").replace(/(\.\d*?)0+$/u, "$1").replace(/\.$/u, "");
+  if (Math.abs(value) <= Number.MAX_SAFE_INTEGER && String(value) === literal) return value;
 }
 
 export function matchesProposal(input: unknown, proposal: { file: string; value: number }) {
   if (!record(input) || input.id !== proposal.file || typeof input.cell !== "string" || !/^[A-Z]{1,3}[1-9][0-9]{0,6}$/u.test(input.cell)) return false;
+  // A previously unknown sheet name would create another tab.
+  if (Object.keys(input).some(key => !["id", "cell", "rows"].includes(key))) return false;
   const rows = input.rows;
   return Array.isArray(rows) && rows.length === 1 && Array.isArray(rows[0]) && rows[0].length === 1 && rows[0][0] === proposal.value;
 }
@@ -133,11 +140,12 @@ export function lookupIntent(prompt: string, prior?: PriorRead, calendarFollowUp
   const outside = /\b(?:nodes?|connectors?|data (?:connections?|sources?)|mcp)\b|\u6570\u636e\u8282\u70b9|\u6570\u636e\u8fde\u63a5|\u8fde\u63a5\u5668|\u6570\u636e\u6e90/iu.test(prompt);
   const refresh = !!prior && !change && !outside && !publicSources && !supplied && !sources.length && (fresh.test(prompt) ||
     /\b(?:same|that|its|their|her|his|remaining)\b|\u540c\u4e00|\u521a\u624d|\u4e4b\u524d|\u5b83\u7684/iu.test(prompt));
-  const advice = /\b(?:suggest|recommend|propose|brainstorm)\b|\u5efa\u8bae|\u63a8\u8350|\u51fa\u4e3b\u610f/iu.test(prompt);
+  const proposal = proposalRequest.test(prompt.trim());
+  const advice = proposal || /\b(?:suggest|recommend|propose|brainstorm)\b|\u5efa\u8bae|\u63a8\u8350|\u51fa\u4e3b\u610f/iu.test(prompt);
   const constrained = constraint.test(prompt) || advice;
   const lookup = question.test(prompt) || publicSources || refresh || constrained || /\u63d0\u4f9b|\u62a5\u7ed9/iu.test(prompt);
   const guarded = /\bif\b[^.?!]{0,45}\bread[- ]only\b|(?:\u82e5|\u5982\u679c)[^\uff0c\u3002]{0,18}\u53ea\u8bfb/iu.test(prompt);
-  const readOnly = lookup && (!change || /^(?:read[- ]only|\u53ea\u8bfb)|\u4e0d\u8981(?:\u4fee\u6539|\u5199\u5165|\u53d1\u9001)|\b(?:leave [^.]{0,32} unchanged|no changes|(?:do not|don't|never) (?:edit|modify|change|write|update|delete) anything)\b/iu.test(prompt) || publicSources);
+  const readOnly = proposal || lookup && (!change || /^(?:read[- ]only|\u53ea\u8bfb)|\u4e0d\u8981(?:\u4fee\u6539|\u5199\u5165|\u53d1\u9001)|\b(?:leave [^.]{0,32} unchanged|no changes|(?:do not|don't|never) (?:edit|modify|change|write|update|delete) anything)\b/iu.test(prompt) || publicSources);
   const stopIfReadOnly = guarded && change && !readOnly && /\b(?:stop|do nothing|leave .{1,40}(?:unchanged|alone|as is)|skip (?:it|the edit))\b|\u505c\u6b62|\u4e0d\u8981\u6539|\u4fdd\u6301\u539f\u6837|\u8df3\u8fc7/iu.test(prompt);
   const related = !!prior && sources.length > 0 && /\b(?:previous|same|that|earlier|its|their)\b|\u521a\u624d|\u524d\u9762|\u540c\u4e00|\u4e0a\u6b21|\u90a3\u4e2a/iu.test(prompt);
   // Locating an item and recalling the person's notes use the existing discovery and memory paths.

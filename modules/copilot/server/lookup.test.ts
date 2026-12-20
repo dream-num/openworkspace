@@ -55,13 +55,17 @@ test("published data sources retain their own discovery path without overriding 
 
 test("a draft proposal is limited to one literal supplied value in its own file", () => {
   assert.equal(proposedScalar("Propose an allocation of 107.25."), 107.25);
-  for (const prompt of ["Propose 3 ideas.", "Propose 3 ideas for 2 teams.", "Suggest an allocation.", "Propose 15 without editing.", "Propose 15?"]) {
+  for (const prompt of ["请提议分配额为107.25。", "提议将分配额设为107.25。", "Propose setting the allocation to 107.250."]) {
+    assert.equal(lookupIntent(prompt).readOnly, true);
+    assert.equal(proposedScalar(prompt), 107.25);
+  }
+  for (const prompt of ["Propose a count of 9007199254740993.", "Propose a rate of 0.10000000000000001.", "Propose 3 ideas.", "Propose 3 ideas for 2 teams.", "Suggest an allocation.", "Propose 15 without editing.", "Propose 15?"]) {
     assert.equal(proposedScalar(prompt), undefined);
   }
   const proposal = { file: "book", value: 107.25 };
   const input = { id: "book", cell: "C5", rows: [[107.25]] };
   assert.ok(matchesProposal(input, proposal));
-  for (const overrides of [{ id: "other" }, { rows: [[108]] }, { rows: [["=107.25"]] }, { rows: [[107.25, 1]] }, { cell: undefined }]) {
+  for (const overrides of [{ sheet: "New" }, { id: "other" }, { rows: [[108]] }, { rows: [["=107.25"]] }, { rows: [[107.25, 1]] }, { cell: undefined }]) {
     assert.ok(!matchesProposal({ ...input, ...overrides }, proposal));
   }
 });
