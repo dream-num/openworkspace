@@ -4,7 +4,7 @@ import { productLocalization } from "@open-workspace/server-core/localization";
 import { copilotMessages } from "./run-messages.ts";
 import type { AgentTool } from "./agent.ts";
 import { createTimeService, fixedClock } from "@open-workspace/intl/time";
-import { conditionalFile, currentItem, eventTimes, lookupIntent, lookupRows, lookupSession, matchesProposal, proposedScalar, publicResult, readReference, shorterQuery } from "./lookup.ts";
+import { approvalAuthoring, conditionalFile, currentItem, eventTimes, lookupIntent, lookupRows, lookupSession, matchesProposal, proposedScalar, publicResult, readReference, shorterQuery } from "./lookup.ts";
 import { supportedClaims, tableFacts } from "./lookup-claims.ts";
 
 test("approval design with a no-save constraint keeps planning tools and source-based questions require evidence", () => {
@@ -16,6 +16,14 @@ test("approval design with a no-save constraint keeps planning tools and source-
   assert.equal(lookupIntent("Use the purchasing checklist to draft an approval workflow. Do not save.").specific, true);
   assert.equal(lookupIntent("请参考采购清单，设计审批流程。先不要保存。").specific, true);
   assert.equal(lookupIntent("Draft an approval workflow and save it without publishing.").readOnly, false);
+  assert.equal(approvalAuthoring("Generate an approval workflow. Do not save."), true);
+  for (const text of ["请设计合同审批流程，先不要保存。", "Generate an invoice approval workflow. Do not save.", "Prepare an approval flow without saving."]) {
+    const intent = lookupIntent(text);
+    assert.equal(intent.readOnly, true, text);
+    assert.equal(intent.specific, false, text);
+  }
+  assert.equal(lookupIntent("Use the quote to draft an invoice approval workflow. Do not save.").specific, true);
+  assert.equal(lookupIntent("请参考这份合同，设计审批流程。先不要保存。").specific, true);
   assert.equal(lookupIntent("根据内部采购制度，应该如何修改审批流程？").specific, true);
 });
 

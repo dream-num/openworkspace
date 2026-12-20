@@ -170,10 +170,19 @@ export function matchesProposal(input: unknown, proposal: { file: string; value:
   return Array.isArray(rows) && rows.length === 1 && Array.isArray(rows[0]) && rows[0].length === 1 && rows[0][0] === proposal.value;
 }
 
+const approvalSubject = /\bapproval\s+(?:workflow|flow|process|template|chain)s?\b|\u5ba1\u6279(?:\u6d41|\u6a21\u677f|\u7f16\u6392|\u94fe)/iu;
+// In "invoice approval workflow", invoice describes the template. A second
+// mention such as "use the attached invoice" still requires file evidence.
+const fileOutsideApprovalName = new RegExp(`(?:${ownFile.source})(?!\\s*(?:${approvalSubject.source}))`, "iu");
+
+function referencesFile(prompt: string) {
+  return (approvalAuthoring(prompt) ? fileOutsideApprovalName : ownFile).test(prompt);
+}
+
 /** Drafting routing rules is a template operation. A request for evidence about an existing approval still uses lookup. */
 export function approvalAuthoring(prompt: string) {
-  return /\bapproval\s+(?:workflow|flow|process|template|chain)s?\b|\u5ba1\u6279(?:\u6d41|\u6a21\u677f|\u7f16\u6392|\u94fe)/iu.test(prompt)
-    && /\b(?:design|create|draft|configure|build|revise|modify|edit|simulate|validate)\b|\u8bbe\u8ba1|\u65b0\u5efa|\u521b\u5efa|\u7f16\u6392|\u4fee\u6539|\u751f\u6210|\u6a21\u62df|\u6821\u9a8c/iu.test(prompt);
+  return approvalSubject.test(prompt)
+    && /\b(?:design|create|generate|draft|configure|build|revise|modify|edit|simulate|validate)\b|\u8bbe\u8ba1|\u65b0\u5efa|\u521b\u5efa|\u7f16\u6392|\u4fee\u6539|\u751f\u6210|\u6a21\u62df|\u6821\u9a8c/iu.test(prompt);
 }
 
 export function lookupIntent(prompt: string, prior?: PriorRead, calendarFollowUp = false, relatedSubject?: string, pendingDate = false) {
@@ -188,7 +197,7 @@ export function lookupIntent(prompt: string, prior?: PriorRead, calendarFollowUp
   const refresh = !!prior && !change && !outside && !publicSources && !supplied && !sources.length && (fresh.test(prompt) ||
     /\b(?:same|that|its|their|her|his|remaining)\b|\u540c\u4e00|\u521a\u624d|\u4e4b\u524d|\u5b83\u7684/iu.test(prompt));
   const draftingApproval = approvalAuthoring(prompt);
-  const previewOnly = draftingApproval && /\b(?:do not|don't|never|without)\s+sav(?:e|ing)\b|(?:\u4e0d\u8981|\u5148\u522b)\u4fdd\u5b58/iu.test(prompt);
+  const previewOnly = approvalSubject.test(prompt) && /\b(?:do not|don't|never|without)\s+sav(?:e|ing)\b|(?:\u4e0d\u8981|\u5148\u522b)\u4fdd\u5b58/iu.test(prompt);
   const proposal = proposalRequest.test(prompt.trim());
   const advice = proposal || /\b(?:suggest|recommend|propose|brainstorm)\b|\u5efa\u8bae|\u63a8\u8350|\u51fa\u4e3b\u610f/iu.test(prompt);
   const constrained = constraint.test(prompt) || advice;
@@ -203,7 +212,7 @@ export function lookupIntent(prompt: string, prior?: PriorRead, calendarFollowUp
   // Advice about a broad topic need not cite a record. Concrete sources and
   // separate factual requests still require evidence, even in the same turn.
   const openAdvice = advice && !question.test(prompt.replace(/\breview\b|\u5206\u6790/giu, ""));
-  const namedSource = internal || ownFile.test(prompt) || /\b(?:according to|based on|results?|data)\b|\u6839\u636e|\u6570\u636e|\u653f\u7b56|\u5236\u5ea6|\.(?:docx?|xlsx?|pptx?|pdf|csv|md|txt)\b/iu.test(prompt);
+  const namedSource = internal || referencesFile(prompt) || /\b(?:according to|based on|results?|data)\b|\u6839\u636e|\u6570\u636e|\u653f\u7b56|\u5236\u5ea6|\.(?:docx?|xlsx?|pptx?|pdf|csv|md|txt)\b/iu.test(prompt);
   // Resolve ambiguous dates before inferring a record from a broad topic. An explicit source still needs evidence.
   const authoring = !namedSource && draftingApproval;
   const factual = namedRecord.test(prompt) || !authoring && (business.test(prompt) || advice && namedSource ||
@@ -280,7 +289,7 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
   const options = (Object.keys(operations) as Source[]).filter(k => admitted.has(operations[k]));
   const requested = new Set(intent.sources);
   const empty = new Set<string>();
-  if (!intent.publicSources && (ownFile.test(prompt) || namedRecord.test(prompt))) requested.add("files");
+  if (!intent.publicSources && (referencesFile(prompt) || namedRecord.test(prompt))) requested.add("files");
   const coordinates = /\b(?:sheets?|spreadsheets?|cells?|worksheet)\b|\u5355\u5143\u683c|\u8868\u683c|\u5de5\u4f5c\u8868|\u8868\u4e2d|\u8868\u91cc|\u8868\u7684|\u6570\u503c/iu.test(prompt) && !intent.publicSources && admitted.has("office_sheet_read")
     ? prompt.match(/\b[A-Z]{1,3}[1-9]\d{0,5}\b/g) : undefined;
   const cell = coordinates?.length === 1 ? coordinates[0] : undefined;
