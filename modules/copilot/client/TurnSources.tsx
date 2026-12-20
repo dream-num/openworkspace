@@ -14,11 +14,11 @@ export function SourceIcon({ option, size = 20 }: { option?: SourceOption; size?
   return <Icon size={size}/>;
 }
 
-export function SelectedSources({ sources, disabled }: { sources: Sources; disabled: boolean }) {
+export function SelectedSources({ sources, selected, disabled }: { sources: Sources; selected: Sources["selected"]; disabled: boolean }) {
   const t = useT();
-  if (!sources.selected.length) return null;
+  if (!selected.length) return null;
   return <div className="cp-selected-sources" role="group" aria-label={t("copilot.source.selected")}>
-    {sources.selected.map(selection => {
+    {selected.map(selection => {
       const key = sourceKey(selection), option = sources.current(selection);
       const name = option ? sourceName(option) : t(sources.catalog ? "copilot.source.unavailable" : "copilot.loading");
       return <button type="button" className="cp-selected-source" key={key} disabled={disabled}

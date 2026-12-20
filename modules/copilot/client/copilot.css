@@ -30,7 +30,6 @@
 .cp-composer-menu .cp-menu-choices[data-kind="connection"] small { display: block; max-width: 100%; }
 .cp-composer-menu .cp-menu-actions { display: flex; align-items: center; flex-shrink: 0; border-block-start: 1px solid var(--ow-color-outline-variant); padding-top: 4px; margin-top: 4px; }
 .cp-menu-actions .cp-menu-item { width: auto; flex-shrink: 1; gap: 6px; padding-inline: 8px; }
-.cp-menu-actions .cp-menu-done { flex: none; margin-inline-start: auto; color: var(--ow-color-primary); font-weight: var(--ow-font-weight-medium); }
 .cp-composer-menu .cp-menu-head { display: flex; align-items: center; flex-shrink: 0; }
 .cp-composer-menu .cp-menu-head .cp-menu-item { width: auto; font-weight: var(--ow-font-weight-medium); }
 .cp-composer-menu .cp-menu-head .cp-icon { margin-inline-start: auto; flex-shrink: 0; }

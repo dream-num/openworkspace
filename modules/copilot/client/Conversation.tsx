@@ -545,7 +545,7 @@ export function Conversation({ wide = false, tools, setupStore, privateThread }:
   const setupNeeded = available?.state === "not_enabled" || available?.state === "not_configured";
   const prompt = usePromptDraft(edited);
   const { text: draft, tokens, field } = prompt;
-  const [menu, setMenu] = useState<{ view: "root" | "connection" | "manage"; pending?: RunSourceSelection[] }>();
+  const [menu, setMenu] = useState<{ view: "root" | "connection"; displayed: RunSourceSelection[] } | { view: "manage" }>();
   const plusOpen = menu?.view === "root" || menu?.view === "connection";
   const Manager = menu?.view === "manage" ? appById("connections")?.connectionManager : undefined;
   const identity = sessionScope(who);
@@ -564,7 +564,10 @@ export function Conversation({ wide = false, tools, setupStore, privateThread }:
   const { setSelected } = turnSources;
   const limited = turnSources.selected.length > 0 || projects.length > 0;
   const selection = [...turnSources.selected, ...projects];
-  const page = useActiveContext(!setupStore && !privateThread && !limited);
+  // Only freeze layout while picking. The draft, menu and send action always use the live selection.
+  const displayed = plusOpen ? menu.displayed : turnSources.selected;
+  const showLimited = displayed.length > 0 || projects.length > 0;
+  const page = useActiveContext(!setupStore && !privateThread && !showLimited);
   // Only offer actions that can use this conversation's source. A pin can outlive the page it came from.
   const active = conversation.binding && page.resolved && !matchesPage(conversation.binding, page.resolved)
     ? { ...page, resolved: undefined, provider: undefined }
@@ -691,14 +694,15 @@ export function Conversation({ wide = false, tools, setupStore, privateThread }:
     }
     prompt.reset(saved.text, saved.tokens);
     setDictated(saved.dictated);
-    setSelected(saved.selected.filter(s => s.kind !== "project"));
-    setMenu({ view: "connection", pending: saved.pending });
+    const selected = saved.selected.filter(s => s.kind !== "project");
+    setSelected(selected);
+    setMenu({ view: "connection", displayed: selected });
   }, [scope, setSelected, store]);
   const beforeAuthorize = () => {
     if (!scope) throw new Error(t("copilot.source.saveFailed"));
     try {
       saveSourceDraft({ scope, session: privateThread ? undefined : conversation.session, text: draft, tokens, dictated,
-        selected: turnSources.selected, pending: menu?.pending });
+        selected: turnSources.selected });
     } catch { throw new Error(t("copilot.source.saveFailed")); }
   };
   // A tidied transcript waiting to be sent or undone, and whether the model is still at it (VOI-013).
@@ -711,8 +715,12 @@ export function Conversation({ wide = false, tools, setupStore, privateThread }:
   const plusRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!plusOpen) return;
-    const onPointerDown = (event: PointerEvent) => {
+    // Let the pointer land before the chips resize the composer under the field or Send.
+    const closeOutside = (event: Event) => {
       if (!plusRef.current?.contains(event.target as Node)) setMenu(undefined);
+    };
+    const onKeyUp = (event: globalThis.KeyboardEvent) => {
+      if (event.key === "Tab") closeOutside(event);
     };
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
       if (event.key !== "Escape" || event.defaultPrevented || composing(event)) return;
@@ -720,10 +728,12 @@ export function Conversation({ wide = false, tools, setupStore, privateThread }:
       event.stopPropagation();
       setMenu(undefined);
     };
-    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("click", closeOutside, true);
+    document.addEventListener("keyup", onKeyUp);
     document.addEventListener("keydown", onKeyDown);
     return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("click", closeOutside, true);
+      document.removeEventListener("keyup", onKeyUp);
       document.removeEventListener("keydown", onKeyDown);
     };
   }, [plusOpen]);
@@ -1230,8 +1240,8 @@ export function Conversation({ wide = false, tools, setupStore, privateThread }:
               : <SlideDraft deck={planning.deck} onClose={() => setPlanning(undefined)}/>}</div>;
   if (conversation.opening) return <LoadingBar label={t("copilot.loading")}/>;
   // Keep actions above the field. Read-only context shares the notice below it.
-  const searchOnly = limited && !going;
-  const removeSources = searchOnly ? t("copilot.source.removeSources") : undefined;
+  const searchOnly = showLimited && !going;
+  const removeSources = limited && !going ? t("copilot.source.removeSources") : undefined;
   const showPage = !privateThread && !searchOnly;
   const binding = showPage ? conversation.binding : undefined;
   const following = showPage && !binding;
@@ -1336,11 +1346,11 @@ export function Conversation({ wide = false, tools, setupStore, privateThread }:
             {driveOrganizeReason && driveOrganizeReason !== drivePdfAskReason && <p className="cp-plan-note">{driveOrganizeReason}</p>}
           </>}
         </div>}
-        {!blocked && !limited && !store.personal && <div className="cp-suggestions" role={setupStore ? "group" : "list"}>
+        {!blocked && !showLimited && !store.personal && <div className="cp-suggestions" role={setupStore ? "group" : "list"}>
           {suggestions.map((key) => <button key={key} type="button" role={setupStore ? undefined : "listitem"} className="cp-chip" onClick={() => send(suggestion(key), "text", surfaceAction(key)?.action)}>
             {suggestion(key)}</button>)}
         </div>}
-        {!blocked && !limited && !setupStore && starterSkills.length > 0 && <div className="cp-skill-starters" role="group" aria-label={t("copilot.skills.starterLabel")}>
+        {!blocked && !showLimited && !setupStore && starterSkills.length > 0 && <div className="cp-skill-starters" role="group" aria-label={t("copilot.skills.starterLabel")}>
           <span className="cp-skill-starters-label">{t("copilot.skills.starterLabel")}</span>
           <div className="cp-skill-starters-row">
             {starterSkills.map((skill) => <button
@@ -1399,7 +1409,7 @@ export function Conversation({ wide = false, tools, setupStore, privateThread }:
     {offerSources && Manager && <Suspense fallback={<LoadingBar placement="dialog"/>}>
       <Manager returnTo={location.pathname + location.search + (privateThread ? location.hash : "#/copilot")}
         beforeAuthorize={beforeAuthorize} onChanged={turnSources.refresh}
-        onClose={() => { turnSources.refresh(); setMenu({ view: "connection", pending: menu?.pending }); }}/>
+        onClose={() => { turnSources.refresh(); setMenu({ view: "connection", displayed: turnSources.selected }); }}/>
     </Suspense>}
     {offerSources && turnSources.catalog && !turnSources.ready && <p role="status" className="cp-source-status">{t("copilot.source.reselect")}</p>}
     {/* The workspace's one picker (OD3): files Copilot may read, not protected ones, up to the turn's limit. */}
@@ -1427,7 +1437,7 @@ export function Conversation({ wide = false, tools, setupStore, privateThread }:
           setExitAfter(previousRun?.id);
         }}>{t("copilot.project.exit")}</button>
       </div>}
-      {!limited && ((previousRun && exitAfter === previousRun.id)) &&
+      {!showLimited && ((previousRun && exitAfter === previousRun.id)) &&
         <div className="cp-project-scope" role="status">{t("copilot.project.workspace")}</div>}
       {tools && following && createPortal(
         <PageTools active={active} showTarget={showTarget} disabled={sourceDisabled} pin={source => { tools.close(); store.pin(source); }}/>,
@@ -1452,7 +1462,7 @@ export function Conversation({ wide = false, tools, setupStore, privateThread }:
           <ul>{files.map(({ ref, name }) => <li key={ref.id}>{name?.trim() || t("copilot.attachments.file")}</li>)}</ul>
         </details>}
         {showTarget && !files && <ContextChip {...active}/>}
-        {offerSources && <SelectedSources sources={turnSources} disabled={submitting}/>}
+        {offerSources && <SelectedSources sources={turnSources} selected={displayed} disabled={submitting}/>}
         <PendingAttachmentTray items={attachments} onRemove={removeAttachment} disabled={submitting}/>
         <PromptField draft={prompt} label={promptLabel} disabled={unavailable || (limited && submitting)}
           controls={mention.options.length || mention.status || mention.loading ? mention.id : undefined} selected={mention.options.length ? `${mention.id}-${mention.active}` : undefined}
@@ -1467,7 +1477,7 @@ export function Conversation({ wide = false, tools, setupStore, privateThread }:
               title={t("copilot.composer.add")}
               aria-haspopup="menu"
               aria-expanded={plusOpen}
-              onClick={() => setMenu(plusOpen ? undefined : { view: "root" })}
+              onClick={() => setMenu(plusOpen ? undefined : { view: "root", displayed: turnSources.selected })}
             >
               <Plus size={24} aria-hidden/>
             </button>
@@ -1477,7 +1487,7 @@ export function Conversation({ wide = false, tools, setupStore, privateThread }:
               sourceConflict={sourceConflict} canAttach={canAttach} removeSources={removeSources}
               close={() => setMenu(undefined)} upload={() => fileInputRef.current?.click()}
               drive={() => setDrivePickerOpen(true)} showConnections={menu.view === "connection"}
-              pendingSources={menu.pending} manage={pending => setMenu({ view: "manage", pending })}/>}
+              manage={() => setMenu({ view: "manage" })}/>}
           </div>
           {!blocked && (privateThread ? privateRecorder : <Suspense fallback={null}>
             <VoiceInput key={sends} use={COPILOT_VOICE_USE} editor={field} richEditor={prompt.editor} onText={heard} showSettings={false} {...(hints.length ? { hints } : {})}/>
