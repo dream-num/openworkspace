@@ -161,5 +161,8 @@ export function createSearchGuard(now: () => number, shared?: SharedCooldowns) {
     };
   }
 
-  return { operation, measures: () => ({ ...counts }) };
+  // A discovery hint can avoid an unnecessary model call on this worker.
+  // Dispatch always checks the shared deadline, including after discovery.
+  const coolingDown = (grant: string) => (local.get(grant) ?? 0) > now();
+  return { operation, coolingDown, measures: () => ({ ...counts }) };
 }

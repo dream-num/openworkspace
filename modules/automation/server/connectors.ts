@@ -1913,10 +1913,13 @@ export function startConnectors(options: ConnectorsOptions) {
       }
       for (const link of links) if (link.connector === connector.id && link.kind === "organization" && link.state === "connected" && await namedOn(link, context.actor.id)) through.push(link);
       for (const link of through) {
+        const authorization = grantOf(connector, link);
+        const cooling = connector.presetId && searchGuard.coolingDown(authorization);
         for (const operation of connector.operations) {
           if (operation.state !== "allowed") continue;
           offered.push({
-            connector: connector.id, connectorName: connector.name, connection: link.id || connector.id, authorization: grantOf(connector, link), kind: link.kind, operation: operation.name,
+            connector: connector.id, connectorName: connector.name, connection: link.id || connector.id, authorization, kind: link.kind, operation: operation.name,
+            ...(cooling && operation.reads && { searchCoolingDown: true }),
             ...(operation.title ? { title: operation.title } : {}), ...(operation.description ? { description: operation.description } : {}), input: operation.input, reads: operation.reads,
           });
         }
