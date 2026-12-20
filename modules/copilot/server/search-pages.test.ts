@@ -252,6 +252,9 @@ test("RFC masthead dates require a complete matching first row and no conflictin
     data: { results: [{ title: "RFC 1234: Air Travel", url, excerpts }] } });
   const row = "| RFC 1234 | Air Travel | May 1999 |\n| --- | --- | --- |";
   assert.equal(check(row), "May 1999");
+  const compact = "RFC 1234 | Air Travel | May 1999\nAuthor | Standards Track | [Page] Category: Standards Track Published: May 1999 ISSN: 0000";
+  assert.equal(check(compact), "May 1999");
+  assert.equal(check(compact.replace("Published: May", "Published: June")), undefined);
   const plain = row.replace("| --- | --- | --- |", "| Author | Standards Track | [Page] |");
   assert.equal(check(plain + "\nPublished:\nMay 1999"), "May 1999");
   assert.equal(check(plain + "\nPublished:\nJune 1999"), undefined);

@@ -250,10 +250,15 @@ function headerMonths(page: Page, title: string) {
     const header = prefix.split(/\b(?:Abstract|Contents|Introduction|References)\b/i)[0];
     // Published RFCs also render their masthead as a three-column table.
     // Only the first row is a masthead. Bind both its identifier and subject.
-    const top = /^\s*\| *(RFC \d+) *\|([^|\n]+)\| *([A-Za-z]+ [12]\d{3}) *\| *\r?\n\|[^|\n]+\|[^|\n]+\|[^|\n]+\|/.exec(header);
+    const top = /^\s*\|? *(RFC \d+) *\|([^|\n]+)\| *([A-Za-z]+ [12]\d{3}) *\|? *\r?\n\|?[^|\n]+\|[^|\n]+\|[^|\n]+/.exec(header);
     const publicationDate = /^[-*#\s]*((?:January|February|March|April|May|June|July|August|September|October|November|December) [12]\d{3})\.?\s*$/;
     if (top) {
       if (words(top[1] + " " + top[2]) !== title || !publicationDate.test(top[3])) return [];
+      // Text renderers can drop the outer pipes and flatten the
+      // bibliographic fields onto a single line below the masthead.
+      for (const match of header.matchAll(/\bPublished:\s*\|?\s*([A-Za-z]+ [12]\d{3})\b/gi)) {
+        if (match[1] !== top[3]) return [];
+      }
       dates.push(top[3]);
     }
     const lines = header.replace(/^Published:[ \t]*\r?\n(?=\w+ \d{4}\s*$)/gim, "Published: ").replace(/\[([^\]\n]+)\]\([^\n)]*\)/g, "$1").split(/\r?\n/).filter(line => line.trim());
