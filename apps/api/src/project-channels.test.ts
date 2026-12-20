@@ -1,0 +1,202 @@
+import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { mkdir, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { test } from "node:test";
+import { promisify } from "node:util";
+import { toolName, type CatalogEntry } from "@open-workspace/core/capability";
+import { PROJECT_CAPABILITIES as caps, type GoalReportArtifact, type ProjectRecord } from "@open-workspace/core/projects";
+import { accountsServer } from "./testing.ts";
+
+// Keep the old client IDs here so a registration from a different module also fails this test.
+const retired = [
+  "models.learning.datasets.decisionTraces.preview", "models.learning.datasets.decisionTraces.export",
+  "projects.decision.create", "projects.decision.get", "projects.decision.list", "projects.decision.update",
+  "projects.decision.withdraw", "projects.decision.reopen", "projects.option.add", "projects.option.update",
+  "projects.option.remove", "projects.material.attach", "projects.material.detach", "projects.recommend",
+  "projects.decide", "projects.action.link", "projects.proposal.list", "projects.proposal.confirm",
+  "projects.proposal.decline", "projects.rights.whoDecides", "projects.agent.decide", "projects.agent.review",
+  "projects.agent.reopen", "projects.agent.listUnreviewed", "projects.outcome.recordStep",
+  "projects.outcome.withdrawStep", "projects.outcome.list", "projects.stance.propose", "projects.stance.set",
+  "projects.stance.withdraw", "projects.stance.list", "projects.stance.measures", "projects.brief.generate",
+  "projects.brief.get", "projects.brief.list", "projects.brief.share", "projects.rationale.draft",
+  "projects.rationale.record", "projects.rationale.history", "projects.precedent.search",
+  "projects.precedent.exceptionCount", "projects.condition.add", "projects.condition.list", "projects.type.list",
+  "projects.type.get", "projects.type.upsert", "projects.type.delete", "projects.type.seedStarters",
+  "projects.review.schedule", "projects.review.triggerDue", "projects.review.get", "projects.review.list",
+  "projects.review.complete", "projects.context.completeness", "projects.measures.summary",
+  "projects.governance.hold.place", "projects.governance.hold.release", "projects.governance.hold.list",
+  "projects.governance.retention.check", "projects.time.set", "projects.time.get", "projects.time.checkDue",
+  "projects.time.linkTask", "projects.evidence.add", "projects.evidence.update", "projects.evidence.withdraw",
+  "projects.evidence.list", "projects.evidence.confirm", "projects.evidence.explain", "projects.evidence.mine",
+  "projects.anchor.resolve", "projects.policy.pinToDecision", "projects.policy.listPins",
+  "projects.policy.recordException", "projects.extraction.inbox", "copilot.projects.route",
+  "knowledge.extraction.evidence.status", "authorization.decisionRights.list",
+  "authorization.decisionRights.get", "authorization.decisionRights.upsert",
+  "authorization.decisionRights.delete", "authorization.decisionRights.exportCsv",
+  "authorization.decisionRights.importCsv", "authorization.decisionRights.delegation.list",
+  "authorization.decisionRights.delegation.grant", "authorization.decisionRights.delegation.revoke",
+  "knowledge.extraction.evidence.configure", "knowledge.extraction.evidence.run",
+];
+
+test("Projects expose the same operations to MCP and the CLI, including reports without a model", async context => {
+  const api = await accountsServer(context, { WORKSPACE_WORKER: "embedded", WORKSPACE_WORKER_INTERVAL: "50" });
+  const owner = await api.person("ada", "owner");
+  for (const suiteId of ["policies", "ai.operations"]) {
+    assert.equal((await api.capability("admin.featureSuites.set", { suiteId, enabled: true }, owner)).status, 200);
+  }
+  const reviewer = await api.person("bob", "member");
+  const assistant = await api.app("Project assistant", owner, "read write administer");
+  const server = await api.server.app.listen({ host: "127.0.0.1", port: 0 });
+  const directory = join(api.data, "test-terminal");
+  await mkdir(join(directory, "open-workspace"), { recursive: true });
+  await writeFile(join(directory, "open-workspace", "cli.json"), JSON.stringify({
+    server, clientId: assistant.client, accessToken: assistant.tokens.access_token, refreshToken: assistant.tokens.refresh_token,
+    expiresAt: Date.now() + 600_000, scope: "read write administer",
+  }), { mode: 0o600 });
+
+  async function terminal<T>(...args: string[]): Promise<T> {
+    const invoke = () => promisify(execFile)(process.execPath, [
+      "--no-warnings", "--experimental-strip-types", "apps/cli/src/main.ts", ...args, "--json",
+    ], { env: { ...process.env, XDG_CONFIG_HOME: directory, WORKSPACE_SERVER: server }, maxBuffer: 32 * 1024 * 1024 });
+    const result = await invoke().catch(async error => {
+      if (await api.confirm(JSON.parse(error.stderr), owner)) return invoke();
+      throw error;
+    });
+    return JSON.parse(result.stdout) as T;
+  }
+  async function cli<T>(id: string, input: object): Promise<T> {
+    return terminal<T>("call", id, JSON.stringify(input), "--no-wait", "--key", randomUUID());
+  }
+  async function tool<T>(id: string, input: object): Promise<T> {
+    const invoke = () => api.mcp("tools/call", { name: toolName(id), arguments: input }, assistant.headers);
+    let response = await invoke();
+    if (response.body.result?.isError && await api.confirm(response.body.result.structuredContent, owner)) response = await invoke();
+    const result = response.body.result;
+    assert.ok(response.status === 200 && result && !result.isError, `${id}: ${JSON.stringify(response.body)}`);
+    return JSON.parse(result.content[0].text) as T;
+  }
+
+  const catalog = await terminal<CatalogEntry[]>("capabilities");
+  const response = await api.call("GET", "/workspace-api/capabilities", undefined, assistant.headers);
+  assert.equal(response.status, 200);
+  const all = (response.body as CatalogEntry[]).filter(entry => entry.module === "projects" || entry.id.startsWith("authorization.project."));
+  const tools = new Map<string, { properties: object }>();
+  let cursor: string | undefined;
+  do {
+    const { body } = await api.mcp("tools/list", cursor ? { cursor } : {}, assistant.headers);
+    for (const entry of body.result.tools) tools.set(entry.name, entry.inputSchema);
+    cursor = body.result.nextCursor;
+  } while (cursor);
+  const ids = Object.values(caps);
+  for (const id of ids) assert.ok(all.some(entry => entry.id === id), id);
+  const supported = new Set<string>([...ids, ...["createDraft", "updateDraft", "approveAndLock", "inForce", "mine", "markOpened", "get", "answerForDate"].map(action => "projects.policy." + action)]);
+  assert.deepEqual(new Set(all.map(entry => entry.id)), supported);
+  for (const entry of catalog) {
+    if (entry.id.startsWith("projects.")) assert.ok(supported.has(entry.id), entry.id);
+    assert.ok(!entry.id.startsWith("authorization.decisionRights."), entry.id);
+  }
+  for (const path of ["/workspace-api/authorization/decision-rights", "/workspace-api/projects/agent/unreviewed"]) {
+    assert.equal((await api.call("GET", path, undefined, owner)).status, 404, path);
+  }
+  for (const id of retired) {
+    assert.equal(catalog.some(entry => entry.id === id), false, id);
+    assert.equal((await api.capability(id, {}, owner)).status, 404, id);
+    assert.equal(tools.has(toolName(id)), false, id);
+    const rejected = await api.mcp("tools/call", { name: toolName(id), arguments: {} }, assistant.headers);
+    assert.equal((rejected.body.error ?? rejected.body.result?.structuredContent)?.code, "not_found", id);
+    await assert.rejects(cli(id, {}), (error: { stderr: string }) => JSON.parse(error.stderr).code === "not_found", id);
+  }
+  assert.equal((await api.capability(caps.goalCreate, { title: "Old request", createPrimaryDecision: true }, owner)).status, 400);
+  const ready = all.filter(entry => entry.channels.includes("mcp") && entry.availability.state === "ready");
+  context.diagnostic(`${all.length} Projects capabilities, ${ready.length} available MCP tools, ${ids.length} core operations exercised on both channels`);
+  for (const entry of all) {
+    const schema = tools.get(toolName(entry.id));
+    const command = catalog.find(item => item.id === entry.id);
+    assert.equal(Boolean(command), entry.channels.includes("cli"), entry.id);
+    if (command) {
+      assert.deepEqual(command.input, entry.input, entry.id);
+      assert.equal(command.availability.state, entry.availability.state, entry.id);
+    }
+    if (!entry.channels.includes("mcp") || entry.availability.state !== "ready") {
+      assert.equal(schema, undefined, entry.id);
+      continue;
+    }
+    assert.ok(schema, entry.id);
+    // MCP carries the idempotency key in the input. The CLI offers --key separately.
+    const fields = Object.keys(schema.properties ?? {}).filter(key => key !== "idempotencyKey");
+    assert.deepEqual(fields.sort(), Object.keys(entry.input.properties ?? {}).sort(), entry.id);
+  }
+
+  const template = (await api.capability("approvals.template.create", {
+    slug: "launch", name: "Launch review", description: "Review the launch",
+    formSchema: { fields: [{ id: "note", label: "Purpose", type: "short_text", required: true }] },
+    chainSpec: { nodes: [{
+      id: "review", kind: "step", label: "Review", mode: "any_one", target: { kind: "users", userIds: ["bob"] },
+    }] },
+  }, owner)).body;
+  assert.equal((await api.capability("approvals.template.publish", { id: template.id }, owner)).status, 200);
+  const file = (await api.capability("office.document.create", { kind: "doc", name: "Plan", text: "Release checklist" }, owner)).body;
+  const resource = { workspace: "default", type: "drive.file", id: file.id };
+  for (const run of [tool, cli]) {
+    const called = new Set<string>();
+    async function invoke<T>(id: string, input: object = {}) {
+      const result = await run<T>(id, input);
+      called.add(id);
+      return result;
+    }
+    await invoke(caps.policyGet);
+    await invoke(caps.policySet, { mode: "everyone" });
+    await invoke(caps.identityMe);
+    const project = await invoke<ProjectRecord>(caps.goalCreate, { title: "Launch planning" });
+    const projectId = project.id;
+    const read = () => invoke<ProjectRecord>(caps.goalGet, { projectId });
+    await invoke(caps.goalList);
+    if (run === cli) {
+      const opened = await terminal<ProjectRecord>("projects", "project", "get", "--project-id", projectId);
+      assert.equal(opened.id, projectId);
+    }
+    const update = await invoke<ProjectRecord>(caps.goalUpdate, { projectId, expectedVersion: project.version, title: "Launch" });
+    assert.equal(update.title, "Launch");
+    const subject = { kind: "user", id: "bob" };
+    await invoke(caps.goalShareGrant, { projectId, subject, role: "viewer" });
+    assert.equal((await api.capability(caps.goalGet, { projectId }, reviewer)).status, 200);
+    await invoke(caps.goalShareList, { projectId });
+    await invoke(caps.goalShareRevoke, { projectId, subject });
+    assert.notEqual((await api.capability(caps.goalGet, { projectId }, reviewer)).status, 200);
+    await invoke(caps.goalParticipantsSet, { projectId, participants: [{ userId: "bob", role: "contributor" }] });
+    const binding = await invoke<{ id: string }>(caps.goalBind, { projectId, resource, bindingRole: "primary_artifact" });
+    await invoke(caps.materialRead, { projectId, bindingId: binding.id });
+    await invoke(caps.digest, { projectId });
+    await invoke(caps.goalUnbind, { projectId, resource, bindingId: binding.id });
+    await invoke(caps.goalApprovalStart, { projectId, title: "Release", templateId: template.id, formValues: { note: "Ready" } });
+    await invoke(caps.advisorRun, { projectId });
+    const watch = await invoke<{ id: string }>(caps.watchCreate, {
+      projectId, kind: "date", target: { triggerAt: "2020-01-01T00:00:00Z" }, conditionSummary: "Check release",
+    });
+    await invoke(caps.watchList, { projectId });
+    await invoke(caps.watchEvaluate, { projectId });
+    const { findings } = await invoke<{ findings: { id: string }[] }>(caps.advisorFindingsList, { projectId });
+    assert.ok(findings.length);
+    await invoke(caps.advisorFindingUpdate, { projectId, findingId: findings[0].id, status: "acknowledged" });
+    await invoke(caps.watchDismiss, { projectId, watchId: watch.id });
+    for (const purpose of ["progress", "retrospective"]) {
+      const report = await invoke<GoalReportArtifact>(caps.reportGenerate, { projectId, purpose, useModel: false, format: "doc" });
+      assert.match(report.title, purpose === "progress" ? /progress report/i : /project review/i);
+      assert.equal((await invoke<{ report: GoalReportArtifact }>(caps.reportForResource, { resource: report.resource })).report.id, report.id);
+    }
+    assert.equal((await invoke<{ reports: unknown[] }>(caps.reportList, { projectId })).reports.length, 2);
+    assert.equal((await api.capability(caps.reportGenerate, { projectId, purpose: "retrospective", format: "site" }, owner)).status, 400);
+    const transferred = await invoke<ProjectRecord>(caps.goalTransfer, { projectId, newOwnerId: "bob", expectedVersion: (await read()).version });
+    assert.equal(transferred.ownerId, "bob");
+    assert.equal((await api.capability(caps.goalTransfer, { projectId, newOwnerId: "ada", expectedVersion: transferred.version }, reviewer)).status, 200);
+    assert.equal((await invoke<ProjectRecord>(caps.goalArchive, { projectId, note: "Launched" })).state, "archived");
+    assert.equal((await invoke<ProjectRecord>(caps.goalReopen, { projectId })).state, "active");
+    // Submitted approvals retain the launch. Exercise removal on a project without retained records.
+    const spare = await invoke<ProjectRecord>(caps.goalCreate, { title: "Unused plan" });
+    const archived = await invoke<ProjectRecord>(caps.goalArchive, { projectId: spare.id });
+    await invoke(caps.goalRemove, { projectId: spare.id, expectedVersion: archived.version });
+    assert.deepEqual([...called].sort(), [...ids].sort());
+  }
+});

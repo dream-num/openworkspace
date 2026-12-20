@@ -13,7 +13,7 @@ import type { AddressInfo } from "node:net";
  * - `POST /test/fault` `{ "fault": "mux-fail" | "lose-segment" | "no-media" | "bad-digest" | "bad-joined-digest" | "foreign-address" | "slow-finalize" | "interrupt" }`
  *   makes what follows go wrong that way, until `POST /test/fault` `{}`: muxing fails with every segment valid; a
  *   track's second segment is cut off; nothing valid; a file's bytes differ from its manifest; tracks are answered at
- *   an address no deployment allows; finalizing answers `running` twice first; every track reports a segment cut
+ *   an address no deployment allows; finalizing answers `running` six times first; every track reports a segment cut
  *   short. `POST /test/forget` forgets every session, as a recorder that restarted.
  * - `GET /test/sessions` answers what it holds, with the RTP parameters and whether SRTP keys came, for assertions.
  *
@@ -28,9 +28,9 @@ const signing = (direction: string, method: string, timestamp: string, nonce: st
   ["open-workspace-recorder-rpc-v1", direction, method, timestamp, nonce, sha256(body)].join("\n");
 const sign = (text: string) => createHmac("sha256", secret).update(text).digest();
 
-type Fault = "retained-windows" | "segmented-gap" | "mux-fail" | "lose-segment" | "no-media" | "bad-digest" | "bad-joined-digest" | "foreign-address" | "slow-finalize" | "interrupt" | "status-unavailable" | "forget";
+type Fault = "composition" | "retained-windows" | "segmented-gap" | "mux-fail" | "lose-segment" | "no-media" | "bad-digest" | "bad-joined-digest" | "foreign-address" | "slow-finalize" | "interrupt" | "status-unavailable" | "forget";
 interface Track { trackId: string; prepareSpeech?: boolean; kind: "audio" | "video"; state: "allocated" | "ready" | "receiving" | "stopped" | "failed"; port: number; firstPacketMs?: number; endMs?: number; rtpParameters?: unknown; srtp: boolean; interrupted: number }
-interface Session { recordingId: string; workspace: string; mode: string; quality?: string; openedAt: number; state: "open" | "stopped" | "finalizing" | "finalized"; stoppedMs?: number; tracks: Map<string, Track>; finalizeAsked: number; missedHeartbeats?: number; objects: Map<string, Buffer> }
+interface Session { recordingId: string; workspace: string; mode: string; quality?: string; outputFormat: "mp4" | "webm"; openedAt: number; state: "open" | "stopped" | "finalizing" | "finalized"; stoppedMs?: number; tracks: Map<string, Track>; finalizeAsked: number; missedHeartbeats?: number; objects: Map<string, Buffer> }
 
 // A speech consumer needs a real encoded object; the protocol-only fixtures keep their per-track bytes.
 const sample = process.argv.includes("--opus-sample") ? readFileSync(new URL("./silent-microphone.ogg", import.meta.url)) : undefined;
@@ -55,6 +55,7 @@ function finish(session: Session) {
   };
   return {
     recordingId: session.recordingId, stoppedMs: stopped,
+    ...(fault === "composition" && { composition: { ...object("meeting." + session.outputFormat, "video", stopped), mediaType: "video/" + session.outputFormat } }),
     tracks: [...session.tracks.values()].filter((track) => track.firstPacketMs !== undefined).map((track) => {
       const start = track.firstPacketMs!, end = sample && track.kind === "audio" ? start + 120 : track.endMs ?? stopped, middle = Math.round((start + end) / 2);
       const extension = track.kind === "audio" ? "ogg" : "webm";
@@ -96,7 +97,7 @@ const methods: Record<string, (request: Record<string, unknown>) => unknown> = {
     sessions: sessions.size, tracks: [...sessions.values()].reduce((sum, session) => sum + session.tracks.size, 0), capacity: { sessions: 16, tracks: 256 } }),
   "session.open": (request) => {
     const id = String(request.recordingId);
-    if (!sessions.has(id)) sessions.set(id, { recordingId: id, workspace: String(request.workspace), mode: String(request.mode), ...(typeof request.quality === "string" ? { quality: request.quality } : {}), openedAt: Date.now(), state: "open", tracks: new Map(), finalizeAsked: 0, objects: new Map() });
+    if (!sessions.has(id)) sessions.set(id, { recordingId: id, workspace: String(request.workspace), mode: String(request.mode), outputFormat: request.outputFormat === "webm" ? "webm" : "mp4", ...(typeof request.quality === "string" ? { quality: request.quality } : {}), openedAt: Date.now(), state: "open", tracks: new Map(), finalizeAsked: 0, objects: new Map() });
     return view(sessions.get(id)!);
   },
   "track.add": (request) => {
@@ -143,7 +144,7 @@ const methods: Record<string, (request: Record<string, unknown>) => unknown> = {
   "session.finalize": (request) => {
     const session = sessionOf(request.recordingId);
     session.state = "finalizing";
-    if (fault === "slow-finalize" && session.finalizeAsked++ < 2) return { state: "running", progress: session.finalizeAsked / 3 };
+    if (fault === "slow-finalize" && session.finalizeAsked++ < 6) return { state: "running", progress: session.finalizeAsked / 7 };
     session.state = "finalized";
     return { state: "done", manifest: finish(session) };
   },

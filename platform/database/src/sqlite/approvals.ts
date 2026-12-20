@@ -59,8 +59,8 @@ export function sqliteApprovals(database: SqliteDatabase): ApprovalsRepository {
   const putTemplateVersion = sql(`INSERT INTO approvals_template_versions (
       workspace_id, id, template_id, version_number, name, description, form_schema_json, chain_spec_json,
       special_cases_json, timeout_config_json, department_overrides_json, submitter_audience_json,
-      flow_id, created_by, created_at
-    ) VALUES (${marks(15)})`);
+      flow_id, created_by, created_at, category
+    ) VALUES (${marks(16)})`);
 
   const getRequest = sql("SELECT * FROM approvals_requests WHERE workspace_id = ? AND id = ?");
   const putRequest = sql(`INSERT INTO approvals_requests (
@@ -82,7 +82,10 @@ export function sqliteApprovals(database: SqliteDatabase): ApprovalsRepository {
   const getStepByAp3 = sql("SELECT * FROM approvals_steps WHERE workspace_id = ? AND ap3_request_id = ? LIMIT 1");
   const getStepsByAp3Meta = sql("SELECT * FROM approvals_steps WHERE workspace_id = ? AND assigned_meta_json LIKE ?");
   const listActiveStepsDue = sql("SELECT * FROM approvals_steps WHERE workspace_id = ? AND status = 'active' AND due_at IS NOT NULL AND due_at <= ? ORDER BY due_at ASC, id ASC LIMIT ?");
-  const listWorkspacesWithActiveSteps = sql("SELECT DISTINCT workspace_id FROM approvals_steps WHERE status = 'active' ORDER BY workspace_id ASC");
+  const listSweepWorkspaces = sql(`
+    SELECT workspace_id FROM approvals_steps WHERE status = 'active'
+    UNION SELECT workspace_id FROM approvals_away_delegates WHERE active = 1
+    ORDER BY workspace_id`);
   const putStep = sql(`INSERT INTO approvals_steps (
       workspace_id, id, request_id, step_order, label, mode, status, target_spec_json,
       assigned_user_ids_json, assigned_meta_json, active_at, due_at, reminded_at, escalated_at,
@@ -110,11 +113,11 @@ export function sqliteApprovals(database: SqliteDatabase): ApprovalsRepository {
 
   const getAwayDelegate = sql("SELECT * FROM approvals_away_delegates WHERE workspace_id = ? AND user_id = ?");
   const listAwayDelegates = sql("SELECT * FROM approvals_away_delegates WHERE workspace_id = ? ORDER BY user_id ASC");
-  const putAwayDelegate = sql(`INSERT INTO approvals_away_delegates (workspace_id, user_id, delegate_user_id, starts_at, ends_at, reason, active, updated_at)
-    VALUES (${marks(8)})
+  const putAwayDelegate = sql(`INSERT INTO approvals_away_delegates (workspace_id, user_id, delegate_user_id, starts_at, ends_at, reason, active, updated_at, cover_json)
+    VALUES (${marks(9)})
     ON CONFLICT (workspace_id, user_id) DO UPDATE SET
       delegate_user_id = excluded.delegate_user_id, starts_at = excluded.starts_at,
-      ends_at = excluded.ends_at, reason = excluded.reason, active = excluded.active,
+      ends_at = excluded.ends_at, reason = excluded.reason, active = excluded.active, cover_json = excluded.cover_json,
       updated_at = excluded.updated_at`);
   const deleteAwayDelegate = sql("DELETE FROM approvals_away_delegates WHERE workspace_id = ? AND user_id = ?");
 
@@ -133,6 +136,26 @@ export function sqliteApprovals(database: SqliteDatabase): ApprovalsRepository {
   const deleteAgentDelegation = sql("DELETE FROM approvals_agent_delegations WHERE workspace_id = ? AND user_id = ? AND template_id = ?");
 
   return repositoryOf<ApprovalsRepository>(database, {
+    categoryUsage(workspace) {
+      return sql(`SELECT t.id, t.category, v.category AS published
+        FROM approvals_templates t LEFT JOIN approvals_template_versions v
+          ON t.workspace_id = v.workspace_id AND t.id = v.template_id AND t.active_version = v.version_number
+        WHERE t.workspace_id = ?`).all(workspace) as { id: string; category: string; published: string | null }[];
+    },
+    settings(workspace, owner) {
+      const row = sql("SELECT settings_json FROM approvals_settings WHERE workspace_id = ? AND owner_id = ?").get(workspace, owner) as { settings_json: string } | undefined;
+      return row && JSON.parse(row.settings_json);
+    },
+    saveSettings(row) {
+      return sql(`INSERT INTO approvals_settings (workspace_id, owner_id, revision, settings_json, due_at)
+        VALUES (?, ?, ?, ?, ?) ON CONFLICT (workspace_id, owner_id) DO UPDATE SET
+        revision = excluded.revision, settings_json = excluded.settings_json, due_at = excluded.due_at
+        WHERE approvals_settings.revision = excluded.revision - 1`).run(row.workspaceId, row.ownerId, row.revision, JSON.stringify(row), row.dueAt ?? null).changes > 0;
+    },
+    dueReports(at) {
+      const rows = sql("SELECT settings_json FROM approvals_settings WHERE due_at <= ?").all(at) as { settings_json: string }[];
+      return rows.map(row => JSON.parse(row.settings_json));
+    },
     listTemplates(workspaceId, filter = {}) {
       const where = ["workspace_id = ?"];
       const params: unknown[] = [workspaceId];
@@ -174,6 +197,10 @@ export function sqliteApprovals(database: SqliteDatabase): ApprovalsRepository {
       if (filter.dateTo !== undefined) { where.push("created_at <= ?"); params.push(filter.dateTo); }
       if (filter.completedFrom !== undefined) { where.push("completed_at >= ?"); params.push(filter.completedFrom); }
       if (filter.completedBefore !== undefined) { where.push("completed_at < ?"); params.push(filter.completedBefore); }
+      if (filter.after) {
+        where.push("(created_at < ? OR (created_at = ? AND id > ?))");
+        params.push(filter.after.createdAt, filter.after.createdAt, filter.after.id);
+      }
       const order = filter.completedFrom !== undefined || filter.completedBefore !== undefined ? "completed_at" : "created_at";
       params.push(filter.limit ?? 200);
       return (sql(`SELECT * FROM approvals_requests WHERE ${where.join(" AND ")} ORDER BY ${order} DESC, id ASC LIMIT ?`).all(...params) as ApprovalRequestRow[]).map(approvalRequestFromRow);
@@ -218,8 +245,8 @@ export function sqliteApprovals(database: SqliteDatabase): ApprovalsRepository {
     listActiveStepsDue(workspaceId, beforeMs, limit = 100) {
       return (listActiveStepsDue.all(workspaceId, beforeMs, limit) as ApprovalStepRow[]).map(approvalStepFromRow);
     },
-    listWorkspacesWithActiveSteps() {
-      return (listWorkspacesWithActiveSteps.all() as { workspace_id: string }[]).map((row) => row.workspace_id);
+    listSweepWorkspaces() {
+      return (listSweepWorkspaces.all() as { workspace_id: string }[]).map((row) => row.workspace_id);
     },
     putStep(step) { putStep.run(...approvalStepValues(step)); },
     deleteStepsForRequest(workspaceId, requestId) { deleteStepsForRequest.run(workspaceId, requestId); },

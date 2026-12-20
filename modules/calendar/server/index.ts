@@ -618,6 +618,7 @@ export const calendar: ServerModule = {
         let oooUntil: number | undefined;
         let oooSummary: string | undefined;
         let inFocusTime = false;
+        let focusUntil: number | undefined;
         let inMeeting = false;
 
         const calIds = cals.map((c) => c.id);
@@ -660,6 +661,7 @@ export const calendar: ServerModule = {
                 oooSummary = ev.title;
               } else if (ev.eventKind === "focusTime") {
                 inFocusTime = true;
+                focusUntil = Math.max(focusUntil ?? 0, e);
               } else if (ev.busy !== false) {
                 inMeeting = true;
               }
@@ -677,6 +679,7 @@ export const calendar: ServerModule = {
               oooUntil = oooUntil !== undefined ? Math.max(oooUntil, span.endAt) : span.endAt;
             } else if (span.busyKind === "focus_time") {
               inFocusTime = true;
+              focusUntil = Math.max(focusUntil ?? 0, span.endAt);
             } else {
               inMeeting = true;
             }
@@ -693,6 +696,7 @@ export const calendar: ServerModule = {
           ...(busyReason ? { busyReason } : {}),
           inMeeting,
           inFocusTime,
+          ...(focusUntil !== undefined ? { focusUntil } : {}),
           outOfOffice,
           ...(oooUntil !== undefined ? { oooUntil } : {}),
           ...(oooSummary ? { oooSummary } : {}),

@@ -13,7 +13,8 @@
     "@open-workspace/client-core": "workspace:*",
     "@open-workspace/core": "workspace:*",
     "@open-workspace/drive-contracts": "workspace:*",
-    "@open-workspace/intl": "workspace:*"
+    "@open-workspace/intl": "workspace:*",
+    "fflate": "0.8.3"
   },
   "openWorkspace": {
     "client": [

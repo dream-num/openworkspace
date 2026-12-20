@@ -223,6 +223,12 @@ for (const engine of ["sqlite", "postgres"] as const) {
     }, at.ada);
     assert.equal(tooDeepRaw.status, 400);
     assert.match(String(tooDeepRaw.body.message), /maximum nesting depth of 32/i);
+    const nestedData = await at.capability("automation.flow.import", {
+      content: JSON.stringify({ document: definition.document, do: [{ record: { set: { do: [{ nested: deepObj }] } } }] }),
+      format: "json",
+    }, at.ada);
+    assert.equal(nestedData.status, 400);
+    assert.match(String(nestedData.body.message), /maximum nesting depth of 32/i);
 
     const badExpr = await at.capability("automation.flow.import", {
       content: JSON.stringify({
@@ -262,15 +268,31 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(turnOnBlocked.status, 412);
     assert.match(String(turnOnBlocked.body.message), /3 branches; your organization allows 2/);
 
-    // Nesting 9 levels deep exceeds max depth (8).
+    // An exported flow at the nesting limit must survive import, even with both task lists per branch.
     await at.setOrgSetting("automation.branchesPerFlow", 20);
-    let nested: Record<string, unknown>[] = [];
-    for (let level = 9; level >= 1; level--) nested = [branchNode(`nest${level}`, nested)];
+    let nested: Record<string, unknown>[] = [{ record: { set: { reviewed: true } } }];
+    for (let level = 8; level >= 1; level--) nested = [branchNode(`nest${level}`, nested)];
+    const limitFlow = await at.ok<FlowView>("automation.flow.create", {
+      definition: { document: { dsl: flowDslVersion, namespace: "default", name: "limit", version: "1.0.0", title: "Limit" }, do: nested },
+    });
+    for (const format of ["json", "yaml"]) {
+      const exported = await at.ok<FlowExportView>("automation.flow.export", { id: limitFlow.id, format });
+      const imported = await at.tool<FlowImportResult>("automation_flow_import", { content: exported.content, format });
+      assert.equal(imported.isError, false, imported.text);
+      assert.deepEqual(imported.value.flow.definition.do, nested);
+      assert.equal(imported.value.flow.enabled, false);
+    }
+
+    // An extra level is rejected by the workflow verifier, as is an import of that same definition.
+    nested = [branchNode("outer", nested)];
     const deepFlow = await at.ok<FlowView>("automation.flow.create", {
       definition: { document: { dsl: flowDslVersion, namespace: "default", name: "deep", version: "1.0.0", title: "Deep" }, do: nested as FlowDocument["do"] },
     });
     const deepCheck = await at.ok<{ findings: { severity: string; code: string; message: string }[] }>("automation.flow.verify", { id: deepFlow.id, revision: deepFlow.draftRevision });
     assert.ok(deepCheck.findings.some((f) => f.severity === "error" && f.code === "nesting_too_deep"));
+    const rejectedDepth = await at.capability("automation.flow.import", { content: JSON.stringify(deepFlow.definition), format: "json" }, at.ada);
+    assert.equal(rejectedDepth.status, 400);
+    assert.match(String(rejectedDepth.body.message), /the limit is 8/);
   });
 
   test(`${engine}: FLW-BP-002 Scheduled assistant actions via injectable clock, DST, agent policy, 10-action limit, HTTP and MCP`, async (t) => {

@@ -76,14 +76,10 @@ for (const engine of ["sqlite", "postgres"] as const) test(engine + ": governed 
   const connection = await ok<{ id: string; version: number }>("automation.admin.connection.create", {
     name: "CRM", address: "http://127.0.0.1:9123", proof: { kind: "signed" },
     operations: [{ name: "opportunity.get", method: "GET", path: "/opportunities" }],
-    users: { everyone: false, people: ["ada", "bob"], groups: [] }, data: { kinds: ["input", "outside"] }, approval: { firstUse: false },
+    users: { everyone: false, people: ["ada"], groups: [] }, data: { kinds: ["input", "outside"] }, approval: { firstUse: false },
   });
   const outside = { ...mapping.outside, connectionId: connection.id };
-  const decision = await ok<{ id: string; options: { id: string }[] }>("projects.decision.create", {
-    question: "Approve the revised contract?", deciderIds: ["ada"], options: [{ title: "Approve", summary: "Terms checked" }],
-  });
-  await ok("projects.decide", { decisionId: decision.id, optionId: decision.options[0].id, optionVersion: 1, rationale: "Terms confirmed" });
-  const reference = { ...outside, decisionId: decision.id, systemName: "CRM", recordId: "A123", displayLabel: "Evergreen", lastSeenStatus: "Blocked" };
+  const reference = { ...outside, systemName: "CRM", recordId: "A123", displayLabel: "Evergreen", lastSeenStatus: "Blocked" };
   const saved = await ok<{ id: string }>("automation.externalRef.upsert", reference);
   await ok("knowledge.ontology.change", draft(2, [{ ...mapping, outside }]));
   const search = () => ok<EntitySearchResult>("knowledge.entity.search", { query: "Evergreen", type: "org.Deal" });
@@ -95,13 +91,8 @@ for (const engine of ["sqlite", "postgres"] as const) test(engine + ": governed 
   await t.waitFor(async () => {
     const connected = await context({ entity: found[0].id });
     assert.equal(connected.risks[0]?.reason, "watchState");
-    assert.ok(connected.relations.some(edge => edge.type === "about" && edge.to === found[0].id));
-    assert.ok(connected.entities.some(entity => entity.resource?.id === decision.id));
+    assert.equal(connected.entities.some(entity => entity.resource?.type === "projects.decision"), false);
   }, { timeout: 15_000 });
-  const linked = await context({ entity: found[0].id });
-  const reverse = await context({ entity: linked.entities.find(item => item.resource?.id === decision.id)!.id });
-  assert.equal(reverse.risks[0]?.entity, found[0].id);
-  assert.ok(reverse.relations.some(edge => edge.id === linked.relations[0].id));
   const pipeline = await context({ query: "Pipeline" });
   assert.deepEqual(pipeline.types, ["org.Deal"]);
   assert.ok(pipeline.events.includes("automation.externalRef.observed"));

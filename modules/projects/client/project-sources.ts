@@ -1,12 +1,22 @@
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { displayTimeZone } from "@open-workspace/client-core/localization";
 import { PROJECT_RESOURCE_TYPE, type ProjectRecord, type ProjectTaskSchedule, type GoalBinding, type GoalBindingRole } from "@open-workspace/core/projects";
+import { APPROVAL_REQUEST_RESOURCE } from "@open-workspace/core/approvals";
 import { conversationRoute } from "@open-workspace/core/navigation";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import type { TaskState } from "@open-workspace/core/task";
 import type { EventTime } from "@open-workspace/intl/recurrence";
 import { addDays, createTimeService, epochMilliseconds, icalendarDstPolicy } from "@open-workspace/intl/time";
 import { projectApi } from "./project-api";
+
+// Only describe retention that is apparent from readable records. The server checks all holds.
+export function projectRetention(goal: ProjectRecord) {
+  if (!goal.bindings.some(binding => binding.retained || binding.communication)) return;
+  if (goal.reportsCount || goal.bindings.some(binding => binding.resource.type === APPROVAL_REQUEST_RESOURCE)) {
+    return { held: true, message: "projects.head.protected" } as const;
+  }
+  return { held: false, message: "projects.head.retention" } as const;
+}
 
 export const sources = {
   meeting: [["meet", "meeting"].join("."), "meeting"],
@@ -51,7 +61,11 @@ export type ProjectItem = EventLinks & {
   end?: number;
   allDay?: boolean;
   due?: number;
-  lastRun?: { at: number; state: TaskState | "suppressed" };
+  owner?: { id: string; name?: string };
+  project?: ProjectRecord;
+  draftRevision?: number;
+  activeRevision?: number;
+  lastRun?: { id: string; at: number; state: TaskState | "suppressed" };
 };
 
 export function sourceBinding(workspace: string, kind: Source, id: string): Binding {
@@ -84,7 +98,10 @@ export interface Task {
   overdue: boolean; notes?: string; updatedAt?: string;
   due?: { date: string; at?: string; timeZone?: string }; planned?: { startAt: string; endAt: string; timeZone?: string };
 }
-interface Flow { id: string; name: string; enabled: boolean; lastRun?: ProjectItem["lastRun"] }
+interface Flow {
+  id: string; name: string; enabled: boolean; owner?: ProjectItem["owner"];
+  draftRevision?: number; activeRevision?: number; lastRun?: ProjectItem["lastRun"];
+}
 interface Meeting { id: string; title?: string; code: string; start?: number; end?: number }
 interface Conversation {
   id: string; kind: string; name: string; may: { post: { allowed: boolean } };
@@ -117,11 +134,16 @@ const conversation = (row: Conversation): ProjectItem => ({
 });
 const flow = (row: Flow): ProjectItem => ({
   kind: "flow", id: row.id, title: row.name, href: "#/flows/f/" + encode(row.id),
-  status: row.enabled ? "enabled" : "disabled", lastRun: row.lastRun,
+  status: row.enabled ? "enabled" : "disabled", lastRun: row.lastRun, owner: row.owner,
+  draftRevision: row.draftRevision, activeRevision: row.activeRevision,
 });
-const project = (kind: "dependency" | "reference", row: ProjectRecord): ProjectItem => ({
-  kind, id: row.id, title: row.title, href: "#/projects/p/" + encode(row.id), status: row.state,
-});
+function project(kind: "dependency" | "reference", row: ProjectRecord): ProjectItem {
+  const owner = row.participants.find(person => person.userId === row.ownerId);
+  return {
+    kind, id: row.id, title: row.title, href: "#/projects/p/" + encode(row.id), status: row.state,
+    owner: { id: row.ownerId, name: owner?.name ?? owner?.email }, project: row,
+  };
+}
 export const task = (row: Task): ProjectItem => {
   const due = row.due?.at ?? (row.due && time.dayBounds(row.due.date, displayTimeZone()).start);
   const start = row.planned?.startAt ?? due;

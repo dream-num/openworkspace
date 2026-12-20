@@ -2,14 +2,15 @@ import { useEffect, useId, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { useT } from "@open-workspace/client-core/i18n";
 import { isProjectCommunication } from "@open-workspace/client-core/project-communication";
-import { useProjectIdentity } from "@open-workspace/client-core/project-identity";
 import { errorText, Modal } from "@open-workspace/client-core/shell";
+import { UserText } from "@open-workspace/client-core/text";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { X } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { anchorQuoteOf, type PinnedAnchor } from "@open-workspace/core/anchors";
-import type { ProjectRecord } from "@open-workspace/core/projects";
+import type { ActiveGoalSummary } from "@open-workspace/core/projects";
 import { projectApi } from "./project-api";
+import { communicationProjects } from "./project-context";
 import "./project-sections.css";
 
 let dismiss: (() => void) | undefined;
@@ -32,26 +33,24 @@ export function openAddCommunication(target: PinnedAnchor) {
 function AddCommunication({ target, close }: { target: PinnedAnchor; close(): void }) {
   const t = useT();
   const heading = useId();
-  const identity = useProjectIdentity();
-  const [projects, setProjects] = useState<ProjectRecord[]>();
+  const [projects, setProjects] = useState<ActiveGoalSummary[]>();
   const [selected, select] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [saved, setSaved] = useState<ProjectRecord>();
+  const [saved, setSaved] = useState<ActiveGoalSummary>();
   const { resource, anchor, revision } = target;
   const quote = anchorQuoteOf(anchor)?.exact;
   const project = projects?.find(row => row.id === selected);
 
   useEffect(() => {
     let current = true;
-    void projectApi.listGoals({ state: "active", limit: 200 }).then(({ goals }) => {
+    void communicationProjects(target).then(({ projects, selected }) => {
       if (!current) return;
-      const editable = goals.filter(goal => goal.workspaceId === resource.workspace && goal.canEdit);
-      setProjects(editable);
-      select(editable.find(item => item.id === identity.focusedProjectId)?.id ?? editable[0]?.id ?? "");
+      setProjects(projects);
+      select(selected ?? "");
     }).catch(failure => { if (current) setError(errorText(failure)); });
     return () => { current = false; };
-  }, [resource.workspace, identity.focusedProjectId]);
+  }, [target]);
 
   async function add() {
     if (!project || !quote || busy) return;
@@ -91,11 +90,15 @@ function AddCommunication({ target, close }: { target: PinnedAnchor; close(): vo
         : !projects.length ? <><p>{t("projects.communication.none")}</p>
           <a href="#/projects" onClick={close}>{t("projects.communication.browse")}</a></>
         : <>
-          <label>{t("projects.communication.choose")}
+          {project ? <div className="psect-tools">
+            <strong><UserText>{project.title}</UserText></strong>
+            {projects.length > 1 && <button type="button" disabled={busy} onClick={() => select("")}>{t("projects.context.change")}</button>}
+          </div> : <label>{t("projects.communication.choose")}
             <SelectControl disabled={busy} value={selected} onChange={event => select(event.target.value)}>
+              <option value="" disabled>{t("projects.context.choose")}</option>
               {projects.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
             </SelectControl>
-          </label>
+          </label>}
           <div className="psect-tools">
             <button type="button" disabled={busy} onClick={close}>{t("workspace.cancel")}</button>
             <button type="button" disabled={busy || !project} className="psect-primary" onClick={() => void add()}>

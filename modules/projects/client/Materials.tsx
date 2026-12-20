@@ -15,6 +15,7 @@ import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import type { ProjectRecord, GoalBinding } from "@open-workspace/core/projects";
 import { FILE_RESOURCE } from "@open-workspace/core/surface";
 import { graphLink } from "./project-relations";
+import { projectRetention } from "./project-sources";
 import { projectApi } from "./project-api";
 import { canCompareUpload, materialSource, nativePin, type MaterialSource } from "./material-source";
 
@@ -41,6 +42,7 @@ export function Materials({ goal, files, canEdit, reload }: MaterialProps) {
   const kinds = fileKinds().filter(kind => kind.editor || kind.View).map(kind => kind.id);
   const active = canEdit && goal.state === "active";
   const materials = goal.bindings.filter(isFile);
+  const protectedFiles = projectRetention(goal)?.held && materials.some(item => item.retained);
 
   useEffect(() => {
     const listed = new Map(files.map(entry => [entry.id, entry]));
@@ -91,9 +93,10 @@ export function Materials({ goal, files, canEdit, reload }: MaterialProps) {
       </button>}
     </div>
     {error && <p className="error" role="alert">{error}</p>}
+    {protectedFiles && <p className="dg-item-meta">{t("projects.head.protected")}</p>}
     {materials.length > 0 ? <ul className="prj-list po-files">
       {materials.map(item => <Material key={item.id} item={item} source={sources.get(item.resource.id)}
-        busy={busy} remove={active ? () => void remove(item) : undefined}/>)}
+        busy={busy} remove={active && !(protectedFiles && item.retained) ? () => void remove(item) : undefined}/>)}
     </ul> : <p className="prj-empty">{t("projects.noFiles")}</p>}
     {active && picker && <FilePicker kinds={kinds} acceptsFile={entry => !entry.source} title={t("projects.choose")} action={t("projects.next")}
       onClose={() => setPicker(false)} onPick={result => {

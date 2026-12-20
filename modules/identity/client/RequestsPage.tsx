@@ -1,6 +1,7 @@
 import { displayDate } from "@open-workspace/client-core/model";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { apps, type AppPageProps, type RequestIdentityProps } from "@open-workspace/client-core/apps";
+import { Suspense, useCallback, useEffect, useState, type ReactNode } from "react";
+import { ConfirmAction } from "@open-workspace/client-core/shell";
+import { appById, apps, type AppPageProps, type RequestIdentityProps } from "@open-workspace/client-core/apps";
 import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { PageSurface } from "@open-workspace/client-core/frames/PageSurface";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
@@ -37,6 +38,7 @@ function deciderText(decider: RequestDecider, t: Translate) {
 function titleOf(request: WorkspaceRequest, t: Translate) {
   const who = request.app?.name ?? request.asker.name;
   const action = calendarAction(request);
+  if (request.capability === "drive.approval.decide") return t("identity.request.file.title", { who });
   if (action) return t("identity.request.calendar.title", { who, action });
   if (request.kind === "confirmation" && request.capability === "mail.message.send") return t("identity.request.mail.title", { who });
   if (request.kind === "access") return t("identity.request.title.access", { who: request.asker.name, access: accessOf(request.action), named: request.resource?.name ? "yes" : "no", name: request.resource?.name ?? "" });
@@ -46,6 +48,7 @@ function titleOf(request: WorkspaceRequest, t: Translate) {
 /** What the approving button does, in its own text (AGP-030): the access given and to whom, or the one act allowed. */
 function approveText(request: WorkspaceRequest, t: Translate) {
   if (request.kind === "access") return t("identity.request.approve.access", { who: request.asker.name, access: accessOf(request.action) });
+  if (request.capability === "drive.approval.decide") return t("identity.request.file.approve");
   if (request.kind === "plan") return t("identity.request.approve.plan", { count: request.plan?.acts.length ?? 0 });
   const action = calendarAction(request);
   if (action) return t("identity.request.calendar.approve", { action });
@@ -170,6 +173,9 @@ function Decision({ id, request, identity, error, setRequest, setError }: {
   setRequest(request?: WorkspaceRequest): void; setError(error?: string): void;
 }) {
   const t = useT();
+  const [confirm, setConfirm] = useState<"approve" | "decline">();
+  const [decided, setDecided] = useState(false);
+  const NextApproval = appById("approvals")?.approvalNext;
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -180,6 +186,7 @@ function Decision({ id, request, identity, error, setRequest, setError }: {
     try {
       setRequest(action === "cancel" ? await callCapability<WorkspaceRequest>(ops.cancel.id, { id })
         : await callCapability<WorkspaceRequest>(ops.decide.id, { id, decision: action, ...(action === "decline" && reason.trim() ? { reason: reason.trim() } : {}) }));
+      if (action !== "cancel") setDecided(true);
     } catch (cause) {
       // A refusal says why in words a person can act on: a shared drive that takes nobody from outside it, say.
       if (cause instanceof CapabilityRefusal && cause.code === "not_found") {
@@ -193,7 +200,13 @@ function Decision({ id, request, identity, error, setRequest, setError }: {
   const mail = reviewingMail ? request.input : undefined;
   const calendar = request && calendarAction(request);
   const missingReply = !!request && (personalReplyPreview(request) === null || meetingHighlightsPreview(request) === null);
-  return <main className="rq-page"><div className="rq-column">
+  const fileReview = request?.capability === "drive.approval.decide";
+  const review = fileReview || request?.capability === "approvals.request.decide";
+  function choose(action: "approve" | "decline") {
+    if (review) setConfirm(action);
+    else void act(action);
+  }
+  return <main className="rq-page"><div className={fileReview ? "rq-column rq-review" : "rq-column"}>
     <a className="rq-back" href="#/requests"><ArrowLeft size={18}/>{t("identity.request.all")}</a>
     <h1>{request ? <UserText>{titleOf(request, t)}</UserText> : t("identity.request.heading")}</h1>
     {request && <>
@@ -204,16 +217,27 @@ function Decision({ id, request, identity, error, setRequest, setError }: {
         <RequestQuorum request={request}/>
         <RequestDetails request={request}/>
       </div>
+      {review && decided && NextApproval && <Suspense fallback={null}><NextApproval excludeId={id}/></Suspense>}
+      {confirm && request.mayDecide && <ConfirmAction
+        title={t(confirm === "approve" ? "identity.request.file.approveTitle" : "identity.request.file.declineTitle")}
+        action={t(confirm === "approve" ? "identity.request.file.confirmApprove" : "identity.request.file.confirmDecline")}
+        onClose={() => setConfirm(undefined)} onConfirm={() => { setConfirm(undefined); void act(confirm); }}>
+        <p><UserText>{request.resource?.name ?? request.description ?? titleOf(request, t)}</UserText></p>
+        {request.shown?.targetVersion && <p>{t("identity.request.file.version")} · <UserText>{request.shown.targetVersion}</UserText></p>}
+        {confirm === "decline" && reason && <p><UserText>{reason}</UserText></p>}
+      </ConfirmAction>}
       {request.mayDecide && <section className="rq-decision" aria-label={t("identity.request.decision")}>
         <h2>{t("identity.request.decision")}</h2>
-        <p>{calendar ? t("identity.request.calendar.effect", { action: calendar }) : t(mail ? "identity.request.effect.mail" : `identity.request.effect.${request.kind}`)}</p>
+        <p>{fileReview ? t("identity.request.file.effect")
+          : calendar ? t("identity.request.calendar.effect", { action: calendar })
+          : t(mail ? "identity.request.effect.mail" : `identity.request.effect.${request.kind}`)}</p>
         <div className="rq-controls">{!missingReply && <details className="rq-reason">
           <summary><MessageSquareText size={18}/>{t("identity.request.addReason")}</summary>
           <input aria-label={t("identity.request.reason")} value={reason} disabled={busy} maxLength={1000} autoComplete="off" onChange={event => setReason(event.target.value)}/>
         </details>}
           <div className="rq-actions">
-            <button type="button" className="rq-secondary" disabled={busy} onClick={() => void act("decline")}>{t("identity.request.decline")}</button>
-            <button type="button" className="rq-primary" disabled={busy || missingReply || !!reviewingMail && !mail} onClick={() => void act("approve")}><Check size={18}/><UserText>{approveText(request, t)}</UserText></button>
+            <button type="button" className="rq-secondary" disabled={busy} onClick={() => choose("decline")}>{t("identity.request.decline")}</button>
+            <button type="button" className="rq-primary" disabled={busy || missingReply || !!reviewingMail && !mail} onClick={() => choose("approve")}><Check size={18}/><UserText>{approveText(request, t)}</UserText></button>
           </div>
         </div>
       </section>}

@@ -19,7 +19,7 @@ import {
 import { UniverPdfEditorPlugin } from "@univerjs-pro/pdfs-editor";
 import { UniverPdfsPrintPlugin } from "@univerjs-pro/pdfs-print";
 import {
-  fitPdfManagedImageIntoPage, getPdfPageVisibleModelBox, IPdfEditorRuntimeService, PdfInsertDividerCommand,
+  createPdfCanvasViewport, fitPdfManagedImageIntoPage, getPdfPageVisibleModelBox, IPdfEditorRuntimeService, PdfInsertDividerCommand,
   PdfInsertListCommand, PdfInsertPageCommand, PdfInsertParagraphCommand, PdfInsertService, PdfInsertTableCommand,
   PdfInsertTextBoxCommand, UniverPdfsUIPlugin,
 } from "@univerjs-pro/pdfs-ui";
@@ -329,7 +329,7 @@ export const mount: MountEditor<PdfSession> = async (container, file, data, opti
   // A document collaborated on through the workspace server (W8) is loaded from it instead of made here.
   const together = options.collaboration ? await import("./collaboration") : undefined;
   const joined = together && await together.collaborationPlugins("pdf", container, false, file.protected, file.id, options.view, options.presentation, file.capabilities);
-  const mobile = await phoneFor(options.formFactor, () => import("./phone.pdf"));
+  const mobile = options.review ? undefined : await phoneFor(options.formFactor, () => import("./phone.pdf"));
   const { univer, newAPI } = await createProUniver(locale, localePacks[packLanguage(locale)](), mobile, Boolean(together), together ? file.id : undefined);
   let stopTheme: (() => void) | undefined;
   try {
@@ -339,7 +339,7 @@ export const mount: MountEditor<PdfSession> = async (container, file, data, opti
     univer.registerPlugin(UniverDocsUIPlugin, { footer: false });
     univer.registerPlugin(UniverPdfsPlugin);
     univer.registerPlugin(UniverPdfEditorPlugin);
-    univer.registerPlugin(UniverPdfsUIPlugin, { editor: { enabled: can(file, "canEdit") } });
+    univer.registerPlugin(UniverPdfsUIPlugin, { editor: { enabled: !options.readOnly && can(file, "canEdit") } });
     if (can(file, "canPrint")) univer.registerPlugin(UniverPdfsPrintPlugin);
     univer.registerPlugin(UniverPdfsExchangeClientPlugin);
     if (joined) together!.register(univer, joined.plugins);
@@ -364,7 +364,7 @@ export const mount: MountEditor<PdfSession> = async (container, file, data, opti
     const docSelectionService = injector.has(DocSelectionManagerService) ? injector.get(DocSelectionManagerService) : undefined;
     const undoRedoService = injector.get(IUndoRedoService);
     const instanceService = injector.get(IUniverInstanceService);
-    const editable = can(file, "canEdit");
+    const editable = !options.readOnly && can(file, "canEdit");
     const collaboration = together ? together.collaborationState(univer, api, file.id, undefined) : undefined;
 
     const getModel = () => instanceService.getUnit<PdfDocumentModel>(file.id, UniverInstanceType.UNIVER_PDF) ?? undefined;
@@ -511,6 +511,18 @@ export const mount: MountEditor<PdfSession> = async (container, file, data, opti
         },
       },
       preview: () => `${pdf.getPages().length}`,
+      // Native automatic fit stops at 100%. Size the widest rotated page to the pane, including its two 12px gutters.
+      fitPreview: options.review ? () => {
+        const scroll = container.querySelector<HTMLElement>("[data-pdf-scroll-container]");
+        if (!scroll?.clientWidth || !scroll.scrollHeight) return false;
+        const pages = getModel()?.getDocument().pages ?? [];
+        const width = pages.reduce((max, page) => Math.max(max, createPdfCanvasViewport(page, { zoom: 1 }).widthCssPx), 0);
+        if (runtime && width > 0) {
+          const zoom = Math.max(1, scroll.clientWidth - 24) / width;
+          runtime.updateViewport(file.id, { zoom, zoomMode: "manual" });
+        }
+        return true;
+      } : undefined,
       zoom: (ratio) => api.executeCommand("pdf.operation.set-zoom-ratio", { zoomRatio: ratio }),
       addImage: async (source, fromDrivePart = false) => {
         const page = activePage();

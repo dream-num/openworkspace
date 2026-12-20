@@ -88,15 +88,9 @@ export async function seedEnterprise(url: string, seats: number, active: number,
         SELECT key,'default',key,'review','ask','decision','pending',i::bigint*1000+j,4102444800000,
           json_build_object('approvers',json_build_array(json_build_object('id',person)),'message','Review',
             'actor','{"kind":"person","id":"u1","name":"Employee u1"}'::json) FROM ${rows}`);
-      await expand("workingDecisions", 1, rows => `INSERT INTO decisions (
-          id, workspace_id, question, state, source_path, source_json, owner_id, decider_ids_json,
-          consulted_ids_json, informed_ids_json, rationale_drafted_by_ai, conditions_json, scope, reversibility,
-          time_fields_json, context_completeness_json, reopened_count, recommendation_json, policies_applied_json,
-          exceptions_json, assumptions_json, depends_on_ids_json, outcome_steps_json, created_by, created_at, updated_at)
-        SELECT key, 'default', key, 'open', 'manual', '{"path":"manual"}', person, '[]', '[]', '[]', 0, '[]',
-          'this_case_only', 'reversible', '{}', '{"score":1,"workspaceItemsCount":0,"outsideReferencesCount":0,
-          "bySourcePath":{},"knownGaps":[],"partialOutsideWorkspace":false}', 0, '[]', '[]', '[]', '[]', '[]', '[]', person, j, j
-        FROM ${rows}`);
+      await expand("projects", 1, rows => `INSERT INTO decision_goals
+          (id, workspace_id, title, owner_id, created_by, created_at, updated_at)
+        SELECT key, 'default', key, person, person, j, j FROM ${rows}`);
       await connection.query("ANALYZE");
     } finally {
       connection.release();

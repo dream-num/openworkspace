@@ -45,6 +45,7 @@ import {
   type AttentionMetricsResponse,
   type AttentionMetricsValues,
   type AttentionNextCardResponse,
+  type AttentionResumeWindow,
   type AttentionP0CapAlertView,
   type AttentionPreferencesView,
   type AttentionSecondLevelLink,
@@ -56,7 +57,7 @@ import { pendingChangeComputedFactsSchema, pendingChangeProvenanceSchema, type P
 import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import type { EmergencyStopPort } from "@open-workspace/server-core/aiops";
 import type { AwayDelegatePort, CalendarAvailabilitySnapshot, CalendarOooPort } from "@open-workspace/server-core/approvals";
-import type { AttentionGuardrailSummary } from "@open-workspace/server-core/notifications";
+import type { AttentionGuardrailSummary, NotificationPauses } from "@open-workspace/server-core/notifications";
 import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";
@@ -171,6 +172,7 @@ export interface AttentionEngineOptions {
   localization?: LocalizationService;
   minimumGroupSize?: () => MinimumGroupSizeService | undefined;
   calendarOoo?: () => CalendarOooPort | undefined;
+  pauses?: NotificationPauses;
   awayDelegate?: () => AwayDelegatePort | undefined;
   emergencyStop?: () => EmergencyStopPort | undefined;
   adminPrivileges?: () => AdminPrivilegeService | undefined;
@@ -185,6 +187,7 @@ export interface AttentionEngineOptions {
 }
 
 export interface AttentionEngine {
+  paused(workspace: string, userId: string, at: number): Promise<boolean>;
   registerKinds(kinds: readonly AttentionKindDeclaration[]): void;
   declaredKinds(): AttentionKindDeclaration[];
   /** Pre-resolves cross-repository inputs (P0 cap, OOO, away delegates) before opening `notifications.atomically`. */
@@ -213,9 +216,9 @@ export interface AttentionEngine {
   /** Only the to-do queue puts priority ahead of notification time. */
   list(context: ExecutionContext, input: { status?: "todo" | "done" | "all" | "dismissed" | "unread"; kind?: string; level?: AttentionLevel; limit?: number; before?: string }): Promise<{ items: AttentionItemView[]; unread: number; next?: string }>;
   get(context: ExecutionContext, id: string): Promise<{ item: AttentionItemView; history: AttentionHistoryEntry[] }>;
-  nextCard(context: ExecutionContext): Promise<AttentionNextCardResponse>;
+  nextCard(context: ExecutionContext, resume?: AttentionResumeWindow): Promise<AttentionNextCardResponse>;
   present(context: ExecutionContext, id: string): Promise<AttentionItemView>;
-  collapse(context: ExecutionContext, id: string): Promise<AttentionItemView>;
+  collapse(context: ExecutionContext, id: string, unshown?: boolean): Promise<AttentionItemView>;
   open(context: ExecutionContext, id: string): Promise<AttentionItemView>;
   act(context: ExecutionContext, input: { id: string; actionId: string; via: AttentionDecidedVia; note?: string; delegateUserId?: string }): Promise<{ item: AttentionItemView; result?: unknown }>;
   snooze(context: ExecutionContext, input: { id: string; until: number }): Promise<AttentionItemView>;
@@ -224,6 +227,7 @@ export interface AttentionEngine {
   muteKind(context: ExecutionContext, input: { kind: string; itemId?: string }): Promise<AttentionPreferencesView>;
   preferences(context: ExecutionContext): Promise<AttentionPreferencesView>;
   updatePreferences(context: ExecutionContext, patch: Partial<{
+    pausedUntil: number | null;
     allowP0OutsideHours: boolean;
     cardCollapseSeconds: number;
     desktopKinds: string[];
@@ -423,7 +427,11 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
         delegateUserName = people.find((p) => p.id === stored.delegateUserId)?.name;
       } catch (err) { log(err); }
     }
+    const minutes = await configuration.value<string[]>("chat.notificationPauseMinutes", placesOf(stored.workspaceId)).catch(() => undefined);
+    const pauseMinutes = minutes?.map(Number).filter(n => Number.isSafeInteger(n) && n > 0 && n * 60_000 + now() <= 8.64e15);
     return {
+      ...(pauseMinutes?.length ? { pauseMinutes: [...new Set(pauseMinutes)] } : {}),
+      ...await pauseOf(stored.workspaceId, stored.userId, now()),
       allowP0OutsideHours: stored.allowP0OutsideHours,
       cardCollapseSeconds: stored.cardCollapseSeconds,
       desktopKinds: parseJson<string[]>(stored.desktopKindsJson, []),
@@ -494,6 +502,20 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
     };
   }
 
+  async function pauseOf(workspace: string, user: string, at: number, calendar?: CalendarAvailabilitySnapshot) {
+    const until = await options.pauses?.pausedUntil(workspace, user);
+    const availability = calendar ?? await availabilityOf(workspace, user, at);
+    return {
+      ...(until && until > at ? { pausedUntil: until } : {}),
+      ...(availability.inFocusTime ? { focusUntil: availability.focusUntil ?? at + 30_000 } : {}),
+    };
+  }
+
+  async function paused(workspace: string, user: string, at: number) {
+    const state = await pauseOf(workspace, user, at);
+    return !!(state.pausedUntil || state.focusUntil);
+  }
+
   async function recordMetric(
     store: NotificationsRepository,
     item: StoredAttentionItem,
@@ -527,7 +549,7 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
     const notifications: StoredNotification[] = [];
     for (const item of storedItems) {
       const n = await repository.get(workspace, item.id);
-      if (n) notifications.push(n);
+      if (n && (surface !== "card" || n.expiresAt === undefined || n.expiresAt > now())) notifications.push(n);
     }
     const rendered = notifications.length ? await options.renderNotifications(workspace, notifications, userId) : new Map<string, NotificationView>();
 
@@ -673,6 +695,7 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
       return [...kindMap.values()];
     },
 
+    paused,
     async prepareForNotification(workspace, recipients, request, at) {
       const p0DailyCap = await configuration.value<number>(P0_DAILY_CAP_SETTING, placesOf(workspace)).catch(() => undefined) ?? DEFAULT_P0_DAILY_CAP;
       const rawOverrides = await configuration.value<string[]>(KIND_OVERRIDES_SETTING, placesOf(workspace)).catch(() => undefined);
@@ -680,13 +703,20 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
       const meta = request.attention;
       const kind = inferKind(request);
       const delegates = new Map<string, { delegateUserId?: string; delegatedTo?: { userId: string; onBehalfOf: string } }>();
+      const paused = new Set<string>();
       for (const user of recipients) {
+        // Some producers publish inside their own transaction. In that case Calendar is checked by
+        // the push worker after commit, just as it is for a pause started after enqueue.
+        const calendar = options.calendarOoo?.();
+        const availability = await calendar?.availability?.(workspace, user, at).catch(() => undefined);
+        const until = await options.pauses?.pausedUntil(workspace, user);
+        if ((until ?? 0) > at || availability?.inFocusTime) paused.add(user);
         let delegateUserId = await isEligibleDelegate(workspace, meta?.delegateUserId, user, request.actor).catch(() => false)
           ? meta?.delegateUserId
           : undefined;
         let delegatedTo: { userId: string; onBehalfOf: string } | undefined;
         if (!meta?.onBehalfOfUserId && kind !== "notifications.digest") {
-          const ooo = await options.calendarOoo?.()?.isOutOfOffice(workspace, user, at).catch(() => ({ outOfOffice: false }));
+          const ooo = availability ?? await calendar?.isOutOfOffice(workspace, user, at).catch(() => undefined);
           if (ooo?.outOfOffice) {
             const resolvedDelegate = await resolveDelegateFor(repository, workspace, user, at, delegateUserId, request.actor).catch(() => undefined);
             if (resolvedDelegate) {
@@ -699,7 +729,7 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
           delegates.set(user, { ...(delegateUserId ? { delegateUserId } : {}), ...(delegatedTo ? { delegatedTo } : {}) });
         }
       }
-      return { p0DailyCap, delegates, kindOverrides };
+      return { p0DailyCap, delegates, kindOverrides, paused };
     },
 
     async createForNotification(store, context, notification, request, departmentId, prepared) {
@@ -963,7 +993,7 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
       };
     },
 
-    async nextCard(context) {
+    async nextCard(context, resume) {
       const userId = personOf(context);
       const at = now();
       const prefs = await loadPrefs(repository, context.workspace, userId);
@@ -973,40 +1003,57 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
       const p0Today = await repository.countP0ForDay(context.workspace, userId, start, end);
       const p0CapBreached = p0Today.count > p0DailyCap;
 
+      const avail = await availabilityOf(context.workspace, userId, at);
+      const quiet = await pauseOf(context.workspace, userId, at, avail);
+      const paused = !!(quiet.pausedUntil || quiet.focusUntil);
+      const busyReason = quiet.pausedUntil ? "do_not_disturb" as const : "focus_time" as const;
+
       // The organization turned cards off: nothing is shown as one, and everything stays in the bell (MN1).
       if (await configuration.value<boolean>(ATTENTION_CARDS_SETTING, placesOf(context.workspace)) === false) {
-        return { cardsOff: true, busy: false, waitingCount: 0, p0DailyUsed: p0Today.count, p0DailyCap, p0CapBreached, cardCollapseSeconds: prefs.cardCollapseSeconds };
+        return { ...quiet, cardsOff: true, busy: paused, ...(paused ? { busyReason } : {}), waitingCount: 0, p0DailyUsed: p0Today.count, p0DailyCap, p0CapBreached, cardCollapseSeconds: prefs.cardCollapseSeconds };
       }
 
-      const avail = await availabilityOf(context.workspace, userId, at);
       const openItems = await repository.listAttentionItems(context.workspace, userId, {
         states: ["new", "presented", "seen", "snoozed"],
       });
 
       // Filter eligible items (unsnoozed or snooze expired, not collapsed already, not muted, not P3, not popupSuppressed).
-      const activePresented = openItems.filter((item) => item.state === "presented" && !item.popupSuppressed);
-      const waiting = openItems.filter((item) => {
+      const eligible = openItems.filter((item) => {
         if (item.popupSuppressed) return false;
         if (item.level === "P3") return false;
         if (muted.has(item.kind) && item.level !== "P0") return false;
         if (item.state === "snoozed" && (item.snoozeUntil ?? Infinity) > at) return false;
         if (item.state === "new" && item.collapsedAt !== undefined && item.level !== "P0") return false;
-        return item.state === "new" || (item.state === "snoozed" && (item.snoozeUntil ?? 0) <= at);
+        return item.state === "new" || item.state === "presented" || item.state === "snoozed";
       });
 
+      // Explicit quiet time covers already presented cards too. Never turn a hold into a dismissal.
+      if (paused) return {
+        ...quiet, busy: true, busyReason, waitingCount: eligible.length,
+        p0DailyUsed: p0Today.count, p0DailyCap, p0CapBreached, cardCollapseSeconds: prefs.cardCollapseSeconds,
+      };
+      // Pace the old backlog before ranking, so an old P1 cannot hide a new P2 or a due snooze.
+      // A snooze already woken by the worker is new again, with a fresh update time.
+      const waiting = resume && at < resume.nextAt ? eligible.filter(item =>
+        item.id === resume.lastId || item.level === "P0" || item.state === "snoozed"
+        || item.createdAt > resume.resumedAt || (item.state === "new" && item.updatedAt > resume.resumedAt)
+        || (item.deadlineAt ?? Infinity) <= resume.nextAt
+      ) : eligible;
+      const deferred = eligible.length - waiting.length;
       const waitingP0 = waiting.filter((item) => item.level === "P0");
       const canShowP0Now = avail.withinWorkingHours || prefs.allowP0OutsideHours;
 
-      // 1. P0 takes immediate priority (even during meetings/focus, respecting allowP0OutsideHours outside hours).
+      // 1. P0 may interrupt ordinary meetings, respecting the separate outside-hours permission.
       if (waitingP0.length > 0 && canShowP0Now) {
         const hydrated = await hydrateItems(context.workspace, userId, waitingP0, "card");
         if (hydrated.length > 0) {
           hydrated.sort(compareCardQueueOrder);
           return {
             item: hydrated[0],
+            evaluatedAt: at,
             busy: !avail.free,
             ...(avail.busyReason ? { busyReason: avail.busyReason } : {}),
-            waitingCount: waiting.length + activePresented.length,
+            waitingCount: eligible.length,
             p0DailyUsed: p0Today.count,
             p0DailyCap,
             p0CapBreached,
@@ -1015,16 +1062,19 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
         }
       }
 
-      // 2. Strictly ONE card at a time: if a card is currently presented, keep showing that single card (never stack!).
-      if (activePresented.length > 0) {
+      // Keep a card stable while it is being read. After an interruption, re-rank older cards with the backlog.
+      const activePresented = waiting.filter(item => item.state === "presented" && item.level !== "P0"
+        && (item.presentedAt ?? item.updatedAt) + prefs.cardCollapseSeconds * 1000 > at);
+      if (avail.free && activePresented.length) {
         const hydrated = await hydrateItems(context.workspace, userId, activePresented, "card");
         if (hydrated.length > 0) {
           hydrated.sort(compareCardQueueOrder);
           return {
             item: hydrated[0],
+            evaluatedAt: at,
             busy: !avail.free,
             busyReason: avail.busyReason ?? "active_card",
-            waitingCount: waiting.length + activePresented.length,
+            waitingCount: eligible.length,
             p0DailyUsed: p0Today.count,
             p0DailyCap,
             p0CapBreached,
@@ -1038,7 +1088,7 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
         return {
           busy: true,
           busyReason: avail.busyReason,
-          waitingCount: waiting.length,
+          waitingCount: eligible.length,
           p0DailyUsed: p0Today.count,
           p0DailyCap,
           p0CapBreached,
@@ -1051,7 +1101,7 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
       if (!waitingP1P2.length) {
         return {
           busy: false,
-          waitingCount: 0,
+          waitingCount: deferred,
           p0DailyUsed: p0Today.count,
           p0DailyCap,
           p0CapBreached,
@@ -1062,7 +1112,7 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
       if (!hydrated.length) {
         return {
           busy: false,
-          waitingCount: 0,
+          waitingCount: deferred,
           p0DailyUsed: p0Today.count,
           p0DailyCap,
           p0CapBreached,
@@ -1072,8 +1122,9 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
       hydrated.sort(compareCardQueueOrder);
       return {
         item: hydrated[0],
+        evaluatedAt: at,
         busy: false,
-        waitingCount: waitingP1P2.length,
+        waitingCount: hydrated.length + deferred,
         p0DailyUsed: p0Today.count,
         p0DailyCap,
         p0CapBreached,
@@ -1089,6 +1140,7 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
         const item = await store.getAttentionItem(context.workspace, id);
         if (!item || item.userId !== userId) throw new WorkspaceError("not_found", "No such attention item of yours.");
         if (item.state === "decided" || item.state === "dismissed" || item.state === "expired") return item;
+        if (item.collapsedAt !== undefined || (item.state === "snoozed" && (item.snoozeUntil ?? Infinity) > at)) return item;
         const next: StoredAttentionItem = {
           ...item,
           state: item.state === "seen" ? "seen" : "presented",
@@ -1106,7 +1158,7 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
       return (await hydrateItems(context.workspace, userId, [updated]))[0];
     },
 
-    async collapse(context, id) {
+    async collapse(context, id, unshown = false) {
       const userId = personOf(context);
       const at = now();
       const updated = await repository.atomically(async (store) => {
@@ -1116,6 +1168,8 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
           throw new WorkspaceError("conflict", "P0 items stay until handled and never auto-collapse.");
         }
         if (item.state === "decided" || item.state === "dismissed" || item.state === "expired") return item;
+        // Closing a bell review or a stale card in another tab must not cancel a newer snooze.
+        if (item.state === "snoozed" || item.collapsedAt !== undefined) return item;
         // Collapses back into Bell WITHOUT being marked seen (K.4)!
         const next: StoredAttentionItem = {
           ...item,
@@ -1127,7 +1181,7 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
         await store.addAttentionHistory({
           workspaceId: next.workspaceId, id: randomUUID(), itemId: next.id, at, event: "collapsed", via: "card",
         });
-        await adjustKindReaction(store, context.workspace, userId, next.kind, "ignore", at);
+        if (!unshown) await adjustKindReaction(store, context.workspace, userId, next.kind, "ignore", at);
         await publishInbox(context, "notifications.attention.updated", userId, { itemId: next.id, state: next.state, level: next.level, via: "card" });
         return next;
       });
@@ -1404,6 +1458,8 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
           ...item,
           state: "snoozed",
           snoozeUntil: input.until,
+          collapsedAt: undefined,
+          presentedAt: undefined,
           updatedAt: at,
         };
         await store.putAttentionItem(next);
@@ -1507,6 +1563,11 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
     async updatePreferences(context, patch) {
       const userId = personOf(context);
       const at = now();
+      if (patch.pausedUntil !== undefined) {
+        if (!options.pauses) throw new WorkspaceError("unavailable", "Do not disturb is unavailable.");
+        if (patch.pausedUntil !== null && (!Number.isSafeInteger(patch.pausedUntil) || patch.pausedUntil <= at || patch.pausedUntil > 8.64e15))
+          throw new WorkspaceError("invalid_input", "Choose a future time.");
+      }
       if (typeof patch.delegateUserId === "string") {
         if (!await isEligibleDelegate(context.workspace, patch.delegateUserId, userId)) {
           throw new WorkspaceError("invalid_input", "Delegate must be another active non-guest member of this workspace.");
@@ -1536,6 +1597,10 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
           ...(patch.delegateUserId === null ? { delegateUserId: undefined } : patch.delegateUserId !== undefined ? { delegateUserId: patch.delegateUserId } : {}),
           updatedAt: at,
         };
+        if (patch.pausedUntil !== undefined) {
+          await options.pauses!.putPause(context.workspace, userId, patch.pausedUntil ?? undefined);
+          await publishInbox(context, "notifications.preference.changed", userId, { app: "notifications" });
+        }
         await store.putAttentionPreferences(next);
         return next;
       });
@@ -1722,6 +1787,8 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
         const prefs = await loadPrefs(repository, item.workspaceId, item.userId);
         const avail = await availabilityOf(item.workspaceId, item.userId, at);
         if (!avail.withinWorkingHours && !prefs.allowP0OutsideHours) continue;
+        const quiet = await pauseOf(item.workspaceId, item.userId, at, avail);
+        if (quiet.pausedUntil || quiet.focusUntil) continue;
 
         if (item.escalatedCount === 0 && at - item.createdAt >= periodMs) {
           const claimed = await repository.atomically(async (store) => {
@@ -2153,6 +2220,9 @@ const preferencesSchema: JsonSchema = {
   type: "object",
   required: ["allowP0OutsideHours", "cardCollapseSeconds", "desktopKinds", "digestTimes", "digestMail", "mutedKinds", "kindAdjustments"],
   properties: {
+    pauseMinutes: { type: "array", items: { type: "integer" } },
+    pausedUntil: { type: "number" },
+    focusUntil: { type: "number" },
     allowP0OutsideHours: { type: "boolean" },
     cardCollapseSeconds: { type: "integer" },
     desktopKinds: { type: "array", items: { type: "string" } },
@@ -2224,18 +2294,27 @@ export function attentionCapabilities(engine: AttentionEngine): Capability[] {
       },
     }, (input, ctx) => engine.get(ctx, input.id)),
 
-    define({
+    define<{ resume?: AttentionResumeWindow }>({
       ...query,
       id: "notifications.attention.nextcard",
       acts: [{ act: "read", resource: "notifications.attention" }],
-      description: "Evaluates Calendar working hours, active meetings, focus time, OOO status, and the single-card pacing invariant to return at most ONE attention card (P0 immediately, or highest-priority P1/P2 only when free).",
-      input: obj({}),
+      description: "Returns one eligible card after Do not disturb, calendar availability and priority checks. Optional resume timing defers earlier cards while leaving new, urgent and due items eligible.",
+      input: obj({
+        resume: obj({
+          resumedAt: { type: "integer", description: "Server evaluation time at the first card after a pause." },
+          lastId: { type: "string", description: "Last card shown in this session." },
+          nextAt: { type: "integer", description: "Time when another ordinary item from the backlog can appear." },
+        }, ["resumedAt", "lastId", "nextAt"]),
+      }),
       output: {
         type: "object",
         required: ["busy", "waitingCount", "p0DailyUsed", "p0DailyCap", "p0CapBreached", "cardCollapseSeconds"],
         properties: {
           item: attentionItemViewSchema,
+          evaluatedAt: { type: "integer" },
           cardsOff: { type: "boolean", description: "True when the organization turned cards off: nothing is shown as one." },
+          pausedUntil: { type: "number" },
+          focusUntil: { type: "number" },
           busy: { type: "boolean" },
           busyReason: { type: "string", enum: [...attentionBusyReasons] },
           waitingCount: { type: "integer" },
@@ -2245,7 +2324,7 @@ export function attentionCapabilities(engine: AttentionEngine): Capability[] {
           cardCollapseSeconds: { type: "integer" },
         },
       },
-    }, (_input, ctx) => engine.nextCard(ctx)),
+    }, (input, ctx) => engine.nextCard(ctx, input.resume)),
 
     define<{ id: string }>({
       ...command,
@@ -2257,15 +2336,18 @@ export function attentionCapabilities(engine: AttentionEngine): Capability[] {
       output: attentionItemViewSchema,
     }, (input, ctx) => engine.present(ctx, input.id)),
 
-    define<{ id: string }>({
+    define<{ id: string; unshown?: boolean }>({
       ...command,
       id: "notifications.attention.collapse",
       idempotent: true,
       acts: [{ act: "edit", resource: "notifications.attention" }],
       description: "Collapses an untouched P1 or P2 attention card back into the Bell without marking it seen after the collapse timeout; refuses P0 items which stay until handled.",
-      input: obj({ id: { type: "string", minLength: 1, description: "Attention item id." } }, ["id"]),
+      input: obj({
+        id: { type: "string", minLength: 1, description: "Attention item id." },
+        unshown: { type: "boolean", description: "The app suppressed a redundant card. Do not treat this as negative reader feedback." },
+      }, ["id"]),
       output: attentionItemViewSchema,
-    }, (input, ctx) => engine.collapse(ctx, input.id)),
+    }, (input, ctx) => engine.collapse(ctx, input.id, input.unshown)),
 
     define<{ id: string }>({
       ...command,
@@ -2356,6 +2438,7 @@ export function attentionCapabilities(engine: AttentionEngine): Capability[] {
     }, (_input, ctx) => engine.preferences(ctx)),
 
     define<{
+      pausedUntil?: number | null;
       allowP0OutsideHours?: boolean;
       cardCollapseSeconds?: number;
       desktopKinds?: string[];
@@ -2370,6 +2453,7 @@ export function attentionCapabilities(engine: AttentionEngine): Capability[] {
       acts: [{ act: "edit", resource: "notifications.preference" }],
       description: "Updates the caller's Part K attention preferences including P0 outside-hours permission, card collapse seconds, digest schedule, muted kinds, and personal away delegate.",
       input: obj({
+        pausedUntil: { type: ["integer", "null"], description: "Pause workspace interruptions until this Unix time in milliseconds, or null to resume. Calendar focus still applies." },
         allowP0OutsideHours: { type: "boolean", description: "Whether P0 items may interrupt outside working hours." },
         cardCollapseSeconds: { type: "integer", minimum: 5, maximum: 300, description: "Seconds before an untouched P1/P2 card collapses into Bell (default 30)." },
         desktopKinds: { type: "array", items: { type: "string" }, description: "Extra kinds beyond P0 that send desktop notifications." },

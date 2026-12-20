@@ -7,7 +7,6 @@ import { lazy, Suspense, useCallback, useEffect, useId, useMemo, useRef, useStat
 import type { ModalProps, PopoverProps } from "./overlays";
 export { PopoverPlacement, type PopoverPlacementOptions } from "./overlays/placement";
 import { isSuiteEnabled, sessionScope, useSession } from "./account";
-import { useProjectIdentity } from "./project-identity";
 import { useDelegatedAdminScopes } from "./admin";
 import { administers } from "@open-workspace/core/organization";
 import { appFor, appIdentityName, appName, apps, panelLabel, turnedOff, type AppManifest } from "./apps";
@@ -110,6 +109,22 @@ export function Modal(props: Omit<ModalProps, "place">) {
   </span>;
 }
 
+/** Show the exact target before an action is committed. Initial focus stays on Cancel. */
+export function ConfirmAction({ title, children, action, onConfirm, onClose }: {
+  title: string; children: ReactNode; action: string; onConfirm: () => void; onClose: () => void;
+}) {
+  const heading = useId();
+  const t = useT();
+  return <Modal className="ow-confirm-action" labelledBy={heading} onClose={onClose}>
+    <h2 id={heading}>{title}</h2>
+    {children}
+    <div className="dialog-actions">
+      <button type="button" className="text-button" onClick={onClose}>{t("workspace.cancel")}</button>
+      <button type="button" className="primary" onClick={onConfirm}>{action}</button>
+    </div>
+  </Modal>;
+}
+
 /**
  * A button that opens a small menu of the buttons and links given as children. Until the menu's code has
  * arrived the button is shown plain; pressed that early, it opens the menu as soon as it can.
@@ -171,78 +186,12 @@ export function AppsLauncherButton({ current }: { current: string }) {
 }
 
 /**
- * Calm, restrained top-bar indicator for the user's focused Project (ADR 0117).
- * Completely invisible (`null`) whenever the user holds zero active Project roles.
- */
-function ProjectIndicator() {
-  const t = useT();
-  const id = useId();
-  const { activeGoals, focusedGoal, setFocusedProjectId } = useProjectIdentity();
-  if (!focusedGoal || activeGoals.length === 0) return null;
-  const roleLabel = t(`workspace.project.role.${focusedGoal.myRole}`);
-  const label = t("workspace.project.switchLabel");
-  return (
-    <Popover
-      className="ow-goal-indicator"
-      label={label}
-      triggerLabelledBy={`${id}-title ${id}-role ${id}-label`}
-      title={`${focusedGoal.title} · ${roleLabel}`}
-      icon={
-        <span
-          data-testid="shell-goal-indicator"
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: "6px",
-            maxWidth: "220px",
-            padding: "4px 10px",
-            borderRadius: "var(--ow-radius-pill)",
-            background: "var(--ow-color-surface-container-high)",
-            border: "1px solid var(--ow-color-outline-variant)",
-            fontSize: "var(--ow-font-size-12)",
-            color: "var(--ow-color-on-surface)",
-            whiteSpace: "nowrap",
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-          }}
-        >
-          <span id={`${id}-title`} style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{focusedGoal.title}</span>
-          <span id={`${id}-role`} style={{ color: "var(--ow-color-on-surface-variant)", fontSize: "var(--ow-font-size-11)" }}>
-            · {roleLabel}
-          </span>
-          <span id={`${id}-label`} hidden>{label}</span>
-        </span>
-      }
-      offset={8}
-    >
-      <div style={{ padding: "6px 10px", fontSize: "var(--ow-font-size-12)", color: "var(--ow-color-on-surface-variant)" }}>
-        {t("workspace.project.activeHeading")}
-      </div>
-      {activeGoals.map((g) => (
-        <button
-          key={g.id}
-          type="button"
-          data-testid={`shell-goal-option-${g.id}`}
-          onClick={() => setFocusedProjectId(g.id)}
-          style={{ fontWeight: g.id === focusedGoal.id ? 600 : 400 }}
-        >
-          {g.title} ({t(`workspace.project.role.${g.myRole}`)})
-        </button>
-      ))}
-      <a href={`#/projects/p/${encodeURIComponent(focusedGoal.id)}`} data-testid="shell-goal-open-dashboard">
-        {t("workspace.project.openDashboard")}
-      </a>
-    </Popover>
-  );
-}
-
-/**
  * The apps behind the nine-dot button: the apps this person is offered and their organization's links, in the groups
  * the interface pack arranges them in (navigation.ts), each group a card of tiles. It closes when an app is chosen, on
  * Escape, and on a click anywhere else.
  */
 export function AppsLauncher({ current, help, beforeLauncher }: { current: string; beforeLauncher?: ReactNode; help?: { label: string; action: string; open(): void } }) {
-  return <><ProjectIndicator/><PanelButtons/><HeaderStatusWidgets/><HelpTrigger help={help}/>{beforeLauncher}<AppsLauncherButton current={current}/></>;
+  return <><PanelButtons/><HeaderStatusWidgets/><HelpTrigger help={help}/>{beforeLauncher}<AppsLauncherButton current={current}/></>;
 }
 
 const LAUNCHER_COMMUNICATION = new Set(["mail", "meet", "chat", "contacts", "groups", "calendar", "tasks"]);

@@ -2,7 +2,7 @@
 // modules/<id>/module.json: its name and what it does, in English with translations, whether it is core, and which
 // features it needs. Core features are always installed; every other one is installed unless left out.
 //
-// Every built feature is installed by default for a unified out-of-the-box experience (`pnpm install` never prompts).
+// Every built feature is installed by default for a unified out-of-the-box experience (the optional recorder tools have their own prompt).
 // To customize which features this copy installs, pass explicit CLI flags (stored in gitignored workspace.features.json):
 //
 //   pnpm features --all              install every feature (default)
@@ -194,7 +194,7 @@ function fit(value, width) {
  * so the script talks to the terminal directly, as installers that ask questions do. None in CI, in Docker or on a
  * machine without one; Windows is asked only from `pnpm features` itself.
  */
-function terminal() {
+export function terminal() {
   if (process.env.CI || process.env.WORKSPACE_FEATURES) return undefined;
   if (process.stdin.isTTY && process.stdout.isTTY) return { stdin: process.stdin, stdout: process.stdout, close() {} };
   if (process.platform === "win32") return undefined;
@@ -348,7 +348,7 @@ async function main(argv) {
   else if (parsed.only !== undefined) next = complete(features, named(parsed.only));
   else if (parsed.without !== undefined) next = named(parsed.without).reduce((choice, id) => without(features, choice, id), current.selected);
   else if (parsed.install) {
-    // Default `pnpm install` installs every built feature with zero interactive prompts.
+    // The feature list itself needs no interactive prompt.
     // Existing explicit selections in workspace.features.json stay intact while auto-adding new features.
     if (stored && current.undecided.length) next = current.selected;
   } else if (interactive) {

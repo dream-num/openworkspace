@@ -85,9 +85,12 @@ export interface RequestAdvice {
 export interface ActShown {
   recipients?: string[];
   attachments?: { id: string; version?: string; name?: string }[];
+  relatedRequestIds?: string[];
   guests?: string[];
   audience?: string;
   targetVersion?: string;
+  /** Review deadline, as an ISO instant. Independent of the link's expiry. */
+  dueAt?: string;
   calendar?: { id: string; name: string; title?: string; previous?: RequestEventTime; proposed?: RequestEventTime };
   site?: { address: string; audience: { kind: string; id?: string }[]; inherited: boolean };
   /** Agent advice for the request's deciders, stripped for anyone who may not decide it (AGH-221). */
@@ -318,11 +321,13 @@ export const actShownSchema: JsonSchema = {
   type: "object", additionalProperties: false,
   properties: {
     recipients: names, guests: names, audience: { type: "string" }, targetVersion: { type: "string" },
+    dueAt: { type: "string", description: "Requested review deadline as an ISO instant, independent of link expiry." },
     calendar: { type: "object", required: ["id", "name"], properties: { id, name: { type: "string" }, title: { type: "string" }, previous: eventTime, proposed: eventTime } },
     site: { type: "object", required: ["address", "audience", "inherited"], properties: {
       address: { type: "string" }, inherited: { type: "boolean" },
       audience: { type: "array", items: { type: "object", required: ["kind"], properties: { kind: { type: "string" }, id } } },
     } },
+    relatedRequestIds: { type: "array", items: id },
     attachments: { type: "array", items: { type: "object", required: ["id"], properties: { id, version: { type: "string" }, name: { type: "string" } } } },
     advice: {
       type: "object", required: ["agent", "summary"], additionalProperties: false,

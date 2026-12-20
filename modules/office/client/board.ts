@@ -1,4 +1,4 @@
-import { BoardElementType, getBoardsEmptySnapshot, IBoardElementService, UniverBoardsPlugin } from "@univerjs-pro/boards";
+import { BoardElementType, type BoardModel, getBoardsEmptySnapshot, IBoardElementService, UniverBoardsPlugin } from "@univerjs-pro/boards";
 import { UniverBoardsChartPlugin } from "@univerjs-pro/boards-chart";
 import { UniverBoardsChartUIPlugin } from "@univerjs-pro/boards-chart-ui";
 import { UniverBoardsLatexUIPlugin } from "@univerjs-pro/boards-latex-ui";
@@ -10,10 +10,10 @@ import { UniverBoardsTablePlugin } from "@univerjs-pro/boards-table";
 import { UniverBoardsPrintPlugin } from "@univerjs-pro/boards-print";
 import { UniverBoardsTableUIPlugin } from "@univerjs-pro/boards-table-ui";
 import { UniverBoardsThreadCommentUIPlugin } from "@univerjs-pro/boards-thread-comment-ui";
-import { BoardInteractionMode, BoardTextEditingService, SetBoardInteractionModeOperation, UniverBoardsUIPlugin } from "@univerjs-pro/boards-ui";
+import { BoardInteractionMode, BoardTextEditingService, BoardViewportService, SetBoardInteractionModeOperation, UniverBoardsUIPlugin } from "@univerjs-pro/boards-ui";
 import { UniverResourcesPlugin } from "@univerjs-pro/resources";
 import { UniverResourcesUIPlugin } from "@univerjs-pro/resources-ui";
-import { createInternalEditorID, ObjectPermissionService } from "@univerjs/core";
+import { createInternalEditorID, IUniverInstanceService, ObjectPermissionService } from "@univerjs/core";
 import { filter, take } from "rxjs";
 import { UniverDocsLatexPlugin } from "@univerjs-pro/docs-latex";
 import { UniverDocsLatexUIPlugin } from "@univerjs-pro/docs-latex-ui";
@@ -185,13 +185,17 @@ export interface BoardSession extends EditorSession {
 /** On a phone the SDK's mobile interface draws the controls (phone.ts). */
 export const phone = true;
 
-export function registerBoardCanvas(univer: import("@univerjs/core").Univer, container: HTMLElement, locale: string) {
+export function registerBoardCanvas(univer: import("@univerjs/core").Univer, container: HTMLElement, locale: string, review = false) {
   // The Board keeps its own layout: the canvas tool strip and settings menu are the SDK's interface.
   univer.registerPlugin(UniverUIPlugin, { container, ribbonType: "grid", header: false, toolbar: false, footer: false });
   univer.registerPlugin(UniverDocsPlugin);
   univer.registerPlugin(UniverDocsUIPlugin);
   univer.registerPlugin(UniverBoardsPlugin);
-  univer.registerPlugin(UniverBoardsUIPlugin);
+  univer.registerPlugin(UniverBoardsUIPlugin, review ? {
+    interactionMode: BoardInteractionMode.Viewing,
+    workbench: { header: false, toolbar: false, footer: false },
+    viewportBar: { enabled: false },
+  } : {});
   univer.registerPlugin(UniverDocsLatexPlugin);
   univer.registerPlugin(UniverDocsLatexUIPlugin);
   univer.registerPlugin(UniverBoardsLatexUIPlugin);
@@ -214,11 +218,11 @@ export const mount: MountEditor<BoardSession> = async (container, file, data, op
   // A document collaborated on through the workspace server (W8) is loaded from it instead of made here.
   const together = options.collaboration ? await import("./collaboration") : undefined;
   const joined = together && await together.collaborationPlugins("board", container, false, file.protected, file.id, options.view);
-  const phone = await phoneFor(formFactor, () => import("./phone.board"));
+  const phone = options.review ? undefined : await phoneFor(formFactor, () => import("./phone.board"));
   const { univer, newAPI } = await createProUniver(locale, localePacks[packLanguage(locale)](), phone, Boolean(together));
   let stopTheme: (() => void) | undefined;
   try {
-    registerBoardCanvas(univer, container, locale);
+    registerBoardCanvas(univer, container, locale, options.review);
     univer.registerPlugin(UniverBoardsThreadCommentUIPlugin);
     univer.registerPlugin(UniverBoardsPrintPlugin);
     if (joined) together!.register(univer, joined.plugins);
@@ -295,6 +299,16 @@ export const mount: MountEditor<BoardSession> = async (container, file, data, op
         return response.blob();
       } } },
       preview: () => `${Object.keys(board.getElements()).length}`,
+      fitPreview: options.review ? () => {
+        const canvas = container.querySelector("canvas");
+        if (!canvas?.clientWidth || !canvas.clientHeight) return false;
+        const model = injector.get(IUniverInstanceService).getUnit<BoardModel>(file.id);
+        if (!model) return false;
+        injector.get(BoardViewportService).fitContent(model, {
+          viewportSize: { width: container.clientWidth, height: container.clientHeight }, padding: 24,
+        });
+        return true;
+      } : undefined,
       zoom: () => undefined,
       insertChart: () => {
         const { activePageId, pageOrder } = board.getData();

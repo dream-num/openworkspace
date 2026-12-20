@@ -31,6 +31,7 @@ export function memoryFiles(options: MemoryOptions = {}): FilesRepository {
   const pairKey = (workspace: string, user: string) => JSON.stringify([workspace, user]);
   let files = new Map<string, { workspace: string; owner: string; file: WorkspaceFile }>();
   let contents = new Map<string, StoredContent>();
+  let retained = new Map<string, Map<string, string>>();
   let marks = new Map<string, FileMark>();
   // A file's parts, by the file's id and then by name: an id names one file in the whole deployment.
   let parts = new Map<string, Map<string, StoredFilePart>>();
@@ -275,6 +276,7 @@ export function memoryFiles(options: MemoryOptions = {}): FilesRepository {
         if (files.get(id)?.workspace !== workspace) continue;
         files.delete(id);
         contents.delete(id);
+        retained.delete(id);
         parts.delete(id);
         sentPlaces.delete(id);
         freed.delete(id);
@@ -333,9 +335,22 @@ export function memoryFiles(options: MemoryOptions = {}): FilesRepository {
       if (files.get(id)?.workspace !== workspace) return;
       contents.set(id, structuredClone(content));
     },
+    async retainUpload(workspace, id, hash) {
+      if (files.get(id)?.workspace !== workspace) return false;
+      const previous = retained.get(id);
+      if (previous?.has(hash)) return true;
+      const stored = contents.get(id);
+      if (stored?.kind !== "bytes" || stored.sha256 !== hash) return false;
+      retained.set(id, new Map(previous).set(hash, stored.blob ?? id));
+      return true;
+    },
+    async retainedUpload(workspace, id, hash) {
+      return files.get(id)?.workspace === workspace ? retained.get(id)?.get(hash) : undefined;
+    },
     async referencedBlobs(keys) {
       await pause();
       const named = new Set([...contents.entries()].filter(([, stored]) => stored.kind === "bytes").map(([id, stored]) => stored.blob ?? id));
+      for (const versions of retained.values()) for (const blob of versions.values()) named.add(blob);
       for (const owned of parts.values()) for (const part of owned.values()) named.add(part.blob);
       for (const owned of freed.values()) for (const part of owned.values()) if (part.blob) named.add(part.blob);
       return keys.filter((key) => named.has(key));
@@ -784,7 +799,7 @@ export function memoryFiles(options: MemoryOptions = {}): FilesRepository {
     async atomically(change) {
       const before = {
         minutesDocuments: new Map(minutesDocuments), firstDayWithdrawals: new Set(firstDayWithdrawals), firstDayPairs: new Map(firstDayPairs),
-        files: new Map(files), contents: new Map(contents), parts: new Map(parts), uploadFolders: new Map(uploadFolders), sentPlaces: new Map(sentPlaces), freed: new Map(freed), marks: new Map(marks), drives: new Map(drives), members: new Map(members),
+        files: new Map(files), contents: new Map(contents), retained: new Map(retained), parts: new Map(parts), uploadFolders: new Map(uploadFolders), sentPlaces: new Map(sentPlaces), freed: new Map(freed), marks: new Map(marks), drives: new Map(drives), members: new Map(members),
         publishSubmissionsMap: new Map(publishSubmissionsMap),
         uploads: new Map(uploads), drafts: new Map(drafts), labelDefs: new Map(labelDefs), fileLabelMap: new Map(fileLabelMap),
         organizePlans: new Map(organizePlans), fileVersionsMap: new Map(fileVersionsMap), fileLocksMap: new Map(fileLocksMap),
@@ -799,6 +814,7 @@ export function memoryFiles(options: MemoryOptions = {}): FilesRepository {
         firstDayPairs = before.firstDayPairs;
         files = before.files;
         contents = before.contents;
+        retained = before.retained;
         parts = before.parts;
         uploadFolders = before.uploadFolders;
         sentPlaces = before.sentPlaces;

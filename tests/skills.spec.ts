@@ -128,7 +128,7 @@ test("WAT-29: Ada describes a skill, reads the draft, names it and turns it on; 
   await expect(page.getByRole("listbox", { name: "Skills" })).toHaveCount(0);
 });
 
-test("@ lists Tasks and policies while app search retains project records", async ({ page, request }) => {
+test("@ lists Tasks and policies while app search offers project overviews", async ({ page, request }) => {
   await setLanguage(request, "zh-CN");
   try {
     await page.goto("/#/copilot");
@@ -166,8 +166,8 @@ test("@ lists Tasks and policies while app search retains project records", asyn
     await menu.getByRole("button", { name: "查找来源或账户" }).click();
     const search = menu.getByRole("searchbox");
     await search.fill("项目");
-    await expect(menu.getByRole("menuitemcheckbox", { name: "项目记录", exact: true })).toBeVisible();
-    await expect(menu.getByText("决策记录")).toHaveCount(0);
+    await expect(menu.getByRole("menuitemcheckbox", { name: "项目概览", exact: true })).toBeVisible();
+    await expect(menu.getByText(/项目记录|决策记录/)).toHaveCount(0);
     await search.fill("政策");
     await expect(menu.getByRole("menuitemcheckbox", { name: "组织制度" })).toBeChecked();
     await expect(menu.getByRole("menuitem", { name: "完成" })).toHaveCount(0);

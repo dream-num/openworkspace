@@ -31,6 +31,27 @@ const ph = (n: number) => Array.from({ length: n }, (_, i) => `$${i + 1}`).join(
 
 export function postgresApprovals(database: PostgresDatabase): ApprovalsRepository {
   return repositoryOf<ApprovalsRepository>(database, {
+    async categoryUsage(on, workspace) {
+      return (await on.query<{ id: string; category: string; published: string | null }>(`SELECT t.id, t.category, v.category AS published
+        FROM approvals_templates t LEFT JOIN approvals_template_versions v
+          ON t.workspace_id = v.workspace_id AND t.id = v.template_id AND t.active_version = v.version_number
+        WHERE t.workspace_id = $1`, [workspace])).rows;
+    },
+    async settings(on, workspace, owner) {
+      const result = await on.query<{ settings_json: string }>("SELECT settings_json FROM approvals_settings WHERE workspace_id = $1 AND owner_id = $2", [workspace, owner]);
+      return result.rows[0] && JSON.parse(result.rows[0].settings_json);
+    },
+    async saveSettings(on, row) {
+      const result = await on.query(`INSERT INTO approvals_settings (workspace_id, owner_id, revision, settings_json, due_at)
+        VALUES ($1, $2, $3, $4, $5) ON CONFLICT (workspace_id, owner_id) DO UPDATE SET
+        revision = excluded.revision, settings_json = excluded.settings_json, due_at = excluded.due_at
+        WHERE approvals_settings.revision = excluded.revision - 1`, [row.workspaceId, row.ownerId, row.revision, JSON.stringify(row), row.dueAt ?? null]);
+      return result.rowCount === 1;
+    },
+    async dueReports(on, at) {
+      const rows = await on.query<{ settings_json: string }>("SELECT settings_json FROM approvals_settings WHERE due_at <= $1", [at]);
+      return rows.rows.map(row => JSON.parse(row.settings_json));
+    },
     listTemplates: async (on, workspaceId, filter = {}) => {
       const where = ["workspace_id = $1"];
       const params: unknown[] = [workspaceId];
@@ -42,8 +63,8 @@ export function postgresApprovals(database: PostgresDatabase): ApprovalsReposito
       }
       return (await on.query<ApprovalTemplateRow>(`SELECT * FROM approvals_templates WHERE ${where.join(" AND ")} ORDER BY updated_at DESC, id COLLATE "C" ASC`, params)).rows.map(approvalTemplateFromRow);
     },
-    getTemplate: async (on, workspaceId, id) => {
-      const row = (await on.query<ApprovalTemplateRow>("SELECT * FROM approvals_templates WHERE workspace_id = $1 AND id = $2", [workspaceId, id])).rows[0];
+    getTemplate: async (on, workspaceId, id, lock) => {
+      const row = (await on.query<ApprovalTemplateRow>("SELECT * FROM approvals_templates WHERE workspace_id = $1 AND id = $2" + (lock ? " FOR UPDATE" : ""), [workspaceId, id])).rows[0];
       return row ? approvalTemplateFromRow(row) : undefined;
     },
     getTemplateBySlug: async (on, workspaceId, slug) => {
@@ -85,8 +106,8 @@ export function postgresApprovals(database: PostgresDatabase): ApprovalsReposito
       await on.query(`INSERT INTO approvals_template_versions (
           workspace_id, id, template_id, version_number, name, description, form_schema_json, chain_spec_json,
           special_cases_json, timeout_config_json, department_overrides_json, submitter_audience_json,
-          flow_id, created_by, created_at
-        ) VALUES (${ph(15)})`, approvalTemplateVersionValues(version));
+          flow_id, created_by, created_at, category
+        ) VALUES (${ph(16)})`, approvalTemplateVersionValues(version));
     },
 
     listRequests: async (on, workspaceId, filter = {}) => {
@@ -99,6 +120,11 @@ export function postgresApprovals(database: PostgresDatabase): ApprovalsReposito
       if (filter.dateTo !== undefined) { params.push(filter.dateTo); where.push(`created_at <= $${params.length}`); }
       if (filter.completedFrom !== undefined) { params.push(filter.completedFrom); where.push(`completed_at >= $${params.length}`); }
       if (filter.completedBefore !== undefined) { params.push(filter.completedBefore); where.push(`completed_at < $${params.length}`); }
+      if (filter.after) {
+        params.push(filter.after.createdAt, filter.after.id);
+        const time = `$${params.length - 1}`;
+        where.push(`(created_at < ${time} OR (created_at = ${time} AND id COLLATE "C" > $${params.length}))`);
+      }
       const order = filter.completedFrom !== undefined || filter.completedBefore !== undefined ? "completed_at" : "created_at";
       params.push(filter.limit ?? 200);
       return (await on.query<ApprovalRequestRow>(`SELECT * FROM approvals_requests WHERE ${where.join(" AND ")} ORDER BY ${order} DESC, id COLLATE "C" ASC LIMIT $${params.length}`, params)).rows.map(approvalRequestFromRow);
@@ -110,8 +136,9 @@ export function postgresApprovals(database: PostgresDatabase): ApprovalsReposito
           const syncMap = r.resolvedChain?.reportingSync as Record<string, unknown> | undefined;
           return Boolean(syncMap && Object.hasOwn(syncMap, baseFileId));
         }),
-    getRequest: async (on, workspaceId, id) => {
-      const row = (await on.query<ApprovalRequestRow>("SELECT * FROM approvals_requests WHERE workspace_id = $1 AND id = $2", [workspaceId, id])).rows[0];
+    getRequest: async (on, workspaceId, id, lock) => {
+      const sql = "SELECT * FROM approvals_requests WHERE workspace_id = $1 AND id = $2";
+      const row = (await on.query<ApprovalRequestRow>(lock === "update" ? sql + " FOR UPDATE" : sql, [workspaceId, id])).rows[0];
       return row ? approvalRequestFromRow(row) : undefined;
     },
     putRequest: async (on, request) => {
@@ -139,8 +166,9 @@ export function postgresApprovals(database: PostgresDatabase): ApprovalsReposito
       if (!requestIds.length) return [];
       return (await on.query<ApprovalStepRow>('SELECT * FROM approvals_steps WHERE workspace_id = $1 AND request_id = ANY($2::text[]) ORDER BY request_id COLLATE "C" ASC, step_order ASC, id COLLATE "C" ASC', [workspaceId, requestIds])).rows.map(approvalStepFromRow);
     },
-    getStep: async (on, workspaceId, id) => {
-      const row = (await on.query<ApprovalStepRow>("SELECT * FROM approvals_steps WHERE workspace_id = $1 AND id = $2", [workspaceId, id])).rows[0];
+    getStep: async (on, workspaceId, id, lock) => {
+      const sql = "SELECT * FROM approvals_steps WHERE workspace_id = $1 AND id = $2";
+      const row = (await on.query<ApprovalStepRow>(lock === "update" ? sql + " FOR UPDATE" : sql, [workspaceId, id])).rows[0];
       return row ? approvalStepFromRow(row) : undefined;
     },
     getStepByAp3Request: async (on, workspaceId, ap3RequestId) => {
@@ -155,8 +183,11 @@ export function postgresApprovals(database: PostgresDatabase): ApprovalsReposito
     },
     listActiveStepsDue: async (on, workspaceId, beforeMs, limit = 100) =>
       (await on.query<ApprovalStepRow>('SELECT * FROM approvals_steps WHERE workspace_id = $1 AND status = \'active\' AND due_at IS NOT NULL AND due_at <= $2 ORDER BY due_at ASC, id COLLATE "C" ASC LIMIT $3', [workspaceId, beforeMs, limit])).rows.map(approvalStepFromRow),
-    listWorkspacesWithActiveSteps: async (on) =>
-      (await on.query<{ workspace_id: string }>('SELECT DISTINCT workspace_id FROM approvals_steps WHERE status = \'active\' ORDER BY workspace_id COLLATE "C" ASC')).rows.map((row) => row.workspace_id),
+    listSweepWorkspaces: async (on) =>
+      (await on.query<{ workspace_id: string }>(`
+        SELECT workspace_id COLLATE "C" AS workspace_id FROM approvals_steps WHERE status = 'active'
+        UNION SELECT workspace_id COLLATE "C" FROM approvals_away_delegates WHERE active = 1
+        ORDER BY workspace_id`)).rows.map(row => row.workspace_id),
     putStep: async (on, step) => {
       await on.query(`INSERT INTO approvals_steps (
           workspace_id, id, request_id, step_order, label, mode, status, target_spec_json,
@@ -206,11 +237,11 @@ export function postgresApprovals(database: PostgresDatabase): ApprovalsReposito
     listAwayDelegates: async (on, workspaceId) =>
       (await on.query<ApprovalAwayDelegateRow>('SELECT * FROM approvals_away_delegates WHERE workspace_id = $1 ORDER BY user_id COLLATE "C" ASC', [workspaceId])).rows.map(approvalAwayDelegateFromRow),
     putAwayDelegate: async (on, delegate) => {
-      await on.query(`INSERT INTO approvals_away_delegates (workspace_id, user_id, delegate_user_id, starts_at, ends_at, reason, active, updated_at)
-        VALUES (${ph(8)})
+      await on.query(`INSERT INTO approvals_away_delegates (workspace_id, user_id, delegate_user_id, starts_at, ends_at, reason, active, updated_at, cover_json)
+        VALUES (${ph(9)})
         ON CONFLICT (workspace_id, user_id) DO UPDATE SET
           delegate_user_id = excluded.delegate_user_id, starts_at = excluded.starts_at,
-          ends_at = excluded.ends_at, reason = excluded.reason, active = excluded.active,
+          ends_at = excluded.ends_at, reason = excluded.reason, active = excluded.active, cover_json = excluded.cover_json,
           updated_at = excluded.updated_at`, approvalAwayDelegateValues(delegate));
     },
     deleteAwayDelegate: async (on, workspaceId, userId) => {

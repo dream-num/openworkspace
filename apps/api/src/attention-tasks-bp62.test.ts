@@ -134,6 +134,17 @@ dualDb("BP62 Part K Scenarios 1–3 & 5: meeting pacing, one-at-a-time cards, de
   assert.equal(ext.level, "P2");
   assert.equal(ext.requiresDetailReview, true);
 
+  // Pausing is shared between callers and holds even a P0 until the person resumes.
+  const pausedUntil = Date.now() + 60_000;
+  await ok("notifications.attention.preferences.update", { pausedUntil }, ada);
+  const paused = await mcpTool("notifications.attention.nextcard", {}, ada);
+  assert.equal(paused.refused, false);
+  assert.equal(paused.output.pausedUntil, pausedUntil);
+  assert.equal(paused.output.item, undefined);
+  assert.equal((await mcpTool("notifications.attention.preferences.update", { pausedUntil: null }, ada)).refused, false);
+  const resume = { resumedAt: Date.now(), nextAt: pausedUntil, lastId: p1A.id };
+  assert.equal((await ok<AttentionNextCardResponse>("notifications.attention.nextcard", { resume }, ada)).item?.id, p0.id);
+
   // Scenario 1: P0 shows immediately during meeting (check via MCP too!).
   const mcpCard = await mcpTool("notifications.attention.nextcard", {}, ada);
   assert.equal(mcpCard.refused, false);

@@ -229,6 +229,65 @@ test("a live run fails at the step that lost access, says how to fix it, and res
   assert.equal((await runs()).filter((entry) => entry.state === "failed").length, 20, "a paused flow starts no runs");
 });
 
+test("an unfinished Check if can be saved over MCP but must be fixed before a test or activation", async context => {
+  const { mcp, call, ok, run } = await server(context);
+  const draft = (when?: string): FlowDocument => {
+    const definition: FlowDocument = {
+      document: head, input: { schema: { format: "json", document: { type: "object", properties: { amount: { type: "number" } } } } },
+      do: [{ prepare: { set: { ready: true } } }],
+    };
+    const block = checkIfTask(definition, { yes: "Review", no: "Otherwise" }, when);
+    return insertTask(definition, "/do", 1, block.name, block.task).document;
+  };
+  const made = (await mcp("automation_flow_create", { definition: draft() })).body as FlowView;
+  const target = { id: made.id, revision: made.draftRevision };
+  const pointer = "/do/1/checkIf/do/0/checkIfCondition/switch/0/checkIfYes/when";
+  const checked = await mcp("automation_flow_verify", target);
+  assert.deepEqual(checked.body.findings.map((item: { code: string; pointer: string }) => [item.code, item.pointer]), [["condition_incomplete", pointer]]);
+  const rejected = await mcp("automation_flow_run", { ...target, mode: "test", input: { amount: 1001 } });
+  assert.equal(rejected.error, true);
+  assert.ok(rejected.text.includes(pointer), rejected.text);
+  assert.equal((await call("automation.flow.turnon", target)).body.code, "precondition_failed");
+  assert.deepEqual(await ok("automation.run.list", { flow: made.id, format: "document" }), []);
+
+  let revision = target.revision;
+  // A program may omit the property entirely instead of supplying the editor's incomplete expression.
+  const missing = draft();
+  const block = missing.do[1].checkIf;
+  assert.ok("do" in block);
+  block.do[0] = { checkIfCondition: { switch: [{ checkIfYes: { then: "checkIfYes" } }, { checkIfNo: { then: "checkIfNo" } }] } };
+  const saved = await mcp("automation_flow_update", { id: made.id, expectedRevision: revision, definition: missing });
+  assert.equal(saved.error, false, saved.text);
+  revision = saved.body.draftRevision;
+  const incomplete = await mcp("automation_flow_verify", { id: made.id, revision });
+  assert.equal(incomplete.body.findings[0].pointer, pointer);
+  const refused = await mcp("automation_flow_run", { id: made.id, revision, mode: "test", input: { amount: 1001 } });
+  assert.equal(refused.error, true);
+  assert.ok(refused.text.includes(pointer), refused.text);
+  assert.deepEqual(await ok("automation.run.list", { flow: made.id, format: "document" }), []);
+
+  for (const [when, expected] of [
+    ["${ $workflow.input.amount > 1000 and $workflow.input.amount < 2000 }", ["checkIfNo", "checkIfYes", "checkIfNo"]],
+    ["${ $workflow.input.amount < 2000 and ($workflow.input.amount == 1001 or $workflow.input.amount == 2000) }", ["checkIfNo", "checkIfYes", "checkIfNo"]],
+    ["${ $workflow.input.amount == 1000 or $workflow.input.amount >= 2000 }", ["checkIfYes", "checkIfNo", "checkIfYes"]],
+    ["${ true }", ["checkIfYes", "checkIfYes", "checkIfYes"]],
+  ] as const) {
+    const fixed = await mcp("automation_flow_update", { id: made.id, expectedRevision: revision, definition: draft(when) });
+    assert.equal(fixed.error, false, fixed.text);
+    revision = fixed.body.draftRevision;
+    const at = { id: made.id, revision };
+    assert.deepEqual((await mcp("automation_flow_verify", at)).body.findings, []);
+    for (const [index, amount] of [1000, 1001, 2000].entries()) {
+      const started = await mcp("automation_flow_run", { ...at, mode: "test", input: { amount } });
+      assert.equal(started.error, false, started.text);
+      await until("condition tested", async () => (await run(started.body.run)).state === "done");
+      const result = (await mcp("automation_run_get", { id: started.body.run })).body as FlowRunView;
+      assert.equal(result.steps.find(step => step.name === "checkIfCondition")?.path, expected[index]);
+    }
+  }
+  assert.equal((await ok<FlowView>("automation.flow.get", { id: made.id })).enabled, false);
+});
+
 test("Check if, branches and loops: the path taken follows the condition, and a loop runs its body once per item (FLW-013)", async (context) => {
   const { ok, run } = await server(context);
   const functions = await ok<FlowFunction[]>("automation.function.list");

@@ -1417,7 +1417,7 @@ test("CHAT-032: Do not disturb opens outside the account menu, counts down and e
   await workIn(page);
   await page.clock.install();
   const account = page.locator(".ch-bar .account > .popover-trigger");
-  const entry = page.locator(".ch-quiet-menu");
+  const entry = page.locator(".ow-ui-quiet-menu");
   const dialog = page.getByRole("dialog", { name: "Do not disturb", exact: true });
   const preferences = () => call<{ pausedUntil: number | null }>(page, "chat.preference.update");
   const initial = await preferences();
@@ -1426,7 +1426,7 @@ test("CHAT-032: Do not disturb opens outside the account menu, counts down and e
     const second = await page.context().newPage();
     await visit(second, "#/chat");
     await second.locator(".ch-bar .account > .popover-trigger").click();
-    const otherEntry = second.locator(".ch-quiet-menu");
+    const otherEntry = second.locator(".ow-ui-quiet-menu");
     await expect(otherEntry).toHaveText("Do not disturb");
     await account.click();
     await expect(entry.getByRole("button")).toHaveCount(1);
@@ -1447,7 +1447,7 @@ test("CHAT-032: Do not disturb opens outside the account menu, counts down and e
     await dialog.getByRole("radio", { name: /^30 minutes/ }).check();
     await dialog.getByRole("button", { name: "Turn on" }).click();
     await expect(dialog).toBeHidden();
-    await expect(account.locator(".ch-account-moon")).toBeVisible();
+    await expect(account.locator(".ow-ui-quiet-status")).toBeVisible();
     await expect(otherEntry).toContainText("About 30 min left");
     await second.close();
     const saved = (await preferences()).pausedUntil;
@@ -1470,7 +1470,7 @@ test("CHAT-032: Do not disturb opens outside the account menu, counts down and e
     await dialog.getByRole("button", { name: "Cancel" }).click();
     expect((await preferences()).pausedUntil).toBe(saved);
     await page.clock.fastForward(25 * 60_000);
-    await expect(account.locator(".ch-account-moon")).toHaveCount(0);
+    await expect(account.locator(".ow-ui-quiet-status")).toHaveCount(0);
     await account.click();
     await expect(entry.getByRole("button", { name: "Do not disturb", exact: true })).toBeVisible();
   } finally {
@@ -1484,7 +1484,7 @@ test("CHAT-032: a custom Chat pause respects the reader's zone and can be ended 
   const before = await preferences();
   const previous = (await call<{ pausedUntil: number | null }>(grace, "chat.preference.update")).pausedUntil;
   const account = grace.locator(".ch-bar .account > .popover-trigger");
-  const entry = grace.locator(".ch-quiet-menu");
+  const entry = grace.locator(".ow-ui-quiet-menu");
   const dialog = grace.getByRole("dialog", { name: "免打扰", exact: true });
   try {
     await call(grace, "localization.preferences.update", { changes: { uiLocale: { value: "zh-CN", expectedVersion: before.preferences.uiLocale.version } } });
@@ -1496,8 +1496,11 @@ test("CHAT-032: a custom Chat pause respects the reader's zone and can be ended 
     await end.fill("2000-01-01T10:00");
     await dialog.getByRole("button", { name: "开启" }).click();
     await expect(dialog.getByRole("alert")).toContainText("未来时间");
+    await expect(end).toHaveAccessibleDescription(/未来时间/);
+    await expect(end).toBeInViewport({ ratio: 0.99 });
     const deadline = (Math.floor(Date.now() / 60_000) + 90) * 60_000;
     await end.fill(createTimeService().toLocal(instant(deadline), before.context.timeZone).slice(0, 16));
+    await expect(end).not.toHaveAttribute("aria-invalid", "true");
     await dialog.getByRole("button", { name: "开启" }).click();
     await expect(dialog).toBeHidden();
     expect((await call<{ pausedUntil: number }>(grace, "chat.preference.update")).pausedUntil).toBe(deadline);
@@ -1513,7 +1516,7 @@ test("CHAT-032: a custom Chat pause respects the reader's zone and can be ended 
     await dialog.getByRole("button", { name: "恢复通知" }).click();
     await expect(dialog).toBeHidden();
     expect((await call<{ pausedUntil: number | null }>(grace, "chat.preference.update")).pausedUntil).toBeNull();
-    await expect(account.locator(".ch-account-moon")).toHaveCount(0);
+    await expect(account.locator(".ow-ui-quiet-status")).toHaveCount(0);
   } finally {
     await call(grace, "chat.preference.update", { pausedUntil: previous });
     const version = (await preferences()).preferences.uiLocale.version;
@@ -2011,15 +2014,15 @@ test("RTC-014: Chat call options stage a real Meet link and render an illustrate
   const { meeting } = await (await created).json();
   const card = timeline(grace).getByRole("link", { name: "Join video meeting" }).last();
   await expect(card).toHaveAttribute("href", `#/meet/${meeting.code}`);
+  await expect(card).toHaveAttribute("target", "_blank");
   await expect(card.locator(".ch-meet-art svg")).toBeVisible();
   await expect(box).toHaveValue("My next message");
   await info.attach("Chat meeting invitation", { body: await card.screenshot(), contentType: "image/png" });
-  await card.click();
-  await expect(grace.getByRole("button", { name: "Join now" })).toBeVisible();
   const link = "https://meet.google.com/abc-defg-hij";
   await send(ada, link);
   const pasted = timeline(ada).getByRole("link", { name: "Join video meeting" }).last();
   await expect(pasted).toHaveAttribute("href", link);
+  await expect(pasted).toHaveAttribute("target", "_blank");
   await expect(pasted).toHaveAttribute("rel", "noopener noreferrer");
   const size = ada.viewportSize()!;
   try {
@@ -2034,6 +2037,32 @@ test("RTC-014: Chat call options stage a real Meet link and render an illustrate
     await expect(pasted).toHaveCSS("width", "316px");
     await info.attach("Mobile Meet invitation", { body: await ada.screenshot(), contentType: "image/png" });
   } finally { await ada.setViewportSize(size); }
+});
+
+test("CAT-43: joining a Meet invitation opens a new tab and keeps the group conversation and draft", async () => {
+  const [, ada, grace] = accounts;
+  const room = await call<Conversation>(ada, "chat.conversation.create", { kind: "group", people: [ids.grace, ids.hedy] });
+  await openConversation(ada, room.id);
+  await openConversation(grace, room.id);
+  await ada.getByRole("button", { name: "Call options" }).click();
+  await ada.getByRole("button", { name: "Send a Meet link" }).click();
+  await ada.getByRole("button", { name: "Send message", exact: true }).click();
+
+  const invitation = timeline(grace).getByRole("link", { name: "Join video meeting" });
+  await expect(invitation).toBeVisible();
+  const href = await invitation.getAttribute("href");
+  const draft = grace.getByRole("textbox", { name: "Message", exact: true });
+  await draft.fill("I will share my notes");
+  const conversation = grace.url();
+  const opening = grace.waitForEvent("popup");
+  await invitation.click();
+  const meet = await opening;
+  try {
+    await expect(meet).toHaveURL(`${PAGE}/${href}`);
+    await expect(meet.getByRole("button", { name: "Join now" })).toBeVisible();
+    await expect(grace).toHaveURL(conversation);
+    await expect(draft).toHaveValue("I will share my notes");
+  } finally { await meet.close(); }
 });
 
 test("RTC-008, RTC-014: a silent huddle is joinable from Chat navigation, header and card", async ({}, info) => {

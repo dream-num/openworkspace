@@ -19,7 +19,7 @@ import type { CapabilityRegistry } from "@open-workspace/server-core/capabilitie
 import type { DecisionEvidencePort, DecisionRightsPort } from "@open-workspace/server-core/projects";
 import type { Events } from "@open-workspace/server-core/events";
 import type { ProjectRecordsRepository, StoredDecision } from "./repository.ts";
-import { DECISION_RESOURCE } from "./service.ts";
+import { DECISION_RESOURCE_TYPE as DECISION_RESOURCE } from "@open-workspace/core/project-records";
 import type { OutcomeLadderRepository } from "./outcome-ladder-repository.ts";
 
 /*

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { FILE_RESOURCE_TYPE } from "@open-workspace/core/files";
 import { defaultEnabledSuites, type FeatureSuiteId } from "@open-workspace/core/feature-suites";
 import { conversationRoute, documentRoute } from "@open-workspace/core/navigation";
@@ -83,6 +83,36 @@ export const currentSession = sessions.current;
 export function sessionScope(who: Session | null | undefined) {
   const principal = who?.principal;
   return principal?.workspace ? JSON.stringify([principal.workspace.id, principal.user.id]) : undefined;
+}
+
+interface SessionAccountItem {
+  scope: string;
+  quiet?: boolean;
+  item: ReactNode;
+  status?: { icon: ReactNode; label: string };
+}
+
+let sessionItem: SessionAccountItem | undefined;
+const accountListeners = new Set<() => void>();
+function subscribeAccount(listener: () => void) {
+  accountListeners.add(listener);
+  return () => { accountListeners.delete(listener); };
+}
+
+/** A session overlay can keep its account control available across pages and editor headers. */
+export function registerSessionAccountItem(item: SessionAccountItem) {
+  sessionItem = item;
+  accountListeners.forEach(listener => listener());
+  return () => {
+    if (sessionItem !== item) return;
+    sessionItem = undefined;
+    accountListeners.forEach(listener => listener());
+  };
+}
+
+export function useSessionAccountItem(session: Session | null | undefined) {
+  const entry = useSyncExternalStore(subscribeAccount, () => sessionItem);
+  return entry?.scope === sessionScope(session) ? entry : undefined;
 }
 
 /** Said by whoever finds that the server no longer knows this browser, as when the session ran out. */

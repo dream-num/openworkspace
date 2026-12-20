@@ -88,7 +88,7 @@ export async function loadLocale(locale: Locale = current) {
       const load = byLanguage[tag];
       const key = `${tag}\u0000${namespace}`;
       if (!load || fetched.has(key)) { if (fetched.has(key)) pending.push(fetched.get(key)!); continue; }
-      const done = load().then(({ default: catalog }) => {
+      const done = Promise.resolve().then(load).then(({ default: catalog }) => {
         const into = texts.get(tag) ?? new Map<string, string>();
         texts.set(tag, into);
         for (const [id, text] of Object.entries(catalog)) {
@@ -106,13 +106,17 @@ export async function loadLocale(locale: Locale = current) {
       pending.push(done);
     }
   }
-  await Promise.all(pending);
+  // Boot and language switches recover from an unavailable source catalog. Wait for
+  // the other modules before they draw, even when a different chunk failed first.
+  const results = await Promise.allSettled(pending);
   // A module's catalog that arrives after the page first drew (an editor's) is new text: what was worked out from the
   // texts before it, by `useT()`'s function, is worked out again.
   if (arrived) {
     textsRevision++;
     listeners.forEach((listener) => listener());
   }
+  const failed = results.find(result => result.status === "rejected");
+  if (failed) throw failed.reason;
 }
 
 const listeners = new Set<() => void>();

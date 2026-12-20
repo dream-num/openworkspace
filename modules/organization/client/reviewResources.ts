@@ -12,8 +12,6 @@ const resources = {
   "organization.accessReview.type.approvals.template": "ClipboardList",
   "organization.accessReview.type.approvals.request": "ClipboardList",
   "organization.accessReview.type.projects.project": "Flag",
-  "organization.accessReview.type.projects.decision": "ListChecks",
-  "organization.accessReview.type.projects.proposal": "FileText",
   "organization.accessReview.type.forms.form": "ClipboardList",
   "organization.accessReview.type.forms.response": "FileText",
   "organization.accessReview.type.recording.recording": "Video",

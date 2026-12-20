@@ -57,9 +57,32 @@ export function engineFilename(engine, platform = hostPlatform()) {
   return engine.name + ".node";
 }
 
-export function asset(engine, platform) {
+// A change to Rust code or packaging can leave Cargo.lock untouched. Pin the same inputs on
+// every host, including Windows checkouts with CRLF.
+export function engineRelease(base = root) {
+  const files = ["scripts/build-engines.mjs", "scripts/engines.mjs", "scripts/engine-licenses.mjs", "scripts/licenses.mjs", "LICENSE"];
+  function collect(dir) {
+    for (const entry of readdirSync(join(base, dir), { withFileTypes: true })) {
+      const name = entry.name;
+      const path = dir + "/" + name;
+      if (entry.isDirectory()) {
+        if (!["node_modules", "target", "dist", ".git"].includes(name)) collect(path);
+      } else if (entry.isFile() && /^(?:.*\.(?:rs|toml)|Cargo\.lock|package\.json)$/.test(name)) {
+        files.push(path);
+      }
+    }
+  }
+  for (const dir of engineWorkspaces(base)) collect(dir);
+  const digest = createHash("sha256");
+  for (const file of files.sort()) {
+    digest.update(file).update("\0").update(readFileSync(join(base, file), "utf8").replaceAll("\r\n", "\n")).update("\0");
+  }
+  return "engines-" + digest.digest("hex").slice(0, 20);
+}
+
+export function asset(engine, platform, base = root) {
   const workspace = engine.workspace ?? "engines";
-  const lock = readFileSync(join(root, workspace, "Cargo.lock"), "utf8").replaceAll("\r\n", "\n");
+  const lock = readFileSync(join(base, workspace, "Cargo.lock"), "utf8").replaceAll("\r\n", "\n");
   const version = createHash("sha256").update(lock).digest("hex").slice(0, 16);
   if (engine.kind === "binary") {
     return engine.binary + "-" + platform + "-" + version + (platform.startsWith("win32-") ? ".exe" : "");

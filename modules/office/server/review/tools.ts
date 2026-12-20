@@ -164,11 +164,13 @@ export function reviewTools({ reviews, offered, engine }: ReviewToolOptions): Ca
       return { revision, passages, ...(more ? { nextCursor: revision + ":" + (start + limit) } : {}) };
     }, working),
 
-    defined<{ id: string }>({
+    defined<{ id: string; fresh?: boolean }>({
       ...command, id: ids.open, idempotent: true, acts: [{ act: "write_worktree", resource: "drive.file", target: "id" }],
       description: "Answers your worktree of a document whose agent changes need review, making it from the main document when you have none being written. The document tools do this by themselves at your first change; an agent that edits through a collaboration session calls it first and then opens the worktree's own routes, /universer-api/worktrees/<worktree id>, where its changes are taken. An agent that drives a browser opens `page` instead, with ?token= and its access token after it, in a browser where its person is signed in: an agent in a person's ordinary browser session would otherwise be taken for the person. Refused for a caller whose changes go to the main document.",
-      input: { type: "object", required: ["id"], properties: { id: fileId } }, output: worktreeSchema,
-    }, ({ id }, context) => reviews.open(context, id), working),
+      input: { type: "object", required: ["id"], properties: {
+        id: fileId, fresh: { type: "boolean", description: "Fail if you already have a worktree in progress." },
+      } }, output: worktreeSchema,
+    }, ({ id, fresh }, context) => reviews.open(context, id, fresh), working),
 
     defined<{ id: string; worktree: string; content?: boolean }>({
       ...query, id: ids.preview, acts: [{ act: "read", resource: "drive.file", target: "id" }],

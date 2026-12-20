@@ -58,16 +58,17 @@ For a cluster in a single media region, use `setting:rtc.mediaCluster` (`WORKSPA
 
 ### Recording
 
-1. The administrator runs a recorder (Outside, 3) and allows its receiving address at the media service.
-2. On the workspace's machine: `setting:recording.recorderUrl` (`WORKSPACE_RECORDING_URL`), the recorder's private address; `setting:recording.recorderSecret` (`WORKSPACE_RECORDING_SECRET`), at least 32 bytes, shared with the recorder, typed by the administrator on the machines; `WORKSPACE_RECORDING_REGION`, where it runs; and `setting:recording.exitAddresses` (`WORKSPACE_RECORDING_EXIT_ADDRESSES`), the addresses a recorder may ask tracks to be sent to. Restart.
-3. `setting:recording.allowed`: whether an authorized host may record. It is a limit: off unless the deployment turns it on (`WORKSPACE_RECORDING_ALLOWED=true`), and an organization may turn it off for itself, never on beyond the deployment. Ask first: from then on calls may be recorded, and everyone in a recorded call sees that it is.
+1. Check the local recorder started by `pnpm start` or `ows start` after installation, or the external recorder (Outside, 3). Its receiving address must be allowed at the media service.
+2. For an external recorder, configure `setting:recording.recorderUrl` (`WORKSPACE_RECORDING_URL`), the recorder's private address; `setting:recording.recorderSecret` (`WORKSPACE_RECORDING_SECRET`), at least 32 bytes, shared with the recorder, typed by the administrator on the machines; `WORKSPACE_RECORDING_REGION`, where it runs; and `setting:recording.exitAddresses` (`WORKSPACE_RECORDING_EXIT_ADDRESSES`), the addresses a recorder may ask tracks to be sent to. Restart.
+3. `setting:recording.allowed`: whether an authorized host may record. It is a limit: off until a deployment administrator enables **Allow recording for all organizations** in Admin › Apps › Recording or the host sets `WORKSPACE_RECORDING_ALLOWED=true`, and an organization may turn it off for itself, never on beyond the deployment. An explicit host denial overrides the saved switch. Ask first because calls can then be recorded. Everyone in a recorded call sees that it is.
 4. `setting:recording.retentionDays`: the most days a recording is kept; an organization may shorten the deployment's limit.
 5. `setting:recording.transcription`: whether a transcript is made by itself once a recording ends: `off`, `ready` (after a complete recording) or `ready-or-partial`. Nothing starts by itself unless an administrator says so; where no transcript can be made, the recording says `not_configured` and stays as it is.
 
 6. `setting:recording.autoStart` starts tracks on the first media-enabled Meet host or co-host admission. The recording indicator is visible to participants. A host can stop it. Joining again leaves it stopped.
-7. `setting:recording.quality` chooses the organization's default shared-screen and video recording quality: `standard` (720p), `high` (1080p) or `screen_hd` (high-detail shared screen). Hosts can override this per recording or per meeting auto-capture profile.
-8. `setting:transcription.fileInDrive` automatically saves an organizer's finished automatic meeting transcript as a Drive document in their Meet Recordings folder.
-9. `setting:minutes.automatic` requests a private cited draft after the organizer's automatic transcript finishes. Enable Meeting minutes for the organization and select a structured-output model. With Drive and Office installed, the organizer receives an editable Smart Doc in My Drive. Both automatic settings default to off.
+7. `setting:recording.outputFormat` lets a deployment administrator choose MP4 (H.264 and Opus, the default) or WebM (VP8 and Opus) in **Meeting recording format** for all organizations. For `admin_setting_change`, use `deployment: true`, `value` of `mp4` or `webm`, and the current version. This applies to the final video mix of new recordings. Audio-only mixes stay in Ogg.
+8. `setting:recording.quality` chooses the organization's default shared-screen and video recording quality: `standard` (720p), `high` (1080p) or `screen_hd` (high-detail shared screen). Hosts can override this per recording or per meeting auto-capture profile.
+9. `setting:transcription.fileInDrive` automatically saves an organizer's finished automatic meeting transcript as a Drive document in their Meet Recordings folder.
+10. `setting:minutes.automatic` requests a private cited draft after the organizer's automatic transcript finishes. Enable Meeting minutes for the organization and select a structured-output model. With Drive and Office installed, the organizer receives an editable Smart Doc in My Drive. Both automatic settings default to off.
 
 ### Live captions
 

@@ -144,8 +144,8 @@ test("An active project leaves the Calendar and Tasks controls reachable on phon
     for (const width of [320, 1160, 1400]) {
       await page.setViewportSize({ width, height: 844 });
       for (const destination of ["Calendar", "Tasks"]) {
-        await expect(indicator).toBeInViewport({ ratio: 1 });
         await expect(modes).toBeInViewport({ ratio: 1 });
+        await expect(indicator).toHaveCount(0);
         await page.getByRole("button", { name: "Main menu", exact: true }).click({ trial: true });
         await page.getByRole("button", { name: /^Account:/ }).click({ trial: true });
         const link = modes.getByRole("link", { name: destination });

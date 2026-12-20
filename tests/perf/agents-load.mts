@@ -65,7 +65,10 @@ const models = {
     try {
       calls[priority]++;
       await sleep(MODEL_MS);
-      if (input.output) return { text: "", output: { act: true, task: "Write the person's summary and to-dos." }, toolCalls: [], finish: "stop" as const, usage: {} };
+      if (input.output) {
+        const { decisions } = input.output.properties as { decisions: { minItems: number } };
+        return { text: "", output: { decisions: Array(decisions.minItems).fill("act") }, toolCalls: [], finish: "stop" as const, usage: {} };
+      }
       return { text: "Done.", toolCalls: [], finish: "stop" as const, usage: {} };
     } finally { busy--; pump(); }
   },

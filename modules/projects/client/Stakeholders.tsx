@@ -222,10 +222,10 @@ function TeamDialog({ action, goal, groups, busy, error, close, run }: {
   return <Dialog title={title} className="prj-dialog prj-team-dialog" onClose={() => { if (!busy) close(); }}>
     <form onSubmit={event => { event.preventDefault(); if (!busy && !disabled) void run(submit); }}>
       {action.type === "person" && <>
-        {person ? <PersonChip id={person.userId} name={name} size={28}/> : <>
-          <PeoplePicker kinds={["person"]} label={t("projects.team.find")} placeholder={t("projects.team.find")}
+        {person ? <PersonChip id={person.userId} name={name}/> : <>
+          <PeoplePicker floating kinds={["person"]} label={t("projects.team.find")} placeholder={t("projects.team.find")}
             disabled={busy} exclude={goal.participants.map(row => row.userId)} onPick={setPicked}/>
-          {picked && <PersonChip id={picked.id} name={picked.name} size={28}/>}
+          {picked && <PersonChip id={picked.id} name={picked.name}/>}
           {picked?.guest && <p role="alert">{t("projects.team.guest")}</p>}
         </>}
         {person?.userId !== goal.ownerId && <label>{t("projects.team.role")}

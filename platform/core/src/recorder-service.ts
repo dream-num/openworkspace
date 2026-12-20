@@ -1,3 +1,4 @@
+import type { TrackSource } from "./call.ts";
 import type { RecordingQuality } from "./call-artifacts.ts";
 import type { MediaExitTarget, MediaRtpParameters, MediaSrtpParameters } from "./media-service.ts";
 
@@ -82,6 +83,18 @@ export interface RecorderNode {
 export const recorderModes = ["audio", "tracks"] as const;
 export type RecorderMode = (typeof recorderModes)[number];
 
+/** Only the final video mix uses the deployment choice. Incoming codecs and audio-only mixes are independent. */
+export const recordingOutputFormats = ["mp4", "webm"] as const;
+export type RecordingOutputFormat = (typeof recordingOutputFormats)[number];
+export const meetingMixes = {
+  mp4: { name: "meeting.mp4", mediaType: "video/mp4" },
+  webm: { name: "meeting.webm", mediaType: "video/webm" },
+  ogg: { name: "meeting.ogg", mediaType: "audio/ogg" },
+} as const;
+export function isMeetingMix(object: { name: string; mediaType: string }) {
+  return Object.values(meetingMixes).some(mix => mix.name === object.name && mix.mediaType === object.mediaType);
+}
+
 export const recorderTrackStates = ["allocated", "ready", "receiving", "stopped", "failed"] as const;
 export interface RecorderTrack {
   trackId: string;
@@ -140,15 +153,17 @@ export interface RecorderManifest {
   /** From the session's start, when capture stopped. */
   stoppedMs: number;
   tracks: RecorderTrackResult[];
+  /** An optional meeting-time mix. The originals remain authoritative for transcript anchors. */
+  composition?: RecorderObject;
 }
 export type RecorderFinal = { state: "running"; progress?: number } | { state: "done"; manifest: RecorderManifest } | { state: "failed"; reason: string };
 
 export interface RecorderRpc {
   "node.describe": { request: Record<string, never>; response: RecorderNode };
   /** Opens a session, or answers the one this recording has. */
-  "session.open": { request: { operationId: string; recordingId: string; workspace: string; mode: RecorderMode; quality?: RecordingQuality }; response: RecorderSession };
+  "session.open": { request: { operationId: string; recordingId: string; workspace: string; mode: RecorderMode; quality?: RecordingQuality; outputFormat?: RecordingOutputFormat }; response: RecorderSession };
   /** Opens a receiving address for a track and answers it; the workspace checks it before any exit is made there. */
-  "track.add": { request: { operationId: string; recordingId: string; trackId: string; kind: "audio" | "video"; prepareSpeech?: boolean }; response: { target: MediaExitTarget } };
+  "track.add": { request: { operationId: string; recordingId: string; trackId: string; kind: "audio" | "video"; source?: TrackSource; prepareSpeech?: boolean }; response: { target: MediaExitTarget } };
   /** Starts listening with what the exit sends; answers once it can receive, which is when the exit is resumed. */
   "track.start": { request: { recordingId: string; trackId: string; rtpParameters: MediaRtpParameters; srtp?: MediaSrtpParameters }; response: { ready: true } };
   /** Ends a track: its last segment is closed and kept. */

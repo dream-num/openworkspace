@@ -601,13 +601,16 @@ test("Publish an approval template and route a request to a group member", async
     await call(page, "organization.group.save", { name: "Project private policy", policyOnly: true });
     await visit(page, "#/approvals/templates");
     await page.locator(".ap-starter", { hasText: "Expense claim" }).getByRole("button", { name: "Customize" }).click();
-    await page.getByLabel("Approver rule").first().selectOption("group");
+    await page.getByRole("button", { name: "Approval chain", exact: true }).click();
+    await page.locator(".ap-node").filter({ hasText: "Direct manager review" }).click();
+    await page.getByRole("combobox", { name: "Approver rule" }).selectOption("group");
     await page.getByRole("combobox", { name: "Group approvers" }).first().fill("Project");
     const option = page.getByRole("option", { name: /Project Leads/ }).first();
     await expect(option).toBeVisible();
     await expect(page.getByRole("option", { name: /Project private policy/ })).toHaveCount(0);
     await option.click();
     await page.getByRole("button", { name: "Save and publish", exact: true }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Confirm publication" }).click();
     await expect(page.getByText("Template version published.")).toBeVisible();
 
     await visit(requester.page, "#/approvals");
@@ -636,6 +639,7 @@ test("Publish an approval template and route a request to a group member", async
     await visit(reviewer.page, "#/approvals");
     await reviewer.page.getByRole("link", { name }).click();
     await reviewer.page.getByRole("main").getByRole("button", { name: "Approve", exact: true }).click();
+    await reviewer.page.getByRole("button", { name: "Confirm approval" }).click();
     await expect(reviewer.page.locator(".ap-pill-status-approved").first()).toBeVisible();
     await requester.page.reload();
     await expect(requester.page.locator(".ap-pill-status-approved").first()).toBeVisible();
@@ -787,7 +791,7 @@ test("Effective access matches each reader, inherited changes and public form av
   });
 });
 
-test("Access review follows list membership, protected ranges, space membership and decision sharing", async ({ browser }) => {
+test("Access review follows list membership, protected ranges, space membership and project sharing", async ({ browser }) => {
   test.setTimeout(150_000);
   await withGroupMembers(browser, ["Writer", "Reader", "Unrelated"], async (admin, [writer, reader, outside]) => {
     const owner = await sessionUserId(admin);
@@ -916,19 +920,14 @@ test("Access review follows list membership, protected ranges, space membership 
     expect(await access(writer.page)).toBeUndefined();
     expect(await entry(writer.id, "calendar.freebusy", calendar)).toBeUndefined();
 
-    // A consulted participant can contribute to the decision, but cannot change its governance.
-    const decision = await create("projects.decision.create", {
-      question: "Select a date", deciderIds: [reader.id], consultedIds: [writer.id],
+    const project = await create("projects.project.create", {
+      title: "Delivery dates", participants: [{ userId: writer.id, role: "contributor" }],
     });
-    const updated = await call<{ question: string }>(writer.page, "projects.decision.update", {
-      id: decision.id, question: "Select a delivery date",
-    });
-    expect(updated.question).toBe("Select a delivery date");
-    await denied(writer.page, "projects.decision.update", { id: decision.id, deciderIds: [writer.id] });
-    await denied(outside.page, "projects.decision.get", { id: decision.id });
-    expect((await entry(writer.id, "projects.decision", decision.id))?.actions?.edit?.allowed).toBe(true);
-    expect(await entry(outside.id, "projects.decision", decision.id)).toBeUndefined();
-    await show(writer.id, "projects.decision", updated.question, "Commenter", "50-decision");
+    await call(writer.page, "projects.project.get", { projectId: project.id });
+    await denied(writer.page, "projects.project.update", { projectId: project.id, title: "Blocked" });
+    await denied(outside.page, "projects.project.get", { projectId: project.id });
+    expect(await entry(outside.id, "projects.project", project.id)).toBeUndefined();
+    await show(writer.id, "projects.project", "Delivery dates", "Commenter", "50-project");
 
     const form = await create("forms.form.create", {
       title: "Delivery survey",

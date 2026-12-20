@@ -4,7 +4,7 @@ import type { ComponentType, ReactNode } from "react";
 import type { FileCapabilities } from "@open-workspace/core/access";
 import type { AgentFace, FaceState } from "@open-workspace/core/agent-face";
 import type { CoverUnit, Scope } from "@open-workspace/core/api";
-import type { ApprovalFormSchema, ApprovalTemplateView } from "@open-workspace/core/approvals";
+import type { ApprovalAttachment, ApprovalFormSchema, ApprovalTemplateView } from "@open-workspace/core/approvals";
 import type { FeatureSuiteId } from "@open-workspace/core/feature-suites";
 import type { PlainDate, TimeZoneId } from "@open-workspace/core/localization";
 import type { ReturnTarget } from "@open-workspace/core/navigation";
@@ -99,6 +99,19 @@ export interface AppPageProps { app: AppManifest; route: string; files: Workspac
 
 /** A page hosted inside another app's surface. Internal links stay under base, without the leading hash. */
 export interface EmbeddedPageProps { base: string; route: string }
+
+/** References use the viewer's own permissions when opened in Drive or Approvals. */
+export interface ApprovalMaterialsProps {
+  files: ApprovalAttachment[];
+  requestIds: string[];
+  catalog?: WorkspaceFile[];
+  onPreview?: (file: WorkspaceFile, files: WorkspaceFile[]) => void;
+  previewFileId?: string;
+  excludeFileId?: string;
+  excludeRequestId?: string;
+  disabled?: boolean;
+  onChange?: (files: ApprovalAttachment[], requestIds: string[]) => void;
+}
 
 /** The host supplies its own submission action while Approvals owns the form and route preview. */
 export interface ApprovalFormProps {
@@ -296,8 +309,19 @@ export interface NotificationStreamProps {
   mentions?: (before?: number) => Promise<{ rows: { id: string; at: number; unread: boolean; content: ReactNode }[]; next?: number }>;
 }
 
+/** Private notices may offer an in-place review. The host keeps the review open across card and bell refreshes. */
+export interface NotificationReviewProps {
+  reference: string;
+  placement: "card" | "list";
+  later?: ReactNode;
+  /** A refreshed private notice may no longer have anything to review. */
+  onEmpty?(): void;
+  open(render: (close: (completed?: boolean) => void) => ReactNode): void;
+}
+
 export interface AppManifest {
   notificationFeed?: NotificationFeed;
+  notificationReview?: { resourceType: string; Content: ComponentType<NotificationReviewProps> };
   NotificationStream?: ComponentType<NotificationStreamProps>;
   /** The first part of the app's addresses: `#/<id>` and everything under it. */
   id: string;
@@ -326,6 +350,12 @@ export interface AppManifest {
   embeddedPages?: Readonly<Record<string, ComponentType<EmbeddedPageProps>>>;
   /** The same lazy request form used by the approval center, including its validation and route preview. */
   approvalForm?: ComponentType<ApprovalFormProps>;
+  approvalNext?: ComponentType<{ excludeId: string }>;
+  approvalMaterials?: ComponentType<ApprovalMaterialsProps>;
+  /** Let other apps review files using Drive's read-only viewer and download rules. */
+  fileApprovalReview?: ComponentType<{ fileId: string; approvalId: string; onClose: () => void; onChanged: () => void }>;
+  fileReview?: ComponentType<{ files: WorkspaceFile[]; versions?: Record<string, number>; initialId: string; onClose: () => void }>;
+  downloadArchive?: (files: WorkspaceFile[], versions?: Record<string, number>) => Promise<void>;
   /** A lazy navigation rail a pack may keep beside a related app's own sidebar. */
   companionRail?: ComponentType;
   /** App-owned recent entries for a navigation flyout, loaded only while open. */

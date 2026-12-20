@@ -1,59 +1,22 @@
 import { LocalDateField } from "@open-workspace/client-core/ui/TextField";
-import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
-import type { Role, Subject } from "@open-workspace/core/access";
-import { callCapability } from "@open-workspace/client-core/capabilities";
+import { ArchiveProject, GenerateBriefingModal, ReportFormatIcon, ShareGoalModal } from "./ProjectActions";
+import { SourceLink } from "./ProjectLinks";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { displayTimeZone } from "@open-workspace/client-core/localization";
 import { useLiveEvents } from "@open-workspace/client-core/live";
 import { useProjectIdentity } from "@open-workspace/client-core/project-identity";
 import { useT } from "@open-workspace/client-core/i18n";
-import { reminderInstant, sourceKind } from "./project-sources";
+import { projectRetention, reminderInstant, sourceKind } from "./project-sources";
 import { displayDate } from "@open-workspace/client-core/model";
-import { PeoplePicker } from "@open-workspace/client-core/people/PeoplePicker";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
-import { errorText, Modal } from "@open-workspace/client-core/shell";
+import { errorText } from "@open-workspace/client-core/shell";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import {
-  AppWindow,
-  ArrowLeft,
-  Building,
-  Check,
-  ChevronDown,
-  ChevronRight,
-  Clock3,
-  Copy,
-  FactCheck,
-  FileText,
-  FolderKanban,
-  Link as LinkIcon,
-  Plus,
-  Radar,
-  RefreshCw,
-  Share2,
-  Slideshow,
-  TriangleAlert,
-  UserPlus,
-  Users,
-  X,
-} from "@open-workspace/client-core/ui/icons";
+import { AppWindow, Archive, ArrowLeft, Check, ChevronDown, ChevronRight, Clock3, Copy, FactCheck, FolderKanban, Link as LinkIcon, Pencil, Plus, RefreshCw, Share2, TriangleAlert, X } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { passageAnchorHref } from "@open-workspace/core/anchors";
-import {
-  PROJECT_CAPABILITIES,
-  PROJECT_EVENTS,
-  PROJECT_RESOURCE_TYPE,
-  type ProjectRecord,
-  type GoalAdvisorFinding,
-  type GoalBinding,
-  type GoalReportArtifact,
-  type GoalReportFormat,
-  type GoalShareGrantView,
-  type GoalWatch,
-} from "@open-workspace/core/projects";
-import type { DecisionRecord } from "@open-workspace/core/project-records";
+import { PROJECT_CAPABILITIES, PROJECT_EVENTS, PROJECT_RESOURCE_TYPE, type ProjectRecord, type GoalAdvisorFinding, type GoalReportArtifact, type GoalShareGrantView, type GoalWatch } from "@open-workspace/core/projects";
 import { capability, provideSurface, providerId } from "@open-workspace/client-core/surface";
 import { FILE_RESOURCE } from "@open-workspace/core/surface";
-import { recordsApi } from "./api";
 import { Dialog } from "@open-workspace/client-core/home/dialogs";
 import type { WorkspaceFile } from "@open-workspace/client-core/model";
 import { projectApi } from "./project-api";
@@ -69,19 +32,6 @@ import { Stakeholders } from "./Stakeholders";
 const mainTabs = ["overview", "communication", "people", "progress", "approvals", "graph"] as const;
 const moreTabs = ["related", "reference", "review", "automation"] as const;
 const tabs = [...mainTabs, ...moreTabs] as const;
-const DEPARTMENT_SUBJECT_KIND = ["organization", "department"].join(".") as `${string}.${string}`;
-
-interface DirectoryGroup {
-  id: string;
-  name: string;
-}
-
-interface DirectoryDepartment {
-  id: string;
-  name: string;
-  displayPath?: string;
-}
-
 function formatWhen(value: string | number | undefined, locale: string): string {
   if (value === undefined || value === "") return "";
   const ms = typeof value === "number" ? value : Date.parse(value);
@@ -101,264 +51,10 @@ function goalStateBadgeClass(state: ProjectRecord["state"]): string {
   return "dg-badge dg-badge-danger";
 }
 
-function decisionStateBadgeClass(state: DecisionRecord["state"]): string {
-  if (state === "decided" || state === "done" || state === "reviewed") return "dg-badge dg-badge-ok";
-  if (state === "carrying_out") return "dg-badge dg-badge-warn";
-  if (state === "ready") return "dg-badge dg-badge-primary";
-  if (state === "withdrawn") return "dg-badge dg-badge-danger";
-  return "dg-badge dg-badge-neutral";
-}
-
 function watchStatusBadgeClass(status: GoalWatch["status"]): string {
   if (status === "triggered") return "dg-badge dg-badge-danger";
   if (status === "watching") return "dg-badge dg-badge-ok";
   return "dg-badge dg-badge-neutral";
-}
-
-function ReportFormatIcon({ format }: { format: GoalReportFormat }) {
-  if (format === "site") return <AppWindow size={16} aria-hidden />;
-  if (format === "slide") return <Slideshow size={16} aria-hidden />;
-  return <FileText size={16} aria-hidden />;
-}
-
-async function fetchDirectoryCatalog(): Promise<{
-  groups: DirectoryGroup[];
-  departments: DirectoryDepartment[];
-}> {
-  const [rawGroups, rawDepts] = await Promise.all([
-    callCapability<DirectoryGroup[]>("organization.group.list", {}).catch(() => []),
-    callCapability<{ departments?: DirectoryDepartment[] }>("organization.department.list", { includeArchived: false }).catch(() => ({ departments: [] })),
-  ]);
-  const groups = (Array.isArray(rawGroups) ? rawGroups : []).sort((a, b) => a.name.localeCompare(b.name));
-  const departments = (rawDepts?.departments ?? []).sort((a, b) => (a.displayPath || a.name).localeCompare(b.displayPath || b.name));
-  return { groups, departments };
-}
-
-function GoalDialog({ id, title, icon, onClose, children }: {
-  id: string;
-  title: string;
-  icon: ReactNode;
-  onClose: () => void;
-  children: ReactNode;
-}) {
-  const t = useT();
-  const heading = id + "-title";
-  return (
-    <Modal className="dc-modal dg-dialog" labelledBy={heading} onClose={onClose}>
-      <div className="dg-modal" data-testid={id}>
-        <div className="dg-modal-head">
-          <h2 id={heading}>{icon}{title}</h2>
-          <button type="button" className="dc-icon-btn" onClick={onClose} aria-label={t("projects.workspace.cancel")}>
-            <X size={20} aria-hidden />
-          </button>
-        </div>
-        {children}
-      </div>
-    </Modal>
-  );
-}
-
-function ShareGoalModal({
-  goal,
-  shares,
-  isOwner,
-  busy,
-  onGrantShare,
-  onRevokeShare,
-  onCopyLink,
-  onClose,
-}: {
-  goal: ProjectRecord;
-  shares: GoalShareGrantView[];
-  isOwner: boolean;
-  busy: boolean;
-  onGrantShare: (subject: Subject, role: Role) => Promise<void>;
-  onRevokeShare: (subject: Subject) => Promise<void>;
-  onCopyLink: () => void;
-  onClose: () => void;
-}) {
-  const t = useT();
-  const [tab, setTab] = useState<"user" | "group" | "department" | "members">("user");
-  const [catalog, setCatalog] = useState<{
-    groups: DirectoryGroup[];
-    departments: DirectoryDepartment[];
-  }>({ groups: [], departments: [] });
-  const [selectedId, setSelectedId] = useState("");
-  const [selectedRole, setSelectedRole] = useState<Role>("viewer");
-
-  useEffect(() => {
-    void fetchDirectoryCatalog().then(setCatalog);
-  }, []);
-
-  const groupNameById = new Map(catalog.groups.map((g) => [g.id, g.name]));
-  const deptNameById = new Map(catalog.departments.map((d) => [d.id, d.displayPath || d.name]));
-
-  async function handleGrant(event: FormEvent) {
-    event.preventDefault();
-    const id = selectedId.trim();
-    if (tab === "members") return onGrantShare({ kind: "members" }, "viewer");
-    if (!id) return;
-    const subject: Subject =
-      tab === "user"
-        ? { kind: "user", id }
-        : tab === "group"
-          ? { kind: "group", id }
-          : { kind: DEPARTMENT_SUBJECT_KIND, id };
-    await onGrantShare(subject, selectedRole);
-    setSelectedId("");
-  }
-
-  const sharedAccess = shares;
-
-  function coreRoleLabel(role: Role): string {
-    if (role === "manager") return t("projects.workspace.shareManager");
-    if (role === "editor") return t("projects.workspace.shareRoleEditor");
-    if (role === "commenter") return t("projects.workspace.shareRoleCommenter");
-    return t("projects.workspace.shareRoleViewer");
-  }
-
-  return (
-    <GoalDialog id="goal-share-modal" title={t("projects.workspace.shareHeading")} icon={<Share2 size={24}/>} onClose={onClose}>
-      <p className="dg-item-meta">{t("projects.workspace.shareLead")}</p>
-
-      {isOwner && (
-        <form className="dg-inline-form" onSubmit={(e) => void handleGrant(e)}>
-          <div className="dg-segmented" style={{ alignSelf: "flex-start" }}>
-            {(["user", "group", "department", "members"] as const).map((kind) => (
-              <button
-                key={kind}
-                type="button"
-                className={tab === kind ? "dg-seg-active" : undefined}
-                data-testid={`goal-share-tab-${kind}`}
-                onClick={() => { setTab(kind); setSelectedId(""); }}
-              >
-                {kind === "user"
-                  ? t("projects.workspace.shareTabUser")
-                  : kind === "group"
-                    ? t("projects.workspace.shareTabGroup")
-                    : kind === "department" ? t("projects.workspace.shareTabDepartment") : t("projects.workspace.members")}
-              </button>
-            ))}
-          </div>
-
-          {tab === "members" ? <p>{t("projects.workspace.allNotice")}</p> : <div className="dg-inline-form-row">
-            {tab === "user" ? (
-              selectedId ? <div className="dg-person-meta">
-                <PersonChip id={selectedId}/>
-                <button type="button" className="dc-icon-btn" disabled={busy} aria-label={t("projects.workspace.cancel")}
-                  onClick={() => setSelectedId("")}><X size={16}/></button>
-              </div> : <PeoplePicker kinds={["person"]} exclude={[goal.ownerId]} disabled={busy}
-                label={t("projects.workspace.sharePersonLabel")} placeholder={t("projects.team.find")}
-                onPick={person => setSelectedId(person.id)}/>
-            ) : tab === "group" ? (
-              <SelectControl
-                className="dg-select"
-                value={selectedId}
-                aria-label={t("projects.workspace.shareTabGroup")}
-                data-testid="goal-share-group-select"
-                onChange={(e) => setSelectedId(e.target.value)}
-              >
-                <option value="">{t("projects.workspace.shareSelectGroup")}</option>
-                {catalog.groups.map((g) => (
-                  <option key={g.id} value={g.id}>{g.name}</option>
-                ))}
-              </SelectControl>
-            ) : (
-              <SelectControl
-                className="dg-select"
-                value={selectedId}
-                aria-label={t("projects.workspace.shareTabDepartment")}
-                data-testid="goal-share-dept-select"
-                onChange={(e) => setSelectedId(e.target.value)}
-              >
-                <option value="">{t("projects.workspace.shareSelectDepartment")}</option>
-                {catalog.departments.map((d) => (
-                  <option key={d.id} value={d.id}>{d.displayPath || d.name}</option>
-                ))}
-              </SelectControl>
-            )}
-
-            <SelectControl
-              className="dg-select"
-              value={selectedRole}
-              aria-label={t("projects.workspace.roleSelectLabel")}
-              data-testid="goal-share-role-select"
-              onChange={(e) => setSelectedRole(e.target.value as Role)}
-            >
-              <option value="viewer">{t("projects.workspace.shareRoleViewer")}</option>
-              <option value="commenter">{t("projects.workspace.shareRoleCommenter")}</option>
-              <option value="editor">{t("projects.workspace.shareRoleEditor")}</option>
-              <option value="manager">{t("projects.workspace.shareManager")}</option>
-            </SelectControl>
-          </div>}
-          <div style={{ display: "flex", justifyContent: "flex-end" }}>
-            <button type="submit" className="dc-primary dg-btn dg-btn-sm" disabled={busy || (tab !== "members" && !selectedId.trim())} data-testid="goal-share-add-btn">
-              <UserPlus size={16} aria-hidden />
-              <span>{t("projects.workspace.addParticipantSubmit")}</span>
-            </button>
-          </div>
-        </form>
-      )}
-
-      <div className="dg-list">
-        {goal.participants.map((p) => (
-          <div key={p.userId} className="dg-person-row">
-            <div className="dg-person-meta">
-              <PersonChip id={p.userId} name={p.name} size={22} />
-              <span className="dg-badge dg-badge-neutral">{t(`workspace.project.role.${p.role}`)}</span>
-            </div>
-          </div>
-        ))}
-
-        {sharedAccess.length > 0 && (
-          <>
-            <div className="dg-item-meta" style={{ fontWeight: 600, marginTop: "4px" }}>
-              {t("projects.workspace.shareGroupsHeading")}
-            </div>
-            {sharedAccess.map((g, idx) => {
-              const display =
-                g.subject.kind === "group"
-                  ? groupNameById.get(g.subject.id) ?? g.label ?? g.subject.id
-                  : g.subject.kind === DEPARTMENT_SUBJECT_KIND
-                    ? deptNameById.get(g.subject.id) ?? g.label ?? g.subject.id
-                    : g.subject.kind === "members" ? t("projects.workspace.members") : g.label ?? g.subject.kind;
-              return (
-                <div key={`${g.subject.kind}-${idx}`} className="dg-person-row" data-testid={`goal-share-grant-${g.subject.kind}`}>
-                  <div className="dg-person-meta">
-                    {g.subject.kind === "user" ? <PersonChip id={g.subject.id} name={g.label}/> : <>
-                      {g.subject.kind === DEPARTMENT_SUBJECT_KIND ? <Building size={16} aria-hidden /> : <Users size={16} aria-hidden />}
-                      <strong style={{ fontSize: "13px" }}>{display}</strong>
-                    </>}
-                    <span className="dg-badge dg-badge-primary">{coreRoleLabel(g.role)}</span>
-                  </div>
-                  {isOwner && (
-                    <button
-                      type="button"
-                      className="dg-btn dg-btn-sm dg-btn-ghost"
-                      disabled={busy}
-                      onClick={() => void onRevokeShare(g.subject as Subject)}
-                    >
-                      {t("projects.workspace.removeParticipant")}
-                    </button>
-                  )}
-                </div>
-              );
-            })}
-          </>
-        )}
-      </div>
-
-      <div className="dg-modal-footer">
-        <button type="button" className="dg-btn dg-btn-sm dg-btn-ghost" onClick={onCopyLink} data-testid="goal-share-copy-link">
-          <Copy size={16} aria-hidden />
-          <span>{t("projects.workspace.shareCopyLink")}</span>
-        </button>
-        <button type="button" className="dc-primary dg-btn dg-btn-sm" onClick={onClose}>
-          {t("projects.workspace.done")}
-        </button>
-      </div>
-    </GoalDialog>
-  );
 }
 
 interface DisplayFinding {
@@ -418,89 +114,6 @@ function buildDisplayFindings(findings: GoalAdvisorFinding[]): {
   return { focus, other };
 }
 
-function GenerateBriefingModal({
-  busy,
-  audience,
-  prompt,
-  onAudienceChange,
-  onPromptChange,
-  onGenerate,
-  onClose,
-}: {
-  busy: string;
-  audience: string;
-  prompt: string;
-  onAudienceChange: (value: string) => void;
-  onPromptChange: (value: string) => void;
-  onGenerate: (format: GoalReportFormat) => Promise<void>;
-  onClose: () => void;
-}) {
-  const t = useT();
-  return (
-    <GoalDialog id="goal-report-modal" title={t("projects.workspace.reportsHeading")} icon={<AppWindow size={24}/>} onClose={onClose}>
-      <p className="dg-item-meta">{t("projects.workspace.reportsLead")}</p>
-
-      <div className="dc-form">
-        <label className="dc-field">
-          <span>{t("projects.workspace.reportAudienceLabel")}</span>
-          <input
-            type="text"
-            className="dg-input"
-            value={audience}
-            placeholder={t("projects.workspace.reportAudiencePlaceholder")}
-            data-testid="goal-report-audience-input"
-            onChange={(e) => onAudienceChange(e.target.value)}
-          />
-        </label>
-        <label className="dc-field">
-          <span>{t("projects.workspace.reportPromptLabel")}</span>
-          <input
-            type="text"
-            className="dg-input"
-            value={prompt}
-            placeholder={t("projects.workspace.reportPromptPlaceholder")}
-            data-testid="goal-report-prompt-input"
-            onChange={(e) => onPromptChange(e.target.value)}
-          />
-        </label>
-      </div>
-
-      <div className="dg-report-actions">
-        <button
-          type="button"
-          className="dc-primary dg-btn"
-          {...pendingButton(busy === "report-site", busy !== "", t("projects.workspace.generating"))}
-          data-testid="goal-generate-site-btn"
-          onClick={() => void onGenerate("site")}
-        >
-          <AppWindow size={16} aria-hidden />
-          <span>{t("projects.workspace.generateSite")}</span>
-        </button>
-        <button
-          type="button"
-          className="dg-btn dg-btn-ghost"
-          {...pendingButton(busy === "report-smartdoc", busy !== "", t("projects.workspace.generating"))}
-          data-testid="goal-generate-smartdoc-btn"
-          onClick={() => void onGenerate("smartdoc")}
-        >
-          <FileText size={16} aria-hidden />
-          <span>{t("projects.workspace.generateSmartDoc")}</span>
-        </button>
-        <button
-          type="button"
-          className="dg-btn dg-btn-ghost"
-          {...pendingButton(busy === "report-slide", busy !== "", t("projects.workspace.generating"))}
-          data-testid="goal-generate-slide-btn"
-          onClick={() => void onGenerate("slide")}
-        >
-          <Slideshow size={16} aria-hidden />
-          <span>{t("projects.workspace.generateSlide")}</span>
-        </button>
-      </div>
-    </GoalDialog>
-  );
-}
-
 export function ProjectDashboard({
   projectId,
   files,
@@ -518,6 +131,8 @@ export function ProjectDashboard({
 }) {
   const t = useT();
   const identity = useProjectIdentity();
+  // Keep unfinished review notes while moving between tabs of this project.
+  const [reviewNotes, setReviewNotes] = useState("");
   const [moreOpen, setMoreOpen] = useState(false);
   const [actionsOpen, setActionsOpen] = useState(false);
   const [compact, setCompact] = useState(() => window.matchMedia("(max-width: 680px)").matches);
@@ -537,7 +152,6 @@ export function ProjectDashboard({
   const [editing, setEditing] = useState(false);
   const [removing, setRemoving] = useState(false);
   const [goal, setGoal] = useState<ProjectRecord>();
-  const [linkedDecisions, setLinkedDecisions] = useState<DecisionRecord[]>([]);
   const [findings, setFindings] = useState<GoalAdvisorFinding[]>([]);
   const [watches, setWatches] = useState<GoalWatch[]>([]);
   const [reports, setReports] = useState<GoalReportArtifact[]>([]);
@@ -557,13 +171,16 @@ export function ProjectDashboard({
   const [watchSummary, setWatchSummary] = useState("");
   const [watchFile, setWatchFile] = useState("");
   const [watchDue, setWatchDue] = useState("");
-  const [reportPrompt, setReportPrompt] = useState("");
-  const [reportAudience, setReportAudience] = useState("");
-
+  const [archiving, setArchiving] = useState(false);
+  const [accessUnavailable, setAccessUnavailable] = useState(false);
   const overview = section === "overview";
   const request = useRef(0);
+  // Focus and live events recheck the project alone. They must not discard an
+  // in-flight refresh of reports, reminders or sharing after a successful edit.
+  const detailsRequest = useRef(0);
   const loadAll = useCallback(async () => {
     const generation = ++request.current;
+    detailsRequest.current = generation;
     setLoading(true);
     setError("");
     try {
@@ -572,14 +189,15 @@ export function ProjectDashboard({
         overview ? projectApi.listFindings(projectId).catch(() => ({ findings: [] })) : { findings: [] },
         overview ? projectApi.listWatches(projectId).catch(() => ({ watches: [] })) : { watches: [] },
         overview ? projectApi.listReports(projectId).catch(() => ({ reports: [] as GoalReportArtifact[] })) : { reports: [] },
-        projectApi.listShares(projectId).catch(() => ({ ownerId: "", grants: [] as GoalShareGrantView[] })),
+        projectApi.listShares(projectId).catch(() => undefined),
       ]);
-      if (generation !== request.current) return;
-      setGoal(g);
+      if (generation === request.current) setGoal(g);
+      if (generation !== detailsRequest.current) return;
       setFindings(fRes.findings);
       setWatches(wRes.watches);
       setReports(rRes.reports);
-      setShares(sRes.grants);
+      setAccessUnavailable(!sRes);
+      setShares(sRes?.grants ?? []);
     } catch (err) {
       if (generation !== request.current) return;
       setGoal(undefined);
@@ -589,14 +207,6 @@ export function ProjectDashboard({
     }
   }, [projectId, overview]);
 
-  useEffect(() => {
-    if (!goal || section !== "approvals") return;
-    let active = true;
-    void Promise.all(goal.decisionIds.map(id => recordsApi.get(id).catch(() => undefined))).then(records => {
-      if (active) setLinkedDecisions(records.filter((d): d is DecisionRecord => Boolean(d)));
-    });
-    return () => { active = false; };
-  }, [goal, section]);
 
   // A cold socket also validates the session. Give it time to start the first
   // read before falling back to HTTP, then revalidate after any coverage gap.
@@ -615,7 +225,9 @@ export function ProjectDashboard({
     void projectApi.getGoal(projectId, displayTimeZone()).then(result => {
       if (generation === request.current) setGoal(result);
     }, () => {
-      if (generation === request.current) setGoal(undefined);
+      if (generation !== request.current) return;
+      detailsRequest.current = 0;
+      setGoal(undefined);
     }).finally(() => { if (generation === request.current) setLoading(false); });
   }, [projectId]);
   useLiveEvents(["authorization.access.changed", ...Object.values(PROJECT_EVENTS)], verifyAccess, () => {
@@ -680,32 +292,14 @@ export function ProjectDashboard({
     }
   }
 
-  async function handleGenerateReport(format: GoalReportFormat) {
-    if (!goal) return;
-    await runBusy(
-      `report-${format}`,
-      async () => {
-        const companionIds = format === "site"
-          ? reports.filter((r) => r.format !== "site").map((r) => r.id)
-          : [];
-        await projectApi.generateReport({
-          projectId: goal.id,
-          format,
-          ...(reportAudience.trim() ? { audience: reportAudience.trim() } : {}),
-          ...(reportPrompt.trim() ? { prompt: reportPrompt.trim() } : {}),
-          ...(companionIds.length ? { companionReportIds: companionIds } : {}),
-        });
-        setReportModalOpen(false);
-      },
-      t("projects.workspace.reportGeneratedNotice"),
-    );
-  }
-
-  function handleCopyGoalLink() {
-    if (!goal) return;
-    const url = `${location.origin}${location.pathname}#/projects/p/${encodeURIComponent(goal.id)}`;
-    void navigator.clipboard?.writeText(url).catch(() => undefined);
-    setNotice(t("projects.workspace.shareLinkCopied"));
+  const link = `${location.origin}${location.pathname}#/projects/p/${encodeURIComponent(projectId)}`;
+  async function handleCopyGoalLink() {
+    try {
+      await navigator.clipboard.writeText(link);
+      setNotice(t("projects.workspace.shareLinkCopied"));
+    } catch {
+      setNotice(t("projects.head.copiedError") + " " + link);
+    }
   }
 
   if (loading && !goal) return <LoadingBar label={t("projects.workspace.loading")}/>;
@@ -720,31 +314,37 @@ export function ProjectDashboard({
   const extraCollaborators = Math.max(0, goal.participants.length - visibleAvatars.length) + sharedGroupsAndDepts.length;
 
   const actions = <>
-    {canManage && goal.state === "active" && <button type="button" className="dg-btn dg-btn-ghost"
-      onClick={() => setEditing(true)}>{t("projects.edit")}</button>}
-    {isOwner && goal.state === "archived" && <button type="button" className="dg-btn dg-btn-ghost"
+    {canManage && goal.state === "active" && <button type="button" className="dg-btn dg-btn-ghost prj-edit"
+      aria-label={t("projects.edit")} title={t("projects.edit")} onClick={() => setEditing(true)}>
+      <Pencil size={16} aria-hidden/><span>{t("projects.edit")}</span>
+    </button>}
+    {isOwner && goal.state === "archived" && !projectRetention(goal)?.held && <button type="button" className="dg-btn dg-btn-ghost"
       onClick={() => setRemoving(true)}>{t("projects.delete")}</button>}
     {canCollect && (
       <button
         type="button"
-        className="dc-primary dg-btn"
+        className="dc-primary dg-btn prj-briefing"
         disabled={busy !== ""}
         data-testid="goal-open-report-modal-btn"
+        aria-label={t("projects.workspace.generateReportCta")}
         onClick={() => setReportModalOpen(true)}
       >
         <AppWindow size={16} aria-hidden />
         <span>{t("projects.workspace.generateReportCta")}</span>
+        <span>{t("projects.workspace.briefingShort")}</span>
       </button>
     )}
     {canManage && goal.state === "active" && (
       <button
         type="button"
-        className="dg-btn dg-btn-ghost"
+        className="dg-btn dg-btn-ghost prj-archive"
         disabled={busy !== ""}
         data-testid="goal-archive-btn"
-        onClick={() => void runBusy("archive", async () => { await projectApi.archiveGoal(goal.id); }, t("projects.workspace.archivedNotice"))}
+        aria-label={t("projects.archive")}
+        title={t("projects.archive")}
+        onClick={() => setArchiving(true)}
       >
-        <Check size={16} aria-hidden />
+        <Archive size={16} aria-hidden />
         <span>{t("projects.archive")}</span>
       </button>
     )}
@@ -842,7 +442,7 @@ export function ProjectDashboard({
     <section className="dg-dashboard" data-testid="goal-dashboard" aria-labelledby="goal-dash-title">
       <header className="dg-hero">
         <div className="dg-hero-main">
-          <button type="button" className="dg-back-link" onClick={onBack}>
+          <button type="button" className="dg-back-link" aria-label={t("projects.back")} title={t("projects.back")} onClick={onBack}>
             <ArrowLeft size={16} aria-hidden />
             <span>{t("projects.back")}</span>
           </button>
@@ -871,7 +471,7 @@ export function ProjectDashboard({
           <div className="dg-share-pill">
             <span className="dg-avatar-stack">
               {visibleAvatars.map(person => <PersonChip key={person.userId} id={person.userId}
-                name={person.name ?? person.email} size={24} className="prj-avatar"/>)}
+                name={person.name ?? person.email} avatarOnly className="prj-avatar"/>)}
             </span>
             <button type="button" data-testid={isOwner ? "goal-share-btn" : "goal-participants-btn"}
               onClick={() => setShareOpen(true)} title={t("projects.workspace.participantsHeading")}>
@@ -888,7 +488,9 @@ export function ProjectDashboard({
         </div>
       </header>
 
-      {notice && <p className="dc-status" role="status" data-testid="goal-dashboard-notice" style={{ margin: 0 }}>{notice}</p>}
+      {notice && <p className="dc-status" role="status" data-testid="goal-dashboard-notice" style={{ margin: 0 }}>{notice}
+        <button type="button" aria-label={t("projects.head.dismiss")} onClick={() => setNotice("")}><X size={16}/></button>
+      </p>}
       {error && <p className="dc-error" role="alert" data-testid="goal-dashboard-error" style={{ margin: 0 }}>{error}</p>}
       <nav className="prj-tabs" aria-label={goal.title}>
         {mainTabs.map(tab => <button key={tab} type="button" className="prj-tab" aria-current={section === tab ? "page" : undefined}
@@ -901,6 +503,7 @@ export function ProjectDashboard({
           </div>
         </Popover>
       </nav>
+      <div className="prj-body" key={section} role="region" aria-label={goal.title + " · " + t(`projects.nav.${section}`)} tabIndex={0}>
       {section === "overview" ? (
         <ProjectOverview goal={goal} files={files} watches={watches} select={setSection}
           materials={<Materials goal={goal} files={files} canEdit={canCollect} reload={loadAll}/>}
@@ -993,9 +596,9 @@ export function ProjectDashboard({
                     <div className="dg-item-top">
                       <div className="dc-chip-row" style={{ minWidth: 0 }}>
                         <ReportFormatIcon format={r.format} />
-                        <a href={r.href} className="dg-item-title" data-testid={`goal-report-link-${r.format}`}>
-                          {r.title}
-                        </a>
+                        <span className="dg-item-title" data-testid={`goal-report-link-${r.format}`}>
+                          <SourceLink href={r.href} title={r.title}>{r.title}</SourceLink>
+                        </span>
                       </div>
                       <span className="dg-badge dg-badge-primary">{t(`projects.workspace.reportFormat.${r.format}`)}</span>
                     </div>
@@ -1047,7 +650,6 @@ export function ProjectDashboard({
                   void runBusy("add-watch", async () => {
                     await projectApi.createWatch({
                       projectId: goal.id,
-                      ...(goal.primaryDecisionId ? { decisionId: goal.primaryDecisionId } : {}),
                       kind: selectedFile ? "file_change" : "date",
                       target: selectedFile
                         ? { resourceType: FILE_RESOURCE, resourceId: selectedFile }
@@ -1093,52 +695,14 @@ export function ProjectDashboard({
           </section>
         </ProjectOverview>
       ) : section === "graph" ? (
-        <ProjectGraph goal={goal} refresh={verifyAccess}/>
+        <ProjectGraph key={goal.id} goal={goal} refresh={verifyAccess}/>
       ) : section === "people" ? (
         <Stakeholders goal={goal} currentUserId={currentUserId} reload={loadAll}/>
-      ) : section === "approvals" ? <>
+      ) : section === "approvals" ? (
         <ProjectApprovals goal={goal} canEdit={canCollect} reload={loadAll}/>
-        {linkedDecisions.length > 0 && <section className="dg-card">
-          <h2 className="dg-card-heading">{t("projects.register")}</h2>
-              <div className="dg-list">
-                {linkedDecisions.map((d) => (
-                  <article key={d.id} className="dg-item" data-testid={`goal-linked-decision-${d.id}`}>
-                    <div className="dg-item-top">
-                      <a className="dg-item-title" href={`#/projects/${encodeURIComponent(d.id)}`}>
-                        {d.question}
-                      </a>
-                      <span className={decisionStateBadgeClass(d.state)}>{t(`projects.state.${d.state}`)}</span>
-                    </div>
-                    {d.choice && (
-                      <p className="dg-item-meta">
-                        {t("projects.workspace.decidedSummary", {
-                          rationale: d.choice.rationale || d.choice.optionId,
-                          when: formatWhen(d.choice.decidedAt, locale),
-                        })}
-                      </p>
-                    )}
-                    {d.materials.length > 0 && (
-                      <div className="dc-chip-row">
-                        {d.materials.map((m) => {
-                          const href = m.pinned
-                            ? passageAnchorHref(m.pinned.resource, m.pinned.anchor, m.pinned.revision ? { revision: m.pinned.revision } : undefined)
-                            : m.externalRecord?.href;
-                          return href ? (
-                            <a key={m.id} href={href} className="dg-source-chip" data-testid={`goal-material-link-${m.id}`}>
-                              <LinkIcon size={14} aria-hidden />
-                              <span>{m.title}</span>
-                            </a>
-                          ) : (
-                            <span key={m.id} className="dg-badge dg-badge-neutral">{m.title}</span>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </article>
-                ))}
-              </div>
-        </section>}
-      </> : <ProjectSections editProject={() => setEditing(true)} key={section} section={section} goal={goal} canEdit={canCollect} reload={loadAll}/>}
+      ) : <ProjectSections editProject={() => setEditing(true)} section={section} goal={goal} canEdit={canCollect}
+        reviewNotes={reviewNotes} setReviewNotes={setReviewNotes} reload={loadAll}/>}
+      </div>
       {editing && <ProjectForm workspaceId={goal.workspaceId} project={goal} close={() => setEditing(false)}
         saved={() => { setEditing(false); void loadAll(); }}/>}
       {removing && <Dialog title={t("projects.delete")} className="prj-dialog" onClose={() => setRemoving(false)}>
@@ -1159,42 +723,17 @@ export function ProjectDashboard({
           }}>{t("projects.delete")}</button>
         </div>
       </Dialog>}
-      {reportModalOpen && canCollect && (
-        <GenerateBriefingModal
-          busy={busy}
-          audience={reportAudience}
-          prompt={reportPrompt}
-          onAudienceChange={setReportAudience}
-          onPromptChange={setReportPrompt}
-          onGenerate={handleGenerateReport}
-          onClose={() => setReportModalOpen(false)}
-        />
-      )}
-
-      {shareOpen && (
-        <ShareGoalModal
-          goal={goal}
-          shares={shares}
-          isOwner={canManage}
-          busy={busy !== ""}
-          onCopyLink={handleCopyGoalLink}
-          onClose={() => setShareOpen(false)}
-          onGrantShare={async (subject, role) => {
-            await runBusy(
-              "share-grant",
-              async () => { await projectApi.grantShare(goal.id, subject, role); },
-              t("projects.workspace.shareUpdatedNotice"),
-            );
-          }}
-          onRevokeShare={async (subject) => {
-            await runBusy(
-              "share-revoke",
-              async () => { await projectApi.revokeShare(goal.id, subject); },
-              t("projects.workspace.shareUpdatedNotice"),
-            );
-          }}
-        />
-      )}
+      {archiving && canManage && goal.state === "active" && <ArchiveProject goal={goal} close={() => setArchiving(false)}
+        archived={project => {
+          setGoal(project);
+          setArchiving(false);
+          setNotice(t("projects.workspace.archivedNotice"));
+          void identity.refresh();
+        }}/>}
+      {reportModalOpen && canCollect && <GenerateBriefingModal goal={goal} refresh={loadAll} close={() => setReportModalOpen(false)}/>}
+      {shareOpen && <ShareGoalModal goal={goal} shares={shares} canManage={canManage} link={link}
+        updated={grants => { setShares(grants); void loadAll(); }} onClose={() => setShareOpen(false)}
+        unavailable={accessUnavailable} retry={loadAll}/>}
     </section>
   );
 }

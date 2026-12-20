@@ -66,6 +66,7 @@ export interface FileLockState extends FileLockSummary {
 
 /** One individual member's decision within a multi-user step (e.g. group with requireAll). */
 export interface FileApprovalMemberDecision {
+  onBehalfOfUserId?: string;
   userId: string;
   name?: string;
   decision: "approved" | "declined";
@@ -75,6 +76,7 @@ export interface FileApprovalMemberDecision {
 
 /** One resolved approver step in a file approval request. */
 export interface FileApprovalStepView {
+  delegates?: { userId: string; onBehalfOfUserId: string }[];
   id: string;
   approvalId: string;
   stepOrder: number;
@@ -95,6 +97,8 @@ export interface FileApprovalStepView {
 
 /** One file approval request with its steps and bound version metadata. */
 export interface FileApprovalView {
+  classification?: import("./approvals.ts").ApprovalClassification;
+  requesterDepartmentId?: string;
   id: string;
   workspace: string;
   fileId: string;
@@ -168,6 +172,18 @@ export interface FileApprovalHistoryEntry {
   actorName?: string;
   detail?: Record<string, unknown>;
   createdAt: number;
+}
+
+/** The original request keeps references across version resets without copying restricted content. */
+export function approvalReferences(detail?: Record<string, unknown>) {
+  const ids = (value: unknown): string[] => Array.isArray(value) ? value.filter(id => typeof id === "string") : [];
+  const attachmentIds = ids(detail?.attachmentIds);
+  const pins = detail?.attachmentVersions;
+  const attachmentVersions = Object.fromEntries(attachmentIds.flatMap(id => {
+    const version = pins && typeof pins === "object" ? (pins as Record<string, unknown>)[id] : undefined;
+    return typeof version === "number" && Number.isSafeInteger(version) && version > 0 ? [[id, version] as const] : [];
+  }));
+  return { attachmentIds, attachmentVersions, relatedRequestIds: ids(detail?.relatedRequestIds) };
 }
 
 /** Full version history, lock state, active/completed approvals and history for one Drive file. */

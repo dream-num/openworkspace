@@ -2,7 +2,7 @@ import { UniverBasesExchangeClientPlugin } from "@univerjs-pro/bases-exchange-cl
 import "@univerjs-pro/bases-exchange-client/facade";
 import { ExchangeFormat } from "@univerjs-pro/exchange-client";
 import { getBasesEmptySnapshot } from "@univerjs/core";
-import { UniverBasesPlugin } from "@univerjs-pro/bases";
+import { IBasePermissionService, UniverBasesPlugin } from "@univerjs-pro/bases";
 import { UniverBaseDashboardPlugin } from "@univerjs-pro/bases-dashboard";
 import { UniverBaseDashboardUIPlugin } from "@univerjs-pro/bases-dashboard-ui";
 import { UniverBasesThreadCommentUIPlugin } from "@univerjs-pro/bases-thread-comment-ui";
@@ -213,6 +213,15 @@ export const mount: MountEditor<BaseSession> = async (container, file, data, opt
     if (together && !loaded) throw new Error("The workspace server could not give this smart table.");
     const initial = data ? rebindSnapshotUnitId(data as Snapshot, file.id) : getBasesEmptySnapshot(file.id);
     const base = loaded || api.createBase({ ...initial, id: file.id, name: file.name });
+    if (options.readOnly) {
+      const permissions = injector.get(IBasePermissionService);
+      permissions.setBasePermission(file.id, { edit: false, createTable: false });
+      for (const table of base.getTables()) {
+        permissions.setTablePermission(table.getId(), {
+          edit: false, createField: false, createRecord: false, delete: false, manageView: false,
+        });
+      }
+    }
     if (!together && !data && file.templateId) {
       await (await import("./base-starters")).populateBase(base, file.templateId);
     }

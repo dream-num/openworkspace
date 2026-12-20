@@ -85,6 +85,9 @@ test("management links open the original app controls in the selected language",
     await picker.fill("Grace");
     await admin.getByRole("option", { name: /Grace Hopper/ }).click();
     await publish.click();
+    const review = admin.locator(".ap-author-dialog");
+    await expect(review).toContainText("Grace Hopper");
+    await review.getByRole("button", { name: "确认发布" }).click();
     await expect(admin.getByText("新版本模板已发布。")).toBeVisible();
     await visit(admin, management);
     await ready();

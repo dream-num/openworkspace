@@ -104,7 +104,8 @@ export const api = {
   resume: (id: string, confirmedTasks?: string[]) => callCapability<RunHandle>("automation.run.resume", { id, ...(confirmedTasks ? { confirmedTasks } : {}) }),
   cancel: (id: string) => callCapability<RunHandle>("automation.run.cancel", { id }),
   // Flows from words and from templates (F2): a draft is a proposal the page saves as a flow that is off.
-  discover: () => callCapability<FlowDiscover>("automation.template.list", {}),
+  discover: (signal?: AbortSignal) => callCapability<FlowDiscover>(draftOperations.discover.id, {}, { signal }),
+  draftAvailability: () => capabilityAvailability(draftOperations.draft.id, { refresh: true }),
   suggestionAvailability: () => capabilityAvailability(draftOperations.suggest.id),
   suggest: (input: StepSuggestionRequest, signal: AbortSignal) =>
     callCapability<{ suggestions: StepSuggestion[] }>(draftOperations.suggest.id, input, { signal }),

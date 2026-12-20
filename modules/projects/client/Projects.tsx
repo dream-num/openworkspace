@@ -1,7 +1,7 @@
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import { focusSecretaryComposer } from "@open-workspace/client-core/surface";
 import { lazy, useEffect, useState } from "react";
-import { useSession, useModelsConfigured } from "@open-workspace/client-core/account";
+import { useFeatureSuite, useSession, useModelsConfigured } from "@open-workspace/client-core/account";
 import type { AppPageProps } from "@open-workspace/client-core/apps";
 import { PageSurface } from "@open-workspace/client-core/frames/PageSurface";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
@@ -11,6 +11,7 @@ import { errorText } from "@open-workspace/client-core/shell";
 import { UserText } from "@open-workspace/client-core/text";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { FolderKanban, Plus, Search } from "@open-workspace/client-core/ui/icons";
+import { FEATURE_SUITES } from "@open-workspace/core/feature-suites";
 import type { ProjectRecord } from "@open-workspace/core/projects";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { projectApi, type ProjectListScope } from "./project-api";
@@ -19,7 +20,7 @@ import { ProjectForm } from "./ProjectForm";
 import "./records.css";
 import "./projects.css";
 
-const Records = lazy(() => import("./Records"));
+const MyPoliciesView = lazy(() => import("./MyPoliciesView").then(module => ({ default: module.MyPoliciesView })));
 const home = "#/projects";
 const href = (id: string) => home + "/p/" + encodeURIComponent(id);
 
@@ -29,13 +30,14 @@ export default function Projects(props: AppPageProps) {
   const identity = useProjectIdentity();
   const session = useSession();
   const [, view, id] = route.split("?")[0].split("/").filter(Boolean);
+  const policies = useFeatureSuite(FEATURE_SUITES.policies);
   const params = new URLSearchParams(route.split("?")[1]);
-  if ((view && view !== "p") || params.has("decision")) return <Records {...props}/>;
   const currentUserId = identity.snapshot?.userId ?? session?.principal?.user.id;
   const workspaceId = identity.snapshot?.workspaceId ?? session?.principal?.workspace?.id;
   return <PageSurface mode="workspace" app={app} className="ph prj-page" chrome={{ bodyClassName: "prj-layout" }}>
     <main className="prj-main">
-      {id ? <ProjectDashboard key={id} view={params.get("section")} projectId={decodeURIComponent(id)} files={files} locale={locale}
+      {view === "policies" && policies ? <MyPoliciesView locale={locale} initialPolicyId={params.get("policy") ?? undefined}/>
+        : view === "p" && id ? <ProjectDashboard key={id} view={params.get("section")} projectId={decodeURIComponent(id)} files={files} locale={locale}
         currentUserId={currentUserId} onBack={() => { location.hash = home; }}/>
         : <ProjectList create={params.get("create") === "project"} workspaceId={workspaceId} currentUserId={currentUserId}/>}
     </main>
@@ -46,6 +48,7 @@ function ProjectList({ workspaceId, currentUserId, create }: { workspaceId?: str
   const t = useT();
   const locale = useLocale();
   const identity = useProjectIdentity();
+  const policies = useFeatureSuite(FEATURE_SUITES.policies);
   const configured = useModelsConfigured();
   const [creating, setCreating] = useState(false);
   useEffect(() => {
@@ -75,7 +78,7 @@ function ProjectList({ workspaceId, currentUserId, create }: { workspaceId?: str
     <header className="prj-heading">
       <h1>{t("projects.mine")}</h1>
       <div className="prj-actions">
-        <a href="#/projects/records">{t("projects.register")}</a>
+        {policies && <a href="#/projects/policies">{t("projects.nav.myPolicies")}</a>}
         {identity.canInitiateGoal && configured && <button type="button" className="text-button"
           onClick={() => focusSecretaryComposer({ starter: t("projects.secretary.prompt") })}>
           <AgentEntryMark size={16}/>{t("projects.secretary.start")}

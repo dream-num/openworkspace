@@ -1,5 +1,6 @@
+import { FormattedTextEditor } from "@open-workspace/client-core/ui/FormattedText";
 import { displayMoney } from "@open-workspace/client-core/localization";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { PeoplePicker } from "@open-workspace/client-core/people/PeoplePicker";
 import { ChevronLeft, ChevronRight, Plus, Star, Trash2, X } from "@open-workspace/client-core/ui/icons";
@@ -12,8 +13,11 @@ import {
   type ApprovalFormField,
   type ApprovalFormSchema,
 } from "@open-workspace/core/approvals";
-import { nextSectionFrom, orderedSectionsOf, type CurrencyAnswer, type FormAnswers, type LineItemsAnswer } from "@open-workspace/core/forms";
+import { nextSectionFrom, orderedSectionsOf, type CurrencyAnswer, type FileUploadAnswerItem, type FormAnswers, type LineItemsAnswer } from "@open-workspace/core/forms";
 import { starterChoice } from "@open-workspace/core/approval-starters";
+import { AttachFiles } from "./ApprovalMaterials";
+import { IconButton } from "@open-workspace/client-core/ui/IconButton";
+import { DepartmentPicker } from "@open-workspace/client-core/people/DepartmentPicker";
 import { DateField } from "./DateField";
 import { approvalsApi, type DepartmentOption } from "./api";
 
@@ -25,6 +29,14 @@ interface FormFieldsInputProps {
   templateSlug?: string;
   fieldErrors?: { fieldId: string; message: string }[];
   submitted?: boolean;
+}
+
+function ChoiceGrid({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="ap-table-scroll">
+      <table className="ap-table" aria-label={label}>{children}</table>
+    </div>
+  );
 }
 
 export function FormFieldsInput({
@@ -130,6 +142,8 @@ export function FormFieldsInput({
         { id: "quantity", label: t("approvals.form.lineQty"), type: "number" as const, required: true },
         { id: "unitPrice", label: t("approvals.form.lineUnitPrice"), type: "currency" as const, required: true },
       ];
+      const monetary = field.lineItemCurrency || columns.some(column => column.type === "currency") ||
+        schema.amountFieldId === field.id || (field.totalFieldId && schema.amountFieldId === field.totalFieldId);
       const isObjectValue = Boolean(val && typeof val === "object" && !Array.isArray(val) && "rows" in val);
       const rows: Record<string, unknown>[] = Array.isArray(val)
         ? (val as Record<string, unknown>[])
@@ -175,11 +189,7 @@ export function FormFieldsInput({
           </div>
           {rows.length === 0 && <p className="ap-muted">{t("approvals.form.noLineItems")}</p>}
           {rows.map((row, idx) => (
-            <div
-              key={idx}
-              className="ap-line-row"
-              style={{ gridTemplateColumns: `repeat(${Math.max(1, columns.length)}, minmax(0, 1fr)) auto` }}
-            >
+            <div key={idx} className="ap-line-row">
               {columns.map((col) => {
                 const isNum = col.type === "number" || col.type === "currency";
                 const CellInput = col.type === "date" ? DateField : "input";
@@ -208,7 +218,7 @@ export function FormFieldsInput({
               </button>
             </div>
           ))}
-          {typeof lineTotal === "number" && (
+          {monetary && typeof lineTotal === "number" && (
             <small className="ap-muted">
               {t("approvals.preview.total", {
                 amount: displayMoney(lineTotal, field.lineItemCurrency ?? selectedCurrency ?? schema.defaultCurrency ?? "USD"),
@@ -220,21 +230,12 @@ export function FormFieldsInput({
     }
 
     if (field.type === "paragraph") {
-      return (
-        <label key={field.id} className="ap-field">
-          <span>
-            {field.label}
-            {field.required ? " *" : ""}
-          </span>
-          <textarea
-            value={typeof val === "string" ? val : ""}
-            placeholder={field.placeholder}
-            disabled={disabled || field.readOnly}
-            onChange={(e) => setField(field.id, e.target.value)}
-          />
-          {field.description && <small className="ap-muted">{field.description}</small>}
-        </label>
-      );
+      return <div key={field.id} className="ap-field">
+        <span>{field.label}{field.required ? " *" : ""}</span>
+        <FormattedTextEditor label={field.label} value={typeof val === "string" ? val : ""}
+          placeholder={field.placeholder} disabled={disabled || field.readOnly} onChange={text => setField(field.id, text)}/>
+        {field.description && <small className="ap-muted">{field.description}</small>}
+      </div>;
     }
 
     if (field.type === "multiple_choice") {
@@ -481,21 +482,22 @@ export function FormFieldsInput({
             {field.label}
             {field.required ? " *" : ""}
           </span>
-          <table className="ap-table">
+          <ChoiceGrid label={field.label}>
             <thead>
               <tr>
                 <th />
-                {cols.map((c) => <th key={c.id}>{c.label}</th>)}
+                {cols.map((c) => <th scope="col" key={c.id}>{c.label}</th>)}
               </tr>
             </thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id}>
-                  <td>{r.label}</td>
+                  <th scope="row">{r.label}</th>
                   {cols.map((c) => (
                     <td key={c.id} style={{ textAlign: "center" }}>
                       <input
                         type="radio"
+                        aria-label={`${r.label} · ${c.label}`}
                         name={`ap-grid-${field.id}-${r.id}`}
                         checked={map[r.label] === c.label}
                         disabled={disabled || field.readOnly}
@@ -506,7 +508,7 @@ export function FormFieldsInput({
                 </tr>
               ))}
             </tbody>
-          </table>
+          </ChoiceGrid>
           {field.description && <small className="ap-muted">{field.description}</small>}
         </div>
       );
@@ -522,11 +524,11 @@ export function FormFieldsInput({
             {field.label}
             {field.required ? " *" : ""}
           </span>
-          <table className="ap-table">
+          <ChoiceGrid label={field.label}>
             <thead>
               <tr>
                 <th />
-                {cols.map((c) => <th key={c.id}>{c.label}</th>)}
+                {cols.map((c) => <th scope="col" key={c.id}>{c.label}</th>)}
               </tr>
             </thead>
             <tbody>
@@ -534,13 +536,14 @@ export function FormFieldsInput({
                 const rowList = Array.isArray(map[r.label]) ? map[r.label] : [];
                 return (
                   <tr key={r.id}>
-                    <td>{r.label}</td>
+                    <th scope="row">{r.label}</th>
                     {cols.map((c) => {
                       const checked = rowList.includes(c.label);
                       return (
                         <td key={c.id} style={{ textAlign: "center" }}>
                           <input
                             type="checkbox"
+                            aria-label={`${r.label} · ${c.label}`}
                             checked={checked}
                             disabled={disabled || field.readOnly}
                             onChange={() => {
@@ -555,7 +558,7 @@ export function FormFieldsInput({
                 );
               })}
             </tbody>
-          </table>
+          </ChoiceGrid>
           {field.description && <small className="ap-muted">{field.description}</small>}
         </div>
       );
@@ -604,68 +607,38 @@ export function FormFieldsInput({
     if (field.type === "department") {
       const currentDept = typeof val === "string" ? val : "";
       return (
-        <label key={field.id} className="ap-field">
-          <span>
-            {field.label}
-            {field.required ? " *" : ""}
-          </span>
-          {departments.length > 0 ? (
-            <SelectControl
-              value={currentDept}
-              disabled={disabled || field.readOnly}
-              onChange={(e) => setField(field.id, e.target.value)}
-            >
-              <option value="">{t("approvals.form.selectDepartment")}</option>
-              {departments.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.displayPath ?? d.name}
-                </option>
-              ))}
-            </SelectControl>
-          ) : (
-            <input
-              type="text"
-              value={currentDept}
-              placeholder={field.placeholder ?? t("approvals.form.selectDepartment")}
-              disabled={disabled || field.readOnly}
-              onChange={(e) => setField(field.id, e.target.value)}
-            />
-          )}
+        <div key={field.id} className="ap-field">
+          <span>{field.label}{field.required ? " *" : ""}</span>
+          <DepartmentPicker items={departments} label={field.label} ids={currentDept ? [currentDept] : []}
+            disabled={disabled || field.readOnly} empty={field.placeholder ?? t("approvals.form.selectDepartment")}
+            onChange={ids => setField(field.id, ids[0] ?? "")}/>
           {field.description && <small className="ap-muted">{field.description}</small>}
-        </label>
+        </div>
       );
     }
 
-    if (field.type === "file_upload") {
-      const items = Array.isArray(val) ? (val as { driveFileId: string; fileName: string }[]) : [];
+    if (field.type === "file_upload" || field.type === "file") {
+      // A saved legacy file field may still contain a single Drive id.
+      const items: FileUploadAnswerItem[] = typeof val === "string" && val
+        ? [{ driveFileId: val, uploadId: val, fileName: val, mediaType: "application/octet-stream", sizeBytes: 0 }]
+        : Array.isArray(val) ? val : [];
       return (
         <div key={field.id} className="ap-field">
           <span>
             {field.label}
             {field.required ? " *" : ""}
           </span>
-          <input
-            type="text"
-            placeholder={field.placeholder ?? t("approvals.form.fileRefPlaceholder")}
-            value={items.map((x) => x.driveFileId).join(", ")}
-            disabled={disabled || field.readOnly}
-            onChange={(e) => {
-              const ids = e.target.value
-                .split(",")
-                .map((s) => s.trim())
-                .filter(Boolean);
-              setField(
-                field.id,
-                ids.map((id) => ({
-                  uploadId: id,
-                  driveFileId: id,
-                  fileName: id,
-                  mediaType: "application/octet-stream",
-                  sizeBytes: 0,
-                })),
-              );
-            }}
-          />
+          {items.map((item, index) => <div className="am-row" key={item.driveFileId}>
+            <span>{item.fileName}</span>
+            <IconButton icon={X} label={t("approvals.materials.remove", { name: item.fileName })}
+              disabled={disabled || field.readOnly} onClick={() => setField(field.id, items.filter((_, i) => i !== index))}/>
+          </div>)}
+          <AttachFiles already={items.map(item => item.driveFileId)} disabled={disabled || field.readOnly}
+            limit={field.validation?.maxFiles ?? 5}
+            onPick={files => setField(field.id, [...items, ...files.map(file => ({
+              uploadId: file.id, driveFileId: file.id, fileName: file.name,
+              mediaType: file.mediaType || "application/octet-stream", sizeBytes: file.size ?? 0,
+            }))])}/>
           {field.description && <small className="ap-muted">{field.description}</small>}
         </div>
       );
@@ -770,7 +743,7 @@ export function FormFieldsInput({
       {visibleFields.map((field) => {
         const errors = submitted || touched.includes(field.id) ? fieldErrors.filter(error => error.fieldId === field.id) : [];
         return (
-          <div key={field.id} onBlur={(event) => {
+          <div key={field.id} data-invalid={errors.length > 0 || undefined} onBlur={(event) => {
             // Inserting an error between pointer-down and click can move the action out from under the pointer.
             if (event.relatedTarget instanceof HTMLButtonElement) return;
             if (!event.currentTarget.contains(event.relatedTarget)) {

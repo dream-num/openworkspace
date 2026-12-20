@@ -1,11 +1,11 @@
 import { ownMentionReceived } from "@open-workspace/core/chat-platform-installations";
 import { chatFlowSend, chatFlowSource } from "@open-workspace/core/recipient";
-import { useId, useMemo, useState, type ReactNode } from "react";
+import { useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { FLOW_SCHEDULE_METADATA, type FlowDocument, type FlowFinding, type FlowFunction, type FlowSchedule, type FlowScheduleSettings, type FlowStarter, type FlowTask } from "@open-workspace/automation-contracts";
 import type { DstPolicy } from "@open-workspace/core/localization";
-import { expressionBody, isExpression, parse, pathOf, piecesOf, valueOf, writePath, type Piece, type Reference } from "@open-workspace/automation-contracts/expression";
+import { expressionBody, isExpression, parse, pathOf, piecesOf, valueOf, writePath, type Piece } from "@open-workspace/automation-contracts/expression";
 import {
-  addPath, listFilterOf, readFlow, removePath, replaceTask, schemaOfValue, setPathCondition, slotOf, taskAt, withListFilter, type FlowNode, type ListFilter, type Slot, type Variable,
+  addPath, listFilterOf, readFlow, removePath, replaceTask, schemaOfValue, setPathCondition, slotOf, taskAt, unfinishedCondition, withListFilter, type FlowNode, type ListFilter, type Slot, type Variable,
 } from "@open-workspace/automation-contracts/tree";
 import { connectorCalls } from "@open-workspace/automation-contracts/connectors";
 import { connectionStepIds } from "@open-workspace/automation-contracts/connections";
@@ -13,7 +13,7 @@ import {
   DATA_ADHOC_SQL_STEP, DATA_NODE_READ_STEP, DATA_NODE_WRITE_STEP, DATA_SYNC_STEP,
   type DataConnectionView,
 } from "@open-workspace/automation-contracts/data-sync";
-import { durationParts, waitUntilStep } from "@open-workspace/automation-contracts/durable";
+import { decisionSteps, durationParts, waitUntilStep } from "@open-workspace/automation-contracts/durable";
 import { TABLE_RECORD_ADDED } from "@open-workspace/automation-contracts/tables";
 import { isSheetRangeEvent, sheetWatch, withSheetWatch, type SheetWatch } from "@open-workspace/automation-contracts/sheet-ranges";
 import { isFolderItemEvent } from "@open-workspace/core/files";
@@ -26,9 +26,11 @@ import { useSession } from "@open-workspace/client-core/account";
 import { kindById } from "@open-workspace/client-core/apps";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { formatWhen } from "@open-workspace/client-core/model";
+import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
+import { PeoplePicker } from "@open-workspace/client-core/people/PeoplePicker";
 import { errorText, Modal } from "@open-workspace/client-core/shell";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { ArrowDown, ArrowUp, Plus, Trash2, X } from "@open-workspace/client-core/ui/icons";
+import { ArrowDown, ArrowUp, ChevronDown, Plus, Trash2, X } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { api, sharedSqlTargets, useAutomationAdminPrivileges, useLoaded } from "./api";
 import { callCapability } from "@open-workspace/client-core/capabilities";
@@ -38,15 +40,16 @@ import { ChatSendAction } from "./ChatSendAction";
 import { IncomingWebhookPanel } from "./IncomingWebhookPanel";
 import { SkillChoice } from "./SkillChoice";
 import { actionDescription, actionHint, displayProperties, eventName, inputChoices, inputLabel, inputOption, inputText, type InputSchema as Schema } from "./labels";
-import { CapabilityPicker } from "./CapabilityPicker";
-import { MarkIcon, moduleLabel, nodeMark, starterMark } from "./FlowMarks";
+import { CapabilityPicker, Filter } from "./CapabilityPicker";
+import { MarkIcon, nodeMark, starterMark } from "./FlowMarks";
 import { DriveField } from "./DriveField";
 import { driveAttachments, driveLabel, driveTarget } from "./drive-fields";
 import { SheetFields } from "./SheetFields";
 import { officeJobCapabilities } from "@open-workspace/core/office-jobs";
 import { isQueuedOfficeTool, sheetFields, withDriveValue, withFields, type StepInput } from "@open-workspace/automation-contracts/action-inputs";
 import { Chip, typesOf, VariablePicker, variablesForSlot } from "./Variables";
-import { durationText, isTimed, scheduleLine, stepName, STARTER } from "./Chart";
+import { OPERATORS, joinRules, maxRuleDepth, operatorLabels, readCondition, readRules, writeCondition, type Condition, type Operator, type RuleGroup } from "./conditions";
+import { durationText, isTimed, scheduleLine, stepName, STARTER, valueLine } from "./Chart";
 
 /*
  * The panel of the selected card (FLW-012): a form made from the step's capability's input schema, where what earlier
@@ -122,6 +125,26 @@ function fieldChoices(capability: string | undefined, key: string, schema: Schem
   return choices;
 }
 
+/** Approval deadlines are elapsed seconds, including across clock changes. */
+function ApprovalTimeout({ id, seconds, onChange }: { id: string; seconds?: number; onChange(seconds?: number): void }) {
+  const t = useT();
+  const [unit, setUnit] = useState(seconds && seconds % 60 ? 1 : seconds && seconds % 3600 ? 60 : 3600);
+  const count = seconds === undefined ? "" : seconds / unit;
+  return <div className="fl-pair">
+    <input id={id} type="number" min={unit === 1 ? 60 : 1} step={1} value={count} placeholder={t("flows.step.defaultLimit")}
+      onChange={event => onChange(event.target.value === "" ? undefined : Number(event.target.value) * unit)}/>
+    <SelectControl aria-label={t("flows.panel.unit")} value={unit} onChange={event => {
+      const next = Number(event.target.value);
+      setUnit(next);
+      if (count !== "") onChange(count * next);
+    }}>
+      <option value={3600}>{t("flows.panel.unit.hours")}</option>
+      <option value={60}>{t("flows.panel.unit.minutes")}</option>
+      <option value={1}>{t("flows.panel.unit.seconds")}</option>
+    </SelectControl>
+  </div>;
+}
+
 /** One input of a step, by its schema. */
 function Field({ name: key, parent, schema, value, onChange, variables, required, problem }: {
   name: string; parent?: string; schema: Schema; value: unknown; onChange(value: unknown): void; variables: Variable[]; required?: boolean; problem?: FlowFinding;
@@ -129,7 +152,10 @@ function Field({ name: key, parent, schema, value, onChange, variables, required
   const t = useT();
   const id = useId();
   const path = parent && `${parent}.${key}`;
-  const name = parent === officeJobCapabilities.result.id && key === "id" ? t("flows.drive.task") : inputLabel(path, key);
+  const approval = parent === decisionSteps.ask.id;
+  const timeout = approval && key === "timeoutSeconds";
+  const approvers = approval && key === "approvers";
+  const name = timeout ? t("flows.panel.replyWithin") : parent === officeJobCapabilities.result.id && key === "id" ? t("flows.drive.task") : inputLabel(path, key);
   const types = typesOf(schema);
   const choices = fieldChoices(parent, key, schema, value);
   const item = schema.items as Schema | undefined;
@@ -142,10 +168,9 @@ function Field({ name: key, parent, schema, value, onChange, variables, required
   const picker = <VariablePicker optional variables={variables} schema={schema} onPick={reference => onChange(valueOf([reference]))}/>;
   let control: ReactNode;
   if (choices && !chip) {
-    control = <SelectControl id={id} value={value === undefined ? "" : String(value)} onChange={(event) => onChange(event.target.value === "" ? undefined : choices.find(option => String(option) === event.target.value))}>
-      <option value="">{t("flows.panel.choose")}</option>
-      {choices.map(option => <option key={String(option)} value={String(option)}>{inputOption(path, option, t)}</option>)}
-    </SelectControl>;
+    control = <Filter id={id} label={name} placeholder={t("flows.panel.choose")} value={value === undefined ? "" : String(value)}
+      options={choices.map(option => [String(option), inputOption(path, option, t)])}
+      onChange={next => onChange(next === "" ? undefined : choices.find(option => String(option) === next))}/>;
   } else if (itemChoices && !chip && (value === undefined || Array.isArray(value)) && selected.every(entry => itemChoices.includes(entry))) {
     control = <><div className="fl-multi-choice" role="group" aria-label={name}>
       {itemChoices.map(option => <label key={String(option)} className="fl-check">
@@ -156,6 +181,8 @@ function Field({ name: key, parent, schema, value, onChange, variables, required
         {inputOption(path, option, t)}
       </label>)}
     </div>{picker}</>;
+  } else if (timeout && (value === undefined || typeof value === "number")) {
+    control = <><ApprovalTimeout id={id} seconds={value} onChange={onChange}/>{picker}</>;
   } else if ((types.includes("number") || types.includes("integer")) && !types.includes("string")) {
     control = chip ? <Chip reference={chip} onRemove={() => onChange(undefined)}/>
       : <div className="fl-inline-value"><input id={id} type="number" value={typeof value === "number" ? value : ""} onChange={(event) => onChange(event.target.value === "" ? undefined : Number(event.target.value))}/>{picker}</div>;
@@ -178,6 +205,21 @@ function Field({ name: key, parent, schema, value, onChange, variables, required
         {picker}
       </div>
     </div>;
+    if (approvers && (value === undefined || Array.isArray(value)) && items.every(item => typeof item === "string")) {
+      const limit = typeof schema.maxItems === "number" ? schema.maxItems : undefined;
+      control = <>
+        {items.map((item, index) => <div key={index} className="fl-list-row">
+          {item && !isExpression(item) ? <PersonChip id={item} size={24}/> : <span>{valueLine(item, t)}</span>}
+          <button type="button" className="fl-icon-button" aria-label={t("flows.panel.removeItem")} onClick={() => {
+            const next = items.filter((_, at) => at !== index);
+            onChange(next.length ? next : undefined);
+          }}><X size={20}/></button>
+        </div>)}
+        <PeoplePicker inputId={id} kinds={["person"]} label={name} placeholder={t("flows.panel.findApprover")} exclude={items}
+          disabled={limit !== undefined && items.length >= limit} onPick={person => onChange([...items, person.id])}/>
+        <details className="fl-field-hint"><summary>{t("flows.panel.technicalDetails")}</summary>{control}</details>
+      </>;
+    }
   } else if (types.includes("array") && !chip) {
     control = <><textarea id={id} rows={3} value={value === undefined ? "" : JSON.stringify(value)} onChange={(event) => { try { onChange(JSON.parse(event.target.value)); } catch { /* kept until it reads */ } }}/>{picker}</>;
   } else {
@@ -185,7 +227,8 @@ function Field({ name: key, parent, schema, value, onChange, variables, required
   }
   return <div className={`fl-field ${problem ? "invalid" : ""}`}>
     <label htmlFor={id}>{name}{required ? " *" : ""}</label>
-    {typeof description === "string" && <p className="fl-field-hint">{inputText(path, "hint", description)}</p>}
+    {approvers ? <p className="fl-field-hint">{t("flows.panel.approversHint")}</p>
+      : typeof description === "string" && <p className="fl-field-hint">{inputText(path, "hint", description)}</p>}
     {typeof item?.description === "string" && <p className="fl-field-hint">{inputText(path, "itemHint", item.description)}</p>}
     {typeof cell?.description === "string" && <p className="fl-field-hint">{inputText(path && `${path}.item`, "itemHint", cell.description)}</p>}
     {path && (item || variants) && <JsonFields path={path} schema={schema}/>}
@@ -470,73 +513,91 @@ function ObjectField({ name, parent, schema, value, onChange, variables, entry }
   </fieldset>;
 }
 
-const OPERATORS = ["==", "!=", ">", ">=", "<", "<=", "contains", "empty"] as const;
-type Operator = (typeof OPERATORS)[number];
-interface Condition { left?: Reference; operator: Operator; right: string }
-
-/** A condition the form can show: a variable, how it compares, and a value. */
-export function readCondition(when: string | undefined, item = false): Condition | undefined {
-  if (!when) return undefined;
-  const body = isExpression(when) ? expressionBody(when) : when;
-  const contains = /^\((.+) \| tostring \| contains\((".*")\)\)$/.exec(body);
-  const empty = /^\((.+) == null or \1 == ""\)$/.exec(body);
-  const compare = /^(.+?) (==|!=|>=|<=|>|<) (.+)$/.exec(body);
-  const left = (source: string) => {
-    if (item && source.startsWith(".")) source = "$item" + (source === "." ? "" : source.startsWith(".[") ? source.slice(1) : source);
-    try { return pathOf(parse(source)); } catch { return undefined; }
-  };
-  if (contains) { const reference = left(contains[1]); return reference && { left: reference, operator: "contains", right: JSON.parse(contains[2]) as string }; }
-  if (empty) { const reference = left(empty[1]); return reference && { left: reference, operator: "empty", right: "" }; }
-  if (compare) {
-    const reference = left(compare[1]);
-    let right: unknown;
-    try { right = JSON.parse(compare[3]); } catch { return undefined; }
-    return reference && { left: reference, operator: compare[2] as Operator, right: typeof right === "string" ? right : JSON.stringify(right) };
-  }
-  if (body === "true") return { operator: "==", right: "" };
-  return undefined;
-}
-
-export function writeCondition({ left, operator, right }: Condition, item = false, textValue = false): string {
-  if (!left) return "${ true }";
-  let path = writePath(left);
-  if (item) {
-    const fields = path.slice(left.variable.length + 1);
-    path = fields.startsWith(".") ? fields : "." + fields;
-  }
-  const literal = textValue ? JSON.stringify(right) : right.trim() !== "" && Number.isFinite(Number(right)) ? String(Number(right)) : right === "true" || right === "false" ? right : JSON.stringify(right);
-  if (operator === "contains") return `\${ (${path} | tostring | contains(${JSON.stringify(right)})) }`;
-  if (operator === "empty") return `\${ (${path} == null or ${path} == "") }`;
-  return `\${ ${path} ${operator} ${literal} }`;
-}
-
 function ConditionEditor({ when, variables, onChange, label }: { when: string; variables: Variable[]; onChange(when: string): void; label: string }) {
   const t = useT();
-  const condition = readCondition(when);
-  if (!condition) {
+  const rules = readRules(when);
+  if (!rules) {
     return <div className="fl-field"><label>{label}</label>
       <input aria-label={label} value={when} onChange={(event) => onChange(event.target.value)}/>
-      <button type="button" className="fl-text-button" onClick={() => onChange("${ true }")}>{t("flows.panel.simpleCondition")}</button>
+      <button type="button" className="fl-text-button" onClick={() => onChange(unfinishedCondition)}>{t("flows.panel.simpleCondition")}</button>
     </div>;
   }
-  const set = (change: Partial<Condition>) => onChange(writeCondition({ ...condition, ...change }));
-  return <div className="fl-field" role="group" aria-label={label}>
-    <span>{t("flows.panel.variable")}</span>
-    {condition.left ? <Chip reference={condition.left} onRemove={() => set({ left: undefined })}/>
-      : <VariablePicker variables={variables} onPick={(reference) => set({ left: reference })}/>}
-    <fieldset className="fl-condition" disabled={!condition.left}>
-      <label className="fl-field">{t("flows.panel.operator")}<OperatorChoice value={condition.operator} onChange={operator => set({ operator })}/></label>
-      {condition.operator !== "empty" && <label className="fl-field">{t("flows.panel.compareWith")}
-        <input value={condition.right} onChange={event => set({ right: event.target.value })}/>
-      </label>}
-    </fieldset>
+  return <ConditionGroup rules={rules} label={label} variables={variables} onChange={onChange} depth={1}/>;
+}
+
+function ConditionGroup({ rules, label, variables, onChange, depth, remove }: {
+  rules: RuleGroup; label: string; variables: Variable[]; onChange(when: string): void; depth: number; remove?(): void;
+}) {
+  const t = useT();
+  const { parts, rows, join, always } = rules;
+  const update = (next: string[]) => onChange(joinRules(next, join));
+  return <div className={depth === 1 ? "fl-object" : "fl-rule-group"} role="group" aria-label={label}>
+    {depth > 1 && <div className="fl-rule-head"><span>{label}</span>
+      {remove && <button type="button" className="fl-text-button" onClick={remove}><Trash2 size={16}/>{t("flows.condition.removeGroup")}</button>}
+    </div>}
+    {always && <p className="fl-field-hint">{t("flows.condition.always")}</p>}
+    {rows.length > 1 && <div className="fl-category-filter" role="group" aria-label={t("flows.condition.combine")}>
+      {(["and", "or"] as const).map(mode => <button type="button" key={mode} aria-pressed={mode === join}
+        onClick={() => onChange(joinRules(parts, mode))}>{t(mode === "and" ? "flows.condition.all" : "flows.condition.any")}</button>)}
+    </div>}
+    {rows.map((condition, index) => {
+      const replace = (body: string) => update(parts.map((part, i) => index === i ? body : part));
+      const drop = rows.length > 1 ? () => update(parts.filter((_, i) => i !== index)) : undefined;
+      if ("rows" in condition) {
+        const groupLabel = t("flows.condition.group", { index: String(index + 1) });
+        return <ConditionGroup key={index} rules={condition} label={groupLabel} variables={variables} depth={depth + 1}
+          remove={drop} onChange={value => replace(`(${expressionBody(value)})`)}/>;
+      }
+      const schema = condition.left && schemaOfValue(valueOf([condition.left]), variables);
+      const types = typesOf(schema);
+      const numeric = types.includes("number") || types.includes("integer");
+      const booleanField = types.includes("boolean") && !types.includes("string");
+      const boolean = booleanField && !condition.quoted && ["==", "!="].includes(condition.operator);
+      const set = (change: Partial<Condition>) => {
+        const updated = { ...condition, ...change };
+        // Contains always compares text. Restore the field's type when switching back to equality.
+        if (condition.operator === "contains" && (change.operator === "==" || change.operator === "!=")) {
+          if (booleanField) {
+            updated.quoted = false;
+            if (!["true", "false"].includes(updated.right)) updated.right = "";
+          } else if (numeric && !types.includes("string") && !Number.isFinite(Number(updated.right))) updated.right = "";
+        }
+        const next = writeCondition(updated, false, types.includes("string") || Boolean(updated.quoted && !numeric));
+        replace(expressionBody(next));
+      };
+      return <div className="fl-field fl-rule" key={index}>
+        <div className="fl-rule-head">
+          <span>{rows.length > 1 ? t("flows.condition.index", { index: String(index + 1) }) : t("flows.panel.variable")}</span>
+          {drop && <button type="button" className="fl-text-button" onClick={drop}>
+            <Trash2 size={16}/>{t("flows.condition.remove")}</button>}
+        </div>
+        {condition.left ? <Chip reference={condition.left} title={typeof schema?.title === "string" ? schema.title : undefined} onRemove={() => set({ left: undefined })}/>
+          : <VariablePicker variables={variables} onPick={(reference) => set({ left: reference })}/>}
+        <fieldset className="fl-condition" disabled={!condition.left}>
+          <label className="fl-field">{t("flows.panel.operator")}<OperatorChoice value={condition.operator} onChange={operator => set({ operator })}/></label>
+          {condition.operator !== "empty" && <label className="fl-field">{t("flows.panel.compareWith")}
+            {boolean ? <SelectControl value={condition.right} onChange={event => set({ right: event.target.value })}>
+              <option value="">—</option><option value="true">{t("flows.panel.yes")}</option><option value="false">{t("flows.panel.no")}</option>
+            </SelectControl> : <input type={numeric && condition.operator !== "contains" && !condition.quoted ? "number" : "text"} step="any"
+              value={condition.right} onChange={event => set({ right: event.target.value })}/>}
+          </label>}
+        </fieldset>
+      </div>;
+    })}
+    {!always && <div className="fl-rule-actions">
+      <button type="button" className="fl-text-button" onClick={() => update([...parts, expressionBody(unfinishedCondition)])}>
+        <Plus size={16}/>{t("flows.condition.add")}</button>
+      {depth < maxRuleDepth && <button type="button" className="fl-text-button"
+        onClick={() => update([...parts, join === "and" ? "(() or ())" : "(() and ())"])}>
+        <Plus size={16}/>{t("flows.condition.addGroup")}</button>}
+    </div>}
   </div>;
 }
 
 function OperatorChoice({ value, onChange }: { value: Operator; onChange(value: Operator): void }) {
   const t = useT();
   return <SelectControl aria-label={t("flows.panel.operator")} value={value} onChange={(event) => onChange(event.target.value as Operator)}>
-    {OPERATORS.map((operator) => <option key={operator} value={operator}>{t(`flows.operator.${operator === "==" ? "is" : operator === "!=" ? "isNot" : operator === ">" ? "more" : operator === ">=" ? "atLeast" : operator === "<" ? "less" : operator === "<=" ? "atMost" : operator}`)}</option>)}
+    {OPERATORS.map(operator => <option key={operator} value={operator}>{t(operatorLabels[operator])}</option>)}
   </SelectControl>;
 }
 
@@ -917,10 +978,9 @@ function QueuedOfficeFields({ functions, ...props }: ActionFieldsProps & { funct
   return <>
     <div className="fl-field">
       <label htmlFor={id}>{t("flows.drive.tool")} *</label>
-      <SelectControl id={id} value={selected?.id ?? ""} onChange={event => change({ capability: event.target.value, input: {} })}>
-        <option value="">{t("flows.panel.choose")}</option>
-        {tools.map(tool => <option key={tool.id} value={tool.id}>{stepName(tool.name, t)}</option>)}
-      </SelectControl>
+      <Filter id={id} label={t("flows.drive.tool")} placeholder={t("flows.panel.choose")} value={selected?.id ?? ""} searchIds
+        options={tools.map(tool => [tool.id, stepName(tool.name, t), driveLabel(driveTarget(tool.id, "id") ?? "office", "id", t)])}
+        onChange={capability => change({ capability, input: {} })}/>
       {!selected && <VariablePicker variables={props.variables} schema={{ type: "string" }} onPick={ref => change({ ...input, capability: valueOf([ref]) })}/>}
     </div>
     {selected && <ActionFields key={selected.id} action={selected.id} properties={selected.input.properties as Record<string, Schema>}
@@ -1097,7 +1157,7 @@ export function StepPanel(props: PanelProps) {
             ? <ConditionEditor label={t("flows.panel.pathCondition", { name: path.label })} when={path.when} variables={variables}
               onChange={(when) => onChange(setPathCondition(definition, node.pointer, path.name, when))}/>
             : <p className="fl-field-hint">{t("flows.panel.otherwise")}</p>}
-          {node.paths.length > 2 && <button type="button" className="fl-text-button" onClick={() => onChange(removePath(definition, node.pointer, path.name))}>
+          {node.paths.length > 2 && path.when !== undefined && <button type="button" className="fl-text-button" onClick={() => onChange(removePath(definition, node.pointer, path.name))}>
             <Trash2 size={16}/>{t("flows.panel.removePath")}</button>}
           {index === node.paths.length - 2 && <button type="button" className="fl-text-button" onClick={() => onChange(addPath(definition, node.pointer, t("flows.panel.newPath")))}>
             <Plus size={16}/>{t("flows.panel.addPath")}</button>}
@@ -1147,13 +1207,16 @@ export function StepPanel(props: PanelProps) {
       {heading(t("flows.step.listen"))}
       <p className="fl-panel-lead">{t("flows.panel.listenLead")}</p>
       <div className="fl-field"><label htmlFor={`${node.pointer}-event`}>{t("flows.panel.listenEvent")}</label>
-        <SelectControl id={`${node.pointer}-event`} disabled={!editable} value={String(filter.type ?? "")}
-          onChange={(event) => replace({ ...node.task, listen: { to: { one: { with: { type: event.target.value } } } } } as FlowTask)}>
-          <option value="" disabled>{t("flows.panel.listenChoose")}</option>
-          {starters.map((starter) => <option key={starter.type} value={starter.type}>{eventName(starter.type, t, starter.description)}</option>)}
-        </SelectControl>
+        <EventField id={`${node.pointer}-event`} label={t("flows.panel.listenEvent")} placeholder={t("flows.panel.listenChoose")}
+          disabled={!editable} starters={starters} value={String(filter.type ?? "")}
+          onChange={type => replace({ ...node.task, listen: { to: { one: { with: { type } } } } } as FlowTask)}/>
       </div>
-      <DurationField label={t("flows.panel.listenTimeout")} value={timeout ?? "P1D"} disabled={!editable} onChange={(after) => replace({ ...node.task, timeout: { after } } as FlowTask)}/>
+      <label className="fl-check"><input type="checkbox" checked={timeout !== undefined} disabled={!editable} onChange={event => {
+        const { timeout: previous, ...task } = node.task;
+        replace(event.target.checked ? { ...task, timeout: { ...previous, after: "P1D" } } as FlowTask : task);
+      }}/>{t("flows.panel.customTimeout")}</label>
+      {timeout === undefined ? <p className="fl-field-hint">{t("flows.step.defaultLimit")}</p>
+        : <DurationField label={t("flows.panel.listenTimeout")} value={timeout} disabled={!editable} onChange={after => replace({ ...node.task, timeout: { ...node.task.timeout, after } } as FlowTask)}/>}
       <p className="fl-field-hint">{t("flows.panel.listenTimeoutHint")}</p>
       {problem && <p className="fl-field-problem" role="note">{problem.message}</p>}
     </div>;
@@ -1200,6 +1263,35 @@ const INCOMING_WEBHOOK = " webhook";
 
 type Starter = { condition?: string; window?: { hours?: number; until?: string } };
 
+function EventDialog({ starters, onChange, onClose }: { starters: FlowStarter[]; onChange(type: string): void; onClose(): void }) {
+  const t = useT();
+  const title = useId();
+  const search = useRef<HTMLInputElement>(null);
+  return <Modal className="fl-io-modal" labelledBy={title} onClose={onClose} focus={search}>
+    <div className="fl-add-head">
+      <h2 id={title}>{t("flows.catalog.event")}</h2>
+      <button type="button" className="fl-icon-button" aria-label={t("flows.add.close")} onClick={onClose}><X size={20}/></button>
+    </div>
+    <CapabilityPicker searchRef={search} starters={starters} onChoose={entry => { onChange(entry.id); onClose(); }}/>
+  </Modal>;
+}
+
+function EventField({ id, label, placeholder, disabled, starters, value, onChange }: {
+  id?: string; label: string; placeholder: string; disabled?: boolean; starters: FlowStarter[]; value: string; onChange(type: string): void;
+}) {
+  const t = useT();
+  const [open, setOpen] = useState(false);
+  const text = value ? eventName(value, t, starters.find(entry => entry.type === value)?.description) : placeholder;
+  const description = useId();
+  return <>
+    <button type="button" id={id} className="fl-choice-trigger" aria-label={label} aria-describedby={description} title={text} disabled={disabled}
+      aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>
+      <span id={description}>{text}</span><ChevronDown size={18}/>
+    </button>
+    {open && <EventDialog starters={starters} onClose={() => setOpen(false)} onChange={type => { if (type !== value) onChange(type); }}/>}
+  </>;
+}
+
 /** The agent starter: the condition in words, what the agent watches and the window to run in (WSA-027). */
 function AgentStarter({ definition, starters, onChange }: { definition: FlowDocument; starters: FlowStarter[]; onChange(next: FlowDocument): void }) {
   const t = useT();
@@ -1209,7 +1301,6 @@ function AgentStarter({ definition, starters, onChange }: { definition: FlowDocu
   const filters = watchedFilters(definition);
   const setStarter = (next: Starter) => onChange({ ...definition, document: { ...definition.document, metadata: { ...metadata, [AGENT_STARTER_KEY]: next } } });
   const setFilters = (next: Record<string, unknown>[]) => onChange({ ...definition, schedule: { on: { any: next.map((filter) => ({ with: { ...filter, type: String(filter.type ?? "") } })) } } });
-  const modules = [...new Set(starters.map((entry) => entry.module))];
   return <div className="fl-object">
     <p className="fl-field-hint">{t("flows.agentStarter.lead")}</p>
     <div className="fl-field">
@@ -1220,12 +1311,8 @@ function AgentStarter({ definition, starters, onChange }: { definition: FlowDocu
     <fieldset className="fl-object">
       <legend>{t("flows.agentStarter.watches")}</legend>
       {filters.map((filter, index) => <div key={index} className="fl-pair fl-watch">
-        <SelectControl aria-label={t("flows.agentStarter.event")} value={String(filter.type ?? "")} onChange={(event) => setFilters(filters.map((each, at) => at === index ? { type: event.target.value } : each))}>
-          <option value="">{t("flows.agentStarter.chooseEvent")}</option>
-          {modules.map((module) => <optgroup key={module} label={moduleLabel(module)}>
-            {starters.filter((entry) => entry.module === module).map((entry) => <option key={entry.type} value={entry.type}>{eventName(entry.type, t, entry.description)}</option>)}
-          </optgroup>)}
-        </SelectControl>
+        <EventField label={t("flows.agentStarter.event")} placeholder={t("flows.agentStarter.chooseEvent")} starters={starters}
+          value={String(filter.type ?? "")} onChange={type => setFilters(filters.map((each, at) => at === index ? { type } : each))}/>
         <input aria-label={t("flows.agentStarter.subject")} placeholder={t("flows.agentStarter.subjectPlaceholder")} value={typeof filter.subject === "string" ? filter.subject : ""}
           onChange={(event) => setFilters(filters.map((each, at) => {
             if (at !== index) return each;
@@ -1395,6 +1482,19 @@ const DAYS_OF_MONTH = Array.from({ length: 28 }, (_, index) => String(index + 1)
 function browserTimeZone(): string {
   try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"; } catch { return "UTC"; }
 }
+
+function zoneGroup(zone: string) {
+  switch (zone.split("/")[0]) {
+    case "Asia": return "flows.groups.asia";
+    case "Europe": return "flows.groups.europe";
+    case "America": return "flows.groups.americas";
+    case "Africa": return "flows.groups.africa";
+    case "Australia":
+    case "Pacific": return "flows.groups.oceania";
+    default: return "flows.groups.other";
+  }
+}
+
 function fallbackZones(): string[] {
   try {
     const supported = (Intl as unknown as { supportedValuesOf?: (key: string) => string[] }).supportedValuesOf?.("timeZone");
@@ -1547,10 +1647,9 @@ function ScheduleStarterFields({ definition, activeSchedule, editable, onChange 
       onChange={(after) => write({ after }, settings)}/>}
     <div className="fl-field">
       <label htmlFor={`${id}-zone`}>{t("flows.schedule.timeZone")}</label>
-      <SelectControl id={`${id}-zone`} value={timeZone} onChange={(event) => write(definition.schedule, { ...settings, timeZone: event.target.value || undefined })}>
-        <option value="">{t("flows.starter.scheduleOwnZone")}</option>
-        {zones.map((zone) => <option key={zone} value={zone}>{zone}</option>)}
-      </SelectControl>
+      <Filter id={`${id}-zone`} label={t("flows.schedule.timeZone")} placeholder={t("flows.starter.scheduleOwnZone")} value={timeZone}
+        options={zones.map(zone => [zone, zone, t(zoneGroup(zone))])}
+        onChange={zone => write(definition.schedule, { ...settings, timeZone: zone || undefined })}/>
     </div>
     <div className="fl-field">
       <label htmlFor={`${id}-dst-skipped`}>{t("flows.schedule.dstSkipped")}</label>
@@ -1647,13 +1746,7 @@ function StarterPanel({ file, definition, starters, editable, onChange, findings
           {type && filter && <option value={type}>{eventName(type, t, starter?.description)}</option>}
         </SelectControl>
         {filter && <button type="button" className="fl-text-button" onClick={() => setChoosing(true)}>{t("flows.catalog.changeEvent")}</button>}
-        {choosing && <Modal className="fl-io-modal" labelledBy="fl-event-title" onClose={() => setChoosing(false)}>
-          <div className="fl-add-head">
-            <h2 id="fl-event-title">{t("flows.catalog.event")}</h2>
-            <button type="button" className="fl-icon-button" aria-label={t("flows.add.close")} onClick={() => setChoosing(false)}><X size={20}/></button>
-          </div>
-          <CapabilityPicker starters={starters} onChoose={entry => { selectStarter(entry.id); setChoosing(false); }}/>
-        </Modal>}
+        {choosing && <EventDialog starters={starters} onChange={selectStarter} onClose={() => setChoosing(false)}/>}
         {starter && <details className="fl-field-hint">
           <summary>{t("flows.panel.eventDetails")}</summary>
           <p>{starter.description}</p>

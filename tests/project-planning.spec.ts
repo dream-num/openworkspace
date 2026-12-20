@@ -69,7 +69,9 @@ test("plan a release, move and resize real tasks and inspect authorized connecti
   await page.goto("/#/projects/p/" + project.id + "?section=progress");
   await expect(page.locator(".pt-entry").first()).toBeVisible();
   await expect(page.locator(".pp-next")).toHaveCount(0);
-  await page.locator(".pp-overview summary").click();
+  const planButton = page.getByRole("button", { name: /Project plan/ });
+  await planButton.click();
+  await expect(planButton).toHaveAttribute("aria-expanded", "true");
   await expect(page.locator(".pp-next")).toContainText("Release review");
   await page.locator(".pp-copy button").click();
   await dialog.getByLabel("Project objective").fill("Release the enterprise edition to all pilot customers");
@@ -90,7 +92,8 @@ test("plan a release, move and resize real tasks and inspect authorized connecti
   await button("Add dependency").click();
   await expect(page.locator(".pp-track button").last()).toContainText("4");
   expect((await read()).plan.dependencies).toHaveLength(4);
-  await page.locator(".pp-overview summary").click();
+  await planButton.click();
+  await expect(planButton).toHaveAttribute("aria-expanded", "false");
   await button("Gantt").click();
   const table = page.locator(".pt-table");
   await expect(table.locator(".pt-links path")).toHaveCount(4);
@@ -113,6 +116,7 @@ test("plan a release, move and resize real tasks and inspect authorized connecti
     await page.mouse.up();
     expect((await result).ok()).toBe(true);
     await expect(page.locator(".pt-saved")).toContainText("Schedule updated");
+    await expect(page.locator(".pt-task-name")).toHaveCount(0);
     await expect(bar).toBeVisible();
   };
   await drag(false, 1);
@@ -149,6 +153,15 @@ test("plan a release, move and resize real tasks and inspect authorized connecti
   await graph.locator(".pg-node").filter({ hasText: "Launch review" }).click();
   await expect(graph.locator(".pg-connections")).toContainText("Summit room");
   await expect(graph.locator(".pg-connections")).toContainText("Migration checklist");
+  await expect(graph.getByRole("button", { name: "All connections" })).toHaveCount(0);
+  const search = graph.locator(".pg-search input");
+  await search.fill("Launch review");
+  await graph.locator(".pg-connections button").filter({ hasText: "Summit room" }).click();
+  await expect(graph.locator(".pg-evidence h3")).toHaveText("Summit room");
+  await expect(search).toHaveValue("Launch review");
+  await graph.getByRole("button", { name: "Back to results" }).click();
+  await expect(graph.locator(".pg-evidence h3")).toHaveText("Launch review");
+  await search.fill("");
   await graph.locator(".pg-toggle button").filter({ hasText: /^Graph$/ }).click();
   await expect(graph.locator(".pg-camera")).toBeVisible();
   await graph.locator(".pg-layout").evaluate(el => el.scrollIntoView({ block: "center" }));
@@ -159,6 +172,7 @@ test("plan a release, move and resize real tasks and inspect authorized connecti
   await graph.locator(".pg-toggle button").filter({ hasText: /^List$/ }).click();
   await graph.locator(".pg-node").filter({ hasText: "Migration checklist is ready for review" }).click();
   await expect(graph.locator(".pg-connections [data-kind=mentions] q")).toHaveText(text);
+  await expect(graph.locator(".pg-connections [data-kind=mentions] a").first()).toHaveAttribute("target", "_blank");
   await graph.locator(".pg-toggle button").filter({ hasText: /^Graph$/ }).click();
   await expect(graph.locator(".pg-camera")).toBeVisible();
   await shot("10-quote");
@@ -198,6 +212,11 @@ test("select dates on the timeline, create a planned task and schedule one Calen
   await expect(table.locator("[data-selected=true]")).toHaveCount(3);
   await page.mouse.up();
   await dialog.getByLabel("Task name").fill("Prepare launch materials");
+  const busy = dialog.getByRole("checkbox");
+  await busy.check();
+  await expect(busy.locator("..").locator("svg")).toBeVisible();
+  await busy.uncheck();
+  await expect(busy.locator("..").locator("svg")).toBeHidden();
   await dialog.locator(".pt-owner > div > button").click();
   const owners = dialog.locator(".pt-owner-list");
   await expect(owners.locator(".pc-popup")).toHaveCount(0);
@@ -220,7 +239,7 @@ test("select dates on the timeline, create a planned task and schedule one Calen
   await expect(bar).toBeVisible();
   const record = (await read()).bindings[0];
   expect(record.taskSchedule.planned.startAt).toBeTruthy();
-  expect(record.taskSchedule.projectList).toBe(project.scheduleId);
+  expect((await call("todos.item.get", { item: record.resource.id })).list).toBe(project.scheduleId);
   const baseline = table.locator(".pt-baseline");
   await expect(baseline).toBeVisible();
   const rect = (await baseline.boundingBox())!;
@@ -267,11 +286,23 @@ test("select dates on the timeline, create a planned task and schedule one Calen
   const row = table.locator('.pt-row[data-state=event]');
   await expect(row).toContainText("Updated release review");
   await expect(table.locator(".pt-meeting-pin")).toHaveAccessibleName("Updated release review");
+  const projectRoute = page.url();
+  await row.locator(".pt-line").click({ position: { x: 8, y: 8 } });
+  await expect(page.locator(".cal-details-title")).toHaveCount(0);
+  await expect(page).toHaveURL(projectRoute);
+  for (const target of [row.locator(".pt-title"), row.locator(".pt-bar"), table.locator(".pt-meeting-pin")]) {
+    await target.click();
+    await expect(page.locator(".cal-details-title")).toContainText("Updated release review");
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".cal-details-title")).toHaveCount(0);
+    await expect(page).toHaveURL(projectRoute);
+    await expect(table).toBeVisible();
+  }
   await page.screenshot({ path: info.outputPath("calendar-sync.png") });
   await page.locator(".pt-switch button").last().click();
   await expect(page.locator(".cal-embedded .cal-time")).toBeVisible();
-  await page.locator(".cal-embedded .cal-nav a").click();
-  await expect(page.locator(".cal-project-filter")).toContainText(project.title);
+  await expect(page.locator(".cal-embedded .cal-nav a")).toHaveAttribute("target", "_blank");
+  await expect(page).toHaveURL(projectRoute);
   await page.goto("/#/calendar/week/" + from + "?projectCalendar=" + encodeURIComponent(project.scheduleId));
   const span = page.locator(".cal-task-span", { hasText: "Prepare launch materials" });
   await expect(span).toBeVisible();
@@ -501,9 +532,15 @@ test("a task schedules a recurring discussion and opens a separate instant room 
   await expect(overlay).toBeVisible();
   await calendar.getByText("Show my calendar").click();
   await expect(overlay).toHaveCount(0);
-  await calendar.getByRole("link", { name: "Open Calendar" }).click();
-  await expect(page).toHaveURL(/#\/calendar/);
-  await page.goBack();
+  const original = page.url();
+  const open = calendar.getByRole("link", { name: "Open full calendar in a new tab" });
+  const [tab] = await Promise.all([page.context().waitForEvent("page"), open.click()]);
+  await expect(tab).toHaveURL(url => url.hash.startsWith("#/calendar/") &&
+    url.hash.endsWith("?projectCalendar=" + encodeURIComponent(project.scheduleId)));
+  await expect(tab.locator(".cal-time")).toBeVisible();
+  await tab.close();
+  await page.bringToFront();
+  await expect(page).toHaveURL(original);
   await expect(calendar.locator(".cal-time")).toBeVisible();
   await page.locator(".pt-switch button").first().click();
   await entry.first().click();

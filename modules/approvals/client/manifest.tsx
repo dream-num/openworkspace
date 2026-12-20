@@ -21,6 +21,8 @@ export const approvals: AppManifest = {
   icon: CircleCheckBig,
   description: "Review and track every approval request, configure templates, conditional routes, and DoA chains.",
   Page: lazy(() => import("./Approvals")),
+  approvalNext: lazy(() => import("./NextApproval")),
+  approvalMaterials: lazy(() => import("./ApprovalMaterials")),
   approvalForm: lazy(() => import("./RequestModal").then((m) => ({ default: m.RequestModal }))),
   embeddedPages: { inbox: lazy(() => import("./Approvals").then((m) => ({ default: m.ApprovalInbox }))) },
   title: (route, _files, t) =>

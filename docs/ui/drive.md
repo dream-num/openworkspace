@@ -196,6 +196,30 @@ Built with W5 ([design/permissions.md](../design/permissions.md)): [ShareDialog.
 - The viewer was not compared with Google's by measurement: opening a file in Google's viewer records a visit in the account, so it waits for the owner.
 - Home shows "Suggested files" and no "Suggested folders".
 
+## Requesting file approval
+
+The 405px reference dialog above is for short tasks. The file approval form uses up to 620px for approvers, order, deadline and message. Its header and actions stay outside the scrolling fields. At 640px wide or less, or 480px tall or less, the form fills the viewport and respects the safe area. Selecting a directory suggestion adds the person immediately. Cancelling a sharing check returns to the same draft.
+
+The review dialog uses up to 1320px. The preview takes about 61% of a wide dialog. File facts, labels and version history expand on demand. Protected files keep their lock notice. The right pane puts actionable requests first. The primary decision bar stays visible and names the main file and its version, even while an attachment is in view. Both approval and rejection require confirmation. A recorded version opens in a new tab.
+
+Drive and the Approval Center share a read-only viewer for the submitted revision. File tabs and previous and next file controls switch materials without changing the decision. Sheets and Smart Tables keep their native table, sheet and view controls. Paged documents and PDFs fit the available width for vertical scrolling. Smart Docs reflow. Slides fit the whole page and have previous and next slide controls. Whiteboards fit the content on entry and on demand. The viewer measures its viewport before revealing the canvas and fits again after resizing or rotating the device. Images retain manual zoom. A missing revision has a retry action. An older request with no stored version identifies its live file explicitly.
+
+The materials area places attachments and linked approvals side by side when it has at least 392px, and stacks them in narrower panes. A request without materials omits the area. Users can download multiple eligible attachments in one ZIP. Uploads keep their original format and native files use Drive's portable snapshots. Downloads use the same submitted versions as the viewer. Protected files and files without download permission stay out of the ZIP.
+
+The picker keeps 8px between options and retains selections across searches and filters. The reader can inspect linked requests before adding them and open the original from a read-only summary. Permission is checked again for each reader. A completed decision can offer the next pending approval. Following that link is optional.
+
+At 820px wide or less, **Version history & approvals** opens the review pane and **File information** opens the information pane. Selecting an attachment opens a full-screen reader. Returning to the approval preserves the draft comment and scroll position. **Review request** opens the same file review in the Approval Center, focused on that request.
+
+Business requests use up to 960px with the route preview alongside the fields. At 860px wide or less the preview follows the fields. Matrix questions scroll within the field. The approval list remains beside an open business request when the content area has at least 840px.
+
+Drive messages and business request paragraphs share a formatting toolbar. The editor starts at 148px high. Expanded writing uses up to 960px by 92dvh and fills the viewport at widths up to 600px. Pasting inserts plain text. Headings, emphasis and lists are stored as readable text and rendered using a fixed set of elements. File attachments keep their own access checks.
+
+The quick template gallery uses two columns above 760px and one below. At a panel width of 820px or more, quick setup places form fields alongside the approval chain. Advanced setup keeps section navigation outside the scrolling form. When the request reading pane is 740px or narrower, 40px **Request details** and **Approval chain** controls switch between the two views. The decision area stays available in both. These are workspace stylesheet measurements.
+
+The template picker keeps favorites and recent choices for this user and workspace. Drafts stay in the current tab. Quick setup offers common routes and keeps advanced settings when the user switches views. Advanced setup supports conditional branches, an illustrative route with sample values and a comparison with published versions. Actual assignees are resolved by the server. The inbox summarizes the displayed list and confirms selected decisions before sending them.
+
+[Drive scenarios](../../tests/drive-approvals.spec.ts) and [Approval Center scenarios](../../tests/approvals-hub.spec.ts) capture desktop, 390 × 844 and 375 × 812 layouts as Playwright attachments.
+
 ## Shared drive approvers
 
 At 1440 × 900 in Chrome on 2026-12-16 the workspace's designated leader field was 448px wide and ended at y=879, inside a dialog ending at y=884. The 533px suggestions panel opened below the visible area. It now matches the field width and opens 4px above it, using the same height limit as the Calendar sharing picker.

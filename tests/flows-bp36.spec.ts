@@ -85,7 +85,15 @@ test.describe("BP36 Flows parity", () => {
     await panel.getByRole("combobox", { name: "Recurrence" }).selectOption("weekdays");
     await panel.getByLabel("Time", { exact: true }).fill("09:30");
     await expect(panel.getByRole("textbox", { name: "Cron expression" })).toHaveValue("30 9 * * 1-5");
-    await panel.getByRole("combobox", { name: "Time zone (IANA)" }).selectOption("America/New_York");
+    const zones = panel.getByRole("combobox", { name: "Time zone (IANA)" });
+    await zones.click();
+    const searchZone = page.getByPlaceholder("Search in Time zone (IANA)");
+    await page.getByRole("button", { name: "Americas", exact: true }).click();
+    await expect(page.getByRole("option", { name: "Asia/Tokyo" })).toHaveCount(0);
+    await searchZone.fill("new york");
+    await expect(page.getByRole("option", { name: "America/New_York" })).toBeVisible();
+    await searchZone.press("Enter");
+    await expect(zones).toHaveText("America/New_York");
     await panel.getByRole("combobox", { name: "When a clock hour is skipped (DST)" }).selectOption("shiftForward");
     await panel.getByRole("combobox", { name: "When a clock hour repeats (DST)" }).selectOption("later");
     await panel.getByRole("combobox", { name: "When an occurrence is missed" }).selectOption("keep");
@@ -101,7 +109,8 @@ test.describe("BP36 Flows parity", () => {
     await expect(page.getByRole("status").filter({ hasText: "Checks pass" })).toBeVisible();
 
     // 3. Export Open Workflow DSL 1.0 as YAML and JSON from the editor bar.
-    await page.getByRole("button", { name: "Export" }).click();
+    await page.getByRole("button", { name: "More flow actions" }).click();
+    await page.getByRole("menuitem", { name: "Export flow" }).click();
     const exportDialog = page.getByRole("dialog", { name: "Export flow" });
     const exportedCode = exportDialog.getByRole("textbox", { name: "Open Workflow document" });
     await expect(exportedCode).toHaveValue(/dsl:\s*["']?1\.0\.0["']?/);

@@ -1,5 +1,6 @@
 // The organization pages' messages in English, their source (ICU MessageFormat).
 export default {
+  "organization.adminscopes.priv.approvals.analytics.read": "View approval analytics",
   "organization.grants.noRole": "You have no roles you can assign in this scope.",
   "organization.users.moreActions": "More actions for {name}",
   "organization.grants.includesDelegation": "This role also allows its holder to delegate administrative access.",
@@ -80,9 +81,7 @@ export default {
   "organization.accessReview.type.office.part": "Protected area",
   "organization.accessReview.type.approvals.template": "Approval template",
   "organization.accessReview.type.approvals.request": "Approval request",
-  "organization.accessReview.type.projects.project": "Goal",
-  "organization.accessReview.type.projects.decision": "Decision",
-  "organization.accessReview.type.projects.proposal": "Proposal",
+  "organization.accessReview.type.projects.project": "Project",
   "organization.accessReview.type.forms.form": "Form",
   "organization.accessReview.type.forms.response": "Form response",
   "organization.accessReview.type.recording.recording": "Recording",

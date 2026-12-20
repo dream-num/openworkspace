@@ -1,6 +1,7 @@
 import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
-import { sessionScope, useSession } from "@open-workspace/client-core/account";
+import { notificationStream } from "@open-workspace/client-core/apps";
+import { sessionScope, useSession, useSessionAccountItem } from "@open-workspace/client-core/account";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { useLiveEvents } from "@open-workspace/client-core/live";
@@ -46,6 +47,9 @@ function incomingTone() {
 function ScopedHeader({ scope }: { scope: string }) {
   const t = useT();
   const { agent } = useAgent();
+  const session = useSession();
+  const quiet = useSessionAccountItem(session)?.quiet;
+  const canRing = !notificationStream(session?.servicesOff) || quiet === false;
   const [call, setCall] = useState<AgentCallInvitation>();
   const actions = usePendingAction();
   const [problem, setProblem] = useState("");
@@ -72,7 +76,7 @@ function ScopedHeader({ scope }: { scope: string }) {
     return () => { version.current++; window.removeEventListener("focus", refresh); };
   }, [refresh]);
   useLiveEvents(changed, () => void refresh(), () => void refresh());
-  const ringing = call?.state === "ringing" && call.expiresAt > Date.now();
+  const ringing = canRing && call?.state === "ringing" && call.expiresAt > Date.now();
   useEffect(() => {
     if (!ringing || !call) return;
     const expiry = setTimeout(() => void refresh(), Math.max(0, call.expiresAt - Date.now()) + 50);

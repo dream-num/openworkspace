@@ -54,6 +54,7 @@ export interface Terminal {
   cwd?: string;
   /** Whether a person is at the terminal, who can approve on the page while a command waits. Not when absent. */
   interactive?: boolean;
+  ask?(question: string): Promise<string>;
 }
 
 /** What `login` keeps between commands. */
@@ -196,7 +197,7 @@ Host operations (on the server's machine):
   restore <directory> [--key-file <file>] [--journal <file>] [--secret-key-file <file>] [--mail-dir <directory>] [--apart [--address <url>]]
                                   Into an empty data directory or database: held, with every session ended and the
                                   journal's later revocations applied again, until an administrator releases it.
-  install [--data <dir>] [--port <port>] [--ip <private-ipv4> | --domain <fqdn>] [--platform linux|darwin|win32] [--dry-run] [--json]
+  install [--data <dir>] [--port <port>] [--ip <private-ipv4> | --domain <fqdn>] [--platform linux|darwin|win32] [--recorder | --no-recorder | --build-recorder] [--dry-run] [--json]
                                   Prepare a single-machine installation: local CA or ACME TLS plan, OS service unit
                                   (systemd, launchd, Windows helper) and firewall rules.
   https init --ip <private-ipv4> [--extra-ip <ip>] [--hostname <name>] [--data <dir>]

@@ -11,8 +11,8 @@
 
 /** The class names of the components, as a skin styles them. */
 export const skinClasses: readonly string[] = [
-  "ac-body", "ac-content", "ac-drawer", "ac-drawer-toggle", "ac-nav", "ac-nav-foot", "ac-nav-head", "ac-nav-label",
-  "ac-nav-link", "ac-nav-section", "ac-rail", "ac-shell", "account", "account-app-mark",
+  "ac-body", "ac-confirm", "ac-content", "ac-drawer", "ac-drawer-toggle", "ac-lead", "ac-nav", "ac-nav-foot", "ac-nav-head", "ac-nav-label",
+  "ac-nav-link", "ac-nav-section", "ac-page", "ac-rail", "ac-shell", "account", "account-app-mark",
   "account-appearance-locked", "account-appearance-palettes", "account-appearance-row", "account-appearance-swatch", "account-appearance-swatches", "account-appearance-theme",
   "account-brand",
   "account-brand-logo", "account-brand-mark", "account-brand-name", "account-card", "account-chevron", "account-close",
@@ -47,13 +47,15 @@ export const skinClasses: readonly string[] = [
   "ob-profile-grid", "ob-skills-card", "ob-skills-list", "ob-status", "ob-step-stack", "ob-welcome-line",
   "ob-welcome-shell", "open",
   "ow-agent-avatar", "ow-agent-avatar-badge", "ow-agent-avatar-departed", "ow-agent-avatar-img", "ow-agent-avatar-org", "ow-agent-avatar-owner",
-  "ow-annot", "ow-annot-bar", "ow-annot-cancel", "ow-annot-done", "ow-annot-group", "ow-annot-grow", "ow-annot-hint", "ow-annot-holder", "ow-annot-stage", "ow-annot-swatch", "ow-annot-text", "ow-annot-width", "ow-app", "ow-app-aside", "ow-app-bar", "ow-app-body", "ow-app-notices", "ow-app-progress", "ow-app-rail", "ow-change-history", "ow-checkbox", "ow-color-bar", "ow-color-button", "ow-colors", "ow-connecting", "ow-emoji-picker", "ow-estop-banner", "ow-estop-link", "ow-estop-reason", "ow-estop-text",
+  "ow-annot", "ow-annot-bar", "ow-annot-cancel", "ow-annot-done", "ow-annot-group", "ow-annot-grow", "ow-annot-hint", "ow-annot-holder", "ow-annot-stage", "ow-annot-swatch", "ow-annot-text", "ow-annot-width", "ow-app", "ow-app-aside", "ow-app-bar", "ow-app-body", "ow-app-notices", "ow-app-progress", "ow-app-rail", "ow-change-history", "ow-checkbox", "ow-color-bar", "ow-color-button", "ow-colors", "ow-connecting",
+  "ow-dept-dialog", "ow-dept-heads", "ow-dept-indent", "ow-dept-meta", "ow-dept-problem", "ow-dept-results", "ow-dept-row", "ow-dept-search", "ow-dept-tabs", "ow-dept-tags", "ow-dept-trigger",
+  "ow-emoji-picker", "ow-estop-banner", "ow-estop-link", "ow-estop-reason", "ow-estop-text",
   "ow-fb-ack", "ow-fb-active", "ow-fb-backdrop", "ow-fb-badge", "ow-fb-body", "ow-fb-btn", "ow-fb-canvas", "ow-fb-canvas-hint", "ow-fb-canvas-wrap", "ow-fb-checkbox", "ow-fb-chip", "ow-fb-chips", "ow-fb-close", "ow-fb-confirm", "ow-fb-confirm-head", "ow-fb-controls", "ow-fb-dialog", "ow-fb-dismiss", "ow-fb-error", "ow-fb-field", "ow-fb-footer", "ow-fb-header", "ow-fb-input", "ow-fb-labels", "ow-fb-lead",
   "ow-fb-more", "ow-fb-more-btn", "ow-fb-more-menu", "ow-fb-more-menu-above", "ow-fb-note", "ow-fb-note-row", "ow-fb-panel", "ow-fb-panel-title", "ow-fb-privacy", "ow-fb-privacy-list",
   "ow-fb-report-item", "ow-fb-req-actions", "ow-fb-req-bar", "ow-fb-req-btn", "ow-fb-req-close", "ow-fb-req-line",
   "ow-fb-req-text", "ow-fb-row", "ow-fb-screenshot-card", "ow-fb-screenshot-head", "ow-fb-select", "ow-fb-submit", "ow-fb-textarea", "ow-fb-title-icon", "ow-fb-title-wrap", "ow-fb-tool", "ow-fb-tools",
   "ow-file-notif", "ow-file-notif-actions", "ow-file-notif-footer", "ow-file-notif-form", "ow-file-notif-group", "ow-file-notif-link", "ow-file-notif-option", "ow-file-notif-option-text",
-  "ow-goal-indicator", "ow-help-action-btn", "ow-help-audience-badge", "ow-help-back", "ow-help-brand", "ow-help-bullets", "ow-help-card", "ow-help-card-head", "ow-help-card-icon", "ow-help-card-link", "ow-help-cards", "ow-help-checklist", "ow-help-chip", "ow-help-controls", "ow-help-empty", "ow-help-filters", "ow-help-guide-card", "ow-help-guide-head", "ow-help-guides-grid", "ow-help-hero", "ow-help-main", "ow-help-page", "ow-help-progress", "ow-help-search", "ow-help-section", "ow-help-section-head", "ow-help-step", "ow-help-step-action", "ow-help-step-check", "ow-help-step-text", "ow-help-topbar", "ow-help-topbar-actions", "ow-help-topbar-left", "ow-help-trigger", "ow-history-heading", "ow-history-list", "ow-interface-reload",
+  "ow-help-action-btn", "ow-help-audience-badge", "ow-help-back", "ow-help-brand", "ow-help-bullets", "ow-help-card", "ow-help-card-head", "ow-help-card-icon", "ow-help-card-link", "ow-help-cards", "ow-help-checklist", "ow-help-chip", "ow-help-controls", "ow-help-empty", "ow-help-filters", "ow-help-guide-card", "ow-help-guide-head", "ow-help-guides-grid", "ow-help-hero", "ow-help-main", "ow-help-page", "ow-help-progress", "ow-help-search", "ow-help-section", "ow-help-section-head", "ow-help-step", "ow-help-step-action", "ow-help-step-check", "ow-help-step-text", "ow-help-topbar", "ow-help-topbar-actions", "ow-help-topbar-left", "ow-help-trigger", "ow-history-heading", "ow-history-list", "ow-interface-reload",
   "ow-iw", "ow-iw-actions", "ow-iw-alert", "ow-iw-badges",
   "ow-iw-btn", "ow-iw-card", "ow-iw-check", "ow-iw-code", "ow-iw-dialog", "ow-iw-err", "ow-iw-field", "ow-iw-grid",
   "ow-iw-hint", "ow-iw-info", "ow-iw-job-head", "ow-iw-job-title", "ow-iw-lead", "ow-iw-ok", "ow-iw-pill",
@@ -63,12 +65,13 @@ export const skinClasses: readonly string[] = [
   "ow-menu-arrow", "ow-menu-item", "ow-menu-mark", "ow-menu-panel", "ow-menu-separator", "ow-menubar", "ow-menubar-button", "ow-mirror",
   "ow-mode", "ow-mode-item", "ow-panel", "ow-panel-body", "ow-panel-button", "ow-panel-close", "ow-panel-head",
   "ow-popover-custom", "ow-popover-reset", "ow-popup", "ow-preset-grid", "ow-preset-line", "ow-preset-marker", "ow-preset-preview", "ow-preset-row", "ow-preset-tile",
+  "ow-prose", "ow-prose-dialog", "ow-prose-editor", "ow-prose-tools",
   "ow-range-calendar", "ow-range-days", "ow-range-field", "ow-range-footer", "ow-range-input", "ow-range-month", "ow-range-months", "ow-range-popup", "ow-range-toolbar", "ow-range-trigger",
   "ow-rc", "ow-rc-access", "ow-rc-actions", "ow-rc-activity-icon", "ow-rc-avatar", "ow-rc-copied", "ow-rc-copy", "ow-rc-copy-wrap", "ow-rc-cover-img",
   "ow-rc-footer", "ow-rc-head", "ow-rc-icon", "ow-rc-meta", "ow-rc-miniature", "ow-rc-owner-text", "ow-rc-restricted", "ow-rc-row",
   "ow-rc-skel", "ow-rc-skel-icon", "ow-rc-skel-title", "ow-rc-state", "ow-rc-state-action", "ow-rc-state-text",
   "ow-rc-summarize", "ow-rc-title", "ow-rc-well", "ow-rc-well-empty", "ow-restricted-file-cover", "ow-row-item",
-  "ow-search", "ow-search-path", "ow-search-results",
+  "ow-scroll-thumb", "ow-scrollbars", "ow-search", "ow-search-path", "ow-search-results", "ow-sidebar-list",
   "ow-slack-app", "ow-slack-bar", "ow-slack-bar-btn", "ow-slack-bar-end", "ow-slack-bar-home", "ow-slack-bar-search", "ow-slack-bar-start",
   "ow-slack-body", "ow-slack-compact-body", "ow-slack-drawer", "ow-slack-drawer-brand", "ow-slack-drawer-foot", "ow-slack-drawer-head", "ow-slack-drawer-list",
   "ow-slack-flyout", "ow-slack-flyout-empty", "ow-slack-flyout-foot", "ow-slack-flyout-head",
@@ -91,6 +94,7 @@ export const skinClasses: readonly string[] = [
   "ow-ui-menu", "ow-ui-menu-item", "ow-ui-menu-positioner", "ow-ui-menu-sep", "ow-ui-menu-trigger",
   "ow-ui-nav-badge", "ow-ui-nav-item", "ow-ui-nav-label",
   "ow-ui-popover", "ow-ui-popover-positioner", "ow-ui-popover-trigger",
+  "ow-ui-quiet-dialog", "ow-ui-quiet-end", "ow-ui-quiet-menu", "ow-ui-quiet-option", "ow-ui-quiet-resume", "ow-ui-quiet-status",
   "ow-ui-radio", "ow-ui-radio-input", "ow-ui-select",
   "ow-ui-snackbar", "ow-ui-snackbar-action", "ow-ui-snackbar-text",
   "ow-ui-switch", "ow-ui-switch-label", "ow-ui-switch-row", "ow-ui-switch-thumb",
@@ -139,7 +143,7 @@ export const skinClasses: readonly string[] = [
  * The data attributes a skin may select on: the form factor and the print restriction the frames set, and the states
  * the behavior kit (Base UI) sets on its parts.
  */
-export const skinAttributes: readonly string[] = ["data-active", "data-after", "data-app", "data-before", "data-between", "data-checked", "data-compact", "data-disabled", "data-dual", "data-edge", "data-empty", "data-ending-style", "data-form-factor", "data-frame", "data-highlighted", "data-initial", "data-outside", "data-ow-pending", "data-panel", "data-panel-expanded", "data-phone-review", "data-popup-open", "data-preview", "data-print-restricted", "data-rail-collapsed", "data-selected", "data-shell-mode", "data-size", "data-starting-style", "data-state", "data-template", "data-theme", "data-tone", "data-tool", "data-tools-only", "data-variant", "data-width"];
+export const skinAttributes: readonly string[] = ["data-active", "data-after", "data-app", "data-axis", "data-before", "data-between", "data-checked", "data-compact", "data-disabled", "data-dual", "data-edge", "data-empty", "data-ending-style", "data-form-factor", "data-frame", "data-highlighted", "data-initial", "data-outside", "data-ow-pending", "data-panel", "data-panel-expanded", "data-phone-review", "data-picked", "data-popup-open", "data-preview", "data-print-restricted", "data-rail-collapsed", "data-selected", "data-shell-mode", "data-size", "data-starting-style", "data-state", "data-template", "data-theme", "data-tone", "data-tool", "data-tools-only", "data-variant", "data-width"];
 
 /** The rule preludes of a stylesheet: what stands before each block, without comments and quoted text. */
 function preludes(css: string): string[] {

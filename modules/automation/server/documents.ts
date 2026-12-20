@@ -40,7 +40,7 @@ import type { Tables } from "./tables.ts";
 import type { Judgments } from "./judgment.ts";
 import { agentStarterOf, AGENT_STEP, startsOnAgent } from "@open-workspace/automation-contracts/judgment";
 import { isAiStep } from "@open-workspace/automation-contracts/ai";
-import { verifyFlow, type Limits, type VerifyOptions } from "./verify.ts";
+import { branchConditions, verifyFlow, type Limits, type VerifyOptions } from "./verify.ts";
 
 /*
  * Flows kept as files (F1; FLW-001 to FLW-042). A flow is a Drive file of kind `flow` whose content is its Open
@@ -81,20 +81,35 @@ const IMPORT_BLOCKING_CODES = new Set([
 const MAX_IMPORT_DEPTH = 32;
 const FORBIDDEN_IMPORT_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 
-function assertSafeImportedTree(value: unknown, depth = 0): void {
+// A task list wraps each task in a one-key object. Count that list as one level,
+// so the two lists per Check if can round-trip through all eight supported levels.
+// Arbitrary data (including a field named "do") still counts every object and array.
+type ImportPart = "root" | "list" | "entry" | "task" | "catch" | "data";
+function assertSafeImportedTree(value: unknown, depth = 0, part: ImportPart = "root"): void {
   if (depth > MAX_IMPORT_DEPTH) {
     throw new WorkspaceError("invalid_input", `The imported Open Workflow document exceeds the maximum nesting depth of ${MAX_IMPORT_DEPTH}.`);
   }
   if (!value || typeof value !== "object") return;
   if (Array.isArray(value)) {
-    for (const item of value) assertSafeImportedTree(item, depth + 1);
+    for (const item of value) {
+      if (part === "list") assertSafeImportedTree(item, depth, "entry");
+      else assertSafeImportedTree(item, depth + 1, "data");
+    }
     return;
   }
-  for (const key of Object.getOwnPropertyNames(value)) {
+  const keys = Object.getOwnPropertyNames(value);
+  for (const key of keys) {
     if (FORBIDDEN_IMPORT_KEYS.has(key)) {
       throw new WorkspaceError("invalid_input", `The imported Open Workflow document contains a forbidden property name (${key}).`);
     }
-    assertSafeImportedTree((value as Record<string, unknown>)[key], depth + 1);
+    const child = (value as Record<string, unknown>)[key];
+    if (part === "entry" && keys.length === 1) {
+      assertSafeImportedTree(child, depth, "task");
+    } else if ((key === "do" && (part === "root" || part === "task" || part === "catch")) || (key === "try" && part === "task")) {
+      assertSafeImportedTree(child, depth + 1, "list");
+    } else {
+      assertSafeImportedTree(child, depth + 1, part === "task" && key === "catch" ? "catch" : "data");
+    }
   }
 }
 
@@ -622,6 +637,11 @@ export function documentCapabilities(options: DocumentOptions) {
     if (input.mode === "test") {
       const malformed = workflowSchemaError(definition);
       if (malformed) throw new WorkspaceError("invalid_input", `This draft does not match Open Workflow ${flowDslVersion}: ${malformed.pointer} ${malformed.message}.`);
+      for (const node of walk(readFlow(definition))) {
+        for (const { issue } of branchConditions(node)) {
+          if (issue) throw new WorkspaceError("invalid_input", `${issue.pointer}: ${issue.message} ${issue.fix}`);
+        }
+      }
     }
     let workflowInput: unknown = input.input;
     if (!definition.schedule) {
@@ -784,7 +804,7 @@ export function flowCapabilities(flows: DocumentFlows, options: Pick<DocumentOpt
     capability<{ id: string; revision: number }>({
       ...query, id: ops.verify.id, input: ops.verify.input, output: ops.verify.output,
       acts: [{ act: "read", resource: "automation.flow", target: "id" }],
-      description: "Runs the checks before turning a flow on, for one revision, as the caller: every step exists, is offered to flows and can run here; every input is filled and of the right type; every variable is there on every path; the caller may do each step now; loops and steps stay within limits. Each finding names its step and how to fix it.",
+      description: "Checks a saved revision as the caller before testing or enabling it. Validates steps, input types, variables on each path, permissions and limits. A switch takes the first matching case. Give every case a when expression except the last fallback. Fix errors at the reported pointers with automation.flow.update using expectedRevision, then verify the new draft revision.",
     }, async ({ id, revision }, context) => {
       const { flow } = await flows.visible(context, id);
       const definition = await flows.at(context, flow, revision);

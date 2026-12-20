@@ -7,8 +7,6 @@ import { api, call, closeAccounts, prepareAccounts, visit, workIn } from "./supp
  *      + "Updated" pill when Travel v2 takes effect after opening v1.
  *   2. Date-aware policy check ("Check policy as of date") switching 2026-03-20 (v1, $200/night)
  *      vs 2026-04-20 (v2, $250/night) with zero AI model configured (P.3).
- *   3. Decision detail PolicyPinSection: pinning Sales Discount Policy v1 and recording an
- *      above-limit "One-off exception" ("one-off: this case only").
  */
 
 let accounts: Page[];
@@ -19,7 +17,7 @@ test.afterAll(async () => {
   await closeAccounts(accounts ?? []);
 });
 
-test("BP84-Lite E2E: My policies department scoping, date picker (20 Mar v1 vs 20 Apr v2), and decision policy pinning / one-off exception", async () => {
+test("BP84-Lite E2E: My policies department scoping and effective date", async () => {
   const [admin, sales] = accounts;
   const stamp = Date.now();
   await admin.setViewportSize({ width: 1440, height: 900 });
@@ -121,9 +119,9 @@ test("BP84-Lite E2E: My policies department scoping, date picker (20 Mar v1 vs 2
   // ---------------------------------------------------------------------------
   // 1. Open Projects -> "My policies" as Sales member (Bob)
   // ---------------------------------------------------------------------------
-  await visit(sales, "#/projects/records");
-  await sales.getByTestId("decisions-policies-tab").click();
-  await expect(sales.getByTestId("decisions-my-policies-section")).toBeVisible();
+  await visit(sales, "#/projects");
+  await sales.getByRole("link", { name: "My policies" }).click();
+  await expect(sales.getByTestId("projects-my-policies-section")).toBeVisible();
 
   // Travel Policy (org-wide, v2, Updated pill!) & Sales Discount Policy visible; Engineering On-Call NOT visible!
   await expect(sales.getByTestId(`policy-card-${travelSlug}`)).toBeVisible();
@@ -155,31 +153,6 @@ test("BP84-Lite E2E: My policies department scoping, date picker (20 Mar v1 vs 2
   await expect(sales.getByTestId("policy-date-answer")).toContainText("$250/night");
   await expect(sales.getByTestId("policy-date-answer")).toContainText("version 2");
 
-  // ---------------------------------------------------------------------------
-  // 3. Decision Detail: pin Sales Discount Policy v1 & record one-off exception
-  // ---------------------------------------------------------------------------
-  const decision = await call<{ id: string }>(sales, "projects.decision.create", {
-    question: `E2E Acme 22% renewal discount ${stamp}`,
-    departmentId: salesDept.id,
-    ownerId: salesUserId,
-    deciderIds: [salesUserId],
-    options: [{ title: "Approve 22% discount", summary: "Annual prepayment" }],
-  });
-
-  await visit(sales, `#/projects/${decision.id}`);
-  await expect(sales.getByTestId("decision-detail")).toBeVisible();
-  const pinSection = sales.getByTestId("decision-policy-pin-section");
-  await expect(pinSection).toBeVisible();
-
-  await pinSection.getByTestId("policy-pin-open-form").click();
-  await pinSection.getByTestId("policy-pin-select").selectOption(salesDraft.id);
-  await pinSection.getByTestId("policy-pin-is-exception").check();
-  await pinSection.getByTestId("policy-pin-exception-reason").fill("Strategic enterprise renewal with 2-year upfront payment.");
-  await pinSection.getByTestId("policy-pin-submit").click();
-
-  await expect(pinSection.getByTestId("policy-pin-chip")).toContainText("Sales Discount Policy v1");
-  await expect(pinSection.getByTestId("policy-exception-chip")).toContainText("One-off exception");
-  await expect(pinSection.getByTestId("policy-exception-reason")).toContainText("Strategic enterprise renewal");
   } finally {
     await call(admin, "organization.member.departments.set", {
       userId: salesUserId,

@@ -2,6 +2,8 @@
 
 Meetings with audio, video and screen sharing. Built here, on the calls `modules/rtc` shares with Chat: the media is forwarded by mediasoup in a media service of its own, an optional service reached by URL ([decision 0016](../../docs/decisions/0016-heavy-work-optional-and-queued.md)).
 
+The recording player offers a single MP4, WebM or audio mix when available and retains the individual sources for replay and download.
+
 Technical design: [DESIGN.md](DESIGN.md). Implementation plan: [PLAN.md](PLAN.md).
 
 | | |

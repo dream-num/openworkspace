@@ -104,7 +104,7 @@ test.describe("BP52 Step C — Incoming-Webhook Flow Starter", () => {
     await picker.getByRole("button", { name: /^Create a folder or shared drive/ }).click();
 
     await panel.getByRole("button", { name: "Insert a variable" }).first().click();
-    await page.locator(".fl-variable-choices summary", { hasText: "Starter" }).click();
+    await expect(page.locator(".fl-variable-choices details[open] summary")).toHaveText("Starter");
     await page.locator(".fl-variable-choices").getByRole("button", { name: "Starter › orderId" }).click();
     await expect(page.getByRole("status").filter({ hasText: "Checks pass" })).toBeVisible();
 

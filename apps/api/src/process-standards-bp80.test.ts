@@ -161,8 +161,7 @@ for (const engine of engines) {
     );
 
     // -------------------------------------------------------------------------
-    // 2. XSY-BP-AT-06: Seed a quarter (90 days) of workspace events, readable &
-    //    private restricted decisions, bitemporal evidence items (Z.17 E.13),
+    // 2. XSY-BP-AT-06: Seed a quarter (90 days) of workspace events
     //    and payload-free ExternalRecordReferences, then export OCEL 2.0 JSON,
     //    OCEL 2.0 SQLite, and XES!
     // -------------------------------------------------------------------------
@@ -170,60 +169,9 @@ for (const engine of engines) {
     const dayMs = 24 * 60 * 60 * 1000;
     const quarterStartMs = nowMs - 90 * dayMs;
 
-    // Public decision visible to Ada, Grace, and Bob + evidence item + confirmed outcome
-    const publicDec = await okHttp<{ id: string }>("projects.decision.create", {
-      question: "Approve Q4 renewal standard discount tier for Acme Corp?",
-      deciderIds: [adaId],
-      informedIds: [graceId, bobId],
-      options: [{ title: "Approve 10% standard tier", summary: "Standard multi-year tier" }],
-    }, ada);
-    const publicDecFull = await okHttp<{ id: string; options: Array<{ id: string }> }>("projects.decision.get", { id: publicDec.id }, ada);
-    await okHttp("projects.evidence.add", {
-      decisionId: publicDec.id,
-      kind: "fact",
-      assertion: "stated",
-      summary: "Acme Corp has 3-year on-time payment history.",
-      anchor: {
-        resource: { workspace: "default", type: "projects.decision", id: publicDec.id },
-        anchor: { kind: "decision", decisionId: publicDec.id },
-        revision: "1",
-      },
-      provenance: {
-        wasGeneratedBy: { kind: "person_act", actorId: adaId },
-      },
-    }, ada);
-    await okHttp("projects.decide", {
-      decisionId: publicDec.id,
-      optionId: publicDecFull.options[0]!.id,
-      rationale: "Confirmed 3-year renewal discount under policy.",
-    }, ada);
-    await okHttp("projects.outcome.recordStep", {
-      decisionId: publicDec.id,
-      stepKey: "paid",
-      label: "Paid in ERP",
-      gradedOutcome: "completed_in_business_terms",
-      validFrom: new Date(nowMs - 5 * dayMs).toISOString(),
-    }, ada);
-
-    // Private decision owned solely by Grace (Ada & Bob are NOT participants so they CANNOT read it!)
-    const privateGraceDec = await okHttp<{ id: string }>("projects.decision.create", {
-      question: "CONFIDENTIAL_EXECUTIVE_BONUS_SECRET_9991",
-      deciderIds: [graceId],
-      options: [{ title: "Approve private executive bonus", summary: "Restricted compensation" }],
-    }, grace);
-    const privateGraceFull = await okHttp<{ id: string; options: Array<{ id: string }> }>("projects.decision.get", { id: privateGraceDec.id }, grace);
-    await okHttp("projects.decide", {
-      decisionId: privateGraceDec.id,
-      optionId: privateGraceFull.options[0]!.id,
-      rationale: "Private restricted approval.",
-    }, grace);
-    await okHttp("projects.outcome.recordStep", {
-      decisionId: privateGraceDec.id,
-      stepKey: "paid",
-      label: "Settled privately",
-      gradedOutcome: "completed_in_business_terms",
-      validFrom: new Date(nowMs - 2 * dayMs).toISOString(),
-    }, grace);
+    // Historical imported cases can still refer to retired records, but no user may reopen them.
+    const publicDec = { id: "former-public" };
+    const privateGraceDec = { id: "former-private" };
 
     // Seed quarter-spanning trace spans + ExternalRecordReferences directly in DB (covering 90 days)
     for (let i = 0; i < 6; i++) {
@@ -240,7 +188,6 @@ for (const engine of engines) {
         channel: "http",
         operationName: i % 2 === 0 ? "crm.quote.prepare" : "erp.invoice.settle",
         connectionId: "conn-erp-bp80",
-        ...(i === 0 ? { decisionId: publicDec.id } : {}),
         stageTimeClass: "outside_call",
         status: "ok",
         startedAt: ts,
@@ -257,7 +204,6 @@ for (const engine of engines) {
       recordId: "SO-2026-8801",
       displayLabel: "Acme Renewal Order SO-2026-8801",
       lastSeenStatus: "Settled",
-      decisionId: publicDec.id,
       correlationId: "corr-q4-deal-1",
       createdAt: nowMs - 10 * dayMs,
       updatedAt: nowMs - 5 * dayMs,
@@ -289,20 +235,17 @@ for (const engine of engines) {
     assert.equal(ocelJsonExport.encoding, "utf8");
     assert.equal(ocelJsonExport.deidentified, true);
     assert.equal(ocelJsonExport.partial, false);
-    assert.ok(ocelJsonExport.decisionCount >= 1, "Expected readable public decision in OCEL 2.0 export");
-    assert.ok(ocelJsonExport.evidenceCount >= 1, "Expected Z.17 E.13 evidence items in OCEL 2.0 export");
+    assert.equal(ocelJsonExport.decisionCount, 0);
+    assert.equal(ocelJsonExport.evidenceCount, 0);
     assert.ok(ocelJsonExport.externalReferenceCount >= 1, "Expected ExternalRecordReference in OCEL 2.0 export");
-    assert.ok(!ocelJsonExport.content.includes("CONFIDENTIAL_EXECUTIVE_BONUS_SECRET_9991"), "Unreadable private decision MUST NOT leak into OCEL 2.0 export");
     assert.ok(!ocelJsonExport.content.includes("SECRET_BONUS_REF"), "ExternalRecordReference for unreadable private decision MUST NOT leak");
 
     const parsedOcel = JSON.parse(ocelJsonExport.content) as Ocel2Log;
     assert.ok(Array.isArray(parsedOcel.objectTypes) && parsedOcel.objectTypes.length > 0);
     assert.ok(Array.isArray(parsedOcel.eventTypes) && parsedOcel.eventTypes.length > 0);
-    assert.ok(parsedOcel.objects.some((o) => o.type === "Decision" && o.id === `decision:${publicDec.id}`));
-    assert.ok(parsedOcel.objects.some((o) => o.type === "EvidenceItem" && o.relationships?.some((r) => r.objectId === `decision:${publicDec.id}` && r.qualifier === "evidence_for")));
+    assert.ok(!parsedOcel.objects.some((o) => o.type === "Decision" && o.id === `decision:${publicDec.id}`));
     assert.ok(parsedOcel.objects.some((o) => o.type === "ExternalRecordReference" && o.id === "extref:extref-bp80-pub-1"));
-    assert.ok(parsedOcel.events.some((e) => e.type === "evidence.recorded"));
-    assert.ok(parsedOcel.events.some((e) => e.type === "decision.decided"));
+    assert.ok(!parsedOcel.events.some((e) => e.type === "evidence.recorded"));
     assert.ok(!parsedOcel.objects.some((o) => o.id === `decision:${privateGraceDec.id}`), "Private decision object must be absent");
 
     // 2b. Export OCEL 2.0 SQLite and open the real binary with Node built-in `node:sqlite`!
@@ -336,7 +279,7 @@ for (const engine of engines) {
         assert.ok(evCnt >= parsedOcel.events.length, "SQLite export should contain at least all events from prior JSON export plus its own exported event");
         assert.equal(objCnt, ocelSqliteExport.objectCount);
         assert.ok(eoCnt > 0, "Expected event_object relations in OCEL 2.0 SQLite");
-        assert.ok(ooCnt > 0, "Expected object_object relations (EvidenceItem -> Decision) in OCEL 2.0 SQLite");
+        assert.equal(ooCnt, parsedOcel.objects.reduce((count, object) => count + (object.relationships?.length ?? 0), 0));
       } finally {
         db.close();
       }
@@ -428,7 +371,7 @@ for (const engine of engines) {
       },
       do: [
         { validateOrder: { set: { checked: true, orderId: "${ $workflow.input.orderId }" } } },
-        { reviewOrder: { call: "projects.decision.list:1@default", with: {} } },
+        { reviewOrder: { call: "projects.project.list:1@default", with: {} } },
       ],
     } as FlowDocument;
     const createdFlow = await okHttp<FlowView>("automation.flow.create", { definition: ceFlowDef }, ada);
@@ -735,12 +678,12 @@ for (const engine of engines) {
     );
     assert.ok(!bobCtxMcp.similarSuccessfulCases.some((c) => c.caseKey === "case:disc-private-grace"));
 
-    // Grace (owner of the private decision) CAN see her own confirmed-success case over MCP, while STILL excluding unknown/failed!
+    // An imported reference to a retired record cannot grant access, even to a former owner.
     const graceCtxMcp = await okMcp<ProcessContextResult>("copilot.process.context", {
       processId: ocelJsonImport.process.id,
       currentStep: "Receive Discount Request",
     }, graceMcp);
-    assert.ok(graceCtxMcp.similarSuccessfulCases.some((c) => c.caseKey === "case:disc-private-grace"), "Authorized owner Grace should see her own confirmed-success case");
+    assert.ok(!graceCtxMcp.similarSuccessfulCases.some((c) => c.caseKey === "case:disc-private-grace"));
     assert.ok(!graceCtxMcp.similarSuccessfulCases.some((c) => c.caseKey === "case:disc-unknown-1"));
     assert.ok(!graceCtxMcp.similarSuccessfulCases.some((c) => c.caseKey === "case:disc-failed-1"));
 
@@ -881,23 +824,7 @@ for (const engine of engines) {
     assert.equal(protoXesRes.status, 400);
 
     // -------------------------------------------------------------------------
-    // 8. Y.9 Round-Trip: `decision.decided` WITHOUT confirmed business outcome
-    //    re-imports as `"unknown"` (NOT `completed_in_business_terms`) and is
-    //    excluded from `copilot.process.context`!
-    // -------------------------------------------------------------------------
-    const unconfirmedDec = await okHttp<{ id: string }>("projects.decision.create", {
-      question: "Unconfirmed Trial Vendor Extension Without Outcome?",
-      deciderIds: [adaId],
-      informedIds: [bobId],
-      options: [{ title: "Approve trial extension", summary: "No business settlement yet" }],
-    }, ada);
-    const unconfirmedFull = await okHttp<{ id: string; options: Array<{ id: string }> }>("projects.decision.get", { id: unconfirmedDec.id }, ada);
-    await okHttp("projects.decide", {
-      decisionId: unconfirmedDec.id,
-      optionId: unconfirmedFull.options[0]!.id,
-      rationale: "Decided internally, business outcome not yet confirmed.",
-    }, ada);
-
+    // 8. A round trip must not turn unconfirmed process events into successful outcomes.
     const rtExport = await okHttp<ProcessStandardsExportResult>("models.process.standards.export", {
       format: "ocel2_json",
       sinceMs: nowMs - dayMs,
@@ -910,15 +837,15 @@ for (const engine of engines) {
       payload: rtExport.content,
     }, ada);
     const rtCases = await harness.database.processStandards.listImportedCases("default", { processId: rtImport.process.id, limit: 200 });
-    const unconfirmedCase = rtCases.find((c) => c.caseKey.includes(unconfirmedDec.id) || c.objects.some((o) => o.id === `decision:${unconfirmedDec.id}`));
-    assert.ok(unconfirmedCase, "Expected round-tripped case for decided-only decision");
-    assert.equal(unconfirmedCase.outcomeStatus, "unknown", "Y.9: decision.decided without confirmed business outcome MUST re-import as unknown");
+    assert.ok(rtCases.length > 0);
+    const unconfirmed = new Set(rtCases.filter(c => c.outcomeStatus === "unknown").map(c => c.caseKey));
+    assert.ok(unconfirmed.size > 0);
 
     const rtCtx = await okHttp<ProcessContextResult>("copilot.process.context", {
       processId: rtImport.process.id,
     }, bob);
     assert.ok(
-      !rtCtx.similarSuccessfulCases.some((c) => c.caseKey === unconfirmedCase.caseKey || c.decisionId === unconfirmedDec.id),
+      !rtCtx.similarSuccessfulCases.some((c) => unconfirmed.has(c.caseKey)),
       "Y.9: unconfirmed decided-only case MUST NOT appear in copilot.process.context",
     );
 
@@ -970,7 +897,7 @@ for (const engine of engines) {
     const graceMultiCtx = await okHttp<ProcessContextResult>("copilot.process.context", {
       processId: multiDecImport.process.id,
     }, grace);
-    assert.ok(graceMultiCtx.similarSuccessfulCases.some((c) => c.caseKey === "case:multi-dec-1"), "Grace (who can read BOTH decisions) should see the multi-decision case");
+    assert.ok(!graceMultiCtx.similarSuccessfulCases.some((c) => c.caseKey === "case:multi-dec-1"));
 
     // -------------------------------------------------------------------------
     // 10. Department-Scoped Case Regression (`memberships.departmentChain`):

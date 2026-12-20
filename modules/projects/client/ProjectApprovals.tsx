@@ -1,12 +1,14 @@
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
-import { Suspense, useEffect, useId, useState } from "react";
+import { Suspense, useEffect, useId, useRef, useState } from "react";
 import { appById, type ApprovalFormProps } from "@open-workspace/client-core/apps";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
-import { displayDateTime } from "@open-workspace/client-core/model";
+import { displayNumber } from "@open-workspace/client-core/localization";
+import { displayDateTime, formatWhen } from "@open-workspace/client-core/model";
 import { errorText, Modal } from "@open-workspace/client-core/shell";
+import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { Link as LinkIcon, Plus, RefreshCw, X } from "@open-workspace/client-core/ui/icons";
+import { Check, ExternalLink, Link as LinkIcon, Plus, RefreshCw, X } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import {
   APPROVAL_REQUEST_RESOURCE, approvalFormFieldsOf, toSharedFormDefinition,
@@ -17,8 +19,10 @@ import { evaluateFormPath, type FormAnswers } from "@open-workspace/core/forms";
 import type { GoalBinding, ProjectRecord } from "@open-workspace/core/projects";
 import { FILE_RESOURCE } from "@open-workspace/core/surface";
 import { nativePin } from "./material-source";
+import { projectRetention } from "./project-sources";
 import { projectApi } from "./project-api";
 import "./project-sections.css";
+import "./project-approvals.css";
 
 interface Props { goal: ProjectRecord; canEdit: boolean; reload(): void }
 type Row = { binding: GoalBinding; request?: ApprovalRequestDetail };
@@ -94,17 +98,17 @@ function StartRequest({ goal, templates, requests, close, done }: {
 }) {
   const t = useT();
   const Form = appById("approvals")?.approvalForm;
+  // Keep the versions shown when the dialog opened. Submission rechecks them against live access and pins.
+  const [bindings] = useState(goal.bindings);
   const [materials, setMaterials] = useState<Material[]>();
   const [checked, setChecked] = useState<string[]>([]);
   useEffect(() => {
     const controller = new AbortController();
-    setMaterials(undefined);
-    setChecked([]);
-    void linkedFiles(goal.bindings, controller.signal).then((items) => {
+    void linkedFiles(bindings, controller.signal).then((items) => {
       if (!controller.signal.aborted) setMaterials(items);
     });
     return () => controller.abort();
-  }, [goal.bindings]);
+  }, [bindings]);
   async function submit(input: Parameters<ApprovalFormProps["onSubmit"]>[0]) {
     const attachments: ApprovalAttachment[] = [];
     if (checked.length) {
@@ -113,7 +117,8 @@ function StartRequest({ goal, templates, requests, close, done }: {
       for (const id of checked) {
         const selected = materials?.find((item) => item.binding.id === id);
         const live = sources.find((item) => item.binding.id === id);
-        if (!live?.version || !selected?.version || live.version.id !== selected.version.id ||
+        if (!live?.version || !selected?.version || live.binding.resource.id !== selected.binding.resource.id ||
+          live.version.id !== selected.version.id ||
           live.name !== selected.name || live.version.versionNumber !== selected.version.versionNumber) {
           throw new Error(t("projects.approval.changed"));
         }
@@ -140,7 +145,7 @@ function StartRequest({ goal, templates, requests, close, done }: {
             {materials.map(({ binding, name, version }) => {
               const approved = version?.approvals.some((stamp) => stamp.status === "approved" && stamp.versionNumber === version.versionNumber);
               return <label key={binding.id} className="ap-check">
-                <input type="checkbox" disabled={fields.disabled || !version} checked={checked.includes(binding.id)}
+                <Checkbox disabled={fields.disabled || !version} checked={checked.includes(binding.id)}
                   onChange={() => setChecked((ids) => ids.includes(binding.id) ? ids.filter((id) => id !== binding.id) : [...ids, binding.id])}/>
                 <span>{name ?? t("projects.panel.unavailable")}
                   {name && <small className="ap-muted"> · {version
@@ -161,6 +166,8 @@ function LinkRequest({ goal, close, done }: { goal: ProjectRecord; close(): void
   const heading = useId();
   const [items, setItems] = useState<ApprovalHubItem[]>();
   const [query, setQuery] = useState("");
+  const [selected, setSelected] = useState("");
+  const search = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   useEffect(() => {
@@ -187,22 +194,33 @@ function LinkRequest({ goal, close, done }: { goal: ProjectRecord; close(): void
     }
   }
   const found = items?.filter((item) => item.title.toLocaleLowerCase(locale).includes(query.trim().toLocaleLowerCase(locale)));
-  return <Modal labelledBy={heading} className="psect-dialog" onClose={() => { if (!busy) close(); }}>
+  const chosen = found?.find(item => item.id === selected);
+  return <Modal labelledBy={heading} focus={search} className="psect-dialog prq-link" onClose={() => { if (!busy) close(); }}>
     <div className="psect-header">
       <h2 id={heading}>{t("projects.approval.link")}</h2>
       <button type="button" disabled={busy} aria-label={t("projects.panel.close")} onClick={close}><X size={18} aria-hidden/></button>
     </div>
     <p>{t("projects.panel.permission")}</p>
-    <input type="search" placeholder={t("projects.panel.search")} aria-label={t("projects.panel.search")}
-      value={query} onChange={(event) => setQuery(event.target.value)}/>
+    <input ref={search} type="search" disabled={busy} placeholder={t("projects.panel.search")} aria-label={t("projects.panel.search")}
+      value={query} onChange={(event) => { setSelected(""); setQuery(event.target.value); }}/>
     {error && <p role="alert">{error}</p>}
     <div className="psect-picker">
       {!found ? !error && <LoadingBar label={t("projects.panel.loading")}/>
         : !found.length ? <p>{t("projects.panel.noResults")}</p>
-        : found.map((item) => <button type="button" key={item.id} disabled={busy} onClick={() => void link(item.id)}>
-          <span>{item.title}</span>
-          <small>{[item.requester.name, t(`projects.approval.state.${item.status}`), displayDateTime(item.updatedAt, locale)].join(" · ")}</small>
-        </button>)}
+        : found.map(item => <div className="psect-row" key={item.id}>
+          <button type="button" disabled={busy} aria-pressed={selected === item.id}
+            onClick={() => setSelected(selected === item.id ? "" : item.id)}>
+            <span className="prq-check">{selected === item.id && <Check size={16} aria-hidden/>}</span>
+            <span>{item.title}</span>
+            <small>{t(`projects.approval.state.${item.status}`)} · {displayDateTime(item.updatedAt, locale)}</small>
+          </button>
+          <PersonChip id={item.requester.id} name={item.requester.name} size={20} defer/>
+        </div>)}
+    </div>
+    <div className="prq-actions">
+      <button type="button" disabled={busy} onClick={close}>{t("projects.workspace.cancel")}</button>
+      <button type="button" className="psect-primary" disabled={busy || !chosen}
+        onClick={() => { if (chosen) void link(chosen.id); }}>{t("projects.approval.linkConfirm")}</button>
     </div>
   </Modal>;
 }
@@ -219,8 +237,10 @@ export function useApprovalRows(goal: ProjectRecord) {
     const { signal } = controller;
     async function load() {
       const next: Row[] = [];
-      setRows(undefined);
       const linked = goal.bindings.filter(isApproval);
+      // Retain the list while revalidating on focus, dropping any revoked bindings immediately.
+      const ids = new Set(linked.map(binding => binding.id));
+      setRows(current => current?.filter(row => ids.has(row.binding.id)));
       for (let index = 0; index < linked.length && !signal.aborted; index += 4) {
         const batch = await Promise.all(linked.slice(index, index + 4).map(async (binding) => {
           const request = await readRequest(binding.resource.id, signal).catch(() => undefined);
@@ -241,18 +261,121 @@ export function useApprovalRows(goal: ProjectRecord) {
   return [rows, () => setAttempt(value => value + 1)] as const;
 }
 
+type Filter = "all" | "mine" | "others" | "closed";
+
+function bucket(request: ApprovalRequestDetail) {
+  if (request.status !== "pending" && request.status !== "returned") return "closed";
+  return request.canDecide || request.canReturn || request.canResubmit ? "mine" : "others";
+}
+
+function ApprovalStatus({ status }: { status: ApprovalRequestDetail["status"] }) {
+  const t = useT();
+  return <span className="prq-status" data-status={status}>{t(`projects.approval.state.${status}`)}</span>;
+}
+
+// Limit the preview to visible, plain answers. Rich answers stay in the full approval form.
+function RequestSummary({ request }: { request: ApprovalRequestDetail }) {
+  const { formSchema, formValues } = request;
+  if (!formSchema) return null;
+  const { reachableQuestionIds } = evaluateFormPath(toSharedFormDefinition(formSchema), formValues as FormAnswers);
+  const answers = approvalFormFieldsOf(formSchema).flatMap(field => {
+    if (!reachableQuestionIds.has(field.id)) return [];
+    const value = formValues[field.id];
+    if (field.type === "number" && typeof value === "number") {
+      return [{ field, text: displayNumber(value, { maximumFractionDigits: 20 }) }];
+    }
+    if (typeof value !== "string" || !value.trim() || value.startsWith("#/")) return [];
+    if (!["paragraph", "short_text", "short_answer"].includes(field.type)) return [];
+    return [{ field, text: value }];
+  });
+  if (!answers.length) return null;
+  return <dl className="prq-answers">
+    {answers.slice(0, 3).map(({ field, text }) => <div key={field.id}>
+      <dt>{field.label}</dt><dd dir="auto">{text}</dd>
+    </div>)}
+  </dl>;
+}
+
+function RequestPreview({ request, close, held, unlink }: {
+  request: ApprovalRequestDetail; close(): void; held?: boolean; unlink?: () => Promise<void>;
+}) {
+  const t = useT();
+  const locale = useLocale();
+  const heading = useId();
+  const keep = useRef<HTMLButtonElement>(null);
+  const [confirm, setConfirm] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [failure, setFailure] = useState("");
+  // Cancelled and returned requests can retain the original route without an active reviewer.
+  const steps = request.status === "pending" ? request.steps
+    : request.steps.filter(step => step.status !== "active" && step.status !== "waiting");
+  const action = t(bucket(request) === "mine" ? "projects.approval.process" : "projects.approval.view");
+  async function remove() {
+    if (busy || !unlink) return;
+    setBusy(true);
+    try { await unlink(); }
+    catch (error) { setFailure(errorText(error)); setBusy(false); }
+  }
+  if (confirm && unlink) return <Modal key="confirm" className="psect-dialog prq-confirm" labelledBy={heading}
+    focus={keep} onClose={() => { if (!busy) setConfirm(false); }}>
+    <h2 id={heading}>{t("projects.approval.unlinkConfirm", { title: request.title })}</h2>
+    <p>{t("projects.approval.unlinkNote")}</p>
+    {failure && <p role="alert">{failure}</p>}
+    <div className="prq-actions">
+      <button type="button" ref={keep} disabled={busy} onClick={() => setConfirm(false)}>{t("projects.approval.keep")}</button>
+      <button type="button" className="psect-primary" disabled={busy} onClick={() => void remove()}>{t("projects.approval.unlinkNow")}</button>
+    </div>
+  </Modal>;
+  return <Modal className="psect-dialog prq-preview" labelledBy={heading} onClose={close}>
+    <div className="psect-header">
+      <ApprovalStatus status={request.status}/>
+      <button type="button" aria-label={t("projects.panel.close")} onClick={close}><X size={20}/></button>
+    </div>
+    <h2 id={heading}>{request.title}</h2>
+    <div className="prq-meta">{t("projects.approval.requester")}
+      <PersonChip id={request.requesterId} name={request.requesterName} size={24}/>
+      <time>{displayDateTime(request.createdAt, locale)}</time>
+    </div>
+    <RequestSummary request={request}/>
+    {!!steps.length && <h3>{t("projects.approval.steps")}</h3>}
+    {!!steps.length && <ol className="prq-steps">{steps.map(step => <li key={step.id} data-step={step.status}>
+      <div><strong>{step.label}</strong><span>{t(`projects.approval.step.${step.status}`)}</span></div>
+      {!!step.assignedUsers.length && <div className="prq-meta">{step.assignedUsers.map(user =>
+        <PersonChip key={user.userId} id={user.userId} name={user.name} size={20}/>)}</div>}
+      {step.decisions.map((decision, index) => <div key={index} className="prq-decision">
+        {step.assignedUsers.length !== 1 || step.assignedUsers[0].userId !== decision.userId
+          ? <PersonChip id={decision.userId} name={decision.userName} size={20}/> : null}
+        {step.assignedUsers.length > 1 && <span>{t(`projects.approval.step.${decision.decision}`)}</span>}
+        <time>{displayDateTime(decision.decidedAt, locale)}</time>
+        {decision.comment && <p dir="auto">{decision.comment}</p>}
+      </div>)}
+    </li>)}</ol>}
+    <div className="prq-actions">
+      {held && <small>{t("projects.head.protected")}</small>}
+      {unlink && !held && <button type="button" className="prq-unlink" onClick={() => { setFailure(""); setConfirm(true); }}>
+        {t("projects.panel.unlink")}
+      </button>}
+      <a href={requestLink(request.id)} target="_blank" rel="noopener noreferrer"
+        title={t("projects.panel.newTab", { name: action })}>{action}<ExternalLink size={16} aria-hidden/></a>
+    </div>
+  </Modal>;
+}
+
 function ApprovalList({ goal, canEdit, reload }: Props) {
   const t = useT();
   const locale = useLocale();
   const [dialog, setDialog] = useState<"link" | "start">();
   const [templates, setTemplates] = useState<ApprovalTemplateView[]>();
   const [rows, refresh] = useApprovalRows(goal);
+  const [filter, setFilter] = useState<Filter>("all");
+  const [inspecting, setInspecting] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState("");
   const editable = canEdit && goal.state === "active";
   function done() {
     setDialog(undefined);
     setTemplates(undefined);
+    setFilter("all");
     setFailure("");
     reload();
   }
@@ -270,57 +393,76 @@ function ApprovalList({ goal, canEdit, reload }: Props) {
       setBusy(false);
     }
   }
-  async function unlink(binding: GoalBinding) {
-    setBusy(true);
-    setFailure("");
-    try {
-      await projectApi.unbindResource(goal.id, binding.resource, binding.id);
-      done();
-    } catch (error) {
-      setFailure(errorText(error));
-    } finally {
-      setBusy(false);
-    }
-  }
-  return <section className="psect" aria-busy={busy}>
+  const selected = rows?.find(row => row.binding.id === inspecting);
+  const filters: Filter[] = ["all", "mine", "others", "closed"];
+  const counts = { all: rows?.length ?? 0, mine: 0, others: 0, closed: 0 };
+  for (const row of rows ?? []) if (row.request) counts[bucket(row.request)]++;
+  const visible = rows?.filter(row => filter === "all" || row.request && bucket(row.request) === filter);
+
+  return <section className="psect prq" aria-label={t("projects.approval.title")} aria-busy={busy}>
     <div className="psect-header">
-      <h2>{t("projects.approval.title")}</h2>
+      <div className="prq-filters" role="group" aria-label={t("projects.approval.title")}>
+        {filters.map(value => <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}>
+          {t(`projects.approval.filter.${value}`)}{rows && <span>{displayNumber(counts[value])}</span>}
+        </button>)}
+      </div>
       <div className="psect-tools">
-        <a href="#/approvals">{t("projects.approval.center")}</a>
+        <a href="#/approvals" target="_blank" rel="noopener noreferrer"
+          title={t("projects.panel.newTab", { name: t("projects.approval.center") })}>
+          {t("projects.approval.center")}<ExternalLink size={16} aria-hidden/>
+        </a>
+        <button type="button" disabled={busy} aria-label={t("projects.panel.refresh")} title={t("projects.panel.refresh")} onClick={refresh}>
+          <RefreshCw size={16} aria-hidden/>
+        </button>
         {editable && <>
           <button type="button" disabled={busy} onClick={() => setDialog("link")}>
             <LinkIcon size={16} aria-hidden/>{t("projects.approval.link")}
           </button>
-          <button type="button" className="psect-primary" aria-disabled={busy} disabled={!appById("approvals")?.approvalForm}
+          <button type="button" className="psect-primary" disabled={!appById("approvals")?.approvalForm}
+            aria-disabled={busy || undefined}
             data-testid="goal-start-approval-btn" onClick={() => void start()}>
             <Plus size={16} aria-hidden/>{t("projects.approval.start")}
           </button>
         </>}
-        <button type="button" disabled={busy} aria-label={t("projects.panel.refresh")} onClick={refresh}>
-          <RefreshCw size={16} aria-hidden/>{t("projects.panel.refresh")}
-        </button>
       </div>
     </div>
     {failure && <p role="alert">{failure}</p>}
-    {!rows ? <LoadingBar label={t("projects.panel.loading")}/> : !rows.length ? <p>{t("projects.approval.empty")}</p>
-      : <ul className="psect-list">{rows.map(({ binding, request }) => {
-        const active = request?.steps.find((step) => step.status === "active");
-        return <li key={binding.id} className="psect-row" data-testid={request && "goal-oa-approval-" + request.id}>
-          {request ? <>
-            <div><a href={requestLink(request.id)}>{request.title}</a>
-              <small>{request.templateName && <>{request.templateName} · </>}
-                <PersonChip id={request.requesterId} name={request.requesterName} size={20}/> · {displayDateTime(request.updatedAt, locale)}</small>
-              {active && <small>{active.label}{active.assignedUsers.map(user =>
-                <PersonChip key={user.userId} id={user.userId} name={user.name} size={20}/>)}</small>}
-            </div>
-            <strong>{t(`projects.approval.state.${request.status}`)}</strong>
-          </> : <span>{t("projects.panel.unavailable")}</span>}
-          {editable && <button type="button" disabled={busy} onClick={() => void unlink(binding)}
-            aria-label={t("projects.panel.unlinkItem", { title: request?.title || t("projects.approval.title") })}>
-            {t("projects.panel.unlink")}
-          </button>}
+    {!visible ? <LoadingBar label={t("projects.panel.loading")}/> : !visible.length
+      ? <p role="status">{t(rows?.length ? "projects.approval.none" : "projects.approval.empty")}</p> : <>
+      <div className="prq-columns">
+        <span>{t("projects.approval.request")}</span><span>{t("projects.approval.requester")}</span>
+        <span>{t("projects.approval.stage")}</span><span>{t("projects.approval.updated")}</span>
+        <span>{t("projects.approval.status")}</span>
+      </div>
+      <ul className="psect-list">{visible.map(({ binding, request }) => {
+        if (!request) return <li className="psect-row" key={binding.id}>{t("projects.panel.unavailable")}</li>;
+        const active = request.status === "pending" && request.steps.find(step => step.status === "active");
+        return <li key={binding.id} className="prq-item" data-testid={"goal-oa-approval-" + request.id}>
+          <div className="prq-name">
+            <button type="button" onClick={() => setInspecting(binding.id)} aria-haspopup="dialog"><bdi>{request.title}</bdi></button>
+            {request.templateName && <small>{request.templateName}</small>}
+          </div>
+          <div className="prq-requester">
+            <span>{t("projects.approval.requester")}</span>
+            <PersonChip id={request.requesterId} name={request.requesterName} size={24}/>
+          </div>
+          <div className="prq-stage" data-empty={!active && request.status !== "returned"}>
+            {active ? <>
+              <span>{active.label}</span>
+              {active.assignedUsers.map(user => <PersonChip key={user.userId} id={user.userId} name={user.name} size={20}/>)}
+            </> : request.status === "returned" ? t("projects.approval.edit") : "—"}
+          </div>
+          <time title={displayDateTime(request.updatedAt, locale)}>{formatWhen(request.updatedAt, locale)}</time>
+          <ApprovalStatus status={request.status}/>
         </li>;
-      })}</ul>}
+      })}</ul>
+    </>}
+    {selected?.request && <RequestPreview held={editable && projectRetention(goal)?.held} request={selected.request} close={() => setInspecting(undefined)}
+      unlink={editable ? async () => {
+        await projectApi.unbindResource(goal.id, selected.binding.resource, selected.binding.id);
+        setInspecting(undefined);
+        reload();
+      } : undefined}/>}
     {editable && dialog === "link" && <LinkRequest goal={goal} close={() => setDialog(undefined)} done={done}/>}
     {editable && dialog === "start" && templates && <StartRequest goal={goal} templates={templates}
       requests={rows?.flatMap((row) => row.request ? [row.request] : []) ?? []} close={() => setDialog(undefined)} done={done}/>}

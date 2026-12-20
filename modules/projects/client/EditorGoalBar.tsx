@@ -3,14 +3,18 @@ import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useProjectIdentity, type EditorGoalSlotProps } from "@open-workspace/client-core/project-identity";
 import { useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
+import { UserText } from "@open-workspace/client-core/text";
+import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import {
   PROJECT_CAPABILITIES,
   type GoalReportArtifact,
 } from "@open-workspace/core/projects";
+import { ExternalLink } from "@open-workspace/client-core/ui/icons";
 import { FILE_RESOURCE } from "@open-workspace/core/surface";
+import { scheduledProject } from "./project-context";
 
 /*
- * Project context & "Attached Decision Chain" Drawer (ADR 0117).
+ * Project context and report sources (ADR 0117).
  *
  * Strictly invisible (`null`) unless:
  *   (a) The open Drive/Office file is bound to an active Project in which the caller participates, OR
@@ -19,7 +23,11 @@ import { FILE_RESOURCE } from "@open-workspace/core/surface";
 
 export default function EditorGoalBar({ fileId, fileName }: EditorGoalSlotProps) {
   const t = useT();
-  const { resourceGoals, snapshot, focusedProjectId, refresh } = useProjectIdentity({ type: FILE_RESOURCE, id: fileId });
+  const { resourceGoals, snapshot, refresh } = useProjectIdentity({ type: FILE_RESOURCE, id: fileId });
+  const [selection, select] = useState<{ scope: string; id?: string; manual?: boolean }>();
+  const scope = JSON.stringify([snapshot?.workspaceId, snapshot?.userId, fileId, resourceGoals.map(goal => goal.id).sort()]);
+  const resolved = selection?.scope === scope;
+  const manual = resolved && selection.manual === true;
   const [report, setReport] = useState<GoalReportArtifact | undefined>();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [busy, setBusy] = useState("");
@@ -41,7 +49,29 @@ export default function EditorGoalBar({ fileId, fileName }: EditorGoalSlotProps)
     return () => { active = false; };
   }, [fileId]);
 
-  const primaryGoal = resourceGoals.find(item => item.id === focusedProjectId) ?? resourceGoals[0];
+  const primaryGoal = resourceGoals.length === 1 ? resourceGoals[0] : resourceGoals.find(goal => resolved && goal.id === selection.id);
+  useEffect(() => {
+    if (!snapshot || resourceGoals.length < 2 || manual || busy) return;
+    const ids = resourceGoals.map(goal => goal.id);
+    let timer: number | undefined;
+    let generation = 0;
+    const refreshSchedule = () => {
+      window.clearTimeout(timer);
+      const request = ++generation;
+      void scheduledProject(snapshot, ids).then(match => {
+        if (request !== generation) return;
+        select({ scope, id: match?.id });
+        if (match) timer = window.setTimeout(refreshSchedule, Math.min(match.until - Date.now() + 50, 2_147_483_647));
+      });
+    };
+    refreshSchedule();
+    window.addEventListener("focus", refreshSchedule);
+    return () => {
+      generation++;
+      window.clearTimeout(timer);
+      window.removeEventListener("focus", refreshSchedule);
+    };
+  }, [snapshot, scope, manual, busy]);
 
   const handlePinVersion = useCallback(async () => {
     if (!primaryGoal || !snapshot) return;
@@ -109,7 +139,7 @@ export default function EditorGoalBar({ fileId, fileName }: EditorGoalSlotProps)
     }
   }, [fileId, fileName, primaryGoal, refresh, snapshot, t]);
 
-  if (!primaryGoal && !report) return null;
+  if (!primaryGoal && !resolved && !report) return null;
 
   return (
     <>
@@ -131,6 +161,18 @@ export default function EditorGoalBar({ fileId, fileName }: EditorGoalSlotProps)
         }}
       >
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px" }}>
+          {resourceGoals.length > 1 && resolved && !primaryGoal && (
+            <SelectControl aria-label={t("projects.context.choose")} disabled={!!busy} value=""
+              style={{ maxWidth: "min(320px, 80vw)" }}
+              onChange={event => {
+                select({ scope, id: event.target.value, manual: true });
+                setStatusNote("");
+                setError("");
+              }}>
+              <option value="" disabled>{t("projects.context.choose")}</option>
+              {resourceGoals.map(goal => <option key={goal.id} value={goal.id}>{goal.title}</option>)}
+            </SelectControl>
+          )}
           {primaryGoal && (
             <>
               <span style={{ fontWeight: 500 }}>{t("projects.editorBar.goalPrefix")}</span>
@@ -139,11 +181,16 @@ export default function EditorGoalBar({ fileId, fileName }: EditorGoalSlotProps)
                 data-testid="editor-goal-link"
                 style={{ fontWeight: 600, color: "var(--ow-color-primary)", textDecoration: "none" }}
               >
-                {primaryGoal.title}
+                <UserText>{primaryGoal.title}</UserText>
               </a>
               <span style={{ color: "var(--ow-color-on-surface-variant)" }}>
                 · {t(`workspace.project.role.${primaryGoal.myRole}`)}
               </span>
+              {resourceGoals.length > 1 && (
+                <button type="button" className="text-button" disabled={!!busy} onClick={() => select({ scope, manual: true })}>
+                  {t("projects.context.change")}
+                </button>
+              )}
             </>
           )}
           {report && (
@@ -151,6 +198,7 @@ export default function EditorGoalBar({ fileId, fileName }: EditorGoalSlotProps)
               type="button"
               className="text-button"
               data-testid="editor-attached-chain-toggle"
+              aria-expanded={drawerOpen}
               onClick={() => setDrawerOpen((prev) => !prev)}
             >
               {t("projects.editorBar.attachedChain", { count: report.evidenceRefs.length })}
@@ -193,10 +241,11 @@ export default function EditorGoalBar({ fileId, fileName }: EditorGoalSlotProps)
           style={{
             position: "fixed",
             top: "108px",
-            right: "16px",
+            insetInlineEnd: "16px",
             bottom: "24px",
             width: "340px",
-            maxWidth: "90vw",
+            maxWidth: "calc(100vw - 32px)",
+            boxSizing: "border-box",
             zIndex: 1100,
             overflowY: "auto",
             padding: "16px",
@@ -216,8 +265,8 @@ export default function EditorGoalBar({ fileId, fileName }: EditorGoalSlotProps)
             {t("projects.editorBar.drawerLead")}
           </p>
           <p style={{ fontSize: "var(--ow-font-size-12)" }}>
-            <a href={`#/projects/p/${encodeURIComponent(report.projectId)}`}>
-              {t("projects.editorBar.openGoalFromReport")}
+            <a href={`#/projects/p/${encodeURIComponent(report.projectId)}`} target="_blank" rel="noopener noreferrer">
+              {t("projects.editorBar.openGoalFromReport")} <ExternalLink size={14} aria-hidden/>
             </a>
           </p>
           {report.evidenceRefs.length === 0 ? (
@@ -241,10 +290,12 @@ export default function EditorGoalBar({ fileId, fileName }: EditorGoalSlotProps)
                   </div>
                   <a
                     href={ref.href}
+                    target="_blank" rel="noopener noreferrer"
+                    title={t("projects.panel.newTab", { name: ref.label })}
                     data-testid={`report-chain-ref-${ref.tag}`}
                     style={{ fontSize: "var(--ow-font-size-12)", color: "var(--ow-color-primary)" }}
                   >
-                    {t("projects.editorBar.jumpToSource")}
+                    {t("projects.editorBar.jumpToSource")} <ExternalLink size={14} aria-hidden/>
                   </a>
                 </li>
               ))}

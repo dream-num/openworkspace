@@ -6,13 +6,15 @@ import { fenceWriter, type CaptureWriter } from "./writers.ts";
 import { prepareSpeechWindows } from "./speech-windows.ts";
 import { spawn, type ChildProcess } from "node:child_process";
 import { randomUUID } from "node:crypto";
+import type { RecordingQuality } from "@open-workspace/core/call-artifacts";
+import { meetingComposer } from "./composition.ts";
 import { recorderObjects } from "./objects.ts";
 import { mkdir, mkdtemp, readdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import type { MediaRtpCodec, MediaRtpParameters, MediaSrtpParameters } from "@open-workspace/core/media-service";
 import {
   RECORDER_RPC, recorderRpcMethods,
-  type RecorderFinal, type RecorderManifest, type RecorderObject, type RecorderRpc, type RecorderRpcErrorCode, type RecorderRpcMethod, type RecorderSegment, type RecorderSpeechInput, type RecorderSpeechWindows, type RecorderSession, type RecorderTrack,
+  type RecordingOutputFormat, type RecorderFinal, type RecorderManifest, type RecorderObject, type RecorderRpc, type RecorderRpcErrorCode, type RecorderRpcMethod, type RecorderSegment, type RecorderSpeechInput, type RecorderSpeechWindows, type RecorderSession, type RecorderTrack,
 } from "@open-workspace/core/recorder-service";
 
 /*
@@ -61,11 +63,11 @@ export interface RecorderOptions {
 interface Run { startNumber: number; startedMs: number; writer?: CaptureWriter; ended?: "stopped" | "cut" }
 interface Track {
   trackId: string; kind: "audio" | "video"; state: RecorderTrack["state"]; port: number; reason?: string;
-  codec?: MediaRtpCodec; container?: (typeof containers)[string]; sdp?: string; process?: ChildProcess; bound?: boolean; starting?: Promise<void>; stopping?: Promise<void>;
-  prepareSpeech?: boolean; firstPacketMs?: number; endMs?: number; runs: Run[]; interrupted: number;
+  codec?: MediaRtpCodec; container?: (typeof containers)[string]; sdp?: string; process?: ChildProcess; signalled?: boolean; bound?: boolean; starting?: Promise<void>; stopping?: Promise<void>;
+  source?: RecorderRpc["track.add"]["request"]["source"]; prepareSpeech?: boolean; firstPacketMs?: number; endMs?: number; runs: Run[]; interrupted: number;
 }
 interface Session {
-  recordingId: string; workspace: string; mode: string; openedAt: number; state: RecorderSession["state"]; stoppedMs?: number;
+  recordingId: string; workspace: string; mode: string; quality?: RecordingQuality; outputFormat?: RecordingOutputFormat; openedAt: number; state: RecorderSession["state"]; stoppedMs?: number;
   tracks: Map<string, Track>; folder: string; opening?: Promise<void>; writing?: Promise<void>; final?: Promise<RecorderManifest>; failed?: string; manifest?: RecorderManifest; discarding?: Promise<void>;
 }
 
@@ -77,6 +79,7 @@ export function createRecorder(options: RecorderOptions) {
   const directory = resolve(options.directory);
   const objectOf = recorderObjects(options.ffprobe);
   const shutdown = new AbortController();
+  const compose = meetingComposer(options.ffmpeg, objectOf, shutdown.signal);
   const prepare = options.prepareSpeechWindows ?? prepareSpeechWindows;
   const bootId = randomUUID();
   const sessions = new Map<string, Session>();
@@ -89,10 +92,10 @@ export function createRecorder(options: RecorderOptions) {
   const checkpointName = "capture.json";
   function snapshot(session: Session, manifest = session.manifest) {
     return {
-      version: 1, ...(manifest && { manifest }), workspace: session.workspace, mode: session.mode, openedAt: session.openedAt, elapsedMs: elapsed(session), stoppedMs: session.stoppedMs,
+      version: 1, ...(manifest && { manifest }), workspace: session.workspace, mode: session.mode, quality: session.quality, outputFormat: session.outputFormat, openedAt: session.openedAt, elapsedMs: elapsed(session), stoppedMs: session.stoppedMs,
       tracks: [...session.tracks.values()].filter(track => track.codec && track.runs.length).map(track => ({
         id: track.trackId, kind: track.kind, codec: { mimeType: String(track.codec!.mimeType), clockRate: Number(track.codec!.clockRate), channels: track.codec!.channels },
-        prepareSpeech: track.prepareSpeech, firstPacketMs: track.firstPacketMs, endMs: track.endMs, runs: track.runs, interrupted: track.interrupted,
+        source: track.source, prepareSpeech: track.prepareSpeech, firstPacketMs: track.firstPacketMs, endMs: track.endMs, runs: track.runs, interrupted: track.interrupted,
       })),
     };
   }
@@ -143,7 +146,7 @@ export function createRecorder(options: RecorderOptions) {
         }
         const stoppedMs = saved.stoppedMs ?? Math.max(0, Math.round(duration));
         const manifest = saved.manifest?.recordingId === entry.name && Array.isArray(saved.manifest.tracks) ? saved.manifest : undefined;
-        sessions.set(entry.name, { recordingId: entry.name, workspace: saved.workspace, mode: saved.mode, openedAt: saved.openedAt, folder, tracks, stoppedMs,
+        sessions.set(entry.name, { recordingId: entry.name, workspace: saved.workspace, mode: saved.mode, quality: saved.quality, outputFormat: saved.outputFormat, openedAt: saved.openedAt, folder, tracks, stoppedMs,
           state: manifest ? "finalized" : "stopped", manifest });
       } catch (error) {
         if (error instanceof RecorderRefusal && error.code === "unavailable") throw error;
@@ -206,7 +209,8 @@ export function createRecorder(options: RecorderOptions) {
     const pattern = segmentPattern(session.folder, track.trackId, track.container!.extension);
     const child = spawn(options.ffmpeg, ["-stdin", "-hide_banner", "-nostats", "-loglevel", "verbose", "-stats_period", "0.25", "-progress", "pipe:1", "-protocol_whitelist", "pipe,udp,rtp,srtp,crypto",
       // SDP already specifies Opus's sample rate and channels. Probe briefly so a short microphone take survives a prompt stop.
-      ...(track.kind === "audio" ? ["-analyzeduration", "100000", "-probesize", "32768"] : []),
+      ...(track.kind === "audio" ? ["-analyzeduration", "100000", "-probesize", "32768"] :
+        ["-analyzeduration", "500000", "-fpsprobesize", "3"]),
       "-f", "sdp", "-i", "pipe:3", "-map", "0", "-c", "copy", "-f", "segment", "-segment_time", String(options.segmentSeconds),
       "-segment_format", track.container!.format, "-segment_start_number", String(startNumber), "-segment_list", writerList(session.folder, track.trackId, token),
       "-segment_list_type", "csv", "-reset_timestamps", "1", pattern], { stdio: ["pipe", "pipe", "pipe", "pipe"] });
@@ -228,12 +232,12 @@ export function createRecorder(options: RecorderOptions) {
       let bound = false, tail = "";
       const fail = (message: string) => reject(new RecorderRefusal("unavailable", message));
       const timeout = setTimeout(() => { fail("FFmpeg did not open this track's receiver in time."); child.kill("SIGKILL"); }, 8000);
-      // SDP's RTP demuxer reports the jitter buffer after it has opened the RTP and RTCP sockets, before any packet.
+      // FFmpeg 9 labels SDP input as in#0. The RTP demuxer reports the jitter buffer after it has opened the RTP and RTCP sockets, before any packet.
       // Do not forward verbose FFmpeg output: it may include the SRTP key from the private SDP.
       child.stderr.on("data", (chunk: Buffer) => {
         if (bound) return;
         const text = tail + chunk.toString();
-        if (/(?:^|\n)\[sdp @ [^\]]+\] setting jitter buffer size to \d+\r?\n/.test(text)) {
+        if (/(?:^|\n)\[(?:sdp|in#0) @ [^\]]+\] setting jitter buffer size to \d+\r?\n/.test(text)) {
           bound = true;
           track.bound = true;
           clearTimeout(timeout);
@@ -257,7 +261,7 @@ export function createRecorder(options: RecorderOptions) {
         track.bound = false;
         if (!bound) fail("FFmpeg stopped before it opened this track's receiver.");
         if (track.stopping || session.state !== "open") {
-          run.ended = code === 0 ? "stopped" : "cut";
+          run.ended = code === 0 || (track.signalled && code === 255) ? "stopped" : "cut";
           if (run.ended === "cut") track.interrupted++;
           return;
         }
@@ -296,8 +300,15 @@ export function createRecorder(options: RecorderOptions) {
     // A quiet SDP input can take FFmpeg's default ten-second read timeout to return and write the last container trailer.
     const exited = new Promise<void>((resolve) => {
       if (!child || child.exitCode !== null || child.signalCode !== null) { resolve(); return; }
-      const timer = setTimeout(() => child.kill("SIGKILL"), 15_000);
-      child.once("close", () => { clearTimeout(timer); resolve(); });
+      // A blocked SDP read may not see stdin until the next packet. On POSIX FFmpeg handles
+      // one interrupt by flushing the muxer and returning 255. Windows would kill it immediately.
+      const interrupt = setTimeout(() => {
+        if (process.platform !== "win32" && child.exitCode === null && track.firstPacketMs !== undefined) {
+          track.signalled = child.kill("SIGINT");
+        }
+      }, 1500);
+      const timer = setTimeout(() => child.kill("SIGKILL"), 30_000);
+      child.once("close", () => { clearTimeout(interrupt); clearTimeout(timer); resolve(); });
       child.stdin?.write("q\n");
     });
     track.stopping = Promise.all([exited, track.starting?.catch(() => undefined)]).then(() => {
@@ -362,7 +373,13 @@ export function createRecorder(options: RecorderOptions) {
         ...(typeof track.codec.channels === "number" ? { channels: track.codec.channels } : {}) } } : {}),
         ...(track.firstPacketMs !== undefined ? { firstPacketMs: track.firstPacketMs } : {}), segments, ...(output ? { output } : {}), ...(muxError ? { muxError } : {}) });
     }
-    return { recordingId: session.recordingId, stoppedMs: session.stoppedMs ?? elapsed(session), tracks };
+    const stoppedMs = session.stoppedMs ?? elapsed(session);
+    const inputs = tracks.map(track => ({ ...track, source: session.tracks.get(track.trackId)?.source }));
+    const composition = await compose(session.folder, inputs, stoppedMs, session.quality, session.outputFormat).catch(() => {
+      log("The meeting mix could not be produced. Keeping the original tracks.");
+      return undefined;
+    });
+    return { recordingId: session.recordingId, stoppedMs, tracks, ...(composition && { composition }) };
   }
 
   function stopAll(session: Session) {
@@ -400,7 +417,9 @@ export function createRecorder(options: RecorderOptions) {
       }
       if (sessions.size + preparations.size >= options.capacity.sessions) throw new RecorderRefusal("capacity", "This recorder records as many sessions as it may.");
       const folder = join(directory, recordingId);
-      const session: Session = { recordingId, workspace: String(request.workspace ?? ""), mode: String(request.mode ?? "audio"), openedAt: now(), state: "open", tracks: new Map(), folder };
+      const quality = request.quality === "high" || request.quality === "screen_hd" ? request.quality : "standard";
+      const outputFormat = request.outputFormat === "webm" ? "webm" : "mp4";
+      const session: Session = { recordingId, quality, outputFormat, workspace: String(request.workspace ?? ""), mode: String(request.mode ?? "audio"), openedAt: now(), state: "open", tracks: new Map(), folder };
       sessions.set(recordingId, session);
       try {
         // An unknown legacy or corrupt directory can still contain private files. Never overwrite it with a new take.
@@ -420,7 +439,8 @@ export function createRecorder(options: RecorderOptions) {
         let track = session.tracks.get(trackId);
         if (!track) {
           if ([...sessions.values()].reduce((sum, other) => sum + other.tracks.size, 0) >= options.capacity.tracks) throw new RecorderRefusal("capacity", "This recorder receives as many tracks as it may.");
-          track = { trackId, kind: request.kind === "video" ? "video" : "audio", state: "allocated", prepareSpeech: request.kind === "audio" && request.prepareSpeech === true, port: port(), runs: [], interrupted: 0 };
+          const source = request.source === "microphone" || request.source === "screen-audio" || request.source === "camera" || request.source === "screen" ? request.source : undefined;
+          track = { trackId, source, kind: request.kind === "video" ? "video" : "audio", state: "allocated", prepareSpeech: request.kind === "audio" && request.prepareSpeech === true, port: port(), runs: [], interrupted: 0 };
           session.tracks.set(trackId, track);
         }
         return { target: { ip: options.receiveIp, port: track.port, rtcpPort: track.port + 1 } };
@@ -531,7 +551,7 @@ export function createRecorder(options: RecorderOptions) {
       await load();
       const session = sessions.get(recordingId);
       if (!session?.manifest || session.discarding) return undefined;
-      const named = session.manifest.tracks.some((track) => track.output?.name === name || track.segments.some((segment) => segment.object?.name === name) ||
+      const named = session.manifest.composition?.name === name || session.manifest.tracks.some((track) => track.output?.name === name || track.segments.some((segment) => segment.object?.name === name) ||
         track.speechWindows?.entries.some(window => window.object.name === name));
       return named && /^[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)+$/.test(name) && name !== checkpointName && !name.endsWith(".sdp") ? join(session.folder, name) : undefined;
     },

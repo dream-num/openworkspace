@@ -38,7 +38,7 @@ type ScheduleProps = {
   saved(item: ProjectItem): void;
   create?(first: string, last: string): void;
 };
-type Drag = { baseline: boolean; id: string; pointer: number; x: number; scale: number; days: number; part: DragPart };
+type Drag = { baseline: boolean; id: string; pointer: number; x: number; y: number; scale: number; days: number; part: DragPart };
 
 function Gantt({ track, mark: openMark, compare, reload, items, timeline, zoom, deadline, focusRequest, searching, goal, saved, create, adjust }: ScheduleProps & {
   track: boolean; mark?(item: ProjectMilestone): void; compare: boolean; adjust(item: ProjectItem): void;
@@ -60,7 +60,7 @@ function Gantt({ track, mark: openMark, compare, reload, items, timeline, zoom, 
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState("");
   const [issue, setIssue] = useState("");
-  const moved = useRef(false);
+  const skipBarClick = useRef(false);
   useEffect(() => {
     if (!notice) return;
     const timer = window.setTimeout(() => setNotice(""), 4000);
@@ -69,7 +69,6 @@ function Gantt({ track, mark: openMark, compare, reload, items, timeline, zoom, 
 
   async function drop(item: ProjectItem, active: Drag) {
     if (!Number.isFinite(active.days) || !active.days) return;
-    moved.current = true;
     setSaving(true);
     setIssue("");
     setNotice("");
@@ -258,7 +257,7 @@ function Gantt({ track, mark: openMark, compare, reload, items, timeline, zoom, 
                   setRange({ first: day.index, last: day.index });
                 }}
                 onPointerMove={event => {
-                  if (!picking.current || !event.currentTarget.hasPointerCapture(event.pointerId)) return;
+                  if (event.pointerType === "touch" || !picking.current || !event.currentTarget.hasPointerCapture(event.pointerId)) return;
                   pointerX.current = event.clientX;
                   const box = event.currentTarget.parentElement!.parentElement!.getBoundingClientRect();
                   const last = Math.max(0, Math.min(length - 1, Math.floor(length * (event.clientX - box.left) / box.width)));
@@ -327,21 +326,25 @@ function Gantt({ track, mark: openMark, compare, reload, items, timeline, zoom, 
             const editable = item.kind === "task" && item.editable && item.version && item.status === "open" && goal.state === "active" && goal.canEdit && !saving;
             const warning = item.kind === "task" && schedule.warnings.get(item.id);
             const detail = [item.assignee, hint].filter(Boolean).join(" · ");
+            const hasAssignee = item.assigneeId || item.assignee;
             const Icon = item.status === "done" ? Check : item.kind === "task" ? ListChecks : CalendarDays;
             const dueOnly = !!current && !item.end && item.kind === "task";
             const edge = drag?.id === item.id ? undefined : timelineEdge(position, visible, width, dueOnly);
             return <div key={[item.kind, item.id, item.start].join("/")} className="pt-row" data-state={state} data-task={item.kind === "task" ? item.id : undefined} data-target={link?.to === item.id}
-              onClick={event => { if (moved.current && event.detail) moved.current = false; else adjust(item); }}
-              onPointerDownCapture={() => { moved.current = false; }}
-              title={[title, plan ? t("projects.plan.compareTip", { current: hint, plan: plan.start + " – " + plan.end }) : detail, warning].filter(Boolean).join(" · ")} style={{ top: (visible.start + i) * rowHeight, height: rowHeight }}>
+              style={{ top: (visible.start + i) * rowHeight, height: rowHeight }}>
               <div className="pt-name">
-                {item.assigneeId ? <PersonChip className="prj-avatar" id={item.assigneeId} name={item.assignee} size={22}/> : <Icon size={18}/>}
-                <div role="button" tabIndex={0} onKeyDown={event => {
-                  if (event.key === "Enter" || event.key === " ") { event.preventDefault(); adjust(item); }
-                }}><bdi>{title}</bdi><small className="pt-detail" data-warning={schedule.conflicts.has(item.id)}>{warning || detail}</small>
-                <small className="pt-short">{item.end ? t("projects.plan.inRange", {
-                  start: date(item.start!), end: date(item.end - 1),
-                }) : item.start === undefined ? when : date(item.start)}</small></div>
+                {!hasAssignee && <Icon size={18}/>}
+                <div className="pt-caption">
+                  <button type="button" className="pt-title" onClick={() => adjust(item)}
+                    title={[title, plan ? t("projects.plan.compareTip", { current: hint, plan: plan.start + " – " + plan.end }) : detail, warning].filter(Boolean).join(" · ")}><bdi>{title}</bdi></button>
+                  <div className="pt-byline">
+                    {hasAssignee && <PersonChip id={item.assigneeId} name={item.assignee} size={20}/>}
+                    <small data-warning={schedule.conflicts.has(item.id)}>{warning
+                      ? t(schedule.conflicts.has(item.id) ? "projects.plan.overlap" : "projects.plan.blocked")
+                      : item.end ? t("projects.plan.inRange", { start: date(item.start!), end: date(item.end - 1) })
+                      : item.start === undefined ? when : date(item.start)}</small>
+                  </div>
+                </div>
               </div>
               {edge && <button type="button" className="pt-locate" data-side={edge}
                 title={t("projects.plan.locate", { title })} aria-label={t("projects.plan.locate", { title })}
@@ -356,7 +359,7 @@ function Gantt({ track, mark: openMark, compare, reload, items, timeline, zoom, 
                 {track && Array.from(agenda.pins.get(item.id) ?? [], ([day, event]) =>
                   <button className="pt-meeting-pin" type="button" key={day} title={event.title} aria-label={event.title}
                     style={{ left: (day + 0.5) * 100 / length + "%" }}
-                    onClick={click => { click.stopPropagation(); adjust(event); }}><Video size={14}/></button>)}
+                    onClick={() => adjust(event)}><Video size={14}/></button>)}
                 {[current, baseline].map((span, layer) => {
                   if (!span) return null;
                   const planned = layer === 1;
@@ -365,24 +368,35 @@ function Gantt({ track, mark: openMark, compare, reload, items, timeline, zoom, 
                   const first = span.first + (active && active.part !== "end" ? active.days : 0);
                   const last = span.last + (active && active.part !== "start" ? active.days : 0);
                   return <Fragment key={layer}>
-                    <span className={planned ? "pt-baseline" : milestone ? "pt-point" : "pt-bar"} data-edit={!!editable} data-drag={!!active}
-                      title={planned && plan ? t("projects.plan.baseline") + " · " + plan.start + " – " + plan.end : editable ? t("projects.plan.move") : undefined}
+                    <button type="button" tabIndex={-1} aria-label={title} className={planned ? "pt-baseline" : milestone ? "pt-point" : "pt-bar"}
+                      data-edit={!!editable} data-drag={!!active}
+                      title={planned && plan ? t("projects.plan.baseline") + " · " + plan.start + " – " + plan.end : editable ? t("projects.plan.move") : title}
+                      onClick={event => {
+                        if (!event.detail || !skipBarClick.current) adjust(item);
+                      }}
                       onPointerDown={event => {
-                        if (!editable || !event.isPrimary || event.button !== 0) return;
+                        if (!event.isPrimary || event.button !== 0) return;
+                        skipBarClick.current = false;
+                        // A swipe browses the timeline. Touch users can edit exact dates in the task dialog.
+                        if (!editable || event.pointerType === "touch") return;
                         const el = event.currentTarget;
                         el.setPointerCapture(event.pointerId);
                         const part = (event.target as HTMLElement).dataset.part as DragPart | undefined;
+                        skipBarClick.current = !!part;
                         setDrag({ baseline: planned, id: item.id, pointer: event.pointerId, part: part ?? "move", days: 0,
-                          x: event.clientX + view.current!.scrollLeft, scale: el.parentElement!.getBoundingClientRect().width / length });
+                          x: event.clientX + view.current!.scrollLeft, y: event.clientY, scale: el.parentElement!.getBoundingClientRect().width / length });
                       }}
                       onPointerMove={event => {
                         if (!active || active.pointer !== event.pointerId) return;
                         pointerX.current = event.clientX;
-                        const days = Math.round((event.clientX + view.current!.scrollLeft - active.x) / active.scale);
+                        const delta = event.clientX + view.current!.scrollLeft - active.x;
+                        if (Math.hypot(delta, event.clientY - active.y) >= 5) skipBarClick.current = true;
+                        const days = Math.round(delta / active.scale);
                         if (days !== active.days) setDrag({ ...active, days });
                       }}
                       onPointerUp={event => {
                         if (active?.pointer !== event.pointerId) return;
+                        if (active.days) skipBarClick.current = true;
                         setDrag(undefined);
                         void drop(item, active);
                       }}
@@ -399,7 +413,7 @@ function Gantt({ track, mark: openMark, compare, reload, items, timeline, zoom, 
                         {!span.continued && <i data-part="start"/>}
                         {!span.continues && <i data-part="end"/>}
                       </>}
-                    </span>
+                    </button>
                     {active && !!active.days && <b className="pt-bubble" style={{ left: (100 * first / length) + "%" }}>
                       {active.days > 0 && "+"}{active.days} · {date(axis.startAt(first))}{!milestone && " – " + date(axis.startAt(last))}
                     </b>}
@@ -417,7 +431,6 @@ function Gantt({ track, mark: openMark, compare, reload, items, timeline, zoom, 
                         setLink({ from: item.id, to: to !== item.id ? to : undefined, x: event.clientX, y: event.clientY });
                       }}
                       onPointerUp={() => {
-                        moved.current = true;
                         if (link?.to) void connectTasks(item.id, link.to);
                         setLink(undefined);
                       }}
@@ -485,7 +498,7 @@ function ScheduleList({ items, edit, open, filtered }: {
           {state === "event" ? hasRoom(item) ? <Video size={18}/> : <CalendarDays size={18}/> : state === "done" ? <Check size={18}/> : <ListChecks size={18}/>}
           <bdi>{item.title}</bdi>
         </a>
-        {item.assigneeId ? <PersonChip id={item.assigneeId} name={item.assignee} size={24}/> : <bdi>{item.assignee || "—"}</bdi>}
+        {item.assigneeId || item.assignee ? <PersonChip id={item.assigneeId} name={item.assignee}/> : <bdi>—</bdi>}
         {edit && item.kind === "task" && item.editable && item.status === "open" ?
           <button type="button" className="pt-edit-date" data-empty={item.start === undefined}
             title={t("projects.plan.adjust")} onClick={() => edit(item)}>{label}</button> : <span>{label}</span>}
@@ -500,8 +513,9 @@ function ScheduleList({ items, edit, open, filtered }: {
   </div>;
 }
 
-export function ProjectSchedule({ rows, month, deadline, goal, reload, saved, create, composer, editGoal, actions }: ScheduleProps & {
+export function ProjectSchedule({ rows, month, deadline, goal, reload, saved, create, composer, editGoal, actions, sources }: ScheduleProps & {
   composer?: ReactNode; editGoal?(): void;
+  sources(open: (item: ProjectItem) => void): ReactNode;
   actions(commands: { newEvent?(): void; instant?(): void; milestone(): void }): ReactNode;
   rows: ProjectRow[]; month: ProjectMonthGrid; deadline?: number;
 }) {
@@ -564,10 +578,15 @@ export function ProjectSchedule({ rows, month, deadline, goal, reload, saved, cr
   const items = useMemo(() => {
     const term = query.trim().toLocaleLowerCase();
     const all = view === "list" || view === "gantt" && compare ? [...unscheduled, ...dated] : dated;
-    return all.filter(item => item.status !== "dismissed" && (!term || item.title.toLocaleLowerCase().includes(term))
+    const matches = all.filter(item => item.status !== "dismissed" && (!term || item.title.toLocaleLowerCase().includes(term))
       && (!filter || (filter === "open" ? item.kind === "task" && item.status !== "done" : filter === item.kind)));
+    // Keep the order within each group and leave the timeline in date order.
+    if (view === "list") matches.sort((a, b) => Number(a.status === "done") - Number(b.status === "done"));
+    return matches;
   }, [dated, unscheduled, query, filter, view, compare]);
   const heading = displayDate(calendarDays(displayTimeZone()).start(timeline.center || month.today), locale, { year: "numeric", month: "long" });
+  const hasBaseline = !!goal.plan?.baselines?.length;
+  const progress = t("projects.plan.completedCount", { done: completed, count: tasks });
   const canEdit = goal.canEdit && goal.state === "active";
   const surface = useScheduleSurface(goal, allTasks, calendar, arrival?.date ?? month.today, reload, setAdjusting, arrival?.request);
   const openMark = (existing?: ProjectMilestone) => setMark(existing ?? {
@@ -575,12 +594,20 @@ export function ProjectSchedule({ rows, month, deadline, goal, reload, saved, cr
   });
   return <section ref={host} className="pt-schedule" aria-label={t("projects.panel.title.progress")}>
     <div className="pt-tools pt-primary">
-      <div className="pt-switch">
+      <div className="pt-switch" role="group" aria-label={t("projects.panel.title.progress")}>
         {(["list", "gantt", "calendar"] as const).map(mode => <button type="button" key={mode}
           aria-pressed={view === mode} onClick={() => setView(mode)}>
           {t(mode === "list" ? "projects.plan.list" : mode === "calendar" ? "projects.panel.kind.calendar" : "projects.panel.gantt")}
         </button>)}
       </div>
+      <button type="button" className="pp-overview" aria-expanded={planning} onClick={() => setPlanning(!planning)}>
+        <span>{t("projects.plan.overview")}</span>
+        {!!tasks && <>
+          <span className="pt-meter" aria-hidden><span style={{ width: 100 * completed / tasks + "%" }}/></span>
+          <span className="pt-count">{progress}</span>
+        </>}
+        <ChevronDown size={16} aria-hidden/>
+      </button>
       <div className="pt-controls">
         {!calendar && <><label className="pt-search"><Search size={16}/><input type="search" value={query} onChange={e => setQuery(e.target.value)}
           aria-label={t("projects.plan.search")} placeholder={t("projects.plan.search")}/></label>
@@ -591,14 +618,9 @@ export function ProjectSchedule({ rows, month, deadline, goal, reload, saved, cr
         {actions({ newEvent: surface.create ? () => surface.create?.() : undefined, instant: meeting ? () => surface.start() : undefined, milestone: openMark })}
       </div>
     </div>
-    <details className="pp-overview" onToggle={event => setPlanning(event.currentTarget.open)}>
-      <summary><ChevronRight size={18}/>{t("projects.plan.overview")}
-        <span>{t("projects.plan.completedCount", { done: completed, count: tasks })}</span>
-      </summary>
-      {planning && <PlanControls goal={goal} edit={editGoal} reload={reload}/>}
-    </details>
+    {planning && <PlanControls goal={goal} edit={editGoal} reload={reload}/>}
     {mark && <PlanControls goal={goal} initial={mark} dismiss={() => setMark(undefined)} reload={reload}/>}
-    {view === "gantt" && <div className="pt-tools">
+    {view === "gantt" && <div className="pt-tools pt-timeline">
       <div className="pt-controls">
         <button type="button" className="pt-today" disabled={timeline.axis.today < 0 || timeline.axis.today >= timeline.axis.length}
           onClick={() => setFocusRequest(value => Math.abs(value) + 1)}>{t("projects.month.today")}</button>
@@ -611,8 +633,8 @@ export function ProjectSchedule({ rows, month, deadline, goal, reload, saved, cr
           <CalendarDays size={16}/>{t("projects.plan.track")}</button>
         {!!unscheduled.length && <button type="button" className="pt-undated" onClick={() => { setQuery(""); setFilter(""); setView("list"); }}>
           {t("projects.plan.unscheduled")} · {displayNumber(unscheduled.length)}</button>}
-        <button type="button" className="pt-compare" aria-pressed={compare} onClick={() => setCompare(!compare)}>
-          {compare && <Check size={16}/>}{t("projects.plan.compare")}</button>
+        {hasBaseline && <button type="button" className="pt-compare" aria-pressed={compare} onClick={() => setCompare(!compare)}>
+          {compare && <Check size={16}/>}{t("projects.plan.compare")}</button>}
         <button type="button" title={t("projects.plan.zoomOut")} disabled={!zoom} onClick={() => setZoom(n => n - 1)}><ZoomOut size={18}/></button>
         <button type="button" title={t("projects.plan.zoomIn")} disabled={zoom === columnWidths.length - 1} onClick={() => setZoom(n => n + 1)}><ZoomIn size={18}/></button>
         {document.fullscreenEnabled && <button type="button" title={t(expanded ? "projects.plan.collapse" : "projects.plan.expand")}
@@ -623,8 +645,8 @@ export function ProjectSchedule({ rows, month, deadline, goal, reload, saved, cr
     {timeline.failed && <p className="pp-alert" role="status">{t("projects.summary.unavailable")}</p>}
     {view === "list" ? <ScheduleList key={JSON.stringify([query, filter])} items={items}
       open={surface.open} edit={canEdit ? setAdjusting : undefined} filtered={!!query || !!filter}/>
-      : calendar ? (!surface.create && <ProjectMonth key={month.month} month={month} items={items} deadline={deadline}/>)
-      : <Gantt track={track} mark={canEdit ? openMark : undefined} compare={compare} goal={goal} reload={reload} saved={saved} adjust={surface.open} create={create} focusRequest={focusRequest} searching={!!query.trim()} timeline={timeline} items={items} zoom={zoom} deadline={deadline}/>}
+      : calendar ? (!surface.create && <ProjectMonth key={month.month} month={month} items={items} deadline={deadline} inspect={surface.open}/>)
+      : <Gantt track={track} mark={canEdit ? openMark : undefined} compare={compare && hasBaseline} goal={goal} reload={reload} saved={saved} adjust={surface.open} create={create} focusRequest={focusRequest} searching={!!query.trim()} timeline={timeline} items={items} zoom={zoom} deadline={deadline}/>}
     {adjusting && <TaskTiming goal={goal} reload={reload} task={adjusting} close={() => setAdjusting(undefined)}
       editable={!!(canEdit && adjusting.editable && adjusting.status === "open")}
       start={meeting && canEdit ? () => { surface.start(adjusting); setAdjusting(undefined); } : undefined}
@@ -633,6 +655,7 @@ export function ProjectSchedule({ rows, month, deadline, goal, reload, saved, cr
       open={item => { setAdjusting(undefined); surface.open(item); }}/>}
     {surface.surface}
     {composer}
+    {sources(surface.open)}
   </section>;
 }
 

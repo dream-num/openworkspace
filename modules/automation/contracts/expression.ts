@@ -138,6 +138,33 @@ export function parse(source: string): Node {
   return parseTokens(tokenize(source));
 }
 
+/** Keep the original operands for editing, including incomplete ones. Ignore joins inside strings and nested expressions. */
+export function conditionParts(source: string) {
+  const parts: string[] = [];
+  let join: "and" | "or" | undefined;
+  let depth = 0;
+  let start = 0;
+  let wrapped = source.startsWith("(") && source.endsWith(")");
+  const tokens = tokenize(source);
+  for (const [index, token] of tokens.entries()) {
+    if (token.kind === "punct") {
+      if (["(", "[", "{"].includes(token.value)) depth++;
+      if ([")", "]", "}"].includes(token.value)) depth--;
+      if (depth < 0) return undefined;
+      if (!depth && token.at !== source.length - 1) wrapped = false;
+    }
+    if (depth || token.kind !== "ident" || (token.value !== "and" && token.value !== "or")) continue;
+    if (tokens[index - 1]?.value === ".") continue;
+    if (join && join !== token.value) return undefined;
+    join = token.value;
+    parts.push(source.slice(start, token.at).trim());
+    start = token.at + join.length;
+  }
+  if (depth) return undefined;
+  parts.push(source.slice(start).trim());
+  return { parts, join: join ?? "and", wrapped };
+}
+
 function parseTokens(tokens: Token[]): Node {
   let position = 0;
   const peek = () => tokens[position];

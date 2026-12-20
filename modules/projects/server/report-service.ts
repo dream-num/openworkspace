@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { passageAnchorHref } from "@open-workspace/core/anchors";
+import { approvalRequestStatuses, type ApprovalRequestDetail } from "@open-workspace/core/approvals";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import {
   PROJECT_EVENTS,
@@ -12,15 +12,17 @@ import {
   type GoalReportGeneratorKind,
   type GoalWatch,
 } from "@open-workspace/core/projects";
-import type { DecisionRecord } from "@open-workspace/core/project-records";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import type { ResourceRef } from "@open-workspace/core/resource";
+import { formatters } from "@open-workspace/intl/format";
+import { text } from "@open-workspace/intl/text";
+import { moduleMessages, productLocalization } from "@open-workspace/server-core/localization";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { Events } from "@open-workspace/server-core/events";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import { isModelConfigured, type ModelService } from "@open-workspace/server-core/models";
-import { PROJECT_BRIEF_USE } from "./brief-service.ts";
-import type { DecisionEvidenceService } from "./evidence-service.ts";
+import english from "./messages.ts";
+import chinese from "./messages.zh-CN.ts";
+import { PROJECT_BRIEF_USE } from "./project-model.ts";
 import type { GoalAdvisorService } from "./project-advisor-service.ts";
 import {
   materializeGoalReport,
@@ -29,7 +31,6 @@ import {
 } from "./project-repository.ts";
 import type { ProjectsService } from "./project-service.ts";
 import type { GoalWatchService } from "./project-watch-service.ts";
-import type { createProjectRecordsService } from "./service.ts";
 
 /*
  * Flexible Three-Format Project Report Service (ADR 0122).
@@ -37,7 +38,7 @@ import type { createProjectRecordsService } from "./service.ts";
  * Generates executive briefings from any active or archived Project in:
  *   - `site`     — Interactive Briefing Site (`sites.project.create`) with embedded
  *                  companion Doc/Slide links and clickable `[E#]` verified evidence cards.
- *   - `smartdoc` — Pageless Smart Doc (`office.document.create`, Markdown) with Decision Chain Appendix.
+ *   - `smartdoc` — Pageless Smart Doc (`office.document.create`, Markdown) with Project Sources Appendix.
  *   - `doc`      — Paged Document (`office.document.create`, structured headings & paragraphs).
  *   - `slide`    — Presentation Deck (`office.document.create`, 4–5 executive slides + speaker notes).
  *
@@ -55,15 +56,17 @@ export interface GenerateGoalReportInput {
   title?: string;
   audience?: string;
   prompt?: string;
+  purpose?: "progress" | "retrospective";
+  useModel?: boolean;
+  reviewNotes?: string;
   companionReportIds?: string[];
   generatedByKind?: GoalReportGeneratorKind;
 }
 
 export interface GoalReportServiceOptions {
+  workspaceUrl?: string;
   goalsRepository: ProjectsRepository;
   goalsService: ProjectsService;
-  decisionsService: ReturnType<typeof createProjectRecordsService>;
-  evidenceService?: DecisionEvidenceService;
   advisorService: GoalAdvisorService;
   watchService: GoalWatchService;
   capabilities: () => CapabilityRegistry | undefined;
@@ -72,6 +75,8 @@ export interface GoalReportServiceOptions {
   events: Events;
   now?: () => number;
 }
+
+const reviewMessages = moduleMessages(english, { "zh-CN": chinese });
 
 interface SynthesizedNarrative {
   executiveSummary: string;
@@ -137,10 +142,10 @@ function bindingHref(binding: ProjectRecord["bindings"][number]): string {
     return qs ? `${base}?${qs}` : base;
   }
   if (resource.type === "approvals.request") return `#/approvals/${encodeURIComponent(resource.id)}`;
+  if (resource.type === "todos.item") return `#/tasks/item/${encodeURIComponent(resource.id)}`;
   if (resource.type === "meet.meeting") return `#/meet/${encodeURIComponent(resource.id)}`;
   if (resource.type === "chat.conversation") return `#/chat/${encodeURIComponent(resource.id)}`;
-  if (resource.type === "projects.decision") return `#/projects/${encodeURIComponent(resource.id)}`;
-  if (resource.type === "sites.site") return `#/sites/${encodeURIComponent(resource.id)}`;
+  if (resource.type === "sites.site") return `#/file/${encodeURIComponent(resource.id)}`;
   return `#/projects/p/${encodeURIComponent(binding.projectId)}`;
 }
 
@@ -181,8 +186,6 @@ export function createGoalReportService(options: GoalReportServiceOptions) {
   const {
     goalsRepository,
     goalsService,
-    decisionsService,
-    evidenceService,
     advisorService,
     watchService,
     capabilities,
@@ -209,7 +212,6 @@ export function createGoalReportService(options: GoalReportServiceOptions) {
 
   function buildDeterministicNarrative(args: {
     goal: ProjectRecord;
-    decisions: DecisionRecord[];
     findings: GoalAdvisorFinding[];
     watches: GoalWatch[];
     evidenceRefs: GoalReportEvidenceRef[];
@@ -217,9 +219,7 @@ export function createGoalReportService(options: GoalReportServiceOptions) {
     audience?: string;
     prompt?: string;
   }): SynthesizedNarrative {
-    const { goal, decisions, findings, watches, evidenceRefs, names, audience, prompt } = args;
-    const decided = decisions.filter((d) => d.state === "decided");
-    const open = decisions.filter((d) => d.state !== "decided" && d.state !== "withdrawn");
+    const { goal, findings, watches, evidenceRefs, names, audience, prompt } = args;
     const refTags = evidenceRefs.slice(0, 4).map((e) => `[${e.tag}]`).join(" ");
 
     const summaryParts: string[] = [];
@@ -228,52 +228,34 @@ export function createGoalReportService(options: GoalReportServiceOptions) {
     );
     if (goal.summary) summaryParts.push(goal.summary);
     summaryParts.push(
-      `It tracks ${decisions.length} linked decision(s) (${decided.length} decided, ${open.length} open), ${goal.bindings.length} bound resource(s), and ${evidenceRefs.length} verified evidence item(s)${refTags ? ` (${refTags})` : ""}.`,
+      `It tracks ${goal.bindings.length} bound resource(s), and ${evidenceRefs.length} verified evidence item(s)${refTags ? ` (${refTags})` : ""}.`,
     );
     if (audience) summaryParts.push(`Tailored for: ${audience}.`);
     if (prompt) summaryParts.push(`Focus requested: ${prompt}.`);
 
-    const keyHighlights: string[] = [];
-    for (const d of decisions) {
-      const tag = evidenceRefs.find((e) => e.decisionId === d.id)?.tag;
-      const suffix = tag ? ` [${tag}]` : "";
-      if (d.choice) {
-        const chosenOpt = d.options.find((o) => o.id === d.choice?.optionId);
-        keyHighlights.push(
-          `Decided "${d.question}": chose "${chosenOpt?.title ?? d.choice.optionId}" by ${personLabel(names, d.choice.decidedBy)} on ${formatDateShort(d.choice.decidedAt)}${d.choice.rationale ? ` — ${d.choice.rationale}` : ""}.${suffix}`,
-        );
-      } else {
-        keyHighlights.push(`In progress (${d.state}): "${d.question}" (${d.options.length} option(s), ${d.materials.length} material(s)).${suffix}`);
-      }
-    }
-    if (!keyHighlights.length) {
-      keyHighlights.push(`No linked decisions recorded yet under "${goal.title}".`);
-    }
+
+    const keyHighlights = evidenceRefs.filter(ref => ref.resource?.type === "approvals.request")
+      .map(ref => `${ref.label} [${ref.tag}]`);
+    if (!keyHighlights.length) keyHighlights.push(goal.summary || goal.title);
 
     const risksAndConditions: string[] = [];
     for (const f of findings.filter((item) => item.status === "open").slice(0, 5)) {
       risksAndConditions.push(`[${f.severity.toUpperCase()} · ${f.kind}] ${f.title}: ${f.summary}`);
     }
     for (const w of watches.filter((item) => item.status === "triggered").slice(0, 4)) {
-      risksAndConditions.push(`[WATCH TRIGGERED] ${w.conditionSummary}${w.linkedReviewId ? ` (Review ${w.linkedReviewId})` : ""}`);
+      risksAndConditions.push(`[WATCH TRIGGERED] ${w.conditionSummary}`);
     }
     if (!risksAndConditions.length) {
-      risksAndConditions.push("No unresolved advisor findings or triggered post-decision watches.");
+      risksAndConditions.push("No unresolved advisor findings or triggered reminderes.");
     }
 
     const nextSteps: string[] = [];
-    if (open.length > 0) {
-      nextSteps.push(`Finalize ${open.length} open decision(s) before ${goal.deadlineAt ? formatDateShort(goal.deadlineAt) : "target close"}.`);
-    }
     const activeWatches = watches.filter((w) => w.status === "watching");
     if (activeWatches.length > 0) {
-      nextSteps.push(`Monitor ${activeWatches.length} active post-decision watch(es) for drift or follow-up review triggers.`);
-    }
-    if (goal.state === "active" && open.length === 0 && decided.length > 0) {
-      nextSteps.push("All linked decisions are decided; archive the Project to freeze its evidence snapshot.");
+      nextSteps.push(`Monitor ${activeWatches.length} active reminder(es) for drift or follow-up review triggers.`);
     }
     if (!nextSteps.length) {
-      nextSteps.push("Review verified evidence links in the attached Decision Chain and share with stakeholders under live access controls.");
+      nextSteps.push("Review verified evidence links in the attached Project Sources and share with stakeholders under live access controls.");
     }
 
     return {
@@ -289,7 +271,7 @@ export function createGoalReportService(options: GoalReportServiceOptions) {
     goal: ProjectRecord,
     deterministic: SynthesizedNarrative,
     args: {
-      decisions: DecisionRecord[];
+      purpose?: GenerateGoalReportInput["purpose"];
       findings: GoalAdvisorFinding[];
       watches: GoalWatch[];
       evidenceRefs: GoalReportEvidenceRef[];
@@ -304,6 +286,8 @@ export function createGoalReportService(options: GoalReportServiceOptions) {
     if (!configured) return { narrative: deterministic, usedModel: false };
 
     const payload = {
+      purpose: args.purpose,
+      language: context.localization?.uiLocale,
       goal: {
         title: goal.title,
         summary: goal.summary ?? null,
@@ -312,18 +296,8 @@ export function createGoalReportService(options: GoalReportServiceOptions) {
         deadlineAt: goal.deadlineAt ?? null,
         archivedAt: goal.archivedAt ?? null,
       },
-      audience: args.audience ?? "Executive & decision stakeholders",
+      audience: args.audience ?? "Project stakeholders",
       userPrompt: args.prompt ?? null,
-      decisions: args.decisions.map((d) => ({
-        question: d.question,
-        state: d.state,
-        chosenOption: d.choice
-          ? (d.options.find((o) => o.id === d.choice?.optionId)?.title ?? d.choice.optionId)
-          : null,
-        decidedBy: d.choice ? personLabel(args.names, d.choice.decidedBy) : null,
-        decidedAt: d.choice?.decidedAt ?? null,
-        rationale: d.choice?.rationale ?? null,
-      })),
       advisorFindings: args.findings.slice(0, 8).map((f) => ({
         kind: f.kind,
         severity: f.severity,
@@ -356,11 +330,11 @@ export function createGoalReportService(options: GoalReportServiceOptions) {
             {
               role: "system",
               content:
-                "You are an enterprise decision reporting assistant for Open Workspace. " +
+                "You are an project reporting assistant for Open Workspace. " +
                 "Write a serious, concise executive briefing strictly grounded in the authorized JSON payload. " +
                 "Cite verified items ONLY using their exact bracket tags from verifiedEvidenceCatalog (e.g. [E1], [E2]). " +
                 "NEVER invent evidence tags, figures, dates, approvals, or commitments not present in the payload. " +
-                "If userPrompt is written in Chinese, write the narrative in Chinese; otherwise match the language of the goal title/prompt. " +
+                "Write in the requested language. For progress report current work and pending items. For retrospective use outcomes and lessons. Never echo drafting instructions. " +
                 "Respond with strict JSON having keys: executiveSummary (string), keyHighlights (string[]), risksAndConditions (string[]), nextSteps (string[]).",
             },
             {
@@ -381,6 +355,11 @@ export function createGoalReportService(options: GoalReportServiceOptions) {
       const keyHighlights = cleanLines(parsed.keyHighlights, 8);
       const risksAndConditions = cleanLines(parsed.risksAndConditions, 6);
       const nextSteps = cleanLines(parsed.nextSteps, 6);
+      const prose = [executiveSummary, ...keyHighlights, ...risksAndConditions, ...nextSteps].join("\n").trim();
+      const tags = new Set(args.evidenceRefs.map(ref => ref.tag));
+      if (!prose || Array.from(prose.matchAll(/\[(E\d+)\]/g)).some(match => !tags.has(match[1]))) {
+        return { narrative: deterministic, usedModel: false };
+      }
       return {
         usedModel: true,
         narrative: {
@@ -409,11 +388,127 @@ export function createGoalReportService(options: GoalReportServiceOptions) {
       });
   }
 
+  function progressReport(args: {
+    t: Awaited<ReturnType<typeof reviewMessages>>;
+    locale: NonNullable<ExecutionContext["localization"]>;
+    goal: ProjectRecord; title: string; narrative: SynthesizedNarrative;
+    date: string; owner?: string; audience?: string; evidenceRefs: GoalReportEvidenceRef[];
+    companions: GoalReportArtifact[];
+  }) {
+    const { t, locale, goal, title, narrative, date, owner, audience, evidenceRefs, companions } = args;
+    const sections: { heading: string; items: string[] }[] = [];
+    function add(heading: string, ...lines: (string | undefined)[]) {
+      const items = lines.filter((line): line is string => Boolean(line));
+      if (items.length) sections.push({ heading, items });
+    }
+    const meta = [
+      owner ? t("projects.review.owner", { owner, date }) : t("projects.review.date", { date }),
+      ...(audience ? [t("projects.progress.audience", { name: audience })] : []),
+    ];
+    const states = new Map(goal.bindings.filter(item => item.resource.type === "todos.item")
+      .map(item => [item.resource.id, item.taskSchedule?.state]));
+    const tasks = evidenceRefs.filter(ref => ref.resource.type === "todos.item");
+    const done = tasks.filter(ref => states.get(ref.resource.id) === "done");
+    const next = tasks.filter(ref => ["pending", "open"].includes(states.get(ref.resource.id) ?? ""));
+    const cite = (ref: GoalReportEvidenceRef) => `${ref.label} [${ref.tag}]`;
+    add(t("projects.progress.focus"), goal.plan?.objective || goal.summary || goal.title,
+      goal.deadlineAt && t("projects.progress.deadline", { date: formatters(locale).dateTime(goal.deadlineAt, { dateStyle: "medium", timeStyle: "short" }) }),
+      tasks.length ? t("projects.progress.status", { done: done.length, total: tasks.length - tasks.filter(ref => states.get(ref.resource.id) === "dismissed").length }) : undefined,
+      !evidenceRefs.length && !narrative.executiveSummary ? t("projects.progress.gap") : undefined);
+    add(t("projects.review.summary"), narrative.executiveSummary, ...narrative.keyHighlights);
+    add(t("projects.progress.done"), ...done.map(cite));
+    add(t("projects.progress.next"), ...next.map(cite));
+    add(t("projects.progress.other"), ...tasks.filter(ref => !states.get(ref.resource.id) || states.get(ref.resource.id) === "dismissed").map(cite));
+    add(t("projects.progress.approvals"), ...evidenceRefs.filter(ref => ref.resource.type === "approvals.request").map(cite));
+    add(t("projects.review.issues"), ...narrative.risksAndConditions);
+    add(t("projects.review.next"), ...narrative.nextSteps);
+    add(t("projects.review.files"), ...evidenceRefs.filter(ref => ref.resource.type === "drive.file").map(cite));
+    if (companions.length) add(t("projects.progress.related"), ...companions.map(report => report.title));
+
+    function document(smart: boolean) {
+      const prose = (value: string) => smart ? escapeSmartDocProse(value.replace(/([\\`*_[\]<>#])/g, "\\$1")) : value;
+      const lines = [`# ${prose(title)}`, meta.map(prose).join(" · ")];
+      for (const section of sections) {
+        lines.push("", `## ${section.heading}`, ...section.items.map(item => (smart ? "- " : "• ") + prose(item)));
+      }
+      return lines.join("\n");
+    }
+    function slides() {
+      const deck = [{ layout: "title", title: t("projects.progress.cover"), body: [goal.title, ...meta].join("\n") }];
+      // Office accepts 100 slides including the cover. Reserve a partial page per section before grouping.
+      const total = sections.reduce((count, section) => count + section.items.length, 0);
+      const perSlide = Math.max(5, Math.ceil(total / (100 - sections.length)));
+      for (const section of sections) {
+        for (let i = 0; i < section.items.length; i += perSlide) {
+          deck.push({ layout: "title_and_body", title: section.heading, body: section.items.slice(i, i + perSlide).join("\n") });
+        }
+      }
+      return deck;
+    }
+    function site(css: string) {
+      const cards = sections.map(({ heading, items }) =>
+        `<section class="card"><h2>${escapeHtml(heading)}</h2><ul class="clean">${items.map(item => `<li>${escapeHtml(item)}</li>`).join("")}</ul></section>`);
+      const links = [...evidenceRefs.map(ref => ({ label: cite(ref), href: ref.href })), ...companions.map(row => ({ label: row.title, href: row.href }))];
+      if (links.length) {
+        const sources = links.map(link => {
+          const path = safeSiteHref(link.href);
+          const href = options.workspaceUrl && path.startsWith("/#/") ? new URL(path, options.workspaceUrl).href : path;
+          return `<li><a class="link" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(link.label)}</a></li>`;
+        });
+        cards.push(`<section class="card"><h2>${escapeHtml(t("projects.progress.sources"))}</h2><ul class="clean">${sources.join("")}</ul></section>`);
+      }
+      const html = `<!doctype html><html lang="${escapeHtml(locale.uiLocale)}"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHtml(title)}</title>
+<link rel="stylesheet" href="style.css"></head><body>
+<header class="hero"><div class="hero-inner"><h1>${escapeHtml(title)}</h1>
+<div class="meta">${meta.map(item => `<span>${escapeHtml(item)}</span>`).join("")}</div></div></header>
+<main>${cards.join("\n")}</main></body></html>`;
+      return { css, html };
+    }
+    return { document, slides, site };
+  }
+
+  function renderRetrospective(args: {
+    t: Awaited<ReturnType<typeof reviewMessages>>;
+    title: string;
+    goal: ProjectRecord;
+    owner?: string;
+    date: string;
+    notes: string;
+    evidenceRefs: GoalReportEvidenceRef[];
+    narrative: SynthesizedNarrative;
+  }): string {
+    const { t, title, goal, owner, date, notes, evidenceRefs, narrative } = args;
+    const lines = [
+      `# ${title}`,
+      owner ? t("projects.review.owner", { owner, date }) : t("projects.review.date", { date }),
+    ];
+    function section(heading: string, text?: string) {
+      if (text) lines.push("", `## ${heading}`, text);
+    }
+    function bullets(items: string[]) {
+      return items.map(item => `• ${item}`).join("\n");
+    }
+    function sources(type: string) {
+      return bullets(evidenceRefs.filter(ref => ref.resource.type === type)
+        .map(ref => `${ref.label} [${ref.tag}]`));
+    }
+    section(t("projects.review.goal"), goal.summary);
+    section(t("projects.review.notes"), notes || (!narrative.executiveSummary ? t("projects.review.gaps") : undefined));
+    section(t("projects.review.summary"), narrative.executiveSummary);
+    section(t("projects.review.highlights"), bullets(narrative.keyHighlights));
+    section(t("projects.review.approvals"), sources("approvals.request"));
+    section(t("projects.review.tasks"), sources("todos.item"));
+    section(t("projects.review.files"), sources("drive.file"));
+    section(t("projects.review.issues"), bullets(narrative.risksAndConditions));
+    section(t("projects.review.next"), bullets(narrative.nextSteps));
+    return lines.join("\n");
+  }
+
   function renderMarkdownReport(args: {
     title: string;
     goal: ProjectRecord;
     narrative: SynthesizedNarrative;
-    decisions: DecisionRecord[];
     findings: GoalAdvisorFinding[];
     watches: GoalWatch[];
     evidenceRefs: GoalReportEvidenceRef[];
@@ -423,7 +518,7 @@ export function createGoalReportService(options: GoalReportServiceOptions) {
     createdAtIso: string;
     smartdoc: boolean;
   }): string {
-    const { title, goal, narrative, decisions, findings, watches, evidenceRefs, companions, names, audience, createdAtIso, smartdoc } = args;
+    const { title, goal, narrative, findings, watches, evidenceRefs, companions, names, audience, createdAtIso, smartdoc } = args;
     const safe = (value: string) => (smartdoc ? escapeSmartDocProse(value) : value);
     const lines: string[] = [];
     lines.push(`# ${safe(title)}`);
@@ -443,26 +538,7 @@ export function createGoalReportService(options: GoalReportServiceOptions) {
     }
     lines.push("");
 
-    lines.push("## Linked Decisions & Approvals");
-    if (decisions.length === 0) {
-      lines.push("No decisions recorded yet under this Project.");
-    } else {
-      for (const d of decisions) {
-        lines.push(`### ${safe(d.question)}`);
-        lines.push(safe(`State: ${d.state} | Owner: ${personLabel(names, d.ownerId)}`));
-        if (d.choice) {
-          const chosen = d.options.find((o) => o.id === d.choice?.optionId);
-          lines.push(safe(`Decision: ${chosen?.title ?? d.choice.optionId} (decided by ${personLabel(names, d.choice.decidedBy)} on ${formatDateShort(d.choice.decidedAt)})`));
-          if (d.choice.rationale) lines.push(safe(`Rationale: ${d.choice.rationale}`));
-        }
-        if (d.options.length > 0) {
-          lines.push(safe(`Options evaluated: ${d.options.map((o) => o.title).join(", ")}`));
-        }
-        lines.push("");
-      }
-    }
-
-    lines.push("## Advisor Findings & Post-Decision Monitoring");
+    lines.push("## Advisor Findings & Reminders");
     for (const item of narrative.risksAndConditions) {
       lines.push(smartdoc ? `- ${safe(item)}` : `• ${item}`);
     }
@@ -475,7 +551,7 @@ export function createGoalReportService(options: GoalReportServiceOptions) {
     }
     if (watches.length > 0) {
       lines.push("");
-      lines.push("### Post-Decision Watches");
+      lines.push("### Project Reminders");
       for (const w of watches.slice(0, 10)) {
         lines.push(smartdoc ? `- ${safe(`[${w.status.toUpperCase()} · ${w.kind}] ${w.conditionSummary}`)}` : `[${w.status.toUpperCase()} · ${w.kind}] ${w.conditionSummary}`);
       }
@@ -496,7 +572,7 @@ export function createGoalReportService(options: GoalReportServiceOptions) {
       lines.push("");
     }
 
-    lines.push("## Verified Evidence & Decision Chain");
+    lines.push("## Project Sources");
     lines.push("Every item below links to its authoritative workspace source or historical version snapshot and enforces visitor live permissions on open.");
     if (evidenceRefs.length === 0) {
       lines.push("No bound resources or evidence items were attached at report generation time.");
@@ -521,7 +597,6 @@ export function createGoalReportService(options: GoalReportServiceOptions) {
     title: string;
     goal: ProjectRecord;
     narrative: SynthesizedNarrative;
-    decisions: DecisionRecord[];
     findings: GoalAdvisorFinding[];
     watches: GoalWatch[];
     evidenceRefs: GoalReportEvidenceRef[];
@@ -530,7 +605,7 @@ export function createGoalReportService(options: GoalReportServiceOptions) {
     audience?: string;
     createdAtIso: string;
   }): Array<{ layout: string; title: string; body?: string; notes?: string }> {
-    const { title, goal, narrative, decisions, findings, watches, evidenceRefs, companions, names, audience, createdAtIso } = args;
+    const { title, goal, narrative, findings, watches, evidenceRefs, companions, names, audience, createdAtIso } = args;
     const slides: Array<{ layout: string; title: string; body?: string; notes?: string }> = [];
 
     slides.push({
@@ -551,25 +626,6 @@ export function createGoalReportService(options: GoalReportServiceOptions) {
       notes: `Goal Dashboard: #/projects/p/${encodeURIComponent(goal.id)}`,
     });
 
-    const decisionLines = decisions.length > 0
-      ? decisions.slice(0, 6).map((d) => {
-          if (d.choice) {
-            const opt = d.options.find((o) => o.id === d.choice?.optionId);
-            return `${d.question}: ${opt?.title ?? d.choice.optionId} (${personLabel(names, d.choice.decidedBy)}, ${formatDateShort(d.choice.decidedAt)})`;
-          }
-          return `${d.question} — ${d.state} (${d.options.length} options)`;
-        })
-      : ["No linked decisions finalized yet."];
-    slides.push({
-      layout: "title_and_body",
-      title: "Decisions, Approvals & Rationale",
-      body: decisionLines.join("\n"),
-      notes: decisions
-        .filter((d) => d.choice?.rationale)
-        .map((d) => `${d.question}: ${d.choice!.rationale}`)
-        .join("\n"),
-    });
-
     slides.push({
       layout: "title_and_body",
       title: "Advisor Findings, Watches & Next Steps",
@@ -577,7 +633,7 @@ export function createGoalReportService(options: GoalReportServiceOptions) {
         ...narrative.risksAndConditions.slice(0, 4),
         ...narrative.nextSteps.slice(0, 3),
       ].join("\n"),
-      notes: `Advisor findings: ${findings.length}; Post-decision watches: ${watches.length}.`,
+      notes: `Advisor findings: ${findings.length}; Reminders: ${watches.length}.`,
     });
 
     const evidenceBody = evidenceRefs.length > 0
@@ -587,13 +643,13 @@ export function createGoalReportService(options: GoalReportServiceOptions) {
         })
       : ["No evidence items attached yet."];
     const evidenceNotes = [
-      "Open the 'Attached Decision Chain' drawer in the editor top bar for clickable deep-links:",
+      "Open the 'Attached Project Sources' drawer in the editor top bar for clickable deep-links:",
       ...evidenceRefs.map((ref) => `[${ref.tag}] ${ref.label}: ${ref.href}`),
       ...companions.map((comp) => `Companion ${formatLabelOf(comp.format)} — ${comp.title}: ${comp.href}`),
     ].join("\n");
     slides.push({
       layout: "title_and_body",
-      title: "Verified Evidence & Decision Chain",
+      title: "Project Sources",
       body: evidenceBody.join("\n"),
       notes: evidenceNotes,
     });
@@ -602,10 +658,10 @@ export function createGoalReportService(options: GoalReportServiceOptions) {
   }
 
   function renderBriefingSite(args: {
+    progress?: ReturnType<typeof progressReport>;
     title: string;
     goal: ProjectRecord;
     narrative: SynthesizedNarrative;
-    decisions: DecisionRecord[];
     findings: GoalAdvisorFinding[];
     watches: GoalWatch[];
     evidenceRefs: GoalReportEvidenceRef[];
@@ -614,7 +670,7 @@ export function createGoalReportService(options: GoalReportServiceOptions) {
     audience?: string;
     createdAtIso: string;
   }): { html: string; css: string } {
-    const { title, goal, narrative, decisions, findings, watches, evidenceRefs, companions, names, audience, createdAtIso } = args;
+    const { title, goal, narrative, findings, watches, evidenceRefs, companions, names, audience, createdAtIso } = args;
     const css = `:root { --ow-site-primary: #1a73e8; --ow-site-surface: #ffffff; --ow-site-text: #202124; --ow-site-muted: #5f6368; --ow-site-border: #dadce0; --ow-site-bg: #f8f9fa; }
 * { box-sizing: border-box; }
 body { margin: 0; font-family: "Inter", "Google Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--ow-site-text); background: var(--ow-site-bg); line-height: 1.6; }
@@ -642,20 +698,7 @@ a.link:hover { text-decoration: underline; }
 footer { max-width: 980px; margin: 0 auto 36px; padding: 0 32px; color: var(--ow-site-muted); font-size: 12px; }
 `;
 
-    const decisionCards = decisions.length > 0
-      ? decisions.map((d) => {
-          const chosen = d.choice ? d.options.find((o) => o.id === d.choice?.optionId) : undefined;
-          return `<article class="subcard">
-  <div class="meta" style="justify-content:space-between;margin-bottom:6px">
-    <span class="pill">${escapeHtml(d.state)}</span>
-    <a class="link" href="${escapeHtml(safeSiteHref(`#/projects/${encodeURIComponent(d.id)}`))}" target="_top">Open Decision</a>
-  </div>
-  <h3>${escapeHtml(d.question)}</h3>
-  ${d.choice ? `<p style="margin:6px 0"><strong>Chosen:</strong> ${escapeHtml(chosen?.title ?? d.choice.optionId)} · <strong>Decider:</strong> ${escapeHtml(personLabel(names, d.choice.decidedBy))} (${escapeHtml(formatDateShort(d.choice.decidedAt))})</p>` : ""}
-  ${d.choice?.rationale ? `<p class="muted" style="margin:4px 0">${escapeHtml(d.choice.rationale)}</p>` : ""}
-</article>`;
-        }).join("\n")
-      : `<p class="muted">No linked decisions recorded yet.</p>`;
+    if (args.progress) return args.progress.site(css);
 
     const findingsHtml = findings.length > 0
       ? `<div class="grid">${findings.slice(0, 8).map((f) => {
@@ -731,12 +774,8 @@ footer { max-width: 980px; margin: 0 auto 36px; padding: 0 32px; color: var(--ow
       ${narrative.keyHighlights.map((item) => `<li>${escapeHtml(item)}</li>`).join("\n")}
     </ul>
   </section>
-  <section class="card" data-section="projects">
-    <h2>Linked Decisions &amp; Approvals</h2>
-    <div class="grid">${decisionCards}</div>
-  </section>
   <section class="card" data-section="advisor-and-watches">
-    <h2>Decision Advisor &amp; Post-Decision Monitoring</h2>
+    <h2>Project Advisor &amp; Reminders</h2>
     ${findingsHtml}
     ${watchesHtml}
     <h3 style="margin-top:16px">Next Steps</h3>
@@ -746,7 +785,7 @@ footer { max-width: 980px; margin: 0 auto 36px; padding: 0 32px; color: var(--ow
   </section>
   ${companionsHtml}
   <section class="card" data-section="evidence-chain">
-    <h2>Verified Decision &amp; Evidence Chain</h2>
+    <h2>Project Sources</h2>
     <p class="muted" style="margin-top:0">All citations below resolve under the visitor's live workspace permissions and open historical snapshots in read-only mode where pinned.</p>
     ${evidenceHtml}
   </section>
@@ -772,14 +811,14 @@ footer { max-width: 980px; margin: 0 auto 36px; padding: 0 32px; color: var(--ow
 
     // A report writes a lasting project record. Check before creating a file or calling a model.
     await goalsService.requireGoalAccess(context, input.projectId, "collect");
-    const goal = await goalsService.getGoal(context, input.projectId);
-
-    // Gather caller-authorized decisions, evidence, advisor findings, watches, and companion reports.
-    const decisions: DecisionRecord[] = [];
-    for (const decId of goal.decisionIds) {
-      const dec = await decisionsService.getDecision(context, decId).catch(() => undefined);
-      if (dec) decisions.push(dec);
+    const isReview = input.purpose === "retrospective" || input.reviewNotes !== undefined;
+    if (isReview && (input.format !== "doc" || input.purpose === "progress")) {
+      throw new WorkspaceError("invalid_input", "Retrospectives and review notes require a review document.");
     }
+    const review = isReview || input.purpose === "progress" ? await reviewMessages(context) : undefined;
+    const locale = context.localization ?? productLocalization;
+    const goal = await goalsService.getGoal(context, input.projectId, review ? locale.timeZone : undefined);
+
 
     const [findings, watches, existingReports] = await Promise.all([
       advisorService.listFindings(context, goal.id).catch(() => []),
@@ -790,7 +829,6 @@ footer { max-width: 980px; margin: 0 auto 36px; padding: 0 32px; color: var(--ow
     const userIds: string[] = [
       goal.ownerId,
       ...goal.participants.map((p) => p.userId),
-      ...decisions.flatMap((d) => [d.ownerId, ...(d.choice ? [d.choice.decidedBy] : [])]),
     ];
     const names = await resolveNames(context.workspace, userIds);
 
@@ -812,15 +850,29 @@ footer { max-width: 980px; margin: 0 auto 36px; padding: 0 32px; color: var(--ow
       // A private communication needs an explicit handoff before it can enter a shared report.
       if (binding.communication) continue;
       let label = binding.title ?? `${binding.resource.type}:${binding.resource.id}`;
+      // The review cites records with a direct destination. Never send readers into a live call.
+      if (review) {
+        switch (binding.resource.type) {
+          case "todos.item": {
+            label = binding.title || review("projects.review.task");
+            if (binding.taskSchedule) label = `${review(`projects.review.task.${binding.taskSchedule.state}`)} · ${label}`;
+            break;
+          }
+          case "drive.file":
+            label = binding.title || review("projects.review.file");
+            break;
+          case "approvals.request":
+            break;
+          default:
+            continue;
+        }
+      }
       if (binding.resource.type === "approvals.request") {
         // Live-rights check & status enrichment for OA Approval requests (fail-closed if caller cannot read).
         try {
-          const req = (await registry.execute("approvals.request.get", { id: binding.resource.id }, context)) as
-            | { title?: string; status?: string }
-            | undefined;
-          if (req?.title) {
-            label = req.status ? `${req.title} (OA Approval · ${req.status})` : req.title;
-          }
+          const req = await registry.execute("approvals.request.get", { id: binding.resource.id }, context) as ApprovalRequestDetail;
+          if (!req?.title || req.id !== binding.resource.id || !approvalRequestStatuses.includes(req.status)) continue;
+          label = review ? `${review(`projects.review.${req.status}`)} · ${req.title}` : `${req.title} (OA Approval · ${req.status})`;
         } catch {
           continue;
         }
@@ -840,88 +892,32 @@ footer { max-width: 980px; margin: 0 auto 36px; padding: 0 32px; color: var(--ow
       });
     }
 
-    // 2. Caller-readable materials & evidence items from linked decisions.
-    for (const dec of decisions) {
-      for (const mat of dec.materials) {
-        if (mat.title === "Restricted material" && !mat.pinned) continue;
-        const href = mat.pinned
-          ? passageAnchorHref(
-              mat.pinned.resource,
-              mat.pinned.anchor,
-              mat.pinned.revision ? { revision: mat.pinned.revision } : undefined,
-            )
-          : mat.externalRecord?.href;
-        if (!href) continue;
-        const resource: ResourceRef = mat.pinned?.resource ?? {
-          workspace: context.workspace,
-          type: "projects.decision",
-          id: dec.id,
-        };
-        const hints = {
-          ...parsePinnedRevisionHints(mat.pinned?.revision),
-          ...parseHrefVersionHints(href),
-        };
-        pushRef({
-          decisionId: dec.id,
-          label: mat.title,
-          href,
-          resource,
-          ...(mat.pinned?.revision ? { revision: mat.pinned.revision } : {}),
-          ...(hints.nativeRevision !== undefined ? { nativeRevision: hints.nativeRevision } : {}),
-          ...(hints.docVersion !== undefined ? { docVersion: hints.docVersion } : {}),
-        });
-      }
-
-      if (evidenceService) {
-        const detailed = await evidenceService.listEvidenceDetailed(context, { decisionId: dec.id }).catch(() => undefined);
-        for (const item of detailed?.items ?? []) {
-          if (item.supersededAt || item.assertion === "rejected" || item.metadata?.redacted === true) continue;
-          const anchor = item.anchor;
-          const fallbackHref = `#/projects/${encodeURIComponent(dec.id)}`;
-          const href = (anchor
-            ? passageAnchorHref(anchor.resource, anchor.anchor, anchor.revision ? { revision: anchor.revision } : undefined)
-            : undefined) ?? fallbackHref;
-          const resource: ResourceRef = anchor?.resource ?? {
-            workspace: context.workspace,
-            type: "projects.decision",
-            id: dec.id,
-          };
-          const hints = {
-            ...parsePinnedRevisionHints(anchor?.revision),
-            ...parseHrefVersionHints(href),
-          };
-          pushRef({
-            evidenceId: item.id,
-            decisionId: dec.id,
-            label: (item.summary ?? `${item.kind} evidence`).slice(0, 140),
-            href,
-            resource,
-            ...(anchor?.revision ? { revision: anchor.revision } : {}),
-            ...(hints.nativeRevision !== undefined ? { nativeRevision: hints.nativeRevision } : {}),
-            ...(hints.docVersion !== undefined ? { docVersion: hints.docVersion } : {}),
-          });
-        }
-      }
-    }
-
     // Resolve companion reports (explicitly requested, or auto-link existing Docs/Slides into a Site).
     const requestedCompanionIds = new Set(input.companionReportIds ?? []);
     const companions = requestedCompanionIds.size > 0
       ? existingReports.filter((r) => requestedCompanionIds.has(r.id))
-      : input.format === "site"
+      : !review && input.format === "site"
         ? existingReports.filter((r) => r.format !== "site").slice(0, 6)
         : [];
     const companionIds = companions.map((c) => c.id);
 
-    const reportTitle = input.title?.trim() || `${goal.title} — ${formatLabelOf(input.format)}`;
+    const defaultTitle = (title: string) => review
+      ? review(isReview ? "projects.review.title" : "projects.progress.title", { title })
+      : `${title} — ${formatLabelOf(input.format)}`;
+    // Projects allow 240 characters. Keep the localized report type within the destination's 200-character limit.
+    const room = 200 - defaultTitle("").length;
+    const shortTitle = goal.title.length > room ? goal.title.slice(0, text.before(goal.title, room)).trimEnd() + "…" : goal.title;
+    const reportTitle = input.title?.trim() || defaultTitle(shortTitle);
     const audience = input.audience?.trim() || undefined;
     const prompt = input.prompt?.trim() || undefined;
     const createdAtMs = now();
     const createdAtIso = new Date(createdAtMs).toISOString();
 
-    const deterministic = buildDeterministicNarrative({
+    const notes = input.reviewNotes?.trim() ?? "";
+    const deterministic = review ? {
+      executiveSummary: "", keyHighlights: [], risksAndConditions: [], nextSteps: [],
+    } : buildDeterministicNarrative({
       goal,
-      decisions,
       findings,
       watches,
       evidenceRefs,
@@ -929,15 +925,20 @@ footer { max-width: 980px; margin: 0 auto 36px; padding: 0 32px; color: var(--ow
       audience,
       prompt,
     });
-    const { narrative, usedModel } = await maybeSynthesizeWithModel(context, goal, deterministic, {
-      decisions,
+    const { narrative, usedModel } = input.useModel === false ? { narrative: deterministic, usedModel: false } : await maybeSynthesizeWithModel(context, goal, deterministic, {
       findings,
       watches,
       evidenceRefs,
       names,
       audience,
-      prompt,
+      purpose: isReview ? "retrospective" : input.purpose,
+      prompt: review && notes ? [prompt, notes].filter(Boolean).join("\n") : prompt,
     });
+
+    const date = formatters(locale).dateTime(createdAtMs, { dateStyle: "medium" });
+    const progress = review && !isReview ? progressReport({
+      t: review, locale, title: reportTitle, goal, owner: names.get(goal.ownerId), date, audience, evidenceRefs, companions, narrative,
+    }) : undefined;
 
     // Materialize target artifact strictly via CapabilityRegistry with a derived child idempotencyKey
     // so calls originating from Copilot/MCP runs (which attach an outer idempotencyKey) never collide
@@ -954,10 +955,10 @@ footer { max-width: 980px; margin: 0 auto 36px; padding: 0 32px; color: var(--ow
 
     if (input.format === "site") {
       const { html, css } = renderBriefingSite({
+        progress,
         title: reportTitle,
         goal,
         narrative,
-        decisions,
         findings,
         watches,
         evidenceRefs,
@@ -979,13 +980,12 @@ footer { max-width: 980px; margin: 0 auto 36px; padding: 0 32px; color: var(--ow
       ) as { id: string };
       resourceType = "sites.site";
       resourceId = createdSite.id;
-      href = `#/sites/${encodeURIComponent(createdSite.id)}`;
+      href = `#/file/${encodeURIComponent(createdSite.id)}`;
     } else if (input.format === "slide") {
-      const slides = renderSlideDeck({
+      const slides = progress ? progress.slides() : renderSlideDeck({
         title: reportTitle,
         goal,
         narrative,
-        decisions,
         findings,
         watches,
         evidenceRefs,
@@ -1003,11 +1003,13 @@ footer { max-width: 980px; margin: 0 auto 36px; padding: 0 32px; color: var(--ow
       resourceId = createdSlide.id;
       href = `#/file/${encodeURIComponent(createdSlide.id)}`;
     } else {
-      const text = renderMarkdownReport({
+      const text = progress ? progress.document(input.format === "smartdoc") : review ? renderRetrospective({
+        t: review, title: reportTitle, goal, owner: names.get(goal.ownerId), notes, evidenceRefs, narrative,
+        date,
+      }) : renderMarkdownReport({
         title: reportTitle,
         goal,
         narrative,
-        decisions,
         findings,
         watches,
         evidenceRefs,

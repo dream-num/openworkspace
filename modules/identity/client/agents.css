@@ -1,17 +1,23 @@
-/*
- * My agents (AgentsPage.tsx, AgentActivity.tsx): the account pages' column of cards (connect.css) with two tabs, a
- * state chip, and rows that wrap on a phone. Scoped under .ca-page so Meet Agenda's .ma-* rules never collide here.
- */
-.ca-page .ma-tabs { display: flex; margin: 0 0 1.5rem; padding: 0; border: 0; border-radius: 0; border-bottom: 1px solid var(--ow-color-outline-variant); background: transparent; }
-.ca-page .ma-tab { display: inline-flex; align-items: center; justify-content: center; flex: 0 1 auto; min-height: 3rem; padding: 0 1rem; margin-bottom: -1px; border-bottom: 3px solid transparent; border-radius: 0;
-  color: var(--ow-color-on-surface-variant); text-decoration: none; font: var(--ow-font-weight-medium) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-display); }
-.ca-page .ma-tab:hover { background: var(--ow-color-state-hover); }
-.ca-page .ma-tab[aria-selected="true"] { color: var(--ow-color-primary); border-bottom-color: var(--ow-color-primary); }
+/* My agents shares the account card. Keep .ma-* scoped away from Meet Agenda. */
+.ca-page .ma-tabs { margin-bottom: 16px; }
+.ca-page .ma-tabs .ow-ui-tabs-list { overflow-x: auto; }
+.ca-page .ma-tabs .ow-ui-tab { flex: none; justify-content: center; white-space: nowrap; min-height: var(--ow-control-height-48); }
+.ca-page .ma-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.ca-page .ma-controls .ow-ui-btn { max-width: 100%; white-space: normal; height: auto; min-height: var(--ow-control-height-40); }
+.ca-page .ma-empty { padding-block: 40px; text-align: center; color: var(--ow-color-on-surface-variant); }
+.ca-page .ma-rules { list-style: none; margin: 0; padding: 0; font-size: var(--ow-font-size-14); line-height: var(--ow-font-line-20); }
+.ca-page .ma-rules li { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 4px 16px; align-items: center; border-top: 1px solid var(--ow-color-outline-variant); padding: 12px var(--ac-inset); }
+.ca-page .ma-rules strong { font-weight: var(--ow-font-weight-medium); }
+.ca-page .ma-rules :is(span:nth-child(3),.ma-locked) { color: var(--ow-color-on-surface-variant); font-size: var(--ow-font-size-13); }
+.ca-page .ma-locked { grid-column: 1 / -1; }
+.ca-page :is(.ma-activity-head,.ma-rule-head) > div { flex: 1; min-width: 0; }
+.ca-page :is(.ma-activity-head,.ma-rule-head) { flex-wrap: wrap; }
+.ca-page .ma-rule-head input { flex: 0 0 12rem; align-self: center; }
 
-.ma-local { margin: 0 0 1.5rem; text-align: center; }
+.ma-local { margin: 0 0 16px; }
 .ma-agent > header { flex-wrap: wrap; }
 .ma-monogram { display: grid; flex: none; place-items: center; width: 2rem; height: 2rem; border-radius: var(--ow-radius-circle); background: var(--ow-color-surface-container); }
-.ma-agent > header > div { flex: 1 1 12rem; min-width: 0; }
+.ma-agent > header > div { flex: 1 1 0; min-width: 0; }
 .ma-chip { flex: none; align-self: center; padding: .125rem .625rem; border-radius: var(--ow-radius-12); background: var(--ow-color-surface-container); color: var(--ow-color-on-surface-variant); font-size: var(--ow-font-size-12); font-weight: var(--ow-font-weight-medium); line-height: var(--ow-font-line-16); white-space: nowrap; }
 .ma-chip[data-state="active"], .ma-chip[data-state="done"] { background: var(--ow-color-success-container); color: var(--ow-color-on-success-container); }
 .ma-chip[data-state="waiting"], .ma-chip[data-state="paused"], .ma-chip[data-state="running"] { background: var(--ow-color-warning-container); color: var(--ow-color-on-warning-container); }
@@ -32,7 +38,7 @@
 .ma-note { margin: 0; color: var(--ow-color-on-surface-variant); font-size: var(--ow-font-size-14); line-height: var(--ow-font-line-20); }
 .ca-page a.ma-link, .ma-link { display: inline-flex; gap: .375rem; align-items: center; min-height: 2.5rem; color: var(--ow-color-primary); font: var(--ow-font-weight-medium) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-display); text-decoration: none; }
 .ca-page a.ma-link:hover { text-decoration: underline; }
-.ma-filter { display: grid; gap: .25rem; flex: 0 1 14rem; font-size: var(--ow-font-size-12); line-height: var(--ow-font-line-16); color: var(--ow-color-on-surface-variant); }
+.ma-filter { display: grid; gap: .25rem; flex: 0 0 min(100%, 12rem); min-width: 0; font-size: var(--ow-font-size-12); line-height: var(--ow-font-line-16); color: var(--ow-color-on-surface-variant); }
 .ma-filter select { height: var(--ow-control-height-40); max-width: 100%; border: 1px solid var(--ow-color-outline); border-radius: var(--ow-radius-4); background-color: var(--ow-color-surface); color: var(--ow-color-on-surface); font-size: var(--ow-font-size-14); }
 
 .ma-tasks, .ma-steps { margin: 0; padding: 0; list-style: none; }
@@ -59,10 +65,13 @@
 
 /* On a phone the cards reach the edges' padding, the tabs share the width, and every row stacks. */
 @media (max-width: 600px) {
-  .ca-page .ma-tab { flex: 1 1 0; }
+  .ca-page .ma-tabs .ow-ui-tab { flex: 1 0 auto; padding-inline: 8px; }
+  .ca-page .ma-rules li { grid-template-columns: 1fr auto; }
+  .ca-page .ma-rules span:nth-child(2) { max-width: 9rem; text-align: end; }
+  .ca-page .ma-rules span:nth-child(3) { grid-column: 1 / -1; }
   .ca-page .ma-item, .ma-task summary, .ma-step, .ma-facts { padding-inline: 1rem; }
   .ca-page .ma-item-actions, .ca-page .ma-actions { justify-content: flex-start; width: 100%; }
   .ma-facts, .ma-ids { grid-template-columns: 1fr; gap: 0; }
   .ma-facts dd, .ma-ids dd { margin-bottom: .375rem; }
-  .ma-filter { flex-basis: 100%; }
+  .ca-page .ma-rule-head input, .ma-filter { flex-basis: 100%; }
 }

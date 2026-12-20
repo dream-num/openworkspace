@@ -2,6 +2,7 @@ import { randomUUID, X509Certificate } from "node:crypto";
 import { inflateRawSync } from "node:zlib";
 import { existsSync } from "node:fs";
 import { mkdir, open, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
+import { parseEnv } from "node:util";
 import { isIP } from "node:net";
 import { homedir } from "node:os";
 import { extname, join, resolve } from "node:path";
@@ -11,6 +12,10 @@ import {
 } from "@open-workspace/server-core/tls/enrollment";
 import { initializeLanHttps, readLanAddress, renewLanHttps, selectTlsMode, type TlsModeSelection } from "@open-workspace/server-core/tls/lan";
 import { renderEnrollmentQrSvg } from "@open-workspace/server-core/tls/qr";
+import { nodeFilePath } from "@open-workspace/server-core/cluster/node-file";
+import { readDeploymentFile } from "@open-workspace/server-core/config/loader";
+import { DEPLOYMENT_FILE } from "./installer.ts";
+import { chooseRecorder, installRecorderTools, recorderHome, recorderMode } from "./recorder-tools.ts";
 import { CliError, exitCodes, type Terminal } from "./cli.ts";
 
 /*
@@ -79,9 +84,9 @@ function flag(args: string[], name: string): boolean {
 const wantsHelp = (args: string[]) => args.includes("--help") || args.includes("-h");
 
 const hostHelp: Record<string, string> = {
-  install: `Usage: ows install [--data <dir>] [--port <port>] [--ip <private-ipv4> | --domain <fqdn>] [--extra-ip <ip>] [--hostname <name>] [--platform linux|darwin|win32] [--user <account>] [--env-file <file>] [--https-port <port>] [--media-ports <first-last>] [--backend auto|ufw|firewalld|windows|pf] [--dry-run] [--json]
+  install: `Usage: ows install [--data <dir>] [--port <port>] [--ip <private-ipv4> | --domain <fqdn>] [--extra-ip <ip>] [--hostname <name>] [--platform linux|darwin|win32] [--user <account>] [--env-file <file>] [--https-port <port>] [--media-ports <first-last>] [--backend auto|ufw|firewalld|windows|pf] [--recorder | --no-recorder | --build-recorder] [--dry-run] [--json]
 
-Prepare a single-machine installation: local CA or ACME TLS plan, OS service definition (systemd, launchd, or Windows PowerShell helper), and host firewall rules.`,
+Prepare a single-machine installation: local CA or ACME TLS plan, OS service definition (systemd, launchd, or Windows PowerShell helper), and host firewall rules. The first interactive install asks whether to install meeting recording tools on this server. Press Enter to skip. Use --recorder to install them later or --no-recorder to disable them. OpenH264 Video Codec provided by Cisco Systems, Inc.`,
   license: `Usage: ows license set [--data <dir>] [--file <file>] [--json]
 
 Store a Univer deployment license pair (.zip with license.txt + licenseKey.txt, or .json with license and licenseKey) into <data>/license.json (mode 0600) without printing secrets.
@@ -863,6 +868,10 @@ export async function hostCommand(
   const user = option(args, "--user");
   const envFile = option(args, "--env-file");
   const dryRun = flag(args, "--dry-run");
+  const downloadRecorder = flag(args, "--recorder");
+  const skipRecorder = flag(args, "--no-recorder");
+  const buildRecorder = flag(args, "--build-recorder");
+  if ([downloadRecorder, skipRecorder, buildRecorder].filter(Boolean).length > 1) throw usageError("Choose one of --recorder, --no-recorder or --build-recorder.");
   const tls: TlsModeSelection = (() => {
     try { return selectTlsMode({ domain, ip }); }
     catch (error) { throw new CliError(error instanceof Error ? error.message : String(error), exitCodes.invalid_input); }
@@ -893,7 +902,32 @@ export async function hostCommand(
   let trustCommands: ReturnType<typeof lanTrustCommands> | undefined;
   let servicePath: string | undefined;
 
+  const deployment = join(data, DEPLOYMENT_FILE);
+  const file = envFile && resolve(terminal.cwd ?? ".", envFile);
+  const serviceEnv = file && existsSync(file) ? { ...env, ...parseEnv(await readFile(file, "utf8")) } : env;
+  const settings = readDeploymentFile(serviceEnv.WORKSPACE_CONFIG_FILE || (existsSync(deployment) ? deployment : undefined));
+  const home = recorderHome(data);
+  // A manually enrolled service already has its own toolchain and lifecycle.
+  const enrolled = existsSync(nodeFilePath(home));
+  const recorder = await chooseRecorder({
+    home, env: serviceEnv, mode: skipRecorder ? "off" : recorderMode(serviceEnv, settings),
+    explicit: downloadRecorder || buildRecorder, retry: "ows install --recorder",
+    ask: terminal.interactive && !enrolled && !dryRun && !json ? terminal.ask : undefined,
+  });
+  let recorderStatus = recorder;
   if (!dryRun) {
+    try {
+      await installRecorderTools(home, recorder, terminal.fetch, terminal.err, buildRecorder);
+    } catch (error) {
+      const reason = error instanceof Error ? error.message.split("\n")[0] : String(error);
+      if (recorder !== "local" || downloadRecorder || buildRecorder || serviceEnv.WORKSPACE_LOCAL_RECORDER?.trim().toLowerCase() === "on") {
+        throw new CliError("Could not install the meeting recorder on this server. " + reason, exitCodes.failed, {
+          hint: "Check the recorder download and build tools, or run ows install --no-recorder to skip it.",
+        });
+      }
+      terminal.err("The meeting recorder is unavailable on this server. Run ows install --recorder to retry. " + reason);
+      recorderStatus = "skip";
+    }
     await mkdir(join(data, "service"), { recursive: true, mode: 0o700 });
     servicePath = join(data, "service", service.filename);
     await writeFile(servicePath, service.content, { mode: 0o644 });
@@ -910,6 +944,7 @@ export async function hostCommand(
 
   const plan = {
     dryRun,
+    recorder: recorderStatus,
     platform,
     data,
     port,
@@ -930,6 +965,7 @@ export async function hostCommand(
   } else {
     terminal.out(`Open Workspace installation plan${dryRun ? " (dry run)" : ""}`);
     terminal.out(`  Platform:  ${platform}`);
+    terminal.out(`  Recorder:  ${recorderStatus}`);
     terminal.out(`  Data dir:  ${data}`);
     terminal.out(`  TLS mode:  ${tls.mode} (${plan.origin})`);
     if (fingerprint) terminal.out(`  CA SHA-256: ${fingerprint}`);

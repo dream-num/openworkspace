@@ -375,6 +375,64 @@ async function uploadFixture(context: TestContext, db: Record<string, string>) {
   return { ...workspaceServer, hours, upload };
 }
 
+copilotScenario("WA2: a project falls behind without a meeting and only its participant gets a private follow-up", async (context, db) => {
+  const { ada, ok, tool, until, person, capability } = await workspace(context, db, MODULES + ",projects");
+  const bob = await person("bob", "member");
+  await ok("copilot.agent.get", {}, bob);
+  assert.equal((await ok("copilot.meetingprep.settings", {}, ada)).enabled, false);
+  const timeZone = new Date().getUTCHours() === 23 ? "Asia/Tokyo" : "UTC";
+  await ok("calendar.workinghours.save", { expectedVersion: 0, rules: { timeZone, workingDays: [1, 2, 3, 4, 5, 6, 7],
+    hours: [{ start: "00:00", end: "23:59" }], holidays: [], exceptions: [] } }, ada);
+  const project = await ok<{ id: string; scheduleId: string; workspaceId: string }>("projects.project.create", { title: "Launch" }, ada);
+  const projectId = project.id;
+  const late = await ok<{ id: string }>("todos.item.create", { list: project.scheduleId, title: "Confirm quantities", due: "2020-01-01" }, ada);
+  const shifted = await ok<{ id: string }>("todos.item.create", { list: project.scheduleId, title: "Check pricing" }, ada);
+  const calendar = await ok<{ id: string }>("calendar.calendar.create", { name: "Team", timeZone }, ada);
+  await ok("projects.project.bind", { projectId, resource: { workspace: project.workspaceId, type: "calendar.calendar", id: calendar.id }, bindingRole: "supporting" }, ada);
+  const input = { projectId, taskBindingsOnly: true, scheduleZone: "UTC" };
+  type Project = { version: number; bindings: { resource: { type: string } }[] };
+  const progress = await ok<Project>("projects.project.get", input, ada);
+  assert.deepEqual(progress.bindings.map(item => item.resource.type), ["todos.item", "todos.item"]);
+  const program = await tool<Project>("projects_project_get", input, ada);
+  assert.ok(!program.isError);
+  assert.deepEqual(program.value.bindings, progress.bindings);
+  const plan = { baselines: [{ taskId: shifted.id, start: "2020-01-01", end: "2020-01-02" }], dependencies: [],
+    milestones: [{ id: "gate", title: "Acceptance", date: createTimeService().today("UTC"), taskIds: [], done: false }] };
+  await ok("projects.project.update", { projectId, expectedVersion: progress.version, plan }, ada);
+  type Thread = { notices: { projects?: { id: string; items: { kind: string; title: string }[] }[] }[] };
+  const read = async (who = ada) => (await ok<Thread>("copilot.agent.conversation.get", {}, who)).notices.flatMap(entry => entry.projects ?? []);
+  await Promise.all([ok("copilot.agent.wake", {}, ada), ok("copilot.agent.wake", {}, ada)]);
+  const delivered = await until(read, rows => rows.length > 0, "the project follow-up arrived");
+  assert.deepEqual(delivered.map(row => row.id), [projectId]);
+  assert.deepEqual(delivered[0].items.map(item => item.kind).sort(), ["behind", "overdue", "today"]);
+  assert.deepEqual(await read(bob), []);
+  type Block = { start: string; end: string; timeZone: string; startAt: string; endAt: string };
+  const agenda = async () => (await ok<{ notices: { agenda?: { taskId: string; version: number; block?: Block }[] }[] }>(
+    "copilot.agent.conversation.get", {}, ada)).notices.flatMap(entry => entry.agenda ?? []);
+  const slots = await agenda();
+  assert.deepEqual(slots.map(slot => slot.taskId), [late.id, shifted.id]);
+  const [first, second] = slots;
+  assert.ok(first.block && second.block && first.block.endAt <= second.block.startAt);
+  const accept = (item: string, expectedVersion: number, block: Block) => ({
+    item, expectedVersion, onlyIfFree: true, timeZone: block.timeZone, start: block.start, end: block.end,
+  });
+  const confirmed = await tool<{ due: { date: string }; planned: Block }>("todos_item_schedule", accept(late.id, first.version, first.block), ada);
+  assert.ok(!confirmed.isError);
+  assert.equal(confirmed.value.planned.startAt, first.block.startAt);
+  assert.equal(confirmed.value.due.date, "2020-01-01");
+  assert.equal((await capability("todos.item.schedule", accept(shifted.id, second.version, first.block), ada)).status, 409);
+  await ok("calendar.event.create", { title: "New commitment", time: { kind: "instant", start: second.block.startAt, end: second.block.endAt } }, ada);
+  assert.equal((await capability("todos.item.schedule", accept(shifted.id, second.version, second.block), ada)).status, 409);
+  const [replanned] = await agenda();
+  assert.ok(replanned.block && replanned.block.startAt >= second.block.endAt);
+  await ok("todos.item.schedule", accept(shifted.id, replanned.version, replanned.block), ada);
+  assert.deepEqual(await agenda(), []);
+  await ok("todos.item.complete", { item: late.id }, ada);
+  assert.ok(!(await read())[0].items.some(item => item.title === "Confirm quantities"));
+  await ok("projects.project.archive", { projectId }, ada);
+  assert.deepEqual(await read(), []);
+});
+
 copilotScenario("WAT-03: a confirmed task due tomorrow reaches its owner's private chat once", async (context, db) => {
   const { ok, ada, person, hours, until } = await uploadFixture(context, db);
   const bob = await person("bob", "member");

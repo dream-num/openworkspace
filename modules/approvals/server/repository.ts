@@ -49,6 +49,7 @@ export interface StoredApprovalTemplate {
 }
 
 export interface StoredApprovalTemplateVersion {
+  category?: string;
   id: string;
   workspaceId: string;
   templateId: string;
@@ -79,6 +80,7 @@ export interface StoredApprovalRequest {
   status: ApprovalRequestStatus;
   formValues: Record<string, unknown>;
   attachments: ApprovalAttachment[];
+  relatedRequestIds?: string[];
   copyToUserIds: string[];
   currentStepIndex: number;
   resolvedChain: Record<string, unknown>;
@@ -94,6 +96,7 @@ export interface StoredStepAssigneeMeta {
   roleName?: string;
   onBehalfOfUserId?: string;
   onBehalfOfName?: string;
+  reassignedAt?: number;
   /** Per-approver AP3 phone/link decision request id (supports `"all"`-mode multi-approver steps & dynamic additions). */
   ap3RequestId?: string;
 }
@@ -139,6 +142,9 @@ export interface StoredApprovalChatCard {
 }
 
 export interface StoredApprovalAwayDelegate {
+  leaveRequestId?: string;
+  templateIds?: string[];
+  transferPending?: boolean;
   workspaceId: string;
   userId: string;
   delegateUserId: string;
@@ -172,6 +178,7 @@ export interface ApprovalTemplateFilter {
 }
 
 export interface ApprovalRequestFilter {
+  after?: { createdAt: number; id: string };
   status?: ApprovalRequestStatus;
   templateId?: string;
   requesterId?: string;
@@ -182,12 +189,26 @@ export interface ApprovalRequestFilter {
   limit?: number;
 }
 
+export interface ApprovalSettings {
+  workspaceId: string;
+  /** Empty for the organization catalog. A person id scopes private reports. */
+  ownerId: string;
+  revision: number;
+  categories?: import("@open-workspace/core/approvals").ApprovalCategory[];
+  reports?: import("@open-workspace/core/approvals").ApprovalReportPreset[];
+  dueAt?: number;
+}
+
 export interface ApprovalsRepository {
+  categoryUsage(workspaceId: string): Promise<{ id: string; category: string; published: string | null }[]>;
+  settings(workspaceId: string, ownerId: string): Promise<ApprovalSettings | undefined>;
+  saveSettings(settings: ApprovalSettings): Promise<boolean>;
+  dueReports(at: number): Promise<ApprovalSettings[]>;
   atomically<T>(work: (store: ApprovalsRepository) => Promise<T>): Promise<T>;
 
   // Templates & immutable versions
   listTemplates(workspaceId: string, filter?: ApprovalTemplateFilter): Promise<StoredApprovalTemplate[]>;
-  getTemplate(workspaceId: string, id: string): Promise<StoredApprovalTemplate | undefined>;
+  getTemplate(workspaceId: string, id: string, lock?: boolean): Promise<StoredApprovalTemplate | undefined>;
   getTemplateBySlug(workspaceId: string, slug: string): Promise<StoredApprovalTemplate | undefined>;
   putTemplate(template: StoredApprovalTemplate): Promise<void>;
   deleteTemplate(workspaceId: string, id: string): Promise<boolean>;
@@ -199,16 +220,16 @@ export interface ApprovalsRepository {
   // Requests & steps
   listRequests(workspaceId: string, filter?: ApprovalRequestFilter): Promise<StoredApprovalRequest[]>;
   listRequestsSyncedToBase(workspaceId: string, baseFileId: string): Promise<StoredApprovalRequest[]>;
-  getRequest(workspaceId: string, id: string): Promise<StoredApprovalRequest | undefined>;
+  getRequest(workspaceId: string, id: string, lock?: "update"): Promise<StoredApprovalRequest | undefined>;
   putRequest(request: StoredApprovalRequest): Promise<void>;
   deleteRequest(workspaceId: string, id: string): Promise<boolean>;
 
   listSteps(workspaceId: string, requestId: string): Promise<StoredApprovalStep[]>;
   listStepsByRequests(workspaceId: string, requestIds: string[]): Promise<StoredApprovalStep[]>;
-  getStep(workspaceId: string, id: string): Promise<StoredApprovalStep | undefined>;
+  getStep(workspaceId: string, id: string, lock?: "update"): Promise<StoredApprovalStep | undefined>;
   getStepByAp3Request(workspaceId: string, ap3RequestId: string): Promise<StoredApprovalStep | undefined>;
   listActiveStepsDue(workspaceId: string, beforeMs: number, limit?: number): Promise<StoredApprovalStep[]>;
-  listWorkspacesWithActiveSteps(): Promise<string[]>;
+  listSweepWorkspaces(): Promise<string[]>;
   putStep(step: StoredApprovalStep): Promise<void>;
   deleteStepsForRequest(workspaceId: string, requestId: string): Promise<void>;
 

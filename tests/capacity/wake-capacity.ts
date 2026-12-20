@@ -338,13 +338,12 @@ async function runScenario(engine: DatabaseKind, people: number, options: CliOpt
           }
           if (options.modelMs > 0) await sleep(options.modelMs);
           if (input.output) {
-            // Deterministic evenly distributed triage decision (~triageActRate act:true, remainder act:false).
+            // Deterministic evenly distributed triage decision (act or ignore for the whole burst).
             const shouldAct = ((triageCounter++ * 37) % 100) < Math.round(options.triageActRate * 100);
+            const { decisions } = input.output.properties as { decisions: { minItems: number } };
             return {
               text: "",
-              output: shouldAct
-                ? { act: true, task: "Prepare a concise follow-up note for the person." }
-                : { act: false, task: "" },
+              output: { decisions: Array(decisions.minItems).fill(shouldAct ? "act" : "ignore") },
               toolCalls: [],
               finish: "stop" as const,
               usage: {},

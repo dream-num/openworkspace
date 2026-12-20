@@ -47,7 +47,8 @@ export function defineDueReminders(options: {
       const at = options.now();
       if (tomorrow(context, at) !== input.due.date || !await options.active(context)) return;
       const midnight = epochMilliseconds(time.dayBounds(input.due.date, zoneOf(context)).start);
-      const next = nextWorking(await effectiveWorkingHours(registry, context, at, true), at, time, midnight);
+      const hours = await effectiveWorkingHours(registry, context, at, true);
+      const next = nextWorking(hours, hours.busyUntil ?? at, time, midnight);
       if (next === undefined) return;
       if (next > at) throw new RetryLater("The reminder waits for the employee's working hours.", next - at);
       if (await currentDueTodo(registry, await options.acting(context), time, input.due)) {

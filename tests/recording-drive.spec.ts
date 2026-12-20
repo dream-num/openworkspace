@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { api, call, closeAccounts, PAGE, prepareAccounts, visit } from "./support/accounts";
 import { made, shareTestTab, watchCapture } from "./support/meet-capture";
 import type { RecordingView } from "../platform/core/src/call-artifacts.ts";
-import { row, side } from "./support/workspace";
+import { openDriveDocument, row, side } from "./support/workspace";
 
 /*
  * A finished recording in Drive, as a person sees it (R5; the owner's answer of 2026-11-25: follow Google Meet,
@@ -95,9 +95,9 @@ test("the organizer and an invitee play a filed recording, and an uninvited coll
     await row(host, "Meet Recordings").dblclick();
     const recording = host.getByRole("row", { name: new RegExp(`^${title} \\(`) });
     await expect(recording).toBeVisible();
-    await recording.dblclick();
-    await expect(host.getByRole("heading", { name: new RegExp(`^${title} \\(`) })).toBeVisible();
-    await expect(host.getByLabel("Play the recording")).toBeVisible();
+    const viewer = await openDriveDocument(recording);
+    await expect(viewer.getByRole("heading", { name: new RegExp(`^${title} \\(`) })).toBeVisible();
+    await expect(viewer.getByLabel("Play the recording")).toBeVisible();
 
     // Ada was invited and is of the organization: it is shared with her, and she plays it too.
     await visit(ada, "#/shared");
@@ -105,25 +105,35 @@ test("the organizer and an invitee play a filed recording, and an uninvited coll
     await ada.getByRole("radio", { name: "List layout" }).click();
     const shared = ada.getByRole("row", { name: new RegExp(`^${title} \\(`) });
     await expect(shared).toBeVisible();
-    await shared.dblclick();
-    await expect(ada.getByLabel("Play the recording")).toBeVisible();
-    await expect(ada.getByRole("link", { name: "Download" })).toBeVisible();
+    const reader = await openDriveDocument(shared);
+    await expect(reader.getByLabel("Play the recording")).toBeVisible();
+    await expect(reader.getByRole("link", { name: "Download" })).toBeVisible();
 
-    const tracks = ada.getByRole("combobox", { name: "Recording track" });
-    await expect(tracks.getByRole("option")).toHaveCount(4);
+    const tracks = reader.getByRole("combobox", { name: "Recording track" });
+    const webm = process.env.WORKSPACE_RECORDING_OUTPUT_FORMAT === "webm";
+    const mixed = tracks.getByRole("option", { name: webm ? "Meeting video with audio (WebM)" : "Meeting video with audio (MP4)" });
+    if (process.env.WORKSPACE_TEST_EXPECT_COMPOSITION === "ready") await expect(mixed).toHaveCount(1);
+    if (await mixed.count()) {
+      await expect(tracks).toHaveValue(webm ? "meeting.webm" : "meeting.mp4");
+      const video = reader.locator("video.mr-player");
+      await video.evaluate((element: HTMLVideoElement) => element.play());
+      await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.videoWidth)).toBe(1280);
+      await expect(reader.getByRole("link", { name: "Download" })).toHaveAttribute("href", webm ? /meeting\.webm\?download=1$/ : /meeting\.mp4\?download=1$/);
+    }
+    await expect(tracks.getByRole("option")).toHaveCount(4 + await mixed.count());
     await tracks.selectOption({ label: "Ada Lovelace · Microphone" });
-    await expect(ada.locator("audio.mr-player")).toBeVisible();
-    const audio = await ada.locator("audio.mr-player").getAttribute("src");
+    await expect(reader.locator("audio.mr-player")).toBeVisible();
+    const audio = await reader.locator("audio.mr-player").getAttribute("src");
     await tracks.selectOption({ label: "Ada Lovelace · Camera" });
-    const video = ada.locator("video.mr-player");
+    const video = reader.locator("video.mr-player");
     await video.evaluate((element: HTMLVideoElement) => element.play());
     await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.videoWidth)).toBeGreaterThan(0);
     const selected = await video.getAttribute("src");
     expect(selected).not.toBe(audio);
-    await ada.locator(".mr-file-body").screenshot({ path: test.info().outputPath("recording-tracks.png") });
-    const download = ada.getByRole("link", { name: "Download" });
+    await reader.locator(".mr-file-body").screenshot({ path: test.info().outputPath("recording-tracks.png") });
+    const download = reader.getByRole("link", { name: "Download" });
     await expect(download).toHaveAttribute("href", selected + "?download=1");
-    const [exported] = await Promise.all([ada.waitForEvent("download"), download.click()]);
+    const [exported] = await Promise.all([reader.waitForEvent("download"), download.click()]);
     const source = (await call<RecordingView>(ada, "recording.recording.get", { recording: file })).objects.find(item => item.name === exported.suggestedFilename());
     expect(source?.mediaType.startsWith("video/")).toBe(true);
     const digest = createHash("sha256");
@@ -133,7 +143,7 @@ test("the organizer and an invitee play a filed recording, and an uninvited coll
 
     // The same Drive link the organizer shares opens the ordinary access request for an uninvited colleague.
     const link = `#/file/${encodeURIComponent(file)}`;
-    const mediaUrl = await ada.getByLabel("Play the recording").getAttribute("src");
+    const mediaUrl = await reader.getByLabel("Play the recording").getAttribute("src");
     expect(mediaUrl).toBeTruthy();
     const range = () => grace.request.get(new URL(mediaUrl!, PAGE).href, { headers: { Range: "bytes=0-3" } });
     await visit(grace, link);

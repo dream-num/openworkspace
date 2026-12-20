@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import type { DecisionException, DecisionPolicyPin, DecisionScope } from "@open-workspace/core/project-records";
+import type { DecisionPolicyPin } from "@open-workspace/core/project-records";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import { isUnrestrictedOrgAdmin, type AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
@@ -10,37 +10,25 @@ import type { Events } from "@open-workspace/server-core/events";
 import type { BitemporalKnowledgePort, IndexedSource } from "@open-workspace/server-core/knowledge";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { Notifications } from "@open-workspace/server-core/notifications";
-import {
-  POLICY_RESOURCE,
-  POLICY_UPDATED_ATTENTION_KIND,
-  type ProjectPoliciesRepository,
-  type PolicyStatus,
-  type StoredDecisionPolicyPin,
-  type StoredWorkspacePolicy,
-} from "./policy-repository.ts";
-import type { ProjectRecordsRepository, StoredDecision } from "./repository.ts";
-import { ADMIN_PROJECT_GOVERNANCE_PRIVILEGE } from "./types-service.ts";
+import { POLICY_RESOURCE, POLICY_UPDATED_ATTENTION_KIND, type ProjectPoliciesRepository, type PolicyStatus, type StoredWorkspacePolicy } from "./policy-repository.ts";
+import { adminPrivilegeIds } from "@open-workspace/core/admin-privileges";
 
 /*
  * BP84-Lite — Policies in Force Service (DEC-BP-080 to 083, DEC-BP-AT-26 to 29).
  *
- * Implements the 4-piece lean Policies suite:
+ * Implements the Policies suite:
  *   1. Approved locked policy versions linked to Drive files ("Policy" label) with strict
  *      `effectiveFrom` / `effectiveUntil` windows and post-lock immutability.
  *   2. "My policies" scoped to caller's organization + department memberships, highlighting
  *      versions updated since last opened and emitting light P2 update notices.
  *   3. Date-aware policy resolution & deterministic secretary Q&A (`answerForDate`) backed by
  *      BP68 bitemporal knowledge facts (works 100% with zero models configured, P.3).
- *   4. Decision policy pinning & one-off exception tagging (`this_case_only` = "one-off: this case only")
- *      plus `PROJECT_RECORDS_PORT.listPoliciesInForce` wiring for BP75 Decision Briefs.
  */
 
 export const POLICY_DRAFT_PRIVILEGE = "projects.policies.draft";
 
 export const POLICY_EVENTS = {
   policyApproved: "projects.policy.approved",
-  policyPinned: "projects.policy.pinned",
-  policyExceptionRecorded: "projects.policy.excepted",
 } as const;
 
 export const POLICY_LABEL_NAME = "Policy";
@@ -81,7 +69,6 @@ export interface PolicyView {
   supersedesPolicyId?: string;
   ownerUserId: string;
   departmentIds: string[];
-  decisionTypeIds: string[];
   approvedBy?: string;
   approvedAt?: string;
   approvalRequestId?: string;
@@ -90,24 +77,6 @@ export interface PolicyView {
   lastSeenVersion?: number;
   createdAt: string;
   updatedAt: string;
-}
-
-export interface DecisionPolicyPinView {
-  id: string;
-  workspaceId: string;
-  decisionId: string;
-  policyId: string;
-  policyVersionNumber: number;
-  policyTitle: string;
-  policyEffectiveFrom: string;
-  pinnedFileVersion?: string;
-  isException: boolean;
-  exceptionReason?: string;
-  exceptionScope?: DecisionScope;
-  exceptionScopeLabel?: string;
-  approvedByUserId?: string;
-  pinnedBy: string;
-  pinnedAt: string;
 }
 
 export interface PolicyAnswerCitation {
@@ -144,7 +113,6 @@ export interface CreatePolicyDraftInput {
   effectiveFrom?: string | number;
   supersedesPolicyId?: string;
   departmentIds?: string[];
-  decisionTypeIds?: string[];
   approvalRequestId?: string;
 }
 
@@ -159,7 +127,6 @@ export interface UpdatePolicyDraftInput {
   policyLimits?: Record<string, unknown>;
   effectiveFrom?: string | number | null;
   departmentIds?: string[];
-  decisionTypeIds?: string[];
 }
 
 export interface ApproveAndLockPolicyInput {
@@ -174,34 +141,12 @@ export interface PoliciesInForceInput {
   asOf?: string | number;
   slug?: string;
   departmentId?: string;
-  decisionTypeId?: string;
   query?: string;
 }
 
 export interface MyPoliciesInput {
   asOf?: string | number;
   query?: string;
-}
-
-export interface PinPolicyToDecisionInput {
-  decisionId: string;
-  policyId?: string;
-  policySlug?: string;
-  asOf?: string | number;
-  isException?: boolean;
-  exceptionReason?: string;
-  exceptionScope?: DecisionScope;
-  approvedByUserId?: string;
-}
-
-export interface RecordPolicyExceptionInput {
-  decisionId: string;
-  policyId?: string;
-  policySlug?: string;
-  asOf?: string | number;
-  reason: string;
-  scope?: DecisionScope;
-  approvedByUserId?: string;
 }
 
 export interface AnswerPolicyForDateInput {
@@ -213,7 +158,6 @@ export interface AnswerPolicyForDateInput {
 
 export interface PolicyServiceOptions {
   policiesRepository: ProjectPoliciesRepository;
-  projectRecordsRepository: ProjectRecordsRepository;
   events: Events;
   memberships?: Memberships;
   notifications?: Notifications;
@@ -221,9 +165,6 @@ export interface PolicyServiceOptions {
   fileLabels?: () => FileLabelsPort | undefined;
   bitemporalKnowledge?: () => BitemporalKnowledgePort | undefined;
   adminPrivileges?: () => AdminPrivilegeService | undefined;
-  assertNotUnderLegalHold?: (context: ExecutionContext, decision: StoredDecision, action: string) => Promise<void>;
-  requireReadableDecision: (context: ExecutionContext, decisionId: string) => Promise<StoredDecision>;
-  requireEditableDecision: (context: ExecutionContext, decisionId: string) => Promise<StoredDecision>;
   now?: () => number;
 }
 
@@ -336,13 +277,6 @@ function formatIsoDateOnly(ms: number): string {
   return new Date(ms).toISOString().slice(0, 10);
 }
 
-function scopeLabelOf(scope: DecisionScope | null | undefined): string | undefined {
-  if (!scope) return undefined;
-  if (scope === "this_case_only") return "one-off: this case only";
-  if (scope === "until_date") return "exception until date";
-  return "standing";
-}
-
 function isPolicyInForceAt(policy: StoredWorkspacePolicy, asOfMs: number): boolean {
   if (policy.status !== "approved_locked" && policy.status !== "superseded") return false;
   if (policy.effectiveFrom === null) return false;
@@ -389,7 +323,6 @@ function projectPolicy(
     ...(stored.supersedesPolicyId ? { supersedesPolicyId: stored.supersedesPolicyId } : {}),
     ownerUserId: stored.ownerUserId,
     departmentIds: stored.departmentIds,
-    decisionTypeIds: stored.decisionTypeIds,
     ...(stored.approvedBy ? { approvedBy: stored.approvedBy } : {}),
     ...(stored.approvedAt !== null ? { approvedAt: new Date(stored.approvedAt).toISOString() } : {}),
     ...(stored.approvalRequestId ? { approvalRequestId: stored.approvalRequestId } : {}),
@@ -398,26 +331,6 @@ function projectPolicy(
     ...(extras?.lastSeenVersion !== undefined ? { lastSeenVersion: extras.lastSeenVersion } : {}),
     createdAt: new Date(stored.createdAt).toISOString(),
     updatedAt: new Date(stored.updatedAt).toISOString(),
-  };
-}
-
-function projectPin(stored: StoredDecisionPolicyPin): DecisionPolicyPinView {
-  return {
-    id: stored.id,
-    workspaceId: stored.workspaceId,
-    decisionId: stored.decisionId,
-    policyId: stored.policyId,
-    policyVersionNumber: stored.policyVersionNumber,
-    policyTitle: stored.policyTitle,
-    policyEffectiveFrom: new Date(stored.policyEffectiveFrom).toISOString(),
-    ...(stored.pinnedFileVersion ? { pinnedFileVersion: stored.pinnedFileVersion } : {}),
-    isException: stored.isException,
-    ...(stored.exceptionReason ? { exceptionReason: stored.exceptionReason } : {}),
-    ...(stored.exceptionScope ? { exceptionScope: stored.exceptionScope } : {}),
-    ...(stored.exceptionScope ? { exceptionScopeLabel: scopeLabelOf(stored.exceptionScope) } : {}),
-    ...(stored.approvedByUserId ? { approvedByUserId: stored.approvedByUserId } : {}),
-    pinnedBy: stored.pinnedBy,
-    pinnedAt: new Date(stored.pinnedAt).toISOString(),
   };
 }
 
@@ -436,12 +349,9 @@ function toCorePolicyPin(policy: StoredWorkspacePolicy, pinnedAtMs: number): Dec
 export function createPoliciesService(options: PolicyServiceOptions) {
   const {
     policiesRepository,
-    projectRecordsRepository,
     events,
     memberships,
     notifications,
-    requireReadableDecision,
-    requireEditableDecision,
   } = options;
   const now = options.now ?? Date.now;
 
@@ -466,7 +376,7 @@ export function createPoliciesService(options: PolicyServiceOptions) {
     if (!privs) return false;
     try {
       if (await privs.isUnrestrictedAdmin(context)) return true;
-      const scope = await privs.scopeForPrivileges(context, [ADMIN_PROJECT_GOVERNANCE_PRIVILEGE]);
+      const scope = await privs.scopeForPrivileges(context, [adminPrivilegeIds.adminProjectsManage]);
       return scope?.mode === "organization";
     } catch {
       return false;
@@ -697,7 +607,7 @@ export function createPoliciesService(options: PolicyServiceOptions) {
         supersedesPolicyId,
         ownerUserId: context.actor.id,
         departmentIds,
-        decisionTypeIds: cleanIdList(input.decisionTypeIds),
+        decisionTypeIds: [],
         approvedBy: null,
         approvedAt: null,
         approvalRequestId: input.approvalRequestId?.trim() || null,
@@ -785,7 +695,6 @@ export function createPoliciesService(options: PolicyServiceOptions) {
       policyLimits: input.policyLimits !== undefined ? { ...input.policyLimits } : existing.policyLimits,
       effectiveFrom,
       departmentIds: input.departmentIds !== undefined ? cleanIdList(input.departmentIds) : existing.departmentIds,
-      decisionTypeIds: input.decisionTypeIds !== undefined ? cleanIdList(input.decisionTypeIds) : existing.decisionTypeIds,
       updatedAt: now(),
     };
     await policiesRepository.putPolicy(updated);
@@ -1066,10 +975,6 @@ export function createPoliciesService(options: PolicyServiceOptions) {
         const targetDept = input.departmentId.trim();
         if (policy.departmentIds.length > 0 && !policy.departmentIds.includes(targetDept)) continue;
       }
-      if (input.decisionTypeId?.trim()) {
-        const targetType = input.decisionTypeId.trim();
-        if (policy.decisionTypeIds.length > 0 && !policy.decisionTypeIds.includes(targetType)) continue;
-      }
       if (q) {
         const hay = `${policy.title} ${policy.slug} ${policy.category} ${policy.summary} ${policy.rulesText} ${JSON.stringify(policy.policyLimits)}`.toLowerCase();
         const matches = hay.includes(q) || (terms.length > 0 && terms.every((t) => hay.includes(t)));
@@ -1161,177 +1066,6 @@ export function createPoliciesService(options: PolicyServiceOptions) {
       updatedSinceLastOpened,
       ...(seen ? { lastSeenVersion: seen.lastSeenVersion } : {}),
     });
-  }
-
-  async function pinToDecision(context: ExecutionContext, input: PinPolicyToDecisionInput): Promise<DecisionPolicyPinView> {
-    assertMember(context);
-    const decision = await requireEditableDecision(context, input.decisionId);
-    if (decision.state === "withdrawn") {
-      throw new WorkspaceError("conflict", "Cannot pin policies or record exceptions on a withdrawn decision.");
-    }
-    const isException = Boolean(input.isException);
-    if (options.assertNotUnderLegalHold) {
-      await options.assertNotUnderLegalHold(
-        context,
-        decision,
-        isException ? "record a policy exception" : "pin a policy",
-      );
-    }
-
-    const at = now();
-    const asOfMs = input.asOf !== undefined ? parsePolicyDate(input.asOf, "query", "asOf") : at;
-
-    let policy: StoredWorkspacePolicy | undefined;
-    if (input.policyId?.trim()) {
-      policy = await policiesRepository.getPolicy(context.workspace, input.policyId.trim());
-      if (!policy || !(await canReadPolicy(context, policy))) {
-        throw new WorkspaceError("not_found", "Policy not found.");
-      }
-      if (!isPolicyInForceAt(policy, asOfMs)) {
-        throw new WorkspaceError(
-          "conflict",
-          "Only an approved locked policy version currently in force as of the target date can be pinned onto a decision.",
-        );
-      }
-    } else if (input.policySlug?.trim()) {
-      const { policies } = await resolveInForceStored(context, { slug: input.policySlug.trim(), asOf: asOfMs });
-      policy = policies[0];
-      if (!policy) {
-        throw new WorkspaceError("not_found", "No readable in-force policy version found for that slug and date.");
-      }
-    } else {
-      throw new WorkspaceError("invalid_input", "Provide either policyId or policySlug.");
-    }
-
-    const exceptionReason = input.exceptionReason?.trim() || null;
-    const exceptionScope: DecisionScope | null = isException ? (input.exceptionScope ?? "this_case_only") : null;
-    if (isException && !exceptionReason) {
-      throw new WorkspaceError("invalid_input", "exceptionReason is required when recording a policy exception.");
-    }
-
-    const requestedApprover = input.approvedByUserId?.trim();
-    if (requestedApprover && requestedApprover !== context.actor.id) {
-      const isAdmin = await hasPolicyAdminAccess(context);
-      if (!isAdmin) {
-        throw new WorkspaceError(
-          "forbidden",
-          "Only a policy administrator may record an exception approval on behalf of another user.",
-        );
-      }
-    }
-
-    const pin: StoredDecisionPolicyPin = {
-      id: randomUUID(),
-      workspaceId: context.workspace,
-      decisionId: decision.id,
-      policyId: policy.id,
-      policyVersionNumber: policy.versionNumber,
-      policyTitle: policy.title,
-      policyEffectiveFrom: policy.effectiveFrom!,
-      pinnedFileVersion: policy.pinnedFileVersion,
-      isException,
-      exceptionReason,
-      exceptionScope,
-      approvedByUserId: requestedApprover || (isException ? context.actor.id : null),
-      pinnedBy: context.actor.id,
-      pinnedAt: at,
-    };
-
-    await policiesRepository.putDecisionPin(pin);
-
-    // Sync onto the decision record's `policiesApplied` and `exceptions` arrays so `projects.decision.get` and briefs show it.
-    const corePin = toCorePolicyPin(policy, at);
-    const nextPoliciesApplied = [
-      ...decision.policiesApplied.filter((p) => p.policyId !== policy.id),
-      corePin,
-    ];
-    const nextExceptions: DecisionException[] = [...decision.exceptions];
-    if (isException && exceptionReason && exceptionScope) {
-      nextExceptions.push({
-        id: pin.id,
-        policyId: policy.id,
-        policyVersion: `v${policy.versionNumber}`,
-        scope: exceptionScope,
-        reason: exceptionReason,
-        grantedBy: pin.approvedByUserId ?? context.actor.id,
-        grantedAt: new Date(at).toISOString(),
-      });
-    }
-    const updatedDecision: StoredDecision = {
-      ...decision,
-      policiesApplied: nextPoliciesApplied,
-      exceptions: nextExceptions,
-      version: decision.version + 1,
-      updatedAt: at,
-    };
-    await projectRecordsRepository.putDecision(updatedDecision);
-
-    await events.publish(
-      context,
-      POLICY_EVENTS.policyPinned,
-      {
-        pinId: pin.id,
-        decisionId: decision.id,
-        policyId: policy.id,
-        policySlug: policy.slug,
-        policyVersionNumber: policy.versionNumber,
-        policyEffectiveFrom: new Date(policy.effectiveFrom!).toISOString(),
-        isException: pin.isException,
-        ...(pin.exceptionScope ? { exceptionScope: pin.exceptionScope } : {}),
-        pinnedBy: context.actor.id,
-      },
-      { subject: decision.id },
-    );
-
-    if (pin.isException) {
-      await events.publish(
-        context,
-        POLICY_EVENTS.policyExceptionRecorded,
-        {
-          pinId: pin.id,
-          decisionId: decision.id,
-          policyId: policy.id,
-          policySlug: policy.slug,
-          policyVersionNumber: policy.versionNumber,
-          exceptionScope: pin.exceptionScope!,
-          exceptionScopeLabel: scopeLabelOf(pin.exceptionScope!)!,
-          exceptionReason: pin.exceptionReason!,
-          approvedByUserId: pin.approvedByUserId ?? context.actor.id,
-        },
-        { subject: decision.id },
-      );
-    }
-
-    return projectPin(pin);
-  }
-
-  async function recordException(context: ExecutionContext, input: RecordPolicyExceptionInput): Promise<DecisionPolicyPinView> {
-    return pinToDecision(context, {
-      decisionId: input.decisionId,
-      policyId: input.policyId,
-      policySlug: input.policySlug,
-      asOf: input.asOf,
-      isException: true,
-      exceptionReason: input.reason,
-      exceptionScope: input.scope ?? "this_case_only",
-      approvedByUserId: input.approvedByUserId,
-    });
-  }
-
-  async function listPins(context: ExecutionContext, decisionId: string): Promise<DecisionPolicyPinView[]> {
-    assertMember(context);
-    const decision = await requireReadableDecision(context, decisionId);
-    const pins = await policiesRepository.listDecisionPins(context.workspace, decision.id);
-    // Filter out any pin whose policy is department-restricted from this reader.
-    const isAdmin = await hasPolicyAdminAccess(context);
-    const userDepts = await userDepartmentSet(context.workspace, context.actor.id);
-    const visible: DecisionPolicyPinView[] = [];
-    for (const pin of pins) {
-      const policy = await policiesRepository.getPolicy(context.workspace, pin.policyId);
-      if (policy && !(await canReadPolicy(context, policy, userDepts, isAdmin))) continue;
-      visible.push(projectPin(pin));
-    }
-    return visible;
   }
 
   async function answerForDate(context: ExecutionContext, input: AnswerPolicyForDateInput): Promise<PolicyAnswerResult> {
@@ -1481,12 +1215,11 @@ export function createPoliciesService(options: PolicyServiceOptions) {
 
   async function listPoliciesInForceForPort(
     context: ExecutionContext,
-    filter?: { decisionTypeId?: string; departmentId?: string; asOf?: string },
+    filter?: { departmentId?: string; asOf?: string },
   ): Promise<DecisionPolicyPin[]> {
     const { policies } = await resolveInForceStored(context, {
       asOf: filter?.asOf,
       departmentId: filter?.departmentId,
-      decisionTypeId: filter?.decisionTypeId,
     });
     const at = now();
     return policies.map((p) => toCorePolicyPin(p, at));
@@ -1574,9 +1307,6 @@ export function createPoliciesService(options: PolicyServiceOptions) {
     mine,
     markOpened,
     getPolicy,
-    pinToDecision,
-    recordException,
-    listPins,
     answerForDate,
     listPoliciesInForceForPort,
     canReadPolicyById,

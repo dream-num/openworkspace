@@ -1,13 +1,6 @@
-import { callCapability } from "@open-workspace/client-core/capabilities";
-import { knowledgeCapabilities, type KnowledgePassage, type PassageAnchor } from "@open-workspace/core/knowledge";
+import type { PassageAnchor } from "@open-workspace/core/knowledge";
 
-/*
- * Project record navigation for canonical `decision` anchors (BP89; Z.17 E.8, E.9).
- * Builds and parses deep links opening Projects directly on a cited decision, exact option version,
- * or evidence item (`#/projects/<id>?option=<opt>&version=<ver>&evidence=<ev>&anchor=1` and
- * `#/projects?decision=<id>&option=<opt>&version=<ver>&evidence=<ev>`).
- */
-
+// The compatibility tests round-trip old bookmarks. Projects never fetches their targets.
 export type DecisionAnchor = Extract<PassageAnchor, { kind: "decision" }>;
 
 export interface DecisionAnchorTarget {
@@ -29,10 +22,6 @@ function safeDecode(raw: string): string | undefined {
   }
 }
 
-/**
- * Builds an internal hash href opening Projects on the cited decision, optional option version,
- * and optional evidence item with GM3 anchor highlighting enabled (Z.17 E.8, E.9).
- */
 export function decisionAnchorHref(
   anchor: DecisionAnchor,
   options?: { revision?: string; evidenceId?: string; passageId?: string },
@@ -49,24 +38,6 @@ export function decisionAnchorHref(
   return `#/projects/${encodeURIComponent(anchor.decisionId)}?${params.toString()}`;
 }
 
-/** Navigates directly to a `decision` anchor in Projects and returns its internal hash href. */
-export function openDecisionAnchor(
-  anchor: DecisionAnchor,
-  options?: { revision?: string; evidenceId?: string; passageId?: string },
-): string {
-  const href = decisionAnchorHref(anchor, options);
-  if (typeof location !== "undefined") {
-    location.hash = href;
-  }
-  return href;
-}
-
-/**
- * Parses Projects route paths and query parameters for `decision` anchor navigation.
- * Supports BOTH:
- *   - `#/projects/<id>?option=<optId>&version=<ver>&evidence=<evId>&revision=<rev>&anchor=1`
- *   - `#/projects?decision=<id>&option=<optId>&version=<ver>&evidence=<evId>&revision=<rev>`
- */
 export function parseDecisionAnchorRoute(route: string): DecisionAnchorTarget | undefined {
   const normalized = route.replace(/^#/, "");
   const [rawPath, rawQuery = ""] = normalized.split("?", 2);
@@ -115,32 +86,4 @@ export function parseDecisionAnchorRoute(route: string): DecisionAnchorTarget | 
     ...(passageId ? { passageId } : {}),
     anchor,
   };
-}
-
-/**
- * Resolves an opaque Knowledge passage ID for a `decision` anchor under live caller permissions
- * so clicking a search hit lands on the exact option version.
- */
-export async function resolveDecisionPassageTarget(
-  target: DecisionAnchorTarget,
-): Promise<DecisionAnchorTarget> {
-  if (!target.passageId || (target.optionId && target.version !== undefined)) {
-    return target;
-  }
-  try {
-    const passage = await callCapability<KnowledgePassage>(knowledgeCapabilities.get.id, { id: target.passageId });
-    if (passage.anchor.kind === "decision") {
-      return {
-        ...target,
-        decisionId: passage.anchor.decisionId,
-        ...(passage.anchor.optionId ? { optionId: passage.anchor.optionId } : {}),
-        ...(passage.anchor.version !== undefined ? { version: passage.anchor.version } : {}),
-        ...(passage.revision ? { revision: target.revision ?? passage.revision } : {}),
-        anchor: true,
-      };
-    }
-  } catch {
-    // Live decision read & anchor resolution will report restricted / unavailable cleanly.
-  }
-  return target;
 }

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { sessionScope, useSession } from "@open-workspace/client-core/account";
-import { useLocale, useT } from "@open-workspace/client-core/i18n";
+import { translateParts, useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayNumber, displayTimeZone } from "@open-workspace/client-core/localization";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { displayDate, formatWhen, trashedIds, type WorkspaceFile } from "@open-workspace/client-core/model";
@@ -118,10 +118,12 @@ export function ProjectOverview({ goal, watches, files, select, materials, check
   const nextRequest = returned ?? (!open.length ? pending[0] : undefined);
   const first = nextRequest ? {
     title: nextRequest.title, href: "#/approvals/" + encodeURIComponent(nextRequest.id),
-    status: t(`projects.approval.state.${nextRequest.status}`), note: nextRequest.requesterName,
+    status: t(`projects.approval.state.${nextRequest.status}`),
+    person: <PersonChip id={nextRequest.requesterId} name={nextRequest.requesterName} size={20}/>,
     urgent: !!returned, Icon: ClipboardList,
   } : open.length ? {
     title: open[0].title, href: open[0].href, urgent: open[0].overdue, Icon: ListChecks, note: open[0].notes,
+    person: (open[0].assigneeId || open[0].assignee) && <PersonChip id={open[0].assigneeId} name={open[0].assignee} size={20}/>,
     status: open[0].due === undefined ? t("projects.summary.openTask")
       : (open[0].overdue ? t("projects.summary.overdue") + " · " : "") + date(open[0].due, open[0].allDay),
   } : undefined;
@@ -206,13 +208,16 @@ export function ProjectOverview({ goal, watches, files, select, materials, check
       <div className="po-lead">
         {!!goal.openFindingsCount && <div className="po-priority">{checks}</div>}
         {ready && !goal.openFindingsCount && <section className="po-focus">
-          {first ? <a href={first.href}>
-            <div><span><first.Icon size={18}/>{t("projects.summary.next")}</span>
-              <small className={first.urgent ? "po-urgent" : ""}>{first.status}</small>
-            </div>
-            <strong>{first.title}<ChevronRight size={20}/></strong>
-            {first.note && <p>{first.note}</p>}
-          </a> : <><span><ListChecks size={18}/>{t("projects.summary.action")}</span>
+          {first ? <>
+            <a href={first.href}>
+              <div><span><first.Icon size={18}/>{t("projects.summary.next")}</span>
+                <small className={first.urgent ? "po-urgent" : ""}>{first.status}</small>
+              </div>
+              <strong>{first.title}<ChevronRight size={20}/></strong>
+              {first.note && <p>{first.note}</p>}
+            </a>
+            {first.person}
+          </> : <><span><ListChecks size={18}/>{t("projects.summary.action")}</span>
             <strong>{rows.some(row => row.kind === "task" && !row.item) || approvals.some(row => !row.request)
               ? t("projects.panel.unavailable") : t("projects.summary.noAction")}</strong></>}
           <div className="po-shortcuts">
@@ -240,10 +245,14 @@ export function ProjectOverview({ goal, watches, files, select, materials, check
         </div>}
         {!!tasks.length && <small title={t("projects.summary.liveTasks")}>{t("projects.summary.taskCount", { count: open.length })}</small>}
         <div className="po-task-list">{visibleTasks.map(task =>
-          <a key={task.id} className="po-line" href={task.href}>
-            <ListChecks size={16}/><bdi>{task.title}</bdi><small className={task.overdue ? "po-urgent" : ""}>
-              {task.due !== undefined && date(task.due, task.allDay)}</small>
-          </a>)}</div>
+          <div key={task.id} className="po-line">
+            <ListChecks size={16}/>
+            <span className="po-copy">
+              <a href={task.href}><bdi>{task.title}</bdi></a>
+              {(task.assigneeId || task.assignee) && <PersonChip id={task.assigneeId} name={task.assignee} size={20} defer/>}
+            </span>
+            {task.due !== undefined && <small className={task.overdue ? "po-urgent" : ""}>{date(task.due, task.allDay)}</small>}
+          </div>)}</div>
       </section>
       <div className="po-main">
         {!!approvals.length && <section className="po-approvals">
@@ -254,11 +263,14 @@ export function ProjectOverview({ goal, watches, files, select, materials, check
           {!result && <LoadingBar label={t("projects.loading")}/>}
           {result && !requests.length && <p className="prj-muted">{t(approvals.length ? "projects.panel.unavailable" : "projects.summary.noRequests")}</p>}
           {!!requests.length && <small>{t("projects.summary.approvals")} · {displayNumber(pending.length)} · {t("projects.summary.approvalCount", { count: requests.filter(row => row.status === "approved").length })}</small>}
-          {requests.slice(0, 4).map(request => <a key={request.id} className="po-line" href={"#/approvals/" + encodeURIComponent(request.id)}>
+          {requests.slice(0, 4).map(request => <div key={request.id} className="po-line">
             <span className="po-icon"><ClipboardList size={16}/></span>
-            <span className="po-copy"><bdi>{request.title}</bdi><small><PersonChip id={request.requesterId} name={request.requesterName} size={22}/> · {formatWhen(request.updatedAt, locale)}</small></span>
+            <span className="po-copy">
+              <a href={"#/approvals/" + encodeURIComponent(request.id)}><bdi>{request.title}</bdi></a>
+              <small><PersonChip id={request.requesterId} name={request.requesterName} size={20}/> · {formatWhen(request.updatedAt, locale)}</small>
+            </span>
             <small className="po-status" data-status={request.status}>{t(`projects.approval.state.${request.status}`)}</small>
-          </a>)}
+          </div>)}
         </section>}
         {(notices.length > 0 || events.length > 0) && <section className="po-card">
           {notices.slice(0, 2).map(item => <button type="button" className="po-line" key={item.id} onClick={() => {
@@ -291,8 +303,10 @@ export function ProjectOverview({ goal, watches, files, select, materials, check
             const participant = team.find(person => person.userId === change.author);
             const name = participant ? badge(participant) : t("projects.summary.member");
             return <div className="po-line" key={change.id}>
-              <PersonChip id={change.author} name={name} size={22} className="prj-avatar"/>
-              <bdi>{t("projects.summary.linked", { name, title: change.title })}</bdi>
+              <span className="po-change">{translateParts("projects.summary.linked", {
+                name: <PersonChip key={change.author} id={change.author} name={name} size={20}/>,
+                title: <bdi key="title">{change.title}</bdi>,
+              })}</span>
               <small>{formatWhen(epochMilliseconds(change.at), locale)}</small>
             </div>;
           })}

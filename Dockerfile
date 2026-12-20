@@ -31,7 +31,7 @@ COPY --from=rust-builder /workspace/engines/target/release/*.so /tmp/engines/
 RUN node --input-type=module -e 'import { engines } from "./scripts/engines.mjs"; import { copyFileSync } from "node:fs"; for (const e of engines()) if (e.kind === "napi") copyFileSync("/tmp/engines/lib"+e.crate.replaceAll("-","_")+".so", e.dir+"/"+e.name+".node")'
 # Every feature, or those --build-arg WORKSPACE_FEATURES=office,mail names besides the core (scripts/features.mjs).
 ARG WORKSPACE_FEATURES
-RUN pnpm install --frozen-lockfile --prefer-offline
+RUN WORKSPACE_LOCAL_RECORDER=off pnpm install --frozen-lockfile --prefer-offline
 # A deployment's own browser license, when it has one. It is the page's, which every browser receives anyway;
 # without it the page uses the development license that comes with the repository.
 ARG VITE_UNIVER_LICENSE

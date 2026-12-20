@@ -61,6 +61,7 @@ test("a portal picks a scoped file and opens its editor without signing in to th
       call<EmbedGrant>(owner, "workspace.embed.issue", { audience, entry, access, resourceIds: [book.id] });
     const picker = await openFrame(page, "picker", await issue("picker", "read"));
     await expect(picker.getByRole("heading", { name: "Select a file" })).toBeVisible();
+    await expect(picker.locator(".emb-files")).toHaveCSS("scrollbar-width", "none");
     for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
       await page.setViewportSize(viewport);
       const geometry = await picker.locator(".emb-picker").evaluate((panel) => {
@@ -90,6 +91,7 @@ test("a portal picks a scoped file and opens its editor without signing in to th
     const editor = await openFrame(page, "editor", editable);
     await expect(editor.getByRole("status")).toHaveText("Editing", { timeout: 40_000 });
     await expect(editor.getByRole("heading", { name: "Portal budget" })).toBeVisible();
+    await expect(editor.locator(".univer-mount")).not.toHaveCSS("scrollbar-width", "none");
     await editor.locator('canvas[id^="univer-sheet-main-canvas_"]').click({ position: { x: 76, y: 35 } });
     await page.keyboard.type("Saved from the portal");
     await page.keyboard.press("Enter");

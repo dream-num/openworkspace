@@ -1,3 +1,4 @@
+import { APPROVAL_CATEGORIES, AWAY_DELEGATE_PORT } from "@open-workspace/server-core/approvals";
 import { filePartSchema as copiedPartSchema } from "@open-workspace/core/file-parts";
 import { minutesDocuments } from "./minutes-documents.ts";
 import { AUDIENCES } from "@open-workspace/server-core/audiences";
@@ -52,7 +53,7 @@ import { SERVER_SKILLS } from "@open-workspace/server-core/server-skills";
 import { DOCUMENT_REVIEW, reviewHeld } from "@open-workspace/server-core/document-review";
 import { callerOf, DOCUMENTS, IMAGE_RESULT, FIRST_DAY_FILES, MINUTES_DOCUMENTS, PARTS_IN_USE, type Caller } from "@open-workspace/server-core/documents";
 import { DRIVE_APPROVALS_PORT } from "@open-workspace/server-core/drive-approvals";
-import { PROJECT_IDENTITY_PORT, DECISION_SOURCE_PORT } from "@open-workspace/server-core/projects";
+import { PROJECT_IDENTITY_PORT } from "@open-workspace/server-core/projects";
 import { ORGANIZATION_ROLES } from "@open-workspace/server-core/org-roles";
 import { FILE_LABELS } from "@open-workspace/server-core/data-sync";
 import { HANDOVERS, handovers } from "@open-workspace/server-core/handovers";
@@ -218,7 +219,7 @@ const settings: ServerConfigDefinition[] = [{
 
 export const files: ServerModule = {
   manifest: {
-    id: "files", version: "0.1.0", platform: 1, essential: true, requires: [FILES_REPOSITORY, CONFIGURATION, BLOB_STORAGE], optional: [{ ...IMAGE_RESULT, lookup: "on-use" }, ADDRESS_BOOK, ADDRESS_BOOK_DIRECTORY, EVENTS, AUTHORIZATION, AUDIENCES, MEMBERSHIPS, TRUSTED_DOMAINS, { ...ORGANIZATION_ROLES, lookup: "on-use" }, SERVICE_ACCOUNTS, PASSAGE_SOURCES, UPLOAD_PASSAGES, PDF_PASSAGES, AUDIT_LOG, REQUESTS, RESOURCE_LINKS, DOCUMENT_REVIEW, CAPABILITIES, DATA_EXPORTERS, STORAGE_QUOTA_PORT, RETENTION_PORT, MODELS, REGION_POLICY, { ...AI_DISCLOSURE_PORT, lookup: "on-use" }, { ...DECISION_SOURCE_PORT, lookup: "on-use" }, { ...PROJECT_IDENTITY_PORT, lookup: "on-use" }], provides: [DOCUMENTS, DRIVE_APPROVALS_PORT, FILE_LABELS, FIRST_DAY_FILES, MINUTES_DOCUMENTS, CREATE_TEAM_DRIVE, DRIVE_SOURCES, HANDOVERS, DRIVE_IMPORT_PORT, PARTS_IN_USE],
+    id: "files", version: "0.1.0", platform: 1, essential: true, requires: [FILES_REPOSITORY, CONFIGURATION, BLOB_STORAGE], optional: [{ ...IMAGE_RESULT, lookup: "on-use" }, ADDRESS_BOOK, ADDRESS_BOOK_DIRECTORY, EVENTS, AUTHORIZATION, AUDIENCES, MEMBERSHIPS, TRUSTED_DOMAINS, { ...ORGANIZATION_ROLES, lookup: "on-use" }, SERVICE_ACCOUNTS, PASSAGE_SOURCES, UPLOAD_PASSAGES, PDF_PASSAGES, AUDIT_LOG, REQUESTS, RESOURCE_LINKS, DOCUMENT_REVIEW, CAPABILITIES, DATA_EXPORTERS, STORAGE_QUOTA_PORT, RETENTION_PORT, MODELS, REGION_POLICY, { ...AI_DISCLOSURE_PORT, lookup: "on-use" }, { ...APPROVAL_CATEGORIES, lookup: "on-use" }, { ...AWAY_DELEGATE_PORT, lookup: "on-use" }, { ...PROJECT_IDENTITY_PORT, lookup: "on-use" }], provides: [DOCUMENTS, DRIVE_APPROVALS_PORT, FILE_LABELS, FIRST_DAY_FILES, MINUTES_DOCUMENTS, CREATE_TEAM_DRIVE, DRIVE_SOURCES, HANDOVERS, DRIVE_IMPORT_PORT, PARTS_IN_USE],
     resourceLinks: [driveResourceLinks],
     configuration: translateSettings(settings, { "zh-CN": settingsZhCN }), events: [...fileEvents, ...draftEvents],
     // Who made a file, for the knowledge graph (KNO-020). Taken from the file, so only those who may read it are shown
@@ -356,13 +357,15 @@ export const files: ServerModule = {
     services.provide(HANDOVERS, handing);
     const access = filesAccess(repository, authorization, memberships, (file) => mountRefusal(file, sources.nameOf(file.source!.provider)), services.find(SERVICE_ACCOUNTS));
     const approvals = createDriveApprovals({
+      categories: () => services.find(APPROVAL_CATEGORIES),
+      awayDelegate: () => services.find(AWAY_DELEGATE_PORT),
+      authorization,
       repository,
       access,
       announce,
       configuration,
       memberships,
       requests: services.find(REQUESTS),
-      decisionSource: () => services.find(DECISION_SOURCE_PORT),
       projectIdentity: () => services.find(PROJECT_IDENTITY_PORT),
     });
     // BP57B -> BP55a integration: resolve `{ kind: "role", roleId }` approver targets through `ORGANIZATION_ROLES`
@@ -909,12 +912,18 @@ export const files: ServerModule = {
         return reply.send({ removed });
       });
 
-      scope.get<WithId>(routes.fileContent(":id"), {
+      scope.get<WithId & { Querystring: { docVersion?: number } }>(routes.fileContent(":id"), {
         preHandler: allow("read", { capability: "drive.file.read", input: (request) => ({ id: (request.params as { id: string }).id }) }),
-        schema: { summary: "A file's content", description: `The ${CONTENT_KIND} header says what it is: an editor's snapshot as JSON, or the bytes of an uploaded file. A file with nothing saved yet answers 204.`, tags, params: idParams },
+        schema: { summary: "A file's content", description: `The ${CONTENT_KIND} header says what it is: an editor's snapshot as JSON, or the bytes of an uploaded file. A file with nothing saved yet answers 204. For uploads, docVersion reads the exact bytes retained for approval.`, tags, params: idParams,
+          querystring: { type: "object", properties: { docVersion: { type: "integer", minimum: 1 } } },
+        },
       }, async (request, reply) => {
         const caller = me(request);
         const file = await allowed(caller, request.params.id, "read");
+        const version = request.query.docVersion;
+        if (version !== undefined && (file.kind !== "upload" || isMounted(file))) {
+          throw new WorkspaceError("invalid_input", "Only an uploaded file has retained approval bytes.");
+        }
         reply.header("Cache-Control", PRIVATE).header(CONTENT_REVISION, contentRevision(file));
         // A mounted file's bytes are its source's, asked for there as the caller at this request and kept nowhere here.
         if (isMounted(file)) {
@@ -930,7 +939,17 @@ export const files: ServerModule = {
           if (/(?:html|svg|xml)/i.test(mediaType)) reply.header("Content-Disposition", "attachment");
           return reply.send(Readable.from(opened.bytes));
         }
-        const stored = await repository.content(caller.workspace, file.id);
+        let stored = await repository.content(caller.workspace, file.id);
+        if (version !== undefined) {
+          const pin = (await repository.fileVersions(caller.workspace, file.id)).find(entry => entry.versionNumber === version);
+          if (!pin?.contentHash) throw new WorkspaceError("not_found", "The requested file version is unavailable.");
+          const blob = await repository.retainedUpload(caller.workspace, file.id, pin.contentHash);
+          if (!blob && (stored?.kind !== "bytes" || stored.sha256 !== pin.contentHash)) {
+            throw new WorkspaceError("not_found", "The requested file version is no longer retained.");
+          }
+          if (blob) stored = { kind: "bytes", blob, size: pin.size, mediaType: file.mediaType, sha256: pin.contentHash };
+          reply.header(CONTENT_REVISION, pin.contentRevision);
+        }
         // A protected file's content reaches only a browser approved for it, with a fresh proof (EN2), and so does the
         // answer that it has none yet.
         await access.guard(caller, file.id, !stored || stored.kind === "snapshot" ? "open" : "download");

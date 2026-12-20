@@ -12,7 +12,7 @@ import {
 import { Fragment, lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type DragEvent as ReactDragEvent, type FormEvent as ReactFormEvent, type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { Overview, useSearchSources } from "./SearchSources";
-import { PageSurface } from "@open-workspace/client-core/frames/PageSurface";
+import { PageSurface, SurfaceSidebar } from "@open-workspace/client-core/frames/PageSurface";
 import { CatalogThumbnail, coverMargins } from "@open-workspace/client-core/covers";
 import { readPreference, useFileLayout } from "@open-workspace/client-core/home/preferences";
 import { Dialog, HelpDialog, PhoneDrawer, SettingsDialog } from "@open-workspace/client-core/home/dialogs";
@@ -26,7 +26,7 @@ import type { CreationPolicy, LabelDefinition } from "@open-workspace/core/docum
 import { driveApprovalEvents, type DriveApprovalPolicy } from "@open-workspace/core/drive-approvals";
 import { isPdfFile, type SharedDriveStorageStatus } from "@open-workspace/core/drive-ai";
 import { emptyFileQuery, fileTypeOf, formatFileQuery, hasFileFilters, matchesFileQuery, nameWordsOf, type FileQuery } from "@open-workspace/core/file-query";
-import { portableSnapshot } from "@open-workspace/core/files";
+import { downloadEntry } from "./download";
 import type { KnowledgeSearchPage } from "@open-workspace/core/knowledge";
 import { driveStorageSummaryCapability, formatStorageBytes, type PersonalStorageSummary } from "@open-workspace/core/storage-quota";
 import { CONTEXT_MAX_RESOURCES, FILE_RESOURCE } from "@open-workspace/core/surface";
@@ -43,7 +43,7 @@ import { byName, nameFilter } from "@open-workspace/client-core/names";
 import { arrangeNavigation, NAVIGATION_SEPARATOR, navigationGroups, type NavigationEntry } from "@open-workspace/client-core/navigation";
 import { composing, limited, limitedInput, NAME_LENGTH, UserText } from "@open-workspace/client-core/text";
 import { appPath, download, errorText, FileDialog, filePath, ProductIcon, ShareDialog, type Action, NewMark } from "@open-workspace/client-core/shell";
-import { createFile, deleteFile, duplicateFile, filesChanged, filesPlace, markFreshFile, readContent, sharingHere, updateFile } from "@open-workspace/client-core/storage";
+import { createFile, deleteFile, duplicateFile, filesChanged, filesPlace, markFreshFile, sharingHere, updateFile } from "@open-workspace/client-core/storage";
 import { convertsOnUpload, editorsFor, uploadIcon, uploadTone, viewerFor } from "@open-workspace/client-core/uploads";
 import { editUpload } from "./edit-upload";
 import { RESUMABLE_ABOVE } from "@open-workspace/drive-contracts/uploads";
@@ -91,7 +91,7 @@ const TeamDriveDialog = lazy(() => import("./TeamDrive"));
 const PartsRefused = lazy(() => import("@open-workspace/client-core/PartsRefused"));
 const ImportWizard = lazy(() => import("@open-workspace/client-core/export-import"));
 const FileApprovalModal = lazy(() => import("./FileApprovalModal"));
-const FileApprovalsPanel = lazy(() => import("./FileApprovalsPanel").then((m) => ({ default: m.FileApprovalsPanel })));
+const FileReviewDialog = lazy(() => import("./FileReviewDialog"));
 const FileSpace = lazy(() => import("./FileSpace"));
 const FileNotificationDialog = lazy(() => import("@open-workspace/client-core/files/FileNotificationDialog").then((m) => ({ default: m.FileNotificationDialog })));
 const PublishToDriveModal = lazy(() => import("./PublishToDriveModal"));
@@ -247,7 +247,8 @@ export function Drive({ app, route, files }: AppPageProps) {
   const [content, setContent] = useState<{ scope: string; words: string; ids: Set<string> }>();
   const [advanced, setAdvanced] = useState<FileQuery>();
   const [customRange, setCustomRange] = useState<FileQuery>();
-  const [details, setDetails] = useState<WorkspaceFile>();
+  const [detailsTarget, setDetailsTarget] = useState<{ file: WorkspaceFile; review?: boolean }>();
+  const details = detailsTarget && (files.find(entry => entry.id === detailsTarget.file.id) ?? detailsTarget.file);
   const [selectedDrive, setManagedDrive] = useState<WorkspaceFile>();
   const [dialog, setDialog] = useState<"settings" | "help">();
   const [notice, setNotice] = useState<{ text: string; undo?: () => Promise<unknown>; actions?: { label: string; testId?: string; run: () => void }[] }>();
@@ -642,12 +643,9 @@ export function Drive({ app, route, files }: AppPageProps) {
   }
   function save(file: WorkspaceFile) {
     return perform(async () => {
-      const content = await readContent(file.id);
-      if (content instanceof Blob) download(content, file.importName ?? file.name);
-      else if (content === undefined) throw new Error(t("drive.thisFileHasNoSavedContent"));
-      // An editor file leaves Drive as its Univer snapshot, the format File › Download offers in the editor.
-      else download(new Blob([portableSnapshot(file.kind, file.name, content)],
-        { type: "application/json" }), `${file.name}.univer.json`);
+      const entry = await downloadEntry(file);
+      if (!entry) throw new Error(t("drive.thisFileHasNoSavedContent"));
+      download(entry.blob, entry.name);
     });
   }
   function moveToTrash(targets: WorkspaceFile[]) {
@@ -775,7 +773,7 @@ export function Drive({ app, route, files }: AppPageProps) {
           run: () => star(targets) },
       ] },
       ...(one ? [{ id: "details", label: t(isContainer(file.kind) ? "drive.folderInformation" : "drive.fileInformation"), icon: <Info size={20}/>,
-        run: () => setDetails(file) },
+        run: () => setDetailsTarget({ file }) },
       ...(sharingHere() && !isContainer(file.kind) && !file.source ? [
         ...(!isTrashed(files, file) ? [{
           id: "publish-to-drive",
@@ -787,10 +785,10 @@ export function Drive({ app, route, files }: AppPageProps) {
           id: "request-approval",
           label: t("drive.approvals.requestAction"),
           icon: <ShieldCheck size={20}/>,
-          ...(!can(file, "canEdit")
+          ...(!can(file, "canEdit") || principal?.workspace?.role === "guest"
             ? { disabled: true, title: notAllowed }
             : approvalPolicy?.requestAllowed === false
-              ? { disabled: true, title: approvalPolicy.requestReason ?? t("drive.approvals.requestDisabled") }
+              ? { disabled: true, title: t("drive.approvals.requestDisabled") }
               : {}),
           run: () => setApprovalTarget(file),
         },
@@ -798,11 +796,11 @@ export function Drive({ app, route, files }: AppPageProps) {
           id: "versions",
           label: t("drive.approvals.versionsMenu"),
           icon: <History size={20}/>,
-          run: () => setDetails(file),
+          run: () => setDetailsTarget({ file, review: true }),
         },
       ] : []),
       ...(sharingHere() && labelDefs.length > 0 ? [{ id: "labels", label: t("drive.labels.menu"), icon: <Info size={20}/>,
-        run: () => setDetails(file) }] : []),
+        run: () => setDetailsTarget({ file }) }] : []),
       ...(sharingHere() && !isContainer(file.kind) ? [{ id: "notifications", label: t("drive.notificationSettings"), icon: <Bell size={20}/>,
         run: () => setNotifyTarget(file) }] : []),
       { id: "offline", label: t("drive.makeAvailableOffline"), icon: <CircleCheck size={20}/>, disabled: true,
@@ -1178,9 +1176,9 @@ export function Drive({ app, route, files }: AppPageProps) {
     }))),
   ];
 
-  const sidebar = <aside className="dr-side">
-      {!phone && !headerAction && <button type="button" className="dr-new" aria-haspopup="menu" disabled={!mayAdd} title={mayAdd ? undefined : notAllowed} onClick={showNew}>
-        <NewMark size={24}/><span>{t("drive.new")}</span></button>}
+  const sidebar = <SurfaceSidebar as="aside" listClassName="dr-side-list" className="dr-side"
+      action={!phone && !headerAction && <button type="button" className="dr-new" aria-haspopup="menu" disabled={!mayAdd} title={mayAdd ? undefined : notAllowed} onClick={showNew}>
+        <NewMark size={24}/><span>{t("drive.new")}</span></button>}>
       <nav aria-label={t("drive.drive")} onClick={(event) => { if (navOpen && (event.target as HTMLElement).closest("a")) closeDrawer(); }}>
         {navigationGroups(arrangeNavigation("files", sideEntries)).map((group, index) => group.length ? <div key={index} className="dr-nav-group">
           {group.map((entry) => <Fragment key={entry.id}>{entry.node}</Fragment>)}
@@ -1190,7 +1188,7 @@ export function Drive({ app, route, files }: AppPageProps) {
         <span className="dr-meter"><i className={storageStatus !== "ok" ? `dr-meter-${storageStatus}` : undefined} style={{ width: `${storageBarPct}%` }}/></span>
         <span>{usage}</span>
       </a>}
-    </aside>;
+    </SurfaceSidebar>;
 
   const sidebarAction = !phone && headerAction ? (
     <IconButton
@@ -1204,6 +1202,11 @@ export function Drive({ app, route, files }: AppPageProps) {
       data-testid="drive-sidebar-new"
     />
   ) : undefined;
+
+  const fileInformation = details && sharingHere() && <>
+    <SentIn key={details.id} id={details.id}/>
+    <FileLabelsEditor file={details} canEdit={can(details, "canEdit")} definitions={labelDefs} onChanged={() => filesChanged()}/>
+  </>;
 
   return <PageSurface
     mode="workspace"
@@ -1464,24 +1467,34 @@ export function Drive({ app, route, files }: AppPageProps) {
       onApply={(range) => { const base = customRange; setCustomRange(undefined); runSearch({ ...base, ...range }); }}/></Suspense>}
     {contentQuery !== undefined && scope && <WorkspaceSearch key={scope + page + (here?.id ?? "")} initial={contentQuery.text} files={files} close={() => setContentQuery(undefined)}
       scope={contentQuery.workspace ? undefined : here ? { place: { workspace, type: FILE_RESOURCE, id: here.id }, label: here.name } : { module: "drive", label: t("drive.drive") }}/>}
-    {details && <DetailsDialog file={details} files={files} onClose={() => setDetails(undefined)}>
-      {sharingHere() && <SentIn key={details.id} id={details.id}/>}
-      {sharingHere() && <FileLabelsEditor file={files.find((entry) => entry.id === details.id) ?? details} canEdit={can(details, "canEdit")} definitions={labelDefs} onChanged={() => filesChanged()}/>}
-      {sharingHere() && !isContainer(details.kind) && !isTrashed(files, details) && !details.source && can(details, "canDelete") && <Suspense fallback={<LoadingBar/>}>
-        <FileSpace key={details.id} id={details.id} onFreed={filesChanged}/>
-      </Suspense>}
-      {sharingHere() && !isContainer(details.kind) && <Suspense fallback={<LoadingBar/>}>
-        <FileApprovalsPanel
+    {details && (sharingHere() && !isContainer(details.kind) ? (
+      <Suspense fallback={<LoadingBar placement="dialog"/>}>
+        <FileReviewDialog
           key={details.id}
-          file={files.find((entry) => entry.id === details.id) ?? details}
+          file={details}
+          files={files}
+          mark={<FileMark file={details} size={24}/>}
+          ownerLabel={owner(details)}
+          initialReview={Boolean(detailsTarget?.review)}
+          onClose={() => setDetailsTarget(undefined)}
           canEdit={can(details, "canEdit")}
+          guest={principal?.workspace?.role === "guest"}
           policy={approvalPolicy}
           refreshToken={detailsKey}
-          onRequestApproval={() => setApprovalTarget(files.find((entry) => entry.id === details.id) ?? details)}
+          onRequestApproval={() => setApprovalTarget(details)}
           onChanged={() => { filesChanged(); setDetailsKey((k) => k + 1); }}
-        />
-      </Suspense>}
-    </DetailsDialog>}
+        >
+          {fileInformation}
+          {!isTrashed(files, details) && !details.source && can(details, "canDelete") && <Suspense fallback={<LoadingBar placement="dialog"/>}>
+            <FileSpace id={details.id} onFreed={filesChanged}/>
+          </Suspense>}
+        </FileReviewDialog>
+      </Suspense>
+    ) : (
+      <DetailsDialog file={details} files={files} onClose={() => setDetailsTarget(undefined)}>
+        {fileInformation}
+      </DetailsDialog>
+    ))}
     {approvalTarget && <Suspense fallback={<LoadingBar placement="dialog"/>}>
       <FileApprovalModal
         file={approvalTarget}

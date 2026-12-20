@@ -1,4 +1,5 @@
 import type {
+  ApprovalClassification,
   ApprovalChainSpec,
   ApprovalFormSchema,
   ApprovalStepMode,
@@ -7,6 +8,10 @@ import type {
 } from "@open-workspace/core/approvals";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { token } from "./module.ts";
+
+export const APPROVAL_CATEGORIES = token<{
+  resolve(context: ExecutionContext, id: string): Promise<ApprovalClassification>;
+}>("approvals.categories", "Resolve an active business category at submission");
 
 /*
  * Cross-module ports for BP55 Step 2 (`modules/approvals`):
@@ -247,6 +252,7 @@ export interface CalendarAvailabilitySnapshot {
   busyReason?: "meeting" | "focus_time" | "quiet_hours" | "out_of_office";
   inMeeting: boolean;
   inFocusTime: boolean;
+  focusUntil?: number;
   outOfOffice: boolean;
   oooUntil?: number;
   oooSummary?: string;
@@ -268,7 +274,7 @@ export const CALENDAR_OOO_PORT = token<CalendarOooPort>(
 
 /** Provided by `modules/approvals/server` so `modules/notifications` can resolve a person's active away delegate (K.6). */
 export interface AwayDelegatePort {
-  getActiveDelegate(workspace: string, userId: string, at: number): Promise<{ delegateUserId: string; reason?: string } | undefined>;
+  getActiveDelegate(workspace: string, userId: string, at: number): Promise<{ delegateUserId: string; reason?: string; startsAt?: number; updatedAt?: number; transferPending?: boolean } | undefined>;
 }
 
 export const AWAY_DELEGATE_PORT = token<AwayDelegatePort>(

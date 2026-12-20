@@ -12,7 +12,7 @@ import type { EditorSession } from "./session";
 type PreviewState = "loading" | "ready" | "error";
 
 /** Mount original Office bytes or an existing document snapshot read-only, without creating a file in Drive. */
-export function useOfficePreview(file: WorkspaceFile, source: Blob | { snapshot: unknown }, editorKind: Kind, unavailable: string, onSnapshot?: (snapshot: unknown) => void, passage?: KnowledgePassage) {
+export function useOfficePreview(file: WorkspaceFile, source: Blob | { snapshot: unknown }, editorKind: Kind, unavailable: string, onSnapshot?: (snapshot: unknown) => void, passage?: KnowledgePassage, review = false) {
   const hostRef = useRef<HTMLDivElement>(null);
   const activeViewer = useRef<EditorSession | undefined>(undefined);
   const [passageStatus, setPassageStatus] = useState<"focused" | "unavailable">();
@@ -22,12 +22,29 @@ export function useOfficePreview(file: WorkspaceFile, source: Blob | { snapshot:
   const [state, setState] = useState<PreviewState>("loading");
   const [offline, setOffline] = useState(false);
   const [errorDetail, setErrorDetail] = useState("");
+  const [page, setPage] = useState(0);
+  const [pageCount, setPageCount] = useState(0);
+  const fit = useRef<(() => void) | undefined>(undefined);
+  function showPage(index: number) {
+    const pages = activeViewer.current?.previewPages;
+    if (!pages || index < 0 || index >= pages.count || index === page) return;
+    pages.show(index);
+    setPage(index);
+    fit.current?.();
+  }
+
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let alive = true;
     let session: EditorSession | undefined;
     const host = hostRef.current;
+    let observer: ResizeObserver | undefined;
+    let frame = 0;
+    let generation = 0;
+
+    setPage(0);
+    setPageCount(0);
 
     setState("loading");
     setOffline(false);
@@ -96,6 +113,7 @@ export function useOfficePreview(file: WorkspaceFile, source: Blob | { snapshot:
           locale,
           formFactor: form,
           readOnly: true,
+          review,
         });
         if (!alive) {
           try {
@@ -108,8 +126,46 @@ export function useOfficePreview(file: WorkspaceFile, source: Blob | { snapshot:
 
         session = viewer;
         activeViewer.current = viewer;
-        void viewer.readOnly?.(true);
-        setState("ready");
+        await viewer.readOnly?.(true);
+        if (!alive) return;
+        const fitPreview = viewer.fitPreview;
+        if (!review || !fitPreview) {
+          setState("ready");
+          return;
+        }
+        setPageCount(viewer.previewPages?.count ?? 0);
+        // A phone tab may be hidden for an arbitrary time. Start only once it has a real viewport.
+        const schedule = () => {
+          const current = ++generation;
+          cancelAnimationFrame(frame);
+          if (!host.clientWidth || !host.clientHeight) return;
+          let attempts = 0;
+          const resize = async () => {
+            try {
+              const fitted = await fitPreview();
+              if (!alive || current !== generation) return;
+              if (!fitted && ++attempts < 120) {
+                frame = requestAnimationFrame(resize);
+                return;
+              }
+              if (!fitted) throw new Error(unavailable);
+              // Give the renderer a paint at its target size before revealing the first frame.
+              frame = requestAnimationFrame(() => {
+                frame = requestAnimationFrame(() => setState("ready"));
+              });
+            } catch (error) {
+              if (!alive || current !== generation) return;
+              observer?.disconnect();
+              setErrorDetail(errorText(error));
+              setState("error");
+            }
+          };
+          // ResizeObserver runs before paint. Apply a new viewport immediately on rotation or expansion.
+          void resize();
+        };
+        fit.current = schedule;
+        observer = new ResizeObserver(schedule);
+        observer.observe(host);
       } catch (error) {
         if (!alive) return;
         setErrorDetail(errorText(error));
@@ -119,6 +175,9 @@ export function useOfficePreview(file: WorkspaceFile, source: Blob | { snapshot:
 
     return () => {
       alive = false;
+      observer?.disconnect();
+      cancelAnimationFrame(frame);
+      fit.current = undefined;
       activeViewer.current = undefined;
       const active = session;
       session = undefined;
@@ -131,7 +190,7 @@ export function useOfficePreview(file: WorkspaceFile, source: Blob | { snapshot:
     };
     // Only a change to the original file, conversion, or reader locale needs a new viewer.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [file.id, file.name, file.savedAt, file.importName, file.mediaType, source, editorKind, attempt, unavailable]);
+  }, [file.id, file.name, file.savedAt, file.importName, file.mediaType, source, editorKind, attempt, unavailable, review]);
 
   // Resolving a new citation must not import the original again or recreate the viewer.
   useEffect(() => {
@@ -150,5 +209,5 @@ export function useOfficePreview(file: WorkspaceFile, source: Blob | { snapshot:
     return () => { live = false; cancelAnimationFrame(frame); };
   }, [state, file.id, passage]);
 
-  return { hostRef, state, offline, errorDetail, passageStatus, retry: () => setAttempt(value => value + 1) };
+  return { hostRef, state, offline, errorDetail, passageStatus, page, pageCount, showPage, fitContent: () => fit.current?.(), retry: () => setAttempt(value => value + 1) };
 }

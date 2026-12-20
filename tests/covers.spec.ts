@@ -37,7 +37,6 @@ test("the same saved cover appears in Drive, recent files and linked project mat
     await expect(page.getByRole("link", { name: "View linked version" })).toBeVisible();
     await expect(cover).toHaveCount(0);
   } finally {
-    // Shared servers show an active project in the header of every subsequent app.
     await tool(request, "projects_project_archive", { projectId: project.id });
   }
 });

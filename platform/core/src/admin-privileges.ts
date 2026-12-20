@@ -23,6 +23,8 @@ export const adminPrivilegeIds = {
   adminSetupManage: "admin.setup.manage",
   adminStorageManage: "admin.storage.manage",
   adminTasksManage: "admin.tasks.manage",
+  approvalsCategoriesManage: "approvals.categories.manage",
+  approvalsAnalyticsRead: "approvals.analytics.read",
   approvalsTemplatesManage: "approvals.templates.manage",
   auditRead: "audit.read",
   authorizationDecisionRightsManage: "authorization.decisionRights.manage",

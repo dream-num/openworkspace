@@ -12,6 +12,7 @@ import { accountDisplayName } from "./self-identity";
 import { AppDisplayName, appPath, Modal, ProductIcon } from "./shell";
 import { filesPlace } from "./storage";
 import { ArrowLeft, ListChecks, Menu, X } from "./ui/icons";
+import "./account-page.css";
 
 function NavIcon({ app }: { app: AppManifest }) {
   if (app.Mark) {

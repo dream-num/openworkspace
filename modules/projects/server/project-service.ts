@@ -33,7 +33,6 @@ import {
   type GoalInitiationMode,
   type GoalShareGrantView,
 } from "@open-workspace/core/projects";
-import type { DecisionRecord } from "@open-workspace/core/project-records";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { contentRevision } from "@open-workspace/core/files";
 import type { ResourceRef } from "@open-workspace/core/resource";
@@ -59,22 +58,20 @@ import {
   type StoredGoalParticipant,
   type SuggestionCursor,
 } from "./project-repository.ts";
-import type { DecisionEvidenceService } from "./evidence-service.ts";
 import type { ProjectRecordsRepository } from "./repository.ts";
-import type { createProjectRecordsService } from "./service.ts";
-import { ADMIN_PROJECT_GOVERNANCE_PRIVILEGE } from "./types-service.ts";
+import { adminPrivilegeIds } from "@open-workspace/core/admin-privileges";
 
 /*
  * Projects & Shared Project access Service (ADR 0122).
  *
- * A project can start without a decision. It brings together linked records,
+ * A project brings together linked records,
  * participants with explicit roles
  * (`owner`, `decider`, `contributor`, `observer`), and bound workspace resources
  * (Drive quote sheets/docs, meetings, chat spaces, policies).
  *
  * Initiation is gated by `PROJECT_INITIATION_POLICY_PORT` inside `modules/authorization`.
  * Live active goal membership drives `ProjectIdentitySnapshot`, which gates
- * cross-app decision buttons across Docs, Sheets, Slides, Drive, Chat, Meet, and Mail.
+ * cross-app project buttons across Docs, Sheets, Slides, Drive, Chat, Meet, and Mail.
  */
 
 const ROLE_PRECEDENCE: Record<ProjectRole, number> = {
@@ -106,10 +103,6 @@ export interface CreateProjectInput {
   deadlineAt?: string;
   participants?: CreateGoalParticipantInput[];
   bindings?: CreateGoalBindingInput[];
-  /** Create a linked decision only when explicitly requested. */
-  createPrimaryDecision?: boolean;
-  primaryDecisionQuestion?: string;
-  primaryDecisionTypeId?: string;
 }
 
 export interface UpdateProjectInput {
@@ -160,8 +153,6 @@ export interface StartGoalApprovalInput {
 export interface ProjectsServiceOptions {
   goalsRepository: ProjectsRepository;
   projectRecordsRepository: ProjectRecordsRepository;
-  decisionsService: ReturnType<typeof createProjectRecordsService>;
-  evidenceService?: DecisionEvidenceService;
   events: Events;
   authorization?: Authorization;
   capabilities?: () => CapabilityRegistry | undefined;
@@ -255,7 +246,7 @@ function deduplicateParticipants(
 
 export function createProjectsService(options: ProjectsServiceOptions) {
   const now = options.now ?? Date.now;
-  const { goalsRepository, projectRecordsRepository, decisionsService, events, memberships, authorization } = options;
+  const { goalsRepository, projectRecordsRepository, events, memberships, authorization } = options;
 
   const coreRoleForGoalRole = (role: ProjectRole): Role =>
     role === "owner" ? "manager" : role === "decider" ? "editor" : role === "contributor" ? "commenter" : "viewer";
@@ -375,7 +366,7 @@ export function createProjectsService(options: ProjectsServiceOptions) {
     if (privileges) {
       try {
         const assignments = await privileges.assignmentsForUser(context.workspace, context.actor.id);
-        if (assignments.some((a) => (a.effectivePrivileges ?? []).includes(ADMIN_PROJECT_GOVERNANCE_PRIVILEGE))) {
+        if (assignments.some((a) => (a.effectivePrivileges ?? []).includes(adminPrivilegeIds.adminProjectsManage))) {
           return true;
         }
       } catch {
@@ -733,13 +724,15 @@ export function createProjectsService(options: ProjectsServiceOptions) {
     };
   }
 
-  async function visibleBindings(context: ExecutionContext, projectId: string, bookings?: Set<string>, scheduleZone?: string, discussionsOnly = false) {
+  async function visibleBindings(context: ExecutionContext, projectId: string, bookings?: Set<string>, scheduleZone?: string, selection?: "discussions" | "tasks") {
     const result: (StoredGoalBinding & ScheduleFields & { communication?: PinnedAnchor })[] = [];
     // Keep source reads bounded. Preserve binding order for citations and reuse the
     // authorized file/task names so the graph does not request each one a second time.
     const readable = new Map<string, Promise<(ScheduleFields & { name?: string }) | undefined>>();
     const all = await goalsRepository.listBindings(context.workspace, projectId);
-    const bindings = discussionsOnly ? all.filter(b => b.resourceType === COMMUNICATION || b.resourceType === "chat.conversation") : all;
+    let bindings = all;
+    if (selection === "discussions") bindings = all.filter(b => b.resourceType === COMMUNICATION || b.resourceType === "chat.conversation");
+    if (selection === "tasks") bindings = all.filter(b => b.resourceType === "todos.item");
     const batches = new Map<string, Map<string, ScheduleFields & { name?: string }>>();
     for (const type of ["todos.item", "chat.conversation", "calendar.event", "drive.file"] as const) {
       const ids = bindings.filter(b => b.resourceType === type).map(b => b.resourceId);
@@ -787,12 +780,23 @@ export function createProjectsService(options: ProjectsServiceOptions) {
 
   // Approval events may outlive both a grant and the binding. Check the original source
   // even on historical findings, before counting them or passing them to a model.
+  // These rule titles were persisted in English before the approval-only workflow.
+  // Ignore only the generated rules. User notes and model output may use the same words.
+  const retiredRules = new Set([
+    "No separate decider assigned",
+    "A linked record has no options yet",
+    "Pre-decision counter-brief & risk checkpoints",
+  ]);
+
   async function visibleFindings(context: ExecutionContext, projectId: string, status?: GoalAdvisorStatus) {
     const rows = await goalsRepository.listFindings(context.workspace, projectId, status);
     const approvals = new Map<string, Promise<boolean>>();
     const result = [];
     for (const row of rows) {
+      if (row.sourcePath === "rule" && (retiredRules.has(row.title) ||
+          /^\d+ invited participant\(s\) have not recorded a stance yet$/.test(row.title))) continue;
       const { anchors } = materializeGoalFinding(row);
+      if (anchors.some(item => item.resource.type === "projects.decision" || item.anchor?.kind === "decision")) continue;
       let visible = true;
       for (const { resource } of anchors) {
         if (resource.type !== "approvals.request") continue;
@@ -811,7 +815,7 @@ export function createProjectsService(options: ProjectsServiceOptions) {
 
   async function readableBindings(context: ExecutionContext, projectId: string, discussionsOnly = false) {
     await requireGoalAccess(context, projectId, "read");
-    return visibleBindings(context, projectId, undefined, undefined, discussionsOnly);
+    return visibleBindings(context, projectId, undefined, undefined, discussionsOnly ? "discussions" : undefined);
   }
 
   async function withPreserved<T>(
@@ -851,12 +855,12 @@ export function createProjectsService(options: ProjectsServiceOptions) {
     goal: StoredProject,
     preloadedParticipants?: StoredGoalParticipant[],
     scheduleZone?: string,
+    taskBindingsOnly = false,
   ): Promise<ProjectRecord> {
     const workspaceId = context.workspace;
-    const [participants, bindings, decisionIds, openFindings, activeWatches, reports, savedIds] = await Promise.all([
+    const [participants, bindings, openFindings, activeWatches, reports, savedIds] = await Promise.all([
       preloadedParticipants ? Promise.resolve(preloadedParticipants) : goalsRepository.listParticipants(workspaceId, goal.id),
-      visibleBindings(context, goal.id, undefined, scheduleZone),
-      goalsRepository.listLinkedDecisionIds(workspaceId, goal.id),
+      visibleBindings(context, goal.id, undefined, scheduleZone, taskBindingsOnly ? "tasks" : undefined),
       visibleFindings(context, goal.id, "open"),
       goalsRepository.listWatches(workspaceId, { projectId: goal.id, status: "watching" }),
       goalsRepository.listReports(workspaceId, goal.id),
@@ -871,14 +875,6 @@ export function createProjectsService(options: ProjectsServiceOptions) {
     const writable = context.scopes.includes("write");
     const canManage = writable && (access ? access.capabilities.canManageAccess : role === "owner");
     const canEdit = writable && goal.state === "active" && (access ? access.capabilities.canComment : !!role && roleCanCollectEvidence(role));
-    const recordIds = [...new Set([
-      ...(goal.primaryDecisionId ? [goal.primaryDecisionId] : []),
-      ...decisionIds,
-    ])];
-    const mergedDecisionIds: string[] = [];
-    for (const id of recordIds) {
-      if (await decisionsService.getDecision(context, id).catch(() => undefined)) mergedDecisionIds.push(id);
-    }
     let archiveSnapshot: Record<string, unknown> | undefined;
     if (goal.archiveSnapshotJson) {
       try {
@@ -887,16 +883,9 @@ export function createProjectsService(options: ProjectsServiceOptions) {
         const visible = Array.isArray(snapshot.bindings) ? snapshot.bindings.filter(item => bindings.some(binding =>
           item.resourceType === binding.resourceType && item.resourceId === binding.resourceId &&
           item.pinnedNativeRevision === binding.pinnedNativeRevision && item.pinnedRevision === binding.pinnedRevision)) : [];
-        const decisions = [];
-        if (Array.isArray(snapshot.decisions)) {
-          for (const entry of snapshot.decisions) {
-            if (mergedDecisionIds.includes(entry.id)) decisions.push(entry);
-          }
-        }
-        archiveSnapshot = {
-          ...snapshot, decisions, bindings: visible,
-          totalEvidenceCount: decisions.reduce((sum, item) => sum + (item.evidenceCount ?? 0), 0),
-        };
+        delete snapshot.decisions;
+        delete snapshot.totalEvidenceCount;
+        archiveSnapshot = { ...snapshot, bindings: visible };
       } catch {
         archiveSnapshot = undefined;
       }
@@ -911,8 +900,6 @@ export function createProjectsService(options: ProjectsServiceOptions) {
       ...(goal.plan && { plan: projectPlanFor(goal.plan, bindings) }),
       ownerId: goal.ownerId,
       ...(goal.deadlineAt !== null ? { deadlineAt: new Date(goal.deadlineAt).toISOString() } : {}),
-      ...(goal.primaryDecisionId && mergedDecisionIds.includes(goal.primaryDecisionId) ? { primaryDecisionId: goal.primaryDecisionId } : {}),
-      decisionIds: mergedDecisionIds,
       participants: participants.map((p) => materializeGoalParticipant(p, dir)),
       bindings: bindings.map(binding => ({
         ...materializeGoalBinding(binding), ...(saved.has(binding.id) ? { retained: true } : {}),
@@ -922,7 +909,7 @@ export function createProjectsService(options: ProjectsServiceOptions) {
         ...(binding.taskSchedule && { taskSchedule: binding.taskSchedule }),
       })),
       openFindingsCount: openFindings.length,
-      activeWatchesCount: activeWatches.length,
+      activeWatchesCount: activeWatches.filter(w => !w.decisionId).length,
       reportsCount: reports.length,
       ...(archiveSnapshot ? { archiveSnapshot } : {}),
       ...(goal.archivedBy ? { archivedBy: goal.archivedBy } : {}),
@@ -999,23 +986,6 @@ export function createProjectsService(options: ProjectsServiceOptions) {
     }
 
     const plan = input.plan && preparePlan(input.plan, initialBindings);
-    let primaryDecisionId: string | null = null;
-    if (input.createPrimaryDecision === true) {
-      const deciderIds = participants.filter((p) => p.role === "decider").map((p) => p.userId);
-      const consultedIds = participants.filter((p) => p.role === "contributor").map((p) => p.userId);
-      const informedIds = participants.filter((p) => p.role === "observer").map((p) => p.userId);
-      const createdDecision = await decisionsService.createDecision(context, {
-        question: (input.primaryDecisionQuestion?.trim() || title).slice(0, 1000),
-        ...(input.primaryDecisionTypeId ? { typeId: input.primaryDecisionTypeId } : {}),
-        ownerId,
-        deciderIds: deciderIds.length > 0 ? deciderIds : [ownerId],
-        consultedIds,
-        informedIds,
-        ...(deadlineAtMs !== null ? { deadlineAt: new Date(deadlineAtMs).toISOString() } : {}),
-      });
-      primaryDecisionId = createdDecision.id;
-    }
-
     const stored: StoredProject = {
       id: projectId,
       workspaceId: context.workspace,
@@ -1025,7 +995,7 @@ export function createProjectsService(options: ProjectsServiceOptions) {
       ownerId,
       deadlineAt: deadlineAtMs,
       plan,
-      primaryDecisionId,
+      primaryDecisionId: null,
       archiveSnapshotJson: null,
       archivedBy: null,
       archivedAt: null,
@@ -1035,14 +1005,17 @@ export function createProjectsService(options: ProjectsServiceOptions) {
       version: 1,
     };
 
+    const recordFiles = await prepareFileLinks(context, stored, initialBindings);
     await withPreserved(context, initialBindings, () =>
-      goalsRepository.atomically(store => store.insertGoal(stored, participants, initialBindings)));
+      goalsRepository.atomically(async store => {
+        await store.insertGoal(stored, participants, initialBindings);
+        await recordFiles?.();
+      }));
 
     await publishGoalEvent(PROJECT_EVENTS.goalCreated, context, projectId, {
       id: projectId,
       title,
       ownerId,
-      ...(primaryDecisionId ? { primaryDecisionId } : {}),
       participantIds: participants.map((p) => p.userId),
     });
     for (const b of initialBindings) {
@@ -1057,9 +1030,9 @@ export function createProjectsService(options: ProjectsServiceOptions) {
     return hydrateGoal(context, stored, participants);
   }
 
-  async function getGoal(context: ExecutionContext, projectId: string, scheduleZone?: string): Promise<ProjectRecord> {
+  async function getGoal(context: ExecutionContext, projectId: string, scheduleZone?: string, taskBindingsOnly = false): Promise<ProjectRecord> {
     const { goal, participants } = await requireGoalAccess(context, projectId, "read");
-    return hydrateGoal(context, goal, participants, scheduleZone);
+    return hydrateGoal(context, goal, participants, scheduleZone, taskBindingsOnly);
   }
 
   async function suggestionPage(
@@ -1104,7 +1077,7 @@ export function createProjectsService(options: ProjectsServiceOptions) {
         if (skip > 0) { skip--; continue; }
         if (suggestions.length === limit) return { goals: [], teamMembers: [], suggestions, nextCursor: last };
         last = { updatedAt, id };
-        suggestions.push({ id, title, owner, state, scope: mine ? "mine" : team.has(ownerId) && !role && !shared.has(id) ? "team" : "shared" });
+        suggestions.push({ id, title, ownerId, owner, state, scope: mine ? "mine" : team.has(ownerId) && !role && !shared.has(id) ? "team" : "shared" });
       }
       if (page.length < options.limit) return { goals: [], teamMembers: [], suggestions };
       const tail = page[page.length - 1];
@@ -1120,6 +1093,8 @@ export function createProjectsService(options: ProjectsServiceOptions) {
     if (input.state && !PROJECT_STATES.includes(input.state)) {
       throw new WorkspaceError("invalid_input", `Unsupported goal state: ${String(input.state)}`);
     }
+    // Personal suggestions require ownership or direct participation. No team tree or shared catalog is needed.
+    if (input.suggest && input.scope === "mine" && !input.relatedTo) return suggestionPage(context, input, new Set(), new Set());
     const related = input.relatedTo ? await requireGoalAccess(context, input.relatedTo, "read") : undefined;
     const resources = new Set<string>();
     const basis = related ? await visibleBindings(context, related.goal.id, resources) : [];
@@ -1209,7 +1184,7 @@ export function createProjectsService(options: ProjectsServiceOptions) {
           // Offset counts authorized matches only, including when discovering related projects.
           if (skip > 0) { skip--; continue; }
           const owner = (await directoryMap(context.workspace, [stored.ownerId])).get(stored.ownerId)?.name;
-          suggestions.push({ id: stored.id, title: stored.title, state: stored.state, owner,
+          suggestions.push({ id: stored.id, title: stored.title, state: stored.state, ownerId: stored.ownerId, owner,
             scope: stored.ownerId === context.actor.id ? "mine" : isTeamOwned && !isDirectParticipant && !isGrantedShare ? "team" : "shared",
             ...(related && { reasons }) });
         } else if (input.cards) {
@@ -1440,33 +1415,6 @@ export function createProjectsService(options: ProjectsServiceOptions) {
     const next = deduplicateParticipants(context.workspace, goal.id, goal.ownerId, entries, context.actor.id, at);
     const saved = await saveParticipants(goal, next, at);
 
-    // Retire mirrored access when someone leaves a project. Never enroll new collaborators
-    // in an existing consultation or rewrite an unrelated decision's participant list.
-    const removed = new Set(participants.filter(old => !next.some(p => p.userId === old.userId && p.role === old.role))
-      .map(p => p.userId));
-    const linkedIds = await goalsRepository.listLinkedDecisionIds(context.workspace, goal.id);
-    const syncIds = [...new Set([...(goal.primaryDecisionId ? [goal.primaryDecisionId] : []), ...linkedIds])];
-    for (const id of syncIds) {
-      if (!removed.size && id !== goal.primaryDecisionId) continue;
-      const record = await decisionsService.getDecision(context, id).catch(() => undefined);
-      if (!record) continue;
-      const keep = (user: string) => !removed.has(user);
-      const deciderIds = record.deciderIds.filter(keep);
-      const consultedIds = record.consultedIds.filter(keep);
-      const informedIds = record.informedIds.filter(keep);
-      // Older projects with an explicit primary record grant observers read access through it.
-      if (id === goal.primaryDecisionId) {
-        for (const person of next) {
-          if (person.role === "observer" && !informedIds.includes(person.userId)) informedIds.push(person.userId);
-        }
-      }
-      if (deciderIds.length === record.deciderIds.length && consultedIds.length === record.consultedIds.length &&
-        informedIds.length === record.informedIds.length && informedIds.every(user => record.informedIds.includes(user))) continue;
-      await decisionsService.updateDecision(context, {
-        id, deciderIds: deciderIds.length ? deciderIds : [record.ownerId], consultedIds, informedIds,
-      });
-    }
-
     await publishGoalEvent(PROJECT_EVENTS.goalUpdated, context, saved.id, {
       id: saved.id,
       state: saved.state,
@@ -1474,6 +1422,14 @@ export function createProjectsService(options: ProjectsServiceOptions) {
       fields: ["participants"],
     });
     return hydrateGoal(context, saved, next);
+  }
+
+  async function prepareFileLinks(context: ExecutionContext, goal: StoredProject, bindings: StoredGoalBinding[]) {
+    const ids = bindings.filter(item => item.resourceType === "drive.file").map(item => item.resourceId);
+    if (!ids.length) return;
+    return options.documents?.()?.prepareSent?.(callerOf(context), ids, {
+      app: "projects", resource: PROJECT_RESOURCE_TYPE, place: goal.id, name: goal.title,
+    });
   }
 
   async function bindResource(
@@ -1509,10 +1465,12 @@ export function createProjectsService(options: ProjectsServiceOptions) {
       binding.addedBy = existing.addedBy;
       binding.addedAt = existing.addedAt;
     }
+    const recordFiles = existing ? undefined : await prepareFileLinks(context, goal, [binding]);
     const saved = await withPreserved(context, existing && !needsCopy ? [] : [binding], () =>
       goalsRepository.atomically(async store => {
         const changed = await store.updateGoal({ ...goal, updatedAt: now() }, goal.version);
         await store.upsertBinding(binding);
+        await recordFiles?.();
         return changed;
       }), communication);
 
@@ -1744,51 +1702,15 @@ export function createProjectsService(options: ProjectsServiceOptions) {
     const { goal, participants } = await requireGoalAccess(context, projectId, "decide");
     requireActive(goal);
     const at = now();
-    const [bindings, decisionIds, findings, watches] = await Promise.all([
+    const [bindings, findings, watches] = await Promise.all([
       visibleBindings(context, goal.id),
-      goalsRepository.listLinkedDecisionIds(context.workspace, goal.id),
       visibleFindings(context, goal.id),
       goalsRepository.listWatches(context.workspace, { projectId: goal.id }),
     ]);
-    const allDecisionIds = [...new Set([
-      ...(goal.primaryDecisionId ? [goal.primaryDecisionId] : []),
-      ...decisionIds,
-    ])];
-
-    const decisionSnapshots: Array<Record<string, unknown>> = [];
-    let totalEvidenceCount = 0;
-    for (const dId of allDecisionIds) {
-      let hydrated: DecisionRecord | undefined;
-      try {
-        hydrated = await decisionsService.getDecision(context, dId);
-      } catch {
-        continue;
-      }
-      const evidenceList = options.evidenceService
-        ? await options.evidenceService.listEvidenceDetailed(context, { decisionId: dId }).catch(() => undefined)
-        : undefined;
-      const evidenceCount = evidenceList?.items.length ?? 0;
-      totalEvidenceCount += evidenceCount;
-      decisionSnapshots.push({
-        id: hydrated.id,
-        question: hydrated.question,
-        state: hydrated.state,
-        chosenOptionId: hydrated.choice?.optionId,
-        chosenOptionVersion: hydrated.choice?.optionVersion,
-        decidedBy: hydrated.choice?.decidedBy,
-        decidedAt: hydrated.choice?.decidedAt,
-        rationale: hydrated.choice?.rationale,
-        conditions: hydrated.choice?.conditions ?? [],
-        materialsCount: hydrated.materials.length,
-        evidenceCount,
-      });
-    }
-
     const snapshot: Record<string, unknown> = {
       archivedAt: new Date(at).toISOString(),
       archivedBy: context.actor.id,
       ...(note?.trim() ? { note: note.trim() } : {}),
-      decisions: decisionSnapshots,
       bindings: bindings.map((b) => ({
         resourceType: b.resourceType,
         resourceId: b.resourceId,
@@ -1797,9 +1719,8 @@ export function createProjectsService(options: ProjectsServiceOptions) {
         pinnedRevision: b.pinnedRevision,
         pinnedNativeRevision: b.pinnedNativeRevision,
       })),
-      totalEvidenceCount,
       openFindingsAtArchive: findings.filter((f) => f.status === "open").length,
-      activeWatchesAtArchive: watches.filter((w) => w.status === "watching").length,
+      activeWatchesAtArchive: watches.filter((w) => !w.decisionId && w.status === "watching").length,
     };
 
     const saved = await goalsRepository.updateGoal({
@@ -1815,8 +1736,7 @@ export function createProjectsService(options: ProjectsServiceOptions) {
       id: saved.id,
       archivedBy: context.actor.id,
       archivedAt: new Date(at).toISOString(),
-      decisionCount: decisionSnapshots.length,
-      evidenceCount: totalEvidenceCount,
+      bindingCount: bindings.length,
     });
     return hydrateGoal(context, saved, participants);
   }
@@ -1842,24 +1762,6 @@ export function createProjectsService(options: ProjectsServiceOptions) {
     return hydrateGoal(context, saved, participants);
   }
 
-  async function linkDecisionToGoal(
-    context: ExecutionContext,
-    projectId: string,
-    decisionId: string,
-  ): Promise<void> {
-    const { goal } = await requireGoalAccess(context, projectId, "collect");
-    requireActive(goal);
-    await decisionsService.getDecision(context, decisionId);
-    const decision = await projectRecordsRepository.getDecision(context.workspace, decisionId);
-    if (!decision) {
-      throw new WorkspaceError("not_found", `Decision "${decisionId}" was not found.`);
-    }
-    await goalsRepository.atomically(async store => {
-      await store.updateGoal({ ...goal, primaryDecisionId: goal.primaryDecisionId ?? decision.id, updatedAt: now() }, goal.version);
-      await store.linkDecision(context.workspace, goal.id, decision.id);
-    });
-  }
-
   async function buildActiveGoalSummary(
     context: ExecutionContext,
     goal: StoredProject,
@@ -1878,7 +1780,6 @@ export function createProjectsService(options: ProjectsServiceOptions) {
       canCollectEvidence: roleCanCollectEvidence(myRole),
       canDecide: roleCanDecideGoal(myRole),
       canManageGoal: roleCanManageGoal(myRole),
-      ...(goal.primaryDecisionId ? { primaryDecisionId: goal.primaryDecisionId } : {}),
       ...(goal.deadlineAt !== null ? { deadlineAt: new Date(goal.deadlineAt).toISOString() } : {}),
       openFindingsCount: openFindings.length,
       boundResources: bindings.map((b) => ({
@@ -2110,7 +2011,6 @@ export function createProjectsService(options: ProjectsServiceOptions) {
       }
       return recordAdvisorFindingHook(context, input);
     },
-    linkDecisionToGoal,
     async onResourceChanged(workspaceId, resource, detail) {
       if (!onResourceChangedHook) return;
       await onResourceChangedHook(workspaceId, resource, detail);
@@ -2134,7 +2034,6 @@ export function createProjectsService(options: ProjectsServiceOptions) {
     startGoalApproval,
     archiveGoal,
     reopenGoal,
-    linkDecisionToGoal,
     identityFor,
     goalsForResource,
     requireGoalAccess,

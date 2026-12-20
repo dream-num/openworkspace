@@ -2,6 +2,7 @@ import { useState } from "react";
 import { mcpProviders, SIGNED_IN_ROUTE } from "@open-workspace/automation-contracts/connectors";
 import { artworkIcon } from "@open-workspace/client-core/ui/symbol";
 import { useT } from "@open-workspace/client-core/i18n";
+import { TextArea } from "@open-workspace/client-core/ui/TextArea";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import sprite from "./provider-marks.svg?no-inline";
 
@@ -42,9 +43,12 @@ export function McpProvider({ value, address, onSelect }: { value: string; addre
   </label>;
 }
 
-export function RedirectUri() {
+export function RedirectUri({ wrap = false }: { wrap?: boolean }) {
   const t = useT();
-  return <label className="fl-conn-field">{t("flows.connectors.redirectUri")}
-    <input readOnly value={window.location.origin + SIGNED_IN_ROUTE} onFocus={event => event.target.select()}/>
+  const url = window.location.origin + SIGNED_IN_ROUTE;
+  const label = t("flows.connectors.redirectUri");
+  if (wrap) return <TextArea label={label} readOnly dir="ltr" rows={2} value={url} onFocus={event => event.target.select()}/>;
+  return <label className="fl-conn-field">{label}
+    <input readOnly value={url} onFocus={event => event.target.select()}/>
   </label>;
 }

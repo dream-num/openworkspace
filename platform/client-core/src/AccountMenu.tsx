@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useId, useLayoutEffect, useRef,
 import { LoadingBar } from "./ui/LoadingBar";
 import { Avatar } from "./PersonAvatar";
 import type { User } from "@open-workspace/core/api";
-import { useSession } from "./account";
+import { useSession, useSessionAccountItem } from "./account";
 import { useBrand } from "./brand";
 import { useT } from "./i18n";
 import {
@@ -60,6 +60,7 @@ export function AccountMenu({ organization = true, status, children }: {
 } = {}) {
   const t = useT();
   const who = useSession();
+  const shared = useSessionAccountItem(who);
   const tooltipId = useId();
   const [menuOpen, setMenuOpen] = useState(false);
   // Start the split chunk on intent so opening a warm menu needs no Suspense fallback.
@@ -162,8 +163,8 @@ export function AccountMenu({ organization = true, status, children }: {
 
   return <>{organization && <OrganizationMark/>}<Popover
     className={pillName ? "account account-named" : "account"}
-    label={`${t("workspace.account")}: ${name}${user.email ? ` (${user.email})` : ""}${status ? `, ${status.label}` : ""}`}
-    icon={<>{triggerIcon}{status?.icon}</>}
+    label={`${t("workspace.account")}: ${name}${user.email ? ` (${user.email})` : ""}${status ? `, ${status.label}` : ""}${shared?.status ? `, ${shared.status.label}` : ""}`}
+    icon={<>{triggerIcon}{status?.icon}{shared?.status?.icon}</>}
     customTooltip
     tooltip={tooltip}
     describedBy={tooltip ? tooltipId : undefined}
@@ -180,6 +181,6 @@ export function AccountMenu({ organization = true, status, children }: {
     offset={10}
     inset={0}
   >
-    <Suspense fallback={<div className="account-panel"><LoadingBar/></div>}><AccountPanel>{children}</AccountPanel></Suspense>
+    <Suspense fallback={<div className="account-panel"><LoadingBar/></div>}><AccountPanel workspaceItem={shared?.item}>{children}</AccountPanel></Suspense>
   </Popover></>;
 }

@@ -951,8 +951,10 @@ for (const engine of ["sqlite", "postgres"] as const) test(`${engine}: an upgrad
   });
 });
 
-for (const engine of ["sqlite", "postgres"] as const) test(`${engine}: playing, ranges, downloading, sharing and an old address are each limited by the recording's current access, without Drive or Office (RAT-22)`, async (t) => {
-  const { app, who, start, enter, eventually, capability, reaches } = await recording(t, engine);
+for (const composition of [undefined, "mp4", "webm"]) for (const engine of ["sqlite", "postgres"] as const) test(`${engine}: playing, ranges, downloading, sharing and an old address follow current access without Drive or Office (${composition ?? "tracks"}, RAT-22)`, async (t) => {
+  const { app, recorder, who, start, enter, eventually, capability, reaches } = await recording(t, engine,
+    composition === "webm" ? { WORKSPACE_RECORDING_OUTPUT_FORMAT: "webm" } : {});
+  if (composition) await recorder.fault("composition");
   const call = await start(["ada", "bob"]);
   const ada = await enter(who.ada, call.id);
   await ada.publish("microphone");
@@ -963,15 +965,21 @@ for (const engine of ["sqlite", "postgres"] as const) test(`${engine}: playing, 
   const ready = await reaches(id, who.ada, ["ready"]);
   assert.deepEqual(ready.you, { role: "owner", read: true, export: true, share: true, delete: true });
   const object = ready.objects[0];
+  if (composition) {
+    assert.equal(object.name, "meeting." + composition);
+    assert.equal(object.mediaType, "video/" + composition);
+    assert.equal(object.track, undefined);
+    assert.equal(ready.objects[1].track, ready.tracks[0].id);
+  } else assert.equal(object.track, ready.tracks[0].id);
   const address = `/workspace-api/recording/recordings/${id}/objects/${encodeURIComponent(object.name)}`;
   const get = (headers: Headers, url = address, more: Record<string, string> = {}) => app.call("GET", url, undefined, { ...headers, ...more });
 
   // The owner plays it, whole and in ranges, as a player seeks.
   const whole = await app.server.app.inject({ method: "GET", url: address, headers: { host: new URL(app.config.url!).host, ...who.ada } });
   assert.deepEqual([whole.statusCode, whole.headers["content-type"], whole.headers["cache-control"]], [200, object.mediaType, "private, no-store"]);
-  assert.equal(createHash("sha256").update(whole.rawPayload).digest("hex"), object.sha256, "the delivered audio matches its recorded digest");
-  const part = await get(who.ada, address, { range: "bytes=4-9" });
-  assert.deepEqual([part.status, part.headers["content-range"], String(part.body).length], [206, `bytes 4-9/${object.size}`, 6]);
+  assert.equal(createHash("sha256").update(whole.rawPayload).digest("hex"), object.sha256, "the delivered recording matches its recorded digest");
+  const part = await app.server.app.inject({ method: "GET", url: address, headers: { host: new URL(app.config.url!).host, ...who.ada, range: "bytes=4-9" } });
+  assert.deepEqual([part.statusCode, part.headers["content-range"], part.rawPayload], [206, `bytes 4-9/${object.size}`, whole.rawPayload.subarray(4, 10)]);
   assert.equal((await get(who.ada, address, { range: `bytes=${object.size + 5}-` })).status, 416);
 
   // Having been in the call gives nothing: bob neither reads, plays, nor exports it, by address or by capability.
@@ -993,7 +1001,7 @@ for (const engine of ["sqlite", "postgres"] as const) test(`${engine}: playing, 
   // The owner exports: each file with its digest, and an address that asks for the right again.
   const exported = await capability("recording.recording.export", { recording: id }, who.ada);
   assert.equal(exported.status, 200);
-  assert.deepEqual(exported.body.objects.map((entry: { name: string; sha256: string; url: string }) => [entry.name, entry.sha256, entry.url]), ready.objects.map((entry) => [entry.name, entry.sha256, address + "?download=1"]));
+  assert.deepEqual(exported.body.objects.map((entry: { name: string; sha256: string; url: string }) => [entry.name, entry.sha256, entry.url]), ready.objects.map((entry) => [entry.name, entry.sha256, `/workspace-api/recording/recordings/${id}/objects/${entry.name}?download=1`]));
   const downloaded = await get(who.ada, address + "?download=1");
   assert.deepEqual([downloaded.status, String(downloaded.headers["content-disposition"]).startsWith("attachment;")], [200, true]);
   // The same through MCP, the same rules.

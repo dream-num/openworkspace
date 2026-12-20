@@ -21,6 +21,7 @@ import { FeedbackHost } from "./feedback/FeedbackHost";
 import { PanelButtons, PanelHost } from "./panels";
 import { KeptHost } from "./kept";
 import { TooltipHost } from "./TooltipHost";
+import { installScrollbars } from "./scrollbars";
 import { LoadingBar } from "./ui/LoadingBar";
 import { appShellFrame } from "./frames/own";
 import { useShellContribution, useShellMeta } from "./frames/shell-store";
@@ -63,6 +64,7 @@ const FILE_EVENTS = ["files.file.*"];
  * it to someone who has not signed in: they get the sign-in page, and come back to the address they asked for.
  */
 export function Workspace() {
+  useEffect(installScrollbars, []);
   const [route, setRoute] = useState(getRoute);
   const Guest = publicPageFor(route);
   const inPublicPage = Boolean(Guest);

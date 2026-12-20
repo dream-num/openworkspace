@@ -514,6 +514,7 @@
   overflow: auto;
 }
 :root[data-theme="dark"] .ow-ui-dialog { background: var(--ow-color-surface-container-high); }
+.ow-ui-dialog:dir(rtl) { transform: translate(50%, -50%); }
 .ow-ui-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-block-end: 12px; }
 .ow-ui-dialog-title { margin: 0; font: var(--ow-font-weight-bold) var(--ow-font-size-20)/var(--ow-font-line-28) var(--ow-font-family-display); color: var(--ow-color-on-surface); }
 .ow-ui-dialog-desc { margin: 0 0 16px; font: var(--ow-font-weight-regular) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-body); color: var(--ow-color-on-surface-variant); }

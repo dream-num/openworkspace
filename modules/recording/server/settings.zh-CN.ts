@@ -6,6 +6,11 @@ export default {
     label: "允许录制",
     description: "允许已获授权的主持人录制通话。即使部署允许录制，组织仍可关闭此功能。",
   },
+  "recording.outputFormat": {
+    label: "会议录制格式",
+    description: "为所有组织新开始的录制选择合成视频格式。保留原始音视频轨道，纯音频合成使用 Ogg 格式。",
+    options: { mp4: "MP4（H.264 + Opus）", webm: "WebM（VP8 + Opus）" },
+  },
   "recording.autoStart": {
     label: "自动录制会议",
     description: "允许录制时，主持人或联席主持人建立媒体连接后自动录制麦克风、摄像头和共享屏幕。停止录制后，只有主持人手动操作才能再次开始。",

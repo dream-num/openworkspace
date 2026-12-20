@@ -338,8 +338,12 @@ test.describe("UI polish, layout & interactive health audit", () => {
       await page.getByRole("button", { name: "Templates" }).click();
       await expect(page.getByRole("heading", { name: "Approval templates" })).toBeVisible();
       await page.getByRole("button", { name: /New template/i }).click();
-      const minInput = page.locator(".ap-designer-section input[type='number']").first();
-      const maxInput = page.locator(".ap-designer-section input[type='number']").nth(1);
+      const designer = page.locator(".ap-designer");
+      await designer.getByRole("button", { name: "Advanced setup", exact: true }).click();
+      await designer.getByRole("button", { name: "Fields", exact: true }).click();
+      await designer.locator('[data-section="fields"]').getByRole("combobox", { name: "Type", exact: true }).first().selectOption("number");
+      const minInput = designer.getByLabel("Min value", { exact: true });
+      const maxInput = designer.getByLabel("Max value", { exact: true });
       await expect(minInput).toBeVisible();
       await expect(maxInput).toBeVisible();
       const minRect = await minInput.boundingBox();
@@ -385,7 +389,9 @@ test.describe("UI polish, layout & interactive health audit", () => {
       await expect(page.locator(".md-mine-page .ad-card").first()).toBeVisible();
       const cardBorder = await page.locator(".md-mine-page .ad-card").first().evaluate((el) => getComputedStyle(el).borderTopWidth);
       expect(cardBorder).toBe("1px");
-      const eraseBtnRadius = await page.locator(".md-mine-page button.ad-button").last().evaluate((el) => parseFloat(getComputedStyle(el).borderTopLeftRadius));
+      const eraseButton = page.getByRole("button", { name: "Request erasure", exact: true });
+      await expect(eraseButton).toBeVisible();
+      const eraseBtnRadius = await eraseButton.evaluate((el) => parseFloat(getComputedStyle(el).borderTopLeftRadius));
       expect(eraseBtnRadius).toBeGreaterThanOrEqual(16);
       await accountNav.getByRole("link", { name: "Notifications", exact: true }).click();
       await expect(page).toHaveURL(/#\/notifications$/);

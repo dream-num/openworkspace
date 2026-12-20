@@ -251,6 +251,8 @@
 .ow-slack-workspace-badge .product-icon svg { fill: var(--ow-color-on-chrome); }
 
 .ow-slack-rail-items {
+  --ow-color-scrollbar-thumb: color-mix(in srgb, var(--ow-color-on-chrome) 35%, transparent);
+  --ow-color-scrollbar-thumb-hover: color-mix(in srgb, var(--ow-color-on-chrome) 60%, transparent);
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
@@ -600,6 +602,8 @@
   --ow-color-surface-container: color-mix(in srgb, var(--ow-color-on-chrome-container) 12%, var(--ow-color-chrome-container));
   --ow-color-surface-container-high: color-mix(in srgb, var(--ow-color-on-chrome-container) 16%, var(--ow-color-chrome-container));
   --ow-color-on-surface: var(--ow-color-on-chrome-container);
+  --ow-color-scrollbar-thumb: color-mix(in srgb, var(--ow-color-on-chrome-container) 35%, transparent);
+  --ow-color-scrollbar-thumb-hover: color-mix(in srgb, var(--ow-color-on-chrome-container) 60%, transparent);
   --ow-color-on-surface-variant: color-mix(in srgb, var(--ow-color-on-chrome-container) 82%, transparent);
   --ow-color-on-surface-muted: color-mix(in srgb, var(--ow-color-on-chrome-container) 72%, transparent);
   --ow-color-primary: var(--ow-color-on-chrome-container);

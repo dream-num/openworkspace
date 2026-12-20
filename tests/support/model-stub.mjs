@@ -104,7 +104,7 @@ function sample(schema) {
   const type = Array.isArray(schema.type) ? schema.type.find((each) => each !== "null") : schema.type;
   if (schema.enum) return schema.enum[0];
   if (type === "object") return Object.fromEntries(Object.entries(schema.properties ?? {}).map(([name, value]) => [name, sample(value)]));
-  if (type === "array") return [];
+  if (type === "array") return Array.from({ length: schema.minItems ?? 0 }, () => sample(schema.items));
   if (type === "number" || type === "integer") return 1;
   if (type === "boolean") return true;
   return "stub";

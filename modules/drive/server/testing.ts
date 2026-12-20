@@ -225,6 +225,26 @@ export function filesRepositoryContract(name: string, make: () => FilesRepositor
     assert.deepEqual(await store.referencedBlobs([]), []);
   });
 
+  test(`${name}: approval upload pins survive replacement and leave with the source file`, async () => {
+    const store = await make();
+    const id = "submitted";
+    const hash = "a".repeat(64);
+    const replacement = "b".repeat(64);
+    await store.put(one, "ada", entry(id, { kind: "upload" }));
+    await store.putContent(one, id, { kind: "bytes", blob: "original", sha256: hash, size: 5 });
+    assert.equal(await store.retainUpload(two, id, hash), false);
+    assert.equal(await store.retainUpload(one, id, replacement), false);
+    assert.equal(await store.retainUpload(one, id, hash), true);
+    await store.putContent(one, id, { kind: "bytes", blob: "replacement", sha256: replacement, size: 8 });
+    assert.equal(await store.retainUpload(one, id, hash), true);
+    assert.equal(await store.retainedUpload(one, id, hash), "original");
+    assert.equal(await store.retainedUpload(two, id, hash), undefined);
+    assert.deepEqual((await store.referencedBlobs(["original", "replacement"])).sort(), ["original", "replacement"]);
+    await store.remove(one, [id]);
+    assert.equal(await store.retainedUpload(one, id, hash), undefined);
+    assert.deepEqual(await store.referencedBlobs(["original", "replacement"]), []);
+  });
+
   test(`${name}: a part is its file's, written once under its name, named among the kept bytes, and goes with the file (OD1)`, async () => {
     const store = await make();
     await store.put(one, "ada", entry("p1", { kind: "doc" }));

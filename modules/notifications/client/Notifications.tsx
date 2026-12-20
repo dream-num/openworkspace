@@ -8,7 +8,10 @@ import { PeoplePicker } from "@open-workspace/client-core/people/PeoplePicker";
 import { Popover } from "@open-workspace/client-core/shell";
 import { listFiles } from "@open-workspace/client-core/storage";
 import type { WorkspaceFile } from "@open-workspace/client-core/model";
-import { EllipsisVertical, X } from "@open-workspace/client-core/ui/icons";
+import { Button } from "@open-workspace/client-core/ui/Button";
+import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
+import { TextField } from "@open-workspace/client-core/ui/TextField";
+import { EllipsisVertical, Plus, X } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { ATTENTION_FILTER_KINDS, type AttentionKindDeclaration, type AttentionPreferencesView } from "@open-workspace/core/attention";
 import { DEFAULT_RESOURCE_SUBSCRIPTION, type DeviceView, type NotificationPreferences, type ResourceNotificationSubscription } from "@open-workspace/core/notification";
@@ -50,7 +53,7 @@ export default function Notifications({ app, route }: AppPageProps) {
   const pane = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => { pane.current?.scrollTo(0, 0); }, [route]);
   return <PageSurface mode="workspace" app={app} className="ph nt-page" rootRef={pane}>
-    <main className="nt-main">
+    <main className="ac-page nt-main">
       <nav className="nt-tabs" aria-label={t("notifications.title")}>
         <a href="#/notifications" aria-current={settings ? undefined : "page"}>{t("notifications.title")}</a>
         <a href="#/notifications/settings" aria-current={settings ? "page" : undefined}>{t("notifications.settings")}</a>
@@ -106,6 +109,8 @@ function SettingsView() {
     return { ...prefs, ...changes };
   });
   const [declaredKinds, setDeclaredKinds] = useState<AttentionKindDeclaration[]>([]);
+  const [kindFilter, setKindFilter] = useState("");
+  const [collapseDraft, setCollapseDraft] = useState<string>();
   const [newDigestTime, setNewDigestTime] = useState("12:00");
   const [devices, setDevices] = useState<DeviceView[]>();
   const [fileSubs, setFileSubs] = useState<ResourceNotificationSubscription[]>();
@@ -182,6 +187,12 @@ function SettingsView() {
 
   const desktopNote = desktop === "unsupported" ? t("notifications.desktop.unsupported") : desktop === "blocked" ? t("notifications.desktop.blocked")
     : desktop === "ask" ? t("notifications.desktop.ask") : t("notifications.desktop.note");
+  const kinds = declaredKinds.length ? declaredKinds : ATTENTION_FILTER_KINDS;
+  const query = kindFilter.trim().toLowerCase();
+  const visibleKinds = kinds.map(kind => ({
+    id: kind.id,
+    name: attentionKindName(t, kind.id, "description" in kind ? kind.description : undefined),
+  })).filter(kind => kind.name.toLowerCase().includes(query));
   const active = devices?.filter((device) => device.revokedAt === undefined) ?? [];
   return <>
     {message && <p className={`nt-message ${message.failed ? "failed" : ""}`} role={message.failed ? "alert" : "status"}>
@@ -207,10 +218,19 @@ function SettingsView() {
       </label>
       <label className="nt-row">
         <span><strong>{t("notifications.attention.cardCollapseSeconds")}</strong><small>{t("notifications.attention.cardCollapseSecondsHint")}</small></span>
-        <input className="nt-num-input" type="number" min={5} max={300} value={attentionPrefs.cardCollapseSeconds}
-          onChange={(event) => {
-            const val = Number(event.target.value);
-            if (Number.isInteger(val) && val >= 5 && val <= 300) void saveAttentionPref({ cardCollapseSeconds: val });
+        <TextField className="nt-num-input" type="number" min={5} max={300} required
+          value={collapseDraft ?? attentionPrefs.cardCollapseSeconds}
+          onChange={event => setCollapseDraft(event.target.value)}
+          onKeyDown={event => {
+            if (event.key === "Enter") event.currentTarget.blur();
+            if (event.key === "Escape") setCollapseDraft(undefined);
+          }}
+          onBlur={event => {
+            const seconds = event.currentTarget.valueAsNumber;
+            setCollapseDraft(undefined);
+            if (event.currentTarget.validity.valid && seconds !== attentionPrefs.cardCollapseSeconds) {
+              saveAttentionPref({ cardCollapseSeconds: seconds });
+            }
           }}/>
       </label>
       <label className="nt-row">
@@ -219,53 +239,61 @@ function SettingsView() {
           onChange={(event) => void saveAttentionPref({ digestMail: event.target.checked })}/>
       </label>
       <div className="nt-muted-list">
-        <p className="nt-note"><strong>{t("notifications.attention.digestTimes")}</strong> — {t("notifications.attention.digestTimesHint")}</p>
+        <p className="nt-note"><strong>{t("notifications.attention.digestTimes")}</strong> {t("notifications.attention.digestTimesHint")}</p>
         <div className="nt-muted-chips">
-          {attentionPrefs.digestTimes.map((slot) => <button key={slot} type="button" className="nt-text-button"
-            onClick={() => void saveAttentionPref({ digestTimes: attentionPrefs.digestTimes.filter((s) => s !== slot) })}>
-            {t("notifications.attention.removeDigestTime", { time: slot })}
-          </button>)}
-          <input type="time" aria-label={t("notifications.attention.addDigestTimeLabel")} value={newDigestTime}
-            onChange={(event) => setNewDigestTime(event.target.value)}/>
-          <button type="button" className="nt-outline-button" onClick={() => {
-            const clean = newDigestTime.trim();
-            if (!/^\d{2}:\d{2}$/.test(clean) || attentionPrefs.digestTimes.includes(clean)) return;
-            void saveAttentionPref({ digestTimes: [...attentionPrefs.digestTimes, clean].sort() });
-          }}>{t("notifications.attention.addDigestTime")}</button>
+          {attentionPrefs.digestTimes.map(slot => <Button key={slot} variant="tonal"
+            aria-label={t("notifications.attention.removeDigestTime", { time: slot })}
+            onClick={() => saveAttentionPref({ digestTimes: attentionPrefs.digestTimes.filter(time => time !== slot) })}>
+            <bdi>{slot}</bdi><X size={16} aria-hidden/>
+          </Button>)}
+          <div className="nt-new-time">
+            <TextField type="time" aria-label={t("notifications.attention.addDigestTimeLabel")} value={newDigestTime}
+              onChange={event => setNewDigestTime(event.target.value)}/>
+            <Button variant="outlined" icon={Plus} disabled={!newDigestTime || attentionPrefs.digestTimes.includes(newDigestTime)}
+              onClick={() => saveAttentionPref({ digestTimes: [...attentionPrefs.digestTimes, newDigestTime].sort() })}>
+              {t("notifications.attention.addDigestTime")}
+            </Button>
+          </div>
         </div>
       </div>
       <div className="nt-muted-list">
-        <p className="nt-note"><strong>{t("notifications.attention.desktopKinds")}</strong> — {t("notifications.attention.desktopKindsHint")}</p>
+        <p className="nt-note"><strong>{t("notifications.attention.desktopKinds")}</strong> {t("notifications.attention.desktopKindsHint")}</p>
+        <div className="nt-kind-search">
+          <TextField type="search" aria-label={t("notifications.attention.filterKinds")} placeholder={t("notifications.attention.filterKinds")}
+            value={kindFilter} onChange={event => setKindFilter(event.target.value)}
+            onKeyDown={event => { if (event.key === "Escape") setKindFilter(""); }}/>
+        </div>
+        {query && !visibleKinds.length && <p className="nt-note" role="status">{t("notifications.attention.noKinds")}</p>}
         <div className="nt-muted-chips">
-          {(declaredKinds.length ? declaredKinds.map((k) => k.id) : ATTENTION_FILTER_KINDS.map((k) => k.id)).map((kindId) => {
+          {visibleKinds.map(({ id: kindId, name }) => {
             const checked = attentionPrefs.desktopKinds.includes(kindId);
             return <label key={kindId} className="nt-kind-toggle">
-              <input type="checkbox" checked={checked} onChange={(event) => {
+              <Checkbox checked={checked} onChange={(event) => {
                 const next = event.target.checked
                   ? [...attentionPrefs.desktopKinds, kindId]
                   : attentionPrefs.desktopKinds.filter((k) => k !== kindId);
                 void saveAttentionPref({ desktopKinds: next });
               }}/>
-              <span>{attentionKindName(t, kindId, declaredKinds.find((kind) => kind.id === kindId)?.description)}</span>
+              <span>{name}</span>
             </label>;
           })}
         </div>
       </div>
       <div className="nt-muted-list">
-        <p className="nt-note"><strong>{t("notifications.attention.delegateHeading")}</strong> — {t("notifications.attention.delegateHint")}</p>
+        <p className="nt-note"><strong>{t("notifications.attention.delegateHeading")}</strong> {t("notifications.attention.delegateHint")}</p>
         {attentionPrefs.delegateUserId && <p className="nt-note">
           {t("notifications.attention.delegateCurrent", { name: attentionPrefs.delegateUserName ?? attentionPrefs.delegateUserId })}{" "}
           <button type="button" className="nt-text-button" onClick={() => void saveAttentionPref({ delegateUserId: null })}>
             {t("notifications.attention.delegateClear")}
           </button>
         </p>}
-        <PeoplePicker
+        <div className="nt-delegate"><PeoplePicker floating
           kinds={["person"]}
           label={t("notifications.attention.delegatePickerLabel")}
           placeholder={t("notifications.attention.delegatePlaceholder")}
           exclude={who?.principal?.user.id ? [who.principal.user.id] : undefined}
           onPick={(entry) => void saveAttentionPref({ delegateUserId: entry.id })}
-        />
+        /></div>
       </div>
       {attentionPrefs.mutedKinds.length > 0 && <div className="nt-muted-list">
         <p className="nt-note">{t("notifications.attention.mutedKindsHeading")}</p>
@@ -289,8 +317,8 @@ function SettingsView() {
             const name = sourceName(entry.app, locale);
             return <tr key={entry.app}>
               <th scope="row">{name}</th>
-              <td><input type="checkbox" aria-label={t("notifications.apps.inAppFor", { app: name })} checked={entry.inApp} disabled={savingPreference} onChange={(event) => void changePreference(entry.app, { inApp: event.target.checked })}/></td>
-              <td><input type="checkbox" aria-label={t("notifications.apps.pushFor", { app: name })} checked={entry.push && preferences.pushAllowed} disabled={savingPreference || !entry.inApp || !preferences.pushAllowed}
+              <td><Checkbox aria-label={t("notifications.apps.inAppFor", { app: name })} checked={entry.inApp} disabled={savingPreference} onChange={(event) => void changePreference(entry.app, { inApp: event.target.checked })}/></td>
+              <td><Checkbox aria-label={t("notifications.apps.pushFor", { app: name })} checked={entry.push && preferences.pushAllowed} disabled={savingPreference || !entry.inApp || !preferences.pushAllowed}
                 title={!preferences.pushAllowed ? t("notifications.apps.pushOff") : !entry.inApp ? t("notifications.apps.pushNeedsList") : undefined}
                 onChange={(event) => void changePreference(entry.app, { push: event.target.checked })}/></td>
             </tr>;

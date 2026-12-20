@@ -11,7 +11,8 @@ import { answerInvitation, refreshSession, signOut, switchWorkspace, useSession 
 import { groupAccountApps, useAccountApps } from "./account-apps";
 import { Avatar } from "./AccountMenu";
 import { AppearanceSection } from "./AppearanceControl";
-import type { AppManifest } from "./apps";
+import { notificationStream, type AppManifest } from "./apps";
+import { DoNotDisturbEntry } from "./ui/DoNotDisturb";
 import { fetchSelfProfile, type ProfileState } from "./avatar";
 import { ProfileAvatarControls } from "./ProfileAvatarControls";
 import { callCapability } from "./capabilities";
@@ -114,7 +115,7 @@ function FirstTimeSetup({ guest }: { guest: boolean }) {
  * with trailing chevrons, organization switching and invitations, and a clean footer action bar for signing out.
  * It loads with the first opening, so that the script every visit starts with stays small.
  */
-export default function AccountPanel({ children }: { children?: ReactNode }) {
+export default function AccountPanel({ workspaceItem, children }: { workspaceItem?: ReactNode; children?: ReactNode }) {
   const t = useT();
   const who = useSession();
   const accountApps = useAccountApps();
@@ -247,6 +248,8 @@ export default function AccountPanel({ children }: { children?: ReactNode }) {
         <button type="button" className="account-close" aria-label={t("workspace.close")} title={t("workspace.close")}><X size={20}/></button>
       </div>
 
+      {/* Keep the rows under the pointer in place while the notification overlay loads. */}
+      {workspaceItem ?? (current && notificationStream(who?.servicesOff) && <DoNotDisturbEntry until={null}/>)}
       {children}
       {withAccounts && current && !editing && (
         <div className="account-quick" role="group" aria-label={t("workspace.account.quickActions")}>

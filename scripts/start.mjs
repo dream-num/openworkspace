@@ -12,8 +12,10 @@ import { join, relative, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import { parseEnv } from "node:util";
-import { complete, loadFeatures, without as withoutFeature } from "./features.mjs";
+import { complete, installedFeatures, loadFeatures, without as withoutFeature } from "./features.mjs";
 import { shouldStartCoversCompanion, startLocalCoversCompanion } from "./covers.mjs";
+import { hasRecorderTools, launchRecorder, recorderDisabled, recorderHome, recorderEnabled } from "../apps/cli/src/recorder-tools.ts";
+import { readDeploymentFile } from "../platform/server-core/src/config/loader.ts";
 import { writeModuleLists } from "./modules.mjs";
 
 const DEFAULT_PORT_START = 3010;
@@ -191,6 +193,7 @@ export function parseStartArgs(argv = []) {
     without: undefined,
     minimal: false,
     noMedia: false,
+    noRecorder: false,
     noCovers: false,
     devArgs: [],
   };
@@ -246,6 +249,8 @@ export function parseStartArgs(argv = []) {
       result.without = parseFeatureList(arg.slice("--without=".length), "--without");
     } else if (arg === "--minimal") {
       result.minimal = true;
+    } else if (arg === "--no-recorder") {
+      result.noRecorder = true;
     } else if (arg === "--no-media") {
       result.noMedia = true;
     } else if (arg === "--no-covers") {
@@ -499,8 +504,9 @@ export function formatHelp() {
     "  --trust            Trust the local HTTPS root CA on this device once (implies --https)",
     "  --only <list>      Start core plus only the named features (comma-separated)",
     "  --without <list>   Start all features except the named ones (comma-separated)",
-    "  --minimal          Skip local Meet media, call-voice, and file covers companion services",
-    "  --no-media         Alias to skip local Meet media and call-voice companion services",
+    "  --minimal          Skip local Meet media, call-voice, recording and file covers services",
+    "  --no-media         Skip local Meet media, call-voice and recording services",
+    "  --no-recorder      Skip the meeting recorder on this server for this run. OpenH264 Video Codec provided by Cisco Systems, Inc.",
     "  --no-covers        Skip starting the local file covers companion service",
     "  --fresh            Use a clean temporary data directory under .data/fresh-*",
     "  --local            Start in single-user local mode without accounts",
@@ -573,8 +579,9 @@ export function ensureLocalServiceSecrets(dataDir) {
     mediaSecret: secret(existing.mediaSecret),
     grantKey: secret(existing.grantKey),
     callVoiceSecret: secret(existing.callVoiceSecret),
+    recorderSecret: secret(existing.recorderSecret),
   };
-  if (next.mediaSecret !== existing.mediaSecret || next.grantKey !== existing.grantKey || next.callVoiceSecret !== existing.callVoiceSecret || !existsSync(filePath)) {
+  if (next.recorderSecret !== existing.recorderSecret || next.mediaSecret !== existing.mediaSecret || next.grantKey !== existing.grantKey || next.callVoiceSecret !== existing.callVoiceSecret || !existsSync(filePath)) {
     writeFileSync(filePath, `${JSON.stringify(next, null, 2)}\n`, { mode: 0o600 });
   }
   return next;
@@ -704,13 +711,17 @@ function spawnCompanionService({ serviceDir, env, label, timeoutMs = COMPANION_R
   });
 }
 
-/** Auto-starts local Meet companion services (`services/media`, `services/call-voice`) when enabled; degrades gracefully. */
-async function startLocalCompanions({ root, dataDir, plan, env, envFile, apiPort, lanIp }) {
+export function shouldStartRecorder({ args, env, selectedFeatures, settings }) {
+  if (args.minimal || args.noMedia || args.noRecorder || args.dev || !selectedFeatures.has("recording")) return false;
+  return recorderEnabled(env, settings);
+}
+
+async function startLocalCompanions({ root, dataDir, plan, env, envFile, apiPort, lanIp, home }) {
   const started = [];
   const injectedEnv = {};
   let mediaReady = false;
   let callVoiceReady = false;
-  if (!plan.media && !plan.callVoice) {
+  if (!plan.media && !plan.callVoice && !plan.recorder) {
     return { children: started, env: injectedEnv, mediaReady, callVoiceReady };
   }
 
@@ -778,11 +789,23 @@ async function startLocalCompanions({ root, dataDir, plan, env, envFile, apiPort
     }
   }
 
+  if (plan.recorder && !recorderDisabled(home) && (hasRecorderTools(home) || (defined("WORKSPACE_FFMPEG") && defined("WORKSPACE_FFPROBE")))) {
+    try {
+      if (await ensureServiceInstalled(root, "recorder", ["@open-workspace", "core"], "Meet recorder")) {
+        const running = await launchRecorder({ entry: join(root, "services/recorder/main.ts"), home, data: dataDir,
+          secret: secrets.recorderSecret, env: { ...envFile, ...env } });
+        started.push(running.child);
+        Object.assign(injectedEnv, running.env);
+      }
+    } catch (error) {
+      console.warn(`Meet recorder skipped (${error.message}). Run pnpm recorder:install or pass --no-recorder.`);
+    }
+  }
   return { children: started, env: injectedEnv, mediaReady, callVoiceReady };
 }
 
 /** Summarizes active workspace capabilities for the startup banner. */
-export function formatServicesSummary({ chatIncluded = true, matrixConfigured = false, meetIncluded = true, mediaReady = false, callVoiceReady = false, externalMedia = false, minimal = false, coversStatus }) {
+export function formatServicesSummary({ chatIncluded = true, matrixConfigured = false, meetIncluded = true, mediaReady = false, callVoiceReady = false, recorderReady = false, externalMedia = false, minimal = false, coversStatus }) {
   const parts = [];
   if (chatIncluded) parts.push(matrixConfigured ? "Chat (Matrix)" : "Chat (built-in)");
   if (meetIncluded) {
@@ -792,6 +815,7 @@ export function formatServicesSummary({ chatIncluded = true, matrixConfigured = 
     else if (minimal) parts.push("Meet media (skipped)");
     else parts.push("Meet signaling only");
   }
+  if (recorderReady) parts.push("Recorder (ready)");
   if (coversStatus) parts.push(`Covers (${coversStatus})`);
   return parts.length ? parts.join(" · ") : undefined;
 }
@@ -956,8 +980,14 @@ async function main() {
     envFile,
     selectedFeatures,
   });
+  const recorderEnv = { ...envFile, ...process.env };
+  companionPlan.recorder = shouldStartRecorder({
+    args, env: recorderEnv, selectedFeatures: selectedFeatures ?? installedFeatures(root).selected,
+    settings: readDeploymentFile(recorderEnv.WORKSPACE_CONFIG_FILE),
+  });
   const companions = await startLocalCompanions({
     root,
+    home: recorderHome(resolve(root, recorderEnv.WORKSPACE_DATA?.trim() || ".data")),
     dataDir: resolvedDataDir,
     plan: companionPlan,
     env: process.env,
@@ -1012,6 +1042,7 @@ async function main() {
     meetIncluded: !selectedFeatures || selectedFeatures.has("meet") || selectedFeatures.has("rtc"),
     mediaReady: companions.mediaReady,
     callVoiceReady: companions.callVoiceReady,
+    recorderReady: Boolean(companions.env.WORKSPACE_RECORDING_URL),
     externalMedia: Boolean(process.env.WORKSPACE_RTC_MEDIA_URL?.trim() || envFile.WORKSPACE_RTC_MEDIA_URL?.trim()),
     minimal: Boolean(args.minimal || args.noMedia),
     coversStatus,

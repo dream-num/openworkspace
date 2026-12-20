@@ -1,7 +1,7 @@
 {
   "engine": "postgres",
-  "lastMigrationId": 876,
-  "migrationCount": 374,
+  "lastMigrationId": 878,
+  "migrationCount": 376,
   "migrations": {
     "1": {
       "name": "files",
@@ -1498,9 +1498,17 @@
     "876": {
       "name": "remember edited default template groups",
       "sha256": "2d5755a741ffec4cab048017447c5d2da74f594dd136f035acf95647732c22b9"
+    },
+    "877": {
+      "name": "scope approval cover and link approved leave",
+      "sha256": "6aeee63157ce17abcbe9cec9d1a669f8a198c96c7f8de156f98bf3178c34cd01"
+    },
+    "878": {
+      "name": "approval categories and report subscriptions",
+      "sha256": "d400fcec36e18210d96427f4991158c6f4141d5e45fed018c0aac54f6f9834ae"
     }
   },
-  "migrationsHash": "61ccf20044773c8e0471bd73a45f5f8166a41944f7c0356ca964d3e70ce81c03",
+  "migrationsHash": "35365ed2b2162b9dfa7dcd7e0376f999fb35c81bcbc546722379571ceb19afa9",
   "schemaVersion": 1,
   "tables": {
     "account_links": {
@@ -3712,6 +3720,13 @@
           "primaryKey": 0,
           "type": "integer"
         },
+        "cover_json": {
+          "default": null,
+          "generated": false,
+          "notNull": false,
+          "primaryKey": 0,
+          "type": "text"
+        },
         "delegate_user_id": {
           "default": null,
           "generated": false,
@@ -4136,6 +4151,69 @@
       ],
       "uniqueConstraints": []
     },
+    "approvals_settings": {
+      "columns": {
+        "due_at": {
+          "default": null,
+          "generated": false,
+          "notNull": false,
+          "primaryKey": 0,
+          "type": "bigint"
+        },
+        "owner_id": {
+          "default": null,
+          "generated": false,
+          "notNull": true,
+          "primaryKey": 2,
+          "type": "text"
+        },
+        "revision": {
+          "default": null,
+          "generated": false,
+          "notNull": true,
+          "primaryKey": 0,
+          "type": "integer"
+        },
+        "settings_json": {
+          "default": null,
+          "generated": false,
+          "notNull": true,
+          "primaryKey": 0,
+          "type": "text"
+        },
+        "workspace_id": {
+          "default": null,
+          "generated": false,
+          "notNull": true,
+          "primaryKey": 1,
+          "type": "text"
+        }
+      },
+      "foreignKeys": [
+        {
+          "from": [
+            "workspace_id"
+          ],
+          "onDelete": "CASCADE",
+          "onUpdate": "NO ACTION",
+          "table": "workspaces",
+          "to": [
+            "id"
+          ]
+        }
+      ],
+      "indexes": {
+        "approvals_settings_due": {
+          "definition": "CREATE INDEX approvals_settings_due ON public.approvals_settings USING btree (due_at) WHERE (due_at IS NOT NULL)",
+          "unique": false
+        }
+      },
+      "primaryKey": [
+        "workspace_id",
+        "owner_id"
+      ],
+      "uniqueConstraints": []
+    },
     "approvals_steps": {
       "columns": {
         "active_at": {
@@ -4306,6 +4384,13 @@
     },
     "approvals_template_versions": {
       "columns": {
+        "category": {
+          "default": null,
+          "generated": false,
+          "notNull": false,
+          "primaryKey": 0,
+          "type": "text"
+        },
         "chain_spec_json": {
           "default": null,
           "generated": false,
@@ -22987,6 +23072,13 @@
     "drive_file_approvals": {
       "columns": {
         "approval_summary": {
+          "default": null,
+          "generated": false,
+          "notNull": false,
+          "primaryKey": 0,
+          "type": "text"
+        },
+        "classification_json": {
           "default": null,
           "generated": false,
           "notNull": false,

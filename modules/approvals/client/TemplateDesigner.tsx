@@ -1,21 +1,27 @@
+import { DepartmentPicker } from "@open-workspace/client-core/people/DepartmentPicker";
+import { DesignTools, type Tool } from "./DesignTools";
+import { RouteCanvas } from "./RouteCanvas";
 import { PeoplePicker } from "@open-workspace/client-core/people/PeoplePicker";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
+import { Button } from "@open-workspace/client-core/ui/Button";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
 import { displayMoney } from "@open-workspace/client-core/localization";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
-import { Archive, Check, GitBranch, Layers, Plus, RefreshCw, Trash2 } from "@open-workspace/client-core/ui/icons";
+import { ArrowUp, ArrowDown, Archive, Check, Play, GitBranch, Sparkles, Layers, Plus, RefreshCw, Trash2 } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import {
   approvalFormFieldsOf,
   defaultSpecialCases,
+  normalizeSpecialCases,
   formQuestionTypes,
   normalizeFieldOptions,
   type ApprovalChainNode,
-  type ApprovalConditionOp,
+  type ApprovalSubmitterAudience,
   type ApprovalFieldType,
+  type ApprovalDesignReview,
   type ApprovalFormField,
   type ApprovalFormSchema,
   type ApprovalSpecialCasesConfig,
@@ -29,11 +35,14 @@ import {
   type FormChoiceOption,
   type FormSection,
 } from "@open-workspace/core/approvals";
-import { savedStarterText, starterChoice, starterText } from "@open-workspace/core/approval-starters";
+import { readDraft, useApprovalScope, writeDraft } from "./drafts";
+import { Condition, incompleteRoute, RouteTest, VersionCompare } from "./RouteConditions";
+import { starterSchema, savedStarterText, starterChoice, starterText } from "@open-workspace/core/approval-starters";
 import { localizeStarter } from "./starters";
 import { approvalsApi, type DepartmentOption, type OrgRoleOption } from "./api";
 
 interface TemplateDesignerProps {
+  categories: import("@open-workspace/core/approvals").ApprovalCategory[];
   templates: ApprovalTemplateView[];
   starters: ApprovalStarterTemplate[];
   canManage: boolean;
@@ -43,15 +52,53 @@ interface TemplateDesignerProps {
   onStartRequest: (templateId: string) => void;
 }
 
+const designerSections = ["basics", "fields", "chain", "specialCases", "reporting", "versions"] as const;
+
+function DesignerWorkspace({ simple, hasVersions, children }: { simple: boolean; hasVersions: boolean; children: ReactNode }) {
+  const t = useT();
+  const editor = useRef<HTMLDivElement>(null);
+  const [current, setCurrent] = useState<typeof designerSections[number]>("basics");
+  function jumpTo(section: typeof designerSections[number]) {
+    setCurrent(section);
+    // Hash links would leave the editor and lose the draft.
+    const target = editor.current?.querySelector<HTMLElement>(`[data-section="${section}"]`);
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: "start" });
+  }
+
+  return (
+    <div className="ap-designer" data-simple={simple || undefined}>
+      {!simple && <nav className="ap-designer-nav" aria-label={t("approvals.templates.heading")}>
+        {designerSections.map((section) => (section !== "versions" || hasVersions) && (
+          <button type="button" key={section} aria-current={current === section ? "location" : undefined}
+            onClick={event => {
+              event.currentTarget.scrollIntoView({ inline: "nearest", block: "nearest" });
+              jumpTo(section);
+            }}>
+            {t(`approvals.designer.nav.${section}`)}
+          </button>
+        ))}
+      </nav>}
+      <div ref={editor} className="ap-form" style={{ gap: 16 }} onFocusCapture={event => {
+        const section = event.target.closest<HTMLElement>("[data-section]")?.dataset.section;
+        const active = designerSections.find(item => item === section);
+        if (active) setCurrent(active);
+      }}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
 const FIELD_TYPES: readonly ApprovalFieldType[] = formQuestionTypes;
 
-function ApproverPicker({ ids, onChange }: { ids: string[]; onChange: (ids: string[]) => void }) {
+function ApproverPicker({ ids, onChange, submitters }: { ids: string[]; submitters?: boolean; onChange: (ids: string[]) => void }) {
   const t = useT();
   return <div className="ap-field">
-    <PeoplePicker label={t("approvals.target.users")} placeholder={t("approvals.detail.pickApproverPlaceholder")}
+    <PeoplePicker label={t("approvals.target.users")} placeholder={t(submitters ? "approvals.form.pickPerson" : "approvals.detail.pickApproverPlaceholder")}
       kinds={["person"]} exclude={ids}
       onPick={person => { if (!ids.includes(person.id)) onChange([...ids, person.id]); }}/>
-    {ids.length === 0 ? <p className="ap-muted">{t("approvals.designer.chooseUser")}</p>
+    {ids.length === 0 ? !submitters && <p className="ap-muted">{t("approvals.designer.chooseUser")}</p>
       : <div className="ap-chip-row">{ids.map(id => <span className="ap-pill" key={id}>
           <PersonChip id={id} size={20}/>
           <IconButton icon={Trash2} size="sm" label={t("approvals.action.remove")} onClick={() => onChange(ids.filter(user => user !== id))}/>
@@ -74,20 +121,20 @@ function decodeBranch(val: string): FormBranchTarget {
 function createEmptyDraft(t: ReturnType<typeof useT>) {
   return {
     id: "" as string,
+    revision: undefined as number | undefined,
     name: "",
     slug: "",
     category: "general",
     description: "",
     scopeDepartmentId: "",
+    submitterAudience: { kind: "everyone" } as ApprovalSubmitterAudience,
     formSchema: {
-      defaultCurrency: "USD",
-      amountFieldId: "",
       fields: [
         { id: "title", label: t("approvals.draft.title"), type: "short_text", required: true },
-        { id: "amount", label: t("approvals.draft.amount"), type: "currency" },
         { id: "reason", label: t("approvals.draft.details"), type: "paragraph" },
       ],
     } as ApprovalFormSchema,
+    chain: { showUpcomingProgress: true } as Omit<ApprovalTemplateView["chainSpec"], "nodes">,
     nodes: [
       { id: "step-1", kind: "step", label: t("approvals.draft.manager"), mode: "any_one", target: { kind: "manager", level: 1 } },
     ] as ApprovalChainNode[],
@@ -98,22 +145,73 @@ function createEmptyDraft(t: ReturnType<typeof useT>) {
   };
 }
 
-const categories = ["general", "finance", "hr", "travel", "procurement", "legal"];
-
-export function TemplateDesigner({ templates, starters: originals, canManage, initialStarterSlug, initialEditId, onRefresh, onStartRequest }: TemplateDesignerProps) {
+export function TemplateDesigner({ categories, templates, starters: originals, canManage, initialStarterSlug, initialEditId, onRefresh, onStartRequest }: TemplateDesignerProps) {
   const t = useT();
   const locale = useLocale();
+  function activeCategory(id: string) {
+    const selected = categories.find(c => c.id === id);
+    return selected?.mergedInto ?? (selected?.enabled ? id : categories.find(c => c.enabled)?.id ?? id);
+  }
   const starters = useMemo(() => originals.map((item) => localizeStarter(item, locale)), [originals, locale]);
 
   const [groups, setGroups] = useState<{ id: string; name: string }[]>([]);
   const [departments, setDepartments] = useState<DepartmentOption[]>([]);
   const [roles, setRoles] = useState<OrgRoleOption[]>([]);
+  const [advanced, setAdvanced] = useState(false);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(() => createEmptyDraft(t));
+  const [release, setRelease] = useState<ApprovalTemplateView>();
+  const [tool, setTool] = useState<Tool>();
+  const [beforePlan, setBeforePlan] = useState<typeof draft>();
+  const input = useMemo(() => ({
+    id: draft.id || undefined, scopeDepartmentId: draft.scopeDepartmentId || null, expectedRevision: draft.revision,
+    design: {
+      name: draft.name, formSchema: draft.formSchema, chainSpec: { ...draft.chain, nodes: draft.nodes }, specialCases: draft.specialCases,
+      departmentOverrides: draft.departmentOverrides, submitterAudience: draft.submitterAudience,
+    },
+  }), [draft]);
   const [versions, setVersions] = useState<ApprovalTemplateVersionView[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const scope = useApprovalScope();
+  const [draftSource, setDraftSource] = useState("");
+  const resumeKey = scope && draftSource && scope + ".template." + draftSource;
+  const [draftError, setDraftError] = useState(false);
+  const [restored, setRestored] = useState(false);
+  const baseline = useRef("");
+  function begin(original: typeof draft, source: string, detailed: boolean) {
+    const key = scope && scope + ".template." + source;
+    const saved = readDraft<{ original: string; draft: typeof draft; advanced: boolean }>(key);
+    baseline.current = JSON.stringify(original);
+    const current = saved?.original === baseline.current ? saved : undefined;
+    setDraft(current?.draft ?? original);
+    setDraftSource(source);
+    setAdvanced(current?.advanced ?? detailed);
+    setRestored(!!current);
+    setDraftError(false);
+    routes.current.clear();
+    setSelectNew(0);
+    setBeforePlan(undefined);
+    setEditing(true);
+  }
+  const changed = editing && JSON.stringify(draft) !== baseline.current;
+  useEffect(() => {
+    if (!editing) return;
+    if (!changed) {
+      writeDraft(resumeKey);
+      setDraftError(false);
+      return;
+    }
+    setNotice("");
+    const ok = writeDraft(resumeKey, { original: baseline.current, draft, advanced });
+    setDraftError(!ok);
+    if (!ok) {
+      const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = true; };
+      window.addEventListener("beforeunload", warn);
+      return () => window.removeEventListener("beforeunload", warn);
+    }
+  }, [editing, changed, draft, advanced, resumeKey]);
   const [openedStarter, setOpenedStarter] = useState("");
 
   useEffect(() => {
@@ -129,25 +227,30 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
     const starter = starters.find((s) => s.slug === initialStarterSlug);
     if (!starter) return;
     setOpenedStarter(initialStarterSlug);
+    customizeStarter(starter);
+  }, [initialStarterSlug, canManage, starters, openedStarter]);
+
+  function customizeStarter(starter: ApprovalStarterTemplate) {
     setError("");
     setNotice("");
-    setDraft({
-      id: "",
+    begin({
+      id: "", revision: undefined,
       name: starter.name,
-      slug: "",
-      category: starter.category,
+      slug: templates.some(item => item.slug === starter.slug) ? "" : starter.slug,
+      category: activeCategory(starter.category),
       description: starter.description,
       scopeDepartmentId: "",
+      submitterAudience: { kind: "everyone" } as ApprovalSubmitterAudience,
       formSchema: structuredClone(starter.formSchema),
+      chain: structuredClone(starter.chainSpec),
       nodes: structuredClone(starter.chainSpec.nodes),
       specialCases: structuredClone(starter.specialCases),
       departmentOverrides: [],
       reportingBaseFileId: "",
       reportingBaseTableId: "",
-    });
+    }, "starter." + starter.slug, !starter.simple);
     setVersions([]);
-    setEditing(true);
-  }, [initialStarterSlug, canManage, starters, openedStarter]);
+  }
 
   useEffect(() => {
     if (!initialEditId || initialStarterSlug || !templates.length) return;
@@ -157,15 +260,17 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
     window.dispatchEvent(new Event("hashchange"));
   }, [initialEditId, templates, initialStarterSlug]);
 
-  async function openEdit(template: ApprovalTemplateView) {
+  async function openEdit(template: ApprovalTemplateView, copy = false) {
     setError("");
     setNotice("");
-    setDraft({
-      id: template.id,
-      name: template.name,
-      slug: template.slug,
+    begin({
+      id: copy ? "" : template.id, revision: copy ? undefined : template.updatedAt,
+      chain: structuredClone(template.chainSpec),
+      name: copy ? t("approvals.routing.duplicate", { name: template.name }) : template.name,
+      slug: copy ? "" : template.slug,
       category: template.category,
       description: template.description,
+      submitterAudience: structuredClone(template.submitterAudience),
       scopeDepartmentId: template.scopeDepartmentId ?? "",
       formSchema: structuredClone(template.formSchema),
       nodes: structuredClone(template.chainSpec.nodes),
@@ -173,8 +278,9 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
       departmentOverrides: structuredClone(template.departmentOverrides),
       reportingBaseFileId: template.reportingBaseFileId ?? "",
       reportingBaseTableId: template.reportingBaseTableId ?? "",
-    });
-    setEditing(true);
+    }, (copy ? "copy." : "edit.") + template.id, !starters.find(item => item.slug === template.slug)?.simple || template.chainSpec.nodes.length !== 1);
+    setVersions([]);
+    if (copy) return;
     try {
       const full = await approvalsApi.getTemplate(template.id);
       setVersions(full.versions);
@@ -186,28 +292,27 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
   function openNew() {
     setError("");
     setNotice("");
-    setDraft(createEmptyDraft(t));
+    begin({ ...createEmptyDraft(t), category: activeCategory("general") }, "new", false);
     setVersions([]);
-    setEditing(true);
   }
 
-  async function installStarter(starter: ApprovalStarterTemplate, publishNow: boolean) {
+  async function publishStarter(starter: ApprovalStarterTemplate) {
     setBusy(true);
     setError("");
     setNotice("");
     try {
-      const created = await approvalsApi.createTemplate({
+      await approvalsApi.createTemplate({
+        ...(!templates.some(item => item.slug === starter.slug) ? { slug: starter.slug } : {}),
         name: starter.name,
         description: starter.description,
-        category: starter.category,
+        category: activeCategory(starter.category),
         formSchema: starter.formSchema,
         chainSpec: starter.chainSpec,
         specialCases: starter.specialCases,
-        publish: publishNow,
+        publish: true,
       });
       onRefresh();
-      setNotice(publishNow ? t("approvals.templates.publishedNotice") : t("approvals.templates.savedNotice"));
-      if (!publishNow) await openEdit(created);
+      setNotice(t("approvals.templates.publishedNotice"));
     } catch (cause) {
       setError(errorText(cause));
     } finally {
@@ -215,7 +320,17 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
     }
   }
 
-  const needsApprovers = draft.nodes.some(node => node.kind === "step" && node.target.kind === "users" && !node.target.userIds.length);
+  function changeOverride(index: number, patch: Partial<DepartmentRouteOverride>) {
+    setDraft(prev => ({
+      ...prev,
+      departmentOverrides: prev.departmentOverrides.map((item, i) => i === index ? { ...item, ...patch } : item),
+    }));
+  }
+
+  const needsApprovers = draft.departmentOverrides.some(item => item.chainSpec &&
+    (!item.chainSpec.nodes.length || incompleteRoute(item.chainSpec.nodes, approvalFormFieldsOf(draft.formSchema)))) ||
+    !draft.nodes.length || incompleteRoute(draft.nodes, approvalFormFieldsOf(draft.formSchema)) ||
+    (draft.submitterAudience.kind !== "everyone" && !draft.submitterAudience.ids?.length);
   async function saveTemplate(publish: boolean) {
     setBusy(true);
     setError("");
@@ -226,16 +341,20 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
         description: draft.description.trim(),
         category: draft.category.trim() || "general",
         formSchema: draft.formSchema,
-        chainSpec: { nodes: draft.nodes },
+        chainSpec: { ...draft.chain, nodes: draft.nodes },
         specialCases: draft.specialCases,
         timeoutConfig: draft.specialCases.timeouts,
         departmentOverrides: draft.departmentOverrides,
+        submitterAudience: draft.submitterAudience,
         reportingBaseFileId: draft.reportingBaseFileId.trim() || null,
         reportingBaseTableId: draft.reportingBaseTableId.trim() || null,
         publish,
       };
+      let next = draft;
       if (draft.id) {
-        const updated = await approvalsApi.updateTemplate({ id: draft.id, ...payload });
+        const updated = await approvalsApi.updateTemplate({ id: draft.id, expectedRevision: draft.revision, ...payload });
+        next = { ...draft, revision: updated.updatedAt };
+        setDraft(next);
         const full = await approvalsApi.getTemplate(updated.id);
         setVersions(full.versions);
       } else {
@@ -244,10 +363,16 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
           ...(draft.slug.trim() ? { slug: draft.slug.trim() } : {}),
           scopeDepartmentId: draft.scopeDepartmentId || null,
         });
-        setDraft((prev) => ({ ...prev, id: created.id, slug: created.slug }));
+        next = { ...draft, id: created.id, slug: created.slug, revision: created.updatedAt };
+        setDraft(next);
         const full = await approvalsApi.getTemplate(created.id);
         setVersions(full.versions);
       }
+      setBeforePlan(undefined);
+      baseline.current = JSON.stringify(next);
+      writeDraft(resumeKey);
+      setDraftSource("edit." + next.id);
+      setRestored(false);
       setNotice(publish ? t("approvals.templates.publishedNotice") : t("approvals.templates.savedNotice"));
       onRefresh();
     } catch (cause) {
@@ -257,12 +382,14 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
     }
   }
 
-  async function publishExisting(id: string) {
+  async function publishExisting(id: string, review: ApprovalDesignReview) {
     setBusy(true);
     setError("");
     setNotice("");
     try {
-      await approvalsApi.publishTemplate(id);
+      setRelease(undefined);
+      if (!review.reviewKey) throw new Error(review.issues.map(item => item.message).join(" "));
+      await approvalsApi.publishTemplate(id, review.revision, review.reviewKey);
       setNotice(t("approvals.templates.publishedNotice"));
       onRefresh();
     } catch (cause) {
@@ -419,51 +546,324 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
     }));
   }
 
-  function addStepNode() {
-    const step: ApprovalStepSpec = {
-      id: `step-${Date.now()}`,
+  function newStep(): ApprovalStepSpec {
+    return {
+      id: crypto.randomUUID(),
       kind: "step",
       label: t("approvals.draft.step"),
       mode: "any_one",
       target: { kind: "manager", level: 1 },
     };
-    setDraft((prev) => ({ ...prev, nodes: [...prev.nodes, step] }));
   }
 
-  function addBranchNode() {
-    const node: ApprovalChainNode = {
-      id: `branch-${Date.now()}`,
+  const [selectNew, setSelectNew] = useState(0);
+
+  const amountFields = draft.formSchema.fields.filter(field => field.type === "currency" || field.type === "number" ||
+    field.type === "line_items" || field.id === draft.formSchema.amountFieldId);
+  const amountField = draft.formSchema.amountFieldId;
+
+  function managerChain(): ApprovalTargetSpec {
+    return {
+      kind: "manager_chain",
+      stopRule: amountField
+        ? { kind: "until_approval_limit", source: "manager_chain", currency: draft.formSchema.defaultCurrency || "USD" }
+        : { kind: "levels", maxLevels: 2 },
+    };
+  }
+
+  function makeNode(kind: ApprovalTargetSpec["kind"] | "branch"): ApprovalChainNode {
+    if (kind !== "branch") {
+      const target: ApprovalTargetSpec = kind === "manager_chain" ? managerChain() :
+        kind === "department_heads" ? { kind, departmentIds: [] } : kind === "users" ? { kind, userIds: [] } :
+        kind === "role" ? { kind, roleId: "" } : kind === "group" ? { kind, groupId: "" } : { kind };
+      return { ...newStep(), label: t(`approvals.target.${kind}`), target, mode: kind === "department_heads" ? "all" : "any_one" };
+    }
+    return {
+      id: crypto.randomUUID(),
       kind: "branch",
       label: t("approvals.draft.condition"),
       branches: [
         {
-          id: `cond-${Date.now()}`,
+          id: crypto.randomUUID(),
           label: t("approvals.draft.branch"),
-          when: { kind: "leaf", field: draft.formSchema.amountFieldId || "amount", op: "gt", value: 10000 },
+          when: amountField
+            ? { kind: "leaf", field: amountField, op: "gt", value: "" }
+            : { kind: "leaf", field: draft.formSchema.fields[0]?.id ?? "", op: "eq", value: "" },
           steps: [
             {
-              id: `bstep-${Date.now()}`,
+              id: crypto.randomUUID(),
               kind: "step",
               label: t("approvals.draft.escalated"),
               mode: "any_one",
-              target: {
-                kind: "manager_chain",
-                stopRule: { kind: "until_approval_limit", source: "manager_chain", currency: draft.formSchema.defaultCurrency || "USD" },
-              },
+              target: amountField ? managerChain() : { kind: "manager", level: 2 },
             },
           ],
         },
       ],
       defaultSteps: [],
     };
-    setDraft((prev) => ({ ...prev, nodes: [...prev.nodes, node] }));
   }
 
-  function updateTarget(idx: number, target: ApprovalTargetSpec) {
-    setDraft((prev) => ({
-      ...prev,
-      nodes: prev.nodes.map((n, i) => (i === idx && n.kind === "step" ? { ...n, target } : n)),
-    }));
+  const routeFields = approvalFormFieldsOf(starterSchema(draft.slug, draft.formSchema, locale));
+  const audience = draft.submitterAudience;
+  const members = audience.kind === "groups" ? groups : audience.kind === "roles" ? roles : departments;
+  function setAudience(submitterAudience: ApprovalSubmitterAudience) {
+    setDraft({ ...draft, submitterAudience });
+  }
+  const first = draft.nodes[0];
+  const second = draft.nodes[1];
+  const single = first?.kind === "step" && draft.nodes.length === 1 ? first.target.kind : undefined;
+  const preset = draft.nodes.length === 2 && first?.kind === "step" && first.target.kind === "manager" &&
+    second?.kind === "step" && second.target.kind === "department_head" ? "sequence" :
+    single && ["manager", "department_head", "users", "department_heads"].includes(single) ? single : "custom";
+  const routes = useRef(new Map<string, ApprovalChainNode[]>());
+  function chooseRoute(key: string) {
+    routes.current.set(preset, draft.nodes);
+    const saved = routes.current.get(key);
+    if (saved) return setDraft({ ...draft, nodes: saved });
+    const target: ApprovalTargetSpec = key === "users" ? { kind: "users", userIds: [] } :
+      key === "department_heads" ? { kind: "department_heads", departmentIds: [] } :
+      key === "department_head" ? { kind: "department_head" } : { kind: "manager", level: 1 };
+    const nodes: ApprovalChainNode[] = [{
+      id: crypto.randomUUID(), kind: "step", mode: target.kind === "department_heads" ? "all" : "any_one",
+      label: t(`approvals.target.${target.kind}`), target,
+    }];
+    if (key === "sequence") nodes.push({
+      id: crypto.randomUUID(), kind: "step", mode: "any_one", label: t("approvals.target.department_head"), target: { kind: "department_head" },
+    });
+    setDraft({ ...draft, nodes });
+  }
+
+  function localized(nodes: ApprovalChainNode[]): ApprovalChainNode[] {
+    return nodes.map(node => node.kind === "step" ? {
+      ...node, label: starterText(draft.slug, "node." + node.id, node.label, locale),
+    } : {
+      ...node, branches: node.branches.map(branch => ({ ...branch, steps: localized(branch.steps) })),
+      defaultSteps: localized(node.defaultSteps),
+    });
+  }
+
+  function renderRoute(nodes: ApprovalChainNode[], change: (nodes: ApprovalChainNode[]) => void): ReactNode {
+    function replace(index: number, next: ApprovalChainNode) {
+      change(nodes.map((node, i) => i === index ? next : node));
+    }
+    function updateTarget(index: number, target: ApprovalTargetSpec) {
+      const node = nodes[index];
+      if (node.kind !== "step") return;
+      replace(index, { ...node, target, mode: target.kind === "department_heads" && node.target.kind !== target.kind ? "all" : node.mode });
+    }
+    return <div className="ap-route-tree">{nodes.map((node, idx) => {
+      const label = node.label ? starterText(draft.slug, "node." + node.id, node.label, locale) : t("approvals.designer.branchTitle");
+      if (node.kind === "branch") {
+        return <div className="ap-step ap-branch" key={node.id}>
+          <label className="ap-field"><span>{t("approvals.detail.stepLabel")}</span>
+            <input value={label} onChange={e => replace(idx, { ...node, label: e.target.value })}/>
+          </label>
+          <p className="ap-help">{t("approvals.author.help.branch")}</p>
+          {node.branches.map((branch, i) => {
+            const patch = (value: Partial<typeof branch>) => replace(idx, {
+              ...node, branches: node.branches.map((row, index) => i === index ? { ...row, ...value } : row),
+            });
+            return <div key={branch.id} className="ap-branch-path">
+              <Condition fields={routeFields} expr={branch.when} change={when => patch({ when })}/>
+              <div className="ap-step-head"><strong>{t("approvals.routing.then")}</strong>
+                {node.branches.length > 1 && <IconButton icon={Trash2} size="sm" label={t("approvals.action.remove")}
+                  onClick={() => replace(idx, { ...node, branches: node.branches.filter(item => item !== branch) })}/>}
+              </div>
+              <div className="ap-row">
+                {node.branches.length > 1 && [-1, 1].map(offset => <IconButton key={offset} icon={offset < 0 ? ArrowUp : ArrowDown}
+                  disabled={!node.branches[i + offset]} label={t(offset < 0 ? "approvals.routing.up" : "approvals.routing.down")}
+                  onClick={() => {
+                    const branches = [...node.branches];
+                    branches.splice(i + offset, 0, ...branches.splice(i, 1));
+                    replace(idx, { ...node, branches });
+                  }}/>)}
+                {branch.steps.map(step => <span className="ap-pill" key={step.id}>{step.label}</span>)}
+              </div>
+            </div>;
+          })}
+          <button type="button" className="ap-btn-inline" onClick={() => replace(idx, {
+            ...node, branches: [...node.branches, {
+              id: crypto.randomUUID(), label: t("approvals.draft.branch"),
+              when: { kind: "leaf", field: routeFields[0]?.id ?? "", op: "eq", value: "" }, steps: [newStep()],
+            }],
+          })}><Plus size={16}/>{t("approvals.routing.another")}</button>
+          <div className="ap-branch-path">
+            <strong>{t("approvals.routing.otherwise")}</strong>
+            {!node.defaultSteps.length && <span className="ap-muted">{t("approvals.routing.skip")}</span>}
+            {node.defaultSteps.map(step => <span key={step.id} className="ap-pill">{step.label}</span>)}
+          </div>
+        </div>;
+      }
+      const selected = node.target;
+      const multi = ["users", "department_heads", "group", "role"].includes(selected.kind);
+      return <div className="ap-step ap-route-step" key={node.id}>
+        {!advanced && <div className="ap-step-head"><strong>{label}</strong></div>}
+        <div className="ap-route-settings">
+          <div className="ap-row">
+            {advanced && <label className="ap-field" style={{ flex: 1 }}>
+              <span>{t("approvals.detail.stepLabel")}</span>
+              <input value={label} onChange={event => replace(idx, { ...node, label: event.target.value })}/>
+            </label>}
+            {advanced && <>
+            <label className="ap-field" style={{ flex: 1.2 }}>
+              <span>{t("approvals.designer.targetKind")}</span>
+              <SelectControl
+                value={node.target.kind}
+                onChange={(e) => {
+                  const kind = e.target.value as ApprovalTargetSpec["kind"];
+                  if (kind === "manager") updateTarget(idx, { kind: "manager", level: 1 });
+                  else if (kind === "manager_chain") updateTarget(idx, managerChain());
+                  else if (kind === "group") updateTarget(idx, { kind: "group", groupId: "" });
+                  else if (kind === "organization_head") updateTarget(idx, { kind: "organization_head" });
+                  else if (kind === "department_heads") updateTarget(idx, { kind, departmentIds: [] });
+                  else if (kind === "department_head") updateTarget(idx, { kind: "department_head" });
+                  else if (kind === "role") {
+                    if (roles.length) updateTarget(idx, { kind: "role", roleId: roles[0].id });
+                  } else if (kind === "template_admins") updateTarget(idx, { kind: "template_admins" });
+                  else updateTarget(idx, { kind: "users", userIds: [] });
+                }}
+              >
+                <option value="manager">{t("approvals.target.manager")}</option>
+                <option value="users">{t("approvals.target.users")}</option>
+                {advanced && <>
+                <option value="department_heads">{t("approvals.target.department_heads")}</option>
+                <option value="manager_chain">{t("approvals.target.manager_chain")}</option>
+                {(departments.length > 0 || node.target.kind === "department_head") && <option value="department_head">{t("approvals.target.department_head")}</option>}
+                <option value="group">{t("approvals.target.group")}</option>
+                {(roles.length > 0 || node.target.kind === "role") && <option value="role">{t("approvals.target.role")}</option>}
+                <option value="organization_head">{t("approvals.target.organization_head")}</option>
+                <option value="template_admins">{t("approvals.target.template_admins")}</option></>}
+              </SelectControl>
+            </label>
+            </>}
+            {multi && <label className="ap-field" style={{ flex: 1 }}>
+              <span>{t("approvals.designer.stepMode")}</span>
+              <SelectControl value={node.mode} onChange={event => replace(idx, { ...node, mode: event.target.value as "any_one" | "all" })}>
+                <option value="any_one">{t("approvals.mode.any_one")}</option>
+                <option value="all">{t("approvals.mode.all")}</option>
+              </SelectControl>
+            </label>}
+            {advanced && selected.kind === "manager" && <label className="ap-field">
+              <span>{t("approvals.routing.level")}</span>
+              <input type="number" min={1} max={10} value={selected.level ?? 1}
+                onChange={event => updateTarget(idx, { ...selected, level: Math.max(1, Math.min(10, Number(event.target.value))) })}/>
+            </label>}
+          </div>
+          {advanced && <p className="ap-help">{t(`approvals.author.help.${selected.kind}`)}</p>}
+          {multi && <p className="ap-help">{t(`approvals.author.${node.mode}`)}</p>}
+          {selected.kind === "department_heads" && <div className="ap-department-list">
+            <DepartmentPicker items={departments} ids={selected.departmentIds} label={t("approvals.target.department_heads")}
+              multiple minimumHeads={2} onChange={departmentIds => updateTarget(idx, { kind: "department_heads", departmentIds })}/>
+            <small>{t("approvals.setup.departments")}</small>
+          </div>}
+          {selected.kind === "department_head" && <DepartmentPicker items={departments} ids={selected.departmentId ? [selected.departmentId] : []}
+            label={t("approvals.target.department_head")} empty={t("approvals.author.requesterDept")} minimumHeads={1}
+            onChange={ids => updateTarget(idx, { ...selected, departmentId: ids[0] })}/>}
+          {node.target.kind === "users" && <ApproverPicker ids={node.target.userIds}
+            onChange={userIds => updateTarget(idx, { kind: "users", userIds })}/>}
+          {node.target.kind === "group" && <div className="ap-field">
+            <PeoplePicker kinds={["group"]} label={t("approvals.target.group")} placeholder={t("approvals.target.group")}
+              onPick={entry => updateTarget(idx, { kind: "group", groupId: entry.id })}/>
+            {node.target.groupId && <span>{groups.find(group => node.target.kind === "group" && group.id === node.target.groupId)?.name ?? node.target.groupId}</span>}
+          </div>}
+          {node.target.kind === "manager_chain" && (
+            <div className="ap-row">
+              <label className="ap-field" style={{ flex: 1 }}>
+                <span>{t("approvals.designer.stopRule")}</span>
+                <SelectControl
+                  value={node.target.stopRule.kind}
+                  onChange={(e) => {
+                    const kind = e.target.value;
+                    if (kind === "levels") updateTarget(idx, { kind: "manager_chain", stopRule: { kind: "levels", maxLevels: 2 } });
+                    else if (kind === "until_title_or_role")
+                      updateTarget(idx, { kind: "manager_chain", stopRule: { kind: "until_title_or_role", title: "" } });
+                    else if (kind === "until_department_level")
+                      updateTarget(idx, { kind: "manager_chain", stopRule: { kind: "until_department_level", targetDepth: 1 } });
+                    else
+                      updateTarget(idx, {
+                        kind: "manager_chain",
+                        stopRule: { kind: "until_approval_limit", source: "manager_chain", currency: draft.formSchema.defaultCurrency || "USD" },
+                      });
+                  }}
+                >
+                  <option value="levels">{t("approvals.stopRule.levels")}</option>
+                  <option value="until_title_or_role">{t("approvals.stopRule.until_title_or_role")}</option>
+                  {(departments.length > 0 || node.target.stopRule.kind === "until_department_level") && <option value="until_department_level">{t("approvals.stopRule.until_department_level")}</option>}
+                  {(amountField || node.target.stopRule.kind === "until_approval_limit") && (
+                    <option value="until_approval_limit">{t("approvals.stopRule.until_approval_limit")}</option>
+                  )}
+                </SelectControl>
+              </label>
+              <p className="ap-help">{t(`approvals.author.${node.target.stopRule.kind}`)}</p>
+              {selected.kind === "manager_chain" && selected.stopRule.kind === "until_title_or_role" && (() => {
+                const stop = selected.stopRule;
+                return <>
+                  <label className="ap-field"><span>{t("approvals.author.title")}</span>
+                    <input value={stop.title ?? ""} onChange={e => updateTarget(idx, { ...selected, stopRule: { ...stop, title: e.target.value } })}/>
+                  </label>
+                  <label className="ap-field"><span>{t("approvals.designer.orgRole")}</span>
+                    <SelectControl value={stop.roleId ?? ""} onChange={e => updateTarget(idx, { ...selected, stopRule: { ...stop, roleId: e.target.value || undefined } })}>
+                      <option value="">{t("approvals.author.noRole")}</option>
+                      {roles.map(role => <option key={role.id} value={role.id}>{role.name}</option>)}
+                    </SelectControl>
+                  </label>
+                  <label className="ap-check"><Checkbox checked={!!stop.untilDepartmentHead}
+                    onChange={e => updateTarget(idx, { ...selected, stopRule: { ...stop, untilDepartmentHead: e.target.checked } })}/>
+                    {t("approvals.author.headStop")}</label>
+                </>;
+              })()}
+              {selected.kind === "manager_chain" && selected.stopRule.kind === "until_department_level" && <label className="ap-field">
+                <span>{t("approvals.author.depth")}</span>
+                <input type="number" min={0} value={selected.stopRule.targetDepth}
+                  onChange={e => updateTarget(idx, { ...selected, stopRule: { kind: "until_department_level", targetDepth: Math.max(0, Number(e.target.value)) } })}/>
+              </label>}
+              {selected.kind === "manager_chain" && selected.stopRule.kind === "until_approval_limit" &&
+                <p>{t("approvals.author.basis", { field: routeFields.find(field => field.id === amountField)?.label ?? t("approvals.routing.fieldMissing"),
+                  currency: selected.stopRule.currency ?? draft.formSchema.defaultCurrency ?? "USD" })}</p>}
+              {node.target.stopRule.kind === "levels" && (
+                <label className="ap-field" style={{ width: 120 }}>
+                  <span>{t("approvals.designer.maxLevels")}</span>
+                  <input
+                    type="number"
+                    min={1}
+                    max={10}
+                    value={node.target.stopRule.maxLevels}
+                    onChange={(e) =>
+                      updateTarget(idx, {
+                        kind: "manager_chain",
+                        stopRule: { kind: "levels", maxLevels: Math.max(1, Number(e.target.value) || 1) },
+                      })
+                    }
+                  />
+                </label>
+              )}
+            </div>
+          )}
+
+          {node.target.kind === "role" && (
+            <label className="ap-field">
+              <span>{t("approvals.designer.orgRole")}</span>
+              <SelectControl
+                value={node.target.roleId}
+                onChange={(e) => updateTarget(idx, { kind: "role", roleId: e.target.value })}
+              >
+                {!node.target.roleId && <option value="">{t("approvals.author.noRole")}</option>}
+                {roles.length === 0 && node.target.roleId && <option value={node.target.roleId}>{node.target.roleId}</option>}
+                {roles.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.name}
+                    {amountField && r.attributes?.approvalLimit
+                      ? ` (${displayMoney(r.attributes.approvalLimit.amount, r.attributes.approvalLimit.currency)})`
+                      : ""}
+                  </option>
+                ))}
+              </SelectControl>
+            </label>
+          )}
+        </div>
+      </div>;
+    })}</div>;
   }
 
   function updateSpecialCases(patch: Partial<ApprovalSpecialCasesConfig>) {
@@ -475,7 +875,7 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
       <div className="ap-panel-head" style={{ marginBottom: 0 }}>
         <div>
           <h1>{t("approvals.templates.heading")}</h1>
-          <p className="ap-muted">{t("approvals.templates.subtitle")}</p>
+          {!editing && <p className="ap-muted">{t("approvals.templates.subtitle")}</p>}
         </div>
         {canManage && !editing && (
           <button type="button" className="ap-primary ap-btn-inline" onClick={openNew}>
@@ -484,16 +884,41 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
         )}
       </div>
 
-      {error && (
+      {release && <DesignTools tool="review" stored slug={release.slug} directory={{ departments, groups, roles }}
+        input={{ id: release.id, expectedRevision: release.updatedAt, design: release }}
+        close={() => setRelease(undefined)} apply={() => {}} publish={review => void publishExisting(release.id, review)}/>}
+      {!editing && error && (
         <p role="alert" className="ap-error">
           {error}
         </p>
       )}
-      {notice && <p className="ap-notice">{notice}</p>}
+      {!editing && notice && <p className="ap-notice" role="status">{notice}</p>}
 
       {editing ? (
-        <div className="ap-form" style={{ gap: 16 }}>
-          <div className="ap-designer-section">
+        <DesignerWorkspace simple={!advanced} hasVersions={versions.length > 0}>
+          {tool && <DesignTools directory={{ departments, groups, roles }} tool={tool} input={input} slug={draft.slug} close={() => setTool(undefined)}
+            publish={() => { setTool(undefined); void saveTemplate(true); }}
+            apply={design => {
+              setBeforePlan(draft);
+              setDraft({ ...draft, name: design.name, nodes: design.chainSpec.nodes, chain: design.chainSpec,
+                formSchema: design.formSchema, specialCases: normalizeSpecialCases(design.specialCases) });
+              setSelectNew(n => n + 1);
+              setTool(undefined);
+              setAdvanced(true);
+            }}/>}
+          <div className="ap-mode-bar">
+            <div className="ap-command"><Button icon={Sparkles} variant="tonal" onClick={() => setTool("assistant")}>
+              {t("approvals.author.assistant")}
+            </Button></div>
+            {beforePlan && <button type="button" onClick={() => { setDraft(beforePlan); setBeforePlan(undefined); setSelectNew(0); }}>
+              {t("approvals.author.undoPlan")}
+            </button>}
+            <strong>{t(advanced ? "approvals.setup.advanced" : "approvals.setup.simple")}</strong>
+            <button type="button" className="ap-secondary" onClick={() => setAdvanced(!advanced)}>
+              {t(advanced ? "approvals.setup.simple" : "approvals.setup.advanced")}
+            </button>
+          </div>
+          <div className="ap-designer-section" data-section="basics" tabIndex={-1}>
             <h3>{t("approvals.designer.basics")}</h3>
             <div className="ap-row">
               <label className="ap-field" style={{ flex: 2 }}>
@@ -501,42 +926,59 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
                 <input type="text" value={savedStarterText(draft.slug, "name", draft.name, locale)} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
               </label>
               <label className="ap-field" style={{ flex: 1 }}>
-                <span>{t("approvals.designer.category")}</span>
-                <SelectControl value={categories.includes(draft.category) ? draft.category : ""}
-                  onChange={(e) => setDraft({ ...draft, category: e.target.value })}>
-                  {categories.map(key => <option key={key} value={key}>{t(`approvals.category.${key}`)}</option>)}
-                  <option value="">{t("approvals.form.otherOption")}</option>
+                <span>{t("approvals.classification")}</span>
+                <SelectControl value={draft.category} onChange={e => setDraft({ ...draft, category: e.target.value })}>
+                  {categories.filter(c => c.enabled).map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
                 </SelectControl>
               </label>
-              {!categories.includes(draft.category) && (
-                <label className="ap-field" style={{ flex: 1 }}>
-                  <span>{t("approvals.form.otherPlaceholder")}</span>
-                  <input type="text" value={draft.category} onChange={(e) => setDraft({ ...draft, category: e.target.value })} />
-                </label>
-              )}
-              {(departments.length > 0 || draft.scopeDepartmentId) && <label className="ap-field" style={{ flex: 1 }}>
+              {(departments.length > 0 || draft.scopeDepartmentId) && <div className="ap-field" style={{ flex: 1 }}>
                 <span>{t("approvals.designer.scopeDepartment")}</span>
-                <SelectControl
-                  value={draft.scopeDepartmentId}
-                  disabled={Boolean(draft.id)}
-                  onChange={(e) => setDraft({ ...draft, scopeDepartmentId: e.target.value })}
-                >
-                  <option value="">{t("approvals.designer.orgWide")}</option>
-                  {departments.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.displayPath ?? d.name}
-                    </option>
-                  ))}
-                </SelectControl>
-              </label>}
+                <DepartmentPicker disabled={!!draft.id} items={departments} ids={draft.scopeDepartmentId ? [draft.scopeDepartmentId] : []}
+                  label={t("approvals.designer.scopeDepartment")} empty={t("approvals.designer.orgWide")}
+                  onChange={ids => setDraft({ ...draft, scopeDepartmentId: ids[0] ?? "" })}/>
+              </div>}
             </div>
             <label className="ap-field">
+              <span>{t("approvals.routing.who")}</span>
+              <SelectControl value={audience.kind} onChange={event => setAudience({ kind: event.target.value as ApprovalSubmitterAudience["kind"] })}>
+                {["everyone", "departments", "groups", "roles", "users"].map(key =>
+                  <option key={key} value={key}>{t(`approvals.routing.${key}`)}</option>)}
+              </SelectControl>
+            </label>
+            {audience.kind === "users" ? <ApproverPicker submitters ids={audience.ids ?? []} onChange={ids => setAudience({ ...audience, ids })}/> :
+              audience.kind !== "everyone" && <div className="ap-row">
+                {audience.kind === "departments" ? <DepartmentPicker items={departments} multiple label={t("approvals.routing.departments")}
+                  ids={audience.ids ?? []} onChange={ids => setAudience({ ...audience, ids })}/> : members.map(item => <label key={item.id} className="ap-check">
+                  <input type="checkbox" checked={!!audience.ids?.includes(item.id)}
+                    onChange={event => setAudience({ ...audience, ids: event.target.checked
+                      ? [...(audience.ids ?? []), item.id] : audience.ids?.filter(id => id !== item.id) })}/>{item.name}
+                </label>)}
+                {audience.kind === "departments" && <label className="ap-check">
+                  <input type="checkbox" checked={audience.includeDescendants !== false}
+                    onChange={event => setAudience({ ...audience, includeDescendants: event.target.checked })}/>{t("approvals.routing.sub")}
+                </label>}
+              </div>}
+            {audience.kind !== "everyone" && !audience.ids?.length && <p role="alert" className="ap-error">{t("approvals.routing.missing")}</p>}
+            {advanced ? <label className="ap-field">
               <span>{t("approvals.designer.description")}</span>
               <textarea value={savedStarterText(draft.slug, "description", draft.description, locale)} onChange={(e) => setDraft({ ...draft, description: e.target.value })} />
-            </label>
+            </label> : draft.description && <p className="ap-muted">{draft.description}</p>}
           </div>
 
-          <div className="ap-designer-section">
+          {!advanced ? <section className="ap-designer-section">
+            <h3>{t("approvals.routing.fields")}</h3>
+            {draft.formSchema.fields.map((field, idx) => <div className="ap-row" key={field.id}>
+              <label className="ap-field" style={{ flex: 1 }}>
+                <span>{t(`approvals.fieldType.${field.type}`)}</span>
+                <input value={starterText(draft.slug, "field." + field.id, field.label, locale)}
+                  onChange={event => updateField(idx, { label: event.target.value })}/>
+              </label>
+              <label className="ap-check"><input type="checkbox" checked={!!field.required}
+                disabled={field.readOnly} onChange={event => updateField(idx, { required: event.target.checked })}/>
+                {t("approvals.designer.required")}</label>
+            </div>)}
+          </section> : <>
+          <div className="ap-designer-section" data-section="fields" tabIndex={-1}>
             <div className="ap-row" style={{ justifyContent: "space-between" }}>
               <h3 style={{ margin: 0 }}>{t("approvals.designer.formFields")}</h3>
               <div className="ap-row">
@@ -585,40 +1027,45 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
                 ))}
               </div>
             )}
-            <div className="ap-row">
-              <label className="ap-field" style={{ flex: 1 }}>
-                <span>{t("approvals.designer.amountField")}</span>
-                <SelectControl
-                  value={draft.formSchema.amountFieldId ?? ""}
-                  onChange={(e) =>
-                    setDraft({
-                      ...draft,
-                      formSchema: { ...draft.formSchema, amountFieldId: e.target.value || undefined },
-                    })
-                  }
-                >
-                  <option value="">{t("approvals.designer.none")}</option>
-                  {draft.formSchema.fields.map((f) => (
-                    <option key={f.id} value={f.id}>
-                      {starterText(draft.slug, `field.${f.id}`, f.label, locale)} ({f.id})
-                    </option>
-                  ))}
-                </SelectControl>
-              </label>
-              <label className="ap-field" style={{ width: 140 }}>
-                <span>{t("approvals.delegation.currency")}</span>
-                <input
-                  type="text"
-                  value={draft.formSchema.defaultCurrency ?? "USD"}
-                  onChange={(e) =>
-                    setDraft({
-                      ...draft,
-                      formSchema: { ...draft.formSchema, defaultCurrency: e.target.value },
-                    })
-                  }
-                />
-              </label>
-            </div>
+            {amountFields.length > 0 && (
+              <details className="ap-field-settings" open={Boolean(amountField)}>
+                <summary>{t("approvals.designer.fieldSettings")}</summary>
+                <div className="ap-row">
+                  <label className="ap-field" style={{ flex: 1 }}>
+                    <span>{t("approvals.designer.amountField")}</span>
+                    <SelectControl
+                      value={draft.formSchema.amountFieldId ?? ""}
+                      onChange={(e) =>
+                        setDraft({
+                          ...draft,
+                          formSchema: { ...draft.formSchema, amountFieldId: e.target.value || undefined },
+                        })
+                      }
+                    >
+                      <option value="">{t("approvals.designer.none")}</option>
+                      {amountFields.map((f) => (
+                        <option key={f.id} value={f.id}>
+                          {starterText(draft.slug, `field.${f.id}`, f.label, locale)} ({f.id})
+                        </option>
+                      ))}
+                    </SelectControl>
+                  </label>
+                  {amountField && <label className="ap-field" style={{ width: 140 }}>
+                    <span>{t("approvals.delegation.currency")}</span>
+                    <input
+                      type="text"
+                      value={draft.formSchema.defaultCurrency ?? "USD"}
+                      onChange={(e) =>
+                        setDraft({
+                          ...draft,
+                          formSchema: { ...draft.formSchema, defaultCurrency: e.target.value },
+                        })
+                      }
+                    />
+                  </label>}
+                </div>
+              </details>
+            )}
             {draft.formSchema.fields.map((field, idx) => {
               const hasChoices =
                 field.type === "multiple_choice" ||
@@ -875,271 +1322,95 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
             })}
           </div>
 
-          <div className="ap-designer-section">
+          </>}
+          <div className="ap-designer-section" data-section="chain" tabIndex={-1}>
             <div className="ap-row" style={{ justifyContent: "space-between" }}>
-              <h3 style={{ margin: 0 }}>{t("approvals.designer.chainHeading")}</h3>
-              <div className="ap-row">
-                <button type="button" className="ap-secondary ap-btn-inline" onClick={addStepNode}>
-                  <Plus size={16} />
-                  {t("approvals.designer.addStep")}
-                </button>
-                <button type="button" className="ap-secondary ap-btn-inline" onClick={addBranchNode}>
-                  <Plus size={16} />
-                  {t("approvals.designer.addBranch")}
-                </button>
-              </div>
+              <h3 style={{ margin: 0 }}>{t(advanced ? "approvals.designer.chainHeading" : "approvals.designer.nav.chain")}</h3>
+              {!advanced && <div className="ap-command">
+                <Button icon={Play} variant="tonal" onClick={() => setTool("simulation")}>{t("approvals.author.simulation")}</Button>
+              </div>}
             </div>
+            <label className="ap-check"><input type="checkbox" checked={!!draft.chain.showUpcomingProgress}
+              onChange={event => setDraft({ ...draft, chain: { ...draft.chain, showUpcomingProgress: event.target.checked } })}/>
+              {t("approvals.setup.progress")}</label>
 
-            {draft.nodes.map((node, idx) =>
-              node.kind === "step" ? (
-                <div key={node.id} className="ap-step">
+            {!advanced && <label className="ap-field">
+              <span>{t("approvals.routing.method")}</span>
+              <SelectControl value={preset} disabled={preset === "custom"} onChange={event => chooseRoute(event.target.value)}>
+                {(preset === "custom" || routes.current.has("custom")) && <option value="custom">{t("approvals.routing.custom")}</option>}
+                <option value="manager">{t("approvals.target.manager")}</option>
+                <option value="sequence">{t("approvals.routing.sequence")}</option>
+                <option value="department_head">{t("approvals.target.department_head")}</option>
+                <option value="users">{t("approvals.target.users")}</option>
+                <option value="department_heads">{t("approvals.target.department_heads")}</option>
+              </SelectControl>
+            </label>}
+            {advanced ? <RouteCanvas simulate={() => setTool("simulation")} key={draftSource + selectNew} defaultLast={selectNew > 0}
+              nodes={draft.nodes} fields={routeFields} departments={departments}
+              label={node => node.label ? starterText(draft.slug, "node." + node.id, node.label, locale) : t("approvals.designer.branchTitle")}
+              change={nodes => setDraft(prev => ({ ...prev, nodes }))} create={makeNode}
+              edit={(node, change) => renderRoute([node], nodes => change(nodes[0]))}/>
+              : preset === "custom"
+              ? <div className="ap-help">
+                <p>{t("approvals.setup.preserved", { count: draft.nodes.length })}</p>
+                <ol>{draft.nodes.map(node => <li key={node.id}>{node.label || t("approvals.designer.branchTitle")}</li>)}</ol>
+                <button type="button" onClick={() => setAdvanced(true)}>{t("approvals.author.openRoute")}</button>
+              </div>
+              : renderRoute(draft.nodes, nodes => setDraft({ ...draft, nodes }))}
+            {advanced && <details className="ap-copy-to">
+              <summary>{t("approvals.author.cc")}</summary>
+              <p className="ap-muted">{t("approvals.author.ccHelp")}</p>
+              <ApproverPicker ids={draft.chain.copyToUserIds ?? []} submitters
+                onChange={copyToUserIds => setDraft({ ...draft, chain: { ...draft.chain, copyToUserIds } })}/>
+            </details>}
+            {advanced && <RouteTest nodes={localized(draft.nodes)} fields={routeFields}/>}
+            {advanced && <details className="ap-copy-to">
+              <summary>{t("approvals.author.section.departmentOverrides")}</summary>
+              <p className="ap-muted">{t("approvals.author.overrideHelp")}</p>
+              {draft.departmentOverrides.map((item, index) => {
+                const department = departments.find(d => d.id === item.departmentId);
+                const name = department?.displayPath || department?.name || t("workspace.departments.unavailable");
+                return <details key={item.departmentId} className="ap-override">
+                  <summary>{name}</summary>
                   <div className="ap-row">
-                    <label className="ap-field" style={{ flex: 1.5 }}>
-                      <span>{t("approvals.detail.stepLabel")}</span>
-                      <input
-                        type="text"
-                        value={starterText(draft.slug, `node.${node.id}`, node.label, locale)}
-                        onChange={(e) =>
-                          setDraft((prev) => ({
-                            ...prev,
-                            nodes: prev.nodes.map((n, i) => (i === idx && n.kind === "step" ? { ...n, label: e.target.value } : n)),
-                          }))
-                        }
-                      />
+                    <label className="ap-check"><Checkbox checked={item.includeDescendants}
+                      onChange={event => changeOverride(index, { includeDescendants: event.target.checked })}/>
+                      {t("approvals.routing.sub")}
                     </label>
-                    <label className="ap-field" style={{ flex: 1 }}>
-                      <span>{t("approvals.designer.stepMode")}</span>
-                      <SelectControl
-                        value={node.mode}
-                        onChange={(e) =>
-                          setDraft((prev) => ({
-                            ...prev,
-                            nodes: prev.nodes.map((n, i) =>
-                              i === idx && n.kind === "step" ? { ...n, mode: e.target.value as "any_one" | "all" } : n,
-                            ),
-                          }))
-                        }
-                      >
-                        <option value="any_one">{t("approvals.mode.any_one")}</option>
-                        <option value="all">{t("approvals.mode.all")}</option>
-                      </SelectControl>
-                    </label>
-                    <label className="ap-field" style={{ flex: 1.2 }}>
-                      <span>{t("approvals.designer.targetKind")}</span>
-                      <SelectControl
-                        value={node.target.kind}
-                        onChange={(e) => {
-                          const kind = e.target.value as ApprovalTargetSpec["kind"];
-                          if (kind === "manager") updateTarget(idx, { kind: "manager", level: 1 });
-                          else if (kind === "manager_chain")
-                            updateTarget(idx, {
-                              kind: "manager_chain",
-                              stopRule: { kind: "until_approval_limit", source: "manager_chain", currency: draft.formSchema.defaultCurrency || "USD" },
-                            });
-                          else if (kind === "group") updateTarget(idx, { kind: "group", groupId: "" });
-                          else if (kind === "organization_head") updateTarget(idx, { kind: "organization_head" });
-                          else if (kind === "department_head") updateTarget(idx, { kind: "department_head" });
-                          else if (kind === "role") updateTarget(idx, { kind: "role", roleId: roles[0]?.id ?? "finance-head" });
-                          else if (kind === "template_admins") updateTarget(idx, { kind: "template_admins" });
-                          else updateTarget(idx, { kind: "users", userIds: [] });
-                        }}
-                      >
-                        <option value="manager">{t("approvals.target.manager")}</option>
-                        <option value="users">{t("approvals.target.users")}</option>
-                        <option value="manager_chain">{t("approvals.target.manager_chain")}</option>
-                        {(departments.length > 0 || node.target.kind === "department_head") && <option value="department_head">{t("approvals.target.department_head")}</option>}
-                        <option value="group">{t("approvals.target.group")}</option>
-                        <option value="role">{t("approvals.target.role")}</option>
-                        <option value="organization_head">{t("approvals.target.organization_head")}</option>
-                        <option value="template_admins">{t("approvals.target.template_admins")}</option>
-                      </SelectControl>
-                    </label>
-                    <button
-                      type="button"
-                      aria-label={t("approvals.action.remove")}
-                      onClick={() => setDraft((prev) => ({ ...prev, nodes: prev.nodes.filter((_, i) => i !== idx) }))}
-                    >
-                      <Trash2 size={16} />
-                    </button>
+                    <button type="button" onClick={() => setDraft(prev => ({
+                      ...prev, departmentOverrides: prev.departmentOverrides.filter((_, i) => i !== index),
+                    }))}>{t("approvals.author.removeOverride")}</button>
                   </div>
-
-                  {node.target.kind === "users" && <ApproverPicker ids={node.target.userIds}
-                    onChange={userIds => updateTarget(idx, { kind: "users", userIds })}/>}
-                  {node.target.kind === "group" && <div className="ap-field">
-                    <PeoplePicker kinds={["group"]} label={t("approvals.target.group")} placeholder={t("approvals.target.group")}
-                      onPick={entry => updateTarget(idx, { kind: "group", groupId: entry.id })}/>
-                    {node.target.groupId && <span>{groups.find(group => node.target.kind === "group" && group.id === node.target.groupId)?.name ?? node.target.groupId}</span>}
-                  </div>}
-                  {node.target.kind === "manager_chain" && (
-                    <div className="ap-row">
-                      <label className="ap-field" style={{ flex: 1 }}>
-                        <span>{t("approvals.designer.stopRule")}</span>
-                        <SelectControl
-                          value={node.target.stopRule.kind}
-                          onChange={(e) => {
-                            const kind = e.target.value;
-                            if (kind === "levels") updateTarget(idx, { kind: "manager_chain", stopRule: { kind: "levels", maxLevels: 2 } });
-                            else if (kind === "until_title_or_role")
-                              updateTarget(idx, { kind: "manager_chain", stopRule: { kind: "until_title_or_role", title: "Director" } });
-                            else if (kind === "until_department_level")
-                              updateTarget(idx, { kind: "manager_chain", stopRule: { kind: "until_department_level", targetDepth: 1 } });
-                            else
-                              updateTarget(idx, {
-                                kind: "manager_chain",
-                                stopRule: { kind: "until_approval_limit", source: "manager_chain", currency: draft.formSchema.defaultCurrency || "USD" },
-                              });
-                          }}
-                        >
-                          <option value="levels">{t("approvals.stopRule.levels")}</option>
-                          <option value="until_title_or_role">{t("approvals.stopRule.until_title_or_role")}</option>
-                          {(departments.length > 0 || node.target.stopRule.kind === "until_department_level") && <option value="until_department_level">{t("approvals.stopRule.until_department_level")}</option>}
-                          <option value="until_approval_limit">{t("approvals.stopRule.until_approval_limit")}</option>
-                        </SelectControl>
-                      </label>
-                      {node.target.stopRule.kind === "levels" && (
-                        <label className="ap-field" style={{ width: 120 }}>
-                          <span>{t("approvals.designer.maxLevels")}</span>
-                          <input
-                            type="number"
-                            min={1}
-                            max={10}
-                            value={node.target.stopRule.maxLevels}
-                            onChange={(e) =>
-                              updateTarget(idx, {
-                                kind: "manager_chain",
-                                stopRule: { kind: "levels", maxLevels: Math.max(1, Number(e.target.value) || 1) },
-                              })
-                            }
-                          />
-                        </label>
-                      )}
-                    </div>
-                  )}
-
-                  {node.target.kind === "role" && (
-                    <label className="ap-field">
-                      <span>{t("approvals.designer.orgRole")}</span>
-                      <SelectControl
-                        value={node.target.roleId}
-                        onChange={(e) => updateTarget(idx, { kind: "role", roleId: e.target.value })}
-                      >
-                        {roles.length === 0 && <option value={node.target.roleId}>{node.target.roleId}</option>}
-                        {roles.map((r) => (
-                          <option key={r.id} value={r.id}>
-                            {r.name}
-                            {r.attributes?.approvalLimit
-                              ? ` (${displayMoney(r.attributes.approvalLimit.amount, r.attributes.approvalLimit.currency)})`
-                              : ""}
-                          </option>
-                        ))}
-                      </SelectControl>
-                    </label>
-                  )}
-                </div>
-              ) : (
-                <div key={node.id} className="ap-step">
-                  <div className="ap-row" style={{ justifyContent: "space-between" }}>
-                    <strong>
-                      {node.label ? starterText(draft.slug, `node.${node.id}`, node.label, locale) : t("approvals.designer.branchTitle")}
-                    </strong>
-                    <button
-                      type="button"
-                      aria-label={t("approvals.action.remove")}
-                      onClick={() => setDraft((prev) => ({ ...prev, nodes: prev.nodes.filter((_, i) => i !== idx) }))}
-                    >
-                      <Trash2 size={16} />
-                    </button>
-                  </div>
-                  {node.branches[0] && node.branches[0].when.kind === "leaf" && (
-                    <div className="ap-row">
-                      <label className="ap-field" style={{ flex: 1 }}>
-                        <span>{t("approvals.designer.condField")}</span>
-                        <input
-                          type="text"
-                          value={node.branches[0].when.field}
-                          onChange={(e) => {
-                            const field = e.target.value;
-                            setDraft((prev) => ({
-                              ...prev,
-                              nodes: prev.nodes.map((n, i) =>
-                                i === idx && n.kind === "branch" && n.branches[0]?.when.kind === "leaf"
-                                  ? {
-                                      ...n,
-                                      branches: [
-                                        { ...n.branches[0], when: { ...n.branches[0].when, field } },
-                                        ...n.branches.slice(1),
-                                      ],
-                                    }
-                                  : n,
-                              ),
-                            }));
-                          }}
-                        />
-                      </label>
-                      <label className="ap-field" style={{ width: 100 }}>
-                        <span>{t("approvals.designer.condOp")}</span>
-                        <SelectControl
-                          value={node.branches[0].when.op}
-                          onChange={(e) => {
-                            const op = e.target.value as ApprovalConditionOp;
-                            setDraft((prev) => ({
-                              ...prev,
-                              nodes: prev.nodes.map((n, i) =>
-                                i === idx && n.kind === "branch" && n.branches[0]?.when.kind === "leaf"
-                                  ? {
-                                      ...n,
-                                      branches: [
-                                        { ...n.branches[0], when: { ...n.branches[0].when, op } },
-                                        ...n.branches.slice(1),
-                                      ],
-                                    }
-                                  : n,
-                              ),
-                            }));
-                          }}
-                        >
-                          <option value="gt">&gt;</option>
-                          <option value="gte">&gt;=</option>
-                          <option value="eq">=</option>
-                          <option value="lt">&lt;</option>
-                          <option value="lte">&lt;=</option>
-                        </SelectControl>
-                      </label>
-                      <label className="ap-field" style={{ flex: 1 }}>
-                        <span>{t("approvals.designer.condValue")}</span>
-                        <input
-                          type="text"
-                          value={String(node.branches[0].when.value ?? "")}
-                          onChange={(e) => {
-                            const raw = e.target.value;
-                            const parsed = raw !== "" && !Number.isNaN(Number(raw)) ? Number(raw) : raw;
-                            setDraft((prev) => ({
-                              ...prev,
-                              nodes: prev.nodes.map((n, i) =>
-                                i === idx && n.kind === "branch" && n.branches[0]?.when.kind === "leaf"
-                                  ? {
-                                      ...n,
-                                      branches: [
-                                        { ...n.branches[0], when: { ...n.branches[0].when, value: parsed } },
-                                        ...n.branches.slice(1),
-                                      ],
-                                    }
-                                  : n,
-                              ),
-                            }));
-                          }}
-                        />
-                      </label>
-                    </div>
-                  )}
-                </div>
-              ),
-            )}
+                  {item.chainSpec ? <RouteCanvas defaultLast={false} nodes={item.chainSpec.nodes} departments={departments} fields={routeFields}
+                    label={node => node.label || t("approvals.designer.branchTitle")} create={makeNode}
+                    change={nodes => changeOverride(index, { chainSpec: { ...item.chainSpec, nodes } })}
+                    edit={(node, change) => renderRoute([node], nodes => change(nodes[0]))}/> :
+                    <p>{t("approvals.author.inherited")}</p>}
+                </details>;
+              })}
+              <DepartmentPicker label={t("approvals.author.addOverride")} empty={t("approvals.author.addOverride")}
+                items={departments} ids={[]} onChange={ids => {
+                  const departmentId = ids[0];
+                  if (!departmentId) return;
+                  if (draft.departmentOverrides.some(item => item.departmentId === departmentId)) {
+                    setError(t("approvals.author.alreadyConfigured"));
+                    return;
+                  }
+                  setError("");
+                  setDraft(prev => ({ ...prev, departmentOverrides: [...prev.departmentOverrides, {
+                    departmentId, includeDescendants: false,
+                    chainSpec: structuredClone({ ...prev.chain, nodes: prev.nodes }),
+                  }] }));
+                }}/>
+            </details>}
+            {needsApprovers && <p className="ap-error">{t("approvals.routing.validation")}</p>}
           </div>
 
           {/* All 6 Special Cases (B.3a) */}
-          <div className="ap-designer-section">
+          {advanced && <>
+          <div className="ap-designer-section" data-section="specialCases" tabIndex={-1}>
             <h3>{t("approvals.designer.specialCasesHeading")}</h3>
+            <p className="ap-help">{t("approvals.author.exceptions")}</p>
             <div className="ap-row">
               <label className="ap-field" style={{ flex: 1 }}>
                 <span>{t("approvals.special.approverIsSubmitter")}</span>
@@ -1209,6 +1480,20 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
                   }
                 />
               </label>
+              <label className="ap-field" style={{ flex: 1 }}>
+                <span>{t("approvals.author.timeoutAction")}</span>
+                <SelectControl value={draft.specialCases.timeouts.action} onChange={event => updateSpecialCases({
+                  timeouts: { ...draft.specialCases.timeouts, action: event.target.value as ApprovalSpecialCasesConfig["timeouts"]["action"] },
+                })}>
+                  <option value="escalate_next_level">{t("approvals.author.toManager")}</option>
+                  <option value="reassign_template_admins">{t("approvals.author.toAdmins")}</option>
+                  <option value="expire">{t("approvals.author.expire")}</option>
+                </SelectControl>
+              </label>
+            </div>
+            {draft.specialCases.timeouts.escalateAfterHours <= draft.specialCases.timeouts.remindAfterHours &&
+              <p role="alert" className="ap-error">{t("approvals.author.timing")}</p>}
+            <div className="ap-row">
               <label className="ap-check">
                 <Checkbox
                   checked={draft.specialCases.awayDelegate.enabled}
@@ -1233,7 +1518,7 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
           </div>
 
           {/* Read-only Smart Table Reporting Sync (B.4) */}
-          <div className="ap-designer-section">
+          <div className="ap-designer-section" data-section="reporting" tabIndex={-1}>
             <h3>{t("approvals.designer.reportingHeading")}</h3>
             <p className="ap-muted">{t("approvals.designer.reportingHelp")}</p>
             <div className="ap-row">
@@ -1268,35 +1553,36 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
           </div>
 
           {versions.length > 0 && (
-            <div className="ap-designer-section">
+            <div className="ap-designer-section" data-section="versions" tabIndex={-1}>
               <h3>{t("approvals.designer.versionsHeading")}</h3>
-              <div className="ap-chip-row">
-                {versions.map((v) => (
-                  <span key={v.id} className="ap-pill">
-                    {t("approvals.versionBadge", { version: v.versionNumber })} · {v.name}
-                  </span>
-                ))}
-              </div>
+              <VersionCompare versions={versions} draft={{ ...draft, chainSpec: { ...draft.chain, nodes: draft.nodes } }}/>
             </div>
           )}
 
-          <div className="ap-row">
-            <button type="button" className="ap-primary ap-btn-inline" disabled={busy || !draft.name.trim() || needsApprovers} onClick={() => saveTemplate(true)}>
-              <Check size={16} />
-              {t("approvals.action.savePublish")}
-            </button>
-            <button type="button" className="ap-secondary" disabled={busy || !draft.name.trim() || needsApprovers} onClick={() => saveTemplate(false)}>
-              {t("approvals.action.saveDraft")}
-            </button>
-            <button type="button" onClick={() => setEditing(false)}>
+          </>}
+          <div className="ap-row ap-designer-actions ap-command">
+            {error && <p role="alert" className="ap-error">{error}</p>}
+            {notice && <p role="status" className="ap-notice">{notice}</p>}
+            {changed && <small className={draftError ? "ap-error" : "ap-muted"}>{t(draftError ? "approvals.chooser.failed" : restored ? "approvals.chooser.restored" : "approvals.chooser.saved")}</small>}
+            <Button disabled={busy} onClick={() => {
+              if (draftError && !window.confirm(t("approvals.chooser.lost"))) return;
+              if (!changed) writeDraft(resumeKey);
+              setEditing(false);
+            }}>
               {t("approvals.action.cancel")}
-            </button>
+            </Button>
+            <Button variant="outlined" disabled={busy || !draft.name.trim() || needsApprovers} onClick={() => saveTemplate(false)}>
+              {t("approvals.action.saveDraft")}
+            </Button>
+            <Button variant="filled" icon={Check} disabled={busy || !draft.name.trim() || needsApprovers} onClick={() => setTool("review")}>
+              {t("approvals.action.savePublish")}
+            </Button>
           </div>
-        </div>
+        </DesignerWorkspace>
       ) : (
         <>
           {/* Published & Draft Templates List */}
-          <section className="ap-form">
+          {(templates.length > 0 || !canManage) && <section className="ap-form">
             <h2>{t("approvals.templates.yourTemplates")}</h2>
             {templates.length === 0 ? (
               <p className="ap-muted">{t("approvals.templates.empty")}</p>
@@ -1308,6 +1594,7 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
                       <div className="ap-row">
                         <strong>{savedStarterText(tpl.slug, "name", tpl.name, locale)}</strong>
                         <span className={`ap-pill ap-pill-status-${tpl.status}`}>{t(`approvals.status.${tpl.status}`)}</span>
+                        <span className="ap-muted">{categories.find(c => c.id === tpl.category)?.name}</span>
                         {tpl.activeVersion > 0 && (
                           <span className="ap-pill">{t("approvals.versionBadge", { version: tpl.activeVersion })}</span>
                         )}
@@ -1323,8 +1610,11 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
                             <button type="button" className="ap-secondary" disabled={busy} onClick={() => openEdit(tpl)}>
                               {t("approvals.action.edit")}
                             </button>
+                            <button type="button" disabled={busy} onClick={() => openEdit(tpl, true)}>
+                              {t("approvals.routing.copy")}
+                            </button>
                             {tpl.status === "draft" && (
-                              <button type="button" className="ap-secondary" disabled={busy} onClick={() => publishExisting(tpl.id)}>
+                              <button type="button" className="ap-secondary" disabled={busy} onClick={() => setRelease(tpl)}>
                                 {t("approvals.action.publish")}
                               </button>
                             )}
@@ -1343,18 +1633,17 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
                 ))}
               </div>
             )}
-          </section>
+          </section>}
 
-          {/* 5 Built-in Discover Starter Templates (B.3) */}
-          <section className="ap-form">
-            <h2>{t("approvals.templates.startersHeading")}</h2>
-            <div className="ap-starters">
-              {starters.map((starter) => (
-                <article key={starter.slug} className="ap-starter">
+          {[true, false].map(simple => <section key={String(simple)} className="ap-form">
+            <h2>{t(simple ? "approvals.setup.quick" : "approvals.templates.startersHeading")}</h2>
+            <div className="ap-starters" data-simple={simple || undefined}>
+              {starters.filter(item => !!item.simple === simple).map((starter) => (
+                <article key={starter.slug} className={simple ? "ap-quick" : "ap-starter"}>
                   <div>
                     <div className="ap-row" style={{ justifyContent: "space-between", marginBottom: 6 }}>
                       <strong>{starter.name}</strong>
-                      <span className="ap-pill">{t(`approvals.category.${starter.category}`)}</span>
+                      <span className="ap-pill">{categories.find(c => c.id === activeCategory(starter.category))?.name ?? t(`approvals.category.${starter.category}`)}</span>
                     </div>
                     <p className="ap-muted">{starter.description}</p>
                   </div>
@@ -1364,7 +1653,7 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
                         type="button"
                         className="ap-primary"
                         disabled={busy}
-                        onClick={() => installStarter(starter, true)}
+                        onClick={() => publishStarter(starter)}
                       >
                         {t("approvals.templates.usePublish")}
                       </button>
@@ -1372,7 +1661,7 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
                         type="button"
                         className="ap-secondary"
                         disabled={busy}
-                        onClick={() => installStarter(starter, false)}
+                        onClick={() => customizeStarter(starter)}
                       >
                         {t("approvals.templates.customize")}
                       </button>
@@ -1381,7 +1670,7 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
                 </article>
               ))}
             </div>
-          </section>
+          </section>)}
         </>
       )}
     </div>

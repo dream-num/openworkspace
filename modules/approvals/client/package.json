@@ -6,7 +6,8 @@
   "type": "module",
   "description": "Approvals hub, request workflow and template designer in the page",
   "exports": {
-    ".": "./manifest.tsx"
+    ".": "./manifest.tsx",
+    "./admin": "./admin.tsx"
   },
   "dependencies": {
     "@open-workspace/client-core": "workspace:*",
@@ -14,6 +15,13 @@
     "@open-workspace/intl": "workspace:*"
   },
   "openWorkspace": {
+    "admin": [
+      {
+        "export": "approvalsPage",
+        "from": "./admin",
+        "order": 44
+      }
+    ],
     "client": [
       {
         "export": "approvals",

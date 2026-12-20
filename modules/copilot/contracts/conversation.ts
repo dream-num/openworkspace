@@ -15,6 +15,38 @@ export type HighlightSource = (typeof highlightSources)[number];
 export interface HighlightPreferences { sources: HighlightSource[]; minutes: number; version: number }
 export interface ChatHighlight { author: string; excerpt: string; route: string; reason: HighlightSource }
 
+/** Destinations offered for an employee's private notice. Each module owns its own submission. */
+export const stepOperations = {
+  sheet: "office.document.create", slide: "office.document.create",
+  task: "todos.item.create", meeting: "calendar.event.create", chat: "chat.conversation.create", mail: "mail.draft.save",
+  update: "copilot.agent.project.stage", report: "office.document.create", contract: "office.document.create", approval: "approvals.request.create",
+  project: "projects.project.create", flow: "copilot.schedule.create", site: "sites.project.create", form: "forms.form.create",
+} as const;
+
+export type NoticeStep = keyof typeof stepOperations;
+export const noticeSteps = Object.keys(stepOperations) as NoticeStep[];
+
+export const projectAlertKinds = ["deadline", "missed", "overdue", "today", "conflict", "overlap", "behind", "approaching", "milestone", "unplanned"] as const;
+export interface ProjectSlot {
+  projectId: string;
+  taskId: string;
+  title: string;
+  version: number;
+  block?: { start: string; end: string; timeZone: string; startAt: string; endAt: string };
+  blocked?: boolean;
+}
+
+export interface ProjectAlert {
+  kind: (typeof projectAlertKinds)[number];
+  title: string;
+  date: string;
+  count: number;
+  taskId?: string;
+  overlapWith?: { id: string; title: string };
+  prerequisite?: { id: string; title: string };
+  openTask?: { id: string; title: string };
+}
+
 export interface AgentNotice {
   id: string;
   at: number;
@@ -23,7 +55,12 @@ export interface AgentNotice {
   highlight?: ChatHighlight[];
   highlightRevision?: string;
   highlightOutputs?: { id: string; format: HighlightFormat }[];
-  minutes?: { recording: string; points: string[]; todos?: { id: string; title: string }[] };
+  minutes?: {
+    recording: string; points: string[]; topics?: string[]; disagreements?: string[]; questions?: string[]; proposed?: string[]; unassigned?: string[];
+    todos?: { id: string; title: string; due?: string; pending?: boolean }[];
+    file?: string;
+    create?: { summary: string; expectedRevision: number };
+  };
   meetingRecap?: {
     summary: string;
     call: string;
@@ -37,6 +74,9 @@ export interface AgentNotice {
   };
   preparation?: { event: string; recurrenceId: string; start: string; points: { text: string; route: string }[]; file?: string };
   todo?: { id: string; title: string };
+  dueGroup?: string;
+  agenda?: ProjectSlot[];
+  projects?: { id: string; title: string; items: ProjectAlert[]; followUp?: boolean; routine?: string; steps?: NoticeStep[]; delegated?: boolean; reminder?: string; dueGroups?: string[] }[];
   report?: { id: string; name: string };
   followup?: { mailbox: string; message: string; item: string; subject: string; excerpt: string; recipients: string[]; reply?: string };
   attendeeNotes?: { id: string; call: string; meeting?: string; meetingTitle?: string; agentName: string; summary: string; spokeUpdate: boolean; itemCount: number };

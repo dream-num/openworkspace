@@ -1,4 +1,5 @@
 import { recordingQualities } from "@open-workspace/core/call-artifacts";
+import { recordingOutputFormats } from "@open-workspace/core/recorder-service";
 import { DEFAULT_EXIT_ADDRESSES, exitAddressEntry } from "@open-workspace/core/media-service";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { ServerConfigDefinition } from "@open-workspace/server-core/config/values";
@@ -9,8 +10,12 @@ const deployment = { scopes: [], version: 1, effect: "live" as const };
 export const transcriptionAfter = ["off", "ready", "ready-or-partial"] as const;
 
 export const recordingSettings: ServerConfigDefinition[] = [
-  { key: "recording.allowed", version: 1, type: "boolean", default: false, effect: "live", scopes: ["organization"], narrows: true,
+  { key: "recording.allowed", version: 1, type: "boolean", default: false, effect: "live", scopes: ["installation", "organization"], narrows: true, retainResetVersion: true,
     label: "Allow recording", description: "Allow an authorized host to record. Organizations can turn recording off when the deployment allows it." },
+  { key: "recording.outputFormat", version: 1, type: "enum", options: [...recordingOutputFormats],
+    optionLabels: { mp4: "MP4 (H.264 + Opus)", webm: "WebM (VP8 + Opus)" },
+    default: "mp4", effect: "live", scopes: ["installation"], deploymentChoice: true, retainResetVersion: true,
+    label: "Meeting recording format", description: "Choose the combined video format for new recordings across all organizations. Original tracks are kept. Audio-only mixes use Ogg." },
   { key: "recording.autoStart", version: 1, type: "boolean", default: false, effect: "live", scopes: ["organization"],
     label: "Automatically record meetings", description: "Start recording microphones, cameras and screen shares when a host joins a Meet call with media. Recording must be allowed. Once stopped, it stays stopped until a host starts it again." },
   { key: "recording.quality", version: 1, type: "enum", options: [...recordingQualities],

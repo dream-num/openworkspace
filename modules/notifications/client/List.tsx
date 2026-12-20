@@ -1,3 +1,4 @@
+import { NoticeReview, reviewFor } from "./NoticeReview";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { Fragment, useEffect, useRef, useState, type MouseEvent } from "react";
 import { useSession } from "@open-workspace/client-core/account";
@@ -9,7 +10,8 @@ import { activityCalendar, displayDateFormatter } from "@open-workspace/client-c
 import { ProductIcon } from "@open-workspace/client-core/shell";
 import { UserText } from "@open-workspace/client-core/text";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { Bell, Check, ChevronDown, Mail, Undo2, X } from "@open-workspace/client-core/ui/icons";
+import { Menu, type MenuEntry } from "@open-workspace/client-core/ui/Menu";
+import { Bell, Check, ChevronDown, Ellipsis, Mail, Undo2, X } from "@open-workspace/client-core/ui/icons";
 import type { AgentOwnerBadge } from "@open-workspace/core/agent-face";
 import { isAttentionTodo } from "@open-workspace/core/attention";
 import type { AttentionItemView } from "@open-workspace/core/attention";
@@ -127,11 +129,14 @@ function Rows({ status, kind, limit, variant, identity }: ListProps & { identity
     return () => observer.disconnect();
   }, [changing, scrollEnabled, loadMore]);
 
+  const run = (work: () => Promise<unknown>) => {
+    void work().then(refresh, (error: Error) => setFailure(error.message));
+  };
   const act = (event: MouseEvent, work: () => Promise<unknown>) => {
     // The list stays open: the bell's panel closes on a click of anything else it holds.
     event.preventDefault();
     event.stopPropagation();
-    void work().then(refresh, (error: Error) => setFailure(error.message));
+    run(work);
   };
 
   if (failure) return <p className="nt-empty" role="alert">{failure}</p>;
@@ -165,8 +170,29 @@ function Rows({ status, kind, limit, variant, identity }: ListProps & { identity
         const active = isAttentionTodo(entry.state);
         const heading = grouped && (!index || section(entry.at) !== section(entries[index - 1].at));
         const important = entry.level === "P0" || entry.level === "P1";
+        const review = reviewFor(entry);
+        const groupActions: MenuEntry[] = [];
+        if (review) {
+          const unread = entry.readAt === undefined;
+          groupActions.push({
+            id: "read", icon: unread ? Check : Mail, label: t(unread ? "notifications.markRead" : "notifications.markUnread"),
+            onSelect: () => run(() => mark({ ids: [entry.id], read: unread })),
+          });
+          if (active) groupActions.push({
+            id: "dismiss", icon: X, label: t("notifications.dismissGroup"),
+            onSelect: () => run(() => dismissAttention(entry.id)),
+          });
+        }
         const row = <li className={`nt-item ${entry.readAt === undefined ? "unread" : ""}`} data-level={entry.level} data-state={entry.state} data-decision={entry.decision ? "true" : "false"}>
-          <a
+          {review ? <div className="nt-review">
+            <div className="nt-review-head" onClick={event => event.stopPropagation()}>
+              {entry.readAt === undefined && <span className="nt-dot" role="img" aria-label={t("notifications.unread")}/>}
+              <span className="nt-title">{t("notifications.followUps")}</span>
+              <time className="nt-meta" dateTime={new Date(entry.at).toISOString()}>{ago(entry.at, locale)}</time>
+              <Menu trigger={<Ellipsis size={20}/>} triggerLabel={t("notifications.groupActions")} entries={groupActions}/>
+            </div>
+            <NoticeReview entry={entry} placement="list"/>
+          </div> : <a
             {...(!entry.decision && documentTarget(entry.link))}
             href={entry.decision ? `#attention-${encodeURIComponent(entry.id)}` : addressOf(entry)}
             onClick={(event) => {
@@ -207,10 +233,10 @@ function Rows({ status, kind, limit, variant, identity }: ListProps & { identity
               </span>
             </span>
             {entry.readAt === undefined && <span className="nt-dot" role="img" aria-label={t("notifications.unread")}/>}
-          </a>
+          </a>}
           {entry.state === "dismissed" ? <button type="button" className="nt-text-button nt-restore" onClick={(event) => act(event, () => restoreAttention(entry.id))}>
             <Undo2 size={18} aria-hidden/>{t("notifications.restore")}
-          </button> : <span className="nt-actions">
+          </button> : !review && <span className="nt-actions">
             {entry.readAt === undefined
               ? <button type="button" aria-label={t("notifications.markRead")} title={t("notifications.markRead")} onClick={(event) => act(event, () => mark({ ids: [entry.id] }))}><Check size={20}/></button>
               : <button type="button" aria-label={t("notifications.markUnread")} title={t("notifications.markUnread")} onClick={(event) => act(event, () => mark({ ids: [entry.id], read: false }))}><Mail size={20}/></button>}

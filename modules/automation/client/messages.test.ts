@@ -35,8 +35,12 @@ test("Studio names each discovery filter, template topic and search alias in bot
     for (const topic of ["files", "ai", "meetings", "tasks", "reports", "sync", "mail", "team", "approvals", "other"]) {
       assert.ok(locale[`flows.templates.${topic}`]?.trim(), topic);
     }
-    for (const name of ["event", "query", "action", "data", "human", "wait", "sendMail", "receiveMail", "sendChat", "receiveChat"]) {
+    for (const name of ["event", "query", "action", "data", "human", "wait"]) {
       assert.ok(locale[`flows.catalog.${name}`]?.trim(), name);
+    }
+    const aliases = ["sendMail", "receiveMail", "sendChat", "receiveChat"].map(name => `flows.catalog.${name}`);
+    for (const key of [...aliases, ...Object.keys(english).filter(key => key.startsWith("flows.search."))]) {
+      assert.ok(locale[key]?.split("|").every(alias => alias.trim()), key);
     }
   }
 });

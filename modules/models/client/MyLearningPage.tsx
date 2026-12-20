@@ -4,6 +4,12 @@ import { useSession } from "@open-workspace/client-core/account";
 import { capability as feedbackCap, useFeedbackCapabilityReady } from "@open-workspace/client-core/ai-feedback";
 import type { AppPageProps } from "@open-workspace/client-core/apps";
 import { callCapability } from "@open-workspace/client-core/capabilities";
+import { DEFAULT_LEARNING_EMPLOYEE_NOTICE } from "@open-workspace/core/learning";
+import { Button } from "@open-workspace/client-core/ui/Button";
+import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
+import { TextField } from "@open-workspace/client-core/ui/TextField";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
+import { Dialog } from "@open-workspace/client-core/ui/Dialog";
 import { ProductBar } from "@open-workspace/client-core/home/bar";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
@@ -53,6 +59,7 @@ export default function MyLearningPage({ app }: AppPageProps) {
   const [data, setData] = useState<MineResponse>();
   const [structureOptOut, setStructureOptOut] = useState(false);
   const [contentOptOut, setContentOptOut] = useState(false);
+  const [confirmErasure, setConfirmErasure] = useState(false);
   const [erasureReason, setErasureReason] = useState("");
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState("");
@@ -171,8 +178,7 @@ export default function MyLearningPage({ app }: AppPageProps) {
     finally { setBusy(false); }
   }
 
-  async function requestErasure(event: FormEvent) {
-    event.preventDefault();
+  async function requestErasure() {
     setBusy(true); setFailure(""); setStatusNote("");
     try {
       const res = await callCapability<LearningErasureRecord>("models.learning.erasure.request", {
@@ -211,9 +217,9 @@ export default function MyLearningPage({ app }: AppPageProps) {
 
   return <>
     <ProductBar app={app}/>
-    <main className="md-mine-page" aria-label={t("models.mine.title")}>
+    <main className="ac-page md-mine-page" aria-label={t("models.mine.title")}>
       <h1>{t("models.mine.title")}</h1>
-      <p className="ad-lead">{t("models.mine.lead")}</p>
+      <p className="ac-lead">{t("models.mine.lead")}</p>
       {who !== undefined && !modelsConfigured && (
         <section className="ad-card md-learning-card" data-testid="my-learning-no-model">
           <h2>{t("models.mine.noModelTitle")}</h2>
@@ -223,10 +229,11 @@ export default function MyLearningPage({ app }: AppPageProps) {
       {failure && <p className="ad-error" role="alert">{failure}</p>}
       {statusNote && <p className="md-notice" role="status">{statusNote}</p>}
 
+      {modelsConfigured && !data && !failure && <LoadingBar label={t("models.loading")}/>}
       {modelsConfigured && data && <>
         <section className="ad-card md-learning-card" aria-label={t("models.mine.switchesTitle")}>
           <h2>{t("models.mine.switchesTitle")}</h2>
-          <p className="md-hint">{data.notice}</p>
+          <p className="md-hint">{data.notice === DEFAULT_LEARNING_EMPLOYEE_NOTICE ? t("workspace.learning.notice") : data.notice}</p>
           {data.departmentName && <p><strong>{t("models.mine.department", { name: data.departmentName })}</strong></p>}
           <div className="md-chips">
             <span className="md-chip">{t("models.mine.structureState", { state: data.structureCaptureEnabled ? t("models.learning.on") : t("models.learning.off") })}</span>
@@ -272,15 +279,15 @@ export default function MyLearningPage({ app }: AppPageProps) {
           <h2>{t("models.mine.optOutTitle")}</h2>
           <form className="md-learning-form" onSubmit={(e) => void saveOptOut(e)}>
             <label className="md-check">
-              <input type="checkbox" checked={structureOptOut} onChange={(e) => setStructureOptOut(e.target.checked)}/>
+              <Checkbox checked={structureOptOut} onChange={(e) => setStructureOptOut(e.target.checked)}/>
               <span>{t("models.mine.optOutStructure")}</span>
             </label>
             <label className="md-check">
-              <input type="checkbox" checked={contentOptOut} onChange={(e) => setContentOptOut(e.target.checked)}/>
+              <Checkbox checked={contentOptOut} onChange={(e) => setContentOptOut(e.target.checked)}/>
               <span>{t("models.mine.optOutContent")}</span>
             </label>
             <div className="ad-actions">
-              <button type="submit" className="ad-button primary" disabled={busy}>{t("models.mine.saveOptOut")}</button>
+              <Button type="submit" variant="filled" disabled={busy}>{t("models.mine.saveOptOut")}</Button>
             </div>
           </form>
         </section>
@@ -289,13 +296,11 @@ export default function MyLearningPage({ app }: AppPageProps) {
           <h2>{t("models.mine.erasureTitle")}</h2>
           <p className="md-hint">{t("models.mine.erasureLead")}</p>
           {data.erased && <p className="md-notice" role="status">{t("models.mine.erasedActive")}</p>}
-          <form className="md-learning-form" onSubmit={(e) => void requestErasure(e)}>
-            <label className="md-field">
-              <span>{t("models.mine.erasureReason")}</span>
-              <input value={erasureReason} onChange={(e) => setErasureReason(e.target.value)} placeholder={t("models.mine.erasureReasonPlaceholder")}/>
-            </label>
+          <form className="md-learning-form" onSubmit={event => { event.preventDefault(); setConfirmErasure(true); }}>
+            <TextField label={t("models.mine.erasureReason")} value={erasureReason}
+              onChange={(e) => setErasureReason(e.target.value)} placeholder={t("models.mine.erasureReasonPlaceholder")}/>
             <div className="ad-actions">
-              <button type="submit" className="ad-button" disabled={busy}>{t("models.mine.requestErasure")}</button>
+              <Button type="submit" variant="outlined" disabled={busy}>{t("models.mine.requestErasure")}</Button>
             </div>
           </form>
         </section>
@@ -317,7 +322,7 @@ export default function MyLearningPage({ app }: AppPageProps) {
         <section className="ad-card md-learning-card" aria-label={t("models.mine.proposalsTitle")}>
           <div className="md-heading">
             <h2>{t("models.mine.proposalsTitle")}</h2>
-            <button type="button" className="ad-button" disabled={busy} onClick={() => void scanMine()}>{t("models.mine.scanMine")}</button>
+            <Button type="button" variant="outlined" disabled={busy} onClick={() => void scanMine()}>{t("models.mine.scanMine")}</Button>
           </div>
           {data.pendingProposals.length === 0 ? <p className="ad-message">{t("models.mine.noProposals")}</p> : (
             <ul className="md-sample-list">{data.pendingProposals.map((prop) => (
@@ -328,8 +333,8 @@ export default function MyLearningPage({ app }: AppPageProps) {
                     <span className="md-sub">{prop.description}</span>
                   </div>
                   <div className="ad-actions">
-                    <button type="button" className="ad-button primary" disabled={busy} onClick={() => void decide(prop.id, "accept")}>{t("models.learning.proposalAccept")}</button>
-                    <button type="button" className="ad-button" disabled={busy} onClick={() => void decide(prop.id, "decline")}>{t("models.learning.proposalDecline")}</button>
+                    <Button type="button" variant="filled" disabled={busy} onClick={() => void decide(prop.id, "accept")}>{t("models.learning.proposalAccept")}</Button>
+                    <Button type="button" variant="outlined" disabled={busy} onClick={() => void decide(prop.id, "decline")}>{t("models.learning.proposalDecline")}</Button>
                   </div>
                 </div>
               </li>
@@ -346,9 +351,9 @@ export default function MyLearningPage({ app }: AppPageProps) {
                   </p>
                   <p>{t("models.mine.flowDisabledNote")}</p>
                   <div className="ad-actions">
-                    <a className="ad-button primary" href={safeFlowHref(acceptedOutcome.flowUrl ?? acceptedOutcome.draftedFlow?.flowUrl)}>
+                    <Button variant="filled" href={safeFlowHref(acceptedOutcome.flowUrl ?? acceptedOutcome.draftedFlow?.flowUrl)}>
                       {t("models.mine.openFlowEditor")}
-                    </a>
+                    </Button>
                   </div>
                 </>
               )}
@@ -371,8 +376,7 @@ export default function MyLearningPage({ app }: AppPageProps) {
           <h2>{t("models.disclosure.ownViewTitle")}</h2>
           <p className="md-sub">{t("models.disclosure.ownViewLead")}</p>
           <label className="md-disclosure-toggle">
-            <input
-              type="checkbox"
+            <Checkbox
               data-testid="ai-disclosure-hide-own-view"
               checked={hideBadgesOwnView}
               disabled={busy}
@@ -390,8 +394,7 @@ export default function MyLearningPage({ app }: AppPageProps) {
             <h2>{t("models.mine.feedbackPrefsTitle")}</h2>
             <p className="md-sub">{t("models.mine.feedbackPrefsLead")}</p>
             <label className="md-disclosure-toggle">
-              <input
-                type="checkbox"
+              <Checkbox
                 data-testid="my-feedback-requests-toggle"
                 checked={feedbackRequestsEnabled}
                 disabled={busy}
@@ -438,15 +441,15 @@ export default function MyLearningPage({ app }: AppPageProps) {
                       </td>
                       <td>{item.note || "—"}</td>
                       <td className="md-row-actions">
-                        <button
+                        <Button
                           type="button"
-                          className="ad-button"
+                          variant="outlined"
                           disabled={busy}
                           data-testid="my-feedback-delete"
                           onClick={() => void deleteFeedbackItem(item.id)}
                         >
                           {t("models.mine.feedbackDelete")}
-                        </button>
+                        </Button>
                       </td>
                     </tr>
                   ))}
@@ -455,6 +458,12 @@ export default function MyLearningPage({ app }: AppPageProps) {
             )}
           </section>
         </>}
+      {confirmErasure && <Dialog open className="ac-confirm" onOpenChange={setConfirmErasure} title={t("workspace.learning.eraseTitle")} actions={<>
+        <Button onClick={() => setConfirmErasure(false)}>{t("workspace.cancel")}</Button>
+        <Button variant="danger" onClick={() => { setConfirmErasure(false); void requestErasure(); }}>{t("workspace.learning.erase")}</Button>
+      </>}>
+        {t("workspace.learning.eraseBody")}
+      </Dialog>}
     </main>
   </>;
 }

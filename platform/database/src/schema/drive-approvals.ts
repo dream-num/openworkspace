@@ -222,6 +222,7 @@ export const fileLockFromRow = (row: FileLockRow): StoredFileLock => ({
 });
 
 export interface FileApprovalRow {
+  classification_json: string | null;
   workspace_id: string;
   id: string;
   file_id: string;
@@ -246,13 +247,14 @@ export interface FileApprovalRow {
 export const fileApprovalColumns = [
   "workspace_id", "id", "file_id", "status", "mode", "version_number", "version_id",
   "content_revision", "content_hash", "requested_by", "message", "due_at", "lock_on_request",
-  "request_id", "reset_count", "approval_summary", "created_at", "updated_at", "completed_at",
+  "request_id", "reset_count", "approval_summary", "classification_json", "created_at", "updated_at", "completed_at",
 ] as const;
 
 export const fileApprovalValues = (workspace: string, a: StoredFileApproval) => [
   workspace, a.id, a.fileId, a.status, a.mode, a.versionNumber, a.versionId,
   a.contentRevision, a.contentHash ?? null, a.requestedBy, a.message ?? null, a.dueAt ?? null,
   a.lockOnRequest ? 1 : 0, a.requestId ?? null, a.resetCount, a.approvalSummary ?? null,
+  a.classification || a.requesterDepartmentId ? JSON.stringify({ classification: a.classification, requesterDepartmentId: a.requesterDepartmentId }) : null,
   a.createdAt, a.updatedAt, a.completedAt ?? null,
 ];
 
@@ -270,6 +272,7 @@ export const fileApprovalFromRow = (row: FileApprovalRow): StoredFileApproval =>
   ...(row.due_at !== null ? { dueAt: Number(row.due_at) } : {}),
   lockOnRequest: Number(row.lock_on_request) === 1,
   ...(row.request_id !== null ? { requestId: row.request_id } : {}),
+  ...(row.classification_json && JSON.parse(row.classification_json)),
   resetCount: Number(row.reset_count),
   ...(row.approval_summary !== null ? { approvalSummary: row.approval_summary } : {}),
   createdAt: Number(row.created_at),

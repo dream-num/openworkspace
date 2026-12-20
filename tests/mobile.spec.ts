@@ -160,23 +160,21 @@ test("a person can ask for the desktop arrangement on a phone", async ({ page })
   await expect.poll(() => page.evaluate(() => localStorage.getItem("open-workspace:form-factor"))).toBeNull();
 });
 
-test("project switching and the account menu remain reachable in both phone layouts", async ({ page, request }) => {
+test("search and the account menu remain reachable without a project switcher in both phone layouts", async ({ page, request }) => {
   const project = await tool(request, "projects_project_create", { title: "Customer support renewal and contract review" });
   try {
     await page.goto("/?pack=google#/sheet");
     for (const layout of ["Desktop version", "Mobile version"]) {
       for (const width of [320, 390]) {
         await page.setViewportSize({ width, height: 844 });
-        await page.getByRole("button", { name: "Active Project" }).tap();
-        await expect(page.getByTestId("shell-goal-option-" + project.id)).toBeVisible();
-        await page.keyboard.press("Escape");
         const menu = page.getByRole("button", { name: "Main menu" });
         const logo = page.getByRole("link", { name: "Sheets home" });
         const search = page.getByRole("search");
         await expect.poll(async () => {
           const [button, mark, field] = await Promise.all([menu.boundingBox(), logo.boundingBox(), search.boundingBox()]);
-          return button && mark && field && button.x + button.width <= mark.x && mark.x + mark.width <= field.x;
+          return button && mark && field && button.x + button.width <= mark.x && (mark.y + mark.height <= field.y || mark.x + mark.width <= field.x);
         }).toBe(true);
+        await expect(page.getByRole("button", { name: "Active Project" })).toHaveCount(0);
         await menu.tap();
         const drawer = page.getByRole("navigation", { name: "Main menu" });
         await expect(drawer).toBeVisible();

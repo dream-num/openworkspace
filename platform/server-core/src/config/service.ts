@@ -90,6 +90,16 @@ export const CONFIGURATION = token<ConfigurationService>("workspace.configuratio
 /** The places a call is made from: its workspace, which is the organization until W4 brings more, and its person. */
 export const placesOf = (workspace: string, user?: string): ConfigContext => ({ organization: workspace, user });
 
+// Settings offered at both scopes share one deployment value across all organizations.
+// Installation-only profiles (such as TURN credentials) keep their own explicit identifiers.
+export const deploymentSettings = { installation: "deployment" };
+export function deploymentChoice(definition: ConfigDefinition) {
+  return definition.deploymentChoice === true && definition.type === "enum" && definition.scopes.length === 1 && definition.scopes[0] === "installation";
+}
+export function deploymentSwitch(definition: ConfigDefinition) {
+  return definition.type === "boolean" && definition.narrows && definition.scopes.includes("installation") && definition.scopes.includes("organization");
+}
+
 const layerOf: Record<ConfigScope, ConfigLayer> = {
   installation: "installation", organization: "organization", department: "department", group: "group", user: "user",
 };
@@ -232,6 +242,12 @@ export function createConfiguration(options: {
     if (definition.default !== undefined) found.push({ layer: "default", value: definition.default });
     const fixed = deployment.values.get(definition.key);
     if (fixed) found.push({ layer: fixed.source, value: fixed.value });
+    if (deploymentChoice(definition)) {
+      at = { ...at, ...deploymentSettings };
+    } else if (deploymentSwitch(definition)) {
+      // A host that explicitly denies a capability also overrides a previously saved opt-in.
+      at = { ...at, installation: fixed?.value === false ? undefined : deploymentSettings.installation };
+    }
     for (const scope of configScopes) {
       if (scope === "department") {
         if (definition.scopes.includes("department")) {
@@ -450,8 +466,11 @@ export function createConfiguration(options: {
           if (hardDeploymentCeiling && !within(definition, hardDeploymentCeiling.value, value)) {
             throw new WorkspaceError("forbidden", `${key} may only be made stricter here: the ${hardDeploymentCeiling.layer} allows ${JSON.stringify(hardDeploymentCeiling.value)}.`);
           }
-        } else if (above.value !== undefined && !within(definition, above.value, value)) {
-          throw new WorkspaceError("forbidden", `${key} may only be made stricter here: the ${above.source} allows ${JSON.stringify(above.value)}.`);
+        } else {
+          const optIn = scope === "installation" && deploymentSwitch(definition) && above.source === "default";
+          if (!optIn && above.value !== undefined && !within(definition, above.value, value)) {
+            throw new WorkspaceError("forbidden", `${key} may only be made stricter here: the ${above.source} allows ${JSON.stringify(above.value)}.`);
+          }
         }
       }
     }
@@ -595,6 +614,9 @@ export function createConfiguration(options: {
         const groups = hasGroup ? await groupsAt(at, true) : [];
         const depts = hasDept ? await departmentsAt(at, true) : [];
         const places: ConfigPlaces = { organization: at.organization, installation: at.installation, user: at.user };
+        if (at.installation !== deploymentSettings.installation && definitions.some(definition => deploymentSwitch(definition) || deploymentChoice(definition))) {
+          places.installation = at.installation ? [at.installation, deploymentSettings.installation] : deploymentSettings.installation;
+        }
         if (depts.length) places.department = depts.map((id) => placeOf("department", { ...at, department: id }));
         if (groups.length) places.group = groups.map((id) => placeOf("group", { ...at, group: id }));
         if (at.organization && at.user) places.user = [at.user, JSON.stringify([at.organization, at.user])];

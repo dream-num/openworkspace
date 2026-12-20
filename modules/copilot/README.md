@@ -4,6 +4,10 @@ The workspace's own assistant in the client, and each person's Workspace Agent: 
 
 For business questions the agent can use [graph context](../knowledge/README.md#business-context-for-studio-and-workspace-agent) under its person's grants. During an eligible proactive wake it can ask Studio for a review template once per day. The agent proposes the review once and remembers the request even if dismissed. A structured risk supports a weekly review of that specific object. When the sorter flags a current blocker and the server matches its event text to a single visible open task, it can suggest a manual read-only check. Expand the proposal to read current evidence. Accepting saves an inactive flow. Turning it on remains a separate choice. The normal wake settings, model availability, working hours and budget still apply.
 
+For approval workflow design in a private conversation, the assistant offers the template planner, validator and simulator when the caller can use them. A request to prepare a proposal without saving keeps read-only tools available. Explicit evidence requests still use source lookup.
+
+For factual questions in a private conversation the agent can choose a set of readable sources together. File matches are opened under the caller's permissions. A title alone cannot support an answer. Follow-ups recheck access to the files used by earlier turns.
+
 Technical design: [DESIGN.md](DESIGN.md). Implementation plan: [PLAN.md](PLAN.md).
 
 | | |
@@ -41,6 +45,10 @@ A member can submit a named request from their own published microphone in a Cha
 
 ### Searching from a conversation
 
+For evidence-backed questions (COP-03, COP-08, COP-10, COP-12, review), the model chooses a read from the admitted sources. If it stops without searching or proposes multiple directory decisions at once, a bounded second decision can select a literal topic or abstain. A previous file subject needs current access. For a calendar comparison a unique date in the requested records can supply the missing day. The runtime checks each expanded read separately. When a single point and slot can be compared, the agent reports start equality and interval coverage separately. The two clock checks describe local readings only.
+
+For approved public searches (X8), a response flagged solely for hidden characters can supply independently scanned, complete search records only when the finding is confined to other records. Those documents are discarded in full. Unstructured flagged results stay blocked. The connector audit remains unchanged. A citation ID resolves only in its own run to an address returned with the evidence. An echoed display path must identify a unique selected record to resolve as a link. Structured results are checked against the cited records before publication. If the answer fails verification, one correction may read the next page of complete records from that same search. It does not submit another external query.
+
 Start with a short keyword and use the next cursor with the same filters. A miss ends that search. Try another term if needed. The agent does not need the full gallery, file listing or a dump of every tool schema.
 
 | Goal | Operation | Continuation |
@@ -54,6 +62,12 @@ Start with a short keyword and use the next cursor with the same filters. A miss
 | Inspect a returned source | `read_workspace_context` with the exact `source` and a literal `query` | Continue with `offset`. A matching excerpt is insufficient for a full replacement. For a skill, read its complete instructions after matching the summary. |
 
 For a new file based on existing documents, inspect the requested originals before creating the destination. Verify the saved file separately. Explicit source selections continue to restrict the tool set. In a conversation with search citations the output card is shown only while the answer's sources can still be verified.
+
+### Project follow-ups
+
+During working time the personal agent checks active projects even on days without meetings. The private [review](server/project-followups.ts) groups changed risks, uses the employee's explicit feedback and links to current sources. The [agenda](server/project-agenda.ts) looks for available work time across projects. The employee reviews one proposed action at a time on the current page. The card presents the reason, task and relevant date without interpreting markup in names. The notification bell retains other proposals and links to the private history. Each review that uses a saved file links back to that source. The employee confirms each block separately or adjusts existing work in Tasks. These checks serve **notice**, **prepare** and **carry out** (WA2, WSA-014, WSA-017, WAT-03, CAL-023).
+
+For Office drafts, **decide** starts with a comparison link scoped to the file and pending change (AGP-052). A live draft is read-only in comparison. A submitted draft uses Office's merge review with the existing permission and revision checks. The document link still opens the original. Writing and submitting one draft leave one current decision, and completing it in Office or from a reminder closes its open notifications without repeating the action.
 
 ### Project questions
 

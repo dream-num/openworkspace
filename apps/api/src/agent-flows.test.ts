@@ -300,6 +300,35 @@ copilotScenario("WAT-14: a flow starts on Ada's agent's judgment, asked only whe
   assert.equal((await ok<FlowRunView[]>("automation.run.list", { format: "document", flow: flow.id }, ada)).length, 1, "approved, it ran once");
 });
 
+copilotScenario("an assistant running a flow over MCP uses the enabled conditions while its owner edits a draft", async (context, db) => {
+  const server = await workspace(context, db);
+  const { ada, ok, tool, until } = server;
+  const review = (when: string): FlowDocument => ({
+    document: head("review-amount", "Review expenses"),
+    input: { schema: { format: "json", document: { type: "object", required: ["amount"], properties: { amount: { type: "number" } } } } },
+    do: [{ review: { do: [
+      { decide: { switch: [{ inRange: { when, then: "check" } }, { remainder: { then: "skip" } }] } },
+      { check: { do: [{ requestReview: { set: { review: true } } }], then: "exit" } },
+      { skip: { do: [{ skipReview: { set: { review: false } } }] } },
+    ] } }],
+  });
+  const active = await server.flowOf(review("${ $workflow.input.amount > 1000 and $workflow.input.amount < 2000 }"));
+  const assistant = await server.app("Ada's assistant", ada, { items: [kindGrant("automation.flow", "run_once")] });
+  const draft = await ok<FlowView>("automation.flow.update", {
+    id: active.id, expectedRevision: active.draftRevision, definition: review("${ $workflow.input.amount > () }"),
+  }, ada);
+  assert.notEqual(draft.draftRevision, active.activeRevision);
+  for (const [amount, expected] of [[1000, false], [1001, true], [2000, false]] as const) {
+    const started = await tool<{ run: string }>("automation_flow_run", { id: active.id, mode: "live", input: { amount } }, assistant.headers);
+    assert.equal(started.isError, undefined, started.text);
+    const done = await until(() => server.run(started.value.run), run => run.state === "done" || run.state === "failed", "the run ended");
+    assert.equal(done.state, "done", JSON.stringify(done.error));
+    assert.equal(done.revision, active.activeRevision);
+    assert.equal(done.steps.find(step => step.name === "decide")?.path, expected ? "inRange" : "remainder");
+    assert.deepEqual(done.answer, { review: expected });
+  }
+});
+
 copilotScenario("WAT-15: a flow's step asks the agent for the weekly summary as a title and three points; the next step receives them, and the agent was offered only the tools the step named", async (context, db) => {
   const server = await workspace(context, db);
   const { ok, tool, until, ada } = server;

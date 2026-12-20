@@ -114,11 +114,13 @@ test("a second grid press dismisses quick create before another slot can open it
   await thursday.click(slot);
   await expect(quick).toBeVisible();
   await quick.getByLabel("Add title").fill("Unsaved");
+  await expect(page.getByTestId("cal-ghost-timed")).toContainText("Unsaved");
   await friday.click(slot);
   await expect(quick).toHaveCount(0);
   await expect(page.getByTestId("cal-ghost-timed")).toHaveCount(0);
   await friday.click(slot);
   await expect(quick.getByLabel("Add title")).toHaveValue("");
+  await expect(page.getByTestId("cal-ghost-timed")).not.toContainText("Unsaved");
   await expect(quick.getByLabel("Start date")).toHaveValue("2026-11-20");
   await friday.click(slot);
   await expect(quick).toHaveCount(0);
@@ -126,6 +128,8 @@ test("a second grid press dismisses quick create before another slot can open it
   const allDay = page.locator(".cal-allday-cell").last();
   await allDay.click();
   await expect(page.getByTestId("cal-ghost-allday")).toBeVisible();
+  await quick.getByLabel("Add title").fill("All-day review");
+  await expect(page.getByTestId("cal-ghost-allday")).toHaveText("All-day review");
   await expect(quick.getByRole("tab")).toHaveCount(6);
   await allDay.click();
   await expect(quick).toHaveCount(0);
@@ -135,6 +139,8 @@ test("a second grid press dismisses quick create before another slot can open it
   const cell = page.locator('[data-month-day="2026-11-20"]');
   await cell.click();
   await expect(quick.getByRole("tab")).toHaveText(["Event", "Task", "Out of office", "Focus time"]);
+  await quick.getByLabel("Add title").fill("Monthly planning");
+  await expect(page.getByTestId("cal-ghost-month")).toHaveText("Monthly planning");
   await cell.click();
   await expect(quick).toHaveCount(0);
   await expect(page.getByTestId("cal-ghost-month")).toHaveCount(0);

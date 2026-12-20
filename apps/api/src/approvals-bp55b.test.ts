@@ -5,6 +5,9 @@ import { accountRoutes, type PasskeyCreation } from "@open-workspace/core/accoun
 import {
   approvalStarterTemplates,
   approvalsEvents,
+  type ApprovalCatalog,
+  type ApprovalDesignReview,
+  type ApprovalReport,
   type ApprovalHubItem,
   type ApprovalRequestDetail,
   type ApprovalRoutePreview,
@@ -14,7 +17,7 @@ import type { ExecutionContext } from "@open-workspace/core/context";
 import { COLLABORATION, type Collaboration } from "@open-workspace/office-server/collaboration";
 import { APPROVAL_CARD_ACTIONS, type ApprovalCardActionsPort } from "@open-workspace/server-core/approvals";
 import { AGENT_ACCOUNTS, type AgentAccounts } from "@open-workspace/server-core/agents";
-import { CAPABILITIES, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import { CAPABILITIES, inOwnConversation, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { ServerModule } from "@open-workspace/server-core/module";
 import { softwareAuthenticator } from "@open-workspace/identity-server/authenticator";
 import { nameFirstAdministrator } from "./first-administrator.ts";
@@ -182,6 +185,138 @@ async function setup(context: TestContext, engine: Engine) {
 }
 
 for (const engine of ["sqlite", "postgres"] as const) {
+  test(`${engine}: approval authoring keeps plans isolated, resolves preview users and gates MCP publishing`, async t => {
+    const { ok, capability, mcp, ada, adaId, orgId, registry, grace, linus, carol, engDeptId, finDeptId } = await setup(t, engine);
+    const lead = { id: "lead", kind: "step", mode: "all", label: "Lead", target: { kind: "manager" } };
+    const final = { id: "final", kind: "step", mode: "all", label: "Final", target: { kind: "users", userIds: [carol.id] } };
+    const branch = { id: "threshold", kind: "branch", label: "Threshold", defaultSteps: [], branches: [
+      { id: "more", when: { kind: "leaf", field: "count", op: "gte", value: 3 }, steps: [final] },
+    ] };
+    const edits = [
+      { action: "rename", name: "Review" },
+      { action: "addField", field: { id: "count", label: "Count", type: "number", required: true } },
+      { action: "insert", node: lead }, { action: "insert", anchor: "lead", node: branch },
+    ];
+    const plan = await ok<ApprovalDesignReview>("approvals.template.plan", { edits }, ada);
+    assert.deepEqual(plan.issues, []);
+    assert.deepEqual(plan.samples.map(s => s.count).sort(), [2, 3, 4]);
+    const { design } = plan;
+    const revision = await ok<ApprovalDesignReview>("approvals.template.plan", {
+      design, edits: [{ action: "updateField", field: { id: "count", type: "number", label: "Units", required: false } }],
+    }, ada);
+    assert.deepEqual(revision.changes, ["formSchema"]);
+    assert.deepEqual(revision.design.formSchema.fields, [{ id: "count", label: "Units", type: "number", required: false }]);
+    assert.deepEqual(revision.design.chainSpec, design.chainSpec);
+    const child = await ok<{ id: string }>("organization.department.create", { name: "Review", parentId: engDeptId, headIds: [linus.id] }, ada);
+    await ok("organization.department.create", { name: "Review", parentId: finDeptId, headIds: [carol.id] }, ada);
+    const forDepartment = (departmentId: string) => ok<ApprovalDesignReview>("approvals.template.plan", {
+      design, edits: [{ action: "replace", anchor: "final", node: { ...final, target: { kind: "department_head", departmentId } } }],
+    }, ada);
+    const sharedName = await forDepartment("Review");
+    assert.ok(sharedName.questions?.length);
+    assert.deepEqual(sharedName.design, design);
+    const exact = await forDepartment("Engineering / Review");
+    assert.deepEqual(exact.issues, []);
+    assert.deepEqual(exact.design.chainSpec.nodes[1], { ...branch, branches: [{
+      ...branch.branches[0], steps: [{ ...final, target: { kind: "department_head", departmentId: child.id } }],
+    }] });
+    for (const value of [[], [""], [{}], ["a", null]]) {
+      const invalid = await ok<ApprovalDesignReview>("approvals.template.validate", {
+        design: { ...design, chainSpec: { nodes: [{ ...branch, branches: [{
+          ...branch.branches[0], when: { kind: "leaf", field: "count", op: "in", value },
+        }] }] } },
+      }, ada);
+      assert.equal(invalid.issues[0]?.code, "value");
+      assert.deepEqual(invalid.samples, []);
+    }
+    const incomplete = await ok<ApprovalDesignReview>("approvals.template.plan", {
+      design, edits: [{ action: "replace", anchor: branch.id, node: {
+        ...branch, branches: [{ ...branch.branches[0], when: { kind: "leaf", field: "count", op: "gte", value: "" } }],
+      } }],
+    }, ada);
+    assert.equal(incomplete.issues.find(issue => issue.code === "value")?.nodeId, branch.id);
+    assert.deepEqual(incomplete.samples, []);
+    const agent = await ok<{ id: string; name: string }>("copilot.agent.get", {}, ada);
+    const secretary = () => inOwnConversation({
+      workspace: orgId, role: "owner", channel: "http", requestId: randomUUID(), scopes: ["read", "write"],
+      actor: { kind: "person", id: adaId, name: "Ada Lovelace", agent: { id: agent.id, name: agent.name } },
+    });
+    const proposal = await registry.execute("approvals.template.plan", { edits }, secretary()) as ApprovalDesignReview;
+    assert.deepEqual(proposal.design, design);
+    await assert.rejects(registry.execute("approvals.template.draft.save", { design }, secretary()), error => {
+      const body = (error as { toBody: () => { detail?: { resolution?: string } } }).toBody();
+      assert.equal(body.detail?.resolution, "approve_yourself");
+      return true;
+    });
+    const ambiguous = await ok<ApprovalDesignReview>("approvals.template.plan", {
+      design, edits: [{ action: "insert", node: { ...lead, id: "unknown", target: { kind: "department_head", departmentId: "Missing" } } }],
+    }, ada);
+    assert.equal(ambiguous.questions?.length, 1);
+    assert.deepEqual(ambiguous.design, design);
+    assert.equal((await capability("approvals.template.simulate", { design }, grace.headers)).status, 403);
+    const preview = await ok<ApprovalDesignReview>("approvals.template.simulate", {
+      design, requesterId: grace.id, samples: [{ count: 2 }, { count: 3 }],
+    }, ada);
+    assert.deepEqual(preview.previews?.map(p => p.steps.map(s => s.approvers[0].userId)), [[linus.id], [linus.id, carol.id]]);
+    const restricted = {
+      ...design, submitterAudience: { kind: "departments", ids: [engDeptId], includeDescendants: false },
+      departmentOverrides: [{ departmentId: engDeptId, includeDescendants: false, chainSpec: { nodes: [final] } }],
+    };
+    const local = await ok<ApprovalDesignReview>("approvals.template.simulate", {
+      design: restricted, requesterId: grace.id, samples: [{ count: 2 }],
+    }, ada);
+    assert.deepEqual(local.previews?.[0].steps.map(s => s.approvers[0].userId), [carol.id]);
+    const excluded = await ok<ApprovalDesignReview>("approvals.template.simulate", {
+      design: restricted, requesterId: carol.id, samples: [{ count: 2 }],
+    }, ada);
+    assert.equal(excluded.issues[0]?.code, "requester");
+    assert.equal(excluded.previews, undefined);
+    const invalid = await ok<ApprovalDesignReview>("approvals.template.validate", {
+      design: { ...design, chainSpec: { nodes: [{ ...lead, target: { kind: "department_heads", departmentIds: [engDeptId, finDeptId] } }] } },
+    }, ada);
+    assert.ok(invalid.issues.some(issue => issue.code === "heads" && issue.nodeId === "lead"));
+    const draft = await ok<ApprovalTemplateView>("approvals.template.draft.save", { design }, ada);
+    assert.equal(draft.activeVersion, 0);
+    const ref = { id: draft.id, expectedRevision: draft.updatedAt };
+    await ok("admin.setting.change", { key: "workspace.mcpAdministration", value: true, expectedVersion: 0 }, ada);
+    async function invoke<T>(name: string, args: object) {
+      const response = await mcp("tools/call", { name: "approvals_template_" + name, arguments: args }, ada);
+      const body = response.body as { result: { content: { text: string }[]; isError?: boolean } };
+      assert.ok(body.result && !body.result.isError, JSON.stringify(body));
+      return JSON.parse(body.result.content[0].text) as T;
+    }
+    const contract = await invoke<{ sequence: string[] }>("describe", {});
+    assert.ok(contract.sequence.includes("simulate"));
+    const combined = await invoke<ApprovalDesignReview>("plan", {
+      design, requesterId: grace.id, samples: [{ count: 2 }, { count: 3 }, { count: 4 }],
+    });
+    assert.deepEqual(combined.issues, []);
+    assert.deepEqual(combined.previews?.map(p => p.steps.map(step => step.approvers[0].userId)), [
+      [linus.id], [linus.id, carol.id], [linus.id, carol.id],
+    ]);
+    const unavailable = await invoke<ApprovalDesignReview>("plan", {
+      design: restricted, requesterId: carol.id, samples: [{ count: 3 }],
+    });
+    assert.equal(unavailable.issues[0]?.code, "requester");
+    assert.equal(unavailable.previews, undefined);
+    const old = await invoke<ApprovalDesignReview>("review", ref);
+    assert.ok(old.reviewKey);
+    const revised = await invoke<ApprovalDesignReview>("plan", { ...ref, edits: [{ action: "rename", name: "Updated" }] });
+    const saved = await invoke<ApprovalTemplateView>("draft_save", { ...ref, design: revised.design });
+    assert.equal(saved.activeVersion, 0);
+    assert.equal((await capability("approvals.template.draft.save", { ...ref, design }, ada)).status, 409);
+    const current = { id: draft.id, expectedRevision: saved.updatedAt };
+    assert.equal((await invoke<ApprovalDesignReview>("validate", current)).issues.length, 0);
+    assert.equal((await invoke<ApprovalDesignReview>("simulate", { ...current, requesterId: grace.id, samples: [{ count: 2 }] })).previews?.length, 1);
+    const review = await invoke<ApprovalDesignReview>("review", current);
+    assert.notEqual(review.reviewKey, old.reviewKey);
+    const refused = await mcp("tools/call", { name: "approvals_template_publish", arguments: { ...current, reviewKey: old.reviewKey } }, ada);
+    assert.ok((refused.body as { result: { isError?: boolean } }).result.isError);
+    const published = await invoke<ApprovalTemplateView>("publish", { ...current, reviewKey: review.reviewKey });
+    assert.equal(published.activeVersion, 1);
+    assert.equal(published.name, "Updated");
+  });
+
   test(`${engine}: BP55 Step 2 full lifecycle — Expense >10k, strict B.4 visibility, return/resubmit, immutable versioning, unified hub + MCP, Chat card & AP3 phone link, AX1 never-list + delegation, away delegate, dept admin, read-only reporting sync & BP21 legal hold`, async (t) => {
     const fx = await setup(t, engine);
     const {
@@ -190,11 +325,11 @@ for (const engine of ["sqlite", "postgres"] as const) {
       engDeptId, finDeptId, finRoleId,
     } = fx;
 
-    // 1. Discover starters (all 5 built-in templates)
+    // 1. Discover starters (simple and advanced templates)
     const { starters } = await ok<{ starters: { slug: string }[] }>("approvals.template.starters", {}, grace.headers);
     assert.deepEqual(
       starters.map((s) => s.slug).sort(),
-      ["business-trip", "contract-review", "expense-claim", "leave-request", "purchase-request"],
+      ["business-trip", "contract-review", "expense-claim", "leave-request", "purchase-request", "simple-expenses", "simple-leave", "simple-memo", "simple-purchase"],
     );
 
     // 2. Publish Expense Claim template (>10,000 routes Manager -> Finance Head role!)
@@ -295,7 +430,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
     // Active Step 1 approver (Linus) can read and sees it in awaiting_me
     assert.equal((await capability("approvals.request.get", { id: req.id }, linus.headers)).status, 200);
     const linusAwaiting = await ok<{ items: ApprovalHubItem[] }>("approvals.hub.list", { view: "awaiting_me" }, linus.headers);
-    assert.ok(linusAwaiting.items.some((i) => i.id === req.id));
+    assert.equal(linusAwaiting.items.find((i) => i.id === req.id)?.actionableStepId, req.steps[0].id);
     // Copy-to recipient (Eve) can read and sees it in copied_to_me
     assert.equal((await capability("approvals.request.get", { id: req.id }, eve.headers)).status, 200);
     const eveCopied = await ok<{ items: ApprovalHubItem[] }>("approvals.hub.list", { view: "copied_to_me" }, eve.headers);
@@ -324,6 +459,10 @@ for (const engine of ["sqlite", "postgres"] as const) {
     );
     const bobHub = await ok<{ items: ApprovalHubItem[] }>("approvals.hub.list", { view: "all" }, bob.headers);
     assert.ok(!bobHub.items.some((i) => i.id === req.id));
+    // A guessed id must not turn an inaccessible approval into a reference on another submission.
+    assert.equal((await capability("approvals.request.create", {
+      templateId: expenseTemplate.id, formValues: draftValues, relatedRequestIds: [req.id],
+    }, bob.headers)).status, 404);
 
     // Guest (Gus) MUST be refused (availability: unsupported -> 501, hidden from MCP catalog)!
     const gusHubRes = await capability("approvals.hub.list", { view: "all" }, gus.headers);
@@ -347,6 +486,9 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(returned.status, "returned");
     assert.equal(returned.steps[0].status, "returned");
 
+    assert.equal((await capability("approvals.request.resubmit", {
+      id: req.id, formValues: draftValues, relatedRequestIds: [req.id],
+    }, grace.headers)).status, 400);
     const resubmitted = await ok<ApprovalRequestDetail>("approvals.request.resubmit", {
       id: req.id,
       formValues: {
@@ -527,10 +669,11 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
     // 12. Unified Approvals Hub + MCP parity: combine Template request + Drive file approval (BP55a)!
     const doc = await ok<{ id: string }>("office.document.create", { name: "Board Deck", kind: "doc" }, grace.headers);
-    await ok("drive.approval.request", {
+    const fileReview = await ok<{ steps: { id: string; requestId?: string }[] }>("drive.approval.request", {
       fileId: doc.id,
-      mode: "sequential",
-      approvers: [{ kind: "user", userId: linus.id }],
+      mode: "parallel",
+      approvers: [{ kind: "user", userId: carol.id }, { kind: "user", userId: linus.id }],
+      categoryId: "finance",
       message: "Please sign off on Board Deck",
     }, grace.headers);
 
@@ -541,6 +684,9 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const hubFileOnly = await ok<{ items: ApprovalHubItem[] }>("approvals.hub.list", { view: "awaiting_me", kind: "file" }, linus.headers);
     assert.equal(hubFileOnly.items.length, 1);
     assert.equal(hubFileOnly.items[0].fileId, doc.id);
+    assert.equal(hubFileOnly.items[0].actionableStepId, fileReview.steps[1].id);
+    assert.ok(fileReview.steps[1].requestId);
+    assert.equal(hubFileOnly.items[0].ap3RequestId, fileReview.steps[1].requestId);
 
     // Verify MCP parity (same hub & tools reachable over MCP)
     const mcpHub = await mcp("tools/call", { name: "approvals_hub_list", arguments: { view: "all" } }, linus.headers);
@@ -597,14 +743,55 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const withdrawReq = await ok<ApprovalRequestDetail>("approvals.request.create", {
       templateId: dupTemplate.id,
       formValues: { title: "Withdrawn Check" },
+      attachments: [{ fileId: doc.id }],
+      relatedRequestIds: [req.id, awayReq.id, req.id],
     }, grace.headers);
     const withdrawn = await ok<ApprovalRequestDetail>("approvals.request.withdraw", {
       id: withdrawReq.id,
       reason: "No longer needed",
     }, grace.headers);
     assert.equal(withdrawn.status, "withdrawn");
+    assert.deepEqual(withdrawn.attachments, [{ fileId: doc.id, versionNumber: 1 }]);
+    assert.equal((await capability("approvals.request.create", {
+      templateId: dupTemplate.id, formValues: { title: "Unavailable version" },
+      attachments: [{ fileId: doc.id, versionNumber: 999 }],
+    }, grace.headers)).status, 400);
+    assert.deepEqual(withdrawn.relatedRequestIds, [req.id, awayReq.id]);
+    assert.ok(withdrawn.steps.every(step => step.status !== "active" && step.status !== "waiting"));
 
-    // 14. Verify ALL 7 declared approval events exist in the transactional outbox!
+    // Catalog changes never reclassify earlier decisions or grant access to raw records.
+    const info = await ok<ApprovalCatalog>("approvals.category.list", {}, ada);
+    assert.equal(info.categories.length, 10);
+    assert.ok(info.canAnalyze && info.canManage);
+    const catalogMcp = await mcp("tools/call", { name: "approvals_category_list", arguments: {} }, linus.headers);
+    assert.ok(JSON.stringify(catalogMcp.body).includes("procurement"));
+    assert.equal((await capability("approvals.report.get", {}, grace.headers)).status, 403);
+    const add = { action: "create", name: "Board", icon: "folder", revision: info.revision };
+    assert.equal((await capability("approvals.category.change", add, bob.headers)).status, 403);
+    const added = await ok<ApprovalCatalog>("approvals.category.change", add, ada);
+    assert.equal((await capability("approvals.category.change", add, ada)).status, 409);
+    assert.equal((await capability("approvals.category.change", { ...add, name: " board ", revision: added.revision }, ada)).status, 400);
+    const target = added.categories.find(c => c.name === "Board")!.id;
+    const changed = await ok<ApprovalCatalog>("approvals.category.change", {
+      revision: added.revision, action: "edit", id: "finance", name: "Accounting",
+    }, ada);
+    await ok("approvals.category.change", { action: "merge", revision: changed.revision, id: "finance", target }, ada);
+    const byCategory = await ok<{ items: ApprovalHubItem[] }>("approvals.hub.list", { view: "all", categoryId: target }, linus.headers);
+    assert.equal(byCategory.items.find(i => i.id === req.id)?.classification?.name, "Finance");
+    assert.equal(byCategory.items.find(i => i.fileId === doc.id)?.classification?.name, "Finance");
+    const rollup = await ok<ApprovalReport>("approvals.report.get", { categoryId: target }, ada);
+    assert.ok(rollup.total.total >= 2);
+    const original = await ok<ApprovalReport>("approvals.report.get", { categoryId: "finance", original: true }, ada);
+    assert.equal(original.total.total, rollup.total.total);
+    assert.equal(original.categories[0].id, "finance");
+    const saved = await ok<{ id: string }>("approvals.report.save", {
+      name: "Board activity", filter: { categoryId: target }, frequency: "weekly", revision: rollup.revision,
+    }, ada);
+    const latest = await ok<ApprovalReport>("approvals.report.get", {}, ada);
+    assert.ok(latest.presets[0].nextAt);
+    await ok("approvals.report.save", { remove: saved.id, revision: latest.revision }, ada);
+
+    // 14. Verify all declared approval events exist in the transactional outbox.
     const publishedTypes = new Set(await outboxTypes());
     for (const def of Object.values(approvalsEvents)) {
       assert.ok(publishedTypes.has(def.type), `Expected outbox to contain event ${def.type}`);
@@ -614,7 +801,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const deptAdminRole = await ok<{ id: string }>("admin.role.create", {
       name: "Engineering Approval Admin",
       description: "Manages approval templates for Engineering only",
-      privileges: ["approvals.templates.manage"],
+      privileges: ["approvals.templates.manage", "approvals.analytics.read"],
     }, ada);
     await ok("admin.role.assignment.assign", {
       roleId: deptAdminRole.id,
@@ -623,6 +810,12 @@ for (const engine of ["sqlite", "postgres"] as const) {
       scopeKind: "department",
       scopes: [{ departmentId: engDeptId, includeDescendants: true }],
     }, ada);
+
+    const limited = await ok<ApprovalReport>("approvals.report.get", {}, bob.headers);
+    assert.ok(limited.departments.every(d => d.id === engDeptId));
+    assert.equal(limited.presets.length, 0);
+    assert.equal((await capability("approvals.report.get", { departmentId: finDeptId }, bob.headers)).status, 403);
+    assert.equal((await capability("approvals.request.get", { id: req.id }, bob.headers)).status, 404);
 
     // Bob CAN create a template scoped to Engineering
     const engTpl = await ok<ApprovalTemplateView>("approvals.template.create", {
@@ -847,7 +1040,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
     // Save draft edits (`publish: false`) on already-published v1 -> MUST NOT overwrite v1 in approvals_template_versions!
     const afterDraftSave = await ok<ApprovalTemplateView>("approvals.template.update", {
       id: immTpl.id,
-      name: "Draft Edited Name",
+      name: "Draft Edited Name", category: "finance",
       formSchema: { fields: [{ id: "draftField", label: "Draft Field", type: "short_text", required: true }] },
       publish: false,
     }, ada);
@@ -859,6 +1052,11 @@ for (const engine of ["sqlite", "postgres"] as const) {
     // Non-admin submitter reading published template STILL sees immutable v1, NOT unpublished draft edits!
     const graceReadTpl = await ok<{ template: ApprovalTemplateView }>("approvals.template.get", { id: immTpl.id }, grace.headers);
     assert.equal(graceReadTpl.template.name, "Immutable V1");
+    assert.equal(graceReadTpl.template.category, "general");
+    const pinned = await ok<ApprovalRequestDetail>("approvals.request.create", {
+      templateId: immTpl.id, formValues: { v1Field: "Before republishing" },
+    }, grace.headers);
+    assert.equal(pinned.classification?.id, "general");
     assert.equal(graceReadTpl.template.formSchema.fields[0].id, "v1Field");
 
     // Archive and re-publish -> MUST allocate v2, NEVER overwrite v1!
@@ -869,6 +1067,8 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const v2Snap = await database.approvals.getTemplateVersion(orgId, immTpl.id, 2);
     assert.equal(v1StillIntact?.name, "Immutable V1");
     assert.equal(v2Snap?.name, "Draft Edited Name");
+    assert.equal(v2Snap?.category, "finance");
+    assert.equal((await ok<ApprovalRequestDetail>("approvals.request.get", { id: pinned.id }, grace.headers)).classification?.id, "general");
 
     // DB-level immutability: attempting to overwrite existing versionNumber=1 MUST fail!
     await assert.rejects(
@@ -1122,6 +1322,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
     // Dynamically add Frank to current_step -> Frank MUST receive his own live AP3 request id!
     await ok("approvals.approver.add", { id: allReq.id, userId: frank.id, position: "current_step" }, linus.headers);
     const frankAllView = await ok<ApprovalRequestDetail>("approvals.request.get", { id: allReq.id }, frank.headers);
+    assert.match(frankAllView.steps[0].notes?.join(" ") ?? "", /Frank Extra.*Linus Torvalds/);
     const frankAp3 = frankAllView.steps[0].ap3RequestId!;
     assert.ok(frankAp3 && frankAp3 !== linusAp3 && frankAp3 !== carolAp3, "dynamically added approver MUST receive a fresh AP3 request id");
 
@@ -1129,6 +1330,14 @@ for (const engine of ["sqlite", "postgres"] as const) {
     await ok("workspace.request.decide", { id: linusAp3, decision: "approve", reason: "Linus via phone" }, linus.headers);
     const midAll = await ok<ApprovalRequestDetail>("approvals.request.get", { id: allReq.id }, grace.headers);
     assert.equal(midAll.status, "pending", "step remains active until all co-approvers decide");
+    const secondVote = await capability("approvals.request.return", {
+      id: allReq.id, stepId: midAll.steps[0].id, comment: "Already approved this step",
+    }, linus.headers);
+    assert.equal(secondVote.status, 403);
+    const afterVoting = await capability("approvals.approver.add", {
+      id: allReq.id, userId: frank.id, position: "after_current",
+    }, linus.headers);
+    assert.equal(afterVoting.status, 403);
     await ok("workspace.request.decide", { id: carolAp3, decision: "approve", reason: "Carol via phone" }, carol.headers);
     await ok("workspace.request.decide", { id: frankAp3, decision: "approve", reason: "Frank via phone" }, frank.headers);
     const doneAll = await ok<ApprovalRequestDetail>("approvals.request.get", { id: allReq.id }, grace.headers);
@@ -1810,6 +2019,181 @@ for (const engine of ["sqlite", "postgres"] as const) {
         doaFlowSteps.some((s) => s.state === "done" && (s.output as { stepId?: string } | undefined)?.stepId === expectedId),
         `Expected Flows run step history to record completion of step ${expectedId}`,
       );
+    }
+  });
+}
+
+for (const engine of ["sqlite", "postgres"] as const) {
+  test(`${engine}: future reviewers, scoped leave, transfer, recall and Drive attribution`, async t => {
+    const { server, ok, capability, ada, adaId, grace, linus, carol, bob, eve, engDeptId } = await setup(t, engine);
+    const preset = approvalStarterTemplates.find(item => item.slug === "simple-leave")!;
+    const tpl = await ok<ApprovalTemplateView>("approvals.template.create", {
+      name: preset.name, slug: preset.slug, formSchema: preset.formSchema, publish: true, chainSpec: preset.chainSpec,
+    }, ada);
+    const memo = await ok<ApprovalTemplateView>("approvals.template.create", {
+      name: "Team memo", formSchema: { fields: [{ id: "reason", type: "paragraph", label: "Proposal" }] },
+      chainSpec: { showUpcomingProgress: true, nodes: [
+        { id: "lead", kind: "step", label: "Lead", mode: "any_one", target: { kind: "manager" } },
+        { id: "director", kind: "step", label: "Director", mode: "any_one", target: { kind: "users", userIds: [bob.id] } },
+      ] }, publish: true,
+    }, ada);
+    const reason = "Confidential project plan";
+    const request = await ok<ApprovalRequestDetail>("approvals.request.create", {
+      templateId: memo.id, title: reason, formValues: { reason },
+    }, grace.headers);
+    const id = request.id;
+    const upcoming = await ok<{ items: ApprovalHubItem[] }>("approvals.hub.list", { view: "all" }, bob.headers);
+    const summary = upcoming.items.find(item => item.id === id)!;
+    assert.deepEqual(summary.progressOnly, { current: 1, total: 2, approved: 0, required: 1 });
+    assert.ok(!summary.canDecide && !JSON.stringify(summary).includes(reason));
+    assert.equal((await capability("approvals.request.get", { id }, bob.headers)).status, 404);
+    const startDate = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+    const endDate = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+    const apply = {
+      templateId: tpl.id, formValues: { startDate, endDate },
+      leaveCover: { delegateUserId: eve.id, templateIds: [memo.id], transferPending: true },
+    };
+    assert.ok((await capability("approvals.request.create", {
+      ...apply, formValues: { startDate: endDate, endDate: startDate },
+    }, linus.headers)).status >= 400);
+    assert.ok((await capability("approvals.request.create", {
+      ...apply, leaveCover: { delegateUserId: linus.id },
+    }, linus.headers)).status >= 400);
+    const leave = await ok<ApprovalRequestDetail>("approvals.request.create", apply, linus.headers);
+    assert.equal(leave.steps[0].assignedUsers[0].userId, carol.id);
+    assert.equal((await ok<{ delegate: unknown }>("approvals.delegate.get", {}, linus.headers)).delegate, null);
+    await ok("approvals.request.decide", { id: leave.id, decision: "approved" }, carol.headers);
+    const configured = await ok<{ delegate: { leaveRequestId: string; templateIds: string[] } }>("approvals.delegate.get", {}, linus.headers);
+    assert.deepEqual(configured.delegate.templateIds, [memo.id]);
+    assert.equal(configured.delegate.leaveRequestId, leave.id);
+    const delegated = await ok<ApprovalRequestDetail>("approvals.request.get", { id }, eve.headers);
+    assert.equal(delegated.steps[0].assignedUsers[0].onBehalfOfUserId, linus.id);
+    assert.equal(delegated.canDecide, true);
+    const duplicate = await capability("approvals.approver.add", { id, position: "current_step", userId: linus.id }, eve.headers);
+    assert.equal(duplicate.status, 409);
+    assert.equal((await ok<ApprovalRequestDetail>("approvals.request.get", { id }, linus.headers)).canDecide, false);
+    const outside = await ok<ApprovalRequestDetail>("approvals.request.create", {
+      templateId: tpl.id, formValues: { startDate, endDate },
+    }, grace.headers);
+    assert.equal(outside.steps[0].assignedUsers[0].userId, linus.id);
+    assert.ok((await capability("approvals.delegate.set", {
+      delegateUserId: linus.id, startsAt: Date.now(), endsAt: Date.now() + 60000,
+    }, eve.headers)).status >= 400);
+    await ok("approvals.delegate.set", { active: false }, linus.headers);
+    assert.equal((await capability("approvals.request.get", { id }, eve.headers)).status, 404);
+    const moved = await ok<ApprovalRequestDetail>("approvals.request.decide", { id, decision: "approved" }, linus.headers);
+    assert.equal(moved.steps[1].assignedUsers[0].userId, bob.id);
+
+    const joint = await ok<ApprovalTemplateView>("approvals.template.create", {
+      name: "Joint review", formSchema: memo.formSchema, publish: true, chainSpec: { nodes: [
+        { id: "joint", kind: "step", label: "Joint", mode: "all", target: { kind: "users", userIds: [bob.id, linus.id] } },
+      ] },
+    }, ada);
+    const parallel = await ok<ApprovalRequestDetail>("approvals.request.create", {
+      templateId: joint.id, title: reason, formValues: { reason },
+    }, grace.headers);
+    await Promise.all([bob, linus].map(user => ok("approvals.request.decide", {
+      id: parallel.id, decision: "approved",
+    }, user.headers)));
+    const signed = await ok<ApprovalRequestDetail>("approvals.request.get", { id: parallel.id }, grace.headers);
+    assert.equal(signed.status, "approved");
+    assert.deepEqual(signed.steps[0].decisions.map(d => d.userId).sort(), [linus.id, bob.id].sort());
+
+    const created = await server.call("POST", "/workspace-api/files", { name: "Annual plan", kind: "doc", parentId: null }, ada);
+    assert.equal(created.status, 201);
+    const fileId = (created.body as { id: string }).id;
+    for (const who of [linus, eve]) {
+      await ok("drive.access.grant", { id: fileId, subject: { kind: "user", id: who.id }, role: "viewer" }, ada);
+    }
+    const file = await ok<{ id: string; requestId: string }>("drive.approval.request", { fileId, approvers: [{ kind: "user", userId: linus.id }] }, ada);
+    await ok("approvals.delegate.set", { delegateUserId: eve.id, transferPending: true }, linus.headers);
+    const inbox = await ok<{ items: ApprovalHubItem[] }>("approvals.hub.list", { view: "awaiting_me", kind: "file" }, eve.headers);
+    const forwarded = inbox.items.find(item => item.subjectRefId === file.id);
+    assert.ok(forwarded?.ap3RequestId);
+    assert.notEqual(forwarded.ap3RequestId, file.requestId);
+    assert.equal((await ok<{ mayDecide: boolean }>("workspace.request.get", { id: forwarded.ap3RequestId }, eve.headers)).mayDecide, true);
+    assert.equal((await capability("drive.approval.decide", { id: file.id, decision: "approved" }, linus.headers)).status, 403);
+    const result = await ok<{ requestedBy: string; steps: { memberDecisions: { userId: string; onBehalfOfUserId: string }[] }[] }>(
+      "drive.approval.decide", { id: file.id, decision: "approved" }, eve.headers,
+    );
+    assert.equal(result.requestedBy, adaId);
+    assert.equal(result.steps[0].memberDecisions[0].userId, eve.id);
+    assert.equal(result.steps[0].memberDecisions[0].onBehalfOfUserId, linus.id);
+
+    // One substitute cannot take a second seat when the first vote changes the active set.
+    await ok("drive.access.grant", { id: fileId, subject: { kind: "user", id: bob.id }, role: "viewer" }, ada);
+    await ok("approvals.delegate.set", { delegateUserId: eve.id, transferPending: true }, bob.headers);
+    const group = await ok<{ id: string }>("organization.group.create", { name: "Joint reviewers" }, ada);
+    for (const reviewer of [linus, bob]) {
+      await ok("organization.group.member.add", { id: group.id, kind: "user", member: reviewer.id }, ada);
+    }
+    const shared = await ok<{ id: string }>("drive.approval.request", {
+      fileId, approvers: [{ kind: "group", groupId: group.id, requireAll: true }],
+    }, ada);
+    const first = await ok<{ steps: { memberDecisions: { onBehalfOfUserId: string }[] }[] }>("drive.approval.decide", {
+      id: shared.id, decision: "approved",
+    }, eve.headers);
+    const other = first.steps[0].memberDecisions[0].onBehalfOfUserId === linus.id ? bob : linus;
+    assert.notEqual((await capability("drive.approval.decide", { id: shared.id, decision: "approved" }, eve.headers)).status, 200);
+    const both = await ok<{ status: string }>("drive.approval.decide", { id: shared.id, decision: "approved" }, other.headers);
+    assert.equal(both.status, "approved");
+    for (const reviewer of [linus, bob]) await ok("approvals.delegate.set", { active: false }, reviewer.headers);
+
+    for (const kind of ["manager_chain", "department_heads"]) {
+      const invalid = await capability("approvals.template.create", {
+        name: "Incomplete reviewer", formSchema: memo.formSchema,
+        chainSpec: { nodes: [{ kind: "step", id: "one", label: "Reviewer", mode: "all", target: { kind } }] },
+      }, ada);
+      assert.equal(invalid.status, 400);
+    }
+    const limited = await ok<ApprovalTemplateView>("approvals.template.create", {
+      name: "Department policy", publish: true, specialCases: { timeouts: { escalateAfterHours: 1 } },
+      formSchema: { fields: [{ id: "plan", label: "Plan", type: "file_upload", required: true }] },
+      chainSpec: { nodes: [
+        { kind: "step", id: "lead", label: "Lead", mode: "any_one", target: { kind: "manager_chain", stopRule: { kind: "levels", maxLevels: 1 } } },
+        { kind: "step", id: "lead:lvl:1", label: "Finance", mode: "any_one", target: { kind: "users", userIds: [bob.id] } },
+      ] },
+      departmentOverrides: [{ departmentId: engDeptId, includeDescendants: false, specialCases: { awayDelegate: { enabled: false } } }],
+    }, ada);
+    const submission = { templateId: limited.id, formValues: { plan: [{ driveFileId: fileId, fileName: "Plan" }] } };
+    assert.notEqual((await capability("approvals.request.create", submission, grace.headers)).status, 200);
+    await ok("drive.access.grant", { id: fileId, subject: { kind: "user", id: grace.id }, role: "viewer" }, ada);
+    const restricted = await ok<ApprovalRequestDetail>("approvals.request.create", submission, grace.headers);
+    assert.ok(restricted.fieldFileVersions?.[fileId]);
+    await ok("approvals.delegate.set", { delegateUserId: eve.id, transferPending: true }, linus.headers);
+    assert.equal((await capability("approvals.request.get", { id: restricted.id }, eve.headers)).status, 404);
+    const finance = await ok<ApprovalRequestDetail>("approvals.request.decide", { id: restricted.id, decision: "approved" }, linus.headers);
+    assert.equal(finance.status, "pending");
+    assert.equal(finance.steps[1].assignedUsers[0].userId, bob.id);
+    const outcomes = await Promise.all([
+      capability("approvals.request.withdraw", { id: restricted.id }, grace.headers),
+      capability("approvals.request.decide", { id: restricted.id, decision: "approved" }, bob.headers),
+    ]);
+    assert.equal(outcomes.filter(r => r.status === 200).length, 1);
+    const final = await ok<ApprovalRequestDetail>("approvals.request.get", { id: restricted.id }, grace.headers);
+    assert.equal(final.status, outcomes[0].status === 200 ? "withdrawn" : "approved");
+    assert.ok(final.steps.every(step => step.status !== "active"));
+
+    // If the insertion wins the lock, approving the previously last step must hand off to it.
+    const single = await ok<ApprovalTemplateView>("approvals.template.create", {
+      name: "Additional sign-off", formSchema: memo.formSchema, publish: true,
+      chainSpec: { nodes: [{ id: "sign", kind: "step", label: "Sign", mode: "all", target: { kind: "users", userIds: [bob.id] } }] },
+    }, ada);
+    const last = await ok<ApprovalRequestDetail>("approvals.request.create", {
+      templateId: single.id, formValues: { reason },
+    }, grace.headers);
+    const [addition, decision] = await Promise.all([
+      capability("approvals.approver.add", { id: last.id, position: "after_current", userId: carol.id }, bob.headers),
+      capability("approvals.request.decide", { id: last.id, decision: "approved" }, bob.headers),
+    ]);
+    assert.equal(decision.status, 200);
+    const queued = await ok<ApprovalRequestDetail>("approvals.request.get", { id: last.id }, grace.headers);
+    if (addition.status === 200) {
+      assert.equal(queued.status, "pending");
+      assert.equal(queued.steps.find(step => step.status === "active")?.assignedUsers[0].userId, carol.id);
+    } else {
+      assert.equal(addition.status, 409);
+      assert.equal(queued.status, "approved");
     }
   });
 }

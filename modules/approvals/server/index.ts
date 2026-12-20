@@ -1,4 +1,8 @@
 import {
+  type ApprovalCover,
+  approvalCategoryIcons,
+  type ApprovalCategoryEdit,
+  type ApprovalReportFilter,
   APPROVAL_DELEGATE_RESOURCE,
   APPROVAL_REQUEST_RESOURCE,
   APPROVAL_TEMPLATE_RESOURCE,
@@ -15,6 +19,7 @@ import { LOCALIZATION } from "@open-workspace/server-core/localization";
 import { ADMIN_PRIVILEGES } from "@open-workspace/server-core/admin-roles";
 import { AGENT_ACCOUNTS } from "@open-workspace/server-core/agents";
 import {
+  APPROVAL_CATEGORIES,
   APPROVAL_CARD_ACTIONS,
   APPROVAL_CHAT_CARDS,
   APPROVAL_FLOW_PORT,
@@ -24,11 +29,14 @@ import {
   CALENDAR_OOO_PORT,
 } from "@open-workspace/server-core/approvals";
 import { AUTHORIZATION } from "@open-workspace/server-core/authorization";
-import type { Capability } from "@open-workspace/server-core/capabilities";
+import { MODELS, translateFeatures } from "@open-workspace/server-core/models";
+import { chainContract, designRules, planExample } from "./design.ts";
+import featuresZhCN from "./features.zh-CN.ts";
+import { editSchema } from "./proposals.ts";
+import { CAPABILITIES, type Capability } from "@open-workspace/server-core/capabilities";
 import { DRIVE_APPROVALS_PORT } from "@open-workspace/server-core/drive-approvals";
 import { EVENTS } from "@open-workspace/server-core/events";
 import { LEARNING_CAPTURE } from "@open-workspace/server-core/learning";
-import { DECISION_SOURCE_PORT } from "@open-workspace/server-core/projects";
 import { MEMBERSHIPS } from "@open-workspace/server-core/memberships";
 import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
 import { NOTIFICATIONS } from "@open-workspace/server-core/notifications";
@@ -49,6 +57,7 @@ import { createApprovalsService } from "./service.ts";
 
 const notificationTexts = {
   "en-US": {
+    "approvals.notify.report": "{name} · {total} requests, {pending} pending, {overdue} overdue",
     "approvals.notify.assigned": "Approval needed: {title} ({step})",
     "approvals.notify.summary": "{summary}",
     "approvals.notify.copied": "Copied on approval: {title}",
@@ -57,6 +66,7 @@ const notificationTexts = {
     "approvals.notify.reminder": "Reminder: approval waiting on {title} ({step})",
   },
   "zh-CN": {
+    "approvals.notify.report": "{name} · 共 {total} 单，待处理 {pending} 单，已逾期 {overdue} 单",
     "approvals.notify.assigned": "待您审批：{title}（{step}）",
     "approvals.notify.summary": "{summary}",
     "approvals.notify.copied": "抄送审批：{title}",
@@ -78,6 +88,10 @@ const readPersonalLeftOut = {
 
 const anyObjectSchema: JsonSchema = { type: "object", additionalProperties: true };
 const idProp = { type: "string", minLength: 1, maxLength: 200 };
+const attachmentSchema = {
+  type: "object", required: ["fileId"], additionalProperties: false,
+  properties: { fileId: idProp, name: { type: "string" }, versionNumber: { type: "integer", minimum: 1 } },
+};
 
 type AccessGuard = (context: ExecutionContext) => void;
 
@@ -109,6 +123,42 @@ const memberAvailability = (context: ExecutionContext): Availability => {
   return { state: "ready" };
 };
 
+const reportFilter: JsonSchema & { type: "object" } = {
+  type: "object", additionalProperties: false,
+  properties: {
+    categoryId: { type: "string", maxLength: 80 }, original: { type: "boolean" },
+    departmentId: { type: "string", maxLength: 200 }, templateId: idProp,
+    kind: { type: "string", enum: ["template", "file"] },
+    state: { type: "string", enum: [...approvalRequestStatuses] },
+    dateFrom: { type: "integer", minimum: 0 }, dateTo: { type: "integer", minimum: 0 },
+  },
+};
+
+const revision = { type: "integer", minimum: 0, description: "The updatedAt value from the exact template you reviewed." };
+const designInput = {
+  id: idProp, expectedRevision: revision, scopeDepartmentId: { type: ["string", "null"] },
+  design: { type: "object", required: ["name", "formSchema", "chainSpec"], additionalProperties: false,
+    properties: { name: { type: "string" }, formSchema: anyObjectSchema, chainSpec: anyObjectSchema, specialCases: anyObjectSchema,
+      departmentOverrides: { type: "array", items: anyObjectSchema }, submitterAudience: anyObjectSchema },
+    description: "Editable template content. Use {name, formSchema: {fields: [{id, label, type, required}]}, chainSpec: {nodes: [...]}}. Omit to use the stored draft. Read approvals.template.describe for the node schema." },
+};
+const authorOperations = {
+  describe: "Returns the approval rule catalog, editable node schema, step examples and the safe draft and publish sequence.",
+  plan: "Propose and validate an approval template. For a new template send design and samples together. For edits send id and edits. Samples run the simulator on that exact proposal. Returns design, issues, and previews without saving.",
+  generate: "Draft or revise a dedicated approval template from a goal, using the configured model. Returns questions or a proposed design. Never publishes.",
+  validate: "Validate fields, reviewer rules and nested branches. Returns node-level diagnostics and suggested boundary examples.",
+  simulate: "Resolve up to 12 sample forms against a draft with real membership, department overrides and delegates. No submissions or notifications.",
+  review: "Compare a draft with its published version. Pass only id and expectedRevision for a stored draft to obtain its publication reviewKey.",
+};
+const authorIds = [...Object.keys(authorOperations).map(name => "approvals.template." + name), "approvals.template.draft.save"];
+const designOutput = {
+  type: "object", additionalProperties: false, required: ["design", "activeVersion", "issues", "samples", "changes"],
+  properties: { design: designInput.design, activeVersion: { type: "integer" }, revision, reviewKey: { type: "string" },
+    issues: { type: "array", items: anyObjectSchema }, changes: { type: "array", items: { type: "string" } },
+    questions: { type: "array", items: { type: "string" } }, samples: { type: "array", items: anyObjectSchema },
+    previews: { type: "array", items: anyObjectSchema } },
+};
+
 const TIMEOUT_SWEEP_MS = 60_000;
 
 export const approvals: ServerModule = {
@@ -117,8 +167,13 @@ export const approvals: ServerModule = {
     version: "0.1.0",
     platform: PLATFORM_API,
     requires: [APPROVALS_REPOSITORY, EVENTS],
-    provides: [APPROVAL_CARD_ACTIONS, AWAY_DELEGATE_PORT, APPROVAL_BASE_RECORD_LOCKS],
+    provides: [APPROVAL_CATEGORIES, APPROVAL_CARD_ACTIONS, AWAY_DELEGATE_PORT, APPROVAL_BASE_RECORD_LOCKS],
+    models: [{ id: "approvals.design", kind: "chat", needs: ["structured-output"], sends: ["typed", "documents"],
+      label: "Approval designer", description: "Proposes edits to approval steps and fields for review." }],
+    aiFeatures: translateFeatures([{ id: "approvals.drafts", name: "Draft approval workflows", uses: ["approvals.design"], runs: "asked",
+      description: "Sends the goal, template name, fields and reviewer rules to draft changes. Does not publish." }], { "zh-CN": featuresZhCN }),
     optional: [
+      MODELS, CAPABILITIES,
       AUTHORIZATION,
       LOCALIZATION,
       MEMBERSHIPS,
@@ -136,10 +191,21 @@ export const approvals: ServerModule = {
       { ...CALENDAR_OOO_PORT, lookup: "on-use" },
       { ...APPROVAL_TODOS_PORT, lookup: "on-use" },
       { ...LEARNING_CAPTURE, lookup: "on-use" },
-      { ...DECISION_SOURCE_PORT, lookup: "on-use" },
     ],
     events: Object.values(approvalsEvents),
     privileges: [
+      {
+        id: "approvals.categories.manage", name: "Approval categories",
+        description: "Manage organization-wide business categories for Drive and template approvals.",
+        acts: ["edit"], resourceKinds: [APPROVAL_TEMPLATE_RESOURCE],
+        departmentScopable: false, capabilities: ["approvals.category.change"],
+      },
+      {
+        id: "approvals.analytics.read", name: "Approval analytics",
+        description: "View aggregate approval statistics for the organization or assigned requester departments. Grants no access to individual requests.",
+        acts: ["read"], resourceKinds: [APPROVAL_REQUEST_RESOURCE],
+        departmentScopable: true, capabilities: ["approvals.report.get"],
+      },
       {
         id: "approvals.templates.manage",
         name: "Approval templates",
@@ -148,6 +214,7 @@ export const approvals: ServerModule = {
         resourceKinds: [APPROVAL_TEMPLATE_RESOURCE],
         departmentScopable: true,
         capabilities: [
+          ...authorIds,
           "approvals.template.create",
           "approvals.template.update",
           "approvals.template.publish",
@@ -224,6 +291,7 @@ export const approvals: ServerModule = {
     const repository = services.get(APPROVALS_REPOSITORY);
     const service = createApprovalsService({
       repository,
+      models: services.find(MODELS), registry: services.find(CAPABILITIES),
       events: services.get(EVENTS),
       authorization: services.find(AUTHORIZATION),
       localization: services.find(LOCALIZATION),
@@ -241,10 +309,10 @@ export const approvals: ServerModule = {
       calendarOoo: () => services.find(CALENDAR_OOO_PORT),
       todos: () => services.find(APPROVAL_TODOS_PORT),
       learning: () => services.find(LEARNING_CAPTURE),
-      decisionSources: () => services.find(DECISION_SOURCE_PORT),
       now: server.now,
     });
 
+    services.provide(APPROVAL_CATEGORIES, { resolve: service.management.resolve });
     services.provide(APPROVAL_CARD_ACTIONS, service.cardActionsPort);
     const lockedReportingRecordsByTable = async (workspace: string, baseFileId: string): Promise<Map<string, Set<string>>> => {
       const byTable = new Map<string, Set<string>>();
@@ -279,18 +347,21 @@ export const approvals: ServerModule = {
     services.provide(AWAY_DELEGATE_PORT, {
       async getActiveDelegate(workspace, userId, at) {
         const away = await repository.getAwayDelegate(workspace, userId);
-        if (!away || !away.active || !away.delegateUserId || away.delegateUserId === userId) return undefined;
+        if (!away || away.templateIds || !away.active || !away.delegateUserId || away.delegateUserId === userId) return undefined;
         const inWindow = (away.startsAt === undefined || at >= away.startsAt) && (away.endsAt === undefined || at <= away.endsAt);
         if (!inWindow) return undefined;
-        return { delegateUserId: away.delegateUserId, ...(away.reason ? { reason: away.reason } : {}) };
+        const next = await repository.getAwayDelegate(workspace, away.delegateUserId);
+        if (next?.active && next.startsAt <= at && next.endsAt >= at) return undefined;
+        return { delegateUserId: away.delegateUserId, startsAt: away.startsAt, updatedAt: away.updatedAt, transferPending: away.transferPending, ...(away.reason ? { reason: away.reason } : {}) };
       },
     });
 
     let timeoutSweeper: NodeJS.Timeout | undefined;
     if (server.config.worker !== "off") {
       timeoutSweeper = setInterval(() => {
+        void service.management.deliverReports().catch(() => undefined);
         void repository
-          .listWorkspacesWithActiveSteps()
+          .listSweepWorkspaces()
           .then(async (workspaces) => {
             for (const workspaceId of workspaces) {
               await service.sweepTimeouts(workspaceId).catch(() => undefined);
@@ -315,6 +386,44 @@ export const approvals: ServerModule = {
     });
 
     const capabilities: Capability[] = [
+      cap({
+        ...base, id: "approvals.category.list", kind: "query", effect: "none", idempotent: true,
+        requires: { scopes: ["read"] }, channels: [...allChannels],
+        acts: [{ act: "read", resource: APPROVAL_TEMPLATE_RESOURCE }],
+        description: "Lists business categories, merged keys, department filters and the caller's management permissions.",
+        input: { type: "object", additionalProperties: false, properties: {} }, output: anyObjectSchema,
+      }, (_, context) => service.management.catalog(context)),
+      cap<ApprovalCategoryEdit>({
+        ...base, id: "approvals.category.change", kind: "command", effect: "write", idempotent: false,
+        administrative: true, audited: true, requires: { scopes: ["write"] }, channels: ["http", "cli"],
+        leftOut: administrationLeftOut, acts: [{ act: "edit", resource: APPROVAL_TEMPLATE_RESOURCE }],
+        description: "Creates, edits, reorders, deactivates, restores or merges a category without rewriting historical records.",
+        input: {
+          type: "object", additionalProperties: false, required: ["revision", "action"],
+          properties: {
+            revision: { type: "integer", minimum: 0 }, id: idProp, target: idProp,
+            name: { type: "string", maxLength: 80 }, icon: { type: "string", enum: [...approvalCategoryIcons] },
+            action: { type: "string", enum: ["create", "edit", "up", "down", "enable", "disable", "merge"] },
+          },
+        }, output: anyObjectSchema,
+      }, (input, context) => service.management.change(context, input)),
+      cap<ApprovalReportFilter>({
+        ...base, id: "approvals.report.get", kind: "query", effect: "none", idempotent: true,
+        administrative: true, audited: true, requires: { scopes: ["read"] }, channels: ["http", "cli"],
+        leftOut: administrationLeftOut, acts: [{ act: "read", resource: APPROVAL_REQUEST_RESOURCE }],
+        description: "Aggregates Drive and template approvals in the authorized requester departments. Defaults to the last 30 calendar days.",
+        input: reportFilter, output: anyObjectSchema,
+      }, (input, context) => service.management.report(context, input)),
+      cap<import("./management.ts").ReportChange>({
+        ...base, id: "approvals.report.save", kind: "command", effect: "write", idempotent: false,
+        audited: true, requires: { scopes: ["write"] }, channels: ["http", "cli"], leftOut: personalOnlyLeftOut,
+        acts: [{ act: "edit", resource: APPROVAL_DELEGATE_RESOURCE }],
+        description: "Saves or removes a private report with optional recurring approval summaries, rechecking access on delivery.",
+        input: { type: "object", additionalProperties: false, required: ["revision"], properties: {
+          revision: { type: "integer", minimum: 0 }, name: { type: "string", maxLength: 80 }, remove: idProp,
+          frequency: { type: "string", enum: ["off", "weekly", "monthly"] }, filter: reportFilter,
+        } }, output: anyObjectSchema,
+      }, (input, context) => service.management.saveReport(context, input), requireHumanMember),
       // -----------------------------------------------------------------------
       // Unified Approvals Hub & Requests
       cap<{
@@ -324,8 +433,14 @@ export const approvals: ServerModule = {
         templateId?: string;
         dateFrom?: number;
         dateTo?: number;
+        records?: boolean;
+        offset?: number;
+        categoryId?: string;
+        original?: boolean;
+        departmentId?: string;
         personId?: string;
         limit?: number;
+        picker?: { query?: string; after?: { createdAt: number; id: string } };
       }>(
         {
           ...base,
@@ -347,7 +462,23 @@ export const approvals: ServerModule = {
               templateId: { ...idProp, description: "Optional approval template id filter." },
               dateFrom: { type: "integer", minimum: 0, description: "Optional start timestamp filter in milliseconds." },
               dateTo: { type: "integer", minimum: 0, description: "Optional end timestamp filter in milliseconds." },
+              records: { type: "boolean", description: "Limit to Drive and template approvals with record-level access." },
+              offset: { type: "integer", minimum: 0, description: "Skip this many visible records in the sorted result." },
+              categoryId: { type: "string", maxLength: 80, description: "Business category id. Empty selects unclassified approvals." },
+              original: { type: "boolean", description: "Use the submitted key before merges." },
+              departmentId: { type: "string", maxLength: 200, description: "Requester department at submission." },
               personId: { ...idProp, description: "Optional requester or approver user id filter." },
+              picker: {
+                type: "object", additionalProperties: false,
+                description: "Find linkable template requests by title, id, requester or form content in creation order. Resume after the last visible item.",
+                properties: {
+                  query: { type: "string", maxLength: 256 },
+                  after: {
+                    type: "object", additionalProperties: false, required: ["createdAt", "id"],
+                    properties: { createdAt: { type: "integer", minimum: 0 }, id: idProp },
+                  },
+                },
+              },
               limit: { type: "integer", minimum: 1, maximum: 200, description: "Maximum number of items returned." },
             },
           },
@@ -355,10 +486,13 @@ export const approvals: ServerModule = {
             type: "object",
             additionalProperties: false,
             required: ["items"],
-            properties: { items: { type: "array", items: anyObjectSchema } },
+            properties: { items: { type: "array", items: anyObjectSchema }, hasMore: { type: "boolean" } },
           },
         },
-        async (input, context) => ({ items: (await service.listHub(context, input)).items }),
+        async (input, context) => {
+          const result = await service.listHub(context, input);
+          return input.picker || input.records || input.categoryId !== undefined || input.departmentId !== undefined ? result : { items: result.items };
+        },
       ),
 
       cap<{
@@ -461,8 +595,10 @@ export const approvals: ServerModule = {
       cap<{
         templateId: string;
         title?: string;
+        leaveCover?: ApprovalCover;
         formValues: Record<string, unknown>;
         attachments?: { fileId: string; name?: string; versionNumber?: number }[];
+        relatedRequestIds?: string[];
         copyToUserIds?: string[];
       }>(
         {
@@ -482,8 +618,17 @@ export const approvals: ServerModule = {
             properties: {
               templateId: { ...idProp, description: "Published approval template id." },
               title: { type: "string", maxLength: 300, description: "Optional custom request title." },
+              leaveCover: {
+                type: "object", additionalProperties: false, required: ["delegateUserId"],
+                properties: {
+                  delegateUserId: { type: "string", minLength: 1 },
+                  templateIds: { type: "array", items: { type: "string" }, minItems: 1, uniqueItems: true },
+                  transferPending: { type: "boolean" },
+                },
+              },
               formValues: { type: "object", additionalProperties: true, description: "Form values matching the template schema; line item totals are recomputed on the server." },
-              attachments: { type: "array", items: anyObjectSchema, description: "Optional Drive file attachments." },
+              relatedRequestIds: { type: "array", items: idProp, maxItems: 200, description: "Links to existing approval requests readable by the submitter." },
+              attachments: { type: "array", items: attachmentSchema, description: "Optional Drive file attachments." },
               copyToUserIds: { type: "array", items: idProp, description: "Optional extra copy-to recipient user ids." },
             },
           },
@@ -550,8 +695,10 @@ export const approvals: ServerModule = {
       cap<{
         id: string;
         title?: string;
+        leaveCover?: ApprovalCover;
         formValues: Record<string, unknown>;
         attachments?: { fileId: string; name?: string; versionNumber?: number }[];
+        relatedRequestIds?: string[];
         note?: string;
       }>(
         {
@@ -571,8 +718,17 @@ export const approvals: ServerModule = {
             properties: {
               id: { ...idProp, description: "Returned approval request id." },
               title: { type: "string", maxLength: 300, description: "Optional updated title." },
+              leaveCover: {
+                type: "object", additionalProperties: false, required: ["delegateUserId"],
+                properties: {
+                  delegateUserId: { type: "string", minLength: 1 },
+                  templateIds: { type: "array", items: { type: "string" }, minItems: 1, uniqueItems: true },
+                  transferPending: { type: "boolean" },
+                },
+              },
               formValues: { type: "object", additionalProperties: true, description: "Revised form values." },
-              attachments: { type: "array", items: anyObjectSchema, description: "Optional updated file attachments." },
+              relatedRequestIds: { type: "array", items: idProp, maxItems: 200, description: "Links to existing approval requests readable by the submitter." },
+              attachments: { type: "array", items: attachmentSchema, description: "Optional updated file attachments." },
               note: { type: "string", maxLength: 2000, description: "Optional note summarizing changes made." },
             },
           },
@@ -730,7 +886,7 @@ export const approvals: ServerModule = {
           requires: { scopes: ["read"] },
           channels: [...allChannels],
           acts: [{ act: "read", resource: APPROVAL_TEMPLATE_RESOURCE }],
-          description: "Returns the 5 built-in Discover starter approval templates (Expense claim, Leave request, Business trip, Purchase request with DoA, and Contract review) ready for instant publishing or customization.",
+          description: "Returns single-step and advanced approval templates ready for publishing or customization.",
           input: { type: "object", additionalProperties: false, properties: {} },
           output: {
             type: "object",
@@ -808,6 +964,38 @@ export const approvals: ServerModule = {
         async ({ id }, context) => service.getTemplate(context, id),
       ),
 
+      ...Object.entries(authorOperations).map(([operation, description]) => cap<Parameters<typeof service.author>[1]>({
+        ...base, id: "approvals.template." + operation, kind: "query", effect: "none", idempotent: true,
+        administrative: true, requires: { scopes: ["read"] }, channels: ["http", "cli"], leftOut: administrationLeftOut,
+        acts: operation === "generate"
+          ? [{ act: "read", resource: APPROVAL_TEMPLATE_RESOURCE, reaches: ["outside"] }, { act: "spend", resource: "models.use" }]
+          : [{ act: "read", resource: APPROVAL_TEMPLATE_RESOURCE }],
+        openWorld: operation === "generate", description,
+        input: {
+          type: "object", additionalProperties: false,
+          ...(operation === "generate" ? { required: ["goal"] } : {}),
+          properties: operation === "describe" ? {} : {
+            ...designInput,
+            ...(operation === "plan" ? { edits: editSchema } : {}),
+            ...(operation === "generate" ? { goal: { type: "string", minLength: 1, maxLength: 6000 } } : {}),
+            ...(operation === "simulate" || operation === "plan" || operation === "generate" ? { samples: { type: "array", maxItems: 12, minItems: 1, items: anyObjectSchema },
+              requesterId: { ...idProp, description: "An active member inside your administrative scope. Defaults to you." } } : {}),
+          },
+        },
+        output: operation === "describe" ? anyObjectSchema : designOutput,
+      }, (input, context) => operation === "describe" ? {
+        planExample,
+        ...designRules, chainSchema: chainContract, edits: editSchema,
+        example: { kind: "step", id: "manager", label: "Manager", mode: "all", target: { kind: "manager", level: 1 } },
+        sequence: ["plan", "validate", "simulate", "draft.save", "review", "publish"],
+      } : service.author(context, input, operation))),
+      cap<Parameters<typeof service.saveDesign>[1]>({
+        ...base, id: "approvals.template.draft.save", kind: "command", effect: "write", idempotent: false,
+        administrative: true, audited: true, requires: { scopes: ["write"] }, channels: ["http", "cli"], leftOut: administrationLeftOut,
+        acts: [{ act: "edit", resource: APPROVAL_TEMPLATE_RESOURCE }],
+        description: "Save editable approval template content as a draft only. Supply id and expectedRevision for updates. Never activates it.",
+        input: { type: "object", additionalProperties: false, required: ["design"], properties: designInput }, output: anyObjectSchema,
+      }, (input, context) => service.saveDesign(context, input)),
       cap<Parameters<typeof service.createTemplate>[1]>(
         {
           ...base,
@@ -841,7 +1029,7 @@ export const approvals: ServerModule = {
               reportingBaseFileId: { type: ["string", "null"], description: "Optional admin-owned smart table file id for read-only reporting sync." },
               reportingBaseTableId: { type: ["string", "null"], description: "Optional smart table id within the Base file." },
               templateAdminIds: { type: "array", items: idProp, description: "User ids of template administrators allowed to manage and read submissions." },
-              publish: { type: "boolean", description: "When true, publishes version 1 immediately." },
+              publish: { type: "boolean", description: "Only explicit true publishes version 1. Agents, MCP and CLI must save, review and publish separately." },
             },
           },
           output: anyObjectSchema,
@@ -869,6 +1057,7 @@ export const approvals: ServerModule = {
             required: ["id"],
             properties: {
               id: { ...idProp, description: "Approval template id to update." },
+              expectedRevision: revision,
               name: { type: "string", minLength: 1, maxLength: 200, description: "Updated display name." },
               description: { type: "string", maxLength: 1000, description: "Updated description." },
               category: { type: "string", maxLength: 80, description: "Updated category." },
@@ -881,7 +1070,7 @@ export const approvals: ServerModule = {
               reportingBaseFileId: { type: ["string", "null"], description: "Reporting smart table file id." },
               reportingBaseTableId: { type: ["string", "null"], description: "Reporting smart table id." },
               templateAdminIds: { type: "array", items: idProp, description: "Replacement list of template admin user ids." },
-              publish: { type: "boolean", description: "Whether to publish a new immutable version immediately." },
+              publish: { type: "boolean", description: "Only explicit true publishes. Omit to save a draft. Agents, MCP and CLI must save, review and publish separately." },
             },
           },
           output: anyObjectSchema,
@@ -889,7 +1078,7 @@ export const approvals: ServerModule = {
         async (input, context) => service.updateTemplate(context, input),
       ),
 
-      cap<{ id: string }>(
+      cap<{ id: string; expectedRevision?: number; reviewKey?: string }>(
         {
           ...base,
           id: "approvals.template.publish",
@@ -907,11 +1096,12 @@ export const approvals: ServerModule = {
             type: "object",
             additionalProperties: false,
             required: ["id"],
-            properties: { id: { ...idProp, description: "Approval template id to publish." } },
+            properties: { id: { ...idProp, description: "Approval template id to publish." }, expectedRevision: revision,
+              reviewKey: { type: "string", description: "From approvals.template.review. Required with expectedRevision for agents, MCP and CLI." } },
           },
           output: anyObjectSchema,
         },
-        async ({ id }, context) => service.publishTemplate(context, id),
+        async ({ id, expectedRevision, reviewKey }, context) => service.publishTemplate(context, id, expectedRevision, reviewKey),
       ),
 
       cap<{ id: string }>(
@@ -1080,7 +1270,7 @@ export const approvals: ServerModule = {
         requireHumanMember,
       ),
 
-      cap<{ delegateUserId?: string | null; startsAt?: number; endsAt?: number; reason?: string; active?: boolean }>(
+      cap<{ templateIds?: string[]; transferPending?: boolean; delegateUserId?: string | null; startsAt?: number; endsAt?: number; reason?: string; active?: boolean }>(
         {
           ...base,
           id: "approvals.delegate.set",
@@ -1096,6 +1286,8 @@ export const approvals: ServerModule = {
             type: "object",
             additionalProperties: false,
             properties: {
+              templateIds: { type: "array", items: { type: "string" }, minItems: 1, uniqueItems: true },
+              transferPending: { type: "boolean" },
               delegateUserId: { type: ["string", "null"], description: "Active organization member user id to act on your behalf while away, or null to clear." },
               startsAt: { type: "integer", minimum: 0, description: "Delegation start timestamp in milliseconds." },
               endsAt: { type: "integer", minimum: 0, description: "Delegation end timestamp in milliseconds." },

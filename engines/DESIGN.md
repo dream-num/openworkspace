@@ -12,6 +12,10 @@ Each engine is a separate Cargo package in this workspace. Knowledge and Chat ca
 
 For Chat, the index stores normalized searchable text alongside room and event IDs. It uses one- to three-character terms to find candidates, verifies literal substrings against the text and returns identifiers in descending sequence order. The provider sequence is part of the same Tantivy commit as its additions and removals. The workspace's data directory must have the same access restrictions as its message store.
 
+### Standalone binaries
+
+The engine release tag fingerprints both Rust workspaces, including shared code, lockfiles, engine manifests and packaging scripts. Paths are sorted and line endings are normalized across platforms. The release keeps the existing lockfile-based filenames used by the loaders. The installer also checks the release tag and the verified binary digest in a local receipt, so a source-only update invalidates a previous download. Local development builds and npm packages keep precedence. A missing binary leaves the built-in search fallback available.
+
 ## Index lifetime
 
 The versioned directory under the data root uses the SHA-256 digest of the workspace identifier. Each commit carries the source change cursor with the segment metadata. Readers can compare the cursor with the database without a writer. For Knowledge, a page supplies the exact previous cursor and a nondecreasing version. The source database orders keys within a version using its own collation. With no previous cursor to compare, the writer still rejects a decrease in byte order at the same version. A missing or corrupt index is a cache miss. A busy writer or a permission failure must never trigger destructive recovery. Only the provider decides when to drop a derived index and replay the database.

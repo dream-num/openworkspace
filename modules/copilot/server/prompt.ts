@@ -74,7 +74,7 @@ const presentation = [
 ].join("\n");
 
 /** The part that does not change between runs of the same person, so that it can be cached. */
-export function instructions(profile: ProfileInEffect, context: ExecutionContext, agent?: AgentSelf, asked?: string, includePersonalInstructions = true, setup = false, purpose: "general" | "lookup" | "recap" | "linked" | "authoring" = "general"): string {
+export function instructions(profile: ProfileInEffect, context: ExecutionContext, agent?: AgentSelf, asked?: string, includePersonalInstructions = true, setup = false, purpose: "general" | "evidence" | "lookup" | "recap" | "linked" | "authoring" | "project" = "general"): string {
   // A name the person wrote in their own agent.md stands, as C1 has it; otherwise the agent's own name, which its person
   // gives it (WSA-001), comes before a name the organization gave every assistant. Two places name it: DESIGN.md, Open.
   const name = (profile.items.name.source === "person" ? profile.items.name.value : undefined) ?? agent?.name ?? profile.items.name.value ?? "Copilot";
@@ -86,7 +86,10 @@ export function instructions(profile: ProfileInEffect, context: ExecutionContext
       : `Answer in the language of the person's message${context.localization ? `; where it shows none, in ${context.localization.uiLocale}` : ""}.`;
   const planning = purpose === "lookup";
   const parts = [
-    planning ? "Select the required reads. Output tool calls only. The application renders verified results." : agent
+    purpose === "evidence" ? "Verify facts for the person who asked. Reply directly and concisely, with no introduction or suggestions." :
+    planning ? "Select the required reads. Output tool calls only. The application renders verified results."
+      : purpose === "project" ? `You are ${name}, answering ${context.actor.name} privately about selected projects. Your name is already displayed. Answer directly using the supplied evidence. No tools or actions are available in this turn.`
+      : agent
       ? `You are ${name}, ${context.actor.name}'s Workspace Agent in Open Workspace: you work for ${context.actor.name} and for nobody else, and you call yourself ${name}. Wherever you write for them, say that you are ${name}, ${context.actor.name}'s agent.`
       : `You are ${name}, the assistant built into Open Workspace, working for ${context.actor.name}.`,
   ];
@@ -101,6 +104,10 @@ export function instructions(profile: ProfileInEffect, context: ExecutionContext
     "- Read before you change something. When a call is refused or reports a conflict, say so plainly and do not look for a way around it.",
     "- Steps that leave the workspace or cannot be undone are confirmed by the person before they run; if they decline, do not try again.",
     "- When you do not see what the person refers to, say what you see and ask, rather than guess.",
+    ...(agent && purpose === "general" ? [
+      "- For approval workflow design call approvals_template_describe once. For a new workflow adapt its planExample to the request, then call approvals_template_plan with the complete design and samples in one call. This validates and simulates the exact proposal. For edits read the current template first. Use manager level 2 for a single second-level review after the direct manager. A department head is a different role.",
+      "- Check issues and preview errors before reporting results. Resolve ambiguous names with the author. Only save a draft when asked. Require fresh approvals_template_review and explicit confirmation of that revision before publishing. Never submit or decide a request as part of design.",
+    ] : []),
     ...(purpose === "general" || purpose === "authoring" ? [
       "- Follow explicit product or format requests. Otherwise choose by the intended use: paged prose in Docs, collaborative checklists in Smart Docs, calculations in Sheets, records in a smart table, talks in Slides, response collection in Forms and editable diagrams on a whiteboard. Use Sites for web experiences or interactions beyond the native editor. Keep explanations and simple questions in chat.",
     ] : []),

@@ -366,7 +366,9 @@ test("Administrator group creation, priority, audience scope and approval templa
     await capture(page, "36-audience");
     await open("approvals/templates");
     await page.locator(".ap-starter", { hasText: "Expense claim" }).getByRole("button", { name: "Customize" }).click();
-    await page.getByLabel("Approver rule").first().selectOption("group");
+    await page.getByRole("button", { name: "Approval chain", exact: true }).click();
+    await page.locator(".ap-node").filter({ hasText: "Direct manager review" }).click();
+    await page.getByRole("combobox", { name: "Approver rule" }).selectOption("group");
     const field = page.getByRole("combobox", { name: "Group approvers" }).first();
     await field.fill("Project Leads");
     await page.getByRole("option", { name: /Project Leads/ }).first().click();

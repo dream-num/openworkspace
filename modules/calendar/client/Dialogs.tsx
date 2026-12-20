@@ -152,6 +152,8 @@ export function EventDetails({ canAddMeet, featured, toggleFeatured, occurrence,
   const locale = useLocale();
   const heading = useId();
   const popoverRef = useRef<HTMLDivElement>(null);
+  // Until the event loads, Delete may be the first action in the dialog.
+  const closeButton = useRef<HTMLButtonElement>(null);
   const [pos, setPos] = useState<{ left: number; top: number }>();
   const [event, setEvent] = useState<EventView>();
   const [guestChanges, setGuestChanges] = useState(false);
@@ -275,7 +277,7 @@ export function EventDetails({ canAddMeet, featured, toggleFeatured, occurrence,
       {occurrence.canEdit && event && <button type="button" className="cal-round" aria-label={t("calendar.editEvent")} title={t("calendar.editEvent")} onClick={() => onEdit(event)}><Pencil size={20}/></button>}
       {occurrence.canEdit && <button type="button" className="cal-round" aria-label={t("calendar.deleteEvent")} title={t("calendar.deleteEvent")}
         onClick={() => occurrence.recurring ? setAsking(true) : void remove()}><Trash2 size={20}/></button>}
-      <button type="button" className="cal-round" aria-label={t("calendar.close")} title={t("calendar.close")} onClick={onClose}><X size={20}/></button>
+      <button type="button" ref={closeButton} className="cal-round" aria-label={t("calendar.close")} title={t("calendar.close")} onClick={onClose}><X size={20}/></button>
     </div>
     <div className="cal-details-title">
       <span className="cal-swatch" style={{ background: occurrence.color }} aria-hidden/>
@@ -398,7 +400,7 @@ export function EventDetails({ canAddMeet, featured, toggleFeatured, occurrence,
       {body}
     </div>;
   }
-  return <Modal className={detailsClass} labelledBy={heading} onClose={onClose}>{body}</Modal>;
+  return <Modal className={detailsClass} labelledBy={heading} onClose={onClose} focus={closeButton}>{body}</Modal>;
 }
 
 /** Guests may change details or add people to the whole event. They never replace the existing roster. */

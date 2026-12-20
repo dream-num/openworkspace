@@ -140,6 +140,9 @@ for (const engine of ["sqlite", "postgres"] as const) {
     await share(sheet.id, linus.id, "editor");
     await share(sheet.id, bob.id, "viewer");
 
+    const supporting = await createFile({ name: "Assumptions", kind: "doc" }, ada.headers);
+    await ok("office.doc.write", { id: supporting.id, text: "Submitted version" }, ada.headers);
+    await share(supporting.id, grace.id, "viewer");
     // 2. Request approval in sequential order from Grace then Linus.
     const dueAt = Date.now() + 7 * 86_400_000;
     const requested = await ok<FileApprovalView>("drive.approval.request", {
@@ -147,6 +150,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
       mode: "sequential",
       approvers: [{ kind: "user", userId: grace.id }, { kind: "user", userId: linus.id }],
       message: "Please review Q4 budget numbers",
+      attachmentIds: [supporting.id],
       dueAt,
     }, ada.headers);
     assert.equal(requested.status, "pending");
@@ -155,6 +159,12 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(requested.steps.length, 2);
     assert.equal(requested.steps[0].decision, "pending");
     assert.equal(requested.steps[1].decision, "pending");
+
+    await ok("office.doc.write", { id: supporting.id, text: "Later revision" }, ada.headers);
+    const review = await ok<FileVersionsAndApprovals>("drive.file.versions", { id: sheet.id }, grace.headers);
+    const original = review.history.find(event => event.approvalId === requested.id && event.eventKind === "requested");
+    assert.deepEqual(original?.detail?.attachmentVersions, { [supporting.id]: 1 });
+    assert.equal((await ok<FileVersionsAndApprovals>("drive.file.versions", { id: supporting.id }, grace.headers)).currentVersion, 2);
 
     const requestedEvents = await outboxTypes("drive.approval.requested");
     assert.equal(requestedEvents.filter((e) => e.approvalId === requested.id).length, 1);
@@ -183,6 +193,10 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(afterReset.status, "pending");
     assert.equal(afterReset.versionNumber, 2, "edit during review bumps bound version to 2");
     assert.equal(afterReset.resetCount, 1);
+    assert.notEqual(afterReset.versionId, requested.versionId);
+    const duringReview = await ok<FileVersionsAndApprovals>("drive.file.versions", { id: sheet.id }, ada.headers);
+    assert.equal(duringReview.approvals.find(item => item.id === requested.id)?.versionId, afterReset.versionId);
+    assert.equal(duringReview.versions.find(version => version.id === afterReset.versionId)?.versionNumber, 2);
     assert.equal(afterReset.steps[0].decision, "pending", "step 1 approval was reset back to pending");
     assert.equal(afterReset.steps[1].decision, "pending");
     assert.ok(afterReset.history.some((h) => h.eventKind === "reset_on_edit" && h.versionNumber === 2));
@@ -205,6 +219,8 @@ for (const engine of ["sqlite", "postgres"] as const) {
     }, linus.headers);
     assert.equal(completed.status, "approved");
     assert.equal(completed.versionNumber, 2);
+    assert.equal(completed.id, requested.id);
+    assert.equal(completed.versionId, afterReset.versionId);
     assert.ok(completed.approvalSummary?.includes("Grace Hopper"), `summary should name Grace: ${completed.approvalSummary}`);
     assert.ok(completed.approvalSummary?.includes("Linus Torvalds"), `summary should name Linus: ${completed.approvalSummary}`);
     assert.ok(completed.approvalSummary?.includes("version 2"), `summary should name version 2: ${completed.approvalSummary}`);
@@ -336,6 +352,13 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const pdfAfterUpload = await ok<FileApprovalDetailView>("drive.approval.get", { id: pdfApproval.id }, ada.headers);
     assert.equal(pdfAfterUpload.versionNumber, 2);
     assert.equal(pdfAfterUpload.resetCount, 1);
+    const retained = (version: number, headers: Headers) => call("GET", routes.fileContent(pdf.id) + "?docVersion=" + version, undefined, headers);
+    const oldBytes = await retained(1, grace.headers);
+    assert.equal(oldBytes.status, 200);
+    assert.equal(String(oldBytes.body), pdfV1);
+    assert.equal(String((await retained(2, grace.headers)).body), pdfV2);
+    assert.equal((await retained(3, grace.headers)).status, 404);
+    assert.ok([403, 404].includes((await retained(1, linus.headers)).status));
     // Approve PDF -> auto-locks -> subsequent PUT bytes rejected with 409!
     await ok("drive.approval.decide", { id: pdfApproval.id, decision: "approved" }, grace.headers);
     const putBlocked = await call("PUT", routes.fileBytes(pdf.id), pdfV3, {
@@ -357,7 +380,10 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal((await ok<FileVersionsAndApprovals>("drive.file.versions", { id: selfFile.id }, ada.headers)).lock.locked, true);
     const cancelled = await ok<FileApprovalView>("drive.approval.cancel", { id: cancelTarget.id }, ada.headers);
     assert.equal(cancelled.status, "cancelled");
-    assert.equal((await ok<FileVersionsAndApprovals>("drive.file.versions", { id: selfFile.id }, ada.headers)).lock.locked, false);
+    const afterCancel = await ok<FileVersionsAndApprovals>("drive.file.versions", { id: selfFile.id }, ada.headers);
+    assert.equal(afterCancel.approvals.find(item => item.id === cancelTarget.id)?.status, "cancelled");
+    assert.ok(afterCancel.history.some(item => item.eventKind === "cancelled" && item.approvalId === cancelTarget.id));
+    assert.equal(afterCancel.lock.locked, false);
   });
 
   test(`BP55 Step 1 (${engine}): directory targets (group, manager, department_head, role hook), per-dept/group policies, AP3 & MCP`, async (context) => {
@@ -786,6 +812,10 @@ for (const engine of ["sqlite", "postgres"] as const) {
     // Finding 13: soft dueAt must NOT set a premature hard AP3 expiresAt!
     const storedReq1 = await database.work.requests.get(req1Id);
     assert.ok(storedReq1 && storedReq1.expiresAt > shortDueAt, "AP3 expiresAt uses org lifetime, not premature soft dueAt");
+
+    const preview = await ok<{ shown: { dueAt: string; targetVersion: string } }>("workspace.request.get", { id: req1Id }, grace.headers);
+    assert.equal(Date.parse(preview.shown.dueAt), shortDueAt);
+    assert.equal(preview.shown.targetVersion, String(allAp.versionNumber));
 
     // Grace approves via AP3 -> step stays pending AND a fresh AP3 request is issued for remaining member Linus!
     const gAp3 = await capability("workspace.request.decide", { id: req1Id, decision: "approve" }, grace.headers);

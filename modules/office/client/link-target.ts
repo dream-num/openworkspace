@@ -77,8 +77,7 @@ export function readCommentTarget(query: URLSearchParams) {
   return { subUnitId, threadId };
 }
 
-/** Extracts `?range=`, `?slide=`, or `?heading=` from `hash` when it addresses `fileId`. */
-export function readOfficeLinkTarget(hash: string, fileId: string): OfficeLinkTarget | undefined {
+function fileParams(hash: string, fileId: string) {
   const match = FILE_OR_ALIAS_ROUTE.exec(hash);
   if (!match?.[2]) return undefined;
   let routeId: string;
@@ -88,7 +87,18 @@ export function readOfficeLinkTarget(hash: string, fileId: string): OfficeLinkTa
     return undefined;
   }
   if (routeId !== fileId) return undefined;
-  const params = new URLSearchParams(match[2]);
+  return new URLSearchParams(match[2]);
+}
+
+export function readComparisonTarget(hash: string, fileId: string) {
+  const changes = fileParams(hash, fileId)?.getAll("compareChange");
+  return changes?.length === 1 ? changes[0] || undefined : undefined;
+}
+
+/** Extracts `?range=`, `?slide=`, or `?heading=` from `hash` when it addresses `fileId`. */
+export function readOfficeLinkTarget(hash: string, fileId: string): OfficeLinkTarget | undefined {
+  const params = fileParams(hash, fileId);
+  if (!params) return undefined;
   const range = params.get("range")?.trim() || undefined;
   const slide = params.get("slide")?.trim() || undefined;
   const heading = params.get("heading")?.trim() || undefined;

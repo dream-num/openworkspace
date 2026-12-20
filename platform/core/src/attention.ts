@@ -25,10 +25,11 @@ export type AttentionState = (typeof attentionStates)[number];
 export const attentionDecidedVias = ["card", "panel", "bell", "push", "app"] as const;
 export type AttentionDecidedVia = (typeof attentionDecidedVias)[number];
 
-export const attentionBusyReasons = ["meeting", "focus_time", "quiet_hours", "out_of_office", "active_card"] as const;
+export const attentionBusyReasons = ["meeting", "focus_time", "quiet_hours", "out_of_office", "active_card", "do_not_disturb"] as const;
 export type AttentionBusyReason = (typeof attentionBusyReasons)[number];
 
 /** Published PagerDuty / alert-fatigue daily cap default: at most 5 P0 interruptions per person per day. */
+export const DEFAULT_NOTIFICATION_PAUSE_MINUTES = [30, 60, 120, 240, 480, 1440] as const;
 export const DEFAULT_P0_DAILY_CAP = 5;
 /** Published WCAG 2.2 SC 2.2.1 / Material persistent-banner default: 30s untouched before collapsing into Bell (P0 never auto-collapses). */
 export const DEFAULT_CARD_COLLAPSE_SECONDS = 30;
@@ -261,7 +262,14 @@ export interface AttentionKindAdjustment {
   muted?: boolean;
 }
 
-export interface AttentionPreferencesView {
+export interface NotificationPause {
+  /** Manual and calendar deadlines are independent. Clearing one never shortens the other. */
+  pausedUntil?: number;
+  focusUntil?: number;
+}
+
+export interface AttentionPreferencesView extends NotificationPause {
+  pauseMinutes?: number[];
   allowP0OutsideHours: boolean;
   cardCollapseSeconds: number;
   desktopKinds: string[];
@@ -274,7 +282,15 @@ export interface AttentionPreferencesView {
   updatedAt?: number;
 }
 
-export interface AttentionNextCardResponse {
+/** A client can space out the backlog it observed after a pause. Times use the server clock. */
+export interface AttentionResumeWindow {
+  resumedAt: number;
+  lastId: string;
+  nextAt: number;
+}
+
+export interface AttentionNextCardResponse extends NotificationPause {
+  evaluatedAt?: number;
   item?: AttentionItemView;
   /** True when the organization turned cards off: nothing is shown as one, whatever waits. */
   cardsOff?: boolean;

@@ -7,7 +7,7 @@ import type { CallRecordingStatus, RecordingMark, RecordingObject, RecordingQual
 import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError, isWorkspaceError } from "@open-workspace/core/errors";
 import { exitAddressAllowed, loopbackAddress, type MediaRtpParameters, type MediaSrtpParameters } from "@open-workspace/core/media-service";
-import { RECORDER_RPC, type RecorderManifest, type RecorderObject, type RecorderTrackResult } from "@open-workspace/core/recorder-service";
+import { isMeetingMix, RECORDER_RPC, type RecordingOutputFormat, type RecorderManifest, type RecorderObject, type RecorderTrackResult } from "@open-workspace/core/recorder-service";
 import { fileRef } from "@open-workspace/core/files";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import { appointmentMark } from "@open-workspace/server-core/agent-delegations";
@@ -304,7 +304,11 @@ export function createRecordings(options: RecordingServiceOptions) {
     if (recording.state === "requested") {
       if (!client) return fail(recording, "Recording needs a recorder service, and none is configured.");
       try {
-        const session = await client.call("session.open", { operationId: stableId("recorder.open", recording.id), recordingId: recording.id, workspace, mode: recording.mode, ...(recording.quality ? { quality: recording.quality } : {}) });
+        const outputFormat = await configuration.value<RecordingOutputFormat>("recording.outputFormat", placesOf(workspace)) ?? "mp4";
+        const session = await client.call("session.open", {
+          operationId: stableId("recorder.open", recording.id), recordingId: recording.id, workspace,
+          mode: recording.mode, outputFormat, ...(recording.quality ? { quality: recording.quality } : {}),
+        });
         // Every time the recorder gives counts from the moment it opened the session; that moment, by this clock, is the timeline's start.
         const startedAt = now() - Math.max(0, session.elapsedMs);
         const next: RecordingRecord = { ...recording, state: "starting", startedAt, revision: recording.revision + 1, updatedAt: now(),
@@ -422,7 +426,7 @@ export function createRecordings(options: RecordingServiceOptions) {
   /** Gives one track its exit (RTC-038): an address from the recorder, checked, an exit there, the recorder ready, then media. */
   async function connect(recording: RecordingRecord, track: TrackRecord, client: RecorderClient): Promise<Partial<TrackRecord> & { state: TrackRecord["state"] }> {
     if (!exits) throw new WorkspaceError("not_configured", "Calls are not installed.");
-    const { target } = await client.call("track.add", { operationId: stableId("recorder.add", recording.id, track.id), recordingId: recording.id, trackId: track.id, kind: track.kind, ...(track.source === "microphone" && { prepareSpeech: true }) });
+    const { target } = await client.call("track.add", { operationId: stableId("recorder.add", recording.id, track.id), recordingId: recording.id, trackId: track.id, kind: track.kind, source: track.source, ...(track.source === "microphone" && { prepareSpeech: true }) });
     // The address comes from the recorder and from nobody else, and only one this deployment allows is used (RAT-19).
     const allowed = await configuration.value<string[]>("recording.exitAddresses") ?? [];
     if (!exitAddressAllowed(target.ip, allowed)) {
@@ -499,7 +503,8 @@ export function createRecordings(options: RecordingServiceOptions) {
       if (error instanceof RecorderError && error.code === "not_found") return conclude(recording, undefined, [], "The recorder no longer has this recording's files.");
       throw error;
     }
-    if (final.state === "running") throw new RetryLater("The recorder is muxing and checking the recording.", 2000);
+    // A long mix may need more polls than the queue allows for failed attempts.
+    if (final.state === "running") throw new WorkspaceError("rate_limited", "The recorder is muxing and checking the recording.", { retryable: true, retryAfter: 2 });
     if (final.state === "failed") return conclude(recording, undefined, [], `The recorder could not finish: ${final.reason}`);
     // The policy may have changed while the task waited: nothing is copied into a store it no longer allows (G9).
     const refused = await options.residency?.storing(context, recording.call);
@@ -543,6 +548,15 @@ export function createRecordings(options: RecordingServiceOptions) {
         }
       }
     }
+    const mix = final.manifest.composition;
+    if (mix?.playable && kept.some(item => !item.speech) && !kept.some(item => item.name === mix.name) && isMeetingMix(mix)) {
+      signal.throwIfAborted();
+      const combined = await keep(client, recording, mix).catch(error => {
+        log(error, "Keeping the meeting mix failed");
+        return undefined;
+      });
+      if (combined) kept.unshift(combined);
+    }
     const result = await conclude(recording, final.manifest, kept);
     await client.call("session.discard", { recordingId: id }).catch(() => undefined);
     const concluded = await repository.get(context.workspace, id);
@@ -580,11 +594,11 @@ export function createRecordings(options: RecordingServiceOptions) {
   }
 
   /** Copies one object of the recorder into this workspace's store, believing its bytes only when their digest is the signed one (RTC-040). */
-  async function keep(client: RecorderClient, recording: RecordingRecord, object: RecorderObject, track: string): Promise<StoredObject | undefined> {
+  async function keep(client: RecorderClient, recording: RecordingRecord, object: RecorderObject, track?: string): Promise<StoredObject | undefined> {
     if (!blobs) throw new WorkspaceError("not_configured", "This workspace has no store of bytes.");
     const extension = /\.([A-Za-z0-9]{1,8})$/.exec(object.name)?.[1] ?? "bin";
-    const key = `${stableId(recording.id, track, object.name, object.sha256)}.${extension}`;
-    const view: StoredObject = { name: object.name, track, mediaType: object.mediaType, size: object.size, sha256: object.sha256, durationMs: object.durationMs, key };
+    const key = `${stableId(recording.id, track ?? "composition", object.name, object.sha256)}.${extension}`;
+    const view: StoredObject = { name: object.name, ...(track && { track }), mediaType: object.mediaType, size: object.size, sha256: object.sha256, durationMs: object.durationMs, key };
     const there = await blobs.stat(key);
     if (there && there.size === object.size) return view;
     if (there) await blobs.remove(key);

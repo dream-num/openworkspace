@@ -1,5 +1,6 @@
 // The organization pages' messages in Simplified Chinese.
 export default {
+  "organization.adminscopes.priv.approvals.analytics.read": "查看审批统计",
   "organization.grants.noRole": "当前管理范围内没有可分配的角色。",
   "organization.users.moreActions": "{name} 的更多操作",
   "organization.grants.includesDelegation": "此角色还允许成员将管理权限委派给他人。",
@@ -80,9 +81,7 @@ export default {
   "organization.accessReview.type.office.part": "受保护区域",
   "organization.accessReview.type.approvals.template": "审批模板",
   "organization.accessReview.type.approvals.request": "审批申请",
-  "organization.accessReview.type.projects.project": "目标",
-  "organization.accessReview.type.projects.decision": "决策",
-  "organization.accessReview.type.projects.proposal": "提案",
+  "organization.accessReview.type.projects.project": "项目",
   "organization.accessReview.type.forms.form": "表单",
   "organization.accessReview.type.forms.response": "表单答复",
   "organization.accessReview.type.recording.recording": "会议录制",

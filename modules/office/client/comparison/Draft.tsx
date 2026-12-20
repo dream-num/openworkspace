@@ -58,7 +58,7 @@ function ReviewActions({ review }: { review: Review }) {
 }
 
 export default function CompareDraft({ file, snapshots, revision, worktree, review, onClose }: {
-  review: Review;
+  review?: Review;
   revision?: number; worktree?: string;
   file: WorkspaceFile; snapshots: { theirs?: unknown; mine?: unknown }; onClose(): void;
 }) {
@@ -81,7 +81,7 @@ export default function CompareDraft({ file, snapshots, revision, worktree, revi
   }, [file, snapshots, revision, worktree]);
   return <CompareFrame onClose={onClose}>
     {input ? <SnapshotComparison input={input} left={t("office.review.reviewNow")} right={t("office.review.reviewAfter")}>
-      <ReviewActions review={review}/>
+      {review && <ReviewActions review={review}/>}
     </SnapshotComparison>
       : <LoadingBar label={t("office.comparison.loading")}/>}
   </CompareFrame>;

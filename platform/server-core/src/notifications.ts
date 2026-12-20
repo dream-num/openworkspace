@@ -3,6 +3,14 @@ import type { LocaleTag } from "@open-workspace/core/localization";
 import type { CommentNotificationLevel, EditNotificationLevel, NotificationRequest } from "@open-workspace/core/notification";
 import { token } from "./module.ts";
 
+/** The existing workspace-and-person deadline, shared with Chat even when its UI is absent. */
+export interface NotificationPauses {
+  pausedUntil(workspace: string, user: string): Promise<number | undefined>;
+  putPause(workspace: string, user: string, until: number | undefined): Promise<void>;
+}
+
+export const NOTIFICATION_PAUSES = token<NotificationPauses>("notifications.pauses", "the person's manual Do not disturb deadline", "on-use");
+
 /*
  * Telling people (K3). A module that has something to tell someone names this port under `optional` and hands it what
  * happened: a message id of its own catalog with typed parameters, the recipients, and a key that is the same however
@@ -32,6 +40,8 @@ export interface Notifications {
   notify(context: ExecutionContext, request: NotificationRequest): Promise<{ told: string[] }>;
   /** Takes back what was told under `key` and not read yet, as when a message is removed: gone from the lists, nothing more sent. */
   withdraw(context: ExecutionContext, key: string): Promise<void>;
+  /** A decision completed in its owning app also closes its open reminders. Never executes the action again. */
+  resolveDecision?(context: ExecutionContext, userId: string, kind: string, resource: { type: string; id: string }, action: string): Promise<void>;
   /** Records a K.3 priority reaction signal (for example, an ignored/expired pending change) so personal attention priority adapts over time. */
   recordAttentionReaction?(workspace: string, userId: string, kind: string, reaction: "ignore" | "snooze" | "quick_act"): Promise<void>;
   /** Lists user IDs subscribed to all comments or all edits on a specific workspace resource. */

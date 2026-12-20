@@ -1,11 +1,8 @@
 import assert from "node:assert/strict";
 import { after, test, type TestContext } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
-import { slackStanceProposalRequest } from "@open-workspace/connector-slack";
-import { mention, signed, testSecret } from "@open-workspace/connector-slack/testing";
-import { routes, type Session } from "@open-workspace/core/api";
+import { type Session } from "@open-workspace/core/api";
 import { toolName, type CatalogEntry } from "@open-workspace/core/capability";
-import { chatPlatformCapabilities } from "@open-workspace/core/chat-platform-installations";
 import type { EventEnvelope } from "@open-workspace/core/event";
 import {
   FEATURE_SUITE_CAPABILITIES,
@@ -19,40 +16,6 @@ import { EVENTS } from "@open-workspace/server-core/events";
 import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
 import { installed } from "./modules.ts";
 import { accountsServer, type Headers } from "./testing.ts";
-
-/*
- * BP93 — Feature Suites, 4-Surface Enforcement & Progressive Decisions Convergence.
- *
- * Verified across BOTH SQLite and PostgreSQL over BOTH HTTP and MCP:
- *   1. Default state: `workspace.core`, `automation.flows`, `projects.core` ON & visible;
- *      `projects.governance`, `policies`, `ai.operations`, `ai.extraction` OFF;
- *      `ai.assistant` configured ON but auto-hidden (`effectiveVisible: false`, absent from `session.enabledSuites`)
- *      when no AI model is configured (Part P.3).
- *   2. Access control hardening:
- *      - Non-admin member, guest, and delegated OAuth/MCP token of an org admin WITHOUT `administer`
- *        are all refused (`403 forbidden`) on `admin.featureSuites.{list,set}`.
- *      - `workspace.core` cannot be disabled (`400 invalid_input`).
- *   3. Surface 1 enforcement:
- *      - Disabled-suite capabilities (`projects.stance.*`, `authorization.decisionRights.*`, `projects.type.*`,
- *        `projects.measures.*`, `projects.governance.*`, `projects.context.completeness`,
- *        `projects.evidence.explain`, `projects.evidence.mine`,
- *        `knowledge.extraction.evidence.*`, `projects.extraction.inbox`,
- *        `models.learning.*`, `models.asset.*`, `models.release.*`, `models.trace.*`, `models.task.*`, `models.process.*`)
- *        return `403 not_enabled` naming `Admin › Account › Feature suites`
- *        AND are cleanly omitted from BOTH HTTP `/workspace-api/capabilities` AND MCP `tools/list`.
- *      - Direct Fastify route `GET /workspace-api/models/learning/exports/:id/download` returns `403 not_enabled`
- *        when `ai.operations` is OFF.
- *      - `projects.agent.decide` with `without_review` returns `403 not_enabled` over HTTP and MCP while
- *        `projects.governance` is OFF.
- *      - `projects.evidence.mine` unlocks when either `ai.extraction` OR `projects.governance` is ON.
- *      - Toggling `automation.flows` OFF blocks `automation.*`/`approvals.*`/`forms.*` with `403 not_enabled`.
- *      - Toggling `ai.assistant` OFF blocks `copilot.*` with `403 not_enabled` while keeping `copilot.pendingchange.*` ready.
- *   4. Surface 4 external chat callback:
- *      - Signed Slack `block_actions` stance callback returns `403 not_enabled` while `projects.governance` is OFF.
- *   5. Cross-workspace isolation:
- *      - Enabling `projects.governance` in Workspace A does NOT affect Workspace B.
- *   6. Dependency cascade & model-free P.3 auto-hide integrity.
- */
 
 const BOT_TOKEN = "fixture-only-bp93-slack-bot-token";
 const ORIGIN = "https://workspace.example";
@@ -163,7 +126,7 @@ async function setupHarness(
 }
 
 for (const engine of ["sqlite", "postgres"] as const) {
-  test(`BP93 (${engine}): Feature Suites defaults, RBAC/delegation/workspace isolation, Surface 1 enforcement, cascades & P.3 auto-hide`, { timeout: 180_000 }, async (t) => {
+  test(`BP93 (${engine}): Feature Suites defaults, permissions and workspace isolation, Surface 1 enforcement, cascades & P.3 auto-hide`, { timeout: 180_000 }, async (t) => {
     const { ws, okHttp, listHttpCatalog, listMcpTools, capturedEvents } = await setupHarness(t, engine, { worker: "off" });
 
     const admin = await ws.person("admin-bp93", "owner", "default");
@@ -197,14 +160,11 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(suiteById(listed0, "workspace.core").locked, true);
     assert.equal(suiteById(listed0, "automation.flows").enabled, true);
     assert.equal(suiteById(listed0, "projects.core").enabled, true);
-    assert.equal(suiteById(listed0, "projects.governance").enabled, false);
     assert.equal(suiteById(listed0, "policies").enabled, false);
     assert.equal(suiteById(listed0, "ai.assistant").enabled, true);
     assert.equal(suiteById(listed0, "ai.assistant").effectiveVisible, false, "P.3: ai.assistant auto-hidden without model");
     assert.equal(suiteById(listed0, "ai.operations").enabled, false);
     assert.equal(suiteById(listed0, "ai.operations").effectiveVisible, false);
-    assert.equal(suiteById(listed0, "ai.extraction").enabled, false);
-    assert.equal(suiteById(listed0, "ai.extraction").effectiveVisible, false);
 
     // 2. Access control hardening: member, guest, AND delegated org-admin token without `administer` all get 403!
     for (const [label, hdrs] of [
@@ -216,7 +176,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
       assert.equal(listRes.status, 403, `${label} must be refused admin.featureSuites.list, got ${listRes.status}`);
       const setRes = await ws.capability(
         FEATURE_SUITE_CAPABILITIES.set,
-        { suiteId: "projects.governance", enabled: true },
+        { suiteId: "policies", enabled: true },
         hdrs,
       );
       assert.equal(setRes.status, 403, `${label} must be refused admin.featureSuites.set, got ${setRes.status}`);
@@ -226,17 +186,6 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
     // 3. Default-OFF suites return 403 not_enabled AND are omitted from HTTP catalog & MCP tools/list!
     const disabledByDefault: Array<{ id: string; input: object; suite: FeatureSuiteId }> = [
-      { id: "projects.stance.list", input: { decisionId: "dec-1" }, suite: "projects.governance" },
-      { id: "authorization.decisionRights.list", input: {}, suite: "projects.governance" },
-      { id: "projects.type.list", input: {}, suite: "projects.governance" },
-      { id: "projects.measures.summary", input: {}, suite: "projects.governance" },
-      { id: "projects.governance.hold.list", input: {}, suite: "projects.governance" },
-      { id: "projects.context.completeness", input: { decisionId: "dec-1" }, suite: "projects.governance" },
-      { id: "projects.evidence.explain", input: { evidenceId: "ev-1" }, suite: "projects.governance" },
-      { id: "projects.evidence.mine", input: {}, suite: "projects.governance" },
-      { id: "knowledge.extraction.evidence.status", input: {}, suite: "ai.extraction" },
-      { id: "projects.extraction.inbox", input: {}, suite: "ai.extraction" },
-      { id: "models.learning.datasets.decisionTraces.preview", input: {}, suite: "ai.operations" },
       { id: "models.learning.policy.list", input: {}, suite: "ai.operations" },
       { id: "models.asset.list", input: {}, suite: "ai.operations" },
       { id: "models.release.list", input: {}, suite: "ai.operations" },
@@ -263,78 +212,26 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(exportDownloadOff.status, 403, `Expected 403 on learning export download when ai.operations OFF, got ${exportDownloadOff.status}`);
     assert.equal((exportDownloadOff.body as { code?: string }).code, "not_enabled");
 
-    // Core decision capabilities, BP83-Lite time capabilities, and BP80 model-free process standards ARE present by default in HTTP catalog & MCP tools/list.
-    assert.equal(catalog0.has("projects.decision.create"), true);
-    assert.equal(mcp0.has(toolName("projects.decision.create")), true);
-    assert.equal(catalog0.has("projects.time.checkDue"), true);
-    assert.equal(mcp0.has(toolName("projects.time.checkDue")), true);
+    for (const id of [
+      "projects.decision.create", "projects.time.checkDue", "projects.stance.list", "authorization.decisionRights.list",
+      "knowledge.extraction.evidence.status", "models.learning.datasets.decisionTraces.preview", "models.learning.datasets.decisionTraces.export",
+    ]) {
+      assert.equal(catalog0.has(id), false);
+      assert.equal(mcp0.has(toolName(id)), false);
+    }
     assert.equal(catalog0.has("models.process.standards.listImports"), true);
     assert.equal(catalog0.has("copilot.process.context"), true);
 
     // Toggling `policies` ON unlocks `projects.policy.*`, then toggling back OFF blocks it again.
     await okHttp(FEATURE_SUITE_CAPABILITIES.set, { suiteId: "policies", enabled: true }, admin);
+    const other = await okHttp<ResolvedFeatureSuitesState>(FEATURE_SUITE_CAPABILITIES.list, {}, adminB);
+    assert.equal(suiteById(other, "policies").enabled, false);
     const policyOnRes = await okHttp<{ policies: unknown[] }>("projects.policy.inForce", {}, admin);
     assert.ok(Array.isArray(policyOnRes.policies));
     await okHttp(FEATURE_SUITE_CAPABILITIES.set, { suiteId: "policies", enabled: false }, admin);
     const policyOffAgain = await ws.capability("projects.policy.inForce", {}, admin);
     assert.equal(policyOffAgain.status, 403);
     assert.equal((policyOffAgain.body as { code?: string }).code, "not_enabled");
-    const created = await okHttp<{ id: string; options: Array<{ id: string }> }>("projects.decision.create", {
-      question: "Adopt lightweight decisions core?",
-      options: [{ title: "Yes, keep defaults clean", summary: "Keep default UI lightweight" }],
-    }, member);
-    assert.ok(created.id);
-    const optionId = created.options[0]!.id;
-
-    // 4. projects.agent.decide hitting `without_review` returns 403 not_enabled over BOTH HTTP & MCP while projects.governance is OFF!
-    // Seed a bounded `without_review` rule + delegation while governance is ON, then turn governance BACK OFF to verify runtime enforcement.
-    await okHttp(FEATURE_SUITE_CAPABILITIES.set, { suiteId: "projects.governance", enabled: true }, admin);
-    await okHttp("authorization.decisionRights.upsert", {
-      decisionTypeId: "expense-exception",
-      name: "BP93 Expense exceptions (without review)",
-      priority: 10,
-      deciders: [{ kind: "user", id: "member-bp93" }],
-      agentDecision: "without_review",
-      agentWithoutReviewLimits: { maxAmount: 500, currency: "USD", dailyCap: 2, reopenWindowDays: 14 },
-    }, admin);
-    const agentDelegation = await okHttp<{ id: string }>("authorization.decisionRights.delegation.grant", {
-      agentId: memberAgent.client,
-      decisionTypeId: "expense-exception",
-      maxAmount: 500,
-      currency: "USD",
-      allowWithoutReview: true,
-    }, member);
-    await okHttp(FEATURE_SUITE_CAPABILITIES.set, { suiteId: "projects.governance", enabled: false }, admin);
-
-    const expenseDecision = await okHttp<{ id: string; options: Array<{ id: string }> }>("projects.decision.create", {
-      question: "Reimburse $80 taxi?",
-      typeId: "expense-exception",
-      deciderIds: ["member-bp93"],
-      fields: { amount: 80, currency: "USD" },
-      options: [{ title: "Approve $80 taxi", summary: "Standard ground transport reimbursement" }],
-    }, member);
-    const withoutReviewInput = {
-      decisionId: expenseDecision.id,
-      optionId: expenseDecision.options[0]!.id,
-      delegationId: agentDelegation.id,
-      amount: 80,
-      currency: "USD",
-      rationale: "Autonomous choice should be blocked until projects.governance is enabled.",
-    };
-    const withoutReviewHttp = await ws.capability("projects.agent.decide", withoutReviewInput, memberAgent.headers);
-    assert.equal(withoutReviewHttp.status, 403, `Expected 403 on without_review HTTP, got ${withoutReviewHttp.status}: ${JSON.stringify(withoutReviewHttp.body)}`);
-    assert.equal((withoutReviewHttp.body as { code?: string }).code, "not_enabled");
-
-    const withoutReviewMcp = await ws.mcp(
-      "tools/call",
-      { name: toolName("projects.agent.decide"), arguments: withoutReviewInput },
-      memberAgent.headers,
-    );
-    assert.equal(withoutReviewMcp.status, 200);
-    const mcpResult = (withoutReviewMcp.body as { result?: { isError?: boolean; content?: Array<{ text?: string }> } }).result;
-    assert.equal(mcpResult?.isError, true, `Expected MCP error on without_review while projects.governance OFF: ${JSON.stringify(withoutReviewMcp.body)}`);
-    assert.match(mcpResult?.content?.[0]?.text ?? "", /not_enabled|Project governance/);
-
     // 5. Toggling `automation.flows` OFF blocks approvals/forms/automation; toggling `ai.assistant` OFF blocks copilot while keeping pendingchange!
     await okHttp(FEATURE_SUITE_CAPABILITIES.set, { suiteId: "automation.flows", enabled: false }, admin);
     const catalogFlowsOff = await listHttpCatalog(admin);
@@ -361,183 +258,31 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(catalogAiOff.has("copilot.pendingchange.list"), true, "P.3 copilot.pendingchange.* must stay available when ai.assistant is OFF");
     await okHttp(FEATURE_SUITE_CAPABILITIES.set, { suiteId: "ai.assistant", enabled: true }, admin);
 
-    // 7. `projects.evidence.mine` unlocks when `ai.extraction` alone is ON (even while `projects.governance` is OFF)!
-    await okHttp(FEATURE_SUITE_CAPABILITIES.set, { suiteId: "ai.extraction", enabled: true }, admin);
-    const catalogExtOnly = await listHttpCatalog(admin);
-    assert.equal(catalogExtOnly.has("projects.evidence.mine"), true, "projects.evidence.mine must unlock when ai.extraction is ON");
-    assert.equal(catalogExtOnly.has("projects.evidence.explain"), false, "projects.evidence.explain must stay gated by projects.governance");
-    await okHttp("projects.evidence.mine", {}, member);
-    await okHttp(FEATURE_SUITE_CAPABILITIES.set, { suiteId: "ai.extraction", enabled: false }, admin);
-
-    // 8. Turning `projects.governance` ON immediately unlocks governance capabilities & emits event —
-    //    AND Workspace B stays completely isolated (projects.governance remains OFF in Workspace B)!
-    const enabledGov = await okHttp<ResolvedFeatureSuitesState>(
-      FEATURE_SUITE_CAPABILITIES.set,
-      { suiteId: "projects.governance", enabled: true },
-      admin,
-    );
-    assert.equal(suiteById(enabledGov, "projects.governance").enabled, true);
-    assert.equal(suiteById(enabledGov, "projects.governance").effectiveVisible, true);
-    assert.ok(enabledGov.enabledSuites.includes("projects.governance"));
-
-    const session1 = (await ws.call("GET", "/workspace-api/session", undefined, admin)).body as Session;
-    assert.ok(session1.enabledSuites?.includes("projects.governance"));
-
-    // Cross-workspace isolation check: Workspace B is untouched!
-    const listedOrgB = await okHttp<ResolvedFeatureSuitesState>(FEATURE_SUITE_CAPABILITIES.list, {}, adminB);
-    assert.equal(suiteById(listedOrgB, "projects.governance").enabled, false, "Workspace A toggle must NOT leak to Workspace B");
-    assert.equal((await ws.capability("projects.stance.list", { decisionId: "dec-b" }, adminB)).status, 403);
-
-    assert.ok(
-      capturedEvents.some((ev) => ev.type === featureSuitesUpdatedEvent.type && (ev.data as { suiteId?: string }).suiteId === "projects.governance"),
-      "admin.featureSuites.updated must be emitted",
-    );
-
-    const catalog1 = await listHttpCatalog(admin);
-    const mcp1 = await listMcpTools(memberAgent.headers, "projects,authorization");
-    for (const id of [
-      "projects.stance.list",
-      "projects.type.list",
-      "projects.context.completeness",
-      "projects.evidence.explain",
-      "projects.evidence.mine",
-      "authorization.decisionRights.delegation.list",
-    ]) {
-      assert.equal(catalog1.has(id), true, `${id} must appear in HTTP catalog after enabling projects.governance`);
-      assert.equal(mcp1.has(toolName(id)), true, `${id} must appear in MCP tools/list after enabling projects.governance`);
-    }
-    await okHttp("authorization.decisionRights.list", {}, admin);
-    await okHttp("projects.type.list", {}, admin);
-    await okHttp("projects.measures.summary", {}, admin);
-    await okHttp("projects.stance.list", { decisionId: created.id }, member);
-    await okHttp("projects.evidence.mine", {}, member);
-
-    // 9. Model-free P.3: turning ON `ai.extraction` & `ai.operations` without a model keeps effectiveVisible = false!
-    await okHttp<ResolvedFeatureSuitesState>(FEATURE_SUITE_CAPABILITIES.set, { suiteId: "ai.extraction", enabled: true }, admin);
     const withAiOps = await okHttp<ResolvedFeatureSuitesState>(FEATURE_SUITE_CAPABILITIES.set, { suiteId: "ai.operations", enabled: true }, admin);
-    assert.equal(suiteById(withAiOps, "ai.extraction").enabled, true);
-    assert.equal(suiteById(withAiOps, "ai.extraction").effectiveVisible, false, "P.3: ai.extraction stays hidden without a model");
     assert.equal(suiteById(withAiOps, "ai.operations").enabled, true);
     assert.equal(suiteById(withAiOps, "ai.operations").effectiveVisible, false, "P.3: ai.operations stays hidden without a model");
-    assert.equal(withAiOps.enabledSuites.includes("ai.extraction"), false);
     assert.equal(withAiOps.enabledSuites.includes("ai.operations"), false);
 
-    // 10. Dependency cascade: turning OFF `projects.core` cascades OFF `projects.governance` AND `ai.extraction`!
     const disabledCore = await okHttp<ResolvedFeatureSuitesState>(
       FEATURE_SUITE_CAPABILITIES.set,
       { suiteId: "projects.core", enabled: false },
       admin,
     );
     assert.equal(suiteById(disabledCore, "projects.core").enabled, false);
-    assert.equal(suiteById(disabledCore, "projects.governance").enabled, false);
-    assert.equal(suiteById(disabledCore, "ai.extraction").enabled, false);
     assert.deepEqual(
       new Set(disabledCore.changedSuites),
-      new Set(["projects.core", "projects.governance", "ai.extraction"]),
+      new Set(["projects.core"]),
     );
 
     const catalog2 = await listHttpCatalog(admin);
     const mcp2 = await listMcpTools(memberAgent.headers, "projects,knowledge");
-    assert.equal(catalog2.has("projects.decision.create"), false);
-    assert.equal(mcp2.has(toolName("projects.decision.create")), false);
+    assert.equal(catalog2.has("projects.project.create"), false);
+    assert.equal(mcp2.has(toolName("projects.project.create")), false);
     assert.equal(catalog2.has("projects.stance.list"), false);
     assert.equal(catalog2.has("knowledge.extraction.evidence.status"), false);
-    const coreOffRes = await ws.capability("projects.decision.create", { question: "Should fail" }, member);
+    const coreOffRes = await ws.capability("projects.project.create", { title: "Should fail" }, member);
     assert.equal(coreOffRes.status, 403);
     assert.equal((coreOffRes.body as { code?: string }).code, "not_enabled");
-
-    // 10. Turning `projects.governance` ON while `projects.core` is OFF auto-enables `projects.core`!
-    const autoCore = await okHttp<ResolvedFeatureSuitesState>(
-      FEATURE_SUITE_CAPABILITIES.set,
-      { suiteId: "projects.governance", enabled: true },
-      admin,
-    );
-    assert.equal(suiteById(autoCore, "projects.core").enabled, true);
-    assert.equal(suiteById(autoCore, "projects.governance").enabled, true);
-    assert.deepEqual(new Set(autoCore.changedSuites), new Set(["projects.core", "projects.governance"]));
-  });
-
-  test(`BP93 (${engine}): Surface 4 external Slack onStance callback returns 403 not_enabled while projects.governance is OFF`, { timeout: 120_000 }, async (t) => {
-    const { ws, okHttp, slackInvitations } = await setupHarness(t, engine, {
-      worker: "embedded",
-      workerInterval: "200",
-      modules: "admin,organization,authorization,region,localization,notifications,projects,slack",
-    });
-
-    const admin = await ws.person("admin-bp93-s4", "owner", "default");
-    await ws.database.accounts.addAdministrator("admin-bp93-s4@example.com", Date.now());
-    await ws.database.accounts.claimAdministrator("admin-bp93-s4@example.com", "admin-bp93-s4");
-    const member = await ws.person("member-bp93-s4", "member", "default");
-
-    const created = await okHttp<{ id: string; options: Array<{ id: string }> }>("projects.decision.create", {
-      question: "Surface 4 Slack stance gate check?",
-      options: [{ title: "Keep default governance off", summary: "Verify external stance callback refusal" }],
-    }, member);
-    const optionId = created.options[0]!.id;
-
-    const createdSlack = await okHttp<{ installation: { id: string; requestUrl: string } }>(
-      chatPlatformCapabilities.create.id,
-      { platform: "slack", installation: mention.team_id, appName: "BP93 Stance Gate Bot" },
-      admin,
-    );
-    await okHttp(
-      chatPlatformCapabilities.update.id,
-      { id: createdSlack.installation.id, credentials: { botToken: BOT_TOKEN, signingSecret: testSecret } },
-      admin,
-    );
-    const slackTs = () => String(Math.floor(Date.now() / 1000));
-    const slackPath = new URL(createdSlack.installation.requestUrl).pathname;
-    const linkBody = JSON.stringify({
-      ...mention,
-      event_id: "EvBP93LinkMember",
-      event: { ...mention.event, user: "UMEMBER93", text: "<@U0BP93BOT> link me" },
-    });
-    const linkRes = await ws.call("POST", slackPath, linkBody, {
-      "content-type": "application/json",
-      ...(signed(linkBody, slackTs()).headers as Headers),
-    });
-    assert.equal(linkRes.status, 200);
-    const linkToken = await until(async () => slackInvitations.get("UMEMBER93"), "Slack link invitation");
-    const preview = await ws.call("POST", routes.platformLinkRequest, { token: linkToken }, member);
-    assert.equal(preview.status, 200);
-    const confirmed = await ws.call(
-      "POST",
-      routes.platformLinkConfirm,
-      { token: linkToken, selected: [{ index: 0, duration: "P7D" }] },
-      { ...member, "if-match": String(preview.headers.etag) },
-    );
-    assert.equal(confirmed.status, 204);
-
-    const slackReq = slackStanceProposalRequest(
-      { conversation: mention.event.channel },
-      {
-        decisionId: created.id,
-        optionId,
-        optionVersion: 1,
-        proposalId: "prop-bp93-1",
-        question: "Surface 4 Slack stance gate check?",
-        optionTitle: "Keep default governance off",
-        deciderName: "Member",
-      },
-    );
-    assert.equal(slackReq.kind, "request");
-    const slackBlocks = (JSON.parse(slackReq.body) as { blocks: Array<{ type: string; elements?: Array<{ action_id?: string; value?: string }> }> }).blocks;
-    const agreeBtn = slackBlocks.find((b) => b.type === "actions")!.elements!.find((e) => e.action_id === "ow_stance_agree")!;
-    const slackActionPayload = JSON.stringify({
-      type: "block_actions",
-      trigger_id: "trig-bp93-stance-off",
-      team: { id: mention.team_id },
-      user: { id: "UMEMBER93", team_id: mention.team_id },
-      channel: { id: mention.event.channel },
-      message: { ts: "1800000001.0001" },
-      actions: [{ block_id: "ow_stance", action_id: agreeBtn.action_id, value: agreeBtn.value, action_ts: "1800000002.0001" }],
-    });
-    const slackActionForm = new URLSearchParams({ payload: slackActionPayload }).toString();
-    const slackOffRes = await ws.call("POST", slackPath, slackActionForm, {
-      "content-type": "application/x-www-form-urlencoded",
-      ...(signed(slackActionForm, slackTs()).headers as Headers),
-    });
-    assert.equal(slackOffRes.status, 403, `Expected 403 not_enabled on Slack onStance while projects.governance OFF, got ${slackOffRes.status}: ${JSON.stringify(slackOffRes.body)}`);
-    assert.equal((slackOffRes.body as { code?: string }).code, "not_enabled");
+    assert.ok(capturedEvents.some(event => event.type === featureSuitesUpdatedEvent.type));
   });
 }

@@ -1,10 +1,10 @@
-import { anchorQuoteOf, passageAnchorHref } from "@open-workspace/core/anchors";
+import { anchorQuoteOf } from "@open-workspace/core/anchors";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { conversationRoute } from "@open-workspace/core/navigation";
-import { PROJECT_CAPABILITIES, type ProjectDigest, type ProjectSignal } from "@open-workspace/core/projects";
+import { PROJECT_CAPABILITIES, projectCommunicationHref, type ProjectDigest, type ProjectSignal } from "@open-workspace/core/projects";
 import { fingerprintOf, readForConfirmation } from "@open-workspace/server-core/capabilities";
-import { PROJECT_BRIEF_USE } from "./brief-service.ts";
+import { PROJECT_BRIEF_USE } from "./project-model.ts";
 import type { GoalAdvisorServiceOptions } from "./project-advisor-service.ts";
 
 type Kind = ProjectSignal["kind"];
@@ -121,9 +121,8 @@ export function createDiscussionDigest(options: GoalAdvisorServiceOptions) {
       const rooms = new Set<string>();
       for (const binding of bindings) {
         if (binding.communication) {
-          const { resource, anchor } = binding.communication;
-          const text = anchorQuoteOf(anchor)?.exact;
-          const href = passageAnchorHref(resource, anchor);
+          const text = anchorQuoteOf(binding.communication.anchor)?.exact;
+          const href = projectCommunicationHref(binding.communication);
           if (text && href?.startsWith("#/")) saved.push({ text: text.slice(0, 600), href, at: binding.addedAt });
           continue;
         }

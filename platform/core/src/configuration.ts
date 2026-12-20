@@ -57,6 +57,8 @@ export interface ConfigDefinition {
    * read from the environment or the deployment file, and Admin shows it without letting anyone change it.
    */
   scopes: ConfigScope[];
+  /** Offer an installation-only enum to deployment administrators in the settings editor. */
+  deploymentChoice?: boolean;
   /** The deployment's variable, `WORKSPACE_<MODULE>_<NAME>` unless named here. */
   env?: string;
   /**

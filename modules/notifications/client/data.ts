@@ -13,6 +13,7 @@ import {
   type AttentionLevel,
   type AttentionMetricsResponse,
   type AttentionNextCardResponse,
+  type AttentionResumeWindow,
   type AttentionP0CapAlertView,
   type AttentionPreferencesView,
 } from "@open-workspace/core/attention";
@@ -49,9 +50,11 @@ export function notificationRoute(status: AttentionFilterStatus, kind: string) {
 
 export const listAttention = (input: { status?: AttentionFilterStatus; kind?: string; level?: AttentionLevel; limit?: number; before?: string } = {}) =>
   callCapability<{ items: AttentionItemView[]; unread: number; next?: string }>("notifications.attention.list", input);
-export const nextAttentionCard = () => callCapability<AttentionNextCardResponse>("notifications.attention.nextcard", {});
+export const nextAttentionCard = (resume?: AttentionResumeWindow) =>
+  callCapability<AttentionNextCardResponse>("notifications.attention.nextcard", resume ? { resume } : {});
 export const presentAttention = (id: string) => callCapability<AttentionItemView>("notifications.attention.present", { id });
-export const collapseAttention = (id: string) => callCapability<AttentionItemView>("notifications.attention.collapse", { id });
+export const collapseAttention = (id: string, unshown = false) =>
+  callCapability<AttentionItemView>("notifications.attention.collapse", { id, ...(unshown && { unshown }) });
 export const actAttention = (input: { id: string; actionId: string; via: AttentionDecidedVia; note?: string; delegateUserId?: string }) =>
   callCapability<{ item: AttentionItemView; result?: unknown }>("notifications.attention.act", input);
 export const snoozeAttention = (id: string, until: number) => callCapability<AttentionItemView>("notifications.attention.snooze", { id, until });
@@ -85,6 +88,8 @@ export async function restoreAttention(id: string) {
 export const muteAttentionKind = (kind: string, itemId?: string) =>
   callCapability<AttentionPreferencesView>("notifications.attention.mutekind", { kind, ...(itemId ? { itemId } : {}) });
 export const getAttentionPreferences = () => callCapability<AttentionPreferencesView>("notifications.attention.preferences.get", {});
+export const updateNotificationPause = (pausedUntil: number | null) =>
+  callCapability<AttentionPreferencesView>("notifications.attention.preferences.update", { pausedUntil });
 export const updateAttentionPreferences = (patch: Partial<{
   allowP0OutsideHours: boolean;
   cardCollapseSeconds: number;
@@ -107,13 +112,17 @@ export const sweepAttention = () => callCapability<{ repushed: number; escalated
 export const liveTypes = [
   ...["created", "read"].map((what) => `notifications.notification.${what}`),
   ...ATTENTION_LIVE_EVENTS,
+  ...["notifications", "chat"].map(app => `${app}.preference.changed`), "calendar.event.*",
 ];
 
-interface State { unread?: number; version: number }
+interface State { unread?: number; version: number; pauseDialog?: boolean }
 let state: State = { version: 0 };
 const listeners = new Set<() => void>();
 const set = (next: Partial<State>) => { state = { ...state, ...next }; for (const listener of listeners) listener(); };
 const subscribe = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; };
+
+export const usePauseDialog = () => useSyncExternalStore(subscribe, () => !!state.pauseDialog);
+export const setPauseDialog = (pauseDialog: boolean) => set({ pauseDialog });
 
 /** How many are unread, or `undefined` until the server has said, and where there is no server to say. */
 export const useUnread = () => useSyncExternalStore(subscribe, () => state.unread);
@@ -165,10 +174,11 @@ export async function showOnDesktop(notification: Pick<NotificationView, "id" | 
     const face = await callCapability<{ svg: string }>("copilot.agent.face", { face: notification.personalAgent.face, state: notification.personalAgent.state, size: 96 }).catch(() => undefined);
     if (face?.svg) icon = URL.createObjectURL(new Blob([face.svg], { type: "image/svg+xml" }));
   }
+  const localize = (id: string, params?: Record<string, string | number | boolean | Date>) => translate(id, undefined, params);
   const { title, body } = notificationAlert({
     ...notification,
-    title: attentionText(translate, notification, notification.title),
-    body: notification.body && attentionText(translate, notification, notification.body),
+    title: attentionText(localize, notification, notification.title),
+    body: notification.body && attentionText(localize, notification, notification.body),
   });
   const shown = new Notification(title, { body, icon, tag: notification.id });
   // The browser reads the local image asynchronously. Release it after display, even if the platform reports no event.

@@ -1,8 +1,8 @@
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { documentRoute } from "@open-workspace/core/navigation";
-import { anchorQuoteOf, passageAnchorHref } from "@open-workspace/core/anchors";
+import { anchorQuoteOf } from "@open-workspace/core/anchors";
 import { APPROVAL_REQUEST_RESOURCE, type ApprovalRequestDetail } from "@open-workspace/core/approvals";
-import type { GoalBinding, ProjectRecord } from "@open-workspace/core/projects";
+import { projectCommunicationHref, type GoalBinding, type ProjectRecord } from "@open-workspace/core/projects";
 import { FILE_RESOURCE } from "@open-workspace/core/surface";
 import { nativePin } from "./material-source";
 import { projectRows, type Source } from "./project-sources";
@@ -106,7 +106,7 @@ export async function projectPaths(project: ProjectRecord, signal: AbortSignal) 
     const { resource: { type, id }, communication } = binding;
     const common = { project, key: JSON.stringify([type, id]), added: binding.addedAt };
     if (communication) {
-      const href = passageAnchorHref(communication.resource, communication.anchor, communication.revision ? { revision: communication.revision } : undefined);
+      const href = projectCommunicationHref(communication);
       const excerpt = anchorQuoteOf(communication.anchor)?.exact;
       const ref = JSON.stringify(communication);
       if (href && communication.anchor.kind === "message") add(key("chat.conversation", communication.anchor.conversation), ref, "includes", href);

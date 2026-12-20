@@ -5,7 +5,7 @@ import { appById, appName, apps } from "@open-workspace/client-core/apps";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { useLiveEvents } from "@open-workspace/client-core/live";
-import { BookOpen, ClipboardList, ExternalLink, FactCheck, FileAudio } from "@open-workspace/client-core/ui/icons";
+import { BookOpen, ClipboardList, ExternalLink, FileAudio } from "@open-workspace/client-core/ui/icons";
 import { PROJECT_EVENTS } from "@open-workspace/core/projects";
 import { CONTEXT_MAX_RESOURCES } from "@open-workspace/core/surface";
 import { meetingPreviewSourceChanges, secretarySourceChanges, type RunSourceSelection } from "@open-workspace/copilot-contracts";
@@ -42,7 +42,8 @@ export function appSources(options: SourceOption[]) {
 
 const sourceChanges = ["authorization.access.changed", "knowledge.indexing.changed", "automation.connector.changed", "automation.connection.connected", "automation.connection.disconnected", "automation.connection.changed"];
 
-const sourceEvents = [...meetingPreviewSourceChanges, "minutes.summary.edited", "recording.recording.deleted", "authorization.access.changed", "todos.item.changed", "todos.item.assigned", "todos.item.completed", "todos.item.deleted", "todos.item.dismissed", "todos.list.deleted", ...secretarySourceChanges];
+const sourceEvents = [...meetingPreviewSourceChanges, PROJECT_EVENTS.goalUpdated, PROJECT_EVENTS.goalArchived, PROJECT_EVENTS.resourceBound,
+  "minutes.summary.edited", "recording.recording.deleted", "authorization.access.changed", "todos.item.changed", "todos.item.assigned", "todos.item.completed", "todos.item.deleted", "todos.item.dismissed", "todos.list.deleted", ...secretarySourceChanges];
 
 const answerEvents = [...new Set([...sourceEvents, ...sourceChanges, ...Object.values(PROJECT_EVENTS)])];
 
@@ -75,7 +76,6 @@ const workspaceSources: Record<string, Record<string, WorkspaceSource>> = {
   automation: { externalRef: { label: "copilot.source.externalRecords", icon: ExternalLink } },
   projects: {
     project: { label: "copilot.source.projects", searchOnly: true },
-    decision: { label: "copilot.source.decisions", icon: FactCheck, searchOnly: true },
     policy: { label: "copilot.source.policies", icon: BookOpen, alias: "copilot.source.policiesAlias" },
   },
   minutes: { summary: { label: "copilot.source.minutes", icon: ClipboardList } },

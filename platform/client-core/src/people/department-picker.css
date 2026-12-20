@@ -1,0 +1,38 @@
+button.ow-dept-trigger[aria-haspopup="dialog"] {
+  display: flex; gap: 10px; align-items: center; width: 100%; min-width: 0; min-height: 44px;
+  padding: 9px 12px; border: 1px solid var(--ow-color-outline); border-radius: var(--ow-radius-12);
+  background: var(--ow-color-surface); color: var(--ow-color-on-surface); text-align: start; font: inherit; cursor: pointer;
+}
+.ow-dept-trigger span { flex: 1; overflow-wrap: anywhere; }
+.ow-dept-trigger svg { flex: none; color: var(--ow-color-primary); }
+.ow-dept-trigger:disabled { cursor: default; opacity: .7; }
+.ow-ui-dialog.ow-dept-dialog { box-sizing: border-box; width: min(608px, calc(100vw - 32px)); max-height: min(724px, calc(100dvh - 48px)); overflow: hidden; }
+.ow-dept-dialog .ow-ui-dialog-body { display: flex; flex-direction: column; gap: 10px; font-size: var(--ow-font-size-14); }
+.ow-dept-search { display: flex; gap: 10px; align-items: center; border: 1px solid var(--ow-color-outline); border-radius: var(--ow-radius-pill); padding-inline: 16px; }
+.ow-dept-search:focus-within { outline: 2px solid var(--ow-color-primary); outline-offset: -1px; }
+.ow-dept-search input[type="search"]:focus-visible { outline: none; box-shadow: none; }
+.ow-dept-search input[type="search"] { flex: 1; font: inherit; font-size: var(--ow-font-size-16); color: inherit; background: transparent; min-width: 0; border: none; outline: none; height: 44px; }
+.ow-dept-meta, .ow-dept-row small { display: block; color: var(--ow-color-on-surface-variant); font-size: var(--ow-font-size-13); }
+.ow-dept-tags, .ow-dept-tabs, .ow-dept-heads { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.ow-dept-tags, .ow-dept-tabs { max-height: min(15dvh, 90px); overflow: auto; flex: none; }
+.ow-dept-tags button { display: flex; gap: 6px; align-items: center; text-align: start; cursor: pointer; min-height: 36px; overflow-wrap: anywhere;
+  color: var(--ow-color-on-primary-container); background: var(--ow-color-primary-container); border: none; border-radius: var(--ow-radius-8); font: inherit; padding: 6px 10px; }
+.ow-dept-results { flex: 1; min-height: 70px; overflow: auto; display: flex; flex-direction: column; gap: 5px; }
+.ow-dept-row { display: flex; align-items: center; min-height: 48px; flex: none; border-radius: var(--ow-radius-12); padding-inline-end: 8px; }
+.ow-dept-row:hover { background: var(--ow-color-state-hover); }
+.ow-dept-row[data-picked=true] { background: var(--ow-color-secondary-container); color: var(--ow-color-on-secondary-container); }
+.ow-dept-row label { min-width: 0; display: flex; flex: 1; align-items: center; gap: 10px; padding: 8px 6px; min-height: 44px; cursor: pointer; overflow-wrap: anywhere; }
+.ow-dept-row input[type="radio"] { accent-color: var(--ow-color-primary); width: 18px; height: 18px; flex: none; }
+.ow-dept-row label:has(input:disabled) { cursor: default; color: var(--ow-color-on-surface-variant); }
+.ow-dept-indent { width: var(--ow-control-height-40); }
+.ow-dept-heads { max-width: 42%; justify-content: end; overflow-wrap: anywhere; font-size: var(--ow-font-size-13); }
+.ow-dept-heads > * { max-width: 100%; overflow: hidden; }
+.ow-dept-problem { color: var(--ow-color-error); overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .ow-ui-dialog.ow-dept-dialog { width: 100vw; height: 100dvh; max-height: none; border-radius: 0; padding: 16px; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+  .ow-dept-dialog .ow-ui-dialog-actions { margin-block-start: 10px; }
+}
+@media (max-height: 500px) {
+  .ow-ui-dialog.ow-dept-dialog { overflow: auto; }
+  .ow-dept-dialog .ow-ui-dialog-body { min-height: auto; }
+}

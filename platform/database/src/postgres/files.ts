@@ -247,6 +247,25 @@ function catalog(database: PostgresDatabase, reads: string[], bounded = false): 
         WHERE file_contents.workspace_id = excluded.workspace_id
       `, [workspace, id, ...contentValues(stored)]);
     },
+    async retainUpload(on, workspace, id, hash) {
+      const result = await on.query(`
+        INSERT INTO retained_file_blobs (workspace_id, holder_id, source_id, sha256, blob_key)
+        SELECT workspace_id, file_id, file_id, sha256, COALESCE(blob_key, file_id)
+        FROM file_contents WHERE workspace_id = $1 AND file_id = $2 AND kind = 'bytes' AND sha256 = $3
+        ON CONFLICT DO NOTHING
+      `, [workspace, id, hash]);
+      if (result.rowCount) return true;
+      const existing = await on.query(`
+        SELECT 1 FROM retained_file_blobs WHERE workspace_id = $1 AND holder_id = $2 AND source_id = $2 AND sha256 = $3
+      `, [workspace, id, hash]);
+      return existing.rows.length > 0;
+    },
+    async retainedUpload(on, workspace, id, hash) {
+      const result = await on.query<{ blob_key: string }>(`
+        SELECT blob_key FROM retained_file_blobs WHERE workspace_id = $1 AND holder_id = $2 AND source_id = $2 AND sha256 = $3
+      `, [workspace, id, hash]);
+      return result.rows[0]?.blob_key;
+    },
     async referencedBlobs(on, keys) {
       if (!keys.length) return [];
       const found = new Set((await on.query<{ key: string }>(`

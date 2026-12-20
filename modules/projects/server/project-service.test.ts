@@ -5,11 +5,10 @@ import { WorkspaceError } from "@open-workspace/core/errors";
 import type { Authorization, ResourceResolver } from "@open-workspace/server-core/authorization";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { Documents } from "@open-workspace/server-core/documents";
+import { productLocalization } from "@open-workspace/server-core/localization";
 import type { RetentionPort } from "@open-workspace/server-core/retention";
 import type { Events } from "@open-workspace/server-core/events";
 import type { ProjectInitiationPolicyPort } from "@open-workspace/server-core/projects";
-import { memoryDecisionEvidenceRepository } from "./evidence-repository.ts";
-import { createDecisionEvidenceService } from "./evidence-service.ts";
 import { createGoalAdvisorService } from "./project-advisor-service.ts";
 import { createGoalPassageSource } from "./project-knowledge.ts";
 import { memoryProjectsRepository } from "./project-repository.ts";
@@ -18,15 +17,7 @@ import { createGoalWatchService } from "./project-watch-service.ts";
 import { memoryProjectGovernanceRepository } from "./governance-repository.ts";
 import { memoryProjectPoliciesRepository } from "./policy-repository.ts";
 import { createPoliciesService } from "./policy-service.ts";
-import { createPrecedentService } from "./precedent-service.ts";
 import { memoryProjectRecordsRepository } from "./repository.ts";
-import { createDecisionReviewGovernanceService } from "./review-service.ts";
-import { createProjectRecordsService } from "./service.ts";
-import { memoryDecisionStancesRepository } from "./stance-repository.ts";
-import { createDecisionStanceService } from "./stance-service.ts";
-import { createDecisionTypesService } from "./types-service.ts";
-import { memoryDecisionBriefsRepository } from "./brief-repository.ts";
-import { memoryDecisionTimeRepository } from "./time-service.ts";
 
 function ctx(userId: string, role: "owner" | "admin" | "member" | "guest" = "member"): ExecutionContext {
   return {
@@ -65,36 +56,9 @@ function buildHarness(
   const now = () => clock;
 
   const projectRecordsRepository = memoryProjectRecordsRepository();
-  const evidenceRepository = memoryDecisionEvidenceRepository();
   const governanceRepository = memoryProjectGovernanceRepository();
   const policiesRepository = memoryProjectPoliciesRepository();
-  const stancesRepository = memoryDecisionStancesRepository();
   const goalsRepository = memoryProjectsRepository();
-  const briefsRepository = memoryDecisionBriefsRepository();
-  const timeRepository = memoryDecisionTimeRepository();
-
-  const typesService = createDecisionTypesService({
-    repository: governanceRepository,
-    events,
-    now,
-  });
-
-  const reviewService = createDecisionReviewGovernanceService({
-    projectRecordsRepository,
-    governanceRepository,
-    evidenceRepository,
-    typesService,
-    events,
-    now,
-  });
-
-  const evidenceService = createDecisionEvidenceService({
-    evidenceRepository,
-    projectRecordsRepository,
-    events,
-    now,
-  });
-
   const mockMemberships = orgProfiles
     ? ({
         async people(_ws: string, ids: string[]) {
@@ -114,41 +78,9 @@ function buildHarness(
       } as unknown as Parameters<typeof createProjectsService>[0]["memberships"])
     : undefined;
 
-  const decisionsService = createProjectRecordsService({
-    repository: projectRecordsRepository,
-    events,
-    memberships: mockMemberships,
-    isManagerVisibilityEnabled: extra?.isManagerVisibilityEnabled,
-    now,
-  });
-
   const policyService = createPoliciesService({
     policiesRepository,
-    projectRecordsRepository,
     events,
-    requireReadableDecision: decisionsService.requireReadableDecision,
-    requireEditableDecision: decisionsService.requireEditableDecision,
-    now,
-  });
-
-  const precedentService = createPrecedentService({
-    projectRecordsRepository,
-    briefsRepository,
-    timeRepository,
-    evidenceService,
-    events,
-    canReadDecision: decisionsService.canReadDecisionAsync,
-    canReadStoredMaterial: decisionsService.canReadStoredMaterial,
-    requireReadableDecision: decisionsService.requireReadableDecision,
-    requireEditableDecision: decisionsService.requireEditableDecision,
-    now,
-  });
-
-  const stanceService = createDecisionStanceService({
-    projectRecordsRepository,
-    stancesRepository,
-    events,
-    evidencePort: () => evidenceService.evidencePort,
     now,
   });
 
@@ -219,8 +151,6 @@ function buildHarness(
     }) as unknown as Documents,
     goalsRepository,
     projectRecordsRepository,
-    decisionsService,
-    evidenceService,
     events,
     memberships: mockMemberships,
     isManagerVisibilityEnabled: extra?.isManagerVisibilityEnabled,
@@ -244,12 +174,7 @@ function buildHarness(
   const advisorService = createGoalAdvisorService({
     goalsRepository,
     goalsService,
-    projectRecordsRepository,
-    decisionsService,
-    evidenceService,
-    stanceService,
     policyService,
-    precedentService,
     models: extra?.models
       ? () => extra.models as unknown as ReturnType<NonNullable<Parameters<typeof createGoalAdvisorService>[0]["models"]>>
       : undefined,
@@ -265,8 +190,6 @@ function buildHarness(
     goalsRepository,
     goalsService,
     advisorService,
-    projectRecordsRepository,
-    reviewService,
     events,
     now,
   });
@@ -276,18 +199,33 @@ function buildHarness(
 
   return {
     published,
+    governanceRepository,
     advanceClock(ms: number) { clock += ms; },
     goalsRepository,
-    decisionsService,
-    evidenceService,
-    reviewService,
     goalsService,
     advisorService,
     watchService,
   };
 }
 
-describe("ProjectsService + Advisor + Post-Decision Watch (ADR 0122)", () => {
+describe("ProjectsService + Advisor + Project Reminders (ADR 0122)", () => {
+  it("reindexes all project overviews after an upgrade, including tied rows past 500", async () => {
+    const h = buildHarness(new Set(["ada"]));
+    const actor = ctx("ada");
+    const ids = new Set<string>();
+    for (let i = 0; i < 503; i++) ids.add((await h.goalsService.createGoal(actor, { title: "Release " + i })).id);
+    const source = createGoalPassageSource(h);
+    assert.ok(source.projectionVersion);
+    let cursor: string | undefined;
+    do {
+      const page = await source.existing(actor.workspace, cursor, 100);
+      assert.ok(page.resources.length <= 100);
+      for (const ref of page.resources) assert.ok(ids.delete(ref.id));
+      cursor = page.nextCursor;
+    } while (cursor);
+    assert.equal(ids.size, 0);
+  });
+
   it("continues tied project suggestions without rereading earlier pages or trusting recent ids", async () => {
     const h = buildHarness(new Set(["ada", "bob"]));
     const actor = ctx("ada");
@@ -308,6 +246,7 @@ describe("ProjectsService + Advisor + Post-Decision Watch (ADR 0122)", () => {
     const first = await page();
     assert.deepEqual(batches, [21]);
     assert.deepEqual(first.suggestions!.slice(0, 2).map(row => row.id), [ids[9], ids[3]]);
+    assert.ok(first.suggestions!.every(row => row.ownerId === actor.actor.id));
     const second = await page(first.nextCursor);
     const last = await page(second.nextCursor);
     assert.deepEqual(batches, [21, 21, 3]);
@@ -319,16 +258,15 @@ describe("ProjectsService + Advisor + Post-Decision Watch (ADR 0122)", () => {
     const h = buildHarness(new Set(["ada"]));
     const actor = ctx("ada");
     const resource = { workspace: actor.workspace, type: "drive.file", id: "terms" };
-    const one = await h.goalsService.createGoal(actor, { title: "Release", createPrimaryDecision: true,
+    const one = await h.goalsService.createGoal(actor, { title: "Release",
       bindings: [{ resource, bindingRole: "supporting" }] });
     const two = await h.goalsService.createGoal(actor, { title: "Partner", summary: "Private details",
       bindings: [{ resource, bindingRole: "supporting" }] });
     await h.goalsService.setParticipants(actor, one.id, [{ userId: "bob", role: "contributor" }]);
-    const decision = await h.decisionsService.getDecision(actor, one.primaryDecisionId!);
-    assert.deepEqual(decision.consultedIds, []);
     const found = await h.goalsService.listGoalsWithMeta(actor, { relatedTo: one.id, query: "PART" });
     assert.deepEqual(found.goals, []);
     assert.deepEqual(found.suggestions?.map(row => [row.id, row.reasons]), [[two.id, ["resource"]]]);
+    assert.equal(found.suggestions?.[0].ownerId, two.ownerId);
     assert.ok(!JSON.stringify(found).includes("Private details"));
     const page = (suggestionOffset: number) => h.goalsService.listGoalsWithMeta(actor, { suggest: true, suggestionOffset, limit: 1 });
     const first = await page(0);
@@ -336,6 +274,51 @@ describe("ProjectsService + Advisor + Post-Decision Watch (ADR 0122)", () => {
     assert.deepEqual([first, second].flatMap(p => p.suggestions!.map(s => s.id)).sort(), [one.id, two.id].sort());
     assert.deepEqual((await page(2)).suggestions, []);
     await assert.rejects(h.goalsService.listGoalsWithMeta(ctx("eve"), { relatedTo: one.id }));
+  });
+
+  it("localizes rule findings per reader without changing the stored rule or duplicating it", async () => {
+    const h = buildHarness(new Set(["ada"]));
+    const ada = ctx("ada");
+    const zh = { ...ada, localization: { ...productLocalization, uiLocale: "zh-CN" } };
+    const project = await h.goalsService.createGoal(ada, {
+      title: "Launch",
+      bindings: [{ resource: { workspace: ada.workspace, type: "drive.file", id: "quote-1" }, bindingRole: "primary_artifact" }],
+    });
+    const [current] = await h.goalsRepository.listBindings(ada.workspace, project.id);
+    await h.goalsRepository.deleteBinding(ada.workspace, project.id, current.resourceType, current.resourceId, current.id);
+    await h.goalsRepository.upsertBinding({ ...current, pinnedRevision: null, pinnedNativeRevision: null });
+    const run = await h.advisorService.runAdvisor(zh, project.id);
+    const missing = run.created.find(row => row.title === "主要文件尚未固定版本");
+    assert.ok(missing);
+    assert.equal(run.usedModel, false);
+    const next = await h.advisorService.runAdvisor(ada, project.id);
+    assert.deepEqual(next.created, []);
+    assert.equal(next.findings.find(row => row.id === missing.id)?.title, "Primary artifact has no pinned version");
+    const updated = await h.advisorService.updateFindingStatus(zh, project.id, missing.id, "acknowledged");
+    assert.equal(updated.title, missing.title);
+  });
+
+  it("keeps prior records in storage without reviving retired reminders or findings", async () => {
+    const h = buildHarness(new Set(["ada"]));
+    const ada = ctx("ada");
+    const { id: projectId } = await h.goalsService.createGoal(ada, { title: "Existing project" });
+    const base = { workspaceId: ada.workspace, projectId, createdAt: 1, updatedAt: 1 };
+    await h.goalsRepository.insertFinding({
+      ...base, id: "old-rule", kind: "missing_input", severity: "info", status: "open", sourcePath: "rule",
+      title: "No separate decider assigned", summary: "Old prompt", anchorsJson: "[]", resolvedBy: null, resolvedAt: null,
+    });
+    await h.goalsRepository.insertWatch({
+      ...base, id: "old-reminder", decisionId: "old-record", linkedReviewId: "old-review", kind: "date",
+      targetJson: JSON.stringify({ triggerAtMs: 1 }), conditionSummary: "Old reminder", status: "watching",
+      createdBy: ada.actor.id, triggeredAt: null, triggerDetailJson: null,
+    });
+    const project = await h.goalsService.getGoal(ada, projectId);
+    assert.equal(project.activeWatchesCount, 0);
+    assert.equal(project.openFindingsCount, 0);
+    assert.deepEqual(await h.watchService.listWatches(ada, projectId), []);
+    assert.deepEqual(await h.watchService.evaluateWatches(ada, projectId), { evaluated: 0, triggered: [] });
+    assert.equal((await h.goalsRepository.getWatch(ada.workspace, "old-reminder"))?.status, "watching");
+    assert.equal((await h.goalsRepository.listFindings(ada.workspace, projectId)).length, 1);
   });
 
   it("keeps approval findings private and stops advisor writes after archiving", async () => {
@@ -382,7 +365,6 @@ describe("ProjectsService + Advisor + Post-Decision Watch (ADR 0122)", () => {
     const file = { ...base, kind: "file_change" as const, target: { fileId: "terms" } };
     const watches = h.watchService;
     await assert.rejects(watches.createWatch(context, { ...file, target: { fileId: "private" } }));
-    await assert.rejects(watches.createWatch(context, { ...file, decisionId: "unrelated" }));
     await assert.rejects(watches.evaluateWatches(context, ""));
     await assert.rejects(watches.evaluateWatches(ctx("eve"), projectId));
     const linked = await watches.createWatch(context, file);
@@ -410,8 +392,6 @@ describe("ProjectsService + Advisor + Post-Decision Watch (ADR 0122)", () => {
       title: "Renewal",
       participants: [{ userId: "bob", role: "contributor", responsibility: "Pricing" }],
     });
-    assert.equal(goal.primaryDecisionId, undefined);
-    assert.deepEqual(goal.decisionIds, []);
     assert.equal(goal.canManage, true);
     await assert.rejects(h.goalsService.transferGoal(ctx("ada"), goal.id, "eve"), { code: "invalid_input" });
     await assert.rejects(h.goalsService.transferGoal(ctx("bob"), goal.id, "bob"), { code: "forbidden" });
@@ -510,7 +490,10 @@ describe("ProjectsService + Advisor + Post-Decision Watch (ADR 0122)", () => {
           generatedByKind: "template", href: "#/file/recap", createdBy: "ada", createdAt: 1,
         });
       } else if (protection === "project hold") {
-        await h.reviewService.placeHold({ ...ctx("admin", "owner"), scopes: ["admin", "read", "write"] }, { projectId, reason: "Audit" });
+        await h.governanceRepository.putRetentionHold({
+          id: "prior-hold", workspaceId: ada.workspace, projectId, decisionId: null, holdId: null, retentionRuleId: null,
+          reason: "Audit", placedBy: "admin", placedAt: 1, pinnedMaterialVersions: [], releasedAt: null, releasedBy: null,
+        });
       }
       await assert.rejects(h.goalsService.unbindResource(ada, projectId, resource), { code: "conflict" });
       const archived = await h.goalsService.archiveGoal(ada, projectId);
@@ -572,20 +555,6 @@ describe("ProjectsService + Advisor + Post-Decision Watch (ADR 0122)", () => {
     assert.deepEqual(hidden.archiveSnapshot?.bindings, []);
   });
 
-  it("lists the caller's own decisions without enumerating reports and still resolves indirect visibility", async () => {
-    let reads = 0;
-    const h = buildHarness(new Set(["ada"]), new Map([["ada", { userId: "ada", name: "Ada", managerId: "bob" }]]),
-      { onProfiles: () => { reads++; } });
-    const goal = await h.goalsService.createGoal(ctx("ada"), { createPrimaryDecision: true, title: "Review the operating plan" });
-    reads = 0;
-    const own = await h.decisionsService.listDecisions(ctx("ada"), { role: "owner" });
-    assert.ok(own.decisions.some(row => row.id === goal.primaryDecisionId));
-    assert.equal(reads, 0);
-    const reports = await h.decisionsService.listDecisions(ctx("bob"), { role: "all" });
-    assert.ok(reports.decisions.some(row => row.id === goal.primaryDecisionId));
-    assert.equal(reads, 1);
-  });
-
   it("enforces initiation policy, computes shared ProjectIdentity, detects consistency mismatches, triggers watches, and archives", async () => {
     const h = buildHarness(new Set(["ada"]));
 
@@ -602,8 +571,8 @@ describe("ProjectsService + Advisor + Post-Decision Watch (ADR 0122)", () => {
 
     // Initiator ada creates a Project with bob as decider and carol as contributor.
     const goal = await h.goalsService.createGoal(ctx("ada"), {
-      createPrimaryDecision: true, title: "Approve Q4 Acme Enterprise Quote",
-      summary: "Finalize pricing and payment terms for Acme.",
+      title: "Approve Q4 Acme Enterprise Quote",
+      summary: "Finalize pricing for Acme with a 10% discount and Net 30 terms.",
       participants: [
         { userId: "bob", role: "decider" },
         { userId: "carol", role: "contributor" },
@@ -619,7 +588,6 @@ describe("ProjectsService + Advisor + Post-Decision Watch (ADR 0122)", () => {
         },
       ],
     });
-    assert.ok(goal.primaryDecisionId);
     assert.equal(goal.participants.length, 4);
 
     // Check live ProjectIdentity for each role + outsider eve.
@@ -637,13 +605,6 @@ describe("ProjectsService + Advisor + Post-Decision Watch (ADR 0122)", () => {
     assert.equal(eveId.activeGoals.length, 0);
     assert.equal(eveId.hasActiveCollectorIdentity, false);
 
-    // Add option (10% discount) to primary decision, while attending-agent recap records a 15% discount & Net 60 condition from the meeting.
-    const { option: opt } = await h.decisionsService.addOption(ctx("ada"), {
-      decisionId: goal.primaryDecisionId!,
-      title: "Standard Enterprise Option",
-      summary: "Annual quote with 10% volume discount and standard Net 30 billing.",
-    });
-
     await h.advisorService.recordAdvisorFinding(ctx("ada"), {
       projectId: goal.id,
       kind: "attending_agent_recap",
@@ -659,14 +620,10 @@ describe("ProjectsService + Advisor + Post-Decision Watch (ADR 0122)", () => {
     assert.ok(mismatch, "expected consistency_mismatch finding");
     assert.equal(mismatch.severity, "high");
 
-    // Decider bob finalizes the decision.
-    await h.decisionsService.decide(ctx("bob"), {
-      decisionId: goal.primaryDecisionId!,
-      optionId: opt.id,
-      rationale: "Approved v2 after aligning quote.",
+    await h.watchService.createWatch(ctx("ada"), {
+      projectId: goal.id, kind: "file_change", target: { resourceType: "drive.file", resourceId: "quote-sheet-1" },
+      conditionSummary: "Monitor quote changes",
     });
-
-    // Later, the approved quote sheet is unlocked and modified to v3 -> triggers post-decision watch & brings forward BP76 review!
     h.advanceClock(60_000);
     await h.goalsService.identityPort.onResourceChanged(
       "ws-1",
@@ -682,7 +639,7 @@ describe("ProjectsService + Advisor + Post-Decision Watch (ADR 0122)", () => {
 
     const watches = await h.watchService.listWatches(ctx("ada"), goal.id, "triggered");
     assert.equal(watches.length, 1);
-    assert.ok(watches[0]?.linkedReviewId, "expected watch trigger to schedule/bring forward a BP76 review");
+    assert.equal(watches[0]?.status, "triggered");
 
     const findingsAfterWatch = await h.advisorService.listFindings(ctx("ada"), goal.id);
     assert.ok(findingsAfterWatch.some((f) => f.kind === "watch_triggered"));
@@ -707,7 +664,7 @@ describe("ProjectsService + Advisor + Post-Decision Watch (ADR 0122)", () => {
     ]);
     const h = buildHarness(new Set(["ada", "junior"]), orgProfiles);
 
-    const adaGoal = await h.goalsService.createGoal(ctx("ada"), { createPrimaryDecision: true, title: "Ada Q4 Enterprise Pricing" });
+    const adaGoal = await h.goalsService.createGoal(ctx("ada"), { title: "Ada Q4 Enterprise Pricing" });
     const juniorGoal = await h.goalsService.createGoal(ctx("junior"), { title: "Junior Vendor Renewal" });
 
     // VP sees both direct report (ada) and skip-level report (junior) under scope="team" & can filter by memberId.
@@ -736,7 +693,7 @@ describe("ProjectsService + Advisor + Post-Decision Watch (ADR 0122)", () => {
       (err: unknown) => err instanceof WorkspaceError && err.code === "forbidden",
     );
 
-    // Sharing adaGoal with Katherine as observer makes it appear in Katherine's "shared" scope & lets her read the linked decision.
+    // Sharing adaGoal with Katherine as observer makes it appear in Katherine's "shared" scope.
     await h.goalsService.setParticipants(ctx("ada"), adaGoal.id, [
       { userId: "katherine", role: "observer" },
     ]);
@@ -745,8 +702,6 @@ describe("ProjectsService + Advisor + Post-Decision Watch (ADR 0122)", () => {
     assert.equal(kathShared.goals[0]?.id, adaGoal.id);
     const kathMine = await h.goalsService.listGoalsWithMeta(ctx("katherine"), { scope: "mine" });
     assert.equal(kathMine.goals.length, 0);
-    const linkedDec = await h.decisionsService.getDecision(ctx("katherine"), adaGoal.primaryDecisionId!);
-    assert.equal(linkedDec.id, adaGoal.primaryDecisionId);
 
     // Knowledge / Ontology PassageSource enforces live read permissions fail-closed.
     const passageSource = createGoalPassageSource({
@@ -764,9 +719,15 @@ describe("ProjectsService + Advisor + Post-Decision Watch (ADR 0122)", () => {
     assert.ok(kathRev[0], "shared observer should read goal in Knowledge/Ontology");
     const snapshot = await passageSource.read(goalRef);
     assert.ok(snapshot && snapshot.passages[0]?.text.includes("Ada Q4 Enterprise Pricing"));
+    assert.equal(snapshot.revision, vpRev[0]);
+    const history = (await passageSource.retainedVersions!(ctx("vp"), [goalRef])).get(goalRef.id);
+    assert.ok(history && history !== "all");
+    assert.equal(history.has(String(adaGoal.version)), false, "the archived overview still included a decision count");
+    assert.equal(history.has(snapshot.revision), true);
+    assert.doesNotMatch(snapshot.passages[0].text, /Linked decisions/i);
   });
 
-  it("respects managerVisibility toggle, supports OA approval initiation + ontology events, and syncs manager access on linked Decisions", async () => {
+  it("respects managerVisibility toggle, supports OA approval initiation + ontology events", async () => {
     const orgProfiles = new Map([
       ["vp", { userId: "vp", name: "VP Ops", managerId: null }],
       ["ada", { userId: "ada", name: "Ada Lovelace", managerId: "vp" }],
@@ -788,13 +749,10 @@ describe("ProjectsService + Advisor + Post-Decision Watch (ADR 0122)", () => {
     });
 
     const goal = await h.goalsService.createGoal(ctx("ada"), {
-      createPrimaryDecision: true, title: "Q4 Deal Desk",
+      title: "Q4 Deal Desk",
       bindings: [{ resource: { workspace: "ws-1", type: "drive.file", id: "quote-1" }, bindingRole: "primary_artifact", title: "Quote.xlsx" }],
     });
 
-    // When managerVisibility=true, VP can read BOTH Ada's Goal AND its linked Decision!
-    const vpDecision = await h.decisionsService.getDecision(ctx("vp"), goal.primaryDecisionId!);
-    assert.equal(vpDecision.id, goal.primaryDecisionId);
 
     // Start OA approval directly from the Project -> binds approvals.request & emits ontology resource.bound event!
     const started = await h.goalsService.startGoalApproval(ctx("ada"), {
@@ -809,15 +767,11 @@ describe("ProjectsService + Advisor + Post-Decision Watch (ADR 0122)", () => {
     assert.ok(h.published.some((e) => e.type === "projects.project.resource.bound" && (e.data as Record<string, unknown>).resourceType === "approvals.request"));
     assert.ok(h.published.some((e) => e.type === "projects.project.approval.linked" && (e.data as Record<string, unknown>).approvalRequestId === "apr-100"));
 
-    // Turning OFF managerVisibility immediately blocks VP from both Goal & linked Decision!
+    // Turning OFF managerVisibility immediately blocks VP from the project!
     managerVisibility = false;
     await assert.rejects(
       () => h.goalsService.getGoal(ctx("vp"), goal.id),
       (err: unknown) => err instanceof WorkspaceError && err.code === "forbidden",
-    );
-    await assert.rejects(
-      () => h.decisionsService.getDecision(ctx("vp"), goal.primaryDecisionId!),
-      (err: unknown) => err instanceof WorkspaceError && err.code === "not_found",
     );
   });
 
@@ -844,7 +798,7 @@ describe("ProjectsService + Advisor + Post-Decision Watch (ADR 0122)", () => {
     });
 
     const goal = await h.goalsService.createGoal(ctx("ada"), {
-      createPrimaryDecision: true, title: "Approve Acme Q4 Pricing",
+      title: "Approve Acme Q4 Pricing",
       participants: [{ userId: "grace", role: "decider" }],
       bindings: [{ resource: { workspace: "ws-1", type: "drive.file", id: "quote-1" }, bindingRole: "primary_artifact", title: "Quote.xlsx" }],
     });

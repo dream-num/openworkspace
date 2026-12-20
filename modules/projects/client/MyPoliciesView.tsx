@@ -97,7 +97,7 @@ export function MyPoliciesView({ locale, initialPolicyId }: MyPoliciesViewProps)
   const selected = policies.find((p) => p.id === selectedId) ?? policies[0] ?? null;
 
   return (
-    <section aria-labelledby="dc-policies-heading" data-testid="decisions-my-policies-section">
+    <section aria-labelledby="dc-policies-heading" data-testid="projects-my-policies-section">
       <div className="dc-panel-head">
         <h1 id="dc-policies-heading">{t("projects.policies.heading")}</h1>
       </div>

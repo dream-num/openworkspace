@@ -80,6 +80,9 @@ export interface EditorSession {
   /** Selects all content in the active editor surface when Mod+A reaches the shell outside text inputs. */
   selectAll?: () => unknown;
   zoom: (ratio: number) => unknown;
+  /** Fit an approval viewer locally. False means its inner canvas has not been laid out yet. */
+  fitPreview?: () => boolean | Promise<boolean>;
+  previewPages?: { count: number; show: (index: number) => void };
   /** Absent when the product cannot report the selection's format yet. */
   selectionFormat?: () => SelectionFormat;
   /**
@@ -242,6 +245,8 @@ export interface MountOptions {
    * uploaded Office file): locks content edits while keeping inspection tools such as the formula bar.
    */
   readOnly?: boolean;
+  /** A compact review pane supplies its own page controls. */
+  review?: boolean;
 }
 
 export type MountEditor<S = EditorSession> =

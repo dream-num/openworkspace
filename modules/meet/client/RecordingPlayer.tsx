@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type SyntheticEvent } from "r
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import type { RecordingView } from "@open-workspace/core/call-artifacts";
+import { meetingMixes } from "@open-workspace/core/recorder-service";
 import { meetingTime, recordingTimeLabel, type ReplayClocks } from "./recording-timeline";
 
 const playback = (id: string, name: string, download = false) =>
@@ -42,6 +43,12 @@ export function RecordingPlayer({ recording, clocks, position, onSelect, onMedia
   const labels = { microphone: "meet.devices.microphone", camera: "meet.devices.camera", screen: "meet.recording.screen", "screen-audio": "meet.recording.screenAudio" } as const;
   function label(name: string) {
     const track = recording.tracks.find(item => item.object === name || item.segments.some(part => part.object === name));
+    if (!track && (name === meetingMixes.mp4.name || name === meetingMixes.webm.name)) {
+      const format = name === meetingMixes.mp4.name ? "MP4" : "WebM";
+      return recording.tracks.some(item => item.kind === "audio" && item.object)
+        ? t("meet.recording.combinedVideo", { format }) : t("meet.recording.videoOnly", { format });
+    }
+    if (!track && name === meetingMixes.ogg.name) return t("meet.recording.combinedAudio");
     if (!track) return name;
     const source = t(labels[track.source]);
     const caption = t("meet.recording.source", { name: track.user.name, source });

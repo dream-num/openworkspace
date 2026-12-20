@@ -1,4 +1,5 @@
 import type {
+  ApprovalSettings,
   ApprovalRequestFilter,
   ApprovalsRepository,
   ApprovalTemplateFilter,
@@ -17,6 +18,7 @@ import type {
 const clone = <T,>(value: T): T => structuredClone(value);
 
 export function memoryApprovals(): ApprovalsRepository {
+  const settings = new Map<string, ApprovalSettings>();
   const templates = new Map<string, StoredApprovalTemplate>();
   const versions = new Map<string, StoredApprovalTemplateVersion>();
   const requests = new Map<string, StoredApprovalRequest>();
@@ -32,6 +34,20 @@ export function memoryApprovals(): ApprovalsRepository {
     async atomically(work) {
       return work(repo);
     },
+
+    async categoryUsage(workspace) {
+      return [...templates.values()].filter(t => t.workspaceId === workspace).map(t => ({
+        id: t.id, category: t.category, published: versions.get(k(workspace, t.id, t.activeVersion))?.category ?? null,
+      }));
+    },
+    async settings(workspace, owner) { return clone(settings.get(k(workspace, owner))); },
+    async saveSettings(row) {
+      const key = k(row.workspaceId, row.ownerId);
+      if ((settings.get(key)?.revision ?? 0) + 1 !== row.revision) return false;
+      settings.set(key, clone(row));
+      return true;
+    },
+    async dueReports(at) { return [...settings.values()].filter(r => r.dueAt !== undefined && r.dueAt <= at).map(clone); },
 
     async listTemplates(workspaceId, filter: ApprovalTemplateFilter = {}) {
       return [...templates.values()]
@@ -87,13 +103,15 @@ export function memoryApprovals(): ApprovalsRepository {
         .filter((r) => !filter.requesterId || r.requesterId === filter.requesterId)
         .filter((r) => filter.dateFrom === undefined || r.createdAt >= filter.dateFrom)
         .filter((r) => filter.dateTo === undefined || r.createdAt <= filter.dateTo)
+        .filter((r) => !filter.after || r.createdAt < filter.after.createdAt ||
+          (r.createdAt === filter.after.createdAt && r.id > filter.after.id))
         .filter((r) => filter.completedFrom === undefined || (r.completedAt !== null && r.completedAt >= filter.completedFrom))
         .filter((r) => filter.completedBefore === undefined || (r.completedAt !== null && r.completedAt < filter.completedBefore))
         .sort((a, b) => {
           if (filter.completedFrom !== undefined || filter.completedBefore !== undefined) {
             return b.completedAt! - a.completedAt! || a.id.localeCompare(b.id);
           }
-          return b.createdAt - a.createdAt || a.id.localeCompare(b.id);
+          return b.createdAt - a.createdAt || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
         });
       return list.slice(0, filter.limit ?? 200).map(clone);
     },
@@ -159,11 +177,12 @@ export function memoryApprovals(): ApprovalsRepository {
         .slice(0, limit)
         .map(clone);
     },
-    async listWorkspacesWithActiveSteps() {
+    async listSweepWorkspaces() {
       const set = new Set<string>();
       for (const step of steps.values()) {
         if (step.status === "active") set.add(step.workspaceId);
       }
+      for (const rule of delegates.values()) if (rule.active) set.add(rule.workspaceId);
       return [...set].sort((a, b) => a.localeCompare(b));
     },
     async putStep(step) {

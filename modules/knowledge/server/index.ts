@@ -5,10 +5,7 @@ import { redactSearchQuery } from "@open-workspace/core/audit-families";
 import { translateSettings } from "@open-workspace/core/configuration";
 import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
-import {
-  indexingTargetProperties, knowledgeAnswerUse, knowledgeBackendCapabilities, knowledgeCapabilities, knowledgeEvidenceExtractionFeature, knowledgeEvidenceExtractUse, knowledgeOcrSettings as ocrKeys, knowledgeOcrTest, knowledgeEmbeddingUse, knowledgeExtractionUse, knowledgeGraphCapabilities, ontologySuggestionSetting, searchBackendSettings as backendKeys,
-  type EntityReference, type EntityRelatedInput, type EntitySearchInput, type GraphContextInput, type KnowledgeAnswerInput, type KnowledgeSearchInput,
-} from "@open-workspace/core/knowledge";
+import { indexingTargetProperties, knowledgeAnswerUse, knowledgeBackendCapabilities, knowledgeCapabilities, knowledgeOcrSettings as ocrKeys, knowledgeOcrTest, knowledgeEmbeddingUse, knowledgeExtractionUse, knowledgeGraphCapabilities, ontologySuggestionSetting, searchBackendSettings as backendKeys, type EntityReference, type EntityRelatedInput, type EntitySearchInput, type GraphContextInput, type KnowledgeAnswerInput, type KnowledgeSearchInput } from "@open-workspace/core/knowledge";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import { administers } from "@open-workspace/core/organization";
 import { PRIVATE_DATA_SETTING } from "@open-workspace/server-core/data-policy";
@@ -23,9 +20,7 @@ import { secretKey } from "@open-workspace/server-core/config/secrets";
 import { EVENTS } from "@open-workspace/server-core/events";
 import { FEATURE_SUITES } from "@open-workspace/server-core/feature-suites";
 import { MODELS, MODEL_ROLES_PORT, translateFeatures } from "@open-workspace/server-core/models";
-import { PROJECT_RECORDS_PORT, DECISION_EVIDENCE_PORT, DECISION_SOURCE_PORT } from "@open-workspace/server-core/projects";
 import { DOCUMENTS, EDITOR_SNAPSHOTS } from "@open-workspace/server-core/documents";
-import { DECISION_EXTRACTION_INTAKE_PORT, EVIDENCE_EXTRACTION_REPOSITORY } from "@open-workspace/server-core/evidence-extraction";
 import { MEMBERSHIPS } from "@open-workspace/server-core/memberships";
 import { NOTIFICATIONS } from "@open-workspace/server-core/notifications";
 import { AUDIENCES } from "@open-workspace/server-core/audiences";
@@ -55,8 +50,6 @@ import { knowledgeService } from "./service.ts";
 import { workspaceSearch } from "./workspace-search.ts";
 import { passageSources } from "./sources.ts";
 import { knowledgeNotebooks } from "./notebooks.ts";
-import { memoryEvidenceExtractionRepository } from "./evidence-extraction-repository.ts";
-import { createEvidenceExtractionService, evidenceExtractionEvents, registerKnowledgeEvidenceExtractionRoutes } from "./evidence-extraction.ts";
 import settingsZhCN from "./settings.zh-CN.ts";
 import featuresZhCN from "./features.zh-CN.ts";
 
@@ -68,7 +61,7 @@ const extractionSources = [
 export const knowledge: ServerModule = {
   manifest: {
     id: "knowledge", version: "0.1.0", platform: PLATFORM_API,
-    requires: [KNOWLEDGE_REPOSITORY, TASKS, EVENTS, CONFIGURATION], optional: [SEARCH_REPLICAS, MODELS, { ...MODEL_ROLES_PORT, lookup: "on-use" }, EVIDENCE_EXTRACTION_REPOSITORY, { ...PROJECT_RECORDS_PORT, lookup: "on-use" }, { ...DECISION_SOURCE_PORT, lookup: "on-use" }, { ...DECISION_EVIDENCE_PORT, lookup: "on-use" }, { ...DECISION_EXTRACTION_INTAKE_PORT, lookup: "on-use" }, { ...DOCUMENTS, lookup: "on-use" }, { ...EDITOR_SNAPSHOTS, lookup: "on-use" }, MEMBERSHIPS, ADMIN_PRIVILEGES, SERVER_SKILLS, CAPABILITIES, FEATURE_SUITES, AUTHORIZATION, AUDIENCES, IDENTITY, REGION_POLICY, OFFICE_UPLOAD_PASSAGES, PDF_PASSAGES, SERVICE_LABELS, LEARNING_GOVERNANCE, AUDIT_LOG, NOTIFICATIONS], provides: [UPLOAD_PASSAGES, PASSAGE_SOURCES, INDEXING_CONTROLS, SHARED_FILE_ANSWERS, AUDIENCE_ANSWERS, ONTOLOGY_INFO, BITEMPORAL_KNOWLEDGE_PORT, KNOWLEDGE_ERASURE_PORT],
+    requires: [KNOWLEDGE_REPOSITORY, TASKS, EVENTS, CONFIGURATION], optional: [SEARCH_REPLICAS, MODELS, { ...MODEL_ROLES_PORT, lookup: "on-use" }, { ...DOCUMENTS, lookup: "on-use" }, { ...EDITOR_SNAPSHOTS, lookup: "on-use" }, MEMBERSHIPS, ADMIN_PRIVILEGES, SERVER_SKILLS, CAPABILITIES, FEATURE_SUITES, AUTHORIZATION, AUDIENCES, IDENTITY, REGION_POLICY, OFFICE_UPLOAD_PASSAGES, PDF_PASSAGES, SERVICE_LABELS, LEARNING_GOVERNANCE, AUDIT_LOG, NOTIFICATIONS], provides: [UPLOAD_PASSAGES, PASSAGE_SOURCES, INDEXING_CONTROLS, SHARED_FILE_ANSWERS, AUDIENCE_ANSWERS, ONTOLOGY_INFO, BITEMPORAL_KNOWLEDGE_PORT, KNOWLEDGE_ERASURE_PORT],
     privileges: [
       {
         id: "knowledge.ontology.manage",
@@ -156,7 +149,7 @@ export const knowledge: ServerModule = {
         userId: { type: "string" }, factsDeleted: { type: "integer" }, relationsDeleted: { type: "integer" },
         conflictsCleaned: { type: "integer" }, exclusionsDeleted: { type: "integer" },
       } } },
-    ...evidenceExtractionEvents],
+    ],
     configuration: translateSettings([...ocrSettings, { key: "knowledge.privateEmbeddings", version: 1, type: "boolean", default: true, scopes: ["organization"], effect: "live",
       label: "Keep knowledge embeddings private", description: "Send index text and semantic search queries only to connections marked private." },
       { key: "knowledge.extractMeetings", version: 1, type: "boolean", default: false, scopes: ["organization"], effect: "live",
@@ -183,8 +176,6 @@ export const knowledge: ServerModule = {
       { privateConnectionSetting: "knowledge.privateEmbeddings", id: knowledgeEmbeddingUse, kind: "embedding", label: "Knowledge embeddings", description: "Represents indexed passages for search by meaning.", priority: "batch", sends: ["files"] },
       { privateConnectionSetting: "knowledge.privateExtraction", id: knowledgeExtractionUse, kind: "chat", needs: ["structured-output"], priority: "batch",
         label: "Knowledge extraction", description: "Identifies cited decisions and actions in meeting minutes and named subjects in authorized Chat messages.", sends: ["recordings", "documents", "messages"] },
-      { privateConnectionSetting: "knowledge.privateExtraction", id: knowledgeEvidenceExtractUse, kind: "chat", needs: ["structured-output"], priority: "batch",
-        label: "Decision evidence extraction", description: "Extracts forward-only inferred decision evidence proposals from Office comments, Chat, Mail, meeting transcripts, and minutes created or changed after activation.", sends: ["recordings", "documents", "messages", "files"] },
       { id: knowledgeAnswerUse, kind: "chat", needs: ["structured-output"], label: "Knowledge answers", description: "Answers a person's question from the passages they may read, and names the passages the answer rests on.", sends: ["typed", "documents", "messages", "recordings"] },
     ],
     // Decision 0054. Indexing runs by itself on every change, so the quick set-up never proposes it ticked; the
@@ -194,8 +185,6 @@ export const knowledge: ServerModule = {
         description: "Indexes the passages of files and messages with an embedding model as they change, so that search finds them by meaning." },
       { id: "knowledge.meetingFacts", name: "Cited facts from meetings and shared Chat", uses: [knowledgeExtractionUse], runs: "itself",
         description: "Extracts cited observations from sources the organization separately enables in Knowledge settings." },
-      { id: knowledgeEvidenceExtractionFeature, name: "Forward-only decision evidence extraction", uses: [knowledgeEvidenceExtractUse], runs: "itself",
-        description: "Extracts inferred decision evidence proposals strictly from content created or changed after activation (zero retroactive mining)." },
       { id: "knowledge.answers", name: "Answers from your workspace", uses: [knowledgeAnswerUse], runs: "asked", proposed: true,
         description: "Answers a person's question from the passages they may read, sending the question and those passages." },
     ], { "zh-CN": featuresZhCN }),
@@ -917,39 +906,10 @@ export const knowledge: ServerModule = {
       store, types, queries, index, searchSources, off, models,
       events: services.get(EVENTS), capabilities: services.find(CAPABILITIES), authorization: services.find(AUTHORIZATION),
     });
-    const evidenceExtraction = createEvidenceExtractionService({
-      extractionStore: services.find(EVIDENCE_EXTRACTION_REPOSITORY) ?? memoryEvidenceExtractionRepository(),
-      knowledgeStore: store,
-      types,
-      queries,
-      off,
-      models,
-      modelRoles: () => services.find(MODEL_ROLES_PORT),
-      events: services.get(EVENTS),
-      decisions: () => services.find(PROJECT_RECORDS_PORT),
-      decisionSources: () => services.find(DECISION_SOURCE_PORT),
-      decisionEvidence: () => services.find(DECISION_EVIDENCE_PORT),
-      extractionIntake: () => services.find(DECISION_EXTRACTION_INTAKE_PORT),
-      documents: () => services.find(DOCUMENTS),
-      editorSnapshots: () => services.find(EDITOR_SNAPSHOTS),
-      authorization: services.find(AUTHORIZATION),
-      adminPrivileges,
-      capabilities: () => services.find(CAPABILITIES),
-      featureSuites: () => services.find(FEATURE_SUITES),
-      isOn: workspace => host.isOn(workspace, { fresh: true }),
-      now,
-    });
-    if (host.app) {
-      registerKnowledgeEvidenceExtractionRoutes({
-        app: host.app,
-        allow: host.allow,
-        capabilities: () => services.find(CAPABILITIES),
-      });
-    }
     return { close: local.close, measures() {
       const { state, docs, lag, diskBytes } = local.summary();
       return { ...timings, ...index.measures(), search_active: Number(state === "active"), search_catching_up: Number(state === "catching_up"),
         search_fallback_database: Number(state === "fallback_database"), search_documents: docs, search_lag: lag, search_disk_bytes: diskBytes };
-    }, capabilities: [sourceList, search, get, ...searchAdministration, explore, describe, entity, entities, related, answer, ...expertise, ...organization.capabilities, ...notebooks, ...bitemporal.capabilities, ...evidenceExtraction.capabilities] as Capability[] };
+    }, capabilities: [sourceList, search, get, ...searchAdministration, explore, describe, entity, entities, related, answer, ...expertise, ...organization.capabilities, ...notebooks, ...bitemporal.capabilities] as Capability[] };
   },
 };

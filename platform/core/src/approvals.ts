@@ -146,6 +146,7 @@ export interface ApprovalFormField {
 
 export interface ApprovalFormSchema {
   fields: ApprovalFormField[];
+  leaveDates?: { start: string; end: string };
   /** Optional multi-page sections with conditional branching (shared BP56 form engine, Part C.3). */
   sections?: FormSection[];
   /** Optional canonical BP56 questions list (accepted interchangeably with `fields`). */
@@ -189,6 +190,7 @@ export type ApprovalTargetSpec =
   | { kind: "manager"; level?: number }
   | { kind: "manager_chain"; stopRule: ApprovalChainStopRule }
   | { kind: "organization_head" }
+  | { kind: "department_heads"; departmentIds: string[] }
   | { kind: "department_head"; departmentId?: string; walkToDepth?: number }
   | { kind: "role"; roleId: string; roleName?: string; walkUntilLimit?: boolean; stopRule?: ApprovalChainStopRule }
   | { kind: "template_admins" };
@@ -228,6 +230,8 @@ export interface ApprovalBranchSpec {
 export type ApprovalChainNode = ApprovalStepSpec | ApprovalBranchSpec;
 
 export interface ApprovalChainSpec {
+  /** Only anonymous stage counts are shared before a step becomes active. */
+  showUpcomingProgress?: boolean;
   nodes: ApprovalChainNode[];
   copyToUserIds?: string[];
   copyToRoleIds?: string[];
@@ -307,6 +311,42 @@ export interface ApprovalResolvedStepPreview {
   notes?: string[];
 }
 
+/** Editable content only. Authority, publication and template administrators never come from a model. */
+export interface ApprovalDesign {
+  name: string;
+  formSchema: ApprovalFormSchema;
+  chainSpec: ApprovalChainSpec;
+  specialCases?: Partial<ApprovalSpecialCasesConfig>;
+  departmentOverrides?: DepartmentRouteOverride[];
+  submitterAudience?: ApprovalSubmitterAudience;
+}
+
+export interface ApprovalDesignInput {
+  id?: string;
+  expectedRevision?: number;
+  scopeDepartmentId?: string | null;
+  design?: ApprovalDesign;
+}
+
+export interface ApprovalDesignIssue {
+  code: string;
+  nodeId?: string;
+  severity: "error" | "warning";
+  message: string;
+}
+
+export interface ApprovalDesignReview {
+  design: ApprovalDesign;
+  revision?: number;
+  activeVersion: number;
+  issues: ApprovalDesignIssue[];
+  samples: Record<string, unknown>[];
+  changes: string[];
+  previews?: ApprovalRoutePreview[];
+  questions?: string[];
+  reviewKey?: string;
+}
+
 export interface ApprovalRoutePreview {
   templateId: string;
   templateVersion: number;
@@ -324,6 +364,7 @@ export interface ApprovalRoutePreview {
 }
 
 export interface ApprovalTemplateView {
+  publishedCategory?: string;
   /** Only present on list results for a caller allowed to change this template. */
   canEdit?: true;
   id: string;
@@ -351,7 +392,88 @@ export interface ApprovalTemplateView {
   publishedAt: number | null;
 }
 
+export const approvalCategoryIcons = ["folder", "people", "money", "cart", "office", "shield", "travel", "project", "key", "tag"] as const;
+export type ApprovalCategoryIcon = typeof approvalCategoryIcons[number];
+export const defaultApprovalCategories = {
+  general: "folder", hr: "people", finance: "money", procurement: "cart", administration: "office",
+  legal: "shield", travel: "travel", project: "project", it: "key", other: "tag",
+} as const satisfies Record<string, ApprovalCategoryIcon>;
+
+export interface ApprovalClassification {
+  id: string;
+  name: string;
+}
+
+export interface ApprovalCategory extends ApprovalClassification {
+  icon: ApprovalCategoryIcon;
+  enabled: boolean;
+  mergedInto?: string;
+  templateCount?: number;
+}
+
+export interface ApprovalCatalog {
+  revision: number;
+  categories: ApprovalCategory[];
+  canManage: boolean;
+  canAnalyze: boolean;
+  departments: { id: string; name: string }[];
+}
+
+export interface ApprovalCategoryEdit {
+  revision: number;
+  action: "create" | "edit" | "enable" | "disable" | "up" | "down" | "merge";
+  id?: string;
+  name?: string;
+  icon?: ApprovalCategoryIcon;
+  target?: string;
+}
+
+export interface ApprovalReportFilter {
+  kind?: "template" | "file";
+  departmentId?: string;
+  categoryId?: string;
+  templateId?: string;
+  state?: ApprovalRequestStatus;
+  original?: boolean;
+  dateFrom?: number;
+  dateTo?: number;
+}
+
+export interface ApprovalReportPreset {
+  id: string;
+  name: string;
+  filter: ApprovalReportFilter;
+  frequency: "off" | "weekly" | "monthly";
+  nextAt?: number;
+}
+
+export interface ApprovalMeasure {
+  id: string;
+  name: string;
+  total: number;
+  pending: number;
+  overdue: number;
+  completed: number;
+  returned: number;
+  duration: number;
+}
+
+export interface ApprovalReport {
+  templateOptions: { id: string; name: string }[];
+  total: ApprovalMeasure;
+  categories: ApprovalMeasure[];
+  departments: ApprovalMeasure[];
+  templates: ApprovalMeasure[];
+  stages: ApprovalMeasure[];
+  trend: ApprovalMeasure[];
+  presets: ApprovalReportPreset[];
+  revision: number;
+  dateFrom: number;
+  dateTo: number;
+}
+
 export interface ApprovalTemplateVersionView {
+  category?: string;
   id: string;
   workspaceId: string;
   templateId: string;
@@ -405,6 +527,8 @@ export interface ApprovalCommentView {
 }
 
 export interface ApprovalRequestDetail {
+  classification?: ApprovalClassification;
+  leaveCover?: ApprovalCover;
   id: string;
   workspaceId: string;
   templateId: string | null;
@@ -420,7 +544,10 @@ export interface ApprovalRequestDetail {
   status: ApprovalRequestStatus;
   formSchema?: ApprovalFormSchema;
   formValues: Record<string, unknown>;
+  /** Submitted Drive versions for file answers, keyed by file ID. Absent on legacy requests. */
+  fieldFileVersions?: Record<string, number>;
   attachments: ApprovalAttachment[];
+  relatedRequestIds?: string[];
   copyTo: { userId: string; name: string }[];
   currentStepIndex: number;
   steps: ApprovalStepView[];
@@ -441,6 +568,9 @@ export interface ApprovalRequestDetail {
 }
 
 export interface ApprovalHubItem {
+  classification?: ApprovalClassification;
+  requesterDepartmentId?: string | null;
+  progressOnly?: { current: number; total: number; approved: number; required: number };
   id: string;
   kind: ApprovalSubjectKind;
   subjectRefId: string;
@@ -450,6 +580,8 @@ export interface ApprovalHubItem {
   templateId?: string;
   templateName?: string;
   currentStepLabel?: string;
+  /** Bind a decision to the assignment shown, even after resubmission or a change of step. */
+  actionableStepId?: string;
   amount?: number;
   currency?: string;
   summary?: string;
@@ -475,7 +607,14 @@ export interface ApprovalRequestPage {
   hasMore?: boolean;
 }
 
-export interface ApprovalDelegateView {
+export interface ApprovalCover {
+  delegateUserId: string;
+  templateIds?: string[];
+  transferPending?: boolean;
+}
+
+export interface ApprovalDelegateView extends ApprovalCover {
+  leaveRequestId?: string;
   workspaceId: string;
   userId: string;
   userName?: string;
@@ -530,7 +669,8 @@ export function normalizeSpecialCases(input?: Partial<ApprovalSpecialCasesConfig
   if (!input) return base;
   return {
     approverIsSubmitter: input.approverIsSubmitter ?? base.approverIsSubmitter,
-    duplicateApprover: input.duplicateApprover ?? base.duplicateApprover,
+    // Older stored templates used ask_again for a separate decision at each step.
+    duplicateApprover: String(input.duplicateApprover) === "ask_again" ? "require_each" : input.duplicateApprover ?? base.duplicateApprover,
     noApproverFound: input.noApproverFound ?? base.noApproverFound,
     timeouts: {
       remindAfterHours:
@@ -541,7 +681,7 @@ export function normalizeSpecialCases(input?: Partial<ApprovalSpecialCasesConfig
         typeof input.timeouts?.escalateAfterHours === "number" && input.timeouts.escalateAfterHours > 0
           ? input.timeouts.escalateAfterHours
           : base.timeouts.escalateAfterHours,
-      action: input.timeouts?.action ?? base.timeouts.action,
+      action: String(input.timeouts?.action) === "escalate_template_admins" ? "reassign_template_admins" : input.timeouts?.action ?? base.timeouts.action,
       source: input.timeouts?.source?.trim() || base.timeouts.source,
     },
     awayDelegate: {
@@ -998,14 +1138,57 @@ export interface ApprovalStarterTemplate {
   nameZh: string;
   description: string;
   descriptionZh: string;
-  category: "finance" | "hr" | "travel" | "procurement" | "legal";
+  simple?: boolean;
+  category: "general" | "finance" | "hr" | "travel" | "procurement" | "legal";
   formSchema: ApprovalFormSchema;
   chainSpec: ApprovalChainSpec;
   specialCases: ApprovalSpecialCasesConfig;
 }
 
-/** The 5 built-in Discover starter templates (B.3). */
+function simpleStarter(
+  preset: Pick<ApprovalStarterTemplate, "slug" | "name" | "nameZh" | "description" | "descriptionZh" | "category" | "formSchema">,
+): ApprovalStarterTemplate {
+  return {
+    ...preset,
+    simple: true,
+    chainSpec: {
+      showUpcomingProgress: true,
+      nodes: [{ id: "manager", kind: "step", label: "Manager review", mode: "any_one", target: { kind: "manager", level: 1 } }],
+    },
+    specialCases: defaultSpecialCases(),
+  };
+}
+
+const explanation: ApprovalFormField = { id: "reason", label: "Details", type: "paragraph", required: true };
+const estimate: ApprovalFormField = { id: "amount", label: "Amount", type: "number", required: true, min: 0.01 };
+const unit: ApprovalFormField = { id: "currency", label: "Currency", type: "single_select", required: true, options: ["USD", "CNY", "EUR", "GBP", "JPY"] };
+
+/** Single-step forms and configurable Discover starters share the same versioned engine. */
 export const approvalStarterTemplates: readonly ApprovalStarterTemplate[] = [
+  simpleStarter({
+    slug: "simple-memo", category: "general", name: "General request", nameZh: "通用签报",
+    description: "Write a proposal and attach supporting documents.", descriptionZh: "撰写签报正文，按需附上文档或关联审批单。",
+    formSchema: { fields: [{ ...explanation, label: "Proposal" }] },
+  }),
+  simpleStarter({
+    slug: "simple-leave", category: "hr", name: "Time off", nameZh: "简易请假",
+    description: "Choose dates and arrange cover while you are away.", descriptionZh: "填写休假日期，可指定审批代理人。",
+    formSchema: { leaveDates: { start: "startDate", end: "endDate" }, fields: [
+      { id: "startDate", label: "Start date", type: "date", required: true },
+      { id: "endDate", label: "End date", type: "date", required: true },
+      { ...explanation, label: "Handover notes", required: false },
+    ] },
+  }),
+  simpleStarter({
+    slug: "simple-expenses", category: "finance", name: "Reimbursement", nameZh: "简易报销",
+    description: "Submit one total with receipts.", descriptionZh: "填写报销总额和事由，附上票据。",
+    formSchema: { fields: [estimate, unit, explanation], amountFieldId: "amount", currencyFieldId: "currency" },
+  }),
+  simpleStarter({
+    slug: "simple-purchase", category: "procurement", name: "Purchase", nameZh: "简易采购",
+    description: "Explain what you need and the estimated cost.", descriptionZh: "说明采购需求和预估金额。",
+    formSchema: { fields: [{ ...explanation, label: "Purchase details" }, estimate, unit], amountFieldId: "amount", currencyFieldId: "currency" },
+  }),
   {
     slug: "expense-claim",
     name: "Expense claim",
@@ -1076,6 +1259,7 @@ export const approvalStarterTemplates: readonly ApprovalStarterTemplate[] = [
     descriptionZh: "申请年假、病假、事假或育儿假。超过 5 天的休假自动升级至部门负责人审批。",
     category: "hr",
     formSchema: {
+      leaveDates: { start: "startDate", end: "endDate" },
       fields: [
         { id: "leaveType", label: "Leave type", type: "single_select", required: true, options: ["Annual", "Sick", "Personal", "Parental", "Other"] },
         { id: "startDate", label: "Start date", type: "date", required: true },
@@ -1230,6 +1414,16 @@ export const approvalStarterTemplates: readonly ApprovalStarterTemplate[] = [
 
 /** All 7 declared outbox events for `modules/approvals` (C.5). */
 export const approvalsEvents = {
+  categoryChanged: {
+    type: "approvals.category.changed", version: 1, resource: APPROVAL_TEMPLATE_RESOURCE,
+    description: "An administrator changed the organization approval category catalog.",
+    data: { type: "object" as const, required: ["id", "action"], properties: { id: { type: "string" }, action: { type: "string" } } },
+  },
+  reportChanged: {
+    type: "approvals.report.changed", version: 1, resource: APPROVAL_DELEGATE_RESOURCE,
+    description: "A person saved or removed a private approval report or digest subscription.",
+    data: { type: "object" as const, required: ["id", "action"], properties: { id: { type: "string" }, action: { type: "string" } } },
+  },
   requestCreated: {
     type: "approvals.request.created",
     version: 1,

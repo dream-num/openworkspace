@@ -1,26 +1,34 @@
+import { readDraft, rememberChoices, savedChoices, useApprovalScope, writeDraft } from "./drafts";
+import { formKey, TemplateChooser } from "./TemplateChooser";
+import { LeaveCover } from "./CoverFields";
+import type { ApprovalCover } from "@open-workspace/core/approvals";
 import type { ApprovalFormProps } from "@open-workspace/client-core/apps";
 import { displayMoney } from "@open-workspace/client-core/localization";
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { PeoplePicker } from "@open-workspace/client-core/people/PeoplePicker";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
-import { errorText, Modal } from "@open-workspace/client-core/shell";
+import { ConfirmAction, errorText, Modal } from "@open-workspace/client-core/shell";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { CircleAlert, ShieldCheck, X } from "@open-workspace/client-core/ui/icons";
+import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import {
   approvalFormFieldsOf,
   normalizeFieldOptions,
+  type ApprovalAttachment,
   type ApprovalRequestDetail,
   type ApprovalRoutePreview,
   type ApprovalTemplateView,
 } from "@open-workspace/core/approvals";
 import { approvalsApi } from "./api";
 import { savedStarterText, starterSchema } from "@open-workspace/core/approval-starters";
+import ApprovalMaterials from "./ApprovalMaterials";
 import { FormFieldsInput } from "./FormFieldsInput";
 import "./approvals.css";
 
 interface RequestModalProps {
+  categories?: import("@open-workspace/core/approvals").ApprovalCategory[];
   templates: ApprovalTemplateView[];
   initialTemplateId?: string;
   onOpenTemplates?: () => void;
@@ -50,37 +58,81 @@ function OnBehalfOf({ userId, name, template }: { userId?: string; name: string;
   return <>{before}<PersonChip id={userId} name={name} size={18} />{after}</>;
 }
 
+interface FormDraft {
+  title: string;
+  formValues: Record<string, unknown>;
+  cover?: ApprovalCover;
+  files: ApprovalAttachment[];
+  relatedRequestIds: string[];
+  copyTo: { id: string; name: string }[];
+}
+
 export function RequestModal(props: RequestModalProps | ApprovalFormProps) {
+  const scope = useApprovalScope();
+  const direct = "onSubmit" in props;
+  const [selection, select] = useState(direct ? undefined : props.initialTemplateId);
+  const [reset, setReset] = useState(0);
+  const published = props.templates.filter(item => item.status === "published");
+  const current = published.find(item => item.id === selection) ?? (direct || published.length === 1 ? published[0] : undefined);
+  const draftKey = !direct && current ? formKey(scope, current) : "";
+  return <RequestForm key={[scope, current?.id, current?.activeVersion, reset].join(":")} props={props} template={current}
+    scope={scope} draftKey={draftKey} select={select} reset={() => setReset(reset + 1)}/>;
+}
+
+function RequestForm({ props, template, scope, draftKey, select, reset }: {
+  props: RequestModalProps | ApprovalFormProps; template?: ApprovalTemplateView;
+  scope: string; draftKey: string; select: (id: string) => void; reset: () => void;
+}) {
   const { templates, onClose } = props;
+  const categories = "categories" in props ? props.categories : undefined;
+  const category = categories?.find(c => c.id === (template?.publishedCategory ?? template?.category));
   const host = "onSubmit" in props ? props : undefined;
-  const { initialTemplateId, onOpenTemplates } = "onCreated" in props ? props : {};
+  const { onOpenTemplates } = "onCreated" in props ? props : {};
   const initialTitle = host?.initialTitle ?? "";
   const t = useT();
   const titleId = useId();
+  const fields = useRef<HTMLDivElement>(null);
+  const routePreview = useRef<HTMLElement>(null);
   const onBehalfTemplate = t("approvals.onBehalfOf", { name: "\u0000" });
   const published = templates.filter((item) => item.status === "published");
-  const [templateId, setTemplateId] = useState(initialTemplateId || published[0]?.id || "");
-  const template = published.find((item) => item.id === templateId);
+  const [saved] = useState(() => readDraft<FormDraft>(draftKey));
+  const [discard, setDiscard] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const choosing = !template && published.length > 1;
+  const templateId = template?.id ?? "";
 
   const locale = useLocale();
   const schema = useMemo(() => template && starterSchema(template.slug, template.formSchema, locale), [template, locale]);
   const [submitted, setSubmitted] = useState(false);
-  const [title, setTitle] = useState(initialTitle);
-  const [formValues, setFormValues] = useState<Record<string, unknown>>(() => host ? {} : initialValuesFor(template));
-  const [copyTo, setCopyTo] = useState<{ id: string; name: string }[]>([]);
+  const [title, setTitle] = useState(saved?.title ?? initialTitle);
+  const [formValues, setFormValues] = useState<Record<string, unknown>>(() => saved?.formValues ?? (host ? {} : initialValuesFor(template)));
+  const [cover, setCover] = useState<ApprovalCover | undefined>(saved?.cover);
+  const [files, setFiles] = useState<ApprovalAttachment[]>(saved?.files ?? []);
+  const [relatedRequestIds, setRelatedRequestIds] = useState<string[]>(saved?.relatedRequestIds ?? []);
+  const [copyTo, setCopyTo] = useState<{ id: string; name: string }[]>(saved?.copyTo ?? []);
   const [preview, setPreview] = useState<ApprovalRoutePreview | null>(null);
   const [previewLoading, setPreviewLoading] = useState(false);
   const [previewError, setPreviewError] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
+  const dirty = !host && !!templateId && !!(title || cover || files.length || relatedRequestIds.length || copyTo.length ||
+    JSON.stringify(formValues) !== JSON.stringify(initialValuesFor(template)));
   useEffect(() => {
-    setPreview(null);
-    setSubmitted(false);
-    setFormValues(host ? {} : initialValuesFor(template));
-    setTitle(initialTitle);
-    setError("");
-  }, [template?.id]);
+    if (host || !templateId) return;
+    const draft = dirty ? { title, formValues, cover, files, relatedRequestIds, copyTo } : undefined;
+    const ok = writeDraft(draftKey, draft);
+    setFailed(!ok && dirty);
+  }, [draftKey, title, formValues, cover, files, relatedRequestIds, copyTo, dirty]);
+
+  function close() {
+    if (busy || failed && !window.confirm(t("approvals.chooser.lost"))) return;
+    onClose();
+  }
+  function pick(id: string) {
+    if (failed && !window.confirm(t("approvals.chooser.lost"))) return;
+    select(id);
+  }
 
   // Live pre-submit route preview whenever template or form values change (B.3)
   useEffect(() => {
@@ -119,7 +171,17 @@ export function RequestModal(props: RequestModalProps | ApprovalFormProps) {
 
   async function submit() {
     setSubmitted(true);
-    if (busy || !templateId || previewLoading || preview?.templateId !== templateId || preview.blockingErrors.length) return;
+    if (busy || !templateId || previewLoading || preview?.templateId !== templateId) return;
+    if (preview.blockingErrors.length) {
+      // The footer stays in view even when the invalid field is several screens away.
+      requestAnimationFrame(() => {
+        const field = fields.current?.querySelector<HTMLElement>("[data-invalid]");
+        const issue = field ?? fields.current?.querySelector<HTMLElement>('[role="alert"]');
+        issue?.scrollIntoView({ block: "center" });
+        field?.querySelector<HTMLElement>("input, textarea, select, [contenteditable]")?.focus({ preventScroll: true });
+      });
+      return;
+    }
     setBusy(true);
     setError("");
     try {
@@ -130,7 +192,15 @@ export function RequestModal(props: RequestModalProps | ApprovalFormProps) {
         copyToUserIds: copyTo.map((p) => p.id),
       };
       if ("onSubmit" in props) await props.onSubmit(input);
-      else props.onCreated(await approvalsApi.createRequest(input));
+      else {
+        const created = await approvalsApi.createRequest({
+          ...input, leaveCover: cover, attachments: files.map(({ fileId }) => ({ fileId })), relatedRequestIds,
+        });
+        writeDraft(draftKey);
+        const recent = scope && scope + ".recent";
+        rememberChoices(recent, [templateId, ...savedChoices(recent).filter(id => id !== templateId)].slice(0, 5));
+        props.onCreated(created);
+      }
     } catch (cause) {
       setError(errorText(cause));
     } finally {
@@ -139,30 +209,37 @@ export function RequestModal(props: RequestModalProps | ApprovalFormProps) {
   }
 
   return (
-    <Modal onClose={() => { if (!busy) onClose(); }} className="ap-modal" labelledBy={titleId}>
-      <div className="ap-panel-head" data-testid={host?.testIds?.dialog} style={{ marginBottom: 12 }}>
+    <Modal onClose={close} className={published.length ? "ap-modal" : "ap-modal ap-compact"} labelledBy={titleId}>
+      <div className="ap-panel-head" data-testid={host?.testIds?.dialog}>
         <h2 id={titleId}>{t("approvals.new.title")}</h2>
-        <button type="button" className="ap-icon-btn" disabled={busy} aria-label={t("approvals.action.close")} onClick={onClose}>
-          <X size={18} />
-        </button>
+        <IconButton icon={X} label={t("approvals.action.close")} disabled={busy} onClick={close} />
       </div>
 
       {published.length === 0 ? (
-        <p className="ap-muted">{t(onOpenTemplates ? "approvals.new.noTemplates" : "approvals.new.askAdmin")}</p>
+        <p className="ap-modal-body ap-muted">{t(onOpenTemplates ? "approvals.new.noTemplates" : "approvals.new.askAdmin")}</p>
       ) : (
-        <div className="ap-modal-grid">
-          <div className="ap-form">
-            <label className="ap-field">
-              <span>{t("approvals.new.template")}</span>
-              <SelectControl data-testid={host?.testIds?.template} value={templateId} onChange={(e) => setTemplateId(e.target.value)} disabled={busy}>
-                {published.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {savedStarterText(item.slug, "name", item.name, locale)}
-                  </option>
-                ))}
-              </SelectControl>
-            </label>
+        <div className={choosing ? "ap-modal-body" : "ap-modal-body ap-modal-grid"}>
+          {choosing ? <TemplateChooser categories={categories} templates={published} scope={scope} pick={pick}/> : <>
+          <div className="ap-form" ref={fields}>
+            <div className="ap-row">
+              <label className="ap-field" style={{ flex: 1 }}>
+                <span>{t("approvals.new.template")}</span>
+                <SelectControl data-testid={host?.testIds?.template} value={templateId} onChange={e => pick(e.target.value)} disabled={busy || published.length === 1}>
+                  {published.map(item => <option key={item.id} value={item.id}>{savedStarterText(item.slug, "name", item.name, locale)}</option>)}
+                </SelectControl>
+              </label>
+              {!host && published.length > 1 && <button type="button" disabled={busy} onClick={() => pick("")}>{t("approvals.chooser.browse")}</button>}
+            </div>
+            {dirty && <div className="ap-step-head">
+              <small className={failed ? "ap-error" : "ap-muted"}>{t(failed ? "approvals.chooser.failed" : saved ? "approvals.chooser.restored" : "approvals.chooser.saved")}</small>
+              <button type="button" disabled={busy} onClick={() => setDiscard(true)}>{t("approvals.chooser.discard")}</button>
+              {discard && <ConfirmAction title={t("approvals.chooser.discardConfirm")} action={t("approvals.chooser.discard")}
+                onClose={() => setDiscard(false)} onConfirm={() => { writeDraft(draftKey); reset(); }}>
+                <p>{title || template?.name}</p>
+              </ConfirmAction>}
+            </div>}
 
+            {category && <span className="ap-muted">{t("approvals.categoryLabel", { name: category.name })}</span>}
             {template?.description && <p className="ap-muted">{savedStarterText(template.slug, "description", template.description, locale)}</p>}
 
             <label className="ap-field">
@@ -183,12 +260,17 @@ export function RequestModal(props: RequestModalProps | ApprovalFormProps) {
 
             {schema && host?.supplement?.({ schema, values: formValues, onChange: setFormValues, disabled: busy })}
 
-            <div className="ap-field">
-              <span>{t("approvals.new.copyTo")}</span>
+            {!host && schema?.leaveDates && <LeaveCover value={cover} onChange={setCover} templates={published} busy={busy}/>}
+            {!host && template && <ApprovalMaterials files={files} requestIds={relatedRequestIds} disabled={busy}
+              onChange={(attachments, ids) => { setFiles(attachments); setRelatedRequestIds(ids); }}/>}
+
+            <details className="ap-field ap-copy-to" open={!!copyTo.length}>
+              <summary>{t("approvals.new.copyTo")}</summary>
               <PeoplePicker
                 label={t("approvals.new.copyTo")}
                 placeholder={t("approvals.new.copyToPlaceholder")}
                 kinds={["person"]}
+                disabled={busy}
                 exclude={copyTo.map((p) => p.id)}
                 onPick={(entry) => setCopyTo((prev) => (prev.some((p) => p.id === entry.id) ? prev : [...prev, { id: entry.id, name: entry.name }]))}
               />
@@ -209,10 +291,10 @@ export function RequestModal(props: RequestModalProps | ApprovalFormProps) {
                   ))}
                 </div>
               )}
-            </div>
+            </details>
           </div>
 
-          <aside className="ap-section-box ap-section-tonal" aria-live="polite">
+          <aside ref={routePreview} tabIndex={-1} className="ap-section-box ap-section-tonal" aria-live="polite">
             <div className="ap-row" style={{ justifyContent: "space-between" }}>
               <h3 className="ap-btn-inline" style={{ margin: 0 }}>
                 <ShieldCheck size={16} />
@@ -265,9 +347,9 @@ export function RequestModal(props: RequestModalProps | ApprovalFormProps) {
                         <strong>
                           {step.stepOrder + 1}. {step.label}
                         </strong>
-                        <span className="ap-pill">
+                        {step.approvers.length > 1 && <span className="ap-pill">
                           {step.mode === "all" ? t("approvals.mode.all") : t("approvals.mode.any_one")}
-                        </span>
+                        </span>}
                       </div>
                       {step.skippedReason ? (
                         <small className="ap-muted">{step.skippedReason}</small>
@@ -285,7 +367,7 @@ export function RequestModal(props: RequestModalProps | ApprovalFormProps) {
                                 ? ` · ${displayMoney(person.approvalLimit.amount, person.approvalLimit.currency)}`
                                 : ""}
                               {person.delegatedFromName ? (
-                                <>{" · "}<OnBehalfOf userId={person.delegatedFromUserId} name={person.delegatedFromName} template={onBehalfTemplate} /></>
+                                <span className="ap-proxy"><OnBehalfOf userId={person.delegatedFromUserId} name={person.delegatedFromName} template={onBehalfTemplate} /></span>
                               ) : null}
                             </span>
                           ))}
@@ -313,6 +395,7 @@ export function RequestModal(props: RequestModalProps | ApprovalFormProps) {
               </>
             )}
           </aside>
+          </>}
         </div>
       )}
 
@@ -323,14 +406,25 @@ export function RequestModal(props: RequestModalProps | ApprovalFormProps) {
       )}
 
       <footer className="ap-modal-footer">
-        <button type="button" onClick={onClose} disabled={busy}>
+        {!choosing && published.length > 0 && (
+          <IconButton
+            className="ap-jump-preview"
+            icon={ShieldCheck}
+            label={t("approvals.preview.title")}
+            onClick={() => {
+              routePreview.current?.focus({ preventScroll: true });
+              routePreview.current?.scrollIntoView({ block: "start" });
+            }}
+          />
+        )}
+        <button type="button" onClick={close} disabled={busy}>
           {t(published.length || onOpenTemplates ? "approvals.action.cancel" : "approvals.action.close")}
         </button>
-        {published.length ? (
+        {choosing ? null : published.length ? (
           <button
             type="button"
             className="ap-primary"
-            disabled={busy || !templateId || previewLoading || !preview || routingErrors.length > 0}
+            disabled={busy || !!cover && (!cover.delegateUserId || cover.templateIds?.length === 0) || !templateId || previewLoading || !preview || routingErrors.length > 0}
             data-testid={host?.testIds?.submit}
             onClick={submit}
           >

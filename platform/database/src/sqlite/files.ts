@@ -232,6 +232,23 @@ export function sqliteFiles(database: SqliteDatabase): FilesRepository {
       if (!owned.get(workspace, id)) return;
       putContent.run(workspace, id, ...contentValues(stored));
     },
+    retainUpload(workspace, id, hash) {
+      const result = database.prepare(`
+        INSERT INTO retained_file_blobs (workspace_id, holder_id, source_id, sha256, blob_key)
+        SELECT workspace_id, file_id, file_id, sha256, COALESCE(blob_key, file_id)
+        FROM file_contents WHERE workspace_id = ? AND file_id = ? AND kind = 'bytes' AND sha256 = ?
+        ON CONFLICT DO NOTHING
+      `).run(workspace, id, hash);
+      return result.changes > 0 || Boolean(database.prepare(`
+        SELECT 1 FROM retained_file_blobs WHERE workspace_id = ? AND holder_id = ? AND source_id = ? AND sha256 = ?
+      `).get(workspace, id, id, hash));
+    },
+    retainedUpload(workspace, id, hash) {
+      const row = database.prepare(`
+        SELECT blob_key FROM retained_file_blobs WHERE workspace_id = ? AND holder_id = ? AND source_id = ? AND sha256 = ?
+      `).get(workspace, id, id, hash) as { blob_key: string } | undefined;
+      return row?.blob_key;
+    },
     referencedBlobs(keys) {
       if (!keys.length) return [];
       const found = new Set((database.prepare(`

@@ -7,7 +7,7 @@ import { Ajv, type ValidateFunction } from "ajv";
 import { flowDslVersion, type FlowDocument, type FlowFinding, type FlowTask, type FlowTasks } from "@open-workspace/automation-contracts";
 import { expressionBody, isExpression, parse, references, type Node } from "@open-workspace/automation-contracts/expression";
 import {
-  errorVariables, isAvailable, kindOf, readFlow, schemaOfValue, slotOf, stepCount, variablesAt, walk, type FlowNode, type FunctionShape, type Variable,
+  errorVariables, escapePointer, isAvailable, kindOf, readFlow, schemaOfValue, slotOf, stepCount, variablesAt, walk, type FlowNode, type FunctionShape, type Variable,
 } from "@open-workspace/automation-contracts/tree";
 import { CAPABILITY_ID, type CatalogEntry } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
@@ -164,6 +164,39 @@ export function agentStarterFindings(definition: FlowDocument, events: EventDefi
 
 export interface Verified { findings: FlowFinding[]; functions: Map<string, CatalogEntry> }
 
+/** Check chart branches and standalone switches from programs before a test can execute earlier steps. */
+export function* branchConditions(node: FlowNode): Generator<{ pointer: string; expression?: Node; issue?: FlowFinding }> {
+  const at = node.kind === "branch" ? `${node.pointer}/do/0/${escapePointer(node.condition)}` : node.pointer;
+  const cases = node.kind === "branch" ? node.paths : "switch" in node.task ? node.task.switch.map(rule => {
+    const [caseName, value] = Object.entries(rule)[0];
+    return { caseName, when: value.when };
+  }) : [];
+  for (const [index, { caseName, when }] of cases.entries()) {
+    if ((when === undefined && index === cases.length - 1) || when === "true" || when === "false") continue;
+    const pointer = `${at}/switch/${index}/${escapePointer(caseName)}/when`;
+    const body = isExpression(when) ? expressionBody(when) : "";
+    if (body) {
+      try {
+        yield { pointer, expression: parse(body) };
+        continue;
+      } catch (error) {
+        if (!body.includes("()")) {
+          yield { pointer, issue: {
+            pointer, severity: "error", code: "expression_invalid", message: error instanceof Error ? error.message : String(error),
+            fix: "Write the expression again, or pick a variable.",
+          } };
+          continue;
+        }
+      }
+    }
+    yield { pointer, issue: {
+      pointer, severity: "error", code: "condition_incomplete",
+      message: `Path ${index + 1} of ${node.name} needs a condition.`,
+      fix: "Complete when with a comparison such as ${ $workflow.input.amount > 1000 }. Only the last, fallback case omits when.",
+    } };
+  }
+}
+
 export async function verifyFlow(definition: FlowDocument, context: ExecutionContext, options: VerifyOptions): Promise<Verified> {
   const findings: FlowFinding[] = [];
   const error = (code: string, message: string, fix: string, pointer?: string) => findings.push({ severity: "error", code, message, fix, ...(pointer !== undefined ? { pointer } : {}) });
@@ -296,6 +329,16 @@ export async function verifyFlow(definition: FlowDocument, context: ExecutionCon
   measureDepth(nodes, 1);
   if (deepest.depth > maxDepth) error("nesting_too_deep", `The flow nests branches or loops ${deepest.depth} levels deep; the limit is ${maxDepth}.`, "Flatten nested branches or loops, or split the flow in two.", deepest.pointer);
 
+  const checkReferences = (node: Node, at: string, variables: Variable[]) => {
+    for (const reference of references(node)) {
+      if (!isAvailable(reference, variables)) {
+        const shown = reference.variable === "context" ? String(reference.path[0]) : `$${reference.variable}`;
+        error("variable_unavailable", `${shown} is not available here: the step that gives it is not on every path to this one.`,
+          "Move this step after that one, or choose another value.", at);
+      }
+    }
+  };
+
   const expressions = (value: unknown, pointer: string, variables: Variable[]) => {
     const visit = (current: unknown, at: string) => {
       if (isExpression(current)) {
@@ -304,13 +347,7 @@ export async function verifyFlow(definition: FlowDocument, context: ExecutionCon
           error("expression_invalid", `${problem instanceof Error ? problem.message : String(problem)}`, "Write the expression again, or pick a variable.", at);
           return;
         }
-        for (const reference of references(node)) {
-          if (!isAvailable(reference, variables)) {
-            const shown = reference.variable === "context" ? String(reference.path[0]) : `$${reference.variable}`;
-            error("variable_unavailable", `${shown} is not available here: the step that gives it is not on every path to this one.`,
-              "Move this step after that one, or choose another value.", at);
-          }
-        }
+        checkReferences(node, at, variables);
         return;
       }
       if (Array.isArray(current)) current.forEach((item, index) => visit(item, `${at}/${index}`));
@@ -341,9 +378,10 @@ export async function verifyFlow(definition: FlowDocument, context: ExecutionCon
   for (const node of walk(nodes)) {
     const variables = variablesAt(definition, slotOf(node.pointer), shapeOf, eventData);
     if (node.task.if !== undefined) expressions(node.task.if, `${node.pointer}/if`, variables);
-    if (node.kind === "branch") {
-      for (const [index, path] of node.paths.entries()) {
-        if (path.when !== undefined) expressions(path.when, `${node.pointer}/do/0/${node.condition}/switch/${index}`, variables);
+    if (node.kind === "branch" || "switch" in node.task) {
+      for (const { pointer, expression, issue } of branchConditions(node)) {
+        if (issue) findings.push(issue);
+        if (expression) checkReferences(expression, pointer, variables);
       }
       continue;
     }

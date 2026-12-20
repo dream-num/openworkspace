@@ -1,0 +1,23 @@
+.account:has(.ow-ui-quiet-status) > .popover-trigger { position: relative; }
+.ow-ui-quiet-status { position: absolute; inset-inline-end: -1px; inset-block-end: -2px; display: grid; place-items: center; width: 17px; height: 17px; border: 2px solid var(--ow-color-surface); border-radius: var(--ow-radius-circle); background: var(--ow-color-primary); color: var(--ow-color-on-primary); pointer-events: none; }
+.ow-ui-quiet-menu { margin-top: 2px; }
+.ow-ui-quiet-menu small { color: var(--ow-color-primary); font: var(--ow-font-weight-medium) var(--ow-font-size-12)/var(--ow-font-line-16) var(--ow-font-family-display); }
+.ow-ui-quiet-dialog.ow-ui-dialog { box-sizing: border-box; width: min(412px, calc(100vw - 32px)); }
+.ow-ui-quiet-dialog h2 { display: flex; align-items: center; gap: 12px; margin: 0; }
+.ow-ui-quiet-dialog h2 svg { color: var(--ow-color-primary); }
+.ow-ui-quiet-dialog fieldset { padding: 0; border: 0; margin: 0; min-width: 0; }
+.ow-ui-quiet-option { box-sizing: border-box; display: flex; align-items: center; padding: 8px 12px; min-height: 44px; gap: 12px; border-radius: var(--ow-radius-12); cursor: pointer; }
+.ow-ui-quiet-option input { margin: 0; flex: none; }
+.ow-ui-quiet-option small { margin-inline-start: auto; color: var(--ow-color-on-surface-variant); font-size: var(--ow-font-size-13); text-align: end; }
+.ow-ui-quiet-option:hover { background: var(--ow-color-state-hover); }
+.ow-ui-quiet-option:has(:checked) { background: var(--ow-color-secondary-container); color: var(--ow-color-on-secondary-container); font-weight: var(--ow-font-weight-medium); }
+.ow-ui-quiet-option:has(:checked) small { color: inherit; }
+.ow-ui-quiet-option:last-of-type { margin-top: 4px; }
+.ow-ui-quiet-end { display: grid; gap: var(--ow-control-gap-label); margin: 10px 0; }
+.ow-ui-quiet-end input { box-sizing: border-box; width: 100%; min-width: 0; }
+:root[data-theme="dark"] .ow-ui-quiet-end input { color-scheme: dark; }
+.ow-ui-quiet-dialog p { margin: 0 0 10px; color: var(--ow-color-on-surface-variant); font: var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-body); }
+.ow-ui-quiet-dialog p[role=alert] { color: var(--ow-color-error); }
+.ow-ui-quiet-dialog .ow-ui-quiet-resume { margin-inline-end: auto; }
+.ow-ui-quiet-dialog .ow-ui-dialog-body { overflow: auto; }
+.ow-ui-quiet-dialog .ow-ui-dialog-actions { margin-block-start: 12px; }

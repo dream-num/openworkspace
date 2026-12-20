@@ -204,15 +204,34 @@ const migration639 = (big: string) => `
   CREATE INDEX approvals_agent_delegations_user ON approvals_agent_delegations (workspace_id, user_id, active);
 `;
 
+const approvalCover = "ALTER TABLE approvals_away_delegates ADD COLUMN cover_json TEXT;";
+
+const classification = (big: string) => `
+  ALTER TABLE approvals_template_versions ADD COLUMN category TEXT;
+  ALTER TABLE drive_file_approvals ADD COLUMN classification_json TEXT;
+  CREATE TABLE approvals_settings (
+    workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+    owner_id TEXT NOT NULL,
+    revision INTEGER NOT NULL,
+    settings_json TEXT NOT NULL,
+    due_at ${big},
+    PRIMARY KEY (workspace_id, owner_id)
+  );
+  CREATE INDEX approvals_settings_due ON approvals_settings (due_at) WHERE due_at IS NOT NULL;
+`;
+
 export const approvalsMigrations: Migration[] = [
   { id: 635, name: "approvals templates and versioned snapshots", sqlite: migration635("INTEGER"), postgres: migration635("BIGINT") },
   { id: 636, name: "approvals request records", sqlite: migration636("INTEGER"), postgres: migration636("BIGINT") },
   { id: 637, name: "approvals chain steps and decisions", sqlite: migration637("INTEGER"), postgres: migration637("BIGINT") },
   { id: 638, name: "approvals comments and chat card bindings", sqlite: migration638("INTEGER"), postgres: migration638("BIGINT") },
   { id: 639, name: "approvals away delegates and ax1 agent delegations", sqlite: migration639("INTEGER"), postgres: migration639("BIGINT") },
+  { id: 877, name: "scope approval cover and link approved leave", sqlite: approvalCover, postgres: approvalCover },
+  { id: 878, name: "approval categories and report subscriptions", sqlite: classification("INTEGER"), postgres: classification("BIGINT") },
 ];
 
 export const approvalsTables = [
+  "approvals_settings",
   "approvals_templates",
   "approvals_template_versions",
   "approvals_requests",
@@ -290,6 +309,7 @@ export function approvalTemplateValues(t: StoredApprovalTemplate) {
 }
 
 export interface ApprovalTemplateVersionRow {
+  category: string | null;
   workspace_id: string;
   id: string;
   template_id: string;
@@ -313,6 +333,7 @@ export function approvalTemplateVersionFromRow(row: ApprovalTemplateVersionRow):
     workspaceId: row.workspace_id,
     templateId: row.template_id,
     versionNumber: Number(row.version_number),
+    ...(row.category && { category: row.category }),
     name: row.name,
     description: row.description,
     formSchema: JSON.parse(row.form_schema_json) as ApprovalFormSchema,
@@ -332,7 +353,7 @@ export function approvalTemplateVersionValues(v: StoredApprovalTemplateVersion) 
     v.workspaceId, v.id, v.templateId, v.versionNumber, v.name, v.description,
     JSON.stringify(v.formSchema), JSON.stringify(v.chainSpec), JSON.stringify(v.specialCases),
     JSON.stringify(v.timeoutConfig), JSON.stringify(v.departmentOverrides), JSON.stringify(v.submitterAudience),
-    v.flowId, v.createdBy, v.createdAt,
+    v.flowId, v.createdBy, v.createdAt, v.category ?? null,
   ];
 }
 
@@ -359,6 +380,9 @@ export interface ApprovalRequestRow {
 }
 
 export function approvalRequestFromRow(row: ApprovalRequestRow): StoredApprovalRequest {
+  // Existing entries are files. Linked requests share the JSON array and contain only a request id.
+  const materials = JSON.parse(row.attachments_json) as (ApprovalAttachment | { requestId: string })[];
+  const relatedRequestIds = materials.flatMap(item => "requestId" in item && !("fileId" in item) ? [item.requestId] : []);
   return {
     id: row.id,
     workspaceId: row.workspace_id,
@@ -371,7 +395,8 @@ export function approvalRequestFromRow(row: ApprovalRequestRow): StoredApprovalR
     requesterDepartmentId: row.requester_department_id ?? null,
     status: row.status as ApprovalRequestStatus,
     formValues: JSON.parse(row.form_values_json) as Record<string, unknown>,
-    attachments: JSON.parse(row.attachments_json) as ApprovalAttachment[],
+    attachments: materials.filter(item => "fileId" in item),
+    ...(relatedRequestIds.length ? { relatedRequestIds } : {}),
     copyToUserIds: JSON.parse(row.copy_to_user_ids_json) as string[],
     currentStepIndex: Number(row.current_step_index),
     resolvedChain: JSON.parse(row.resolved_chain_json) as Record<string, unknown>,
@@ -386,7 +411,9 @@ export function approvalRequestValues(r: StoredApprovalRequest) {
   return [
     r.workspaceId, r.id, r.templateId, r.templateVersion, r.subjectKind, r.subjectRefId,
     r.title, r.requesterId, r.requesterDepartmentId, r.status,
-    JSON.stringify(r.formValues), JSON.stringify(r.attachments), JSON.stringify(r.copyToUserIds),
+    JSON.stringify(r.formValues),
+    JSON.stringify([...r.attachments, ...(r.relatedRequestIds ?? []).map(requestId => ({ requestId }))]),
+    JSON.stringify(r.copyToUserIds),
     r.currentStepIndex, JSON.stringify(r.resolvedChain), r.resubmissionCount,
     r.createdAt, r.updatedAt, r.completedAt,
   ];
@@ -496,6 +523,7 @@ export function approvalChatCardValues(c: StoredApprovalChatCard) {
 }
 
 export interface ApprovalAwayDelegateRow {
+  cover_json: string | null;
   workspace_id: string;
   user_id: string;
   delegate_user_id: string;
@@ -510,6 +538,7 @@ export function approvalAwayDelegateFromRow(row: ApprovalAwayDelegateRow): Store
   return {
     workspaceId: row.workspace_id,
     userId: row.user_id,
+    ...(row.cover_json ? JSON.parse(row.cover_json) : {}),
     delegateUserId: row.delegate_user_id,
     startsAt: Number(row.starts_at),
     endsAt: Number(row.ends_at),
@@ -520,7 +549,9 @@ export function approvalAwayDelegateFromRow(row: ApprovalAwayDelegateRow): Store
 }
 
 export function approvalAwayDelegateValues(d: StoredApprovalAwayDelegate) {
-  return [d.workspaceId, d.userId, d.delegateUserId, d.startsAt, d.endsAt, d.reason ?? null, d.active ? 1 : 0, d.updatedAt];
+  const { leaveRequestId, templateIds, transferPending } = d;
+  const cover = JSON.stringify({ leaveRequestId, templateIds, transferPending });
+  return [d.workspaceId, d.userId, d.delegateUserId, d.startsAt, d.endsAt, d.reason ?? null, d.active ? 1 : 0, d.updatedAt, cover];
 }
 
 export interface ApprovalAgentDelegationRow {

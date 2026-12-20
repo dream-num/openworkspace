@@ -1,9 +1,9 @@
 /*
  * Settings › Connections and Admin › Connections › Outside services and agents (X8). The settings page follows "Connect an AI assistant"
- * (docs/ui/README.md): a column of cards under a centred title and lead, with the interface pack's tokens. The Admin page follows Agent access management (docs/ui/admin.md).
+ * (docs/ui/README.md): a column of cards under a title and lead, with the interface pack's tokens. The Admin page follows Agent access management (docs/ui/admin.md).
  */
-.cn-page { box-sizing: border-box; max-width: 45rem; margin: 0 auto; padding: 2rem 1rem 3rem; color: var(--ow-color-on-surface); }
-.cn-page h1 { margin: 0 0 .5rem; font: 400 1.75rem/2.25rem var(--ow-font-family-display); text-align: center; }
+.cn-studio { box-sizing: border-box; max-width: 45rem; margin: 0 auto; padding: 2rem 1rem 3rem; color: var(--ow-color-on-surface); }
+.cn-studio h1 { margin: 0 0 .5rem; font: 400 1.75rem/2.25rem var(--ow-font-family-display); text-align: center; }
 .file-dialog.cn-manager { box-sizing: border-box; width: min(42rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); overflow-y: auto; }
 .cn-lead { margin: 0 auto 1.5rem; max-width: 36rem; color: var(--ow-color-on-surface-variant); font-size: 1rem; line-height: 1.5rem; text-align: center; }
 .cn-note { margin: 0 0 1rem; font-size: .875rem; line-height: 1.25rem; }
@@ -27,9 +27,51 @@
 .cn-provider-mark { box-sizing: border-box; padding: 3px; border-radius: var(--ow-radius-4); background: var(--ow-color-paper); vertical-align: middle; flex: none; }
 a > .cn-provider-mark, h2 > .cn-provider-mark { margin-inline-end: .5rem; }
 .cn-providers .cn-provider-mark { grid-row: 1 / 3; align-self: center; }
-.cn-providers button { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .25rem .625rem; align-content: center; overflow-wrap: anywhere; padding: .75rem; border: 1px solid var(--ow-color-outline-variant); border-radius: var(--ow-radius-8); background: var(--ow-color-surface); text-align: start; color: inherit; font: 500 .875rem/1.25rem var(--ow-font-family-display); cursor: pointer; }
-.cn-providers button:hover { background: var(--ow-color-surface-container); }
+.cn-providers button:not(.cn-custom) { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .25rem .625rem; align-content: center; overflow-wrap: anywhere; padding: .75rem; border: 1px solid var(--ow-color-outline-variant); border-radius: var(--ow-radius-8); background: var(--ow-color-surface); text-align: start; color: inherit; font: 500 .875rem/1.25rem var(--ow-font-family-display); cursor: pointer; }
+.cn-providers button:not(.cn-custom):hover { background: var(--ow-color-surface-container); }
 .cn-providers span { color: var(--ow-color-on-surface-variant); font-size: .75rem; font-weight: 400; }
+.cn-providers .cn-custom.ow-ui-btn { height: auto; min-height: 72px; border: 1px dashed var(--ow-color-outline); border-radius: var(--ow-radius-8); white-space: normal; }
+.cn-providers button:focus-visible { outline: 2px solid var(--ow-color-primary); outline-offset: 2px; }
+.ac-page.cn-page .cn-note { padding: 16px var(--ac-inset); border-radius: var(--ow-radius-12); background: var(--ow-color-surface-container-low); }
+.ac-page .cn-card { margin-block-end: 16px; }
+.ac-page .cn-card > header { padding: 20px var(--ac-inset) 16px; gap: 12px; }
+.ac-page .cn-card > header > svg { width: 20px; height: 20px; margin-top: 2px; }
+.ac-page .cn-card h2 { font: var(--ow-font-weight-medium) var(--ow-font-size-18)/var(--ow-font-line-24) var(--ow-font-family-display); }
+.ac-page .cn-card .fl-field-hint { margin-block-start: 8px; font-size: var(--ow-font-size-13); }
+.ac-page .cn-row { padding-inline: var(--ac-inset); }
+.ac-page .cn-providers { grid-template-columns: repeat(auto-fit, minmax(min(100%, 216px), 1fr)); gap: 12px; padding: 0 var(--ac-inset) 20px; }
+.ac-page .cn-providers button:not(.cn-custom) { min-height: 72px; gap: 2px 12px; }
+.ac-page .cn-providers button:not(.cn-custom):hover { border-color: var(--ow-color-primary); background: var(--ow-color-surface-container-low); }
+.ac-page .cn-card > .cn-actions { padding: 12px var(--ac-inset); }
+.ac-page .fl-ds-personal > .cn-row { color: var(--ow-color-on-surface-variant); }
+@media (max-width: 600px) {
+  .ac-page .cn-providers { gap: 8px; }
+  .ac-page .cn-providers button:not(.cn-custom), .ac-page .cn-providers .cn-custom { min-height: 64px; }
+}
+
+/* Keep the title and submit action in view while long OAuth or database forms scroll. */
+.ow-ui-dialog.cn-dialog { width: min(520px, calc(100vw - 32px)); box-sizing: border-box; background: var(--ow-color-surface); overflow-wrap: anywhere; }
+.ow-ui-dialog.cn-dialog:dir(rtl) { transform: translate(50%, -50%); }
+.cn-dialog .ow-ui-dialog-body { overflow-y: auto; margin: 0 -4px; padding: 4px; }
+.cn-dialog .ow-ui-dialog-title { display: flex; align-items: center; gap: 8px; }
+.cn-dialog .cn-provider-mark { margin: 0; }
+.cn-dialog form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; font-size: var(--ow-font-size-14); line-height: var(--ow-font-line-20); }
+.cn-dialog p { margin: 0; color: var(--ow-color-on-surface-variant); }
+.cn-dialog .cn-error { color: var(--ow-color-error); }
+.cn-dialog .fl-conn-hint { margin-top: -8px; font-size: var(--ow-font-size-13); }
+.cn-dialog .fl-conn-group { margin: 0; padding: 0 12px; background: var(--ow-color-surface-container-low); }
+.cn-dialog .fl-conn-group > summary { margin: 0; padding-block: 12px; font-weight: var(--ow-font-weight-medium); }
+.cn-dialog .fl-conn-group > :not(summary) { margin-bottom: 12px; }
+.cn-dialog .fl-conn-check { display: flex; align-items: center; gap: 8px; min-height: var(--ow-control-height-40); }
+.cn-dialog .fl-conn-fields { row-gap: 16px; }
+.cn-dialog .fl-conn-field { display: grid; min-width: 0; gap: var(--ow-control-gap-label); font-weight: var(--ow-font-weight-medium); }
+.cn-dialog .fl-conn-field :is(input,select) { min-width: 0; width: 100%; box-sizing: border-box; height: var(--ow-control-height-40); padding-inline: 12px; border: 1px solid var(--ow-color-outline); border-radius: var(--ow-radius-8); background-color: var(--ow-color-surface); color: var(--ow-color-on-surface); font: inherit; font-weight: var(--ow-font-weight-regular); }
+.cn-dialog textarea[readonly] { field-sizing: content; min-height: var(--ow-control-height-40); resize: vertical; overflow-wrap: anywhere; background: var(--ow-color-surface-container-low); font: var(--ow-font-size-13)/var(--ow-font-line-20) var(--ow-font-family-mono); }
+.cn-dialog .ow-ui-btn { min-height: var(--ow-control-height-40); height: auto; white-space: normal; }
+@media (max-width: 600px) {
+  .ow-ui-dialog.cn-dialog { padding: 16px; }
+  .cn-dialog .ow-ui-dialog-actions { margin-block-start: 12px; }
+}
 .cn-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; padding: .5rem 1rem; border-top: 1px solid var(--ow-color-outline-variant); }
 .cn-held { display: grid; gap: .5rem; }
 .cn-held del { color: var(--ow-color-on-surface-variant); }

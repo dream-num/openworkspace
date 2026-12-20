@@ -7,6 +7,7 @@ import { appById } from "@open-workspace/client-core/apps";
 import { useT } from "@open-workspace/client-core/i18n";
 import { displayTimeZone } from "@open-workspace/client-core/localization";
 import { Modal } from "@open-workspace/client-core/shell";
+import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
 import { CalendarDays, Check, ChevronDown, X } from "@open-workspace/client-core/ui/icons";
 import type { ProjectRecord } from "@open-workspace/core/projects";
 import { addDays, addLocal, createTimeService, localMilliseconds } from "@open-workspace/intl/time";
@@ -133,10 +134,10 @@ export function ProjectComposer({ draft, goal, busy, problem, close, create }: {
           }} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setChoosing(false); }}>
             {t("projects.team.owner")}
             <div>
-              <PersonChip id={owner.id} name={owner.name} avatarOnly/>
+              <PersonChip id={owner.id} name={owner.name}/>
               <button type="button" ref={ownerButton} aria-expanded={choosing} aria-controls={choosing ? ownerList : undefined}
                 aria-label={t("projects.team.owner")} onClick={() => setChoosing(!choosing)}>
-                <bdi>{owner.name}</bdi><ChevronDown size={16}/>
+                <ChevronDown size={16}/>
               </button>
             </div>
             {choosing && <section className="pt-owner-list" id={ownerList} aria-label={t("projects.team.owner")}>
@@ -151,7 +152,7 @@ export function ProjectComposer({ draft, goal, busy, problem, close, create }: {
           </div>
           <label>{t("projects.panel.taskDue")}<LocalDateField type="date" value={due} onChange={e => setDue(e.target.value)}/></label>
         </div>
-        {!!start && <label className="pt-busy"><input type="checkbox" checked={occupied} onChange={e => setOccupied(e.target.checked)}/>{t("projects.plan.occupied")}</label>}
+        {!!start && <label className="pt-busy"><Checkbox checked={occupied} onChange={e => setOccupied(e.target.checked)}/>{t("projects.plan.occupied")}</label>}
       </fieldset>
       <TaskExtras goal={goal} value={extras} change={setExtras} first={start.slice(0, 10)} last={end.slice(0, 10)}/>
       {created && !busy && <p>{t("projects.plan.created")}</p>}

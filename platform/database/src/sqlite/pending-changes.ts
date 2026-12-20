@@ -83,7 +83,8 @@ export function sqlitePendingChanges(database: SqliteDatabase): PendingChangesRe
       return row && pendingChangeFromRow(row);
     },
     listPendingChanges: (workspaceId, filter = {}) => {
-      const clauses = ["workspace_id = ?"];
+      // Exclude retired project reviews before the limit so they cannot hide active requests.
+      const clauses = ["workspace_id = ?", "target_kind <> 'projects.decision'"];
       const params: unknown[] = [workspaceId];
       if (filter.ownerUserId) { clauses.push("owner_user_id = ?"); params.push(filter.ownerUserId); }
       if (filter.statuses && filter.statuses.length > 0) {

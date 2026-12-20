@@ -1,5 +1,27 @@
 // Only exact defaults are eligible for display translation. The English text also identifies legacy values.
 export const starterLabels: Record<string, Record<string, readonly [string, string]>> = {
+  "simple-memo": {
+    "field.reason": ["Proposal", "签报正文"],
+    "node.manager": ["Manager review", "直属主管审批"],
+  },
+  "simple-leave": {
+    "field.startDate": ["Start date", "开始日期"],
+    "field.endDate": ["End date", "结束日期"],
+    "field.reason": ["Handover notes", "交接说明"],
+    "node.manager": ["Manager review", "直属主管审批"],
+  },
+  "simple-expenses": {
+    "field.reason": ["Details", "事由"],
+    "field.amount": ["Amount", "金额"],
+    "field.currency": ["Currency", "币种"],
+    "node.manager": ["Manager review", "直属主管审批"],
+  },
+  "simple-purchase": {
+    "field.reason": ["Purchase details", "采购需求"],
+    "field.amount": ["Amount", "金额"],
+    "field.currency": ["Currency", "币种"],
+    "node.manager": ["Manager review", "直属主管审批"],
+  },
   "expense-claim": {
     "description.legacy": ["Reimburse business expenses with itemized lines and server-computed totals. Claims over 10,000 route to Finance leadership after manager review.", "包含明细行和服务端自动汇总金额的费用报销申请。超过 10,000 的申请在直属主管审批后自动路由至财务负责人。"],
     "field.title": ["Expense title", "报销标题"],

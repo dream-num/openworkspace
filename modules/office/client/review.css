@@ -1,0 +1,13 @@
+/* Keep the first track in the three-column workbench grid so the canvas takes the flexible track. */
+[data-office-review="slide"] [data-u-comp="left-sidebar"] {
+  width: 0 !important;
+  overflow: hidden !important;
+  visibility: hidden;
+}
+[data-office-review="slide"] header:has(> button),
+[data-office-review="board"] [data-board-left-toolbar],
+[data-office-review="board"] [data-board-top-right-menu],
+[data-office-review="base"] [data-u-comp="base-add-view-button"],
+[data-office-review="base"] [data-u-comp="base-table-sidebar-new-button"] {
+  display: none !important;
+}

@@ -2,6 +2,35 @@
 
 What a server needs, which database to choose, and how to keep and move its data. Running a copy on one's own machine is in the [README](../../README.md#run-locally); licenses, accounts and modules are set as it says there. For a step-by-step single-machine trial on a private LAN IP (`192.168.x.x`) with one-click OS trust, phone QR codes, outbound-internet push notifications and AI features, and what still waits for a public domain, see the [local-network trial guide](trial.md).
 
+## Native engines
+
+The [engine workflow](../../.github/workflows/engine-release.yml) publishes the search binding and native mail executable separately from the OWS server. A checkout tries the release matching its Rust sources and build inputs during online `pnpm install`. Use `pnpm engines:fetch` to retry. Local builds and installed platform packages take precedence. The packaged server continues to use optional npm dependencies.
+
+## Local recording
+
+With Recording selected, run `pnpm install` and `pnpm start` in the checkout. For the installed server, run `ows install` and `ows start` with the same data directory. At the first interactive installation, answer **y** to download the local tools. **Enter skips the download.** The choice is local to the data directory. CI, offline and unattended installs skip the question. The installer keeps the LGPL build of `ffmpeg` and `ffprobe` under `<data>/services/recorder`. Once installed, the local recorder starts in a separate process on loopback. Existing external recorder settings take precedence. A packaged server still needs a [media service](../../apps/server/README.md) for calls.
+
+**Permission starts off.** As a deployment administrator, open **Admin › Apps › Recording › Allow recording for all organizations**, choose **Change**, check **On** and save. The change applies immediately. Each organization can still turn off **Allow recording** for itself. If a host explicitly sets `WORKSPACE_RECORDING_ALLOWED=false` or sets `recording.allowed` to false in the deployment file, remove the denial and restart before using Admin. **Automatically record meetings** is a separate setting and defaults to off.
+
+**Choose the file format.** In **Admin › Apps › Recording › Meeting recording format**, a deployment administrator can select **MP4 (H.264 + Opus)**, the default, or **WebM (VP8 + Opus)** for all organizations. The host fallback is `WORKSPACE_RECORDING_OUTPUT_FORMAT=mp4` or `webm`. Each session takes the current setting when it opens. A change leaves current and saved recordings alone.
+
+Both options accept VP8 and H.264 cameras and presentations in the same meeting. Meet keeps its negotiated codecs, effects and capture resolution. The recorder copies tracks during the call and renders the chosen video after capture. Audio-only mixes use Ogg with Opus. Interrupted inputs or a missing encoder can leave just the original tracks. A WebM deployment still needs H.264 decoding for H.264 sources.
+
+| Choice | Checkout | Installed server |
+| --- | --- | --- |
+| Disable local recording tools | `WORKSPACE_LOCAL_RECORDER=off pnpm install` | `ows install --no-recorder` |
+| Skip only this launch | `pnpm start --no-recorder` | `ows start --no-recorder` |
+| Install or restore the local recorder | `pnpm recorder:install` | `ows install --recorder` |
+| Build from pinned sources explicitly | `pnpm recorder:install --build` | `ows install --build-recorder` |
+
+These options leave existing recordings, tools and the media service alone. Set `WORKSPACE_LOCAL_RECORDER=off` in the environment to keep skipping it across installations. External services use `WORKSPACE_RECORDING_URL` and `WORKSPACE_RECORDING_SECRET`. To prohibit recording altogether, turn off the deployment setting.
+
+The installer downloads a matching archive from GitHub Releases, checks its SHA-256 digest and tests both tools before moving them into the cache. The [recorder workflow](../../.github/workflows/recorder-tools.yml) publishes verified tools for glibc Linux and macOS on x64 and arm64, and Windows x64. Checkout and packaged installers select the same recipe-specific tag. If a build is still running, retry the install once it finishes or use the explicit build command. A missing package never triggers compilation during a normal install. A checkout can continue without the optional service. To provide your own compatible tools set both `WORKSPACE_FFMPEG` and `WORKSPACE_FFPROBE`.
+
+OpenH264 Video Codec provided by Cisco Systems, Inc. Each host downloads the unmodified module separately from `ciscobinary.openh264.org`. The installer verifies its pinned SHA-256 and saves [Cisco's license](https://www.openh264.org/BINARY_LICENSE.txt) in `OpenH264-BINARY-LICENSE.txt` beside the notices. Review the conditions for your use, especially for paid video services. Use the disable and restore commands above to control use of this module. The download requires tar and bzip2 (or 7z on Windows). The Apple silicon test build occupied about 14 MiB on disk.
+
+Building the [pinned sources](../../apps/cli/src/recorder-build.ts) also requires a compiler toolchain, make, pkg-config, a POSIX shell and tar with xz support. Use patchelf on Linux, Command Line Tools and pkgconf on macOS, or MSYS2 UCRT64 on Windows. Tools stay outside the system PATH.
+
 ## Connect an existing model for AI features
 
 You can install and run the workspace without a model. Both public deployments and local-network trials that reach the internet outbound ([trial.md](trial.md#what-works-lan-only-with-outbound-internet-or-with-a-public-domain)) can connect to external or self-hosted model providers.
@@ -255,7 +284,7 @@ To add recording, keep those settings and add the following to the same private 
 | --- | --- |
 | `WORKSPACE_RECORDING_URL` | `http://media:3040`, the private endpoint in the media service's network namespace |
 | `WORKSPACE_RECORDING_SECRET` | Separate secret shared by the workspace and recorder |
-| `WORKSPACE_RECORDING_ALLOWED` | `true` permits authorized hosts to start recording, subject to organization rules |
+| `WORKSPACE_RECORDING_ALLOWED` | Leave unset to manage permission in Admin. Set `false` to prohibit recording or `true` to allow it subject to narrower settings. |
 | `FFMPEG_URL`, `FFMPEG_SHA256` | Operator-chosen archive URL and SHA-256 for the static LGPL FFmpeg/ffprobe build with libopus and libvpx described in the [recorder build instructions](../../services/recorder/README.md) |
 
 Run `docker compose --profile recorder up -d --build`. This also enables the media service. The recorder uses a persistent `recorder-data` volume for in-progress capture. Only the media worker's participant port is published. Recorder RTP stays on loopback between the two services. Use `docker compose --profile recorder ps` to check both services. Configure and enable the speech and meeting-minutes models in Administration to transcribe finished recordings and generate cited minutes.

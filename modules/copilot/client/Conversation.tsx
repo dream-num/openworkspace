@@ -267,8 +267,6 @@ function stepTitle(capability: string, scoped: boolean, t: ReturnType<typeof use
   if (capability === "office.slide.add") return t("copilot.step.addSlides");
   if (capability === "workspace.task.get") return t("copilot.step.checkTask");
   if (capability === "sites.part.read") return t("copilot.sitePart.read");
-  if (capability === "projects.decision.get") return t("copilot.step.readDecision");
-  if (capability === "projects.policy.listPins") return t("copilot.step.readPinnedPolicies");
   if (capability === "sites.part.replace") return t("copilot.sitePart.replace");
   if (scoped && capability === "automation.connection.read") return t("copilot.source.read");
   if (scoped && capability === knowledgeCapabilities.search.id) return t("copilot.source.search");
@@ -513,7 +511,6 @@ function TurnView({ turn, target, store, sourceLabels, showFeedbackRequest }: { 
 /** What to ask first, by what is open. */
 function suggestionsFor(resolved: ResolvedContext | null | undefined) {
   if (resolved?.providerId === providerId("projects", "project") && resolved.sight === "content") return ["summarizeProject", "whatCanYouDo"];
-  if (resolved?.providerId === providerId("projects", "detail") && resolved.sight === "content") return ["summarizeDecision", "whatCanYouDo"];
   if (resolved?.providerId === providerId("drive", "documents")) return hasDriveDocuments(resolved) ? ["referenceDocuments"] : [];
   if (resolved?.providerId === providerId("drive", "document")) return driveDocument(resolved) ? ["summarizeDriveDocument"] : ["whatCanYouDo"];
   if (inlineDocument(resolved) && resolved?.resources[0]?.may.edit) return ["inlineDocumentSummary", "summarizeFile", "whatCanYouDo"];
@@ -566,7 +563,7 @@ export function Conversation({ wide = false, tools, setupStore, privateThread }:
   const scope = !setupStore && identity && who?.principal?.workspace?.role !== "guest"
     ? JSON.stringify([identity, privateThread?.session ?? "regular", privateThread?.generation ?? 0]) : undefined;
   const hasSources = conversation.turns.some(turn => turn.run.sourceSelection?.length || turn.run.searchSources);
-  const showsNotice = privateThread?.notices.some(notice => notice.preparation || notice.minutes || notice.todo || notice.followup || notice.report || notice.highlight);
+  const showsNotice = privateThread?.notices.some(notice => notice.projects || notice.preparation || notice.minutes || notice.todo || notice.followup || notice.report || notice.highlight);
   useSourceRefresh(hasSources ? store.checkedAnswers : undefined, showsNotice ? privateThread?.refresh : undefined);
   const { text: outgoing, refs } = prompt.serialized();
   const [exitAfter, setExitAfter] = useState(store.exitedProject.current);
@@ -1210,8 +1207,15 @@ export function Conversation({ wide = false, tools, setupStore, privateThread }:
   />;
   const entries = conversation.turns.map(turn => ({ at: turn.run.startedAt, node: turnEntry(turn) }));
   if (privateThread) {
+    const reviews = privateThread.notices.flatMap(entry => entry.projects ?? []);
+    const latestReview = privateThread.notices.filter(entry => entry.projects?.length).at(-1);
     for (const notice of privateThread.notices) entries.push({ at: notice.at, node: <article key={`notice-${notice.id}`} className="cp-agent-notice" aria-label={t("copilot.private.notice")}>
-      <NoticeCard notice={notice} refresh={privateThread.refresh}/>
+      <NoticeCard notice={notice} refresh={privateThread.refresh} reviews={notice === latestReview ? reviews : undefined}
+        review={offerSources && !blocked && !submitting && !draft && !sourceConflict && !turnSources.selected.length ? selected => {
+          const initial = starterProjects(selected, t(selected.length > 1 ? "copilot.projectAlert.comparePrompt" : "copilot.projectAlert.prompt"));
+          resetComposer(initial.text, initial.tokens);
+          requestAnimationFrame(prompt.focus);
+        } : undefined}/>
       <AiFeedbackControls
         outputId={notice.id}
         outputKind={notice.minutes || notice.meetingRecap ? "meeting_minutes" : "proactive_message"}

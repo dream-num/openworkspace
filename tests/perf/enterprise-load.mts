@@ -131,7 +131,7 @@ async function call<T>(node: Pick<Node, "address">, session: Session, operation:
 
 const reads = [
   "calendar.event.list", "todos.item.list", "forms.response.mine", "sites.project.get", "contacts.contact.list", "automation.decision.list",
-  ...(workflowsOnly ? [] : ["projects.decision.list"]),
+  ...(workflowsOnly ? [] : ["projects.project.list"]),
 ];
 async function exercise(node: Pick<Node, "address">, session: Session, operation: string) {
   const { person } = session;
@@ -148,10 +148,10 @@ async function exercise(node: Pick<Node, "address">, session: Session, operation
     assert.equal(result.id, person);
     assert(result.access.canEdit);
     assert.equal(result.version, session.expected);
-  } else if (operation === "projects.decision.list") {
-    const result = await call<{ decisions: { id: string; ownerId: string }[] }>(node, session, operation, { role: "owner" });
-    assert.equal(result.decisions.length, session.expected);
-    assert(result.decisions.every(row => row.ownerId === person && row.id.startsWith(person + "-")));
+  } else if (operation === "projects.project.list") {
+    const result = await call<{ goals: { id: string; ownerId: string }[] }>(node, session, operation, { role: "owner" });
+    assert.equal(result.goals.length, session.expected);
+    assert(result.goals.every(row => row.ownerId === person && row.id.startsWith(person + "-")));
   } else if (operation === "automation.decision.list") {
     const result = await call<{ id: string }[]>(node, session, operation, {});
     assert.equal(result.length, large ? Math.min(50, session.expected * 5) : 1);

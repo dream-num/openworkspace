@@ -1,0 +1,7 @@
+.ap-date { display: grid; position: relative; min-width: 0; }
+.ap-date > span {
+  position: absolute; inset-inline: 10px 36px; top: 50%; transform: translateY(-50%);
+  pointer-events: none; white-space: nowrap; background: var(--ow-color-surface);
+}
+.ap-date input:focus + span { display: none; }
+.ap-date input:not(:focus):has(+ span)::-webkit-datetime-edit { color: transparent; }

@@ -1,9 +1,21 @@
-import { createContext, useContext, useRef } from "react";
+import { createContext, useContext, useRef, type HTMLAttributes, type ReactNode } from "react";
 import { useT } from "../i18n";
 import { Search, X } from "../ui/icons";
 import { pageSurfaceFrame } from "./own";
 import type { PageSurfaceProps } from "./places";
 import { useRegisterPageSurface } from "./shell-store";
+
+/** The pack may already put the action in its header. Otherwise only the list below it scrolls. */
+export function SurfaceSidebar({ as: Tag = "nav", action, listClassName, children, ...props }: HTMLAttributes<HTMLElement> & {
+  as?: "nav" | "aside" | "div";
+  action?: ReactNode;
+  listClassName?: string;
+}) {
+  return <Tag {...props}>
+    {action}
+    <div className={listClassName ? `ow-sidebar-list ${listClassName}` : "ow-sidebar-list"}>{children}</div>
+  </Tag>;
+}
 
 /** Standard search input used in `PageSurface` `barSearch` places (renders as `.ph-search` in inline bars and lifts cleanly to topBar in persistent shells). */
 export function SurfaceSearchBox({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {

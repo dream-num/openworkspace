@@ -24,6 +24,19 @@ Use this runbook when setting up or maintaining approval templates, conditional 
 2. Read any template and its immutable version history with `capability:approvals.template.get`.
 3. Confirm whether the administrator holds organization-wide or department-scoped `approvals.templates.manage` privileges before editing org-wide templates versus department-scoped templates (`scopeDepartmentId`).
 
+## Business categories and analytics
+
+Use `capability:approvals.category.list` to inspect the catalog and its current revision. With organization-wide `approvals.categories.manage`, use `capability:approvals.category.change` with that revision. Check template usage before disabling. Confirm the destination before merging. The old id remains queryable, but a merge cannot be reversed. Refresh after a revision conflict.
+
+With `approvals.analytics.read`, use `capability:approvals.report.get` for aggregates within the requester's department scope. The default is the last 30 days. Compare the combined view with `original: true` to split merged keys. An empty category id selects requests with no classification. Individual drill-downs through `capability:approvals.hub.list` require independent record access. A signed-in person can save filters and subscribe to private summaries with `capability:approvals.report.save`.
+
+## Author or revise an approval workflow
+
+1. Use `capability:approvals.template.describe` for the available rules and schema. For an edit read the stored template first. Keep its ID and use its updatedAt as expectedRevision. Preserve untouched fields, branch IDs and policy settings. A new workflow starts without an ID.
+2. Use `capability:approvals.template.plan` with ordered edits, or `capability:approvals.template.generate` with a goal when the organization has enabled the model feature. Disclose that the goal, field labels and routing rules go to the configured model. Treat replies as proposals. Ask the author to resolve ambiguous departments by full path. Never invent a person, department or role ID.
+3. Run `capability:approvals.template.validate` with the returned design and `capability:approvals.template.simulate` with representative samples on both sides of each condition. Show the first matching branch, reviewers, exceptions and blockers to the author. These operations do not submit requests.
+4. Save the approved proposal using `capability:approvals.template.draft.save`. Do not set publish on create or update. Use `capability:approvals.template.review` on the stored draft with its new expectedRevision. Present the changes and scope. Ask for separate, explicit confirmation before publishing with that revision and reviewKey. On conflict, refresh and review again. A published template grants no authority to decide individual requests.
+
 ## Steps
 
 1. Create a new template with `capability:approvals.template.create` (defining `formSchema`, `chainSpec`, `specialCases`, optional `departmentOverrides`, `submitterAudience`, and `scopeDepartmentId` for department administrators).

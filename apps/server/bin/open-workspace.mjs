@@ -56,7 +56,10 @@ Usage:
   ows <module> <noun> <verb> [<value> …] [--<field> <value> …]
 
 Server & host commands (on this machine):
-  ows start [--lan-https] [--data DIRECTORY] [--port PORT] [--features drive,office,… | --without chat,meet | --interactive | --answers FILE] [--roles api,collab,worker | live | gateway | search]
+  ows install [--data DIRECTORY] [--recorder | --no-recorder | --build-recorder] [--dry-run]
+      Prepare this server. Meeting recording tools are optional. Press Enter to skip installation.
+      OpenH264 Video Codec provided by Cisco Systems, Inc. Use --no-recorder to disable.
+  ows start [--no-recorder] [--lan-https] [--data DIRECTORY] [--port PORT] [--features drive,office,… | --without chat,meet | --interactive | --answers FILE] [--roles api,collab,worker | live | gateway | search]
       Start Open Workspace (default command). Installs all built features on first run with no prompt; pass --features or --without to customize, or --interactive to choose in the terminal.
       Data lives in ~/.open-workspace (or WORKSPACE_DATA / --data); people open http://localhost:3010.
       A local installation console starts with: WORKSPACE_AUTH=local ows start --login-link.
@@ -106,7 +109,7 @@ General:
   ows version | --version | -v           Show the ows version`;
 
 const subHelp = {
-  start: `Usage: ows start [--lan-https] [--data DIRECTORY] [--port PORT] [--features drive,office,… | --without chat,meet | --interactive | --answers FILE] [--yes] [--roles api,collab,worker | live | gateway | search] [--login-link]
+  start: `Usage: ows start [--no-recorder] [--lan-https] [--data DIRECTORY] [--port PORT] [--features drive,office,… | --without chat,meet | --interactive | --answers FILE] [--yes] [--roles api,collab,worker | live | gateway | search] [--login-link]
 
 Start the Open Workspace server and serve the bundled web application.
 By default all built features are installed on first run with no interactive prompt; pass --features or --without to trim features, or --interactive to choose in the terminal.
@@ -260,7 +263,7 @@ async function dispatch(args) {
     const { values } = parseOptions({
       args: startArgs,
       options: {
-        data: { type: "string" }, port: { type: "string" }, roles: { type: "string" }, service: { type: "boolean" }, "login-link": { type: "boolean" }, help: { type: "boolean", short: "h" },
+        "no-recorder": { type: "boolean" }, data: { type: "string" }, port: { type: "string" }, roles: { type: "string" }, service: { type: "boolean" }, "login-link": { type: "boolean" }, help: { type: "boolean", short: "h" },
         "lan-https": { type: "boolean" }, features: { type: "string" }, without: { type: "string" }, interactive: { type: "boolean" }, answers: { type: "string" }, yes: { type: "boolean", short: "y" },
       },
     });
@@ -299,10 +302,29 @@ async function dispatch(args) {
     await startMailTest(process.env.WORKSPACE_DATA, process.env);
     const { readNodeFile } = await import("../runtime/platform/server-core/src/cluster/node-file.js");
     const { readConfig, serviceLanHttps } = await import("../runtime/platform/server-core/src/config.js");
+    const { recorderEnabled, recorderDisabled, recorderHome, hasRecorderTools, recorderTools, launchRecorder } = await import("../runtime/apps/cli/src/recorder-tools.js");
     for (const [role, service] of Object.entries(localServices)) {
       if (service.url && (settings?.[service.url] || settings?.[service.secret] || process.env[service.prefix + "_URL"] || process.env[service.prefix + "_SECRET"])) continue;
       try {
-        if (!readNodeFile(join(prepared.data, "services", role))) continue;
+        const enrolled = readNodeFile(join(prepared.data, "services", role));
+        if (role === "recorder") {
+          const home = recorderHome(prepared.data);
+          if (values["no-recorder"] || recorderDisabled(home) || !recorderEnabled(process.env, settings)) continue;
+          if (!enrolled) {
+            if (!hasRecorderTools(home) && !(process.env.WORKSPACE_FFMPEG && process.env.WORKSPACE_FFPROBE)) continue;
+            const running = await launchRecorder({
+              entry: join(root, "runtime/services/recorder/main.js"), home, data: prepared.data, env: process.env,
+              secret: createHmac("sha256", installationKey).update("Open Workspace local recorder RPC").digest("base64url"),
+            });
+            Object.assign(process.env, running.env);
+            process.once("exit", () => running.child.kill());
+            running.child.unref();
+            running.child.channel?.unref();
+            continue;
+          }
+          if (hasRecorderTools(home)) Object.assign(process.env, await recorderTools(home, process.env));
+        }
+        if (!enrolled) continue;
         const { localServiceMembership } = await import("../runtime/apps/api/src/cluster-cli.js");
         const { HEARTBEAT_MS } = await import("../runtime/platform/core/src/cluster.js");
         const { version } = JSON.parse(await readFile(join(root, "package.json"), "utf8"));

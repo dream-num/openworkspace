@@ -1,8 +1,11 @@
+import type { AwayDelegatePort } from "@open-workspace/server-core/approvals";
 import { createHash, randomUUID } from "node:crypto";
+import { APPROVAL_REQUEST_RESOURCE } from "@open-workspace/core/approvals";
+import type { Authorization } from "@open-workspace/server-core/authorization";
 import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import {
-  FILE_APPROVAL_HISTORY_KINDS, FILE_APPROVAL_MODES, FILE_APPROVAL_STATUSES, FILE_APPROVAL_STEP_DECISIONS,
+  approvalReferences, FILE_APPROVAL_HISTORY_KINDS, FILE_APPROVAL_MODES, FILE_APPROVAL_STATUSES, FILE_APPROVAL_STEP_DECISIONS,
   FILE_APPROVAL_TARGET_KINDS, FILE_LOCK_REASONS, fileLockRefusalMessage, formatApprovalSummary,
   type DriveApprovalPolicy, type FileApprovalHistoryEntry, type FileApprovalHistoryKind, type FileApprovalMode,
   type FileApprovalStatus, type FileApprovalStepView, type FileApprovalTarget, type FileApprovalView,
@@ -19,11 +22,14 @@ import { placesOf, type ConfigurationService } from "@open-workspace/server-core
 import type { ServerConfigDefinition } from "@open-workspace/server-core/config/values";
 import { callerOf, type Caller } from "@open-workspace/server-core/documents";
 import type { ApprovalRoleResolver, DriveApprovalsPort } from "@open-workspace/server-core/drive-approvals";
-import type { ProjectIdentityPort, DecisionSourcePort } from "@open-workspace/server-core/projects";
+import type { ProjectIdentityPort } from "@open-workspace/server-core/projects";
+import { moduleMessages } from "@open-workspace/server-core/localization";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { Requests } from "@open-workspace/server-core/requests";
 import type { FilesAccess } from "./access.ts";
 import type { Announce } from "./documents.ts";
+import english from "./messages.ts";
+import chinese from "./messages.zh-CN.ts";
 import type {
   FilesRepository, OwnedFile, StoredContent, StoredFileApproval, StoredFileApprovalHistory,
   StoredFileApprovalStep, StoredFileLock, StoredFileVersion,
@@ -49,6 +55,8 @@ import { isMounted } from "./sources.ts";
  * - Integrates with AP3's request service for phone/link decisions and expiry tracking, and exposes
  *   `DRIVE_APPROVALS_PORT` for Wave 2's `modules/approvals` hub.
  */
+
+const approvalMessages = moduleMessages(english, { "zh-CN": chinese });
 
 export const DRIVE_APPROVAL_REQUEST_ALLOWED = "drive.approvals.requestAllowed";
 export const DRIVE_APPROVAL_ALLOW_EXTERNAL = "drive.approvals.allowExternalApprovers";
@@ -78,17 +86,19 @@ export const driveApprovalSettings: ServerConfigDefinition[] = [{
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_APPROVERS = 25;
-const MAX_MESSAGE = 2_000;
+const MAX_MESSAGE = 50_000;
 const MAX_COMMENT = 2_000;
 
 export interface DriveApprovalsOptions {
+  categories?: () => { resolve(context: ExecutionContext, id: string): Promise<NonNullable<FileApprovalView["classification"]>> } | undefined;
+  awayDelegate?: () => AwayDelegatePort | undefined;
+  authorization?: Authorization;
   repository: FilesRepository;
   access: FilesAccess;
   announce: Announce;
   configuration: ConfigurationService;
   memberships?: Memberships;
   requests?: Requests;
-  decisionSource?: () => DecisionSourcePort | undefined;
   projectIdentity?: () => ProjectIdentityPort | undefined;
   now?: () => number;
 }
@@ -242,6 +252,13 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
     });
   }
 
+  async function retainUpload(store: FilesRepository, workspace: string, file: { id: string; kind: string }, version: StoredFileVersion) {
+    if (file.kind !== "upload") return;
+    if (!version.contentHash || !await store.retainUpload(workspace, file.id, version.contentHash)) {
+      throw new WorkspaceError("conflict", "The submitted upload is no longer available.");
+    }
+  }
+
   async function ensureCurrentVersion(
     store: FilesRepository,
     workspace: string,
@@ -298,42 +315,95 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
     return firstPending && firstPending.decision === "pending" ? [firstPending] : [];
   }
 
+  // Keep the original seats for the version stamp. Resolve the acting reviewer
+  // again at each read and decision, including after an edit or a sequential handoff.
+  async function fileDelegates(workspace: string, approval: StoredFileApproval, steps: StoredFileApprovalStep[]) {
+    const port = options.awayDelegate?.();
+    const delegates = new Map<string, string>();
+    if (!port || approval.status !== "pending") return delegates;
+    const active = activeStepsOf(approval.mode, steps);
+    const occupied = new Set(steps.flatMap(s => [...s.resolvedUserIds, ...s.memberDecisions.map(vote => vote.userId)]));
+    const at = now();
+    const assignedAt = approval.mode === "sequential"
+      ? Math.max(approval.createdAt, ...steps.map(s => s.decidedAt ?? 0)) : approval.createdAt;
+    for (const step of active) {
+      for (const id of step.resolvedUserIds) {
+        if (id.startsWith("external:") || step.memberDecisions.some(m => (m.onBehalfOfUserId ?? m.userId) === id)) continue;
+        const rule = await port.getActiveDelegate(workspace, id, at);
+        if (!rule || rule.delegateUserId === approval.requestedBy || occupied.has(rule.delegateUserId)) continue;
+        if (!rule.transferPending && Math.max(rule.updatedAt ?? 0, rule.startsAt ?? 0) > assignedAt) continue;
+        const member = await memberships?.membership?.(workspace, rule.delegateUserId);
+        if (member?.state !== "active" || member.role === "guest") continue;
+        // A substitute must independently be able to read the file being approved.
+        const reviewer = callerOf({
+          workspace, role: member.role, actor: { id: rule.delegateUserId, name: rule.delegateUserId, kind: "person" },
+          scopes: ["read"], channel: "page", requestId: randomUUID(),
+        });
+        if (!await access.may(reviewer, approval.fileId, "read")) continue;
+        delegates.set(id, rule.delegateUserId);
+        occupied.add(rule.delegateUserId);
+      }
+    }
+    return delegates;
+  }
+
+  function actingStep(step: StoredFileApprovalStep, delegates: Map<string, string>) {
+    return { ...step, resolvedUserIds: step.resolvedUserIds.map(id => delegates.get(id) ?? id) };
+  }
+
+  async function approvalRequester(
+    workspace: string, requesterContext: ExecutionContext | undefined, approval: StoredFileApproval,
+  ): Promise<ExecutionContext> {
+    // Always attribute AP3 requests to the approval's original requester, never to a Step 1 decider or file editor.
+    if (requesterContext && requesterContext.workspace === workspace && requesterContext.actor.id === approval.requestedBy) {
+      return requesterContext;
+    }
+    const people = await peopleMap(workspace, [approval.requestedBy]);
+    const membership = memberships?.membership ? await memberships.membership(workspace, approval.requestedBy) : undefined;
+    return {
+      workspace,
+      role: membership?.role ?? "member",
+      actor: {
+        id: approval.requestedBy,
+        name: nameOf(people, approval.requestedBy),
+        kind: membership ? "person" : "service",
+      },
+      scopes: ["read", "write"],
+      channel: requesterContext?.channel ?? "page",
+      requestId: requesterContext?.requestId ?? randomUUID(),
+    };
+  }
+
   async function issueRequestsForActiveSteps(
     workspace: string,
     requesterContext: ExecutionContext | undefined,
     approval: StoredFileApproval,
     fileName: string,
     steps: StoredFileApprovalStep[],
+    changedReviewers?: ReadonlySet<string>,
   ): Promise<void> {
     if (!requests || approval.status !== "pending") return;
     const active = activeStepsOf(approval.mode, steps);
     if (!active.length) return;
-    // Always attribute AP3 requests to the approval's original requester, never to a Step 1 decider or file editor.
-    let askContext: ExecutionContext;
-    if (requesterContext && requesterContext.workspace === workspace && requesterContext.actor.id === approval.requestedBy) {
-      askContext = requesterContext;
-    } else {
-      const people = await peopleMap(workspace, [approval.requestedBy]);
-      const membership = memberships?.membership ? await memberships.membership(workspace, approval.requestedBy) : undefined;
-      askContext = {
-        workspace,
-        role: membership?.role ?? "member",
-        actor: {
-          id: approval.requestedBy,
-          name: nameOf(people, approval.requestedBy),
-          kind: membership ? "person" : "service",
-        },
-        scopes: ["read", "write"],
-        channel: requesterContext?.channel ?? "page",
-        requestId: requesterContext?.requestId ?? randomUUID(),
-      };
-    }
+    const delegates = await fileDelegates(workspace, approval, steps);
+    const askContext = await approvalRequester(workspace, requesterContext, approval);
+    const history = await repository.fileApprovalHistory(workspace, { approvalId: approval.id });
+    const { attachmentIds, attachmentVersions, relatedRequestIds } = approvalReferences(history.find(event => event.eventKind === "requested")?.detail);
     for (const step of active) {
       const internalUsers = step.resolvedUserIds
         .filter((uid) => !uid.startsWith("external:") && uid !== approval.requestedBy)
-        .filter((uid) => !step.memberDecisions.some((m) => m.userId === uid));
+        .filter((uid) => !step.memberDecisions.some((m) => (m.onBehalfOfUserId ?? m.userId) === uid))
+        .map(uid => delegates.get(uid) ?? uid);
       if (!internalUsers.length) continue;
-      if (step.requestId) continue;
+      if (step.requestId) {
+        if (!changedReviewers || !step.resolvedUserIds.some(id => changedReviewers.has(id))) continue;
+        const pending = await requests.get(askContext, step.requestId).catch(() => undefined);
+        if (!pending || pending.state !== "waiting") continue;
+        const unchanged = pending.deciders.length === internalUsers.length &&
+          pending.deciders.every(person => person.kind === "person" && internalUsers.includes(person.id));
+        if (unchanged) continue;
+        if (!await requests.withdraw(workspace, step.requestId, "Approval reassigned")) continue;
+      }
       try {
         const created = await requests.ask(askContext, {
           kind: "confirmation",
@@ -345,6 +415,8 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
           resource: { type: "drive.file", id: approval.fileId, name: fileName },
           shown: {
             targetVersion: String(approval.versionNumber),
+            ...(attachmentIds.length ? { attachments: attachmentIds.map(id => ({ id, ...(attachmentVersions[id] ? { version: String(attachmentVersions[id]) } : {}) })) } : {}),
+            ...(relatedRequestIds.length ? { relatedRequestIds } : {}),
             ...(approval.dueAt ? { dueAt: new Date(approval.dueAt).toISOString() } : {}),
           },
           ...(approval.message ? { message: approval.message } : {}),
@@ -359,11 +431,12 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
         await repository.atomically(async (store) => {
           const freshSteps = await store.fileApprovalSteps(workspace, approval.id);
           const freshStep = freshSteps.find((s) => s.id === step.id);
-          if (freshStep && freshStep.decision === "pending" && !freshStep.requestId) {
+          if (freshStep && freshStep.decision === "pending" && freshStep.requestId === step.requestId && freshStep.memberDecisions.length === step.memberDecisions.length) {
             await store.putFileApprovalStep(workspace, { ...freshStep, requestId: created.id });
           }
           const freshApproval = await store.fileApproval(workspace, approval.id);
-          if (freshApproval && freshApproval.status === "pending" && !freshApproval.requestId) {
+          if (freshApproval && freshApproval.status === "pending" && freshApproval.versionNumber === approval.versionNumber &&
+              (!freshApproval.requestId || freshApproval.requestId === step.requestId)) {
             await store.putFileApproval(workspace, { ...freshApproval, requestId: created.id });
           }
         });
@@ -444,6 +517,7 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
 
     // Reset every pending approval on this file so every approver must approve the new version!
     const pendingApprovals = await store.fileApprovals(workspace, { fileId: file.id, status: "pending" });
+    if (pendingApprovals.length) await retainUpload(store, workspace, file, version);
     const resetRequestsToWithdraw: string[] = [];
     const resetApprovalIds: string[] = [];
 
@@ -526,7 +600,8 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
         const approval = await repository.fileApproval(caller.workspace, approvalId);
         if (!approval || approval.status !== "pending") continue;
         const steps = await repository.fileApprovalSteps(caller.workspace, approvalId);
-        await issueRequestsForActiveSteps(caller.workspace, caller.context, approval, file.name, steps);
+        const context = await approvalRequester(caller.workspace, caller.context, approval);
+        await issueRequestsForActiveSteps(caller.workspace, context, approval, file.name, steps);
       }
     }
   }
@@ -562,9 +637,10 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
     policy: DriveApprovalPolicy,
     detail: Record<string, unknown>,
     emptyMessage: string,
+    reason?: string,
   ): Promise<string[]> {
     const unique = [...new Set(candidateIds)].filter((uid) => uid && uid !== requesterId);
-    if (!unique.length) throw new WorkspaceError("invalid_input", emptyMessage);
+    if (!unique.length) throw new WorkspaceError("invalid_input", emptyMessage, reason ? { detail: { reason } } : {});
     const active: string[] = [];
     if (memberships?.membership) {
       for (const uid of unique) {
@@ -590,7 +666,7 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
       }
       active.push(...unique);
     }
-    if (!active.length) throw new WorkspaceError("invalid_input", emptyMessage);
+    if (!active.length) throw new WorkspaceError("invalid_input", emptyMessage, reason ? { detail: { reason } } : {});
     return active;
   }
 
@@ -661,6 +737,7 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
         policy,
         { groupId },
         "The selected group has no eligible active approvers besides the requester.",
+        "empty_group",
       );
       const names = await memberships.groupNames?.(workspace, [groupId]);
       return {
@@ -684,7 +761,7 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
         if (!next || seen.has(next)) {
           throw new WorkspaceError("invalid_input", i === 0
             ? "No active manager is configured for your account in the organization directory."
-            : `No active manager was found at level ${level} in your reporting chain.`);
+            : `No active manager was found at level ${level} in your reporting chain.`, { detail: { reason: "no_manager" } });
         }
         seen.add(next);
         current = next;
@@ -696,6 +773,7 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
         policy,
         { manager: current },
         "No active manager is configured for your account in the organization directory.",
+        "no_manager",
       );
       const people = await peopleMap(workspace, [managerId]);
       return {
@@ -726,11 +804,12 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
           policy,
           { departmentId: explicitDeptId },
           "No eligible active department head is configured for the selected department.",
+          "no_department_head",
         );
       } else {
         const chain = memberships.departmentChain ? await memberships.departmentChain(workspace, { user: requesterId }) : [];
         if (!chain.length) {
-          throw new WorkspaceError("invalid_input", "You are not assigned to a department. Specify a departmentId explicitly.");
+          throw new WorkspaceError("invalid_input", "You are not assigned to a department. Specify a departmentId explicitly.", { detail: { reason: "no_department_head" } });
         }
         // Walk from the requester's primary department up to root until an eligible active head (not self) is found.
         for (let idx = chain.length - 1; idx >= 0; idx--) {
@@ -754,7 +833,7 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
           }
         }
         if (!eligible.length || !resolvedDeptId) {
-          throw new WorkspaceError("invalid_input", "No eligible active department head is configured in your department hierarchy.");
+          throw new WorkspaceError("invalid_input", "No eligible active department head is configured in your department hierarchy.", { detail: { reason: "no_department_head" } });
         }
       }
       const depts = memberships.listDepartments ? await memberships.listDepartments(workspace) : [];
@@ -814,7 +893,7 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
       const verifiedRole = memberships?.membersByAddress ? (await memberships.membersByAddress(workspace, [email])).get(email) : undefined;
       const internalRole = verifiedRole ?? (memberships?.memberRoleByEmail ? await memberships.memberRoleByEmail(workspace, email) : undefined);
       if (internalRole && internalRole !== "guest") {
-        throw new WorkspaceError("invalid_input", "This email belongs to an active member of this organization; assign them as a person target instead of external.");
+        throw new WorkspaceError("invalid_input", "This email belongs to an active member of this organization; assign them as a person target instead of external.", { detail: { reason: "member_email" } });
       }
       if (!policy.allowExternalApprovers) {
         throw new WorkspaceError("forbidden", policy.externalReason ?? "Your organization's policy does not allow external approvers.", {
@@ -875,13 +954,16 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
     }
     const people = await peopleMap(workspace, userIds);
 
+    const cover = new Map<string, Map<string, string>>();
+    for (const a of approvals) cover.set(a.id, await fileDelegates(workspace, a, stepsByApproval.get(a.id) ?? []));
     return approvals.map((a): FileApprovalView => {
+      const delegates = cover.get(a.id)!;
       const rawSteps = (stepsByApproval.get(a.id) ?? []).sort((x, y) => x.stepOrder - y.stepOrder);
       const active = a.status === "pending" ? activeStepsOf(a.mode, rawSteps) : [];
       const actionableStepIds = viewer && a.status === "pending" && a.requestedBy !== viewer.userId
         ? active
-          .filter((s) => stepMatchesCaller(s, viewer.userId, viewer.email))
-          .filter((s) => !s.memberDecisions.some((m) => m.userId === viewer.userId))
+          .filter((s) => stepMatchesCaller(actingStep(s, delegates), viewer.userId, viewer.email))
+          .filter((s) => !s.memberDecisions.some((m) => m.userId === viewer.userId || m.onBehalfOfUserId === viewer.userId))
           .map((s) => s.id)
         : [];
       const fileMeta = fileMap.get(a.fileId);
@@ -894,6 +976,10 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
         ...(s.targetLabel !== undefined ? { targetLabel: s.targetLabel } : {}),
         requireAll: s.requireAll,
         resolvedUserIds: s.resolvedUserIds,
+        ...(active.includes(s) && delegates.size ? { delegates: s.resolvedUserIds.flatMap(id => {
+          const userId = delegates.get(id);
+          return userId ? [{ userId, onBehalfOfUserId: id }] : [];
+        }) } : {}),
         resolvedUsers: s.resolvedUserIds.map((uid) => {
           const person = people.get(uid);
           if (person) return person;
@@ -924,6 +1010,8 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
         versionId: a.versionId,
         contentRevision: a.contentRevision,
         ...(a.contentHash ? { contentHash: a.contentHash } : {}),
+        classification: a.classification,
+        requesterDepartmentId: a.requesterDepartmentId,
         requestedBy: a.requestedBy,
         requestedByName: nameOf(people, a.requestedBy),
         ...(a.message ? { message: a.message } : {}),
@@ -972,6 +1060,9 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
       message?: string;
       dueAt?: number;
       lockOnRequest?: boolean;
+      attachmentIds?: string[];
+      categoryId?: string;
+      relatedRequestIds?: string[];
     },
   ): Promise<FileApprovalView> {
     const caller = callerOf(context);
@@ -999,6 +1090,29 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
       throw new WorkspaceError("forbidden", "Mounted external read-only files cannot be sent for approval.");
     }
 
+    const attachmentIds = [...new Set(input.attachmentIds)].filter(id => id !== file.id);
+    const classification = input.categoryId ? await options.categories?.()?.resolve(context, input.categoryId) : undefined;
+    if (input.categoryId && !classification) {
+      const t = await approvalMessages(context);
+      throw new WorkspaceError("not_configured", t("drive.approvals.categoryUnavailable"));
+    }
+    const requesterDepartmentId = (await memberships?.departmentChain?.(workspace, { user }))?.at(-1);
+    const relatedRequestIds = [...new Set(input.relatedRequestIds)];
+    if (attachmentIds.length) {
+      for (const id of attachmentIds) await access.check(caller, id, "read");
+      const items = await repository.catalog(workspace, attachmentIds);
+      for (const id of attachmentIds) {
+        const item = items.find(entry => entry.id === id);
+        if (!item || isContainer(item.kind) || isTrashed(items, item) || isMounted(item) || item.protected) {
+          throw new WorkspaceError("invalid_input", "Choose an available Drive file as an attachment.");
+        }
+      }
+    }
+    for (const id of relatedRequestIds) {
+      if (!options.authorization) throw new WorkspaceError("forbidden", "Approval links are unavailable.");
+      await options.authorization.check(context, { workspace, type: APPROVAL_REQUEST_RESOURCE, id }, "read");
+    }
+
     if (!Array.isArray(input.approvers) || input.approvers.length === 0) {
       throw new WorkspaceError("invalid_input", "At least one approver is required.");
     }
@@ -1009,7 +1123,7 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
     if (!FILE_APPROVAL_MODES.includes(mode)) {
       throw new WorkspaceError("invalid_input", "Approval mode must be parallel or sequential.");
     }
-    const message = input.message?.trim() ? input.message.trim().slice(0, MAX_MESSAGE) : undefined;
+    const message = input.message?.trim() ? input.message.trim() : undefined;
     const dueAt = input.dueAt !== undefined ? Math.floor(input.dueAt) : undefined;
     if (dueAt !== undefined && (!Number.isFinite(dueAt) || dueAt <= now())) {
       throw new WorkspaceError("invalid_input", "The due date must be in the future.");
@@ -1031,6 +1145,11 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
         throw new WorkspaceError("not_found", "The file is no longer available.");
       }
       const version = await ensureCurrentVersion(store, workspace, freshFile, user, at);
+      await retainUpload(store, workspace, freshFile, version);
+      const attachmentVersions: Record<string, number> = Object.create(null);
+      for (const id of attachmentIds) {
+        attachmentVersions[id] = await pinAttachment(store, caller, id);
+      }
       const approvalRecord: StoredFileApproval = {
         id: approvalId,
         fileId: freshFile.id,
@@ -1041,6 +1160,7 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
         contentRevision: version.contentRevision,
         ...(version.contentHash ? { contentHash: version.contentHash } : {}),
         requestedBy: user,
+        classification, requesterDepartmentId,
         ...(message ? { message } : {}),
         ...(dueAt !== undefined ? { dueAt } : {}),
         lockOnRequest,
@@ -1075,7 +1195,11 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
         versionNumber: version.versionNumber,
         eventKind: "requested",
         actorId: user,
-        detail: { mode, lockOnRequest, approverIds, ...(message ? { message } : {}), ...(dueAt !== undefined ? { dueAt } : {}) },
+        detail: {
+          mode, lockOnRequest, approverIds, ...(message ? { message } : {}), ...(dueAt !== undefined ? { dueAt } : {}),
+          ...(attachmentIds.length ? { attachmentIds, attachmentVersions } : {}),
+          ...(relatedRequestIds.length ? { relatedRequestIds } : {}),
+        },
         createdAt: at,
       });
       await announce(caller, "drive.approval.requested", {
@@ -1126,48 +1250,6 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
     });
 
     await issueRequestsForActiveSteps(workspace, context, approval, file.name, steps);
-    // Sync Drive file approval into the Decision Layer & any bound active Projects (ADR 0117).
-    const sourcePort = options.decisionSource?.();
-    const identityPort = options.projectIdentity?.();
-    if (sourcePort) {
-      try {
-        const latestVer = await repository.fileVersions(workspace, file.id)
-          .then((list) => list.find((v) => v.versionNumber === approval.versionNumber));
-        const collabRevMatch = latestVer?.note?.match(/\bcollab:(\d+)\b/);
-        const pinnedRev = collabRevMatch ? `collab:${collabRevMatch[1]}` : String(approval.contentRevision);
-        const approverUserIds = [...new Set(steps.flatMap((s) => s.resolvedUserIds).filter((uid) => !uid.startsWith("external:")))];
-        const proposed = await sourcePort.propose(context, {
-          sourceKind: "approval",
-          sourceModule: "files",
-          sourceRef: { workspace, type: "drive.approval", id: approval.id },
-          sourcePath: "structured",
-          question: message ? `Approve "${file.name}" (v${approval.versionNumber}): ${message}` : `Approve "${file.name}" (v${approval.versionNumber})`,
-          ownerId: user,
-          deciderIds: approverUserIds,
-          materials: [{
-            kind: "document",
-            title: `${file.name} (v${approval.versionNumber})`,
-            pinned: {
-              resource: fileRef(workspace, file.id),
-              revision: pinnedRev,
-              anchor: {
-                kind: "source",
-                href: `#/file/${encodeURIComponent(file.id)}?viewSnapshot=1&docVersion=${approval.versionNumber}${collabRevMatch ? `&nativeRevision=${collabRevMatch[1]}` : ""}`,
-              },
-            },
-            stale: false,
-          }],
-        });
-        if (identityPort) {
-          const boundGoals = await identityPort.goalsForResource(context, fileRef(workspace, file.id)).catch(() => []);
-          for (const g of boundGoals) {
-            await identityPort.linkDecisionToGoal(context, g.id, proposed.id).catch(() => undefined);
-          }
-        }
-      } catch {
-        // Decision-layer sync is best-effort and never blocks Drive approval creation.
-      }
-    }
     const email = await callerEmailOf(workspace, user);
     const fresh = (await repository.fileApproval(workspace, approval.id)) ?? approval;
     const [view] = await hydrateApprovals(workspace, [fresh], { userId: user, email, canManageFileIds: new Set([file.id]) }, new Map([[file.id, { name: file.name, kind: file.kind }]]));
@@ -1374,6 +1456,7 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
     const preApproval = await repository.fileApproval(workspace, input.id);
     if (!preApproval) throw new WorkspaceError("not_found", "There is no such file approval request.");
     const preSteps = await repository.fileApprovalSteps(workspace, input.id);
+    const delegates = await fileDelegates(workspace, preApproval, preSteps);
     const allUserIds = new Set<string>([user, preApproval.requestedBy]);
     for (const s of preSteps) {
       for (const uid of s.resolvedUserIds) allUserIds.add(uid);
@@ -1401,7 +1484,8 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
         );
       }
 
-      const assignedSteps = steps.filter((s) => stepMatchesCaller(s, user, email));
+      const active = activeStepsOf(approval.mode, steps);
+      const assignedSteps = steps.filter(s => stepMatchesCaller(active.includes(s) ? actingStep(s, delegates) : s, user, email));
       if (!assignedSteps.length) {
         throw new WorkspaceError("forbidden", "You are not an assigned approver on this file approval request.");
       }
@@ -1436,7 +1520,9 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
         throw new WorkspaceError("conflict", `This approval step is already ${targetStep.decision}.`, { retryable: false });
       }
 
-      const priorMemberVote = targetStep.memberDecisions.find((m) => m.userId === user);
+      const original = targetStep.resolvedUserIds.find(id => delegates.get(id) === user);
+      const attribution = original ? { onBehalfOfUserId: original } : {};
+      const priorMemberVote = targetStep.memberDecisions.find(m => m.userId === user || (m.onBehalfOfUserId ?? m.userId) === (original ?? user));
       if (priorMemberVote) {
         if (priorMemberVote.decision === input.decision) {
           return { approval, steps, requestsToWithdraw: [] as string[], fileName: "" };
@@ -1461,7 +1547,7 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
           decidedAt: at,
           memberDecisions: [
             ...targetStep.memberDecisions.filter((m) => m.userId !== user),
-            { userId: user, name: nameOf(people, user), decision: "declined", ...(comment ? { comment } : {}), decidedAt: at },
+            { ...attribution, userId: user, name: nameOf(people, user), decision: "declined", ...(comment ? { comment } : {}), decidedAt: at },
           ],
         };
         if (targetStep.requestId) requestsToWithdraw.push(targetStep.requestId);
@@ -1488,7 +1574,7 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
           versionNumber: approval.versionNumber,
           eventKind: "declined_step",
           actorId: user,
-          detail: { stepId: targetStep.id, stepOrder: targetStep.stepOrder, ...(comment ? { comment } : {}) },
+          detail: { ...attribution, stepId: targetStep.id, stepOrder: targetStep.stepOrder, ...(comment ? { comment } : {}) },
           createdAt: at,
         });
         await store.addFileApprovalHistory(workspace, {
@@ -1529,11 +1615,11 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
       // Decision is "approved".
       const nextMemberDecisions = [
         ...targetStep.memberDecisions.filter((m) => m.userId !== user),
-        { userId: user, name: nameOf(people, user), decision: "approved" as const, ...(comment ? { comment } : {}), decidedAt: at },
+        { ...attribution, userId: user, name: nameOf(people, user), decision: "approved" as const, ...(comment ? { comment } : {}), decidedAt: at },
       ];
       const stepComplete = !targetStep.requireAll
         || targetStep.resolvedUserIds.length <= 1
-        || targetStep.resolvedUserIds.every((uid) => nextMemberDecisions.some((m) => m.userId === uid && m.decision === "approved"));
+        || targetStep.resolvedUserIds.every((uid) => nextMemberDecisions.some((m) => (m.onBehalfOfUserId ?? m.userId) === uid && m.decision === "approved"));
 
       const updatedStep: StoredFileApprovalStep = {
         ...targetStep,
@@ -1555,7 +1641,7 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
         versionNumber: approval.versionNumber,
         eventKind: "approved_step",
         actorId: user,
-        detail: { stepId: targetStep.id, stepOrder: targetStep.stepOrder, stepComplete, ...(comment ? { comment } : {}) },
+        detail: { ...attribution, stepId: targetStep.id, stepOrder: targetStep.stepOrder, stepComplete, ...(comment ? { comment } : {}) },
         createdAt: at,
       });
       await announce(caller, "drive.approval.decided", {
@@ -1661,17 +1747,6 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
     if (outcome.approval.status === "pending" && outcome.fileName) {
       await issueRequestsForActiveSteps(workspace, context, outcome.approval, outcome.fileName, outcome.steps);
     }
-    if (outcome.approval.status === "approved" || outcome.approval.status === "declined") {
-      await options.decisionSource?.()?.syncResolution(context, {
-        sourceKind: "approval",
-        sourceRef: { workspace, type: "drive.approval", id: outcome.approval.id },
-        state: outcome.approval.status === "approved" ? "decided" : "withdrawn",
-        decidedBy: user,
-        decidedByKind: "person",
-        rationale: comment ?? outcome.approval.approvalSummary ?? (outcome.approval.status === "approved" ? "Approved file version" : "Declined file version"),
-      }).catch(() => undefined);
-    }
-
     const canManage = await access.may(caller, outcome.approval.fileId, "edit");
     const fresh = (await repository.fileApproval(workspace, outcome.approval.id)) ?? outcome.approval;
     const [view] = await hydrateApprovals(workspace, [fresh], { userId: user, email, canManageFileIds: canManage ? new Set([fresh.fileId]) : new Set() });
@@ -1853,6 +1928,21 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
       }).catch(() => undefined);
     }
     return lockStateOf(workspace, fileId);
+  }
+
+  async function pinAttachment(store: FilesRepository, caller: ReturnType<typeof callerOf>, id: string, version?: number) {
+    const { workspace, user } = caller;
+    const items = await store.catalog(workspace, [id]);
+    const file = items.find(item => item.id === id);
+    if (!file || isContainer(file.kind) || isTrashed(items, file) || isMounted(file) || file.protected) {
+      throw new WorkspaceError("invalid_input", "Choose an available Drive file as an attachment.");
+    }
+    const current = await ensureCurrentVersion(store, workspace, file, user, now());
+    const selected = version === undefined || version === current.versionNumber ? current :
+      (await store.fileVersions(workspace, id)).find(entry => entry.versionNumber === version);
+    if (!selected) throw new WorkspaceError("invalid_input", "The requested attachment version is not available.");
+    await retainUpload(store, workspace, file, selected);
+    return selected.versionNumber;
   }
 
   async function fileVersionsAndApprovals(context: ExecutionContext, fileId: string): Promise<FileVersionsAndApprovals> {
@@ -2047,12 +2137,15 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
       decidedByName: { type: "string" },
       decidedAt: { type: "number" },
       requestId: { type: "string" },
+      delegates: { type: "array", items: { type: "object", properties: {
+        userId: { type: "string" }, onBehalfOfUserId: { type: "string" },
+      } } },
       memberDecisions: {
         type: "array",
         items: {
           type: "object",
           properties: {
-            userId: { type: "string" }, name: { type: "string" }, decision: { enum: ["approved", "declined"] },
+            onBehalfOfUserId: { type: "string" }, userId: { type: "string" }, name: { type: "string" }, decision: { enum: ["approved", "declined"] },
             comment: { type: "string" }, decidedAt: { type: "number" },
           },
         },
@@ -2084,6 +2177,8 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
     requestId: { type: "string" },
     link: { type: "string" },
     resetCount: { type: "integer" },
+    classification: { type: "object", properties: { id: { type: "string" }, name: { type: "string" } } },
+    requesterDepartmentId: { type: "string" },
     approvalSummary: { type: "string" },
     createdAt: { type: "number" },
     updatedAt: { type: "number" },
@@ -2140,6 +2235,9 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
             message: { type: "string", maxLength: MAX_MESSAGE, description: "Optional instructions or note for approvers." },
             dueAt: { type: "number", description: "Optional due date timestamp in milliseconds since 1970." },
             lockOnRequest: { type: "boolean", description: "When true, locks the file immediately while under review." },
+            attachmentIds: { type: "array", items: { type: "string", minLength: 1 }, description: "Supporting Drive files, without changing the version-bound subject." },
+            categoryId: { type: "string", minLength: 1, maxLength: 80, description: "Active business category from approvals.category.list." },
+            relatedRequestIds: { type: "array", maxItems: 200, items: { type: "string", minLength: 1 }, description: "Related prior approval requests." },
           },
         },
         output: approvalSchema,
@@ -2231,7 +2329,7 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
         idempotent: true,
         audited: true,
         acts: [{ act: "cancel", resource: "drive.approval", target: "id" }],
-        description: "Cancels a pending Drive file approval request as the requester or a file editor, withdrawing linked decision prompts and releasing any pending-approval lock held by this request.",
+        description: "Cancels a pending Drive file approval request as the requester or a file editor, withdrawing linked prompts and releasing any pending-approval lock held by this request.",
         input: {
           type: "object",
           required: ["id"],
@@ -2381,12 +2479,42 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
     },
   ];
 
+  async function refreshDelegates(workspace: string, reviewers: readonly string[]) {
+    if (!requests || !reviewers.length) return;
+    const changed = new Set(reviewers);
+    const pending = await repository.fileApprovals(workspace, { status: "pending" });
+    if (!pending.length) return;
+    const steps = await repository.allFileApprovalSteps(workspace, pending.map(a => a.id));
+    const grouped = new Map<string, StoredFileApprovalStep[]>();
+    for (const step of steps) {
+      const group = grouped.get(step.approvalId) ?? [];
+      group.push(step);
+      grouped.set(step.approvalId, group);
+    }
+    for (const approval of pending) {
+      const rows = grouped.get(approval.id) ?? [];
+      if (!activeStepsOf(approval.mode, rows).some(step => step.resolvedUserIds.some(id => changed.has(id)))) continue;
+      const [file] = await repository.catalog(workspace, [approval.fileId]);
+      if (file) await issueRequestsForActiveSteps(workspace, undefined, approval, file.name, rows, changed);
+    }
+  }
+
   const port: DriveApprovalsPort = {
+    async metrics(workspace) {
+      return (await repository.fileApprovals(workspace)).map(({ classification, requesterDepartmentId, createdAt, completedAt, status, dueAt }) =>
+        ({ classification, requesterDepartmentId, createdAt, completedAt, status, dueAt }));
+    },
+    refreshDelegates,
     list: (context, filter) => listApprovals(context, filter),
     get: (context, id) => getApproval(context, id),
     decide: (context, input) => decideApproval(context, input),
     cancel: (context, id, reason) => cancelApproval(context, id, reason),
     versions: (context, fileId) => fileVersionsAndApprovals(context, fileId),
+    async pinAttachment(context, fileId, version) {
+      const caller = callerOf(context);
+      await access.check(caller, fileId, "read");
+      return repository.atomically(store => pinAttachment(store, caller, fileId, version));
+    },
     registerRoleResolver(resolver) { roleResolver = resolver; },
   };
 

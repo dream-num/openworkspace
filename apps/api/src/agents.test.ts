@@ -124,7 +124,7 @@ scenario("the compact MCP and CLI adapters discover one schema and read one skil
   assert.equal((await call("POST", "/workspace-api/capabilities", {}, { "x-workspace-client": "cli" })).status, 401);
 });
 
-const memberSkills = ["core", "decision-brief", "documents", "host-a-meeting", "manage-a-space", "projects", "sheets", "studio-flows"];
+const memberSkills = ["core", "documents", "host-a-meeting", "manage-a-space", "projects", "sheets", "studio-flows"];
 
 scenario("the skills come with the server's version, by the skills extension, as resources and as a tool reading the same bytes (AGF-018)", async (context, variables) => {
   const { mcp, person, app } = await accountsServer(context, variables);
@@ -153,8 +153,9 @@ scenario("a skill for administrators is listed and read by an administrator, ove
   const grace = await person("grace", "admin");
   type Listed = { name: string; audience: string; version: string }[];
   const names = (listed: Listed) => listed.map((skill) => skill.name);
-  const administration = ["admin-agent-permissions", "admin-agent-rules", "admin-apps", "admin-chat-targets", "admin-drive", "admin-models", "admin-sign-in", "admin-slack", "admin-dingtalk", "admin-workspace-mail"];
+  const administration = ["admin-agent-permissions", "admin-agent-rules", "admin-apps", "admin-chat-targets", "admin-drive", "admin-models", "admin-projects", "admin-sign-in", "admin-slack", "admin-dingtalk", "admin-workspace-mail"];
 
+  const retired = ["decision-brief", "admin-decision-rights", "admin-decision-types"];
   // Over HTTP: added by the parts that own them, with no list edited, and only for whoever administers.
   const forGrace = (await capability("workspace.skills.list", {}, grace)).body as Listed;
   for (const name of [...administration, ...memberSkills]) assert.ok(names(forGrace).includes(name), name);
@@ -162,6 +163,10 @@ scenario("a skill for administrators is listed and read by an administrator, ove
   assert.equal(forGrace.find((skill) => skill.name === "admin-slack")?.audience, "administrators");
   const forAda = (await capability("workspace.skills.list", {}, ada)).body as Listed;
   assert.deepEqual(names(forAda), memberSkills);
+  for (const name of retired) {
+    assert.ok(!names(forGrace).includes(name));
+    for (const caller of [ada, grace]) assert.equal((await capability("workspace.skills.get", { name }, caller)).status, 404);
+  }
   const read = await capability("workspace.skills.get", { name: "admin-slack" }, grace);
   assert.equal(read.status, 200);
   assert.match(read.body.text, /`identity\.platform\.installation\.create`/);
@@ -182,6 +187,12 @@ scenario("a skill for administrators is listed and read by an administrator, ove
     };
   };
   const administering = await as((await app("Grace's agent", grace, "read write administer")).headers);
+  for (const name of retired) {
+    assert.ok(!administering.extension.includes(name));
+    assert.ok(!administering.resources.includes(name));
+    const result = await administering.ask("skills/get", { uri: `skill://open-workspace/${name}/SKILL.md` });
+    assert.equal(result.error.code, -32602);
+  }
   for (const name of administration) {
     assert.ok(administering.extension.includes(name), name);
     assert.ok(administering.resources.includes(name), name);

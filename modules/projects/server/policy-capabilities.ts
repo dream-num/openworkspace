@@ -1,22 +1,9 @@
 import type { Availability, CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import { DECISION_SCOPES } from "@open-workspace/core/project-records";
 import type { EventDefinition } from "@open-workspace/core/event";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import { POLICY_RESOURCE, POLICY_STATUSES } from "./policy-repository.ts";
-import {
-  POLICY_EVENTS,
-  type AnswerPolicyForDateInput,
-  type ApproveAndLockPolicyInput,
-  type CreatePolicyDraftInput,
-  type MyPoliciesInput,
-  type PinPolicyToDecisionInput,
-  type PoliciesInForceInput,
-  type PoliciesService,
-  type RecordPolicyExceptionInput,
-  type UpdatePolicyDraftInput,
-} from "./policy-service.ts";
-import { DECISION_RESOURCE } from "./service.ts";
+import { POLICY_EVENTS, type AnswerPolicyForDateInput, type ApproveAndLockPolicyInput, type CreatePolicyDraftInput, type MyPoliciesInput, type PoliciesInForceInput, type PoliciesService, type UpdatePolicyDraftInput } from "./policy-service.ts";
 
 /*
  * BP84-Lite — Capability & Event Declarations for Policies in Force Lite
@@ -32,9 +19,6 @@ export const POLICY_CAPABILITIES = {
   mine: "projects.policy.mine",
   markOpened: "projects.policy.markOpened",
   get: "projects.policy.get",
-  pinToDecision: "projects.policy.pinToDecision",
-  recordException: "projects.policy.recordException",
-  listPins: "projects.policy.listPins",
   answerForDate: "projects.policy.answerForDate",
 } as const;
 
@@ -74,7 +58,6 @@ const policyViewSchema: JsonSchema = {
     "status",
     "ownerUserId",
     "departmentIds",
-    "decisionTypeIds",
     "createdAt",
     "updatedAt",
   ],
@@ -96,7 +79,6 @@ const policyViewSchema: JsonSchema = {
     supersedesPolicyId: idProp,
     ownerUserId: idProp,
     departmentIds: stringList,
-    decisionTypeIds: stringList,
     approvedBy: idProp,
     approvedAt: isoProp,
     approvalRequestId: idProp,
@@ -105,40 +87,6 @@ const policyViewSchema: JsonSchema = {
     lastSeenVersion: { type: "integer", minimum: 1 },
     createdAt: isoProp,
     updatedAt: isoProp,
-  },
-};
-
-const policyPinViewSchema: JsonSchema = {
-  type: "object",
-  additionalProperties: false,
-  required: [
-    "id",
-    "workspaceId",
-    "decisionId",
-    "policyId",
-    "policyVersionNumber",
-    "policyTitle",
-    "policyEffectiveFrom",
-    "isException",
-    "pinnedBy",
-    "pinnedAt",
-  ],
-  properties: {
-    id: idProp,
-    workspaceId: idProp,
-    decisionId: idProp,
-    policyId: idProp,
-    policyVersionNumber: { type: "integer", minimum: 1 },
-    policyTitle: { type: "string", minLength: 1 },
-    policyEffectiveFrom: isoProp,
-    pinnedFileVersion: { type: "string" },
-    isException: { type: "boolean" },
-    exceptionReason: { type: "string" },
-    exceptionScope: { type: "string", enum: [...DECISION_SCOPES] },
-    exceptionScopeLabel: { type: "string" },
-    approvedByUserId: idProp,
-    pinnedBy: idProp,
-    pinnedAt: isoProp,
   },
 };
 
@@ -160,7 +108,7 @@ const policyCitationSchema: JsonSchema = {
   },
 };
 
-export const decisionPolicyEvents: EventDefinition[] = [
+export const policyEvents: EventDefinition[] = [
   {
     type: POLICY_EVENTS.policyApproved,
     version: 1,
@@ -182,49 +130,9 @@ export const decisionPolicyEvents: EventDefinition[] = [
       ["policyId", "slug", "title", "versionNumber", "effectiveFrom", "departmentIds", "approvedBy"],
     ),
   },
-  {
-    type: POLICY_EVENTS.policyPinned,
-    version: 1,
-    resource: DECISION_RESOURCE,
-    description: "An approved locked policy version in force was pinned onto a working decision, recording its exact version and effective date.",
-    data: eventObj(
-      {
-        pinId: { type: "string", description: "Policy pin record id." },
-        decisionId: { type: "string", description: "Decision id." },
-        policyId: { type: "string", description: "Pinned policy version id." },
-        policySlug: { type: "string", description: "Pinned policy slug." },
-        policyVersionNumber: { type: "integer", minimum: 1, description: "Pinned policy version number." },
-        policyEffectiveFrom: { type: "string", description: "Effective date of the pinned policy version." },
-        isException: { type: "boolean", description: "Whether this pin also records a policy exception." },
-        exceptionScope: { type: "string", enum: [...DECISION_SCOPES], description: "Exception scope when isException is true." },
-        pinnedBy: { type: "string", description: "User id who pinned the policy version." },
-      },
-      ["pinId", "decisionId", "policyId", "policySlug", "policyVersionNumber", "policyEffectiveFrom", "isException", "pinnedBy"],
-    ),
-  },
-  {
-    type: POLICY_EVENTS.policyExceptionRecorded,
-    version: 1,
-    resource: DECISION_RESOURCE,
-    description: "An explicit above-limit policy exception (such as one-off: this case only) was recorded against an in-force policy version on a working decision.",
-    data: eventObj(
-      {
-        pinId: { type: "string", description: "Policy pin and exception record id." },
-        decisionId: { type: "string", description: "Decision id." },
-        policyId: { type: "string", description: "Policy version id for which the exception was granted." },
-        policySlug: { type: "string", description: "Policy slug." },
-        policyVersionNumber: { type: "integer", minimum: 1, description: "Policy version number." },
-        exceptionScope: { type: "string", enum: [...DECISION_SCOPES], description: "Exception scope (defaults to this_case_only)." },
-        exceptionScopeLabel: { type: "string", description: "Human-readable label such as 'one-off: this case only'." },
-        exceptionReason: { type: "string", description: "Rationale explaining why the exception was approved." },
-        approvedByUserId: { type: "string", description: "User id who approved the exception." },
-      },
-      ["pinId", "decisionId", "policyId", "policySlug", "policyVersionNumber", "exceptionScope", "exceptionScopeLabel", "exceptionReason", "approvedByUserId"],
-    ),
-  },
 ];
 
-export function createDecisionPolicyCapabilities(options: {
+export function createPolicyCapabilities(options: {
   policyService: PoliciesService;
   memberAvailability: (context: ExecutionContext) => Availability;
 }): Capability[] {
@@ -267,7 +175,6 @@ export function createDecisionPolicyCapabilities(options: {
             effectiveFrom: dateOrMsProp,
             supersedesPolicyId: idProp,
             departmentIds: stringList,
-            decisionTypeIds: stringList,
             approvalRequestId: idProp,
           },
         },
@@ -308,7 +215,6 @@ export function createDecisionPolicyCapabilities(options: {
               ],
             },
             departmentIds: stringList,
-            decisionTypeIds: stringList,
           },
         },
         output: policyViewSchema,
@@ -363,7 +269,6 @@ export function createDecisionPolicyCapabilities(options: {
             asOf: dateOrMsProp,
             slug: idProp,
             departmentId: idProp,
-            decisionTypeId: idProp,
             query: { type: "string", maxLength: 400 },
           },
         },
@@ -466,99 +371,6 @@ export function createDecisionPolicyCapabilities(options: {
         output: policyViewSchema,
       },
       (input, context) => policyService.getPolicy(context, input.policyId),
-    ),
-
-    define<PinPolicyToDecisionInput>(
-      {
-        ...base,
-        id: POLICY_CAPABILITIES.pinToDecision,
-        kind: "command",
-        effect: "write",
-        idempotent: false,
-        channels: [...allChannels],
-        requires: { scopes: ["write"] },
-        acts: [{ act: "edit", resource: DECISION_RESOURCE, target: "decisionId" }],
-        description: "Pins an approved in-force policy version onto a working decision after verifying decision edit access and policy read access, optionally tagging an explicit one-off policy exception.",
-        input: {
-          type: "object",
-          additionalProperties: false,
-          required: ["decisionId"],
-          properties: {
-            decisionId: idProp,
-            policyId: idProp,
-            policySlug: idProp,
-            asOf: dateOrMsProp,
-            isException: { type: "boolean" },
-            exceptionReason: { type: "string", maxLength: 2000 },
-            exceptionScope: { type: "string", enum: [...DECISION_SCOPES] },
-            approvedByUserId: idProp,
-          },
-        },
-        output: policyPinViewSchema,
-      },
-      (input, context) => policyService.pinToDecision(context, input),
-    ),
-
-    define<RecordPolicyExceptionInput>(
-      {
-        ...base,
-        id: POLICY_CAPABILITIES.recordException,
-        kind: "command",
-        effect: "write",
-        idempotent: false,
-        audited: true,
-        channels: [...allChannels],
-        requires: { scopes: ["write"] },
-        acts: [{ act: "edit", resource: DECISION_RESOURCE, target: "decisionId" }],
-        description: "Records an above-limit exception against an in-force policy version on a working decision, pinning that exact version and tagging the exception scope (defaulting to this_case_only, one-off: this case only).",
-        input: {
-          type: "object",
-          additionalProperties: false,
-          required: ["decisionId", "reason"],
-          properties: {
-            decisionId: idProp,
-            policyId: idProp,
-            policySlug: idProp,
-            asOf: dateOrMsProp,
-            reason: { type: "string", minLength: 1, maxLength: 2000 },
-            scope: { type: "string", enum: [...DECISION_SCOPES] },
-            approvedByUserId: idProp,
-          },
-        },
-        output: policyPinViewSchema,
-      },
-      (input, context) => policyService.recordException(context, input),
-    ),
-
-    define<{ decisionId: string }>(
-      {
-        ...base,
-        id: POLICY_CAPABILITIES.listPins,
-        kind: "query",
-        effect: "none",
-        idempotent: true,
-        channels: [...allChannels],
-        requires: { scopes: ["read"] },
-        acts: [{ act: "read", resource: DECISION_RESOURCE, target: "decisionId" }],
-        description: "Lists pinned policy versions and recorded policy exceptions attached to a readable working decision, filtering out any policy restricted from the caller's department.",
-        input: {
-          type: "object",
-          additionalProperties: false,
-          required: ["decisionId"],
-          properties: {
-            decisionId: idProp,
-          },
-        },
-        output: {
-          type: "object",
-          additionalProperties: false,
-          required: ["pins"],
-          properties: {
-            pins: { type: "array", items: policyPinViewSchema },
-          },
-        },
-      },
-      async (input, context) => ({ pins: await policyService.listPins(context, input.decisionId) }),
     ),
 
     define<AnswerPolicyForDateInput>(

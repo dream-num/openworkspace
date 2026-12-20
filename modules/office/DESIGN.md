@@ -128,6 +128,8 @@ A picture or an attachment placed in a document is a part of the document's Driv
 
 ## Pending changes and agent changes needing review (AP5, revised by BP60)
 
+A caller preparing an isolated edit can request `fresh` on `office.worktree.open` to refuse an existing draft. The document write, worksheet write and slide addition tools accept `expectedWorktree`. An explicit target survives the queue. The collaboration adapter checks the target again on read and submit, refusing a switch to the main document or a different worktree. The ordinary review and merge rules apply.
+
 [requirements-agent-permissions.md, section 7](../../docs/requirements-agent-permissions.md#7-pending-changes-and-agent-changes-needing-review), [requirements-business-plus.md](../../docs/requirements-business-plus.md#pending-changes-revising-ap5-bp60-part-n), and [decision 0069](../../docs/decisions/0069-agent-delegation-and-confirmations.md), item 8, say what it is; this is how Office builds it.
 
 - **Three controls (AGP-050, Part N.3).**
