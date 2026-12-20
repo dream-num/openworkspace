@@ -311,6 +311,42 @@ export interface ApprovalResolvedStepPreview {
   notes?: string[];
 }
 
+/** Editable content only. Authority, publication and template administrators never come from a model. */
+export interface ApprovalDesign {
+  name: string;
+  formSchema: ApprovalFormSchema;
+  chainSpec: ApprovalChainSpec;
+  specialCases?: Partial<ApprovalSpecialCasesConfig>;
+  departmentOverrides?: DepartmentRouteOverride[];
+  submitterAudience?: ApprovalSubmitterAudience;
+}
+
+export interface ApprovalDesignInput {
+  id?: string;
+  expectedRevision?: number;
+  scopeDepartmentId?: string | null;
+  design?: ApprovalDesign;
+}
+
+export interface ApprovalDesignIssue {
+  code: string;
+  nodeId?: string;
+  severity: "error" | "warning";
+  message: string;
+}
+
+export interface ApprovalDesignReview {
+  design: ApprovalDesign;
+  revision?: number;
+  activeVersion: number;
+  issues: ApprovalDesignIssue[];
+  samples: Record<string, unknown>[];
+  changes: string[];
+  previews?: ApprovalRoutePreview[];
+  questions?: string[];
+  reviewKey?: string;
+}
+
 export interface ApprovalRoutePreview {
   templateId: string;
   templateVersion: number;
