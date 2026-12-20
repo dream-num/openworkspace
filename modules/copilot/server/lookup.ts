@@ -129,6 +129,12 @@ export function matchesProposal(input: unknown, proposal: { file: string; value:
   return Array.isArray(rows) && rows.length === 1 && Array.isArray(rows[0]) && rows[0].length === 1 && rows[0][0] === proposal.value;
 }
 
+/** Drafting routing rules is a template operation. A request for evidence about an existing approval still uses lookup. */
+export function approvalAuthoring(prompt: string) {
+  return /\bapproval\s+(?:workflow|flow|process|template|chain)s?\b|\u5ba1\u6279(?:\u6d41|\u6a21\u677f|\u7f16\u6392|\u94fe)/iu.test(prompt)
+    && /\b(?:design|create|draft|configure|build|revise|modify|edit|simulate|validate)\b|\u8bbe\u8ba1|\u65b0\u5efa|\u521b\u5efa|\u7f16\u6392|\u4fee\u6539|\u751f\u6210|\u6a21\u62df|\u6821\u9a8c/iu.test(prompt);
+}
+
 export function lookupIntent(prompt: string, prior?: PriorRead, calendarFollowUp = false, relatedSubject?: string, pendingDate = false) {
   const supplied = /\b(?:following|below|this|pasted)\b[^:\n]{0,35}[:\n]|(?:\u4ee5\u4e0b|\u5982\u4e0b|\u8fd9\u6bb5|\u8fd9\u5c01)[^\uff1a\n]{0,22}[\uff1a\n]/iu.test(prompt);
   const internal = /\b(?:private|our internal|confidential|my files?|our files?|in drive)\b|\u5185\u90e8|\u79c1\u5bc6|\u673a\u5bc6|\u79c1\u6709|\u7f51\u76d8/iu.test(prompt);
@@ -156,7 +162,8 @@ export function lookupIntent(prompt: string, prior?: PriorRead, calendarFollowUp
   const openAdvice = advice && !question.test(prompt.replace(/\breview\b|\u5206\u6790/giu, ""));
   const namedSource = internal || ownFile.test(prompt) || /\b(?:according to|based on|results?|data)\b|\u6839\u636e|\u6570\u636e|\u653f\u7b56|\u5236\u5ea6|\.(?:docx?|xlsx?|pptx?|pdf|csv|md|txt)\b/iu.test(prompt);
   // Resolve ambiguous dates before inferring a record from a broad topic. An explicit source still needs evidence.
-  const factual = business.test(prompt) || advice && namedSource || !openAdvice && (!pendingDate || namedSource) && topic.test(prompt);
+  const authoring = !namedSource && approvalAuthoring(prompt);
+  const factual = !authoring && (business.test(prompt) || advice && namedSource || !openAdvice && (!pendingDate || namedSource) && topic.test(prompt));
   // Delegation can offer a proposal, never permission to run it. Only use the person's own request.
   const service = readOnly && !supplied && !internal && !publicSources && !constrained && !refresh && !sources.length &&
     /\b(?:with|using|via|through)\s+(?:(?:a|the|our|my)\s+)?(?:[\w-]+\s+){0,3}(?:service|provider|integration)\b|(?:\u4f7f\u7528|\u901a\u8fc7|\u7528)[^\u3002\uff0c\n]{0,16}(?:\u670d\u52a1|\u96c6\u6210)/iu.test(prompt);

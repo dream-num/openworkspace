@@ -1,5 +1,5 @@
 import { authoringGuide, officeGuideRequest, researchGuide, researchTools, workspaceResearch, boardRequested, mentionsForms, mentionsSites, officeKindsInSpeech, referencesCurrentSite, requestsNewSite } from "./authoring.ts";
-import { conditionalFile, currentItem, eventTimes, lookupIntent, lookupRows, lookupSession, matchesProposal, messageTimes, proposedScalar, publicResult, readReference } from "./lookup.ts";
+import { approvalAuthoring, conditionalFile, currentItem, eventTimes, lookupIntent, lookupRows, lookupSession, matchesProposal, messageTimes, proposedScalar, publicResult, readReference } from "./lookup.ts";
 import { contextRecords, pageBudget, readPage, READ_CONTEXT, skillRecords, type ContextSources } from "@open-workspace/server-core/agent-access";
 import { recapRequest, repeatedTopic } from "./recap.ts";
 import { resolvePage, resolvePublication, pageIntent, pageLookup, searchMeasures, supportedNumber } from "./search-pages.ts";
@@ -128,6 +128,9 @@ function requestsOfficeCopy(prompt: string): boolean {
 
 function initialConversationTools(tools: AgentTool[], prompt: string, resolved?: ResolvedContext, attachments?: RunAttachment[]) {
   const preferred = new Set(resolved?.contentRefs.map(ref => ref.capability));
+  if (approvalAuthoring(prompt)) {
+    for (const id of ["describe", "plan", "validate", "simulate", "list", "get", "review"]) preferred.add("approvals.template." + id);
+  }
   const research = workspaceResearch(prompt);
   if (research) for (const id of [...researchTools, "office.doc.read", "office.sheet.read"]) preferred.add(id);
   const office = officeGuideRequest(prompt, resolved?.moduleId === "office" ? resolved.resources[0]?.kind : undefined);
