@@ -7,11 +7,12 @@ test.beforeEach(startEmpty);
 test.describe("touch navigation in a project", () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 }, timezoneId: "UTC" });
 
-  test("swiping across a task or event scrolls without moving it or opening details", async ({ page, request }) => {
+  test("swiping across dates, tasks and events scrolls without opening a draft or moving anything", async ({ page, request }) => {
     const today = calendarDays("UTC").today;
     const project = await tool(request, "projects_project_create", { title: "Touch schedule" });
     const planned = { start: today + "T10:00", end: today + "T11:00", timeZone: "UTC" };
-    const task = await tool(request, "todos_item_create", { title: "Check build", list: project.scheduleId, planned });
+    const title = "Check the production build before the public release";
+    const task = await tool(request, "todos_item_create", { title, list: project.scheduleId, planned });
     const event = await tool(request, "calendar_event_create", {
       title: "Release review", calendar: project.scheduleId,
       time: { kind: "instant", start: today + "T12:00:00.000Z", end: today + "T13:00:00.000Z" },
@@ -24,9 +25,11 @@ test.describe("touch navigation in a project", () => {
       await expect(target).toBeInViewport();
       const rect = (await target.boundingBox())!;
       const x = rect.x + rect.width / 2, y = rect.y + rect.height / 2;
-      await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
-      await touch.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x + dx, y: y + dy }] });
-      await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      // Release after a short hold so a synthetic fling cannot carry the next target out of view.
+      const now = Date.now() / 1000;
+      await touch.send("Input.dispatchTouchEvent", { type: "touchStart", timestamp: now - 0.4, touchPoints: [{ x, y }] });
+      await touch.send("Input.dispatchTouchEvent", { type: "touchMove", timestamp: now - 0.2, touchPoints: [{ x: x + dx, y: y + dy }] });
+      await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", timestamp: now, touchPoints: [] });
       await expect(page.locator(".cal-details-title, .pt-task-name, .cal-quick-popover")).toHaveCount(0);
       await expect(page).toHaveURL(route);
     };
@@ -35,12 +38,26 @@ test.describe("touch navigation in a project", () => {
     const table = page.locator(".pt-table");
     const bar = table.locator(".pt-bar");
     await expect(bar).toBeInViewport();
+    const row = table.locator(".pt-row").filter({ hasText: title });
+    await expect(row.locator(".pt-byline .pc-chip")).toBeVisible();
+    expect(await row.evaluate(el => {
+      const bounds = el.getBoundingClientRect();
+      const caption = el.querySelector(".pt-caption")!.getBoundingClientRect();
+      return caption.top >= bounds.top && caption.bottom <= bounds.bottom;
+    })).toBe(true);
     const left = await table.evaluate(el => el.scrollLeft);
-    await swipe(bar, left > 100 ? 76 : -76, 0);
-    await expect.poll(() => table.evaluate(el => el.scrollLeft)).not.toBe(left);
-    await table.evaluate((el, x) => { el.scrollLeft = x; }, left);
+    const day = table.locator(".pt-header [data-today=true] .pt-add-date");
+    for (const target of [day, bar]) {
+      await swipe(target, left > 100 ? 76 : -76, 0);
+      await expect.poll(() => table.evaluate(el => el.scrollLeft)).not.toBe(left);
+      await expect(page.locator(".pt-composer")).toHaveCount(0);
+      await table.evaluate((el, x) => { el.scrollLeft = x; }, left);
+    }
+    await day.tap();
+    await expect(page.locator(".pt-composer").getByLabel("Task name")).toBeVisible();
+    await page.keyboard.press("Escape");
     await bar.tap();
-    await expect(page.locator(".pt-task-name")).toHaveText("Check build");
+    await expect(page.locator(".pt-task-name")).toHaveText(title);
     await page.keyboard.press("Escape");
     await tabs.getByRole("button", { name: "Calendar" }).click();
     const grid = page.locator(".cal-embedded .cal-scroll");

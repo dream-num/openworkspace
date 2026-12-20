@@ -532,9 +532,15 @@ test("a task schedules a recurring discussion and opens a separate instant room 
   await expect(overlay).toBeVisible();
   await calendar.getByText("Show my calendar").click();
   await expect(overlay).toHaveCount(0);
-  await calendar.getByRole("link", { name: "Open Calendar" }).click();
-  await expect(page).toHaveURL(/#\/calendar/);
-  await page.goBack();
+  const original = page.url();
+  const open = calendar.getByRole("link", { name: "Open full calendar in a new tab" });
+  const [tab] = await Promise.all([page.context().waitForEvent("page"), open.click()]);
+  await expect(tab).toHaveURL(url => url.hash.startsWith("#/calendar/") &&
+    url.hash.endsWith("?projectCalendar=" + encodeURIComponent(project.scheduleId)));
+  await expect(tab.locator(".cal-time")).toBeVisible();
+  await tab.close();
+  await page.bringToFront();
+  await expect(page).toHaveURL(original);
   await expect(calendar.locator(".cal-time")).toBeVisible();
   await page.locator(".pt-switch button").first().click();
   await entry.first().click();
