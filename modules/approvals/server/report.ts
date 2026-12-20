@@ -38,7 +38,12 @@ export async function aggregateApprovals(
   const stages: Groups = new Map(), trend: Groups = new Map();
   const names = new Map(catalog.departments.map(d => [d.id, d.name]));
   const directory = new Map(catalog.categories.map(c => [c.id, c]));
-  const definitions = await repository.listTemplates(workspace);
+  const definitions = [];
+  for (const template of await repository.listTemplates(workspace)) {
+    if (!template.activeVersion) continue;
+    const published = await repository.getTemplateVersion(workspace, template.id, template.activeVersion);
+    if (published) definitions.push({ ...template, category: published.category ?? template.category, name: published.name });
+  }
   const labels = new Map(definitions.map(t => [t.id, t.name]));
   if (!restricted && filter.kind !== "file") {
     for (const template of definitions) {
@@ -77,6 +82,7 @@ export async function aggregateApprovals(
     }
     for (const step of steps) {
       if (step.activeAt == null || step.status === "skipped" || step.status === "waiting") continue;
+      if (step.status === "active" && status !== "pending") continue;
       const template = templateId && labels.get(templateId);
       const row = group(stages, JSON.stringify([templateId, step.label]),
         template ? formatStage(template, step.label) : step.label);

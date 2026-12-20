@@ -323,7 +323,7 @@ export function createDriveApprovals(options: DriveApprovalsOptions): FileApprov
     const delegates = new Map<string, string>();
     if (!port || approval.status !== "pending") return delegates;
     const active = activeStepsOf(approval.mode, steps);
-    const occupied = new Set(steps.flatMap(s => s.resolvedUserIds));
+    const occupied = new Set(steps.flatMap(s => [...s.resolvedUserIds, ...s.memberDecisions.map(vote => vote.userId)]));
     const at = now();
     const assignedAt = approval.mode === "sequential"
       ? Math.max(approval.createdAt, ...steps.map(s => s.decidedAt ?? 0)) : approval.createdAt;

@@ -35,8 +35,9 @@ export function RequestFields({ detail }: { detail: ApprovalRequestDetail }) {
     }
     if (field.type === "file_upload" || field.type === "file") {
       const Materials = appById("approvals")?.approvalMaterials;
-      const files = typeof val === "string" && val ? [{ fileId: val }] : Array.isArray(val)
-        ? val.flatMap(item => item?.driveFileId ? [{ fileId: item.driveFileId }] : []) : [];
+      const reference = (fileId: string) => ({ fileId, versionNumber: detail.fieldFileVersions?.[fileId] });
+      const files = typeof val === "string" && val ? [reference(val)] : Array.isArray(val)
+        ? val.flatMap(item => item?.driveFileId ? [reference(item.driveFileId)] : []) : [];
       if (!files.length || !Materials) return "—";
       return <Suspense fallback={<LoadingBar label={t("approvals.loading")}/>}><Materials files={files} requestIds={[]}/></Suspense>;
     }

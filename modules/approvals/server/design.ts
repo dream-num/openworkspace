@@ -65,7 +65,11 @@ const schema = {
           kind: { enum: designRules.stops }, title: { type: "string" }, roleId: text, roleIds: names, maxLevels: positive,
           targetDepth: { type: "integer", minimum: 0 }, source: { enum: ["manager_chain", "role_holders"] },
         } },
-      } },
+      }, allOf: [
+        { if: { properties: { kind: { const: "users" } } }, then: { required: ["userIds"] } },
+        { if: { properties: { kind: { const: "department_heads" } } }, then: { required: ["departmentIds"] } },
+        { if: { properties: { kind: { const: "manager_chain" } } }, then: { required: ["stopRule"] } },
+      ] },
       branches: { type: "array", minItems: 1, items: { type: "object", required: ["id", "when", "steps"],
         properties: { id: text, when: expr, steps: path } } }, defaultSteps: path,
     }, if: { properties: { kind: { const: "step" } } }, then: { required: ["target", "mode", "label"] }, else: { required: ["branches", "defaultSteps"] } },

@@ -2025,7 +2025,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
 for (const engine of ["sqlite", "postgres"] as const) {
   test(`${engine}: future reviewers, scoped leave, transfer, recall and Drive attribution`, async t => {
-    const { server, ok, capability, ada, adaId, grace, linus, carol, bob, eve } = await setup(t, engine);
+    const { server, ok, capability, ada, adaId, grace, linus, carol, bob, eve, engDeptId } = await setup(t, engine);
     const preset = approvalStarterTemplates.find(item => item.slug === "simple-leave")!;
     const tpl = await ok<ApprovalTemplateView>("approvals.template.create", {
       name: preset.name, slug: preset.slug, formSchema: preset.formSchema, publish: true, chainSpec: preset.chainSpec,
@@ -2117,5 +2117,59 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(result.requestedBy, adaId);
     assert.equal(result.steps[0].memberDecisions[0].userId, eve.id);
     assert.equal(result.steps[0].memberDecisions[0].onBehalfOfUserId, linus.id);
+
+    // One substitute cannot take a second seat when the first vote changes the active set.
+    await ok("drive.access.grant", { id: fileId, subject: { kind: "user", id: bob.id }, role: "viewer" }, ada);
+    await ok("approvals.delegate.set", { delegateUserId: eve.id, transferPending: true }, bob.headers);
+    const group = await ok<{ id: string }>("organization.group.create", { name: "Joint reviewers" }, ada);
+    for (const reviewer of [linus, bob]) {
+      await ok("organization.group.member.add", { id: group.id, kind: "user", member: reviewer.id }, ada);
+    }
+    const shared = await ok<{ id: string }>("drive.approval.request", {
+      fileId, approvers: [{ kind: "group", groupId: group.id, requireAll: true }],
+    }, ada);
+    const first = await ok<{ steps: { memberDecisions: { onBehalfOfUserId: string }[] }[] }>("drive.approval.decide", {
+      id: shared.id, decision: "approved",
+    }, eve.headers);
+    const other = first.steps[0].memberDecisions[0].onBehalfOfUserId === linus.id ? bob : linus;
+    assert.notEqual((await capability("drive.approval.decide", { id: shared.id, decision: "approved" }, eve.headers)).status, 200);
+    const both = await ok<{ status: string }>("drive.approval.decide", { id: shared.id, decision: "approved" }, other.headers);
+    assert.equal(both.status, "approved");
+    for (const reviewer of [linus, bob]) await ok("approvals.delegate.set", { active: false }, reviewer.headers);
+
+    for (const kind of ["manager_chain", "department_heads"]) {
+      const invalid = await capability("approvals.template.create", {
+        name: "Incomplete reviewer", formSchema: memo.formSchema,
+        chainSpec: { nodes: [{ kind: "step", id: "one", label: "Reviewer", mode: "all", target: { kind } }] },
+      }, ada);
+      assert.equal(invalid.status, 400);
+    }
+    const limited = await ok<ApprovalTemplateView>("approvals.template.create", {
+      name: "Department policy", publish: true, specialCases: { timeouts: { escalateAfterHours: 1 } },
+      formSchema: { fields: [{ id: "plan", label: "Plan", type: "file_upload", required: true }] },
+      chainSpec: { nodes: [
+        { kind: "step", id: "lead", label: "Lead", mode: "any_one", target: { kind: "manager_chain", stopRule: { kind: "levels", maxLevels: 1 } } },
+        { kind: "step", id: "lead:lvl:1", label: "Finance", mode: "any_one", target: { kind: "users", userIds: [bob.id] } },
+      ] },
+      departmentOverrides: [{ departmentId: engDeptId, includeDescendants: false, specialCases: { awayDelegate: { enabled: false } } }],
+    }, ada);
+    const submission = { templateId: limited.id, formValues: { plan: [{ driveFileId: fileId, fileName: "Plan" }] } };
+    assert.notEqual((await capability("approvals.request.create", submission, grace.headers)).status, 200);
+    await ok("drive.access.grant", { id: fileId, subject: { kind: "user", id: grace.id }, role: "viewer" }, ada);
+    const restricted = await ok<ApprovalRequestDetail>("approvals.request.create", submission, grace.headers);
+    assert.ok(restricted.fieldFileVersions?.[fileId]);
+    await ok("approvals.delegate.set", { delegateUserId: eve.id, transferPending: true }, linus.headers);
+    assert.equal((await capability("approvals.request.get", { id: restricted.id }, eve.headers)).status, 404);
+    const finance = await ok<ApprovalRequestDetail>("approvals.request.decide", { id: restricted.id, decision: "approved" }, linus.headers);
+    assert.equal(finance.status, "pending");
+    assert.equal(finance.steps[1].assignedUsers[0].userId, bob.id);
+    const outcomes = await Promise.all([
+      capability("approvals.request.withdraw", { id: restricted.id }, grace.headers),
+      capability("approvals.request.decide", { id: restricted.id, decision: "approved" }, bob.headers),
+    ]);
+    assert.equal(outcomes.filter(r => r.status === 200).length, 1);
+    const final = await ok<ApprovalRequestDetail>("approvals.request.get", { id: restricted.id }, grace.headers);
+    assert.equal(final.status, outcomes[0].status === 200 ? "withdrawn" : "approved");
+    assert.ok(final.steps.every(step => step.status !== "active"));
   });
 }

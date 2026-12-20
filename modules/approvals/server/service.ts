@@ -858,10 +858,14 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     }
 
     const at = now();
-    const specialCases = normalizeSpecialCases({
-      ...input.specialCases,
-      ...(input.timeoutConfig ? { timeouts: { ...defaultTimeoutConfig(), ...input.specialCases?.timeouts, ...input.timeoutConfig } } : {}),
-    });
+    const timeouts = { ...input.specialCases?.timeouts, ...input.timeoutConfig };
+    const defaults = defaultTimeoutConfig();
+    // Older callers supply only the deadline. Preserve the default reminder proportion
+    // when a short deadline would otherwise fall before the first reminder.
+    if (timeouts.remindAfterHours === undefined && timeouts.escalateAfterHours && timeouts.escalateAfterHours <= defaults.remindAfterHours) {
+      timeouts.remindAfterHours = timeouts.escalateAfterHours * defaults.remindAfterHours / defaults.escalateAfterHours;
+    }
+    const specialCases = normalizeSpecialCases({ ...input.specialCases, timeouts: { ...defaults, ...timeouts } });
     const adminSet = new Set<string>([context.actor.id, ...(input.templateAdminIds ?? [])]);
     const id = randomUUID();
     const shouldPublish = input.publish === true;
@@ -1315,6 +1319,19 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       ? await memberships.departmentChain(workspaceId, { user: requesterId }).catch(() => [])
       : [];
     return resolveEffectiveTemplateConfig(template, versionSnapshot, deptChain);
+  }
+
+  // A later department move changes directory lookups, not which policy the author submitted.
+  function submittedRules(request: StoredApprovalRequest, template: StoredApprovalTemplate, version?: StoredApprovalTemplateVersion) {
+    const department = request.resolvedChain.appliedOverrideDepartmentId;
+    return resolveEffectiveTemplateConfig(template, version, typeof department === "string" ? [department] : []);
+  }
+
+  async function submittedName(context: ExecutionContext, request: StoredApprovalRequest, template: StoredApprovalTemplate) {
+    const version = request.templateVersion
+      ? await repository.getTemplateVersion(context.workspace, template.id, request.templateVersion) : undefined;
+    if (request.templateVersion && !version) return undefined;
+    return savedStarterText(template.slug, "name", version?.name ?? template.name, context.localization?.uiLocale);
   }
 
   async function previewRoute(
@@ -1787,6 +1804,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
         delegateUserId: cover.delegateUserId, templateIds: cover.templateIds, transferPending: cover.transferPending,
       } } : {}),
       formValues: request.formValues,
+      fieldFileVersions: request.resolvedChain.fieldFileVersions as Record<string, number> | undefined,
       attachments: request.attachments,
       ...(request.relatedRequestIds?.length ? { relatedRequestIds: request.relatedRequestIds } : {}),
       copyTo: request.copyToUserIds.map((uid) => ({ userId: uid, name: nameOf(people, uid) })),
@@ -1804,6 +1822,30 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       updatedAt: request.updatedAt,
       completedAt: request.completedAt,
     };
+  }
+
+  async function pinFileAnswers(context: ExecutionContext, schema: ApprovalFormSchema, values: Record<string, unknown>) {
+    const ids = new Set<string>();
+    for (const field of approvalFormFieldsOf(schema)) {
+      if (field.type !== "file" && field.type !== "file_upload") continue;
+      const value = values[field.id];
+      if (typeof value === "string" && value) ids.add(value);
+      if (Array.isArray(value)) {
+        for (const item of value) {
+          if (!item?.driveFileId || typeof item.driveFileId !== "string") {
+            throw new WorkspaceError("invalid_input", await message(context, "approvals.error.attachment"));
+          }
+          ids.add(item.driveFileId);
+        }
+      }
+    }
+    const versions = new Map<string, number>();
+    for (const id of ids) {
+      await authorization?.check(context, fileRef(context.workspace, id), "read");
+      const version = await options.driveApprovals?.()?.pinAttachment?.(context, id);
+      if (version) versions.set(id, version);
+    }
+    return versions.size ? Object.fromEntries(versions) : undefined;
   }
 
   async function submittedMaterials(
@@ -1896,7 +1938,6 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       throw new WorkspaceError("forbidden", await message(context, "approvals.error.audience"));
     }
 
-    const materials = await submittedMaterials(context, input);
     const rules = await loadRulesForRequest(context.workspace, template, lockedVersion, context.actor.id);
     const preview = await resolveApprovalChain(
       {
@@ -1916,6 +1957,8 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     }
 
     const at = now();
+    const materials = await submittedMaterials(context, input);
+    const fieldFileVersions = await pinFileAnswers(context, rules.formSchema, preview.computedValues);
     const requestId = randomUUID();
     const deptChain = memberships?.departmentChain
       ? await memberships.departmentChain(context.workspace, { user: context.actor.id }).catch(() => [])
@@ -2001,7 +2044,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       currentStepIndex: activatedIndex,
       resolvedChain: {
         classification: await management.resolve(context, versionSnap?.category ?? template.category),
-        leaveCover, showUpcomingProgress: rules.chainSpec.showUpcomingProgress === true,
+        fieldFileVersions, leaveCover, showUpcomingProgress: rules.chainSpec.showUpcomingProgress === true,
         amount: preview.amount,
         currency: preview.currency,
         appliedOverrideDepartmentId: preview.appliedOverrideDepartmentId,
@@ -2216,6 +2259,22 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     }
   }
 
+  // Lock the parent before its step everywhere. A stale decision must not restore a
+  // withdrawn request, and a timeout must not replace a vote committed in the meantime.
+  async function sameRequest(store: ApprovalsRepository, request: StoredApprovalRequest) {
+    const row = await store.getRequest(request.workspaceId, request.id, "update");
+    return row?.status === request.status && row.currentStepIndex === request.currentStepIndex &&
+      row.resubmissionCount === request.resubmissionCount;
+  }
+
+  async function sameAssignment(store: ApprovalsRepository, request: StoredApprovalRequest, step: StoredApprovalStep) {
+    if (!await sameRequest(store, request)) return false;
+    const row = await store.getStep(request.workspaceId, step.id, "update");
+    return row?.status === "active" && row.decisions.length === step.decisions.length &&
+      row.escalatedAt === step.escalatedAt && row.remindedAt === step.remindedAt &&
+      JSON.stringify(row.assignedMeta) === JSON.stringify(step.assignedMeta);
+  }
+
   async function decideRequest(
     context: ExecutionContext,
     input: {
@@ -2262,7 +2321,8 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       throw new WorkspaceError("conflict", await message(context, "approvals.error.decided"));
     }
 
-    const specialCases = normalizeSpecialCases(versionSnap?.specialCases ?? template?.specialCases);
+    const rules = template && submittedRules(request, template, versionSnap);
+    const specialCases = rules?.specialCases ?? normalizeSpecialCases(versionSnap?.specialCases);
 
     await assertNoRuntimeSodConflict(context, activeStep, steps, specialCases.separationOfDuties.enforceRoleConflicts);
 
@@ -2336,16 +2396,17 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       const laterSteps = steps.filter((s) => s.stepOrder > activeStep.stepOrder && s.status === "waiting");
       // Keep the signed version and step identity, but resolve the next assignment at handoff.
       const specIds = request.resolvedChain.stepSpecIdsByStepId as Record<string, string> | undefined;
-      const rules = laterSteps.length && template && request.templateVersion
-        ? await loadRulesForRequest(context.workspace, template, request.templateVersion, request.requesterId) : undefined;
-      const fresh = rules && await resolveApprovalChain({
+      const baseIds = request.resolvedChain.baseStepSpecIdsByStepId as Record<string, string> | undefined;
+      const fresh = laterSteps.length && rules && await resolveApprovalChain({
         repository, memberships, orgRoles: options.orgRoles, calendarOoo: options.calendarOoo, now,
         localization: context.localization, templateSlug: template?.slug,
       }, context.workspace, request.requesterId, rules, request.formValues);
       for (const candidate of laterSteps) {
         const specId = specIds?.[candidate.id];
         if (specId && fresh) {
-          const match = fresh.steps.find(step => step.stepSpecId === specId);
+          const baseId = baseIds?.[candidate.id];
+          const matches = fresh.steps.filter(step => step.stepSpecId === specId && (!baseId || (step.baseStepSpecId ?? step.stepSpecId) === baseId));
+          const match = matches.length === 1 ? matches[0] : undefined;
           if (!match?.approvers.length || (match.target.kind === "department_heads" && fresh.blockingErrors.length)) {
             throw new WorkspaceError("precondition_failed", await message(context, "approvals.route.missing", { step: candidate.label }));
           }
@@ -2419,6 +2480,9 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     const committed = await repository.atomically(async (store) => {
       // Two departments can approve together. Serialize the write and re-evaluate
       // the same step if another vote arrived while we were resolving its successor.
+      if (!await sameRequest(store, request)) {
+        throw new WorkspaceError("conflict", await message(context, "approvals.error.inactive"));
+      }
       const latest = await store.getStep(context.workspace, activeStep.id, "update");
       if (!latest || latest.status !== "active") {
         throw new WorkspaceError("conflict", await message(context, "approvals.error.inactive"));
@@ -2616,9 +2680,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     };
 
     await repository.atomically(async (store) => {
-      const latest = await store.getStep(context.workspace, activeStep.id, "update");
-      if (!latest || latest.status !== "active" || latest.decisions.length !== activeStep.decisions.length ||
-          JSON.stringify(latest.assignedMeta) !== JSON.stringify(activeStep.assignedMeta)) {
+      if (!await sameAssignment(store, request, activeStep)) {
         throw new WorkspaceError("conflict", await message(context, "approvals.error.assignmentChanged"));
       }
       await store.putRequest(updatedRequest);
@@ -2690,7 +2752,6 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     }
     if (!template) throw new WorkspaceError("not_found", await message(context, "approvals.error.templateMissing"));
 
-    const materials = await submittedMaterials(context, input, request);
     // Re-evaluate under the EXACT locked templateVersion that the request originally started with!
     const rules = await loadRulesForRequest(context.workspace, template, request.templateVersion, request.requesterId);
     const preview = await resolveApprovalChain(
@@ -2711,6 +2772,8 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
 
     const at = now();
     const escalateMs = rules.specialCases.timeouts.escalateAfterHours * 3_600_000;
+    const materials = await submittedMaterials(context, input, request);
+    const fieldFileVersions = await pinFileAnswers(context, rules.formSchema, preview.computedValues);
     const nextResubCount = request.resubmissionCount + 1;
 
     // Preserve ALL completed/returned historical steps intact; replace only unreached waiting steps and append the fresh review steps!
@@ -2794,10 +2857,12 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       currentStepIndex: activatedStep.stepOrder,
       resolvedChain: {
         ...request.resolvedChain,
+        fieldFileVersions,
         leaveCover: await planCover(context, rules.formSchema, preview.computedValues, input.leaveCover),
         amount: preview.amount,
         currency: preview.currency,
         warnings: preview.warnings,
+        appliedOverrideDepartmentId: preview.appliedOverrideDepartmentId,
         stepSpecIdsByStepId: resubmitSpecIds,
         baseStepSpecIdsByStepId: resubmitBaseSpecIds,
         ...(prevRunIds.length ? { previousFlowRunIds: prevRunIds } : {}),
@@ -2818,6 +2883,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     };
 
     await repository.atomically(async (store) => {
+      if (!await sameRequest(store, request)) throw new WorkspaceError("conflict", await message(context, "approvals.error.inactive"));
       // Rewrite steps cleanly: keep every historical step, drop unreached waiting steps from prior cycle, add fresh cycle steps.
       await store.deleteStepsForRequest(context.workspace, request.id);
       for (const h of historicalSteps) await store.putStep(h);
@@ -2891,6 +2957,12 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     };
 
     await repository.atomically(async (store) => {
+      if (!await sameRequest(store, request)) throw new WorkspaceError("conflict", await message(context, "approvals.error.inactive"));
+      for (const step of activeSteps) {
+        if (!await sameAssignment(store, request, step)) throw new WorkspaceError("conflict", await message(context, "approvals.error.assignmentChanged"));
+        await store.putStep({ ...step, status: "skipped", ap3RequestId: null,
+          assignedMeta: step.assignedMeta.map(({ ap3RequestId, ...member }) => member) });
+      }
       await store.putRequest(updated);
       if (input.reason?.trim()) {
         await store.addComment({
@@ -2996,6 +3068,9 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     let notifyOnlyUsers: string[] | undefined;
 
     await repository.atomically(async (store) => {
+      if (!(activeStep ? await sameAssignment(store, request, activeStep) : await sameRequest(store, request))) {
+        throw new WorkspaceError("conflict", await message(context, "approvals.error.assignmentChanged"));
+      }
       if (position === "current_step" && activeStep) {
         if (activeStep.assignedUserIds.includes(input.userId)) {
           throw new WorkspaceError("conflict", await message(context, "approvals.error.duplicate"));
@@ -3079,7 +3154,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     }
 
     if (stepToNotify) {
-      await notifyStepAssigned(context, request, stepToNotify, template?.name, template?.slug, notifyOnlyUsers);
+      await notifyStepAssigned(context, request, stepToNotify, template && await submittedName(context, request, template), template?.slug, notifyOnlyUsers);
       await options.decisionSources?.()?.propose(context, {
         sourceKind: "approval",
         sourceModule: "approvals",
@@ -3291,6 +3366,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     if (filter.picker || !filter.kind || filter.kind === "template") {
       const templates = await repository.listTemplates(context.workspace);
       const tmplById = new Map(templates.map((t) => [t.id, t]));
+      const namesByVersion = new Map<string, string | undefined>();
       const query = filter.picker?.query?.trim().toLowerCase();
       const pageSize = 200;
       let after = filter.picker?.after;
@@ -3321,8 +3397,15 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
 
         for (const req of rawRequests) {
           if (!matches(classificationOf(req), req.requesterDepartmentId)) continue;
-          const steps = stepsByReq.get(req.id) ?? [];
+          let steps = stepsByReq.get(req.id) ?? [];
           const tmpl = req.templateId ? tmplById.get(req.templateId) : undefined;
+          // A cover can expire between sweeps. Do not search the original request on a stale assignment.
+          const covered = steps.find(step => step.status === "active" &&
+            step.assignedMeta.some(member => member.onBehalfOfUserId && member.userId === actorId));
+          if (covered && req.status === "pending") {
+            await refreshCover(context, req, steps, covered, now());
+            steps = await repository.listSteps(context.workspace, req.id);
+          }
           // STRICT B.4 VISIBILITY CHECK:
           const audience = readAudienceOf(actorId, req, steps, tmpl);
           if (!audience) {
@@ -3367,7 +3450,9 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
 
           const amount = typeof req.resolvedChain.amount === "number" ? req.resolvedChain.amount : undefined;
           const currency = typeof req.resolvedChain.currency === "string" ? req.resolvedChain.currency : undefined;
-          const templateName = tmpl && savedStarterText(tmpl.slug, "name", tmpl.name, context.localization?.uiLocale);
+          const nameKey = `${req.templateId}:${req.templateVersion}`;
+          if (tmpl && !namesByVersion.has(nameKey)) namesByVersion.set(nameKey, await submittedName(context, req, tmpl));
+          const templateName = namesByVersion.get(nameKey);
           if (query) {
             const match = [req.title, req.id, nameOf(people, req.requesterId), templateName]
               .some(value => value?.toLowerCase().includes(query));
@@ -3680,7 +3765,11 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     const workspace = request.workspaceId;
     if (!request.templateId || !request.templateVersion || step.status !== "active") return false;
     const version = await repository.getTemplateVersion(workspace, request.templateId, request.templateVersion);
-    if (!version?.specialCases.awayDelegate.enabled) return false;
+    if (!version) return false;
+    const template = await repository.getTemplate(workspace, request.templateId);
+    if (!template) return false;
+    const { specialCases } = submittedRules(request, template, version);
+    if (!specialCases.awayDelegate.enabled) return false;
     const occupied = new Set(step.assignedUserIds);
     const assignedMeta: StoredStepAssigneeMeta[] = [];
     const removed: StoredStepAssigneeMeta[] = [];
@@ -3692,7 +3781,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       }
       const owner = member.onBehalfOfUserId ?? member.userId;
       const away = await repository.getAwayDelegate(workspace, owner);
-      const calendar = version.specialCases.awayDelegate.checkCalendarOoo ? options.calendarOoo?.() : undefined;
+      const calendar = specialCases.awayDelegate.checkCalendarOoo ? options.calendarOoo?.() : undefined;
       const canTransfer = away && (member.onBehalfOfUserId || away.transferPending) &&
         await coverApplies(away, request.templateId, at, calendar);
       let next = owner;
@@ -3701,7 +3790,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
         if (!(other?.active && other.startsAt <= at && other.endsAt >= at)) next = away.delegateUserId;
       }
       if (next === member.userId || occupied.has(next) ||
-          await hasStepSodConflictForUser(workspace, next, steps, version.specialCases.separationOfDuties.enforceRoleConflicts)) {
+          await hasStepSodConflictForUser(workspace, next, steps, specialCases.separationOfDuties.enforceRoleConflicts)) {
         assignedMeta.push(member);
         continue;
       }
@@ -3720,9 +3809,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       ap3RequestId: assignedMeta.find(m => m.ap3RequestId)?.ap3RequestId ?? null,
     };
     const changed = await repository.atomically(async store => {
-      const latest = await store.getStep(workspace, step.id, "update");
-      if (!latest || latest.status !== "active" || latest.decisions.length !== step.decisions.length ||
-          JSON.stringify(latest.assignedMeta) !== JSON.stringify(step.assignedMeta)) return false;
+      if (!await sameAssignment(store, request, step)) return false;
       await store.putStep(updated);
       await events.publish(context, approvalsEvents.requestAssigned.type, {
         requestId: request.id, stepId: step.id, stepOrder: step.stepOrder, stepLabel: step.label,
@@ -3740,23 +3827,29 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     return changed;
   }
 
-  async function refreshPending(context: ExecutionContext, userId: string) {
-    await options.driveApprovals?.()?.refreshDelegates?.(context.workspace, [userId]);
+  async function* pendingSteps(workspace: string) {
     let after: { id: string; createdAt: number } | undefined;
     for (;;) {
-      const page = await repository.listRequests(context.workspace, { after, status: "pending", limit: 100 });
+      const page = await repository.listRequests(workspace, { after, status: "pending", limit: 100 });
       if (!page.length) break;
-      const steps = await repository.listStepsByRequests(context.workspace, page.map(req => req.id));
+      const rows = await repository.listStepsByRequests(workspace, page.map(req => req.id));
       for (const req of page) {
-        const rows = steps.filter(s => s.requestId === req.id);
-        const current = rows.find(s => s.status === "active");
-        if (current?.assignedMeta.some(m => m.userId === userId || m.onBehalfOfUserId === userId)) {
-          await refreshCover(context, req, rows, current, now());
-        }
+        const steps = rows.filter(s => s.requestId === req.id);
+        const active = steps.find(s => s.status === "active");
+        if (active) yield { req, steps, active };
       }
       if (page.length < 100) break;
       const last = page[page.length - 1];
       after = { id: last.id, createdAt: last.createdAt };
+    }
+  }
+
+  async function refreshPending(context: ExecutionContext, userId: string) {
+    await options.driveApprovals?.()?.refreshDelegates?.(context.workspace, [userId]);
+    for await (const { req, steps, active } of pendingSteps(context.workspace)) {
+      if (active.assignedMeta.some(m => m.userId === userId || m.onBehalfOfUserId === userId)) {
+        await refreshCover(context, req, steps, active, now());
+      }
     }
   }
 
@@ -3992,24 +4085,26 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     const fileReviewers = covers.filter(c => !c.templateIds && c.startsAt <= atMs).map(c => c.userId);
     if (fileReviewers.length) await options.driveApprovals?.()?.refreshDelegates?.(workspaceId, fileReviewers);
     const transfers = new Set(covers.filter(c => c.active && c.transferPending && c.startsAt <= atMs && c.endsAt >= atMs).map(c => c.userId));
-    const pendingReqs = await repository.listRequests(workspaceId, { status: "pending", limit: 200 });
-    for (const req of pendingReqs) {
-      const steps = await repository.listSteps(workspaceId, req.id);
-      const active = steps.find((s) => s.status === "active");
-      if (!active || active.activeAt === null) continue;
+    for await (const { req, steps, active } of pendingSteps(workspaceId)) {
+      if (active.activeAt === null) continue;
       if (active.assignedMeta.some(m => !!m.onBehalfOfUserId || transfers.has(m.userId)) &&
           await refreshCover(sysContext, req, steps, active, atMs)) continue;
       const tmpl = req.templateId ? await repository.getTemplate(workspaceId, req.templateId) : undefined;
       const ver = req.templateId && req.templateVersion
         ? await repository.getTemplateVersion(workspaceId, req.templateId, req.templateVersion)
         : undefined;
-      const tc = ver?.timeoutConfig ?? tmpl?.timeoutConfig ?? defaultTimeoutConfig();
-      const specialCases = normalizeSpecialCases(ver?.specialCases ?? tmpl?.specialCases);
+      const specialCases = tmpl ? submittedRules(req, tmpl, ver).specialCases : normalizeSpecialCases(ver?.specialCases);
+      const tc = specialCases.timeouts;
       const remindAt = active.activeAt + tc.remindAfterHours * 3_600_000;
       const escalateAt = active.dueAt ?? active.activeAt + tc.escalateAfterHours * 3_600_000;
 
       if (active.remindedAt === null && atMs >= remindAt && atMs < escalateAt) {
-        await repository.putStep({ ...active, remindedAt: atMs });
+        const sent = await repository.atomically(async store => {
+          if (!await sameAssignment(store, req, active)) return false;
+          await store.putStep({ ...active, remindedAt: atMs });
+          return true;
+        });
+        if (!sent) continue;
         reminded++;
         if (notifications) {
           await notifications.notify(sysContext, {
@@ -4032,9 +4127,10 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
             delete copy.ap3RequestId;
             return copy;
           });
-          await repository.atomically(async (store) => {
+          const changed = await repository.atomically(async (store) => {
+            if (!await sameAssignment(store, req, active)) return false;
             await store.putRequest({ ...req, status: "expired", updatedAt: atMs, completedAt: atMs });
-            await store.putStep({ ...active, assignedMeta: clearedMeta, ap3RequestId: null, escalatedAt: atMs });
+            await store.putStep({ ...active, status: "skipped", assignedMeta: clearedMeta, ap3RequestId: null, escalatedAt: atMs });
             await events.publish(sysContext, approvalsEvents.requestCompleted.type, {
               requestId: req.id,
               templateId: req.templateId,
@@ -4042,7 +4138,9 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
               requesterId: req.requesterId,
               completedAt: atMs,
             }, { subject: req.id });
+            return true;
           });
+          if (!changed) continue;
           await advanceBackingFlowStep(sysContext, req, active.id, "expired", undefined, "SLA timeout expired");
           await withdrawStepAp3Requests(workspaceId, active, "Approval request expired after SLA timeout.");
           await completeTodosForUsers(workspaceId, req.id, active.assignedUserIds);
@@ -4075,10 +4173,6 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
             targets = await filterTargets(fallbackPool);
           }
           if (targets.length) {
-            // Withdraw stale AP3 tokens & complete prior approvers' To-dos BEFORE issuing fresh escalation notifications!
-            await withdrawStepAp3Requests(workspaceId, active, `Escalated after ${tc.escalateAfterHours}h SLA timeout.`);
-            await completeTodosForUsers(workspaceId, req.id, active.assignedUserIds);
-
             const reassigned: StoredApprovalStep = {
               ...active,
               assignedUserIds: targets,
@@ -4088,7 +4182,8 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
               dueAt: atMs + tc.escalateAfterHours * 3_600_000,
               notes: [...active.notes, `Escalated after ${tc.escalateAfterHours}h SLA timeout (${tc.source})`],
             };
-            await repository.atomically(async (store) => {
+            const changed = await repository.atomically(async (store) => {
+              if (!await sameAssignment(store, req, active)) return false;
               await store.putStep(reassigned);
               await events.publish(sysContext, approvalsEvents.requestAssigned.type, {
                 requestId: req.id,
@@ -4098,8 +4193,12 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
                 assignedUserIds: reassigned.assignedUserIds,
                 dueAt: reassigned.dueAt,
               }, { subject: req.id });
+              return true;
             });
-            await notifyStepAssigned(sysContext, req, reassigned, tmpl?.name, tmpl?.slug);
+            if (!changed) continue;
+            await withdrawStepAp3Requests(workspaceId, active, `Escalated after ${tc.escalateAfterHours}h SLA timeout.`);
+            await completeTodosForUsers(workspaceId, req.id, active.assignedUserIds);
+            await notifyStepAssigned(sysContext, req, reassigned, ver?.name ?? tmpl?.name, tmpl?.slug);
             escalated++;
           }
         }
@@ -4157,7 +4256,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       const steps = await repository.listSteps(context.workspace, req.id);
       const tmpl = req.templateId ? await repository.getTemplate(context.workspace, req.templateId) : undefined;
       if (!readAudienceOf(context.actor.id, req, steps, tmpl)) return undefined;
-      const templateName = tmpl && savedStarterText(tmpl.slug, "name", tmpl.name, context.localization?.uiLocale);
+      const templateName = tmpl && await submittedName(context, req, tmpl);
       const cardStep = steps.find((s) => s.id === card.stepId);
       const active = steps.find((s) => s.status === "active");
       const lastDec = cardStep?.decisions.at(-1) ?? [...steps].reverse().flatMap((s) => s.decisions).at(-1);
