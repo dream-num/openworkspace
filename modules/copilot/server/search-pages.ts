@@ -242,8 +242,10 @@ function headerMonths(page: Page, title: string) {
   const published = new Set<string>();
   const [series, number] = title.split(" ");
   const identifier = series + " " + number;
-  for (const excerpt of page.excerpts) {
-    if (typeof excerpt !== "string") return [];
+  for (const text of page.excerpts) {
+    if (typeof text !== "string") return [];
+    const excerpt = withoutExamples(text);
+    if (excerpt === undefined) return [];
     const prefix = excerpt.length > 1600 ? excerpt.slice(0, 1600).replace(/[^\n]*$/, "") : excerpt;
     const header = prefix.split(/\b(?:Abstract|Contents|Introduction|References)\b/i)[0];
     // Published RFCs also render their masthead as a three-column table.
@@ -371,6 +373,7 @@ export function resolvePublication(intent: PageIntent, source: unknown) {
     || !Array.isArray(data.results) || data.results.length !== 1) return;
   const [page] = pages(data);
   if (page?.url !== target || !Array.isArray(page.excerpts) || !page.excerpts.length) return;
+  if (intent.month) return resolvePage(intent, source).answer;
   const excerpts: string[] = [];
   for (const text of page.excerpts) {
     if (typeof text !== "string") return;
@@ -378,7 +381,7 @@ export function resolvePublication(intent: PageIntent, source: unknown) {
     if (clean === undefined) return;
     excerpts.push(clean);
   }
-  if (!intent.month && !excerpts.some(text =>
+  if (!excerpts.some(text =>
     [...text.matchAll(/^# (.+)$/gm)].some(match => words(match[1]) === intent.title))) return;
   return resolvePage(intent, { outsideOrg: true, data: [{ ...page, excerpts }] }).answer;
 }

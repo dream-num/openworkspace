@@ -260,6 +260,11 @@ test("RFC masthead dates require a complete matching first row and no conflictin
   assert.equal(check(row, "Published: April 2001"), undefined);
   assert.equal(check(row, "# RFC 5678\nPublished: May 1999"), undefined);
   assert.equal(check("Published: May 1999"), undefined);
+  for (const example of ["~~~\n# RFC 1234\nPublished: June 2002\n~~~", "~~~\n" + row]) {
+    const record = { title: "RFC 1234: Air Travel", url, excerpts: [example] };
+    assert.equal(check(example), undefined);
+    assert.equal(matchingPage(subject, { outsideOrg: true, data: [record] }), undefined);
+  }
   assert.equal(check(row, "RFC 1234\nPublished: April 2001"), undefined);
   for (const other of [row.replace("1234", "1235"), row.replace("Air", "Sea"), "Other document\n" + row, row.replace("May", "Later")]) {
     assert.equal(check(other), undefined);
