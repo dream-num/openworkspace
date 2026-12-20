@@ -235,7 +235,12 @@ test("Copilot opens personal work, schedules and history on a phone", async ({ p
   await dialog.getByRole("button", { name: "新对话" }).click();
   await expect(dialog).toHaveCount(0);
   await expect(page).toHaveURL(/#\/copilot$/);
-  await page.getByRole("button", { name: "仅限当前组织" }).click();
+  await expect(page.getByRole("button", { name: "仅限当前组织" })).toHaveCount(0);
+  await menu.click();
+  await dialog.getByRole("button", { name: "个人设置" }).click();
+  const settings = page.getByRole("dialog", { name: "个人设置" });
+  await settings.getByRole("tab", { name: "关联应用与安全" }).click();
+  await settings.getByRole("button", { name: "仅限当前组织" }).click();
   await expect(page.getByText(/助手只能访问当前组织/)).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
