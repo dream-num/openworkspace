@@ -1036,6 +1036,7 @@ function LineItemsEditor({
   const priceCol = q.lineItemUnitPriceColumn ?? "unitPrice";
   const amountCol = q.lineItemAmountColumn ?? "amount";
   const rows = value?.rows ?? [];
+  const money = (amount: number) => q.lineItemCurrency ? displayMoney(amount, q.lineItemCurrency) : displayNumber(amount);
 
   const updateRows = (nextRows: Record<string, string | number>[]) => {
     let total = 0;
@@ -1078,7 +1079,7 @@ function LineItemsEditor({
                   />
                 </td>
               ))}
-              <td style={{ textAlign: "end", fontVariantNumeric: "tabular-nums" }}>{row[amountCol] ?? 0}</td>
+              <td style={{ textAlign: "end", fontVariantNumeric: "tabular-nums" }}>{money(Number(row[amountCol] ?? 0))}</td>
               <td>
                 <button
                   type="button"
@@ -1102,7 +1103,7 @@ function LineItemsEditor({
           <Plus size={16} /> {t("forms.lineItems.addRow")}
         </button>
         <strong>
-          {t("forms.lineItems.total", { total: q.lineItemCurrency ? displayMoney(value?.total ?? 0, q.lineItemCurrency) : displayNumber(value?.total ?? 0) })}
+          {t("forms.lineItems.total", { total: money(value?.total ?? 0) })}
         </strong>
       </div>
     </div>

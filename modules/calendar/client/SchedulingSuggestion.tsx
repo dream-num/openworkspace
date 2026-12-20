@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import type { SchedulingAnswer, SchedulingInput } from "@open-workspace/calendar-contracts/scheduling";
 import { callCapability } from "@open-workspace/client-core/capabilities";
-import { useLocale, useT } from "@open-workspace/client-core/i18n";
+import { useT } from "@open-workspace/client-core/i18n";
+import { useFormatLocale } from "@open-workspace/client-core/localization";
 import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 
 type Suggestion = Extract<SchedulingAnswer, { state: "suggested" }>;
 
 export function SchedulingSuggestion({ input, apply }: { input: SchedulingInput; apply(suggestion: Suggestion): void }) {
-  const t = useT(), locale = useLocale();
+  const t = useT(), locale = useFormatLocale();
   const actions = usePendingAction();
   const busy = !!actions.pending;
   const [result, setResult] = useState<SchedulingAnswer>();

@@ -10,10 +10,10 @@ import { inCall as browserInCall } from "@open-workspace/client-core/capture/cal
 import type { Floating } from "@open-workspace/client-core/floating";
 import { useFormFactor } from "@open-workspace/client-core/form-factor";
 import { keep, KeptPlace } from "@open-workspace/client-core/kept";
-import { useLocale, useT } from "@open-workspace/client-core/i18n";
+import { useT } from "@open-workspace/client-core/i18n";
 import { useSidebarHeaderAction } from "@open-workspace/client-core/interface";
 import { useLiveEvents } from "@open-workspace/client-core/live";
-import { deviceTimeZone, useLocalizationPreferences } from "@open-workspace/client-core/localization";
+import { useFormatLocale, deviceTimeZone, useLocalizationPreferences } from "@open-workspace/client-core/localization";
 import { errorText } from "@open-workspace/client-core/shell";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { CalendarDays, Check, ChevronLeft, ChevronRight, Copy, Keyboard, Link, Phone, Plus, Search, Users, Video, VideoCall, X } from "@open-workspace/client-core/ui/icons";
@@ -99,7 +99,7 @@ export function KeptRoom({ kind, id, answer, phone, dismiss, takeFloating }: { k
 function Home({ tab, phone, app }: { tab: "meetings" | "calls"; phone: boolean; app: AppPageProps["app"] }) {
   const t = useT();
   const wideSidebar = useSidebarHeaderAction();
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const scheduler = useMeetingScheduler();
   const zone = useLocalizationPreferences()?.context.timeZone ?? deviceTimeZone();
   const [day, setDay] = useState(() => todayIn(zone));
@@ -343,7 +343,7 @@ function CallsIllustration() {
 /** Calls: ring people of the organization directly, as Google Meet's Calls does, and the calls one had. */
 function Calls({ off }: { off: boolean }) {
   const t = useT();
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const me = useSession()?.principal?.user.id;
   const [query, setQuery] = useState("");
   const [members, setMembers] = useState<Member[]>([]);

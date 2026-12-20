@@ -1,5 +1,6 @@
 import { displayDate } from "@open-workspace/client-core/model";
-import { useLocale, useT } from "@open-workspace/client-core/i18n";
+import { useT } from "@open-workspace/client-core/i18n";
+import { useFormatLocale } from "@open-workspace/client-core/localization";
 import type { ResourceCardBodyProps } from "@open-workspace/client-core/resource-card-slot";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { CalendarDays } from "@open-workspace/client-core/ui/icons";
@@ -7,7 +8,7 @@ import { MeetingAttachment } from "./MeetingAttachment";
 
 export function ScheduleCard({ card, href, onOpen }: ResourceCardBodyProps) {
   const t = useT();
-  const locale = useLocale();
+  const locale = useFormatLocale();
   if (card.state !== "ok") return null;
   const details = card.details;
   const at = details?.firstAt;

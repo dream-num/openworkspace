@@ -11,12 +11,12 @@ import { useSession } from "@open-workspace/client-core/account";
 import { Popover } from "@open-workspace/client-core/shell";
 import { PageSurface, SurfaceSidebar } from "@open-workspace/client-core/frames/PageSurface";
 import { useSidebarHeaderAction } from "@open-workspace/client-core/interface";
-import { useLocale, useT } from "@open-workspace/client-core/i18n";
+import { useT } from "@open-workspace/client-core/i18n";
 import { composing } from "@open-workspace/client-core/text";
 import { spaceIdOfTodoList } from "@open-workspace/core/space-todos";
 import { scheduleProjectId } from "@open-workspace/core/projects";
 import { useLiveEvents } from "@open-workspace/client-core/live";
-import { deviceTimeZone, useLocalizationPreferences } from "@open-workspace/client-core/localization";
+import { useFormatLocale, deviceTimeZone, useLocalizationPreferences } from "@open-workspace/client-core/localization";
 import {
   ArrowLeft, CalendarDays, CircleCheck, Search, Settings, Building, ChartColumn, Check, ChevronDown, ChevronLeft, ChevronRight, Compass,
   EllipsisVertical, ExternalLink, House, Menu, Plus, Users, Video, X,
@@ -150,7 +150,7 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
   const request = inline?.request;
   const t = useT();
   const headerAction = useSidebarHeaderAction();
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const who = useSession();
   const me = who?.principal?.user.id ?? "";
   const preferences = useLocalizationPreferences();

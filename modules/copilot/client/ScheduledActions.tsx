@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
-import { displayFormats } from "@open-workspace/client-core/localization";
+import { displayFormats, displayTimeZone } from "@open-workspace/client-core/localization";
 import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import { formatWhen } from "@open-workspace/client-core/model";
 import { UserText } from "@open-workspace/client-core/text";
@@ -27,9 +27,6 @@ const WORKSPACE_TOOLS = [
   { id: ["todos", "item", "list"].join("."), key: "todos" },
 ] as const;
 
-function defaultZone(): string {
-  try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"; } catch { return "UTC"; }
-}
 function fallbackZones(): string[] {
   try {
     const supported = (Intl as unknown as { supportedValuesOf?: (key: string) => string[] }).supportedValuesOf?.("timeZone");
@@ -59,7 +56,7 @@ export function ScheduledActions() {
   const [weekday, setWeekday] = useState("1");
   const [monthDay, setMonthDay] = useState("1");
   const [cron, setCron] = useState("0 9 * * 1-5");
-  const [timeZone, setTimeZone] = useState(defaultZone);
+  const [timeZone, setTimeZone] = useState(displayTimeZone);
   const [dstSkipped, setDstSkipped] = useState<DstPolicy["skipped"]>("skip");
   const [dstRepeated, setDstRepeated] = useState<DstPolicy["repeated"]>("earlier");
   const [expired, setExpired] = useState<"cancel" | "keep">("cancel");
@@ -82,7 +79,7 @@ export function ScheduledActions() {
   }, [load, locale]);
 
   const zones = useMemo(() => {
-    const set = new Set<string>([defaultZone(), ...(zonesList?.length ? zonesList : fallbackZones())]);
+    const set = new Set<string>([displayTimeZone(), ...(zonesList?.length ? zonesList : fallbackZones())]);
     if (timeZone) set.add(timeZone);
     return [...set].sort();
   }, [zonesList, timeZone]);

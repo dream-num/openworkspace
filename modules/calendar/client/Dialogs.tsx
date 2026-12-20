@@ -6,7 +6,8 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type 
 import { appointmentMeetingType } from "@open-workspace/calendar-contracts/booking";
 import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { useSession } from "@open-workspace/client-core/account";
-import { useLocale, useT } from "@open-workspace/client-core/i18n";
+import { useT } from "@open-workspace/client-core/i18n";
+import { useFormatLocale } from "@open-workspace/client-core/localization";
 import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import { composing } from "@open-workspace/client-core/text";
 import { useLiveEvents } from "@open-workspace/client-core/live";
@@ -95,7 +96,7 @@ function PersonalBrief({ occurrence, offer }: { occurrence: Occurrence; offer: b
 
 function OccurrenceConflictActions({ occurrence, zone, saved }: { occurrence: Occurrence; zone: TimeZoneId; saved(message: string): void }) {
   const t = useT();
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const [conflict, setConflict] = useState<Partial<OccurrenceTimeConflict>>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -149,7 +150,7 @@ export function EventDetails({ canAddMeet, featured, toggleFeatured, occurrence,
   canAddMeet?: boolean; featured?: boolean; toggleFeatured?(event: string): void; onDeleted: (message: string) => void;
 }) {
   const t = useT();
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const heading = useId();
   const popoverRef = useRef<HTMLDivElement>(null);
   // Until the event loads, Delete may be the first action in the dialog.

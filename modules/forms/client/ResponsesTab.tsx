@@ -1,6 +1,7 @@
 import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
-import { displayMoney, displayNumber } from "@open-workspace/client-core/localization";
+import { isLocalDateTime, isPlainDate, isPlainTime } from "@open-workspace/intl/time";
+import { displayFormats, displayMoney, displayNumber } from "@open-workspace/client-core/localization";
 import { useEffect, useState } from "react";
 import { useT } from "@open-workspace/client-core/i18n";
 import {
@@ -78,6 +79,7 @@ function FormattedAnswer({
   lineTotalFormat: (total: string) => string;
   gridRowHeader: string;
 }) {
+  const t = useT();
   if (value === undefined || value === null || value === "") {
     return <span style={{ color: "var(--ow-color-on-surface-variant)" }}>—</span>;
   }
@@ -123,6 +125,14 @@ function FormattedAnswer({
   if (q.type === "currency" && typeof value === "object" && "amount" in value) {
     return <strong style={{ fontSize: 15 }}>{formatCurrency(value as CurrencyAnswer)}</strong>;
   }
+
+  if (typeof value === "number") return <span>{displayNumber(value)}</span>;
+  const formats = displayFormats();
+  if (formats && q.type === "date") {
+    if (isPlainDate(value)) return <span>{formats.plainDate(value)}</span>;
+    if (isLocalDateTime(value)) return <span>{formats.localDateTime(value)}</span>;
+  }
+  if (formats && q.type === "time" && isPlainTime(value)) return <span>{formats.plainTime(value)}</span>;
 
   if (q.type === "file_upload") {
     const files = parseFileItems(value);
@@ -184,10 +194,15 @@ function FormattedAnswer({
     const cols = q.lineItemColumns?.length
       ? q.lineItemColumns
       : [
-          { id: "description", label: "Description", type: "text" as const },
-          { id: "quantity", label: "Qty", type: "number" as const },
-          { id: "unitPrice", label: "Unit price", type: "currency" as const },
+          { id: "description", label: t("forms.lineItems.description"), type: "text" as const },
+          { id: "quantity", label: t("forms.lineItems.quantity"), type: "number" as const },
+          { id: "unitPrice", label: t("forms.lineItems.unitPrice"), type: "currency" as const },
         ];
+    const currency = data.currency ?? q.lineItemCurrency;
+    const cell = (value: string | number | undefined, type: string) => {
+      if (typeof value !== "number") return value ?? "—";
+      return type === "currency" && currency ? displayMoney(value, currency) : displayNumber(value);
+    };
     const amountCol = q.lineItemAmountColumn ?? "amount";
     const visibleCols = cols.filter((c) => c.id !== amountCol);
     return (
@@ -202,14 +217,14 @@ function FormattedAnswer({
           <tbody>
             {(data.rows ?? []).map((row, idx) => (
               <tr key={idx}>
-                {visibleCols.map((c) => <td key={c.id}>{row[c.id] ?? "—"}</td>)}
-                <td style={{ textAlign: "end", fontVariantNumeric: "tabular-nums" }}>{row[amountCol] ?? 0}</td>
+                {visibleCols.map((c) => <td key={c.id}>{cell(row[c.id], c.type)}</td>)}
+                <td style={{ textAlign: "end", fontVariantNumeric: "tabular-nums" }}>{cell(row[amountCol] ?? 0, "currency")}</td>
               </tr>
             ))}
           </tbody>
         </table>
         <div style={{ textAlign: "end", fontSize: 13 }}>
-          <strong>{lineTotalFormat(data.currency ? displayMoney(data.total ?? 0, data.currency) : displayNumber(data.total ?? 0))}</strong>
+          <strong>{lineTotalFormat(currency ? displayMoney(data.total ?? 0, currency) : displayNumber(data.total ?? 0))}</strong>
         </div>
       </div>
     );

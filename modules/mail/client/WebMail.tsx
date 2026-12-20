@@ -16,7 +16,7 @@ import {
 } from "@open-workspace/client-core/project-communication";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { useLiveEvents } from "@open-workspace/client-core/live";
-import { deviceTimeZone, useLocalizationPreferences } from "@open-workspace/client-core/localization";
+import { deviceTimeZone, useFormatLocale, useLocalizationPreferences } from "@open-workspace/client-core/localization";
 import { capability, provideSurface, providerId } from "@open-workspace/client-core/surface";
 import { DEFAULT_WORKSPACE } from "@open-workspace/core/context";
 import { GENERAL_CONTEXT } from "@open-workspace/core/surface";
@@ -630,6 +630,7 @@ export default function WebMail({ app, route }: AppPageProps) {
   const headerAction = useSidebarHeaderAction();
   const inline = currentPack()?.capabilities?.persistentChrome === false;
   const locale = useLocale();
+  const formatLocale = useFormatLocale();
   const who = useSession();
   const me = who?.principal?.user.id ?? "local-user";
   const place = useMemo(() => placeOf(route), [route]);
@@ -1361,7 +1362,7 @@ export default function WebMail({ app, route }: AppPageProps) {
           <p>{t("mail.web.connectedAt", { provider: t(`mail.provider.${current.provider}`) })}</p>
           <p className="ml-sync-meta">
             {current.sync?.lastSyncedAt
-              ? t("mail.web.lastSyncedAt", { time: whenText(current.sync.lastSyncedAt, locale, readerZone) })
+              ? t("mail.web.lastSyncedAt", { time: whenText(current.sync.lastSyncedAt, formatLocale, readerZone) })
               : t("mail.web.notSyncedYet")}
           </p>
           <div className="ml-nav-actions">
@@ -1470,7 +1471,7 @@ export default function WebMail({ app, route }: AppPageProps) {
         {anchorBanner && !visibleThread && <p className={`ml-anchor-banner ${anchorBanner.kind}`} role="alert" data-anchor-status={anchorBanner.kind} data-anchor-reason={anchorBanner.reason}>{anchorBanner.text}</p>}
         {listProblem && !(anchorBanner && !visibleThread) && !anchorPending && <p className="ml-problem" role="alert">{listProblem}</p>}
         {!listProblem && !(anchorBanner && !visibleThread) && place.message && !visibleThread && <LoadingBar label={t("mail.web.loading")}/>}
-        {visibleThread && current && <Conversation thread={visibleThread} mailbox={current} locale={locale} assistant={status?.assistant} timeZone={readerZone}
+        {visibleThread && current && <Conversation thread={visibleThread} mailbox={current} locale={formatLocale} assistant={status?.assistant} timeZone={readerZone}
           aiPanelOpen={aiPanel} onToggleAiPanel={() => setAiPanel((open) => !open)} changeStar={changeStar} back={back}
           targetMessage={mailPath.startsWith("/mail/message/") && !place.anchor ? place.message : undefined}
           anchorHighlight={anchorHighlight} anchorBanner={anchorBanner}
@@ -1504,7 +1505,7 @@ export default function WebMail({ app, route }: AppPageProps) {
               const key = keyOf(message);
               return <Row mailbox={owner} selected={selectedRows.includes(key)}
                 onSelect={() => setSelectedRows(keys => keys.includes(key) ? keys.filter(value => value !== key) : [...keys, key])}
-                busy={acting} onAction={action => void actOnRows([message], action)} onPreview={setPreviewFile} key={`${ownerMailbox}:${message.id}`} message={message} changeStar={unified ? starAction(owner) : changeStar} view={place.view} locale={locale}
+                busy={acting} onAction={action => void actOnRows([message], action)} onPreview={setPreviewFile} key={`${ownerMailbox}:${message.id}`} message={message} changeStar={unified ? starAction(owner) : changeStar} view={place.view} locale={formatLocale}
                 href={routeOf({ ...place, mailbox: ownerMailbox, view: unified ? "inbox" : place.view, message: message.id })}
                 labels={counted?.labels} accountBadge={unified ? ownerMailbox : undefined}
                 onOpen={!unified && place.view === "drafts" && keepsDrafts && current?.rights.sendAs ? () => openDraft(message.id) : undefined}/>;

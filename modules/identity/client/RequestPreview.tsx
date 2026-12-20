@@ -2,6 +2,7 @@ import { Suspense, type ReactNode } from "react";
 import { appById } from "@open-workspace/client-core/apps";
 import { capabilityLabel } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
+import { displayTimeZone, useFormatLocale } from "@open-workspace/client-core/localization";
 import { displayDate } from "@open-workspace/client-core/model";
 import { UserText } from "@open-workspace/client-core/text";
 import { CalendarDays, ClipboardList, ExternalLink, FileText, KeyRound, Mail } from "@open-workspace/client-core/ui/icons";
@@ -33,14 +34,16 @@ function Addresses({ addresses }: { addresses: string[] }) {
 }
 
 function CalendarTime({ value }: { value: RequestEventTime }) {
-  const locale = useLocale(), t = useT();
+  const locale = useFormatLocale(), t = useT();
   const allDay = value.kind === "allDay";
-  const format = new Intl.DateTimeFormat(locale, { dateStyle: "medium", ...(allDay ? {} : { timeStyle: "short" as const }), timeZone: "UTC" });
+  // Only absolute instants change with the reader. Zoned and floating values already contain wall time.
+  const timeZone = value.kind === "instant" ? displayTimeZone() : "UTC";
+  const format = new Intl.DateTimeFormat(locale, { dateStyle: "medium", ...(allDay ? {} : { timeStyle: "short" as const }), timeZone });
   const parse = (point: string) => Date.parse(allDay ? point + "T00:00:00Z" : value.kind === "instant" ? point : point + "Z");
   const from = parse(value.start), to = parse(value.end) - (allDay ? 86_400_000 : 0);
   if (!Number.isFinite(from) || !Number.isFinite(to) || to < from) return <UserText>{[value.start, value.end, value.timeZone].filter(Boolean).join(" · ")}</UserText>;
   const range = format.formatRange(new Date(from), new Date(to));
-  const zone = allDay ? t("identity.request.calendar.allDay") : value.kind === "floating" ? t("identity.request.calendar.floating") : value.timeZone ?? "UTC";
+  const zone = allDay ? t("identity.request.calendar.allDay") : value.kind === "floating" ? t("identity.request.calendar.floating") : value.kind === "zoned" ? value.timeZone ?? "UTC" : timeZone;
   return <>{range} · <UserText>{zone}</UserText></>;
 }
 

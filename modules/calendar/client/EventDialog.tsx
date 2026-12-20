@@ -17,7 +17,8 @@ import { appointmentMeetingType, descriptionText, type DescriptionLine } from "@
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { inspectPerson } from "@open-workspace/client-core/people/PersonCard";
 import { PeopleList, usePeopleSearch, type PickerEntry } from "@open-workspace/client-core/people/PeoplePicker";
-import { useLocale, useT } from "@open-workspace/client-core/i18n";
+import { useT } from "@open-workspace/client-core/i18n";
+import { useFormatLocale } from "@open-workspace/client-core/localization";
 import { composing } from "@open-workspace/client-core/text";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Modal } from "@open-workspace/client-core/shell";
@@ -95,7 +96,7 @@ export function EventDialog({ booking, members, people, deadline, attachMeet, se
   onClose: () => void; onSaved: (message: string, created?: string, date?: string) => void;
 }) {
   const t = useT();
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const heading = useId();
   const titleField = useRef<HTMLInputElement>(null);
   const guestField = useRef<HTMLInputElement>(null);

@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { Dialog } from "@open-workspace/client-core/home/dialogs";
-import { useLocale, useT } from "@open-workspace/client-core/i18n";
-import { deviceTimeZone, useLocalizationPreferences } from "@open-workspace/client-core/localization";
+import { useT } from "@open-workspace/client-core/i18n";
+import { useFormatLocale, deviceTimeZone, useLocalizationPreferences } from "@open-workspace/client-core/localization";
 import { errorText } from "@open-workspace/client-core/shell";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import type { AttendanceReport } from "@open-workspace/core/call-attendance";
@@ -44,7 +44,7 @@ export function AttendanceControl({ meeting, call }: { meeting: string; call: st
 }
 
 export function AttendanceReports({ meeting }: { meeting: string }) {
-  const t = useT(), locale = useLocale(), zone = useLocalizationPreferences()?.context.timeZone ?? deviceTimeZone();
+  const t = useT(), locale = useFormatLocale(), zone = useLocalizationPreferences()?.context.timeZone ?? deviceTimeZone();
   const [open, setOpen] = useState(false);
   const [calls, setCalls] = useState<CallView[]>();
   const [selected, setSelected] = useState("");
@@ -72,7 +72,7 @@ export function AttendanceReports({ meeting }: { meeting: string }) {
 }
 
 function Report({ meeting, call, timestamp }: { meeting: string; call: string; timestamp: (value: number) => string }) {
-  const t = useT(), locale = useLocale();
+  const t = useT(), locale = useFormatLocale();
   const seconds = new Intl.NumberFormat(locale, { maximumFractionDigits: 3 });
   const { report, error, setError } = useReport(meeting, call);
   async function download() {

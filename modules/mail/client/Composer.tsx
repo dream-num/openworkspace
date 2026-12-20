@@ -6,7 +6,8 @@ import type { FileAccessCheck } from "@open-workspace/core/file-sending";
 import { describe } from "@open-workspace/client-core/apps";
 import { FileAccessDialog, needsAccessDialog } from "@open-workspace/client-core/files/FileAccessDialog";
 import { FilePicker } from "@open-workspace/client-core/files/FilePicker";
-import { useLocale, useT } from "@open-workspace/client-core/i18n";
+import { useT } from "@open-workspace/client-core/i18n";
+import { useFormatLocale } from "@open-workspace/client-core/localization";
 import { can, type WorkspaceFile } from "@open-workspace/client-core/model";
 import { PeopleList, type PickerEntry } from "@open-workspace/client-core/people/PeoplePicker";
 import { searchAddressBook } from "@open-workspace/client-core/people/directory";
@@ -195,7 +196,7 @@ export function Composer({
     return () => window.clearTimeout(timer);
   }, [changed, draft.cards, draft.messages, keeps]);
   const t = useT();
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const [sending, setSending] = useState(false);
   const [copying, setCopying] = useState<string>();
   const [problem, setProblem] = useState(initialProblem ?? "");

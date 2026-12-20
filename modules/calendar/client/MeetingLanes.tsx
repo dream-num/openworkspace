@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { useSession } from "@open-workspace/client-core/account";
 import type { AvailabilityCardProps } from "@open-workspace/client-core/apps";
-import { useLocale, useT } from "@open-workspace/client-core/i18n";
+import { useT } from "@open-workspace/client-core/i18n";
+import { useFormatLocale } from "@open-workspace/client-core/localization";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
@@ -89,7 +90,7 @@ export function AvailabilitySummary({ data, range = data.range, jump }: {
 }
 
 export function MeetingLanes({ data, select }: { data: Availability; select(slot: EventSlot): void }) {
-  const t = useT(), locale = useLocale();
+  const t = useT(), locale = useFormatLocale();
   const { slot, date, zone, lanes } = data;
   const scroll = useRef<HTMLDivElement>(null);
   const grid = useRef<HTMLDivElement>(null);

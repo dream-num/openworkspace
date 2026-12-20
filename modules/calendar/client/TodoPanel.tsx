@@ -6,7 +6,8 @@ import { scheduleProjectId } from "@open-workspace/core/projects";
 import { addDays, createTimeService, daysBetween } from "@open-workspace/intl/time";
 import { ScheduleHistory } from "./ScheduleHistory";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { translateParts, useLocale, useT } from "@open-workspace/client-core/i18n";
+import { translateParts, useT } from "@open-workspace/client-core/i18n";
+import { useFormatLocale } from "@open-workspace/client-core/localization";
 import { composing } from "@open-workspace/client-core/text";
 import { mentionMade } from "@open-workspace/client-core/people/MentionNotice";
 import { PeoplePicker, useMentions } from "@open-workspace/client-core/people/PeoplePicker";
@@ -41,7 +42,7 @@ export function TodoPanel({ todo: given, draft, highlighted, lists, zone, me, on
   todo?: Todo; draft?: TodoDraft; highlighted?: boolean; lists: TodoList[]; zone: TimeZoneId; me: string; onClose: () => void; onChanged: (message: string, keepOpen?: boolean) => void;
 }) {
   const t = useT();
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const heading = useId();
   const [todo, setTodo] = useState(given);
   const [starred, setStarred] = useState(given?.starred ?? false);
