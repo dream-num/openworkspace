@@ -1247,6 +1247,7 @@ export function Conversation({ wide = false, tools, setupStore, privateThread }:
   const files = following && active.resolved && hasDriveDocuments(active.resolved) ? active.resolved.resources : undefined;
   const showTarget = Boolean(following && active.resolved && hasExplicitTarget(active.resolved));
   const sourceDisabled = blocked || Boolean(going) || submitting;
+  const sourceChips = offerSources && <SelectedSources sources={turnSources} disabled={submitting}/>;
   return <div
     className={`cp-conversation ${wide ? "cp-wide" : ""}`}
     onDragEnter={handleDragEnter}
@@ -1461,7 +1462,7 @@ export function Conversation({ wide = false, tools, setupStore, privateThread }:
           <ul>{files.map(({ ref, name }) => <li key={ref.id}>{name?.trim() || t("copilot.attachments.file")}</li>)}</ul>
         </details>}
         {showTarget && !files && <ContextChip {...active}/>}
-        {offerSources && <SelectedSources sources={turnSources} disabled={submitting}/>}
+        {!plusOpen && sourceChips}
         <PendingAttachmentTray items={attachments} onRemove={removeAttachment} disabled={submitting}/>
         <PromptField draft={prompt} label={promptLabel} disabled={unavailable || (limited && submitting)}
           controls={mention.options.length || mention.status || mention.loading ? mention.id : undefined} selected={mention.options.length ? `${mention.id}-${mention.active}` : undefined}
@@ -1488,6 +1489,7 @@ export function Conversation({ wide = false, tools, setupStore, privateThread }:
               drive={() => setDrivePickerOpen(true)} showConnections={menu.view === "connection"}
               manage={() => setMenu({ view: "manage" })}/>}
           </div>
+          {plusOpen && sourceChips}
           {!blocked && (privateThread ? privateRecorder : <Suspense fallback={null}>
             <VoiceInput key={sends} use={COPILOT_VOICE_USE} editor={field} richEditor={prompt.editor} onText={heard} showSettings={false} {...(hints.length ? { hints } : {})}/>
           </Suspense>)}

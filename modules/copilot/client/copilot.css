@@ -356,14 +356,11 @@
 .cp-composer-bar .ow-voice-meter, .cp-composer-bar .ow-voice-time { align-self: center; }
 .cp-composer-bar .ow-voice-time { margin-inline-end: auto; color: var(--ow-color-on-surface-variant); font: var(--ow-font-size-13)/var(--ow-font-line-20) var(--ow-font-family-body); }
 
-/* Reserve one chip row only inside the two multi-select lists. Wrapping would move the menu above the field. */
-.cp-composer:has(.cp-menu-choices:is([data-kind="app"], [data-kind="connection"])) {
-  &:not(:has(.cp-selected-sources))::before { content: ""; flex: 0 0 32px; }
-  & .cp-selected-sources { flex: 0 0 32px; flex-wrap: nowrap; scrollbar-width: none; }
-  & .cp-selected-source { flex: none; }
-}
 .cp-selected-source:hover:not(:disabled) { background: var(--ow-color-surface-tonal); }
 .cp-selected-sources { display: flex; flex-wrap: wrap; gap: 6px; max-block-size: min(120px, 22dvh); overflow: auto; }
+/* While picking, use the space between Add and the voice controls so no chip can move the menu. */
+.cp-composer-bar .cp-selected-sources { flex: 1 1 0; min-width: 0; flex-wrap: nowrap; scrollbar-width: none; }
+.cp-composer-bar .cp-selected-source { flex: none; }
 .cp-selected-source { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; max-width: 100%; border: 1px solid transparent; border-radius: 16px; padding: 0 12px;
   background: var(--ow-color-primary-container); color: var(--ow-color-primary); font: var(--ow-font-weight-medium) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-body); cursor: pointer; }
 .cp-selected-source :is(svg, .product-icon) { flex-shrink: 0; }

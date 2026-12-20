@@ -411,6 +411,7 @@ test("Apps shows each product mark once and selects Tasks directly for the quest
     if (event.url().endsWith("/capabilities/todos.item.list")) reads.push(event.url());
   });
   await field.fill("What do I need to finish this week?");
+  const originalHeight = (await composer.boundingBox())!.height;
   await composer.getByRole("button", { name: "Add to prompt" }).click();
   await menu.getByRole("menuitem", { name: "Apps", exact: true }).click();
   const tasks = menu.getByRole("menuitemcheckbox", { name: "Tasks", exact: true });
@@ -429,6 +430,8 @@ test("Apps shows each product mark once and selects Tasks directly for the quest
   const row = await tasks.boundingBox();
   const input = await field.boundingBox();
   const bounds = await menu.boundingBox();
+  expect((await composer.boundingBox())!.height).toBe(originalHeight);
+  const toolbar = composer.locator(".cp-composer-bar");
   await tasks.click();
   await expect(tasks).toBeChecked();
   expect(await tasks.boundingBox()).toEqual(row);
@@ -438,6 +441,8 @@ test("Apps shows each product mark once and selects Tasks directly for the quest
   await calendar.click();
   await expect(calendar).toBeChecked();
   await expect(chip).toHaveText(["Tasks", "Calendar events"]);
+  await expect(toolbar.locator(".cp-selected-source")).toHaveCount(2);
+  expect((await composer.boundingBox())!.height).toBe(originalHeight);
   expect(await field.boundingBox()).toEqual(input);
   expect(await menu.boundingBox()).toEqual(bounds);
   expect(await tasks.boundingBox()).toEqual(row);
@@ -452,6 +457,7 @@ test("Apps shows each product mark once and selects Tasks directly for the quest
   await expect(field).toBeFocused();
   await expect(field).toHaveValue("What do I need to finish this week?");
   await expect(chip).toHaveText("Tasks");
+  expect((await chip.boundingBox())!.y).toBeLessThan((await field.boundingBox())!.y);
   await expect(chip.locator("use")).toHaveAttribute("href", /#app-tasks$/);
   expect(reads).toHaveLength(0);
   await script([{ text: "There are no matching tasks." }]);
@@ -539,7 +545,10 @@ test("checking the last account keeps the scrolled list and the prompt still (AG
   await page.route("**/capabilities/automation.connection.operations", route => route.fulfill({ json: accounts }));
   await page.goto("/#/copilot");
   const composer = page.locator(".cp-composer");
-  await composer.getByRole("button", { name: "Add to prompt" }).click();
+  const add = composer.getByRole("button", { name: "Add to prompt" });
+  await expect(add).toBeEnabled();
+  const originalHeight = (await composer.boundingBox())!.height;
+  await add.click();
   await composer.getByRole("menuitem", { name: "Connectors" }).click();
   const list = composer.locator(".cp-menu-choices");
   const items = list.getByRole("menuitemcheckbox");
@@ -552,9 +561,14 @@ test("checking the last account keeps the scrolled list and the prompt still (AG
   const field = composer.getByRole("textbox");
   const input = await field.boundingBox();
   const chips = composer.locator(".cp-selected-source");
+  const send = composer.locator(".cp-send");
+  const controls = await Promise.all([add.boundingBox(), send.boundingBox()]);
+  expect((await composer.boundingBox())!.height).toBe(originalHeight);
   for (const count of [1, 0, 1]) {
     await last.click();
     await expect(chips).toHaveCount(count);
+    expect((await composer.boundingBox())!.height).toBe(originalHeight);
+    expect(await Promise.all([add.boundingBox(), send.boundingBox()])).toEqual(controls);
     expect(await last.boundingBox()).toEqual(row);
     expect(await list.evaluate(el => el.scrollTop)).toBe(scroll);
     expect(await field.boundingBox()).toEqual(input);
