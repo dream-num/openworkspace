@@ -388,9 +388,14 @@ export interface StarterCategory {
   id: string;
   name: string;
   scope: TemplateScope;
+  position?: number;
+  defaultCategory?: string;
   departmentName?: string;
   starterIds: string[];
 }
+
+/** Leave space between product groups so admins can insert a category without renumbering the catalog. */
+export const defaultCategoryPosition = (index: number) => 1000 + index * 10;
 
 /** Per-member overrides. Unassigned starters keep the product's default category. */
 export interface StarterGallery {
@@ -407,6 +412,8 @@ export type TemplateScope = (typeof TEMPLATE_SCOPES)[number];
 export interface LibraryType {
   id: string;
   kind: StarterKind;
+  /** Original product group. A matching name keeps the label localized for each viewer. */
+  defaultCategory?: string;
   starterIds?: string[];
   name: string;
   scope: TemplateScope;
