@@ -575,7 +575,15 @@ export interface TranslateInput {
  * use its organization turned off, `not_configured` when no model is chosen for it, `unavailable` when every model
  * it may use failed, `unsupported` for what the models module cannot do yet, each with the reason.
  */
+export interface MemberChat {
+  mode: "text" | "custom" | "full";
+  sources: string[];
+  /** Bound to one interactive caller and credential revision. No key or connection crosses this port. */
+  generate: ModelService["generate"];
+}
+
 export interface ModelService {
+  memberChat?(context: ExecutionContext, ticket: string): Promise<MemberChat>;
   /** A module can check its own non-model prerequisites before quick set-up, without starting work. */
   registerSetupCheck?(feature: string, check: (context: ExecutionContext) => Promise<Availability>): void;
   generate(input: GenerateInput, context: ExecutionContext): Promise<GenerateResult>;
