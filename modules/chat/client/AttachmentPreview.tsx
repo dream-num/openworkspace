@@ -6,7 +6,7 @@ import { fileAsNow, readContent } from "@open-workspace/client-core/storage";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { PreviewMedia } from "@open-workspace/client-core/ui/PreviewMedia";
 import { ExternalLink, Play, ProgressActivity, X } from "@open-workspace/client-core/ui/icons";
-import { editorsFor, isOfficePreviewable, uploadIcon, viewerFor } from "@open-workspace/client-core/uploads";
+import { editorsFor, isOfficePreviewable, pdfForPreview, uploadIcon, viewerFor } from "@open-workspace/client-core/uploads";
 import { routes } from "@open-workspace/core/api";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -43,9 +43,8 @@ async function loadDocument(file: WorkspaceFile, local?: File): Promise<Document
   }
   if (!(content instanceof Blob)) return { type: "unavailable" };
   if (viewer === "pdf") {
-    // A filename is not a safe MIME type for an iframe. Only embed PDF bytes with an explicit PDF type.
-    if (await content.slice(0, 5).text() !== "%PDF-") return { type: "unavailable" };
-    return { type: "pdf", url: URL.createObjectURL(content.slice(0, content.size, "application/pdf")) };
+    const pdf = await pdfForPreview(content);
+    return pdf ? { type: "pdf", url: URL.createObjectURL(pdf) } : { type: "unavailable" };
   }
   return { type: "text", text: await content.slice(0, TEXT_LIMIT).text(), truncated: content.size > TEXT_LIMIT };
 }

@@ -609,7 +609,7 @@ export function Drive({ app, route, files }: AppPageProps) {
             text: t("drive.uploadToast.originalKept", { name: uploaded.name }),
             actions: [
               { label: t("drive.uploadToast.preview"), testId: "drive-upload-toast-preview", run: () => open(uploaded) },
-              { label: t("drive.uploadToast.editCopy"), testId: "drive-upload-toast-edit", run: () => requestCopy(uploaded, editors[0]) },
+              ...(can(uploaded, "canDuplicate") ? [{ label: t("drive.uploadToast.editCopy"), testId: "drive-upload-toast-edit", run: () => requestCopy(uploaded, editors[0]) }] : []),
             ],
           });
           return;
@@ -741,7 +741,7 @@ export function Drive({ app, route, files }: AppPageProps) {
           { id: "open.default", label: file.kind === "upload" ? (editors.length > 0 ? t("drive.preview.openOriginal") : t("drive.preview")) : t(productName(file.kind)),
             icon: isDocument(file.kind) ? <ProductIcon kind={file.kind} size={20}/> : <Eye size={20}/>, run: () => open(file) },
           ...editors.map((kind) => ({ id: `open.${kind}`, label: t("drive.preview.editAsCopy", { app: t(productName(kind)) }), icon: <ProductIcon kind={kind} size={20}/>,
-            run: () => requestCopy(file, kind) })),
+            ...denied(can(file, "canDuplicate")), run: () => requestCopy(file, kind) })),
           "separator" as const,
           { id: "open.tab", label: t("drive.openInNewTab"), icon: <ExternalLink size={20}/>, run: () => { window.open(filePath(file), "_blank", "noopener"); } },
         ] satisfies Entry[] }, "separator" as const] : []),
@@ -1420,7 +1420,6 @@ export function Drive({ app, route, files }: AppPageProps) {
               value={copyTarget.name}
               dir="auto"
               disabled={copyBusy}
-              autoFocus
               required
               onChange={(event) => setCopyTarget((current) => current ? { ...current, name: limitedInput(event, NAME_LENGTH) } : current)}
               onKeyDown={(event) => { if (event.key === "Enter" && composing(event)) event.preventDefault(); }}

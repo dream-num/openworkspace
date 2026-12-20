@@ -936,7 +936,8 @@ export const files: ServerModule = {
         await access.guard(caller, file.id, !stored || stored.kind === "snapshot" ? "open" : "download");
         // A file that was never opened has nothing saved yet. That is an answer, not a failure.
         if (!stored) return reply.code(204).send();
-        if (file.driveId) await access.check(caller, file.id, "download");
+        // Previewing an upload transfers the original bytes, including in a personal drive.
+        if (file.driveId || stored.kind === "bytes") await access.check(caller, file.id, "download");
         reply.header(CONTENT_KIND, stored.kind);
         if (stored.kind === "snapshot") {
           // The page opens a snapshot in its editor, which is no copy taken. A program that asks this route for one

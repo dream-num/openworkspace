@@ -157,6 +157,24 @@ test("organizes local files across folders, search, recent, and trash", async ({
 // A 2 × 2 PNG, enough for the browser to decode and draw a thumbnail from.
 const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAEklEQVR4XmN0av3CwMDAxAAGABQ8Ab/CZoIlAAAAAElFTkSuQmCC", "base64");
 
+test("unreadable media and mislabeled PDFs leave a usable download on a narrow screen", async ({ page }) => {
+  await page.goto("/#/files");
+  const files = [["video.mp4", "video/mp4"], ["recording.mp3", "audio/mpeg"], ["report.pdf", "application/pdf"]];
+  await page.getByLabel("File upload").setInputFiles(files.map(([name, mimeType]) => ({ name, mimeType, buffer: Buffer.from("Invalid file") })));
+  await expect(page.getByRole("status")).toContainText("3 files uploaded");
+  for (const [name] of files) {
+    await cell(page, name).dblclick();
+    await expect(page.getByText("No preview available")).toBeVisible();
+    await page.setViewportSize({ width: 320, height: 640 });
+    await expect(page.locator(".dv-stage video, .dv-stage audio, .dv-stage iframe, .dv-stage [role=progressbar]")).toHaveCount(0);
+    await expect(page.locator(".dv-stage").getByRole("button", { name: "Download" })).toBeEnabled();
+    if (name === "report.pdf") await expect(page.getByTestId("drive-preview-edit-btn")).toBeDisabled();
+    await expect(page.getByRole("button", { name: "More actions" })).toBeInViewport({ ratio: 1 });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.getByRole("link", { name: "Close" }).click();
+  }
+});
+
 test("previews uploaded files and groups files in shared drives", async ({ page }) => {
   await page.goto("/#/files");
   await page.getByLabel("File upload").setInputFiles([

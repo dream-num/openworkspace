@@ -11,8 +11,7 @@ export interface OfficePreviewProps {
   editorKind: Kind;
   passage?: KnowledgePassage;
   onSnapshot: (snapshot: unknown) => void;
-  onDownload: () => void;
-  onEdit: () => void;
+  onDownload?: () => void;
 }
 
 
@@ -48,7 +47,7 @@ export default function OfficePreview({ file, blob, editorKind, passage, onSnaps
               <RefreshCw size={16} aria-hidden/>
               {t("drive.preview.retry")}
             </button>
-            <button type="button" className="secondary" onClick={onDownload}>
+            <button type="button" className="secondary" disabled={!onDownload} title={onDownload ? undefined : t("drive.askForAccess")} onClick={onDownload}>
               <Download size={16} aria-hidden/>
               {t("drive.download")}
             </button>

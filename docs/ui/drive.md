@@ -84,6 +84,10 @@ Office and delimited uploads also have a [format badge](google-icon-palette.md#u
 
 The viewer has a dark background and a top bar with back, the file's icon and name, an `{format} · Original · Read-only` badge (with a tooltip explaining that editing creates a separate copy) for Office, PDF and delimited uploads, a top-right **Edit** primary button (with a split chevron menu when more than one app can edit the format), Download and more actions (rename, star, move to Trash). The title omits the suffix shown in the badge and keeps the full name for hover and assistive technology.
 
+On phones the actions for an editable copy move below the filename and badge. The preview follows the same file permissions as the list. A viewer can star a file, renaming needs edit permission, and moving to Trash needs its own permission. Opening an editable copy needs permission to duplicate the upload. When downloading an original is restricted, the preview explains why it cannot show the file. Mounted files retain the source's own read access.
+
+Drive, Chat and Mail check for a PDF header before opening a PDF in the browser. If a file lacks the header or the browser cannot decode an image, video or audio upload, Drive shows the unavailable preview with a download action when permitted. [Preview tests](../../tests/drive.spec.ts) and [sharing tests](../../tests/sharing.spec.ts) cover the fallback and permission changes.
+
 ## Office files: kept as they are, or converted
 
 Both ways exist, as in Google Drive, and keeping the original is the default ([drive-office-preview.spec.ts](../../tests/drive-office-preview.spec.ts)).

@@ -6,7 +6,7 @@ import { download, errorText } from "@open-workspace/client-core/shell";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { PreviewMedia } from "@open-workspace/client-core/ui/PreviewMedia";
 import { Download, X } from "@open-workspace/client-core/ui/icons";
-import { editorsFor, isOfficePreviewable, viewerFor } from "@open-workspace/client-core/uploads";
+import { editorsFor, isOfficePreviewable, pdfForPreview, viewerFor } from "@open-workspace/client-core/uploads";
 import type { MailAttachment } from "@open-workspace/mail-contracts";
 import { blobOf, mailApi } from "./api";
 import { MessagePreview } from "./Reading";
@@ -26,8 +26,9 @@ function OfficeAttachment({ file, blob, kind }: { file: WorkspaceFile; blob: Blo
 export async function attachmentBlob({ mailbox, message, file }: AttachmentTarget): Promise<Blob> {
   const answer = await mailApi.attachment(mailbox, message, file);
   const blob = blobOf(answer.content, answer.type);
-  if (file.name.toLowerCase().endsWith(".pdf") && blob.type.split(";")[0] !== "application/pdf"
-    && (await blob.slice(0, 5).text()) === "%PDF-") return blob.slice(0, blob.size, "application/pdf");
+  if (viewerFor({ name: file.name, mediaType: blob.type }) === "pdf") {
+    return await pdfForPreview(blob) ?? blob.slice(0, blob.size, "application/octet-stream");
+  }
   return blob;
 }
 
@@ -88,7 +89,7 @@ function FileDialog({ target, close }: { target: AttachmentTarget; close(): void
           : viewer === "image" || viewer === "video" || viewer === "audio" || (viewer === "pdf" && loaded.type.toLowerCase().split(";")[0] === "application/pdf")
             ? <PreviewMedia kind={viewer} src={loaded.url} name={file.name} onError={() => setFailed(true)}/>
           : viewer === "text" || viewer === "markdown" ? <article className="ml-file-text"><pre>{text}</pre>{loaded.blob.size > TEXT_PREVIEW_BYTES && <p>{t("mail.files.textTruncated")}</p>}</article>
-          : <p>{t("mail.files.noPreview")}</p>}
+          : <p role="alert">{t("mail.files.noPreview")}</p>}
       </div>
     </div>
   </dialog>;

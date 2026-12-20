@@ -19,9 +19,12 @@ const keyOf = (item: RowFile) => item.kind === "attachment" ? "a:" + item.file.b
 function AttachmentCover({ target }: { target: AttachmentTarget }) {
   const { loaded, error } = useAttachment(target);
   if (!loaded) return error ? null : <LoadingBar/>;
-  return loaded.type.split(";")[0].toLowerCase() === "application/pdf"
-    ? <iframe tabIndex={-1} title={target.file.name} src={loaded.url + "#page=1&toolbar=0&navpanes=0&view=Fit"}/>
-    : <img src={loaded.url} alt=""/>;
+  if (viewerFor({ name: target.file.name, mediaType: target.file.type }) === "pdf") {
+    return loaded.type === "application/pdf"
+      ? <iframe tabIndex={-1} title={target.file.name} src={loaded.url + "#page=1&toolbar=0&navpanes=0&view=Fit"}/>
+      : null;
+  }
+  return <img src={loaded.url} alt=""/>;
 }
 
 function DriveCover({ id }: { id: string }) {

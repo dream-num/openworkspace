@@ -99,14 +99,24 @@ test("uploads Office original, previews read-only without duplicating, confirms 
   expect(bytesAfterType.equals(originalBytes)).toBe(true);
 
   // 3. Clicking Edit opens the "Create editable copy?" confirmation dialog; Cancel creates nothing.
-  await page.getByTestId("drive-preview-edit-btn").click();
+  const edit = page.getByTestId("drive-preview-edit-btn");
+  for (const width of [390, 320, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(previewHost).toHaveAttribute("data-state", "ready", { timeout: 30_000 });
+    await expect(edit).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("button", { name: "More actions", exact: true })).toBeInViewport({ ratio: 1 });
+    expect(await page.locator(".dv-bar h1").evaluate(el => el.clientWidth)).toBeGreaterThan(0);
+  }
+  await edit.press("Enter");
   const dialog = page.getByTestId("drive-edit-copy-dialog");
   await expect(dialog).toBeVisible();
   await expect(page.getByRole("dialog")).toContainText("Create editable copy?");
   await expect(dialog.getByLabel("Copy name")).toHaveValue("prices");
+  await expect(dialog.getByLabel("Copy name")).toBeFocused();
 
   await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
   await expect(dialog).toHaveCount(0);
+  await expect(edit).toBeFocused();
   const afterCancel = await (await request.get(`${SERVER}/workspace-api/files`)).json() as { name: string }[];
   expect(afterCancel.filter((file) => file.name.toLowerCase().includes("prices")).map((file) => file.name)).toEqual(["prices.xlsx"]);
 

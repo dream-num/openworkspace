@@ -9,13 +9,13 @@ import { PageSurface } from "@open-workspace/client-core/frames/PageSurface";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { PreviewMedia } from "@open-workspace/client-core/ui/PreviewMedia";
 import { Dialog } from "@open-workspace/client-core/home/dialogs";
-import { formatBytes, type Kind } from "@open-workspace/client-core/model";
+import { can, formatBytes, type Kind } from "@open-workspace/client-core/model";
 import { AppPanels } from "@open-workspace/client-core/panels";
 import { serverStatus } from "@open-workspace/client-core/server";
 import { download, errorText, FileDialog, filePath, Popover, ProductIcon } from "@open-workspace/client-core/shell";
 import { readUpload, stashPreviewSnapshot, updateFile } from "@open-workspace/client-core/storage";
 import { capability, provideSurface, providerId } from "@open-workspace/client-core/surface";
-import { editorsFor, isOfficePreviewable, officeFormatLabel, uploadIcon, uploadTone, viewerFor } from "@open-workspace/client-core/uploads";
+import { editorsFor, isOfficePreviewable, officeFormatLabel, pdfForPreview, uploadIcon, uploadTone, viewerFor } from "@open-workspace/client-core/uploads";
 import { editUpload } from "./edit-upload";
 import "./drive.css";
 import type { KnowledgePassage } from "@open-workspace/core/knowledge";
@@ -64,15 +64,24 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
   }, [hash, file.id, file.savedAt, workspace]);
   const page = citation?.passage?.anchor.kind === "page" ? citation.passage.anchor.page : undefined;
   const [renaming, setRenaming] = useState(false);
-  // A picture the browser cannot decode, such as a TIFF or a HEIC, has no preview rather than a broken picture.
   const [undecoded, setUndecoded] = useState<string>();
-  const broken = undecoded === `${file.id}:${file.savedAt}`;
+  const revision = `${file.id}:${file.savedAt}`;
+  const broken = undecoded === revision;
+  const failed = () => setUndecoded(revision);
   const viewer = viewerFor(file);
   const editors = editorsFor(file);
   const officePreview = isOfficePreviewable(file) && editors.length > 0;
   const format = officeFormatLabel(file);
   const { name } = fileLabel(file);
-  const awaitingBytes = waiting || (!blob && (!file.savedAt || Boolean(error)));
+  const canDownload = can(file, "canDownload");
+  // Mounted originals are opened under their source's read permission.
+  const restricted = !canDownload && !file.source;
+  const canDuplicate = can(file, "canDuplicate") && !restricted && !broken;
+  const canRename = can(file, "canEdit");
+  const canTrash = can(file, "canTrash");
+  const notAllowed = t("drive.askForAccess");
+  const editUnavailable = broken ? t("drive.noPreviewAvailable") : !canDuplicate ? notAllowed : undefined;
+  const save = blob && canDownload ? () => download(blob, file.name) : undefined;
   const Icon = uploadIcon(file);
 
   useEffect(() => {
@@ -84,24 +93,32 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
     setPreviewSnapshot(undefined);
     setError("");
     setWaiting(false);
+    if (restricted) return;
     void readUpload(file.id).then(async (stored) => {
       if (!live) return;
       if (stored === undefined) { setWaiting(true); return; }
+      const media = viewer === "pdf" ? await pdfForPreview(stored) : stored;
+      if (!live) return;
       setBlob(stored);
+      if (!media) { setUndecoded(revision); return; }
       if (viewer === "markdown" || viewer === "text") {
         const content = await stored.slice(0, TEXT_LIMIT).text();
         if (live) setText(content);
       } else if (viewer !== "none") {
-        // A PDF is given its type explicitly: the browser's viewer needs it, and uploads often arrive without one.
-        objectUrl = URL.createObjectURL(viewer === "pdf" ? stored.slice(0, stored.size, "application/pdf") : stored);
+        objectUrl = URL.createObjectURL(media);
         setUrl(objectUrl);
       }
     }).catch((error: unknown) => { if (live) setError(errorText(error)); });
     return () => { live = false; if (objectUrl) URL.revokeObjectURL(objectUrl); };
-  }, [file.id, file.savedAt, viewer]);
+  }, [file.id, revision, viewer, restricted]);
 
   useEffect(() => {
-    if (viewer !== "pdf" || file.trashedAt) return;
+    if (!canDuplicate) setCopyDialog(null);
+    if (!canRename) setRenaming(false);
+  }, [canDuplicate, canRename]);
+
+  useEffect(() => {
+    if (viewer !== "pdf" || file.trashedAt || restricted || broken) return;
     const resource = { workspace, type: FILE_RESOURCE, id: file.id };
     return provideSurface(() => ({
       moduleId: "drive",
@@ -111,7 +128,7 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
       contentRefs: [{ resource, ...capability("drive.pdf.read", { id: file.id }, "the open PDF") }],
       viewState: { pdf: { id: file.id, name: file.name, kind: file.kind, mediaType: file.mediaType } },
     }), "editor");
-  }, [viewer, file.id, file.name, file.kind, file.mediaType, file.trashedAt, workspace]);
+  }, [viewer, file.id, file.name, file.kind, file.mediaType, file.trashedAt, workspace, restricted, broken]);
 
   useEffect(() => {
     let live = true;
@@ -126,7 +143,7 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
 
   async function submitCopy(event: FormEvent) {
     event.preventDefault();
-    if (!copyDialog || copyBusy) return;
+    if (!copyDialog || copyBusy || !canDuplicate) return;
     const copyName = limited(copyDialog.name.trim(), NAME_LENGTH);
     if (!copyName) return;
     setCopyBusy(true);
@@ -162,15 +179,15 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
         <span>{t("drive.preview.originalBadge", { format })}</span>
       </span>}
       <span className="dv-space"/>
-      {viewer === "pdf" && <AppPanels current="drive"/>}
+      {viewer === "pdf" && !restricted && !broken && <AppPanels current="drive"/>}
       {editors.length > 0 && (
-        <div className={`dv-edit-group ${editors.length > 1 ? "dv-edit-group-split" : ""}`}>
+        <fieldset className={`dv-edit-group ${editors.length > 1 ? "dv-edit-group-split" : ""}`}
+          disabled={!canDuplicate || !blob} title={editUnavailable}>
           <button
             type="button"
             className="primary dv-edit-btn"
             data-testid="drive-preview-edit-btn"
-            disabled={awaitingBytes}
-            title={t("drive.preview.editWithApp", { app: productName(editors[0]) })}
+            title={editUnavailable ?? t("drive.preview.editWithApp", { app: productName(editors[0]) })}
             onClick={() => openCopyDialog(editors[0])}
           >
             <Pencil size={16} aria-hidden/>
@@ -178,27 +195,27 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
           </button>
           {editors.length > 1 && (
             <Popover
-              className={`dv-edit-split ${awaitingBytes ? "is-disabled" : ""}`}
+              className="dv-edit-split"
               label={t("drive.preview.editOptions")}
               icon={<ChevronDown size={16}/>}
             >
               {editors.map((kind) => (
-                <button key={kind} type="button" disabled={awaitingBytes} onClick={() => openCopyDialog(kind)}>
+                <button key={kind} type="button" onClick={() => openCopyDialog(kind)}>
                   <ProductIcon kind={kind} size={20}/>
                   <span>{t("drive.preview.editAsCopy", { app: productName(kind) })}</span>
                 </button>
               ))}
             </Popover>
           )}
-        </div>
+        </fieldset>
       )}
-      <button type="button" className="dv-button" aria-label={t("drive.download")} title={t("drive.download")} disabled={!blob}
-        onClick={() => { if (blob) download(blob, file.name); }}><Download size={20}/></button>
+      <button type="button" className="dv-button" aria-label={t("drive.download")} title={canDownload ? t("drive.download") : notAllowed}
+        disabled={!save} onClick={save}><Download size={20}/></button>
       <Popover className="dv-menu" label={t("drive.moreActions")} icon={<EllipsisVertical size={20}/>}>
-        <button type="button" onClick={() => setRenaming(true)}><Pencil size={16}/> {t("drive.rename")}</button>
+        <button type="button" disabled={!canRename} title={canRename ? undefined : notAllowed} onClick={() => setRenaming(true)}><Pencil size={16}/> {t("drive.rename")}</button>
         <button type="button" onClick={() => act(() => updateFile(file.id, { starred: !file.starred }))}>
           {file.starred ? <StarFilled size={16}/> : <Star size={16}/>} {t(file.starred ? "drive.removeStar" : "drive.addStar")}</button>
-        <button type="button" className="destructive" onClick={() => act(async () => {
+        <button type="button" className="destructive" disabled={!canTrash} title={canTrash ? undefined : notAllowed} onClick={() => act(async () => {
           await updateFile(file.id, { trashedAt: Date.now() });
           window.location.hash = back;
         })}><Trash2 size={16}/> {t("drive.moveToTrash2")}</button>
@@ -206,13 +223,18 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
     </header>
     {citation?.stale && <p role="status" className="dv-note">{t("drive.citationChanged")}</p>}
     {error && <p className="error dv-error" role="alert">{error}</p>}
-    <div className={`dv-stage ${officePreview ? "dv-office" : `dv-${broken ? "none" : viewer}`}`}>
+    {restricted ? <div className="dv-stage">
+      <div className="dv-card" role="status">
+        <Lock size={48} aria-hidden/>
+        <strong>{t("drive.preview.restricted")}</strong>
+        <span>{notAllowed}</span>
+      </div>
+    </div> : <div className={`dv-stage ${officePreview ? "dv-office" : `dv-${broken ? "none" : viewer}`}`}>
       {!error && (waiting || (!officePreview && viewer !== "none" && !blob)) &&
         <LoadingBar placement="overlay" label={t("drive.waitingForFileContent")}/>}
-      {viewer === "image" && url && !broken && <PreviewMedia kind="image" src={url} name={file.name} onError={() => setUndecoded(`${file.id}:${file.savedAt}`)}/>}
-      {viewer === "video" && url && <PreviewMedia kind="video" src={url} name={file.name}/>}
-      {viewer === "audio" && url && <div className="dv-card"><Icon size={48}/><PreviewMedia kind="audio" src={url} name={file.name}/></div>}
-      {viewer === "pdf" && url && <PreviewMedia kind="pdf" src={page ? url + "#page=" + page : url} name={file.name}/>}
+      {(viewer === "image" || viewer === "video") && url && !broken && <PreviewMedia kind={viewer} src={url} name={file.name} onError={failed}/>}
+      {viewer === "audio" && url && !broken && <div className="dv-card"><Icon size={48}/><PreviewMedia kind="audio" src={url} name={file.name} onError={failed}/></div>}
+      {viewer === "pdf" && url && !broken && <PreviewMedia kind="pdf" src={page ? url + "#page=" + page : url} name={file.name} onError={failed}/>}
       {viewer === "markdown" && text !== undefined && <Suspense fallback={<LoadingBar placement="overlay"/>}>
         <Markdown source={text} offset={citation?.passage?.anchor.kind === "paragraph" ? citation.passage.anchor.start : undefined}/>
       </Suspense>}
@@ -230,8 +252,7 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
             editorKind={editors[0]}
             passage={citation?.passage}
             onSnapshot={setPreviewSnapshot}
-            onDownload={() => download(blob, file.name)}
-            onEdit={() => openCopyDialog(editors[0])}
+            onDownload={save}
           />
         </Suspense>
       )}
@@ -240,13 +261,13 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
         <strong>{t("drive.noPreviewAvailable")}</strong>
         <span>{formatBytes(file.size ?? 0)}</span>
         <div>
-          {editors[0] && <button type="button" className="primary" disabled={awaitingBytes} onClick={() => openCopyDialog(editors[0])}>
+          {editors[0] && !broken && <button type="button" className="primary" disabled={!blob || !canDuplicate} title={canDuplicate ? undefined : notAllowed} onClick={() => openCopyDialog(editors[0])}>
             {t("drive.preview.editWithApp", { app: productName(editors[0]) })}</button>}
-          <button type="button" className="secondary" disabled={!blob} onClick={() => { if (blob) download(blob, file.name); }}>
+          <button type="button" className="secondary" disabled={!save} title={canDownload ? undefined : notAllowed} onClick={save}>
             <Download size={16}/> {t("drive.download")}</button>
         </div>
       </div>}
-    </div>
+    </div>}
     {copyDialog && <Dialog title={t("drive.copyDialog.title")} className="dv-copy-dialog" onClose={() => { if (!copyBusy) setCopyDialog(null); }}>
       <form className="dv-copy-form" data-testid="drive-edit-copy-dialog" onSubmit={(event) => void submitCopy(event)}>
         <p className="dv-copy-body">{t("drive.copyDialog.body", { name: file.name, app: productName(copyDialog.kind) })}</p>
@@ -257,7 +278,6 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
             value={copyDialog.name}
             dir="auto"
             disabled={copyBusy}
-            autoFocus
             required
             onChange={(event) => setCopyDialog((current) => current ? { ...current, name: limitedInput(event, NAME_LENGTH) } : current)}
             onKeyDown={(event) => { if (event.key === "Enter" && composing(event)) event.preventDefault(); }}

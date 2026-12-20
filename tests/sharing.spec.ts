@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
-import { api, call, closeAccounts, make, prepareAccounts, remove, visit } from "./support/accounts";
+import { api, call, closeAccounts, make, prepareAccounts, remove, sessionUserId, visit } from "./support/accounts";
+import { makeMinimalPdf } from "./support/pdf";
 import { menuItem, row, side, openDriveDocument } from "./support/workspace";
 
 /*
@@ -22,6 +23,57 @@ async function shareDialog(page: Page, name: string) {
 let accounts: Page[];
 test.beforeAll(async ({ browser }) => { accounts = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper"); });
 test.afterAll(async () => { await closeAccounts(accounts ?? []); });
+
+test("an upload preview follows the current file permissions, including a download restriction (DRV-06, AT-05)", async () => {
+  const [, owner, reader] = accounts;
+  const subject = { kind: "user", id: await sessionUserId(reader) };
+  const name = `Agenda ${Date.now()}.pdf`;
+  const bytes = makeMinimalPdf(["Review"]);
+  const made = await owner.request.post(api("files"), { data: { kind: "upload", name, parentId: null, mediaType: "application/pdf", size: bytes.length } });
+  expect(made.status()).toBe(201);
+  const { id } = await made.json();
+  const content = api(`files/${id}/content`);
+  try {
+    expect((await owner.request.put(api(`files/${id}/bytes`), { data: bytes, headers: { "content-type": "application/octet-stream" } })).ok()).toBe(true);
+    const open = async (role: string) => {
+      await call(owner, "drive.access.grant", { id, subject, role });
+      await visit(reader, `#/file/${id}`);
+      await expect(reader.locator(".dv-stage iframe")).toBeVisible();
+      await reader.getByRole("button", { name: "More actions" }).click();
+    };
+    await open("viewer");
+    const rename = reader.getByRole("button", { name: "Rename" });
+    const trash = reader.getByRole("button", { name: "Move to Trash" });
+    await expect(rename).toBeDisabled();
+    await expect(trash).toBeDisabled();
+    await expect(reader.getByRole("button", { name: "Add star" })).toBeEnabled();
+    await reader.keyboard.press("Escape");
+    await expect(reader.getByRole("button", { name: "Download", exact: true })).toBeEnabled();
+    await open("editor");
+    await expect(rename).toBeEnabled();
+    await expect(trash).toBeDisabled();
+
+    await call(owner, "drive.access.grant", { id, subject, role: "viewer" });
+    const { settings } = await call<{ settings: { key: string; version: number }[] }>(owner, "drive.access.get", { id });
+    await call(owner, "drive.access.settings.update", {
+      id, key: "take_out", value: "editor", expectedVersion: settings.find(setting => setting.key === "take_out")!.version,
+    });
+    await visit(reader, `#/file/${id}`);
+    await expect(reader.getByText("Previewing this file requires permission to download the original.")).toBeVisible();
+    await expect(reader.getByRole("button", { name: "Download", exact: true })).toBeDisabled();
+    await expect(reader.getByTestId("drive-preview-edit-btn")).toBeDisabled();
+    await expect(reader.locator(".dv-stage iframe, .dv-stage [role=progressbar]")).toHaveCount(0);
+    expect((await reader.request.get(content)).status()).toBe(403);
+    expect(await (await owner.request.get(content)).body()).toEqual(bytes);
+    await visit(reader, "#/shared");
+    await reader.getByRole("radio", { name: "List layout" }).click();
+    await row(reader, name).click({ button: "right" });
+    await menuItem(reader, "Open with").hover();
+    await expect(reader.getByRole("menuitem", { name: /Edit in .*create copy/ }).first()).toBeDisabled();
+  } finally {
+    await remove(owner, id);
+  }
+});
 
 test("Ada shares a file and a folder with Grace, who may do what her role says and sees nothing beside them (AT-05, AT-06, AT-07, AT-19)", async () => {
   test.setTimeout(180_000);

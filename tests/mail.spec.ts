@@ -1356,12 +1356,13 @@ test("MAT-03, MAT-15: preview attachments and act on the same inbox row with a m
       { name: "Receipt-April.png", type: "image/png", content: png },
       { name: "Approval-for-the-quarter-ending-April.txt", type: "text/plain", content: Buffer.from(note).toString("base64") },
       { name: "Totals.csv", type: "text/csv", content: Buffer.from("Month,Total\nApril,400").toString("base64") },
+      { name: "Invalid.pdf", type: "application/pdf", content: Buffer.from("Not a PDF").toString("base64") },
     ] });
     await visit(owner, "#/mail/" + encodeURIComponent(ALICE) + "/inbox");
     const row = owner.getByRole("listitem").filter({ has: owner.locator(".ml-row-subject", { hasText: subject }) });
     const image = row.getByRole("button", { name: "Receipt-April.png" });
     const notes = row.getByRole("button", { name: /Approval-for-the-quarter/ });
-    const more = row.getByRole("button", { name: "Show 2 more files" });
+    const more = row.getByRole("button", { name: "Show 3 more files" });
     await expect(more).toBeVisible();
     const rail = owner.getByRole("navigation", { name: "Communication apps" });
     const folders = owner.getByRole("navigation", { name: "Mail folders" });
@@ -1464,6 +1465,14 @@ test("MAT-03, MAT-15: preview attachments and act on the same inbox row with a m
     await expect(notes).toBeFocused();
     await expect(row).toHaveClass(/unread/);
     await more.click();
+    const invalid = row.getByRole("button", { name: "Invalid.pdf" });
+    await invalid.press("Enter");
+    const fallback = owner.getByRole("dialog", { name: "Invalid.pdf" });
+    await expect(fallback.getByRole("alert")).toHaveText("A preview is unavailable for this file.");
+    await expect(fallback.locator("iframe")).toHaveCount(0);
+    await expect(fallback.getByRole("button", { name: "Download Invalid.pdf" })).toBeEnabled();
+    await owner.keyboard.press("Escape");
+    await expect(invalid).toBeFocused();
     const card = row.getByRole("link", { name: "Quarterly forecast" });
     await expect(card).toHaveAttribute("href", PAGE + "/#/file/" + sheet);
     await card.focus();
