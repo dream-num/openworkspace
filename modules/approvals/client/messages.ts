@@ -1,4 +1,6 @@
 export default {
+  "approvals.author.enterFullscreen": "Enter full screen",
+  "approvals.author.exitFullscreen": "Exit full screen",
   "approvals.author.again": "Run again",
   "approvals.author.examples": "Try a sample value",
   "approvals.author.overrideApplied": "Department rules applied for {name}",

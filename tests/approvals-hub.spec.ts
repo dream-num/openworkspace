@@ -571,6 +571,15 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     const tools = designer.locator(".ap-route-tools");
     const undo = tools.getByRole("button", { name: "撤销" });
     const redo = tools.getByRole("button", { name: "重做" });
+    const enter = tools.getByRole("button", { name: "进入全屏" });
+    const exit = tools.getByRole("button", { name: "退出全屏" });
+    const screen = designer.locator(".ap-route-frame[data-fullscreen]");
+    const expandIcon = await enter.locator("svg path").first().getAttribute("d");
+    await enter.click();
+    await expect(exit).toHaveAttribute("aria-pressed", "true");
+    expect(await exit.locator("svg path").first().getAttribute("d")).not.toBe(expandIcon);
+    expect(await screen.boundingBox()).toEqual({ x: 0, y: 0, width: 375, height: 812 });
+    await captureApproval(page, "workflow-fullscreen-phone", screen);
     await expect(undo).toBeDisabled();
     await expect(redo).toBeDisabled();
     await tools.getByRole("button", { name: "添加条件分支" }).click();
@@ -597,8 +606,20 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     await expect(simulation.locator(".ap-error").first()).toBeVisible();
     await expect(simulation.getByRole("button", { name: "开始模拟" })).toBeDisabled();
     await page.keyboard.press("Escape");
+    await expect(simulation).toBeHidden();
+    await expect(exit).toBeInViewport();
     await expect(label).toHaveValue("替代分支");
     await page.setViewportSize({ width: 1440, height: 900 });
+    await expectBeside(screen.locator(".ap-map"), screen.locator(".ap-inspect"));
+    await captureApproval(page, "workflow-fullscreen-desktop", screen);
+    await label.press("Escape");
+    await expect(enter).toBeFocused();
+    await expect(screen).toHaveCount(0);
+    await expect(label).toHaveValue("替代分支");
+    await expect(undo).toBeEnabled();
+    await enter.click();
+    await exit.click();
+    await expect(enter).toHaveAttribute("aria-pressed", "false");
     await page.getByRole("button", { name: "取消", exact: true }).click();
     await page.goto(`${server.origin}/#/flows/approvals/templates?starter=expense-claim`);
     await expect(page).toHaveURL(/#\/approvals\/templates\?starter=expense-claim$/);
@@ -1109,6 +1130,22 @@ test("Review layouts fit submitted material before revealing it and preserve nat
     }
     expect(await flash.evaluate(issues => Array.from(issues))).toEqual([]);
     expect(renderingErrors).toEqual([]);
+
+    // The generic upload route opens today's bytes. History must use the pinned viewer instead.
+    await page.goto(origin + "/#/files");
+    await page.getByRole("button", { name: "Actions for Acceptance.pdf" }).click();
+    await page.getByRole("menuitem", { name: "Version history & approvals" }).click();
+    const history = page.locator(".dr-versions-section");
+    await history.locator("summary").click();
+    const requested = page.waitForResponse(response => {
+      const url = new URL(response.url());
+      return url.pathname === routes.fileContent(pdf.id) && url.searchParams.get("docVersion") === "1";
+    });
+    await history.getByTestId("drive-version-open-1").click();
+    expect(await (await requested).body()).toEqual(bytes);
+    const pinned = page.locator(".dr-review-expanded");
+    await expectReview(pinned, 1);
+    await captureApproval(page, "drive-upload-history", pinned);
   } finally {
     await member?.ctx.close();
     await server.stop();

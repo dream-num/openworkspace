@@ -93,7 +93,7 @@ export default function ApprovalMaterials({ files, requestIds, catalog, onPrevie
     {!files.length && !requestIds.length ? <strong>{t("approvals.materials.heading")}</strong> : (
       <div className="am-groups">
         {files.length > 0 && <div className="am-group">
-          <strong><Paperclip size={17} aria-hidden/>{t("approvals.materials.files", { count: files.length })}</strong>
+          <strong><Paperclip size={18} aria-hidden/>{t("approvals.materials.files", { count: files.length })}</strong>
           {entries.map(({ fileId, name, versionNumber, file }, index) => {
             const title = file?.name ?? (onChange ? name : undefined);
             const version = versionNumber ? "?viewSnapshot=1&docVersion=" + versionNumber : "";
@@ -118,7 +118,7 @@ export default function ApprovalMaterials({ files, requestIds, catalog, onPrevie
           })}
         </div>}
         {requestIds.length > 0 && <div className="am-group">
-          <strong><CircleCheckBig size={17} aria-hidden/>{t("approvals.materials.requests", { count: requestIds.length })}</strong>
+          <strong><CircleCheckBig size={18} aria-hidden/>{t("approvals.materials.requests", { count: requestIds.length })}</strong>
           {requestIds.map(id => {
             const request = requests[id];
             const amount = request && requestAmount(request);

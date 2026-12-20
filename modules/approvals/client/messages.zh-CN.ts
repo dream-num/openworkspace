@@ -1,4 +1,6 @@
 export default {
+  "approvals.author.enterFullscreen": "进入全屏",
+  "approvals.author.exitFullscreen": "退出全屏",
   "approvals.author.again": "重新模拟",
   "approvals.author.examples": "试用条件值",
   "approvals.author.overrideApplied": "已应用部门例外规则（{name}）",

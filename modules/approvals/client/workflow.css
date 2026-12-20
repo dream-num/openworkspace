@@ -1,3 +1,21 @@
+.ap-route-frame { min-width: 0; }
+.ap-layout .ap-panel:not(.ap-inbox):has(.ap-route-frame[data-fullscreen]) { overflow: hidden; }
+.ap-route-frame[data-fullscreen] {
+  position: fixed; inset: 0; z-index: 40; container: approvals / inline-size;
+  background: var(--ow-color-surface); padding: 12px;
+  padding-block: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-bottom));
+}
+.ap-route-frame[data-fullscreen] .ap-builder { height: 100%; grid-template-rows: auto minmax(0, 1fr); }
+.ap-route-frame[data-fullscreen] .ap-route-tools { position: static; box-shadow: none; }
+.ap-route-frame[data-fullscreen] :is(.ap-inspect, .ap-map) {
+  position: static; align-self: stretch; align-content: start; min-height: 0; max-height: none;
+  overflow: auto; overscroll-behavior: contain;
+}
+.ap-route-frame[data-fullscreen] .ap-builder :is(button, input, textarea, select) { scroll-margin-block: 12px; }
+.ap-route-frame[data-fullscreen] .ap-route-tools .ow-ui-icon-btn[data-active] {
+  color: var(--ow-color-on-primary-container); background: var(--ow-color-primary-container);
+}
+.ap-route-tools:not(:has([data-variant=tonal])) > :last-child { margin-inline-start: auto; }
 .ap-builder { display: grid; min-width: 0; gap: 12px; grid-template-columns: minmax(0, 1.2fr) minmax(328px, 1fr); align-items: start; }
 .ap-route-tools {
   grid-column: 1 / -1; display: flex; align-items: center; gap: 4px; padding: 6px; min-width: 0;
@@ -104,6 +122,14 @@
   .ap-builder .ap-command .ow-ui-icon-btn { width: 44px; height: 44px; }
   .ap-route-tools .ow-ui-btn[data-variant=tonal] { padding-inline: 12px; }
   .ap-designer .ap-designer-actions button.ow-ui-btn { padding-inline: 10px; }
+}
+@container approvals (max-width: 369px) {
+  .ap-route-tools .ow-ui-btn[data-variant=tonal] { min-width: 44px; padding-inline: 0; }
+  .ap-route-frame:not([data-fullscreen]) .ap-route-tools .ow-ui-btn[data-variant=tonal] > span { display: none; }
+  .ap-route-frame[data-fullscreen] .ap-route-tools .ow-ui-btn[data-variant=tonal] { padding-inline: 12px; }
+}
+@container approvals (max-width: 329px) {
+  .ap-route-frame[data-fullscreen] .ap-route-tools .ow-ui-btn[data-variant=tonal] > span { display: none; }
 }
 @container approvals (max-width: 319px) {
   .ap-route-tools .ap-tool-divider, .ap-designer-actions .ow-ui-btn > svg { display: none; }

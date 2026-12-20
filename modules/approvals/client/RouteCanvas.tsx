@@ -1,8 +1,8 @@
-import { Fragment, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { Fragment, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useT } from "@open-workspace/client-core/i18n";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
-import { ArrowDown, ArrowLeft, ArrowUp, Check, Copy, GitBranch, Play, Plus, Redo2, Send, Trash2, Undo2, Users } from "@open-workspace/client-core/ui/icons";
+import { ArrowDown, ArrowLeft, ArrowUp, Check, Copy, GitBranch, Maximize, Minimize, Play, Plus, Redo2, Send, Trash2, Undo2, Users } from "@open-workspace/client-core/ui/icons";
 import type { ApprovalChainNode, ApprovalFormField, ApprovalTargetSpec } from "@open-workspace/core/approvals";
 import type { DepartmentOption } from "./api";
 import "./workflow.css";
@@ -40,6 +40,39 @@ export function RouteCanvas({ simulate, defaultLast, nodes, fields, departments,
   const [redo, forward] = useState<Snapshot[]>([]);
   const typing = useRef<Element | null>(null);
   const [detail, showDetail] = useState(defaultLast);
+  const [fullscreen, setFullscreen] = useState(false);
+  const frame = useRef<HTMLDivElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const restoreFocus = useRef(false);
+  useLayoutEffect(() => {
+    if (!fullscreen) {
+      if (restoreFocus.current) {
+        toggle.current?.focus({ preventScroll: true });
+        toggle.current?.scrollIntoView({ block: "nearest", behavior: "instant" });
+        restoreFocus.current = false;
+      }
+      return;
+    }
+    if (!frame.current) return;
+    restoreFocus.current = true;
+    // Keep the editor mounted. Only hide its siblings from keyboard navigation.
+    // Pickers and simulation keep using the shell's own dialog portals.
+    const hidden: HTMLElement[] = [];
+    let node: HTMLElement = frame.current;
+    while (node.parentElement && node.parentElement !== document.body) {
+      for (const sibling of node.parentElement.children) {
+        if (sibling !== node && sibling instanceof HTMLElement && !sibling.inert) {
+          sibling.inert = true;
+          hidden.push(sibling);
+        }
+      }
+      node = node.parentElement;
+    }
+    toggle.current?.focus({ preventScroll: true });
+    return () => {
+      for (const sibling of hidden) sibling.inert = false;
+    };
+  }, [fullscreen]);
   const panel = useRef<HTMLElement>(null);
   const chart = useRef<HTMLDivElement>(null);
   const drag = useRef<Slot | null>(null);
@@ -84,8 +117,15 @@ export function RouteCanvas({ simulate, defaultLast, nodes, fields, departments,
     showDetail(next.detail);
   }
   function shortcut(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.defaultPrevented || event.nativeEvent.isComposing || event.altKey || !(event.ctrlKey || event.metaKey)) return;
-    if (!(event.target instanceof HTMLElement) || !event.currentTarget.contains(event.target) ||
+    if (event.defaultPrevented || event.nativeEvent.isComposing || !(event.target instanceof HTMLElement) ||
+        !event.currentTarget.contains(event.target)) return;
+    if (event.key === "Escape" && fullscreen) {
+      if (event.target.closest('[aria-expanded="true"], [role=dialog], [role=listbox]')) return;
+      event.preventDefault();
+      setFullscreen(false);
+      return;
+    }
+    if (event.altKey || !(event.ctrlKey || event.metaKey) ||
         event.target.closest("input, textarea, select, [contenteditable], [role=combobox], [role=dialog]")) return;
     const key = event.key.toLowerCase();
     if (key !== "z" && !(key === "y" && event.ctrlKey && !event.shiftKey)) return;
@@ -208,7 +248,9 @@ export function RouteCanvas({ simulate, defaultLast, nodes, fields, departments,
   }
   const path = draw(nodes, "root", commit, 0);
   const modifier = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl";
-  return <div className="ap-builder" data-detail={detail || undefined} onKeyDown={shortcut}>
+  const screenLabel = fullscreen ? t("approvals.author.exitFullscreen") : t("approvals.author.enterFullscreen");
+  return <div className="ap-route-frame" ref={frame} data-fullscreen={fullscreen || undefined}>
+  <div className="ap-builder" data-detail={detail || undefined} onKeyDown={shortcut}>
     <div role="group" aria-label={t("approvals.designer.nav.chain")} className="ap-command ap-route-tools">
       <IconButton icon={Undo2} disabled={!history.length} label={t("approvals.author.undo")}
         title={t("approvals.author.undo") + " (" + modifier + "+Z)"} aria-keyshortcuts="Control+Z Meta+Z" onClick={() => travel(true)}/>
@@ -220,7 +262,11 @@ export function RouteCanvas({ simulate, defaultLast, nodes, fields, departments,
         commit([...nodes, branch]);
         choose(branch.id);
       }}><span>{t("approvals.designer.addBranch")}</span></Button>
-      {simulate && <Button icon={Play} variant="tonal" onClick={simulate}>{t("approvals.author.simulation")}</Button>}
+      {simulate && <Button icon={Play} variant="tonal" aria-label={t("approvals.author.simulation")} title={t("approvals.author.simulation")}
+        onClick={simulate}><span>{t("approvals.author.simulation")}</span></Button>}
+      <IconButton ref={toggle} icon={fullscreen ? Minimize : Maximize} label={screenLabel} active={fullscreen}
+        aria-pressed={fullscreen} aria-keyshortcuts={fullscreen ? "Escape" : undefined}
+        title={fullscreen ? screenLabel + " (Esc)" : screenLabel} onClick={() => setFullscreen(!fullscreen)}/>
     </div>
     <div className="ap-map" ref={chart} tabIndex={-1}>
       <div className="ap-marker"><Send size={16}/>{t("approvals.author.start")}</div>
@@ -231,5 +277,6 @@ export function RouteCanvas({ simulate, defaultLast, nodes, fields, departments,
       <button type="button" className="ap-return" onClick={() => { showDetail(false); focus(chart.current); }}><ArrowLeft size={20}/>{t("approvals.author.back")}</button>
       {inspector ?? <p>{t("approvals.author.guide")}</p>}
     </aside>
+  </div>
   </div>;
 }

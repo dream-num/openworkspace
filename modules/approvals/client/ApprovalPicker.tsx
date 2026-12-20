@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from "react";
 import { approvalRequestStatuses, type ApprovalHubItem, type ApprovalRequestDetail, type ApprovalRequestStatus, type ApprovalTemplateView } from "@open-workspace/core/approvals";
+import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayMoney } from "@open-workspace/client-core/localization";
@@ -110,14 +111,14 @@ export function ApprovalPicker({ selected, exclude, onClose, onPick }: {
       </button>
     </div>
     {filters && <div className="am-filter" onChange={() => setAfter(undefined)}>
-      <label>{t("approvals.filter.state")}<select value={state} onChange={e => setState(e.target.value as ApprovalRequestStatus | "")}>
+      <label>{t("approvals.filter.state")}<SelectControl value={state} onChange={e => setState(e.target.value as ApprovalRequestStatus | "")}>
         <option value="">{t("approvals.filter.all")}</option>
         {approvalRequestStatuses.map(status => <option key={status} value={status}>{t(`approvals.status.${status}`)}</option>)}
-      </select></label>
-      <label>{t("approvals.filter.template")}<select value={templateId} onChange={e => setTemplateId(e.target.value)}>
+      </SelectControl></label>
+      <label>{t("approvals.filter.template")}<SelectControl value={templateId} onChange={e => setTemplateId(e.target.value)}>
         <option value="">{t("approvals.filter.all")}</option>
         {templates.map(template => <option key={template.id} value={template.id}>{template.name}</option>)}
-      </select></label>
+      </SelectControl></label>
       <label>{t("approvals.filter.from")}<DateField max={to} value={from} onChange={e => setFrom(e.target.value)}/></label>
       <label>{t("approvals.filter.to")}<DateField min={from} value={to} onChange={e => setTo(e.target.value)}/></label>
       {filterCount > 0 && <button type="button" className="text-button" onClick={() => {
