@@ -5,6 +5,7 @@ import { productLocalization } from "@open-workspace/server-core/localization";
 import { requestCost } from "@open-workspace/server-core/models";
 import type { GenerateInput, GenerateResult, ModelService } from "@open-workspace/server-core/models";
 import type { AgentHooks, AgentTool, GateAnswer, ProviderEvent } from "../agent.ts";
+import { matchingTools } from "../tool-discovery.ts";
 import { skillsBlock } from "../prompt.ts";
 import { piProvider } from "./pi.ts";
 
@@ -144,6 +145,96 @@ test("a direct lookup without a successful read cannot publish a guessed answer,
   assert.equal(events.some(event => event.type.startsWith("text.")), false);
 });
 
+test("a Site draft accepts a fully encoded file list once and keeps HTML out of subsequent calls", async () => {
+  const files = [{ path: "index.html", content: "<main>Draft body</main>" }];
+  const invoked: unknown[] = [];
+  const tool: AgentTool = {
+    name: "sites_project_create", capability: "sites.project.create", effect: "write", description: "Create Site",
+    input: { type: "object", required: ["files"], properties: { files: { type: "array", items: { type: "object", required: ["path", "content"] } } } },
+    execute: async (_call, input) => { invoked.push(input); return { text: "Saved", isError: false }; },
+  };
+  for (const value of [JSON.stringify(files), JSON.stringify(files).slice(0, -1)]) {
+    const { models, asked } = scriptedModels([{ toolCalls: [{ id: "save", name: tool.name, input: { files: value } }] }, { text: "Done" }]);
+    await piProvider(models).start({
+      system: "S", history: [], prompt: "Create a website", use: "copilot.chat", maxTurns: 2, context,
+      initialTools: [tool.name], siteDraft: true, contextSources: {},
+    }, [tool], recorder().hooks).done;
+    assert.ok((asked[0].maxOutputTokens ?? 0) > 4096);
+    assert.doesNotMatch(JSON.stringify(asked[1].messages), /Draft body|source omitted from history/);
+    if (value === JSON.stringify(files)) {
+      assert.equal(asked[1].tools, undefined);
+      assert.match(JSON.stringify(asked[1].messages), /In-page links are part of the HTML/);
+    } else {
+      assert.doesNotMatch(JSON.stringify(asked[1].messages), /In-page links are part of the HTML/);
+    }
+  }
+  assert.deepEqual(invoked, [{ files }]);
+});
+
+test("only a successful Site save pages out earlier source for the same draft", async () => {
+  for (const isError of [true, false]) {
+    const read: AgentTool = {
+      name: "sites_file_read", capability: "sites.file.read", effect: "none", description: "Read Site",
+      input: { type: "object", properties: { site: { type: "string" } } },
+      execute: async (_call, input) => ({ text: "source-" + (input as { site: string }).site, isError: false }),
+    };
+    const write: AgentTool = {
+      ...read, name: "sites_part_replace", capability: "sites.part.replace", effect: "write",
+      execute: async () => ({ text: isError ? "Refused" : "Saved", isError }),
+    };
+    const { models, asked } = scriptedModels([
+      { toolCalls: ["first", "second"].map(site => ({ id: site, name: read.name, input: { site } })) },
+      { toolCalls: [{ id: "write", name: write.name, input: { site: "first" } }] },
+      { text: "Done" },
+    ]);
+    await piProvider(models).start({
+      system: "S", history: [], prompt: "Edit the first site", use: "copilot.chat", maxTurns: 4, context,
+      initialTools: [read.name, write.name], siteDraft: true, contextSources: {},
+    }, [read, write], recorder().hooks).done;
+    const next = JSON.stringify(asked[2].messages);
+    assert.match(next, /source-second/);
+    assert.equal(next.includes("source-first"), isError);
+    assert.equal(next.includes("superseded"), !isError);
+  }
+});
+
+test("the latest small rejected SVG remains available for correction until the next page succeeds", async () => {
+  const tool: AgentTool = {
+    name: "office_slide_compile", capability: "office.slide.compile", effect: "write", description: "Compile one page",
+    input: { type: "object", required: ["svg"], properties: { svg: { type: "string" } } },
+    execute: async (_call, input) => (input as { svg: string }).svg.includes("too-wide")
+      ? { text: "Clipped", isError: true } : { text: "Page saved", isError: false },
+  };
+  const { models, asked } = scriptedModels([
+    { toolCalls: [{ id: "first", name: tool.name, input: { svg: "<svg>too-wide</svg>" } }] },
+    { toolCalls: [{ id: "second", name: tool.name, input: { svg: "<svg>repaired</svg>" } }] },
+    { text: "Done" },
+  ]);
+  await piProvider(models).start({
+    system: "S", history: [], prompt: "Make slides", use: "copilot.chat", maxTurns: 4, context,
+    initialTools: [tool.name], contextSources: {},
+  }, [tool], recorder().hooks).done;
+  assert.match(JSON.stringify(asked[1].messages), /too-wide/);
+  assert.doesNotMatch(JSON.stringify(asked[2].messages), /too-wide|repaired/);
+  assert.match(JSON.stringify(asked[2].messages), /Page saved/);
+});
+
+test("a large Site part is never replaced by placeholder markup in a follow-up tool call", async () => {
+  const tool: AgentTool = {
+    name: "sites_part_replace", capability: "sites.part.replace", effect: "write", description: "Replace selected HTML",
+    input: { type: "object", required: ["html"], properties: { html: { type: "string" } } },
+    execute: async () => ({ text: "Saved", isError: false }),
+  };
+  const html = "<section>" + "Original".repeat(2000) + "</section>";
+  const { models, asked } = scriptedModels([{ toolCalls: [{ id: "change", name: tool.name, input: { html } }] }, { text: "Done" }]);
+  await piProvider(models).start({
+    system: "S", history: [], prompt: "Edit the hero", use: "copilot.chat", maxTurns: 3, context,
+    initialTools: [tool.name], siteDraft: true, contextSources: {},
+  }, [tool], recorder().hooks).done;
+  assert.doesNotMatch(JSON.stringify(asked[1].messages), /"html":|Original|source omitted from history/);
+  assert.match(JSON.stringify(asked[1].messages), /Saved/);
+});
+
 test("a linked manual run accepts a complete input without the outer brace, checks the gate and never guesses a field", async () => {
   const given = { id: "report", mode: "live", manualRevision: 17, input: { update: "Five done" } };
   const invoked: unknown[] = [];
@@ -190,6 +281,72 @@ test("a sheet page is read before model completion and a short run fails closed"
     assert.equal(result.answer, maxTurns === 1 ? "" : "Verified.");
     assert.equal(asked.length, maxTurns === 1 ? 1 : 2);
     if (asked[1]) assert.match(JSON.stringify(asked[1].messages), /end-of-page/);
+  }
+});
+
+test("a compound discovery request retains native readers and excludes search administration", () => {
+  const names = ["knowledge_search", "drive_file_lookup", "office_doc_read", "knowledge_search_rebuild", "office_document_create"];
+  const tools = names.map(name => ({ ...sheetRead, name, capability: name.replaceAll("_", ".") }));
+  assert.deepEqual(matchingTools(tools, "knowledge search drive file lookup office_doc_read office document create"),
+    ["knowledge_search", "drive_file_lookup", "office_doc_read", "office_document_create"]);
+});
+
+test("a successful document creation uses one authorized structural read before the answer", async () => {
+  const officeFiles = new Map<string, string>();
+  const create: AgentTool = {
+    ...sheetRead, name: "office_document_create", capability: "office.document.create", effect: "write",
+    input: { type: "object", properties: {} },
+    async execute() {
+      officeFiles.set("saved", "Open tasks");
+      return { text: JSON.stringify({ id: "saved", kind: "smartdoc", name: "Open tasks" }), isError: false };
+    },
+  };
+  const read: AgentTool = {
+    ...sheetRead, name: "office_doc_read", capability: "office.doc.read",
+    input: { type: "object", properties: { id: { type: "string" }, includeStructure: { type: "boolean" } } },
+    async execute(_call, args) {
+      assert.deepEqual(args, { id: "saved", includeStructure: true });
+      return { text: '{"unchecked":2}\\nReview\\nShip', isError: false };
+    },
+  };
+  const { hooks, after } = recorder();
+  const { models, asked } = scriptedModels([
+    { toolCalls: [{ id: "create", name: create.name, input: {} }] },
+    { text: "Saved both tasks." },
+  ]);
+  const run = piProvider(models).start({ system: "S", history: [], prompt: "Make a smartdoc", officeFiles,
+    use: "copilot.chat", maxTurns: 3, context }, [create, read], hooks);
+  assert.equal((await run.done).state, "done");
+  assert.deepEqual(after, ["office.document.create:ok", "office.doc.read:ok"]);
+  assert.equal(asked.length, 2);
+  assert.match(JSON.stringify(asked[1]), /unchecked/);
+});
+
+test("replacement verifies the saved file once, including a routed worktree, without treating a no-op as a save", async () => {
+  for (const worktree of ["branch", undefined, "no-op"]) {
+    const write: AgentTool = {
+      ...sheetRead, name: "office_doc_write", capability: "office.doc.write", effect: "write",
+      input: { type: "object", properties: {} },
+      async execute() {
+        const text = worktree === "no-op" ? "Same" : JSON.stringify({ saved: { file: "file", revision: 3, worktree }, verifyStructure: true });
+        return { text, isError: false };
+      },
+    };
+    const read: AgentTool = {
+      ...sheetRead, name: "office_doc_read", capability: "office.doc.read",
+      input: { type: "object", properties: { id: { type: "string" }, includeStructure: { type: "boolean" } } },
+      async execute(_call, args) {
+        assert.deepEqual(args, { id: "file", includeStructure: true });
+        return { text: '{"tables":1}', isError: false };
+      },
+    };
+    const { hooks, after } = recorder();
+    const { models, asked } = scriptedModels([{ toolCalls: [{ id: "edit", name: write.name, input: {} }] }, { text: "Checked." }]);
+    const run = piProvider(models).start({ system: "S", history: [], prompt: "Update this doc", officeFiles: new Map([["file", null]]),
+      use: "copilot.chat", maxTurns: 3, context }, [write, read], hooks);
+    assert.equal((await run.done).state, "done");
+    assert.equal(JSON.stringify(asked[1].messages).includes("the original is unchanged"), worktree === "branch");
+    assert.deepEqual(after, worktree === "no-op" ? ["office.doc.write:ok"] : ["office.doc.write:ok", "office.doc.read:ok"]);
   }
 });
 
@@ -1268,4 +1425,56 @@ test("two proposed dispatches in a single turn fail in the caller's language bef
     assert.match(result.error ?? "", uiLocale === "en-US" ? /The flow did not start/ : /流程未启动/);
     assert.deepEqual(after, []);
   }
+});
+
+test("repeated oversized tool arguments and validation echoes fit the wire budget without orphan calls", async t => {
+  const payload = "\u{1f44b}".repeat(6000);
+  const tool = { ...sheetRead, name: "draft_check", capability: "draft.check",
+    execute: async () => ({ text: "Invalid draft\nReceived arguments: " + payload, isError: true }) };
+  const calls = Array.from({ length: 10 }, (_, index) => ({
+    toolCalls: [{ id: "call" + index, name: tool.name, input: { id: "draft", range: payload } }],
+  }));
+  const { models, asked } = scriptedModels([...calls, { text: "No draft saved." }]);
+  await piProvider(models).start({
+    context, use: "copilot.chat", system: "Policy", history: Array.from({ length: 20 }, () => ({ prompt: "old", answer: "a".repeat(1800) })),
+    prompt: "Check my draft.", maxTurns: 11, initialTools: [tool.name], contextSources: {},
+  }, [tool], recorder().hooks).done;
+  assert.equal(asked.length, 11);
+  for (const request of asked) {
+    assert.ok(requestCost(request) <= 12_000);
+    assert.match(JSON.stringify(request.messages), /Policy/);
+    assert.match(JSON.stringify(request.messages), /Check my draft/);
+    assert.doesNotMatch(JSON.stringify(request.messages), /Received arguments/);
+    const parts = request.messages.flatMap(m => typeof m.content === "string" ? [] : m.content);
+    assert.deepEqual(parts.flatMap(p => p.type === "tool-call" ? [p.id] : []), parts.flatMap(p => p.type === "tool-result" ? [p.id] : []));
+  }
+  assert.match(JSON.stringify(asked.at(-1)?.messages), /call9/);
+  t.diagnostic("Maximum request cost " + Math.max(...asked.map(requestCost)));
+});
+
+test("an oversized protected request never reaches the provider with truncated instructions", async () => {
+  const { models, asked } = scriptedModels([]);
+  const result = await piProvider(models).start({
+    context, use: "copilot.chat", system: "Policy", history: [], prompt: "x".repeat(40_000), maxTurns: 2,
+    initialTools: [sheetRead.name], contextSources: {},
+  }, [sheetRead], recorder().hooks).done;
+  assert.equal(result.state, "failed");
+  assert.equal(asked.length, 0);
+});
+
+test("an unexpected tool call during a tool-free draft summary cannot repeat the write", async () => {
+  const tool = { ...sheetRead, name: "sites_project_create", capability: "sites.project.create" };
+  const call = { name: tool.name, input: { id: "draft" } };
+  const { models, asked } = scriptedModels([
+    { toolCalls: [{ ...call, id: "first" }] },
+    { toolCalls: [{ ...call, id: "repeated" }] },
+  ]);
+  const { hooks, after } = recorder();
+  const result = await piProvider(models).start({
+    context, use: "copilot.chat", system: "Policy", history: [], prompt: "Create a site.", maxTurns: 2,
+    initialTools: [tool.name], siteDraft: true, contextSources: {},
+  }, [tool], hooks).done;
+  assert.equal(asked[1].tools, undefined);
+  assert.equal(after.length, 1);
+  assert.match(result.answer, /before I could verify/);
 });

@@ -1,16 +1,41 @@
-import { textCost, type Message } from "@open-workspace/server-core/models";
+import { materialBudget, requestCost, textCost, type Message, type ToolDefinition } from "@open-workspace/server-core/models";
 import { pageBudget, READ_CONTEXT, type ContextSources } from "@open-workspace/server-core/agent-access";
 
 /** Keep the latest evidence inline. Replace heavy older results without orphaning any tool calls. */
 export function pageResults(messages: Message[], sources: ContextSources, required?: ReadonlySet<string>) {
-  let remaining = 3500;
+  // A source page needs to stay together even if project metadata arrived in
+  // the same batch. Count both against the same bounded working set.
+  const whole = (name: string) => name === "sites_file_read" || name === "office_board_add";
+  let remaining = messages.some(message => message.role === "tool" && message.content.some(part =>
+    part.type === "tool-result" && whole(part.name))) ? materialBudget : 3500;
+  const siteCalls = new Map<string, string>();
+  const updated = new Set<string>();
+  for (const message of messages) {
+    if (message.role !== "assistant" || typeof message.content === "string") continue;
+    for (const part of message.content) {
+      if (part.type !== "tool-call" || !part.name.startsWith("sites_")) continue;
+      const site = (part.input as { site?: unknown } | null)?.site;
+      if (typeof site === "string") siteCalls.set(part.id, site);
+    }
+  }
   for (const message of [...messages].reverse()) {
     if (message.role !== "tool") continue;
     for (const part of message.content) {
-      if (part.type !== "tool-result" || part.error || typeof part.output !== "string") continue;
+      if (part.type !== "tool-result" || typeof part.output !== "string") continue;
+      if (part.error) {
+        // A validation failure may echo the entire malformed website.
+        const reason = part.output.split("\nReceived arguments:", 1)[0];
+        part.output = reason.length > 400 ? reason.slice(0, 400) + "… (error abbreviated)" : reason;
+        continue;
+      }
+      // Offsets and source from before a successful write are stale. Keep
+      // them available by handle for comparisons, outside the active draft.
+      const site = siteCalls.get(part.id);
+      if (site && (part.name === "sites_part_replace" || part.name === "sites_draft_update")) updated.add(site);
+      const stale = site && updated.has(site) && (part.name === "sites_file_read" || part.name === "sites_part_read");
       const text = part.output;
       const cost = textCost(text);
-      if (cost <= remaining && cost <= pageBudget) {
+      if (!stale && cost <= remaining && (whole(part.name) || cost <= pageBudget)) {
         remaining -= cost;
         continue;
       }
@@ -20,9 +45,77 @@ export function pageResults(messages: Message[], sources: ContextSources, requir
         part.output = { omitted: "Earlier page. Repeat the read if needed." };
         continue;
       }
+      // Keep the original cursor accessible. Wrapping an already paged result
+      // behind a second handle would make the next search inspect the envelope.
+      if (text.startsWith('{"source":"result/')) {
+        try {
+          const page = JSON.parse(text);
+          if (page.read === READ_CONTEXT && Object.hasOwn(sources, page.source)) {
+            part.output = { source: page.source, read: READ_CONTEXT, count: page.count, ...(stale && { superseded: true }) };
+            continue;
+          }
+        } catch { /* A tool may return plain text that starts like a page. */ }
+      }
       const source = "result/" + part.id;
       sources[source] = async () => [{ text }];
-      part.output = { source, read: READ_CONTEXT, characters: text.length };
+      part.output = { source, read: READ_CONTEXT, characters: text.length, ...(stale && { superseded: true }) };
     }
+  }
+}
+
+/** Compact only the outbound copy. The original calls, authorizations and audit records stay intact. */
+export function fitConversation(messages: Message[], tools: ToolDefinition[], keep: ReadonlySet<string>, required?: ReadonlySet<string>) {
+  const limit = 2 * materialBudget;
+  if (requestCost({ messages, tools }) <= limit) return;
+  const essential = tools.filter(tool => keep.has(tool.name));
+  // A model can submit a large form, slide deck or repeated invalid payload in a single call.
+  for (const message of messages) {
+    if (message.role !== "assistant" || typeof message.content === "string") continue;
+    if (!message.content.some(part => part.type === "tool-call")) continue;
+    message.content = message.content.filter(part => part.type !== "text");
+    for (const part of message.content) {
+      if (part.type !== "tool-call" || textCost(JSON.stringify(part.input ?? null)) <= 400) continue;
+      const fields = (part.input ?? {}) as Record<string, unknown>;
+      const ids: Record<string, unknown> = {};
+      for (const key of ["id", "site", "path", "version", "baseVersion", "source", "offset", "start"]) {
+        const field = fields[key];
+        if (typeof field === "number" || (typeof field === "string" && field.length <= 128)) ids[key] = field;
+      }
+      part.input = ids;
+    }
+  }
+  // Drop old turns as units. Never orphan tool responses, remove the current
+  // request or discard any page required for an exact readback.
+  let over = requestCost({ messages, tools: essential }) - limit;
+  if (over > 0) {
+    const current = messages.findLastIndex(message => message.role === "user");
+    const latest = messages.findLastIndex(message => message.role === "assistant");
+    const note = "Earlier turns were omitted. Check saved state before repeating any action.";
+    over += 64 + textCost(note);
+    const retained: Message[] = [];
+    for (let i = 0; i < messages.length;) {
+      const start = i++;
+      const first = messages[start];
+      if (first.role === "user" && start < current && messages[i]?.role === "assistant") i++;
+      while (messages[i]?.role === "tool") i++;
+      const group = messages.slice(start, i);
+      const protectedTurn = first.role === "system" || start === current || (start <= latest && i > latest)
+        || group.some(m => m.role === "tool" && m.content.some(p => p.type === "tool-result" && required?.has(p.id)));
+      if (over <= 0 || protectedTurn) retained.push(...group);
+      else over -= requestCost({ messages: group }) - 128;
+    }
+    if (retained.length < messages.length) {
+      if (retained[0]?.role === "system") retained[0].content += "\n" + note;
+      else retained.unshift({ role: "system", content: note });
+      messages.splice(0, messages.length, ...retained);
+    }
+  }
+  // Discovery can restore lower-priority schemas. Charge the actual serialized
+  // request including JSON escaping, message framing and image allowances.
+  for (let i = tools.length - 1; i >= 0 && requestCost({ messages, tools }) > limit; i--) {
+    if (!keep.has(tools[i].name)) tools.splice(i, 1);
+  }
+  if (requestCost({ messages, tools }) > limit) {
+    throw new Error("The request and required evidence exceed the context budget. Narrow the search or select a smaller range.");
   }
 }

@@ -1,6 +1,9 @@
 export default {
   "copilot.output.circular": "The total in row {row}, column {column} includes itself. No file was saved. Count rows from 1 including headers, correct the ranges and retry.",
   "copilot.output.exists": "Already saved as file {id}. Read and correct that file in place. Use a different name only for a separate deliverable.",
+  "copilot.output.unverified": "A draft was saved. I reached the limit before I could verify all requested changes.",
+  "copilot.output.reviewRequired": "This file requires review but the organization has worktrees off. No change was saved. Stop editing this file. Do not retry through another tool, change settings or create a copy. Report the blocked edit separately from any successful changes.",
+  "copilot.output.newSite": "A new site was requested. Use sites_project_create and edit only the ID it returns in this run.",
   "copilot.output.creating": "Creation is in progress. Wait for its result. Use a different name only for a separate deliverable.",
   "copilot.flow.auditUnavailable": "This unattended flow cannot read the administration audit log or request an administration plan. No audit records were read.",
   "copilot.lookup.drive": "Drive",

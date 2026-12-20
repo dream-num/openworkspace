@@ -336,10 +336,20 @@ function TurnView({ turn, target, store, sourceLabels, showFeedbackRequest }: { 
   const folder = ask?.capability === "drive.folder.create" && input && typeof input === "object" ? input : undefined;
   const article = useRef<HTMLElement>(null);
   const scoped = Boolean(run.sourceSelection?.length || run.searchSources);
-  const outputs = useMemo(() => {
-    if (scoped || (run.state !== "done" && run.state !== "failed")) return [];
-    return [...new Set(turn.parts.flatMap(part => part.kind === "step" && part.step.outcome === "done" && part.step.outputFile ? [part.step.outputFile] : []))];
-  }, [scoped, run.state, turn.parts]);
+  const savedOutputs = useMemo(() => {
+    // The visible-answer watcher drops citations on hide or revocation. Only
+    // show a derived file while its sources are still verified for this viewer.
+    if (scoped && !(run.searchSources && run.state === "done" && !run.error && run.sourceCitations?.length)) return [];
+    if (run.state !== "done" && run.state !== "failed") return [];
+    // One card per destination. A later worktree edit supersedes the initial empty file.
+    const files = new Map<string, string | undefined>();
+    for (const part of turn.parts) {
+      if (part.kind !== "step" || part.step.outcome !== "done" || !part.step.outputFile) continue;
+      files.set(part.step.outputFile, part.step.outputWorktree);
+    }
+    return [...files];
+  }, [scoped, run.searchSources, run.sourceCitations, run.error, run.state, turn.parts]);
+  const outputs = savedOutputs.map(([id]) => id);
   useEffect(() => {
     const element = article.current;
     if (!scoped || !element) return;
@@ -443,7 +453,7 @@ function TurnView({ turn, target, store, sourceLabels, showFeedbackRequest }: { 
             <code className="cp-step-diagnostic">{run.error}</code>
           </details>}
         </div>}
-        {outputs.map(id => <OutputFile key={id} id={id}/>)}
+        {savedOutputs.map(([id, worktree]) => <OutputFile key={JSON.stringify([id, worktree])} id={id} worktree={worktree}/>)}
       </div>}
       {working && !turn.parts.length && <p className="cp-thinking" role="status"><ProgressActivity size={18} className="cp-spin"/>{t("copilot.thinking")}</p>}
       {preview && <Card className="cp-notice-card cp-review">

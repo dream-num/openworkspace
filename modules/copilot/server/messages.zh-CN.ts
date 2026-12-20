@@ -1,6 +1,9 @@
 export default {
   "copilot.output.circular": "第 {row} 行第 {column} 列的合计公式包含了自身。文件尚未保存。请从第 1 行开始计数，计入表头，修正范围后重试。",
   "copilot.output.exists": "文件 {id} 已保存。请读取并直接修正该文件。仅在需要另建文件时使用不同名称。",
+  "copilot.output.unverified": "草稿已保存。本轮已达到调用上限，未能核实全部修改。",
+  "copilot.output.reviewRequired": "此文件要求审阅，但组织未开启工作树。本次修改未保存。请停止编辑此文件，不要换用其他工具重试、修改设置或创建副本。请将受阻的编辑和已保存的变更分开说明。",
+  "copilot.output.newSite": "用户要求新建网站。请调用 sites_project_create，只修改本轮创建的网站。",
   "copilot.output.creating": "正在创建文件，请等待创建完成。仅在需要另建文件时使用不同名称。",
   "copilot.flow.auditUnavailable": "无人值守的流程无法读取管理审计日志或请求管理操作计划。未读取任何审计记录。",
   "copilot.lookup.drive": "云端硬盘",

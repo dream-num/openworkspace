@@ -67,6 +67,12 @@ export function matchingReads(tools: readonly AgentTool[], prompt: string) {
 export function matchingTools(tools: readonly AgentTool[], query: string, descriptions = true) {
   // A recognized search needs only its own schemas. Generic words such as "file" match many unrelated tools.
   if (descriptions) {
+    // A compound lookup can name the search, its native reader and the
+    // destination. Do not reduce those explicit tool names to just "search".
+    const normalized = " " + query.toLowerCase().replace(/[^a-z0-9]+/g, " ") + " ";
+    const named = tools.filter(tool => tool.name.includes("_") && !tool.name.includes("__")
+      && normalized.includes(" " + tool.name.replaceAll("_", " ") + " "));
+    if (named.length > 1) return named.map(tool => tool.name);
     const searches = requestedSearches(query);
     if (searches.size) return tools.filter(tool => searches.has(tool.capability)).map(tool => tool.name);
   }

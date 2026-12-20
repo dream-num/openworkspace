@@ -478,10 +478,20 @@ export function createSkills(options: SkillsOptions) {
   }
 
   /** The skills the caller's agent may use now: their own that are on, and the organization's they did not turn off. */
-  async function active(context: ExecutionContext): Promise<Loaded[]> {
+  async function active(context: ExecutionContext, ids?: readonly string[]): Promise<Loaded[]> {
     const [chosen, personal] = await Promise.all([states(context), personalAllowed(context.workspace)]);
     const found: Loaded[] = [];
-    for (const stored of await repository.skills(context.workspace)) {
+    // Personal skills default to off. Only resolve IDs this person has enabled.
+    // Do not load every other member's Studio directory to find their choices.
+    const candidates = ids ? [] : await repository.skills(context.workspace, "organization");
+    const known = new Set(candidates.map(skill => skill.id));
+    const selected = ids ?? (personal ? [...chosen.keys()].filter(id => chosen.get(id) === "on") : []);
+    for (const id of selected) {
+      if (known.has(id)) continue;
+      const skill = await repository.skill(context.workspace, id);
+      if (skill) candidates.push(skill);
+    }
+    for (const stored of candidates) {
       if (stateOf(stored, chosen) !== "on") continue;
       if (stored.scope === "organization" && stored.text) {
         found.push({ id: stored.id, scope: "organization", slug: skillSlug(stored.text.name), ...stored.text });
@@ -501,7 +511,8 @@ export function createSkills(options: SkillsOptions) {
    * those whose line fits what was asked, at most SKILLS_PER_RUN, within SKILLS_TEXT characters together.
    */
   async function forRun(context: ExecutionContext, prompt: string, given: readonly string[] = []): Promise<{ used: UsedSkill[]; applied: RunSkill[]; directory?: Pick<RunSkill, "id" | "name" | "description">[] }> {
-    const usable = await active(context).catch(() => []);
+    // A detail read rechecks exactly the requested skills, never all Studio documents.
+    const usable = await active(context, !prompt && given.length ? given : undefined).catch(() => []);
     const named = [...usable.filter((skill) => given.includes(skill.id)), ...mentionedSkills(prompt, usable)];
     const asked = words(prompt);
     const fitting = usable.filter((skill) => !named.includes(skill))

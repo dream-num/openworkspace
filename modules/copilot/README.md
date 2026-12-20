@@ -39,6 +39,22 @@ In Mail, **Ask about earlier mail** answers from the selected mailbox's All Mail
 
 A member can submit a named request from their own published microphone in a Chat call, huddle or Meet meeting with `copilot.meeting.ask`. The private assistant receives the current call ID and, for Meet, the meeting ID. Retries of one utterance reuse its run, and a muted device or a deleted conversation rejects a late request. The speaker follows replies and decisions in their ordinary private agent conversation. A request to build a Flow in Chinese or English uses the Flow drafting tools available to the employee. The checked definition is saved as a private inactive draft and linked in the meeting and private Chat. The employee reviews its starter and steps and turns it on in Flows.
 
+### Searching from a conversation
+
+Start with a short keyword and use the next cursor with the same filters. A miss ends that search. Try another term if needed. The agent does not need the full gallery, file listing or a dump of every tool schema.
+
+| Goal | Operation | Continuation |
+| --- | --- | --- |
+| Find content across products | `knowledge.search` with a short keyword and optional `entityType` or `entity`. Use `expandEntities` to include one hop of related evidence. | Pass `nextCursor` as `cursor` with the same filters. Ordinary conversational discovery limits each call to four primary passages. |
+| Explore a business term or relationship | `knowledge.graph.context` with a short `query` or a known `entity`. | Follow the returned entity IDs with `knowledge.entity.related`. The graph sample is bounded. Confirm the facts in the original source. |
+| Verify a specific match | `knowledge.passage.get` by passage ID or an authorized native reader by the file resource ID. | Check the revision and anchor. A search result is not a complete file. |
+| Match an active filename | `drive.file.lookup` with `query` and optional `type` such as `site` | Pass `nextCursor` as `cursor`. At most ten names are returned in ID order. For advanced filters and language-aware sorting use `drive.file.search`. |
+| Pick a form illustration | `forms.templates.search` with a Chinese or English keyword | Pass `next` as `offset`. Only summaries and illustration IDs are returned. |
+| Locate an element | `sites.part.read` with `site`, `path`, `version` and a tag, ID, class or direct text in `query` | Continue with `offset` or read one complete element by `start` at the same version. Search again after saving. |
+| Inspect a returned source | `read_workspace_context` with the exact `source` and a literal `query` | Continue with `offset`. A matching excerpt is insufficient for a full replacement. For a skill, read its complete instructions after matching the summary. |
+
+For a new file based on existing documents, inspect the requested originals before creating the destination. Verify the saved file separately. Explicit source selections continue to restrict the tool set. In a conversation with search citations the output card is shown only while the answer's sources can still be verified.
+
 ### Project questions
 
 The private project brief is assembled automatically from the viewer's readable sources. **Ask about this project** opens an editable follow-up with the project chip already in place. Discussing alternatives never creates a decision proposal.

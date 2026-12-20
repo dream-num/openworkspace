@@ -78,7 +78,8 @@ const step: JsonSchema = {
   properties: {
     call: { type: "string" }, capability: { type: "string" }, effect: { type: "string", enum: ["none", "write", "external", "destructive"] }, title: { type: "string" },
     target: { type: "boolean", description: "Whether the call named the run's target." }, outcome: { type: "string", enum: [...stepOutcomes] },
-    outputFile: { type: "string", description: "Drive ID of a file created or exported by this step. Access is checked when opened." },
+    outputFile: { type: "string", description: "Drive ID of a file saved by this step. Access is checked when opened." },
+    outputWorktree: { type: "string", description: "The exact worktree that received the edit. Read its current state before showing it." },
     reason: { type: "string" }, at: { type: "number" }, endedAt: { type: "number" },
   },
 };
