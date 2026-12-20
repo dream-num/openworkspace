@@ -471,10 +471,11 @@ test("BP60 Part N: pending changes panel one-click confirm, high-impact detail g
       await expect(compare).toHaveAttribute("href", /\?compareChange=.+/);
       const target = await compare.getAttribute("href");
       const openReviews = async () => {
-        const result = await call<{ items: { title: string; kind: string }[] }>(hedy, "notifications.attention.list", { status: "todo" });
-        return result.items.filter(item => item.title.includes(`PartN ${stamp}`)).map(item => item.kind);
+        const result = await call<{ items: { id: string; title: string; kind: string; baseLevel: string }[] }>(hedy, "notifications.attention.list", { status: "todo" });
+        return result.items.filter(item => item.title.includes(`PartN ${stamp}`));
       };
-      expect(await openReviews()).toEqual(["copilot.pending_change"]);
+      const pending = await openReviews();
+      expect(pending).toMatchObject([{ kind: "copilot.pending_change", baseLevel: "P1" }]);
       const [preview] = await Promise.all([hedy.waitForEvent("popup"), compare.click()]);
       try {
         const diff = preview.getByRole("dialog", { name: "Compare versions" });
@@ -489,7 +490,10 @@ test("BP60 Part N: pending changes panel one-click confirm, high-impact detail g
       await clickOnceWhilePending(confirmBtn, "copilot.pendingchange.confirm");
       await expect.poll(values, { timeout: 20_000 }).toContain("Lamp");
 
-      await expect.poll(openReviews).toEqual([]);
+      // A card confirmation may create a separate P2 quality sample (Part N.6).
+      await expect.poll(async () => (await openReviews()).filter(item =>
+        item.id === pending[0].id || item.baseLevel !== "P2" || !item.title.startsWith("Sampled review: "),
+      )).toEqual([]);
       await hedy.goto(PAGE + target);
       await expect(hedy.getByRole("alert").filter({ hasText: "One or both versions could not be opened" })).toBeVisible({ timeout: 30_000 });
       await expect(hedy.getByTestId("readonly-workbook-view")).toHaveCount(0);
