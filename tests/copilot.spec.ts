@@ -425,20 +425,27 @@ test("Apps shows each product mark once and selects Tasks directly for the quest
   expect(apps.map(app => app.id)).toEqual(["drive", "calendar", "mail", "chat", "tasks", "contacts", "sites"]);
   for (const app of apps) expect(app.color, app.id).toBe(app.product);
   await expect(menu.getByText("Choose search sources")).toHaveCount(0);
+  const chip = composer.locator(".cp-selected-source");
+  const row = await tasks.boundingBox();
+  const bounds = await menu.boundingBox();
   await tasks.click();
   await expect(tasks).toBeChecked();
+  expect(await tasks.boundingBox()).toEqual(row);
+  await expect(chip).toHaveCount(0);
   const calendar = menu.getByRole("menuitemcheckbox", { name: "Calendar events", exact: true });
   await calendar.click();
   await expect(calendar).toBeChecked();
-  await expect(composer.locator(".cp-selected-source")).toHaveCount(2);
+  await expect(chip).toHaveCount(0);
+  expect(await menu.boundingBox()).toEqual(bounds);
+  expect(await tasks.boundingBox()).toEqual(row);
   await test.info().attach("apps-multiple", { body: await menu.screenshot(), contentType: "image/png" });
   await calendar.click();
   await expect(calendar).not.toBeChecked();
+  expect(await tasks.boundingBox()).toEqual(row);
   await menu.getByRole("menuitem", { name: "Done" }).click();
   await expect(menu).toHaveCount(0);
   await expect(field).toBeFocused();
   await expect(field).toHaveValue("What do I need to finish this week?");
-  const chip = composer.locator(".cp-selected-source");
   await expect(chip).toHaveText("Tasks");
   await expect(chip.locator("use")).toHaveAttribute("href", /#app-tasks$/);
   expect(reads).toHaveLength(0);
@@ -449,6 +456,56 @@ test("Apps shows each product mark once and selects Tasks directly for the quest
   expect(response.ok(), await response.text()).toBe(true);
   expect(response.request().postDataJSON().sourceSelection).toEqual([{ kind: "workspace", type: "todos.item" }]);
   await expect(chip).toHaveCount(0);
+});
+
+test("on a phone Done applies apps and connectors together and dismissal keeps the prior selection (AGT-27)", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route("**/capabilities/automation.connection.operations", route => route.fulfill({ json: [
+    { connector: "api:sales", connectorName: "Sales", connection: "shared", kind: "organization", reads: true },
+  ] }));
+  await page.goto("/#/copilot");
+  const composer = page.locator(".cp-composer");
+  const add = composer.getByRole("button", { name: "Add to prompt" });
+  const menu = composer.getByRole("menu", { name: "Add to prompt" });
+  const field = composer.getByRole("textbox");
+  const chips = composer.locator(".cp-selected-source");
+  const apps = menu.getByRole("menuitem", { name: "Apps", exact: true });
+  const tasks = menu.getByRole("menuitemcheckbox", { name: "Tasks", exact: true });
+  await field.fill("Prepare a weekly update.");
+  await add.click();
+  await apps.click();
+  await tasks.press("Space");
+  await expect(tasks).toBeChecked();
+  await page.keyboard.press("ArrowLeft");
+  await menu.getByRole("menuitem", { name: "Connectors" }).click();
+  const sales = menu.getByRole("menuitemcheckbox", { name: /Sales/ });
+  await expect(sales).toBeVisible();
+  const row = await sales.boundingBox();
+  await sales.click();
+  await expect(sales).toBeChecked();
+  expect(await sales.boundingBox()).toEqual(row);
+  await expect(chips).toHaveCount(0);
+  await menu.getByRole("menuitem", { name: "Done" }).click();
+  await expect(chips).toHaveText(["Tasks", /Sales/]);
+  await expect(field).toBeFocused();
+
+  await add.click();
+  await apps.click();
+  await tasks.click();
+  await expect(tasks).not.toBeChecked();
+  await expect(chips).toHaveCount(2);
+  await field.click();
+  await expect(menu).toHaveCount(0);
+  await expect(chips).toHaveCount(2);
+  await add.click();
+  await apps.click();
+  await expect(tasks).toBeChecked();
+  await tasks.click();
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+  await expect(menu).toHaveCount(0);
+  await expect(chips).toHaveText(["Tasks", /Sales/]);
+  await expect(field).toHaveValue("Prepare a weekly update.");
 });
 
 test("same-name connections keep their own selection without displaying internal IDs (AGT-27)", async ({ page }) => {
