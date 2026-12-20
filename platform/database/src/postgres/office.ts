@@ -145,13 +145,13 @@ export function postgresOffice(database: PostgresDatabase): OfficeRepository {
       return result.rows.map(templateTypeFromRow);
     },
     async createTemplateType(on, record) {
-      await on.query(`INSERT INTO office_template_types (id, workspace_id, kind, name, scope, department_id, position, archived, version)
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`, templateTypeValues(record));
+      await on.query(`INSERT INTO office_template_types (id, workspace_id, kind, name, scope, department_id, position, archived, version, starter_ids)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`, templateTypeValues(record));
     },
     async updateTemplateType(on, record, expected) {
-      const result = await on.query(`UPDATE office_template_types SET name = $1, position = $2, archived = $3, version = $4
-        WHERE workspace_id = $5 AND id = $6 AND version = $7`,
-        [record.name, record.position, Number(record.archived), record.version, record.workspace, record.id, expected]);
+      const result = await on.query(`UPDATE office_template_types SET name = $1, position = $2, archived = $3, version = $4, starter_ids = $5
+        WHERE workspace_id = $6 AND id = $7 AND version = $8`,
+        [record.name, record.position, Number(record.archived), record.version, JSON.stringify(record.starterIds ?? []), record.workspace, record.id, expected]);
       return (result.rowCount ?? 0) > 0;
     },
     async orgTemplates(on, workspace, filter = {}) {

@@ -37,9 +37,9 @@ export function sqliteOffice(database: SqliteDatabase): OfficeRepository {
   const provenanceById = sql("SELECT * FROM office_ai_provenance WHERE workspace_id = ? AND id = ?");
   const listProvenance = sql("SELECT * FROM office_ai_provenance WHERE workspace_id = ? AND file_id = ? ORDER BY created_at DESC, id DESC LIMIT ?");
   const templateTypes = sql("SELECT * FROM office_template_types WHERE workspace_id = ? OR scope = 'deployment'");
-  const createType = sql(`INSERT INTO office_template_types (id, workspace_id, kind, name, scope, department_id, position, archived, version)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`);
-  const updateType = sql(`UPDATE office_template_types SET name = ?, position = ?, archived = ?, version = ?
+  const createType = sql(`INSERT INTO office_template_types (id, workspace_id, kind, name, scope, department_id, position, archived, version, starter_ids)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+  const updateType = sql(`UPDATE office_template_types SET name = ?, position = ?, archived = ?, version = ?, starter_ids = ?
     WHERE workspace_id = ? AND id = ? AND version = ?`);
   const orgTemplateById = sql("SELECT * FROM office_org_templates WHERE workspace_id = ? AND id = ?");
   const sharedById = sql(`SELECT * FROM office_org_templates WHERE (workspace_id = ? OR ${deploymentTemplates}) AND id = ?`);
@@ -104,7 +104,7 @@ export function sqliteOffice(database: SqliteDatabase): OfficeRepository {
     templateTypes: (workspace) => (templateTypes.all(workspace) as LibraryTypeRow[]).map(templateTypeFromRow),
     createTemplateType: (record) => void createType.run(...templateTypeValues(record)),
     updateTemplateType: (record, expected) => updateType.run(
-      record.name, record.position, Number(record.archived), record.version, record.workspace, record.id, expected,
+      record.name, record.position, Number(record.archived), record.version, JSON.stringify(record.starterIds ?? []), record.workspace, record.id, expected,
     ).changes > 0,
     orgTemplates: (workspace, filter = {}) => {
       const clauses = [filter.includeDeployment ? `(workspace_id = ? OR ${deploymentTemplates})` : "workspace_id = ?"];
