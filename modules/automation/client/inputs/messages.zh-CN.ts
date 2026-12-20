@@ -5724,6 +5724,7 @@ export default {
   "flows.actionInput.todos.item.schedule.item.hint": "从待办列表获取事项标识。",
   "flows.actionInput.todos.item.schedule.start.hint": "填写本地开始时间，如 2026-11-26T14:00。",
   "flows.actionInput.todos.item.schedule.timeZone.hint": "起止时区默认使用个人设置。",
+  "flows.actionInput.todos.item.unschedule.expectedVersion.hint": "填写上次读取的版本，版本较旧时拒绝修改，留空不检查。",
   "flows.actionInput.todos.item.unschedule.item.hint": "从待办列表获取事项标识。",
   "flows.actionInput.todos.item.update.busy.hint": "计划时段是否标为忙碌。",
   "flows.actionInput.todos.item.update.due.hint": "填写固定日期或本地日期时间，如 2026-11-27T17:00，填 null 清除截止时间。",
