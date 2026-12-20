@@ -74,6 +74,24 @@ Known upstream SDK notes (Univer 1.6.0): `@univerjs/ui` (`DesktopBeforeCloseServ
 - **Trash.** A folder in Trash hides what is inside it. Restoring brings it back. Deleting for good asks first, and removes the entry and the content.
 - **Feedback.** An empty folder, a search without results, an unavailable file and a failed save each say what happened. Success is shown after storage has confirmed.
 
+### Overlay scrollbars
+
+The [shared overlay](../../platform/client-core/src/scrollbars.ts) is the default for workspace DOM in both the main page and [embedded frame](../../platform/client-core/src/embed/Frame.tsx). Native scroll events drive two reusable thumbs for panels, nested lists and horizontal toolbars. A dialog, popover or fullscreen surface hosts its active thumbs in the browser's top layer. Keep the scrollable content in the DOM and use the browser's own scroll position.
+
+Keep `input`, `textarea`, `select` and `[contenteditable]` subtrees under their existing controls. A parent panel can scroll independently. Its thumb must never capture a press in a field or interfere with selection, caret movement, composition or resizing.
+
+Univer owns its mounts and portals. A workspace DOM editor mounted inside the same shell marks its own root with `data-ow-dom-editor`, as the [image editor](../../modules/media/client/editor.tsx) does. Leave browser-owned popups and documents outside the workspace alone.
+
+The [shared sidebar](../../platform/client-core/src/frames/PageSurface.tsx) keeps its primary action above the list. Drive, Chat, Calendar, Tasks, Studio, Contacts, Groups, Approval Center, Mail and Copilot use this layout. When the pack moves an action to its header, that header stays in place. Meet keeps New meeting in the top bar and scrolls the agenda below. In short Google windows (1440×360 and 1440×420), Chrome measured the top of New in Drive at 72px and Create in Calendar and Tasks at 76px before and after scrolling.
+
+Hover and keyboard focus keep the sidebar and adjacent pane at their resting widths. Long names use a single line with an ellipsis. Mail labels give up space for the two 32 px actions when they appear. The 16 px Mail list inset and the 12 px inset on Contacts labels and Copilot history keep small actions outside the thumb's drag area in both packs. Collapsing a group updates the visible thumb even when the pointer stays still and the list viewport keeps its size.
+
+The [Google Chat layout](chat.md#a-space-and-its-threads-measured-on-2026-11-23) keeps the drawer, conversation and replies in separate panes. The workspace follows the macOS overlay interaction across platforms so Windows reserves no extra space for scrollbars. The sizes below are workspace choices for both packs (EXT-02, GLB-044, A11Y-002), tested in [Chrome on Windows](../../tests/scrollbars.spec.ts) at 1440×900 and 390×844 on 2026-12-20.
+
+The track is transparent. Scrolling shows a 4 px thumb inset 4 px from the edge. Moving within 12 px of the edge widens it to 6 px around the same center. The full 12 px strip alongside the thumb accepts dragging. It follows the inline end in either reading direction and the bottom edge for horizontal scrolling. After 800 ms without scrolling it fades over the pack's short duration, unless hovered or dragged. Reduced motion skips the transitions.
+
+The thumb draws at 80% opacity over the pane, using its translucent light or dark `scrollbar-thumb` and `scrollbar-thumb-hover` colors. The Slack rail and tinted sidebar use their own foreground at 35% and 60% alpha. The browser handles wheel, keyboard and touch scrolling. Forced colors restore native scrollbars. The overlay leaves resize handles accessible.
+
 ### Navigation feedback
 
 When navigation waits for an app or file view to load, the workspace keeps the current page in place. After 250 ms a 2 px indeterminate bar appears at the top edge without moving the header. The bar follows the reading direction, stays still with reduced motion and fades out over the pack's short duration. It uses the primary color on the page and the foreground color of the Slack top bar where present. These are workspace design choices for both packs. The bar covers route loading only. Editors report their own initialization and save states.

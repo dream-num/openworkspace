@@ -91,8 +91,9 @@ function drafts(answers: unknown[], more: { allowed?: boolean; blocked?: string[
     async generate(input: GenerateInput) { asked.push(input); return { text: "", output: answers.shift(), toolCalls: [], finish: "stop" as const, usage: {} }; },
     available: async () => ({ state: "ready" as const }),
   } as unknown as ModelService;
+  let catalogReads = 0;
   const registry = {
-    catalog: async (context: ExecutionContext) => { assert.equal(context.channel, "automation"); return more.entries ?? entries; },
+    catalog: async (context: ExecutionContext) => { assert.equal(context.channel, "automation"); catalogReads++; return more.entries ?? entries; },
     execute: async (id: string, _input: object, context: ExecutionContext) => {
       assert.equal(context.actor.id, ada.actor.id);
       if (id === "knowledge.graph.context" && more.graph) return more.graph();
@@ -106,7 +107,7 @@ function drafts(answers: unknown[], more: { allowed?: boolean; blocked?: string[
     models, registry, events: () => more.events ?? events, blocked: async () => more.blocked ?? ["secret"], allowed: async () => more.allowed ?? true, limits: async () => ({ steps: 500 }),
     verify: async (_context, definition) => { verified.push(definition); return { findings: [{ severity: "error", code: "input_missing", message: "Add row needs table.", fix: "Fill in table.", pointer: "/do/1/addRow/with/table" }] }; },
   });
-  return { ...made, asked, verified };
+  return { ...made, asked, verified, catalogReads: () => catalogReads };
 }
 
 test("business context promotes authorized catalog entries without adding private data to model inputs", async () => {
@@ -235,8 +236,9 @@ test("a plan that cannot be built is handed back to the model once with the reas
 });
 
 test("the templates are plans built for their reader: offered where every step is there, and saying what is missing where not", async () => {
-  const { discover } = drafts([], { blocked: [] });
+  const { discover, catalogReads } = drafts([], { blocked: [] });
   const discovered = await discover(ada);
+  assert.equal(catalogReads(), 1);
   const personal = discovered.templates.filter(template => template.id.startsWith("personal-"));
   const shown = { ...discovered, templates: discovered.templates.filter(template => !personal.includes(template)) };
   assert.deepEqual(personal.map(template => [template.id, template.category, Boolean(template.definition)]), [["personal-weekly-report", "files", false], ["personal-mail-followups", "files", false]]);
@@ -664,6 +666,42 @@ test("typed references compile to ordinary executable conditions, list inputs an
   assert.equal(resolve(branch.paths[0].when, scope), false);
   assert.deepEqual(resolve(flag.task.with, scope), { payload: [{ text: "ID X" }] });
   assert.equal(workflowSchemaError(definition), undefined);
+});
+
+test("drafting keeps all and any distinct and retries an incomplete comparison without dropping it", async () => {
+  const entries = [entry("lab.flag.add")];
+  const amount = { left: { $path: "input.amount" }, op: "gt", right: 1000 };
+  const title = { left: { $path: "input.title" }, op: "contains", right: "invoice" };
+  const plan = (when: object) => ({
+    name: "Review", starter: { kind: "manual", values: [{ name: "amount", type: "number" }, { name: "title", type: "string" }] },
+    steps: [{ kind: "checkIf", when, yes: { steps: [{ kind: "step", name: "flag", function: "lab.flag.add" }] }, otherwise: { steps: [] } }],
+  });
+  for (const mode of ["all", "any"]) {
+    const { draft, asked } = drafts([plan({ [mode]: [amount, {}] }), plan({ [mode]: [amount, title] })], { entries });
+    const { definition } = await draft("Manually check invoice titles and amounts before flagging", ada);
+    assert.equal(asked.length, 2);
+    const [branch] = readFlow(definition);
+    assert.ok(branch.kind === "branch");
+    const check = (amount: number, title: string) => resolve(branch.paths[0].when, { input: null, variables: { workflow: { input: { amount, title } } } });
+    assert.equal(check(1000, "receipt"), false);
+    assert.equal(check(1000, "invoice"), mode === "any");
+    assert.equal(check(1001, "receipt"), mode === "any");
+    assert.equal(check(1001, "invoice"), true);
+  }
+  const urgent = { ...title, right: "urgent" };
+  const { draft, asked } = drafts([
+    plan({ all: [amount, { any: [title, {}] }] }),
+    plan({ all: [amount, { any: [title, urgent] }] }),
+  ], { entries });
+  const { definition } = await draft("Flag amounts over 1000 when the title contains invoice or urgent", ada);
+  assert.equal(asked.length, 2);
+  const [branch] = readFlow(definition);
+  assert.ok(branch.kind === "branch");
+  const matches = (amount: number, title: string) => resolve(branch.paths[0].when, { input: null, variables: { workflow: { input: { amount, title } } } });
+  assert.equal(matches(1000, "urgent"), false);
+  assert.equal(matches(1001, "receipt"), false);
+  assert.equal(matches(1001, "invoice"), true);
+  assert.equal(matches(1001, "urgent"), true);
 });
 
 test("typed paths repair unknown event fields and resolve a prior step by its visible name", async () => {

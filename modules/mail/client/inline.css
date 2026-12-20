@@ -45,13 +45,9 @@
   .ml-rail-popup > a strong { margin-inline-start: auto; }
   .ml-rail-popup > a > span:last-of-type { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ml-rail a:focus-visible { outline: 2px solid var(--ow-color-focus-ring); outline-offset: -2px; }
-  .ml-page.folded .ml-rail-popup .ml-nav { display: block; padding-block: 0; width: 100%; }
+  .ml-page.folded .ml-rail-popup:has(.ml-nav) { display: flex; flex-direction: column; overflow: hidden; }
+  .ml-page.folded .ml-rail-popup .ml-nav { display: flex; flex: 1 1 auto; min-height: 0; padding-block: 0; width: 100%; }
   .ml-inline.folded .ml-panel { margin-inline-start: 16px; }
-  .ml-inline .ml-nav a { width: 100%; }
-  .ml-inline .ml-nav a > span:first-of-type { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .ml-inline .ml-nav a > svg { flex: none; }
-  .ml-inline .ml-nav-label:is(:hover, :focus-within) > a { padding-inline-end: 76px; }
-  .ml-inline .ml-nav-label:is(:hover, :focus-within) .ml-count { display: none; }
 }
 @media (min-width: 961px) {
   .ml-inline .ml-bar { grid-template-columns: 298px minmax(0, 720px) minmax(max-content, 1fr); column-gap: 16px; }

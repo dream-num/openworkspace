@@ -7,15 +7,16 @@ import { api } from "./api";
 import { CapabilityPicker } from "./CapabilityPicker";
 import { controls, starterKind, type Choice } from "./discovery";
 import { variablesForSlot } from "./Variables";
+import type { Suggestion } from "./suggestions";
 
 export function AiStepPicker({ definition, slot, functions, starters, choices, fallback, onChoose }: {
   definition: FlowDocument; slot: Slot; functions: Map<string, FlowFunction>; starters: FlowStarter[];
-  choices: FlowFunction[]; fallback: Map<string, string>; onChoose(choice: Choice): void;
+  choices: FlowFunction[]; fallback: Map<string, Suggestion>; onChoose(choice: Choice): void;
 }) {
   const t = useT();
   const [goal, setGoal] = useState("");
   const [busy, setBusy] = useState(false);
-  const [answer, setAnswer] = useState<Map<string, string>>();
+  const [answer, setAnswer] = useState<Map<string, Suggestion>>();
   const pending = useRef<AbortController | undefined>(undefined);
   useEffect(() => () => pending.current?.abort(), []);
 
@@ -37,7 +38,7 @@ export function AiStepPicker({ definition, slot, functions, starters, choices, f
       const result = await api.suggest({ goal: goal.trim(), starter, previous: previous.slice(-3) }, request.signal);
       if (request.signal.aborted) return;
       const ready = result.suggestions.filter(({ id }) => Object.hasOwn(controls, id) || choices.some(fn => fn.id === id && fn.availability.state === "ready"));
-      setAnswer(new Map(ready.map(item => [item.id, item.reason])));
+      setAnswer(new Map(ready.map(item => [item.id, { reason: item.reason }])));
     } catch {
       if (!request.signal.aborted) setAnswer(new Map());
     } finally {

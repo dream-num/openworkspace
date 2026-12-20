@@ -50,7 +50,8 @@
 .cal-view:hover { background-color: var(--ow-color-state-hover); }
 
 .cal-body { display: flex; flex: 1; min-height: 0; }
-.cal-side { flex: 0 0 256px; width: 256px; padding: 12px 0 16px; overflow: auto; }
+.cal-side { position: relative; display: flex; flex-direction: column; flex: 0 0 256px; width: 256px; padding: 12px 0 16px; }
+.cal-tasks-action, .cal-create-place { flex: none; }
 .cal-create { display: inline-flex; align-items: center; gap: 10px; min-width: 136px; height: var(--ow-control-height-56); margin-block: 0 20px; margin-inline: 16px 0; padding-block: 0; padding-inline: 16px 14px; border: 0; border-radius: var(--ow-radius-16);
   background: var(--ow-color-surface); color: var(--ow-color-on-surface); font: var(--ow-font-weight-medium) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-display); cursor: pointer;
   box-shadow: var(--ow-elevation-control); }
@@ -333,10 +334,9 @@
 .cal-switch a:hover { background: var(--ow-color-state-hover); }
 .cal-switch a.chosen { background: var(--ow-color-secondary-container); color: var(--ow-color-on-secondary-container); }
 .cal-switch-off { width: 53px; border-inline-start: 1px solid var(--ow-color-outline); opacity: .38; cursor: not-allowed; }
-.cal-create-place { position: relative; }
-.cal-create-menu { position: absolute; top: 60px; inset-inline-start: 16px; z-index: 30; display: flex; flex-direction: column; width: 175px; padding: 8px 0; border-radius: var(--ow-radius-8);
+.cal-create-menu { position: absolute; top: 72px; inset-inline-start: 16px; z-index: 30; display: flex; flex-direction: column; width: 175px; max-height: calc(100% - 80px); overflow-y: auto; padding: 8px 0; border-radius: var(--ow-radius-8);
   background: var(--ow-color-surface); box-shadow: var(--ow-elevation-menu); }
-.cal-create-menu button { height: var(--ow-control-height-40); padding: 8px 16px; border: 0; background: transparent; color: var(--ow-color-on-surface); font: var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-body); text-align: start; cursor: pointer; }
+.cal-create-menu button { flex: none; height: var(--ow-control-height-40); padding: 8px 16px; border: 0; background: transparent; color: var(--ow-color-on-surface); font: var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-body); text-align: start; cursor: pointer; }
 .cal-create-menu button:hover { background: var(--ow-color-state-hover); }
 .cal-create-menu button:disabled { opacity: .38; cursor: default; }
 .cal-show-done { display: flex; align-items: center; gap: 4px; margin-block: 0 12px; margin-inline: 12px 0; color: var(--ow-color-on-surface); cursor: pointer; }
@@ -383,7 +383,7 @@
 .cal-side-divider { height: 1px; margin: 8px 12px 12px; background: var(--ow-color-outline-variant); }
 .cal-tasks-smart button { height: var(--ow-control-height-32); padding-inline-start: 20px; font-weight: var(--ow-font-weight-regular); }
 .cal-count { color: var(--ow-color-on-surface-variant); font: var(--ow-font-weight-medium) var(--ow-font-size-12)/var(--ow-font-line-16) var(--ow-font-family-body); }
-.cal-tasks .cal-list li { justify-content: space-between; width: 100%; max-width: 240px; padding-inline-end: 16px; }
+.cal-tasks .cal-list li { justify-content: space-between; width: calc(100% - 12px); max-width: 240px; padding-inline-end: 16px; }
 .cal-new-list { display: inline-flex; align-items: center; gap: 8px; margin-inline-start: 12px; }
 .cal-new-list-field { width: 216px; height: var(--ow-control-height-32); margin-inline-start: 24px; padding: 0 8px; border: 0; border-bottom: 2px solid var(--ow-color-primary); border-radius: 0; outline: 0; box-shadow: none; background: transparent; color: var(--ow-color-on-surface); font: var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-body); }
 .cal-new-list-field:focus { border: 0; border-bottom: 2px solid var(--ow-color-primary); box-shadow: none; }
@@ -566,7 +566,10 @@ a.cal-source:focus-visible { outline: 2px solid var(--ow-color-primary); outline
   .cal-schedule-time { flex-basis: 112px; }
   .cal-switch { margin-inline-start: 4px; }
   .cal-switch a, .cal-switch-off, .cal-switch a + a, .cal-switch a + .cal-switch-off { width: 36px; }
-  .cal-tasks-side { position: static; flex-basis: auto; width: 100%; box-shadow: none; }
+  /* The filters and the board share one vertical scroller on a phone. */
+  .cal-tasks > .cal-tasks-side { display: contents; }
+  .cal-tasks-action { position: sticky; top: 0; z-index: 2; padding: 12px 8px 0; background: var(--ow-color-page); }
+  .cal-tasks > .cal-tasks-side > .ow-sidebar-list { flex: none; overflow: visible; padding: 0 8px 16px; }
   .cal-tasks { flex-direction: column; overflow: auto; }
   .cal-tasks-filters { display: flex; overflow-x: auto; }
   .cal-tasks-filters button { width: auto; white-space: nowrap; }

@@ -117,6 +117,7 @@ const imageEditor: EditorModule<ImageSession> = {
     const parts = keepsParts(file, options);
     const host = document.createElement("div");
     host.className = "mi-host";
+    host.dataset.owDomEditor = "";
     container.append(host);
     const root = createRoot(host);
     // Mounted without content, the editor only converts an upload for the shell and shows nothing.

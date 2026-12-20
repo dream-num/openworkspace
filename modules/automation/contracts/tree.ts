@@ -47,6 +47,8 @@ export type FlowNode =
 export interface FlowPath {
   /** The path's task name, which its case of the switch names too. */
   name: string;
+  /** A run records the case key, which can differ from the task it jumps to. */
+  caseName: string;
   /** What a person reads on the path: "Yes", "Over 1,000". */
   label: string;
   /** The condition, absent for the path taken otherwise. */
@@ -81,13 +83,18 @@ function pathsOf(sequence: FlowTasks, pointer: string): Omit<FlowPath, "steps">[
   const paths: Omit<FlowPath, "steps">[] = [];
   for (const [index, entry] of sequence.slice(1).entries()) {
     const [name, task] = entryOf(entry);
-    const [, rule] = caseOf(cases[index] as Record<string, Case>);
+    const [caseName, rule] = caseOf(cases[index] as Record<string, Case>);
     const last = index === sequence.length - 2;
     if (kindOf(task) !== "do" || rule?.then !== name || (last ? task.then !== undefined : task.then !== "exit")) return undefined;
-    if (last !== (rule.when === undefined)) return undefined;
+    if (last && rule.when !== undefined) return undefined;
     const metadata = (task as { metadata?: { label?: unknown } }).metadata;
     const sequencePointer = `${pointer}/do/${index + 1}/${escapePointer(name)}/do`;
-    paths.push({ name, label: typeof metadata?.label === "string" ? metadata.label : name, ...(rule.when !== undefined ? { when: rule.when } : {}), pointer: taskPointer(`${pointer}/do`, index + 1, name), sequence: sequencePointer });
+    // A draft from a program may have omitted a comparison. Let the author repair it in place.
+    paths.push({
+      name, caseName, label: typeof metadata?.label === "string" ? metadata.label : name,
+      ...(!last ? { when: rule.when ?? unfinishedCondition } : {}),
+      pointer: taskPointer(`${pointer}/do`, index + 1, name), sequence: sequencePointer,
+    });
   }
   return paths;
 }
@@ -279,8 +286,11 @@ export function replaceTask(document: FlowDocument, pointer: string, task: FlowT
 /** What a call task exports, so that the steps after it read its output as `$context.<name>`. */
 export const exportAs = (name: string) => ({ as: `\${ $context + { ${name}: . } }` });
 
+/** An empty operand keeps an unfinished draft editable but fails expression validation. Explicit true remains valid. */
+export const unfinishedCondition = "${ () }";
+
 /** A Check if block with two paths: one taken when `when` holds, the other otherwise. */
-export function checkIfTask(document: FlowDocument, labels: { yes: string; no: string }, when = "${ true }"): { name: string; task: FlowTask } {
+export function checkIfTask(document: FlowDocument, labels: { yes: string; no: string }, when = unfinishedCondition): { name: string; task: FlowTask } {
   const taken = namesOf(document);
   const name = uniqueName(document, "checkIf", taken);
   taken.add(name);
@@ -302,7 +312,7 @@ export function checkIfTask(document: FlowDocument, labels: { yes: string; no: s
 }
 
 /** Adds a path to a Check if, before the one taken otherwise. */
-export function addPath(document: FlowDocument, blockPointer: string, label: string, when = "${ true }"): FlowDocument {
+export function addPath(document: FlowDocument, blockPointer: string, label: string, when = unfinishedCondition): FlowDocument {
   const block = taskAt(document, blockPointer);
   if (!block) return document;
   const name = uniqueName(document, `${block.name}Path`);
@@ -347,9 +357,10 @@ export function setPathCondition(document: FlowDocument, blockPointer: string, p
   const next = copy(document);
   const inner = sequenceAt(next, `${blockPointer}/do`);
   const [, switchTask] = entryOf(inner[0]);
-  for (const rule of (switchTask as { switch: Record<string, Case>[] }).switch) {
+  const cases = (switchTask as { switch: Record<string, Case>[] }).switch;
+  for (const rule of cases.slice(0, -1)) {
     const [, value] = caseOf(rule);
-    if (value.then === path && value.when !== undefined) value.when = when;
+    if (value.then === path) value.when = when;
   }
   return next;
 }
@@ -375,9 +386,9 @@ export function listFilterOf(task: FlowTask): ListFilter | undefined {
   return task.set.items === filterExpression({ list, when }) ? { list, when } : undefined;
 }
 
-export function listFilterTask(document: FlowDocument) {
+export function listFilterTask(document: FlowDocument, list = "${ [] }") {
   const name = uniqueName(document, "filter");
-  return { name, task: withListFilter({ set: {}, export: exportAs(name) }, { list: "${ [] }", when: "${ true }" }) };
+  return { name, task: withListFilter({ set: {}, export: exportAs(name) }, { list, when: "${ true }" }) };
 }
 
 /** A wait for a length of time, an hour unless said (F3). */

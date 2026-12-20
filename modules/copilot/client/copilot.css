@@ -491,7 +491,7 @@
 
 .cp-page { display: flex; flex-direction: column; height: var(--ow-frame-height, 100dvh); background: var(--ow-color-surface); }
 .cp-page-body { display: flex; flex: 1; min-height: 0; gap: 12px; padding: 14px 16px 16px 12px; background: var(--ow-color-page); }
-.cp-sources { display: flex; flex-direction: column; flex: 0 0 clamp(240px, 20vw, 296px); gap: 8px; min-width: 0; box-sizing: border-box; padding: 4px; overflow: auto; }
+.cp-sources { display: flex; flex-direction: column; flex: 0 0 clamp(240px, 20vw, 296px); gap: 8px; min-width: 0; height: 100%; box-sizing: border-box; padding: 4px; }
 .cp-new, .cp-tabs button, .cp-preferences, .cp-back-chat, .cp-dock-button {
   display: flex; align-items: center; flex: none; gap: 12px; min-height: 40px; padding: 8px 14px; border: 0; border-radius: var(--ow-radius-12);
   cursor: pointer; background: transparent; color: var(--ow-color-on-surface-variant); text-align: start;
@@ -506,7 +506,8 @@
 .cp-tabs .ag-count, .cp-preferences svg:last-child { margin-inline-start: auto; }
 .cp-tabs .ag-count { flex: none; white-space: nowrap; }
 .cp-recent { margin: 6px 14px 0; color: var(--ow-color-on-surface-variant); font: var(--ow-font-weight-medium) var(--ow-font-size-13)/var(--ow-font-line-20) var(--ow-font-family-body); }
-.cp-sources-body { flex: 1; min-height: 90px; overflow: auto; }
+.cp-sources-body { flex: 1 0 auto; min-height: 90px; }
+.cp-sources .cp-history li { padding-inline-end: 12px; }
 .cp-sources .cp-history-empty { margin: 8px 14px; font-size: var(--ow-font-size-13); }
 .cp-sources .cp-history-open { padding: 9px 14px; text-align: start; gap: 3px; }
 .cp-sources .cp-history-title { max-width: 100%; }

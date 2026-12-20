@@ -3,7 +3,7 @@ import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { chatPlace, chatRoute, DEFAULT_QUICK_REACTIONS, normalizeQuickReactions, type ChatInvitationView, type ChatPerson, type ChatSectionView, type ConversationView, type EphemeralPolicy } from "@open-workspace/chat-contracts";
 import { snippet } from "@open-workspace/chat-contracts/text";
 import { CHAT_MESSAGE_PRESENTATION } from "@open-workspace/core/interface";
-import { PageSurface } from "@open-workspace/client-core/frames/PageSurface";
+import { PageSurface, SurfaceSidebar } from "@open-workspace/client-core/frames/PageSurface";
 import { useSidebarHeaderAction, registerPresentationOption, usePresentation } from "@open-workspace/client-core/interface";
 import { AgentAvatar } from "@open-workspace/client-core/AgentAvatar";
 import { appById, appName, turnedOff, type AppIdentity, type AppPageProps } from "@open-workspace/client-core/apps";
@@ -458,11 +458,11 @@ export default function Chat({ app, route, files }: AppPageProps) {
       {...surfaceBase}
       className={`ch ${drawer ? "drawer-open" : ""}`}
       chrome={chatChrome}
-      sidebar={<nav className="ch-drawer" aria-label={t("chat.navigation")}>
+      sidebar={<SurfaceSidebar className="ch-drawer" listClassName="ch-drawer-list" aria-label={t("chat.navigation")}>
         <a className="ch-shortcut" href="#/chat" aria-current={place.view !== "agent" && !activeFeed ? "page" : undefined}><House size={20} filled={place.view !== "agent"}/><span>{t("chat.home")}</span></a>
         {agentsNav}
         <InboxSection inbox={inbox} current={activeFeed?.id}/>
-      </nav>}
+      </SurfaceSidebar>}
       overlays={drawer && <div className="ch-scrim" onClick={() => setDrawer(false)}/>}
     >
       <div className={`ch-content ${place.view === "agent" && privateConversation ? "ch-agent-only" : ""}`}>
@@ -720,12 +720,12 @@ export default function Chat({ app, route, files }: AppPageProps) {
     }
   };
   const navigation = (
-      <nav className="ch-drawer" data-dragging={dragging} aria-label={t("chat.navigation")}>
-        {(!headerAction || floating) && (
+      <SurfaceSidebar className="ch-drawer" listClassName="ch-drawer-list" data-dragging={dragging} aria-label={t("chat.navigation")}
+        action={(!headerAction || floating) && (
           <Popover className="ch-new" label={t("chat.newChat")} align="start" icon={<><MessageSquarePlus size={20}/><span>{t("chat.newChat")}</span></>}>
             {newChatMenuItems}
           </Popover>
-        )}
+        )}>
         {navLink("#/chat", t("chat.home"), <House size={20} filled={showHome}/>, showHome)}
         {navLink("#/chat/mentions", t("chat.mentions"), <AtSign size={20}/>, place.view === "mentions", inbox.mentions + allConversations.reduce((sum, view) => sum + view.mentions, 0))}
         {navLink("#/chat/starred", t("chat.starred"), <Star size={20} filled={place.view === "starred"}/>, place.view === "starred")}
@@ -788,7 +788,7 @@ export default function Chat({ app, route, files }: AppPageProps) {
         <button type="button" className="ch-new-section" onClick={() => setSectionDialog({})}>
           <Plus size={16}/><span>{t("chat.sections.create")}</span>
         </button>
-      </nav>
+      </SurfaceSidebar>
   );
 
   return <PageSurface

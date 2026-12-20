@@ -1,3 +1,4 @@
+import { SurfaceSidebar } from "@open-workspace/client-core/frames/PageSurface";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
@@ -227,8 +228,10 @@ export function useTasksView({ active, me, zone, item, list, anchor, passage, on
   const multiColumn = view === "all" && shownLists.length > 1;
 
   const sidebar = (
-    <aside className="cal-side cal-tasks-side" aria-label={t("calendar.tasks.sidePanel")}>
-      {!headerAction && <button type="button" className="cal-create cal-tasks-create" onClick={() => setPanel({ draft: {} })}><Plus size={24}/>{t("calendar.create")}</button>}
+    <SurfaceSidebar as="aside" className="cal-side cal-tasks-side" aria-label={t("calendar.tasks.sidePanel")}
+      action={!headerAction && <div className="cal-tasks-action">
+        <button type="button" className="cal-create cal-tasks-create" onClick={() => setPanel({ draft: {} })}><Plus size={24}/>{t("calendar.create")}</button>
+      </div>}>
       <nav aria-label={t("calendar.tasks.filters")}>
         <ul className="cal-tasks-filters">
           {primaryFilters.map((filter) => <li key={filter}>
@@ -275,7 +278,7 @@ export function useTasksView({ active, me, zone, item, list, anchor, passage, on
         </>}
       </section>
       <PersonalTaskRules/>
-    </aside>
+    </SurfaceSidebar>
   );
 
   const sidebarAction = headerAction ? <IconButton icon={Plus} size="sm" label={t("calendar.create")} onClick={() => setPanel({ draft: {} })}/> : undefined;

@@ -346,12 +346,12 @@ export function startDrafts(options: DraftOptions) {
   /** What the caller may build a flow from now: the steps as flows are offered them, and the events that start one. */
   async function catalogFor(context: ExecutionContext) {
     const blocked = new Set(await options.blocked(context.workspace));
-    const entries = (await registry.catalog({ ...context, channel: "automation" }))
-      .filter((entry) => offeredFunction(entry, blocked) && entry.availability.state === "ready");
+    const available = await registry.catalog({ ...context, channel: "automation" });
+    const entries = available.filter((entry) => offeredFunction(entry, blocked) && entry.availability.state === "ready");
     const events = options.events().filter((event) => offeredStarter(event.type, blocked));
     const { steps } = await options.limits(context.workspace);
     const catalog = { functions: new Map(entries.map((entry) => [entry.id, entry])), events: new Map(events.map((event) => [event.type, event])), steps };
-    return { entries, events, catalog };
+    return { entries, events, catalog, available };
   }
 
   // Optional: keep drafting and discovery usable with no Knowledge, no agent or no grants.
@@ -650,9 +650,9 @@ export function startDrafts(options: DraftOptions) {
   }
 
   async function discover(context: ExecutionContext): Promise<FlowDiscover> {
-    const { catalog } = await catalogFor(context);
+    const { catalog, available } = await catalogFor(context);
     // A step that is listed and not ready is named with its reason, rather than as if it were not installed.
-    const all = new Map((await registry.catalog({ ...context, channel: "automation" })).map((entry) => [entry.id, entry]));
+    const all = new Map(available.map((entry) => [entry.id, entry]));
     const starters = context.localization?.uiLocale === "zh-CN" ? chineseFlowTemplates : flowTemplates;
     const templates = starters.map((template): FlowTemplate => {
       const { plan, ...shown } = template;

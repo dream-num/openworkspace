@@ -62,8 +62,11 @@
 
 /* Layout and drawer */
 .ch-layout { flex: 1; min-height: 0; display: flex; height: calc(var(--ow-frame-height, 100dvh) - var(--ow-control-height-64)); }
-.ch-drawer { flex: 0 0 256px; display: none; flex-direction: column; gap: 2px; padding: 4px 12px 16px 12px; overflow-y: auto; }
+/* Row actions take space from the conversation name without widening the drawer. */
+.ch-drawer { flex: 0 0 256px; min-width: 0; display: none; flex-direction: column; gap: 2px; padding: 4px 12px 16px; }
 .ch.drawer-open .ch-drawer { display: flex; }
+.ch-drawer > .ch-new { flex: none; }
+.ch-drawer-list { margin: 0 -12px -16px; padding: 0 12px 16px; }
 .ch-new .popover-trigger { display: inline-flex; align-items: center; gap: 12px; height: var(--ow-control-height-56); margin: 4px 0 12px; padding: 0 20px 0 16px; border: 1px solid color-mix(in srgb, var(--ow-color-outline-variant) 55%, transparent); border-radius: var(--ow-radius-16);
   background: var(--ow-color-surface); color: var(--ow-color-on-surface); font-weight: var(--ow-font-weight-medium); box-shadow: var(--ow-elevation-control); transition: background-color var(--ow-motion-duration-short) var(--ow-motion-easing), box-shadow var(--ow-motion-duration-short) var(--ow-motion-easing); }
 .ch-new .popover-trigger:hover { background: var(--ow-color-surface-tonal); box-shadow: var(--ow-elevation-menu); }
@@ -379,7 +382,19 @@ a.ch-row:not([aria-current]):hover, .ch-found:hover { background: var(--ow-color
 .ch-message.compact { padding-top: 0; }
 [data-message-content]:not(.ch-cards) { width: fit-content; max-width: 100%; }
 .ch-cards[data-message-content] { width: min(440px, 100%); }
-.ch-message.highlighted { background: var(--ow-color-primary-container); }
+/* Paint behind the message without changing its size or joining the next bubble. */
+.ch-message.highlighted { isolation: isolate; }
+.ch-message.highlighted::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 8px 3px;
+  border-radius: var(--ow-radius-12);
+  background: color-mix(in srgb, var(--ow-color-tertiary) 6%, var(--ow-color-surface));
+  border-inline-start: 2px solid color-mix(in srgb, var(--ow-color-tertiary) 36%, transparent);
+}
+/* Compact messages share the preceding message's 6px gap. */
+.ch-message.compact.highlighted::before { inset-block-start: -3px; }
 .ch-gutter { display: flex; justify-content: center; padding-top: 2px; }
 .ch-hover-time { visibility: hidden; font-size: var(--ow-font-size-11); color: var(--ow-color-on-surface-variant); }
 .ch-message:has([data-message-content]:hover) .ch-hover-time { visibility: visible; }
@@ -2474,5 +2489,5 @@ h2.ch-section-title { margin: 8px 0 0; font-size: var(--ow-font-size-13); font-w
 .ch-suggestion span { flex: 1; }
 .ch-resource { padding: 10px; margin-top: 8px; background: var(--ow-color-surface); border-radius: var(--ow-radius-12); }
 /* Reserve the same space as the last two shortcuts throughout a drag so drop targets never jump. */
-.ch-drawer[data-dragging="true"] > .ch-shortcut:not([href="#/chat"]) { display: none; }
+.ch-drawer[data-dragging="true"] .ch-drawer-list > .ch-shortcut:not([href="#/chat"]) { display: none; }
 .ch-create-drop { box-sizing: border-box; flex: none; height: calc(2 * var(--ow-control-height-40) + 2px); }

@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useSession } from "@open-workspace/client-core/account";
 import type { AppPageProps } from "@open-workspace/client-core/apps";
-import { PageSurface } from "@open-workspace/client-core/frames/PageSurface";
+import { PageSurface, SurfaceSidebar } from "@open-workspace/client-core/frames/PageSurface";
 import { useT } from "@open-workspace/client-core/i18n";
 import { UnifiedSearch } from "@open-workspace/client-core/knowledge";
 import { Modal } from "@open-workspace/client-core/shell";
@@ -63,8 +63,8 @@ export default function Page({ app, route, files }: AppPageProps) {
 
   const taskTabs = [{ value: "tasks", label: t("copilot.nav.overview") }, { value: "scheduled", label: t("copilot.scheduled.title") }];
 
-  const navigation = <>
-    <button type="button" className="cp-new" onClick={() => { navigate(); startOver(); }}><MessageSquarePlus size={20} aria-hidden/>{t("copilot.newConversation")}</button>
+  const navigation = <SurfaceSidebar as={menuOpen ? "div" : "aside"} className="cp-sources"
+    action={<button type="button" className="cp-new" onClick={() => { navigate(); startOver(); }}><MessageSquarePlus size={20} aria-hidden/>{t("copilot.newConversation")}</button>}>
     <nav className="cp-tabs" aria-label={t("copilot.nav.title")}>
       <button type="button" aria-current={section === "search" ? "page" : undefined} onClick={() => navigate("search")}>
         <Search size={18} aria-hidden/>{t("copilot.search.title")}
@@ -80,14 +80,14 @@ export default function Page({ app, route, files }: AppPageProps) {
     <button type="button" className="cp-preferences" aria-haspopup="dialog" onClick={() => { setMenuOpen(false); setSettingsOpen(true); }}>
       <Settings size={18} aria-hidden/>{t("copilot.settings.title")}<ChevronRight size={16} aria-hidden/>
     </button>
-  </>;
+  </SurfaceSidebar>;
 
   return <PageSurface
     mode="workspace"
     app={app}
     title={heading}
     className="cp-page"
-    sidebar={menuOpen ? undefined : <aside className="cp-sources">{navigation}</aside>}
+    sidebar={menuOpen ? undefined : navigation}
     chrome={{ bodyClassName: "cp-page-body" }}
     overlays={<>
       {menuOpen && <Modal className="cp-nav-dialog" labelledBy="cp-nav-title" onClose={() => setMenuOpen(false)}>
@@ -95,7 +95,7 @@ export default function Page({ app, route, files }: AppPageProps) {
           <h2 id="cp-nav-title">{t("copilot.nav.title")}</h2>
           <button type="button" className="cp-icon" aria-label={t("copilot.close")} onClick={() => setMenuOpen(false)}><X size={20}/></button>
         </header>
-        <div className="cp-sources">{navigation}</div>
+        {navigation}
       </Modal>}
       <PersonalSettingsModal open={settings ?? (settingsOpen ? "agent" : undefined)} createSkill={section === "skills" && sub === "new"}
         onClose={() => { setSettingsOpen(false); if (settings) navigate(); }}/>

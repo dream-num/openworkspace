@@ -39,10 +39,11 @@
 .dr-bar-end { display: flex; align-items: center; gap: 4px; margin-inline-start: auto; padding-inline-start: 12px; }
 
 /* Side column */
-.dr-side { display: flex; flex-direction: column; align-items: flex-start; min-height: 0; padding: 8px 16px 16px; overflow-y: auto; }
+.dr-side { display: flex; flex-direction: column; align-items: flex-start; min-height: 0; padding: 8px 16px 16px; }
+.dr-side-list { margin: 16px -16px -16px; padding: 0 16px 16px; }
 .dr-new { display: inline-flex; align-items: center; flex: 0 0 auto; gap: 12px; height: var(--ow-control-height-56); padding-block: 0; padding-inline: 16px 20px; border: 0; border-radius: var(--ow-radius-16); background: var(--ow-color-surface); box-shadow: var(--ow-elevation-control); font-weight: var(--ow-font-weight-medium); }
 .dr-new:hover { background: var(--ow-color-raised-surface-hover); box-shadow: var(--ow-elevation-popup); }
-.dr-side nav { display: grid; gap: 16px; width: 224px; margin-top: 16px; }
+.dr-side nav { display: grid; gap: 16px; width: 224px; }
 .dr-nav-group { display: grid; }
 .dr-side nav a { display: flex; align-items: center; height: var(--ow-control-height-32); padding-block: 0; padding-inline: 3px 12px; border-radius: var(--ow-radius-16); }
 .dr-side nav a:hover { background: var(--ow-color-state-hover); }
@@ -284,6 +285,7 @@ section:first-child > .dr-group { margin-top: 8px; }
 :root[data-form-factor="mobile"] .dr-panel { grid-column: 1; margin: 0; }
 :root[data-form-factor="mobile"] .dr-content { padding: 0 12px calc(88px + env(safe-area-inset-bottom)); }
 :root[data-form-factor="mobile"] .dr-side { position: static; width: 100%; padding: 0 12px 16px; translate: none; box-shadow: none; background: inherit; }
+:root[data-form-factor="mobile"] .dr-side-list { margin: 0; padding: 0; }
 :root[data-form-factor="mobile"] .dr-side nav { width: 100%; margin: 0; }
 :root[data-form-factor="mobile"] .dr-side nav a { min-height: var(--ow-control-height-44); }
 /* Header popovers must cover the floating action, including its hit area. */

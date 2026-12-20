@@ -8,7 +8,7 @@ import type { ManagedBooking } from "@open-workspace/calendar-contracts/booking"
 import { BookingManagement } from "./BookingManagement";
 import { useSession } from "@open-workspace/client-core/account";
 import { Popover } from "@open-workspace/client-core/shell";
-import { PageSurface } from "@open-workspace/client-core/frames/PageSurface";
+import { PageSurface, SurfaceSidebar } from "@open-workspace/client-core/frames/PageSurface";
 import { useSidebarHeaderAction } from "@open-workspace/client-core/interface";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { composing } from "@open-workspace/client-core/text";
@@ -866,15 +866,15 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
           {createMenuItems}
         </Popover>
       ) : undefined}
-      sidebar={taskView ? tasksDrawer && taskView.sidebar : drawer ? <aside key="calendar" className="cal-side" aria-label={t("calendar.sidePanel")}>
-        {!headerAction && <div className="cal-create-place" ref={createMenuRef}>
+      sidebar={taskView ? tasksDrawer && taskView.sidebar : drawer ? <SurfaceSidebar as="aside" key="calendar" className="cal-side" aria-label={t("calendar.sidePanel")}
+        action={!headerAction && <div className="cal-create-place" ref={createMenuRef}>
           <button type="button" className="cal-create" aria-haspopup="menu" aria-expanded={creating} onClick={() => setCreating(!creating)}>
             <Plus size={24}/>
             <span>{t("calendar.create")}</span>
             <ChevronDown size={16} className="cal-create-caret" aria-hidden/>
           </button>
           {createMenu}
-        </div>}
+        </div>}>
         <section className="cal-mini" aria-label={t("calendar.smallMonth")}>
           <div className="cal-mini-head">
             <span>{dateText(mini, locale, { month: "long", year: "numeric" })}</span>
@@ -938,7 +938,7 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
             <button type="button" className="cal-round tiny" aria-label={t("calendar.team.browseTitle")} title={t("calendar.team.browseTitle")} onClick={() => setDialog({ kind: "discover" })}><Compass size={16}/></button>
             <button type="button" className="cal-round tiny" aria-label={t("calendar.createCalendar")} title={t("calendar.createCalendar")} onClick={() => setDialog({ kind: "newCalendar" })}><Plus size={16}/></button>
           </span>}/>
-      </aside> : undefined}
+      </SurfaceSidebar> : undefined}
       overlays={dialogs}
     >
       {panel}

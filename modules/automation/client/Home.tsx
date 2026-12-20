@@ -6,7 +6,7 @@ import { starterSummary } from "@open-workspace/core/approval-starters";
 import { approvalStarterTemplates } from "@open-workspace/core/approvals";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { type FlowDocument, type FlowRunSummary, type FlowView } from "@open-workspace/automation-contracts";
-import type { FlowTemplate } from "@open-workspace/automation-contracts/ai";
+import type { FlowDiscover, FlowTemplate } from "@open-workspace/automation-contracts/ai";
 import { startsOnIncomingWebhook } from "@open-workspace/automation-contracts/incoming-webhooks";
 import { requiresOrganizationReview } from "@open-workspace/automation-contracts/tree";
 import { flowDslVersion } from "@open-workspace/automation-contracts";
@@ -88,36 +88,36 @@ const topics: Record<string, string[]> = {
 };
 const topicsOf = (template: FlowTemplate) => topics[template.id] ?? [template.category === "ai" || template.category === "files" ? template.category : "other"];
 
-/**
- * Discover (FLW-010), after Workspace Studio's: a box to describe a flow in words, the way to start from scratch, and
- * the templates by what they are for. A described flow is drafted by a model as a proposal, saved here as a flow that
- * is off and opened as its flowchart: nothing runs until its person has read it and turned it on. Where no model
- * serves drafting, the box is shown disabled with the reason.
- */
-export function Discover({ compact, approvals }: { compact?: boolean; approvals?: boolean }) {
+/** Keep typing local to the form. A draft is only saved on explicit submission and starts off. */
+function DescribeFlow({ compact, draftingState, loadFailed }: { compact?: boolean; draftingState?: FlowDiscover["drafting"]; loadFailed: boolean }) {
   const t = useT();
   const id = useId();
   const [problem, setProblem] = useState("");
-  const [importing, setImporting] = useState(false);
-  const { creating, create } = useCreateFlow(setProblem);
-  const locale = useLocale();
-  const offered = useLoaded(() => api.discover(), [locale]);
   const [words, setWords] = useState("");
   const [help, setHelp] = useState<ReturnType<typeof clarification>>();
   const [drafting, setDrafting] = useState(false);
-  const [starting, setStarting] = useState("");
-  const [search, setSearch] = useState("");
-  const [category, setCategory] = useState<string>();
-  const [featuredIndex, setFeaturedIndex] = useState(0);
   const prompt = useRef<HTMLTextAreaElement>(null);
-  const drafts = offered.value?.drafting;
+  // The template catalog also checks drafting. Its slower, personalized work need not delay Create.
+  const availability = useLoaded(api.draftAvailability, []);
+  const drafts = draftingState ?? availability.value;
   const ready = drafts?.state === "ready";
+  const unavailable = Boolean(drafts) && !ready;
+  let note = "flows.describe.note";
+  if (drafts && !ready) note = drafts.state === "not_enabled" ? "flows.describe.disabled" : "flows.describe.unavailable";
+  else if (!drafts && loadFailed) note = "flows.describe.unavailable";
+  else if (!drafts && words) note = "flows.describe.checking";
+  // Do not bring up the touch keyboard or move focus away from a dialog or the Chat composer.
+  useEffect(() => {
+    if (!compact && document.activeElement === document.body && window.matchMedia("(pointer: fine)").matches) {
+      prompt.current?.focus({ preventScroll: true });
+    }
+  }, [compact]);
   // Wait for React to re-enable the field before returning focus to a rejected description.
   useEffect(() => {
     if (help && ready && !drafting) prompt.current?.focus();
   }, [help, ready, drafting]);
   const describe = async () => {
-    if (!words.trim() || drafting) return;
+    if (!ready || !words.trim() || drafting) return;
     setDrafting(true);
     setHelp(undefined);
     setProblem("");
@@ -139,6 +139,53 @@ export function Discover({ compact, approvals }: { compact?: boolean; approvals?
       setDrafting(false);
     }
   };
+  // A late availability response must never discard a description that someone has started.
+  if (unavailable && !words) return <p className="fl-field-hint" role="status">{t(note)}</p>;
+  return <form className="fl-describe" aria-busy={drafting} aria-label={t("flows.describe.title")} onSubmit={(event) => { event.preventDefault(); void describe(); }}>
+    <label htmlFor={id}>{t("flows.describe.title")}</label>
+    <textarea ref={prompt} id={id} rows={2} maxLength={4000} value={words} placeholder={t("flows.describe.placeholder")}
+      disabled={drafting} readOnly={unavailable} aria-keyshortcuts="Control+Enter Meta+Enter"
+      aria-invalid={help ? true : undefined} aria-describedby={help ? `${id}-help` : `${id}-note`} onKeyDown={(event) => {
+        if (event.key === "Enter" && (event.metaKey || event.ctrlKey) && !event.nativeEvent.isComposing) { event.preventDefault(); void describe(); }
+      }} onChange={(event) => { setProblem(""); setHelp(undefined); setWords(event.target.value); }}/>
+    {problem && <p className="fl-error" role="alert">{problem}</p>}
+    {help && <div id={`${id}-help`} role="alert" className="fl-draft-help"><CircleAlert size={18}/><span>{t(help)}</span></div>}
+    <div className="fl-describe-actions">
+      <p id={`${id}-note`} className="fl-field-hint" aria-live="polite">{t(note)}</p>
+      <button type="submit" className="fl-button primary fl-describe-create" {...pendingButton(drafting, !ready || !words.trim(), t("flows.describe.creating"))}>
+        <AgentEntryMark size={18}/>{t("flows.describe.create")}</button>
+    </div>
+    {!compact && !words && ready && !drafting && <div className="fl-prompt-examples">
+      {["summary", "meeting", "schedule"].map((example) => <button type="button" className="fl-example" key={example}
+        onClick={() => { setWords(t(`flows.example.${example}`)); prompt.current?.focus(); }}>{t(`flows.example.${example}Label`)}</button>)}
+    </div>}
+    {drafting && <LoadingBar label={t("flows.describe.creating")}/>}
+  </form>;
+}
+
+/**
+ * Discover (FLW-010), after Workspace Studio's: a box to describe a flow in words, the way to start from scratch, and
+ * the templates by what they are for. A described flow is drafted by a model as a proposal, saved here as a flow that
+ * is off and opened as its flowchart: nothing runs until its person has read it and turned it on. Where no model
+ * serves drafting, the reason replaces the empty box.
+ */
+export function Discover({ compact, approvals }: { compact?: boolean; approvals?: boolean }) {
+  const t = useT();
+  const [problem, setProblem] = useState("");
+  const [importing, setImporting] = useState(false);
+  const { creating, create } = useCreateFlow(setProblem);
+  const locale = useLocale();
+  const offered = useLoaded(api.discover, [locale]);
+  const [retrying, setRetrying] = useState(false);
+  const retry = async () => {
+    setRetrying(true);
+    await offered.reload();
+    setRetrying(false);
+  };
+  const [starting, setStarting] = useState("");
+  const [search, setSearch] = useState("");
+  const [category, setCategory] = useState<string>();
+  const [featuredIndex, setFeaturedIndex] = useState(0);
   const start = async (template: FlowTemplate) => {
     if (!template.definition) return;
     setStarting(template.id);
@@ -180,27 +227,18 @@ export function Discover({ compact, approvals }: { compact?: boolean; approvals?
   const nameOf = (template: FlowTemplate) => templateText(template, "name", template.name);
   return <section className={`fl-discover ${compact ? "compact" : "fl-studio-discover"}`} aria-label={t("flows.nav.discover")}>
     {problem && <p className="fl-error" role="alert">{problem}</p>}
-    {Boolean(offered.error) && <p className="fl-error" role="alert">{errorText(offered.error)}</p>}
     <div className="fl-discover-hero">
       {!compact && <h1>{t("flows.studio.hero")}</h1>}
-      <form className="fl-describe" aria-busy={drafting} aria-label={t("flows.describe.title")} onSubmit={(event) => { event.preventDefault(); void describe(); }}>
-        <label htmlFor={id}>{t("flows.describe.title")}</label>
-        <textarea ref={prompt} id={id} rows={compact ? 2 : 1} maxLength={4000} value={words} placeholder={t("flows.describe.placeholder")} disabled={!ready || drafting}
-          aria-invalid={help ? true : undefined} aria-describedby={help ? `${id}-help` : `${id}-note`} onKeyDown={(event) => {
-            if (event.key === "Enter" && (event.metaKey || event.ctrlKey) && !event.nativeEvent.isComposing) { event.preventDefault(); void describe(); }
-          }} onChange={(event) => { setHelp(undefined); setWords(event.target.value); }}/>
-        {help && <div id={`${id}-help`} role="alert" className="fl-draft-help"><CircleAlert size={18}/><span>{t(help)}</span></div>}
-        <div className="fl-describe-actions">
-          <p id={`${id}-note`} className="fl-field-hint">{drafts && !ready ? t(drafts.state === "not_enabled" ? "flows.describe.disabled" : "flows.describe.unavailable") : t("flows.describe.note")}</p>
-          <button type="submit" className="fl-button primary fl-describe-create" {...pendingButton(drafting, !ready || !words.trim(), t("flows.describe.creating"))}>
-            <AgentEntryMark size={18}/>{t("flows.describe.create")}</button>
-        </div>
-        {!compact && !help && ready && !drafting && <div className="fl-prompt-examples">
-          {["summary", "meeting", "schedule"].map((example) => <button type="button" className="fl-example" key={example}
-            onClick={() => { setWords(t(`flows.example.${example}`)); prompt.current?.focus(); }}>{t(`flows.example.${example}Label`)}</button>)}
-        </div>}
-        {drafting && <p className="fl-loading" role="status">{t("flows.describe.creating")}</p>}
-      </form>
+      <DescribeFlow compact={compact} draftingState={offered.value?.drafting} loadFailed={Boolean(offered.error) && !retrying}/>
+      <div className="fl-discover-actions">
+        <button type="button" className="fl-button" disabled={creating} onClick={create}>{t("flows.discover.scratch")}</button>
+        {!compact && <button type="button" className="fl-button" onClick={() => setImporting(true)}><Upload size={16}/>{t("flows.import.button")}</button>}
+      </div>
+      {((!offered.value && !offered.error) || retrying) && <LoadingBar label={t("flows.templates.loading")}/>}
+      {Boolean(offered.error) && !retrying && <div className="fl-error" role="alert">
+        {t("flows.templates.failed")}
+        <button type="button" className="fl-button" onClick={retry}>{t("flows.templates.retry")}</button>
+      </div>}
       {!compact && current && <section className="fl-featured" aria-label={t("flows.studio.featured")}>
         <div className={`fl-featured-content${businessReview ? " fl-business-review" : ""}`}>
           <span className="fl-featured-label"><FeaturedIcon size={18}/>{businessReview ? t("flows.studio.personalReview") : categoryName(topicsOf(current)[0])}</span>
@@ -229,15 +267,12 @@ export function Discover({ compact, approvals }: { compact?: boolean; approvals?
         </div>}
       </section>}
     </div>
-    <div className="fl-discover-actions">
-      <button type="button" className="fl-button" disabled={creating} onClick={create}>{t("flows.discover.scratch")}</button>
-      {!compact && <button type="button" className="fl-button" onClick={() => setImporting(true)}><Upload size={16}/>{t("flows.import.button")}</button>}
-    </div>
     {importing && <ImportModal onClose={() => setImporting(false)}/>}
     {!compact && <SearchField label={t("flows.templates.search")} value={search} onChange={setSearch}/>}
     {!compact && <div className="fl-category-filter" role="group" aria-label={t("flows.studio.categories")}>
       {[undefined, ...new Set(approvals ? [...categories, "approvals"] : categories)].map((key) => <button type="button" key={key ?? "all"} aria-pressed={category === key}
         onClick={() => setCategory(key)}>{key ? categoryName(key) : t("flows.studio.all")}</button>)}
+      {(category || search) && <button type="button" className="fl-text-button" onClick={() => { setCategory(undefined); setSearch(""); }}>{t("flows.activity.clearFilters")}</button>}
     </div>}
     {!compact && offered.value && !displayed.length && !approvalCards.length && <p className="fl-empty" role="status">{t("flows.catalog.empty")}</p>}
     {!compact && [...groups].map(([key, cards]) => <section key={key} className="fl-templates" aria-label={categoryName(key)}>
@@ -308,11 +343,11 @@ export function MyFlows({ compact, me, onRan }: { compact?: boolean; me?: string
   const effects = useLoaded(async () => needEffects ? new Map((await api.functions()).map(fn => [fn.id, fn.effect])) : undefined, [needEffects]);
   const index = useMemo(() => {
     const entries = new Map<string, ReturnType<typeof describeFlow>>();
-    const apps = new Set<string>();
+    const apps = new Map<string, string>();
     if (!compact) for (const flow of flows.value ?? []) {
       const entry = describeFlow(flow.definition, t, effects.value);
       entries.set(flow.id, entry);
-      for (const name of entry.apps) apps.add(name);
+      for (const [name, group] of entry.apps) apps.set(name, group);
     }
     return { entries, apps: [...apps] };
   }, [flows.value, t, effects.value, compact]);
@@ -362,7 +397,7 @@ export function MyFlows({ compact, me, onRan }: { compact?: boolean; me?: string
       <SearchField label={t("flows.mine.search")} value={query} onChange={setQuery}/>
       <div className="fl-filters fl-catalog-filters">
         <Filter label={t("flows.mine.starters")} value={starter} options={Object.entries(starterKinds).map(([id, label]) => [id, t(label)])} onChange={setStarter}/>
-        <Filter label={t("flows.catalog.apps")} value={app} options={index.apps.map(name => [name, name])} onChange={setApp}/>
+        <Filter label={t("flows.catalog.apps")} value={app} options={index.apps.map(([name, group]) => [name, name, t(group)])} onChange={setApp}/>
         <Filter label={t("flows.mine.steps")} value={step} options={Object.entries({ ...types, external: "flows.mine.external" })
           .filter(([id]) => id !== "event").map(([id, label]) => [id, t(label)])} onChange={setStep}/>
         <Filter label={t("flows.mine.views")} value={view} options={[["owned", t("flows.mine.owned")], ["shared", t("flows.mine.shared")],
@@ -560,10 +595,8 @@ export function Activity({ compact, onlyFlow }: { compact?: boolean; onlyFlow?: 
   return <section className={`fl-activity ${compact ? "compact" : ""}`} aria-label={t("flows.nav.activity")}>
     {!onlyFlow && <Decisions compact={compact} onAnswered={() => void runs.reload()}/>}
     <div className="fl-filters">
-      {!onlyFlow && <SelectControl aria-label={t("flows.activity.flow")} value={flow} onChange={(event) => setFlow(event.target.value)}>
-        <option value="">{t("flows.activity.allFlows")}</option>
-        {(flows.value ?? []).map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
-      </SelectControl>}
+      {!onlyFlow && <Filter label={t("flows.activity.flow")} placeholder={t("flows.activity.allFlows")} value={flow}
+        options={(flows.value ?? []).map(entry => [entry.id, entry.name])} onChange={setFlow}/>}
       <SelectControl aria-label={t("flows.activity.state")} value={state} onChange={(event) => setState(event.target.value)}>
         <option value="">{t("flows.activity.allStates")}</option>
         {STATES.map((each) => <option key={each} value={each}>{t(`flows.state.${each}`)}</option>)}
