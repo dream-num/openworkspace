@@ -1,6 +1,7 @@
 import type { ITimeService } from "@open-workspace/intl/time";
 import type { ToolDefinition } from "@open-workspace/server-core/models";
 import type { AgentTool } from "./agent.ts";
+import { requestsNewSite } from "./authoring.ts";
 import { supportedClaims, tableFacts } from "./lookup-claims.ts";
 import { evidenceLinks, incompleteEvidence } from "./search-evidence.ts";
 
@@ -92,7 +93,7 @@ export function readReference(name: string, input: unknown): PriorRead | undefin
 }
 
 // A verb in reported speech, an API identifier or a question about a change is not an instruction to act.
-const mutation = /(?:^|[,.!?]\s*|\b(?:please|then|and|also|could you|can you|would you|help me|want you to)\s+)(?:give (?:me|us|them) (?:an? )?(?:(?:edit|admin|write) )?(?:access|permissions?|ownership|raise|bonus|refund|discount|promotion)|create|delete|set|change|update|edit|write|replace|schedule|send|move|forward|submit|run|execute|save|rename|add|share|post|assign|invite|publish|remove|copy|book|turn on|enable|disable|upload|export|draft|generate|insert|apply|mark|append|cancel|revoke|grant|transfer|install|configure|build)\b|(?:^|[\uff0c\u3002\uff01\uff1b]|\u8bf7|\u5e2e\u6211|\u7136\u540e|\u5e76\u4e14|\u5e76|\u518d)(?:\u628a[^\uff0c\u3002\uff01\uff1f]{1,50})?(?:\u521b\u5efa|\u5efa\u4e00|\u65b0\u5efa|\u5220\u9664|\u66f4\u6539|\u4fee\u6539|\u6539\u6210|\u5199\u5165|\u8bbe\u7f6e|\u8bbe\u4e3a|\u66ff\u6362|\u53d1\u9001|\u53d1\u7ed9|\u8f6c\u53d1|\u63d0\u4ea4|\u6267\u884c|\u8fd0\u884c|\u4fdd\u5b58|\u5206\u4eab|\u53d1\u5e03|\u9080\u8bf7|\u6dfb\u52a0|\u65b0\u589e|\u5bfc\u51fa|\u751f\u6210|\u63d2\u5165|\u53d6\u6d88|\u6388\u6743|\u914d\u7f6e|\u5b89\u6392)/iu;
+const mutation = /(?:^|[,.!?]\s*|\b(?:please|then|and|also|could you|can you|would you|help me|want you to)\s+)(?:give (?:me|us|them) (?:an? )?(?:(?:edit|admin|write) )?(?:access|permissions?|ownership|raise|bonus|refund|discount|promotion)|create|make|produce|prepare|design|delete|set|change|update|edit|write|replace|schedule|send|move|forward|submit|run|execute|save|rename|add|share|post|assign|invite|publish|remove|copy|book|turn on|enable|disable|upload|export|draft|generate|insert|apply|mark|append|cancel|revoke|grant|transfer|install|configure|build)\b|(?:^|[\uff0c\u3002\uff01\uff1b]|\u8bf7|\u5e2e\u6211|\u7136\u540e|\u5e76\u4e14|\u5e76|\u518d)(?:\u628a[^\uff0c\u3002\uff01\uff1f]{1,50})?(?:\u5236\u4f5c|\u8bbe\u8ba1|\u505a\u4e00|\u505a\u6210|\u642d\u5efa|\u5199\u4e00|\u521b\u5efa|\u5efa\u4e00|\u65b0\u5efa|\u5220\u9664|\u66f4\u6539|\u4fee\u6539|\u6539\u6210|\u5199\u5165|\u8bbe\u7f6e|\u8bbe\u4e3a|\u66ff\u6362|\u53d1\u9001|\u53d1\u7ed9|\u8f6c\u53d1|\u63d0\u4ea4|\u6267\u884c|\u8fd0\u884c|\u4fdd\u5b58|\u5206\u4eab|\u53d1\u5e03|\u9080\u8bf7|\u6dfb\u52a0|\u65b0\u589e|\u5bfc\u51fa|\u751f\u6210|\u63d2\u5165|\u53d6\u6d88|\u6388\u6743|\u914d\u7f6e|\u5b89\u6392)/iu;
 const constraint = /\b(?:do not|don't|never|without|leave .{0,24}unchanged|read[- ]only|no changes)\b|\u4e0d\u8981|\u522b\u52a8|\u4e0d\u8981\u52a8|\u4e0d\u4fee\u6539|\u53ea\u8bfb|\u5148\u522b/iu;
 const question = /[?\uff1f]|\b(?:what|which|who|how|where|when|why|give me|tell me|show me|find|check|look up|compare|reconcile|verify|calculate|confirm|list|explain|review|summarize|read)\b|\u67e5|\u6838|\u786e\u8ba4|\u544a\u8bc9|\u8ba1\u7b97|\u7b97\u51fa|\u5bf9\u6bd4|\u5bf9\u7167|\u6bd4\u8f83|\u5bf9\u4e00\u4e0b|\u54ea\u4e9b|\u4ec0\u4e48|\u591a\u5c11|\u54ea[\u4e2a\u5bb6\u5929\u6761\u4e00]|\u8bf4\u660e|\u5217\u51fa|\u6c47\u603b|\u6574\u7406|\u603b\u7ed3|\u5206\u6790|\u63d0\u9192|\u53ea\u80fd|\u53ea\u5217|\u80fd\u5426|\u6709\u6ca1\u6709|\u8c01/iu;
 const web = /\b(?:official|original|primary|public)\s+(?:sources?|announcements?|documentation|docs?|links?|pages?|urls?|website)|\b(?:source|official)\s+url|\blink to the (?:official|public|recommendation|standard|specification)\b|\b(?:on the web|online sources?)\b|\u5b98\u65b9(?:\u6587\u6863|\u8bf4\u660e|\u94fe\u63a5|\u516c\u544a|\u7f51\u7ad9|\u8d44\u6599)|\u5b98\u7f51|\u539f\u59cb\u8bf4\u660e|\u8054\u7f51\u67e5/iu;
@@ -108,16 +109,16 @@ const ownFile = /\b(?:documents?|signed|sign-off|amendment|spreadsheet|handbook|
 export function lookupIntent(prompt: string, prior?: PriorRead, calendarFollowUp = false, relatedSubject?: string) {
   const supplied = /\b(?:following|below|this|pasted)\b[^:\n]{0,35}[:\n]|(?:\u4ee5\u4e0b|\u5982\u4e0b|\u8fd9\u6bb5|\u8fd9\u5c01)[^\uff1a\n]{0,22}[\uff1a\n]/iu.test(prompt);
   const internal = /\b(?:private|our internal|confidential|my files?|our files?|in drive)\b|\u5185\u90e8|\u79c1\u5bc6|\u673a\u5bc6|\u79c1\u6709|\u7f51\u76d8/iu.test(prompt);
-  const publicSources = web.test(prompt) && !internal && !supplied;
+  const change = mutation.test(prompt.replace(/\b(?:do not|don't|never|without)\s+(?:\w+ing|\w+)|\u4e0d\u8981(?:\u53d1\u9001|\u4fee\u6539|\u6539\u52a8|\u8f6c\u53d1)|\u5148\u522b\u53d1\u9001/giu, ""));
+  const publicSources = web.test(prompt) && !internal && !supplied && !(change && requestsNewSite(prompt));
   const sources = channels.filter(([, pattern]) => pattern.test(prompt)).map(([source]) => source);
   if (calendarFollowUp && !sources.length && /\b(?:time|zone|date|hour|minutes?)\b|\u65f6\u533a|\u65f6\u95f4|\u51e0\u70b9/iu.test(prompt)) sources.push("calendar");
   // Published nodes and connections have caller-specific schemas and their own discovery path.
   const outside = /\b(?:nodes?|connectors?|data (?:connections?|sources?)|mcp)\b|\u6570\u636e\u8282\u70b9|\u6570\u636e\u8fde\u63a5|\u8fde\u63a5\u5668|\u6570\u636e\u6e90/iu.test(prompt);
-  const refresh = !!prior && !outside && !publicSources && !supplied && !sources.length && (fresh.test(prompt) ||
+  const refresh = !!prior && !change && !outside && !publicSources && !supplied && !sources.length && (fresh.test(prompt) ||
     /\b(?:same|that|its|their|her|his|remaining)\b|\u540c\u4e00|\u521a\u624d|\u4e4b\u524d|\u5b83\u7684/iu.test(prompt));
   const constrained = constraint.test(prompt);
   const lookup = question.test(prompt) || publicSources || refresh || constrained || /\u63d0\u4f9b|\u62a5\u7ed9/iu.test(prompt);
-  const change = mutation.test(prompt.replace(/\b(?:do not|don't|never|without)\s+(?:\w+ing|\w+)|\u4e0d\u8981(?:\u53d1\u9001|\u4fee\u6539|\u6539\u52a8|\u8f6c\u53d1)|\u5148\u522b\u53d1\u9001/giu, ""));
   const guarded = /\bif\b[^.?!]{0,45}\bread[- ]only\b|(?:\u82e5|\u5982\u679c)[^\uff0c\u3002]{0,18}\u53ea\u8bfb/iu.test(prompt);
   const readOnly = lookup && (!change || /^(?:read[- ]only|\u53ea\u8bfb)|\u4e0d\u8981(?:\u4fee\u6539|\u5199\u5165|\u53d1\u9001)|\b(?:leave [^.]{0,32} unchanged|no changes)\b/iu.test(prompt) || publicSources);
   const related = !!prior && sources.length > 0 && /\b(?:previous|same|that|earlier|its|their)\b|\u521a\u624d|\u524d\u9762|\u540c\u4e00|\u4e0a\u6b21|\u90a3\u4e2a/iu.test(prompt);

@@ -816,12 +816,13 @@ test("selected passages are checked before each model disclosure, after restart 
   }
 });
 
-async function offeredFor(entries: Partial<CatalogEntry>[], prompts: string[], background = false, session?: string) {
+async function offeredFor(entries: Partial<CatalogEntry>[], prompts: string[], background = false, session?: string, toolDiscovery = false) {
   const offered: string[][] = [];
   const runs = createRuns({
     repository: memoryCopilot(), registry: registry(entries), contexts, profiles, settings,
     provider: {
       ...scripted(async () => ({ answer: "Done.", state: "done" })),
+      toolDiscovery,
       start(task, tools, hooks) { offered.push(tools.map((tool) => tool.capability)); return scripted(async () => ({ answer: "Done.", state: "done" })).start(task, tools, hooks); },
     },
   });
@@ -1047,6 +1048,24 @@ test("a large selected catalog leaves room for the other account and the workspa
   assert.ok(tools.some(tool => tool.name === "knowledge_search"));
   assert.ok(tools.some(tool => tool.connection === "account-a"));
   assert.ok(tools.some(tool => tool.connection === "account-b"));
+});
+
+test("discovery preserves requested outputs and excludes writes for official-source questions", async () => {
+  const entries = [
+    catalogTool("sites.project.create", "sites", "command"),
+    catalogTool("office.document.create", "office", "command"),
+    catalogTool("drive.file.search", "drive"),
+  ];
+  const [site, report, sheet, official, limited] = await offeredFor(entries, [
+    "创建一个官网", "Make a report without generating a PDF", "Can you make a spreadsheet?",
+    "请核对官网公布的交付日期。", "Read-only. Can you make a spreadsheet?",
+  ], false, undefined, true);
+  assert.ok(site.includes("sites.project.create"));
+  for (const tools of [report, sheet]) assert.ok(tools.includes("office.document.create"));
+  for (const tools of [official, limited]) {
+    assert.ok(!tools.includes("sites.project.create"));
+    assert.ok(!tools.includes("office.document.create"));
+  }
 });
 
 test("a meeting request keeps the tools to create, fill and verify every requested Office file", async () => {
