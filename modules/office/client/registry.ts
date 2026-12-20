@@ -1,3 +1,4 @@
+import { createElement, Fragment, useEffect, useRef } from "react";
 import { CommandType } from "@univerjs/core";
 import { DISABLE_AUTO_FOCUS_KEY } from "@univerjs/ui";
 import type { EditorEvents, EditorModule } from "@open-workspace/client-core/editor/session";
@@ -9,9 +10,29 @@ import { registerMessages } from "@open-workspace/client-core/i18n";
 import type { EditorSession, OfficeMountOptions, ProductModule } from "./session";
 import { watchPassage } from "./knowledge-navigation";
 import { watchCommentMenus } from "./comment-menus";
-import { watchOfficeLinkTarget } from "./link-target";
+import { readComparisonTarget, watchOfficeLinkTarget } from "./link-target";
 import { comparisonOf } from "./compare";
 import { agentApp } from "./agent-page";
+
+// Only the live editor consumes review links. Previews also mount editors, including the merge preview itself.
+function ComparisonLink({ file, openDialog }: Parameters<NonNullable<EditorSession["overlay"]>>[0]) {
+  const open = useRef(openDialog);
+  open.current = openDialog;
+  useEffect(() => {
+    let alive = true;
+    const show = async () => {
+      const change = readComparisonTarget(window.location.hash, file.id);
+      if (!change) return;
+      const { PendingComparison } = await import("./PendingComparison");
+      if (!alive || readComparisonTarget(window.location.hash, file.id) !== change) return;
+      open.current(props => createElement(PendingComparison, { ...props, change }));
+    };
+    void show();
+    window.addEventListener("hashchange", show);
+    return () => { alive = false; window.removeEventListener("hashchange", show); };
+  }, [file.id]);
+  return null;
+}
 
 // The menus and toolbars of every editor keep their English beside their entries; their translations come here.
 registerMessages("office.menu", { "zh-CN": () => import("./menus.zh-CN") });
@@ -91,6 +112,10 @@ export async function load(kind: OfficeKind): Promise<EditorModule> {
       if (app !== undefined) session.agent = { app };
       // An editor that only shows a document, as a merge preview, call presentation or read-only preview, skips review lookup.
       else if (options.collaboration && !viewer && !presenting) void readReview(session, file.id, grown);
+      if (app === undefined && !presenting && !(options as OfficeMountOptions).view) {
+        const overlay = session.overlay;
+        session.overlay = context => createElement(Fragment, null, overlay?.(context), createElement(ComparisonLink, context));
+      }
       if (presenting && isPresentableKind(file.kind)) {
         const { takePresentationTarget } = await import("./collaboration");
         const target = takePresentationTarget(container);

@@ -467,10 +467,33 @@ test("BP60 Part N: pending changes panel one-click confirm, high-impact detail g
       await expect(card).toBeVisible({ timeout: 20_000 });
       await expect(card).toContainText("P1");
       await expect(card).toContainText(/cells? added/i);
+      const compare = card.getByRole("link", { name: "Compare changes" });
+      await expect(compare).toHaveAttribute("href", /\?compareChange=.+/);
+      const target = await compare.getAttribute("href");
+      const openReviews = async () => {
+        const result = await call<{ items: { title: string; kind: string }[] }>(hedy, "notifications.attention.list", { status: "todo" });
+        return result.items.filter(item => item.title.includes(`PartN ${stamp}`)).map(item => item.kind);
+      };
+      expect(await openReviews()).toEqual(["copilot.pending_change"]);
+      const [preview] = await Promise.all([hedy.waitForEvent("popup"), compare.click()]);
+      try {
+        const diff = preview.getByRole("dialog", { name: "Compare versions" });
+        await expect(diff.getByTestId("readonly-workbook-view")).toHaveCount(2, { timeout: 30_000 });
+        await expect(diff.getByRole("button", { name: /Value.*Lamp/ })).toBeVisible();
+        expect(await values()).not.toContain("Lamp");
+      } finally {
+        await preview.close();
+      }
       const confirmBtn = card.getByRole("button", { name: "Confirm", exact: true });
       await expect(confirmBtn).toBeEnabled();
       await clickOnceWhilePending(confirmBtn, "copilot.pendingchange.confirm");
       await expect.poll(values, { timeout: 20_000 }).toContain("Lamp");
+
+      await expect.poll(openReviews).toEqual([]);
+      await hedy.goto(PAGE + target);
+      await expect(hedy.getByRole("alert").filter({ hasText: "One or both versions could not be opened" })).toBeVisible({ timeout: 30_000 });
+      await expect(hedy.getByTestId("readonly-workbook-view")).toHaveCount(0);
+      await hedy.goto(PAGE + "/#/drive");
 
       // High-impact change (deleting a sheet) on Phone (390×844): Confirm is disabled until View details is clicked!
       await call(hedy, "office.sheet.reshape", { id: quote, change: "add_sheet", name: "Archive" });

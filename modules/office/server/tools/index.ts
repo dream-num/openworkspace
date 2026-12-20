@@ -839,6 +839,21 @@ export const office: ServerModule = {
     const models = services.find(MODELS);
     const blobs = services.find(BLOB_STORAGE)?.area("blobs");
     const generated = models ? generationTools({ models, kit, documents, snapshots: collaboration ?? documents, textOf, license, configuration, repository, events, blobs, aiDisclosure: getAiDisclosure, aiFeedback: getAiFeedback }) : [];
+    // Keep the precondition in the queued input and check it at the actual collaboration read and write.
+    for (const tool of tools) {
+      if (!["office.doc.write", "office.sheet.write", "office.slide.add"].includes(tool.definition.id)) continue;
+      const { definition, run } = tool;
+      const input = definition.input;
+      tool.definition = { ...definition, input: { ...input, properties: { ...(input.properties as object),
+        expectedWorktree: { type: "string", minLength: 1, description: "Write only to this open worktree. Refuse any other target, including the main file." },
+      } } };
+      tool.run = (given, context, signal) => {
+        if (given.expectedWorktree === undefined) return run(given, context, signal);
+        if (!reviews || !main || typeof given.id !== "string" || typeof given.expectedWorktree !== "string")
+          throw new WorkspaceError("precondition_failed", "A worktree is required for this edit.");
+        return run(given, reviews.forWorktree(context, given.id, given.expectedWorktree), signal);
+      };
+    }
     // A tool that changes a document's content asks `edit` of it, or `write_worktree` where the caller's change is
     // held for review and goes to its worktree (AP5, AGP-025): an app is granted the one or the other.
     if (reviews) {

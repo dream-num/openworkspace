@@ -1,3 +1,4 @@
+import { agentAttribution, attentionFacts } from "@open-workspace/client-core/attention";
 import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import { useCallback, useEffect, useId, useState } from "react";
 import {
@@ -101,7 +102,7 @@ export function AgentReviewDialog({ file, onClose }: EditorDialogProps) {
   });
 
   const who = (party: WorktreeParty) => party.app ? t("office.review.through", { name: party.name, app: party.app.name })
-    : party.agent ? t("office.review.through", { name: party.name, app: party.agent.name }) : party.name;
+    : party.agent ? t("office.review.through", { name: party.name, app: agentAttribution(t, party.agent.name) }) : party.name;
   const step = (done: WorktreeStep | undefined) => done ? t("office.review.step", { who: who(done.by), when: formatWhen(done.at, locale) }) : t("office.review.none");
   // Turning it off is always possible for whoever manages the document; turning it on needs somewhere to keep the changes.
   const locked = !setting?.canChange || (Boolean(setting.limit) && !setting.enabled);
@@ -139,7 +140,7 @@ export function AgentReviewDialog({ file, onClose }: EditorDialogProps) {
                 {worktree.storageBytes !== undefined && worktree.storageBytes > 0 && <div className="office-review-meta">{formatStorageBytes(worktree.storageBytes)}</div>}
                 {worktree.siblingConflict && <div className="office-review-badge office-review-badge-warn">{t("office.review.siblingConflict")}</div>}
                 {pending?.provenance.suggestedByContent && <div className="office-review-badge office-review-badge-warn">{t("office.review.suggestedByContent")}</div>}
-                {pending && pending.computedFacts.summaryLines.length > 0 && <div className="office-review-meta">{pending.computedFacts.summaryLines.slice(0, 2).join(" · ")}</div>}
+                {pending && pending.computedFacts.summaryLines.length > 0 && <div className="office-review-meta">{attentionFacts(t, pending.computedFacts).slice(0, 2).join(" · ")}</div>}
               </td>
               <td>{step(worktree.written)}</td>
               <td>{worktree.reviewed ? `${step(worktree.reviewed)} · ${t(worktree.reviewed.decision === "approved" ? "office.review.approved" : "office.review.changesRequested")}` : t("office.review.none")}</td>
