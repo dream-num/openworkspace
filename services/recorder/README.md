@@ -26,6 +26,12 @@ open-workspace-recorder
 
 Set `WORKSPACE_RECORDING_SECRET` to the secret configured in the workspace before starting the command. The tarball contains the recorder and its shared protocol. It can be installed offline and carries no FFmpeg binaries.
 
+## Single-machine installation
+
+Follow [Local recording](../../docs/guides/installation.md#local-recording) for the automatically managed process. FFmpeg writes the incoming tracks. FFprobe checks the resulting files and their durations. The launcher supplies both paths and a private secret. No process receives media until an authorized recording starts.
+
+Run `node scripts/build-recorder-tools.ts .data/recorder-release --sources` from the repository root with Node 24 to reproduce the native archive and retain its exact sources. After build inputs land on main, the [recorder tools workflow](../../.github/workflows/recorder-tools.yml) publishes a separate prerelease with the five platform archives, source archives, license notices, build script and checksums. The tag includes a digest of the build and packaging recipes. A manual run on main can retry a failed publication. Published tags stay unchanged.
+
 ## What it needs
 
 - Node.js 22 or later, and nothing from npm but the workspace's own `@open-workspace/core`, linked.
@@ -79,10 +85,12 @@ The contract is [`platform/core/src/recorder-service.ts`](../../platform/core/sr
 ## Tests
 
 ```sh
-node --experimental-strip-types --test recorder.test.ts check-ffmpeg.test.mjs
+node --experimental-strip-types --test recorder.test.ts composition.test.ts check-ffmpeg.test.mjs
 ```
 
 It sends three seconds of Opus over RTP, lets the sender go quiet, then stops the recording. Both one-second segments and the default ten-minute segment must preserve all three seconds in the signed file. Repeated start and stop requests share one capture, and its ports become available after FFmpeg finishes writing. The test requires FFmpeg with libopus. The workspace's API tests use [a recorder fixture](../../tests/support/recorder.ts).
+
+For camera tests, point `WORKSPACE_TEST_CAMERA_FFMPEG` at an independent test sender with VP8 and H.264 encoding. Set `WORKSPACE_FFMPEG` and `WORKSPACE_FFPROBE` to the actual recorder tools. The tests stream to their RTP input and check the WebM and Matroska dimensions with the packaged probe.
 
 The image check runs with `node check-ffmpeg.mjs` and the candidate archive's binaries on `PATH`. Its Linux test exercises a permitted configuration, a missing ffprobe, a failed tool query and independently disallowed flags on either executable.
 
@@ -92,9 +100,14 @@ Keep the recorder's private directory on persistent storage. It checkpoints sour
 
 To verify an encrypted exit, give the recorder its reachable private IPv4 address in `WORKSPACE_RECORDING_RECEIVE_IP`. Allow that exact address on the workspace (`WORKSPACE_RECORDING_EXIT_ADDRESSES`) and the media node (`WORKSPACE_RTC_EXIT_ADDRESSES`). The media node's listen address must route to it. The signed media and recorder control connections carry SRTP key material. Protect these management links with TLS or an encrypted private tunnel between machines. The media node returns its outbound parameters for the receiving track. An incompatible media node leaves the exit closed and the recording reports the reason. The native desktop scenario in [recording-drive.spec.ts](../../tests/recording-drive.spec.ts) starts participant microphones and a camera, plays a selected camera frame and checks the current Drive grant on an old range URL.
 
+## Meeting playback
+
+After capture, continuous video sources or multiple microphones can produce a meeting mix. Presentations take the main area and cameras share the side strip. Without a presentation, cameras share a grid. The standard canvas is 720p and the higher quality canvas is 1080p. A mix keeps each source on the meeting clock and preserves the separate files. A cut, an unavailable encoder or an invalid result leaves the original tracks playable. The recorder serializes low-priority composition. The optional `session.open.outputFormat` is saved with the session. Choose `mp4` (default, Cisco OpenH264) or `webm` (libvpx VP8). Both accept VP8 and H.264 together and use Opus when audio is present. Mixed audio alone uses Ogg. The original camera, presentation and microphone files keep their input codecs.
+
+OpenH264 Video Codec provided by Cisco Systems, Inc. The [local installer](../../docs/guides/installation.md#local-recording) obtains the shared module directly from Cisco, checks its digest and retains the full notice. Keep it out of redistribution archives.
+
 ## Not here yet
 
-- A composed layout of several tracks (RTC-037: shown only once it is delivered).
 - Capacity measured on the target hardware (RTC-036, R9).
 
 

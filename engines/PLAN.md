@@ -2,6 +2,10 @@
 
 How the steps of [README.md](README.md) are carried out, by the design in [DESIGN.md](DESIGN.md). A step is taken on as the [repository guide](../AGENTS.md#several-agents-at-once) says: claim it, one branch, one working tree, and leave this plan true.
 
+## Native distribution
+
+The [release tests](../.github/scripts/__tests__/native-releases.spec.mjs) check exact-tag downloads, source-only changes, offline installs, digest failures and retries. The main-branch publisher waits for the complete Rust check and build matrix.
+
 ## Media and speech
 
 Settled by [decision 0015](../docs/decisions/0015-calls-meetings-and-minutes.md): mediasoup from npm, sherpa-onnx from npm for speech, each in an optional service under `services/` ([decision 0016](../docs/decisions/0016-heavy-work-optional-and-queued.md)). Neither is Rust and neither gets a directory here. A Rust implementation of `RtcProvider` is a later step of its own, evaluated like any engine.

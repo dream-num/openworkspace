@@ -42,5 +42,5 @@ for (const signal of ["SIGTERM", "SIGINT"] as const) process.once(signal, stop);
 // A recorder launched by the one-machine installation must also stop if its parent disappears.
 if (process.send) {
   process.once("disconnect", stop);
-  process.send("ready");
+  process.send(env.PORT === "0" ? port : "ready");
 }

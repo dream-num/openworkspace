@@ -2014,15 +2014,15 @@ test("RTC-014: Chat call options stage a real Meet link and render an illustrate
   const { meeting } = await (await created).json();
   const card = timeline(grace).getByRole("link", { name: "Join video meeting" }).last();
   await expect(card).toHaveAttribute("href", `#/meet/${meeting.code}`);
+  await expect(card).toHaveAttribute("target", "_blank");
   await expect(card.locator(".ch-meet-art svg")).toBeVisible();
   await expect(box).toHaveValue("My next message");
   await info.attach("Chat meeting invitation", { body: await card.screenshot(), contentType: "image/png" });
-  await card.click();
-  await expect(grace.getByRole("button", { name: "Join now" })).toBeVisible();
   const link = "https://meet.google.com/abc-defg-hij";
   await send(ada, link);
   const pasted = timeline(ada).getByRole("link", { name: "Join video meeting" }).last();
   await expect(pasted).toHaveAttribute("href", link);
+  await expect(pasted).toHaveAttribute("target", "_blank");
   await expect(pasted).toHaveAttribute("rel", "noopener noreferrer");
   const size = ada.viewportSize()!;
   try {
@@ -2037,6 +2037,32 @@ test("RTC-014: Chat call options stage a real Meet link and render an illustrate
     await expect(pasted).toHaveCSS("width", "316px");
     await info.attach("Mobile Meet invitation", { body: await ada.screenshot(), contentType: "image/png" });
   } finally { await ada.setViewportSize(size); }
+});
+
+test("CAT-43: joining a Meet invitation opens a new tab and keeps the group conversation and draft", async () => {
+  const [, ada, grace] = accounts;
+  const room = await call<Conversation>(ada, "chat.conversation.create", { kind: "group", people: [ids.grace, ids.hedy] });
+  await openConversation(ada, room.id);
+  await openConversation(grace, room.id);
+  await ada.getByRole("button", { name: "Call options" }).click();
+  await ada.getByRole("button", { name: "Send a Meet link" }).click();
+  await ada.getByRole("button", { name: "Send message", exact: true }).click();
+
+  const invitation = timeline(grace).getByRole("link", { name: "Join video meeting" });
+  await expect(invitation).toBeVisible();
+  const href = await invitation.getAttribute("href");
+  const draft = grace.getByRole("textbox", { name: "Message", exact: true });
+  await draft.fill("I will share my notes");
+  const conversation = grace.url();
+  const opening = grace.waitForEvent("popup");
+  await invitation.click();
+  const meet = await opening;
+  try {
+    await expect(meet).toHaveURL(`${PAGE}/${href}`);
+    await expect(meet.getByRole("button", { name: "Join now" })).toBeVisible();
+    await expect(grace).toHaveURL(conversation);
+    await expect(draft).toHaveValue("I will share my notes");
+  } finally { await meet.close(); }
 });
 
 test("RTC-008, RTC-014: a silent huddle is joinable from Chat navigation, header and card", async ({}, info) => {

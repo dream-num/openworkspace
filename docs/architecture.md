@@ -89,7 +89,7 @@ The server is a modular monolith. Module boundaries and process boundaries are s
 | Collaboration | Document sessions, operation order, persistence of operations | Routing by document (DOC-06, P1) |
 | Worker | The queues: import and export, covers, calls to speech and model services, event delivery, long tasks | Queue consumers |
 | Media, optional | The media of calls: mediasoup workers, Routers, transports, behind an internal RPC; a service of its own under `services/media` ([section 25](#25-calls-meetings-and-their-records)) | Rooms placed on nodes and workers |
-| Recorder, optional | Recording tracks of calls through a controlled RTP exit, with FFmpeg; `services/recorder` | Recording tasks |
+| Recorder, optional | `services/recorder` captures tracks through controlled RTP exits and optionally mixes them after capture | Recording tasks |
 | Call voice, optional | Hearing calls for live captions and an appointed agent: each microphone through an RTP exit, voice activity, Opus passed through or decoded to PCM, one fenced stream to the workspace per call; `services/call-voice`, with libopus | Calls heard ([the agent as a call participant](design/agent-host.md)) |
 | Speech and models, optional | Speech recognition on sherpa-onnx (`services/speech`) and language models on node-llama-cpp (`services/llm`), each behind an OpenAI-compatible API, private connections of the models module ([section 27](#27-models)) | Requests from the connection's queue |
 
@@ -623,7 +623,7 @@ Detail: [requirements-rtc-meet.md](requirements-rtc-meet.md), [decision 0015](de
 
 [Cluster media placement](../modules/rtc/README.md#running-meet-on-ows-media-machines) is optional. In a single region, an API can bind each call to an OWS media machine and follow that binding across signaling requests and lease renewals. One room can use several workers on its machine or an opt-in pair of SFUs with a shared SRTP path for each requested track. [Capacity tests](../tests/perf/meet-media-room.md) distinguish the selected subscriptions and the deployment tested.
 
-Meet and Drive play individual participant microphones, cameras and presentations. A recorder on another private host uses the media node’s sending key in the signed exit response. After a recorder restart, verified capture segments can be recovered on their original timeline. The original finalizer’s current permission governs delivery.
+Meet and Drive offer a meeting mix (MP4 by default, WebM by deployment choice, Ogg for audio alone) and individual participant microphones, cameras and presentations. [Local recorder installation](guides/installation.md#local-recording) is opt-in. The deployment administrator can permit recording independently of the service lifecycle. A recorder on another private host uses the media node’s sending key in the signed exit response. After a recorder restart, verified capture segments can be recovered on their original timeline. The original finalizer’s current permission governs delivery.
 
 Optional [Compose profiles](guides/installation.md#meet-media-and-recording) run a media worker and a recorder on one host. The recorder receives RTP over shared loopback. The [meeting-records qualification](../tests/perf/meet-media-room.md#recording-and-concurrent-model-requests) checks continued delivery during native capture and controlled model requests on both databases, with a separate four-person sample during local Whisper CPU decoding.
 

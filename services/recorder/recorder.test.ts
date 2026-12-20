@@ -316,18 +316,33 @@ test("an unindexed directory survives a restart and cannot be reused for another
   assert.equal(readFileSync(join(folder, "mic.000000.ogg"), "utf8"), "existing private segment");
 });
 
-test("a native H.264 source exports a playable Matroska video (RTC-042)", { skip: (!usable || !encoders.includes("libx264")) && "The test sender needs an H.264 encoder", timeout: 30_000 }, async t => {
+// The recorder copies incoming video and does not ship the encoders a synthetic camera needs.
+const camera = process.env.WORKSPACE_TEST_CAMERA_FFMPEG ?? ffmpeg;
+const cameraEncoders = camera === ffmpeg ? encoders : spawnSync(camera, ["-hide_banner", "-encoders"], { encoding: "utf8" }).stdout ?? "";
+for (const video of [
+  { codec: "h264", encoder: "libx264", args: ["-tune", "zerolatency"], mediaType: "video/x-matroska" },
+  { codec: "vp8", encoder: "libvpx", args: ["-deadline", "realtime"], mediaType: "video/webm" },
+]) test(`a native ${video.codec} source exports a playable ${video.mediaType} file (RTC-042)`, {
+  skip: (!usable || !cameraEncoders.includes(video.encoder + " ")) && "The test sender needs " + video.encoder, timeout: 30_000,
+}, async t => {
   const directory = mkdtempSync(join(tmpdir(), "recorder-camera-"));
   const port = 55000 + 2 * Math.floor(Math.random() * 400);
   const recorder = createRecorder({ directory, receiveIp: "127.0.0.1", ports: [port, port + 1], segmentSeconds: 1, ffmpeg, ffprobe, capacity: { sessions: 1, tracks: 1 } });
   t.after(async () => { try { await recorder.close(); } finally { rmSync(directory, { recursive: true, force: true }); } });
-  await recorder.handle("session.open", { recordingId: "meeting", operationId: "open", workspace: "acme", mode: "tracks" });
-  const { target } = await recorder.handle("track.add", { recordingId: "meeting", operationId: "add", trackId: "camera", kind: "video" });
+  const open = { recordingId: "meeting", operationId: "open", workspace: "acme", mode: "tracks" as const };
+  const format = video.codec === "h264" ? "webm" : "mp4";
+  await recorder.handle("session.open", { ...open, ...(format === "webm" && { outputFormat: format }) });
+  // Retrying after a change in Admin must keep the format the recorder originally accepted.
+  await recorder.handle("session.open", { ...open, operationId: "retry", outputFormat: format === "mp4" ? "webm" : "mp4" });
+  const checkpoint = JSON.parse(readFileSync(join(directory, "meeting", "capture.json"), "utf8"));
+  assert.equal(checkpoint.outputFormat, format);
+  const { target } = await recorder.handle("track.add", { recordingId: "meeting", operationId: "add", trackId: "camera", kind: "video", source: "camera" });
   const { ready } = await recorder.handle("track.start", { recordingId: "meeting", trackId: "camera", rtpParameters: {
-    codecs: [{ mimeType: "video/H264", payloadType: 96, clockRate: 90000, parameters: { "packetization-mode": 1 } }], encodings: [{ ssrc: 1235 }] } });
+    codecs: [{ mimeType: "video/" + video.codec.toUpperCase(), payloadType: 96, clockRate: 90000,
+      ...(video.codec === "h264" && { parameters: { "packetization-mode": 1 } }) }], encodings: [{ ssrc: 1235 }] } });
   assert.equal(ready, true);
-  const sender = spawn(ffmpeg, ["-v", "error", "-re", "-f", "lavfi", "-i", "testsrc2=size=128x72:rate=10", "-t", "3", "-threads", "1",
-    "-c:v", "libx264", "-tune", "zerolatency", "-g", "10", "-payload_type", "96", "-ssrc", "1235", "-f", "rtp",
+  const sender = spawn(camera, ["-v", "error", "-re", "-f", "lavfi", "-i", "testsrc2=size=128x72:rate=10", "-t", "3", "-threads", "1",
+    "-c:v", video.encoder, ...video.args, "-g", "10", "-payload_type", "96", "-ssrc", "1235", "-f", "rtp",
     `rtp://127.0.0.1:${target.port}?rtcpport=${target.rtcpPort}`], { stdio: "ignore" });
   assert.equal((await once(sender, "close"))[0], 0);
   const final = () => recorder.handle("session.finalize", { operationId: "finish", recordingId: "meeting" });
@@ -336,11 +351,15 @@ test("a native H.264 source exports a playable Matroska video (RTC-042)", { skip
   assert.equal(result.state, "done");
   if (result.state !== "done") return;
   const track = result.manifest.tracks[0];
-  assert.equal(track.output?.mediaType, "video/x-matroska");
+  if (encoders.includes("libopenh264") && encoders.includes("libvpx ")) {
+    assert.equal(result.manifest.composition?.name, "meeting." + format);
+    assert.equal(result.manifest.composition?.mediaType, "video/" + format);
+  }
+  assert.equal(track.output?.mediaType, video.mediaType);
   assert.equal(track.output?.playable, true);
   const file = await recorder.objectPath("meeting", track.output!.name);
   const probe = spawnSync(ffprobe, ["-v", "error", "-show_entries", "stream=codec_name,width,height", "-of", "json", file!], { encoding: "utf8" });
-  assert.deepEqual(JSON.parse(probe.stdout).streams[0], { codec_name: "h264", width: 128, height: 72 });
+  assert.deepEqual(JSON.parse(probe.stdout).streams[0], { codec_name: video.codec, width: 128, height: 72 });
 });
 
 test("recovery ignores a reused PID whose command line does not name the private capture", async () => {

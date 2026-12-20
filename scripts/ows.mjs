@@ -5,7 +5,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { parseArgs } from "node:util";
+import { parseArgs, parseEnv } from "node:util";
 import { writeModuleLists } from "./modules.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -40,9 +40,9 @@ Workspace commands (HTTP API, WORKSPACE_SERVER or http://127.0.0.1:3010):
   skills [list] | skills get <name> [--json]
 
 Server & host operations (on this machine):
-  start [--https] [--ip <ipv4>] [--trust] [--fresh] [--local] [--port <port>] [--only <list> | --without <list>] [--minimal] [--dev] [--open]
+  start [--https] [--ip <ipv4>] [--trust] [--fresh] [--local] [--port <port>] [--only <list> | --without <list>] [--minimal] [--no-recorder] [--dev] [--open]
                                   Build if needed and start Open Workspace locally (same as pnpm start)
-  install [--data <dir>] [--port <port>] [--ip <ipv4> | --domain <fqdn>] [--platform linux|darwin|win32] [--dry-run] [--json]
+  install [--data <dir>] [--port <port>] [--ip <ipv4> | --domain <fqdn>] [--platform linux|darwin|win32] [--recorder | --no-recorder | --build-recorder] [--dry-run] [--json]
   https init|renew|export|trust|enroll [options]
   firewall [rules|show] [--backend auto|ufw|firewalld|windows|pf] [--https-port 443] [--media-ports 44000-44099]
   backup [--to <dir>] [--key-file <file>] [--mail-dir <dir>]
@@ -272,7 +272,12 @@ export async function runOws(rawArgs) {
 
   // All remaining commands (workspace HTTP capabilities, login/logout/status/whoami/setup/files/sites/skills/events,
   // backup/restore, install/https/firewall/upgrade/license) run through apps/cli/src/main.ts.
-  const hostNeedsEnv = ["backup", "restore", "upgrade"].includes(command) && !wantsHelp(args.slice(1));
+  if (command === "install" && !wantsHelp(args) && !args.some(arg => arg === "--data" || arg.startsWith("--data="))) {
+    const file = join(root, ".env.local");
+    const data = process.env.WORKSPACE_DATA ?? (existsSync(file) ? parseEnv(readFileSync(file, "utf8")).WORKSPACE_DATA : undefined);
+    args.push("--data", resolve(root, data?.trim() || ".data"));
+  }
+  const hostNeedsEnv = ["backup", "restore", "upgrade", "install"].includes(command) && !wantsHelp(args.slice(1));
   return runNode(
     ["--experimental-strip-types", "--no-warnings=ExperimentalWarning", join(root, "apps/cli/src/main.ts"), ...args],
     { withEnvFile: hostNeedsEnv },

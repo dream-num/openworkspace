@@ -4,6 +4,7 @@ export default {
   "flows.event.admin.appearance.changed": "外观设置已更改",
   "flows.event.admin.brand.changed": "品牌信息已更改",
   "flows.event.admin.department.setting.changed": "部门设置已更改",
+  "flows.event.admin.deployment.setting.changed": "部署设置已更改",
   "flows.event.admin.emergencystop.changed": "紧急停用措施已更改",
   "flows.event.admin.export.completed": "导出任务已完成",
   "flows.event.admin.export.deleted": "导出任务已删除",

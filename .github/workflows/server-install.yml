@@ -21,6 +21,8 @@ on:
       - "scripts/*engines*.mjs"
       - "scripts/engine-licenses.mjs"
       - ".github/workflows/rust-engines.yml"
+      - ".github/workflows/engine-release.yml"
+      - "scripts/publish-native.ts"
       - ".github/workflows/server-install.yml"
       - "!**/*.md"
 
@@ -33,7 +35,9 @@ permissions:
 
 jobs:
   engines:
-    if: github.event_name != 'pull_request' || (github.base_ref == 'main' && !github.event.pull_request.draft && (github.event.action != 'edited' || github.event.changes.base))
+    if: >-
+      (github.event_name != 'release' || startsWith(github.event.release.tag_name, 'v')) &&
+      (github.event_name != 'pull_request' || (github.base_ref == 'main' && !github.event.pull_request.draft && (github.event.action != 'edited' || github.event.changes.base)))
     uses: ./.github/workflows/rust-engines.yml
 
   package:
@@ -65,6 +69,8 @@ jobs:
           pattern: engine-*
           path: ${{ runner.temp }}/engines
           merge-multiple: true
+      - name: Check the standalone Rust release contents without publishing
+        run: node scripts/publish-native.ts engines "$RUNNER_TEMP/engines" "$RUNNER_TEMP/engine-release"
       - name: Build from the committed source archive
         run: |
           mkdir "$RUNNER_TEMP/source" "$RUNNER_TEMP/server-package"
@@ -453,7 +459,7 @@ jobs:
           WORKSPACE_DATABASE=postgres WORKSPACE_DATABASE_URL=postgres://workspace:workspace@postgres/postgres node verify-service.mjs
 
   release:
-    if: github.event_name == 'release'
+    if: github.event_name == 'release' && startsWith(github.event.release.tag_name, 'v')
     needs: [install, windows-install]
     runs-on: ubuntu-latest
     timeout-minutes: 5

@@ -1,7 +1,8 @@
 import type { RecordingObject, RecordingTrack, RecordingView, TranscriptSegment } from "@open-workspace/core/call-artifacts";
+import { isMeetingMix } from "@open-workspace/core/recorder-service";
 
 interface Span { startMs: number; endMs: number; fileStart: number }
-export interface TrackClock { track: RecordingTrack; part?: number; spans: Span[] }
+export interface TrackClock { track?: RecordingTrack; part?: number; spans: Span[] }
 export type ReplayClocks = Map<string, TrackClock>;
 export interface ReplayTarget { object: string; seconds: number }
 
@@ -46,11 +47,14 @@ export function replayClocks(recording: Pick<RecordingView, "tracks" | "objects"
   for (const object of recording.objects) {
     const owners = recording.tracks.filter(track => (object.track === undefined || object.track === track.id) &&
       (track.object === object.name || track.segments.some(part => part.object === object.name)));
-    if (owners.length !== 1 || !Number.isFinite(object.durationMs) || object.durationMs <= 0) continue;
+    if (!Number.isFinite(object.durationMs) || object.durationMs <= 0) continue;
+    const mix = !owners.length && !object.track && isMeetingMix(object);
+    if (!mix && owners.length !== 1) continue;
     const [track] = owners;
-    const clock = spansOf(track, object);
+    // A meeting mix includes silence and empty tiles before late arrivals, so its clock begins at zero.
+    const clock = mix ? { spans: [{ startMs: 0, endMs: object.durationMs, fileStart: 0 }] } : spansOf(track, object);
     let spans = clock.spans;
-    for (const gap of [...recording.timeline.gaps, ...track.gaps]) {
+    for (const gap of [...recording.timeline.gaps, ...(track?.gaps ?? [])]) {
       if (gap.endMs <= gap.startMs) continue;
       spans = spans.flatMap(span => {
         if (gap.endMs <= span.startMs || gap.startMs >= span.endMs) return [span];
@@ -88,14 +92,14 @@ function fileSeconds(clock: TrackClock | undefined, passage: TranscriptSegment) 
 export function passageTarget(clocks: ReplayClocks, passage: TranscriptSegment, selected?: string): ReplayTarget | undefined {
   if (selected) {
     const clock = clocks.get(selected);
-    if (clock && (clock.track.kind === "video" || clock.track.source === "screen-audio" ||
+    if (clock && (!clock.track || clock.track.kind === "video" || clock.track.source === "screen-audio" ||
         (clock.track.id === passage.sourceTrack && (clock.part === undefined || passage.sourceSegment === undefined || clock.part === passage.sourceSegment)))) {
       const seconds = fileSeconds(clock, passage);
       if (seconds !== undefined) return { object: selected, seconds };
     }
   }
   for (const [object, clock] of clocks) {
-    if (clock.track.source !== "microphone" || clock.track.id !== passage.sourceTrack) continue;
+    if (clock.track?.source !== "microphone" || clock.track.id !== passage.sourceTrack) continue;
     if (passage.sourceSegment === undefined ? object !== clock.track.object : clock.part !== passage.sourceSegment) continue;
     const seconds = fileSeconds(clock, passage);
     if (seconds !== undefined) return { object, seconds };
@@ -106,6 +110,6 @@ export function currentPassages(clock: TrackClock | undefined, seconds: number, 
   const time = meetingTime(clock, seconds);
   if (time === undefined || !clock) return [];
   return passages.filter(passage => passage.startMs <= time && time < passage.endMs &&
-    (clock.track.source !== "microphone" || (passage.sourceTrack === clock.track.id &&
+    (clock.track?.source !== "microphone" || (passage.sourceTrack === clock.track.id &&
       (clock.part === undefined || passage.sourceSegment === undefined || clock.part === passage.sourceSegment))));
 }

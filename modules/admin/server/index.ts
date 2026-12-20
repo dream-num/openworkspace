@@ -11,7 +11,7 @@ import { administers } from "@open-workspace/core/organization";
 import { MINIMUM_GROUP_SIZE_SETTING_KEY, validateMinimumGroupSize } from "@open-workspace/core/privacy";
 import { ADMIN_PRIVILEGES, ADMIN_ROLE_REPOSITORY, grantedAdminPrivilege, isUnrestrictedOrgAdmin, type AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import { CAPABILITIES, type Capability } from "@open-workspace/server-core/capabilities";
-import { CONFIGURATION, placesOf, type ChangeRequest, type ConfigContext, type ConfigurationService } from "@open-workspace/server-core/config/service";
+import { CONFIGURATION, deploymentChoice, deploymentSettings, deploymentSwitch, placesOf, type ChangeRequest, type ConfigContext, type ConfigurationService } from "@open-workspace/server-core/config/service";
 import { INSTALLED_INTERFACES } from "@open-workspace/server-core/config/interface";
 import { AUDIT_LOG, noteAudit } from "@open-workspace/server-core/audit";
 import { EVENTS, type Events } from "@open-workspace/server-core/events";
@@ -79,8 +79,8 @@ import settingsZhCN from "./settings.zh-CN.ts";
 
 /*
  * Admin (ADM-01 to ADM-06): the settings of every module, as the configuration service resolves them, for the
- * people who administer the deployment. The deployment's own settings are shown as its environment set them and
- * are not changed here (ENV-03); an organization's are changed with the version they were read at (ADM-05). A
+ * people who administer the deployment. Only declared switches and choices have a deployment editor. Other
+ * host settings stay read-only (ENV-03). Each change uses the version the administrator read (ADM-05). A
  * module's settings appear here by being declared in its manifest, with nothing to add to Admin (ADM-02, AT-39).
  *
  * These capabilities are served over HTTP to the Admin page, and to apps over MCP only where an organization opened
@@ -99,6 +99,7 @@ export interface AdminSetting extends Omit<ConfigDefinition, "default"> {
   /** Not given for a secret. */
   default?: ConfigDefinition["default"];
   effective: EffectiveSetting;
+  deployment?: { allowed: boolean; effective?: EffectiveSetting; own?: StoredSettingState };
   /** Present where the organization may set it. */
   own?: StoredSettingState;
 }
@@ -129,18 +130,20 @@ const settingSchema: JsonSchema = {
   type: "object", required: ["key", "module", "label", "description", "type", "scopes", "effect", "variable", "effective"],
   properties: {
     key: { type: "string" }, module: { type: "string" }, moduleDisplay: serviceDisplaySchema, label: { type: "string" }, description: { type: "string" }, type: { type: "string" },
-    variable: { type: "string" }, scopes: { type: "array", items: { type: "string" } }, effect: { type: "string" }, narrows: { type: "boolean" }, floor: { type: "boolean" },
+    deploymentChoice: { type: "boolean" }, variable: { type: "string" }, scopes: { type: "array", items: { type: "string" } }, effect: { type: "string" }, narrows: { type: "boolean" }, floor: { type: "boolean" },
     options: { type: "array", items: { type: "string" } }, optionLabels: { type: "object", additionalProperties: { type: "string" } },
     translations: { type: "object", additionalProperties: settingTranslationSchema },
     minimum: { type: "number" }, maximum: { type: "number" }, default: anything, version: { type: "integer" },
     repeatInterval: { type: "object", properties: { fallbackMinutes: { type: "string" } }, required: ["fallbackMinutes"] },
     effective: effectiveSchema, own: ownSchema,
+    deployment: { type: "object", required: ["allowed"], properties: { allowed: { type: "boolean" }, effective: effectiveSchema, own: ownSchema } },
   },
 };
 const changeInput: JsonSchema & { type: "object" } = {
   type: "object", required: ["key", "expectedVersion"], additionalProperties: false,
   properties: {
     key: { type: "string", description: "The setting, such as files.maxUploadMegabytes." },
+    deployment: { type: "boolean", description: "Change a deployment switch or choice for every organization. Requires deployment administration." },
     value: { description: "The new value; left out, the own value is removed and the setting inherits again." },
     lock: { type: ["string", "null"], description: "A reason locks the setting for layers below; null lifts the lock." },
     expectedVersion: { type: "integer", minimum: 0, description: "The version of the setting at this scope when it was read: 0 when it had none." },
@@ -189,21 +192,21 @@ const definitions: CapabilityDefinition[] = [{
 }, {
   ...query, id: "admin.setting.preview", kind: "query", effect: "none", idempotent: true,
   acts: [{ act: "read", resource: "admin.setting" }],
-  description: "Checks a change of an organization, department or group setting as admin.setting.change would, and answers with the value that would be in effect, without keeping anything.",
+  description: "Checks a change of a deployment, organization, department or group setting as admin.setting.change would, and answers with the value that would be in effect, without keeping anything.",
   input: { ...changeInput, properties: { ...changeInput.properties as Record<string, JsonSchema>, includeImpact: { type: "boolean" } } },
   output: { ...effectiveSchema, properties: { ...effectiveSchema.properties as Record<string, JsonSchema>, impact: { type: "object" } } },
 }, {
   ...query, id: "admin.setting.change", kind: "command", effect: "write", idempotent: false,
   acts: [{ act: "change", resource: "workspace.setting" }],
-  description: "Changes an organization setting, a department setting (for organization or scoped department administrators), or an IT group policy exception (for organization administrators on any group, or scoped department administrators holding settings.department on in-scope department groups). Refused when someone saved since `expectedVersion`, when a safety floor would be loosened, or when a higher layer locked the setting.",
+  description: "Changes a deployment switch or choice (for deployment administrators), an organization setting, a department setting (for organization or scoped department administrators), or an IT group policy exception (for organization administrators on any group, or scoped department administrators holding settings.department on in-scope department groups). Refused when someone saved since `expectedVersion`, when a safety floor would be loosened, or when a higher layer locked the setting.",
   input: changeInput, output: { type: "object", required: ["own", "effective"], properties: { own: ownSchema, effective: effectiveSchema } },
 }, {
   ...query, id: "admin.setting.history", kind: "query", effect: "none", idempotent: true,
   acts: [{ act: "read", resource: "admin.setting" }],
-  description: "The change history of an organization, department or group setting, newest first, with who made each change.",
+  description: "The change history of a deployment, organization, department or group setting, newest first, with who made each change.",
   input: {
     type: "object", required: ["key"], additionalProperties: false,
-    properties: { key: { type: "string" }, departmentId: departmentSettingIdSchema, groupId: groupSettingIdSchema },
+    properties: { key: { type: "string" }, deployment: { type: "boolean" }, departmentId: departmentSettingIdSchema, groupId: groupSettingIdSchema },
   },
   output: { type: "array", items: ownSchema },
 }, {
@@ -245,6 +248,13 @@ function allowed(context: ExecutionContext, scope: "deployment" | "organization"
   if (scope === "organization" && administers(context.role)) return;
   throw new WorkspaceError("forbidden", scope === "deployment" ? "Only the deployment's administrators see its settings." : "Only the organization's administrators change its settings.");
 }
+
+const deploymentSettingChanged = {
+  type: "admin.deployment.setting.changed", version: 1, resource: "workspace.setting",
+  description: "A deployment administrator changed a setting for all organizations.",
+  data: { type: "object" as const, required: ["key", "version"], additionalProperties: false,
+    properties: { key: { type: "string" }, version: { type: "integer" } } },
+};
 
 const departmentSettingChanged = {
   type: "admin.department.setting.changed", version: 1, resource: "organization.department",
@@ -351,8 +361,17 @@ export function adminCapabilities(configuration: ConfigurationService, localizat
     };
     return transaction && memberships?.withTransactionReads ? memberships.withTransactionReads(check) : check();
   }
-  type Target = { departmentId?: string; groupId?: string; expectedWorkspace?: string; key?: string };
+  type Target = { deployment?: boolean; departmentId?: string; groupId?: string; expectedWorkspace?: string; key?: string };
   async function target(input: Target, context: ExecutionContext) {
+    if (input.deployment) {
+      allowed(context, "deployment");
+      if (!context.scopes.includes("write")) throw new WorkspaceError("forbidden", "Changing the deployment requires write access.");
+      if (input.departmentId !== undefined || input.groupId !== undefined || "lock" in input) {
+        throw new WorkspaceError("invalid_input", "A deployment setting does not take a department, group or lock.");
+      }
+      organization(context, input.expectedWorkspace);
+      return { scope: "installation" as const, at: deploymentSettings, adminScope: undefined, group: undefined };
+    }
     if (input.departmentId !== undefined && input.groupId !== undefined) {
       throw new WorkspaceError("invalid_input", "Specify either departmentId or groupId, not both.");
     }
@@ -373,9 +392,10 @@ export function adminCapabilities(configuration: ConfigurationService, localizat
     }
     return { scope: "organization" as const, at: organization(context, input.expectedWorkspace), adminScope: undefined, group: undefined };
   }
-  const settable = (key: string, scope: "organization" | "department" | "group") => {
+  const settable = (key: string, scope: "installation" | "organization" | "department" | "group") => {
     const definition = configuration.definition(key);
     if (!definition) throw new WorkspaceError("not_found", `${key} is not a setting of this server.`);
+    if (scope === "installation" && !deploymentSwitch(definition) && !deploymentChoice(definition)) throw new WorkspaceError("forbidden", "This setting cannot be changed for the deployment.");
     if (scope === "department" && !definition.scopes.includes("department")) throw new WorkspaceError("forbidden", "This setting cannot be configured per department.");
     if (scope === "group" && !definition.scopes.includes("group")) throw new WorkspaceError("forbidden", "This setting does not support IT group exceptions.");
     return definition;
@@ -412,9 +432,30 @@ export function adminCapabilities(configuration: ConfigurationService, localizat
         if (allowedPrefixes) return privilegeCoversSettingKey({ settingPrefixes: allowedPrefixes }, definition.key);
         return true;
       });
-      return Promise.all(shown.map(async (definition) => describe(configuration, definition, await effective(definition.key, at),
-        (scope === "organization" || scope === "department" || scope === "group") && definition.scopes.includes(scope)
-          ? await configuration.stored(definition.key, scope, at) : undefined, labels)));
+      return Promise.all(shown.map(async (definition) => {
+        const { key } = definition;
+        if (deploymentChoice(definition) && context.scopes.includes("admin")) {
+          const snapshot = await configuration.snapshot(deploymentSettings, [key]);
+          const own = await snapshot.stored(key, "installation", deploymentSettings);
+          return describe(configuration, definition, await snapshot.resolve(key, deploymentSettings), own, labels);
+        }
+        const snapshot = deploymentSwitch(definition) && (scope === "organization" || scope === "deployment")
+          ? await configuration.snapshot(at, [key]) : undefined;
+        const own = (scope === "organization" || scope === "department" || scope === "group") && definition.scopes.includes(scope)
+          ? await (snapshot ?? configuration).stored(key, scope, at) : undefined;
+        const setting = describe(configuration, definition, await (snapshot ? snapshot.resolve(key, at) : effective(key, at)), own, labels);
+        if (snapshot) {
+          const limit = await snapshot.resolve(key, deploymentSettings);
+          setting.deployment = { allowed: limit.value === true };
+          if (context.scopes.includes("admin")) {
+            setting.deployment.effective = limit;
+            if (limit.value !== false || (limit.source !== "environment" && limit.source !== "file")) {
+              setting.deployment.own = await snapshot.stored(key, "installation", deploymentSettings);
+            }
+          }
+        }
+        return setting;
+      }));
     },
     "admin.setting.member": async ({ userId, assignment }: { userId: string; assignment?: DepartmentAssignment }, context: ExecutionContext) => {
       const workspace = context.workspace;
@@ -467,7 +508,7 @@ export function adminCapabilities(configuration: ConfigurationService, localizat
       }
       const change = request(input, context);
       const preview = await configuration.preview(input.key, scope, at, change);
-      if (!input.includeImpact || !isUnrestrictedOrgAdmin(context) || !memberships?.memberProfiles
+      if (scope === "installation" || !input.includeImpact || !isUnrestrictedOrgAdmin(context) || !memberships?.memberProfiles
           || configuration.definition(input.key)?.type === "secret") return preview;
       const people = await memberships.memberProfiles(context.workspace);
       let evaluated = 0;
@@ -513,7 +554,11 @@ export function adminCapabilities(configuration: ConfigurationService, localizat
         }
       }
       const change = request(input, context);
-      if (scope === "department") {
+      if (scope === "installation") {
+        change.afterWrite = async ({ version }) => {
+          await events?.publish(context, deploymentSettingChanged.type, { key: input.key, version }, { subject: input.key });
+        };
+      } else if (scope === "department") {
         if (!context.scopes.includes("write")) throw new WorkspaceError("forbidden", "Changing department policy requires write access.");
         const departmentId = input.departmentId!;
         change.authorizeWrite = async () => {
@@ -813,7 +858,7 @@ export const admin: ServerModule = {
       { resourceKind: "admin.emergencystop", label: "Organization emergency stop", roles: [{ role: "viewer", coreRole: "viewer" }, { role: "manager", coreRole: "manager" }] },
       { resourceKind: "admin.feedback", label: "Product feedback issue", roles: [{ role: "viewer", coreRole: "viewer" }, { role: "editor", coreRole: "editor" }] },
     ],
-    events: [departmentSettingChanged, groupSettingChanged, groupExceptionOrderChanged, startPagePolicyChanged, featureSuitesUpdatedEvent, productFeedbackSubmittedEvent, brandChanged, interfaceChanged, appearanceChanged, setupStepChanged, ...Object.values(adminRoleEvents), ...Object.values(dataExportEvents), ...Object.values(exportImportEvents), ...Object.values(securityAlertEvents), ...Object.values(retentionEvents), ...Object.values(storageEvents), ...Object.values(aiopsEvents)],
+    events: [deploymentSettingChanged, departmentSettingChanged, groupSettingChanged, groupExceptionOrderChanged, startPagePolicyChanged, featureSuitesUpdatedEvent, productFeedbackSubmittedEvent, brandChanged, interfaceChanged, appearanceChanged, setupStepChanged, ...Object.values(adminRoleEvents), ...Object.values(dataExportEvents), ...Object.values(exportImportEvents), ...Object.values(securityAlertEvents), ...Object.values(retentionEvents), ...Object.values(storageEvents), ...Object.values(aiopsEvents)],
   },
   start(context, services) {
     // Its runbooks for administrators' agents, beside its code (AGF-018, X9): the registry is the server's, absent in a test that binds none.

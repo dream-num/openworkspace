@@ -17,6 +17,23 @@ export function installerLanguage(locale: string): InstallerLanguage {
   return "en-US";
 }
 
+// Both installation commands use the same English server prompt in every locale.
+export function recorderPrompt(retry: string, codecNotice: string) {
+  return [
+    "Meeting recording runs on this Open Workspace server.",
+    "Participants need no extra software.",
+    "Recording stays off until a deployment administrator allows it.",
+    "Hosts and co-hosts can then record unless their organization opts out.",
+    "",
+    "This server will download FFmpeg and ffprobe (LGPL) from GitHub",
+    "and OpenH264 directly from Cisco.",
+    codecNotice,
+    "",
+    `Press Enter to skip. To install later, run ${retry}.`,
+    "Install meeting recording tools on this server? [y/N] ",
+  ].join("\n");
+}
+
 export const installerMessages = {
   ...cohortTerminal,
   "en-US": {

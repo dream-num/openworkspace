@@ -4,6 +4,7 @@ export default {
   "flows.event.admin.appearance.changed": "Appearance settings changed",
   "flows.event.admin.brand.changed": "Branding changed",
   "flows.event.admin.department.setting.changed": "Department settings changed",
+  "flows.event.admin.deployment.setting.changed": "Deployment settings changed",
   "flows.event.admin.emergencystop.changed": "Emergency stop changed",
   "flows.event.admin.export.completed": "Export job completed",
   "flows.event.admin.export.deleted": "Export job deleted",

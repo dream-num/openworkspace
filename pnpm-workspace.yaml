@@ -12,6 +12,9 @@ packages:
   - apps/*
   - packages/*
 
+# Run root postinstall when the local recorder choice changes without a dependency change.
+optimisticRepeatInstall: false
+
 minimumReleaseAgeExclude:
   - "@univer-cli/*"
   - "@univerjs/*"

@@ -49,3 +49,16 @@ test("an overlapping or inconsistent joined clock does not invent a location, an
   const missing = replayClocks({ tracks: [camera], objects: [object("c", "c.joined", 730)], timeline: { startedAt: 0, gaps: [] } });
   assert.deepEqual(missing.get("c.joined")?.spans, []);
 });
+
+for (const format of ["mp4", "webm"]) test(`a selected ${format} mix follows every speaker at meeting time and respects gaps`, () => {
+  const mic = track("a", "microphone", [part(0, 1000, 3000)]);
+  const mix = { ...object("a", "meeting." + format, 5000), track: undefined, mediaType: "video/" + format };
+  const clocks = replayClocks({ tracks: [mic], objects: [mix, object("a", "a.joined", 2000)],
+    timeline: { startedAt: 0, gaps: [{ startMs: 2000, endMs: 2200 }] } });
+  const cues = [passage("a", 1400, 1750), passage("b", 1550, 1900)];
+  assert.deepEqual(currentPassages(clocks.get(mix.name), 1.6, cues), cues);
+  assert.deepEqual(passageTarget(clocks, cues[0], mix.name), { object: mix.name, seconds: 1.4 });
+  assert.deepEqual(passageTarget(clocks, cues[0]), { object: "a.joined", seconds: 0.4 });
+  assert.equal(meetingTime(clocks.get(mix.name), 2.1), undefined);
+  assert.equal(meetingTime(clocks.get(mix.name), 2.5), 2500);
+});

@@ -57,6 +57,8 @@ interface Setting {
   minimum?: number; maximum?: number; default?: ConfigValue;
   scopes: string[]; narrows?: boolean; floor?: boolean; effect: string;
   effective: EffectiveSetting; own?: StoredSettingState;
+  deploymentChoice?: boolean;
+  deployment?: { allowed: boolean; effective?: EffectiveSetting; own?: StoredSettingState };
 }
 
 class Refusal extends Error {
@@ -354,7 +356,20 @@ function SettingsList({ settings, policy, panel, panelOf, picker, provider, ...r
   </div>;
 }
 
-function SettingRow({ context, setting, onSaved, workspace, departmentId, groupId, departmentsById, groupsById, allGroups, page, onSelect }: {
+function SettingRow(props: Omit<ComponentProps<typeof SettingEditor>, "installation">) {
+  const { setting } = props;
+  if (setting.deploymentChoice) return <SettingEditor {...props} installation/>;
+  const limit = setting.deployment;
+  if (!limit?.effective) return <SettingEditor {...props}/>;
+  return <>
+    <SettingEditor {...props} key={limit.own?.version} installation
+      setting={{ ...setting, effective: limit.effective, own: limit.own }}/>
+    {(limit.allowed || setting.own?.value !== undefined) && <SettingEditor {...props}/>}
+  </>;
+}
+
+function SettingEditor({ context, setting, installation, onSaved, workspace, departmentId, groupId, departmentsById, groupsById, allGroups, page, onSelect }: {
+  installation?: boolean;
   context?: string;
   setting: Setting;
   onSaved: () => void;
@@ -398,14 +413,16 @@ function SettingRow({ context, setting, onSaved, workspace, departmentId, groupI
   const [showOrder, setShowOrder] = useState(false);
   const { effective, own } = setting;
   const localization = setting.module === "localization";
-  const scope = departmentId ? "department" : groupId ? "group" : "organization";
+  const scope = installation ? "installation" : departmentId ? "department" : groupId ? "group" : "organization";
   const lockedHere = Boolean(effective.locked) && effective.locked!.by === scope
     && (scope !== "department" || !effective.locked!.departmentId || effective.locked!.departmentId === departmentId)
     && (scope !== "group" || !effective.locked!.groupId || effective.locked!.groupId === groupId);
+  const deploymentSwitch = installation && setting.deployment;
+  const blocked = !installation && setting.deployment?.allowed === false;
   const editable = Boolean(own) && setting.scopes.includes(scope) && (!effective.locked || lockedHere);
   const canLock = localization || setting.scopes.includes("group") || setting.scopes.includes("department");
   const kept = Boolean(own && (own.value !== undefined || own.set));
-  const targetParams = departmentId ? { departmentId } : groupId ? { groupId } : {};
+  const targetParams = installation ? { deployment: true } : departmentId ? { departmentId } : groupId ? { groupId } : {};
 
   async function save(change: { value?: unknown; lock?: string | null }) {
     setBusy(true);
@@ -483,11 +500,13 @@ function SettingRow({ context, setting, onSaved, workspace, departmentId, groupI
     }
   }
 
-  return <section className="ad-setting" aria-labelledby={headingId} data-setting-key={setting.key} onClick={() => onSelect?.(setting)}>
+  return <section className="ad-setting" aria-labelledby={headingId} data-setting-key={setting.key} data-setting-scope={scope} onClick={() => { if (!installation) onSelect?.(setting); }}>
     <div className="ad-setting-head">
       {context && <span className="ad-setting-context">{context}</span>}
-      <h3 id={headingId}>{label(setting, locale)}</h3>
-      <p>{description(setting, locale)}</p>
+      <h3 id={headingId}>{deploymentSwitch ? t("admin.deploymentSwitch", { label: label(setting, locale) }) : label(setting, locale)}</h3>
+      <p>{deploymentSwitch ? t("admin.deploymentSwitchHint") : description(setting, locale)}</p>
+      {deploymentSwitch && !own && <p>{t("admin.deploymentSwitchHost", { variable: setting.variable })}</p>}
+      {blocked && <p>{t("admin.deploymentSwitchOff")}</p>}
     </div>
     <div className="ad-setting-body">
       {!editing && <>
@@ -496,23 +515,23 @@ function SettingRow({ context, setting, onSaved, workspace, departmentId, groupI
           <span>{provenanceLabel()}</span>
           {effective.locked && <span className="ad-locked"><Lock size={16}/>{t("admin.lockedBy", { layer: lockLayerLabel(), reason: effective.locked.reason })}</span>}
           {setting.floor && <span className="ad-floor-badge">{t("admin.safetyFloor")}</span>}
-          {setting.narrows && !setting.floor && <span>{t("admin.narrows")}</span>}
+          {!installation && setting.narrows && !setting.floor && <span>{t("admin.narrows")}</span>}
           {effective.pending && <span className="ad-pending">{t("admin.pending")}</span>}
           {!setting.scopes.length && <span>{t("admin.deploymentOnly", { variable: setting.variable })}</span>}
           {localization && !own && setting.scopes.length > 0 && <span>{t("admin.deploymentOnly", { variable: setting.variable })}</span>}
           {localization && own && <span>{t("admin.settingVersion", { version: own.version })}</span>}
         </div>
         <div className="ad-actions">
-          {editable && <button ref={changeButton} type="button" className="ad-button" disabled={busy} onClick={() => { onSelect?.(setting); setText(asText(setting)); setLock(own?.lock ?? ""); setError(undefined); setPreview(undefined); setEditing(true); }}><Pencil size={16}/>{t("admin.change")}</button>}
+          {editable && !blocked && <button ref={changeButton} type="button" className="ad-button" disabled={busy} onClick={() => { if (!installation) onSelect?.(setting); setText(asText(setting)); setLock(own?.lock ?? ""); setError(undefined); setPreview(undefined); setEditing(true); }}><Pencil size={16}/>{t("admin.change")}</button>}
           {editable && kept && <button type="button" className="ad-button" disabled={busy} onClick={() => void save({})}>{t("admin.inherit")}</button>}
           {(departmentId || groupId) && <button type="button" className="ad-button" disabled={busy} aria-expanded={Boolean(history)}
             onClick={() => history ? setHistory(undefined) : void inspect("history")}>{t("admin.groupHistory")}</button>}
           {groupId && !setting.floor && allGroups && groupsById && <button type="button" className="ad-button" disabled={busy} aria-expanded={showOrder}
             onClick={() => setShowOrder((previous) => !previous)}>{t("admin.exceptionOrder")}</button>}
-          <button type="button" className="ad-text-button" disabled={busy} aria-expanded={Boolean(explanation)} data-explain-setting={setting.key} onClick={() => void explainWhy()}>
+          {!installation && <button type="button" className="ad-text-button" disabled={busy} aria-expanded={Boolean(explanation)} data-explain-setting={setting.key} onClick={() => void explainWhy()}>
             {t("admin.aiops.explainWhy")}
-          </button>
-          {modelsConfigured && <button
+          </button>}
+          {!installation && modelsConfigured && <button
             type="button"
             className="ad-text-button"
             data-ask-setting={setting.key}

@@ -28,6 +28,10 @@ In the workspace database, in both of its forms, every row with its workspace.
 
 ## How it works
 
+For a narrowing boolean offered at both installation and organization scopes, `admin.setting.list` reports the deployment limit. Deployment administrators also receive the deployment value and version when editable. The shared editor passes `deployment: true` to preview or change the installation limit with a separate version check. Ordinary organization changes keep their own version and cannot relax that limit. An explicit host denial makes the deployment row read-only.
+
+An installation-only enum with `deploymentChoice` uses one shared selector for the deployment. Only deployment administrators receive it. Preview, save and reset use the deployment target and the installation version. Other installation profiles and secrets remain outside this editor.
+
 - A setting is shown with its description, default, value, value in effect, source, lock and reason, and saved with the version it was read at.
 - A secret is shown as set or not set, never as its value.
 - None of these capabilities is offered to MCP unless an administrator opens it.

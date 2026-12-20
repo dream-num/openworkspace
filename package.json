@@ -52,7 +52,8 @@
     "modules": "node scripts/modules.mjs",
     "features": "node scripts/features.mjs",
     "new:module": "node scripts/new-module.mjs",
-    "postinstall": "node scripts/features.mjs --install && node scripts/engines-fetch.mjs --optional"
+    "recorder:install": "node scripts/recorder-install.ts",
+    "postinstall": "node scripts/features.mjs --install && node scripts/engines-fetch.mjs --optional && node scripts/recorder-install.ts --optional"
   },
   "dependencies": {
     "@ag-ui/core": "1.0.5",

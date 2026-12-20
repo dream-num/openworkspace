@@ -30,6 +30,8 @@ At 1440×900 the workspace uses a 272 px rail, a 16 px end inset, a 4 px selecti
 
 ### Organization and project navigation (ADM-01, ADM-02, ID-01, W15)
 
+In **Apps › Recording**, a deployment administrator sees **Allow recording for all organizations** and one **Meeting recording format** selector. It uses the shared enum editor with MP4 as the default and WebM as the other option. This choice applies across organizations to recordings opened after saving. The organization row appears when the deployment allows recording or the organization already has a saved choice. Each row uses the settings editor with its own saved version. A host denial displays the environment variable and a read-only value. Organization administrators see the inherited limit and can opt out when the deployment allows recording.
+
 The navigation rail and phone drawer identify the active organization and administration scope. The switcher uses active memberships from the session. Deployment administrators can also open the organization directory. Switching reloads Admin Home so a link to a member, group or department stays in its original organization. The server checks membership again before changing the session.
 
 Apps → Automation & projects → Projects controls who can create a project. The decision rights and type editors are absent from navigation, Home and search, including when governance is enabled. Existing authorized bookmarks still reach those settings under the same suite and privilege checks. Projects retains approval and outcome records.
