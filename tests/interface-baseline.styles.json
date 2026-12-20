@@ -242,7 +242,7 @@
   "account-menu-open": {
     "panel": {
       "width": 342,
-      "height": 706,
+      "height": 755,
       "top": 71,
       "left": 1077,
       "padding": "0px",
@@ -457,7 +457,7 @@
       "borderTopColor": "rgb(31, 31, 31)"
     },
     "barNav": {
-      "width": 899,
+      "width": 950,
       "height": 48,
       "top": 8,
       "left": 250,
@@ -470,10 +470,10 @@
       "borderTopColor": "rgb(31, 31, 31)"
     },
     "barEnd": {
-      "width": 271,
+      "width": 220,
       "height": 40,
       "top": 12,
-      "left": 1157,
+      "left": 1208,
       "padding": "0px 4px 0px 0px",
       "borderRadius": "0px",
       "fontSize": "14px",
