@@ -63,8 +63,8 @@ export function postgresApprovals(database: PostgresDatabase): ApprovalsReposito
       }
       return (await on.query<ApprovalTemplateRow>(`SELECT * FROM approvals_templates WHERE ${where.join(" AND ")} ORDER BY updated_at DESC, id COLLATE "C" ASC`, params)).rows.map(approvalTemplateFromRow);
     },
-    getTemplate: async (on, workspaceId, id) => {
-      const row = (await on.query<ApprovalTemplateRow>("SELECT * FROM approvals_templates WHERE workspace_id = $1 AND id = $2", [workspaceId, id])).rows[0];
+    getTemplate: async (on, workspaceId, id, lock) => {
+      const row = (await on.query<ApprovalTemplateRow>("SELECT * FROM approvals_templates WHERE workspace_id = $1 AND id = $2" + (lock ? " FOR UPDATE" : ""), [workspaceId, id])).rows[0];
       return row ? approvalTemplateFromRow(row) : undefined;
     },
     getTemplateBySlug: async (on, workspaceId, slug) => {

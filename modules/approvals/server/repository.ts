@@ -208,7 +208,7 @@ export interface ApprovalsRepository {
 
   // Templates & immutable versions
   listTemplates(workspaceId: string, filter?: ApprovalTemplateFilter): Promise<StoredApprovalTemplate[]>;
-  getTemplate(workspaceId: string, id: string): Promise<StoredApprovalTemplate | undefined>;
+  getTemplate(workspaceId: string, id: string, lock?: boolean): Promise<StoredApprovalTemplate | undefined>;
   getTemplateBySlug(workspaceId: string, slug: string): Promise<StoredApprovalTemplate | undefined>;
   putTemplate(template: StoredApprovalTemplate): Promise<void>;
   deleteTemplate(workspaceId: string, id: string): Promise<boolean>;
