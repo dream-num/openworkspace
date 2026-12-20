@@ -64,7 +64,7 @@
 .cal-mini-row span { font: var(--ow-font-weight-medium) 10px/var(--ow-font-line-24) var(--ow-font-family-body); color: var(--ow-color-on-surface-variant); }
 .cal-mini-row button { position: relative; width: 24px; height: var(--ow-control-height-24); padding: 0; border: 0; border-radius: var(--ow-radius-circle); background: transparent; color: var(--ow-color-on-surface); font: var(--ow-font-weight-medium) 10px/var(--ow-font-line-24) var(--ow-font-family-body); cursor: pointer; }
 .cal-mini-row button.outside { color: var(--ow-color-on-surface-muted); }
-.cal-mini-row button:hover { background: var(--ow-color-state-hover); }
+.cal-mini-row button:hover { color: var(--ow-color-on-surface); background: var(--ow-color-state-hover); }
 .cal-mini-row button.in-range { background: color-mix(in srgb, var(--ow-color-secondary-container) 55%, transparent); color: var(--ow-color-on-secondary-container); }
 .cal-mini-row button.chosen { background: var(--ow-color-secondary-container); color: var(--ow-color-on-secondary-container); }
 .cal-mini-row button.today { background: var(--ow-color-primary); color: var(--ow-color-on-primary); }

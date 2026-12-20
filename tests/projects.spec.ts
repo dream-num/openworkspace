@@ -1,21 +1,8 @@
-import { expect, test, type Locator } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { instant } from "../platform/intl/src/time";
-import { madeSheet, openProduct, SERVER, startEmpty, tool } from "./support/workspace";
+import { expectSingleFocusRing, madeSheet, openProduct, SERVER, startEmpty, tool } from "./support/workspace";
 
 test.beforeEach(startEmpty);
-
-async function expectSingleFocusRing(field: Locator) {
-  await field.focus();
-  await expect(field).toBeFocused();
-  const wrapper = field.locator("..");
-  await expect(wrapper).toHaveCSS("outline-style", "solid");
-  await expect(wrapper).toHaveCSS("outline-width", "2px");
-  await expect(field).toHaveCSS("border-top-width", "0px");
-  await expect(field).toHaveCSS("outline-style", "none");
-  await expect(field).toHaveCSS("box-shadow", "none");
-  await field.press("Tab");
-  await expect(wrapper).toHaveCSS("outline-style", "none");
-}
 
 test("project search fields show a single focus ring and standalone fields keep their border", async ({ page, request }) => {
   const project = await tool(request, "projects_project_create", { title: "Launch preparation" });

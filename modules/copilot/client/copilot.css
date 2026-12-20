@@ -512,7 +512,7 @@
   font: var(--ow-font-weight-medium) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-body);
 }
 .cp-new { min-height: 44px; background: var(--ow-color-primary-container); color: var(--ow-color-on-primary-container); }
-.cp-new:hover { background: color-mix(in srgb, var(--ow-color-primary) 10%, var(--ow-color-primary-container)); }
+.cp-new:hover:enabled { box-shadow: var(--ow-elevation-control); }
 .cp-tabs { display: flex; flex-direction: column; gap: 2px; padding-block-end: 12px; border-block-end: 1px solid var(--ow-color-outline-variant); }
 .cp-tabs button:hover, .cp-preferences:hover, .cp-sources .cp-history li:hover,
 .cp-back-chat:hover, .cp-dock-button:hover { background: var(--ow-color-state-hover); color: var(--ow-color-on-surface); }

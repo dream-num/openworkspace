@@ -7,6 +7,20 @@ import { readFile } from "node:fs/promises";
  * against: the built page, and the workspace server that keeps the files.
  */
 
+export async function expectSingleFocusRing(field: Locator) {
+  await field.focus();
+  await expect(field).toBeFocused();
+  const wrapper = field.locator("..");
+  await expect(wrapper).toHaveCSS("outline-style", "solid");
+  await expect(wrapper).toHaveCSS("outline-width", "2px");
+  await expect(wrapper).toHaveCSS("outline-offset", /^-\d+px$/);
+  await expect(field).toHaveCSS("border-top-width", "0px");
+  await expect(field).toHaveCSS("outline-style", "none");
+  await expect(field).toHaveCSS("box-shadow", "none");
+  await field.press("Tab");
+  await expect(wrapper).toHaveCSS("outline-style", "none");
+}
+
 export const navigation = (page: Page, name: string) => page.getByRole("navigation", { name: "Main menu" }).getByRole("link", { name, exact: true });
 /** A link of the Drive side column. */
 export const side = (page: Page, name: string) => page.getByRole("navigation", { name: "Drive" }).getByRole("link", { name, exact: true });

@@ -24,9 +24,9 @@
   border: 0; border-radius: var(--ow-radius-pill); color: var(--ow-color-primary); background: transparent;
   padding: 10px 14px; cursor: pointer; font: inherit; font-weight: var(--ow-font-weight-medium);
 }
-.prj-main button:not(:where(.pt-native *, .pc-popup *)):hover, .prj-actions button[aria-pressed="true"], a.prj-row:hover { background: var(--ow-color-surface-tonal); }
+.prj-main button:where(:enabled:hover):not(:where(.pt-native *, .pc-popup *, .dg-share-pill > button, .primary)), .prj-actions button[aria-pressed="true"], a.prj-row:hover { background: var(--ow-color-surface-tonal); }
 .prj-main .primary { color: var(--ow-color-on-primary); background: var(--ow-color-primary); padding-inline: 18px; gap: 6px; }
-.prj-main .primary:hover { box-shadow: var(--ow-shadow-1); }
+.prj-main .primary:hover:not(:disabled) { box-shadow: var(--ow-shadow-1); }
 .prj-main button:not(:where(.pt-native *)):disabled { opacity: .55; cursor: default; }
 .prj-search, .pg-search {
   height: var(--ow-control-height-40); box-sizing: border-box; padding: 0 12px; gap: 8px; max-width: 100%; border-radius: var(--ow-radius-pill);
