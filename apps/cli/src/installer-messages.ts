@@ -20,7 +20,8 @@ export function installerLanguage(locale: string): InstallerLanguage {
 // Both installation commands use the same English server prompt in every locale.
 export function recorderPrompt(retry: string, codecNotice: string) {
   return [
-    "Meeting recording runs on this OWS server. Participants need no extra software.",
+    "Meeting recording runs on this Open Workspace server.",
+    "Participants need no extra software.",
     "Recording stays off until a deployment administrator allows it.",
     "Hosts and co-hosts can then record unless their organization opts out.",
     "",

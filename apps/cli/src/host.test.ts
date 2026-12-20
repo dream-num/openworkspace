@@ -330,7 +330,7 @@ test("server recording asks once in English, defaults to no and never prompts in
   assert.equal(recorderDisabled(recorderHome(data)), true);
   assert.equal(await main(install, shell, {}), exitCodes.ok);
   assert.equal(prompts.length, 1);
-  assert.match(prompts[0], /Meeting recording runs on this OWS server/);
+  assert.match(prompts[0], /Meeting recording runs on this Open Workspace server/);
   assert.match(prompts[0], /Participants need no extra software/);
   assert.match(prompts[0], /deployment administrator/);
   assert.match(prompts[0], /Hosts and co-hosts/);
