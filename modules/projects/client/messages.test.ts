@@ -42,6 +42,10 @@ test("linked project, workflow, run and retrospective labels exist in both langu
 });
 
 test("Projects's Chinese catalog has every message, with its English source's arguments (GLB-021)", async () => {
+  for (const field of ["name", "description"] as const) {
+    const key = `projects.app.projects.${field}` as const;
+    assert.ok(chinese[key], key);
+  }
   const own = Object.fromEntries(Object.entries(chinese).filter(([id]) => id in english));
   assert.deepEqual(await compareCatalogs(english, own), []);
   // The others translate texts whose English is kept in code: the app's name and what it does.

@@ -1,5 +1,7 @@
 // Project messages in Simplified Chinese.
 export default {
+  "projects.app.projects.name": "项目",
+  "projects.app.projects.description": "在项目中安排工作、协作、提交审批和复盘成果。",
   "projects.workspace.actions": "项目操作",
   "projects.plan.eventRelations": "查看「{title}」的关联 · {date}",
   "projects.brief.noDiscussion": "暂无可用于判断的讨论。",

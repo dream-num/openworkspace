@@ -81,6 +81,8 @@
 @media (max-width: 720px) {
   .prj-layout { padding: 4px; }
   .prj-main { padding: 20px 14px; }
+  .prj-bar > .prj-search { width: 100%; }
+  .prj-bar > .prj-search > input { flex: 1; }
   .prj-row { flex-wrap: wrap; gap: 10px; padding-inline: 0; }
   .prj-row > .prj-actions, .prj-row > .prj-muted { width: 100%; padding-inline-start: 26px; }
   .prj-heading h1 { font-size: 22px; }
