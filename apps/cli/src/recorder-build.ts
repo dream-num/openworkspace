@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
-import { cp, copyFile, readFile, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { cp, copyFile, readFile, readdir, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
@@ -90,7 +90,7 @@ async function linkCodec(work: string, prefix: string, output: string, headers: 
   if (process.platform === "win32") {
     const symbols = ["WelsGetCodecVersion", "WelsCreateDecoder", "WelsDestroyDecoder", "WelsCreateSVCEncoder", "WelsDestroySVCEncoder"];
     await writeFile(join(lib, "openh264.def"), ["LIBRARY " + name, "EXPORTS", ...symbols, ""].join("\n"));
-    await run("dlltool", ["-d", "openh264.def", "-l", "libopenh264.dll.a"], { cwd: lib });
+    await run("dlltool", ["-d", "openh264.def", "-l", "libopenh264.a"], { cwd: lib });
   } else {
     await copyFile(join(output, "bin", name), join(lib, process.platform === "darwin" ? "libopenh264.dylib" : "libopenh264.so"));
   }
@@ -111,14 +111,20 @@ export async function buildRecorderTools(output: string, fetcher: typeof fetch, 
     await installCodec(output, fetcher);
     const env = {
       ...Object.fromEntries(Object.entries(process.env).filter(([key]) => /^(PATH|HOME|SYSTEMROOT|WINDIR|TEMP|TMP|TMPDIR|LANG|MSYSTEM|SDKROOT|MACOSX_DEPLOYMENT_TARGET)$/i.test(key))),
-      PKG_CONFIG_PATH: "", PKG_CONFIG_LIBDIR: join(work, "prefix/lib/pkgconfig"),
+      PKG_CONFIG_PATH: "", PKG_CONFIG_LIBDIR: join(work, "prefix/lib/pkgconfig").replaceAll("\\", "/"),
       ...(windows ? { LDFLAGS: "-static-libgcc" } : {}),
     };
     const prefix = windows ? (await run("cygpath", ["-u", join(work, "prefix")])).stdout.trim() : join(work, "prefix");
     const build = async (source: string, args: string[], target: string) => {
       const cwd = join(work, source);
       const options = { cwd, env, maxBuffer: 8 * 1024 * 1024 };
-      await run("sh", ["./configure", "--prefix=" + prefix, ...args], options);
+      try {
+        await run("sh", ["./configure", "--prefix=" + prefix, ...args], options);
+      } catch (error) {
+        const log = await readFile(join(cwd, "ffbuild/config.log"), "utf8").catch(() => "");
+        if (log) console.error(log.split("\n").slice(-28).join("\n"));
+        throw error;
+      }
       await run("make", ["-j2", target], options);
     };
     for (const source of recorderSources) {
@@ -132,7 +138,18 @@ export async function buildRecorderTools(output: string, fetcher: typeof fetch, 
     await build(vpx, ["--target=generic-gnu", "--disable-examples", "--disable-tools", "--disable-docs",
       "--disable-unit-tests", "--disable-vp9", "--disable-vp8-encoder"], "install");
     await linkCodec(work, prefix, output, openh264);
-    await build(ffmpeg, ["--disable-autodetect", ...(process.platform === "darwin" ? ["--extra-ldflags=-Wl,-headerpad_max_install_names"] : []), "--disable-gpl", "--disable-nonfree", "--disable-debug", "--disable-x86asm",
+    if (windows) {
+      // The MSYS shell uses /tmp, but native pkgconf and GCC require drive-qualified paths.
+      const native = join(work, "prefix").replaceAll("\\", "/");
+      for (const file of await readdir(env.PKG_CONFIG_LIBDIR)) {
+        if (!file.endsWith(".pc")) continue;
+        const path = join(env.PKG_CONFIG_LIBDIR, file);
+        await writeFile(path, (await readFile(path, "utf8")).replaceAll(prefix, native));
+      }
+    }
+    await build(ffmpeg, ["--disable-autodetect",
+      ...(windows ? ["--extra-cflags=-I" + prefix + "/include", "--extra-ldflags=-L" + prefix + "/lib -static"] : []),
+      ...(process.platform === "darwin" ? ["--extra-ldflags=-Wl,-headerpad_max_install_names"] : []), "--disable-gpl", "--disable-nonfree", "--disable-debug", "--disable-x86asm",
       "--disable-doc", "--disable-ffplay", "--disable-everything", "--pkg-config-flags=--static", "--enable-libopus", "--enable-libvpx", "--enable-libopenh264",
       "--enable-decoder=libopenh264,libvpx_vp8,vp8,vp9,opus,libopus,flac,pcm_s24le,pcm_s16le,pcm_f64le,pcm_u8",
       "--enable-encoder=libopenh264,libopus,flac,pcm_s24le", "--enable-parser=opus,vp8,vp9,h264,flac",

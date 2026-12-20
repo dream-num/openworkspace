@@ -20,7 +20,8 @@ try {
   const streams = execFileSync(tools.WORKSPACE_FFPROBE, ["-v", "error", "-show_entries", "stream=codec_name", "-of", "csv=p=0", sample], { encoding: "utf8" });
   if (streams.trim().split(/\s+/).join(",") !== "h264,opus") throw new Error("The recorder tools could not encode and probe the meeting sample.");
   const binaries = Object.values(toolsAt(".")).map(path => path.replaceAll("\\", "/"));
-  execFileSync("tar", ["-czf", recorderAsset, "-C", bundle, ...binaries, "NOTICE.txt", "FFmpeg.txt", "Opus.txt", "OpenH264.txt", "libvpx.txt", "libvpx-patents.txt"], { cwd: output });
+  const source = process.platform === "win32" ? execFileSync("cygpath", ["-u", bundle], { encoding: "utf8" }).trim() : bundle;
+  execFileSync("tar", ["-czf", recorderAsset, "-C", source, ...binaries, "NOTICE.txt", "FFmpeg.txt", "Opus.txt", "OpenH264.txt", "libvpx.txt", "libvpx-patents.txt"], { cwd: output });
   const packed = execFileSync("tar", ["-tzf", recorderAsset], { cwd: output, encoding: "utf8" }).split(/\r?\n/);
   if (packed.some(path => /\.(?:dll|dylib|so)(?:\.|$)/i.test(path))) throw new Error("A shared codec must never be included in the tools archive.");
   if (sources) {
