@@ -55,6 +55,7 @@ Admin shows, for every field, the value, whether it is inherited and from where,
 | --- | --- | --- |
 | `WORKSPACE_I18N_DEFAULT_UI_LOCALE` | `en-US` | The deployment's default interface language |
 | `WORKSPACE_I18N_DEFAULT_FORMAT_LOCALE` | `en-US` | The deployment's default format region |
+| `WORKSPACE_I18N_CURRENCY_DISPLAY` | `symbol` | Currency display only. Accepts `symbol`, `narrowSymbol`, `code` or `name`. The amount keeps its own currency. |
 | `WORKSPACE_I18N_FALLBACK_UI_LOCALE` | `en-US` | The last language of every fallback chain; its packs must be complete |
 | `WORKSPACE_I18N_SUPPORTED_UI_LOCALES` | `en-US,zh-CN,ja-JP` | The languages this deployment offers; without it all that have packs |
 | `WORKSPACE_TIME_DEFAULT_ZONE` | `UTC` | The time zone of a new person or resource when nothing else gives one |

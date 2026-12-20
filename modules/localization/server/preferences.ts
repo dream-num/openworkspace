@@ -47,9 +47,9 @@ async function uiLanguage(reader: ConfigReader, at: ConfigContext, setting: Effe
   return { ...selected, key: keys.uiLocale, locked, skipped };
 }
 
-export async function defaultLanguage(configuration: ConfigurationService, organization?: string, target?: ConfigContext): Promise<EffectiveSetting> {
+export async function defaultLanguage(configuration: ConfigurationService, organization?: string, target?: ConfigContext, projection?: ConfigReader): Promise<EffectiveSetting> {
   const at = { ...target, organization };
-  const reader = await configuration.snapshot(at, [keys.allowedUiLocales, keys.uiLocale, fallbackKey]);
+  const reader = projection ?? await configuration.snapshot(at, [keys.allowedUiLocales, keys.uiLocale, fallbackKey]);
   const policy = await reader.resolve(keys.allowedUiLocales, at);
   const setting = await reader.resolve(keys.uiLocale, at);
   const fallback = await reader.resolve(fallbackKey);

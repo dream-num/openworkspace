@@ -63,7 +63,9 @@ export interface ConfigurationService extends ConfigReader {
   snapshot(at: ConfigContext, keys?: readonly string[]): Promise<ConfigReader>;
   /** Checks a change as `change` would and says what it would bring about, without keeping it. */
   preview(key: string, scope: ConfigScope, at: ConfigContext, request: ChangeRequest, evaluateAt?: ConfigContext): Promise<EffectiveSetting>;
-  inspectMember?(key: string, at: ConfigContext, projection: { departments: string[]; groups: string[] }): Promise<{
+  /** A module may resolve its setting against the same projected membership as the stored trace. */
+  inspectMember?(key: string, at: ConfigContext, projection: { departments: string[]; groups: string[] },
+    resolve?: (reader: ConfigReader) => Promise<EffectiveSetting>): Promise<{
     effective: EffectiveSetting; trace: { layer: string; value?: unknown; lock?: string; departmentId?: string; groups?: string[] }[];
   }>;
   change(key: string, scope: ConfigScope, at: ConfigContext, request: ChangeRequest, context?: ExecutionContext): Promise<StoredSettingState>;
@@ -660,13 +662,14 @@ export function createConfiguration(options: {
       // The deployment's secrets come from its environment as they are; the stored ones are references.
       return last.layer === "file" || last.layer === "environment" ? String(last.value) : secrets.read(String(last.value));
     },
-    async inspectMember(key, at, projection) {
+    async inspectMember(key, at, projection, resolve) {
       const definition = known(key);
       if (definition.type === "secret") throw new WorkspaceError("forbidden", "Secret settings cannot be inspected.");
       const lookup = async () => projection.groups;
       const deptLookup = async () => projection.departments;
       const trace = await layers(definition, at, undefined, repository, lookup, deptLookup);
-      const effective = await readerOf(repository, lookup, deptLookup).resolve(key, at);
+      const reader = readerOf(repository, lookup, deptLookup);
+      const effective = await (resolve ? resolve(reader) : reader.resolve(key, at));
       return { effective, trace };
     },
     async preview(key, scope, at, request, evaluateAt) {

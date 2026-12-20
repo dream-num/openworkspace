@@ -75,7 +75,7 @@ export const localization: ServerModule = {
     const read = createPreferences(configuration, (workspace, locale) => current.pack(workspace, locale));
     services.provide(LOCALIZATION, {
       resolve: async (subject) => (await read(subject)).context,
-      defaultLanguage: (organization, target) => defaultLanguage(configuration, organization, target),
+      defaultLanguage: (organization, target, reader) => defaultLanguage(configuration, organization, target, reader),
     });
     configuration.onChange("localization", async (scope, at, changes, reader, context) => {
       if (!context || scope === "installation") throw new WorkspaceError("forbidden", "A localization change needs a caller in the organization.");

@@ -167,9 +167,20 @@ test("department defaults, group exceptions and locks follow the member without 
   assert.equal((await capability(reset, { expectedVersions: { formatLocale: 1 } }, member)).body.context.formatLocale, "en-GB");
   await manage(admin, { key: keys.allowedUiLocales, value: ["en-US"], expectedVersion: 0 });
   assert.equal((await read()).context.uiLocale, "en-US");
+  const inspect = async (primaryDepartmentId: string) => {
+    const view = await manage("admin.setting.member", { userId: "lee", assignment: { primaryDepartmentId, secondaryDepartmentIds: [] } });
+    return view.settings.find((setting: { key: string }) => setting.key === keys.uiLocale);
+  };
+  const restricted = await inspect(sibling.id);
+  assert.equal(restricted.effective.value, "en-US");
+  assert.equal(restricted.next.value, "en-US");
+  assert.ok(restricted.trace.some((entry: { value?: string }) => entry.value === "zh-CN"));
   await manage(admin, { key: keys.allowedUiLocales, expectedVersion: 1 });
   assert.equal((await read()).context.uiLocale, "zh-CN");
   await assign(sibling.id);
+  const transfer = await inspect(team.id);
+  assert.equal(transfer.effective.value, "en-US");
+  assert.equal(transfer.next.value, "zh-CN");
   const moved = await read();
   assert.equal(moved.context.uiLocale, "en-US");
   assert.equal(moved.context.timeZone, "Europe/Paris");
