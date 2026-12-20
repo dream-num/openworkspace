@@ -241,6 +241,7 @@ test.describe("U5: Google interface pack baseline", () => {
 
     // 10. Drive phone light (390x844)
     await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.locator("html")).toHaveAttribute("data-form-factor", "mobile");
     await page.goto("/#/files");
     await expect(page.getByRole("searchbox", { name: "Search in Drive" })).toBeVisible();
     await stabilize(page);
