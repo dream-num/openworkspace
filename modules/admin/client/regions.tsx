@@ -7,6 +7,7 @@ import { translateText, useLocale, useT } from "@open-workspace/client-core/i18n
 import { errorText } from "@open-workspace/client-core/shell";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
+import { providerName } from "./provider-name";
 import "./regions.css";
 
 /*
@@ -183,8 +184,8 @@ export default function Regions() {
         </tr></thead>
         <tbody>{compliance.services.map((svc) => (
           <tr key={svc.service}>
-            <td className="ad-record-title"><strong>{svc.label}</strong></td>
-            <td data-label={t("admin.regions.compliance.providers")}>{svc.providers.length ? svc.providers.map((p) => p.name).join(", ") : t("admin.regions.compliance.none")}</td>
+            <td className="ad-record-title"><strong>{translateText(`admin.admin.region.${svc.service}`, svc.label)}</strong></td>
+            <td data-label={t("admin.regions.compliance.providers")}>{svc.providers.length ? svc.providers.map(providerName).join(", ") : t("admin.regions.compliance.none")}</td>
             <td data-label={t("admin.regions.compliance.region")}>{svc.providers.length ? [...new Set(svc.providers.map((p) => p.region ?? t("admin.regions.compliance.undeclared")))].join(", ") : "—"}</td>
             <td className="ad-record-status"><span className={`ad-status ${svc.status === "compliant" ? "rg-ok" : svc.status === "non_compliant" ? "rg-failed" : "rg-warning"}`}>
               {t(`admin.regions.compliance.serviceStatus.${svc.status}`)}

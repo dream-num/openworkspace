@@ -1,0 +1,18 @@
+export default {
+  "region.operations.icu": "运行环境支持全部 {count, number} 种界面语言的格式（ICU {version}）。",
+  "region.operations.fallback": "运行环境不支持 {tags} 的格式。数字和日期将使用后备格式。请使用带完整 ICU 数据的 Node.js。",
+  "region.operations.timeZones": "IANA 时区数据库版本为 {version}，包含 {count, number} 个时区。",
+  "region.operations.unknownZone": "无法确定时区数据库的版本，因此不会用它制定计划。",
+  "region.operations.zoneFailure": "时区数据不可靠（{reason}）。依赖这些数据的计划和截止时间处理已暂停。",
+  "region.operations.languages": "{count, number} 种界面语言中有 {missing, number} 种尚无译文，当前使用后备语言。",
+  "region.operations.complete": "所有界面语言均有对应译文。",
+  "region.operations.fonts": "此服务器未注册字体集，尚未管理中文、日文、韩文和阿拉伯文所用的字体及版本。",
+  "region.operations.providerFailure": "{modules} 无法说明其提供商在哪里存储和处理数据。{reason}",
+  "region.operations.providers": "{count, number} 个提供商已声明数据存储和处理位置。",
+  "region.operations.none": "没有模块声明使用工作区自有存储之外的提供商。",
+  "region.operations.residency": "数据驻留检查运行正常。政策来自 {keys}。",
+  "region.operations.residencyFailure": "无法执行数据驻留检查，已暂停存储、处理或发送组织数据的工作。{reason}",
+  "region.operations.moves": "可将组织迁往其他区域。",
+  "region.operations.noMoves": "此部署仅运行一个区域。可以制定迁移计划，但无法启动迁移。",
+  "region.operations.unknown": "未知",
+};

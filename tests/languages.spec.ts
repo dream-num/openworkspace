@@ -21,6 +21,29 @@ const missing = (page: Page) => page.evaluate(() =>
 // Each kind of file and how many of its home page's template cards to open: the blank one, and one from a template.
 const kinds: [string, number][] = [["doc", 2], ["smartdoc", 2], ["sheet", 2], ["slide", 2], ["base", 1], ["board", 1], ["pdf", 1]];
 
+test("administrator roles and the privilege picker translate registered names and descriptions", async ({ page, request }) => {
+  await setLanguage(request, "zh-CN");
+  await page.goto("/#/admin/p/console.roles");
+  await expect(page.getByText("超级管理员", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "创建自定义角色" }).click();
+  await expect(page.getByText("语言包", { exact: true }).last()).toBeVisible();
+  await expect(page.getByText("验证、发布和回滚语言包，管理组织翻译术语表。")).toBeVisible();
+  expect(await missing(page)).toEqual([]);
+});
+
+test("administrator reports use the current language for server findings", async ({ page, request }) => {
+  await setLanguage(request, "zh-CN");
+  await page.goto("/#/admin/p/console.posture");
+  await expect(page.getByRole("heading", { name: "启用两步验证或硬件安全密钥" })).toBeVisible();
+  await page.goto("/#/admin/p/rtc.settings");
+  await expect(page.getByText(/未设置 STUN 或 TURN 服务器/)).toBeVisible();
+  await page.goto("/#/admin/p/region.settings");
+  await expect(page.getByText("云端硬盘目录和对象存储", { exact: true })).toBeVisible();
+  await page.goto("/#/admin/p/region.operations");
+  await expect(page.getByText(/运行环境支持全部 .* 种界面语言/)).toBeVisible();
+  await expect(page.getByText(/IANA 时区数据库版本/)).toBeVisible();
+});
+
 test("dynamic group examples translate the job title and preserve CEL identifiers", async ({ page, request }) => {
   for (const [locale, pack, create, mode, title] of [
     ["en-US", "google", "Create dynamic group", "Expression (CEL)", "Sales manager"],

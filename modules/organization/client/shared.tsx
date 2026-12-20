@@ -4,14 +4,21 @@ import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type R
 import { useSession } from "@open-workspace/client-core/account";
 import { holdsPrivilege, isSuperAdministrator, useAdminGrants } from "@open-workspace/client-core/admin";
 import { CapabilityRefusal, callCapability as capability } from "@open-workspace/client-core/capabilities";
-import { useLocale, useT } from "@open-workspace/client-core/i18n";
+import { translateText, useLocale, useT } from "@open-workspace/client-core/i18n";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { errorText, Modal } from "@open-workspace/client-core/shell";
+import { isPrebuiltAdminRoleId } from "@open-workspace/core/admin-roles";
 import type { AdminPrivilegeId } from "@open-workspace/core/admin-privileges";
 import { administers, type Member, type WorkspaceRole } from "@open-workspace/core/organization";
 import "./organization.css";
 
 export { capability };
+
+/** Only registry roles have translated labels. A custom role's name and description belong to its author. */
+export function adminRoleText(id: string, text: string = id, part: "name" | "description" = "name") {
+  if (!isPrebuiltAdminRoleId(id)) return text;
+  return translateText(`organization.admin.role.${id.slice("prebuilt:".length)}.${part}`, text);
+}
 
 export function HeadsDialog({ title, lead, headIds, members, onClose, save }: {
   title: string;

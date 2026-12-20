@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSession } from "@open-workspace/client-core/account";
 import type { AdminPageProps } from "@open-workspace/client-core/admin";
+import { capabilityLabel } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
 import { routes } from "@open-workspace/core/api";
@@ -18,6 +19,7 @@ const developerAddress = "#/admin/p/console.developers";
 function CapabilityDetails({ entry }: { entry: CatalogEntry }) {
   const t = useT();
   return <div className="ad-developer-details">
+    <p className="ad-hint">{entry.description}</p>
     <ul aria-label={t("admin.developer.channels")}>
       {channels.map((channel) => <li key={channel}>
         <strong>{t(`admin.channel.${channel}`)}</strong>{" "}
@@ -48,8 +50,11 @@ function Catalog() {
   }, []);
 
   const search = query.trim().toLocaleLowerCase(locale);
-  const matches = entries?.filter((entry) => `${entry.id} ${entry.description}`.toLocaleLowerCase(locale).includes(search))
-    .sort((left, right) => left.id.localeCompare(right.id, locale));
+  const catalog = useMemo(() => entries?.map(entry => ({
+    entry, label: capabilityLabel(t, entry.id, { description: entry.description }),
+  })).sort((left, right) => left.entry.id.localeCompare(right.entry.id, locale)), [entries, locale, t]);
+  const matches = catalog?.filter(({ entry, label }) =>
+    `${entry.id} ${label} ${entry.description}`.toLocaleLowerCase(locale).includes(search));
   return <section className="ad-section">
     <h2>{t("admin.developer.capabilities")}</h2>
     <div className="ad-filters">
@@ -61,13 +66,13 @@ function Catalog() {
     {matches && (matches.length ? <div className="ad-developer-scroll">
       <table className="ad-table ad-records ad-developer-catalog" aria-label={t("admin.developer.capabilities")}>
         <thead><tr><th>{t("admin.audit.capability")}</th><th>{t("admin.developer.availability")}</th></tr></thead>
-        <tbody>{matches.map((entry) => <tr key={entry.id}>
+        <tbody>{matches.map(({ entry, label }) => <tr key={entry.id}>
           <td><details open={opened === entry.id}>
             <summary onClick={(event) => { event.preventDefault(); setOpened((id) => id === entry.id ? undefined : entry.id); }}>
               <code className="ad-code">{entry.id}</code>
             </summary>
             {opened === entry.id && <CapabilityDetails entry={entry}/>}
-          </details><p className="ad-hint">{entry.description}</p></td>
+          </details><p className="ad-hint">{label}</p></td>
           <td><span className={`ad-status${entry.availability.state === "ready" ? "" : " not_loaded"}`}>
             {t(`admin.developer.state.${entry.availability.state}`)}
           </span>{entry.availability.reason && <p className="ad-hint">{entry.availability.reason}</p>}</td>

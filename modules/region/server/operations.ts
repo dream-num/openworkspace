@@ -1,3 +1,7 @@
+import type { ExecutionContext } from "@open-workspace/core/context";
+import { moduleMessages } from "@open-workspace/server-core/localization";
+import english from "./messages.ts";
+import chinese from "./messages.zh-CN.ts";
 import type { SettingTranslation } from "@open-workspace/core/configuration";
 import { interfaceLanguages } from "@open-workspace/core/localization";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
@@ -42,6 +46,8 @@ const formats = (tag: string) => {
   try { return Intl.DateTimeFormat.supportedLocalesOf([tag]).length === 1 && Intl.NumberFormat.supportedLocalesOf([tag]).length === 1; } catch { return false; }
 };
 
+const operationsMessages = moduleMessages(english, { "zh-CN": chinese });
+
 export function createOperations(options: {
   repository: RegionRepository;
   configuration: ConfigurationService;
@@ -52,14 +58,15 @@ export function createOperations(options: {
   zones?(): ZoneReport;
 }) {
   const { repository, configuration, residency, home } = options;
-  return async function report(workspace: string): Promise<OperationsReport> {
+  return async function report(workspace: string, context: ExecutionContext): Promise<OperationsReport> {
+    const t = await operationsMessages(context);
     const checks: OperationsCheck[] = [];
     const versions = process.versions as Record<string, string | undefined>;
     const languages = interfaceLanguages.map(({ tag, name, state }) => ({ tag, name, texts: state, formats: formats(tag) }));
     const fullIcu = languages.every((language) => language.formats);
     checks.push(fullIcu
-      ? { id: "icu", state: "ok", affects: "display", message: `The runtime formats all ${languages.length} interface languages itself (ICU ${versions.icu ?? "unknown"}).` }
-      : { id: "icu", state: "degraded", affects: "display", message: `The runtime does not format ${languages.filter((language) => !language.formats).map((language) => language.tag).join(", ")} itself: numbers and dates in them are shown in a fallback's form. Run Node.js with full ICU.` });
+      ? { id: "icu", state: "ok", affects: "display", message: t("region.operations.icu", { count: languages.length, version: versions.icu ?? t("region.operations.unknown") }) }
+      : { id: "icu", state: "degraded", affects: "display", message: t("region.operations.fallback", { tags: languages.filter((language) => !language.formats).map((language) => language.tag).join(", ") }) });
 
     let timeZones: ZoneReport;
     try {
@@ -68,14 +75,14 @@ export function createOperations(options: {
       timeZones = { tzdb: "unknown", zones: 0, failed: [error instanceof Error ? error.message : String(error)], ok: false, authoritative: false };
     }
     checks.push(timeZones.authoritative
-      ? { id: "timeZones", state: "ok", affects: "business", message: `Time zones are release ${timeZones.tzdb} of the IANA database, with ${timeZones.zones} zones.` }
-      : { id: "timeZones", state: "failed", affects: "business", message: timeZones.ok ? "The release of the time zone database is not known here, so schedules are not planned by it." : `Time zones cannot be trusted here (${timeZones.failed.join(", ")}): schedules and deadlines that depend on them stop.` });
+      ? { id: "timeZones", state: "ok", affects: "business", message: t("region.operations.timeZones", { version: timeZones.tzdb, count: timeZones.zones }) }
+      : { id: "timeZones", state: "failed", affects: "business", message: timeZones.ok ? t("region.operations.unknownZone") : t("region.operations.zoneFailure", { reason: timeZones.failed.join(", ") }) });
 
     const fallback = languages.filter((language) => language.texts === "fallback");
     checks.push(fallback.length
-      ? { id: "languages", state: "degraded", affects: "display", message: `${fallback.length} of ${languages.length} interface languages have no texts of their own yet and are shown in their fallback language.` }
-      : { id: "languages", state: "ok", affects: "display", message: "Every interface language has texts of its own." });
-    checks.push({ id: "fonts", state: "degraded", affects: "display", message: "This server registers no font set: which fonts cover Chinese, Japanese, Korean and Arabic, and in which version, is not managed here yet." });
+      ? { id: "languages", state: "degraded", affects: "display", message: t("region.operations.languages", { missing: fallback.length, count: languages.length }) }
+      : { id: "languages", state: "ok", affects: "display", message: t("region.operations.complete") });
+    checks.push({ id: "fonts", state: "degraded", affects: "display", message: t("region.operations.fonts") });
 
     // The residency check is asked the way an operation would ask it. Failing, it stops work; it never passes it.
     let registered = false;
@@ -94,13 +101,13 @@ export function createOperations(options: {
       }));
       const silent = declared.filter((entry) => entry.failed);
       checks.push(silent.length
-        ? { id: "providers", state: "failed", affects: "business", message: `${silent.map((entry) => entry.module).join(", ")} could not say where its providers keep and compute data: ${silent[0].failed}` }
-        : { id: "providers", state: "ok", affects: "business", message: declared.length ? `${providers.length} ${providers.length === 1 ? "provider has" : "providers have"} declared where they keep and compute data.` : "No module has declared providers outside the workspace's own stores." });
-      checks.push({ id: "residency", state: "ok", affects: "business", message: `The residency check answers. The policy is read from ${Object.values(policyKeys).join(", ")}.` });
+        ? { id: "providers", state: "failed", affects: "business", message: t("region.operations.providerFailure", { modules: silent.map((entry) => entry.module).join(", "), reason: silent[0].failed ?? t("region.operations.unknown") }) }
+        : { id: "providers", state: "ok", affects: "business", message: declared.length ? t("region.operations.providers", { count: providers.length }) : t("region.operations.none") });
+      checks.push({ id: "residency", state: "ok", affects: "business", message: t("region.operations.residency", { keys: Object.values(policyKeys).join(", ") }) });
     } catch (error) {
-      checks.push({ id: "residency", state: "failed", affects: "business", message: `The residency check cannot be made, so work that stores, processes or sends an organization's data stops: ${error instanceof Error ? error.message : String(error)}` });
+      checks.push({ id: "residency", state: "failed", affects: "business", message: t("region.operations.residencyFailure", { reason: error instanceof Error ? error.message : String(error) }) });
     }
-    checks.push({ id: "moves", state: "ok", affects: "business", message: options.moves ? "Something carries data to another region here: organizations can be moved." : "This deployment runs one region. Nothing carries data to another, so a move can be planned and not started." });
+    checks.push({ id: "moves", state: "ok", affects: "business", message: options.moves ? t("region.operations.moves") : t("region.operations.noMoves") });
 
     // What was changed and waits for the server to start again.
     const pending: OperationsReport["pending"] = [];

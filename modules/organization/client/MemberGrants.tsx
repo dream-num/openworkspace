@@ -8,7 +8,7 @@ import { adminPrivilegeIds, type AdminRoleAssignment, type AdminPrivilegeDefinit
 import { delegatableAdminPrivileges, DEFAULT_DEPARTMENT_ADMIN_ROLE, type AdminScope, type Department } from "@open-workspace/core/departments";
 import type { Member } from "@open-workspace/core/organization";
 import { useHandover } from "./FormerMembers";
-import { useDate, useReader, useRoleName } from "./shared";
+import { adminRoleText, useDate, useReader, useRoleName } from "./shared";
 import "./member-grants.css";
 
 const base = "#/admin/p/console.roles";
@@ -81,7 +81,7 @@ export function MemberGrants({ member, members, assignments, scopes, revision, d
       const direct = grant.principalKind === "user";
       const label = "role" in grant
         ? grant.role === DEFAULT_DEPARTMENT_ADMIN_ROLE ? t("organization.grants.departmentAdmin") : grant.role
-        : grant.roleName ?? grant.roleId;
+        : adminRoleText(grant.roleId, grant.roleName);
       const privileges = "role" in grant ? grant.privileges : grant.effectivePrivileges ?? [];
       const delegate = privileges.some(id => id === adminPrivilegeIds.adminScopesManage || id === adminPrivilegeIds.adminRolesManage);
       return <article className="og-grant-row" key={grant.id}>

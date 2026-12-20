@@ -18,7 +18,7 @@ import { adminPrivilegeIds } from "@open-workspace/core/admin-privileges";
 import type { AdminRoleAssignment } from "@open-workspace/core/admin-roles";
 import { DepartmentMail } from "./DepartmentMail";
 import type { Group, Member } from "@open-workspace/core/organization";
-import { capability, Failure, FormDialog, HeadsDialog, Heading, useAnswer, useReader, useRefusal } from "./shared";
+import { adminRoleText, capability, Failure, FormDialog, HeadsDialog, Heading, useAnswer, useReader, useRefusal } from "./shared";
 
 /*
  * Directory › Departments (BP51 Step A; DEP-030): manages the organization's rooted department tree,
@@ -604,7 +604,7 @@ export default function Departments({ route, delegatedScopes }: AdminPageProps) 
                             {coveringAdmins.map(({ assignment, scopePath, inherited }) => (
                               <li key={assignment.id} className="og-dept-head-chip">
                                 {assignment.principalKind === "user" ? <PersonChip id={assignment.principalId} name={assignment.principalName}/> : <strong>{assignment.principalName ?? assignment.principalId}</strong>}
-                                <span className="og-dept-badge primary">{assignment.roleName ?? assignment.roleId}</span>
+                                <span className="og-dept-badge primary">{adminRoleText(assignment.roleId, assignment.roleName)}</span>
                                 <small>{inherited ? t("organization.departments.adminInheritedFrom", { path: scopePath }) : scopePath}</small>
                               </li>
                             ))}

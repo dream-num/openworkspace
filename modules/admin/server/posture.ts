@@ -15,7 +15,12 @@ import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { Config } from "@open-workspace/server-core/config";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { RetentionPort } from "@open-workspace/server-core/retention";
+import { moduleMessages } from "@open-workspace/server-core/localization";
+import english from "./messages.ts";
+import chinese from "./messages.zh-CN.ts";
 import type { PostureSignals } from "@open-workspace/server-core/security-posture";
+
+const postureMessages = moduleMessages(english, { "zh-CN": chinese });
 
 /*
  * Security posture recommendations (BP31):
@@ -109,18 +114,30 @@ export function securityPostureCapabilities(options: SecurityPostureOptions): Ca
       const scimActive = (identitySignal?.scimActiveTokenCount ?? 0) > 0;
       const hasRetention = retentionRules.length > 0 || retentionHolds.length > 0;
 
+      const t = await postureMessages(context);
+      const toggle = (on: boolean) => on ? t("admin.posture.value.on") : t("admin.posture.value.off");
+      const requirement = (value: string) => {
+        if (value === "required") return t("admin.posture.value.required");
+        if (value === "optional") return t("admin.posture.value.optional");
+        if (value === "disabled") return t("admin.posture.value.disabled");
+        return value;
+      };
+      const step = requirement(secondStep);
+      const keys = requirement(securityKey);
+      const policy = joinPolicy === "anyone" ? t("admin.posture.value.anyone")
+        : joinPolicy === "domain" ? t("admin.posture.value.domain") : t("admin.posture.value.invitation");
       const checks: SecurityPostureCheck[] = [
         {
           id: "auth.mfa",
           category: "authentication",
           severity: "high",
           status: mfaEnforced ? "pass" : "action_needed",
-          title: "Enforce 2-Step Verification or hardware security keys",
+          title: t("admin.posture.auth.mfa.title"),
           summary: mfaEnforced
-            ? `2-Step Verification is ${secondStep} and security keys are ${securityKey}.`
-            : "Members can sign in with a password alone without a required second authentication factor.",
-          recommendation: "Require 2-Step Verification or hardware security keys for all members to block credential-stuffing and phishing attacks.",
-          currentValue: `2-Step: ${secondStep}, Security keys: ${securityKey}`,
+            ? t("admin.posture.auth.mfa.pass", { step, keys })
+            : t("admin.posture.auth.mfa.fail"),
+          recommendation: t("admin.posture.auth.mfa.recommendation"),
+          currentValue: t("admin.posture.auth.mfa.current", { step, keys }),
           remediationHref: "#/admin/p/identity.authentication",
           remediationCapability: "admin.setting.change",
           settingKey: signInRequirementKeys.secondStep,
@@ -131,14 +148,12 @@ export function securityPostureCapabilities(options: SecurityPostureOptions): Ca
           category: "transport",
           severity: "high",
           status: requireEncrypted && deploymentHttps ? "pass" : "action_needed",
-          title: "Require encrypted HTTPS/TLS connections",
+          title: t("admin.posture.transport.https.title"),
           summary: requireEncrypted && deploymentHttps
-            ? "HTTPS is active and unencrypted requests are refused with HSTS enabled."
-            : !requireEncrypted
-              ? "The organization does not currently enforce encrypted connections (TLS/HSTS)."
-              : "Require encrypted connections is on, but WORKSPACE_URL is not configured with https://.",
-          recommendation: "Serve the workspace over HTTPS and enable Require encrypted connections so all sign-ins, API calls, and SCIM requests enforce TLS.",
-          currentValue: `Enforced: ${requireEncrypted ? "on" : "off"}, Deployment URL: ${deploymentHttps ? "https" : "http"}`,
+            ? t("admin.posture.transport.https.pass")
+            : !requireEncrypted ? t("admin.posture.transport.https.off") : t("admin.posture.transport.https.url"),
+          recommendation: t("admin.posture.transport.https.recommendation"),
+          currentValue: t("admin.posture.transport.https.current", { enabled: toggle(requireEncrypted), scheme: deploymentHttps ? "https" : "http" }),
           remediationHref: "#/admin/p/identity.transport",
           remediationCapability: "admin.setting.change",
           settingKey: transportSettingKeys.requireEncrypted,
@@ -149,12 +164,12 @@ export function securityPostureCapabilities(options: SecurityPostureOptions): Ca
           category: "authentication",
           severity: "high",
           status: pwStrongEnough ? "pass" : "action_needed",
-          title: "Strengthen organization password policy",
+          title: t("admin.posture.auth.password_policy.title"),
           summary: pwStrongEnough
-            ? `Minimum length is ${pwMinLength} characters with strong password checks enabled and reuse blocked.`
-            : `Minimum length is ${pwMinLength} characters (recommended: >= 12), strong checks: ${pwStrong ? "on" : "off"}, reuse allowed: ${pwReuse ? "yes" : "no"}.`,
-          recommendation: "Set minimum password length to at least 12 characters, enforce strong passwords, and disallow password reuse.",
-          currentValue: `Min length: ${pwMinLength}, Strong: ${pwStrong ? "on" : "off"}, Reuse: ${pwReuse ? "allowed" : "blocked"}`,
+            ? t("admin.posture.auth.password_policy.pass", { length: pwMinLength })
+            : t("admin.posture.auth.password_policy.fail", { length: pwMinLength, strong: toggle(pwStrong), reuse: toggle(pwReuse) }),
+          recommendation: t("admin.posture.auth.password_policy.recommendation"),
+          currentValue: t("admin.posture.auth.password_policy.current", { length: pwMinLength, strong: toggle(pwStrong), reuse: toggle(pwReuse) }),
           remediationHref: "#/admin/p/identity.passwords",
           remediationCapability: "admin.setting.change",
           settingKey: passwordPolicyKeys.minLength,
@@ -165,12 +180,12 @@ export function securityPostureCapabilities(options: SecurityPostureOptions): Ca
           category: "authentication",
           severity: "medium",
           status: ssoEnabled ? "pass" : "action_needed",
-          title: "Configure enterprise Single Sign-On (OIDC or SAML 2.0)",
+          title: t("admin.posture.auth.sso.title"),
           summary: ssoEnabled
-            ? `${identitySignal?.enabledSsoProviderCount ?? 0} organization SSO provider(s) enabled${config.oidc.issuer ? " plus deployment OIDC" : ""}.`
-            : "No external SAML 2.0 or OIDC identity provider is currently enabled for this organization.",
-          recommendation: "Connect Okta, Microsoft Entra ID, or Google Workspace via SAML 2.0 or OIDC in Single sign-on for centralized identity lifecycle control.",
-          currentValue: ssoEnabled ? "Configured" : "Not configured",
+            ? t("admin.posture.auth.sso.pass", { count: identitySignal?.enabledSsoProviderCount ?? 0, deployment: config.oidc.issuer ? "yes" : "no" })
+            : t("admin.posture.auth.sso.fail"),
+          recommendation: t("admin.posture.auth.sso.recommendation"),
+          currentValue: ssoEnabled ? t("admin.posture.value.configured") : t("admin.posture.value.notConfigured"),
           remediationHref: "#/admin/p/identity.sso",
           remediationCapability: "identity.sso.provider.create",
           weight: 10,
@@ -180,12 +195,12 @@ export function securityPostureCapabilities(options: SecurityPostureOptions): Ca
           category: "sharing",
           severity: "medium",
           status: trustedDomainsOnly ? "pass" : "action_needed",
-          title: "Restrict external sharing and guest invitations to trusted domains",
+          title: t("admin.posture.sharing.trusted_domains.title"),
           summary: trustedDomainsOnly
-            ? `External sharing is restricted to verified and trusted partner domains (${orgSignal?.trustedDomainsCount ?? 0} partner domain(s)).`
-            : "Members can share files, invite guests, and message any external domain.",
-          recommendation: "Turn on Trusted partner domains to prevent accidental data leakage to unapproved external domains.",
-          currentValue: trustedDomainsOnly ? `Trusted domains only (${orgSignal?.trustedDomainsCount ?? 0} listed)` : "Unrestricted external domains",
+            ? t("admin.posture.sharing.trusted_domains.pass", { count: orgSignal?.trustedDomainsCount ?? 0 })
+            : t("admin.posture.sharing.trusted_domains.fail"),
+          recommendation: t("admin.posture.sharing.trusted_domains.recommendation"),
+          currentValue: trustedDomainsOnly ? t("admin.posture.sharing.trusted_domains.current", { count: orgSignal?.trustedDomainsCount ?? 0 }) : t("admin.posture.sharing.trusted_domains.unrestricted"),
           remediationHref: "#/admin/p/organization.trustedDomains",
           remediationCapability: "admin.setting.change",
           settingKey: trustedDomainSettingKeys.only,
@@ -196,14 +211,12 @@ export function securityPostureCapabilities(options: SecurityPostureOptions): Ca
           category: "directory",
           severity: "high",
           status: adminHygienePass ? "pass" : "action_needed",
-          title: "Enforce least-privilege administrator roles and controlled join policy",
+          title: t("admin.posture.directory.admin_hygiene.title"),
           summary: adminHygienePass
-            ? `Join policy is "${joinPolicy}" with ${activeAdmins} active administrator(s) out of ${activeMembers} active member(s).`
-            : joinPolicy === "anyone"
-              ? "Organization join policy is set to 'anyone', allowing any authenticated account to join automatically."
-              : `${activeAdmins} of ${activeMembers} active members hold organization administrator privileges.`,
-          recommendation: "Keep join policy restricted to invitation or verified domain, and limit organization administrator roles to dedicated IT operators.",
-          currentValue: `Join policy: ${joinPolicy}, Admins: ${activeAdmins}/${activeMembers}`,
+            ? t("admin.posture.directory.admin_hygiene.pass", { policy, admins: activeAdmins, members: activeMembers })
+            : joinPolicy === "anyone" ? t("admin.posture.directory.admin_hygiene.open") : t("admin.posture.directory.admin_hygiene.excess", { admins: activeAdmins, members: activeMembers }),
+          recommendation: t("admin.posture.directory.admin_hygiene.recommendation"),
+          currentValue: t("admin.posture.directory.admin_hygiene.current", { policy, admins: activeAdmins, members: activeMembers }),
           remediationHref: "#/admin/p/organization.users",
           remediationCapability: "organization.member.update",
           weight: 10,
@@ -213,12 +226,12 @@ export function securityPostureCapabilities(options: SecurityPostureOptions): Ca
           category: "authentication",
           severity: "medium",
           status: sessionsTight ? "pass" : "action_needed",
-          title: "Bound web and connected-app session lifetimes",
+          title: t("admin.posture.auth.session_lifetime.title"),
           summary: sessionsTight
-            ? `Web sessions expire after ${webSessionHours}h and connected-app sessions after ${appSessionHours}h.`
-            : `Web session lifetime is ${webSessionHours}h (recommended: <= 168h) and app session lifetime is ${appSessionHours}h (recommended: <= 24h).`,
-          recommendation: "Shorten web session lifetime to 7 days (168 hours) or less and connected-app session lifetime to 24 hours or less.",
-          currentValue: `Web: ${webSessionHours}h, Connected apps: ${appSessionHours}h`,
+            ? t("admin.posture.auth.session_lifetime.pass", { web: webSessionHours, apps: appSessionHours })
+            : t("admin.posture.auth.session_lifetime.fail", { web: webSessionHours, apps: appSessionHours }),
+          recommendation: t("admin.posture.auth.session_lifetime.recommendation"),
+          currentValue: t("admin.posture.auth.session_lifetime.current", { web: webSessionHours, apps: appSessionHours }),
           remediationHref: "#/admin/p/identity.sessions",
           remediationCapability: "admin.setting.change",
           settingKey: sessionSettingKeys.web,
@@ -239,12 +252,12 @@ export function securityPostureCapabilities(options: SecurityPostureOptions): Ca
                 && mailSignal.dmarcReadyDomains >= mailSignal.configuredDomains);
             return filtersGood && dnsGood ? "pass" : "action_needed";
           })(),
-          title: "Verify Mail security filtering and SPF/DKIM/DMARC protection",
+          title: t("admin.posture.mail.security.title"),
           summary: (spamFilter && virusScan && blockExec)
-            ? `Spam filtering, virus scanning, and executable attachment blocking are enabled${mailSignal && mailSignal.configuredDomains > 0 ? ` (${mailSignal.dkimReadyDomains}/${mailSignal.configuredDomains} domains DKIM/SPF/DMARC verified)` : ""}.`
-            : `Mail protection gaps detected (spam: ${spamFilter ? "on" : "off"}, virus scan: ${virusScan ? "on" : "off"}, block executables: ${blockExec ? "on" : "off"}).`,
-          recommendation: "Keep spam filtering, malware scanning, and executable attachment blocking enabled, and verify SPF, DKIM, and DMARC records for all mail domains.",
-          currentValue: `Spam: ${spamFilter ? "on" : "off"}, Virus: ${virusScan ? "on" : "off"}, Block executables: ${blockExec ? "on" : "off"}`,
+            ? t("admin.posture.mail.security.pass", { domains: mailSignal?.configuredDomains ?? 0, ready: mailSignal?.dkimReadyDomains ?? 0 })
+            : t("admin.posture.mail.security.fail", { spam: toggle(spamFilter), virus: toggle(virusScan), block: toggle(blockExec) }),
+          recommendation: t("admin.posture.mail.security.recommendation"),
+          currentValue: t("admin.posture.mail.security.current", { spam: toggle(spamFilter), virus: toggle(virusScan), block: toggle(blockExec) }),
           remediationHref: "#/admin/p/mail.settings",
           remediationCapability: "admin.setting.change",
           settingKey: "mail.security.spamFilterEnabled",
@@ -255,12 +268,12 @@ export function securityPostureCapabilities(options: SecurityPostureOptions): Ca
           category: "governance",
           severity: "medium",
           status: hasRetention ? "pass" : "action_needed",
-          title: "Configure data retention rules or legal holds",
+          title: t("admin.posture.governance.retention.title"),
           summary: hasRetention
-            ? `${retentionRules.length} retention rule(s) and ${retentionHolds.length} active legal hold(s) configured.`
-            : "No retention rules or legal holds are configured for this organization.",
-          recommendation: "Define organization retention policies or legal holds in Admin > Security > Retention to meet compliance and discovery requirements.",
-          currentValue: `Rules: ${retentionRules.length}, Holds: ${retentionHolds.length}`,
+            ? t("admin.posture.governance.retention.pass", { rules: retentionRules.length, holds: retentionHolds.length })
+            : t("admin.posture.governance.retention.fail"),
+          recommendation: t("admin.posture.governance.retention.recommendation"),
+          currentValue: t("admin.posture.governance.retention.current", { rules: retentionRules.length, holds: retentionHolds.length }),
           remediationHref: "#/admin/p/console.retention",
           remediationCapability: "admin.retention.rule.create",
           weight: 6,
@@ -270,12 +283,12 @@ export function securityPostureCapabilities(options: SecurityPostureOptions): Ca
           category: "directory",
           severity: "low",
           status: scimActive ? "pass" : "action_needed",
-          title: "Automate user offboarding with inbound SCIM 2.0",
+          title: t("admin.posture.directory.scim.title"),
           summary: scimActive
-            ? `${identitySignal?.scimActiveTokenCount} active SCIM 2.0 provisioning token(s) configured.`
-            : "No inbound SCIM 2.0 provisioning token is active; employee offboarding relies on manual suspension.",
-          recommendation: "Create a scoped SCIM 2.0 bearer token and connect Okta, Microsoft Entra ID, or Google Cloud Identity so deactivated employees lose sessions immediately.",
-          currentValue: scimActive ? `${identitySignal?.scimActiveTokenCount} active token(s)` : "Not configured",
+            ? t("admin.posture.directory.scim.pass", { count: identitySignal?.scimActiveTokenCount ?? 0 })
+            : t("admin.posture.directory.scim.fail"),
+          recommendation: t("admin.posture.directory.scim.recommendation"),
+          currentValue: scimActive ? t("admin.posture.directory.scim.current", { count: identitySignal?.scimActiveTokenCount ?? 0 }) : t("admin.posture.value.notConfigured"),
           remediationHref: "#/admin/p/identity.scim",
           remediationCapability: "identity.scim.token.create",
           weight: 4,

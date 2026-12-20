@@ -400,8 +400,8 @@ export function adminCapabilities(configuration: ConfigurationService, localizat
     if (scope === "group" && !definition.scopes.includes("group")) throw new WorkspaceError("forbidden", "This setting does not support IT group exceptions.");
     return definition;
   };
-  const effective = (key: string, at: ConfigContext) => key === localizationSettingKeys.uiLocale && localization && !at.department && !at.group
-    ? localization.defaultLanguage(at.organization) : configuration.resolve(key, at);
+  const effective = (key: string, at: ConfigContext) => key === localizationSettingKeys.uiLocale && localization
+    ? localization.defaultLanguage(at.organization, at) : configuration.resolve(key, at);
   type Change = Target & { key: string; value?: unknown; lock?: string | null; expectedVersion: number; expectedWorkspace?: string };
   const run: Record<string, (input: never, context: ExecutionContext) => unknown> = {
     "admin.setting.list": async (input: Target & { scope: "deployment" | "organization" | "department" | "group" | "user" }, context: ExecutionContext) => {
