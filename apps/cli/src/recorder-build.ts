@@ -88,9 +88,12 @@ async function linkCodec(work: string, prefix: string, output: string, headers: 
   const lib = join(work, "prefix/lib");
   await cp(join(work, headers, "codec/api/wels"), join(work, "prefix/include/wels"), { recursive: true });
   if (process.platform === "win32") {
-    const symbols = ["WelsGetCodecVersion", "WelsCreateDecoder", "WelsDestroyDecoder", "WelsCreateSVCEncoder", "WelsDestroySVCEncoder"];
-    await writeFile(join(lib, "openh264.def"), ["LIBRARY " + name, "EXPORTS", ...symbols, ""].join("\n"));
-    await run("dlltool", ["-d", "openh264.def", "-l", "libopenh264.a"], { cwd: lib });
+    // Pass the versioned DLL name as an argument. The .def parser treats the dots as syntax.
+    const symbols = ["WelsGetCodecVersion", "WelsGetCodecVersionEx", "WelsCreateDecoder", "WelsDestroyDecoder", "WelsCreateSVCEncoder", "WelsDestroySVCEncoder"];
+    await writeFile(join(lib, "openh264.def"), ["EXPORTS", ...symbols, ""].join("\n"));
+    await run("dlltool", ["-m", "i386:x86-64", "-D", name, "-d", "openh264.def", "-l", "libopenh264.a"], { cwd: lib });
+    const { stdout } = await run("nm", ["-g", "libopenh264.a"], { cwd: lib });
+    if (!symbols.every(symbol => stdout.includes(" T " + symbol))) throw new Error("Incomplete OpenH264 import library.");
   } else {
     await copyFile(join(output, "bin", name), join(lib, process.platform === "darwin" ? "libopenh264.dylib" : "libopenh264.so"));
   }
@@ -125,7 +128,7 @@ export async function buildRecorderTools(output: string, fetcher: typeof fetch, 
         if (log) console.error(log.split("\n").slice(-28).join("\n"));
         throw error;
       }
-      await run("make", ["-j2", target], options);
+      await run("make", [process.env.GITHUB_ACTIONS ? "-j4" : "-j2", target], options);
     };
     for (const source of recorderSources) {
       const archive = join(work, source.file);

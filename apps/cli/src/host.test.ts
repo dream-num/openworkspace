@@ -319,6 +319,11 @@ test("local recording asks once, defaults to no and never prompts in batch jobs"
   assert.equal(await main([...install, "--json"], shell, {}), exitCodes.ok);
   assert.equal(await main(install, shell, { CI: "true" }), exitCodes.ok);
   assert.equal(await main(install, shell, { npm_config_offline: "true" }), exitCodes.ok);
+  const enrolled = join(work, "enrolled");
+  await mkdir(join(recorderHome(enrolled), "cluster"), { recursive: true });
+  await writeFile(join(recorderHome(enrolled), "cluster/node.json"), "{}");
+  assert.equal(await main(["install", "--data", enrolled], shell, {}), exitCodes.ok);
+  assert.equal(recorderDisabled(recorderHome(enrolled)), false);
   assert.equal(prompts.length, 0);
   assert.equal(recorderDisabled(recorderHome(data)), false);
   assert.equal(await main(install, shell, { LANG: "zh_CN.UTF-8" }), exitCodes.ok, err.join("\n"));

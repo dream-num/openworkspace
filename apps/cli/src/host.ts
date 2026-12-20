@@ -12,6 +12,7 @@ import {
 } from "@open-workspace/server-core/tls/enrollment";
 import { initializeLanHttps, readLanAddress, renewLanHttps, selectTlsMode, type TlsModeSelection } from "@open-workspace/server-core/tls/lan";
 import { renderEnrollmentQrSvg } from "@open-workspace/server-core/tls/qr";
+import { nodeFilePath } from "@open-workspace/server-core/cluster/node-file";
 import { readDeploymentFile } from "@open-workspace/server-core/config/loader";
 import { DEPLOYMENT_FILE } from "./installer.ts";
 import { chooseRecorder, installRecorderTools, recorderHome, recorderMode } from "./recorder-tools.ts";
@@ -906,11 +907,14 @@ export async function hostCommand(
   const serviceEnv = file && existsSync(file) ? { ...env, ...parseEnv(await readFile(file, "utf8")) } : env;
   const settings = readDeploymentFile(serviceEnv.WORKSPACE_CONFIG_FILE || (existsSync(deployment) ? deployment : undefined));
   const home = recorderHome(data);
-  let recorder = await chooseRecorder({
+  // A manually enrolled service already has its own toolchain and lifecycle.
+  const enrolled = existsSync(nodeFilePath(home));
+  const recorder = await chooseRecorder({
     home, env: serviceEnv, mode: skipRecorder ? "off" : recorderMode(serviceEnv, settings),
     explicit: downloadRecorder || buildRecorder, retry: "ows install --recorder",
-    ask: terminal.interactive && !dryRun && !json ? terminal.ask : undefined,
+    ask: terminal.interactive && !enrolled && !dryRun && !json ? terminal.ask : undefined,
   });
+  let recorderStatus = recorder;
   if (!dryRun) {
     try {
       await installRecorderTools(home, recorder, terminal.fetch, terminal.err, buildRecorder);
@@ -922,7 +926,7 @@ export async function hostCommand(
         });
       }
       terminal.err("Local recorder unavailable. Run ows install --recorder to retry. " + reason);
-      recorder = "skip";
+      recorderStatus = "skip";
     }
     await mkdir(join(data, "service"), { recursive: true, mode: 0o700 });
     servicePath = join(data, "service", service.filename);
@@ -940,7 +944,7 @@ export async function hostCommand(
 
   const plan = {
     dryRun,
-    recorder,
+    recorder: recorderStatus,
     platform,
     data,
     port,
@@ -961,7 +965,7 @@ export async function hostCommand(
   } else {
     terminal.out(`Open Workspace installation plan${dryRun ? " (dry run)" : ""}`);
     terminal.out(`  Platform:  ${platform}`);
-    terminal.out(`  Recorder:  ${recorder}`);
+    terminal.out(`  Recorder:  ${recorderStatus}`);
     terminal.out(`  Data dir:  ${data}`);
     terminal.out(`  TLS mode:  ${tls.mode} (${plan.origin})`);
     if (fingerprint) terminal.out(`  CA SHA-256: ${fingerprint}`);
