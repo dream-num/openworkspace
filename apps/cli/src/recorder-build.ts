@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 
 const run = promisify(execFile);
-export const recorderRelease = "recorder-ffmpeg-9.1-2";
+export const recorderRelease = "recorder-ffmpeg-9.1-3";
 export const recorderSources = [
   { name: "ffmpeg-9.1", file: "ffmpeg-9.1.tar.xz", url: "https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz",
     sha256: "1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433" },
@@ -139,7 +139,7 @@ export async function buildRecorderTools(output: string, fetcher: typeof fetch, 
     const [ffmpeg, opus, vpx, openh264] = recorderSources.map(source => source.name);
     await build(opus, ["--disable-shared", "--disable-extra-programs", "--disable-doc"], "install");
     await build(vpx, ["--target=generic-gnu", "--disable-examples", "--disable-tools", "--disable-docs",
-      "--disable-unit-tests", "--disable-vp9", "--disable-vp8-encoder"], "install");
+      "--disable-unit-tests", "--disable-vp9"], "install");
     await linkCodec(work, prefix, output, openh264);
     if (windows) {
       // The MSYS shell uses /tmp, but native pkgconf and GCC require drive-qualified paths.
@@ -155,7 +155,7 @@ export async function buildRecorderTools(output: string, fetcher: typeof fetch, 
       ...(process.platform === "darwin" ? ["--extra-ldflags=-Wl,-headerpad_max_install_names"] : []), "--disable-gpl", "--disable-nonfree", "--disable-debug", "--disable-x86asm",
       "--disable-doc", "--disable-ffplay", "--disable-everything", "--pkg-config-flags=--static", "--enable-libopus", "--enable-libvpx", "--enable-libopenh264",
       "--enable-decoder=libopenh264,libvpx_vp8,vp8,vp9,opus,libopus,flac,pcm_s24le,pcm_s16le,pcm_f64le,pcm_u8",
-      "--enable-encoder=libopenh264,libopus,flac,pcm_s24le", "--enable-parser=opus,vp8,vp9,h264,flac",
+      "--enable-encoder=libopenh264,libvpx_vp8,libopus,flac,pcm_s24le", "--enable-parser=opus,vp8,vp9,h264,flac",
       "--enable-protocol=file,pipe,udp,rtp,srtp,crypto", "--enable-demuxer=mov,concat,sdp,rtp,ogg,matroska,flac,pcm_s24le",
       "--enable-muxer=mp4,segment,webm,matroska,ogg,flac,pcm_s24le,rtp", "--enable-indev=lavfi",
       "--enable-filter=aresample,anullsrc,anoisesrc,sine,asetpts,adelay,amix,apad,atrim,aformat,alimiter,scale,setsar,pad,overlay,format,color,setpts,trim,fps", "--enable-bsf=extract_extradata,h264_mp4toannexb"], "install");

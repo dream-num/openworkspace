@@ -14,11 +14,13 @@ try {
   await buildRecorderTools(bundle, fetch, sources);
   const tools = toolsAt(bundle);
   await verifyRecorderTools(tools);
-  const sample = join(bundle, "sample.mp4");
-  execFileSync(tools.WORKSPACE_FFMPEG, ["-v", "error", "-filter_complex", "color=s=320x180:d=1[v];sine=duration=1[a]",
-    "-map", "[v]", "-map", "[a]", "-c:v", "libopenh264", "-c:a", "libopus", sample]);
-  const streams = execFileSync(tools.WORKSPACE_FFPROBE, ["-v", "error", "-show_entries", "stream=codec_name", "-of", "csv=p=0", sample], { encoding: "utf8" });
-  if (streams.trim().split(/\s+/).join(",") !== "h264,opus") throw new Error("The recorder tools could not encode and probe the meeting sample.");
+  for (const [format, encoder, codec] of [["mp4", "libopenh264", "h264"], ["webm", "libvpx", "vp8"]]) {
+    const sample = join(bundle, "sample." + format);
+    execFileSync(tools.WORKSPACE_FFMPEG, ["-v", "error", "-filter_complex", "color=s=320x180:d=1[v];sine=duration=1[a]",
+      "-map", "[v]", "-map", "[a]", "-c:v", encoder, "-c:a", "libopus", sample]);
+    const streams = execFileSync(tools.WORKSPACE_FFPROBE, ["-v", "error", "-show_entries", "stream=codec_name", "-of", "csv=p=0", sample], { encoding: "utf8" });
+    if (streams.trim().split(/\s+/).join(",") !== codec + ",opus") throw new Error("The recorder tools could not encode and probe the " + format + " sample.");
+  }
   const binaries = Object.values(toolsAt(".")).map(path => path.replaceAll("\\", "/"));
   const source = process.platform === "win32" ? execFileSync("cygpath", ["-u", bundle], { encoding: "utf8" }).trim() : bundle;
   execFileSync("tar", ["-czf", recorderAsset, "-C", source, ...binaries, "NOTICE.txt", "FFmpeg.txt", "Opus.txt", "OpenH264.txt", "libvpx.txt", "libvpx-patents.txt"], { cwd: output });
