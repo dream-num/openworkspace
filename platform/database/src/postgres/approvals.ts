@@ -144,8 +144,9 @@ export function postgresApprovals(database: PostgresDatabase): ApprovalsReposito
       if (!requestIds.length) return [];
       return (await on.query<ApprovalStepRow>('SELECT * FROM approvals_steps WHERE workspace_id = $1 AND request_id = ANY($2::text[]) ORDER BY request_id COLLATE "C" ASC, step_order ASC, id COLLATE "C" ASC', [workspaceId, requestIds])).rows.map(approvalStepFromRow);
     },
-    getStep: async (on, workspaceId, id) => {
-      const row = (await on.query<ApprovalStepRow>("SELECT * FROM approvals_steps WHERE workspace_id = $1 AND id = $2", [workspaceId, id])).rows[0];
+    getStep: async (on, workspaceId, id, lock) => {
+      const sql = "SELECT * FROM approvals_steps WHERE workspace_id = $1 AND id = $2";
+      const row = (await on.query<ApprovalStepRow>(lock === "update" ? sql + " FOR UPDATE" : sql, [workspaceId, id])).rows[0];
       return row ? approvalStepFromRow(row) : undefined;
     },
     getStepByAp3Request: async (on, workspaceId, ap3RequestId) => {
@@ -211,11 +212,11 @@ export function postgresApprovals(database: PostgresDatabase): ApprovalsReposito
     listAwayDelegates: async (on, workspaceId) =>
       (await on.query<ApprovalAwayDelegateRow>('SELECT * FROM approvals_away_delegates WHERE workspace_id = $1 ORDER BY user_id COLLATE "C" ASC', [workspaceId])).rows.map(approvalAwayDelegateFromRow),
     putAwayDelegate: async (on, delegate) => {
-      await on.query(`INSERT INTO approvals_away_delegates (workspace_id, user_id, delegate_user_id, starts_at, ends_at, reason, active, updated_at)
-        VALUES (${ph(8)})
+      await on.query(`INSERT INTO approvals_away_delegates (workspace_id, user_id, delegate_user_id, starts_at, ends_at, reason, active, updated_at, cover_json)
+        VALUES (${ph(9)})
         ON CONFLICT (workspace_id, user_id) DO UPDATE SET
           delegate_user_id = excluded.delegate_user_id, starts_at = excluded.starts_at,
-          ends_at = excluded.ends_at, reason = excluded.reason, active = excluded.active,
+          ends_at = excluded.ends_at, reason = excluded.reason, active = excluded.active, cover_json = excluded.cover_json,
           updated_at = excluded.updated_at`, approvalAwayDelegateValues(delegate));
     },
     deleteAwayDelegate: async (on, workspaceId, userId) => {

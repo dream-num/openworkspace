@@ -95,6 +95,7 @@ export interface StoredStepAssigneeMeta {
   roleName?: string;
   onBehalfOfUserId?: string;
   onBehalfOfName?: string;
+  reassignedAt?: number;
   /** Per-approver AP3 phone/link decision request id (supports `"all"`-mode multi-approver steps & dynamic additions). */
   ap3RequestId?: string;
 }
@@ -140,6 +141,9 @@ export interface StoredApprovalChatCard {
 }
 
 export interface StoredApprovalAwayDelegate {
+  leaveRequestId?: string;
+  templateIds?: string[];
+  transferPending?: boolean;
   workspaceId: string;
   userId: string;
   delegateUserId: string;
@@ -207,7 +211,7 @@ export interface ApprovalsRepository {
 
   listSteps(workspaceId: string, requestId: string): Promise<StoredApprovalStep[]>;
   listStepsByRequests(workspaceId: string, requestIds: string[]): Promise<StoredApprovalStep[]>;
-  getStep(workspaceId: string, id: string): Promise<StoredApprovalStep | undefined>;
+  getStep(workspaceId: string, id: string, lock?: "update"): Promise<StoredApprovalStep | undefined>;
   getStepByAp3Request(workspaceId: string, ap3RequestId: string): Promise<StoredApprovalStep | undefined>;
   listActiveStepsDue(workspaceId: string, beforeMs: number, limit?: number): Promise<StoredApprovalStep[]>;
   listWorkspacesWithActiveSteps(): Promise<string[]>;

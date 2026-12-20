@@ -110,11 +110,11 @@ export function sqliteApprovals(database: SqliteDatabase): ApprovalsRepository {
 
   const getAwayDelegate = sql("SELECT * FROM approvals_away_delegates WHERE workspace_id = ? AND user_id = ?");
   const listAwayDelegates = sql("SELECT * FROM approvals_away_delegates WHERE workspace_id = ? ORDER BY user_id ASC");
-  const putAwayDelegate = sql(`INSERT INTO approvals_away_delegates (workspace_id, user_id, delegate_user_id, starts_at, ends_at, reason, active, updated_at)
-    VALUES (${marks(8)})
+  const putAwayDelegate = sql(`INSERT INTO approvals_away_delegates (workspace_id, user_id, delegate_user_id, starts_at, ends_at, reason, active, updated_at, cover_json)
+    VALUES (${marks(9)})
     ON CONFLICT (workspace_id, user_id) DO UPDATE SET
       delegate_user_id = excluded.delegate_user_id, starts_at = excluded.starts_at,
-      ends_at = excluded.ends_at, reason = excluded.reason, active = excluded.active,
+      ends_at = excluded.ends_at, reason = excluded.reason, active = excluded.active, cover_json = excluded.cover_json,
       updated_at = excluded.updated_at`);
   const deleteAwayDelegate = sql("DELETE FROM approvals_away_delegates WHERE workspace_id = ? AND user_id = ?");
 

@@ -204,12 +204,15 @@ const migration639 = (big: string) => `
   CREATE INDEX approvals_agent_delegations_user ON approvals_agent_delegations (workspace_id, user_id, active);
 `;
 
+const approvalCover = "ALTER TABLE approvals_away_delegates ADD COLUMN cover_json TEXT;";
+
 export const approvalsMigrations: Migration[] = [
   { id: 635, name: "approvals templates and versioned snapshots", sqlite: migration635("INTEGER"), postgres: migration635("BIGINT") },
   { id: 636, name: "approvals request records", sqlite: migration636("INTEGER"), postgres: migration636("BIGINT") },
   { id: 637, name: "approvals chain steps and decisions", sqlite: migration637("INTEGER"), postgres: migration637("BIGINT") },
   { id: 638, name: "approvals comments and chat card bindings", sqlite: migration638("INTEGER"), postgres: migration638("BIGINT") },
   { id: 639, name: "approvals away delegates and ax1 agent delegations", sqlite: migration639("INTEGER"), postgres: migration639("BIGINT") },
+  { id: 875, name: "scope approval cover and link approved leave", sqlite: approvalCover, postgres: approvalCover },
 ];
 
 export const approvalsTables = [
@@ -502,6 +505,7 @@ export function approvalChatCardValues(c: StoredApprovalChatCard) {
 }
 
 export interface ApprovalAwayDelegateRow {
+  cover_json: string | null;
   workspace_id: string;
   user_id: string;
   delegate_user_id: string;
@@ -516,6 +520,7 @@ export function approvalAwayDelegateFromRow(row: ApprovalAwayDelegateRow): Store
   return {
     workspaceId: row.workspace_id,
     userId: row.user_id,
+    ...(row.cover_json ? JSON.parse(row.cover_json) : {}),
     delegateUserId: row.delegate_user_id,
     startsAt: Number(row.starts_at),
     endsAt: Number(row.ends_at),
@@ -526,7 +531,9 @@ export function approvalAwayDelegateFromRow(row: ApprovalAwayDelegateRow): Store
 }
 
 export function approvalAwayDelegateValues(d: StoredApprovalAwayDelegate) {
-  return [d.workspaceId, d.userId, d.delegateUserId, d.startsAt, d.endsAt, d.reason ?? null, d.active ? 1 : 0, d.updatedAt];
+  const { leaveRequestId, templateIds, transferPending } = d;
+  const cover = JSON.stringify({ leaveRequestId, templateIds, transferPending });
+  return [d.workspaceId, d.userId, d.delegateUserId, d.startsAt, d.endsAt, d.reason ?? null, d.active ? 1 : 0, d.updatedAt, cover];
 }
 
 export interface ApprovalAgentDelegationRow {
