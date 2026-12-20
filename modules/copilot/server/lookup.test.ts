@@ -546,3 +546,23 @@ test("a partial page or an unsuccessful public record never supplies a citation"
     assert.equal(session.verify("Limit 71. " + row.url), false);
   }
 });
+
+test("a public search can offer an untried provider but cannot switch a named or cooling source", () => {
+  const tool = (name: string, cooling = false) => ({
+    ...read("automation.connection.read"), name: name + "__search", searchProvider: name, searchOperation: "search", searchCoolingDown: cooling,
+  });
+  const tools = [tool("west"), tool("north"), tool("south", true)];
+  const start = (prompt: string) => lookupSession(lookupIntent(prompt), tools, prompt);
+  const lookup = start("Check official sources.");
+  assert.deepEqual(lookup.providers, ["west__search", "north__search"]);
+  assert.equal(lookup.allow("west__search", {}), true);
+  assert.equal(lookup.alternative("west__search"), true);
+  assert.equal(lookup.untried("west__search"), false);
+  assert.equal(lookup.allow("north__search", {}), true);
+  assert.equal(lookup.alternative("north__search"), false);
+  assert.equal(lookup.complete(), false);
+  const pinned = start("Using West, check the official documentation.");
+  assert.deepEqual(pinned.providers, ["west__search"]);
+  assert.equal(pinned.alternative("west__search"), false);
+  assert.deepEqual(start("Using South, check the official documentation.").providers, []);
+});

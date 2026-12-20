@@ -207,7 +207,10 @@ function calendarDay(date?: string): date is string {
 /** A plan only expands to read tools already admitted for this person. It has no execution port. */
 export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: string, prior?: PriorRead, previous?: string, dateHint?: string, active?: PriorRead) {
   const admitted = new Set(tools.filter(t => t.effect === "none" && t.name === t.capability.replaceAll(".", "_")).map(t => t.name));
-  const providers = tools.filter(t => intent.publicSources && t.effect === "none" && t.searchProvider && t.searchOperation?.includes("search")).map(t => t.name);
+  const searches = tools.filter(t => intent.publicSources && t.effect === "none" && t.searchProvider && t.searchOperation?.includes("search"));
+  const names = prompt.toLowerCase().split(/[^\p{L}\p{N}_-]+/u);
+  const pinned = searches.filter(t => names.includes(t.searchProvider!.toLowerCase()));
+  const providers = (pinned.length ? pinned : searches).filter(t => !t.searchCoolingDown).map(t => t.name);
   const options = (Object.keys(operations) as Source[]).filter(k => admitted.has(operations[k]));
   const requested = new Set(intent.sources);
   const empty = new Set<string>();
@@ -450,6 +453,7 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
     prior: !intent.publicSources && prior && readers.has(prior.name) && admitted.has(prior.name) ? prior : undefined,
     has: (name: string) => admitted.has(name) && (readers.has(name) || options.some(key => operations[key] === name)),
     untried: (name: string) => providers.includes(name) && !attempted.has(name),
+    alternative: (name: string) => !pinned.length && providers.includes(name) && providers.some(other => other !== name && !attempted.has(other)),
     retry: () => !complete() && retries++ === 0,
     missing: () => [...requested].filter(s => !hits.has(s)),
     allow(name: string, input: Record<string, unknown>) {

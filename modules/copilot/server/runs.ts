@@ -1546,6 +1546,12 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           if (live.memberSources) return { text: sourceUnavailable, isError: true, incompleteSource: true };
           if (error instanceof Proposed) return { text: sources ? sourceUnavailable : error.message, isError: true };
           if (entry.id === "automation.connection.read" || entry.id === "automation.datanode.read") {
+            // A provider outage is not a search result. An unpinned public
+            // question can still be verified through another admitted search.
+            if (!sources && !connector && as && webSearch(as) && live.sourceLookup?.alternative(as.name) &&
+                isWorkspaceError(error) && (error.code === "rate_limited" || error.code === "unavailable")) {
+              return { text: (await copilotMessages(live.base))("copilot.lookup.sources"), isError: true };
+            }
             live.incompleteRead = true;
             if (live.page && isWorkspaceError(error) && error.code === "rate_limited") {
               live.searchLimited = true;
