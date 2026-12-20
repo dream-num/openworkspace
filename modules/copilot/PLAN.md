@@ -29,6 +29,8 @@ Proves: SAT-02, SAT-04 (`apps/api/src/copilot.test.ts`, `tests/copilot.spec.ts`)
 
 ## C1.3: An agent and the panel
 
+- [x] Model service in personal settings offers enterprise choice and separately approved personal conversations. Temporary text stays outside agent context. Custom reads and full runs use separate conversation IDs. [Acceptance](../../apps/api/src/member-models.test.ts).
+
 Needs: C1.2.
 
 1. Compare runtimes against the experience table and choose one. Done: pi-agent-core ([decision 0041](../../docs/decisions/0041-agent-runtime-pi.md)), `server/providers/pi.ts`.
