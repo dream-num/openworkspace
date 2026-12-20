@@ -126,7 +126,12 @@ export function lookupIntent(prompt: string, prior?: PriorRead, calendarFollowUp
   // Locating an item and recalling the person's notes use the existing discovery and memory paths.
   const locate = /^(?:where (?:is|are)|locate|find the location of) [^?]+\??$/iu.test(prompt.trim()) && !/\b(?:in|on|from|according to)\b/iu.test(prompt);
   const recall = /\b(?:read back|repeat|recall|remember) (?:my|our|the previous)\b/iu.test(prompt);
-  const specific = !supplied && (publicSources || refresh || !outside && (sources.length > 0 || !locate && !recall && business.test(prompt)));
+  // A request for ideas may use "review" as its only question verb. Require evidence
+  // for a named source or an independent factual request even when advice follows.
+  const advice = /\b(?:suggest|recommend|propose|brainstorm)\b|\u5efa\u8bae|\u63a8\u8350|\u51fa\u4e3b\u610f/iu.test(prompt)
+    && !internal && !ownFile.test(prompt) && !question.test(prompt.replace(/\breview\b|\u5206\u6790/giu, ""))
+    && !/\b(?:according to|based on|from|records?|reports?|results?|data|notes?)\b|\u6839\u636e|\u8bb0\u5f55|\u62a5\u544a|\u6570\u636e/iu.test(prompt);
+  const specific = !supplied && (publicSources || refresh || !outside && (sources.length > 0 || !locate && !recall && !advice && business.test(prompt)));
   return { readOnly, constrained, stopIfReadOnly, related, subject: related && !publicSources ? relatedSubject : undefined, guarded, publicSources, sources, refresh, specific: readOnly && specific };
 }
 

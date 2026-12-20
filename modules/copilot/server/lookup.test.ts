@@ -61,6 +61,20 @@ test("locating a file and recalling a note preserve discovery without bypassing 
   assert.equal(lookupIntent("Where is the meeting on my calendar?").specific, true);
 });
 
+test("open-ended advice stays read-only without suppressing independent evidence requirements", () => {
+  for (const prompt of ["Review the rollout and propose alternatives.", "分析项目并给出建议。"]) {
+    const intent = lookupIntent(prompt);
+    assert.equal(intent.readOnly, true);
+    assert.equal(intent.specific, false);
+  }
+  for (const prompt of [
+    "Review the budget report and propose alternatives.",
+    "Review the calendar and suggest a better slot.",
+    "Verify the shipment deadline and recommend a response.",
+    "根据项目记录分析并给出建议。",
+  ]) assert.equal(lookupIntent(prompt).specific, true);
+});
+
 test("a conditional edit requires a named, unambiguous file and an explicit stop instruction", () => {
   const prompt = "Update the Maple roster. If read-only, stop.";
   const file = { id: "m", name: "Maple roster" };
