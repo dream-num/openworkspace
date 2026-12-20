@@ -4,6 +4,10 @@ import actions from "./actions/messages.ts";
 
 export default {
   ...actions,
+  "workspace.learning.notice": "Open Workspace records structure-only AI usage signals (capability IDs, ontology object types, acceptance/edit/rejection outcomes, and timings) by default to help improve your organization's workflows. No prompts, drafts, edits, or document contents are captured unless an administrator enables content capture for your department and app. You can opt out or request erasure at any time.",
+  "workspace.learning.eraseTitle": "Erase learning data?",
+  "workspace.learning.eraseBody": "This immediately deletes your raw learning records and excludes them from future datasets. You can’t undo this action.",
+  "workspace.learning.erase": "Erase data",
   "workspace.date.choose": "Choose date",
   "workspace.time.choose": "Choose time",
   "workspace.emoji": "Emoji",

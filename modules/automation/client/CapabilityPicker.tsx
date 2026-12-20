@@ -1,15 +1,17 @@
-import { useMemo, useState } from "react";
+import { Combobox } from "@base-ui/react/combobox";
+import { useId, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import { ProductIcon } from "@open-workspace/client-core/shell";
 import { appOfModule } from "./FlowMarks";
 import { useSession } from "@open-workspace/client-core/account";
 import { useT } from "@open-workspace/client-core/i18n";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import { Bell, Bolt, Clock3, GitBranch, Hand, Repeat, Search, ShieldCheck, Star } from "@open-workspace/client-core/ui/icons";
+import { Bell, Bolt, Check, ChevronDown, Clock3, GitBranch, Hand, Repeat, Search, ShieldCheck, Star } from "@open-workspace/client-core/ui/icons";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import type { FlowFunction, FlowStarter } from "@open-workspace/automation-contracts";
-import { catalog, rank, types, type Entry } from "./discovery";
+import { appGroup, catalog, rank, types, type Entry } from "./discovery";
 import { availabilityHint } from "./labels";
+import type { Suggestion } from "./suggestions";
 
 const icons = { checkIf: GitBranch, loop: Repeat, filter: GitBranch, wait: Clock3, listen: Bell, try: ShieldCheck, event: Bell };
 const pageSize = 36;
@@ -36,26 +38,78 @@ export function useShortcuts(list: "flows" | "capabilities" | "recent") {
   return { ids, update };
 }
 
-export function SearchField({ label, value, onChange, focus }: {
-  label: string; value: string; onChange(value: string): void; focus?: boolean;
+export function SearchField({ label, value, onChange, focus, inputRef, onKeyDown }: {
+  label: string; value: string; onChange(value: string): void; focus?: boolean; inputRef?: RefObject<HTMLInputElement | null>;
+  onKeyDown?(event: KeyboardEvent<HTMLInputElement>): void;
 }) {
-  return <label className="fl-add-search"><Search size={18}/><input autoFocus={focus} type="search" aria-label={label} placeholder={label}
-    value={value} onChange={event => onChange(event.target.value)}/></label>;
+  return <label className="fl-add-search"><Search size={18}/><input ref={inputRef} autoFocus={focus} type="search" aria-label={label} placeholder={label}
+    value={value} onKeyDown={onKeyDown} onChange={event => onChange(event.target.value)}/></label>;
 }
 
-export function Filter({ label, value, options, onChange }: {
-  label: string; value: string; options: [string, string][]; onChange(value: string): void;
+/** Group and search inside the popup. Only selecting a result changes the saved value. */
+export function Filter({ id, label, placeholder = label, value, options, onChange, searchIds }: {
+  id?: string; label: string; placeholder?: string; value: string; options: [value: string, label: string, group?: string][]; onChange(value: string): void; searchIds?: boolean;
 }) {
-  return <SelectControl aria-label={label} value={value} onChange={event => onChange(event.target.value)}>
-    <option value="">{label}</option>
+  const t = useT();
+  const description = useId();
+  const [group, setGroup] = useState("");
+  const input = useRef<HTMLInputElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  if (options.length <= 10) return <SelectControl id={id} aria-label={label} value={value} onChange={event => onChange(event.target.value)}>
+    <option value="">{placeholder}</option>
     {options.map(([key, title]) => <option key={key} value={key}>{title}</option>)}
   </SelectControl>;
+
+  const groups = [...new Set(options.flatMap(([, , name]) => name ? [name] : []))];
+  const grouped = groups.length > 1;
+  const items = [{ value: "", label: placeholder, group: undefined }, ...options.map(([value, label, group]) => ({ value, label, group }))];
+  const selected = items.find(item => item.value === value) ?? items[0];
+  const active = grouped && groups.includes(group) ? group : "";
+  const search = t("flows.catalog.searchOptions", { name: label });
+  function chooseGroup(name: string) {
+    setGroup(name);
+    list.current?.scrollTo(0, 0);
+    // A touch user can browse categories without opening the on-screen keyboard.
+    if (window.matchMedia("(pointer: fine)").matches) input.current?.focus();
+  }
+  return <Combobox.Root items={active ? items.filter(item => item.group === active) : items} value={selected} autoHighlight
+    onOpenChange={open => { if (!open) setGroup(""); }}
+    isItemEqualToValue={(a, b) => a.value === b.value}
+    filter={(item, query) => {
+      const text = searchIds ? item.label + " " + item.value : item.label;
+      return text.toLowerCase().replaceAll("_", " ").includes(query.trim().toLowerCase().replaceAll("_", " "));
+    }}
+    onValueChange={item => { if (item && item.value !== value) onChange(item.value); }}>
+    <Combobox.Trigger id={id} aria-label={label} aria-describedby={description} className="fl-choice-trigger" title={selected.label}>
+      <span id={description}>{selected.label}</span><ChevronDown size={18}/>
+    </Combobox.Trigger>
+    <Combobox.Portal>
+      <Combobox.Positioner className="fl-choice-layer" align="start" sideOffset={4}>
+        <Combobox.Popup className={grouped ? "fl-choice-popup grouped" : "fl-choice-popup"}>
+          <label className="fl-add-search"><Search size={18}/><Combobox.Input ref={input} aria-label={search} placeholder={search}/></label>
+          {grouped && <div className="fl-category-filter fl-choice-groups" role="group" aria-label={t("flows.groups.label")}>
+            {["", ...groups].map(name => <button key={name} type="button" aria-pressed={name === active}
+              onClick={() => chooseGroup(name)}>{name || t("flows.groups.all")}</button>)}
+          </div>}
+          <Combobox.Empty className="fl-empty">{t("flows.catalog.empty")}</Combobox.Empty>
+          <Combobox.List ref={list} className="fl-choice-list">
+            {(item: typeof selected) => <Combobox.Item key={item.value} value={item} className="fl-choice-item">
+              <span>{item.label}</span>
+              {grouped && !active && item.group && <span aria-hidden="true" className="fl-choice-group">{item.group}</span>}
+              <Combobox.ItemIndicator><Check size={18}/></Combobox.ItemIndicator>
+            </Combobox.Item>}
+          </Combobox.List>
+        </Combobox.Popup>
+      </Combobox.Positioner>
+    </Combobox.Portal>
+  </Combobox.Root>;
 }
 
 const noEvents: FlowStarter[] = [];
 
-export function CapabilityPicker({ functions, starters = noEvents, library, suggestions, mode, onChoose }: {
-  functions?: FlowFunction[]; starters?: FlowStarter[]; library?: boolean; suggestions?: Map<string, string>; mode?: "goal" | "results"; onChoose(entry: Entry): void;
+export function CapabilityPicker({ functions, starters = noEvents, library, suggestions, mode, searchRef, compact, onChoose }: {
+  searchRef?: RefObject<HTMLInputElement | null>; compact?: boolean;
+  functions?: FlowFunction[]; starters?: FlowStarter[]; library?: boolean; suggestions?: Map<string, Suggestion>; mode?: "goal" | "results"; onChoose(entry: Entry): void;
 }) {
   const t = useT();
   const entries = useMemo(() => catalog(functions, starters, t), [functions, starters, t]);
@@ -66,15 +120,19 @@ export function CapabilityPicker({ functions, starters = noEvents, library, sugg
   const [type, setType] = useState("");
   const [view, setView] = useState("");
   const [limit, setLimit] = useState(pageSize);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const searchInput = useRef<HTMLInputElement>(null);
+  const input = searchRef ?? searchInput;
+  const list = useRef<HTMLDivElement>(null);
   const reset = () => { setQuery(""); setApp(""); setType(""); setView(""); setLimit(pageSize); };
   const words = query.trim().toLowerCase();
   const apps = useMemo(() => {
-    const counts = new Map<string, { product?: string; events: number; steps: number }>();
+    const counts = new Map<string, { product?: string; group: string; events: number; steps: number }>();
     for (const { app, choice } of entries) {
       if (!app) continue;
       if (!counts.has(app)) {
         const module = choice.kind === "event" ? choice.starter.module : choice.kind === "call" ? choice.fn.id.split(".")[0] : "";
-        counts.set(app, { product: appOfModule(module)?.id, events: 0, steps: 0 });
+        counts.set(app, { product: appOfModule(module)?.id, group: appGroup(module), events: 0, steps: 0 });
       }
       const count = counts.get(app)!;
       if (choice.kind === "event") count.events++;
@@ -120,16 +178,35 @@ export function CapabilityPicker({ functions, starters = noEvents, library, sugg
     groups.get(group)!.push(entry);
   }
   const search = library ? "flows.catalog.search" : functions ? "flows.add.search" : "flows.catalog.searchEvents";
+  function navigate(event: KeyboardEvent<HTMLElement>) {
+    if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const target = event.target;
+    if (target === input.current && event.key === "Enter") {
+      // A disabled first match must never select a different operation.
+      event.preventDefault();
+      if (words) list.current?.querySelector<HTMLButtonElement>(".fl-option")?.click();
+      return;
+    }
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    const buttons = Array.from(list.current?.querySelectorAll<HTMLButtonElement>(".fl-option:enabled") ?? []);
+    const index = buttons.findIndex(button => button === target);
+    if (index < 0 && target !== input.current) return;
+    event.preventDefault();
+    if (event.key === "ArrowDown") buttons[index + 1]?.focus();
+    else if (index === 0) input.current?.focus();
+    else buttons.at(index < 0 ? -1 : index - 1)?.focus();
+  }
   return <>
     {!mode && <>
-      <SearchField label={t(search)} value={query} onChange={value => { setQuery(value); setLimit(pageSize); }} focus={!library}/>
-      <div className="fl-filters fl-catalog-filters">
-        <Filter label={t("flows.catalog.apps")} value={app} options={apps.map(([name]) => [name, name])} onChange={value => { setApp(value); setLimit(pageSize); }}/>
+      <SearchField label={t(search)} value={query} onChange={value => { setQuery(value); setLimit(pageSize); }}
+        focus={!library && !searchRef} inputRef={input} onKeyDown={navigate}/>
+      {(!compact || filtersOpen) && <div className="fl-filters fl-catalog-filters">
+        <Filter label={t("flows.catalog.apps")} value={app} options={apps.map(([name, { group }]) => [name, name, t(group)])} onChange={value => { setApp(value); setLimit(pageSize); }}/>
         {functions && <Filter label={t("flows.catalog.types")} value={type} options={Object.entries(types)
           .filter(([key]) => library || key !== "event").map(([key, label]) => [key, t(label)])} onChange={value => { setType(value); setLimit(pageSize); }}/>}
         <Filter label={t("flows.catalog.all")} value={view} options={[["common", t("flows.catalog.common")], ["recent", t("flows.catalog.recent")], ["favorites", t("flows.catalog.favorites")]]}
           onChange={value => { setView(value); setLimit(pageSize); }}/>
-      </div>
+      </div>}
     </>}
     {library && !words && !app && !type && !view && <section className="fl-catalog-apps" aria-label={t("flows.catalog.apps")}>
       {apps.slice(0, expanded ? apps.length : 6).map(([name, { product, events, steps }]) =>
@@ -144,14 +221,18 @@ export function CapabilityPicker({ functions, starters = noEvents, library, sugg
     <div className="fl-catalog-count">
       <span role="status">{results.length ? t("flows.catalog.results", { count: results.length }) : t(search === "flows.add.search" ? "flows.add.noMatches" : "flows.catalog.empty")}</span>
       {(app || type || view || query) && <button type="button" className="fl-text-button" onClick={reset}>{t("flows.activity.clearFilters")}</button>}
+      {compact && <button type="button" className="fl-text-button" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(!filtersOpen)}>
+        {t("flows.add.filters")}<ChevronDown size={16}/>
+      </button>}
     </div>
-    <div className="fl-add-list" key={JSON.stringify([app, type, words, view, mode])}>
+    <div className="fl-add-list" ref={list} onKeyDown={navigate} key={JSON.stringify([app, type, words, view, mode])}>
       {[...groups].map(([group, items]) => <section key={group} aria-label={group || undefined}>
         {group && <h3>{group}</h3>}
         {items.map(entry => {
           const { choice, id, label, hint } = entry;
           const fn = choice.kind === "call" ? choice.fn : undefined;
-          const reason = promoted.includes(id) ? suggestions?.get(id) : undefined;
+          const suggestion = promoted.includes(id) ? suggestions?.get(id) : undefined;
+          const reason = suggestion?.reason;
           const line = fn ? availabilityHint(fn, t, hint) : hint;
           const Icon = choice.kind !== "call" ? icons[choice.kind] : entry.type === "ai" ? AgentEntryMark
             : entry.type === "human" ? Hand : entry.type === "wait" ? Clock3 : Bolt;
@@ -160,7 +241,13 @@ export function CapabilityPicker({ functions, starters = noEvents, library, sugg
           const meta = [(flat || reason) && entry.app, fn && (reason || entry.group !== category) && category].filter(Boolean).join(" · ");
           return <div className="fl-choice" key={id}>
             <button type="button" className="fl-option" title={line} disabled={!library && fn && fn.availability.state !== "ready"}
-              onClick={() => { if (!library) recent.update(id); onChoose(entry); }}>
+              onClick={() => {
+                if (!library) recent.update(id);
+                // Only bind a list the person actually saw in the suggested step.
+                if (suggestion?.list && (choice.kind === "loop" || choice.kind === "filter")) {
+                  onChoose({ ...entry, choice: { ...choice, list: suggestion.list } });
+                } else onChoose(entry);
+              }}>
               <span className="fl-option-title"><Icon size={18}/>{label}</span>
               <span className="fl-option-line">{reason ?? line.split(". ")[0]}</span>
               {meta && <span className="fl-option-meta">{meta}</span>}

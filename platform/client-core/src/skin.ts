@@ -11,8 +11,8 @@
 
 /** The class names of the components, as a skin styles them. */
 export const skinClasses: readonly string[] = [
-  "ac-body", "ac-content", "ac-drawer", "ac-drawer-toggle", "ac-nav", "ac-nav-foot", "ac-nav-head", "ac-nav-label",
-  "ac-nav-link", "ac-nav-section", "ac-rail", "ac-shell", "account", "account-app-mark",
+  "ac-body", "ac-confirm", "ac-content", "ac-drawer", "ac-drawer-toggle", "ac-lead", "ac-nav", "ac-nav-foot", "ac-nav-head", "ac-nav-label",
+  "ac-nav-link", "ac-nav-section", "ac-page", "ac-rail", "ac-shell", "account", "account-app-mark",
   "account-appearance-locked", "account-appearance-palettes", "account-appearance-row", "account-appearance-swatch", "account-appearance-swatches", "account-appearance-theme",
   "account-brand",
   "account-brand-logo", "account-brand-mark", "account-brand-name", "account-card", "account-chevron", "account-close",
@@ -68,7 +68,7 @@ export const skinClasses: readonly string[] = [
   "ow-rc-footer", "ow-rc-head", "ow-rc-icon", "ow-rc-meta", "ow-rc-miniature", "ow-rc-owner-text", "ow-rc-restricted", "ow-rc-row",
   "ow-rc-skel", "ow-rc-skel-icon", "ow-rc-skel-title", "ow-rc-state", "ow-rc-state-action", "ow-rc-state-text",
   "ow-rc-summarize", "ow-rc-title", "ow-rc-well", "ow-rc-well-empty", "ow-restricted-file-cover", "ow-row-item",
-  "ow-search", "ow-search-path", "ow-search-results",
+  "ow-scroll-thumb", "ow-scrollbars", "ow-search", "ow-search-path", "ow-search-results", "ow-sidebar-list",
   "ow-slack-app", "ow-slack-bar", "ow-slack-bar-btn", "ow-slack-bar-end", "ow-slack-bar-home", "ow-slack-bar-search", "ow-slack-bar-start",
   "ow-slack-body", "ow-slack-compact-body", "ow-slack-drawer", "ow-slack-drawer-brand", "ow-slack-drawer-foot", "ow-slack-drawer-head", "ow-slack-drawer-list",
   "ow-slack-flyout", "ow-slack-flyout-empty", "ow-slack-flyout-foot", "ow-slack-flyout-head",
@@ -140,7 +140,7 @@ export const skinClasses: readonly string[] = [
  * The data attributes a skin may select on: the form factor and the print restriction the frames set, and the states
  * the behavior kit (Base UI) sets on its parts.
  */
-export const skinAttributes: readonly string[] = ["data-active", "data-after", "data-app", "data-before", "data-between", "data-checked", "data-compact", "data-disabled", "data-dual", "data-edge", "data-empty", "data-ending-style", "data-form-factor", "data-frame", "data-highlighted", "data-initial", "data-outside", "data-ow-pending", "data-panel", "data-panel-expanded", "data-phone-review", "data-popup-open", "data-preview", "data-print-restricted", "data-rail-collapsed", "data-selected", "data-shell-mode", "data-size", "data-starting-style", "data-state", "data-template", "data-theme", "data-tone", "data-tool", "data-tools-only", "data-variant", "data-width"];
+export const skinAttributes: readonly string[] = ["data-active", "data-after", "data-app", "data-axis", "data-before", "data-between", "data-checked", "data-compact", "data-disabled", "data-dual", "data-edge", "data-empty", "data-ending-style", "data-form-factor", "data-frame", "data-highlighted", "data-initial", "data-outside", "data-ow-pending", "data-panel", "data-panel-expanded", "data-phone-review", "data-popup-open", "data-preview", "data-print-restricted", "data-rail-collapsed", "data-selected", "data-shell-mode", "data-size", "data-starting-style", "data-state", "data-template", "data-theme", "data-tone", "data-tool", "data-tools-only", "data-variant", "data-width"];
 
 /** The rule preludes of a stylesheet: what stands before each block, without comments and quoted text. */
 function preludes(css: string): string[] {

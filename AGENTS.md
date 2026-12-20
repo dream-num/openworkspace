@@ -149,6 +149,7 @@ Before changing a client, read the [frontend development standards](docs/ui/fron
 
 - Ship English and Simplified Chinese together. Follow the catalog rules below, including accessible names and dynamic text.
 - Reuse shared controls and semantic tokens. Check Google and Slack in light and dark themes at desktop and phone widths. Preserve hover contrast, selection, keyboard focus, disabled behavior, one focus indicator per field and icon proportions.
+- Use the [shared overlay scrollbars](docs/ui/README.md#overlay-scrollbars) across platforms for workspace DOM, including embedded pages, dialogs and popovers. Keep browser scrolling and the forced-colors fallback. Leave inputs, textareas, selects, editable text and Univer SDK surfaces untouched. Keep sidebar creation actions fixed above the scrolling list.
 - Keep route progress in the shell. Use the shared LoadingBar for in-page waits, including lazy dialogs and attachments. Check fast, slow, failed and dismissed requests.
 - Add a regression test through the affected entry point. Record the checks, screenshots and unverified states in the PR. Automated checks cover common patterns and specific scenarios.
 

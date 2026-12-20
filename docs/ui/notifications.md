@@ -25,11 +25,15 @@ Taken from the workspace's tokens, which hold Google's measured values for the h
 | Entry | At least 72 high with a 40px mark and a 12px gap. Google uses 14 × 18 padding. Slack uses 10 × 16 padding and a 1px divider. A personal agent's entry shows its owner's chosen Open Bot Avatar. Other entries show the sender's picture or initial, or the app's mark. |
 | Entry text | Title 14/20, medium in Google and bold in Slack while unread. Text 13/18, app and time 12/16 with the priority label vertically centered alongside. An 8px dot in the primary color marks unread items. |
 | Entry actions | Two 36px round buttons at the entry's right, shown on hover and on focus, always on a phone |
-| Page | A column 760 wide; tabs 48 high with a 3px underline; cards with radius 16 and a 1px outline; table rows 48, device rows at least 56 |
+| Page | A column up to 840 wide with 24px desktop insets and edge-to-edge phone cards, tabs 48 high with a 3px underline; cards with radius 16 and a 1px outline; table rows 48, device rows at least 56 |
 
 The bell opens on All. Google uses 36px rounded filter buttons with a filled selection. Slack uses 40px tabs with a 2px underline. The controls take their colors from the popup surface even on a dark top bar. On phones the bell stacks the two row actions vertically. The full inbox keeps them side by side. Checked at 1440 × 900 and 375 × 760 in both packs.
 
 ## Behavior
+
+The desktop notification kinds can be filtered by their displayed name. Escape clears the filter and selections persist across searches. Digest times have individual remove buttons. The add action is disabled for duplicate or empty times. The collapse timeout waits for blur or Enter before saving a complete value from 5 to 300 seconds. Escape and invalid input restore the previous value.
+
+Delegate results open in the shared people popup above the card. The list follows the width of the field and can open upward near the bottom of the viewport. Typing keeps the field in place. The [settings test](../../tests/notifications.spec.ts) checks that the result can receive a pointer event before scrolling it into view.
 
 The full inbox scrolls independently of the account navigation. The page tabs stay at the top of the content pane, with the status filters directly below them. Changing a filter returns the list to the top.
 

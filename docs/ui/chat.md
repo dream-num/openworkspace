@@ -52,6 +52,8 @@ In Open Workspace, [search from split Home](../../tests/chat-sections.spec.ts) u
 
 ## Built from these measures
 
+New chat stays above the scrolling shortcuts and conversations. In a 1440×800 Chrome window, scrolling the drawer by 680px left the Google button at y=72px (56px tall) and the Slack header action at y=50px (28px tall). The [drawer test](../../tests/scrollbars.spec.ts) checks that the list moves, the thumb starts below the action and the menu still opens.
+
 | Part | Built |
 | --- | --- |
 | Page and bar | `#f8fafd` page; the bar 64px high with the main menu and the launcher as 48px round buttons; the search field up to 722px wide, 48px high, radius 28px on the surface container color |
@@ -80,6 +82,8 @@ The Google Chat desktop drawer puts Block, Hide conversation and Delete conversa
 In Open Workspace these actions apply to one-to-one Chat conversations only. The drawer and conversation header offer all three. Home offers Hide. A hidden conversation returns on contact. Delete permanently removes prior history from the caller's view. The person who blocked can unblock in the same menu or the read-only banner. Shared posts collapse with a Show message action. The block applies within this workspace's Chat, with no reporting or changes in other services. The CHAT-155 browser scenario uses synthetic accounts.
 
 ## Conversation tools and drawer, checked on 2026-12-16
+
+On Chat Home, revealing a row's actions shortens the conversation name with an ellipsis. The drawer and Home stay in place. In desktop Chrome at 1440×824, the Google drawer stayed 256px wide and the space for the name went from 142px to 114px as the 28px pop-up action appeared. The [drawer regression](../../tests/scrollbars.spec.ts) covers both packs, including opening the menu and returning focus to its trigger.
 
 In OWS, **View all threads** uses the same double speech bubble as **Reply in thread**. The header uses a 20px icon and the message toolbar uses an 18px icon. Only the visible list fills the header icon and highlights its button. From an individual thread, View all threads returns to that list. The open folder in the conversation header opens Shared files, with an accessible name and a desktop tooltip.
 
@@ -114,6 +118,8 @@ Add from Drive opens the workspace's one picker ([drive.md](drive.md#the-shared-
 In a signed-in Google Chat test space on macOS, opening **Formatting options** focused Bold. The toolbar measured 385 × 44 CSS pixels. It offered bold, italic, underline, text color, strikethrough, bulleted and numbered lists, block quote, link, inline code and code block. In OWS, the formatting icon opens the supported controls above the draft, where the selected text shows its formatting directly. The 2× toolbar reference supplied on 2026-12-16 shows 32px buttons and 1 × 20px dividers after strikethrough, numbered list and link. OWS keeps those groups and wraps them on narrow screens. The signed-in desktop picker on 2026-12-16 exposed six swatches, black `#202124`, red `#f44336`, blue `#2196f3`, green `#4caf50`, yellow `#ffc107` and grey `#9e9e9e`. Insert link offers text and a destination. The shortcuts shown on macOS include Command+Shift+X for strikethrough and Command+Shift+8 for bullets. Refine is outside the formatting tools.
 
 OWS places a person’s own text bubble at the trailing edge and an incoming bubble beside its sender. Both use 8 × 12px padding and 20px corners, with a 4px corner toward the sender. The three quick reactions in OWS use 28px buttons. Clicking a pressed reaction removes it. On the toolbar, **Reply in thread** opens the side thread. After the first reply, its count beneath the message also opens that thread. The toolbar’s **Quote in reply** button keeps the reply in the current composer. The excerpt follows the original's current text and permissions. Google documents keeping the original quote when its source changes. [Google Chat replies](https://support.google.com/chat/answer/7654374?hl=en)
+
+A highlighted message keeps its usual bubble color. Its rounded backdrop uses 6% of the pack's tertiary color over the surface, with a 2px leading edge at 36% opacity. The backdrop ends 3px before the next compact message. This also marks the original message when following a link. In Chrome the Google light backdrop measured `#f6f5fa` beside the sender's `#d3e3fd` bubble. The [thread test](../../tests/scrollbars.spec.ts) covers both packs in light and dark mode.
 
 ## A space and its threads, measured on 2026-11-23
 

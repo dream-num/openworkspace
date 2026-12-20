@@ -18,9 +18,12 @@ import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { useLiveEvents } from "@open-workspace/client-core/live";
 import { errorText, Modal } from "@open-workspace/client-core/shell";
 import { embedded, UserText } from "@open-workspace/client-core/text";
+import { Button } from "@open-workspace/client-core/ui/Button";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Check, CirclePause, ExternalLink, History, KeyRound, Lock, Play, ShieldCheck, X } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
+import { Tabs } from "@open-workspace/client-core/ui/Tabs";
+import { TextField } from "@open-workspace/client-core/ui/TextField";
 import { ActivityList, type ReadTasks } from "./AgentActivity";
 import { Appointments } from "./Appointments";
 import "./connect.css";
@@ -167,6 +170,7 @@ function AgentCard({ agent, detail, here, onChange, attempt }: { agent: AgentVie
         ? { kind: "person", id: user.id, name: user.name, ...(user.picture ? { picture: user.picture } : {}) }
         : undefined
   );
+  const activity = here && <Button icon={History} href={`#/agents/activity/${encodeURIComponent(agent.id)}`}>{t("identity.agents.activityOf", { agent: name })}</Button>;
   const elsewhere = !here && <p className="ma-note">{t("identity.agents.elsewhere", { organization })}</p>;
   // A token's coarse scopes, and for a sign-in app the details it was shared: who the person is, the name, the address, the groups.
   const signInScope: Record<string, string> = { openid: "workspace.appKnowsYou", profile: "workspace.appSeesProfile", email: "workspace.appSeesEmail", groups: "workspace.appSeesGroups" };
@@ -185,10 +189,11 @@ function AgentCard({ agent, detail, here, onChange, attempt }: { agent: AgentVie
     </header>
     {agent.kind === "inside" && <div className="ca-row">
       <p>{agent.state === "paused" && agent.pausedAt !== undefined ? t("identity.agents.pausedSince", { date: date(agent.pausedAt) }) : agent.state === "suspended" ? t("identity.agents.suspended") : t("identity.agents.insideMay")}</p>
-      {here && agent.pausable && agent.state !== "suspended" && <div className="ma-actions">
-        {agent.state === "paused"
-          ? <button type="button" className="secondary" aria-label={t("identity.agents.resumeOf", { agent: name })} onClick={() => attempt(() => callCapability("identity.agent.resume"))}><Play size={18}/>{t("identity.agents.resume")}</button>
-          : <button type="button" className="secondary" aria-label={t("identity.agents.pauseOf", { agent: name })} onClick={() => attempt(() => callCapability("identity.agent.pause"))}><CirclePause size={18}/>{t("identity.agents.pause")}</button>}
+      {here && <div className="ma-controls">
+        {activity}
+        {agent.pausable && agent.state !== "suspended" && (agent.state === "paused"
+          ? <Button variant="outlined" icon={Play} aria-label={t("identity.agents.resumeOf", { agent: name })} onClick={() => attempt(() => callCapability("identity.agent.resume"))}>{t("identity.agents.resume")}</Button>
+          : <Button variant="outlined" icon={CirclePause} aria-label={t("identity.agents.pauseOf", { agent: name })} onClick={() => attempt(() => callCapability("identity.agent.pause"))}>{t("identity.agents.pause")}</Button>)}
       </div>}
       {elsewhere}
     </div>}
@@ -234,30 +239,52 @@ function AgentCard({ agent, detail, here, onChange, attempt }: { agent: AgentVie
         <summary>{t("identity.agents.ended", { count: ended.length })}</summary>
         <ul className="ma-items">{ended.map((item) => <Item key={item.id} item={item} agent={agent} here={here} organization={organization} onChange={onChange} attempt={attempt}/>)}</ul>
       </details>}
-      <div className="ca-row ma-actions">
-        {elsewhere}
-        <button type="button" className="text-button" aria-label={t("identity.agents.disconnectOfIn", { agent: name, organization })}
-          onClick={() => attempt(() => callCapability("identity.app.revoke", { grant: agent.grant }))}>{t("identity.agents.disconnect")}</button>
+      <div className="ca-row ma-controls">
+        {activity || elsewhere}
+        <Button aria-label={t("identity.agents.disconnectOfIn", { agent: name, organization })}
+          onClick={() => attempt(() => callCapability("identity.app.revoke", { grant: agent.grant }))}>{t("identity.agents.disconnect")}</Button>
       </div>
     </>}
-    {here && <div className="ca-row"><a className="ma-link" href={`#/agents/activity/${encodeURIComponent(agent.id)}`}><History size={16}/>{t("identity.agents.activityOf", { agent: name })}</a></div>}
+    {here && agent.kind === "service" && <div className="ca-row">{activity}</div>}
   </section>;
 }
 
 function Rules({ rules, organization }: { rules: AgentRuleView[]; organization: string }) {
   const t = useT();
-  // A value or a level this page has no words for is shown as the rule gives it.
+  const [filter, setFilter] = useState("");
+  const query = filter.trim().toLowerCase();
+  // Future policies can still show their supplied label and value before a translation is available.
   const said = (key: string, raw: string) => { const text = t(key); return text === key ? raw : text; };
-  const value = (rule: AgentRuleView) => typeof rule.value === "boolean" ? t(rule.value ? "identity.agents.rule.on" : "identity.agents.rule.off") : said(`identity.agents.rule.${rule.value}`, rule.value);
+  const value = (rule: AgentRuleView) => {
+    if (typeof rule.value === "boolean") return t(rule.value ? "identity.agents.rule.on" : "identity.agents.rule.off");
+    if (rule.value === "never" || rule.value === "free") return t(`copilot.adminControls.ruling.${rule.value}`);
+    return said(`copilot.rules.value.${rule.value}`, said(`identity.agents.rule.${rule.value}`, rule.value));
+  };
+  const rows = rules.map(rule => ({
+    rule,
+    label: rule.key.startsWith("copilot.")
+      ? said(`copilot.rule.${rule.key.slice("copilot.".length)}`, rule.label)
+      : said(`identity.agents.effect.${rule.key}`, rule.label),
+    setting: value(rule),
+    source: said(`identity.agents.level.${rule.level}`, rule.level),
+  })).filter(row => [row.label, row.setting, row.source].some(text => text.toLowerCase().includes(query)));
   return <section className="ca-card" aria-labelledby="ma-rules">
-    <header><ShieldCheck size={24}/><div><h2 id="ma-rules">{t("identity.agents.rules")}</h2><p>{t("identity.agents.rulesLead", { organization })}</p></div></header>
-    <ul className="ma-items" aria-label={t("identity.agents.rules")}>
-      {rules.map((rule) => <li key={rule.key} className="ma-item">
-        <div>
-          <strong>{rule.label}</strong>
-          <span>{value(rule)} · {said(`identity.agents.level.${rule.level}`, rule.level)}</span>
-          {rule.locked && <span className="ma-locked"><Lock size={16}/>{rule.locked.reason ? t("identity.agents.lockedWhy", { reason: rule.locked.reason }) : t("identity.agents.locked")}</span>}
-        </div>
+    <header className="ma-rule-head">
+      <ShieldCheck size={20}/>
+      <div>
+        <h2 id="ma-rules">{t("identity.agents.rules")}</h2>
+        <p>{t("identity.agents.rulesLead", { organization })}</p>
+      </div>
+      <TextField type="search" value={filter} placeholder={t("identity.agents.filterRules")} aria-label={t("identity.agents.filterRules")}
+        onChange={event => setFilter(event.target.value)} onKeyDown={event => { if (event.key === "Escape") setFilter(""); }}/>
+    </header>
+    {query && !rows.length && <p className="ca-row ma-empty" role="status">{t("identity.agents.noRules")}</p>}
+    <ul className="ma-rules" aria-label={t("identity.agents.rules")}>
+      {rows.map(({ rule, label, setting, source }) => <li key={rule.key}>
+        <strong>{label}</strong>
+        <span>{setting}</span>
+        <span>{source}</span>
+        {rule.locked && <span className="ma-locked"><Lock size={16}/>{rule.locked.reason ? t("identity.agents.lockedWhy", { reason: rule.locked.reason }) : t("identity.agents.locked")}</span>}
       </li>)}
     </ul>
   </section>;
@@ -270,7 +297,7 @@ function Rules({ rules, organization }: { rules: AgentRuleView[]; organization: 
  */
 function PendingChangesTab({ scope }: { scope?: string }) {
   const t = useT();
-  const [items, setItems] = useState<PendingChangeView[]>([]);
+  const [items, setItems] = useState<PendingChangeView[]>();
   const [expandedId, setExpandedId] = useState<string>();
   const actions = usePendingAction();
   const [statusMsg, setStatusMsg] = useState("");
@@ -334,8 +361,8 @@ function PendingChangesTab({ scope }: { scope?: string }) {
     await callCapability(pcIds.undo, { id: item.id, kind: "pending_change" });
   }, t("identity.agents.pending.undoneNotice"));
 
-  const activeItems = items.filter((item) => item.status === "pending" || item.status === "changes_requested");
-  const undoableConfirmed = items.filter((item) => item.status === "confirmed" && item.canUndo && !item.undoneAt).slice(0, 5);
+  const activeItems = (items ?? []).filter((item) => item.status === "pending" || item.status === "changes_requested");
+  const undoableConfirmed = (items ?? []).filter((item) => item.status === "confirmed" && item.canUndo && !item.undoneAt).slice(0, 5);
 
   return <section className="ca-card" aria-labelledby="ma-pending" data-testid="agents-pending-changes">
     <header>
@@ -347,8 +374,9 @@ function PendingChangesTab({ scope }: { scope?: string }) {
     </header>
     {failure && <p className="ca-error" role="alert">{failure}</p>}
     {statusMsg && <p className="ca-row" role="status">{statusMsg}</p>}
-    {activeItems.length === 0 && undoableConfirmed.length === 0 && (
-      <p className="ca-row">{t("identity.agents.pending.empty")}</p>
+    {!items && !failure && <LoadingBar label={t("identity.agents.loading")}/>}
+    {items && !failure && activeItems.length === 0 && undoableConfirmed.length === 0 && (
+      <p className="ca-row ma-empty">{t("identity.agents.pending.empty")}</p>
     )}
     {activeItems.length > 0 && <ul className="ma-items" aria-label={t("identity.agents.tab.pending")}>
       {activeItems.map((item) => {
@@ -458,18 +486,20 @@ export default function AgentsPage({ app, route }: AppPageProps) {
   const read = useCallback<ReadTasks>((input) => callCapability("identity.activity.list", { ...input, ...(agent ? { agent } : {}) }), [agent]);
   return <div className="ph ca-shell">
     <ProductBar app={app}/>
-    <main className="ca-page ma-page">
+    <main className="ac-page ca-page ma-page">
       <h1>{t("identity.agents.title")}</h1>
-      {tab !== "shared" && <p className="ca-lead">{t("identity.agents.lead")}</p>}
+      <p className="ac-lead">{t("identity.agents.lead")}</p>
       {/* A workspace of one's own has no accounts: nothing signs in, so only the person's own agent is told apart. */}
       {!withAccounts && <p className="ma-note ma-local">{t("identity.agents.noAccounts")}</p>}
       <>
-        <div className="ma-tabs" role="tablist" aria-label={t("identity.agents.tabs")}>
-          <a role="tab" aria-selected={tab === "permissions"} className="ma-tab" href="#/agents">{t("identity.agents.tab.permissions")}</a>
-          {showShared && <a role="tab" aria-selected={tab === "shared"} className="ma-tab" href="#/agents/shared">{t("identity.shared.title")}</a>}
-          <a role="tab" aria-selected={tab === "activity"} className="ma-tab" href="#/agents/activity">{t("identity.agents.tab.activity")}</a>
-          <a role="tab" aria-selected={tab === "pending"} className="ma-tab" href="#/agents/pending">{t("identity.agents.tab.pending")}</a>
-        </div>
+        <Tabs className="ma-tabs" aria-label={t("identity.agents.tabs")} value={tab}
+          onValueChange={value => { location.hash = value === "permissions" ? "#/agents" : "#/agents/" + value; }}
+          items={[
+            { value: "permissions", label: t("identity.agents.tab.permissions") },
+            ...(showShared ? [{ value: "shared", label: t("identity.shared.title") }] : []),
+            { value: "activity", label: t("identity.agents.tab.activity") },
+            { value: "pending", label: t("identity.agents.tab.pending") },
+          ]}/>
         {failure && tab !== "shared" && <p className="ca-error" role="alert">{t(failure)}</p>}
         {tab === "shared" && <SharedAgentPanel key={scope} selected={agent}/>}
         {tab === "permissions" && <>
@@ -480,7 +510,7 @@ export default function AgentsPage({ app, route }: AppPageProps) {
           {list && <Rules rules={list.rules} organization={current?.name ?? ""}/>}
         </>}
         {tab === "activity" && <section className="ca-card" aria-labelledby="ma-activity">
-          <header><History size={24}/><div><h2 id="ma-activity">{t("identity.agents.tab.activity")}</h2><p>{t("identity.agents.activityIn", { organization: current?.name ?? "" })}</p></div>
+          <header className="ma-activity-head"><History size={24}/><div><h2 id="ma-activity">{t("identity.agents.tab.activity")}</h2><p>{t("identity.agents.activityIn", { organization: current?.name ?? "" })}</p></div>
             <label className="ma-filter">{t("identity.agents.activity.agent")}
               <SelectControl value={agent} onChange={(event) => { location.hash = `#/agents/activity${event.target.value ? `/${encodeURIComponent(event.target.value)}` : ""}`; }}>
                 <option value="">{t("identity.agents.activity.all")}</option>

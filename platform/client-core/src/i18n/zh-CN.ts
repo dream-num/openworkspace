@@ -4,6 +4,10 @@ import actions from "./actions/messages.zh-CN.ts";
 
 export default {
   ...actions,
+  "workspace.learning.notice": "为帮助组织改进工作流程，Open Workspace 默认只记录 AI 使用的结构化信号，包括功能标识、业务对象类型、采纳、修改或拒绝的结果以及时间。只有管理员为你的部门和应用启用内容采集后，才会采集提示词、草稿、修改或文档内容。你可以随时退出采集或请求删除数据。",
+  "workspace.learning.eraseTitle": "删除学习数据？",
+  "workspace.learning.eraseBody": "原始学习记录将立即删除，后续数据集也会排除你的数据。此操作无法撤销。",
+  "workspace.learning.erase": "删除数据",
   "workspace.date.choose": "选择日期",
   "workspace.time.choose": "选择时间",
   "workspace.emoji": "表情符号",

@@ -33,6 +33,23 @@ test.describe("Durable runs in Flows", () => {
     const card = page.locator('[data-pointer="/do/1/review"]');
     await expect(card).toContainText("Text from prepare");
     await expect(card).not.toContainText("$context");
+    await card.click();
+    const panel = page.getByRole("complementary", { name: "Step" });
+    const [member] = await capability<{ userId: string; name: string }[]>(request, "organization.member.list");
+    await panel.getByRole("combobox", { name: "Approvers" }).fill(member.name);
+    await page.getByRole("option").filter({ hasText: member.name }).first().click();
+    await expect(card).toContainText(member.name);
+    await panel.getByLabel("Time to reply").fill("2");
+    await expect(card).toContainText("Up to 2 hours");
+    await panel.getByLabel("Unit", { exact: true }).selectOption("60");
+    await expect(card).toContainText("Up to 2 minutes");
+    await expect(page.getByRole("switch")).toBeEnabled();
+    await page.reload();
+    await expect(card).toContainText(member.name);
+    await expect(card).toContainText("Up to 2 minutes");
+    await card.click();
+    await panel.getByRole("button", { name: "Remove item" }).click();
+    await expect(card).toContainText("Flow runner");
   });
 
   test("a meeting offset keeps the selected calendar, end time and minutes after reloading", async ({ page, request }) => {
@@ -84,6 +101,8 @@ test.describe("Durable runs in Flows", () => {
     await page.goto(`/#/flows/r/${started.run}`);
     const card = page.locator('[data-pointer="/do/0/approve"]');
     await expect(card).toContainText("Ask for approval");
+    await expect(card).toContainText("Flow runner");
+    await expect(card).toContainText("Organization time limit");
     await expect(card).toContainText("Pay the invoice from ERP?");
     await expect(card).toContainText("Waiting");
     const detail = page.getByRole("complementary", { name: "Step of the run" });
@@ -150,13 +169,25 @@ test.describe("Durable runs in Flows", () => {
     await page.getByRole("dialog").getByRole("button", { name: /^Filter a list/ }).click();
     await panel.getByLabel("Item field").fill("owner");
     await panel.getByLabel("Value", { exact: true }).fill("Bob");
+    await expect(chart).toContainText('Keep items where owner = "Bob"');
 
     // A wait for an event, chosen among the events modules publish.
     await chart.getByRole("button", { name: "Add a step here" }).last().click();
     add = page.getByRole("dialog", { name: "Add a step" });
     await add.getByRole("button", { name: /^Wait for an event/ }).click();
     await expect(panel.getByRole("heading", { name: "Wait for an event" })).toBeVisible();
-    await panel.getByLabel("Event", { exact: true }).selectOption("flowsfixture.mail.received");
+    await panel.getByRole("button", { name: "Event", exact: true }).click();
+    const events = page.getByRole("dialog", { name: "App event" });
+    await events.getByRole("searchbox").fill("flowsfixture.mail.received");
+    await events.locator(".fl-option").click();
+    const limit = panel.getByRole("checkbox", { name: "Set a time limit for this step" });
+    await expect(chart.locator(".fl-listen")).toContainText("Organization time limit");
+    await limit.check();
+    await expect(chart.locator(".fl-listen")).toContainText("Up to 1 day");
+    await panel.getByLabel("Give up after").fill("2");
+    await expect(chart.locator(".fl-listen")).toContainText("Up to 2 days");
+    await limit.uncheck();
+    await expect(chart.locator(".fl-listen")).toContainText("Organization time limit");
     await expect(page.getByRole("status").filter({ hasText: "Checks pass" })).toBeVisible();
 
     // A failure path: its steps, and below them those taken when one fails.

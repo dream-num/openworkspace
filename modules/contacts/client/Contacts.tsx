@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useSession } from "@open-workspace/client-core/account";
 import type { AppPageProps } from "@open-workspace/client-core/apps";
 import { callCapability } from "@open-workspace/client-core/capabilities";
-import { PageSurface, SurfaceSearchBox } from "@open-workspace/client-core/frames/PageSurface";
+import { PageSurface, SurfaceSearchBox, SurfaceSidebar } from "@open-workspace/client-core/frames/PageSurface";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { useSidebarHeaderAction } from "@open-workspace/client-core/interface";
 import { PeoplePicker, type PickerEntry } from "@open-workspace/client-core/people/PeoplePicker";
@@ -469,9 +469,9 @@ export default function Contacts({ app, route }: AppPageProps) {
     : section === "other" ? otherContacts.length
     : undefined;
 
-  const renderNavigation = (includeCreateFab: boolean) => <nav className="ct-nav" aria-label={t("contacts.title")}>
-        {includeCreateFab && <div className="ct-create-group"><button className="ct-create" onClick={() => open("create")}><Plus size={24}/>{t("contacts.create")}</button>
-          <button className="ct-create-more" aria-label={t("contacts.createMany")} title={t("contacts.createMany")} onClick={() => open("createMany")}><ChevronDown size={18}/></button></div>}
+  const renderNavigation = (includeCreateFab: boolean) => <SurfaceSidebar className="ct-nav" aria-label={t("contacts.title")}
+        action={includeCreateFab && <div className="ct-create-group"><button className="ct-create" onClick={() => open("create")}><Plus size={24}/>{t("contacts.create")}</button>
+          <button className="ct-create-more" aria-label={t("contacts.createMany")} title={t("contacts.createMany")} onClick={() => open("createMany")}><ChevronDown size={18}/></button></div>}>
         <button className={section === "contacts" && !activeLabelId ? "ct-home" : ""} onClick={() => { switchSection("contacts"); setQuery(""); }}>
           <ContactIcon size={20} filled={section === "contacts" && !activeLabelId}/>
           <span className="ct-nav-text">{t("contacts.title")}</span>
@@ -508,7 +508,7 @@ export default function Contacts({ app, route }: AppPageProps) {
           <button type="button" className="ct-icon-btn small" aria-label={t("contacts.labels.rename")} onClick={() => open({ kind: "renameLabel", label })}><Pencil size={14}/></button>
           <button type="button" className="ct-icon-btn small" aria-label={t("contacts.labels.delete")} onClick={() => open({ kind: "deleteLabel", label })}><Trash2 size={14}/></button>
         </div>)}
-      </nav>;
+      </SurfaceSidebar>;
   return <PageSurface
     mode="workspace"
     app={app}

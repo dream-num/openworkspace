@@ -5,6 +5,14 @@ import { argumentsOf, compareCatalogs } from "@open-workspace/intl/messages";
 import english from "./messages.ts";
 import chinese from "./messages.zh-CN.ts";
 
+test("My agents names the default policy effects when the Copilot feed is unavailable", () => {
+  for (const effect of ["none", "write", "external", "destructive"] as const) {
+    const key = `identity.agents.effect.${effect}` as const;
+    assert.ok(english[key]);
+    assert.match(chinese[key], /\p{Script=Han}/u);
+  }
+});
+
 test("Shared agents label each registered writing style and the admin page in both catalogs", () => {
   for (const catalog of [english, chinese]) {
     for (const persona of agentPersonaIds) assert.ok(catalog[`identity.shared.${persona}`]);
