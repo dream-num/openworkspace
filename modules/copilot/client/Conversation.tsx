@@ -540,7 +540,8 @@ export function Conversation({ wide = false, tools, setupStore, privateThread }:
   const t = useT();
   const who = useSession();
   const conversation = useConversation();
-  const available = useAvailability();
+  const enterprise = useAvailability();
+  const available = store.personal ? undefined : enterprise;
   const setupNeeded = available?.state === "not_enabled" || available?.state === "not_configured";
   const prompt = usePromptDraft(edited);
   const { text: draft, tokens, field } = prompt;
@@ -738,7 +739,7 @@ export function Conversation({ wide = false, tools, setupStore, privateThread }:
   // A completed answer can add review actions after the last text delta.
   useEffect(() => { if (!privateThread || atEnd.current) end.current?.scrollIntoView?.({ block: "end" }); }, [last?.parts.length, last?.run.answer.length, last?.run.state, last?.ask, conversation.turns.length, conversation.pending, privateThread?.notices.at(-1)?.id]);
   const open = new Set(active.resolved?.resources.map((entry) => entry.ref.id) ?? []);
-  const driveSelection = !conversation.binding && active.provider === providerId("drive", "documents");
+  const driveSelection = !store.personal && !conversation.binding && active.provider === providerId("drive", "documents");
   const unavailable = Boolean(available) || (!going && driveSelection && !hasDriveDocuments(active.resolved));
   const blocked = unavailable || Boolean(conversation.pending);
   const [attachments, setAttachments] = useState<PendingAttachment[]>([]);
@@ -1254,7 +1255,7 @@ export function Conversation({ wide = false, tools, setupStore, privateThread }:
         {!setupStore && !privateThread && <AgentIntro/>}
         {!setupStore && privateThread && <div className="cp-agent-welcome-mark"><AgentMark store={store} size={56}/></div>}
         {!setupStore && <h2 className="cp-greeting">{first ? t("copilot.greeting", { name: first }) : t("copilot.greetingNoName")}</h2>}
-        <p className="cp-help">{t(setupStore ? "copilot.setup.help.intro" : "copilot.howCanIHelp")}</p>
+        <p className="cp-help">{t(setupStore && !store.personal ? "copilot.setup.help.intro" : "copilot.howCanIHelp")}</p>
         {inSlides && (generation !== null || slideNarration !== null || slideImageOffered !== null) && <div className="cp-suggestions">
           {generation !== null && <>
             <button type="button" className="cp-chip" disabled={Boolean(generationReason) || !deck}
@@ -1333,7 +1334,7 @@ export function Conversation({ wide = false, tools, setupStore, privateThread }:
             {driveOrganizeReason && driveOrganizeReason !== drivePdfAskReason && <p className="cp-plan-note">{driveOrganizeReason}</p>}
           </>}
         </div>}
-        {!blocked && !limited && <div className="cp-suggestions" role={setupStore ? "group" : "list"}>
+        {!blocked && !limited && !store.personal && <div className="cp-suggestions" role={setupStore ? "group" : "list"}>
           {suggestions.map((key) => <button key={key} type="button" role={setupStore ? undefined : "listitem"} className="cp-chip" onClick={() => send(suggestion(key), "text", surfaceAction(key)?.action)}>
             {suggestion(key)}</button>)}
         </div>}

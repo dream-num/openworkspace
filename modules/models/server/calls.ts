@@ -295,6 +295,7 @@ export interface SpeechSession {
 }
 
 export interface Calls {
+  memberSlot(candidate: Candidate, use: DeclaredUse, context: ExecutionContext, signal: AbortSignal): Promise<{ signal: AbortSignal; release(failure?: string): void } | { refused: string }>;
   service: ModelService;
   recording(input: TranscribeInput, context: ExecutionContext, maxSeconds: number, selected: (candidate: Candidate) => void): Promise<TranscriptResult>;
   /** Check a proposal before the feature is enabled, without spending a budget or calling the provider. */
@@ -1573,6 +1574,7 @@ export function createCalls(options: CallsOptions): Calls {
 
   return {
     service, queue, speech, recording,
+    memberSlot: (candidate, use, context, signal) => place(candidate, use, context, signal, waitMs.interactive),
     async proposalIssue(use, ref, context) {
       const candidate = await candidateOf(ref, use.declaration.kind, use.declaration.needs ?? []);
       if (!candidate) return "The proposed model is no longer available.";

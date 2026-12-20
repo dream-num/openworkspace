@@ -462,6 +462,8 @@ export type RunSourceCitation =
   | { kind: "workspace"; passage: KnowledgePassage };
 
 export interface StartRun {
+  /** Explicitly opt into a separate personal conversation at this policy and credential revision. */
+  memberTicket?: string;
   /** If present, only the chosen accounts and workspace source types may be read during this turn. */
   sourceSelection?: RunSourceSelection[];
   slideAction?: SlideAction;

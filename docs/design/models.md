@@ -77,6 +77,10 @@ A feature is off until an administrator turns it on, in the list or through the 
 
 Each level only narrows the one above it (CFG-04). Until W4, the organization is the workspace, as for every setting today.
 
+### Explicit personal chats
+
+[Decision 0126](../decisions/0126-personal-models.md) defines the independent personal key grant. Admin configures it under Policies. A member chooses Model service in personal settings and starts a separate chat. xAI Grok uses the [official compatible endpoint](https://docs.grok.com/developers/quickstart). OpenRouter is a separate provider with its own model identifiers and routing.
+
 ## 4. One call
 
 ```ts

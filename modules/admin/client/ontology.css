@@ -20,8 +20,8 @@
 .ad-map-workspace { display: grid; grid-template-columns: minmax(216px, 25%) minmax(0, 1fr); border-top: 1px solid var(--ow-color-outline-variant); }
 .ad-map-list { padding: 16px 12px; border-inline-end: 1px solid var(--ow-color-outline-variant); background: var(--ow-color-surface-container-low); min-width: 0; }
 .ad-map-filter { display: flex; gap: 8px; align-items: center; border-radius: var(--ow-radius-pill); padding: 0 14px; height: var(--ow-control-height-default); background: var(--ow-color-surface); color: var(--ow-color-on-surface-variant); border: 1px solid var(--ow-color-outline-variant); }
-.ad-map-filter:focus-within { outline: 2px solid var(--ow-color-primary); }
-.ad-map-filter input { flex: 1; width: 0; font: inherit; color: inherit; background: transparent; border: 0; outline: none; }
+.ad-map-filter:focus-within { outline: 2px solid var(--ow-color-focus-ring); outline-offset: -1px; }
+.ad-map-filter input { box-shadow: none; flex: 1; width: 0; font: inherit; color: inherit; background: transparent; border: 0; outline: none; }
 .ad-map-terms { display: grid; align-content: start; gap: 4px; margin-top: 12px; max-height: 440px; overflow-y: auto; }
 .ad-map-terms button { display: flex; gap: 12px; align-items: center; text-align: start; padding: 12px; background: transparent; color: var(--ow-color-on-surface); font: inherit; border: 0; border-radius: var(--ow-radius-12); cursor: pointer; }
 .ad-map-terms button:hover { background: var(--ow-color-state-hover); }

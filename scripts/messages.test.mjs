@@ -15,6 +15,32 @@ import { applyLocale, getLocale, missingMessages, registerMessages, translateTex
 import { approvalStarterTemplates } from "../platform/core/src/approvals.ts";
 import { brandImages } from "../platform/server-core/src/config/brand.ts";
 import { catalogProblems } from "./message-catalogs.ts";
+import { uiContentProblems } from "./ui-content.ts";
+
+test("UI checks cover translated loading placeholders and literal accessible text", () => {
+  const check = source => uiContentProblems(source, id => id === "demo.wait" ? "Loading changes…" : "Loading failed.");
+  for (const source of [
+    "<input placeholder='Search files'/>",
+    '<button onClick={() => open()} aria-description="Open editor"/>',
+    '<Button icon={<Check/>} aria-label="Open"/>',
+    '<button disabled={count > 0} title="Open"/>',
+    '<button aria-label={"Open"}/>',
+    '<button data-tooltip="Create"/>',
+    '<div role="status">{t("demo.wait")}</div>',
+    '<p>Loading…</p>',
+    '<Suspense fallback={t("demo.wait")}>',
+    '<React.Suspense fallback={<Spinner/>}>',
+  ]) assert.equal(check(source).length, 1, source);
+  for (const source of [
+    '<input placeholder={t("demo.search")}/>',
+    'options.header.title = "editor.comments.title"',
+    'const title = "editor.title"',
+    '<div role="alert">{t("demo.error")}</div>',
+    '<button disabled>{t("demo.wait")}</button>',
+    '<Suspense fallback={<LoadingBar label={t("demo.wait")}/>}>',
+    '<progress value={transferred} max={total}/>',
+  ]) assert.deepEqual(check(source), [], source);
+});
 
 test("paired catalogs reject missing, blank, orphaned and incompatible messages (GLB-021)", async () => {
   const source = { "app.notice": "{named, select, yes {Hello {name}} other {Hello}}" };

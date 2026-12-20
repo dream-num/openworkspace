@@ -22,7 +22,7 @@ async function capability(request: APIRequestContext, id: string, input: object 
   const response = await request.post(`${SERVER}/workspace-api/capabilities/${id}`, { data: input });
   return { status: response.status(), body: await response.json() };
 }
-const policyKeys = ["models.policy.allowedModels", "models.policy.personalChoice", "models.policy.privateData", "models.budget.monthlyLimit",
+const policyKeys = ["models.policy.allowedModels", "models.policy.personalChoice", "models.policy.memberKeys", "models.policy.privateData", "models.budget.monthlyLimit",
   "models.budget.personMonthlyLimit", "models.budget.ownWorkMonthlyLimit", "models.budget.conversationMonthlyLimit", "models.budget.meetingLimit", "models.budget.spaceMonthlyLimit", "models.budget.warnPercent", "models.budget.interactive"];
 /** Leaves the models as a deployment starts: no connection, every feature off, every use on and unassigned, no policy and no model of one's own. */
 async function clean(request: APIRequestContext) {
@@ -67,6 +67,11 @@ async function connect(page: Page) {
   await tab(page, "Connections").click();
   await page.getByRole("button", { name: "Add connection" }).click();
   const dialog = page.getByRole("dialog");
+  await expect(dialog.getByLabel("Address")).toBeHidden();
+  await dialog.getByLabel("Provider").selectOption("grok");
+  await expect(dialog.getByLabel("API key")).toBeVisible();
+  await dialog.getByText("Advanced connection settings").click();
+  await expect(dialog.getByLabel("Address")).toHaveAttribute("placeholder", "https://api.grok.com/v1");
   await dialog.getByLabel("Address").fill("https://hosted-provider.example/v1");
   await dialog.getByRole("radio", { name: "Direct connection" }).check();
   await dialog.getByLabel("API key").fill("test-value-from-the-previous-provider");
@@ -288,6 +293,21 @@ test("the organization's policy: a person's own model falls back when no longer 
 
   await tab(page, "Policies").click();
   await expect(page.getByRole("heading", { name: "Models allowed", level: 2 })).toBeVisible();
+  const keys = page.locator(".ad-section").filter({ has: page.getByRole("heading", { name: "Personal API keys" }) });
+  const access = keys.getByRole("combobox", { name: "Access", exact: true });
+  await expect(access).toHaveValue("off");
+  await access.selectOption("custom");
+  await keys.getByLabel("xAI · Grok").check();
+  await expect(keys.getByRole("button", { name: "Save" })).toBeDisabled();
+  await keys.getByLabel("Calendar", { exact: true }).check();
+  await keys.getByRole("button", { name: "Save" }).click();
+  await expect(keys.getByLabel("Calendar", { exact: true })).toBeEnabled();
+  await page.reload();
+  await expect(access).toHaveValue("custom");
+  await expect(keys.getByLabel("Calendar", { exact: true })).toBeChecked();
+  await access.selectOption("off");
+  await keys.getByRole("button", { name: "Save" }).click();
+  await expect(keys.getByRole("button", { name: "Save" })).toHaveCount(0);
   const allowAll = page.getByRole("checkbox", { name: "Allow only the models switched on below" });
   await expect(allowAll).not.toBeChecked();
   const allowBig = page.getByRole("switch", { name: "Allow gpt-4.1 of Stand-in" });

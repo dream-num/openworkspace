@@ -2,7 +2,9 @@ import { contextRecords, pageBudget, readPage, READ_CONTEXT, skillRecords, type 
 import { recapRequest, repeatedTopic } from "./recap.ts";
 import { resolvePage, pageIntent, pageLookup, searchMeasures, supportedNumber } from "./search-pages.ts";
 import { evidenceLinks, exactResult, lookupSources, requestsExactLink, sourceQuotes } from "./search-evidence.ts";
-import { compactEvidence, excerpts, materialBudget, textCost } from "@open-workspace/server-core/models";
+import { personalReads, personalResult } from "./personal-context.ts";
+import { piProvider } from "./providers/pi.ts";
+import { type ModelService, compactEvidence, excerpts, materialBudget, textCost } from "@open-workspace/server-core/models";
 import { CONVERSATION_TOOLS, filenamePrefix, filenameQuery, FIND_TOOLS, groupMailPolicy, groupMailPreview, matchingReads, matchingTools, requestedSearches, requiresAdminAudit } from "./tool-discovery.ts";
 import { personalAgentSession, privateChatPrefix, requirePrivateChat } from "./conversation.ts";
 import { addressReview, cancelMailPreview } from "./mail-review.ts";
@@ -327,6 +329,8 @@ function linkedFlows(choice: Choice) {
 }
 
 interface Live {
+  checkMember?: () => Promise<void>;
+  memberSources?: string[];
   record: StoredRun;
   mailReview?: ReturnType<typeof addressReview>;
   contextSources?: ContextSources;
@@ -411,6 +415,7 @@ export interface RunsOptions {
   taskModel?(context: ExecutionContext): Promise<Availability>;
   registry: CapabilityRegistry;
   provider: AgentProvider;
+  memberChat?: ModelService["memberChat"];
   learningCapture?: LearningCapturePort;
   learningGovernance?: () => LearningGovernancePort | undefined;
   contexts: Contexts;
@@ -662,6 +667,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
     if (answerSources(record) && !mayChooseSources(context)) throw new WorkspaceError("not_found", "There is no such run of yours.");
     if (record.session.startsWith(privateChatPrefix)) requirePrivateChat(context, record.session);
     if (record.session.startsWith("mention-")) await requireMentionAccess(run, context, active);
+    if (record.session.startsWith("member-") && (context.channel !== "http" || !inPersonOnly(context) || context.delegation || context.flowStep || context.taskId)) throw new WorkspaceError("forbidden", "Only the member may access this personal conversation.");
     if (record.session.startsWith("own-") && !inPersonOnly(context)) throw new WorkspaceError("not_found", "There is no such run of yours.");
     return { record: live?.record ?? record, stored: record, ...(live ? { live } : {}) };
   }
@@ -969,7 +975,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
     // Administration, which an administrator's own agent is offered (section 13.1 of the agent permissions), comes
     // after every other tool, what the person named first: it is asked about first in any case, and must not push
     // their apps out.
-    const localOnly = live.setup || live.bounded || live.flowProposal || live.shared;
+    const localOnly = live.memberSources || live.setup || live.bounded || live.flowProposal || live.shared;
     const [connections, nodes] = await Promise.all([
       localOnly ? [] : outsideTools(registry, catalog, acting(live), keep, connector, sources?.sourceSelection.filter(item => item.kind === "connection")),
       localOnly || connector || sources ? [] : dataNodeTools(options.dataNodes?.(), catalog, acting(live), keep, live.conversation ? live.record.prompt : undefined),
@@ -1197,6 +1203,10 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
             }
             return current;
           });
+          if (live.memberSources) {
+            const projected = personalResult(entry.id, result);
+            return { text: clip(JSON.stringify(projected), TOOL_TEXT), isError: false };
+          }
           if (entry.id === "automation.flow.get" && live.binding) live.requiredInputs = requiredFlowInputs(result, live.binding.flow);
           if (entry.id === "automation.flow.run" && result && typeof result === "object" && "run" in result && typeof result.run === "string" && result.run) {
             (live.queuedFlows ??= new Set()).add(call);
@@ -1358,6 +1368,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           return { text: clip(serialized, TOOL_TEXT), isError: false };
         } catch (error) {
           forgetTaskReads(live.record);
+          if (live.memberSources) return { text: sourceUnavailable, isError: true, incompleteSource: true };
           if (error instanceof Proposed) return { text: sources ? sourceUnavailable : error.message, isError: true };
           if (entry.id === "automation.connection.read" || entry.id === "automation.datanode.read") {
             live.incompleteRead = true;
@@ -1709,7 +1720,8 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
 
   /** A best-effort removal event wakes streams. Tool admission also reads the particular turn from shared storage. */
   async function requireKeptRun(live: Live) {
-    if (!live.record.session.startsWith(privateChatPrefix) && !answerSources(live.record)) return;
+    if (!live.checkMember && !live.record.session.startsWith(privateChatPrefix) && !answerSources(live.record)) return;
+    await live.checkMember?.();
     const record = live.record;
     const kept = await repository.run(record.workspace, record.id);
     if (live.removed || !sameTurn(record, kept)) {
@@ -1903,6 +1915,13 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
     });
   }
 
+  function watch(live: Live, signal?: AbortSignal) {
+    const abort = () => stop(live);
+    signal?.addEventListener("abort", abort, { once: true });
+    void live.agent!.done.then(result => finish(live, result), () => finish(live, { answer: "", state: "failed", error: "The agent run failed." }))
+      .finally(() => signal?.removeEventListener("abort", abort)).catch(() => undefined);
+  }
+
   async function finish(live: Live, result: { answer: string; state: "done" | "failed" | "cancelled"; error?: string }) {
     const { record } = live;
     const sources = answerSources(record);
@@ -2017,7 +2036,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
     const key = runKey(record.workspace, record.id);
     setTimeout(() => { if (lives.get(key) === live) lives.delete(key); }, KEEP_MS).unref?.();
     // BP54: push structure-only (or opt-in department content) trajectory capture without blocking the run; never capture guests.
-    if (!closed && options.learningCapture && record.state === "done" && live.base.actor.kind === "person" && live.base.role !== "guest") {
+    if (!closed && !record.session.startsWith("member-") && options.learningCapture && record.state === "done" && live.base.actor.kind === "person" && live.base.role !== "guest") {
       const doneSteps = record.steps.filter((s) => s.capability !== ANSWER_TOOL);
       const capabilityIds = [...new Set(doneSteps.filter((s) => s.outcome === "done").map((s) => s.capability))];
       const approvals = doneSteps.map((s) => ({
@@ -2117,6 +2136,14 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
     },
 
     async start(input: StartRun, context: ExecutionContext, mention?: AgentRunRequest, signal?: AbortSignal, source?: SentRecording | MeetingTurn): Promise<RunView & { resumeAfter?: number }> {
+      const member = input.memberTicket && !source && !mention ? await options.memberChat?.(context, input.memberTicket) : undefined;
+      const prefix = member ? "member-" + input.memberTicket!.slice(0, 32) + "-" : undefined;
+      if (input.memberTicket && (!member || member.mode === "text") ||
+          (input.session && (prefix ? !input.session.startsWith(prefix) : input.session.startsWith("member-"))) ||
+          (member && Object.keys(input).some(key => !["prompt", "session", "memberTicket"].includes(key)))) {
+        throw new WorkspaceError("forbidden", "Personal conversations require their own active model and session.");
+      }
+      const selectedProvider = member ? piProvider(member) : provider;
       const recording = source && "key" in source ? source : undefined;
       const meeting = source && "generation" in source ? source : undefined;
       await requireEnabled(context.workspace);
@@ -2155,7 +2182,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
       if (mention && !self) throw new WorkspaceError("unavailable", "Your Workspace Agent is unavailable.");
       const at = now();
       if (input.session) conversationId(input.session);
-      const sessionId = mention ? taskSession(mention) : input.session ?? randomUUID();
+      const sessionId = mention ? taskSession(mention) : input.session ?? (prefix ?? "") + randomUUID();
       const privateChat = sessionId.startsWith(privateChatPrefix);
       if (privateChat) {
         requirePrivateChat(context, sessionId);
@@ -2209,7 +2236,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
       const [profile, timing, chosen] = await Promise.all([
         profiles.inEffect(context),
         timeOf(input, prompt, context, target),
-        bounded || connectorMention || identity || (sources && !projectTurn) ? undefined : options.skills?.forRun(context, skillPrompt, input.skills ?? []).catch(() => undefined),
+        member?.mode === "custom" || bounded || connectorMention || identity || (sources && !projectTurn) ? undefined : options.skills?.forRun(context, skillPrompt, input.skills ?? []).catch(() => undefined),
       ]);
       const used = chosen?.used.length ? { skills: chosen.used } : {};
       const preferences = profile.items.instructions;
@@ -2236,7 +2263,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
         ...(traced ? { context: { mentionRead: [] } } : {}),
         ...(sources && { context: sources }),
         ...(baseContext ? { context: baseContext } : {}),
-        profileVersion: profile.version, provider: provider.id, use: CHAT_USE, startedAt: at, steps: [], artifacts: [],
+        profileVersion: profile.version, provider: member ? "personal" : provider.id, use: CHAT_USE, startedAt: at, steps: [], artifacts: [],
       };
       if (sources) {
         const caller = await sourceCaller(record, context);
@@ -2316,10 +2343,24 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
       });
       if (live.conversation && !sources && !bounded && !meeting) live.mailReview = addressReview(mailHistory);
       if (self) live.self = self;
+      // A tool may have waited for approval on another replica since the last provider call.
+      if (member) live.checkMember = async () => { await options.memberChat!(context, input.memberTicket!); };
       lives.set(runKey(record.workspace, record.id), live);
       emit(live, { type: "run.started", session: sessionId, prompt, ...said, ...(target ? { target } : {}), ...used, ...(storedAttachments ? { attachments: structuredClone(storedAttachments) } : {}) });
       try {
         const { maxTurns } = await options.settings(context);
+        if (member?.mode === "custom") {
+          // Do not build an enterprise prompt and try to redact it. Re-read authorized facts each turn.
+          live.memberSources = member.sources;
+          const reads = new Set(member.sources.flatMap(id => personalReads[id] ?? []));
+          const tools = await toolsFor(live, undefined, entry => reads.has(entry.id) && entry.effect === "none");
+          live.agent = selectedProvider.start({
+            system: "Answer from the user's text and the available read tools. If evidence is missing, say so.",
+            history: [], prompt, use: CHAT_USE, maxTurns, context,
+          }, tools.filter(tool => reads.has(tool.capability)), hooks(live));
+          watch(live, signal);
+          return view(record, live);
+        }
         if (sources) await requireSelected(sources, registry, await sourceCaller(record, context));
         if (setup === SETUP_CONTEXT && resolved) {
           live.setup = provider.toolDiscovery ? [] : await readSetupSettings(registry, acting(live));
@@ -2591,7 +2632,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           await requireKeptRun(live);
           await currentCitations(evidence, registry, await sourceCaller(record, context));
         };
-        live.agent = provider.start({
+        live.agent = selectedProvider.start({
           ...(interactive && !previous.length && !storedAttachments?.length && !chosen?.used.length && !live.background &&
             !live.shared && !resolved && { answerReview: {
               question: prompt, policy: profile.policy?.text,
@@ -2631,10 +2672,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           ...(loadedImages?.images.length ? { images: loadedImages.images } : {}), use: CHAT_USE, maxTurns, context,
           onModelSource: (src) => { live.modelSource = src; },
         }, tools, hooks(live));
-        const abort = () => stop(live);
-        signal?.addEventListener("abort", abort, { once: true });
-        void live.agent.done.then((result) => finish(live, result), () => finish(live, { answer: "", state: "failed", error: "The agent run failed." }))
-          .finally(() => signal?.removeEventListener("abort", abort)).catch(() => undefined);
+        watch(live, signal);
       } catch (error) {
         // A run that could not start has ended, and says why.
         await finish(live, { answer: "", state: "failed", error: error instanceof Error ? error.message : String(error) }).catch(() => undefined);
@@ -2691,6 +2729,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
       const { record, live } = await own(run, context, true);
       const waiting = record.state === "waiting" && record.steps.some(step => step.outcome === "waiting" && step.pendingRequest === askId);
       if (!waiting || !options.requests) throw new WorkspaceError("conflict", "That question is no longer waiting for an answer.");
+      if (allow && live?.checkMember) await requireKeptRun(live);
       await options.requests.decide(context, askId, allow ? "approve" : "decline");
       for (const look of waiters.get(askId) ?? []) look();
       return readView(record, live, context);
@@ -2699,6 +2738,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
     async steer(run: string, text: string, context: ExecutionContext, input?: PromptInput) {
       const { record, live } = await own(run, context, true);
       if (!live || live.ended || !live.agent) throw new WorkspaceError("conflict", "This run has ended: write in the conversation to start another.");
+      if (live.checkMember) await requireKeptRun(live);
       if (!text.trim()) throw new WorkspaceError("invalid_input", "Say what Copilot should take into account.");
       const said = spoken(input);
       // What the person says may settle a question of time the run waits on, under the frame it started with (G8).
@@ -2752,7 +2792,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
       for (let count = limit + 1; ; count *= 2) {
         const found = await repository.sessions(context.workspace, context.actor.id, count);
         for (const session of found) {
-          if (checked.has(session.id) || isWorkSession(session.id) || (session.id.startsWith("own-") && !inPersonOnly(context))) continue;
+          if (session.id.startsWith("member-") || checked.has(session.id) || isWorkSession(session.id) || (session.id.startsWith("own-") && !inPersonOnly(context))) continue;
           checked.add(session.id);
           if (session.id.startsWith(privateChatPrefix)) continue;
           const turns = await repository.runs(context.workspace, session.id, context.actor.id);
@@ -2779,7 +2819,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
         if (!agentName) throw new WorkspaceError("unavailable", "Your Workspace Agent is unavailable.");
         return { id, title: agentName, createdAt: 0, updatedAt: 0, runs: 0, turns: [] };
       }
-      if (!session || session.user !== context.actor.id || (id.startsWith("own-") && !inPersonOnly(context))) throw new WorkspaceError("not_found", "There is no such conversation of yours.");
+      if (!session || session.user !== context.actor.id || (id.startsWith("member-") && (context.channel !== "http" || !inPersonOnly(context))) || (id.startsWith("own-") && !inPersonOnly(context))) throw new WorkspaceError("not_found", "There is no such conversation of yours.");
       const stored = await repository.runs(context.workspace, id, context.actor.id);
       if (stored[0] && selectedSources(stored[0]) && !mayChooseSources(context)) throw new WorkspaceError("not_found", "There is no such conversation of yours.");
       if (id.startsWith("mention-")) {

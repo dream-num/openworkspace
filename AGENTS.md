@@ -143,6 +143,15 @@ A piece of work is done when all of these hold:
 - **Secrets.** Client secrets and a deployment's own license keys live in `.env.local` only: never committed, printed, logged or written into a document. One thing is committed by permission: the Univer development license in `platform/core/src/license.ts` and `platform/server-core/src/license.ts` ([decision 0007](docs/decisions/0007-development-license.md)). `pnpm license:sync` writes those two files and nobody edits them by hand. Their content is still never printed, logged or written anywhere else.
 - **Every new feature names the stage of a decision it serves** (`notice`, `prepare`, `discuss`, `decide`, `carry out`, or `review`; [decision 0084](docs/decisions/0084-phase-1-boundary.md)).
 
+## Required frontend checks
+
+Before changing a client, read the [frontend development standards](docs/ui/frontend-standards.md). Apply them to module pages, Admin, shared components, editor shells, dialogs and previews.
+
+- Ship English and Simplified Chinese together. Follow the catalog rules below, including accessible names and dynamic text.
+- Reuse shared controls and semantic tokens. Check Google and Slack in light and dark themes at desktop and phone widths. Preserve hover contrast, selection, keyboard focus, disabled behavior, one focus indicator per field and icon proportions.
+- Keep route progress in the shell. Use the shared LoadingBar for in-page waits, including lazy dialogs and attachments. Check fast, slow, failed and dismissed requests.
+- Add a regression test through the affected entry point. Record the checks, screenshots and unverified states in the PR. Automated checks cover common patterns and specific scenarios.
+
 ## Required i18n structure
 
 Follow [Globalization §5](docs/design/globalization.md#5-messages) and the nearest existing implementation. English and Simplified Chinese ship in the same change. The other 17 languages retain their declared fallback until finalized.

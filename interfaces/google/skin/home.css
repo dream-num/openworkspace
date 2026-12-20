@@ -208,8 +208,8 @@
 .ph .error { margin-top: 8px; margin-bottom: 8px; }
 .ph-fab { position: fixed; inset-inline-end: 24px; bottom: 24px; z-index: 15; display: grid; place-items: center; width: 56px; height: var(--ow-control-height-56); border: 0; border-radius: var(--ow-radius-circle); background: var(--ow-color-surface);
   box-shadow: var(--ow-elevation-popup); }
-.ph .ph-fab { color: var(--product); }
-.ph-fab:hover { background: var(--ow-color-surface-hover); }
+.ph .ph-fab { color: var(--ow-color-primary); }
+.ph-fab:hover:enabled { background: var(--ow-color-surface-hover); }
 
 /* Miniatures. The inner element sizes its type from the width of `.ph-thumb`, so one drawing serves every card size. */
 .ph-thumb { display: block; width: 100%; height: 100%; background: var(--ow-color-paper); overflow: hidden; container-type: inline-size; }

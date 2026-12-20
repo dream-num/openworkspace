@@ -945,6 +945,7 @@ export default {
   "organization.dynamic.removeCondition": "删除条件",
   "organization.dynamic.expressionPreview": "规则表达式",
   "organization.dynamic.celLabel": "规则表达式（CEL）",
+  "organization.dynamic.celExample": "title == \"销售经理\" && department_and_below == \"dept-sales\"",
   "organization.dynamic.celHint": "支持基于不可自助编辑属性的 ==、!=、in [...]、.contains()、.startsWith()、has()、&&、|| 与 ! 运算。",
   "organization.dynamic.cannotSwitchVisual": "该嵌套表达式无法展开为单层可视化条件，请在表达式（CEL）模式下编辑。",
   "organization.dynamic.ruleRequired": "请填写群组名称并至少提供一条有效条件。",

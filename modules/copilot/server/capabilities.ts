@@ -226,7 +226,7 @@ export function copilotCapabilities({ calls, media, runs, contexts, profiles, mo
   const define = <Input>(definition: CapabilityDefinition, run: Capability<Input>["run"], extra: Partial<Capability<Input>> = {}) => ({ definition, run, ...extra }) as Capability;
   // Saved command results can include the task's private prompt, question and answer.
   const authorizeRunResult: NonNullable<Capability<{ id: string }>["authorizeResult"]> = async ({ id }, caller) => { await runs.read(id, caller); };
-  // Nothing of a run can be done without the model its organization chose for conversations (AI-03).
+  // Enterprise runs require an organization model. Personal chats have a separate, caller-bound admission check.
   const modelReady = { availability: (context: Parameters<ModelService["available"]>[1]) => models.available(CHAT_USE, context) };
   return [
     define<{ context: ContextEnvelope }>({
@@ -317,6 +317,25 @@ export function copilotCapabilities({ calls, media, runs, contexts, profiles, mo
         return availability && availability.state !== "ready" ? availability : modelReady.availability(caller);
       },
     }),
+
+    define<{ prompt: string; session?: string; memberTicket: string }>({
+      ...command, id: "copilot.personal.start", idempotent: false, effect: "external", openWorld: true,
+      channels: ["http"], leftOut: {
+        mcp: "Personal billing requires the member in person.", cli: "Only the member's own session may use a personal key.",
+        automation: "A flow must use organization models.",
+      },
+      acts: [{ act: "run_once", resource: "copilot.run", reaches: ["outside"] }, { act: "spend", resource: "models.use" }],
+      description: "Start an isolated interactive run with the member's approved personal model and source policy.",
+      input: {
+        type: "object", required: ["prompt", "memberTicket"], additionalProperties: false,
+        properties: {
+          prompt: { type: "string", minLength: 1, maxLength: 8000 },
+          memberTicket: { type: "string", pattern: "^[a-f0-9]{64}$" },
+          session: { type: "string", minLength: 8, maxLength: 100 },
+        },
+      },
+      output: run,
+    }, (input, call) => runs.start(input, call), { retainResult: false }),
 
     define<StartRun>({
       ...command, id: "copilot.run.start", idempotent: false, effect: "external", openWorld: true,

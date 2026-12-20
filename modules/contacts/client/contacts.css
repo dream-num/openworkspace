@@ -46,7 +46,7 @@
 .ct-dir-row { min-height: var(--ow-control-height-56); padding: 5px 10px; border-radius: var(--ow-radius-8); color: var(--ow-color-on-surface); font-size: var(--ow-font-size-14); }
 .ct-dir-row:hover { background: var(--ow-color-state-hover); }
 .ct-dir-row > span, .ct-table button > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-.ct-table button:hover, .ct-nav button:hover, .ct-panel button:not(.ct-primary):hover, .ct-admin button:not(.ct-primary):not(.ad-button):hover { background: var(--ow-color-state-hover); }
+.ct-table button:hover, .ct-nav button:where(:enabled:hover), .ct-panel button:not(.ct-primary):hover, .ct-admin button:not(.ct-primary):not(.ad-button):hover { background: var(--ow-color-state-hover); }
 .ct-name, .ct-person, .ct-actions, .ct-match, .ct-modal footer, .ct-row-actions { display: flex; align-items: center; gap: 12px; }
 .ct-name-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ct-list-rows { display: grid; gap: 8px; }
