@@ -326,6 +326,7 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
   const evidence: string[] = [];
   const references = new Map<string, string>();
   const documents = new Map<string, string>();
+  let continuation: { name: string; source: string; read: () => Promise<string[]> } | undefined;
   const tables: ReturnType<typeof tableFacts>[] = [];
   let range: string | undefined;
   let retries = 0;
@@ -545,6 +546,41 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
       return true;
     },
     needsLedger: () => tables.some(table => table.deductions.length),
+    offerPage(name: string, source: string, read: () => Promise<string[]>) {
+      if (providers.includes(name)) continuation = { name, source, read };
+    },
+    // The correction pass gets at most one additional budgeted page from an
+    // existing, successful search. No new query and no new external action.
+    async reviewPage(messages: Message[]) {
+      const cursor = continuation;
+      continuation = undefined;
+      if (!cursor || !intent.publicSources || !complete()) return;
+      for (const message of messages) {
+        if (message.role !== "tool") continue;
+        for (const part of message.content) {
+          if (part.type !== "tool-result" || part.error || part.name !== cursor.name || typeof part.output !== "string") continue;
+          let first: unknown;
+          try { first = JSON.parse(part.output); } catch { continue; }
+          if (!record(first) || first.source !== cursor.source || !Array.isArray(first.items)) continue;
+          const known = new Set(documents.keys());
+          const items = (await cursor.read()).filter(text => {
+            // Oversized records split by the pager cannot supply evidence.
+            try {
+              const rows = publicResult(JSON.parse(text))?.data;
+              if (rows?.length !== 1 || known.has(rows[0].url)) return false;
+              known.add(rows[0].url);
+              return true;
+            } catch { return false; }
+          });
+          if (!items.length) return;
+          const page = { ...part, output: JSON.stringify({ read: "read_workspace_context", items }) };
+          observe(part.name, page.output);
+          const schema = this.responseSchema([{ role: "tool", content: [page] }]);
+          part.output = JSON.stringify({ ...first, items: [...first.items, ...JSON.parse(page.output).items], next: undefined });
+          return schema;
+        }
+      }
+    },
     responseSchema(messages: Message[]) {
       if (!complete()) return;
       if (slot) return {

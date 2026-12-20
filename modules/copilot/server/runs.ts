@@ -1537,6 +1537,11 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
             if (entry.id === "office.sheet.read") live.sourceLookup?.observeSheet(material);
             live.contextSources[source] = async () => records;
             const page = await readPage(live.contextSources, { source });
+            if (publicRecords && as && page.next !== undefined) {
+              // Retain the server-owned records, never a cursor supplied by the model or a connector.
+              live.sourceLookup?.offerPage(as.name, source, async () =>
+                (await readPage({ [source]: async () => records }, { source, offset: page.next })).items ?? []);
+            }
             const pending = (entry.id === "office.sheet.read" || live.sourceLookup?.requiresPages(toolName(entry.id))) && page.next !== undefined ? { source, offset: page.next } : undefined;
             return { text: JSON.stringify({ ...(saved && { saved }), source, read: READ_CONTEXT, count: records.length, ...page }), isError: false, pending };
           }
