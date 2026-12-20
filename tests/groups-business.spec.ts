@@ -601,13 +601,16 @@ test("Publish an approval template and route a request to a group member", async
     await call(page, "organization.group.save", { name: "Project private policy", policyOnly: true });
     await visit(page, "#/approvals/templates");
     await page.locator(".ap-starter", { hasText: "Expense claim" }).getByRole("button", { name: "Customize" }).click();
-    await page.getByLabel("Approver rule").first().selectOption("group");
+    await page.getByRole("button", { name: "Approval chain", exact: true }).click();
+    await page.locator(".ap-node").filter({ hasText: "Direct manager review" }).click();
+    await page.getByRole("combobox", { name: "Approver rule" }).selectOption("group");
     await page.getByRole("combobox", { name: "Group approvers" }).first().fill("Project");
     const option = page.getByRole("option", { name: /Project Leads/ }).first();
     await expect(option).toBeVisible();
     await expect(page.getByRole("option", { name: /Project private policy/ })).toHaveCount(0);
     await option.click();
     await page.getByRole("button", { name: "Save and publish", exact: true }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Confirm publication" }).click();
     await expect(page.getByText("Template version published.")).toBeVisible();
 
     await visit(requester.page, "#/approvals");
@@ -636,6 +639,7 @@ test("Publish an approval template and route a request to a group member", async
     await visit(reviewer.page, "#/approvals");
     await reviewer.page.getByRole("link", { name }).click();
     await reviewer.page.getByRole("main").getByRole("button", { name: "Approve", exact: true }).click();
+    await reviewer.page.getByRole("button", { name: "Confirm approval" }).click();
     await expect(reviewer.page.locator(".ap-pill-status-approved").first()).toBeVisible();
     await requester.page.reload();
     await expect(requester.page.locator(".ap-pill-status-approved").first()).toBeVisible();

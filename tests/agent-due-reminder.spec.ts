@@ -182,7 +182,9 @@ test("the personal agent follows up on project progress without meetings and lin
     await page.getByRole("dialog", { name: "New event" }).getByRole("button", { name: "Close", exact: true }).click();
     const approval = await pick("Start an approval");
     await approval.getByRole("button", { name: "Review approval form" }).click();
-    await page.locator("select").filter({ has: page.locator("option", { hasText: "Purchases" }) }).selectOption(template.id);
+    const chosen = page.getByRole("combobox", { name: "Approval template" });
+    await expect(chosen).toHaveValue(template.id);
+    await expect(chosen).toBeDisabled();
     await page.getByLabel("Amount", { exact: false }).fill("1500");
     await page.getByRole("button", { name: "Submit request", exact: true }).click();
     await expect(open).toHaveAttribute("href", /^#\/approvals\//);

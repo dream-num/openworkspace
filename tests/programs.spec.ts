@@ -364,7 +364,7 @@ test("tells who is asking and serves its modules' tools to MCP clients", async (
       "external_list", "external_get",
       "addressbook_search", "addressbook_resolve", "directory_list"].map(name => "contacts_" + name),
     // BP55 Step 2: Unified Approvals Hub, versioned approval templates, conditional & DoA chains, and personal delegation lookups.
-    "approvals_hub_list", "approvals_request_list", "approvals_request_get", "approvals_request_preview", "approvals_request_create",
+    "approvals_category_list", "approvals_hub_list", "approvals_request_list", "approvals_request_get", "approvals_request_preview", "approvals_request_create",
     "approvals_request_decide", "approvals_request_return", "approvals_request_resubmit", "approvals_request_withdraw",
     "approvals_approver_add", "approvals_request_comment", "approvals_request_summarize", "approvals_request_remind",
     "approvals_template_starters", "approvals_template_list", "approvals_template_get",
