@@ -365,6 +365,21 @@ export interface ProjectIdentitySnapshot {
   updatedAt: string;
 }
 
+export function projectIncludesEvent(goal: ActiveGoalSummary, { event, calendar }: { event: string; calendar: string }) {
+  return goal.state === "active" && (scheduleProjectId(calendar) === goal.id || goal.boundResources.some(link =>
+    (link.type === DISCUSSION_EVENT && link.id === event) || (link.type === "calendar.calendar" && link.id === calendar),
+  ));
+}
+
+/** Match only readable references. A shared calendar or overlapping events may name several projects. */
+export function projectForSchedule(
+  goals: ActiveGoalSummary[],
+  occurrences: { event: string; calendar: string }[],
+): ActiveGoalSummary | undefined {
+  const matches = goals.filter(goal => occurrences.some(item => projectIncludesEvent(goal, item)));
+  return matches.length === 1 ? matches[0] : undefined;
+}
+
 export function roleCanCollectEvidence(role: ProjectRole): boolean {
   return role === "owner" || role === "decider" || role === "contributor";
 }
