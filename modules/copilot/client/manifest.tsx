@@ -16,6 +16,7 @@ registerMessages("copilot", { "en-US": () => import("./messages"), "zh-CN": () =
  */
 export const copilot: AppManifest = {
   id: "copilot",
+  notificationReview: { resourceType: "copilot.notice", Content: lazy(() => import("./Reminder")) },
   name: "Copilot",
   color: "#0b57d0",
   icon: Assistant,

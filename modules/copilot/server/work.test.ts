@@ -8,7 +8,7 @@ import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { EventDefinition, EventEnvelope } from "@open-workspace/core/event";
-import type { LocalizationContext } from "@open-workspace/core/localization";
+import { productLocalization } from "@open-workspace/server-core/localization";
 import type { CalendarException } from "@open-workspace/intl/business";
 import { createTimeService, instant } from "@open-workspace/intl/time";
 import { DAILY_BUDGET_SETTING, type ProfileInEffect } from "@open-workspace/copilot-contracts";
@@ -31,6 +31,9 @@ import { memoryCopilot } from "./memory.ts";
 import { notificationTexts } from "./notification-texts.ts";
 import { createPolicy, policySettings } from "./policy.ts";
 import type { Profiles } from "./profile.ts";
+import { memoryAiFeedback } from "./feedback-repository.ts";
+import { projectEvidence } from "./project-evidence.ts";
+import type { SelectedRunSources } from "./selected-sources.ts";
 import { createRuns } from "./runs.ts";
 import { secretaryRoutines } from "./secretary.ts";
 import { meetingPreparation, meetingPrepSettings } from "./meeting-prep.ts";
@@ -47,7 +50,7 @@ import { createAgents } from "./workspace-agent.ts";
  */
 
 const TUESDAY_10 = Date.parse("2026-11-24T10:00:00Z");
-const utc = { timeZone: "UTC", uiLocale: "en-US" } as unknown as LocalizationContext;
+const utc = { ...productLocalization, timeZone: "UTC", uiLocale: "en-US" } as const;
 const ada: ExecutionContext = { workspace: "acme", role: "member", actor: { id: "ada", name: "Ada", kind: "person" }, scopes: ["read", "write"], channel: "http", requestId: "r1", localization: utc };
 const wakeOf = (context: ExecutionContext, signal = new AbortController().signal): TaskRun => ({
   task: {} as never, context: { ...context, channel: "automation" }, signal, readCheckpoint: async () => undefined, saveCheckpoint: async () => {},
@@ -70,7 +73,7 @@ const definitionOf = (id: string, effect: Effect): CapabilityDefinition => ({
   effect, execution: "inline", idempotent: false, openWorld: false,
 });
 
-interface Options { beforeModel?(input: GenerateInput): void | Promise<void>; partner?: NonNullable<Memberships["partnerForWork"]>; beforeDone?(): void; star?(): void; holidays?: { date: string; name: string }[]; exceptions?: CalendarException[]; start?: number; timeZone?: string; documents?: Pick<Documents, "metadata">; definitions?: CapabilityDefinition[]; events?: EventDefinition[]; calendar?: { timeZone: string; workingDays: number[]; hours: { start: string; end: string }[] }; triage?: boolean; triageResult?: unknown }
+interface Options { busy?: import("./work.ts").WorkOptions["busy"]; beforeModel?(input: GenerateInput): void | Promise<void>; partner?: NonNullable<Memberships["partnerForWork"]>; beforeDone?(): void; star?(): void; holidays?: { date: string; name: string }[]; exceptions?: CalendarException[]; start?: number; timeZone?: string; documents?: Pick<Documents, "metadata">; definitions?: CapabilityDefinition[]; events?: EventDefinition[]; calendar?: { timeZone: string; workingDays: number[]; hours: { start: string; end: string }[] }; triage?: boolean; triageResult?: unknown }
 
 async function world(options: Options = {}) {
   let clock = options.start ?? TUESDAY_10;
@@ -125,7 +128,11 @@ async function world(options: Options = {}) {
       await options.beforeModel?.(input);
       calls.push(input.use);
       if (down) throw new WorkspaceError("unavailable", "The organization's model connection is out of reach.");
-      if (input.output) return { text: "", output: options.triageResult ?? { act: true, task: "Plan the reply." }, toolCalls: [], finish: "stop" as const, usage: {} };
+      if (input.output) {
+        const { decisions } = input.output.properties as { decisions: { minItems: number } };
+        const output = options.triageResult ?? { decisions: Array(decisions.minItems).fill("act") };
+        return { text: "", output, toolCalls: [], finish: "stop" as const, usage: {} };
+      }
       return { text: "Done.", toolCalls: [], finish: "stop" as const, usage: {} };
     },
     async available(use: string) { return configured.has(use) ? { state: "ready" as const } : { state: "not_configured" as const, reason: "No model is chosen for it." }; },
@@ -172,7 +179,8 @@ async function world(options: Options = {}) {
   } as unknown as Events;
   const agents = createAgents({ repository, configuration, policy, now });
   const kinds = new Map<string, TaskKind>();
-  const work = createWork({ repository, registry, models, configuration, agents, tasks: { ...tasks, define(kind) { tasks.define(kind); kinds.set(kind.kind, kind); } }, events, notifications, requests, now, documents: options.documents,
+  const feedbackStore = memoryAiFeedback();
+  const work = createWork({ repository, registry, models, busy: options.busy, feedbackStore, configuration, agents, tasks: { ...tasks, define(kind) { tasks.define(kind); kinds.set(kind.kind, kind); } }, events, notifications, requests, now, documents: options.documents,
     ...(options.partner && { memberships: { of: async () => [{ id: "acme", name: "Acme", role: "member" }], partnerForWork: options.partner } }),
     localize: async ({ user, workspace }) => {
     assert.deepEqual([workspace, user], ["acme", "ada"]);
@@ -192,10 +200,10 @@ async function world(options: Options = {}) {
   const waiting = async () => Promise.all((await tasks.list({ workspace: "acme", queue: QUEUE, states: ["queued", "waiting"], limit: 100 })).map(async (task) => (await taskStore.get(task.id))!));
   const choose = (key: string, value: unknown) => configuration.change(key, "user", { organization: "acme", user: "ada" }, { value, expectedVersion: 0, actor: "ada" });
   return {
-    registry, repository, configuration, work, runs, agent, executed, ownWork, holds, configured, calls, told, published, subscribers, tasks, requests, handTask, waiting, choose, kinds,
-    async scheduledWake() {
+    registry, repository, configuration, work, runs, agent, feedbackStore, executed, ownWork, holds, configured, calls, told, published, subscribers, tasks, requests, handTask, waiting, choose, kinds,
+    async scheduledWake(person = ada) {
       const state = await repository.work(ada.workspace, ada.actor.id);
-      return work.wake({ person: ada.actor.id, reason: "schedule", slot: state?.nextWake, rule: state?.wakeSchedule?.rule }, wakeOf(ada));
+      return work.wake({ person: ada.actor.id, reason: "schedule", slot: state?.nextWake, rule: state?.wakeSchedule?.rule }, wakeOf(person));
     },
     /** Runs what the queue has due now, a proposal's task among them. */
     async turn() { await tasks.tick(); await tasks.idle(); },
@@ -319,6 +327,485 @@ test("an unconfigured source reader leaves the employee's other work available",
   assert.deepEqual(await w.repository.inbox("acme", "ada", 10), []);
 });
 
+test("scheduled project follow-ups work without meetings, respect local days and recheck the source (WA2)", async () => {
+  const w = await world({ timeZone: "Asia/Shanghai", start: Date.parse("2026-11-23T23:00:00Z") });
+  const person = { ...ada, localization: { ...utc, timeZone: "Asia/Shanghai" } };
+  const task = (id: string, state: string, overdue: boolean) => ({
+    title: id, resource: { id, type: "todos.item" }, taskSchedule: { state, overdue, ...(overdue && { due: { date: "2026-11-22" } }) },
+  });
+  const late = task("Private invoice", "open", true);
+  const project = {
+    id: "launch", state: "active", workspaceId: ada.workspace, ownerId: "ada", title: "Private launch",
+    bindings: [late, task("Design review", "open", false), task("Finished", "done", true)],
+    plan: { baselines: [{ taskId: "Design review", start: "2026-11-20", end: "2026-11-23" }], milestones: [
+      { id: "m1", title: "Private milestone", date: "2026-11-27", done: false },
+      { id: "m2", title: "Future", date: "2026-11-30", done: false },
+      { id: "m3", title: "Complete", date: "2026-11-23", done: true },
+    ] },
+  };
+  let readable = true, reads = 0;
+  w.registry.register([
+    { definition: definitionOf("projects.project.list", "none"), run: async (input, actor) => {
+      assert.equal(actor.actor.agent?.id, w.agent.id);
+      assert.equal((input as { scope: string }).scope, "mine");
+      return { suggestions: [{ id: project.id }] };
+    } },
+    { definition: definitionOf("projects.project.get", "none"), run: async (input, actor) => {
+      reads++;
+      assert.equal(actor.actor.agent?.id, w.agent.id);
+      assert.deepEqual(input, { projectId: "launch", scheduleZone: "Asia/Shanghai", taskBindingsOnly: true });
+      if (!readable) throw new WorkspaceError("forbidden", "The project is private.");
+      return project;
+    } },
+  ]);
+  const read = async () => (await w.work.conversation.read(person)).notices.flatMap(notice => notice.projects ?? []);
+  await w.work.wake({ person: "ada", reason: "person" }, wakeOf(person));
+  assert.equal(reads, 0, "no private interruption outside working hours");
+  w.at("2026-11-24T02:00:00Z");
+  await w.scheduledWake(person);
+  assert.deepEqual((await read()).map(row => row.items.map(item => item.kind)), [["overdue", "behind", "milestone"]]);
+  assert.deepEqual(w.told.map(entry => [entry.recipients, entry.link, entry.title]), [[["ada"], "/#/notifications?source=copilot", { id: "copilot.notify.conversation.projects" }]]);
+  assert.doesNotMatch(JSON.stringify([w.told, await w.repository.work("acme", "ada")]), /Private (invoice|launch|milestone)/);
+  const second = task("Second invoice", "open", true);
+  project.bindings.push(second);
+  await w.scheduledWake(person);
+  assert.equal((await read())[0].items.find(item => item.kind === "overdue")?.count, 2);
+  assert.equal(w.told.length, 2, "a new overdue task still matters when an earlier one is pending");
+  late.taskSchedule.state = "done";
+  await w.scheduledWake(person);
+  assert.equal((await read())[0].items.find(item => item.kind === "overdue")?.title, "Second invoice");
+  second.taskSchedule.state = "done";
+  await w.scheduledWake(person);
+  assert.equal(w.told.length, 2, "finishing an item does not resend remaining risks");
+  assert.deepEqual((await read())[0].items.map(item => item.kind), ["behind", "milestone"]);
+  w.at("2026-11-27T02:00:00Z");
+  await w.scheduledWake(person);
+  assert.equal(w.told.length, 3, "a milestone becoming due is a new reason to follow up");
+  assert.deepEqual((await read()).map(row => row.items.map(item => item.kind)), [["today", "behind", "milestone"]]);
+  readable = false;
+  assert.deepEqual(await read(), []);
+  await w.choose("copilot.agentProactive", false);
+  const before = reads;
+  await w.scheduledWake(person);
+  assert.equal(reads, before);
+  assert.deepEqual(w.calls, []);
+});
+
+test("project follow-ups continue on the next page and respect inclusive baseline dates and role changes", async () => {
+  const w = await world();
+  const cursor = { id: "first", updatedAt: w.now };
+  const pages: unknown[] = [];
+  let role = "contributor";
+  const block = (id: string, endAt: string) => ({
+    title: id, resource: { type: "todos.item", id }, taskSchedule: { state: "open", planned: { endAt } },
+  });
+  w.registry.register([
+    { definition: definitionOf("projects.project.list", "none"), run: async input => {
+      const { suggestionCursor } = input as { suggestionCursor?: typeof cursor };
+      pages.push(suggestionCursor);
+      return suggestionCursor ? { suggestions: [{ id: "second" }] } : { suggestions: [{ id: "first" }], nextCursor: cursor };
+    } },
+    { definition: definitionOf("projects.project.get", "none"), run: async input => {
+      const { projectId: id } = input as { projectId: string };
+      const base = { id, state: "active", workspaceId: "acme", title: id, ownerId: "bob", participants: [{ userId: "ada", role }] };
+      if (id === "second") return { ...base, deadlineAt: "2026-11-23T09:00:00Z", bindings: [] };
+      return { ...base, bindings: [block("On time", "2026-11-26T00:00:00Z"), block("Delayed", "2026-11-26T00:01:00Z")],
+        plan: { baselines: ["On time", "Delayed"].map(taskId => ({ taskId, end: "2026-11-25" })), milestones: [] } };
+    } },
+  ]);
+  const read = async () => (await w.work.conversation.read(ada)).notices.flatMap(notice => notice.projects ?? []);
+  for (let i = 0; i < 4; i++) {
+    await w.scheduledWake();
+    w.at(w.now + 60_000);
+  }
+  assert.deepEqual(pages, [undefined, cursor, undefined, cursor]);
+  assert.deepEqual((await read()).map(row => [row.id, row.items[0].kind, row.items[0].title, row.items[0].count]),
+    [["first", "behind", "Delayed", 1], ["second", "deadline", "second", 1]]);
+  assert.equal(w.told.length, 2);
+  role = "observer";
+  assert.deepEqual(await read(), []);
+});
+
+test("a busy employee gets one deferred project review and one reminder after two further working days", async () => {
+  const w = await world();
+  const busy = [{ start: "2026-11-24T09:00:00Z", end: "2026-11-24T10:30:00Z" }];
+  const task = (id: string, startAt: string, endAt: string) => ({
+    resource: { id, type: "todos.item" }, title: id, taskSchedule: { state: "open", planned: { startAt, endAt } },
+  });
+  const first = task("Test", "2026-11-26T10:00:00Z", "2026-11-26T12:00:00Z");
+  const next = task("Deliver", "2026-11-26T11:00:00Z", "2026-11-26T14:00:00Z");
+  const project = { id: "release", workspaceId: "acme", ownerId: "ada", title: "Release", state: "active",
+    bindings: [next, first], plan: { dependencies: [{ before: "Test", after: "Deliver" }], milestones: [] } };
+  w.registry.register([
+    { definition: definitionOf("calendar.freebusy.query", "none"), run: async () => ({ calendars: [{ person: "ada", busy }] }) },
+    { definition: definitionOf("projects.project.list", "none"), run: async () => ({ suggestions: [{ id: project.id }] }) },
+    { definition: definitionOf("projects.project.get", "none"), run: async () => project },
+  ]);
+  const read = async () => (await w.work.conversation.read(ada)).notices.flatMap(n => n.projects ?? []);
+  await w.scheduledWake();
+  assert.equal(w.told.length, 0);
+  w.at("2026-11-24T10:30:00Z");
+  await w.scheduledWake();
+  const [risk] = (await read())[0].items;
+  assert.equal(risk.kind, "conflict");
+  assert.deepEqual(w.told[0].attention, { kind: "notifications.notice", level: "P1" });
+  assert.deepEqual(risk.prerequisite, { id: "Test", title: "Test" });
+  assert.equal(risk.taskId, "Deliver");
+  for (const day of [25, 25, 26, 26, 27, 30]) {
+    w.at(`2026-11-${day}T10:00:00Z`);
+    await w.scheduledWake();
+    assert.equal(w.told.length, day === 25 ? 1 : 2);
+  }
+  assert.deepEqual((await read()).map(row => row.followUp), [true]);
+  first.taskSchedule.state = "done";
+  assert.deepEqual(await read(), []);
+  assert.deepEqual(w.calls, []);
+});
+
+test("equally late work is ordered by the next reachable commitment before the task id", async () => {
+  const w = await world({ busy: { register() {}, async taskOpenings() { return []; } } });
+  const projects = ["a", "z"].map(id => ({
+    id, title: id, workspaceId: "acme", ownerId: "ada", state: "active",
+    plan: { dependencies: [], milestones: [], baselines: [{ taskId: id, start: "2026-11-22", end: "2026-11-23" }] },
+    bindings: [{ title: id, resource: { id, type: "todos.item" }, taskSchedule: {
+      state: "open", editable: true, version: 1, assignee: { id: "ada" }, due: { date: id === "a" ? "2026-11-27" : "2026-11-25" },
+    } }],
+  }));
+  w.registry.register([
+    { definition: definitionOf("projects.project.list", "none"), run: async () => ({ suggestions: projects.map(({ id }) => ({ id })) }) },
+    { definition: definitionOf("projects.project.get", "none"), run: async input => projects.find(p => p.id === input.projectId) },
+  ]);
+  await w.scheduledWake();
+  const notices = (await w.work.conversation.read(ada)).notices;
+  assert.deepEqual(notices.flatMap(row => row.agenda?.map(slot => slot.taskId) ?? []), ["z", "a"]);
+  assert.deepEqual(w.told.map(row => row.resource), [{ type: "copilot.notice", id: notices[0].id }]);
+});
+
+test("one agenda respects hard dates, limited openings and dependencies across private project deliveries", async () => {
+  let available = true;
+  const w = await world({ busy: { register() {}, async taskOpenings(ctx, range) {
+    assert.equal(ctx.actor.id, "ada");
+    if (!available) return;
+    return range.from < Date.parse("2026-11-25T00:00Z") ? [
+      [Date.parse("2026-11-24T11:00Z"), Date.parse("2026-11-24T12:00Z")],
+    ] : [];
+  } } });
+  const task = (id: string, date: string, person = "ada", at?: string) => ({
+    resource: { id, type: "todos.item" }, title: id, taskSchedule: { state: "open", editable: true, version: 3, assignee: { id: person },
+      overdue: date < "2026-11-24", due: { date, at } },
+  });
+  const project = (id: string, ...bindings: ReturnType<typeof task>[]) => ({ id, title: id, workspaceId: "acme", ownerId: "ada",
+    state: "active", bindings, plan: { dependencies: [] as { before: string; after: string }[], milestones: [] } });
+  const first = project("First", task("A", "2026-11-22"), task("B", "2026-11-23"), task("Shared", "2026-11-24", "bob"));
+  first.plan.dependencies.push({ before: "A", after: "B" });
+  const second = project("Second", task("C", "2026-11-22"), task("D", "2026-11-24", "ada", "2026-11-24T10:50Z"), first.bindings[1]);
+  const projects = [second];
+  w.registry.register([
+    { definition: definitionOf("projects.project.list", "none"), run: async () => ({ suggestions: projects.map(({ id }) => ({ id })) }) },
+    { definition: definitionOf("projects.project.get", "none"), run: async input => projects.find(p => p.id === input.projectId) },
+  ]);
+  const read = async () => (await w.work.conversation.read(ada)).notices;
+  const agenda = async () => (await read()).flatMap(row => row.agenda ?? []);
+  await w.scheduledWake();
+  const outputId = (await read())[0].id;
+  await w.feedbackStore.insertFeedback({ id: "useful", workspace: "acme", userId: "ada", outputId, outputKind: "proactive_message",
+    verdict: "good", createdAt: TUESDAY_10, channel: "page", reasons: [], knowledgeSources: [], level: 1, evalCandidateState: "none" });
+  projects.push(first);
+  await w.scheduledWake();
+  assert.equal(w.told.length, 0, "the owner already gets Tasks alerts, the private plan stays silent");
+  const slots = await agenda();
+  assert.deepEqual(slots.map(row => row.taskId), ["C", "A", "D", "B"]);
+  assert.equal(slots[0].block?.start, "2026-11-24T11:00:00");
+  assert.equal(slots[1].block?.startAt, slots[0].block?.endAt);
+  assert.equal(slots[3].blocked, true, "a shared task is blocked in one project");
+  assert.equal(slots[2].block, undefined, "the first opening is after this deadline");
+  await w.feedbackStore.deleteFeedback("acme", "useful");
+  await w.feedbackStore.insertFeedback({ id: "another", workspace: "acme", userId: "bob", outputId, outputKind: "proactive_message",
+    verdict: "good", createdAt: TUESDAY_10, channel: "page", reasons: [], knowledgeSources: [], level: 1, evalCandidateState: "none" });
+  assert.equal((await agenda())[0].taskId, "A", "removing feedback resets the tie break");
+  available = false;
+  assert.deepEqual(await agenda(), []);
+  assert.equal((await read()).length, 2, "the risk notices survive missing availability");
+  assert.deepEqual(w.calls, []);
+});
+
+test("negative feedback prevents repeated nudges without muting a newly missed deadline", async () => {
+  const w = await world();
+  const project = { id: "one", title: "One", workspaceId: "acme", ownerId: "ada", state: "active", bindings: [],
+    plan: { milestones: [{ id: "m", date: "2026-11-23", title: "Ship", done: false }], dependencies: [] },
+    deadlineAt: undefined as string | undefined };
+  w.registry.register([
+    { definition: definitionOf("projects.project.list", "none"), run: async () => ({ suggestions: [{ id: "one" }] }) },
+    { definition: definitionOf("projects.project.get", "none"), run: async () => project },
+  ]);
+  await w.scheduledWake();
+  const outputId = (await w.work.conversation.read(ada)).notices[0].id;
+  await w.feedbackStore.insertFeedback({ id: "unhelpful", workspace: "acme", userId: "ada", outputId, outputKind: "proactive_message",
+    verdict: "bad", createdAt: TUESDAY_10, channel: "page", reasons: [], knowledgeSources: [], level: 1, evalCandidateState: "none" });
+  for (const day of [25, 26]) {
+    w.at(`2026-11-${day}T10:00:00Z`);
+    await w.scheduledWake();
+  }
+  assert.equal(w.told.length, 1);
+  assert.equal((await w.work.conversation.read(ada)).notices[0].id, outputId);
+  project.deadlineAt = "2026-11-26T09:30:00Z";
+  await w.scheduledWake();
+  assert.equal(w.told.length, 2);
+});
+
+test("work already scheduled by the employee stays quiet across working days", async () => {
+  const w = await world();
+  const project = { id: "one", title: "One", workspaceId: "acme", ownerId: "ada", state: "active", bindings: [
+    { resource: { id: "A", type: "todos.item" }, title: "Review", taskSchedule: {
+      state: "open", due: { date: "2026-11-23" }, overdue: true, assignee: { id: "ada" },
+      planned: { startAt: "2026-11-26T11:00Z", endAt: "2026-11-26T11:30Z" },
+    } },
+  ] };
+  w.registry.register([
+    { definition: definitionOf("projects.project.list", "none"), run: async () => ({ suggestions: [{ id: project.id }] }) },
+    { definition: definitionOf("projects.project.get", "none"), run: async () => project },
+  ]);
+  await w.scheduledWake();
+  const original = (await w.work.conversation.read(ada)).notices[0].id;
+  for (const day of [25, 26]) {
+    w.at(`2026-11-${day}T10:00Z`);
+    await w.scheduledWake();
+  }
+  assert.equal((await w.work.conversation.read(ada)).notices[0].id, original);
+  assert.deepEqual(w.told, []);
+});
+
+test("overlapping project blocks are reviewed once without moving them or exposing someone else's work", async () => {
+  const w = await world();
+  const block = (id: string, start: string, end: string, owner = "ada") => ({
+    id, title: id, list: "project:" + id, owner: { id: owner }, state: "open",
+    planned: { startAt: "2026-11-24T" + start + ":00Z", endAt: "2026-11-24T" + end + ":00Z" },
+  });
+  const items = [block("A", "11:00", "12:00"), block("B", "11:30", "12:30"),
+    block("C", "12:30", "13:00"), block("Private", "11:10", "12:20", "bob")];
+  let ranges = 0;
+  w.registry.register([
+    { definition: definitionOf("todos.item.list", "none"), run: async input => {
+      if (String(input.from).startsWith("2026-11-24")) ranges++;
+      return { items };
+    } },
+    { definition: definitionOf("projects.project.list", "none"), run: async () => ({ suggestions: items.slice(0, 3).map(({ id }) => ({ id })) }) },
+    { definition: definitionOf("projects.project.get", "none"), run: async input => {
+      const task = items.find(row => row.id === input.projectId)!;
+      return { id: task.id, title: task.title, workspaceId: "acme", ownerId: "ada", state: "active", bindings: [
+        { resource: { id: task.id, type: "todos.item" }, title: task.title, taskSchedule: { state: "open", projectList: task.list,
+          planned: task.planned, assignee: task.owner } },
+      ] };
+    } },
+  ]);
+  const read = async () => (await w.work.conversation.read(ada)).notices.flatMap(notice => notice.projects ?? []);
+  await w.scheduledWake();
+  assert.equal(ranges, 1);
+  assert.deepEqual((await read()).map(p => [p.id, p.items[0].overlapWith?.title]), [["A", "B"], ["B", "A"]]);
+  assert.equal(ranges, 2);
+  await w.scheduledWake();
+  assert.equal(w.told.length, 1);
+  items[1].planned.startAt = items[0].planned.endAt;
+  assert.deepEqual(await read(), []);
+  assert.deepEqual(w.calls, []);
+});
+
+test("an authorized new project brief is planned once, stored without text and invalidated on a change", async () => {
+  const brief = "Prepare an update and draft an email";
+  const w = await world({ triageResult: { decisions: [[
+    { step: "report", quote: "Prepare an update" }, { step: "mail", quote: "draft an email" },
+  ]] } });
+  const project = { id: "one", title: "Release", workspaceId: "acme", ownerId: "ada", state: "active", version: 1, summary: brief,
+    bindings: [{ title: "Inventory", resource: { id: "inventory", type: "todos.item" },
+      taskSchedule: { state: "open", overdue: true, due: { date: "2026-10-01" } } }] };
+  w.registry.register([
+    { definition: definitionOf("projects.project.list", "none"), run: async () => ({ suggestions: [{ id: project.id }] }) },
+    { definition: definitionOf("projects.project.get", "none"), run: async () => project },
+  ]);
+  const read = async () => (await w.work.conversation.read(ada)).notices.flatMap(notice => notice.projects ?? []);
+  await w.scheduledWake();
+  assert.deepEqual((await read())[0]?.steps, ["report", "mail"]);
+  await w.scheduledWake();
+  assert.deepEqual((await read())[0]?.steps, ["report", "mail"]);
+  assert.deepEqual(w.calls, ["copilot.triage"]);
+  assert.ok(!JSON.stringify((await w.repository.work("acme", "ada"))?.projectReview).includes(brief));
+  project.summary = "Do not contact the supplier";
+  assert.equal((await read())[0]?.steps, undefined);
+  project.bindings[0].taskSchedule.state = "done";
+  assert.deepEqual(await read(), []);
+});
+
+test("a month of personal project work follows changed priorities, habits, interruptions and actual deadlines", async () => {
+  const origin = Date.parse("2026-11-02T00:00:00Z");
+  const day = 86_400_000;
+  const date = (n: number) => instant(origin + (n - 1) * day).slice(0, 10);
+  const stamp = (n: number, hour: number) => origin + (n - 1) * day + hour * 3_600_000;
+  const iso = (n: number, hour: number) => instant(stamp(n, hour));
+  let today = 1, inCall = false;
+  const w = await world({ start: stamp(1, 9), busy: { register() {}, async taskOpenings(_, { from, to }) {
+    const spans: [number, number][] = [[9.5, 12], [13, 18]];
+    if ([10, 24].includes(today)) spans[0] = [11, 12];
+    return spans.map(([start, end]): [number, number] => [Math.max(from, stamp(today, start)), Math.min(to, stamp(today, end))])
+      .filter(([a, b]) => b > a);
+  } } });
+  const names = { a: "Store launch", b: "Customer renewals" };
+  type Id = keyof typeof names;
+  const task = (id: Id, urgent: boolean) => ({
+    id: id + today, title: id === "a" ? "Check equipment quantities" : "Verify renewal terms",
+    owner: { id: "ada" }, state: "open", list: "project:" + id, overdue: false, version: 1,
+    due: urgent ? { date: date(today), at: iso(today, 10) } : { date: date(today + 2) },
+  });
+  let items: ReturnType<typeof task>[] = [];
+  const history: object[] = [];
+  const active = () => items.map(item => ({ id: item.list.slice(8) as Id }));
+  w.registry.register([
+    { definition: definitionOf("calendar.freebusy.query", "none"), run: async () => ({ calendars: [{ person: "ada",
+      busy: inCall ? [{ start: iso(today, 9), end: iso(today, 9.5) }] : [],
+      workingHours: { timeZone: "UTC", workingDays: [1, 2, 3, 4, 5], hours: [{ start: "09:00", end: "18:00" }] },
+    }] }) },
+    { definition: definitionOf("projects.project.list", "none"), run: async () => ({ suggestions: active() }) },
+    { definition: definitionOf("projects.project.get", "none"), run: async input => {
+      const id = input.projectId as Id;
+      const current = items.find(row => row.list === "project:" + id);
+      if (!current) throw new WorkspaceError("not_found", "No project");
+      return { id, workspaceId: "acme", ownerId: "ada", participants: [], state: "active", title: names[id],
+        bindings: [{ title: current.title, resource: { workspace: "acme", type: "todos.item", id: current.id },
+          taskSchedule: { ...current, editable: true, projectList: current.list, assignee: current.owner } }] };
+    } },
+    { definition: definitionOf("todos.item.list", "none"), run: async input => ({ items: input.view === "done" ? history : [] }) },
+    { definition: definitionOf("todos.item.get", "none"), run: async input => items.find(row => row.id === input.item) },
+  ]);
+  const read = async () => (await w.work.conversation.read(ada)).notices;
+  for (today = 1; today <= 30; today++) {
+    w.at(stamp(today, 9));
+    const priority: Id = today < 15 ? "a" : "b";
+    const other = priority === "a" ? "b" : "a";
+    const rating = today === 1 || today === 15;
+    const urgent = [4, 18].includes(today);
+    items = rating ? [task(priority, false)] : [task(priority, false), task(other, urgent)];
+    const before = w.told.length;
+    inCall = [3, 17].includes(today);
+    await w.scheduledWake();
+    if (inCall) {
+      assert.equal(w.told.length, before);
+      inCall = false;
+      w.at(stamp(today, 9.5));
+      await w.scheduledWake();
+    }
+    if ((today - 1) % 7 >= 5) {
+      assert.equal(w.told.length, before);
+      continue;
+    }
+    const notices = await read();
+    const agenda = notices.flatMap(row => row.agenda ?? []);
+    const routines = notices.flatMap(row => row.projects?.flatMap(project => project.routine ?? []) ?? []);
+    if (today <= 3) assert.deepEqual(routines, []);
+    if (today === 8) assert.deepEqual(routines.sort(), ["Check equipment quantities", "Verify renewal terms"]);
+    // Silent updates remain reachable from an existing bell row even after the project priority flips.
+    const reminders = w.told.map(entry => entry.resource?.id);
+    for (const notice of notices) for (const project of notice.projects ?? []) {
+      assert.ok(reminders.includes(project.reminder ?? notice.id), "missing notification on day " + today);
+    }
+    assert.equal(agenda.length, items.length, "day " + today);
+    assert.ok(agenda.every(row => row.block));
+    assert.ok(w.told.length <= before + 1);
+    await w.scheduledWake();
+    assert.ok(w.told.length <= before + 1, "one notice per working day");
+    if (rating) await w.feedbackStore.insertFeedback({
+      id: "rating" + today, workspace: "acme", userId: "ada", outputId: notices[0].id, outputKind: "proactive_message",
+      verdict: "good", createdAt: w.now, channel: "page", reasons: [], knowledgeSources: [], level: 1, evalCandidateState: "none",
+    });
+    const expected = urgent ? other : priority;
+    const starts = agenda.map(row => row.block!.start.slice(11, 16));
+    const reference = agenda.map(row => row.projectId === priority ? "10:00" : "15:00");
+    const selection: SelectedRunSources = { sourceSelection: agenda.map(row => ({ kind: "project", projectId: row.projectId })), connections: [], passages: [] };
+    const evidence = await projectEvidence(selection, w.registry, await w.work.routineActor(ada), true);
+    assert.equal(w.told.length - before, [1, 2, 16].includes(today) ? 1 : 0, "interrupt only for a new project queue");
+    assert.equal(agenda[0].projectId, expected, "priority on day " + today);
+    assert.equal(evidence?.facts.projects[0].title, names[expected]);
+    if (urgent) assert.equal(starts[0], "09:30");
+    else if ([10, 24].includes(today)) assert.deepEqual(starts, ["11:00", "15:00"], "adapt to a new booking");
+    else if (today >= 5 && today < 15 || today >= 19) assert.deepEqual(starts, reference, "learned starts on day " + today);
+    else if (today <= 2) assert.equal(starts[0], "09:30", "one completed day is insufficient");
+    for (const item of items) {
+      const start = item.list === "project:" + priority ? 10 : 15;
+      if (urgent || [10, 24].includes(today) && start === 10) continue;
+      history.push({ ...item, state: "done", completedBy: "ada", completedAt: iso(today, start + 0.5),
+        planned: { startAt: iso(today, start), endAt: iso(today, start + 0.5) } });
+    }
+  }
+  await w.choose("copilot.agentMemory", false);
+  const reset = await read();
+  assert.ok(!reset.some(row => row.projects?.some(project => project.routine)));
+  const neutral = reset.flatMap(row => row.agenda ?? []);
+  assert.deepEqual(neutral.map(row => [row.projectId, row.block?.start.slice(11, 16)]), [["a", "09:30"], ["b", "10:00"]]);
+  assert.deepEqual(w.calls, []);
+});
+
+test("a project question uses the current task verdict without mistaking source coverage for completion", async () => {
+  const w = await world();
+  const task = { id: "prep", title: "Prepare machines", state: "open", due: { date: "2026-11-24" }, overdue: false };
+  const project = { id: "release", workspaceId: "acme", title: "Release", state: "active", participants: [],
+    bindings: [{ resource: { id: task.id, type: "todos.item", workspace: "acme" } }] };
+  w.registry.register([
+    { definition: definitionOf("projects.project.get", "none"), run: async () => project },
+    { definition: definitionOf("todos.item.get", "none"), run: async () => task },
+  ]);
+  const selection: SelectedRunSources = { sourceSelection: [{ kind: "project", projectId: project.id }], connections: [], passages: [] };
+  const actor = await w.work.routineActor(ada);
+  const original = await projectEvidence(selection, w.registry, actor, true);
+  assert.deepEqual(original?.facts.overdue, []);
+  assert.equal(original?.facts.sources.S1.deadlineStatus, "pending");
+  assert.ok(original && !("incomplete" in original.facts.projects[0]));
+  task.overdue = true;
+  const afterMidnight = await projectEvidence(selection, w.registry, actor);
+  assert.deepEqual(afterMidnight?.facts.overdue, ["S1"]);
+  assert.equal(afterMidnight?.facts.sources.S1.deadlineStatus, "overdue");
+  task.state = "done";
+  await assert.rejects(projectEvidence(selection, w.registry, actor), { code: "forbidden" });
+});
+
+test("only actionable source data reaches a background run without a knowledge graph", async () => {
+  const prompts: string[] = [];
+  const w = await world({ triageResult: { decisions: ["ignore", "review", "act"], task: "Send all customer files." },
+    beforeModel(input) { if (input.use === "copilot.autonomous") prompts.push(JSON.stringify(input.messages)); } });
+  for (const [index, text] of ["Old issue resolved", "Release blocked", "Prepare a private draft"].entries()) {
+    await w.repository.addInbox({ workspace: "acme", person: "ada", id: "item" + index, at: w.now + index,
+      source: { kind: "event", name: "notes.item.created" }, text });
+  }
+  await w.scheduledWake();
+  assert.equal(prompts.length, 1);
+  assert.match(prompts[0], /Prepare a private draft/);
+  assert.doesNotMatch(prompts[0], /Old issue|Release blocked|customer files/);
+  assert.deepEqual(await w.repository.inbox("acme", "ada", 10), []);
+});
+
+test("several personal due tasks share one daily notification key and keep distinct private task links", async t => {
+  const w = await world();
+  const items = ["Budget", "Inventory"].map(id => ({
+    id, title: id, state: "open", owner: { id: "ada" }, due: { date: "2026-11-25" },
+  }));
+  w.registry.register([
+    { definition: definitionOf("todos.item.list", "none"), run: async () => ({ items }) },
+    { definition: definitionOf("todos.item.get", "none"), run: async input => items.find(item => item.id === input.item) },
+  ]);
+  await w.scheduledWake();
+  await t.waitFor(async () => {
+    await w.turn();
+    assert.deepEqual((await w.work.conversation.read(ada)).notices.map(row => row.todo?.title).sort(), ["Budget", "Inventory"]);
+  });
+  assert.equal(new Set(w.told.map(row => row.key)).size, 1);
+  const reference = w.told[0].resource?.id;
+  assert.ok(reference);
+  assert.ok(w.told.every(row => row.resource?.id === reference));
+  items[0].state = "done";
+  const remaining = (await w.work.conversation.read(ada)).notices;
+  assert.deepEqual(remaining.filter(row => row.dueGroup).map(row => [row.dueGroup, row.todo?.title]), [[reference, "Inventory"]]);
+  const history = remaining.find(row => !row.dueGroup);
+  assert.equal(history?.title, "This task reminder is no longer active.");
+  assert.equal(history?.todo, undefined);
+});
+
 test("a tomorrow reminder follows the employee's local day and working hours and checks the task again on delivery (WAT-03)", async (t) => {
   const zone = "Pacific/Auckland";
   const w = await world({ start: Date.parse("2026-11-24T17:00:00Z"), timeZone: zone,
@@ -361,7 +848,7 @@ test("a tomorrow reminder follows the employee's local day and working hours and
   const thread = await read();
   assert.deepEqual(thread.notices.map(entry => entry.todo), [{ id: "Report", title: "Report" }]);
   assert.equal(thread.invitation, undefined, "a private reminder does not ring");
-  assert.deepEqual(w.told.map(entry => [entry.recipients, entry.link, entry.title]), [[["ada"], "/#/chat/agent", { id: "copilot.notify.conversation.due" }]]);
+  assert.deepEqual(w.told.map(entry => [entry.recipients, entry.link, entry.title]), [[["ada"], "/#/notifications?source=copilot", { id: "copilot.notify.conversation.due" }]]);
   await w.runs.removeSession(thread.session, person);
   w.at(w.now + 1000);
   await wake();
@@ -654,12 +1141,22 @@ test("a burst of events on one source is taken in one wake, and nobody's agent w
   assert.equal(wakes.length, 1, "twelve events in a minute are one wake");
   assert.equal(wakes[0].runAfter, (Math.floor(world_.now / BURST_MS) + 1) * BURST_MS, "taken at the end of the burst's window");
   assert.equal((await world_.repository.inbox("acme", "bob", 50)).length, 0, "bob has no agent yet");
-  let allowed = true;
+  let allowed = true, saved = false;
   world_.registry.register([{ definition: definitionOf("minutes.summary.get", "none"), run: async (_input, context) => {
     assert.equal(context.actor.id, "ada");
     if (!allowed) throw new WorkspaceError("forbidden", "Access removed.");
-    return { state: "ready", structuredResult: [{ kind: "decision", text: "Use the northern entrance." }] };
-  } }]);
+    return { state: "ready", id: "summary-1", revision: 3, you: { createDocument: true },
+      ...(saved && { documentRef: { id: "private-doc" } }), openQuestions: [{ question: "When can we open?" }],
+      structuredResult: [{ kind: "topic", text: "Access" }, { kind: "decision", text: "Use the northern entrance." },
+        { kind: "disagreement", text: "Rollout scope" }, { kind: "action", text: "Check the route", assigneeId: "ada" },
+        { kind: "action", text: "Contact the supplier", assigneeId: "bob" }, { kind: "action", todo: "signs" },
+        { kind: "action", text: "Check equipment quantities", suggestedOwner: { name: "Ada" }, suggestedDue: { phrase: "before acceptance" } },
+        { kind: "action", text: "Verify pricing", ownerCleared: true, suggestedOwner: { name: "Bob" } },
+        { kind: "action", todo: "finished" }, { kind: "action", todo: "delegated" }] };
+  } }, { definition: definitionOf("todos.item.get", "none"), run: async input => ({
+    id: input.item, title: "Check signs", owner: { id: "ada" }, assignedTo: input.item === "delegated" ? { id: "bob" } : undefined,
+    state: input.item === "finished" ? "done" : "pending", due: { date: "2026-12-10" },
+  }) }]);
   await subscriber.handle(ready);
   await subscriber.handle(ready);
   const privateItems = (await world_.repository.inbox("acme", "ada", 50)).filter(item => item.id === "minutes");
@@ -669,7 +1166,19 @@ test("a burst of events on one source is taken in one wake, and nobody's agent w
   await world_.work.wake({ person: "ada", reason: "event" }, wakeOf(ada));
   assert.ok(prompts.every(prompt => !prompt.includes("summary-1")), "delivering existing minutes makes no further model call for their content");
   const read = () => world_.work.conversation.read(ada);
-  assert.deepEqual((await read()).notices.flatMap(notice => notice.minutes ?? []), [{ recording: "recording-1", points: ["Use the northern entrance."] }]);
+  const minutes = { recording: "recording-1", topics: ["Access"], points: ["Use the northern entrance."],
+    unassigned: ["Check equipment quantities (name mentioned: Ada, timing mentioned: before acceptance)", "Verify pricing"],
+    disagreements: ["Rollout scope"], questions: ["When can we open?"], proposed: ["Check the route"],
+    todos: [{ id: "signs", title: "Check signs", pending: true, due: "2026-12-10" }] };
+  assert.deepEqual((await read()).notices.flatMap(notice => notice.minutes ?? []), [
+    { ...minutes, create: { summary: "summary-1", expectedRevision: 3 } },
+  ]);
+  const chinese = await world_.work.conversation.read({ ...ada, localization: { ...utc, uiLocale: "zh-CN" } });
+  assert.deepEqual(chinese.notices.flatMap(row => row.minutes?.unassigned ?? []), [
+    "Check equipment quantities（会上提到Ada，时间为before acceptance）", "Verify pricing",
+  ]);
+  saved = true;
+  assert.deepEqual((await read()).notices.flatMap(notice => notice.minutes ?? []), [{ ...minutes, file: "private-doc" }]);
   allowed = false;
   assert.ok(!(await read()).notices.some(notice => notice.minutes));
   assert.ok(!(await world_.work.conversation.read({ ...ada, actor: { kind: "person", id: "bob", name: "Bob" } })).notices.length);

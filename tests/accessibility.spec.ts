@@ -185,25 +185,24 @@ async function auditPage(page: Page, context: string, exclude: string[] = []) {
 
 test.beforeEach(startEmpty);
 
-test("the project switcher names the visible project and role after each selection", async ({ page, request }) => {
+test("the global header keeps active project names out of the interface in either language", async ({ page, request }) => {
   const projects: { id: string; title: string }[] = [];
   try {
     for (const title of ["Launch planning", "Q4预算复核"]) {
       projects.push(await tool(request, "projects_project_create", { title }));
     }
     await page.goto("/?pack=google#/admin");
-    const switcher = page.getByRole("button").filter({ has: page.getByTestId("shell-goal-indicator") });
-    for (const project of projects) {
-      await switcher.press("Enter");
-      await page.getByTestId("shell-goal-option-" + project.id).press("Enter");
-      await expect(switcher).toHaveAccessibleName(`${project.title} · Owner Active Project`);
+    for (const language of ["en-US", "zh-CN"] as const) {
+      if (language === "zh-CN") {
+        await setLanguage(request, language);
+        await page.reload();
+      }
+      await expect(page.locator(".ad-main h1")).toBeVisible();
+      await expect(page.locator(".ad-main :is([role=status], .ow-loading-bar)")).toHaveCount(0);
+      await expect(page.getByTestId("shell-goal-indicator")).toHaveCount(0);
+      for (const project of projects) await expect(page.getByRole("button", { name: project.title })).toHaveCount(0);
+      await auditPage(page, "Admin with active projects in " + language);
     }
-    await auditPage(page, "Admin with an active project");
-
-    // Mixed-script names must keep the user's spacing when the interface language changes.
-    await setLanguage(request, "zh-CN");
-    await page.reload();
-    await expect(switcher).toHaveAccessibleName("Q4预算复核 · 负责人 当前项目");
   } finally {
     await resetPreferences({ request });
     for (const project of projects) await tool(request, "projects_project_archive", { projectId: project.id });

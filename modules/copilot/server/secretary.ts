@@ -11,7 +11,7 @@ import { RetryLater, type Tasks } from "@open-workspace/server-core/tasks";
 import type { PendingChangesPort } from "@open-workspace/server-core/pending-changes";
 import { personalAgentSession, requirePrivateChat } from "./conversation.ts";
 import { effectiveWorkingHours, isWorking, localParts, nextWorking } from "./hours.ts";
-import { currentFollowup, currentMail, extractFollowup, mailCandidates, type MailSource } from "./mail-followups.ts";
+import { currentFollowup, currentMail, extractFollowup, latestMailText, mailCandidates, type MailSource } from "./mail-followups.ts";
 import type { CopilotRepository } from "./repository.ts";
 import { weeklyReport, type ReportPeriod } from "./weekly-report.ts";
 import { secretaryTexts } from "./secretary-texts.ts";
@@ -134,7 +134,7 @@ export function secretaryRoutines({ registry, repository, work, tasks, documents
         await run.saveCheckpoint({ found });
       }
       const latest = await currentMail(registry, acting, input.source);
-      if (!latest || latest.message.text !== current.message.text || !latest.message.text.includes(found.excerpt)) return;
+      if (!latest || latest.message.text !== current.message.text || !latestMailText(latest.message.text).includes(found.excerpt)) return;
       let item = saved?.item;
       if (!item) {
         const made = await registry.execute("todos.item.create", { title: found.excerpt, proposed: true,

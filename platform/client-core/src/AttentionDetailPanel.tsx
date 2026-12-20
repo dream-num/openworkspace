@@ -6,7 +6,7 @@ import { DEFAULT_WORKSPACE } from "@open-workspace/core/context";
 import { ATTENTION_LIVE_EVENTS, safeAttentionHref, type AttentionAction, type AttentionHistoryEntry, type AttentionItemView } from "@open-workspace/core/attention";
 import { pendingChangeCapabilities } from "@open-workspace/core/pending-changes";
 import { useSession } from "./account";
-import { attentionDefaultText, attentionSource, attentionText, closeAttentionDetail, findAttentionDetailRenderer, notifyAttentionChanged, showAttentionSnackbar } from "./attention";
+import { agentAttribution, attentionComparison, attentionFacts, attentionDefaultText, attentionSource, attentionText, closeAttentionDetail, findAttentionDetailRenderer, notifyAttentionChanged, showAttentionSnackbar } from "./attention";
 import { callCapability } from "./capabilities";
 import { useLocale, useT } from "./i18n";
 import { useLiveEvents } from "./live";
@@ -254,10 +254,10 @@ export default function AttentionDetailPanel({ id }: { id: string }) {
         {/* 2. Secretary's account + computed facts + contributed app content */}
         {(item.account || item.facts || contributed) && <section className="at-section" aria-label={t("workspace.attention.sectionAccount")}>
           <h3>{t("workspace.attention.sectionAccount")}</h3>
-          {item.account && item.account !== item.body && <p>{attentionText(t, item, item.account)}</p>}
+          {item.account && item.account !== item.title && item.account !== item.body && <p>{attentionText(t, item, item.account)}</p>}
           {item.facts && <dl className="at-facts">
             <div><dt>{t("workspace.attention.factKind")}</dt><dd>{t(`workspace.attention.factType.${item.facts.kind}`)}</dd></div>
-            {item.facts.summaryLines.length > 0 && <div><dt>{t("workspace.attention.factSummary")}</dt><dd>{item.facts.summaryLines.map((line) => attentionDefaultText(t, line)).join(" · ")}</dd></div>}
+            {item.facts.summaryLines.length > 0 && <div><dt>{t("workspace.attention.factSummary")}</dt><dd>{attentionFacts(t, item.facts).join(" · ")}</dd></div>}
             {typeof item.facts.cellsRemoved === "number" && item.facts.cellsRemoved > 0 && (
               <div><dt>{t("workspace.attention.factCellsDeleted")}</dt><dd>{item.facts.cellsRemoved}</dd></div>
             )}
@@ -323,7 +323,8 @@ export default function AttentionDetailPanel({ id }: { id: string }) {
           )}
           <p className="at-note">
             {t("workspace.attention.provenanceInitiation", { initiation: t(`workspace.attention.trigger.${item.provenance.triggerKind}`) })}
-            {(item.provenance.sourceLabel || item.provenance.sourceKind) && <> · {item.provenance.sourceLabel ?? item.provenance.sourceKind}</>}
+            {(item.provenance.sourceLabel || item.provenance.sourceKind) && <> · {item.facts?.kind === "document" && item.provenance.sourceLabel && !item.provenance.outsideOrg
+              ? agentAttribution(t, item.provenance.sourceLabel) : item.provenance.sourceLabel ?? item.provenance.sourceKind}</>}
           </p>
           {item.provenance.outsideOrg && (
             <p className="at-warn"><TriangleAlert size={14}/> {t("workspace.attention.outsideOrgWarning")}</p>
@@ -440,12 +441,14 @@ export default function AttentionDetailPanel({ id }: { id: string }) {
           <h3>{t("workspace.attention.sectionLinks")}</h3>
           <div className="at-actions">
             {item.secondLevelLinks.map((lnk, idx) => {
-              const safeHref = safeAttentionHref(lnk.href);
+              const safeHref = lnk.kind === "diff" && item.facts?.kind === "document" && item.decision
+                ? attentionComparison(item) : safeAttentionHref(lnk.href);
               if (!safeHref) return null;
               return <a
                 key={`${safeHref}-${idx}`}
                 className="at-btn"
                 href={safeHref}
+                target={lnk.kind === "diff" ? "_blank" : undefined}
                 rel="noopener noreferrer"
                 onClick={closeAttentionDetail}
               >

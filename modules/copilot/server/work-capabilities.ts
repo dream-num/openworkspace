@@ -1,9 +1,9 @@
 import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { EventDefinition } from "@open-workspace/core/event";
-import { activityOutcomes, budgetPeriods, failureKinds, sourceKinds, workStates } from "@open-workspace/copilot-contracts";
+import { activityOutcomes, budgetPeriods, failureKinds, projectAlertKinds, sourceKinds, workStates } from "@open-workspace/copilot-contracts";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { CallDecision, ConfigureCalling } from "./conversation.ts";
-import { agentCallStates, conversationChanged, highlightFormats, highlightSources, type HighlightFormat, type HighlightPreferences } from "@open-workspace/copilot-contracts";
+import { agentCallStates, conversationChanged, noticeSteps, stepOperations, highlightFormats, highlightSources, type HighlightFormat, type HighlightPreferences } from "@open-workspace/copilot-contracts";
 import { highlightIntervals } from "./chat-highlights.ts";
 import type { Work } from "./work.ts";
 import type { Agents } from "./workspace-agent.ts";
@@ -38,6 +38,7 @@ const invitation: JsonSchema = { type: "object", required: ["id", "session", "st
 const highlightSettings: JsonSchema & { type: "object" } = { type: "object", required: ["sources", "minutes", "version"], additionalProperties: false, properties: {
   sources: { type: "array", uniqueItems: true, items: { enum: [...highlightSources] } }, minutes: { type: "integer", enum: highlightIntervals }, version: { type: "integer", minimum: 0 },
 } };
+const linkedTask: JsonSchema = { type: "object", required: ["id", "title"], properties: { id: { type: "string" }, title: { type: "string" } } };
 const notice: JsonSchema = { type: "object", required: ["id", "kind", "at", "title"], properties: {
   highlightRevision: { type: "string" }, highlightOutputs: { type: "array", items: { type: "object", required: ["id", "format"], properties: { id: { type: "string" }, format: { enum: [...highlightFormats] } } } },
   highlight: { type: "array", items: { type: "object", required: ["author", "excerpt", "route", "reason"], properties: {
@@ -45,14 +46,40 @@ const notice: JsonSchema = { type: "object", required: ["id", "kind", "at", "tit
   } } },
   preparation: { type: "object", required: ["event", "recurrenceId", "start", "points"], properties: { event: { type: "string" }, recurrenceId: { type: "string" }, start: { type: "string" }, file: { type: "string" },
     points: { type: "array", items: { type: "object", required: ["text", "route"], properties: { text: { type: "string" }, route: { type: "string" } } } } } },
-  todo: { type: "object", required: ["id", "title"], properties: { id: { type: "string" }, title: { type: "string" } } },
+  todo: linkedTask,
+  dueGroup: { type: "string" },
+  agenda: { type: "array", items: { type: "object", required: ["projectId", "taskId", "title", "version"], properties: {
+    projectId: { type: "string" }, taskId: { type: "string" }, title: { type: "string" }, version: { type: "integer" }, blocked: { type: "boolean" },
+    block: { type: "object", required: ["start", "end", "timeZone", "startAt", "endAt"], properties: {
+      start: { type: "string" }, end: { type: "string" }, timeZone: { type: "string" }, startAt: { type: "string" }, endAt: { type: "string" },
+    } },
+  } } },
+  projects: { type: "array", items: { type: "object", required: ["id", "title", "items"], properties: {
+    id: { type: "string" }, title: { type: "string" }, followUp: { type: "boolean" }, routine: { type: "string" }, delegated: { type: "boolean" }, reminder: { type: "string" },
+    dueGroups: { type: "array", items: { type: "string" } },
+    steps: { type: "array", items: { enum: [...noticeSteps] } },
+    items: { type: "array", items: { type: "object", required: ["kind", "title", "date", "count"], properties: {
+      count: { type: "integer", minimum: 1 },
+      taskId: { type: "string" }, prerequisite: linkedTask, openTask: linkedTask, overlapWith: linkedTask,
+      kind: { enum: [...projectAlertKinds] }, title: { type: "string" }, date: { type: "string" },
+    } } },
+  } } },
   id: { type: "string" }, kind: { enum: ["proposal", "work"] }, at: { type: "integer" }, title: { type: "string" },
   report: { type: "object", required: ["id", "name"], properties: { id: { type: "string" }, name: { type: "string" } } },
   followup: { type: "object", required: ["mailbox", "message", "item", "subject", "excerpt", "recipients"], properties: {
     mailbox: { type: "string" }, message: { type: "string" }, item: { type: "string" }, subject: { type: "string" }, excerpt: { type: "string" }, recipients: { type: "array", items: { type: "string" } }, reply: { type: "string" },
   } },
   minutes: { type: "object", required: ["recording", "points"], properties: { recording: { type: "string" }, points: { type: "array", items: { type: "string" } },
-    todos: { type: "array", items: { type: "object", required: ["id", "title"], properties: { id: { type: "string" }, title: { type: "string" } } } } } },
+    topics: { type: "array", items: { type: "string" } }, disagreements: { type: "array", items: { type: "string" } },
+    questions: { type: "array", items: { type: "string" } }, proposed: { type: "array", items: { type: "string" } },
+    unassigned: { type: "array", items: { type: "string" } },
+    file: { type: "string" }, create: { type: "object", required: ["summary", "expectedRevision"], properties: {
+      summary: { type: "string" }, expectedRevision: { type: "integer" },
+    } },
+    todos: { type: "array", items: { type: "object", required: ["id", "title"], properties: {
+      id: { type: "string" }, title: { type: "string" }, due: { type: "string" }, pending: { type: "boolean" },
+    } } },
+  } },
   meetingRecap: { type: "object", required: ["summary", "call", "decisions", "actions", "link"], properties: {
     summary: { type: "string" }, call: { type: "string" }, meeting: { type: "string" }, title: { type: "string" },
     decisions: { type: "array", items: { type: "string" } },
@@ -159,6 +186,15 @@ export function workCapabilities(work: Work, agents: Agents): Capability[] {
       input: { type: "object", additionalProperties: false, properties: { includeNotices: { type: "boolean", description: "False to read only the call state and preferences without loading message history." } } },
       output: { type: "object", required: ["session", "notices", "calling"], properties: { session: { type: "string" }, generation: { type: "integer" }, notices: { type: "array", items: notice }, highlightPreferences: highlightSettings, calling, invitation } },
     }, (input, call) => work.conversation.read(call, input.includeNotices)),
+    define<Parameters<Work["stageProjectUpdate"]>[1]>({ ...command, ...privateChannels, id: stepOperations.update, idempotent: false,
+      acts: [{ act: "write_worktree", resource: "drive.file", target: "file" }],
+      description: "Stage a reviewed project follow-up as appended paragraphs, a new worksheet or a slide in a fresh worktree. Only a person can merge it.",
+      input: { type: "object", additionalProperties: false, required: ["notice", "projectId", "expectedVersion", "file", "format", "text"], properties: {
+        notice: { type: "string", minLength: 1 }, projectId: { type: "string", minLength: 1 }, expectedVersion: { type: "integer" },
+        file: { type: "string", minLength: 1 }, format: { enum: ["doc", "sheet", "slide"] }, text: { type: "string", minLength: 1, maxLength: 8000 },
+      } },
+      output: { type: "object", required: ["worktree"], properties: { worktree: { type: "string" }, pendingChangeId: { type: "string" } } },
+    }, (input, call) => work.stageProjectUpdate(call, input)),
     define<HighlightPreferences>({ ...command, ...privateChannels, id: "copilot.agent.highlights.configure", idempotent: false,
       acts: [{ act: "edit", resource: "copilot.agent" }], description: "Choose which new Chat sources reach your private secretary and the interval for grouping them. An empty selection turns highlights off.",
       input: highlightSettings, output: highlightSettings,

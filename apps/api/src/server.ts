@@ -88,6 +88,7 @@ import { MEETING_SUMMARIES } from "@open-workspace/minutes-server/repository";
 import { TRANSCRIPTS } from "@open-workspace/transcription-server/repository";
 import { RECORDING_REPOSITORY } from "@open-workspace/recording-server/repository";
 import { OFFICE_REPOSITORY, organizationStyleTemplates } from "@open-workspace/office-server/repository";
+import { NOTIFICATION_PAUSES } from "@open-workspace/server-core/notifications";
 import { NOTIFICATIONS_REPOSITORY } from "@open-workspace/notifications-server/repository";
 import { accountModules, createAccountProvisioning, localAgents } from "@open-workspace/identity-server";
 import { ACCOUNTS_REPOSITORY } from "@open-workspace/identity-server/repository";
@@ -878,6 +879,10 @@ export async function compose(config: Config, available: ServerModule[] = instal
       },
     })
     .bind(CHAT_REPOSITORY, database.chat)
+    .bind(NOTIFICATION_PAUSES, {
+      pausedUntil: (workspace, user) => database.chat.pausedUntil(workspace, user),
+      putPause: (workspace, user, until) => database.chat.putPause(workspace, user, until),
+    })
     .bind(KNOWLEDGE_REPOSITORY, database.knowledge)
     .bind(NOTIFICATIONS_REPOSITORY, database.notifications)
     .bind(MEET_REPOSITORY, database.meet)

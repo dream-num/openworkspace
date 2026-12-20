@@ -74,7 +74,7 @@ const presentation = [
 ].join("\n");
 
 /** The part that does not change between runs of the same person, so that it can be cached. */
-export function instructions(profile: ProfileInEffect, context: ExecutionContext, agent?: AgentSelf, asked?: string, includePersonalInstructions = true, setup = false, purpose: "general" | "evidence" | "lookup" | "recap" | "linked" | "authoring" = "general"): string {
+export function instructions(profile: ProfileInEffect, context: ExecutionContext, agent?: AgentSelf, asked?: string, includePersonalInstructions = true, setup = false, purpose: "general" | "evidence" | "lookup" | "recap" | "linked" | "authoring" | "project" = "general"): string {
   // A name the person wrote in their own agent.md stands, as C1 has it; otherwise the agent's own name, which its person
   // gives it (WSA-001), comes before a name the organization gave every assistant. Two places name it: DESIGN.md, Open.
   const name = (profile.items.name.source === "person" ? profile.items.name.value : undefined) ?? agent?.name ?? profile.items.name.value ?? "Copilot";
@@ -87,7 +87,9 @@ export function instructions(profile: ProfileInEffect, context: ExecutionContext
   const planning = purpose === "lookup";
   const parts = [
     purpose === "evidence" ? "Verify facts for the person who asked. Reply directly and concisely, with no introduction or suggestions." :
-    planning ? "Select the required reads. Output tool calls only. The application renders verified results." : agent
+    planning ? "Select the required reads. Output tool calls only. The application renders verified results."
+      : purpose === "project" ? `You are ${name}, answering ${context.actor.name} privately about selected projects. Your name is already displayed. Answer directly using the supplied evidence. No tools or actions are available in this turn.`
+      : agent
       ? `You are ${name}, ${context.actor.name}'s Workspace Agent in Open Workspace: you work for ${context.actor.name} and for nobody else, and you call yourself ${name}. Wherever you write for them, say that you are ${name}, ${context.actor.name}'s agent.`
       : `You are ${name}, the assistant built into Open Workspace, working for ${context.actor.name}.`,
   ];

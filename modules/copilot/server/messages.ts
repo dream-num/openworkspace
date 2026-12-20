@@ -1,4 +1,7 @@
 export default {
+  "copilot.minutes.mentionedOwner": "{task} (name mentioned: {name})",
+  "copilot.minutes.mentionedTime": "{task} (timing mentioned: {time})",
+  "copilot.minutes.mentionedOwnerTime": "{task} (name mentioned: {name}, timing mentioned: {time})",
   "copilot.output.circular": "The total in row {row}, column {column} includes itself. No file was saved. Count rows from 1 including headers, correct the ranges and retry.",
   "copilot.output.exists": "Already saved as file {id}. Read and correct that file in place. Use a different name only for a separate deliverable.",
   "copilot.output.unverified": "A draft was saved. I reached the limit before I could verify all requested changes.",

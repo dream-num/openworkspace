@@ -9,6 +9,11 @@ import type { EventDefinition } from "./event.ts";
  */
 
 export const DRIVE_FILE_TARGET_KIND = "drive.file";
+
+/** Resolve the change against the file's submitted drafts when opened. A link grants no access. */
+export function pendingComparisonHref(fileId: string, changeId: string) {
+  return `/#/file/${encodeURIComponent(fileId)}?compareChange=${encodeURIComponent(changeId)}`;
+}
 export const PENDING_CHANGE_RESOURCE = "copilot.pending_change";
 
 export const PENDING_CHANGES_OWN_REQUESTS_SETTING = "copilot.pendingChanges.ownRequests";
@@ -633,6 +638,34 @@ function extractDocParagraphs(snapshot: unknown): { paragraphs: string[]; tables
 
 function plural(n: number, singular: string, pluralWord = `${singular}s`): string {
   return `${n} ${n === 1 ? singular : pluralWord}`;
+}
+
+// The signed summary stays stable across locale changes. Only match lines backed by the computed counts.
+const documentCounts = [
+  ["sheetsDeleted", "sheet", "removed"],
+  ["sheetsAdded", "sheet", "added"],
+  ["cellsChanged", "cell", "changed"],
+  ["cellsAdded", "cell", "added"],
+  ["cellsRemoved", "cell", "removed"],
+  ["formulasChanged", "formula", "changed"],
+  ["tablesDeleted", "table", "removed"],
+  ["paragraphsRemoved", "paragraph", "removed"],
+  ["paragraphsAdded", "paragraph", "added"],
+  ["paragraphsChanged", "paragraph", "changed"],
+  ["slidesRemoved", "slide", "removed"],
+  ["slidesAdded", "slide", "added"],
+  ["slidesChanged", "slide", "changed"],
+  ["rowsRemoved", "row", "removed"],
+  ["rowsAdded", "row", "added"],
+  ["rowsChanged", "row", "changed"],
+] as const;
+
+export function documentCount(facts: PendingChangeComputedFacts, line: string) {
+  if (facts.kind !== "document") return;
+  for (const [key, noun, verb] of documentCounts) {
+    const count = facts[key];
+    if (count && line === `${plural(count, noun)} ${verb}`) return { key, count };
+  }
 }
 
 /**

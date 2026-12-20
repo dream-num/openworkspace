@@ -23,8 +23,11 @@ for (const pack of ["google", "slack"]) {
     await face.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
     await expect(face).toBeInViewport({ ratio: 1 });
     await page.mouse.move(720, 220);
+    const top = await face.evaluate(element => element.getBoundingClientRect().top);
     await face.hover();
     await expect(canvas).toBeVisible();
+    await expect(popup.getByRole("button", { name: "Do not disturb", exact: true })).toBeEnabled();
+    expect(await face.evaluate(element => element.getBoundingClientRect().top)).toBe(top);
     await expect(picture).toBeHidden();
     await page.mouse.wheel(0, 4);
     await expect(canvas).toHaveCount(0);

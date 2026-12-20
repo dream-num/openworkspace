@@ -149,7 +149,15 @@ async function setup(authorization?: Authorization) {
   });
   service.catalog("notifications", { "en-US": english, "zh-CN": chinese });
 
+  const pauses = new Map<string, number>();
   const engine = createAttentionEngine({
+    pauses: {
+      async pausedUntil(workspace, user) { return pauses.get(workspace + "/" + user); },
+      async putPause(workspace, user, until) {
+        if (until === undefined) pauses.delete(workspace + "/" + user);
+        else pauses.set(workspace + "/" + user, until);
+      },
+    },
     repository,
     configuration,
     tasks,
@@ -248,6 +256,31 @@ test("All and Done page by notification time while To do keeps priority within a
   assert.deepEqual((await engine.list(ada, { kind, status: "done" })).items.map(item => item.id), [latest.id, older.id]);
 });
 
+test("finishing a draft in Office resolves only the matching owner's open reminders once (AGP-052)", async () => {
+  const { service, engine } = await setup();
+  const kind = "copilot.pending_change";
+  const ada = as("ada");
+  const resource = { type: kind, id: "draft" };
+  for (const [key, id] of [["first", "draft"], ["latest", "draft"], ["other", "other"]]) {
+    await service.notify(as("bob"), {
+      app: "copilot", category: "pending_change", recipients: ["ada", "carol"], key,
+      resource: { type: kind, id },
+      title: { id: "notifications.attention.custom", params: { text: key } },
+      attention: {
+        kind, decision: true,
+        actions: [{ id: "confirm", label: "Confirm", capability: "copilot.pendingchange.confirm", input: { id }, fingerprint: key }],
+      },
+    });
+  }
+  await service.resolveDecision!(ada, "ada", kind, resource, "confirm");
+  await service.resolveDecision!(ada, "ada", kind, resource, "discard");
+  const done = await engine.list(ada, { status: "done" });
+  assert.equal(done.items.length, 2);
+  assert.ok(done.items.every(row => row.decidedAction === "confirm" && row.decidedVia === "app" && row.readAt !== undefined));
+  assert.deepEqual((await engine.list(ada, { status: "todo" })).items.map(row => row.title), ["other"]);
+  assert.equal((await engine.list(as("carol"), { status: "todo" })).items.length, 3);
+});
+
 test("dismissal is private, reversible and separate from completion and the card queue", async () => {
   const { engine, clock } = await setup();
   const ada = as("ada");
@@ -275,6 +308,123 @@ test("dismissal is private, reversible and separate from completion and the card
   await engine.dismiss(ada, { id: temporary.id });
   clock.now += 101;
   assert.equal((await engine.restore(ada, { id: temporary.id })).state, "expired");
+});
+
+test("a manual pause and calendar focus hold existing cards, pushes and escalations independently", async () => {
+  const { clock, engine, availabilityByUser, tasks } = await setup();
+  const ada = as("ada");
+  const [active] = (await engine.createItem(ada, { title: "Prepare handover", kind: "notifications.notice" })).items;
+  await engine.present(ada, active.id);
+  const pushes = () => tasks.list({ workspace: "default", queue: "notifications.push", limit: 20 });
+  const initial = await pushes();
+  const until = clock.now + 60 * 60_000;
+  await engine.updatePreferences(ada, { pausedUntil: until });
+  assert.equal((await engine.nextCard(ada)).item, undefined);
+  assert.equal(await engine.paused("default", "ada", clock.now), true);
+  assert.equal(await engine.paused("default", "grace", clock.now), false);
+  assert.equal(await engine.paused("other", "ada", clock.now), false);
+  await assert.rejects(engine.updatePreferences(ada, { pausedUntil: clock.now - 1 }), /future/);
+  const [urgent] = (await engine.createItem(as("admin", "admin"), {
+    recipients: ["ada"], title: "Service outage", kind: "admin.incident.open", level: "P0",
+  })).items;
+  assert.deepEqual(await pushes(), initial);
+  const focusUntil = until + 60 * 60_000;
+  availabilityByUser.set("ada", {
+    free: false, busyReason: "focus_time", inFocusTime: true, focusUntil,
+    inMeeting: false, outOfOffice: false, withinWorkingHours: true, timeZone: "UTC",
+  });
+  clock.now += 40 * 60_000;
+  assert.equal((await engine.sweepEscalations("default")).repushed, 0);
+  assert.equal((await engine.preferences(ada)).pausedUntil, until);
+  await engine.updatePreferences(ada, { pausedUntil: null });
+  await engine.createItem(ada, { title: "During focus", kind: "todos.task.due", level: "P1" });
+  assert.deepEqual(await pushes(), initial);
+  const held = await engine.nextCard(ada);
+  assert.equal(held.focusUntil, focusUntil);
+  assert.equal(held.item, undefined);
+  assert.equal(held.busyReason, "focus_time");
+  assert.equal(held.waitingCount, 3);
+  availabilityByUser.delete("ada");
+  clock.now = focusUntil;
+  assert.equal((await engine.nextCard(ada)).item?.id, urgent.id);
+  await engine.updatePreferences(ada, { pausedUntil: clock.now + 60_000 });
+  assert.equal((await engine.nextCard(ada)).busyReason, "do_not_disturb");
+  clock.now += 60_000;
+  assert.equal((await engine.nextCard(ada)).item?.id, urgent.id);
+});
+
+test("resume rechecks expiry, completion, snoozes and deadline order before showing an earlier card", async () => {
+  const { clock, engine } = await setup();
+  const ada = as("ada");
+  const add = async (title: string, deadlineAt: number, expiresAt?: number) => (await engine.createItem(ada, {
+    kind: "todos.task.due", title, level: "P1", deadlineAt, expiresAt,
+  })).items[0];
+  const previous = await add("Later delivery", clock.now + 86_400_000);
+  await engine.present(ada, previous.id);
+  const end = clock.now + 60 * 60_000;
+  await engine.updatePreferences(ada, { pausedUntil: end });
+  await add("No longer relevant", end - 1000, end - 1000);
+  const done = await add("Already handled", end);
+  await engine.dismiss(ada, { id: done.id });
+  const postponed = await add("My snooze", end);
+  await engine.snooze(ada, { id: postponed.id, until: end + 60_000 });
+  const next = await add("Sign before lunch", end + 60_000);
+  assert.equal((await engine.nextCard(ada)).item, undefined);
+  clock.now = end;
+  assert.equal((await engine.nextCard(ada)).item?.id, next.id);
+  await engine.dismiss(ada, { id: next.id });
+  assert.equal((await engine.nextCard(ada)).item?.id, previous.id);
+});
+
+test("obsolete reviews do not count as a negative reaction or reopen on a late presentation", async () => {
+  const { engine } = await setup();
+  const ada = as("ada");
+  const create = async () => (await engine.createItem(ada, { kind: "notifications.notice", title: "Review", level: "P2" })).items[0];
+  for (let i = 0; i < 3; i++) {
+    const item = await create();
+    await engine.collapse(ada, item.id, true);
+    await engine.present(ada, item.id);
+    assert.equal((await engine.nextCard(ada)).item, undefined);
+  }
+  const fresh = await create();
+  assert.equal(fresh.level, "P2");
+  assert.equal((await engine.nextCard(ada)).item?.id, fresh.id);
+});
+
+test("deferred cards cannot block new work, imminent deadlines or snoozes after the worker wakes them", async () => {
+  const { engine, clock } = await setup();
+  const ada = as("ada");
+  const add = async (title: string, level: "P1" | "P2", deadlineAt?: number) => (await engine.createItem(ada, {
+    kind: "notifications.notice", title, level, deadlineAt,
+  })).items[0];
+  const old = await add("Waiting", "P1");
+  const later = await add("My reminder", "P2");
+  await engine.present(ada, later.id);
+  await engine.collapse(ada, later.id);
+  await engine.snooze(ada, { id: later.id, until: clock.now + 60_000 });
+  const closed = await engine.collapse(ada, later.id);
+  assert.equal(closed.state, "snoozed");
+  assert.equal(closed.snoozeUntil, clock.now + 60_000);
+  assert.equal(closed.collapsedAt, undefined);
+  const due = await add("Sign today", "P2", clock.now + 300_000);
+  const resume = { lastId: "handled", resumedAt: clock.now, nextAt: clock.now + 900_000 };
+  const next = () => engine.nextCard(ada, resume);
+  assert.equal((await next()).item?.id, due.id);
+  await engine.dismiss(ada, { id: due.id });
+  assert.equal((await next()).item, undefined);
+  assert.equal((await next()).waitingCount, 1);
+  clock.now += 1000;
+  // Use a different kind. The three preceding reactions lower the priority of ordinary notices.
+  const [fresh] = (await engine.createItem(ada, { kind: "todos.task.due", title: "New task", level: "P2" })).items;
+  assert.equal((await next()).item?.id, fresh.id);
+  await engine.dismiss(ada, { id: fresh.id });
+  clock.now += 60_000;
+  assert.equal((await next()).item?.id, later.id);
+  assert.equal((await engine.sweepEscalations("default")).wokenFromSnooze, 1);
+  assert.equal((await next()).item?.id, later.id);
+  await engine.dismiss(ada, { id: later.id });
+  clock.now = resume.nextAt;
+  assert.equal((await next()).item?.id, old.id);
 });
 
 test("Scenario 1 & 2: P0 shows immediately in a meeting, P1s wait and appear one at a time, detail review gate & outside-org cap hold", async () => {

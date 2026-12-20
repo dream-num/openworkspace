@@ -16,7 +16,7 @@ import { IDENTITY } from "@open-workspace/server-core/identity";
 import { LOCALIZATION } from "@open-workspace/server-core/localization";
 import { MEMBERSHIPS } from "@open-workspace/server-core/memberships";
 import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
-import { ATTENTION_METRICS_PORT, MENTION_ALERTS, MENTION_DELAY, NOTIFICATIONS } from "@open-workspace/server-core/notifications";
+import { ATTENTION_METRICS_PORT, MENTION_ALERTS, MENTION_DELAY, NOTIFICATIONS, NOTIFICATION_PAUSES } from "@open-workspace/server-core/notifications";
 import { OUTBOUND_MAIL } from "@open-workspace/server-core/outbound-mail";
 import { MINIMUM_GROUP_SIZE } from "@open-workspace/server-core/privacy";
 import { TASKS } from "@open-workspace/server-core/tasks";
@@ -55,6 +55,7 @@ export const notifications: ServerModule = {
     id: "notifications", version: "0.1.0", platform: PLATFORM_API,
     requires: [NOTIFICATIONS_REPOSITORY, CONFIGURATION, TASKS],
     optional: [
+      NOTIFICATION_PAUSES,
       EVENTS, LOCALIZATION, MEMBERSHIPS, IDENTITY, AUTHORIZATION, OUTBOUND_MAIL, CAPABILITIES, REQUESTS, INSIDE_AGENT_FEED,
       { ...CALENDAR_OOO_PORT, lookup: "on-use" },
       { ...AWAY_DELEGATE_PORT, lookup: "on-use" },
@@ -136,7 +137,7 @@ export const notifications: ServerModule = {
       },
     ],
   },
-  async start({ config, app, isOn, modules = [] }, services) {
+  async start({ config, app, isOn, now, modules = [] }, services) {
     const configuration = services.get(CONFIGURATION);
     const events = services.find(EVENTS);
     const requests = services.find(REQUESTS);
@@ -145,6 +146,7 @@ export const notifications: ServerModule = {
     const providers = [createApns(), createFcm(), createHuawei(), createHonor(), createXiaomi(), createOppo(), createVivo()];
     const protectedTargets = modules.flatMap(manifest => manifest.notificationResources ?? []);
     const service = createNotifications({
+      now,
       requiresRead: (app, type) => protectedTargets.some(target => target.app === app && target.type === type),
       authorization: () => services.find(AUTHORIZATION),
       repository: services.get(NOTIFICATIONS_REPOSITORY), tasks: services.get(TASKS), renderer, configuration, providers, events,
@@ -163,6 +165,7 @@ export const notifications: ServerModule = {
     service.source(NOTICE_APP);
     let cachedActionSigningKey: Buffer | undefined;
     const attention = createAttentionEngine({
+      now,
       repository: services.get(NOTIFICATIONS_REPOSITORY),
       configuration,
       tasks: services.get(TASKS),
@@ -171,6 +174,7 @@ export const notifications: ServerModule = {
       localization: services.find(LOCALIZATION),
       minimumGroupSize: () => services.find(MINIMUM_GROUP_SIZE),
       calendarOoo: () => services.find(CALENDAR_OOO_PORT),
+      pauses: services.find(NOTIFICATION_PAUSES),
       awayDelegate: () => services.find(AWAY_DELEGATE_PORT),
       emergencyStop: () => services.find(EMERGENCY_STOP_PORT),
       adminPrivileges: () => services.find(ADMIN_PRIVILEGES),

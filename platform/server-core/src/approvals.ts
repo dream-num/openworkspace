@@ -252,6 +252,7 @@ export interface CalendarAvailabilitySnapshot {
   busyReason?: "meeting" | "focus_time" | "quiet_hours" | "out_of_office";
   inMeeting: boolean;
   inFocusTime: boolean;
+  focusUntil?: number;
   outOfOffice: boolean;
   oooUntil?: number;
   oooSummary?: string;

@@ -135,6 +135,9 @@ export interface StoredNotice {
   meetingRecap?: { summary: string; call: string; meeting?: string; title?: string; file?: string };
   preparation?: { event: string; recurrenceId: string; start: string };
   due?: DueTodo;
+  projectReview?: boolean;
+  /** Opaque references for associating explicit feedback with the project that was reviewed. */
+  projectSubjects?: string[];
   report?: string;
   /** Native Chat notification ids only. Zero dismisses this delivery, a future timestamp snoozes it. */
   highlight?: { notifications: string[]; hiddenUntil?: number; outputs?: Partial<Record<string, { revision: string; id: string }>> };
@@ -143,6 +146,17 @@ export interface StoredNotice {
 }
 
 export interface StoredWork {
+  /** Only the cursor and delivery receipts survive a wake. Resolve private project details on each read. */
+  projectReview?: {
+    cursor?: { updatedAt: number; id: string };
+    started: number;
+    revision: string;
+    alerts: {
+      id: string; checked: number; notice: string; reminder?: string; deliveredAt?: number; daysOpen?: number; followUp?: boolean;
+      plan?: { basis: string; steps: import("@open-workspace/copilot-contracts").NoticeStep[] };
+      reasons: { kind: string; key: string; count: number }[];
+    }[];
+  };
   dailyReport?: import("@open-workspace/copilot-contracts").DailyReportView;
   chatHighlights?: { since: Partial<Record<import("@open-workspace/copilot-contracts").HighlightSource, number>>; minutes: number; version: number };
   calling?: AgentCallingSettings;

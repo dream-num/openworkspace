@@ -31,10 +31,12 @@ export interface PreparedNotificationAttention {
   p0DailyCap: number;
   delegates: Map<string, { delegateUserId?: string; delegatedTo?: { userId: string; onBehalfOf: string } }>;
   kindOverrides?: Map<string, AttentionKindOverride>;
+  paused?: Set<string>;
 }
 
 /** Optional Part K attention hook attached by `modules/notifications/server/index.ts`. */
 export interface NotificationAttentionHook {
+  paused?(workspace: string, user: string, at: number): Promise<boolean>;
   prepareForNotification?(
     workspace: string,
     recipients: readonly string[],
@@ -428,6 +430,9 @@ export function createNotifications(options: ServiceOptions): NotificationsServi
       if (stored.expiresAt !== undefined && stored.expiresAt <= now()) return { skipped: "It expired before it was sent." };
       if (!await pushAllowed(context.workspace)) return { skipped: "The organization sends nothing to phones." };
       if (!(await preferenceOf(repository, context.workspace, stored.user, stored.app)).push) return { skipped: "Its person turned the app's push notifications off." };
+      // A queued push can outlive the decision to start focusing. Never delay a call's stop signal.
+      if (stored.call?.state !== "stopped" && await attentionHook?.paused?.(context.workspace, stored.user, now()))
+        return { skipped: "Do not disturb is active." };
       const devices = await repository.devices(context.workspace, stored.user);
       if (!devices.length) return { skipped: "Its person has no device registered." };
       const reader = await options.localization?.resolve({ workspace: context.workspace, user: stored.user }) ?? productLocalization;
@@ -541,6 +546,34 @@ export function createNotifications(options: ServiceOptions): NotificationsServi
   return {
     available: async workspace => await options.isOn?.(workspace) ?? true,
     attachAttention(hook) { attentionHook = hook; },
+    async resolveDecision(context, userId, kind, resource, action) {
+      const at = now();
+      await repository.atomically(async store => {
+        // A decision claimed by the card or detail panel is already terminal and owns its own history.
+        const open = await store.listAttentionItems(context.workspace, userId, { kind, states: ["new", "presented", "seen", "snoozed"] });
+        const resolved: string[] = [];
+        for (const item of open) {
+          if (!item.decision || !item.actionsJson.includes(JSON.stringify(resource.id))) continue;
+          const notice = await store.get(context.workspace, item.id);
+          if (notice?.resource?.type !== resource.type || notice.resource.id !== resource.id) continue;
+          const superseded = action === "superseded";
+          const state = superseded ? "expired" : "decided";
+          await store.putAttentionItem({
+            ...item, state, updatedAt: at, snoozeUntil: undefined,
+            ...(!superseded && { decidedVia: "app" as const, decidedAt: at, decidedAction: action }),
+          });
+          await store.addAttentionHistory({
+            workspaceId: context.workspace, id: randomUUID(), itemId: item.id, at, event: state, via: "app",
+            actorId: context.actor.id, actorName: context.actor.name, detailJson: JSON.stringify({ actionId: action }),
+          });
+          resolved.push(item.id);
+          await tell(context, "notifications.attention.updated", userId, { itemId: item.id, state, level: item.level, via: "app", action });
+        }
+        if (!resolved.length) return;
+        const changed = await store.mark(context.workspace, userId, resolved, at);
+        if (changed.length) await tell(context, "notifications.notification.read", userId, { notifications: changed, state: "read" });
+      });
+    },
     async recordAttentionReaction(workspace, userId, kind, reaction) {
       await attentionHook?.recordReaction?.(workspace, userId, kind, reaction);
     },
@@ -626,7 +659,7 @@ export function createNotifications(options: ServiceOptions): NotificationsServi
           }
           // Kept only for phones or mail, it does not show in the list, so the pages are not told of it.
           if (delivery.list !== false) await tell(context, "notifications.notification.created", user, { notification: stored.id, app: stored.app, category: stored.category, urgency: stored.urgency });
-          if (preference.push && delivery.push !== false && !suppressPush) {
+          if (preference.push && delivery.push !== false && !suppressPush && !preparedAttention?.paused?.has(user)) {
             await tasks.enqueue(PUSH_SEND, { notification: stored.id }, systemContext(context.workspace, context),
               { priority: stored.urgency === "high" ? "interactive" : "batch", idempotencyKey: `${PUSH_SEND}:${stored.id}` });
           }

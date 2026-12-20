@@ -1,9 +1,17 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { actDecisions, agentRuleKeys, appAccesses, autonomyLevels, delegationRulings } from "@open-workspace/copilot-contracts";
+import { actDecisions, agentRuleKeys, appAccesses, autonomyLevels, delegationRulings, projectAlertKinds } from "@open-workspace/copilot-contracts";
 import { argumentsOf, compareCatalogs } from "@open-workspace/intl/messages";
 import english from "./messages.ts";
 import chinese from "./messages.zh-CN.ts";
+
+test("every project alert has a short reminder label in both languages (WA2, GLB-021)", () => {
+  for (const kind of [...projectAlertKinds, "meeting", "recap", "pending", "slot"] as const) {
+    const id = `copilot.reminder.status.${kind}` as const;
+    assert.ok(english[id], id);
+    assert.ok(chinese[id], id);
+  }
+});
 
 test("Copilot's Chinese catalog has every message, with its English source's arguments (GLB-021)", async () => {
   const own = Object.fromEntries(Object.entries(chinese).filter(([id]) => id in english));

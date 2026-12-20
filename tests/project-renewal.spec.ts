@@ -200,13 +200,13 @@ test("ADR 0122: Scoped project policy, shared Project access, advisor mismatch, 
     expect(katherineIdSnap.hasActiveCollectorIdentity).toBe(false);
     expect(katherineIdSnap.activeGoals.some((g) => g.id === goal.id && g.myRole === "observer")).toBe(true);
 
-    // Grace sees calm Shell indicator & Chat "Add to project…" button; Katherine still sees NO Chat collector button!
+    // Grace sees the Chat "Add to project…" button; Katherine still sees NO Chat collector button!
     await visit(grace, `#/chat/c/${room.id}`);
-    await expect(grace.getByTestId("shell-goal-indicator")).toBeVisible();
     const graceMsgAfter = grace.getByRole("log", { name: "Messages" }).locator(`[id="message-${chatMsg.id}"]`);
     await graceMsgAfter.locator("[data-message-content]").hover();
     await graceMsgAfter.getByRole("button", { name: "More options" }).click();
     await expect(graceMsgAfter.getByTestId("chat-use-as-evidence")).toContainText("Add to project");
+    await expect(grace.getByTestId("shell-goal-indicator")).toHaveCount(0);
     await expect(graceMsgAfter.getByTestId("chat-make-decision")).toHaveCount(0);
     await expect(graceMsgAfter.getByTestId("chat-propose-for-decision")).toHaveCount(0);
     await test.info().attach("round2-decider", { body: await grace.screenshot({ animations: "disabled" }), contentType: "image/png" });

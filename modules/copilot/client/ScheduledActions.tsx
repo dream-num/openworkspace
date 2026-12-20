@@ -14,8 +14,8 @@ import { TextArea } from "@open-workspace/client-core/ui/TextArea";
 import { TextField } from "@open-workspace/client-core/ui/TextField";
 import type { ScheduledActionList, ScheduledActionView } from "@open-workspace/copilot-contracts";
 import type { DstPolicy } from "@open-workspace/core/localization";
+import { cronFor, type Preset } from "./schedule-time";
 
-type Preset = "daily" | "weekdays" | "weekly" | "monthly" | "custom";
 const PRESETS: Preset[] = ["daily", "weekdays", "weekly", "monthly", "custom"];
 const WEEKDAYS = ["1", "2", "3", "4", "5", "6", "0"] as const;
 const MONTH_DAYS = Array.from({ length: 28 }, (_, index) => String(index + 1));
@@ -37,16 +37,6 @@ function fallbackZones(): string[] {
   } catch { /* fall through */ }
   return ["UTC", "America/New_York", "America/Los_Angeles", "Europe/London", "Asia/Tokyo", "Asia/Shanghai"];
 }
-function cronFor(preset: Exclude<Preset, "custom">, time: string, weekday: string, monthDay: string): string {
-  const [rawHour = "9", rawMinute = "0"] = time.split(":");
-  const hour = Math.max(0, Math.min(23, Number(rawHour) || 0));
-  const minute = Math.max(0, Math.min(59, Number(rawMinute) || 0));
-  if (preset === "daily") return `${minute} ${hour} * * *`;
-  if (preset === "weekdays") return `${minute} ${hour} * * 1-5`;
-  if (preset === "weekly") return `${minute} ${hour} * * ${weekday}`;
-  return `${minute} ${hour} ${monthDay} * *`;
-}
-
 interface PreviewResponse {
   timeZone: string;
   occurrences: { occurrence: string; at?: string; applied: string; shownAs?: string }[];

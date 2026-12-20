@@ -169,7 +169,8 @@ test.describe("U5: Google interface pack baseline", () => {
 
     // 4. Account menu open (1440x900)
     await page.getByRole("button", { name: /^Account/ }).click();
-    // The agent entry appears after its availability check and adds one row to the panel.
+    // Both workspace entries appear after their availability checks.
+    await expect(page.locator(".account-panel").getByRole("button", { name: "Do not disturb", exact: true })).toBeVisible();
     await expect(page.locator(".account-panel").getByRole("link", { name: /^Autonomous tasks/ })).toBeVisible();
     measured["account-menu-open"] = await probeElements(page, {
       panel: ".account-panel",
@@ -240,6 +241,7 @@ test.describe("U5: Google interface pack baseline", () => {
 
     // 10. Drive phone light (390x844)
     await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.locator("html")).toHaveAttribute("data-form-factor", "mobile");
     await page.goto("/#/files");
     await expect(page.getByRole("searchbox", { name: "Search in Drive" })).toBeVisible();
     await stabilize(page);

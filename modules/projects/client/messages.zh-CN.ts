@@ -399,6 +399,8 @@ export default {
   "projects.panel.title.progress": "任务与排期",
   "projects.communication.add": "添加到项目",
   "projects.communication.choose": "选择项目",
+  "projects.context.choose": "请选择项目",
+  "projects.context.change": "更改项目",
   "projects.communication.saved": "已添加到「{project}」的沟通内容。",
   "projects.communication.privacy": "只保存上方文字，不包含附件或其他消息。项目成员需有原文访问权限才能查看。",
   "projects.communication.noText": "请选择包含文字的消息或评论。",

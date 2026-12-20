@@ -42,7 +42,8 @@ export function appSources(options: SourceOption[]) {
 
 const sourceChanges = ["authorization.access.changed", "knowledge.indexing.changed", "automation.connector.changed", "automation.connection.connected", "automation.connection.disconnected", "automation.connection.changed"];
 
-const sourceEvents = [...meetingPreviewSourceChanges, "minutes.summary.edited", "recording.recording.deleted", "authorization.access.changed", "todos.item.changed", "todos.item.assigned", "todos.item.completed", "todos.item.deleted", "todos.item.dismissed", "todos.list.deleted", ...secretarySourceChanges];
+const sourceEvents = [...meetingPreviewSourceChanges, PROJECT_EVENTS.goalUpdated, PROJECT_EVENTS.goalArchived, PROJECT_EVENTS.resourceBound,
+  "minutes.summary.edited", "recording.recording.deleted", "authorization.access.changed", "todos.item.changed", "todos.item.assigned", "todos.item.completed", "todos.item.deleted", "todos.item.dismissed", "todos.list.deleted", ...secretarySourceChanges];
 
 const answerEvents = [...new Set([...sourceEvents, ...sourceChanges, ...Object.values(PROJECT_EVENTS)])];
 

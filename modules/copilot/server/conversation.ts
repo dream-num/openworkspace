@@ -10,6 +10,7 @@ import type { Events } from "@open-workspace/server-core/events";
 import type { ModelService } from "@open-workspace/server-core/models";
 import type { Notifications } from "@open-workspace/server-core/notifications";
 import { RetryLater, type Tasks } from "@open-workspace/server-core/tasks";
+import { copilotMessages } from "./run-messages.ts";
 import { notificationTexts } from "./notification-texts.ts";
 import { currentFollowup } from "./mail-followups.ts";
 import { callerOf, type Documents } from "@open-workspace/server-core/documents";
@@ -18,11 +19,19 @@ import { dayOf, effectiveWorkingHours, nextWorking } from "./hours.ts";
 import type { CopilotRepository, StoredNotice, StoredWork } from "./repository.ts";
 import type { ITimeService } from "@open-workspace/intl/time";
 import { currentDueTodo } from "./due-reminders.ts";
+import type { ProjectRecord } from "@open-workspace/core/projects";
+import type { BusyTime } from "@open-workspace/server-core/busy";
+import { currentProjects, projectSubject, type projectPreferences } from "./project-followups.ts";
+import { plannedOverlaps, projectAgenda, projectHours } from "./project-agenda.ts";
 import { currentHighlight, highlightDraft, highlightIntervals, highlightPreferences, highlightRevision } from "./chat-highlights.ts";
 import { highlightFormats, highlightSources, type HighlightFormat, type HighlightPreferences } from "@open-workspace/copilot-contracts";
 
 export const privateChatPrefix = "agent-chat-";
 export const personalAgentSession = (person: string) => privateChatPrefix + createHash("sha256").update(person).digest("hex");
+// All tasks on the same local due day share one opaque target, even when the first one is finished.
+function reminderReference(context: ExecutionContext, entry: StoredNotice) {
+  return entry.due ? "due-day-" + createHash("sha256").update(JSON.stringify([context.workspace, context.actor.id, entry.due.date])).digest("hex") : entry.id;
+}
 const callback = "copilot.agent.callback";
 const resumeHighlight = "copilot.agent.highlight.resume";
 const outputKey = (format: HighlightFormat, revision: string) => format + ":" + revision;
@@ -50,6 +59,8 @@ export async function updatePersonalWork(store: CopilotRepository, work: StoredW
 }
 
 export function createConversation(options: {
+  busy?: BusyTime;
+  preferences?(context: ExecutionContext, work: StoredWork): ReturnType<typeof projectPreferences>;
   repository: CopilotRepository; registry: Pick<CapabilityRegistry, "execute" | "definitions" | "check">; events?: Events; tasks?: Tasks; notifications?: Notifications;
   models: Pick<ModelService, "speak" | "generate">; now(): number; time: ITimeService;
   documents?: Pick<Documents, "metadata"> & Partial<Pick<Documents, "allowed">>;
@@ -96,32 +107,65 @@ export function createConversation(options: {
     if (entry.attendeeNotes) return "copilot.notify.attendeeNotes";
     if (entry.highlight) return "copilot.notify.conversation.highlight";
     if (entry.due) return "copilot.notify.conversation.due";
+    if (entry.projectReview) return "copilot.notify.conversation.projects";
+    if (entry.minutes) return "copilot.notify.conversation.minutes";
     if (entry.meetingRecap) return "copilot.notify.conversation.meetingRecap";
     return "copilot.notify.conversation." + (entry.kind === "proposal" ? "proposal" : entry.scheduled ? "callback" : "work");
   }
 
-  async function present(context: ExecutionContext, entry: StoredNotice, work?: StoredWork, sourceActor?: ExecutionContext): Promise<AgentNotice> {
+  async function present(context: ExecutionContext, entry: StoredNotice, work?: StoredWork, sourceActor?: ExecutionContext, records?: ProjectRecord[], overlaps?: ReturnType<typeof plannedOverlaps>): Promise<AgentNotice> {
     const event = entry.calendarEvent ? await calendar(context, entry.calendarEvent) : undefined;
     const texts = notificationTexts[context.localization?.uiLocale ?? "en-US"] ?? notificationTexts["en-US"];
-    const title = texts[messageId(entry)];
     const todo = entry.due ? await currentDueTodo(registry, context, options.time, entry.due) : undefined;
+    // Retain the private history entry without a stale title, task link or daily reminder reference.
+    const title = texts[entry.due && !todo ? "copilot.notify.conversation.pastDueReminder" : messageId(entry)];
+    const projects = entry.projectReview && work?.projectReview && sourceActor
+      ? await currentProjects(registry, sourceActor, work.projectReview, entry.id, now(), records, overlaps) : undefined;
     let minutes: AgentNotice["minutes"];
     if (entry.minutes) {
       try {
         const source = await registry.execute("minutes.summary.get", { summary: entry.minutes.summary }, context) as MeetingSummary;
         if (source.state === "ready") {
           const points = source.structuredResult.filter(item => item.kind === "decision").map(item => item.text);
-          const todos: { id: string; title: string }[] = [];
+          const topics = source.structuredResult.filter(item => item.kind === "topic").map(item => item.text);
+          const disagreements = source.structuredResult.filter(item => item.kind === "disagreement").map(item => item.text);
+          const questions = source.openQuestions?.map(item => item.question);
+          const proposed = source.structuredResult.filter(item => item.kind === "action" && !item.todo && item.assigneeId === context.actor.id)
+            .map(item => item.text);
+          // A summary can shorten the action while retaining an exact name or timing quote separately.
+          // Neither is a confirmed assignment or deadline. Respect corrections and avoid repeating the quote.
+          const t = await copilotMessages(context);
+          const unassigned = source.structuredResult.filter(item => item.kind === "action" && !item.todo && !item.assigneeId)
+            .map(item => {
+              const task = item.text;
+              const owner = !item.ownerCleared && item.suggestedOwner?.name;
+              const when = !item.dueCleared && !item.dueDate && item.suggestedDue?.phrase;
+              const name = owner && !task.includes(owner) ? owner : undefined;
+              const time = when && !task.includes(when) ? when : undefined;
+              if (name && time) return t("copilot.minutes.mentionedOwnerTime", { task, name, time });
+              if (name) return t("copilot.minutes.mentionedOwner", { task, name });
+              if (time) return t("copilot.minutes.mentionedTime", { task, time });
+              return task;
+            });
+          const todos: NonNullable<NonNullable<AgentNotice["minutes"]>["todos"]> = [];
           for (const item of source.structuredResult) {
             if (item.kind !== "action" || !item.todo) continue;
             try {
-              const todo = await registry.execute("todos.item.get", { item: item.todo }, context) as { id: string; title: string; owner: { id: string }; assignedTo?: { id: string }; state: string };
-              if ((todo.assignedTo?.id ?? todo.owner.id) === context.actor.id && (todo.state === "pending" || todo.state === "open")) todos.push({ id: todo.id, title: todo.title });
+              const todo = await registry.execute("todos.item.get", { item: item.todo }, context) as { id: string; title: string; owner: { id: string }; assignedTo?: { id: string }; state: string; due?: { date: string } };
+              if ((todo.assignedTo?.id ?? todo.owner.id) === context.actor.id && (todo.state === "pending" || todo.state === "open") && !todos.some(row => row.id === todo.id)) {
+                todos.push({ id: todo.id, title: todo.title, ...(todo.due && { due: todo.due.date }), ...(todo.state === "pending" && { pending: true }) });
+              }
             } catch (error) {
               if (!isWorkspaceError(error) || !["not_found", "forbidden", "not_enabled"].includes(error.code)) throw error;
             }
           }
-          minutes = { recording: entry.minutes.recording, points, ...(todos.length && { todos }) };
+          minutes = {
+            recording: entry.minutes.recording, points, ...(todos.length && { todos }), ...(topics.length && { topics }),
+            ...(disagreements.length && { disagreements }), ...(questions?.length && { questions }), ...(proposed.length && { proposed }),
+            ...(unassigned.length && { unassigned }),
+            ...(source.documentRef && { file: source.documentRef.id }),
+            ...(!source.documentRef && source.you?.createDocument && { create: { summary: source.id, expectedRevision: source.revision } }),
+          };
         }
       } catch (error) {
         if (!isWorkspaceError(error) || !["not_found", "forbidden", "not_enabled", "unavailable", "conflict"].includes(error.code)) throw error;
@@ -216,7 +260,8 @@ export function createConversation(options: {
       ...(report && { report: { id: report.id, name: report.name } }),
       ...(followup && mail && { followup: { ...followup, subject: mail.message.subject,
         recipients: mail.recipients, reply: mail.recipients.length ? followup.reply : undefined } }),
-      ...(minutes && { minutes }), ...(meetingRecap && { meetingRecap }), ...(preparation && { preparation }), ...(todo && { todo }),
+      ...(minutes && { minutes }), ...(meetingRecap && { meetingRecap }), ...(preparation && { preparation }), ...(todo && { todo, dueGroup: reminderReference(context, entry) }),
+      ...(projects?.length && { projects }),
       ...(entry.attendeeNotes && { attendeeNotes: entry.attendeeNotes }),
       ...(entry.request ? { request: entry.request } : {}) };
   }
@@ -238,7 +283,7 @@ export function createConversation(options: {
     return current;
   }
 
-  async function deliver(store: CopilotRepository, context: ExecutionContext, identity: string | { id: string; name: string }, entry: StoredNotice, trigger: "work" | "proposal" | "time", version?: number) {
+  async function deliver(store: CopilotRepository, context: ExecutionContext, identity: string | { id: string; name: string }, entry: StoredNotice, trigger: "work" | "proposal" | "time", version?: number, quiet = false) {
     const agent = typeof identity === "string" ? await store.agent(context.workspace, context.actor.id) : identity;
     if (!agent || typeof identity === "string" && agent.id !== identity) return;
     const work = await workOf(store, context);
@@ -256,10 +301,19 @@ export function createConversation(options: {
     if (settings.enabled && (trigger === "time" || trigger === "proposal" && settings.onProposal) && until > now() && (open?.state !== "ringing" || open.expiresAt <= now()) && open?.state !== "accepted") {
       await updatePersonalWork(store, work, { invitation: { id: entry.id, session, state: "ringing", createdAt: entry.at, expiresAt: until } });
     }
-    // Requests already notify their decider. Only the private thread resolves any calendar title or work details.
-    if (!entry.request) await options.notifications?.notify(context, {
+    // Resolve the opaque reference under the current user's permissions. Keep private titles off push and mail.
+    const review = entry.projectReview || entry.minutes || entry.meetingRecap || entry.preparation || entry.due;
+    // Preserve the urgency of a current risk without copying private project data into a push.
+    const risk = entry.projectReview && work.projectReview?.alerts.some(row => row.notice === entry.id
+      && row.reasons.some(reason => ["deadline", "missed", "today", "overdue", "behind", "conflict", "overlap"].includes(reason.kind)));
+    if (!entry.request && !quiet) await options.notifications?.notify(context, {
       app: "copilot", category: "message", recipients: [context.actor.id], includeActor: true,
-      key: `copilot.private:${context.actor.id}:${entry.id}`, title: { id: messageId(entry) }, link: "/#/chat/agent",
+      ...(review && { resource: { type: "copilot.notice", id: reminderReference(context, entry) } }),
+      ...(risk && { attention: { kind: "notifications.notice", level: "P1" as const } }),
+      // Keep one private link per due task but only one external reminder for that local due day.
+      key: `copilot.private:${context.actor.id}:${entry.due ? "due-day:" + entry.due.date : entry.id}`, title: { id: messageId(entry) }, link: review ? "/#/notifications?source=copilot" : "/#/chat/agent",
+      ...(entry.projectReview && work.projectReview?.alerts.some(row => row.notice === entry.id && row.plan?.steps.length)
+        && { body: { id: "copilot.notify.conversation.plan" } }),
     });
     await changed(context, agent.id);
   }
@@ -322,18 +376,57 @@ export function createConversation(options: {
       const entries = includeNotices ? await repository.notices(context.workspace, session, 50) : [];
       const current = await invitation(context, work);
       const notices: AgentNotice[] = [];
-      const actor = entries.some(entry => entry.highlight?.hiddenUntil === undefined && entry.highlight) && work.chatHighlights && Object.keys(work.chatHighlights.since).length
-        ? await options.sourceActor(context) : undefined;
+      const highlights = entries.some(entry => entry.highlight?.hiddenUntil === undefined && entry.highlight) && work.chatHighlights && Object.keys(work.chatHighlights.since).length;
+      const projects = work.projectReview?.alerts.length && entries.some(entry => entry.projectReview);
+      const actor = highlights || projects ? await options.sourceActor(context) : undefined;
+      const records: ProjectRecord[] = [];
+      const overlaps = projects && actor ? plannedOverlaps(registry, actor, now(), options.time) : undefined;
       // Limit concurrent source reads against Chat while preserving delivery order in the private conversation.
       entries.reverse();
       for (let start = 0; start < entries.length; start += 4) {
         const batch = entries.slice(start, start + 4);
-        const shown = await Promise.all(batch.map(entry => present(context, entry, work, actor)));
+        const shown = await Promise.all(batch.map(entry => present(context, entry, work, actor, records, overlaps)));
         notices.push(...shown.filter((notice, index) =>
-          (!batch[index].highlight || notice.highlight) && (!batch[index].meetingRecap || notice.meetingRecap),
+          (!batch[index].minutes || notice.minutes) && (!batch[index].highlight || notice.highlight) && (!batch[index].meetingRecap || notice.meetingRecap)
+          && (!batch[index].projectReview || notice.projects)
+          && (!batch[index].followup || notice.followup)
+          && (!batch[index].preparation || notice.preparation),
         ));
       }
-      return { session, ...(work.conversationClearedAt !== undefined && { generation: work.conversationClearedAt }), notices, highlightPreferences: highlightPreferences(work.chatHighlights), calling: work.calling ?? defaultCalling, ...(current ? { invitation: current } : {}) };
+      const latest = notices.filter(entry => entry.projects?.length).at(-1);
+      if (latest && actor && records.length && options.busy?.taskOpenings) {
+        const preferences = await options.preferences?.(context, work);
+        const preferred = new Map(records.map(record => [record.id, preferences?.preferred.get(projectSubject(record.id)) ?? 0]));
+        const at = now();
+        const history = preferences?.remember ? async () => {
+          const patterns = await projectHours(registry, actor, records, at, options.time, work.conversationClearedAt);
+          for (const project of notices.flatMap(row => row.projects ?? [])) {
+            const recurring = project.items.find(item => item.taskId && patterns.repeated.has(JSON.stringify([project.id, item.title])));
+            if (recurring) project.routine = recurring.title;
+          }
+          return patterns.hours;
+        } : undefined;
+        const agenda = await projectAgenda(records, context, at, options.time, options.busy, preferred, history).catch(error => {
+          if (!isWorkspaceError(error)) throw error;
+          return [];
+        });
+        if (agenda.length) latest.agenda = agenda;
+      }
+      // A linked task has one actionable row. Keep that row reachable through its daily reminder too.
+      const groups = new Map(notices.flatMap(entry => entry.todo && entry.dueGroup ? [[entry.todo.id, entry.dueGroup] as const] : []));
+      const covered = new Set<string>();
+      for (const project of notices.flatMap(entry => entry.projects ?? [])) {
+        const references = new Set<string>();
+        for (const item of project.items) {
+          if (!item.taskId) continue;
+          covered.add(item.taskId);
+          const reference = groups.get(item.taskId);
+          if (reference) references.add(reference);
+        }
+        if (references.size) project.dueGroups = [...references];
+      }
+      const visible = notices.filter(entry => !entry.todo || !covered.has(entry.todo.id));
+      return { session, ...(work.conversationClearedAt !== undefined && { generation: work.conversationClearedAt }), notices: visible, highlightPreferences: highlightPreferences(work.chatHighlights), calling: work.calling ?? defaultCalling, ...(current ? { invitation: current } : {}) };
     },
     async configureHighlights(context: ExecutionContext, input: HighlightPreferences) {
       requirePrivateChat(context);

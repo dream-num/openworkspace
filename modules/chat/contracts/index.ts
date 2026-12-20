@@ -556,7 +556,7 @@ export interface ChatApprovalCard {
   decidedByName?: string;
 }
 
-export const DEFAULT_NOTIFICATION_PAUSE_MINUTES = [30, 60, 120, 240, 480, 1440] as const;
+export { DEFAULT_NOTIFICATION_PAUSE_MINUTES } from "@open-workspace/core/attention";
 
 /** Google Chat's default three quick-reaction emoji used until a person fills their recent-3 list (CHAT-139). */
 export const DEFAULT_QUICK_REACTIONS = ["👍", "😂", "❤️"] as const;

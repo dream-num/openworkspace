@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { pendingComparisonHref } from "@open-workspace/core/pending-changes";
 import { passageAnchorHref } from "@open-workspace/core/anchors";
 import {
   commentLinkQuery,
@@ -8,9 +9,21 @@ import {
   parseSheetRangeTarget,
   readCommentId,
   readCommentTarget,
+  readComparisonTarget,
   readOfficeLinkTarget,
   watchOfficeLinkTarget,
 } from "./link-target.ts";
+
+test("a draft comparison is bound to one file and one pending change (AGP-052)", () => {
+  const file = "budget / Q4?#", change = "draft+a&b";
+  const hash = pendingComparisonHref(file, change).slice(1);
+  assert.equal(readComparisonTarget(hash, file), change);
+  assert.equal(readOfficeLinkTarget(hash, file), undefined);
+  assert.equal(readComparisonTarget(hash, "other"), undefined);
+  assert.equal(readComparisonTarget(hash + "&compareChange=other", file), undefined);
+  assert.equal(readComparisonTarget("#/file/x?compareChange=", "x"), undefined);
+  assert.equal(readComparisonTarget("#/file/x", "x"), undefined);
+});
 
 test("a comment link preserves opaque subunit and thread IDs without introducing other targets", () => {
   const subUnitId = "slide / + #", threadId = "x&range=A1&slide=2";

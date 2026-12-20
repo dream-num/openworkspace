@@ -1417,7 +1417,7 @@ test("CHAT-032: Do not disturb opens outside the account menu, counts down and e
   await workIn(page);
   await page.clock.install();
   const account = page.locator(".ch-bar .account > .popover-trigger");
-  const entry = page.locator(".ch-quiet-menu");
+  const entry = page.locator(".ow-ui-quiet-menu");
   const dialog = page.getByRole("dialog", { name: "Do not disturb", exact: true });
   const preferences = () => call<{ pausedUntil: number | null }>(page, "chat.preference.update");
   const initial = await preferences();
@@ -1426,7 +1426,7 @@ test("CHAT-032: Do not disturb opens outside the account menu, counts down and e
     const second = await page.context().newPage();
     await visit(second, "#/chat");
     await second.locator(".ch-bar .account > .popover-trigger").click();
-    const otherEntry = second.locator(".ch-quiet-menu");
+    const otherEntry = second.locator(".ow-ui-quiet-menu");
     await expect(otherEntry).toHaveText("Do not disturb");
     await account.click();
     await expect(entry.getByRole("button")).toHaveCount(1);
@@ -1447,7 +1447,7 @@ test("CHAT-032: Do not disturb opens outside the account menu, counts down and e
     await dialog.getByRole("radio", { name: /^30 minutes/ }).check();
     await dialog.getByRole("button", { name: "Turn on" }).click();
     await expect(dialog).toBeHidden();
-    await expect(account.locator(".ch-account-moon")).toBeVisible();
+    await expect(account.locator(".ow-ui-quiet-status")).toBeVisible();
     await expect(otherEntry).toContainText("About 30 min left");
     await second.close();
     const saved = (await preferences()).pausedUntil;
@@ -1470,7 +1470,7 @@ test("CHAT-032: Do not disturb opens outside the account menu, counts down and e
     await dialog.getByRole("button", { name: "Cancel" }).click();
     expect((await preferences()).pausedUntil).toBe(saved);
     await page.clock.fastForward(25 * 60_000);
-    await expect(account.locator(".ch-account-moon")).toHaveCount(0);
+    await expect(account.locator(".ow-ui-quiet-status")).toHaveCount(0);
     await account.click();
     await expect(entry.getByRole("button", { name: "Do not disturb", exact: true })).toBeVisible();
   } finally {
@@ -1484,7 +1484,7 @@ test("CHAT-032: a custom Chat pause respects the reader's zone and can be ended 
   const before = await preferences();
   const previous = (await call<{ pausedUntil: number | null }>(grace, "chat.preference.update")).pausedUntil;
   const account = grace.locator(".ch-bar .account > .popover-trigger");
-  const entry = grace.locator(".ch-quiet-menu");
+  const entry = grace.locator(".ow-ui-quiet-menu");
   const dialog = grace.getByRole("dialog", { name: "免打扰", exact: true });
   try {
     await call(grace, "localization.preferences.update", { changes: { uiLocale: { value: "zh-CN", expectedVersion: before.preferences.uiLocale.version } } });
@@ -1496,8 +1496,11 @@ test("CHAT-032: a custom Chat pause respects the reader's zone and can be ended 
     await end.fill("2000-01-01T10:00");
     await dialog.getByRole("button", { name: "开启" }).click();
     await expect(dialog.getByRole("alert")).toContainText("未来时间");
+    await expect(end).toHaveAccessibleDescription(/未来时间/);
+    await expect(end).toBeInViewport({ ratio: 0.99 });
     const deadline = (Math.floor(Date.now() / 60_000) + 90) * 60_000;
     await end.fill(createTimeService().toLocal(instant(deadline), before.context.timeZone).slice(0, 16));
+    await expect(end).not.toHaveAttribute("aria-invalid", "true");
     await dialog.getByRole("button", { name: "开启" }).click();
     await expect(dialog).toBeHidden();
     expect((await call<{ pausedUntil: number }>(grace, "chat.preference.update")).pausedUntil).toBe(deadline);
@@ -1513,7 +1516,7 @@ test("CHAT-032: a custom Chat pause respects the reader's zone and can be ended 
     await dialog.getByRole("button", { name: "恢复通知" }).click();
     await expect(dialog).toBeHidden();
     expect((await call<{ pausedUntil: number | null }>(grace, "chat.preference.update")).pausedUntil).toBeNull();
-    await expect(account.locator(".ch-account-moon")).toHaveCount(0);
+    await expect(account.locator(".ow-ui-quiet-status")).toHaveCount(0);
   } finally {
     await call(grace, "chat.preference.update", { pausedUntil: previous });
     const version = (await preferences()).preferences.uiLocale.version;

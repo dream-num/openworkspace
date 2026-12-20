@@ -55,7 +55,7 @@ On narrow screens Notifications puts its four 40 px state filters in a row above
 
 Docs, Sheets and Slides share the phone file list. Search filters the current product. New opens a blank file, and the drawer offers the template gallery when templates are enabled. Each row links to the file and keeps an actions button beside its name. Choosing a layout applies to the other file homes and Drive on the same form factor.
 
-With an active project on a 320 or 390 px phone, the Google file home puts search beside the product icon and gives project switching and account actions a shared second row. Both rows are 48 px high in the 108 px header, including when the user requests the desktop layout.
+File home keeps project names out of the shared header. At 320 and 390 px the phone layout places search below the account controls. When a phone requests the desktop layout, search sits beside the product icon and account controls use the second row. The two 48 px rows fit a 108 px header.
 
 Open Workspace measurements from production Chromium on 2026-11-23, light theme, 390 × 844 CSS pixels. Docs, Sheets and Slides each occupied 390 px with both database backends.
 

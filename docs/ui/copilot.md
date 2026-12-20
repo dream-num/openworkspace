@@ -10,6 +10,26 @@ In the agent's meeting preparation settings, the employee can choose a short Cha
 
 ## Answers and private work cards
 
+### Do not disturb
+
+The account menu, bell and **Later** on a reminder open the same workspace dialog. In the Google pack at 1440 × 900, the account panel measures 342 × 706 px with the 38 px pause row included. The 40 px icon control uses the bell header's existing size. The shared radio rows have a 44 px minimum height. A manual deadline and Calendar focus display their respective end times. Ending the manual pause leaves Calendar unchanged.
+
+Background preparation continues. The first current review after focus appears alone. A review with nothing left to do returns to the bell. During that session other earlier cards wait for the shortest **Later** interval (15 minutes), unless urgent, due before the next opportunity or explicitly snoozed until now. New items remain eligible. This applies to interruptions only and leaves the inbox available.
+
+### Project follow-ups
+
+A personal review can be completed over the current page. The single attention card shows the first actionable item in agenda order with one tonal review button and Later. The project name (16/24) and the shared status Badge sit on one line when space allows. The task (14/20) and localized date (13/18) follow on separate lines. Long titles and tasks each take at most two lines. Only the related task in a conflict or dependency gets inline emphasis. Project and task text stays literal. Closing the card keeps it in the bell. The bell lists individual follow-ups and work blocks with 20 px Material icons, a 12 px gap and a secondary line. The history link opens private Chat only on request. A review uses the shared Dialog, TextField, TextArea, Select and buttons. The dialog includes padding in its 528 px maximum width and leaves 16 px on each side on phones. A confirmed step opens its successor with a link to the saved file when available. A pending Office change shows a single file row with up to two localized facts. The row opens details and the main action opens comparison. Calendar and Approvals open their own forms. The original file remains unchanged until a reviewed worktree is merged. The standard decision panel remains mandatory wherever required.
+
+With proactive work enabled, the employee's private Chat links a project to Progress and lists missed targets, overdue tasks, dependency conflicts and upcoming deadlines. Task links open the item in Calendar. A milestone can show a remaining task. A second reminder identifies persistent issues. Each card uses the existing 12 px spacing between sections and 6 px between list items. Dates follow the employee's format region. Completed or inaccessible items disappear on refresh. These checks run independently of meeting preparation.
+
+A private project review offers working time across projects and explains missing openings and unfinished prerequisites. The first two items are visible. A summary expands the rest. The agenda reuses the card's 6 px spacing, standard text buttons and local date and time formats. **Add to calendar** confirms one block and shows a receipt. A changed proposal refreshes the list and asks the employee to check again. **Prioritize across projects** puts the projects in the suggested order in the editable composer. Only sending that question requests a model response.
+
+While the employee reads the private conversation, ordinary attention cards pointing to that conversation or to the same linked task stay in the bell. Urgent cards and mandatory reviews still appear. The view does not mark notifications read.
+
+The private review shows the first risk for each project and folds additional risks. A tracker and presentation use the same file headings and icons as saved outputs. Opening a draft brings up the shared dialog with the answer table or slide previews and optional speaker notes. The table scrolls inside the dialog on a phone. Save checks the current review, then replaces the draft with the existing Office file card. The meeting card shows unassigned actions separately from personal tasks. A document already saved by the private minutes flow has the same Office card.
+
+**Draft a follow-up plan** fills an empty composer with a project mention and an editable question. The employee can review the scope and wording before sending it to the agent. An existing draft or attachment stays untouched.
+
 ### Generated Office files (COP-09)
 
 The preview follows [Chat's Drive cards](chat.md#a-space-and-its-threads-measured-on-2026-11-23). The private answer places the name and file type above the preview, with a separate row for downloading the file or starting a Mail or Chat draft. The title and cover share one link. The preview uses the width of the card and crops long pages at the bottom. Whiteboards, slides and PowerPoint exports fit in full. While a cover is unavailable, the editor draws a miniature from the saved preview if the reader can see it.

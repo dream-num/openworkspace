@@ -344,8 +344,8 @@ export function documentReviews(options: ReviewOptions) {
       if (pendingPort) {
         const ownership = await fileOwnership(context.workspace, kept.file, kept.written.by.id);
         const ownerUserId = ownership.humanOwnerId;
-        const actorLabel = kept.written.by.agent?.name ?? kept.written.by.app?.name ?? kept.written.by.name;
-        const summary = summaryHint ?? `${actorLabel} updated ${file.name}`;
+        // Attribution is already in provenance. Keep user-supplied summaries and names in their original language.
+        const summary = summaryHint ?? file.name;
         const upserted = await pendingPort.upsertWorktreeChange(context, {
           worktreeId: kept.id,
           ownerUserId,
@@ -505,6 +505,19 @@ export function documentReviews(options: ReviewOptions) {
    * The documents as a tool works on them: the main document, or for a call whose change is held, its author's
    * worktree. Every tool reads and submits through this, so none can forget the rule.
    */
+  const required = new WeakMap<ExecutionContext, { file: string; id: string }>();
+  function forWorktree(context: ExecutionContext, file: string, id: string) {
+    const scoped = { ...context };
+    required.set(scoped, { file, id });
+    return scoped;
+  }
+
+  // A queued write may outlive a policy change or its draft. Never redirect a pinned write.
+  function checkTarget(context: ExecutionContext | undefined, file: string, id?: string) {
+    const target = context && required.get(context);
+    if (target && (target.file !== file || target.id !== id)) throw new WorkspaceError("conflict", "The requested worktree is no longer open for this edit.");
+  }
+
   function routed(main: Collaboration): Collaboration {
     // What a call read a document from, so that its change goes back to the same place.
     const reads = new WeakMap<ExecutionContext, Map<string, string | null>>();
@@ -520,11 +533,13 @@ export function documentReviews(options: ReviewOptions) {
         // Where the organization offers no worktrees, a held agent reads the main document: only its writes are refused.
         if (!context) return main.read(caller, id);
         if (!await holds(context, id).catch((error: unknown) => { if (isNotOffered(error)) return false; throw error; })) {
+          checkTarget(context, id);
           checkDocumentScope(context, id);
           noted(context, id, null);
           return main.read(caller, id);
         }
         const open = await repository.openWorktree(caller.workspace, id, authorOf(context), scopeOf(context));
+        checkTarget(context, id, open?.id);
         checkDocumentScope(context, id, open?.id ?? "");
         noted(context, id, open?.id ?? "");
         if (!open) return main.read(caller, id);
@@ -541,6 +556,7 @@ export function documentReviews(options: ReviewOptions) {
         const again = () => new WorkspaceError("conflict", "The document or its review policy changed. Read it again before editing.", { retryable: true });
         if (from !== undefined && (from !== null) !== held) throw again();
         if (!held) {
+          checkTarget(context, id);
           checkDocumentScope(context, id);
           await checkpoint?.prepare?.(null, baseRevision);
           const revision = await main.submit(caller, id, mutations, baseRevision, change);
@@ -553,6 +569,7 @@ export function documentReviews(options: ReviewOptions) {
         const drafts = needEngine();
         const file = await fileOf(context, id);
         const open = await repository.openWorktree(caller.workspace, id, authorOf(context), scopeOf(context));
+        checkTarget(context, id, open?.id);
         checkDocumentScope(context, id, open?.id ?? "");
         if (from !== undefined && from !== (open?.id ?? "")) throw again();
         if (open) {
@@ -940,7 +957,7 @@ export function documentReviews(options: ReviewOptions) {
   }
 
   const service = {
-    holds, routed, sweepStale, worktreeStorageSummary,
+    holds, routed, forWorktree, sweepStale, worktreeStorageSummary,
 
     async coverDraft(context: ExecutionContext, file: string, id: string) {
       const check = async () => {
@@ -1006,11 +1023,13 @@ export function documentReviews(options: ReviewOptions) {
      * The caller's worktree of a document, made when it has none: for an agent that works in the document through a
      * collaboration session instead of the tools, which needs the worktree's id to open it (AGP-053).
      */
-    async open(context: ExecutionContext, id: string): Promise<DocumentWorktree> {
+    async open(context: ExecutionContext, id: string, fresh = false): Promise<DocumentWorktree> {
       const file = await fileOf(context, id);
       if (!await holds(context, file.id)) throw new WorkspaceError("invalid_input", "Your changes to this document go to the main document: it keeps no worktree for you.");
       if (!await documents.allowed(callerOf(context), file.id, "edit")) throw new WorkspaceError("forbidden", "Writing a worktree of this document requires edit access to it.", { detail: { resolution: "ask_resource_owner" } });
-      const open = await repository.openWorktree(context.workspace, file.id, authorOf(context), scopeOf(context)) ?? (await begun(context, file)).made;
+      const existing = await repository.openWorktree(context.workspace, file.id, authorOf(context), scopeOf(context));
+      if (fresh && existing) throw new WorkspaceError("conflict", "Review the existing worktree before starting a new one.");
+      const open = existing ?? (await begun(context, file)).made;
       // An agent driving a browser works in it on the page that names its delegation (AGP-053).
       return { ...await view(context, open, await repository.review(context.workspace, file.id)), page: agentPage(file.id) };
     },

@@ -6,8 +6,8 @@ import { CHAT_MESSAGE_PRESENTATION } from "@open-workspace/core/interface";
 import { PageSurface, SurfaceSidebar } from "@open-workspace/client-core/frames/PageSurface";
 import { useSidebarHeaderAction, registerPresentationOption, usePresentation } from "@open-workspace/client-core/interface";
 import { AgentAvatar } from "@open-workspace/client-core/AgentAvatar";
-import { appById, appName, turnedOff, type AppIdentity, type AppPageProps } from "@open-workspace/client-core/apps";
-import { CapabilityRefusal } from "@open-workspace/client-core/capabilities";
+import { appById, appName, notificationStream, turnedOff, type AppIdentity, type AppPageProps } from "@open-workspace/client-core/apps";
+import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { useSession } from "@open-workspace/client-core/account";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { useLiveEvents } from "@open-workspace/client-core/live";
@@ -62,6 +62,7 @@ export default function Chat({ app, route, files }: AppPageProps) {
   const locale = useLocale();
   const messagePresentation = usePresentation(CHAT_MESSAGE_PRESENTATION, "bubble");
   const who = useSession();
+  const sharedNotifications = !!notificationStream(who?.servicesOff);
   const me = who?.principal?.user.id ?? "";
   const workspace = who?.principal?.workspace?.id;
   const storage = useMemo(() => workspace && me ? chatStorage(workspace, me) : undefined, [workspace, me]);
@@ -324,6 +325,10 @@ export default function Chat({ app, route, files }: AppPageProps) {
     const data = event.data as { conversation: string; thread: string | null; message: string; reason: string };
     if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
     if (data.conversation === currentRef.current && document.visibilityState === "visible") return;
+    if (sharedNotifications) {
+      const prefs = await callCapability<import("@open-workspace/core/attention").NotificationPause>("notifications.attention.preferences.get", {}).catch(() => undefined);
+      if (!prefs || prefs.pausedUntil || prefs.focusUntil) return;
+    }
     const view = (conversations ?? []).find((entry) => entry.id === data.conversation) ?? await chatApi.conversation(data.conversation).catch(() => undefined);
     if (!view) return;
     // Ephemeral notifications are strictly content-free and never fetch message text (CHAT-161).
@@ -387,8 +392,8 @@ export default function Chat({ app, route, files }: AppPageProps) {
       scope={searchScope}
       conversations={conversations} current={current} me={me} onFound={id => found(id, searchInHome)} onSearch={submit}/> : undefined,
     barActions: ready && <IconButton icon={Settings} label={t("chat.settings.title")} onClick={() => setSettingsOpen(true)}/>,
-    accountStatus: ready && paused ? { label: t("chat.doNotDisturbOn"), icon: <span className="ch-account-moon" aria-hidden><Moon size={14} filled/></span> } : undefined,
-    accountItems: ready && <DoNotDisturbEntry until={paused ? pausedUntil : null} onOpen={() => setDialog("quiet")}/>,
+    accountStatus: !sharedNotifications && ready && paused ? { label: t("workspace.doNotDisturbOn"), icon: <span className="ow-ui-quiet-status" aria-hidden><Moon size={14} filled/></span> } : undefined,
+    accountItems: !sharedNotifications && ready && <DoNotDisturbEntry until={paused ? pausedUntil : null} onOpen={() => setDialog("quiet")}/>,
   };
   const chatChrome = {
     as: "main" as const,

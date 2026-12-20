@@ -399,6 +399,8 @@ export default {
   "projects.panel.title.progress": "Tasks and schedule",
   "projects.communication.add": "Add to project",
   "projects.communication.choose": "Project",
+  "projects.context.choose": "Choose a project",
+  "projects.context.change": "Change project",
   "projects.communication.saved": "Added to {project} under Communication.",
   "projects.communication.privacy": "Only the text shown here will be saved. Project members need access to the original to see it. Attachments and other messages stay out.",
   "projects.communication.noText": "Choose a message or comment with text.",

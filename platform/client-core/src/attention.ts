@@ -1,5 +1,7 @@
 import { useSyncExternalStore, type ReactNode } from "react";
-import type { AttentionItemView } from "@open-workspace/core/attention";
+import { isAttentionTodo, safeAttentionHref, type AttentionItemView } from "@open-workspace/core/attention";
+import { documentCount, PENDING_CHANGE_RESOURCE, pendingComparisonHref, type PendingChangeComputedFacts } from "@open-workspace/core/pending-changes";
+import type { MessageParams } from "@open-workspace/intl/messages";
 import { capabilityLabel, capabilityText } from "./capabilities";
 
 /*
@@ -50,6 +52,30 @@ export function useAttentionCardHost() {
   return useSyncExternalStore(
     listener => { hostListeners.add(listener); return () => { hostListeners.delete(listener); }; },
     () => workspaceHost,
+  );
+}
+
+// An open app can already be showing the exact destination of a non-urgent card. Keep its unread
+// delivery in the bell. Removing the view immediately releases its destinations.
+const inlineLinks = new Set<ReadonlySet<string>>();
+const inlineListeners = new Set<() => void>();
+export function showAttentionInline(links: ReadonlySet<string>) {
+  inlineLinks.add(links);
+  for (const listener of inlineListeners) listener();
+  return () => {
+    inlineLinks.delete(links);
+    for (const listener of inlineListeners) listener();
+  };
+}
+
+export function useInlineAttention(item?: AttentionItemView) {
+  return useSyncExternalStore(
+    listener => { inlineListeners.add(listener); return () => { inlineListeners.delete(listener); }; },
+    () => {
+      if (!item?.link || item.level === "P0" || item.requiresDetailReview) return false;
+      const link = item.link;
+      return [...inlineLinks].some(links => links.has(link));
+    },
   );
 }
 
@@ -175,12 +201,66 @@ export function attentionSource(t: (id: string) => string, item: AttentionItemVi
   return attentionKindName(t, item.kind);
 }
 
+type Translate = (id: string, params?: MessageParams) => string;
+
+/** Older worktree alerts linked both actions to the original. Only repair that exact local route. */
+export function attentionComparison(item: AttentionItemView) {
+  if (!isAttentionTodo(item.state) || item.kind !== PENDING_CHANGE_RESOURCE || item.facts?.kind !== "document" || item.resource?.type !== item.kind) return;
+  const diff = item.secondLevelLinks.find(link => link.kind === "diff");
+  const href = safeAttentionHref(diff?.href);
+  if (!href) return;
+  if (href !== item.secondLevelLinks.find(link => link.kind === "document")?.href) return href;
+  const original = /^\/#\/file\/([^/?#]+)$/.exec(href);
+  if (!original) return;
+  try {
+    return pendingComparisonHref(decodeURIComponent(original[1]), item.resource.id);
+  } catch {
+    return;
+  }
+}
+
+/** The agent directory stores a generated attribution alongside the personal agent's name. */
+export function agentAttribution(t: Translate, label: string) {
+  const generated = /^(.+) · (.+)'s agent$/.exec(label);
+  return generated ? t("workspace.attention.agentAttribution", { name: generated[1], owner: generated[2] }) : label;
+}
+
+/** Only replace the legacy Office default when both the attribution and the file name match. */
+export function documentSummary(text: string, name?: string, author?: string) {
+  return name && author && text === `${author} updated ${name}` ? name : text;
+}
+
+export function attentionFacts(t: Translate, facts: PendingChangeComputedFacts) {
+  return facts.summaryLines.map(line => {
+    if (facts.kind !== "document") return attentionDefaultText(t, line);
+    const metric = documentCount(facts, line);
+    if (metric) return t(`workspace.attention.document.${metric.key}`, { count: metric.count });
+    if (facts.sheetsTouched?.length && line === `Sheets touched: ${facts.sheetsTouched.join(", ")}`) {
+      return t("workspace.attention.document.sheets", { names: facts.sheetsTouched.join(", ") });
+    }
+    if (facts.documentKind === "base" && line.startsWith("Tables touched: ")) {
+      return t("workspace.attention.document.tables", { names: line.slice("Tables touched: ".length) });
+    }
+    if (line === "Formatting or metadata updated") return t("workspace.attention.document.format");
+    if (line === "Document formatting updated") return t("workspace.attention.document.docFormat");
+    if (line === "Presentation updated") return t("workspace.attention.document.presentation");
+    if (line === "Smart table updated") return t("workspace.attention.document.base");
+    if (line === "No content changes detected") return t("workspace.attention.document.none");
+    if (facts.documentKind && line === `${facts.documentKind} content updated`) return t("workspace.attention.document.content");
+    return line;
+  });
+}
+
 /** Older records sometimes carry the kind or the proposed action in place of a sentence. */
-export function attentionText(t: (id: string) => string, item: Partial<Pick<AttentionItemView, "kind" | "facts">>, text: string) {
+export function attentionText(t: Translate, item: Partial<Pick<AttentionItemView, "kind" | "facts" | "provenance" | "secondLevelLinks" | "account">>, text: string) {
+  if (item.kind === PENDING_CHANGE_RESOURCE && item.facts?.kind === "document" && text === item.account) {
+    const name = item.secondLevelLinks?.find(link => link.kind === "document")?.label;
+    return documentSummary(text, name, item.provenance?.sourceLabel);
+  }
   if (item.kind === text) return attentionKindName(t, text);
   if (item.facts?.capability === text) return capabilityLabel(t, text);
   const lines = item.facts?.summaryLines;
-  if (lines?.length && lines.join(" · ") === text) return lines.map(line => attentionDefaultText(t, line)).join(" · ");
+  if (item.facts && lines?.length && lines.join(" · ") === text) return attentionFacts(t, item.facts).join(" · ");
   if (text.startsWith("Action: ")) return attentionDefaultText(t, text);
   return capabilityText(t, text);
 }
@@ -190,6 +270,7 @@ const attentionDefaults: Record<string, string> = {
   "Action: drive.file.update": "updateFile",
   "Action: approvals.request.decide": "decideApproval",
   Approve: "approve", Decline: "decline", Confirm: "confirm", Discard: "discard", "Open request": "openRequest",
+  "Mark completed": "markCompleted",
   "Compare changes": "compareChanges",
   "Open document": "openDocument",
   "Open decision": "openDecision",

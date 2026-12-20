@@ -102,7 +102,7 @@ test("a deployment's administrator makes an organization, and its owner runs it 
     await expect(hedyPage.getByRole("table", { name: "Organizations" }).getByRole("row", { name: new RegExp(name) })).toBeVisible();
     const made = (await call<Summary[]>(hedyPage, "organization.organization.list")).find((each) => each.name === name)!;
 
-    // Keep the console in the selected organization, including when a project occupies the phone header.
+    // Keep the console in the selected organization even when its members have active projects.
     const switcher = hedyPage.locator(".ad-org");
     await expect(hedyPage.getByText("Current organization", { exact: true })).toBeVisible();
     await expect(switcher).toContainText("Deployment administrator");
@@ -114,7 +114,8 @@ test("a deployment's administrator makes an organization, and its owner runs it 
     const project = await call<{ id: string }>(hedyPage, "projects.project.create", { title: "Organization launch plan", createPrimaryDecision: false });
     try {
       await hedyPage.reload();
-      await expect(hedyPage.getByTestId("shell-goal-indicator")).toBeVisible();
+      await expect(switcher.locator("summary")).toContainText(name);
+      await expect(hedyPage.getByTestId("shell-goal-indicator")).toHaveCount(0);
       await hedyPage.setViewportSize({ width: 390, height: 844 });
       await hedyPage.getByRole("button", { name: "Main menu" }).click();
       await expect(switcher.locator("summary")).toContainText(name);

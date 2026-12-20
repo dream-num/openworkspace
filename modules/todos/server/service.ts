@@ -16,7 +16,7 @@ import {
   type ITimeService,
 } from "@open-workspace/intl/time";
 import type { Authorization, Placement } from "@open-workspace/server-core/authorization";
-import type { BusySource } from "@open-workspace/server-core/busy";
+import type { BusySource, BusyTime } from "@open-workspace/server-core/busy";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { SharedPlaces } from "@open-workspace/server-core/directory";
 import type { Events } from "@open-workspace/server-core/events";
@@ -102,6 +102,7 @@ export interface TodoService {
 }
 
 export function todoService(options: {
+  busy?: BusyTime;
   projects?: () => ProjectSchedules | undefined;
   repository: TodoRepository; events: Events; time: ITimeService; authorization?: Authorization; memberships?: Memberships; notifications?: Notifications;
   localization?: LocalizationService;
@@ -850,15 +851,29 @@ export function todoService(options: {
     return one(context, saved, level);
   }
 
-  async function plan(context: ExecutionContext, input: { item: string; start?: string; end?: string; timeZone?: TimeZoneId; expectedVersion?: number }, remove: boolean) {
+  async function plan(context: ExecutionContext, input: { item: string; start?: string; end?: string; timeZone?: TimeZoneId; expectedVersion?: number; onlyIfFree?: boolean }, remove: boolean) {
     const { record, level } = await reach(context, input.item, "edit");
     checkVersion(record, input.expectedVersion);
     if (remove && !record.planned) return one(context, record, level);
     const block = remove ? undefined : plannedOf({ start: input.start!, end: input.end!, ...(input.timeZone ? { timeZone: input.timeZone } : {}) }, context);
+    // Calendar calls back into the Tasks busy source. Read it before taking the write transaction.
+    if (input.onlyIfFree && block) {
+      if (input.expectedVersion === undefined || record.owner !== context.actor.id || record.state !== "open" || record.planned ||
+          record.assignedTo && record.assignedTo !== context.actor.id) {
+        throw new WorkspaceError("conflict", "This suggestion no longer matches your open task.");
+      }
+      const { plannedFrom: from, plannedTo: to, planned } = block;
+      if (to - from > 86_400_000) invalid("A suggested block must fit in one day.");
+      const openings = await options.busy?.taskOpenings?.(context, { from, to, zone: planned.timeZone, item: record.id, duration: to - from });
+      if (!openings?.some(([a, b]) => a <= from && b >= to)) throw new WorkspaceError("conflict", "This working time is no longer available.");
+    }
     const stamp = now();
     const saved = await repository.atomically(async (store) => {
       const current = await store.todo(context.workspace, record.id);
       if (!current || current.version !== record.version) throw new WorkspaceError("conflict", "This to-do changed meanwhile. Read it again.");
+      if (input.onlyIfFree && block && (await store.planned(context.workspace, [current.owner], block.plannedFrom, block.plannedTo)).length) {
+        throw new WorkspaceError("conflict", "Another task already occupies this time.");
+      }
       const next: TodoRecord = { ...current, ...(block ?? {}), version: current.version + 1, updatedAt: stamp };
       next.ruleChanges = current.ruleChanges?.filter(change => change.rule !== "weeklyPlan");
       if (remove && current.ruleChanges?.some(change => change.rule === "weeklyPlan")) next.heldRules = [...new Set([...(current.heldRules ?? []), "weeklyPlan" as const])];
@@ -1210,7 +1225,7 @@ export function todoService(options: {
     }))),
     capability<FollowInput>(ops.followItem, (input, context) => follow(context, input)),
     capability<ItemInput & { item: string }>(ops.updateItem, (input, context) => update(context, input)),
-    capability<{ item: string; start: string; end: string; timeZone?: TimeZoneId; expectedVersion?: number }>(ops.scheduleItem, (input, context) => plan(context, input, false)),
+    capability<{ item: string; start: string; end: string; timeZone?: TimeZoneId; expectedVersion?: number; onlyIfFree?: boolean }>(ops.scheduleItem, (input, context) => plan(context, input, false)),
     capability<{ item: string; expectedVersion?: number }>(ops.unscheduleItem, (input, context) => plan(context, input, true)),
     capability<{ item: string; steps?: "complete" | "leave"; skip?: boolean }>(ops.completeItem, (input, context) => complete(context, input)),
     capability<{ item: string }>(ops.reopenItem, async (input, context) => {
@@ -1501,7 +1516,9 @@ export function todoService(options: {
         const records = await repository.planned(context.workspace, people, epochMilliseconds(range.from), epochMilliseconds(range.to));
         for (const record of records) {
           if (record.owner === context.actor.id && record.id === range.excludeOwnTask) continue;
-          if (!record.busy || record.plannedFrom === undefined || record.plannedTo === undefined) continue;
+          // Private task planning also protects blocks marked free to other people.
+          const personal = range.excludeOwnTask && record.owner === context.actor.id;
+          if ((!record.busy && !personal) || record.plannedFrom === undefined || record.plannedTo === undefined) continue;
           const list = spans.get(record.owner) ?? [];
           list.push({ start: instant(record.plannedFrom), end: instant(record.plannedTo) });
           spans.set(record.owner, list);

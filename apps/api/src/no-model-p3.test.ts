@@ -322,6 +322,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
       }, ada);
       const card = attention.items.find((item) => item.resource?.id === req.id);
       assert.ok(card, `expected P0 attention card for approval ${req.id}`);
+      assert.equal(card.at, currentNow, "the approval and its attention card use the same workspace clock");
       assert.equal(card.level, "P0", "approval due today must keep its declared P0 level without a model");
       assert.match(card.levelReason ?? "", /due today|overdue/i);
 

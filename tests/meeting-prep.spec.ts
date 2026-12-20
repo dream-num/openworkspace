@@ -5,7 +5,7 @@ import { startModelStub, STUB_KEY } from "./support/model-stub.mjs";
 
 test("an employee enables meeting preparation and opens their private document from Calendar (WAT-07)", async ({ page }, info) => {
   test.setTimeout(150_000);
-  const server = await freshServer(CORE + ",files,drive,office,calendar,todos,models,copilot,rtc,meet", "embedded");
+  const server = await freshServer(CORE + ",files,drive,office,calendar,todos,projects,models,copilot,rtc,meet", "embedded");
   const model = await startModelStub();
   try {
     await page.goto(server.link); await makeAdministrator(page);
@@ -48,10 +48,14 @@ test("an employee enables meeting preparation and opens their private document f
     await expect(lightweight).toBeChecked();
     await expect.poll(async () => (await call("copilot.meetingprep.settings")).lightweight).toBe(true);
     await call("todos.item.create", { title: "Launch timeline" });
-    const shortMeeting = await call("calendar.event.create", { title: "Launch", time: { kind: "instant", start, end }, attachments: [{ type: "meet.meeting", id: meeting.id }] });
+    const project = await call("projects.project.create", { title: "Supplier onboarding" });
+    await call("todos.item.create", { title: "Check quantities", list: project.scheduleId, due: "2020-01-01" });
+    const shortMeeting = await call("calendar.event.create", { calendar: project.scheduleId, title: "Launch", time: { kind: "instant", start, end }, attachments: [{ type: "meet.meeting", id: meeting.id }] });
     await page.goto(server.origin + "/#/chat/agent");
     const card = page.getByRole("article").filter({ has: page.getByRole("link", { name: "Launch timeline" }) });
     await expect(card.getByRole("link", { name: "Launch", exact: true })).toHaveAttribute("href", new RegExp(shortMeeting.id), { timeout: 30000 });
+    await expect(card.getByRole("link", { name: /Supplier onboarding.*Overdue 1.*Check quantities/ }))
+      .toHaveAttribute("href", "#/projects/p/" + project.id + "?section=progress");
     await info.attach("private-chat-meeting-preview", { body: await card.screenshot(), contentType: "image/png" });
     await card.getByRole("button", { name: "Create an editable meeting brief" }).click();
     await expect(page).toHaveURL(/#\/file\//);

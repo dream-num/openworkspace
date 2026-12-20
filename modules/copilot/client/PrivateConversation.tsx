@@ -1,3 +1,4 @@
+import { showAttentionInline } from "@open-workspace/client-core/attention";
 import { appById } from "@open-workspace/client-core/apps";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { Dialog } from "@open-workspace/client-core/home/dialogs";
@@ -82,6 +83,17 @@ export default function PrivateConversation() {
     if (event.type === copilotSessionRemoved && event.subject !== conversation?.session) return;
     void load();
   }, () => void load());
+  useEffect(() => {
+    if (!thread.ready || !conversation?.notices.length || error) return;
+    const links = new Set(["/#/chat/agent", "/#/notifications?source=copilot"]);
+    for (const notice of conversation.notices) {
+      const tasks = notice.projects?.flatMap(project => project.items.flatMap(item => [item.taskId, item.openTask?.id, item.prerequisite?.id, item.overlapWith?.id])) ?? [];
+      for (const id of [notice.todo?.id, ...tasks, ...(notice.agenda?.map(slot => slot.taskId) ?? [])]) {
+        if (id) links.add("/#/calendar/tasks/item/" + encodeURIComponent(id));
+      }
+    }
+    return showAttentionInline(links);
+  }, [conversation, thread.ready, error]);
   const failure = error || (!thread.ready && thread.error);
   const name = agent?.name ?? t("copilot.agent.title");
   return <section className="cp-agent-thread" aria-label={name}>

@@ -8,6 +8,10 @@ The [service](server/project-service.ts) reads direct participation, live resour
 
 ## Personal project context
 
+An operation uses its own context. A unique active binding to the current file or conversation takes priority. For a shared file or conversation, only those projects can match the current schedule. Without a binding, a communication can use a unique calendar match. The client checks ongoing timed occurrences the person participates in against project calendars and explicit event or calendar links. Declined, delegated, hidden and all-day entries are excluded. Neither titles nor the order of the project list establish a match.
+
+An ambiguous destination stays blank. The person can override a suggestion and always confirms the selected text before saving. An editor offers version actions only after the file's project is known. The choice is local to the operation. [Browser scenarios](../../tests/projects.spec.ts) exercise both paths.
+
 Project list suggestions return an id, owner label, scope, title and state after checking the viewer. An ordinary suggestion request can include up to six recent ids as ordering hints. Both database adapters read a narrow page of candidates, sorting by this priority, then descending update time and id. The cursor identifies the last visible row. It grants no access. The service checks the current grants again and counts only matching, authorized projects. A full page with another authorized result returns `nextCursor` for `suggestionCursor`. The request keeps the same query and recent ids. Owner names come from the workspace directory and search treats percent signs and underscores literally. The original offset remains available for existing callers. Explicit discovery requests a visible root and returns reason categories only. It checks resource identity across currently visible bindings, including accepted Calendar resource ids. Selecting a result starts a separate read of that project's sources. Comparison writes no bindings and carries no authority from one project to another.
 
 The graph and list use the same permission-filtered nodes. The graph additionally joins explicit object identities within each project for responsibility, participation, reservations, attachments, source records, objectives, milestones and task dependencies. A title match in pinned communication is a suggestion only, drawn with a dashed line and the original quote. Comparison never joins endpoints from different projects. The renderer drops hidden endpoints before laying out connections. Visible paths retain their origin, original link and version. Resource reservations use distinct accepted occurrences and absolute intervals. A simulation moves only the first project's times in memory. An overlap is an observation, never a declaration of exclusivity. The dashboard stores a per-person last-visit instant locally and recomputes changes from readable source metadata.
@@ -32,9 +36,11 @@ The task editor previews one visible discussion. A meeting in progress comes fir
 
 No routine prompt, minutes item or comment creates a proposal. The optional governance suite handles explicit initiatives and outstanding stance requests from the record itself. Formal approval cards remain actionable in Chat.
 
-The shell requests a project identity snapshot with an empty `bindingTargets` array. A scoped snapshot resolves only the named references through the reverse binding index and checks current source access. Omitting this field preserves the full snapshot used by programs.
+An app that needs only roles requests a project identity snapshot with an empty `bindingTargets` array. A scoped snapshot resolves only the named references through the reverse binding index and checks current source access. Omitting this field preserves the full snapshot used by programs.
 
 ### Planning and scheduling
+
+The optional `taskBindingsOnly` input to `projects.project.get` limits bindings and plan references to readable tasks. The agent uses this with `scheduleZone` for project follow-ups and meeting preparation. Unrelated files, calendar events and communications need no source lookup. Omitting the flag keeps the complete view.
 
 When resolving many bindings for a person, the project reads only named tasks, conversations, Drive attachment metadata and calendar series in bounded batches. Delegated requests retain their individual policy checks. A failed batch falls back to individual reads. Missing or restricted entries are omitted. A schedule projection carries the fields for one-off events and spaces without chat previews or agendas. Calendar still resolves recurring occurrences. The graph uses the same visible projections to join bookings, attachments and participants.
 

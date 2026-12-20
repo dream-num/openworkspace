@@ -217,7 +217,7 @@ export function postgresChat(database: PostgresDatabase): ChatRepository {
     messageDetails: pageDetails, conversation, message, messagesById, conversationMembership, activeConversationMemberships,
     appendProviderMessage, appendPlainMessage, appendWithNotifications, acknowledgeRead, pageFeatures, readerRoles };
   const repository = repositoryOf<ChatRepository>(database, all as never, {
-    lock: "chat", partOf: organizationOf, readJoins: ["memberships", "conversation", "activeConversations", "message", "conversationMembership", "activeConversationMemberships"], joinMethods: ["incomingRule"],
+    lock: "chat", partOf: organizationOf, readJoins: ["memberships", "conversation", "activeConversations", "message", "conversationMembership", "activeConversationMemberships"], joinMethods: ["incomingRule", "pausedUntil", "putPause"],
   });
   repository.orderedRead = orderedReads(database);
   repository.orderedPost = orderedPosts(database);

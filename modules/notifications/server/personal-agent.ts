@@ -20,7 +20,8 @@ function stateOf(entry: StoredNotification): Sender["state"] | undefined {
   if (entry.app !== "copilot") return;
   if (entry.category === "reminder" && entry.title.id.startsWith("copilot.notify.failure.") && entry.key.startsWith("copilot.failure:")) return "blocked";
   if (entry.category === "message" && entry.title.id.startsWith("copilot.notify.conversation.")
-    && entry.key.startsWith(`copilot.private:${entry.user}:`) && entry.link === "/#/chat/agent") {
+    && entry.key.startsWith(`copilot.private:${entry.user}:`) && (entry.link === "/#/chat/agent"
+      || entry.link === "/#/notifications?source=copilot" && entry.resource?.type === "copilot.notice")) {
     return entry.title.id === "copilot.notify.conversation.work" ? "done" : "waiting";
   }
 }

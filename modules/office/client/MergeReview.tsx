@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useId, useMemo, useState } from "react";
 import { officeReviewCapabilities as ids, type DocumentWorktree, type WorktreePreview } from "@open-workspace/core/office-review";
 import { pendingChangeCapabilities as pcIds, type PendingChangeView } from "@open-workspace/core/pending-changes";
+import { attentionFacts } from "@open-workspace/client-core/attention";
 import { useSession } from "@open-workspace/client-core/account";
 import { memberPicture } from "@open-workspace/core/member-portraits";
 import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
@@ -31,7 +32,8 @@ type Phase =
   | { at: "conflict"; message: string }
   | { at: "merged" };
 
-export function MergeReview({ file, worktree, pendingChange, who, onBack, onDone, onClose }: {
+export function MergeReview({ file, worktree, pendingChange, compareOnOpen, who, onBack, onDone, onClose }: {
+  compareOnOpen?: boolean;
   file: WorkspaceFile; worktree: DocumentWorktree; pendingChange?: PendingChangeView; who: string;
   onBack(): void; onDone(): void; onClose(): void;
 }) {
@@ -95,14 +97,17 @@ export function MergeReview({ file, worktree, pendingChange, who, onBack, onDone
       const snapshots = { theirs: beforeSnapshot, mine: afterSnapshot };
       setRejectedPlaces([]);
       const differences = compare && beforeSnapshot && afterSnapshot ? compare(beforeSnapshot, afterSnapshot, SHOWN + 1) : undefined;
-      if (alive) setPhase({ at: "shown", behind: result.behind, snapshots, ...(differences ? { differences } : {}) });
+      if (alive) {
+        setPhase({ at: "shown", behind: result.behind, snapshots, ...(differences ? { differences } : {}) });
+        if (compareOnOpen && beforeSnapshot && afterSnapshot) setComparing(true);
+      }
     })().catch((cause: unknown) => { if (alive) setError(cause instanceof Error ? cause.message : String(cause)); });
     return () => {
       alive = false;
       container.remove();
       if (shown) setTimeout(() => shown?.dispose(), 0);
     };
-  }, [editor, file, worktree.id, user?.id, round]);
+  }, [editor, file, worktree.id, user?.id, round, compareOnOpen]);
 
   async function answer(work: () => Promise<unknown>) {
     if (busy) return;
@@ -177,7 +182,7 @@ export function MergeReview({ file, worktree, pendingChange, who, onBack, onDone
         {pendingChange?.provenance.suggestedByContent && <p className="office-review-badge office-review-badge-warn">{t("office.review.suggestedByContent")}</p>}
         {pendingChange && pendingChange.computedFacts.summaryLines.length > 0 && <div className="office-review-facts">
           <h3>{t("office.review.computedFacts")}</h3>
-          <ul>{pendingChange.computedFacts.summaryLines.map((line) => <li key={line}>{line}</li>)}</ul>
+          <ul>{attentionFacts(t, pendingChange.computedFacts).map((line) => <li key={line}>{line}</li>)}</ul>
           {pendingChange.requireDetailReasons.length > 0 && <p className="office-settings-limit">{pendingChange.requireDetailReasons.join(" · ")}</p>}
         </div>}
         {phase.at === "loading" && !error && <LoadingBar label={t("office.review.reviewLoading")}/>}

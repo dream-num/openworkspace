@@ -4,6 +4,86 @@ import { expectSingleFocusRing, madeSheet, openProduct, SERVER, startEmpty, tool
 
 test.beforeEach(startEmpty);
 
+test("adding a message asks only when needed and keeps the user's confirmation", async ({ page, request }) => {
+  const first = await tool(request, "projects_project_create", { title: "Design review" });
+  const second = await tool(request, "projects_project_create", { title: "Supplier onboarding" });
+  try {
+    const now = Date.parse("2032-04-05T10:30:00Z");
+    await page.clock.setFixedTime(now);
+    const room = await tool(request, "chat_conversation_create", { kind: "space", name: "Weekly reviews", people: [] });
+    const message = await tool(request, "chat_message_send", { conversation: room.id, text: "Check quantities" });
+    await page.goto("/?pack=google#/chat/c/" + room.id);
+    const row = page.getByRole("log", { name: "Messages" }).locator(`[id="message-${message.id}"]`);
+    const dialog = page.getByRole("dialog", { name: "Add to project" });
+    const add = dialog.getByRole("button", { name: "Add to project", exact: true });
+    const open = async () => {
+      await row.locator("[data-message-content]").hover();
+      await row.getByRole("button", { name: "More options" }).click();
+      await row.getByTestId("chat-use-as-evidence").click();
+      await expect(dialog.locator("blockquote")).toHaveText("Check quantities");
+    };
+    await open();
+    await expect(dialog.getByRole("combobox")).toHaveValue("");
+    await expect(add).toBeDisabled();
+    await dialog.getByRole("button", { name: "Close", exact: true }).click();
+
+    await tool(request, "calendar_event_create", { calendar: second.scheduleId, title: "Weekly sync",
+      time: { kind: "instant", start: instant(now - 60000), end: instant(now + 3600000) } });
+    await open();
+    await expect(dialog.locator("strong")).toHaveText(second.title);
+    await expect(dialog.getByRole("combobox")).toHaveCount(0);
+    await dialog.getByRole("button", { name: "Close", exact: true }).click();
+
+    await tool(request, "projects_project_bind", {
+      projectId: first.id, resource: { workspace: first.workspaceId, type: "chat.conversation", id: room.id }, bindingRole: "chat_space",
+    });
+    await open();
+    await expect(dialog.locator("strong")).toHaveText(first.title);
+    await add.click();
+    await expect(dialog.getByRole("status")).toContainText(first.title);
+  } finally {
+    for (const project of [first, second]) await tool(request, "projects_project_archive", { projectId: project.id });
+  }
+});
+
+test("the open file and current schedule determine the project only when the match is unique", async ({ page, request }) => {
+  const { book } = await madeSheet(request);
+  const first = await tool(request, "projects_project_create", { title: "Design review" });
+  const second = await tool(request, "projects_project_create", { title: "Supplier onboarding" });
+  try {
+    const bind = (projectId: string) => tool(request, "projects_project_bind", {
+      projectId, resource: { workspace: first.workspaceId, type: "drive.file", id: book.id }, bindingRole: "primary_artifact",
+    });
+    await bind(first.id);
+    const link = page.getByTestId("editor-goal-link");
+    const choice = page.getByRole("combobox", { name: "Choose a project" });
+    await page.goto("/?pack=google#/file/" + book.id);
+    await expect(link).toHaveText(first.title);
+    await expect(choice).toHaveCount(0);
+    await bind(second.id);
+    await page.reload();
+    await expect(choice).toHaveValue("");
+    await expect(page.getByTestId("editor-goal-pin-version-btn")).toHaveCount(0);
+    await choice.selectOption(first.id);
+    await expect(link).toHaveText(first.title);
+
+    const now = Date.now();
+    const time = { kind: "instant", start: instant(now - 60000), end: instant(now + 3600000) };
+    await tool(request, "calendar_event_create", { calendar: second.scheduleId, title: "Weekly sync", time });
+    await page.reload();
+    await expect(link).toHaveText(second.title);
+    await expect(choice).toHaveCount(0);
+    await page.getByRole("button", { name: "Change project" }).click();
+    await choice.selectOption(first.id);
+    await expect(link).toHaveText(first.title);
+    await tool(request, "calendar_event_create", { calendar: first.scheduleId, title: "Weekly sync", time });
+    await page.reload();
+    await expect(choice).toHaveValue("");
+  } finally {
+    for (const project of [first, second]) await tool(request, "projects_project_archive", { projectId: project.id });
+  }
+});
+
 test("project search fields show a single focus ring and standalone fields keep their border", async ({ page, request }) => {
   const project = await tool(request, "projects_project_create", { title: "Launch preparation" });
   // The graph only offers search once it has more than six objects.
