@@ -2217,6 +2217,21 @@ export const chatStatements: ChatStatements = {
       ORDER BY r.user_id LIMIT ?`, workspace, conversation, thread, policy, after, from, through, through, limit);
     return rows.map(row => ({ user: String(row.user_id), from: Math.max(Number(row.floor), Number(row.receipt_from)), through: Number(row.receipt_through) }));
   },
+  *receiptAudience(workspace, conversation, { thread, position, policy, personal, after, limit, read }) {
+    // Keep members without a matching shared range. Their private cursor plays no part in either list.
+    const status = read === undefined ? "" : read ? "AND r.user_id IS NOT NULL" : "AND r.user_id IS NULL";
+    const rows = yield q(`SELECT cm.user_id, r.user_id AS reader
+      FROM chat_members cm
+      LEFT JOIN chat_receipt_preferences p ON p.workspace_id = cm.workspace_id AND p.user_id = cm.user_id
+      LEFT JOIN chat_reads r ON r.workspace_id = cm.workspace_id AND r.conversation_id = cm.conversation_id
+        AND r.user_id = cm.user_id AND r.thread_id = ? AND r.receipt_policy = ? AND r.receipt_joined = cm.added_at
+        AND r.receipt_from <= ? AND r.receipt_through >= ?
+        AND (r.receipt_revision = -1 OR r.receipt_revision = COALESCE(p.revision, 0))
+      WHERE cm.workspace_id = ? AND cm.conversation_id = ? AND cm.state = 'active' AND cm.user_id > ?
+        AND ${memberFloor} <= ? ${personal ? "AND COALESCE(p.enabled, 1) = 1" : ""} ${status}
+      ORDER BY cm.user_id LIMIT ?`, thread, policy, position, position, workspace, conversation, after, position, limit);
+    return rows.map(row => ({ user: String(row.user_id), read: row.reader != null }));
+  },
   *putRead(entry, share) {
     const rows = yield writeRead(entry, share);
     return rows.length > 0;

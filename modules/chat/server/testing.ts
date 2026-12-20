@@ -603,6 +603,10 @@ export function chatRepositoryContract(name: string, make: () => ChatRepository 
     const marker = { workspace: "default", conversation: "c1", user: "grace", thread: "", at: 5 };
     const share = { policy: "personal:0", revision: 0, joined: 1, floor: 0 };
     const readers = (position: number) => store.sharedReads("default", "c1", "", share.policy, position, position, "", 50);
+    const audience = (position: number, read?: boolean) => store.receiptAudience("default", "c1", {
+      thread: "", position, policy: share.policy, personal: true, after: "", limit: 50, read,
+    });
+    assert.deepEqual(await audience(4), [{ user: "grace", read: false }]);
     await store.putRead({ ...marker, position: 4 });
     // A newer private cursor, including an outgoing post, makes a delayed mark a no-op.
     assert.equal(await store.acknowledgeRead({ ...marker, position: 3 }, share), false);
@@ -610,16 +614,24 @@ export function chatRepositoryContract(name: string, make: () => ChatRepository 
     await store.putRead({ ...marker, position: 7 }, share);
     assert.deepEqual(await readers(4), []);
     assert.deepEqual(await readers(5), [{ user: "grace", from: 5, through: 7 }]);
+    assert.deepEqual(await audience(4, false), [{ user: "grace", read: false }]);
+    assert.deepEqual(await audience(5, true), [{ user: "grace", read: true }]);
+    assert.deepEqual(await audience(5, false), []);
     await store.putRead({ ...marker, position: 9 });
     assert.deepEqual(await readers(9), []);
     await store.setReceiptPreference("default", "grace", false);
+    assert.deepEqual(await audience(5), []);
     assert.deepEqual(await readers(5), []);
     await store.setReceiptPreference("default", "grace", true);
+    assert.deepEqual(await audience(5), [{ user: "grace", read: false }]);
     assert.deepEqual(await readers(5), []);
     await store.putRead({ ...marker, position: 10 }, { ...share, revision: 2 });
     assert.deepEqual(await readers(10), [{ user: "grace", from: 10, through: 10 }]);
     await store.putMember(member("c1", "grace", { addedAt: 20 }));
     assert.deepEqual(await readers(10), []);
+    assert.deepEqual(await audience(10), [{ user: "grace", read: false }]);
+    await store.putMember(member("c1", "grace", { addedAt: 20, clearedBeforePosition: 10 }));
+    assert.deepEqual(await audience(10), []);
   });
 
   test(`${name}: simultaneous acknowledgements advance a read position once`, async () => {

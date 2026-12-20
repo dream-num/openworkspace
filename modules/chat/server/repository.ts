@@ -933,6 +933,10 @@ export interface ChatRepository {
   setReceiptPreference(workspace: string, user: string, enabled: boolean): Promise<void>;
   /** Only shared ranges intersecting the requested page. Never return private positions. */
   sharedReads(workspace: string, conversation: string, thread: string, policy: string, from: number, through: number, after: string, limit: number): Promise<{ user: string; from: number; through: number }[]>;
+  /** Classify eligible members by shared receipt only, including those with no read row. */
+  receiptAudience(workspace: string, conversation: string, query: {
+    thread: string; position: number; policy: string; personal: boolean; after: string; limit: number; read?: boolean;
+  }): Promise<{ user: string; read: boolean }[]>;
   /** Sets a read position explicitly (allowing moving backward when marking as unread; CHAT-141). Answers whether it changed. */
   setRead(entry: ReadPosition): Promise<boolean>;
 

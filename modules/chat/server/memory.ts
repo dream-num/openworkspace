@@ -741,6 +741,22 @@ export function memoryChat(): ChatRepository {
         }
         return result.sort((a, b) => a.user < b.user ? -1 : 1).slice(0, limit);
       },
+      async receiptAudience(workspace, conversation, { thread, position, policy, personal, after, limit, read }) {
+        const result = [];
+        for (const member of t().members.values()) {
+          const { user } = member;
+          if (member.workspace !== workspace || member.conversation !== conversation || user <= after
+            || member.state !== "active" || readableFloor(member) > position) continue;
+          const pref = t().receiptPreferences.get(key(workspace, user));
+          if (personal && pref?.enabled === false) continue;
+          const receipt = t().receipts.get(key(workspace, conversation, user, thread));
+          const shared = !!receipt && receipt.policy === policy && receipt.joined === member.addedAt
+            && (receipt.revision === -1 || receipt.revision === (pref?.revision ?? 0))
+            && receipt.floor <= position && receipt.through >= position;
+          if (read === undefined || read === shared) result.push({ user, read: shared });
+        }
+        return result.sort((a, b) => a.user < b.user ? -1 : 1).slice(0, limit);
+      },
       async putRead(entry, share) {
         const name = key(entry.workspace, entry.conversation, entry.user, entry.thread);
         const before = t().reads.get(name);
