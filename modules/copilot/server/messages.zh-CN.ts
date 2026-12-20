@@ -1,4 +1,7 @@
 export default {
+  "copilot.minutes.mentionedOwner": "{task}（会上提到的人选为{name}）",
+  "copilot.minutes.mentionedTime": "{task}（会上提到的时间为{time}）",
+  "copilot.minutes.mentionedOwnerTime": "{task}（会上提到{name}，时间为{time}）",
   "copilot.output.circular": "第 {row} 行第 {column} 列的合计公式包含了自身。文件尚未保存。请从第 1 行开始计数，计入表头，修正范围后重试。",
   "copilot.output.exists": "文件 {id} 已保存。请读取并直接修正该文件。仅在需要另建文件时使用不同名称。",
   "copilot.output.unverified": "草稿已保存。本轮已达到调用上限，未能核实全部修改。",

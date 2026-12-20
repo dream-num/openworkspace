@@ -2,26 +2,43 @@ import type { MeetingSummary } from "@open-workspace/core/call-artifacts";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError } from "@open-workspace/core/errors";
 import { conversationRoute, documentRoute } from "@open-workspace/core/navigation";
+import { DISCUSSION_EVENT, PROJECT_CAPABILITIES, projectForSchedule, type ProjectIdentitySnapshot, type ProjectRecord } from "@open-workspace/core/projects";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import { callerOf, type Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
 import { dayOf } from "./hours.ts";
 
 export interface BriefEvent {
-  id: string; title: string; description?: string; createdBy: string; hidden?: boolean;
+  id: string; calendar?: string; title: string; description?: string; createdBy: string; hidden?: boolean;
   attendees: { id: string }[]; attachments: { type: string; id: string }[];
   occurrences?: { recurrenceId: string; attendees: { id: string }[] }[];
 }
 
 const labels = {
-  en: { brief: "Meeting preparation", agenda: "Agenda", decisions: "Previous decisions", tasks: "Open action items", files: "Linked documents", chat: "Related conversations", mail: "Related mail", source: "Source" },
-  zh: { brief: "会前准备", agenda: "议程", decisions: "最近的决定", tasks: "未完成的行动项", files: "相关文档", chat: "相关讨论", mail: "相关邮件", source: "来源" },
+  en: { brief: "Meeting preparation", agenda: "Agenda", decisions: "Previous decisions", tasks: "Open action items", files: "Linked documents", chat: "Related conversations", mail: "Related mail", source: "Source",
+    progress: "Project follow-up", open: "Open tasks", overdue: "Overdue", follow: "Check on", milestone: "Next milestone", due: "Review milestone" },
+  zh: { brief: "会前准备", agenda: "议程", decisions: "最近的决定", tasks: "未完成的行动项", files: "相关文档", chat: "相关讨论", mail: "相关邮件", source: "来源",
+    progress: "项目跟进", open: "未完成任务", overdue: "逾期", follow: "跟进", milestone: "下个里程碑", due: "确认里程碑进展" },
 };
 
 // Source text stays text when it is inserted into an editable Markdown document.
 const plain = (value: string) => value.replace(/\s+/g, " ").trim().slice(0, 600).replace(/[\\`*_{}\[\]()<>#!|~:]/g, "\\$&");
 const segment = (id: string) => encodeURIComponent(id).replace(/[()]/g, c => c === "(" ? "%28" : "%29");
 type Source = { text: string; route: string };
+
+function projectProgress(project: ProjectRecord, date: string, words: typeof labels.en): Source[] {
+  const open = project.bindings.filter(({ taskSchedule }) => taskSchedule?.state === "open" || taskSchedule?.state === "pending");
+  const overdue = open.filter(item => item.taskSchedule?.overdue);
+  const milestone = project.plan?.milestones.filter(item => !item.done).sort((a, b) => a.date.localeCompare(b.date))[0];
+  if (!open.length && !milestone) return [];
+  const route = "/projects/p/" + segment(project.id) + "?section=progress";
+  const summary = [project.title, words.open + " " + open.length, words.overdue + " " + overdue.length];
+  const next = (overdue.length ? overdue : open).filter(item => item.title)
+    .sort((a, b) => (a.taskSchedule?.due?.date ?? "9999-12-31").localeCompare(b.taskSchedule?.due?.date ?? "9999-12-31"))[0];
+  if (next) summary.push([words.follow, next.title, next.taskSchedule?.due?.date].filter(Boolean).join(" "));
+  if (milestone) summary.push([milestone.date <= date ? words.due : words.milestone, milestone.title, milestone.date].join(" "));
+  return [{ text: summary.join(" · "), route }];
+}
 
 export async function meetingMaterials(options: { registry: Pick<CapabilityRegistry, "definitions" | "execute" | "check">; documents?: Pick<Documents, "metadata">;
   events?: Pick<Events, "list">; origin?: string }, context: ExecutionContext, event: BriefEvent, start: string) {
@@ -45,6 +62,17 @@ export async function meetingMaterials(options: { registry: Pick<CapabilityRegis
   const related = (s: string) => !!topic && s.toLowerCase().includes(topic.toLowerCase());
   const date = dayOf(Date.parse(start), context.localization?.timeZone ?? "UTC");
   section(words.agenda, [{ text: title + (event.description ? " — " + event.description : ""), route: "/calendar/day/" + date + "?event=" + segment(event.id) + "&start=" + segment(start) }]);
+  if (available.has(PROJECT_CAPABILITIES.goalGet)) {
+    const slot = { event: event.id, calendar: event.calendar ?? "" };
+    const bindingTargets = [{ type: DISCUSSION_EVENT, id: event.id }];
+    if (event.calendar) bindingTargets.push({ type: "calendar.calendar", id: event.calendar });
+    const identity = await read<ProjectIdentitySnapshot>(PROJECT_CAPABILITIES.identityMe, { bindingTargets });
+    const goal = identity && projectForSchedule(identity.activeGoals, [slot]);
+    if (goal) {
+      const project = await read<ProjectRecord>(PROJECT_CAPABILITIES.goalGet, { projectId: goal.id, scheduleZone: context.localization?.timeZone ?? "UTC", taskBindingsOnly: true });
+      if (project?.state === "active") section(words.progress, projectProgress(project, date, words));
+    }
+  }
   const tasks = await read<{ items: { id: string; title: string; state: string; source?: { type: string; id?: string; available: boolean } }[] }>("todos.item.list", { view: "open" });
   const summaries = new Set(event.attachments.filter(link => link.type === "minutes.summary").map(link => link.id));
   const actionItems = tasks?.items.filter(item => item.state === "open" && (related(item.title) || item.source?.id && summaries.has(item.source.id))) ?? [];

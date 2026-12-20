@@ -61,6 +61,7 @@ import { chatConversation } from "./chat-conversation.ts";
 import { selectedSlide } from "./slide-selection.ts";
 import { selectedSheet, selectedSheetResult, sheetLookup, sheetReadback } from "./sheet-selection.ts";
 import { projectEvidence } from "./project-evidence.ts";
+import { dayOf } from "./hours.ts";
 import { answerSources, currentCitations, maskedQuestion, newSelection, rememberConnection, rememberPassages, rememberSearch, requireSelected, scopedQuery, selectedAccount, selectedSources, sourceSearch, sourceUnavailable, workspaceTypes, type SelectedRunSources } from "./selected-sources.ts";
 import { ordinaryDocumentContext, referencedDocuments, selectedDocument, selectedDriveDocument, selectedInlineDocument } from "./doc-passage.ts";
 import { mailConversation } from "./mail-conversation.ts";
@@ -2680,7 +2681,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
         const sheetTarget = live.lookupSheet && target?.resource.type === FILE_RESOURCE
           ? { id: target.resource.id, sheet: live.lookupSheet.name, sheetId: live.lookupSheet.id } : undefined;
         const historyTopic = !projectContext && recap && pages?.history && !live.shared && !live.background ? repeatedTopic(previous) : undefined;
-        const purpose = lookup || page || live.lookupSheet ? "lookup" : linkedDiscovery && live.binding ? "linked" : recap && pages?.history ? "recap" : "general";
+        const purpose = projectContext ? "project" : lookup || page || live.lookupSheet ? "lookup" : linkedDiscovery && live.binding ? "linked" : recap && pages?.history ? "recap" : "general";
         const guide = interactive && purpose === "general" ? authoringGuide(prompt, resolved?.moduleId) : "";
         const entry = interactive && purpose === "general" && tools.some(tool => tool.capability === "office.skill.read")
           ? officeGuideRequest(prompt, resolved?.moduleId === "office" ? resolved.resources[0]?.kind : undefined) : undefined;
@@ -2842,7 +2843,8 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
             },
           }),
           historyTopic, readSkill: source => readSkills.get(source), contextSources: pages, history: historyTopic ? [{ prompt: historyTopic, answer: previous[0].answer }] : history.map((run) => ({ prompt: run.prompt, answer: run.answer })),
-          prompt: projectContext ? JSON.stringify({ question: prompt, projectsInOrder: projects.map(p => p.mentions ?? []), evidence: projectContext.facts })
+          prompt: projectContext ? JSON.stringify({ question: prompt, projectsInOrder: projects.map(p => p.mentions ?? []),
+            localDate: timing.time?.frame.today ?? dayOf(at, context.localization?.timeZone ?? "UTC"), evidence: projectContext.facts })
             : historyTopic ? prompt + "\nAll prior entries share the same statement. Quote only that statement verbatim." : recap && pages?.history ? prompt + "\nGive just the shared topic and any distinct facts in one sentence. Omit greetings, counts and guesses."
             : (setup || meeting) && provider.toolDiscovery && !search ? prompt + "\nIf details are missing, ask one short question naming the task and essential inputs only. Omit greetings, examples and defaults." : prompt,
           ...(loadedImages?.images.length ? { images: loadedImages.images } : {}), use: CHAT_USE, maxTurns, context,

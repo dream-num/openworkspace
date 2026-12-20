@@ -6,6 +6,7 @@ import {
   capPriorityForProvenance,
   computeDocumentFacts,
   computeRequestFacts,
+  documentCount,
   DEFAULT_DETAIL_DELETE_CELLS,
   DEFAULT_DETAIL_DELETE_PARAGRAPHS,
   evaluateDetailReviewGate,
@@ -13,6 +14,7 @@ import {
   PENDING_CHANGES_DELETE_CELLS_SETTING,
   PENDING_CHANGES_DELETE_PARAGRAPHS_SETTING,
   PENDING_CHANGES_OWN_REQUESTS_SETTING,
+  pendingComparisonHref,
   pendingChangeCapabilities as ids,
   pendingChangeDecisionLabelSchema,
   pendingChangeModes,
@@ -399,6 +401,12 @@ export function createPendingChangesService(options: PendingChangesServiceOption
     };
   }
 
+  async function resolveDraftAttention(context: ExecutionContext, record: PendingChangeRecord, action: "confirm" | "discard" | "ask_changes" | "superseded") {
+    if (!record.worktreeId) return;
+    await notifications?.resolveDecision?.(context, record.ownerUserId, PENDING_RESOURCE, { type: PENDING_RESOURCE, id: record.id }, action)
+      .catch(() => undefined);
+  }
+
   async function notifyPendingChangeAttention(
     context: ExecutionContext,
     record: PendingChangeRecord,
@@ -410,9 +418,10 @@ export function createPendingChangesService(options: PendingChangesServiceOption
     const isDecision = record.targetKind === "projects.decision";
     const fileHref = isFile ? `/#/file/${encodeURIComponent(record.targetId)}` : undefined;
     const decisionHref = isDecision ? `/#/projects/${encodeURIComponent(record.targetId)}` : undefined;
+    const firstCount = documentCount(facts, facts.summaryLines[0] ?? "");
     const secondLevelLinks = isFile
       ? [
-        { kind: "diff" as const, label: "Compare changes", href: fileHref! },
+        ...(record.worktreeId ? [{ kind: "diff" as const, label: "Compare changes", href: pendingComparisonHref(record.targetId, record.id) }] : []),
         { kind: "document" as const, label: record.targetLabel || "Open document", href: fileHref! },
       ]
       : isDecision
@@ -427,7 +436,10 @@ export function createPendingChangesService(options: PendingChangesServiceOption
       category: "pending_change",
       key: `copilot.pending_change:${record.id}:${record.fingerprint}`,
       title: { id: "copilot.notify.pendingChange.title", params: { summary: record.summary } },
-      body: { id: "copilot.notify.pendingChange.body", params: { facts: facts.summaryLines.join(" · ") || record.summary } },
+      body: firstCount
+        ? { id: `copilot.notify.pendingChange.${firstCount.key}`, params: { count: firstCount.count } }
+        : facts.kind === "document" ? { id: "copilot.notify.pendingChange.review" }
+        : { id: "copilot.notify.pendingChange.body", params: { facts: facts.summaryLines.join(" · ") || record.summary } },
       link: fileHref ?? decisionHref ?? (record.requestId ? `/#/requests/${encodeURIComponent(record.requestId)}` : "/#/agent"),
       resource: { type: PENDING_RESOURCE, id: record.id },
       urgency: record.priority === "P0" || record.priority === "P1" ? "high" : "normal",
@@ -658,6 +670,11 @@ export function createPendingChangesService(options: PendingChangesServiceOption
         updatedAt: at,
       };
       await store.savePendingChange(record);
+      if (existing && fingerprintChanged) {
+        // Writing and freezing the same draft can produce two snapshots. Only the latest may ask for a decision.
+        await notifications?.withdraw(context, `copilot.pending_change:${existing.id}:${existing.fingerprint}`).catch(() => undefined);
+        await resolveDraftAttention(context, existing, "superseded");
+      }
       if (!existing || fingerprintChanged) {
         await notifyPendingChangeAttention(context, record, facts, provenance);
       }
@@ -759,6 +776,7 @@ export function createPendingChangesService(options: PendingChangesServiceOption
         updatedAt: at,
       };
       await repository.savePendingChange(confirmed);
+      await resolveDraftAttention(context, confirmed, "confirm");
       await writePendingAudit(context, "office.worktree.merge", confirmed, decisionLabel);
       await emitLearningSignal(context, confirmed, decisionLabel, input.afterSnapshot);
       await notifySampledReviewAttention(context, confirmed, decisionLabel);
@@ -806,6 +824,7 @@ export function createPendingChangesService(options: PendingChangesServiceOption
         updatedAt: at,
       };
       await repository.savePendingChange(discarded);
+      await resolveDraftAttention(context, discarded, "discard");
       await writePendingAudit(context, "office.worktree.discard", discarded, decisionLabel);
       await emitLearningSignal(context, discarded, decisionLabel);
       await events?.publish(context, "copilot.pendingchange.discarded", {
@@ -841,6 +860,7 @@ export function createPendingChangesService(options: PendingChangesServiceOption
         updatedAt: at,
       };
       await repository.savePendingChange(expired);
+      await resolveDraftAttention(context, expired, "superseded");
       await writePendingAudit(context, "office.worktree.stalediscarded", expired, label);
       await emitLearningSignal(context, expired, label);
       await notifications?.recordAttentionReaction?.(expired.workspaceId, expired.ownerUserId, "copilot.pending_change", "ignore").catch(() => undefined);
@@ -1790,6 +1810,7 @@ export function createPendingChangesService(options: PendingChangesServiceOption
         updatedAt: at,
       };
       await store.savePendingChange(confirmed);
+      await resolveDraftAttention(context, confirmed, "confirm");
       await writePendingAudit(context, ids.confirm, confirmed, decisionLabel);
       await emitLearningSignal(context, confirmed, decisionLabel, draftBeforeHumanEdit, finalEditedSnapshot);
       await notifySampledReviewAttention(context, confirmed, decisionLabel);
@@ -1869,6 +1890,7 @@ export function createPendingChangesService(options: PendingChangesServiceOption
         updatedAt: at,
       };
       await store.savePendingChange(updated);
+      await resolveDraftAttention(context, updated, "ask_changes");
       await writePendingAudit(context, ids.requestChanges, updated);
       await events?.publish(context, "copilot.pendingchange.changesrequested", {
         id: updated.id,
@@ -1951,6 +1973,7 @@ export function createPendingChangesService(options: PendingChangesServiceOption
         updatedAt: at,
       };
       await store.savePendingChange(discarded);
+      await resolveDraftAttention(context, discarded, "discard");
       await writePendingAudit(context, ids.discard, discarded, decisionLabel);
       await emitLearningSignal(context, discarded, decisionLabel);
       await events?.publish(context, "copilot.pendingchange.discarded", {

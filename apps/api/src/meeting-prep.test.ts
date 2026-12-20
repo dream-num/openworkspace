@@ -11,7 +11,7 @@ copilotScenario("WAT-07 links a sourced private brief only from its attendee's o
     return {};
   } };
   const api = await accountsServer(t, { ...db, WORKSPACE_TESTING: "1", WORKSPACE_WORKER: "embedded", WORKSPACE_WORKER_INTERVAL: "50",
-    WORKSPACE_MODULES: "files,drive,office,organization,authorization,calendar,todos,localization,models,copilot,briefmodels" }, [...installed, fixture]);
+    WORKSPACE_MODULES: "files,drive,office,organization,authorization,calendar,todos,projects,localization,models,copilot,briefmodels" }, [...installed, fixture]);
   const ada = await api.person("ada", "member"), bob = await api.person("bob", "owner");
   async function call(who: Headers, id: string, input = {}) {
     const result = await api.capability(id, input, who);
@@ -31,6 +31,12 @@ copilotScenario("WAT-07 links a sourced private brief only from its attendee's o
   const listed = await call(ada, "calendar.event.list", { from: start, to: end });
   const occurrence = listed.occurrences.find((item: { event: string }) => item.event === event.id);
   const slot = { event: event.id, start: occurrence.start, recurrenceId: occurrence.recurrenceId };
+  const project = await call(ada, "projects.project.create", { title: "Supplier onboarding" });
+  const link = (id: string) => call(ada, "projects.project.bind", {
+    projectId: project.id, resource: { workspace: project.workspaceId, type: "calendar.event", id }, bindingRole: "supporting",
+  });
+  await link(event.id);
+  await call(ada, "todos.item.create", { title: "Confirm quantities", list: project.scheduleId, due: "2020-01-01" });
   assert.deepEqual(await call(ada, "copilot.meetingprep.get", slot), {});
   await call(ada, "copilot.meetingprep.configure", { enabled: true, expectedVersion: 0 });
   let file: string;
@@ -42,6 +48,8 @@ copilotScenario("WAT-07 links a sourced private brief only from its attendee's o
   assert.ok(!read.body.result?.isError && JSON.stringify(read.body.result).includes("Acme estimate for Ada"));
   const snapshot = await call(ada, "drive.file.read", { id: file! });
   assert.ok(snapshot.includes(action.id), "the saved smart document retains its action-item link");
+  assert.ok(snapshot.includes("Supplier onboarding") && snapshot.includes("Confirm quantities"));
+  assert.ok(snapshot.includes("/projects/p/" + project.id + "?section=progress"));
   assert.doesNotMatch(snapshot, /confidential acquisition|Private Acme budget/);
   assert.deepEqual(await call(bob, "copilot.meetingprep.get", slot), {});
   assert.notEqual((await api.capability("office.doc.read", { id: file! }, bob)).status, 200);
@@ -71,6 +79,12 @@ copilotScenario("WAT-07 links a sourced private brief only from its attendee's o
   const preview = async () => (await call(ada, "copilot.agent.conversation.get")).notices.find((notice: { preparation?: { event: string } }) => notice.preparation?.event === shortSlot.event)?.preparation;
   await t.waitFor(async () => assert.equal((await preview())?.points.length, 3), { timeout: 20000 });
   assert.deepEqual((await preview()).points.map((point: { text: string }) => point.text), ["Acme", "Acme estimate for Ada", "Private Acme budget"]);
+  await link(shortMeeting.id);
+  const progress = (await preview()).points[1];
+  assert.equal(progress.route, "/projects/p/" + project.id + "?section=progress");
+  assert.match(progress.text, /Supplier onboarding.*Overdue 1.*Confirm quantities/);
+  await call(ada, "projects.project.archive", { projectId: project.id });
+  assert.ok(!JSON.stringify(await preview()).includes("Supplier onboarding"));
   assert.equal((await api.database.files.list("default", "ada")).length, before, "a preview creates no personal file");
   assert.deepEqual(await call(bob, "copilot.meetingprep.get", shortSlot), {});
   assert.notEqual((await api.capability("copilot.meetingprep.expand", shortSlot, bob)).status, 200);

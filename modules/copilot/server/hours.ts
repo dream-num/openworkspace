@@ -12,6 +12,8 @@ import type { CapabilityRegistry } from "@open-workspace/server-core/capabilitie
  */
 
 export interface WorkingHours {
+  /** End of the merged busy interval covering this check. No meeting details are needed. */
+  busyUntil?: number;
   timeZone: string;
   /** Monday is 1, Sunday 7. */
   workingDays: number[];
@@ -88,12 +90,16 @@ export async function workingHours(registry: Pick<CapabilityRegistry, "execute" 
   try {
     const answer = await registry.execute(FREEBUSY, { people: [context.actor.id], from: new Date(at).toISOString(), to: new Date(at + DAY).toISOString() },
       { ...context, actor: { id: context.actor.id, name: context.actor.name, kind: context.actor.kind }, channel: "automation" }) as {
-      calendars?: { person?: string; error?: string; workingHours?: { calendar?: string; timeZone: string; workingDays: number[]; hours: { start: string; end: string }[] } }[];
+      calendars?: { person?: string; error?: string; busy?: { start: string; end: string }[]; workingHours?: { calendar?: string; timeZone: string; workingDays: number[]; hours: { start: string; end: string }[] } }[];
     };
     const result = answer.calendars?.find((entry) => entry.person === context.actor.id);
     if (requireCalendarAnswer && (!result || result.error)) throw new WorkspaceError("unavailable", "The calendar could not confirm this person's working time.", { retryable: true });
     const own = result?.workingHours;
-    if (own && zoneOk(own.timeZone) && Array.isArray(own.workingDays) && Array.isArray(own.hours)) return { timeZone: own.timeZone, workingDays: own.workingDays, hours: own.hours, source: "calendar", ...(own.calendar ? { calendar: own.calendar } : {}) };
+    const busy = result?.busy?.find(span => Date.parse(span.start) <= at && at < Date.parse(span.end));
+    const hours: WorkingHours = own && zoneOk(own.timeZone) && Array.isArray(own.workingDays) && Array.isArray(own.hours)
+      ? { timeZone: own.timeZone, workingDays: own.workingDays, hours: own.hours, source: "calendar", ...(own.calendar ? { calendar: own.calendar } : {}) }
+      : defaultHours(zone);
+    return busy ? { ...hours, busyUntil: Date.parse(busy.end) } : hours;
   } catch (error) {
     if (requireCalendarAnswer) throw error;
     // The calendar could not say: the defaults hold, and the agent still keeps to a working day.
@@ -111,5 +117,6 @@ export async function effectiveWorkingHours(registry: Pick<CapabilityRegistry, "
 }
 
 export async function workingToday(registry: Pick<CapabilityRegistry, "execute" | "definitions">, context: ExecutionContext, at: number) {
-  return isWorking(await effectiveWorkingHours(registry, context, at, true), at);
+  const hours = await effectiveWorkingHours(registry, context, at, true);
+  return !hours.busyUntil && isWorking(hours, at);
 }

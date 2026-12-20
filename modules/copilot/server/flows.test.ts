@@ -368,6 +368,7 @@ test("a quoted blocker can only propose a manual inspection of one current task 
 test("review evidence retains qualifications and only a complete classification selects a change", () => {
   assert.equal(eventEvidence("Warehouse: power restored, no support needed."), "power restored, no support needed.");
   assert.equal(eventEvidence('{"title":"Status","description":"The queue has cleared."}'), "The queue has cleared.");
+  assert.equal(eventEvidence('{"type":"todos.item.updated","subject":"t1","data":{"notes":"The dock is blocked."}}'), "The dock is blocked.");
   assert.equal(eventEvidence('{"description":"Incomplete'), "");
   assert.equal(reviewDecisions({ decisions: ["review"] }, 2), undefined);
   assert.equal(reviewDecisions({ decisions: ["review", "publish"] }, 2), undefined);

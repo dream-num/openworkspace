@@ -2,7 +2,23 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import { currentMail, mailCandidates, type MailSource } from "./mail-followups.ts";
+import { currentMail, extractFollowup, latestMailText, mailCandidates, type MailSource } from "./mail-followups.ts";
+
+test("a resolved reply never revives a request from quoted history, even when the sorter repeats it", async () => {
+  const context: ExecutionContext = { workspace: "office", actor: { kind: "person", id: "employee", name: "Employee" }, scopes: ["read"], channel: "automation", requestId: "wake" };
+  const excerpt = "Please send the contract tomorrow.";
+  for (const header of ["On Tuesday Lin wrote:", "在 2026年11月23日，林写道：", "From: Lin\r\nSent: Tuesday", "发件人：林\r\n发送时间：星期二", "-----Original Message-----"]) {
+    const message = { id: "reply", text: "Resolved.\r\n" + header + "\r\n" + excerpt, from: "lin@example.test",
+      to: [], replyTo: [], folders: ["inbox"], draft: false, subject: "Contract", receivedAt: 1 };
+    const result = await extractFollowup({ async generate(input) {
+      assert.equal(input.messages.at(-1)?.content, "Resolved.");
+      return { text: "", output: { excerpt, reply: "I will do it." }, finish: "stop", usage: {}, toolCalls: [] };
+    } }, context, { message, outgoing: false, recipients: [message.from] });
+    assert.equal(result, undefined);
+  }
+  assert.equal(latestMailText("> " + excerpt), "");
+  assert.equal(latestMailText(excerpt + "\n> Old message"), excerpt);
+});
 
 test("mail follow-ups require a mailbox with threads and a complete history of the selected message", async () => {
   const context: ExecutionContext = { workspace: "office", actor: { kind: "person", id: "employee", name: "Employee" }, scopes: ["read"], channel: "automation", requestId: "wake" };

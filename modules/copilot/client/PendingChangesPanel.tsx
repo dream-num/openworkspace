@@ -1,4 +1,4 @@
-import { attentionDefaultText } from "@open-workspace/client-core/attention";
+import { agentAttribution, attentionFacts, documentSummary } from "@open-workspace/client-core/attention";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { kindById, type FileRevisions } from "@open-workspace/client-core/apps";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
@@ -12,6 +12,7 @@ import { Check, ExternalLink, X } from "@open-workspace/client-core/ui/icons";
 import {
   DRIVE_FILE_TARGET_KIND,
   PENDING_CHANGE_RESOURCE,
+  pendingComparisonHref,
   pendingChangeCapabilities as pcIds,
   type DirectSecretaryEditView,
   type PendingChangeView,
@@ -65,8 +66,8 @@ export function usePendingChanges(listedRequests: string[]) {
   };
 }
 
-export function PendingChangesPanel({ changes, listedRequests = [], compact, showClear }: {
-  changes: ReturnType<typeof usePendingChanges>; listedRequests?: string[]; compact?: boolean; showClear?: boolean;
+export function PendingChangesPanel({ changes, listedRequests = [], compact, showClear, settled, submittedText }: {
+  changes: ReturnType<typeof usePendingChanges>; listedRequests?: string[]; compact?: boolean; showClear?: boolean; submittedText?: string; settled?(state: "confirmed" | "discarded"): void;
 }) {
   const t = useT();
   const { items, directEdits, loaded, refresh } = changes;
@@ -78,6 +79,24 @@ export function PendingChangesPanel({ changes, listedRequests = [], compact, sho
   const [showSnoozed, setShowSnoozed] = useState(false);
   const [statusMsg, setStatusMsg] = useState("");
   const [error, setError] = useState("");
+
+  const comparing = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    // The reviewer can finish the change in Office. Reconcile it before offering to merge it again.
+    let active = true;
+    const returned = async () => {
+      const id = comparing.current;
+      if (!id) return;
+      comparing.current = undefined;
+      const result = await callCapability<{ item: PendingChangeView }>(pcIds.get, { id }).catch(() => undefined);
+      if (!active) return;
+      const status = result?.item.status;
+      if (settled && (status === "confirmed" || status === "discarded")) settled(status);
+      else void refresh();
+    };
+    window.addEventListener("focus", returned);
+    return () => { active = false; window.removeEventListener("focus", returned); };
+  }, [refresh, settled]);
 
   const runAction = (key: string, work: () => Promise<void>, successMessage?: string) => actions.run(key, async () => {
     setError("");
@@ -107,6 +126,7 @@ export function PendingChangesPanel({ changes, listedRequests = [], compact, sho
       setExpandedId(item.id);
       throw new Error(res.conflictMessage || t("copilot.pending.conflict"));
     }
+    settled?.("confirmed");
   }, t("copilot.pending.confirmedNotice"));
 
   const requestChanges = (item: PendingChangeView) => runAction("revise:" + item.id, async () => {
@@ -119,6 +139,7 @@ export function PendingChangesPanel({ changes, listedRequests = [], compact, sho
 
   const discardItem = (item: PendingChangeView) => runAction("discard:" + item.id, async () => {
     await callCapability(pcIds.discard, { id: item.id });
+    settled?.("discarded");
   }, t("copilot.pending.discardedNotice"));
 
   const snoozeItem = (item: PendingChangeView) => runAction("snooze:" + item.id, async () => {
@@ -154,8 +175,12 @@ export function PendingChangesPanel({ changes, listedRequests = [], compact, sho
   const related = activeItems.filter(represented);
   function renderItem(item: PendingChangeView) {
     const action = item.computedFacts.capability;
-    const title = compact && action ? capabilityLabel(t, action, { description: item.summary }) : capabilityText(t, item.summary);
-    const facts = item.computedFacts.summaryLines.map(line => attentionDefaultText(t, line)).filter(line => line !== title);
+    const summary = item.worktreeId ? documentSummary(item.summary, item.targetLabel, item.provenance.sourceLabel) : item.summary;
+    const title = settled && item.targetLabel ? item.targetLabel
+      : compact && action ? capabilityLabel(t, action, { description: item.summary }) : capabilityText(t, summary);
+    const facts = attentionFacts(t, item.computedFacts).filter(line => line !== title);
+    const source = item.provenance.sourceLabel;
+    const attribution = source && item.worktreeId && !item.provenance.outsideOrg ? agentAttribution(t, source) : source;
     const isExpanded = expandedId === item.id;
     const canConfirmCard = !item.requiresDetailReview || item.detailOpenedAt !== undefined;
     return <li key={item.id} className="cp-pending-card" data-pending-id={item.id} data-priority={item.priority}>
@@ -169,10 +194,14 @@ export function PendingChangesPanel({ changes, listedRequests = [], compact, sho
           {item.status === "changes_requested" && <span className="cp-bp-badge">{t("copilot.pending.changesRequestedBadge")}</span>}
         </div>
         <strong><UserText>{title}</UserText></strong>
-        {item.targetLabel && <span className="ag-detail"><UserText>{item.targetLabel}</UserText></span>}
+        {item.targetLabel && item.targetLabel !== title && <span className="ag-detail"><UserText>{item.targetLabel}</UserText></span>}
       </div>
 
-      {facts.length > 0 && <ul className="cp-pending-facts">
+      {submittedText && <div className="cp-pending-draft">
+        <strong>{t("copilot.reminder.append")}</strong>
+        <p><UserText>{submittedText}</UserText></p>
+      </div>}
+      {!submittedText && facts.length > 0 && <ul className="cp-pending-facts">
         {facts.map((line) => <li key={line}>{line}</li>)}
       </ul>}
 
@@ -181,13 +210,13 @@ export function PendingChangesPanel({ changes, listedRequests = [], compact, sho
       )}
 
       {isExpanded && <div className="cp-pending-details">
-        {compact && title !== item.summary && <p className="ag-detail"><UserText>{item.summary}</UserText></p>}
+        {compact && !settled && title !== summary && <p className="ag-detail"><UserText>{summary}</UserText></p>}
         {item.requireDetailReasons.length > 0 && <p className="ag-detail">
           <strong>{t("copilot.pending.reasonsLabel")}:</strong> {item.requireDetailReasons.join(" · ")}
         </p>}
         <p className="ag-detail">
-          <strong>{t("copilot.pending.provenanceLabel")}:</strong> {t(`workspace.attention.trigger.${item.provenance.triggerKind}`)}
-          {item.provenance.sourceLabel ? ` (${item.provenance.sourceLabel})` : ""}
+          <strong>{t("copilot.pending.provenanceLabel")}:</strong> {t(`workspace.attention.trigger.${item.provenance.triggerKind}`)}{" "}
+          {attribution && <UserText>{attribution}</UserText>}
           {item.provenance.outsideOrg ? ` · ${t("copilot.pending.outsideOrg")}` : ""}
         </p>
         {item.storageBytes > 0 && <p className="ag-detail">
@@ -211,20 +240,25 @@ export function PendingChangesPanel({ changes, listedRequests = [], compact, sho
       </div>}
 
       <div className="cp-pending-actions">
+        {item.worktreeId && item.status === "pending" && item.targetKind === DRIVE_FILE_TARGET_KIND &&
+          <Button variant="tonal" href={pendingComparisonHref(item.targetId, item.id)} target="_blank" rel="noopener noreferrer"
+            onClick={() => { comparing.current = item.id; }}>
+            {t("workspace.attention.defaultText.compareChanges")}
+          </Button>}
         {canConfirmCard && <Button variant="filled" icon={Check} {...actions.button("confirm:" + item.id)}
           onClick={() => void confirmItem(item, !isExpanded && !item.detailOpenedAt)}>
-          {t("copilot.pending.confirm")}
+          {t(settled ? "copilot.reminder.merge" : "copilot.pending.confirm")}
         </Button>}
         <Button variant="outlined" {...actions.button("details:" + item.id)} onClick={() => void openDetails(item)}>
           {isExpanded ? t("copilot.pending.hideDetails") : t("copilot.pending.viewDetails")}
         </Button>
-        {item.worktreeId && <Button variant="outlined" disabled={!!actions.pending}
+        {!settled && item.worktreeId && <Button variant="outlined" disabled={!!actions.pending}
           onClick={() => setNoteForId((prev) => prev === item.id ? undefined : item.id)}>
           {t("copilot.pending.askForChanges")}
         </Button>}
-        <Button variant="outlined" {...actions.button("snooze:" + item.id)} onClick={() => void snoozeItem(item)}>
+        {!settled && <Button variant="outlined" {...actions.button("snooze:" + item.id)} onClick={() => void snoozeItem(item)}>
           {t("copilot.pending.later")}
-        </Button>
+        </Button>}
         <Button variant="outlined" icon={X} {...actions.button("discard:" + item.id)} onClick={() => void discardItem(item)}>
           {t("copilot.pending.discard")}
         </Button>
@@ -272,7 +306,7 @@ export function PendingChangesPanel({ changes, listedRequests = [], compact, sho
         </li>)}
         {undoableConfirmed.map((item) => <li key={item.id} className="ag-row" data-confirmed-undo-id={item.id}>
           <div className="ag-text">
-            <strong><UserText>{capabilityText(t, item.summary)}</UserText></strong>
+            <strong><UserText>{capabilityText(t, documentSummary(item.summary, item.targetLabel, item.provenance.sourceLabel))}</UserText></strong>
             <span className="ag-detail">{t("copilot.pending.confirmedCanUndo")}</span>
           </div>
           <Button variant="outlined" {...actions.button("undoPending:" + item.id)} onClick={() => void undoPending(item)}>

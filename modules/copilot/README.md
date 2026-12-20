@@ -55,6 +55,12 @@ Start with a short keyword and use the next cursor with the same filters. A miss
 
 For a new file based on existing documents, inspect the requested originals before creating the destination. Verify the saved file separately. Explicit source selections continue to restrict the tool set. In a conversation with search citations the output card is shown only while the answer's sources can still be verified.
 
+### Project follow-ups
+
+During working time the personal agent checks active projects even on days without meetings. The private [review](server/project-followups.ts) groups changed risks, uses the employee's explicit feedback and links to current sources. The [agenda](server/project-agenda.ts) looks for available work time across projects. The employee reviews one proposed action at a time on the current page. The card presents the reason, task and relevant date without interpreting markup in names. The notification bell retains other proposals and links to the private history. Each review that uses a saved file links back to that source. The employee confirms each block separately or adjusts existing work in Tasks. These checks serve **notice**, **prepare** and **carry out** (WA2, WSA-014, WSA-017, WAT-03, CAL-023).
+
+For Office drafts, **decide** starts with a comparison link scoped to the file and pending change (AGP-052). A live draft is read-only in comparison. A submitted draft uses Office's merge review with the existing permission and revision checks. The document link still opens the original. Writing and submitting one draft leave one current decision, and completing it in Office or from a reminder closes its open notifications without repeating the action.
+
 ### Project questions
 
 The private project brief is assembled automatically from the viewer's readable sources. **Ask about this project** opens an editable follow-up with the project chip already in place. A fresh conversation on a project displays a removable scope. The project plan contributes dependencies, milestones, baseline dates and explicit task-to-discussion links only for sources admitted to that question. Leaving the scope returns to workspace questions. Discussing alternatives never creates a decision proposal.
