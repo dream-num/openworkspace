@@ -4,7 +4,7 @@ import type { copilotMessages } from "./run-messages.ts";
 import type { AgentTool } from "./agent.ts";
 import { requestsNewSite } from "./authoring.ts";
 import { bindings, joins, operations, recordDates, type Source } from "./lookup-bindings.ts";
-import { reviewCalculation, supportedClaims, tableFacts } from "./lookup-claims.ts";
+import { historicalDifference, reviewCalculation, supportedClaims, tableFacts } from "./lookup-claims.ts";
 import { pages as searchPages, unusablePage } from "./search-pages.ts";
 import { evidenceLinks, incompleteEvidence } from "./search-evidence.ts";
 
@@ -323,6 +323,7 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
   let resolved: string | undefined;
   let occurrences = 0;
   const pages = new Map<string, string>();
+  let partial = false;
   const queue: Call[] = [];
   const seen = new Set<string>();
   const attempted = new Set<string>();
@@ -352,7 +353,7 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
   };
   const complete = () => {
     if (intent.publicSources) return hits.has("web");
-    if (link) return false;
+    if (partial || link) return false;
     if (!evidence.length || (intent.refresh && !hits.has("files"))) return false;
     return [...requested].every(source => hits.has(source));
   };
@@ -394,6 +395,7 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
   }
   function take() {
     // A partial or conflicting result must not generate a dependent call.
+    if (partial) return [];
     if (!queue.length && !pages.size && link && hits.has(link.from)) {
       const term = facts.identifier(link.from);
       if (term) {
@@ -415,6 +417,17 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
     if (record(result) && !result.note && !incompleteEvidence(result) && Array.isArray(result.values)) {
       tables.push(tableFacts(result.values, prompt));
     }
+  }
+  // A malformed or split row could hide a second, conflicting value.
+  function decodePage(items: string[]) {
+    const rows: Record<string, unknown>[] = [];
+    for (const item of items) {
+      let row: unknown;
+      try { row = JSON.parse(item); } catch { partial = true; return []; }
+      if (!record(row) || incompleteEvidence(row)) { partial = true; return []; }
+      rows.push(row);
+    }
+    return rows;
   }
   function observe(name: string, text: string, input?: unknown) {
     observed = true;
@@ -445,16 +458,16 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
       pages.set(result.source, name);
     }
     if (record(result) && result.read === "read_workspace_context" && Array.isArray(result.items) && Object.hasOwn(collection, name)) {
-      const rows = result.items.flatMap(text => {
-        try { return [JSON.parse(text)]; } catch { return []; }
-      });
-      // Chunks of an oversized single row are not complete records.
-      if (!rows.length || !rows.every(record)) return;
+      const rows = decodePage(result.items);
+      if (!rows.length) return;
       result = { [collection[name]]: rows };
     }
     if (record(result) && Array.isArray(result.items) && readers.has(name) && result.read === "read_workspace_context") {
       if (result.items.length) {
-        facts.collect(name, result.items);
+        // Split document text can divide a date, identifier or quantity.
+        const split = name === "office_doc_read" && (result.next !== undefined || result.items.length !== 1);
+        if (split && (waiting || link)) partial = true;
+        if (!split && !partial) facts.collect(name, result.items);
         hits.add("files");
         evidence.push(...result.items.map(String));
       }
@@ -489,6 +502,7 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
       const rows = result[collection[name]];
       if (!Array.isArray(rows)) return;
       if (!rows.length) empty.add(source);
+      if (rows.some(row => record(row) && incompleteEvidence(row))) { partial = true; return; }
       if (rows.length) {
         if (source === "calendar" && reference) {
           // When the two predicates disagree, a single yes/no can misrepresent
@@ -533,9 +547,7 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
     observePage(items: string[], source = "", last = true) {
       const name = pages.get(source);
       if (last) pages.delete(source);
-      if (name) facts.collect(name, name === "office_doc_read" ? items : items.flatMap(text => {
-        try { return [JSON.parse(text)]; } catch { return []; }
-      }));
+      if (name && name !== "office_doc_read") facts.collect(name, decodePage(items));
       evidence.push(...items);
     },
     prior: !intent.publicSources && prior && readers.has(prior.name) && admitted.has(prior.name) ? prior : undefined,
@@ -555,7 +567,7 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
     },
     calculationSchema(draft: string) {
       if (intent.publicSources || slot || !complete() || pages.size) return;
-      review = reviewCalculation(draft, facts.bodies, tables);
+      review = reviewCalculation(draft, facts.bodies, prompt, tables);
       return review?.schema;
     },
     needsLedger: () => tables.some(table => table.deductions.length),
@@ -679,7 +691,8 @@ export function lookupSession(intent: LookupIntent, tools: AgentTool[], prompt: 
       if (intent.publicSources && /\[\[S/i.test(answer)) return false;
       if (review && calculation?.text !== answer) return false;
       const compare = previous && intent.refresh && /compare|difference|change|\u6bd4|\u53d8\u52a8|\u53d8\u5316|\u5dee/iu.test(prompt);
-      return complete() && supportedClaims(answer, prompt, compare ? [...evidence, previous] : evidence, intent.publicSources, tables, calculation?.result);
+      const result = calculation?.result ?? (compare ? historicalDifference(answer, previous, evidence) : undefined);
+      return complete() && supportedClaims(answer, prompt, compare ? [...evidence, previous] : evidence, intent.publicSources, tables, result);
     },
   };
 }

@@ -676,7 +676,7 @@ test("a correction cannot calculate with unobserved claims, metadata or incompat
 });
 
 test("aggregate review binds columns, filters, distinct keys and a complete table", () => {
-  const prompt = "Summarize the Silver shipments in the spreadsheet.";
+  const prompt = "Summarize the Silver shipments by unique Box in the spreadsheet.";
   const sheet = (values: unknown[]) => {
     const session = lookupSession(lookupIntent(prompt), [read("office.sheet.read")], prompt);
     session.observe("office_sheet_read", JSON.stringify({ values }));
@@ -732,4 +732,40 @@ test("API names must occur in the cited content across naming conventions", () =
   const check = (method: string) => supportedClaims("Use " + method + " " + url, "Which API?", ["Use api.get, api.add_entry and api.openItem. " + url], true);
   for (const method of ["api.get", "api.add_entry", "api.openItem"]) assert.ok(check(method));
   for (const method of ["api.put", "api.remove_entry", "api.deleteItem", "nested.api.get"]) assert.equal(check(method), false);
+});
+
+test("grouped quantities remain atomic and rendered results cannot change scale or unit", () => {
+  const prompt = "What is the balance in the document?";
+  const session = lookupSession(lookupIntent(prompt), [read("office.doc.read")], prompt);
+  session.observe("office_doc_read", JSON.stringify("Starting 1,200 kg. Received 8 kg."));
+  assert.ok(session.calculationSchema("1,208 kg"));
+  const terms = { positive: ["v1@1=1200", "v2@1=8"], negative: [] };
+  for (const answer of ["[[result]] km", "[[result]]e3", "[[result]].5", "[[result]]万", "[[result]]%"]) {
+    assert.equal(session.resolve("", { ...terms, answer }), "");
+  }
+  assert.equal(session.resolve("", { ...terms, answer: "[[result]] kg" }), "1208 kg");
+  assert.equal(session.verify("1208 kg"), true);
+  assert.equal(session.resolve("", { ...terms, positive: ["v2@1=200", "v3@1=8"], answer: "[[result]] kg" }), "");
+});
+
+test("review cannot invent a distinct key or drop a filter when counting", () => {
+  const prompt = "How many amber items in the stock report?";
+  const session = lookupSession(lookupIntent(prompt), [read("office.sheet.read")], prompt);
+  session.observe("office_sheet_read", JSON.stringify({ values: [["Color"], ["amber"], ["amber"], ["grey"]] }));
+  assert.ok(session.calculationSchema("1"));
+  const count = { operation: "count", column: "", distinct: "", filters: [{ field: "Color", value: "amber", exclude: false }], answer: "[[result]]" };
+  assert.equal(session.resolve("", { ...count, distinct: "Color" }), "");
+  assert.equal(session.resolve("", { ...count, filters: [] }), "");
+  assert.equal(session.resolve("", count), "2");
+});
+
+test("a split row invalidates a dependent search even after an intact match", () => {
+  const prompt = "Compare the email with the chat.";
+  const session = lookupSession(lookupIntent(prompt), ["mail.message.search", "chat.message.search"].map(read), prompt);
+  session.expand({ query: "Delivery", sources: ["mail"], reference: "mail->chat" });
+  session.observe("mail_message_search", JSON.stringify({ read: "read_workspace_context", source: "r", next: 1,
+    items: [JSON.stringify({ preview: "AX-215" })] }));
+  session.observePage(['{"preview":"AB-', '931"}'], "r");
+  assert.deepEqual(session.take(), []);
+  assert.equal(session.complete(), false);
 });

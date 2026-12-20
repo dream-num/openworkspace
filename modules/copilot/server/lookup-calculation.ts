@@ -64,12 +64,11 @@ export function tablePlan(table: Table, required: Filter[], key?: number) {
   const { header, rows } = table;
   if (!header.every((x): x is string => typeof x === "string" && !!x.trim() && x.length <= 128) ||
       new Set(header).size !== header.length) return;
-  const column = field;
   return {
     schema: {
       operation: { type: "string", enum: ["count", "sum", "min", "max"] },
-      column: { ...column, description: "Numeric column, empty for row count." },
-      distinct: { ...column, description: "Deduplicate by this field only when requested, otherwise empty." },
+      column: { ...field, description: "Numeric column, empty for row count." },
+      distinct: { ...field, description: "Deduplicate by this field only when requested, otherwise empty." },
       filters: { ...filters, description: "All requested conditions, AND together. Use exact column names and cell strings." },
     },
     evaluate(plan: Row) {
@@ -78,7 +77,7 @@ export function tablePlan(table: Table, required: Filter[], key?: number) {
           !Array.isArray(plan.filters) || plan.filters.length > 12) return;
       const column = header.indexOf(plan.column), distinct = header.indexOf(plan.distinct);
       if (plan.operation === "count" ? plan.column !== "" : column < 0) return;
-      if (plan.distinct && distinct < 0 || key !== undefined && distinct !== key) return;
+      if (plan.distinct !== (key === undefined ? "" : header[key])) return;
       const predicates: Filter[] = [];
       for (const f of plan.filters) {
         if (!object(f) || !exact(f, ["field", "value", "exclude"]) || typeof f.field !== "string" ||
@@ -88,20 +87,31 @@ export function tablePlan(table: Table, required: Filter[], key?: number) {
             !rows.some(row => row[column] === f.value) || rows.some(row => typeof row[column] !== "string")) return;
         predicates.push({ column, value: f.value, exclude: f.exclude });
       }
-      if (required.some(f => !predicates.some(p => p.column === f.column && p.value === f.value && p.exclude === f.exclude))) return;
+      if (predicates.length !== required.length || required.some(f => !predicates.some(p => p.column === f.column && p.value === f.value && p.exclude === f.exclude))) return;
       return aggregate(table, predicates, plan.operation, column, distinct);
     },
   };
 }
 
-export type Measurement = { value: number; unit?: string; source: number; offset: number };
+// Match unit tokens only at the boundary of the value. The rest of the
+// sentence can refer to unrelated quantities.
+export function measureUnit(left: string, right: string) {
+  const prefix = left.trimEnd().match(/(?:\b(?:USD|GBP|CNY|JPY|EUR|AUD|INR|CAD|RMB)|[$¥£€])$/iu);
+  const suffix = right.trimStart().match(/^(?:%|(?:USD|GBP|CNY|JPY|EUR|AUD|INR|CAD|RMB|kg|g|km|m|lb|ml|l|mg|cm|mm|ft|oz|hours?|minutes?)\b|\u4ef6|\u4eba|\u5143|\u5428|\u7c73|\u516c\u65a4)/iu);
+  const unit = (prefix ?? suffix)?.[0].toLowerCase();
+  if (unit === "$") return "usd";
+  if (unit === "rmb" || unit === "\u5143") return "cny";
+  return unit;
+}
+
+export type Measurement = { value: number; unit?: string; source: number };
 export function scalarPlan(observed: Measurement[]) {
   if (observed.length < 2 || observed.length > 64) return;
   const ids = observed.map(({ source, value }, i) => "v" + (i + 1) + "@" + source + "=" + value);
   const operand = { type: "string", enum: ids };
   return {
     schema: {
-      positive: { type: "array", items: operand, minItems: 1, maxItems: 16, description: "Observed terms to add. IDs give occurrence, record and value in reading order." },
+      positive: { type: "array", items: operand, minItems: 1, maxItems: 16, description: "Observed terms to add. IDs give occurrence, record and value in reading order. Record 0 is the request, usable only as an explicit operand." },
       negative: { type: "array", items: operand, maxItems: 16, description: "Only terms the evidence or question requires subtracting." },
     },
     evaluate(plan: Row) {
@@ -111,7 +121,11 @@ export function scalarPlan(observed: Measurement[]) {
       const selected = [...plan.positive, ...plan.negative];
       if (selected.length < 2 || new Set(selected).size !== selected.length || selected.some(id => !ids.includes(id))) return;
       const entries = selected.map(id => observed[ids.indexOf(id)]);
-      if (new Set(entries.map(x => x.unit).filter(Boolean)).size > 1) return;
+      if (!entries.some(e => e.source !== 0) || typeof plan.answer !== "string") return;
+      const [left, right] = plan.answer.replaceAll("*", "").split("[[result]]");
+      const unit = measureUnit(left, right);
+      const units = new Set(entries.map(e => e.unit).filter(Boolean));
+      if (units.size > 1 || unit && !units.has(unit)) return;
       return sum(entries.map((x, i) => i < additions ? x.value : -x.value));
     },
   };
@@ -127,7 +141,8 @@ export function calculationReview(plan: ReturnType<typeof tablePlan> | ReturnTyp
     schema: { type: "object", additionalProperties: false, properties, required: Object.keys(properties) },
     resolve(data: unknown) {
       if (!object(data) || typeof data.answer !== "string" || data.answer.length > 4000 ||
-          data.answer.split("[[result]]").length !== 2 || /[\d.+-]\[\[result\]\]|\[\[result\]\][\d%]/.test(data.answer)) return;
+          data.answer.split("[[result]]").length !== 2 ||
+          /(?:\w|[.+%\u2212-]\s*)\[\[result\]\]|\[\[result\]\](?:[\w%]|\.\d|,\d|\s*[\u4e07\u4ebf])/u.test(data.answer.replaceAll("*", ""))) return;
       const result = plan.evaluate(data);
       if (result === undefined || !Number.isFinite(result) || expected && !expected.includes(result)) return;
       return { text: data.answer.replace("[[result]]", String(result)).trim(), result };

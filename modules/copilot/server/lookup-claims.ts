@@ -1,17 +1,21 @@
-import { aggregate, calculationReview, matrix, scalarPlan, tablePlan, type Filter, type Measurement } from "./lookup-calculation.ts";
+import { aggregate, calculationReview, matrix, measureUnit, scalarPlan, tablePlan, type Filter, type Measurement } from "./lookup-calculation.ts";
 import { evidenceLinks } from "./search-evidence.ts";
 
 const urlPattern = /https?:\/\/[^\s<>"'\x60\\()[\]\u3002\uff0c\uff08\uff09\uff1b\u3010\u3011]+/giu;
 const identifier = /\b[A-Z][A-Z0-9]{0,15}[-_/]\d[\w-]*\b/g;
 const currency = /\b(?:USD|GBP|CNY|JPY|EUR|AUD|INR|CAD|RMB)\b|\u4eba\u6c11\u5e01|\u7f8e\u5143|\u6b27\u5143|\u82f1\u9551|\u65e5\u5143|[$¥£€]|(?<=\d)\s*\u5143/giu;
 
-function amounts(text: string) {
-  const values = text.replaceAll(urlPattern, " ").replaceAll(identifier, " ")
+function normalizeNumbers(text: string) {
+  return text.replaceAll(urlPattern, " ").replaceAll(identifier, " ")
     .replace(/#\/file\/[\w-]+|[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}/gi, " ")
     .replace(/^\s*\d+[.)]\s+/gm, "").replace(/(\d{4})-(\d\d)-(\d\d)T?/g, "$1 $2 $3 ")
     .replace(/\b(\d\d):(\d\d)(?::\d\d(?:\.\d+)?)?Z?\b/g, "$1 $2")
-    .replace(/(\d+(?:\.\d+)?)\s*\u4e07/g, (_, number) => String(Number(number) * 10_000));
-  return [...values.replace(/(\d),(?=\d{3}\b)/g, "$1").matchAll(/(?<![\w.])[-\u2212]?\d+(?:\.\d+)?(?!\w)/g)]
+    .replace(/(\d+(?:\.\d+)?)\s*\u4e07/g, (_, number) => String(Number(number) * 10_000))
+    .replace(/(\d),(?=\d{3}(?:\D|$))/g, "$1");
+}
+
+function amounts(text: string) {
+  return [...normalizeNumbers(text).matchAll(/(?<![\w.])[-\u2212]?\d+(?:\.\d+)?(?!\w)/g)]
     .map(match => Number(match[0].replace("\u2212", "-"))).filter(Number.isFinite);
 }
 
@@ -53,6 +57,7 @@ export function tableFacts(values: unknown[], prompt: string) {
     }
     return -1;
   }
+  const shares: { part: number; total: number }[] = [];
   const keys: number[] = [];
   const filters: Filter[] = [];
   let ambiguous = false;
@@ -72,7 +77,10 @@ export function tableFacts(values: unknown[], prompt: string) {
       });
       if (included.length === 1) filters.push({ column: index, value: included[0], exclude: false });
       else if (named.length === 1) filters.push({ column: index, value: named[0], exclude: true });
-      else if (named.length > 1) ambiguous = true;
+      else if (named.length > 1) {
+        ambiguous = true;
+        if (!distinct) for (const value of included) shares.push({ part: counts.get(value)!, total: rows.length });
+      }
       if (!distinct && !named.length && column) {
         for (const count of counts.values()) derived.add(count);
       }
@@ -96,13 +104,12 @@ export function tableFacts(values: unknown[], prompt: string) {
     if (count !== undefined) {
       derived.add(count);
       if (!distinct && filters.length === 1) {
-        derived.add(rows.length);
-        derived.add(100 * count / rows.length);
+        shares.push({ part: count, total: rows.length });
       }
     }
   }
   const plan = !ambiguous && !deductions.length && (!distinct || key !== undefined) ? tablePlan(data, filters, key) : undefined;
-  return { derived, deductions, plan };
+  return { derived, deductions, plan, shares: filters.length && ambiguous ? [] : shares };
 }
 
 function provesDeductions(text: string, columns: number[][], inputs: Set<number>, derived: Set<number>) {
@@ -115,7 +122,7 @@ function provesDeductions(text: string, columns: number[][], inputs: Set<number>
     for (const match of line.matchAll(equation)) {
       const operands = match[1].replaceAll(/\s/g, "").match(/[+-]?\d+/g)!.map(Number);
       if (!operands.every(Number.isSafeInteger) || operands.reduce((a, b) => a + b, 0) !== Number(match[2])) return false;
-      if (operands.some(n => !inputs.has(Math.abs(n)))) return false;
+      if (operands.some(n => !inputs.has(Math.abs(n)) && !derived.has(Math.abs(n)))) return false;
       derived.add(Number(match[2]));
       terms.push(...operands.filter(n => n < 0).map(n => -n));
     }
@@ -183,6 +190,17 @@ function unsupportedAuthority(answer: string, source: string) {
   return false;
 }
 
+/** The earlier value describes history only. The current measurement must
+ * come from the new authorized read and both operands must be displayed. */
+export function historicalDifference(answer: string, previous: string, records: string[]) {
+  const prior = amounts(previous);
+  if (prior.length !== 1) return;
+  const reported = amounts(answer);
+  if (!reported.includes(prior[0])) return;
+  const current = new Set(amounts(records.join("\n")).filter(n => reported.includes(n) && n !== prior[0]));
+  if (current.size === 1) return Math.abs([...current][0] - prior[0]);
+}
+
 /** Compare the actual answer to successful results, never to model-proposed queries or tool errors. */
 export function supportedClaims(answer: string, prompt: string, records: string[], external: boolean, tables: ReturnType<typeof tableFacts>[] = [], computed?: number) {
   // A provider may serialize an attempted call as text. It is neither a tool decision
@@ -216,7 +234,23 @@ export function supportedClaims(answer: string, prompt: string, records: string[
   const inputs = new Set(observed);
   const reported = amounts(text);
   const derived = new Set(tables.flatMap(table => [...table.derived]));
-  if (computed !== undefined) derived.add(computed);
+  if (computed !== undefined && Number.isFinite(computed)) derived.add(computed);
+  // Bind a percentage to its numerator and denominator. An observed
+  // denominator is not itself an alternative answer to a count.
+  const shares = tables.flatMap(table => table.shares ?? []);
+  for (const { part, total } of shares) {
+    const percent = 100 * part / total;
+    if (reported.includes(percent) && text.includes("%")) {
+      derived.add(part);
+      derived.add(total);
+      derived.add(percent);
+    }
+  }
+  for (const match of text.replaceAll("*", "").matchAll(/(\d+(?:\.\d+)?)\s*[/\u00f7]\s*(\d+(?:\.\d+)?)\s*=\s*(\d+(?:\.\d+)?)\s*%/gu)) {
+    const [, part, total, percent] = match.map(Number);
+    if (!total || 100 * part / total !== percent) return false;
+    if (inputs.has(part) && inputs.has(total)) derived.add(percent);
+  }
   const deductions = tables.flatMap(table => table.deductions);
   if (deductions.length && reported.length && !provesDeductions(text, deductions, inputs, derived)) return false;
   // A duration requires two clocks. A timestamp component is not a duration.
@@ -236,7 +270,13 @@ export function supportedClaims(answer: string, prompt: string, records: string[
   // Only a single unambiguous difference can be checked without a plan.
   // A target supplied by the person is not itself a measurement.
   const target = amounts(prompt);
-  if (observed.length === 1 && target.length === 1 && reported.includes(observed[0])) {
+  if (external && target.length === 1 && reported.includes(target[0])) {
+    const quoted = [...inputs].filter(n => reported.includes(n) && n !== target[0]);
+    if (quoted.length === 1) {
+      derived.add(target[0]);
+      derived.add(Math.abs(target[0] - quoted[0]));
+    }
+  } else if (observed.length === 1 && target.length === 1 && reported.includes(observed[0])) {
     derived.add(target[0]);
     derived.add(Math.abs(target[0] - observed[0]));
   } else if (observed.length === 2 && !target.length && /\bdifference\b|\u5dee\u503c/iu.test(prompt)) {
@@ -245,21 +285,19 @@ export function supportedClaims(answer: string, prompt: string, records: string[
   return reported.every(n => inputs.has(n) || derived.has(n));
 }
 
-export function reviewCalculation(draft: string, bodies: string[], tables: ReturnType<typeof tableFacts>[]) {
+export function reviewCalculation(draft: string, bodies: string[], prompt: string, tables: ReturnType<typeof tableFacts>[]) {
   if (!amounts(draft).length) return;
   if (tables.length) return tables.length === 1 ? calculationReview(tables[0].plan) : undefined;
   const observed: Measurement[] = [];
-  for (const [source, body] of bodies.entries()) {
+  for (const [source, body] of [prompt, ...bodies].entries()) {
     // Neither transport metadata nor clocks, dates, IDs or hyperlinks are measures.
-    const plain = body.replaceAll(urlPattern, " ").replaceAll(identifier, " ")
-      .replace(/\d{4}-\d{2}-\d{2}|\d{1,2}:\d{2}(?::\d{2})?/g, " ");
+    const plain = normalizeNumbers(body.replace(/\d{4}-\d{2}-\d{2}|\d{1,2}:\d{2}(?::\d{2})?|\d{4}\s*\u5e74\s*\d{1,2}\s*\u6708\s*\d{1,2}\s*\u65e5/g, " "));
     for (const match of plain.matchAll(/(?<![\w.])[-\u2212]?\d+(?:\.\d+)?(?!\w)/gu)) {
       const offset = match.index;
-      const prefix = plain.slice(Math.max(0, offset - 8), offset).trim();
+      const prefix = plain.slice(Math.max(0, offset - 8), offset);
       const suffix = plain.slice(offset + match[0].length, offset + match[0].length + 16).trim();
-      const unit = prefix.match(currency)?.at(-1) ?? suffix.match(currency)?.[0] ??
-        /^(?:%|kg\b|g\b|km\b|m\b|lb\b|ml\b|l\b|\u4ef6|\u4eba|\u5143|\u5428|\u7c73|\u516c\u65a4)/iu.exec(suffix)?.[0];
-      observed.push({ source: source + 1, offset, value: Number(match[0].replace("\u2212", "-")), unit: unit?.toLowerCase() });
+      const unit = measureUnit(prefix, suffix);
+      observed.push({ source, value: Number(match[0].replace("\u2212", "-")), unit });
       if (observed.length > 64) return;
     }
   }
