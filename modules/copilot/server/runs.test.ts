@@ -572,6 +572,92 @@ test("a queued model call rechecks the delegated grant and any new confirmation 
   }
 });
 
+test("a read question cannot select writes or reuse a file after its access is gone", async t => {
+  const repository = memoryCopilot();
+  const entries = [catalogTool("office.doc.read", "office"), catalogTool("office.doc.write", "office", "command"),
+    ...Array.from({ length: 30 }, (_, i) => catalogTool("app" + i + ".item.list", "app" + i))];
+  const offered: string[][] = [];
+  const histories: unknown[] = [];
+  const runs = createRuns({
+    repository, registry: registry(entries), contexts, profiles, settings,
+    provider: {
+      ...scripted(async () => assert.fail()), toolDiscovery: true,
+      start(task, tools, hooks) {
+        offered.push(tools.map(tool => tool.name));
+        histories.push(task.history);
+        return scripted(async () => {
+          if (offered.length === 1) {
+            const tool = tools.find(t => t.capability === "office.doc.read")!;
+            hooks.event({ type: "tool.started", call: "read", tool, input: { id: "file-a" } });
+            hooks.event({ type: "tool.ended", call: "read", tool, isError: false, text: "Birch" });
+          }
+          return { state: "done", answer: "Birch" };
+        }).start(task, tools, hooks);
+      },
+    },
+  });
+  t.after(() => runs.close());
+  async function ask(prompt: string, session?: string) {
+    const run = await runs.start({ prompt, session }, ada);
+    for await (const _event of runs.follow(run.id, 0, ada, AbortSignal.timeout(5000))) { /* to its end */ }
+    return runs.read(run.id, ada);
+  }
+  const first = await ask("Which team is named in the contract?");
+  assert.equal(first.answer, "Birch");
+  assert.ok(!offered[0].includes("office_doc_write"));
+  assert.ok(!("readReference" in first.steps[0]));
+  assert.equal((await repository.run(ada.workspace, first.id))?.steps[0].readReference?.input.id, "file-a");
+  // The document service is unavailable. A fresh answer cannot use yesterday's authorization.
+  const second = await ask("Recheck the current team in the document.", first.session);
+  assert.doesNotMatch(second.answer, /Birch/);
+  assert.equal(offered.length, 1);
+  await ask("Tell me about a different project.", first.session);
+  assert.equal(JSON.stringify(histories.at(-1)).includes("Birch"), false);
+});
+
+test("a cell paraphrase keeps private dependencies after the original leaves the history window", async t => {
+  let access = true;
+  const repository = memoryCopilot();
+  const histories: string[] = [];
+  const runs = createRuns({
+    repository, registry: registry([catalogTool("office.sheet.cell.get", "office")]), contexts, profiles, settings,
+    documents: {
+      entry: async () => undefined,
+      find: async () => ({ id: "book", kind: "sheet", name: "Review", parentId: null, createdAt: 1, modifiedAt: 1 }),
+      capabilities: async () => ({
+        canRead: access, canComment: false, canEdit: false, canCreateChild: false, canMove: false,
+        canTrash: false, canDelete: false, canSeeAccess: false, canShare: false, canManageAccess: false,
+        canCopy: false, canDuplicate: false, canPrint: false, canDownload: false, canExport: false, canReadHistory: false,
+      }),
+    },
+    provider: {
+      ...scripted(async () => assert.fail()), toolDiscovery: true,
+      start(task, tools, hooks) {
+        histories.push(JSON.stringify(task.history));
+        return scripted(async () => {
+          if (histories.length === 1) {
+            const tool = tools.find(t => t.capability === "office.sheet.cell.get")!;
+            hooks.event({ type: "tool.started", call: "cell", tool, input: { id: "book", sheetId: "sheet", cell: "C3" } });
+            hooks.event({ type: "tool.ended", call: "cell", tool, isError: false, text: "orchard" });
+          }
+          return { state: "done", answer: histories.length <= 2 ? "orchard" : "unrelated" };
+        }).start(task, tools, hooks);
+      },
+    },
+  });
+  t.after(() => runs.close());
+  for (let i = 0; i < 22; i++) {
+    if (i === 2) access = false;
+    const run = await runs.start({ prompt: "Continue", session: "cell-history" }, ada);
+    for await (const _event of runs.follow(run.id, 0, ada, AbortSignal.timeout(5000))) { /* to its end */ }
+    assert.equal(JSON.stringify(await runs.read(run.id, ada)).includes("historyFiles"), false);
+    if (i === 1) assert.deepEqual((await repository.run(ada.workspace, run.id))?.context?.historyFiles, ["book"]);
+  }
+  assert.equal(histories.length, 22);
+  assert.match(histories[1], /orchard/);
+  assert.doesNotMatch(histories.slice(2).join(" "), /orchard/);
+});
+
 function catalogTool(id: string, module: string, kind: "query" | "command" = "query"): Partial<CatalogEntry> {
   return { id, module, kind, description: "Does something.", input: { type: "object" }, effect: kind === "query" ? "none" : "write", channels: ["mcp"], availability: { state: "ready" } };
 }
