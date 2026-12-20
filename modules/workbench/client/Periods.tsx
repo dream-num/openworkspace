@@ -1,3 +1,4 @@
+import { DateRangeFields } from "@open-workspace/client-core/ui/DateRangeField";
 import { useState } from "react";
 import { useT } from "@open-workspace/client-core/i18n";
 import { displayFormats } from "@open-workspace/client-core/localization";
@@ -47,8 +48,8 @@ export function PeriodControl({ value, range, select, days }: {
       setFrom(value.from); setThrough(value.through); setEditing(true);
     }}>{workDates(value.from, value.through, formats)}</button>}
     {editing && <form className="wb-date-form" onSubmit={event => { event.preventDefault(); if (valid) apply({ from, through }); }}>
-      <label>{t("workbench.from")}<input type="date" required value={from} min={first} max={range.today} onChange={e => setFrom(e.target.value)}/></label>
-      <label>{t("workbench.through")}<input type="date" required value={through} min={first} max={range.today} onChange={e => setThrough(e.target.value)}/></label>
+      <DateRangeFields startLabel={t("workbench.from")} endLabel={t("workbench.through")} start={from} end={through}
+        min={first} max={range.today} required onRange={(start, end) => { setFrom(start); setThrough(end); }}/>
       <small role={valid ? undefined : "alert"}>{t(valid ? "workbench.dateLimit" : "workbench.dateError", {
         count: days, date: formats?.plainDate(first) ?? first,
       })}</small>

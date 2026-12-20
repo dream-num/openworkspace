@@ -6,6 +6,7 @@ import { Button } from "@open-workspace/client-core/ui/Button";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { inCall } from "@open-workspace/client-core/capture/call-presence";
 import type { useChatCalls } from "./ChatCalls";
+import { useMeetingScheduler } from "@open-workspace/client-core/meeting-scheduler";
 import { appById, turnedOff } from "@open-workspace/client-core/apps";
 import { CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import {
@@ -25,7 +26,7 @@ import { deviceTimeZone, displayFormats } from "@open-workspace/client-core/loca
 import { displayDate, displayDateFormatter, type WorkspaceFile } from "@open-workspace/client-core/model";
 import { errorText, Popover } from "@open-workspace/client-core/shell";
 import {
-  ArrowLeft, ChevronDown, ChevronRight, Clock3, Headphones, Video, Minus, PictureInPicture, FolderOpen, CircleCheck, LayoutGrid, LogOut, Maximize, MessageCircleReply, Minimize, Phone, Pin, Search, Settings, Star, Trash2, Users, X,
+  ArrowLeft, CalendarDays, ChevronDown, ChevronRight, Clock3, Headphones, Video, Minus, PictureInPicture, FolderOpen, CircleCheck, LayoutGrid, LogOut, Maximize, MessageCircleReply, Minimize, Phone, Pin, Search, Settings, Star, Trash2, Users, X,
 } from "@open-workspace/client-core/ui/icons";
 import type { EventEnvelope } from "@open-workspace/core/event";
 import { Children, Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
@@ -323,6 +324,7 @@ export function Conversation({ manageMembers, onDirectAction, calls, narrow, pop
   const main = usePending(outbox, id, me, messages);
   const threadPending = usePending(outbox, id, me, replies, openThread);
   const who = useSession();
+  const scheduler = useMeetingScheduler();
   const connections = appById("connections");
 
   const people = useMemo(() => {
@@ -1262,10 +1264,25 @@ export function Conversation({ manageMembers, onDirectAction, calls, narrow, pop
   const mainLink = conversationHref({ conversation: id }, inHome);
   const threadOnly = preview || narrow;
   const canCall = !popup && view.kind !== "ephemeral" && (view.may.call.allowed || view.may.call.why === "callsOff") && meetReady;
+  const canSchedule = scheduler.open && view.may.post.allowed && !view.encrypted && !peerDeparted &&
+    (view.kind === "group" || view.kind === "space" || (view.kind === "direct" && directPeer && !directPeer.external));
+  function scheduleMeeting() {
+    if (!view) return;
+    if (view.kind === "direct" && directPeer) {
+      scheduler.open?.({ title: t("chat.call.discussion", { name: directPeer.name }), guests: [{ id: directPeer.id, name: directPeer.name }] });
+      return;
+    }
+    // The timeline only includes a preview of the membership. Adding the full group is an explicit choice.
+    const conversation = view.id;
+    scheduler.open?.({ title: view.name, members: async () => (await chatApi.members(conversation))
+      .filter(member => member.id !== me && !member.external && (!member.state || member.state === "active"))
+      .map(({ id, name }) => ({ id, name })) });
+  }
   const callMenu = (standalone: boolean) => <Popover className="ch-call-menu" label={t("chat.call.options")} icon={standalone ? <Phone size={20}/> : <ChevronDown size={16}/>}>
     <Button disabled={calling || !!huddle || !view.may.call.allowed} title={refused(view.may.call)} onClick={() => void startCall()}>
       <Phone size={20}/>{view.kind === "direct" ? t("chat.call.person", { name }) : t("chat.call.start")}
     </Button>
+    {canSchedule && <Button onClick={scheduleMeeting}><CalendarDays size={20}/>{t("chat.call.schedule")}</Button>}
     <Button disabled={!canSendLink} title={refused(view.may.post)} onClick={() => meetingPicker.current?.()}><Video size={20}/>{t("chat.call.sendLink")}</Button>
     <Button disabled={calling || !view.may.call.allowed} title={refused(view.may.call)} onClick={() => huddle ? openCall(huddle) : void startCall(true)}>
       <Headphones size={20}/>{t(huddle ? "chat.huddle.join" : "chat.huddle.start")}
@@ -1536,6 +1553,7 @@ export function Conversation({ manageMembers, onDirectAction, calls, narrow, pop
     </Dialog>}
     {dialog === "members" && <MembersDialog conversation={view} me={me} onAgent={() => setDialog("agent")} onClose={() => setDialog(undefined)} onChanged={() => { void refreshView(); onChanged(); }}/>}
     {dialog === "agent" && <SpaceAgentDialog navigation={manage} conversation={view} catalog={catalog} onClose={() => setDialog(undefined)} onChanged={() => { void refreshView(); onChanged(); }}/>}
+    {scheduler.view}
     {dialog === "arrangeMeeting" && <ArrangeMeetingDialog conversation={view} thread={openThread} me={me} onClose={() => setDialog(undefined)} onProposed={() => {
       if (openThread) threadArrivals.current?.changed();
       else mainArrivals.current?.changed();

@@ -627,7 +627,7 @@ export default {
   "drive.search.customRange": "自定义日期范围",
   "drive.search.between": "{after} 至 {before}",
   "drive.search.afterDay": "{day} 及之后",
-  "drive.search.beforeDay": "{day} 之前",
+  "drive.search.beforeDay": "{day} 及之前",
   "drive.search.anywhereInDrive": "云端硬盘中的任何位置",
   "drive.sentIn": "发送位置",
   "drive.search.source": "来源",

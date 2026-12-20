@@ -1786,6 +1786,27 @@ test("CAT-40: search finds what the reader may read, opens it in its thread, and
   await expect(results.getByRole("link")).toHaveCount(2);
 });
 
+test("Chat schedules a space meeting only with the members the organizer chooses", async () => {
+  const [, ada] = accounts;
+  const room = await call<Conversation>(ada, "chat.conversation.create", {
+    kind: "space", name: "Planning " + Date.now(), people: [ids.grace, ids.hedy],
+  });
+  await openConversation(ada, room.id);
+  const composer = ada.getByRole("textbox", { name: "Message", exact: true });
+  await composer.fill("Keep this draft in Chat");
+  await ada.getByRole("button", { name: "Call options" }).click();
+  await ada.getByRole("button", { name: "Schedule meeting" }).click();
+  const meeting = ada.locator(".cal-event-dialog");
+  await expect(meeting.locator(".cal-title-field")).toHaveValue(room.name);
+  await expect(meeting.locator(".ml-person")).toHaveCount(1);
+  await meeting.getByRole("button", { name: "Add conversation members (2)" }).click();
+  await expect(meeting.locator(".ml-person")).toHaveCount(3);
+  await expect(meeting.getByRole("button", { name: "Save and invite (2)" })).toBeVisible();
+  await ada.keyboard.press("Escape");
+  await expect(meeting).toBeHidden();
+  await expect(composer).toHaveValue("Keep this draft in Chat");
+});
+
 test("RTC-014: Chat call options stage a real Meet link and render an illustrated invitation", async ({}, info) => {
   const [, ada, grace] = accounts;
   const room = await call<Conversation>(ada, "chat.conversation.create", { kind: "direct", people: [ids.grace] });
@@ -1794,8 +1815,14 @@ test("RTC-014: Chat call options stage a real Meet link and render an illustrate
   const options = ada.getByRole("button", { name: "Call options" });
   await options.click();
   const menu = ada.getByRole("dialog", { name: "Call options" });
-  await expect(menu.getByRole("button")).toHaveText(["Call Grace Hopper", "Send a Meet link", "Start a huddle"]);
+  await expect(menu.getByRole("button")).toHaveText(["Call Grace Hopper", "Schedule meeting", "Send a Meet link", "Start a huddle"]);
   await info.attach("Chat call options", { body: await menu.screenshot({ animations: "disabled" }), contentType: "image/png" });
+  await menu.getByRole("button", { name: "Schedule meeting" }).click();
+  const schedule = ada.locator(".cal-event-dialog");
+  await expect(schedule.locator(".ml-person")).toHaveCount(2);
+  await expect(schedule.locator(".ml-person").last()).toContainText("Grace Hopper");
+  await schedule.getByRole("button", { name: "Close", exact: true }).click();
+  await options.click();
   await menu.getByRole("button", { name: "Send a Meet link" }).click();
   await ada.getByRole("button", { name: "Remove meeting" }).click();
   await expect(ada.getByRole("button", { name: "Send message", exact: true })).toBeDisabled();

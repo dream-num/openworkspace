@@ -420,6 +420,8 @@ export default {
   "chat.call.start": "Start a call",
   "chat.call.options": "Call options",
   "chat.call.person": "Call {name}",
+  "chat.call.schedule": "Schedule meeting",
+  "chat.call.discussion": "Meeting with {name}",
   "chat.call.sendLink": "Send a Meet link",
   "chat.huddle.card": "Huddle",
   "chat.huddle.start": "Start a huddle",

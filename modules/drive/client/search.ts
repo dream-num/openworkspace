@@ -1,3 +1,4 @@
+import { addDays } from "@open-workspace/intl/time";
 import { openDB, type DBSchema } from "idb";
 import { emptyFileQuery, formatFileQuery, parseFileQuery, type FileQuery } from "@open-workspace/core/file-query";
 
@@ -6,6 +7,13 @@ import { emptyFileQuery, formatFileQuery, parseFileQuery, type FileQuery } from 
  * recent searches and how close a name is to what was asked. The query itself is platform/core/src/file-query.ts,
  * read the same way by drive.file.search.
  */
+
+/** Filters display the last included day. Drive's before: operator excludes its date. */
+export const lastIncludedDay = (before?: string) => before ? addDays(before, -1) : "";
+
+export function modifiedRange(after: string, through: string): Pick<FileQuery, "after" | "before"> {
+  return { after: after || undefined, before: through ? addDays(through, 1) : undefined };
+}
 
 /** The page of results, as Google Drive keeps its search in the address (`/drive/search?q=`). */
 export const searchHref = (query: FileQuery) => `#/search?${new URLSearchParams({ q: formatFileQuery(query) }).toString()}`;

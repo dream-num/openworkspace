@@ -18,6 +18,33 @@ async function make(page: Page, kind: string, name: string, mediaType?: string) 
 const box = (page: Page) => page.getByRole("searchbox", { name: "Search in Drive" });
 const names = (page: Page) => page.getByRole("main").getByRole("row").locator("strong").allTextContents();
 
+test("Drive keeps the exclusive before date when choosing one day or a range", async ({ page }) => {
+  await page.goto("/#/files");
+  await page.getByRole("search").getByRole("button", { name: "Advanced search" }).click();
+  const form = page.getByRole("dialog", { name: "Advanced search" });
+  await form.getByLabel("Date modified").selectOption("custom");
+  const fields = form.locator(".dr-advanced-dates input");
+  await fields.first().fill("2028-02-20");
+  await form.getByRole("button", { name: "Choose the first day" }).click();
+  const picker = page.locator(".ow-range-popup");
+  await picker.getByRole("button", { name: "Single day" }).click();
+  await picker.locator('[data-date="2028-02-29"]').click();
+  await expect(fields.first()).toHaveValue("2028-02-29");
+  await expect(fields.last()).toHaveValue("2028-02-29");
+  await form.getByRole("button", { name: "Search", exact: true }).click();
+  await expect(page).toHaveURL(/after%3A2028-02-29.*before%3A2028-03-01/);
+  await page.getByRole("search").getByRole("button", { name: "Advanced search" }).click();
+  await expect(fields.last()).toHaveValue("2028-02-29");
+  await form.getByRole("button", { name: "Choose the first day" }).click();
+  await picker.locator('[data-date="2028-02-25"]').click();
+  await picker.locator('[data-date="2028-03-03"]').click();
+  await expect(fields.first()).toHaveValue("2028-02-25");
+  await expect(fields.last()).toHaveValue("2028-03-03");
+  await form.getByRole("button", { name: "Search", exact: true }).click();
+  await expect(page).toHaveURL(/after%3A2028-02-25.*before%3A2028-03-04/);
+  await expect(page.getByText("2028-02-25 to 2028-03-03", { exact: true }).first()).toBeVisible();
+});
+
 test("DS1: a slow Advanced search dialog gives feedback without moving the search field", async ({ page }) => {
   await page.goto("/#/files");
   const open = page.getByRole("search").getByRole("button", { name: "Advanced search" });

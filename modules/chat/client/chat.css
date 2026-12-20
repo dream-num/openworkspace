@@ -248,7 +248,7 @@ a.ch-row:not([aria-current]):hover, .ch-found:hover { background: var(--ow-color
 .ch-search-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 0 24px 16px; }
 .ch-search-form > * { max-width: 100%; }
 .ch-search-form input:not([type="checkbox"]):not([type="radio"]), .ch-search-form select, .ch-search-field, .ch-label input:not([type="checkbox"]):not([type="radio"]), .ch-label select { height: var(--ow-control-height-40); padding-inline: 12px; border: 1px solid var(--ow-color-outline); border-radius: var(--ow-radius-8); background-color: var(--ow-color-surface); font: inherit; color: var(--ow-color-on-surface); }
-.ch-search-form label { display: inline-flex; align-items: center; gap: 6px; }
+.ch-search-form .ow-range-field { display: inline-flex; align-items: center; gap: 6px; }
 
 /* Pictures, chips, badges */
 .ch-avatar { display: inline-grid; place-items: center; flex: 0 0 auto; width: 32px; height: 32px; border-radius: var(--ow-radius-circle); background: var(--ow-color-primary-container); color: var(--ow-color-on-primary-container); font-weight: var(--ow-font-weight-medium); object-fit: cover; }

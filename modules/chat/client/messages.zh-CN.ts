@@ -423,6 +423,8 @@ export default {
   "chat.call.start": "发起通话",
   "chat.call.options": "通话选项",
   "chat.call.person": "呼叫{name}",
+  "chat.call.schedule": "预约会议",
+  "chat.call.discussion": "与{name}的会议",
   "chat.call.sendLink": "发送 Meet 链接",
   "chat.huddle.card": "即时语音讨论",
   "chat.huddle.start": "发起即时语音讨论",

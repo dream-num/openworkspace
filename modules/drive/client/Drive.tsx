@@ -55,7 +55,7 @@ import { FileName } from "./FileName";
 import { drivePages, newSharedDriveRoute } from "./pages";
 import { uploadInParts } from "./resumable.ts";
 import { SearchBox, type SearchChip } from "./SearchBox";
-import { presetOf, presetRange, relevance, rememberSearch, searchHref, searchOf, startOfLocalDay, wordsText } from "./search";
+import { lastIncludedDay, presetOf, presetRange, relevance, rememberSearch, searchHref, searchOf, startOfLocalDay, wordsText } from "./search";
 import "./drive.css";
 
 
@@ -1071,8 +1071,8 @@ export function Drive({ app, route, files }: AppPageProps) {
   const modifiedName = (query: FileQuery) => {
     const preset = presetOf(query);
     return !preset ? undefined : preset !== "custom" ? dateName(preset, t)
-      : query.after && query.before ? t("drive.search.between", { after: query.after, before: query.before })
-        : query.after ? t("drive.search.afterDay", { day: query.after }) : t("drive.search.beforeDay", { day: query.before ?? "" });
+      : query.after && query.before ? t("drive.search.between", { after: query.after, before: lastIncludedDay(query.before) })
+        : query.after ? t("drive.search.afterDay", { day: query.after }) : t("drive.search.beforeDay", { day: lastIncludedDay(query.before) });
   };
   const places = ["my-files", "shared-with-me", "shared-drives", "starred", "trashed"] as const;
   const placeNames = { "my-files": "drive.myFiles", "shared-with-me": "drive.page.shared", "shared-drives": "drive.page.projects", starred: "drive.starred", trashed: "drive.page.trash" } as const;

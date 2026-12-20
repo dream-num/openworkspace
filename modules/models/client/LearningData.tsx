@@ -1,3 +1,4 @@
+import { DateRangeFields } from "@open-workspace/client-core/ui/DateRangeField";
 import { displayMoney } from "@open-workspace/client-core/localization";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { callCapability as capability } from "@open-workspace/client-core/capabilities";
@@ -607,14 +608,8 @@ export default function LearningDataTab({ canManageLearning = true }: { canManag
             <span>{t("models.learning.filterDepartments")}</span>
             <input value={dsDepts} onChange={(e) => setDsDepts(e.target.value)} placeholder={t("models.learning.filterDepartmentsPlaceholder")}/>
           </label>
-          <label className="md-field">
-            <span>{t("models.learning.periodStart")}</span>
-            <input type="date" value={dsPeriodStart} onChange={(e) => setDsPeriodStart(e.target.value)}/>
-          </label>
-          <label className="md-field">
-            <span>{t("models.learning.periodEnd")}</span>
-            <input type="date" value={dsPeriodEnd} onChange={(e) => setDsPeriodEnd(e.target.value)}/>
-          </label>
+          <DateRangeFields className="md-field" startLabel={t("models.learning.periodStart")} endLabel={t("models.learning.periodEnd")}
+            start={dsPeriodStart} end={dsPeriodEnd} onRange={(first, last) => { setDsPeriodStart(first); setDsPeriodEnd(last); }}/>
         </div>
         <fieldset className="md-choices">
           <legend>{t("models.learning.datasetKinds")}</legend>

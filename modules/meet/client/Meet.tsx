@@ -1,6 +1,7 @@
 import { displayDateFormatter } from "@open-workspace/client-core/model";
 import { lazy, Suspense, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
-import { appById, turnedOff, type AppPageProps } from "@open-workspace/client-core/apps";
+import { useMeetingScheduler } from "@open-workspace/client-core/meeting-scheduler";
+import type { AppPageProps } from "@open-workspace/client-core/apps";
 import { sessionScope, useSession } from "@open-workspace/client-core/account";
 import { PageSurface } from "@open-workspace/client-core/frames/PageSurface";
 import { LazyHairlineStage } from "@open-workspace/client-core/atmosphere";
@@ -99,6 +100,10 @@ function Home({ tab, phone, app }: { tab: "meetings" | "calls"; phone: boolean; 
   const t = useT();
   const wideSidebar = useSidebarHeaderAction();
   const locale = useLocale();
+  const scheduler = useMeetingScheduler();
+  const zone = useLocalizationPreferences()?.context.timeZone ?? deviceTimeZone();
+  const [day, setDay] = useState(() => todayIn(zone));
+  const schedule = scheduler.open && (() => scheduler.open?.({ date: day, onScheduled: setDay }));
   const [code, setCode] = useState("");
   const [problem, setProblem] = useState<string>();
   // Where the organization turned calls off, meetings are still planned and nothing that holds one is offered (RAT-01).
@@ -122,7 +127,7 @@ function Home({ tab, phone, app }: { tab: "meetings" | "calls"; phone: boolean; 
         </label>
         <button type="submit" className="mh-join" disabled={off || !code.trim()} title={off ? t("meet.home.callsOff") : undefined}>{t("meet.home.join")}</button>
       </form>
-      <NewMeeting off={off}/>
+      <NewMeeting off={off} schedule={schedule}/>
     </div> : undefined}
     sidebar={(
       <nav className={wideSidebar ? "mh-rail mh-rail-list" : "mh-rail"} aria-label={t("meet.home.rail")}>
@@ -149,18 +154,16 @@ function Home({ tab, phone, app }: { tab: "meetings" | "calls"; phone: boolean; 
     <main className="mh-main">
       {off && <p className="mh-problem" role="status">{t("meet.home.callsOff")}</p>}
       {problem && <p className="mh-problem" role="alert">{problem}</p>}
-      {tab === "calls" ? <Calls off={off}/> : <Meetings locale={locale} phone={phone} off={off}/>}
+      {tab === "calls" ? <Calls off={off}/> : <Meetings locale={locale} phone={phone} off={off} day={day} setDay={setDay} schedule={schedule}/>}
+      {scheduler.view}
     </main>
   </PageSurface>;
 }
 
 /** New meeting: for later, now, or scheduled in Calendar. */
-function NewMeeting({ compact = false, off = false }: { compact?: boolean; off?: boolean }) {
+function NewMeeting({ compact = false, off = false, schedule }: { compact?: boolean; off?: boolean; schedule?: () => void }) {
   const title = useId();
   const t = useT();
-  const servicesOff = useSession()?.servicesOff;
-  const calendarApp = appById("calendar");
-  const canSchedule = Boolean(calendarApp && !turnedOff(calendarApp, servicesOff));
   const [open, setOpen] = useState(false);
   const [link, setLink] = useState<MeetingView>();
   const [copied, setCopied] = useState(false);
@@ -187,10 +190,6 @@ function NewMeeting({ compact = false, off = false }: { compact?: boolean; off?:
     setOpen(false);
     try { go((await callCapability<{ meeting: MeetingView }>("meet.session.create", {})).meeting.code); } catch (error) { setProblem(errorText(error)); }
   };
-  const schedule = () => {
-    setOpen(false);
-    location.hash = "#/calendar?create=meeting";
-  };
   const copyLink = () => {
     if (!link) return;
     const url = `${location.origin}${location.pathname}#/meet/${link.code}`;
@@ -207,7 +206,7 @@ function NewMeeting({ compact = false, off = false }: { compact?: boolean; off?:
     {open && <div className="mh-menu" role="menu">
       <button type="button" role="menuitem" onClick={later}><Link size={20}/><span>{t("meet.home.forLater")}</span></button>
       <button type="button" role="menuitem" onClick={now} disabled={off} title={off ? t("meet.home.callsOff") : undefined}><Plus size={20}/><span>{t("meet.home.instant")}</span></button>
-      <button type="button" role="menuitem" onClick={canSchedule ? schedule : undefined} disabled={!canSchedule} title={!canSchedule ? t("meet.home.scheduleWhy") : undefined}><CalendarDays size={20}/><span>{t("meet.home.schedule")}</span></button>
+      <button type="button" role="menuitem" onClick={() => { setOpen(false); schedule?.(); }} disabled={!schedule} title={!schedule ? t("meet.home.scheduleWhy") : undefined}><CalendarDays size={20}/><span>{t("meet.home.schedule")}</span></button>
     </div>}
     {link && <div className="mh-dialog-backdrop" onClick={() => setLink(undefined)}>
       <div className="mh-dialog" role="dialog" aria-modal="true" aria-labelledby={title} onClick={(event) => event.stopPropagation()}>
@@ -250,7 +249,9 @@ function MeetingTime({ meeting, zone, locale }: { meeting: MeetingView; zone: st
   </div>;
 }
 
-function Meetings({ locale, phone, off }: { locale: string; phone: boolean; off: boolean }) {
+function Meetings({ locale, phone, off, day, setDay, schedule }: {
+  locale: string; phone: boolean; off: boolean; day: string; setDay(day: string): void; schedule?: () => void;
+}) {
   const t = useT();
   // The reader's own zone, as their settings resolved it (G7): their days and their clock, never the browser's unless they follow it.
   const zone = useLocalizationPreferences()?.context.timeZone ?? deviceTimeZone();
@@ -258,7 +259,6 @@ function Meetings({ locale, phone, off }: { locale: string; phone: boolean; off:
   const [attendeeNotes, setAttendeeNotes] = useState<AttendeeNotesView[]>([]);
   const [problem, setProblem] = useState<string>();
   const today = todayIn(zone);
-  const [day, setDay] = useState(today);
   const read = useCallback(() => { void callCapability<{ meetings: MeetingView[] }>("meet.meeting.list", {}).then((answer) => { setMeetings(answer.meetings); setProblem(undefined); }, (error) => { setMeetings(undefined); setProblem(errorText(error)); }); }, []);
   const readNotes = useCallback(() => { void callCapability<{ notes: AttendeeNotesView[] }>("meet.attendee.notes.list", { limit: 10 }).then((answer) => setAttendeeNotes(answer.notes), () => undefined); }, []);
   useEffect(read, [read]);
@@ -291,7 +291,7 @@ function Meetings({ locale, phone, off }: { locale: string; phone: boolean; off:
       <EmptyIllustration/>
       <h2>{t("meet.home.nothingToday")}</h2>
       <p>{t("meet.home.nothingTodayText")}</p>
-      <NewMeeting compact off={off}/>
+      <NewMeeting compact off={off} schedule={schedule}/>
     </div>}
     {onDay.length > 0 && <ul className="mh-list">
       {onDay.map((meeting) => <li key={meeting.id}>
