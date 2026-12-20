@@ -104,6 +104,19 @@ function reversedVerdict(text: string, prompt: string) {
   if (!/^\s*(?:yes\b|\u662f\u7684|\u5bf9\u7684|\u6ca1\u9519)/u.test(lead)) return false;
   const asked = /\b(?:is|was|would) (?:this|it|that) (?:an? )?([a-z]{4,})\s*\?/i.exec(prompt)?.[1]?.toLowerCase();
   if (asked && rest.some(line => line.trim().startsWith("no " + asked))) return true;
+  // Compare explicit conclusions, not every adjective in the evidence. A leading answer can
+  // reverse itself through a negative prefix as well as a separate "not".
+  const predicate = /\b([a-z]+)\s+(?:is|are|was|were|seem|seems)\s+(?:both\s+)?([a-z]{5,})\b/gu;
+  const initial = [...lead.matchAll(predicate)];
+  for (const line of rest) {
+    for (const [, subject, word] of line.matchAll(predicate)) {
+      for (const [, firstSubject, first] of initial) {
+        if (subject !== firstSubject && !/^\s*(?:so|therefore|thus|hence|in conclusion)\b/u.test(line)) continue;
+        const [longer, shorter] = first.length > word.length ? [first, word] : [word, first];
+        if (longer.endsWith(shorter) && /^(?:in|un|non|dis)$/u.test(longer.slice(0, -shorter.length))) return true;
+      }
+    }
+  }
   const claims = lead.match(/\b[a-z]{5,}\b|[\u4e00-\u9fff]{2,}/gu) ?? [];
   return rest.some(line => claims.some(term => {
     const at = line.indexOf(term);

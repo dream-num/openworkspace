@@ -73,6 +73,8 @@ export interface AgentTask {
   /** The model may need to return an entire HTML page in one validated tool call. */
   siteDraft?: boolean;
   lookup?: import("./lookup.ts").Lookup;
+  /** The caller asked to stop when the file does not allow edits. */
+  stoppedEdit?: () => string | undefined;
   /** Refresh an explicitly named, previously reviewed target through the normal tool gates. */
   initialRead?: { name: string; input: Record<string, unknown> };
   contextSources?: ContextSources;

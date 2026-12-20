@@ -11,6 +11,7 @@ export default {
   "copilot.lookup.chat": "Chat",
   "copilot.lookup.knowledge": "Knowledge",
   "copilot.lookup.confirmExternal": "Confirm before this action sends data outside the workspace.",
+  "copilot.lookup.editRequired": "You cannot edit this file with your current access. Ask the owner for Editor access.",
   "copilot.lookup.worksheet": "The requested worksheet could not be verified.",
   "copilot.lookup.total": "The requested total could not be verified.",
   "copilot.lookup.row": "The requested row is unavailable.",

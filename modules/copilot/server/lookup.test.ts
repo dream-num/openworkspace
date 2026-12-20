@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { AgentTool } from "./agent.ts";
 import { createTimeService, fixedClock } from "@open-workspace/intl/time";
-import { currentItem, eventTimes, lookupIntent, lookupRows, lookupSession, publicResult, readReference, shorterQuery } from "./lookup.ts";
+import { conditionalFile, currentItem, eventTimes, lookupIntent, lookupRows, lookupSession, publicResult, readReference, shorterQuery } from "./lookup.ts";
 import { supportedClaims } from "./lookup-claims.ts";
 
 function read(capability: string): AgentTool {
@@ -59,6 +59,24 @@ test("locating a file and recalling a note preserve discovery without bypassing 
   assert.equal(lookupIntent("Read back our previous notes.").specific, false);
   assert.equal(lookupIntent("Where is the shipment according to the invoice?").specific, true);
   assert.equal(lookupIntent("Where is the meeting on my calendar?").specific, true);
+});
+
+test("a conditional edit requires a named, unambiguous file and an explicit stop instruction", () => {
+  const prompt = "Update the Maple roster. If read-only, stop.";
+  const file = { id: "m", name: "Maple roster" };
+  assert.equal(lookupIntent(prompt).stopIfReadOnly, true);
+  assert.equal(lookupIntent("如果只读就保持原样，请修改这份文件。").stopIfReadOnly, true);
+  assert.equal(lookupIntent("Update the roster. If read-only, create a copy.").stopIfReadOnly, false);
+  assert.equal(conditionalFile(prompt, { files: [file] }), "m");
+  assert.equal(conditionalFile(prompt, { files: [file, file] }), undefined);
+  assert.equal(conditionalFile(prompt, { files: [file], next: "more" }), undefined);
+  assert.equal(conditionalFile(prompt, { files: [{ ...file, name: "Other roster" }] }), undefined);
+});
+
+test("reversed predicates in an affirmative answer need a correction", () => {
+  assert.equal(supportedClaims("Yes, both records are incomplete. The records are complete.", "Check", ["complete"], false), false);
+  assert.equal(supportedClaims("Yes, the west is available. The east is unavailable.", "Check", ["open"], false), true);
+  assert.equal(supportedClaims("Yes, both records are complete. The copies are valid.", "Check", ["complete"], false), true);
 });
 
 test("localized citation punctuation delimits an exact evidence URL", () => {

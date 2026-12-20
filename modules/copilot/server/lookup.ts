@@ -121,12 +121,21 @@ export function lookupIntent(prompt: string, prior?: PriorRead, calendarFollowUp
   const lookup = question.test(prompt) || publicSources || refresh || constrained || /\u63d0\u4f9b|\u62a5\u7ed9/iu.test(prompt);
   const guarded = /\bif\b[^.?!]{0,45}\bread[- ]only\b|(?:\u82e5|\u5982\u679c)[^\uff0c\u3002]{0,18}\u53ea\u8bfb/iu.test(prompt);
   const readOnly = lookup && (!change || /^(?:read[- ]only|\u53ea\u8bfb)|\u4e0d\u8981(?:\u4fee\u6539|\u5199\u5165|\u53d1\u9001)|\b(?:leave [^.]{0,32} unchanged|no changes|(?:do not|don't|never) (?:edit|modify|change|write|update|delete) anything)\b/iu.test(prompt) || publicSources);
+  const stopIfReadOnly = guarded && change && !readOnly && /\b(?:stop|do nothing|leave .{1,40}(?:unchanged|alone|as is)|skip (?:it|the edit))\b|\u505c\u6b62|\u4e0d\u8981\u6539|\u4fdd\u6301\u539f\u6837|\u8df3\u8fc7/iu.test(prompt);
   const related = !!prior && sources.length > 0 && /\b(?:previous|same|that|earlier|its|their)\b|\u521a\u624d|\u524d\u9762|\u540c\u4e00|\u4e0a\u6b21|\u90a3\u4e2a/iu.test(prompt);
   // Locating an item and recalling the person's notes use the existing discovery and memory paths.
   const locate = /^(?:where (?:is|are)|locate|find the location of) [^?]+\??$/iu.test(prompt.trim()) && !/\b(?:in|on|from|according to)\b/iu.test(prompt);
   const recall = /\b(?:read back|repeat|recall|remember) (?:my|our|the previous)\b/iu.test(prompt);
   const specific = !supplied && (publicSources || refresh || !outside && (sources.length > 0 || !locate && !recall && business.test(prompt)));
-  return { readOnly, constrained, related, subject: related && !publicSources ? relatedSubject : undefined, guarded, publicSources, sources, refresh, specific: readOnly && specific };
+  return { readOnly, constrained, stopIfReadOnly, related, subject: related && !publicSources ? relatedSubject : undefined, guarded, publicSources, sources, refresh, specific: readOnly && specific };
+}
+
+/** Search ranking alone cannot establish which file a conditional edit concerns. */
+export function conditionalFile(prompt: string, result: unknown) {
+  if (!record(result) || !Array.isArray(result.files) || result.files.length !== 1 || result.next || result.cursor) return;
+  const file = result.files[0];
+  if (!record(file) || typeof file.id !== "string" || typeof file.name !== "string" || !file.name.trim()) return;
+  if (prompt.toLowerCase().includes(file.name.toLowerCase())) return file.id;
 }
 
 export type LookupIntent = ReturnType<typeof lookupIntent>;

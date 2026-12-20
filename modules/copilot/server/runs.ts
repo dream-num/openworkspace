@@ -1,5 +1,5 @@
 import { authoringGuide, officeGuideRequest, researchGuide, researchTools, workspaceResearch, boardRequested, mentionsForms, mentionsSites, officeKindsInSpeech, referencesCurrentSite, requestsNewSite } from "./authoring.ts";
-import { currentItem, eventTimes, lookupIntent, lookupRows, lookupSession, messageTimes, publicResult, readReference } from "./lookup.ts";
+import { conditionalFile, currentItem, eventTimes, lookupIntent, lookupRows, lookupSession, messageTimes, publicResult, readReference } from "./lookup.ts";
 import { contextRecords, pageBudget, readPage, READ_CONTEXT, skillRecords, type ContextSources } from "@open-workspace/server-core/agent-access";
 import { recapRequest, repeatedTopic } from "./recap.ts";
 import { resolvePage, resolvePublication, pageIntent, pageLookup, searchMeasures, supportedNumber } from "./search-pages.ts";
@@ -433,6 +433,7 @@ interface Live {
   readFileIds?: Set<string>;
   readOnly?: boolean;
   confirmExternal?: boolean;
+  editGuard?: { reason?: string };
   sourceLookup?: ReturnType<typeof lookupSession>;
   /** Returned text snippets from BP30-labeled files read mid-run (V.4). */
   readLabeledSnippets?: string[];
@@ -1418,6 +1419,15 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           if (live.bounded && entry.id === "office.sheet.read") return selectedSheetResult(output, TOOL_TEXT);
           if (live.conversation && !live.bounded && !live.shared && mayChooseSources(live.base)) {
             rememberSearch(live.record, entry.id, output);
+          }
+          if (live.editGuard && entry.id === "drive.file.search") {
+            const id = conditionalFile(live.record.prompt, output);
+            const may = id && await options.documents?.capabilities?.(callerOf(acting(live)), id);
+            if (may && may.canRead && !may.canEdit) {
+              // A request to stop on read-only access also covers later calls in this batch.
+              live.readOnly = true;
+              live.editGuard.reason = (await copilotMessages(live.base))("copilot.lookup.editRequired");
+            }
           }
           let material = live.bounded?.material ? live.bounded.material(output) : output;
           if (live.mailReview && (entry.id === "mail.external.get" || entry.id === "mail.external.set")) {
@@ -2647,6 +2657,16 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           await finish(live, { state: "done", answer });
           return view(record, live);
         }
+        if (intent?.stopIfReadOnly) {
+          const active = resolved?.resources.length === 1 ? resolved.resources[0] : undefined;
+          if (active?.ref.type === FILE_RESOURCE && active.may.read && !active.may.edit && (currentItem(prompt) || active.name && prompt.toLowerCase().includes(active.name.toLowerCase()))) {
+            const answer = (await copilotMessages(context))("copilot.lookup.editRequired");
+            emit(live, { type: "text.done", message: randomUUID(), text: answer });
+            await finish(live, { state: "done", answer });
+            return view(record, live);
+          }
+          live.editGuard = {};
+        }
         live.readOnly = intent?.readOnly;
         if (intent?.readOnly) {
           // An unscoped question may surface an external proposal (AGT-23), but cannot run it silently.
@@ -2927,6 +2947,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
         };
         live.agent = selectedProvider.start({
           lookup: evidence,
+          ...(live.editGuard && { stoppedEdit: () => live.editGuard?.reason }),
           ...(!evidence && inherited.length > 0 && { authorizeHistory: async () => {
             for (const id of inherited) if (!await readable(id)) throw new WorkspaceError("forbidden", sourceUnavailable);
           } }),

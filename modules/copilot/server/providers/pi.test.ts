@@ -1480,6 +1480,29 @@ test("an unexpected tool call during a tool-free draft summary cannot repeat the
   assert.match(result.answer, /before I could verify/);
 });
 
+test("a stop requested on denied edit permission suppresses model guesses about roles", async () => {
+  let stopped: string | undefined;
+  const tool: AgentTool = {
+    ...sheetRead, capability: "drive.file.search", name: "drive_file_search", input: { type: "object" },
+    execute: async () => {
+      stopped = "Ask the owner for edit access.";
+      return { text: "Read only", isError: false };
+    },
+  };
+  const { models, asked } = scriptedModels([
+    { text: "You can change it.", toolCalls: [{ name: tool.name, id: "check", input: {} }] },
+    { text: "Any role works." },
+  ]);
+  const { hooks, events } = recorder();
+  const result = await piProvider(models).start({
+    system: "S", history: [], prompt: "Update my roster. Stop if read-only.", use: "copilot.chat", maxTurns: 3, context,
+    stoppedEdit: () => stopped,
+  }, [tool], hooks).done;
+  assert.equal(asked.length, 1);
+  assert.equal(result.answer, "Ask the owner for edit access.");
+  assert.doesNotMatch(JSON.stringify(events), /You can change it|Any role works/);
+});
+
 test("a directory selection reads the authorized hits and withholds ungrounded intermediate text", async () => {
   const prompt = "Which warehouse is named in the service contract?";
   const tools: AgentTool[] = [

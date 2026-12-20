@@ -861,8 +861,8 @@ export function piProvider(models: Pick<ModelService, "generate">): AgentProvide
           // that result and could request a second dispatch.
           if (task.linkedFlow && single?.name === "automation_flow_run" && task.flowQueued?.(single.id)) return { action: "end" };
           const direct = single && !task.sourceRead && !task.lookup ? verified.get(single.id) : undefined;
-          const reading = task.verifyNumber ? undefined : task.linkEvidence ? direct && verifiedLink(direct, task.linkEvidence)
-            : task.searchReadback?.() ?? (!task.authorizeSources && direct);
+          const reading = task.stoppedEdit?.() ?? (task.verifyNumber ? undefined : task.linkEvidence ? direct && verifiedLink(direct, task.linkEvidence)
+            : task.searchReadback?.() ?? (!task.authorizeSources && direct));
           verified.clear();
           if (reading) {
             // A search can acquire citations during the turn. Recheck them before emitting any evidence.
@@ -893,7 +893,7 @@ export function piProvider(models: Pick<ModelService, "generate">): AgentProvide
       agent.subscribe((event) => {
         // Tool selection can include plausible-looking speculation before any
         // data has been read. Only finishTurn may publish a direct lookup.
-        if ((task.authorizeHistory || task.lookup || task.historyTopic || cell || task.verifyNumber || task.requireReadback || task.searchReadback || task.linkEvidence) && (event.type === "message_update" || event.type === "message_end")) return;
+        if ((task.stoppedEdit || task.authorizeHistory || task.lookup || task.historyTopic || cell || task.verifyNumber || task.requireReadback || task.searchReadback || task.linkEvidence) && (event.type === "message_update" || event.type === "message_end")) return;
         if (event.type === "message_start" && event.message.role === "assistant") message = randomUUID();
         else if (event.type === "message_update" && event.assistantMessageEvent.type === "text_delta") {
           // Wait for the stop reason before showing text that could precede an outside call.
@@ -966,10 +966,10 @@ export function piProvider(models: Pick<ModelService, "generate">): AgentProvide
         if ((cell || task.requireReadback) && !publishedRead) {
           return { answer: "", state: "failed" as const, error: (await copilotMessages(task.context))(task.requireReadback === "publication" ? "copilot.lookup.sources" : "copilot.lookup.cells") };
         }
-        if ((task.authorizeHistory || task.authorizeSources) && !publishedRead) {
+        if ((task.stoppedEdit || task.authorizeHistory || task.authorizeSources) && !publishedRead) {
           // Text written while choosing tools may predate every read. Only the final answer can cite their results.
           const final = last?.stopReason === "stop" && answerBody(textOf(last.content)).trim();
-          if (final && task.authorizeHistory) hooks.event({ type: "text.done", message: randomUUID(), text: final });
+          if (final && (task.stoppedEdit || task.authorizeHistory)) hooks.event({ type: "text.done", message: randomUUID(), text: final });
           return final ? { state: "done" as const, answer: final } : { state: "failed" as const, answer: "" };
         }
         if (limited && pending.size) return { answer: "", state: "failed" as const, error: (await copilotMessages(task.context))("copilot.lookup.partial") };

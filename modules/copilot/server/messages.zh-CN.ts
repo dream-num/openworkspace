@@ -11,6 +11,7 @@ export default {
   "copilot.lookup.chat": "聊天",
   "copilot.lookup.knowledge": "知识",
   "copilot.lookup.confirmExternal": "此操作将向工作区外发送数据，请先确认。",
+  "copilot.lookup.editRequired": "你对这份文件没有编辑权限。请联系所有者授予编辑者权限后再修改。",
   "copilot.lookup.worksheet": "无法核实指定的工作表。",
   "copilot.lookup.total": "无法核实所需的合计值。",
   "copilot.lookup.row": "无法获取指定的行。",
