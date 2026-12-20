@@ -343,7 +343,7 @@ export const todoOperations = {
     ...command, idempotent: true, id: "todos.item.unschedule",
     acts: [{ act: "edit", resource: "todos.todo", target: "item" }],
     description: "Removes a to-do's planned block from the calendar and nothing else: the to-do stays in its list with its due date, to be planned again with todos.item.schedule.",
-    input: { type: "object", additionalProperties: false, required: ["item"], properties: { item: itemId } },
+    input: { type: "object", additionalProperties: false, required: ["item"], properties: { item: itemId, expectedVersion } },
     output: todoSchema,
   },
   completeItem: {

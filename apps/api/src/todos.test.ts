@@ -147,8 +147,10 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const moved = await http("todos.item.update", { item: pending.id, due: "2026-11-25" });
     assert.deepEqual([moved.due, moved.planned?.start, moved.planned?.afterDue], [{ date: "2026-11-25" }, "2026-11-26T14:00:00", true]);
 
-    // LAT-05: "Remove from calendar" takes the block and nothing else; it can be planned again.
-    const removed = await mcp("todos.item.unschedule", { item: pending.id });
+    // LAT-05: Clearing the schedule removes only the block. A stale edit cannot clear a newer plan.
+    const staleClear = await app.capability("todos.item.unschedule", { item: pending.id, expectedVersion: stretched.version }, grace);
+    assert.deepEqual([staleClear.status, staleClear.body.code], [409, "conflict"]);
+    const removed = await mcp("todos.item.unschedule", { item: pending.id, expectedVersion: moved.version });
     assert.deepEqual([removed.planned, removed.due, removed.state, removed.list], [undefined, { date: "2026-11-25" }, "open", "primary:grace"]);
     assert.deepEqual((await items({ list: "primary:grace" })).map((item) => item.id), [pending.id]);
     const again = await http("todos.item.schedule", { item: pending.id, start: "2026-11-24T09:00", end: "2026-11-24T10:00" });
