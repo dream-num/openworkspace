@@ -201,6 +201,13 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.deepEqual(plan.issues, []);
     assert.deepEqual(plan.samples.map(s => s.count).sort(), [2, 3, 4]);
     const { design } = plan;
+    const incomplete = await ok<ApprovalDesignReview>("approvals.template.plan", {
+      design, edits: [{ action: "replace", anchor: branch.id, node: {
+        ...branch, branches: [{ ...branch.branches[0], when: { kind: "leaf", field: "count", op: "gte", value: "" } }],
+      } }],
+    }, ada);
+    assert.equal(incomplete.issues.find(issue => issue.code === "value")?.nodeId, branch.id);
+    assert.deepEqual(incomplete.samples, []);
     const agent = await ok<{ id: string; name: string }>("copilot.agent.get", {}, ada);
     const secretary = () => inOwnConversation({
       workspace: orgId, role: "owner", channel: "http", requestId: randomUUID(), scopes: ["read", "write"],

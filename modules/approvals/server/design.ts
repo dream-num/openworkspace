@@ -109,7 +109,7 @@ export async function inspectDesign(context: ExecutionContext, design: ApprovalD
     }
     if (!fieldIds.has(expr.field) && !contextFields.includes(expr.field)) add("field", id);
     const value = expr.value;
-    if (value == null || !String(value).trim() || (expr.op === "in" && !Array.isArray(value))) add("value", id);
+    if (value == null || !String(value).trim() || (expr.op === "in" && !Array.isArray(value))) return add("value", id);
     if (expr.field.startsWith("$") || samples.length >= 24) return;
     const options = fields.find(field => field.id === expr.field)?.options;
     const other = options?.map(option => typeof option === "string" ? option : option.label).find(label => label !== value);
