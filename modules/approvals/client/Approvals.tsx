@@ -1,3 +1,6 @@
+import type { ApprovalCatalog, ApprovalReportFilter } from "@open-workspace/core/approvals";
+import { Categories } from "./Categories";
+import { Analytics } from "./Analytics";
 import { FormattedText } from "@open-workspace/client-core/ui/FormattedText";
 import { StageProgress } from "./StageProgress";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
@@ -17,7 +20,7 @@ import { Button } from "@open-workspace/client-core/ui/Button";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { PeoplePicker } from "@open-workspace/client-core/people/PeoplePicker";
 import {
-  Check, CircleCheckBig, Clock3, Copy, ExternalLink, FilePlus, LayoutTemplate, Send, Settings, X,
+  ArrowLeft, ChartColumn, ClipboardList, Tag, Check, CircleCheckBig, Clock3, Copy, ExternalLink, FilePlus, LayoutTemplate, Send, Settings, X,
 } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import {
@@ -73,7 +76,14 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
   const segment = pathPart.slice(base.length + 1).split("/")[0];
   const isTemplatesRoute = segment === "templates";
   const initialStarterSlug = new URLSearchParams(queryPart).get("starter") ?? undefined;
-  const detailId = segment && segment !== "templates" ? decodeURIComponent(segment) : "";
+  const managing = !embedded && ["categories", "analytics", "records"].includes(segment);
+  const records = managing && segment === "records";
+  const detailId = segment && !managing && !isTemplatesRoute ? decodeURIComponent(segment) : "";
+  const [catalog, setCatalog] = useState<ApprovalCatalog>();
+  const [catalogError, setCatalogError] = useState("");
+  const [category, setCategory] = useState<string>();
+  const [department, setDepartment] = useState<string>();
+  const [original, setOriginal] = useState(false);
 
   const [view, setView] = useState<ApprovalHubView>("awaiting_me");
   const [kindFilter, setKindFilter] = useState<ApprovalSubjectKind | "">("");
@@ -83,7 +93,7 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const filterCount = [kindFilter, stateFilter, templateFilter, personFilter, dateFrom, dateTo].filter(Boolean).length;
+  const filterCount = Number(category !== undefined) + Number(department !== undefined) + Number(original) + [kindFilter, stateFilter, templateFilter, personFilter, dateFrom, dateTo].filter(Boolean).length;
 
   const navigation = useRef<HTMLElement>(null);
   const queue = useRef<HTMLElement>(null);
@@ -92,6 +102,9 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
   const [templates, setTemplates] = useState<ApprovalTemplateView[]>([]);
   const [starters, setStarters] = useState<ApprovalStarterTemplate[]>([]);
   const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(0);
+  const [more, setMore] = useState(false);
+  const perPage = 100;
   const [busyId, setBusyId] = useState("");
   const [error, setError] = useState("");
   const [decisionError, setDecisionError] = useState("");
@@ -130,6 +143,30 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
     setRefreshTick((n) => n + 1);
   }
 
+  function showRecords(filter: ApprovalReportFilter = {}) {
+    setCategory(filter.categoryId);
+    setOriginal(Boolean(filter.original));
+    setDepartment(filter.departmentId);
+    setKindFilter(filter.kind ?? "");
+    setStateFilter(filter.state ?? "");
+    setTemplateFilter(filter.templateId ?? "");
+    setPersonFilter(null);
+    const days = activityCalendar();
+    setDateFrom(filter.dateFrom === undefined ? "" : days.day(filter.dateFrom));
+    setDateTo(filter.dateTo === undefined ? "" : days.day(filter.dateTo));
+    setView("all");
+    go(`#${base}/records`);
+  }
+
+  useEffect(() => {
+    if (embedded) return;
+    let live = true;
+    void approvalsApi.catalog().then(result => {
+      if (live) { setCatalog(result); setCatalogError(""); }
+    }).catch(cause => { if (live) setCatalogError(errorText(cause)); });
+    return () => { live = false; };
+  }, [embedded, locale, refreshTick, segment]);
+
   // Old Studio bookmarks still open the same template in the full center.
   useEffect(() => {
     if (embedded && isTemplatesRoute) window.location.replace(`#/approvals/templates${queryPart ? `?${queryPart}` : ""}`);
@@ -159,7 +196,8 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
   }, [baseCanManage, embedded, refreshTick]);
 
   // Keep the filtered list while navigating between requests in the reading pane.
-  const loadList = !isTemplatesRoute && !(embedded && detailId);
+  useEffect(() => setPage(0), [records, category, department, original, view, kindFilter, stateFilter, templateFilter, personFilter, dateFrom, dateTo]);
+  const loadList = (!managing || records) && !isTemplatesRoute && !(embedded && detailId);
   useEffect(() => {
     select(null);
     if (!loadList) return;
@@ -171,7 +209,9 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
     const to = days.bounds(dateTo);
     approvalsApi
       .listHub({
-        view,
+        view: records ? "all" : view,
+        records, offset: page * perPage, limit: perPage,
+        categoryId: category, departmentId: department, original,
         ...(kindFilter ? { kind: kindFilter } : {}),
         ...(stateFilter ? { state: stateFilter } : {}),
         ...(templateFilter ? { templateId: templateFilter } : {}),
@@ -182,6 +222,7 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
       .then((res) => {
         if (live) {
           setItems(res.items);
+          setMore(!!res.hasMore);
           if (view === "awaiting_me" && !filterCount) setAwaitingCount(res.items.length);
           setLoading(false);
         }
@@ -196,7 +237,7 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
     return () => {
       live = false;
     };
-  }, [loadList, detailId, view, kindFilter, stateFilter, templateFilter, personFilter, dateFrom, dateTo, refreshTick]);
+  }, [loadList, page, records, category, department, original, detailId, view, kindFilter, stateFilter, templateFilter, personFilter, dateFrom, dateTo, refreshTick]);
 
   useEffect(() => {
     const nav = navigation.current;
@@ -209,7 +250,7 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
     resize.observe(nav);
     reveal();
     return () => resize.disconnect();
-  }, [embedded, isTemplatesRoute, detailId, view, headerAction]);
+  }, [embedded, segment, catalog?.canManage, catalog?.canAnalyze, isTemplatesRoute, detailId, view, headerAction]);
 
   useEffect(() => {
     const list = queue.current;
@@ -254,7 +295,17 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
     setDecisionError("");
     setNotice("");
     setError("");
-    if (isTemplatesRoute || detailId) go(`#${base}`);
+    if (records) {
+      setCategory(undefined);
+      setDepartment(undefined);
+      setOriginal(false);
+      setTemplateFilter("");
+      setKindFilter("");
+      setStateFilter("");
+      setDateFrom("");
+      setDateTo("");
+    }
+    if (managing || isTemplatesRoute || detailId) go(`#${base}`);
   }
 
   if (embedded && isTemplatesRoute) return null;
@@ -269,7 +320,17 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
         <IconButton icon={FilePlus} size="sm" label={t("approvals.nav.newRequest")} onClick={() => setNewModalTemplateId("")}/>
       ) : undefined}
       sidebar={!embedded && (
-        <nav ref={navigation} className="ap-nav" aria-label={t("approvals.nav.label")}>
+        <nav ref={navigation} className="ap-nav" data-managing={managing || isTemplatesRoute} aria-label={t("approvals.nav.label")}>
+          {(managing || isTemplatesRoute) && <div className="ap-mobile-manage">
+            <Button icon={ArrowLeft} onClick={() => openHubView("awaiting_me")}>{t("approvals.action.back")}</Button>
+            <SelectControl aria-label={t("approvals.manage")} value={segment} onChange={e =>
+              e.target.value === "records" ? showRecords() : go(`#${base}/${e.target.value}`)}>
+              <option value="templates">{t("approvals.nav.templates")}</option>
+              {catalog?.canManage && <option value="categories">{t("approvals.categories")}</option>}
+              {(canManage || catalog?.canAnalyze) && <option value="records">{t("approvals.records")}</option>}
+              {catalog?.canAnalyze && <option value="analytics">{t("approvals.analytics")}</option>}
+            </SelectControl>
+          </div>}
           {!headerAction && (
             <button
               type="button"
@@ -282,35 +343,35 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
 
           <button
             type="button"
-            className={!isTemplatesRoute && !detailId && view === "awaiting_me" ? "ap-active" : undefined}
+            className={!managing && !isTemplatesRoute && !detailId && view === "awaiting_me" ? "ap-active" : undefined}
             onClick={() => openHubView("awaiting_me")}
           >
-            <Clock3 size={18} filled={!isTemplatesRoute && !detailId && view === "awaiting_me"} />
+            <Clock3 size={18} filled={!managing && !isTemplatesRoute && !detailId && view === "awaiting_me"} />
             <span>{t("approvals.view.awaiting_me")}</span>
             {awaitingCount > 0 && <span className="ap-badge-count">{awaitingCount}</span>}
           </button>
 
           <button
             type="button"
-            className={!isTemplatesRoute && !detailId && view === "sent" ? "ap-active" : undefined}
+            className={!managing && !isTemplatesRoute && !detailId && view === "sent" ? "ap-active" : undefined}
             onClick={() => openHubView("sent")}
           >
-            <Send size={18} filled={!isTemplatesRoute && !detailId && view === "sent"} />
+            <Send size={18} filled={!managing && !isTemplatesRoute && !detailId && view === "sent"} />
             <span>{t("approvals.view.sent")}</span>
           </button>
 
           <button
             type="button"
-            className={!isTemplatesRoute && !detailId && view === "decided_by_me" ? "ap-active" : undefined}
+            className={!managing && !isTemplatesRoute && !detailId && view === "decided_by_me" ? "ap-active" : undefined}
             onClick={() => openHubView("decided_by_me")}
           >
-            <CircleCheckBig size={18} filled={!isTemplatesRoute && !detailId && view === "decided_by_me"} />
+            <CircleCheckBig size={18} filled={!managing && !isTemplatesRoute && !detailId && view === "decided_by_me"} />
             <span>{t("approvals.view.decided_by_me")}</span>
           </button>
 
           <button
             type="button"
-            className={!isTemplatesRoute && !detailId && view === "copied_to_me" ? "ap-active" : undefined}
+            className={!managing && !isTemplatesRoute && !detailId && view === "copied_to_me" ? "ap-active" : undefined}
             onClick={() => openHubView("copied_to_me")}
           >
             <Copy size={18} />
@@ -319,14 +380,19 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
 
           <button
             type="button"
-            className={!isTemplatesRoute && !detailId && view === "all" ? "ap-active" : undefined}
+            className={!managing && !isTemplatesRoute && !detailId && view === "all" ? "ap-active" : undefined}
             onClick={() => openHubView("all")}
           >
             <Check size={18} />
             <span>{t("approvals.view.all")}</span>
           </button>
 
+          <button type="button" onClick={() => setDelegationOpen(true)}>
+            <Settings size={18} filled={delegationOpen} />
+            <span>{t("approvals.nav.delegations")}</span>
+          </button>
           <div className="ap-nav-divider" />
+          {(canManage || catalog?.canAnalyze || catalog?.canManage) && <strong className="ap-nav-group">{t("approvals.manage")}</strong>}
 
           <button
             type="button"
@@ -337,10 +403,12 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
             <span>{t("approvals.nav.templates")}</span>
           </button>
 
-          <button type="button" onClick={() => setDelegationOpen(true)}>
-            <Settings size={18} filled={delegationOpen} />
-            <span>{t("approvals.nav.delegations")}</span>
-          </button>
+          {catalog?.canManage && <button type="button" className={segment === "categories" ? "ap-active" : undefined}
+            onClick={() => go(`#${base}/categories`)}><Tag size={18}/>{t("approvals.categories")}</button>}
+          {(canManage || catalog?.canAnalyze) && <button type="button" className={records ? "ap-active" : undefined}
+            onClick={() => showRecords()}><ClipboardList size={18}/>{t("approvals.records")}</button>}
+          {catalog?.canAnalyze && <button type="button" className={segment === "analytics" ? "ap-active" : undefined}
+            onClick={() => go(`#${base}/analytics`)}><ChartColumn size={18}/>{t("approvals.analytics")}</button>}
         </nav>
       )}
       overlays={<>
@@ -350,6 +418,7 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
         </Suspense>}
         {newModalTemplateId !== null && (
           <RequestModal
+            categories={catalog?.categories}
             templates={templates}
             onOpenTemplates={canManage ? () => {
               setNewModalTemplateId(null);
@@ -375,7 +444,15 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
       </>}
     >
         <main className={embedded ? "ap-panel ap-inbox" : "ap-panel"}>
-          {detailId ? (
+          {catalogError && <p role="alert" className="ap-error">{catalogError}</p>}
+          {managing && !catalog ? (!catalogError && <LoadingBar/>) :
+            managing && segment === "categories" ? (catalog?.canManage
+              ? <Categories catalog={catalog} onChange={next => { setCatalog(next); refreshAll(); }}/>
+              : <p role="alert">{t("approvals.noCategories")}</p>) :
+            managing && segment === "analytics" ? (catalog?.canAnalyze
+              ? <Analytics catalog={catalog} onOpen={showRecords} initial={new URLSearchParams(queryPart).get("report")}/>
+              : <p role="alert">{t("approvals.denied")}</p>) :
+            detailId ? (
             <div className="ap-reader">
               {!embedded && items.length > 0 && (
                 <nav ref={queue} className="ap-queue" aria-label={t(`approvals.view.${view}`)}>
@@ -405,6 +482,7 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
             </div>
           ) : isTemplatesRoute ? (
             <TemplateDesigner
+              categories={catalog?.categories ?? []}
               templates={templates}
               starters={starters}
               canManage={canManage}
@@ -416,7 +494,7 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
           ) : (
             <>
               <div className="ap-panel-head">
-                <h1>{t(`approvals.view.${view}`)}</h1>
+                <h1>{t(records ? "approvals.records" : `approvals.view.${view}`)}</h1>
                 {embedded ? (
                   <a className="ap-btn-inline" href="#/approvals">
                     {t("approvals.inbox.open")} <ExternalLink size={16} />
@@ -439,16 +517,22 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
                 )}
               </div>
 
+              {records && <p className="ap-caption">{t("approvals.recordsHint")}</p>}
               <div className="ap-filters" id={embedded ? undefined : "ap-filters"} data-expanded={filtersOpen}>
                 <label>
                   <span className={embedded ? "sr-only" : undefined}>{t("approvals.filter.kind")}</span>
                   <SelectControl value={kindFilter} onChange={(e) => {
                     const kind = e.target.value as ApprovalSubjectKind | "";
                     setKindFilter(kind);
+                    if (kind && !["template", "file"].includes(kind)) {
+                      setCategory(undefined);
+                      setDepartment(undefined);
+                      setOriginal(false);
+                    }
                     if (kind && kind !== "template") setTemplateFilter("");
                   }}>
                     <option value="">{t("approvals.filter.all")}</option>
-                    {approvalSubjectKinds.map((k) => (
+                    {approvalSubjectKinds.filter(k => !records || k === "template" || k === "file").map((k) => (
                       <option key={k} value={k}>
                         {t(`approvals.subject.${k}`)}
                       </option>
@@ -457,6 +541,33 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
                 </label>
 
                 {!embedded && <>
+                  {(!kindFilter || ["template", "file"].includes(kindFilter)) && <>
+                    <label><span>{t("approvals.classification")}</span>
+                      <SelectControl value={category === undefined ? "" : "c" + category}
+                        onChange={e => setCategory(e.target.value ? e.target.value.slice(1) : undefined)}>
+                        <option value="">{t("approvals.filter.all")}</option>
+                        {catalog?.categories.filter(c => original || !c.mergedInto).map(c => <option key={c.id} value={"c" + c.id}>{c.name}</option>)}
+                        <option value="c">{t("approvals.unclassified")}</option>
+                      </SelectControl>
+                    </label>
+                    {!!catalog?.departments.length && <label><span>{t("approvals.department")}</span>
+                      <SelectControl value={department === undefined ? "" : "d" + department}
+                        onChange={e => setDepartment(e.target.value ? e.target.value.slice(1) : undefined)}>
+                        <option value="">{t("approvals.filter.all")}</option>
+                        {catalog.departments.map(d => <option key={d.id} value={"d" + d.id}>{d.name}</option>)}
+                        <option value="d">{t("approvals.noDepartment")}</option>
+                      </SelectControl>
+                    </label>}
+                    {catalog?.categories.some(c => c.mergedInto) && <label><span>{t("approvals.grouping")}</span>
+                      <SelectControl value={original ? "original" : "current"} onChange={e => {
+                        setOriginal(e.target.value === "original");
+                        setCategory(undefined);
+                      }}>
+                        <option value="current">{t("approvals.combined")}</option>
+                        <option value="original">{t("approvals.original")}</option>
+                      </SelectControl>
+                    </label>}
+                  </>}
                   <label>
                     <span>{t("approvals.filter.state")}</span>
                     <SelectControl value={stateFilter} onChange={(e) => setStateFilter(e.target.value as ApprovalRequestStatus | "")}>
@@ -516,6 +627,9 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
                   </div>
                   {filterCount > 0 && (
                     <button type="button" onClick={() => {
+                      setCategory(undefined);
+                      setOriginal(false);
+                      setDepartment(undefined);
                       setKindFilter("");
                       setStateFilter("");
                       setTemplateFilter("");
@@ -629,6 +743,7 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
                         <span>{t("approvals.detail.requester", { name: item.requester.name })}</span>
                         {item.fileVersionNumber !== undefined && <strong>{t("approvals.fileVersion", { version: item.fileVersionNumber })}</strong>}
                         {item.dueAt && item.status === "pending" && <span>{t("approvals.due", { date: formatTime(item.dueAt, locale) })}</span>}
+                        {(item.kind === "file" || item.kind === "template") && <span>{item.classification?.name ?? t("approvals.unclassified")}</span>}
                         {item.templateName && <span>{item.templateName}</span>}
                         {item.currentStepLabel && <span>{item.currentStepLabel}</span>}
                         {item.amount !== undefined && (
@@ -646,6 +761,11 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
                   })}
                 </div>
               )}
+              {!loading && (more || page > 0) && <div className="ap-actions">
+                <Button disabled={page === 0} onClick={() => setPage(page - 1)}>{t("approvals.page.previous")}</Button>
+                <span>{t("approvals.page.number", { page: page + 1 })}</span>
+                <Button disabled={!more} onClick={() => setPage(page + 1)}>{t("approvals.page.next")}</Button>
+              </div>}
             </>
           )}
           {confirm && <ConfirmAction

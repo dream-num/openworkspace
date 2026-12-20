@@ -1,6 +1,10 @@
 // Drive's messages in English, their source (ICU MessageFormat).
 // Written by the catalog generator of G3.1; kept by hand from now on.
 export default {
+  "drive.approvals.category": "Business category",
+  "drive.approvals.unclassified": "Unclassified",
+  "drive.approvals.categoryLabel": "Business category · {name}",
+  "drive.approvals.categoriesUnavailable": "Couldn’t load categories. You can still request approval without a category.",
   "drive.review.fitContent": "Fit to content",
   "drive.review.nextSlide": "Next slide",
   "drive.review.previousSlide": "Previous slide",

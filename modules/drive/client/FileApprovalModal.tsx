@@ -2,7 +2,7 @@ import ReviewFiles from "./ReviewFiles";
 import { FormattedTextEditor } from "@open-workspace/client-core/ui/FormattedText";
 import { Suspense, useEffect, useState } from "react";
 import { appById } from "@open-workspace/client-core/apps";
-import type { ApprovalAttachment } from "@open-workspace/core/approvals";
+import type { ApprovalAttachment, ApprovalCatalog, ApprovalCategory } from "@open-workspace/core/approvals";
 import type {
   DriveApprovalPolicy, FileApprovalMode, FileApprovalTarget, FileApprovalTargetKind, FileApprovalView,
 } from "@open-workspace/core/drive-approvals";
@@ -62,6 +62,16 @@ export default function FileApprovalModal({ file, policy, onClose, onRequested }
   const [dueDate, setDueDate] = useState("");
   const Materials = appById("approvals")?.approvalMaterials;
   const [files, setFiles] = useState<ApprovalAttachment[]>([]);
+  const [categories, setCategories] = useState<ApprovalCategory[]>([]);
+  const [categoryId, setCategoryId] = useState("");
+  useEffect(() => {
+    if (!appById("approvals")) return;
+    let live = true;
+    void callCapability<ApprovalCatalog>("approvals.category.list", {}).then(result => {
+      if (live) setCategories(result.categories.filter(c => c.enabled));
+    }).catch(() => { if (live) setError(t("drive.approvals.categoriesUnavailable")); });
+    return () => { live = false; };
+  }, [t]);
   const [relatedRequestIds, setRelatedRequestIds] = useState<string[]>([]);
   const attachmentIds = files.map(file => file.fileId);
   const [lockOnRequest, setLockOnRequest] = useState(false);
@@ -177,6 +187,7 @@ export default function FileApprovalModal({ file, policy, onClose, onRequested }
         ...(dueAt !== undefined ? { dueAt } : {}),
         lockOnRequest,
         ...(attachmentIds.length ? { attachmentIds } : {}),
+        ...(categoryId && { categoryId }),
         ...(relatedRequestIds.length ? { relatedRequestIds } : {}),
       });
       onRequested(created);
@@ -205,7 +216,7 @@ export default function FileApprovalModal({ file, policy, onClose, onRequested }
 
   function close() {
     if (busy) return;
-    if (unadded || approvers.length || message || files.length || relatedRequestIds.length || dueDate || lockOnRequest) return setDiscard(true);
+    if (categoryId || unadded || approvers.length || message || files.length || relatedRequestIds.length || dueDate || lockOnRequest) return setDiscard(true);
     onClose();
   }
 
@@ -308,6 +319,13 @@ export default function FileApprovalModal({ file, policy, onClose, onRequested }
         </ol>}
       </fieldset>
 
+      {categories.length > 0 && <label className="dr-labels-field">
+        <span>{t("drive.approvals.category")}</span>
+        <SelectControl value={categoryId} disabled={busy} onChange={event => setCategoryId(event.target.value)}>
+          <option value="">{t("drive.approvals.unclassified")}</option>
+          {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+        </SelectControl>
+      </label>}
       <div className="dr-approval-row-grid">
         <label className="dr-labels-field">
           <span>{t("drive.approvals.order")}</span>

@@ -1,6 +1,7 @@
 import type { ApprovalCover } from "@open-workspace/core/approvals";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import type {
+  ApprovalCatalog, ApprovalCategoryEdit, ApprovalReport, ApprovalReportFilter, ApprovalReportPreset,
   ApprovalAgentDelegationView,
   ApprovalAttachment,
   ApprovalChainSpec,
@@ -56,7 +57,17 @@ export interface OrgRoleOption {
 }
 
 export const approvalsApi = {
+  catalog: () => callCapability<ApprovalCatalog>("approvals.category.list", {}),
+  changeCategory: (input: ApprovalCategoryEdit) => callCapability<ApprovalCatalog>("approvals.category.change", input),
+  report: (filter: ApprovalReportFilter) => callCapability<ApprovalReport>("approvals.report.get", filter),
+  saveReport: (input: { revision: number; name?: string; remove?: string; filter?: ApprovalReportFilter; frequency?: ApprovalReportPreset["frequency"] }) =>
+    callCapability<{ id: string }>("approvals.report.save", input),
   listHub: (input: {
+    records?: boolean;
+    offset?: number;
+    categoryId?: string;
+    departmentId?: string;
+    original?: boolean;
     view?: ApprovalHubView;
     kind?: ApprovalSubjectKind;
     state?: ApprovalRequestStatus;

@@ -28,6 +28,7 @@ import { FormFieldsInput } from "./FormFieldsInput";
 import "./approvals.css";
 
 interface RequestModalProps {
+  categories?: import("@open-workspace/core/approvals").ApprovalCategory[];
   templates: ApprovalTemplateView[];
   initialTemplateId?: string;
   onOpenTemplates?: () => void;
@@ -83,6 +84,8 @@ function RequestForm({ props, template, scope, draftKey, select, reset }: {
   scope: string; draftKey: string; select: (id: string) => void; reset: () => void;
 }) {
   const { templates, onClose } = props;
+  const categories = "categories" in props ? props.categories : undefined;
+  const category = categories?.find(c => c.id === (template?.publishedCategory ?? template?.category));
   const host = "onSubmit" in props ? props : undefined;
   const { onOpenTemplates } = "onCreated" in props ? props : {};
   const initialTitle = host?.initialTitle ?? "";
@@ -216,7 +219,7 @@ function RequestForm({ props, template, scope, draftKey, select, reset }: {
         <p className="ap-modal-body ap-muted">{t(onOpenTemplates ? "approvals.new.noTemplates" : "approvals.new.askAdmin")}</p>
       ) : (
         <div className={choosing ? "ap-modal-body" : "ap-modal-body ap-modal-grid"}>
-          {choosing ? <TemplateChooser templates={published} scope={scope} pick={pick}/> : <>
+          {choosing ? <TemplateChooser categories={categories} templates={published} scope={scope} pick={pick}/> : <>
           <div className="ap-form" ref={fields}>
             <div className="ap-row">
               <label className="ap-field" style={{ flex: 1 }}>
@@ -236,6 +239,7 @@ function RequestForm({ props, template, scope, draftKey, select, reset }: {
               </ConfirmAction>}
             </div>}
 
+            {category && <span className="ap-muted">{t("approvals.categoryLabel", { name: category.name })}</span>}
             {template?.description && <p className="ap-muted">{savedStarterText(template.slug, "description", template.description, locale)}</p>}
 
             <label className="ap-field">

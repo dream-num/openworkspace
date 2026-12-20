@@ -36,6 +36,7 @@ import { localizeStarter } from "./starters";
 import { approvalsApi, type DepartmentOption, type OrgRoleOption } from "./api";
 
 interface TemplateDesignerProps {
+  categories: import("@open-workspace/core/approvals").ApprovalCategory[];
   templates: ApprovalTemplateView[];
   starters: ApprovalStarterTemplate[];
   canManage: boolean;
@@ -133,11 +134,13 @@ function createEmptyDraft(t: ReturnType<typeof useT>) {
   };
 }
 
-const categories = ["general", "finance", "hr", "travel", "procurement", "legal"];
-
-export function TemplateDesigner({ templates, starters: originals, canManage, initialStarterSlug, initialEditId, onRefresh, onStartRequest }: TemplateDesignerProps) {
+export function TemplateDesigner({ categories, templates, starters: originals, canManage, initialStarterSlug, initialEditId, onRefresh, onStartRequest }: TemplateDesignerProps) {
   const t = useT();
   const locale = useLocale();
+  function activeCategory(id: string) {
+    const selected = categories.find(c => c.id === id);
+    return selected?.mergedInto ?? (selected?.enabled ? id : categories.find(c => c.enabled)?.id ?? id);
+  }
   const starters = useMemo(() => originals.map((item) => localizeStarter(item, locale)), [originals, locale]);
 
   const [groups, setGroups] = useState<{ id: string; name: string }[]>([]);
@@ -151,7 +154,8 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const scope = useApprovalScope();
-  const [resumeKey, setResumeKey] = useState("");
+  const [draftSource, setDraftSource] = useState("");
+  const resumeKey = scope && draftSource && scope + ".template." + draftSource;
   const [draftError, setDraftError] = useState(false);
   const [restored, setRestored] = useState(false);
   const baseline = useRef("");
@@ -161,7 +165,7 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
     baseline.current = JSON.stringify(original);
     const current = saved?.original === baseline.current ? saved : undefined;
     setDraft(current?.draft ?? original);
-    setResumeKey(key);
+    setDraftSource(source);
     setAdvanced(current?.advanced ?? detailed);
     setRestored(!!current);
     setDraftError(false);
@@ -209,7 +213,7 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
       id: "",
       name: starter.name,
       slug: templates.some(item => item.slug === starter.slug) ? "" : starter.slug,
-      category: starter.category,
+      category: activeCategory(starter.category),
       description: starter.description,
       scopeDepartmentId: "",
       submitterAudience: { kind: "everyone" } as ApprovalSubmitterAudience,
@@ -264,7 +268,7 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
   function openNew() {
     setError("");
     setNotice("");
-    begin(createEmptyDraft(t), "new", false);
+    begin({ ...createEmptyDraft(t), category: activeCategory("general") }, "new", false);
     setVersions([]);
   }
 
@@ -277,7 +281,7 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
         ...(!templates.some(item => item.slug === starter.slug) ? { slug: starter.slug } : {}),
         name: starter.name,
         description: starter.description,
-        category: starter.category,
+        category: activeCategory(starter.category),
         formSchema: starter.formSchema,
         chainSpec: starter.chainSpec,
         specialCases: starter.specialCases,
@@ -331,7 +335,7 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
       }
       baseline.current = JSON.stringify(next);
       writeDraft(resumeKey);
-      setResumeKey(scope && scope + ".template.edit." + next.id);
+      setDraftSource("edit." + next.id);
       setRestored(false);
       setNotice(publish ? t("approvals.templates.publishedNotice") : t("approvals.templates.savedNotice"));
       onRefresh();
@@ -848,21 +852,12 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
                 <span>{t("approvals.designer.name")}</span>
                 <input type="text" value={savedStarterText(draft.slug, "name", draft.name, locale)} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
               </label>
-              {advanced && <><label className="ap-field" style={{ flex: 1 }}>
-                <span>{t("approvals.designer.category")}</span>
-                <SelectControl value={categories.includes(draft.category) ? draft.category : ""}
-                  onChange={(e) => setDraft({ ...draft, category: e.target.value })}>
-                  {categories.map(key => <option key={key} value={key}>{t(`approvals.category.${key}`)}</option>)}
-                  <option value="">{t("approvals.form.otherOption")}</option>
+              <label className="ap-field" style={{ flex: 1 }}>
+                <span>{t("approvals.classification")}</span>
+                <SelectControl value={draft.category} onChange={e => setDraft({ ...draft, category: e.target.value })}>
+                  {categories.filter(c => c.enabled).map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
                 </SelectControl>
               </label>
-              {!categories.includes(draft.category) && (
-                <label className="ap-field" style={{ flex: 1 }}>
-                  <span>{t("approvals.form.otherPlaceholder")}</span>
-                  <input type="text" value={draft.category} onChange={(e) => setDraft({ ...draft, category: e.target.value })} />
-                </label>
-              )}
-              </>}
               {(departments.length > 0 || draft.scopeDepartmentId) && <label className="ap-field" style={{ flex: 1 }}>
                 <span>{t("approvals.designer.scopeDepartment")}</span>
                 <SelectControl
@@ -1473,6 +1468,7 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
                       <div className="ap-row">
                         <strong>{savedStarterText(tpl.slug, "name", tpl.name, locale)}</strong>
                         <span className={`ap-pill ap-pill-status-${tpl.status}`}>{t(`approvals.status.${tpl.status}`)}</span>
+                        <span className="ap-muted">{categories.find(c => c.id === tpl.category)?.name}</span>
                         {tpl.activeVersion > 0 && (
                           <span className="ap-pill">{t("approvals.versionBadge", { version: tpl.activeVersion })}</span>
                         )}
@@ -1521,7 +1517,7 @@ export function TemplateDesigner({ templates, starters: originals, canManage, in
                   <div>
                     <div className="ap-row" style={{ justifyContent: "space-between", marginBottom: 6 }}>
                       <strong>{starter.name}</strong>
-                      <span className="ap-pill">{t(`approvals.category.${starter.category}`)}</span>
+                      <span className="ap-pill">{categories.find(c => c.id === activeCategory(starter.category))?.name ?? t(`approvals.category.${starter.category}`)}</span>
                     </div>
                     <p className="ap-muted">{starter.description}</p>
                   </div>

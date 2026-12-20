@@ -1,6 +1,10 @@
 // Drive's messages in Simplified Chinese.
 // Written by the catalog generator of G3.1; kept by hand from now on.
 export default {
+  "drive.approvals.category": "业务分类",
+  "drive.approvals.unclassified": "未分类",
+  "drive.approvals.categoryLabel": "业务分类 · {name}",
+  "drive.approvals.categoriesUnavailable": "暂时无法加载业务分类，仍可按未分类发起审批。",
   "drive.review.fitContent": "适应画板内容",
   "drive.review.nextSlide": "下一张幻灯片",
   "drive.review.previousSlide": "上一张幻灯片",

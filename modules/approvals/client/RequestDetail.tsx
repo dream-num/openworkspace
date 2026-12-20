@@ -373,6 +373,7 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
           <PersonChip id={detail.requesterId} name={detail.requesterName} size={22} />
           {requesterAfter}
         </span>
+        <span>{t("approvals.categoryLabel", { name: detail.classification?.name ?? t("approvals.unclassified") })}</span>
         {detail.templateName && <span>{t("approvals.detail.template", { name: detail.templateName })}</span>}
         <span>{formatTime(detail.createdAt, locale)}</span>
       </div>

@@ -359,6 +359,9 @@ export function FileApprovalsPanel({ file, catalog, focusApprovalId, previewFile
             {t(`drive.approvals.modeShort.${approval.mode}`)}
           </span>
         </div>
+        {appById("approvals") && <span className="dr-approval-meta">
+          {t("drive.approvals.categoryLabel", { name: approval.classification?.name ?? t("drive.approvals.unclassified") })}
+        </span>}
         {approval.requestedBy && (
           <p className="dr-approval-requester">
             <InlinePerson

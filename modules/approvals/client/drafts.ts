@@ -1,8 +1,9 @@
-import { useSession } from "@open-workspace/client-core/account";
+import { currentSession, useSession } from "@open-workspace/client-core/account";
 
 /** Keep unfinished forms in this tab only, isolated by workspace, user and template version. */
 export function useApprovalScope() {
-  const principal = useSession()?.principal;
+  const session = useSession();
+  const principal = (session === undefined ? currentSession() : session)?.principal;
   return principal?.workspace?.id && principal.user?.id
     ? "ows.approvals." + principal.workspace.id + "." + principal.user.id : "";
 }
