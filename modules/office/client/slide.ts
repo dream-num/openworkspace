@@ -623,10 +623,11 @@ export const mount: MountEditor<SlideSession> = async (container, file, data, op
         const host = container.querySelector<HTMLElement>("[data-slide-canvas-host='true']");
         if (!host?.clientWidth || !host.clientHeight || !host.querySelector("canvas")) return false;
         const page = deck.getActiveSlide()?.getPageSize() ?? deck.getPageSize();
-        const gutter = 12;
+        // Slides scales its 40-unit canvas margins with the page. Fit both to avoid a second scroll surface.
+        const margin = 40;
         const zoomRatio = Math.min(
-          Math.max(1, host.clientWidth - 2 * gutter) / page.width,
-          Math.max(1, host.clientHeight - 2 * gutter) / page.height,
+          host.clientWidth / (page.width + 2 * margin),
+          host.clientHeight / (page.height + 2 * margin),
         );
         await injector.get(ICommandService).executeCommand(SetSlideZoomRatioOperation.id,
           { unitId: file.id, zoomRatio }, { onlyLocal: true });
