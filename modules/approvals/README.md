@@ -9,7 +9,7 @@ Technical design: [DESIGN.md](DESIGN.md). Implementation plan: [PLAN.md](PLAN.md
 | Work packages | BP55 Step 2 |
 | Requirements | Part B (B.2, B.3, B.3a, B.4), C.4, C.5, Part F |
 | Depends on | `platform/core`, `platform/server-core`, `platform/client-core`, `platform/intl` |
-| Today | Built (`server/`, `client/`, `skills/admin-approvals/`, migrations `635`–`639` and `875`). |
+| Today | Built (`server/`, `client/`, `skills/admin-approvals/`, migrations `635`–`639`, `875` and `876`). |
 
 The `organization_head` step resolves active business heads from the directory at routing time. The requester cannot approve their own submission. When no eligible head remains, preview and submission report a blocking issue even if the template normally falls back to administrators. An explicit administrator target remains available for administrative approvals.
 
@@ -25,8 +25,15 @@ File attachments use the Drive port to record a version at submission. Readers n
 
 Choose cover in a leave request, or open **Delegations** in the Approval Center. Leave cover starts only after final approval and within the chosen dates. One active or scheduled rule is supported per person. Choosing specific templates excludes Drive. Including pending work transfers eligible undecided assignments. Clear the rule to reclaim them.
 
+### Business categories and reports
+
+For BP55 B.2–B.4 (**prepare**, **decide**, **review**), open **Approval Center → Business categories** or **Admin → Apps → Approvals**. Both edit the same organization catalog. Ten localized categories are available initially. New templates select an active category. Drive requests can leave it blank. Submitted names and requester departments stay with the request across subsequent changes.
+
+Grant `approvals.categories.manage` for the organization catalog. Grant `approvals.analytics.read` for organization or department aggregates. Neither gives access to individual requests. **Approval records** filters visible template and Drive records. **Analytics** groups requests by category, department, template, stage or date. A person can export aggregates to CSV and save private reports with optional weekly or monthly notifications. The default date range rolls over the last 30 calendar days.
+
 ## Owns
 
+- Business categories and personal report definitions (`approvals_settings`), category selection and report aggregation
 - The full Approval Center at `#/approvals` and its Awaiting me view in Studio at `#/flows/approvals`. Studio shows pending decisions. Creation, history, delegation and template editing live in the center. Old Studio template links forward the selected starter.
 - Approval templates and immutable template versions (`approvals_templates`, `approvals_template_versions`)
 - Dedicated approval request records, chain steps, decisions, comments, and Chat card bindings (`approvals_requests`, `approvals_steps`, `approvals_comments`, `approvals_chat_cards`)
@@ -39,7 +46,8 @@ The Approval Center and Studio send the displayed `actionableStepId` as `stepId`
 ## Offers to others
 
 - `APPROVAL_CARD_ACTIONS` (`platform/server-core/src/approvals.ts`): hydrates live approval Chat cards and validates Approve/Decline card clicks
-- Declared events: `approvals.request.created`, `approvals.request.assigned`, `approvals.request.decided`, `approvals.request.returned`, `approvals.request.withdrawn`, `approvals.request.completed`, `approvals.template.published`
+- Declared events: `approvals.request.created`, `approvals.request.assigned`, `approvals.request.decided`, `approvals.request.returned`, `approvals.request.withdrawn`, `approvals.request.completed`, `approvals.template.published`, `approvals.category.changed`, `approvals.report.changed`
+- Additional admin privileges: `approvals.categories.manage` (organization) and `approvals.analytics.read` (organization or department)
 - Declared admin privilege: `approvals.templates.manage` (`departmentScopable: true`)
 
 ## Plan
