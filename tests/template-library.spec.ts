@@ -32,7 +32,8 @@ test("a library type can publish an upload that a member finds, previews and cop
     await member.getByRole("tab", { name: /Organization templates/ }).click();
     await member.getByRole("button", { name: "Template gallery" }).click();
     await member.getByLabel("Published for").selectOption("organization");
-    await member.getByLabel("Template type", { exact: true }).selectOption(typeId);
+    const categories = member.getByRole("group", { name: "Template category" });
+    await categories.getByRole("button", { name: type + " · Organization", exact: true }).click();
     const search = member.getByRole("searchbox", { name: "Search templates" });
     await search.fill("absent");
     await expect(member.getByText("No matching templates.")).toBeVisible();
@@ -46,6 +47,93 @@ test("a library type can publish an upload that a member finds, previews and cop
     await call(admin, "office.template.type.update", { id: typeId, expectedVersion: 1, archived: true });
     expect(await call(member, "office.doc.read", { id })).toContain("We spotted nine swifts.");
     expect(await call(member, "office.template.org.list", { typeId })).toEqual([]);
+  } finally {
+    await closeAccounts(pages);
+  }
+});
+
+test("built-ins keep their defaults and only populated categories appear to members", async ({ browser }) => {
+  test.slow();
+  const pages = await prepareAccounts(browser, "Grace Hopper");
+  const [admin, member] = pages;
+  const name = "Registration desk";
+  const kind = "form";
+  const visibility = (hidden: boolean) => call(admin, "office.template.builtin.visibility", {
+    id: "event-registration", kind, scope: "organization", hidden,
+  });
+  try {
+    await workTogetherInNewOrganization(admin, member, `Starter library ${Date.now()}`);
+    const unavailable = "Previous starters";
+    await call(admin, "office.template.type.create", {
+      name: unavailable, kind, scope: "organization", starterIds: ["previous-starter"],
+    });
+    await visit(admin, "#/admin/p/office.document-management");
+    await admin.getByRole("button", { name: "Template categories" }).click();
+    await admin.getByLabel("Category name").fill(name);
+    await admin.getByLabel("Visible to", { exact: true }).selectOption("organization");
+    await admin.getByLabel("Target editor").selectOption(kind);
+    await admin.getByText(/Built-in templates \(0 selected\)/).click();
+    await admin.getByRole("checkbox", { name: "Event registration", exact: true }).check();
+    await test.info().attach("assign-starters", { contentType: "image/png", body: await admin.screenshot({ animations: "disabled" }) });
+    await admin.getByRole("button", { name: "Create category" }).click();
+    await expect(admin.getByText("Template category saved.")).toBeVisible();
+    const type = member.getByRole("group", { name: "Template category" });
+    async function gallery(route: string) {
+      await visit(member, route);
+      await member.getByRole("button", { name: "Template gallery" }).click();
+      await expect(type).toBeVisible();
+    }
+    await gallery("#/doc");
+    await expect(type).not.toContainText(name);
+    await expect(member.locator(".ph-template-choice")).toHaveCount(20);
+    await type.getByRole("button", { name: "Reports", exact: true }).click();
+    await expect(member.getByRole("button", { name: /^Annual report / })).toBeVisible();
+    await member.locator(".ph-template-choice img").evaluateAll(images => Promise.all(images.map(image => (image as HTMLImageElement).decode())));
+    await test.info().attach("doc-reports", { contentType: "image/png", body: await member.screenshot() });
+    await gallery("#/forms");
+    await expect(member.locator(".ph-template-choice")).toHaveCount(20);
+    await expect(type).not.toContainText(unavailable);
+    await type.getByRole("button", { name: name + " · Organization", exact: true }).click();
+    await expect(member.locator(".ph-template-choice")).toHaveCount(1);
+    await member.getByRole("button", { name: "Preview Event registration" }).click();
+    await expect(member.getByRole("dialog", { name: "Event registration" }).locator("canvas")).toBeVisible();
+    await member.keyboard.press("Escape");
+    await visibility(true);
+    const resume = Promise.withResolvers<void>();
+    await member.route("**/capabilities/office.template.builtin.gallery", async route => {
+      await resume.promise;
+      await route.fulfill({ status: 503, json: { message: "Unavailable" } });
+    }, { times: 1 });
+    const progress = member.getByRole("progressbar", { name: "Template gallery" });
+    try {
+      await visit(member, "#/forms");
+      await expect(progress).toBeVisible();
+      await expect(member.locator(".ph-template-choice")).toHaveCount(0);
+    } finally {
+      resume.resolve();
+    }
+    await expect(member.getByRole("alert")).toContainText("Couldn’t load templates.");
+    await expect(progress).toHaveCount(0);
+    await expect(member.locator(".ph-template-choice")).toHaveCount(0);
+    await member.getByRole("button", { name: "Try again" }).click();
+    await member.getByRole("button", { name: "Template gallery" }).click();
+    await expect(type).toBeVisible();
+    await expect(member.locator(".ph-template-choice")).toHaveCount(19);
+    await expect(type).not.toContainText(name);
+    await expect(admin.getByText(name, { exact: true })).toBeVisible();
+    await visibility(false);
+    await gallery("#/forms");
+    await expect(type).toContainText(name);
+    await expect(member.locator(".ph-template-choice")).toHaveCount(20);
+    const edit = admin.locator(".odm-type-item").filter({ hasText: unavailable }).getByRole("button", { name: "Edit" });
+    await edit.click();
+    const previous = admin.getByRole("checkbox", { name: "previous-starter" });
+    if (!await previous.isVisible()) await admin.getByText(/Built-in templates \(1 selected\)/).click();
+    await previous.uncheck();
+    await admin.getByRole("button", { name: "Save changes" }).click();
+    await expect(admin.getByText("Template category saved.")).toBeVisible();
+    await edit.click();
+    await expect(previous).toHaveCount(0);
   } finally {
     await closeAccounts(pages);
   }
@@ -78,7 +166,7 @@ test("removing a built-in from the organization gallery leaves existing files in
       await expect.poll(() => table.evaluate(node => node.getBoundingClientRect().width)).toBeGreaterThan(available - 4);
     }
     await admin.getByLabel("All templates").selectOption("builtin");
-    await expect(pane.getByText("1–12 of 160", { exact: true })).toBeVisible();
+    await expect(pane.getByText("1–12 of 180", { exact: true })).toBeVisible();
     await admin.getByRole("searchbox", { name: "Search templates" }).fill("Annual report");
     const row = admin.getByRole("row").filter({ hasText: "Operations and outlook" });
     async function toggle(name: string) {
