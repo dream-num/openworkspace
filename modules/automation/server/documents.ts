@@ -81,20 +81,35 @@ const IMPORT_BLOCKING_CODES = new Set([
 const MAX_IMPORT_DEPTH = 32;
 const FORBIDDEN_IMPORT_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 
-function assertSafeImportedTree(value: unknown, depth = 0): void {
+// A task list wraps each task in a one-key object. Count that list as one level,
+// so the two lists per Check if can round-trip through all eight supported levels.
+// Arbitrary data (including a field named "do") still counts every object and array.
+type ImportPart = "root" | "list" | "entry" | "task" | "catch" | "data";
+function assertSafeImportedTree(value: unknown, depth = 0, part: ImportPart = "root"): void {
   if (depth > MAX_IMPORT_DEPTH) {
     throw new WorkspaceError("invalid_input", `The imported Open Workflow document exceeds the maximum nesting depth of ${MAX_IMPORT_DEPTH}.`);
   }
   if (!value || typeof value !== "object") return;
   if (Array.isArray(value)) {
-    for (const item of value) assertSafeImportedTree(item, depth + 1);
+    for (const item of value) {
+      if (part === "list") assertSafeImportedTree(item, depth, "entry");
+      else assertSafeImportedTree(item, depth + 1, "data");
+    }
     return;
   }
-  for (const key of Object.getOwnPropertyNames(value)) {
+  const keys = Object.getOwnPropertyNames(value);
+  for (const key of keys) {
     if (FORBIDDEN_IMPORT_KEYS.has(key)) {
       throw new WorkspaceError("invalid_input", `The imported Open Workflow document contains a forbidden property name (${key}).`);
     }
-    assertSafeImportedTree((value as Record<string, unknown>)[key], depth + 1);
+    const child = (value as Record<string, unknown>)[key];
+    if (part === "entry" && keys.length === 1) {
+      assertSafeImportedTree(child, depth, "task");
+    } else if ((key === "do" && (part === "root" || part === "task" || part === "catch")) || (key === "try" && part === "task")) {
+      assertSafeImportedTree(child, depth + 1, "list");
+    } else {
+      assertSafeImportedTree(child, depth + 1, part === "task" && key === "catch" ? "catch" : "data");
+    }
   }
 }
 
