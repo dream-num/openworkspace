@@ -432,7 +432,7 @@ test("tells who is asking and serves its modules' tools to MCP clients", async (
       "identity running"]);
   // A module whose place is made and which is not built yet is listed as planned. None is now: media was the last.
   expect(loaded.filter((module: Listed) => module.state === "planned").map((module: Listed) => module.id)).toEqual([]);
-  expect(loaded.find((module: { id: string }) => module.id === "office")).toMatchObject({ requires: ["workspace.documents"], provides: ["office.pending-change-worktrees", "office.forms-port", "office.base-reporting"] });
+  expect(loaded.find((module: { id: string }) => module.id === "office")).toMatchObject({ requires: ["workspace.documents"], provides: ["office.pending-change-worktrees", "office.worktree.covers", "office.forms-port", "office.base-reporting"] });
   // A tool that cannot do what was asked says why instead of failing the request.
   const refused = await call("tools/call", { name: "drive_folder_create", arguments: { project: "yes" } });
   expect(refused.result).toMatchObject({ isError: true, content: [{ type: "text", text: "name is needed. project must be boolean." }] });
