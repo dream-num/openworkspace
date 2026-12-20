@@ -850,7 +850,7 @@ test("a numeric table header can identify a currency but an unrelated text cell 
 test("offsets are not clocks and a third business time makes the difference ambiguous", () => {
   const records = ["10:25", "11:04", "+00:00", "-08:00"];
   const instants = ["2027-06-01T10:25:00+02:00", "2027-06-01T11:04:00+00:00"];
-  assert.equal(supportedClaims("39 minutes", "How many minutes elapsed?", instants, false), false);
+  for (const answer of ["39", "39 minutes"]) assert.equal(supportedClaims(answer, "How many minutes elapsed?", instants, false), false);
   assert.equal(supportedClaims("39 minutes", "Compare the times", records, false), true);
   assert.equal(supportedClaims("39 minutes", "Compare the times", [...records, "15:23"], false), false);
 });

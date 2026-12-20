@@ -321,7 +321,7 @@ export function supportedClaims(answer: string, prompt: string, records: string[
     if (clocks.size > 2) break;
   }
   if (offsets.size > 1 && /\d\s*(?:minutes?\b|\u5206\u949f)/iu.test(text.replaceAll("*", ""))) return false;
-  if (clocks.size === 2) {
+  if (clocks.size === 2 && offsets.size === 1) {
     const interval = Math.max(...clocks) - Math.min(...clocks);
     for (const m of text.replaceAll("*", "").matchAll(/(\d+)\s*(?:minutes?\b|\u5206\u949f)/giu)) {
       if (interval !== Number(m[1]) && !source.includes(m[0])) return false;
