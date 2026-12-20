@@ -28,7 +28,6 @@ import type { Events } from "@open-workspace/server-core/events";
 import { suiteDisabledReason, type FeatureSuitesService } from "@open-workspace/server-core/feature-suites";
 import type { KnowledgeErasurePort } from "@open-workspace/server-core/knowledge";
 import type { AiFeedbackPort } from "@open-workspace/server-core/ai-feedback";
-import type { DecisionTraceExportPort } from "@open-workspace/server-core/projects";
 import type {
   LearningCapturePort, LearningGovernancePort, LearningS3Uploader, OntologyInfoPort,
   RecordAiOutcomeInput, RecordCaptureResult, RecordTrajectoryInput,
@@ -45,7 +44,6 @@ import type { Tasks } from "@open-workspace/server-core/tasks";
 import { hasConfiguredModel, type DeclaredUse } from "./calls.ts";
 import { deidentifySamplePayload, deidentifyText, type DeidentificationContext } from "./learning-deidentify.ts";
 import { buildLearningExportPackage } from "./learning-export-format.ts";
-import { createDecisionTraceDatasetCapabilities } from "./decision-trace-dataset.ts";
 import type { LearningRepository } from "./learning-repository.ts";
 import { presetOf } from "./presets.ts";
 import { failureOf, providerFor as sdkProvider, type Endpoint, type Provider } from "./providers/index.ts";
@@ -97,7 +95,6 @@ export interface LearningServiceOptions {
   governance?: LearningGovernancePort;
   knowledgeErasure?: () => KnowledgeErasurePort | undefined;
   aiFeedback?: () => AiFeedbackPort | undefined;
-  decisionTraceExport?: () => DecisionTraceExportPort | undefined;
   blobs?: BlobStores;
   s3Uploader?: LearningS3Uploader;
   declaredUses?: ReadonlyMap<string, DeclaredUse>;
@@ -3243,15 +3240,6 @@ export function createLearningService(options: LearningServiceOptions): Learning
         ...gatedOverall,
         ...(byDepartment ? { byDepartment } : {}),
       };
-    }),
-    ...createDecisionTraceDatasetCapabilities({
-      learningRepository: repository,
-      modelsRepository,
-      decisionTraceExport: options.decisionTraceExport,
-      memberships,
-      ontology,
-      requireLearningAdmin,
-      now,
     }),
   ];
 

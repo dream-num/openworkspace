@@ -11,6 +11,7 @@ import { accountsServer } from "./testing.ts";
 
 // Keep the old client IDs here so a registration from a different module also fails this test.
 const retired = [
+  "models.learning.datasets.decisionTraces.preview", "models.learning.datasets.decisionTraces.export",
   "projects.decision.create", "projects.decision.get", "projects.decision.list", "projects.decision.update",
   "projects.decision.withdraw", "projects.decision.reopen", "projects.option.add", "projects.option.update",
   "projects.option.remove", "projects.material.attach", "projects.material.detach", "projects.recommend",

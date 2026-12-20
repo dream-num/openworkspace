@@ -186,7 +186,6 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
     // 3. Default-OFF suites return 403 not_enabled AND are omitted from HTTP catalog & MCP tools/list!
     const disabledByDefault: Array<{ id: string; input: object; suite: FeatureSuiteId }> = [
-      { id: "models.learning.datasets.decisionTraces.preview", input: {}, suite: "ai.operations" },
       { id: "models.learning.policy.list", input: {}, suite: "ai.operations" },
       { id: "models.asset.list", input: {}, suite: "ai.operations" },
       { id: "models.release.list", input: {}, suite: "ai.operations" },
@@ -213,7 +212,10 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(exportDownloadOff.status, 403, `Expected 403 on learning export download when ai.operations OFF, got ${exportDownloadOff.status}`);
     assert.equal((exportDownloadOff.body as { code?: string }).code, "not_enabled");
 
-    for (const id of ["projects.decision.create", "projects.time.checkDue", "projects.stance.list", "authorization.decisionRights.list", "knowledge.extraction.evidence.status"]) {
+    for (const id of [
+      "projects.decision.create", "projects.time.checkDue", "projects.stance.list", "authorization.decisionRights.list",
+      "knowledge.extraction.evidence.status", "models.learning.datasets.decisionTraces.preview", "models.learning.datasets.decisionTraces.export",
+    ]) {
       assert.equal(catalog0.has(id), false);
       assert.equal(mcp0.has(toolName(id)), false);
     }
