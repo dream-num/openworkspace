@@ -326,6 +326,7 @@ export function copilotCapabilities({ calls, media, runs, contexts, profiles, mo
         type: "object", required: ["prompt"], additionalProperties: false,
         properties: {
           prompt: { type: "string", minLength: 1, maxLength: 8000 },
+          memberTicket: { type: "string", pattern: "^[a-f0-9]{64}$" },
           sourceSelection,
           input: promptInput,
           session: { type: "string", maxLength: 100, description: "The conversation to continue, as an earlier run answered. An id the caller has no conversation by starts a new one under it, as an AG-UI thread does; left out, a new conversation starts." },

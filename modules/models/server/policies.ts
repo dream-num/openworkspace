@@ -10,7 +10,7 @@ import { dataKinds } from "@open-workspace/server-core/data-policy";
 import type { Events } from "@open-workspace/server-core/events";
 import type { Calls, DeclaredUse } from "./calls.ts";
 import { serves } from "./catalog.ts";
-import { budgetOf, monthStart, organizationPolicyKeys, policyKeys, refKey, refOfKey, type ModelPolicy } from "./policy.ts";
+import { budgetOf, monthStart, memberProviders, organizationPolicyKeys, policyKeys, refKey, refOfKey, type ModelPolicy } from "./policy.ts";
 import { modelMeters, type ModelRef, type ModelsRepository } from "./repository.ts";
 
 /*
@@ -162,6 +162,7 @@ export function policyCapabilitiesOf(options: PolicyOptions): Capability[] {
       output: {
         type: "object", required: ["settings", "budget", "models", "dataKinds"],
         properties: {
+          memberProviders: { type: "array", items: { type: "object", required: ["id", "name"], properties: { id: { type: "string" }, name: { type: "string" } } } },
           settings: { type: "array", items: settingSchema }, budget: budgetSchema, dataKinds: { type: "array", items: { enum: [...dataKinds] } },
           models: {
             type: "array", items: {
@@ -199,7 +200,7 @@ export function policyCapabilitiesOf(options: PolicyOptions): Capability[] {
       const spaceUsd = settings.find((entry) => entry.key === policyKeys.spaceMonthlyLimit)?.value as number | undefined;
       const replayUsd = settings.find((entry) => entry.key === policyKeys.replayLimit)?.value as number | undefined;
       return {
-        settings, dataKinds: [...dataKinds],
+        settings, dataKinds: [...dataKinds], memberProviders: memberProviders.map(({ id, name }) => ({ id, name })),
         budget: {
           month, spentMicros, meters,
           ...(limit !== undefined ? { limitMicros: limit } : {}),

@@ -48,6 +48,7 @@ import { TASKS } from "@open-workspace/server-core/tasks";
 import { SETUP, SETUP_PROBES } from "@open-workspace/server-core/setup";
 import { deriveSteps, setupCapabilitiesOf, setupSteps } from "./setup.ts";
 import { modelCapabilitiesOf, modelEvents } from "./admin.ts";
+import { memberKeys } from "./member-keys.ts";
 import { macProxy } from "./mac-proxy.ts";
 import { modelNetwork } from "./network.ts";
 import { createCalls, type DeclaredUse } from "./calls.ts";
@@ -442,11 +443,15 @@ export const models: ServerModule = {
     const features = createFeatures({ repository, uses, features: declaredFeatureMap, configuration, calls, audit, events, runsQueues: config.worker !== "off", setup: () => services.find(SETUP), roleModelForUse: roles.roleModelForUse });
     deriveSteps(services.find(SETUP_PROBES), repository);
     featureRefusal = features.refusal;
+    const member = memberKeys({
+      repository, configuration, policy, network, events, secrets, calls, uses, feature: features.refusal,
+      memberships: services.find(MEMBERSHIPS), stopped: workspace => services.find(EMERGENCY_STOP_PORT)?.isActive(workspace),
+    });
     featureOf = features.featureOf;
     const tidy = tidying({ models: calls.service, uses, configuration });
     const speech = reading({ models: calls.service, uses, configuration });
     const voice = serveVoice(context, { calls, uses, repository, configuration, audit, tidies: tidy.on });
-    services.provide(MODELS, { ...calls.service, registerSetupCheck: features.registerSetupCheck });
+    services.provide(MODELS, { ...calls.service, memberChat: member.chat, registerSetupCheck: features.registerSetupCheck });
     // Periodic Part M.5 automated guardrail evaluator (skipped when worker is off or Emergency Stop is active).
     let guardrailRunning = false;
     const guardrailTimer = config.worker !== "off"
@@ -511,6 +516,7 @@ export const models: ServerModule = {
         ...voice.capabilities,
         ...tidy.capabilities,
         ...speech.capabilities,
+        ...member.capabilities,
         ...policyCapabilitiesOf({ configuration, repository, calls, uses, policy, ...(now ? { now } : {}) }),
         ...allowanceCapabilitiesOf({ configuration, repository, ...(now ? { now } : {}) }),
         ...learning.capabilities,

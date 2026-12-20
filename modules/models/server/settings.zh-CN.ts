@@ -79,6 +79,10 @@ export default {
     label: "AI 模型：用户可自选模型",
     description: "允许每个用户在允许的模型中为 Copilot 和写作帮助自选模型。关闭后，所有人都使用组织的模型；用户的选择会保留，重新开启后再次生效。",
   },
+  "models.policy.memberKeys": {
+    label: "AI 模型：个人 API Key",
+    description: "允许指定成员在秘书对话中使用获准服务商的个人密钥。留空即关闭。",
+  },
   "models.policy.privateData": {
     label: "AI 模型：保留在公司自有服务器上的数据",
     description: "只发送到标记为私有（运行在公司自有机器上）的连接的数据类型：messages、documents、recordings、typed、files。发送这些数据的调用绝不会发往或改用外部提供商，而是等待或失败并说明原因。",
