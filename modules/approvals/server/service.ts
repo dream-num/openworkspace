@@ -1444,7 +1444,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     // 1. Issue per-approver AP3 confirmation requests so every approver (including `"all"`-mode & dynamically added approvers)
     //    has their own independent phone/link decision token without breaking co-approvers! (Finding #6)
     const updatedMeta: StoredStepAssigneeMeta[] = step.assignedMeta.map((m) => ({ ...m }));
-    let metaChanged = false;
+    const issued = new Map<string, string>();
     const ap3ByUser = new Map<string, string>();
     for (const m of updatedMeta) {
       if (m.ap3RequestId) ap3ByUser.set(m.userId, m.ap3RequestId);
@@ -1496,14 +1496,34 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
           });
           meta.ap3RequestId = ap3.id;
           ap3ByUser.set(uid, ap3.id);
-          metaChanged = true;
+          issued.set(uid, ap3.id);
         } catch {
           // AP3 phone/link creation is best-effort and must not fail the committed approval step.
         }
       }
-      if (metaChanged) {
-        const firstAp3 = updatedMeta.find((m) => m.ap3RequestId)?.ap3RequestId ?? step.ap3RequestId ?? null;
-        await repository.putStep({ ...step, assignedMeta: updatedMeta, ap3RequestId: firstAp3 });
+      if (issued.size) {
+        // Issuing phone links involves network work. Merge links into the current
+        // seats without overwriting a concurrent vote, transfer or withdrawal.
+        const accepted = await repository.atomically(async store => {
+          const current = await store.getRequest(request.workspaceId, request.id, "update");
+          if (current?.status !== "pending") return [];
+          const row = await store.getStep(request.workspaceId, step.id, "update");
+          if (row?.status !== "active") return [];
+          const linked: string[] = [];
+          const assignedMeta = row.assignedMeta.map(member => {
+            const id = issued.get(member.userId);
+            if (!id || member.ap3RequestId || row.decisions.some(d => d.userId === member.userId)) return member;
+            linked.push(id);
+            return { ...member, ap3RequestId: id };
+          });
+          if (linked.length) await store.putStep({ ...row, assignedMeta,
+            ap3RequestId: assignedMeta.find(m => m.ap3RequestId)?.ap3RequestId ?? null });
+          return linked;
+        });
+        for (const id of issued.values()) {
+          if (!accepted.includes(id)) await requests.withdraw(request.workspaceId, id, "Approval assignment changed").catch(() => undefined);
+        }
+        if (accepted.length !== issued.size) return;
       }
     }
 
@@ -2264,7 +2284,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
   async function sameRequest(store: ApprovalsRepository, request: StoredApprovalRequest) {
     const row = await store.getRequest(request.workspaceId, request.id, "update");
     return row?.status === request.status && row.currentStepIndex === request.currentStepIndex &&
-      row.resubmissionCount === request.resubmissionCount;
+      row.resubmissionCount === request.resubmissionCount && row.updatedAt === request.updatedAt;
   }
 
   async function sameAssignment(store: ApprovalsRepository, request: StoredApprovalRequest, step: StoredApprovalStep) {
@@ -2480,9 +2500,8 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     const committed = await repository.atomically(async (store) => {
       // Two departments can approve together. Serialize the write and re-evaluate
       // the same step if another vote arrived while we were resolving its successor.
-      if (!await sameRequest(store, request)) {
-        throw new WorkspaceError("conflict", await message(context, "approvals.error.inactive"));
-      }
+      // Re-read the queue if someone inserted another reviewer after this step.
+      if (!await sameRequest(store, request)) return false;
       const latest = await store.getStep(context.workspace, activeStep.id, "update");
       if (!latest || latest.status !== "active") {
         throw new WorkspaceError("conflict", await message(context, "approvals.error.inactive"));
@@ -3072,7 +3091,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
         throw new WorkspaceError("conflict", await message(context, "approvals.error.assignmentChanged"));
       }
       if (position === "current_step" && activeStep) {
-        if (activeStep.assignedUserIds.includes(input.userId)) {
+        if (activeStep.assignedUserIds.includes(input.userId) || activeStep.assignedMeta.some(m => m.onBehalfOfUserId === input.userId)) {
           throw new WorkspaceError("conflict", await message(context, "approvals.error.duplicate"));
         }
         const updatedStep: StoredApprovalStep = {
@@ -3114,7 +3133,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
         if (!activeStep) stepToNotify = inserted;
         await store.putStep(inserted);
       }
-      await store.putRequest({ ...request, updatedAt: at });
+      await store.putRequest({ ...request, updatedAt: Math.max(at, request.updatedAt + 1) });
       await store.addComment({
         id: randomUUID(),
         workspaceId: context.workspace,
@@ -3297,7 +3316,12 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       throw new WorkspaceError("conflict", await message(context, "approvals.error.allDecided"));
     }
     const at = now();
-    await repository.putStep({ ...active, remindedAt: at });
+    await repository.atomically(async store => {
+      if (!await sameAssignment(store, request, active)) {
+        throw new WorkspaceError("conflict", await message(context, "approvals.error.assignmentChanged"));
+      }
+      await store.putStep({ ...active, remindedAt: at });
+    });
     await repository.addComment({
       id: randomUUID(),
       workspaceId: context.workspace,
@@ -3771,6 +3795,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
     const { specialCases } = submittedRules(request, template, version);
     if (!specialCases.awayDelegate.enabled) return false;
     const occupied = new Set(step.assignedUserIds);
+    const owners = new Set(step.assignedMeta.map(m => m.onBehalfOfUserId ?? m.userId));
     const assignedMeta: StoredStepAssigneeMeta[] = [];
     const removed: StoredStepAssigneeMeta[] = [];
     const added: string[] = [];
@@ -3789,9 +3814,15 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
         const other = await repository.getAwayDelegate(workspace, away.delegateUserId);
         if (!(other?.active && other.startsAt <= at && other.endsAt >= at)) next = away.delegateUserId;
       }
-      if (next === member.userId || occupied.has(next) ||
-          await hasStepSodConflictForUser(workspace, next, steps, specialCases.separationOfDuties.enforceRoleConflicts)) {
+      if (next !== owner && next !== member.userId && (occupied.has(next) || owners.has(next) ||
+          await hasStepSodConflictForUser(workspace, next, steps, specialCases.separationOfDuties.enforceRoleConflicts))) next = owner;
+      if (next === member.userId) {
         assignedMeta.push(member);
+        continue;
+      }
+      // A legacy step can already contain the owner. Drop expired cover even then.
+      if (next === owner && occupied.has(owner)) {
+        removed.push(member);
         continue;
       }
       const people = await peopleMap(workspace, [owner]);
@@ -3803,7 +3834,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
         ...(next === owner ? {} : { onBehalfOfUserId: owner, onBehalfOfName: nameOf(people, owner) }),
       });
     }
-    if (!added.length) return false;
+    if (!removed.length) return false;
     const updated = {
       ...step, assignedMeta, assignedUserIds: assignedMeta.map(m => m.userId),
       ap3RequestId: assignedMeta.find(m => m.ap3RequestId)?.ap3RequestId ?? null,

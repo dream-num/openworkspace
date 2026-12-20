@@ -2069,6 +2069,8 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const delegated = await ok<ApprovalRequestDetail>("approvals.request.get", { id }, eve.headers);
     assert.equal(delegated.steps[0].assignedUsers[0].onBehalfOfUserId, linus.id);
     assert.equal(delegated.canDecide, true);
+    const duplicate = await capability("approvals.approver.add", { id, position: "current_step", userId: linus.id }, eve.headers);
+    assert.equal(duplicate.status, 409);
     assert.equal((await ok<ApprovalRequestDetail>("approvals.request.get", { id }, linus.headers)).canDecide, false);
     const outside = await ok<ApprovalRequestDetail>("approvals.request.create", {
       templateId: tpl.id, formValues: { startDate, endDate },
