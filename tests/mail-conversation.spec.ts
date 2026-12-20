@@ -3,6 +3,7 @@ import { turnOnWithDefaults } from "./support/features";
 import { firstDayInbox } from "./support/first-day-inbox";
 import { freshServer, makeAdministrator, WITH_AI } from "./support/first-run";
 import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
+import { expectPageContext } from "./support/workspace";
 
 test("COP-03: summarize only the open mail conversation and review a reply in Drafts", async ({ page }, info) => {
   test.setTimeout(150_000);
@@ -69,7 +70,7 @@ test("COP-03: summarize only the open mail conversation and review a reply in Dr
     const summary = side.getByText("Summarize this email conversation", { exact: true });
     await expect(summary).toBeVisible();
     await expect(side.getByText("Prepare a reply in Drafts for me to review")).toBeVisible();
-    await expect(side.getByRole("status").filter({ hasText: "Can read this conversation when you ask" })).toBeVisible();
+    await expectPageContext(side, "Can read this conversation when you ask");
     const envelope = (await probe).postDataJSON().context;
     expect(envelope.contentRefs.map((ref: { input: unknown }) => ref.input)).toEqual([target]);
     expect(JSON.stringify(envelope)).not.toContain(body);
@@ -93,7 +94,7 @@ test("COP-03: summarize only the open mail conversation and review a reply in Dr
     try {
       await open(otherId);
       await entered.promise;
-      await expect(side.locator(".cp-context")).toHaveAttribute("data-sight", "page");
+      await expectPageContext(side, "This app doesn't share what's on screen with Copilot");
       await expect(page.getByRole("heading", { name: "Project handoff" })).toHaveCount(0);
       await expect(summary).toHaveCount(0);
       pending.resolve();
@@ -102,7 +103,10 @@ test("COP-03: summarize only the open mail conversation and review a reply in Dr
       await expect(summary).toBeVisible();
     } finally { pending.resolve(); }
     // Both messages belong to the same mailbox. Pinning the first must exclude actions on the second.
-    await side.getByRole("button", { name: "Pin context" }).click();
+    await expect(side.locator(".cp-source-bar")).toHaveCount(0);
+    await side.getByRole("button", { name: "Tools", exact: true }).click();
+    await side.getByRole("menuitem", { name: "Pin context" }).click();
+    await expect(side.locator(".cp-source-bar [role=status]")).toHaveText("Pinned · Email conversation");
     const next = page.waitForResponse(response => response.url().endsWith("/copilot.context.resolve") &&
       response.request().postDataJSON()?.context?.contentRefs?.[0]?.input?.message === otherId);
     await open(otherId);

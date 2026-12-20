@@ -68,6 +68,7 @@ test("a picture in Drive is opened for editing as an image file, its frame is se
 
   const canvas = page.getByTestId("image-canvas");
   await expect(page.getByTestId("image-editor")).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator(".mi-stage")).toHaveCSS("scrollbar-width", "none");
   await expect(canvas).toHaveAttribute("data-width", "160");
   await expect(canvas).toHaveAttribute("data-height", "100");
 

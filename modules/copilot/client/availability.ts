@@ -7,14 +7,26 @@ import type { Availability } from "@open-workspace/core/capability";
 export const capability = (id: string) => id;
 
 /** The availability of one capability: `undefined` while it is asked, `null` where the catalog has none such. */
-function useEntry(id: string) {
+function useEntry(id: string, retryMissing = false) {
   const locale = useLocale();
   const [entry, setEntry] = useState<Availability | null | "failed">();
   useEffect(() => {
     let live = true;
-    void capabilityAvailability(id).then((value) => { if (live) setEntry(value ?? null); }, () => { if (live) setEntry("failed"); });
+    async function read() {
+      // A session change can invalidate the in-flight catalog batch while a document reloads.
+      // Retry a missing entry once, but always respect an explicit refusal.
+      const value = await capabilityAvailability(id).catch(() => "failed" as const);
+      if (!live) return;
+      if (retryMissing && (!value || value === "failed")) {
+        const fresh = await capabilityAvailability(id, { refresh: true }).catch(() => "failed" as const);
+        if (live) setEntry(fresh ?? null);
+      } else {
+        setEntry(value ?? null);
+      }
+    }
+    void read();
     return () => { live = false; };
-  }, [id, locale]);
+  }, [id, locale, retryMissing]);
   return entry;
 }
 
@@ -30,7 +42,7 @@ export function useOffered(id: string) {
 
 /** Whether Copilot can answer here, and why not: no model chosen, the service off (AI-03, EXT-11). */
 export function useAvailability() {
-  const entry = useEntry(capability("copilot.run.start"));
+  const entry = useEntry(capability("copilot.run.start"), true);
   if (entry === undefined) return undefined;
   if (entry === null || entry === "failed") return { state: "unavailable" as const, reason: "" };
   return entry.state === "ready" ? null : entry;

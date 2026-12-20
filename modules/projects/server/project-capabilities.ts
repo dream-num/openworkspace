@@ -398,6 +398,10 @@ export function createProjectCapabilities(options: {
           kind: { type: "string", enum: ["progress", "difference", "risk"] },
           text: { type: "string" }, href: { type: "string" }, at: { type: "number" },
           author: { type: "string" }, authorId: { type: "string" }, authorPicture: { type: "string" }, summary: { type: "string" },
+          evidence: eventObj({
+            relation: { type: "string", enum: ["resolves", "reopens"] }, href: { type: "string" },
+            at: { type: "number" }, text: { type: "string" },
+          }, ["relation", "href", "at", "text"]),
         }, ["kind", "text", "href", "at"]) },
       }, ["partial", "signals"]),
     }, ({ projectId, summarize }, context) => advisorService.digest(context, projectId, summarize)),

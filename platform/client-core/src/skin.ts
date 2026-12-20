@@ -11,8 +11,8 @@
 
 /** The class names of the components, as a skin styles them. */
 export const skinClasses: readonly string[] = [
-  "ac-body", "ac-content", "ac-drawer", "ac-drawer-toggle", "ac-nav", "ac-nav-foot", "ac-nav-head", "ac-nav-label",
-  "ac-nav-link", "ac-nav-section", "ac-rail", "ac-shell", "account", "account-app-mark",
+  "ac-body", "ac-confirm", "ac-content", "ac-drawer", "ac-drawer-toggle", "ac-lead", "ac-nav", "ac-nav-foot", "ac-nav-head", "ac-nav-label",
+  "ac-nav-link", "ac-nav-section", "ac-page", "ac-rail", "ac-shell", "account", "account-app-mark",
   "account-appearance-locked", "account-appearance-palettes", "account-appearance-row", "account-appearance-swatch", "account-appearance-swatches", "account-appearance-theme",
   "account-brand",
   "account-brand-logo", "account-brand-mark", "account-brand-name", "account-card", "account-chevron", "account-close",
@@ -59,16 +59,16 @@ export const skinClasses: readonly string[] = [
   "ow-iw-hint", "ow-iw-info", "ow-iw-job-head", "ow-iw-job-title", "ow-iw-lead", "ow-iw-ok", "ow-iw-pill",
   "ow-iw-section-head", "ow-iw-stat", "ow-iw-stats", "ow-iw-tab", "ow-iw-table", "ow-iw-table-wrap", "ow-iw-tabs",
   "ow-iw-warn", "ow-kept", "ow-kept-dock", "ow-kept-place", "ow-layer", "ow-list", "ow-list-item", "ow-list-mark", "ow-list-shortcut", "ow-loading-bar",
-  "ow-loading-dialog", "ow-loading-list", "ow-loading-overlay", "ow-menu",
+  "ow-loading-dialog", "ow-loading-list", "ow-loading-overlay", "ow-local-date", "ow-menu",
   "ow-menu-arrow", "ow-menu-item", "ow-menu-mark", "ow-menu-panel", "ow-menu-separator", "ow-menubar", "ow-menubar-button", "ow-mirror",
   "ow-mode", "ow-mode-item", "ow-panel", "ow-panel-body", "ow-panel-button", "ow-panel-close", "ow-panel-head",
   "ow-popover-custom", "ow-popover-reset", "ow-popup", "ow-preset-grid", "ow-preset-line", "ow-preset-marker", "ow-preset-preview", "ow-preset-row", "ow-preset-tile",
-  "ow-range-calendar", "ow-range-days", "ow-range-field", "ow-range-footer", "ow-range-input", "ow-range-month", "ow-range-popup", "ow-range-trigger",
+  "ow-range-calendar", "ow-range-days", "ow-range-field", "ow-range-footer", "ow-range-input", "ow-range-month", "ow-range-months", "ow-range-popup", "ow-range-toolbar", "ow-range-trigger",
   "ow-rc", "ow-rc-access", "ow-rc-actions", "ow-rc-activity-icon", "ow-rc-avatar", "ow-rc-copied", "ow-rc-copy", "ow-rc-copy-wrap", "ow-rc-cover-img",
   "ow-rc-footer", "ow-rc-head", "ow-rc-icon", "ow-rc-meta", "ow-rc-miniature", "ow-rc-owner-text", "ow-rc-restricted", "ow-rc-row",
   "ow-rc-skel", "ow-rc-skel-icon", "ow-rc-skel-title", "ow-rc-state", "ow-rc-state-action", "ow-rc-state-text",
   "ow-rc-summarize", "ow-rc-title", "ow-rc-well", "ow-rc-well-empty", "ow-restricted-file-cover", "ow-row-item",
-  "ow-search", "ow-search-path", "ow-search-results",
+  "ow-scroll-thumb", "ow-scrollbars", "ow-search", "ow-search-path", "ow-search-results", "ow-sidebar-list",
   "ow-slack-app", "ow-slack-bar", "ow-slack-bar-btn", "ow-slack-bar-end", "ow-slack-bar-home", "ow-slack-bar-search", "ow-slack-bar-start",
   "ow-slack-body", "ow-slack-compact-body", "ow-slack-drawer", "ow-slack-drawer-brand", "ow-slack-drawer-foot", "ow-slack-drawer-head", "ow-slack-drawer-list",
   "ow-slack-flyout", "ow-slack-flyout-empty", "ow-slack-flyout-foot", "ow-slack-flyout-head",
@@ -109,7 +109,7 @@ export const skinClasses: readonly string[] = [
   "ph-menu-button", "ph-owner", "ph-planned-body", "ph-planned-note", "ph-policy-note",
   "ph-recent", "ph-recent-head", "ph-recent-tools", "ph-scrim", "ph-search", "ph-select", "ph-separator",
   "ph-settings", "ph-sort-label", "ph-switch", "ph-template", "ph-template-badge", "ph-template-blank", "ph-template-caption",
-  "ph-template-choice", "ph-template-dialog", "ph-template-empty", "ph-template-filters", "ph-template-peek", "ph-template-picture", "ph-template-preview", "ph-template-row", "ph-template-tab", "ph-template-tabs", "ph-templates", "ph-templates-head", "ph-templates-inner", "ph-thumb",
+  "ph-template-categories", "ph-template-choice", "ph-template-dialog", "ph-template-empty", "ph-template-filters", "ph-template-peek", "ph-template-picture", "ph-template-preview", "ph-template-row", "ph-template-tab", "ph-template-tabs", "ph-templates", "ph-templates-head", "ph-templates-inner", "ph-thumb",
   "ph-thumb-doc", "ph-thumb-plain", "ph-thumb-sheet", "ph-thumb-slide", "ph-thumb-tabs", "ph-width", "phone-drawer",
   "phone-drawer-head", "pinned", "placed", "planned", "popover", "popover-items", "popover-positioner", "popover-trigger", "pp-avatar", "pp-avatar-departed", "pp-badge",
   "pp-detail", "pp-end", "pp-field", "pp-heading", "pp-list", "pp-mentions", "pp-name", "pp-name-row", "pp-option", "pp-popup",
@@ -139,7 +139,7 @@ export const skinClasses: readonly string[] = [
  * The data attributes a skin may select on: the form factor and the print restriction the frames set, and the states
  * the behavior kit (Base UI) sets on its parts.
  */
-export const skinAttributes: readonly string[] = ["data-active", "data-after", "data-app", "data-before", "data-between", "data-checked", "data-compact", "data-disabled", "data-ending-style", "data-form-factor", "data-frame", "data-highlighted", "data-initial", "data-outside", "data-ow-pending", "data-panel", "data-panel-expanded", "data-phone-review", "data-popup-open", "data-print-restricted", "data-rail-collapsed", "data-selected", "data-shell-mode", "data-size", "data-starting-style", "data-state", "data-template", "data-theme", "data-tone", "data-tool", "data-tools-only", "data-variant", "data-width"];
+export const skinAttributes: readonly string[] = ["data-active", "data-after", "data-app", "data-axis", "data-before", "data-between", "data-checked", "data-compact", "data-disabled", "data-dual", "data-edge", "data-empty", "data-ending-style", "data-form-factor", "data-frame", "data-highlighted", "data-initial", "data-outside", "data-ow-pending", "data-panel", "data-panel-expanded", "data-phone-review", "data-popup-open", "data-preview", "data-print-restricted", "data-rail-collapsed", "data-selected", "data-shell-mode", "data-size", "data-starting-style", "data-state", "data-template", "data-theme", "data-tone", "data-tool", "data-tools-only", "data-variant", "data-width"];
 
 /** The rule preludes of a stylesheet: what stands before each block, without comments and quoted text. */
 function preludes(css: string): string[] {

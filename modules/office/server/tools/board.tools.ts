@@ -1,9 +1,9 @@
 import type { ExecutionContext } from "@open-workspace/core/context";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import { mentionsOf } from "../mentions.ts";
-import { addToBoard, boardChanges, changeBoard, openBoard, previewOf, readBoard, shapes, stickyColors, type Board, type BoardChange, type NewItem } from "./boards.ts";
+import { addToBoard, boardChanges, cardinalities, changeBoard, classRelations, openBoard, previewOf, readBoard, shapes, stickyColors, type Board, type BoardChange, type NewItem } from "./boards.ts";
 import { capability, command, id, kinds, query } from "./define.ts";
-import type { ToolKit } from "./kit.ts";
+import { layoutReview, type ToolKit } from "./kit.ts";
 import type { UnitKind } from "./session.ts";
 
 /* The tools for whiteboards (T1): what a person does with a board's sticky notes, shapes, text and connectors. */
@@ -27,7 +27,7 @@ const boardView = {
         properties: {
           id: { type: "string" }, type: { type: "string", description: "shape, text, connector, container, image, table and the others." },
           subtype: { type: "string", description: "For a shape, its kind: foldedCorner for a sticky note, roundRect, ellipse and the others." },
-          text: { type: "string" }, left: place, top: place, width: place, height: place,
+          text: { type: "string" }, color: { type: "string" }, left: place, top: place, width: place, height: place,
           from: { type: "string", description: "For a connector: the element it starts at." }, to: { type: "string", description: "For a connector: the element it ends at." },
         },
       },
@@ -53,7 +53,7 @@ export function boardTools(kit: ToolKit, currentNames: (context: ExecutionContex
     capability<{ id: string; items: NewItem[] }>({
       ...command, id: "office.board.add", idempotent: false,
       acts: [{ act: "edit", resource: "drive.file", target: "id" }],
-      description: `Adds to a whiteboard, in order: sticky notes (${Object.keys(stickyColors).join(", ")}), shapes (${shapes.slice(0, 6).join(", ")} and more), text, and connectors that join two elements. An item without a place goes to the right of what is there. A connector names the elements it joins by id, or by the key of an item added before it in the same call. Answers with the board afterwards and the ids of the items added.`,
+      description: `Adds to a whiteboard, in order: sticky notes (${Object.keys(stickyColors).join(", ")}), shapes (${shapes.slice(0, 6).join(", ")} and more), text, and connectors that join two elements. For native graph planning on an empty board, send keyed nodes then connectors in a single call. Omit coordinates and dimensions. Include feedback=true for retry paths. Otherwise an unplaced item goes to the right of what is there. A connector names the elements it joins by id, or by the key of an item added before it in the same call. Answers with the board afterwards and the ids of the items added.`,
       input: {
         type: "object", required: ["id", "items"],
         properties: {
@@ -63,9 +63,18 @@ export function boardTools(kit: ToolKit, currentNames: (context: ExecutionContex
             items: {
               type: "object", required: ["type"], additionalProperties: false,
               properties: {
-                type: { type: "string", enum: ["sticky", "shape", "text", "connector"] },
+                type: { type: "string", enum: ["sticky", "shape", "text", "connector", "class", "entity", "mindmap"] },
+                rows: {
+                  type: "array", minItems: 1, maxItems: 200,
+                  items: { type: "array", minItems: 1, maxItems: 16, items: { type: "string" } },
+                  description: "Name in text. For class: [[attributes], [methods]], one string per compartment. For entity: [key, field, type] per row. For mindmap: one path per leaf, excluding the root.",
+                },
+                relation: { type: "string", enum: [...classRelations, "identifying", "nonIdentifying"], description: "Optional class or ER connector notation." },
+                feedback: { type: "boolean", description: "For a connector returning to a previous step, such as retry after rejection." },
+                fromCardinality: { type: "string", enum: [...cardinalities] },
+                toCardinality: { type: "string", enum: [...cardinalities] },
                 key: { type: "string", description: "A name later items of this call use for it in from and to." },
-                text: { type: "string" },
+                text: { type: "string", description: "Required title of each class, entity and mindmap. On connectors use this for the relation label." },
                 shape: { type: "string", enum: [...shapes], description: "For a shape. Left out, roundRect." },
                 color: { type: "string", description: "For a sticky note, one of its colors (blue unless given); for a shape, a fill such as #fbbc04." },
                 left: place, top: place, width: place, height: place,
@@ -76,10 +85,14 @@ export function boardTools(kit: ToolKit, currentNames: (context: ExecutionContex
           },
         },
       },
-      output: { ...boardView, required: [...boardView.required, "added"], properties: { ...boardView.properties, added: { type: "array", items: { type: "string" }, description: "The ids of the items added, in order." } } },
+      output: { ...boardView, required: [...boardView.required, "added"], properties: { ...boardView.properties,
+        review: layoutReview,
+        layout: { type: "object", properties: { method: { type: "string" }, diagnostics: { type: "array", items: { type: "string" } }, feedback: { type: "integer" } } },
+        added: { type: "array", items: { type: "string" }, description: "The ids of the items added, in order." } } },
     }, async ({ id: given, items }, context) => {
       const file = await kit.fileOf(context, given, "board");
-      return kit.change(context, "office.board.add", file, boards, (_api, board) => addToBoard(board, items));
+      const applied = await kit.change(context, "office.board.add", file, boards, (_api, board) => addToBoard(board, items));
+      return { ...applied, review: await kit.inspect?.(context, file.id, "board", 1) };
     }),
     capability<{ id: string; change: BoardChange; element: string; text?: string; left?: number; top?: number; width?: number; height?: number; color?: string }>({
       ...command, id: "office.board.change", idempotent: false,

@@ -168,6 +168,8 @@ export default {
   "notifications.attention.removeDigestTime": "移除 {time}",
   "notifications.attention.addDigestTimeLabel": "添加摘要时间",
   "notifications.attention.addDigestTime": "添加时间",
+  "notifications.attention.filterKinds": "筛选通知类型",
+  "notifications.attention.noKinds": "没有匹配的通知类型。",
   "notifications.attention.desktopKinds": "额外桌面通知类型",
   "notifications.attention.desktopKindsHint": "P0 事项默认弹出桌面通知；可勾选希望额外发送桌面通知的类型。",
   "notifications.attention.delegateHeading": "外出与升级代理人",

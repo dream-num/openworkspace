@@ -1,3 +1,4 @@
+import { PROJECT_RESOURCE_TYPE } from "@open-workspace/core/projects";
 import type { PromptToken } from "./project-references";
 import { useSyncExternalStore } from "react";
 import { currentSession, session as whoIsHere } from "@open-workspace/client-core/account";
@@ -70,7 +71,7 @@ function apply(turn: Turn, event: RunEvent): Turn {
     case "tool.ended":
       next.parts = next.parts.map((part) => part.kind === "step" && part.step.call === event.call
         ? { ...part, step: { ...part.step, outcome: event.outcome, endedAt: event.at, ...(event.reason ? { reason: event.reason } : {}),
-          ...(event.outputFile && { outputFile: event.outputFile }) } } : part);
+          ...(event.outputFile && { outputFile: event.outputFile, ...(event.outputWorktree && { outputWorktree: event.outputWorktree }) }) } } : part);
       break;
     case "ask":
       next.ask = event.ask;
@@ -101,8 +102,9 @@ function apply(turn: Turn, event: RunEvent): Turn {
 export const running = (conversation: Conversation) => conversation.turns.find((turn) => !ended(turn.run));
 
 /** A setup conversation and the regular panel follow their own sessions, turns and decisions. */
-export function createConversationStore(mode: "regular" | "setup" | "identity" | "private") {
-  const voiceOwner = Symbol(mode);
+export function createConversationStore(mode: "regular" | "setup" | "identity" | "private" | { memberTicket: string }) {
+  const personal = typeof mode === "object" ? mode : undefined;
+  const voiceOwner = Symbol(personal ? "personal" : String(mode));
   // Both views use the same conversation. Switching views must not silently restore a cleared scope.
   const exitedProject: { current?: string } = {};
   // The panel and full page take turns editing the same unsent question in this tab.
@@ -215,7 +217,11 @@ export function createConversationStore(mode: "regular" | "setup" | "identity" |
       const draftTarget = action === "draftChatReply" ? surfaceDraftTarget() : undefined;
       // A question limited to chosen sources must never include the open app.
       const fixed = !action || options?.refresh ? state.binding?.surface : undefined;
-      const context = mode === "private" || sourceSelection || summaryRequest ? undefined : await captureContext(setup, fixed);
+      const captured = personal || mode === "private" || sourceSelection || summaryRequest ? undefined : await captureContext(setup, fixed);
+      // A project is admitted through its checked source selection. Exiting that
+      // scope must also stop the ambient surface from resending it.
+      const context = !fixed && captured?.moduleId === "projects" && captured.resources.some(item => item.type === PROJECT_RESOURCE_TYPE)
+        ? undefined : captured;
       if (revision !== generation || (action && surfaceGeneration() !== checkedGeneration)) return;
       let session = state.session ?? upcoming;
       if (lookup) {
@@ -248,7 +254,9 @@ export function createConversationStore(mode: "regular" | "setup" | "identity" |
       const box = action === "reviseSlideText" || action === "bulletSlideText" ? slideTextBox(context) : undefined;
       const title = action === "suggestSlideTitle" ? slideTitle(context) : undefined;
       const shortcut = purpose ? { [purpose.field]: purpose.action } : {};
-      const run = await callCapability<RunView>("copilot.run.start", {
+      const run = personal ? await callCapability<RunView>("copilot.personal.start", {
+        prompt: text, memberTicket: personal.memberTicket, ...(session && { session }),
+      }) : await callCapability<RunView>("copilot.run.start", {
         prompt: text,
         ...how,
         ...shortcut,
@@ -310,7 +318,7 @@ export function createConversationStore(mode: "regular" | "setup" | "identity" |
     generation++;
     draft.current = undefined;
     upcoming = undefined;
-    if (mode === "private") {
+    if (mode === "private" || personal) {
       checkedAnswers.refresh("hidden");
       for (const stream of following.values()) stream.close();
       following.clear();
@@ -391,7 +399,7 @@ export function createConversationStore(mode: "regular" | "setup" | "identity" |
     update(runId, turn => turn.proofreading === "review" ? { ...turn, proofreading: "dismissed" } : turn);
   }
   const dismissError = () => set({ ...state, error: undefined });
-  return { voiceOwner, draft, exitedProject, get generation() { return generation; }, useConversation, say, stop, answer, startOver, open, remove, pin, refreshSummary, uploadFolder, checkedAnswers, dismissError, dismissCorrections, discardSummary };
+  return { personal: !!personal, voiceOwner, draft, exitedProject, get generation() { return generation; }, useConversation, say, stop, answer, startOver, open, remove, pin, refreshSummary, uploadFolder, checkedAnswers, dismissError, dismissCorrections, discardSummary };
 }
 
 export const conversationStore = createConversationStore("regular");

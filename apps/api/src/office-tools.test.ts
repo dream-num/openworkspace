@@ -94,6 +94,55 @@ async function workspace(context: TestContext, variables: Record<string, string>
   return { server, call, http, mcp, made };
 }
 
+test("native Markdown survives a cross-file read, collaborative replacement and a Drive reload in both layouts", async context => {
+  const { http, mcp, call } = await workspace(context);
+  const text = "# Inventory\n\n| Site | Count |\n| --- | --- |\n| Brook | 12 |\n\n## Review";
+  const input = await http("office.document.create", { kind: "smartdoc", name: "Inventory", text });
+  const original = await http("office.doc.read", { id: input.id });
+  for (const kind of ["doc", "smartdoc"]) {
+    const { id } = await http("office.document.create", { kind, name: "Copy", text: "Old" });
+    const current = async () => (await call("GET", "/workspace-api/files/" + id + "/content")).body;
+    const before = await current();
+    const replaced = await mcp("office.doc.write", { id, mode: "replace", text });
+    assert.equal(replaced.refused, false);
+    assert.equal(replaced.output, original);
+    const inspected = await http("office.doc.read", { id, includeStructure: true });
+    const [metadata, ...body] = inspected.split("\n");
+    assert.equal(body.join("\n"), original);
+    assert.equal(JSON.parse(metadata).tables, 1);
+    assert.equal(JSON.parse(metadata).layout, kind === "doc" ? "paged" : "pageless");
+    assert.equal((await mcp("office.doc.read", { id, includeStructure: true, range: { start: 0, end: 2, revision: 1 } })).refused, true);
+    assert.match(original, /## Review$/);
+    let saved = await current();
+    for (let retry = 0; retry < 80 && !saved.body?.tables?.length; retry++) {
+      await wait(50);
+      saved = await current();
+    }
+    assert.equal(saved.documentStyle.documentFlavor, before.documentStyle.documentFlavor);
+    assert.equal(saved.body.tables.length, 1);
+    assert.equal(saved.tableSource[saved.body.tables[0].tableId].tableRows.length, 2);
+  }
+  assert.equal(await http("office.doc.read", { id: input.id }), original);
+});
+
+test("CLI guidance is file independent while a compiled SVG stays in the authorized presentation", async context => {
+  const { http, made, mcp, call } = await workspace(context);
+  const flow = await http("office.skill.read", { unit: "board", resource: "references/flow-state.md", query: "feedbackConnectorIds" });
+  assert.match(flow.items.join(""), /feedbackConnectorIds/);
+  const guide = await mcp("office.skill.read", { unit: "slide", start: true });
+  assert.equal(guide.refused, false);
+  assert.match(guide.output.items.join(""), /per page/);
+  const id = await made("slide", "Review");
+  const svg = '<svg width="960" height="540"><text x="480" y="100" text-anchor="middle">Hello</text></svg>';
+  const first = await http("office.slide.compile", { id, page: 1, svg });
+  assert.equal(first.slides[0].elements[0].text, "Hello");
+  assert.equal(first.review.status, "unavailable");
+  const rejected = await call("POST", "/workspace-api/capabilities/office.slide.compile", { id, page: 1, svg: "<svg><image/></svg>" });
+  assert.ok(rejected.status >= 400);
+  const saved = await http("office.slide.read", { id });
+  assert.equal(saved.slides[0].elements[0].text, "Hello");
+});
+
 function scenario(title: string, exercise: (context: TestContext, variables: Record<string, string>) => Promise<void>) {
   for (const kind of ["sqlite", "postgres"] as const) {
     test(`${title} (${kind})`, async (context) => {
@@ -472,7 +521,7 @@ scenario("PDF printing sends the latest snapshot to the renderer and saves its o
   });
   provider.post("/private/print/doc", (_request, reply) => reply.type("application/pdf").send(Buffer.from("%PDF-")));
   const address = await provider.listen({ host: "127.0.0.1", port: 0 });
-  const { server, http, mcp, made } = await workspace(context, { ...variables, WORKSPACE_COVERS_URL: address + "/private" });
+  const { server, call, http, mcp, made } = await workspace(context, { ...variables, WORKSPACE_COVERS_URL: address + "/private" });
   const book = await made("sheet", "Budget");
   await http("office.sheet.write", { id: book, rows: [["Travel"]], cell: "A1" });
   const result = await mcp("office.document.export", { id: book, format: "pdf", name: "Report.pdf" });
@@ -482,6 +531,12 @@ scenario("PDF printing sends the latest snapshot to the renderer and saves its o
   const bytes = await server.app.inject({ method: "GET", url: `/workspace-api/files/${result.output.id}/content` });
   assert.deepEqual(bytes.rawPayload, pdf);
   assert.equal((await http("office.document.export", { id: book, format: "pdf" })).name, "Budget.pdf");
+  // Native Univer PDF documents export directly through exchange-node without the Chromium print service.
+  const nativePdf = (await call("POST", "/workspace-api/files", { kind: "pdf", name: "Handbook", parentId: null })).body.id as string;
+  const exportedPdf = await http("office.document.export", { id: nativePdf, format: "pdf" });
+  assert.deepEqual([exportedPdf.name, exportedPdf.mediaType], ["Handbook.pdf", "application/pdf"]);
+  const exportedPdfBytes = await server.app.inject({ method: "GET", url: `/workspace-api/files/${exportedPdf.id}/content` });
+  assert.equal(exportedPdfBytes.rawPayload.subarray(0, 5).toString("ascii"), "%PDF-");
   const doc = await made("doc", "Broken");
   const bad = await mcp("office.document.export", { id: doc, format: "pdf" });
   assert.equal(bad.refused, true);

@@ -21,8 +21,8 @@ The list layout and the dialogs were not measured; they use the type sizes, colo
 | --- | --- | --- |
 | Main menu button | Opens the drawer | A click outside it or Esc closes it. The desktop backdrop dims the page and its notifications by 8% in Google and 45% in Slack |
 | Search | Filters this product's files by name | While typing, the template strip hides and the heading becomes "Search results". `/` or Cmd/Ctrl+K focuses the field |
-| Start a new document | A blank file and templates | Each product shows a blank start and 20 built-in templates in a single scrolling row above recent files. Administrators can hide individual entries |
-| Template gallery | Shows or hides all templates | The gallery expands in place with search and previews. Shared entries can also be filtered by audience and category |
+| Start a new document | A blank file and templates | Each Office product and Sites shows a blank start and up to 20 built-in templates in a single scrolling row above recent files. [Forms](forms.md) features the first five visible starters. Administrators can hide individual entries |
+| Template gallery | Shows or hides all templates | Expanding the gallery shows search, category buttons and previews. All categories starts selected. The 32px filter chips sit in a row with 8px gaps and wrap on narrow screens. Only categories with templates visible to the current user in this product appear. Shared entries also have an audience filter. An empty organization tab is hidden |
 | ⋮ › Hide all templates | Hides the template strip | A New button then appears at the bottom right, and Settings brings the strip back, as at Google |
 | Owned by anyone / by me / not by me | Owner filter | Every file belongs to the person looking at it, so "Not owned by me" is empty and says why. It becomes a real filter with sharing |
 | List view / Grid view | Switches the layout | The list is grouped into today, yesterday, previous 7 days, previous 30 days and earlier. The choice is kept in the browser and shared with Drive |

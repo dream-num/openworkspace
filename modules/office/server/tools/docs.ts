@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import {
   BooleanNumber, DocumentFlavor, DrawingTypeEnum, generateRandomId, getBodySlice, getDocsEmptySnapshot,
-  ImageSourceType, JSONX, LocaleType, NamedStyleType, PositionedObjectLayoutType, TextX, TextXActionType,
+  ImageSourceType, JSONX, LocaleType, NamedStyleType, PositionedObjectLayoutType, PresetListType, TextX, TextXActionType,
   WrapTextType, type IDocDrawingBase, type IDocumentData,
 } from "@univerjs/core";
 import { buildDocTransform, docDrawingPositionToTransform } from "@univerjs/docs";
@@ -11,19 +11,8 @@ import type { DocBlock } from "../generate/doc-draft.ts";
 import { fitDocImageSize } from "../generate/illustration.ts";
 import { ToolInputError } from "./define.ts";
 
-/*
- * What a program does with a document. There are two kinds of document and they take text differently:
- *
- *  - A smart doc is the SDK's modern, pageless format. It is written from Markdown, which the SDK's own
- *    compiler (@univer-cli/doc-markdown-facade) turns into native headings, lists, tables, quotes, code and
- *    links that stay editable.
- *  - A doc is the paged format. It is written as paragraphs, one per line, where a line that starts with
- *    one to six "#" is a heading. Nothing else of Markdown is read there.
- *
- * Adding to the end of either kind takes paragraphs the second way. Reading gives the text back in that
- * shape too: headings marked with "#", everything else as plain lines.
- */
-
+// Creation and full replacement use the same Markdown compiler for both layouts.
+// Plain append and selection edits retain their line and UTF-16 range contracts.
 type Document = ReturnType<FUniver["createDocument"]>;
 
 export class DocError extends ToolInputError {}
@@ -50,17 +39,33 @@ export function appendText(document: Document, text: string) {
 
 /**
  * Puts the content of `next` in place of everything `document` holds, as one edit of the document's text, the way the
- * editors' own replacing does. Made so, the change can go to collaboration like any other edit (W8). The last
- * paragraph mark and section break stay: they hold the document's end.
+ * editors' own replacing does. Made so, the change can go to collaboration like any other edit (W8). Keep the
+ * final section break. The final paragraph mark carries its heading and list style.
  */
 export async function replaceContent(api: FUniver, document: Document, next: IDocumentData) {
   const length = document.getBody().dataStream.length;
   const incoming = next.body ?? { dataStream: "\r\n" };
-  const kept = incoming.dataStream.length - 2;
+  const kept = incoming.dataStream.length - 1;
   const textX = new TextX();
   if (kept > 0) textX.push({ t: TextXActionType.INSERT, body: getBodySlice(incoming, 0, kept), len: kept });
-  if (length > 2) textX.push({ t: TextXActionType.DELETE, len: length - 2 });
-  const actions = JSONX.getInstance().editOp(textX.serialize());
+  if (length > 1) textX.push({ t: TextXActionType.DELETE, len: length - 1 });
+  const json = JSONX.getInstance();
+  let actions = json.editOp(textX.serialize());
+  // Table ranges in the body reference separate native definitions. Commit both
+  // in the same operation, preserving tables in headers and other segments.
+  const current = document.save();
+  if (current.body?.tables?.length || incoming.tables?.length) {
+    const tables = { ...current.tableSource };
+    for (const table of current.body?.tables ?? []) delete tables[table.tableId];
+    for (const table of incoming.tables ?? []) {
+      const definition = next.tableSource?.[table.tableId];
+      if (!definition) throw new DocError("A table is missing its native definition.");
+      tables[table.tableId] = definition;
+    }
+    const change = current.tableSource ? json.replaceOp(["tableSource"], current.tableSource, tables)
+      : json.insertOp(["tableSource"], tables);
+    actions = JSONX.compose(actions, change);
+  }
   await api.executeCommand("doc.mutation.rich-text-editing", { unitId: document.getId(), actions, textRanges: [] });
 }
 
@@ -90,7 +95,17 @@ export async function newSmartDocument(api: FUniver, id: string, name: string, m
     import("@univer-cli/doc-markdown-facade"), import("@univer-cli/doc-markdown-facade/runtime"),
   ]);
   registerDocMarkdownRuntime(api);
-  const compiled = await compileDocMarkdown(markdown, { targetUnitId: id, title: name }).catch((error: unknown) => {
+  const compile = (source: string) => compileDocMarkdown(source, { targetUnitId: id, title: name });
+  // The compiler treats times, revisions and connector labels (14:30, v2:3,
+  // crm:Acme) as directives. Retry once for embedded prose, preserving links,
+  // code and explicit directives with a label or attributes.
+  const compiled = await compile(markdown).catch((error: unknown) => {
+    if (!(error instanceof DocMarkdownCompileError) || !error.diagnostics.some(d => d.code === "MARKDOWN_DIRECTIVE" && d.message.startsWith("Unknown inline directive: "))) throw error;
+    const escaped = markdown.replace(/^```[\s\S]*?^```.*$|^~~~[\s\S]*?^~~~.*$|`[^`]*`|https?:\/\/\S+|(?<=[\p{L}\p{N}"]):(?=[a-zA-Z0-9][\w-]*(?![\w\-[{]))/gmu,
+      match => match === ":" ? "\\:" : match);
+    if (escaped === markdown) throw error;
+    return compile(escaped);
+  }).catch((error: unknown) => {
     if (!(error instanceof DocMarkdownCompileError)) throw error;
     // The compiler says where the Markdown is something a document cannot hold.
     throw new DocError(`The Markdown cannot be made into a document. ${error.diagnostics.slice(0, 5)
@@ -103,7 +118,35 @@ export async function newSmartDocument(api: FUniver, id: string, name: string, m
   return document;
 }
 
-/** An empty smart doc, for one made without text. */
+/**
+ * The SDK compiles into a Modern unit only. For physical pages, use a scratch
+ * unit and transfer the native content to the target's real page geometry.
+ * Never change a live document's flavor or run commands on the scratch id remotely.
+ */
+export async function documentFromMarkdown(api: FUniver, id: string, name: string, text: string, modern: boolean, previous?: IDocumentData) {
+  if (modern) return newSmartDocument(api, id, name, text);
+  // Existing plain-text clients address each line as a paragraph. Preserve
+  // their offsets without splitting Markdown lists, tables or fenced blocks.
+  const source = /^(?: {0,3}(?:[-+*>|]|\d+[.)]\s|```|~~~|:::)|\s*$)|\|.*\|/m.test(text.trim())
+    ? text : text.replace(/\r?\n/g, "\n\n");
+  const draft = (await newSmartDocument(api, randomUUID(), name, source)).save();
+  if (draft.body?.columnGroups?.length) throw new DocError("Column groups require a smart doc. Use a single column for paged documents.");
+  const paged = getDocsEmptySnapshot(id, LocaleType.EN_US, name, DocumentFlavor.TRADITIONAL);
+  const style = previous?.documentStyle ?? paged.documentStyle!;
+  const width = (style.pageSize?.width ?? 794) - (style.marginLeft ?? 72) - (style.marginRight ?? 72);
+  if (width <= 0) throw new DocError("The page has no usable text width.");
+  for (const table of Object.values(draft.tableSource ?? {})) {
+    const original = table.size.width.v;
+    if (original > width) {
+      for (const column of table.tableColumns) column.size.width.v *= width / original;
+      table.size.width.v = width;
+    }
+  }
+  return openDocument(api, id, name, {
+    ...draft, documentStyle: style, headers: previous?.headers ?? paged.headers, footers: previous?.footers ?? paged.footers,
+  });
+}
+
 export const emptySmartDocument = (api: FUniver, id: string, name: string) =>
   openDocument(api, id, name, getDocsEmptySnapshot(id, LocaleType.EN_US, name, DocumentFlavor.MODERN));
 
@@ -130,6 +173,25 @@ export function textOf(snapshot: unknown, omitParagraph?: string) {
     lines.push(`${"#".repeat(level)}${level ? " " : ""}${text}`);
   }
   return lines.join("\n");
+}
+
+/** A bounded summary from the same committed revision as the text readback. */
+export function documentStructure(snapshot: IDocumentData | undefined, revision: number, kind: string) {
+  const body = snapshot?.body;
+  let checked = 0;
+  let unchecked = 0;
+  let listItems = 0;
+  for (const paragraph of body?.paragraphs ?? []) {
+    if (!paragraph.bullet) continue;
+    listItems++;
+    if (paragraph.bullet.listType === PresetListType.CHECK_LIST) unchecked++;
+    if (paragraph.bullet.listType === PresetListType.CHECK_LIST_CHECKED) checked++;
+  }
+  return {
+    revision, layout: (snapshot ? isModern(snapshot) : kind === "smartdoc") ? "pageless" : "paged",
+    paragraphs: body?.paragraphs?.length ?? 0, tables: body?.tables?.length ?? 0,
+    columnGroups: body?.columnGroups?.length ?? 0, listItems, checked, unchecked,
+  };
 }
 
 export interface DocumentRange { start: number; end: number; revision: number; segment?: string }

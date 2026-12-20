@@ -1,11 +1,17 @@
-import { useCallback, useEffect, useId, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
+import { displayFormats } from "@open-workspace/client-core/localization";
 import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import { formatWhen } from "@open-workspace/client-core/model";
 import { UserText } from "@open-workspace/client-core/text";
-import { Clock3, ExternalLink, Play, Plus, StopCircle, Trash2 } from "@open-workspace/client-core/ui/icons";
-import { SelectControl } from "@open-workspace/client-core/ui/Select";
+import { ChevronDown, Clock3, ExternalLink, Info, Play, Plus, StopCircle, Trash2 } from "@open-workspace/client-core/ui/icons";
+import { Button } from "@open-workspace/client-core/ui/Button";
+import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
+import { Select } from "@open-workspace/client-core/ui/Select";
+import { TextArea } from "@open-workspace/client-core/ui/TextArea";
+import { TextField } from "@open-workspace/client-core/ui/TextField";
 import type { ScheduledActionList, ScheduledActionView } from "@open-workspace/copilot-contracts";
 import type { DstPolicy } from "@open-workspace/core/localization";
 
@@ -49,7 +55,7 @@ interface PreviewResponse {
 export function ScheduledActions() {
   const t = useT();
   const locale = useLocale();
-  const id = useId();
+  const createButton = useRef<HTMLButtonElement>(null);
   const [data, setData] = useState<ScheduledActionList>();
   const [zonesList, setZonesList] = useState<string[]>();
   const [creating, setCreating] = useState(false);
@@ -92,9 +98,10 @@ export function ScheduledActions() {
   }, [zonesList, timeZone]);
 
   useEffect(() => {
+    setPreview(undefined);
+    setPreviewError("");
     if (!creating || !cron.trim()) return;
     let active = true;
-    setPreviewError("");
     void callCapability<PreviewResponse>("automation.schedule.preview", {
       cron: cron.trim(),
       timeZone,
@@ -108,6 +115,9 @@ export function ScheduledActions() {
     return () => { active = false; };
   }, [creating, cron, timeZone, dstSkipped, dstRepeated]);
 
+  const upcoming = (local: string) => displayFormats()?.localDateTime(local, {
+    month: "short", day: "numeric", weekday: "short", hour: "numeric", minute: "2-digit",
+  }) ?? local;
   const ready = data?.availability.state === "ready";
   const atLimit = Boolean(data && data.activeCount >= data.limit);
 
@@ -179,114 +189,91 @@ export function ScheduledActions() {
   return <section className="ag-section ag-scheduled" aria-labelledby="ag-scheduled-heading">
     <div className="ag-scheduled-head">
       <div>
-        <h2 id="ag-scheduled-heading"><Clock3 size={18}/>{t("copilot.scheduled.title")}</h2>
+        <h2 id="ag-scheduled-heading"><Clock3 size={20} aria-hidden/>{t("copilot.scheduled.title")}
+          {data && <span className="ag-chip" role="status">{t("copilot.scheduled.quota", { active: String(data.activeCount), limit: String(data.limit) })}</span>}
+        </h2>
         <p className="ag-detail">{t("copilot.scheduled.lead")}</p>
       </div>
-      <div className="ag-scheduled-controls">
-        {data && <span className="ag-chip" role="status">{t("copilot.scheduled.quota", { active: String(data.activeCount), limit: String(data.limit) })}</span>}
-        <button type="button" className="primary" disabled={!ready || creating || !!actions.pending} onClick={() => { setCreating(true); setProblem(""); }}>
-          <Plus size={16}/>{t("copilot.scheduled.new")}
-        </button>
-      </div>
+      {!creating && <Button ref={createButton} icon={Plus} variant="filled" disabled={!ready || atLimit || !!actions.pending}
+        onClick={() => { setCreating(true); setProblem(""); }}>{t("copilot.scheduled.new")}</Button>}
     </div>
 
+    {!data && !problem && <LoadingBar label={t("copilot.scheduled.title")}/>}
     {data && !ready && <p className="ag-scheduled-disabled" role="status">
-      {data.availability.reason ?? t("copilot.scheduled.unavailable")}
+      <Info size={18} aria-hidden/>{data.availability.reason ?? t("copilot.scheduled.unavailable")}
     </p>}
     {atLimit && ready && <p className="ag-detail" role="note">{t("copilot.scheduled.limitReached", { limit: String(data!.limit) })}</p>}
-    {problem && <p className="cp-error" role="alert">{problem}</p>}
+    {problem && <p className="cp-error" role="alert">{problem}
+      {!data && <Button onClick={() => { setProblem(""); void load(); }}>{t("workspace.tryAgain")}</Button>}
+    </p>}
 
-    {creating && ready && <form className="ag-scheduled-form" aria-label={t("copilot.scheduled.formTitle")} onSubmit={(event) => { event.preventDefault(); void submit(); }}>
-      <div className="ag-scheduled-field">
-        <label htmlFor={`${id}-name`}>{t("copilot.scheduled.name")}</label>
-        <input id={`${id}-name`} value={name} maxLength={120} required placeholder={t("copilot.scheduled.namePlaceholder")} onChange={(event) => setName(event.target.value)}/>
+    {creating && ready && <form className="ag-scheduled-form" aria-label={t("copilot.scheduled.formTitle")} onSubmit={event => { event.preventDefault(); void submit(); }}>
+      <TextField label={t("copilot.scheduled.name")} value={name} maxLength={120} required autoFocus
+        placeholder={t("copilot.scheduled.namePlaceholder")} onChange={event => setName(event.target.value)}/>
+      <TextArea label={t("copilot.scheduled.prompt")} rows={3} value={prompt} maxLength={4000} required
+        placeholder={t("copilot.scheduled.promptPlaceholder")} onChange={event => setPrompt(event.target.value)}/>
+      <div className="ag-field-grid">
+        <Select label={t("copilot.scheduled.recurrence")} value={preset} onChange={event => changePreset(event.target.value as Preset)}>
+          {PRESETS.map(entry => <option key={entry} value={entry}>{t(`copilot.scheduled.preset.${entry}`)}</option>)}
+        </Select>
+        {preset === "weekly" && <Select label={t("copilot.scheduled.weekday")} value={weekday} onChange={event => changeWeekday(event.target.value)}>
+          {WEEKDAYS.map(day => <option key={day} value={day}>{t(`copilot.scheduled.day.${day}`)}</option>)}
+        </Select>}
+        {preset === "monthly" && <Select label={t("copilot.scheduled.dayOfMonth")} value={monthDay} onChange={event => changeMonthDay(event.target.value)}>
+          {MONTH_DAYS.map(day => <option key={day} value={day}>{day}</option>)}
+        </Select>}
+        {preset === "custom"
+          ? <TextField label={t("copilot.scheduled.cron")} value={cron} required onChange={event => setCron(event.target.value)}/>
+          : <TextField label={t("copilot.scheduled.time")} type="time" value={time} required onChange={event => changeTime(event.target.value)}/>}
+        <Select label={t("copilot.scheduled.timeZone")} value={timeZone} onChange={event => setTimeZone(event.target.value)}>
+          {zones.map(zone => <option key={zone} value={zone}>{zone}</option>)}
+        </Select>
       </div>
-      <div className="ag-scheduled-field">
-        <label htmlFor={`${id}-prompt`}>{t("copilot.scheduled.prompt")}</label>
-        <textarea id={`${id}-prompt`} rows={3} value={prompt} maxLength={4000} required placeholder={t("copilot.scheduled.promptPlaceholder")} onChange={(event) => setPrompt(event.target.value)}/>
-      </div>
-      <div className="ag-scheduled-grid">
-        <div className="ag-scheduled-field">
-          <label htmlFor={`${id}-preset`}>{t("copilot.scheduled.recurrence")}</label>
-          <SelectControl id={`${id}-preset`} value={preset} onChange={(event) => changePreset(event.target.value as Preset)}>
-            {PRESETS.map((entry) => <option key={entry} value={entry}>{t(`copilot.scheduled.preset.${entry}`)}</option>)}
-          </SelectControl>
-        </div>
-        {preset !== "custom" && <div className="ag-scheduled-field">
-          <label htmlFor={`${id}-time`}>{t("copilot.scheduled.time")}</label>
-          <input id={`${id}-time`} type="time" value={time} onChange={(event) => changeTime(event.target.value)}/>
-        </div>}
-        {preset === "weekly" && <div className="ag-scheduled-field">
-          <label htmlFor={`${id}-weekday`}>{t("copilot.scheduled.weekday")}</label>
-          <SelectControl id={`${id}-weekday`} value={weekday} onChange={(event) => changeWeekday(event.target.value)}>
-            {WEEKDAYS.map((day) => <option key={day} value={day}>{t(`copilot.scheduled.day.${day}`)}</option>)}
-          </SelectControl>
-        </div>}
-        {preset === "monthly" && <div className="ag-scheduled-field">
-          <label htmlFor={`${id}-monthday`}>{t("copilot.scheduled.dayOfMonth")}</label>
-          <SelectControl id={`${id}-monthday`} value={monthDay} onChange={(event) => changeMonthDay(event.target.value)}>
-            {MONTH_DAYS.map((day) => <option key={day} value={day}>{day}</option>)}
-          </SelectControl>
-        </div>}
-        <div className="ag-scheduled-field">
-          <label htmlFor={`${id}-cron`}>{t("copilot.scheduled.cron")}</label>
-          <input id={`${id}-cron`} value={cron} required onChange={(event) => { setPreset("custom"); setCron(event.target.value); }}/>
-        </div>
-        <div className="ag-scheduled-field">
-          <label htmlFor={`${id}-zone`}>{t("copilot.scheduled.timeZone")}</label>
-          <SelectControl id={`${id}-zone`} value={timeZone} onChange={(event) => setTimeZone(event.target.value)}>
-            {zones.map((zone) => <option key={zone} value={zone}>{zone}</option>)}
-          </SelectControl>
-        </div>
-        <div className="ag-scheduled-field">
-          <label htmlFor={`${id}-dst-skipped`}>{t("copilot.scheduled.dstSkipped")}</label>
-          <SelectControl id={`${id}-dst-skipped`} value={dstSkipped} onChange={(event) => setDstSkipped(event.target.value as DstPolicy["skipped"])}>
+      <details className="ag-advanced">
+        <summary>{t("copilot.scheduled.advanced")}<ChevronDown size={18} aria-hidden/></summary>
+        <div className="ag-field-grid">
+          <Select label={t("copilot.scheduled.dstSkipped")} value={dstSkipped} onChange={event => setDstSkipped(event.target.value as DstPolicy["skipped"])}>
             <option value="skip">{t("copilot.scheduled.dstSkipped.skip")}</option>
             <option value="shiftForward">{t("copilot.scheduled.dstSkipped.shiftForward")}</option>
-          </SelectControl>
-        </div>
-        <div className="ag-scheduled-field">
-          <label htmlFor={`${id}-dst-repeated`}>{t("copilot.scheduled.dstRepeated")}</label>
-          <SelectControl id={`${id}-dst-repeated`} value={dstRepeated} onChange={(event) => setDstRepeated(event.target.value as DstPolicy["repeated"])}>
+          </Select>
+          <Select label={t("copilot.scheduled.dstRepeated")} value={dstRepeated} onChange={event => setDstRepeated(event.target.value as DstPolicy["repeated"])}>
             <option value="earlier">{t("copilot.scheduled.dstRepeated.earlier")}</option>
             <option value="later">{t("copilot.scheduled.dstRepeated.later")}</option>
-          </SelectControl>
-        </div>
-        <div className="ag-scheduled-field">
-          <label htmlFor={`${id}-expired`}>{t("copilot.scheduled.expired")}</label>
-          <SelectControl id={`${id}-expired`} value={expired} onChange={(event) => setExpired(event.target.value as "cancel" | "keep")}>
+          </Select>
+          <Select label={t("copilot.scheduled.expired")} value={expired} onChange={event => setExpired(event.target.value as "cancel" | "keep")}>
             <option value="cancel">{t("copilot.scheduled.expired.cancel")}</option>
             <option value="keep">{t("copilot.scheduled.expired.keep")}</option>
-          </SelectControl>
+          </Select>
         </div>
-      </div>
+      </details>
       <fieldset className="ag-scheduled-tools">
-        <legend>{t("copilot.scheduled.tools")}</legend>
+        <legend className="ow-ui-field-label">{t("copilot.scheduled.tools")}</legend>
         <div className="ag-scheduled-tool-list">
-          {WORKSPACE_TOOLS.map((entry) => <label key={entry.id} className="ag-check">
-            <input type="checkbox" checked={tools.includes(entry.id)} onChange={() => toggleTool(entry.id)}/>
+          {WORKSPACE_TOOLS.map(entry => <label key={entry.id} className="ag-check">
+            <Checkbox checked={tools.includes(entry.id)} onChange={() => toggleTool(entry.id)}/>
             {t(`copilot.scheduled.tool.${entry.key}`)}
           </label>)}
         </div>
       </fieldset>
-      {preview && preview.occurrences.length > 0 && <div className="ag-scheduled-preview" aria-label={t("copilot.scheduled.preview")}>
+      {preview && preview.occurrences.length > 0 && <div className="ag-scheduled-preview">
         <strong>{t("copilot.scheduled.preview")}</strong> ({preview.timeZone})
-        <ul>
-          {preview.occurrences.slice(0, 3).map((item, index) => <li key={index}>
-            {item.shownAs ?? item.occurrence}{item.at ? ` · ${formatWhen(Date.parse(item.at), locale)}` : ""}
-          </li>)}
-        </ul>
+        <ul>{preview.occurrences.slice(0, 3).map(item => <li key={item.occurrence}>
+          {item.at ? upcoming(item.shownAs ?? item.occurrence) : t("copilot.scheduled.skipped", { time: upcoming(item.occurrence) })}
+        </li>)}</ul>
       </div>}
       {previewError && <p className="cp-error" role="alert">{previewError}</p>}
       <div className="ag-buttons">
-        <button type="submit" className="primary" {...actions.button("create", !name.trim() || !prompt.trim() || !cron.trim() || atLimit, t("copilot.scheduled.saving"))}>
+        <Button disabled={!!actions.pending} onClick={() => {
+          setCreating(false);
+          requestAnimationFrame(() => createButton.current?.focus());
+        }}>{t("copilot.scheduled.cancel")}</Button>
+        <Button type="submit" variant="filled" {...actions.button("create", !name.trim() || !prompt.trim() || !cron.trim() || atLimit, t("copilot.scheduled.saving"))}>
           {t("copilot.scheduled.create")}
-        </button>
-        <button type="button" className="secondary" disabled={!!actions.pending} onClick={() => setCreating(false)}>{t("copilot.scheduled.cancel")}</button>
+        </Button>
       </div>
     </form>}
 
-    {data && !data.actions.length && !creating && <p className="ag-empty">{t("copilot.scheduled.empty")}</p>}
+    {ready && !data.actions.length && !creating && <p className="ag-empty">{t("copilot.scheduled.empty")}</p>}
     {data && data.actions.length > 0 && <ul className="ag-list">
       {data.actions.map((action) => <li key={action.id} className="ag-row ag-scheduled-row">
         <div className="ag-text">
@@ -306,12 +293,12 @@ export function ScheduledActions() {
           </div>
         </div>
         <div className="ag-buttons">
-          <button type="button" className="secondary" {...actions.button("toggle:" + action.id, !action.enabled && (!ready || atLimit))} onClick={() => void toggle(action)}>
-            {action.enabled ? <><StopCircle size={16}/>{t("copilot.scheduled.pause")}</> : <><Play size={16}/>{t("copilot.scheduled.resume")}</>}
-          </button>
-          <button type="button" className="secondary" aria-label={t("copilot.scheduled.deleteNamed", { name: action.name })} {...actions.button("remove:" + action.id)} onClick={() => void remove(action)}>
-            <Trash2 size={16}/>{t("copilot.scheduled.delete")}
-          </button>
+          <Button variant="outlined" icon={action.enabled ? StopCircle : Play} {...actions.button("toggle:" + action.id, !action.enabled && (!ready || atLimit))} onClick={() => void toggle(action)}>
+            {t(action.enabled ? "copilot.scheduled.pause" : "copilot.scheduled.resume")}
+          </Button>
+          <Button icon={Trash2} aria-label={t("copilot.scheduled.deleteNamed", { name: action.name })} {...actions.button("remove:" + action.id)} onClick={() => void remove(action)}>
+            {t("copilot.scheduled.delete")}
+          </Button>
         </div>
       </li>)}
     </ul>}

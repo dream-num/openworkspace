@@ -1,3 +1,4 @@
+import { LocalDateField } from "@open-workspace/client-core/ui/TextField";
 import { DateRangeField } from "@open-workspace/client-core/ui/DateRangeField";
 import { useMemo, useState } from "react";
 import { useT } from "@open-workspace/client-core/i18n";
@@ -121,7 +122,7 @@ export function TaskExtras({ goal, id, value, change, first, last }: {
       {creating && <div className="pt-times">
         <label>{t("projects.plan.name")}<input maxLength={240} placeholder={t("projects.plan.new")} value={value.title}
           onChange={e => change({ ...value, title: e.target.value })}/></label>
-        <label>{t("projects.plan.date")}<input type="date" value={value.date} onChange={e => change({ ...value, date: e.target.value })}/></label>
+        <label>{t("projects.plan.date")}<LocalDateField type="date" value={value.date} onChange={e => change({ ...value, date: e.target.value })}/></label>
       </div>}
     </section>}
     {invalidExtras(value) && <p className="pp-alert">{t("projects.plan.incomplete")}</p>}

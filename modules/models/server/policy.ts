@@ -7,7 +7,7 @@ import { dataKinds, PRIVATE_DATA_SETTING, privateDataRefuses } from "@open-works
 import type { ModelUseDeclaration } from "@open-workspace/server-core/models";
 import type { RegionPolicyService, ResidencyAction, ResidencyTarget } from "@open-workspace/server-core/region";
 import { allowanceSettingKeys, allowanceSettings } from "./allowances.ts";
-import { presetOf } from "./presets.ts";
+import { presetOf, presets } from "./presets.ts";
 import { linePoolMeters, modelMeters } from "./repository.ts";
 import type { ModelBudgetLimits, ModelConnection, ModelEntry, ModelMeter, ModelRef, ModelsRepository, UsagePlace } from "./repository.ts";
 
@@ -68,7 +68,28 @@ export function combinedPolicy(...policies: ModelPolicy[]): ModelPolicy {
   };
 }
 
+export const memberProviders = presets.filter(item => item.address && !item.private && item.key === "required" && item.family !== "deepl");
+export const memberSources = ["drive", "calendar", "mail", "chat"] as const;
+
+// Change audience, destinations and access together. A partial edit must never broaden an existing grant.
+export function memberRule(value: ConfigValue) {
+  const entries = [...new Set(value as string[])];
+  if (!entries.length) return [];
+  const modes = entries.filter(entry => ["text", "custom", "full"].includes(entry));
+  const providers = entries.filter(entry => memberProviders.some(preset => entry === "provider:" + preset.id));
+  const groups = entries.filter(entry => /^(group|department):[a-zA-Z0-9_.-]+$/.test(entry));
+  const audience = entries.includes("everyone") ? ["everyone"] : groups;
+  const sources = entries.filter(entry => memberSources.some(source => entry === "source:" + source));
+  const models = entries.filter(entry => /^model:[a-zA-Z0-9][a-zA-Z0-9_:./-]*$/.test(entry));
+  const normalized = [...modes, ...providers.sort(), ...audience.sort(), ...sources.sort(), ...models.sort()];
+  if (modes.length !== 1 || !providers.length || !audience.length || (modes[0] === "custom") !== !!sources.length || normalized.length !== entries.length) {
+    throw new WorkspaceError("invalid_input", "Invalid personal model access policy.");
+  }
+  return normalized;
+}
+
 export const policyKeys = {
+  memberKeys: "models.policy.memberKeys",
   allowedModels: "models.policy.allowedModels", personalChoice: "models.policy.personalChoice", privateData: PRIVATE_DATA_SETTING,
   monthlyLimit: "models.budget.monthlyLimit", personMonthlyLimit: "models.budget.personMonthlyLimit", warnPercent: "models.budget.warnPercent",
   ownWorkMonthlyLimit: "models.budget.ownWorkMonthlyLimit", conversationMonthlyLimit: "models.budget.conversationMonthlyLimit",
@@ -79,7 +100,7 @@ export const policyKeys = {
 
 /** The keys an administrator changes on the Policies page, in the order it shows them. */
 export const organizationPolicyKeys = [
-  policyKeys.allowedModels, policyKeys.personalChoice, policyKeys.privateData, policyKeys.monthlyLimit, policyKeys.personMonthlyLimit,
+  policyKeys.allowedModels, policyKeys.personalChoice, policyKeys.memberKeys, policyKeys.privateData, policyKeys.monthlyLimit, policyKeys.personMonthlyLimit,
   policyKeys.ownWorkMonthlyLimit, policyKeys.conversationMonthlyLimit, policyKeys.meetingLimit, policyKeys.spaceMonthlyLimit,
   policyKeys.replayLimit, policyKeys.traceRetentionDays, policyKeys.warnPercent, policyKeys.interactive,
   ...allowanceSettingKeys,
@@ -112,6 +133,10 @@ export const policySettings: ServerConfigDefinition[] = [{
   key: policyKeys.personalChoice, version: 1, type: "boolean", label: "AI models: people choose their own model",
   description: "Lets each person choose their own model for Copilot and writing help, among the models allowed. Off, everyone gets the organization's model; a person's choice is kept and used again once it is turned back on.",
   default: true, scopes: ["organization"], narrows: true, effect: "live",
+}, {
+  key: policyKeys.memberKeys, version: 1, type: "list", label: "AI models: personal API keys",
+  description: "Allow personal keys for selected providers and members in interactive Copilot chats. Empty disables access.",
+  scopes: ["organization"], default: [], effect: "live", minimumItems: 0, normalize: memberRule,
 }, {
   key: policyKeys.privateData, version: 1, type: "list", label: "AI models: data kept on the company's own servers",
   description: `Kinds of data that go only to connections marked private, which run on the company's own machines: ${dataKinds.join(", ")}. A call that sends them never goes to, or falls back to, an outside provider; it waits or fails with the reason.`,

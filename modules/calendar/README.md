@@ -77,6 +77,20 @@ Google coexistence reads availability on the configured calendar ID. With organi
 - Tasks shows source links on the board and in the detail panel. The personal calendar shows owned space tasks and lets each reader opt into displaying followed tasks in the view menu.
 - To-dos are the `todos` module's: the calendar reads them through its capabilities, never its tables, and dragging a block never moves a due date
 
+### Date selection
+
+For a same-day event or meeting, choose a new start day once to keep the clock times. For a longer event choose **Range**, then the two ends. The end field preserves the start and accepts a new end. Tasks open in range mode. Calendar computes the elapsed time for timed events in the selected zone. All-day events and tasks count calendar days inclusively. Escape discards an incomplete selection.
+
+### Find a time with participants
+
+Chat, Meet and Copilot open the same editor directly on **Find a time** (L1, prepare). The host supplies only the initial context. Calendar checks the destination and its write access, then uses the same free/busy query, recurrence rules, event creation and invitation delivery as the full editor. A project with unavailable write access stops the operation. After saving, **Open Calendar** goes to the event.
+
+When the group exceeds the available width, scroll horizontally or use the participant arrows. The time ruler stays in view. Swiping sideways on the selection scrolls people while dragging vertically changes the time.
+
+For a meeting or a timed event with guests, **Find a time** shows the organizer and each guest on a shared time axis. Calendar, the quick editor and Projects use the same picker. Move the selection, drag either edge or draw a new range. On a keyboard, use Up and Down to move or hold Shift to adjust the end. Choose the conflict count to locate each affected person. A conflict does not determine attendance. A calendar that returned no answer is unknown.
+
+New meetings start with 30 minutes. A meeting attached to a task uses the task title and proposed day independently of the task duration. An ordinary event can span days. A video meeting needs a timed slot within the organization's limit, by default 24 hours. Remove conferencing to keep a longer event.
+
 ### Suggest a time for two people
 
 For a new timed event on a person’s primary calendar, adding one other member offers **Suggest a time**. An administrator first configures and enables the Calendar scheduling model. HTTP, MCP, CLI and flows can call `calendar.scheduling.suggest` with the guest, date, preferred start, zone and duration. The result names a joint opening, reports that no time fits, or reports unavailable access. Choosing the suggestion updates the open draft. **Save** writes the event and sends its invitations.

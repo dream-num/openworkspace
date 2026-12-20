@@ -114,6 +114,22 @@ test("resizing keeps the person card on screen and dismisses Drive menus anchore
 });
 
 for (const [pack, height] of [["google", 40], ["slack", 36]] as const) {
+  test(`${pack} appointment actions keep square targets and centered icons on narrow screens`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`/?pack=${pack}#/calendar`);
+    await page.getByRole("button", { name: "Create", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Appointment schedule" }).click();
+    const dialog = page.getByRole("dialog", { name: "Create appointment schedule" });
+    const remove = dialog.getByRole("button", { name: "Remove time period" }).first();
+    for (const width of [1440, 390, 320]) {
+      await page.setViewportSize({ width, height: 844 });
+      const rect = await box(remove);
+      expect(rect.width).toBe(rect.height);
+      await expectCenteredIcon(remove, 18);
+      expect(await dialog.locator(".cs-scroll").evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+    }
+  });
+
   test(`${pack} directory tabs keep their bounds when selected and invitation fields share both edges`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`/?pack=${pack}#/admin/p/organization.users`);

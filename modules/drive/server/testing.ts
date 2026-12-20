@@ -18,6 +18,17 @@ export function filesRepositoryContract(name: string, make: () => FilesRepositor
   // Two organizations every store knows: the database's first one, and one the test made.
   const [one, two] = ["default", "other"];
 
+  test(`${name}: keyword candidates keep literal punctuation, kind, organization and keyset order`, async () => {
+    const store = await make();
+    const match = { query: "archive_%", type: "doc" };
+    for (const id of ["z", "a", "m"]) await store.put(one, "ada", entry(id, { name: "Archive_%", kind: "doc" }));
+    await store.put(two, "ada", entry("b", { name: "archive_%", kind: "doc" }));
+    await store.put(one, "ada", entry("c", { name: "archive_%", kind: "folder" }));
+    await store.put(one, "ada", entry("d", { name: "archive 100", kind: "doc" }));
+    assert.deepEqual(await store.catalogIds(one, "", 2, match), ["a", "m"]);
+    assert.deepEqual(await store.catalogIds(one, "m", 2, match), ["z"]);
+  });
+
   test(`${name}: first-day checklist owners page past withdrawals in the selected organization`, async () => {
     const store = await make();
     for (const [workspace, owner] of [[one, "dee"], [one, "bert"], [two, "ben"], [one, "cat"], [one, "ada"]]) {

@@ -175,7 +175,10 @@ test("FLW-012: Office tasks, approval attachments and folder links retain their 
   await page.goto(`/?pack=slack#/flows/f/${flow.id}`);
   const panel = page.locator(".fl-panel-form");
   await page.locator('[data-pointer="/do/6/submit"]').click();
-  await panel.getByRole("combobox", { name: "Office action" }).selectOption("office.doc.read");
+  await panel.getByRole("combobox", { name: "Office action" }).click();
+  await page.getByRole("group", { name: "Categories" }).getByRole("button", { name: "Document", exact: true }).click();
+  await page.getByPlaceholder("Search in Office action").fill("office.doc.read");
+  await page.getByRole("listbox").getByRole("option").click();
   const link = panel.locator(".fl-drive-link input");
   await link.fill("#/file/" + file.id);
   await link.press("Enter");

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import type { AvailabilitySlot } from "@open-workspace/client-core/apps";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { useLocalizationPreferences } from "@open-workspace/client-core/localization";
 import { Button } from "@open-workspace/client-core/ui/Button";
@@ -17,9 +18,7 @@ const at = (start: number, end: number) => ({ top: start * hour / 60, height: (e
 const minute = (value: string) => Number(value.slice(0, 2)) * 60 + Number(value.slice(3, 5));
 const clock = (value: number) => new Date(value * 60000).toISOString().slice(11, 16);
 
-export interface EventSlot {
-  date: PlainDate; endDate: PlainDate; startTime: string; endTime: string; allDay: boolean;
-}
+export type EventSlot = AvailabilitySlot;
 
 /** The sidebar and Find a time use the same viewer-authorized free/busy data. Browsing leaves the draft alone. */
 export function EventAvailability({ slot, zone, calendar, guests, select }: {

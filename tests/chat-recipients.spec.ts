@@ -33,6 +33,44 @@ test.beforeAll(async ({ browser }) => {
 });
 test.afterAll(async () => { await closeAccounts(accounts ?? []); });
 
+test("CHAT-001 and CHAT-062: searching for members leaves the form and its actions in place", async () => {
+  const [, ada] = accounts;
+  await visit(ada, "#/chat");
+  for (const title of ["Create a space", "Start a conversation"]) {
+    await newChat(ada);
+    await ada.getByRole("button", { name: title }).click();
+    const dialog = ada.getByRole("dialog", { name: title });
+    const field = dialog.getByRole("combobox", { name: "Add people by name or email" });
+    const list = dialog.getByRole("listbox", { name: "People" });
+    const cancel = dialog.getByRole("button", { name: "Cancel" });
+    await expect(field).toBeVisible();
+    const bounds = await dialog.boundingBox();
+    const actions = await cancel.boundingBox();
+    await field.fill("Grace");
+    await expect(list.getByRole("option", { name: /Grace Hopper/ })).toBeInViewport();
+    expect(await dialog.boundingBox()).toEqual(bounds);
+    expect(await cancel.boundingBox()).toEqual(actions);
+    expect(await dialog.evaluate(node => node.scrollHeight - node.clientHeight)).toBe(0);
+    await field.fill("NoSuchColleague");
+    await expect(list).toHaveText("No one found");
+    expect(await dialog.boundingBox()).toEqual(bounds);
+    await field.press("Escape");
+    await expect(list).toBeHidden();
+    await expect(field).toBeFocused();
+    await expect(field).toHaveValue("NoSuchColleague");
+    await field.press("ArrowDown");
+    await expect(list).toHaveText("No one found");
+    await cancel.focus();
+    await expect(list).toBeHidden();
+    await field.fill("Grace");
+    await expect(list.getByRole("option").first()).toBeVisible();
+    await field.press("Enter");
+    await expect(list).toBeHidden();
+    await expect(dialog.getByRole("button", { name: "Remove Grace Hopper" })).toBeVisible();
+    await cancel.click();
+  }
+});
+
 test("BRG-012: a person writes to themselves, finds it first in the list, replies and searches in it, and nobody else reads it", async () => {
   test.setTimeout(180_000);
   const [, ada, grace] = accounts;
@@ -209,6 +247,13 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
     await expect(suggestion).toContainText("Space · 2 members");
     await expect(suggestion.getByTestId("conversation-avatar")).toHaveAttribute("data-collage-count", "2");
     expect(await ada.evaluate(() => document.documentElement.scrollWidth)).toBe(viewport.width);
+    const bounds = await dialog.boundingBox();
+    await dialog.getByRole("button", { name: "Cancel" }).click({ trial: true });
+    expect(await dialog.evaluate(node => node.scrollHeight - node.clientHeight)).toBe(0);
+    await field.press("Escape");
+    await expect(list).toBeHidden();
+    await expect(field).toBeFocused();
+    expect(await dialog.boundingBox()).toEqual(bounds);
 
     // Typing narrows from the first letter; the keyboard picks.
     await field.fill(word.slice(0, 9));
@@ -216,6 +261,7 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
     await expect(list.getByRole("option").filter({ hasText: "Your own conversation in Chat" })).toHaveCount(0);
     await field.fill(word);
     await expect(list.getByRole("option")).toHaveCount(1);
+    expect(await dialog.boundingBox()).toEqual(bounds);
     await field.press("Enter");
     await expect(ada.getByRole("heading", { name: word, exact: true })).toBeVisible();
     expect(ada.url()).toContain(`#/chat/c/${space.id}`);

@@ -1,3 +1,4 @@
+import { WorkspaceError } from "@open-workspace/core/errors";
 import { randomUUID } from "node:crypto";
 import { sealer, type Sealer } from "./sealer.ts";
 export { sealer, secretKey, type Sealer } from "./sealer.ts";
@@ -19,7 +20,9 @@ export interface SecretStore {
    * Seals `value` under the reference given, as its next version, or under a new one, and answers the reference.
    * Inside a transaction, `store` is the repository the transaction hands over.
    */
-  write(value: string, reference?: string, store?: ConfigRepository): Promise<string>;
+  write(value: string, reference?: string, store?: ConfigRepository, expectedVersion?: number): Promise<string>;
+  /** An empty replacement still advances the revision, fencing an in-flight verification. */
+  version?(reference: string): Promise<number>;
   read(reference: string): Promise<string | undefined>;
 }
 
@@ -36,10 +39,17 @@ export const isSecretReference = (value: unknown): value is string => typeof val
 export function sealedSecrets(repository: ConfigRepository, given: Buffer | (() => Buffer) | Sealer): SecretStore {
   const { seal, open } = typeof given === "object" && "seal" in given ? given : sealer(given);
   return {
-    async write(value, reference, inside) {
+    async version(reference) {
+      if (!isSecretReference(reference)) throw new WorkspaceError("invalid_input", "Invalid secret reference.");
+      return (await repository.secret(reference.slice("secret:".length)))?.version ?? 0;
+    },
+    async write(value, reference, inside, expectedVersion) {
       const id = reference && isSecretReference(reference) ? reference.slice("secret:".length) : randomUUID();
       const put = async (store: ConfigRepository) => {
         const current = await store.secret(id);
+        if (expectedVersion !== undefined && (current?.version ?? 0) !== expectedVersion) {
+          throw new WorkspaceError("conflict", "The credential changed during verification.");
+        }
         await store.putSecret(id, seal(value), (current?.version ?? 0) + 1, Date.now());
       };
       await (inside ? put(inside) : repository.atomically(put));

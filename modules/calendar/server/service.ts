@@ -1,3 +1,4 @@
+import { CALL_DEFAULTS } from "@open-workspace/core/call";
 import { scheduleProjectId } from "@open-workspace/core/projects";
 import { scheduleCalendar } from "./access.ts";
 import type { GuestPermissions } from "@open-workspace/calendar-contracts/event";
@@ -92,8 +93,9 @@ export function eventCapabilities(options: {
   /** Telling invitees, each in their own language and zone (G7), where the notifications module is installed. */
   invitations?: Invitations;
   reminders?: ReturnType<typeof eventReminders>;
-  /** Organization setting `calendar.defaultConferencing`: automatically add video conferencing to new events with guests. */
   defaultReminderMinutes?: (workspace: string) => Promise<number>;
+  maxDurationMinutes?: (workspace: string) => Promise<number | undefined>;
+  /** Automatically add video conferencing to new events with guests. */
   defaultConferencing?: (workspace: string) => Promise<boolean>;
   /** Organization setting `calendar.workingLocationEnabled`: whether working locations are shown in free/busy. */
   workingLocationEnabled?: (workspace: string) => Promise<boolean>;
@@ -587,7 +589,11 @@ export function eventCapabilities(options: {
     const person = primaryOwner(id), spans: [number, number][] = [];
     const hosted = await store.events(context.workspace, [id], from, to);
     const invited = complete && person ? await store.invitations(context.workspace, person, from, to) : [];
-    for (const record of [...hosted, ...invited.filter(item => item.calendar !== id)]) {
+    // A project meeting's organizer is not an invitee and has no duplicate personal event.
+    const organized = complete && person ? await store.projectEventsBy(context.workspace, person, from, to) : [];
+    const meetings = organized.filter(item => item.attendees.length || item.attachments.some(link => link.type === "meet.meeting"));
+    const held = new Set(meetings.map(item => item.id));
+    for (const record of [...hosted, ...meetings, ...invited.filter(item => item.calendar !== id && !held.has(item.id))]) {
       if (excludeEventId && record.id === excludeEventId) continue;
       if (!record.busy) continue;
       let occurrences: EventOccurrence[];
@@ -598,7 +604,7 @@ export function eventCapabilities(options: {
         if (occurrences.length >= window.limit) return;
       } else occurrences = occurrencesOf(record, from, to, viewerZone);
       for (const occurrence of occurrences) {
-        if (record.calendar !== id && person) {
+        if (record.calendar !== id && person && !held.has(record.id)) {
           const myResponse = responseFor(record, person, occurrence.recurrenceId).response;
           if (!invitedTo(record, occurrence.recurrenceId).includes(person) || myResponse === "declined" || myResponse === "agent") continue;
         }
@@ -693,9 +699,21 @@ export function eventCapabilities(options: {
     }];
   }
 
+  async function checkMeeting(context: ExecutionContext, when: EventTime, attachments: EventInput["attachments"]) {
+    if (!attachments?.some(link => link.type === "meet.meeting")) return;
+    if (when.kind === "allDay" || when.kind === "floating") return invalid("Choose a timed event with a time zone for a video meeting.");
+    const start = when.kind === "instant" ? when.start : time.toInstant(when.start, when.timeZone, when.dst).instant;
+    const end = when.kind === "instant" ? when.end : time.toInstant(when.end, when.timeZone, when.dst).instant;
+    const limit = await options.maxDurationMinutes?.(context.workspace) ?? CALL_DEFAULTS.maxDurationMinutes;
+    if (start && end && epochMilliseconds(end) - epochMilliseconds(start) > limit * 60_000) {
+      invalid("The meeting exceeds the organization's duration limit.");
+    }
+  }
+
   async function createEvent(input: EventInput & { time: TimeInput }, context: ExecutionContext, guard?: (store: CalendarRepository) => Promise<boolean>) {
     const { calendar } = await access.require(context, input.calendar ?? primaryId(context.actor.id), "write");
     const { time: when, defaults } = eventTime(input.time, context);
+    await checkMeeting(context, when, input.attachments);
     const recurrence = input.recurrence ? checkedRule(input.recurrence, when.kind) : undefined;
     const attendees = await checkedAttendees(context, input.attendees ?? [], Boolean(calendar.googleSync));
     const id = randomUUID();
@@ -1040,6 +1058,7 @@ export function eventCapabilities(options: {
         throw new WorkspaceError("invalid_input", "A synchronized event must stay on its connected calendar.");
       }
       const changedTime = input.time ? eventTime(input.time, context) : undefined;
+      if (changedTime || input.attachments) await checkMeeting(context, changedTime?.time ?? before.series.time, input.attachments ?? before.attachments);
       const recurrence = input.recurrence === undefined ? undefined : input.recurrence === null ? null : checkedRule(input.recurrence, (changedTime?.time ?? before.series.time).kind);
       let attendees = input.attendees ? await checkedAttendees(context, input.attendees, Boolean((await repository.calendar(context.workspace, before.calendar))?.googleSync)) : undefined;
       if (attendees && !atLeast(reach.level, "write")) {
@@ -1481,9 +1500,11 @@ export function eventCapabilities(options: {
     // Whether the caller may see a calendar's free and busy at all is still answered below, calendar by calendar.
     { resources: (input: { people?: string[]; calendars?: string[] }, context: ExecutionContext) => ({
       targets: [...new Set([...(input.people ?? []).map(primaryId), ...input.calendars ?? []])].map(id => ({ workspace: context.workspace, type: CALENDAR, id })), uses: [],
-    }), ...capability<{ people?: string[]; calendars?: string[]; from: Instant; to: Instant; timeZone?: TimeZoneId }>(ops.freeBusy, async (input, context) => {
+    }), ...capability<{ people?: string[]; calendars?: string[]; excludeEventId?: string; from: Instant; to: Instant; timeZone?: TimeZoneId }>(ops.freeBusy, async (input, context) => {
       const { from, to } = range(input);
       const viewerZone = zoneOf(input.timeZone, context);
+      // A guest allowed to invite others cannot move an event or infer its private roster.
+      if (input.excludeEventId) await writable(context, input.excludeEventId);
       const targets = [...new Set([...(input.people ?? []).map(primaryId), ...input.calendars ?? []])];
       if (!targets.length) invalid("Name the people or the calendars to ask about.");
       const wlOn = await options.workingLocationEnabled?.(context.workspace) ?? true;
@@ -1498,7 +1519,7 @@ export function eventCapabilities(options: {
       const answers = [];
       for (const id of targets) {
         const person = primaryOwner(id);
-        const data = await readAvailability(context, id, from, to, viewerZone, false);
+        const data = await readAvailability(context, id, from, to, viewerZone, !!person, input.excludeEventId);
         if (!data) { answers.push({ calendar: id, ...(person ? { person } : {}), error: "unavailable" }); continue; }
         const { busy: merged, hours, rules } = data;
         const locs = person && wlDates.length > 0

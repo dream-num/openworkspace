@@ -12,7 +12,7 @@ import { appById } from "@open-workspace/client-core/apps";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useSession } from "@open-workspace/client-core/account";
 import type { AppPageProps, EmbeddedPageProps } from "@open-workspace/client-core/apps";
-import { PageSurface } from "@open-workspace/client-core/frames/PageSurface";
+import { PageSurface, SurfaceSidebar } from "@open-workspace/client-core/frames/PageSurface";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { useSidebarHeaderAction } from "@open-workspace/client-core/interface";
 import { ConfirmAction, errorText } from "@open-workspace/client-core/shell";
@@ -95,7 +95,7 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
   const [filtersOpen, setFiltersOpen] = useState(false);
   const filterCount = Number(category !== undefined) + Number(department !== undefined) + Number(original) + [kindFilter, stateFilter, templateFilter, personFilter, dateFrom, dateTo].filter(Boolean).length;
 
-  const navigation = useRef<HTMLElement>(null);
+  const navigation = useRef<HTMLButtonElement>(null);
   const queue = useRef<HTMLElement>(null);
   const [items, setItems] = useState<ApprovalHubItem[]>([]);
   const [awaitingCount, setAwaitingCount] = useState(0);
@@ -240,7 +240,7 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
   }, [loadList, page, records, category, department, original, detailId, view, kindFilter, stateFilter, templateFilter, personFilter, dateFrom, dateTo, refreshTick]);
 
   useEffect(() => {
-    const nav = navigation.current;
+    const nav = navigation.current?.parentElement;
     if (!nav) return;
     function reveal() {
       if (!nav || nav.scrollWidth <= nav.clientWidth) return;
@@ -320,7 +320,16 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
         <IconButton icon={FilePlus} size="sm" label={t("approvals.nav.newRequest")} onClick={() => setNewModalTemplateId("")}/>
       ) : undefined}
       sidebar={!embedded && (
-        <nav ref={navigation} className="ap-nav" data-managing={managing || isTemplatesRoute} aria-label={t("approvals.nav.label")}>
+        <SurfaceSidebar className="ap-nav" data-managing={managing || isTemplatesRoute} aria-label={t("approvals.nav.label")}
+          action={!headerAction && (
+            <button
+              type="button"
+              className="ap-create"
+              onClick={() => setNewModalTemplateId("")}
+            >
+              <span>{t("approvals.nav.newRequest")}</span>
+            </button>
+          )}>
           {(managing || isTemplatesRoute) && <div className="ap-mobile-manage">
             <Button icon={ArrowLeft} onClick={() => openHubView("awaiting_me")}>{t("approvals.action.back")}</Button>
             <SelectControl aria-label={t("approvals.manage")} value={segment} onChange={e =>
@@ -331,17 +340,8 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
               {catalog?.canAnalyze && <option value="analytics">{t("approvals.analytics")}</option>}
             </SelectControl>
           </div>}
-          {!headerAction && (
-            <button
-              type="button"
-              className="ap-create"
-              onClick={() => setNewModalTemplateId("")}
-            >
-              <span>{t("approvals.nav.newRequest")}</span>
-            </button>
-          )}
-
           <button
+            ref={navigation}
             type="button"
             className={!managing && !isTemplatesRoute && !detailId && view === "awaiting_me" ? "ap-active" : undefined}
             onClick={() => openHubView("awaiting_me")}
@@ -409,7 +409,7 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
             onClick={() => showRecords()}><ClipboardList size={18}/>{t("approvals.records")}</button>}
           {catalog?.canAnalyze && <button type="button" className={segment === "analytics" ? "ap-active" : undefined}
             onClick={() => go(`#${base}/analytics`)}><ChartColumn size={18}/>{t("approvals.analytics")}</button>}
-        </nav>
+        </SurfaceSidebar>
       )}
       overlays={<>
         {fileReview?.fileId && FileReview && <Suspense fallback={<LoadingBar placement="dialog"/>}>

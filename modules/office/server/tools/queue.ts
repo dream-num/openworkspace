@@ -5,6 +5,7 @@ import { WorkspaceError } from "@open-workspace/core/errors";
 import { FILE_RESOURCE_TYPE, fileRef } from "@open-workspace/core/files";
 import { officeJobCapabilities } from "@open-workspace/core/office-jobs";
 import { inQueuedOwnConversation, isInOwnConversation, type Capability, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import { observeDocumentSave, previousDocumentSave, recordDocumentSave, type DocumentSave } from "@open-workspace/server-core/document-review";
 import { callerOf, type Documents } from "@open-workspace/server-core/documents";
 import { fingerprintOf } from "@open-workspace/server-core/idempotency";
 import type { Tasks } from "@open-workspace/server-core/tasks";
@@ -17,6 +18,7 @@ interface Invocation {
   channel: ExecutionContext["channel"];
   flowStep?: ExecutionContext["flowStep"];
   ownConversation?: boolean;
+  previous?: DocumentSave;
 }
 
 function jobId(capability: string, input: Record<string, unknown>, context: ExecutionContext) {
@@ -54,6 +56,7 @@ export function queuedTools(tools: Capability[], registry: CapabilityRegistry, t
     }
     if (saved?.stage !== "done") throw new WorkspaceError("unavailable", "The Office task has no completed result.");
     await canRead(saved.file, context);
+    if (saved.receipt?.file === saved.file) recordDocumentSave(context, saved.receipt);
     return saved.output;
   };
   async function submit(capability: string, input: Record<string, unknown>, caller: ExecutionContext, retryFailed = false) {
@@ -71,7 +74,9 @@ export function queuedTools(tools: Capability[], registry: CapabilityRegistry, t
       throw new WorkspaceError("forbidden", "You cannot create a document in this folder.");
     }
     const id = jobId(capability, input, caller);
+    const previous = typeof input.id === "string" ? previousDocumentSave(caller, input.id) : undefined;
     const invocation: Invocation = {
+      ...(previous && { previous }),
       input,
       channel: caller.channel,
       ...(caller.flowStep ? { flowStep: caller.flowStep } : {}),
@@ -88,15 +93,18 @@ export function queuedTools(tools: Capability[], registry: CapabilityRegistry, t
     if (!headless.has(definition.id)) return tool;
     tasks.define({
       kind: definition.id, queue, maxAttempts: 3, description: definition.description,
-      async run({ input, channel, flowStep, ownConversation: inConv }: Invocation, run) {
+      async run({ input, channel, flowStep, ownConversation: inConv, previous }: Invocation, run) {
         const baseCaller: ExecutionContext = { ...run.context, channel, ...(flowStep ? { flowStep } : {}) };
-        const caller = inConv ? inQueuedOwnConversation(baseCaller) : baseCaller;
+        const initiating = inConv ? inQueuedOwnConversation(baseCaller) : baseCaller;
+        const observation = typeof input.id === "string" ? observeDocumentSave(initiating, input.id, previous) : undefined;
+        const caller = observation?.context ?? initiating;
         await privateDiagnostics(run, typeof input.id === "string" ? input.id : undefined, async () => {
           const { refusal } = await registry.check(definition.id, input, caller);
           if (refusal) throw new WorkspaceError(refusal.code, refusal.message);
           const output = await resumeTool({ ...run, context: caller }, documents, collaboration, async () => tool.run(input, caller));
           const file = definition.id === "office.document.create" ? (output as { id: string }).id : String(input.id);
-          await run.saveCheckpoint({ stage: "done", file, output } satisfies Checkpoint);
+          const receipt = observation?.result();
+          await run.saveCheckpoint({ stage: "done", file, output, ...(receipt && { receipt }) } satisfies Checkpoint);
         });
       },
     });

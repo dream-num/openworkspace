@@ -1,0 +1,28 @@
+/* Shared by the single-column pages in AccountShell. The pack owns the rail and controls. */
+.ac-page {
+  --ac-inset: 24px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 840px;
+  margin-inline: auto;
+  padding: 24px var(--ac-inset) 48px;
+  color: var(--ow-color-on-surface);
+  overflow-wrap: anywhere;
+}
+.ac-page > h1 {
+  margin: 0 0 8px;
+  font: var(--ow-font-weight-regular) var(--ow-font-size-24)/var(--ow-font-line-32) var(--ow-font-family-display);
+}
+.ac-page > .ac-lead {
+  margin: 0 0 20px;
+  color: var(--ow-color-on-surface-variant);
+  font: var(--ow-font-weight-regular) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-body);
+}
+@media (max-width: 600px) {
+  .ac-page { --ac-inset: 16px; padding-block: 16px 32px; }
+}
+
+/* Dialog portals are outside the page column. Keep their padding inside the viewport. */
+.ow-ui-dialog.ac-confirm { box-sizing: border-box; overflow-wrap: anywhere; }
+.ow-ui-dialog.ac-confirm:dir(rtl) { transform: translate(50%, -50%); }
+.ac-confirm .ow-ui-dialog-body { overflow-y: auto; font-size: var(--ow-font-size-14); line-height: var(--ow-font-line-20); }

@@ -10,21 +10,26 @@ metadata:
 
 Open Workspace {{version}}.
 
+## Select an authoring workflow
+
+Use `capability:office.skill.read` with the relevant unit and `start` set to true. Use a linked resource path to select a reference and search with a literal English `query`. Continue with the returned `next` as `offset`. Use the existing Drive file and authorized workspace capabilities for the CLI operations below.
+
 ## Make one
 
 `capability:office.document.create` takes `kind` and `name`, and `folder` to make it in a folder:
 
-- `doc`, a paged document: `text` gives its first paragraphs, one per line; a line that starts with `#` is a heading.
-- `smartdoc`, a pageless document: `text` is Markdown (headings, lists, tables, links, quotes, code).
+- `doc` creates a Traditional paged document from Markdown in `text`. Separate paragraphs with blank lines. Native tables fit the printable page width.
+- `smartdoc` creates a Modern pageless document from Markdown in `text`. Both layouts support headings, lists, tables, links, quotes and code. Native column groups require `smartdoc`.
 - `sheet`, a spreadsheet: `rows` gives its first rows (see the skill `sheets`).
-- `slide`, a presentation. Add slides with `capability:office.slide.add`, giving each slide a title, body and optional speaker notes. Read their IDs with `capability:office.slide.read` and edit an existing slide with `capability:office.slide.change`. Where the organization turned Generated presentations on, `capability:office.presentation.outline` plans a presentation from the person's instructions and the source documents they name, and `capability:office.presentation.generate` makes the slides of a plan they approved, each with speaker notes: show the person the plan and wait for their yes before the second call. For one slide, `capability:office.slide.draft` answers a draft that `capability:office.slide.place` inserts or puts in place of the selected slide, after the person saw it.
+- `slide`, a presentation. For new content plan the deck and apply one complete SVG at a time with `capability:office.slide.compile`. Inspect each page and reapply the same page number for corrections. For a requested placeholder layout use `capability:office.slide.add`. Read their IDs with `capability:office.slide.read` and edit an existing slide with `capability:office.slide.change`. Where the organization turned Generated presentations on, `capability:office.presentation.outline` plans a presentation from the person's instructions and the source documents they name, and `capability:office.presentation.generate` makes the slides of a plan they approved, each with speaker notes: show the person the plan and wait for their yes before the second call. For one slide, `capability:office.slide.draft` answers a draft that `capability:office.slide.place` inserts or puts in place of the selected slide, after the person saw it.
 - `base`, a smart table. Inspect its tables and fields with `capability:office.base.read`. Change fields with `capability:office.base.reshape` and records with `capability:office.base.write`.
 - `board`, a whiteboard. Add sticky notes, shapes, text and connectors with `capability:office.board.add`. A connector's `from` and `to` can refer to the keys of earlier items in the same call. Use the element IDs from `capability:office.board.read` to change text, placement, size or color with `capability:office.board.change`.
 
 ## Read and write
 
 - `capability:office.doc.read` answers with the text, a paragraph per line, headings starting with `#`.
-- `capability:office.doc.write` with `mode` `append` (the default) adds paragraphs at the end; `replace` puts the text in place of everything, Markdown for a smart doc. Replacing is a change the person should have asked for: read the document first and say what will go.
+- To verify a saved file, call `capability:office.doc.read` with `includeStructure: true` for a JSON line with native counts followed by the text. Omit this option for selections, summaries and digest checks.
+- `capability:office.doc.write` with `mode` `append` (the default) adds paragraphs at the end; `replace` puts the text in place of everything, using Markdown for both layouts. Replacing is a change the person should have asked for: read the document first and say what will go.
 - A document open in someone's editor receives your change as they work; read back to see it beside theirs.
 
 ## Make files from a meeting

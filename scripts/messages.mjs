@@ -6,6 +6,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { join, relative } from "node:path";
 import { loadFeatures } from "./features.mjs";
 import { catalogProblems } from "./message-catalogs.ts";
+import { uiContentProblems } from "./ui-content.ts";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 function files(directory, out = []) {
@@ -115,8 +116,8 @@ for (const path of client.filter((path) => !isCatalog(path))) {
     // A host name, such as a link's address, reads the same in every language.
     if (!brand.has(match[1].trim()) && !/^[\w-]+(\.[\w-]+)+$/.test(match[1].trim())) problems.push(`${where(path, text, match.index)}: "${match[1].trim()}" is shown without a message id`);
   }
-  for (const match of text.matchAll(/\b(aria-label|title|placeholder|alt)="([^"]*[A-Za-z][^"]*)"/g)) {
-    problems.push(`${where(path, text, match.index)}: ${match[1]}="${match[2]}" is shown without a message id`);
+  for (const { index, message } of uiContentProblems(text, id => english.get(id)?.text)) {
+    problems.push(`${where(path, text, index)}: ${message}`);
   }
 }
 for (const [name, { path }] of english) {

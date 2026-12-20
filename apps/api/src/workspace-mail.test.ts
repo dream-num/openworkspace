@@ -167,20 +167,28 @@ test(database + ": appointment answers stay private and only active reservations
   const token = /#\/bookings\/manage\/([\w-]{43})/.exec(text)![1];
   assert.equal((await call("POST", "/workspace-api/bookings/manage/cancel", { token })).status, 200);
   const reminders = () => received.filter(m => mailText(m.data).includes("Appointment reminder"));
-  const jobs = async () => (await store.work.tasks.list({ workspace: "default", limit: 100 })).filter(task => task.kind === "calendar.booking.remind");
-  const pending = await jobs();
+  const jobs = () => store.work.tasks.list({ workspace: "default", limit: 100 });
+  const pending = (await jobs()).filter(task => task.kind === "calendar.booking.remind");
   assert.equal(pending.length, 9);
   assert.doesNotMatch(JSON.stringify(pending.map(task => task.input)), /example.test|Private draft/);
   assert.equal(Math.min(...pending.map(task => task.runAfter)), Date.parse(start) - 86_400_000);
+  // SMTP receipt precedes the worker's acknowledgement. Jumping the clock between
+  // them expires the delivery lease and can replay a message the relay accepted.
+  const settled = () => until(async () => (await jobs())
+    .filter(task => task.kind === "outbound.message.send" || (task.kind === "calendar.booking.remind" && task.runAfter <= Date.now()))
+    .map(task => task.state), states => states.every(state => state === "done"));
+  await settled();
   for (const [minutes, count] of [[1440, 1], [10, 2], [0, 3]]) {
     offset = Date.parse(start) - minutes * 60_000 - realNow();
     await until(reminders, rows => rows.filter(m => m.to === email).length >= count);
+    await settled();
     assert.equal(reminders().filter(m => m.to === email).length, count);
   }
   // The worker missed the ten-minute and at-start deadlines for the later appointment.
   await until(reminders, rows => rows.some(m => m.to === delayed));
   offset = Date.parse(lateStart) + 5 * 60_000 - realNow();
-  await until(jobs, rows => rows.every(row => row.state === "done"));
+  await settled();
+  assert.equal((await jobs()).filter(task => task.kind === "calendar.booking.remind" && task.state === "done").length, 9);
   assert.deepEqual(reminders().map(m => m.to).sort(), [delayed, email, email, email]);
 });
 

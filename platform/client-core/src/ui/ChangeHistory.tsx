@@ -2,6 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } f
 import { useLocale, useT } from "../i18n";
 import { displayDate } from "../model";
 import { ChevronDown } from "./icons";
+import { LoadingBar } from "./LoadingBar";
 import "./change-history.css";
 
 // The creator stays available even when the history has not been requested or cannot be read.
@@ -42,7 +43,7 @@ export function ChangeHistory<T extends { at: string }>({ className, creator, la
     </div>
     <div id={id} className="ow-history-list" hidden={!open}>
       {open && (failed ? <div role="alert">{t("workspace.history.failed")} <button type="button" onClick={read}>{t("workspace.history.retry")}</button></div>
-        : !rows ? <div role="status">{t("workspace.history.loading")}</div>
+        : !rows ? <LoadingBar placement="list" label={t("workspace.history.loading")}/>
         : !rows.length ? <div>{t("workspace.history.empty")}</div>
         : rows.slice().reverse().map((entry, index) => <div key={index}>
           <div className="ow-history-heading">

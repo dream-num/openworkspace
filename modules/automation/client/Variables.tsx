@@ -32,9 +32,15 @@ function VariableChoices({ variables, onPick }: { variables: Variable[]; onPick(
   const [query, setQuery] = useState("");
   const match = query.trim().toLocaleLowerCase();
   const groups = new Map<string, { name: string; options: Variable[] }>();
+  const labelOf = ({ reference, schema }: Variable) => {
+    const label = chipLabel(reference, t);
+    const title = schema?.title;
+    return reference.variable === "workflow" && typeof title === "string" && title && title !== reference.path.at(-1)
+      ? `${title} · ${label}` : label;
+  };
   for (const variable of variables) {
     const reference = variable.reference;
-    const label = chipLabel(reference, t);
+    const label = labelOf(variable);
     if (match && ![label, variable.label].some((text) => text.toLocaleLowerCase().includes(match))) continue;
     const name = reference.variable === "workflow" ? t("flows.chip.starter")
       : reference.variable === "context" ? String(reference.path[0]) : reference.variable;
@@ -45,7 +51,7 @@ function VariableChoices({ variables, onPick }: { variables: Variable[]; onPick(
   }
   function output(variable: Variable) {
     return <button type="button" key={writePath(variable.reference)} onClick={() => onPick(variable.reference)}>
-      {chipLabel(variable.reference, t)}
+      {labelOf(variable)}
     </button>;
   }
   return <div className="fl-variable-choices">
@@ -55,7 +61,7 @@ function VariableChoices({ variables, onPick }: { variables: Variable[]; onPick(
     {groups.size === 0 && <p role="status">{t("flows.panel.noMatchingVariables")}</p>}
     {[...groups].map(([source, { name, options }]) => match
       ? <div key={source}>{options.map(output)}</div>
-      : <details key={source}><summary>{name}</summary>{options.map(output)}</details>)}
+      : <details key={source} open={groups.size === 1 && options.length <= 6}><summary>{name}</summary>{options.map(output)}</details>)}
   </div>;
 }
 
@@ -69,9 +75,11 @@ export function VariablePicker({ variables, schema, onPick, optional }: { option
   </Popover>;
 }
 
-export function Chip({ reference, onRemove }: { reference: Reference; onRemove?(): void }) {
+export function Chip({ reference, title, onRemove }: { reference: Reference; title?: string; onRemove?(): void }) {
   const t = useT();
-  return <span className="fl-chip">{chipLabel(reference, t)}
-    {onRemove && <button type="button" aria-label={t("flows.panel.removeVariable", { name: chipLabel(reference, t) })} onClick={onRemove}><X size={14}/></button>}
+  const source = chipLabel(reference, t);
+  const name = reference.variable === "workflow" && title ? title : source;
+  return <span className="fl-chip" title={source}>{name}
+    {onRemove && <button type="button" aria-label={t("flows.panel.removeVariable", { name })} onClick={onRemove}><X size={14}/></button>}
   </span>;
 }

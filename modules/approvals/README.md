@@ -9,7 +9,7 @@ Technical design: [DESIGN.md](DESIGN.md). Implementation plan: [PLAN.md](PLAN.md
 | Work packages | BP55 Step 2 |
 | Requirements | Part B (B.2, B.3, B.3a, B.4), C.4, C.5, Part F |
 | Depends on | `platform/core`, `platform/server-core`, `platform/client-core`, `platform/intl` |
-| Today | Built (`server/`, `client/`, `skills/admin-approvals/`, migrations `635`–`639`, `875` and `876`). |
+| Today | Built (`server/`, `client/`, `skills/admin-approvals/`, migrations `635`–`639`, `877` and `878`). |
 
 The `organization_head` step resolves active business heads from the directory at routing time. The requester cannot approve their own submission. When no eligible head remains, preview and submission report a blocking issue even if the template normally falls back to administrators. An explicit administrator target remains available for administrative approvals.
 

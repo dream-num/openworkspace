@@ -243,3 +243,21 @@ The private Google mirror uses Calendar’s existing 496 px event detail popover
 ## Narrow week grids
 
 Both packs keep the 48px time gutter. Below the measured 46px date diameter, each date button shrinks to its day column. The weekday, working location, all-day and hourly rows share the same track sizing and scrollbar allowance. At 320, 360 and 390 CSS pixels, the center of each date lines up with the matching timed column. The drawer starts below the navigation even when the month range needs a separate line. See [the compact browser checks](../../tests/compact-actions.spec.ts).
+
+### Participant availability in Calendar, Projects, Chat, Meet and Copilot
+
+The Calendar event editor retains the detail and time tabs of the full event page above. The task editor and the event editor align Start and End in two rows with separate date and time columns. In Find a time, the desktop ruler is 60 px wide. Each person receives an equal share of the remaining width with a 112 px minimum. Extra columns scroll together under a sticky header, while the ruler stays fixed. One hour is 52 px. Selection snaps every 15 minutes. The entry and exit edges adjust the range, and the middle moves the appointment.
+
+Only overlapping parts get conflict stripes. A separate hatch and text identify an unknown calendar. The count includes people outside the viewport. Each header uses the shared person chip, with the same card on hover, focus and tap as the invite list.
+
+In the compact editor the time row measures its own available space. At 305 px or less the clock icon yields its space to the date and time controls. Start and End have their own labels, independent of the wrappers used to format native fields. At 320 and 390 px viewport widths both dates and both times stay on two aligned rows. A narrow participant grid reserves 48 px for the ruler and 110 px per person. The participant arrows move by whole columns. Swiping horizontally over the selection keeps the draft unchanged.
+
+Chat call options, Meet's New meeting menu and Copilot's add menu open the same event editor on Find a time. At 900 px and above the guests sit beside the grid. Below 900 px the dialog stacks the columns and provides an Add guests shortcut in its sticky action row. The shortcut focuses the existing guest search. Saving keeps the current app open and provides an Open Calendar action.
+
+### Date selection
+
+Calendar, Tasks, Projects and the meeting editor launched by Chat, Meet or Copilot use the same date controls (L1, L2, GLB-033, prepare). The event editor retains the two date and time rows of the Calendar reference above. The mode switch, two-month range and summary are workspace additions. The single month has seven columns and six rows like the small Calendar above. At a 1440 px viewport the single calendar is 336 px wide. Range mode uses a 616 px panel with a 20 px gutter. One date appears in one grid only. On phones the calendar stays on one month and reserves at least 8 px on each side.
+
+Single day selects in one action. Range keeps its first day pending until the second pick. A pointer or an arrow key previews the span. Previous and Next month and Page Up and Page Down move the view without manufacturing a second date. The start field permits either order. Opening the end field fixes the existing start. Escape leaves the fields unchanged. Civil day counts include both dates. For a timed appointment Calendar shows elapsed hours and minutes in its time zone.
+
+The paired field also serves searches, reports, activity periods, dataset periods and vacation replies. Both boundaries remain editable by keyboard. Drive converts the last selected inclusive day to the following exclusive search boundary. Form limits and provider restrictions still apply.

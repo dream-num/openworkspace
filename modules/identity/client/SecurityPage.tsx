@@ -6,7 +6,9 @@ import { callCapability } from "@open-workspace/client-core/capabilities";
 import { ProductBar } from "@open-workspace/client-core/home/bar";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { accountStep, createPasskey, failureText, passkeysHere, RESET_TICKET } from "@open-workspace/client-core/own-account";
-import { KeyRound, Lock, ShieldCheck } from "@open-workspace/client-core/ui/icons";
+import { Button } from "@open-workspace/client-core/ui/Button";
+import { TextField } from "@open-workspace/client-core/ui/TextField";
+import { Info, KeyRound, Lock, ShieldCheck } from "@open-workspace/client-core/ui/icons";
 import { BrowsersSection } from "./BrowsersSection";
 import "./connect.css";
 
@@ -70,38 +72,38 @@ export default function Security({ app }: AppPageProps) {
 
   return <div className="ph ca-shell">
     <ProductBar app={app}/>
-    <main className="ca-page">
+    <main className="ac-page ca-page">
       <h1>{t("identity.security.title")}</h1>
-      <p className="ca-lead">{t("identity.security.lead")}</p>
+      <p className="ac-lead">{t("identity.security.lead")}</p>
       {failure && <p className="ca-error" role="alert">{t(failure)}</p>}
       {done && <p className="ca-row" role="status">{t(done)}</p>}
-      {ways === null && <p className="ca-row">{t("identity.security.notOwn")}</p>}
+      {ways === null && <p className="ca-info"><Info size={20} aria-hidden/>{t("identity.security.notOwn")}</p>}
       {ways && <>
-        {ways.boundTo && <p className="ca-row">{t("identity.security.boundTo", { provider: ways.boundTo })}</p>}
+        {ways.boundTo && <p className="ca-info"><Info size={20} aria-hidden/>{t("identity.security.boundTo", { provider: ways.boundTo })}</p>}
         <section className="ca-card" aria-labelledby="sec-passkeys">
           <header><KeyRound size={24}/><div><h2 id="sec-passkeys">{t("identity.security.passkeys")}</h2><p>{t("identity.security.passkeysLead")}</p></div></header>
           <ul className="ca-apps" aria-label={t("identity.security.passkeys")}>
             {ways.passkeys.map((passkey) => <li key={passkey.id} className="ca-row">
               {renaming?.id === passkey.id
                 ? <form onSubmit={(event) => { event.preventDefault(); void attempt(() => callCapability<WaysIn>("identity.passkey.rename", renaming)).then(() => setRenaming(undefined)); }}>
-                  <label>{t("identity.security.passkeyName")} <input value={renaming.name} autoFocus onChange={(event) => setRenaming({ ...renaming, name: event.target.value })}/></label>
-                  <button type="submit" className="text-button">{t("identity.security.save")}</button>
+                  <TextField label={t("identity.security.passkeyName")} value={renaming.name} autoFocus onChange={(event) => setRenaming({ ...renaming, name: event.target.value })}/>
+                  <Button type="submit" variant="filled">{t("identity.security.save")}</Button>
                 </form>
                 : <div>
                   <strong>{passkey.name}</strong>
                   <span>{t("identity.security.created", { date: date(passkey.createdAt) })}{passkey.usedAt ? ` · ${t("identity.security.lastUsed", { date: date(passkey.usedAt) })}` : ""}</span>
                 </div>}
               <span>
-                <button type="button" className="text-button" aria-label={t("identity.security.renameOf", { name: passkey.name })} onClick={() => setRenaming({ id: passkey.id, name: passkey.name })}>{t("identity.security.rename")}</button>
-                <button type="button" className="text-button" aria-label={t("identity.security.removeOf", { name: passkey.name })}
-                  onClick={() => void attempt(() => callCapability<WaysIn>("identity.passkey.remove", { id: passkey.id }))}>{t("identity.security.remove")}</button>
+                <Button aria-label={t("identity.security.renameOf", { name: passkey.name })} onClick={() => setRenaming({ id: passkey.id, name: passkey.name })}>{t("identity.security.rename")}</Button>
+                <Button aria-label={t("identity.security.removeOf", { name: passkey.name })}
+                  onClick={() => void attempt(() => callCapability<WaysIn>("identity.passkey.remove", { id: passkey.id }))}>{t("identity.security.remove")}</Button>
               </span>
             </li>)}
           </ul>
           <div className="ca-row">
-            <button type="button" className="text-button" disabled={!passkeysHere()} title={passkeysHere() ? undefined : t("identity.security.noPasskeysHere")} onClick={() => void addPasskey()}>
+            <Button disabled={!passkeysHere()} title={passkeysHere() ? undefined : t("identity.security.noPasskeysHere")} onClick={() => void addPasskey()}>
               {t("identity.security.createPasskey")}
-            </button>
+            </Button>
           </div>
         </section>
 
@@ -110,16 +112,16 @@ export default function Security({ app }: AppPageProps) {
             <p>{ways.password ? t("identity.security.passwordChangedOn", { date: date(ways.password.changedAt) }) : t("identity.security.noPassword")}</p></div></header>
           {!choosing && <div className="ca-row">
             <span>
-              <button type="button" className="text-button" onClick={() => setChoosing(true)}>{ways.password ? t("identity.security.changePassword") : t("identity.security.choosePassword")}</button>
-              {ways.password && <button type="button" className="text-button" onClick={() => void attempt(() => callCapability<WaysIn>("identity.password.remove"))}>{t("identity.security.removePassword")}</button>}
+              <Button onClick={() => setChoosing(true)}>{ways.password ? t("identity.security.changePassword") : t("identity.security.choosePassword")}</Button>
+              {ways.password && <Button onClick={() => void attempt(() => callCapability<WaysIn>("identity.password.remove"))}>{t("identity.security.removePassword")}</Button>}
             </span>
           </div>}
           {choosing && <form className="ca-row" onSubmit={(event) => { event.preventDefault(); void choosePassword(); }}>
-            {ways.password && !reset && <label>{t("identity.security.currentPassword")} <input type="password" autoComplete="current-password" value={current} onChange={(event) => setCurrent(event.target.value)}/></label>}
-            <label>{t("identity.security.newPassword")} <input type="password" autoComplete="new-password" value={next} onChange={(event) => setNext(event.target.value)}/></label>
+            {ways.password && !reset && <TextField label={t("identity.security.currentPassword")} type="password" autoComplete="current-password" value={current} onChange={(event) => setCurrent(event.target.value)}/>}
+            <TextField label={t("identity.security.newPassword")} type="password" autoComplete="new-password" value={next} onChange={(event) => setNext(event.target.value)}/>
             <p className="ca-note">{t("workspace.account.passwordHint")}</p>
-            <span><button type="submit" className="text-button">{t("identity.security.save")}</button>
-              <button type="button" className="text-button" onClick={() => setChoosing(false)}>{t("identity.security.cancel")}</button></span>
+            <span><Button type="submit" variant="filled">{t("identity.security.save")}</Button>
+              <Button onClick={() => { setChoosing(false); setCurrent(""); setNext(""); }}>{t("identity.security.cancel")}</Button></span>
           </form>}
         </section>
 
@@ -135,15 +137,15 @@ export default function Security({ app }: AppPageProps) {
             <p>{t("identity.security.scanLead")}</p>
             <code aria-label={t("identity.security.setupKey")}>{setup.secret}</code>
             <a href={setup.uri}>{t("identity.security.openInApp")}</a>
-            <label>{t("workspace.account.enterCode")} <input inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(event) => setCode(event.target.value)}/></label>
-            <span><button type="submit" className="text-button">{t("identity.security.turnOn")}</button></span>
+            <TextField label={t("workspace.account.enterCode")} inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(event) => setCode(event.target.value)}/>
+            <span><Button type="submit" variant="filled">{t("identity.security.turnOn")}</Button></span>
           </form>}
           {!setup && <div className="ca-row">
             {ways.secondStep
-              ? <span><button type="button" className="text-button" onClick={() => void attempt(() => callCapability<WaysIn>("identity.secondstep.disable"))}>{t("identity.security.turnOff")}</button></span>
-              : <span><button type="button" className="text-button" disabled={!ways.password} title={ways.password ? undefined : t("identity.security.twoStepNeedsPassword")} onClick={() => void startSecondStep()}>
+              ? <span><Button onClick={() => void attempt(() => callCapability<WaysIn>("identity.secondstep.disable"))}>{t("identity.security.turnOff")}</Button></span>
+              : <span><Button disabled={!ways.password} title={ways.password ? undefined : t("identity.security.twoStepNeedsPassword")} onClick={() => void startSecondStep()}>
                 {t("identity.security.setUp")}
-              </button></span>}
+              </Button></span>}
           </div>}
         </section>
       </>}

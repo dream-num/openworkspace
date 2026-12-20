@@ -21,6 +21,7 @@ const byKind: Record<string, Format[]> = {
   slide: ["pptx", "pdf"],
   board: ["pptx", "pdf"],
   base: ["xlsx", "csv", "tsv"],
+  pdf: ["pdf"],
 };
 export const exportable = Object.keys(byKind);
 

@@ -1,5 +1,7 @@
 import { inspectPerson, PersonChip } from "./PersonCard";
-import { useEffect, useId, useState, type KeyboardEvent, type ReactNode } from "react";
+import { PeoplePopup } from "./PeoplePopup";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { composing } from "../text";
 import { LoadingBar } from "../ui/LoadingBar";
 import { useSession } from "../account";
 import {
@@ -169,12 +171,14 @@ const ordered = (results: Recipient[]) => recipientSections.flatMap((section) =>
  * narrows from the first character. `chosen` is drawn as chips before the text, each with its way to take it back;
  * a single pick (Chat's "Find a chat") passes none.
  */
-export function RecipientPicker({ label, placeholder, onPick, chosen = [], onRemove, kinds, purpose, shared, from, message, exclude, disabled, autoFocus, search }: RecipientQuery & {
-  label: string; placeholder?: string; onPick: (recipient: Recipient) => void; chosen?: Recipient[]; onRemove?: (recipient: Recipient) => void;
+export function RecipientPicker({ inputId, label, placeholder, onPick, chosen = [], onRemove, kinds, purpose, shared, from, message, exclude, disabled, autoFocus, search }: RecipientQuery & {
+  inputId?: string; label: string; placeholder?: string; onPick: (recipient: Recipient) => void; chosen?: Recipient[]; onRemove?: (recipient: Recipient) => void;
   disabled?: boolean; autoFocus?: boolean; search?: (input: RecipientSearchInput) => Promise<RecipientSearchResult>;
 }) {
   const t = useT();
   const id = useId();
+  const anchor = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLInputElement>(null);
   const text = useRecipientText();
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
@@ -183,8 +187,12 @@ export function RecipientPicker({ label, placeholder, onPick, chosen = [], onRem
   const results = ordered(found.results);
   const ConversationAvatar = useConversationAvatar(chosen);
   useEffect(() => setActive(Math.max(0, results.findIndex((entry) => !entry.unavailable))), [found.results]);
+  useEffect(() => {
+    if (open) document.getElementById(`${id}-list-${active}`)?.scrollIntoView({ block: "nearest" });
+  }, [open, id, active]);
   const pick = (recipient: Recipient) => { if (recipient.unavailable) return; onPick(recipient); setQuery(""); setOpen(false); };
   function keys(event: KeyboardEvent) {
+    if (composing(event)) return;
     if (!open && event.key === "ArrowDown") { setOpen(true); return; }
     if (event.key === "Backspace" && !query && chosen.length && onRemove) { onRemove(chosen[chosen.length - 1]); return; }
     if (!open || inspectPerson(event)) return;
@@ -200,27 +208,32 @@ export function RecipientPicker({ label, placeholder, onPick, chosen = [], onRem
       setActive(next);
       return;
     }
-    if ((event.key === "Enter" || event.key === "Tab") && results[active] && !event.nativeEvent.isComposing) {
+    if ((event.key === "Enter" || event.key === "Tab") && results[active]) {
       if (event.key === "Enter" || !results[active].unavailable) event.preventDefault();
       pick(results[active]);
       return;
     }
-    if (event.key === "Escape") { event.preventDefault(); setOpen(false); }
+    if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); setOpen(false); }
   }
   return <div className="pp-field rp-field" onBlur={event => {
     if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
   }}>
-    <div className="rp-box">
+    <div ref={anchor} className="rp-box">
       {chosen.map((recipient) => <span key={recipientKey(recipient)} className="rp-chip">
         <RecipientAvatar recipient={recipient} name={text.name(recipient)} size={24} ConversationAvatar={ConversationAvatar}/>
         <span title={text.name(recipient)}>{text.name(recipient)}</span>
-        {onRemove && <button type="button" aria-label={t("workspace.recipients.remove", { name: text.name(recipient) })} onClick={() => onRemove(recipient)}><X size={16}/></button>}
+        {onRemove && <button type="button" aria-label={t("workspace.recipients.remove", { name: text.name(recipient) })} onClick={() => {
+          // Move focus before this button disappears so a modal doesn't restore it elsewhere.
+          input.current?.focus();
+          setOpen(false);
+          onRemove(recipient);
+        }}><X size={16}/></button>}
       </span>)}
-      <input type="text" role="combobox" aria-label={label} placeholder={chosen.length ? undefined : placeholder} value={query} disabled={disabled} autoComplete="off" autoFocus={autoFocus}
-        aria-expanded={open} aria-controls={`${id}-list`} aria-autocomplete="list" aria-activedescendant={open && results[active] ? `${id}-list-${active}` : undefined}
-        onChange={(event) => { setQuery(event.target.value); setOpen(true); }} onFocus={() => setOpen(true)} onKeyDown={keys}/>
+      <input ref={input} id={inputId} type="text" role="combobox" aria-label={label} placeholder={chosen.length ? undefined : placeholder} value={query} disabled={disabled} autoComplete="off" autoFocus={autoFocus}
+        aria-expanded={open} aria-controls={open ? `${id}-list` : undefined} aria-autocomplete="list" aria-activedescendant={open && results[active] ? `${id}-list-${active}` : undefined}
+        onChange={(event) => { setQuery(event.target.value); setOpen(true); }} onFocus={() => setOpen(true)} onClick={() => setOpen(true)} onKeyDown={keys}/>
     </div>
-    {open && <div className="pp-popup"><RecipientList id={`${id}-list`} label={label} results={results} active={active} loading={found.loading} failed={found.failed} more={found.more}
-      onPick={pick} onActive={setActive}/></div>}
+    {open && <PeoplePopup anchor={anchor}><RecipientList id={`${id}-list`} label={label} results={results} active={active} loading={found.loading} failed={found.failed} more={found.more}
+      onPick={pick} onActive={setActive}/></PeoplePopup>}
   </div>;
 }

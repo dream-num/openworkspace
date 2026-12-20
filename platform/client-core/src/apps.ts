@@ -6,6 +6,7 @@ import type { AgentFace, FaceState } from "@open-workspace/core/agent-face";
 import type { CoverUnit, Scope } from "@open-workspace/core/api";
 import type { ApprovalAttachment, ApprovalFormSchema, ApprovalTemplateView } from "@open-workspace/core/approvals";
 import type { FeatureSuiteId } from "@open-workspace/core/feature-suites";
+import type { PlainDate, TimeZoneId } from "@open-workspace/core/localization";
 import type { ReturnTarget } from "@open-workspace/core/navigation";
 import type { WorkspaceRequest } from "@open-workspace/core/request";
 import type { ResourceLinkDeclaration } from "@open-workspace/core/resource-links";
@@ -40,7 +41,40 @@ export interface FileViewProps { file: WorkspaceFile; files: WorkspaceFile[]; ba
 export const returnLabel = (target: ReturnTarget) => target.label === "thread" ? "workspace.backToThread"
   : target.label === "conversation" ? "workspace.backToConversation" : target.label === "site" ? "workspace.backToSite" : "workspace.back";
 
-/** What an app's own page is given. `route` is the address after `#`. */
+/** Local dates and wall times in the host's chosen zone. */
+export interface AvailabilitySlot {
+  date: PlainDate;
+  endDate: PlainDate;
+  startTime: string;
+  endTime: string;
+  allDay: boolean;
+}
+
+/** The provider includes the signed-in person. Only draft changes go back to the host. */
+export interface AvailabilityCardProps {
+  slot: AvailabilitySlot;
+  zone: TimeZoneId;
+  guests: readonly { id: string; name?: string }[];
+  excludeEventId?: string;
+  select(slot: AvailabilitySlot): void;
+}
+
+/** Hosts pass only explicit context. The provider owns the draft until the person saves it. */
+export interface MeetingRequest {
+  date?: PlainDate;
+  onScheduled?(date: PlainDate): void;
+  title?: string;
+  guests?: { id: string; name: string }[];
+  members?: () => Promise<{ id: string; name: string }[]>;
+  projectId?: string;
+}
+
+export interface MeetingSchedulerProps {
+  request: MeetingRequest;
+  onClose(): void;
+  onSaved(message: string, action?: { label: string; open(): void }): void;
+}
+
 /** A schedule can be displayed inline or opened on a single draft or occurrence. */
 export interface ScheduleSurfaceProps {
   scope: string;
@@ -54,11 +88,13 @@ export interface ScheduleSurfaceProps {
   toggleFeatured?(event: string): void;
   request?: { kind: "create"; title: string; meeting: boolean } | { kind: "open"; event: string; occurrence?: string };
   openItem(id: string): void;
-  onDateChange?(date: string): void;
-  onChanged(created?: string): void;
+  deadline?: string;
+  onDateChange?(date: string, view?: string): void;
+  onChanged(created?: string, date?: string): void;
   onClose(): void;
 }
 
+/** What an app's own page is given. `route` is the address after `#`. */
 export interface AppPageProps { app: AppManifest; route: string; files: WorkspaceFile[] }
 
 /** A page hosted inside another app's surface. Internal links stay under base, without the leading hash. */
@@ -132,7 +168,7 @@ export interface MobileApp {
 }
 
 /** A ready-made starting point for a new file. The kind's editor knows how to fill a file from its `id`. */
-export interface KindTemplate { id: string; name: string; subtitle: string }
+export interface KindTemplate { id: string; name: string; subtitle: string; category?: string }
 
 /** What a list knows about a file when it draws a small picture of it without opening it. */
 export interface MiniatureProps { kind: Kind; templateId?: string; preview?: string }
@@ -297,6 +333,8 @@ export interface AppManifest {
   /** The page at the app's addresses. */
   Page: ComponentType<AppPageProps>;
   Schedule?: ComponentType<ScheduleSurfaceProps>;
+  AvailabilityCard?: ComponentType<AvailabilityCardProps>;
+  meetingScheduler?: { requires: readonly string[]; Dialog: ComponentType<MeetingSchedulerProps> };
   /** Lazy content views offered without the app's own product bar or navigation. */
   embeddedPages?: Readonly<Record<string, ComponentType<EmbeddedPageProps>>>;
   /** The same lazy request form used by the approval center, including its validation and route preview. */
@@ -450,6 +488,11 @@ export function publicPageFor(route: string) {
 }
 /** Whether the organization turned the app's service off, by what the session says. */
 export const turnedOff = (app: AppManifest, off: readonly string[] | undefined) => Boolean(off?.includes(app.service ?? app.id));
+/** Hosts can offer time selection without embedding the provider's editor. */
+export function availabilityCard(off?: readonly string[]) {
+  return installed.find(app => app.AvailabilityCard && app.state !== "planned" && !turnedOff(app, off))?.AvailabilityCard;
+}
+
 /** Resolve both hosts and contributions from the same installed services, including aliases such as Tasks. */
 export function notificationStream(off?: readonly string[]) {
   return installed.find(app => app.NotificationStream && app.state !== "planned" && !turnedOff(app, off))?.NotificationStream;
@@ -550,8 +593,16 @@ export function appIdentityName(app: AppManifest, identity: AppIdentity) {
   return app.namedLabel ? translate(app.namedLabel, undefined, { name: identity.name }) : identity.name;
 }
 
+/** Ordering or retiring a catalog group keeps its translated name until an administrator renames it. */
+export function templateCategoryName(group: { name: string; defaultCategory?: string }, locale?: Locale) {
+  return group.defaultCategory === group.name ? translate(`workspace.templates.category.${group.name}`, locale) : group.name;
+}
+
 /** A template's name or subtitle in `locale`. */
 export function templateText(kind: Kind, template: KindTemplate, field: "name" | "subtitle", locale?: Locale) {
+  if (field === "subtitle" && !template.subtitle && template.category) {
+    return translate(`workspace.templates.category.${template.category}`, locale);
+  }
   const app = appOfKind(kind);
   return app ? translateText(`${messagesOf(app)}.template.${kind}.${template.id}.${field}`, template[field], locale) : template[field];
 }

@@ -1,3 +1,4 @@
+import { starter } from "./gallery.ts";
 import { defaultPostSubmit, defaultQuizConfig, type FormQuestion, type FormSection, type FormTemplateDefinition } from "./types.ts";
 
 /*
@@ -22,12 +23,10 @@ function singleSection({ section, questions, confirmation, ...template }: Single
 
 export const formTemplates: readonly FormTemplateDefinition[] = [
   {
-    id: "event-registration",
-    name: "Event registration",
+    ...starter("event-registration"),
     zhName: "活动报名表",
     description: "Tell us how you’ll be joining so we can plan for your visit or send a streaming link.",
     zhDescription: "请选择现场或线上参会，方便我们安排接待或发送直播链接。",
-    category: "events",
     theme: { accentColor: "#7440ad", backgroundColor: "#f4efff", fontStyle: "default", headerArtwork: "event-registration" },
     sections: [
       { id: "sec-main", title: "Attendee details", description: "Tell us who is joining.", order: 0, nextAction: { kind: "continue" } },
@@ -60,12 +59,10 @@ export const formTemplates: readonly FormTemplateDefinition[] = [
     postSubmit: { confirmationMessage: "You are registered! We look forward to seeing you.", sendCopyToRespondent: true, showSubmitAnother: false },
   },
   {
-    id: "customer-feedback",
-    name: "Customer feedback",
+    ...starter("customer-feedback"),
     zhName: "客户满意度调研",
     description: "How was your experience? We’d love to know what worked and what we can improve.",
     zhDescription: "这次体验怎么样？欢迎告诉我们你满意的地方，以及可以改进的细节。",
-    category: "feedback",
     theme: { accentColor: "#00786d", backgroundColor: "#e7f8f5", fontStyle: "default", headerArtwork: "customer-feedback" },
     sections: [
       { id: "sec-feedback", title: "Your experience", description: "Help us improve our product and support.", order: 0, nextAction: { kind: "submit" } },
@@ -84,12 +81,10 @@ export const formTemplates: readonly FormTemplateDefinition[] = [
     postSubmit: { confirmationMessage: "Thank you for sharing your feedback!", sendCopyToRespondent: false, showSubmitAnother: true },
   },
   {
-    id: "expense-request",
-    name: "Expense & purchase order",
+    ...starter("expense-request"),
     zhName: "费用与采购申请表",
     description: "List each purchase with its quantity and unit price. The total is calculated for you.",
     zhDescription: "请逐项填写采购内容、数量和单价，表单会自动计算合计金额。",
-    category: "operations",
     theme: { accentColor: "#205fb8", backgroundColor: "#ebf3ff", fontStyle: "formal", headerArtwork: "expense-request" },
     sections: [
       { id: "sec-order", title: "Purchase details", description: "Provide cost center and itemized expenses.", order: 0, nextAction: { kind: "submit" } },
@@ -116,12 +111,10 @@ export const formTemplates: readonly FormTemplateDefinition[] = [
     postSubmit: { confirmationMessage: "Your request has been logged to the tracker.", sendCopyToRespondent: true, showSubmitAnother: true },
   },
   {
-    id: "knowledge-quiz",
-    name: "Knowledge assessment quiz",
+    ...starter("knowledge-quiz"),
     zhName: "知识测验",
     description: "Answer both questions. Your instructor will review the written answer before sharing your score.",
     zhDescription: "请完成选择题和简答题。老师批阅简答题后会公布成绩。",
-    category: "education",
     theme: { accentColor: "#ba400d", backgroundColor: "#fff0dc", fontStyle: "default", headerArtwork: "knowledge-quiz" },
     sections: [
       { id: "sec-quiz", title: "Assessment", description: "Answer every question carefully.", order: 0, nextAction: { kind: "submit" } },
@@ -145,12 +138,10 @@ export const formTemplates: readonly FormTemplateDefinition[] = [
     postSubmit: { confirmationMessage: "Assessment submitted! Scores will be released after instructor review.", sendCopyToRespondent: false, showSubmitAnother: false },
   },
   {
-    id: "employee-pulse",
-    name: "Anonymous employee pulse",
+    ...starter("employee-pulse"),
     zhName: "员工匿名调研",
     description: "How has work felt this month? Tell us what’s going well and what you’d like to change.",
     zhDescription: "这个月工作感受如何？欢迎分享进展顺利的地方和你希望改善的事。",
-    category: "hr",
     theme: { accentColor: "#8545a8", backgroundColor: "#f7edfc", fontStyle: "default", headerArtwork: "employee-pulse" },
     sections: [
       { id: "sec-pulse", title: "Monthly team pulse", description: "Responses are anonymous to readers.", order: 0, nextAction: { kind: "submit" } },
@@ -164,12 +155,10 @@ export const formTemplates: readonly FormTemplateDefinition[] = [
     postSubmit: { confirmationMessage: "Thank you for sharing anonymously.", sendCopyToRespondent: false, showSubmitAnother: false },
   },
   {
-    id: "wedding-rsvp",
-    name: "Wedding RSVP",
+    ...starter("wedding-rsvp"),
     zhName: "婚礼回执",
     description: "We’d love to celebrate with you. Please reply once for your party.",
     zhDescription: "期待与你分享这份喜悦。每组来宾填写一份即可。",
-    category: "events",
     theme: { accentColor: "#ac385e", backgroundColor: "#fff0f3", fontStyle: "default", headerArtwork: "wedding-rsvp" },
     sections: [
       { id: "sec-main", title: "Your invitation", description: "Let us know if you can join us.", order: 0, nextAction: { kind: "continue" } },
@@ -198,12 +187,10 @@ export const formTemplates: readonly FormTemplateDefinition[] = [
     postSubmit: { ...defaultPostSubmit(), confirmationMessage: "Thank you for sending your reply!" },
   },
   singleSection({
-    id: "travel-signup",
-    name: "Group trip",
+    ...starter("travel-signup"),
     zhName: "旅行报名",
     description: "Help us plan the route and reserve enough places for your group.",
     zhDescription: "告诉我们你喜欢的路线和同行人数，方便安排行程。",
-    category: "events",
     theme: { accentColor: "#116e70", backgroundColor: "#e4f6f3", fontStyle: "default", headerArtwork: "travel-signup" },
     section: { title: "Plan your trip", description: "Choose the date and activities that suit you best." },
     questions: [
@@ -224,12 +211,10 @@ export const formTemplates: readonly FormTemplateDefinition[] = [
     confirmation: "We’ve received your preferences. We’ll confirm availability by email.",
   }),
   singleSection({
-    id: "photo-booking",
-    name: "Photography session",
+    ...starter("photo-booking"),
     zhName: "摄影预约",
     description: "Share your ideas so we can plan your shoot and check availability.",
     zhDescription: "说说你想拍的照片，方便我们规划拍摄并确认档期。",
-    category: "orders",
     theme: { accentColor: "#a75a00", backgroundColor: "#fff5dc", fontStyle: "default", headerArtwork: "photo-booking" },
     section: { title: "Your shoot", description: "Pick a date and describe the setting you have in mind." },
     questions: [
@@ -251,12 +236,10 @@ export const formTemplates: readonly FormTemplateDefinition[] = [
     confirmation: "Thanks! We’ll email you to confirm the date and quote.",
   }),
   singleSection({
-    id: "flower-order",
-    name: "Bouquet order",
+    ...starter("flower-order"),
     zhName: "鲜花预订",
     description: "Design a hand-tied bouquet for someone special.",
     zhDescription: "用一束花，把心意送给特别的人。",
-    category: "orders",
     theme: { accentColor: "#bf315d", backgroundColor: "#fff2e9", fontStyle: "default", headerArtwork: "flower-order" },
     section: { title: "Your bouquet", description: "Tell us the occasion and when you’ll pick up the flowers." },
     questions: [
@@ -291,12 +274,10 @@ export const formTemplates: readonly FormTemplateDefinition[] = [
     confirmation: "Your request is in. The florist will confirm the details by phone.",
   }),
   singleSection({
-    id: "restaurant-reservation",
-    name: "Table reservation",
+    ...starter("restaurant-reservation"),
     zhName: "餐厅订座",
     description: "Request a table. Our team will contact you to confirm your reservation.",
     zhDescription: "提交订座需求后，餐厅会与你联系确认。",
-    category: "orders",
     theme: { accentColor: "#ac4027", backgroundColor: "#fff0e6", fontStyle: "default", headerArtwork: "restaurant-reservation" },
     section: { title: "Dining plans", description: "Include everyone in your party when choosing the table size." },
     questions: [
@@ -317,12 +298,10 @@ export const formTemplates: readonly FormTemplateDefinition[] = [
     confirmation: "Thank you. Your table request is awaiting confirmation.",
   }),
   singleSection({
-    id: "design-brief",
-    name: "Design brief",
+    ...starter("design-brief"),
     zhName: "设计需求",
     description: "Give the design team a clear goal, audience and delivery date.",
     zhDescription: "明确设计目标、受众和交付日期，方便团队安排工作。",
-    category: "operations",
     theme: { accentColor: "#3d46bc", backgroundColor: "#edf0ff", fontStyle: "default", headerArtwork: "design-brief" },
     section: { title: "Project scope", description: "Start with the outcome you want the design to achieve." },
     questions: [
@@ -344,12 +323,10 @@ export const formTemplates: readonly FormTemplateDefinition[] = [
     confirmation: "Your brief is ready for the design team to review.",
   }),
   singleSection({
-    id: "it-support",
-    name: "IT support",
+    ...starter("it-support"),
     zhName: "技术支持工单",
     description: "Report a technical problem so the support team can investigate.",
     zhDescription: "描述遇到的技术问题，方便支持团队排查。",
-    category: "operations",
     theme: { accentColor: "#1659ae", backgroundColor: "#e7f2ff", fontStyle: "default", headerArtwork: "it-support" },
     section: { title: "Issue details", description: "Leave out passwords, access codes and confidential information." },
     questions: [
@@ -377,12 +354,10 @@ export const formTemplates: readonly FormTemplateDefinition[] = [
     confirmation: "Your report has been sent to the support team.",
   }),
   singleSection({
-    id: "job-application",
-    name: "Job application",
+    ...starter("job-application"),
     zhName: "职位申请",
     description: "Tell us about your interests and a project you’re proud of.",
     zhDescription: "介绍你感兴趣的岗位和一段引以为傲的项目经历。",
-    category: "hr",
     theme: { accentColor: "#09754e", backgroundColor: "#e8f7f0", fontStyle: "default", headerArtwork: "job-application" },
     section: { title: "Your application", description: "Share only information relevant to the role." },
     questions: [
@@ -396,12 +371,10 @@ export const formTemplates: readonly FormTemplateDefinition[] = [
     confirmation: "Thanks for applying. We’ve received your application.",
   }),
   singleSection({
-    id: "time-off",
-    name: "Time off request",
+    ...starter("time-off"),
     zhName: "休假申请",
     description: "Share your proposed dates and handover plan with your team.",
     zhDescription: "告诉团队计划休假的日期和交接安排。",
-    category: "hr",
     theme: { accentColor: "#087e8a", backgroundColor: "#e4f9fa", fontStyle: "default", headerArtwork: "time-off" },
     section: { title: "Coverage plan", description: "For a single day, use the same start and end date." },
     questions: [
@@ -421,12 +394,10 @@ export const formTemplates: readonly FormTemplateDefinition[] = [
     confirmation: "Your request has been recorded and is awaiting review.",
   }),
   singleSection({
-    id: "volunteer-signup",
-    name: "Volunteer signup",
+    ...starter("volunteer-signup"),
     zhName: "志愿者招募",
     description: "Join our community project. Choose the work and shifts that suit you.",
     zhDescription: "参与社区活动，选择合适的岗位和时间。",
-    category: "events",
     theme: { accentColor: "#477419", backgroundColor: "#f1f8e6", fontStyle: "default", headerArtwork: "volunteer-signup" },
     section: { title: "How you can help", description: "Select every shift you could attend so we can build a rota." },
     questions: [
@@ -453,12 +424,10 @@ export const formTemplates: readonly FormTemplateDefinition[] = [
     confirmation: "Thanks for volunteering! We’ll send your shift details by email.",
   }),
   singleSection({
-    id: "creative-workshop",
-    name: "Pottery workshop",
+    ...starter("creative-workshop"),
     zhName: "陶艺工作坊",
     description: "Join a hands-on clay session. No previous experience is needed.",
     zhDescription: "用双手做一件陶器，零基础也能参加。",
-    category: "education",
     theme: { accentColor: "#a24b33", backgroundColor: "#f9eee7", fontStyle: "default", headerArtwork: "creative-workshop" },
     section: { title: "Your studio session", description: "Help us prepare the tools and clay for your piece." },
     questions: [
@@ -491,12 +460,10 @@ export const formTemplates: readonly FormTemplateDefinition[] = [
     confirmation: "Your request is in. We’ll email the studio details and confirm your place.",
   }),
   singleSection({
-    id: "course-evaluation",
-    name: "Course evaluation",
+    ...starter("course-evaluation"),
     zhName: "课程评价",
     description: "Tell us what helped you learn and what to change next time.",
     zhDescription: "分享哪些内容对你有帮助，以及下次可以如何改进。",
-    category: "education",
     theme: { accentColor: "#875124", backgroundColor: "#fbf3df", fontStyle: "default", headerArtwork: "course-evaluation" },
     section: { title: "Your learning experience", description: "Specific examples help us plan a better class." },
     questions: [
@@ -515,12 +482,10 @@ export const formTemplates: readonly FormTemplateDefinition[] = [
     confirmation: "Thanks for helping us improve the course.",
   }),
   singleSection({
-    id: "beta-feedback",
-    name: "Product beta feedback",
+    ...starter("beta-feedback"),
     zhName: "产品试用反馈",
     description: "Describe one task you tried in the beta and how it went.",
     zhDescription: "回顾试用时的一项操作，告诉我们实际体验。",
-    category: "feedback",
     theme: { accentColor: "#6046c2", backgroundColor: "#f0ecff", fontStyle: "default", headerArtwork: "beta-feedback" },
     section: { title: "Your test session", description: "A concrete example helps us reproduce any problems." },
     questions: [
@@ -539,12 +504,10 @@ export const formTemplates: readonly FormTemplateDefinition[] = [
     confirmation: "Thanks for testing the beta and sharing your experience.",
   }),
   singleSection({
-    id: "sports-club",
-    name: "Tennis club signup",
+    ...starter("sports-club"),
     zhName: "网球社报名",
     description: "Find a practice group that fits your schedule and skill level.",
     zhDescription: "根据你的时间和水平匹配合适的练习小组。",
-    category: "education",
     theme: { accentColor: "#517600", backgroundColor: "#f3f8de", fontStyle: "default", headerArtwork: "sports-club" },
     section: { title: "Practice preferences", description: "Beginners and experienced players are welcome." },
     questions: [
@@ -574,12 +537,10 @@ export const formTemplates: readonly FormTemplateDefinition[] = [
     confirmation: "Thanks for joining. We’ll email you about the next practice.",
   }),
   singleSection({
-    id: "cake-order",
-    name: "Custom cake order",
+    ...starter("cake-order"),
     zhName: "蛋糕定制",
     description: "Choose a cake for your celebration and tell us when you need it.",
     zhDescription: "为特别的日子挑选一款蛋糕，并告诉我们取货时间。",
-    category: "orders",
     theme: { accentColor: "#bf3250", backgroundColor: "#ffedf2", fontStyle: "default", headerArtwork: "cake-order" },
     section: { title: "Your cake", description: "We’ll confirm the design, price and pickup time before baking." },
     questions: [

@@ -13,6 +13,15 @@ test("reports a missing render page independently of the workspace", async (cont
   assert.deepEqual(ready.json(), { ready: false, reason: "page" });
 });
 
+test("layout inspection requires a saved snapshot and a one-based page number", async context => {
+  const service = serveCovers({ pageRoot: "/nonexistent/workspace-render-page" });
+  context.after(() => service.close());
+  for (const unit of ["board", "slide"]) {
+    const res = await service.inject({ method: "POST", url: "/inspect/" + unit, payload: { page: 0, snapshot: {} } });
+    assert.equal(res.statusCode, 400);
+  }
+});
+
 test("renders a saved spreadsheet with the separate Chromium service", {
   skip: !process.env.WORKSPACE_RENDER_PAGE,
 }, async (context) => {
@@ -55,10 +64,27 @@ test("a slide stays visible after printing to PDF and reopening the result", {
     transform: { left: 48, top: 32, width: 864, height: 76, rotation: 0 }, text: "Quarterly results",
   };
   const page = { id: "one", name: "Results", pageType: "slide", elementOrder: [title.id], elements: { title } };
-  const printed = await service.inject({ method: "POST", url: "/print/slide", payload: {
+  const deck = {
     id: "deck", name: "Report", locale: "enUS", appVersion: "1.7.0", defaultPageSize: { width: 960, height: 540 },
     slideOrder: [page.id], activeSlideId: page.id, slides: { one: page }, resources: [],
-  } });
+  };
+  const review = await service.inject({ method: "POST", url: "/inspect/slide", payload: { snapshot: deck, page: 1 } });
+  assert.deepEqual(review.json(), { status: "rendered", errors: 0, issues: [] });
+  const label = {
+    id: "label", type: "shape", transform: title.transform,
+    shapeData: { shapeType: "rect", shapeText: { isHorizontal: true, isRichText: false, text: title.text, fontSize: 18 } },
+  };
+  const bar = {
+    id: "bar", type: "shape", transform: { left: 10, top: 10, width: 940, height: 220, rotation: 0 },
+    shapeData: { shapeType: "rect", fill: { fillType: 2, color: "#124578" } },
+  };
+  for (const covered of [false, true]) {
+    const elementOrder = covered ? ["label", "bar"] : ["bar", "label"];
+    const snapshot = { ...deck, slides: { one: { ...page, elementOrder, elements: { label, bar } } } };
+    const response = await service.inject({ method: "POST", url: "/inspect/slide", payload: { snapshot, page: 1 } });
+    assert.deepEqual(response.json().issues, covered ? [{ rule: "text-covered", ids: ["label", "bar"] }] : []);
+  }
+  const printed = await service.inject({ method: "POST", url: "/print/slide", payload: deck });
   assert.equal(printed.statusCode, 200);
   const cover = await service.inject({ method: "POST", url: "/cover/pdf",
     headers: { "content-type": "application/pdf", accept: "image/png" }, payload: printed.rawPayload });

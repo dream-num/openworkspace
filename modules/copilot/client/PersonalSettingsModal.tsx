@@ -18,14 +18,17 @@ import {
   X,
 } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
+import { adminPrivilegeIds, type AdminMeResult } from "@open-workspace/core/admin-roles";
 import type { VoiceEnding, VoiceState } from "@open-workspace/core/voice";
 import { COPILOT_VOICE_USE } from "@open-workspace/copilot-contracts";
 import { AgentSettings } from "./Agent";
+import { ModelSettings } from "./ModelSettings";
 import { Profile } from "./Profile";
 import { Skills } from "./Skills";
+import { WorkspaceAppsCard } from "./WorkspaceAppsCard";
 import { chooseReading, refreshReading, useReading } from "./speech";
 
-export type PersonalSettingsTab = "agent" | "profile" | "skills" | "voice" | "connected";
+export type PersonalSettingsTab = "agent" | "profile" | "skills" | "voice" | "models" | "connected";
 
 export interface PersonalSettingsModalProps {
   open?: PersonalSettingsTab;
@@ -178,13 +181,34 @@ function VoiceSpeechSettings() {
 
 function ConnectedAccessSettings({ onClose }: { onClose: () => void }) {
   const t = useT();
+  const session = useSession();
+  const connections = appById("connections");
+  const available = Boolean(connections && !turnedOff(connections, session?.servicesOff));
+  const [access, setAccess] = useState<AdminMeResult>();
+  const principal = session?.principal;
+  useEffect(() => {
+    if (!available || !principal?.workspace || !appById("admin")) return;
+    let live = true;
+    void callCapability<AdminMeResult>("admin.me").then(me => {
+      if (live) setAccess(me);
+    }, () => { if (live) setAccess(undefined); });
+    return () => { live = false; };
+  }, [available, principal?.workspace?.id, principal?.user.id]);
+  const manageOrganization = available && access && access.workspace === principal?.workspace?.id && access.userId === principal.user.id &&
+    (access.isUnrestrictedAdmin || access.orgWidePrivileges.includes(adminPrivilegeIds.automationConnectionsManage));
   const cards = [
-    {
-      href: "#/copilot/connectors",
+    ...(available ? [{
+      href: "#/connections",
       Icon: Link,
       title: t("copilot.settings.connected.connectorsTitle"),
       description: t("copilot.settings.connected.connectorsDesc"),
-    },
+    }] : []),
+    ...(manageOrganization ? [{
+      href: "#/admin/p/automation.connectors",
+      Icon: ShieldCheck,
+      title: t("copilot.settings.connected.organizationTitle"),
+      description: t("copilot.settings.connected.organizationDesc"),
+    }] : []),
     {
       href: "#/agents",
       Icon: AgentEntryMark,
@@ -211,6 +235,7 @@ function ConnectedAccessSettings({ onClose }: { onClose: () => void }) {
         <h3>{t("copilot.settings.tab.connected")}</h3>
         <p className="cp-intro">{t("copilot.settings.connected.intro")}</p>
       </div>
+      <WorkspaceAppsCard/>
       <div className="cp-settings-links">
         {cards.map(({ href, Icon, title, description }) => (
           <a key={href} href={href} className="cp-settings-link-card" onClick={onClose}>
@@ -257,6 +282,7 @@ export function PersonalSettingsModal({ open, onClose, createSkill }: PersonalSe
   ];
 
   const inputAccessItems: NavItem[] = [
+    { id: "models", label: t("copilot.keys.title"), Icon: AgentEntryMark },
     { id: "voice", label: t("copilot.settings.tab.voice"), Icon: Mic },
     { id: "connected", label: t("copilot.settings.tab.connected"), Icon: ShieldCheck },
   ];
@@ -300,6 +326,7 @@ export function PersonalSettingsModal({ open, onClose, createSkill }: PersonalSe
         {tab === "agent" && <AgentSettings/>}
         {tab === "profile" && <div className="cp-settings-pane"><Profile/></div>}
         {tab === "skills" && modelsConfigured && <div className="cp-settings-pane"><Skills create={createSkill}/></div>}
+        {tab === "models" && <ModelSettings/>}
         {tab === "voice" && <VoiceSpeechSettings/>}
         {tab === "connected" && <ConnectedAccessSettings onClose={onClose}/>}
       </div>

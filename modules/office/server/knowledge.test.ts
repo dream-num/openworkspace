@@ -3,7 +3,35 @@ import { test } from "node:test";
 import { serializeThreadCommentAnchor, ThreadCommentAnchorKind } from "@univerjs/thread-comment";
 import { BaseFieldType } from "@univerjs/core";
 import { PageElementTypeEnum } from "@univerjs-pro/slides";
-import { officePassages } from "./knowledge.ts";
+import { officePassages, searchOfficePassages } from "./knowledge.ts";
+
+test("private search stops after one extra match, keeping only the requested page and excluding formulas unless requested", () => {
+  const rows = {
+    0: { 0: { v: "ＡBC first" }, 1: { f: "=ABC()" }, 2: { v: "abc second" } },
+    2: { 0: { v: "abc third" } },
+    get 1000000() { return assert.fail("search read past the extra matching row"); },
+  };
+  const sheet = { sheetOrder: ["s"], sheets: { s: { cellData: rows } } };
+  const page = searchOfficePassages("sheet", sheet, ["abc"], undefined, 1, 1);
+  assert.deepEqual(page.passages.map(p => p.text), ["abc second"]);
+  assert.equal(page.more, true);
+  const saved = { sheetOrder: ["s"], sheets: { s: { cellData: { 0: rows[0], 2: rows[2] } } } };
+  const last = searchOfficePassages("sheet", saved, ["abc"], undefined, 2, 1);
+  assert.deepEqual(last.passages.map(p => p.text), ["abc third"]);
+  assert.equal(last.more, false);
+  assert.deepEqual(searchOfficePassages("sheet", saved, ["abc"], "formula", 0, 1).passages.map(p => p.text), ["=ABC()"]);
+  assert.deepEqual(searchOfficePassages("sheet", saved, ["missing"], undefined, 0, 4), { passages: [], more: false });
+});
+
+test("private document search keeps the same native anchors as the shared index across pages", () => {
+  const doc = { body: { dataStream: "目标 未完成\r目标 完成\r无关\r" }, headers: { h: { body: { dataStream: "目标 完成\r" } } } };
+  for (const kind of ["doc", "smartdoc"]) {
+    const hits = officePassages(kind, doc).filter(p => p.text.includes("目标") && p.text.includes("完成"));
+    const page = searchOfficePassages(kind, doc, ["目标", "完成"], "body", 1, 2);
+    assert.deepEqual(page.passages.map(p => p.anchor), hits.slice(1).map(p => p.anchor));
+    assert.equal(page.more, false);
+  }
+});
 
 test("Office exposes saved visible text with revision-relative locations for documents, cells and slides", () => {
   const doc = officePassages("doc", { locale: "zhCN", body: { dataStream: "合同更新\r第二段\r\n" },

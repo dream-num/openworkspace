@@ -179,7 +179,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.deepEqual(service.media, { state: "ready" });
     // STUN needs no credential: devices are given it as it is (R4).
     assert.deepEqual(service.turn, { configured: true, delivered: true });
-    assert.deepEqual(service.defaults, { screenSharing: "everyone" });
+    assert.deepEqual(service.defaults, { screenSharing: "everyone", maxDurationMinutes: 1440 });
     assert.deepEqual((await tool("rtc.service.get", {}, program.headers)).body, service);
 
     // The engine behind the protocol is whatever answers at the address: here not mediasoup, and the contracts hold.

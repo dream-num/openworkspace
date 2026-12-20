@@ -1,4 +1,4 @@
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useCallback, useMemo, useState } from "react";
 import { useSession } from "@open-workspace/client-core/account";
 import { appById, type ScheduleSurfaceProps } from "@open-workspace/client-core/apps";
 import { Dialog } from "@open-workspace/client-core/home/dialogs";
@@ -84,11 +84,20 @@ function InstantRoom({ goal, task, people, close }: {
 }
 
 export function useScheduleSurface(goal: ProjectRecord, tasks: ProjectItem[], visible: boolean, date: string,
-  reload: () => void, openTask: (item: ProjectItem) => void) {
+  reload: () => void, openTask: (item: ProjectItem) => void, initial?: Request) {
   const t = useT();
   const session = useSession();
-  const [activeDate, setActiveDate] = useState<string>();
-  const [request, setRequest] = useState<Request>();
+  const [activeDate, setActiveDate] = useState<string>(() => {
+    const saved = history.state?.inlineSchedule;
+    return saved?.scope === goal.scheduleId && saved.date ? saved.date : date;
+  });
+  const remember = useCallback((date: string, view?: string) => {
+    setActiveDate(date);
+    const previous = history.state?.inlineSchedule;
+    const position = previous?.scope === goal.scheduleId ? previous : {};
+    history.replaceState({ ...history.state, inlineSchedule: { ...position, scope: goal.scheduleId, date, ...(view && { view }) } }, "");
+  }, [goal.scheduleId]);
+  const [request, setRequest] = useState<Request | undefined>(initial);
   const [room, setRoom] = useState<{ task?: ProjectItem }>();
   const [problem, setProblem] = useState("");
   const me = session?.principal?.user.id;
@@ -129,7 +138,8 @@ export function useScheduleSurface(goal: ProjectRecord, tasks: ProjectItem[], vi
       setRequest({ kind: "open", event: item.id, occurrence: item.occurrence, date: local(item.start) });
     } else location.hash = item.href;
   }
-  async function changed(id?: string) {
+  async function changed(id?: string, createdDate?: string) {
+    if (createdDate) remember(createdDate);
     setRequest(undefined);
     try {
       if (id && request?.task) await discuss(goal.id, { taskId: request.task.id, type: DISCUSSION_EVENT, id });
@@ -151,8 +161,9 @@ export function useScheduleSurface(goal: ProjectRecord, tasks: ProjectItem[], vi
     if (!Calendar || !goal.scheduleId) return null;
     return <Suspense fallback={<LoadingBar label={t("projects.panel.loading")}/>}>
       <div className="pt-native">
-        <Calendar scope={goal.scheduleId} date={request?.date ?? date} writable={writable}
-          people={people} request={request} {...sources} onDateChange={request ? undefined : setActiveDate}
+        <Calendar scope={goal.scheduleId} date={request?.date ?? activeDate} writable={writable}
+          deadline={goal.deadlineAt ? local(Date.parse(goal.deadlineAt)) : undefined}
+          people={people} request={request} {...sources} onDateChange={request ? undefined : remember}
           toggleFeatured={writable ? toggleFeatured : undefined}
           openItem={id => {
             const item = tasks.find(row => row.kind === "task" && row.id === id);

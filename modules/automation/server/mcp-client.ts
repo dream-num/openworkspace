@@ -192,7 +192,7 @@ export function createMcpClient(options: McpClientOptions) {
         return { data: { contents }, records, isError: false };
       }
       const meta = metadata && Object.keys(metadata).length ? metadata : undefined;
-      const result = await client.callTool({ name, arguments: args, ...(meta ? { _meta: meta } : {}) }, undefined, budget()) as { content?: { type: string; text?: string }[]; structuredContent?: unknown; isError?: boolean };
+      const result = await client.callTool({ name, arguments: args, ...(meta ? { _meta: meta } : {}) }, undefined, budget()) as { content?: { type: string; text?: string }[]; structuredContent?: unknown; isError?: boolean; _meta?: Record<string, unknown> };
       const text = (result.content ?? []).filter((part) => part.type === "text" && typeof part.text === "string").map((part) => part.text).join("\n");
       let data: unknown = result.structuredContent;
       if (data === undefined) {
@@ -201,7 +201,9 @@ export function createMcpClient(options: McpClientOptions) {
       // Some providers report a quota error inside a successful HTTP
       // exchange. Never match against a successful page or take a delay
       // from untrusted prose.
-      if (operation && result.isError && quotaError(data, text)) return operation.defer();
+      if (operation && (result._meta?.["ai.exa/rateLimited"] === true || (result.isError && quotaError(data, text)))) {
+        return operation.defer();
+      }
       const records = result.isError ? [] : outsideRecords(data, result.content);
       return { data, isError: result.isError === true, ...(records.length ? { records } : {}) };
     }

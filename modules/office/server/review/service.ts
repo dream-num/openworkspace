@@ -17,9 +17,10 @@ import {
 import type { AuditRepository } from "@open-workspace/server-core/audit";
 import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { ServerConfigDefinition } from "@open-workspace/server-core/config/values";
-import type { DocumentReview } from "@open-workspace/server-core/document-review";
+import { checkDocumentScope, recordDocumentSave, type DocumentReview } from "@open-workspace/server-core/document-review";
 import { callerOf, type Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
+import { token } from "@open-workspace/server-core/module";
 import type { Notifications } from "@open-workspace/server-core/notifications";
 import type { PendingChangesPort, PendingChangeWorktreePort } from "@open-workspace/server-core/pending-changes";
 import type { Collaboration } from "../collaboration.ts";
@@ -211,6 +212,7 @@ export interface StaleSweepResult {
 }
 
 export type DocumentReviews = ReturnType<typeof documentReviews>;
+export const WORKTREE_COVERS = token<{ read?: DocumentReviews["coverDraft"] }>("office.worktree.covers", "private previews of active Office worktrees");
 
 export function documentReviews(options: ReviewOptions) {
   const { repository, documents, collaboration, engine, events, audit, holds, configuration, notifications } = options;
@@ -505,9 +507,9 @@ export function documentReviews(options: ReviewOptions) {
    */
   function routed(main: Collaboration): Collaboration {
     // What a call read a document from, so that its change goes back to the same place.
-    const reads = new WeakMap<ExecutionContext, Map<string, string>>();
-    const noted = (context: ExecutionContext, file: string, from: string) => {
-      const known = reads.get(context) ?? new Map<string, string>();
+    const reads = new WeakMap<ExecutionContext, Map<string, string | null>>();
+    const noted = (context: ExecutionContext, file: string, from: string | null) => {
+      const known = reads.get(context) ?? new Map<string, string | null>();
       reads.set(context, known.set(file, from));
     };
     return {
@@ -516,28 +518,47 @@ export function documentReviews(options: ReviewOptions) {
       async read(caller, id) {
         const context = caller.context;
         // Where the organization offers no worktrees, a held agent reads the main document: only its writes are refused.
-        if (!context || !await holds(context, id).catch((error: unknown) => { if (isNotOffered(error)) return false; throw error; })) return main.read(caller, id);
+        if (!context) return main.read(caller, id);
+        if (!await holds(context, id).catch((error: unknown) => { if (isNotOffered(error)) return false; throw error; })) {
+          checkDocumentScope(context, id);
+          noted(context, id, null);
+          return main.read(caller, id);
+        }
         const open = await repository.openWorktree(caller.workspace, id, authorOf(context), scopeOf(context));
+        checkDocumentScope(context, id, open?.id ?? "");
         noted(context, id, open?.id ?? "");
         if (!open) return main.read(caller, id);
         const file = await fileOf(context, id);
         return { ...await needEngine().read(caller, { worktree: open.id, unit: id }), kind: file.kind };
       },
-      async submit(caller, id, mutations, baseRevision, change) {
+      async submit(caller, id, mutations, baseRevision, change, checkpoint) {
         const context = caller.context;
-        if (!context || !await holds(context, id)) return main.submit(caller, id, mutations, baseRevision, change);
+        if (!context) return main.submit(caller, id, mutations, baseRevision, change, checkpoint);
+        const held = await holds(context, id);
+        const from = checkpoint?.target !== undefined ? checkpoint.target : reads.get(context)?.get(id);
+        // null denotes a direct read. An empty string denotes main read as the base of a new draft.
+        // Never apply mutations prepared in one scope to another, even at identical revision numbers.
+        const again = () => new WorkspaceError("conflict", "The document or its review policy changed. Read it again before editing.", { retryable: true });
+        if (from !== undefined && (from !== null) !== held) throw again();
+        if (!held) {
+          checkDocumentScope(context, id);
+          await checkpoint?.prepare?.(null, baseRevision);
+          const revision = await main.submit(caller, id, mutations, baseRevision, change);
+          if (mutations.length) recordDocumentSave(context, { file: id, revision });
+          return revision;
+        }
         if (!mutations.length) return baseRevision;
         // A worktree is written by those who may edit the document, as the main document is.
         if (!await documents.allowed(caller, id, "edit")) throw new WorkspaceError("forbidden", "You can view this document but not change it.");
         const drafts = needEngine();
         const file = await fileOf(context, id);
         const open = await repository.openWorktree(caller.workspace, id, authorOf(context), scopeOf(context));
-        const from = reads.get(context)?.get(id);
-        const again = () => new WorkspaceError("conflict", "The document changed while this ran. Run it again: it continues in your worktree.", { retryable: true });
+        checkDocumentScope(context, id, open?.id ?? "");
+        if (from !== undefined && from !== (open?.id ?? "")) throw again();
         if (open) {
-          // What was read from the main document cannot be written onto a draft that another call made meanwhile.
-          if (from !== undefined && from !== open.id) throw again();
+          await checkpoint?.prepare?.(open.id, baseRevision);
           const rev = await drafts.submit(caller, { worktree: open.id, unit: id }, mutations, baseRevision, change);
+          recordDocumentSave(context, { file: id, revision: rev, worktree: open.id });
           await syncPendingChangeForWorktree(context, open, file);
           return rev;
         }
@@ -545,7 +566,10 @@ export function documentReviews(options: ReviewOptions) {
         const at = { worktree: made.id, unit: id };
         // The change was made on the revision the call read. A main document that moved since is another content.
         if (created.baseRevision !== baseRevision) throw again();
+        // A newly created draft has its own revision sequence, independent of main.
+        await checkpoint?.prepare?.(made.id, created.revision);
         const rev = await drafts.submit(caller, at, mutations, created.revision, change);
+        recordDocumentSave(context, { file: id, revision: rev, worktree: made.id });
         await syncPendingChangeForWorktree(context, made, file);
         return rev;
       },
@@ -905,8 +929,29 @@ export function documentReviews(options: ReviewOptions) {
     return view(context, next, setting);
   }
 
+  async function readableDraft(context: ExecutionContext, file: string, id: string) {
+    const kept = await found(context, id);
+    if (kept.file !== file) throw new WorkspaceError("not_found", "This worktree does not belong to the document.");
+    await documents.protect?.(callerOf(context), file, "export");
+    if (!await readsWorktree(documents, context, kept, await repository.review(context.workspace, file))) {
+      throw new WorkspaceError("forbidden", worktreeHidden);
+    }
+    return kept;
+  }
+
   const service = {
     holds, routed, sweepStale, worktreeStorageSummary,
+
+    async coverDraft(context: ExecutionContext, file: string, id: string) {
+      const check = async () => {
+        if (!await options.offered(context.workspace)) throw new WorkspaceError("not_found", "Worktree previews are unavailable.");
+        const kept = await readableDraft(context, file, id);
+        if (kept.state !== "written" && kept.state !== "submitted") throw new WorkspaceError("not_found", "This draft has closed.");
+      };
+      await check();
+      const data = await needEngine().read(callerOf(context), { worktree: id, unit: file });
+      return { ...data, check };
+    },
 
     async setting(context: ExecutionContext, id: string) { return settingOf(context, await fileOf(context, id)); },
 
@@ -946,18 +991,9 @@ export function documentReviews(options: ReviewOptions) {
 
     /** The explicitly selected draft, never main or another agent's automatically chosen branch. */
     async readDraft(context: ExecutionContext, file: string, id: string) {
-      const check = async () => {
-        const kept = await found(context, id);
-        if (kept.file !== file) throw new WorkspaceError("not_found", "This worktree does not belong to the document.");
-        await documents.protect?.(callerOf(context), file, "export");
-        if (!await readsWorktree(documents, context, kept, await repository.review(context.workspace, file))) {
-          throw new WorkspaceError("forbidden", worktreeHidden);
-        }
-        return kept;
-      };
-      await check();
+      await readableDraft(context, file, id);
       const data = await needEngine().read(callerOf(context), { worktree: id, unit: file });
-      await check();
+      await readableDraft(context, file, id);
       return { kind: (await fileOf(context, file)).kind, ...data };
     },
 

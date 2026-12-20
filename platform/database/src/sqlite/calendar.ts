@@ -27,6 +27,8 @@ export function sqliteCalendar(database: SqliteDatabase): CalendarRepository {
   const removeAttendeesOf = sql("DELETE FROM calendar_event_attendees WHERE workspace_id = ? AND event_id IN (SELECT id FROM calendar_events WHERE workspace_id = ? AND calendar_id = ?)");
   const removeEventResourcesOf = sql("DELETE FROM calendar_event_resources WHERE workspace_id = ? AND event_id IN (SELECT id FROM calendar_events WHERE workspace_id = ? AND calendar_id = ?)");
   const removeEventsOf = sql("DELETE FROM calendar_events WHERE workspace_id = ? AND calendar_id = ?");
+  const organized = sql(`SELECT * FROM calendar_events WHERE workspace_id = ? AND created_by = ? AND calendar_id LIKE 'project:%'
+    AND first_at < ? AND (last_at IS NULL OR last_at > ?)`);
   const invited = sql(`SELECT e.* FROM calendar_events e JOIN calendar_event_attendees a ON a.workspace_id = e.workspace_id AND a.event_id = e.id
     WHERE e.workspace_id = ? AND a.person_id = ? AND e.first_at < ? AND (e.last_at IS NULL OR e.last_at > ?)`);
   const event = sql("SELECT * FROM calendar_events WHERE workspace_id = ? AND id = ?");
@@ -125,6 +127,7 @@ export function sqliteCalendar(database: SqliteDatabase): CalendarRepository {
     removeCalendar: (workspace, id) => { removeEventResourcesOf.run(workspace, workspace, id); removeAttendeesOf.run(workspace, workspace, id); removeEventsOf.run(workspace, id); removeOne.run(workspace, id); },
     events: (workspace, calendars, from, to) => calendars.length === 0 ? [] : (database.prepare(`SELECT * FROM calendar_events WHERE workspace_id = ? AND calendar_id IN (${calendars.map(() => "?").join(", ")})
       AND first_at < ? AND (last_at IS NULL OR last_at > ?)`).all(workspace, ...calendars, to, from) as EventRow[]).map(eventRow),
+    projectEventsBy: (workspace, person, from, to) => (organized.all(workspace, person, to, from) as EventRow[]).map(eventRow),
     invitations: (workspace, person, from, to) => (invited.all(workspace, person, to, from) as EventRow[]).map(eventRow),
     event: (workspace, id) => { const row = event.get(workspace, id) as EventRow | undefined; return row && eventRow(row); },
     eventByUid: (workspace, calendar, uid) => { const row = byUid.get(workspace, calendar, uid) as EventRow | undefined; return row && eventRow(row); },
@@ -186,6 +189,6 @@ export function sqliteCalendar(database: SqliteDatabase): CalendarRepository {
     mailImport: (workspace, person, sourceKey) => { const row = oneMailImport.get(workspace, person, sourceKey) as MailImportRow | undefined; return row && mailImportRow(row); },
     mailImports: (workspace, person) => (listMailImports.all(workspace, person) as MailImportRow[]).map(mailImportRow),
     putMailImport: (entry) => void putMailImportSql.run(...mailImportValues(entry)),
-  }, { readJoins: ["calendar", "event", "events", "invitations", "businessCalendar", "businessCalendarVersion", "buildings", "building", "resources", "resource", "resourceEvents", "workLocations", "workspaceCalendars", "subscriptions", "mailImport", "mailImports"] });
+  }, { readJoins: ["calendar", "event", "events", "projectEventsBy", "invitations", "businessCalendar", "businessCalendarVersion", "buildings", "building", "resources", "resource", "resourceEvents", "workLocations", "workspaceCalendars", "subscriptions", "mailImport", "mailImports"] });
   return { ...store, deliverAtomically: change => store.atomically(inside => withTransactionReads(database, () => change(inside))) };
 }

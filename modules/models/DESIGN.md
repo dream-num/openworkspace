@@ -1,5 +1,7 @@
 # Models: technical design
 
+The personal key grant is off by default. Fixed endpoints include Grok. Discovery, verification and calls apply the organization policy independently of enterprise preference. See [decision 0126](../../docs/decisions/0126-personal-models.md) for the egress and revocation rules.
+
 How this part is built. What it owns and where it stands is in [README.md](README.md); the steps are in [PLAN.md](PLAN.md). The whole design, with the Admin pages, private models and translation, is [docs/design/models.md](../../docs/design/models.md). A1, voice input (V1, V4), tidying and reading aloud (V5), policies and budgets (A2), private models (A4) and AI features (A6) are built; translation (A3) lives in `modules/translation`.
 
 ## Shape

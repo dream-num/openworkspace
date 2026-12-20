@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { pageIntent, pageLookup, resolvePage, searchMeasures, supportedNumber } from "./search-pages.ts";
+import { pageIntent, pageLookup, publicationTarget, resolvePage, resolvePublication, searchMeasures, supportedNumber } from "./search-pages.ts";
 
 const matchingPage = (intent: NonNullable<ReturnType<typeof pageIntent>>, data: unknown) => resolvePage(intent, data).answer;
 
@@ -78,7 +78,7 @@ test("lookup measures separate repeated queries, fresh terms, exhaustion and fin
   assert.ok(second.take("search", { query: "private subject" }));
   second.finish(true);
   assert.deepEqual(counts, {
-    search_page_runs_total: 2, search_evidence_hits_total: 1, search_evidence_misses_total: 1,
+    search_cooldown_preflight_total: 0, search_page_runs_total: 2, search_evidence_hits_total: 1, search_evidence_misses_total: 1,
     search_initial_hits_total: 1, search_refinements_total: 1, search_duplicates_blocked_total: 1,
     search_budget_blocked_total: 1, search_terms_pruned_total: 1,
   });
@@ -189,5 +189,91 @@ test("related pages, snippets, conflicting headings, ambiguous publishers and fa
   }
   for (const url of ["https://atlas.example.other/maps", "https://atlas.example@other.test", "https://name@atlas.example", "http://atlas.example/"]) {
     assert.equal(read([{ ...page, url }]), undefined);
+  }
+});
+
+test("an exact publisher read needs one complete matching header and an approved named provider", () => {
+  const title = "Atlas Map Series (AMS) 2.1";
+  const subject = pageIntent("Find the official w3.org page for " + title + " via Index. Return only its URL.")!;
+  const url = "https://www.w3.org/TR/AMS21/";
+  assert.equal(publicationTarget(subject), url);
+  assert.equal(publicationTarget({ ...subject, provider: undefined }), undefined);
+  assert.equal(publicationTarget({ ...subject, publisher: "w3.org.other.example" }), undefined);
+  assert.equal(publicationTarget({ ...subject, title: "atlas map series bad 2 1" }), undefined);
+  const record = { title, url, excerpts: ["# " + title] };
+  const verify = (page: unknown, other = {}) => resolvePublication(subject, { outsideOrg: true, data: { results: [page], ...other } });
+  assert.equal(verify(record), url);
+  for (const fence of ["~~~", "  \x60\x60\x60\x60", "   ~~~~"]) {
+    const example = fence + "example\n# " + title + "\n" + fence;
+    assert.equal(verify({ ...record, excerpts: [example] }), undefined);
+    assert.equal(verify({ ...record, excerpts: ["# " + title + "\n" + fence] }), undefined);
+    assert.equal(verify({ ...record, excerpts: ["# " + title + "\n" + example.replace(title, "Other")] }), url);
+  }
+  for (const flag of [{ success: false }, { ok: false }, { status: "failed" }, { status: "error" }, { errors: ["error"] }, { warnings: ["partial"] }]) {
+    const failed = { ...record, ...flag };
+    assert.equal(verify(failed), undefined);
+    assert.equal(matchingPage(subject, { outsideOrg: true, data: [failed] }), undefined);
+    assert.equal(matchingPage(subject, { outsideOrg: true, data: { ...flag, results: [record] } }), undefined);
+  }
+  const history = { ...record, url: url.replace("/TR/", "/standards/history/") };
+  assert.equal(matchingPage(subject, { outsideOrg: true, data: [history] }), undefined);
+  assert.equal(matchingPage(subject, { outsideOrg: true, data: [history, record] }), url);
+  for (const change of [
+    { url: url + "?redirect" }, { url: url.replace("21", "22") }, { title: "History" }, { excerpts: [] },
+    { excerpts: [title] }, { excerpts: ["# " + title, "# Another Edition"] }, { excerpts: ["```\n# " + title + "\n```"] },
+    { injectionFlagged: true }, { truncated: true }, { error: true },
+  ]) assert.equal(verify({ ...record, ...change }), undefined);
+  for (const failed of [{ warnings: ["redirect"] }, { errors: ["timeout"] }, { results: [record, record] }, { hasMore: true }]) {
+    assert.equal(verify(record, failed), undefined);
+  }
+  assert.equal(resolvePublication(subject, { outsideOrg: true, requiresDetailReview: true, data: { results: [record] } }), undefined);
+});
+
+test("a paired lookup can use either operation first but cannot spend both attempts on one", () => {
+  const subject = pageIntent("Find the official peps.python.org page for PEP 77 Clean Code via Index. Return only its URL.")!;
+  for (const names of [["read", "search"], ["search", "read"]]) {
+    const lookup = pageLookup(subject);
+    assert.equal(lookup.publication?.url, "https://peps.python.org/pep-0077/");
+    lookup.pairReads(names);
+    assert.ok(lookup.take(names[0], {}));
+    assert.equal(lookup.available(names[0]), false);
+    assert.equal(lookup.alternative(), names[1]);
+    assert.equal(lookup.take(names[0], { query: "altered" }), false);
+    assert.ok(lookup.take(names[1], {}));
+    assert.equal(lookup.alternative(), undefined);
+    assert.equal(lookup.take("another", {}), false);
+  }
+});
+
+test("RFC masthead dates require a complete matching first row and no conflicting date", () => {
+  const subject = pageIntent("Search Index for RFC 1234 Air Travel on www.rfc-editor.org. When was it published? Give only the month and year.")!;
+  const url = "https://www.rfc-editor.org/rfc/rfc1234.html";
+  const check = (...excerpts: string[]) => resolvePublication(subject, { outsideOrg: true,
+    data: { results: [{ title: "RFC 1234: Air Travel", url, excerpts }] } });
+  const row = "| RFC 1234 | Air Travel | May 1999 |\n| --- | --- | --- |";
+  assert.equal(check(row), "May 1999");
+  const compact = "RFC 1234 | Air Travel | May 1999\nAuthor | Standards Track | [Page] Category: Standards Track Published: May 1999 ISSN: 0000";
+  assert.equal(check(compact), "May 1999");
+  assert.equal(check(compact.replace("Published: May", "Published: June")), undefined);
+  const detached = "Category: Standards Track Published: June 1999 ISSN: 0000";
+  assert.equal(check(compact, detached), undefined);
+  assert.equal(check(detached, compact), undefined);
+  assert.equal(check(detached), undefined);
+  const plain = row.replace("| --- | --- | --- |", "| Author | Standards Track | [Page] |");
+  assert.equal(check(plain + "\nPublished:\nMay 1999"), "May 1999");
+  assert.equal(check(plain + "\nPublished:\nJune 1999"), undefined);
+  assert.equal(check(row + "\n| Published: | April 2001 |"), undefined);
+  assert.equal(check(row, "Published: May 1999"), "May 1999");
+  assert.equal(check(row, "Published: April 2001"), undefined);
+  assert.equal(check(row, "# RFC 5678\nPublished: May 1999"), undefined);
+  assert.equal(check("Published: May 1999"), undefined);
+  for (const example of ["~~~\n# RFC 1234\nPublished: June 2002\n~~~", "~~~\n" + row]) {
+    const record = { title: "RFC 1234: Air Travel", url, excerpts: [example] };
+    assert.equal(check(example), undefined);
+    assert.equal(matchingPage(subject, { outsideOrg: true, data: [record] }), undefined);
+  }
+  assert.equal(check(row, "RFC 1234\nPublished: April 2001"), undefined);
+  for (const other of [row.replace("1234", "1235"), row.replace("Air", "Sea"), "Other document\n" + row, row.replace("May", "Later")]) {
+    assert.equal(check(other), undefined);
   }
 });

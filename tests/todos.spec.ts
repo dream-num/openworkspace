@@ -358,17 +358,34 @@ test("a task shows its creator and loads changes only on demand, including on a 
   expect(reads).toBe(0);
   await panel.getByRole("button", { name: "Choose the first day" }).click();
   const picker = page.locator(".ow-range-popup");
+  await expect(picker.locator(".ow-range-days")).toHaveCount(1);
   await picker.locator('[data-date="2027-01-31"]').click();
   await expect(picker.getByRole("status")).toHaveText("Choose the last day");
   await picker.getByRole("button", { name: "Next month" }).click();
+  await expect(picker.locator("[data-between], [data-preview]")).toHaveCount(0);
+  await expect(panel.getByLabel("End date of task")).toHaveValue("2027-02-01");
   await picker.locator('[data-date="2027-02-12"]').click();
   await expect(panel.getByLabel("Start date of task")).toHaveValue("2027-01-31");
   await expect(panel.getByLabel("End date of task")).toHaveValue("2027-02-12");
   await expect(panel.getByLabel("Task start time")).toHaveValue("10:15");
   await expect(panel.getByLabel("Task end time")).toHaveValue("11:45");
   expect((await panel.getByLabel("Start date of task").boundingBox())!.y).toBe((await panel.getByLabel("Task start time").boundingBox())!.y);
-  await history.click();
+  const release = Promise.withResolvers<void>();
+  await page.route("**/todos.item.get", async route => {
+    await release.promise;
+    await route.continue();
+  }, { times: 1 });
+  const loading = panel.getByRole("progressbar", { name: "Loading changes…" });
+  try {
+    await history.click();
+    await expect(loading).toBeVisible();
+    await expect(loading).toHaveCSS("opacity", "1");
+    await expect(panel.getByText("Loading changes…")).toHaveCount(0);
+  } finally {
+    release.resolve();
+  }
   await expect(panel.getByText(/Updated by/)).toBeVisible();
+  await expect(loading).toHaveCount(0);
   await history.click();
   await history.click();
   await expect(panel.getByText(/Updated by/)).toBeVisible();

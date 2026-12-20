@@ -319,7 +319,10 @@ test("WAT-28: a member addresses the organization's agent in its approved space 
     const editor = origin + "/#/flows/f/" + flow.id;
     await page.goto(editor);
     await expect(page.getByRole("switch")).toBeDisabled();
-    await expect(page.getByRole("button", { name: "Organization approvals" })).toHaveCount(0);
+    await page.getByRole("button", { name: "More flow actions" }).click();
+    await expect(page.getByRole("menuitem", { name: "Version history" })).toBeVisible();
+    await expect(page.getByRole("menuitem", { name: "Organization run settings" })).toHaveCount(0);
+    await page.keyboard.press("Escape");
 
     await admin.goto(editor);
     await admin.getByRole("switch").click();
@@ -334,13 +337,16 @@ test("WAT-28: a member addresses the organization's agent in its approved space 
     const activation = await activated;
     expect(activation.ok(), await activation.text()).toBe(true);
     await expect(settings).toHaveCount(0);
-    const approvals = admin.getByRole("button", { name: "Organization approvals" });
-    await approvals.click();
+    const openApprovals = async () => {
+      await admin.getByRole("button", { name: "More flow actions" }).click();
+      await admin.getByRole("menuitem", { name: "Organization run settings" }).click();
+    };
+    await openApprovals();
     await expect(settings.getByText("Grace Hopper", { exact: true })).toBeVisible();
     await settings.getByRole("button", { name: "Use organization administrators" }).click();
     await settings.getByRole("button", { name: "Save assignment" }).click();
     await expect(settings).toHaveCount(0);
-    await approvals.click();
+    await openApprovals();
     await expect(settings.getByText("Organization administrators", { exact: true })).toBeVisible();
     const guestSearch = admin.waitForResponse(response => response.url() === api("organization.people.search") && response.request().postDataJSON()?.query === "Guest");
     await employee.fill("Guest");
@@ -357,7 +363,7 @@ test("WAT-28: a member addresses the organization's agent in its approved space 
     await settings.getByRole("button", { name: "Save assignment" }).click();
     await expect(settings).toHaveCount(0);
     await admin.reload();
-    await admin.getByRole("button", { name: "Organization approvals" }).click();
+    await openApprovals();
     await expect(settings.getByText("Ada Lovelace", { exact: true })).toBeVisible();
     const assignment = async () => (await call<{ service: { taskOwnerVersion: number } }>(admin, "automation.flow.get", { id: flow.id })).service.taskOwnerVersion;
     await call(admin, "automation.flow.taskowner.set", { id: flow.id, serviceAccount: account.id, taskOwner: "grace", expectedVersion: await assignment() });
@@ -366,7 +372,7 @@ test("WAT-28: a member addresses the organization's agent in its approved space 
     await expect(settings.getByRole("alert")).toBeVisible();
     await settings.getByRole("button", { name: "Reload current assignment" }).click();
     await expect(settings).toHaveCount(0);
-    await approvals.click();
+    await openApprovals();
     await expect(settings.getByText("Grace Hopper", { exact: true })).toBeVisible();
     await employee.fill("Ada");
     await settings.getByRole("option", { name: /Ada Lovelace/ }).click();

@@ -415,6 +415,21 @@ for (const engine of ["sqlite", "postgres"] as const) {
     ]);
   });
 
+  test(`${engine}: meeting lanes include invitations and exclude only editable meetings over HTTP and MCP`, async t => {
+    const { http, mcp, app, ada } = await start(t);
+    const startAt = "2027-01-05T10:00:00.000Z", endAt = "2027-01-05T11:00:00.000Z";
+    const ask = { from: startAt, to: endAt, people: ["grace", "ada"], timeZone: "UTC" };
+    const event = await http<EventView>("calendar.event.create", { time: { kind: "instant", start: startAt, end: endAt }, attendees: ["ada"], busy: true });
+    type Answer = { calendars: { busy: object[] }[] };
+    const everyone = await mcp<Answer>("calendar.freebusy.query", ask);
+    assert.deepEqual(everyone.calendars.map(row => row.busy), [[{ start: startAt, end: endAt }], [{ start: startAt, end: endAt }]]);
+    const editing = { ...ask, excludeEventId: event.id };
+    const answer = await http<Answer>("calendar.freebusy.query", editing);
+    assert.deepEqual(answer.calendars.map(row => row.busy), [[], []]);
+    assert.deepEqual(await mcp("calendar.freebusy.query", editing), answer);
+    assert.equal((await app.capability("calendar.freebusy.query", editing, ada)).status, 403);
+  });
+
   test(`${engine}: GAT-17: free and busy names the version of a person's working hours, and a new version changes the answer without rewriting the old`, async (t) => {
     const { hedy, http, mcp } = await start(t);
     const hours = (start: string, end: string) => ({ timeZone: NEW_YORK, workingDays: [1, 2, 3, 4, 5], hours: [{ start, end }], holidays: [], exceptions: [] });

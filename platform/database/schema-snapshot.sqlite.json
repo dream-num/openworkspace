@@ -1,7 +1,7 @@
 {
   "engine": "sqlite",
-  "lastMigrationId": 876,
-  "migrationCount": 374,
+  "lastMigrationId": 878,
+  "migrationCount": 376,
   "migrations": {
     "1": {
       "name": "files",
@@ -1492,15 +1492,23 @@
       "sha256": "6f794f860f24ffe72131834100ca5a8316d71b92d9d3a8fe1755503e87228f69"
     },
     "875": {
+      "name": "assign built-in templates to scoped library categories",
+      "sha256": "827235e7c0842ed04bbbf121bb2efa212865fd186b753a06c33dba660e4768a7"
+    },
+    "876": {
+      "name": "remember edited default template groups",
+      "sha256": "2d5755a741ffec4cab048017447c5d2da74f594dd136f035acf95647732c22b9"
+    },
+    "877": {
       "name": "scope approval cover and link approved leave",
       "sha256": "6aeee63157ce17abcbe9cec9d1a669f8a198c96c7f8de156f98bf3178c34cd01"
     },
-    "876": {
+    "878": {
       "name": "approval categories and report subscriptions",
       "sha256": "c96bc3c7862edf7029323c63f7d87669d16568b9d20660f1b2033cda8907d327"
     }
   },
-  "migrationsHash": "f1cbbe6c1fac6fc4617e803580382462d46ff24063ccb2e96988361125dcf0bc",
+  "migrationsHash": "55e9a6ccad48907bec04f524ef720d1e7db7d7cbb59cc1242032a986c3ad45ff",
   "schemaVersion": 1,
   "tables": {
     "account_links": {
@@ -42407,6 +42415,13 @@
           "primaryKey": 0,
           "type": "INTEGER"
         },
+        "default_category": {
+          "default": null,
+          "generated": false,
+          "notNull": false,
+          "primaryKey": 0,
+          "type": "TEXT"
+        },
         "department_id": {
           "default": null,
           "generated": false,
@@ -42444,6 +42459,13 @@
         },
         "scope": {
           "default": null,
+          "generated": false,
+          "notNull": true,
+          "primaryKey": 0,
+          "type": "TEXT"
+        },
+        "starter_ids": {
+          "default": "'[]'",
           "generated": false,
           "notNull": true,
           "primaryKey": 0,

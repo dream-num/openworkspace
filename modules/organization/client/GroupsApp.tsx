@@ -2,7 +2,7 @@ import { useEffect, useId, useState, type FormEvent } from "react";
 import { useSession } from "@open-workspace/client-core/account";
 import type { AppPageProps } from "@open-workspace/client-core/apps";
 import { callCapability } from "@open-workspace/client-core/capabilities";
-import { PageSurface, SurfaceSearchBox } from "@open-workspace/client-core/frames/PageSurface";
+import { PageSurface, SurfaceSearchBox, SurfaceSidebar } from "@open-workspace/client-core/frames/PageSurface";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { useSidebarHeaderAction } from "@open-workspace/client-core/interface";
 import { forgetCards } from "@open-workspace/client-core/people/directory";
@@ -81,8 +81,8 @@ export default function GroupsApp({ app, route }: AppPageProps) {
   const create = canCreate && !headerAction && <button className="grp-compose" onClick={openCreate}>
     <Plus size={24}/>{t("organization.groups.create")}
   </button>;
-  const navigation = <nav className="grp-nav" aria-label={t("organization.groups.app.title")}>
-    {create}
+  const navigation = <SurfaceSidebar className="grp-nav" aria-label={t("organization.groups.app.title")}
+    action={create}>
     {views.map((entry, i) => {
       const Icon = icons[i];
       return <a key={entry} href="#/groups" aria-current={!id && entry === view ? "page" : undefined}
@@ -90,7 +90,7 @@ export default function GroupsApp({ app, route }: AppPageProps) {
         <Icon size={20}/>{t(`organization.groups.app.filter.${entry}`)}
       </a>;
     })}
-  </nav>;
+  </SurfaceSidebar>;
   return <PageSurface mode="workspace" app={app} className="grp-page"
     sidebarAction={headerAction && canCreate && <IconButton icon={Plus} size="sm" label={t("organization.groups.create")} onClick={openCreate}/>}
     barLeading={!headerAction && <button className="grp-icon grp-menu" aria-label={t("organization.groups.app.filterLabel")} onClick={() => setDrawer(true)}><Menu/></button>}

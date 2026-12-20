@@ -6,6 +6,7 @@
 
 .pp-popup { position: absolute; z-index: 20; inset-inline-start: 0; top: calc(100% + 4px); width: min(500px, calc(100vw - 32px)); max-height: 360px; overflow: auto; box-sizing: border-box; border: 1px solid var(--ow-color-outline-variant); border-radius: var(--ow-radius-md); background: var(--ow-color-surface); box-shadow: var(--ow-elevation-popup); }
 :root[data-theme="dark"] .pp-popup { background: var(--ow-color-surface-container-high); }
+.pp-popup:popover-open { position: fixed; inset: auto; margin: 0; padding: 0; max-width: none; max-height: min(360px, var(--pp-space)); overscroll-behavior: contain; color: inherit; }
 .pp-popup.pp-mentions { top: auto; bottom: calc(100% + 4px); }
 .pp-list { margin: 0; padding: 6px 0; list-style: none; }
 .pp-heading { padding-block: 6px 4px; padding-inline: 14px 12px; font: var(--ow-font-weight-bold) var(--ow-font-size-12)/var(--ow-font-line-16) var(--ow-font-family-display); color: var(--ow-color-on-surface-variant); }

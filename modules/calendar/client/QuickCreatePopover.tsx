@@ -1,9 +1,15 @@
-import { EventTimes, GuestList, InviteGroup } from "./EventFields";
+import { CALL_DEFAULTS } from "@open-workspace/core/call";
+import { clock, minuteOf } from "./availability";
+import { AvailabilitySummary, useAvailability } from "./MeetingLanes";
+import type { EventSlot } from "./EventAvailability";
+import { EventTimes, GuestList, InviteGroup, invalidMeeting, MeetingLimit } from "./EventFields";
 import { PeoplePicker } from "@open-workspace/client-core/people/PeoplePicker";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
-import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { Suspense, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { appointmentMeetingType } from "@open-workspace/calendar-contracts/booking";
 import { useSession } from "@open-workspace/client-core/account";
+import { availabilityCard } from "@open-workspace/client-core/apps";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { createEventMeeting } from "./event-meeting";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
@@ -26,8 +32,6 @@ import { todosApi, type TodoList } from "./todos";
  * (docs/ui/calendar.md). Time grids also offer working location and appointment scheduling.
  */
 
-const pad = (value: number) => String(value).padStart(2, "0");
-const clock = (minutes: number) => `${pad(Math.floor(minutes / 60) % 24)}:${pad(minutes % 60)}`;
 
 function movedPosition(node: HTMLElement, left: number, top: number) {
   return {
@@ -65,16 +69,16 @@ export function QuickCreatePopover({ people, services, draft, anchor, calendars,
   const { canAddMeet } = services;
 
   const startMinutes = draft.minutes ?? 9 * 60;
-  const endMinutes = draft.endMinutes ?? Math.min(startMinutes + 60, 24 * 60 - 1);
+  const endMinutes = draft.endMinutes ?? startMinutes + (draft.addMeeting ? CALL_DEFAULTS.scheduledMinutes : 60);
 
   const [mode, setMode] = useState<"event" | "task">("event");
   const [eventKind, setEventKind] = useState<EventKind>(draft.eventKind ?? "default");
   const [title, setTitle] = useState(draft.title ?? "");
   const [allDay, setAllDay] = useState(Boolean(draft.allDay));
   const [startDate, setStartDate] = useState<string>(draft.date);
-  const [endDate, setEndDate] = useState<string>(draft.endDate ?? draft.date);
+  const [endDate, setEndDate] = useState<string>(endMinutes >= 1440 ? addDays(draft.date, 1) : draft.endDate ?? draft.date);
   const [startTime, setStartTime] = useState(clock(startMinutes));
-  const [endTime, setEndTime] = useState(clock(Math.min(endMinutes, 24 * 60 - 1)));
+  const [endTime, setEndTime] = useState(clock(endMinutes));
   const [rule, setRule] = useState<string | null>(draft.recurrence ?? null);
   const [location, setLocation] = useState(draft.location ?? "");
   const [description, setDescription] = useState(draft.description ?? "");
@@ -82,14 +86,23 @@ export function QuickCreatePopover({ people, services, draft, anchor, calendars,
   const [taskList, setTaskList] = useState(todoLists.find(entry => entry.id === draft.calendar && entry.access !== "read")?.id ?? todoLists.find((entry) => entry.primary)?.id ?? todoLists[0]?.id ?? "");
   const [guests, setGuests] = useState(draft.attendees ?? []);
   const [meetingChoice, setAddMeeting] = useState(draft.addMeeting);
-  const addMeeting = canAddMeet && (meetingChoice ?? (guests.length > 0 && calendars.some(entry => entry.defaultConferencing)));
+  const addMeeting = canAddMeet && (meetingChoice ?? (!allDay && guests.length > 0 && calendars.some(entry => entry.defaultConferencing)));
+  const [timeZone, setTimeZone] = useState(zone);
+  const slot: EventSlot = { date: startDate, endDate, startTime, endTime, allDay };
+  const meeting = mode === "event" && addMeeting;
+  const [docked, setDocked] = useState(false);
+  const Card = mode === "event" && (meeting || guests.length > 0) && availabilityCard(session?.servicesOff);
+  const availability = useAvailability(slot, timeZone, guests, !!Card && !docked && guests.length > 0);
+  const overLimit = meeting && invalidMeeting(slot, timeZone, services.maxDuration);
+  function selectSlot(next: EventSlot) {
+    setStartDate(next.date); setEndDate(next.endDate); setStartTime(next.startTime); setEndTime(next.endTime);
+    setAllDay(next.allDay);
+  }
   const createdMeeting = useRef<string>(undefined);
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState<string>();
 
-  const [docked, setDocked] = useState(false);
   const [expanded, setExpanded] = useState(false);
-  const [timeZone, setTimeZone] = useState(zone);
   const [options, setOptions] = useState<EventOptions>(() => ({ reminderMinutes: writable.find(entry => entry.id === calendar)?.defaultReminderMinutes }));
   const [files, setFiles] = useState<EventFiles>({ attachments: [], names: {} });
   const [autoDecline, setAutoDecline] = useState(true);
@@ -159,8 +172,8 @@ export function QuickCreatePopover({ people, services, draft, anchor, calendars,
   }, [floating, onClose, dismiss]);
 
   const buildDraftForFull = (): Draft => {
-    const startMin = Number(startTime.slice(0, 2)) * 60 + Number(startTime.slice(3, 5));
-    const endMin = Number(endTime.slice(0, 2)) * 60 + Number(endTime.slice(3, 5));
+    const startMin = minuteOf(startTime);
+    const endMin = minuteOf(endTime);
     return {
       date,
       endDate: lastDate,
@@ -181,7 +194,7 @@ export function QuickCreatePopover({ people, services, draft, anchor, calendars,
 
   const submit = async (ev: FormEvent) => {
     ev.preventDefault();
-    if (saving) return;
+    if (saving || overLimit) return;
     setSaving(true);
     setProblem(undefined);
     try {
@@ -277,7 +290,7 @@ export function QuickCreatePopover({ people, services, draft, anchor, calendars,
         <Checkbox checked={autoDecline} onChange={e => setAutoDecline(e.target.checked)}/>{t("calendar.eventKind.autoDecline")}
       </label>}
 
-      <div className="cal-row">
+      <div className="cal-row cal-time-row">
         <Clock3 size={20} aria-hidden/>
         <details className="cal-quick-time">
           <summary>
@@ -285,7 +298,7 @@ export function QuickCreatePopover({ people, services, draft, anchor, calendars,
             <span>{summaryDate} · {timeRange}</span>
             <small>{timeZone}{mode === "event" && selectedRepeat && ` · ${t(`calendar.repeat.${selectedRepeat.id}`, { day: weekday })}`}</small>
           </summary>
-          <EventTimes startDate={startDate} endDate={endDate} startTime={startTime} endTime={endTime} timeZone={timeZone} allDay={allDay}
+          <EventTimes startDate={startDate} endDate={endDate} startTime={startTime} endTime={endTime} timeZone={timeZone} allDay={allDay} task={mode === "task"}
             setStartDate={setStartDate} setEndDate={setEndDate} setStartTime={setStartTime} setEndTime={setEndTime}/>
           <div className="cal-quick-time-opts">
             <label className="cal-check"><Checkbox checked={allDay} onChange={(ev) => setAllDay(ev.target.checked)}/>{t("calendar.allDay")}</label>
@@ -301,11 +314,16 @@ export function QuickCreatePopover({ people, services, draft, anchor, calendars,
         </details>
       </div>
 
+      {overLimit && <MeetingLimit slot={slot} limit={services.maxDuration} select={selectSlot}/>}
       {mode === "event" && <div className="cal-row"><Users size={20} aria-hidden/>
         <div className="cal-fields cal-guests">
           <PeoplePicker searchOnFocus={false} label={t("calendar.addGuests")} placeholder={t("calendar.addGuests")} kinds={["person", "agent"]}
             exclude={[session?.principal?.user.id ?? "", ...guests.map(entry => entry.id)]}
             onPick={entry => setGuests(current => [...current, { id: entry.id, name: entry.name }])}/>
+          {!docked && <div className="ml-brief">
+            <Button onClick={() => desktop ? setDocked(true) : onMoreOptions({ ...buildDraftForFull(), findTime: true })}>{t("calendar.findTime")}</Button>
+            {Card && guests.length > 0 && <AvailabilitySummary data={availability}/>}
+          </div>}
           <InviteGroup people={people} guests={guests} change={setGuests}/>
           <GuestList guests={guests} remove={id => setGuests(current => current.filter(guest => guest.id !== id))}/>
         </div>
@@ -358,16 +376,16 @@ export function QuickCreatePopover({ people, services, draft, anchor, calendars,
     </div>
     <div className="cal-quick-actions">
       {mode === "event" && <Button className="cal-text-button" onClick={() => onMoreOptions(buildDraftForFull())}>{t("calendar.moreOptions")}</Button>}
-      <Button type="submit" variant="filled" className="cal-filled" disabled={saving}>{people && mode === "event" && guests.length ? t("calendar.project.send", { count: guests.length }) : t("calendar.save")}</Button>
+      <Button type="submit" variant="filled" className="cal-filled" disabled={saving || overLimit}>{people && mode === "event" && guests.length ? t("calendar.project.send", { count: guests.length }) : t("calendar.save")}</Button>
     </div>
   </form>;
 
   if (docked) return <Modal className="cal-docked" labelledBy={heading} onClose={onClose} focus={titleField}>
     <div className="cal-event-dialog cal-quick-popover">{content}</div>
-    <EventAvailability slot={{ date, endDate: lastDate, startTime, endTime, allDay }} zone={timeZone} calendar={calendar} guests={guests}
-      select={slot => {
-        setStartDate(slot.date); setEndDate(slot.endDate); setStartTime(slot.startTime); setEndTime(slot.endTime); setAllDay(false);
-      }}/>
+    {Card ? <Suspense fallback={<LoadingBar/>}>
+      <Card slot={slot} zone={timeZone} guests={guests} select={selectSlot}/>
+    </Suspense> :
+      <EventAvailability slot={{ ...slot, date, endDate: lastDate }} zone={timeZone} calendar={calendar} guests={guests} select={selectSlot}/>}
   </Modal>;
   if (floating) {
     const width = quickCreateWidth(anchor, window.innerWidth, Boolean(onWorkLocation || onAppointmentSchedule));

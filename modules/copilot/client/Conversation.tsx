@@ -1,11 +1,14 @@
 import { pendingButton, usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ClipboardEvent, type DragEvent, type KeyboardEvent, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { Answer, CodeBlock, CopyText, InsertReply } from "./Answer";
 import { OutputFile } from "./OutputFile";
 import { sessionScope, useSession } from "@open-workspace/client-core/account";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Card } from "@open-workspace/client-core/ui/Card";
+import { useProjectIdentity } from "@open-workspace/client-core/project-identity";
+import { useMeetingScheduler } from "@open-workspace/client-core/meeting-scheduler";
 import { appById, appName } from "@open-workspace/client-core/apps";
 import { CONTEXT_MAX_RESOURCES } from "@open-workspace/core/surface";
 import { PROJECT_CAPABILITIES, type ProjectRecord } from "@open-workspace/core/projects";
@@ -13,14 +16,14 @@ import { knowledgeCapabilities } from "@open-workspace/core/knowledge";
 import { composing, UserText } from "@open-workspace/client-core/text";
 import { callCapability, capabilityLabel } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
-import type { WorkspaceFile } from "@open-workspace/client-core/model";
+import { isContainer, type WorkspaceFile } from "@open-workspace/client-core/model";
 import { errorText } from "@open-workspace/client-core/shell";
 import { createFile } from "@open-workspace/client-core/storage";
 import { ADMIN_CONTEXT_PROVIDER, clearSecretaryFocus, consumeSecretaryPrompt, describeSurface, insertSurfaceDraft, providerId, surfaceDraftTarget, surfaceGeneration, watchSecretaryRequests, watchSurface } from "@open-workspace/client-core/surface";
 import { AiFeedbackControls } from "@open-workspace/client-core/AiFeedbackControls";
 import { AiFeedbackRequestBar } from "@open-workspace/client-core/AiFeedbackRequestBar";
 import { recordImplicitFeedbackSignal } from "@open-workspace/client-core/ai-feedback";
-import { ArrowUp, Build, CircleAlert, CircleCheck, Clock3, CloudUpload, FileText, MessageSquare, Mic, Pencil, Pin, PinOff, Plus, Presentation, ProgressActivity, RefreshCw, ShieldCheck, SpellCheck, Stop, StopCircle, TriangleAlert, Volume2, X } from "@open-workspace/client-core/ui/icons";
+import { ArrowUp, Build, CircleAlert, CircleCheck, Clock3, CloudUpload, FileText, MessageSquare, Mic, Pencil, Pin, Plus, Presentation, ProgressActivity, RefreshCw, ShieldCheck, SpellCheck, Stop, StopCircle, TriangleAlert, Volume2, X } from "@open-workspace/client-core/ui/icons";
 import { viewerFor } from "@open-workspace/client-core/uploads";
 import type { VoiceHeard } from "@open-workspace/client-core/voice";
 import { MAX_COPILOT_ATTACHMENTS, PendingAttachmentTray, TurnAttachments, type PendingAttachment } from "./AttachmentCards";
@@ -39,12 +42,12 @@ import { SlideDraft } from "./SlideDraft";
 import { SlideNarration } from "./SlideNarration";
 import { SpokenDoc } from "./SpokenDoc";
 import { VOICE_LIMITS, VOICE_TIDY, type VoiceEnding, type VoiceTidied } from "@open-workspace/core/voice";
-import { type AgentNotice, type RunAttachment, type RunSourceSelection, COPILOT_VOICE_USE, SETUP_CONTEXT, documentBlocked, documentPassage, driveDocument, openDocument, openPresentation, openSheet, presentationBlocked, sheetBlocked, hasDriveDocuments, matchesPassage, inlineDocument, slideTextBox, slideTitle, surfaceAction, type SurfaceAction, type PromptInput, type ResolvedContext, type RunStep, type RunView } from "@open-workspace/copilot-contracts";
+import { type AgentNotice, type RunAttachment, type ProjectSelection, type RunSourceSelection, COPILOT_VOICE_USE, SETUP_CONTEXT, documentBlocked, documentPassage, driveDocument, openDocument, openPresentation, openSheet, presentationBlocked, sheetBlocked, hasDriveDocuments, matchesPassage, inlineDocument, slideTextBox, slideTitle, surfaceAction, type SurfaceAction, type PromptInput, type ResolvedContext, type RunStep, type RunView } from "@open-workspace/copilot-contracts";
 import { attend, read, stopReading, useReading } from "./speech";
 import { AgentVoicePlayer } from "./AgentVoicePlayer";
 import { AgentIntro, AgentMark } from "./AgentIntro";
 import { useAgent } from "./agent-store";
-import { matchesPage, pinPage, type Binding } from "./conversation-context";
+import { bindingName, matchesPage, pinPage, type Binding } from "./conversation-context";
 import { captureContext, conversationStore, running, type Turn } from "./store";
 import { proposalFor, type TidyProposal } from "./tidy";
 import { MailboxQuestion, routedMailbox } from "./MailboxQuestion";
@@ -57,7 +60,7 @@ import { SkillIcon } from "./SkillChip";
 import { ComposerMenu } from "./ComposerMenu";
 import { useSkills } from "./skill-store";
 import { TimeNote } from "./TimeNote";
-import { SelectedSources, SourceCitations, SourcePicker } from "./TurnSources";
+import { SelectedSources, SourceCitations } from "./TurnSources";
 import { saveSourceDraft, sourceKey, takeSourceDraft, useSourceRefresh, useTurnSources, type SourceOption } from "./turn-sources";
 
 /*
@@ -83,7 +86,6 @@ function useActiveContext(enabled: boolean) {
   const generation = useSyncExternalStore(watchSurface, surfaceGeneration);
   const provider = useMemo(() => enabled ? describeSurface().providerId : undefined, [generation, enabled]);
   const [checked, setChecked] = useState<{ generation: number; resolved: ResolvedContext | null }>();
-  const [selection, setSelection] = useState<string>();
   useEffect(() => {
     let live = true;
     if (!enabled) return;
@@ -91,57 +93,117 @@ function useActiveContext(enabled: boolean) {
       .then((answer) => { if (live) setChecked({ generation, resolved: answer }); }, () => { if (live) setChecked({ generation, resolved: null }); });
     return () => { live = false; };
   }, [generation, enabled]);
-  // The selection moves without the surface changing: it is read again now and then while the panel is open.
-  useEffect(() => {
-    if (!enabled) return;
-    const read = () => setSelection((describeSurface().selection as { range?: string } | undefined)?.range);
-    read();
-    const timer = window.setInterval(read, 1000);
-    return () => window.clearInterval(timer);
-  }, [generation, enabled]);
-  return { resolved: enabled && checked?.generation === generation ? checked.resolved : undefined, selection, generation, provider };
+  return { resolved: enabled && checked?.generation === generation ? checked.resolved : undefined, generation, provider };
 }
 
-function SourceBar({ active, source, binding, disabled, store }: {
-  active: ReturnType<typeof useActiveContext>; source: Binding; binding?: Binding; disabled: boolean; store: typeof conversationStore;
+// Read the live selection only when inspecting the page in Tools. Sending still captures it independently.
+function selectionLabel(t: ReturnType<typeof useT>) {
+  const surface = describeSurface();
+  if (surface.providerId === providerId("office", "sheet")) {
+    const range = (surface.selection as { range?: string } | undefined)?.range;
+    return range ? t("copilot.sight.range", { range }) : undefined;
+  }
+  if (documentPassage(surface)) return t("copilot.sight.passage");
+  if (slideTextBox(surface)) return t("copilot.sight.textBox");
+}
+
+function ContextStatus({ text, sight }: { text: string; sight: ResolvedContext["sight"] | "none" }) {
+  return <p className={`cp-context cp-context-${sight}`} role="status" data-sight={sight} title={text}><span>{text}</span></p>;
+}
+
+function ProjectContext({ id, pinned }: { id: string; pinned: boolean }) {
+  const t = useT();
+  // The project in the shell's switcher can differ from the one open or pinned in this conversation.
+  const { activeGoals } = useProjectIdentity();
+  const title = activeGoals.find(goal => goal.id === id)?.title.trim();
+  const text = pinned ? t("copilot.context.pinned", { name: title || t("copilot.context.project") })
+    : title ? t("copilot.sight.project", { name: title }) : t("copilot.sight.currentProject");
+  return <ContextStatus text={text} sight="content"/>;
+}
+
+function sourceLabel(source: Binding, pinned: boolean, t: ReturnType<typeof useT>) {
+  const { providerId: provider, surfaceId } = source.surface;
+  let name = bindingName(source);
+  if (!name) {
+    if (provider === providerId("projects", "detail")) name = t("copilot.context.decision");
+    else if (provider === providerId("mail", "thread")) name = t("copilot.context.mail");
+    else if (provider === providerId("notifications", "attention")) name = t("copilot.context.notification");
+    else if (source.surface.moduleId === "chat") name = t("copilot.context.chat");
+    else name = t("copilot.context.resource");
+  }
+  if (surfaceId === "chat:thread") name = t("copilot.context.thread", { name });
+  if (provider === providerId("chat", "unread")) name = t("copilot.context.unread", { name });
+  return pinned ? t("copilot.context.pinned", { name }) : t("copilot.context.follows", { name });
+}
+
+function SourceStatus({ source, pinned }: { source: Binding; pinned: boolean }) {
+  const t = useT();
+  if (source.surface.providerId === providerId("projects", "project")) {
+    return <ProjectContext id={source.surface.resources[0].id} pinned={pinned}/>;
+  }
+  return <ContextStatus text={sourceLabel(source, pinned, t)} sight="content"/>;
+}
+
+function SourceBar({ binding, disabled, store }: {
+  binding: Binding; disabled: boolean; store: typeof conversationStore;
 }) {
   const t = useT();
-  const thread = source.surface.surfaceId === "chat:thread";
-  const name = thread ? t("copilot.context.thread", { name: source.name }) : source.name;
-  const label = binding ? t("copilot.context.pinned", { name }) : t("copilot.context.follows", { name });
-  const action = binding?.summary ? t("copilot.context.refresh") : binding ? t("copilot.context.unpin") : t("copilot.context.pin");
-  const Icon = binding?.summary ? RefreshCw : binding ? PinOff : Pin;
+  const action = binding.summary ? t("copilot.context.refresh") : t("copilot.context.unpin");
+  const Icon = binding.summary ? RefreshCw : X;
   return <div className="cp-source-bar">
-    {!binding && source.surface.moduleId !== "chat" ? <ContextChip {...active}/> :
-      <p className="cp-context" role="status" data-sight="content" title={label}><span>{label}</span></p>}
-    <button type="button" disabled={disabled} title={action} onClick={() => {
-      if (binding?.summary) void store.refreshSummary(action);
-      else store.pin(binding ? undefined : source);
-    }}><Icon size={16} aria-hidden/>{action}</button>
+    <Pin size={16} aria-hidden/>
+    <SourceStatus source={binding} pinned/>
+    <button type="button" disabled={disabled} aria-label={action}
+      title={binding.summary ? action : t("copilot.context.unpinHint")}
+      onClick={() => {
+        if (binding.summary) void store.refreshSummary(action);
+        else store.pin(undefined);
+      }}><Icon size={16} aria-hidden/>{binding.summary && action}</button>
   </div>;
 }
 
-function ContextChip({ resolved, selection }: ReturnType<typeof useActiveContext>) {
+function hasExplicitTarget(context: ResolvedContext) {
+  const admin = context.adminContext;
+  return context.surfaceId === "drive:selection" || context.providerId === providerId("sites", "part") ||
+    Boolean(admin?.selectedSettingKey || admin?.openIncidentId || admin?.openAlertId);
+}
+
+function PageTools({ active, showTarget, disabled, pin }: {
+  active: ReturnType<typeof useActiveContext>; showTarget: boolean; disabled: boolean; pin(source: Binding): void;
+}) {
+  const t = useT();
+  const { resolved } = active;
+  if (resolved === undefined) return null;
+  const source = resolved && pinPage(resolved);
+  if (showTarget && !source) return null;
+  const namedSource = source && (source.surface.moduleId === "chat" || source.surface.providerId === providerId("projects", "project"));
+  return <>
+    <hr className="cp-menu-divider"/>
+    {!showTarget && (namedSource ? <SourceStatus source={source} pinned={false}/> : <ContextChip {...active}/>)}
+    {source && <button type="button" role="menuitem" className="cp-menu-item" disabled={disabled} title={t("copilot.context.pinHint")}
+      onClick={() => pin(source)}>
+      <Pin size={16} aria-hidden/><span>{t("copilot.context.pin")}</span>
+    </button>}
+  </>;
+}
+
+function ContextChip({ resolved }: ReturnType<typeof useActiveContext>) {
   const t = useT();
   if (resolved === undefined) return null;
-  const main = resolved?.resources[0];
-  const name = (main?.name ?? main?.ref.id ?? "").trim();
-  const app = resolved ? appById(resolved.moduleId) : undefined;
-  const appLabel = (app ? appName(app) : resolved?.moduleId ?? "").trim();
-  const fallbackSight = () => appLabel ? t("copilot.sight.app", { app: appLabel }) : t("copilot.sight.page");
-  const adminCtx = resolved?.adminContext;
-  if (resolved && (adminCtx || resolved.providerId === ADMIN_CONTEXT_PROVIDER)) {
-    const label = adminCtx?.openIncidentId ? t("copilot.sight.adminIncident", { id: adminCtx.openIncidentId })
-      : adminCtx?.openAlertId ? t("copilot.sight.adminAlert", { id: adminCtx.openAlertId })
+  if (!resolved) return <ContextStatus text={t("copilot.sight.none")} sight="none"/>;
+  const adminCtx = resolved.adminContext;
+  if (adminCtx || resolved.providerId === ADMIN_CONTEXT_PROVIDER) {
+    const label = adminCtx?.openIncidentId ? t("copilot.sight.adminIncident")
+      : adminCtx?.openAlertId ? t("copilot.sight.adminAlert")
       : adminCtx?.selectedSettingKey
         ? (adminCtx.settingLocked
           ? t("copilot.sight.adminSettingLocked", { key: adminCtx.selectedSettingKey, source: adminCtx.settingSource ?? "organization" })
           : t("copilot.sight.adminSetting", { key: adminCtx.selectedSettingKey, source: adminCtx.settingSource ?? "organization" }))
-      : adminCtx?.selectedUserId ? t("copilot.sight.adminUser", { id: adminCtx.selectedUserId })
-      : adminCtx?.selectedDepartmentId ? t("copilot.sight.adminDepartment", { id: adminCtx.selectedDepartmentId })
-      : adminCtx?.selectedGroupId ? t("copilot.sight.adminGroup", { id: adminCtx.selectedGroupId })
-      : adminCtx?.selectedRoleId ? t("copilot.sight.adminRole", { id: adminCtx.selectedRoleId })
-      : t("copilot.sight.adminPage", { page: adminCtx?.page ?? "admin" });
+      : adminCtx?.selectedUserId ? t("copilot.sight.adminUser")
+      : adminCtx?.selectedDepartmentId ? t("copilot.sight.adminDepartment")
+      : adminCtx?.selectedGroupId ? t("copilot.sight.adminGroup")
+      : adminCtx?.selectedRoleId ? t("copilot.sight.adminRole")
+      : t("copilot.sight.adminPage");
     return <p
       className="cp-context cp-context-content"
       role="status"
@@ -152,28 +214,40 @@ function ContextChip({ resolved, selection }: ReturnType<typeof useActiveContext
       data-admin-alert={adminCtx?.openAlertId}
     >{label}</p>;
   }
-  const pdfName = ((resolved?.viewState as { pdf?: { name?: string } } | undefined)?.pdf?.name ?? name).trim();
-  const folderName = ((resolved?.viewState as { folder?: { name?: string } } | undefined)?.folder?.name ?? name).trim();
-  const fileName = ((resolved?.viewState as { file?: { name?: string } } | undefined)?.file?.name ?? name).trim();
-  const part = (resolved?.viewState as { label?: string } | undefined)?.label;
-  const text = !resolved ? t("copilot.sight.none")
-    : resolved.providerId === providerId("sites", "part") && typeof resolved.contentRefs[0]?.input.path === "string"
-      ? t("copilot.sitePart.selection", { label: part || resolved.contentRefs[0].input.path })
-    : resolved.providerId === providerId("drive", "documents") ? t("copilot.sight.chooseDocuments")
-    : resolved.providerId === providerId("drive", "document") ? (driveDocument(resolved) && name ? t("copilot.sight.driveDocument", { name }) : fallbackSight())
-    : resolved.providerId === providerId("drive", "pdf") ? (pdfName ? t("copilot.sight.drivePdf", { name: pdfName }) : fallbackSight())
-    : resolved.providerId === providerId("drive", "folder") ? (folderName ? t("copilot.sight.driveFolder", { name: folderName }) : fallbackSight())
-    : resolved.providerId === providerId("drive", "file") ? (fileName ? t("copilot.sight.driveDocument", { name: fileName }) : fallbackSight())
-    : resolved.providerId === providerId("chat", "unread") && resolved.sight === "content" ? t("copilot.sight.unreadChat")
-    : resolved.providerId === providerId("chat", "conversation") && resolved.sight === "content" ? t("copilot.sight.chat")
-    : resolved.providerId === providerId("projects", "detail") && resolved.sight === "content" ? t("copilot.sight.decision")
-    : resolved.providerId === providerId("mail", "thread") && resolved.sight === "content" ? t("copilot.sight.mail")
-    : resolved.sight === "content"
-      ? (name ? (selection ? t("copilot.sight.selection", { name, range: selection }) : t("copilot.sight.content", { name })) : fallbackSight())
-      : resolved.sight === "file"
-        ? (name ? t("copilot.sight.file", { name }) : fallbackSight())
-        : t("copilot.sight.page");
-  return <p className={`cp-context cp-context-${resolved?.sight ?? "none"}`} role="status" data-sight={resolved?.sight ?? "none"}>{text}</p>;
+  const text = contextLabel(resolved, t);
+  return <ContextStatus text={text} sight={resolved.sight}/>;
+}
+
+function contextLabel(context: ResolvedContext, t: ReturnType<typeof useT>) {
+  const { providerId: provider, sight, resources, contentRefs } = context;
+  if (provider === providerId("drive", "documents")) return t("copilot.sight.chooseDocuments");
+  if (sight === "page") return t("copilot.sight.page");
+  const name = resources[0]?.name?.trim();
+  if (sight === "file") return name ? t("copilot.sight.file", { name }) : t("copilot.sight.page");
+  if (provider === providerId("sites", "part") && typeof contentRefs[0]?.input.path === "string") {
+    const part = (context.viewState as { label?: string } | undefined)?.label;
+    return t("copilot.sitePart.selection", { label: part || contentRefs[0].input.path });
+  }
+  if (provider === providerId("notifications", "attention")) return t("copilot.sight.notification");
+  if (contentRefs.length) {
+    if (provider === providerId("chat", "unread")) return t("copilot.sight.unreadChat");
+    if (provider === providerId("chat", "conversation")) return t("copilot.sight.chat");
+    if (provider === providerId("projects", "detail")) return t("copilot.sight.decision");
+    if (provider === providerId("mail", "thread")) return t("copilot.sight.mail");
+  }
+  if (!name) {
+    const app = appById(context.moduleId);
+    return app ? t("copilot.sight.app", { app: appName(app) }) : t("copilot.sight.page");
+  }
+  if (provider === providerId("drive", "pdf")) return t("copilot.sight.drivePdf", { name });
+  if (provider === providerId("drive", "folder")) return t("copilot.sight.driveFolder", { name });
+  if (provider === providerId("drive", "workspace")) return t("copilot.sight.folder", { name });
+  if (driveDocument(context) || (provider === providerId("drive", "file") && contentRefs.length)) {
+    return t("copilot.sight.driveDocument", { name });
+  }
+  const selection = context.moduleId === "office" ? selectionLabel(t) : undefined;
+  if (selection) return t("copilot.sight.selection", { name, selection });
+  return t("copilot.context.follows", { name });
 }
 
 const outcomeIcon = (outcome: RunStep["outcome"]) => outcome === "done" ? <CircleCheck size={18}/>
@@ -263,10 +337,21 @@ function TurnView({ turn, target, store, sourceLabels, showFeedbackRequest }: { 
   const folder = ask?.capability === "drive.folder.create" && input && typeof input === "object" ? input : undefined;
   const article = useRef<HTMLElement>(null);
   const scoped = Boolean(run.sourceSelection?.length || run.searchSources);
-  const outputs = useMemo(() => {
-    if (scoped || (run.state !== "done" && run.state !== "failed")) return [];
-    return [...new Set(turn.parts.flatMap(part => part.kind === "step" && part.step.outcome === "done" && part.step.outputFile ? [part.step.outputFile] : []))];
-  }, [scoped, run.state, turn.parts]);
+  const savedOutputs = useMemo(() => {
+    // The visible-answer watcher drops citations on hide or revocation. Only
+    // show a derived file while its sources are still verified for this viewer.
+    if (scoped && !(run.searchSources && run.state === "done" && !run.error && run.sourceCitations?.length)) return [];
+    if (run.state !== "done" && run.state !== "failed") return [];
+    // One card per destination. A later worktree edit supersedes the initial empty file.
+    const files = new Map<string, string | undefined>();
+    for (const part of turn.parts) {
+      if (part.kind !== "step" || part.step.outcome !== "done" || !part.step.outputFile) continue;
+      files.set(part.step.outputFile, part.step.outputWorktree);
+    }
+    return [...files];
+  }, [scoped, run.searchSources, run.sourceCitations, run.error, run.state, turn.parts]);
+  // A stable ID list keeps the Markdown components (including editable drafts) mounted while typing.
+  const outputs = useMemo(() => savedOutputs.map(([id]) => id), [savedOutputs]);
   useEffect(() => {
     const element = article.current;
     if (!scoped || !element) return;
@@ -362,7 +447,7 @@ function TurnView({ turn, target, store, sourceLabels, showFeedbackRequest }: { 
       {turn.parts.map((part, index) => part.kind === "step"
         ? <ul key={part.step.call} className="cp-steps" aria-label={t("copilot.steps")}><Step step={part.step} labelKey={part.labelKey} scoped={scoped}/></ul>
         : dismissed || preview ? null : <div key={part.message + index} className="cp-text">{review ? <span className="cp-passage">{part.text}</span> : <Answer text={part.text} prompt={run.prompt} attachments={run.attachments} outputs={outputs} scoped={scoped} complete={run.state === "done"}/>}</div>)}
-      {showOutputs && <div className="cp-text cp-outputs">
+      {showOutputs && <div className="cp-outputs">
         {run.state === "failed" && <div className="cp-failed" role="alert">
           <strong>{t("copilot.failed")}</strong> {t("copilot.output.partial")}
           {run.error && <details className="cp-ask-details">
@@ -370,7 +455,7 @@ function TurnView({ turn, target, store, sourceLabels, showFeedbackRequest }: { 
             <code className="cp-step-diagnostic">{run.error}</code>
           </details>}
         </div>}
-        {outputs.map(id => <OutputFile key={id} id={id}/>)}
+        {savedOutputs.map(([id, worktree]) => <OutputFile key={JSON.stringify([id, worktree])} id={id} worktree={worktree}/>)}
       </div>}
       {working && !turn.parts.length && <p className="cp-thinking" role="status"><ProgressActivity size={18} className="cp-spin"/>{t("copilot.thinking")}</p>}
       {preview && <Card className="cp-notice-card cp-review">
@@ -427,6 +512,8 @@ function TurnView({ turn, target, store, sourceLabels, showFeedbackRequest }: { 
 
 /** What to ask first, by what is open. */
 function suggestionsFor(resolved: ResolvedContext | null | undefined) {
+  if (resolved?.providerId === providerId("projects", "project") && resolved.sight === "content") return ["summarizeProject", "whatCanYouDo"];
+  if (resolved?.providerId === providerId("projects", "detail") && resolved.sight === "content") return ["summarizeDecision", "whatCanYouDo"];
   if (resolved?.providerId === providerId("drive", "documents")) return hasDriveDocuments(resolved) ? ["referenceDocuments"] : [];
   if (resolved?.providerId === providerId("drive", "document")) return driveDocument(resolved) ? ["summarizeDriveDocument"] : ["whatCanYouDo"];
   if (inlineDocument(resolved) && resolved?.resources[0]?.may.edit) return ["inlineDocumentSummary", "summarizeFile", "whatCanYouDo"];
@@ -447,7 +534,9 @@ function suggestionsFor(resolved: ResolvedContext | null | undefined) {
     return slideTitle(resolved) && resolved.resources[0]?.may.edit ? ["summarizeSlide", "suggestSlideTitle", "summarizeFile"] : ["summarizeSlide", "summarizeFile", "whatCanYouDo"];
   }
   if (resolved?.sight === "content" && resolved.providerId.endsWith(".sheet")) return ["summarizeSheet", "totalRow", "explainSelection"];
-  if (resolved?.sight === "content" || resolved?.sight === "file") return ["summarizeFile", "whatCanYouDo"];
+  if (resolved?.moduleId === "projects") return ["whatCanYouDo"];
+  const kind = resolved?.resources[0]?.kind;
+  if (kind && !isContainer(kind)) return ["summarizeFile", "whatCanYouDo"];
   return ["whatCanYouDo", "recentFiles", "newSheet"];
 }
 
@@ -456,40 +545,52 @@ interface PrivateThread {
   recorder(selection: RunSourceSelection[], sent: () => void): ReactNode;
 }
 
-export function Conversation({ wide = false, onAgent: _onAgent, setupStore, privateThread }: {
-  wide?: boolean; onAgent?: () => void; setupStore?: typeof conversationStore; privateThread?: PrivateThread;
+export function Conversation({ wide = false, tools, setupStore, privateThread }: {
+  wide?: boolean; tools?: { menu: HTMLDivElement; close(): void }; setupStore?: typeof conversationStore; privateThread?: PrivateThread;
 }) {
   const store = privateThread?.store ?? setupStore ?? conversationStore;
   const { say, stop, dismissError, uploadFolder, useConversation } = store;
   const t = useT();
   const who = useSession();
+  const scheduler = useMeetingScheduler();
   const conversation = useConversation();
-  const available = useAvailability();
+  const enterprise = useAvailability();
+  const available = store.personal ? undefined : enterprise;
   const setupNeeded = available?.state === "not_enabled" || available?.state === "not_configured";
   const prompt = usePromptDraft(edited);
   const { text: draft, tokens, field } = prompt;
-  const [plusOpen, setPlusOpen] = useState(false);
-  const [picking, setPicking] = useState(false);
+  const [menu, setMenu] = useState<{ view: "root" | "connection"; limited: boolean } | { view: "manage" }>();
+  const plusOpen = menu?.view === "root" || menu?.view === "connection";
+  const Manager = menu?.view === "manage" ? appById("connections")?.connectionManager : undefined;
   const identity = sessionScope(who);
   const scope = !setupStore && identity && who?.principal?.workspace?.role !== "guest"
     ? JSON.stringify([identity, privateThread?.session ?? "regular", privateThread?.generation ?? 0]) : undefined;
   const hasSources = conversation.turns.some(turn => turn.run.sourceSelection?.length || turn.run.searchSources);
   const showsNotice = privateThread?.notices.some(notice => notice.preparation || notice.minutes || notice.todo || notice.followup || notice.report || notice.highlight);
   useSourceRefresh(hasSources ? store.checkedAnswers : undefined, showsNotice ? privateThread?.refresh : undefined);
-  const turnSources = useTurnSources(scope, plusOpen || picking || hasSources || draft.includes("@"));
-  const { setSelected } = turnSources;
   const { text: outgoing, refs } = prompt.serialized();
   const [exitAfter, setExitAfter] = useState(store.exitedProject.current);
   const previousRun = conversation.turns.at(-1)?.run;
   const inherited = previousRun && exitAfter !== previousRun.id ? previousRun.sourceSelection?.filter(item => item.kind === "project") ?? [] : [];
-  const projects: RunSourceSelection[] = refs.length ? selections(refs, outgoing)
+  const turnSources = useTurnSources(scope, !!menu || hasSources || draft.includes("@"));
+  const { setSelected } = turnSources;
+  const chosenProjects: ProjectSelection[] = refs.length ? selections(refs, outgoing)
     : inherited.map(({ projectId, linkedSince }) => ({ kind: "project", projectId, linkedSince }));
-  const limited = turnSources.selected.length > 0 || projects.length > 0;
+  const explicit = turnSources.selected.length > 0 || chosenProjects.length > 0;
+  const page = useActiveContext(!store.personal && !setupStore && !privateThread && (!explicit || (plusOpen && !menu.limited)));
+  const projectIdentity = useProjectIdentity();
+  const projectId = page.resolved?.providerId === providerId("projects", "project") ? page.resolved.resources[0]?.ref.id : undefined;
+  const [outside, setOutside] = useState<string>();
+  const currentProject = !explicit && !conversation.binding && !previousRun && scope && projectId && projectId !== outside
+    ? projectIdentity.activeGoals.find(entry => entry.id === projectId) : undefined;
+  const projects: ProjectSelection[] = currentProject ? [{ kind: "project", projectId: currentProject.id }] : chosenProjects;
+  const limited = explicit || !!currentProject;
   const selection = [...turnSources.selected, ...projects];
-  const page = useActiveContext(!setupStore && !privateThread && !limited);
+  // Keep suggestions and the footer in place while the checks and chips update together.
+  const showLimited = plusOpen ? menu.limited : limited;
   // Only offer actions that can use this conversation's source. A pin can outlive the page it came from.
   const active = conversation.binding && page.resolved && !matchesPage(conversation.binding, page.resolved)
-    ? { ...page, resolved: undefined, provider: undefined, selection: undefined }
+    ? { ...page, resolved: undefined, provider: undefined }
     : page;
   // A presentation from instructions (BP19), in a presentation: offered where the person may edit it and it is saved on
   // the collaboration service, and shown disabled with the reason otherwise. The form, once open, keeps the
@@ -563,7 +664,7 @@ export function Conversation({ wide = false, onAgent: _onAgent, setupStore, priv
     fileIds?: string[];
   } | undefined) : undefined;
   const selectedPdf: SelectedPdf | undefined = inDrive && active.resolved?.providerId === providerId("drive", "pdf") && driveViewState?.pdf?.id
-    ? { id: driveViewState.pdf.id, name: driveViewState.pdf.name || active.resolved.resources[0]?.name || driveViewState.pdf.id }
+    ? { id: driveViewState.pdf.id, name: active.resolved.resources[0]?.name || driveViewState.pdf.name || t("copilot.attachments.file") }
     : undefined;
   const protectedDrivePdf = Boolean(selectedPdf && active.resolved?.resources[0]?.protected === true);
   const drivePdfAskOffered = useOffered(capability("drive.pdf.ask"));
@@ -613,13 +714,16 @@ export function Conversation({ wide = false, onAgent: _onAgent, setupStore, priv
     }
     prompt.reset(saved.text, saved.tokens);
     setDictated(saved.dictated);
-    setSelected(saved.selected.filter(s => s.kind !== "project"));
-    setPicking(true);
+    const selected = saved.selected.filter(s => s.kind !== "project");
+    setSelected(selected);
+    setMenu({ view: "connection", limited: selected.length > 0 });
   }, [scope, setSelected, store]);
   const beforeAuthorize = () => {
     if (!scope) throw new Error(t("copilot.source.saveFailed"));
-    try { saveSourceDraft({ scope, session: privateThread ? undefined : conversation.session, text: draft, tokens, dictated, selected: turnSources.selected }); }
-    catch { throw new Error(t("copilot.source.saveFailed")); }
+    try {
+      saveSourceDraft({ scope, session: privateThread ? undefined : conversation.session, text: draft, tokens, dictated,
+        selected: turnSources.selected });
+    } catch { throw new Error(t("copilot.source.saveFailed")); }
   };
   // A tidied transcript waiting to be sent or undone, and whether the model is still at it (VOI-013).
   const [proposal, setProposal] = useState<TidyProposal>();
@@ -631,16 +735,25 @@ export function Conversation({ wide = false, onAgent: _onAgent, setupStore, priv
   const plusRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!plusOpen) return;
-    const onPointerDown = (event: PointerEvent) => {
-      if (!plusRef.current?.contains(event.target as Node)) setPlusOpen(false);
+    // Let the click land before the chips can wrap and move the field or Send.
+    const closeOutside = (event: Event) => {
+      if (!plusRef.current?.contains(event.target as Node)) setMenu(undefined);
+    };
+    const onKeyUp = (event: globalThis.KeyboardEvent) => {
+      if (event.key === "Tab") closeOutside(event);
     };
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (event.key === "Escape") setPlusOpen(false);
+      if (event.key !== "Escape" || event.defaultPrevented || composing(event)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      setMenu(undefined);
     };
-    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("click", closeOutside, true);
+    document.addEventListener("keyup", onKeyUp);
     document.addEventListener("keydown", onKeyDown);
     return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("click", closeOutside, true);
+      document.removeEventListener("keyup", onKeyUp);
       document.removeEventListener("keydown", onKeyDown);
     };
   }, [plusOpen]);
@@ -658,7 +771,7 @@ export function Conversation({ wide = false, onAgent: _onAgent, setupStore, priv
   // A completed answer can add review actions after the last text delta.
   useEffect(() => { if (!privateThread || atEnd.current) end.current?.scrollIntoView?.({ block: "end" }); }, [last?.parts.length, last?.run.answer.length, last?.run.state, last?.ask, conversation.turns.length, conversation.pending, privateThread?.notices.at(-1)?.id]);
   const open = new Set(active.resolved?.resources.map((entry) => entry.ref.id) ?? []);
-  const driveSelection = !conversation.binding && active.provider === providerId("drive", "documents");
+  const driveSelection = !store.personal && !conversation.binding && active.provider === providerId("drive", "documents");
   const unavailable = Boolean(available) || (!going && driveSelection && !hasDriveDocuments(active.resolved));
   const blocked = unavailable || Boolean(conversation.pending);
   const [attachments, setAttachments] = useState<PendingAttachment[]>([]);
@@ -705,7 +818,7 @@ export function Conversation({ wide = false, onAgent: _onAgent, setupStore, priv
     setDictated(false);
     setSelected([]);
     setSources(undefined);
-    setPicking(false);
+    setMenu(undefined);
     setDrivePickerOpen(false);
     clearAttachments();
   }
@@ -1043,7 +1156,7 @@ export function Conversation({ wide = false, onAgent: _onAgent, setupStore, priv
         prompt.focus();
       });
   };
-  const mention = useSkillMention(prompt, offerSources && !sourceConflict && !picking ? {
+  const mention = useSkillMention(prompt, offerSources && !sourceConflict && !menu ? {
     projectScope: hasConnection ? undefined : scope, onlySources: limited && !projects.length,
     options: (turnSources.catalog?.entries ?? []).filter(option =>
       (!projects.length || option.selection.kind !== "connection") && selection.length < CONTEXT_MAX_RESOURCES &&
@@ -1056,13 +1169,13 @@ export function Conversation({ wide = false, onAgent: _onAgent, setupStore, priv
     if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); send(); }
   };
   // Names likely to be said, for engines that take hints: what is open (VOI-009).
-  const hints = conversation.binding ? [conversation.binding.name.slice(0, VOICE_LIMITS.hintLength)] : (active.resolved?.resources ?? []).flatMap((entry) => entry.name ? [entry.name.slice(0, VOICE_LIMITS.hintLength)] : []).slice(0, VOICE_LIMITS.hints);
+  const hints = conversation.binding ? [bindingName(conversation.binding).slice(0, VOICE_LIMITS.hintLength)].filter(Boolean) : (active.resolved?.resources ?? []).flatMap((entry) => entry.name ? [entry.name.slice(0, VOICE_LIMITS.hintLength)] : []).slice(0, VOICE_LIMITS.hints);
   const suggestion = (key: string) => key === "summarizeChat" && page.resolved?.surfaceId === "chat:thread"
     ? t("copilot.suggest.summarizeThread") : t(`copilot.suggest.${key}`);
   // Summaries open their own history, while a reply draft writes to the current one.
   const chatShortcuts = page.resolved?.moduleId === "chat" ? suggestionsFor(page.resolved).filter(key =>
     surfaceAction(key)?.field === "chatAction" && (key !== "draftChatReply" || active.resolved)) : [];
-  const suggestions = setupStore ? ["setupSite", "setupGroups", "setupPolicy"] : chatShortcuts.length ? chatShortcuts : suggestionsFor(active.resolved);
+  const suggestions = currentProject ? ["summarizeProject", "projectChanges", "projectRisks", "projectReview"] : setupStore ? ["setupSite", "setupGroups", "setupPolicy"] : chatShortcuts.length ? chatShortcuts : suggestionsFor(active.resolved);
   const first = who?.principal?.user.name.split(" ")[0];
   const voiceSelection: RunSourceSelection[] = going ? [] : selection.map(item =>
     item.kind === "project" ? { kind: "project", projectId: item.projectId, linkedSince: item.linkedSince } : item);
@@ -1147,11 +1260,15 @@ export function Conversation({ wide = false, onAgent: _onAgent, setupStore, priv
               : <SlideDraft deck={planning.deck} onClose={() => setPlanning(undefined)}/>}</div>;
   if (conversation.opening) return <LoadingBar label={t("copilot.loading")}/>;
   // Keep actions above the field. Read-only context shares the notice below it.
-  const searchOnly = limited && !going;
-  const removeSources = searchOnly ? t("copilot.source.removeSources") : undefined;
-  const showPage = !privateThread && !searchOnly;
-  const source = showPage ? conversation.binding ?? (active.resolved && pinPage(active.resolved)) : undefined;
-  const files = showPage && !source && active.resolved && hasDriveDocuments(active.resolved) ? active.resolved.resources : undefined;
+  const searchOnly = showLimited && !currentProject && !going;
+  const removeSources = limited && !going ? t("copilot.source.removeSources") : undefined;
+  const leftProject = projectId && projectId === outside;
+  const showPage = !privateThread && !searchOnly && !(leftProject && !conversation.binding);
+  const binding = showPage ? conversation.binding : undefined;
+  const following = showPage && !binding;
+  const files = following && active.resolved && hasDriveDocuments(active.resolved) ? active.resolved.resources : undefined;
+  const showTarget = Boolean(following && active.resolved && hasExplicitTarget(active.resolved));
+  const sourceDisabled = blocked || Boolean(going) || submitting;
   return <div
     className={`cp-conversation ${wide ? "cp-wide" : ""}`}
     onDragEnter={handleDragEnter}
@@ -1171,7 +1288,7 @@ export function Conversation({ wide = false, onAgent: _onAgent, setupStore, priv
         {!setupStore && !privateThread && <AgentIntro/>}
         {!setupStore && privateThread && <div className="cp-agent-welcome-mark"><AgentMark store={store} size={56}/></div>}
         {!setupStore && <h2 className="cp-greeting">{first ? t("copilot.greeting", { name: first }) : t("copilot.greetingNoName")}</h2>}
-        <p className="cp-help">{t(setupStore ? "copilot.setup.help.intro" : "copilot.howCanIHelp")}</p>
+        <p className="cp-help">{t(setupStore && !store.personal ? "copilot.setup.help.intro" : "copilot.howCanIHelp")}</p>
         {inSlides && (generation !== null || slideNarration !== null || slideImageOffered !== null) && <div className="cp-suggestions">
           {generation !== null && <>
             <button type="button" className="cp-chip" disabled={Boolean(generationReason) || !deck}
@@ -1250,11 +1367,11 @@ export function Conversation({ wide = false, onAgent: _onAgent, setupStore, priv
             {driveOrganizeReason && driveOrganizeReason !== drivePdfAskReason && <p className="cp-plan-note">{driveOrganizeReason}</p>}
           </>}
         </div>}
-        {!blocked && !limited && <div className="cp-suggestions" role={setupStore ? "group" : "list"}>
+        {!blocked && !store.personal && (!showLimited || !!currentProject) && <div className="cp-suggestions" role={setupStore ? "group" : "list"}>
           {suggestions.map((key) => <button key={key} type="button" role={setupStore ? undefined : "listitem"} className="cp-chip" onClick={() => send(suggestion(key), "text", surfaceAction(key)?.action)}>
             {suggestion(key)}</button>)}
         </div>}
-        {!blocked && !limited && !setupStore && starterSkills.length > 0 && <div className="cp-skill-starters" role="group" aria-label={t("copilot.skills.starterLabel")}>
+        {!blocked && !showLimited && !setupStore && starterSkills.length > 0 && <div className="cp-skill-starters" role="group" aria-label={t("copilot.skills.starterLabel")}>
           <span className="cp-skill-starters-label">{t("copilot.skills.starterLabel")}</span>
           <div className="cp-skill-starters-row">
             {starterSkills.map((skill) => <button
@@ -1310,7 +1427,12 @@ export function Conversation({ wide = false, onAgent: _onAgent, setupStore, priv
     {mailbox && !blocked && !going && <MailboxQuestion key={mailbox} mailbox={mailbox}/>}
     {currentDoc && !blocked && !going && <DocumentSources key={currentDoc} current={currentDoc} selected={documents}
       onChange={ids => setSources({ generation: active.generation, ids })}/>}
-    {offerSources && picking && <SourcePicker sources={turnSources} returnHash={privateThread ? location.hash : "#/copilot"} close={() => { setPicking(false); requestAnimationFrame(prompt.focus); }} beforeAuthorize={beforeAuthorize}/>}
+    {scheduler.view}
+    {offerSources && Manager && <Suspense fallback={<LoadingBar placement="dialog"/>}>
+      <Manager returnTo={location.pathname + location.search + (privateThread ? location.hash : "#/copilot")}
+        beforeAuthorize={beforeAuthorize} onChanged={turnSources.refresh}
+        onClose={() => { turnSources.refresh(); setMenu({ view: "connection", limited }); }}/>
+    </Suspense>}
     {offerSources && turnSources.catalog && !turnSources.ready && <p role="status" className="cp-source-status">{t("copilot.source.reselect")}</p>}
     {/* The workspace's one picker (OD3): files Copilot may read, not protected ones, up to the turn's limit. */}
     {drivePickerOpen && <FilePicker
@@ -1327,8 +1449,13 @@ export function Conversation({ wide = false, onAgent: _onAgent, setupStore, priv
     <div className="cp-dock">
       {tooManySources && <div className="cp-source-status" role="alert">{t("copilot.project.limit", { count: CONTEXT_MAX_RESOURCES })}</div>}
       {projectConflict && !unavailableProject && <div className="cp-source-status" role="alert">{t("copilot.project.conflict")}</div>}
+      {currentProject && <div className="cp-project-scope">
+        <span role="status">@<bdi>{currentProject.title}</bdi></span>
+        <button type="button" className="cp-link" onClick={() => setOutside(currentProject.id)}>{t("copilot.project.exit")}</button>
+      </div>}
       {!refs.length && inherited.length > 0 && <div className="cp-project-scope">
-        <span role="status">{unavailableProject ? t("copilot.project.pickAgain") : t("copilot.project.inherit", { projects: inherited.map(p => {
+        <span role="status">{previousRun?.state === "running" || previousRun?.state === "waiting"
+          ? t("copilot.project.checking") : unavailableProject ? t("copilot.project.pickAgain") : t("copilot.project.inherit", { projects: inherited.map(p => {
           const source = previousRun?.sourceCitations?.find(c => c.kind === "project" && c.projectId === p.projectId);
           return source?.kind === "project" ? "@" + source.title : t("copilot.project.unavailable");
         }).join(" · ") })}</span>
@@ -1337,13 +1464,11 @@ export function Conversation({ wide = false, onAgent: _onAgent, setupStore, priv
           setExitAfter(previousRun?.id);
         }}>{t("copilot.project.exit")}</button>
       </div>}
-      {!limited && ((previousRun && exitAfter === previousRun.id)) &&
+      {!showLimited && ((previousRun && exitAfter === previousRun.id) || leftProject) &&
         <div className="cp-project-scope" role="status">{t("copilot.project.workspace")}</div>}
-      {source && <SourceBar active={active} source={source} binding={conversation.binding} disabled={blocked || Boolean(going) || submitting} store={store}/>}
-      {files && <details className="cp-context cp-source-list">
-        <summary>{t("copilot.sight.driveDocuments", { count: files.length })}</summary>
-        <ul>{files.map(({ ref, name }) => <li key={ref.id}>{name ?? ref.id}</li>)}</ul>
-      </details>}
+      {tools && following && createPortal(
+        <PageTools active={active} showTarget={showTarget} disabled={sourceDisabled} pin={source => { tools.close(); store.pin(source); }}/>,
+        tools.menu)}
       <input
         ref={fileInputRef}
         type="file"
@@ -1357,7 +1482,13 @@ export function Conversation({ wide = false, onAgent: _onAgent, setupStore, priv
         }}
       />
       <form className="cp-composer" onKeyDownCapture={stopReading} onPointerDownCapture={stopReading} onSubmit={(event) => { event.preventDefault(); send(); }}>
-        {!picking && !plusOpen && <SkillMenu mention={mention}/>}
+        {!menu && <SkillMenu mention={mention}/>}
+        {binding && <SourceBar binding={binding} disabled={sourceDisabled} store={store}/>}
+        {files && <details className="cp-context cp-source-list">
+          <summary>{t("copilot.sight.driveDocuments", { count: files.length })}</summary>
+          <ul>{files.map(({ ref, name }) => <li key={ref.id}>{name?.trim() || t("copilot.attachments.file")}</li>)}</ul>
+        </details>}
+        {showTarget && !files && <ContextChip {...active}/>}
         {offerSources && <SelectedSources sources={turnSources} disabled={submitting}/>}
         <PendingAttachmentTray items={attachments} onRemove={removeAttachment} disabled={submitting}/>
         <PromptField draft={prompt} label={promptLabel} disabled={unavailable || (limited && submitting)}
@@ -1373,16 +1504,20 @@ export function Conversation({ wide = false, onAgent: _onAgent, setupStore, priv
               title={t("copilot.composer.add")}
               aria-haspopup="menu"
               aria-expanded={plusOpen}
-              onClick={() => setPlusOpen(open => !open)}
+              onClick={() => setMenu(plusOpen ? undefined : { view: "root", limited })}
             >
               <Plus size={24} aria-hidden/>
             </button>
             {plusOpen && <ComposerMenu prompt={prompt} sources={turnSources} offerSources={offerSources}
               projectScope={offerSources && !sourceConflict && !hasConnection ? scope : undefined}
-              selectedProjects={projects.flatMap(item => item.kind === "project" ? [item.projectId] : [])}
+              selectedProjects={projects}
+              schedule={!setupStore && scheduler.open && !unavailableProject ? () => scheduler.open?.({
+                projectId: projects.length === 1 ? projects[0].projectId : undefined,
+              }) : undefined}
               sourceConflict={sourceConflict} canAttach={canAttach} removeSources={removeSources}
-              close={() => setPlusOpen(false)} upload={() => fileInputRef.current?.click()}
-              drive={() => setDrivePickerOpen(true)} manage={() => setPicking(true)}/>}
+              close={() => setMenu(undefined)} upload={() => fileInputRef.current?.click()}
+              drive={() => setDrivePickerOpen(true)} showConnections={menu.view === "connection"}
+              manage={() => setMenu({ view: "manage" })}/>}
           </div>
           {!blocked && (privateThread ? privateRecorder : <Suspense fallback={null}>
             <VoiceInput key={sends} use={COPILOT_VOICE_USE} editor={field} richEditor={prompt.editor} onText={heard} showSettings={false} {...(hints.length ? { hints } : {})}/>
@@ -1393,10 +1528,9 @@ export function Conversation({ wide = false, onAgent: _onAgent, setupStore, priv
         </div>
       </form>
       <div className="cp-notice">
-        {searchOnly && !projects.length ? <p className="cp-context" role="status" data-sight="content">{t(tokens.length ? "copilot.source.skipSkills" : "copilot.source.only")}</p> : <>
-          {showPage && !source && !files && <ContextChip {...active}/>}
-          <p>{t("copilot.notice")}</p>
-        </>}
+        {searchOnly && !projects.length
+          ? <p className="cp-context" role="status" data-sight="content">{t(tokens.length ? "copilot.source.skipSkills" : "copilot.source.only")}</p>
+          : <p>{t("copilot.notice")}</p>}
       </div>
     </div>
   </div>;

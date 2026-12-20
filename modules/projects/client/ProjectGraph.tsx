@@ -80,7 +80,7 @@ function Evidence({ group, projects, since, related, jump }: {
             <small>{edge.from === item.key ? "→ " : "← "}{t(`projects.graph.${edge.kind}`)}</small>
             {path.personId ? <PersonChip id={path.personId} name={path.title} size={20} embedded defer/> : <bdi>{path.title}</bdi>}
           </button>
-          {edge.quote && <q>{edge.quote}</q>}
+          {edge.quote && edge.quote !== path.title && <q>{edge.quote}</q>}
           <a href={edge.evidence} title={t("projects.graph.evidence")} aria-label={t("projects.graph.evidence")}><LinkIcon size={16}/></a>
         </div>)}
         {limit < related.length && <button type="button" onClick={() => setLimit(n => n + 30)}>{t("projects.graph.next")}</button>}
@@ -141,7 +141,8 @@ function layout(count: number, comparing: boolean) {
 
 export function ProjectGraph({ goal, refresh }: { goal: ProjectRecord; refresh(): void }) {
   const t = useT();
-  const [mode, setMode] = useState<"overview" | "focus" | "every">("overview");
+  const [requested] = useState(() => new URLSearchParams(location.hash.split("?")[1]).get("focus") ?? undefined);
+  const [mode, setMode] = useState<"overview" | "focus" | "every">(requested ? "focus" : "overview");
   const [kind, setKind] = useState("");
   const [other, setOther] = useState("");
   const [discover, setDiscover] = useState(false);
@@ -155,7 +156,7 @@ export function ProjectGraph({ goal, refresh }: { goal: ProjectRecord; refresh()
   const [query, setQuery] = useState("");
   const [unavailable, setUnavailable] = useState(false);
   const fallback = useCallback(() => { setUnavailable(true); setList(true); setPage(0); }, []);
-  const [selected, setSelected] = useState<string>();
+  const [selected, setSelected] = useState<string | undefined>(requested);
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;

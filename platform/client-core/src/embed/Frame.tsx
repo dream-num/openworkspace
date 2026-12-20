@@ -5,12 +5,14 @@ import { LoadingBar } from "../ui/LoadingBar";
 import { listenForApp, listenForPortal, type EmbedConnection } from "./connection";
 import { Picker } from "./Picker";
 import { loadSkinPart } from "../interface";
+import { installScrollbars } from "../scrollbars";
 
 void loadSkinPart("embed");
 
 const Editor = lazy(() => import("./Editor"));
 
 export function EmbeddedFrame({ entry }: { entry: EmbedEntry }) {
+  useEffect(installScrollbars, []);
   const t = useT();
   const [connection, setConnection] = useState<EmbedConnection>();
   const [unsupported, setUnsupported] = useState(false);

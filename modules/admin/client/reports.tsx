@@ -1,3 +1,4 @@
+import { DateRangeFields } from "@open-workspace/client-core/ui/DateRangeField";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { activityCalendar, displayDate } from "@open-workspace/client-core/model";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -402,8 +403,8 @@ export function Audit({ route }: { route?: string } = {}) {
       </div>
     </div>
     <form className="ad-filters ad-audit-filters" onSubmit={(event) => { event.preventDefault(); load(); }}>
-      <label className="ad-field">{t("admin.audit.from")}<input className="ad-input" aria-label={t("admin.audit.from")} type="date" value={from} max={to || undefined} onChange={(event) => setFrom(event.target.value)}/></label>
-      <label className="ad-field">{t("admin.audit.to")}<input className="ad-input" aria-label={t("admin.audit.to")} type="date" value={to} min={from || undefined} onChange={(event) => setTo(event.target.value)}/></label>
+      <DateRangeFields className="ad-field" inputClassName="ad-input" startLabel={t("admin.audit.from")} endLabel={t("admin.audit.to")}
+        start={from} end={to} limitStart onRange={(first, last) => { setFrom(first); setTo(last); }}/>
       <label className="ad-field">{t("admin.audit.search")}<input className="ad-input" aria-label={t("admin.audit.search")} placeholder={t("admin.audit.searchHint")} value={queryText} onChange={(event) => setQueryText(event.target.value)}/></label>
       <button type="button" className="ad-button ad-audit-toggle" aria-expanded={advanced} onClick={() => setAdvanced(!advanced)}>
         {advancedCount ? t("admin.audit.activeFilters", { count: advancedCount }) : t("admin.audit.moreFilters")}

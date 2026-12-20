@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { isOrgTemplateKind, type CreationPolicy, type OrgTemplateSummary } from "@open-workspace/core/document-management";
-import { describe, kindById, templateText } from "@open-workspace/client-core/apps";
+import { describe, kindById } from "@open-workspace/client-core/apps";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { TemplatePicture } from "@open-workspace/client-core/covers";
 import type { AppActions, EditorDialogProps } from "@open-workspace/client-core/editor/session";
@@ -8,7 +8,7 @@ import { nounParams, useLocale, useT } from "@open-workspace/client-core/i18n";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Miniature } from "@open-workspace/client-core/Miniature";
 import type { WorkspaceFile } from "@open-workspace/client-core/model";
-import { nameFilter } from "@open-workspace/client-core/names";
+import { StarterGalleryStatus, TemplateCategoryFilter, useStarterGallery, useTemplateChoices } from "@open-workspace/client-core/home/templates";
 import { errorText, Modal, ProductIcon } from "@open-workspace/client-core/shell";
 import { filesChanged, markFreshFile, sharingHere } from "@open-workspace/client-core/storage";
 import { UserText } from "@open-workspace/client-core/text";
@@ -30,7 +30,8 @@ export function TemplatePickerDialog({ file, onClose, app }: EditorDialogProps &
 
   const [tab, setTab] = useState<Tab>("general");
   const [query, setQuery] = useState("");
-  const [hidden, setHidden] = useState<Set<string>>(() => new Set());
+  const [category, setCategory] = useState("");
+  const starters = useStarterGallery(kind, supportsOrg);
   const [orgTemplates, setOrgTemplates] = useState<OrgTemplateSummary[]>();
   const [policy, setPolicy] = useState<CreationPolicy>();
   const [busy, setBusy] = useState(false);
@@ -43,9 +44,6 @@ export function TemplatePickerDialog({ file, onClose, app }: EditorDialogProps &
       .then((value) => { if (alive) setPolicy(value); })
       .catch(() => undefined);
     if (supportsOrg) {
-      callCapability<{ id: string }[]>("office.template.builtin.hidden", { kind })
-        .then((list) => { if (alive) setHidden(new Set(list.map((item) => item.id))); })
-        .catch(() => undefined);
       callCapability<OrgTemplateSummary[]>("office.template.org.list", { kind })
         .then((list) => { if (alive) setOrgTemplates(list); })
         .catch(() => { if (alive) setOrgTemplates([]); });
@@ -57,18 +55,10 @@ export function TemplatePickerDialog({ file, onClose, app }: EditorDialogProps &
     ? (!policy.allowFileCreation ? (policy.reason ?? t("workspace.creationDisabled")) : policy.disabledKinds[kind])
     : undefined;
 
-  const matches = useMemo(() => nameFilter(query, locale), [query, locale]);
-  const general = useMemo(() => (made?.templates ?? [])
-    .filter((entry) => !hidden.has(entry.id))
-    .map((entry) => ({
-      id: entry.id,
-      title: templateText(kind, entry, "name", locale),
-      subtitle: templateText(kind, entry, "subtitle", locale),
-    }))
-    .filter((item) => matches(`${item.title} ${item.subtitle}`)), [made, hidden, kind, locale, matches]);
-
-  const orgShown = useMemo(() => (orgTemplates ?? [])
-    .filter((item) => matches([item.title, item.category, item.description ?? ""].join(" "))), [orgTemplates, matches]);
+  const { types, selected, shown } = useTemplateChoices(made, starters.gallery,
+    tab === "org" ? orgTemplates ?? [] : undefined, query, category);
+  const general = tab === "general" ? shown : [];
+  const orgShown = shown.flatMap(choice => choice.template ? [choice.template] : []);
 
   async function pickGeneral(templateId: string, name: string) {
     if (busy || disabledReason) return;
@@ -117,13 +107,13 @@ export function TemplatePickerDialog({ file, onClose, app }: EditorDialogProps &
     </div>
 
     <div className="office-template-controls">
-      {supportsOrg && <div className="office-template-tabs" role="tablist" aria-label={t("workspace.templateGallery")}>
+      {supportsOrg && !!orgTemplates?.length && <div className="office-template-tabs" role="tablist" aria-label={t("workspace.templateGallery")}>
         <button type="button" role="tab" className={`office-template-tab ${tab === "general" ? "is-active" : ""}`}
-          aria-selected={tab === "general"} onClick={() => setTab("general")}>
+          aria-selected={tab === "general"} onClick={() => { setTab("general"); setCategory(""); }}>
           {t("workspace.templates.general")}
         </button>
         <button type="button" role="tab" className={`office-template-tab ${tab === "org" ? "is-active" : ""}`}
-          aria-selected={tab === "org"} onClick={() => setTab("org")}>
+          aria-selected={tab === "org"} onClick={() => { setTab("org"); setCategory(""); }}>
           {t("workspace.templates.organization")}
           {orgTemplates && orgTemplates.length > 0 ? <span className="office-template-badge">{orgTemplates.length}</span> : null}
         </button>
@@ -133,13 +123,15 @@ export function TemplatePickerDialog({ file, onClose, app }: EditorDialogProps &
         <input type="search" value={query} placeholder={t("workspace.templates.search")} aria-label={t("workspace.templates.search")}
           onChange={(event) => setQuery(event.target.value)}/>
       </label>
+      <TemplateCategoryFilter types={types} selected={selected} onChange={setCategory}/>
     </div>
 
     {disabledReason && <p className="office-tools-note" role="status">{disabledReason}</p>}
     {error && <p className="error" role="alert">{error}</p>}
 
     <div className="office-template-body" role="tabpanel">
-      {tab === "general" && (
+      {tab === "general" && <StarterGalleryStatus {...starters}/>}
+      {tab === "general" && starters.gallery && (
         general.length === 0
           ? <p className="office-tools-note" role="status">{t("workspace.templates.noMatches")}</p>
           : <div className="office-template-grid" data-frame={frame}>
@@ -149,7 +141,7 @@ export function TemplatePickerDialog({ file, onClose, app }: EditorDialogProps &
               <span className="office-template-thumb"><Miniature kind={kind} templateId={item.id}/></span>
               <span className="office-template-meta">
                 <strong><UserText>{item.title}</UserText></strong>
-                <small><UserText>{item.subtitle}</UserText></small>
+                <small><UserText>{item.detail}</UserText></small>
               </span>
             </button>)}
           </div>

@@ -1,0 +1,89 @@
+import { readFileSync } from "node:fs";
+import { readFile } from "node:fs/promises";
+import { readPage } from "@open-workspace/server-core/agent-access";
+import { textCost } from "@open-workspace/server-core/models";
+import { capability, query, ToolInputError } from "./define.ts";
+
+const manifest = JSON.parse(readFileSync(new URL("../../cli-guides/manifest.json", import.meta.url), "utf8")) as {
+  revision: string; hashes: Record<string, string>;
+};
+
+// Headings select unchanged passages from the CLI release. Never read a directory
+// or allow a model-supplied path to resolve outside the pinned manifest.
+const sections = {
+  core: ["Required reading before editing", "Finish the task"],
+  board: ["Start with the task", "Choose an explicit layout plan", "Verify in proportion to the change"],
+  sheet: ["Values", "Styles", "Formulas"],
+  doc: ["Model essentials", "Inspect and verify"],
+  slide: ["Task routing", "Multi-page deck workflow", "SVG is the generation path", "Visual verification"],
+  base: ["Core contracts", "Verify"],
+  embed: [],
+  "cross-unit-formula": [],
+} as const;
+type Unit = keyof typeof sections;
+interface Request { unit: Unit; resource?: string; query?: string; offset?: number; limit?: number; start?: boolean }
+
+async function load(unit: Unit, resource: string) {
+  const name = unit + "/" + resource;
+  if (!Object.hasOwn(manifest.hashes, name)) throw new ToolInputError("Unknown CLI reference. Read the unit SKILL.md for available references.");
+  return readFile(new URL("../../cli-guides/" + name, import.meta.url), "utf8");
+}
+
+function excerpt(source: string, heading?: string) {
+  const section = heading ? source.split(/^## /m).find(part => part.startsWith(heading + "\n")) : source.replace(/^---\n[\s\S]*?\n---\n/, "");
+  if (!section) return "";
+  const blocks = section.trim().replace(/```[\s\S]*?```/g, "").split(/\n\n+|\n(?=- )/);
+  // Keep whole paragraphs. Skip local command examples and reference directories.
+  const selected = [];
+  for (const block of blocks) {
+    if (block.startsWith("```") || block.startsWith("|") || block.startsWith("### ")) break;
+    if (textCost([...selected, block].join("\n\n")) > 280) {
+      for (const sentence of block.split(/(?<=\.)\s+(?=[A-Z])/)) {
+        if (textCost([...selected, sentence].join("\n\n")) > 280) break;
+        selected.push(sentence);
+      }
+      break;
+    }
+    selected.push(block);
+  }
+  return selected.length ? (heading ? "## " : "") + selected.join("\n\n") : "";
+}
+
+export async function readCliGuide({ unit, resource = "SKILL.md", start, ...page }: Request) {
+  if (!Object.hasOwn(sections, unit)) throw new ToolInputError("Unknown CLI skill.");
+  const text = await load(unit, resource);
+  const source = unit + "/" + resource;
+  const meta = { source, revision: manifest.revision };
+  if (start) {
+    const entry = resource === "SKILL.md" ? text : await load(unit, "SKILL.md");
+    // The Workspace applies Markdown directly. Do not send local compiler,
+    // worktree or Typst steps as executable instructions for either layout.
+    if (unit === "doc" && resource === "references/markdown.md") {
+      const authoring = excerpt(text, "Source and native structure");
+      const columns = text.match(/^::::columns\{[^\n]*\}[\s\S]*?^::::$/m)?.[0];
+      const items = [authoring, columns ?? ""].filter(Boolean);
+      return { ...meta, items };
+    }
+    const headings = sections[unit];
+    const items = headings.length ? headings.map(title => excerpt(entry, title)) : [excerpt(entry)];
+    if (resource !== "SKILL.md") items.push(resource + "\n" + excerpt(text));
+    return { ...meta, items: items.filter(Boolean) };
+  }
+  // Keep adjacent paragraphs together for literal searches across line breaks.
+  return { ...meta, ...await readPage({ [source]: async () => [{ text }] }, { ...page, source }) };
+}
+
+export const cliGuide = capability<Request>({
+  ...query, id: "office.skill.read", acts: [{ act: "read", resource: "workspace.skill" }],
+  description: "Read the installed Univer CLI skill or one linked reference. Search by literal English query, then repeat the same request with offset=next. Omit query to read in order.",
+  input: {
+    type: "object", required: ["unit"], additionalProperties: false,
+    properties: {
+      unit: { type: "string", enum: Object.keys(sections) },
+      resource: { type: "string", description: "SKILL.md (default) or a linked path such as references/flow-state.md." },
+      query: { type: "string", maxLength: 160 }, offset: { type: "integer", minimum: 0 },
+      limit: { type: "integer", minimum: 1, maximum: 20 }, start: { type: "boolean", description: "Initial task and verification excerpts only." },
+    },
+  },
+  output: { type: "object", properties: { source: { type: "string" }, revision: { type: "string" }, items: { type: "array", items: { type: "string" } }, next: { type: "integer" } } },
+}, readCliGuide);

@@ -1,3 +1,4 @@
+import { LocalDateField } from "@open-workspace/client-core/ui/TextField";
 import { DateRangeField } from "@open-workspace/client-core/ui/DateRangeField";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { useId, useRef, useState } from "react";
@@ -45,10 +46,18 @@ export function TaskTimes({ times, zone, disabled }: {
 }) {
   const t = useT();
   const { start, end, onRange, move, setEnd } = times;
-  const range = { start, end, onRange, timeZone: zone, disabled, withTime: true, showLabel: true, onClear: () => move("") };
-  return <div className="pt-times">
-    <DateRangeField {...range} edge="start" label={t("projects.plan.start")} required={!!end} onChange={move}/>
-    <DateRangeField {...range} edge="end" label={t("projects.plan.end")} required={!!start} onChange={setEnd}/>
+  const range = { start: start.slice(0, 10), end: end.slice(0, 10), onRange, timeZone: zone, disabled, onClear: () => move("") };
+  return <div className="pt-times pt-schedule-fields">
+    <span>{t("projects.plan.from")}</span>
+    <DateRangeField {...range} edge="start" label={t("projects.plan.startDate")} required={!!end}
+      onChange={date => move(date ? date + (start.slice(10) || "T09:00") : "")}/>
+    <LocalDateField type="time" aria-label={t("projects.plan.start")} disabled={disabled || !start}
+      value={start.slice(11)} onChange={e => move(e.target.value ? range.start + "T" + e.target.value : "")}/>
+    <span>{t("projects.plan.to")}</span>
+    <DateRangeField {...range} edge="end" label={t("projects.plan.endDate")} required={!!start}
+      onChange={date => setEnd(date ? date + (end.slice(10) || "T18:00") : "")}/>
+    <LocalDateField type="time" aria-label={t("projects.plan.end")} disabled={disabled || !end}
+      value={end.slice(11)} onChange={e => setEnd(e.target.value ? range.end + "T" + e.target.value : "")}/>
   </div>;
 }
 
@@ -140,7 +149,7 @@ export function ProjectComposer({ draft, goal, busy, problem, close, create }: {
               </div>)}
             </section>}
           </div>
-          <label>{t("projects.panel.taskDue")}<input type="date" value={due} onChange={e => setDue(e.target.value)}/></label>
+          <label>{t("projects.panel.taskDue")}<LocalDateField type="date" value={due} onChange={e => setDue(e.target.value)}/></label>
         </div>
         {!!start && <label className="pt-busy"><input type="checkbox" checked={occupied} onChange={e => setOccupied(e.target.checked)}/>{t("projects.plan.occupied")}</label>}
       </fieldset>

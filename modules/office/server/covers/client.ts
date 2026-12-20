@@ -1,4 +1,4 @@
-import { COVER_CROP, coverServiceRoutes, type FormCoverContent, type CoverUnit, type PrintableUnit, type ModuleStatus } from "@open-workspace/core/api";
+import { COVER_CROP, coverServiceRoutes, type FormCoverContent, type CoverUnit, type PrintableUnit, type RenderedLayoutReview, type ModuleStatus } from "@open-workspace/core/api";
 import { WorkspaceError } from "@open-workspace/core/errors";
 
 const unavailable = () => new WorkspaceError("unavailable", "The cover service is unavailable. Try again after it recovers.");
@@ -13,6 +13,7 @@ export interface RenderedCover {
 
 export interface CoverClient {
   status(): Promise<ModuleStatus["covers"]>;
+  inspect?(unit: "board" | "slide", snapshot: unknown, page: number): Promise<RenderedLayoutReview>;
   render(unit: CoverUnit | "site" | "form", content: Record<string, unknown> | FormCoverContent): Promise<RenderedCover>;
   printPdf(unit: PrintableUnit, snapshot: unknown): Promise<Buffer>;
   renderPdf(bytes: Uint8Array, options?: { preferWebp?: boolean }): Promise<RenderedCover>;
@@ -130,5 +131,17 @@ export function coverClient(address?: string): CoverClient {
     if (bytes.toString("ascii", 0, 5) !== "%PDF-" || !bytes.subarray(-1024).includes("%%EOF")) throw unavailable();
     return bytes;
   }
-  return { status, render, renderPdf, printPdf };
+  async function inspect(unit: "board" | "slide", snapshot: unknown, page: number): Promise<RenderedLayoutReview> {
+    if (!base) return { status: "unavailable" };
+    const reply = await fetch(new URL(coverServiceRoutes.inspect(unit), base), {
+      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ snapshot, page }),
+      redirect: "error", signal: AbortSignal.timeout(32_000),
+    });
+    if (!reply.ok) {
+      await reply.body?.cancel();
+      return { status: "unavailable" };
+    }
+    return JSON.parse((await readBounded(reply, 32_768)).toString("utf8")) as RenderedLayoutReview;
+  }
+  return { status, render, renderPdf, printPdf, inspect };
 }

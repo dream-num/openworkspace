@@ -12,7 +12,7 @@ import {
 import { Fragment, lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type DragEvent as ReactDragEvent, type FormEvent as ReactFormEvent, type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { Overview, useSearchSources } from "./SearchSources";
-import { PageSurface } from "@open-workspace/client-core/frames/PageSurface";
+import { PageSurface, SurfaceSidebar } from "@open-workspace/client-core/frames/PageSurface";
 import { CatalogThumbnail, coverMargins } from "@open-workspace/client-core/covers";
 import { readPreference, useFileLayout } from "@open-workspace/client-core/home/preferences";
 import { Dialog, HelpDialog, PhoneDrawer, SettingsDialog } from "@open-workspace/client-core/home/dialogs";
@@ -55,7 +55,7 @@ import { FileName } from "./FileName";
 import { drivePages, newSharedDriveRoute } from "./pages";
 import { uploadInParts } from "./resumable.ts";
 import { SearchBox, type SearchChip } from "./SearchBox";
-import { presetOf, presetRange, relevance, rememberSearch, searchHref, searchOf, startOfLocalDay, wordsText } from "./search";
+import { lastIncludedDay, presetOf, presetRange, relevance, rememberSearch, searchHref, searchOf, startOfLocalDay, wordsText } from "./search";
 import "./drive.css";
 
 
@@ -1069,8 +1069,8 @@ export function Drive({ app, route, files }: AppPageProps) {
   const modifiedName = (query: FileQuery) => {
     const preset = presetOf(query);
     return !preset ? undefined : preset !== "custom" ? dateName(preset, t)
-      : query.after && query.before ? t("drive.search.between", { after: query.after, before: query.before })
-        : query.after ? t("drive.search.afterDay", { day: query.after }) : t("drive.search.beforeDay", { day: query.before ?? "" });
+      : query.after && query.before ? t("drive.search.between", { after: query.after, before: lastIncludedDay(query.before) })
+        : query.after ? t("drive.search.afterDay", { day: query.after }) : t("drive.search.beforeDay", { day: lastIncludedDay(query.before) });
   };
   const places = ["my-files", "shared-with-me", "shared-drives", "starred", "trashed"] as const;
   const placeNames = { "my-files": "drive.myFiles", "shared-with-me": "drive.page.shared", "shared-drives": "drive.page.projects", starred: "drive.starred", trashed: "drive.page.trash" } as const;
@@ -1176,9 +1176,9 @@ export function Drive({ app, route, files }: AppPageProps) {
     }))),
   ];
 
-  const sidebar = <aside className="dr-side">
-      {!phone && !headerAction && <button type="button" className="dr-new" aria-haspopup="menu" disabled={!mayAdd} title={mayAdd ? undefined : notAllowed} onClick={showNew}>
-        <NewMark size={24}/><span>{t("drive.new")}</span></button>}
+  const sidebar = <SurfaceSidebar as="aside" listClassName="dr-side-list" className="dr-side"
+      action={!phone && !headerAction && <button type="button" className="dr-new" aria-haspopup="menu" disabled={!mayAdd} title={mayAdd ? undefined : notAllowed} onClick={showNew}>
+        <NewMark size={24}/><span>{t("drive.new")}</span></button>}>
       <nav aria-label={t("drive.drive")} onClick={(event) => { if (navOpen && (event.target as HTMLElement).closest("a")) closeDrawer(); }}>
         {navigationGroups(arrangeNavigation("files", sideEntries)).map((group, index) => group.length ? <div key={index} className="dr-nav-group">
           {group.map((entry) => <Fragment key={entry.id}>{entry.node}</Fragment>)}
@@ -1188,7 +1188,7 @@ export function Drive({ app, route, files }: AppPageProps) {
         <span className="dr-meter"><i className={storageStatus !== "ok" ? `dr-meter-${storageStatus}` : undefined} style={{ width: `${storageBarPct}%` }}/></span>
         <span>{usage}</span>
       </a>}
-    </aside>;
+    </SurfaceSidebar>;
 
   const sidebarAction = !phone && headerAction ? (
     <IconButton

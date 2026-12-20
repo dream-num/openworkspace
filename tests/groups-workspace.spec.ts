@@ -298,7 +298,7 @@ test("Cross-app group selection and department scope", async ({ browser }) => {
       await button("New chat").click();
       await button("Create a space").click();
       await dialog.getByLabel("Space name").fill("Field notes");
-      await dialog.getByRole("textbox", { name: "Add people by name or email" }).fill("Research");
+      await dialog.getByRole("combobox", { name: "Add people by name or email" }).fill("Research");
       await expect(dialog.getByRole("option", { name: /Research Lab/ })).toBeVisible();
       await capture(page, "29-chat");
     });

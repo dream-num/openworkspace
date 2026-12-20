@@ -108,8 +108,23 @@ test.describe("Flows in a workspace of one's own", () => {
       const starts = page.getByRole("combobox", { name: "触发方式" });
       await starts.selectOption({ label: "应用事件" });
       const events = page.getByRole("dialog", { name: "应用事件" });
+      const apps = events.getByRole("combobox", { name: "全部应用" });
+      await apps.click();
+      const filter = page.getByPlaceholder("搜索“全部应用”");
+      const groups = page.getByRole("group", { name: "分类", exact: true });
+      await groups.getByRole("button", { name: "沟通协作" }).click();
+      await expect(page.getByRole("option", { name: "日历", exact: true })).toBeVisible();
+      await expect(page.getByRole("option", { name: "智能助手", exact: true })).toHaveCount(0);
+      await expect(filter).toBeFocused();
+      await filter.fill("日历");
+      await filter.press("Escape");
+      await expect(events).toBeVisible();
+      await expect(apps).toBeFocused();
+      await expect(apps).toHaveText("全部应用");
       await events.getByRole("searchbox").fill("copilot.skill.created");
       await expect(events.locator(".fl-option")).toContainText("技能已创建");
+      await events.getByRole("searchbox").fill("开会前");
+      await expect(events.locator(".fl-option-title").first()).toHaveText("会议到达设定的触发时间");
       await events.getByRole("searchbox").fill("calendar.occurrence.due");
       await events.getByRole("button", { name: /^会议到达设定的触发时间/ }).click();
       await expect(starts.locator("option:checked")).toHaveText("会议到达设定的触发时间");
@@ -117,8 +132,13 @@ test.describe("Flows in a workspace of one's own", () => {
       await page.getByRole("button", { name: "选择步骤" }).click();
       const search = page.getByRole("searchbox", { name: "搜索步骤" });
       await expect(page.getByRole("region", { name: "推荐下一步" })).toContainText("根据会议信息决定是否继续");
-      await search.fill("发邮件");
-      await expect(page.locator(".fl-option-title").first()).toHaveText("发送邮件");
+      for (const [query, label] of [
+        ["发邮件", "发送邮件"], ["send email", "发送邮件"], ["发起审批", "请求批准"], ["如果", "检查条件"],
+        ["判断", "检查条件"], ["循环", "对每一项"], ["延迟", "等待"], ["新增一行", "添加记录"], ["Branch", "检查条件"],
+      ]) {
+        await search.fill(query);
+        await expect(page.locator(".fl-option-title").first(), query).toHaveText(label);
+      }
       for (const [id, label] of [["workspace.startpage.get", "查看起始页"], ["workspace.request.list", "列出工作区请求"], ["office.doc.image.place", "在文档中插入图片"]]) {
         await search.fill(id);
         const option = page.locator(".fl-option").filter({ hasText: label });
@@ -165,11 +185,15 @@ test.describe("Flows in a workspace of one's own", () => {
     await page.goto(`/#/flows/f/${flow.id}`);
     const picker = page.locator(".fl-panel-form").getByRole("combobox", { name: "Template" });
     await page.locator('[data-pointer="/do/0/first"]').click();
-    await expect(picker).toHaveValue("project");
+    await expect(picker).toHaveText("project");
     await page.locator('[data-pointer="/do/1/second"]').click();
-    await expect(picker.locator("option")).toHaveCount(22); // Choose, blank and the 20 gallery entries.
-    await expect(picker.locator('option[value="project"]')).toHaveCount(0);
-    await picker.selectOption("studio");
+    await picker.click();
+    const options = page.getByRole("listbox");
+    await expect(options.getByRole("option")).toHaveCount(22); // Choose, blank and the 20 gallery entries.
+    await expect(options.getByRole("option", { name: "project", exact: true })).toHaveCount(0);
+    const search = page.getByPlaceholder("Search in Template");
+    await search.fill("studio");
+    await options.getByRole("option", { name: "studio", exact: true }).click();
     await expect.poll(async () => (await capability<Flow>(request, "automation.flow.get", { id: flow.id })).definition)
       .toMatchObject({ do: [
         { first: { with: { template: "project" } } },
@@ -338,6 +362,143 @@ test.describe("Flows in a workspace of one's own", () => {
     await expect(page.locator(".fl-manual-input").nth(1).getByRole("checkbox")).toBeChecked();
   });
 
+  test("switching from Contains back to equality preserves boolean values", async ({ page, request }) => {
+    const flow = await capability<Flow>(request, "automation.flow.create", { definition: {
+      document: head("urgent", "Review urgent work"),
+      input: { schema: { format: "json", document: { type: "object", properties: { urgent: { type: "boolean", title: "Urgent" } } } } },
+      do: [checkIf("priority", "${ $workflow.input.urgent == true }", [{ notify: { set: { urgent: true } } }])],
+    } });
+    await page.goto(`/#/flows/f/${flow.id}`);
+    const branch = page.locator(".fl-branch-head");
+    await branch.locator(".fl-card").click();
+    const panel = page.getByRole("complementary", { name: "Step" });
+    const operator = panel.getByRole("combobox", { name: "Comparison" });
+    const choice = panel.getByRole("combobox", { name: "Value", exact: true });
+    await expect(choice).toHaveValue("true");
+    await operator.selectOption("contains");
+    await operator.selectOption("==");
+    await expect(choice).toHaveValue("true");
+    await expect(branch).toContainText("Urgent = Yes");
+    await operator.selectOption("contains");
+    await panel.getByRole("textbox", { name: "Value", exact: true }).fill("other");
+    await operator.selectOption("!=");
+    await expect(choice).toHaveValue("");
+    await expect(page.getByRole("switch")).toBeDisabled();
+    await choice.selectOption("false");
+    await expect(page.getByRole("switch")).toBeEnabled();
+    await page.reload();
+    await expect(branch).toContainText("Urgent ≠ No");
+  });
+
+  test("Check if checks every rule, previews the boundary and highlights the path that ran", async ({ page, request }) => {
+    const flow = await capability<Flow>(request, "automation.flow.create", { definition: {
+      document: head("review-amount", "Review expenses"),
+      input: { schema: { format: "json", document: { type: "object", required: ["amount"], properties: { amount: { type: "number", title: "Expense amount" } } } } },
+      do: [],
+    } });
+    await page.goto(`/#/flows/f/${flow.id}`);
+    await page.getByRole("button", { name: "Choose a step" }).click();
+    await page.getByRole("dialog", { name: "Add a step" }).getByRole("button", { name: /^Check if/ }).click();
+    const panel = page.getByRole("complementary", { name: "Step" });
+    const toggle = page.getByRole("switch");
+    const branch = page.locator(".fl-branch-head");
+    await expect(branch).toContainText("Condition not set");
+    await expect(toggle).toBeDisabled();
+    const compare = async (operator: string, value: string) => {
+      await panel.getByRole("button", { name: "Insert a variable" }).click();
+      await page.getByRole("dialog", { name: "Insert a variable" }).getByRole("button", { name: /Expense amount/ }).click();
+      await panel.getByRole("combobox", { name: "Comparison" }).last().selectOption(operator);
+      await panel.getByRole("spinbutton", { name: "Value" }).last().fill(value);
+    };
+    await compare(">", "1000");
+    await expect(toggle).toBeEnabled();
+    await panel.getByRole("button", { name: "Add condition" }).click();
+    await expect(toggle).toBeDisabled();
+    await compare("<", "2000");
+    await expect(branch).toContainText("Expense amount > 1000 and Expense amount < 2000");
+    await panel.getByRole("button", { name: "Match any (OR)" }).click();
+    await expect(branch).toContainText("Expense amount > 1000 or Expense amount < 2000");
+    await panel.getByRole("button", { name: "Match all (AND)" }).click();
+    await expect(toggle).toBeEnabled();
+    await page.reload();
+    await expect(branch).toContainText("Expense amount > 1000 and Expense amount < 2000");
+    await page.getByRole("button", { name: "Test run", exact: true }).click();
+    const testRun = page.getByRole("complementary", { name: "Test run" });
+    const amount = testRun.getByRole("spinbutton", { name: /Expense amount/ });
+    await amount.fill("1000");
+    await expect(testRun.getByRole("status")).toContainText("Otherwise");
+    await amount.fill("1001");
+    await expect(testRun.getByRole("status")).toContainText("If true");
+    await expect(page.locator(".fl-path-match")).toHaveCount(0);
+    await testRun.getByRole("button", { name: "Start test run" }).click();
+    await expect(page.getByRole("region", { name: "If true" }).locator(".fl-path-match")).toHaveText("Matched");
+    await expect(branch).toContainText("Done");
+    await branch.locator(".fl-card").click();
+    await expect(testRun).toContainText("Took If true");
+    await amount.fill("2000");
+    await expect(testRun.getByRole("status")).toContainText("Otherwise");
+    await expect(page.locator(".fl-path-match")).toHaveCount(0);
+    await page.getByRole("button", { name: "Test run", exact: true }).click();
+    await branch.locator(".fl-card").click();
+    await panel.getByRole("button", { name: "Remove condition" }).last().click();
+    await expect(panel.getByRole("combobox", { name: "Comparison" })).toHaveCount(1);
+    await panel.getByRole("button", { name: "Add a path" }).click();
+    await expect(branch).toContainText("3 paths");
+    await expect(toggle).toBeDisabled();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.locator(".fl-path")).toHaveCount(3);
+    await expect.poll(() => page.locator(".fl-canvas").evaluate(canvas => canvas.scrollWidth - canvas.clientWidth)).toBe(0);
+  });
+
+  test("Check if keeps grouped comparisons, opens deeper paths and follows them in a test run", async ({ page, request }) => {
+    const flow = await capability<Flow>(request, "automation.flow.create", { definition: {
+      document: head("review-path", "Review expenses"),
+      input: { schema: { format: "json", document: { type: "object", required: ["amount"], properties: { amount: { type: "number", title: "Expense amount" } } } } },
+      do: [checkIf("review", "${ $workflow.input.amount > 0 and ($workflow.input.amount < 500 or $workflow.input.amount > 1000) }", [
+        checkIf("budget", "${ $workflow.input.amount > 5000 }", [
+          checkIf("audit", "${ $workflow.input.amount > 10000 }", [{ record: { set: { status: "Audit" } } }], ["Audit", "Finance"]),
+        ], ["Large expense", "Small expense"]),
+      ], ["Review", "Standard"])],
+    } });
+    await page.goto(`/#/flows/f/${flow.id}`);
+    const first = page.locator(".fl-branch-head").first();
+    await first.locator(".fl-card").click();
+    const panel = page.getByRole("complementary", { name: "Step" });
+    const group = panel.locator(".fl-rule-group");
+    await group.getByRole("button", { name: "Match all (AND)" }).click();
+    await expect(first).toContainText("and (Expense amount < 500 and Expense amount > 1000)");
+    await expect(page.getByRole("switch")).toBeEnabled();
+    await page.reload();
+    await expect(first).toContainText("and (Expense amount < 500 and Expense amount > 1000)");
+    await first.locator(".fl-card").click();
+    await group.getByRole("button", { name: "Match any (OR)" }).click();
+    await group.getByRole("button", { name: "Add a group" }).click();
+    await expect(page.getByRole("switch")).toBeDisabled();
+    await group.locator(".fl-rule-group").getByRole("button", { name: "Remove group" }).click();
+    await expect(page.getByRole("switch")).toBeEnabled();
+    await expect(page.locator(".fl-path")).toHaveCount(4);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect.poll(() => page.locator(".fl-canvas").evaluate(canvas => canvas.scrollWidth - canvas.clientWidth)).toBe(0);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.getByRole("button", { name: /Open branch/ }).click();
+    const nav = page.getByRole("navigation", { name: "Branch navigation" });
+    await expect(nav).toContainText("Large expense");
+    await expect(page.locator(".fl-path")).toHaveCount(2);
+    await nav.getByRole("button", { name: "Entire flow" }).click();
+    await expect(page.locator(".fl-enter")).toBeVisible();
+    await page.getByRole("button", { name: "Test run", exact: true }).click();
+    const testRun = page.getByRole("complementary", { name: "Test run" });
+    const amount = testRun.getByRole("spinbutton", { name: /Expense amount/ });
+    await amount.fill("500");
+    await expect(testRun.getByRole("status")).toContainText("Standard");
+    await amount.fill("10001");
+    await expect(testRun.getByRole("status")).toContainText("Review → Large expense → Audit");
+    await testRun.getByRole("button", { name: "Start test run" }).click();
+    await expect(page.locator(".fl-path-match")).toHaveCount(3);
+    await expect(page.locator(".fl-enter")).toHaveCount(0);
+    await expect(page.getByRole("region", { name: "Audit" }).locator(".fl-path-match")).toBeVisible();
+  });
+
   test("Check if enables comparison fields after a variable is chosen and saves the comparison", async ({ page, request }) => {
     const definition = invoices("table");
     definition.do = [definition.do[0], checkIf("condition", "${ true }", [])];
@@ -430,6 +591,9 @@ test.describe("Flows in a workspace of one's own", () => {
     await expect(page.locator(".fl-template")).toHaveCount(0);
     await search.fill("expense claim");
     await expect(page.locator(".fl-template h3")).toHaveText([/expense claim/i]);
+    await categories.getByRole("button", { name: "Clear filters" }).click();
+    await expect(search).toHaveValue("");
+    await expect(categories.getByRole("button", { name: "All templates" })).toHaveAttribute("aria-pressed", "true");
     await setLanguage(request, "zh-CN");
     try {
       await page.reload();
@@ -485,7 +649,21 @@ test.describe("Flows in a workspace of one's own", () => {
     expect(await main.locator(".fl-option").count()).toBeGreaterThan(firstBatch);
     await main.getByRole("button", { name: "Show all apps" }).click();
     await main.getByRole("button", { name: /^Calendar .*events/ }).click();
-    await expect(main.getByRole("combobox", { name: "All apps" })).toHaveValue("Calendar");
+    const apps = main.getByRole("combobox", { name: "All apps" });
+    await expect(apps).toHaveText("Calendar");
+    await apps.click();
+    const search = page.getByPlaceholder("Search in All apps");
+    const groups = page.getByRole("group", { name: "Categories", exact: true });
+    await groups.getByRole("button", { name: "Files & docs" }).click();
+    await expect(page.getByRole("option", { name: "Calendar", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("option", { name: "Drive", exact: true })).toBeVisible();
+    await groups.getByRole("button", { name: "All", exact: true }).click();
+    await expect(page.getByRole("option", { name: "Calendar", exact: true })).toBeVisible();
+    await search.fill("no such app");
+    await expect(page.locator(".fl-choice-popup")).toContainText("No matches");
+    await search.press("Escape");
+    await expect(apps).toBeFocused();
+    await expect(apps).toHaveText("Calendar");
     await main.getByRole("combobox", { name: "All types" }).selectOption("event");
     await main.getByRole("searchbox").fill("calendar.occurrence.due");
     await main.locator(".fl-option").click();
@@ -502,12 +680,18 @@ test.describe("Flows in a workspace of one's own", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.getByRole("button", { name: "Choose a step" }).click();
     const picker = page.getByRole("dialog", { name: "Add a step" });
+    await picker.getByRole("button", { name: "Filters", exact: true }).click();
+    await picker.getByRole("combobox", { name: "All apps" }).click();
+    await groups.getByRole("button", { name: "Communication" }).click();
+    await page.getByRole("option", { name: "Calendar", exact: true }).click();
+    await expect(picker.getByRole("combobox", { name: "All apps" })).toHaveText("Calendar");
     await picker.getByRole("combobox", { name: "All types" }).selectOption("query");
     await picker.getByRole("searchbox").fill("calendar.timezone.list");
     await picker.getByRole("button", { name: /^Favorite / }).click();
     await info.attach("studio-phone-steps", { body: await picker.screenshot(), contentType: "image/png" });
     await picker.getByRole("button", { name: "Close" }).click();
     await page.getByRole("button", { name: "Choose a step" }).click();
+    await picker.getByRole("button", { name: "Filters", exact: true }).click();
     await picker.getByRole("combobox", { name: "All items" }).selectOption("favorites");
     await expect(picker.locator(".fl-option")).toHaveCount(1);
     await expect(page.locator("html")).toHaveJSProperty("scrollWidth", 390);
@@ -525,6 +709,29 @@ test.describe("Flows in a workspace of one's own", () => {
     expect(JSON.stringify(copy.definition.do)).toContain("calendar.timezone.list:1@default");
   });
 
+  test("Studio finds steps by everyday names without changing Common or the saved call", async ({ page, request }) => {
+    await page.goto("/#/flows/catalog");
+    const search = page.getByRole("searchbox", { name: "Search events and steps" });
+    await search.fill("new row");
+    await expect(page.locator(".fl-option-title").first()).toHaveText("A record is added to a table or named range");
+    await search.fill("append row");
+    await expect(page.locator(".fl-option-title").first()).toHaveText("Add a record");
+    await page.getByRole("combobox", { name: "All items" }).selectOption("common");
+    await expect(page.locator(".fl-option-title").filter({ hasText: "Add a record" })).toHaveCount(0);
+
+    const flow = await capability<Flow>(request, "automation.flow.create", { definition: { document: head("review", "Expenses"), do: [] } });
+    await page.goto(`/#/flows/f/${flow.id}`);
+    await page.getByRole("button", { name: "Choose a step" }).click();
+    const picker = page.getByRole("dialog", { name: "Add a step" });
+    for (const [query, label] of [["if", "Check if"], ["iterate", "For each"], ["delay", "Wait"], ["request approval", "Ask for approval"]]) {
+      await picker.getByRole("searchbox").fill(query);
+      await expect(picker.locator(".fl-option-title").first(), query).toHaveText(label);
+    }
+    await picker.getByRole("button", { name: /^Ask for approval/ }).click();
+    await expect.poll(async () => (await capability<Flow>(request, "automation.flow.get", { id: flow.id })).definition.do
+      .flatMap(step => Object.values(step).map(task => task.call))).toEqual(["automation.decision.ask:1@default"]);
+  });
+
   test("Studio combines starter, app, status and nested step filters without matching unrelated flows", async ({ page, request }) => {
     await capability(request, "automation.flow.create", { definition: {
       document: head("nested", "Nested lookup"),
@@ -532,6 +739,9 @@ test.describe("Flows in a workspace of one's own", () => {
     } });
     await capability(request, "automation.flow.create", { definition: { document: head("other", "Other"), do: [] } });
     await page.goto("/#/flows/mine");
+    await page.getByRole("searchbox").fill("conditional branch");
+    await expect(page.locator("tbody tr")).toHaveCount(1);
+    await expect(page.locator("tbody tr")).toContainText("Nested lookup");
     await page.getByRole("combobox", { name: "All starters" }).selectOption("manual");
     await page.getByRole("combobox", { name: "All apps" }).selectOption({ label: "Calendar" });
     await page.getByRole("combobox", { name: "All step types" }).selectOption("query");
@@ -647,7 +857,7 @@ test.describe("Flows in a workspace of one's own", () => {
     const panel = page.getByRole("complementary", { name: "Step" });
     await expect(panel.getByRole("combobox", { name: "Starts" }).locator("option:checked")).toHaveText("On a schedule");
     await expect(panel.getByRole("textbox", { name: "Cron expression" })).toHaveValue("0 9 * * 1-5");
-    await expect(panel.getByRole("combobox", { name: "Time zone (IANA)" })).toHaveValue("America/New_York");
+    await expect(panel.getByRole("combobox", { name: "Time zone (IANA)" })).toHaveText("America/New_York");
     await page.getByRole("switch").click();
     await expect(page.getByRole("switch")).toHaveAttribute("aria-checked", "true");
     // Turned on, its zone and policy are fixed and its next occurrence is nine o'clock there.
@@ -656,6 +866,50 @@ test.describe("Flows in a workspace of one's own", () => {
     expect(on.schedule?.next?.occurrence).toMatch(/^\d{4}-\d{2}-\d{2}T09:00:00$/);
     const there = await capability<{ local: string }>(request, "calendar.time.resolve", { instant: on.schedule!.next!.at, timeZone: "America/New_York" });
     expect(there.local).toBe(on.schedule!.next!.occurrence);
+  });
+
+  test("Studio leaves space around steps in branches and loops, including without insertion buttons", async ({ page, request }) => {
+    const flow = await capability<Flow>(request, "automation.flow.create", { definition: {
+      document: head("layout", "Review expenses"),
+      do: [
+        checkIf("review", "${ true }", [{ prepare: { set: { status: "Pending" } } }, { pause: { wait: "PT1H" } }]),
+        { each: { for: { each: "item", in: "${ [1, 2] }" }, do: [{ record: { set: { status: "Reviewed" } } }] } },
+      ],
+    } });
+    const canvas = page.locator(".fl-canvas");
+    for (const pack of ["google", "slack"]) {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto(`/?pack=${pack}#/flows/f/${flow.id}`);
+      await expect(canvas.locator(".fl-path .fl-card")).toHaveCount(2);
+      for (const preview of [false, true]) {
+        if (preview) {
+          await page.getByRole("button", { name: "Test run", exact: true }).click();
+          await expect(canvas.locator(".fl-plus")).toHaveCount(0);
+        }
+        for (const width of [1440, 390]) {
+          await page.setViewportSize({ width, height: 900 });
+          // Slack removes its desktop rail after the viewport changes. Measure the chart once the rail moves.
+          await expect.poll(() => canvas.evaluate(box => box.clientWidth)).toBeGreaterThan(width === 1440 ? 580 : 300);
+          const layout = await canvas.evaluate(box => {
+            const [left, right] = [...box.querySelectorAll(".fl-path")].map(el => el.getBoundingClientRect());
+            const [first, second] = [...box.querySelectorAll(".fl-path .fl-card")].map(el => el.getBoundingClientRect());
+            const insets = [...box.querySelectorAll(".fl-path .fl-card, .fl-frame .fl-card")].flatMap(card => {
+              const edge = card.closest(".fl-path, .fl-frame")!.getBoundingClientRect();
+              const rect = card.getBoundingClientRect();
+              return [rect.left - edge.left, edge.right - rect.right, rect.top - edge.top, edge.bottom - rect.bottom];
+            });
+            return {
+              overflow: box.scrollWidth - box.clientWidth, inset: Math.min(...insets), stepGap: second.top - first.bottom,
+              columnGap: right.left - left.right, rowGap: right.top - left.bottom,
+            };
+          });
+          expect(layout.overflow).toBe(0);
+          expect(layout.inset).toBeGreaterThanOrEqual(12);
+          expect(layout.stepGap).toBeGreaterThanOrEqual(20);
+          expect(width === 1440 ? layout.columnGap : layout.rowGap).toBeGreaterThanOrEqual(16);
+        }
+      }
+    }
   });
 
   test("Studio keeps zoom icons square and aligned as the percentage changes (FLW-011)", async ({ page, request }) => {
@@ -781,6 +1035,7 @@ test.describe("Flows in a workspace of one's own", () => {
     await picker.getByRole("searchbox").fill("timezone");
     await expect(suggested).toHaveCount(0);
     await picker.getByRole("searchbox").clear();
+    await picker.getByRole("button", { name: "Filters", exact: true }).click();
     await picker.getByRole("combobox", { name: "All types" }).selectOption("action");
     await expect(suggested).toHaveCount(0);
     await picker.getByRole("button", { name: "Clear filters" }).click();
@@ -810,6 +1065,88 @@ test.describe("Flows in a workspace of one's own", () => {
     await expect(suggested.locator(".fl-option-title")).toHaveText(["For each", "Filter a list", "Check if"]);
     await expect(suggested.getByRole("button", { name: /^For each/ })).toContainText("lookup › zones");
     await expect(suggested.getByRole("button", { name: /^Check if/ })).toContainText("lookup › authoritative");
+    await suggested.getByRole("button", { name: /^For each/ }).click();
+    await expect(page.locator(".fl-loop")).toContainText("Repeat for each item in [lookup › zones]");
+    await expect(page.locator(".fl-loop > .fl-join")).toHaveText("Continue after all items");
+    await page.getByRole("button", { name: "Undo edit" }).click();
+    await add("Look up").last().click();
+    await suggested.getByRole("button", { name: /^Filter a list/ }).click();
+    await expect(page.locator(".fl-set")).toContainText("[lookup › zones]");
+    await page.getByRole("button", { name: "Undo edit" }).click();
+    await add("Look up").last().click();
+    await picker.getByRole("searchbox").fill("For each");
+    await picker.getByRole("button", { name: /^For each/ }).click();
+    await expect(page.locator(".fl-loop")).toContainText("Choose a list");
+  });
+
+  test("Checks reveals the exact action five branches deep", async ({ page, request }) => {
+    let steps: object[] = [{ missingSpace: { call: "flowsfixture.chat.message.list:1@default", with: {} } }];
+    for (let index = 5; index > 0; index--) steps = [checkIf(`check${index}`, "${ true }", steps, [`Review ${index}`, "Skip"])];
+    const flow = await capability<Flow>(request, "automation.flow.create", { definition: {
+      document: head("deep-review", "Review requests"), do: steps,
+    } });
+    await page.goto(`/#/flows/f/${flow.id}`);
+    await page.getByRole("button", { name: "1 issue" }).click();
+    await page.getByRole("button", { name: "Go to missingSpace" }).click();
+    const target = page.locator('[data-pointer$="/missingSpace"]');
+    await expect(target).toBeFocused();
+    await expect(target).toBeInViewport();
+    await expect(page.getByRole("navigation", { name: "Branch navigation" })).toContainText("Review 4");
+    await page.getByRole("textbox", { name: "Space", exact: true }).fill("finance");
+    await expect(page.getByRole("button", { name: "Checks pass" })).toBeVisible();
+  });
+
+  test("switching insertion points keeps the search and adds only to the highlighted path", async ({ page, request }, info) => {
+    const flow = await capability<Flow>(request, "automation.flow.create", { definition: {
+      document: head("routing", "Expense review"),
+      input: { schema: { format: "json", document: { type: "object", properties: { amount: { type: "number", title: "Amount" } } } } },
+      do: [checkIf("amount", "${ $workflow.input.amount > 5000 }", [
+        checkIf("budget", "${ $workflow.input.amount > 9000 }", [], ["Finance", "Director"]),
+      ], ["Review", "Manager"])],
+    } });
+    await page.goto(`/#/flows/f/${flow.id}`);
+    const add = (name: string) => page.getByRole("region", { name, exact: true }).locator(".fl-plus.last button").last();
+    const merge = page.locator(".fl-root > .fl-plus.last button");
+    const picker = page.getByRole("dialog", { name: "Add a step" });
+    const location = picker.locator(".fl-insertion");
+    const search = picker.getByRole("searchbox");
+    await add("Finance").click();
+    await expect(location).toContainText("Review › Finance");
+    await expect(location).toContainText("Amount > 9000");
+    await expect(page.locator(".fl-card.selected")).toHaveCount(0);
+    await search.fill("delay");
+    await merge.click();
+    await expect(location).toContainText("Paths rejoin");
+    expect(await merge.evaluate(button => getComputedStyle(button).color !== getComputedStyle(button).backgroundColor)).toBe(true);
+    await expect(location).not.toContainText("Finance");
+    await expect(search).toHaveValue("delay");
+    await expect(search).toBeFocused();
+    await add("Director").click();
+    await expect(location).toContainText("Review › Director");
+    await expect(location).toContainText("When no earlier condition matches");
+    await expect(add("Director")).toHaveAttribute("aria-expanded", "true");
+    await expect(merge).toHaveAttribute("aria-expanded", "false");
+    await expect(search).toHaveValue("delay");
+    await info.attach("studio-insertion-point", { body: await page.locator(".fl-editor").screenshot(), contentType: "image/png" });
+    await search.press("ArrowDown");
+    await expect(picker.locator(".fl-option").first()).toBeFocused();
+    await page.keyboard.press("ArrowUp");
+    await expect(search).toBeFocused();
+    await search.dispatchEvent("keydown", { key: "Enter", isComposing: true });
+    await expect(picker).toBeVisible();
+    await search.press("Enter");
+    const inserted = page.getByRole("region", { name: "Director" }).locator(".fl-wait .fl-card-main");
+    await expect(inserted).toBeFocused();
+    await expect(inserted).toBeInViewport();
+    await expect(page.locator(".fl-wait")).toHaveCount(1);
+    await expect(page.getByRole("status").filter({ hasText: "Checks pass" })).toBeVisible();
+    await page.reload();
+    await expect(inserted).toBeVisible();
+    await merge.click();
+    await search.fill("delay");
+    await search.press("ArrowDown");
+    await page.keyboard.press("Enter");
+    await expect(page.locator(".fl-root > .fl-wait .fl-card-main")).toBeFocused();
   });
 
   test("the step picker restores keyboard focus and step menu edits persist through undo and redo", async ({ page, request }) => {
@@ -843,10 +1180,37 @@ test.describe("Flows in a workspace of one's own", () => {
     await expect(page.getByRole("status").filter({ hasText: "Checks pass" })).toBeVisible();
     await page.reload();
     await expect(action).toBeVisible();
-    await page.getByRole("button", { name: "Activity", exact: true }).click();
-    const history = page.getByRole("complementary", { name: "Activity" });
+    await page.getByRole("button", { name: "Run history", exact: true }).click();
+    const history = page.getByRole("complementary", { name: "Run history" });
     await expect(history.getByRole("combobox", { name: "Flow", exact: true })).toHaveCount(0);
     await expect(history.getByRole("button", { name: "Refresh" })).toBeEnabled();
+  });
+
+  test("flow tools open checks directly and keep version history and trash in the keyboard menu", async ({ page, request }) => {
+    const flow = await capability<Flow>(request, "automation.flow.create", { definition: {
+      document: head("tools", "Review expense reports for the operations department"), do: [{ pause: { wait: { minutes: 5 } } }],
+    } });
+    await page.goto(`/#/flows/f/${flow.id}`);
+    const tools = page.getByRole("group", { name: "Flow tools" });
+    await tools.getByRole("button", { name: "Checks pass" }).click();
+    await expect(page.getByRole("complementary", { name: "Checks" })).toContainText("Everything checks out");
+    const more = tools.getByRole("button", { name: "More flow actions" });
+    await more.press("Enter");
+    const versions = page.getByRole("menuitem", { name: "Version history" });
+    await expect(versions).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(more).toBeFocused();
+    await more.press("ArrowDown");
+    await expect(versions).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("complementary", { name: "Version history" })).toContainText("Draft");
+    await page.setViewportSize({ width: 320, height: 640 });
+    await expect.poll(() => tools.evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
+    await more.click();
+    const trash = page.getByRole("menuitem", { name: "Move to Trash" });
+    await expect(trash).toBeInViewport();
+    await trash.click();
+    await expect(page).toHaveURL(/#\/flows\/mine$/);
   });
 
   test("the variable picker searches and inserts only outputs available to the selected step", async ({ page, request }) => {
@@ -917,7 +1281,7 @@ test.describe("Flows in a workspace of one's own", () => {
     await add.getByRole("button", { name: /^List chat message/ }).click();
     await expect(over.locator(".fl-card")).toHaveCount(2);
     // Its form is open, and the input it needs is flagged until it is filled.
-    await expect(page.getByRole("status").filter({ hasText: "1 problem to fix" })).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: "1 issue" })).toBeVisible();
     await expect(over.locator(".fl-card").last()).toContainText("List chat message needs space. Fill in space.");
     await page.getByRole("complementary", { name: "Step" }).getByRole("textbox", { name: "space" }).fill("finance");
     await expect(page.getByRole("status").filter({ hasText: "Checks pass" })).toBeVisible();
@@ -925,7 +1289,7 @@ test.describe("Flows in a workspace of one's own", () => {
     // Dragged by its handle onto the + at the end.
     await chart.locator(".fl-card", { has: page.locator('[data-pointer="/do/0/read"]') }).locator(".fl-grip").dragTo(chart.locator(":scope > .fl-plus.last button"));
     await expect(chart.locator(":scope > .fl-node").last()).toContainText("Read mail");
-    await expect(page.getByRole("status").filter({ hasText: /problems? to fix/ })).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: /\d+ issues?/ })).toBeVisible();
     const addRow = chart.locator(".fl-card").filter({ hasText: "Add table row" });
     await expect(addRow).toContainText("read is not available here: the step that gives it is not on every path to this one.");
     // Moved back from the keyboard: nothing is left unconnected, and the checks pass again.
@@ -942,7 +1306,7 @@ test.describe("Flows in a workspace of one's own", () => {
     await expect(page.getByRole("alert").filter({ hasText: "Invoices stays off: a check failed. Invoices has no column Amount any more" })).toBeVisible();
     await expect(page.getByRole("switch")).toHaveAttribute("aria-checked", "false");
     await expect(addRow).toContainText("Invoices has no column Amount any more, which this step writes to. Choose a column Invoices has, or add Amount back to it.");
-    await page.getByRole("button", { name: "Checks" }).click();
+    await page.getByRole("button", { name: /\d+ issues?/ }).click();
     await page.getByRole("button", { name: "Go to addRow" }).click();
     await expect(page.getByRole("complementary").getByText("Invoices has no column Amount any more", { exact: false })).toBeVisible();
     expect((await capability<Flow>(request, "automation.flow.get", { id: flow.id })).enabled).toBe(false);
@@ -1117,6 +1481,50 @@ test.describe("Flows in a workspace of one's own", () => {
   });
 });
 
+test.describe("Browsing Studio on a touch screen", () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+  test.beforeEach(startEmpty);
+
+  test("a phone tap beside the plus opens the step sheet with room for results", async ({ page, request }, info) => {
+    const flow = await capability<Flow>(request, "automation.flow.create", { definition: {
+      document: head("phone", "Review"), do: [{ pause: { wait: { minutes: 5 } } }],
+    } });
+    try {
+      for (const pack of ["google", "slack"]) {
+        await page.goto(`/?pack=${pack}#/flows/f/${flow.id}`);
+        const plus = page.locator(".fl-root > .fl-plus").first().getByRole("button");
+        await plus.scrollIntoViewIfNeeded();
+        const bounds = (await plus.boundingBox())!;
+        await page.touchscreen.tap(bounds.x - 4, bounds.y + bounds.height / 2);
+        const picker = page.getByRole("dialog", { name: "Add a step" });
+        await expect(picker).toBeVisible();
+        await expect(picker.getByRole("searchbox")).not.toBeFocused();
+        await expect(picker.getByRole("combobox")).toHaveCount(0);
+        await expect(picker.locator(".fl-option").nth(4)).toBeInViewport({ ratio: 1 });
+        await info.attach(`studio-${pack}-phone-steps`, { body: await page.screenshot(), contentType: "image/png" });
+        await picker.getByRole("button", { name: "Filters", exact: true }).tap();
+        await expect(picker.getByRole("combobox", { name: "All types" })).toBeVisible();
+        await picker.getByRole("button", { name: "Close" }).tap();
+        await expect(plus).toBeFocused();
+      }
+    } finally { await deleteFlows(request); }
+  });
+
+  test("filtering by category needs no typing and resets when the menu closes", async ({ page }) => {
+    await page.goto("/#/flows/catalog");
+    const apps = page.getByRole("combobox", { name: "All apps", exact: true });
+    await apps.tap();
+    const categories = page.getByRole("group", { name: "Categories", exact: true });
+    await categories.getByRole("button", { name: "Communication" }).tap();
+    await expect(page.getByPlaceholder("Search in All apps")).not.toBeFocused();
+    await page.getByRole("option", { name: "Calendar", exact: true }).tap();
+    await expect(apps).toHaveText("Calendar");
+    await apps.tap();
+    await expect(categories.getByRole("button", { name: "All", exact: true })).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByRole("option", { name: "Drive", exact: true })).toBeVisible();
+  });
+});
+
 test.describe("Flows shared between people", () => {
   let accounts: Page[];
   test.beforeAll(async ({ browser }) => { accounts = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper"); });
@@ -1139,6 +1547,11 @@ test.describe("Flows shared between people", () => {
     await expect(row.getByRole("switch")).toBeDisabled();
     await row.getByRole("link", { name: `Read my notes ${stamp}` }).click();
     await expect(grace.getByRole("note").filter({ hasText: "Ada Lovelace shared this flow with you to read." })).toBeVisible();
+    await grace.getByRole("button", { name: "More flow actions" }).click();
+    await expect(grace.getByRole("menuitem", { name: "Version history" })).toBeVisible();
+    await expect(grace.getByRole("menuitem", { name: "Move to Trash" })).toHaveCount(0);
+    await expect(grace.getByRole("menuitem", { name: "Organization run settings" })).toHaveCount(0);
+    await grace.keyboard.press("Escape");
     await grace.getByRole("button", { name: "Make a copy" }).click();
     await expect(grace.getByRole("textbox", { name: "Flow name" })).toHaveValue(`Copy of Read my notes ${stamp}`);
     await grace.getByRole("switch").click();

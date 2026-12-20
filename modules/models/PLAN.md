@@ -31,6 +31,8 @@ Proves: AI-01 to AI-03, in `apps/api/src/models.test.ts` (HTTP and MCP) and `tes
 
 ## A2: Policies and budgets
 
+- [x] The personal key grant is off by default. Fixed endpoints include Grok. Discovery, verification and calls apply the organization policy independently of enterprise preference. [Acceptance](../../apps/api/src/member-models.test.ts).
+
 AGP-073 adds separate optional monthly amounts for a person's conversations and autonomous work. The shared reservation contract runs on SQLite and PostgreSQL and the Models policy scenarios exercise the public administration entry points.
 
 Needs: A1, W4, W5, G9.

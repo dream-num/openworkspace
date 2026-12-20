@@ -4,6 +4,7 @@ What the default suite does for a person and how its interface is built: Drive, 
 
 | Reference | Covers |
 | --- | --- |
+| [Frontend development standards](frontend-standards.md) | Required checks for text, interface packs, component behavior, loading and review |
 | [drive.md](drive.md) | Drive layout, uploads, Office files and shared drives |
 | [Workbench and Projects](workbench.md) | The configurable start page, project overview and navigation |
 | [home.md](home.md) | The home page each product has |
@@ -72,6 +73,24 @@ Known upstream SDK notes (Univer 1.6.0): `@univerjs/ui` (`DesktopBeforeCloseServ
 - **Recent.** A visit is recorded when an editor or the viewer has loaded the file. Recent is ordered by visit; when the content changed is recorded separately.
 - **Trash.** A folder in Trash hides what is inside it. Restoring brings it back. Deleting for good asks first, and removes the entry and the content.
 - **Feedback.** An empty folder, a search without results, an unavailable file and a failed save each say what happened. Success is shown after storage has confirmed.
+
+### Overlay scrollbars
+
+The [shared overlay](../../platform/client-core/src/scrollbars.ts) is the default for workspace DOM in both the main page and [embedded frame](../../platform/client-core/src/embed/Frame.tsx). Native scroll events drive two reusable thumbs for panels, nested lists and horizontal toolbars. A dialog, popover or fullscreen surface hosts its active thumbs in the browser's top layer. Keep the scrollable content in the DOM and use the browser's own scroll position.
+
+Keep `input`, `textarea`, `select` and `[contenteditable]` subtrees under their existing controls. A parent panel can scroll independently. Its thumb must never capture a press in a field or interfere with selection, caret movement, composition or resizing.
+
+Univer owns its mounts and portals. A workspace DOM editor mounted inside the same shell marks its own root with `data-ow-dom-editor`, as the [image editor](../../modules/media/client/editor.tsx) does. Leave browser-owned popups and documents outside the workspace alone.
+
+The [shared sidebar](../../platform/client-core/src/frames/PageSurface.tsx) keeps its primary action above the list. Drive, Chat, Calendar, Tasks, Studio, Contacts, Groups, Approval Center, Mail and Copilot use this layout. When the pack moves an action to its header, that header stays in place. Meet keeps New meeting in the top bar and scrolls the agenda below. In short Google windows (1440×360 and 1440×420), Chrome measured the top of New in Drive at 72px and Create in Calendar and Tasks at 76px before and after scrolling.
+
+Hover and keyboard focus keep the sidebar and adjacent pane at their resting widths. Long names use a single line with an ellipsis. Mail labels give up space for the two 32 px actions when they appear. The 16 px Mail list inset and the 12 px inset on Contacts labels and Copilot history keep small actions outside the thumb's drag area in both packs. Collapsing a group updates the visible thumb even when the pointer stays still and the list viewport keeps its size.
+
+The [Google Chat layout](chat.md#a-space-and-its-threads-measured-on-2026-11-23) keeps the drawer, conversation and replies in separate panes. The workspace follows the macOS overlay interaction across platforms so Windows reserves no extra space for scrollbars. The sizes below are workspace choices for both packs (EXT-02, GLB-044, A11Y-002), tested in [Chrome on Windows](../../tests/scrollbars.spec.ts) at 1440×900 and 390×844 on 2026-12-20.
+
+The track is transparent. Scrolling shows a 4 px thumb inset 4 px from the edge. Moving within 12 px of the edge widens it to 6 px around the same center. The full 12 px strip alongside the thumb accepts dragging. It follows the inline end in either reading direction and the bottom edge for horizontal scrolling. After 800 ms without scrolling it fades over the pack's short duration, unless hovered or dragged. Reduced motion skips the transitions.
+
+The thumb draws at 80% opacity over the pane, using its translucent light or dark `scrollbar-thumb` and `scrollbar-thumb-hover` colors. The Slack rail and tinted sidebar use their own foreground at 35% and 60% alpha. The browser handles wheel, keyboard and touch scrolling. Forced colors restore native scrollbars. The overlay leaves resize handles accessible.
 
 ### Navigation feedback
 
@@ -299,14 +318,14 @@ The shared people picker, the @ menu, the mention pill, the person card (PE1) an
 
 ## MCP / CLI settings
 
-The account menu's connection page reuses the personal Settings layout, with one column of outlined cards and the same account and product navigation. Chromium measured the light page on 2026-11-22. The reference is the workspace’s [Language and region page](settings.md). The shared account menu follows the [measured account controls](drive.md). Client examples follow the [VS Code MCP configuration reference](https://code.visualstudio.com/docs/agents/reference/mcp-configuration) and [Claude Code MCP guide](https://code.claude.com/docs/en/mcp).
+The account menu opens the [personal settings layout](settings.md#account-page-layout) with a column of outlined cards. Client examples follow the [VS Code MCP configuration reference](https://code.visualstudio.com/docs/agents/reference/mcp-configuration) and [Claude Code MCP guide](https://code.claude.com/docs/en/mcp). Chrome measured the Google pack on 2026-12-20.
 
-| Viewport | Card width | Horizontal content | Row padding | Border / radius | Heading |
-| --- | --- | --- | --- | --- | --- |
-| 1440 × 900 | 688 px | 1440 px | 16 × 24 px | 1 px #e0e3e7 / 8 px | Google Sans Variable, 28/36 px |
-| 390 × 844 | 358 px | 390 px | 16 × 24 px | 1 px #e0e3e7 / 8 px | Google Sans Variable, 28/36 px |
+| Viewport | Card width | Row padding | Border / radius | Heading |
+| --- | --- | --- | --- | --- |
+| 1440 × 900 | 792 px | 16 × 24 px | 1 px / 12 px | 24/32 px |
+| 390 × 844 | 358 px | 16 × 16 px | 1 px / 12 px | 24/32 px |
 
-In a side-by-side comparison at 1440 px, the Settings and connection panels measured 736 px and 720 px. At 390 px both panels filled the viewport, with 16 px on each side. The Settings form uses a 32 px desktop heading and a 24 px mobile heading. The connection page groups several setup methods under a centered 28 px heading at both widths. The browser tests attach cropped views of Settings, the keyboard-opened client examples and a granted test app with its revocation control focused at each size.
+The desktop card previously measured 688 px. It now shares the width and leading edge of My agents and Connections. A copy action sits inside each code block, below its text on phones. Commands stay left-to-right in either reading direction. Changing the tool selection replaces the address and clears the copy status for all three affected snippets. If clipboard access fails, a message explains how to copy the selectable text manually.
 
 The VS Code example is JSON for the client's workspace `mcp.json`. The Claude Code example is a terminal command. Both copy the selected address and share the workspace’s copy control. Local deployments show that they need no token. On a deployment with accounts, the page leads to My agents, where the person's connected apps are listed with what each may do and disconnected ([sign-in.md](sign-in.md#my-agents)). The CLI card gives instructions for running from a checkout and shows device sign-in only on deployments with accounts.
 

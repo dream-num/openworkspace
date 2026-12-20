@@ -207,6 +207,8 @@ test("Project dialogs contain focus and restore it after Escape", async ({ page,
         await page.getByRole("navigation", { name: "Plan the workshop" }).getByRole("button", { name: "Approvals" }).click();
       }
       const trigger = page.getByTestId(id);
+      const returnTo = id === "goal-open-report-modal-btn" ? page.getByRole("button", { name: "Project actions" }) : trigger;
+      if (id === "goal-open-report-modal-btn") await returnTo.click();
       await trigger.click();
       await expect(dialog.locator(":focus")).toHaveCount(1);
       expect(await dialog.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
@@ -217,7 +219,7 @@ test("Project dialogs contain focus and restore it after Escape", async ({ page,
       }
       await page.keyboard.press("Escape");
       await expect(dialog).toBeHidden();
-      await expect(trigger).toBeFocused();
+      await expect(returnTo).toBeFocused();
     }
   } finally {
     // Active goals survive the file reset and add a switcher to every subsequent page header.

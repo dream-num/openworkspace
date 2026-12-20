@@ -12,6 +12,7 @@
   box-sizing: border-box; border: 2px solid var(--ow-color-surface-tonal); border-radius: var(--ow-radius-xl); background: var(--ow-color-surface);
   box-shadow: var(--ow-elevation-popup); }
 :root[data-theme="dark"] .pp-popup { border-color: var(--ow-color-divider-soft); background: var(--ow-color-surface-tonal); }
+.pp-popup:popover-open { position: fixed; inset: auto; margin: 0; padding: 0; max-width: none; max-height: min(392px, var(--pp-space)); overscroll-behavior: contain; border-radius: var(--ow-radius-sm); color: inherit; }
 .pp-popup.pp-mentions { top: auto; bottom: calc(100% + 4px); }
 .pp-list { margin: 0; padding: 8px 0; list-style: none; }
 .pp-heading { padding-block: 8px 4px; padding-inline: 16px 12px; font: var(--ow-font-weight-medium) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-display); color: var(--ow-color-on-surface-variant); }

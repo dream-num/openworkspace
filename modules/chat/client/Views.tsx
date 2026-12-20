@@ -1,3 +1,4 @@
+import { DateRangeFields } from "@open-workspace/client-core/ui/DateRangeField";
 import { CONVERSATION, chatRoute, searchMessageTypes, type ChatAuthor, type ChatMessage, type ChatPerson, type ConversationView, type SearchMessageType, type StarredMessageView } from "@open-workspace/chat-contracts";
 import { snippet } from "@open-workspace/chat-contracts/text";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
@@ -427,8 +428,8 @@ export function SearchView({ place, conversations, me, people, inHome }: {
         <option value="">{t("chat.anyone")}</option>
         {people.map((person) => <option key={person.id} value={person.id}>{person.name}</option>)}
       </SelectControl>
-      <label>{t("chat.searchAfter")}<input type="date" value={after} onChange={(event) => setAfter(event.target.value)}/></label>
-      <label>{t("chat.searchBefore")}<input type="date" value={before} onChange={(event) => setBefore(event.target.value)}/></label>
+      <DateRangeFields startLabel={t("chat.searchAfter")} endLabel={t("chat.searchBefore")} start={after} end={before}
+        onRange={(first, last) => { setAfter(first); setBefore(last); }}/>
       <button className="text-button" aria-label={t("chat.search")}><Search size={16}/>{t("chat.search")}</button>
     </form>
     {error && <p className="ch-error" role="alert">{error}</p>}

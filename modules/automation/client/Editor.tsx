@@ -8,13 +8,16 @@ import { needsPersonalActivation } from "@open-workspace/automation-contracts/ch
 import { INCOMING_WEBHOOK_STARTER_KEY } from "@open-workspace/automation-contracts/incoming-webhooks";
 import { startsOnAgent } from "@open-workspace/automation-contracts/judgment";
 import { useSession } from "@open-workspace/client-core/account";
+import { useFormFactor } from "@open-workspace/client-core/form-factor";
 import { CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayDateTime, formatWhen } from "@open-workspace/client-core/model";
 import { errorText, Modal } from "@open-workspace/client-core/shell";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
-import { ArrowLeft, CircleAlert, CircleCheck, Clock3, ShieldCheck, Download, FlaskConical, History, Maximize, Trash2, X, Undo2, Redo2, ZoomIn, ZoomOut } from "@open-workspace/client-core/ui/icons";
+import { Menu, type MenuEntry } from "@open-workspace/client-core/ui/Menu";
+import { SelectControl } from "@open-workspace/client-core/ui/Select";
+import { ArrowLeft, CircleAlert, CircleCheck, Download, Ellipsis, FlaskConical, History, List, Maximize, ProgressActivity, Redo2, ShieldCheck, Trash2, Undo2, X, ZoomIn, ZoomOut } from "@open-workspace/client-core/ui/icons";
 import { api, finished, useAutomationAdminPrivileges, useLoaded, usePolling } from "./api";
 import { diagnostic, inputChoices, inputOption, inputText, type InputSchema } from "./labels";
 import { driveLabel, driveTarget } from "./drive-fields";
@@ -22,11 +25,12 @@ import { CapabilityPicker } from "./CapabilityPicker";
 import { suggestedSteps } from "./suggestions";
 import { AiStepPicker } from "./AiStepPicker";
 import { taskFor, type Choice } from "./discovery";
-import { Chart, STARTER, stepName } from "./Chart";
+import { Chart, runPointer, STARTER, stepName, type Insertion } from "./Chart";
 import { RunSummary, StepDetail, stepsByPointer } from "./Run";
 import { OrganizationApprovals } from "./OrganizationApprovals";
 import { Activity } from "./Home";
 import { StepPanel } from "./StepPanel";
+import { previewPath } from "./conditions";
 
 /*
  * The flowchart editor (FLW-011, FLW-012, FLW-020 to FLW-022; decision 0034). The starter at the top, the steps below
@@ -53,7 +57,7 @@ export function FlowEditor({ id, back, me }: { id: string; back: string; me?: st
   const [problem, setProblem] = useState("");
   const [selected, setSelected] = useState<string>(STARTER);
   const [side, setSide] = useState<Side>("step");
-  const [adding, setAdding] = useState<Slot>();
+  const [adding, setAdding] = useState<Insertion>();
   const [zoom, setZoom] = useState(100);
   const [name, setName] = useState("");
   const [runId, setRunId] = useState<string>();
@@ -129,6 +133,7 @@ export function FlowEditor({ id, back, me }: { id: string; back: string; me?: st
   /** Keeps a change as a draft against the revision it was made from, then checks the new revision. */
   const save = (next: FlowDocument) => {
     const edit = ++generation.current;
+    setRunId(undefined);
     setDefinition(next);
     setFindings(undefined);
     setStatus("saving");
@@ -157,6 +162,7 @@ export function FlowEditor({ id, back, me }: { id: string; back: string; me?: st
   const findings = reported?.map((finding) => {
     if (finding.code === "business_scope") return { ...finding, message: t("flows.checks.businessScope"), fix: t("flows.checks.restoreScope") };
     if (finding.code === "no_steps") return { ...finding, message: t("flows.checks.noSteps"), fix: t("flows.checks.addStep") };
+    if (finding.code === "condition_incomplete") return { ...finding, message: t("flows.condition.incomplete"), fix: t("flows.condition.complete") };
     if (finding.code === "expression_invalid" || finding.code === "variable_unavailable") {
       const message = diagnostic(finding.code === "expression_invalid" ? "flows.checks.expression" : "flows.checks.unavailableVariable", finding.message, t);
       return { ...finding, message, fix: diagnostic("flows.checks.reselectVariable", finding.fix, t) };
@@ -219,30 +225,37 @@ export function FlowEditor({ id, back, me }: { id: string; back: string; me?: st
     save(previous);
   };
   const showSide = (next: Side) => { setAdding(undefined); setSide(next); };
-  const openPicker = (slot: Slot) => {
-    insertionButton.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    setAdding(slot);
+  const openPicker = (insertion: Insertion, trigger: HTMLButtonElement) => {
+    insertionButton.current = trigger;
+    setAdding(insertion);
   };
   const closePicker = () => {
     setAdding(undefined);
-    insertionButton.current?.focus();
+    const button = insertionButton.current;
+    requestAnimationFrame(() => button?.focus());
   };
 
+  const reveal = (pointer: string) => {
+    setSelected(pointer);
+    showSide("step");
+    requestAnimationFrame(() => {
+      const card = canvas.current?.querySelector<HTMLElement>('.fl-card-main[aria-pressed="true"]');
+      card?.focus({ preventScroll: true });
+      card?.closest(".fl-card")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    });
+  };
   const choose = (choice: Choice) => {
     if (!adding) return;
     const { name, task } = taskFor(definition, choice, t);
-    const inserted = insertTask(definition, adding.sequence, adding.index, name, task);
-    setAdding(undefined);
+    const inserted = insertTask(definition, adding.slot.sequence, adding.slot.index, name, task);
     change(inserted.document);
-    setSelected(inserted.pointer);
-    setSide("step");
-    requestAnimationFrame(() => canvas.current?.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus({ preventScroll: true }));
+    reveal(inserted.pointer);
   };
   const move = (pointer: string, slot: Slot) => {
     const moved = moveTask(definition, pointer, slot.sequence, slot.index);
     if (moved.document === definition) return;
     change(moved.document);
-    setSelected(moved.pointer);
+    reveal(moved.pointer);
   };
   const remove = (pointer: string) => {
     change(removeTask(definition, pointer));
@@ -281,9 +294,8 @@ export function FlowEditor({ id, back, me }: { id: string; back: string; me?: st
     const layer = box?.querySelector<HTMLElement>(".fl-zoomed");
     const chart = layer?.querySelector<HTMLElement>(".fl-root");
     if (!box || !layer || !chart) return;
-    // The sticky toolbar reserves space above the chart even when the canvas is scrolled.
     const width = box.clientWidth - 32;
-    const height = box.clientHeight - layer.offsetTop - 16;
+    const height = box.clientHeight - 32;
     const scale = Math.min(1, width / (chart.scrollWidth || 1), height / (chart.scrollHeight || 1));
     // A narrow canvas can need a smaller overview than the manual zoom controls allow.
     setZoom(Math.max(1, Math.floor(scale * 100)));
@@ -292,6 +304,22 @@ export function FlowEditor({ id, back, me }: { id: string; back: string; me?: st
   };
   const statusText = status === "saving" ? t("flows.editor.saving") : status === "checking" ? t("flows.editor.checking") : status === "failed" ? t("flows.editor.notSaved")
     : errors.length ? t("flows.editor.problems", { count: String(errors.length) }) : t("flows.editor.checksPass");
+  const invalid = status === "failed" || errors.length > 0;
+  const StatusIcon = invalid ? CircleAlert : status === "saved" ? CircleCheck : ProgressActivity;
+  const actions: MenuEntry[] = [
+    { id: "versions", label: t("flows.editor.versions"), icon: History, onSelect: () => showSide("versions") },
+    { id: "export", label: t("flows.export.button"), icon: Download, onSelect: () => setExporting(true) },
+  ];
+  if (administrator && editable && (flow.enabled ? flow.service : !organizationReview && !needsPersonalActivation(definition))) {
+    actions.push({ id: "organization", label: t("flows.orgApprovals.organization"), icon: ShieldCheck,
+      disabled: !flow.enabled && !canRun, onSelect: () => setApprovals(true) });
+  }
+  if (editable) {
+    actions.push({ id: "beforeTrash", separator: true }, {
+      id: "trash", label: t("flows.editor.trash"), icon: Trash2, danger: true,
+      onSelect: () => api.remove(id).then(() => { location.hash = "#/flows/mine"; }, (error: unknown) => setProblem(errorText(error))),
+    });
+  }
 
   return <div className="fl-editor" onKeyDown={(event) => {
     if (!editable || (!event.metaKey && !event.ctrlKey) || event.altKey || event.nativeEvent.isComposing ||
@@ -335,22 +363,30 @@ export function FlowEditor({ id, back, me }: { id: string; back: string; me?: st
           <a className="fl-back" href={back} aria-label={t("flows.editor.back")} title={t("flows.editor.back")}><ArrowLeft size={20}/></a>
           <input className="fl-name" aria-label={t("flows.editor.name")} value={name} readOnly={!editable} onChange={(event) => setName(event.target.value)} onBlur={rename}
             onKeyDown={(event) => { if (event.key === "Enter") event.currentTarget.blur(); }}/>
-          <span className={`fl-status ${errors.length ? "invalid" : ""}`} role="status">{errors.length ? <CircleAlert size={18}/> : <CircleCheck size={18}/>}{statusText}</span>
           {flow.paused && <span className="fl-paused" role="note">{t("flows.editor.paused", { reason: flow.paused.reason })}</span>}
           <div className="fl-edit-tools" role="group" aria-label={t("flows.editor.tools")}>
-            <button type="button" className="fl-icon-button" title={t("flows.editor.undo")} aria-label={t("flows.editor.undo")} disabled={!editable || !history.current.undo.length} onClick={() => restore("undo")}><Undo2 size={20}/></button>
-            <button type="button" className="fl-icon-button" title={t("flows.editor.redo")} aria-label={t("flows.editor.redo")} disabled={!editable || !history.current.redo.length} onClick={() => restore("redo")}><Redo2 size={20}/></button>
-            <button type="button" className={`fl-tab ${side === "activity" ? "on" : ""}`} aria-label={t("flows.nav.activity")} title={t("flows.nav.activity")} onClick={() => showSide("activity")}><Clock3 size={18}/></button>
-            <button type="button" className={`fl-tab ${side === "checks" ? "on" : ""}`} title={t("flows.editor.checks")} aria-label={t("flows.editor.checks")} onClick={() => showSide("checks")}><CircleAlert size={18}/></button>
-            <button type="button" className={`fl-tab ${side === "versions" ? "on" : ""}`} title={t("flows.editor.versions")} aria-label={t("flows.editor.versions")} onClick={() => showSide("versions")}><History size={18}/></button>
-            <button type="button" className="fl-tab" title={t("flows.export.button")} aria-label={t("flows.export.button")} onClick={() => setExporting(true)}><Download size={18}/></button>
-            {administrator && editable && (flow.enabled ? flow.service : !organizationReview && !needsPersonalActivation(definition)) &&
-              <button type="button" className="fl-tab" disabled={!flow.enabled && !canRun} title={t(flow.enabled ? "flows.orgApprovals.title" : "flows.orgApprovals.organization")} aria-label={t(flow.enabled ? "flows.orgApprovals.title" : "flows.orgApprovals.organization")} onClick={() => setApprovals(true)}><ShieldCheck size={18}/></button>}
-            {editable && <button type="button" className="fl-icon-button" aria-label={t("flows.editor.trash")} title={t("flows.editor.trash")}
-              onClick={() => api.remove(id).then(() => { location.hash = "#/flows/mine"; }, (error: unknown) => setProblem(errorText(error)))}><Trash2 size={20}/></button>}
+            <IconButton icon={Undo2} label={t("flows.editor.undo")} disabled={!editable || !history.current.undo.length} onClick={() => restore("undo")}/>
+            <IconButton icon={Redo2} label={t("flows.editor.redo")} disabled={!editable || !history.current.redo.length} onClick={() => restore("redo")}/>
+            <span role="separator" aria-orientation="vertical"/>
+            <span className={`fl-status ${invalid ? "invalid" : ""}`} role="status">
+              <button type="button" className="fl-tab" title={t("flows.editor.checks")} aria-pressed={!adding && side === "checks"}
+                disabled={status !== "saved"} onClick={() => showSide("checks")}><StatusIcon size={18} aria-hidden/>{statusText}</button>
+            </span>
+            <button type="button" className="fl-tab" aria-pressed={!adding && side === "activity"} onClick={() => showSide("activity")}>
+              <List size={18} aria-hidden/>{t("flows.editor.side.activity")}
+            </button>
+            <Menu trigger={<Ellipsis size={20} aria-hidden/>} triggerClassName="fl-icon-button" triggerLabel={t("flows.editor.more")} entries={actions}/>
           </div>
         </header>
         <div className="fl-canvas" ref={canvas}>
+          <div className="fl-zoomed" style={zoom === 100 ? undefined : { transform: `scale(${zoom / 100})` }}>
+            <Chart definition={definition} functions={functions} starters={starters} findings={findings} inserting={adding?.slot} selected={side === "test" || side === "step" ? selected : undefined}
+              onSelect={(pointer) => { setSelected(pointer); if (side !== "test") showSide("step"); }}
+              onRemove={editable && side !== "test" ? remove : undefined} onInsert={editable && side !== "test" ? openPicker : undefined} onMove={editable && side !== "test" ? (pointer, slot) => move(pointer, slot) : undefined}
+              steps={side === "test" && test.value ? stepsByPointer(test.value) : undefined} ended={Boolean(test.value && finished(test.value.state))}/>
+          </div>
+        </div>
+        <div className="fl-canvas-tools">
           <div className="fl-zoom" role="toolbar" aria-label={t("flows.editor.zoom")}>
             <IconButton icon={ZoomOut} label={t("flows.editor.zoomOut")} disabled={zoom <= 30} onClick={() => changeZoom(-10)}/>
             <span className="fl-zoom-value" aria-live="polite">{zoom}%</span>
@@ -358,30 +394,24 @@ export function FlowEditor({ id, back, me }: { id: string; back: string; me?: st
             <span role="separator" aria-orientation="vertical"/>
             <IconButton icon={Maximize} label={t("flows.editor.fit")} onClick={fit}/>
           </div>
-          <div className="fl-zoomed" style={zoom === 100 ? undefined : { transform: `scale(${zoom / 100})` }}>
-            <Chart definition={definition} functions={functions} starters={starters} findings={findings} selected={side === "test" || side === "step" ? selected : undefined}
-              onSelect={(pointer) => { setSelected(pointer); if (side !== "test") showSide("step"); }}
-              onRemove={editable && side !== "test" ? remove : undefined} onInsert={editable && side !== "test" ? openPicker : undefined} onMove={editable && side !== "test" ? (pointer, slot) => move(pointer, slot) : undefined}
-              steps={side === "test" && test.value ? stepsByPointer(test.value) : undefined} ended={Boolean(test.value && finished(test.value.state))}/>
+          <div className="fl-run-controls">
+            <button type="button" className={`fl-tab ${side === "test" ? "on" : ""}`} disabled={!editable} onClick={() => showSide(side === "test" ? "step" : "test")}><FlaskConical size={18}/>{t("flows.editor.test")}</button>
+            <button type="button" role="switch" aria-checked={flow.enabled} className="fl-button primary" disabled={!editable || ((organizationReview || flow.service) && !administrator) || (!flow.enabled && !canRun)} onClick={turn}>
+              {flow.enabled ? t("flows.editor.turnOff") : t("flows.editor.turnOn")}</button>
           </div>
         </div>
-        <div className="fl-run-controls">
-          <button type="button" className={`fl-tab ${side === "test" ? "on" : ""}`} disabled={!editable} onClick={() => showSide(side === "test" ? "step" : "test")}><FlaskConical size={18}/>{t("flows.editor.test")}</button>
-          <button type="button" role="switch" aria-checked={flow.enabled} className="fl-button primary" disabled={!editable || ((organizationReview || flow.service) && !administrator) || (!flow.enabled && !canRun)} onClick={turn}>
-            {flow.enabled ? t("flows.editor.turnOff") : t("flows.editor.turnOn")}</button>
-        </div>
       </div>
-      <aside key={adding ? "add" : side === "step" ? selected : side} className="fl-side" aria-label={t(adding ? "flows.add.title" : side === "activity" ? "flows.nav.activity" : `flows.editor.side.${side}`)}>
-        {adding ? <AddStep key={adding.sequence + adding.index} definition={definition} slot={adding} functions={functions} starters={starters}
+      <aside key={adding ? "add" : side === "step" ? selected : side} className="fl-side" aria-label={t(adding ? "flows.add.title" : `flows.editor.side.${side}`)}>
+        {adding ? <AddStep definition={definition} insertion={adding} functions={functions} starters={starters}
           onClose={closePicker} onChoose={choose}/> : <>
           {side === "step" && <StepPanel file={id} definition={definition} node={node} selected={selected} functions={functions} starters={starters} findings={findings ?? []} editable={editable} activeSchedule={flow.enabled ? flow.schedule : undefined}
             onChange={change} onRemove={remove} onMove={shift} onPlace={move}/>}
           {side === "step" && selected === STARTER && startsOnAgent(definition) && <Judgments id={id} locale={locale}/>}
-          {side === "activity" && <div className="fl-panel"><h2>{t("flows.nav.activity")}</h2><Activity compact onlyFlow={id}/></div>}
-          {side === "checks" && <Checks findings={findings} nodes={all} onPick={(pointer) => { setSelected(pointer); setSide("step"); }}/>}
+          {side === "activity" && <div className="fl-panel"><h2>{t("flows.editor.side.activity")}</h2><Activity compact onlyFlow={id}/></div>}
+          {side === "checks" && <Checks findings={findings} nodes={all} onPick={reveal}/>}
           {side === "versions" && <Versions id={id} flow={flow} revision={revision.current} locale={locale}/>}
-          {side === "test" && <TestRun flow={flow} definition={definition} revision={revision.current} starters={starters} run={test.value} reload={() => void test.reload()}
-            onRun={(started) => { setRunId(started); setSelected(STARTER); }} selected={selected} me={me} canRun={canRun}/>}
+          {side === "test" && <TestRun flow={flow} definition={definition} first={nodes[0]} revision={revision.current} starters={starters} run={test.value} reload={() => void test.reload()}
+            onRun={(started) => { setRunId(started); setSelected(STARTER); }} selected={selected} node={node} me={me} canRun={canRun}/>}
         </>}
       </aside>
     </div>
@@ -492,58 +522,80 @@ function Versions({ id, flow, revision, locale }: { id: string; flow: FlowView; 
 }
 
 /** Chooses what is added at a + point: a Check if, a loop, a wait, a failure path, an approval, or any step a module offers to flows. */
-function AddStep({ definition, slot, functions, starters, onClose, onChoose }: {
-  definition: FlowDocument; slot: Slot; functions: Map<string, FlowFunction>; starters: FlowStarter[]; onClose(): void;
+function AddStep({ definition, insertion, functions, starters, onClose, onChoose }: {
+  definition: FlowDocument; insertion: Insertion; functions: Map<string, FlowFunction>; starters: FlowStarter[]; onClose(): void;
   onChoose(choice: Choice): void;
 }) {
   const t = useT();
   const available = useLoaded(api.suggestionAvailability, []);
+  const { slot, path, detail } = insertion;
+  const phone = useFormFactor() === "mobile";
+  const search = useRef<HTMLInputElement>(null);
+  const close = useRef<HTMLButtonElement>(null);
   const [ask, setAsk] = useState(false);
+  useEffect(() => {
+    if (!ask && !phone) search.current?.focus();
+  }, [ask, phone, slot]);
   const choices = useMemo(() => [...functions.values()], [functions]);
   const suggestions = useMemo(() => suggestedSteps(definition, slot, functions, starters, t), [definition, slot, functions, starters, t]);
-  return <div className="fl-add" role="dialog" aria-labelledby="fl-add-title" onKeyDown={(event) => {
-    if (event.key === "Escape") { event.stopPropagation(); onClose(); }
-  }}>
+  const content = <>
     <div className="fl-add-head">
       <h2 id="fl-add-title">{t("flows.add.title")}</h2>
       {available.value?.state === "ready" && <button type="button" className="fl-text-button" aria-pressed={ask} onClick={() => setAsk(!ask)}>
         {t(ask ? "flows.suggest.browse" : "flows.suggest.ask")}
       </button>}
-      <button type="button" className="fl-icon-button" aria-label={t("flows.add.close")} onClick={onClose}><X size={20}/></button>
+      <button ref={close} type="button" className="fl-icon-button" aria-label={t("flows.add.close")} onClick={onClose}><X size={20}/></button>
     </div>
-    {ask ? <AiStepPicker definition={definition} slot={slot} functions={functions} starters={starters} choices={choices} onChoose={onChoose}
-      fallback={suggestions}/> : <CapabilityPicker functions={choices} suggestions={suggestions}
+    {path.length > 0 && <div className="fl-insertion" aria-live="polite">
+      <strong>{path.join(" › ")}</strong>{detail && <span>{detail}</span>}
+    </div>}
+    {ask ? <AiStepPicker key={`${slot.sequence}#${slot.index}`} definition={definition} slot={slot} functions={functions} starters={starters} choices={choices} onChoose={onChoose}
+      fallback={suggestions}/> : <CapabilityPicker searchRef={search} compact={phone} functions={choices} suggestions={suggestions}
       onChoose={({ choice }) => { if (choice.kind !== "event") onChoose(choice); }}/>}
-  </div>;
+  </>;
+  if (phone) return <Modal className="fl-add fl-add-sheet" labelledBy="fl-add-title" focus={close} onClose={onClose}>{content}</Modal>;
+  return <div className="fl-add" role="dialog" aria-labelledby="fl-add-title" onKeyDown={event => {
+    if (event.key === "Escape" && !event.defaultPrevented && !event.nativeEvent.isComposing) { event.stopPropagation(); onClose(); }
+  }}>{content}</div>;
 }
 
 /** A test run of the draft on chosen input, watched card by card on the chart (FLW-021). */
-function TestRun({ flow, definition, revision, starters, run, reload, onRun, selected, me, canRun }: {
+function TestRun({ flow, definition, first, revision, starters, run, reload, onRun, selected, node, me, canRun }: {
+  first?: FlowNode; node?: FlowNode;
   flow: FlowView; definition: FlowDocument; revision: number; starters: FlowStarter[]; run?: FlowRunView; reload(): void;
-  onRun(id: string): void; selected: string; me?: string; canRun: boolean;
+  onRun(id?: string): void; selected: string; me?: string; canRun: boolean;
 }) {
   const t = useT();
   const type = (definition.schedule as { on?: { one?: { with?: { type?: string } } } } | undefined)?.on?.one?.with?.type;
   const events = useLoaded(signal => type ? api.recentEvents(type, signal) : Promise.resolve([]), [type]);
   const [picked, setPicked] = useState<string>("");
   const [values, setValues] = useState<Record<string, string>>({});
+  const changeValue = (key: string, value: string) => {
+    setValues({ ...values, [key]: value });
+    if (run && finished(run.state)) onRun(undefined);
+  };
   const [problem, setProblem] = useState("");
-  const schema = definition.input?.schema?.document as { properties?: Record<string, { type?: string }>; required?: string[] } | undefined;
+  const schema = definition.input?.schema?.document as { properties?: Record<string, { type?: string; title?: string }>; required?: string[] } | undefined;
+  const manual = Object.fromEntries(Object.entries(values).filter(([, value]) => value !== "").map(([key, value]) => {
+    const kind = schema?.properties?.[key]?.type;
+    if (kind === "number" || kind === "integer") return [key, Number(value)];
+    if (kind === "boolean") return [key, value === "true"];
+    return [key, value];
+  }));
+  const predicted = !run && canRun && !definition.schedule && Object.keys(manual).length ? previewPath(first, manual) : undefined;
   const start = async () => {
     setProblem("");
-    let input: unknown;
+    let input: unknown = manual;
     if (type) {
       const event = (events.value ?? []).find((entry) => entry.id === picked);
       const data = starters.find((entry) => entry.type === type)?.data as { properties?: Record<string, { type?: string }> } | undefined;
       input = [event ?? { id: "sample", type, subject: "sample", data: Object.fromEntries(Object.entries(data?.properties ?? {}).map(([key, value]) => [key, value.type === "number" || value.type === "integer" ? 1 : value.type === "boolean" ? true : `sample ${key}`])) }];
-    } else {
-      const typed = (key: string, value: string) => schema?.properties?.[key]?.type === "number" || schema?.properties?.[key]?.type === "integer" ? Number(value) : schema?.properties?.[key]?.type === "boolean" ? value === "true" : value;
-      input = Object.fromEntries(Object.entries(values).filter(([, value]) => value !== "").map(([key, value]) => [key, typed(key, value)]));
     }
     try { onRun((await api.run({ id: flow.id, mode: "test", revision, input })).run); } catch (error) { setProblem(errorText(error)); }
   };
   const mine = Boolean(me && run?.actor?.id === me);
-  const reached = run && selected !== STARTER && run.steps.some((step) => step.pointer === selected) ? selected
+  const recorded = node ? runPointer(node) : selected;
+  const reached = run && selected !== STARTER && run.steps.some((step) => step.pointer === recorded) ? recorded
     : run?.steps.find((step) => step.state === "waiting" || step.state === "failed")?.pointer;
   return <div className="fl-panel-form fl-test">
     <h2>{t("flows.test.title")}</h2>
@@ -555,15 +607,23 @@ function TestRun({ flow, definition, revision, starters, run, reload, onRun, sel
         {String(event.data.subject ?? event.data.name ?? event.subject ?? event.id)} · {displayDateTime(event.time)}</label>)}
     </fieldset> : Object.keys(schema?.properties ?? {}).length > 0 ? <fieldset className="fl-test-input">
       <legend>{t("flows.test.values")}</legend>
-      {Object.entries(schema?.properties ?? {}).map(([key]) => <div key={key} className="fl-field"><label htmlFor={`fl-test-${key}`}>{key}{schema?.required?.includes(key) ? " *" : ""}</label>
-        <input id={`fl-test-${key}`} value={values[key] ?? ""} onChange={(event) => setValues({ ...values, [key]: event.target.value })}/></div>)}
+      {Object.entries(schema?.properties ?? {}).map(([key, field]) => <div key={key} className="fl-field">
+        <label htmlFor={`fl-test-${key}`}>{field.title || key}{schema?.required?.includes(key) ? " *" : ""}</label>
+        {field.type === "boolean"
+          ? <SelectControl id={`fl-test-${key}`} value={values[key] ?? ""} onChange={event => changeValue(key, event.target.value)}>
+            <option value="">—</option><option value="true">{t("flows.panel.yes")}</option><option value="false">{t("flows.panel.no")}</option>
+          </SelectControl>
+          : <input id={`fl-test-${key}`} type={field.type === "number" || field.type === "integer" ? "number" : "text"}
+            step={field.type === "integer" ? 1 : "any"} value={values[key] ?? ""} onChange={event => changeValue(key, event.target.value)}/>}
+      </div>)}
+      {predicted && <p className="fl-field-hint" role="status">{t("flows.condition.preview", { path: predicted })}</p>}
     </fieldset> : null}
     <button type="button" className="fl-button primary" disabled={!canRun} title={canRun ? undefined : t("flows.test.fixFirst")} onClick={start}><FlaskConical size={16}/>{t("flows.test.start")}</button>
     {problem && <p className="fl-error" role="alert">{problem}</p>}
     {run && <>
       <RunSummary run={run} flow={flow} mine={mine} onChanged={reload}/>
       <p className="fl-field-hint">{t("flows.test.pick")}</p>
-      {reached && <StepDetail run={run} pointer={reached} mine={mine} onChanged={reload}/>}
+      {reached && <StepDetail run={run} pointer={reached} node={reached === recorded ? node : undefined} mine={mine} onChanged={reload}/>}
     </>}
   </div>;
 }

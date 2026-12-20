@@ -226,8 +226,8 @@ export const approvalsMigrations: Migration[] = [
   { id: 637, name: "approvals chain steps and decisions", sqlite: migration637("INTEGER"), postgres: migration637("BIGINT") },
   { id: 638, name: "approvals comments and chat card bindings", sqlite: migration638("INTEGER"), postgres: migration638("BIGINT") },
   { id: 639, name: "approvals away delegates and ax1 agent delegations", sqlite: migration639("INTEGER"), postgres: migration639("BIGINT") },
-  { id: 875, name: "scope approval cover and link approved leave", sqlite: approvalCover, postgres: approvalCover },
-  { id: 876, name: "approval categories and report subscriptions", sqlite: classification("INTEGER"), postgres: classification("BIGINT") },
+  { id: 877, name: "scope approval cover and link approved leave", sqlite: approvalCover, postgres: approvalCover },
+  { id: 878, name: "approval categories and report subscriptions", sqlite: classification("INTEGER"), postgres: classification("BIGINT") },
 ];
 
 export const approvalsTables = [

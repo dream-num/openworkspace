@@ -165,7 +165,7 @@ export const calendarApi = {
   remove: (input: { event: string; scope?: Scope; recurrenceId?: string }) => callCapability<{ deleted: boolean }>("calendar.event.delete", input),
   respond: (input: { event: string; recurrenceId?: string; response: Response; update?: string }) =>
     callCapability<{ response: Response; update?: string; agentName?: string; label?: string }>("calendar.event.respond", input),
-  freeBusy: (input: { people?: string[]; calendars?: string[]; from: Instant; to: Instant; timeZone: TimeZoneId }) =>
+  freeBusy: (input: { excludeEventId?: string; people?: string[]; calendars?: string[]; from: Instant; to: Instant; timeZone: TimeZoneId }) =>
     callCapability<{ calendars: BusyAnswer[] }>("calendar.freebusy.query", input).then((answer) => answer.calendars),
   access: (calendar: string) => callCapability<AccessList>("calendar.access.list", { calendar }),
   share: (calendar: string, subject: CalendarShareSubject, level: AccessLevel) => callCapability<AccessList>("calendar.access.share", { calendar, subject, level }),

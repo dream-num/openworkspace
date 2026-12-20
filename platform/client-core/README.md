@@ -25,6 +25,12 @@ Technical design: [DESIGN.md](DESIGN.md). Implementation plan: [PLAN.md](PLAN.md
 
 ## Offers to others
 
+Use `ui/DateRangeField` for calendar-day selection (G3, G5, prepare). `DateRangeField` keeps each native input and its label together with the shared calendar. Use `DateRangeFields` for paired filters. The picker returns ordered civil dates and tracks a draft locally until selection is complete. A host supplies bounds, the initial mode and, for appointments, a duration summary. See [date selection](../../docs/ui/calendar.md#date-selection).
+
+An app can register a lazy `AvailabilityCard` for time selection (L1, prepare). Hosts resolve `availabilityCard(session?.servicesOff)` from the apps entry point. The provider handles availability permissions and returns the proposed slot to the host.
+
+Use `useMeetingScheduler()` from the `meeting-scheduler` entry point for the full booking flow. A host renders `view` and offers the action when `open` is available. The registered `meetingScheduler` supplies the lazy editor, resolves its calendar and handles saving and invitations. The host can provide context and an optional callback for the saved day.
+
 The optional file revision comparison accepts fixed labels for an exact revision pair. The file provider owns rendering and checks access to each revision.
 
 Apps can contribute `AgentIdentityFields` beside `AgentFace` (CA12). The host owns form state and saving. The controls load on demand.

@@ -1,3 +1,4 @@
+import { LocalDateField } from "@open-workspace/client-core/ui/TextField";
 import { useMemo, useState } from "react";
 import { Dialog } from "@open-workspace/client-core/home/dialogs";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
@@ -164,7 +165,7 @@ export function PlanControls({ goal, edit: editGoal, reload, initial, dismiss }:
       <form onSubmit={event => { event.preventDefault(); void save({ ...plan, milestones: [...remaining, draft] }); }}>
         <label>{t("projects.plan.name")}<input required autoFocus maxLength={240} value={draft.title}
           onChange={event => setDraft({ ...draft, title: event.target.value })}/></label>
-        <label>{t("projects.plan.date")}<input type="date" required value={draft.date} onChange={e => setDraft({ ...draft, date: e.target.value })}/></label>
+        <label>{t("projects.plan.date")}<LocalDateField type="date" required value={draft.date} onChange={e => setDraft({ ...draft, date: e.target.value })}/></label>
         <label className="prj-check"><input type="checkbox" checked={draft.done} onChange={e => setDraft({ ...draft, done: e.target.checked })}/>{t("projects.plan.reached")}</label>
         {!!tasks.size && <><label>{t("projects.plan.tasks")} · {draft.taskIds.length}
           <input type="search" placeholder={t("projects.plan.find")} value={search} onChange={e => { setSearch(e.target.value); setLimit(50); }}/></label>

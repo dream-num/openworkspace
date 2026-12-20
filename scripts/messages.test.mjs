@@ -9,12 +9,39 @@ import { flowTemplates } from "../modules/automation/server/draft.ts";
 import flows from "../modules/automation/client/messages.zh-CN.ts";
 import { formTemplates } from "../modules/forms/contracts/templates.ts";
 import forms from "../modules/forms/client/messages.zh-CN.ts";
+import { starterGroups } from "../modules/office/server/starter-groups.ts";
 import { localTemplate, officeStarters } from "../modules/office/client/templates.ts";
 import { siteStarters } from "../modules/sites/client/starter-titles.ts";
 import { applyLocale, getLocale, missingMessages, registerMessages, translateText } from "../platform/client-core/src/i18n/index.ts";
 import { approvalStarterTemplates } from "../platform/core/src/approvals.ts";
 import { brandImages } from "../platform/server-core/src/config/brand.ts";
 import { catalogProblems } from "./message-catalogs.ts";
+import { uiContentProblems } from "./ui-content.ts";
+
+test("UI checks cover translated loading placeholders and literal accessible text", () => {
+  const check = source => uiContentProblems(source, id => id === "demo.wait" ? "Loading changes…" : "Loading failed.");
+  for (const source of [
+    "<input placeholder='Search files'/>",
+    '<button onClick={() => open()} aria-description="Open editor"/>',
+    '<Button icon={<Check/>} aria-label="Open"/>',
+    '<button disabled={count > 0} title="Open"/>',
+    '<button aria-label={"Open"}/>',
+    '<button data-tooltip="Create"/>',
+    '<div role="status">{t("demo.wait")}</div>',
+    '<p>Loading…</p>',
+    '<Suspense fallback={t("demo.wait")}>',
+    '<React.Suspense fallback={<Spinner/>}>',
+  ]) assert.equal(check(source).length, 1, source);
+  for (const source of [
+    '<input placeholder={t("demo.search")}/>',
+    'options.header.title = "editor.comments.title"',
+    'const title = "editor.title"',
+    '<div role="alert">{t("demo.error")}</div>',
+    '<button disabled>{t("demo.wait")}</button>',
+    '<Suspense fallback={<LoadingBar label={t("demo.wait")}/>}>',
+    '<progress value={transferred} max={total}/>',
+  ]) assert.deepEqual(check(source), [], source);
+});
 
 test("paired catalogs reject missing, blank, orphaned and incompatible messages (GLB-021)", async () => {
   const source = { "app.notice": "{named, select, yes {Hello {name}} other {Hello}}" };
@@ -102,13 +129,32 @@ test("every approval starter translates labels without changing stored choices o
   }
 });
 
-test("the new gallery keeps the same English titles and subtitles in both catalogs", async () => {
+test("every built-in has a default category in both languages without changing its identity", async () => {
+  const english = (await import("../platform/client-core/src/i18n/messages.ts")).default;
+  const chinese = (await import("../platform/client-core/src/i18n/zh-CN.ts")).default;
+  const groups = [...officeStarters, ...siteStarters.map(entry => ({ ...entry, kind: "site" })),
+    ...formTemplates.map(entry => ({ ...entry, kind: "form" }))];
+  assert.equal(groups.length, 180);
+  const catalog = {};
+  for (const { kind, category, id } of groups) {
+    const categories = catalog[kind] ??= {};
+    (categories[category] ??= []).push(id);
+  }
+  assert.deepEqual(starterGroups, catalog);
+  for (const entry of groups) {
+    const key = `workspace.templates.category.${entry.category}`;
+    assert.ok(english[key] && chinese[key], entry.id);
+  }
+});
+
+test("Office localizes every gallery title and subtitle while Sites retains its English catalog", async () => {
   const office = (await import("../modules/office/client/messages.zh-CN.ts")).default;
   const sites = (await import("../modules/sites/client/messages.zh-CN.ts")).default;
   function check(catalog, module, kind, { id, name, subtitle }) {
     for (const [key, value] of Object.entries({ name, subtitle })) {
       const message = `${module}.template.${kind}.${id}.${key}`;
-      assert.equal(catalog[message], value, message);
+      if (module === "office") assert.match(catalog[message], /\p{Script=Han}/u, message);
+      else assert.equal(catalog[message], value, message);
       assert.doesNotMatch(value, /\p{Script=Han}/u, message);
     }
   }

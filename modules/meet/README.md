@@ -23,6 +23,10 @@ Meet details and the Drive recording reader can follow the current transcript wh
 - The Meet client, which follows Google Meet
 - The entry to a meeting's recordings, transcripts and minutes, each owned by its own module
 
+**New meeting → Schedule meeting** opens Calendar's Find a time on the selected day (R2, prepare). Saving selects the meeting date in Meet. The confirmation links to the saved event in Calendar. Instant calls and creating a reusable link remain separate actions.
+
+A timed meeting created or rescheduled through Meet observes the same organization limit as a call. The default is 24 hours and administrators can set up to 1800 minutes. Calendar proposes a 30-minute meeting and checks the limit on each timed appointment independently of how long a series runs.
+
 ## Preparing to join
 
 The lobby helps people **prepare** for a discussion. A named meeting shows its title and, for named members, a limited preview of people already present. A host or co-host can request automatic notes for eligible transcripts. This choice is independent of recording, transcription and delegating the meeting to an agent.

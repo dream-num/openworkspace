@@ -1,10 +1,11 @@
+import { DateRangeFields } from "@open-workspace/client-core/ui/DateRangeField";
 import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { emptyFileQuery, formatFileQuery, splitSearchWords, type FileLocation, type FileQuery } from "@open-workspace/core/file-query";
 import { Dialog } from "@open-workspace/client-core/home/dialogs";
 import { useT } from "@open-workspace/client-core/i18n";
 import { Select } from "@open-workspace/client-core/ui/Select";
 import { TextField } from "@open-workspace/client-core/ui/TextField";
-import { plainDate, presetOf, presetRange } from "./search";
+import { lastIncludedDay, modifiedRange, plainDate, presetOf, presetRange } from "./search";
 
 /*
  * Advanced search (DS1), the reference product's dialog with what the workspace has: type, owner, the words of the
@@ -15,12 +16,6 @@ import { plainDate, presetOf, presetRange } from "./search";
 type Choice = { id: string; label: string };
 const dateChoices = ["any", "today", "yesterday", "week", "month", "quarter", "custom"] as const;
 type DateChoice = (typeof dateChoices)[number];
-
-/** Shifts a plain date `YYYY-MM-DD` by whole calendar days, so a custom `[after, before)` range cannot be empty. */
-function shiftDay(date: string, delta: number): string {
-  const [year, month, day] = date.split("-").map(Number);
-  return plainDate(new Date(year, month - 1, day + delta));
-}
 
 function rangeOf(choice: DateChoice, now = new Date()): Pick<FileQuery, "after" | "before"> {
   const day = (back: number) => plainDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() - back));
@@ -64,16 +59,16 @@ export default function AdvancedSearch({ initial, types, owners, labels, onSearc
   const [starred, setStarred] = useState(Boolean(initial.starred));
   const [date, setDate] = useState<DateChoice>(choiceOf(initial));
   const [after, setAfter] = useState(initial.after ?? "");
-  const [before, setBefore] = useState(initial.before ?? "");
+  const [through, setThrough] = useState(() => lastIncludedDay(initial.before));
   const [label, setLabel] = useState(initial.label ?? "");
 
   function reset() {
-    setType(""); setOwner(""); setWords(""); setName(""); setLocation(""); setTrashed(false); setStarred(false); setDate("any"); setAfter(""); setBefore(""); setLabel("");
+    setType(""); setOwner(""); setWords(""); setName(""); setLocation(""); setTrashed(false); setStarred(false); setDate("any"); setAfter(""); setThrough(""); setLabel("");
   }
   function submit(event: FormEvent) {
     event.preventDefault();
-    if (date === "custom" && after && before && after >= before) return;
-    const range = date === "custom" ? { after: after || undefined, before: before || undefined } : rangeOf(date);
+    if (date === "custom" && after && through && after > through) return;
+    const range = date === "custom" ? modifiedRange(after, through) : rangeOf(date);
     onSearch({
       words: splitSearchWords(words), title: splitSearchWords(name),
       ...(type ? { type } : {}),
@@ -83,7 +78,7 @@ export default function AdvancedSearch({ initial, types, owners, labels, onSearc
       ...(label ? { label } : {}),
     });
   }
-  const invalidRange = date === "custom" && Boolean(after && before && after >= before);
+  const invalidRange = date === "custom" && Boolean(after && through && after > through);
   const extraType = type && !types.some((choice) => choice.id === type) ? type : undefined;
   const extraOwner = owner && owner !== "me" && owner !== "-me" && !owners.some((choice) => choice.id === owner) ? owner : undefined;
   const extraOwnerLabel = extraOwner
@@ -131,10 +126,10 @@ export default function AdvancedSearch({ initial, types, owners, labels, onSearc
           <Select id={`${id}-date`} value={date} onChange={(event) => setDate(event.target.value as DateChoice)}>
             {dateChoices.map((choice) => <option key={choice} value={choice}>{t(`drive.search.date.${choice}`)}</option>)}
           </Select>
-          {date === "custom" && <span className="dr-advanced-dates">
-            <label>{t("drive.search.after")}<input type="date" value={after} max={before ? shiftDay(before, -1) : undefined} onChange={(event) => setAfter(event.target.value)}/></label>
-            <label>{t("drive.search.before")}<input type="date" value={before} min={after ? shiftDay(after, 1) : undefined} onChange={(event) => setBefore(event.target.value)}/></label>
-          </span>}
+          {date === "custom" && <div className="dr-advanced-dates">
+            <DateRangeFields startLabel={t("drive.search.after")} endLabel={t("drive.search.before")} start={after} end={through}
+              limitStart onRange={(first, last) => { setAfter(first); setThrough(last); }}/>
+          </div>}
         </>)}
         {(labels.length > 0 || extraLabel) && field("label", t("drive.labels.filter"), <Select id={`${id}-label`} value={label} onChange={(event) => setLabel(event.target.value)}>
           <option value="">{t("drive.search.any")}</option>
@@ -150,22 +145,22 @@ export default function AdvancedSearch({ initial, types, owners, labels, onSearc
   </Dialog>;
 }
 
-/** The Modified filter's custom range: changed on or after one day, and before another. */
+/** The Modified filter's custom range: both days shown are included. */
 export function DateRangeDialog({ initial, onApply, onClose }: { initial: FileQuery; onApply(range: Pick<FileQuery, "after" | "before">): void; onClose(): void }) {
   const t = useT();
   const [after, setAfter] = useState(initial.after ?? "");
-  const [before, setBefore] = useState(initial.before ?? "");
-  const invalidRange = Boolean(after && before && after >= before);
+  const [through, setThrough] = useState(() => lastIncludedDay(initial.before));
+  const invalidRange = Boolean(after && through && after > through);
   return <Dialog title={t("drive.search.customRange")} className="dr-advanced dr-date-range" onClose={onClose}>
-    <form onSubmit={(event) => { event.preventDefault(); if (!invalidRange) onApply({ after: after || undefined, before: before || undefined }); }}>
-      <span className="dr-advanced-dates">
-        <label>{t("drive.search.after")}<input type="date" value={after} max={before ? shiftDay(before, -1) : undefined} onChange={(event) => setAfter(event.target.value)}/></label>
-        <label>{t("drive.search.before")}<input type="date" value={before} min={after ? shiftDay(after, 1) : undefined} onChange={(event) => setBefore(event.target.value)}/></label>
-      </span>
+    <form onSubmit={(event) => { event.preventDefault(); if (!invalidRange) onApply(modifiedRange(after, through)); }}>
+      <div className="dr-advanced-dates">
+        <DateRangeFields startLabel={t("drive.search.after")} endLabel={t("drive.search.before")} start={after} end={through}
+          limitStart onRange={(first, last) => { setAfter(first); setThrough(last); }}/>
+      </div>
       <div className="dialog-actions">
-        <button type="button" className="text-button" onClick={() => { setAfter(""); setBefore(""); }}>{t("drive.search.clearAll")}</button>
+        <button type="button" className="text-button" onClick={() => { setAfter(""); setThrough(""); }}>{t("drive.search.clearAll")}</button>
         <button type="button" className="secondary" onClick={onClose}>{t("workspace.cancel")}</button>
-        <button type="submit" className="primary" disabled={(!after && !before) || invalidRange}>{t("drive.search.apply")}</button>
+        <button type="submit" className="primary" disabled={(!after && !through) || invalidRange}>{t("drive.search.apply")}</button>
       </div>
     </form>
   </Dialog>;

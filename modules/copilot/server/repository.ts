@@ -37,7 +37,8 @@ export interface StoredRun {
   target?: RunTarget;
   /** Task-only source receipts and turn attachments share the stored context JSON with ordinary runs' editor context. Absence means unknown. */
   context?: ((NonNullable<RunView["context"]> & { attachments?: RunAttachment[] }) | { attachments: RunAttachment[] }
-    | { mentionRead: ResourceRef[] } | SelectedRunSources | { searchPassages: SelectedRunSources["passages"] }) & {
+    | { historyFiles: string[] } | { mentionRead: ResourceRef[] } | SelectedRunSources | { searchPassages: SelectedRunSources["passages"] }) & {
+      historyFiles?: string[];
       searchPassages?: SelectedRunSources["passages"];
     };
   profileVersion: string;
@@ -47,7 +48,7 @@ export interface StoredRun {
   endedAt?: number;
   error?: string;
   /** Private step metadata is never exposed in the public run view. */
-  steps: (RunStep & { pendingRequest?: string; addressReviews?: { groupId: string; addressHash: string; version: string; reviewHash?: string }[] })[];
+  steps: (RunStep & { readReference?: import("./lookup.ts").PriorRead; calendarRange?: { from: string; to: string; timeZone: string }; pendingRequest?: string; addressReviews?: { groupId: string; addressHash: string; version: string; reviewHash?: string }[] })[];
   /** What the run made: the files a call answered with. */
   artifacts: ResourceRef[];
   /** The skills it was given (WA6). */

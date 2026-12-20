@@ -1,21 +1,8 @@
-import { expect, test, type Locator } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { instant } from "../platform/intl/src/time";
-import { madeSheet, openProduct, SERVER, startEmpty, tool } from "./support/workspace";
+import { expectSingleFocusRing, madeSheet, openProduct, SERVER, startEmpty, tool } from "./support/workspace";
 
 test.beforeEach(startEmpty);
-
-async function expectSingleFocusRing(field: Locator) {
-  await field.focus();
-  await expect(field).toBeFocused();
-  const wrapper = field.locator("..");
-  await expect(wrapper).toHaveCSS("outline-style", "solid");
-  await expect(wrapper).toHaveCSS("outline-width", "2px");
-  await expect(field).toHaveCSS("border-top-width", "0px");
-  await expect(field).toHaveCSS("outline-style", "none");
-  await expect(field).toHaveCSS("box-shadow", "none");
-  await field.press("Tab");
-  await expect(wrapper).toHaveCSS("outline-style", "none");
-}
 
 test("project search fields show a single focus ring and standalone fields keep their border", async ({ page, request }) => {
   const project = await tool(request, "projects_project_create", { title: "Launch preparation" });
@@ -144,8 +131,11 @@ test("the overview counts a calendar event only once and keeps project actions i
   }
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/#/projects/p/" + project.id);
-  await expect(page.getByRole("link", { name: new RegExp(title) })).toHaveCount(1);
+  await expect(page.locator(".po-appointment .po-line").filter({ hasText: title })).toHaveCount(1);
+  await expect(page.locator(".po-event-graph")).toHaveAttribute("href", /section=graph&focus=/);
+  await page.getByRole("button", { name: "Project actions" }).click();
   await expect(page.getByTestId("goal-archive-btn")).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press("Escape");
   await expect(page.getByRole("button", { name: "More", exact: true })).toBeInViewport();
   await page.getByRole("button", { name: "Progress", exact: true }).click();
   await expect(page.locator(".pt-entry").filter({ hasText: title })).toHaveCount(1);

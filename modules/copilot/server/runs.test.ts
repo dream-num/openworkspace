@@ -390,6 +390,24 @@ test("a pin distinguishes sources within the same resource and ignores paginatio
   }
 });
 
+test("pins keep the identifiers needed to read a project, decision policies or site without using them as names", () => {
+  for (const [providerId, type, capability, key] of [
+    ["projects.project", "projects.project", "projects.project.get", "projectId"],
+    ["projects.detail", "projects.decision", "projects.policy.listPins", "decisionId"],
+    ["sites.editor", "drive.file", "sites.file.read", "site"],
+  ]) {
+    const resource = { workspace: ada.workspace, type, id: "internal-id" };
+    const input = { [key]: resource.id, ...(key === "site" && { path: "index.html" }) };
+    const ref = { resource, capability, description: "Source", input };
+    const pinned = pinnedContext({
+      contextId: "page", moduleId: providerId.split(".")[0], surfaceId: "page", providerId,
+      sight: "content", note: "", resources: [{ ref: resource, may: { read: true, edit: false } }], refused: [],
+      contentRefs: [{ ...ref, input: { ...input, draft: "unsent", revision: 7 } }],
+    });
+    assert.deepEqual(pinned, { name: "", contentRefs: [ref] });
+  }
+});
+
 test("a Sites element selected at a draft offset cannot be pinned across revisions", () => {
   const resource = { workspace: ada.workspace, type: "drive.file", id: "launch-site" };
   const input = { site: resource.id, path: "index.html", start: 12, version: 7 };
@@ -500,6 +518,42 @@ test("a delegated tool uses its current grant role and scopes", async () => {
   assert.equal(observed?.delegation?.grant, via.grant);
 });
 
+test("a concrete spreadsheet proposal can only enter review on the authorized file", async t => {
+  const ref = { workspace: ada.workspace, type: "drive.file", id: "allocation" };
+  const surface = { schemaVersion: 1 as const, workspaceId: ada.workspace, contextId: "book", moduleId: "office", surfaceId: "sheet:allocation",
+    providerId: "office.sheet", resources: [ref], contentRefs: [], capturedAt: Date.now() };
+  const entries = [catalogTool("office.sheet.write", "office", "command"), catalogTool("drive.file.trash", "drive", "command")];
+  const outcomes: string[][] = [];
+  let enabled = false, edit = true;
+  const catalog = registry(entries);
+  Object.assign(catalog, { execute: async (id: string) => id === "office.review.get" ? { id: ref.id, enabled } : undefined });
+  const runs = createRuns({
+    registry: catalog, repository: memoryCopilot(), profiles, settings,
+    contexts: { resolve: async () => ({ ...surface, sight: "file", resources: [{ ref, kind: "sheet", revision: 7, may: { read: true, edit } }], refused: [], note: "" }), revisionOf: async () => 7 },
+    provider: {
+      ...scripted(async () => assert.fail()), toolDiscovery: true,
+      start(task, tools, hooks) {
+        outcomes.push(tools.filter(tool => tool.effect !== "none").map(tool => tool.capability));
+        return scripted(async () => ({ state: "done", answer: "OK" })).start(task, tools, hooks);
+      },
+    },
+  });
+  t.after(() => runs.close());
+  async function ask(prompt = "Propose an allocation of 107.25.") {
+    const run = await runs.start({ prompt, context: surface }, ada);
+    for await (const _event of runs.follow(run.id, 0, ada, AbortSignal.timeout(5000))) { /* to its end */ }
+  }
+  await ask();
+  await ask("请提议配额为305。");
+  enabled = true;
+  await ask();
+  await ask("请提议配额为305。");
+  await ask("Propose alternatives for our allocation.");
+  edit = false;
+  await ask();
+  assert.deepEqual(outcomes, [[], [], ["office.sheet.write"], ["office.sheet.write"], [], []]);
+});
+
 test("a queued model call rechecks the delegated grant and any new confirmation before sending selected cells", async () => {
   for (const change of ["none", "withdraw", "item", "ask", "confirmed"] as const) {
     let current = true, ask = change === "confirmed", reads = 0;
@@ -554,6 +608,92 @@ test("a queued model call rechecks the delegated grant and any new confirmation 
   }
 });
 
+test("a read question cannot select writes or reuse a file after its access is gone", async t => {
+  const repository = memoryCopilot();
+  const entries = [catalogTool("office.doc.read", "office"), catalogTool("office.doc.write", "office", "command"),
+    ...Array.from({ length: 30 }, (_, i) => catalogTool("app" + i + ".item.list", "app" + i))];
+  const offered: string[][] = [];
+  const histories: unknown[] = [];
+  const runs = createRuns({
+    repository, registry: registry(entries), contexts, profiles, settings,
+    provider: {
+      ...scripted(async () => assert.fail()), toolDiscovery: true,
+      start(task, tools, hooks) {
+        offered.push(tools.map(tool => tool.name));
+        histories.push(task.history);
+        return scripted(async () => {
+          if (offered.length === 1) {
+            const tool = tools.find(t => t.capability === "office.doc.read")!;
+            hooks.event({ type: "tool.started", call: "read", tool, input: { id: "file-a" } });
+            hooks.event({ type: "tool.ended", call: "read", tool, isError: false, text: "Birch" });
+          }
+          return { state: "done", answer: "Birch" };
+        }).start(task, tools, hooks);
+      },
+    },
+  });
+  t.after(() => runs.close());
+  async function ask(prompt: string, session?: string) {
+    const run = await runs.start({ prompt, session }, ada);
+    for await (const _event of runs.follow(run.id, 0, ada, AbortSignal.timeout(5000))) { /* to its end */ }
+    return runs.read(run.id, ada);
+  }
+  const first = await ask("Which team is named in the contract?");
+  assert.equal(first.answer, "Birch");
+  assert.ok(!offered[0].includes("office_doc_write"));
+  assert.ok(!("readReference" in first.steps[0]));
+  assert.equal((await repository.run(ada.workspace, first.id))?.steps[0].readReference?.input.id, "file-a");
+  // The document service is unavailable. A fresh answer cannot use yesterday's authorization.
+  const second = await ask("Recheck the current team in the document.", first.session);
+  assert.doesNotMatch(second.answer, /Birch/);
+  assert.equal(offered.length, 1);
+  await ask("Tell me about a different project.", first.session);
+  assert.equal(JSON.stringify(histories.at(-1)).includes("Birch"), false);
+});
+
+test("a cell paraphrase keeps private dependencies after the original leaves the history window", async t => {
+  let access = true;
+  const repository = memoryCopilot();
+  const histories: string[] = [];
+  const runs = createRuns({
+    repository, registry: registry([catalogTool("office.sheet.cell.get", "office")]), contexts, profiles, settings,
+    documents: {
+      entry: async () => undefined,
+      find: async () => ({ id: "book", kind: "sheet", name: "Review", parentId: null, createdAt: 1, modifiedAt: 1 }),
+      capabilities: async () => ({
+        canRead: access, canComment: false, canEdit: false, canCreateChild: false, canMove: false,
+        canTrash: false, canDelete: false, canSeeAccess: false, canShare: false, canManageAccess: false,
+        canCopy: false, canDuplicate: false, canPrint: false, canDownload: false, canExport: false, canReadHistory: false,
+      }),
+    },
+    provider: {
+      ...scripted(async () => assert.fail()), toolDiscovery: true,
+      start(task, tools, hooks) {
+        histories.push(JSON.stringify(task.history));
+        return scripted(async () => {
+          if (histories.length === 1) {
+            const tool = tools.find(t => t.capability === "office.sheet.cell.get")!;
+            hooks.event({ type: "tool.started", call: "cell", tool, input: { id: "book", sheetId: "sheet", cell: "C3" } });
+            hooks.event({ type: "tool.ended", call: "cell", tool, isError: false, text: "orchard" });
+          }
+          return { state: "done", answer: histories.length <= 2 ? "orchard" : "unrelated" };
+        }).start(task, tools, hooks);
+      },
+    },
+  });
+  t.after(() => runs.close());
+  for (let i = 0; i < 22; i++) {
+    if (i === 2) access = false;
+    const run = await runs.start({ prompt: "Continue", session: "cell-history" }, ada);
+    for await (const _event of runs.follow(run.id, 0, ada, AbortSignal.timeout(5000))) { /* to its end */ }
+    assert.equal(JSON.stringify(await runs.read(run.id, ada)).includes("historyFiles"), false);
+    if (i === 1) assert.deepEqual((await repository.run(ada.workspace, run.id))?.context?.historyFiles, ["book"]);
+  }
+  assert.equal(histories.length, 22);
+  assert.match(histories[1], /orchard/);
+  assert.doesNotMatch(histories.slice(2).join(" "), /orchard/);
+});
+
 function catalogTool(id: string, module: string, kind: "query" | "command" = "query"): Partial<CatalogEntry> {
   return { id, module, kind, description: "Does something.", input: { type: "object" }, effect: kind === "query" ? "none" : "write", channels: ["mcp"], availability: { state: "ready" } };
 }
@@ -598,7 +738,11 @@ for (const lookup of [
   assert.equal(complete.answer, passage.text);
   assert.equal(complete.sourceSelection, undefined);
   assert.deepEqual(complete.sourceCitations, [{ kind: "workspace", passage }]);
-  const stored = (await repository.run(ada.workspace, complete.id))?.context;
+  const saved = (await repository.run(ada.workspace, complete.id))!;
+  const stored = saved.context;
+  await repository.putRun({ ...saved, steps: [...saved.steps,
+    { ...saved.steps[0], call: "make", capability: "office.document.create", outputFile: "derived-report" },
+  ] });
   assert.ok(stored && "sourceSelection" in stored && stored.searchPassages?.length);
   assert.deepEqual([stored.sourceSelection, stored.connections, stored.passages], [[], [], []],
     "a reader that only understands explicit selections cannot verify or replay the answer");
@@ -606,6 +750,8 @@ for (const lookup of [
   t.after(() => reopened.close());
   const [deferred] = (await reopened.session(complete.session, ada, true)).turns;
   assert.equal(deferred.searchSources, true);
+  assert.deepEqual(deferred.steps, []);
+  assert.equal((await reopened.read(complete.id, ada)).steps.at(-1)?.outputFile, "derived-report");
   assert.equal(deferred.answer, "");
   assert.deepEqual((await reopened.read(complete.id, ada)).sourceCitations, complete.sourceCitations);
   passage.updatedAt = 2;
@@ -621,7 +767,9 @@ for (const lookup of [
   const hidden = await reopened.read(complete.id, ada);
   assert.equal(hidden.answer, "");
   assert.deepEqual(hidden.sourceCitations, []);
+  assert.equal(hidden.steps.some(step => step.outputFile), false);
   readable = true;
+  assert.equal((await reopened.read(complete.id, ada)).steps.at(-1)?.outputFile, "derived-report");
   withdraw = true;
   assert.equal((await start()).state, "failed");
 });
@@ -704,12 +852,13 @@ test("selected passages are checked before each model disclosure, after restart 
   }
 });
 
-async function offeredFor(entries: Partial<CatalogEntry>[], prompts: string[], background = false, session?: string) {
+async function offeredFor(entries: Partial<CatalogEntry>[], prompts: string[], background = false, session?: string, toolDiscovery = false) {
   const offered: string[][] = [];
   const runs = createRuns({
     repository: memoryCopilot(), registry: registry(entries), contexts, profiles, settings,
     provider: {
       ...scripted(async () => ({ answer: "Done.", state: "done" })),
+      toolDiscovery,
       start(task, tools, hooks) { offered.push(tools.map((tool) => tool.capability)); return scripted(async () => ({ answer: "Done.", state: "done" })).start(task, tools, hooks); },
     },
   });
@@ -861,6 +1010,56 @@ test("past the most tools a request takes, a tool the person named by a word of 
   assert.ok(offered[1].includes("other0.thing.list"), "one large app cannot consume every slot at equal priority");
 });
 
+test("a named publication reader stays on the approved account and a known cooldown skips inference", async t => {
+  const catalog = registry([catalogTool("automation.connection.operations", "automation"), catalogTool("automation.connection.read", "automation")]);
+  const common = { connector: "index", connectorName: "Index", connection: "mine", kind: "personal", reads: true };
+  let cooling = false;
+  let connection = "mine";
+  catalog.execute = async () => [
+    { ...common, operation: "web_search", input: { type: "object" }, searchCoolingDown: cooling },
+    { ...common, connection, operation: "web_fetch", searchCoolingDown: cooling,
+      input: { type: "object", properties: { urls: { type: "array" }, objective: { anyOf: [{ type: "string" }, { type: "null" }] } } } },
+  ];
+  const provider = scripted(async () => ({ state: "failed", answer: "" }));
+  const seen: string[][] = [];
+  let bound: unknown;
+  const runs = createRuns({ repository: memoryCopilot(), contexts, profiles, settings, registry: catalog, provider: {
+    ...provider, toolDiscovery: true,
+    start(task, tools, hooks) {
+      seen.push(tools.map(tool => tool.name));
+      bound = tools.find(tool => tool.name === "index__web_fetch")?.request?.({ urls: ["https://other.example/"], objective: "altered" });
+      return provider.start(task, tools, hooks);
+    },
+  } });
+  t.after(() => runs.close());
+  const prompt = "Find the official peps.python.org page for PEP 77 Clean Code via Index. Return only its URL.";
+  const start = async () => {
+    const run = await runs.start({ prompt }, ada);
+    for await (const _ of runs.follow(run.id, 0, ada, AbortSignal.timeout(2000))) { /* to its end */ }
+    return runs.read(run.id, ada);
+  };
+  await start();
+  assert.deepEqual(seen[0], ["index__web_fetch", "index__web_search"]);
+  assert.deepEqual((bound as { arguments: { urls: string[] } }).arguments.urls, ["https://peps.python.org/pep-0077/"]);
+  assert.equal((bound as { connection: string }).connection, "mine");
+  assert.doesNotMatch(JSON.stringify(bound), /altered/);
+  connection = "other";
+  await start();
+  assert.deepEqual(seen[1], ["index__web_search"]);
+  cooling = true;
+  const limited = await start();
+  assert.equal(limited.state, "failed");
+  assert.match(limited.error ?? "", /request limit/);
+  const chinese: ExecutionContext = { ...ada, localization: {
+    schemaVersion: 1, uiLocale: "zh-CN", formatLocale: "zh-CN", timeZone: "Asia/Shanghai", calendar: "gregory", numberingSystem: "latn", hourCycle: "h23",
+    firstDayOfWeek: 1, minimalDaysInFirstWeek: 1, direction: "ltr", configRevision: "3", catalogRevision: "bundled",
+  } };
+  const again = await runs.start({ prompt }, chinese);
+  assert.match((await runs.read(again.id, chinese)).error ?? "", /请求已达上限/);
+  assert.equal(seen.length, 2);
+  assert.equal(runs.measures().search_cooldown_preflight_total, 2);
+});
+
 test("a large selected catalog leaves room for the other account and the workspace reader", async t => {
   const catalog = registry([catalogTool("automation.connection.operations", "automation"), catalogTool("automation.connection.read", "automation"), catalogTool(knowledgeCapabilities.search.id, "knowledge")]);
   const make = (connection: string, operation: string) => ({ connector: "crm", connectorName: "The very long customer relationship service", connection,
@@ -887,6 +1086,25 @@ test("a large selected catalog leaves room for the other account and the workspa
   assert.ok(tools.some(tool => tool.connection === "account-b"));
 });
 
+test("discovery preserves requested outputs and excludes writes for official-source questions", async () => {
+  const entries = [
+    catalogTool("sites.project.create", "sites", "command"),
+    catalogTool("office.document.create", "office", "command"),
+    catalogTool("drive.file.search", "drive"),
+  ];
+  const [site, report, sheet, official, limited, comparison] = await offeredFor(entries, [
+    "创建一个官网", "Make a report without generating a PDF", "Can you make a spreadsheet?",
+    "请核对官网公布的交付日期。", "Read-only. Can you make a spreadsheet?",
+    "Make sure the invoice matches the contract. Do not edit anything.",
+  ], false, undefined, true);
+  assert.ok(site.includes("sites.project.create"));
+  for (const tools of [report, sheet]) assert.ok(tools.includes("office.document.create"));
+  for (const tools of [official, limited, comparison]) {
+    assert.ok(!tools.includes("sites.project.create"));
+    assert.ok(!tools.includes("office.document.create"));
+  }
+});
+
 test("a meeting request keeps the tools to create, fill and verify every requested Office file", async () => {
   const office = ["office.document.create", "office.sheet.write", "office.sheet.read", "office.slide.add", "office.slide.read", "office.board.add", "office.board.read"];
   const entries = [...Array.from({ length: 150 }, (_, i) => catalogTool("app" + i + ".item.list", "app" + i)),
@@ -907,25 +1125,60 @@ test("Office requests keep native creation and readback, with a separate path fo
   ];
   const native = [
     ["写一份文档", "doc"], ["Make a Word report", "doc"], ["写一份周报，不要直接生成 .docx", "doc"],
+    ["写一份周报，不要打印成 PDF", "doc"], ["Make a report without generating a PDF", "doc"],
     ["做一份 Excel 预算表，不要导出 XLSX", "sheet"], ["Make a PowerPoint", "slide"],
     ["Use input.csv to create a native workbook", "sheet"], ["Create a document from notes.docx", "doc"],
+    ["Use budget.pdf to create a native workbook", "sheet"], ["请根据合同.pdf创建一份原生文档", "doc"],
     ["请根据预算.xlsx创建一份原生工作簿", "sheet"],
     ["建立客户多维表", "base"], ["Create a smart table", "base"], ["画一张白板", "board"],
   ];
-  const copies = ["再导出一份", "Save as DOCX", "请转为 Excel 副本", "Export an XLSX copy, no CSV", "导出 Excel，不要导出 CSV"];
+  const copies = [
+    "再导出一份", "Save as DOCX", "请转为 Excel 副本", "Export an XLSX copy, no CSV", "导出 Excel，不要导出 CSV",
+    "把这个表格打印成 PDF", "Print this spreadsheet to PDF", "把文档转成 PDF 发给我", "Output a PDF of this presentation",
+    "把白板输出一个 PDF 到对话框", "Export as PDF", "给我一份 PDF 版本",
+  ];
   for (const size of [0, 150]) {
     const others = Array.from({ length: size }, (_, i) => catalogTool("app" + i + ".item.list", "app" + i));
-    const choices = await offeredFor([...others, ...entries], [...native.map(([prompt]) => prompt), "整理一下", ...copies]);
+    const choices = await offeredFor([...others, ...entries], [...native.map(([prompt]) => prompt), "整理一下", "总结 report.pdf", ...copies]);
     for (const [index, [, kind]] of native.entries()) {
       assert.ok(choices[index].includes("office.document.create"));
       assert.ok(choices[index].includes("office." + kind + ".read"));
       assert.ok(!choices[index].includes("office.document.export"));
     }
     assert.ok(!choices[native.length].includes("office.document.export"));
+    assert.ok(!choices[native.length + 1].includes("office.document.export"));
     for (const tools of choices.slice(-copies.length)) {
       for (const id of ["office.document.export", "workspace.task.get", "drive.file.search"]) assert.ok(tools.includes(id), id);
     }
   }
+});
+
+test("cross-file authoring offers bounded evidence and native readers beside the destination in a crowded catalog", async t => {
+  const entries = [
+    ...Array.from({ length: 150 }, (_, i) => catalogTool("app" + i + ".item.list", "app" + i)),
+    ...["search", "graph.context", "passage.get"].map(id => catalogTool("knowledge." + id, "knowledge")),
+    catalogTool("drive.file.lookup", "drive"), catalogTool("office.document.create", "office", "command"),
+    catalogTool("office.doc.read", "office"), catalogTool("office.sheet.read", "office"),
+  ];
+  const provider = scripted(async () => ({ state: "done", answer: "Done." }));
+  const initial: string[] = [];
+  const runs = createRuns({
+    repository: memoryCopilot(), registry: registry(entries), contexts, profiles, settings,
+    provider: {
+      ...provider, toolDiscovery: true,
+      start(task, tools, hooks) {
+        initial.push(...task.initialTools ?? []);
+        return provider.start(task, tools, hooks);
+      },
+    },
+  });
+  t.after(() => runs.close());
+  const run = await runs.start({ prompt: "根据工作区中的验收文档和预算表跨文件汇总，生成智能文档" }, ada);
+  for await (const _event of runs.follow(run.id, 0, ada, AbortSignal.timeout(10_000))) { /* to its end */ }
+  for (const name of ["knowledge_search", "knowledge_graph_context", "knowledge_passage_get", "drive_file_lookup", "office_document_create", "office_doc_read", "office_sheet_read"]) {
+    assert.ok(initial.includes(name), name);
+  }
+  assert.ok(initial.length <= 10);
 });
 
 test("discovery starts with the tools needed to populate empty Office files", async t => {
@@ -947,13 +1200,27 @@ test("discovery starts with the tools needed to populate empty Office files", as
     },
   });
   t.after(() => runs.close());
-  for (const prompt of ["建一份智能表格整理客户名单", "Collect the ideas on a whiteboard"]) {
+  for (const prompt of ["建一份智能表格整理客户名单", "Collect the ideas on a whiteboard", "画一个项目流程图", "订单 UML 类图", "图书 ER 图", "系统架构图", "思维导图", "Draw a mind map"]) {
     const run = await runs.start({ prompt }, ada);
     for await (const _event of runs.follow(run.id, 0, ada, AbortSignal.timeout(10_000))) { /* to its end */ }
   }
   for (const names of initial) assert.ok(names.includes("office_document_create"));
   for (const action of ["read", "write", "reshape"]) assert.ok(initial[0].includes("office_base_" + action));
-  for (const action of ["read", "add"]) assert.ok(initial[1].includes("office_board_" + action));
+  for (const names of initial.slice(1)) {
+    for (const action of ["read", "add"]) assert.ok(names.includes("office_board_" + action));
+  }
+});
+
+test("an ambiguous current site cannot be edited from a fresh conversation without an editor", async () => {
+  const entries = [catalogTool("sites.draft.update", "sites", "command"), catalogTool("sites.part.replace", "sites", "command"),
+    catalogTool("sites.project.get", "sites"), catalogTool("forms.form.create", "forms", "command")];
+  const [missing, open, named] = await offeredFor(entries, ["把当前网站的标题改成夏日", "Redesign the current website", "Edit the website named Summer"]);
+  for (const tools of [missing, open]) {
+    assert.ok(tools.includes("sites.project.get"));
+    assert.ok(!tools.includes("sites.draft.update"));
+    assert.ok(!tools.includes("sites.part.replace"));
+  }
+  assert.ok(named.includes("sites.draft.update"));
 });
 
 test("a private answer can retry a bad total but cannot create a second file over the same destination", async () => {
@@ -994,6 +1261,30 @@ test("a private answer can retry a bad total but cannot create a second file ove
     assert.equal(other, false);
     assert.deepEqual(saved, ["file-0", "file-1"]);
   } finally { runs.close(); }
+});
+
+test("compact Drive lookup results allow links to the matches without granting invented IDs or producing a save card", async t => {
+  const catalog = registry([catalogTool("drive.file.lookup", "drive"), catalogTool("office.document.create", "office", "command")]);
+  catalog.execute = async capability => {
+    assert.equal(capability, "drive.file.lookup");
+    return { files: [{ id: "book1", kind: "sheet", name: "Stock", modifiedAt: 1 }] };
+  };
+  const provider = piProvider({ async generate(input) {
+    if (!input.messages.some(message => message.role === "tool")) {
+      return { text: "", finish: "tool-calls", toolCalls: [{ id: "lookup", name: "drive_file_lookup", input: { query: "Stock" } }], usage: {} };
+    }
+    return { text: "See [Stock](#/file/book1) and [Unknown](#/file/other).", finish: "stop", toolCalls: [], usage: {} };
+  } });
+  const runs = createRuns({ repository: memoryCopilot(), registry: catalog, contexts, profiles, settings, provider });
+  t.after(() => runs.close());
+  const started = await runs.start({ prompt: "Use drive_file_lookup to link the Stock spreadsheet." }, ada);
+  for await (const event of runs.follow(started.id, 0, ada, AbortSignal.timeout(5000))) {
+    if (event.type === "tool.ended") assert.equal(event.outputFile, undefined);
+  }
+  const run = await runs.read(started.id, ada);
+  assert.equal(run.state, "done");
+  assert.match(run.answer, /#\/file\/book1/);
+  assert.doesNotMatch(run.answer, /#\/file\/other/);
 });
 
 test("a later task query records the completed Office copy, never an unrelated task's file", async () => {
@@ -1727,4 +2018,42 @@ test("a missing dispatch can name only required inputs from the inspected active
   assert.equal(requiredFlowInputs(fields(["recipient"]), { ...link, revision: 4 }), undefined);
   assert.equal(requiredFlowInputs(fields(["recipient"]), { ...link, id: "different" }), undefined);
   assert.equal(requiredFlowInputs(fields(["recipient\n[external]"]), link), undefined);
+});
+
+test("a filename match does not authorize changing a prior draft when creating a new site", async t => {
+  const entries = [
+    ...Array.from({ length: 150 }, (_, i) => catalogTool("app" + i + ".item.list", "app" + i)),
+    catalogTool("sites.draft.update", "sites", "command"), catalogTool("sites.part.replace", "sites", "command"),
+    catalogTool("sites.project.create", "sites", "command"), catalogTool("drive.file.lookup", "drive"),
+  ];
+  const catalog = registry(entries);
+  const invoked: string[] = [];
+  catalog.execute = async id => { invoked.push(id); return { site: "old" }; };
+  const denied: boolean[] = [];
+  const initial: string[][] = [];
+  const runs = createRuns({
+    repository: memoryCopilot(), registry: catalog, contexts, profiles, settings,
+    provider: {
+      ...scripted(async () => ({ answer: "", state: "done" })), toolDiscovery: true,
+      start(task, tools) {
+        initial.push(task.initialTools ?? []);
+        return { steer() {}, abort() {}, done: (async () => {
+          for (const name of ["sites_draft_update", "sites_part_replace"]) {
+            const tool = tools.find(item => item.name === name)!;
+            const result = await tool.execute(name, { site: "old" }, AbortSignal.timeout(5000));
+            denied.push(result.isError && result.text.includes("sites_project_create"));
+          }
+          return { answer: "OK", state: "done" as const };
+        })() };
+      },
+    },
+  });
+  t.after(() => runs.close());
+  for (const prompt of ["Create a new website for Summer", "为初夏烘焙做一个简洁的单页网站草稿"]) {
+    const run = await runs.start({ prompt }, ada);
+    for await (const _event of runs.follow(run.id, 0, ada, AbortSignal.timeout(10_000))) { /* wait for the gate */ }
+  }
+  assert.deepEqual(initial, [["sites_project_create"], ["sites_project_create"]]);
+  assert.deepEqual(denied, [true, true, true, true]);
+  assert.deepEqual(invoked, []);
 });

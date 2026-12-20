@@ -12,6 +12,8 @@ Studio's [Capability library](../../docs/ui/flows.md#finding-a-flow-an-event-or-
 
 Add a step suggests up to three ready choices based on the starter and the outputs in scope. Suggestions require no model. AI steps can appear when their own model use is enabled and available. Opening the picker sends no prompt, changes no input and runs no step. When Flows from words is enabled with a structured-output model, choose **Suggest with AI** and submit a goal to rank steps for that goal. Browse steps returns to search and local suggestions.
 
+Studio highlights the insertion point and names the current path. Search understands common English and Simplified Chinese phrases. [Checking branches](../../docs/ui/flows.md#checking-branches-in-studio) covers grouped comparisons, nested paths and previewing manual inputs. A draft may have an unfinished comparison. Before testing or enabling it, call `automation.flow.verify`, correct each reported `when` at its pointer and verify the new revision. The first matching case wins. Only the last fallback can omit its comparison. Import counts task list wrappers separately from user data so exported branches can round-trip at the eight-level workflow limit.
+
 Scheduled calendar queries can use yesterday, today or tomorrow in the schedule's time zone. A primary-calendar reminder uses the caller's readable primary calendar. For an incoming email, the subject of an individual reply may differ from the thread subject. Review the proposed date, calendar, message and destination before enabling a flow.
 
 An Office range starter observes committed edits (`office.sheet.range.edited`) or changes in cell values (`office.sheet.range.changed`). Set `schedule.on.one.with.subject` to the file ID and `data.sheetId` to the stable worksheet ID. Set `document.metadata.sheetRange` to `{"address":"B2:D9"}`, a whole row or column such as `{"address":"C:C"}`, or `{"name":"<defined-name-id>"}` from `office.range.list`. A matching revision starts one run with coordinates and source IDs. The run checks worksheet access again before each step.
@@ -58,6 +60,8 @@ The Studio editor accepts [Drive choices, workspace links and runtime variables]
 - Studio, its launcher entry and quick panel in Chat, Discover, Flows and Activity, the flowchart editor and the checks before turning on ([decision 0034](../../docs/decisions/0034-flows.md))
 
 The **Send message** step previews the selected text for every destination before the author applies it. It accepts a fixed recipient or a member ID from flow data. Me belongs to an individually owned, unshared flow. Programs inspect the same result with `chat.flowmessage.preview` and run the action through `automation.flow.run`. See [the measured editor](../../docs/ui/flows.md#preview-a-chat-message).
+
+During **prepare**, the operations catalog can flag a known search cooldown on a read the caller already has. The indicator expires with that connection's wait. A caller must still handle a limit at execution.
 
 ## Offers to others
 

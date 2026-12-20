@@ -29,6 +29,10 @@ Proves: SAT-02, SAT-04 (`apps/api/src/copilot.test.ts`, `tests/copilot.spec.ts`)
 
 ## C1.3: An agent and the panel
 
+- [x] Check read-only source selections, access on follow-up and evidence before publication (COP-03, COP-08, review).
+
+- [x] Model service in personal settings offers enterprise choice and separately approved personal conversations. Temporary text stays outside agent context. Custom reads and full runs use separate conversation IDs. [Acceptance](../../apps/api/src/member-models.test.ts).
+
 Needs: C1.2.
 
 1. Compare runtimes against the experience table and choose one. Done: pi-agent-core ([decision 0041](../../docs/decisions/0041-agent-runtime-pi.md)), `server/providers/pi.ts`.
@@ -210,6 +214,10 @@ Left for G10: the support matrix's line for Copilot's languages of time, and mor
 - [x] Introduce the agent in three model-backed exchanges. The person can skip, ask for another name or character, and confirm a versioned proposal.
 - [x] Offer personal proactive mode, skill templates and versioned organization limits. `tests/setup-preferences.spec.ts` covers skipping, retry after a lost response, a higher-level restriction and a stale change.
 - [x] Offer the optional set-up conversation with organization settings and a confirmation for each proposed change. SUT-07 runs through the API on both databases and in Chrome in `tests/setup-conversation.spec.ts`.
+
+## X8: Public evidence
+
+Covered in `server/search-pages.test.ts` and `server/runs.test.ts`. Check identifier binding, conflicting or incomplete evidence, account isolation, complementary attempts and a known limit before inference.
 
 ## X9: Sources for private questions
 

@@ -95,7 +95,7 @@
   .ap-management-head, .ap-report-controls { margin-block-end: 14px; }
 }
 @media (max-width: 860px) {
-  .ap-nav-group, .ap-nav[data-managing="true"] > :not(.ap-mobile-manage) { display: none; }
+  .ap-nav-group, .ap-nav[data-managing="true"] > .ap-create, .ap-nav[data-managing="true"] > .ow-sidebar-list > :not(.ap-mobile-manage) { display: none; }
   .ap-mobile-manage { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; }
   .ap-mobile-manage select {
     min-width: 0; max-width: 51%; font: inherit; padding-inline: 12px; border: 0;

@@ -98,6 +98,8 @@ export interface RunStep {
   outcome: StepOutcome;
   /** A confirmed Drive output of this call. Resolve its current metadata as the viewer. */
   outputFile?: string;
+  /** A saved branch of outputFile. Do not substitute the main document while it is pending. */
+  outputWorktree?: string;
   reason?: string;
   at: number;
   endedAt?: number;
@@ -190,7 +192,7 @@ export type RunEvent =
   | RunEventOf<"text.delta", { message: string; delta: string }>
   | RunEventOf<"text.done", { message: string; text: string }>
   | RunEventOf<"tool.started", { call: string; capability: string; title: string; effect: RunStep["effect"]; input: unknown; target: boolean }>
-  | RunEventOf<"tool.ended", { call: string; outcome: StepOutcome; reason?: string; summary?: string; outputFile?: string }>
+  | RunEventOf<"tool.ended", { call: string; outcome: StepOutcome; reason?: string; summary?: string; outputFile?: string; outputWorktree?: string }>
   | RunEventOf<"ask", { ask: RunAsk }>
   | RunEventOf<"answered", { ask: string; allowed: boolean }>
   | RunEventOf<"steered", { text: string; input?: "voice" }>
@@ -213,7 +215,7 @@ export type MailAction = typeof mailActions[number];
 export const chatActions = ["summarizeChat", "summarizeUnreadChat", "summarizeChatWithDocuments", "draftChatReply"] as const;
 export type ChatAction = typeof chatActions[number];
 
-const pinnedIdentifiers = ["id", "conversation", "thread", "mailbox", "message", "sheetId", "slideId", "path", "decision"];
+const pinnedIdentifiers = ["id", "conversation", "thread", "mailbox", "message", "sheetId", "slideId", "site", "path", "projectId", "decisionId", "decision"];
 
 /** A single resource can contain several messages, threads, sheets or slides. */
 export function samePinnedContent(pinned: ContentRef[] = [], current: ContentRef[] = []) {
@@ -233,7 +235,7 @@ export function pinnedContext(context: ResolvedContext, action?: ChatAction) {
   const view = context.viewState;
   const chatName = context.moduleId === "chat" && view && typeof view === "object" && "conversationName" in view
     ? view.conversationName : undefined;
-  const name = typeof chatName === "string" && chatName.trim() ? chatName : main.name || main.ref.id;
+  const name = typeof chatName === "string" && chatName.trim() ? chatName : main.name ?? "";
   const contentRefs = context.contentRefs.map(({ resource, capability, description, input }) => {
     const ids: Record<string, unknown> = {};
     for (const key of pinnedIdentifiers) {
@@ -462,6 +464,8 @@ export type RunSourceCitation =
   | { kind: "workspace"; passage: KnowledgePassage };
 
 export interface StartRun {
+  /** Explicitly opt into a separate personal conversation at this policy and credential revision. */
+  memberTicket?: string;
   /** If present, only the chosen accounts and workspace source types may be read during this turn. */
   sourceSelection?: RunSourceSelection[];
   slideAction?: SlideAction;

@@ -1,55 +1,39 @@
 import { useEffect, useRef, useState } from "react";
-import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
-import { useModelsConfigured } from "@open-workspace/client-core/account";
 import type { SidePanelProps } from "@open-workspace/client-core/apps";
 import { watchSecretaryRequests } from "@open-workspace/client-core/surface";
 import { useT } from "@open-workspace/client-core/i18n";
+import { composing } from "@open-workspace/client-core/text";
 import {
   ArrowLeft,
   EllipsisVertical,
   History as HistoryIcon,
-  Link,
   Maximize,
   Minimize,
   Plus,
-  Search,
   SlidersHorizontal,
-  Volume2,
   X,
 } from "@open-workspace/client-core/ui/icons";
 import { AgentMark } from "./AgentIntro";
 import { useAgent } from "./agent-store";
 import { BackgroundWork } from "./BackgroundWork";
-import { BriefingPanel } from "./BriefingPanel";
-import { ConnectionsOverview } from "./ConnectionsOverview";
 import { Conversation } from "./Conversation";
-import { GemsPanel } from "./GemsPanel";
 import { History } from "./History";
 import { PersonalSettingsModal, type PersonalSettingsTab } from "./PersonalSettingsModal";
-import { ResearchPanel } from "./ResearchPanel";
 import { openFullPage } from "./page-navigation";
 import { startOver } from "./store";
 import "./copilot.css";
 
-type PanelView = "conversation" | "history" | "gems" | "research" | "briefing" | "connectors";
+type PanelView = "conversation" | "history";
 
-/*
- * Copilot's side panel beside every app (Option A): a crisp single-row header with new conversation, history,
- * a compact Tools overflow menu, personal settings and a direct way to open the full conversation page.
- */
 export default function Panel({ close, expanded, toggleExpand }: SidePanelProps) {
   const t = useT();
-  const modelsConfigured = useModelsConfigured();
   const { agent } = useAgent();
   const [view, setView] = useState<PanelView>("conversation");
   const [toolsOpen, setToolsOpen] = useState(false);
+  const [toolsMenu, setToolsMenu] = useState<HTMLDivElement | null>(null);
   const [settingsTab, setSettingsTab] = useState<PersonalSettingsTab>();
   const toolsRef = useRef<HTMLDivElement>(null);
   useEffect(() => watchSecretaryRequests(() => { setToolsOpen(false); setView("conversation"); }), []);
-
-  useEffect(() => {
-    if (!modelsConfigured && view === "briefing") setView("conversation");
-  }, [modelsConfigured, view]);
 
   useEffect(() => {
     if (!toolsOpen) return;
@@ -57,7 +41,11 @@ export default function Panel({ close, expanded, toggleExpand }: SidePanelProps)
       if (!toolsRef.current?.contains(event.target as Node)) setToolsOpen(false);
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setToolsOpen(false);
+      if (event.key !== "Escape" || event.defaultPrevented || composing(event)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      setToolsOpen(false);
+      toolsRef.current?.querySelector("button")?.focus();
     };
     document.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
@@ -66,20 +54,6 @@ export default function Panel({ close, expanded, toggleExpand }: SidePanelProps)
       document.removeEventListener("keydown", onKeyDown);
     };
   }, [toolsOpen]);
-
-  const titles: Record<PanelView, string> = {
-    conversation: "copilot.panelTitle",
-    history: "copilot.conversations",
-    gems: "copilot.bp29.mode.gems",
-    research: "copilot.bp29.mode.research",
-    briefing: "copilot.bp29.mode.briefing",
-    connectors: "copilot.bp29.mode.connectors",
-  };
-
-  const openView = (next: PanelView) => {
-    setToolsOpen(false);
-    setView(next);
-  };
 
   const openFullCopilot = () => {
     setToolsOpen(false);
@@ -92,10 +66,10 @@ export default function Panel({ close, expanded, toggleExpand }: SidePanelProps)
       {view === "conversation"
         ? <span className="cp-mark"><AgentMark/></span>
         : <button type="button" className="cp-icon" aria-label={t("copilot.back")} title={t("copilot.back")} onClick={() => setView("conversation")}><ArrowLeft size={20} aria-hidden/></button>}
-      <h2 className="cp-title">{view === "conversation" && agent ? agent.name : t(titles[view])}</h2>
+      <h2 className="cp-title">{view === "history" ? t("copilot.conversations") : agent?.name ?? t("copilot.panelTitle")}</h2>
       {view === "conversation" && <div className="cp-header-actions">
         <button type="button" className="cp-icon" aria-label={t("copilot.newConversation")} title={t("copilot.newConversation")} onClick={startOver}><Plus size={20} aria-hidden/></button>
-        <button type="button" className="cp-icon" aria-label={t("copilot.conversations")} title={t("copilot.conversations")} onClick={() => openView("history")}><HistoryIcon size={20} aria-hidden/></button>
+        <button type="button" className="cp-icon" aria-label={t("copilot.conversations")} title={t("copilot.conversations")} onClick={() => setView("history")}><HistoryIcon size={20} aria-hidden/></button>
         <div className="cp-menu-wrap" ref={toolsRef}>
           <button
             type="button"
@@ -108,66 +82,31 @@ export default function Panel({ close, expanded, toggleExpand }: SidePanelProps)
           >
             <EllipsisVertical size={20} aria-hidden/>
           </button>
-          {toolsOpen && <div className="cp-popover-menu" role="menu" aria-label={t("copilot.tools.menu")}>
-            <button type="button" role="menuitem" className="cp-menu-item" onClick={() => openView("gems")}>
-              <AgentEntryMark size={16}/>
-              <span>{t("copilot.bp29.mode.gems")}</span>
+          {toolsOpen && <div ref={setToolsMenu} className="cp-popover-menu" role="menu" aria-label={t("copilot.tools.menu")}>
+            <button type="button" role="menuitem" className="cp-menu-item" aria-haspopup="dialog"
+              onClick={() => { setToolsOpen(false); setSettingsTab("agent"); }}>
+              <SlidersHorizontal size={16} aria-hidden/>
+              <span>{t("copilot.settings.title")}</span>
             </button>
-            <button type="button" role="menuitem" className="cp-menu-item" onClick={() => openView("research")}>
-              <Search size={16} aria-hidden/>
-              <span>{t("copilot.bp29.mode.research")}</span>
-            </button>
-            {modelsConfigured && <button type="button" role="menuitem" className="cp-menu-item" onClick={() => openView("briefing")}>
-              <Volume2 size={16} aria-hidden/>
-              <span>{t("copilot.bp29.mode.briefing")}</span>
-            </button>}
-            <button type="button" role="menuitem" className="cp-menu-item" onClick={() => openView("connectors")}>
-              <Link size={16} aria-hidden/>
-              <span>{t("copilot.bp29.mode.connectors")}</span>
-            </button>
-            {toggleExpand && !expanded && <>
-              <hr className="cp-menu-divider"/>
-              <button type="button" role="menuitem" className="cp-menu-item" onClick={() => { setToolsOpen(false); toggleExpand(); }}>
-                <Maximize size={16} aria-hidden/>
-                <span>{t("copilot.expand")}</span>
-              </button>
-            </>}
           </div>}
         </div>
-        <button
-          type="button"
-          className="cp-icon"
-          aria-label={t("copilot.settings.title")}
-          title={t("copilot.settings.title")}
-          onClick={() => { setToolsOpen(false); setSettingsTab("agent"); }}
-        >
-          <SlidersHorizontal size={20} aria-hidden/>
+      </div>}
+      {expanded && toggleExpand ? (
+        <button type="button" className="cp-icon" aria-label={t("copilot.dockToSide")} title={t("copilot.dockToSide")} onClick={toggleExpand}>
+          <Minimize size={20} aria-hidden/>
         </button>
+      ) : view === "conversation" && (
         <button type="button" className="cp-icon" aria-label={t("copilot.tools.openFull")} title={t("copilot.tools.openFull")} onClick={openFullCopilot}>
           <Maximize size={20} aria-hidden/>
         </button>
-      </div>}
-      {toggleExpand && (view !== "conversation" || expanded) && <button
-        type="button"
-        className="cp-icon"
-        aria-label={t(expanded ? "copilot.dockToSide" : "copilot.expand")}
-        title={t(expanded ? "copilot.dockToSide" : "copilot.expand")}
-        aria-pressed={Boolean(expanded)}
-        onClick={toggleExpand}
-      >
-        {expanded ? <Minimize size={20} aria-hidden/> : <Maximize size={20} aria-hidden/>}
-      </button>}
+      )}
       <button type="button" className="cp-icon" aria-label={t("copilot.close")} title={t("copilot.close")} onClick={close}><X size={20} aria-hidden/></button>
     </header>
     {view === "conversation" && <>
       <BackgroundWork/>
-      <Conversation wide={expanded} onAgent={() => setSettingsTab("agent")}/>
+      <Conversation wide={expanded} tools={toolsMenu ? { menu: toolsMenu, close: () => setToolsOpen(false) } : undefined}/>
     </>}
     {view === "history" && <div className="cp-pane"><History onOpen={() => setView("conversation")}/></div>}
-    {view === "gems" && <div className="cp-pane"><GemsPanel/></div>}
-    {view === "research" && <div className="cp-pane"><ResearchPanel/></div>}
-    {view === "briefing" && modelsConfigured && <div className="cp-pane"><BriefingPanel/></div>}
-    {view === "connectors" && <div className="cp-pane"><ConnectionsOverview/></div>}
     <PersonalSettingsModal open={settingsTab} onClose={() => setSettingsTab(undefined)}/>
   </div>;
 }

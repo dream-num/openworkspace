@@ -1,3 +1,4 @@
+import { CALL_DEFAULTS } from "@open-workspace/core/call";
 import type { Documents } from "@open-workspace/server-core/documents";
 import type { ResourceLinks } from "@open-workspace/server-core/resource-links";
 import type { MeetingConversationLink, MeetingPostMinutesSettings } from "@open-workspace/core/call-after-meeting";
@@ -168,6 +169,7 @@ const AHEAD = 400 * 86_400_000;
 export function createMeetService(options: {
   documents?: () => Documents | undefined;
   resourceLinks?: () => ResourceLinks | undefined;
+  maxDurationMinutes?: (workspace: string) => Promise<number | undefined>;
   repository: MeetRepository;
   calls: Calls;
   attendance?: CallAttendance;
@@ -371,11 +373,18 @@ export function createMeetService(options: {
     return { outcome: "admit", role: "participant", reason: meeting.access === "open" ? "Anyone with the link joins this meeting" : "A member of the organization", source: `meeting.access.${meeting.access}` };
   }
 
+  async function validateDuration(workspace: string, input: MeetingInput) {
+    if (input.start === undefined || input.end === undefined) return;
+    if (input.end <= input.start) throw new WorkspaceError("invalid_input", "A meeting ends after it starts.");
+    const limit = await options.maxDurationMinutes?.(workspace) ?? CALL_DEFAULTS.maxDurationMinutes;
+    if (input.end - input.start > limit * 60_000) throw new WorkspaceError("invalid_input", "The scheduled meeting exceeds the organization's duration limit.");
+  }
+
   async function prepare(context: ExecutionContext, input: MeetingInput) {
     if (context.role === "guest") throw new WorkspaceError("forbidden", "Guests of the organization cannot make meetings.");
     const defaults = await options.defaults(context.workspace);
     const [invitees, cohosts] = await Promise.all([members(context, input.invitees), members(context, input.cohosts)]);
-    if (input.start !== undefined && input.end !== undefined && input.end <= input.start) throw new WorkspaceError("invalid_input", "A meeting ends after it starts.");
+    await validateDuration(context.workspace, input);
     // Its own zone, the organizer's when it is made (GLB-050); never the server's.
     const timeZone = zoneOf(input.timeZone ?? context.localization?.timeZone ?? "UTC");
     const languages = languagesOf(input.languages);
@@ -524,7 +533,7 @@ export function createMeetService(options: {
           ...(mergedPostMinutes ? { postMinutes: mergedPostMinutes } : {}),
           revision: current.revision + 1,
         };
-        if (next.start !== undefined && next.end !== undefined && next.end <= next.start) throw new WorkspaceError("invalid_input", "A meeting ends after it starts.");
+        if (change.start !== undefined || change.end !== undefined) await validateDuration(context.workspace, next);
         if (!next.title) delete next.title;
         if (change.files !== undefined && !next.files?.length) delete next.files;
         if (change.clearConversation && !linkedConversation) delete next.conversation;

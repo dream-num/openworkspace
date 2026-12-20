@@ -1,3 +1,4 @@
+import { LocalDateField } from "@open-workspace/client-core/ui/TextField";
 import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { Role, Subject } from "@open-workspace/core/access";
@@ -518,6 +519,14 @@ export function ProjectDashboard({
   const t = useT();
   const identity = useProjectIdentity();
   const [moreOpen, setMoreOpen] = useState(false);
+  const [actionsOpen, setActionsOpen] = useState(false);
+  const [compact, setCompact] = useState(() => window.matchMedia("(max-width: 680px)").matches);
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 680px)");
+    const change = () => { setCompact(query.matches); setActionsOpen(false); };
+    query.addEventListener("change", change);
+    return () => query.removeEventListener("change", change);
+  }, []);
   const extraTab = moreTabs.find(tab => tab === view);
   const section = tabs.find(tab => tab === view) ?? "overview";
   function setSection(tab: typeof tabs[number]) {
@@ -710,6 +719,60 @@ export function ProjectDashboard({
   const visibleAvatars = goal.participants.slice(0, 3);
   const extraCollaborators = Math.max(0, goal.participants.length - visibleAvatars.length) + sharedGroupsAndDepts.length;
 
+  const actions = <>
+    {canManage && goal.state === "active" && <button type="button" className="dg-btn dg-btn-ghost"
+      onClick={() => setEditing(true)}>{t("projects.edit")}</button>}
+    {isOwner && goal.state === "archived" && <button type="button" className="dg-btn dg-btn-ghost"
+      onClick={() => setRemoving(true)}>{t("projects.delete")}</button>}
+    {canCollect && (
+      <button
+        type="button"
+        className="dc-primary dg-btn"
+        disabled={busy !== ""}
+        data-testid="goal-open-report-modal-btn"
+        onClick={() => setReportModalOpen(true)}
+      >
+        <AppWindow size={16} aria-hidden />
+        <span>{t("projects.workspace.generateReportCta")}</span>
+      </button>
+    )}
+    {canManage && goal.state === "active" && (
+      <button
+        type="button"
+        className="dg-btn dg-btn-ghost"
+        disabled={busy !== ""}
+        data-testid="goal-archive-btn"
+        onClick={() => void runBusy("archive", async () => { await projectApi.archiveGoal(goal.id); }, t("projects.workspace.archivedNotice"))}
+      >
+        <Check size={16} aria-hidden />
+        <span>{t("projects.archive")}</span>
+      </button>
+    )}
+    {canManage && goal.state !== "active" && (
+      <button
+        type="button"
+        className="dg-btn dg-btn-ghost"
+        disabled={busy !== ""}
+        data-testid="goal-reopen-btn"
+        onClick={() => void runBusy("reopen", async () => { await projectApi.reopenGoal(goal.id); }, t("projects.workspace.reopenedNotice"))}
+      >
+        <RefreshCw size={16} aria-hidden />
+        <span>{t("projects.reopen")}</span>
+      </button>
+    )}
+    {!isOwner && !canCollect && (
+      <button
+        type="button"
+        className="dg-btn dg-btn-ghost"
+        data-testid="goal-copy-link-btn"
+        onClick={() => void handleCopyGoalLink()}
+      >
+        <Copy size={16} aria-hidden />
+        <span>{t("projects.workspace.shareCopyLink")}</span>
+      </button>
+    )}
+  </>;
+
   const renderFindingCard = (f: DisplayFinding) => (
     <article key={f.id} className={`dg-finding dg-finding-${f.severity}`} data-testid={`goal-finding-${f.kind}`}>
       <div className="dg-finding-head">
@@ -818,57 +881,10 @@ export function ProjectDashboard({
             </button>
           </div>
 
-          {canManage && goal.state === "active" && <button type="button" className="dg-btn dg-btn-ghost"
-            onClick={() => setEditing(true)}>{t("projects.edit")}</button>}
-          {isOwner && goal.state === "archived" && <button type="button" className="dg-btn dg-btn-ghost"
-            onClick={() => setRemoving(true)}>{t("projects.delete")}</button>}
-          {canCollect && (
-            <button
-              type="button"
-              className="dc-primary dg-btn"
-              disabled={busy !== ""}
-              data-testid="goal-open-report-modal-btn"
-              onClick={() => setReportModalOpen(true)}
-            >
-              <AppWindow size={16} aria-hidden />
-              <span>{t("projects.workspace.generateReportCta")}</span>
-            </button>
-          )}
-          {canManage && goal.state === "active" && (
-            <button
-              type="button"
-              className="dg-btn dg-btn-ghost"
-              disabled={busy !== ""}
-              data-testid="goal-archive-btn"
-              onClick={() => void runBusy("archive", async () => { await projectApi.archiveGoal(goal.id); }, t("projects.workspace.archivedNotice"))}
-            >
-              <Check size={16} aria-hidden />
-              <span>{t("projects.archive")}</span>
-            </button>
-          )}
-          {canManage && goal.state !== "active" && (
-            <button
-              type="button"
-              className="dg-btn dg-btn-ghost"
-              disabled={busy !== ""}
-              data-testid="goal-reopen-btn"
-              onClick={() => void runBusy("reopen", async () => { await projectApi.reopenGoal(goal.id); }, t("projects.workspace.reopenedNotice"))}
-            >
-              <RefreshCw size={16} aria-hidden />
-              <span>{t("projects.reopen")}</span>
-            </button>
-          )}
-          {!isOwner && !canCollect && (
-            <button
-              type="button"
-              className="dg-btn dg-btn-ghost"
-              data-testid="goal-copy-link-btn"
-              onClick={() => void handleCopyGoalLink()}
-            >
-              <Copy size={16} aria-hidden />
-              <span>{t("projects.workspace.shareCopyLink")}</span>
-            </button>
-          )}
+          {compact ? <Popover open={actionsOpen} onOpenChange={setActionsOpen} align="end"
+            triggerClassName="dg-btn dg-btn-ghost" trigger={<>{t("projects.workspace.actions")}<ChevronDown size={16}/></>}>
+            <div className="prj-menu" onClick={() => setActionsOpen(false)}>{actions}</div>
+          </Popover> : actions}
         </div>
       </header>
 
@@ -970,9 +986,7 @@ export function ProjectDashboard({
               )}
             </div>
 
-            {reports.length === 0 ? (
-              <p className="dg-item-meta">{t("projects.workspace.reportsEmpty")}</p>
-            ) : (
+            {!!reports.length && (
               <div className="dg-list">
                 {reports.map((r) => (
                   <article key={r.id} className="dg-item" data-testid={`goal-report-card-${r.format}`}>
@@ -1002,7 +1016,6 @@ export function ProjectDashboard({
               </button>}
             </div>
             <div className="dg-list">
-              {!watches.length && !watchFormOpen && <p className="dg-item-meta">{t("projects.watchNone")}</p>}
               {watches.map((w) => (
                 <div key={w.id} className={`dg-item ${w.status === "triggered" ? "dg-item-triggered" : ""}`} data-testid={`goal-watch-${w.status}`}>
                   <div className="dg-item-top">
@@ -1060,7 +1073,7 @@ export function ProjectDashboard({
                   <option value="">{t("projects.watchTime")}</option>
                   {[...watchFiles].map(([id, name]) => <option key={id} value={id}>{t("projects.watchChanges", { name })}</option>)}
                 </SelectControl>}
-                {!selectedFile && <input required
+                {!selectedFile && <LocalDateField required
                   type="datetime-local"
                   className="dg-input"
                   value={watchDue}

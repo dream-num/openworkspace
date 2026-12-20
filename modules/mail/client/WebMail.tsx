@@ -1,9 +1,10 @@
+import { DateRangeFields } from "@open-workspace/client-core/ui/DateRangeField";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import { activityCalendar } from "@open-workspace/client-core/model";
 import { UndoSend, pendingSends, type PendingSend } from "./UndoSend";
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
-import { PageSurface } from "@open-workspace/client-core/frames/PageSurface";
+import { PageSurface, SurfaceSidebar } from "@open-workspace/client-core/frames/PageSurface";
 import { currentPack, useSidebarHeaderAction } from "@open-workspace/client-core/interface";
 import { useSession } from "@open-workspace/client-core/account";
 import { appById, appName, turnedOff, type AppPageProps } from "@open-workspace/client-core/apps";
@@ -278,8 +279,9 @@ function SearchOptions({ mailbox, query, onSearch, onClose }: { mailbox: Mailbox
     {field("subject", t("mail.web.subject"))}
     {field("text", t("mail.web.hasWords"))}
     <div className="ml-option-dates">
-      <label className="ml-option"><span>{t("mail.web.after")}</span><input type="date" value={form.after} disabled={Boolean(unavailable("after"))} onChange={(event) => setForm({ ...form, after: event.target.value })}/></label>
-      <label className="ml-option"><span>{t("mail.web.before")}</span><input type="date" value={form.before} disabled={Boolean(unavailable("before"))} onChange={(event) => setForm({ ...form, before: event.target.value })}/></label>
+      <DateRangeFields className="ml-option" startLabel={t("mail.web.after")} endLabel={t("mail.web.before")}
+        start={form.after} end={form.before} startDisabled={!!unavailable("after")} endDisabled={!!unavailable("before")}
+        onRange={(after, before) => setForm({ ...form, after, before })}/>
     </div>
     {invalidDate && <p role="alert">{t("mail.web.invalidDate")}</p>}
     <label className="ml-option"><span>{t("mail.web.searchIn")}</span>
@@ -652,7 +654,7 @@ export default function WebMail({ app, route }: AppPageProps) {
     if (!options) return;
     searchPlace.current?.querySelector<HTMLInputElement>(".ml-options input:enabled")?.focus();
     const away = (event: PointerEvent) => {
-      if (!searchPlace.current?.contains(event.target as Node)) setOptions(false);
+      if (!searchPlace.current?.contains(event.target as Node) && !(event.target instanceof Element && event.target.closest(".ow-range-popup"))) setOptions(false);
     };
     document.addEventListener("pointerdown", away);
     return () => document.removeEventListener("pointerdown", away);
@@ -1317,10 +1319,10 @@ export default function WebMail({ app, route }: AppPageProps) {
       />
     ) : undefined}
     sidebar={<MailSidebar {...sidebar} unread={count("inbox")?.unread} inbox={routeOf({ mailbox: address, view: "inbox", query: "" })}>
-      <nav className="ml-nav" aria-label={t("mail.web.folders")}>
-        {!headerAction && (
+      <SurfaceSidebar className="ml-nav" aria-label={t("mail.web.folders")}
+        action={!headerAction && (
           <button type="button" className="ml-compose" disabled={!current?.rights.sendAs} title={current?.rights.sendAs ? undefined : t("mail.web.readOnly")} onClick={() => compose()}><Pencil size={24}/><span>{t("mail.web.compose")}</span></button>
-        )}
+        )}>
         {NAVIGATION.map((folder) => {
           const chosen = place.view === folder;
           const Icon = folder === "inbox" ? Mail : folder === "sent" ? Send : folder === "drafts" ? FileText : folder === "spam" ? TriangleAlert : folder === "trash" ? Trash2 : Mail;
@@ -1372,7 +1374,7 @@ export default function WebMail({ app, route }: AppPageProps) {
             <button type="button" className="ml-text-button" onClick={removeCurrent}>{t("mail.web.disconnectMailbox")}</button>
           </div>
         </div>}
-      </nav>
+      </SurfaceSidebar>
     </MailSidebar>}
     overlays={<>
       {meeting.action && <MeetDialog action={meeting.action} invite={meeting.invite} close={() => meeting.act()}

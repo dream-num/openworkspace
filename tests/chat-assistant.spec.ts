@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { createServer } from "node:http";
 import { once } from "node:events";
 import { knowledgePdf } from "../apps/api/src/knowledge-pdf.testing";
+import { expectPageContext } from "./support/workspace";
 import { expect, test, type Page } from "@playwright/test";
 import { turnOnWithDefaults } from "./support/features";
 import { freePort, freshServer, makeAdministrator, WITH_AI } from "./support/first-run";
@@ -599,15 +600,17 @@ test("CHAT-134, COP-03: reopen separate Chat and file summaries and follow up in
       await capture(pack + "-file-refresh");
 
       await fresh.click();
-      await expect(sourceBar).toContainText("跟随页面 · " + other.name);
+      await expect(sourceBar).toHaveCount(0);
+      await expectPageContext(panel, "跟随页面 · " + other.name, "工具");
       await ask("打开的是哪个群？", other.name);
       expect(starts.at(-1)?.context?.resources[0].id).toBe(other.id);
       await navigate(room.id);
-      await expect(sourceBar).toContainText("跟随页面 · " + name);
+      await expectPageContext(panel, "跟随页面 · " + name, "工具");
       await ask("这个群在哪里彩排？", "在三号会议室。");
       expect(starts.at(-1)?.context?.resources[0].id).toBe(room.id);
       await capture(pack + "-page-follow");
-      await sourceBar.getByRole("button", { name: "固定上下文" }).click();
+      await panel.getByRole("button", { name: "工具", exact: true }).click();
+      await panel.getByRole("menuitem", { name: "固定上下文" }).click();
       // Switching conversations before sending another turn must keep the local pin.
       await history.click();
       await entry("打开的是哪个群？").first().click();
@@ -625,7 +628,7 @@ test("CHAT-134, COP-03: reopen separate Chat and file summaries and follow up in
       await sourceBar.getByRole("button", { name: "取消固定" }).click();
       await history.click();
       await entry("打开的是哪个群？").first().click();
-      await expect(sourceBar).toContainText("跟随页面 · " + other.name);
+      await expectPageContext(panel, "跟随页面 · " + other.name, "工具");
       await expect(draftReply).toBeVisible();
       await ask("现在看的是哪个群？", other.name);
       expect(starts.at(-1)?.context?.resources[0].id).toBe(other.id);
@@ -634,7 +637,7 @@ test("CHAT-134, COP-03: reopen separate Chat and file summaries and follow up in
       await call("chat.message.send", { conversation: room.id, thread: root.id, text: reply });
       await fresh.click();
       await navigate(room.id, root.id);
-      await expect(sourceBar).toContainText(name + " · 话题");
+      await expectPageContext(panel, name + " · 话题", "工具");
       const summarizeThread = panel.getByText("总结当前话题", { exact: true });
       await script(JSON.stringify({ context: plan, latest: reply }));
       await summarizeThread.click();
@@ -673,7 +676,7 @@ test("CHAT-134, COP-03: reopen separate Chat and file summaries and follow up in
         await fresh.click();
         await navigate(twin.id);
         await expect(page.getByText(agenda, { exact: true })).toBeVisible();
-        await expect(sourceBar).toContainText("跟随页面 · " + name);
+        await expectPageContext(panel, "跟随页面 · " + name, "工具");
         await script(JSON.stringify({ context: agenda, latest: agenda }));
         await summarize.click();
         await expect(answers.last()).toContainText(agenda);
@@ -685,7 +688,7 @@ test("CHAT-134, COP-03: reopen separate Chat and file summaries and follow up in
         await call("chat.message.send", { conversation: room.id, thread: second.id, text: location });
         await fresh.click();
         await navigate(room.id, second.id);
-        await expect(sourceBar).toContainText(name + " · 话题");
+        await expectPageContext(panel, name + " · 话题", "工具");
         await script(JSON.stringify({ context: "在哪里签到？", latest: location }));
         await summarizeThread.click();
         await expect(answers.last()).toContainText(location);

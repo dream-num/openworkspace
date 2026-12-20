@@ -65,6 +65,69 @@ test.beforeEach(async ({ request }) => {
 });
 test.afterEach(async ({ request }) => deleteFlows(request));
 
+test("Discover accepts typing before either check finishes and enables Create independently of templates", async ({ page, request }) => {
+  const availability = Promise.withResolvers<void>();
+  const templates = Promise.withResolvers<void>();
+  await page.route("**/capabilities?availability=*", async route => {
+    if (route.request().url().includes("automation.flow.draft")) await availability.promise;
+    await route.continue();
+  });
+  await page.route("**/capabilities/automation.template.list", async route => {
+    await templates.promise;
+    await route.continue();
+  });
+  const drafts: string[] = [];
+  page.on("request", req => { if (req.url().endsWith("/automation.flow.draft")) drafts.push(req.url()); });
+  await page.goto("/#/flows");
+  const form = page.getByRole("form", { name: "Describe a flow" });
+  const input = form.getByRole("textbox");
+  const create = form.getByRole("button", { name: "Create" });
+  try {
+    await expect(input).toBeEditable();
+    await input.fill("Every Friday");
+    await input.press("Enter");
+    await input.pressSequentially("summarize my tasks");
+    await input.press("Control+Enter");
+    await expect(create).toBeDisabled();
+    availability.resolve();
+    await expect(create).toBeEnabled();
+    await input.dispatchEvent("keydown", { key: "Enter", ctrlKey: true, isComposing: true });
+    await expect(page.locator(".fl-featured")).toHaveCount(0);
+    await expect(input).toBeFocused();
+    await expect(form.locator(".fl-example")).toHaveCount(0);
+  } finally {
+    availability.resolve();
+    templates.resolve();
+  }
+  await expect(page.locator(".fl-featured")).toBeVisible();
+  await expect(input).toBeFocused();
+  await expect(input).toHaveValue("Every Friday\nsummarize my tasks");
+  expect(drafts).toEqual([]);
+  expect(await capability(request, "automation.flow.list", { format: "document" })).toEqual([]);
+});
+
+test("retrying templates keeps the description and an example never replaces typed words", async ({ page, request }) => {
+  await setLanguage(request, "zh-CN");
+  try {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.route("**/capabilities/automation.template.list", route => route.abort(), { times: 1 });
+    await page.goto("/?pack=slack#/flows");
+    const input = page.getByRole("textbox", { name: "描述一个流程" });
+    const example = page.getByRole("button", { name: "总结笔记" });
+    await example.click();
+    await expect(input).toBeFocused();
+    await expect(input).toHaveValue("手动启动时，总结我提供的笔记。");
+    await input.fill("每周五汇总本周会议的待办事项");
+    await expect(example).toHaveCount(0);
+    await page.getByRole("button", { name: "重新加载模板" }).click();
+    await expect(page.locator(".fl-featured")).toBeVisible();
+    await expect(input).toHaveValue("每周五汇总本周会议的待办事项");
+    await expect(page.locator("html")).toHaveJSProperty("scrollWidth", 390);
+  } finally {
+    await resetPreferences({ request });
+  }
+});
+
 test("FAT-02: Ada describes a flow and its flowchart appears: the mail starter, Extract, Add row, a Check if with two paths and a Chat message on one; nothing has run", async ({ page, request }) => {
   const previousMessages = await chatTexts(request, "finance");
   await capability(request, "flowsfixture.table.create", { name: "Invoices", columns: ["From", "Amount", "Due"] });
@@ -134,14 +197,31 @@ test("an unavailable start prompts for clarification in the current language wit
   }
 });
 
-test("where no model serves it, describing a flow is shown disabled with the reason", async ({ page, request }) => {
+test("where no model serves it, the reason replaces an empty description but keeps typed words", async ({ page, request }) => {
   await use(request, "automation.draft", false);
   try {
     await page.goto("/#/flows");
     const describe = page.getByRole("form", { name: "Describe a flow" });
-    await expect(describe.getByRole("textbox", { name: "Describe a flow" })).toBeDisabled();
-    await expect(describe).toContainText("Flows from words is turned off for your organization.");
+    const reason = "Flows from words is turned off for your organization.";
+    await expect(page.getByRole("status").filter({ hasText: reason })).toBeVisible();
+    await expect(describe).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Start from scratch" })).toBeEnabled();
+    const pending = Promise.withResolvers<void>();
+    await page.route("**/capabilities?availability=*", async route => {
+      if (route.request().url().includes("automation.flow.draft")) await pending.promise;
+      await route.continue();
+    });
+    await page.route("**/capabilities/automation.template.list", async route => { await pending.promise; await route.continue(); });
+    const input = describe.getByRole("textbox");
+    try {
+      await page.reload();
+      await input.fill("Review requests every Friday");
+    } finally { pending.resolve(); }
+    await expect(describe).toContainText(reason);
+    await expect(input).toHaveValue("Review requests every Friday");
+    await expect(input).not.toBeEditable();
+    await expect(describe.getByRole("button", { name: "Create" })).toBeDisabled();
+    expect(await (await fetch(`http://127.0.0.1:${stub.port}/stub/requests`)).json()).toEqual([]);
   } finally {
     await use(request, "automation.draft", true);
   }
@@ -296,11 +376,18 @@ test("Studio suggests available AI steps without calling a model and respects th
   await choose.click();
   await expect(suggested.locator(".fl-option-title")).toHaveText(["Summarize", "Extract", "Check if"]);
   await expect(page.getByRole("dialog").getByRole("button", { name: /^Summarize/ })).toHaveCount(1);
+  const search = page.getByRole("searchbox", { name: "Search steps" });
+  await search.fill("draft a document with AI");
+  await expect(page.locator(".fl-option-title").first()).toHaveText("Write a document");
+  await search.fill("recap");
+  await expect(page.locator(".fl-option-title").first()).toHaveText("Summarize");
   await use(request, "automation.step", false);
   try {
     await page.reload();
     await choose.click();
     await expect(suggested.locator(".fl-option-title")).toHaveText(["Check if", "Add a record"]);
+    await search.fill("recap");
+    await expect(page.locator(".fl-option-title").filter({ hasText: /^Summarize$/ })).toHaveCount(0);
     expect(await (await fetch(`http://127.0.0.1:${stub.port}/stub/requests`)).json()).toEqual([]);
   } finally {
     await use(request, "automation.step", true);

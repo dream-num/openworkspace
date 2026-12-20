@@ -10,6 +10,13 @@
 **Verified by**
 <!-- Commands run and their results; what could not be run, and why. -->
 
+**Frontend evidence**
+<!-- For UI changes, follow docs/ui/frontend-standards.md. Mark unrelated rows N/A. Link safe comparisons or test results and name any gaps. -->
+- [ ] English and Simplified Chinese cover visible and accessible text, generated labels, errors and formatting.
+- [ ] Google and Slack were checked in light and dark themes, at desktop and phone widths. Include RTL and long text where relevant.
+- [ ] Shared controls retain hover contrast, selection, disabled behavior, one field focus indicator, icon proportions and keyboard interaction.
+- [ ] Route and in-page loading use the correct indicators. Check dialogs and previews, slow and fast responses, failure, dismissal, repeat clicks and reduced motion.
+
 **Not done**
 <!-- What the acceptance asks for and is missing, and why. -->
 

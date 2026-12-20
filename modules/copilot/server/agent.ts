@@ -32,6 +32,7 @@ export interface AgentTool {
   /** An approved outside search operation, distinct from fetch and extraction. */
   searchProvider?: string;
   searchOperation?: string;
+  searchCoolingDown?: boolean;
   /** Runs the capability as the run's person; the text is what the model reads of the answer. */
   execute(call: string, input: unknown, signal: AbortSignal): Promise<{ text: string; isError: boolean; readback?: string; pending?: { source: string; offset: number }; incompleteSource?: true }>;
 }
@@ -69,6 +70,11 @@ export interface AgentTask {
   officeFiles?: ReadonlyMap<string, string | null>;
   /** Initial schemas for a large interactive catalog. The rest stay available to the run by lookup. */
   initialTools?: string[];
+  /** The model may need to return an entire HTML page in one validated tool call. */
+  siteDraft?: boolean;
+  lookup?: import("./lookup.ts").Lookup;
+  /** The caller asked to stop when the file does not allow edits. */
+  stoppedEdit?: () => string | undefined;
   /** Refresh an explicitly named, previously reviewed target through the normal tool gates. */
   initialRead?: { name: string; input: Record<string, unknown> };
   contextSources?: ContextSources;
@@ -80,12 +86,16 @@ export interface AgentTask {
   use: string;
   /** Reopen the sources of earlier tool results before the model receives them again. */
   authorizeSources?(): Promise<void>;
+  /** Inherited reads must not change the current turn’s output mode. */
+  authorizeHistory?(): Promise<void>;
   /** A direct lookup can only publish values from the authorized tool. */
   requireReadback?: boolean | "publication";
   /** Bound only for a direct lookup in the active worksheet. */
   selectedSheet?: { id: string; sheet: string; sheetId?: string };
   /** Available only after an outside read for a single verbatim link. */
   linkEvidence?: ReadonlySet<string>;
+  /** Hide a spent search strategy when an independent publication read is available. */
+  offerSearch?(name: string): boolean;
   /** Bind public terms before schema validation, authorization and approval. */
   prepareSearch?(name: string, args: Record<string, unknown>): Record<string, unknown>;
   /** For a numeric answer from a specific page, verify the model's chosen literal before publishing. */

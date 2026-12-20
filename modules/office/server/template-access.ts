@@ -1,9 +1,10 @@
 import type { ExecutionContext } from "@open-workspace/core/context";
-import type { LibraryManagement, LibraryType, OrgTemplateSummary } from "@open-workspace/core/document-management";
+import { STARTER_KINDS, type LibraryManagement, type LibraryType, type OrgTemplateSummary, type StarterGallery, type StarterKind } from "@open-workspace/core/document-management";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { isUnrestrictedOrgAdmin, originalWorkspaceRole, type AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import type { Identity } from "@open-workspace/server-core/identity";
 import type { Memberships } from "@open-workspace/server-core/memberships";
+import { defaultStarters } from "./starter-groups.ts";
 import type { LibraryTypeRecord, OfficeRepository, OrgTemplateEntry, OrgTemplateRecord } from "./locale/repository.ts";
 
 export interface LibraryServices {
@@ -23,6 +24,18 @@ export function templateConflict(): never {
 
 export function missingTemplate(): never {
   throw new WorkspaceError("not_found", "No such template is available.");
+}
+
+/** Explicit removals and retired categories use the same membership snapshot on all surfaces. */
+export async function starterLibraries(services: LibraryServices, context: ExecutionContext, kind?: StarterKind) {
+  const rows = await services.repository.hiddenStarters(context.workspace);
+  const access = await libraryAccess(services, context, false, rows.some(row => row.scope === "department"));
+  const libraries = new Map<StarterKind, StarterGallery>();
+  for (const editor of kind ? [kind] : STARTER_KINDS) {
+    const removed = rows.filter(row => row.kind === editor && access.receives(row));
+    libraries.set(editor, access.gallery(editor, new Set(removed.map(row => row.id))));
+  }
+  return libraries;
 }
 
 /** A request's audience is derived from current membership. Management grants never widen the member gallery. */
@@ -115,6 +128,39 @@ export async function libraryAccess(services: LibraryServices, context: Executio
     if (type.scope !== "department") return true;
     return !!type.departmentId && names.has(type.departmentId) && memberOf.has(type.departmentId);
   }
+  // Resolve audience before returning names, counts or links. A more specific category wins;
+  // removing a starter at any applicable scope always wins over assigning it to a category.
+  function gallery(kind: StarterKind, removed: Set<string>): StarterGallery {
+    const categories: StarterGallery["categories"] = [];
+    const priority = { department: 0, organization: 1, deployment: 2 };
+    const eligible = stored.filter(type => member && type.kind === kind && (type.starterIds?.length || type.defaultCategory) && receives(type))
+      .sort((a, b) => priority[a.scope] - priority[b.scope] || a.position - b.position || a.id.localeCompare(b.id));
+    // Explicit moves outrank the original group within each audience, even if that group was renamed or retired.
+    const assigned = new Map<string, LibraryType>();
+    for (const scope of ["department", "organization", "deployment"] as const) {
+      const scoped = eligible.filter(type => type.scope === scope);
+      for (const type of scoped) {
+        for (const id of type.starterIds ?? []) if (!assigned.has(id)) assigned.set(id, type);
+      }
+      for (const type of scoped) {
+        for (const id of defaultStarters(kind, type.defaultCategory)) if (!assigned.has(id)) assigned.set(id, type);
+      }
+    }
+    for (const type of eligible) {
+      const candidates = [...defaultStarters(kind, type.defaultCategory), ...(type.starterIds ?? [])];
+      const starterIds = candidates.filter(id => !removed.has(id) && assigned.get(id) === type);
+      if (type.archived) {
+        for (const id of starterIds) removed.add(id);
+        continue;
+      }
+      if (starterIds.length) categories.push({
+        id: type.id, name: type.name, scope: type.scope, position: type.position, starterIds,
+        ...(type.defaultCategory ? { defaultCategory: type.defaultCategory } : {}),
+        ...(type.departmentId ? { departmentName: names.get(type.departmentId) } : {}),
+      });
+    }
+    return { hidden: [...removed], categories };
+  }
   function settings(): LibraryManagement {
     return {
       deployment, organization,
@@ -125,5 +171,5 @@ export async function libraryAccess(services: LibraryServices, context: Executio
   function position(entry: OrgTemplateEntry) {
     return typeOf(entry)?.position ?? Number.MAX_SAFE_INTEGER;
   }
-  return { manages, receives, writable, visible, find, settings, summary, position };
+  return { manages, receives, writable, visible, find, settings, summary, position, gallery };
 }

@@ -34,7 +34,7 @@ export function NavItem({ icon: Icon, label, badge, active, href, onClick, disab
         data-active={active ? "" : undefined}
         title={title}
         data-testid={testId}
-        onClick={onClick}
+        onClick={disabled ? undefined : onClick}
       >
         {content}
       </a>

@@ -208,10 +208,19 @@ export const coverServiceRoutes = {
   ready: "health/ready",
   render: (unit: CoverUnit | "site" | "form") => `cover/${unit}`,
   renderPdf: "cover/pdf",
+  inspect: (unit: "board" | "slide") => `inspect/${unit}`,
   printPdf: (unit: PrintableUnit) => `print/${unit}`,
 } as const;
 
 /** The renderer distinguishes missing assets and a missing browser from a healthy deployment. */
+export interface RenderedLayoutReview {
+  status: "rendered" | "unavailable";
+  errors?: number;
+  warnings?: number;
+  unresolved?: number;
+  issues?: { rule: string; ids: string[] }[];
+}
+
 export type CoverServiceStatus = { ready: true } | { ready: false; reason: "page" | "browser" };
 
 

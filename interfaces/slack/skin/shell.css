@@ -112,6 +112,7 @@
   color: var(--ow-color-on-chrome);
   box-shadow: none;
   transition: background-color var(--ow-motion-duration-short) var(--ow-motion-easing), border-color var(--ow-motion-duration-short) var(--ow-motion-easing);
+  --ow-color-focus-ring: var(--ow-color-on-chrome);
   --ow-color-on-surface: var(--ow-color-on-chrome);
   --ow-color-on-surface-variant: color-mix(in srgb, var(--ow-color-on-chrome) 84%, transparent);
   --ow-color-surface: color-mix(in srgb, var(--ow-color-on-chrome) 26%, var(--ow-color-chrome));
@@ -123,6 +124,10 @@
   background: color-mix(in srgb, var(--ow-color-on-chrome) 28%, transparent);
   border-color: color-mix(in srgb, var(--ow-color-on-chrome) 45%, transparent);
   box-shadow: none;
+}
+.ow-slack-bar-search form[role="search"]:has(input:focus-visible) {
+  outline: 2px solid var(--ow-color-focus-ring);
+  outline-offset: -2px;
 }
 .ow-slack-bar-search form[role="search"] button {
   display: inline-grid;
@@ -246,6 +251,8 @@
 .ow-slack-workspace-badge .product-icon svg { fill: var(--ow-color-on-chrome); }
 
 .ow-slack-rail-items {
+  --ow-color-scrollbar-thumb: color-mix(in srgb, var(--ow-color-on-chrome) 35%, transparent);
+  --ow-color-scrollbar-thumb-hover: color-mix(in srgb, var(--ow-color-on-chrome) 60%, transparent);
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
@@ -595,6 +602,8 @@
   --ow-color-surface-container: color-mix(in srgb, var(--ow-color-on-chrome-container) 12%, var(--ow-color-chrome-container));
   --ow-color-surface-container-high: color-mix(in srgb, var(--ow-color-on-chrome-container) 16%, var(--ow-color-chrome-container));
   --ow-color-on-surface: var(--ow-color-on-chrome-container);
+  --ow-color-scrollbar-thumb: color-mix(in srgb, var(--ow-color-on-chrome-container) 35%, transparent);
+  --ow-color-scrollbar-thumb-hover: color-mix(in srgb, var(--ow-color-on-chrome-container) 60%, transparent);
   --ow-color-on-surface-variant: color-mix(in srgb, var(--ow-color-on-chrome-container) 82%, transparent);
   --ow-color-on-surface-muted: color-mix(in srgb, var(--ow-color-on-chrome-container) 72%, transparent);
   --ow-color-primary: var(--ow-color-on-chrome-container);

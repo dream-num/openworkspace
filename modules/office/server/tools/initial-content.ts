@@ -1,5 +1,5 @@
 import { kinds, type OfficeKind } from "./define.ts";
-import { newDocument, newSmartDocument, previewOf as docPreview } from "./docs.ts";
+import { documentFromMarkdown, previewOf as docPreview } from "./docs.ts";
 import { initializeChecklist } from "./checklist-sheet.ts";
 import { formatBriefDocument, formatBriefSheet, formatBriefSlides } from "./brief.ts";
 import { withUniver } from "./headless.ts";
@@ -7,7 +7,7 @@ import { addSlides, openPresentation, previewOf as slidePreview, type NewSlide }
 import { openWorkbook, previewOf as sheetPreview, writeRows } from "./sheets.ts";
 
 /** Build native content on the headless worker before opening Drive's publication transaction. */
-export function initialContent(license: string, file: { id: string; name: string; kind: OfficeKind }, input: { rows?: unknown[][]; text?: string; slides?: NewSlide[]; brief?: boolean; firstDayChecklist?: false } | { firstDayChecklist: true; rows: string[][]; text?: never }) {
+export function initialContent(license: string, file: { id: string; name: string; kind: OfficeKind }, input: { rows?: unknown[][]; decimalPlaces?: number; text?: string; slides?: NewSlide[]; brief?: boolean; firstDayChecklist?: false } | { firstDayChecklist: true; rows: string[][]; text?: never }) {
   return withUniver(license, { id: file.id, type: kinds[file.kind] }, async api => {
     if (file.kind === "sheet") {
       const workbook = openWorkbook(api, file.id, file.name, undefined);
@@ -15,6 +15,20 @@ export function initialContent(license: string, file: { id: string; name: string
       else await writeRows(api, workbook, undefined, "A1", input.rows);
       const snapshot = workbook.save();
       if (!input.firstDayChecklist && input.brief) formatBriefSheet(snapshot);
+      if (!input.firstDayChecklist && input.decimalPlaces !== undefined) {
+        const pattern = "#,##0" + (input.decimalPlaces ? "." + "0".repeat(input.decimalPlaces) : "");
+        const sheet = snapshot.sheets[snapshot.sheetOrder[0]];
+        const cells = sheet?.cellData;
+        if (cells) for (const row of Object.keys(cells)) {
+          const values = cells[Number(row)];
+          for (const column of Object.keys(values)) {
+            const cell = values[Number(column)];
+            if (!cell || (!cell.f && typeof cell.v !== "number")) continue;
+            const style = typeof cell.s === "string" ? snapshot.styles[cell.s] : cell.s;
+            cell.s = { ...style, n: { pattern } };
+          }
+        }
+      }
       return { snapshot, preview: sheetPreview(workbook) };
     }
     if (file.kind === "slide" && !input.firstDayChecklist && input.slides) {
@@ -25,7 +39,10 @@ export function initialContent(license: string, file: { id: string; name: string
       return { snapshot, preview: slidePreview(presentation) };
     }
     const text = String(input.text);
-    const snapshot = (file.kind === "smartdoc" ? await newSmartDocument(api, file.id, file.name, text) : newDocument(api, file.id, file.name, text)).save();
+    // A brief may begin with its exact title as plain text. Use the same
+    // native heading as a marked title without changing ordinary prose.
+    const titled = !input.firstDayChecklist && input.brief && file.kind === "doc" && text.split(/\r?\n/, 1)[0] === file.name;
+    const snapshot = (await documentFromMarkdown(api, file.id, file.name, titled ? "# " + text : text, file.kind === "smartdoc")).save();
     if (!input.firstDayChecklist && input.brief) formatBriefDocument(snapshot);
     return { snapshot, preview: docPreview(snapshot) };
   });
