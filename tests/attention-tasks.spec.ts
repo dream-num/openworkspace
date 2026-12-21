@@ -355,7 +355,7 @@ test("Tasks opens from the Communication launcher group without a right-side pan
     await expect(tasksLink).toHaveAttribute("href", "#/tasks");
     await hedy.keyboard.press("Escape");
 
-    await call(hedy, "todos.item.create", {
+    const task = await call<{ id: string }>(hedy, "todos.item.create", {
       title: taskTitle,
       due: today,
       source: { type: "drive.file", id: created.id },
@@ -374,6 +374,11 @@ test("Tasks opens from the Communication launcher group without a right-side pan
       { status: "todo", kind: "todos.task.due" },
     );
     expect(inbox.items.some((item) => item.title.includes(taskTitle) && item.level === "P1")).toBe(true);
+    await call(hedy, "todos.item.complete", { item: task.id });
+    const remaining = await call<{ items: { title: string }[] }>(hedy, "notifications.attention.list", {
+      status: "todo", kind: "todos.task.due",
+    });
+    expect(remaining.items.some(item => item.title.includes(taskTitle))).toBe(false);
   } finally {
     await call(hedy, "notifications.attention.preferences.update", { allowP0OutsideHours: false }).catch(() => undefined);
     await clearNotifications(hedy).catch(() => undefined);

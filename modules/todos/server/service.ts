@@ -517,8 +517,18 @@ export function todoService(options: {
       await events.publish(context, todoEvents.mentionRemoved.type, data, { subject: record.id });
     }
   }
+  // The task is already committed. Close every pending or snoozed card for its owner,
+  // including reminders from earlier days, without changing decisions made on a card.
+  async function closeDueAttention(context: ExecutionContext, record: TodoRecord, action: "complete" | "superseded") {
+    if (!record.due) return;
+    await notifications?.resolveDecision?.(context, record.owner, "todos.task.due", { type: TODO, id: record.id }, action)
+      .catch(() => undefined);
+  }
   async function remindLater(context: ExecutionContext, before: TodoRecord | undefined, after: TodoRecord) {
     const due = after.state === "open" ? dueAt(after.due) : undefined;
+    if (before?.state === "open" && (before.due?.date !== after.due?.date || dueAt(before.due) !== due)) {
+      await closeDueAttention(context, before, "superseded");
+    }
     if (schedule && due !== undefined && !(before && before.state === "open" && dueAt(before.due) === due)) {
       await schedule(context, after.id, due).catch(() => undefined);
     }
@@ -621,7 +631,10 @@ export function todoService(options: {
       throw new WorkspaceError("forbidden", "Only the to-do's owner can mark it done.");
     }
     if (record.state !== "open") {
-      if (record.state === "done") return { item: await one(context, record, level) };
+      if (record.state === "done") {
+        await closeDueAttention(context, record, "complete");
+        return { item: await one(context, record, level) };
+      }
       throw new WorkspaceError("conflict", "Only an open to-do is finished: confirm a pending one first.", { hintCapabilities: ["todos.item.confirm"] });
     }
     if (input.skip && !record.repeat) invalid("Only an occurrence of a repeating to-do is skipped.");
@@ -644,17 +657,19 @@ export function todoService(options: {
         track(context, moved, ["skipped"], current);
         await store.putTodo(moved);
         await publish(context, todoEvents.completed.type, moved, { skipped: true });
-        return { item: moved };
+        return { item: moved, finished: [], next: undefined };
       }
       const done: TodoRecord = { ...current, state: "done", completedAt: stamp, completedBy: context.actor.id, version: current.version + 1, updatedAt: stamp };
       track(context, done, ["done"], current);
       await store.putTodo(done);
+      const finished: TodoRecord[] = [done];
       if (input.steps === "complete") {
         for (const step of (await store.steps(context.workspace, current.id)).filter(step => step.state === "open")) {
           requireAccepted(context, step);
           const completed: TodoRecord = { ...step, state: "done", completedAt: stamp, completedBy: context.actor.id, version: step.version + 1, updatedAt: stamp };
           track(context, completed, ["done"], step);
           await store.putTodo(completed);
+          finished.push(completed);
         }
       }
       let made: TodoRecord | undefined;
@@ -681,8 +696,9 @@ export function todoService(options: {
       }
       await publish(context, todoEvents.completed.type, done, made ? { next: made.id } : {});
       await tell(store, context, done, "done");
-      return { item: done, ...(made ? { next: made } : {}) };
+      return { item: done, finished, ...(made ? { next: made } : {}) };
     });
+    for (const item of result.finished) await closeDueAttention(context, item, "complete");
     if (result.next) await remindLater(context, undefined, result.next);
     if (input.skip) await remindLater(context, record, result.item);
     if (!input.skip) {
@@ -1267,6 +1283,7 @@ export function todoService(options: {
         await events.publish(context, todoEvents.deleted.type, { item: record.id, list: record.list }, { subject: record.list });
         await unmentioned(context, record, record.related);
       });
+      await closeDueAttention(context, record, "superseded");
       return { item: record.id, deleted: true };
     }),
   ];
