@@ -95,7 +95,7 @@ Proves: the files repository's contract on both databases; a moved installation 
 
 ## OD2, step 1: What a file's content declares of its parts (dropped)
 
-Dropped by the owner on 2026-12-11 ([on #1287](https://github.com/dream-num/open-workspace/issues/1287#issuecomment-7602535788)). Migration 831 had reached main and stays, since stored schema only moves forward: `file_part_declarations`, `file_part_uses` and `file_parts.unused_since` hold nothing, and the repositories' code over them is gone.
+Dropped by the owner on 2026-12-11 ([on #1287](https://github.com/dream-num/openworkspace/issues/1287#issuecomment-7602535788)). Migration 831 had reached main and stays, since stored schema only moves forward: `file_part_declarations`, `file_part_uses` and `file_parts.unused_since` hold nothing, and the repositories' code over them is gone.
 
 ## OD2, step 4: Parts a person freed
 

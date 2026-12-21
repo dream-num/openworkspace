@@ -37,7 +37,7 @@ Used by: `modules/drive` (the server), `platform/client-core` (the page), `platf
 
 ## OD2, step 4: Freeing a file's space
 
-Needs: OD1's contracts. It takes out what the dropped first step had added, which nothing used ([on #1287](https://github.com/dream-num/open-workspace/issues/1287#issuecomment-7602535788)).
+Needs: OD1's contracts. It takes out what the dropped first step had added, which nothing used ([on #1287](https://github.com/dream-num/openworkspace/issues/1287#issuecomment-7602535788)).
 
 1. `file-parts.ts`: `fileSpaceOperations`, the schemas of what a file takes (`FileSpace`) and of what freeing removed (`FileSpaceFreed`), and `fileSpaceFreedEvent`. Done
 
@@ -57,7 +57,7 @@ Calls, scoped grants, artifact resources and their state machines are available 
 
 ## V1 voice protocol
 
-The public `@open-workspace/core/voice` entry defines session requests, the `open-workspace.voice.v1` WebSocket subprotocol and whole-recording requests. It also contains the segment-joining and cursor-insertion rules for Latin and CJK text. Protocol tests live beside the source. See the [voice design](../../docs/design/voice-input.md) for the frame sequence and [V1](https://github.com/dream-num/open-workspace/issues/36) for qualification.
+The public `@open-workspace/core/voice` entry defines session requests, the `open-workspace.voice.v1` WebSocket subprotocol and whole-recording requests. It also contains the segment-joining and cursor-insertion rules for Latin and CJK text. Protocol tests live beside the source. See the [voice design](../../docs/design/voice-input.md) for the frame sequence and [V1](https://github.com/dream-num/openworkspace/issues/36) for qualification.
 
 ## AP8.1 Outside chat platforms
 
@@ -65,7 +65,7 @@ The [contract](src/chat-platform.ts) separates signature verification, reading a
 
 ## AP9 What Feishu adds to the connector interface
 
-Three additions, each optional or with a default, and then the credentials every connector declares ([AP9](https://github.com/dream-num/open-workspace/issues/469)):
+Three additions, each optional or with a default, and then the credentials every connector declares ([AP9](https://github.com/dream-num/openworkspace/issues/469)):
 
 - [x] `open(delivery, secret)` for a platform that encrypts its deliveries. The caller verifies first, then reads the plain delivery it returns.
 - [x] `authorize(credential)` and `authorized(response)` for a platform whose stored credential is exchanged for a short-lived bearer. That one request carries the credential, so it has a type of its own, `PlatformCredentialRequest`, which the caller never queues.
@@ -75,7 +75,7 @@ Three additions, each optional or with a default, and then the credentials every
 
 ## AP10 What DingTalk adds to the connector interface
 
-Four additions, each optional, for a platform that signs only the time of a post and has no call that says who the robot is ([AP10](https://github.com/dream-num/open-workspace/issues/494)):
+Four additions, each optional, for a platform that signs only the time of a post and has no call that says who the robot is ([AP10](https://github.com/dream-num/openworkspace/issues/494)):
 
 - [x] `signatureId(delivery)` for a platform whose signature covers its time and not the body. The caller takes the signature with the first delivery that carries it, and a second delivery under it makes nothing.
 - [x] `bearerHeader` for a platform that reads its bearer from a header of its own, as it is, rather than `Authorization: Bearer`. A request the connector builds names neither.
