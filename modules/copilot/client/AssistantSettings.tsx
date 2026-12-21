@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { useModelsConfigured, useSession } from "@open-workspace/client-core/account";
+import { useSession } from "@open-workspace/client-core/account";
 import { appById, turnedOff, type AppPageProps } from "@open-workspace/client-core/apps";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
@@ -192,19 +192,20 @@ function ConnectedAccessSettings() {
 export default function AssistantSettings({ app, route }: AppPageProps) {
   const t = useT();
   const session = useSession();
-  const models = useModelsConfigured();
+  const models = session?.modelsConfigured;
   const [, , section, sub] = route.split("?")[0].split("/");
   const studio = appById("flows");
   const studioSkills = models && studio && studio.state !== "planned" && !turnedOff(studio, session?.servicesOff);
   const page = app.accountPages?.find(entry => entry.path === "/agent/" + section);
+  const loading = page?.requiresModel && session === undefined;
   let redirect: string | undefined;
   if (!section) redirect = "#/copilot/tasks";
-  else if (!page || (page.requiresModel && !models)) redirect = "#/agent/profile";
+  else if (!page || (page.requiresModel && !loading && !models)) redirect = "#/agent/profile";
   else if (section === "skills" && studioSkills) redirect = sub === "new" ? "#/flows/skills/new" : "#/flows/skills";
   useEffect(() => {
     if (redirect) location.replace(redirect);
   }, [redirect]);
-  if (!page || redirect) return <LoadingBar/>;
+  if (!page || loading || redirect) return <LoadingBar/>;
 
   return <main key={section} className="ac-page cp-settings-page">
     <h1>{t(page.label)}</h1>

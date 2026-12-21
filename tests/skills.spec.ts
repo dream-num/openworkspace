@@ -3,7 +3,7 @@ import { colors, expectContrast } from "./support/contrast";
 import { turnOff, turnOnWithDefaults } from "./support/features";
 import { resetPreferences, setLanguage } from "./support/localization";
 import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
-import { SERVER, startEmpty } from "./support/workspace";
+import { openAccountSettings, SERVER, startEmpty } from "./support/workspace";
 
 /*
  * Skills a person writes, in the page (WA6; WSA-006, FLW-016): a skill described to the agent, read as a draft, named
@@ -52,6 +52,16 @@ test.beforeEach(async ({ request }) => {
   await startEmpty({ request });
   await clearSkills(request);
   await fetch(`http://127.0.0.1:${stub.port}/stub/reset`, { method: "POST" });
+});
+
+test("Skills opens Studio directly from settings and from a saved creation link", async ({ page }) => {
+  await page.goto("/#/files");
+  await openAccountSettings(page, "Skills");
+  await expect(page).toHaveURL(/#\/flows\/skills$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Skills" })).toBeVisible();
+  await page.goto("/#/copilot/skills/new");
+  await expect(page).toHaveURL(/#\/flows\/skills\/new$/);
+  await expect(page.getByRole("form", { name: "New skill" })).toBeVisible();
 });
 
 async function openSkills(page: Page) {
