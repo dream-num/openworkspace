@@ -285,7 +285,10 @@ export function watchMentions(container: HTMLElement, host: MentionHost, file: {
       const params = command.params as NonNullable<Parameters<typeof CutContentCommand.handler>[1]>;
       if (params.selections?.length !== 1 || params.textRanges.length !== 1) return;
       const [range] = params.selections;
-      const unit = instances.getCurrentUnitOfType<DocumentDataModel>(UniverInstanceType.UNIVER_DOC);
+      // Clipboard cuts keep their original target even if focus moves while the clipboard is written.
+      const unit = params.unitId
+        ? instances.getUnit<DocumentDataModel>(params.unitId, UniverInstanceType.UNIVER_DOC)
+        : instances.getCurrentUnitOfType<DocumentDataModel>(UniverInstanceType.UNIVER_DOC);
       const body = unit?.getSelfOrHeaderFooterModel(params.segmentId)?.getBody();
       const span = wholeMention(body, range.startOffset, range.endOffset);
       if (!span) return;
