@@ -1,4 +1,5 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
+import { offerCapabilities } from "./support/workspace";
 import { shareTestTab } from "./support/meet-capture";
 import { call, closeAccounts, prepareAccounts, signInAs, visit, workIn } from "./support/accounts";
 
@@ -53,6 +54,7 @@ test("picture-in-picture opens from More options, acts on the call, and closing 
   const host = await own.newPage();
   await signInAs(host, "Hedy Lamarr");
   await workIn(host);
+  const restore = await offerCapabilities(host, "copilot.run.start");
   if (media) await shareTestTab(host);
   try {
     const { meeting } = await call<{ meeting: { code: string } }>(host, "meet.meeting.create", { title: "Design review" });
@@ -65,6 +67,9 @@ test("picture-in-picture opens from More options, acts on the call, and closing 
     await expect.poll(() => inTheCall(member, callId)).toEqual(["Ada Lovelace", "Hedy Lamarr"]);
     // The automatic choice is the person's; Google Meet opens it in both cases until they say otherwise.
     expect(await automaticChoice(host)).toBe("always");
+    // Playwright routing disables the image cache shared with the floating document.
+    await expect(host.getByRole("button", { name: /^Private agent tools/ })).toBeVisible();
+    await restore();
 
     // Opened from More options: the people, the controls, Back to tab.
     let floating = await openFloating(own, host);

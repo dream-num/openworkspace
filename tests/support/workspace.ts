@@ -1,4 +1,4 @@
-import { expect, type APIRequestContext, type Locator, type Page } from "@playwright/test";
+import { expect, type APIRequestContext, type Locator, type Page, type Route } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 
 /*
@@ -9,14 +9,30 @@ import { readFile } from "node:fs/promises";
 
 /** Exercise a configured control's layout or a stubbed action without changing any other capability in its batch. */
 export async function offerCapabilities(page: Page, ...ids: string[]) {
-  await page.route("**/workspace-api/capabilities?availability=*", async route => {
+  const pattern = "**/workspace-api/capabilities?availability=*";
+  const handler = async (route: Route) => {
     const requested = new URL(route.request().url()).searchParams.get("availability")?.split(",") ?? [];
     if (!requested.some(id => ids.includes(id))) return route.fallback();
     const response = await route.fetch();
     const entries = await response.json();
     for (const entry of entries) if (ids.includes(entry.id)) entry.availability = { state: "ready" };
     await route.fulfill({ response, json: entries });
-  });
+  };
+  await page.route(pattern, handler);
+  return () => page.unroute(pattern, handler);
+}
+
+/** A connected inbox for layout tests that need Mail navigation and search. */
+export async function offerMailbox(page: Page, labels: { id: string; name: string; unread: number }[] = []) {
+  const mailbox = "reader@example.test";
+  await page.route("**/capabilities/mail.status.get", route => route.fulfill({ json: { mode: "connected", configured: true, ready: true, selfHosted: true } }));
+  await page.route("**/capabilities/mail.mailbox.list", route => route.fulfill({ json: { mailboxes: [{
+    address: mailbox, name: "Reader", provider: "native", kind: "personal", rights: { read: true, sendAs: true, manage: false },
+    abilities: [{ ability: "labels", available: true }, { ability: "counts", available: true }],
+  }] } }));
+  await page.route("**/capabilities/mail.folder.list", route => route.fulfill({ json: { folders: [], labels } }));
+  await page.route("**/capabilities/mail.message.search", route => route.fulfill({ json: { mailbox, messages: [], total: 0, position: 0 } }));
+  await page.route("**/capabilities/mail.mailbox.watch", route => route.fulfill({ json: { every: 90000, until: Date.now() + 90000 } }));
 }
 
 export async function expectSingleFocusRing(field: Locator) {

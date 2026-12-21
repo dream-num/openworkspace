@@ -4,7 +4,7 @@ import { LIVE_ROUTE, readLiveClientMessage } from "../platform/core/src/live.ts"
 import { createTimeService, instant } from "../platform/intl/src/time.ts";
 import { api, call, closeAccounts, make, PAGE, prepareAccounts, remove, setAccountLanguage, signInAs, visit, workIn } from "./support/accounts";
 import { loadAdminConversation } from "./support/admin";
-import { clearAttention, openProduct } from "./support/workspace";
+import { clearAttention, offerCapabilities, openProduct } from "./support/workspace";
 
 /*
  * Chat (M1; docs/requirements-chat.md), on the server with accounts, whose organization has a homeserver: Tuwunel
@@ -2068,6 +2068,7 @@ test("CAT-43: joining a Meet invitation opens a new tab and keeps the group conv
 test("RTC-008, RTC-014: a silent huddle is joinable from Chat navigation, header and card", async ({}, info) => {
   test.setTimeout(120_000);
   const [, ada, grace] = accounts;
+  const restore = await offerCapabilities(ada, "copilot.run.start");
   const room = await call<Conversation>(ada, "chat.conversation.create", { kind: "space", name: `Design ${Date.now()}`, people: [ids.grace] });
   await openConversation(ada, room.id);
   await openConversation(grace, room.id);
@@ -2111,6 +2112,7 @@ test("RTC-008, RTC-014: a silent huddle is joinable from Chat navigation, header
     await expect(nav).toHaveCount(0);
   } finally {
     await call(ada, "rtc.call.end", { call: id }).catch(() => {});
+    await restore();
     await ada.goto("about:blank");
   }
 });
@@ -2169,11 +2171,15 @@ test("RTC-014: a call started from a direct message shows one card to both, and 
 test("RTC-014, RTC-063, RTC-064: Chat keeps one call across picture-in-picture, the conversation, the dock and Meet", async ({}, info) => {
   test.setTimeout(120_000);
   const [, ada, grace] = accounts;
+  const restore = await offerCapabilities(ada, "copilot.run.start");
   const room = await call<Conversation>(ada, "chat.conversation.create", { kind: "direct", people: [ids.grace] });
   await openConversation(grace, room.id);
   await visit(ada, `#/chat/c/${room.id}?pane=home`);
   const composer = ada.getByRole("textbox", { name: "Message", exact: true });
   await composer.fill("Unsent during call");
+  // Release interception before Chrome opens the floating document and loads its assets.
+  await expect(ada.locator('button[data-panel="copilot"]')).toBeVisible();
+  await restore();
   const address = ada.url();
   const joins: Request[] = [];
   const countJoin = (request: Request) => { if (request.url() === api("capabilities/rtc.call.join")) joins.push(request); };

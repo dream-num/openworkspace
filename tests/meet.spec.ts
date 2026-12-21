@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { api, call, closeAccounts, prepareAccounts, visit, workIn } from "./support/accounts";
+import { offerCapabilities } from "./support/workspace";
 import { trackPosition } from "./support/track-position";
 
 for (const pack of ["google", "slack"]) {
@@ -142,6 +143,7 @@ test("RAT-33: a three-person call fills the available stage and keeps the contro
   const pages = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper");
   const [host, first] = pages;
   try {
+    await offerCapabilities(host, "copilot.run.start");
     await host.setViewportSize({ width: 2560, height: 1350 });
     const { meeting } = await call<{ meeting: { link: string } }>(host, "meet.meeting.create", { title: "Design review" });
     const grid = host.locator(".mc-grid");

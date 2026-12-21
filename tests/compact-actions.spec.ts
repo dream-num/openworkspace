@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { startEmpty } from "./support/workspace";
+import { offerCapabilities, startEmpty } from "./support/workspace";
 
 test.beforeEach(startEmpty);
 
@@ -60,6 +60,7 @@ for (const pack of ["google", "slack"]) {
 }
 
 test("Slack keeps workspace and app menus distinct through phone and tablet widths", async ({ page }) => {
+  await offerCapabilities(page, "copilot.run.start");
   await page.setViewportSize({ width: 320, height: 760 });
   await page.goto("/?pack=slack#/files");
   const workspace = page.getByRole("button", { name: "Workspace navigation" });
@@ -94,6 +95,7 @@ test("Slack keeps workspace and app menus distinct through phone and tablet widt
 });
 
 test("Slack exposes app navigation and form controls in compact sheets", async ({ page }) => {
+  await offerCapabilities(page, "forms.ai.draft");
   await page.setViewportSize({ width: 320, height: 760 });
   await page.goto("/?pack=slack#/meet");
   const code = page.getByPlaceholder("Enter a code or link");

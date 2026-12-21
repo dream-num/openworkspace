@@ -1,7 +1,7 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
-import { offerCapabilities, openDriveDocument, saved, startEmpty, tool } from "./support/workspace";
+import { offerCapabilities, offerMailbox, openDriveDocument, saved, startEmpty, tool } from "./support/workspace";
 
 /*
  * U9: Standalone Slack interface pack E2E regression suite (docs/ui/slack/, decision 0107):
@@ -24,6 +24,8 @@ test.describe("U9: Slack interface pack", () => {
 
   test("boots Slack with zero Google font/CSS/JS downloads and renders S1/S3/S4 templates cleanly", async ({ page }) => {
     test.slow();
+    // Exercise the full default rail. Slack fills a missing Mail slot with an overflow app.
+    await offerMailbox(page);
     const requests: string[] = [];
     page.on("request", (req) => { requests.push(req.url()); });
 
@@ -103,6 +105,7 @@ test.describe("U9: Slack interface pack", () => {
     const rail = page.getByTestId("slack-rail");
     await expect(rail.getByRole("link", { name: "Workbench", exact: true })).toBeVisible();
     await expect(rail.getByRole("link", { name: "Chat", exact: true })).toBeVisible();
+    await expect(rail.getByRole("link", { name: "Mail", exact: true })).toBeVisible();
     await expect(rail.locator('a[href="#/copilot"], a[href="#/media"], a[href="#/groups"]')).toHaveCount(0);
     await expect(rail.getByRole("link", { name: "Drive", exact: true })).toBeVisible();
     await expect(rail.getByRole("link", { name: "Studio", exact: true })).toBeVisible();
