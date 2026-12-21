@@ -8,6 +8,8 @@ The seven editors share one shell, [Editor.tsx](../../platform/client-core/src/e
 
 Between 671 and 960 CSS pixels wide, the desktop editor keeps the file name and actions in a 48 px first row. The menu uses the width below both groups. Labels stay intact and the menu can grow by a full 24 px line when needed. At 768 px in the Chinese Slides editor, all nine menus fit in one line. The mobile SDK keeps its own controls.
 
+Files linked to active projects show **Linked projects** beside the file name. The 26 px button collapses to an icon on Whiteboard and at widths up to 960 px. The project list and version actions open in a popover so choosing a project leaves the canvas in place. Each project name wraps before the 18 px arrow, which sits 12 px from the end of the row. On phones, the **Slideshow** button shows its play icon and retains its accessible name to leave room for the file name. [Editor project tests](../../tests/projects.spec.ts) cover the title row, arrows and canvas position.
+
 | Part | Google | This application |
 | --- | --- | --- |
 | Whole | Title and menus take two rows, 60px together, on `#f8fafd`. Below is the toolbar, a 40px capsule (16px left and right, radius 28px, `#f0f4f9`) | The same. The toolbar is at y=66; Google's is at 65 |

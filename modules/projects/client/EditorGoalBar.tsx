@@ -1,27 +1,35 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useProjectIdentity, type EditorGoalSlotProps } from "@open-workspace/client-core/project-identity";
 import { useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
 import { UserText } from "@open-workspace/client-core/text";
-import { SelectControl } from "@open-workspace/client-core/ui/Select";
+import { Popover } from "@open-workspace/client-core/ui/Popover";
+import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import {
   PROJECT_CAPABILITIES,
+  type ActiveGoalSummary,
   type GoalReportArtifact,
 } from "@open-workspace/core/projects";
-import { ExternalLink } from "@open-workspace/client-core/ui/icons";
+import { BookOpen, ChevronDown, ChevronRight, ExternalLink, FolderKanban, Lock, Pin } from "@open-workspace/client-core/ui/icons";
 import { FILE_RESOURCE } from "@open-workspace/core/surface";
 import { scheduledProject } from "./project-context";
+import "./editor-projects.css";
 
-/*
- * Project context and report sources (ADR 0117).
- *
- * Strictly invisible (`null`) unless:
- *   (a) The open Drive/Office file is bound to an active Project in which the caller participates, OR
- *   (b) The open file is a generated Project Report with verified `[E#]` evidence references.
- */
+function ProjectTitle({ project }: { project: ActiveGoalSummary }) {
+  const t = useT();
+  return <>
+    <span className="prj-editor-symbol"><FolderKanban size={18}/></span>
+    <span className="prj-editor-name">
+      <UserText>{project.title}</UserText>
+      <span>{t(`workspace.project.role.${project.myRole}`)}</span>
+    </span>
+    <ChevronRight className="ow-mirror" size={18}/>
+  </>;
+}
 
-export default function EditorGoalBar({ fileId, fileName }: EditorGoalSlotProps) {
+// ADR 0117 keeps report sources available even without an active project on the file.
+export default function EditorGoalBar({ fileId, fileName, compact }: EditorGoalSlotProps) {
   const t = useT();
   const { resourceGoals, snapshot, refresh } = useProjectIdentity({ type: FILE_RESOURCE, id: fileId });
   const [selection, select] = useState<{ scope: string; id?: string; manual?: boolean }>();
@@ -29,6 +37,9 @@ export default function EditorGoalBar({ fileId, fileName }: EditorGoalSlotProps)
   const resolved = selection?.scope === scope;
   const manual = resolved && selection.manual === true;
   const [report, setReport] = useState<GoalReportArtifact | undefined>();
+  const [open, setOpen] = useState(false);
+  const [choosing, setChoosing] = useState(false);
+  const panel = useRef<HTMLDivElement>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [busy, setBusy] = useState("");
   const [statusNote, setStatusNote] = useState("");
@@ -139,100 +150,68 @@ export default function EditorGoalBar({ fileId, fileName }: EditorGoalSlotProps)
     }
   }, [fileId, fileName, primaryGoal, refresh, snapshot, t]);
 
-  if (!primaryGoal && !resolved && !report) return null;
+  const hasProjects = !!primaryGoal || (resourceGoals.length > 1 && resolved);
+  const showChoices = resourceGoals.length > 1 && (!primaryGoal || choosing);
+  useEffect(() => {
+    // Changing the project replaces the focused button with a link, or vice versa.
+    if (open) panel.current?.querySelector<HTMLElement>(".prj-editor-project")?.focus();
+  }, [open, showChoices]);
+
+  if (!hasProjects && !report) return null;
+  const triggerClass = compact ? "prj-editor-trigger prj-editor-compact" : "prj-editor-trigger";
+  const label = t("projects.editorBar.regionLabel");
+  const sourceLabel = report && t("projects.editorBar.attachedChain", { count: report.evidenceRefs.length });
+  const sources = report && <button type="button" data-testid="editor-attached-chain-toggle"
+    className={hasProjects ? "prj-editor-action" : triggerClass}
+    aria-label={sourceLabel} aria-expanded={drawerOpen} onClick={() => {
+      setOpen(false);
+      setDrawerOpen(!drawerOpen);
+    }}>
+    <BookOpen size={18}/><span aria-hidden={!hasProjects}>{sourceLabel}</span>
+  </button>;
 
   return (
     <>
-      <div
-        data-testid="editor-goal-context-bar"
-        role="region"
-        aria-label={t("projects.editorBar.regionLabel")}
-        style={{
-          display: "flex",
-          flexWrap: "wrap",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: "8px 12px",
-          padding: "6px 14px",
-          background: "var(--ow-color-surface-container-low)",
-          borderBottom: "1px solid var(--ow-color-outline-variant)",
-          fontSize: "var(--ow-font-size-12)",
-          color: "var(--ow-color-on-surface)",
-        }}
-      >
-        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px" }}>
-          {resourceGoals.length > 1 && resolved && !primaryGoal && (
-            <SelectControl aria-label={t("projects.context.choose")} disabled={!!busy} value=""
-              style={{ maxWidth: "min(320px, 80vw)" }}
-              onChange={event => {
-                select({ scope, id: event.target.value, manual: true });
+      {hasProjects ? <Popover open={open} onOpenChange={next => {
+        setOpen(next);
+        if (!next) setChoosing(false);
+      }} align="start" triggerClassName={triggerClass} triggerLabel={label}
+        trigger={<><FolderKanban size={18}/><span aria-hidden>{label}</span><ChevronDown size={16}/></>}>
+        <div className="prj-editor-panel" ref={panel}>
+          {showChoices ? <>
+            <strong>{t("projects.context.choose")}</strong>
+            {resourceGoals.map(goal => <button type="button" key={goal.id} className="prj-editor-project"
+              aria-current={goal.id === primaryGoal?.id || undefined} disabled={!!busy} onClick={() => {
+                select({ scope, id: goal.id, manual: true });
+                setChoosing(false);
                 setStatusNote("");
                 setError("");
               }}>
-              <option value="" disabled>{t("projects.context.choose")}</option>
-              {resourceGoals.map(goal => <option key={goal.id} value={goal.id}>{goal.title}</option>)}
-            </SelectControl>
-          )}
-          {primaryGoal && (
-            <>
-              <span style={{ fontWeight: 500 }}>{t("projects.editorBar.goalPrefix")}</span>
-              <a
-                href={`#/projects/p/${encodeURIComponent(primaryGoal.id)}`}
-                data-testid="editor-goal-link"
-                style={{ fontWeight: 600, color: "var(--ow-color-primary)", textDecoration: "none" }}
-              >
-                <UserText>{primaryGoal.title}</UserText>
-              </a>
-              <span style={{ color: "var(--ow-color-on-surface-variant)" }}>
-                · {t(`workspace.project.role.${primaryGoal.myRole}`)}
-              </span>
-              {resourceGoals.length > 1 && (
-                <button type="button" className="text-button" disabled={!!busy} onClick={() => select({ scope, manual: true })}>
-                  {t("projects.context.change")}
-                </button>
-              )}
-            </>
-          )}
-          {report && (
-            <button
-              type="button"
-              className="text-button"
-              data-testid="editor-attached-chain-toggle"
-              aria-expanded={drawerOpen}
-              onClick={() => setDrawerOpen((prev) => !prev)}
-            >
-              {t("projects.editorBar.attachedChain", { count: report.evidenceRefs.length })}
-            </button>
-          )}
-          {statusNote && <span role="status" data-testid="editor-goal-status" style={{ color: "var(--ow-color-on-success-container)" }}>{statusNote}</span>}
-          {error && <span role="alert" style={{ color: "var(--ow-color-error)" }}>{error}</span>}
+              <ProjectTitle project={goal}/>
+            </button>)}
+          </> : primaryGoal && <>
+            <a className="prj-editor-project" href={`#/projects/p/${encodeURIComponent(primaryGoal.id)}`} data-testid="editor-goal-link">
+              <ProjectTitle project={primaryGoal}/>
+            </a>
+            {resourceGoals.length > 1 && <button type="button" className="text-button" disabled={!!busy} onClick={() => setChoosing(true)}>
+              {t("projects.context.change")}
+            </button>}
+            {(primaryGoal.canCollectEvidence || primaryGoal.canDecide) && <div className="prj-editor-actions">
+              {primaryGoal.canCollectEvidence && <button type="button" className="prj-editor-action" data-testid="editor-goal-pin-version-btn"
+                {...pendingButton(busy === "pin", !!busy, t("projects.editorBar.working"))} onClick={() => void handlePinVersion()}>
+                <Pin size={18}/>{t("projects.editorBar.pinVersion")}
+              </button>}
+              {primaryGoal.canDecide && <button type="button" className="prj-editor-action" data-testid="editor-goal-approve-lock-btn"
+                {...pendingButton(busy === "approve", !!busy, t("projects.editorBar.working"))} onClick={() => void handlePinAndLock()}>
+                <Lock size={18}/>{t("projects.editorBar.pinAndLock")}
+              </button>}
+            </div>}
+            {statusNote && <span role="status" data-testid="editor-goal-status">{statusNote}</span>}
+            {error && <span role="alert">{error}</span>}
+          </>}
+          {sources}
         </div>
-
-        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-          {primaryGoal?.canCollectEvidence && (
-            <button
-              type="button"
-              className="text-button"
-              disabled={busy !== ""}
-              data-testid="editor-goal-pin-version-btn"
-              onClick={() => void handlePinVersion()}
-            >
-              {busy === "pin" ? t("projects.editorBar.working") : t("projects.editorBar.pinVersion")}
-            </button>
-          )}
-          {primaryGoal?.canDecide && (
-            <button
-              type="button"
-              className="text-button"
-              disabled={busy !== ""}
-              data-testid="editor-goal-approve-lock-btn"
-              onClick={() => void handlePinAndLock()}
-            >
-              {busy === "approve" ? t("projects.editorBar.working") : t("projects.editorBar.pinAndLock")}
-            </button>
-          )}
-        </div>
-      </div>
+      </Popover> : sources}
 
       {drawerOpen && report && (
         <aside

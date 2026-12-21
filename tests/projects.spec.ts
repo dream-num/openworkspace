@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { expectReadableHover } from "./support/contrast";
 import { clickOnceWhilePending } from "./support/pending-action";
 import { instant } from "../platform/intl/src/time";
-import { expectSingleFocusRing, madeSheet, openProduct, SERVER, startEmpty, tool } from "./support/workspace";
+import { expectSingleFocusRing, madeSheet, openProduct, saved, SERVER, startEmpty, tool } from "./support/workspace";
 
 test.beforeEach(startEmpty);
 
@@ -58,32 +58,150 @@ test("the open file and current schedule determine the project only when the mat
     });
     await bind(first.id);
     const link = page.getByTestId("editor-goal-link");
-    const choice = page.getByRole("combobox", { name: "Choose a project" });
+    const projects = page.getByRole("button", { name: "Linked projects" });
+    const choice = page.getByRole("button", { name: /Design review/ });
     await page.goto("/?pack=google#/file/" + book.id);
-    await expect(link).toHaveText(first.title);
+    await projects.click();
+    await expect(link).toContainText(first.title);
     await expect(choice).toHaveCount(0);
     await bind(second.id);
     await page.reload();
-    await expect(choice).toHaveValue("");
+    await projects.click();
+    await expect(choice).toBeVisible();
     await expect(page.getByTestId("editor-goal-pin-version-btn")).toHaveCount(0);
-    await choice.selectOption(first.id);
-    await expect(link).toHaveText(first.title);
+    await choice.click();
+    await expect(link).toContainText(first.title);
 
     const now = Date.now();
     const time = { kind: "instant", start: instant(now - 60000), end: instant(now + 3600000) };
     await tool(request, "calendar_event_create", { calendar: second.scheduleId, title: "Weekly sync", time });
     await page.reload();
-    await expect(link).toHaveText(second.title);
+    await projects.click();
+    await expect(link).toContainText(second.title);
     await expect(choice).toHaveCount(0);
     await page.getByRole("button", { name: "Change project" }).click();
-    await choice.selectOption(first.id);
-    await expect(link).toHaveText(first.title);
+    await choice.click();
+    await expect(link).toContainText(first.title);
     await tool(request, "calendar_event_create", { calendar: first.scheduleId, title: "Weekly sync", time });
     await page.reload();
-    await expect(choice).toHaveValue("");
+    await projects.click();
+    await expect(choice).toBeVisible();
   } finally {
     for (const project of [first, second]) await tool(request, "projects_project_archive", { projectId: project.id });
   }
+});
+
+test("Slides keeps linked projects in the title row without moving the canvas", async ({ page, request }) => {
+  test.setTimeout(90_000);
+  const { id } = await tool(request, "office_document_create", { kind: "slide", name: "Design System Review" });
+  const first = await tool(request, "projects_project_create", { title: "Design review" });
+  const second = await tool(request, "projects_project_create", { title: "Product launch and international website review" });
+  try {
+    await page.goto("/?pack=google#/file/" + id);
+    await saved(page, 30_000);
+    const trigger = page.getByRole("button", { name: "Linked projects" });
+    await expect(trigger).toHaveCount(0);
+    const canvas = page.locator(".univer-host");
+    const initial = await canvas.boundingBox();
+    for (const project of [first, second]) await tool(request, "projects_project_bind", {
+      projectId: project.id, resource: { workspace: project.workspaceId, type: "drive.file", id }, bindingRole: "primary_artifact",
+    });
+    await page.reload();
+    await saved(page, 30_000);
+    await expect(page.locator(".editor-titlerow").getByRole("button", { name: "Linked projects" })).toBeVisible();
+    const panel = page.getByRole("dialog", { name: "Linked projects" });
+    const expectProjectArrows = async (count: number) => {
+      const arrows = panel.locator(".prj-editor-project > svg");
+      await expect(arrows).toHaveCount(count);
+      for (const arrow of await arrows.all()) {
+        await expect(arrow).toBeInViewport({ ratio: 1 });
+        const inset = await arrow.evaluate(icon =>
+          icon.parentElement!.getBoundingClientRect().right - icon.getBoundingClientRect().right);
+        expect(inset).toBeGreaterThanOrEqual(12);
+      }
+    };
+    await expect(panel).toBeHidden();
+    expect(await canvas.boundingBox()).toEqual(initial);
+    await trigger.press("Enter");
+    await expect(panel.getByText("Choose a project")).toBeVisible();
+    await expectProjectArrows(2);
+    await panel.getByRole("button", { name: /Product launch/ }).press("Enter");
+    const link = panel.getByRole("link", { name: /Product launch/ });
+    await expect(link).toBeFocused();
+    await expect(link).toHaveAttribute("href", "#/projects/p/" + second.id);
+    await expectProjectArrows(1);
+    await expect(panel.getByRole("button", { name: "Pin current version to project" })).toBeVisible();
+    expect(await canvas.boundingBox()).toEqual(initial);
+    await page.keyboard.press("Escape");
+    await expect(panel).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await trigger.click();
+    await expect(link).toBeVisible();
+    expect(await canvas.boundingBox()).toEqual(initial);
+    await page.keyboard.press("Escape");
+
+    await page.setViewportSize({ width: 768, height: 960 });
+    await trigger.hover();
+    await expect(page.getByRole("tooltip")).toHaveText("Linked projects");
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.locator(".editor-mobile")).toBeVisible();
+    await saved(page, 30_000);
+    await expect(page.getByRole("button", { name: "Slideshow", exact: true })).toBeVisible();
+    await expect(trigger).toBeVisible();
+    const name = page.getByRole("textbox", { name: "File name", exact: true });
+    await expect.poll(async () => (await name.boundingBox())?.width).toBeGreaterThan(40);
+    await trigger.click();
+    await expect(panel).toBeInViewport({ ratio: 1 });
+    await expectProjectArrows(2);
+    await panel.getByRole("button", { name: /Product launch/ }).click();
+    await expectProjectArrows(1);
+  } finally {
+    for (const project of [first, second]) await tool(request, "projects_project_archive", { projectId: project.id });
+  }
+});
+
+test("Slides can pin separate project revisions and lock the file against further edits", async ({ page, request }) => {
+  test.setTimeout(90_000);
+  const { id } = await tool(request, "office_document_create", { kind: "slide", name: "Design System Review" });
+  const project = await tool(request, "projects_project_create", { title: "Website relaunch" });
+  const revision = async () => (await tool(request, "office_version_current", { id })).nativeRevision;
+  const versions = () => tool(request, "drive_file_versions", { id });
+  const change = (text: string) => request.post(SERVER + "/workspace-api/capabilities/office.slide.change", {
+    data: { id, change: "set_title", slide: 1, text },
+  });
+  const trigger = page.getByRole("button", { name: "Linked projects" });
+  const panel = page.getByRole("dialog", { name: "Linked projects" });
+  try {
+    await tool(request, "office_slide_add", { id, slides: [{ title: "Draft" }] });
+    await tool(request, "projects_project_bind", {
+      projectId: project.id, resource: { workspace: project.workspaceId, type: "drive.file", id }, bindingRole: "primary_artifact",
+    });
+    expect((await change("Reviewed")).ok()).toBeTruthy();
+    const reviewed = await revision();
+    await page.goto("/?pack=google#/file/" + id);
+    await saved(page, 30_000);
+    await trigger.click();
+    await panel.getByRole("button", { name: "Pin current version to project" }).click();
+    await expect(panel.getByRole("status")).toContainText("Pinned");
+    expect((await versions()).lock.locked).toBe(false);
+
+    expect((await change("Final")).ok()).toBeTruthy();
+    const final = await revision();
+    expect(final).toBeGreaterThan(reviewed);
+    await panel.getByRole("button", { name: "Link version and lock file" }).click();
+    await expect(panel.getByRole("status")).toHaveText("Version linked and file locked.");
+    expect((await versions()).lock.locked).toBe(true);
+    expect((await change("Change after lock")).status()).toBe(409);
+    const { bindings } = await tool(request, "projects_project_get", { projectId: project.id });
+    for (const pinnedNativeRevision of [reviewed, final]) {
+      expect(bindings).toContainEqual(expect.objectContaining({ pinnedNativeRevision, retained: true }));
+    }
+  } finally {
+    await tool(request, "drive_file_unlock", { id });
+    await tool(request, "projects_project_archive", { projectId: project.id });
+  }
+  expect((await change("Next revision")).ok()).toBeTruthy();
 });
 
 test("project search fields show a single focus ring and standalone fields keep their border", async ({ page, request }) => {

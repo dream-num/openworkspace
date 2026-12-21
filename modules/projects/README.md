@@ -60,6 +60,10 @@ From a task, linked file or upcoming project event, **View connections** focuses
 
 **Overview**, **Focus** and **All connections** control graph density. For a dense project, Overview shows totals by relationship and curves between types. Select a total to inspect that relationship. Selecting a node focuses on direct connections. Select a row in the side panel to move to that object or its link icon to inspect the source. Solid links come from readable records. A dashed match shows an explicit, unambiguous title in a readable quote as a possible mention. Neither matching nor navigation writes a link or notifies anyone.
 
+In an Office editor, open **Linked projects** beside the file name to see the active projects you can access for that file. A single project opens directly. If several projects share the file, a unique match with a meeting on your current schedule selects the project. Otherwise, choose one from the list. You can change the selection before pinning a version. Generated reports keep their source references available after the project is archived.
+
+**Pin current version to project** saves a snapshot and leaves the file editable. **Link version and lock file** also blocks edits to the file until someone with edit access unlocks it in Drive. Locking from the editor requires the Owner or Editor role in the project and edit access to the file.
+
 When a linked Office file changes, **Compare versions** opens the linked revision beside the latest version. If additional revisions are available, use **Compare with** to choose another one. The project keeps its original link. Opening and closing the comparison leaves the file unchanged.
 
 A department administrator with `projects.policies.draft` may prepare their own policy drafts for the assigned departments. The service checks the old and new scope on edits. This grant leaves other authors' drafts, Drive permissions and the separate publication check unchanged.
