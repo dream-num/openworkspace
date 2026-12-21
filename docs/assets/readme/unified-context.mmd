@@ -1,0 +1,21 @@
+flowchart TB
+    W["Workspace content<br/>Files · chat · meetings"]
+    E["External records<br/>Connectors · field mappings"]
+    I["Search index<br/>Full-text and vector search"]
+    G["Ontology and knowledge graph<br/>Types · relationships · history"]
+    P["Access checks · source links"]
+    U["Search · Projects · Agents · Workflows"]
+    W --> I
+    W --> G
+    E --> G
+    I --> P
+    G --> P
+    P --> U
+    classDef input fill:#F6F8FA,stroke:#ACB9CA,color:#233850
+    classDef layer fill:#EDF4FF,stroke:#6595DB,color:#143D77
+    classDef access fill:#E6F7F1,stroke:#50A58B,color:#095944
+    classDef output fill:#173764,stroke:#173764,color:#FFFFFF
+    class W,E input
+    class I,G layer
+    class P access
+    class U output

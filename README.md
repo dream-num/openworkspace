@@ -6,24 +6,26 @@
   <img src="docs/assets/readme/logo-light.svg" alt="Open Workspace" width="286" />
 </picture>
 
+<h1>Build your own agentic workspace</h1>
+
 <p>
-  <strong>A self-hosted workspace where files, chat, meetings, and approvals stay connected.</strong><br />
-  Built for teams and AI agents working under the same permissions. AI models are optional.
+  Open Workspace brings Office, files, communication, meetings and automation into one place.<br />
+  Your team works together here, and agents can read sources, edit files and follow up on tasks.
 </p>
 
-<p><a href="#quick-start">Quick start</a> &nbsp;·&nbsp; <a href="#a-quick-tour">Tour</a> &nbsp;·&nbsp; <a href="#people-and-ai-agents-under-one-roof">MCP &amp; CLI</a> &nbsp;·&nbsp; <a href="#whats-included">What's included</a> &nbsp;·&nbsp; <a href="#documentation">Docs</a></p>
+<p><a href="#quick-start">Quick&nbsp;start</a> &nbsp;·&nbsp; <a href="#a-quick-tour">Tour</a> &nbsp;·&nbsp; <a href="#mcp-and-cli-access">MCP&nbsp;&amp;&nbsp;CLI</a> &nbsp;·&nbsp; <a href="#whats-included">What's&nbsp;included</a> &nbsp;·&nbsp; <a href="#documentation">Docs</a></p>
 
 <p><a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-1f2937?style=flat-square" alt="Apache-2.0 License" /></a>&nbsp;<img src="https://img.shields.io/badge/node-%E2%89%A524.7-1f2937?style=flat-square" alt="Node.js 24.7 or later" />&nbsp;<a href="docs/standards.md"><img src="https://img.shields.io/badge/protocols-MCP%20%C2%B7%20A2A%20%C2%B7%20AG--UI-1a73e8?style=flat-square" alt="MCP, A2A, and AG-UI" /></a>&nbsp;<a href="docs/guides/installation.md"><img src="https://img.shields.io/badge/database-SQLite%20%C2%B7%20PostgreSQL-188038?style=flat-square" alt="SQLite and PostgreSQL" /></a></p>
 
 <br />
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/workbench-dark.webp" />
-  <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/workbench-light.webp" />
-  <img src="docs/assets/readme/workbench-light.webp" alt="Open Workspace Workbench showing active tasks, upcoming meetings, files, and team messages" width="100%" />
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="docs/assets/readme/workbench-dark.webp" />
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/readme/workbench-light.webp" />
+  <img src="docs/assets/readme/workbench-tour.gif" alt="Maya opens a review email from Workbench, checks slide 2 in Drive, replies in Chat and joins Ivy’s live presentation in Meet." width="100%" />
 </picture>
 
-<sub>Workbench brings active tasks, approvals, calendar events, files, and recent messages onto one start page. Light and dark themes are built in.</sub>
+<sub>From Workbench to Meet in 15 seconds. Open the email, check the slides in Drive, then join the call from Chat.</sub>
 
 </div>
 
@@ -31,23 +33,33 @@
 
 ## Why we built this
 
-Most teams make decisions across five disconnected tools. The budget model lives in one cloud spreadsheet, the trade-offs were argued in chat, the final wording sits in a doc somewhere, and the sign-off is buried in email. Six weeks later, nobody can reconstruct why a choice was made, and any AI assistant you plug in hits walls of expired histories and mismatched permissions.
+Most work spans multiple apps. Files live in one place, conversations in another, and tasks somewhere else. Bringing a teammate or an agent up to speed often means gathering links and explaining things you've already written down.
 
-Open Workspace puts your daily tools in one self-hosted system. Drive, seven Office editors, Chat, Meet, Mail, Calendar, Projects, Approvals, and Flows share a single permission model and audit trail. When a team finishes a discussion, pins a spreadsheet version, and approves a budget inside a project, the reasoning stays next to the result.
+We built Open Workspace so people and agents can work from the same context.
+
+All apps share a common identity and permission model. Projects bring related files, conversations, meetings, and tasks into one view.
+
+Open Workspace keeps your **private knowledge base** up to date as you work. The search index helps you find the original discussion. The ontology defines how projects, tasks, and people relate. The knowledge graph records those connections and links them to their sources.
+
+An agent can spot an open task, find the relevant discussion, and draft a follow-up before you ask. It can only use sources it has permission to read. **You decide what to send.**
 
 <p align="center">
-  <img src="docs/assets/readme/illustration-decisions.webp" alt="Everyday documents, charts, calendars, conversations, and approvals converging into clear team decisions" width="680" />
+  <img src="docs/assets/readme/illustration-knowledge-cycle.png" alt="Workspace updates feed the search index and the knowledge graph. An agent retrieves authorized sources and prepares a draft for you to review." width="680" />
 </p>
 
-You don't need an AI model to run it. Every editor, project view, approval chain, and report template works locally without an API key. Turn AI features on one by one when you want them, or keep them off.
+**Your workspace, your data, your choice of models.**
+
+Self-host Open Workspace, connect your own models or external agents, or run it without AI entirely.
 
 ---
 
 ## A quick tour
 
-### Projects, schedules, and sign-offs in one place
+### Projects give people and agents shared context
 
-A [project](modules/projects/README.md) links existing Drive files, chat threads, calendar events, tasks, and [approval requests](modules/approvals/README.md) without copying data or widening access. Each source keeps its own permissions, so colleagues only see what they are already allowed to open. Track milestones and task dependencies on the built-in Gantt chart, collect formal sign-off on the Approvals tab, and generate [progress reports or retrospectives](docs/guides/trial-and-demo.md) when the work wraps up.
+Each [project](modules/projects/README.md) is a focused view of your workspace. It brings together files, conversations, tasks, calendar events, and [approvals](modules/approvals/README.md). Everything stays in its original app, with its existing permissions.
+
+These connections form a subgraph of your workspace’s knowledge graph. You and your agents can work from the same project context, trace decisions back to their sources, track progress, and [prepare reports](docs/guides/trial-and-demo.md).
 
 <p align="center">
   <picture>
@@ -59,7 +71,7 @@ A [project](modules/projects/README.md) links existing Drive files, chat threads
 
 ### Seven Office editors, powered by Univer
 
-Docs, pageless Smart Docs, Sheets, Slides, Smart Tables, Whiteboards, and PDFs all run natively inside the workspace on the Univer SDK. Real-time collaboration, threaded comments, version history, private document worktrees, and `.docx` / `.xlsx` / `.pptx` / `.pdf` import and export work out of the box.
+Docs, pageless Smart Docs, Sheets, Slides, Smart Tables, Whiteboards, and PDFs all run natively inside the workspace on the [Univer Office SDK](https://github.com/dream-num/univer). Real-time collaboration, threaded comments, version history, private document worktrees, and `.docx` / `.xlsx` / `.pptx` / `.pdf` import and export work out of the box.
 
 <table>
   <tr>
@@ -121,35 +133,56 @@ Teams already have muscle memory. Open Workspace ships a Google Workspace-style 
   <img src="docs/assets/readme/illustration-agents.webp" alt="Teammates and friendly geometric companion agents collaborating at one shared desk under a single permission key" width="680" />
 </p>
 
-An agent should never need superuser credentials just to read a doc or check a calendar. In Open Workspace, every operation runs through one [capability catalog](docs/guides/mcp.md). HTTP, MCP, the `ows` CLI, and Flows share the same authorization checks and audit log. (A few sensitive admin changes, like editing approval categories, stay limited to HTTP and the CLI.)
+Connect a model to use Copilot across supported apps. Review proposed changes before they take effect.
 
-When an admin connects a model, each user gets an embedded Copilot and a personal Workspace Agent with pending-change review and prompt-injection defenses. External MCP clients like Claude Code, Codex, and OpenClaw connect to `POST /workspace-api/mcp` over Streamable HTTP with OAuth 2.1 (`PKCE` and dynamic client registration). They act strictly under the signed-in person's permissions, governed in **Admin › Security › App access control** and revocable anytime in **My agents**.
+### Unified context across your workspace
 
-For terminals, scripts, and CI runners, use `pnpm ows` in a source checkout or install the standalone remote CLI (`@universpace/ows-cli`):
+Your team’s files, messages, and meeting notes form a **private knowledge base** that stays up to date as you work.
+
+Use the **ontology** to define your business terms and how they relate. The **knowledge graph** shows which tasks belong to each project and who owns them, with links to the original sources.
+
+Save preferences for future conversations, like how you want weekly reports formatted. These notes stay private. You can edit or delete them anytime.
+
+<p align="center"><img src="docs/assets/readme/unified-context.png" width="680" alt="Search and the knowledge graph connect workspace content and linked external records to projects, agents, and workflows." /></p>
+
+### Data security and access control
+
+**Your organization controls where its data lives and who can access it.**
+
+Host files, search indexes, and AI models on your own infrastructure. Manage access by user, group, or department. Agents operate within the permissions you grant.
+
+Open Workspace supports **OpenID Connect** and **SAML 2.0** for single sign-on, **SCIM 2.0** for directory synchronization, and **OAuth 2.1** for application and agent authorization.
+
+<p align="center"><img src="docs/assets/readme/lena-commenter.png" width="100%" alt="The sharing dialog for Atlas Weekly Review shows Maya as Owner, Noah as Editor, and Lena as Commenter." /><br /><sub>Lena can comment on the report but can’t edit it.</sub></p>
+
+### MCP and CLI access
+
+HTTP, MCP, the `ows` CLI, and Flows use the same [capability catalog](docs/guides/mcp.md), permission checks, and audit log. The catalog lists which interfaces support each operation.
+
+External agents connect to `POST /workspace-api/mcp` over Streamable HTTP. Administrators manage client access in **Admin → Security → App access control**. Users can revoke a connection in **My agents**.
+
+From the repository root, run `pnpm ows` to connect to an existing workspace. Replace `https://workspace.example.com` with your server URL.
 
 ```sh
-# From a source checkout (`pnpm cli` also works for workspace and host commands)
+pnpm ows login --server https://workspace.example.com
 pnpm ows drive file list
+pnpm ows events tail
 pnpm ows --help
-
-# After installing @universpace/ows or @universpace/ows-cli
-ows login
-ows drive file list
-ows events tail
 ```
 
 <details>
-<summary><strong>Packages and full <code>ows</code> command reference</strong></summary>
+<summary><strong>Packages and <code>ows</code> commands</strong></summary>
 
 <br />
 
-| Package | Role | Binary |
-| --- | --- | --- |
-| **`@universpace/ows`** ([apps/server](apps/server/README.md)) | Full self-hosted server package (Web, API, Univer Server SDK, host operations, and built-in CLI) for single machines and cluster nodes. | `ows` |
-| **`@universpace/ows-cli`** ([apps/cli](apps/cli/README.md)) | Lightweight remote CLI for developer laptops, scripts, and external agents without the server or frontend bundle. | `ows` |
-| **`@open-workspace/client`** ([packages/client](packages/client/package.json)) | Typed TypeScript SDK for calling workspace capabilities over HTTP. | — |
+The first npm beta will offer two packages. Both include the `ows` command, so you only need one.
 
-Host operations like `ows service install` require the packaged server (`@universpace/ows`). Run `ows --help` or `ows --version` for local usage.
+| Package | Use it to | First command |
+| --- | --- | --- |
+| `openworkspace.io` | Host a workspace. Includes the server, web apps, and CLI. | `ows start` |
+| `@openworkspace.io/cli` | Connect to an existing workspace from a terminal, script, or CI runner. | `ows login --server https://workspace.example.com` |
+
+Host commands such as `ows service install` require the full package. The TypeScript client and extension SDK are available from source.
 
 - **Remote workspace client:** `ows login` / `logout` / `status` / `whoami`, `ows capabilities`, `ows <module> <noun> <verb>` (mapped directly from the server catalog), `ows call <id>`, `ows files [upload|download]`, `ows sites [push|publish]`, `ows task <id> [--wait]`, `ows request wait <id>`, `ows events tail`, `ows skills [list|get]`, `ows setup`.
 - **Server & host operations:** `ows start`, `ows install`, `ows service install`, `ows https init|renew|export|trust|enroll`, `ows firewall [rules|show|watch]`, `ows backup` / `backup verify` / `restore`, `ows upgrade [--check|--rollback|status]`, `ows license set`, `ows admin first <email>`, `ows account recover <email>`, `ows add mail|chat|media|recorder|speech|llm`, and cluster commands (`ows cluster enable|status`, `ows init`, `ows token create`, `ows join`, `ows status`, `ows leave`, `ows node remove`, `ows lb nginx|haproxy`).
@@ -163,7 +196,7 @@ Host operations like `ows service install` require the packaged server (`@univer
 | Area | What you get |
 | --- | --- |
 | **Drive** | My Drive, Shared Drives, Drive-style search syntax, resumable chunked uploads, file covers, sensitivity labels, retention rules and legal holds, a non-destructive image editor, and Nextcloud mounting. |
-| **Office** | Docs, Smart Docs, Sheets, Slides, Smart Tables, Whiteboards, and PDFs on the Univer SDK with real-time editing, comments, version history, private worktrees, and Office/PDF conversion. |
+| **Office** | Docs, Smart Docs, Sheets, Slides, Smart Tables, Whiteboards, and PDFs on the Univer Office SDK with real-time editing, comments, version history, private worktrees, and Office/PDF conversion. |
 | **Projects & Approvals** | [Projects](modules/projects/README.md) with milestones, Gantt schedules, linked chats and files, relationship graphs, [Approvals](modules/approvals/README.md), and progress reports or retrospectives (with or without AI). |
 | **Chat** | DMs, group chats, spaces, threads, Drive-backed files, voice messages, screen capture, auto-translation, space agents, and bridges for Slack, Feishu/Lark, DingTalk, WeCom, Discord, Teams, Google Chat, and webhooks. |
 | **Meet** | Video calls, screen sharing, picture-in-picture, live captions, multi-track recording, speech transcription, cited AI minutes, and optional agent hosting. |
@@ -303,7 +336,7 @@ Additional scripts in [package.json](package.json): `pnpm covers`, `pnpm extensi
 
 Open Workspace source code is licensed under **Apache-2.0** ([LICENSE](LICENSE), [NOTICE](NOTICE), [decision 0085](docs/decisions/0085-apache-2-license.md)).
 
-Univer SDK packages (`@univerjs/*`, `@univerjs-pro/*`, `@univer-cli/*`) carry Univer's own license terms. This repository bundles the Univer development license from [univer-workspace](https://github.com/dream-num/univer-workspace) ([decision 0007](docs/decisions/0007-development-license.md)), which runs on `localhost` and `127.0.0.1` out of the box and rotates every 90 days (`pnpm license:sync`).
+Univer Office SDK packages (`@univerjs/*`, `@univerjs-pro/*`, `@univer-cli/*`) carry Univer's own license terms. This repository bundles the Univer development license from [univer-workspace](https://github.com/dream-num/univer-workspace) ([decision 0007](docs/decisions/0007-development-license.md)), which runs on `localhost` and `127.0.0.1` out of the box and rotates every 90 days (`pnpm license:sync`).
 
 For other origins (including LAN IPs) or multi-node collaboration, upload Univer's `.zip` (`license.txt` + `licenseKey.txt`) or `.json` in **Admin › Apps › Office import and export**, or store it locally in `.env.local` via `pnpm license:set ./license-univer.zip` or `ows license set --file ./license-univer.zip`. Check expiry with `pnpm license:status` (without printing secrets) or revert with `pnpm license:clear`.
 
