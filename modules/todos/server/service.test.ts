@@ -151,3 +151,54 @@ test("Part T sweepDueAttention surfaces due-today & overdue tasks with idempoten
   const second = await service.sweepDueAttention("default");
   assert.equal(second.notified, 0);
 });
+
+test("a changed or reopened deadline gets one new card and deleting a parent or list closes its steps", async () => {
+  const keys = new Set<string>();
+  const open = new Set<string>();
+  const notifications = {
+    async notify(_context: ExecutionContext, input: { key: string; resource: { id: string }; recipients: string[] }) {
+      if (keys.has(input.key)) return { told: [] };
+      keys.add(input.key);
+      assert.ok(!open.has(input.resource.id));
+      open.add(input.resource.id);
+      return { told: input.recipients };
+    },
+    async resolveDecision(_context: ExecutionContext, _owner: string, _kind: string, resource: { id: string }) {
+      open.delete(resource.id);
+    },
+  };
+  const service = todoService({
+    repository: memoryTodos(), events: { publish: async () => undefined } as unknown as Events,
+    time: createTimeService({ clock: fixedClock(instant(Date.UTC(2026, 10, 24, 10))) }),
+    notifications: notifications as unknown as import("@open-workspace/server-core/notifications").Notifications,
+  });
+  const run = async (id: string, input: Record<string, unknown>) => {
+    const action = service.capabilities.find(entry => entry.definition.id === "todos." + id);
+    assert.ok(action);
+    return await action.run(input, person("ada")) as { id: string };
+  };
+  const { id: list } = await run("list.create", { title: "Launch" });
+  const { id: item } = await run("item.create", { title: "Release", list, due: "2026-11-23" });
+  assert.ok(open.has(item));
+  await run("item.update", { item, due: "2026-11-24" });
+  assert.ok(open.has(item));
+  for (const hour of [12, 13]) {
+    await run("item.update", { item, due: "2026-11-24T" + hour + ":00:00", dueTimeZone: "UTC" });
+    assert.ok(open.has(item));
+  }
+  await run("item.complete", { item });
+  assert.ok(!open.has(item));
+  await run("item.reopen", { item });
+  assert.ok(open.has(item));
+  assert.equal(keys.size, 5);
+  await run("item.update", { item, title: "Publish" });
+  assert.equal((await service.sweepDueAttention("default")).notified, 0);
+  assert.equal(keys.size, 5);
+  const { id: parent } = await run("item.create", { list, title: "Checklist" });
+  const { id: step } = await run("item.create", { parent, title: "Review", due: "2026-11-24" });
+  assert.ok(open.has(step));
+  await run("item.delete", { item: parent });
+  assert.deepEqual([...open], [item]);
+  await run("list.delete", { list });
+  assert.equal(open.size, 0);
+});

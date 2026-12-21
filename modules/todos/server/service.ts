@@ -143,6 +143,8 @@ export function todoService(options: {
   }
 
   function track(context: ExecutionContext, next: TodoRecord, fields: string[], previous?: TodoRecord) {
+    if (!previous || !next.due) delete next.dueVersion;
+    else if (next.state === "open" && !sameDeadline(previous, next)) next.dueVersion = next.version;
     const span = (item?: TodoRecord) => item?.planned ? item.planned.start + " – " + item.planned.end : item?.due?.date;
     const changed = span(previous) !== span(next) && previous;
     // Older records have an authoritative creator but no edit trail before tracking began.
@@ -524,9 +526,12 @@ export function todoService(options: {
     await notifications?.resolveDecision?.(context, record.owner, "todos.task.due", { type: TODO, id: record.id }, action)
       .catch(() => undefined);
   }
+  function sameDeadline(before: TodoRecord, after: TodoRecord) {
+    return before.state === "open" && before.due?.date === after.due?.date && dueAt(before.due) === dueAt(after.due);
+  }
   async function remindLater(context: ExecutionContext, before: TodoRecord | undefined, after: TodoRecord) {
     const due = after.state === "open" ? dueAt(after.due) : undefined;
-    if (before?.state === "open" && (before.due?.date !== after.due?.date || dueAt(before.due) !== due)) {
+    if (before?.state === "open" && !sameDeadline(before, after)) {
       await closeDueAttention(context, before, "superseded");
     }
     if (schedule && due !== undefined && !(before && before.state === "open" && dueAt(before.due) === due)) {
@@ -544,7 +549,7 @@ export function todoService(options: {
     const isOverdue = overdue(after, zone);
     const isDueToday = after.due.date === today;
     if (!isOverdue && !isDueToday) return false;
-    if (before && before.state === "open" && before.due?.date === after.due.date && dueAt(before.due) === dueAt(after.due)) return false;
+    if (before && sameDeadline(before, after)) return false;
     const isProcessDeadline = after.source?.type === "approvals.request" || after.source?.type === "forms.form" || after.source?.type === "automation.run";
     const deadlineAt = dueAt(after.due) ?? Date.parse(`${after.due.date}T23:59:59.000Z`);
     const keyDate = isOverdue ? today : after.due.date;
@@ -554,7 +559,7 @@ export function todoService(options: {
       includeActor: true,
       app: "todos",
       category: "reminder",
-      key: `todos:${after.id}:due:${keyDate}`,
+      key: `todos:${after.id}:due:${keyDate}` + (after.dueVersion ? `:${after.dueVersion}` : ""),
       link: `/#/calendar/tasks/item/${after.id}`,
       resource: { type: TODO, id: after.id },
       title: isOverdue
@@ -1198,10 +1203,13 @@ export function todoService(options: {
       const { list } = await requireList(context, input.list, "manage");
       if (list.primary) throw new WorkspaceError("forbidden", "\"My tasks\" is not deleted. Delete its to-dos instead.");
       if (spaceIdOfTodoList(list.id)) throw new WorkspaceError("forbidden", "A space's task list belongs to its space and is removed with the space.");
-      await repository.atomically(async (store) => {
+      const deleted = await repository.atomically(async (store) => {
+        const items = await store.inLists(context.workspace, [list.id]);
         await store.removeList(context.workspace, list.id);
         await events.publish(context, todoEvents.listDeleted.type, { list: list.id }, { subject: list.id });
+        return items;
       });
+      for (const item of deleted) await closeDueAttention(context, item, "superseded");
       await authorization?.forget(context.workspace, LIST, [list.id]);
       return { list: list.id, deleted: true };
     }),
@@ -1276,14 +1284,16 @@ export function todoService(options: {
           throw new WorkspaceError("forbidden", "Only the task manager, or its creator or owner in an editable project, can delete this task.");
         }
       }
-      await repository.atomically(async (store) => {
+      const deleted = await repository.atomically(async (store) => {
+        const items = await store.itemsAndSteps(context.workspace, [record.id]);
         await store.removeTodo(context.workspace, record.id);
         if (scheduleProjectId(record.list)) await options.projects?.()?.unlink(context, record.list, "todos.item", record.id);
         // About the list, so those who read it hear of it: the to-do itself is gone.
         await events.publish(context, todoEvents.deleted.type, { item: record.id, list: record.list }, { subject: record.list });
         await unmentioned(context, record, record.related);
+        return items;
       });
-      await closeDueAttention(context, record, "superseded");
+      for (const item of deleted) await closeDueAttention(context, item, "superseded");
       return { item: record.id, deleted: true };
     }),
   ];

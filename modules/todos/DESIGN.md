@@ -67,7 +67,7 @@ For a first block offered in the private agent conversation (WA2, CAL-023, CAL-0
 - **Pending** (CAL-003, CAL-010, LAT-10). `proposed: true` puts a to-do in its owner's pending, apart from their list and nowhere in the calendar; dismissed proposals are kept as `dismissed` so that L3 does not propose them again.
 - **Busy** (CAL-023, LAT-12). The module registers with the calendar's `BUSY_TIME`: the open, busy planned blocks of the people asked, as spans with nothing else.
 - **Reminders** (LAT-14). Setting or changing a due time enqueues `todos.reminder.send` on the queue `todos.reminders`, to run `todos.reminderMinutes` before it; when it runs it tells the owner only if the to-do is still open and still due then.
-- **Due cards** (LAT-14). After completion, Tasks resolves open and snoozed due cards for the owner, including any steps completed together. Skipping an occurrence, changing its deadline or deleting the item expires the previous due card. Decisions already taken in the inbox keep their own history.
+- **Due cards** (LAT-14). After completion, Tasks resolves open and snoozed due cards for the owner, including any steps completed together. Skipping an occurrence, changing its deadline or deleting an item or list expires the previous cards. A reopened or rescheduled deadline gets its own key, stable across edits and repeated sweeps that day. Decisions already taken in the inbox keep their own history.
 
 ## Where L3 and L4 go
 

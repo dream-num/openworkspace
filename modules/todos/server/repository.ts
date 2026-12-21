@@ -92,6 +92,8 @@ export interface TodoRecord {
    */
   state: TodoState;
   due?: TodoDue;
+  /** The version that activated this deadline. Other edits keep the same notification key. */
+  dueVersion?: number;
   planned?: TodoPlanned;
   /** Whether its planned block makes its owner busy in free and busy (CAL-023). */
   busy: boolean;
