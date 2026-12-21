@@ -961,6 +961,8 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, form, setD
     event.preventDefault();
     void leave(() => home).catch(handleError);
   }}><ArrowLeft size={18} className="ow-mirror"/>{t(returnLabel(returnTo))}</a>;
+  const projectControl = !lost && !audienceMode && <EditorGoalSlot fileId={file.id} fileName={file.name} fileKind={file.kind}
+    canEdit={editable} compact={phoneFrame || chrome === "floating"}/>;
   const badgeState = busy ? "saving" : saveState;
   const iconOnly = chrome === "floating" || badgeState === "saved";
   const statusLabel = <span className={iconOnly ? "sr-only" : badgeState === "connecting" ? "ow-connecting" : undefined}>{status}</span>;
@@ -1013,6 +1015,7 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, form, setD
       <span className="editor-float-divider" aria-hidden/>
       {nameField}
       {aiDisclosure}
+      {projectControl}
       {accessBadge}
       {saveBadge}
       <span className="editor-float-divider" aria-hidden/>
@@ -1039,6 +1042,7 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, form, setD
         title={can(file, "canMove") ? undefined : t("workspace.askForAccess")} aria-label={t("workspace.move")}
         disabled={!can(file, "canMove")} onClick={() => app.move()}><FolderInput size={18}/></button>
       {aiDisclosure}
+      {projectControl}
     </>}
     access={accessBadge}
     back={backLink}
@@ -1088,7 +1092,7 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, form, setD
             {action.primary && <button type="button" className="secondary editor-action-main" disabled={disabled}
               title={blocked ? reasonFor(blocked, locale) : undefined}
               onMouseDown={(event) => event.preventDefault()} onClick={() => !disabled && run(() => action.primary!(context))}>
-              {Icon && <Icon size={18}/>} {label}
+              {Icon && <Icon size={18}/>} {phoneFrame && Icon ? <span className="sr-only">{label}</span> : label}
             </button>}
             <Menu.Root modal={false}>
               <Menu.Trigger className={action.primary ? "secondary editor-action-caret" : "secondary"} disabled={disabled}
@@ -1139,7 +1143,6 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, form, setD
     toolbar={!audienceMode && context && view && view.tools.length > 0 && <Toolbar entries={view.tools} menus={view.searchable} context={context} run={run} label={t("workspace.editingToolbar")} messages={messages}
       modes={editable && loaded?.product.modes} collapsed={menusHidden} onCollapse={setMenusHidden}/>}
     error={<>
-      {!lost && <EditorGoalSlot fileId={file.id} fileName={file.name} fileKind={file.kind} canEdit={editable}/>}
       {actionError && <p className="editor-error" role="alert">{t(actionError)}</p>}
       {freshness && !lost && <div className="editor-freshness" role="region" aria-label={t("workspace.sync.freshnessLabel")}>
         <span>

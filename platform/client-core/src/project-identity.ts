@@ -247,6 +247,7 @@ export interface EditorGoalSlotProps {
   fileName: string;
   fileKind: string;
   canEdit: boolean;
+  compact?: boolean;
 }
 
 export type EditorGoalSlotRenderer = ComponentType<EditorGoalSlotProps>;
