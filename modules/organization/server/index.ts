@@ -10,6 +10,7 @@ import {
   type CreateInvitationInput, type GroupMembersVisibility, type Invitation, type InvitationDestination, type JoinPolicy, type MembershipState, type PendingInvitation, type WorkspaceRole, type WorkspaceSummary,
 } from "@open-workspace/core/organization";
 import { CAPABILITIES, type Capability } from "@open-workspace/server-core/capabilities";
+import { SHARED_LEASES } from "@open-workspace/server-core/cluster/repository";
 import { DEPARTMENT_CHAT_SPACES, type DepartmentChatSpaces } from "@open-workspace/server-core/chat-posts";
 import { ADDRESS_BOOK_DIRECTORY } from "@open-workspace/server-core/address-book";
 import { ADMIN_PRIVILEGES, isUnrestrictedOrgAdmin, originalWorkspaceRole, type AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
@@ -1419,7 +1420,7 @@ export const organization: ServerModule = {
       { resourceKind: "organization.directory", label: "Employee directory", roles: [{ role: "viewer", coreRole: "viewer" }, { role: "editor", coreRole: "editor" }, { role: "manager", coreRole: "manager" }] },
       { resourceKind: "organization.privacy", label: "Organization privacy threshold", roles: [{ role: "viewer", coreRole: "viewer" }, { role: "manager", coreRole: "manager" }] },
     ],
-    optional: [CAPABILITIES, CONFIGURATION, ADMIN_PRIVILEGES, { ...AUTHORIZATION, lookup: "on-use" }, { ...SKILLS, lookup: "on-use" }, { ...DOCUMENTS, lookup: "on-use" }, { ...IDENTITY, lookup: "on-use" }, { ...ACCOUNT_PROVISIONING, lookup: "on-use" }, { ...DEPARTMENT_CHAT_SPACES, lookup: "on-use" }, { ...RETENTION_PORT, lookup: "on-use" }, SETUP, POSTURE_SIGNALS, REGION_POLICY, EVENTS, AUDIT_LOG, OUTBOUND_MAIL, { ...LOCAL_MAILBOXES, lookup: "on-use" }, LOCALIZATION, TASKS, ACCOUNT_ADDRESSES, SERVER_SKILLS, DATA_EXPORTERS],
+    optional: [CAPABILITIES, CONFIGURATION, ADMIN_PRIVILEGES, SHARED_LEASES, { ...AUTHORIZATION, lookup: "on-use" }, { ...SKILLS, lookup: "on-use" }, { ...DOCUMENTS, lookup: "on-use" }, { ...IDENTITY, lookup: "on-use" }, { ...ACCOUNT_PROVISIONING, lookup: "on-use" }, { ...DEPARTMENT_CHAT_SPACES, lookup: "on-use" }, { ...RETENTION_PORT, lookup: "on-use" }, SETUP, POSTURE_SIGNALS, REGION_POLICY, EVENTS, AUDIT_LOG, OUTBOUND_MAIL, { ...LOCAL_MAILBOXES, lookup: "on-use" }, LOCALIZATION, TASKS, ACCOUNT_ADDRESSES, SERVER_SKILLS, DATA_EXPORTERS],
     events: [
       ...Object.values(trustedDomainEvents), ...Object.values(departmentEvents), ...Object.values(groupBusinessEvents), ...Object.values(orgRoleEvents), ...Object.values(dynamicGroupEvents), ...Object.values(privacyEvents), ...Object.values(starterPackEvents), ...seatEvents, ...directoryAdminEvents, ...departedEvents, memberCsvImportedEvent, invitationEntered,
       {
@@ -1862,7 +1863,7 @@ export const organization: ServerModule = {
     const privacy = createPrivacySettings({ configuration, events, adminPrivileges });
     services.provide(MINIMUM_GROUP_SIZE, privacy.port);
     const starterPacks = createStarterPacks({
-      repository,
+      repository, leases: services.find(SHARED_LEASES),
       organizationLanguage: localization && (async workspace => String((await localization.defaultLanguage(workspace)).value)),
       teams: starterTeams({
         repository, registry: () => services.find(CAPABILITIES),

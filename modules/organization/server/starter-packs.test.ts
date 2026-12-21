@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { ApprovalChainSpec, ApprovalFormSchema } from "@open-workspace/core/approvals";
+import { UNREACHABLE_MS } from "@open-workspace/core/cluster";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { memberWelcomeSettings, type WorkspaceRole } from "@open-workspace/core/organization";
@@ -20,6 +21,7 @@ import {
   type TeamDriveGovernancePatch,
 } from "@open-workspace/core/team-drives";
 import { createRegistry, type Capability } from "@open-workspace/server-core/capabilities";
+import { memoryCluster, sharedLeases, type SharedLeases } from "@open-workspace/server-core/cluster/repository";
 import { memoryConfig } from "@open-workspace/server-core/config/memory";
 import { createConfiguration } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";
@@ -66,6 +68,9 @@ function ctx(userId: string, role: WorkspaceRole, locale?: string): ExecutionCon
 }
 
 interface HarnessOptions {
+  repository?: ReturnType<typeof memoryOrganization>;
+  leases?: SharedLeases;
+  beforeLanguage?: () => Promise<void>;
   organizationLanguage?: string;
   noModel?: boolean;
   existingPoliciesDrive?: { id: string; name: string };
@@ -73,7 +78,7 @@ interface HarnessOptions {
 }
 
 async function createHarness(options: HarnessOptions = {}) {
-  const repository = memoryOrganization(PEOPLE, 100);
+  const repository = options.repository ?? memoryOrganization(PEOPLE, 100);
   await repository.putMember("default", "u-owner", "owner", "active", "first", 100);
   await repository.putMember("default", "u-admin", "admin", "active", "invitation", 101);
   await repository.putMember("default", "u-member", "member", "active", "invitation", 102);
@@ -340,7 +345,9 @@ async function createHarness(options: HarnessOptions = {}) {
   let clockTime = 1_700_000_000_000;
   const starterPacks = createStarterPacks({
     repository,
+    leases: options.leases,
     organizationLanguage: async workspace => {
+      await options.beforeLanguage?.();
       assert.equal(workspace, "default");
       return options.organizationLanguage ?? "en-US";
     },
@@ -475,6 +482,48 @@ test("applying blank marks setup step done cleanly without creating extra sample
   assert.equal(files.size, 0);
   assert.deepEqual(setupDoneSteps, [platformSteps.starterPack]);
   assert.ok(publishedEvents.some((e) => e.type === starterPackEvents.applied.type));
+});
+
+test("API replicas share the starter pack lease and release it for cleanup", async () => {
+  const cluster = memoryCluster();
+  const owner = ctx("u-owner", "owner");
+  const input = { packId: "small-team", components: ["samples"] };
+  const second = await createHarness({ leases: sharedLeases(cluster) });
+  const first = await createHarness({
+    leases: sharedLeases(cluster), repository: second.repository,
+    beforeLanguage: async () => {
+      await assert.rejects(second.registry.execute(starterPackCapabilities.apply.id, input, owner), { code: "conflict" });
+      await assert.rejects(second.registry.execute(starterPackCapabilities.remove.id, { packId: input.packId }, owner), { code: "conflict" });
+      assert.equal(second.files.size, 0);
+    },
+  });
+  const applied = await first.registry.execute(starterPackCapabilities.apply.id, input, owner) as AppliedStarterPack;
+  const again = await second.registry.execute(starterPackCapabilities.apply.id, input, owner) as AppliedStarterPack;
+  assert.equal(applied.resources.sampleFileIds.length, 3);
+  assert.deepEqual(again.resources, applied.resources);
+  await first.registry.execute(starterPackCapabilities.remove.id, { packId: input.packId }, owner);
+  for (const file of first.files.values()) assert.ok(file.trashedAt);
+});
+
+test("a stalled API cannot overwrite the cleanup record after losing its lease", async () => {
+  let now = 0;
+  const cluster = memoryCluster(() => now);
+  const owner = ctx("u-owner", "owner");
+  const input = { packId: "small-team", components: ["samples"] };
+  const active = await createHarness({ leases: sharedLeases(cluster) });
+  const stalled = await createHarness({
+    leases: sharedLeases(cluster), repository: active.repository,
+    beforeLanguage: async () => {
+      now += UNREACHABLE_MS + 1;
+      await active.registry.execute(starterPackCapabilities.apply.id, input, owner);
+    },
+  });
+  await assert.rejects(stalled.registry.execute(starterPackCapabilities.apply.id, input, owner), { code: "conflict" });
+  const applied = await active.repository.starterPack("default", "small-team");
+  assert.equal(applied?.resources.sampleFileIds.length, 3);
+  assert.equal(stalled.files.size, 0);
+  await active.registry.execute(starterPackCapabilities.remove.id, { packId: input.packId }, owner);
+  for (const file of active.files.values()) assert.ok(file.trashedAt);
 });
 
 test("two tabs installing the same examples share one set of removable files", async () => {

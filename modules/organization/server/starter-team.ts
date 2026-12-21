@@ -53,7 +53,7 @@ export function starterTeams({ repository, provisioning, localChat, registry, au
   }
 
   async function start(context: ExecutionContext, pack: StarterPackDefinition, locale: string | undefined,
-    resources: StarterPackAppliedResources, now: number, save: (store?: OrganizationRepository) => Promise<void>) {
+    resources: StarterPackAppliedResources, now: number, save: (store?: OrganizationRepository) => Promise<void>, check: () => Promise<void>) {
     const api = registry();
     const provision = provisioning();
     if (!api || !provision?.createSamplePeople || !await available(context)) {
@@ -82,6 +82,7 @@ export function starterTeams({ repository, provisioning, localChat, registry, au
       eventIds: [],
     };
     resources.team = team;
+    await check();
     await repository.atomically(async store => {
       if (!await onlyMember(store, context)) throw new WorkspaceError("conflict", "The team has changed.");
       for (const person of profiles) {

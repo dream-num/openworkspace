@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { starterChain, starterSchema, starterSummary } from "@open-workspace/core/approval-starters";
 import { approvalStarterTemplates, defaultSpecialCases } from "@open-workspace/core/approvals";
+import { HEARTBEAT_MS, UNREACHABLE_MS } from "@open-workspace/core/cluster";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { departmentCapabilities } from "@open-workspace/core/departments";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
@@ -27,6 +28,7 @@ import {
 import { teamDriveGovernanceOperations, teamDriveOperations } from "@open-workspace/core/team-drives";
 import { noteAudit } from "@open-workspace/server-core/audit";
 import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import type { SharedLeases } from "@open-workspace/server-core/cluster/repository";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";
 import type { Setup } from "@open-workspace/server-core/setup";
@@ -174,6 +176,7 @@ export interface StarterPackSummary {
 
 export function createStarterPacks(options: {
   repository: OrganizationRepository;
+  leases?: SharedLeases;
   organizationLanguage?: (workspace: string) => Promise<string>;
   teams?: ReturnType<typeof starterTeams>;
   registry?: () => CapabilityRegistry | undefined;
@@ -188,14 +191,45 @@ export function createStarterPacks(options: {
   const clock = options.now ?? Date.now;
   const getRegistry = () => options.registry?.();
 
+  // Do not hold an organization transaction open while calling other modules.
+  // Replicas use the cluster's clock and heartbeat to guard the same cleanup record.
+  async function withLease(workspace: string, run: (check: () => Promise<void>) => Promise<AppliedStarterPack>) {
+    const { leases } = options;
+    if (!leases) return run(async () => {});
+    const name = "organization.starterpack:" + workspace;
+    const holder = randomUUID();
+    const conflict = () => new WorkspaceError("conflict", "Another starter pack operation is in progress. Try again.");
+    const take = async () => {
+      const now = await leases.now();
+      const lease = await leases.takeLease(name, holder, now, now + UNREACHABLE_MS);
+      if (lease.holder !== holder) throw conflict();
+    };
+    const check = async () => {
+      const lease = await leases.lease(name);
+      if (lease?.holder !== holder || lease.expiresAt <= await leases.now()) throw conflict();
+    };
+    await take();
+    let renewal: Promise<void> | undefined;
+    const timer = setInterval(() => {
+      if (!renewal) renewal = check().then(take).catch(error => { log?.(error); }).finally(() => { renewal = undefined; });
+    }, HEARTBEAT_MS);
+    try {
+      return await run(check);
+    } finally {
+      clearInterval(timer);
+      await renewal;
+      await leases.releaseLease(name, holder);
+    }
+  }
+
   // An application owns a single cleanup record. A second tab must see the first
   // request's saved resources before it decides whether to install or remove them.
   const mutations = new Map<string, Promise<void>>();
-  function serialized(run: (input: unknown, context: ExecutionContext) => Promise<AppliedStarterPack>) {
+  function serialized(run: (input: unknown, context: ExecutionContext, check: () => Promise<void>) => Promise<AppliedStarterPack>) {
     return async (input: unknown, context: ExecutionContext) => {
       const { workspace } = context;
       const previous = mutations.get(workspace) ?? Promise.resolve();
-      const work = previous.then(() => run(input, context));
+      const work = previous.then(() => withLease(workspace, check => run(input, context, check)));
       const tail = work.then(() => undefined, () => undefined);
       mutations.set(workspace, tail);
       try {
@@ -780,7 +814,7 @@ export function createStarterPacks(options: {
     },
     {
       definition: starterPackCapabilities.apply,
-      run: serialized(async (rawInput, context): Promise<AppliedStarterPack> => {
+      run: serialized(async (rawInput, context, check): Promise<AppliedStarterPack> => {
         requireAdmin(context, "apply workspace starter packs");
         const input = rawInput as { packId: StarterPackId; components?: StarterPackComponent[]; locale?: string; withTeam?: boolean };
         const pack = starterPackById(input.packId);
@@ -791,6 +825,7 @@ export function createStarterPacks(options: {
           : starterPackComponents.filter((component) => (input.components ?? pack.defaultComponents).includes(component));
 
         const existing = await repository.starterPack(context.workspace, pack.id);
+        await check();
         const alreadyApplied = existing?.status === "applied";
         const resources: StarterPackAppliedResources = alreadyApplied
           ? cleanResources(structuredClone(existing.resources))
@@ -831,9 +866,13 @@ export function createStarterPacks(options: {
           appliedAt: alreadyApplied ? existing.appliedAt : clock(),
         });
 
+        await check();
         await repository.putStarterPack(entry);
         if (input.withTeam && !entry.resources.team && options.teams) {
-          await options.teams.start(context, pack, locale, entry.resources, clock(), (store = repository) => store.putStarterPack(entry));
+          await options.teams.start(context, pack, locale, entry.resources, clock(), async store => {
+            if (!store) await check();
+            await (store ?? repository).putStarterPack(entry);
+          }, check);
         }
         await safeBestEffort(async () => {
           await setup?.()?.done(context, platformSteps.starterPack);
@@ -855,7 +894,7 @@ export function createStarterPacks(options: {
     },
     {
       definition: starterPackCapabilities.remove,
-      run: serialized(async (rawInput, context): Promise<AppliedStarterPack> => {
+      run: serialized(async (rawInput, context, check): Promise<AppliedStarterPack> => {
         requireAdmin(context, "remove workspace starter packs");
         const input = rawInput as { packId: StarterPackId };
         const pack = starterPackById(input.packId);
@@ -958,6 +997,7 @@ export function createStarterPacks(options: {
           status: "removed",
           removedAt: clock(),
         });
+        await check();
         await repository.putStarterPack(updated);
         noteAudit(context, {
           service: "organization",
