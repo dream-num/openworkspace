@@ -263,6 +263,20 @@ The image holds every feature; `docker build --build-arg WORKSPACE_FEATURES=offi
 
 Both examples open the port on the machine itself only. A workspace without accounts (`WORKSPACE_AUTH=local`) lets whoever reaches it in as its owner, so a server for other people sets up accounts first ([accounts.md](accounts.md)), sits behind a proxy with TLS, and has `WORKSPACE_URL` set to the address they open.
 
+### Publishing images to Aliyun Container Registry
+
+The manual workflow [`.github/workflows/acr-images.yml`](../../.github/workflows/acr-images.yml) builds and pushes chosen images to Alibaba Cloud Container Registry (ACR). In **Actions › Build and push images to Aliyun ACR › Run workflow**, tick the images to build and enter the tag, or leave it empty for the first seven characters of the commit; each chosen image builds and pushes in a job of its own, so they run in parallel. The images are `open-workspace` from the root `Dockerfile`, and the optional `open-workspace-covers`, `open-workspace-media`, `open-workspace-recorder`, `open-workspace-llm` and `open-workspace-call-voice` from their Dockerfiles under `services/`. Images are built for `linux/amd64` and pushed to `<ACR_REGISTRY>/<ACR_NAMESPACE>/<image>:<tag>`. The run's summary page lists each chosen image, whether it was pushed or its build failed, and the digest of each pushed image. PostgreSQL, Tuwunel and coturn are pulled from upstream and are not built there.
+
+Set these repository secrets and variables before the first run:
+
+| Name | Kind | Value |
+| --- | --- | --- |
+| `ACR_USERNAME`, `ACR_PASSWORD` | Secret | The ACR credentials |
+| `ACR_REGISTRY` | Variable | The registry host, such as `registry.cn-hangzhou.aliyuncs.com`, without a scheme |
+| `ACR_NAMESPACE` | Variable | The ACR namespace that holds the image repositories |
+| `FFMPEG_URL`, `FFMPEG_SHA256` | Variable | The LGPL FFmpeg archive and its SHA-256, needed only by the recorder image |
+| `UNIVER_LICENSE` | Secret, optional | A deployment's own browser license; without it the image uses the development license |
+
 Chat works out of the box using the built-in stateless SQLite/PostgreSQL backend (`chat.provider = "auto"`). To replace built-in Chat with an optional Matrix homeserver (Tuwunel), use the [private Chat Compose profile](../../tests/verification/chat/README.md#start-the-optional-container-service) or configure `WORKSPACE_CHAT_MATRIX_URL` + `WORKSPACE_CHAT_MATRIX_JWT_KEY` (or **Admin › Apps › Chat**). It starts the released Tuwunel image on a separate internal network and stores its data in a dedicated volume.
 
 ### Meet media and recording

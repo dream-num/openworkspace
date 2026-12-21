@@ -1,0 +1,364 @@
+name: Build and push images to Aliyun ACR
+# Manual workflow. In "Run workflow", choose the images and, when wanted, the tag; an empty tag uses the first
+# seven characters of the commit. Every chosen image builds and pushes in a job of its own, so the images build in
+# parallel. The root Dockerfile is the workspace server and the page; the optional services have their own
+# Dockerfiles. The upstream images (PostgreSQL, Tuwunel, coturn) are pulled, not built here.
+#
+# Repository setup before the first run:
+#   secrets   ACR_USERNAME, ACR_PASSWORD
+#   variables ACR_REGISTRY (host only, such as registry.cn-hangzhou.aliyuncs.com), ACR_NAMESPACE
+#   variables FFMPEG_URL, FFMPEG_SHA256 (the recorder image needs both)
+#   secret    UNIVER_LICENSE (optional; without it an image uses the development license)
+#
+# It pushes linux/amd64 images to <ACR_REGISTRY>/<ACR_NAMESPACE>/<image>:<tag>.
+# Aliyun ACR rejects the provenance and SBOM attestation manifests Buildx adds by default, so they are off.
+# The run's summary page lists the images pushed and those whose build failed, with each pushed digest.
+# docs/guides/installation.md, "Publishing images to Aliyun Container Registry".
+on:
+  workflow_dispatch:
+    inputs:
+      workspace:
+        description: "open-workspace: the workspace server and the built page"
+        type: boolean
+        default: false
+      covers:
+        description: "open-workspace-covers: the cover rendering service"
+        type: boolean
+        default: false
+      media:
+        description: "open-workspace-media: the Meet media service (mediasoup)"
+        type: boolean
+        default: false
+      recorder:
+        description: "open-workspace-recorder: the meeting recorder"
+        type: boolean
+        default: false
+      llm:
+        description: "open-workspace-llm: the local model service"
+        type: boolean
+        default: false
+      call_voice:
+        description: "open-workspace-call-voice: the call voice service"
+        type: boolean
+        default: false
+      tag:
+        description: "Tag for every chosen image; empty uses the first 7 characters of the commit"
+        type: string
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  # Fail before any image is built when nothing is chosen, the tag cannot be an OCI tag or the ACR settings are
+  # missing. The build jobs wait for this one and then run in parallel.
+  plan:
+    name: Check the selection
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      tag: ${{ steps.check.outputs.tag }}
+    steps:
+      - name: At least one image, a valid tag and the ACR settings
+        id: check
+        env:
+          WORKSPACE: ${{ inputs.workspace }}
+          COVERS: ${{ inputs.covers }}
+          MEDIA: ${{ inputs.media }}
+          RECORDER: ${{ inputs.recorder }}
+          LLM: ${{ inputs.llm }}
+          CALL_VOICE: ${{ inputs.call_voice }}
+          TAG: ${{ inputs.tag }}
+          SHA: ${{ github.sha }}
+          ACR_REGISTRY: ${{ vars.ACR_REGISTRY }}
+          ACR_NAMESPACE: ${{ vars.ACR_NAMESPACE }}
+          ACR_USERNAME: ${{ secrets.ACR_USERNAME }}
+          ACR_PASSWORD: ${{ secrets.ACR_PASSWORD }}
+        run: |
+          selected=''
+          if [ "$WORKSPACE" = true ]; then selected="$selected open-workspace"; fi
+          if [ "$COVERS" = true ]; then selected="$selected open-workspace-covers"; fi
+          if [ "$MEDIA" = true ]; then selected="$selected open-workspace-media"; fi
+          if [ "$RECORDER" = true ]; then selected="$selected open-workspace-recorder"; fi
+          if [ "$LLM" = true ]; then selected="$selected open-workspace-llm"; fi
+          if [ "$CALL_VOICE" = true ]; then selected="$selected open-workspace-call-voice"; fi
+          if [ -z "$selected" ]; then
+            echo "::error::Choose at least one image."
+            exit 1
+          fi
+          if [ -z "$TAG" ]; then TAG="${SHA:0:7}"; fi
+          if ! grep -Eq '^[A-Za-z0-9_][A-Za-z0-9._-]{0,127}$' <<< "$TAG"; then
+            echo "::error::'$TAG' is not a valid image tag."
+            exit 1
+          fi
+          if [ -z "$ACR_REGISTRY" ] || [ -z "$ACR_NAMESPACE" ]; then
+            echo "::error::Set the repository variables ACR_REGISTRY and ACR_NAMESPACE."
+            exit 1
+          fi
+          if [ -z "$ACR_USERNAME" ] || [ -z "$ACR_PASSWORD" ]; then
+            echo "::error::Set the repository secrets ACR_USERNAME and ACR_PASSWORD."
+            exit 1
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "Selected:$selected at tag $TAG"
+
+  workspace:
+    name: open-workspace
+    needs: plan
+    if: inputs.workspace
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      digest: ${{ steps.build.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v4
+      # The editors' build needs about 8 GB. Reserve swap when the runner has less.
+      - name: Reserve swap for the editor image build
+        run: |
+          missing_kib=$((8 * 1024 * 1024 - $(awk '/^SwapTotal:/ { print $2 }' /proc/meminfo)))
+          if (( missing_kib > 0 )); then
+            swapfile="$RUNNER_TEMP/editor-build.swap"
+            sudo install -m 600 /dev/null "$swapfile"
+            sudo fallocate -l "${missing_kib}KiB" "$swapfile"
+            sudo mkswap "$swapfile"
+            sudo swapon "$swapfile"
+          fi
+          free -h
+      - name: Login to Aliyun Container Registry (ACR)
+        uses: aliyun/acr-login@v1
+        with:
+          login-server: ${{ vars.ACR_REGISTRY }}
+          username: ${{ secrets.ACR_USERNAME }}
+          password: ${{ secrets.ACR_PASSWORD }}
+      - uses: docker/setup-buildx-action@v3
+      - id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          platforms: linux/amd64
+          push: true
+          provenance: false
+          sbom: false
+          tags: ${{ vars.ACR_REGISTRY }}/${{ vars.ACR_NAMESPACE }}/open-workspace:${{ needs.plan.outputs.tag }}
+          build-args: |
+            VITE_UNIVER_LICENSE=${{ secrets.UNIVER_LICENSE }}
+          cache-from: type=gha,scope=open-workspace
+          cache-to: type=gha,mode=max,scope=open-workspace
+
+  covers:
+    name: open-workspace-covers
+    needs: plan
+    if: inputs.covers
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      digest: ${{ steps.build.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Login to Aliyun Container Registry (ACR)
+        uses: aliyun/acr-login@v1
+        with:
+          login-server: ${{ vars.ACR_REGISTRY }}
+          username: ${{ secrets.ACR_USERNAME }}
+          password: ${{ secrets.ACR_PASSWORD }}
+      - uses: docker/setup-buildx-action@v3
+      - id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: services/covers/Dockerfile
+          platforms: linux/amd64
+          push: true
+          provenance: false
+          sbom: false
+          tags: ${{ vars.ACR_REGISTRY }}/${{ vars.ACR_NAMESPACE }}/open-workspace-covers:${{ needs.plan.outputs.tag }}
+          cache-from: type=gha,scope=open-workspace-covers
+          cache-to: type=gha,mode=max,scope=open-workspace-covers
+
+  media:
+    name: open-workspace-media
+    needs: plan
+    if: inputs.media
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      digest: ${{ steps.build.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Login to Aliyun Container Registry (ACR)
+        uses: aliyun/acr-login@v1
+        with:
+          login-server: ${{ vars.ACR_REGISTRY }}
+          username: ${{ secrets.ACR_USERNAME }}
+          password: ${{ secrets.ACR_PASSWORD }}
+      - uses: docker/setup-buildx-action@v3
+      - id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: services/media/Dockerfile
+          platforms: linux/amd64
+          push: true
+          provenance: false
+          sbom: false
+          tags: ${{ vars.ACR_REGISTRY }}/${{ vars.ACR_NAMESPACE }}/open-workspace-media:${{ needs.plan.outputs.tag }}
+          build-args: |
+            NODE_VERSION=24
+          cache-from: type=gha,scope=open-workspace-media
+          cache-to: type=gha,mode=max,scope=open-workspace-media
+
+  recorder:
+    name: open-workspace-recorder
+    needs: plan
+    if: inputs.recorder
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      digest: ${{ steps.build.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the FFmpeg archive variables
+        env:
+          FFMPEG_URL: ${{ vars.FFMPEG_URL }}
+          FFMPEG_SHA256: ${{ vars.FFMPEG_SHA256 }}
+        run: |
+          if [ -z "$FFMPEG_URL" ] || [ -z "$FFMPEG_SHA256" ]; then
+            echo "::error::The recorder image needs the repository variables FFMPEG_URL and FFMPEG_SHA256, an LGPL FFmpeg archive and its SHA-256."
+            exit 1
+          fi
+      - name: Login to Aliyun Container Registry (ACR)
+        uses: aliyun/acr-login@v1
+        with:
+          login-server: ${{ vars.ACR_REGISTRY }}
+          username: ${{ secrets.ACR_USERNAME }}
+          password: ${{ secrets.ACR_PASSWORD }}
+      - uses: docker/setup-buildx-action@v3
+      - id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: services/recorder/Dockerfile
+          platforms: linux/amd64
+          push: true
+          provenance: false
+          sbom: false
+          tags: ${{ vars.ACR_REGISTRY }}/${{ vars.ACR_NAMESPACE }}/open-workspace-recorder:${{ needs.plan.outputs.tag }}
+          build-args: |
+            NODE_VERSION=24
+            FFMPEG_URL=${{ vars.FFMPEG_URL }}
+            FFMPEG_SHA256=${{ vars.FFMPEG_SHA256 }}
+          cache-from: type=gha,scope=open-workspace-recorder
+          cache-to: type=gha,mode=max,scope=open-workspace-recorder
+
+  llm:
+    name: open-workspace-llm
+    needs: plan
+    if: inputs.llm
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      digest: ${{ steps.build.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Login to Aliyun Container Registry (ACR)
+        uses: aliyun/acr-login@v1
+        with:
+          login-server: ${{ vars.ACR_REGISTRY }}
+          username: ${{ secrets.ACR_USERNAME }}
+          password: ${{ secrets.ACR_PASSWORD }}
+      - uses: docker/setup-buildx-action@v3
+      - id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: services/llm/Dockerfile
+          platforms: linux/amd64
+          push: true
+          provenance: false
+          sbom: false
+          tags: ${{ vars.ACR_REGISTRY }}/${{ vars.ACR_NAMESPACE }}/open-workspace-llm:${{ needs.plan.outputs.tag }}
+          cache-from: type=gha,scope=open-workspace-llm
+          cache-to: type=gha,mode=max,scope=open-workspace-llm
+
+  call_voice:
+    name: open-workspace-call-voice
+    needs: plan
+    if: inputs.call_voice
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      digest: ${{ steps.build.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Login to Aliyun Container Registry (ACR)
+        uses: aliyun/acr-login@v1
+        with:
+          login-server: ${{ vars.ACR_REGISTRY }}
+          username: ${{ secrets.ACR_USERNAME }}
+          password: ${{ secrets.ACR_PASSWORD }}
+      - uses: docker/setup-buildx-action@v3
+      - id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: services/call-voice/Dockerfile
+          platforms: linux/amd64
+          push: true
+          provenance: false
+          sbom: false
+          tags: ${{ vars.ACR_REGISTRY }}/${{ vars.ACR_NAMESPACE }}/open-workspace-call-voice:${{ needs.plan.outputs.tag }}
+          cache-from: type=gha,scope=open-workspace-call-voice
+          cache-to: type=gha,mode=max,scope=open-workspace-call-voice
+
+  # One table on the run's summary page: the images pushed, the images whose build failed, and nothing for the
+  # images not chosen. It runs after every build job, also when one of them failed, so the list is complete.
+  summary:
+    name: Images built
+    needs: [plan, workspace, covers, media, recorder, llm, call_voice]
+    if: ${{ always() && !cancelled() && needs.plan.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Write the list of images
+        env:
+          TAG: ${{ needs.plan.outputs.tag }}
+          REGISTRY: ${{ vars.ACR_REGISTRY }}
+          NAMESPACE: ${{ vars.ACR_NAMESPACE }}
+          WORKSPACE: ${{ needs.workspace.result }}
+          COVERS: ${{ needs.covers.result }}
+          MEDIA: ${{ needs.media.result }}
+          RECORDER: ${{ needs.recorder.result }}
+          LLM: ${{ needs.llm.result }}
+          CALL_VOICE: ${{ needs.call_voice.result }}
+          WORKSPACE_DIGEST: ${{ needs.workspace.outputs.digest }}
+          COVERS_DIGEST: ${{ needs.covers.outputs.digest }}
+          MEDIA_DIGEST: ${{ needs.media.outputs.digest }}
+          RECORDER_DIGEST: ${{ needs.recorder.outputs.digest }}
+          LLM_DIGEST: ${{ needs.llm.outputs.digest }}
+          CALL_VOICE_DIGEST: ${{ needs.call_voice.outputs.digest }}
+        run: |
+          write_row() {
+            image="$1"
+            result="$2"
+            digest="$3"
+            case "$result" in
+              success) printf '| `%s/%s/%s:%s` | pushed | `%s` |\n' "$REGISTRY" "$NAMESPACE" "$image" "$TAG" "$digest" ;;
+              failure) printf '| `%s/%s/%s:%s` | failed | |\n' "$REGISTRY" "$NAMESPACE" "$image" "$TAG" ;;
+              skipped) ;;
+              *) printf '| `%s/%s/%s:%s` | %s | |\n' "$REGISTRY" "$NAMESPACE" "$image" "$TAG" "$result" ;;
+            esac
+          }
+          {
+            echo "## Images built"
+            echo ""
+            echo "| Image | Result | Digest |"
+            echo "| --- | --- | --- |"
+            write_row open-workspace "$WORKSPACE" "$WORKSPACE_DIGEST"
+            write_row open-workspace-covers "$COVERS" "$COVERS_DIGEST"
+            write_row open-workspace-media "$MEDIA" "$MEDIA_DIGEST"
+            write_row open-workspace-recorder "$RECORDER" "$RECORDER_DIGEST"
+            write_row open-workspace-llm "$LLM" "$LLM_DIGEST"
+            write_row open-workspace-call-voice "$CALL_VOICE" "$CALL_VOICE_DIGEST"
+          } >> "$GITHUB_STEP_SUMMARY"
