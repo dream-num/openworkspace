@@ -1,3 +1,4 @@
+import { useAssistantAvailable } from "@open-workspace/client-core/panels";
 import { Activity, Suspense, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type FormEvent, type ReactNode } from "react";
 import { frequencies, parseRepeatInterval, repeatIntervalLabel, type Frequency } from "@open-workspace/intl/recurrence";
 import { intlZoneRules } from "@open-workspace/intl/time";
@@ -7,7 +8,7 @@ import type { ConfigLayer, ConfigValue, EffectiveSetting, GroupExceptionOrder, S
 import { departmentCapabilities, type Department } from "@open-workspace/core/departments";
 import { administers, type Group } from "@open-workspace/core/organization";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
-import { isSuiteEnabled, refreshSession, sessionScope, useModelsConfigured, useSession } from "@open-workspace/client-core/account";
+import { isSuiteEnabled, refreshSession, sessionScope, useSession } from "@open-workspace/client-core/account";
 import {
   AdminGrantsContext, administersOrganization, adminPages, adminSections, holdsPrivilege, holdsPrivilegeSomewhere, mayOpenAdminPage,
   useDelegatedAdminScopes, type AdminGrants, type AdminPage,
@@ -406,7 +407,7 @@ function SettingEditor({ context, setting, installation, onSaved, workspace, dep
 }) {
   const t = useT();
   const locale = useLocale();
-  const modelsConfigured = useModelsConfigured();
+  const assistant = useAssistantAvailable();
   const headingId = useId();
   const [editing, setEditing] = useState(false);
   const changeButton = useRef<HTMLButtonElement>(null);
@@ -555,7 +556,7 @@ function SettingEditor({ context, setting, installation, onSaved, workspace, dep
           {!installation && <button type="button" className="ad-text-button" disabled={busy} aria-expanded={Boolean(explanation)} data-explain-setting={setting.key} onClick={() => void explainWhy()}>
             {t("admin.aiops.explainWhy")}
           </button>}
-          {!installation && modelsConfigured && <button
+          {!installation && assistant && <button
             type="button"
             className="ad-text-button"
             data-ask-setting={setting.key}

@@ -6,6 +6,7 @@ import { DEFAULT_LEARNING_EMPLOYEE_NOTICE } from "@open-workspace/core/learning"
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
 import { Dialog } from "@open-workspace/client-core/ui/Dialog";
+import { useOfferedApps } from "@open-workspace/client-core/shell";
 import { ProductBar } from "@open-workspace/client-core/home/bar";
 import { localeNames, useLocale, useT } from "@open-workspace/client-core/i18n";
 import { applyLocalization, browserFormatLocale, deviceTimeZone, formatRegionChoices, refreshLocalization, useLocalizationPreferences } from "@open-workspace/client-core/localization";
@@ -45,7 +46,8 @@ export default function LanguageAndRegion({ app }: AppPageProps) {
   const t = useT();
   const locale = useLocale();
   const who = useSession();
-  const servicesOff = who?.servicesOff;
+  const candidates = useMemo(() => who?.principal?.workspace ? startPageApps(who.servicesOff) : [], [who]);
+  const startApps = useOfferedApps(candidates);
   const modelsConfigured = useModelsConfigured();
   const initial = useLocalizationPreferences();
   const [view, setView] = useState(initial);
@@ -78,11 +80,11 @@ export default function LanguageAndRegion({ app }: AppPageProps) {
     if (startPage?.companyHomeAvailable) {
       list.push({ id: "company", label: t("localization.startPage.companyHome") });
     }
-    for (const entry of startPageApps(servicesOff)) {
+    for (const entry of startApps) {
       list.push({ id: entry.id, label: appName(entry, locale) });
     }
     return list;
-  }, [startPage?.companyHomeAvailable, servicesOff, locale, t]);
+  }, [startPage?.companyHomeAvailable, startApps, locale, t]);
   // Keep each confirmed value for rollback, but only report the last selection.
   const latestStartPage = useRef(0);
   const [, saveStartPage] = useActionState(async (_: void, { next, request }: { next: string; request: number }) => {

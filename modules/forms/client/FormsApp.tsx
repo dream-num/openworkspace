@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState, type CSSPrope
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import { appById, type AppPageProps } from "@open-workspace/client-core/apps";
 import { PageSurface, SurfaceSearchBox } from "@open-workspace/client-core/frames/PageSurface";
-import { ProductIcon } from "@open-workspace/client-core/shell";
+import { ProductIcon, useModelFeature } from "@open-workspace/client-core/shell";
 import { useT } from "@open-workspace/client-core/i18n";
 import { StarterGalleryStatus, useStarterGallery } from "@open-workspace/client-core/home/templates";
 import type { WorkspaceFile } from "@open-workspace/client-core/model";
@@ -93,6 +93,7 @@ function FormsHome({ app, query }: { app: AppPageProps["app"]; query: string }) 
   const starters = useStarterGallery(FORM_KIND, sharingHere());
   const { gallery } = starters;
   const hasTemplates = gallery && formTemplates.some(entry => !gallery.hidden.includes(entry.id));
+  const canDraft = useModelFeature("forms.ai.draft");
   const [aiQuiz, setAiQuiz] = useState(false);
   const [drafting, setDrafting] = useState(false);
   const [aiPrompt, setAiPrompt] = useState("");
@@ -167,7 +168,7 @@ function FormsHome({ app, query }: { app: AppPageProps["app"]; query: string }) 
             <button type="button" className="fm-btn fm-btn-pill" disabled={busy} onClick={() => setPicking(true)}>
               <ProductIcon kind="base" size={18} /> {t("forms.fields.fromTable")}
             </button>
-            <form
+            {canDraft && <form
               className="fm-ai-bar"
               onSubmit={(e) => {
                 e.preventDefault();
@@ -190,7 +191,7 @@ function FormsHome({ app, query }: { app: AppPageProps["app"]; query: string }) 
               <button type="submit" className="fm-btn fm-btn-primary" disabled={busy}>
                 <AgentEntryMark size={16}/> {t("forms.home.aiDraftButton")}
               </button>
-            </form>
+            </form>}
             {hasTemplates && <button type="button" className="ph-gallery-button" aria-expanded={expanded}
               onClick={() => setExpanded(!expanded)}>
               {t("workspace.templateGallery")}{expanded ? <ChevronsDownUp size={18}/> : <ChevronsUpDown size={18}/>}
@@ -322,6 +323,7 @@ export function FormWorkspace({
     setShowThemeDrawer(false);
     themeTrigger.current?.focus();
   };
+  const canDraft = useModelFeature("forms.ai.draft");
   const [showDraft, setShowDraft] = useState(false);
   const [showPublish, setShowPublish] = useState(false);
   const [publishNotice, setPublishNotice] = useState<{ kind: "published" | "closed"; link?: string } | null>(null);
@@ -468,7 +470,7 @@ export function FormWorkspace({
             )}
           </div>
           <div className="fm-topbar-actions">
-            {result.canEdit && tab === "questions" && (
+            {canDraft && result.canEdit && tab === "questions" && (
               <button type="button" className="fm-btn fm-btn-icon" aria-label={t("forms.ai.newForm")}
                 title={t("forms.ai.newForm")} onClick={() => void afterSave(() => setShowDraft(true))}>
                 <AgentEntryMark size={20} />

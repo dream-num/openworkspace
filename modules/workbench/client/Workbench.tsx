@@ -1,7 +1,8 @@
+import { useAssistantAvailable } from "@open-workspace/client-core/panels";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
-import { isSuiteEnabled, sessionScope, useModelsConfigured, useSession } from "@open-workspace/client-core/account";
+import { isSuiteEnabled, sessionScope, useSession } from "@open-workspace/client-core/account";
 import { appById, turnedOff, type AppPageProps } from "@open-workspace/client-core/apps";
 import { capabilityAvailability } from "@open-workspace/client-core/capabilities";
 import { CatalogThumbnail, coverMargins } from "@open-workspace/client-core/covers";
@@ -12,7 +13,7 @@ import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { displayNumber, displayTimeZone, useLocalizationPreferences } from "@open-workspace/client-core/localization";
 import { displayDate, formatWhen, type WorkspaceFile } from "@open-workspace/client-core/model";
-import { filePath, ProductIcon } from "@open-workspace/client-core/shell";
+import { filePath, ProductIcon, useOfferedApps } from "@open-workspace/client-core/shell";
 import { focusSecretaryComposer } from "@open-workspace/client-core/surface";
 import { uploadIcon } from "@open-workspace/client-core/uploads";
 import { ArrowUp, CalendarDays, ChevronRight, ClipboardList, Clock3, FileText, FolderKanban, Plus, RefreshCw, Users, Video, Workflow } from "@open-workspace/client-core/ui/icons";
@@ -61,7 +62,7 @@ function WorkbenchPage({ app, files, session, manage }: AppPageProps & { session
     }, () => {});
     return () => { live = false; };
   }, [checkSearch]);
-  const configured = useModelsConfigured();
+  const assistant = useAssistantAvailable();
   const enabled = useMemo(() => {
     function available(id: string) {
       const entry = appById(id);
@@ -70,7 +71,7 @@ function WorkbenchPage({ app, files, session, manage }: AppPageProps & { session
     }
     const management = managementSources.filter(id => available(id) && (id !== "agents" && id !== "groups" ||
       session?.principal?.workspace?.role !== "guest" && session?.principal?.kind === "person" && !session.principal.via));
-    return { areas: (Object.keys(links) as Area[]).filter(available), secretary: available("copilot"), management };
+    return { areas: (Object.keys(links) as Area[]).filter(available), management };
   }, [session]);
   const label = manage ? t("workbench.manage.search") : searchable ? t("workspace.search.title") : t("workbench.search");
   return <PageSurface mode="workspace" app={app} className="wb-page" chrome={{ bodyClassName: "wb-body" }}
@@ -88,7 +89,7 @@ function WorkbenchPage({ app, files, session, manage }: AppPageProps & { session
       <Dashboard key={JSON.stringify(enabled.areas)} areas={enabled.areas} files={files}
         query={query} searchForm={searchable ? searchForm : undefined} searchInput={searchInput}
         advanced={advanced} setAdvanced={setAdvanced} explore={explore}
-        secretary={configured && !!enabled.secretary} requests={enabled.management.includes("requests")}/>}
+        secretary={assistant} requests={enabled.management.includes("requests")}/>}
   </PageSurface>;
 }
 
@@ -210,7 +211,13 @@ function Dashboard({ areas, files, query, searchForm, searchInput, advanced, set
   const summary = useOverview(data, personal, range);
   const enabled = categories.filter(has);
   const pending = (["tasks", "approvals"] as const).filter(has);
-  const channels = (["mail", "chat"] as const).filter(has);
+  // Keep historical totals even when a service can no longer be opened.
+  const communication = useMemo(() => areas.flatMap(id => {
+    const app = (id === "mail" || id === "chat") && appById(id);
+    return app ? [app] : [];
+  }), [areas]);
+  const offered = useOfferedApps(communication);
+  const channels = (["mail", "chat"] as const).filter(id => offered.some(app => app.id === id));
   const processes: Source[] = [];
   if (has("approvals")) processes.push("sent");
   if (has("flows")) processes.push("flows");

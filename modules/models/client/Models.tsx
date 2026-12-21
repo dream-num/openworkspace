@@ -895,7 +895,7 @@ function FeaturesTab({ setUp, onSetUp, modelsConfigured }: { setUp: boolean; onS
   const label = (ref: Ref) => modelLabel(models.answer, ref);
   const act = (work: Promise<unknown>) => {
     setFailure("");
-    work.then(features.reload).catch((error: unknown) => { setFailure(refusal(error)); setTurning({}); features.reload(); });
+    work.then(() => { features.reload(); void refreshSession(); }).catch((error: unknown) => { setFailure(refusal(error)); setTurning({}); features.reload(); });
   };
   const changeUse = (use: FeatureUse, fields: object) => act(capability("models.use.update", { use: use.id, expectedVersion: use.version, ...fields }));
   const list = features.answer?.features ?? [];

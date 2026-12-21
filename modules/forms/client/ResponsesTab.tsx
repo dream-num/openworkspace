@@ -1,3 +1,4 @@
+import { useModelFeature } from "@open-workspace/client-core/shell";
 import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import { displayInputNumber, displayLocalField, displayMoney, displayNumber } from "@open-workspace/client-core/localization";
@@ -353,6 +354,7 @@ export function ResponsesTab({ form, canEdit, onFormUpdated, onCountChange }: Re
   const [selectedQIdx, setSelectedQIdx] = useState(0);
   const [gradeDrafts, setGradeDrafts] = useState<Record<string, { points: number; feedback: string }>>({});
   const [summarizing, setSummarizing] = useState(false);
+  const canSummarize = useModelFeature("forms.ai.summarize");
   const [aiResult, setAiResult] = useState<{ overview: string; themes: { theme: string; count: number; examples: string[] }[] } | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -545,10 +547,10 @@ export function ResponsesTab({ form, canEdit, onFormUpdated, onCountChange }: Re
                 <FileSpreadsheet size={16} /> {t("forms.responses.linkSheet")}
               </button>
             ) : null}
-            <button type="button" className="fm-btn fm-btn-sm" {...pendingButton(summarizing, busy || !hasOpenAnswers, t("forms.builder.generating"))}
+            {canSummarize && <button type="button" className="fm-btn fm-btn-sm" {...pendingButton(summarizing, busy || !hasOpenAnswers, t("forms.builder.generating"))}
               title={hasOpenAnswers ? undefined : t("forms.responses.aiNeedsText")} onClick={() => void handleAiSummarize()}>
               <AgentEntryMark size={16}/> {t("forms.responses.aiSummarize")}
-            </button>
+            </button>}
           </div>
         </div>
 

@@ -35,7 +35,7 @@ import type { Mailbox, MailFolder, MailFolderList, MailLabel, MailMessage, MailM
 import { AddMailbox } from "./AddMailbox";
 import { detectMailBrand } from "./provider-brands";
 import { MailProviderMark } from "./ProviderMark";
-import { mailApi, blobOf, PAGE_SIZE, type MailPageAnswer, type ThreadAnswer } from "./api";
+import { canAddMailbox, mailApi, blobOf, PAGE_SIZE, type MailPageAnswer, type ThreadAnswer } from "./api";
 import { takeFileDraft } from "@open-workspace/client-core/files/draft";
 import { Composer, driveCard, type ComposerHandle } from "./Composer";
 import { parseMailPartAnchorQuery, resolveMailPartTarget } from "./knowledge-navigation";
@@ -569,7 +569,7 @@ function Conversation({ thread, targetMessage, mailbox, locale, assistant, timeZ
     </div>
     <h2 className="ml-subject">{thread.subject || t("mail.web.noSubject")}</h2>
     {anchorBanner && <p className={`ml-anchor-banner ${anchorBanner.kind}`} role="status" data-anchor-status={anchorBanner.kind} data-anchor-reason={anchorBanner.reason}>{anchorBanner.text}</p>}
-    {last && <ThreadAiTools key={`${mailbox.address}:${thread.id}:${last.id}`} mailbox={mailbox.address} message={last} canSend={canSend}
+    {last && assistant?.state === "ready" && <ThreadAiTools key={`${mailbox.address}:${thread.id}:${last.id}`} mailbox={mailbox.address} message={last} canSend={canSend}
       assistant={assistant} timeZone={timeZone} panelOpen={aiPanelOpen} onTogglePanel={onToggleAiPanel}
       onReplyWithText={onReplyWithText} onDraftSaved={onDraftSaved}/>}
     {thread.messages.map((message) => <section key={message.id} ref={message.id === targetMessage ? target : undefined} className="ml-message" aria-label={t("mail.web.messageFrom", { from: message.from })}>
@@ -983,7 +983,7 @@ export default function WebMail({ app, route }: AppPageProps) {
       setFolderVersion((version) => version + 1);
     }, (failure) => setNotice(errorText(failure))).finally(() => setSyncing(false));
   };
-  const canAdd = Boolean(status?.connect?.some((option) => option.available));
+  const canAdd = canAddMailbox(status);
   const hasConnectOptions = Boolean(status?.connect?.length);
   useEffect(() => {
     const [path, search] = splitRouteQuery(route);
@@ -1189,7 +1189,7 @@ export default function WebMail({ app, route }: AppPageProps) {
       {options && current && <SearchOptions key={typed} mailbox={current} query={parseSearch(typed, readerZone)} onSearch={search} onClose={closeOptions}/>}
     </div>,
     barActions: <>
-      {current && <button type="button" className="ml-round ml-ai-toggle" aria-label={t("mail.ai.panel.open")} title={t("mail.ai.panel.open")}
+      {current && status?.assistant?.state === "ready" && <button type="button" className="ml-round ml-ai-toggle" aria-label={t("mail.ai.panel.open")} title={t("mail.ai.panel.open")}
         aria-pressed={aiPanel} onClick={() => setAiPanel((open) => !open)}>
         <AgentEntryMark size={20}/><span>{t("mail.ai.panel.title")}</span>
       </button>}
@@ -1207,7 +1207,7 @@ export default function WebMail({ app, route }: AppPageProps) {
         </>}
       </Popover>}
     </>,
-    barAfterLauncher: mailboxes && <MailboxMenu mailboxes={mailboxes} current={current} unified={unified} onChoose={choose} onChooseUnified={chooseUnified} onAdd={hasConnectOptions ? () => setAdding({}) : undefined}/>,
+    barAfterLauncher: mailboxes && <MailboxMenu mailboxes={mailboxes} current={current} unified={unified} onChoose={choose} onChooseUnified={chooseUnified} onAdd={canAdd ? () => setAdding({}) : undefined}/>,
     accountOrganization: false,
   };
   const mailChrome = {
@@ -1251,15 +1251,21 @@ export default function WebMail({ app, route }: AppPageProps) {
   const said = connectSaid && <p className="ml-problem" role="alert">{t(`mail.web.connect.${["denied", "unknown", "expired"].includes(connectSaid) ? connectSaid : "failed"}`)}</p>;
   if (!mailboxes.length && !place.mailbox && !meet) {
     const off = status.mode === "off" && !canAdd;
-    return <PageSurface {...mailSurface} className={pageClass} chrome={chrome}
-      sidebar={inline && <MailSidebar {...sidebar} inbox="#/mail">{null}</MailSidebar>}
+    return <PageSurface {...mailSurface} className={pageClass} chrome={chrome} barSearch={null}
+      sidebar={canAdd && inline && <MailSidebar {...sidebar} inbox="#/mail">{null}</MailSidebar>}
       overlays={<>{dialog}{meeting.action && <MeetDialog action={meeting.action} invite={meeting.invite} close={() => meeting.act()}/>}</>}>
       {said}<section className="ml-empty ml-setup" aria-label={t("mail.web.notReady")}>
       <Mail size={48} aria-hidden/>
       <h1>{t(off ? "mail.web.notSetUp" : "mail.web.noMailbox")}</h1>
       <p>{t(off ? (status.selfHosted ? "mail.web.serverMissing" : "mail.web.hostingUnavailable")
         : (canAdd ? "mail.web.noMailboxConnect" : "mail.web.noMailboxHint"))}</p>
-      {hasConnectOptions && <button type="button" className="ml-filled" onClick={() => setAdding({})}>{t("mail.web.addMailbox")}</button>}
+      <div className="ml-setup-actions">
+        {canAdd ? <button type="button" className="ml-filled" onClick={() => setAdding({})}>{t("mail.web.addMailbox")}</button>
+          : <a className="ml-filled" href="#/files">{t("workspace.account.backToWorkspace")}</a>}
+        {!canAdd && hasConnectOptions && <button type="button" className="ml-text-button" onClick={() => setAdding({})}>
+          {t("mail.web.setupRequirements")}
+        </button>}
+      </div>
     </section></PageSurface>;
   }
 
@@ -1308,7 +1314,7 @@ export default function WebMail({ app, route }: AppPageProps) {
     {...mailSurface}
     className={pageClass}
     chrome={chrome}
-    aside={aiPanel && address ? <MailAiPanel mailbox={address} messageId={selectedMessage} subject={visibleThread?.subject} assistant={status?.assistant} onClose={() => setAiPanel(false)}/> : undefined}
+    aside={aiPanel && address && status?.assistant?.state === "ready" ? <MailAiPanel mailbox={address} messageId={selectedMessage} subject={visibleThread?.subject} assistant={status?.assistant} onClose={() => setAiPanel(false)}/> : undefined}
     sidebarAction={headerAction ? (
       <IconButton
         icon={Pencil}

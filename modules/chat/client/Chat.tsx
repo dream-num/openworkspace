@@ -1,3 +1,4 @@
+import { useAssistantAvailable } from "@open-workspace/client-core/panels";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { chatPlace, chatRoute, DEFAULT_QUICK_REACTIONS, normalizeQuickReactions, type ChatInvitationView, type ChatPerson, type ChatSectionView, type ConversationView, type EphemeralPolicy } from "@open-workspace/chat-contracts";
@@ -71,6 +72,7 @@ export default function Chat({ app, route, files }: AppPageProps) {
   const inbox = useInbox(who?.servicesOff, storage?.scope);
   const Stream = inbox.Stream;
   const activeFeed = place.view === "app" ? inbox.feeds.find(item => item.id === place.id) : undefined;
+  const assistant = useAssistantAvailable();
   const agentApp = appById("agent");
   const AgentPage = agentApp && !turnedOff(agentApp, who?.servicesOff) ? agentApp.Page : undefined;
   const [status, setStatus] = useState<Status>();
@@ -442,7 +444,7 @@ export default function Chat({ app, route, files }: AppPageProps) {
       </>}
     </section>;
   };
-  const AgentIdentity = AgentPage ? agentApp?.Identity : undefined;
+  const AgentIdentity = assistant && AgentPage ? agentApp?.Identity : undefined;
   const agentsNav = AgentIdentity ? <AgentIdentity>{agentsSection}</AgentIdentity> : agentsSection(undefined);
   const privateConversation = AgentPage && agentApp && storage && <AgentPage key={storage.scope} app={agentApp} route={route} files={files}/>;
 

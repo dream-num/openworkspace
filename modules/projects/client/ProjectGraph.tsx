@@ -1,6 +1,6 @@
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { Component, lazy, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
-import { useModelsConfigured } from "@open-workspace/client-core/account";
+import { useAssistantAvailable } from "@open-workspace/client-core/panels";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
@@ -37,8 +37,8 @@ function ask(projects: ProjectRecord[], starter: string, linkedSince?: number) {
 
 export function ProjectQuestions({ goal }: { goal: ProjectRecord }) {
   const t = useT();
-  const configured = useModelsConfigured();
-  if (!configured) return null;
+  const assistant = useAssistantAvailable();
+  if (!assistant) return null;
   return <div className="pg-questions">
     <button type="button" onClick={() => ask([goal], "")}><AgentEntryMark size={18}/>{t("projects.context.ask")}</button>
   </div>;
@@ -52,7 +52,7 @@ function Evidence({ group, projects, since, related, jump, close, back, heading 
   related: { edge: Connection; path: Path }[]; jump(key: string): void; group: Group; projects: ProjectRecord[]; since: number }) {
   const t = useT();
   const locale = useLocale();
-  const configured = useModelsConfigured();
+  const assistant = useAssistantAvailable();
   const { item } = group;
   const [limit, setLimit] = useState(30);
   const [shift, setShift] = useState(0);
@@ -106,7 +106,7 @@ function Evidence({ group, projects, since, related, jump, close, back, heading 
         {t("projects.graph.open")}<ExternalLink size={16} aria-hidden/>
       </a>
     </div>)}
-    {configured && <button type="button" className="pg-ask" onClick={() => ask(projects, [
+    {assistant && <button type="button" className="pg-ask" onClick={() => ask(projects, [
       t("projects.graph.why", { title: item.title }), since ? t("projects.graph.since", { when: date(since) }) : "",
     ].filter(Boolean).join(" "), since)}>
       <AgentEntryMark size={16}/>{t("projects.graph.ask")}

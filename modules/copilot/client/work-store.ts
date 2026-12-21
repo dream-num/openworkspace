@@ -16,7 +16,7 @@ import { loadAgent } from "./agent-store";
  * The events that change what the page shows: Copilot's, which the live channel brings only to the person whose agent
  * or conversation they are about (the agent's acts, proposals, stop and failures, and the end of its runs).
  */
-export const workEvents = ["copilot.*", "workspace.request.*"];
+export const workEvents = ["copilot.*", "workspace.request.*", "identity.agent.*"];
 
 /** The agent's status, read again on its events; `undefined` until read, `null` for a person with no agent yet. */
 export function useWorkStatus({ ensureAgent = false } = {}) {
@@ -55,10 +55,4 @@ export function useAsked(agent: string | undefined) {
   useEffect(() => { void load(); }, [load]);
   useLiveEvents(workEvents, () => void load(), () => void load());
   return { asked, load };
-}
-
-/** Whether the launcher offers the agent's proactive work page (WAT-19). */
-export async function agentOffered(): Promise<boolean> {
-  const status = await callCapability<AgentStatus>("copilot.agent.status");
-  return status.proactive.on;
 }

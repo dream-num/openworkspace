@@ -72,8 +72,8 @@ export function ContactMenu({ data, channels }: { data: Results; channels: ("mai
   const address = data.mail?.sendFrom;
   return <NewMenu label={t("workbench.newContact")} empty={channels.every(id => data[id]?.rows.length === 0)}>
     {channels.includes("chat") && <a href="#/chat?create=conversation"><MessagesSquare size={18}/>{t("workbench.startChat")}</a>}
-    {address && <a href={"#/mail/" + encodeURIComponent(address) + "/inbox?compose=1"}><Mail size={18}/>{t("workbench.compose")}</a>}
-    {data.mail?.canConnect && <a href="#/mail?setup=1"><Mail size={18}/>{t("workbench.connect")}</a>}
+    {channels.includes("mail") && address && <a href={"#/mail/" + encodeURIComponent(address) + "/inbox?compose=1"}><Mail size={18}/>{t("workbench.compose")}</a>}
+    {channels.includes("mail") && data.mail?.canConnect && <a href="#/mail?setup=1"><Mail size={18}/>{t("workbench.connect")}</a>}
     {channels.includes("chat") && <a href="#/chat">{t("workbench.title.chat")}</a>}
     {channels.includes("mail") && <a href="#/mail">{t("workbench.title.mail")}</a>}
   </NewMenu>;

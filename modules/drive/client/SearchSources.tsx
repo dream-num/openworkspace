@@ -2,11 +2,11 @@ import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { useEffect, useRef, useState } from "react";
 import { AiReportProblemMenu } from "@open-workspace/client-core/AiReportProblemItem";
 import { appById, appName } from "@open-workspace/client-core/apps";
-import { callCapability, capabilityAvailability } from "@open-workspace/client-core/capabilities";
+import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { PassageLinks } from "@open-workspace/client-core/knowledge";
 import type { WorkspaceFile } from "@open-workspace/client-core/model";
-import { errorText, ProductIcon } from "@open-workspace/client-core/shell";
+import { errorText, ProductIcon, useModelFeature } from "@open-workspace/client-core/shell";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Bolt, Check } from "@open-workspace/client-core/ui/icons";
 import type { KnowledgeAnswer, KnowledgeSearchPage } from "@open-workspace/core/knowledge";
@@ -17,15 +17,12 @@ const overviewApps = ["drive", "mail", "chat", "calendar"];
 export function useSearchSources(scope?: string) {
   const [available, setAvailable] = useState<string[]>([]);
   const [excluded, setExcluded] = useState<string[]>([]);
-  const [answerReady, setAnswerReady] = useState(false);
+  const answerReady = useModelFeature("knowledge.answer");
   const [failed, setFailed] = useState(false);
   useEffect(() => {
-    setAvailable([]); setExcluded([]); setFailed(false); setAnswerReady(false);
+    setAvailable([]); setExcluded([]); setFailed(false);
     if (!scope) return;
     let live = true;
-    void capabilityAvailability("knowledge.answer").then(availability => {
-      if (live) setAnswerReady(availability?.state === "ready");
-    }, () => {});
     void Promise.all([
       callCapability<{ sources: { module: string }[] }>("knowledge.source.list"),
       excludedSources(scope).catch(() => { if (live) setFailed(true); return overviewApps.slice(1); }),

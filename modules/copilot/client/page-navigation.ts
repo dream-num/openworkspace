@@ -1,3 +1,4 @@
+import { appById } from "@open-workspace/client-core/apps";
 import { ensurePanelOpen } from "@open-workspace/client-core/panels";
 
 // Tool changes can add several history entries. Remember the app only for this visit to Copilot.
@@ -8,7 +9,9 @@ function isCopilot() {
 }
 
 function leaveFullPage() {
-  if (isCopilot()) return;
+  // A visit to personal settings can be followed by Back to Ask and then Return to side panel.
+  const [, app] = location.hash.split(/[/?]/);
+  if (isCopilot() || (location.hash !== host && app && appById(app)?.account)) return;
   window.removeEventListener("hashchange", leaveFullPage);
   // Browser Back can also take the person straight back to the app that opened the panel.
   if (location.hash === host) ensurePanelOpen("copilot");

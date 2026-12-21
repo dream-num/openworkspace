@@ -194,12 +194,12 @@ export function SearchBox(props: SearchBoxProps) {
         onChange={(event) => { onChange(event.target.value); show(); setActive(-1); }}/>
       {value && <button type="button" aria-label={t("drive.clearSearch")} title={t("drive.clearSearch")}
         onClick={() => { onChange(""); inputRef.current?.focus(); }}><X size={24}/></button>}
-      {available && <IconButton ref={sourceButton} icon={Layers} label={t("drive.find.overview")}
+      {available && props.sources.answerReady && <IconButton ref={sourceButton} icon={Layers} label={t("drive.find.overview")}
         aria-expanded={menu} onClick={() => { setOpen(false); setActive(-1); setMenu(!menu); }}/>}
       <button type="button" className="dr-search-tune" aria-label={t("drive.search.advanced")} title={t("drive.search.advanced")}
         onClick={() => { close(); onAdvanced(base); }}><SlidersHorizontal size={24}/></button>
     </form>
-    {menu && <SourceMenu sources={props.sources}/>}
+    {menu && props.sources.answerReady && <SourceMenu sources={props.sources}/>}
     {open && <div className="dr-suggest" data-testid="drive-search-suggestions">
       <div className="dr-suggest-chips" role="group" aria-label={t("drive.search.filters")}>
         {year || personMatch ? <>

@@ -1,12 +1,11 @@
 import { lazy } from "react";
-import type { AppManifest } from "@open-workspace/client-core/apps";
+import { modelFeature, type AppManifest } from "@open-workspace/client-core/apps";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import { AgentFaceView } from "./face";
 import OrganizationRequestIdentity from "./OrganizationRequestIdentity";
 import { registerMessages } from "@open-workspace/client-core/i18n";
-import { Assistant, BookOpen } from "@open-workspace/client-core/ui/icons";
+import { Assistant, BookOpen, Clock3, Link, Mic, SlidersHorizontal, Sparkles } from "@open-workspace/client-core/ui/icons";
 import { PanelIdentity, PersonalAgentMark, PersonalIdentity, PersonalRequestIdentity } from "./agent-mark";
-import { agentOffered } from "./work-store";
 
 registerMessages("copilot", { "en-US": () => import("./messages"), "zh-CN": () => import("./messages.zh-CN") });
 
@@ -23,7 +22,8 @@ export const copilot: AppManifest = {
   Mark: PersonalAgentMark,
   Identity: PersonalIdentity,
   namedLabel: "copilot.askNamed",
-  offered: async () => false,
+  launcher: false,
+  ...modelFeature("copilot.run.start"),
   Page: lazy(() => import("./Page")),
   embeddedPages: { skills: lazy(() => import("./Skills").then((m) => ({ default: m.SkillsPage }))) },
   AgentFace: AgentFaceView,
@@ -44,16 +44,10 @@ export const copilot: AppManifest = {
   }],
 };
 
-/**
- * The Agent entry (WA2; WSA-016, WAT-19): the person's autonomous workspace agent under its own name and face,
- * placed in the personal account settings menu (alongside My agents).
- * Offered while proactive mode is on, with its page at `#/agent`. It is Copilot's, so it goes
- * when Copilot is turned off.
- */
+/** Individual settings pages remain available even when background work is off. */
 export const agent: AppManifest = {
   id: "agent",
-  name: "Autonomous tasks",
-  namedLabel: "copilot.work.named",
+  name: "Agent profile",
   messages: "copilot",
   service: "copilot",
   color: "#0b57d0",
@@ -61,8 +55,18 @@ export const agent: AppManifest = {
   Mark: PersonalAgentMark,
   Identity: PersonalIdentity,
   account: (workspace) => workspace?.role !== "guest",
+  accountPages: [
+    { path: "/agent/profile", label: "copilot.work.settings", group: "agents", order: 10 },
+    { path: "/agent/instructions", label: "copilot.settings.tab.profile", group: "agents", order: 20, icon: SlidersHorizontal },
+    { path: "/agent/memory", label: "copilot.memory.title", group: "agents", order: 30, icon: BookOpen },
+    { path: "/agent/background", label: "copilot.work.title", group: "agents", order: 40, icon: Clock3 },
+    { path: "/agent/voice", label: "copilot.settings.tab.voice", group: "agents", order: 70, icon: Mic },
+    { path: "/agent/skills", label: "copilot.settings.tab.skills", group: "agents", order: 80, icon: Sparkles, requiresModel: true },
+    { path: "/agent/apps", label: "copilot.settings.tab.connected", group: "connections", order: 30, icon: Link },
+    { path: "/agent/models", label: "copilot.keys.title", group: "connections", order: 40, icon: Assistant },
+  ],
+  embeddedPages: { permissions: lazy(() => import("./Agent").then(m => ({ default: m.AgentPermissions }))) },
   requestIdentity: request => request.app?.client.startsWith("agent:") ? PersonalRequestIdentity : undefined,
   Page: lazy(() => import("./AgentPage")),
-  offered: () => agentOffered().catch(() => false),
-  title: (_route, _files, t) => t("copilot.work.title"),
+  title: (route, _files, t) => t(agent.accountPages?.find(page => page.path === route)?.label ?? "workspace.settings"),
 };

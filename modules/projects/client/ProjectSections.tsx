@@ -1,3 +1,4 @@
+import { useAssistantAvailable } from "@open-workspace/client-core/panels";
 import { pendingButton, usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import { focusSecretaryComposer } from "@open-workspace/client-core/surface";
@@ -374,7 +375,7 @@ export function ProjectSections(props: Props) {
 }
 
 function Section(props: Props) {
-  const configured = useModelsConfigured();
+  const assistant = useAssistantAvailable();
   const { section, goal, canEdit, reload } = props;
   const links = section === "related" || section === "reference" || section === "automation";
   const [action, setAction] = useState<LinkAction>();
@@ -485,7 +486,7 @@ function Section(props: Props) {
         {section === "communication" && <a href={"#/mail//search/" + encodeURIComponent(goal.title)} aria-label={t("projects.panel.mail")} title={t("projects.panel.mail")}>
           <Mail size={16}/><span>{t("projects.panel.mail")}</span>
         </a>}
-        {section === "automation" && canEdit && configured && <button type="button"
+        {section === "automation" && canEdit && assistant && <button type="button"
           onClick={() => focusSecretaryComposer({ starter: t("projects.secretary.flowPrompt") })}>
           <AgentEntryMark size={16}/>{t("projects.secretary.workflow")}
         </button>}

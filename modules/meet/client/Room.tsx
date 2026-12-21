@@ -1,3 +1,4 @@
+import { useAssistantAvailable } from "@open-workspace/client-core/panels";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import { displayDateFormatter } from "@open-workspace/client-core/model";
 import { FilePicker } from "@open-workspace/client-core/files/FilePicker";
@@ -7,7 +8,7 @@ import { createPortal } from "react-dom";
 import { useSession } from "@open-workspace/client-core/account";
 import { AccountMenu } from "@open-workspace/client-core/AccountMenu";
 import { PageSurface } from "@open-workspace/client-core/frames/PageSurface";
-import { appById, turnedOff } from "@open-workspace/client-core/apps";
+import { appById } from "@open-workspace/client-core/apps";
 import { inCall, setInCall, watchInCall } from "@open-workspace/client-core/capture/call-presence";
 import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
@@ -16,7 +17,7 @@ import { release, useKeptPlaced } from "@open-workspace/client-core/kept";
 import { useLiveEvents } from "@open-workspace/client-core/live";
 import { Menu, type MenuEntry } from "@open-workspace/client-core/ui/Menu";
 import { PeoplePicker } from "@open-workspace/client-core/people/PeoplePicker";
-import { errorText, Modal, Popover, ProductIcon } from "@open-workspace/client-core/shell";
+import { errorText, Modal, Popover, ProductIcon, useOfferedApp } from "@open-workspace/client-core/shell";
 import { BlurOn, BookOpen, ChartColumn, Check, ChevronDown, ChevronUp, ClipboardList, Copy, EllipsisVertical, FileText, Hand, Image as BackgroundIcon, Info, Lock, Maximize, MessageSquare, Mic, MicOff, Minus, Monitor, Pencil, PhoneOff, PictureInPicture, ScreenRecord, ScreenShare, Search, Settings, ShieldCheck, SwitchCamera, UserPlus, Users, Video, VideoOff, Volume2, X } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { actionOfSource, hosts, supportsPersonalAgent, type CallAction, type CallSnapshot, type CallView, type JoinAnswer, type ListeningState } from "@open-workspace/core/call";
@@ -122,6 +123,8 @@ function ScopedRoom({ kind, id, answer, phone, keptKey, storageKey, dismiss, tak
   // Held by the shell, the room goes on while the person is elsewhere in the workspace, and stands in the dock (RTC-063).
   const placed = useKeptPlaced(CALL_SLOT) || !keptKey;
   const account = useSession();
+  const assistant = useAssistantAvailable();
+  const chat = useOfferedApp(kind === "meeting" ? "chat" : undefined);
   const [meeting, setMeeting] = useState<MeetingView>();
   const [joined, setJoined] = useState<JoinAnswer>();
   const [roster, setSnapshot] = useState<CallSnapshot & { stage: boolean }>();
@@ -503,11 +506,9 @@ function ScopedRoom({ kind, id, answer, phone, keptKey, storageKey, dismiss, tak
   }
   // What the call's media is doing, said as it is: nothing is shown as working that does not (RTC-017).
   const state = media.state;
-  const assistant = appById("copilot");
-  const chat = appById("chat");
   const isCallMember = self && self.role !== "guest" && self.user.id === account?.principal?.user.id;
-  const mayOpenChat = Boolean(kind === "meeting" && isCallMember && account.principal?.workspace?.role !== "guest" && chat && !turnedOff(chat, account.servicesOff));
-  const mayAsk = isCallMember && supportsPersonalAgent(snapshot.call.origin) && assistant && !turnedOff(assistant, account.servicesOff) && endpointId;
+  const mayOpenChat = Boolean(kind === "meeting" && isCallMember && account.principal?.workspace?.role !== "guest" && chat);
+  const mayAsk = isCallMember && supportsPersonalAgent(snapshot.call.origin) && assistant && endpointId;
   const agentMic = state?.phase === "live" && own.microphone === "on" && !own.suspended.includes("microphone")
     && !self?.stopped.audio && may("media.publishAudio") && self?.endpoints.some(e => e.id === endpointId && e.state === "connected")
     ? own.tracks.microphone : undefined;

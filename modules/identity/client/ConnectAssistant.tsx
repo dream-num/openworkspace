@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { routes } from "@open-workspace/core/api";
 import { administers } from "@open-workspace/core/organization";
-import { useSession } from "@open-workspace/client-core/account";
+import { hasWorkspaceAccounts, useSession } from "@open-workspace/client-core/account";
 import type { AppPageProps } from "@open-workspace/client-core/apps";
 import { ProductBar } from "@open-workspace/client-core/home/bar";
 import { useT } from "@open-workspace/client-core/i18n";
@@ -51,7 +51,7 @@ function Copyable({ label, value }: { label: string; value: string }) {
 export default function ConnectAssistant({ app }: AppPageProps) {
   const t = useT();
   const who = useSession();
-  const withAccounts = Boolean(who?.methods.some((method) => method.start));
+  const withAccounts = hasWorkspaceAccounts(who);
   const [toolsets, setToolsets] = useState<(typeof toolsetChoices)[number]>("core");
   const origin = window.location.origin;
   const address = `${origin}${routes.mcp}${toolsets === "core" ? "" : `?toolsets=${toolsets}`}`;

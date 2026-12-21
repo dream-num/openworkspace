@@ -9,7 +9,7 @@ import { Monitor, Pencil, RectangleVertical, Smartphone, X } from "@open-workspa
 import { getProject, type Project } from "./api";
 import { RepairNotice } from "./Bindings";
 import { SiteFrame } from "./SiteFrame";
-import { useSiteAssistant } from "./useSiteAssistant";
+import { useAssistantAvailable } from "@open-workspace/client-core/panels";
 import "./sites.css";
 
 /*
@@ -63,7 +63,7 @@ function Published({ site, page }: { site: string; page?: string }) {
 
 function SitesHome(props: AppPageProps) {
   const t = useT();
-  const ready = useSiteAssistant();
+  const ready = useAssistantAvailable();
   const panel = useOpenPanel();
   return <>
     <FileAppHome {...props}/>

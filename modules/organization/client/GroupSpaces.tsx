@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useSession } from "@open-workspace/client-core/account";
-import { appById, turnedOff } from "@open-workspace/client-core/apps";
+import { useOfferedApp } from "@open-workspace/client-core/shell";
 import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
@@ -16,8 +16,8 @@ type Group = { id: string; name: string };
 
 function useChatAvailable() {
   const session = useSession();
-  const chat = appById("chat");
-  return Boolean(session && chat && !turnedOff(chat, session.servicesOff) && session.principal?.workspace?.role !== "guest");
+  const chat = useOfferedApp("chat");
+  return Boolean(session && chat && session.principal?.workspace?.role !== "guest");
 }
 
 export function ChatChoiceField({ choice, change }: { choice: ChatChoice; change: (choice: ChatChoice) => void }) {

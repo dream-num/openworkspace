@@ -12,6 +12,10 @@ registerPersonAction({
   order: 20,
   label: "mail.personAction.sendEmail",
   icon: Mail,
+  available: async () => {
+    const { mailApi } = await import("./api");
+    return (await mailApi.mailboxes()).some(box => box.rights.sendAs && box.state !== "reconnect");
+  },
   applies: (entry) => (entry.kind === "person" || entry.kind === "group") && Boolean(entry.email),
   run: (entry) => {
     if (!entry.email) return;
@@ -38,6 +42,12 @@ export const mail: AppManifest = {
   icon: Mail,
   description: "Email for your organization: conversations, labels and search.",
   startPage: true,
+  offered: async () => {
+    const { mailApi, canAddMailbox } = await import("./api");
+    // A connected or shared mailbox remains useful even when adding new accounts is disabled.
+    if ((await mailApi.mailboxes()).length) return true;
+    return canAddMailbox(await mailApi.status());
+  },
   Page: lazy(() => import("./WebMail")),
   companionRail: MailCompanionRail,
 };
