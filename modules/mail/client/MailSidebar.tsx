@@ -89,7 +89,8 @@ function CommunicationRail({ unread = 0, inbox, folders, meetings, current, sele
     return () => document.removeEventListener("keydown", escape);
   }, [open]);
 
-  if (current === "chat" && !offered.some(entry => entry.app?.id === "mail")) return null;
+  // MailCompanionRail already restricts Chat to visits from Mail. Keep the rail in place
+  // while each app checks availability, so the conversation never shifts between paints.
   return <nav className="ml-rail" aria-label={t("mail.rail.apps")} onClick={event => {
     if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="#/chat"]');
