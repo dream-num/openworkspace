@@ -231,7 +231,9 @@ for (const pack of ["google", "slack"]) {
     await expect(results.getByText("No readable sources matched your search.")).toHaveCount(0);
     const more = results.getByRole("button", { name: "More sources" });
     await expect(more).toBeVisible();
+    await page.route("**/capabilities/knowledge.search", route => route.abort(), { times: 1 });
     await more.click();
+    await results.getByRole("button", { name: "Retry" }).click();
     await expect(names).toHaveCount(0);
     await expect(results.getByRole("link", { name: word + " budget" })).toHaveCount(1);
     await expect(more).toHaveCount(0);

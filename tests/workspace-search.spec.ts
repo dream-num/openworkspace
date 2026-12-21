@@ -4,6 +4,38 @@ import { startEmpty, tool } from "./support/workspace";
 
 test.beforeEach(startEmpty);
 
+test("An indexed folder opens in Drive and retrying Ask keeps the same evidence", async ({ page, request }) => {
+  const query = "Recordings" + Date.now();
+  const name = "Meeting " + query;
+  const folder = await tool(request, "drive_folder_create", { name });
+  await tool(request, "drive_folder_create", { name: "Friday", folder: folder.id });
+  await expect.poll(async () => {
+    const { passages } = await tool(request, "knowledge_search", { query, ranking: "keyword" });
+    return passages.map((item: { resource: { id: string } }) => item.resource.id);
+  }, { timeout: 15_000 }).toContain(folder.id);
+  await page.goto("/#/workbench");
+  const results = page.getByRole("region", { name: "Search workspace content" });
+  await page.getByRole("searchbox", { name: "Search workspace content" }).fill(query);
+  const sources = results.getByRole("region", { name: "Sources", exact: true });
+  const recording = sources.getByRole("link", { name });
+  await expect(recording).toHaveAttribute("href", "#/folder/" + folder.id);
+
+  const attempts: unknown[] = [];
+  await page.route("**/capabilities/knowledge.answer", route => {
+    attempts.push(route.request().postDataJSON());
+    if (attempts.length === 1) return route.abort();
+    return route.fulfill({ json: { found: false, sources: [] } });
+  });
+  await sources.getByRole("button", { name: /^Ask / }).click();
+  await results.getByRole("button", { name: "Retry" }).click();
+  await expect.poll(() => attempts.length).toBe(2);
+  expect(attempts[0]).toMatchObject({ question: query, evidence: [{ id: expect.any(String), revision: expect.any(String) }] });
+  expect(attempts[1]).toEqual(attempts[0]);
+  await recording.click();
+  await expect(page).toHaveURL(new RegExp("#/folder/" + folder.id + "$"));
+  await expect(page.getByText("Friday", { exact: true }).first()).toBeVisible();
+});
+
 test("Workspace search distinguishes every installed file kind, uploads and folders from both entry points", async ({ page, request }, info) => {
   test.setTimeout(90_000);
   const native = [
@@ -102,6 +134,8 @@ for (const chinese of [false, true]) {
       await info.attach(chinese ? "mobile-zh" : "mobile-en", { body: await page.screenshot(), contentType: "image/png" });
       await page.route(endpoint, async route => {
         await expect(results.getByRole("progressbar")).toBeVisible();
+        await bar.press("ArrowDown");
+        await expect(bar).toBeFocused();
         await bar.fill("Lighthouse");
         await expect(results.getByRole("progressbar")).toHaveCount(0);
         await route.fulfill({ json: { passages: [] } });
@@ -122,7 +156,6 @@ for (const chinese of [false, true]) {
     }
   });
 }
-
 
 test("Agent search sends each enabled source to Knowledge and keeps the chosen source on screen", async ({ page, request }, info) => {
   test.setTimeout(75_000);
