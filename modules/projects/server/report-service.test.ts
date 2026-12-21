@@ -270,16 +270,20 @@ test("GoalReportService generates SmartDoc, Slides, and Briefing Site with compa
   });
   const launch = await goalsService.createGoal(ada, {
     title: "Launch",
+    summary: "Prepare a launch checklist",
     bindings: ["budget", "revoked"].map(id => ({
       bindingRole: "approval" as const, resource: { workspace: ada.workspace, type: "approvals.request", id },
     })),
   });
   for (const uiLocale of ["en-US", "zh-CN"]) {
     const report = await reviewService.generateReport({ ...ada, localization: { ...productLocalization, uiLocale } }, {
-      projectId: launch.id, format: "doc", reviewNotes: "Book the studio earlier.", prompt: "Internal drafting instructions",
+      projectId: launch.id, format: "doc", useModel: false, prompt: "Internal drafting instructions",
+      reviewNotes: uiLocale === "zh-CN" ? "总结：已上线 9 家。请简要总结。" : "Draft approved yesterday. Please summarize briefly.",
     });
     const body = String(executedCalls.at(-1)?.input.text);
-    assert.ok(body.includes("Book the studio earlier."));
+    assert.ok(body.includes("Prepare a launch checklist"));
+    assert.ok(body.includes(uiLocale === "zh-CN" ? "总结：已上线 9 家。" : "Draft approved yesterday."));
+    assert.doesNotMatch(body, /Please summarize|请简要总结/);
     assert.doesNotMatch(body, /Internal drafting instructions|No decisions|revoked|Executive Summary/);
     assert.ok(body.includes(uiLocale === "zh-CN" ? "已退回修改 · Media budget [E1]" : "Returned for changes · Media budget [E1]"));
     assert.deepEqual(report.evidenceRefs.map(ref => ref.href), ["#/approvals/budget"]);
@@ -348,6 +352,15 @@ test("GoalReportService generates SmartDoc, Slides, and Briefing Site with compa
   }), { code: "precondition_failed" });
   assert.equal(executedCalls.length, count);
   assert.equal(publishedEvents.filter((e) => e.type === "projects.project.report.generated").length, 16);
+
+  const empty = await goalsService.createGoal(ada, { title: "Planning" });
+  modelCalled = false;
+  const noChoices = await reportService.generateReport(ada, {
+    projectId: empty.id, format: "doc", purpose: "retrospective", useModel: true,
+  });
+  assert.equal(modelCalled, false);
+  assert.equal(noChoices.generatedByKind, "template");
+  assert.equal(noChoices.modelFallback, false);
 
   const largeProject = createGoalReportService({
     goalsRepository, advisorService, watchService, capabilities: () => registry, events,

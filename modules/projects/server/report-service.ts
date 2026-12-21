@@ -178,7 +178,7 @@ function cleanLines(value: unknown, limit = 6): string[] {
 // Keep factual notes, even when the author appended a request to the writer.
 // This is a rendering filter only. The original brief and the user's notes are not rewritten.
 function reportFacts(value?: string) {
-  const request = /^(?:please\s+)?(?:write|draft|summari[sz]e|generate|compose|prepare|condense|rewrite|format)\b|^(?:\u8bf7|\u5e2e\u6211|\u5e76|\u518d)*(?:\u7b80\u8981|\u7b80\u77ed|\u5148)?(?:\u5f52\u7eb3|\u603b\u7ed3|\u64b0\u5199|\u8d77\u8349|\u751f\u6210|\u6574\u7406|\u7f16\u5199|\u6539\u5199|\u7b80\u8ff0)/iu;
+  const request = /^please\s+(?:write|draft|summari[sz]e|generate|compose|prepare|condense|rewrite|format)\b|^(?:\u8bf7|\u5e2e\u6211)+(?:\u7b80\u8981|\u7b80\u77ed|\u5148)?(?:\u5f52\u7eb3|\u603b\u7ed3|\u64b0\u5199|\u8d77\u8349|\u751f\u6210|\u6574\u7406|\u7f16\u5199|\u6539\u5199|\u7b80\u8ff0)/iu;
   return value?.split(/(?<=[.!?])\s+|(?<=[\u3002\uff01\uff1f])|\n/u)
     .map(line => line.trim()).filter(line => line && !request.test(line)).join("\n") ?? "";
 }
@@ -350,8 +350,7 @@ export function createGoalReportService(options: GoalReportServiceOptions) {
     deterministic: SynthesizedNarrative,
     args: {
       purpose?: GenerateGoalReportInput["purpose"];
-      notes?: string;
-      pending: Set<string>;
+      outline?: ReturnType<typeof outlineFor>;
       findings: GoalAdvisorFinding[];
       watches: GoalWatch[];
       evidenceRefs: GoalReportEvidenceRef[];
@@ -370,7 +369,7 @@ export function createGoalReportService(options: GoalReportServiceOptions) {
       language: context.localization?.uiLocale ?? productLocalization.uiLocale,
       goal: {
         title: goal.title,
-        summary: reportFacts(goal.plan?.objective || goal.summary),
+        summary: goal.plan?.objective || reportFacts(goal.summary),
         criteria: goal.plan?.criteria,
         state: goal.state,
         owner: personLabel(args.names, goal.ownerId),
@@ -401,8 +400,7 @@ export function createGoalReportService(options: GoalReportServiceOptions) {
     };
 
     try {
-      const outline = args.purpose && outlineFor(goal, args.evidenceRefs, args.pending, args.notes);
-      if (args.purpose && !outline) return { narrative: deterministic, usedModel: false };
+      const { outline } = args;
       const structured = outline && await modelSvc.supports?.(PROJECT_BRIEF_USE, "structured-output", context);
       const response = await modelSvc.generate(
         {
@@ -514,7 +512,7 @@ export function createGoalReportService(options: GoalReportServiceOptions) {
     const done = tasks.filter(ref => states.get(ref.resource.id) === "done");
     const next = tasks.filter(ref => ["pending", "open"].includes(states.get(ref.resource.id) ?? ""));
     const cite = (ref: GoalReportEvidenceRef) => `${ref.label} [${ref.tag}]`;
-    add(t("projects.review.goal"), reportFacts(goal.plan?.objective || goal.summary));
+    add(t("projects.review.goal"), goal.plan?.objective || reportFacts(goal.summary));
     add(t("projects.progress.focus"),
       goal.deadlineAt && t("projects.progress.deadline", { date: formatters(locale).dateTime(goal.deadlineAt, { dateStyle: "medium", timeStyle: "short" }) }),
       tasks.length ? t("projects.progress.status", { done: done.length, total: tasks.length - tasks.filter(ref => states.get(ref.resource.id) === "dismissed").length }) : undefined,
@@ -598,7 +596,7 @@ export function createGoalReportService(options: GoalReportServiceOptions) {
       return bullets(evidenceRefs.filter(ref => ref.resource.type === type)
         .map(ref => ref.label + " [" + ref.tag + "]").filter(line => !featured.has(line)));
     }
-    section(t("projects.review.goal"), reportFacts(goal.plan?.objective || goal.summary));
+    section(t("projects.review.goal"), goal.plan?.objective || reportFacts(goal.summary));
     section(t("projects.review.summary"), bullets([narrative.executiveSummary, ...narrative.keyHighlights].filter(Boolean)));
     section(t("projects.review.issues"), bullets(narrative.risksAndConditions));
     section(t("projects.review.next"), bullets(narrative.nextSteps));
@@ -1031,16 +1029,19 @@ footer { max-width: 980px; margin: 0 auto 36px; padding: 0 32px; color: var(--ow
       names,
       audience,
     });
-    const { narrative, usedModel } = input.useModel === false ? { narrative: deterministic, usedModel: false } : await maybeSynthesizeWithModel(context, goal, deterministic, {
+    const purpose = isReview ? "retrospective" : input.purpose;
+    const outline = purpose && input.useModel !== false ? outlineFor(goal, evidenceRefs, pending, isReview ? notes : undefined) : undefined;
+    // Without any eligible facts a retry would only create a second identical template.
+    const tryModel = input.useModel !== false && (!purpose || Boolean(outline));
+    const { narrative, usedModel } = !tryModel ? { narrative: deterministic, usedModel: false } : await maybeSynthesizeWithModel(context, goal, deterministic, {
       findings,
       watches,
       evidenceRefs,
       names,
       audience,
-      purpose: isReview ? "retrospective" : input.purpose,
+      purpose,
       prompt,
-      notes: isReview ? notes : undefined,
-      pending,
+      outline,
     });
 
     const date = formatters(locale).dateTime(createdAtMs, { dateStyle: "medium" });
@@ -1178,7 +1179,7 @@ footer { max-width: 980px; margin: 0 auto 36px; padding: 0 32px; color: var(--ow
       { subject: goal.id },
     );
 
-    return { ...artifact, modelFallback: input.useModel !== false && !usedModel };
+    return { ...artifact, modelFallback: tryModel && !usedModel };
   }
 
   async function readableReports(context: ExecutionContext, project: ProjectRecord): Promise<GoalReportArtifact[]> {
