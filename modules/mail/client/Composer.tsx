@@ -210,7 +210,7 @@ export function Composer({
 
   // Rich-text editing state: stays plain textarea until formatting is used or an HTML draft is reopened.
   const [richMode, setRichMode] = useState(() => hasRichFormatting(draft.html));
-  const [showFormat, setShowFormat] = useState(true);
+  const [showFormat, setShowFormat] = useState(false);
   const [formats, setFormats] = useState<FormatState>(DEFAULT_FORMAT);
   const [popover, setPopover] = useState<"color" | "link" | "emoji" | null>(null);
   const [linkText, setLinkText] = useState("");

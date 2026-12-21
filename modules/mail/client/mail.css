@@ -70,6 +70,7 @@
 .ml-mailbox-names { display: grid; flex: 1; min-width: 0; }
 .ml-mailbox-names strong { font-weight: 500; }
 .ml-mailbox-names span, .ml-mailbox-names em { overflow: hidden; color: var(--ow-color-on-surface-variant); font-size: 12px; font-style: normal; text-overflow: ellipsis; white-space: nowrap; }
+.ml-mailbox-menu [aria-checked="true"] .ml-mailbox-names :is(span, em) { color: inherit; }
 
 /* The navigation and the panel. */
 .ml-main-row { display: flex; flex: 1; min-height: 0; }
@@ -286,7 +287,7 @@
 .ml-imap-preset.ow-ui-btn:hover { background: var(--ow-color-state-hover); }
 .ml-imap-preset.ow-ui-btn.active { border-color: var(--ow-color-primary); background: var(--ow-color-primary-container); color: var(--ow-color-on-primary-container); }
 .ml-detected-provider { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; padding: 6px 12px; border-radius: 8px; background: var(--ow-color-surface-tonal); color: var(--ow-color-on-surface); font: 500 13px/18px var(--ow-font-family-display); }
-.ml-attention { color: var(--ow-color-error) !important; }
+.ml-mailbox-names .ml-attention { color: var(--ow-color-error); }
 .ml-delivery { margin-block: 8px 0; margin-inline-start: 56px; color: var(--ow-color-on-surface-variant); font-size: 12px; }
 .ml-reconnect { display: flex; align-items: center; gap: 16px; margin: 8px 16px; padding: 12px 16px; border-radius: 8px; background: var(--ow-color-error-container); color: var(--ow-color-on-error-container); }
 .ml-reconnect p { flex: 1; margin: 0; }
@@ -331,6 +332,9 @@
 .ml-nav-label:is(:hover, :focus-within) .ml-count { display: none; }
 .ml-chip { display: inline-block; margin-inline-end: 6px; padding: 0 4px; border-radius: 4px; background: var(--ow-color-surface-container-highest); color: var(--ow-color-on-surface-variant); font: 12px/18px var(--ow-font-family-body); vertical-align: 1px; }
 .ml-draft-mark { color: var(--ow-color-error); font-weight: 400; }
+.ml-row[data-selected="true"] .ml-draft-mark, .ml-mailbox-menu [aria-checked="true"] .ml-mailbox-names .ml-attention {
+  color: var(--ow-color-on-error-container); background: var(--ow-color-error-container); border-radius: 4px; padding-inline: 4px;
+}
 .ml-labels-menu { position: relative; }
 .ml-label-list { inset-inline-start: 0; inset-inline-end: auto; width: 240px; }
 .ml-label-list button { min-height: 32px; padding: 4px 16px; }

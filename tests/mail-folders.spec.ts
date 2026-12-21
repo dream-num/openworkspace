@@ -1,6 +1,7 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { createInterface } from "node:readline";
 import { expect, test, type Page } from "@playwright/test";
+import { expectContrast } from "./support/contrast";
 import { fullscreenIcon } from "./support/fullscreen";
 import { api, call, closeAccounts, prepareAccounts, visit, workIn } from "./support/accounts";
 
@@ -29,6 +30,39 @@ async function startStandIn() {
 async function setting(page: Page, key: string, value?: unknown) {
   const settings = await call<{ key: string; own?: { version: number } }[]>(page, "admin.setting.list", { scope: "organization" });
   await call(page, "admin.setting.change", { key, value, expectedVersion: settings.find((entry) => entry.key === key)?.own?.version ?? 0 });
+}
+
+async function checkSelectedMail(page: Page) {
+  for (const pack of ["google", "slack"]) {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await visit(page, `?pack=${pack}#/mail`);
+    await page.getByRole("checkbox", { name: "Select Quarterly numbers" }).check();
+    const row = page.getByRole("listitem").filter({ hasText: "Quarterly numbers" });
+    for (const theme of ["light", "dark"]) {
+      await page.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+      await row.getByRole("link").hover();
+      await expectContrast(row.locator(".ml-row-preview"));
+      const sender = row.locator(".pc-chip-name");
+      await sender.hover();
+      await expectContrast(sender);
+      for (const button of [row.getByRole("button", { name: "summary.txt" }), row.locator(".ml-file-more")]) {
+        await button.hover();
+        await expectContrast(button);
+      }
+      await page.getByRole("button", { name: `Mailbox: ${ALICE}` }).click();
+      const current = page.getByRole("menuitemradio", { checked: true });
+      await current.hover();
+      await expectContrast(current.getByText(ALICE, { exact: true }));
+      await page.keyboard.press("Escape");
+    }
+    await page.getByRole("link", { name: /Drafts/ }).click();
+    await page.getByRole("checkbox", { name: "Select Budget plan" }).check();
+    await page.setViewportSize({ width: 390, height: 844 });
+    const draft = page.getByRole("link", { name: /Budget plan/ });
+    await draft.hover();
+    await expectContrast(draft.locator(".ml-draft-mark"));
+    await expectContrast(draft.locator("time"));
+  }
 }
 
 test("new mail appears as it arrives, labels, Archive, Delete and Move to Inbox, and a draft kept in Drafts (MAIL-023)", async ({ browser }) => {
@@ -85,7 +119,10 @@ test("new mail appears as it arrives, labels, Archive, Delete and Move to Inbox,
     await expect(ada.getByRole("button", { name: `Mailbox: ${ALICE}` })).toBeVisible();
     const folders = ada.getByRole("navigation", { name: "Mail folders" });
     await expect(ada.getByText("Your inbox is empty.")).toBeVisible();
-    await call(grace, "mail.message.send", { mailbox: BOB, to: [ALICE], subject: "Quarterly numbers", text: "The numbers are in." });
+    await call(grace, "mail.message.send", {
+      mailbox: BOB, to: [ALICE], subject: "Quarterly numbers", text: "The numbers are in.",
+      attachments: ["summary.txt", "sales.txt", "expenses.txt"].map(name => ({ name, type: "text/plain", content: Buffer.from("123").toString("base64") })),
+    });
     const list = ada.getByRole("list", { name: "Messages" });
     await expect(list.getByRole("link", { name: /Quarterly numbers/ })).toBeVisible({ timeout: 45_000 });
     await expect(folders.getByRole("link", { name: /Inbox/ })).toContainText("1");
@@ -210,18 +247,22 @@ test("new mail appears as it arrives, labels, Archive, Delete and Move to Inbox,
     await composer.getByPlaceholder("Subject").fill("Budget plan");
     const written = ada.getByRole("dialog", { name: "Budget plan" });
 
-    // Formatting toolbar toggles via Aa and applies real rich-text HTML and links.
+    // Aa starts unselected. Collapsing the toolbar keeps the formatted message editable.
+    const formatToggle = written.getByRole("button", { name: "Formatting options" });
     const formatBar = written.getByRole("toolbar", { name: "Formatting options" });
-    await expect(formatBar).toBeVisible();
-    await written.getByRole("button", { name: "Formatting options" }).click();
+    await expect(formatToggle).toHaveAttribute("aria-pressed", "false");
     await expect(formatBar).toHaveCount(0);
-    await written.getByRole("button", { name: "Formatting options" }).click();
+    await formatToggle.click();
+    await expect(formatToggle).toHaveAttribute("aria-pressed", "true");
     await expect(formatBar).toBeVisible();
 
     const bodyInput = written.getByRole("textbox", { name: "Message", exact: true });
     await bodyInput.fill("A first outline.");
     await bodyInput.press("ControlOrMeta+a");
     await formatBar.getByRole("button", { name: "Bold" }).click();
+    await formatToggle.click();
+    await expect(formatToggle).toHaveAttribute("aria-pressed", "false");
+    await expect(formatBar).toHaveCount(0);
     await written.getByRole("button", { name: "Insert link" }).click();
     const linkDialog = written.getByRole("dialog", { name: "Insert link" });
     await linkDialog.getByLabel("Text to display").fill("Spec");
@@ -230,10 +271,17 @@ test("new mail appears as it arrives, labels, Archive, Delete and Move to Inbox,
     await expect(written.getByRole("status").filter({ hasText: "Draft saved" })).toBeVisible({ timeout: 15_000 });
     await written.getByRole("button", { name: "Save & close" }).click();
     await expect(folders.getByRole("link", { name: /Drafts/ })).toContainText("1");
+    const preview = await browser.newPage({ storageState: await ada.context().storageState() });
+    try {
+      await checkSelectedMail(preview);
+    } finally {
+      await preview.close();
+    }
     await folders.getByRole("link", { name: /Drafts/ }).click();
     await list.getByRole("link", { name: /Budget plan/ }).click();
     const reopened = ada.getByRole("dialog", { name: "Budget plan" });
-    await expect(reopened.getByRole("textbox", { name: "Message", exact: true })).toContainText("Spec");
+    await expect(reopened.getByRole("button", { name: "Formatting options" })).toHaveAttribute("aria-pressed", "false");
+    await expect(reopened.getByRole("textbox", { name: "Message", exact: true }).getByRole("link", { name: "Spec" })).toHaveAttribute("href", "https://example.com/");
     await expect(reopened.getByRole("textbox", { name: "To", exact: true })).toHaveValue(BOB);
     await reopened.getByRole("button", { name: "Send", exact: true }).click();
     await expect(ada.getByRole("status").filter({ hasText: "Message sent." })).toBeVisible();

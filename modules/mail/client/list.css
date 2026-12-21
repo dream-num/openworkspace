@@ -8,7 +8,7 @@
   background: var(--ml-row-bg); box-shadow: inset 0 -1px var(--ow-color-divider-subtle);
 }
 .ml-row.unread { --ml-row-bg: var(--ow-color-surface); }
-.ml-row[data-selected="true"] { --ml-row-bg: var(--ow-color-primary-container); }
+.ml-row[data-selected="true"] { --ml-row-bg: var(--ow-color-primary-container); color: var(--ow-color-on-primary-container); }
 .ml-row:is(:hover, :focus-within) { z-index: 1; box-shadow: inset 0 0 0 1px var(--ow-color-outline-variant), var(--ow-elevation-control); }
 .ml-select-hit { display: inline-grid; place-items: center; width: 32px; min-height: 40px; flex: none; cursor: pointer; }
 .ml-select-hit input { width: 16px; height: 16px; margin: 0; accent-color: var(--ow-color-primary); cursor: pointer; }
@@ -29,7 +29,8 @@
 .ml-row-when { grid-column: 3; grid-row: 1; min-width: 65px; text-align: end; white-space: nowrap; font-size: 12px; }
 .ml-row-clip { grid-column: 2; grid-row: 1; justify-self: end; }
 .ml-message-link:has(.ml-row-clip) .ml-row-what { margin-inline-end: 22px; }
-.ml-row.unread :is(.ml-row-who, .ml-row-subject, .ml-row-when) { color: var(--ow-color-on-surface); font-weight: 700; }
+.ml-row.unread :is(.ml-row-who, .ml-row-subject, .ml-row-when) { color: inherit; font-weight: 700; }
+.ml-row[data-selected="true"] :is(.ml-row-preview, .ml-row-when, .ml-file-pill, .ml-file-more) { color: inherit; }
 .ml-row-files {
   grid-column: 3; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; min-width: 0;
   padding: 0 16px 9px; padding-inline-start: calc(var(--ml-sender) + 16px);
@@ -49,6 +50,9 @@
 .ml-file-pill[data-tone="archive"] svg { color: var(--ow-color-file-icon-archive); }
 .ml-file-pill[data-tone="media"] svg { color: var(--ow-color-file-icon-media); }
 .ml-file-pill:is(:hover, :focus-visible), .ml-file-more:is(:hover, :focus-visible) { background: var(--ow-color-state-hover-variant); border-color: var(--ow-color-outline); }
+.ml-row[data-selected="true"] :is(.pc-trigger, .ml-file-pill, .ml-file-more):is(:hover, :focus-visible) {
+  background: var(--ow-color-surface); color: var(--ow-color-on-surface);
+}
 .ml-file-pill:focus-visible, .ml-file-more:focus-visible { outline: 2px solid var(--ow-color-primary); outline-offset: 1px; }
 .ml-file-more { min-width: 32px; padding-inline: 9px; }
 .ml-quick { position: absolute; inset-block-start: 0; inset-inline-end: 8px; display: none; align-items: center; background: var(--ml-row-bg); }
