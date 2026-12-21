@@ -1,7 +1,9 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { deflateSync } from "node:zlib";
+import type { LocalizationPreferencesView } from "../platform/core/src/localization-settings";
+import { STARTER_PACKS, starterTeamScenario, type AppliedStarterPack } from "../platform/core/src/starter-packs";
 import { expect, test, type Page } from "@playwright/test";
-import { CORE, freshServer, makeAdministrator, skipStarterPack, WITH_AI } from "./support/first-run";
+import { chooseInitialLayout, CORE, fillAdministrator, freshServer, makeAdministrator, openAgentSetup, skipStarterPack, WITH_AI } from "./support/first-run";
 import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
 
 /*
@@ -12,12 +14,13 @@ import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
  * 2. Redesigned Agent Identity card (directly editable Name, no nested fieldset, 7 single-row swatches,
  *    collapsed More appearance drawer) & SkillPickerModal (search, categories, live SKILL.md preview).
  * 3. Track B Personal Onboarding (#/onboarding), raster PNG avatar upload + inline profile editing,
- *    BP70 model-free graceful card, and Admin Directory Settings name-edit lock enforcement.
+ *    BP70 model-free onboarding, and Admin Directory Settings name-edit lock enforcement.
  * 4. Admin Bulk CSV Import + one-time 8-character activation code & #/activate/<token> link end-to-end.
  */
 
 const MOCK_KEY = "onboarding-redesign-stub-key";
 const MEMBER_PASSWORD = "meadow lantern river stone";
+const SAMPLE_TEAM_MODULES = `${CORE},files,drive,office,exchange,covers,features,approvals,automation,chat,calendar,projects,todos,notifications`;
 
 /** Builds a valid 16x16 solid-blue PNG buffer so browser canvas cropping & magic-byte validation both succeed. */
 function makeSolidPng(width = 16, height = 16): Buffer {
@@ -166,6 +169,142 @@ function capabilityCaller(page: Page, origin: string) {
   };
 }
 
+test.describe("First administrator regional defaults", () => {
+  test.use({ locale: "en-GB", timezoneId: "Asia/Tokyo" });
+
+  test("a Chinese-speaking administrator in the US can retry saving personal settings and install English samples", async ({ page }, info) => {
+    test.setTimeout(160_000);
+    const server = await freshServer(SAMPLE_TEAM_MODULES, "embedded");
+    try {
+      await page.goto(server.link);
+      await page.getByLabel("Your interface language").selectOption("zh-CN");
+      await expect(page.getByRole("heading", { name: "选择工作区界面布局" })).toBeVisible();
+      await page.getByTestId("setup-interface-pack-slack").click();
+      await page.getByTestId("setup-interface-continue").click();
+      await expect(page.getByLabel("你的姓名")).toBeVisible();
+      await expect(page.locator("form.setup-step select, form.setup-step details")).toHaveCount(0);
+      await info.attach("simple-admin-slack", { body: await page.locator("form.setup-step").screenshot(), contentType: "image/png" });
+      await page.getByLabel("你的姓名").fill("Ada Lovelace");
+      await page.getByLabel("你的电子邮件地址").fill("ada@example.com");
+      const password = page.getByRole("button", { name: "改用密码" });
+      if (await password.isVisible()) await password.click();
+      await page.getByLabel("创建密码").fill(MEMBER_PASSWORD);
+      await page.getByLabel("确认", { exact: true }).fill(MEMBER_PASSWORD);
+      await page.getByLabel("组织名称").fill("Analytical Engines");
+      await page.route("**/capabilities/localization.preferences.update", route => route.abort(), { times: 1 });
+      await page.getByRole("button", { name: "创建账号" }).click();
+      await expect(page.getByRole("alert")).toContainText("账号已创建", { timeout: 30_000 });
+      await page.getByRole("button", { name: "重试保存" }).click();
+      const language = page.getByLabel("启动包语言");
+      await expect(language).toHaveValue("en-US", { timeout: 30_000 });
+      await page.reload();
+      await expect(language).toHaveValue("en-US");
+      await expect(page.getByRole("region", { name: "Globex renewal" })).toContainText("Q4 renewal forecast");
+      await info.attach("mixed-language-starter", { body: await page.locator(".og-sp-quick").screenshot(), contentType: "image/png" });
+      const call = capabilityCaller(page, server.origin);
+      const { preferences } = await call<LocalizationPreferencesView>("localization.preferences.get");
+      expect([preferences.uiLocale.own, preferences.formatLocale.own, preferences.timeZone.own]).toEqual(["zh-CN", undefined, undefined]);
+      const settings = await call<{ key: string; own?: { value: string } }[]>("admin.setting.list", { scope: "organization" });
+      expect(["uiLocale", "formatLocale", "timeZone"].map(field => settings.find(item => item.key === "localization." + field)?.own?.value))
+        .toEqual([undefined, undefined, undefined]);
+      await page.getByRole("button", { name: "自定义启动包" }).click();
+      await expect(page.getByLabel("行业案例")).toHaveValue("simulated-company");
+      await expect(language).toHaveValue("en-US");
+      await page.getByRole("checkbox", { name: /审批模板/ }).uncheck();
+      await page.getByRole("checkbox", { name: /模拟团队/ }).check();
+      await expect(page.getByText("20 位模拟同事", { exact: false })).toBeVisible();
+      await page.getByText("查看所选内容").click();
+      const selected = page.locator(".og-sp-contents");
+      await expect(selected.locator(".og-team-message")).toHaveCount(2);
+      await expect(selected.locator(".og-sp-caption")).toHaveCount(3);
+      await expect(selected).toContainText("Q4 renewal forecast");
+      await expect(selected).not.toContainText("审批模板");
+      await expect(selected.locator("details, .og-review, .og-demo-work")).toHaveCount(0);
+      await page.getByText("查看所选内容").click();
+      await page.getByRole("button", { name: "进入模拟团队" }).click();
+      await expect(page).toHaveURL(/#\/chat\/c\//, { timeout: 90_000 });
+      await expect(page.getByText("Can we invoice Globex in October?", { exact: true })).toBeVisible({ timeout: 35_000 });
+      const { packs } = await call<{ packs: { id: string; applied?: AppliedStarterPack }[] }>("organization.starterpack.list");
+      const resources = packs.find(pack => pack.id === "simulated-company")?.applied?.resources;
+      expect(resources?.team?.memberIds).toHaveLength(20);
+      expect(resources?.approvalTemplateIds).toHaveLength(0);
+      await page.goto(server.origin + "/#/settings");
+      await expect(page.getByLabel("界面语言", { exact: true })).toHaveText("简体中文");
+      await page.getByLabel("地区格式", { exact: true }).selectOption({ label: "美国" });
+      await page.getByLabel("时区", { exact: true }).fill("America/Los_Angeles");
+      await page.getByRole("button", { name: "保存", exact: true }).click();
+      await expect(page.getByText("偏好已保存。")).toBeVisible();
+      await page.reload();
+      await expect(page.getByLabel("地区格式", { exact: true })).toHaveValue("en-US");
+      await expect(page.getByLabel("时区", { exact: true })).toHaveValue("America/Los_Angeles");
+      await page.locator("#settings-uiLocale").getByRole("button", { name: "跟随组织" }).click();
+      await expect(page.getByLabel("Interface language", { exact: true })).toHaveText("English");
+      await expect(page.getByLabel("Time zone", { exact: true })).toHaveValue("America/Los_Angeles");
+      const reset = await call<LocalizationPreferencesView>("localization.preferences.get");
+      expect(reset.preferences.uiLocale.own).toBeUndefined();
+      expect(reset.preferences.timeZone.own).toBe("America/Los_Angeles");
+    } finally {
+      await server.stop();
+    }
+  });
+
+  test("untouched preferences follow Admin changes while a personal language leaves starter packs alone", async ({ page }, info) => {
+    test.setTimeout(160_000);
+    const server = await freshServer(SAMPLE_TEAM_MODULES, "embedded", {
+      WORKSPACE_I18N_DEFAULT_FORMAT_LOCALE: "fr-FR", WORKSPACE_TIME_DEFAULT_ZONE: "Europe/Paris",
+    });
+    try {
+      await page.goto(server.link);
+      await chooseInitialLayout(page);
+      await expect(page.locator("form.setup-step select, form.setup-step details")).toHaveCount(0);
+      await info.attach("simple-admin-en", { body: await page.locator("form.setup-step").screenshot(), contentType: "image/png" });
+      await fillAdministrator(page);
+      await page.getByLabel("Organization name").clear();
+      await page.getByRole("button", { name: "Create account" }).click();
+      await expect(page.getByRole("alert")).toHaveText("Enter your organization's name.");
+      await page.getByLabel("Organization name").fill("Analytical Engines");
+      await page.getByRole("button", { name: "Create account" }).click();
+      await expect(page.getByLabel("Pack language")).toHaveValue("en-US", { timeout: 30_000 });
+      const call = capabilityCaller(page, server.origin);
+      const inherited = async (language: string, region: string, zone: string) => {
+        const { preferences, context } = await call<LocalizationPreferencesView>("localization.preferences.get");
+        expect([preferences.uiLocale.own, preferences.formatLocale.own, preferences.timeZone.own]).toEqual([undefined, undefined, undefined]);
+        expect([context.uiLocale, context.formatLocale, context.timeZone]).toEqual([language, region, zone]);
+      };
+      await inherited("en-US", "fr-FR", "Europe/Paris");
+      await page.goto(server.origin + "/#/admin/localization");
+      for (const [name, value] of [["Format region", "de-DE"], ["Time zone", "Asia/Shanghai"], ["Interface language", "zh-CN"]]) {
+        const row = page.getByRole("region", { name, exact: true });
+        await row.getByRole("button", { name: "Change", exact: true }).click();
+        const field = row.getByLabel(name, { exact: true });
+        if (name === "Interface language") await field.selectOption(value);
+        else {
+          await expect(row.locator(`datalist option[value="${value}"]`)).toHaveCount(1);
+          await field.fill(value);
+        }
+        await row.getByRole("button", { name: "Save", exact: true }).click();
+        await expect(field).toHaveCount(0);
+      }
+      await inherited("zh-CN", "de-DE", "Asia/Shanghai");
+      await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
+      await page.goto(server.origin + "/#/setup");
+      await expect(page.getByLabel("启动包语言")).toHaveValue("zh-CN");
+      await call("localization.preferences.update", { changes: { uiLocale: { value: "en-US", expectedVersion: 0 } } });
+      await page.reload();
+      await expect(page.getByLabel("Pack language")).toHaveValue("zh-CN");
+      await expect(page.getByRole("region", { name: "Globex 续约" })).toContainText("第四季度续约预测表");
+      await info.attach("starter-pack-language", { body: await page.screenshot(), contentType: "image/png" });
+      await page.getByRole("button", { name: "Open sample workspace" }).click();
+      await expect(page).toHaveURL(/#\/chat\/c\//, { timeout: 90_000 });
+      await expect(page.getByText("Globex 的 10 月账单能发吗？", { exact: true })).toBeVisible({ timeout: 35_000 });
+      const files = await call<{ name: string }[]>("drive.file.list");
+      expect(files.map(file => file.name)).toEqual(expect.arrayContaining(["Globex 续约决策备忘录", "第四季度续约预测表", "Globex 续约评审"]));
+    } finally {
+      await server.stop();
+    }
+  });
+});
+
 test("Track A setup visual stage, dual-theme & reduced motion, DeepSeek tiers, in-place speech probe, feature grouping & safety boundaries, and starter pack apply/cleanup", async ({ page, browser }) => {
   test.setTimeout(240_000);
   const deepseekMock = await startOnboardingMockProvider(["deepseek-chat", "deepseek-reasoner"]);
@@ -174,7 +313,7 @@ test("Track A setup visual stage, dual-theme & reduced motion, DeepSeek tiers, i
   try {
     const call = capabilityCaller(page, server.origin);
 
-    // 1. Track A #/setup shows split track headers, progress bar, and 680px desktop content column.
+    // 1. Track A #/setup shows organization steps, progress bar, and 680px desktop content column.
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(server.link, { waitUntil: "domcontentloaded" });
     await expect(page).toHaveURL(`${server.origin}/#/setup`);
@@ -183,15 +322,15 @@ test("Track A setup visual stage, dual-theme & reduced motion, DeepSeek tiers, i
     await expect(page.locator(".setup .atmo-hairline-svg")).toBeVisible();
 
     const rail = page.getByRole("navigation", { name: "Steps of the set-up" });
-    await expect(rail.locator(".setup-track-label")).toHaveText(["Workspace", "Your agent"]);
-    await expect(rail.locator(".setup-progress")).toContainText("0 of 7 done");
+    await expect(rail.locator(".setup-track-label")).toHaveCount(0);
+    await expect(rail.locator(".setup-progress")).toContainText("0 of 4 done");
     await expect(rail.locator(".setup-progress-track")).toBeVisible();
     const contentWidth = Math.round((await page.locator(".setup-content").boundingBox())!.width);
     expect(contentWidth).toBe(680);
 
     await makeAdministrator(page);
     await expect(page.getByRole("heading", { name: "A model that works" })).toBeVisible({ timeout: 30_000 });
-    await expect(rail.locator(".setup-progress")).toContainText("1 of 7 done");
+    await expect(rail.locator(".setup-progress")).toContainText("2 of 4 done");
 
     // 2. Sign-in split-stage (.sign-in-staged) renders aurora, hairline, and spotlight in light/dark themes and respects reduced motion.
     const anonCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
@@ -322,19 +461,28 @@ test("Track A setup visual stage, dual-theme & reduced motion, DeepSeek tiers, i
 
     // 6. Step O5 (organization.starterPack): apply Finance pack, verify Policies Drive, and safely remove pack preserving user files.
     await expect(page.getByRole("heading", { name: "Workspace starter pack" })).toBeVisible();
-    await page.getByRole("group", { name: "Filter starter packs by category" })
-      .getByRole("button", { name: "Finance & Legal", exact: true }).click();
-    await page.getByRole("list", { name: "Available starter packs" })
-      .getByRole("listitem").filter({ hasText: "Finance, Expense & Compliance" }).click();
+    await page.getByRole("button", { name: "Customize starter pack" }).click();
+    await page.getByLabel("Industry example").selectOption("finance");
     const preview = page.getByRole("region", { name: "Finance, Expense & Compliance" });
     await expect(preview).toBeVisible();
     await expect(preview.getByLabel(/Policies Team Drive/)).toBeChecked();
+    await preview.getByText("View selected items", { exact: true }).click();
+    await expect(preview.locator(".og-sp-page")).toHaveCount(3);
+    await expect(preview.locator(".og-sp-contents details, .og-review")).toHaveCount(0);
     await page.getByRole("button", { name: "Apply starter pack", exact: true }).click();
-    await expect(page.getByRole("heading", { name: "Choose your workspace layout" })).toBeVisible({ timeout: 30_000 });
-    await page.getByTestId("setup-interface-continue").click();
-    await expect(page.getByRole("heading", { name: "Meet your Workspace Agent" })).toBeVisible({ timeout: 30_000 });
+    const sampleFiles = page.getByRole("group", { name: "Your review files are ready in My Drive" });
+    await expect(sampleFiles.getByRole("link")).toHaveCount(3, { timeout: 30_000 });
+    await expect(page.locator(".og-review")).toHaveCount(0);
+    const model = await sampleFiles.getByRole("link", { name: /Open the model/ }).getAttribute("href");
+    const sheet = { id: model!.split("/").at(-1), range: "E8:H8" };
+    const balance = await call<{ values: (number | string)[][] }>("office.sheet.read", sheet);
+    expect(balance.values[0][0]).toBe(13500);
+    expect(balance.values[0][2]).toBe(700);
+    expect(balance.values[0][3]).toBe(-12800);
+    await page.getByRole("button", { name: "Next", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Your workspace is ready" })).toBeVisible({ timeout: 30_000 });
 
-    // Create a user-owned document before cleanup to confirm 1-click removal never touches real user data.
+    // Create a user-owned document before cleanup to confirm removal never touches real user data.
     const userDoc = await call<{ id: string }>("office.document.create", {
       kind: "doc",
       name: "Board Notes To Keep",
@@ -347,7 +495,11 @@ test("Track A setup visual stage, dual-theme & reduced motion, DeepSeek tiers, i
     await page.goto(`${server.origin}/#/admin/p/organization.starterPacks`, { waitUntil: "domcontentloaded" });
     const appliedSection = page.getByRole("region", { name: "Applied starter packs" });
     await expect(appliedSection).toContainText("Finance, Expense & Compliance");
+    const close = page.getByRole("region", { name: "Can the controller sign off today?" });
+    await close.getByRole("button", { name: "Bank · 128,000" }).click();
+    await expect(close.locator(".og-review-chart > strong")).toHaveText("700");
     await appliedSection.getByRole("button", { name: "Remove starter pack", exact: true }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Remove starter pack" }).click();
     await expect(page.getByRole("status")).toContainText("Removed starter pack");
     await expect(appliedSection).toHaveCount(0);
 
@@ -382,9 +534,7 @@ test("Redesigned agent identity card and SkillPickerModal search, category filte
     await call("models.setup.main", { main: { connection: connection.id, model: "gpt-4.1" } });
 
     await page.reload({ waitUntil: "domcontentloaded" });
-    await page.getByRole("navigation", { name: "Steps of the set-up" })
-      .getByRole("button", { name: "Meet your Workspace Agent" }).click();
-    await expect(page.getByRole("heading", { name: "Meet your Workspace Agent" })).toBeVisible({ timeout: 30_000 });
+    await openAgentSetup(page, server.origin);
 
     // Agent Name input is directly editable and Face controls have no nested <fieldset>.
     const nameInput = page.getByLabel("Name", { exact: true });
@@ -476,7 +626,7 @@ test("Redesigned agent identity card and SkillPickerModal search, category filte
   }
 });
 
-test("Track B personal onboarding (#/onboarding), raster PNG avatar upload, BP70 model-free card, and Directory Settings name-edit lock", async ({ page, browser }) => {
+test("Track B personal onboarding (#/onboarding), raster PNG avatar upload, BP70 model-free onboarding, and Directory Settings name-edit lock", async ({ page, browser }) => {
   test.setTimeout(180_000);
   const server = await freshServer(`${CORE},files,drive,office,features,models,copilot`);
   const memberCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
@@ -502,12 +652,13 @@ test("Track B personal onboarding (#/onboarding), raster PNG avatar upload, BP70
     await memberPage.getByLabel("Confirm", { exact: true }).fill(MEMBER_PASSWORD);
     await memberPage.getByRole("button", { name: "Create account" }).click();
     await expect(memberPage.getByRole("heading", { name: "Welcome, Bob Initial" })).toBeVisible({ timeout: 20_000 });
+    await expect(memberPage.getByText(/^Your preferences ·/)).toHaveCount(0);
 
     await memberPage.goto(`${server.origin}/#/onboarding`, { waitUntil: "domcontentloaded" });
     await expect(memberPage.getByRole("heading", { name: "Set up your profile" })).toBeVisible();
     const obRail = memberPage.getByRole("navigation", { name: "Personal onboarding steps" });
     await expect(obRail).toContainText("Your profile");
-    await expect(obRail).toContainText("Meet your agent");
+    await expect(obRail).not.toContainText("Meet your agent");
     await expect(obRail).toContainText("Work & skills");
 
     // P1 Profile: upload a valid PNG raster avatar and edit display name.
@@ -524,13 +675,13 @@ test("Track B personal onboarding (#/onboarding), raster PNG avatar upload, BP70
     await memberPage.getByLabel("Display name").fill("Bob Builder");
     await memberPage.getByRole("button", { name: "Continue", exact: true }).click();
 
-    // P2 Agent: BP70 model-free graceful card (zero AI model configured).
-    await expect(memberPage.getByRole("heading", { name: "This workspace runs without a built-in AI model" })).toBeVisible();
-    await expect(memberPage.locator(".ob-no-model")).toContainText("Analytical Engines");
-    await memberPage.getByRole("button", { name: "Next", exact: true }).click();
-
-    // P3 Work & Skills: graceful completion card -> enter workspace cleanly.
+    // With no model, the profile goes straight to workspace entry.
     await expect(memberPage.getByRole("heading", { name: "You're ready to get started" })).toBeVisible();
+    const memberCall = capabilityCaller(memberPage, server.origin);
+    const first = await memberCall<LocalizationPreferencesView>("localization.preferences.get");
+    expect(first.preferences.uiLocale.own).toBeUndefined();
+    expect(first.preferences.formatLocale.own).toBeUndefined();
+    expect(first.preferences.timeZone.own).toBeUndefined();
     await memberPage.getByRole("button", { name: "Enter workspace", exact: true }).click();
     await expect(memberPage).toHaveURL(`${server.origin}/#/`);
 
@@ -565,6 +716,19 @@ test("Track B personal onboarding (#/onboarding), raster PNG avatar upload, BP70
     await memberPage.goto(`${server.origin}/#/onboarding?step=profile`, { waitUntil: "domcontentloaded" });
     await expect(memberPage.getByLabel("Display name")).toBeDisabled();
     await expect(memberPage.locator(".ob-lock-badge")).toContainText("Managed by your organization");
+    await memberPage.goto(server.origin + "/#/settings");
+    await memberPage.getByLabel("Interface language").click();
+    const chooser = memberPage.getByRole("dialog", { name: "Choose a language" });
+    await chooser.getByRole("button", { name: "简体中文" }).click();
+    await chooser.getByRole("button", { name: "Save" }).click();
+    await memberPage.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(memberPage.getByRole("heading", { name: "语言和地区" })).toBeVisible();
+    const second = await memberCall<LocalizationPreferencesView>("localization.preferences.get");
+    expect(second.preferences.uiLocale.own).toBe("zh-CN");
+    expect(second.preferences.formatLocale).toEqual(first.preferences.formatLocale);
+    expect(second.preferences.timeZone).toEqual(first.preferences.timeZone);
+    const admin = await adminCall<LocalizationPreferencesView>("localization.preferences.get");
+    expect(admin.context.uiLocale).toBe("en-US");
   } finally {
     await memberCtx.close();
     await server.stop();
@@ -825,6 +989,399 @@ test("Admin Users & CSV onboarding UX: mail-aware invitations, link regeneration
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(overflow).toBeLessThanOrEqual(2);
     }
+  } finally {
+    await server.stop();
+  }
+});
+
+test("BP70: rehearse Northstar decisions, start in a separate organization and reinstall a bilingual pack", async ({ page }, info) => {
+  test.setTimeout(210_000);
+  const server = await freshServer(`${CORE},files,drive,office,exchange,covers,features,approvals,automation`, "embedded");
+  try {
+    const call = capabilityCaller(page, server.origin);
+    const packPage = `${server.origin}/#/admin/p/organization.starterPacks`;
+    const northstar = async () => {
+      const { packs } = await call<{ packs: { id: string; applied?: AppliedStarterPack }[] }>("organization.starterpack.list");
+      return packs.find(pack => pack.id === "simulated-company")?.applied;
+    };
+    await page.goto(server.link);
+    await makeAdministrator(page);
+    const files = () => call<{ id: string; name: string }[]>("drive.file.list");
+    await page.getByRole("button", { name: "Customize starter pack" }).click({ timeout: 30_000 });
+    const original = await files();
+    await page.getByText("View selected items", { exact: true }).click();
+    await expect(page.locator(".og-sp-contents .og-sp-page")).toHaveCount(3);
+    await expect(page.locator(".og-sp-contents details, .og-review, .og-demo-work")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Try a case" })).toHaveCount(0);
+    expect(await northstar()).toBeUndefined();
+    expect(await files()).toEqual(original);
+    const checkFiles = async (pack: AppliedStarterPack, language: "en" | "zh") => {
+      const [memo, , presentation] = pack.resources.sampleFileIds;
+      const read = (id: string) => call<string>("drive.file.read", { id });
+      const doc = JSON.parse(await read(memo));
+      expect(doc.body.tables).toHaveLength(1);
+      expect(doc.body.dataStream).toContain(language === "zh" ? "暂缓开具" : "Hold the October invoice");
+      const deck = JSON.parse(await read(presentation));
+      expect(deck.slideOrder).toHaveLength(6);
+      for (const id of deck.slideOrder) expect(deck.slides[id].speakerNotes.length).toBeGreaterThan(20);
+    };
+    const apply = page.getByRole("button", { name: "Apply starter pack", exact: true });
+    await apply.click();
+    const readyFiles = page.getByRole("group", { name: "Your review files are ready in My Drive" });
+    await expect(readyFiles.getByRole("link")).toHaveCount(3, { timeout: 35_000 });
+    await expect(page.locator(".og-review")).toHaveCount(0);
+    await info.attach("setup-files", { body: await readyFiles.screenshot(), contentType: "image/png" });
+    const originalPack = await northstar();
+    const afterSetup = await files();
+    await page.getByRole("button", { name: "Next", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Your workspace is ready" })).toBeVisible();
+    await page.goto(packPage);
+    await expect(page.getByText("Current organization · Analytical Engines")).toBeVisible();
+    await page.getByRole("button", { name: "Try a case" }).click();
+    const demo = page.getByRole("region", { name: /Northstar Meridian · Decision inbox/ });
+    await expect(demo).toContainText("Globex Renewal Addendum");
+    await demo.getByRole("button", { name: "Invoice October" }).click();
+    await expect(demo).toContainText("Hold for review");
+    await expect(demo).toContainText("13,750");
+    await demo.getByRole("button", { name: "Next case" }).click();
+    await expect(demo).toContainText("INC-4001");
+    await demo.getByRole("button", { name: "Start over" }).click();
+    await expect(demo).not.toContainText("13,750");
+    await page.getByRole("button", { name: "Hide cases" }).click();
+    const review = page.getByRole("region", { name: "Should Globex pay in October?" });
+    await review.getByRole("button", { name: "300 seats" }).click();
+    await expect(review).toContainText("16,500");
+    expect(await northstar()).toEqual(originalPack);
+    expect(await files()).toEqual(afterSetup);
+    await page.getByRole("button", { name: "Start in a new organization" }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByLabel("Name").fill("Northstar Lab");
+    await dialog.getByRole("button", { name: "Create and switch" }).click();
+    await expect(page.getByText("Current organization · Northstar Lab")).toBeVisible({ timeout: 15_000 });
+    expect(await northstar()).toBeUndefined();
+    await page.getByRole("group", { name: "Filter starter packs by category" })
+      .getByRole("button", { name: "Finance & Legal", exact: true }).click();
+    await page.getByLabel("Search starter packs").fill("expense");
+    await expect(page.getByRole("list", { name: "Available starter packs" }).getByRole("listitem"))
+      .toHaveCount(1);
+    await expect(page.getByRole("list", { name: "Available starter packs" })).toContainText("Finance, Expense & Compliance");
+    await page.getByRole("button", { name: "Try a case" }).click();
+    await demo.getByRole("button", { name: "Hold for review" }).click();
+    await expect(demo).toContainText("Matches the case review");
+    await info.attach("decision-inbox", { body: await demo.screenshot(), contentType: "image/png" });
+    await page.getByLabel("Pack language").selectOption("zh-CN");
+    await page.getByRole("button", { name: "Preview Northstar pack" }).click();
+    await expect(page.getByRole("region", { name: "北辰经纬全功能模拟企业" })).toContainText("第四季度续约预测表");
+    await apply.click();
+    const installed = page.getByRole("region", { name: "Applied starter packs" });
+    await expect(installed).toBeVisible({ timeout: 30_000 });
+    const first = (await northstar())!;
+    await checkFiles(first, "zh");
+    const translated = page.getByRole("region", { name: "10 月，该向 Globex 开票吗？" });
+    await expect(translated.getByRole("link")).toHaveCount(3);
+    for (const [index, id] of first.resources.sampleFileIds.entries()) {
+      const link = translated.getByRole("link").nth(index);
+      await expect(link).toHaveAttribute("href", `#/file/${id}`);
+      const popup = page.waitForEvent("popup");
+      await link.click();
+      const editor = await popup;
+      await editor.setViewportSize({ width: 1440, height: 990 });
+      await expect(editor.locator(".univer-host canvas:visible").first()).toBeVisible({ timeout: 25_000 });
+      await editor.close();
+    }
+    const sheet = first.resources.sampleFileIds[1];
+    const totals = () => call<{ values: number[][] }>("office.sheet.read", { id: sheet, range: "F11:H11" });
+    expect((await totals()).values[0]).toEqual([220000, 206250, 13750]);
+    await call("office.sheet.write", { id: sheet, cell: "B3", rows: [[300]] });
+    expect((await totals()).values[0]).toEqual([228250, 211750, 16500]);
+    expect(first.resources.departmentIds).toHaveLength(4);
+    expect(first.resources.approvalTemplateIds).toHaveLength(2);
+    expect(first.resources.sampleFileIds).toHaveLength(3);
+    expect((await files()).map(file => file.name)).toContain("第四季度续约预测表");
+    const userFile = await call<{ id: string }>("office.document.create", { kind: "doc", name: "Keep me", text: "My notes" });
+    const remove = installed.getByRole("button", { name: "Remove starter pack" });
+    await remove.click();
+    await dialog.getByRole("button", { name: "Cancel" }).click();
+    await expect(installed).toBeVisible();
+    await remove.click();
+    await dialog.getByRole("button", { name: "Remove starter pack" }).click();
+    await expect(installed).toHaveCount(0);
+    expect((await files()).map(file => file.id)).toContain(userFile.id);
+    await page.getByLabel("Pack language").selectOption("en-US");
+    await apply.click();
+    await expect(installed).toBeVisible({ timeout: 30_000 });
+    const second = (await northstar())!;
+    await checkFiles(second, "en");
+    expect(second.resources.departmentIds).toHaveLength(4);
+    expect(second.resources.approvalTemplateIds).toHaveLength(2);
+    expect((await files()).map(file => file.name)).toContain("Q4 renewal forecast");
+    const { preferences } = await call<{ preferences: { uiLocale: { version: number } } }>("localization.preferences.get");
+    await call("localization.preferences.update", { changes: { uiLocale: { value: "zh-CN", expectedVersion: preferences.uiLocale.version } } });
+    await page.reload();
+    const language = page.getByLabel("启动包语言");
+    await expect(language).toHaveValue("en-US");
+    await language.selectOption("zh-CN");
+    const chineseReview = page.getByRole("region", { name: "10 月，该向 Globex 开票吗？" });
+    await expect(chineseReview).toBeVisible();
+    await language.selectOption("en-US");
+    await expect(review).toBeVisible();
+    await language.selectOption("zh-CN");
+    await page.getByRole("button", { name: "开始演练" }).click();
+    const chinese = page.getByRole("region", { name: "北辰经纬 · 决策收件箱" });
+    await chinese.getByRole("button", { name: "暂缓开票并核实" }).click();
+    await expect(chinese).toContainText("与案例复核结果一致");
+    expect((await files()).map(file => file.name)).toContain("Q4 renewal forecast");
+    await info.attach("decision-inbox-chinese", { body: await chinese.screenshot(), contentType: "image/png" });
+    for (const theme of ["dark", "light"]) {
+      await page.evaluate(theme => { document.documentElement.dataset.theme = theme; }, theme);
+      for (const width of [1440, 390]) {
+        await page.setViewportSize({ width, height: 900 });
+        await expect.poll(() => chinese.evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
+        await expect.poll(() => chineseReview.evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
+        await info.attach(`review-${theme}-${width}`, { body: await chineseReview.screenshot(), contentType: "image/png" });
+      }
+    }
+    await chinese.getByRole("combobox", { name: "选择案例" }).selectOption({ label: "住宿报销" });
+    await chinese.getByRole("button", { name: "标记并交财务稽核" }).click();
+    await expect(chinese).toContainText("420 美元");
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const switcher = page.locator(".ad-org");
+    await switcher.locator("summary").click();
+    await switcher.getByRole("button", { name: /Analytical Engines/ }).click();
+    await expect(switcher.locator("summary")).toContainText("Analytical Engines");
+    expect(await northstar()).toEqual(originalPack);
+    expect(await files()).toEqual(afterSetup);
+  } finally {
+    await server.stop();
+  }
+});
+
+test("BP70: continue with an installed case while its first preview is still pending", async ({ page }) => {
+  test.setTimeout(90_000);
+  const server = await freshServer(`${CORE},files,drive,office,exchange,covers,features,approvals,automation`, "embedded", { WORKSPACE_COVERS_URL: "" });
+  try {
+    await page.route("**/workspace-api/server", async route => {
+      const response = await route.fetch();
+      const status = await response.json();
+      status.modules.covers = { ready: true };
+      await route.fulfill({ response, json: status });
+    });
+    await page.goto(server.link);
+    await makeAdministrator(page);
+    await expect(page.getByRole("button", { name: "Apply starter pack" })).toBeVisible({ timeout: 30_000 });
+    const readyFiles = page.getByRole("group", { name: "Your review files are ready in My Drive" });
+    const pending = page.waitForRequest("**/workspace-api/files/*/cover");
+    await page.route("**/workspace-api/files/*/cover", async route => {
+      await readyFiles.getByRole("link").first().waitFor();
+      await route.abort();
+    }, { times: 1 });
+    await page.getByRole("button", { name: "Apply starter pack", exact: true }).click();
+    await pending;
+    await expect(page.getByRole("button", { name: "Preparing preview 1 of 6…" })).toBeDisabled();
+    await page.getByRole("button", { name: "Continue now" }).click();
+    await expect(readyFiles.getByRole("link")).toHaveCount(3);
+    await expect(page.locator(".og-review")).toHaveCount(0);
+  } finally {
+    await server.stop();
+  }
+});
+
+test("BP70: open a sample team in Chat, clean up and start a different industry in English", async ({ page }, info) => {
+  test.setTimeout(160_000);
+  const server = await freshServer(`${SAMPLE_TEAM_MODULES},models,copilot`, "embedded");
+  try {
+    const call = capabilityCaller(page, server.origin);
+    const members = () => call<{ userId: string; name: string; email?: string; picture?: string; source: string }[]>("organization.member.list");
+    const rooms = () => call<{ id: string; kind: string }[]>("chat.conversation.list");
+    const messages = async (conversation: string) =>
+      (await call<{ messages: { text: string; sender: { id: string } }[] }>("chat.message.list", { conversation })).messages;
+    await page.goto(server.link);
+    await makeAdministrator(page);
+    await page.getByRole("button", { name: "Skip AI setup for now" }).click();
+    const industry = page.getByRole("combobox", { name: "Industry example" });
+    await expect(industry).toHaveValue("simulated-company", { timeout: 30_000 });
+    const original = await members();
+    await call("organization.seats.update", { limit: 1, enforcement: "hard" });
+    const checkSeats = async () => {
+      const seats = await call<{ activeSeats: number; byDepartment: { activeSeats: number }[] }>("organization.seats.get");
+      expect(seats).toMatchObject({ limit: 1, activeSeats: 1, availableSeats: 0, overLimitBy: 0, roles: { members: 0 } });
+      expect(seats.byDepartment.reduce((sum, department) => sum + department.activeSeats, 0)).toBe(1);
+      expect(await call("admin.storage.overview")).toMatchObject({ licensedSeats: 1 });
+    };
+    await checkSeats();
+    const files = () => call<{ id: string }[]>("drive.file.list");
+    const before = await files();
+    for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+      await page.setViewportSize(viewport);
+      await expect(page.getByRole("button", { name: "Open sample workspace" })).toBeInViewport({ ratio: 1 });
+      await expect(page.getByRole("button", { name: "Continue with Clean Slate" })).toBeInViewport({ ratio: 1 });
+      // White paper extends past the crop. The bottom border must stay outside the clipped content.
+      const frame = page.locator('.og-sp-quick [data-kind="doc"] .og-sp-page');
+      await expect(frame).toHaveCSS("border-bottom-width", "1px");
+      await expect(frame).toHaveCSS("border-bottom-style", "solid");
+      await expect(frame).toHaveCSS("overflow-y", "hidden");
+    }
+    await expect(page.getByRole("button", { name: "Apply starter pack" })).toHaveCount(0);
+    await expect(page.getByLabel("Pack language")).toHaveValue("en-US");
+    for (const pack of STARTER_PACKS.filter(pack => pack.id !== "blank")) {
+      await industry.selectOption(pack.id);
+      const story = starterTeamScenario(pack, "en-US");
+      const example = page.getByRole("region", { name: story.title, exact: true });
+      await expect(example).toContainText(story.question);
+      await expect(example).toContainText(story.brief);
+      await expect(page.locator(".og-sp-quick .og-hint")).toContainText(`${story.people.length} demo teammates`);
+      await expect(example.locator(".og-demo-faces .avatar")).toHaveCount(5);
+      if (story.people.length > 5) await expect(example.locator(".og-demo-more")).toHaveText(`+${story.people.length - 5}`);
+      else await expect(example.locator(".og-demo-more")).toHaveCount(0);
+      await expect(example.locator(".og-sp-caption > span")).toHaveText(pack.samples.map(file => file.title.en));
+      await expect(example.locator(".og-sp-page tr")).toHaveCount(4);
+      await expect(example.locator('[data-kind="slide"] .og-sp-page')).toContainText(story.title);
+    }
+    await industry.selectOption("manufacturing");
+    await page.getByRole("button", { name: "Customize starter pack" }).click();
+    await expect(page.getByRole("region", { name: "Manufacturing & Supply Chain" })).toBeVisible();
+    await expect(industry).toBeFocused();
+    await expect(page.getByRole("list", { name: "Available starter packs" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Preview Northstar pack" })).toHaveCount(0);
+    await expect(industry.locator("option")).toHaveCount(15);
+    const apply = page.getByRole("button", { name: "Apply starter pack", exact: true });
+    for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+      await page.setViewportSize(viewport);
+      await expect(apply).toBeInViewport({ ratio: 1 });
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
+    }
+    const samples = page.getByRole("checkbox", { name: /Sample files/ });
+    const teamOption = page.getByRole("checkbox", { name: /Sample team/ });
+    const details = page.getByText("View selected items", { exact: true });
+    const contents = page.locator(".og-sp-contents");
+    await details.press("Enter");
+    await expect(contents.getByRole("region", { name: "Sample file previews" })).toBeVisible();
+    await expect(contents.locator(".og-sp-page")).toHaveCount(3);
+    await expect(contents.locator(".og-team-message")).toHaveCount(0);
+    await expect(contents.locator("details, .og-review")).toHaveCount(0);
+    const approvals = page.getByRole("checkbox", { name: /Approval templates/ });
+    const approvalList = contents.locator(".og-sp-included").filter({ hasText: "Approval templates" });
+    await approvals.uncheck();
+    await expect(approvalList).toHaveCount(0);
+    await approvals.check();
+    await expect(approvalList).toBeVisible();
+    await expect(teamOption).not.toBeChecked();
+    await teamOption.check();
+    await expect(contents.locator(".og-team-message")).toHaveCount(2);
+    await expect(contents.locator(".og-sp-page")).toHaveCount(3);
+    await expect(page.locator(".og-sp-checks .avatar")).toHaveCount(3);
+    await expect(page.locator(".og-sp-checks .og-demo-more")).toHaveText("+9");
+    await expect(teamOption).toHaveAccessibleName(/12 people/);
+    await expect(page.getByText(/use no licensed seats/)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Open sample workspace" })).toBeVisible();
+    await samples.uncheck();
+    await expect(contents.locator(".og-sp-page, .og-team-message, .og-review")).toHaveCount(0);
+    await expect(page.locator(".og-sp-checks .avatar")).toHaveCount(0);
+    await expect(teamOption).toBeDisabled();
+    await expect(teamOption).not.toBeChecked();
+    await samples.check();
+    await expect(teamOption).not.toBeChecked();
+    await industry.selectOption("small-team");
+    await expect(contents.locator(".og-sp-page tr").nth(1).locator("td")).toHaveText(["Self-serve", "20", "12"]);
+    await expect(contents.locator('[data-kind="doc"] .og-sp-page')).toContainText("Pilot activation");
+    await page.getByLabel("Pack language").selectOption("zh-CN");
+    await expect(contents.locator(".og-sp-page tr").nth(1)).toContainText("自助注册");
+    await expect(contents.locator(".og-sp-caption > span")).toHaveText(["试点团队激活测算表", "试点团队激活决策书", "试点团队激活"]);
+    await page.getByLabel("Pack language").selectOption("en-US");
+    await industry.selectOption("finance");
+    await expect(contents.locator(".og-sp-page tr").nth(1)).toContainText("Merchant");
+    await expect(contents.locator("details, .og-review")).toHaveCount(0);
+    await industry.selectOption("manufacturing");
+    await expect(contents.locator(".og-sp-page")).toHaveCount(3);
+    await expect(contents.locator("details, .og-review")).toHaveCount(0);
+    await details.press("Enter");
+    await expect(apply).toBeInViewport({ ratio: 1 });
+    await page.getByRole("button", { name: "Back to quick start" }).click();
+    await expect(industry).toHaveValue("manufacturing");
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.getByLabel("Pack language").selectOption("zh-CN");
+    await expect(page.locator(".og-team-message").getByText("夜班能在交接前完成返工吗？", { exact: true })).toBeVisible();
+    const selected = industry.locator("selectedcontent");
+    if (await selected.count()) await expect(selected).toHaveText("制造业与供应链管理");
+    await industry.selectOption("simulated-company");
+    expect(await members()).toEqual(original);
+    expect(await files()).toEqual(before);
+    const status = await page.request.get(server.origin + "/workspace-api/server").then(response => response.json());
+    const covers = status.modules.covers?.ready;
+    if (process.env.WORKSPACE_TEST_EXPECT_COVERS === "ready") expect(covers).toBe(true);
+    const prepared: string[] = [];
+    page.on("response", response => {
+      if (response.ok() && response.url().endsWith("/cover") && !page.url().includes("#/chat/")) prepared.push(response.url());
+    });
+    await page.getByRole("button", { name: "Open sample workspace" }).click();
+    await page.mouse.move(2, 2);
+    await expect(page).toHaveURL(/#\/chat\/c\//, { timeout: covers ? 90_000 : 35_000 });
+    await expect(page.getByText("Globex 的 10 月账单能发吗？", { exact: true })).toBeVisible({ timeout: 35_000 });
+    const cards = page.locator(".ch-file-links .ow-rc");
+    await expect(cards).toHaveCount(3);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: /Meet your (Workspace Agent|agent)/ })).toHaveCount(0);
+    if (covers) await expect(cards.locator("img.ow-rc-cover-img")).toHaveCount(3);
+    await info.attach("sample-team-chat", { body: await page.screenshot(), contentType: "image/png" });
+    const { packs, canStartTeam } = await call<{ packs: { id: string; applied?: AppliedStarterPack }[]; canStartTeam: boolean }>("organization.starterpack.list");
+    expect(canStartTeam).toBe(false);
+    const applied = packs.find(pack => pack.id === "simulated-company")!.applied!;
+    if (covers) {
+      const ids = [...applied.resources.sampleFileIds, ...applied.resources.policyFileIds];
+      expect(ids).toHaveLength(6);
+      for (const id of ids) expect(prepared).toContain(server.origin + "/workspace-api/files/" + id + "/cover");
+    }
+    const team = applied.resources.team!;
+    expect(page.url()).toBe(server.origin + "/#/chat/c/" + team.spaceId);
+    expect(team.locale).toBe("zh-CN");
+    const people = (await members()).filter(member => member.source === "starter-team");
+    expect(people).toHaveLength(20);
+    await checkSeats();
+    expect(people.every((person, i) => person.picture && people.findIndex(p => p.picture === person.picture) === i)).toBe(true);
+    expect(people.every(person => !person.email && person.name.endsWith(" · 模拟") && team.memberIds.includes(person.userId))).toBe(true);
+    expect((await rooms()).map(room => room.kind).sort()).toEqual(["direct", "direct", "group", "space"]);
+    const posts = await messages(team.spaceId!);
+    for (const person of people) expect(posts.some(post => post.sender.id === person.userId)).toBe(true);
+    for (const room of [team.groupId!, ...team.directIds]) expect((await messages(room)).length).toBeGreaterThan(0);
+    expect(team.eventIds).toHaveLength(2);
+    for (const event of team.eventIds) {
+      const meeting = await call<{ attendees: unknown[]; attachments: { id: string }[] }>("calendar.event.get", { event });
+      expect(meeting.attendees).toEqual([]);
+      expect(meeting.attachments.map(item => item.id).sort()).toEqual([...applied.resources.sampleFileIds].sort());
+    }
+    const project = await call<{ scheduleId: string; state: string }>("projects.project.get", { projectId: team.projectId });
+    expect(project.state).toBe("active");
+    expect((await call<{ items: unknown[] }>("todos.item.list", { list: project.scheduleId })).items).toHaveLength(3);
+    const flow = await call<{ enabled: boolean; definition: { do: unknown[] } }>("automation.flow.get", { id: team.flowId });
+    expect(flow.enabled).toBe(false);
+    expect(flow.definition.do).toHaveLength(3);
+    const duplicate = await call<AppliedStarterPack>("organization.starterpack.apply", { packId: applied.packId, withTeam: true });
+    expect(duplicate.resources.team).toEqual(team);
+    const denied = await page.request.post(server.origin + "/workspace-api/capabilities/organization.starterpack.apply", {
+      data: { packId: "manufacturing", withTeam: true }, headers: { origin: server.origin },
+    });
+    expect((await denied.json()).code).toBe("forbidden");
+
+    await page.goto(server.origin + "/#/admin/p/organization.starterPacks");
+    await expect(page.getByRole("link", { name: "Team discussion" })).toHaveAttribute("href", "#/chat/c/" + team.spaceId);
+    const installed = page.getByRole("region", { name: "Applied starter packs" });
+    await installed.getByRole("button", { name: "Remove starter pack" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Remove starter pack" }).click();
+    await expect(installed).toHaveCount(0, { timeout: 20_000 });
+    expect(await members()).toEqual(original);
+    await checkSeats();
+    expect(await rooms()).toEqual([]);
+    const inbox = await call<{ notifications: { actor?: { id: string } }[] }>("notifications.notification.list", { app: "chat" });
+    expect(inbox.notifications.some(notice => notice.actor && team.memberIds.includes(notice.actor.id))).toBe(false);
+    expect(await call("projects.project.get", { projectId: team.projectId })).toMatchObject({ state: "archived" });
+    const next = await call<AppliedStarterPack>("organization.starterpack.apply", { packId: "manufacturing", withTeam: true, locale: "en-US" });
+    const english = next.resources.team!;
+    expect(english.memberIds).toHaveLength(12);
+    await checkSeats();
+    expect((await messages(english.spaceId!)).some(post => post.text === "Will the night shift clear rework?")).toBe(true);
+    expect((await members()).some(person => person.name === "Maya Brooks · Demo")).toBe(true);
+    await call("organization.starterpack.remove", { packId: next.packId });
+    expect(await members()).toEqual(original);
   } finally {
     await server.stop();
   }

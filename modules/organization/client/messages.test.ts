@@ -4,6 +4,7 @@ import { prebuiltAdminRoles } from "@open-workspace/core/admin-roles";
 import { delegatableAdminPrivileges } from "@open-workspace/core/departments";
 import { actions } from "@open-workspace/core/access";
 import { accessReviewViaKinds, publicationActions } from "@open-workspace/core/access-review";
+import { STARTER_PACKS } from "@open-workspace/core/starter-packs";
 import {
   groupArchiveVisibilities, groupJoinPolicies, groupModerationPolicies, groupModerationStates, groupPostPolicies,
   groupRoles, groupSubscriptions, groupTopicStatuses,
@@ -12,6 +13,16 @@ import { argumentsOf, compareCatalogs } from "@open-workspace/intl/messages";
 import { reviewResources } from "./reviewResources.ts";
 import english from "./messages.ts";
 import chinese from "./messages.zh-CN.ts";
+
+test("Each starter pack option has a name and description in both languages", () => {
+  for (const component of new Set(STARTER_PACKS.flatMap(pack => pack.defaultComponents))) {
+    const key = `organization.starterPack.component.${component}`;
+    for (const catalog of [english, chinese]) {
+      assert.ok(Object.hasOwn(catalog, key), key);
+      assert.ok(Object.hasOwn(catalog, `${key}.lead`), key);
+    }
+  }
+});
 
 test("Prebuilt administrator roles have translated labels and descriptions", () => {
   for (const role of prebuiltAdminRoles) {
