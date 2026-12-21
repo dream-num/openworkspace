@@ -1186,6 +1186,55 @@ test("BP70: continue with an installed case while its first preview is still pen
   }
 });
 
+test("BP70: Drive activity opens sample mentions in the memo and spreadsheet with Projects off", async ({ page }, info) => {
+  test.setTimeout(180_000);
+  const server = await freshServer(SAMPLE_TEAM_MODULES, "embedded");
+  try {
+    await page.goto(server.link);
+    await makeAdministrator(page);
+    await page.getByRole("combobox", { name: "Industry example" }).selectOption("small-team");
+    const call = capabilityCaller(page, server.origin);
+    await call("admin.featureSuites.set", { suiteId: "projects.core", enabled: false });
+    await page.getByRole("button", { name: "Open sample workspace" }).click();
+    await expect(page).toHaveURL(/#\/chat\/c\//, { timeout: 90_000 });
+    const { packs } = await call<{ packs: { id: string; applied?: AppliedStarterPack }[] }>("organization.starterpack.list");
+    const { resources } = packs.find(pack => pack.id === "small-team")!.applied!;
+    expect(resources.team!.projectId).toBeUndefined();
+    const pack = STARTER_PACKS.find(pack => pack.id === "small-team")!;
+    const story = starterTeamScenario(pack, "en-US");
+    const activity = async () => (await call<{ notifications: { id: string; link: string }[] }>(
+      "notifications.notification.list", { sources: [{ app: "office", category: "mention" }] },
+    )).notifications;
+    await expect.poll(async () => (await activity()).length, { timeout: 30_000 }).toBe(story.comments.length);
+    const notices = await activity();
+    await page.goto(server.origin + "/#/activity");
+    for (const kind of ["doc", "sheet"] as const) {
+      const id = resources.sampleFileIds[pack.samples.findIndex(sample => sample.kind === kind)];
+      const note = story.comments.find(comment => comment.kind === kind)!;
+      const { threads } = await call<{ threads: { threadId: string; comments: { text: string; author: { id: string } }[] }[] }>(
+        "office.comment.list", { id },
+      );
+      const thread = threads.find(row => row.comments[0].text.endsWith(note.text))!;
+      expect(thread.comments[0].author.id).toBe(resources.team!.memberIds[note.speaker]);
+      const notice = notices.find(row => row.link === `/#/file/${id}?commentId=${thread.threadId}`)!;
+      const link = page.locator(`[data-notice="${notice.id}"] a.nt-stream-link`);
+      await expect(link).toBeVisible({ timeout: 20_000 });
+      if (kind === "doc") await info.attach("sample-drive-mentions", { body: await page.screenshot(), contentType: "image/png" });
+      const popup = page.waitForEvent("popup");
+      await link.click();
+      const editor = await popup;
+      await expect(editor).toHaveURL(server.origin + notice.link);
+      const comment = editor.locator('[id^="PANEL-"], [id^="CELL-"]').filter({ hasText: note.text }).filter({ visible: true });
+      await expect(comment.first()).toBeVisible({ timeout: 45_000 });
+      await editor.close();
+    }
+    await call("organization.starterpack.remove", { packId: pack.id });
+    expect(await activity()).toEqual([]);
+  } finally {
+    await server.stop();
+  }
+});
+
 test("BP70: open a sample team in Chat, clean up and start a different industry in English", async ({ page }, info) => {
   test.setTimeout(160_000);
   const server = await freshServer(`${SAMPLE_TEAM_MODULES},models,copilot`, "embedded");

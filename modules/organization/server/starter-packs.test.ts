@@ -477,6 +477,19 @@ test("applying blank marks setup step done cleanly without creating extra sample
   assert.ok(publishedEvents.some((e) => e.type === starterPackEvents.applied.type));
 });
 
+test("two tabs installing the same examples share one set of removable files", async () => {
+  const { registry, files } = await createHarness({ noModel: true });
+  const owner = ctx("u-owner", "owner");
+  const input = { packId: "small-team", components: ["samples"] };
+  const apply = () => registry.execute(starterPackCapabilities.apply.id, input, owner) as Promise<AppliedStarterPack>;
+  const [first, second] = await Promise.all([apply(), apply()]);
+  assert.deepEqual(second.resources.sampleFileIds, first.resources.sampleFileIds);
+  assert.equal(first.resources.sampleFileIds.length, 3);
+  assert.equal(files.size, 3);
+  await registry.execute(starterPackCapabilities.remove.id, { packId: input.packId }, owner);
+  for (const file of files.values()) assert.ok(file.trashedAt);
+});
+
 test("applying finance creates departments, roles, Policies Drive (Z.16), skills, approvals, and samples idempotently", async () => {
   const h = await createHarness();
   const owner = ctx("u-owner", "owner", "en-US");

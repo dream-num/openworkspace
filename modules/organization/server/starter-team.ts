@@ -1,5 +1,6 @@
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
+import { mentionHoldCapabilities, type PendingMentions } from "@open-workspace/core/mention";
 import { isStarterTeamMember } from "@open-workspace/core/organization";
 import {
   starterTeamScenario, type StarterPackAppliedResources, type StarterPackDefinition, type StarterPackTeam,
@@ -19,6 +20,16 @@ interface TeamOptions {
 
 const source = "starter-team";
 
+// Callers supply only freshly provisioned sample identities or verified members of this installation.
+// No administrator scopes, credentials or delegated permissions carry over.
+function sampleContext(context: ExecutionContext, person: { id: string; name: string }): ExecutionContext {
+  return {
+    workspace: context.workspace, requestId: context.requestId, channel: context.channel,
+    actor: { kind: "person", id: person.id, name: person.name },
+    scopes: ["read", "write"], role: "member", localization: context.localization,
+  };
+}
+
 async function onlyMember(store: OrganizationRepository, context: ExecutionContext) {
   const members = await store.memberPage(context.workspace, { activeOnly: true, limit: 2 });
   return members.length === 1 && members[0].userId === context.actor.id;
@@ -27,15 +38,22 @@ async function onlyMember(store: OrganizationRepository, context: ExecutionConte
 // The administrator chooses the pack and language. All participants, messages and recipients
 // come from the built-in case. No address, user id or conversation id is accepted from the client.
 export function starterTeams({ repository, provisioning, localChat, registry, authorization }: TeamOptions) {
+  async function ready(context: ExecutionContext, ids: string[]) {
+    const catalog = await registry()?.catalog(context, ids) ?? [];
+    return new Set(catalog.filter(entry => entry.availability.state === "ready").map(entry => entry.id));
+  }
+
   async function available(context: ExecutionContext) {
     if (context.actor.kind !== "person" || context.actor.agent || context.delegation || context.channel !== "http") return false;
     if (!provisioning()?.createSamplePeople || !await localChat(context.workspace)) return false;
     if (await provisioning()?.hasActiveScimConnection?.(context.workspace)) return false;
-    return onlyMember(repository, context);
+    const required = ["office.document.create", "chat.conversation.create", "chat.member.list", "chat.message.send"];
+    const enabled = await ready(context, required);
+    return required.every(id => enabled.has(id)) && await onlyMember(repository, context);
   }
 
   async function start(context: ExecutionContext, pack: StarterPackDefinition, locale: string | undefined,
-    resources: StarterPackAppliedResources, now: number, save: () => Promise<void>) {
+    resources: StarterPackAppliedResources, now: number, save: (store?: OrganizationRepository) => Promise<void>) {
     const api = registry();
     const provision = provisioning();
     if (!api || !provision?.createSamplePeople || !await available(context)) {
@@ -57,14 +75,6 @@ export function starterTeams({ repository, provisioning, localChat, registry, au
       const department = departments.find(d => resources.departmentIds.includes(d.id) && d.name === profile.department);
       return { ...person, title: profile.title, department };
     });
-    await repository.atomically(async store => {
-      if (!await onlyMember(store, context)) throw new WorkspaceError("conflict", "The team has changed.");
-      for (const person of profiles) {
-        await store.putMember(workspace, person.id, "member", "active", source, now);
-        await store.updateMemberProfile(workspace, person.id, { title: person.title });
-        if (person.department) await store.setMemberDepartments(workspace, person.id, person.department.id, [], now);
-      }
-    });
     const team: StarterPackTeam = {
       locale: locale?.toLowerCase().startsWith("zh") ? "zh-CN" : "en-US",
       memberIds: people.map(person => person.id),
@@ -72,25 +82,44 @@ export function starterTeams({ repository, provisioning, localChat, registry, au
       eventIds: [],
     };
     resources.team = team;
-    await save();
+    await repository.atomically(async store => {
+      if (!await onlyMember(store, context)) throw new WorkspaceError("conflict", "The team has changed.");
+      for (const person of profiles) {
+        await store.putMember(workspace, person.id, "member", "active", source, now);
+        await store.updateMemberProfile(workspace, person.id, { title: person.title });
+        if (person.department) await store.setMemberDepartments(workspace, person.id, person.department.id, [], now);
+      }
+      await save(store);
+    });
 
-    // Only freshly minted, credential-free sample people may speak. They get no administrator
-    // scopes, sessions, tokens, delegated permissions or access to existing conversations.
-    const speakers: ExecutionContext[] = people.map(person => ({
-      workspace, requestId: context.requestId, channel: context.channel, actor: { ...person, kind: "person" },
-      scopes: ["read", "write"], role: "member", localization: context.localization,
-    }));
+    const speakers = people.map(person => sampleContext(context, person));
     const file = (kind: "sheet" | "doc" | "slide") => resources.sampleFileIds[pack.samples.findIndex(sample => sample.kind === kind)];
     // Only grant access to the three files created in this invocation, never to a previous application.
+    const capabilities = await ready(context, [
+      "office.comment.add", "calendar.event.create", "projects.project.create",
+      "todos.item.create", "todos.item.complete", "automation.flow.create",
+    ]);
     const access = authorization();
     if (access) {
       for (const id of resources.sampleFileIds) {
-        for (const person of people) {
-          await access.grant(context, { workspace, type: "drive.file", id }, { kind: "user", id: person.id }, "viewer");
+        for (const [index, person] of people.entries()) {
+          const comments = capabilities.has("office.comment.add")
+            && story.comments.some(note => note.speaker === index && file(note.kind) === id);
+          await access.grant(context, { workspace, type: "drive.file", id }, { kind: "user", id: person.id },
+            comments ? "commenter" : "viewer");
         }
       }
     }
-    const capabilities = new Set(api.definitions().map(def => def.id));
+    // Use Office's anchors and delivery rules so Drive opens the actual discussion.
+    if (capabilities.has("office.comment.add")) {
+      for (const note of story.comments) {
+        const anchor = note.kind === "doc" ? { quote: note.quote } : { cell: note.cell };
+        await call("office.comment.add", {
+          id: file(note.kind), ...anchor, text: "@reviewer " + note.text,
+          mentions: [{ person: context.actor.id, replace: "@reviewer" }],
+        }, speakers[note.speaker]);
+      }
+    }
 
     const conversation = async (kind: "space" | "group" | "direct", indices: number[]) => {
       const { id } = await call<{ id: string }>("chat.conversation.create", {
@@ -157,7 +186,7 @@ export function starterTeams({ repository, provisioning, localChat, registry, au
       team.projectId = project.id;
       await save();
       // Keep the work on the project's own schedule so it archives with the project.
-      if (project.scheduleId && capabilities.has("todos.item.create")) {
+      if (project.scheduleId && capabilities.has("todos.item.create") && capabilities.has("todos.item.complete")) {
         for (const [i, step] of story.steps.entries()) {
           const task = await call<{ id: string }>("todos.item.create", {
             list: project.scheduleId, title: title + " · " + step.title, notes: step.notes,
@@ -184,12 +213,12 @@ export function starterTeams({ repository, provisioning, localChat, registry, au
     for (const message of story.discussion) await post(space, message.speaker, message.text, ...message.files ?? []);
   }
 
-  async function remove(context: ExecutionContext, team: StarterPackTeam, appliedAt: number) {
+  async function remove(context: ExecutionContext, team: StarterPackTeam, appliedAt: number, fileIds: string[]) {
     const api = registry();
     if (!api) throw new WorkspaceError("unavailable", "The sample team services are unavailable.");
-    const run = async (id: string, input: object) => {
+    const run = async (id: string, input: object, who = context) => {
       try {
-        return await api.execute(id, input, context);
+        return await api.execute(id, input, who);
       } catch (error) {
         if (!isWorkspaceError(error) || error.code !== "not_found") throw error;
       }
@@ -201,18 +230,38 @@ export function starterTeams({ repository, provisioning, localChat, registry, au
     }
     if (team.flowId) await run("automation.flow.delete", { id: team.flowId });
     for (const event of team.eventIds) await run("calendar.event.delete", { event });
-    if (api.definitions().some(def => def.id === "notifications.notification.list")) {
+    const { pending, undo } = mentionHoldCapabilities;
+    const notices = await ready(context, ["notifications.notification.list", "notifications.notification.remove", pending, undo]);
+    // The administrator may remove the pack while Office mentions are still in their undo window.
+    // Cancel those first, then clean up any that were already delivered.
+    if (notices.has(pending) && notices.has(undo)) {
+      for (const userId of team.memberIds) {
+        const member = await repository.member(context.workspace, userId);
+        if (!member || !isStarterTeamMember(member) || member.state !== "active") continue;
+        const speaker = sampleContext(context, { id: userId, name: member.name });
+        const held = await run(pending, {}, speaker) as PendingMentions | undefined;
+        for (const mention of held?.mentions ?? []) {
+          if (mention.app !== "office" || mention.person.id !== context.actor.id) continue;
+          if (mention.resource?.type !== "drive.file" || !fileIds.includes(mention.resource.id)) continue;
+          await run(undo, { mention: mention.id }, speaker);
+        }
+      }
+    }
+    if (notices.has("notifications.notification.list") && notices.has("notifications.notification.remove")) {
       // A real person might have joined a demo room later. Leave their notifications alone.
       const rooms = [team.spaceId, team.groupId, ...team.directIds];
       const ids: string[] = [];
       let before: string | undefined;
       do {
         const page = await run("notifications.notification.list", {
-          sources: [{ app: "chat", category: "message" }], limit: 100, since: appliedAt, ...(before ? { before } : {}),
+          sources: [{ app: "chat", category: "message" }, { app: "office", category: "mention" }],
+          limit: 100, since: appliedAt, ...(before ? { before } : {}),
         }) as { next?: string; notifications: { id: string; actor?: { id: string }; resource?: { type: string; id: string } }[] } | undefined;
         for (const notice of page?.notifications ?? []) {
-          if (notice.actor && team.memberIds.includes(notice.actor.id)
-            && notice.resource?.type === "chat.conversation" && rooms.includes(notice.resource.id)) ids.push(notice.id);
+          if (!notice.actor || !team.memberIds.includes(notice.actor.id)) continue;
+          const ref = notice.resource;
+          if (ref?.type === "chat.conversation" && rooms.includes(ref.id)) ids.push(notice.id);
+          if (ref?.type === "drive.file" && fileIds.includes(ref.id)) ids.push(notice.id);
         }
         before = page?.next;
       } while (before);

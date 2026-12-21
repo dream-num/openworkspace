@@ -30,6 +30,8 @@ For more control, choose **Customize starter pack**. Check what you want to add.
 
 Try Northstar. The sales order and the signed contract disagree. The team discussion includes the memo, spreadsheet and six-slide deck. Read the two direct messages and the smaller group chat to see how the team arrived at its proposal. In manufacturing, the same route takes you to a night shift trying to clear a rework queue before handover.
 
+Open **Drive › Activity** to see where your sample colleagues mentioned you. Select a mention to open its comment in the memo or spreadsheet. Each new sample team adds three to eight comments, depending on team size. Notifications follow your delivery settings and may take a few seconds to appear. Existing packs keep their original content.
+
 With Covers running, setup prepares the file previews before opening Chat. You can see the first page of the memo, the worksheet and the title slide in the discussion or in **Drive › My files** in grid layout. If you included the policies, their previews appear in **Shared drives › Policies**. No one needs to open the editors first.
 
 - **Admin › Directory › Users** shows the selected team, their roles and any installed departments.
@@ -78,7 +80,7 @@ For the first 14 cases change **F3** to the value in **C3** and compare **G8** w
 
 ### Clean up a trial
 
-- The administrator who started the sample team can remove it under **Admin › Account › Starter packs**. This removes the sample memberships, hides the direct chats, leaves the group and discussion, archives the project with its schedule and deletes the sample meetings and workflow. Save anything you want to keep first. History, archived projects, audit records and files in Trash can still take up space. You can then choose another industry or language. If setup was interrupted, use the same cleanup action before retrying.
+- The administrator who started the sample team can remove it under **Admin › Account › Starter packs**. This clears the sample team’s chat and file mention notifications, removes the sample memberships, hides the direct chats, leaves the group and discussion, archives the project with its schedule and deletes the sample meetings and workflow. Save anything you want to keep first. History, archived projects, audit records and files in Trash can still take up space. You can then choose another industry or language. If setup was interrupted, use the same cleanup action before retrying.
 - **Applied starter packs › Remove starter pack** shows the tracked item count. Save copies of edited sample and policy files first. Confirm to move tracked files to Trash, retire the pack’s skills and approval templates and remove unused roles and empty departments. Departments with members, assigned roles and drives with other files remain. You can apply a pack again. **Clean Slate** only skips adding a pack.
 - **Samples in My Drive** on the setup completion screen manages the optional personal guide and checklist. Choose **Move samples to Trash** there.
 - A browser’s initial file catalog can also bring two folders and nine Office examples into an empty Drive. Manage those files directly in Drive. Check folders for your own work before moving them to Trash.

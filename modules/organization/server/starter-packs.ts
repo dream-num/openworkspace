@@ -188,6 +188,24 @@ export function createStarterPacks(options: {
   const clock = options.now ?? Date.now;
   const getRegistry = () => options.registry?.();
 
+  // An application owns a single cleanup record. A second tab must see the first
+  // request's saved resources before it decides whether to install or remove them.
+  const mutations = new Map<string, Promise<void>>();
+  function serialized(run: (input: unknown, context: ExecutionContext) => Promise<AppliedStarterPack>) {
+    return async (input: unknown, context: ExecutionContext) => {
+      const { workspace } = context;
+      const previous = mutations.get(workspace) ?? Promise.resolve();
+      const work = previous.then(() => run(input, context));
+      const tail = work.then(() => undefined, () => undefined);
+      mutations.set(workspace, tail);
+      try {
+        return await work;
+      } finally {
+        if (mutations.get(workspace) === tail) mutations.delete(workspace);
+      }
+    };
+  }
+
   // Shared sample content must be the same for administrators with different personal languages.
   async function defaultLocale(workspace: string) {
     const language = await options.organizationLanguage?.(workspace);
@@ -762,7 +780,7 @@ export function createStarterPacks(options: {
     },
     {
       definition: starterPackCapabilities.apply,
-      run: async (rawInput, context): Promise<AppliedStarterPack> => {
+      run: serialized(async (rawInput, context): Promise<AppliedStarterPack> => {
         requireAdmin(context, "apply workspace starter packs");
         const input = rawInput as { packId: StarterPackId; components?: StarterPackComponent[]; locale?: string; withTeam?: boolean };
         const pack = starterPackById(input.packId);
@@ -815,7 +833,7 @@ export function createStarterPacks(options: {
 
         await repository.putStarterPack(entry);
         if (input.withTeam && !entry.resources.team && options.teams) {
-          await options.teams.start(context, pack, locale, entry.resources, clock(), () => repository.putStarterPack(entry));
+          await options.teams.start(context, pack, locale, entry.resources, clock(), (store = repository) => store.putStarterPack(entry));
         }
         await safeBestEffort(async () => {
           await setup?.()?.done(context, platformSteps.starterPack);
@@ -833,11 +851,11 @@ export function createStarterPacks(options: {
           );
         }
         return entry;
-      },
+      }),
     },
     {
       definition: starterPackCapabilities.remove,
-      run: async (rawInput, context): Promise<AppliedStarterPack> => {
+      run: serialized(async (rawInput, context): Promise<AppliedStarterPack> => {
         requireAdmin(context, "remove workspace starter packs");
         const input = rawInput as { packId: StarterPackId };
         const pack = starterPackById(input.packId);
@@ -854,7 +872,7 @@ export function createStarterPacks(options: {
           if (context.actor.id !== existing.appliedBy || !options.teams) {
             throw new WorkspaceError("forbidden", "Only the person who created the sample team can remove their private materials.");
           }
-          await options.teams.remove(context, resources.team, existing.appliedAt);
+          await options.teams.remove(context, resources.team, existing.appliedAt, resources.sampleFileIds);
         }
 
         // 1. Trash tracked sample files only.
@@ -952,7 +970,7 @@ export function createStarterPacks(options: {
           { subject: context.workspace },
         );
         return updated;
-      },
+      }),
     },
   ];
 
