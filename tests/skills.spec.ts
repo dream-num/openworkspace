@@ -1,4 +1,5 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { colors, expectContrast } from "./support/contrast";
 import { turnOff, turnOnWithDefaults } from "./support/features";
 import { resetPreferences, setLanguage } from "./support/localization";
 import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
@@ -174,6 +175,29 @@ test("@ lists Tasks and policies while app search offers project overviews", asy
     await field.click();
   } finally {
     await resetPreferences({ request });
+  }
+});
+
+test("the selected @ suggestion keeps its highlight and readable description on hover", async ({ page, request }) => {
+  const name = `Review notes ${Date.now()}`;
+  const skill = await capability<Skill>(request, "copilot.skill.create", { markdown: WEEKLY.replace("Weekly status in three bullets", name) });
+  await capability(request, "copilot.skill.turnon", { id: skill.id });
+  for (const pack of ["google", "slack"]) {
+    await page.goto(`/?pack=${pack}#/copilot`);
+    const field = page.locator(".cp-composer").getByRole("textbox");
+    await field.fill("@" + name);
+    const selected = page.getByRole("option", { selected: true }).filter({ hasText: name });
+    await expect(selected).toBeVisible();
+    for (const theme of ["light", "dark"]) {
+      await page.mouse.move(0, 0);
+      await page.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+      const initial = await colors(selected);
+      expect(initial.fill.alpha).toBe(1);
+      await expectContrast(selected.locator("small"));
+      await selected.hover();
+      expect(await colors(selected)).toEqual(initial);
+      await expectContrast(selected.locator("small"));
+    }
   }
 });
 

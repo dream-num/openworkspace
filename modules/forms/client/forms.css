@@ -237,7 +237,7 @@
 }
 
 .fm-form-card-title:hover {
-  color: var(--fm-card-accent, var(--ow-color-primary));
+  color: var(--ow-color-primary);
   text-decoration: underline;
 }
 
@@ -2544,6 +2544,7 @@ video.fm-media {
 
 .fm-toast .fm-btn:hover:not(:disabled) {
   background: color-mix(in srgb, var(--ow-color-on-inverse-surface) 14%, transparent);
+  color: var(--ow-color-on-inverse-surface);
 }
 
 .fm-toast .fm-btn-icon {

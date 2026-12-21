@@ -305,7 +305,7 @@
   color: var(--ow-color-primary) !important;
   font: var(--ow-font-weight-medium) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-display);
 }
-:is([id^="PANEL-"], [id^="CELL-"], [data-comments-open] [data-u-comp="sidebar"]) button[data-u-comp="button"]:hover { background: var(--ow-color-primary-hover) !important; }
+:is([id^="PANEL-"], [id^="CELL-"], [data-comments-open] [data-u-comp="sidebar"]) button[data-u-comp="button"]:not(.univer-bg-primary-600):hover { background: var(--ow-color-primary-hover) !important; }
 :is([id^="PANEL-"], [id^="CELL-"]) button[data-u-comp="button"].univer-bg-primary-600 { padding: 0 16px; background: var(--ow-color-primary) !important; color: var(--ow-color-on-primary) !important; }
 :is([id^="PANEL-"], [id^="CELL-"]) button[data-u-comp="button"].univer-bg-primary-600:hover { box-shadow: var(--ow-elevation-control); }
 :is([id^="PANEL-"], [id^="CELL-"]) button[data-u-comp="button"].univer-bg-primary-600:disabled { background: var(--ow-color-surface-disabled) !important; color: var(--ow-color-on-surface-disabled) !important; opacity: 1; }

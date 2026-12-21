@@ -116,7 +116,7 @@ body.side-panel-resizing { user-select: none; cursor: col-resize; }
 .at-links a:hover { text-decoration: underline; }
 .at-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .at-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: var(--ow-control-height-32); padding: 0 12px; border: 1px solid var(--ow-color-outline); border-radius: var(--ow-radius-sm); background: var(--ow-color-surface); color: var(--ow-color-on-surface); text-decoration: none; cursor: pointer; font: var(--ow-font-weight-medium) var(--ow-font-size-13)/var(--ow-font-line-18) var(--ow-font-family-display); }
-.at-btn:hover:not(:disabled) { background: var(--ow-color-state-hover); }
+.at-btn:hover:not(:disabled, .at-btn-primary) { background: var(--ow-color-state-hover); }
 .at-btn:disabled { opacity: 0.45; cursor: default; }
 .at-btn-primary { border-color: transparent; background: var(--ow-color-primary); color: var(--ow-color-on-primary); }
 .at-btn-primary:hover:not(:disabled) { filter: brightness(0.94); }

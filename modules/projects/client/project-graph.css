@@ -19,6 +19,7 @@
 .pg-questions button:first-child:hover, .pg-evidence .pg-ask:hover { background: var(--ow-color-secondary-container); }
 .pg .pg-toggle { padding: 4px; gap: 2px; border: none; background: var(--ow-color-surface-container-low); }
 .pg .pg-toggle button { padding: 6px 14px; font-size: 13px; color: var(--ow-color-on-surface-variant); }
+.pg .pg-toggle button:hover { color: var(--ow-color-on-primary-container); }
 .pg .pg-toggle button[aria-pressed=true] { background: var(--ow-color-surface); box-shadow: var(--ow-elevation-control); color: var(--ow-color-primary); }
 .pg .pg-discover { margin-inline-start: auto; }
 .pg-selects { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -127,7 +128,7 @@
 .pg-large .pg-camera button { padding: 8px; }
 .pg-legend { position: absolute; inset: auto 14px 10px; display: flex; flex-wrap: wrap; gap: 8px 15px; align-items: center; pointer-events: none; }
 .pg .pg-legend button { pointer-events: auto; padding: 4px 9px; background: var(--ow-color-surface); color: var(--ow-color-on-surface-variant); font-size: 12px; gap: 5px; }
-.pg .pg-legend button:hover { background: var(--ow-color-primary-container); }
+.pg .pg-legend button:hover { background: var(--ow-color-primary-container); color: var(--ow-color-on-primary-container); }
 .pg-legend b { font-weight: 500; color: var(--ow-color-on-surface); }
 .pg-legend i { width: 9px; height: 9px; border-radius: 50%; }
 .pg-layout:fullscreen { background: var(--ow-color-surface); border: none; border-radius: 0; overflow: auto; }

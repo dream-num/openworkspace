@@ -28,7 +28,7 @@
 .emb-file[aria-pressed="true"] { background: var(--ow-color-primary-container); color: var(--ow-color-on-primary-container); }
 .emb-picker footer { display: flex; justify-content: flex-end; gap: 8px; }
 .emb-picker footer button, .emb-editor header button { border: 1px solid var(--ow-color-outline); border-radius: var(--ow-radius-sm); background: var(--ow-color-surface); color: var(--ow-color-on-surface); padding: 6px 16px; font-weight: var(--ow-font-weight-medium); }
-.emb-picker footer button:hover:enabled, .emb-editor header button:hover:enabled { background: var(--ow-color-state-hover); }
+.emb-picker footer button:not(.emb-primary):hover:enabled, .emb-editor header button:hover:enabled { background: var(--ow-color-state-hover); }
 .emb-picker footer .emb-primary:enabled { border-color: var(--ow-color-primary); background: var(--ow-color-primary); color: var(--ow-color-on-primary); }
 .emb-picker footer .emb-primary:hover:enabled { filter: brightness(0.94); }
 .emb-editor { display: flex; flex-direction: column; }

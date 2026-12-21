@@ -75,7 +75,7 @@
 .cp-context span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .cp-source-bar button { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 4px; min-height: 32px; padding: 0 8px;
   background: transparent; color: inherit; border: 0; border-radius: inherit; font: inherit; cursor: pointer; }
-.cp-source-bar button:hover:not(:disabled) { background: var(--ow-color-state-hover-variant); }
+.cp-source-bar button:hover:not(:disabled) { background: var(--ow-color-state-hover-variant); color: var(--ow-color-on-surface); }
 .cp-source-bar button:disabled { opacity: 0.5; cursor: default; }
 .cp-source-list summary { cursor: pointer; }
 .cp-source-list ul { max-height: 10rem; overflow: auto; overflow-wrap: anywhere; margin-block: 6px 0; margin-inline: 0; padding-inline-start: 18px; }
@@ -889,7 +889,8 @@ button.cp-skill-flow:hover { background: var(--ow-color-secondary-container); }
 .cp-mention strong { font-weight: var(--ow-font-weight-medium); }
 .cp-mention small { color: var(--ow-color-on-surface-variant); font: var(--ow-font-size-13)/var(--ow-font-line-18) var(--ow-font-family-body); }
 .cp-mention [role="option"]:hover { background: var(--ow-color-surface-tonal); }
-.cp-mention [aria-selected="true"] { background: var(--ow-color-primary-container); }
+.cp-mention [role="option"][aria-selected="true"] { background: var(--ow-color-primary-container); color: var(--ow-color-on-primary-container); }
+.cp-mention [aria-selected="true"] :is(small, svg) { color: inherit; }
 .cp-used-skills { margin: 4px 0 0; color: var(--ow-color-on-surface-variant); font-size: var(--ow-font-size-13); }
 /* The account page and Copilot's task overview share the same settings. */
 .ag-setting { display: grid; gap: 4px; grid-template-columns: minmax(0, 1fr); padding-block: 18px; padding-inline-start: 32px; overflow-wrap: anywhere; }
