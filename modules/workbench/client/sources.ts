@@ -1,10 +1,13 @@
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { displayDate, type WorkspaceFile } from "@open-workspace/client-core/model";
+import { nameFilter } from "@open-workspace/client-core/names";
 import { filePath } from "@open-workspace/client-core/shell";
 import type { ApprovalHubItem, ApprovalRequestPage } from "@open-workspace/core/approvals";
 import type { EventStorageDays } from "@open-workspace/core/event";
-import { isContainer, trashedIds } from "@open-workspace/core/files";
+import { FILE_RESOURCE_TYPE, isContainer, trashedIds } from "@open-workspace/core/files";
 import type { GroupDetail } from "@open-workspace/core/groups";
+import type { KnowledgePassage, KnowledgeSearchInput } from "@open-workspace/core/knowledge";
+import type { LocaleTag } from "@open-workspace/core/localization";
 import { conversationRoute } from "@open-workspace/core/navigation";
 import type { ProjectRecord } from "@open-workspace/core/projects";
 import { epochMilliseconds, instant } from "@open-workspace/intl/time";
@@ -70,10 +73,33 @@ const date = (at: number, locale: string, allDay = false) => displayDate(at, loc
 
 export function fileActivity(files: WorkspaceFile[]) {
   const trash = trashedIds(files);
-  const visible = files.filter(file => !isContainer(file.kind) && !trash.has(file.id));
+  const live = files.filter(file => !trash.has(file.id));
+  const visible = live.filter(file => !isContainer(file.kind));
   const recent = visible.filter(file => file.openedAt && !(file.openedAt === file.modifiedAt
     && (file.firstDaySample || (file.templateId && file.id === "sample-" + file.templateId)))).sort((a, b) => b.openedAt! - a.openedAt!).slice(0, 3);
-  return { recent, lookup: new Map(visible.map(file => [file.id, file])) };
+  return { live, recent, lookup: new Map(visible.map(file => [file.id, file])) };
+}
+
+// Drive names can precede their index entries. Groups and running flows have no searchable passages.
+export function matchingNames(files: WorkspaceFile[], data: Results, filters: KnowledgeSearchInput, passages: KnowledgePassage[], locale: LocaleTag) {
+  const rows = new Map<string, { title: string; area: "drive" | "groups" | "flows" | "approvals" | "chat" }>();
+  if (filters.field || filters.person || (filters.type && filters.type !== FILE_RESOURCE_TYPE)) return rows;
+  const matches = nameFilter(filters.query, locale);
+  const found = new Set(passages.filter(item => item.resource.type === FILE_RESOURCE_TYPE).map(item => item.resource.id));
+  for (const file of files) {
+    if (found.has(file.id) || (filters.from !== undefined && file.modifiedAt < filters.from)
+      || (filters.to !== undefined && file.modifiedAt >= filters.to)) continue;
+    if (matches(file.name)) rows.set(filePath(file), { title: file.name, area: "drive" });
+  }
+  if (!filters.type && filters.from === undefined && filters.to === undefined) {
+    for (const source of ["groups", "flows", "approvals", "sent", "approved", "chat"] as const) {
+      const area = source === "sent" || source === "approved" ? "approvals" : source;
+      for (const row of data[source]?.rows ?? []) {
+        if (matches(row.title)) rows.set(row.href, { title: row.title, area });
+      }
+    }
+  }
+  return rows;
 }
 
 export function recordedActivity(data: Results, files: Map<string, WorkspaceFile>): Activity[] {

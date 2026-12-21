@@ -1,11 +1,13 @@
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import { isSuiteEnabled, sessionScope, useModelsConfigured, useSession } from "@open-workspace/client-core/account";
 import { appById, turnedOff, type AppPageProps } from "@open-workspace/client-core/apps";
+import { capabilityAvailability } from "@open-workspace/client-core/capabilities";
 import { CatalogThumbnail, coverMargins } from "@open-workspace/client-core/covers";
 import { PageSurface, SurfaceSearchBox } from "@open-workspace/client-core/frames/PageSurface";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
+import { UnifiedSearch } from "@open-workspace/client-core/knowledge";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { displayNumber, displayTimeZone, useLocalizationPreferences } from "@open-workspace/client-core/localization";
@@ -20,7 +22,7 @@ import { categories, earliestDate, workWindow, type Category, type Period, type 
 import { ActivityFeed, Communications, Metrics, ProjectWork, TimeSummary, useOverview } from "./Overview";
 import { PeriodControl } from "./Periods";
 import { ContactMenu, NewEvent, NewFile, NewGroup, NewLink, NewProject, NewTask, Reports } from "./Actions";
-import { readers, fileActivity, recordedActivity, type Row, type Source, type Results } from "./sources";
+import { readers, fileActivity, matchingNames, recordedActivity, type Row, type Source, type Results } from "./sources";
 import { Management } from "./Management";
 import { managementSources } from "./responsibilities";
 import { Distribution, CreatedFiles, ApprovedRequests } from "./Highlights";
@@ -33,10 +35,29 @@ const links = {
 };
 type Area = keyof typeof links;
 
-export default function Workbench({ app, files, route }: AppPageProps) {
-  const t = useT();
+export default function Workbench(props: AppPageProps) {
   const session = useSession();
+  const manage = new URLSearchParams(props.route.split("?")[1]).get("view") === "management";
+  return <WorkbenchPage key={JSON.stringify([sessionScope(session), manage])} {...props} session={session} manage={manage}/>;
+}
+
+function WorkbenchPage({ app, files, session, manage }: AppPageProps & { session: ReturnType<typeof useSession>; manage: boolean }) {
+  const t = useT();
   const [query, setQuery] = useState("");
+  const searchForm = useRef<HTMLFormElement>(null);
+  const [searchable, setSearchable] = useState(false);
+  const checkSearch = !manage && !!session?.principal && !session.servicesOff?.includes("knowledge");
+  useEffect(() => {
+    if (!checkSearch) {
+      setSearchable(false);
+      return;
+    }
+    let live = true;
+    void capabilityAvailability("knowledge.search").then(availability => {
+      if (live) setSearchable(availability?.state === "ready");
+    }, () => {});
+    return () => { live = false; };
+  }, [checkSearch]);
   const configured = useModelsConfigured();
   const enabled = useMemo(() => {
     function available(id: string) {
@@ -48,14 +69,15 @@ export default function Workbench({ app, files, route }: AppPageProps) {
       session?.principal?.workspace?.role !== "guest" && session?.principal?.kind === "person" && !session.principal.via));
     return { areas: (Object.keys(links) as Area[]).filter(available), secretary: available("copilot"), management };
   }, [session]);
-  const manage = new URLSearchParams(route.split("?")[1]).get("view") === "management";
-  useEffect(() => setQuery(""), [manage]);
+  const label = manage ? t("workbench.manage.search") : searchable ? t("workspace.search.title") : t("workbench.search");
   return <PageSurface mode="workspace" app={app} className="wb-page" chrome={{ bodyClassName: "wb-body" }}
-    barSearch={<SurfaceSearchBox label={t("workbench.search")} value={query} onChange={setQuery}/>}>
-    {manage && session?.principal ? <Management key={JSON.stringify([sessionScope(session), enabled.management])}
+    barSearch={<SurfaceSearchBox label={label} value={query} maxLength={searchable ? 2000 : undefined}
+      onChange={setQuery} onSearch={() => searchForm.current?.requestSubmit()}/>}>
+    {manage && session?.principal ? <Management key={JSON.stringify(enabled.management)}
       me={session.principal.user.id} files={files} sources={enabled.management} query={query} clearQuery={() => setQuery("")}/> :
-      <Dashboard key={JSON.stringify([sessionScope(session), enabled.areas])} areas={enabled.areas} files={files}
-        query={query} secretary={configured && !!enabled.secretary} requests={enabled.management.includes("requests")}/>}
+      <Dashboard key={JSON.stringify(enabled.areas)} areas={enabled.areas} files={files}
+        query={query} searchForm={searchable ? searchForm : undefined}
+        secretary={configured && !!enabled.secretary} requests={enabled.management.includes("requests")}/>}
   </PageSurface>;
 }
 
@@ -147,9 +169,32 @@ function Explore({ href, title, hint, icon }: { href: string; title: string; hin
   </a>;
 }
 
-interface Props { areas: Area[]; files: WorkspaceFile[]; query: string; secretary: boolean; requests: boolean }
+function NameMatches({ rows }: { rows: ReturnType<typeof matchingNames> }) {
+  const t = useT();
+  const [limit, setLimit] = useState(5);
+  const labels = {
+    drive: t("workbench.feed.drive"), groups: t("workbench.title.groups"), flows: t("workbench.title.flows"),
+    approvals: t("workbench.feed.approvals"), chat: t("workbench.feed.chat"),
+  };
+  return <section className="wb-main wb-search wb-names" aria-label={t("workbench.names")}>
+    <h3>{t("workbench.names")}</h3>
+    {[...rows].slice(0, limit).map(([href, { title, area }]) => <a key={href} href={href}>
+      <small>{labels[area]}</small><bdi>{title}</bdi>
+    </a>)}
+    {rows.size > limit && <button type="button" onClick={() => setLimit(value => value + 12)}>{t("workbench.loadMore")}</button>}
+  </section>;
+}
 
-function Dashboard({ areas, files, query, secretary, requests }: Props) {
+interface Props {
+  areas: Area[];
+  files: WorkspaceFile[];
+  query: string;
+  searchForm?: RefObject<HTMLFormElement | null>;
+  secretary: boolean;
+  requests: boolean;
+}
+
+function Dashboard({ areas, files, query, searchForm, secretary, requests }: Props) {
   const t = useT();
   const locale = useLocale();
   const [period, setPeriod] = useState<Period>("week");
@@ -182,6 +227,21 @@ function Dashboard({ areas, files, query, secretary, requests }: Props) {
   const tasks = state ? (filtered ?? []).map(row => ({ ...row, id: "tasks" as const })) : tagged(todo, Infinity).sort((a, b) => Number(!!b.overdue) - Number(!!a.overdue)
     || (a.at ?? Infinity) - (b.at ?? Infinity));
   const running = tagged(processes, Infinity);
+  if (query.trim() && searchForm) {
+    return <main>
+      <UnifiedSearch files={files} barSearch={{
+        query: query.trim(), formRef: searchForm,
+        nameMatches: (filters, passages) => {
+          const rows = matchingNames(catalog.live, data, filters, passages, locale);
+          return rows.size ? <NameMatches rows={rows}/> : null;
+        },
+      }}
+        name={({ anchor }) => {
+          if (anchor.kind === "task") return data.tasks?.lookup?.get(anchor.taskId)?.title;
+          if (anchor.kind === "source") return data.projects?.rows.find(row => row.href === anchor.href)?.title;
+        }}/>
+    </main>;
+  }
   const term = query.trim().toLocaleLowerCase(locale);
   if (term) {
     const sources = areas.filter(id => id !== "drive");

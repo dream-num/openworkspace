@@ -22,6 +22,13 @@ test("workbench and project counts and date ranges follow the format region inde
     expect(saved.ok()).toBeTruthy();
     await page.goto("/#/workbench");
     await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
+    const search = page.getByRole("searchbox", { name: "搜索工作区内容" });
+    await search.fill("renewal");
+    const sources = page.getByRole("group", { name: "按应用筛选" });
+    for (const name of ["项目", "组织制度", "外部记录"]) {
+      await expect(sources.getByRole("button", { name, exact: true })).toBeVisible();
+    }
+    await search.clear();
     const metric = page.getByRole("region", { name: "个人工作概览" }).getByRole("button", { name: /完成任务/ });
     await expect(metric.locator("strong")).toHaveText(/^[\u0661-\u0669][\u0660-\u0669]*$/);
     await expect(page.locator(".wb-tone-tasks.wb-metric")).toContainText(/待办 [\u0660-\u0669]+ · 逾期 [\u0660-\u0669]+/);
@@ -158,7 +165,74 @@ test("approval highlights use final approval time, show overflow only on confirm
   await expect(counter).toHaveAccessibleName("My requests approved · 200+");
 });
 
-test("Workbench opens real tasks and projects without a secretary and isolates a failed section", async ({ page, request }) => {
+for (const pack of ["google", "slack"]) {
+  test(`${pack} Workbench searches workspace content beyond the loaded titles and the selected period`, async ({ page, request }) => {
+    const word = "Harbor" + Date.now();
+    const document = await tool(request, "office_document_create", { kind: "doc", name: "Project notes", text: word + " milestones" });
+    const named = await tool(request, "office_document_create", { kind: "doc", name: word + " budget", text: "Estimates" });
+    const trash = await tool(request, "drive_folder_create", { name: word + " archive" });
+    await tool(request, "drive_folder_create", { name: word + " obsolete", folder: trash.id });
+    await tool(request, "drive_file_trash", { id: trash.id });
+    const event = await tool(request, "calendar_event_create", {
+      title: word + " kickoff", time: { kind: "instant", start: "2031-01-07T09:00:00.000Z", end: "2031-01-07T10:00:00.000Z" },
+    });
+    await expect.poll(async () => {
+      const { passages } = await tool(request, "knowledge_search", { query: word, ranking: "keyword" });
+      return passages.map((passage: { resource: { id: string } }) => passage.resource.id);
+    }, { timeout: 15_000 }).toEqual(expect.arrayContaining([document.id, event.id, named.id]));
+    await page.goto(`/?pack=${pack}#/workbench`);
+    await page.getByRole("button", { name: "Today", exact: true }).click();
+    const search = page.getByRole("searchbox", { name: "Search workspace content" });
+    await search.fill(word);
+    const results = page.getByRole("region", { name: "Search workspace content" });
+    await expect(results.getByText(word + " milestones")).toBeVisible();
+    await expect(results.getByText(word + " kickoff")).toBeVisible();
+    const notes = results.getByRole("link", { name: "Project notes" });
+    await expect(notes).toHaveAttribute("href", new RegExp("/file/" + document.id));
+    const names = results.getByRole("region", { name: "Matching names" });
+    await expect(results.getByRole("link", { name: word + " budget" })).toHaveCount(1);
+    await expect(names).toHaveCount(0);
+    await expect(results.getByRole("link", { name: /archive|obsolete/ })).toHaveCount(0);
+    const sources = results.getByRole("group", { name: "Filter by app" });
+    for (const name of ["Projects", "Policies", "External records"]) {
+      await expect(sources.getByRole("button", { name, exact: true })).toBeVisible();
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(search).toBeInViewport({ ratio: 1 });
+    expect(await results.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1);
+    await sources.getByRole("button", { name: "Calendar" }).click();
+    await expect(results.getByText(word + " kickoff")).toBeVisible();
+    await expect(notes).toHaveCount(0);
+    await expect(names).toHaveCount(0);
+    await sources.getByRole("button", { name: "Drive" }).click();
+    await expect(notes).toBeVisible();
+    await results.getByText("Filters", { exact: true }).click();
+    const field = results.getByRole("combobox", { name: "Content field" });
+    await field.selectOption("formula");
+    await expect(results.getByText("No readable sources matched your search.")).toBeVisible();
+    await field.selectOption("body");
+    await expect(notes).toBeVisible();
+    const person = results.getByRole("textbox", { name: "Person or email" });
+    await person.fill("nobody@example.test");
+    await expect(results.getByText("No readable sources matched your search.")).toBeVisible();
+    await results.getByRole("button", { name: "Clear filters" }).click();
+    await expect(notes).toBeVisible();
+    // A new file can already be visible in the catalog while its passages are still being indexed.
+    await page.route("**/capabilities/knowledge.search", route => route.fulfill({ json: { passages: [] } }), { times: 1 });
+    await search.fill(word + " budget");
+    await expect(names.getByRole("link", { name: word + " budget" })).toHaveAttribute("href", "#/file/" + named.id);
+    await expect(results.getByText("No readable sources matched your search.")).toHaveCount(0);
+    await search.fill(word + "missing");
+    await search.press("Enter");
+    await expect(results.getByText("No readable sources matched your search.")).toBeVisible();
+    await page.getByRole("button", { name: "Clear search", exact: true }).click();
+    await expect(results).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Today", exact: true })).toHaveAttribute("aria-pressed", "true");
+  });
+}
+
+test("Workbench retains local title search without Knowledge and isolates a failed section", async ({ page, request }) => {
+  await page.route("**/capabilities?availability=*knowledge.search*", route => route.fulfill({ json: [] }));
   const run = Date.now();
   const projectTitle = "Renewal portfolio " + run;
   const taskTitle = "Check renewal terms " + run;
