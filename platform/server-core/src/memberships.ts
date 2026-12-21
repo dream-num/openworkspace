@@ -46,7 +46,7 @@ export interface Memberships {
    * on a member that must know the member's place even while they are suspended or departed (BP18, OFF1). `undefined` for someone who
    * is not a member at all.
    */
-  membership?(workspace: string, userId: string): Promise<{ role: WorkspaceRole; state: MembershipState; departedAt?: number; erasedAt?: number } | undefined>;
+  membership?(workspace: string, userId: string): Promise<{ role: WorkspaceRole; state: MembershipState; sample?: boolean; departedAt?: number; erasedAt?: number } | undefined>;
   /**
    * Historical display snapshots for a batch of member ids (including departed and erased members), honoring the
    * organization's `organization.departed.showAvatar` privacy setting (AGV0, OFF1, OFF2).
