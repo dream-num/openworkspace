@@ -120,6 +120,8 @@ export interface RecordingSpeechSource {
   organizer?(context: ExecutionContext, recording: string): Promise<string | undefined>;
   /** Reserve work for the selected live recording in the same transaction that checks its call and state. */
   duringCapture?<T>(workspace: string, call: string, recording: string, reserve: () => Promise<T>): Promise<T>;
+  /** Delivered from the durable ready event, once speech has committed all microphone checkpoints. */
+  transcribed?(workspace: string, recording: string, revision: number, owner: string): Promise<void>;
   /** Optional recording lifecycle for personal automatic transcription. Media always uses the ordinary source checks. */
   automatic?: {
     onStart(park: (context: ExecutionContext, recording: string) => Promise<void>): void;

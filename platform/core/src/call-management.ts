@@ -23,6 +23,8 @@ export interface MeetingAutoCapture {
   recording?: boolean;
   transcript?: boolean;
   notes?: boolean;
+  /** Explicit consent to save audio. Older transcript-only note requests have no such consent. */
+  notesAudio?: boolean;
   quality?: RecordingQuality;
 }
 
@@ -116,7 +118,8 @@ export const meetingAutoCaptureSchema: JsonSchema = {
   properties: {
     recording: { type: "boolean", description: "Automatically start recording when a host joins with media (requires organization recording.allowed)." },
     transcript: { type: "boolean", description: "Automatically transcribe the finished recording and file the transcript in Drive." },
-    notes: { type: "boolean", description: "Automatically generate cited meeting notes once the transcript is ready." },
+    notes: { type: "boolean", description: "Generate cited meeting notes from a transcript." },
+    notesAudio: { type: "boolean", description: "With notes, capture audio and transcribe when a host joins. With recording, use the same video replay." },
     quality: { enum: [...recordingQualities], description: "Recording quality: standard (720p), high (1080p), or screen_hd (high-detail shared screen)." },
   },
 };

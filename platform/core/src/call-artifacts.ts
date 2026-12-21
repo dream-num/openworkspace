@@ -222,7 +222,7 @@ export const summarySchema = object({
  */
 
 /** What a recording mark says happened: the timeline's own events, kept with the track and epoch they concern. */
-export const recordingMarkKinds = ["started", "joined", "left", "muted", "unmuted", "epoch", "interrupted", "stopped"] as const;
+export const recordingMarkKinds = ["started", "joined", "left", "muted", "unmuted", "epoch", "interrupted", "stopped", "notes", "privateNotes", "video"] as const;
 export interface RecordingMark {
   atMs: number;
   kind: (typeof recordingMarkKinds)[number];
@@ -293,7 +293,7 @@ export interface RecordingView extends Recording {
 /** Whether a call is being recorded, as everyone in it sees it, without any right on the recording (RTC-037). */
 export interface CallRecordingStatus {
   call: string;
-  recording?: { id: string; state: RecordingState; mode: (typeof recordingModes)[number]; quality?: RecordingQuality; startedAt?: number; startedBy: { id: string; name: string }; startedByAgent?: { id: string; name: string; delegation?: string } };
+  recording?: { id: string; notes?: boolean; state: RecordingState; mode: (typeof recordingModes)[number]; quality?: RecordingQuality; startedAt?: number; startedBy: { id: string; name: string }; startedByAgent?: { id: string; name: string; delegation?: string } };
   /** What the caller may do now, and why not. */
   start: { allowed: boolean; reason?: string };
   stop: { allowed: boolean; reason?: string };
@@ -321,6 +321,6 @@ export const recordingViewSchema = object({
 }, ["id", "callId", "mode", "state", "timeline", "revision", "workspace", "origin", "startedBy", "requestedAt", "encryption", "tracks", "marks", "objects", "you"]);
 const permission = object({ allowed: { type: "boolean" }, reason: text }, ["allowed"]);
 export const callRecordingStatusSchema = object({
-  call: id, recording: object({ id, state: { enum: recordingStates }, mode: { enum: recordingModes }, quality: { enum: recordingQualities }, startedAt: number, startedBy: object({ id, name: text }), startedByAgent: startedByAgentSchema }, ["id", "state", "mode", "startedBy"]),
+  call: id, recording: object({ id, notes: { type: "boolean" }, state: { enum: recordingStates }, mode: { enum: recordingModes }, quality: { enum: recordingQualities }, startedAt: number, startedBy: object({ id, name: text }), startedByAgent: startedByAgentSchema }, ["id", "state", "mode", "startedBy"]),
   start: permission, stop: permission, encryption: { const: "transport" },
 }, ["call", "start", "stop", "encryption"]);
