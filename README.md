@@ -177,10 +177,8 @@ pnpm ows --help
 
 The first npm beta will offer two packages. Both include the `ows` command, so you only need one.
 
-| Package | Use it to | First command |
-| --- | --- | --- |
-| `openworkspace.io` | Host a workspace. Includes the server, web apps, and CLI. | `ows start` |
-| `@openworkspace.io/cli` | Connect to an existing workspace from a terminal, script, or CI runner. | `ows login --server https://workspace.example.com` |
+- **Host a workspace** with `openworkspace.io`. It includes the server, web apps, and CLI. Run `ows start` to launch it.
+- **Connect to an existing workspace** with `@openworkspace.io/cli`. Sign in with `ows login --server https://workspace.example.com`.
 
 Host commands such as `ows service install` require the full package. The TypeScript client and extension SDK are available from source.
 
