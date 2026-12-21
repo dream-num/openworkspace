@@ -123,7 +123,7 @@ import { subscriptionCapabilities } from "@open-workspace/server-core/subscripti
 import { taskCapabilities } from "@open-workspace/server-core/tasks/capabilities";
 import { searchReplicas, SEARCH_REPLICAS } from "@open-workspace/server-core/search-replicas";
 import { createClusterService, sharedStores } from "@open-workspace/server-core/cluster";
-import { sharedCooldowns, SHARED_COOLDOWNS } from "@open-workspace/server-core/cluster/repository";
+import { sharedCooldowns, SHARED_COOLDOWNS, sharedLeases, SHARED_LEASES } from "@open-workspace/server-core/cluster/repository";
 import { clusterCapabilities } from "@open-workspace/server-core/cluster/capabilities";
 import { clusterEvents } from "@open-workspace/core/cluster";
 import { handOver, joinRoster, serveJoin } from "./cluster.ts";
@@ -622,6 +622,7 @@ export async function compose(config: Config, available: ServerModule[] = instal
     .bind(FILES_REPOSITORY, database.files)
     .bind(OUTSIDE_TRANSPORT, outside)
     .bind(SHARED_COOLDOWNS, sharedCooldowns(database.cluster))
+    .bind(SHARED_LEASES, sharedLeases(database.cluster))
     .bind(KEPT_CONNECTIONS, keptOpen)
     .bind(OUTSIDE_SOCKET, machine.outsideSocket ? guardOutsideSocket(machine.outsideSocket) : openPublicSocket)
     .bind(CHAT_PLATFORMS, platforms)
