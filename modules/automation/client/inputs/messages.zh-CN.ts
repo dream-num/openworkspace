@@ -22,6 +22,7 @@ export default {
   "flows.actionInput.projects.project.report.generate.useModel.hint": "关闭后仅使用项目记录。未配置模型时可使用模板生成。",
   "flows.actionInput.projects.project.report.generate.reviewNotes.label": "复盘笔记",
   "flows.actionInput.projects.project.report.generate.reviewNotes.hint": "仅适用于项目复盘文档。填写要加入的笔记，传入空字符串可生成不含笔记的复盘。",
+  "flows.actionInput.projects.project.report.generate.generatedByKind.hint": "此字段仅用于兼容旧流程。系统会记录实际使用的生成方式。",
   "flows.actionInput.projects.project.get.scheduleZone.label": "排期时区",
   "flows.actionInput.projects.project.get.scheduleZone.hint": "填写 IANA 时区名称，按该时区返回可见的任务和日程排期，并附上群聊成员信息。",
   "flows.actionInput.projects.project.list.cards.label": "只返回项目卡片",
