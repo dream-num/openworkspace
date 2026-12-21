@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { resetPreferences, setLanguage } from "./support/localization";
-import { startEmpty, tool } from "./support/workspace";
+import { offerCapabilities, startEmpty, tool } from "./support/workspace";
 
 test.beforeEach(startEmpty);
 
@@ -20,13 +20,18 @@ test("An indexed folder opens in Drive and retrying Ask keeps the same evidence"
   const recording = sources.getByRole("link", { name });
   await expect(recording).toHaveAttribute("href", "#/folder/" + folder.id);
 
+  const ask = sources.getByRole("button", { name: /^Ask / });
+  await expect(ask).toHaveCount(0);
+  await offerCapabilities(page, "knowledge.answer");
+  await page.reload();
+  await page.getByRole("searchbox", { name: "Search workspace content" }).fill(query);
   const attempts: unknown[] = [];
   await page.route("**/capabilities/knowledge.answer", route => {
     attempts.push(route.request().postDataJSON());
     if (attempts.length === 1) return route.abort();
     return route.fulfill({ json: { found: false, sources: [] } });
   });
-  await sources.getByRole("button", { name: /^Ask / }).click();
+  await ask.click();
   await results.getByRole("button", { name: "Retry" }).click();
   await expect.poll(() => attempts.length).toBe(2);
   expect(attempts[0]).toMatchObject({ question: query, evidence: [{ id: expect.any(String), revision: expect.any(String) }] });

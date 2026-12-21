@@ -1,7 +1,7 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { knowledgePdf } from "../apps/api/src/knowledge-pdf.testing";
 import type { KnowledgePassage, KnowledgeSearchPage } from "../platform/core/src/knowledge";
-import { menu, openProduct, saved, SERVER, startEmpty } from "./support/workspace";
+import { menu, offerCapabilities, openProduct, saved, SERVER, startEmpty } from "./support/workspace";
 
 /*
  * BP86 Acceptance #4 (DEC-AT-104) and E.9 navigation click-landing verification:
@@ -56,6 +56,7 @@ async function clickSearchCitation(page: Page, query: string, fileId: string, pa
 
 test("DEC-AT-104 (Acceptance #4): quote sheet comment re-anchors after cell move, opens pinned revision read-only after delete, and explains unavailable", async ({ page, request }) => {
   test.setTimeout(180_000);
+  await offerCapabilities(page, "copilot.run.start");
   const quoteText = "85% is fine, this order only, with a full year paid in advance";
   const uniqueCellText = `QuoteDiscount85-${Date.now()}`;
 

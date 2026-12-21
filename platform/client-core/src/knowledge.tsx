@@ -16,6 +16,7 @@ import { composing } from "./text";
 import { AiReportProblemMenu } from "./AiReportProblemItem";
 import { appById, describe } from "./apps";
 import { callCapability } from "./capabilities";
+import { useModelFeature } from "./offered-apps";
 import { useLocale, useT } from "./i18n";
 import { displayNumber, displayTimeZone } from "./localization";
 import { uploadFormatLabel, uploadIcon } from "./uploads";
@@ -208,6 +209,7 @@ function SearchBody({ files, initial = "", scope, name, newTab, zone = displayTi
   const list = useRef<HTMLDivElement>(null);
   const input = inputRef ?? barSearch?.input ?? ownInput;
   useResultNavigation(input, list);
+  const canAnswer = useModelFeature("knowledge.answer");
   const Identity = appById("agent")?.Identity;
   const fullPage = !inputRef;
   const place = local ? scope?.place : undefined;
@@ -302,7 +304,7 @@ function SearchBody({ files, initial = "", scope, name, newTab, zone = displayTi
   const rows = otherNames?.length ? names.concat(otherNames) : names;
 
   async function ask() {
-    if (!current || !passages.length) return;
+    if (!canAnswer || !current || !passages.length) return;
     const run = ++turn.current;
     setBusy("answer"); setAnswer(undefined); setError(undefined);
     try {
@@ -345,7 +347,7 @@ function SearchBody({ files, initial = "", scope, name, newTab, zone = displayTi
     </form>
     {invalid && <p role="alert">{t("workspace.search.invalidDate")}</p>}
     {busy === "sources" ? <LoadingBar label={t("workspace.search.loading")}/> : busy && <p role="status">{t("workspace.search.answering")}</p>}
-    {error && <p role="alert">{error.message} <button type="button" className="text-button" onClick={() => {
+    {error && (error.retry !== "answer" || canAnswer) && <p role="alert">{error.message} <button type="button" className="text-button" onClick={() => {
       if (error.retry === "answer") void ask();
       else void runSearch(error.retry === "more" ? results?.nextCursor : undefined);
     }}>{t("workspace.search.retry")}</button></p>}
@@ -363,7 +365,7 @@ function SearchBody({ files, initial = "", scope, name, newTab, zone = displayTi
           <h3>{t("workspace.search.sources")}</h3>
           <span>{displayNumber(passages.length)}{results.nextCursor && "+"}</span>
           {passages.length > 0 && <AiReportProblemMenu outputId={`search:${results.request.query.slice(0, 120)}`} outputKind="search_result"/>}
-          {passages.length > 0 && Identity && <Identity>{identity => identity?.active && <button type="button" className="ws-ask" {...pendingButton(busy === "answer", Boolean(busy || !current))} onClick={() => void ask()}>
+          {canAnswer && passages.length > 0 && Identity && <Identity>{identity => identity?.active && <button type="button" className="ws-ask" {...pendingButton(busy === "answer", Boolean(busy || !current))} onClick={() => void ask()}>
             <AgentEntryMark size={20}/>{t("workspace.search.ask", { name: identity.name })}</button>}</Identity>}
         </div>
         <PassageLinks files={files} passages={passages} name={name} newTab={newTab} highlight={results.request.query} action={action} compact={fullPage}/>
