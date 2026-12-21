@@ -13,6 +13,7 @@ import { hasWorkspaceAccounts, sessionScope, useSession } from "@open-workspace/
 import { AgentAvatar } from "@open-workspace/client-core/AgentAvatar";
 import { appById, turnedOff, type AppPageProps } from "@open-workspace/client-core/apps";
 import { callCapability, capabilityLabel } from "@open-workspace/client-core/capabilities";
+import { useAssistantAvailable } from "@open-workspace/client-core/panels";
 import { ProductBar } from "@open-workspace/client-core/home/bar";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { useLiveEvents } from "@open-workspace/client-core/live";
@@ -451,6 +452,7 @@ function PendingChangesTab({ scope }: { scope?: string }) {
 }
 
 export default function AgentsPage({ app, route }: AppPageProps) {
+  const assistantAvailable = useAssistantAvailable();
   const t = useT();
   const who = useSession();
   const scope = sessionScope(who);
@@ -498,7 +500,12 @@ export default function AgentsPage({ app, route }: AppPageProps) {
     <main className="ac-page ca-page ma-page">
       <h1>{t(tab === "shared" ? "identity.shared.title" : tab === "activity" ? "identity.agents.tab.activity"
         : tab === "pending" ? "identity.agents.tab.pending" : "identity.agents.title")}</h1>
-      {tab === "permissions" && <p className="ac-lead">{t("identity.agents.lead")}</p>}
+      {tab === "permissions" && <p className="ac-lead">
+        {t("identity.agents.lead")}{" "}
+        <a className="ma-link" href={assistantAvailable && current?.role !== "guest" ? "#/copilot/approvals" : "#/agents/pending"}>
+          {t("identity.agents.tab.pending")}
+        </a>
+      </p>}
       {tab === "permissions" && !withAccounts && <p className="ma-note ma-local">{t("identity.agents.noAccounts")}</p>}
       {failure && tab !== "shared" && <p className="ca-error" role="alert">{t(failure)}</p>}
       {tab === "shared" && <SharedAgentPanel key={scope} selected={agent}/>}

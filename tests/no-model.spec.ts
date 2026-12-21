@@ -232,7 +232,7 @@ test("BP70 Part P.3 without a model: AI pages/tabs hidden, approval due today P0
     await expect(diagNotice).toContainText(/no AI model is configured/i);
     await expect(hedy.getByRole("button", { name: "Ask the secretary" })).toHaveCount(0);
 
-    // 5. Part N: Outside agent staged sheet edit -> reachable in My agents › Pending changes -> inspect & confirm in UI without any model!
+    // 5. Part N: Outside agent staged sheet edit -> reachable in Permissions & approvals › Pending changes -> inspect & confirm in UI without any model!
     const allSettings = await call<{ key: string; effective: { value?: unknown }; own?: { value?: unknown; version: number } }[]>(
       hedy,
       "admin.setting.list",
@@ -262,11 +262,13 @@ test("BP70 Part P.3 without a model: AI pages/tabs hidden, approval due today P0
     });
     expect(writeRes.ok(), await writeRes.text()).toBe(true);
 
-    // Main sheet stays untouched until Hedy confirms via My agents › Pending changes!
+    // Main sheet stays untouched until Hedy confirms via Permissions & approvals › Pending changes!
     const beforeConfirm = await call<{ values: unknown[][] }>(hedy, "office.sheet.read", { id: sheet.id });
     expect(JSON.stringify(beforeConfirm.values)).not.toContain("Desks");
 
-    await visit(hedy, "#/agents/pending");
+    await visit(hedy, "#/files");
+    await openAccountSettings(hedy, "Permissions & approvals");
+    await hedy.getByRole("link", { name: "Pending changes", exact: true }).click();
     const pendingCard = hedy.getByTestId("agents-pending-changes").locator("li[data-pending-id]", { hasText: sheetName }).first();
     await expect(pendingCard).toBeVisible();
     const pendingId = await pendingCard.getAttribute("data-pending-id");

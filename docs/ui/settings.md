@@ -28,7 +28,7 @@ Both interface packs use a single surface up to 360px wide, with an 8px inset an
 
 **AI assistant** groups peer links for Agent profile, Instructions & style, Memory, Background work, Permissions & approvals, Activity log and Voice & speech. Skills appears when models are available. **Apps & connections** groups Shared agents, Connections, Workspace apps and Model service according to the current account's access. Each link changes the content in the same settings shell. The mobile drawer closes on selection.
 
-**Ask** holds the operational pages. Task progress shows running work, results and failures. Needs approval collects decisions and pending changes. Scheduled tasks holds concrete schedules including reports and meeting preparation. Settings in Ask opens Agent profile in the same shell as the account menu.
+**Ask** holds the operational pages. Task progress shows running work, results and failures. Needs approval collects decisions and pending changes. The Pending changes link in Permissions & approvals opens this queue. When Ask is unavailable, it opens the review page for outside agents directly. Scheduled tasks holds concrete schedules including reports and meeting preparation. Settings in Ask opens Agent profile in the same shell as the account menu.
 
 ## Reference review
 
