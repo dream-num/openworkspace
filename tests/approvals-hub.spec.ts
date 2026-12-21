@@ -211,6 +211,8 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     const requestUrl = grace.page.url();
 
     // 4. Linus sees the pending approval in "Awaiting me", opens it, runs Secretary Summary, and Returns for changes
+    // During working hours the request's own notification can cover the reading pane actions.
+    await postCap(linus.page, server.origin, "notifications.attention.preferences.update", { pausedUntil: Date.now() + test.info().timeout });
     await linus.page.setViewportSize({ width: 375, height: 812 });
     await linus.page.goto(`${server.origin}/#/approvals`);
     const filters = linus.page.getByRole("button", { name: "Filters", exact: true });
