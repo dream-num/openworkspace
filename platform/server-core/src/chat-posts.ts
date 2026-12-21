@@ -100,6 +100,8 @@ export const MEETING_CONVERSATION_POSTS = token<MeetingConversationPosts>(
  * `modules/organization` so neither module imports the other. Enforces all organization `chat.*` policies.
  */
 export interface DepartmentChatSpaces {
+  /** Starter conversations stay in the built-in provider and never provision external accounts. */
+  supportsSampleTeam?(workspace: string): Promise<boolean>;
   /** Whether Chat is enabled and configured with a homeserver for this workspace. */
   available(workspace: string): Promise<boolean>;
   /** Ensures a department Chat space exists (creating one when `existingSpaceId` is absent) and syncs its members. */
