@@ -31,7 +31,7 @@ When the project becomes aware of **(a) an actively exploited vulnerability** in
 
 ### Phase 1: Intake and Immediate Escalation (`T0` to `T0 + 4h`)
 
-1. Receive the report via GitHub Private Vulnerability Reporting (`https://github.com/dream-num/open-workspace/security/advisories/new`). If a vulnerability is accidentally filed as a public issue, immediately notify the Repository Owner to hide or delete the sensitive details and move coordination to a private advisory.
+1. Receive the report via GitHub Private Vulnerability Reporting (`https://github.com/dream-num/openworkspace/security/advisories/new`). If a vulnerability is accidentally filed as a public issue, immediately notify the Repository Owner to hide or delete the sensitive details and move coordination to a private advisory.
 2. Open a private incident log (outside the public repository) recording `T0` (UTC timestamp of first awareness), reporter contact, affected component, and initial evidence.
 3. Escalate immediately to the **Repository Owner** if any of the following hold:
    - Evidence of exploitation in the wild (actively exploited vulnerability).

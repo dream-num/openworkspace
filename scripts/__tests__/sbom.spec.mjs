@@ -117,7 +117,7 @@ test("SECURITY.md covers private reporting, supported versions, advisories, and 
   const path = join(root, "SECURITY.md");
   assert.ok(existsSync(path), "root SECURITY.md must exist");
   const text = readFileSync(path, "utf8");
-  assert.match(text, /https:\/\/github\.com\/dream-num\/open-workspace\/security\/advisories\/new/);
+  assert.match(text, /https:\/\/github\.com\/dream-num\/openworkspace\/security\/advisories\/new/);
   assert.match(text, /Do not report security vulnerabilities in public/i);
   assert.match(text, /Supported Versions/i);
   assert.match(text, /Security Advisories/i);

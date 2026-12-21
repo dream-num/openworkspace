@@ -22,4 +22,4 @@
 
 Selection, compact navigation, recoverable deletion and conflict-safe merge undo are covered by the [management scenario](../../tests/contacts-management.spec.ts) and [personal address-book tests](../../apps/api/src/personal-contacts.test.ts).
 
-The cross-product GAT-27 and the remaining provider work are tracked in [#23](https://github.com/dream-num/open-workspace/issues/23).
+The cross-product GAT-27 and the remaining provider work are tracked in [#23](https://github.com/dream-num/openworkspace/issues/23).

@@ -152,13 +152,13 @@ Chromium measured a synthetic blank PDF in the light theme on 2026-11-23. Dimens
 | 390×844 | Page controls | Organize pages at (8, 57.5), 117.2×44, with 1 px vertical and 8 px horizontal padding. In the editor, Back at x=8 and More actions at x=338 are each 44×44, with 6 px corners. |
 | 1440×900 | Desktop frame | Header 1440×60. Menubar at (54, 34), 346×24. Editing toolbar at (127, 66), 1253×40. SDK content begins at y=114. |
 
-The measured page controls used 14 px type on a 20 px line in `#1f1f1f`; the computed font stack began with Google Sans Variable and Roboto Variable. The [layout run](https://github.com/dream-num/open-workspace/actions/runs/45108504132) retains the metrics and screenshots of this synthetic file.
+The measured page controls used 14 px type on a 20 px line in `#1f1f1f`; the computed font stack began with Google Sans Variable and Roboto Variable. The [layout run](https://github.com/dream-num/openworkspace/actions/runs/45108504132) retains the metrics and screenshots of this synthetic file.
 
 ## Translate
 
 The Docs and Smart Docs Tools menu opens **Translate document**. The spreadsheet and presentation editors have corresponding Tools entries. On a phone, More actions in the editor header opens the same dialog. The form takes the translated copy's name, a target language tag and an optional organization glossary ID. It checks whether translation is available in the caller’s organization and saves pending editor changes before submitting the task. On completion the link opens the new file. The organization selects the translator in Admin.
 
-On 2026-11-23, Chromium on the production build measured a 405×434 px dialog at 1440×900 and a 358×434 px dialog at 390×844, leaving 16 px on either side on the phone. Both had 24 px padding, 28 px corners, 56 px fields and a 24 px title on a 32 px line. The computed colors were `#ffffff` and `#1f1f1f`; the font stack began with Google Sans Variable and Roboto Variable. The [two-database browser qualification](https://github.com/dream-num/open-workspace/actions/runs/45086926196) retains its screenshots and measured styles. These measurements come from Open Workspace.
+On 2026-11-23, Chromium on the production build measured a 405×434 px dialog at 1440×900 and a 358×434 px dialog at 390×844, leaving 16 px on either side on the phone. Both had 24 px padding, 28 px corners, 56 px fields and a 24 px title on a 32 px line. The computed colors were `#ffffff` and `#1f1f1f`; the font stack began with Google Sans Variable and Roboto Variable. The [two-database browser qualification](https://github.com/dream-num/openworkspace/actions/runs/45086926196) retains its screenshots and measured styles. These measurements come from Open Workspace.
 
 The Google Docs Tools menu contained Translate document in the 2026-11-19 [menu inspection](menus/docs.md). Its dialog was read on 2026-11-24, in the light theme at a viewport of 2012×1081, opened and closed without translating. The account was the personal Google account signed in to the owner's Chrome that day, not the Business Plus test organization; the dialog is part of Docs in every edition:
 

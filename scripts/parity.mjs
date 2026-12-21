@@ -32,7 +32,7 @@ export function parityProblems(markdown, capabilities, scenarios) {
     names.add(name);
     if (!/^\[Google\]\(https:\/\/(?:knowledge\.workspace|workspace|support)\.google\.com\/[^\s)]+\)$/.test(source)) problems.push(`${name}: name the official Google source`);
     if (!part || !states.includes(state) || !note || note === "—") problems.push(`${name}: name the responsible part, state and evidence or gap`);
-    const approval = /\[Owner decision\]\((?:https:\/\/github\.com\/dream-num\/open-workspace\/(?:issues|pull)\/\d+#(?:issuecomment-|discussion_r)\d+|\.\.\/decisions\/[\w-]+\.md)\)/;
+    const approval = /\[Owner decision\]\((?:https:\/\/github\.com\/dream-num\/openworkspace\/(?:issues|pull)\/\d+#(?:issuecomment-|discussion_r)\d+|\.\.\/decisions\/[\w-]+\.md)\)/;
     if (state === "out of scope" && (!approval.test(note) || !note.replace(approval, "").trim())) problems.push(`${name}: link the owner's decision and give the reason for exclusion`);
     if (!ids || !scenario || (state === "done" && (ids === "—" || scenario === "—"))) problems.push(`${name}: provide capabilities and a browser scenario for completion`);
     if (ids && ids !== "—") for (const id of ids.split(", ")) {

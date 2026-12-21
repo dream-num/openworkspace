@@ -21,6 +21,6 @@ Asked whether to provide a bucket now or to treat the run as the two load figure
 
 ## Consequences
 
-- N1 is done; [#6](https://github.com/dream-num/open-workspace/issues/6) closes with this record.
+- N1 is done; [#6](https://github.com/dream-num/openworkspace/issues/6) closes with this record.
 - The two bullets decision 0064 placed under "Phase P1" move into the new section, unchanged in substance.
 - A deployment that uses a cloud store before the run is made is on the code path SeaweedFS proves, and should run the workflow against its own provider first.

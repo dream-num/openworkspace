@@ -1,6 +1,6 @@
 # 0115 Let a Chat space own its agent
 
-Date 2026-12-14. [CA9](https://github.com/dream-num/open-workspace/issues/1424) extends [0072](0072-the-agent-hosts-and-manages.md) for AGH-002, AGH-004 and AGH-200 through AGH-204.
+Date 2026-12-14. [CA9](https://github.com/dream-num/openworkspace/issues/1424) extends [0072](0072-the-agent-hosts-and-manages.md) for AGH-002, AGH-004 and AGH-200 through AGH-204.
 
 ## Decision
 

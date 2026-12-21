@@ -1,6 +1,6 @@
 # 0118 Bound capability bursts and prepare Live delivery during the write
 
-Date 2026-12-15. Proposed for [RT1](https://github.com/dream-num/open-workspace/issues/1359), discuss stage. Covers W7, W14, CHAT-031, AUTH-02 and AUTH-03. Extends [0109](0109-chat-scoped-writers.md), [0110](0110-live-pool-and-chat-admission.md) and [0114](0114-authorization-revisions.md).
+Date 2026-12-15. Proposed for [RT1](https://github.com/dream-num/openworkspace/issues/1359), discuss stage. Covers W7, W14, CHAT-031, AUTH-02 and AUTH-03. Extends [0109](0109-chat-scoped-writers.md), [0110](0110-live-pool-and-chat-admission.md) and [0114](0114-authorization-revisions.md).
 
 ## Context
 

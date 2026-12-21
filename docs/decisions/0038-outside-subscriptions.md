@@ -1,6 +1,6 @@
 # 0038 Outside subscriptions: the host's capabilities, a task per delivery on its own queue, access asked as the owner before each attempt, public addresses only, callbacks as subscriptions made before their task
 
-Date: 2026-11-22. Status: accepted for X1; the two choices the brief left open were asked on [#65](https://github.com/dream-num/open-workspace/issues/65).
+Date: 2026-11-22. Status: accepted for X1; the two choices the brief left open were asked on [#65](https://github.com/dream-num/openworkspace/issues/65).
 
 ## Context
 

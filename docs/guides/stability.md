@@ -1,6 +1,6 @@
 # Data stability, upgrade CI guards, and v1.0 release cutover (BP45)
 
-How Open Workspace guarantees that **stored data survives every upgrade from the first trial version onward** (`STAB-BP-001` to `STAB-BP-004`, `STB-001` to `STB-003`; [decision 0075](../decisions/0075-trial-internet-stored-data-imports-data-nodes.md)), and how the owner freezes programmatic interfaces (HTTP API, events, capabilities) on the v1.0 release date ([#1153](https://github.com/dream-num/open-workspace/issues/1153)).
+How Open Workspace guarantees that **stored data survives every upgrade from the first trial version onward** (`STAB-BP-001` to `STAB-BP-004`, `STB-001` to `STB-003`; [decision 0075](../decisions/0075-trial-internet-stored-data-imports-data-nodes.md)), and how the owner freezes programmatic interfaces (HTTP API, events, capabilities) on the v1.0 release date ([#1153](https://github.com/dream-num/openworkspace/issues/1153)).
 
 Per [AGENTS.md](../../AGENTS.md#several-agents-at-once) (updated 2026-12-06):
 

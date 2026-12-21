@@ -65,7 +65,7 @@ GAT-32 also exercises one unavailable Simplified Chinese module catalog on a pro
 
 The staged installation drill wrote a reviewed Simplified Chinese organization message and selected a Chinese interface, German formats and the Tokyo time zone for the signed-in owner. It stopped and restarted the installed process, replaced an older local package with the candidate, and then tried a package that exited before it was ready. The service manager restored the healthy candidate. After each change, the public preferences and catalog capabilities returned the original personal values and versions, the published catalog revision, its hash and the Chinese override. The same session could still read its original Drive folder.
 
-On 2026-11-29 the [installed service drill](../../apps/server/verify-service.mjs) passed separately with SQLite and PostgreSQL on macOS, using a temporary service manager, loopback ports and offline local npm archives. The prior archive used the existing administrative first-start fixture and the version label `0.0.0-upgrade-fixture`. The candidate was the private `0.1.0` first-start package. Neither package was published. The [native system-service matrix](https://github.com/dream-num/open-workspace/actions/runs/46189544349) separately exercises upgrades with the actual Windows, macOS, Debian and Fedora service managers.
+On 2026-11-29 the [installed service drill](../../apps/server/verify-service.mjs) passed separately with SQLite and PostgreSQL on macOS, using a temporary service manager, loopback ports and offline local npm archives. The prior archive used the existing administrative first-start fixture and the version label `0.0.0-upgrade-fixture`. The candidate was the private `0.1.0` first-start package. Neither package was published. The [native system-service matrix](https://github.com/dream-num/openworkspace/actions/runs/46189544349) separately exercises upgrades with the actual Windows, macOS, Debian and Fedora service managers.
 
 ## Mixed text in a published Site
 
@@ -85,7 +85,7 @@ Run `pnpm exec playwright test tests/release-languages.spec.ts` in the checked-o
 
 At the measured revision those source dictionaries cover workspace (634), Admin (697), Flows (575), Calendar (209), Chat (353), Copilot (381), Drive (308), Identity (677), Localization (82), Mail (313), Meet (183), Models (246), Notifications (48), Office (104), Organization (133) and Sites (331). Contacts registers an empty source dictionary. This scope counts each ID once per module and omits English embedded in menus and manifest entries, server notifications and the command line. The existing [Chinese browser sweep](../../tests/languages.spec.ts) checks rendered labels including the Office menus. The [language-pack tests](../../tests/language-packs.spec.ts) cover organization-managed packs separately.
 
-The release team's linguistic review, font coverage on other systems, state-by-state layouts and the other G10 release scenarios continue under [issue 26](https://github.com/dream-num/open-workspace/issues/26). Only English and Simplified Chinese are currently offered as complete interface languages.
+The release team's linguistic review, font coverage on other systems, state-by-state layouts and the other G10 release scenarios continue under [issue 26](https://github.com/dream-num/openworkspace/issues/26). Only English and Simplified Chinese are currently offered as complete interface languages.
 
 ## Application catalogs and the first-run installer at the private release candidate
 

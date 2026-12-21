@@ -34,7 +34,7 @@ When the organization a session works in requires a second step or a security ke
 
 ## An app asking for access
 
-The resource consent page (AP1 step 2, AGP-030 and AGP-032) follows the [Google OAuth Playground selection screen](https://github.com/dream-num/open-workspace/blob/screens/batch-18/ap1/google-consent-select-access.jpg). The Google measurements below come from the light-theme capture taken on 2026-11-26 at 1440 CSS pixels wide. The application values come from [Consent.tsx](../../platform/client-core/src/Consent.tsx) and its [skin](../../interfaces/google/skin/shell.css).
+The resource consent page (AP1 step 2, AGP-030 and AGP-032) follows the [Google OAuth Playground selection screen](https://github.com/dream-num/openworkspace/blob/screens/batch-18/ap1/google-consent-select-access.jpg). The Google measurements below come from the light-theme capture taken on 2026-11-26 at 1440 CSS pixels wide. The application values come from [Consent.tsx](../../platform/client-core/src/Consent.tsx) and its [skin](../../interfaces/google/skin/shell.css).
 
 | Part | Google reference | Open Workspace |
 | --- | --- | --- |

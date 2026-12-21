@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { parityProblems } from "./parity.mjs";
+import { parityProblems } from "../parity.mjs";
 
 const capability = "drive.access.grant";
 const scenario = "sharing.spec.ts :: a member shares a file";
@@ -27,7 +27,7 @@ test("a gap needs a state and an exclusion needs the owner's linked reason", () 
   const gap = { ids: "—", browser: "—", note: "The policy has no acceptance test." };
   for (const state of ["partial", "missing"]) assert.deepEqual(evidence(inventory({ ...gap, state })), []);
   assert.match(evidence(inventory({ ...gap, state: "planned" })).join(), /state/);
-  const decision = "[Owner decision](https://github.com/dream-num/open-workspace/issues/42#issuecomment-123)";
+  const decision = "[Owner decision](https://github.com/dream-num/openworkspace/issues/42#issuecomment-123)";
   for (const note of ["Excluded", decision]) assert.match(evidence(inventory({ ...gap, state: "out of scope", note })).join(), /reason for exclusion/);
   assert.deepEqual(evidence(inventory({ ...gap, state: "out of scope", note: "Covered by a separate subscription. " + decision })), []);
 });

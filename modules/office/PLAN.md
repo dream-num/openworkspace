@@ -76,11 +76,11 @@ Proves: AGP-AT-04 in `apps/api/src/agent-review.test.ts` for each of sheet, doc,
 
 ## MW2: Mobile Office plugins
 
-A PDF opens in the SDK’s page overview on a phone. Tapping a page opens its editor; the preview button returns to the overview. The app registers the read-only viewer where the file cannot be edited and the print plugin where printing is permitted. Sheets opens its version history in the SDK's mobile part, paired in `client/phone.sheet.ts` with the desktop plugin it replaces because its name differs; the collaboration client's plugins go through the phone swap in every editor, so a history without a mobile part (Docs, Slides, Smart tables, Whiteboards) is left out. The remaining phone features and their upstream package exports are tracked in [#64](https://github.com/dream-num/open-workspace/issues/64).
+A PDF opens in the SDK’s page overview on a phone. Tapping a page opens its editor; the preview button returns to the overview. The app registers the read-only viewer where the file cannot be edited and the print plugin where printing is permitted. Sheets opens its version history in the SDK's mobile part, paired in `client/phone.sheet.ts` with the desktop plugin it replaces because its name differs; the collaboration client's plugins go through the phone swap in every editor, so a history without a mobile part (Docs, Slides, Smart tables, Whiteboards) is left out. The remaining phone features and their upstream package exports are tracked in [#64](https://github.com/dream-num/openworkspace/issues/64).
 
 1. PDF page overview, editing and printing on a phone (done: `tests/mobile.spec.ts`)
 2. Sheets' version history on a phone (done: `client/phone.test.ts`, `tests/mobile.spec.ts`)
-3. Notes, pivot charts, slicers, references, the table of contents, structured fields, Smart tables' comments, ink, LaTeX on a whiteboard and the other products' version history: on the Univer release that brings their mobile parts. The 12 feature packages also lack a mobile export in [Univer 1.6.2](https://github.com/dream-num/open-workspace/issues/64#issuecomment-7239349560). The editor's More actions and desktop Help explain the limits for its file kind. `client/phone.test.ts` fails on the upgrade that brings one.
+3. Notes, pivot charts, slicers, references, the table of contents, structured fields, Smart tables' comments, ink, LaTeX on a whiteboard and the other products' version history: on the Univer release that brings their mobile parts. The 12 feature packages also lack a mobile export in [Univer 1.6.2](https://github.com/dream-num/openworkspace/issues/64#issuecomment-7239349560). The editor's More actions and desktop Help explain the limits for its file kind. `client/phone.test.ts` fails on the upgrade that brings one.
 
 ## G6: Office and exchange in every locale (in progress)
 
@@ -140,7 +140,7 @@ Needs: T1, AP5; the models module's A1, A2, A6 and V5. Requirements GEN-001 to G
 
 ## MN2: Mentions in the text (in progress)
 
-Needs: PE1, W8, MN1. Decision [0094](../../docs/decisions/0094-mentions-held-then-told-and-in-the-editors.md), points 1, 2, 4, 6 and 8 (the `notice` and `discuss` stages); requirements PEO-003 to PEO-007 in [requirements-people-and-mentions.md](../../docs/requirements-people-and-mentions.md). Issue [#1291](https://github.com/dream-num/open-workspace/issues/1291).
+Needs: PE1, W8, MN1. Decision [0094](../../docs/decisions/0094-mentions-held-then-told-and-in-the-editors.md), points 1, 2, 4, 6 and 8 (the `notice` and `discuss` stages); requirements PEO-003 to PEO-007 in [requirements-people-and-mentions.md](../../docs/requirements-people-and-mentions.md). Issue [#1291](https://github.com/dream-num/openworkspace/issues/1291).
 
 1. The contract in `platform/core/src/office-mention.ts`: the field and its instruction, and the anchor of each mention (unit, segment, sheet or page, range id). Done
 2. The server reads the `APP_MENTION` fields of each committed revision of a main document or workbook, compares them with the revision before and publishes `office.mention.created`, once per mention newly picked, and `office.mention.removed` through MN1's contract, with the revision as their order, for members the author may find; a field in a formula is refused where any change is submitted (`server/mentions.ts`, `server/commit-delivery.ts`, `server/collaboration.ts`). Done
@@ -178,7 +178,7 @@ Needs: PE1, W8, MN1. Decision [0094](../../docs/decisions/0094-mentions-held-the
 
 ## MN3: Mentions in comments (in progress)
 
-Needs: MN1, MN2. Decision [0094](../../docs/decisions/0094-mentions-held-then-told-and-in-the-editors.md), points 1, 5 and 6 (the `notice` and `discuss` stages); requirements PEO-003 to PEO-007 in [requirements-people-and-mentions.md](../../docs/requirements-people-and-mentions.md). Issue [#1292](https://github.com/dream-num/open-workspace/issues/1292).
+Needs: MN1, MN2. Decision [0094](../../docs/decisions/0094-mentions-held-then-told-and-in-the-editors.md), points 1, 5 and 6 (the `notice` and `discuss` stages); requirements PEO-003 to PEO-007 in [requirements-people-and-mentions.md](../../docs/requirements-people-and-mentions.md). Issue [#1292](https://github.com/dream-num/openworkspace/issues/1292).
 
 1. Docs uses the native comment command. Programs submit the same range decoration with the root comment (`client/doc.plugins.ts`, `server/doc-comment-anchor.ts`).
 2. The server reads the `MENTION` ranges of each comment as it is committed and publishes `office.mention.created` and `office.mention.removed` through MN1's contract, with an anchor per comment and person (`server/comment-mentions.ts`). Built
@@ -199,7 +199,7 @@ Needs: MN1, MN2. Decision [0094](../../docs/decisions/0094-mentions-held-then-to
 
 ## OD2, step 3: Pictures as parts of the file (in progress)
 
-Needs: OD1 (Drive's parts), W8. [Decision 0093](../../docs/decisions/0093-one-drive-file-parts-and-one-picker.md), point 4, and the owner's decision of 2026-12-11 on [#1287](https://github.com/dream-num/open-workspace/issues/1287): parts go only with their file, and Office answers which parts are in use for step 4. The design is [Pictures as parts](DESIGN.md#pictures-as-parts-of-the-file-od2-step-3). One pull request ([#1326](https://github.com/dream-num/open-workspace/pull/1326)).
+Needs: OD1 (Drive's parts), W8. [Decision 0093](../../docs/decisions/0093-one-drive-file-parts-and-one-picker.md), point 4, and the owner's decision of 2026-12-11 on [#1287](https://github.com/dream-num/openworkspace/issues/1287): parts go only with their file, and Office answers which parts are in use for step 4. The design is [Pictures as parts](DESIGN.md#pictures-as-parts-of-the-file-od2-step-3). One pull request ([#1326](https://github.com/dream-num/openworkspace/pull/1326)).
 
 1. The documents port's `partEntry` and `adoptPart`, and Drive's registry `PARTS_IN_USE` (`platform/server-core`, `modules/drive`). Done
 2. The SDK's file service answered from parts for every picture and attachment of a unit; the editors name the document in the address they sign; the export names it; a tool's picture a part named by its hash; an import into a unit the SDK makes refused (`server/embedded-parts.ts`, `exchange.ts`, `client/collaboration.ts`). Done

@@ -21,7 +21,7 @@ These are not the protected files of [decision 0044](0044-protected-files-in-app
 
 ## Settled on 2026-12-11
 
-The owner answered the design questions of PP1 on [#1294](https://github.com/dream-num/open-workspace/issues/1294):
+The owner answered the design questions of PP1 on [#1294](https://github.com/dream-num/openworkspace/issues/1294):
 
 1. The layer is generic: the authorization service keeps parts of any resource and knows nothing of Office. How resources that exist today are decided does not change.
 2. Only the file's owner passes a part's line without a grant. A manager of the file is limited until named.

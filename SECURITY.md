@@ -8,7 +8,7 @@ Open Workspace treats security vulnerabilities with high priority and coordinate
 
 Report vulnerabilities privately through GitHub's Private Vulnerability Reporting:
 
-- https://github.com/dream-num/open-workspace/security/advisories/new
+- https://github.com/dream-num/openworkspace/security/advisories/new
 
 Include as much of the following as you can so we can reproduce and assess the report quickly:
 
@@ -57,11 +57,11 @@ sha256sum --check SHA256SUMS
 ```sh
 # Verify SLSA build provenance for a downloaded release artifact
 gh attestation verify open-workspace-v1.0.0.tar.gz \
-  --repo dream-num/open-workspace
+  --repo dream-num/openworkspace
 
 # Verify the CycloneDX SBOM attestation
 gh attestation verify open-workspace-v1.0.0.tar.gz \
-  --repo dream-num/open-workspace \
+  --repo dream-num/openworkspace \
   --predicate-type https://cyclonedx.org/bom
 ```
 
@@ -73,7 +73,7 @@ Release `.sigstore.json` bundles use the standard Sigstore bundle format (`--new
 cosign verify-blob \
   --new-bundle-format \
   --bundle open-workspace.sbom.cdx.json.sigstore.json \
-  --certificate-identity-regexp '^https://github\.com/dream-num/open-workspace/\.github/workflows/release\.yml@' \
+  --certificate-identity-regexp '^https://github\.com/dream-num/openworkspace/\.github/workflows/release\.yml@' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
   open-workspace.sbom.cdx.json
 ```
@@ -85,7 +85,7 @@ Container images are published to GitHub Container Registry only from stable `v1
 ```sh
 cosign verify \
   --new-bundle-format \
-  --certificate-identity-regexp '^https://github\.com/dream-num/open-workspace/\.github/workflows/release\.yml@' \
+  --certificate-identity-regexp '^https://github\.com/dream-num/openworkspace/\.github/workflows/release\.yml@' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-  ghcr.io/dream-num/open-workspace@sha256:<digest>
+  ghcr.io/dream-num/openworkspace@sha256:<digest>
 ```

@@ -2,7 +2,7 @@
 
 ## BR4
 
-The [work package](https://github.com/dream-num/open-workspace/issues/503) brings Microsoft Teams behind the interface Slack defined and Feishu extended (BRG-050, AGP-089), in both directions of AGP-090 as far as identity already serves them (BRG-051).
+The [work package](https://github.com/dream-num/openworkspace/issues/503) brings Microsoft Teams behind the interface Slack defined and Feishu extended (BRG-050, AGP-089), in both directions of AGP-090 as far as identity already serves them (BRG-051).
 
 - [x] Add to the interface what Teams needs and the others did not: keys the platform publishes, read in steps and handed to `verify`, and a bot named by a credential where there is no lookup. Hand the installation's id to the manifest. Extend the contract kit, and keep Slack and Feishu passing.
 - [x] Read the Bot Framework's OpenID metadata and its keys, keeping each key's endorsements.

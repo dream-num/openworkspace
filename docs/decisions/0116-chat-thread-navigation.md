@@ -1,6 +1,6 @@
 # 0116 Navigate threads through the reader's Chat search
 
-Date 2026-12-14. [CA11](https://github.com/dream-num/open-workspace/issues/1435) covers CHAT-012, CHAT-020 to CHAT-022, CHAT-044, CHAT-070 and AGH-242.
+Date 2026-12-14. [CA11](https://github.com/dream-num/openworkspace/issues/1435) covers CHAT-012, CHAT-020 to CHAT-022, CHAT-044, CHAT-070 and AGH-242.
 
 ## Decision
 

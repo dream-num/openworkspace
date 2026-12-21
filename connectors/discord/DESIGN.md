@@ -88,7 +88,7 @@ In a server the message is a mention only when `mentions` names the bot, and one
 
 ## Requests to send
 
-Every address is under `https://discord.com/api/v10`, with `User-Agent: DiscordBot (https://github.com/dream-num/open-workspace, 0.1.0)`.
+Every address is under `https://discord.com/api/v10`, with `User-Agent: DiscordBot (https://github.com/dream-num/openworkspace, 0.1.0)`.
 
 | Request | Built as |
 | --- | --- |

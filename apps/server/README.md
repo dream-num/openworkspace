@@ -47,7 +47,7 @@ For private text generation and embeddings, use the [local model package](../../
 For private English transcription, prepare the [speech package and offline assets](../../services/speech/README.md#install-beside-the-workspace). Run `ows add speech --package ./open-workspace-speech-service-0.1.0.tgz --assets ./speech-assets --data ./workspace-data`, then restart. In Admin, add a private OpenAI-compatible connection at `http://127.0.0.1:3050/v1`. Its key is in `workspace-data/services/speech/provider.key`, readable only by the service account on POSIX. Choose which transcription uses may call it. Removing the speech node stops transcription independently of media and recording.
 
 
-[Design](DESIGN.md) · [Plan](PLAN.md) · [Package issue](https://github.com/dream-num/open-workspace/issues/51)
+[Design](DESIGN.md) · [Plan](PLAN.md) · [Package issue](https://github.com/dream-num/openworkspace/issues/51)
 
 ## A cluster
 
@@ -97,7 +97,7 @@ sudo launchctl print system/org.open-workspace.server
 
 The `_openworkspace` account runs the daemon. Its private setup log, `service.log`, is under `/Library/Application Support/Open Workspace Server` beside `Data` and `server.env`. An operator can set ordinary deployment settings in that file. Install the next package to upgrade. Failed activation restores the prior healthy release. A local installation can be removed with `sudo ows service remove`. It keeps the data, settings and service account for a subsequent installation.
 
-The unsigned package passed the [native installation test on macOS 15.8.2 ARM64](https://github.com/dream-num/open-workspace/actions/runs/46143419218/job/140974846131). Signing and notarization for distribution are separate release work.
+The unsigned package passed the [native installation test on macOS 15.8.2 ARM64](https://github.com/dream-num/openworkspace/actions/runs/46143419218/job/140974846131). Signing and notarization for distribution are separate release work.
 
 ## Local Windows installer
 

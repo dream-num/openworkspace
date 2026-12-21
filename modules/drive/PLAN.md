@@ -114,11 +114,11 @@ Leaves for OD2: Office's pictures and the image editor's source kept as parts, a
 
 ## OD2, step 1: Unused parts removed (dropped)
 
-Dropped by the owner on 2026-12-11 ([on #1287](https://github.com/dream-num/open-workspace/issues/1287#issuecomment-7602535788)): parts are removed only with their file, and a file's space is freed by a person's choice in the fourth step. What had been built, and had reached main, judged only files whose content declared its parts, which none did. The fourth step takes it out: the declarations, the marks, the worker's pass, `drive.file.part.clean`, `files.file.part.removed` and `files.unusedPartDays`, with OD2-AT-01 to OD2-AT-07. Migration 831 stays, since stored schema only moves forward.
+Dropped by the owner on 2026-12-11 ([on #1287](https://github.com/dream-num/openworkspace/issues/1287#issuecomment-7602535788)): parts are removed only with their file, and a file's space is freed by a person's choice in the fourth step. What had been built, and had reached main, judged only files whose content declared its parts, which none did. The fourth step takes it out: the declarations, the marks, the worker's pass, `drive.file.part.clean`, `files.file.part.removed` and `files.unusedPartDays`, with OD2-AT-01 to OD2-AT-07. Migration 831 stays, since stored schema only moves forward.
 
 ## OD2, step 3: Office's pictures on parts (Drive's share)
 
-Office's step ([Office's plan](../office/PLAN.md#od2-step-3-pictures-as-parts-of-the-file-in-progress)) needs three things of Drive, built in the same pull request ([#1326](https://github.com/dream-num/open-workspace/pull/1326)):
+Office's step ([Office's plan](../office/PLAN.md#od2-step-3-pictures-as-parts-of-the-file-in-progress)) needs three things of Drive, built in the same pull request ([#1326](https://github.com/dream-num/openworkspace/pull/1326)):
 
 - [x] `partEntry` on the documents port: a part whoever may see it, for a module whose own guard asks the caller.
 - [x] `adoptPart` on the documents port: bytes a module kept before parts become a part under their name, without access, lock, Trash, quota or limit, and without an event; run again, it answers the part there is.
@@ -130,7 +130,7 @@ Proves: `server/parts.test.ts` (adopted bytes, the entry, the registry); through
 
 ## OD2, step 4: Freeing a file's space
 
-Needs: OD2's third step. The owner's decision of 2026-12-11 on [#1287](https://github.com/dream-num/open-workspace/issues/1287); the design is [Freeing a file's space](DESIGN.md#freeing-a-files-space-od2-step-4). Serves the `prepare` stage of a decision.
+Needs: OD2's third step. The owner's decision of 2026-12-11 on [#1287](https://github.com/dream-num/openworkspace/issues/1287); the design is [Freeing a file's space](DESIGN.md#freeing-a-files-space-od2-step-4). Serves the `prepare` stage of a decision.
 
 - [x] The contract in `platform/core/src/file-parts.ts`: `fileSpaceOperations`, what they answer, `files.file.space.freed`; on the documents port `freedPart`, and which lately come parts the content has named in the answer of `PARTS_IN_USE`.
 - [x] The dropped removal taken out, migration 831 left as it is.

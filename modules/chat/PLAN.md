@@ -131,7 +131,7 @@ Proves: HAT-71 to HAT-74 in `server/space-agent.test.ts`, over HTTP and MCP on b
 
 - [x] CA9. A service identity for one space survives manager turnover, obeys the organization switch and uses shared evidence through the model queue. See [the API scenario](../../apps/api/src/chat-space-owned.test.ts).
 - [x] CA10. Show ownership and mention mode before appointment, group optional settings and keep actions reachable across Google and Slack.
-- [x] CA11. Show open threads under groups and spaces. Filter all threads, find replies and jump to both timelines ([#1438](https://github.com/dream-num/open-workspace/pull/1438)).
+- [x] CA11. Show open threads under groups and spaces. Filter all threads, find replies and jump to both timelines ([#1438](https://github.com/dream-num/openworkspace/pull/1438)).
 - [x] CA12. Share the name and appearance editor with Copilot, protect group profiles and keep the thread drawer and dialog aligned.
 
 ## CA2: Public answers
@@ -212,7 +212,7 @@ Check a missing member against an existing room, a departed author, an erased au
 
 Verify CHAT-015 across API processes, including a retry at the minute boundary. Test mixed workload admission, actual delivery, recovery after overload and a live process losing Redis. Keep throughput and delivery latency separate. Run the challenge soak only after the short gate passes with every offer submitted.
 
-[RT1](https://github.com/dream-num/open-workspace/issues/1359) implements the [delivery design](DESIGN.md#live-delivery-at-scale). The load target remains a separate release gate under [0064](../../docs/decisions/0064-load-figures-wait-for-the-second-phase.md).
+[RT1](https://github.com/dream-num/openworkspace/issues/1359) implements the [delivery design](DESIGN.md#live-delivery-at-scale). The load target remains a separate release gate under [0064](../../docs/decisions/0064-load-figures-wait-for-the-second-phase.md).
 
 1. Exercise local contention, rollback, unrelated organizations, mixed stores, idempotent retries and cursor order against PostgreSQL. Run the same message and reader contracts on SQLite and in memory.
 2. Compare bulk decisions to single checks through removal and a failed check. Exercise audience isolation, replay before live traffic, a slow reader, unsubscribe and session revocation with and without the Rust index.
@@ -244,7 +244,7 @@ A forwarded copy keeps the first message's conversation, author and time through
 - [x] Let a manager select a fixed destination and supervise active rules through Space settings and the published capabilities.
 - [x] Deliver new messages in order through Matrix and the outside target queue, preserve original Drive access, and stop a revoked queued send before it reaches the endpoint.
 - [x] Show members the destination in the header and notify active managers of a stopped rule. Let administrators inspect, pause and remove rules and set per-source outside policy.
-- [x] Bind group conversations and spaces to a department in Admin and apply the chosen-departments policy to pending sends and file copies. [Owner decision](https://github.com/dream-num/open-workspace/issues/506#issuecomment-7252186502).
+- [x] Bind group conversations and spaces to a department in Admin and apply the chosen-departments policy to pending sends and file copies. [Owner decision](https://github.com/dream-num/openworkspace/issues/506#issuecomment-7252186502).
 
 - [x] Let a source member open and page through the people the installed channel app can identify. Withhold members when the provider, saved route, source or viewer no longer permits it. The [desktop case](../../tests/chat-rule-members.spec.ts) covers deliberate keyboard access and pagination.
 
