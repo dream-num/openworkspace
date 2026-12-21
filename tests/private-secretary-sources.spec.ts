@@ -89,8 +89,10 @@ for (const database of ["sqlite", "postgres"]) test(database + ": a member selec
       const question = "Find the sales record for op-1.";
       await panel.getByRole("button", { name: "Tools", exact: true }).click();
       await panel.getByRole("menuitem", { name: "Settings" }).click();
-      const settings = member.getByRole("dialog", { name: "Personal settings" });
+      const settings = member.locator(".ac-shell");
       await settings.getByRole("link", { name: "Workspace apps" }).click();
+      await expect(member).toHaveURL(/#\/agent\/apps$/);
+      await expect(settings.getByRole("region", { name: "Connected apps", exact: true })).toBeVisible();
       await expect(settings.locator('.ac-nav-link[href="#/connections"]')).toHaveAttribute("href", "#/connections");
       await expect(settings.locator('a[href="#/admin/p/automation.connectors"]')).toHaveCount(0);
       await member.goBack();
