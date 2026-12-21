@@ -5,10 +5,14 @@ const colleague = (department: string, name: string, localName: string, title: s
   department, name: text(name, localName), title: text(title, localTitle), line: text(line, localLine),
 });
 
+type CommentTarget = "question" | "decision" | "handoff" | Text | `${"B" | "E" | "F" | "G" | "H"}${number}`;
+const comment = (speaker: number, at: CommentTarget, en: string, zh: string) => ({ speaker, at, text: text(en, zh) });
+
 interface Team {
   // The five speakers use the case's existing job titles. Northstar keeps its original company directory.
   leads: [Text, Text, Text, Text, Text] | null;
   colleagues: ReturnType<typeof colleague>[];
+  comments: ReturnType<typeof comment>[];
   brief: Text;
   share: Text;
   meetings: [Text, Text];
@@ -18,6 +22,11 @@ interface Team {
 
 export const starterTeams: Record<Exclude<StarterPackId, "blank">, Team> = {
   "small-team": {
+    comments: [
+      comment(0, "question", "Can you confirm we count a team only after a second editor makes a change?", "再确认一下，第二位协作者实际编辑后才算激活，对吗？"),
+      comment(2, "F3", "I have six teams stuck on invitations. Is it realistic to move all six into Friday’s count?", "六支团队卡在邀请页。周五前能把这六支都算进来吗？"),
+      comment(4, "decision", "Which teams should I invite to the first walkthrough? I have room for three.", "第一场实操课有三个名额，你建议先邀请哪几支团队？"),
+    ],
     leads: [text("Ava Reed", "许嘉禾"), text("Noah Park", "周亦辰"), text("Zoe Lin", "林小满"), text("Leo Price", "程越"), text("Sam Bell", "顾朗")],
     colleagues: [],
     brief: text("Help six teams invite a second editor before Friday.", "帮六个团队在周五前邀请第二位协作者。"),
@@ -27,6 +36,12 @@ export const starterTeams: Record<Exclude<StarterPackId, "blank">, Team> = {
     workflow: text("Check activation against the launch list", "对照上线名单核查激活情况"),
   },
   finance: {
+    comments: [
+      comment(0, "decision", "Can we keep the close on hold until the second bank file lands?", "银行第二份回单到齐前，能否先暂缓关账？"),
+      comment(1, "F3", "Does the second settlement receipt cover the missing $12,800 in full?", "第二笔结算回单能补齐差的 12,800 美元吗？"),
+      comment(5, "handoff", "Where should I attach the bank receipt so the controller can trace it back to this batch?", "银行回单附在哪里，方便财务主管追溯到这个批次？"),
+      comment(7, "G8", "I still see $700 unmatched. Can you check it against the exception list before sign-off?", "还有 700 美元未匹配，签字前能再对一下差异清单吗？"),
+    ],
     leads: [text("Diana Brooks", "姚敏"), text("Evan Wu", "吴俊杰"), text("Grace Tan", "谭静"), text("Alan Hughes", "陆衡"), text("Rosa Vega", "唐玥")],
     colleagues: [
       colleague("ACCT", "Ivy Shaw", "邵妍", "Ledger accountant", "总账会计", "The full merchant batch is in the ledger. I’ve marked the posting reference.", "商户批次已全额入账，我标出了记账凭证号。"),
@@ -40,6 +55,14 @@ export const starterTeams: Record<Exclude<StarterPackId, "blank">, Team> = {
     workflow: text("Prepare the reconciliation packet", "整理对账凭证"),
   },
   manufacturing: {
+    comments: [
+      comment(0, "question", "Can the night shift finish inspection before the dispatch window closes?", "发运窗口关闭前，夜班能完成检验吗？"),
+      comment(2, "F3", "I’ve assumed the second station can clear 30 more pieces. Can you check the staffing plan?", "我按第二工位多检 30 件估算，麻烦核对一下排班。"),
+      comment(3, "decision", "Please confirm lot 412 stays on hold until Quality signs the release.", "请确认 412 批次在质量部门签字前继续隔离。"),
+      comment(1, "G8", "We have 180 technician minutes left. Can we keep the last 18 for a second check?", "还剩 180 分钟工时，能留出最后 18 分钟做复检吗？"),
+      comment(4, "handoff", "Which inspection record should travel with the shipment?", "随货发出的是哪份检验记录？"),
+      comment(5, "H8", "Does the time saved here include the move between inspection stations?", "这部分节省的工时算上工位切换时间了吗？"),
+    ],
     leads: [text("Maya Brooks", "赵晴"), text("Jason Gu", "顾海涛"), text("Nina Hart", "何佳"), text("Victor Lau", "刘立"), text("Grace Li", "李瑛")],
     colleagues: [
       colleague("PROD", "Dean Miller", "郭旭", "Rework technician", "返工技师", "I’ve split the 48 pieces by defect so we can run the first tray now.", "48 件已按缺陷分盘，第一盘现在就能返工。"),
@@ -57,6 +80,13 @@ export const starterTeams: Record<Exclude<StarterPackId, "blank">, Team> = {
     workflow: text("Compile the lot release evidence", "汇总批次放行依据"),
   },
   engineering: {
+    comments: [
+      comment(0, "question", "Should the rollout gate use each endpoint’s error allowance? The fleet average looks healthy.", "整体均值正常，放量时是否按每个接口的错误上限来判断？"),
+      comment(2, "F3", "Can you verify the 72 failed checkouts came from the replay with the cache fix enabled?", "能确认这 72 次结账失败来自启用缓存修复后的回放吗？"),
+      comment(1, "decision", "Will you keep traffic at 5% until the last endpoint passes its replay?", "最后一个接口回放通过前，流量先维持在 5% 可以吗？"),
+      comment(3, "G8", "Which endpoint still accounts for the 40 failures over budget?", "剩下超出上限的 40 次失败来自哪个接口？"),
+      comment(5, "handoff", "Can you link the replay trace here for the next on-call engineer?", "方便把回放记录贴在这里，交给下一班值班工程师吗？"),
+    ],
     leads: [text("Tessa Green", "宋南"), text("Arjun Rao", "沈言"), text("Alex Kim", "金宁"), text("Eli Davis", "赵哲"), text("Leah King", "方雨")],
     colleagues: [
       colleague("PLAT", "Ian Woods", "乔安", "Reliability engineer", "可靠性工程师", "The checkout trace spikes only when the cache is cold.", "只有冷缓存时，结账链路的延迟才会突增。"),
@@ -71,6 +101,12 @@ export const starterTeams: Record<Exclude<StarterPackId, "blank">, Team> = {
     workflow: text("Assemble the canary release report", "汇总灰度发布报告"),
   },
   "sales-support": {
+    comments: [
+      comment(0, "question", "Should Bluepeak stay out of the committed forecast until Support confirms the fix?", "客服确认修复前，Bluepeak 是否先不计入承诺业绩？"),
+      comment(2, "F3", "Would the buyer’s acceptance email justify raising the probability to 80%?", "客户的验收邮件足以把赢单概率提高到 80% 吗？"),
+      comment(1, "decision", "Can you send me the export test result before I meet Procurement?", "我去见采购前，能把导出复测结果发给我吗？"),
+      comment(5, "G8", "Does the $225,000 forecast include all 200 expansion seats exactly once?", "22.5 万美元的预测里，扩容的 200 席有没有重复计算？"),
+    ],
     leads: [text("Jade Harrison", "谢岚"), text("Carlos Ruiz", "王恺"), text("Bella Song", "宋予"), text("Tom Wu", "吴星"), text("Kate Nash", "黄芮")],
     colleagues: [
       colleague("SUP", "Wes Black", "庄衡", "Escalation engineer", "升级支持工程师", "I can reproduce the export issue on Bluepeak’s largest report.", "用 Bluepeak 最大的报表可以复现导出问题。"),
@@ -84,6 +120,12 @@ export const starterTeams: Record<Exclude<StarterPackId, "blank">, Team> = {
     workflow: text("Review expansion evidence", "核查增购依据"),
   },
   "hr-admin": {
+    comments: [
+      comment(0, "question", "Which Monday hires need a laptop ready before their first call?", "周一入职的同事里，谁需要在第一场会议前拿到电脑？"),
+      comment(1, "F3", "Can you confirm the four local pickups have separate asset tags from the loan units?", "请确认本地领取的四台电脑和借用机使用不同的资产编号。"),
+      comment(2, "decision", "Who can sign out the two loan laptops if the shipment slips again?", "如果快递再次延误，谁可以办理两台备用机的借用手续？"),
+      comment(5, "G8", "We’re one device short across the teams. Who gets the spare?", "各团队合计还缺一台设备，备用机优先给谁？"),
+    ],
     leads: [text("Julia Lane", "江颖"), text("Henry Ma", "马尧"), text("Lena Ross", "许芸"), text("Aaron Patel", "卢瑞"), text("Kay Wang", "汪凯")],
     colleagues: [
       colleague("IT", "Eric Powell", "姜诚", "Device technician", "终端技术员", "Two loaners are imaged. Their asset numbers are in the temporary issue log.", "两台借用电脑已装好系统，资产编号记在临时领用表。"),
@@ -96,6 +138,11 @@ export const starterTeams: Record<Exclude<StarterPackId, "blank">, Team> = {
     workflow: text("Check onboarding equipment", "核对入职设备"),
   },
   "legal-procurement": {
+    comments: [
+      comment(0, "question", "Can we send the amendment request before the renewal notice deadline?", "能在续约通知截止前发出变更申请吗？"),
+      comment(1, "F3", "Does the supplier’s 300-seat floor leave enough room above the 280 active accounts?", "目前活跃账号 280 个，供应商规定的 300 席下限够留出余量吗？"),
+      comment(2, "decision", "Please check that the amendment removes the old 400-seat minimum from the order form.", "请核对补充协议是否已从订单中删除原有的 400 席下限。"),
+    ],
     leads: [text("Olivia Blake", "章宁"), text("Liam Shaw", "邱凯"), text("Shreya Das", "徐然"), text("David Cho", "曹原"), text("Iris Stone", "石慧")],
     colleagues: [
       colleague("PROC", "Cole Dean", "周峻", "Supplier manager", "供应商经理", "The supplier will hold the reduced minimum until the renewal notice date.", "供应商同意把降低后的最低采购量保留到续约通知日。"),
@@ -107,6 +154,14 @@ export const starterTeams: Record<Exclude<StarterPackId, "blank">, Team> = {
     workflow: text("Compare usage with renewal terms", "比对用量与续约条款"),
   },
   "retail-ops": {
+    comments: [
+      comment(0, "question", "Can East keep the offer live while the transfer is in transit?", "调拨货还在路上，东店可以继续促销吗？"),
+      comment(2, "F3", "Should I count the 150 units only when East scans the delivery?", "这 150 件要等东店扫码收货后才计入可售库存吗？"),
+      comment(1, "decision", "There are 480 confirmed orders. Should we pause new orders until we cover the last 30?", "已确认 480 单。补齐最后 30 件之前，要暂停接新单吗？"),
+      comment(3, "G8", "Can you check which stores still contribute to the $1,090 margin at risk?", "剩余 1,090 美元毛利风险来自哪些门店，能核对一下吗？"),
+      comment(4, "handoff", "Where should the receiving team record damaged stock?", "收货同事在哪里登记破损商品？"),
+      comment(5, "H8", "Does this reduction exclude returns still waiting for inspection?", "风险降幅里已剔除待检退货了吗？"),
+    ],
     leads: [text("Mia Adams", "姜琳"), text("Jack Wong", "王浩"), text("Chloe Ray", "苏雪"), text("Isaac Lim", "林达"), text("Amy Park", "郑佳")],
     colleagues: [
       colleague("STORES", "Sonya Hill", "乔敏", "Central store manager", "中心店店长", "Central can release 150 units without touching pickup orders.", "中心店能调出 150 件，不会影响已预订的自提订单。"),
@@ -123,6 +178,12 @@ export const starterTeams: Record<Exclude<StarterPackId, "blank">, Team> = {
     workflow: text("Reconcile offers with available stock", "对照促销订单与可售库存"),
   },
   "consulting-agency": {
+    comments: [
+      comment(0, "question", "Will Helios accept one workshop now and a priced follow-up?", "Helios 能接受先做一场工作坊，后续场次另行报价吗？"),
+      comment(2, "F3", "Can you verify the research reuse saves 40 hours including preparation?", "请确认复用研究材料能节省 40 小时，已含准备时间。"),
+      comment(1, "decision", "May I send the change order for the 18 hours outside the signed scope?", "超出已签范围的 18 小时，我可以发变更单了吗？"),
+      comment(5, "G8", "How much of the remaining $7,320 can we bill this month?", "剩余 7,320 美元里，本月可以结算多少？"),
+    ],
     leads: [text("Amelia Cruz", "梁璐"), text("Oscar Wright", "陆泽"), text("Aria Evans", "钱菲"), text("Oliver Roy", "傅远"), text("Mona Shah", "高瑶")],
     colleagues: [
       colleague("DLV", "Finn Yates", "马扬", "Research consultant", "研究顾问", "The interviews from discovery cover both workshops. We can reuse the transcripts.", "前期访谈已覆盖两场研讨会，可以复用访谈记录。"),
@@ -136,6 +197,12 @@ export const starterTeams: Record<Exclude<StarterPackId, "blank">, Team> = {
     workflow: text("Prepare the Helios change order", "准备 Helios 变更单"),
   },
   "marketing-brand": {
+    comments: [
+      comment(0, "question", "Can we keep search spend flat until the landing page test closes?", "落地页测试结束前，搜索广告预算先保持不变好吗？"),
+      comment(2, "F3", "Is the target of 340 orders net of cancellations?", "340 单的目标已经扣除取消订单了吗？"),
+      comment(1, "decision", "Which checkout variant should we send paid visitors to first?", "付费流量先进入哪个结账版本？"),
+      comment(5, "G8", "Can you confirm the $13,040 contribution uses the same attribution window?", "请确认 13,040 美元的净贡献采用了相同的归因周期。"),
+    ],
     leads: [text("Ida Woods", "沈璇"), text("Max Grant", "郑航"), text("Mila Dunn", "孙禾"), text("Louis King", "罗维"), text("Nora Wu", "吴薇")],
     colleagues: [
       colleague("BRAND", "Ruby Carter", "魏薇", "Visual designer", "视觉设计师", "The new page puts the offer above the fold on mobile.", "新版移动页面首屏就能看到优惠。"),
@@ -148,6 +215,13 @@ export const starterTeams: Record<Exclude<StarterPackId, "blank">, Team> = {
     workflow: text("Collect campaign conversion results", "汇总投放转化结果"),
   },
   "logistics-supply": {
+    comments: [
+      comment(0, "question", "How late can we hold the express reservation for the north route?", "北线的加急运力最晚能保留到几点？"),
+      comment(1, "F3", "Can the return truck really free up 32 pallet positions before 17:30?", "回程车能在 17:30 前腾出 32 个托位吗？"),
+      comment(2, "decision", "Who will call dispatch when the truck clears the gate?", "车辆过闸后由谁通知调度？"),
+      comment(3, "G8", "Can you reserve five express trucks while we wait for the gate scan?", "等闸口扫码期间，能先预留五辆加急车吗？"),
+      comment(5, "handoff", "If we miss the cutoff, who can approve the two extra trucks?", "如果错过截止时间，谁能批准再加两辆车？"),
+    ],
     leads: [text("Owen Fisher", "谢东"), text("Jenna Moore", "张琪"), text("Jon Chen", "陈杭"), text("Aisha Khan", "李悦"), text("Peter Hall", "卢舟")],
     colleagues: [
       colleague("FLEET", "Dana Wolf", "白晨", "Route planner", "线路规划师", "The north truck can return via Gate 2 without crossing the outbound queue.", "北线车可以从二号门返回，绕开出库队列。"),
@@ -163,6 +237,14 @@ export const starterTeams: Record<Exclude<StarterPackId, "blank">, Team> = {
     workflow: text("Prepare the carrier booking", "准备承运预订材料"),
   },
   "construction-engineering": {
+    comments: [
+      comment(0, "question", "Which quantities can we certify on claim 07 today?", "第七期申报中，今天能签认哪些工程量？"),
+      comment(2, "F3", "Please check the additional 140 m² against the joint survey before we use 1,240 m².", "采用 1,240 平方米前，请对照联测记录核实新增的 140 平方米。"),
+      comment(1, "decision", "Can we issue a partial certificate while the facade team reviews the balance?", "幕墙班组复核余量期间，可以先出具部分支付证书吗？"),
+      comment(3, "G8", "Which unsigned items make up the remaining $5,280?", "剩余 5,280 美元对应哪些未签认项目？"),
+      comment(4, "handoff", "Could you attach the marked elevation drawing to this exception?", "能把标注过的立面图附在这项差异记录上吗？"),
+      comment(5, "H8", "Does the reduction match the verified area at the contracted unit rate?", "核减金额是否等于核实面积乘以合同单价？"),
+    ],
     leads: [text("Dan Walker", "周建国"), text("Sara Chan", "陈丽"), text("George Bell", "孔卓"), text("Louis Tran", "董平"), text("Claire Ward", "陶敏")],
     colleagues: [
       colleague("SITE", "Ming Ho", "贺铭", "Facade engineer", "幕墙工程师", "The east elevation is finished. The west return is still behind the scaffold.", "东立面已完成，西侧转角仍被脚手架遮挡。"),
@@ -180,6 +262,13 @@ export const starterTeams: Record<Exclude<StarterPackId, "blank">, Team> = {
     workflow: text("Assemble claim 07 evidence", "汇编第 07 期计量依据"),
   },
   "healthcare-clinic": {
+    comments: [
+      comment(0, "question", "Should Purchasing wait for the delivery count before placing today’s order?", "采购今天下单前是否需要等到货清点完成？"),
+      comment(1, "F3", "Can you confirm all 18 sealed boxes were received before we count 114?", "计入 114 盒之前，能确认那 18 盒已全部签收吗？"),
+      comment(2, "decision", "Who will sign the receipt and update the stock ledger?", "由谁签收并更新库存台账？"),
+      comment(3, "G8", "Have you rounded each item up to a full case before ordering these eight cases?", "这八箱下单前，每个品类都按整箱向上取整了吗？"),
+      comment(5, "handoff", "Where should the next shift log any discrepancy with the packing slip?", "下一班发现装箱单有差异，应该登记在哪里？"),
+    ],
     leads: [text("Elise Young", "冯琳"), text("Eva Allen", "罗霞"), text("Mo Davis", "杜恒"), text("Irene Moon", "张雅"), text("Bill Kane", "薛飞")],
     colleagues: [
       colleague("PHARM", "Claire Han", "韩梅", "Receiving clerk", "收货员", "The 18 boxes are still sealed. I’ll count them against the packing slip.", "18 盒还没拆封，我来按装箱单点收。"),
@@ -194,6 +283,12 @@ export const starterTeams: Record<Exclude<StarterPackId, "blank">, Team> = {
     workflow: text("Prepare the replenishment order", "准备耗材补货单"),
   },
   "education-training": {
+    comments: [
+      comment(0, "question", "Can we confirm a lab place for every learner before the timetable goes out?", "发布课表前，能为每位学员确认实验课名额吗？"),
+      comment(2, "F3", "Has the teaching assistant confirmed the ten extra seats?", "助教确认能加开十个名额了吗？"),
+      comment(1, "decision", "Can you ask the four learners to confirm their move to the parallel class?", "请联系四位学员，确认是否同意转到平行班。"),
+      comment(5, "G8", "Which three learners still need a place across the courses?", "各门课程合计还有哪三位学员没有排上？"),
+    ],
     leads: [text("Hazel Shah", "范芸"), text("Luke Mason", "柯明"), text("Tina Ray", "朱萌"), text("Alan Liu", "刘博"), text("Kelly Ford", "邓希")],
     colleagues: [
       colleague("FAC", "Jamie Long", "夏青", "Teaching assistant", "助教", "I can cover the ten-seat lab on Thursday afternoon.", "周四下午我能带十人实验班。"),
@@ -207,6 +302,16 @@ export const starterTeams: Record<Exclude<StarterPackId, "blank">, Team> = {
     workflow: text("Build the class allocation brief", "汇总班级分配方案"),
   },
   "simulated-company": {
+    comments: [
+      comment(0, text("Hold the October invoice.", "暂缓开具 10 月账单。"), "Can you confirm the invoice stays on hold until Legal replies in writing?", "法务书面回复前，请确认继续暂停开票。"),
+      comment(1, "E3", "The signed addendum says November. Can we use month 11 for the forecast?", "签字版补充协议写的是 11 月。预测可以按 11 月起算吗？"),
+      comment(2, text("Both dates use the same rate.", "两种日期都适用新价。"), "Does the October price change apply even with a November start?", "即使 11 月才生效，也按 10 月的新价结算吗？"),
+      comment(3, "H3", "Can you reconcile the $13,750 difference to one month of service?", "能核实 13,750 美元的差额是否对应一个月服务费吗？"),
+      comment(4, text("Before the billing run", "开票前的三项行动"), "Who should record the final decision if Legal replies after the cutoff?", "如果法务在截止后回复，由谁记录最终决定？"),
+      comment(5, "B3", "Has Globex confirmed all 250 seats for the renewal?", "Globex 确认续约全部 250 席了吗？"),
+      comment(6, text("Please confirm the billing contact.", "请确认收票联系人。"), "Can I send this wording to the customer after you verify the contact?", "你核实收票联系人后，我可以按这份文案回复客户吗？"),
+      comment(7, "G11", "Please check the revised $206,250 total before the quarterly review.", "季度评审前，请核对调整后的 206,250 美元合计。"),
+    ],
     leads: null,
     colleagues: [
       colleague("SALES", "Yara Hill", "赵岚", "Renewals manager", "续约经理", "Globex signed the addendum after we issued the original order.", "Globex 是在原订单出具后才签的补充协议。"),

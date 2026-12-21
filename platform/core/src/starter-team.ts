@@ -69,6 +69,14 @@ export function starterTeamScenario(pack: StarterPackDefinition, locale?: string
       "按 250 席算，差一个月就是 13,750 美元。如果增到 300 席，就差 16,500 美元。");
   return {
     people, marker, title, question, evidence, brief,
+    comments: team.comments.map(({ speaker, at, text }) => {
+      const note = { speaker, text: text[lang] };
+      if (typeof at === "object") return { ...note, kind: "doc" as const, quote: at[lang] };
+      if (at === "question" || at === "decision" || at === "handoff") {
+        return { ...note, kind: "doc" as const, quote: { question, decision, handoff }[at] };
+      }
+      return { ...note, kind: "sheet" as const, cell: at };
+    }),
     greeting: say("Welcome! ", "欢迎加入！") + brief,
     spreadsheet: say("Here’s the spreadsheet. ", "表格发你了。") + (review
       ? review.focus[lang] + say(" is on row 3. Try editing F3 and compare the totals.", "在第 3 行，试着改一下 F3，对比最后一行的合计。")

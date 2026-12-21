@@ -285,7 +285,16 @@ test("each non-empty starter pack previews the same people and opening messages 
       assert.equal(story.people.length, starterTeamSize(pack.id));
       assert.equal(new Set(story.people.map(person => memberPicture(person.id, undefined))).size, story.people.length);
       assert.deepEqual(story.people.map(person => person.id), starterTeamScenario(pack, "en-US").people.map(person => person.id));
-      for (const line of [story.brief, story.greeting, story.slides, story.workflow, story.discussion.at(-1)!.text,
+      assert.equal(story.comments.length, Math.min(8, Math.ceil(story.people.length / 2)), pack.id);
+      assert.equal(new Set(story.comments.map(note => note.speaker)).size, story.comments.length);
+      assert.ok(story.comments.some(note => note.kind === "doc"));
+      assert.ok(story.comments.some(note => note.kind === "sheet"));
+      const memo = pack.samples.find(sample => sample.kind === "doc")!.body[locale === "zh-CN" ? "zh-CN" : "en"];
+      for (const note of story.comments) {
+        assert.ok(story.people[note.speaker], pack.id);
+        if (note.kind === "doc") assert.ok(memo.includes(note.quote), pack.id);
+      }
+      for (const line of [story.brief, ...story.comments.map(note => note.text), story.greeting, story.slides, story.workflow, story.discussion.at(-1)!.text,
         ...story.meetings.map(meeting => meeting.title), ...story.steps.map(step => step.title)]) {
         assert.equal(copy.has(line), false, line);
         assert.equal(/\p{Script=Han}/u.test(line), locale === "zh-CN", line);
