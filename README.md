@@ -124,7 +124,7 @@ pnpm test:e2e    # End-to-end Playwright suite on the production build
 pnpm verify      # Run all four checks above in order
 ```
 
-Other workspace scripts in [package.json](package.json): `pnpm covers`, `pnpm extensions`, `pnpm new:module`, `pnpm modules`, `pnpm postgres`, `pnpm db:move`, `pnpm storage:move`, `pnpm admin:first`, `pnpm account:recover`, `pnpm build:client`, `pnpm test:client`, `pnpm sbom`, `pnpm bench:300`, `pnpm test:capacity`, `pnpm eval:agent-host`, `pnpm stability:baseline`, `pnpm stability:freeze`.
+Other workspace scripts in [package.json](package.json): `pnpm covers`, `pnpm extensions`, `pnpm new:module`, `pnpm modules`, `pnpm postgres`, `pnpm db:move`, `pnpm storage:move`, `pnpm admin:first`, `pnpm account:recover`, `pnpm build:client`, `pnpm test:client`, `pnpm run sbom`, `pnpm bench:300`, `pnpm test:capacity`, `pnpm eval:agent-host`, `pnpm stability:baseline`, `pnpm stability:freeze`.
 
 ### Repository layout
 

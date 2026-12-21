@@ -41,7 +41,7 @@ Include as much of the following as you can so we can reproduce and assess the r
 
 Every release produced by [.github/workflows/release.yml](.github/workflows/release.yml) includes:
 
-- A deterministic, machine-readable **CycloneDX 1.5 JSON SBOM** (`open-workspace.sbom.cdx.json`) generated from `package.json`, workspace manifests, and `pnpm-lock.yaml` via `pnpm sbom` ([scripts/sbom.mjs](scripts/sbom.mjs)).
+- A deterministic, machine-readable **CycloneDX 1.5 JSON SBOM** (`open-workspace.sbom.cdx.json`) generated from `package.json`, workspace manifests, and `pnpm-lock.yaml` via `pnpm run sbom` ([scripts/sbom.mjs](scripts/sbom.mjs)).
 - Third-party license notices (`third-party-licenses.txt`; see [NOTICE](NOTICE) and [docs/licenses.md](docs/licenses.md)).
 - A SHA-256 digest manifest (`SHA256SUMS`).
 - **Sigstore keyless OIDC signatures** (`.sigstore.json` bundles produced with `cosign sign-blob`) and **GitHub build provenance and SBOM attestations** (`actions/attest-build-provenance` and `actions/attest-sbom`).

@@ -18,5 +18,5 @@ Third-Party Components and Separate Licenses:
 2. Other Third-Party Software
    All other third-party dependencies retain their respective licenses and
    copyright notices. See docs/licenses.md for the dependency inventory and run
-   `pnpm build` to generate dist/third-party-licenses.txt (or `pnpm sbom` for a
+   `pnpm build` to generate dist/third-party-licenses.txt (or `pnpm run sbom` for a
    machine-readable CycloneDX 1.5 SBOM).

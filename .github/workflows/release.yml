@@ -127,7 +127,7 @@ jobs:
         env:
           SOURCE_DATE_EPOCH: ${{ steps.meta.outputs.source_date_epoch }}
           RELEASE_VERSION: ${{ steps.meta.outputs.version }}
-        run: pnpm sbom --out dist/open-workspace.sbom.cdx.json --version "$RELEASE_VERSION"
+        run: pnpm run sbom --out dist/open-workspace.sbom.cdx.json --version "$RELEASE_VERSION"
 
       - uses: actions/download-artifact@v4
         with:
@@ -172,6 +172,9 @@ jobs:
           node -e '
             const fs = require("node:fs");
             const bom = JSON.parse(fs.readFileSync("dist/release/open-workspace.sbom.cdx.json", "utf8"));
+            if (bom.metadata?.component?.version !== process.env.RELEASE_TAG.slice(1)) {
+              throw new Error("SBOM version does not match the release tag");
+            }
             if (bom.bomFormat !== "CycloneDX" || bom.specVersion !== "1.5" || !Array.isArray(bom.components) || bom.components.length === 0) {
               throw new Error("Invalid CycloneDX 1.5 SBOM");
             }
