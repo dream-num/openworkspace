@@ -149,6 +149,10 @@
   @keyframes ow-connection-grace {
     from, to { max-inline-size: 0; overflow: hidden; visibility: hidden; }
   }
+  @media (prefers-reduced-motion: no-preference) {
+    .ow-save-progress { animation: ow-save-spin 750ms linear infinite; }
+  }
+  @keyframes ow-save-spin { to { transform: rotate(1turn); } }
 
   .panel-button[aria-busy="true"] { cursor: progress; }
   @media (prefers-reduced-motion: no-preference) {

@@ -59,6 +59,8 @@ The SDK's Board keeps its full-bleed canvas layout: the left floating tool strip
 
 On desktop the application draws no top header bar and no menu bar: a floating top-start capsule (`20px` inset, shifting right when Univer's docked 260px shape sidebar opens) holds the **Whiteboard menu** logo dropdown (with **Whiteboard home** / return link and Star at the top), inline file name editing, save status, collaborator avatars, and **Share** (plus side panels and account in packs where the editor frame owns workspace places). Defined in [board.ts](../../../modules/office/client/board.ts).
 
+Both interface packs reserve 28px for save status. While saving or reconnecting, an 18px progress ring replaces the saved cloud in place. The ring stays still with reduced motion. Hover and screen readers give the full status. A failed save offers **Retry save** in the same space. The [editor test](../../../tests/editors.spec.ts) checks that the panel and **Share** stay in place through an edit and a dropped connection.
+
 | Section | Entry | Verdict | How, or why not | Verified |
 | --- | --- | --- | --- | --- |
 | Whiteboard menu | Whiteboard home (or Return to …) | Available | Flushes pending changes and returns to the Whiteboard home page or caller route | `tests/board-starters.spec.ts`, `tests/editors.spec.ts` |

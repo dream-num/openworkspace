@@ -75,7 +75,7 @@
 .editor-float-divider { flex: 0 0 auto; width: 1px; height: var(--ow-control-height-20); margin-inline: 2px; background: var(--ow-color-divider); }
 .editor-float .editor-name { max-width: min(24vw, 240px); margin-inline-end: 0; }
 .editor-float .editor-name > span, .editor-float .editor-name > input { height: var(--ow-control-height-28); font: var(--ow-font-weight-medium) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-display); }
-.editor-float .save-status { translate: 0; padding: 0 4px; }
+.editor-float .save-status { flex: 0 0 28px; justify-content: center; translate: 0; padding: 0; }
 .editor-float .editor-return { margin-inline-start: 2px; }
 .editor-float .editor-share > .popover-trigger { gap: 6px; height: var(--ow-control-height-32); padding-block: 0; padding-inline: 12px 8px; border-radius: var(--ow-radius-16); }
 @media (max-width: 1080px) {

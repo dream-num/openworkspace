@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
-import { navigation, row, saved, openProduct, menu, editorMenu, resource, downloadSnapshot, madeSheet, startEmpty } from "./support/workspace";
+import { navigation, row, saved, openProduct, menu, editorMenu, resource, downloadSnapshot, madeSheet, startEmpty, tool } from "./support/workspace";
 import { resetPreferences } from "./support/localization";
 
 // The editors in the editor shell: what a person does in a file, and what the shell does around it.
@@ -865,6 +865,57 @@ test("Smart Tables: compact single-row header without menubar, More actions menu
     await editorMenu(page, "语言", "English").catch(() => {});
   }
   await expect(page.getByRole("button", { name: "More actions", exact: true })).toBeVisible({ timeout: 15_000 });
+});
+
+test("Whiteboard keeps the floating panel and Share in place while saving and reconnecting", async ({ page, request }) => {
+  test.setTimeout(90_000);
+  const { id } = await tool(request, "office_document_create", { kind: "board", name: "Sprint architecture" });
+
+  const reconnect = Promise.withResolvers<void>();
+  let disconnect: (() => Promise<void>) | undefined;
+  await page.routeWebSocket(/\/universer-api\/comb\/connect/, socket => {
+    const server = socket.connectToServer();
+    if (!disconnect) disconnect = async () => { await socket.close(); await server.close(); };
+    else server.onMessage(async message => { await reconnect.promise; socket.send(message); });
+  });
+  await page.goto(`/#/file/${id}`);
+  await saved(page, 30_000);
+  await page.evaluate(() => document.fonts.ready);
+  const panel = page.locator(".editor-float");
+  const status = panel.getByRole("status");
+  const share = panel.getByRole("button", { name: "Share", exact: true });
+  const positions = () => Promise.all([panel.boundingBox(), status.boundingBox(), share.boundingBox()]);
+  const initial = await positions();
+  const icon = status.locator("svg");
+  const savedPath = await icon.locator("path").getAttribute("d");
+
+  // Hold submission while the board saves a new text element.
+  const submit = Promise.withResolvers<void>();
+  await page.route("**/universer-api/comb/**", async route => {
+    if (route.request().method() === "POST") await submit.promise;
+    await route.continue();
+  });
+  try {
+    await page.getByRole("button", { name: "Text", exact: true }).click();
+    await page.locator(".univer-host").click({ position: { x: 480, y: 320 } });
+    await page.keyboard.type("New idea");
+    await page.locator(".univer-host").click({ position: { x: 780, y: 450 } });
+    await expect(status).toHaveText("Saving…");
+    await expect(status).toHaveAttribute("title", "Saving…");
+    await expect(icon).toHaveCSS("animation-name", "ow-save-spin");
+    expect(await positions()).toEqual(initial);
+  } finally { submit.resolve(); }
+  await saved(page, 20_000);
+  try {
+    await disconnect!();
+    await expect(status).toHaveText("Trying to connect…");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(icon).toHaveCSS("animation-name", "none");
+    expect(await positions()).toEqual(initial);
+  } finally { reconnect.resolve(); }
+  await saved(page, 20_000);
+  await expect(icon.locator("path")).toHaveAttribute("d", savedPath!);
+  expect(await positions()).toEqual(initial);
 });
 
 test("Whiteboard: full-bleed canvas with floating top-start logo menu, inline rename, Share, non-overlap and exit", async ({ page }, info) => {
