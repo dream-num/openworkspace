@@ -217,11 +217,20 @@ for (const pack of ["google", "slack"]) {
     await expect(results.getByText("No readable sources matched your search.")).toBeVisible();
     await results.getByRole("button", { name: "Clear filters" }).click();
     await expect(notes).toBeVisible();
-    // A new file can already be visible in the catalog while its passages are still being indexed.
-    await page.route("**/capabilities/knowledge.search", route => route.fulfill({ json: { passages: [] } }), { times: 1 });
+    // The final visibility check can empty a page while the catalog and later pages still have matches.
+    const nextPage = await tool(request, "knowledge_search", { query: word + " budget", ranking: "keyword" });
+    await page.route("**/capabilities/knowledge.search", route => route.fulfill({
+      json: route.request().postDataJSON().cursor === "next" ? nextPage : { passages: [], nextCursor: "next" },
+    }), { times: 2 });
     await search.fill(word + " budget");
     await expect(names.getByRole("link", { name: word + " budget" })).toHaveAttribute("href", "#/file/" + named.id);
     await expect(results.getByText("No readable sources matched your search.")).toHaveCount(0);
+    const more = results.getByRole("button", { name: "More sources" });
+    await expect(more).toBeVisible();
+    await more.click();
+    await expect(names).toHaveCount(0);
+    await expect(results.getByRole("link", { name: word + " budget" })).toHaveCount(1);
+    await expect(more).toHaveCount(0);
     await search.fill(word + "missing");
     await search.press("Enter");
     await expect(results.getByText("No readable sources matched your search.")).toBeVisible();

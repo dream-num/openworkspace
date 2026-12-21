@@ -329,14 +329,14 @@ function SearchBody({ files, initial = "", scope, name, newTab, zone = displayTi
       {answer.found && <PassageLinks files={files} passages={answer.sources} name={name} newTab={newTab} highlight={query}/>}</section>}
     {results?.unavailableModules?.length ? <p role="status">{t("workspace.search.partial", { sources: results.unavailableModules.join(", ") })}</p> : null}
     {names}
-    {results && (results.passages.length > 0 || !names) && <section aria-label={t("workspace.search.sources")}>
+    {results && (results.passages.length > 0 || results.nextCursor || !names) && <section aria-label={t("workspace.search.sources")}>
       <div className="ws-result-head">
         <h3>{t("workspace.search.sources")}</h3>
         {results.passages.length > 0 && <AiReportProblemMenu outputId={`search:${query.trim().slice(0, 120)}`} outputKind="search_result"/>}
       </div>
       {results.passages.length ? <>{Identity && <Identity>{identity => identity?.active && <button type="button" className="ws-ask" {...pendingButton(busy === "answer", Boolean(busy))} onClick={() => void ask()}>
         <AgentEntryMark size={24}/>{t("workspace.search.ask", { name: identity.name })}</button>}</Identity>}
-        <PassageLinks files={files} passages={results.passages} name={name} newTab={newTab} highlight={query} action={action}/></> : <p>{t("workspace.search.empty")}</p>}
+        <PassageLinks files={files} passages={results.passages} name={name} newTab={newTab} highlight={query} action={action}/></> : !results.nextCursor && <p>{t("workspace.search.empty")}</p>}
       {results.nextCursor && <button type="button" className="text-button" disabled={Boolean(busy)} onClick={() => search(undefined, results.nextCursor)}>{t("workspace.search.more")}</button>}
     </section>}
   </>;
