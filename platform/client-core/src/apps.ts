@@ -3,12 +3,13 @@ import type { IconComponent } from "./ui/symbol";
 import type { ComponentType, ReactNode } from "react";
 import type { FileCapabilities } from "@open-workspace/core/access";
 import type { AgentFace, FaceState } from "@open-workspace/core/agent-face";
-import type { CoverUnit, Scope } from "@open-workspace/core/api";
+import type { CoverUnit, Scope, Session } from "@open-workspace/core/api";
 import type { ApprovalAttachment, ApprovalFormSchema, ApprovalTemplateView } from "@open-workspace/core/approvals";
 import type { FeatureSuiteId } from "@open-workspace/core/feature-suites";
 import type { PlainDate, TimeZoneId } from "@open-workspace/core/localization";
 import type { ReturnTarget } from "@open-workspace/core/navigation";
 import type { WorkspaceRequest } from "@open-workspace/core/request";
+import { personalOnboardingSteps as orderedSteps, type PersonalOnboardingStep } from "@open-workspace/core/setup";
 import type { ResourceLinkDeclaration } from "@open-workspace/core/resource-links";
 import { registerResourceLinks, resetResourceLinks } from "./resource-links";
 import type { BrandSource } from "./brand";
@@ -570,6 +571,15 @@ export function personalOnboardingSteps(servicesOff?: readonly string[]): {
     SkillsStep ??= app.personalOnboarding.SkillsStep;
   }
   return { AgentStep, SkillsStep };
+}
+
+/** The account menu counts the same steps that the welcome page can show. */
+export function onboardingFor(who: Session, guest: boolean) {
+  const steps = personalOnboardingSteps(who.servicesOff);
+  let visibleSteps: readonly PersonalOnboardingStep[] = orderedSteps;
+  if (guest) visibleSteps = ["profile"];
+  else if (!who.modelsConfigured || !steps.AgentStep) visibleSteps = ["profile", "skills"];
+  return { ...steps, visibleSteps };
 }
 
 /** How long the page waits for an app to say where a person starts, before it shows where they start otherwise. */

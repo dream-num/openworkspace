@@ -18,7 +18,7 @@ import {
 } from "@open-workspace/core/setup";
 import { refreshSession } from "../account";
 import { Avatar } from "../AccountMenu";
-import { apps, personalOnboardingSteps as contributedOnboardingSteps, turnedOff } from "../apps";
+import { apps, onboardingFor, turnedOff } from "../apps";
 import { AuroraStage, BlurTitle, LazyHairlineStage, SpotlightSurface } from "../atmosphere";
 import { fetchSelfProfile, type ProfileState } from "../avatar";
 import { ProfileAvatarControls } from "../ProfileAvatarControls";
@@ -85,16 +85,7 @@ export default function PersonalOnboarding({
   );
   const modelReady = Boolean(who.modelsConfigured);
 
-  const { AgentStep, SkillsStep } = useMemo(
-    () => contributedOnboardingSteps(who.servicesOff),
-    [who.servicesOff],
-  );
-
-  const visibleSteps = useMemo<readonly PersonalOnboardingStep[]>(() => {
-    if (isGuest) return ["profile"];
-    if (!modelReady || !AgentStep) return ["profile", "skills"];
-    return ORDERED_STEPS;
-  }, [isGuest, modelReady, AgentStep]);
+  const { AgentStep, SkillsStep, visibleSteps } = useMemo(() => onboardingFor(who, isGuest), [who, isGuest]);
 
   const initialQueryStep = useMemo(() => {
     if (mode === "welcome") return undefined;

@@ -1,10 +1,10 @@
 import { useEffect, useState, type ReactNode } from "react";
-import type { User } from "@open-workspace/core/api";
+import type { Session, User } from "@open-workspace/core/api";
 import { personalOnboardingCapabilities, type PersonalOnboardingView } from "@open-workspace/core/setup";
 import { answerInvitation, sessionScope, signOut, switchWorkspace, useSession } from "./account";
 import { Avatar } from "./AccountMenu";
 import { AppearanceSection } from "./AppearanceControl";
-import { appById, notificationStream, personalSettingsRoute, turnedOff } from "./apps";
+import { appById, notificationStream, onboardingFor, personalSettingsRoute, turnedOff } from "./apps";
 import { DoNotDisturbEntry } from "./ui/DoNotDisturb";
 import { callCapability } from "./capabilities";
 import { openFeedbackDialog } from "./feedback/trigger";
@@ -36,7 +36,7 @@ import {
   X,
 } from "./ui/icons";
 
-function FirstTimeSetup({ guest }: { guest: boolean }) {
+function FirstTimeSetup({ who }: { who: Session }) {
   const t = useT();
   const [progress, setProgress] = useState<PersonalOnboardingView>();
   useEffect(() => {
@@ -49,7 +49,8 @@ function FirstTimeSetup({ guest }: { guest: boolean }) {
   }, []);
 
   if (!progress || progress.state === "completed") return null;
-  const remaining = progress.remainingSteps.filter(step => !guest || step === "profile").length;
+  const { visibleSteps } = onboardingFor(who, who.principal?.workspace?.role === "guest");
+  const remaining = progress.remainingSteps.filter(step => visibleSteps.includes(step)).length;
   if (!remaining) return null;
   const label = t("workspace.onboarding.menuEntry");
   const countLabel = t("workspace.onboarding.remaining", { count: remaining });
@@ -112,7 +113,7 @@ export default function AccountPanel({ workspaceItem, children }: { workspaceIte
       {children}
       {current ? <>
         <div className="account-quick" role="group" aria-label={t("workspace.account.quickActions")}>
-          {withAccounts && <FirstTimeSetup key={sessionScope(who)} guest={current.role === "guest"}/>}
+          {withAccounts && who && <FirstTimeSetup key={sessionScope(who)} who={who}/>}
           <a className="account-row" href={`#${personalSettingsRoute}`}>
             <Settings size={20}/>
             <span className="account-row-label">{t("workspace.settings")}</span>

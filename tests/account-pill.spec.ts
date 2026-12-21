@@ -97,15 +97,15 @@ test("only unfinished setup shares the account menu with Settings", async ({ bro
     const actions = member.getByRole("group", { name: "Quick actions" });
     const setup = actions.getByRole("link", { name: "First-time setup" });
     await expect(actions.locator(":scope > :first-child")).toHaveAccessibleName("First-time setup");
-    await expect(setup).toHaveAccessibleDescription("Steps remaining: 3");
+    await expect(setup).toHaveAccessibleDescription("Steps remaining: 2");
     await account.click();
     await call(member, "identity.onboarding.step.complete", { step: "profile" });
     await openMenu();
-    await expect(setup).toHaveAccessibleDescription("Steps remaining: 2");
+    await expect(setup).toHaveAccessibleDescription("Steps remaining: 1");
     await account.click();
     await call(member, "identity.onboarding.defer");
     await openMenu();
-    await expect(setup).toHaveAccessibleDescription("Steps remaining: 2");
+    await expect(setup).toHaveAccessibleDescription("Steps remaining: 1");
     await account.click();
     await call(member, "identity.onboarding.finish");
     await openMenu();
