@@ -2,6 +2,8 @@
   margin: 0; line-height: 1.6; color: var(--ow-color-on-surface-variant); font-size: 14px;
 }
 .psect .prj-action-help, .prj-action-archive p { margin-block: 12px; }
+.prj-action-help strong { display: block; color: var(--ow-color-on-surface); font-size: 16px; margin-block-end: 4px; }
+.pl-document small { color: var(--ow-color-on-surface-variant); white-space: nowrap; }
 .prj-action-template, .prj-action-grant, .prj-action-result, .prj-action-feedback {
   background: var(--ow-color-surface-container-low); border-radius: 12px;
   margin: 0; padding: 12px 16px; line-height: 1.6; font-size: 13px;

@@ -287,6 +287,7 @@ test("a progress report uses a template, protects retained files and leaves the 
   await expect(page.getByRole("button", { name: "Unlink", exact: true })).toBeVisible();
   await page.getByTestId("goal-open-report-modal-btn").click();
   const report = page.getByTestId("goal-report-modal");
+  await expect(report).toContainText("Where do things stand?");
   await expect(report.getByTestId("goal-report-prompt-input")).toHaveCount(0);
   await report.getByTestId("goal-generate-slide-btn").click();
   await expect(report.getByTestId("goal-generate-slide-btn")).toHaveAttribute("aria-pressed", "true");

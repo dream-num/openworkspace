@@ -280,7 +280,7 @@ function Review({ goal, canEdit, pending, perform, reload, reviewNotes: notes, s
   const configured = useModelsConfigured();
   const [reports, setReports] = useState<GoalReportArtifact[]>();
   const [failure, setFailure] = useState("");
-  const [created, setCreated] = useState<GoalReportArtifact>();
+  const [created, setCreated] = useState<Awaited<ReturnType<typeof projectApi.generateReport>>>();
   const [attempt, setAttempt] = useState(0);
   const counts = checklist(goal);
   useEffect(() => {
@@ -294,22 +294,20 @@ function Review({ goal, canEdit, pending, perform, reload, reviewNotes: notes, s
   const archiveNote = goal.archiveSnapshot?.note;
   const retention = projectRetention(goal);
   function generate() {
-    setCreated(undefined);
     perform(async () => {
       const report = await projectApi.generateReport({
         projectId: goal.id, format: "doc",
         purpose: "retrospective", useModel: configured, reviewNotes: notes.trim(),
-        ...(configured && { prompt: t("projects.panel.reportPrompt") }),
       });
       setCreated(report);
       setReports(current => [report, ...(current ?? []).filter(row => row.id !== report.id)]);
-      setNotes("");
+      if (!report.modelFallback) setNotes("");
       setAttempt((value) => value + 1);
       reload();
     }, "report");
   }
   return <>
-    <p className="prj-action-help">{t("projects.head.reviewLead")}</p>
+    <p className="prj-action-help"><strong>{t("projects.head.reviewQuestion")}</strong>{t("projects.head.reviewLead")}</p>
     <dl className="pl-totals">
       {(["tasks", "files", "meetings", "approvals", "findings"] as const).map(kind => <div key={kind}>
         <dt>{t(`projects.retro.totals.${kind}`)}</dt>
@@ -322,12 +320,12 @@ function Review({ goal, canEdit, pending, perform, reload, reviewNotes: notes, s
         placeholder={t("projects.panel.notesHint")} onChange={(event) => setNotes(event.target.value)}/></label>
       {retention && <small>{t(retention.message)}</small>}
       <div className="psect-tools">
-        <button type="button" className="psect-primary" {...pendingButton(pending === "report", !!pending, t("projects.retro.generating"))} onClick={generate}>{t("projects.panel.generate")}</button>
+        <button type="button" className="psect-primary" {...pendingButton(pending === "report", !!pending, t("projects.retro.generating"))} onClick={generate}>{t(created?.modelFallback && configured ? "projects.head.retry" : "projects.panel.generate")}</button>
         <span>{t(configured ? "projects.retro.help" : "projects.head.reviewTemplate")}</span>
       </div>
     </div>}
     {created && <div className="pl-notice" role="status">
-      {t("projects.retro.generated")}
+      {t(created.modelFallback ? "projects.head.fallback" : created.generatedByKind === "model" ? "projects.head.aiResult" : "projects.head.templateResult")}
       <SourceLink href={created.href} title={created.title}>{t("projects.panel.openDraft")}</SourceLink>
     </div>}
     <h3>{t("projects.panel.reports")}{reports && <small>{displayNumber(reports.length)}</small>}</h3>
@@ -340,6 +338,7 @@ function Review({ goal, canEdit, pending, perform, reload, reviewNotes: notes, s
           <div className="pl-document">
             <span className="pl-status" data-format={report.format}>{t(`projects.retro.format.${report.format}`)}</span>
             <SourceLink href={report.href} title={report.title}><bdi>{report.title}</bdi></SourceLink>
+            {report.generatedByKind !== "secretary" && <small>{t(report.generatedByKind === "model" ? "projects.retro.ai" : "projects.retro.template")}</small>}
           </div>
           <time dateTime={report.createdAt}>{when(report.createdAt, locale)}</time>
           {canEdit && report.resource.type === FILE_RESOURCE && report.format === "doc" && <ShareReview report={report}/>}

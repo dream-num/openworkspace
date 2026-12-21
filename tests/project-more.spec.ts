@@ -127,6 +127,7 @@ test("a retrospective retains notes across tabs and a failed draft, and opens th
     const note = "Allow one more day to review the subtitles.";
     await visit(page, "#/projects/p/" + project.id + "?section=review");
     const notes = page.locator(".pl-compose textarea");
+    await expect(page.getByText("What did we learn?")).toBeVisible();
     await notes.fill(note);
     await page.locator(".prj-tabs").getByRole("button", { name: "Progress" }).click();
     await page.locator(".prj-overflow").click();
@@ -142,6 +143,7 @@ test("a retrospective retains notes across tabs and a failed draft, and opens th
       await expect(notes).toHaveValue(note);
     });
     await expect(page.locator(".pl-notice")).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator(".pl-notice")).toContainText("template");
     await expect(notes).toHaveValue("");
     const report = page.locator(".pl-report a");
     await expect(report).toHaveCount(1);

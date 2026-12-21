@@ -965,7 +965,7 @@ export function createProjectCapabilities(options: {
             channels: [...allChannels],
             requires: { scopes: ["write"] },
             acts: [{ act: "create", resource: PROJECT_RESOURCE_TYPE, target: "projectId" }],
-            description: "Create a private project draft from readable records. Use progress to report current work or retrospective for lessons learned (doc only). Omit purpose and reviewNotes for an executive briefing. No automatic sharing or publication.",
+            description: "Create a private draft. Progress covers current status, blockers and upcoming work. Retrospective compares results against goals and records lessons for next time (doc only). Omit purpose and reviewNotes for a briefing. If modelFallback is true, tell the user a template was saved. Retry only on request as each call creates a new file. Nothing is shared automatically.",
             input: {
               type: "object",
               additionalProperties: false,
@@ -980,10 +980,16 @@ export function createProjectCapabilities(options: {
                 useModel: { type: "boolean", description: "Set false to use only project records. A template is available when no model is configured." },
                 reviewNotes: { type: "string", maxLength: 1500, description: "For doc, include these notes in a project retrospective. Use an empty string for a retrospective without notes." },
                 companionReportIds: { type: "array", items: idProp, maxItems: 12 },
-                generatedByKind: { type: "string", enum: [...GOAL_REPORT_GENERATOR_KINDS] },
+                generatedByKind: { type: "string", enum: [...GOAL_REPORT_GENERATOR_KINDS], description: "Legacy hint. The server records the actual generator." },
               },
             },
-            output: goalReportArtifactSchema,
+            output: {
+              ...goalReportArtifactSchema,
+              properties: {
+                ...goalReportArtifactSchema.properties as Record<string, JsonSchema>,
+                modelFallback: { type: "boolean", description: "AI was requested but unavailable or returned unusable content. The saved file uses a template." },
+              },
+            },
           }, (input, context) => reportService.generateReport(context, input)),
 
           define<{ projectId: string }>({

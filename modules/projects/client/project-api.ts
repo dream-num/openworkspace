@@ -179,8 +179,8 @@ export const projectApi = {
     useModel?: boolean;
     reviewNotes?: string;
     companionReportIds?: string[];
-  }): Promise<GoalReportArtifact> {
-    return callCapability<GoalReportArtifact>(PROJECT_CAPABILITIES.reportGenerate, input);
+  }): Promise<GoalReportArtifact & { modelFallback: boolean }> {
+    return callCapability<GoalReportArtifact & { modelFallback: boolean }>(PROJECT_CAPABILITIES.reportGenerate, input);
   },
 
   listReports(projectId: string): Promise<{ reports: GoalReportArtifact[] }> {

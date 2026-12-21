@@ -32,6 +32,8 @@ In **More**, expand a related project, a previous project or a workflow by its n
 
 **Retrospective** keeps notes while switching tabs within the same project and after a failed request. Reloading the page clears unsaved notes. The report generation capability accepts `reviewNotes` for a document, including an empty string for a review without notes. The review lists readable tasks, approval results and files with numbered sources in the reader’s interface language at creation. The document retains its text when the language changes. Opening the source list checks current access. Open a source in another tab to keep the report in place.
 
+When AI is enabled, a progress report highlights selected completed work, pending approvals and upcoming tasks. A retrospective groups the author's observations by outcome, cause and improvement. Both retain source wording. A failed AI attempt saves a template and keeps the notes available for retry. Retrying saves a separate document. The creation response includes `modelFallback` for HTTP, MCP and CLI callers. Choosing the template explicitly leaves this flag false.
+
 **Review and share** opens the independent review document for inspection and then the standard Drive sharing dialog with viewer access selected. Sharing the document does not grant access to the project or its original sources.
 
 **Ask about this project** opens a private secretary draft. Type `@` to choose another project or a skill. Follow-ups inherit the previous project selection until you exit or select a new project. Each original app still checks access. Opening the graph, asking a question or archiving never notifies a collaborator or grants them additional access.

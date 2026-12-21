@@ -11,7 +11,7 @@ import { AppWindow, Building, Check, Copy, FileText, Share2, Slideshow, UserPlus
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import type { Role, Subject } from "@open-workspace/core/access";
-import type { GoalReportArtifact, GoalReportFormat, GoalShareGrantView, ProjectRecord } from "@open-workspace/core/projects";
+import type { GoalReportFormat, GoalShareGrantView, ProjectRecord } from "@open-workspace/core/projects";
 import { projectApi } from "./project-api";
 import { projectRetention } from "./project-sources";
 import { SourceLink } from "./ProjectLinks";
@@ -358,7 +358,7 @@ export function GenerateBriefingModal({ goal, close, refresh }: {
   const [prompt, setPrompt] = useState("");
   const [assist, setAssist] = useState(true);
   const [error, setError] = useState("");
-  const [result, setResult] = useState<GoalReportArtifact>();
+  const [result, setResult] = useState<Awaited<ReturnType<typeof projectApi.generateReport>>>();
   const actions = usePendingAction();
   const busy = !!actions.pending;
   const useModel = configured && assist;
@@ -383,19 +383,23 @@ export function GenerateBriefingModal({ goal, close, refresh }: {
       setError(errorText(reason));
     }
   }
-  return <GoalDialog id="goal-report-modal" title={t(result ? "projects.workspace.reportGeneratedNotice" : "projects.workspace.reportsHeading")}
-    icon={result ? <Check size={24}/> : <AppWindow size={24}/>} onClose={close} busy={busy}>
+  return <GoalDialog id="goal-report-modal" title={t(result?.modelFallback ? "projects.head.fallbackTitle" : result ? "projects.workspace.reportGeneratedNotice" : "projects.workspace.reportsHeading")}
+    icon={result && !result.modelFallback ? <Check size={24}/> : <AppWindow size={24}/>} onClose={close} busy={busy}>
     {result ? <>
       <div role="status" className="prj-action-result">
         <ReportFormatIcon format={result.format}/><bdi>{result.title}</bdi>
-        <p>{t(result.generatedByKind === "model" ? "projects.head.aiResult" : "projects.head.templateResult")}</p>
+        <p>{t(result.modelFallback ? "projects.head.fallback" : result.generatedByKind === "model" ? "projects.head.aiResult" : "projects.head.templateResult")}</p>
       </div>
+      {error && <p className="dc-error" role="alert">{error}</p>}
       <div className="dg-modal-footer">
         <button type="button" className="text-button" onClick={close}>{t("projects.workspace.done")}</button>
+        {result.modelFallback && <button type="button" className="text-button"
+          {...actions.button("generate", false, t("projects.workspace.generating"))}
+          onClick={() => void actions.run("generate", generate)}>{t("projects.head.retry")}</button>}
         <SourceLink href={result.href} title={result.title}>{t("projects.head.open")}</SourceLink>
       </div>
     </> : <>
-      <p className="prj-action-help">{t("projects.workspace.reportsLead")}</p>
+      <p className="prj-action-help"><strong>{t("projects.head.progressQuestion")}</strong>{t("projects.workspace.reportsLead")}</p>
       <div className="prj-action-formats" role="group" aria-label={t("projects.head.format")}>
         {formats.map(option => <button type="button" key={option.id} disabled={busy}
           data-testid={`goal-generate-${option.id}-btn`} aria-pressed={format === option.id} onClick={() => setFormat(option.id)}>
