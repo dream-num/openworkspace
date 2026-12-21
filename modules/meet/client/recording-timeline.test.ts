@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { RecordingObject, RecordingTrack, TranscriptSegment } from "@open-workspace/core/call-artifacts";
-import { currentPassages, meetingTime, passageTarget, replayClocks } from "./recording-timeline.ts";
+import { currentPassages, meetingTime, microphoneNumbers, passageTarget, replayClocks } from "./recording-timeline.ts";
 
 const part = (index: number, startMs: number, endMs: number, object?: string): RecordingTrack["segments"][number] => ({ index, startMs, endMs, state: "valid", object });
 function track(id: string, source: RecordingTrack["source"], segments: RecordingTrack["segments"], gaps: RecordingTrack["gaps"] = []): RecordingTrack {
@@ -11,6 +11,15 @@ function track(id: string, source: RecordingTrack["source"], segments: Recording
 const object = (track: string, name: string, durationMs: number): RecordingObject => ({ track, name, durationMs, size: 64, sha256: "digest", mediaType: "audio/ogg" });
 const passage = (sourceTrack: string, startMs: number, endMs: number, sourceSegment?: number): TranscriptSegment =>
   ({ sourceTrack, startMs, endMs, sourceSegment, segmentId: sourceTrack + startMs, speaker: {}, text: "", language: "en" });
+
+test("microphones keep their number across overlapping speech and a restarted track", () => {
+  const first = passage("a", 1000, 3000);
+  const second = passage("b", 1500, 4000);
+  const restarted = passage("c", 5000, 6000);
+  first.speaker.endpointId = restarted.speaker.endpointId = "room";
+  const numbers = microphoneNumbers([first, second, restarted]);
+  assert.deepEqual([...numbers], [["room", 1], ["b", 2]]);
+});
 
 test("joined video and retained microphone parts use their own offsets and preserve cuts in both directions", () => {
   const mic = track("mic", "microphone", [part(0, 2000, 3000, "m0"), part(1, 12000, 13000, "m1")]);
