@@ -223,8 +223,10 @@ test("MA9: minutes post-back review & Drive card, absent recap access control, a
 
     // 8. Ada opens the linked Chat conversation and verifies the minutes summary + Drive file card!
     await ada.getByTestId("minutes-posted").getByRole("link", { name: "Open conversation" }).click();
-    await expect(ada.getByText("Ship Q4 release on Friday")).toBeVisible({ timeout: 30_000 });
-    await expect(ada.getByText("Publish rollout checklist")).toBeVisible();
+    // The same action can also appear in an attention card outside the conversation.
+    const messages = ada.getByRole("log", { name: "Messages" });
+    await expect(messages.getByText("Ship Q4 release on Friday")).toBeVisible({ timeout: 30_000 });
+    await expect(messages.getByText("Publish rollout checklist")).toBeVisible();
     await expect(ada.locator(".chat-card, .ch-file-card, [data-testid='file-card'], a[href*='#/file/']").first()).toBeVisible({ timeout: 15_000 });
 
     // 9. HAT-62: Absent invitee Dana (in space) opens her private agent conversation and sees her recap!
