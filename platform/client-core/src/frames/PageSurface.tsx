@@ -18,17 +18,28 @@ export function SurfaceSidebar({ as: Tag = "nav", action, listClassName, childre
 }
 
 /** Standard search input used in `PageSurface` `barSearch` places (renders as `.ph-search` in inline bars and lifts cleanly to topBar in persistent shells). */
-export function SurfaceSearchBox({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
+export function SurfaceSearchBox({ label, value, maxLength, onChange, onSearch }: {
+  label: string;
+  value: string;
+  maxLength?: number;
+  onChange: (value: string) => void;
+  onSearch?: () => void;
+}) {
   const t = useT();
   const field = useRef<HTMLInputElement>(null);
   return (
-    <form className="ph-search" role="search" onSubmit={(event) => { event.preventDefault(); field.current?.focus(); }}>
+    <form className="ph-search" role="search" onSubmit={event => {
+      event.preventDefault();
+      field.current?.focus();
+      if (value.trim()) onSearch?.();
+    }}>
       <button type="submit" aria-label={t("workspace.search")} title={t("workspace.search")}><Search size={24}/></button>
       <input
         ref={field}
         type="search"
         placeholder={label}
         aria-label={label}
+        maxLength={maxLength}
         value={value}
         onChange={(event) => onChange(event.target.value)}
       />

@@ -42,7 +42,9 @@ const sourceModuleMessages: Record<string, string> = {
   todos: "workspace.search.source.todos",
 };
 
-function sourceModuleLabel(module: string, t: (id: string) => string): string {
+function sourceLabel(module: string, type: string, t: (id: string) => string): string {
+  if (module === "automation" && type.endsWith(".externalRef")) return t("workspace.search.source.externalRecords");
+  if (module === "projects" && type.endsWith(".policy")) return t("workspace.search.source.policies");
   const app = appById(module);
   if (app) return appName(app);
   const messageId = sourceModuleMessages[module];
@@ -76,7 +78,7 @@ export function PassageLinks({ passages, files, name, newTab, highlight, action 
     const { anchor } = source;
     const href = passageHref(source);
     const moduleId = source.resource.type.split(".")[0];
-    const badge = sourceModuleLabel(moduleId, t);
+    const badge = sourceLabel(moduleId, source.resource.type, t);
     const file = source.resource.type === FILE_RESOURCE_TYPE ? catalog?.get(source.resource.id) : undefined;
     const Upload = file?.kind === "upload" ? uploadIcon(file) : undefined;
     const label = name?.(source) ?? file?.name ?? badge ?? t("workspace.search.openSource");
@@ -125,24 +127,38 @@ interface SearchBodyProps {
   newTab?: boolean;
   zone?: string;
   inputRef?: React.RefObject<HTMLInputElement | null>;
+  barSearch?: {
+    query: string;
+    formRef: React.RefObject<HTMLFormElement | null>;
+    nameMatches?(filters: KnowledgeSearchInput, passages: KnowledgePassage[]): ReactNode;
+  };
   action?(source: KnowledgePassage): ReactNode;
 }
 
-function SearchBody({ files, initial = "", scope, name, newTab, zone = displayTimeZone(), inputRef, action }: SearchBodyProps) {
+function SearchBody({ files, initial = "", scope, name, newTab, zone = displayTimeZone(), inputRef, barSearch, action }: SearchBodyProps) {
   const t = useT();
   const fallbackInput = useRef<HTMLInputElement>(null);
   const input = inputRef ?? fallbackInput;
-  const [query, setQuery] = useState(initial), [local, setLocal] = useState(Boolean(scope));
+  const [words, setQuery] = useState(initial), [local, setLocal] = useState(Boolean(scope));
+  const query = barSearch?.query ?? words;
   const [person, setPerson] = useState(""), [datePreset, setDatePreset] = useState<DatePreset>("any");
   const [from, setFrom] = useState(""), [to, setTo] = useState("");
   const [type, setType] = useState(""), [sources, setSources] = useState<{ type: string; module: string }[]>([]);
   const [field, setField] = useState<PassageField | "">("");
-  const [results, setResults] = useState<KnowledgeSearchPage>(), [answer, setAnswer] = useState<KnowledgeAnswer>();
+  const [results, setResults] = useState<KnowledgeSearchPage & { filters: KnowledgeSearchInput }>();
+  const [answer, setAnswer] = useState<KnowledgeAnswer>();
   const [busy, setBusy] = useState<"sources" | "answer">(), [error, setError] = useState("");
   const turn = useRef(0);
+  const pending = useRef<AbortController>(undefined);
+  const timer = useRef<number>(undefined);
   const Identity = appById("agent")?.Identity;
 
-  function invalidate() { ++turn.current; setResults(undefined); setAnswer(undefined); setBusy(undefined); setError(""); }
+  function invalidate() {
+    ++turn.current;
+    window.clearTimeout(timer.current);
+    pending.current?.abort();
+    setResults(undefined); setAnswer(undefined); setBusy(undefined); setError("");
+  }
 
   function resolveBounds(preset: DatePreset, customFrom: string, customTo: string): { from?: number; to?: number } {
     if (preset === "any") return {};
@@ -175,12 +191,16 @@ function SearchBody({ files, initial = "", scope, name, newTab, zone = displayTi
   async function runSearch(req: KnowledgeSearchInput, cursor?: string) {
     if (!req.query) return;
     const run = ++turn.current;
+    window.clearTimeout(timer.current);
+    pending.current?.abort();
+    const controller = new AbortController();
+    pending.current = controller;
     setBusy("sources"); setError(""); setAnswer(undefined);
     if (!cursor) setResults(undefined);
     try {
-      const page = await callCapability<KnowledgeSearchPage>("knowledge.search", { ...req, cursor });
+      const page = await callCapability<KnowledgeSearchPage>("knowledge.search", { ...req, cursor }, { signal: controller.signal });
       if (run !== turn.current) return;
-      setResults(prior => ({ ...page, passages: cursor ? [...prior?.passages ?? [], ...page.passages] : page.passages }));
+      setResults(prior => ({ ...page, filters: req, passages: cursor ? [...prior?.passages ?? [], ...page.passages] : page.passages }));
     } catch (e) { if (run === turn.current) setError(errorText(e)); }
     finally { if (run === turn.current) setBusy(undefined); }
   }
@@ -194,8 +214,21 @@ function SearchBody({ files, initial = "", scope, name, newTab, zone = displayTi
     let live = true;
     void callCapability<{ sources: { type: string; module: string }[] }>("knowledge.source.list").then(page => { if (live) setSources(page.sources); }, () => {});
     if (initial.trim()) void runSearch({ query: initial.trim(), ranking: "keyword", limit: 12, ...(scope ? { place: scope.place, module: scope.module } : {}) });
-    return () => { live = false; ++turn.current; };
+    return () => { live = false; ++turn.current; pending.current?.abort(); };
   }, []);
+
+  // The shell and the advanced filters share one delay. Submit the form with the latest field values.
+  function changeFilter() {
+    invalidate();
+    if (!barSearch) return;
+    timer.current = window.setTimeout(() => barSearch.formRef.current?.requestSubmit(), 300);
+  }
+
+  useEffect(() => {
+    if (!barSearch) return;
+    changeFilter();
+    return () => window.clearTimeout(timer.current);
+  }, [barSearch?.query, barSearch?.formRef]);
 
   async function ask() {
     if (!results?.passages.length) return;
@@ -218,6 +251,7 @@ function SearchBody({ files, initial = "", scope, name, newTab, zone = displayTi
 
   const visibleSources = sources.filter(source => !local || !scope?.module || scope.module === source.module);
   const hasFilters = Boolean(type || datePreset !== "any" || person.trim() || field);
+  const names = results && barSearch?.nameMatches?.(results.filters, results.passages);
 
   function selectApp(nextType: string) {
     invalidate();
@@ -239,20 +273,20 @@ function SearchBody({ files, initial = "", scope, name, newTab, zone = displayTi
   }
 
   return <>
-    <form onSubmit={search}>
-      <div className="ws-query">
+    <form onSubmit={search} ref={barSearch?.formRef}>
+      {!barSearch && <div className="ws-query">
         <Search size={20}/>
         <input type="search" ref={input} value={query} required maxLength={2000} aria-label={t("workspace.search.query")}
           placeholder={t("workspace.search.query")} onChange={e => { invalidate(); setQuery(e.target.value); }}/>
         <button type="submit">{t("workspace.search.run")}</button>
-      </div>
+      </div>}
 
       <div className="ws-chip-row" role="group" aria-label={t("workspace.search.appFilters")}>
         <button type="button" className="ws-chip" aria-pressed={!type} onClick={() => selectApp("")}>{t("workspace.search.allSources")}</button>
         {visibleSources.map(source => (
           <button key={source.type} type="button" className="ws-chip" aria-pressed={type === source.type}
             onClick={() => selectApp(type === source.type ? "" : source.type)}>
-            {sourceModuleLabel(source.module, t)}
+            {sourceLabel(source.module, source.type, t)}
           </button>
         ))}
       </div>
@@ -265,7 +299,8 @@ function SearchBody({ files, initial = "", scope, name, newTab, zone = displayTi
           </button>
         ))}
         <input type="text" className="ws-owner-filter" value={person} aria-label={t("workspace.search.person")}
-          placeholder={t("workspace.search.ownerPlaceholder")} onChange={e => { invalidate(); setPerson(e.target.value); }}/>
+          placeholder={t("workspace.search.ownerPlaceholder")} onChange={e => { changeFilter(); setPerson(e.target.value); }}/>
+        {barSearch && <button type="submit" className="text-button">{t("workspace.search.run")}</button>}
         {hasFilters && <button type="button" className="text-button" onClick={clearFilters}>{t("workspace.search.clearFilters")}</button>}
       </div>
 
@@ -273,13 +308,13 @@ function SearchBody({ files, initial = "", scope, name, newTab, zone = displayTi
         {scope && <label>{t("workspace.search.scope")}<SelectControl value={local ? "place" : "workspace"} onChange={e => { invalidate(); setType(""); setLocal(e.target.value === "place"); }}>
           <option value="place">{scope.label}</option><option value="workspace">{t("workspace.search.workspace")}</option></SelectControl></label>}
         <details open={datePreset === "custom"}><summary>{t("workspace.search.filters")}</summary><div className="ws-filters">
-          <label>{t("workspace.search.source")}<SelectControl value={type} onChange={e => { invalidate(); setType(e.target.value); }}>
+          <label>{t("workspace.search.source")}<SelectControl value={type} onChange={e => { changeFilter(); setType(e.target.value); }}>
             <option value="">{t("workspace.search.allSources")}</option>{visibleSources.map(source =>
-              <option key={source.type} value={source.type}>{sourceModuleLabel(source.module, t)}</option>)}</SelectControl></label>
-          <label>{t("workspace.search.field")}<SelectControl value={field} onChange={e => { invalidate(); setField(e.target.value as PassageField | ""); }}>
+              <option key={source.type} value={source.type}>{sourceLabel(source.module, source.type, t)}</option>)}</SelectControl></label>
+          <label>{t("workspace.search.field")}<SelectControl value={field} onChange={e => { changeFilter(); setField(e.target.value as PassageField | ""); }}>
             <option value="">{t("workspace.search.all")}</option>{passageFields.map(f => <option key={f} value={f}>{t(fieldLabels[f])}</option>)}</SelectControl></label>
-          <label>{t("workspace.search.from")}<input type="date" value={from} max={to} onChange={e => { invalidate(); setDatePreset("custom"); setFrom(e.target.value); }}/></label>
-          <label>{t("workspace.search.to")}<input type="date" value={to} min={from} onChange={e => { invalidate(); setDatePreset("custom"); setTo(e.target.value); }}/></label>
+          <label>{t("workspace.search.from")}<input type="date" value={from} max={to} onChange={e => { changeFilter(); setDatePreset("custom"); setFrom(e.target.value); }}/></label>
+          <label>{t("workspace.search.to")}<input type="date" value={to} min={from} onChange={e => { changeFilter(); setDatePreset("custom"); setTo(e.target.value); }}/></label>
         </div></details>
       </div>
     </form>
@@ -293,7 +328,8 @@ function SearchBody({ files, initial = "", scope, name, newTab, zone = displayTi
       </div>
       {answer.found && <PassageLinks files={files} passages={answer.sources} name={name} newTab={newTab} highlight={query}/>}</section>}
     {results?.unavailableModules?.length ? <p role="status">{t("workspace.search.partial", { sources: results.unavailableModules.join(", ") })}</p> : null}
-    {results && <section aria-label={t("workspace.search.sources")}>
+    {names}
+    {results && (results.passages.length > 0 || !names) && <section aria-label={t("workspace.search.sources")}>
       <div className="ws-result-head">
         <h3>{t("workspace.search.sources")}</h3>
         {results.passages.length > 0 && <AiReportProblemMenu outputId={`search:${query.trim().slice(0, 120)}`} outputKind="search_result"/>}
@@ -315,7 +351,7 @@ export function UnifiedSearch(props: Omit<SearchBodyProps, "inputRef">) {
   </section>;
 }
 
-export function WorkspaceSearch({ close, ...props }: Omit<SearchBodyProps, "inputRef"> & { close(): void }) {
+export function WorkspaceSearch({ close, ...props }: Omit<SearchBodyProps, "inputRef" | "barSearch"> & { close(): void }) {
   const t = useT(), title = useId(), input = useRef<HTMLInputElement>(null);
   return <Modal labelledBy={title} className="ws-knowledge" focus={input} onClose={close}>
     <header><h2 id={title}>{t("workspace.search.title")}</h2><button type="button" className="ws-search-close" onClick={close} aria-label={t("workspace.search.close")}><X size={20}/></button></header>
