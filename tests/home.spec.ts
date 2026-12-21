@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { resetPreferences, setLanguage } from "./support/localization";
-import { navigation, side, cell, row, actions, menu, startEmpty } from "./support/workspace";
+import { navigation, side, cell, row, actions, menu, offerMailbox, startEmpty } from "./support/workspace";
 
 // The home page of a product: templates, recent files and search.
 test.beforeEach(startEmpty);
@@ -86,10 +86,14 @@ test("the drawer of a product home keeps its groups as the interface pack arrang
 });
 
 test("the launcher opens the personal address book and its product bar opens other apps", async ({ page }) => {
+  const slack = process.env.WORKSPACE_E2E_PACK === "slack";
+  // With Mail configured, Groups stays in the overflow menu instead of taking its rail slot.
+  if (slack) await offerMailbox(page);
   await page.goto("/");
-  if ((process.env.WORKSPACE_E2E_PACK ?? "google") === "slack") {
+  if (slack) {
     // Slack pins top hubs directly on the 70px left rail and reserves the More menu for overflow workspace tools.
     const rail = page.getByTestId("slack-rail");
+    await expect(rail.getByRole("link", { name: "Mail", exact: true })).toBeVisible();
     await rail.getByRole("link", { name: "Contacts", exact: true }).click();
     await expect(page.getByRole("heading", { name: "My contacts" })).toBeVisible();
     await page.getByLabel("Apps").click();
