@@ -259,6 +259,11 @@
   background: var(--ow-color-surface-container-low);
 }
 
+/* Let the sticky header follow the full form when a flex row hosts the editor. */
+.fm-shell:has(> .fm-topbar) {
+  align-self: flex-start;
+}
+
 /* Workspace header (Google Forms style) */
 .fm-topbar {
   background: var(--ow-color-surface);

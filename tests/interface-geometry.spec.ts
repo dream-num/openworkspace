@@ -185,9 +185,14 @@ for (const [pack, height] of [["google", 40], ["slack", 36]] as const) {
     await expect(invite).toBeFocused();
   });
 
-  test(`${pack} form actions keep their icon sizes and centers when the rail moves to the bottom`, async ({ page }) => {
+  test(`${pack} centers the form below its tabs and keeps action icons centered when the rail moves`, async ({ page }) => {
     await page.goto(`/?pack=${pack}#/forms`);
     await page.getByRole("button", { name: /Blank form/ }).click();
+    const tabs = await box(page.getByRole("tablist"));
+    const header = await box(page.locator(".fm-card-header"));
+    expect(header.y).toBeGreaterThanOrEqual(tabs.y + tabs.height);
+    expect(header.width).toBe(768);
+    expect(header.x + header.width / 2).toBeCloseTo(tabs.x + tabs.width / 2, 0);
     await page.getByLabel("Question type").selectOption("multiple_choice");
     const rail = page.getByRole("complementary", { name: "Form tools" });
     const tools = ["Add question", "Import questions", "Add title and description", "Add image", "Add video", "Add section"];

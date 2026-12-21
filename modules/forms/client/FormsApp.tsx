@@ -445,8 +445,8 @@ export function FormWorkspace({
       ? t("forms.status.closed")
       : t("forms.status.draft");
 
-  return (
-    <PageSurface mode="file" app={appById("forms")} title={liveTitle ?? form.title} className={`fm-shell${fontClass}`} style={style} chrome={{ bar: false }}>
+  return <PageSurface mode="file" app={appById("forms")} title={liveTitle ?? form.title} chrome={{ bar: false }}>
+    <div className={`fm-shell${fontClass}`} style={style}>
       <header className="fm-topbar">
         <div className="fm-topbar-row">
           <div className="fm-topbar-left">
@@ -677,8 +677,8 @@ export function FormWorkspace({
           />
         </Suspense>
       )}
-    </PageSurface>
-  );
+    </div>
+  </PageSurface>;
 }
 
 function FormSettingsTab({ form, onSaved }: { form: FormDefinition; onSaved: (form: FormDefinition) => void }) {
