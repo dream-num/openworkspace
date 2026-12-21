@@ -285,34 +285,6 @@
   font-weight: var(--ow-font-weight-medium);
 }
 
-.ob-no-model {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-  padding: 18px;
-  border-radius: var(--ow-radius-16);
-  border: 1px solid color-mix(in srgb, var(--ow-color-outline-variant) 85%, transparent);
-  background: color-mix(in srgb, var(--ow-color-surface-tonal) 62%, transparent);
-  color: var(--ow-color-on-surface-variant);
-}
-
-:root[data-theme="dark"] .ob-no-model {
-  border-color: color-mix(in srgb, var(--ow-color-on-surface) 14%, transparent);
-  background: color-mix(in srgb, var(--ow-color-surface-container) 54%, transparent);
-}
-
-.ob-no-model svg {
-  flex: none;
-  margin-block-start: 2px;
-  color: var(--ow-color-primary);
-}
-
-.ob-no-model p {
-  margin: 0;
-  font-size: var(--ow-font-size-14);
-  line-height: var(--ow-font-line-20);
-}
-
 /* Keep welcome arrival super compact on phones so the workspace entry button stays immediately in viewport. */
 @media (max-width: 720px) {
   .ob-welcome-shell {

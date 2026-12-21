@@ -3,20 +3,22 @@ import { useBrand } from "../brand";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Session } from "@open-workspace/core/api";
 import { platformSteps, setupCapabilities, setupRoutes, type SetupState, type SetupStepView, type SetupView } from "@open-workspace/core/setup";
-import { adminPages, setupStepPages } from "../admin";
+import { adminPages, setupStepAvailable, setupStepPages } from "../admin";
 import { AuroraStage, BlurTitle, LazyHairlineStage, SpotlightSurface, type HairlineVariant } from "../atmosphere";
 import { readCachedPack } from "../boot";
 import { callCapability } from "../capabilities";
 import { translateText, useT } from "../i18n";
 import { currentPack, installedPackDescriptors } from "../interface";
+import { SignInField } from "../SignInCard";
 import { WorkspaceMark } from "../shell";
 import { Administrator } from "./Administrator";
+import { stageSetupLanguage } from "./SetupLanguage";
 import { stillness } from "./Typed";
 import "./setup.css";
 
 /*
  * The set-up pages (FR1; platform/client-core/DESIGN.md, "The set-up pages"). `#/setup/<link>` is what the terminal
- * printed: the link is taken out of the address at once and kept in memory until the administrator's step takes it.
+ * printed: the link is taken out of the address at once and kept in this tab until the administrator's step takes it.
  * `#/setup` goes on where the organization stands, and `#/setup?step=<id>` opens one step. The steps are the server's;
  * each is drawn by its module's page, registered beside its Admin page, or else by what it declares.
  */
@@ -24,11 +26,14 @@ import "./setup.css";
 const ADMINISTRATOR = platformSteps.administrator;
 const SETUP_TOKEN_KEY = "ow:setup:pending-token";
 const TOKEN_PATTERN = /^[\w-]{20,100}$/;
+type SetupAccess = { token: string } | "opened" | "rejected" | undefined;
 
 /** Reads the set-up token from `#/setup/<link>` purely during render; cleared after commit (SET-051). */
 function readLink(route: string): string | undefined {
-  const match = /^\/setup\/([\w-]{20,100})$/.exec(route);
-  return match ? match[1] : undefined;
+  const prefix = "/setup/";
+  if (!route.startsWith(prefix)) return undefined;
+  const token = route.slice(prefix.length);
+  return TOKEN_PATTERN.test(token) ? token : undefined;
 }
 function readStoredToken(): string | undefined {
   try {
@@ -44,6 +49,31 @@ function writeStoredToken(value: string) {
 function clearStoredToken() {
   try { window.sessionStorage.removeItem(SETUP_TOKEN_KEY); } catch { /* storage unavailable */ }
 }
+
+/** A copied address has no proof of access. Accept only this server's full link, without navigating to it. */
+function ResumeSetup({ rejected, resume }: { rejected: boolean; resume(token: string): void }) {
+  const t = useT();
+  const [link, setLink] = useState("");
+  const [invalid, setInvalid] = useState(false);
+  function submit() {
+    const value = link.trim();
+    const prefix = window.location.origin + "/#";
+    const token = value.startsWith(prefix) ? readLink(value.slice(prefix.length)) : undefined;
+    if (!token) return setInvalid(true);
+    resume(token);
+  }
+  return <form className="setup-step" autoComplete="off" onSubmit={event => { event.preventDefault(); submit(); }}>
+    <BlurTitle as="h1" text={t("workspace.setup.resume")}/>
+    <p className="setup-lead">{t(rejected ? "workspace.setup.linkRejected" : "workspace.setup.resumeLead")}</p>
+    <SignInField label={t("workspace.setup.fullLink")} type="password" autoComplete="off" value={link}
+      onChange={value => { setLink(value); setInvalid(false); }}/>
+    {invalid && <p role="alert" className="setup-error">{t("workspace.setup.invalidLink")}</p>}
+    <div className="setup-actions">
+      <button className="primary" type="submit" disabled={!link.trim()}>{t("workspace.setup.continue")}</button>
+    </div>
+  </form>;
+}
+
 const asked = (route: string) => new URLSearchParams(route.split("?")[1] ?? "").get("step") ?? undefined;
 const titleOf = (step: Pick<SetupStepView, "id" | "title">) => translateText(`${step.id.split(".")[0]}.setup.${step.id.split(".")[1]}.title`, step.title);
 const describe = (step: Pick<SetupStepView, "id" | "description">) => translateText(`${step.id.split(".")[0]}.setup.${step.id.split(".")[1]}.description`, step.description);
@@ -64,36 +94,39 @@ function stageVariant(stepId?: string): HairlineVariant {
 const isPersonalStep = (step: SetupStepView) =>
   step.id === platformSteps.agent || step.id.startsWith("copilot.") || step.id.includes("personal") || step.id.includes("profile") || step.id.includes("skill");
 
+/** Keep the server checklist intact for Admin. The guided flow only shows relevant choices. */
+function wizardSteps(list: SetupStepView[], modelReady: boolean, requested?: string) {
+  const visible = list.filter(step => setupStepAvailable(step.id, modelReady)
+    && (step.id !== platformSteps.agent || requested === step.id));
+  const layout = visible.find(step => step.id === platformSteps.interface);
+  return layout ? [layout, ...visible.filter(step => step !== layout)] : visible;
+}
+
 export default function Setup({ route, who }: { route: string; who: Session | null }) {
   const t = useT();
   const product = useBrand()?.productName ?? t("workspace.brand.name");
-  const [token, setToken] = useState<string | undefined>(() => {
-    const fromRoute = readLink(route);
-    if (fromRoute) {
-      writeStoredToken(fromRoute);
-      return fromRoute;
-    }
-    return readStoredToken();
+  const [state, setState] = useState<SetupState | null>();
+  const initialized = state?.administrator === true;
+  const [access, setAccess] = useState<SetupAccess>(() => {
+    const token = readLink(route) ?? readStoredToken();
+    return token ? { token } : undefined;
   });
+  const resume = useCallback((token: string) => {
+    if (token !== readStoredToken()) stageSetupLanguage();
+    writeStoredToken(token);
+    setAccess({ token });
+  }, []);
   useEffect(() => {
     const fromRoute = readLink(route);
-    if (fromRoute) {
-      writeStoredToken(fromRoute);
-      setToken(fromRoute);
-    }
-    if (/^#\/setup\/([\w-]{20,100})$/.test(window.location.hash)) {
+    if (fromRoute && !initialized) resume(fromRoute);
+    if (route.startsWith("/setup/") && window.location.hash === "#" + route) {
       history.replaceState(null, "", `${window.location.pathname}${window.location.search}#/setup`);
     }
-  }, [route]);
-  // Clear sessionStorage as soon as setup/begin consumes or rejects the token, but keep the in-memory
-  // `token` state until `done()` reloads into the signed-in session so `<Administrator>` never unmounts
-  // mid-submit while creating the administrator and setting their password/passkey.
-  const consumeToken = useCallback(() => {
-    clearStoredToken();
-  }, []);
-  const [state, setState] = useState<SetupState | null>();
+  }, [route, resume, initialized]);
   const [view, setView] = useState<SetupView | null>();
-  const [current, setCurrent] = useState<string | undefined>(() => asked(route));
+  const requested = asked(route);
+  const [current, setCurrent] = useState(requested);
+  const [layout, setLayout] = useState<{ save(workspace: string): Promise<void> }>();
   const [alive, setAlive] = useState(false);
   const [turn, setTurn] = useState(0);
   const latestTurn = useRef(0);
@@ -107,16 +140,36 @@ export default function Setup({ route, who }: { route: string; who: Session | nu
     setState(answer);
     if (answer?.administrator) {
       clearStoredToken();
-      setToken(undefined);
-      if (principal) setView(await callCapability<SetupView>(setupCapabilities.get.id, {}).catch(() => null));
+      setAccess(undefined);
+      if (principal) {
+        const listed = await callCapability<SetupView>(setupCapabilities.get.id, {}).catch(() => null);
+        setView(listed);
+        return listed;
+      }
     }
-    return answer;
+    return null;
   }, [principal]);
   useEffect(() => { void read(); }, [read]);
 
-  const steps: SetupStepView[] = view?.steps ?? (state?.steps ?? []).map((step) => ({ ...step, capabilities: [], module: step.id.split(".")[0], state: "todo", waitingFor: [] }));
-  const open = current && steps.some((step) => step.id === current) ? current
-    : state && !state.administrator ? ADMINISTRATOR
+  // Keep the account form mounted after a successful exchange, without retaining the link.
+  function settleLink(result: "opened" | "rejected") {
+    clearStoredToken();
+    setAccess(result);
+    // Another tab may already have finished setup.
+    if (result === "rejected") void read();
+  }
+
+  const holder = Boolean(principal && state && !state.administrator);
+  const modelReady = alive || Boolean(who?.modelsConfigured);
+  const declared: SetupStepView[] = view?.steps ?? (state?.steps ?? []).map((step) => ({
+    ...step, capabilities: [], module: step.id.split(".")[0],
+    state: layout && step.id === platformSteps.interface ? "done" : "todo", waitingFor: [],
+  }));
+  const steps = wizardSteps(declared, modelReady, current);
+  const picker = pages.get(platformSteps.interface);
+  const chooseLayout = !state?.administrator && !layout && !holder && picker && steps.some(step => step.id === platformSteps.interface);
+  const open = state && !state.administrator ? (chooseLayout ? platformSteps.interface : ADMINISTRATOR)
+    : current && steps.some((step) => step.id === current) ? current
     : steps.find((step) => step.state === "todo" && !step.waitingFor.length)?.id;
   const shown = steps.find((step) => step.id === open);
 
@@ -125,23 +178,34 @@ export default function Setup({ route, who }: { route: string; who: Session | nu
     setTurn(++latestTurn.current);
   }, []);
 
+  useEffect(() => {
+    if (requested) openStep(requested);
+  }, [requested, openStep]);
+
   /** Turns to the next step: the leaving one fades, the coming one follows (SET-027); at once with reduced motion. */
   const next = useCallback(async (after?: string) => {
     const fresh = await read();
-    if (!fresh?.administrator) return;
-    const listed = (await callCapability<SetupView>(setupCapabilities.get.id, {}).catch(() => null))?.steps ?? [];
+    if (!fresh) return;
+    const listed = wizardSteps(fresh.steps, modelReady);
     // This step can finish saving after the administrator has already opened another one.
     if (turn !== latestTurn.current) return;
     const from = listed.findIndex((step) => step.id === after);
     const coming = listed.slice(from + 1).find((step) => step.state === "todo" && !step.waitingFor.length);
     openStep(coming?.id ?? "");
     if (!stillness()) window.scrollTo({ top: 0 });
-  }, [read, turn, openStep]);
-  const finishAdministrator = useCallback(() => {
+  }, [read, turn, openStep, modelReady]);
+  const finishAdministrator = useCallback(async (workspace: string) => {
+    // The account is complete. If the layout save fails, reopen its normal authenticated editor.
+    let target = "#/setup";
+    try {
+      await layout?.save(workspace);
+    } catch {
+      target += `?step=${platformSteps.interface}`;
+    }
     // Signed in as the administrator now: the page starts over with the session, where the set-up goes on.
-    window.location.replace(`${window.location.pathname}#/setup`);
+    window.location.replace(`${window.location.pathname}${target}`);
     window.location.reload();
-  }, []);
+  }, [layout]);
   const later = (step: SetupStepView) => async () => {
     await callCapability(setupCapabilities.defer.id, { step: step.id });
     await next(step.id);
@@ -150,7 +214,6 @@ export default function Setup({ route, who }: { route: string; who: Session | nu
   if (state === undefined) return <main className="setup"><AuroraStage intensity="subtle"/><LoadingBar label={t("workspace.setup.opening")}/></main>;
   if (state === null) return <main className="setup" role="alert"><AuroraStage intensity="subtle"/>{t("workspace.setup.unavailable")}</main>;
   // Before the administrator exists, only whoever opened the link has a session: that is who goes on (SET-002).
-  const holder = Boolean(principal && !state.administrator);
   const cachedPack = readCachedPack(installedPackDescriptors(), principal?.workspace?.id);
   const packChanged = Boolean(
     cachedPack && currentPack()?.id && cachedPack !== currentPack()?.id && !new URLSearchParams(window.location.search).get("pack"),
@@ -165,19 +228,17 @@ export default function Setup({ route, who }: { route: string; who: Session | nu
     window.location.assign(`${window.location.pathname}${hash}`);
   };
   const openWorkspace = () => openTarget("#/");
-  // BP70: keep AI help and agent setup controls strictly hidden when no model is configured.
-  const connectionDone = steps.some((step) => step.id === platformSteps.connection && step.state === "done");
-  const modelReady = alive || (connectionDone && who?.modelsConfigured !== false);
-
   let body;
-  if (!state.administrator && !token && !holder) {
-    body = <section className="setup-step">
-      <BlurTitle as="h1" text={t("workspace.setup.linkEnded")}/>
-      <p className="setup-lead">{t("workspace.setup.linkEndedLead")}</p>
-      <div className="setup-actions"><a className="primary" href="#/">{t("workspace.signIn")}</a></div>
-    </section>;
+  if (!state.administrator && !holder && (!access || access === "rejected")) {
+    body = <ResumeSetup rejected={access === "rejected"} resume={resume}/>;
+  } else if (chooseLayout && picker && shown) {
+    const Picker = picker;
+    body = <Suspense fallback={<LoadingBar label={t("workspace.setup.opening")}/>}>
+      <Picker step={shown} done={() => openStep(ADMINISTRATOR)} alive={() => setAlive(true)}
+        prepareLayout={save => setLayout({ save })}/>
+    </Suspense>;
   } else if (!state.administrator) {
-    body = <Administrator token={token} begun={holder} done={finishAdministrator} onTokenUsed={consumeToken}
+    body = <Administrator token={typeof access === "object" ? access.token : undefined} begun={holder} showLanguage={!layout} done={finishAdministrator} onLinkSettled={settleLink}
       known={{ ...(principal && principal.user.name !== "Set-up" ? { name: principal.user.name } : {}), ...(principal?.workspace?.name ? { organization: principal.workspace.name } : {}) }}/>;
   } else if (!principal) {
     body = <section className="setup-step">
@@ -190,7 +251,7 @@ export default function Setup({ route, who }: { route: string; who: Session | nu
   } else if (!view) {
     body = <LoadingBar label={t("workspace.setup.opening")}/>;
   } else if (!shown) {
-    const waiting = view.steps.filter((step) => step.state === "later" || step.state === "todo").length;
+    const waiting = steps.filter((step) => step.state === "later" || step.state === "todo").length;
     body = <section className="setup-step">
       <BlurTitle as="h1" text={t("workspace.setup.finishedTitle")}/>
       <p className="setup-lead">{waiting ? t("workspace.setup.leftLead", { count: waiting }) : t("workspace.setup.finishedLead")}</p>
@@ -206,7 +267,7 @@ export default function Setup({ route, who }: { route: string; who: Session | nu
     const deferrable = !shown.required;
     body = Step
       ? <Suspense fallback={<LoadingBar label={t("workspace.setup.opening")}/>}>
-        <Step step={shown} done={() => void next(shown.id)} alive={() => setAlive(true)} {...(deferrable ? { later: () => void later(shown)() } : {})}/>
+        <Step step={shown} done={() => void next(shown.id)} alive={() => setAlive(true)} {...(deferrable ? { later: later(shown) } : {})}/>
       </Suspense>
       : <section className="setup-step">
         <BlurTitle as="h1" text={titleOf(shown)}/>
@@ -238,7 +299,7 @@ export default function Setup({ route, who }: { route: string; who: Session | nu
     ...(personalSteps.length ? [{ id: "personal", label: "workspace.setup.track.personal", steps: personalSteps }] : []),
   ];
   const totalSteps = steps.length;
-  const doneSteps = steps.filter((step) => step.state === "done" || step.state === "dismissed").length;
+  const doneSteps = steps.filter((step) => step.state !== "todo").length;
   const progress = totalSteps > 0 ? doneSteps / totalSteps : 0;
   const openIndex = Math.max(0, steps.findIndex((step) => step.id === open));
   const stepCode = `${String(openIndex + 1).padStart(2, "0")} / ${String(Math.max(1, totalSteps)).padStart(2, "0")}`;

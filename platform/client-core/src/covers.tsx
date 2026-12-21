@@ -6,7 +6,7 @@ import { Miniature } from "./Miniature";
 import { uploadTone } from "./uploads";
 import { contentRevision, isDocument, type Kind, type WorkspaceFile } from "./model";
 import { COVER_CROP, coverTargetFor, routes, serverStatus } from "./server";
-import { readContent, readCover, readFile, saveCover } from "./storage";
+import { listFiles, readContent, readCover, readFile, saveCover } from "./storage";
 import { Lock } from "./ui/icons";
 import "./covers.css";
 
@@ -129,26 +129,47 @@ async function shrink(image: Blob, crop: string | null, needsEdge = false) {
   return { blob, width: canvas.width, height: canvas.height, edge };
 }
 
+async function cacheServerCover(file: WorkspaceFile, signal?: AbortSignal) {
+  const { id } = file;
+  if (!hasCover(file) || file.trashedAt || file.protected) return;
+  if (file.kind !== "upload" && !file.savedAt) return;
+  const revision = contentRevision(file);
+  if ((await readCover(id))?.revision === revision) return void load(id, true);
+  const response = await fetch(window.location.origin + routes.fileCover(encodeURIComponent(id)), { cache: "no-store", signal });
+  // 403/404/422 mean protected, empty, missing, or unrenderable: stop retrying until the file changes.
+  if (response.status === 403 || response.status === 404 || response.status === 422) {
+    return void failed.set(id, revision);
+  }
+  if (!response.ok) throw new Error(`The cover could not be loaded (${response.status}).`);
+  const target = coverOf(file);
+  await saveCover(id, { ...await shrink(await response.blob(), response.headers.get(COVER_CROP), Boolean(target?.ownBackground)), revision });
+  await load(id, true);
+  channel.postMessage(id);
+}
+
+/** Prime the same cache used by visible cards without opening editors or reading snapshots. */
+export async function prepareFileCovers(ids: readonly string[], signal: AbortSignal, progress: (index: number, total: number) => void) {
+  if (!ids.length || signal.aborted) return;
+  const status = await serverStatus();
+  if (signal.aborted || !status?.modules.files || !status.modules.covers?.ready) return;
+  const files = await listFiles();
+  const byId = new Map(files.map(file => [file.id, file]));
+  // The renderer handles one page at a time. A visible card retries normally after an outage.
+  for (const [index, id] of ids.entries()) {
+    if (signal.aborted) return;
+    const file = byId.get(id);
+    if (!file) continue;
+    progress(index + 1, ids.length);
+    await cacheServerCover(file, signal);
+  }
+}
+
 async function draw(id: string, hintedFile: WorkspaceFile) {
   const status = await serverStatus();
   if (status?.modules.files) {
     // Server-backed workspace (DS2): fetch the persisted cover directly by file id without downloading snapshots.
     const file = (await readFile(id).catch(() => undefined)) ?? hintedFile;
-    if (!file || !hasCover(file) || file.trashedAt || file.protected) return;
-    if (file.kind !== "upload" && !file.savedAt) return;
-    const revision = contentRevision(file);
-    if ((await readCover(id))?.revision === revision) return void load(id, true);
-    const response = await fetch(window.location.origin + routes.fileCover(encodeURIComponent(id)), { cache: "no-store" });
-    // 403/404/422 mean protected, empty, missing, or unrenderable: stop retrying until the file changes.
-    if (response.status === 403 || response.status === 404 || response.status === 422) {
-      return void failed.set(id, revision);
-    }
-    if (!response.ok) throw new Error(`The cover could not be loaded (${response.status}).`);
-    const target = coverOf(file);
-    await saveCover(id, { ...await shrink(await response.blob(), response.headers.get(COVER_CROP), Boolean(target?.ownBackground)), revision });
-    await load(id, true);
-    channel.postMessage(id);
-    return;
+    return cacheServerCover(file);
   }
 
   // Browser-only local storage fallback: send the locally stored snapshot to POST /workspace-api/cover/:unit.

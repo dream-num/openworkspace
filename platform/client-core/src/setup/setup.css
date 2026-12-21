@@ -453,16 +453,12 @@
 }
 .setup-note a { color: var(--ow-color-primary); font-weight: var(--ow-font-weight-medium); }
 .setup-error { margin: 0; color: var(--ow-color-error); font-size: var(--ow-font-size-14); line-height: var(--ow-font-line-20); }
-.setup-facts { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.setup-facts div {
-  padding-block: 10px;
-  padding-inline: 12px;
-  border: 1px solid color-mix(in srgb, var(--ow-color-outline-variant) 78%, transparent);
-  border-radius: var(--ow-radius-12);
-  background: color-mix(in srgb, var(--ow-color-surface-tonal) 48%, transparent);
-}
-.setup-facts dt { font-size: var(--ow-font-size-12); line-height: var(--ow-font-line-16); color: var(--ow-color-on-surface-variant); }
-.setup-facts dd { margin: 0; font-size: var(--ow-font-size-14); line-height: var(--ow-font-line-20); font-weight: var(--ow-font-weight-medium); overflow-wrap: anywhere; }
+.setup-step .sign-in-password { position: relative; display: grid; align-items: center; min-width: 0; }
+.setup-step .sign-in-password input { box-sizing: border-box; min-width: 0; width: 100%; padding-inline-end: calc(var(--ow-control-height-default) + 12px); }
+.setup-step .sign-in-password input::-ms-reveal { display: none; }
+.setup-step .sign-in-password button { position: absolute; inset-inline-end: 6px; }
+.setup-language { display: flex; align-items: center; flex-wrap: wrap; justify-self: end; gap: 8px; font-size: var(--ow-font-size-14); color: var(--ow-color-on-surface-variant); }
+.setup-language .ow-ui-select { width: auto; max-width: 100%; }
 .setup-text { justify-self: start; padding: 0; border: 0; background: none; color: var(--ow-color-primary); font: var(--ow-font-weight-medium) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-body); cursor: pointer; }
 .setup-actions {
   display: flex;
@@ -492,7 +488,7 @@
 
 /* A choice folded under one line: what it is for, and that it can wait. */
 .setup-fold { border: 1px solid var(--ow-color-outline-variant); border-radius: var(--ow-radius-16); padding-block: 12px; padding-inline: 16px; }
-.setup-fold summary { cursor: pointer; font-size: var(--ow-font-size-14); line-height: var(--ow-font-line-20); }
+.setup-fold summary { cursor: pointer; font-size: var(--ow-font-size-14); line-height: var(--ow-font-line-20); overflow-wrap: anywhere; }
 .setup-fold[open] summary { margin-block-end: 12px; }
 .setup-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
 .setup-list li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; align-items: start; padding-block: 12px; padding-inline: 16px; border: 1px solid var(--ow-color-outline-variant); border-radius: var(--ow-radius-16); }
@@ -553,7 +549,6 @@
   .setup-stage { padding-block: 16px 24px; padding-inline: 16px; }
   .setup-spotlight { border-radius: var(--ow-radius-20); }
   .setup-step { padding-block: 24px; padding-inline: 16px; }
-  .setup-facts { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (prefers-reduced-motion: reduce) {

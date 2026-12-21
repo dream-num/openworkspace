@@ -4,6 +4,8 @@ import { isLocalDateTime, isPlainDate, isPlainTime } from "@open-workspace/intl/
 import { formatInputNumber, formatMoney, type Formatters } from "@open-workspace/intl/format";
 import { applyLoadedLocale, getLocale, locales, setLocale, useLocale } from "./i18n";
 
+export { browserFormatLocale, formatRegionChoices } from "./format-regions";
+
 let preferences: LocalizationPreferencesView | undefined;
 let formats: Formatters | undefined;
 let signInLocales = locales;

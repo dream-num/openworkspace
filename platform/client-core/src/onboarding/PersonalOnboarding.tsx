@@ -27,7 +27,7 @@ import { useT } from "../i18n";
 import { forgetCards } from "../people/directory";
 import { errorText, WorkspaceMark } from "../shell";
 import { stillness } from "../setup/Typed";
-import { Building, Info, Lock } from "../ui/icons";
+import { Building, Lock } from "../ui/icons";
 import "../setup/setup.css";
 import "./onboarding.css";
 
@@ -58,7 +58,7 @@ function requestedStep(): PersonalOnboardingStep | undefined {
 /**
  * Track B Personal Onboarding 3-Step Wizard (`#/onboarding` and `#/welcome/:id`):
  * - P1 (`profile`): live circular avatar crop/upload, display name (respecting org lock policy), optional job title, org welcome note.
- * - P2 (`agent`): lazy-loaded Copilot agent customization step, or a BP70 model-free explanation card when no model is configured.
+ * - P2 (`agent`): optional personal agent customization, available only with a configured model.
  * - P3 (`skills`): department-filtered org welcome skills + lazy-loaded Copilot work/skills step, or a crisp completion card.
  * Guests take a single-step fast-track on P1 and proceed directly into the workspace or invited resource.
  */
@@ -85,15 +85,16 @@ export default function PersonalOnboarding({
   );
   const modelReady = Boolean(who.modelsConfigured);
 
-  const visibleSteps = useMemo<readonly PersonalOnboardingStep[]>(
-    () => (isGuest ? ["profile"] : ORDERED_STEPS),
-    [isGuest],
-  );
-
   const { AgentStep, SkillsStep } = useMemo(
     () => contributedOnboardingSteps(who.servicesOff),
     [who.servicesOff],
   );
+
+  const visibleSteps = useMemo<readonly PersonalOnboardingStep[]>(() => {
+    if (isGuest) return ["profile"];
+    if (!modelReady || !AgentStep) return ["profile", "skills"];
+    return ORDERED_STEPS;
+  }, [isGuest, modelReady, AgentStep]);
 
   const initialQueryStep = useMemo(() => {
     if (mode === "welcome") return undefined;
@@ -265,7 +266,7 @@ export default function PersonalOnboarding({
         await exitWorkspace();
         return;
       }
-      selectStep("agent");
+      selectStep(visibleSteps.includes("agent") ? "agent" : "skills");
     } catch (error) {
       setProfileError(errorText(error));
     } finally {
@@ -319,16 +320,6 @@ export default function PersonalOnboarding({
     setBusy(true);
     try {
       await markStepComplete("skills");
-      await finishOnboarding();
-      await exitWorkspace();
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function handleFinishNoModel() {
-    setBusy(true);
-    try {
       await finishOnboarding();
       await exitWorkspace();
     } finally {
@@ -516,8 +507,8 @@ export default function PersonalOnboarding({
         </div>
       </section>
     );
-  } else if (activeStep === "agent") {
-    body = modelReady && AgentStep ? (
+  } else if (activeStep === "agent" && modelReady && AgentStep) {
+    body = (
       <Suspense fallback={<section className="setup-step"><LoadingBar label={t("workspace.setup.opening")}/></section>}>
         <AgentStep
           modelReady={modelReady}
@@ -526,27 +517,6 @@ export default function PersonalOnboarding({
           onLater={handleLaterAgent}
         />
       </Suspense>
-    ) : (
-      <section className="setup-step">
-        <BlurTitle as="h1" text={t("workspace.onboarding.noModelTitle")}/>
-        <div className="ob-no-model">
-          <Info size={20} aria-hidden="true"/>
-          <p>{t("workspace.onboarding.noModelLead", { organization: workspace.name })}</p>
-        </div>
-        <div className="setup-actions">
-          <button type="button" disabled={busy || exiting} onClick={() => selectStep("skills")}>
-            {t("workspace.setup.next")}
-          </button>
-          <button
-            type="button"
-            className="primary"
-            disabled={busy || exiting}
-            onClick={() => void handleFinishNoModel()}
-          >
-            {t("workspace.onboarding.noModelAction")}
-          </button>
-        </div>
-      </section>
     );
   } else {
     body = modelReady && SkillsStep ? (
