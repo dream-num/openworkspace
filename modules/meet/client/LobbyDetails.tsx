@@ -3,7 +3,8 @@ import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { serverStatus } from "@open-workspace/client-core/server";
 import { errorText } from "@open-workspace/client-core/shell";
-import { Check, Pencil, Video } from "@open-workspace/client-core/ui/icons";
+import { Switch } from "@open-workspace/client-core/ui/Switch";
+import { Pencil, Video } from "@open-workspace/client-core/ui/icons";
 import { Avatar, type MeetingView } from "./common";
 
 export function LobbyPeople({ meeting }: { meeting: MeetingView }) {
@@ -25,22 +26,57 @@ export function LobbyPeople({ meeting }: { meeting: MeetingView }) {
   </div>;
 }
 
-export function LobbyNotes({ meeting, onChange, refresh }: {
-  meeting: MeetingView; onChange(next: MeetingView): void; refresh(): void;
+export function notesEnabled(capture: MeetingView["autoCapture"]) {
+  return !!(capture?.notes && capture.notesAudio);
+}
+
+export function IncludeVideo({ checked, disabled, onChange }: {
+  checked: boolean; disabled?: boolean; onChange(checked: boolean): void;
+}) {
+  const t = useT();
+  return <label className="mn-video">
+    <Video size={18}/><strong>{t("meet.green.video")}</strong>
+    <Switch checked={checked} disabled={disabled} data-testid="autocapture-recording" onCheckedChange={onChange} aria-label={t("meet.green.video")}/>
+  </label>;
+}
+
+/** Both places edit one meeting preference. Changing the replay never drops the transcript. */
+export function MeetingNotesOptions({ capture, disabled, onChange }: {
+  capture: MeetingView["autoCapture"]; disabled: boolean; onChange(next: NonNullable<MeetingView["autoCapture"]>): void;
+}) {
+  const t = useT();
+  const notes = notesEnabled(capture);
+  const video = !!capture?.recording;
+  function choose(enabled: boolean, includeVideo: boolean) {
+    onChange({ notes: enabled, notesAudio: enabled, recording: enabled && includeVideo });
+  }
+  return <div className="mg-notes">
+    <label className="mn-toggle">
+      <Pencil size={20}/><strong>{t("meet.green.notes")}</strong>
+      <Switch checked={notes} data-testid="autocapture-notes" disabled={disabled} aria-label={t("meet.green.notes")}
+        onCheckedChange={enabled => choose(enabled, video)}/>
+    </label>
+    <p aria-live="polite">{t(video && notes ? "meet.green.notesVideo" : "meet.green.notesHint")}</p>
+    {notes && <IncludeVideo checked={video} disabled={disabled} onChange={checked => choose(true, checked)}/>}
+    {!notes && video && <div className="mn-existing">
+      <p>{t("meet.green.legacyVideo")}</p>
+      <button type="button" disabled={disabled} onClick={() => onChange({ recording: false })}>{t("meet.green.cancelVideo")}</button>
+    </div>}
+  </div>;
+}
+
+export function LobbyNotes({ meeting, onChange, refresh, saving, onSaving }: {
+  meeting: MeetingView; onChange(next: MeetingView): void; refresh(): void; saving: boolean; onSaving(saving: boolean): void;
 }) {
   const t = useT();
   const [modules, setModules] = useState<Record<string, unknown>>();
-  const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string>();
   useEffect(() => { void serverStatus().then(server => setModules(server?.modules)); }, []);
-  if (!modules || !("recording" in modules)) return null;
-  const notes = Boolean(meeting.autoCapture?.notes && meeting.autoCapture.notesAudio);
-  const video = Boolean(meeting.autoCapture?.recording);
-  async function toggle(kind: "notes" | "video") {
-    setBusy(true);
+  if (!modules || !("recording" in modules) || !("minutes" in modules) || !("transcription" in modules)) return null;
+  async function save(autoCapture: NonNullable<MeetingView["autoCapture"]>) {
+    onSaving(true);
     setProblem(undefined);
     try {
-      const autoCapture = kind === "notes" ? { notes: !notes, notesAudio: !notes } : { recording: !video };
       const result = await callCapability<{ meeting: MeetingView }>("meet.meeting.update", {
         meeting: meeting.id, expectedRevision: meeting.revision, autoCapture,
       });
@@ -49,23 +85,12 @@ export function LobbyNotes({ meeting, onChange, refresh }: {
       setProblem(errorText(error));
       refresh();
     } finally {
-      setBusy(false);
+      onSaving(false);
     }
   }
-  function choice(kind: "notes" | "video", enabled: boolean, title: string, hint: string) {
-    const Icon = kind === "notes" ? Pencil : Video;
-    return <div className="mg-notes">
-      <Icon size={20}/>
-      <div><strong>{title}</strong><p>{hint}</p></div>
-      <button type="button" disabled={busy} aria-label={title} aria-pressed={enabled} onClick={() => void toggle(kind)}>
-        {enabled && <Check size={16}/>}{t(enabled ? "meet.green.notesOn" : "meet.green.notesStart")}
-      </button>
-    </div>;
-  }
   return <>
-    {"minutes" in modules && choice("notes", notes, t("meet.green.notes"), t(video ? "meet.green.notesVideo" : "meet.green.notesHint"))}
-    {choice("video", video, t("meet.green.video"), t("meet.green.videoHint"))}
-    {(notes || video) && <p>{t("meet.green.recordingAccess")}</p>}
+    <MeetingNotesOptions capture={meeting.autoCapture} disabled={saving} onChange={save}/>
+    {(notesEnabled(meeting.autoCapture) || meeting.autoCapture?.recording) && <p className="mg-access-note">{t("meet.green.recordingAccess")}</p>}
     {problem && <p role="alert">{problem}</p>}
   </>;
 }

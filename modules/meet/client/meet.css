@@ -223,20 +223,19 @@
   padding-inline: 6px; background: var(--ow-color-primary); color: var(--ow-color-on-primary); font-size: var(--ow-font-size-13);
 }
 .mg-notes {
-  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%;
-  padding: 16px; border-radius: var(--ow-radius-16); background: var(--ow-color-surface-container); text-align: start;
+  display: grid; gap: 8px; width: 100%; min-width: 0; padding: 16px;
+  border-radius: var(--ow-radius-16); background: var(--ow-color-surface-container); text-align: start;
 }
-.mg-notes > svg { color: var(--ow-color-primary); }
-.mg-notes strong { display: block; font-weight: var(--ow-font-weight-medium); font-size: var(--ow-font-size-16); line-height: var(--ow-font-line-24); }
-.mg-notes p { color: var(--ow-color-on-surface-variant); font-size: var(--ow-font-size-13); line-height: var(--ow-font-line-18); }
-.mg-notes p[role="alert"] { grid-column: 1 / -1; color: var(--ow-color-error); }
-.mg-notes button {
-  display: inline-flex; align-items: center; gap: 4px; padding-inline: 14px; min-height: var(--ow-control-height-40);
-  border: 0; border-radius: var(--ow-radius-pill); color: var(--ow-color-primary); background: var(--ow-color-primary-container);
-  font-weight: var(--ow-font-weight-medium);
+.mn-toggle, .mn-video {
+  display: flex; align-items: center; gap: 10px; cursor: pointer; min-height: var(--ow-control-height-40);
 }
-.mg-notes button:hover { box-shadow: var(--ow-elevation-control); }
-.mg-notes button[aria-pressed=true] { color: var(--ow-color-on-primary); background: var(--ow-color-primary); }
+.mn-toggle > svg, .mn-video > svg { flex: none; color: var(--ow-color-primary); }
+.mn-toggle strong, .mn-video strong { flex: 1; font-weight: var(--ow-font-weight-medium); }
+.mn-toggle strong { font-size: var(--ow-font-size-16); line-height: var(--ow-font-line-24); }
+.mn-video { font-size: var(--ow-font-size-14); }
+.mg-notes .mn-video, .mn-existing { border-top: 1px solid var(--ow-color-divider-soft); padding-top: 8px; }
+.mg-notes p, .mg-access-note { margin: 0; color: var(--ow-color-on-surface-variant); font-size: var(--ow-font-size-13); line-height: var(--ow-font-line-18); }
+.mn-existing button { border: 0; padding: 8px 0; color: var(--ow-color-primary); background: transparent; cursor: pointer; }
 .mg-here { color: var(--ow-color-on-surface-variant); font: var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-body); }
 .mg-join { height: var(--ow-control-height-56); min-width: 246px; padding: 0 28px; border: 0; border-radius: var(--ow-radius-pill); background: var(--ow-color-primary); color: var(--ow-color-on-primary); font: var(--ow-font-weight-medium) var(--ow-font-size-16)/var(--ow-font-line-24) var(--ow-font-family-body) !important; transition: box-shadow var(--ow-motion-duration-short) var(--ow-motion-easing); }
 .mg-join:hover:not(:disabled) { box-shadow: var(--ow-elevation-control); }
@@ -624,7 +623,9 @@
 .mr-action, .mr-confirm { align-self: stretch; height: 48px; border: 0; border-radius: 24px; background: var(--ow-palette-primary-200); color: var(--ow-palette-primary-800); font: 500 14px/20px var(--ow-font-family-body); cursor: pointer; }
 .mr-action:disabled, .mr-confirm:disabled { background: var(--ow-palette-neutral-200); color: var(--ow-palette-neutral-400); cursor: default; }
 .mr-dialog { position: fixed; z-index: 60; top: 50%; left: 50%; width: min(560px, calc(100vw - 32px)); padding: 24px; border-radius: 28px; background: var(--ow-color-surface-container); color: var(--ow-color-on-surface);
-  transform: translate(-50%, -50%); box-shadow: var(--ow-elevation-dialog); }
+  transform: translate(-50%, -50%); box-shadow: var(--ow-elevation-dialog); max-height: calc(100dvh - 32px); overflow: auto; }
+.mr-dialog .mn-video { margin: 12px 0; }
+.mr-dialog p + p { margin-top: 12px; }
 .mr-dialog h2 { margin: 0 0 16px; font: 400 24px/32px var(--ow-font-family-display); }
 .mr-buttons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 24px; }
 .mr-buttons button { height: 40px; padding: 0 24px; border: 0; border-radius: 20px; background: transparent; color: var(--ow-color-primary); font: 500 14px/20px var(--ow-font-family-body); cursor: pointer; }
@@ -686,9 +687,13 @@ audio.mr-player { background: transparent; }
 .mr-transcript form[role="search"] label { display: grid; gap: 4px; min-width: 0; font-size: var(--ow-font-size-14); }
 .mr-transcript input[type="search"] { max-width: 100%; border: 1px solid var(--ow-color-outline); border-radius: var(--ow-radius-6); padding: 6px 8px; font: inherit; }
 @media (min-width: 1000px) {
-  .mr-file .mr-replay:has(> .mr-replay-player video):has(> .mr-transcript) { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px 24px; align-items: start; }
-  .mr-file .mr-replay:has(video) > .mr-transcript:not(.mr-minutes) { grid-area: 1 / 2; margin: 0; min-width: 0; }
-  .mr-file .mr-replay > .mr-minutes, .mr-file .mr-replay > :not(.mr-replay-player, .mr-transcript) { grid-column: 1 / -1; }
+  /* Keep the transcript next to either replay while the summary loads below the player. */
+  .mr-file .mr-replay:is([data-notes], :has(> .mr-replay-player video)):has(> .mr-transcript:not(.mr-minutes)) {
+    display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); grid-template-rows: max-content auto;
+    gap: 16px 24px; align-items: start;
+  }
+  .mr-file .mr-replay:is([data-notes], :has(video)) > .mr-transcript:not(.mr-minutes) { grid-area: 1 / 2 / 3; margin: 0; min-width: 0; }
+  .mr-file .mr-replay:is([data-notes], :has(video)) > .mr-minutes { margin: 0; }
 }
 
 /* Presenting a workspace file in a call (MA4; docs/ui/meet.md, Presenting a workspace file). */

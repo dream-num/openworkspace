@@ -6,6 +6,10 @@ export interface TrackClock { track?: RecordingTrack; part?: number; spans: Span
 export type ReplayClocks = Map<string, TrackClock>;
 export interface ReplayTarget { object: string; seconds: number }
 
+export function hasMeetingNotes(recording: RecordingView) {
+  return recording.marks.some(mark => mark.kind === "notes" || mark.kind === "privateNotes");
+}
+
 export function recordingTimeLabel(locale: string, seconds: number) {
   const minutes = Math.floor(seconds / 60).toLocaleString(locale);
   const remainder = Math.floor(seconds % 60).toLocaleString(locale, { minimumIntegerDigits: 2, useGrouping: false });

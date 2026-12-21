@@ -263,7 +263,7 @@ test("MA9: minutes post-back review & Drive card, absent recap access control, a
   }
 });
 
-test("a named meeting previews joined people and lets the host choose audio notes or video before joining", async ({ page, browser }, info) => {
+test("a named meeting previews joined people and lets the host add video to notes before joining", async ({ page, browser }, info) => {
   const server = await freshServer(MODULES);
   const guest = await browser.newPage();
   try {
@@ -281,28 +281,63 @@ test("a named meeting previews joined people and lets the host choose audio note
     await call(guest, server.origin, "meet.session.join", { code: meeting.code, clientKind: "page" });
     await page.goto(url);
     await expect(page.getByText("Lena is in this call")).toBeVisible();
-    const notes = page.getByRole("button", { name: "AI meeting notes" });
-    await expect(notes).toHaveAttribute("aria-pressed", "false");
+    const notes = page.getByRole("switch", { name: "AI meeting notes" });
+    const video = page.getByRole("switch", { name: "Include video" });
+    await expect(video).toHaveCount(0);
+    await expect(notes).not.toBeChecked();
     await info.attach("lobby-people", { body: await page.screenshot(), contentType: "image/png" });
+    // Joining must wait for consent to be saved. A failed write leaves capture off.
+    const save = Promise.withResolvers<void>();
+    await page.route("**/capabilities/meet.meeting.update", async route => {
+      await save.promise;
+      await route.abort();
+    }, { times: 1 });
     await notes.click();
-    await expect(notes).toHaveAttribute("aria-pressed", "true");
+    const join = page.getByRole("button", { name: "Join now" });
+    await expect(join).toBeDisabled();
+    save.resolve();
+    await expect(page.getByRole("alert")).toBeVisible();
+    await expect(notes).not.toBeChecked();
+    await expect(video).toHaveCount(0);
+    await expect(join).toBeEnabled();
+    await notes.click();
+    await expect(notes).toBeChecked();
     await page.reload();
-    await expect(notes).toHaveAttribute("aria-pressed", "true");
+    await expect(notes).toBeChecked();
     const saved = await call(page, server.origin, "meet.meeting.get", { meeting: meeting.id });
     expect(saved.meeting.autoCapture).toEqual({ notes: true, notesAudio: true, recording: false, transcript: false });
-    await expect(page.getByText("Save audio and get a summary and transcript.")).toBeVisible();
-    const video = page.getByRole("button", { name: "Video recording", exact: true });
-    await video.click();
-    await expect(video).toHaveAttribute("aria-pressed", "true");
-    await expect(page.getByText("Get a summary and transcript linked to the video.")).toBeVisible();
-    await video.click();
-    await expect(video).toHaveAttribute("aria-pressed", "false");
+    await expect(page.getByText("Get a summary, transcript and audio replay.")).toBeVisible();
+    await expect(video).not.toBeChecked();
+    expect((await video.boundingBox())?.width).toEqual((await notes.boundingBox())?.width);
+    await video.focus();
+    await page.keyboard.press("Space");
+    await expect(video).toBeChecked();
+    await expect(page.getByText("Get a summary and transcript linked to one video replay with sound.")).toBeVisible();
+    await page.reload();
+    await expect(video).toBeChecked();
     await notes.click();
-    await expect(notes).toHaveAttribute("aria-pressed", "false");
+    await expect(notes).not.toBeChecked();
+    await expect(video).toHaveCount(0);
+    const disabled = await call(page, server.origin, "meet.meeting.get", { meeting: meeting.id });
+    expect(disabled.meeting.autoCapture).toMatchObject({ notes: false, notesAudio: false, recording: false });
+    await notes.click();
+    await expect(video).not.toBeChecked();
     await expect(page.getByText("Lena is in this call")).toBeVisible();
     await page.setViewportSize({ width: 320, height: 640 });
     await expect(page.getByRole("button", { name: "Join now" })).toBeInViewport({ ratio: 1 });
     await info.attach("lobby-people-phone", { body: await page.screenshot(), contentType: "image/png" });
+
+    // A previous integration's video preference is visible without implying consent to AI.
+    await call(page, server.origin, "meet.meeting.update", {
+      meeting: meeting.id, autoCapture: { recording: true, notes: false, notesAudio: false },
+    });
+    await page.reload();
+    await expect(notes).not.toBeChecked();
+    await expect(video).toHaveCount(0);
+    await page.getByRole("button", { name: "Turn off scheduled recording" }).click();
+    await expect(page.getByRole("button", { name: "Turn off scheduled recording" })).toHaveCount(0);
+    const cancelled = await call(page, server.origin, "meet.meeting.get", { meeting: meeting.id });
+    expect(cancelled.meeting.autoCapture).toMatchObject({ notes: false, notesAudio: false, recording: false });
   } finally {
     await guest.close();
     await server.stop();
