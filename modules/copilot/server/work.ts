@@ -680,9 +680,9 @@ export function createWork(options: WorkOptions) {
   }
 
   /** Why the agent does nothing on its own now, or nothing. */
-  async function idleBecause(context: ExecutionContext, work: StoredWork, requestedByPerson = false): Promise<{ state: WorkState; reason: string } | undefined> {
+  async function idleBecause(context: ExecutionContext, work: StoredWork, requestedByPerson = false): Promise<Pick<AgentStatus, "state" | "reason" | "stopSource"> | undefined> {
     if (await options.emergencyStop?.isActive(context.workspace)) {
-      return { state: "stopped", reason: "Organization-wide emergency stop is active; all proactive agent wakes are paused until an administrator lifts it." };
+      return { state: "stopped", stopSource: "organization", reason: "Organization-wide emergency stop is active; all proactive agent wakes are paused until an administrator lifts it." };
     }
     if (options.memberships && !(await options.memberships.of(context.actor.id)).some((entry) => entry.id === context.workspace)) {
       return { state: "suspended", reason: "Its person is not an active member of the organization." };
@@ -690,8 +690,8 @@ export function createWork(options: WorkOptions) {
     const mode = await proactive(context);
     if (!mode.on && !requestedByPerson) return { state: "off", reason: `Proactive mode is off (copilot.agentProactive, set by ${mode.level}).` };
     // Its person paused it in My agents (AGP-041): it does nothing until they resume it there.
-    if (await options.agents.pausedAt(context.workspace, context.actor.id) !== undefined) return { state: "stopped", reason: "Paused by its person in My agents; it does nothing until it is resumed there." };
-    if (work.stoppedAt !== undefined) return { state: "stopped", reason: `Stopped by ${work.stoppedBy === context.actor.id ? "its person" : "an administrator"}; it does nothing on its own until it is resumed.` };
+    if (await options.agents.pausedAt(context.workspace, context.actor.id) !== undefined) return { state: "stopped", stopSource: "account", reason: "Paused by its person in My agents; it does nothing until it is resumed there." };
+    if (work.stoppedAt !== undefined) return { state: "stopped", stopSource: "work", reason: `Stopped by ${work.stoppedBy === context.actor.id ? "its person" : "an administrator"}; it does nothing on its own until it is resumed.` };
     const available = await models.available(AUTONOMOUS_USE, context);
     if (available.state !== "ready") return { state: "notConfigured", reason: available.reason ?? "The organization has no model for copilot.autonomous." };
     const limit = await numberSetting(DAILY_BUDGET_SETTING, context, workDefaults.dailyBudget);
@@ -1155,6 +1155,7 @@ export function createWork(options: WorkOptions) {
       agent: { id: agent.id, name: agent.name, label: agentLabel(agent.name, context.actor.name) },
       proactive: { on: mode.on, level: mode.level, ...(mode.locked ? { locked: true } : {}) },
       state, reason, current, wakeSchedule: await wakeSchedule(context),
+      ...(idle?.stopSource && { stopSource: idle.stopSource }),
       ...(work.nextWake !== undefined && !idle ? { nextWake: work.nextWake } : {}), ...(work.lastWake !== undefined ? { lastWake: work.lastWake } : {}),
       ...(work.stoppedAt !== undefined ? { stoppedAt: work.stoppedAt } : {}),
       budget: { day, used: work.day === day ? work.calls : 0, limit: await numberSetting(DAILY_BUDGET_SETTING, context, workDefaults.dailyBudget) },

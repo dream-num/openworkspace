@@ -1,6 +1,6 @@
 import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { EventDefinition } from "@open-workspace/core/event";
-import { activityOutcomes, budgetPeriods, failureKinds, projectAlertKinds, sourceKinds, workStates } from "@open-workspace/copilot-contracts";
+import { activityOutcomes, budgetPeriods, failureKinds, projectAlertKinds, sourceKinds, workStates, workStopSources } from "@open-workspace/copilot-contracts";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { CallDecision, ConfigureCalling } from "./conversation.ts";
 import { agentCallStates, conversationChanged, noticeSteps, stepOperations, highlightFormats, highlightSources, type HighlightFormat, type HighlightPreferences } from "@open-workspace/copilot-contracts";
@@ -129,6 +129,7 @@ const status: JsonSchema = {
     agent: { type: "object", required: ["id", "name", "label"], properties: { id: { type: "string" }, name: { type: "string" }, label: { type: "string" } } },
     proactive: { type: "object", required: ["on", "level"], properties: { on: { type: "boolean" }, level: { type: "string", description: "Which level set proactive mode." }, locked: { type: "boolean" } } },
     state: { type: "string", enum: [...workStates] }, reason: { type: "string" },
+    stopSource: { type: "string", enum: [...workStopSources], description: "The effective stop on background work, the agent account, or the organization." },
     current: { type: "array", items: { type: "object", required: ["run", "prompt", "startedAt", "state"], properties: { run: { type: "string" }, prompt: { type: "string" }, startedAt: { type: "number" }, state: { type: "string", enum: ["running", "waiting"] } } } },
     wakeSchedule: { type: "string", description: "The effective recurring check interval (RFC 5545 FREQ and INTERVAL)." }, nextWake: { type: "number" }, lastWake: { type: "number" }, stoppedAt: { type: "number" },
     budget: { type: "object", required: ["day", "used", "limit"], properties: { day: { type: "string" }, used: { type: "integer" }, limit: { type: "integer" } }, description: "Today's model calls against the daily budget." },
