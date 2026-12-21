@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type ComponentType } from "react";
 import { administers } from "@open-workspace/core/organization";
 import { AgentEntryMark } from "../AgentEntryMark";
+import { useAssistantAvailable } from "../panels";
 import { useSession } from "../account";
 import { openFeedbackDialog } from "../feedback/trigger";
 import { useLocale, useT } from "../i18n";
@@ -98,6 +99,7 @@ export default function HelpCentre({ route }: { route?: string }) {
     || administers(principal?.workspace?.role),
   );
   const modelsConfigured = Boolean(who?.modelsConfigured);
+  const assistant = useAssistantAvailable();
 
   const storageKey = `ow.help.checklist.${principal?.workspace?.id ?? "default"}.${principal?.user?.id ?? "local"}`;
   const [checked, setChecked] = useState<Record<string, boolean>>(() => loadChecked(storageKey));
@@ -252,7 +254,7 @@ export default function HelpCentre({ route }: { route?: string }) {
             <div className="ow-help-cards">
               {filteredConcepts.map((guide) => {
                 const Icon = guide.icon;
-                const href = guide.id === "secretary" && !modelsConfigured ? "#/files" : guide.href;
+                const href = guide.id === "secretary" && !assistant ? undefined : guide.href;
                 return (
                   <article key={guide.id} className="ow-help-card" data-testid={`help-concept-${guide.id}`}>
                     <div className="ow-help-card-head">
@@ -269,10 +271,10 @@ export default function HelpCentre({ route }: { route?: string }) {
                       <li>{t(`workspace.help.concept.${guide.id}.bullet.0`)}</li>
                       <li>{t(`workspace.help.concept.${guide.id}.bullet.1`)}</li>
                     </ul>
-                    <a className="ow-help-card-link" href={href}>
+                    {href && <a className="ow-help-card-link" href={href}>
                       <span>{t(`workspace.help.concept.${guide.id}.action`)}</span>
                       <ChevronRight size={16} className="ow-mirror"/>
-                    </a>
+                    </a>}
                   </article>
                 );
               })}

@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { appById } from "./apps";
 import { callCapability } from "./capabilities";
 import { RestrictedFileCover, useCover } from "./covers";
+import { useAssistantAvailable } from "./panels";
 import { useT } from "./i18n";
 import { Miniature } from "./Miniature";
 import type { Kind, WorkspaceFile } from "./model";
@@ -119,6 +120,7 @@ export function ResourceCard({
   error,
 }: ResourceCardSlotProps) {
   const t = useT();
+  const assistant = useAssistantAvailable();
   const [copied, setCopied] = useState(false);
   const [requestState, setRequestState] = useState<"idle" | "busy" | "sent" | "error">("idle");
   const copiedTimer = useRef<number | undefined>(undefined);
@@ -280,7 +282,7 @@ export function ResourceCard({
           <span>{activityLine}</span>
         </div>
       </div>
-      {card.summarize && (
+      {card.summarize && (assistant || onSummarize) && (
         <div className="ow-rc-footer">
           <button
             type="button"

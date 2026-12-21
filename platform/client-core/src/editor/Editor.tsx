@@ -19,7 +19,7 @@ import { DetailsDialog } from "../FileDetails";
 import { can, formatActivity, portableSnapshot, type Kind, type WorkspaceFile } from "../model";
 import { session as whoIsHere, useSession } from "../account";
 import { EditorGoalSlot } from "../project-identity";
-import { PanelButtons } from "../panels";
+import { PanelButtons, usePanelApps } from "../panels";
 import { LoadingBar } from "../ui/LoadingBar";
 import { provideSurface } from "../surface";
 import { composing, limited, limitedInput, NAME_LENGTH } from "../text";
@@ -96,10 +96,15 @@ function menuAllowed(id: string, file: WorkspaceFile) {
   return true;
 }
 
-function restrictMenu(entry: MenuEntry<EditorContext>, file: WorkspaceFile): MenuEntry<EditorContext> {
+function restrictMenus(entries: MenuEntry<EditorContext>[], file: WorkspaceFile, panels: ReadonlySet<string>) {
+  return entries.filter(entry => entry === "separator" || !entry.requiresPanel || panels.has(entry.requiresPanel))
+    .map(entry => restrictMenu(entry, file, panels));
+}
+
+function restrictMenu(entry: MenuEntry<EditorContext>, file: WorkspaceFile, panels: ReadonlySet<string>): MenuEntry<EditorContext> {
   if (entry === "separator") return entry;
   if (entry.children) return {
-    ...entry, children: entry.children.map((child) => restrictMenu(child, file)),
+    ...entry, children: restrictMenus(entry.children, file, panels),
     ...(entry.id === "view.watermark" && !can(file, "canEdit") ? { reason: "access" as const } : {}),
     ...(entry.id === "file.download" && !can(file, "canDownload") && !can(file, "canExport") ? { reason: "access" as const } : {}),
   };
@@ -687,10 +692,12 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, form, setD
 
   // Built per session and again each time the editor has grown: availability depends on what it has loaded by then.
   // The interface pack may arrange the commands otherwise; the menus' search still finds every one of them (arrange.ts).
+  const panelApps = usePanelApps();
   const view = useMemo(() => {
+    const panels = new Set(panelApps.map(app => app.id));
     if (!loaded) return undefined;
     const placed = arrangeEditor(kind, loaded.product.menus(loaded.session), loaded.product.toolbar(loaded.session), loaded.product.actions?.(loaded.session) ?? []);
-    const restricted = (groups: MenuGroup<EditorContext>[]) => groups.map((group) => ({ ...group, entries: group.entries.map((entry) => restrictMenu(entry, file)) }));
+    const restricted = (groups: MenuGroup<EditorContext>[]) => groups.map((group) => ({ ...group, entries: restrictMenus(group.entries, file, panels) }));
     const menus = restricted(placed.menus);
     const toolbar = hasReviewToolbar(file) ? placed.toolbar.filter(entry => {
       if (entry === "separator") return can(file, "canEdit");
@@ -702,7 +709,7 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, form, setD
       tools: toolbar.map((entry) => restrictTool(entry, file)),
       actions: placed.actions.map((entry) => restrictTool(entry, file)),
     };
-  }, [loaded, stage, file, kind, offlineFiles]);
+  }, [loaded, stage, file, kind, offlineFiles, panelApps]);
 
   function handleError(error: unknown) {
     // What was refused for the document's protected parts names them, and offers to ask for access to each.

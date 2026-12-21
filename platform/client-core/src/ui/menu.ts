@@ -23,6 +23,8 @@ export type UnavailableReason = "plugin" | "server" | "offline" | "files" | "pla
 
 export interface MenuAction<C> {
   id: string;
+  /** Hide this command when the side panel it opens is unavailable. */
+  requiresPanel?: string;
   /** Offered in the phone header when the SDK replaces the desktop menus. */
   phone?: boolean;
   /** Set `false` when the action is already exposed in the title bar and should be omitted from single-trigger dropdown menus. */

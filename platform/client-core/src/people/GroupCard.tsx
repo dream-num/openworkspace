@@ -4,7 +4,9 @@ import { useT } from "../i18n";
 import { Copy, ShieldCheck } from "../ui/icons";
 import { Avatar } from "./DirectoryAvatar";
 import { useComponent } from "../ui/useComponent";
-import { conversationAvatar, personActions } from "./actions";
+import { conversationAvatar } from "./actions";
+import { useSession } from "../account";
+import { usePersonActions } from "./usePersonActions";
 import { loadSkinPart } from "../interface";
 
 void loadSkinPart("people");
@@ -95,7 +97,7 @@ function groupDescription(card: DirectoryCard, t: ReturnType<typeof useT>) {
 export function GroupCard({ card, name }: { card: DirectoryCard; name?: MemberName }) {
   const t = useT();
   const [copied, setCopied] = useState(false);
-  const offered = personActions(card);
+  const offered = usePersonActions(card, useSession());
   return <div className="pc-card gc-card">
     <div className="pc-head">
       <GroupAvatar group={card} size={64}/>

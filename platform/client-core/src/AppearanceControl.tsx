@@ -5,7 +5,7 @@ import { callCapability } from "./capabilities";
 import { translateText, useT } from "./i18n";
 import { currentPack, packDescriptor, useAppearance } from "./interface";
 import { Popover } from "./shell";
-import { Lock, Monitor, Moon, Palette } from "./ui/icons";
+import { Lock, Monitor, Moon, Palette, Sun } from "./ui/icons";
 
 const themeModes: readonly InterfaceThemeMode[] = ["system", "light", "dark"];
 
@@ -14,7 +14,7 @@ const themeModes: readonly InterfaceThemeMode[] = ["system", "light", "dark"];
  * Updates DOM attributes and broadcasts across sibling tabs in `< 1 ms` with zero React tree remounts,
  * and persists to the server when signed in.
  */
-export function AppearanceSection({ compact = false }: { compact?: boolean }) {
+export function AppearanceSection({ compact = false, themeOnly = false }: { compact?: boolean; themeOnly?: boolean }) {
   const t = useT();
   const who = useSession();
   const orgId = who?.principal?.workspace?.id;
@@ -46,8 +46,8 @@ export function AppearanceSection({ compact = false }: { compact?: boolean }) {
       aria-label={t("workspace.appearance.title")}
       onClick={(event) => event.stopPropagation()}
     >
-      <div className="account-appearance-row">
-        <span className="account-row-label">{t("workspace.appearance.theme")}</span>
+      <div className={themeOnly ? "account-theme-switch" : "account-appearance-row"}>
+        {!themeOnly && <span className="account-row-label">{t("workspace.appearance.theme")}</span>}
         <div className="account-appearance-theme" role="group" aria-label={t("workspace.appearance.theme")}>
           {themeModes.map((mode) => (
             <button
@@ -58,14 +58,14 @@ export function AppearanceSection({ compact = false }: { compact?: boolean }) {
               className={appearance.theme === mode ? "active" : ""}
               onClick={() => chooseTheme(mode)}
             >
-              {mode === "system" ? <Monitor size={14}/> : mode === "dark" ? <Moon size={14}/> : <Palette size={14}/>}
+              {mode === "system" ? <Monitor size={16}/> : mode === "dark" ? <Moon size={16}/> : <Sun size={16}/>}
               <span>{t(`workspace.appearance.theme.${mode}`)}</span>
             </button>
           ))}
         </div>
       </div>
 
-      {palettes.length > 1 && (
+      {!themeOnly && palettes.length > 1 && (
         <div className="account-appearance-palettes">
           <div className="account-appearance-row">
             <span className="account-row-label">{t("workspace.appearance.palette")}</span>

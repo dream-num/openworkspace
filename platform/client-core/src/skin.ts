@@ -11,15 +11,15 @@
 
 /** The class names of the components, as a skin styles them. */
 export const skinClasses: readonly string[] = [
-  "ac-body", "ac-confirm", "ac-content", "ac-drawer", "ac-drawer-toggle", "ac-lead", "ac-nav", "ac-nav-foot", "ac-nav-head", "ac-nav-label",
-  "ac-nav-link", "ac-nav-section", "ac-page", "ac-rail", "ac-shell", "account", "account-app-mark",
+  "ac-body", "ac-confirm", "ac-content", "ac-drawer", "ac-drawer-toggle", "ac-lead", "ac-managed", "ac-nav", "ac-nav-foot", "ac-nav-head", "ac-nav-label",
+  "ac-nav-link", "ac-nav-section", "ac-page", "ac-page-heading", "ac-personal", "ac-profile", "ac-profile-actions", "ac-rail", "ac-shell", "account", "account-app-mark",
   "account-appearance-locked", "account-appearance-palettes", "account-appearance-row", "account-appearance-swatch", "account-appearance-swatches", "account-appearance-theme",
   "account-brand",
   "account-brand-logo", "account-brand-mark", "account-brand-name", "account-card", "account-chevron", "account-close",
-  "account-footer", "account-footer-action", "account-group", "account-invitation", "account-named", "account-note",
+  "account-footer", "account-group", "account-invitation", "account-named", "account-note",
   "account-organization", "account-panel", "account-person", "account-person-details", "account-person-head", "account-person-meta",
-  "account-pill", "account-quick", "account-quick-tile", "account-row", "account-row-label", "account-section",
-  "account-section-label", "account-setup-count", "account-text", "account-tooltip", "account-tooltip-line", "account-tooltip-org", "account-tooltip-person",
+  "account-pill", "account-quick", "account-row", "account-row-label", "account-section",
+  "account-section-label", "account-setup-count", "account-text", "account-theme-switch", "account-tooltip", "account-tooltip-line", "account-tooltip-org", "account-tooltip-person",
   "account-trigger-name", "active", "agent", "app-dialog", "app-dialog-backdrop", "apps", "apps-card",
   "apps-count", "apps-group", "apps-group-grid", "apps-group-title", "apps-link-mark", "apps-links",
   "apps-panel-actions", "apps-panel-full", "apps-panel-open", "apps-panel-pin", "apps-panel-row", "apps-panels",

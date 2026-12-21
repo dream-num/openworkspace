@@ -11,7 +11,9 @@ import { translateParts, useLocale, useT } from "../i18n";
 import { composing, UserText } from "../text";
 import { ArrowLeft, CalendarDays, Check, ChevronRight, Clock3, Copy, UserPlus, Users } from "../ui/icons";
 import { useComponent } from "../ui/useComponent";
-import { personActions, personSections } from "./actions";
+import { personSections } from "./actions";
+import { usePersonActions } from "./usePersonActions";
+export { usePersonActions } from "./usePersonActions";
 import { forgetCards, readCard } from "./directory";
 import { GroupCard, groupDisplayName } from "./GroupCard";
 import { Avatar } from "./DirectoryAvatar";
@@ -62,7 +64,6 @@ export function PersonCard({ card, onOpenPerson, limited }: { limited?: boolean;
   }, [copied]);
   const [adding, setAdding] = useState(false);
   const [added, setAdded] = useState(false);
-  const [available, setAvailable] = useState<Record<string, boolean>>({});
   useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 30_000); return () => clearInterval(timer); }, []);
   const isDeparted = card.kind === "person" && card.memberState === "departed";
   const isErased = card.kind === "person" && card.memberState === "erased";
@@ -90,22 +91,7 @@ export function PersonCard({ card, onOpenPerson, limited }: { limited?: boolean;
   const email = !isErased ? card.email : undefined;
   const contactId = "contactId" in card ? card.contactId : undefined;
   const inPersonalContacts = "inPersonalContacts" in card ? card.inPersonalContacts : undefined;
-  const offered = limited || card.kind === "label" ? [] : personActions(card as DirectoryCard, servicesOff);
-  const asyncKey = offered.filter((action) => action.available).map((action) => action.id).join(",");
-  useEffect(() => {
-    if (card.kind === "label" || !asyncKey) { setAvailable({}); return; }
-    let live = true;
-    setAvailable({});
-    const asyncActions = personActions(card as DirectoryCard, servicesOff).filter((action) => action.available);
-    for (const action of asyncActions) {
-      void action.available!(card as DirectoryCard)
-        .then((ok) => { if (live) setAvailable((prev) => ({ ...prev, [action.id]: ok })); })
-        .catch(() => { if (live) setAvailable((prev) => ({ ...prev, [action.id]: false })); });
-    }
-    return () => { live = false; };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [card.id, card.kind, card.memberState, asyncKey]);
-  const visibleActions = offered.filter((action) => !action.available || available[action.id] === true);
+  const visibleActions = usePersonActions(limited || card.kind === "label" ? undefined : card as DirectoryCard, session);
   const sections = limited || card.kind === "label" ? [] : personSections(card as DirectoryCard, servicesOff);
 
   const inline = sections.filter(section => !section.detail);
