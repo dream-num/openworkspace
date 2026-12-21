@@ -182,7 +182,6 @@ export default {
   "workbench.openDraft": "交给秘书，发送前可修改",
   "workbench.guests": "{count, number} 位受邀人",
   "workbench.search": "搜索工作台",
-  "workbench.names": "名称匹配",
   "workbench.results": "工作台搜索结果",
   "workbench.noMatch": "此页暂无匹配内容",
   "workbench.filter": "筛选工作",

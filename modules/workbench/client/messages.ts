@@ -182,7 +182,6 @@ export default {
   "workbench.openDraft": "Open draft with the secretary",
   "workbench.guests": "{count, plural, one {# guest} other {# guests}}",
   "workbench.search": "Search this workbench",
-  "workbench.names": "Matching names",
   "workbench.results": "Workbench results",
   "workbench.noMatch": "No matches on this page.",
   "workbench.filter": "Filter work",

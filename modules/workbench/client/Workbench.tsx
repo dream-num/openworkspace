@@ -44,7 +44,10 @@ export default function Workbench(props: AppPageProps) {
 function WorkbenchPage({ app, files, session, manage }: AppPageProps & { session: ReturnType<typeof useSession>; manage: boolean }) {
   const t = useT();
   const [query, setQuery] = useState("");
+  const [advanced, setAdvanced] = useState(false);
+  const [explore, setExplore] = useState(false);
   const searchForm = useRef<HTMLFormElement>(null);
+  const searchInput = useRef<HTMLInputElement>(null);
   const [searchable, setSearchable] = useState(false);
   const checkSearch = !manage && !!session?.principal && !session.servicesOff?.includes("knowledge");
   useEffect(() => {
@@ -72,11 +75,19 @@ function WorkbenchPage({ app, files, session, manage }: AppPageProps & { session
   const label = manage ? t("workbench.manage.search") : searchable ? t("workspace.search.title") : t("workbench.search");
   return <PageSurface mode="workspace" app={app} className="wb-page" chrome={{ bodyClassName: "wb-body" }}
     barSearch={<SurfaceSearchBox label={label} value={query} maxLength={searchable ? 2000 : undefined}
-      onChange={setQuery} onSearch={() => searchForm.current?.requestSubmit()}/>}>
+      advanced={searchable ? { open: advanced, active: explore, input: searchInput, toggle() {
+        setExplore(!advanced);
+        setAdvanced(!advanced);
+      } } : undefined}
+      onChange={value => {
+        setQuery(value);
+        if (!value) { setExplore(false); setAdvanced(false); }
+      }} onSearch={() => searchForm.current?.requestSubmit()}/>}>
     {manage && session?.principal ? <Management key={JSON.stringify(enabled.management)}
       me={session.principal.user.id} files={files} sources={enabled.management} query={query} clearQuery={() => setQuery("")}/> :
       <Dashboard key={JSON.stringify(enabled.areas)} areas={enabled.areas} files={files}
-        query={query} searchForm={searchable ? searchForm : undefined}
+        query={query} searchForm={searchable ? searchForm : undefined} searchInput={searchInput}
+        advanced={advanced} setAdvanced={setAdvanced} explore={explore}
         secretary={configured && !!enabled.secretary} requests={enabled.management.includes("requests")}/>}
   </PageSurface>;
 }
@@ -169,32 +180,20 @@ function Explore({ href, title, hint, icon }: { href: string; title: string; hin
   </a>;
 }
 
-function NameMatches({ rows }: { rows: ReturnType<typeof matchingNames> }) {
-  const t = useT();
-  const [limit, setLimit] = useState(5);
-  const labels = {
-    drive: t("workbench.feed.drive"), groups: t("workbench.title.groups"), flows: t("workbench.title.flows"),
-    approvals: t("workbench.feed.approvals"), chat: t("workbench.feed.chat"),
-  };
-  return <section className="wb-main wb-search wb-names" aria-label={t("workbench.names")}>
-    <h3>{t("workbench.names")}</h3>
-    {[...rows].slice(0, limit).map(([href, { title, area }]) => <a key={href} href={href}>
-      <small>{labels[area]}</small><bdi>{title}</bdi>
-    </a>)}
-    {rows.size > limit && <button type="button" onClick={() => setLimit(value => value + 12)}>{t("workbench.loadMore")}</button>}
-  </section>;
-}
-
 interface Props {
   areas: Area[];
   files: WorkspaceFile[];
   query: string;
   searchForm?: RefObject<HTMLFormElement | null>;
+  searchInput: RefObject<HTMLInputElement | null>;
+  advanced: boolean;
+  setAdvanced(open: boolean): void;
+  explore: boolean;
   secretary: boolean;
   requests: boolean;
 }
 
-function Dashboard({ areas, files, query, searchForm, secretary, requests }: Props) {
+function Dashboard({ areas, files, query, searchForm, searchInput, advanced, setAdvanced, explore, secretary, requests }: Props) {
   const t = useT();
   const locale = useLocale();
   const [period, setPeriod] = useState<Period>("week");
@@ -227,14 +226,11 @@ function Dashboard({ areas, files, query, searchForm, secretary, requests }: Pro
   const tasks = state ? (filtered ?? []).map(row => ({ ...row, id: "tasks" as const })) : tagged(todo, Infinity).sort((a, b) => Number(!!b.overdue) - Number(!!a.overdue)
     || (a.at ?? Infinity) - (b.at ?? Infinity));
   const running = tagged(processes, Infinity);
-  if (query.trim() && searchForm) {
+  if ((query.trim() || explore) && searchForm) {
     return <main>
-      <UnifiedSearch files={files} barSearch={{
-        query: query.trim(), formRef: searchForm,
-        nameMatches: (filters, passages) => {
-          const rows = matchingNames(catalog.live, data, filters, passages, locale);
-          return rows.size ? <NameMatches rows={rows}/> : null;
-        },
+      <UnifiedSearch files={has("drive") ? files : undefined} barSearch={{
+        query: query.trim(), formRef: searchForm, input: searchInput, advanced, setAdvanced,
+        nameMatches: term => matchingNames(data, term, locale, t),
       }}
         name={({ anchor }) => {
           if (anchor.kind === "task") return data.tasks?.lookup?.get(anchor.taskId)?.title;
