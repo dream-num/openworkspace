@@ -1,3 +1,4 @@
+import { publicObjects, replayTracks, selectReplay } from "./replay.ts";
 import { interrupted } from "./continuity.ts";
 import { createHash, createHmac, randomUUID } from "node:crypto";
 import { setImmediate as yieldToMedia } from "node:timers/promises";
@@ -142,7 +143,7 @@ export function createRecordings(options: RecordingServiceOptions) {
       if (filing && row.drive?.owner !== context.actor.id) return;
       const schedule = await options.schedule?.(context.workspace, row.origin, row.startedAt ?? row.requestedAt);
       const setting = await transcriptionSetting(context.workspace);
-      const effective = schedule?.autoCapture?.transcript ? (setting === "ready-or-partial" ? "ready-or-partial" : "ready") : setting;
+      const effective = schedule?.autoCapture?.transcript || row.marks.some(mark => mark.kind === "notes") ? (setting === "ready-or-partial" ? "ready-or-partial" : "ready") : setting;
       if (!effective || effective === "off" || !(row.state === "ready" || (row.state === "partial" && effective === "ready-or-partial"))) return;
       if (schedule?.organizer !== context.actor.id) return;
       const membership = await membershipOf(context.workspace, context.actor.id);
@@ -199,7 +200,8 @@ export function createRecordings(options: RecordingServiceOptions) {
     const blocked = may && !(shown && inProgress.includes(shown.state)) ? await unavailable(context.workspace, call) ?? await options.residency?.refusal(context, call, false) : undefined;
     return {
       call, encryption: "transport",
-      ...(shown ? { recording: { id: shown.id, state: shown.state, mode: shown.mode, quality: shown.quality ?? "standard", ...(shown.startedAt ? { startedAt: shown.startedAt } : {}), startedBy: shown.startedBy, ...(shown.startedByAgent ? { startedByAgent: shown.startedByAgent } : {}) } } : {}),
+      ...(shown ? { recording: { id: shown.id, state: shown.state, mode: shown.mode,
+        ...(shown.marks.some(mark => mark.kind === "notes" || mark.kind === "privateNotes") && { notes: true }), quality: shown.quality ?? "standard", ...(shown.startedAt ? { startedAt: shown.startedAt } : {}), startedBy: shown.startedBy, ...(shown.startedByAgent ? { startedByAgent: shown.startedByAgent } : {}) } } : {}),
       start: shown && inProgress.includes(shown.state) ? { allowed: false, reason: "This call is being recorded." }
         : blocked ? { allowed: false, reason: blocked.message } : may ? { allowed: true } : { allowed: false, reason: why! },
       stop: shown && inProgress.includes(shown.state) ? (may ? { allowed: true } : { allowed: false, reason: why ?? "Only the meeting's hosts can stop recording." })
@@ -219,11 +221,23 @@ export function createRecordings(options: RecordingServiceOptions) {
     return true;
   }
 
-  async function start(context: ExecutionContext, input: { call: string; mode?: "audio" | "tracks"; quality?: RecordingQuality; operationId?: string; oncePerCall?: boolean }) {
+  async function start(context: ExecutionContext, input: { call: string; mode?: "audio" | "tracks"; quality?: RecordingQuality; operationId?: string; oncePerCall?: boolean; notes?: boolean; upgradeRecording?: string }) {
     await permissions.record(context, input.call, "recording.start");
     const view = calls ? await calls.get(context, input.call) : undefined;
     if (!view) throw new WorkspaceError("not_found", "You are not in this call.");
     const known = await repository.current(context.workspace, input.call);
+    if (input.upgradeRecording) {
+      if (input.mode !== "tracks" || known?.id !== input.upgradeRecording || known.state !== "recording")
+        throw new WorkspaceError("precondition_failed", "Choose an active audio recording to add video.");
+      if (known.mode !== "tracks") {
+        const at = now();
+        const next: RecordingRecord = { ...known, mode: "tracks", updatedAt: at, revision: known.revision + 1,
+          marks: [...known.marks, { kind: "video", atMs: Math.max(0, at - (known.startedAt ?? at)) }] };
+        if (!await repository.atomically(store => changed(store, next, known.revision, context)))
+          throw new WorkspaceError("conflict", "The recording changed. Check its status and try again.");
+        follow(known.workspace, known.id);
+      }
+    }
     if (!known) {
       const refusal = await unavailable(context.workspace, input.call);
       if (refusal) throw refusal;
@@ -235,6 +249,8 @@ export function createRecordings(options: RecordingServiceOptions) {
         options.log(error, "The recording will have no source time zone for interpreting relative meeting dates.");
         return undefined;
       });
+      if (input.notes && (!schedule?.organizer || view.origin.type !== "meet.meeting" || !parkTranscription))
+        throw new WorkspaceError("not_configured", "Meeting notes require an organizer and transcription.");
       const timeZone = schedule?.timeZone ?? schedule?.scheduled?.timeZone;
       const defaultQuality = await configuration.value<RecordingQuality>("recording.quality", placesOf(context.workspace)) ?? "standard";
       const quality: RecordingQuality = input.quality ?? schedule?.autoCapture?.quality ?? defaultQuality;
@@ -248,12 +264,12 @@ export function createRecordings(options: RecordingServiceOptions) {
         mode: input.mode ?? "audio", quality, state: "requested", startedBy: { id: context.actor.id, name: context.actor.name },
         ...(startedByAgent ? { startedByAgent } : {}),
         operationId: input.operationId ?? context.idempotencyKey ?? randomUUID(), requestedAt: at, revision: 1, updatedAt: at,
-        tracks: [], marks: [], objects: [], gaps: [],
+        tracks: [], marks: input.notes ? [{ kind: "notes", atMs: 0 }] : [], objects: [], gaps: [],
       };
       let organizer: ExecutionContext | undefined;
       if (parkTranscription && context.actor.kind === "person" && schedule?.organizer) {
         const setting = await transcriptionSetting(context.workspace);
-        if ((setting && setting !== "off") || schedule.autoCapture?.transcript) organizer = await organizerForTranscript(context, schedule.organizer);
+        if (input.notes || (setting && setting !== "off") || schedule.autoCapture?.transcript) organizer = await organizerForTranscript(context, schedule.organizer);
       }
       let optionalRefusal: unknown;
       const add = (admission: NonNullable<RecordingRecord["transcription"]>, as?: ExecutionContext) => repository.atomically(async (store) => {
@@ -312,7 +328,7 @@ export function createRecordings(options: RecordingServiceOptions) {
         // Every time the recorder gives counts from the moment it opened the session; that moment, by this clock, is the timeline's start.
         const startedAt = now() - Math.max(0, session.elapsedMs);
         const next: RecordingRecord = { ...recording, state: "starting", startedAt, revision: recording.revision + 1, updatedAt: now(),
-          marks: [{ atMs: 0, kind: "started" }] };
+          marks: [{ atMs: 0, kind: "started" }, ...recording.marks] };
         await repository.atomically((store) => changed(store, next, recording.revision));
       } catch (error) {
         if (error instanceof RecorderError && error.code === "unreachable" && now() - recording.requestedAt < OPEN_WITHIN_MS) return;
@@ -649,7 +665,7 @@ export function createRecordings(options: RecordingServiceOptions) {
     const reason = failure ?? (state === "failed" ? "No valid media was recorded." : state === "partial" ? "Some of the recording could not be kept; its gaps are marked." : recording.reason);
     const schedule = await options.schedule?.(recording.workspace, recording.origin, recording.startedAt ?? recording.requestedAt).catch(() => undefined);
     const orgAfter = await transcriptionSetting(recording.workspace) ?? "off";
-    const after = schedule?.autoCapture?.transcript ? (orgAfter === "ready-or-partial" ? "ready-or-partial" : "ready") : orgAfter;
+    const after = schedule?.autoCapture?.transcript || recording.marks.some(mark => mark.kind === "notes") ? (orgAfter === "ready-or-partial" ? "ready-or-partial" : "ready") : orgAfter;
     let transcription = recording.transcription ?? "not_requested";
     if (after === "off") transcription = "not_configured";
     else if (state === "partial" && after !== "ready-or-partial") transcription = "not_for_partial";
@@ -659,6 +675,8 @@ export function createRecordings(options: RecordingServiceOptions) {
       const at = now();
       const next: RecordingRecord = { ...fresh, state, tracks, objects: kept, gaps: gapsOf(valid, 0, duration), durationMs: duration, endedAt: at,
         revision: fresh.revision + 1, updatedAt: at, ...(reason ? { reason } : {}), transcription: state === "failed" ? undefined : transcription };
+      const replay = selectReplay(next);
+      if (replay && kept.length > 1) replay.playback = true;
       const saved = await repository.atomically(async (store) => {
         if (!await changed(store, next, fresh.revision)) return false;
         await events.publish(system(next.workspace), `recording.recording.${state}`, { recording: next.id, call: next.call, state, revision: next.revision,
@@ -689,15 +707,17 @@ export function createRecordings(options: RecordingServiceOptions) {
     } catch { return { owner: false }; }
   }
   function viewOf(recording: RecordingRecord, you: Rights): RecordingView {
+    const replay = recording.objects.find(item => item.playback);
+    const tracks = replay ? replayTracks(recording, replay) : recording.tracks;
     return {
       id: recording.id, callId: recording.call, mode: recording.mode, quality: recording.quality ?? "standard", state: recording.state, revision: recording.revision, workspace: recording.workspace,
       origin: recording.origin, ...(recording.title ? { title: recording.title } : {}), startedBy: recording.startedBy, ...(recording.startedByAgent ? { startedByAgent: recording.startedByAgent } : {}), requestedAt: recording.requestedAt,
       ...(recording.endedAt ? { endedAt: recording.endedAt } : {}), ...(recording.reason ? { reason: recording.reason } : {}),
       timeline: { startedAt: recording.startedAt ?? recording.requestedAt, ...(recording.durationMs !== undefined ? { durationMs: recording.durationMs } : {}), gaps: recording.gaps },
       encryption: "transport",
-      tracks: recording.tracks.map(({ exit: _exit, exitOperation: _operation, resumed: _resumed, paused: _paused, checkExit: _checkExit, ...track }): RecordingTrack => track),
+      tracks: tracks.map(({ exit: _exit, exitOperation: _operation, resumed: _resumed, paused: _paused, checkExit: _checkExit, ...track }): RecordingTrack => track),
       marks: recording.marks,
-      objects: recording.objects.filter(object => !object.speech).map(({ key: _key, ...object }): RecordingObject => object),
+      objects: publicObjects(recording).map(({ key: _key, playback: _playback, ...object }): RecordingObject => object),
       ...(recording.task ? { task: recording.task } : {}), ...(recording.transcription ? { transcription: recording.transcription } : {}),
       ...(recording.drive ? { drive: { file: recording.drive.file, owner: recording.drive.owner, scheduled: recording.drive.scheduled } } : {}),
       you,
@@ -755,16 +775,16 @@ export function createRecordings(options: RecordingServiceOptions) {
   /** The object a player or a download reads, after the right to it is asked again now (RTC-041): never a lasting address. */
   async function object(context: ExecutionContext, id: string, name: string, download: boolean) {
     const recording = await usable(context, id, download ? "recording.export" : "recording.read");
-    const stored = recording.objects.find((candidate) => candidate.name === name && !candidate.speech);
+    const stored = publicObjects(recording).find(candidate => candidate.name === name);
     if (!stored || !blobs) throw notFound();
     return { stored, blobs };
   }
 
   async function exportOf(context: ExecutionContext, id: string, name?: string) {
     const recording = await usable(context, id, "recording.export");
-    const chosen = recording.objects.filter((candidate) => !candidate.speech && (!name || candidate.name === name));
+    const chosen = publicObjects(recording).filter(candidate => !name || candidate.name === name);
     if (!chosen.length) throw new WorkspaceError(recording.state === "finalizing" ? "conflict" : "not_found", recording.state === "finalizing" ? "This recording is still being finished." : "This recording has no such object.");
-    return { recording: recording.id, objects: chosen.map(({ key: _key, ...object }) => ({ ...object, url: playbackRoute(recording.id, object.name) + "?download=1" })) };
+    return { recording: recording.id, objects: chosen.map(({ key: _key, playback: _playback, ...object }) => ({ ...object, url: playbackRoute(recording.id, object.name) + "?download=1" })) };
   }
 
   async function share(context: ExecutionContext, id: string, user: string, role: "viewer" | "editor" | "manager") {

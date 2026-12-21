@@ -66,6 +66,13 @@ export const transcription: ServerModule = {
     const permissions = services.get(ARTIFACT_PERMISSIONS);
     const source = services.get(RECORDING_SPEECH_SOURCE), events = services.get(EVENTS);
     const service = meetingTranscripts(services.get(TRANSCRIPTS), source, permissions, models, tasks, events, services.find(REGION_POLICY));
+    events.subscribe({ name: "transcription.releaseMicrophones", types: ["transcription.transcript.ready"],
+      async handle(event) {
+        if (!source.transcribed || !event.subject) return;
+        const row = await services.get(TRANSCRIPTS).get(event.workspace, event.subject);
+        if (row?.state === "ready" && row.recordingRef)
+          await source.transcribed(event.workspace, row.recordingRef.id, row.sourceRevision, row.owner);
+      } });
     services.find(PASSAGE_SOURCES)?.register("transcription.transcript", transcriptKnowledge(registry, services.get(TRANSCRIPTS), service,
       workspace => server.isOn(workspace, { fresh: true }), services.find(MEMBERSHIPS), services.find(AUTHORIZATION)));
     const configuration = services.find(CONFIGURATION);

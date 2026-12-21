@@ -21,6 +21,7 @@ import { recordingCapabilities } from "./capabilities.ts";
 import { originSchedules } from "./drive.ts";
 import { recordingEvents } from "./events.ts";
 import { createArtifactPermissions } from "./permissions.ts";
+import { replayCleanup } from "./replay.ts";
 import { recordingSpeechSource } from "./speech-source.ts";
 import { byteRange } from "./range.ts";
 import { recordingResidency } from "./residency.ts";
@@ -132,12 +133,21 @@ export const recording: ServerModule = {
       const orgAuto = await configuration.value<boolean>("recording.autoStart", placesOf(context.workspace));
       const origin = await callsPort?.originOf?.(context.workspace, call);
       const schedule = origin ? await schedules.of(context.workspace, origin, Date.now()).catch(() => undefined) : undefined;
-      if (!orgAuto && !schedule?.autoCapture?.recording) return;
+      const video = orgAuto || schedule?.autoCapture?.recording;
+      const notes = schedule?.autoCapture?.notes && schedule.autoCapture.notesAudio;
+      if (!video && !notes) return;
       const quality = schedule?.autoCapture?.quality ?? await configuration.value<"standard" | "high" | "screen_hd">("recording.quality", placesOf(context.workspace)) ?? "standard";
-      await registry.execute("recording.recording.start", { call, mode: "tracks", quality, oncePerCall: true },
+      await registry.execute("recording.recording.start", { call, mode: video ? "tracks" : "audio", notes, quality, oncePerCall: true },
         { ...context, idempotencyKey: undefined });
     } });
+    const cleanup = replayCleanup(recordingRepo, stores?.area("recording"), stores?.area("recording-speech"), recordings.automatic.waitsForFiling);
+    services.get(EVENTS).subscribe({ name: "recording.keepReplay", types: [documents ? "recording.recording.filed" : "recording.recording.ready"],
+      async handle(event) {
+        const { recording, revision } = event.data as { recording: string; revision: number };
+        await cleanup(event.workspace, recording, revision);
+      } });
     services.provide(RECORDING_SPEECH_SOURCE, {
+      transcribed: cleanup,
       ...recordingSpeechSource(services.get(RECORDING_REPOSITORY), permissions, stores?.area("recording"), stores && {
         originals: stores.area("recording"), windows: stores.area("recording-speech"), recorder: recordings.recorder, residency,
       }), automatic: recordings.automatic,
@@ -152,6 +162,12 @@ export const recording: ServerModule = {
         return services.get(RECORDING_REPOSITORY).atomically(async store => {
           const current = await store.current(workspace, call);
           if (current?.id !== recording || current.state !== "recording") throw new WorkspaceError("precondition_failed", "Request notes while this recording is running.");
+          if (!current.marks.some(mark => mark.kind === "privateNotes")) {
+            const at = Date.now();
+            const saved = await store.put({ ...current, revision: current.revision + 1, updatedAt: at,
+              marks: [...current.marks, { kind: "privateNotes", atMs: Math.max(0, at - (current.startedAt ?? at)) }] }, current.revision);
+            if (!saved) throw new WorkspaceError("conflict", "The recording changed. Request notes again.");
+          }
           return reserve();
         });
       },

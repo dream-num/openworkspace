@@ -28,7 +28,7 @@ const signing = (direction: string, method: string, timestamp: string, nonce: st
   ["open-workspace-recorder-rpc-v1", direction, method, timestamp, nonce, sha256(body)].join("\n");
 const sign = (text: string) => createHmac("sha256", secret).update(text).digest();
 
-type Fault = "composition" | "retained-windows" | "segmented-gap" | "mux-fail" | "lose-segment" | "no-media" | "bad-digest" | "bad-joined-digest" | "foreign-address" | "slow-finalize" | "interrupt" | "status-unavailable" | "forget";
+type Fault = "composition" | "audio-mix" | "retained-windows" | "segmented-gap" | "mux-fail" | "lose-segment" | "no-media" | "bad-digest" | "bad-joined-digest" | "foreign-address" | "slow-finalize" | "interrupt" | "status-unavailable" | "forget";
 interface Track { trackId: string; prepareSpeech?: boolean; kind: "audio" | "video"; state: "allocated" | "ready" | "receiving" | "stopped" | "failed"; port: number; firstPacketMs?: number; endMs?: number; rtpParameters?: unknown; srtp: boolean; interrupted: number }
 interface Session { recordingId: string; workspace: string; mode: string; quality?: string; outputFormat: "mp4" | "webm"; openedAt: number; state: "open" | "stopped" | "finalizing" | "finalized"; stoppedMs?: number; tracks: Map<string, Track>; finalizeAsked: number; missedHeartbeats?: number; objects: Map<string, Buffer> }
 
@@ -55,6 +55,7 @@ function finish(session: Session) {
   };
   return {
     recordingId: session.recordingId, stoppedMs: stopped,
+    ...(fault === "audio-mix" && { composition: object("meeting.ogg", "audio", stopped) }),
     ...(fault === "composition" && { composition: { ...object("meeting." + session.outputFormat, "video", stopped), mediaType: "video/" + session.outputFormat } }),
     tracks: [...session.tracks.values()].filter((track) => track.firstPacketMs !== undefined).map((track) => {
       const start = track.firstPacketMs!, end = sample && track.kind === "audio" ? start + 120 : track.endMs ?? stopped, middle = Math.round((start + end) / 2);

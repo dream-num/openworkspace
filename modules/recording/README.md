@@ -1,6 +1,6 @@
 # Recording
 
-Recordings of calls and meetings: separate tracks on one timeline, kept in private storage and authorized on their own.
+Meet captures separate tracks on one timeline. New complete captures keep one verified replay after processing. Older recordings and incomplete mixes retain source playback. [Retention decision](../../docs/decisions/0129-meeting-replay.md)
 
 Technical design and package boundaries are in [DESIGN.md](DESIGN.md). Delivery steps are in [PLAN.md](PLAN.md).
 

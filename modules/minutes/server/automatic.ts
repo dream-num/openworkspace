@@ -1,4 +1,4 @@
-import { minutesDocumentCommand } from "@open-workspace/core/call-artifacts";
+import { minutesDocumentCommand, type RecordingView } from "@open-workspace/core/call-artifacts";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { CallMeetingInfo } from "@open-workspace/server-core/call-agents";
@@ -22,7 +22,11 @@ export function automaticMinutes(source: MeetingTranscriptSource, configuration:
     const loaded = await source.read(context, transcript).catch(() => undefined);
     if (!loaded) return false;
     const info = await meetingInfo?.()?.forCall(context.workspace, loaded.call).catch(() => undefined);
-    return Boolean(info?.autoCapture?.notes);
+    if (info?.autoCapture?.notes) return true;
+    const recording = loaded.transcript.recordingRef?.id;
+    if (!recording) return false;
+    const capture = await registry.execute("recording.recording.get", { recording }, context) as RecordingView;
+    return capture.marks.some(mark => mark.kind === "notes");
   };
   async function eligible(context: ExecutionContext, transcript: string, revision: number) {
     if (!await enabled(context, transcript) || !await source.automatic?.eligible(context, transcript, revision))

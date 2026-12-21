@@ -6,6 +6,7 @@ import type { BlobStorage } from "@open-workspace/server-core/storage";
 import type { RecordingRecord, RecordingRepository } from "./repository.ts";
 import { prepareHistoricalMicrophone, type HistoricalMicrophone, type HistoricalPreparation } from "./historical-speech.ts";
 import { FILE_LIMIT, JOIN_LIMIT_MS, verifiedWindows } from "./speech-windows.ts";
+import { expectsSpeech } from "./replay.ts";
 import { interrupted } from "./continuity.ts";
 
 const missing = () => new WorkspaceError("not_found", "This recording is not available.");
@@ -119,6 +120,11 @@ export function recordingSpeechSource(repository: RecordingRepository, permissio
       await permissions.artifact(context, ref(context.workspace, id), "transcript.create");
       const record = await load(context, id);
       const clock = record.startedAt !== undefined && record.originTimeZone ? { startedAt: record.startedAt, timeZone: record.originTimeZone } : undefined;
+      // A late delivery can still find the organizer's transcript by revision. Temporary tracks are
+      // reserved for that one job, never for a new speaker analysis by a different reader.
+      if (record.objects.some(item => item.playback && !item.track) && (record.objects.length === 1 || !expectsSpeech(record) ||
+          context.actor.id !== (record.drive?.owner ?? record.startedBy.id)))
+        return { recording: id, call: record.call, revision: record.revision, microphones: [] };
       const { historical, ...sources } = microphoneSources(record, !!preparation);
       return { recording: id, call: record.call, revision: record.revision, ...sources, ...(historical.length > 0 && { needsPreparation: true }), ...(clock && { clock }) };
     },

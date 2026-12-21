@@ -13,6 +13,7 @@ import { AUTHORIZATION, type Authorization } from "@open-workspace/server-core/a
 import { CALLS, CALL_SCHEDULES, type Calls } from "@open-workspace/server-core/calls";
 import { toolName } from "@open-workspace/core/capability";
 import { MODELS, type ModelService, type TranscribeInput } from "@open-workspace/server-core/models";
+import { BLOB_STORAGE, type BlobStorage } from "@open-workspace/server-core/storage";
 import { RetryLater, TASKS, type Tasks } from "@open-workspace/server-core/tasks";
 import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
 import { device, mediaStandIn, opus, signalingClient, track, vp8 } from "./rtc-media.testing.ts";
@@ -61,16 +62,18 @@ async function recording(t: TestContext, engine: "sqlite" | "postgres", variable
   let tasks!: Tasks;
   let authorization!: Authorization;
   let models: ModelService | undefined;
+  let blobs: BlobStorage | undefined;
   const roster = new Map<string, Set<string>>();
   const organizers = new Map<string, string>();
   // A room its people are in; its first is its host, and owns it, so that a recording of it can be shared.
   const fixture: ServerModule = {
-    manifest: { id: "recfixture", platform: PLATFORM_API, version: "1.0.0", testing: true, requires: [CALLS, CALL_SCHEDULES, AUTHORIZATION, TASKS], optional: [MODELS] },
+    manifest: { id: "recfixture", platform: PLATFORM_API, version: "1.0.0", testing: true, requires: [CALLS, CALL_SCHEDULES, AUTHORIZATION, TASKS], optional: [MODELS, BLOB_STORAGE] },
     start(_ctx, services) {
       calls = services.get(CALLS);
       tasks = services.get(TASKS);
       authorization = services.get(AUTHORIZATION);
       models = services.find(MODELS);
+      blobs = services.find(BLOB_STORAGE)?.area("recording");
       services.get(CALL_SCHEDULES).register({ type: "recfixture.room", async schedule(workspace, origin) {
         const organizer = organizers.get(`${workspace}/${origin.id}`);
         const invitees = [...roster.get(`${workspace}/${origin.id}`) ?? []].filter(id => id !== organizer);
@@ -132,7 +135,7 @@ async function recording(t: TestContext, engine: "sqlite" | "postgres", variable
   /** Waits until the call's recording reaches a state, read as its owner. */
   const reaches = (id: string, headers: Headers, states: string[]) => eventually(() => view(id, headers), (found) => states.includes(found.state), `the recording reaches ${states.join(" or ")}`, 30_000);
   const events = (type: string) => app.database.work.outbox.list({ workspace: "default", type, limit: 100 });
-  return { app, media, recorder, tasks, authorization, models: models as ModelService | undefined, who, start, enter, eventually, capability, status, view, reaches, events, reopen, repository: app.database.recordings };
+  return { app, media, recorder, tasks, authorization, blobs: blobs as BlobStorage | undefined, models: models as ModelService | undefined, who, start, enter, eventually, capability, status, view, reaches, events, reopen, repository: app.database.recordings };
 }
 
 for (const engine of ["sqlite", "postgres"] as const) test(engine + ": an organizer requests private notes during an existing recording without changing automatic settings", async t => {
@@ -215,6 +218,100 @@ for (const engine of ["sqlite", "postgres"] as const) test(engine + ": an organi
   assert.equal(cancelled?.attempts, 0);
   const submissions = await (await fetch(`http://127.0.0.1:${model.port}/stub/requests`)).json() as { path: string }[];
   assert.equal(submissions.filter(it => it.path === "/v1/audio/transcriptions").length, 1);
+});
+
+for (const engine of ["sqlite", "postgres"] as const) test(engine + ": Meet video without notes keeps one verified replay and falls back to sources on composition failure", async t => {
+  const { who, enter, capability, eventually, status, repository, recorder, blobs } = await recording(t, engine, {
+    WORKSPACE_MODULES: "organization,authorization,rtc,meet,recording,recfixture",
+  });
+  const ok = async (id: string, input: object) => {
+    const result = await capability(id, input, who.ada);
+    assert.equal(result.status, 200, id + ": " + JSON.stringify(result.body));
+    return result.body;
+  };
+  const { meeting } = await ok("meet.meeting.create", { title: "Video", autoCapture: { notes: true } });
+  const { join } = await ok("meet.session.join", { code: meeting.code });
+  const call = join.call.id;
+  assert.equal((await status(call, who.ada)).recording, undefined, "a legacy request alone cannot start recording");
+  const device = await enter(who.ada, call, join);
+  await device.publish("microphone");
+  await device.publish("camera");
+  for (const mix of [true, false]) {
+    await recorder.fault(mix ? "composition" : undefined);
+    const id = (await ok("recording.recording.start", { call, mode: "tracks" })).recording.id;
+    const read = () => repository.get("default", id);
+    await eventually(read, r => r?.tracks.filter(track => track.state === "receiving").length === 2, "both sources are receiving");
+    await ok("recording.recording.stop", { call });
+    const saved = await eventually(read, r => r?.state === "ready" && r.objects.length === (mix ? 1 : 2), "only required objects remain");
+    assert.equal(saved!.transcription, "not_configured");
+    const keys: string[] = [];
+    for await (const file of blobs!.list()) keys.push(file.key);
+    assert.equal(keys.length, mix ? 1 : 3);
+    for (const object of saved!.objects) assert.ok(keys.includes(object.key));
+    if (mix) assert.equal(saved!.objects[0].name, "meeting.mp4");
+    else assert.ok(saved!.tracks.every(track => track.object));
+  }
+});
+
+for (const video of [false, true]) for (const engine of ["sqlite", "postgres"] as const) test(engine + ": Meet notes capture " + (video ? "audio upgraded to video" : "audio only") + " and keep cited words after source cleanup", async t => {
+  const { app, who, enter, capability, eventually, status, repository, recorder } = await recording(t, engine, {
+    WORKSPACE_RECORDING_TRANSCRIPTION: "off", WORKSPACE_MODULES: "organization,authorization,admin,files,drive,office,rtc,meet,recording,recfixture,models,transcription,minutes",
+  }, true);
+  const { startModelStub } = await import(new URL("../../../tests/support/model-stub.mjs", import.meta.url).href);
+  const model = await startModelStub();
+  t.after(() => model.close());
+  const admin = await app.person("admin", "owner");
+  await app.database.accounts.addAdministrator("admin@example.com", Date.now());
+  await app.database.accounts.claimAdministrator("admin@example.com", "admin");
+  await configureMinutes((id, args) => capability(id, args, admin), model);
+  const ok = async (id: string, input: object) => {
+    const result = await capability(id, input, who.ada);
+    assert.equal(result.status, 200, id + ": " + JSON.stringify(result.body));
+    return result.body;
+  };
+  const { meeting } = await ok("meet.meeting.create", { title: "Design", autoCapture: { notes: true, notesAudio: true } });
+  const { join } = await ok("meet.session.join", { code: meeting.code });
+  const call = join.call.id;
+  const device = await enter(who.ada, call, join);
+  await device.publish("microphone");
+  await device.publish("camera");
+  const current = (await status(call, who.ada)).recording!;
+  assert.equal(current.mode, "audio");
+  assert.equal(current.notes, true);
+  const id = current.id;
+  const read = () => repository.get("default", id);
+  const row = await eventually(read, r => r?.tracks.some(track => track.state === "receiving") === true, "audio is captured");
+  assert.deepEqual(row!.tracks.map(track => track.source), ["microphone"]);
+  const citation = row!.tracks[0].id + ":0";
+  const item = { kind: "topic", text: "Design review", segments: [citation], due: null };
+  await fetch(`http://127.0.0.1:${model.port}/stub/script`, { method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ model: "gpt-4.1", responses: [{ text: JSON.stringify({ items: [item] }) }] }) });
+  await recorder.fault(video ? "composition" : "audio-mix");
+  if (video) {
+    const upgrade = { call, mode: "tracks", upgradeRecording: id };
+    const tool = await app.mcp("tools/call", { name: "recording_recording_start", arguments: upgrade }, who.ada);
+    assert.ok(!tool.body.result.isError, JSON.stringify(tool.body.result));
+    assert.equal((await ok("recording.recording.start", upgrade)).recording.id, id);
+    await eventually(read, r => r?.tracks.filter(track => track.state === "receiving").length === 2, "video joins the same timeline");
+  }
+  await wait(250);
+  const name = video ? "meeting.mp4" : "meeting.ogg";
+  await ok("recording.recording.stop", { call });
+  const saved = await eventually(read, r => !!r?.drive, "one recording filed");
+  const found = await eventually(() => ok("transcription.transcript.find", { recording: id, sourceRevision: saved!.revision }), r => !!r.transcript, "organizer transcript");
+  const draft = await eventually(() => ok("minutes.summary.find", found), r => !!r.summary, "notes requested");
+  const summary = await eventually(() => ok("minutes.summary.get", { summary: draft.summary }), r => r.state === "ready", "summary ready");
+  assert.equal(summary.structuredResult[0].evidence[0].segmentId, citation);
+  const cleaned = await eventually(read, r => r?.objects.length === 1, "temporary objects removed");
+  assert.equal(cleaned!.objects[0].name, name);
+  assert.equal(cleaned!.revision, saved!.revision);
+  assert.equal((await ok("transcription.transcript.create", { recording: id })).transcript, found.transcript);
+  assert.equal(cleaned!.tracks.every(track => !track.object), true);
+  assert.equal((await ok("transcription.transcript.get", { transcript: found.transcript })).segments[0].segmentId, citation);
+  const exported = await ok("recording.recording.export", { recording: id });
+  assert.deepEqual(exported.objects.map((object: { name: string }) => object.name), [name]);
+  assert.equal((await app.call("GET", exported.objects[0].url, undefined, who.ada)).status, 200);
+  assert.equal((await app.call("GET", `/workspace-api/recording/recordings/${id}/objects/${row!.tracks[0].id}.ogg`, undefined, who.ada)).status, 404);
 });
 
 for (const engine of ["sqlite", "postgres"] as const) test(engine + ": automatic Meet capture files the cited Smart Doc only for the organizer", async t => {

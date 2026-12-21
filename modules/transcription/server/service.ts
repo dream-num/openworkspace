@@ -265,6 +265,11 @@ export function meetingTranscripts(repository: TranscriptRepository, source: Rec
     const meeting = await source.describe(context, recording);
     if (automatic && await source.automatic?.revision(context, recording) !== meeting.revision) throw changed();
     const owner = context.actor.id, workspace = context.workspace, id = randomUUID();
+    if (!meeting.microphones.length && !meeting.needsPreparation) {
+      const found = await repository.forSource(workspace, owner, recording, meeting.revision);
+      if (found) return { transcript: found.id };
+      throw new WorkspaceError("unsupported", "This replay has no separate microphone tracks for a new transcript.");
+    }
     const row: TranscriptRecord = { workspace, id, call: meeting.call, owner, task: id, source: "recording", recordingRef: recordingResource(workspace, recording),
       ...(meeting.clock && { clock: meeting.clock }), sourceRevision: meeting.revision, revision: 1, language: "und", state: "queued", segments: [], completedTracks: [] };
     return repository.atomically(async (store) => {
@@ -296,7 +301,7 @@ export function meetingTranscripts(repository: TranscriptRepository, source: Rec
       await source.authorize(serviceContext, recordingRef.id, sourceRevision);
     }
     let meeting = await source.describe(context, recordingRef.id);
-    if (meeting.revision !== sourceRevision) throw changed();
+    if (meeting.revision !== sourceRevision || (!meeting.microphones.length && !meeting.needsPreparation)) throw changed();
     if (meeting.needsPreparation) {
       await authorize();
       if (!source.prepare) throw new WorkspaceError("not_configured", "Configure the private recorder to prepare this historical microphone.");

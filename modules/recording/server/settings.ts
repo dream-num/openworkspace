@@ -15,7 +15,7 @@ export const recordingSettings: ServerConfigDefinition[] = [
   { key: "recording.outputFormat", version: 1, type: "enum", options: [...recordingOutputFormats],
     optionLabels: { mp4: "MP4 (H.264 + Opus)", webm: "WebM (VP8 + Opus)" },
     default: "mp4", effect: "live", scopes: ["installation"], deploymentChoice: true, retainResetVersion: true,
-    label: "Meeting recording format", description: "Choose the combined video format for new recordings across all organizations. Original tracks are kept. Audio-only mixes use Ogg." },
+    label: "Meeting recording format", description: "Choose the combined video format for new recordings across all organizations. After processing, Meet keeps one verified replay. Audio-only mixes use Ogg." },
   { key: "recording.autoStart", version: 1, type: "boolean", default: false, effect: "live", scopes: ["organization"],
     label: "Automatically record meetings", description: "Start recording microphones, cameras and screen shares when a host joins a Meet call with media. Recording must be allowed. Once stopped, it stays stopped until a host starts it again." },
   { key: "recording.quality", version: 1, type: "enum", options: [...recordingQualities],

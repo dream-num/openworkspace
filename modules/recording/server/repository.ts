@@ -29,6 +29,8 @@ export interface TrackRecord extends RecordingTrack {
 /** A delivered object as kept: the view's, and the key of its bytes in the recording module's store. */
 export interface StoredObject extends RecordingObject {
   key: string;
+  /** Only newly verified Meet mixes replace the original tracks. Never infer this for older files. */
+  playback?: boolean;
   /** Derived private input, timed from the start of the named original object. */
   speech?: { historical?: true; startMs: number; original: string; index: number; count: number; sourceDurationMs: number };
 }

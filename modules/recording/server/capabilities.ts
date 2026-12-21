@@ -42,12 +42,15 @@ export function recordingCapabilities(recordings: Recordings, permissions: Artif
     },
     run: ({ call }, context) => recordings.status(context, call),
   };
-  const start: Capability<{ call: string; mode?: "audio" | "tracks"; quality?: RecordingQuality; oncePerCall?: boolean }> = {
+  const start: Capability<{ call: string; mode?: "audio" | "tracks"; notes?: boolean; upgradeRecording?: string; quality?: RecordingQuality; oncePerCall?: boolean }> = {
     definition: {
       ...writes, id: "recording.recording.start", module: "recording", version: 1, effect: "write", idempotent: true,
       acts: [{ act: "record", resource: "rtc.call", target: "call", reaches: ["people", "outside"] }],
       description: "Starts recording a call you host, where your organization allows recording and a recorder is configured. `audio` (the default) records each person's microphone and shared-screen audio as separate tracks on one timeline; `tracks` also records each camera and screen as its own video track. `quality` selects standard (720p), high (1080p) or screen_hd (high-detail shared screen). Starting a call that is being recorded answers that recording. Everyone in the call sees that it is recorded. Without Drive the recording is yours, and nobody else may read it until you share it. With Drive, once finished it is saved as Google Meet saves one: in the meeting organizer's Meet Recordings folder in Drive, owned by the organizer, and shared as viewers with the invited members of the organizer's organization when it started within the meeting's scheduled time; you keep access to it as its starter.",
-      input: input({ call: callId, mode: { enum: ["audio", "tracks"], description: "What is recorded; a composed video is not offered yet." }, quality: { enum: [...recordingQualities], description: "Shared-screen and video recording quality: standard (720p), high (1080p), or screen_hd (high-detail shared screen)." }, oncePerCall: { type: "boolean", description: "Only start if the call has never been recorded, even if the previous recording was stopped or deleted." } }, ["call"]),
+      input: input({ call: callId, mode: { enum: ["audio", "tracks"], description: "Capture audio or include cameras and shared screens in one replay." },
+        notes: { type: "boolean", description: "Capture a meeting transcript and cited notes for the organizer." },
+        upgradeRecording: { ...recordingId, description: "Add video from now on to this active audio recording, keeping its timeline. Requires tracks mode." },
+        quality: { enum: [...recordingQualities], description: "Shared-screen and video recording quality: standard (720p), high (1080p), or screen_hd (high-detail shared screen)." }, oncePerCall: { type: "boolean", description: "Only start if the call has never been recorded, even if the previous recording was stopped or deleted." } }, ["call"]),
       output: callRecordingStatusSchema,
     },
     availability,
