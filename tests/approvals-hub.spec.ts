@@ -666,8 +666,7 @@ test("An assistant proposal stays local until the author reviews and confirms pu
   try {
     await page.goto(server.link);
     await makeAdministrator(page);
-    await page.getByRole("button", { name: "Later", exact: true }).click();
-    await page.getByRole("button", { name: "Workspace starter pack", exact: true }).click();
+    await page.getByRole("button", { name: "Skip AI setup for now", exact: true }).click();
     await skipStarterPack(page);
     await page.getByRole("button", { name: "Open the workspace" }).click();
     const { id } = await postCap<{ id: string }>(page, server.origin, "models.connection.create", {

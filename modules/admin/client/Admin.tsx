@@ -1,6 +1,8 @@
 import { Activity, Suspense, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type FormEvent, type ReactNode } from "react";
 import { frequencies, parseRepeatInterval, repeatIntervalLabel, type Frequency } from "@open-workspace/intl/recurrence";
+import { intlZoneRules } from "@open-workspace/intl/time";
 import { routes } from "@open-workspace/core/api";
+import { localizationSettingKeys } from "@open-workspace/core/localization-settings";
 import type { ConfigLayer, ConfigValue, EffectiveSetting, GroupExceptionOrder, ServiceDisplay, SettingTranslation, StoredSettingState } from "@open-workspace/core/configuration";
 import { departmentCapabilities, type Department } from "@open-workspace/core/departments";
 import { administers, type Group } from "@open-workspace/core/organization";
@@ -17,7 +19,8 @@ import type { AppPageProps } from "@open-workspace/client-core/apps";
 import { useFormFactor } from "@open-workspace/client-core/form-factor";
 import { PhoneDrawer } from "@open-workspace/client-core/home/dialogs";
 import { PageSurface, SurfaceSearchBox } from "@open-workspace/client-core/frames/PageSurface";
-import { pickLocalized, useLocale, useT, type Locale } from "@open-workspace/client-core/i18n";
+import { localeNames, locales, pickLocalized, useLocale, useT, type Locale } from "@open-workspace/client-core/i18n";
+import { formatRegionChoices, refreshLocalization } from "@open-workspace/client-core/localization";
 import { errorText } from "@open-workspace/client-core/shell";
 import { askSecretary, provideAdminSurface } from "@open-workspace/client-core/surface";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
@@ -106,6 +109,8 @@ function shown(setting: Setting, value: ConfigValue | undefined, locale: string,
   if (typeof value === "boolean") return value ? t("admin.on") : t("admin.off");
   if (setting.repeatInterval && typeof value === "string") return t("admin.repeat.every", { interval: repeatIntervalLabel(value, locale) });
   if (Array.isArray(value)) return value.length ? value.join(", ") : t("admin.none");
+  if (setting.key === localizationSettingKeys.uiLocale) return localeNames[value] ?? String(value);
+  if (setting.key === localizationSettingKeys.formatLocale) return formatRegionChoices(locale).find(region => region.tag === value)?.name ?? String(value);
   return setting.type === "enum" ? optionLabel(setting, String(value), locale) : String(value);
 }
 
@@ -143,11 +148,28 @@ function RepeatIntervalField({ value, disabled, onChange }: { value: string; dis
 function Field({ setting, value, disabled, onChange }: { setting: Setting; value: string; disabled?: boolean; onChange: (value: string) => void }) {
   const t = useT();
   const locale = useLocale();
+  const list = useId();
   const name = label(setting, locale);
   if (setting.repeatInterval) return <RepeatIntervalField value={value} disabled={disabled} onChange={onChange}/>;
   if (setting.type === "boolean") {
     return <label className="ad-switch"><input autoFocus type="checkbox" disabled={disabled} checked={value === "true"} onChange={(event) => onChange(String(event.target.checked))}/>
       <span>{value === "true" ? t("admin.on") : t("admin.off")}</span></label>;
+  }
+  if (setting.key === localizationSettingKeys.uiLocale) {
+    return <SelectControl autoFocus className="ad-input" disabled={disabled} aria-label={name} value={value} onChange={event => onChange(event.target.value)}>
+      {locales.map(tag => <option key={tag} value={tag} lang={tag}>{localeNames[tag] ?? tag}</option>)}
+    </SelectControl>;
+  }
+  // Suggestions keep less common format tags and IANA aliases editable.
+  if (setting.key === localizationSettingKeys.formatLocale || setting.key === localizationSettingKeys.timeZone) {
+    return <>
+      <input autoFocus className="ad-input" disabled={disabled} aria-label={name} list={list} value={value} onChange={event => onChange(event.target.value)}/>
+      <datalist id={list}>
+        {setting.key === localizationSettingKeys.formatLocale
+          ? formatRegionChoices(locale).map(({ tag, name }) => <option key={tag} value={tag}>{name}</option>)
+          : intlZoneRules.zones().map(zone => <option key={zone} value={zone}/>)}
+      </datalist>
+    </>;
   }
   if (setting.type === "enum") {
     return <SelectControl autoFocus className="ad-input" disabled={disabled} aria-label={name} value={value} onChange={(event) => onChange(event.target.value)}>
@@ -431,6 +453,8 @@ function SettingEditor({ context, setting, installation, onSaved, workspace, dep
       await capability("admin.setting.change", { key: setting.key, ...targetParams, ...change, expectedVersion: own?.version ?? 0, expectedWorkspace: workspace });
       setEditing(false);
       onSaved();
+      // Re-resolve the administrator's own preferences before displaying an inherited change.
+      if (localization) void refreshLocalization().catch(() => undefined);
     } catch (failure) {
       setError(failure instanceof Refusal ? { code: failure.code, message: failure.message } : { code: "internal", message: errorText(failure) });
     } finally {

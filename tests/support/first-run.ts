@@ -64,9 +64,29 @@ export async function freshServer(modules = WITH_AI, worker: "off" | "embedded" 
   };
 }
 
+/** Multi-pack installations preview the layout before creating the first account. */
+export async function chooseInitialLayout(page: Page, pack?: "google" | "slack") {
+  const choice = page.getByTestId("setup-interface-continue");
+  const form = page.getByRole("heading", { name: "The administrator and the organization" });
+  await expect(choice.or(form).first()).toBeVisible({ timeout: 30_000 });
+  if (await choice.isVisible()) {
+    if (pack) await page.getByTestId("setup-interface-pack-" + pack).click();
+    await choice.click();
+  }
+  await expect(form).toBeVisible();
+}
+
+/** Visits the personal step explicitly, as the Admin checklist does when a model is configured. */
+export async function openAgentSetup(page: Page, origin: string) {
+  const url = origin + "/#/setup?step=copilot.agent";
+  if (page.url() === url) await page.reload();
+  else await page.goto(url);
+  await expect(page.getByRole("heading", { name: "Meet your Workspace Agent" })).toBeVisible();
+}
+
 /** The administrator's page as a person fills it in, with a password. */
-export async function makeAdministrator(page: Page) {
-  await expect(page.getByRole("heading", { name: "The administrator and the organization" })).toBeVisible();
+export async function fillAdministrator(page: Page) {
+  await chooseInitialLayout(page);
   await page.getByLabel("Your name").fill("Ada Lovelace");
   await page.getByLabel("Your email address").fill("ada@example.com");
   const instead = page.getByRole("button", { name: "Use a password instead" });
@@ -74,17 +94,16 @@ export async function makeAdministrator(page: Page) {
   await page.getByLabel("Create a password").fill(PASSWORD);
   await page.getByLabel("Confirm", { exact: true }).fill(PASSWORD);
   await page.getByLabel("Organization name").fill("Analytical Engines");
+}
+
+export async function makeAdministrator(page: Page) {
+  await fillAdministrator(page);
   await page.getByRole("button", { name: "Create account" }).click();
 }
 
-/** Completes the optional Workspace starter pack (and multi-pack layout) steps with defaults when no model step precedes them. */
+/** Completes the optional Workspace starter pack step with defaults when no model step precedes them. */
 export async function skipStarterPack(page: Page) {
   await expect(page.getByRole("heading", { name: "Workspace starter pack" })).toBeVisible({ timeout: 30_000 });
   await page.getByRole("button", { name: "Continue with Clean Slate" }).click();
-  const layoutBtn = page.getByTestId("setup-interface-continue");
-  const nextHeading = page.getByRole("heading", { name: /Your workspace is ready|Meet your Workspace Agent|A model that works/ });
-  await expect(layoutBtn.or(nextHeading).first()).toBeVisible({ timeout: 30_000 });
-  if (await layoutBtn.isVisible()) {
-    await layoutBtn.click();
-  }
+  await expect(page.getByRole("heading", { name: "Your workspace is ready" })).toBeVisible({ timeout: 30_000 });
 }

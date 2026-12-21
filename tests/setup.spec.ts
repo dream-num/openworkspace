@@ -1,6 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { agentColors } from "../platform/core/src/agent-face.ts";
-import { CORE, freshServer, makeAdministrator, WITH_AI } from "./support/first-run";
+import { chooseInitialLayout, CORE, fillAdministrator, freshServer, makeAdministrator, openAgentSetup, WITH_AI } from "./support/first-run";
 import { menuItem, row, side } from "./support/workspace";
 import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
 
@@ -10,6 +10,215 @@ import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
  * the steps of what it loaded. At 1440x900 and at 390x844, with motion and with reduced motion. The model is the
  * stand-in of tests/support; its key is no real key. The server sides are apps/api/src/setup.test.ts.
  */
+
+async function checkProviderChoices(page: Page, origin: string, locale: "en-US" | "zh-CN") {
+  const response = await page.request.post(origin + "/workspace-api/capabilities/models.preset.list", { data: {} });
+  expect(response.ok()).toBe(true);
+  const presets: { id: string; name: string; description: string }[] = await response.json();
+  const provider = page.getByRole("combobox", { name: locale === "zh-CN" ? "提供方" : "Provider" });
+  const note = page.locator(".setup-step-form > .setup-note");
+  await expect(provider.locator("option")).toHaveCount(presets.length);
+  for (const preset of presets) {
+    await provider.selectOption(preset.id);
+    const option = provider.locator("option:checked");
+    if (locale === "en-US") {
+      await expect(option).toHaveText(preset.name);
+      await expect(note).toHaveText(preset.description);
+    } else {
+      await expect(option).toHaveText(preset.name.includes("server") || preset.id === "qwen" ? /\p{Script=Han}/u : preset.name);
+      await expect(note).toHaveText(/\p{Script=Han}/u);
+    }
+  }
+  await provider.selectOption("openai");
+  await provider.blur();
+}
+
+test("SET-002, SET-051: resume from a new tab without using the link until submission", async ({ page, context }) => {
+  test.setTimeout(90_000);
+  const server = await freshServer(CORE);
+  const address = server.origin + "/#/setup";
+  let starts = 0;
+  context.on("request", request => {
+    if (request.url().endsWith("/workspace-api/setup/begin")) starts++;
+  });
+  try {
+    const first = await context.newPage();
+    await first.goto(server.link);
+    await expect(first.getByTestId("setup-interface-continue")).toBeVisible();
+    await expect(first).toHaveURL(address);
+    await first.close();
+
+    await page.goto(address);
+    await expect(page.getByRole("heading", { name: "Resume setup" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Sign in" })).toHaveCount(0);
+    const field = page.getByLabel("Full setup link");
+    await expect(field).toHaveAttribute("type", "password");
+    const resume = page.getByRole("button", { name: "Continue setup" });
+    await expect(resume).toBeDisabled();
+    for (const invalid of [address, "https://other.example/#/setup/another-workspace-link"]) {
+      await field.fill(invalid);
+      await resume.click();
+      await expect(page.getByRole("alert")).toContainText("full link for this server");
+      await expect(page).toHaveURL(address);
+    }
+    await field.fill(server.link);
+    await field.press("Enter");
+    await expect(page.getByTestId("setup-interface-continue")).toBeVisible();
+    await expect(page).toHaveURL(address);
+    await page.reload();
+    await chooseInitialLayout(page);
+    expect(starts).toBe(0);
+    await makeAdministrator(page);
+    await expect(page.getByLabel("Pack language")).toBeVisible({ timeout: 30_000 });
+    expect(starts).toBe(1);
+    expect(await page.evaluate(() => sessionStorage.getItem("ow:setup:pending-token"))).toBeNull();
+  } finally {
+    await server.stop();
+  }
+});
+
+test("SET-053: only a refused link asks for a replacement, and the original link still opens", async ({ page }) => {
+  test.setTimeout(90_000);
+  const server = await freshServer(CORE);
+  try {
+    await page.goto(server.origin + "/#/setup/no-longer-current-setup-link");
+    await page.route("**/workspace-api/setup/begin", route => route.fulfill({
+      status: 429, json: { reason: "slow-down" },
+    }), { times: 1 });
+    await makeAdministrator(page);
+    await expect(page.getByRole("alert")).toBeVisible();
+    await page.reload();
+    await makeAdministrator(page);
+    await expect(page.getByText(/The server no longer accepts that link/)).toBeVisible();
+    expect(await page.evaluate(() => sessionStorage.getItem("ow:setup:pending-token"))).toBeNull();
+    await page.goto(server.link);
+    await makeAdministrator(page);
+    await expect(page.getByLabel("Pack language")).toBeVisible({ timeout: 30_000 });
+  } finally {
+    await server.stop();
+  }
+});
+
+test("SET-051: a shortened setup address on a phone gives recovery instructions in Chinese", async ({ browser }) => {
+  const server = await freshServer(CORE);
+  const page = await browser.newPage({ locale: "zh-CN", viewport: { width: 390, height: 844 }, colorScheme: "dark" });
+  try {
+    await page.goto(server.origin + "/#/setup");
+    const field = page.getByLabel("完整的初始化链接");
+    await field.fill(server.origin + "/#/setup");
+    await page.getByRole("button", { name: "继续设置" }).click();
+    await expect(page.getByRole("alert")).toContainText("请粘贴本服务的完整链接");
+    expect(await page.evaluate(() => document.scrollingElement!.scrollWidth)).toBeLessThanOrEqual(390);
+    await field.fill(server.link);
+    await page.getByRole("button", { name: "继续设置" }).click();
+    await expect(page.getByRole("heading", { name: "选择工作区界面布局" })).toBeVisible();
+  } finally {
+    await page.close();
+    await server.stop();
+  }
+});
+
+test("Skip AI setup opens starter packs and keeps the selected layout without an assistant", async ({ page }, info) => {
+  test.setTimeout(120_000);
+  const server = await freshServer(WITH_AI, "embedded");
+  const writes: string[] = [];
+  page.on("request", request => {
+    if (request.url().endsWith("/admin.interface.update")) writes.push(request.url());
+  });
+  try {
+    await page.goto(server.link);
+    await expect(page.getByRole("heading", { name: "Choose your workspace layout" })).toBeVisible();
+    await expect(page.getByTestId("setup-interface-pack-google")).toHaveAccessibleName("Google Workspace Open apps from the grid in the top bar.");
+    await expect(page.getByTestId("setup-interface-pack-slack")).toHaveAccessibleName("Slack Switch apps from the left sidebar.");
+    await info.attach("initial-layout", { body: await page.screenshot(), contentType: "image/png" });
+    await chooseInitialLayout(page, "slack");
+    expect(writes).toHaveLength(0);
+    await makeAdministrator(page);
+    const skip = page.getByRole("button", { name: "Skip AI setup for now" });
+    await expect(skip).toBeVisible({ timeout: 30_000 });
+    expect(writes).toHaveLength(1);
+    const layout = await page.request.post(server.origin + "/workspace-api/capabilities/admin.interface.get", { data: {} });
+    expect((await layout.json()).effective.pack).toBe("slack");
+    await expect(page.locator(".md-skip-ai")).toContainText("Admin");
+    await checkProviderChoices(page, server.origin, "en-US");
+    await info.attach("skip-ai", { body: await page.screenshot(), contentType: "image/png" });
+    await page.route("**/capabilities/admin.setup.step.defer", route => route.abort(), { times: 1 });
+    await skip.click();
+    await expect(page.getByRole("alert")).toBeVisible();
+    await expect(skip).toBeEnabled();
+    await skip.click();
+    const packs = page.getByRole("heading", { name: "Workspace starter pack" });
+    await expect(packs).toBeVisible();
+    await page.reload();
+    await expect(packs).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Steps of the set-up" })).not.toContainText(/Speech-to-text|Features, the few|Meet your Workspace Agent/);
+    await page.getByRole("button", { name: "Continue with Clean Slate" }).click();
+    await expect(page.getByRole("heading", { name: "Your workspace is ready" })).toBeVisible();
+    await page.getByRole("button", { name: "Open the workspace" }).click();
+    await expect(page).toHaveURL(server.origin + "/#/");
+    await expect(page.getByRole("button", { name: /^Account: Ada Lovelace/ }).first()).toBeVisible();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await page.goto(server.origin + "/#/admin");
+    const checklist = page.getByRole("region", { name: "Set up your workspace" });
+    await expect(checklist).toContainText("Left for later");
+    await expect(checklist).not.toContainText(/Speech-to-text|Features, the few|Meet your Workspace Agent/);
+    await checklist.getByRole("link", { name: "Continue" }).click();
+    await expect(skip).toBeVisible();
+
+    await page.goto(server.origin + "/#/admin/p/console.interface");
+    await expect(page.getByTestId("interface-pack-card-google")).toHaveAccessibleName("Google Workspace Open apps from the grid in the top bar.");
+    await expect(page.getByTestId("interface-pack-card-slack")).toHaveAccessibleName("Slack Active Switch apps from the left sidebar.");
+    await expect(page.getByText("To choose which app opens first, go to Account › Start page.")).toBeVisible();
+  } finally {
+    await server.stop();
+  }
+});
+
+test("The first language carries through the phone setup, AI skip and starter packs", async ({ page }, info) => {
+  test.setTimeout(120_000);
+  const server = await freshServer(WITH_AI, "embedded");
+  try {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+    await page.goto(server.link);
+    await page.getByRole("combobox", { name: "Your interface language", exact: true }).selectOption("zh-CN");
+    await expect(page.getByRole("heading", { name: "选择工作区界面布局" })).toBeVisible();
+    await expect(page.getByTestId("setup-interface-pack-google")).toHaveAccessibleName("Google Workspace 从顶部的九宫格菜单打开应用。");
+    await expect(page.getByTestId("setup-interface-pack-slack")).toHaveAccessibleName("Slack 从左侧导航栏直接切换应用。");
+    await info.attach("initial-layout-zh", { body: await page.screenshot({ fullPage: true }), contentType: "image/png" });
+    await page.getByTestId("setup-interface-continue").click();
+    await expect(page.getByLabel("你的姓名")).toBeVisible();
+    await expect(page.locator("form.setup-step select, form.setup-step details")).toHaveCount(0);
+    expect(await page.evaluate(() => document.scrollingElement!.scrollWidth)).toBeLessThanOrEqual(390);
+    await info.attach("simple-admin-zh", { body: await page.locator("form.setup-step").screenshot(), contentType: "image/png" });
+    await page.getByLabel("你的姓名").fill("Ada Lovelace");
+    await page.getByLabel("你的电子邮件地址").fill("ada@example.com");
+    const password = page.getByRole("button", { name: "改用密码" });
+    if (await password.isVisible()) await password.click();
+    await page.getByLabel("创建密码").fill("copper lantern orchard river");
+    const confirm = page.getByLabel("确认", { exact: true });
+    await confirm.fill("different");
+    await page.getByLabel("组织名称").fill("Analytical Engines");
+    await page.getByRole("button", { name: "创建账号" }).click();
+    await expect(page.getByRole("alert")).toHaveText("两次输入的密码不一致，请重试。");
+    await page.getByRole("button", { name: "显示确认密码" }).click();
+    await expect(confirm).toHaveAttribute("type", "text");
+    await expect(page.getByLabel("创建密码")).toHaveAttribute("type", "password");
+    await page.getByRole("button", { name: "隐藏确认密码" }).click();
+    await confirm.fill("copper lantern orchard river");
+    await page.getByRole("button", { name: "创建账号" }).click();
+    const skip = page.getByRole("button", { name: "暂不配置 AI，继续体验" });
+    await expect(skip).toBeInViewport({ timeout: 30_000 });
+    await expect(page.locator(".md-skip-ai")).toContainText("管理控制台");
+    expect(await page.evaluate(() => document.scrollingElement!.scrollWidth)).toBeLessThanOrEqual(390);
+    await checkProviderChoices(page, server.origin, "zh-CN");
+    await info.attach("skip-ai-zh", { body: await page.screenshot(), contentType: "image/png" });
+    await skip.click();
+    await expect(page.getByLabel("启动包语言")).toHaveValue("en-US");
+  } finally {
+    await server.stop();
+  }
+});
 
 test("SUT-01, SUT-03, SUT-04, SUT-05, SUT-06: the link opens the steps of what was installed once, a model is kept once it answered, and what is left is in Admin", async ({ page, browser }) => {
   test.setTimeout(240_000);
@@ -21,16 +230,17 @@ test("SUT-01, SUT-03, SUT-04, SUT-05, SUT-06: the link opens the steps of what w
     await expect(page).toHaveURL(`${server.origin}/#/setup`);
     await page.reload({ waitUntil: "domcontentloaded" });
     await expect(page).toHaveURL(`${server.origin}/#/setup`);
-    await expect(page.getByRole("heading", { name: "The administrator and the organization" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Choose your workspace layout" })).toBeVisible();
     const steps = page.getByRole("navigation", { name: "Steps of the set-up" });
     await expect(steps).toContainText("The administrator and the organization");
     await expect(steps).toContainText("A model that works");
-    await expect(steps).toContainText("Speech-to-text model");
-    await expect(steps).toContainText("Features, the few that matter");
+    await expect(steps).not.toContainText("Speech-to-text model");
+    await expect(steps).not.toContainText("Features, the few that matter");
     await expect(steps).toContainText("Workspace starter pack");
     await expect(steps).toContainText("Choose your workspace layout");
-    await expect(steps).toContainText("Meet your Workspace Agent");
-    await expect(page.getByText("Formats")).toBeVisible();
+    await expect(steps).not.toContainText("Meet your Workspace Agent");
+    await chooseInitialLayout(page);
+    await expect(page.locator("form.setup-step select, form.setup-step details")).toHaveCount(0);
     await makeAdministrator(page);
 
     // A wrong key is not kept and says why; the right one brings the agent's first words, and only then the main model.
@@ -51,7 +261,7 @@ test("SUT-01, SUT-03, SUT-04, SUT-05, SUT-06: the link opens the steps of what w
     await expect(page.getByLabel("API key, if it needs one")).toHaveCount(0);
     await page.getByRole("button", { name: "Confirm the main model" }).click();
 
-    // Speech is left for later; features are confirmed as proposed; starter pack stays Clean Slate; then the agent.
+    // Speech is left for later; features are confirmed as proposed; Clean Slate finishes organization setup.
     await expect(page.getByRole("heading", { name: "Speech-to-text model" })).toBeVisible();
     await page.getByRole("button", { name: "Later" }).click();
     await expect(page.getByRole("heading", { name: "Features, the few that matter" })).toBeVisible();
@@ -60,13 +270,8 @@ test("SUT-01, SUT-03, SUT-04, SUT-05, SUT-06: the link opens the steps of what w
     await expect(page.getByRole("heading", { name: "Workspace starter pack" })).toBeVisible();
     await page.getByRole("button", { name: "Continue with Clean Slate" }).click();
 
-    // Multi-pack deployment offers interactive layout selection before the personal agent step.
-    await expect(page.getByRole("heading", { name: "Choose your workspace layout" })).toBeVisible();
-    await expect(page.getByTestId("setup-interface-pack-google")).toBeVisible();
-    await expect(page.getByTestId("setup-interface-pack-slack")).toBeVisible();
-    await page.getByTestId("setup-interface-continue").click();
-
-    await expect(page.getByRole("heading", { name: "Meet your Workspace Agent" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Your workspace is ready" })).toBeVisible();
+    await openAgentSetup(page, server.origin);
     const face = page.getByRole("img", { name: /Ada.*agent/ });
     await expect(face).toBeVisible();
     await expect(face).toHaveAttribute("data-state", "idle");
@@ -99,7 +304,7 @@ test("SUT-01, SUT-03, SUT-04, SUT-05, SUT-06: the link opens the steps of what w
     await expect(page.getByRole("heading", { name: "Your workspace is ready" })).toBeVisible();
     expect((await readAgent()).face).toEqual(initial.face);
 
-    await steps.getByRole("button", { name: "Meet your Workspace Agent" }).click();
+    await openAgentSetup(page, server.origin);
     await page.getByText("More appearance", { exact: true }).click();
     await page.getByRole("radio", { name: "Light eyes" }).click();
     await page.getByRole("button", { name: "Shuffle", exact: true }).click();
@@ -179,7 +384,83 @@ test("SUT-06: a worker that is off explains why the connected model cannot run f
   }
 });
 
-test("SUT-02: with only Drive and Office the workspace opens after the administrator's page", async ({ page }) => {
+test("SET-010: the administrator can reveal and mask each password independently", async ({ page }) => {
+  test.setTimeout(90_000);
+  const server = await freshServer(CORE);
+  try {
+    await page.goto(server.link);
+    await fillAdministrator(page);
+    const password = page.getByLabel("Create a password", { exact: true });
+    const confirmation = page.getByLabel("Confirm", { exact: true });
+    const button = (name: string) => page.getByRole("button", { name, exact: true });
+    await expect(password).toHaveAttribute("type", "password");
+    await expect(confirmation).toHaveAttribute("type", "password");
+    await password.focus();
+    await button("Show password").click();
+    await expect(password).toBeFocused();
+    await expect(password).toHaveAttribute("type", "text");
+    await expect(confirmation).toHaveAttribute("type", "password");
+    await button("Show confirmation password").press("Space");
+    await expect(confirmation).toHaveAttribute("type", "text");
+    await button("Hide password").press("Enter");
+    await expect(password).toHaveAttribute("type", "password");
+    await expect(confirmation).toHaveAttribute("type", "text");
+    await button("Hide confirmation password").click();
+    await expect(confirmation).toHaveAttribute("type", "password");
+    await expect(confirmation).toHaveValue(await password.inputValue());
+
+    if (await button("Use a passkey instead").isVisible()) {
+      await button("Show password").click();
+      await button("Use a passkey instead").click();
+      await button("Use a password instead").click();
+      await expect(password).toHaveAttribute("type", "password");
+    }
+    await confirmation.fill("different");
+    await button("Create account").click();
+    await expect(page.getByRole("alert")).toHaveText("Those passwords didn't match. Try again.");
+  } finally {
+    await server.stop();
+  }
+});
+
+test("SET-053: an interrupted password setup keeps the chosen language separate from the organization", async ({ page }) => {
+  test.setTimeout(90_000);
+  const server = await freshServer(CORE, "off", { WORKSPACE_I18N_DEFAULT_UI_LOCALE: "zh-CN" });
+  try {
+    await page.goto(server.link);
+    await page.getByLabel("Your interface language").selectOption("zh-CN");
+    await page.getByLabel("我的界面语言").selectOption("en-US");
+    await fillAdministrator(page);
+    await page.getByLabel("Create a password").fill("short");
+    await page.getByLabel("Confirm", { exact: true }).fill("short");
+    await page.getByRole("button", { name: "Create account" }).click();
+    await expect(page.getByRole("alert")).toContainText("too short");
+    await page.reload();
+    await expect(page.getByLabel("Your interface language")).toHaveValue("en-US");
+    await expect(page.locator("form.setup-step select")).toHaveCount(1);
+    // An older workspace server returns the packs without defaultLocale.
+    let lists = 0;
+    await page.route("**/capabilities/organization.starterpack.list", async route => {
+      lists++;
+      const response = await route.fetch();
+      const body = await response.json();
+      delete body.defaultLocale;
+      await route.fulfill({ response, json: body });
+    });
+    await makeAdministrator(page);
+    const layout = page.getByTestId("setup-interface-continue");
+    await expect(layout.or(page.getByLabel("Pack language")).first()).toBeVisible({ timeout: 30_000 });
+    if (await layout.isVisible()) await layout.click();
+    await expect(page.getByLabel("Pack language")).toHaveValue("zh-CN", { timeout: 30_000 });
+    await expect(page.getByLabel("Pack language")).toBeEnabled();
+    expect(lists).toBe(1);
+    expect(await page.evaluate(() => sessionStorage.getItem("ow:setup:language"))).toBeNull();
+  } finally {
+    await server.stop();
+  }
+});
+
+test("SUT-02: with only Drive and Office the administrator can enter without setting up AI", async ({ page }) => {
   test.setTimeout(180_000);
   const server = await freshServer(`${CORE},files,drive,office,exchange,covers,features`);
   try {
@@ -190,10 +471,6 @@ test("SUT-02: with only Drive and Office the workspace opens after the administr
     await makeAdministrator(page);
     await expect(page.getByRole("heading", { name: "Workspace starter pack" })).toBeVisible({ timeout: 30_000 });
     await page.getByRole("button", { name: "Continue with Clean Slate" }).click();
-    await expect(page.getByRole("heading", { name: "Choose your workspace layout" })).toBeVisible({ timeout: 30_000 });
-    await expect(page.getByTestId("setup-interface-pack-google")).toBeVisible();
-    await expect(page.getByTestId("setup-interface-pack-slack")).toBeVisible();
-    await page.getByTestId("setup-interface-continue").click();
     await expect(page.getByRole("heading", { name: "Your workspace is ready" })).toBeVisible({ timeout: 30_000 });
     await page.getByRole("button", { name: "Open the workspace" }).click();
     await expect(page).toHaveURL(`${server.origin}/#/`);
@@ -210,10 +487,6 @@ test("SUT-10: the first administrator creates the two samples without a model an
     await makeAdministrator(page);
     await expect(page.getByRole("heading", { name: "Workspace starter pack" })).toBeVisible({ timeout: 30_000 });
     await page.getByRole("button", { name: "Continue with Clean Slate" }).click();
-    await expect(page.getByRole("heading", { name: "Choose your workspace layout" })).toBeVisible({ timeout: 30_000 });
-    await expect(page.getByTestId("setup-interface-pack-google")).toBeVisible();
-    await expect(page.getByTestId("setup-interface-pack-slack")).toBeVisible();
-    await page.getByTestId("setup-interface-continue").click();
     const samples = page.getByRole("region", { name: "Samples in My Drive" });
     const create = samples.getByRole("button", { name: "Create sample files" });
     await expect(create).toBeVisible();
@@ -299,10 +572,8 @@ test("SET-023: a Drive-only server finishes setup without querying Office sample
     await page.goto(server.link, { waitUntil: "domcontentloaded" });
     await makeAdministrator(page);
     await expect(page.getByRole("heading", { name: "Workspace starter pack" })).toBeVisible({ timeout: 30_000 });
-    await page.getByRole("button", { name: "Continue with Clean Slate" }).click();
-    await expect(page.getByRole("heading", { name: "Choose your workspace layout" })).toBeVisible({ timeout: 30_000 });
     const listed = page.waitForResponse(response => response.url().endsWith("/workspace.module.list") && response.ok());
-    await page.getByTestId("setup-interface-continue").click();
+    await page.getByRole("button", { name: "Continue with Clean Slate" }).click();
     await listed;
     await expect(page.getByRole("region", { name: "Samples in My Drive" })).toHaveCount(0);
     await page.getByRole("button", { name: "Open the workspace" }).click();
@@ -319,12 +590,12 @@ test("SUT-12: with reduced motion every step is still and complete; without it, 
   try {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(server.link, { waitUntil: "domcontentloaded" });
-    await expect(page.getByRole("heading", { name: "The administrator and the organization" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Choose your workspace layout" })).toBeVisible();
     await makeAdministrator(page);
     const rail = page.getByRole("navigation", { name: "Steps of the set-up" });
     const step = page.locator(".setup-page");
-    await rail.getByRole("button", { name: "Speech-to-text model" }).click();
-    await expect(step.getByRole("heading", { name: "Speech-to-text model" })).toBeVisible();
+    await rail.getByRole("button", { name: "Workspace starter pack" }).click();
+    await expect(step.getByRole("heading", { name: "Workspace starter pack" })).toBeVisible();
     expect(await step.evaluate((element) => element.getAnimations().length)).toBe(0);
 
     await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -349,7 +620,9 @@ test.describe("on a phone", () => {
     const server = await freshServer();
     try {
       await page.goto(server.link, { waitUntil: "domcontentloaded" });
-      await expect(page.getByRole("heading", { name: "The administrator and the organization" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Choose your workspace layout" })).toBeVisible();
+      expect(await page.evaluate(() => document.scrollingElement!.scrollWidth)).toBeLessThanOrEqual(390);
+      await chooseInitialLayout(page);
       expect(await page.evaluate(() => document.scrollingElement!.scrollWidth)).toBeLessThanOrEqual(390);
       const rail = await page.getByRole("navigation", { name: "Steps of the set-up" }).boundingBox();
       const heading = await page.getByRole("heading", { name: "The administrator and the organization" }).boundingBox();

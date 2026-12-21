@@ -35,7 +35,7 @@ test("saves independent language, format and zone preferences, and follows the d
   await page.getByRole("button", { name: /^Account:/ }).click();
   await page.getByRole("link", { name: "Language and region English", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Language and region" })).toBeVisible();
-  const suggestions = [initial.uiLocale, initial.timeZone].some((field) => field.version === 0 && !field.locked);
+  const suggestions = [initial.uiLocale, initial.formatLocale, initial.timeZone].some((field) => field.version === 0 && !field.locked);
   await expect(page.getByRole("button", { name: "Use device suggestions" })).toHaveCount(suggestions ? 1 : 0);
   const language = page.getByLabel("Interface language");
   await expect(language).toHaveCSS("background-color", "rgb(233, 238, 246)");
@@ -60,6 +60,8 @@ test("saves independent language, format and zone preferences, and follows the d
   await chooser.getByRole("button", { name: "简体中文" }).click();
   await chooser.getByRole("button", { name: "Save" }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "en-US");
+  await expect(page.getByLabel("Format region", { exact: true }).locator("option[value=en-US]")).toHaveText("United States");
+  await expect(page.getByLabel("Format region", { exact: true }).locator("option[value=en-GB]")).toHaveText("United Kingdom");
   await page.getByLabel("Format region", { exact: true }).selectOption("de-DE");
   await page.getByLabel("Time zone", { exact: true }).fill("Asia/Tokyo");
   await page.getByRole("button", { name: "Save", exact: true }).click();
@@ -73,6 +75,7 @@ test("saves independent language, format and zone preferences, and follows the d
     const traveling = await device.newPage();
     await traveling.goto(page.url());
     await expect(traveling.getByRole("heading", { name: "语言和地区" })).toBeVisible();
+    await expect(traveling.getByLabel("地区格式", { exact: true })).toHaveValue("de-DE");
     await expect(traveling.getByLabel("时区", { exact: true })).toHaveValue("Asia/Tokyo");
     await expect(traveling.getByText(/12\.345,67.*21:00/)).toBeVisible();
     await traveling.getByRole("checkbox", { name: "跟随此设备的时区" }).check();
@@ -155,7 +158,7 @@ for (const concurrent of [false, true]) {
       const other = await request.post(update, { data: { changes: { formatLocale: { value: "fr-FR", expectedVersion: initial.preferences.formatLocale.version } } } });
       expect(other.ok()).toBeTruthy();
     }
-    const reset = page.locator("#settings-timeZone").getByRole("button", { name: "Use inherited value" });
+    const reset = page.locator("#settings-timeZone").getByRole("button", { name: "Use organization default" });
     await reset.click();
     await expect(reset).toHaveCount(0);
     await expect(region).toHaveValue("de-DE");
@@ -186,7 +189,7 @@ test("resetting a dirty field refuses an unseen change after a different field w
   await page.getByLabel("Format region", { exact: true }).selectOption("de-DE");
   const write = await request.post(update, { data: { changes: { formatLocale: { value: "fr-FR", expectedVersion: first.preferences.formatLocale.version } } } });
   expect(write.ok()).toBeTruthy();
-  const reset = (id: string) => page.locator(`#settings-${id}`).getByRole("button", { name: "Use inherited value" });
+  const reset = (id: string) => page.locator(`#settings-${id}`).getByRole("button", { name: "Use organization default" });
   await reset("timeZone").click();
   await expect(reset("timeZone")).toHaveCount(0);
   await reset("formatLocale").click();
@@ -238,11 +241,11 @@ test("shows deployment defaults read-only and rejects a stale organization save 
     await second.goto(page.url());
     const setting = (tab: typeof page) => tab.getByRole("region", { name: "Time zone", exact: true });
     for (const tab of [page, second]) await setting(tab).getByRole("button", { name: "Change", exact: true }).click();
-    await setting(page).getByRole("textbox", { name: "Time zone", exact: true }).fill("Asia/Tokyo");
+    await setting(page).getByLabel("Time zone", { exact: true }).fill("Asia/Tokyo");
     await setting(page).getByRole("textbox", { name: "Lock for members with a reason" }).fill("Shared hours");
     await setting(page).getByRole("button", { name: "Save", exact: true }).click();
     await expect(setting(page)).toContainText("Shared hours");
-    await setting(second).getByRole("textbox", { name: "Time zone", exact: true }).fill("Europe/Berlin");
+    await setting(second).getByLabel("Time zone", { exact: true }).fill("Europe/Berlin");
     await setting(second).getByRole("button", { name: "Save", exact: true }).click();
     await expect(setting(second).getByRole("alert")).toContainText(/changed/i);
     await page.goto("/#/settings");

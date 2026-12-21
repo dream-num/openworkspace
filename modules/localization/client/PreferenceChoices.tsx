@@ -1,8 +1,8 @@
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { localeNames, useLocale, useT } from "@open-workspace/client-core/i18n";
+import { browserFormatLocale, formatRegionChoices } from "@open-workspace/client-core/localization";
 import { Modal } from "@open-workspace/client-core/shell";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import { interfaceLanguages } from "@open-workspace/core/localization";
 
 export function LanguageChooser({ options, value, onChoose, onClose }: {
   options: string[]; value: string; onChoose: (language: string) => void; onClose: () => void;
@@ -33,15 +33,15 @@ export function FormatRegion({ value, disabled, onChange }: { value: string; dis
   const t = useT();
   const locale = useLocale();
   const [custom, setCustom] = useState(false);
-  const names = new Intl.DisplayNames(locale, { type: "language" });
-  const manual = custom || !interfaceLanguages.some(language => language.tag === value);
+  const regions = useMemo(() => formatRegionChoices(locale, browserFormatLocale()), [locale]);
+  const manual = custom || !regions.some(region => region.tag === value);
   return <>
     <SelectControl id="formatLocale" value={manual ? "" : value} disabled={disabled} onChange={event => {
       const tag = event.target.value;
       setCustom(!tag);
       if (tag) onChange(tag);
     }}>
-      {interfaceLanguages.map(({ tag }) => <option key={tag} value={tag}>{names.of(tag)}</option>)}
+      {regions.map(({ tag, name }) => <option key={tag} value={tag}>{name}</option>)}
       <option value="">{t("localization.otherFormatRegion")}</option>
     </SelectControl>
     {manual && <input className="lr-custom-region" aria-label={t("localization.customFormatRegion")} placeholder={t("localization.customFormatRegion")} maxLength={64} required value={value} disabled={disabled} onChange={event => onChange(event.target.value)}/>}

@@ -8,7 +8,7 @@ import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
 import { Dialog } from "@open-workspace/client-core/ui/Dialog";
 import { ProductBar } from "@open-workspace/client-core/home/bar";
 import { localeNames, useLocale, useT } from "@open-workspace/client-core/i18n";
-import { applyLocalization, deviceTimeZone, refreshLocalization, useLocalizationPreferences } from "@open-workspace/client-core/localization";
+import { applyLocalization, browserFormatLocale, deviceTimeZone, formatRegionChoices, refreshLocalization, useLocalizationPreferences } from "@open-workspace/client-core/localization";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Snackbar } from "@open-workspace/client-core/ui/Snackbar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
@@ -193,8 +193,13 @@ export default function LanguageAndRegion({ app }: AppPageProps) {
   const prefs = view?.preferences;
   const firstLanguage = view && prefs?.uiLocale.version === 0 && !prefs.uiLocale.locked
     ? negotiate(navigator.languages, view.allowedUiLocales, view.context.uiLocale).locale : undefined;
+  const firstFormat = useMemo(() => {
+    if (prefs?.formatLocale.version !== 0 || prefs.formatLocale.locked) return;
+    const tag = browserFormatLocale();
+    return formatRegionChoices(locale, tag).find(region => region.tag === tag);
+  }, [locale, prefs]);
   const firstZone = prefs?.timeZone.version === 0 && !prefs.timeZone.locked ? deviceTimeZone() : undefined;
-  const suggested = firstLanguage || firstZone;
+  const suggested = firstLanguage || firstFormat || firstZone;
 
   function save(event: FormEvent) {
     event.preventDefault();
@@ -242,9 +247,10 @@ export default function LanguageAndRegion({ app }: AppPageProps) {
         {!prefs && !error && <LoadingBar label={t("localization.loading")}/>}
         {prefs && view && <form className="lr-form" onSubmit={save}>
           {suggested && <aside className="lr-suggested">
-            <p>{t("localization.suggestion", { values: [firstLanguage && localeNames[firstLanguage], firstZone].filter(Boolean).join(" · ") })}</p>
+            <p>{t("localization.suggestion", { values: [firstLanguage && localeNames[firstLanguage], firstFormat?.name, firstZone].filter(Boolean).join(" · ") })}</p>
             <button type="button" className="text-button" disabled={busy} onClick={() => {
               if (firstLanguage) edit("uiLocale", firstLanguage);
+              if (firstFormat) edit("formatLocale", firstFormat.tag);
               if (firstZone) edit("timeZone", firstZone);
             }}>{t("localization.useSuggestion")}</button>
           </aside>}

@@ -9,7 +9,7 @@ test("SUT-10: an open native checklist follows Admin until it is shared", async 
     await page.goto(server.link, { waitUntil: "domcontentloaded" });
     await makeAdministrator(page);
     await expect(page.getByRole("heading", { name: "A model that works" })).toBeVisible();
-    await page.getByRole("button", { name: "Later" }).click();
+    await page.getByRole("button", { name: "Skip AI setup for now" }).click();
     await skipStarterPack(page);
     const ready = page.getByRole("heading", { name: "Your workspace is ready" });
     await expect(ready).toBeVisible();

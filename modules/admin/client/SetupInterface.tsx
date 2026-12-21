@@ -3,15 +3,16 @@ import type { ConfigLayer } from "@open-workspace/core/configuration";
 import type { EffectiveInterface, InstalledInterfaceMeta } from "@open-workspace/core/interface";
 import { useSession } from "@open-workspace/client-core/account";
 import type { SetupStepProps } from "@open-workspace/client-core/admin";
-import { persistOrgPack } from "@open-workspace/client-core/boot";
+import { loadAndInstallPack, persistOrgPack } from "@open-workspace/client-core/boot";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
+import { SetupLanguage } from "@open-workspace/client-core/setup";
 import { applyPalette, currentPack, installedPackDescriptors, useAppearance } from "@open-workspace/client-core/interface";
 import { errorText } from "@open-workspace/client-core/shell";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Badge } from "@open-workspace/client-core/ui/Badge";
 import { Check } from "@open-workspace/client-core/ui/icons";
-import { InterfacePackHighlights, InterfacePackPreview } from "./InterfacePreview";
+import { InterfacePackPreview } from "./InterfacePreview";
 import "./interface.css";
 
 interface AdminInterfaceView {
@@ -23,26 +24,43 @@ interface AdminInterfaceView {
   installed: readonly InstalledInterfaceMeta[];
 }
 
+async function saveLayout(workspace: string, pack: string, palette: string, view?: AdminInterfaceView) {
+  const before = view ?? await callCapability<AdminInterfaceView>("admin.interface.get");
+  const next = await callCapability<AdminInterfaceView>("admin.interface.update", {
+    expectedWorkspace: workspace,
+    pack: { value: pack, expectedVersion: before.parts.pack.version },
+    palette: { value: palette, expectedVersion: before.parts.palette.version },
+  });
+  persistOrgPack(next.effective.pack, workspace);
+  if (next.effective.pack === currentPack()?.id) {
+    applyPalette(next.effective.palette, { locked: Boolean(next.effective.paletteLocked) });
+  }
+}
+
 /**
  * First-run Setup wizard step for choosing the organization's workspace layout (platformSteps.interface, shown
  * automatically when two or more interface packs are installed). Offers realistic previews with live palette
  * switching while following the viewer's own Light/Dark preference automatically.
  */
-export default function SetupInterface({ done, later }: SetupStepProps) {
+export default function SetupInterface({ done, later, prepareLayout }: SetupStepProps) {
   const t = useT();
   const locale = useLocale();
   const workspace = useSession()?.principal?.workspace?.id;
   const previewDark = useAppearance().resolvedTheme === "dark";
   const [view, setView] = useState<AdminInterfaceView>();
-  const [selectedPack, setSelectedPack] = useState("");
-  const [selectedPalette, setSelectedPalette] = useState("");
+  const descriptors = installedPackDescriptors();
+  const initial = descriptors.find(pack => pack.id === currentPack()?.id) ?? descriptors[0];
+  const [selectedPack, setSelectedPack] = useState(initial?.id ?? "");
+  const [selectedPalette, setSelectedPalette] = useState(initial?.defaultPalette ?? "");
   const [busy, setBusy] = useState(false);
+  const [changingLanguage, setChangingLanguage] = useState(false);
   const [error, setError] = useState<string>();
 
-  const descriptors = installedPackDescriptors();
+  const installed = prepareLayout ? descriptors : view?.installed;
   const previewOf = (id: string) => descriptors.find((entry) => entry.id === id)?.preview;
 
   useEffect(() => {
+    if (prepareLayout) return;
     let live = true;
     callCapability<AdminInterfaceView>("admin.interface.get").then(
       (answer) => {
@@ -54,9 +72,9 @@ export default function SetupInterface({ done, later }: SetupStepProps) {
       (refusal) => { if (live) setError(errorText(refusal)); },
     );
     return () => { live = false; };
-  }, []);
+  }, [prepareLayout]);
 
-  const activePackMeta = view?.installed.find((entry) => entry.id === selectedPack) ?? view?.installed[0];
+  const activePackMeta = installed?.find((entry) => entry.id === selectedPack) ?? installed?.[0];
   const localizedText = (pack: InstalledInterfaceMeta, field: "name" | "description") =>
     pack.translations?.[locale]?.[field] ?? pack[field];
 
@@ -69,23 +87,21 @@ export default function SetupInterface({ done, later }: SetupStepProps) {
   };
 
   const applyChoice = async () => {
-    if (!view || !activePackMeta) return;
+    if (!activePackMeta || busy) return;
     setBusy(true);
     setError(undefined);
     try {
       const validPalette = activePackMeta.palettes.some((entry) => entry.id === selectedPalette)
         ? selectedPalette
         : activePackMeta.defaultPalette;
-      const next = await callCapability<AdminInterfaceView>("admin.interface.update", {
-        expectedWorkspace: workspace,
-        pack: { value: activePackMeta.id, expectedVersion: view.parts.pack.version },
-        palette: { value: validPalette, expectedVersion: view.parts.palette.version },
-      });
-      if (next.parts.pack.value) persistOrgPack(next.parts.pack.value, workspace);
-      if (next.effective.pack === currentPack()?.id) {
-        applyPalette(next.effective.palette, { locked: Boolean(next.effective.paletteLocked) });
+      if (prepareLayout) {
+        if (activePackMeta.id !== currentPack()?.id) await loadAndInstallPack(activePackMeta.id, descriptors);
+        applyPalette(validPalette);
+        prepareLayout(id => saveLayout(id, activePackMeta.id, validPalette));
+      } else if (workspace && view) {
+        await saveLayout(workspace, activePackMeta.id, validPalette, view);
+        done();
       }
-      done();
     } catch (failure) {
       setError(errorText(failure));
     } finally {
@@ -99,21 +115,19 @@ export default function SetupInterface({ done, later }: SetupStepProps) {
 
   return (
     <div className="setup-step ad-interface-setup">
-      <div className="ad-interface-setup-top">
-        <span className="setup-scope">{t("admin.setup.interface.scopeBadge")}</span>
-      </div>
+      {prepareLayout && <SetupLanguage disabled={busy || changingLanguage} onChanging={setChangingLanguage}/>}
 
       <h1>{t("admin.setup.interface.title")}</h1>
       <p className="setup-lead">{t("admin.setup.interface.description")}</p>
 
-      {!view && !error && <LoadingBar label={t("admin.loading")}/>}
+      {!installed && !error && <LoadingBar label={t("admin.loading")}/>}
 
-      {view && (
+      {installed && (
         <>
           <div className="ad-interface-grid ad-interface-setup-grid" role="radiogroup" aria-label={t("admin.interface.packHeading")}>
-            {view.installed.map((pack) => {
+            {installed.map((pack) => {
               const isSelected = pack.id === selectedPack;
-              const isCurrent = pack.id === view.parts.pack.value;
+              const isCurrent = pack.id === view?.parts.pack.value;
               const cardPalette = isSelected ? selectedPalette : pack.defaultPalette;
               return (
                 <button
@@ -146,7 +160,6 @@ export default function SetupInterface({ done, later }: SetupStepProps) {
                       {isCurrent && <Badge tone="primary">{t("admin.interface.active")}</Badge>}
                     </div>
                     <p className="ad-hint">{localizedText(pack, "description")}</p>
-                    <InterfacePackHighlights packId={pack.id}/>
                   </div>
                 </button>
               );
@@ -192,7 +205,7 @@ export default function SetupInterface({ done, later }: SetupStepProps) {
         <button
           type="button"
           className="primary"
-          disabled={busy || !activePackMeta}
+          disabled={busy || changingLanguage || !activePackMeta}
           onClick={() => void applyChoice()}
           data-testid="setup-interface-continue"
         >

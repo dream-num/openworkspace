@@ -14,7 +14,7 @@ import { isFeatureReady as ready, missingSelection, setupIssues, type SetupFeatu
 import { FEATURE_SUITES } from "@open-workspace/core/feature-suites";
 import { administers } from "@open-workspace/core/organization";
 import LearningDataTab from "./LearningData";
-import { modelSupportsReasoningEffort, REASONING_EFFORT_LEVELS, type ReasoningEffortLevel } from "./Setup";
+import { modelSupportsReasoningEffort, presetText, REASONING_EFFORT_LEVELS, type ReasoningEffortLevel } from "./Setup";
 import "./models.css";
 
 const ReleasesTab = lazy(() => import("./ReleasesTab"));
@@ -724,14 +724,14 @@ function AddConnection({ presets, onClose, onDone }: { presets: Preset[]; onClos
         setRegion("");
         setModelsText("");
         setOwn(presets.find((entry) => entry.id === event.target.value)?.private ?? false);
-      }}>{presets.map((each) => <option key={each.id} value={each.id}>{each.name}</option>)}</SelectControl></label>
-    {chosen && <p className="md-hint">{chosen.description}</p>}
+      }}>{presets.map((each) => <option key={each.id} value={each.id}>{presetText(each, "name")}</option>)}</SelectControl></label>
+    {chosen && <p className="md-hint">{presetText(chosen, "description")}</p>}
     <label className="md-field">{t("models.connections.key")}
       <input type="password" value={key} autoComplete="off" required={chosen?.key === "required"} onChange={(event) => setKey(event.target.value)}/></label>
     <p className="md-hint">{t("models.connections.keyHint")}</p>
     <details key={preset} open={!chosen?.address}>
       <summary>{t("models.connections.advanced")}</summary>
-      <label className="md-field">{t("models.name")}<input value={name} placeholder={chosen?.name} onChange={(event) => setName(event.target.value)}/></label>
+      <label className="md-field">{t("models.name")}<input value={name} placeholder={chosen && presetText(chosen, "name")} onChange={(event) => setName(event.target.value)}/></label>
       <label className="md-field">{t("models.connections.address")}
         <input type="url" value={address} placeholder={addressHint} required={!chosen?.address} onChange={(event) => setAddress(event.target.value)}/></label>
       <NetworkRoute preset={chosen} route={route} value={setRoute} own={own} address={address}/>

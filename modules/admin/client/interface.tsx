@@ -14,7 +14,7 @@ import { Button } from "@open-workspace/client-core/ui/Button";
 import { Dialog } from "@open-workspace/client-core/ui/Dialog";
 import { Check } from "@open-workspace/client-core/ui/icons";
 import { Switch } from "@open-workspace/client-core/ui/Switch";
-import { InterfacePackHighlights, InterfacePackPreview } from "./InterfacePreview";
+import { InterfacePackPreview } from "./InterfacePreview";
 import "./interface.css";
 
 interface PartState {
@@ -193,7 +193,6 @@ export default function InterfacePage(_props: AdminPageProps) {
                     {isActive && <Badge tone="primary">{t("admin.interface.active")}</Badge>}
                   </div>
                   <p className="ad-hint">{localizedText(pack, "description")}</p>
-                  <InterfacePackHighlights packId={pack.id}/>
                 </div>
               </button>
             );

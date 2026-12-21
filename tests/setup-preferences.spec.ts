@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import type { AgentRule } from "@open-workspace/copilot-contracts";
 import type { SkillView } from "@open-workspace/core/skills";
-import { freshServer, makeAdministrator } from "./support/first-run";
+import { freshServer, makeAdministrator, openAgentSetup } from "./support/first-run";
 
 test("SUT-05: working independently and using a skill require the person's choice, within organization limits", async ({ page }) => {
   test.setTimeout(90_000);
@@ -12,7 +12,8 @@ test("SUT-05: working independently and using a skill require the person's choic
     const rail = page.getByRole("navigation", { name: "Steps of the set-up" });
     const featuresStep = rail.getByRole("button", { name: "Features, the few that matter" });
     const agentStep = rail.getByRole("button", { name: "Meet your Workspace Agent" });
-    await expect(agentStep).toBeVisible();
+    await expect(page.getByRole("button", { name: "Skip AI setup for now" })).toBeVisible();
+    await expect(agentStep).toHaveCount(0);
     const request = async <T>(id: string, data = {}): Promise<T> => {
       const answer = await page.request.post(`${server.origin}/workspace-api/capabilities/${id}`, { data, headers: { origin: server.origin } });
       expect(answer.ok(), `${id}: ${await answer.text()}`).toBe(true);
@@ -46,7 +47,7 @@ test("SUT-05: working independently and using a skill require the person's choic
     expect(await made()).toEqual([]);
 
     // 2. Personal proactive choice on Step P2 (Meet your Workspace Agent) persists, then is overridden when org sets proactive Off.
-    await agentStep.click();
+    await openAgentSetup(page, server.origin);
     const personalGroup = page.getByRole("radiogroup", { name: "Let my agent work on its own" });
     const personalOn = personalGroup.getByRole("radio", { name: "On", exact: true });
     const personalOff = personalGroup.getByRole("radio", { name: "Off", exact: true });
@@ -75,7 +76,7 @@ test("SUT-05: working independently and using a skill require the person's choic
     await expect(boundaries).toContainText("Pilot team");
 
     // 4. Back on Meet your Workspace Agent: personal "On" is now disabled by org limit, and SkillPickerModal enables a template idempotently.
-    await agentStep.click();
+    await openAgentSetup(page, server.origin);
     await expect(personalOn).toBeDisabled();
     await expect(personalOff).toHaveAttribute("aria-checked", "true");
 
