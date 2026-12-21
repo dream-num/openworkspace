@@ -270,8 +270,8 @@ export function createScimDirectory(options: {
         if (current && nextState === "suspended") {
           await assertCanDeactivate(store, context.workspace, current);
         }
-        const wasSeat = current ? consumesSeat(current.role, current.state) : false;
-        const willBeSeat = consumesSeat(nextRole, nextState);
+        const wasSeat = current ? consumesSeat(current.role, current.state, current) : false;
+        const willBeSeat = consumesSeat(nextRole, nextState, current);
         if (!wasSeat && willBeSeat && seats) {
           await seats.assertSeatAvailable(store, context.workspace, 1);
         }

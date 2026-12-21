@@ -69,6 +69,7 @@ import { createOrganizationRoles } from "./org-roles.ts";
 import { createPrivacySettings, privacySettings } from "./privacy.ts";
 import { createScimDirectory } from "./scim-directory.ts";
 import { consumesSeat, createSeatManagement, seatSettings, type SeatManagement } from "./seats.ts";
+import { starterTeams } from "./starter-team.ts";
 import { createStarterPacks, starterPackStep } from "./starter-packs.ts";
 import { createTrustedDomains, trustedDomainSettings } from "./trusted-domains.ts";
 import { ORGANIZATION_REPOSITORY, type AcceptedDestination, type InvitationFor, type OrganizationRepository } from "./repository.ts";
@@ -806,7 +807,7 @@ export function organizationCapabilities(repository: OrganizationRepository, opt
         const resolvedRole = nextRole ?? current.role;
         const resolvedState = state ?? current.state;
         if (resolvedRole === "guest" && current.role !== "guest") await retireGroupRoles(store, context, target, options.events);
-        if (!consumesSeat(current.role, current.state) && consumesSeat(resolvedRole, resolvedState) && options.seats) {
+        if (!consumesSeat(current.role, current.state, current) && consumesSeat(resolvedRole, resolvedState, current) && options.seats) {
           await options.seats.assertSeatAvailable(store, context.workspace, 1);
           consumedSeat = true;
         }
@@ -1858,6 +1859,13 @@ export const organization: ServerModule = {
     services.provide(MINIMUM_GROUP_SIZE, privacy.port);
     const starterPacks = createStarterPacks({
       repository,
+      organizationLanguage: localization && (async workspace => String((await localization.defaultLanguage(workspace)).value)),
+      teams: starterTeams({
+        repository, registry: () => services.find(CAPABILITIES),
+        authorization: () => services.find(AUTHORIZATION),
+        provisioning: () => services.find(ACCOUNT_PROVISIONING),
+        localChat: async workspace => await chatSpaces()?.supportsSampleTeam?.(workspace) ?? false,
+      }),
       registry: () => services.find(CAPABILITIES),
       configuration,
       events,

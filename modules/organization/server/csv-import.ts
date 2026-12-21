@@ -565,20 +565,20 @@ export function memberCsvImportCapabilities(options: {
       if (seats) {
         const seatPolicy = await seats.policyOf(context.workspace);
         if (seatPolicy.enforcement === "hard") {
-          let projectedSeats = existingMembers.filter((m) => consumesSeat(m.role, m.state)).length;
+          let projectedSeats = existingMembers.filter((m) => consumesSeat(m.role, m.state, m)).length;
           // Count seats freed by rows suspending or demoting existing members first.
           for (const row of validRows) {
             const existing = memberByEmail.get(row.email);
             if (!existing) continue;
-            const wasSeat = consumesSeat(existing.role, existing.state);
-            const nextSeat = consumesSeat(row.role ?? existing.role, row.state ?? existing.state);
+            const wasSeat = consumesSeat(existing.role, existing.state, existing);
+            const nextSeat = consumesSeat(row.role ?? existing.role, row.state ?? existing.state, existing);
             if (wasSeat && !nextSeat) projectedSeats -= 1;
           }
           const withinSeats: ParsedRow[] = [];
           for (const row of validRows) {
             const existing = memberByEmail.get(row.email);
-            const wasSeat = existing ? consumesSeat(existing.role, existing.state) : false;
-            const nextSeat = consumesSeat(row.role ?? existing?.role ?? "member", row.state ?? existing?.state ?? "active");
+            const wasSeat = existing ? consumesSeat(existing.role, existing.state, existing) : false;
+            const nextSeat = consumesSeat(row.role ?? existing?.role ?? "member", row.state ?? existing?.state ?? "active", existing);
             if (!wasSeat && nextSeat) {
               if (projectedSeats + 1 > seatPolicy.limit) {
                 const rowResult = resultByRow.get(row.row);
@@ -753,8 +753,8 @@ export function memberCsvImportCapabilities(options: {
         // seat-swap CSVs succeed atomically under hard seat limits (BP38; ORG-BP-001).
         const seatOrder = (row: ParsedRow): number => {
           const existing = memberByEmail.get(row.email);
-          const wasSeat = existing ? consumesSeat(existing.role, existing.state) : false;
-          const nextSeat = consumesSeat(row.role ?? existing?.role ?? "member", row.state ?? existing?.state ?? "active");
+          const wasSeat = existing ? consumesSeat(existing.role, existing.state, existing) : false;
+          const nextSeat = consumesSeat(row.role ?? existing?.role ?? "member", row.state ?? existing?.state ?? "active", existing);
           if (wasSeat && !nextSeat) return 0;
           if (!wasSeat && nextSeat) return 2;
           return 1;
@@ -804,8 +804,8 @@ export function memberCsvImportCapabilities(options: {
                   throw new WorkspaceError("conflict", "Cannot suspend or demote the last active organization owner.");
                 }
               }
-              const liveConsumesSeat = live ? consumesSeat(live.role, live.state) : false;
-              const nextConsumesSeat = consumesSeat(nextRole, nextState);
+              const liveConsumesSeat = live ? consumesSeat(live.role, live.state, live) : false;
+              const nextConsumesSeat = consumesSeat(nextRole, nextState, live ?? existing);
               if (!liveConsumesSeat && nextConsumesSeat && seats) {
                 await seats.assertSeatAvailable(store, context.workspace, 1);
                 rowConsumedSeat = true;

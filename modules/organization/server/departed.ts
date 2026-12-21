@@ -407,7 +407,7 @@ export function createDepartedMembers(options: DepartedMembersOptions) {
           throw new WorkspaceError("forbidden", "Only an organization owner or Super administrator can restore an organization administrator or assign the admin role.");
         }
 
-        if (consumesSeat(resolvedRole, "active") && options.seats) {
+        if (consumesSeat(resolvedRole, "active", current) && options.seats) {
           await options.seats.assertSeatAvailable(store, context.workspace, 1);
           consumedSeat = true;
         }

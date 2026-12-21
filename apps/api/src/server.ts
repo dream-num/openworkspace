@@ -157,7 +157,7 @@ import { taskEvents } from "@open-workspace/core/task";
 import { errorForChannel, isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
 import { transportSettingKeys } from "@open-workspace/core/transport";
 import { isAllowedOrigin, parseTrustedProxies, requestTransport } from "@open-workspace/server-core/transport";
-import { administers, type Member } from "@open-workspace/core/organization";
+import { administers, consumesSeat, type Member } from "@open-workspace/core/organization";
 import { createContext, SERVICE_LABELS, SettingError, type ServerModule } from "@open-workspace/server-core/module";
 import { MONITORING_HEALTH } from "@open-workspace/server-core/monitoring";
 import { REGION_POLICY } from "@open-workspace/server-core/region";
@@ -726,7 +726,7 @@ export async function compose(config: Config, available: ServerModule[] = instal
         userId: entry.userId,
         name: entry.name,
         ...(entry.email ? { email: entry.email } : {}),
-        activeLicensed: entry.state === "active" && entry.role !== "guest",
+        activeLicensed: consumesSeat(entry.role, entry.state, entry),
       })),
     }))
     .bind(DATA_EXPORTERS, dataExporters())

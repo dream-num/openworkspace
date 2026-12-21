@@ -3,6 +3,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type { ConfigDefinition } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError, WorkspaceError, type ErrorCode } from "@open-workspace/core/errors";
+import { memberPicture } from "@open-workspace/core/member-portraits";
 import { administers } from "@open-workspace/core/organization";
 import {
   parseScimFilter, SCIM_CONTENT_TYPE, scimAuditActions, scimCapabilities, scimEvents, scimRoutes, scimSchemas, scimSettingKeys,
@@ -375,6 +376,15 @@ export function createAccountProvisioning(options: {
           }
         }
       }
+    },
+    async createSamplePeople(profiles, now) {
+      const people = profiles.map(({ name, portraitKey }) => ({
+        id: "sample-" + randomUUID(), name, picture: memberPicture(portraitKey, undefined),
+      }));
+      await accounts.atomically(async store => {
+        for (const person of people) await store.putUser(person, now, false);
+      });
+      return people;
     },
     async ensureAccount(workspace, { email: rawEmail, name }, now) {
       const email = rawEmail.trim().toLowerCase();

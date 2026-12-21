@@ -414,7 +414,7 @@ export const office: ServerModule = {
     }
 
     const capabilities: Capability[] = [
-      capability<{ kind: OfficeKind; name: string; folder?: string; rows?: unknown[][]; decimalPlaces?: number; text?: string; slides?: NewSlide[] }>({
+      capability<{ kind: OfficeKind; name: string; folder?: string; brief?: boolean; rows?: unknown[][]; decimalPlaces?: number; text?: string; slides?: NewSlide[] }>({
         ...command, id: "office.document.create", idempotent: false,
         acts: [{ act: "create", resource: "drive.file", undo: "drive.file.trash" }],
         description: "Makes a new file for one of the editors: a spreadsheet (sheet), a paged document (doc), a pageless smart doc (smartdoc), a presentation (slide), a smart table (base) or a whiteboard (board). A sheet can start with rows of cells. Both doc (Traditional, physical pages) and smartdoc (Modern, pageless) accept editable Markdown with headings, lists, tables, links, quotes and code. A presentation can start with titled slides, body text and speaker notes. Answers with the new file's entry.",
@@ -427,11 +427,12 @@ export const office: ServerModule = {
             rows: { ...rowsOfCells, description: "For a sheet: its first rows, top to bottom, each a list of cells from column A. A cell is text, a number, true or false, or null for empty. Text that starts with = is a formula." },
             decimalPlaces: { type: "integer", minimum: 0, maximum: 10, description: "For sheet rows only. Show numeric cells and formula results with this many decimal places. Does not round stored values." },
             text: { type: "string", description: "Complete Markdown for doc or smartdoc. Separate paragraphs with blank lines. Only smartdoc supports column groups." },
+            brief: { type: "boolean", description: "Style new content as a brief when organization branding is off." },
             slides: newSlides,
           },
         },
         output: fileEntrySchema,
-      }, async ({ kind, name, folder, rows, decimalPlaces, text, slides }, context) => {
+      }, async ({ kind, name, folder, rows, decimalPlaces, text, slides, brief }, context) => {
         const title = present(name)?.trim();
         if (!title) throw new WorkspaceError("invalid_input", "A name is needed.");
         if (decimalPlaces !== undefined && !rows?.length) throw new WorkspaceError("invalid_input", "A decimal format needs sheet rows.");
@@ -447,7 +448,7 @@ export const office: ServerModule = {
           if (!branded) return documents.create(owner, file, undefined, (entry) => savedResult(entry.id, entry));
           return documents.create(owner, file, { snapshot: branded, preview: branding.headerText ?? "" }, (entry) => savedResult(entry.id, entry));
         }
-        const content = await initialContent(license, file, { rows, decimalPlaces, text, slides, brief: Boolean(context.actor.agent && !branding.enabled) });
+        const content = await initialContent(license, file, { rows, decimalPlaces, text, slides, brief: Boolean((brief || context.actor.agent) && !branding.enabled) });
         const snapshot = branding.enabled
           ? (kind === "doc" || kind === "smartdoc"
             ? applyBrandingToDocSnapshot(content.snapshot as IDocumentData, branding, kind === "smartdoc")

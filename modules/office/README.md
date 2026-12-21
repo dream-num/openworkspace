@@ -8,6 +8,8 @@ Technical design: [DESIGN.md](DESIGN.md). Implementation plan: [PLAN.md](PLAN.md
 
 The agent reads [pinned Univer CLI skills](cli-guides/README.md) through `office.skill.read`. Select `unit` and optionally a linked `resource`. Search with a literal `query`, then send the same parameters with `offset` set to `next` until there is no next page. The initial excerpts only select the applicable unit and reference.
 
+Pass `brief: true` to `office.document.create` to use the agent's native heading, table, spreadsheet and slide styles for new content such as starter samples. Organization branding takes precedence.
+
 Both document layouts accept Markdown for `office.document.create` and full `office.doc.write` replacement. Use `smartdoc` for Modern, pageless content and `doc` for Traditional, Word-compatible pages. The SDK compiler targets a Modern document. For physical pages the server compiles in an isolated unit, transfers editable content into the paged model and fits tables to the printable width. Modern column groups require a smart doc. This workflow does not run Typst. Plain append and revision-bound selection edits retain their existing contracts.
 
 Read the saved document with `office.doc.read` and `includeStructure: true` for a first line of JSON containing the revision, layout, paragraph, table, column group, list and checkbox counts. The remaining lines are the normal text readback. This option applies only to whole-document reads without a digest. It does not replace a visual review.

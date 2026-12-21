@@ -897,6 +897,7 @@ export const chat: ServerModule = {
       },
     });
     services.provide(DEPARTMENT_CHAT_SPACES, {
+      supportsSampleTeam: async workspace => await isOn(workspace, { fresh: true }) && await settings.backend(workspace) === "builtin",
       available: async (workspace) => (await isOn(workspace, { fresh: true })) && await settings.configured(workspace),
       ensureSpace: (caller, input) => service.ensureDepartmentSpace(caller, input),
       syncMembers: (caller, input) => service.syncDepartmentSpaceMembers(caller, input),
