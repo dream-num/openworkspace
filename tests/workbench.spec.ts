@@ -25,9 +25,11 @@ test("workbench and project counts and date ranges follow the format region inde
     const search = page.getByRole("searchbox", { name: "搜索工作区内容" });
     await search.fill("renewal");
     const sources = page.getByRole("group", { name: "按应用筛选" });
+    await sources.getByRole("button", { name: "更多", exact: true }).click();
     for (const name of ["项目", "组织制度", "外部记录"]) {
-      await expect(sources.getByRole("button", { name, exact: true })).toBeVisible();
+      await expect(page.getByRole("menuitem", { name, exact: true })).toBeVisible();
     }
+    await page.keyboard.press("Escape");
     await search.clear();
     const metric = page.getByRole("region", { name: "个人工作概览" }).getByRole("button", { name: /完成任务/ });
     await expect(metric.locator("strong")).toHaveText(/^[\u0661-\u0669][\u0660-\u0669]*$/);
@@ -194,9 +196,11 @@ for (const pack of ["google", "slack"]) {
     await expect(names).toHaveCount(0);
     await expect(results.getByRole("link", { name: /archive|obsolete/ })).toHaveCount(0);
     const sources = results.getByRole("group", { name: "Filter by app" });
+    await sources.getByRole("button", { name: "More", exact: true }).click();
     for (const name of ["Projects", "Policies", "External records"]) {
-      await expect(sources.getByRole("button", { name, exact: true })).toBeVisible();
+      await expect(page.getByRole("menuitem", { name, exact: true })).toBeVisible();
     }
+    await page.keyboard.press("Escape");
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(search).toBeInViewport({ ratio: 1 });
     expect(await results.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1);
@@ -206,7 +210,7 @@ for (const pack of ["google", "slack"]) {
     await expect(names).toHaveCount(0);
     await sources.getByRole("button", { name: "Drive" }).click();
     await expect(notes).toBeVisible();
-    await results.getByText("Filters", { exact: true }).click();
+    await results.getByRole("button", { name: "Advanced search" }).click();
     const field = results.getByRole("combobox", { name: "Content field" });
     await field.selectOption("formula");
     await expect(results.getByText("No readable sources matched your search.")).toBeVisible();
