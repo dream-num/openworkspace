@@ -42,9 +42,8 @@ import { MicrophoneLevel, routeSpeaker, SpeakerTest } from "./AudioCheck";
 import { LobbyNetworkCheck } from "./NetworkCheck";
 import { hasTurnRelayServer } from "./call/network-check";
 import { AssistantPanel } from "./AssistantPanel";
-import { LobbyNotes, LobbyPeople, MeetingNotesOptions, notesEnabled } from "./LobbyDetails";
+import { LobbyPeople, notesEnabled, ScheduledNotes } from "./LobbyDetails";
 import { Avatar, MEET_EVENTS, MEETING_ORIGIN, type MeetingView } from "./common";
-import { recordingQualities, type RecordingQuality } from "@open-workspace/core/call-artifacts";
 import { go } from "./Meet";
 import { AttendanceControl } from "./Attendance";
 import { MeetingRecordings, RecordingPanel, RecordingPill, useCallRecording } from "./Recording";
@@ -150,7 +149,7 @@ function ScopedRoom({ kind, id, answer, phone, keptKey, storageKey, dismiss, tak
     if (kind !== "meeting") return;
     const request = ++reading.current;
     loading.current = true;
-    void callCapability<{ meeting: MeetingView }>("meet.meeting.get", { code: id, lobby: inLobby })
+    return callCapability<{ meeting: MeetingView }>("meet.meeting.get", { code: id, lobby: inLobby })
       .then(result => {
         if (!valid.current || request !== reading.current) return;
         setReadError(undefined);
@@ -162,7 +161,7 @@ function ScopedRoom({ kind, id, answer, phone, keptKey, storageKey, dismiss, tak
         setReadError(errorText(error));
       }).finally(() => { if (request === reading.current) loading.current = false; });
   }, [kind, id, inLobby]);
-  useEffect(loadMeeting, [loadMeeting]);
+  useEffect(() => { void loadMeeting(); }, [loadMeeting]);
   // Pre-join viewers do not receive the call's private participant events.
   useEffect(() => {
     if (!inLobby) return;
@@ -171,11 +170,13 @@ function ScopedRoom({ kind, id, answer, phone, keptKey, storageKey, dismiss, tak
     document.addEventListener("visibilitychange", refresh);
     return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", refresh); };
   }, [inLobby, loadMeeting]);
-  const updateLobby = (next: MeetingView) => {
+  const applyMeeting = (next: MeetingView) => {
     reading.current++;
     loading.current = false;
-    setMeeting(previous => previous?.call?.id && previous.call.id === next.call?.id
-      ? { ...next, lobby: previous.lobby } : next);
+    setMeeting(previous => {
+      if (previous?.id === next.id && previous.revision > next.revision) return previous;
+      return previous?.call?.id && previous.call.id === next.call?.id ? { ...next, lobby: previous.lobby } : next;
+    });
   };
   useLiveEvents(["meet.listening.*", "meet.agent.*", MEET_EVENTS.meetings, MEET_EVENTS.attendeeAgentChanged, MEET_EVENTS.hostDelegated, MEET_EVENTS.externalInvited], loadMeeting, loadMeeting);
 
@@ -474,7 +475,7 @@ function ScopedRoom({ kind, id, answer, phone, keptKey, storageKey, dismiss, tak
   if (!joined) {
     if (kind === "call" || joining) return <div className="mg-wait" role="status">{t("meet.room.joining")}</div>;
     // Joining with the microphone or the camera turned on is the act that opens them in the call (RTC-010).
-    return <GreenRoom backgrounds={backgrounds} meeting={meeting} phone={phone} noise={noise} mediaPrefs={mediaPrefs.prefs} relayOnly={relayOnly} onRelayOnlyChange={setRelayOnly} onUpdatePrefs={(patch) => void mediaPrefs.update(patch)} onMeetingChanged={updateLobby} onRefresh={loadMeeting} onJoin={(on, choice) => { local.join(on, choice); void enter(); }}/>;
+    return <GreenRoom backgrounds={backgrounds} meeting={meeting} phone={phone} noise={noise} mediaPrefs={mediaPrefs.prefs} relayOnly={relayOnly} onRelayOnlyChange={setRelayOnly} onUpdatePrefs={(patch) => void mediaPrefs.update(patch)} onMeetingChanged={applyMeeting} onRefresh={loadMeeting} onJoin={(on, choice) => { local.join(on, choice); void enter(); }}/>;
   }
   if (joined.admission.outcome === "wait") return <div className="me"><h1>{t("meet.wait.asking")}</h1><p>{t("meet.wait.text")}</p>
     {problem && <p role="alert">{problem}</p>}<button type="button" className="me-home" onClick={() => void leave()}>{t("meet.wait.cancel")}</button></div>;
@@ -631,7 +632,7 @@ function ScopedRoom({ kind, id, answer, phone, keptKey, storageKey, dismiss, tak
     </div>;
   });
   const PanelIcon = panel === "recording" && meetingCapture ? Pencil : panel && panelIcons[panel];
-  const moderation = panel === "host" && host && <Host snapshot={snapshot} meeting={meeting} canTakeNotes={recording.canTakeNotes} reactionsEnabled={reactions.enabled} onReactionsToggle={(next) => void reactions.setEnabled(next)} onMeetingChanged={loadMeeting}/>;
+  const moderation = panel === "host" && host && <Host snapshot={snapshot} meeting={meeting} onSaved={applyMeeting} reactionsEnabled={reactions.enabled} onReactionsToggle={(next) => void reactions.setEnabled(next)} onMeetingChanged={loadMeeting}/>;
   const agentSlot = mayAsk && placed && <div ref={setAgentHeader} className="mc-agent-slot"/>;
   const micHint = !ringing && snapshot.call.mode === "direct" && people.length > 1 && state?.phase === "live"
     && own.microphone === "off" && !whyNot("media.publishAudio") && !own.busy.includes("microphone") &&
@@ -1208,7 +1209,7 @@ function GreenRoom({ backgrounds, meeting, phone, onJoin, onRefresh, noise, medi
     {!canChooseSpeaker() || !devices.speakers.length ? <option value="">{t("meet.green.systemSpeaker")}</option> : options(devices.speakers)}
   </SelectControl>;
   const captureOptions = meeting && (meeting.you === "host" || meeting.you === "cohost") &&
-    <LobbyNotes meeting={meeting} saving={savingNotes} onSaving={setSavingNotes} onChange={onMeetingChanged} refresh={onRefresh}/>;
+    <ScheduledNotes meeting={meeting} saving={savingNotes} onSaving={setSavingNotes} onChange={onMeetingChanged} refresh={onRefresh}/>;
   const cameraChoice = unlockVideo
     ? <button type="button" className="mg-access" disabled={requesting} onClick={() => void allowDevice("video")}>
       <Video size={18}/>{t("meet.devices.allowVideo")}
@@ -1575,13 +1576,12 @@ function Details({ meeting, call }: { meeting?: MeetingView; call: CallView }) {
   </div>;
 }
 
-function Host({ snapshot, meeting, canTakeNotes, reactionsEnabled, onReactionsToggle, onMeetingChanged }: { snapshot: CallSnapshot; meeting?: MeetingView; canTakeNotes: boolean; reactionsEnabled: boolean; onReactionsToggle(enabled: boolean): void; onMeetingChanged?: () => void }) {
+function Host({ snapshot, meeting, onSaved, reactionsEnabled, onReactionsToggle, onMeetingChanged }: { snapshot: CallSnapshot; meeting?: MeetingView; onSaved(next: MeetingView): void; reactionsEnabled: boolean; onReactionsToggle(enabled: boolean): void; onMeetingChanged(): void }) {
   const t = useT();
   const [problem, setProblem] = useState<string>();
   const [allowAttending, setAllowAttending] = useState(meeting?.allowAttendingAgents !== false);
   const [access, setAccess] = useState<"open" | "trusted" | "restricted">(meeting?.access ?? "trusted");
   const [guestsAllowed, setGuestsAllowed] = useState(meeting?.guests ?? true);
-  const [autoCapture, setAutoCapture] = useState(meeting?.autoCapture ?? {});
   const [savingNotes, setSavingNotes] = useState(false);
   const pendingMeetingUpdates = useRef(0);
   useEffect(() => { setAllowAttending(meeting?.allowAttendingAgents !== false); }, [meeting?.allowAttendingAgents]);
@@ -1589,7 +1589,6 @@ function Host({ snapshot, meeting, canTakeNotes, reactionsEnabled, onReactionsTo
     if (meeting && pendingMeetingUpdates.current === 0) {
       setAccess(meeting.access);
       setGuestsAllowed(meeting.guests);
-      setAutoCapture(meeting.autoCapture ?? {});
     }
   }, [meeting]);
   const policy = snapshot.call.policy;
@@ -1607,14 +1606,8 @@ function Host({ snapshot, meeting, canTakeNotes, reactionsEnabled, onReactionsTo
       setProblem(errorText(error));
     } finally {
       pendingMeetingUpdates.current -= 1;
-      if (pendingMeetingUpdates.current === 0) onMeetingChanged?.();
+      if (pendingMeetingUpdates.current === 0) onMeetingChanged();
     }
-  };
-  const changeAutoCapture = async (patch: NonNullable<MeetingView["autoCapture"]>) => {
-    setSavingNotes(true);
-    setAutoCapture({ ...autoCapture, ...patch });
-    await updateMeeting({ autoCapture: patch });
-    setSavingNotes(false);
   };
   const updateAttending = async (allowed: boolean) => {
     if (!meeting) return;
@@ -1622,7 +1615,7 @@ function Host({ snapshot, meeting, canTakeNotes, reactionsEnabled, onReactionsTo
     setAllowAttending(allowed);
     try {
       await callCapability("meet.meeting.update", { meeting: meeting.id, allowAttendingAgents: allowed });
-      onMeetingChanged?.();
+      onMeetingChanged();
     } catch (error) {
       setAllowAttending(!allowed);
       setProblem(errorText(error));
@@ -1661,23 +1654,8 @@ function Host({ snapshot, meeting, canTakeNotes, reactionsEnabled, onReactionsTo
       </>
     )}
     {meeting?.you === "host" && <AttendanceControl key={snapshot.call.id} meeting={meeting.id} call={snapshot.call.id}/>}
-    {canTakeNotes && meeting && (meeting.you === "host" || meeting.you === "cohost") && (
-      <section className="mhc-autocapture" data-testid="host-autocapture">
-        <h3>{t("meet.host.autoCapture.title")}</h3>
-        <MeetingNotesOptions capture={autoCapture} disabled={savingNotes} onChange={changeAutoCapture}/>
-        {notesEnabled(autoCapture) && autoCapture.recording && <label className="mhc-select">
-          <span>{t("meet.recording.qualityLabel")}</span>
-          <SelectControl
-            data-testid="autocapture-quality" disabled={savingNotes}
-            aria-label={t("meet.recording.qualityLabel")}
-            value={autoCapture.quality ?? "standard"}
-            onChange={(event) => changeAutoCapture({ quality: event.target.value as RecordingQuality })}
-          >
-            {recordingQualities.map((option) => <option key={option} value={option}>{t(`meet.recording.quality.${option}`)}</option>)}
-          </SelectControl>
-        </label>}
-      </section>
-    )}
+    {meeting && (meeting.you === "host" || meeting.you === "cohost") &&
+      <ScheduledNotes inCall meeting={meeting} saving={savingNotes} onSaving={setSavingNotes} onChange={onSaved} refresh={onMeetingChanged}/>}
     <h3>{t("meet.host.letEveryone")}</h3>
     {toggles.map(([label, kind]) => <label key={kind} className="mhc-row"><span>{t(label)}</span>
       <input type="checkbox" role="switch" checked={policy.publish[kind] === "everyone"} onChange={(event) => void update({ publish: { [kind]: event.target.checked ? "everyone" : "hosts" } })} aria-label={t(label)}/></label>)}

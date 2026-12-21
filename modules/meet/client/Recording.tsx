@@ -38,8 +38,7 @@ export function useCallRecording(call: string | undefined) {
     const timer = setInterval(() => void read(), POLL_MS);
     return () => clearInterval(timer);
   }, [read]);
-  return { status: installed ? status : undefined, refresh: read, modules,
-    canTakeNotes: installed && "minutes" in modules && "transcription" in modules };
+  return { status: installed ? status : undefined, refresh: read, modules };
 }
 
 /** What everyone in the call sees while it is recorded, whatever their right on the recording (RTC-037). */

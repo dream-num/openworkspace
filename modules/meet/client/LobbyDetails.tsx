@@ -3,8 +3,10 @@ import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { serverStatus } from "@open-workspace/client-core/server";
 import { errorText } from "@open-workspace/client-core/shell";
+import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { Switch } from "@open-workspace/client-core/ui/Switch";
 import { Pencil, Video } from "@open-workspace/client-core/ui/icons";
+import { recordingQualities, type RecordingQuality } from "@open-workspace/core/call-artifacts";
 import { Avatar, type MeetingView } from "./common";
 
 export function LobbyPeople({ meeting }: { meeting: MeetingView }) {
@@ -40,39 +42,20 @@ export function IncludeVideo({ checked, disabled, onChange }: {
   </label>;
 }
 
-/** Both places edit one meeting preference. Changing the replay never drops the transcript. */
-export function MeetingNotesOptions({ capture, disabled, onChange }: {
-  capture: MeetingView["autoCapture"]; disabled: boolean; onChange(next: NonNullable<MeetingView["autoCapture"]>): void;
-}) {
-  const t = useT();
-  const notes = notesEnabled(capture);
-  const video = !!capture?.recording;
-  function choose(enabled: boolean, includeVideo: boolean) {
-    onChange({ notes: enabled, notesAudio: enabled, recording: enabled && includeVideo });
-  }
-  return <div className="mg-notes">
-    <label className="mn-toggle">
-      <Pencil size={20}/><strong>{t("meet.green.notes")}</strong>
-      <Switch checked={notes} data-testid="autocapture-notes" disabled={disabled} aria-label={t("meet.green.notes")}
-        onCheckedChange={enabled => choose(enabled, video)}/>
-    </label>
-    <p aria-live="polite">{t(video && notes ? "meet.green.notesVideo" : "meet.green.notesHint")}</p>
-    {notes && <IncludeVideo checked={video} disabled={disabled} onChange={checked => choose(true, checked)}/>}
-    {!notes && video && <div className="mn-existing">
-      <p>{t("meet.green.legacyVideo")}</p>
-      <button type="button" disabled={disabled} onClick={() => onChange({ recording: false })}>{t("meet.green.cancelVideo")}</button>
-    </div>}
-  </div>;
-}
-
-export function LobbyNotes({ meeting, onChange, refresh, saving, onSaving }: {
-  meeting: MeetingView; onChange(next: MeetingView): void; refresh(): void; saving: boolean; onSaving(saving: boolean): void;
+/** The lobby and Host controls must save the same consent against the revision the host saw. */
+export function ScheduledNotes({ meeting, onChange, refresh, saving, onSaving, inCall }: {
+  meeting: MeetingView; onChange(next: MeetingView): void; refresh(): void | Promise<void>; saving: boolean; onSaving(saving: boolean): void; inCall?: boolean;
 }) {
   const t = useT();
   const [modules, setModules] = useState<Record<string, unknown>>();
   const [problem, setProblem] = useState<string>();
   useEffect(() => { void serverStatus().then(server => setModules(server?.modules)); }, []);
-  if (!modules || !("recording" in modules) || !("minutes" in modules) || !("transcription" in modules)) return null;
+  if (!modules || !("recording" in modules)) return null;
+  const capture = meeting.autoCapture;
+  const notes = notesEnabled(capture);
+  const video = !!capture?.recording;
+  const available = "minutes" in modules && "transcription" in modules;
+  if (!available && !notes && !video) return null;
   async function save(autoCapture: NonNullable<MeetingView["autoCapture"]>) {
     onSaving(true);
     setProblem(undefined);
@@ -83,14 +66,49 @@ export function LobbyNotes({ meeting, onChange, refresh, saving, onSaving }: {
       onChange(result.meeting);
     } catch (error) {
       setProblem(errorText(error));
-      refresh();
+      await refresh();
     } finally {
       onSaving(false);
     }
   }
-  return <>
-    <MeetingNotesOptions capture={meeting.autoCapture} disabled={saving} onChange={save}/>
-    {(notesEnabled(meeting.autoCapture) || meeting.autoCapture?.recording) && <p className="mg-access-note">{t("meet.green.recordingAccess")}</p>}
+  const controls = <>
+    <div className="mg-notes">
+      {available && <>
+        <label className="mn-toggle">
+          <Pencil size={20}/><strong>{t("meet.green.notes")}</strong>
+          <Switch checked={notes} data-testid="autocapture-notes" disabled={saving} aria-label={t("meet.green.notes")}
+            onCheckedChange={enabled => void save({ notes: enabled, notesAudio: enabled, recording: enabled && video })}/>
+        </label>
+        <p aria-live="polite">{t(video && notes ? "meet.green.notesVideo" : "meet.green.notesHint")}</p>
+        {notes && <IncludeVideo checked={video} disabled={saving} onChange={recording => void save({ recording })}/>}
+      </>}
+      {!available && <p role="status">{t(video ? "meet.green.scheduledVideo" : "meet.green.scheduledAudio")}</p>}
+      {(!available || (!notes && video)) && <div className="mn-existing">
+        {available && <p>{t("meet.green.legacyVideo")}</p>}
+        <button type="button" disabled={saving} onClick={() => void save(notes ? { recording: false, notes: false, notesAudio: false } : { recording: false })}>
+          {t("meet.green.cancelVideo")}
+        </button>
+      </div>}
+    </div>
     {problem && <p role="alert">{problem}</p>}
   </>;
+  if (!inCall) return <>
+    {controls}
+    {available && (notes || video) && <p className="mg-access-note">{t("meet.green.recordingAccess")}</p>}
+  </>;
+  return <section className="mhc-autocapture" data-testid="host-autocapture">
+    <h3>{t("meet.host.autoCapture.title")}</h3>
+    {controls}
+    {available && notes && video && <label className="mhc-select">
+      <span>{t("meet.recording.qualityLabel")}</span>
+      <SelectControl
+        data-testid="autocapture-quality" disabled={saving}
+        aria-label={t("meet.recording.qualityLabel")}
+        value={capture?.quality ?? "standard"}
+        onChange={event => void save({ quality: event.target.value as RecordingQuality })}
+      >
+        {recordingQualities.map(option => <option key={option} value={option}>{t(`meet.recording.quality.${option}`)}</option>)}
+      </SelectControl>
+    </label>}
+  </section>;
 }

@@ -6,7 +6,7 @@ import { homeserver, MATRIX_KEY } from "../apps/api/src/chat-matrix.testing.ts";
 import { mediaStandIn } from "../apps/api/src/rtc-media.testing.ts";
 import { openWorkspaceDatabase } from "../platform/database/src/open.ts";
 import { turnOnWithDefaults } from "./support/features";
-import { freshServer, makeAdministrator, WITH_AI } from "./support/first-run";
+import { CORE, freshServer, makeAdministrator, skipStarterPack, WITH_AI } from "./support/first-run";
 import { startModelStub, STUB_KEY } from "./support/model-stub.mjs";
 
 /*
@@ -262,6 +262,40 @@ test("MA9: minutes post-back review & Drive card, absent recap access control, a
     await stub.close();
     await server.stop();
     for (const close of closing.reverse()) await close();
+  }
+});
+
+test("the host can cancel scheduled capture when the notes services are unavailable", async ({ page }) => {
+  const server = await freshServer(`${CORE},files,drive,rtc,meet,recording`);
+  try {
+    await page.goto(server.link);
+    await makeAdministrator(page);
+    await skipStarterPack(page);
+    const { meeting } = await call(page, server.origin, "meet.meeting.create", {
+      title: "Design weekly sync", autoCapture: { recording: true },
+    });
+    await page.goto(new URL(meeting.link, server.origin).href);
+    const cancel = page.getByRole("button", { name: "Turn off scheduled recording" });
+    await expect(page.getByText("Video recording is scheduled. AI meeting notes are unavailable.")).toBeVisible();
+    await expect(page.getByTestId("autocapture-notes")).toHaveCount(0);
+    await cancel.click();
+    await expect(cancel).toHaveCount(0);
+    const saved = await call(page, server.origin, "meet.meeting.get", { meeting: meeting.id });
+    expect(saved.meeting.autoCapture.recording).toBe(false);
+    await page.getByRole("button", { name: "Join now" }).click();
+    await expect(page.getByRole("button", { name: "Leave call" })).toBeVisible();
+    await call(page, server.origin, "meet.meeting.update", {
+      meeting: meeting.id, autoCapture: { notes: true, notesAudio: true },
+    });
+    await page.getByRole("button", { name: "Host controls", exact: true }).click();
+    await expect(page.getByText("Audio recording is scheduled. AI meeting notes are unavailable.")).toBeVisible();
+    await expect(page.getByTestId("autocapture-notes")).toHaveCount(0);
+    await cancel.click();
+    await expect(cancel).toHaveCount(0);
+    const cancelled = await call(page, server.origin, "meet.meeting.get", { meeting: meeting.id });
+    expect(cancelled.meeting.autoCapture).toMatchObject({ notes: false, notesAudio: false, recording: false });
+  } finally {
+    await server.stop();
   }
 });
 

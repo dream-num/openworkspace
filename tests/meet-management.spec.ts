@@ -368,7 +368,18 @@ test("shared-screen recording quality, automatic capture controls, Drive transcr
       quality: "screen_hd",
     });
 
-    await page.getByTestId("autocapture-notes").click();
+    // A host on another page cancels notes while the video switch is being saved.
+    await page.route("**/capabilities/meet.meeting.update", async route => {
+      await post("meet.meeting.update", {
+        meeting: meeting.id, autoCapture: { notes: false, notesAudio: false, recording: false },
+      });
+      await route.continue();
+    }, { times: 1 });
+    const conflict = page.waitForResponse("**/capabilities/meet.meeting.update");
+    await page.getByTestId("autocapture-recording").click();
+    expect((await conflict).status()).toBe(409);
+    await expect(page.getByTestId("host-autocapture").getByRole("alert")).toBeVisible();
+    await expect(page.getByTestId("autocapture-notes")).not.toBeChecked();
     await expect(page.getByTestId("autocapture-recording")).toHaveCount(0);
     await expect(page.getByTestId("autocapture-quality")).toHaveCount(0);
     await expect.poll(async () => (await post("meet.meeting.get", { meeting: meeting.id })).body.meeting.autoCapture)

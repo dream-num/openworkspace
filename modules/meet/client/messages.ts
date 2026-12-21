@@ -141,6 +141,8 @@ export default {
   "meet.green.bothHint": "This meeting will be recorded with video for AI notes and a transcript.",
   "meet.green.recordingAccess": "Notes and transcripts are private to the organizer by default. Invited coworkers may have replay access.",
   "meet.green.legacyVideo": "An earlier setting will record video. Turn on notes to add a summary and transcript.",
+  "meet.green.scheduledVideo": "Video recording is scheduled. AI meeting notes are unavailable.",
+  "meet.green.scheduledAudio": "Audio recording is scheduled. AI meeting notes are unavailable.",
   "meet.green.cancelVideo": "Turn off scheduled recording",
   "meet.green.notes": "AI meeting notes",
   "meet.green.notesHint": "Get a summary, transcript and audio replay.",

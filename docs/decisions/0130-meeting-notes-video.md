@@ -13,3 +13,5 @@ In Meet, hosts enable **AI meeting notes** to receive a summary, a timed transcr
 ## Consequences
 
 The recording notice, permissions and separate access to notes and replay still apply (RTC-037, RTC-039, RTC-048). Older preferences, organization policies and programmatic recording requests keep their original scope. Requesting private notes on an existing recording requires an explicit action. No new model access is inferred from recording consent.
+
+Both the lobby and Host controls check the meeting revision before saving. A conflict reloads the latest settings. If recording is installed without the notes services, hosts can still see and cancel a previously scheduled recording.
