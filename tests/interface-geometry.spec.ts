@@ -114,6 +114,27 @@ test("resizing keeps the person card on screen and dismisses Drive menus anchore
 });
 
 for (const [pack, height] of [["google", 40], ["slack", 36]] as const) {
+  test(`${pack} paints action tooltips above the person card`, async ({ page }) => {
+    await page.goto(`/?pack=${pack}#/admin/p/organization.users`);
+    await page.getByRole("button", { name: "Local user", exact: true }).first().hover();
+    const card = page.getByRole("dialog", { name: "Local user", exact: true });
+    await card.getByRole("button", { name: "Message", exact: true }).hover();
+    const tip = page.getByRole("tooltip");
+    await expect(tip).toHaveText("Message");
+    await expect(tip).toBeInViewport({ ratio: 1 });
+    // The label used to be in the DOM but its top edge was behind the native popover.
+    await expect(tip).toHaveCSS("opacity", "1");
+    expect(await tip.evaluate(element => {
+      const rect = element.getBoundingClientRect();
+      element.style.pointerEvents = "auto";
+      const visible = document.elementFromPoint(rect.left + rect.width / 2, rect.top + 3) === element;
+      element.style.removeProperty("pointer-events");
+      return visible;
+    })).toBe(true);
+    await page.mouse.move(1, 1);
+    await expect(tip).toBeHidden();
+  });
+
   test(`${pack} appointment actions keep square targets and centered icons on narrow screens`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`/?pack=${pack}#/calendar`);

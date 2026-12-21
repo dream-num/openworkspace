@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { findTooltipControl, findTooltipTarget, tooltipText } from "./tooltip";
 
 /*
@@ -232,10 +233,13 @@ export function TooltipHost() {
   }, [tip]);
 
   if (!tip) return null;
-  return <div
+  const tooltip = <div
     ref={tipRef}
     className="ow-tooltip"
     role="tooltip"
     style={{ left: tip.x, top: tip.y, opacity: tip.ready ? 1 : 0 }}
   >{tip.text}</div>;
+  // A document-level z-index cannot rise above a native popover or modal.
+  const layer = tip.target.closest(":is(:modal, :popover-open, :fullscreen)");
+  return layer ? createPortal(tooltip, layer) : tooltip;
 }
