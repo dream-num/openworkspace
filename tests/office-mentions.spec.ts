@@ -26,6 +26,24 @@ async function findGrace(page: Page, prefix: string, delay = 0) {
   await expect(grace).toHaveAttribute("aria-selected", "true");
 }
 
+async function openShapeEditor(page: Page, x: number, y: number) {
+  // The file can be saved before the canvas has finished mounting its drawings.
+  const editor = page.locator('[data-u-comp="shape-text-editor-content"] canvas:visible');
+  await expect(async () => {
+    if (!await editor.isVisible()) await page.mouse.dblclick(x, y);
+    await expect(editor).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 10_000 });
+}
+
+/** Move off the label within the same object, keeping clear of the card below it. */
+async function shapeCard(page: Page, x: number, y: number, plainX: number) {
+  const card = page.locator(".office-mention-card");
+  await page.mouse.move(x, y);
+  await expect(card.locator(".pc-name")).toHaveText("Grace Hopper");
+  await page.mouse.move(plainX, y);
+  await expect(card).toHaveCount(0);
+}
+
 const idOf = async (page: Page): Promise<string> => (await (await page.request.get(api("session"))).json()).principal.user.id;
 const version = async (hedy: Page) => (await call<{ key: string; own?: { version: number } }[]>(hedy, "admin.setting.list", { scope: "organization" }))
   .find((setting) => setting.key === DELAY_KEY)?.own?.version ?? 0;
@@ -179,6 +197,153 @@ test("a spreadsheet reader opens a mentioned person's card from the saved cell a
   await expect(profile).toHaveCount(0);
 });
 
+for (const kind of ["doc", "smartdoc", "sheet"] as const) test(`${kind}: collaborators can repeatedly insert, replace and delete a saved mention`, async () => {
+  test.setTimeout(180_000);
+  const [hedy, ada] = accounts;
+  const { id } = await call<{ id: string }>(ada, "office.document.create", { kind, name: "Reviewers" });
+  const adaId = await idOf(ada), hedyId = await idOf(hedy);
+  await call(ada, "drive.access.grant", { id, subject: { kind: "user", id: hedyId }, role: "editor" });
+  await call(ada, "drive.access.grant", { id, subject: { kind: "user", id: grace }, role: "viewer" });
+  const sheet = kind === "sheet";
+  for (const page of [ada, hedy]) {
+    await visit(page, `#/file/${id}`);
+    await saved(page, 60_000);
+  }
+
+  async function edit(page: Page, first = false) {
+    await page.bringToFront();
+    const canvas = await stageOf(page);
+    if (sheet && !first) {
+      await page.mouse.dblclick(canvas.x + 62, canvas.y + 58);
+      // The SDK positions the cursor at the double click on the next render.
+      await page.evaluate(() => {
+        const frame = Promise.withResolvers<void>();
+        requestAnimationFrame(() => requestAnimationFrame(() => frame.resolve()));
+        return frame.promise;
+      });
+    } else await page.mouse.click(canvas.x + (sheet ? 76 : 550), canvas.y + (sheet ? 58 : 200));
+    if (!first) await page.keyboard.press(lineEnd);
+  }
+  async function remove(page: Page) {
+    await edit(page);
+    if (kind === "doc") {
+      await page.keyboard.press(lineStart);
+      for (let i = 0; i < "Ask ".length; i++) await page.keyboard.press("ArrowRight");
+      await page.keyboard.press("Delete");
+      await page.keyboard.press("Delete");
+    } else {
+      // Remove the trailing space, then the field including both hidden marks.
+      await page.keyboard.press("Backspace");
+      await page.keyboard.press("Backspace");
+    }
+  }
+  async function read(page: Page) {
+    const { data } = await downloadSnapshot(page);
+    if (!sheet) return data.body;
+    const cell = data.sheets[data.sheetOrder[0]].cellData[1]?.[0];
+    return cell?.p?.body ?? { dataStream: cell?.v };
+  }
+  async function pick(writer: Page, reader: Page, name: string, person: string) {
+    await writer.keyboard.press("Enter");
+    await expect(panel(writer)).toHaveCount(0);
+    if (sheet) await writer.keyboard.press("Enter");
+    await expect.poll(() => mentioned(writer, id), { timeout: 20_000 }).toEqual([expect.objectContaining({ person: { name, id: person } })]);
+    // Use the other editor's own snapshot before any reload, including the stored identity and styling.
+    await reader.bringToFront();
+    await expect.poll(() => read(reader), { timeout: 20_000 }).toMatchObject({
+      dataStream: `Ask \u001f@${name}\u001e \r\n`,
+      customRanges: [{ rangeType: 1, properties: {
+        fieldType: "APP_MENTION", instruction: `APP_MENTION "${encodeURIComponent(person)}"`,
+      } }],
+      textRuns: expect.arrayContaining([expect.objectContaining({ st: 4, ed: 7 + name.length })]),
+    });
+    const canvas = await stageOf(reader);
+    // A2 overflows into B2. The prefix and the part of the label drawn in B2 have different hit areas.
+    const x = sheet ? 152 : kind === "smartdoc" ? 370 : 465;
+    const y = canvas.y + (sheet ? 58 : 100);
+    await reader.mouse.move(canvas.x + x, y);
+    await expect(reader.locator(".office-mention-card .pc-name")).toHaveText(name);
+    await reader.mouse.move(canvas.x + (sheet ? 62 : x - (kind === "smartdoc" ? 50 : 60)), y);
+    await expect(reader.locator(".office-mention-card")).toHaveCount(0);
+  }
+  async function checkRemoved(page: Page) {
+    await expect.poll(async () => {
+      const body = await read(page);
+      return { text: body.dataStream?.replace(/\r\n$/, ""), ranges: body.customRanges ?? [] };
+    }, { timeout: 20_000 }).toEqual({ text: "Ask ", ranges: [] });
+  }
+
+  // Each person takes a turn editing the other's field without reopening the file.
+  for (const writer of [ada, hedy]) {
+    const first = writer === ada;
+    const reader = first ? hedy : ada;
+    await edit(writer, first);
+    await findGrace(writer, first ? "Ask " : "");
+    await pick(writer, reader, "Grace Hopper", grace);
+    if (kind === "smartdoc") {
+      // Clicking inside the displayed name selects the entire field for replacement.
+      const canvas = await stageOf(reader);
+      await reader.mouse.click(canvas.x + 370, canvas.y + 100);
+    } else await remove(reader);
+    await reader.keyboard.type(first ? "@lov" : "@hed");
+    const name = first ? "Ada Lovelace" : "Hedy Lamarr";
+    await expect(panel(reader).getByRole("option", { name: first ? /Ada Lovelace/ : /Hedy Lamarr/ })).toHaveAttribute("aria-selected", "true");
+    await pick(reader, writer, name, first ? adaId : hedyId);
+    // The original author's pending notice clears when the other editor replaces their mention.
+    await expect(notice(writer)).toHaveCount(0);
+    if (first) {
+      await writer.reload();
+      await saved(writer, 60_000);
+      expect((await read(writer)).dataStream).toBe(`Ask \u001f@${name}\u001e \r\n`);
+    }
+    await remove(writer);
+    if (sheet) await writer.keyboard.press("Enter");
+    await expect.poll(() => mentioned(writer, id), { timeout: 20_000 }).toEqual([]);
+    await reader.bringToFront();
+    await checkRemoved(reader);
+    await expect(notice(reader)).toHaveCount(0);
+  }
+  await ada.reload();
+  await saved(ada, 60_000);
+  await checkRemoved(ada);
+});
+
+for (const kind of ["doc", "sheet"] as const) test(`${kind}: a slow access check preserves text typed after picking a person`, async () => {
+  test.setTimeout(120_000);
+  const [, ada] = accounts;
+  const { id } = await call<{ id: string }>(ada, "office.document.create", { kind, name: "Next steps" });
+  await call(ada, "drive.access.grant", { id, subject: { kind: "user", id: grace }, role: "viewer" });
+  await visit(ada, `#/file/${id}`);
+  await saved(ada, 60_000);
+  const stage = await stageOf(ada);
+  await ada.mouse.click(stage.x + (kind === "sheet" ? 76 : 600), stage.y + (kind === "sheet" ? 58 : 200));
+  await findGrace(ada, "Ask ");
+  const pending = Promise.withResolvers<void>(), release = Promise.withResolvers<void>();
+  const url = api("capabilities/drive.file.access.check");
+  await ada.route(url, async route => {
+    pending.resolve();
+    await release.promise;
+    await route.continue();
+  });
+  try {
+    await ada.keyboard.press("Enter");
+    await pending.promise;
+    await ada.keyboard.type(" to review this draft as soon as possible");
+    release.resolve();
+    await expect(panel(ada)).toHaveCount(0);
+    await ada.keyboard.type(".");
+    if (kind === "sheet") await ada.keyboard.press("Enter");
+    await expect.poll(() => mentioned(ada, id), { timeout: 20_000 }).toHaveLength(1);
+    await saved(ada, 30_000);
+    const { data } = await downloadSnapshot(ada);
+    const body = kind === "sheet" ? data.sheets[data.sheetOrder[0]].cellData[1][0].p.body : data.body;
+    expect(body.dataStream).toBe("Ask \u001f@Grace Hopper\u001e to review this draft as soon as possible.\r\n");
+  } finally {
+    release.resolve();
+    await ada.unroute(url);
+  }
+});
+
 test("Sheets: @ in a cell writes the field into the cell's text and Undo takes it out; in a formula the panel stays closed", async () => {
   test.setTimeout(150_000);
   const [, ada, gracePage] = accounts;
@@ -330,8 +495,7 @@ test("Slides: @ in a placeholder mentions someone; Undo takes it out, and left i
   // Above the slide: the notice, with its Undo, is at the bottom left.
   const beside = { x: stage.x + 1100, y: stage.y + 60 };
   const pick = async () => {
-    await ada.mouse.dblclick(body.x, body.y);
-    await ada.waitForTimeout(1000);
+    await openShapeEditor(ada, body.x, body.y);
     await ada.keyboard.press(lineEnd);
     await findGrace(ada, " ", 30);
     await ada.keyboard.press("Enter");
@@ -353,6 +517,7 @@ test("Slides: @ in a placeholder mentions someone; Undo takes it out, and left i
   // Picked again and left in place.
   await pick();
   await ada.mouse.click(beside.x, beside.y);
+  await shapeCard(ada, stage.x + 312, stage.y + 272, stage.x + 180);
   await expect.poll(() => officeMentions(gracePage, deck.id), { timeout: 40_000 }).toEqual([expect.objectContaining({ title: "Ada Lovelace mentioned you", link: expect.stringContaining(`/#/file/${deck.id}?mentionId=`) })]);
   await followMention(gracePage, deck.id);
   expect(await mentioned(ada, deck.id)).toHaveLength(1);
@@ -387,6 +552,9 @@ test("Slides: @ in a table's cell mentions someone, and Undo takes it out of the
       .toEqual([expect.objectContaining({ person: { id: grace, name: "Grace Hopper" }, place: "shape", elementId: table.id })]);
   }
   await pick();
+  const left = stage.x + (stage.width - 960) / 2 + table.left * scale;
+  const top = stage.y + (stage.height - height * scale) / 2 + table.top * scale;
+  await shapeCard(ada, left + 80, top + 15, left + 15);
   await notice(ada).getByRole("button", { name: "Undo", exact: true }).click({ timeout: 15_000 });
   await expect.poll(() => mentioned(ada, deck.id), { timeout: 20_000 }).toEqual([]);
   await pick();
@@ -406,9 +574,11 @@ for (const kind of ["doc", "sheet"] as const) test(`${kind === "doc" ? "Docs" : 
   await menu(ada, "Insert", "Drawing");
   await ada.locator(".office-shape-gallery").getByRole("button", { name: "Rectangle", exact: true }).click();
   await ada.waitForTimeout(1000);
+  async function editShape() {
+    await openShapeEditor(ada, stage.x + shape.x, stage.y + shape.y);
+  }
   async function pick() {
-    await ada.mouse.dblclick(stage.x + shape.x, stage.y + shape.y);
-    await ada.waitForTimeout(1000);
+    await editShape();
     await findGrace(ada, "see ", 30);
     await ada.keyboard.press("Enter");
     await expect(panel(ada)).toHaveCount(0);
@@ -419,6 +589,7 @@ for (const kind of ["doc", "sheet"] as const) test(`${kind === "doc" ? "Docs" : 
       .toEqual([expect.objectContaining({ person: { id: grace, name: "Grace Hopper" }, place: "shape", elementId: expect.any(String) })]);
   }
   await pick();
+  await shapeCard(ada, stage.x + shape.x, stage.y + (kind === "doc" ? 125 : 50), stage.x + (kind === "doc" ? 410 : 70));
   await expect(notice(ada)).toContainText(/^Grace Hopper will be notified/, { timeout: 15_000 });
   await notice(ada).getByRole("button", { name: "Undo", exact: true }).click();
   await expect.poll(() => mentioned(ada, file.id), { timeout: 20_000 }).toEqual([]);
@@ -426,6 +597,43 @@ for (const kind of ["doc", "sheet"] as const) test(`${kind === "doc" ? "Docs" : 
   expect(await officeMentions(gracePage, file.id)).toEqual([]);
   await pick();
   await followMention(gracePage, file.id);
+
+  // Read the already-open viewer, not the server's copy or a fresh download from Drive.
+  async function viewerShape() {
+    const { data } = await downloadSnapshot(gracePage);
+    const plugin = kind === "doc" ? "DOC_SHAPE_PLUGIN" : "SHEET_SHAPE_PLUGIN";
+    const shapes = JSON.parse(data.resources.find((resource: { name: string }) => resource.name === plugin).data);
+    const [rectangle] = kind === "doc" ? shapes : shapes[data.sheetOrder[0]];
+    return rectangle.shapeData.shapeText.dataModel.doc.body;
+  }
+
+  // Replace the shape's text in the editor, then delete just the new mention without using the notice.
+  await ada.bringToFront();
+  const next = await idOf(accounts[0]);
+  await call(ada, "drive.access.grant", { id: file.id, subject: { kind: "user", id: next }, role: "viewer" });
+  await editShape();
+  await ada.keyboard.press("ControlOrMeta+a");
+  await ada.keyboard.type("Ask @hed");
+  await expect(panel(ada).getByRole("option", { name: /Hedy Lamarr/ })).toBeVisible();
+  await ada.keyboard.press("Tab");
+  await expect(panel(ada)).toHaveCount(0);
+  await ada.mouse.click(stage.x + 900, stage.y + 620);
+  await expect.poll(() => mentioned(ada, file.id), { timeout: 20_000 })
+    .toEqual([expect.objectContaining({ person: { id: next, name: "Hedy Lamarr" }, place: "shape" })]);
+  await gracePage.bringToFront();
+  await expect.poll(viewerShape, { timeout: 20_000 }).toMatchObject({
+    dataStream: "Ask \u001f@Hedy Lamarr\u001e \r\n",
+    customRanges: [{ properties: { instruction: `APP_MENTION "${encodeURIComponent(next)}"` } }],
+  });
+  await ada.bringToFront();
+  await editShape();
+  await ada.keyboard.press(process.platform === "darwin" ? "Meta+ArrowDown" : "Control+End");
+  await ada.keyboard.press("Backspace");
+  await ada.keyboard.press("Backspace");
+  await ada.mouse.click(stage.x + 900, stage.y + 620);
+  await expect.poll(() => mentioned(ada, file.id), { timeout: 20_000 }).toEqual([]);
+  await gracePage.bringToFront();
+  await expect.poll(async () => (await viewerShape()).dataStream, { timeout: 20_000 }).toBe("Ask \r\n");
 });
 
 test("Boards: picking a person in a shape supports Undo, one notification and a silent mention", async () => {
@@ -440,10 +648,9 @@ test("Boards: picking a person in a shape supports Undo, one notification and a 
   const original = await call<{ quiet: boolean }>(ada, "office.mention.preference.get");
   const target = { person: { id: grace, name: "Grace Hopper" }, place: "shape", pageId: expect.any(String), elementId };
   const pick = async (silent = false) => {
-    // The board centers its only element in the available canvas above the bottom bar.
+    // The board centers its only element in the canvas.
     const { width, height } = ada.viewportSize()!;
-    await ada.mouse.dblclick(width / 2, height / 2 - 40);
-    await ada.waitForTimeout(1000);
+    await openShapeEditor(ada, width / 2, height / 2);
     await ada.keyboard.press(lineEnd);
     await findGrace(ada, " ", 30);
     const toggle = panel(ada).getByRole("switch", { name: "Silent mentions" });
@@ -463,6 +670,8 @@ test("Boards: picking a person in a shape supports Undo, one notification and a 
     await saved(ada, 120_000);
     await pick();
     await expect.poll(() => mentioned(ada, id), { timeout: 20_000 }).toEqual([expect.objectContaining(target)]);
+    const { width, height } = ada.viewportSize()!;
+    await shapeCard(ada, width / 2 + 25, height / 2, width / 2 - 98);
     await notice(ada).getByRole("button", { name: "Undo", exact: true }).click({ timeout: 15_000 });
     await expect.poll(() => mentioned(ada, id), { timeout: 20_000 }).toEqual([]);
     await pastTheDelay(ada);
@@ -499,9 +708,12 @@ test("Base: Person and Group picks persist and notify the reader, silent assignm
   await call(ada, "drive.access.grant", { id, subject: { kind: "user", id: grace }, role: "viewer" });
   const rows = async () => (await call<{ records: { values: { Owner?: string; Team?: string[] } }[] }>(reader, "office.base.read", { id })).records;
   const addField = async (type: "Person" | "Group", title: string, x: number) => {
-    // The grid draws its add-field button after the last column.
-    await ada.mouse.click(x, 162);
-    await expect(ada.getByText("Field title", { exact: true })).toBeVisible();
+    // The grid accepts input after the save indicator appears, as it does for the picker below.
+    const field = ada.getByText("Field title", { exact: true });
+    await expect(async () => {
+      if (!await field.isVisible()) await ada.mouse.click(x, 151);
+      await expect(field).toBeVisible({ timeout: 2000 });
+    }).toPass({ timeout: 20_000 });
     await ada.keyboard.press(process.platform === "darwin" ? "Meta+a" : "Control+a");
     await ada.keyboard.type(title);
     await ada.getByText("Text", { exact: true }).last().click();

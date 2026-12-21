@@ -1,10 +1,13 @@
 import { useLayoutEffect, useId, useSyncExternalStore } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import {
-  CommandType, DOCS_FORMULA_BAR_EDITOR_UNIT_ID_KEY, DOCS_NORMAL_EDITOR_UNIT_ID_KEY, generateRandomId, ICommandService, IUniverInstanceService,
+  CommandType, DeleteDirection, DOCS_FORMULA_BAR_EDITOR_UNIT_ID_KEY, DOCS_NORMAL_EDITOR_UNIT_ID_KEY, generateRandomId, ICommandService, IUniverInstanceService,
   type DocumentDataModel, type ICellData, type IDisposable, type Injector, type Workbook,
 } from "@univerjs/core";
-import { DocSelectionManagerService, RichTextEditingMutation, SetTextSelectionsOperation, type IRichTextEditingMutationParams } from "@univerjs/docs";
+import {
+  DeleteTextCommand, DocSelectionManagerService, RichTextEditingMutation, SetTextSelectionsOperation,
+  type IDeleteTextCommandParams, type IRichTextEditingMutationParams, type ISetTextSelectionsOperationParams,
+} from "@univerjs/docs";
 import { DocCanvasPopManagerService, IEditorService, ReplaceSelectionCommand } from "@univerjs/docs-ui";
 import type { FUniver } from "@univerjs/core/facade";
 import { IShortcutService, KeyCode, MetaKeys } from "@univerjs/ui";
@@ -22,7 +25,7 @@ import { watchMentionSetting, type MentionSetting } from "./mention-preference";
 import { mentionAccess } from "./mention-access";
 import { commentMentionField } from "./comment-mention-field";
 import { isShapeEditor, type ShapeText } from "./mention-shapes";
-import { mentionBody, mentionQuery, mentionSpans, withoutSpan, writableName, type MentionQuery } from "./mention-text";
+import { mentionBody, mentionQuery, mentionSpans, wholeMention, withoutSpan, writableName, type MentionQuery } from "./mention-text";
 import "./mentions.css";
 
 /*
@@ -83,10 +86,12 @@ export function watchMentions(container: HTMLElement, host: MentionHost, file: {
   let dismissed: { editorId: string; segmentId: string; at: number } | undefined;
   /** While the panel writes a mention, its own edit asks for nobody. */
   let writing = false;
+  let checking: { editorId: string; stillTyping(): boolean } | undefined;
   let popup: IDisposable | undefined;
   let attachedAt: string | undefined;
 
   const close = () => {
+    checking = undefined;
     popup?.dispose();
     popup = undefined;
     attachedAt = undefined;
@@ -114,6 +119,9 @@ export function watchMentions(container: HTMLElement, host: MentionHost, file: {
   }
 
   function look(editorId: string) {
+    // Keep the chosen person stable while the access check runs. Further typing belongs after the field.
+    if (checking?.editorId === editorId && checking.stillTyping()) return;
+    checking = undefined;
     const asking = askingIn(editorId);
     const key = asking && `${asking.editorId}:${asking.segmentId}:${asking.query.start}`;
     const left = dismissed && asking && dismissed.editorId === asking.editorId && dismissed.segmentId === asking.segmentId && dismissed.at === asking.query.start;
@@ -139,7 +147,7 @@ export function watchMentions(container: HTMLElement, host: MentionHost, file: {
   /** Writes the picked person in place of the question, if the question is still the one the list was for. */
   async function pick(entry: PickerEntry) {
     const asked = state.asking;
-    if (!asked || !state.results.includes(entry) || entry.kind !== "person" || !writableName(entry.name)) return;
+    if (checking || !asked || !state.results.includes(entry) || entry.kind !== "person" || !writableName(entry.name)) return;
     const now = askingIn(asked.editorId);
     if (!now || now.query.start !== asked.query.start || now.segmentId !== asked.segmentId) { close(); return; }
     // The editor can already contain another keystroke before the selection listener runs.
@@ -149,11 +157,19 @@ export function watchMentions(container: HTMLElement, host: MentionHost, file: {
     const quiet = state.setting?.quiet ?? true;
     // A person may keep typing while Drive checks access. Only replace the original query.
     const original = caretIn(now.editorId)?.body?.dataStream;
-    const choice = await access.choose(person, close, () => {
-      const current = state.asking;
-      return current?.editorId === now.editorId && current.segmentId === now.segmentId
-        && current.query.start === now.query.start && current.query.search.startsWith(now.query.search);
-    });
+    if (original === undefined) return;
+    const request = {
+      editorId: now.editorId,
+      stillTyping() {
+        const at = caretIn(now.editorId);
+        if (!at?.body || at.segmentId !== now.segmentId || at.caret < now.query.caret) return false;
+        return at.body.dataStream.startsWith(original.slice(0, now.query.caret))
+          && at.body.dataStream.slice(at.caret) === original.slice(now.query.caret);
+      },
+    };
+    checking = request;
+    const choice = await access.choose(person, close, () => checking === request && request.stillTyping());
+    if (checking === request) checking = undefined;
     if (choice === "cancel") return;
     if (inComment && !host.isCommentEditor(now.editorId)) { close(); return; }
     const unit = instances.getUnit<DocumentDataModel>(now.editorId);
@@ -162,7 +178,7 @@ export function watchMentions(container: HTMLElement, host: MentionHost, file: {
     if (!current || current.start !== now.query.start || current.search !== now.query.search) { close(); return; }
     const at = caretIn(now.editorId);
     const extra = at && at.segmentId === now.segmentId ? at.caret - now.query.caret : 0;
-    if (extra > 0 && (original === undefined || at?.body?.dataStream.slice(at.caret) !== original.slice(now.query.caret))) {
+    if (extra > 0 && at?.body?.dataStream.slice(at.caret) !== original.slice(now.query.caret)) {
       close();
       return;
     }
@@ -171,12 +187,15 @@ export function watchMentions(container: HTMLElement, host: MentionHost, file: {
     try {
       const withoutNotifying = quiet || choice === "quiet";
       const body = inComment ? comments.body(person, withoutNotifying) : mentionBody(person, { unit: file.id, mentionId: generateRandomId(12), withoutNotifying });
+      if (!inComment && at?.body?.dataStream[now.query.caret] === " ") body.dataStream = body.dataStream.slice(0, -1);
       const end = now.query.start + body.dataStream.length + extra;
       const done = await commands.executeCommand(ReplaceSelectionCommand.id, {
         unitId: now.editorId, segmentId: now.segmentId,
         selection: { startOffset: now.query.start, endOffset: now.query.caret, collapsed: false },
         body, textRanges: extra > 0 ? [{ startOffset: end, endOffset: end, collapsed: true, segmentId: now.segmentId }] : undefined,
       });
+      // Fast typing can already have started another @ query after the name.
+      if (done && extra > 0) later(now.editorId);
       // A draft mentions nobody: the notice waits until the comment is sent.
       if (inComment || withoutNotifying) return;
       // The notice asks the server what it holds for the author: the mention is held once the change is committed.
@@ -257,6 +276,20 @@ export function watchMentions(container: HTMLElement, host: MentionHost, file: {
   /* ---- what is typed, wherever the person types it ---- */
   const shapeEditorForHost = host.isShapeEditor ?? isShapeEditor;
   const takes = (unitId: string) => host.isCommentEditor(unitId) || (host.kind === "doc" && unitId === file.id) || (host.kind === "sheet" && SHEET_EDITORS.has(unitId));
+  // FIELD ranges are editable in Univer. Keep their stored format (including older files), but
+  // don't let Backspace or Delete remove a boundary mark and leave the person's id behind.
+  const deleting = commands.beforeCommandExecuted((command, options) => {
+    if (command.id !== DeleteTextCommand.id || options?.fromCollab) return;
+    const params = command.params as IDeleteTextCommandParams;
+    const { unitId, range, segmentId, len = 1, direction } = params;
+    const body = instances.getUnit<DocumentDataModel>(unitId)?.getSelfOrHeaderFooterModel(segmentId)?.getBody();
+    const start = range.startOffset - (direction === DeleteDirection.LEFT ? len : 0);
+    const span = wholeMention(body, start, start + len);
+    if (!span) return;
+    const caret = direction === DeleteDirection.LEFT ? span.endOffset : span.startOffset;
+    params.range = { ...range, startOffset: caret, endOffset: caret };
+    params.len = span.endOffset - span.startOffset;
+  });
   /** The shape editor that was typed in last. Its text is the shape's once the editor closes, so Undo looks there too. */
   let shapeEditor: string | undefined;
   let pending = 0;
@@ -274,9 +307,18 @@ export function watchMentions(container: HTMLElement, host: MentionHost, file: {
       const shape = host.shapes && shapeEditorForHost(params.unitId);
       if (shape) shapeEditor = params.unitId;
       if (shape || takes(params.unitId)) later(params.unitId);
-    } else if (command.id === SetTextSelectionsOperation.id && state.asking) {
-      const unitId = (command.params as { unitId?: string } | undefined)?.unitId;
-      if (unitId === state.asking.editorId) later(unitId);
+    } else if (command.id === SetTextSelectionsOperation.id) {
+      const { unitId, subUnitId, segmentId, ranges, isEditing } = command.params as ISetTextSelectionsOperationParams;
+      const unit = instances.getUnit<DocumentDataModel>(unitId);
+      const body = unit?.getSelfOrHeaderFooterModel(segmentId)?.getBody();
+      if (body?.customRanges?.length) {
+        const expanded = ranges.map((range) => {
+          const span = wholeMention(body, range.startOffset, range.endOffset);
+          return span ? { ...range, ...span } : range;
+        });
+        if (expanded.some((range, i) => range !== ranges[i])) selections.replaceDocRanges(expanded, { unitId, subUnitId }, isEditing);
+      }
+      if (unitId === state.asking?.editorId) later(unitId);
     }
   });
 
@@ -353,6 +395,7 @@ export function watchMentions(container: HTMLElement, host: MentionHost, file: {
     window.clearTimeout(pending);
     for (const key of keys) key.dispose();
     typing.dispose();
+    deleting.dispose();
     stopCards();
     preference.stop();
     access.stop();

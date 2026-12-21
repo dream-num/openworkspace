@@ -33,6 +33,17 @@ export const isMentionField = (range: ICustomRange) => range.rangeType === Custo
 /** Whether a text holds a mention. */
 export const holdsMention = (body: IDocumentBody | undefined) => Boolean(body?.customRanges?.some(isMentionField));
 
+/** Include both field marks when a selection, caret or deletion cuts into a picked name. */
+export function wholeMention(body: IDocumentBody | undefined, start: number, end: number) {
+  let left = start, right = end;
+  for (const range of body?.customRanges ?? []) {
+    if (range.endIndex < start || range.startIndex >= end || !isMentionField(range)) continue;
+    left = Math.min(left, range.startIndex);
+    right = Math.max(right, range.endIndex + 1);
+  }
+  if (left !== start || right !== end) return { startOffset: left, endOffset: right, collapsed: false };
+}
+
 /**
  * The body a picked person is written as: the field, styled as a mention, and a plain space after it to type on. The
  * field names the document it was picked in and the mention's own id, which its copies keep: only a mention picked

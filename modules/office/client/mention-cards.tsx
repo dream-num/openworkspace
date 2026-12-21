@@ -1,15 +1,18 @@
 import { useEffect, useState } from "react";
-import { CustomRangeType, IUniverInstanceService, LifecycleService, LifecycleStages, UniverInstanceType, type Workbook, type ICustomRange, type IDisposable, type Injector } from "@univerjs/core";
+import { CommandType, CustomRangeType, ICommandService, IUniverInstanceService, LifecycleService, LifecycleStages, LocaleService, UniverInstanceType, type Workbook, type ICustomRange, type IDisposable, type Injector } from "@univerjs/core";
 import { DocCanvasPopManagerService, DocEventManagerService } from "@univerjs/docs-ui";
 import { IRenderManagerService, Vector2, type IRender } from "@univerjs/engine-render";
-import { getCustomRangePosition, HoverManagerService, SheetCanvasPopManagerService } from "@univerjs/sheets-ui";
-import { ComponentManager } from "@univerjs/ui";
+import { getCustomRangePosition, HoverManagerService, SheetCanvasPopManagerService, type IHoverRichTextPosition } from "@univerjs/sheets-ui";
+import { ComponentManager, ICanvasPopupService } from "@univerjs/ui";
+import { of } from "rxjs";
 import { PersonCard, type RichPersonCard } from "@open-workspace/client-core/people/PersonCard";
 import { readCard } from "@open-workspace/client-core/people/directory";
 import { officeMentionPerson } from "@open-workspace/core/office-mention";
 import { isMentionField } from "./mention-text";
+import { shapeMentionAt } from "./mention-shape-hit";
 
 const CARD = "workspace.office.mention-card";
+const HOVER_DELAY = 400;
 
 export function watchMentionCards(injector: Injector, file: string, draftPerson?: (editorId: string, range: ICustomRange) => string | undefined) {
   const renders = injector.get(IRenderManagerService);
@@ -17,6 +20,7 @@ export function watchMentionCards(injector: Injector, file: string, draftPerson?
   const subscriptions = new Map<string, { unsubscribe(): void }>();
   let popup: IDisposable | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let canvasTimer: ReturnType<typeof setTimeout> | undefined;
   let owner: string | undefined;
   let hitKey: string | undefined;
 
@@ -26,6 +30,7 @@ export function watchMentionCards(injector: Injector, file: string, draftPerson?
   function close() {
     document.removeEventListener("keydown", escape, true);
     clearTimeout(timer);
+    clearTimeout(canvasTimer);
     owner = undefined;
     hitKey = undefined;
     popup?.dispose();
@@ -38,15 +43,18 @@ export function watchMentionCards(injector: Injector, file: string, draftPerson?
       else close();
     }
   }
-  function hover(unit: string, key: string, show: () => IDisposable | null | void) {
+  function hover(unit: string, key: string, show: () => IDisposable | null | void, delay = HOVER_DELAY) {
     if (owner === unit && hitKey === key) { if (popup) clearTimeout(timer); return; }
     close();
     owner = unit;
     hitKey = key;
-    timer = setTimeout(() => {
+    function open() {
       popup = show() ?? undefined;
       if (popup) document.addEventListener("keydown", escape, true);
-    }, 400);
+      else close();
+    }
+    if (delay) timer = setTimeout(open, delay);
+    else open();
   }
 
   function Card({ popup }: { popup: { extraProps: { person: string } } }) {
@@ -98,39 +106,77 @@ export function watchMentionCards(injector: Injector, file: string, draftPerson?
   });
   const render = renders.getRenderUnitById(file);
   const workbook = injector.get(IUniverInstanceService).getUnit<Workbook>(file, UniverInstanceType.UNIVER_SHEET);
-  const canvas = workbook && render?.engine.getCanvasElement();
-  let point: Vector2 | undefined;
-  const pointer = (event: PointerEvent) => { point = Vector2.FromArray([event.offsetX, event.offsetY]); };
-  canvas?.addEventListener("pointermove", pointer, true);
-  // Sheets 1.6.0 reports the underlying cell, including overflow, for every pointer move. It resolves
-  // hyperlink ranges itself. For a FIELD use the public geometry of the saved custom range.
-  const sheet = canvas && render && injector.get(HoverManagerService).currentRichTextNoDistinct$.subscribe((cell) => {
-    if (point && cell && cell.unitId === file) {
-      const { row, col, subUnitId } = cell;
-      const ranges = workbook.getSheetBySheetId(subUnitId)?.getCell(row, col)?.p?.body?.customRanges;
-      const viewport = ranges?.length && render.scene.getActiveViewportByCoord(point);
-      if (viewport) {
-        const scale = render.scene.getAncestorScale();
-        const x = point.x / scale.scaleX + viewport.viewportScrollX;
-        const y = point.y / scale.scaleY + viewport.viewportScrollY;
-        for (const range of ranges!) {
-          const person = fieldPerson(range);
-          if (!person) continue;
-          const hit = getCustomRangePosition(injector, file, subUnitId, row, col, range.rangeId);
-          if (hit?.rects?.some((r) => r.left <= x && x <= r.right && r.top <= y && y <= r.bottom)) {
-            hover(file, `${subUnitId}:${row}:${col}:${range.rangeId}`, () => injector.get(SheetCanvasPopManagerService).attachPopupToCell(row, col, options(person), file, subUnitId));
-            return;
-          }
-        }
+  const canvas = render?.engine.getCanvasElement();
+  const surface = `${file}:canvas`;
+  // The hover service accounts for text overflowing into a neighboring cell. Geometry for a FIELD
+  // is only needed when the pointer settles, especially in sheets with many overflowing cells.
+  let cell: IHoverRichTextPosition | undefined;
+  const sheet = workbook && injector.get(HoverManagerService).currentRichTextNoDistinct$.subscribe((hit) => {
+    cell = hit && hit.unitId === file ? hit : undefined;
+  });
+  function hoverCell(point: Vector2) {
+    if (!cell || !render || !workbook) return false;
+    const { row, col, subUnitId } = cell;
+    const ranges = workbook.getSheetBySheetId(subUnitId)?.getCell(row, col)?.p?.body?.customRanges;
+    if (!ranges?.length) return false;
+    const viewport = render.scene.getActiveViewportByCoord(point);
+    if (!viewport) return false;
+    const scale = render.scene.getAncestorScale();
+    const x = point.x / scale.scaleX + viewport.viewportScrollX;
+    const y = point.y / scale.scaleY + viewport.viewportScrollY;
+    for (const range of ranges) {
+      const person = fieldPerson(range);
+      if (!person) continue;
+      const hit = getCustomRangePosition(injector, file, subUnitId, row, col, range.rangeId);
+      if (hit?.rects?.some((r) => r.left <= x && x <= r.right && r.top <= y && y <= r.bottom)) {
+        hover(surface, `${subUnitId}:${row}:${col}:${range.rangeId}`, () =>
+          injector.get(SheetCanvasPopManagerService).attachPopupToCell(row, col, options(person), file, subUnitId), 0);
+        return true;
       }
     }
+    return false;
+  }
+  const pointer = (event: PointerEvent) => {
+    clearTimeout(canvasTimer);
+    if (!render || !canvas || event.buttons) { close(); return; }
+    const { offsetX, offsetY, clientX: left, clientY: top } = event;
+    // A closed shape has no document render of its own. Inspect only the object under a resting pointer.
+    canvasTimer = setTimeout(() => {
+      const point = Vector2.FromArray([offsetX, offsetY]);
+      const hit = shapeMentionAt(render.scene, point, injector.get(LocaleService));
+      if (!hit) {
+        if (!hoverCell(point)) leave(surface);
+        return;
+      }
+      hover(surface, hit.key, () => {
+        const popups = injector.get(ICanvasPopupService);
+        const id = popups.addPopup({ ...options(hit.person), unitId: file, subUnitId: file, canvasElement: canvas,
+          anchorRect$: of({ left, top, right: left, bottom: top }), offset: [0, 10] });
+        return { dispose: () => popups.removePopup(id) };
+      }, 0);
+    }, HOVER_DELAY);
+  };
+  function leaveCanvas() {
+    clearTimeout(canvasTimer);
+    leave(surface);
     leave(file);
+  }
+  canvas?.addEventListener("pointermove", pointer, true);
+  canvas?.addEventListener("pointerleave", leaveCanvas);
+  canvas?.addEventListener("pointerdown", close, true);
+  canvas?.addEventListener("wheel", close, { passive: true });
+  const edits = injector.get(ICommandService).onCommandExecuted((command) => {
+    if (command.type === CommandType.MUTATION) close();
   });
   return () => {
     stopped = true;
     created?.unsubscribe();
     disposed.unsubscribe();
     canvas?.removeEventListener("pointermove", pointer, true);
+    canvas?.removeEventListener("pointerleave", leaveCanvas);
+    canvas?.removeEventListener("pointerdown", close, true);
+    canvas?.removeEventListener("wheel", close);
+    edits.dispose();
     sheet?.unsubscribe();
     for (const subscription of subscriptions.values()) subscription.unsubscribe();
     close();
