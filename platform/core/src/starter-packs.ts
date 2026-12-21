@@ -8,7 +8,11 @@ import {
 } from "./approvals.ts";
 import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "./capability.ts";
 import type { EventDefinition } from "./event.ts";
+import { industryCase, type StarterPackReview } from "./starter-pack-cases.ts";
+import { northstarSamples } from "./northstar-samples.ts";
 import { SIMULATED_COMPANY } from "./simulated-company.ts";
+
+export { starterTeamScenario, starterTeamSize } from "./starter-team.ts";
 
 /*
  * Enterprise Starter Packs (2026-12-08 Plan Part 0 / Z.10 / Z.16 Policies Drive & M.9 Simulated Company).
@@ -18,6 +22,9 @@ import { SIMULATED_COMPANY } from "./simulated-company.ts";
  * Policies, Templates & Standards, organization skills, starter approvals, and sample files), and cleanly
  * remove. Every pack is pure data with zero external dependencies and 100% model-free (BP70).
  */
+
+/** English is the fallback when the organization has no supported pack language. */
+export const DEFAULT_STARTER_PACK_LOCALE = "en-US";
 
 export const starterPackIds = [
   "blank",
@@ -107,6 +114,12 @@ export interface StarterPackSample {
   title: StarterPackLocalizedText;
   summary: StarterPackLocalizedText;
   body: StarterPackLocalizedText;
+  /** For presentations title, body and summary form the cover and its speaker notes. */
+  additionalSlides?: readonly {
+    title: StarterPackLocalizedText;
+    body: StarterPackLocalizedText;
+    notes: StarterPackLocalizedText;
+  }[];
 }
 
 export interface StarterPackDefinition {
@@ -127,11 +140,24 @@ export interface StarterPackDefinition {
   approvals: readonly string[];
   /** Optional industry-specific approval templates published alongside built-in templates. */
   customApprovals?: readonly StarterPackCustomApproval[];
+  review?: StarterPackReview;
   samples: readonly StarterPackSample[];
 }
 
 /** Resource ids created when a starter pack is applied, kept so removal only cleans pack-owned items. */
+export interface StarterPackTeam {
+  locale: "en-US" | "zh-CN";
+  memberIds: string[];
+  directIds: string[];
+  eventIds: string[];
+  groupId?: string;
+  spaceId?: string;
+  projectId?: string;
+  flowId?: string;
+}
+
 export interface StarterPackAppliedResources {
+  team?: StarterPackTeam;
   departmentIds: string[];
   orgRoleIds: string[];
   policiesDriveId?: string;
@@ -312,21 +338,7 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
       },
     ],
     approvals: ["expense-claim", "leave-request", "purchase-request"],
-    samples: [
-      {
-        key: "weekly-okrs",
-        kind: "sheet",
-        title: { en: "Quarterly Goals & Weekly Check-In", "zh-CN": "季度目标与周度进度表" },
-        summary: {
-          en: "Track top 3 company objectives, key results, owners, and weekly confidence.",
-          "zh-CN": "跟踪团队核心目标、关键结果、责任人与每周信心指数。",
-        },
-        body: {
-          en: "Objective,Key Result,Owner,Status,Target Date\nLaunch v1.0,Reach 50 active pilot teams,Growth Lead,On Track,2026-12-31\nReliability,Keep core API uptime >= 99.9%,Tech Lead,On Track,2026-12-31",
-          "zh-CN": "目标,关键结果,负责人,状态,目标日期\n发布 v1.0,完成 50 个活跃试点团队上线,增长负责人,正常推进,2026-12-31\n系统稳定性,核心 API 可用性 >= 99.9%,研发负责人,正常推进,2026-12-31",
-        },
-      },
-    ],
+    ...industryCase("small-team"),
   },
   {
     id: "finance",
@@ -448,21 +460,7 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
       },
     ],
     approvals: ["expense-claim", "business-trip", "purchase-request"],
-    samples: [
-      {
-        key: "monthly-close-tracker",
-        kind: "sheet",
-        title: { en: "Monthly Close & Reconciliation Tracker", "zh-CN": "月度关账与对账追踪表" },
-        summary: {
-          en: "Close calendar with ledger tasks, owners, due day (BD+1 to BD+5), and sign-off status.",
-          "zh-CN": "涵盖各账务节点、责任人、关账工作日（BD+1 至 BD+5）及复核状态。",
-        },
-        body: {
-          en: "Workday,Task,Owner,Status\nBD+1,AP Subledger Cutoff,Treasury & AP,Ready\nBD+2,Expense Accruals Review,Accounting,Pending\nBD+3,Bank Reconciliations,Treasury & AP,Pending\nBD+5,Controller Sign-Off,Finance Controller,Pending",
-          "zh-CN": "工作日,关账任务,责任团队,状态\nBD+1,应付子账截止,资金与应付管理,就绪\nBD+2,费用预提复核,会计核算与关账,待处理\nBD+3,银行余额调节表,资金与应付管理,待处理\nBD+5,财务控制总监签批,财务控制总监,待处理",
-        },
-      },
-    ],
+    ...industryCase("finance"),
   },
   {
     id: "manufacturing",
@@ -566,21 +564,7 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
       },
     ],
     approvals: ["purchase-request", "expense-claim", "business-trip"],
-    samples: [
-      {
-        key: "shift-handover-log",
-        kind: "sheet",
-        title: { en: "Daily Shift Handover & OEE Log", "zh-CN": "产线交接班与 OEE 日报" },
-        summary: {
-          en: "Tracks shift output, downtime causes, open quality holds, and safety checks.",
-          "zh-CN": "记录班次产量、停机原因、质量冻结批次与安全巡检状态。",
-        },
-        body: {
-          en: "Line,Shift,Target Units,Actual Units,Downtime (min),Open Holds\nLine A,Day,1200,1185,15,None\nLine B,Day,950,910,35,Lot #2026-412 inspection",
-          "zh-CN": "产线,班次,目标产量,实际产量,停机(分钟),待处理异常\nA 线,白班,1200,1185,15,无\nB 线,白班,950,910,35,批次 #2026-412 待复检",
-        },
-      },
-    ],
+    ...industryCase("manufacturing"),
   },
   {
     id: "engineering",
@@ -696,21 +680,7 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
       },
     ],
     approvals: ["purchase-request", "leave-request", "expense-claim"],
-    samples: [
-      {
-        key: "rfc-template",
-        kind: "doc",
-        title: { en: "Engineering RFC Template", "zh-CN": "技术方案评审（RFC）模板" },
-        summary: {
-          en: "Standard architecture design template covering context, options, rollout, and rollback.",
-          "zh-CN": "标准研发设计文档模板，覆盖背景、方案对比、灰度上线与回滚预案。",
-        },
-        body: {
-          en: "# RFC: [Title]\n\n## Summary\n## Motivation & Non-Goals\n## Proposed Design\n## Security & Privacy Review\n## Rollout & Rollback Plan",
-          "zh-CN": "# RFC：[方案标题]\n\n## 摘要\n## 背景与非目标\n## 方案设计\n## 安全与权限评估\n## 发布与回滚预案",
-        },
-      },
-    ],
+    ...industryCase("engineering"),
   },
   {
     id: "sales-support",
@@ -813,21 +783,7 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
       },
     ],
     approvals: ["contract-review", "business-trip", "expense-claim"],
-    samples: [
-      {
-        key: "sales-pipeline-sheet",
-        kind: "sheet",
-        title: { en: "Weekly Revenue Pipeline", "zh-CN": "每周销售商机管道表" },
-        summary: {
-          en: "Sample B2B opportunity tracker by stage, ARR, close date, and next step.",
-          "zh-CN": "按阶段、预计年经常性收入（ARR）、结单日期与下一步计划追踪商机。",
-        },
-        body: {
-          en: "Account,Stage,ARR (USD),Close Date,Owner,Next Step\nAcme Logistics,Proposal,48000,2026-12-20,AE Team,Security review\nBluePeak Health,Negotiation,92000,2026-12-28,Enterprise Sales,Redline MSA",
-          "zh-CN": "客户名称,阶段,预计 ARR（美元）,预计结单日,负责人,下一步动作\n恒通物流,方案报价,48000,2026-12-20,销售团队,安全评估答疑\n蓝峰医疗,商务谈判,92000,2026-12-28,大客户销售,法务条款定稿",
-        },
-      },
-    ],
+    ...industryCase("sales-support"),
   },
   {
     id: "hr-admin",
@@ -930,21 +886,7 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
       },
     ],
     approvals: ["leave-request", "purchase-request", "expense-claim"],
-    samples: [
-      {
-        key: "onboarding-tracker",
-        kind: "sheet",
-        title: { en: "New Hire Onboarding Tracker", "zh-CN": "新员工入职进度追踪表" },
-        summary: {
-          en: "Tracks start dates, equipment readiness, account activation, and buddy assignment.",
-          "zh-CN": "跟踪入职日期、设备准备、账号激活状态与导师分配。",
-        },
-        body: {
-          en: "Cohort,Department,Equipment Ready,Activation Issued,Buddy Assigned\nDecember Wave 1,Engineering,Yes,Yes,Yes\nDecember Wave 2,Sales,In Progress,Pending,Yes",
-          "zh-CN": "入职批次,部门,设备就绪,激活码已发,已分配导师\n12 月第一批,研发部,已完成,已发放,已分配\n12 月第二批,销售部,准备中,待发放,已分配",
-        },
-      },
-    ],
+    ...industryCase("hr-admin"),
   },
   {
     id: "legal-procurement",
@@ -1046,21 +988,7 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
       },
     ],
     approvals: ["contract-review", "purchase-request", "expense-claim"],
-    samples: [
-      {
-        key: "vendor-register",
-        kind: "sheet",
-        title: { en: "Approved Vendor & Renewal Register", "zh-CN": "合格供应商与合同续期台账" },
-        summary: {
-          en: "Tracks active vendors, contract value, renewal notice window, and DPA status.",
-          "zh-CN": "维护供应商清单、合同金额、续约通知截止日及数据协议状态。",
-        },
-        body: {
-          en: "Vendor,Category,Annual Value (USD),Renewal Notice Date,DPA Signed,Owner\nCloudInfra Corp,Infrastructure,36000,2026-11-15,Yes,Procurement\nShieldSec Labs,Security Audit,18000,2027-01-10,Yes,Compliance",
-          "zh-CN": "供应商,品类,年度金额（美元）,续约通知截止日,已签 DPA,负责人\n云基建科技,基础设施,36000,2026-11-15,是,战略采购部\n盾安实验室,安全审计,18000,2027-01-10,是,合规与数据隐私部",
-        },
-      },
-    ],
+    ...industryCase("legal-procurement"),
   },
   {
     id: "retail-ops",
@@ -1164,21 +1092,7 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
       },
     ],
     approvals: ["expense-claim", "purchase-request", "leave-request"],
-    samples: [
-      {
-        key: "promo-readiness-checklist",
-        kind: "sheet",
-        title: { en: "Seasonal Campaign Readiness Tracker", "zh-CN": "季节大促筹备检查表" },
-        summary: {
-          en: "Cross-functional launch tracker for merchandising, e-commerce, stores, and fulfillment.",
-          "zh-CN": "涵盖商品、电商、门店与仓储履约的大促上线前联调清单。",
-        },
-        body: {
-          en: "Milestone,Team,Due Date,Status\nSKU Pricing Freeze,Merchandising,T-5 Days,Done\nStore Signage Delivery,Store Operations,T-3 Days,In Progress\nCarrier Capacity Confirmed,Fulfillment,T-2 Days,Pending",
-          "zh-CN": "检查项,责任部门,截止节点,状态\nSKU 价格锁定,商品企划与库存部,上线前 5 天,已完成\n门店物料到店,门店运营部,上线前 3 天,进行中\n物流运力确认,仓储与履约物流部,上线前 2 天,待确认",
-        },
-      },
-    ],
+    ...industryCase("retail-ops"),
   },
   {
     id: "consulting-agency",
@@ -1338,34 +1252,7 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
         specialCases: defaultSpecialCases(),
       },
     ],
-    samples: [
-      {
-        key: "engagement-tracker",
-        kind: "sheet",
-        title: { en: "Active Engagement & Utilization Tracker", "zh-CN": "在执行咨询项目与工时追踪表" },
-        summary: {
-          en: "Tracks active client engagements, contract value, hours burned, utilization, and RAG health.",
-          "zh-CN": "追踪在执行客户项目、合同金额、已消耗工时、利用率及健康状态。",
-        },
-        body: {
-          en: "Client,Engagement,Fee Type,Budget (USD),Billed (USD),Utilization (%),Status\nHelios Energy,ERP Modernization,Time & Materials,185000,112000,84,Green\nVanguard Bio,Commercial Operating Model,Fixed Fee,95000,68000,79,Amber\nHarbor Retail,Pricing Analytics Sprint,Milestone-Based,64000,32000,88,Green\nMeridian Bank,Cloud Governance Advisory,Retainer,120000,90000,81,Green",
-          "zh-CN": "客户名称,项目名称,计费模式,项目预算（美元）,已开票金额（美元）,工时利用率(%),健康度\n赫利俄斯能源,ERP 现代化改造,按工时计费,185000,112000,84,正常\n先锋生物,商业运营模式转型,固定总价,95000,68000,79,关注\n海港零售,定价分析冲刺项目,里程碑计费,64000,32000,88,正常\n子午线银行,云治理架构咨询,年度常年顾问,120000,90000,81,正常",
-        },
-      },
-      {
-        key: "sow-template",
-        kind: "doc",
-        title: { en: "Statement of Work (SOW) Template", "zh-CN": "标准工作说明书（SOW）模板" },
-        summary: {
-          en: "Client-ready SOW outline covering scope, milestones, acceptance criteria, staffing, and fee terms.",
-          "zh-CN": "可直接用于客户签约的标准 SOW 框架，包含范围、里程碑、验收标准、人员与费用条款。",
-        },
-        body: {
-          en: "# Statement of Work (SOW): [Client & Engagement Name]\n\n## 1. Executive Summary & Objectives\n## 2. In-Scope Deliverables & Acceptance Criteria\n- Phase 1 (Discovery & Diagnostic): [Deliverable, Owner, Target Week]\n- Phase 2 (Design & Implementation): [Deliverable, Owner, Target Week]\n## 3. Out-of-Scope & Client Responsibilities\n## 4. Team Structure & Governance Cadence\n## 5. Fees, Payment Milestones & Change Control",
-          "zh-CN": "# 工作说明书（SOW）：[客户与项目名称]\n\n## 一、项目背景与核心目标\n## 二、项目范围、交付物与验收标准\n- 第一阶段（调研与诊断）：[交付物、责任人、目标周次]\n- 第二阶段（方案设计与落地）：[交付物、责任人、目标周次]\n## 三、范围外边界与客户配合事项\n## 四、团队配置与周度治理机制\n## 五、费用结构、付款里程碑与变更流程",
-        },
-      },
-    ],
+    ...industryCase("consulting-agency"),
   },
   {
     id: "marketing-brand",
@@ -1518,34 +1405,7 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
         specialCases: defaultSpecialCases(),
       },
     ],
-    samples: [
-      {
-        key: "campaign-roi-calendar",
-        kind: "sheet",
-        title: { en: "Campaign ROI & Content Calendar", "zh-CN": "营销活动 ROI 与内容排期表" },
-        summary: {
-          en: "Tracks active campaigns by channel, launch date, spend, qualified leads, and attributed pipeline.",
-          "zh-CN": "按渠道、上线日期、投入预算、合格线索与归因商机追踪市场活动成效。",
-        },
-        body: {
-          en: "Campaign,Channel,Launch Date,Budget (USD),Qualified Leads,Attributed Pipeline (USD),Status\nQ4 Product Launch,Product Launch,2026-10-15,18000,145,420000,Live\nEnterprise Security Webinar,Event / Webinar,2026-11-05,6500,82,215000,Completed\nSearch Brand Capture,Paid Search / Social,2026-11-01,9200,110,198000,Live\nAnnual Customer Summit,Event / Webinar,2026-12-10,24000,60,350000,Planned",
-          "zh-CN": "活动名称,渠道,上线日期,预算（美元）,合格线索数,归因商机（美元）,状态\nQ4 新品发布,产品发布,2026-10-15,18000,145,420000,进行中\n企业安全专题研讨会,线上研讨会,2026-11-05,6500,82,215000,已结案\n品牌词搜索投放,付费搜索与社媒,2026-11-01,9200,110,198000,进行中\n年度客户峰会,线下峰会,2026-12-10,24000,60,350000,筹备中",
-        },
-      },
-      {
-        key: "launch-brief-template",
-        kind: "doc",
-        title: { en: "Product & Campaign Launch Brief", "zh-CN": "产品与营销活动发布简报模板" },
-        summary: {
-          en: "Reusable launch alignment doc covering target personas, core story, channels, and launch-day checklist.",
-          "zh-CN": "可复用的发布协同简报，涵盖目标受众、核心叙事、传播渠道与上线日检查表。",
-        },
-        body: {
-          en: "# Launch Brief: [Campaign / Release Name]\n\n## 1. Goal & Success Metrics\n## 2. Target Audience & Key Message\n## 3. Asset & Channel Rollout Plan\n- Owned (Blog, Docs, Email)\n- Earned (PR, Partners, Community)\n- Paid (Search, Social, Events)\n## 4. Brand, Legal & Customer Permission Checklist",
-          "zh-CN": "# 发布简报：[活动或版本名称]\n\n## 一、核心目标与衡量指标\n## 二、目标受众与核心传播信息\n## 三、物料与渠道上线排期\n- 自有阵地（官网、文档、邮件）\n- 赢得媒体（公关、伙伴、社区）\n- 付费投放（搜索、社媒、活动）\n## 四、品牌、法务与客户授权检查清单",
-        },
-      },
-    ],
+    ...industryCase("marketing-brand"),
   },
   {
     id: "logistics-supply",
@@ -1698,34 +1558,7 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
         specialCases: defaultSpecialCases(),
       },
     ],
-    samples: [
-      {
-        key: "inventory-freight-ledger",
-        kind: "sheet",
-        title: { en: "Inventory & Freight Dispatch Ledger", "zh-CN": "库存与干线货运台账" },
-        summary: {
-          en: "Live dispatch and hub stock ledger tracking carrier lanes, units shipped, freight cost, and SLA status.",
-          "zh-CN": "追踪各分仓出库批次、承运线路、发运件数、运费成本与履约状态。",
-        },
-        body: {
-          en: "Shipment ID,Origin Hub,Destination,Carrier,Units,Freight Cost (USD),SLA Status\nSHP-2026-801,Shenzhen Hub,Los Angeles DC,Pacific Linehaul,4200,3850,On Time\nSHP-2026-802,Rotterdam Hub,Berlin Regional,EuroFreight,1850,1420,On Time\nSHP-2026-803,Chicago Hub,Dallas Store DC,Midwest Express,2600,2190,Delayed - Weather\nSHP-2026-804,Shanghai Bonded,Tokyo Hub,Nippon Air Cargo,640,4980,Expedited",
-          "zh-CN": "运单编号,发运枢纽,目的地,承运商,发运件数,运费（美元）,履约状态\nSHP-2026-801,深圳枢纽仓,洛杉矶配送中心,太平洋干线,4200,3850,准时\nSHP-2026-802,鹿特丹枢纽仓,柏林区域仓,欧洲快运,1850,1420,准时\nSHP-2026-803,芝加哥枢纽仓,达拉斯门店仓,中西部专线,2600,2190,天气延误\nSHP-2026-804,上海保税仓,东京枢纽仓,东亚航空货运,640,4980,加急运输",
-        },
-      },
-      {
-        key: "dispatch-sop-doc",
-        kind: "doc",
-        title: { en: "Outbound Dispatch & Dock Handover SOP", "zh-CN": "出库调度与月台交接作业指导书" },
-        summary: {
-          en: "Step-by-step staging, seal verification, manifest sign-off, and exception escalation checklist.",
-          "zh-CN": "涵盖备货复核、铅封核验、交接单签字及异常上报的标准化月台出库作业步骤。",
-        },
-        body: {
-          en: "# Outbound Dispatch & Dock Handover SOP\n\n## 1. Wave Pick & Staging Verification\n- Confirm pallet wrap integrity, shipping labels, and hazmat/fragile markings in staging lane.\n## 2. Trailer Inspection & Loading\n- Inspect trailer floor, roof leaks, and temperature pre-cool (if cold chain) before loading.\n## 3. Seal & Manifest Handover\n- Apply numbered security seal, photograph loaded tail, obtain driver signature on BoL, and post departure scan within 30 minutes.",
-          "zh-CN": "# 出库调度与月台交接作业指导书\n\n## 一、波次拣货与集货复核\n- 核验托盘缠膜紧固度、唛头标签及易碎/温控标识与出库波次一致。\n## 二、车厢查验与装车\n- 装车前检查车厢底板、防雨密封及冷链预冷温度达标。\n## 三、铅封与单证交接\n- 施加编号防伪铅封、拍摄满载尾照，与司机双签提单并在 30 分钟内回传发车扫描。",
-        },
-      },
-    ],
+    ...industryCase("logistics-supply"),
   },
   {
     id: "construction-engineering",
@@ -1883,34 +1716,7 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
         specialCases: defaultSpecialCases(),
       },
     ],
-    samples: [
-      {
-        key: "boq-milestone-tracker",
-        kind: "sheet",
-        title: { en: "BOQ & Milestone Cost Tracker", "zh-CN": "工程量清单（BOQ）与里程碑造价追踪表" },
-        summary: {
-          en: "Tracks WBS trade packages, contract budget, approved variations, certified spend, and % completion.",
-          "zh-CN": "按分部分项工程追踪合同预算、已批变更签证、累计产值认证及形象进度。",
-        },
-        body: {
-          en: "WBS Code,Trade Package,Contract Budget (USD),Approved VO (USD),Certified To Date (USD),Complete (%),Status\nWBS-100,Site Preparation & Piling,420000,18500,438500,100,Completed\nWBS-200,Structural Concrete & Steel,1250000,42000,875000,68,On Track\nWBS-300,MEP & HVAC Rough-In,680000,0,204000,30,In Progress\nWBS-400,Facade & Glazing,540000,12000,81000,15,Submittal Review",
-          "zh-CN": "WBS 编码,分包工程项,合同预算（美元）,已批变更（美元）,累计已认证（美元）,完工进度(%),状态\nWBS-100,场地平整与桩基工程,420000,18500,438500,100,已完工\nWBS-200,主体混凝土与钢结构,1250000,42000,875000,68,正常推进\nWBS-300,机电与暖通预埋,680000,0,204000,30,施工中\nWBS-400,幕墙与门窗工程,540000,12000,81000,15,深化图审批",
-        },
-      },
-      {
-        key: "site-inspection-checklist",
-        kind: "doc",
-        title: { en: "Daily Site Safety & QA Inspection Checklist", "zh-CN": "施工现场每日安全与质量巡检清单" },
-        summary: {
-          en: "Daily walkthrough checklist covering PPE, permits, scaffolding/excavations, and QA hold points.",
-          "zh-CN": "涵盖劳保穿戴、高危作业许可、脚手架基坑防护及质量待检点的每日巡检清单。",
-        },
-        body: {
-          en: "# Daily Site Safety & QA Inspection Checklist\n\n## 1. Morning HSE Walk\n- [ ] Toolbox talk signed for all active crews\n- [ ] Active PTW permits posted at hot-work, lift, and excavation zones\n- [ ] Guardrails, toe-boards, and harness anchor points verified\n## 2. Quality Hold-Point Checks\n- [ ] Material test certificates verified against approved submittals\n- [ ] Rebar spacing / MEP pressure tests signed prior to concealment\n## 3. Corrective Actions & Follow-Up Owner",
-          "zh-CN": "# 施工现场每日安全与质量巡检清单\n\n## 一、晨间 HSE 安全巡检\n- [ ] 各在场班组已完成班前安全交底签字\n- [ ] 动火、吊装与基坑作业区均已张贴当日有效作业许可\n- [ ] 临边防护栏杆、踢脚板及安全带挂点核验合格\n## 二、工程质量待检点核查\n- [ ] 进场主材出厂合格证与报审资料核对一致\n- [ ] 钢筋间距与机电试压等隐蔽前检验已完成签认\n## 三、隐患整改与闭环责任人",
-        },
-      },
-    ],
+    ...industryCase("construction-engineering"),
   },
   {
     id: "healthcare-clinic",
@@ -2089,34 +1895,7 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
         specialCases: defaultSpecialCases(),
       },
     ],
-    samples: [
-      {
-        key: "shift-roster-supply-sheet",
-        kind: "sheet",
-        title: { en: "Clinic Shift Roster & Supply Inventory", "zh-CN": "诊所排班与医疗耗材库存表" },
-        summary: {
-          en: "Tracks critical medical consumables against par levels, expiry dates, cold-chain flags, and reorder status.",
-          "zh-CN": "跟踪关键医疗耗材与药品的安全库存线、效期、冷链标识及补货状态。",
-        },
-        body: {
-          en: "Item Code,Supply Name,Category,Par Level,On Hand,Nearest Expiry,Reorder Status\nMED-101,Nitrile Exam Gloves (Box),PPE,120,96,2028-04-30,OK\nMED-204,Sterile Dressing Kits,Procedure,60,22,2027-02-15,Reorder Now\nMED-310,Seasonal Flu Vaccine (2-8C),Cold Chain,80,74,2026-12-31,Monitor Expiry\nMED-405,Rapid Strep Test Strips,Diagnostics,50,48,2027-08-31,OK",
-          "zh-CN": "编码,物资名称,分类,安全库存线,现有库存,最近效期,补货状态\nMED-101,一次性丁腈检查手套（盒）,防护耗材,120,96,2028-04-30,充足\nMED-204,无菌换药包,处置耗材,60,22,2027-02-15,立即补货\nMED-310,季节性流感疫苗（2-8°C）,冷链药品,80,74,2026-12-31,关注效期\nMED-405,快速链球菌检测试纸,检验试剂,50,48,2027-08-31,充足",
-        },
-      },
-      {
-        key: "clinic-intake-guide",
-        kind: "doc",
-        title: { en: "Patient Intake & Triage Front-Desk Guide", "zh-CN": "门诊前台接诊与分诊服务指引" },
-        summary: {
-          en: "Standard front-desk check-in steps, two-identifier verification, red-flag triage symptoms, and privacy cues.",
-          "zh-CN": "标准化前台签到流程、双标识核验、危急症状快速分诊提示及隐私保护话术。",
-        },
-        body: {
-          en: "# Patient Intake & Triage Front-Desk Guide\n\n## 1. Arrival & Two-Identifier Verification\n- Greet patients warmly and verify full name and date of birth privately.\n- Confirm insurance/billing details and signed consent forms prior to rooming.\n## 2. Red-Flag Immediate Triage\n- Alert the charge nurse immediately for chest pain, acute shortness of breath, severe bleeding, or altered consciousness.\n## 3. Waiting Area Privacy\n- Keep monitors angled away from public counters and call patients by first name only.",
-          "zh-CN": "# 门诊前台接诊与分诊服务指引\n\n## 一、签到与双标识身份核验\n- 热情接待就诊者，低声核对姓名与出生日期两项身份信息。\n- 安排候诊前确认费用/医保信息及知情同意书签署完整。\n## 二、危急症状立即分诊\n- 遇胸痛、急性呼吸困难、严重出血或意识障碍患者，立即通知值班护士启动优先抢救分诊。\n## 三、候诊区隐私保护\n- 前台屏幕背向候诊区摆放，叫号时避免高声披露患者敏感诊断信息。",
-        },
-      },
-    ],
+    ...industryCase("healthcare-clinic"),
   },
   {
     id: "education-training",
@@ -2296,45 +2075,18 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
         specialCases: defaultSpecialCases(),
       },
     ],
-    samples: [
-      {
-        key: "enrollment-cohort-tracker",
-        kind: "sheet",
-        title: { en: "Enrollment & Cohort Completion Tracker", "zh-CN": "招生报名与班级结业追踪表" },
-        summary: {
-          en: "Tracks active cohorts, seat capacity, enrollment counts, tuition collected, and attendance/completion.",
-          "zh-CN": "追踪在授班级名额容量、实际报名人数、实收学费与出勤完课率。",
-        },
-        body: {
-          en: "Cohort Code,Program Name,Capacity,Enrolled,Tuition Collected (USD),Completion (%),Status\nCOH-2026-F1,Applied Data Analytics,40,38,76000,92,Active\nCOH-2026-F2,Product Management Intensive,30,27,54000,89,Active\nCOH-2026-F3,Enterprise AI Fluency,50,46,69000,95,Completing\nCOH-2027-W1,Full-Stack Engineering Lab,35,21,52500,0,Enrolling",
-          "zh-CN": "班级编码,课程项目,名额容量,已报名人数,实收学费（美元）,完课率(%),状态\nCOH-2026-F1,应用数据分析实战班,40,38,76000,92,授课中\nCOH-2026-F2,产品经理进阶训练营,30,27,54000,89,授课中\nCOH-2026-F3,企业 AI 实战研修班,50,46,69000,95,即将结业\nCOH-2027-W1,全栈工程实验室,35,21,52500,0,招生中",
-        },
-      },
-      {
-        key: "course-blueprint-doc",
-        kind: "doc",
-        title: { en: "New Course Curriculum Blueprint", "zh-CN": "新课程设计与教研蓝图模板" },
-        summary: {
-          en: "Standard faculty blueprint aligning learner outcomes, weekly syllabus, rubrics, and launch readiness.",
-          "zh-CN": "对齐学习目标、周度大纲、考核量规与开班准备度的标准教研蓝图。",
-        },
-        body: {
-          en: "# Course Blueprint: [Course Name]\n\n## 1. Learner Persona & Prerequisites\n## 2. Measurable Learning Outcomes\n## 3. Weekly Module Map\n- Week 1: Foundations & Diagnostic Check\n- Week 2–4: Guided Labs & Peer Feedback\n- Final Week: Capstone Presentation & Rubric Grading\n## 4. Assessment Weights & Completion Criteria",
-          "zh-CN": "# 课程教研蓝图：[课程名称]\n\n## 一、目标学员画像与前置要求\n## 二、可衡量的核心学习目标\n## 三、分周课程模块地图\n- 第 1 周：核心基础与入学诊断\n- 第 2–4 周：实战实验与同伴互评\n- 结业周：综合项目答辩与量规评分\n## 四、考核权重与结业标准",
-        },
-      },
-    ],
+    ...industryCase("education-training"),
   },
   {
     id: "simulated-company",
     name: { en: "Northstar Meridian Full Demo", "zh-CN": "北辰经纬全功能模拟企业" },
     tagline: {
-      en: "Complete cross-department sandbox linked to the deterministic Northstar dataset (M.9).",
-      "zh-CN": "关联 M.9 确定性模拟企业数据集的跨部门完整演示环境。",
+      en: "Two dates, one renewal. Should Finance send a $13,750 invoice?",
+      "zh-CN": "同一笔续约，两个生效日。财务该不该开出 13,750 美元的账单？",
     },
     description: {
-      en: "Provisions Northstar Meridian Co. (Sales, Finance, Engineering, HR), functional roles with DoA limits, a governed Policies Organization Shared Drive (Policies, Templates & Standards — read-only for all members with controlled publishing) seeded with travel, contract, and remote-security handbooks, end-to-end demo skills, approvals, and sample files.",
-      "zh-CN": "一键部署「北辰经纬科技」模拟企业（销售、财务、研发、人力资源），配置分级权责角色、受治理的「公司制度」组织共享盘（制度、模板与规范，全员只读且受控发布，含差旅、合同与远程安全手册）、全流程 AI 技能、报销与合同审批及示例业务文件。",
+      en: "Compare the order and addendum with Sales, check the forecast with Finance and review the launch date with Engineering. The sample files include a memo, a working spreadsheet and six slides. The optional Policies Organization Shared Drive uses controlled publishing.",
+      "zh-CN": "与销售比对订单和补充协议，与财务核实预测，再和工程团队确认上线日期。示例文件包含一份备忘录、一张可编辑的测算表和六页演示文稿。可选的「公司制度」组织共享盘采用受控发布。",
     },
     audience: { en: "Product demos, training & AI evaluation sandboxes", "zh-CN": "产品演示、团队培训与 AI 评测沙箱" },
     defaultComponents: ALL_COMPONENTS,
@@ -2440,34 +2192,7 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
       },
     ],
     approvals: SIMULATED_COMPANY.approvals.map((item) => item.slug),
-    samples: [
-      {
-        key: "sim-doc-sales-report",
-        kind: "sheet",
-        title: { en: "Weekly Sales Pipeline", "zh-CN": "每周销售管道报表" },
-        summary: {
-          en: "Consolidated weekly regional deals, renewal dates, and forecasted ARR.",
-          "zh-CN": "按区域汇总的每周商机、续约日期及预计 ARR。",
-        },
-        body: {
-          en: "Account,Region,Seats,Price/Seat,Effective Date,Status\nGlobex Corp,NA,250,55,2026-10-01,Renewal Review\nInitech Systems,EMEA,120,55,2026-11-01,Proposal Sent",
-          "zh-CN": "客户名称,区域,席位数,单价/席,生效日期,状态\nGlobex Corp,北美,250,55,2026-10-01,续约评审中\nInitech Systems,欧洲,120,55,2026-11-01,方案已发送",
-        },
-      },
-      {
-        key: "sim-doc-pricing-policy",
-        kind: "doc",
-        title: { en: "Enterprise Seat Price Policy", "zh-CN": "企业席位定价政策" },
-        summary: {
-          en: "Enterprise pricing was $40/seat/month through 30 September 2026 and changed to $55/seat/month effective 1 October 2026.",
-          "zh-CN": "2026 年 9 月 30 日前企业版单价为 40 美元/席/月，自 2026 年 10 月 1 日起调整为 55 美元/席/月。",
-        },
-        body: {
-          en: "# Enterprise Seat Price Policy\n\n- Through 30 September 2026: $40/seat/month.\n- Effective 1 October 2026: $55/seat/month for new orders and renewals.",
-          "zh-CN": "# 企业席位定价政策\n\n- 2026 年 9 月 30 日及之前：40 美元/席/月。\n- 自 2026 年 10 月 1 日起：新签及续约统一调整为 55 美元/席/月。",
-        },
-      },
-    ],
+    samples: northstarSamples,
   },
 ];
 
@@ -2565,6 +2290,17 @@ const appliedResourcesSchema: JsonSchema = {
     skillIds: { type: "array", items: { type: "string" } },
     approvalTemplateIds: { type: "array", items: { type: "string" } },
     sampleFileIds: { type: "array", items: { type: "string" } },
+    team: {
+      type: "object", additionalProperties: false, required: ["locale", "memberIds", "directIds", "eventIds"],
+      properties: {
+        locale: { type: "string", enum: ["en-US", "zh-CN"] },
+        memberIds: { type: "array", items: { type: "string" } },
+        directIds: { type: "array", items: { type: "string" } },
+        eventIds: { type: "array", items: { type: "string" } },
+        groupId: { type: "string" }, spaceId: { type: "string" },
+        projectId: { type: "string" }, flowId: { type: "string" },
+      },
+    },
   },
 };
 
@@ -2664,7 +2400,7 @@ export const starterPackCapabilities = {
       type: "object",
       additionalProperties: false,
       properties: {
-        locale: { type: "string", maxLength: 35, description: "Optional BCP 47 locale tag used when formatting summaries." },
+        locale: { type: "string", maxLength: 35, description: "Pack language for summaries. Defaults to the organization language, with English as fallback." },
       },
     },
     output: {
@@ -2673,6 +2409,8 @@ export const starterPackCapabilities = {
       additionalProperties: false,
       properties: {
         packs: { type: "array", items: starterPackSummarySchema },
+        defaultLocale: { type: "string", enum: ["en-US", "zh-CN"], description: "The organization's default starter pack language." },
+        canStartTeam: { type: "boolean" },
       },
     },
   },
@@ -2697,7 +2435,7 @@ export const starterPackCapabilities = {
           items: { enum: [...starterPackComponents] },
           description: "Optional subset of components to preview; defaults to the pack's defaultComponents.",
         },
-        locale: { type: "string", maxLength: 35, description: "Optional BCP 47 locale tag for localized resource names." },
+        locale: { type: "string", maxLength: 35, description: "Pack language for previews. Defaults to the organization language, with English as fallback." },
       },
     },
     output: starterPackPreviewSchema,
@@ -2718,13 +2456,14 @@ export const starterPackCapabilities = {
       additionalProperties: false,
       properties: {
         packId: { enum: [...starterPackIds], description: "Starter pack identifier to apply." },
+        withTeam: { type: "boolean", description: "Add the selected industry’s non-login sample team and conversations via HTTP to a single-member organization without consuming licensed seats. Requires a new pack, sample files and built-in Chat." },
         components: {
           type: "array",
           uniqueItems: true,
           items: { enum: [...starterPackComponents] },
           description: "Optional subset of components to apply; defaults to the pack's defaultComponents.",
         },
-        locale: { type: "string", maxLength: 35, description: "Optional BCP 47 locale tag for the created departments, policies, skills, and samples." },
+        locale: { type: "string", maxLength: 35, description: "Pack language for new content and sample teammates. Defaults to the organization language, with English as fallback." },
       },
     },
     output: appliedStarterPackSchema,
