@@ -671,6 +671,10 @@ function ScopedRoom({ kind, id, answer, phone, keptKey, storageKey, dismiss, tak
         name: nameOf(listeningChange.entry.participant) || listeningChange.entry.name || t("meet.hosting.mark"),
       })}
     </p>}
+    {recording.status && !recording.status.recording && !recording.status.start.allowed &&
+      (meeting?.you === "host" || meeting?.you === "cohost") &&
+      (meeting.autoCapture?.recording || (meeting.autoCapture?.notes && meeting.autoCapture.notesAudio)) &&
+      <p className="mc-banner mc-banner-warn" role="alert">{t("meet.recording.unavailable")}</p>}
     {notice && <div className="mc-banner mc-media-notice" role="status">{t(notice)}</div>}
     {stoppedByHost && <p className="mc-banner" role="status">{t("meet.call.stoppedByHost")}</p>}
     {own.suspended.map((source) => <p key={source} className="mc-banner" role="status">{t(source === "camera" ? "meet.camera.paused" : "meet.microphone.paused")}</p>)}
@@ -1199,6 +1203,8 @@ function GreenRoom({ backgrounds, meeting, phone, onJoin, onRefresh, noise, medi
     {lostSpeaker && <option disabled value={speaker}>{t("meet.devices.none")}</option>}
     {!canChooseSpeaker() || !devices.speakers.length ? <option value="">{t("meet.green.systemSpeaker")}</option> : options(devices.speakers)}
   </SelectControl>;
+  const captureOptions = meeting && (meeting.you === "host" || meeting.you === "cohost") &&
+    <LobbyNotes meeting={meeting} onChange={onMeetingChanged} refresh={onRefresh}/>;
   const cameraChoice = unlockVideo
     ? <button type="button" className="mg-access" disabled={requesting} onClick={() => void allowDevice("video")}>
       <Video size={18}/>{t("meet.devices.allowVideo")}
@@ -1256,11 +1262,15 @@ function GreenRoom({ backgrounds, meeting, phone, onJoin, onRefresh, noise, medi
       <form className="mg-side" onSubmit={join}>
         <h1>{meeting?.title || t("meet.green.ready")}</h1>
         {meeting && <LobbyPeople meeting={meeting}/>}
-        {meeting && (meeting.you === "host" || meeting.you === "cohost") &&
-          <LobbyNotes meeting={meeting} onChange={onMeetingChanged} refresh={onRefresh}/>}
+        {!phone && captureOptions}
+        {meeting && meeting.you !== "host" && meeting.you !== "cohost" && (meeting.autoCapture?.recording || (meeting.autoCapture?.notes && meeting.autoCapture.notesAudio)) &&
+          <p role="status">{t(meeting.autoCapture.recording
+            ? meeting.autoCapture.notes && meeting.autoCapture.notesAudio ? "meet.green.bothHint" : "meet.green.videoHint"
+            : "meet.green.notesHint")}</p>}
         {meeting && <LobbyListening agent={hosting.agent} listening={meeting.call?.listening}/>}
         {elsewhere && <p className="mg-elsewhere" role="status">{t("meet.green.elsewhere")}</p>}
         <button type="submit" className="mg-join" disabled={!meeting || elsewhere} title={elsewhere ? t("meet.green.elsewhere") : undefined}>{asks ? t("meet.green.ask") : t("meet.green.joinNow")}</button>
+        {phone && captureOptions}
         <Menu trigger={<>{t("meet.green.otherWays")}<ChevronDown size={20}/></>} triggerClassName="mg-other" align="center"
           entries={[{ id: "present", icon: ScreenShare, disabled: true, onSelect: () => {},
             label: <>{t("meet.green.present")}<small className="mg-present-hint">{t("meet.green.presentWhy")}</small></> }]}/>
@@ -1601,7 +1611,7 @@ function Host({ snapshot, meeting, reactionsEnabled, onReactionsToggle, onMeetin
     const next = { ...autoCaptureRef.current, ...patch };
     autoCaptureRef.current = next;
     setAutoCapture(next);
-    void updateMeeting({ autoCapture: next });
+    void updateMeeting({ autoCapture: patch });
   };
   const updateAttending = async (allowed: boolean) => {
     if (!meeting) return;
@@ -1655,13 +1665,9 @@ function Host({ snapshot, meeting, reactionsEnabled, onReactionsToggle, onMeetin
           <input type="checkbox" role="switch" data-testid="autocapture-recording" checked={Boolean(autoCapture.recording)}
             onChange={(event) => changeAutoCapture({ recording: event.target.checked })}
             aria-label={t("meet.host.autoCapture.recording")}/></label>
-        <label className="mhc-row"><span>{t("meet.host.autoCapture.transcript")}</span>
-          <input type="checkbox" role="switch" data-testid="autocapture-transcript" checked={Boolean(autoCapture.transcript)}
-            onChange={(event) => changeAutoCapture({ transcript: event.target.checked })}
-            aria-label={t("meet.host.autoCapture.transcript")}/></label>
         <label className="mhc-row"><span>{t("meet.host.autoCapture.notes")}</span>
-          <input type="checkbox" role="switch" data-testid="autocapture-notes" checked={Boolean(autoCapture.notes)}
-            onChange={(event) => changeAutoCapture({ notes: event.target.checked })}
+          <input type="checkbox" role="switch" data-testid="autocapture-notes" checked={Boolean(autoCapture.notes && autoCapture.notesAudio)}
+            onChange={(event) => changeAutoCapture({ notes: event.target.checked, notesAudio: event.target.checked })}
             aria-label={t("meet.host.autoCapture.notes")}/></label>
         <label className="mhc-select">
           <span>{t("meet.recording.qualityLabel")}</span>

@@ -57,7 +57,7 @@ test("the organizer and an invitee play a filed recording, and an uninvited coll
     await expect(panel).toContainText("the recording goes to the meeting organizer's Drive, in Meet Recordings");
     await panel.getByRole("button", { name: "Start recording" }).click();
     const start = host.getByRole("dialog", { name: "Make sure everyone is ready" });
-    await start.getByRole("checkbox", { name: "Include cameras and shared screens" }).check();
+    await expect(start.getByText("Save audio, cameras and shared screens in one video.")).toBeVisible();
     await start.screenshot({ path: test.info().outputPath("recording-mode.png") });
     await start.getByRole("button", { name: "Start", exact: true }).click();
     await expect(host.locator(".mr-pill")).toBeVisible();
@@ -83,7 +83,9 @@ test("the organizer and an invitee play a filed recording, and an uninvited coll
 
     await host.getByRole("button", { name: "Meeting details", exact: true }).click();
     const details = host.getByRole("complementary", { name: "Meeting details" });
-    await details.getByRole("combobox", { name: "Recording track" }).selectOption({ label: "Hedy Lamarr · Shared screen" });
+    const choices = details.getByRole("combobox", { name: "Recording track" });
+    await expect(details.getByLabel("Play the recording")).toBeVisible();
+    if (await choices.count()) await choices.selectOption({ label: "Hedy Lamarr · Shared screen" });
     const presentation = details.locator("video");
     await presentation.evaluate((element: HTMLVideoElement) => element.play());
     await expect.poll(() => presentation.evaluate((element: HTMLVideoElement) => element.videoWidth)).toBeGreaterThan(0);
@@ -111,25 +113,23 @@ test("the organizer and an invitee play a filed recording, and an uninvited coll
 
     const tracks = reader.getByRole("combobox", { name: "Recording track" });
     const webm = process.env.WORKSPACE_RECORDING_OUTPUT_FORMAT === "webm";
-    const mixed = tracks.getByRole("option", { name: webm ? "Meeting video with audio (WebM)" : "Meeting video with audio (MP4)" });
-    if (process.env.WORKSPACE_TEST_EXPECT_COMPOSITION === "ready") await expect(mixed).toHaveCount(1);
-    if (await mixed.count()) {
-      await expect(tracks).toHaveValue(webm ? "meeting.webm" : "meeting.mp4");
-      const video = reader.locator("video.mr-player");
-      await video.evaluate((element: HTMLVideoElement) => element.play());
-      await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.videoWidth)).toBe(1280);
+    const playback = await call<RecordingView>(ada, "recording.recording.get", { recording: file });
+    const mixed = playback.objects.some(item => item.name === (webm ? "meeting.webm" : "meeting.mp4"));
+    if (process.env.WORKSPACE_TEST_EXPECT_COMPOSITION === "ready") expect(mixed).toBe(true);
+    if (mixed && playback.state === "ready") {
+      await expect(tracks).toHaveCount(0);
+      expect(playback.objects).toHaveLength(1);
       await expect(reader.getByRole("link", { name: "Download" })).toHaveAttribute("href", webm ? /meeting\.webm\?download=1$/ : /meeting\.mp4\?download=1$/);
+    } else {
+      await tracks.selectOption({ label: "Ada Lovelace · Microphone" });
+      await expect(reader.locator("audio.mr-player")).toBeVisible();
+      await tracks.selectOption({ label: "Ada Lovelace · Camera" });
     }
-    await expect(tracks.getByRole("option")).toHaveCount(4 + await mixed.count());
-    await tracks.selectOption({ label: "Ada Lovelace · Microphone" });
-    await expect(reader.locator("audio.mr-player")).toBeVisible();
-    const audio = await reader.locator("audio.mr-player").getAttribute("src");
-    await tracks.selectOption({ label: "Ada Lovelace · Camera" });
     const video = reader.locator("video.mr-player");
     await video.evaluate((element: HTMLVideoElement) => element.play());
     await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.videoWidth)).toBeGreaterThan(0);
+    if (mixed && playback.state === "ready") expect(await video.evaluate((element: HTMLVideoElement) => element.videoWidth)).toBe(1280);
     const selected = await video.getAttribute("src");
-    expect(selected).not.toBe(audio);
     await reader.locator(".mr-file-body").screenshot({ path: test.info().outputPath("recording-tracks.png") });
     const download = reader.getByRole("link", { name: "Download" });
     await expect(download).toHaveAttribute("href", selected + "?download=1");

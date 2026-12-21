@@ -59,10 +59,12 @@ function EvidenceAccess({ minutes }: { minutes: MeetingSummary }) {
   </details>;
 }
 
-export function RecordingMinutes({ transcript, clocks, play, target }: {
+export function RecordingMinutes({ transcript, recording, clocks, play, target }: {
   transcript: Transcript; recording: RecordingView; clocks: ReplayClocks; play(object: string, seconds: number): void; target?: { summary: string; item: number; revision?: number; segment?: string };
 }) {
   const t = useT(), mounted = useRef(false);
+  const requested = recording.you.role === "owner" && !transcript.edited &&
+    recording.marks.some(mark => mark.kind === "notes" || mark.kind === "privateNotes");
   const [available, setAvailable] = useState(!!target), [id, setId] = useState(target?.summary);
   const linkedItem = useRef<HTMLLIElement>(null), linkedSegment = useRef<HTMLSpanElement>(null);
   const [proposed, setProposed] = useState<number>();
@@ -72,17 +74,22 @@ export function RecordingMinutes({ transcript, clocks, play, target }: {
   const [draft, setDraft] = useState<{ item: number; revision: number; text: string; assigneeId?: string | null; dueDate?: string | null }>();
   const read = useRecordingResult<MeetingSummary>("minutes.summary.get", "summary", id);
   useEffect(() => {
-    let live = true;
+    let live = true, timer: ReturnType<typeof setTimeout>;
     mounted.current = true;
     void serverStatus().then(async status => {
       if (!live || !status?.modules || !("minutes" in status.modules)) return;
       setNativeEditor("exchange" in status.modules);
       if (target) return;
-      const found = await callCapability<{ summary?: string; canGenerate?: boolean }>("minutes.summary.find", { transcript: transcript.id, revision: transcript.revision });
-      if (live) { setId(found.summary); setAvailable(Boolean(found.summary || found.canGenerate)); }
+      async function find(attempt: number) {
+        const found = await callCapability<{ summary?: string; canGenerate?: boolean }>("minutes.summary.find", { transcript: transcript.id, revision: transcript.revision });
+        if (!live) return;
+        if (!found.summary && requested && attempt < 15) timer = setTimeout(() => void find(attempt + 1).catch(() => setAvailable(false)), 2000);
+        else { setId(found.summary); setAvailable(Boolean(found.summary || found.canGenerate)); }
+      }
+      await find(0);
     }).catch(() => { /* An unavailable optional module contributes no reader. */ });
-    return () => { live = mounted.current = false; };
-  }, [transcript.id, transcript.revision, target]);
+    return () => { live = mounted.current = false; clearTimeout(timer); };
+  }, [transcript.id, transcript.revision, target, requested]);
   useEffect(() => {
     if (read.result?.state === "ready" && target) (linkedSegment.current ?? linkedItem.current)?.focus();
   }, [read.result?.id, read.result?.state, target]);

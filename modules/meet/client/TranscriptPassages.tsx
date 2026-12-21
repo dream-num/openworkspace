@@ -93,7 +93,7 @@ export function TranscriptPassages({ transcript, clocks, media, play, refresh, h
               {active && <strong>{t("meet.transcript.current")}</strong>}</div>
             <TranscriptPassage transcript={transcript.id} revision={transcript.revision} segment={segment} writable={Boolean(transcript.you?.edit)} refresh={refresh}
               seek={target && (() => play(target.object, target.seconds))}/>
-            <Button icon={Volume2} disabled={!original} onClick={() => { if (original) play(original.object, original.seconds); }}>{t("meet.transcript.playOriginal")}</Button>
+            {(!original || clocks.get(original.object)?.track) && <Button icon={Volume2} disabled={!original} onClick={() => { if (original) play(original.object, original.seconds); }}>{t("meet.transcript.playOriginal")}</Button>}
           </li>;
         })}
       </ol></>}

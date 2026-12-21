@@ -102,7 +102,7 @@ Follows Google Meet: the lobby before joining, the grid of people, the bar of co
 
 A caller can opt in to a lobby summary on `meet.meeting.get` with `lobby: true`. Only a named host, co-host or invitee with a current non-guest workspace role acting as a person receives it. Meet filters the internal RTC view on the server, excluding the viewer, agents, inactive endpoints and people without admission. The response contains a count and at most three public person summaries. A meeting link, waiting, removal or denial gives no such access. The regular read, meeting lists and RTC roster access remain unchanged. This summary is advisory. Joining still rechecks admission.
 
-The visible lobby refreshes the summary on returning to the tab and every 15 seconds while visible. Errors drop the last names without stopping the local preview. The notes request uses the revision-checked meeting update and writes only `autoCapture.notes`. The organization can independently enable automatic notes.
+The visible lobby refreshes the summary on returning to the tab and every 15 seconds while visible. Errors drop the last names without stopping the local preview. The lobby writes `autoCapture.notes` with explicit `notesAudio` consent and updates `recording` independently. Older transcript-only settings do not start audio capture. The organization can independently enable automatic notes.
 
 The rule for following a Google product, and the screens to capture, are in [docs/ui/references.md](../../docs/ui/references.md).
 

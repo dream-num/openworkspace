@@ -66,7 +66,7 @@ export function RecordingPlayback({ recording, compact = false, target }: { reco
       ) : (
         <div data-segment-id={passage.segmentId} data-anchor-highlight="true">
           <p lang={passage.language}>{passage.text}</p>
-          <button type="button" disabled={!original} onClick={() => { if (original) play(original.object, original.seconds); }}>{t("meet.transcript.playOriginal")}</button>
+          <button type="button" disabled={!original} onClick={() => { if (original) play(original.object, original.seconds); }}>{t(original && !clocks.get(original.object)?.track ? "meet.transcript.playReplay" : "meet.transcript.playOriginal")}</button>
         </div>
       )}
     </section>}

@@ -170,6 +170,7 @@ Decisions so far:
 | [0126](decisions/0126-personal-models.md) | Separate interactive personal keys from enterprise model routing |
 | [0127](decisions/0127-local-recorder.md) | Provision local recording tools independently of deployment permission and automatic capture |
 | [0128](decisions/0128-project-approvals.md) | Use Approvals for project sign-off across the page and program channels |
+| [0129](decisions/0129-meeting-replay.md) | Keep a single verified replay for new Meet captures |
 
 ## Rules
 

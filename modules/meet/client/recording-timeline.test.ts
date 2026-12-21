@@ -62,3 +62,17 @@ for (const format of ["mp4", "webm"]) test(`a selected ${format} mix follows eve
   assert.equal(meetingTime(clocks.get(mix.name), 2.1), undefined);
   assert.equal(meetingTime(clocks.get(mix.name), 2.5), 2500);
 });
+
+test("citations use the only remaining replay at meeting time, respecting gaps and a late microphone", () => {
+  const mic = track("a", "microphone", [part(0, 1000, 1500), part(1, 1500, 3000)]);
+  const timeline = { startedAt: 0, gaps: [{ startMs: 2000, endMs: 2200 }] };
+  const cue = passage("a", 1600, 1750, 1);
+  for (const format of ["ogg", "mp4", "webm"]) {
+    const mix = { ...object("a", "meeting." + format, 5000), track: undefined, mediaType: format === "ogg" ? "audio/ogg" : "video/" + format };
+    const clocks = replayClocks({ tracks: [mic], objects: [mix], timeline });
+    assert.deepEqual(passageTarget(clocks, cue), { object: mix.name, seconds: 1.6 });
+    assert.equal(passageTarget(clocks, passage("a", 1850, 2300)), undefined);
+  }
+  const clocks = replayClocks({ tracks: [mic], objects: [object("a", "a.joined", 2000)], timeline });
+  assert.deepEqual(passageTarget(clocks, cue), { object: "a.joined", seconds: 0.6 });
+});

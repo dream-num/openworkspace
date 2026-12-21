@@ -2,7 +2,7 @@
 
 Meetings with audio, video and screen sharing. Built here, on the calls `modules/rtc` shares with Chat: the media is forwarded by mediasoup in a media service of its own, an optional service reached by URL ([decision 0016](../../docs/decisions/0016-heavy-work-optional-and-queued.md)).
 
-The recording player offers a single MP4, WebM or audio mix when available and retains the individual sources for replay and download.
+AI meeting notes provide a summary, transcript and audio replay. Video recording includes cameras and shared screens in the same replay. The player keeps source selection for older and incomplete captures.
 
 Technical design: [DESIGN.md](DESIGN.md). Implementation plan: [PLAN.md](PLAN.md).
 
@@ -31,7 +31,7 @@ A timed meeting created or rescheduled through Meet observes the same organizati
 
 ## Preparing to join
 
-The lobby helps people **prepare** for a discussion. A named meeting shows its title and, for named members, a limited preview of people already present. A host or co-host can request automatic notes for eligible transcripts. This choice is independent of recording, transcription and delegating the meeting to an agent.
+The lobby helps people **prepare** for a discussion. A named meeting shows its title and, for named members, a limited preview of people already present. A host or co-host can opt into notes with audio or video recording before joining. Agent delegation is independent.
 
 ## Offers to others
 

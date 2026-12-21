@@ -263,7 +263,7 @@ test("MA9: minutes post-back review & Drive card, absent recap access control, a
   }
 });
 
-test("a named meeting previews joined people and lets the host request notes without starting capture", async ({ page, browser }, info) => {
+test("a named meeting previews joined people and lets the host choose audio notes or video before joining", async ({ page, browser }, info) => {
   const server = await freshServer(MODULES);
   const guest = await browser.newPage();
   try {
@@ -281,7 +281,7 @@ test("a named meeting previews joined people and lets the host request notes wit
     await call(guest, server.origin, "meet.session.join", { code: meeting.code, clientKind: "page" });
     await page.goto(url);
     await expect(page.getByText("Lena is in this call")).toBeVisible();
-    const notes = page.getByRole("button", { name: "Request notes for this meeting" });
+    const notes = page.getByRole("button", { name: "AI meeting notes" });
     await expect(notes).toHaveAttribute("aria-pressed", "false");
     await info.attach("lobby-people", { body: await page.screenshot(), contentType: "image/png" });
     await notes.click();
@@ -289,7 +289,14 @@ test("a named meeting previews joined people and lets the host request notes wit
     await page.reload();
     await expect(notes).toHaveAttribute("aria-pressed", "true");
     const saved = await call(page, server.origin, "meet.meeting.get", { meeting: meeting.id });
-    expect(saved.meeting.autoCapture).toEqual({ notes: true, recording: false, transcript: false });
+    expect(saved.meeting.autoCapture).toEqual({ notes: true, notesAudio: true, recording: false, transcript: false });
+    await expect(page.getByText("Save audio and get a summary and transcript.")).toBeVisible();
+    const video = page.getByRole("button", { name: "Video recording", exact: true });
+    await video.click();
+    await expect(video).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByText("Get a summary and transcript linked to the video.")).toBeVisible();
+    await video.click();
+    await expect(video).toHaveAttribute("aria-pressed", "false");
     await notes.click();
     await expect(notes).toHaveAttribute("aria-pressed", "false");
     await expect(page.getByText("Lena is in this call")).toBeVisible();

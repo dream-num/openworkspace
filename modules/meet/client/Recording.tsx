@@ -43,7 +43,10 @@ export function useCallRecording(call: string | undefined) {
 export function RecordingPill({ status }: { status?: CallRecordingStatus }) {
   const t = useT();
   if (!status?.recording || !recordingStates.has(status.recording.state)) return null;
-  return <div className="mr-pill" role="status" aria-live="polite"><span className="mr-dot" aria-hidden="true"/>{t("meet.recording.pill")}</div>;
+  const label = status.recording.notes
+    ? status.recording.mode === "tracks" ? "meet.recording.videoNotesPill" : "meet.recording.notesPill"
+    : "meet.recording.pill";
+  return <div className="mr-pill" role="status" aria-live="polite"><span className="mr-dot" aria-hidden="true"/>{t(label)}</div>;
 }
 
 export function RecordingPanel({ status, refresh, organizer, requested, onRequest, defaultQuality = "standard", onQualityChange }: {
@@ -56,16 +59,28 @@ export function RecordingPanel({ status, refresh, organizer, requested, onReques
   useEffect(() => { void serverStatus().then(server => setModules(server?.modules)); }, []);
   const drive = modules && "files" in modules;
   const minutes = modules && "minutes" in modules;
-  const [includeVideo, setIncludeVideo] = useState(false);
   const [quality, setQuality] = useState<RecordingQuality>(defaultQuality);
   useEffect(() => { setQuality(defaultQuality); }, [defaultQuality]);
-  const [asking, setAsking] = useState<"start" | "stop">();
+  const [asking, setAsking] = useState<"start" | "notes" | "upgrade" | "stop">();
+  const [upgradeId, setUpgradeId] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string>();
   const on = !!status.recording && recordingStates.has(status.recording.state);
-  const act = async (what: "start" | "stop") => {
+  const act = async (what: NonNullable<typeof asking>) => {
     setBusy(true); setProblem(undefined);
-    try { await callCapability(`recording.recording.${what}`, { call: status.call, ...(what === "start" && { mode: includeVideo ? "tracks" : "audio", quality }) }); setAsking(undefined); await refresh(); } catch (error) { setProblem(errorText(error)); } finally { setBusy(false); }
+    try {
+      if (what === "stop") await callCapability("recording.recording.stop", { call: status.call });
+      else {
+        if (what === "upgrade" && (!upgradeId || upgradeId !== running)) return;
+        await callCapability("recording.recording.start", {
+          call: status.call, mode: what === "notes" ? "audio" : "tracks", quality,
+          ...(what === "notes" && { notes: true }), ...(what === "upgrade" && { upgradeRecording: upgradeId }),
+        });
+      }
+      setAsking(undefined);
+      await refresh();
+    } catch (error) { setProblem(errorText(error)); }
+    finally { setBusy(false); }
   };
   const requestNotes = async (recording: string) => {
     setBusy(true);
@@ -77,24 +92,34 @@ export function RecordingPanel({ status, refresh, organizer, requested, onReques
     finally { setBusy(false); }
   };
   const running = status.recording?.state === "recording" ? status.recording.id : undefined;
+  useEffect(() => {
+    if (asking === "upgrade" && upgradeId !== running) setAsking(undefined);
+  }, [asking, upgradeId, running]);
+  const withNotes = status.recording?.notes || (running && requested === running);
   return <div className="mrec">
     <h3 className="mr-title">{t("meet.recording.title")}</h3>
-    <p>{t(on && status.recording?.mode === "tracks" ? "meet.recording.videoTracks" : "meet.recording.tracks")}</p>
-    {on && status.recording?.quality && <p className="mr-quality-badge" data-testid="recording-active-quality">{t("meet.recording.qualityLabel")}: {t(`meet.recording.quality.${status.recording.quality}`)}</p>}
+    <p>{t(!on ? "meet.recording.tracks" : status.recording?.mode === "tracks" ? "meet.recording.videoTracks" : "meet.recording.audioActive")}</p>
+    {on && status.recording?.mode === "tracks" && status.recording.quality && <p className="mr-quality-badge" data-testid="recording-active-quality">{t("meet.recording.qualityLabel")}: {t(`meet.recording.quality.${status.recording.quality}`)}</p>}
     <p>{t(drive ? "meet.recording.drive" : "meet.recording.private")}</p>
     <p className="mr-note">{t("meet.recording.encryption")}</p>
     {status.recording?.state === "finalizing" && <p role="status">{t("meet.recording.saving")}</p>}
-    {problem && <p role="alert" className="mr-problem">{problem}</p>}
+    {!asking && problem && <p role="alert" className="mr-problem">{problem}</p>}
     {on ? <button type="button" className="mr-action" disabled={!status.stop.allowed || busy} title={status.stop.reason} onClick={() => setAsking("stop")}>{t("meet.recording.stop")}</button>
       : <button type="button" className="mr-action" disabled={!status.start.allowed || busy} title={status.start.reason} onClick={() => setAsking("start")}>{t("meet.recording.start")}</button>}
-    {organizer && minutes && running && (requested === running
+    {minutes && organizer && !on && <>
+      <p>{t("meet.green.notesHint")}</p>
+      <button type="button" className="mr-action" disabled={!status.start.allowed || busy} onClick={() => setAsking("notes")}>{t("meet.recording.startNotes")}</button>
+    </>}
+    {running && status.recording?.mode === "audio" && status.stop.allowed &&
+      <button type="button" className="mr-action" disabled={busy} onClick={() => { setUpgradeId(running); setAsking("upgrade"); }}>{t("meet.recording.addVideo")}</button>}
+    {organizer && minutes && running && (withNotes
       ? <p role="status">{t("meet.recording.notesRequested")}</p>
       : <><p>{t("meet.recording.notesScope")}</p><button type="button" className="mr-action" disabled={busy} onClick={() => void requestNotes(running)}>{t("meet.recording.requestNotes")}</button></>)}
     {!on && !status.start.allowed && status.start.reason && <p className="mr-note">{status.start.reason}</p>}
-    {asking && <div className="mr-dialog" role="dialog" aria-modal="true" aria-label={t(asking === "start" ? "meet.recording.confirmTitle" : "meet.recording.stopTitle")}>
-      <h2>{t(asking === "start" ? "meet.recording.confirmTitle" : "meet.recording.stopTitle")}</h2>
-      <p>{t(asking === "start" ? "meet.recording.confirmText" : "meet.recording.stopText")}</p>
-      {asking === "start" && <label className="mr-source"><input type="checkbox" checked={includeVideo} onChange={event => setIncludeVideo(event.target.checked)}/>{t("meet.recording.includeVideo")}</label>}
+    {asking && <div className="mr-dialog" role="dialog" aria-modal="true" aria-label={t(asking === "stop" ? "meet.recording.stopTitle" : "meet.recording.confirmTitle")}>
+      <h2>{t(asking === "stop" ? "meet.recording.stopTitle" : "meet.recording.confirmTitle")}</h2>
+      <p>{t(asking === "stop" ? "meet.recording.stopText" : "meet.recording.confirmText")}</p>
+      {asking !== "stop" && <p>{t(asking === "notes" ? "meet.green.notesHint" : asking === "upgrade" ? "meet.recording.upgradeHint" : "meet.green.videoHint")}</p>}
       {asking === "start" && <label className="mr-quality">
         <span>{t("meet.recording.qualityLabel")}</span>
         <SelectControl
@@ -110,9 +135,10 @@ export function RecordingPanel({ status, refresh, organizer, requested, onReques
           {recordingQualities.map(option => <option key={option} value={option}>{t(`meet.recording.quality.${option}`)}</option>)}
         </SelectControl>
       </label>}
+      {problem && <p role="alert" className="mr-problem">{problem}</p>}
       <div className="mr-buttons">
         <button type="button" onClick={() => setAsking(undefined)}>{t("meet.recording.cancel")}</button>
-        <button type="button" className="mr-confirm" disabled={busy} onClick={() => void act(asking)}>{t(asking === "start" ? "meet.recording.confirmStart" : "meet.recording.confirmStop")}</button>
+        <button type="button" className="mr-confirm" disabled={busy} onClick={() => void act(asking)}>{t(asking === "stop" ? "meet.recording.confirmStop" : "meet.recording.confirmStart")}</button>
       </div>
     </div>}
   </div>;

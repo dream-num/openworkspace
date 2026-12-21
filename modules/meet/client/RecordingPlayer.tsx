@@ -45,7 +45,7 @@ export function RecordingPlayer({ recording, clocks, position, onSelect, onMedia
     const track = recording.tracks.find(item => item.object === name || item.segments.some(part => part.object === name));
     if (!track && (name === meetingMixes.mp4.name || name === meetingMixes.webm.name)) {
       const format = name === meetingMixes.mp4.name ? "MP4" : "WebM";
-      return recording.tracks.some(item => item.kind === "audio" && item.object)
+      return recording.tracks.some(item => item.kind === "audio" && item.segments.some(part => part.state === "valid"))
         ? t("meet.recording.combinedVideo", { format }) : t("meet.recording.videoOnly", { format });
     }
     if (!track && name === meetingMixes.ogg.name) return t("meet.recording.combinedAudio");

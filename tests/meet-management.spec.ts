@@ -355,12 +355,12 @@ test("shared-screen recording quality, automatic capture controls, Drive transcr
     await page.getByRole("button", { name: "Host controls", exact: true }).click();
     await expect(page.getByTestId("host-autocapture")).toBeVisible();
     await page.getByTestId("autocapture-recording").check();
-    await page.getByTestId("autocapture-transcript").check();
+    await expect(page.getByTestId("autocapture-transcript")).toHaveCount(0);
     await page.getByTestId("autocapture-notes").check();
     await page.getByTestId("autocapture-quality").selectOption("screen_hd");
     await expect.poll(async () => (await post("meet.meeting.get", { meeting: meeting.id })).body.meeting.autoCapture).toEqual({
       recording: true,
-      transcript: true,
+      notesAudio: true,
       notes: true,
       quality: "screen_hd",
     });

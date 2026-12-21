@@ -57,7 +57,11 @@ export function RecordingTranscript({ recording, clocks, media, play, compact }:
   recording: RecordingView; clocks: ReplayClocks; media: HTMLMediaElement | null; compact?: boolean; play(object: string, seconds: number): void;
 }) {
   const t = useT();
-  const [expanded, setExpanded] = useState(!compact);
+  const notes = recording.marks.some(mark => mark.kind === "notes" || mark.kind === "privateNotes");
+  const [expanded, setExpanded] = useState(!compact || notes);
+  const owner = recording.you.role === "owner";
+  const waiting = owner && (recording.transcription === "follows" || notes) && recording.transcription !== "queue_full";
+  const replayOnly = !recording.tracks.some(track => track.source === "microphone" && (track.object || track.segments.some(part => part.object)));
   const [installed, setInstalled] = useState(false), [loaded, setLoaded] = useState(false);
   const [id, setId] = useState<string>();
   const [revision, setRevision] = useState<number>();
@@ -67,14 +71,20 @@ export function RecordingTranscript({ recording, clocks, media, play, compact }:
   const mounted = useRef(false);
   useEffect(() => {
     mounted.current = true;
-    let live = true;
+    let live = true, timer: ReturnType<typeof setTimeout>;
+    async function find(attempt: number) {
+      const found = await callCapability<{ transcript?: string }>("transcription.transcript.find", { recording: recording.id, sourceRevision: recording.revision });
+      if (!live) return;
+      if (!found.transcript && waiting && attempt < 15) timer = setTimeout(() => void find(attempt + 1).catch(() => setLoaded(true)), 2000);
+      else { setId(found.transcript); setLoaded(true); }
+    }
     void serverStatus().then(async status => {
       if (!live || !status?.modules || !("transcription" in status.modules)) return;
-      const found = await callCapability<{ transcript?: string }>("transcription.transcript.find", { recording: recording.id, sourceRevision: recording.revision });
-      if (live) { setInstalled(true); setId(found.transcript); setLoaded(true); }
-    }).catch(() => { /* An unavailable optional module contributes no reader. */ });
-    return () => { live = mounted.current = false; };
-  }, [recording.id, recording.revision]);
+      setInstalled(true);
+      await find(0);
+    }).catch(() => { if (live) setInstalled(false); });
+    return () => { live = mounted.current = false; clearTimeout(timer); };
+  }, [recording.id, recording.revision, waiting]);
   async function request() {
     setOperation("request"); setProblem(undefined);
     try {
@@ -120,10 +130,15 @@ export function RecordingTranscript({ recording, clocks, media, play, compact }:
     } catch (error) { if (mounted.current) setProblem(errorText(error)); }
     finally { if (mounted.current) setOperation(undefined); }
   }
-  if (!installed || !loaded || (!id && !["owner", "manager", "editor"].includes(recording.you.role ?? ""))) return null;
+  if (!installed) return null;
+  if (!loaded) return waiting ? <p role="status">{t("meet.recording.preparingNotes")}</p> : null;
+  if (!id && !["owner", "manager", "editor"].includes(recording.you.role ?? "")) return null;
+  if (!id && replayOnly && (!owner || (!waiting && recording.transcription !== "queue_full"))) return null;
   const trigger = compact && <Button expanded={expanded} onClick={() => setExpanded(!expanded)}>{t("meet.transcript.title")}</Button>;
   if (!expanded) return trigger;
-  return <>{trigger}<section aria-label={t("meet.transcript.title")} className="mr-transcript">
+  return <>{trigger}
+    {result?.state === "ready" && <RecordingMinutes key={result.id + ":" + result.revision} transcript={result} recording={recording} clocks={clocks} play={play}/>}
+    <section aria-label={t("meet.transcript.title")} className="mr-transcript">
     <h2>{t("meet.transcript.title")}</h2>
     {!id && <>
       {recording.transcription === "queue_full" && recording.you.role === "owner" && <p role="status">{t("meet.transcript.queueFull")}</p>}
@@ -164,6 +179,5 @@ export function RecordingTranscript({ recording, clocks, media, play, compact }:
       {result.state === "ready" && !result.segments.length && <p>{t("meet.transcript.silence")}</p>}
     </>}
   </section>
-    {result?.state === "ready" && <RecordingMinutes key={result.id + ":" + result.revision} transcript={result} recording={recording} clocks={clocks} play={play}/>}
   </>;
 }

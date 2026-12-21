@@ -104,6 +104,15 @@ export function passageTarget(clocks: ReplayClocks, passage: TranscriptSegment, 
     const seconds = fileSeconds(clock, passage);
     if (seconds !== undefined) return { object, seconds };
   }
+  // After cleanup, citations retain the original source ids but use the replay's meeting clock.
+  if (clocks.size === 1) {
+    const [[object, clock]] = clocks;
+    if (clock.track && (clock.track.id !== passage.sourceTrack || clock.part !== undefined ||
+        !clock.track.segments.some(part => part.index === passage.sourceSegment && !part.object &&
+          part.startMs <= passage.startMs && passage.endMs <= part.endMs))) return;
+    const seconds = fileSeconds(clock, passage);
+    if (seconds !== undefined) return { object, seconds };
+  }
 }
 
 export function currentPassages(clock: TrackClock | undefined, seconds: number, passages: TranscriptSegment[]) {
