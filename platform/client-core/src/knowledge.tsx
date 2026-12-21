@@ -371,7 +371,7 @@ function SearchBody({ files, initial = "", scope, name, newTab, zone = displayTi
       </section>}
     </div>
     {current && !rows.length && !passages.length && !results.nextCursor && !error && <div className="ws-empty" role="status">
-      <Search size={32} aria-hidden/><strong>{t("workspace.search.empty")}</strong><span>{t("workspace.search.tryAgain")}</span>
+      <Search size={48} aria-hidden/><strong>{t("workspace.search.empty")}</strong><span>{t("workspace.search.tryAgain")}</span>
     </div>}
     {!query && !browse && fullPage && <p className="ws-empty">{t(drive && !filters.type ? "workspace.search.hint" : "workspace.search.enter")}</p>}
   </>;
