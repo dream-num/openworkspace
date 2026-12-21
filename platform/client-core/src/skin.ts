@@ -135,8 +135,10 @@ export const skinClasses: readonly string[] = [
   "sign-in-text", "sign-in-ways", "small",
   "source-contact", "source-directory", "source-external", "source-group", "source-label", "source-other",
   "sr-only", "starred", "styled", "template-cover-inset", "text-button", "toast", "univer-host", "univer-mount", "whole", "with-arrow", "workspace-help",
-  "ws-ask", "ws-chip", "ws-chip-row", "ws-filters", "ws-knowledge", "ws-options", "ws-owner-filter", "ws-query",
-  "ws-result-badge", "ws-result-card", "ws-result-head", "ws-result-meta", "ws-result-snippet", "ws-search-close", "ws-search-page", "ws-sources",
+  "ws-actions", "ws-apps", "ws-ask", "ws-chip", "ws-chip-row", "ws-choice", "ws-copy", "ws-empty", "ws-filters", "ws-group",
+  "ws-heading", "ws-hit", "ws-kind", "ws-knowledge", "ws-options", "ws-query",
+  "ws-result-badge", "ws-result-card", "ws-result-head", "ws-result-meta", "ws-result-snippet", "ws-search-close", "ws-search-page",
+  "ws-selected", "ws-sources", "ws-star", "ws-when",
 ];
 
 /**

@@ -1,24 +1,29 @@
 import { pendingButton } from "./ui/usePendingAction";
 import { AgentEntryMark } from "./AgentEntryMark";
 import { LoadingBar } from "./ui/LoadingBar";
-import { SelectControl } from "./ui/Select";
+import { Select } from "./ui/Select";
 import { displayDate, type WorkspaceFile } from "./model";
-import { Fragment, useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { Fragment, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { FILE_RESOURCE_TYPE } from "@open-workspace/core/files";
 import { passageAnchorHref } from "@open-workspace/core/anchors";
 import { conversationRoute, isInternalRoute } from "@open-workspace/core/navigation";
-import { passageFields, type KnowledgeAnswer, type KnowledgePassage, type KnowledgeSearchInput, type KnowledgeSearchPage, type PassageField } from "@open-workspace/core/knowledge";
+import type { KnowledgeAnswer, KnowledgePassage, KnowledgeSearchInput, KnowledgeSearchPage } from "@open-workspace/core/knowledge";
 import type { ResourceRef } from "@open-workspace/core/resource";
-import { addDays, createTimeService, epochMilliseconds } from "@open-workspace/intl/time";
+import { changeFilters, defaults, fileConstraints, searchCatalog, searchRequest, type SearchFilters } from "./search-filters";
+import { FileMark, SearchControls, sourceIcon, sourceLabel, type SearchSource } from "./SearchControls";
+import { nameFilter } from "./names";
+import { composing } from "./text";
 import { AiReportProblemMenu } from "./AiReportProblemItem";
-import { appById, appName } from "./apps";
+import { appById, describe } from "./apps";
 import { callCapability } from "./capabilities";
 import { useLocale, useT } from "./i18n";
-import { displayTimeZone } from "./localization";
-import { uploadIcon } from "./uploads";
-import { errorText, Modal, ProductIcon } from "./shell";
-import { Search, X } from "./ui/icons";
+import { displayNumber, displayTimeZone } from "./localization";
+import { uploadFormatLabel, uploadIcon } from "./uploads";
+import { errorText, filePath, Modal, ProductIcon } from "./shell";
+import { Search, Star, X } from "./ui/icons";
 import { loadSkinPart } from "./interface";
+
+import "./search.css";
 
 void loadSkinPart("knowledge");
 
@@ -36,25 +41,10 @@ function columnName(column: number) {
   return label;
 }
 
-const sourceModuleMessages: Record<string, string> = {
-  minutes: "workspace.search.source.minutes",
-  transcription: "workspace.search.source.transcription",
-  todos: "workspace.search.source.todos",
-};
-
-function sourceLabel(module: string, type: string, t: (id: string) => string): string {
-  if (module === "automation" && type.endsWith(".externalRef")) return t("workspace.search.source.externalRecords");
-  if (module === "projects" && type.endsWith(".policy")) return t("workspace.search.source.policies");
-  const app = appById(module);
-  if (app) return appName(app);
-  const messageId = sourceModuleMessages[module];
-  return messageId ? t(messageId) : module;
-}
-
 function highlightedSnippet(text: string, query?: string): ReactNode {
   const trimmed = query?.trim();
   if (!trimmed) return text;
-  const terms = [...new Set(trimmed.split(/\s+/).filter(term => term.length >= 2))].slice(0, 8);
+  const terms = [...new Set(trimmed.split(/\s+/))].slice(0, 8);
   if (!terms.length) return text;
   const escaped = terms.map(term => term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
   const pattern = new RegExp(`(${escaped.join("|")})`, "gi");
@@ -63,12 +53,13 @@ function highlightedSnippet(text: string, query?: string): ReactNode {
   return parts.map((part, idx) => idx % 2 === 1 ? <mark key={idx}>{part}</mark> : <Fragment key={idx}>{part}</Fragment>);
 }
 
-export function PassageLinks({ passages, files, name, newTab, highlight, action }: {
+export function PassageLinks({ passages, files, name, newTab, highlight, action, compact }: {
   passages: KnowledgePassage[];
   files?: WorkspaceFile[];
   name?(source: KnowledgePassage): string | undefined;
   newTab?: boolean;
   highlight?: string;
+  compact?: boolean;
   action?(source: KnowledgePassage): ReactNode;
 }) {
   const t = useT();
@@ -81,13 +72,21 @@ export function PassageLinks({ passages, files, name, newTab, highlight, action 
     const badge = sourceLabel(moduleId, source.resource.type, t);
     const file = source.resource.type === FILE_RESOURCE_TYPE ? catalog?.get(source.resource.id) : undefined;
     const Upload = file?.kind === "upload" ? uploadIcon(file) : undefined;
-    const label = name?.(source) ?? file?.name ?? badge ?? t("workspace.search.openSource");
+    const knownTitle = name?.(source) ?? file?.name;
+    const label = knownTitle ?? badge ?? t("workspace.search.openSource");
     const position = anchor.kind === "cell" ? columnName(anchor.column) + (anchor.row + 1)
       : anchor.kind === "range" ? columnName(anchor.startColumn) + (anchor.startRow + 1) + "–" + columnName(anchor.endColumn) + (anchor.endRow + 1)
       : anchor.kind === "page" ? t("workspace.search.page", { number: anchor.page })
       : anchor.kind === "outsideRecord" ? (anchor.field ? `${anchor.recordId} · ${anchor.field}` : anchor.recordId)
       : anchor.kind === "minutes" || anchor.kind === "transcriptSegment" ? Math.floor(anchor.startMs / 60000) + ":" + String(Math.floor(anchor.startMs / 1000) % 60).padStart(2, "0") : "";
     const when = source.updatedAt > 0 ? displayDate(source.updatedAt, locale, { dateStyle: "medium" }) : "";
+    if (compact) {
+      const first = source.text.split("\n", 1)[0].trim();
+      const title = knownTitle ?? (first && first.length <= 120 ? first : badge);
+      const snippet = first === title ? source.text.slice(source.text.indexOf(first) + first.length).trim() : source.text;
+      return <Result key={source.id} title={title} href={href} newTab={newTab} file={file} app={moduleId} badge={badge}
+        position={position} when={when} query={highlight} snippet={snippet} action={action?.(source)}/>;
+    }
     return <li key={source.id} className="ws-result-card">
       <div className="ws-result-head">
         {Upload ? <Upload size={20}/> : <ProductIcon kind={file?.kind ?? moduleId} size={20}/>}
@@ -102,21 +101,48 @@ export function PassageLinks({ passages, files, name, newTab, highlight, action 
   })}</ol>;
 }
 
-const fieldLabels: Record<PassageField, string> = {
-  body: "workspace.search.fields.body", formula: "workspace.search.fields.formula", chart: "workspace.search.fields.chart",
-  namedRange: "workspace.search.fields.namedRange", comment: "workspace.search.fields.comment", record: "workspace.search.fields.record",
-};
-const datePresets = ["any", "today", "week", "month", "custom"] as const;
-type DatePreset = typeof datePresets[number];
-const datePresetLabels: Record<DatePreset, string> = {
-  any: "workspace.search.anyTime",
-  today: "workspace.search.today",
-  week: "workspace.search.past7Days",
-  month: "workspace.search.past30Days",
-  custom: "workspace.search.customDates",
-};
+interface NameMatch {
+  title: string;
+  href: string;
+  app: string;
+  badge: string;
+  file?: WorkspaceFile;
+}
 
-const time = createTimeService();
+function Result({ file, app, title, href, badge, position, when, query, snippet, newTab, action }: Omit<NameMatch, "href"> & {
+  href?: string; position?: string; when?: string; query?: string; snippet?: string; newTab?: boolean; action?: ReactNode;
+}) {
+  const kind = file?.kind === "upload" ? uploadFormatLabel(file) : file && describe(file.kind).label;
+  const text = <bdi>{highlightedSnippet(title, query)}</bdi>;
+  return <li className="ws-hit">
+    {file ? <FileMark kind={file.kind} file={file}/> : <ProductIcon kind={sourceIcon(app)} size={20}/>}
+    <div className="ws-copy">
+      <div>
+        {href ? <a href={href} aria-label={title} target={newTab ? "_blank" : undefined} rel={newTab ? "noopener noreferrer" : undefined}>{text}</a>
+          : <strong>{text}</strong>}
+        {file?.starred && <Star size={16} filled aria-hidden/>}
+        {position && <small>{position}</small>}
+      </div>
+      {snippet && <blockquote className="ws-result-snippet" dir="auto">{highlightedSnippet(snippet, query)}</blockquote>}
+    </div>
+    <span className="ws-kind">{kind ?? badge}</span>
+    {when && <span className="ws-when">{when}</span>}
+    {action}
+  </li>;
+}
+
+function NameResults({ rows, query, newTab }: { rows: NameMatch[]; query: string; newTab?: boolean }) {
+  const t = useT(), locale = useLocale();
+  const [limit, setLimit] = useState(5);
+  return <section className="ws-group" aria-label={t("workspace.search.names")}>
+    <div className="ws-heading"><h3>{t("workspace.search.names")}</h3><span>{displayNumber(rows.length)}</span></div>
+    <ol className="ws-sources">{rows.slice(0, limit).map(row =>
+      <Result key={row.href} {...row} query={query} newTab={newTab}
+        when={row.file && displayDate(row.file.modifiedAt, locale, { dateStyle: "medium" })}/>)}</ol>
+    {rows.length > limit && <button type="button" className="text-button" onClick={() => setLimit(limit + 12)}>{t("workspace.search.moreNames")}</button>}
+  </section>;
+}
+
 type Place = { place?: ResourceRef; module?: string; label: string };
 
 interface SearchBodyProps {
@@ -130,115 +156,159 @@ interface SearchBodyProps {
   barSearch?: {
     query: string;
     formRef: React.RefObject<HTMLFormElement | null>;
-    nameMatches?(filters: KnowledgeSearchInput, passages: KnowledgePassage[]): ReactNode;
+    input: React.RefObject<HTMLInputElement | null>;
+    nameMatches?(query: string): NameMatch[];
+    advanced: boolean;
+    setAdvanced(open: boolean): void;
   };
   action?(source: KnowledgePassage): ReactNode;
 }
 
+interface Results extends KnowledgeSearchPage {
+  request: KnowledgeSearchInput;
+  filters: SearchFilters;
+}
+
+// The Workbench field lives in the shell, outside the search page. Keep ordinary Tab and link
+// activation intact while letting either field reach the results directly.
+function useResultNavigation(input: React.RefObject<HTMLInputElement | null>, list: React.RefObject<HTMLDivElement | null>) {
+  useEffect(() => {
+    const field = input.current, region = list.current;
+    if (!field || !region) return;
+    function move(event: KeyboardEvent) {
+      if (composing(event) || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+      const links = [...region!.querySelectorAll<HTMLAnchorElement>(".ws-hit a")];
+      const index = links.findIndex(link => link === event.target);
+      if (index < 0 && event.target !== field) return;
+      const next = event.key === "ArrowDown" ? links[index + 1] : index === 0 ? field : links[index - 1];
+      if (next) { event.preventDefault(); next.focus(); }
+    }
+    field.addEventListener("keydown", move);
+    region.addEventListener("keydown", move);
+    return () => { field.removeEventListener("keydown", move); region.removeEventListener("keydown", move); };
+  }, [input, list]);
+}
+
 function SearchBody({ files, initial = "", scope, name, newTab, zone = displayTimeZone(), inputRef, barSearch, action }: SearchBodyProps) {
-  const t = useT();
-  const fallbackInput = useRef<HTMLInputElement>(null);
-  const input = inputRef ?? fallbackInput;
+  const t = useT(), locale = useLocale();
   const [words, setQuery] = useState(initial), [local, setLocal] = useState(Boolean(scope));
-  const query = barSearch?.query ?? words;
-  const [person, setPerson] = useState(""), [datePreset, setDatePreset] = useState<DatePreset>("any");
-  const [from, setFrom] = useState(""), [to, setTo] = useState("");
-  const [type, setType] = useState(""), [sources, setSources] = useState<{ type: string; module: string }[]>([]);
-  const [field, setField] = useState<PassageField | "">("");
-  const [results, setResults] = useState<KnowledgeSearchPage & { filters: KnowledgeSearchInput }>();
+  const query = (barSearch?.query ?? words).trim();
+  const [advanced, setAdvanced] = useState(false);
+  const [filters, setFilters] = useState(defaults);
+  const [sources, setSources] = useState<SearchSource[]>([]);
+  const [results, setResults] = useState<Results>();
   const [answer, setAnswer] = useState<KnowledgeAnswer>();
   const [busy, setBusy] = useState<"sources" | "answer">(), [error, setError] = useState("");
   const turn = useRef(0);
   const pending = useRef<AbortController>(undefined);
   const timer = useRef<number>(undefined);
+  const ownInput = useRef<HTMLInputElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const input = inputRef ?? barSearch?.input ?? ownInput;
+  useResultNavigation(input, list);
   const Identity = appById("agent")?.Identity;
+  const fullPage = !inputRef;
+  const place = local ? scope?.place : undefined;
+  const module = local ? scope?.module : undefined;
+  const visibleSources = sources.filter(source => !module || module === source.module);
+  // The whole file catalog cannot stand in for the contents of a particular folder or meeting.
+  const drive = !place && visibleSources.some(source => source.type === FILE_RESOURCE_TYPE) ? files : undefined;
+  const catalog = useMemo(() => searchCatalog(drive ?? [], filters, zone),
+    [drive, files, filters.kind, filters.location, filters.starred, filters.owner, zone]);
+  const invalid = filters.date === "custom" && Boolean(filters.from && filters.to && filters.from > filters.to);
+  const namesOnly = filters.titleOnly || filters.kind === "folder";
+  const browse = Boolean(drive && !query && filters.type === FILE_RESOURCE_TYPE && !filters.field && !filters.person.trim());
+  const canRun = !invalid && Boolean(query || browse);
 
-  function invalidate() {
+  function cancel() {
     ++turn.current;
     window.clearTimeout(timer.current);
     pending.current?.abort();
-    setResults(undefined); setAnswer(undefined); setBusy(undefined); setError("");
   }
 
-  function resolveBounds(preset: DatePreset, customFrom: string, customTo: string): { from?: number; to?: number } {
-    if (preset === "any") return {};
-    if (preset === "custom") {
-      return {
-        from: customFrom ? epochMilliseconds(time.dayBounds(customFrom, zone).start) : undefined,
-        to: customTo ? epochMilliseconds(time.dayBounds(customTo, zone).end) : undefined,
-      };
-    }
-    const days = preset === "today" ? 0 : preset === "week" ? 7 : 30;
-    return { from: epochMilliseconds(time.dayBounds(addDays(time.today(zone), -days), zone).start) };
-  }
-
-  function request(overrides?: { type?: string; preset?: DatePreset; person?: string; field?: PassageField | ""; from?: string; to?: string }): KnowledgeSearchInput {
-    const nextType = overrides?.type ?? type;
-    const nextPreset = overrides?.preset ?? datePreset;
-    const nextPerson = overrides?.person ?? person;
-    const nextField = overrides?.field ?? field;
-    const bounds = resolveBounds(nextPreset, overrides?.from ?? from, overrides?.to ?? to);
-    return {
-      query: query.trim(), ranking: "keyword", limit: 12,
-      ...(local && scope ? { place: scope.place, module: scope.module } : {}),
-      person: nextPerson.trim() || undefined,
-      type: nextType.trim() || undefined,
-      field: nextField || undefined,
-      ...bounds,
-    };
-  }
-
-  async function runSearch(req: KnowledgeSearchInput, cursor?: string) {
-    if (!req.query) return;
-    const run = ++turn.current;
-    window.clearTimeout(timer.current);
-    pending.current?.abort();
+  async function runSearch(cursor?: string) {
+    if (!canRun) return;
+    cancel();
+    const run = turn.current;
     const controller = new AbortController();
     pending.current = controller;
     setBusy("sources"); setError(""); setAnswer(undefined);
-    if (!cursor) setResults(undefined);
     try {
-      const page = await callCapability<KnowledgeSearchPage>("knowledge.search", { ...req, cursor }, { signal: controller.signal });
+      const request = cursor && results ? results.request : { ...searchRequest(query, filters, zone), place, module };
+      // Knowledge pages are permission checked. A file filter can empty a page, so keep its cursor
+      // and never treat a page with a continuation as a negative answer.
+      const page: KnowledgeSearchPage = namesOnly || !query ? { passages: [] }
+        : await callCapability("knowledge.search", { ...request, cursor, limit: fileConstraints(filters) ? 100 : request.limit }, { signal: controller.signal });
       if (run !== turn.current) return;
-      setResults(prior => ({ ...page, filters: req, passages: cursor ? [...prior?.passages ?? [], ...page.passages] : page.passages }));
-    } catch (e) { if (run === turn.current) setError(errorText(e)); }
-    finally { if (run === turn.current) setBusy(undefined); }
-  }
-
-  function search(event?: FormEvent, cursor?: string) {
-    event?.preventDefault();
-    void runSearch(request(), cursor);
+      setResults(prior => ({ ...page, request, filters, passages: cursor ? [...prior?.passages ?? [], ...page.passages] : page.passages }));
+    } catch (e) {
+      if (run === turn.current) {
+        if (!cursor) setResults(undefined);
+        setError(errorText(e));
+      }
+    } finally { if (run === turn.current) setBusy(undefined); }
   }
 
   useEffect(() => {
-    let live = true;
-    void callCapability<{ sources: { type: string; module: string }[] }>("knowledge.source.list").then(page => { if (live) setSources(page.sources); }, () => {});
-    if (initial.trim()) void runSearch({ query: initial.trim(), ranking: "keyword", limit: 12, ...(scope ? { place: scope.place, module: scope.module } : {}) });
-    return () => { live = false; ++turn.current; pending.current?.abort(); };
+    const controller = new AbortController();
+    void callCapability<{ sources: SearchSource[] }>("knowledge.source.list", {}, { signal: controller.signal })
+      .then(page => setSources(page.sources), () => {});
+    return () => controller.abort();
   }, []);
 
-  // The shell and the advanced filters share one delay. Submit the form with the latest field values.
-  function changeFilter() {
-    invalidate();
-    if (!barSearch) return;
-    timer.current = window.setTimeout(() => barSearch.formRef.current?.requestSubmit(), 300);
-  }
-
   useEffect(() => {
-    if (!barSearch) return;
-    changeFilter();
-    return () => window.clearTimeout(timer.current);
-  }, [barSearch?.query, barSearch?.formRef]);
+    cancel();
+    setBusy(undefined); setError(""); setAnswer(undefined);
+    if (!canRun) { setResults(undefined); return; }
+    // Debounce typing in either entry point. Enter bypasses the delay and cancels the scheduled request.
+    timer.current = window.setTimeout(() => void runSearch(), 250);
+    return cancel;
+  }, [query, filters, place?.id, module, zone, browse]);
+
+  const current = results && results.filters === filters && results.request.query === query;
+  const passages = useMemo(() => {
+    if (!results) return [];
+    const filtered = fileConstraints(results.filters)
+      ? results.passages.filter(item => item.resource.type === FILE_RESOURCE_TYPE && catalog.has(item.resource.id))
+      : results.passages;
+    if (!fullPage) return filtered;
+    // The title is already the link on a body hit. Prefer its precise anchor and retain distinct passages.
+    const title = (item: KnowledgePassage) => item.anchor.kind === "file" && item.text === catalog.get(item.resource.id)?.name;
+    const content = new Set(filtered.filter(item => item.resource.type === FILE_RESOURCE_TYPE && !title(item)).map(item => item.resource.id));
+    return filtered.filter(item => item.resource.type !== FILE_RESOURCE_TYPE || !content.has(item.resource.id) || !title(item));
+  }, [results, catalog, fullPage]);
+
+  const names = useMemo((): NameMatch[] => {
+    if (!results || !drive) return [];
+    const { request } = results;
+    if (request.field || request.person || (request.type && request.type !== FILE_RESOURCE_TYPE)) return [];
+    const found = new Set(passages.filter(item => item.resource.type === FILE_RESOURCE_TYPE).map(item => item.resource.id));
+    const matches = nameFilter(request.query, locale);
+    const matched: WorkspaceFile[] = [];
+    for (const file of catalog.values()) {
+      if (found.has(file.id) || (request.from !== undefined && file.modifiedAt < request.from)
+        || (request.to !== undefined && file.modifiedAt >= request.to) || !matches(file.name)) continue;
+      matched.push(file);
+    }
+    return matched.sort((a, b) => b.modifiedAt - a.modifiedAt).map(file => ({
+      file, title: file.name, href: filePath(file), app: "drive", badge: describe(file.kind).label,
+    }));
+  }, [results, passages, drive, catalog, locale]);
+  const request = results?.request;
+  const otherNames = request && !request.type && !request.field && !request.person && request.from === undefined && request.to === undefined
+    ? barSearch?.nameMatches?.(request.query) : undefined;
+  const rows = otherNames?.length ? names.concat(otherNames) : names;
 
   async function ask() {
-    if (!results?.passages.length) return;
+    if (!current || !passages.length) return;
     const run = ++turn.current;
     setBusy("answer"); setAnswer(undefined); setError("");
     try {
-      const { query: question, ...filters } = request();
+      const { query: question, ...constraints } = results.request;
       const result = await callCapability<KnowledgeAnswer>("knowledge.answer", {
-        ...filters, question,
-        evidence: results.passages.slice(0, filters.limit).map(({ id, revision }) => ({ id, revision })),
+        ...constraints, question,
+        evidence: passages.slice(0, constraints.limit).map(({ id, revision }) => ({ id, revision })),
       });
       if (run === turn.current) setAnswer(result);
     } catch (e) {
@@ -249,96 +319,56 @@ function SearchBody({ files, initial = "", scope, name, newTab, zone = displayTi
     } finally { if (run === turn.current) setBusy(undefined); }
   }
 
-  const visibleSources = sources.filter(source => !local || !scope?.module || scope.module === source.module);
-  const hasFilters = Boolean(type || datePreset !== "any" || person.trim() || field);
-  const names = results && barSearch?.nameMatches?.(results.filters, results.passages);
-
-  function selectApp(nextType: string) {
-    invalidate();
-    setType(nextType);
-    if (query.trim()) void runSearch(request({ type: nextType }));
-  }
-
-  function selectDate(nextPreset: DatePreset) {
-    invalidate();
-    setDatePreset(nextPreset);
-    if (nextPreset !== "custom") { setFrom(""); setTo(""); }
-    if (query.trim() && nextPreset !== "custom") void runSearch(request({ preset: nextPreset, from: "", to: "" }));
-  }
-
-  function clearFilters() {
-    invalidate();
-    setType(""); setDatePreset("any"); setFrom(""); setTo(""); setPerson(""); setField("");
-    if (query.trim()) void runSearch(request({ type: "", preset: "any", from: "", to: "", person: "", field: "" }));
-  }
-
+  const showAdvanced = barSearch?.advanced ?? advanced;
+  const toggleAdvanced = barSearch?.setAdvanced ?? setAdvanced;
   return <>
-    <form onSubmit={search} ref={barSearch?.formRef}>
+    <form ref={barSearch?.formRef} onSubmit={event => {
+      event.preventDefault();
+      if (canRun) { toggleAdvanced(false); void runSearch(); }
+      input.current?.focus();
+    }}>
       {!barSearch && <div className="ws-query">
-        <Search size={20}/>
-        <input type="search" ref={input} value={query} required maxLength={2000} aria-label={t("workspace.search.query")}
-          placeholder={t("workspace.search.query")} onChange={e => { invalidate(); setQuery(e.target.value); }}/>
+        <Search size={20} aria-hidden/>
+        <input type="search" ref={input} value={words} maxLength={2000} aria-label={t("workspace.search.query")}
+          placeholder={t("workspace.search.query")} onChange={e => setQuery(e.target.value)}/>
         <button type="submit">{t("workspace.search.run")}</button>
       </div>}
-
-      <div className="ws-chip-row" role="group" aria-label={t("workspace.search.appFilters")}>
-        <button type="button" className="ws-chip" aria-pressed={!type} onClick={() => selectApp("")}>{t("workspace.search.allSources")}</button>
-        {visibleSources.map(source => (
-          <button key={source.type} type="button" className="ws-chip" aria-pressed={type === source.type}
-            onClick={() => selectApp(type === source.type ? "" : source.type)}>
-            {sourceLabel(source.module, source.type, t)}
-          </button>
-        ))}
-      </div>
-
-      <div className="ws-chip-row" role="group" aria-label={t("workspace.search.dateFilters")}>
-        {datePresets.map(preset => (
-          <button key={preset} type="button" className="ws-chip" aria-pressed={datePreset === preset}
-            onClick={() => selectDate(preset)}>
-            {t(datePresetLabels[preset])}
-          </button>
-        ))}
-        <input type="text" className="ws-owner-filter" value={person} aria-label={t("workspace.search.person")}
-          placeholder={t("workspace.search.ownerPlaceholder")} onChange={e => { changeFilter(); setPerson(e.target.value); }}/>
-        {barSearch && <button type="submit" className="text-button">{t("workspace.search.run")}</button>}
-        {hasFilters && <button type="button" className="text-button" onClick={clearFilters}>{t("workspace.search.clearFilters")}</button>}
-      </div>
-
-      <div className="ws-options">
-        {scope && <label>{t("workspace.search.scope")}<SelectControl value={local ? "place" : "workspace"} onChange={e => { invalidate(); setType(""); setLocal(e.target.value === "place"); }}>
-          <option value="place">{scope.label}</option><option value="workspace">{t("workspace.search.workspace")}</option></SelectControl></label>}
-        <details open={datePreset === "custom"}><summary>{t("workspace.search.filters")}</summary><div className="ws-filters">
-          <label>{t("workspace.search.source")}<SelectControl value={type} onChange={e => { changeFilter(); setType(e.target.value); }}>
-            <option value="">{t("workspace.search.allSources")}</option>{visibleSources.map(source =>
-              <option key={source.type} value={source.type}>{sourceLabel(source.module, source.type, t)}</option>)}</SelectControl></label>
-          <label>{t("workspace.search.field")}<SelectControl value={field} onChange={e => { changeFilter(); setField(e.target.value as PassageField | ""); }}>
-            <option value="">{t("workspace.search.all")}</option>{passageFields.map(f => <option key={f} value={f}>{t(fieldLabels[f])}</option>)}</SelectControl></label>
-          <label>{t("workspace.search.from")}<input type="date" value={from} max={to} onChange={e => { changeFilter(); setDatePreset("custom"); setFrom(e.target.value); }}/></label>
-          <label>{t("workspace.search.to")}<input type="date" value={to} min={from} onChange={e => { changeFilter(); setDatePreset("custom"); setTo(e.target.value); }}/></label>
-        </div></details>
-      </div>
+      {scope && <Select label={t("workspace.search.scope")} value={local ? "place" : "workspace"}
+        onChange={e => { setFilters(defaults); setLocal(e.target.value === "place"); setResults(undefined); }}>
+        <option value="place">{scope.label}</option><option value="workspace">{t("workspace.search.workspace")}</option>
+      </Select>}
+      <SearchControls sources={visibleSources} files={drive}
+        filters={filters} advanced={showAdvanced} setAdvanced={toggleAdvanced} zone={zone}
+        update={patch => setFilters(value => changeFilters(value, patch))}/>
     </form>
-
+    {invalid && <p role="alert">{t("workspace.search.invalidDate")}</p>}
     {busy === "sources" ? <LoadingBar label={t("workspace.search.loading")}/> : busy && <p role="status">{t("workspace.search.answering")}</p>}
-    {error && <p role="alert">{error}</p>}
+    {error && <p role="alert">{error} <button type="button" className="text-button" onClick={() => void runSearch()}>{t("workspace.search.retry")}</button></p>}
     {answer && <section aria-live="polite">
       <div className="ws-result-head">
         <p>{answer.found ? answer.answer : t("workspace.search.noAnswer")}</p>
-        {answer.found && <AiReportProblemMenu outputId={`search-answer:${query.trim().slice(0, 120)}`} outputKind="search_result"/>}
+        {answer.found && <AiReportProblemMenu outputId={`search-answer:${query.slice(0, 120)}`} outputKind="search_result"/>}
       </div>
       {answer.found && <PassageLinks files={files} passages={answer.sources} name={name} newTab={newTab} highlight={query}/>}</section>}
-    {results?.unavailableModules?.length ? <p role="status">{t("workspace.search.partial", { sources: results.unavailableModules.join(", ") })}</p> : null}
-    {names}
-    {results && (results.passages.length > 0 || results.nextCursor || !names) && <section aria-label={t("workspace.search.sources")}>
-      <div className="ws-result-head">
-        <h3>{t("workspace.search.sources")}</h3>
-        {results.passages.length > 0 && <AiReportProblemMenu outputId={`search:${query.trim().slice(0, 120)}`} outputKind="search_result"/>}
-      </div>
-      {results.passages.length ? <>{Identity && <Identity>{identity => identity?.active && <button type="button" className="ws-ask" {...pendingButton(busy === "answer", Boolean(busy))} onClick={() => void ask()}>
-        <AgentEntryMark size={24}/>{t("workspace.search.ask", { name: identity.name })}</button>}</Identity>}
-        <PassageLinks files={files} passages={results.passages} name={name} newTab={newTab} highlight={query} action={action}/></> : !results.nextCursor && <p>{t("workspace.search.empty")}</p>}
-      {results.nextCursor && <button type="button" className="text-button" disabled={Boolean(busy)} onClick={() => search(undefined, results.nextCursor)}>{t("workspace.search.more")}</button>}
-    </section>}
+    {results?.unavailableModules?.length ? <p role="status">{t("workspace.search.partial", { sources: results.unavailableModules.map(id => sourceLabel(id, "", t)).join(", ") })}</p> : null}
+    <div ref={list} aria-busy={busy === "sources"}>
+      {results && rows.length > 0 && <NameResults key={JSON.stringify(results.request)} rows={rows} query={results.request.query} newTab={newTab}/>}
+      {results && (passages.length > 0 || results.nextCursor) && <section className="ws-group" aria-label={t("workspace.search.sources")}>
+        <div className="ws-heading">
+          <h3>{t("workspace.search.sources")}</h3>
+          <span>{displayNumber(passages.length)}{results.nextCursor && "+"}</span>
+          {passages.length > 0 && <AiReportProblemMenu outputId={`search:${results.request.query.slice(0, 120)}`} outputKind="search_result"/>}
+          {passages.length > 0 && Identity && <Identity>{identity => identity?.active && <button type="button" className="ws-ask" {...pendingButton(busy === "answer", Boolean(busy || !current))} onClick={() => void ask()}>
+            <AgentEntryMark size={20}/>{t("workspace.search.ask", { name: identity.name })}</button>}</Identity>}
+        </div>
+        <PassageLinks files={files} passages={passages} name={name} newTab={newTab} highlight={results.request.query} action={action} compact={fullPage}/>
+        {results.nextCursor && <button type="button" className="text-button" disabled={Boolean(busy || !current)} onClick={() => void runSearch(results.nextCursor)}>{t("workspace.search.more")}</button>}
+      </section>}
+    </div>
+    {current && !rows.length && !passages.length && !results.nextCursor && !error && <div className="ws-empty" role="status">
+      <Search size={32} aria-hidden/><strong>{t("workspace.search.empty")}</strong><span>{t("workspace.search.tryAgain")}</span>
+    </div>}
+    {!query && !browse && fullPage && <p className="ws-empty">{t(drive && !filters.type ? "workspace.search.hint" : "workspace.search.enter")}</p>}
   </>;
 }
 
@@ -346,7 +376,7 @@ function SearchBody({ files, initial = "", scope, name, newTab, zone = displayTi
 export function UnifiedSearch(props: Omit<SearchBodyProps, "inputRef">) {
   const t = useT();
   return <section className="ws-search-page" aria-label={t("workspace.search.title")}>
-    <header><h2>{t("workspace.search.title")}</h2></header>
+    <header><h2>{t(props.barSearch ? "workspace.searchResults" : "workspace.search.title")}</h2></header>
     <SearchBody {...props}/>
   </section>;
 }

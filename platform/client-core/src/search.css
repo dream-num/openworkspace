@@ -1,0 +1,99 @@
+@layer ow-components {
+.ws-search-page, .ws-knowledge { container: search / inline-size; min-width: 0; }
+.ws-search-page { flex: none; }
+.ws-knowledge form > .ow-ui-field { margin-block: 10px; }
+.ws-apps {
+  display: flex; align-items: stretch; gap: 4px; overflow-x: auto;
+  border-block-end: 1px solid var(--ow-color-outline-variant);
+}
+.ws-query + .ws-apps { margin-block-start: 12px; }
+.ws-apps button {
+  position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border: 0; background: transparent; color: var(--ow-color-on-surface-variant); cursor: pointer;
+  min-height: var(--ow-control-height-44); padding: 0 14px; border-radius: var(--ow-radius-8) var(--ow-radius-8) 0 0;
+  font: inherit; font-weight: var(--ow-font-weight-medium); font-size: var(--ow-font-size-14); white-space: nowrap;
+}
+.ws-apps button:hover { background: var(--ow-color-state-hover); }
+.ws-apps button:focus-visible { outline: 2px solid var(--ow-color-focus-ring); outline-offset: -2px; }
+.ws-apps :is([aria-pressed="true"], .ws-selected) { color: var(--ow-color-primary); }
+.ws-apps :is([aria-pressed="true"], .ws-selected)::after {
+  content: ""; position: absolute; inset-inline: 12px; inset-block-end: 0; height: 3px;
+  background: currentColor; border-radius: var(--ow-radius-4) var(--ow-radius-4) 0 0;
+}
+.ws-chip-row, .ws-options:not(:empty) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-block-start: 12px; }
+.ws-chip-row .ws-chip, .ws-options .ws-chip { gap: 6px; max-width: 100%; font-size: var(--ow-font-size-14); }
+.ws-chip bdi { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ws-chip svg, .ws-hit svg, .ws-choice svg { flex: none; }
+.ws-choice { display: flex; align-items: center; gap: 10px; }
+.ws-choice > svg:last-child { margin-inline-start: auto; }
+.ws-filters {
+  margin-block-start: 12px; display: grid; align-items: end; padding: 16px; gap: 14px 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(195px, 100%), 1fr));
+  background: var(--ow-color-surface); color: var(--ow-color-on-surface);
+  border: 1px solid var(--ow-color-outline-variant); border-radius: var(--ow-radius-16);
+}
+.ws-filters > * { min-width: 0; }
+.ws-filters .ws-star { display: flex; align-items: center; gap: 6px; min-height: var(--ow-control-height-40); cursor: pointer; }
+.ws-actions { grid-column: 1 / -1; display: flex; align-items: center; justify-content: end; gap: 12px; }
+.ws-heading {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: var(--ow-control-height-36);
+  margin-block: 14px 6px;
+}
+.ws-heading h3, .ws-group .ws-heading h3 { margin: 0; }
+.ws-heading > span { color: var(--ow-color-on-surface-variant); font-size: var(--ow-font-size-14); }
+.ws-heading .ws-ask { margin-inline-start: auto; padding: 6px 14px; min-height: var(--ow-control-height-32); font-size: var(--ow-font-size-14); }
+.ws-search-page .ws-group .ws-sources {
+  display: block; margin: 0; background: var(--ow-color-surface); color: var(--ow-color-on-surface);
+  border-radius: var(--ow-radius-16); border: 1px solid var(--ow-color-outline-variant);
+}
+.ws-group .ws-sources:empty { display: none; }
+.ws-hit {
+  position: relative; display: grid; align-items: center; gap: 16px; padding: 14px 20px;
+  grid-template-columns: 24px minmax(0, 1fr) minmax(110px, 16%) minmax(100px, 13%);
+  min-height: var(--ow-control-height-56); box-sizing: border-box;
+  font-size: var(--ow-font-size-14); line-height: 1.45;
+}
+.ws-hit:first-child { border-start-start-radius: inherit; border-start-end-radius: inherit; }
+.ws-hit:last-child { border-end-start-radius: inherit; border-end-end-radius: inherit; }
+.ws-hit + .ws-hit { border-block-start: 1px solid var(--ow-color-outline-variant); }
+.ws-hit:has(a):hover { background: var(--ow-color-state-hover); }
+.ws-hit:has(a:focus-visible) { outline: 2px solid var(--ow-color-focus-ring); outline-offset: -2px; }
+.ws-copy > div { display: flex; align-items: center; min-width: 0; gap: 8px; }
+.ws-copy :is(a, strong) {
+  color: inherit; text-decoration: none; font-weight: var(--ow-font-weight-medium);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; outline: none;
+}
+.ws-copy a::after { content: ""; position: absolute; inset: 0; }
+.ws-copy a:hover { color: var(--ow-color-primary); }
+.ws-copy mark { background: transparent; color: inherit; font-weight: var(--ow-font-weight-bold); }
+.ws-copy .ws-result-snippet {
+  margin-block-start: 4px; white-space: normal; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+}
+.ws-kind, .ws-when, .ws-copy small {
+  color: var(--ow-color-on-surface-variant); font-size: var(--ow-font-size-13); overflow-wrap: anywhere;
+}
+.ws-when { text-align: end; }
+.ws-empty { display: grid; justify-items: center; gap: 10px; padding: 52px 12px; font-size: var(--ow-font-size-14); text-align: center; color: var(--ow-color-on-surface-variant); }
+.ws-empty strong { color: var(--ow-color-on-surface); font-size: var(--ow-font-size-16); }
+@container search (max-width: 760px) {
+  .ws-apps button { padding-inline: 8px; gap: 5px; }
+  .ws-hit { padding-inline: 14px; gap: 12px; }
+}
+@container search (max-width: 560px) {
+  .ws-apps { gap: 0; }
+  .ws-apps button { font-size: var(--ow-font-size-13); padding-inline: 7px; flex-grow: 1; }
+  .ws-apps button > .product-icon, .ws-apps button > svg:first-child { display: none; }
+  .ws-chip-row .ws-chip { font-size: var(--ow-font-size-13); padding-inline: 10px; min-height: var(--ow-control-height-36); }
+  .ws-hit { grid-template-columns: 20px minmax(0, 1fr) auto; gap: 4px 12px; padding-block: 12px; }
+  .ws-copy { grid-column: 2 / -1; }
+  .ws-kind { grid-column: 2; }
+  .ws-when { grid-column: 3; }
+  .ws-when, .ws-kind { font-size: var(--ow-font-size-12); }
+  .ws-filters { padding: 12px; gap: 10px; }
+  .ws-actions { position: sticky; inset-block-end: 0; background: var(--ow-color-surface); padding-block: 8px; }
+  .ws-actions .primary { flex: 1; }
+  .ws-chip-row .ws-chip[aria-expanded]:not([aria-haspopup]) { order: -1; }
+  .ws-search-page > header:has(+ form > .ws-apps) { display: none; }
+}
+}

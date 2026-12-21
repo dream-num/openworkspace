@@ -1,6 +1,7 @@
-import { createContext, useContext, useRef, type HTMLAttributes, type ReactNode } from "react";
+import { createContext, useContext, useRef, type HTMLAttributes, type ReactNode, type RefObject } from "react";
 import { useT } from "../i18n";
-import { Search, X } from "../ui/icons";
+import { Search, SlidersHorizontal, X } from "../ui/icons";
+import { composing } from "../text";
 import { pageSurfaceFrame } from "./own";
 import type { PageSurfaceProps } from "./places";
 import { useRegisterPageSurface } from "./shell-store";
@@ -18,15 +19,17 @@ export function SurfaceSidebar({ as: Tag = "nav", action, listClassName, childre
 }
 
 /** Standard search input used in `PageSurface` `barSearch` places (renders as `.ph-search` in inline bars and lifts cleanly to topBar in persistent shells). */
-export function SurfaceSearchBox({ label, value, maxLength, onChange, onSearch }: {
+export function SurfaceSearchBox({ label, value, maxLength, onChange, onSearch, advanced }: {
   label: string;
   value: string;
   maxLength?: number;
   onChange: (value: string) => void;
   onSearch?: () => void;
+  advanced?: { open: boolean; active: boolean; toggle(): void; input: RefObject<HTMLInputElement | null> };
 }) {
   const t = useT();
-  const field = useRef<HTMLInputElement>(null);
+  const fallback = useRef<HTMLInputElement>(null);
+  const field = advanced?.input ?? fallback;
   return (
     <form className="ph-search" role="search" onSubmit={event => {
       event.preventDefault();
@@ -42,8 +45,14 @@ export function SurfaceSearchBox({ label, value, maxLength, onChange, onSearch }
         maxLength={maxLength}
         value={value}
         onChange={(event) => onChange(event.target.value)}
+        onKeyDown={event => {
+          if (advanced && event.key === "Escape" && !composing(event)) {
+            event.preventDefault();
+            onChange("");
+          }
+        }}
       />
-      {value && (
+      {(value || advanced?.active) && (
         <button
           type="button"
           aria-label={t("workspace.clearSearch")}
@@ -53,6 +62,8 @@ export function SurfaceSearchBox({ label, value, maxLength, onChange, onSearch }
           <X size={24}/>
         </button>
       )}
+      {advanced && <button type="button" aria-label={t("workspace.search.advanced")} title={t("workspace.search.advanced")}
+        aria-expanded={advanced.open} onClick={advanced.toggle}><SlidersHorizontal size={24}/></button>}
     </form>
   );
 }
