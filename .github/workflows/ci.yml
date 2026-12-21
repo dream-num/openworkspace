@@ -225,6 +225,12 @@ jobs:
           node --experimental-strip-types --no-warnings=ExperimentalWarning --test
           # Its own lockfile is outside pnpm check's install: decision 0019's rule is applied to it here (item 7).
           node ../../scripts/licenses.mjs --service services/call-voice
+      # Generating the client starts the API with all default modules, including Mail.
+      - name: Exercise the minimum supported Node.js runtime
+        if: needs.changes.outputs.full == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.7.0
       - if: needs.changes.outputs.full == 'true'
         run: pnpm build:client
       - if: needs.changes.outputs.full == 'true'

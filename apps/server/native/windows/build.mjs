@@ -20,7 +20,7 @@ async function download(url, digest, file) {
 }
 
 export async function stageWindows(directory, tarball) {
-  if (process.platform !== "win32" || process.arch !== "x64") throw new Error("Build the MSI on Windows x64 with Node 24.");
+  if (process.platform !== "win32" || process.arch !== "x64") throw new Error("Build the MSI on Windows x64 with Node.js 24.x (24.7.0 or later).");
   const bundle = join(directory, "runtime");
   const version = await stageRuntime(bundle, tarball, "win32");
   await rename(join(bundle, "bin/node.exe"), join(directory, "node.exe"));

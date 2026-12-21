@@ -330,7 +330,7 @@ type NodeArgon2Callback = (
 
 const nodeArgon2 = (nodeCrypto as unknown as { argon2?: NodeArgon2Callback }).argon2;
 if (!nodeArgon2) {
-  throw new Error("Node.js 24 built-in crypto.argon2 is required.");
+  throw new Error("Mail requires built-in crypto.argon2. Use Node.js 24.7.0 or later.");
 }
 const argon2Async = promisify(nodeArgon2);
 const ARGON2ID_MEMORY_KIB = 19456;

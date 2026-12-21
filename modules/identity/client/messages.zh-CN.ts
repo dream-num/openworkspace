@@ -308,7 +308,7 @@ export default {
   "identity.connect.deviceCode": "打开终端显示的链接，输入设备码并确认组织。这条命令只申请读取权限。如需编辑文件，请将参数改为 --scope \"read write\" 后重新登录。",
   "identity.connect.localCli": "无需登录。请先确认终端已退出其他工作区，再运行下方命令。如果使用 PowerShell，请先将 $env:WORKSPACE_SERVER 设为工作区地址，再运行 pnpm cli skills get core。",
   "identity.connect.install": "安装",
-  "identity.connect.installLater": "命令行尚未发布到公共软件仓库。在 open-workspace 仓库根目录使用 Node.js 24 和 pnpm，先运行一次 pnpm install --frozen-lockfile，再使用 pnpm cli。",
+  "identity.connect.installLater": "命令行尚未发布到公共软件仓库。在 dream-num/openworkspace 仓库根目录使用 Node.js 24.7.0 或更高版本和 pnpm，先运行一次 pnpm install --frozen-lockfile，再使用 pnpm cli。",
   "identity.connect.lead": "通过 MCP 接入外部客户端，或在终端使用 CLI。工作区启用账号后，您可以选择授权范围，随时在“我的智能体”中撤销授权。",
   "identity.connect.mcpLead": "适用于所有助理，包括聊天应用和手机上的助理：把这个地址交给它即可，无需安装任何内容。",
   "identity.connect.mcpTitle": "使用 MCP",

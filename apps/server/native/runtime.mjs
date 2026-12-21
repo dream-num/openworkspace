@@ -4,8 +4,9 @@ import { dirname, join, resolve } from "node:path";
 
 /** Install the application on the builder so a native system package starts without a registry or system Node. */
 export async function stageRuntime(bundle, tarball, platform) {
-  if (process.platform !== platform || !["arm64", "x64"].includes(process.arch) || process.versions.node.split(".")[0] !== "24") {
-    throw new Error("Use the official Node 24 x64 or arm64 distribution on the target operating system and architecture.");
+  const [major, minor] = process.versions.node.split(".").map(Number);
+  if (process.platform !== platform || !["arm64", "x64"].includes(process.arch) || major !== 24 || minor < 7) {
+    throw new Error("Use an official Node.js 24.x release (24.7.0 or later) for x64 or arm64 on the target operating system and architecture.");
   }
   const windows = platform === "win32";
   const nodeRoot = windows ? dirname(process.execPath) : dirname(dirname(process.execPath));

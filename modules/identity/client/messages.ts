@@ -305,7 +305,7 @@ export default {
   "identity.connect.deviceCode": "Open the link shown in the terminal, enter the code and confirm the organization. This command requests read access. To edit files, sign in again with --scope \"read write\".",
   "identity.connect.localCli": "No sign-in is needed. Run the command below in a terminal signed out of other workspaces. In PowerShell, set $env:WORKSPACE_SERVER to the workspace address first, then run pnpm cli skills get core.",
   "identity.connect.install": "Install",
-  "identity.connect.installLater": "The command line is not on the public registry yet. Use Node.js 24 and pnpm in the open-workspace repository. Run pnpm install --frozen-lockfile once, then use pnpm cli.",
+  "identity.connect.installLater": "The command line is not on the public registry yet. Use Node.js 24.7.0 or later and pnpm in the dream-num/openworkspace repository. Run pnpm install --frozen-lockfile once, then use pnpm cli.",
   "identity.connect.lead": "Use MCP to connect a client or run the CLI from a terminal. With accounts enabled, you choose what each app can do and can revoke its access in My agents.",
   "identity.connect.mcpLead": "For every assistant, also in a chat app or on a phone: give it this address. Nothing is installed.",
   "identity.connect.mcpTitle": "With MCP",
