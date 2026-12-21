@@ -17,7 +17,7 @@ import { useLiveEvents } from "@open-workspace/client-core/live";
 import { Menu, type MenuEntry } from "@open-workspace/client-core/ui/Menu";
 import { PeoplePicker } from "@open-workspace/client-core/people/PeoplePicker";
 import { errorText, Modal, Popover, ProductIcon } from "@open-workspace/client-core/shell";
-import { BlurOn, BookOpen, ChartColumn, Check, ChevronDown, ChevronUp, ClipboardList, Copy, EllipsisVertical, FileText, Hand, Image as BackgroundIcon, Info, Lock, Maximize, MessageSquare, Mic, MicOff, Minus, Monitor, PhoneOff, PictureInPicture, ScreenRecord, ScreenShare, Search, Settings, ShieldCheck, SwitchCamera, UserPlus, Users, Video, VideoOff, Volume2, X } from "@open-workspace/client-core/ui/icons";
+import { BlurOn, BookOpen, ChartColumn, Check, ChevronDown, ChevronUp, ClipboardList, Copy, EllipsisVertical, FileText, Hand, Image as BackgroundIcon, Info, Lock, Maximize, MessageSquare, Mic, MicOff, Minus, Monitor, Pencil, PhoneOff, PictureInPicture, ScreenRecord, ScreenShare, Search, Settings, ShieldCheck, SwitchCamera, UserPlus, Users, Video, VideoOff, Volume2, X } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { actionOfSource, hosts, supportsPersonalAgent, type CallAction, type CallSnapshot, type CallView, type JoinAnswer, type ListeningState } from "@open-workspace/core/call";
 import type { RaisedHand } from "@open-workspace/core/call-invitations";
@@ -42,9 +42,8 @@ import { MicrophoneLevel, routeSpeaker, SpeakerTest } from "./AudioCheck";
 import { LobbyNetworkCheck } from "./NetworkCheck";
 import { hasTurnRelayServer } from "./call/network-check";
 import { AssistantPanel } from "./AssistantPanel";
-import { LobbyNotes, LobbyPeople } from "./LobbyDetails";
-import { Avatar, MEET_EVENTS, type MeetingView } from "./common";
-import { recordingQualities, type RecordingQuality } from "@open-workspace/core/call-artifacts";
+import { LobbyPeople, notesEnabled, ScheduledNotes } from "./LobbyDetails";
+import { Avatar, MEET_EVENTS, MEETING_ORIGIN, type MeetingView } from "./common";
 import { go } from "./Meet";
 import { AttendanceControl } from "./Attendance";
 import { MeetingRecordings, RecordingPanel, RecordingPill, useCallRecording } from "./Recording";
@@ -150,7 +149,7 @@ function ScopedRoom({ kind, id, answer, phone, keptKey, storageKey, dismiss, tak
     if (kind !== "meeting") return;
     const request = ++reading.current;
     loading.current = true;
-    void callCapability<{ meeting: MeetingView }>("meet.meeting.get", { code: id, lobby: inLobby })
+    return callCapability<{ meeting: MeetingView }>("meet.meeting.get", { code: id, lobby: inLobby })
       .then(result => {
         if (!valid.current || request !== reading.current) return;
         setReadError(undefined);
@@ -162,7 +161,7 @@ function ScopedRoom({ kind, id, answer, phone, keptKey, storageKey, dismiss, tak
         setReadError(errorText(error));
       }).finally(() => { if (request === reading.current) loading.current = false; });
   }, [kind, id, inLobby]);
-  useEffect(loadMeeting, [loadMeeting]);
+  useEffect(() => { void loadMeeting(); }, [loadMeeting]);
   // Pre-join viewers do not receive the call's private participant events.
   useEffect(() => {
     if (!inLobby) return;
@@ -171,11 +170,13 @@ function ScopedRoom({ kind, id, answer, phone, keptKey, storageKey, dismiss, tak
     document.addEventListener("visibilitychange", refresh);
     return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", refresh); };
   }, [inLobby, loadMeeting]);
-  const updateLobby = (next: MeetingView) => {
+  const applyMeeting = (next: MeetingView) => {
     reading.current++;
     loading.current = false;
-    setMeeting(previous => previous?.call?.id && previous.call.id === next.call?.id
-      ? { ...next, lobby: previous.lobby } : next);
+    setMeeting(previous => {
+      if (previous?.id === next.id && previous.revision > next.revision) return previous;
+      return previous?.call?.id && previous.call.id === next.call?.id ? { ...next, lobby: previous.lobby } : next;
+    });
   };
   useLiveEvents(["meet.listening.*", "meet.agent.*", MEET_EVENTS.meetings, MEET_EVENTS.attendeeAgentChanged, MEET_EVENTS.hostDelegated, MEET_EVENTS.externalInvited], loadMeeting, loadMeeting);
 
@@ -474,7 +475,7 @@ function ScopedRoom({ kind, id, answer, phone, keptKey, storageKey, dismiss, tak
   if (!joined) {
     if (kind === "call" || joining) return <div className="mg-wait" role="status">{t("meet.room.joining")}</div>;
     // Joining with the microphone or the camera turned on is the act that opens them in the call (RTC-010).
-    return <GreenRoom backgrounds={backgrounds} meeting={meeting} phone={phone} noise={noise} mediaPrefs={mediaPrefs.prefs} relayOnly={relayOnly} onRelayOnlyChange={setRelayOnly} onUpdatePrefs={(patch) => void mediaPrefs.update(patch)} onMeetingChanged={updateLobby} onRefresh={loadMeeting} onJoin={(on, choice) => { local.join(on, choice); void enter(); }}/>;
+    return <GreenRoom backgrounds={backgrounds} meeting={meeting} phone={phone} noise={noise} mediaPrefs={mediaPrefs.prefs} relayOnly={relayOnly} onRelayOnlyChange={setRelayOnly} onUpdatePrefs={(patch) => void mediaPrefs.update(patch)} onMeetingChanged={applyMeeting} onRefresh={loadMeeting} onJoin={(on, choice) => { local.join(on, choice); void enter(); }}/>;
   }
   if (joined.admission.outcome === "wait") return <div className="me"><h1>{t("meet.wait.asking")}</h1><p>{t("meet.wait.text")}</p>
     {problem && <p role="alert">{problem}</p>}<button type="button" className="me-home" onClick={() => void leave()}>{t("meet.wait.cancel")}</button></div>;
@@ -487,9 +488,12 @@ function ScopedRoom({ kind, id, answer, phone, keptKey, storageKey, dismiss, tak
   const mayEnd = may("call.end") && (people.length > 1 || waiting.length > 0);
   const self = people.find((person) => person.id === snapshot.you.participant);
   const count = participantCount(people.length, snapshot.stage);
+  const meetingCapture = snapshot.call.origin.type === MEETING_ORIGIN;
+  const panelTitle = (name: keyof typeof panelIcons) =>
+    name === "recording" && meetingCapture ? t("meet.green.notes") : t(`meet.panel.${name}`);
   function panelButton(name: keyof typeof panelIcons) {
-    const Icon = panelIcons[name];
-    const label = t(`meet.panel.${name}`);
+    const Icon = name === "recording" && meetingCapture ? Pencil : panelIcons[name];
+    const label = panelTitle(name);
     const hint = name === "sources" || name === "activities" ? t(`meet.hint.${name}`) : label;
     return <button type="button" data-tooltip={hint} aria-label={label} aria-description={name === "people" ? count : undefined} aria-pressed={panel === name}
       onClick={() => setPanel(panel === name ? undefined : name)}>
@@ -627,8 +631,8 @@ function ScopedRoom({ kind, id, answer, phone, keptKey, storageKey, dismiss, tak
       {person.hand && <span className="mc-hand" aria-label={t("meet.call.handRaised")}><Hand size={20} filled/></span>}
     </div>;
   });
-  const PanelIcon = panel && panelIcons[panel];
-  const moderation = panel === "host" && host && <Host snapshot={snapshot} meeting={meeting} reactionsEnabled={reactions.enabled} onReactionsToggle={(next) => void reactions.setEnabled(next)} onMeetingChanged={loadMeeting}/>;
+  const PanelIcon = panel === "recording" && meetingCapture ? Pencil : panel && panelIcons[panel];
+  const moderation = panel === "host" && host && <Host snapshot={snapshot} meeting={meeting} onSaved={applyMeeting} reactionsEnabled={reactions.enabled} onReactionsToggle={(next) => void reactions.setEnabled(next)} onMeetingChanged={loadMeeting}/>;
   const agentSlot = mayAsk && placed && <div ref={setAgentHeader} className="mc-agent-slot"/>;
   const micHint = !ringing && snapshot.call.mode === "direct" && people.length > 1 && state?.phase === "live"
     && own.microphone === "off" && !whyNot("media.publishAudio") && !own.busy.includes("microphone") &&
@@ -673,7 +677,7 @@ function ScopedRoom({ kind, id, answer, phone, keptKey, storageKey, dismiss, tak
     </p>}
     {recording.status && !recording.status.recording && !recording.status.start.allowed &&
       (meeting?.you === "host" || meeting?.you === "cohost") &&
-      (meeting.autoCapture?.recording || (meeting.autoCapture?.notes && meeting.autoCapture.notesAudio)) &&
+      (meeting.autoCapture?.recording || notesEnabled(meeting.autoCapture)) &&
       <p className="mc-banner mc-banner-warn" role="alert">{t("meet.recording.unavailable")}</p>}
     {notice && <div className="mc-banner mc-media-notice" role="status">{t(notice)}</div>}
     {stoppedByHost && <p className="mc-banner" role="status">{t("meet.call.stoppedByHost")}</p>}
@@ -720,8 +724,8 @@ function ScopedRoom({ kind, id, answer, phone, keptKey, storageKey, dismiss, tak
       style={{ "--mc-columns": Math.max(1, Math.ceil(Math.sqrt(tiles.length))) } as CSSProperties}>{tiles}</div>}
     {panel === "effects" && <BackgroundPanel effects={effects} prefs={mediaPrefs.prefs} onChange={patch => void mediaPrefs.update(patch)}
       track={own.suspended.includes("camera") ? undefined : own.tracks.camera} mirror={own.facing !== "environment"} onClose={() => setPanel(undefined)}/>}
-    {panel && panel !== "effects" && <aside className="mc-panel" aria-label={t(`meet.panel.${panel}`)}><header>
-      <h2>{PanelIcon && <PanelIcon size={22}/>} {t(`meet.panel.${panel}`)}</h2>
+    {panel && panel !== "effects" && <aside className="mc-panel" aria-label={panelTitle(panel)}><header>
+      <h2>{PanelIcon && <PanelIcon size={22}/>} {panelTitle(panel)}</h2>
       <button type="button" onClick={() => setPanel(undefined)} aria-label={t("meet.close")}><X size={24}/></button></header>
       <div key={panel} className="mc-panel-body">
         {panel === "assistant" && kind === "meeting" && <AssistantPanel call={snapshot.call.id} agent={hosting.agent}/>}
@@ -745,7 +749,7 @@ function ScopedRoom({ kind, id, answer, phone, keptKey, storageKey, dismiss, tak
         {panel === "host" && host && kind === "meeting" && <HostingAgentControls call={snapshot.call.id} meeting={meeting?.id} agent={hosting.agent} listening={currentListening} me={account?.principal?.user.id} refresh={refreshAll}/>}
         {delegation && moderation}
         {panel === "host" && host && kind === "meeting" && meeting && <AfterMeetingControls meeting={meeting} call={snapshot.call.id} delegationRevision={hosting.agent?.delegation?.revision} onMeetingChanged={setMeeting}/>}
-        {panel === "recording" && recording.status && <RecordingPanel status={recording.status} refresh={recording.refresh} organizer={meeting?.you === "host"} requested={notesRequested} onRequest={setNotesRequested} defaultQuality={mediaPrefs.prefs.recordingQuality} onQualityChange={mediaPrefs.setRecordingQuality}/>}
+        {panel === "recording" && recording.status && <RecordingPanel status={recording.status} refresh={recording.refresh} meeting={meetingCapture} modules={recording.modules} organizer={meeting?.you === "host"} requested={notesRequested} onRequest={setNotesRequested} defaultQuality={mediaPrefs.prefs.recordingQuality} onQualityChange={mediaPrefs.setRecordingQuality}/>}
       </div>
     </aside>}</div>
     {host && waiting.length > 0 && panel !== "people" && <div className="mc-knock" role="status">{t("meet.call.waiting", { count: waiting.length, name: waiting[0].user.name })}
@@ -1126,6 +1130,7 @@ function GreenRoom({ backgrounds, meeting, phone, onJoin, onRefresh, noise, medi
   const principal = useSession()?.principal;
   const who = principal?.user;
   const hosting = useHostingAgent(meeting ? { meeting: meeting.id } : undefined);
+  const [savingNotes, setSavingNotes] = useState(false);
   const [audio, setAudio] = useState(false);
   const [video, setVideo] = useState(false);
   const [microphone, setMicrophone] = useState<string>();
@@ -1162,7 +1167,7 @@ function GreenRoom({ backgrounds, meeting, phone, onJoin, onRefresh, noise, medi
   // What the person turned on in the lobby is on in the call, even if joining before the preview opened; a device that could not be opened or stopped here is not asked for again.
   const join = (event: FormEvent) => {
     event.preventDefault();
-    if (elsewhere) return;
+    if (elsewhere || savingNotes) return;
     onJoin({ microphone: audio && !micPreview.problem && micState !== "ended", camera: video && !cameraPreview.problem && cameraState !== "ended" },
       { ...(microphone ? { microphone } : {}), ...(camera ? { camera } : {}), ...(speaker ? { speaker } : {}), ...(phone ? { facing } : {}) });
   };
@@ -1204,7 +1209,7 @@ function GreenRoom({ backgrounds, meeting, phone, onJoin, onRefresh, noise, medi
     {!canChooseSpeaker() || !devices.speakers.length ? <option value="">{t("meet.green.systemSpeaker")}</option> : options(devices.speakers)}
   </SelectControl>;
   const captureOptions = meeting && (meeting.you === "host" || meeting.you === "cohost") &&
-    <LobbyNotes meeting={meeting} onChange={onMeetingChanged} refresh={onRefresh}/>;
+    <ScheduledNotes meeting={meeting} saving={savingNotes} onSaving={setSavingNotes} onChange={onMeetingChanged} refresh={onRefresh}/>;
   const cameraChoice = unlockVideo
     ? <button type="button" className="mg-access" disabled={requesting} onClick={() => void allowDevice("video")}>
       <Video size={18}/>{t("meet.devices.allowVideo")}
@@ -1263,13 +1268,13 @@ function GreenRoom({ backgrounds, meeting, phone, onJoin, onRefresh, noise, medi
         <h1>{meeting?.title || t("meet.green.ready")}</h1>
         {meeting && <LobbyPeople meeting={meeting}/>}
         {!phone && captureOptions}
-        {meeting && meeting.you !== "host" && meeting.you !== "cohost" && (meeting.autoCapture?.recording || (meeting.autoCapture?.notes && meeting.autoCapture.notesAudio)) &&
-          <p role="status">{t(meeting.autoCapture.recording
-            ? meeting.autoCapture.notes && meeting.autoCapture.notesAudio ? "meet.green.bothHint" : "meet.green.videoHint"
+        {meeting && meeting.you !== "host" && meeting.you !== "cohost" && (meeting.autoCapture?.recording || notesEnabled(meeting.autoCapture)) &&
+          <p role="status">{t(meeting.autoCapture?.recording
+            ? notesEnabled(meeting.autoCapture) ? "meet.green.bothHint" : "meet.green.videoHint"
             : "meet.green.notesHint")}</p>}
         {meeting && <LobbyListening agent={hosting.agent} listening={meeting.call?.listening}/>}
         {elsewhere && <p className="mg-elsewhere" role="status">{t("meet.green.elsewhere")}</p>}
-        <button type="submit" className="mg-join" disabled={!meeting || elsewhere} title={elsewhere ? t("meet.green.elsewhere") : undefined}>{asks ? t("meet.green.ask") : t("meet.green.joinNow")}</button>
+        <button type="submit" className="mg-join" disabled={!meeting || elsewhere || savingNotes} title={elsewhere ? t("meet.green.elsewhere") : undefined}>{asks ? t("meet.green.ask") : t("meet.green.joinNow")}</button>
         {phone && captureOptions}
         <Menu trigger={<>{t("meet.green.otherWays")}<ChevronDown size={20}/></>} triggerClassName="mg-other" align="center"
           entries={[{ id: "present", icon: ScreenShare, disabled: true, onSelect: () => {},
@@ -1571,22 +1576,19 @@ function Details({ meeting, call }: { meeting?: MeetingView; call: CallView }) {
   </div>;
 }
 
-function Host({ snapshot, meeting, reactionsEnabled, onReactionsToggle, onMeetingChanged }: { snapshot: CallSnapshot; meeting?: MeetingView; reactionsEnabled: boolean; onReactionsToggle(enabled: boolean): void; onMeetingChanged?: () => void }) {
+function Host({ snapshot, meeting, onSaved, reactionsEnabled, onReactionsToggle, onMeetingChanged }: { snapshot: CallSnapshot; meeting?: MeetingView; onSaved(next: MeetingView): void; reactionsEnabled: boolean; onReactionsToggle(enabled: boolean): void; onMeetingChanged(): void }) {
   const t = useT();
   const [problem, setProblem] = useState<string>();
   const [allowAttending, setAllowAttending] = useState(meeting?.allowAttendingAgents !== false);
   const [access, setAccess] = useState<"open" | "trusted" | "restricted">(meeting?.access ?? "trusted");
   const [guestsAllowed, setGuestsAllowed] = useState(meeting?.guests ?? true);
-  const [autoCapture, setAutoCapture] = useState(meeting?.autoCapture ?? {});
-  const autoCaptureRef = useRef(autoCapture);
-  autoCaptureRef.current = autoCapture;
+  const [savingNotes, setSavingNotes] = useState(false);
   const pendingMeetingUpdates = useRef(0);
   useEffect(() => { setAllowAttending(meeting?.allowAttendingAgents !== false); }, [meeting?.allowAttendingAgents]);
   useEffect(() => {
     if (meeting && pendingMeetingUpdates.current === 0) {
       setAccess(meeting.access);
       setGuestsAllowed(meeting.guests);
-      setAutoCapture(meeting.autoCapture ?? {});
     }
   }, [meeting]);
   const policy = snapshot.call.policy;
@@ -1604,14 +1606,8 @@ function Host({ snapshot, meeting, reactionsEnabled, onReactionsToggle, onMeetin
       setProblem(errorText(error));
     } finally {
       pendingMeetingUpdates.current -= 1;
-      if (pendingMeetingUpdates.current === 0) onMeetingChanged?.();
+      if (pendingMeetingUpdates.current === 0) onMeetingChanged();
     }
-  };
-  const changeAutoCapture = (patch: Partial<NonNullable<MeetingView["autoCapture"]>>) => {
-    const next = { ...autoCaptureRef.current, ...patch };
-    autoCaptureRef.current = next;
-    setAutoCapture(next);
-    void updateMeeting({ autoCapture: patch });
   };
   const updateAttending = async (allowed: boolean) => {
     if (!meeting) return;
@@ -1619,7 +1615,7 @@ function Host({ snapshot, meeting, reactionsEnabled, onReactionsToggle, onMeetin
     setAllowAttending(allowed);
     try {
       await callCapability("meet.meeting.update", { meeting: meeting.id, allowAttendingAgents: allowed });
-      onMeetingChanged?.();
+      onMeetingChanged();
     } catch (error) {
       setAllowAttending(!allowed);
       setProblem(errorText(error));
@@ -1658,30 +1654,8 @@ function Host({ snapshot, meeting, reactionsEnabled, onReactionsToggle, onMeetin
       </>
     )}
     {meeting?.you === "host" && <AttendanceControl key={snapshot.call.id} meeting={meeting.id} call={snapshot.call.id}/>}
-    {meeting && (meeting.you === "host" || meeting.you === "cohost") && (
-      <section className="mhc-autocapture" data-testid="host-autocapture">
-        <h3>{t("meet.host.autoCapture.title")}</h3>
-        <label className="mhc-row"><span>{t("meet.host.autoCapture.recording")}</span>
-          <input type="checkbox" role="switch" data-testid="autocapture-recording" checked={Boolean(autoCapture.recording)}
-            onChange={(event) => changeAutoCapture({ recording: event.target.checked })}
-            aria-label={t("meet.host.autoCapture.recording")}/></label>
-        <label className="mhc-row"><span>{t("meet.host.autoCapture.notes")}</span>
-          <input type="checkbox" role="switch" data-testid="autocapture-notes" checked={Boolean(autoCapture.notes && autoCapture.notesAudio)}
-            onChange={(event) => changeAutoCapture({ notes: event.target.checked, notesAudio: event.target.checked })}
-            aria-label={t("meet.host.autoCapture.notes")}/></label>
-        <label className="mhc-select">
-          <span>{t("meet.recording.qualityLabel")}</span>
-          <SelectControl
-            data-testid="autocapture-quality"
-            aria-label={t("meet.recording.qualityLabel")}
-            value={autoCapture.quality ?? "standard"}
-            onChange={(event) => changeAutoCapture({ quality: event.target.value as RecordingQuality })}
-          >
-            {recordingQualities.map((option) => <option key={option} value={option}>{t(`meet.recording.quality.${option}`)}</option>)}
-          </SelectControl>
-        </label>
-      </section>
-    )}
+    {meeting && (meeting.you === "host" || meeting.you === "cohost") &&
+      <ScheduledNotes inCall meeting={meeting} saving={savingNotes} onSaving={setSavingNotes} onChange={onSaved} refresh={onMeetingChanged}/>}
     <h3>{t("meet.host.letEveryone")}</h3>
     {toggles.map(([label, kind]) => <label key={kind} className="mhc-row"><span>{t(label)}</span>
       <input type="checkbox" role="switch" checked={policy.publish[kind] === "everyone"} onChange={(event) => void update({ publish: { [kind]: event.target.checked ? "everyone" : "hosts" } })} aria-label={t(label)}/></label>)}

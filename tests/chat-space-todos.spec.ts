@@ -368,7 +368,7 @@ test("AGH-231: only the assignee can accept a private assignment from its task c
     await test.info().attach("task-restricted", { body: await grace.screenshot({ animations: "disabled" }), contentType: "image/png" });
 
     await bob.goto(href);
-    const invitation = bob.getByRole("region", { name: "任务：Review onboarding" });
+    const invitation = bob.getByRole("region", { name: "任务：Review onboarding", exact: true });
     await expect(invitation).toContainText("添加后，你将成为这项任务的负责人。");
     const accept = invitation.getByRole("button", { name: "添加到我的任务" });
     await test.info().attach("task-invitation-zh", { body: await bob.screenshot({ animations: "disabled" }), contentType: "image/png" });
@@ -398,7 +398,8 @@ test("AGH-231: only the assignee can accept a private assignment from its task c
       .items.find(item => item.id === second.id);
     expect(await visibleToGrace()).toBeUndefined();
     await bob.locator(".ch-conversation-head").getByRole("button", { name: "任务", exact: true }).click();
-    await bob.getByRole("button", { name: "忽略", exact: true }).click();
+    await bob.locator(".ch-task-pending-row").filter({ hasText: "Review the release notes" })
+      .getByRole("button", { name: "忽略", exact: true }).click();
     await expect.poll(async () => (await visibleToGrace())?.owner.id).toBe("ada");
     await test.info().attach("task-declined-zh", { body: await bob.screenshot({ animations: "disabled" }), contentType: "image/png" });
   } finally {

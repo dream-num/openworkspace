@@ -77,19 +77,19 @@ async function organizerRecording(organizer: Page, browser: Browser, info: TestI
       await participant.getByRole("button", { name: "Join now" }).click();
       await expect(participant.getByRole("button", { name: "Leave call" })).toBeVisible();
     }
-    const recordingPanel = (member: Page) => member.locator(".mc-bar-end").getByRole("button", { name: "Recording", exact: true });
+    const recordingPanel = (member: Page) => member.locator(".mc-bar-end").getByRole("button", { name: "AI meeting notes", exact: true });
     if (requested) {
       await recordingPanel(organizer).click();
-      const before = organizer.getByRole("complementary", { name: "Recording" });
-      await expect(before.getByRole("button", { name: "Start recording" })).toBeVisible();
+      const before = organizer.getByRole("complementary", { name: "AI meeting notes" });
+      await expect(before.getByRole("button", { name: "Start AI meeting notes" })).toBeVisible();
       await expect(before.getByRole("button", { name: "Request private notes" })).toHaveCount(0);
       const screenshot = info.outputPath("before-recording.png");
       await before.screenshot({ path: screenshot });
       await info.attach("before-recording", { path: screenshot, contentType: "image/png" });
       await recordingPanel(organizer).click();
-      await recordingPanel(starter).click();
-      await starter.getByRole("button", { name: "Start recording" }).click();
-      await starter.getByRole("dialog").getByRole("button", { name: "Start", exact: true }).click();
+      // A legacy integration can still start capture without consenting to AI processing.
+      const { calls } = (await asOrganizer("meet.session.list", { meeting: meeting.id })).body;
+      expect((await call(starter, "recording.recording.start", { call: calls[0].id, mode: "tracks" })).ok()).toBe(true);
     }
     await organizer.getByRole("button", { name: "Turn on microphone", exact: true }).click();
     await expect.poll(async () => (await made(organizer)).map(track => track.source)).toContain("microphone");
@@ -97,7 +97,7 @@ async function organizerRecording(organizer: Page, browser: Browser, info: TestI
     await expect.poll(async () => (await recordings(starter))[0]?.tracks.some(track => track.source === "microphone" && track.state === "receiving"), { timeout: 30_000 }).toBe(true);
     if (requested) {
       await recordingPanel(organizer).click();
-      const panel = organizer.getByRole("complementary", { name: "Recording" });
+      const panel = organizer.getByRole("complementary", { name: "AI meeting notes" });
       const request = panel.getByRole("button", { name: "Request private notes" });
       await expect(request).toBeVisible();
       await expect(starter.getByRole("button", { name: "Request private notes" })).toHaveCount(0);
@@ -127,8 +127,9 @@ async function organizerRecording(organizer: Page, browser: Browser, info: TestI
       await expect(organizer.getByRole("button", { name: "Leave call" })).toBeHidden();
     }
     await recordingPanel(stopper).click();
-    await stopper.getByRole("button", { name: "Stop recording", exact: true }).click();
-    await stopper.getByRole("dialog").getByRole("button", { name: "Stop recording", exact: true }).click();
+    const stopLabel = requested ? "Stop taking notes" : "Stop recording";
+    await stopper.getByRole("button", { name: stopLabel, exact: true }).click();
+    await stopper.getByRole("dialog").getByRole("button", { name: stopLabel, exact: true }).click();
     await expect.poll(async () => (await recordings(starter))[0]?.state, { timeout: 60_000 }).toMatch(/^(ready|partial|failed)$/);
     const [finished] = await recordings(starter);
     expect(finished.state, finished.tracks.map(track => track.reason).join(", ") || finished.reason).toBe("ready");
@@ -146,6 +147,12 @@ async function organizerRecording(organizer: Page, browser: Browser, info: TestI
     await organizer.goto(file);
     const panel = organizer.getByRole("region", { name: "Transcript" });
     await expect(panel.getByText("A short meeting.", { exact: true })).toBeVisible({ timeout: 30_000 });
+    if (requested) {
+      const player = await organizer.getByLabel("Play the recording").boundingBox();
+      const transcriptBox = await panel.boundingBox();
+      expect(player!.x + player!.width).toBeLessThan(transcriptBox!.x);
+      await expect(panel.getByRole("button", { name: "Listen to original microphone" })).toHaveCount(0);
+    }
     const findDoc = async () => {
       const { summary } = (await asOrganizer("minutes.summary.find", { transcript })).body;
       if (!summary) return;

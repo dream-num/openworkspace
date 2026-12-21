@@ -4,7 +4,7 @@ How the steps of [README.md](README.md) are carried out, by the design in [DESIG
 
 The packages are the roadmap's R1 to R10 ([requirements](../../docs/requirements-rtc-meet.md#11-work-packages-and-phases)); this plan lists Meet's part of them.
 
-R5 checks single MP4 and WebM playback and recovery source selection in [recording-drive.spec.ts](../../tests/recording-drive.spec.ts). R5/R6 playback links the authorized recording and transcript in both directions in Meet and Drive. The [browser scenario](../../tests/meeting-replay.spec.ts) exercises presentation cuts, camera and microphone playback, overlapping speech and manual transcript browsing.
+R5 checks that the lobby and Host controls offer video only after notes are enabled. In-call tests cover starting with video and adding it to an audio replay. R5 checks single MP4 and WebM playback and recovery source selection in [recording-drive.spec.ts](../../tests/recording-drive.spec.ts). R5/R6 playback links the authorized recording and transcript in both directions in Meet and Drive. The [browser scenario](../../tests/meeting-replay.spec.ts) exercises presentation cuts, camera and microphone playback, overlapping speech and manual transcript browsing.
 
 ## R2: Meetings
 
@@ -67,7 +67,7 @@ Needs: the recording, transcription and minutes modules.
 1. The entry to a meeting's recordings, transcripts and minutes, each with its own state and permission
 2. R5: the meeting's schedule for its recording (`CALL_SCHEDULES`: the host organizes, co-hosts and invitees are invited, the occurrence a time belongs to), and a recording saved in Drive opened from there (`client/RecordingFile.tsx`). Done; `server/service.test.ts`
 
-3. R7: the organizer can request private cited notes in the active Recording panel. The in-call request and its private Smart Doc are exercised by the native desktop qualification on both databases.
+3. R7: the organizer can request private cited notes in the AI meeting notes panel for an existing recording. The in-call request and its private Smart Doc are exercised by the native desktop qualification on both databases.
 
 Proves: RAT-22, RAT-26 and RAT-27 for what Meet shows.
 

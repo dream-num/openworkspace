@@ -1,6 +1,6 @@
 # 0129 One replay per Meet capture
 
-Date: 2026-12-21. Status: accepted. Amends [0015](0015-calls-meetings-and-minutes.md).
+Date: 2026-12-21. Status: accepted. The controls are superseded by [0130](0130-meeting-notes-video.md). Amends [0015](0015-calls-meetings-and-minutes.md).
 
 ## Decision
 

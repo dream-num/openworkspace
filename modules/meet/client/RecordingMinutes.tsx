@@ -13,7 +13,7 @@ import { Button } from "@open-workspace/client-core/ui/Button";
 import { Download, Pencil, Play } from "@open-workspace/client-core/ui/icons";
 import { minutesDocumentCommand, proposeMinutesTodos, type MeetingSummary, type RecordingView, type Transcript, type TranscriptSegment } from "@open-workspace/core/call-artifacts";
 import { useRecordingResult } from "./recording-result";
-import { passageTarget, recordingTimeLabel, type ReplayClocks, type ReplayTarget } from "./recording-timeline";
+import { hasMeetingNotes, passageTarget, recordingTimeLabel, type ReplayClocks, type ReplayTarget } from "./recording-timeline";
 
 const MINUTES_SUMMARY_RESOURCE = ["minutes", "summary"].join(".");
 
@@ -63,8 +63,7 @@ export function RecordingMinutes({ transcript, recording, clocks, play, target }
   transcript: Transcript; recording: RecordingView; clocks: ReplayClocks; play(object: string, seconds: number): void; target?: { summary: string; item: number; revision?: number; segment?: string };
 }) {
   const t = useT(), mounted = useRef(false);
-  const requested = recording.you.role === "owner" && !transcript.edited &&
-    recording.marks.some(mark => mark.kind === "notes" || mark.kind === "privateNotes");
+  const requested = recording.you.role === "owner" && !transcript.edited && hasMeetingNotes(recording);
   const [available, setAvailable] = useState(!!target), [id, setId] = useState(target?.summary);
   const linkedItem = useRef<HTMLLIElement>(null), linkedSegment = useRef<HTMLSpanElement>(null);
   const [proposed, setProposed] = useState<number>();

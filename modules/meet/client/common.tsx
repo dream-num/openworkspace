@@ -26,6 +26,7 @@ export const MEET_EVENTS = {
   hostDelegated: dotted("meet", "host", "delegated"),
   externalInvited: dotted("meet", "external", "invited"),
 };
+export const MEETING_ORIGIN = dotted("meet", "meeting");
 export const CALL_ORIGIN = dotted("meet", "call");
 /** The service Meet's calls are held on, as the session names it among the organization's services turned off. */
 export const CALLS_SERVICE = "rtc";

@@ -6,6 +6,20 @@ export interface TrackClock { track?: RecordingTrack; part?: number; spans: Span
 export type ReplayClocks = Map<string, TrackClock>;
 export interface ReplayTarget { object: string; seconds: number }
 
+export function hasMeetingNotes(recording: RecordingView) {
+  return recording.marks.some(mark => mark.kind === "notes" || mark.kind === "privateNotes");
+}
+
+/** Number inputs across the whole transcript so filtering passages never renumbers a microphone. */
+export function microphoneNumbers(segments: TranscriptSegment[]) {
+  const numbers = new Map<string, number>();
+  for (const segment of segments) {
+    const input = segment.speaker.endpointId ?? segment.sourceTrack;
+    if (!numbers.has(input)) numbers.set(input, numbers.size + 1);
+  }
+  return numbers;
+}
+
 export function recordingTimeLabel(locale: string, seconds: number) {
   const minutes = Math.floor(seconds / 60).toLocaleString(locale);
   const remainder = Math.floor(seconds % 60).toLocaleString(locale, { minimumIntegerDigits: 2, useGrouping: false });

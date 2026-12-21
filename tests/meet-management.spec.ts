@@ -351,12 +351,15 @@ test("shared-screen recording quality, automatic capture controls, Drive transcr
     await page.getByRole("button", { name: "Join now" }).click();
     await expect(page.getByRole("button", { name: "Leave call" })).toBeVisible();
 
-    // Host controls: configure per-meeting automatic capture (recording, transcript, notes) and shared-screen HD quality.
+    // Host controls: add video to automatic notes and select shared-screen HD quality.
     await page.getByRole("button", { name: "Host controls", exact: true }).click();
     await expect(page.getByTestId("host-autocapture")).toBeVisible();
-    await page.getByTestId("autocapture-recording").check();
+    await expect(page.getByTestId("autocapture-recording")).toHaveCount(0);
+    await expect(page.getByTestId("autocapture-quality")).toHaveCount(0);
     await expect(page.getByTestId("autocapture-transcript")).toHaveCount(0);
-    await page.getByTestId("autocapture-notes").check();
+    await page.getByTestId("autocapture-notes").click();
+    await expect(page.getByTestId("autocapture-recording")).not.toBeChecked();
+    await page.getByTestId("autocapture-recording").click();
     await page.getByTestId("autocapture-quality").selectOption("screen_hd");
     await expect.poll(async () => (await post("meet.meeting.get", { meeting: meeting.id })).body.meeting.autoCapture).toEqual({
       recording: true,
@@ -365,16 +368,38 @@ test("shared-screen recording quality, automatic capture controls, Drive transcr
       quality: "screen_hd",
     });
 
-    // Recording panel: verify shared-screen recording quality selector is shown when starting a recording.
-    const recBtn = page.getByRole("button", { name: "Recording", exact: true });
+    // A host on another page cancels notes while the video switch is being saved.
+    await page.route("**/capabilities/meet.meeting.update", async route => {
+      await post("meet.meeting.update", {
+        meeting: meeting.id, autoCapture: { notes: false, notesAudio: false, recording: false },
+      });
+      await route.continue();
+    }, { times: 1 });
+    const conflict = page.waitForResponse("**/capabilities/meet.meeting.update");
+    await page.getByTestId("autocapture-recording").click();
+    expect((await conflict).status()).toBe(409);
+    await expect(page.getByTestId("host-autocapture").getByRole("alert")).toBeVisible();
+    await expect(page.getByTestId("autocapture-notes")).not.toBeChecked();
+    await expect(page.getByTestId("autocapture-recording")).toHaveCount(0);
+    await expect(page.getByTestId("autocapture-quality")).toHaveCount(0);
+    await expect.poll(async () => (await post("meet.meeting.get", { meeting: meeting.id })).body.meeting.autoCapture)
+      .toMatchObject({ notes: false, notesAudio: false, recording: false, quality: "screen_hd" });
+
+    // In-call video and its quality are subordinate to the notes request.
+    const recBtn = page.getByRole("button", { name: "AI meeting notes", exact: true });
     await recBtn.click();
-    const startRec = page.getByRole("button", { name: "Start recording" });
+    const startRec = page.getByRole("button", { name: "Start AI meeting notes" });
+    await expect(page.getByRole("button", { name: "Start recording" })).toHaveCount(0);
     if (await startRec.isEnabled()) {
       await startRec.click();
+      await expect(page.getByTestId("recording-quality-select")).toHaveCount(0);
+      await page.getByRole("switch", { name: "Include video" }).click();
       await expect(page.getByTestId("recording-quality-select")).toBeVisible();
       await page.getByTestId("recording-quality-select").selectOption("screen_hd");
       await expect(page.getByTestId("recording-quality-select")).toHaveValue("screen_hd");
       await page.getByRole("button", { name: "Cancel" }).click();
+    } else {
+      await expect(startRec).toHaveAttribute("title", /no media service/);
     }
 
     // Seed a finished recording for this meeting with quality = screen_hd, transcribe it, file transcript to Drive from UI, and verify Meet Media API!

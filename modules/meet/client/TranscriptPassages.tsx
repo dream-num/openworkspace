@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
-import { useT } from "@open-workspace/client-core/i18n";
+import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
@@ -8,17 +8,18 @@ import { Search, Volume2 } from "@open-workspace/client-core/ui/icons";
 import { searchTranscript, type Transcript, type TranscriptMatches } from "@open-workspace/core/call-artifacts";
 import { RecordingTime } from "./RecordingMinutes";
 import { TranscriptPassage } from "./TranscriptPassage";
-import { currentPassages, passageTarget, type ReplayClocks } from "./recording-timeline";
+import { currentPassages, microphoneNumbers, passageTarget, type ReplayClocks } from "./recording-timeline";
 
-export function TranscriptPassages({ transcript, clocks, media, play, refresh, highlightedSegmentId }: {
-  transcript: Transcript; clocks: ReplayClocks; media: HTMLMediaElement | null; play(object: string, seconds: number): void; refresh(): void; highlightedSegmentId?: string;
+export function TranscriptPassages({ transcript, clocks, media, play, refresh, highlightedSegmentId, singleReplay }: {
+  transcript: Transcript; clocks: ReplayClocks; media: HTMLMediaElement | null; play(object: string, seconds: number): void; refresh(): void; highlightedSegmentId?: string; singleReplay?: boolean;
 }) {
-  const t = useT();
+  const t = useT(), locale = useLocale();
   const [query, setQuery] = useState(""), [page, setPage] = useState<(TranscriptMatches & { query: string })>();
   const [pending, setPending] = useState(false), [problem, setProblem] = useState<string>();
   const list = useRef<HTMLOListElement>(null);
   const [follow, setFollow] = useState(!highlightedSegmentId), [current, setCurrent] = useState<string[]>();
   const selected = media?.dataset.object;
+  const microphones = useMemo(() => singleReplay ? microphoneNumbers(transcript.segments) : undefined, [singleReplay, transcript.segments]);
   useEffect(() => {
     if (!highlightedSegmentId) return;
     const panel = list.current;
@@ -85,15 +86,19 @@ export function TranscriptPassages({ transcript, clocks, media, play, refresh, h
         onKeyDown={event => { if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"].includes(event.key)) setFollow(false); }}
         onFocusCapture={event => { if (event.target.matches("input,textarea,summary")) setFollow(false); }}>
         {rows.map(({ segment, target, original }) => {
+          const input = segment.speaker.endpointId ?? segment.sourceTrack;
+          const number = microphones?.get(input);
+          const microphone = microphones?.size === 1 ? t("meet.green.microphone")
+            : t("meet.transcript.endpoint", { endpoint: number?.toLocaleString(locale) ?? input });
           const active = current?.includes(segment.segmentId);
           const highlighted = highlightedSegmentId === segment.segmentId;
           return <li key={segment.segmentId} data-segment-id={segment.segmentId} data-current={active || undefined} data-anchor-highlight={highlighted ? "true" : undefined} aria-current={active && current?.length === 1 ? "time" : undefined}>
             <div className="mr-passage-head"><RecordingTime segment={segment} target={target} play={play}/>
-              <span>{t("meet.transcript.endpoint", { endpoint: segment.speaker.endpointId ?? segment.sourceTrack })}</span>
+              <span title={number ? t("meet.transcript.endpoint", { endpoint: input }) : undefined}>{microphone}</span>
               {active && <strong>{t("meet.transcript.current")}</strong>}</div>
             <TranscriptPassage transcript={transcript.id} revision={transcript.revision} segment={segment} writable={Boolean(transcript.you?.edit)} refresh={refresh}
               seek={target && (() => play(target.object, target.seconds))}/>
-            {(!original || clocks.get(original.object)?.track) && <Button icon={Volume2} disabled={!original} onClick={() => { if (original) play(original.object, original.seconds); }}>{t("meet.transcript.playOriginal")}</Button>}
+            {!singleReplay && (!original || clocks.get(original.object)?.track) && <Button icon={Volume2} disabled={!original} onClick={() => { if (original) play(original.object, original.seconds); }}>{t("meet.transcript.playOriginal")}</Button>}
           </li>;
         })}
       </ol></>}

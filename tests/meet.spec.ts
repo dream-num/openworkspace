@@ -220,7 +220,7 @@ test("RAT-33: a three-person call fills the available stage and keeps the contro
       ["Backgrounds and effects", "Backgrounds and effects"], ["AI assistant", "AI assistant"],
       ["Agenda", "Agenda"], ["Sources", "Sources and open questions"],
       ["Meeting details", "Meeting details"], ["People", "People"], ["In-call messages", "In-call messages"],
-      ["Activities", "Activities: polls, Q&A, breakout rooms and quizzes"], ["Host controls", "Host controls"], ["Recording", "Recording"],
+      ["Activities", "Activities: polls, Q&A, breakout rooms and quizzes"], ["Host controls", "Host controls"], ["AI meeting notes", "AI meeting notes"],
     ] as const;
     const tip = host.getByRole("tooltip");
     for (const [label, hint] of hints) {

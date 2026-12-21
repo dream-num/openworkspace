@@ -211,6 +211,8 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     const requestUrl = grace.page.url();
 
     // 4. Linus sees the pending approval in "Awaiting me", opens it, runs Secretary Summary, and Returns for changes
+    // During working hours the request's own notification can cover the reading pane actions.
+    await postCap(linus.page, server.origin, "notifications.attention.preferences.update", { pausedUntil: Date.now() + test.info().timeout });
     await linus.page.setViewportSize({ width: 375, height: 812 });
     await linus.page.goto(`${server.origin}/#/approvals`);
     const filters = linus.page.getByRole("button", { name: "Filters", exact: true });
@@ -228,7 +230,7 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     const pane = linus.page.locator(".ap-reading-pane");
     await expectBeside(queue, pane);
     await expect(queue.locator('[aria-current="page"]')).toContainText("Q4 Customer Visit");
-    await expect(linus.page.getByRole("button", { name: "Approve", exact: true })).toHaveCount(1);
+    await expect(pane.getByRole("button", { name: "Approve", exact: true })).toHaveCount(1);
     await expect(pane.locator(".am-preview")).toHaveCount(4);
     await expect(pane.getByRole("button", { name: "Secretary summary" })).toBeHidden();
     const linked = linus.page.locator(".am-linked");
@@ -297,7 +299,7 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     await expect(grace.page.getByText("Revision #1")).toBeVisible();
 
     // An open copy of the original must not sign off on a different amount after resubmission.
-    await originalReview.getByRole("button", { name: "Approve", exact: true }).click();
+    await originalReview.locator(".ap-reading-pane").getByRole("button", { name: "Approve", exact: true }).click();
     await originalReview.getByRole("button", { name: "Confirm approval" }).click();
     await expect(originalReview.getByRole("alert")).toContainText("Review the latest details");
     await expect(originalReview.getByText("Revision #1")).toBeVisible();
@@ -309,7 +311,7 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     for (const name of ["Airfare estimate", "Hotel reservation", "Visit itinerary", "Visit expenses"]) {
       await expect(references.getByRole("button", { name, exact: true })).toBeVisible();
     }
-    await linus.page.getByRole("button", { name: "Approve", exact: true }).click();
+    await pane.getByRole("button", { name: "Approve", exact: true }).click();
     await captureApproval(linus.page, "approval-confirm-desktop", linus.page.locator(".ow-confirm-action"));
     await linus.page.getByRole("button", { name: "Confirm approval" }).click();
     await expect(linus.page.getByText("Approval recorded.")).toBeVisible();
