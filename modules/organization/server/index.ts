@@ -6,7 +6,7 @@ import { translateSettings } from "@open-workspace/core/configuration";
 import { DEFAULT_WORKSPACE, type ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import {
-  administers, createInvitationInput, DOMAIN, domainOf, enterInvitation, groupMembersVisibilities, invitationArrival, invitationEntered, memberWelcome, membershipStates, joinPolicies, verificationRecord, workspaceRoles,
+  administers, createInvitationInput, DOMAIN, domainOf, enterInvitation, groupMembersVisibilities, invitationArrival, invitationEntered, isStarterTeamMember, memberWelcome, membershipStates, joinPolicies, verificationRecord, workspaceRoles,
   type CreateInvitationInput, type GroupMembersVisibility, type Invitation, type InvitationDestination, type JoinPolicy, type MembershipState, type PendingInvitation, type WorkspaceRole, type WorkspaceSummary,
 } from "@open-workspace/core/organization";
 import { CAPABILITIES, type Capability } from "@open-workspace/server-core/capabilities";
@@ -301,6 +301,7 @@ export function membershipsOf(repository: OrganizationRepository, news: MemberNe
       return {
         role: found.role,
         state: found.state,
+        ...(isStarterTeamMember(found) ? { sample: true } : {}),
         ...(found.departedAt !== undefined ? { departedAt: found.departedAt } : {}),
         ...(found.erasedAt !== undefined ? { erasedAt: found.erasedAt } : {}),
       };
@@ -806,6 +807,9 @@ export function organizationCapabilities(repository: OrganizationRepository, opt
         }
         const resolvedRole = nextRole ?? current.role;
         const resolvedState = state ?? current.state;
+        if (administers(resolvedRole) && isStarterTeamMember(current)) {
+          throw new WorkspaceError("conflict", "A sample teammate cannot administer the organization.");
+        }
         if (resolvedRole === "guest" && current.role !== "guest") await retireGroupRoles(store, context, target, options.events);
         if (!consumesSeat(current.role, current.state, current) && consumesSeat(resolvedRole, resolvedState, current) && options.seats) {
           await options.seats.assertSeatAvailable(store, context.workspace, 1);

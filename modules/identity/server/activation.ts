@@ -170,6 +170,9 @@ export function activationService(options: ActivationServiceOptions) {
         if (here.role === "owner" && context.role !== "owner" && !deploymentAdmin) {
           throw new WorkspaceError("forbidden", "Only an organization owner may issue an activation code for an owner.");
         }
+        if ((await memberships.membership?.(context.workspace, userId))?.sample) {
+          throw new WorkspaceError("forbidden", "Sample teammates cannot be activated.");
+        }
         const profile = await repository.userProfile(userId);
         if (profile?.email && profile.email.trim().toLowerCase() !== email) {
           throw new WorkspaceError("invalid_input", `Email "${item.email}" does not match member "${userId}".`);

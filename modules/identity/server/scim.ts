@@ -369,8 +369,9 @@ export function createAccountProvisioning(options: {
         if (!checkOptions.allowMultiOrg && orgs.some((entry) => entry.id !== workspace)) {
           throw new WorkspaceError("forbidden", "Accounts belonging to another organization cannot have their global identity modified through this organization's provisioning.");
         }
+        const ownMembership = await memberships.membership?.(workspace, userId);
+        if (ownMembership?.sample) throw new WorkspaceError("forbidden", "Sample teammates cannot be provisioned.");
         if (!checkOptions.allowOwner) {
-          const ownMembership = await memberships.membership?.(workspace, userId);
           if (ownMembership?.role === "owner" || orgs.some((entry) => entry.id === workspace && entry.role === "owner")) {
             throw new WorkspaceError("forbidden", "Organization owner accounts cannot be modified or deactivated through SCIM provisioning.");
           }

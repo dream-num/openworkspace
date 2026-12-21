@@ -4,7 +4,7 @@ import type { ExecutionContext } from "@open-workspace/core/context";
 import { ancestorIdsOf, formatDepartmentPath } from "@open-workspace/core/departments";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { EventDefinition } from "@open-workspace/core/event";
-import { administers, membershipStates, workspaceRoles, type WorkspaceRole } from "@open-workspace/core/organization";
+import { administers, isStarterTeamMember, membershipStates, workspaceRoles, type WorkspaceRole } from "@open-workspace/core/organization";
 import { isUnrestrictedOrgAdmin, originalWorkspaceRole, type AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import { noteAudit } from "@open-workspace/server-core/audit";
 import type { Capability } from "@open-workspace/server-core/capabilities";
@@ -398,6 +398,9 @@ export function createDepartedMembers(options: DepartedMembersOptions) {
         }
 
         const resolvedRole = input.role ?? current.role;
+        if (administers(resolvedRole) && isStarterTeamMember(current)) {
+          throw new WorkspaceError("conflict", "A sample teammate cannot administer the organization.");
+        }
         const isOwnerCaller = originalWorkspaceRole(context) === "owner" || context.scopes.includes("admin");
         if ((current.role === "owner" || resolvedRole === "owner") && !isOwnerCaller) {
           throw new WorkspaceError("forbidden", "Only an owner can restore an owner or assign the owner role.");
