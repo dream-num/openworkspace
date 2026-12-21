@@ -338,5 +338,7 @@ for (const mode of ["sqlite", "postgres", "cluster"] as const) {
     await checkReusedPath(writer, fresh);
     await checkPolling(writer, fresh);
     await checkSearchFlags(writer, fresh);
+    // Close the final reader before the fixture stops the daemon and resets its socket on Windows.
+    await fresh.logout();
   });
 }
