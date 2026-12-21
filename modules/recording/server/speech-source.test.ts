@@ -49,6 +49,20 @@ test("the speech source ties bytes and the first valid packet to one authorized 
   assert.equal(f.opens(), 3);
 });
 
+test("a joined replay with codec padding still identifies the transcript after its segments are removed", async () => {
+  const f = await fixture();
+  const tracks: TrackRecord[] = [{ ...f.track, segments: [
+    { index: 0, startMs: 180, endMs: 680, state: "valid" },
+    { index: 1, startMs: 680, endMs: 1175, state: "valid" },
+  ] }];
+  const objects = [{ ...f.record.objects[0], playback: true }];
+  assert.ok(await f.repository.put({ ...f.record, tracks, objects }, f.record.revision));
+  assert.deepEqual(await f.source.describe(context, "rec"), { recording: "rec", call: "call", revision: 5, microphones: [] });
+  assert.equal(f.opens(), 0);
+  f.deny();
+  await assert.rejects(f.source.describe(context, "rec"), /withdrawn/);
+});
+
 test("a departing publisher's last Opus packet is available without admitting an interior break", async () => {
   const f = await fixture();
   let revision = f.record.revision;

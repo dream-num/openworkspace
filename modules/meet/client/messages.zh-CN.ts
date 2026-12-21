@@ -265,6 +265,7 @@ export default {
   "meet.panel.host": "主持人控制",
   "meet.panel.settings": "设置",
   "meet.panel.recording": "录制",
+  "meet.recording.noMicrophone": "未录到麦克风声音，无法生成逐字稿和总结。",
   "meet.recording.preparingNotes": "正在准备逐字稿和总结…",
   "meet.recording.audioActive": "正在录音，会后可回放。",
   "meet.recording.upgradeHint": "保留此前的录音，从现在开始加入摄像头和共享屏幕，合成为一段视频。",

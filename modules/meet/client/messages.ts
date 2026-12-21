@@ -263,6 +263,7 @@ export default {
   "meet.panel.host": "Host controls",
   "meet.panel.settings": "Settings",
   "meet.panel.recording": "Recording",
+  "meet.recording.noMicrophone": "No microphone audio was recorded, so a transcript and summary are unavailable.",
   "meet.recording.preparingNotes": "Preparing your transcript and summary…",
   "meet.recording.audioActive": "Saving audio for replay.",
   "meet.recording.upgradeHint": "Keep the audio already captured and include cameras and shared screens from now on in the same video.",

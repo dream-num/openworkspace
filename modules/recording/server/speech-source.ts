@@ -93,6 +93,10 @@ function microphoneSources(recording: RecordingRecord, allowPreparation = false)
       historical.push({ object, endpoint: track.endpoint, offset: first.startMs, span });
     } else if (partial) {
       microphones.push(...parts);
+    } else if (object && object.playback && recording.objects.length === 1) {
+      // Codec padding can make the remaining replay unsuitable for a new transcription.
+      // A repeated request can still find the finished transcript by recording revision.
+      return { historical, microphones };
     } else {
       throw new WorkspaceError("unsupported", "The complete microphone is missing verified audio or continuous timestamps.");
     }

@@ -60,7 +60,8 @@ export function RecordingTranscript({ recording, clocks, media, play, compact }:
   const notes = recording.marks.some(mark => mark.kind === "notes" || mark.kind === "privateNotes");
   const [expanded, setExpanded] = useState(!compact || notes);
   const owner = recording.you.role === "owner";
-  const waiting = owner && (recording.transcription === "follows" || notes) && recording.transcription !== "queue_full";
+  const hasMicrophone = recording.tracks.some(track => track.source === "microphone");
+  const waiting = owner && hasMicrophone && (recording.transcription === "follows" || notes) && recording.transcription !== "queue_full";
   const replayOnly = !recording.tracks.some(track => track.source === "microphone" && (track.object || track.segments.some(part => part.object)));
   const [installed, setInstalled] = useState(false), [loaded, setLoaded] = useState(false);
   const [id, setId] = useState<string>();
@@ -133,6 +134,7 @@ export function RecordingTranscript({ recording, clocks, media, play, compact }:
   if (!installed) return null;
   if (!loaded) return waiting ? <p role="status">{t("meet.recording.preparingNotes")}</p> : null;
   if (!id && !["owner", "manager", "editor"].includes(recording.you.role ?? "")) return null;
+  if (!id && !hasMicrophone) return owner && notes ? <p role="status">{t("meet.recording.noMicrophone")}</p> : null;
   if (!id && replayOnly && (!owner || (!waiting && recording.transcription !== "queue_full"))) return null;
   const trigger = compact && <Button expanded={expanded} onClick={() => setExpanded(!expanded)}>{t("meet.transcript.title")}</Button>;
   if (!expanded) return trigger;
