@@ -37,8 +37,8 @@ permissions:
   contents: read
 
 jobs:
-  # What changed decides what runs: documents alone need only their links checked, and the image is built when
-  # what it is built from changed.
+  # What changed decides what runs: documents and workflow files alone need only the lightweight checks, and the
+  # image is built when what it is built from changed.
   changes:
     name: >-
       ${{ github.event_name == 'pull_request' && github.base_ref == 'main' && !github.event.pull_request.draft && 'changes' || 'additional changes' }}
@@ -102,8 +102,11 @@ jobs:
           fi
           changed=$(git diff --no-renames --name-only "$BASE" "$GITHUB_SHA")
           code=false; image=false
-          grep -qEv '(^$|\.md$|^docs/|^\.github/ISSUE_TEMPLATE/|^\.github/pull_request_template\.md$|^\.github/labels\.yml$)' <<< "$changed" && code=true
-          grep -Eq '^((compose(\.chat)?\.yaml|Dockerfile|\.dockerignore|package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml)$|\.github/workflows/)' <<< "$changed" && image=true
+          # Workflow files are not product code: a change to them alone runs the documentation job and the gate
+          # jobs, not the product tests or the image build. Reviewers check workflow edits by hand, since no linter
+          # does.
+          grep -qEv '(^$|\.md$|^docs/|^\.github/ISSUE_TEMPLATE/|^\.github/pull_request_template\.md$|^\.github/labels\.yml$|^\.github/workflows/)' <<< "$changed" && code=true
+          grep -Eq '^(compose(\.chat)?\.yaml|Dockerfile|\.dockerignore|package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml)$' <<< "$changed" && image=true
           if [ "$code" = false ] && grep -Fxq docs/parity/business-plus.md <<< "$changed"; then echo "parity_only=true" >> "$GITHUB_OUTPUT"; fi
           if grep -Eq '^(apps/server/mail\.testing\.mjs$|services/mail-import/|modules/mail/|apps/server/(bin/mail\.mjs|mail\.test\.ts)$|apps/api/src/testing-mail-(import|inbox|shared|signature|vacation|writing)\.ts$|tests/support/(connected-imap-native|deferred-mail|mail-vacation-native)\.ts$|\.github/workflows/ci\.yml$)' <<< "$changed"; then echo "native_mail=true" >> "$GITHUB_OUTPUT"; fi
           if grep -Eq '^(apps/server/mail\.testing\.mjs$|modules/calendar/(contracts/booking|server/(index|booking-[^/]+|public-booking|visitor-booking|invitations|service))\.ts$|modules/meet/server/(index|service)\.ts$|modules/notifications/server/(outbound/|service\.ts$)|platform/intl/src/icalendar\.ts$|modules/mail/server/providers/native\.ts$|apps/(api/src/(workspace-mail-native\.test|testing-mail-inbox)\.ts|server/bin/mail\.mjs)$|platform/(server-core/src/outbound-mail|database/src/(sqlite|postgres|schema)/calendar)\.ts$|\.github/workflows/ci\.yml$)' <<< "$changed"; then echo "booking_mail=true" >> "$GITHUB_OUTPUT"; fi
