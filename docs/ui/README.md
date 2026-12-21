@@ -18,7 +18,7 @@ What the default suite does for a person and how its interface is built: Drive, 
 | [ontology-graph.md](ontology-graph.md) | Interactive knowledge ontology graph view in Admin › Apps › Knowledge (source swimlanes, version filter, draft/suggested nodes) |
 | [notifications.md](notifications.md) | The bell in every header, its panel, desktop notifications, and the Notifications page with its settings |
 | [settings.md](settings.md) | The personal and administrative Language and region settings |
-| [accessibility.md](accessibility.md) | WCAG 2.2 Level AA compliance, keyboard shortcuts, landmarks, focus, contrast, and Univer 1.6.0 canvas limitations |
+| [accessibility.md](accessibility.md) | WCAG 2.2 Level AA compliance, keyboard shortcuts, landmarks, focus, contrast, and Univer SDK canvas limitations |
 | [voice-input.md](voice-input.md) | The shared voice input against Voice typing in Google Docs and the recording menu of Google Chat |
 | [mail.md](mail.md), [calendar.md](calendar.md), [chat.md](chat.md), [meet.md](meet.md), [contacts.md](contacts.md), [sites.md](sites.md), [copilot.md](copilot.md) | Google's layout and measured references followed by the built Mail, Calendar, Chat, Meet, Contacts, Sites and Copilot apps |
 | [groups.md](groups.md) | Google Groups reference followed by Groups for Business (BP25): the `#/groups` app, distribution lists, discussions, collaborative inboxes, and Admin › Directory › Groups & Target audiences |
@@ -62,7 +62,7 @@ Matches [Google Workspace's supported desktop browsers](https://knowledge.worksp
 | Mozilla Firefox | Gecko | `firefox` | `ubuntu-latest` | Uses styled `conic-gradient` `<select>` fallback and standard CSS masks/logical properties |
 | Apple Safari | WebKit | `webkit` | `macos-latest` | Uses styled `conic-gradient` `<select>` fallback and standard CSS masks/logical properties |
 
-Known upstream SDK notes (Univer 1.6.0): `@univerjs/ui` (`DesktopBeforeCloseService`) registers a legacy `window` `unload` listener, and `@univerjs/network` (`univer.network.socket.service`) calls `WebSocket.send` during editor teardown without guarding `readyState`; on Chromium 140+ (Chrome and Edge) these emit console messages without affecting editor functionality or persistence.
+Known upstream Univer SDK notes: `@univerjs/ui` (`DesktopBeforeCloseService`) registers a legacy `window` `unload` listener, and `@univerjs/network` (`univer.network.socket.service`) calls `WebSocket.send` during editor teardown without guarding `readyState`; on Chromium 140+ (Chrome and Edge) these emit console messages without affecting editor functionality or persistence.
 
 ## Files
 
