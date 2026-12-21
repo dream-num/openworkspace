@@ -1,7 +1,7 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
-import { startEmpty, openDriveDocument } from "./support/workspace";
+import { openDriveDocument, saved, startEmpty, tool } from "./support/workspace";
 
 /*
  * U9: Standalone Slack interface pack E2E regression suite (docs/ui/slack/, decision 0107):
@@ -305,6 +305,24 @@ test.describe("U9: Slack interface pack", () => {
     await expect(page.getByTestId("interface-pack-card-slack")).toBeVisible();
     await snap(page, "10-admin-interface-slack");
   });
+
+  for (const kind of ["smartdoc", "sheet"]) {
+    test(`docks Copilot beside the ${kind} editor with the full composer in view`, async ({ page, request }) => {
+      test.slow();
+      const { id } = await tool(request, "office_document_create", { kind, name: "Project update" });
+      await page.goto(`/?pack=slack#/file/${id}`);
+      await saved(page, 30_000);
+      const editor = page.getByRole("main");
+      await page.getByTestId("slack-topbar").getByRole("button", { name: /^Ask / }).click();
+      const panel = page.getByRole("complementary", { name: /^Ask / });
+      await expect(panel.getByRole("button", { name: "Send", exact: true })).toBeInViewport({ ratio: 1 });
+      await snap(page, `editor-${kind}-copilot`);
+      await expect(panel).toBeInViewport({ ratio: 1 });
+      const sheet = (await editor.boundingBox())!;
+      const aside = (await panel.boundingBox())!;
+      expect(aside).toMatchObject({ x: sheet.x + sheet.width + 4, y: sheet.y, height: sheet.height });
+    });
+  }
 
   test("opens persistent aside panel as a 4px-gapped independent card that survives route navigation", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });

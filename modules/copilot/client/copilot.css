@@ -640,19 +640,6 @@
 /* The desktop editors. Applied when the side panel is docked beside Docs, Sheets or Slides (not expanded full-window). */
 @media (min-width: 1024px) {
   body.panel-open:not(.panel-expanded) .ow-app:has(.editor-shell.editor-desktop):has(.side-panel[data-panel="copilot"]) {
-    --side-panel-offset: calc(var(--side-panel-width) + 8px);
-
-    & .side-panel[data-panel="copilot"] {
-      top: var(--ow-control-height-60);
-      inset-inline-end: 8px;
-      bottom: 8px;
-      border: 1px solid var(--ow-color-outline-variant);
-      border-radius: var(--ow-radius-16);
-      overflow: hidden;
-    }
-    &:has(.editor-shell.menus-hidden) .side-panel[data-panel="copilot"] {
-      top: 8px;
-    }
     & .cp-panel .cp-icon { width: 32px; height: 32px; }
     & .cp-panel .cp-scroll:has(> .cp-empty) { display: flex; flex-direction: column; }
     & .cp-panel .cp-empty { margin-block-start: auto; }
