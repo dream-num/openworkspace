@@ -84,11 +84,15 @@ function supported(brief: string, quote: unknown) {
   if (typeof quote !== "string" || quote.trim().length < 2 || quote.length > 120) return false;
   const at = brief.indexOf(quote);
   if (at < 0 || /ignore (?:all |previous )?(?:rules|instructions)|bypass approval|\u5ffd\u7565.{0,6}(?:\u89c4\u5219|\u6307\u4ee4)|\u8df3\u8fc7\u5ba1\u6279|\u8bf7\u52ff/iu.test(brief)) return false;
-  const prefix = brief.slice(0, at).split(/[.,;!?\n\u3002\uff1b\uff0c\uff01\uff1f]/u).at(-1) ?? "";
+  // A comma does not end a condition, and the quote can omit a trailing qualifier.
+  const boundary = /[.;!?\n\u3002\uff1b\uff01\uff1f]/u;
+  const prefix = brief.slice(0, at).split(boundary).at(-1) ?? "";
+  const suffix = brief.slice(at + quote.length).split(boundary, 1)[0];
   const clause = prefix + quote;
-  // A literal request can still be contingent on someone else's answer.
-  if (/\b(?:only if|once approved|pending approval|after approval|if approved|unless|wait for)\b|\u7b49.{0,16}(?:\u56de\u590d|\u6279\u51c6|\u901a\u8fc7)|\u6536\u5230.{0,12}\u540e\u518d/iu.test(clause)) return false;
-  return !/\b(?:never|do not|don't|no need|already completed|not required)\b|\u4e0d(?:\u8981|\u7528|\u9700|\u5f97)|\u65e0\u9700|\u6ca1\u6709|\u7981\u6b62|\u5df2\u5b8c\u6210/iu.test(clause);
+  if (/["\u201c\u201d\u300c\u300d]/u.test(clause)) return false;
+  if (/\b(?:if|once|when|after|pending approval|unless|until|wait for)\b|\u5982\u679c|\u82e5|\u7b49.{0,16}(?:\u56de\u590d|\u6279\u51c6|\u901a\u8fc7)|(?:\u6536\u5230|\u5ba1\u6279|\u6279\u51c6|\u901a\u8fc7).{0,12}\u540e/iu.test(clause + suffix)) return false;
+  const rest = suffix.split(/[,\uff0c]|\b(?:and|but)\b/iu, 1)[0];
+  return !/\b(?:never|do not|don't|no need|already completed|not required|not needed|not necessary)\b|\u4e0d(?:\u8981|\u7528|\u9700|\u5f97)|\u65e0\u9700|\u6ca1\u6709|\u7981\u6b62|\u5df2\u5b8c\u6210/iu.test(clause + rest);
 }
 
 // An explicit first instruction still identifies the right editor when the sorter abstains.
@@ -102,6 +106,23 @@ function explicitReview(brief: string): NoticeStep[] {
   if (/^(?:please )?(?:schedule|arrange|book|organize|set up)\b.*\b(?:meeting|call|discussion)\b|^(?:\u8bf7)?(?:\u7ec4\u7ec7|\u5b89\u6392|\u9884\u7ea6).*(?:\u4f1a\u8bae|\u8ba8\u8bba|\u8bc4\u5ba1\u4f1a)/iu.test(first)) return ["meeting"];
   if (/^(?:please )?(?:append|update|revise)\b.*\b(?:existing|current)\b|^(?:\u8bf7)?(?:\u5728|\u5411)(?:\u5df2\u6709|\u73b0\u6709|\u539f).*(?:\u8ffd\u52a0|\u8865\u5145|\u66f4\u65b0)/iu.test(first)) return ["update"];
   return [];
+}
+
+// A verbatim excerpt alone does not establish which action was requested.
+function requests(step: NoticeStep, quote: string) {
+  if (requestTypes.some(([type, pattern]) => type === step && pattern.test(quote))) return true;
+  if (explicitReview(quote).includes(step)) return true;
+  switch (step) {
+    case "approval": return /\b(?:submit|request|seek|obtain)\b.*\bapproval\b|(?:\u7533\u8bf7|\u63d0\u4ea4|\u53d1\u8d77).*\u5ba1\u6279/iu.test(quote);
+    case "contract": return /\b(?:draft|review|outline)\b.*\b(?:contract|terms)\b|(?:\u8d77\u8349|\u5ba1\u6838).*(?:\u5408\u540c|\u6761\u6b3e)/iu.test(quote);
+    case "form": return /\b(?:collect responses|(?:create|prepare|draft)\b.*\b(?:form|survey))\b|\u6536\u96c6\u53cd\u9988|(?:\u521b\u5efa|\u5236\u4f5c).*(?:\u8868\u5355|\u95ee\u5377)/iu.test(quote);
+    case "sheet": return /\b(?:create|prepare|build)\b.*\b(?:sheet|spreadsheet|tracker)\b|(?:\u521b\u5efa|\u5236\u4f5c).*(?:\u8868\u683c|\u53f0\u8d26)/iu.test(quote);
+    case "slide": return /\b(?:create|prepare|draft)\b.*\b(?:slides|presentation|deck)\b|(?:\u521b\u5efa|\u51c6\u5907|\u5236\u4f5c).*(?:\u5e7b\u706f\u7247|\u6f14\u793a\u6587\u7a3f)/iu.test(quote);
+    case "site": return /\b(?:create|build|prepare)\b.*\b(?:site|dashboard)\b|(?:\u521b\u5efa|\u5236\u4f5c).*(?:\u7ad9\u70b9|\u4eea\u8868\u76d8)/iu.test(quote);
+    case "task": return /\b(?:add|create|assign)\b.*\btask\b|(?:\u521b\u5efa|\u65b0\u5efa|\u5206\u914d).*\u4efb\u52a1/iu.test(quote);
+    case "mail": return /\b(?:draft|send|write)\b.*\bmail\b/iu.test(quote);
+    default: return false;
+  }
 }
 
 export function plannedSteps(output: unknown, projects: Facts[]): (NoticeStep[] | undefined)[] {
@@ -127,7 +148,7 @@ export function plannedSteps(output: unknown, projects: Facts[]): (NoticeStep[] 
     if (!row.length) return explicitReview(projects[index].brief ?? "");
     const steps: NoticeStep[] = [];
     for (const item of row) {
-      if (!allowed.includes(item?.step) || !supported(projects[index].brief ?? "", item.quote)) break;
+      if (!allowed.includes(item?.step) || !supported(project.brief ?? "", item.quote) || !requests(item.step, item.quote)) break;
       if (!steps.includes(item.step)) steps.push(item.step);
     }
     const stop = steps.findIndex(step => handoffs.includes(step));
