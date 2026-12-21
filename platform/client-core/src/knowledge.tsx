@@ -4,7 +4,7 @@ import { LoadingBar } from "./ui/LoadingBar";
 import { Select } from "./ui/Select";
 import { displayDate, type WorkspaceFile } from "./model";
 import { Fragment, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
-import { FILE_RESOURCE_TYPE } from "@open-workspace/core/files";
+import { FILE_RESOURCE_TYPE, isContainer } from "@open-workspace/core/files";
 import { passageAnchorHref } from "@open-workspace/core/anchors";
 import { conversationRoute, isInternalRoute } from "@open-workspace/core/navigation";
 import type { KnowledgeAnswer, KnowledgePassage, KnowledgeSearchInput, KnowledgeSearchPage } from "@open-workspace/core/knowledge";
@@ -67,10 +67,10 @@ export function PassageLinks({ passages, files, name, newTab, highlight, action,
   const catalog = useMemo(() => files && new Map(files.map(file => [file.id, file])), [files]);
   return <ol className="ws-sources">{passages.map(source => {
     const { anchor } = source;
-    const href = passageHref(source);
     const moduleId = source.resource.type.split(".")[0];
     const badge = sourceLabel(moduleId, source.resource.type, t);
     const file = source.resource.type === FILE_RESOURCE_TYPE ? catalog?.get(source.resource.id) : undefined;
+    const href = file && isContainer(file.kind) ? filePath(file) : passageHref(source);
     const Upload = file?.kind === "upload" ? uploadIcon(file) : undefined;
     const knownTitle = name?.(source) ?? file?.name;
     const label = knownTitle ?? badge ?? t("workspace.search.openSource");
@@ -176,7 +176,7 @@ function useResultNavigation(input: React.RefObject<HTMLInputElement | null>, li
     const field = input.current, region = list.current;
     if (!field || !region) return;
     function move(event: KeyboardEvent) {
-      if (composing(event) || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (region?.inert || composing(event) || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
       const links = [...region!.querySelectorAll<HTMLAnchorElement>(".ws-hit a")];
       const index = links.findIndex(link => link === event.target);
@@ -199,7 +199,8 @@ function SearchBody({ files, initial = "", scope, name, newTab, zone = displayTi
   const [sources, setSources] = useState<SearchSource[]>([]);
   const [results, setResults] = useState<Results>();
   const [answer, setAnswer] = useState<KnowledgeAnswer>();
-  const [busy, setBusy] = useState<"sources" | "answer">(), [error, setError] = useState("");
+  const [busy, setBusy] = useState<"sources" | "answer">();
+  const [error, setError] = useState<{ message: string; retry: "search" | "more" | "answer" }>();
   const turn = useRef(0);
   const pending = useRef<AbortController>(undefined);
   const timer = useRef<number>(undefined);
@@ -233,7 +234,7 @@ function SearchBody({ files, initial = "", scope, name, newTab, zone = displayTi
     const run = turn.current;
     const controller = new AbortController();
     pending.current = controller;
-    setBusy("sources"); setError(""); setAnswer(undefined);
+    setBusy("sources"); setError(undefined); setAnswer(undefined);
     try {
       const request = cursor && results ? results.request : { ...searchRequest(query, filters, zone), place, module };
       // Knowledge pages are permission checked. A file filter can empty a page, so keep its cursor
@@ -245,7 +246,7 @@ function SearchBody({ files, initial = "", scope, name, newTab, zone = displayTi
     } catch (e) {
       if (run === turn.current) {
         if (!cursor) setResults(undefined);
-        setError(errorText(e));
+        setError({ message: errorText(e), retry: cursor ? "more" : "search" });
       }
     } finally { if (run === turn.current) setBusy(undefined); }
   }
@@ -259,7 +260,7 @@ function SearchBody({ files, initial = "", scope, name, newTab, zone = displayTi
 
   useEffect(() => {
     cancel();
-    setBusy(undefined); setError(""); setAnswer(undefined);
+    setBusy(undefined); setError(undefined); setAnswer(undefined);
     if (!canRun) { setResults(undefined); return; }
     // Debounce typing in either entry point. Enter bypasses the delay and cancels the scheduled request.
     timer.current = window.setTimeout(() => void runSearch(), 250);
@@ -303,7 +304,7 @@ function SearchBody({ files, initial = "", scope, name, newTab, zone = displayTi
   async function ask() {
     if (!current || !passages.length) return;
     const run = ++turn.current;
-    setBusy("answer"); setAnswer(undefined); setError("");
+    setBusy("answer"); setAnswer(undefined); setError(undefined);
     try {
       const { query: question, ...constraints } = results.request;
       const result = await callCapability<KnowledgeAnswer>("knowledge.answer", {
@@ -313,8 +314,9 @@ function SearchBody({ files, initial = "", scope, name, newTab, zone = displayTi
       if (run === turn.current) setAnswer(result);
     } catch (e) {
       if (run === turn.current) {
-        setError(errorText(e));
-        if (["precondition_failed", "not_found", "forbidden"].includes((e as { code?: string }).code ?? "")) setResults(undefined);
+        const stale = ["precondition_failed", "not_found", "forbidden"].includes((e as { code?: string }).code ?? "");
+        if (stale) setResults(undefined);
+        setError({ message: errorText(e), retry: stale ? "search" : "answer" });
       }
     } finally { if (run === turn.current) setBusy(undefined); }
   }
@@ -343,7 +345,10 @@ function SearchBody({ files, initial = "", scope, name, newTab, zone = displayTi
     </form>
     {invalid && <p role="alert">{t("workspace.search.invalidDate")}</p>}
     {busy === "sources" ? <LoadingBar label={t("workspace.search.loading")}/> : busy && <p role="status">{t("workspace.search.answering")}</p>}
-    {error && <p role="alert">{error} <button type="button" className="text-button" onClick={() => void runSearch()}>{t("workspace.search.retry")}</button></p>}
+    {error && <p role="alert">{error.message} <button type="button" className="text-button" onClick={() => {
+      if (error.retry === "answer") void ask();
+      else void runSearch(error.retry === "more" ? results?.nextCursor : undefined);
+    }}>{t("workspace.search.retry")}</button></p>}
     {answer && <section aria-live="polite">
       <div className="ws-result-head">
         <p>{answer.found ? answer.answer : t("workspace.search.noAnswer")}</p>
@@ -351,7 +356,7 @@ function SearchBody({ files, initial = "", scope, name, newTab, zone = displayTi
       </div>
       {answer.found && <PassageLinks files={files} passages={answer.sources} name={name} newTab={newTab} highlight={query}/>}</section>}
     {results?.unavailableModules?.length ? <p role="status">{t("workspace.search.partial", { sources: results.unavailableModules.map(id => sourceLabel(id, "", t)).join(", ") })}</p> : null}
-    <div ref={list} aria-busy={busy === "sources"}>
+    <div ref={list} aria-busy={busy === "sources"} inert={!!results && !current}>
       {results && rows.length > 0 && <NameResults key={JSON.stringify(results.request)} rows={rows} query={results.request.query} newTab={newTab}/>}
       {results && (passages.length > 0 || results.nextCursor) && <section className="ws-group" aria-label={t("workspace.search.sources")}>
         <div className="ws-heading">
