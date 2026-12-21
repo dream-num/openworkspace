@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
 import { starterChain, starterSchema, starterSummary } from "@open-workspace/core/approval-starters";
 import { approvalStarterTemplates, defaultSpecialCases } from "@open-workspace/core/approvals";
 import { HEARTBEAT_MS, UNREACHABLE_MS } from "@open-workspace/core/cluster";
@@ -220,6 +221,24 @@ export function createStarterPacks(options: {
       await renewal;
       await leases.releaseLease(name, holder);
     }
+  }
+
+  // A process can stall even after checking its lease. Compare against the last
+  // saved snapshot under the organization write lock, including membership saves.
+  function recordChanges(previous: AppliedStarterPack | undefined) {
+    let expected = previous;
+    return async (entry: AppliedStarterPack, transaction?: OrganizationRepository) => {
+      const write = async (store: OrganizationRepository) => {
+        const current = await store.starterPack(entry.workspace, entry.packId);
+        if (!isDeepStrictEqual(current, expected)) {
+          throw new WorkspaceError("conflict", "This starter pack changed during setup. Reload its current status.");
+        }
+        await store.putStarterPack(entry);
+      };
+      if (transaction) await write(transaction);
+      else await repository.atomically(write);
+      expected = structuredClone(entry);
+    };
   }
 
   // An application owns a single cleanup record. A second tab must see the first
@@ -867,11 +886,12 @@ export function createStarterPacks(options: {
         });
 
         await check();
-        await repository.putStarterPack(entry);
+        const save = recordChanges(existing);
+        await save(entry);
         if (input.withTeam && !entry.resources.team && options.teams) {
           await options.teams.start(context, pack, locale, entry.resources, clock(), async store => {
             if (!store) await check();
-            await (store ?? repository).putStarterPack(entry);
+            await save(entry, store);
           }, check);
         }
         await safeBestEffort(async () => {
@@ -998,7 +1018,8 @@ export function createStarterPacks(options: {
           removedAt: clock(),
         });
         await check();
-        await repository.putStarterPack(updated);
+        const save = recordChanges(existing);
+        await save(updated);
         noteAudit(context, {
           service: "organization",
           resource: { workspace: context.workspace, type: "organization.organization", id: context.workspace },

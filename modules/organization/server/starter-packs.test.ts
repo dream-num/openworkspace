@@ -526,6 +526,31 @@ test("a stalled API cannot overwrite the cleanup record after losing its lease",
   for (const file of active.files.values()) assert.ok(file.trashedAt);
 });
 
+test("a lease expiring at the write boundary cannot replace a newer install", async () => {
+  let now = 0;
+  const cluster = memoryCluster(() => now);
+  const owner = ctx("u-owner", "owner");
+  const input = { packId: "small-team", components: ["samples"] };
+  const active = await createHarness({ leases: sharedLeases(cluster) });
+  const stalled = await createHarness({
+    leases: sharedLeases(cluster),
+    repository: {
+      ...active.repository,
+      async atomically(change) {
+        now += UNREACHABLE_MS + 1;
+        await active.registry.execute(starterPackCapabilities.apply.id, { packId: input.packId, components: ["departments"] }, owner);
+        return active.repository.atomically(change);
+      },
+    },
+  });
+  await assert.rejects(stalled.registry.execute(starterPackCapabilities.apply.id, input, owner), { code: "conflict" });
+  const saved = await active.repository.starterPack("default", "small-team");
+  assert.ok(saved);
+  assert.deepEqual(saved.components, ["departments"]);
+  assert.ok(saved.resources.departmentIds.length > 0);
+  await active.registry.execute(starterPackCapabilities.remove.id, { packId: input.packId }, owner);
+});
+
 test("two tabs installing the same examples share one set of removable files", async () => {
   const { registry, files } = await createHarness({ noModel: true });
   const owner = ctx("u-owner", "owner");
