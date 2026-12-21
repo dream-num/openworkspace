@@ -612,9 +612,9 @@ test("overlapping project blocks are reviewed once without moving them or exposi
 
 test("an authorized new project brief is planned once, stored without text and invalidated on a change", async () => {
   const brief = "Prepare an update and draft an email";
-  const w = await world({ triageResult: { decisions: [[
-    { step: "report", quote: "Prepare an update" }, { step: "mail", quote: "draft an email" },
-  ]] } });
+  const w = await world({ triageResult: { p0: {
+    first: "report · Prepare an update", next: "mail · draft an email", last: "none",
+  } } });
   const project = { id: "one", title: "Release", workspaceId: "acme", ownerId: "ada", state: "active", version: 1, summary: brief,
     bindings: [{ title: "Inventory", resource: { id: "inventory", type: "todos.item" },
       taskSchedule: { state: "open", overdue: true, due: { date: "2026-10-01" } } }] };

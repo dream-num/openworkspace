@@ -44,6 +44,11 @@ export type ConfigureCalling = Omit<AgentCallingSettings, "version"> & { expecte
 export type CallDecision = "accept" | "decline" | "end";
 
 export function requirePrivateChat(context: ExecutionContext, session = personalAgentSession(context.actor.id)) {
+  if (context.delegation && context.channel === "cli") {
+    throw new WorkspaceError("not_found", "Delegated CLI access cannot read private follow-ups. Open Chat with your agent in the workspace.", {
+      hintCapabilities: ["copilot.agent.status"],
+    });
+  }
   if (context.actor.kind !== "person" || context.role === "guest" || agentCall(context) || context.flowStep ||
       context.channel === "automation" || context.taskId || session !== personalAgentSession(context.actor.id))
     throw new WorkspaceError("not_found", "There is no such private conversation of yours.");

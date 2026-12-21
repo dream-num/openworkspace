@@ -260,9 +260,9 @@ test("the personal agent follows up on project progress without meetings and lin
     } });
     for (const name of ["gpt-4.1-mini", "gpt-4.1"]) {
       await page.request.post("http://127.0.0.1:" + model.port + "/stub/script", { data: { model: name, responses: [
-        { promptIncludes: summary, text: JSON.stringify({ decisions: [[
-          { step: "report", quote: "Draft a progress report" }, { step: "mail", quote: "prepare an email" },
-        ]] }) },
+        { promptIncludes: summary, text: JSON.stringify({ p0: {
+          first: "report · Draft a progress report", next: "mail · then prepare an email", last: "none",
+        } }) },
       ] } });
     }
     await call("copilot.agent.wake");
@@ -307,9 +307,9 @@ test("finish a guided review from Drive and resume at the saved step in the bell
     for (const [kind, name] of [["chat", "gpt-4.1"], ["fast", "gpt-4.1-mini"]]) {
       await call("models.default.set", { kind, model: { connection: connection.id, model: name } });
       await page.request.post("http://127.0.0.1:" + model.port + "/stub/script", { data: { model: name, responses: [
-        { promptIncludes: summary, text: JSON.stringify({ decisions: [[
-          { step: "report", quote: "Draft a progress report" }, { step: "mail", quote: "prepare an email" },
-        ]] }) },
+        { promptIncludes: summary, text: JSON.stringify({ p0: {
+          first: "report · Draft a progress report", next: "mail · then prepare an email", last: "none",
+        } }) },
       ] } });
     }
     await turnOnWithDefaults(call, ["copilot.assistant", "copilot.agentWork"]);

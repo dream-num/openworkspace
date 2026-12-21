@@ -182,7 +182,7 @@ export function workCapabilities(work: Work, agents: Agents): Capability[] {
   };
   return [
     define<{ includeNotices?: boolean }>({ ...query, ...privateChannels, id: "copilot.agent.conversation.get", acts: [{ act: "read", resource: "copilot.agent" }],
-      description: "Reads the signed-in employee's private agent conversation ID, recent proactive messages in chronological order, their calling preferences and the current invitation. Read or continue the same session with copilot.session.read and copilot.run.start.",
+      description: "Only a signed-in employee can read their private conversation, recent proactive messages, calling preferences and invitation. Delegated CLI credentials cannot read it. Open Chat with your agent in the workspace to review private follow-ups.",
       input: { type: "object", additionalProperties: false, properties: { includeNotices: { type: "boolean", description: "False to read only the call state and preferences without loading message history." } } },
       output: { type: "object", required: ["session", "notices", "calling"], properties: { session: { type: "string" }, generation: { type: "integer" }, notices: { type: "array", items: notice }, highlightPreferences: highlightSettings, calling, invitation } },
     }, (input, call) => work.conversation.read(call, input.includeNotices)),
@@ -241,7 +241,7 @@ export function workCapabilities(work: Work, agents: Agents): Capability[] {
     define<{ task?: string }>({
       ...command, id: "copilot.agent.wake", idempotent: false,
       acts: [{ act: "run_once", resource: "copilot.agent", reaches: ["outside"] }, { act: "spend", resource: "models.use" }],
-      description: "Wakes the caller's Workspace Agent now, outside its schedule: it reads what changed since it last looked, and with a task, works on it in the background as the person's agent, within its rules and its daily budget. What it proposes waits as requests for the person (workspace.request.list with role decider), and what it does is in identity.activity.list. Answers with the agent's status.",
+      description: "Check for changes now or hand the agent a background task within its rules and daily budget. Returns status. Review private project follow-ups in Chat with your agent. MCP and delegated CLI credentials cannot read the private conversation. Find proposals in workspace.request.list with role decider and actions in identity.activity.list.",
       input: { type: "object", additionalProperties: false, properties: { task: { type: "string", minLength: 1, maxLength: 4000, description: "Work to hand the agent, in words: \"prepare a brief for the Acme meeting\"." } } },
       output: status,
     }, (input, call) => work.wakeNow(call, input.task)),
