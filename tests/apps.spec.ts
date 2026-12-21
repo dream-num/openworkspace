@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
+import { openAccountSettings } from "./support/workspace";
 import { openAdminPage } from "./support/admin";
 import { organizationDetails, api, call, closeAccounts, make, PAGE, prepareAccounts, remove, visit, organizationName } from "./support/accounts";
 
@@ -248,11 +249,10 @@ test("Grace selects the acts and their durations (AGP-030, AGP-032), allows an a
   expect((await listing.json()).detail.resolution).toBe("approve_yourself");
 
   await grace.setViewportSize({ width: 1440, height: 900 });
-  // In her account menu she opens My agents, finds the app and disconnects it; its next call is refused.
+  // In personal settings she opens My agents, finds the app and disconnects it; its next call is refused.
   await visit(grace, "#/files");
-  await grace.getByRole("button", { name: /^Account: Grace Hopper/ }).click();
-  await grace.getByRole("link", { name: "My agents", exact: true }).click();
-  await expect(grace.getByRole("heading", { name: "My agents", level: 1 })).toBeVisible();
+  await openAccountSettings(grace, "Permissions & approvals");
+  await expect(grace.getByRole("heading", { name: "Permissions & approvals", level: 1 })).toBeVisible();
   const connected = grace.getByRole("region", { name, exact: true });
   await expect(connected).toBeVisible();
   await connected.getByRole("button", { name: `Disconnect ${name} in ${await organizationName(grace)}`, exact: true }).click();

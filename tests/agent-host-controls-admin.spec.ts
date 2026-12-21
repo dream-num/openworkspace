@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openAccountSettings } from "./support/workspace";
 import { api, call, closeAccounts, prepareAccounts, visit } from "./support/accounts";
 import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
 
@@ -136,14 +137,13 @@ test("Admin configures Meetings & Spaces agent controls, budgets, Activity + Und
 
   // 4. Open My agents › Activity, filter to Meetings & spaces, verify attribution, and click Undo!
   await visit(hedy, "#/files");
-  await hedy.getByRole("button", { name: /^Account: / }).click();
-  await hedy.getByRole("link", { name: "My agents", exact: true }).click();
-  await expect(hedy.getByRole("heading", { name: "My agents", level: 1 })).toBeVisible();
-  await hedy.getByRole("tab", { name: "Activity", exact: true }).click();
-  await expect(hedy.getByRole("tab", { name: "Activity", exact: true })).toHaveAttribute("aria-selected", "true");
+  await openAccountSettings(hedy, "Permissions & approvals");
+  await expect(hedy.getByRole("heading", { name: "Permissions & approvals", level: 1 })).toBeVisible();
+  await hedy.getByRole("link", { name: "Activity log", exact: true }).click();
+  await expect(hedy.getByRole("link", { name: "Activity log", exact: true })).toHaveAttribute("aria-current", "page");
   await hedy.getByRole("button", { name: "Meetings & spaces", exact: true }).click();
 
-  const tasks = hedy.getByRole("list", { name: "Activity", exact: true });
+  const tasks = hedy.getByRole("list", { name: "Activity log", exact: true });
   const spaceTask = tasks.locator(".ma-task").filter({ hasText: delegationId }).first();
   await expect(spaceTask).toBeVisible();
   await spaceTask.locator("summary").click();

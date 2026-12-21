@@ -147,9 +147,9 @@ test("BP29: Workspace connectors (generic CRM, uploaded code folder, GitHub) and
     await add.click();
     await expect(composer.locator(".cp-selected-source")).toHaveCount(0);
 
-    await page.getByRole("button", { name: "Personal settings" }).click();
-    const settings = page.getByRole("dialog", { name: "Personal settings" });
-    await settings.getByRole("tab", { name: "Connected apps & security" }).click();
+    await page.locator(".cp-preferences").click();
+    const settings = page.locator(".ac-shell");
+    await settings.getByRole("link", { name: "Workspace apps" }).click();
     const appsCard = settings.getByRole("region", { name: "Connected apps", exact: true });
     await expect(appsCard).toBeVisible();
     await appsCard.getByRole("button", { name: "This organization only" }).click();
@@ -157,11 +157,11 @@ test("BP29: Workspace connectors (generic CRM, uploaded code folder, GitHub) and
     await expect(appsCard.getByText(/that you have permission to use/)).toBeVisible();
     await page.keyboard.press("Escape");
 
-    await expect(settings.getByRole("link", { name: /My connections/ })).toHaveAttribute("href", "#/connections");
-    await settings.getByRole("button", { name: "Close", exact: true }).click();
+    await expect(settings.locator('.ac-nav-link[href="#/connections"]')).toHaveAttribute("href", "#/connections");
+    await page.goBack();
     // A previously bookmarked overview now opens the same settings pane.
     await page.goto(site.origin + "/#/copilot/connectors");
-    await expect(settings.getByRole("tab", { name: "Connected apps & security" })).toHaveAttribute("aria-selected", "true");
+    await expect(settings.getByRole("link", { name: "Workspace apps" })).toHaveAttribute("aria-current", "page");
     await settings.getByRole("link", { name: /Organization connectors/ }).click();
     await expect(page.getByRole("heading", { name: "Outside services and agents", level: 1 })).toBeVisible();
     await expect(page.getByRole("main")).toContainText("Acme CRM");

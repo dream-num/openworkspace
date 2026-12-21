@@ -28,7 +28,7 @@ test("an employee enables meeting preparation and opens their private document f
     await call("todos.item.create", { title: "Acme release estimate" });
     const { occurrences } = await call("calendar.event.list", { from: start, to: end });
     const slot = occurrences.find((item: { event: string }) => item.event === event.id);
-    await page.goto(server.origin + "/#/agent");
+    await page.goto(server.origin + "/#/copilot/scheduled");
     const prepare = page.getByRole("checkbox", { name: "Prepare a private brief 30 minutes before my meetings" });
     await expect(prepare).not.toBeChecked(); await prepare.click(); await expect(prepare).toBeChecked();
     let file = "";
@@ -41,7 +41,7 @@ test("an employee enables meeting preparation and opens their private document f
     await link.click(); await expect(page).toHaveURL(new RegExp("/file/" + file + "$"));
     expect(await call("office.doc.read", { id: file })).toContain("Acme release estimate");
 
-    await page.goto(server.origin + "/#/agent");
+    await page.goto(server.origin + "/#/copilot/scheduled");
     const lightweight = page.getByRole("checkbox", { name: /Show up to three points in private Chat/ });
     await expect(lightweight).not.toBeChecked();
     await lightweight.click();

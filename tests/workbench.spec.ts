@@ -265,6 +265,8 @@ test("Workbench retains local title search without Knowledge and isolates a fail
   await expect(taskLink).toHaveCount(0);
   await filter.selectOption("all");
   await expect(taskLink).toBeVisible();
+  const inbox = page.getByRole("region", { name: "Recent communication" });
+  await expect(inbox.getByRole("button", { name: "Email", exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "Mail", exact: true }).click();
   await expect(page.getByRole("button", { name: "Mail", exact: true })).toHaveAttribute("aria-pressed", "true");
   const search = page.getByRole("searchbox", { name: "Search this workbench" });
@@ -377,6 +379,9 @@ test("the communication summary prioritizes unread personal mail and counts beyo
   });
   await page.goto("/#/workbench");
   const summary = page.getByRole("region", { name: "Recent communication" });
+  const mailFilter = summary.getByRole("button", { name: "Email", exact: true });
+  await mailFilter.click();
+  await expect(mailFilter).toHaveAttribute("aria-pressed", "true");
   const first = summary.getByRole("link", { name: /Budget update/ }).first();
   await expect(first).toContainText("Budget update 10");
   await expect(first).toHaveAttribute("href", "#/mail/member%40example.test/all/note-10");

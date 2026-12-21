@@ -7,6 +7,18 @@ import { readFile } from "node:fs/promises";
  * against: the built page, and the workspace server that keeps the files.
  */
 
+/** Exercise a configured control's layout or a stubbed action without changing any other capability in its batch. */
+export async function offerCapabilities(page: Page, ...ids: string[]) {
+  await page.route("**/workspace-api/capabilities?availability=*", async route => {
+    const requested = new URL(route.request().url()).searchParams.get("availability")?.split(",") ?? [];
+    if (!requested.some(id => ids.includes(id))) return route.fallback();
+    const response = await route.fetch();
+    const entries = await response.json();
+    for (const entry of entries) if (ids.includes(entry.id)) entry.availability = { state: "ready" };
+    await route.fulfill({ response, json: entries });
+  });
+}
+
 export async function expectSingleFocusRing(field: Locator) {
   await field.focus();
   await expect(field).toBeFocused();
@@ -22,6 +34,17 @@ export async function expectSingleFocusRing(field: Locator) {
 }
 
 export const navigation = (page: Page, name: string) => page.getByRole("navigation", { name: "Main menu" }).getByRole("link", { name, exact: true });
+/** Follow the same settings entry from a product header and its account drawer on phones. */
+export async function openAccountSettings(page: Page, section?: string) {
+  await page.getByRole("button", { name: /^Account:/ }).click();
+  await page.locator(".account-panel").getByRole("link", { name: "Settings", exact: true }).click();
+  await expect(page.locator(".ac-personal")).toBeVisible();
+  if (!section) return;
+  const drawer = page.getByRole("button", { name: "Open account navigation" });
+  if (await drawer.isVisible()) await drawer.click();
+  await page.getByRole("navigation", { name: "Account settings" }).getByRole("link", { name: section, exact: true }).click();
+}
+
 /** A link of the Drive side column. */
 export const side = (page: Page, name: string) => page.getByRole("navigation", { name: "Drive" }).getByRole("link", { name, exact: true });
 /** A file or folder in Drive's grid layout. One click selects it and a double click opens it, as in Google Drive. */

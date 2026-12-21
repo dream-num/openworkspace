@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { preferences, resetOrganizationLanguage, resetPreferences } from "./support/localization";
-import { row, SERVER, startEmpty, tool } from "./support/workspace";
+import { openAccountSettings, row, SERVER, startEmpty, tool } from "./support/workspace";
 
 test.beforeEach(startEmpty);
 test.beforeEach(resetOrganizationLanguage);
@@ -32,8 +32,7 @@ test("Drive selection counts follow the saved format region in the same interfac
 test("saves independent language, format and zone preferences, and follows the device only when selected (GAT-01, GAT-07)", async ({ browser, page, request }) => {
   const { preferences: initial } = await preferences(request);
   await page.goto("/");
-  await page.getByRole("button", { name: /^Account:/ }).click();
-  await page.getByRole("link", { name: "Language and region English", exact: true }).click();
+  await openAccountSettings(page, "Language and region");
   await expect(page.getByRole("heading", { name: "Language and region" })).toBeVisible();
   const suggestions = [initial.uiLocale, initial.formatLocale, initial.timeZone].some((field) => field.version === 0 && !field.locked);
   await expect(page.getByRole("button", { name: "Use device suggestions" })).toHaveCount(suggestions ? 1 : 0);

@@ -110,6 +110,10 @@ In Google Drive on 2026-12-14 at 1920 × 945, the Apps button measured 40 × 40 
 
 In the same Drive reference, the frame declared a 300 ms height transition. Hovering the 88 × 88 px Gmail link changed its background to `#f0f4f9` with a 0 s transition. Its position stayed fixed and it had no shadow.
 
+Apps, navigation rails, side panels, settings and personal start page choices follow the same service, feature suite and model requirements. An app can also declare a per-person availability check. Its entry stays hidden while the check runs or if the check fails. An app can omit its launcher tile and still contribute a usable panel or editor.
+
+Chat checks the configured message service (CHAT-031). [Mail](mail.md#availability-in-navigation) checks the member's mailboxes and connection options. These checks affect discovery. Existing links and administration pages retain their own access and setup checks.
+
 Workspace popovers fade as a whole using the pack's short duration (150 ms in Google, 120 ms in Slack). Closing takes half that time. Reduced motion skips both fades. A pointer moving across menu items, or a wheel moving them under a stationary pointer, gets an immediate highlight in the pack's hover color.
 
 In Apps and Account, the personal agent rests on its saved picture. Moving the pointer over the picture starts the animation. Scrolling, leaving or closing the menu stops it. Touch, reduced motion and a suspended agent keep the picture still. The assistant and task views keep their existing motion. This is specific to Open Workspace.
@@ -325,9 +329,9 @@ The account menu opens the [personal settings layout](settings.md#account-page-l
 | 1440 × 900 | 792 px | 16 × 24 px | 1 px / 12 px | 24/32 px |
 | 390 × 844 | 358 px | 16 × 16 px | 1 px / 12 px | 24/32 px |
 
-The desktop card previously measured 688 px. It now shares the width and leading edge of My agents and Connections. A copy action sits inside each code block, below its text on phones. Commands stay left-to-right in either reading direction. Changing the tool selection replaces the address and clears the copy status for all three affected snippets. If clipboard access fails, a message explains how to copy the selectable text manually.
+The desktop card previously measured 688 px. It now shares the width and leading edge of Permissions & approvals and Connections. A copy action sits inside each code block, below its text on phones. Commands stay left-to-right in either reading direction. Changing the tool selection replaces the address and clears the copy status for all three affected snippets. If clipboard access fails, a message explains how to copy the selectable text manually.
 
-The VS Code example is JSON for the client's workspace `mcp.json`. The Claude Code example is a terminal command. Both copy the selected address and share the workspace’s copy control. Local deployments show that they need no token. On a deployment with accounts, the page leads to My agents, where the person's connected apps are listed with what each may do and disconnected ([sign-in.md](sign-in.md#my-agents)). The CLI card gives instructions for running from a checkout and shows device sign-in only on deployments with accounts.
+The VS Code example is JSON for the client's workspace `mcp.json`. The Claude Code example is a terminal command. Both copy the selected address and share the workspace’s copy control. Local deployments show that they need no token. On a deployment with accounts, the page leads to Permissions & approvals, where the person's connected apps are listed with what each may do and disconnected ([sign-in.md](sign-in.md#agent-access-and-activity)). The CLI card gives instructions for running from a checkout and shows device sign-in only on deployments with accounts.
 
 ## Linking a chat account
 

@@ -109,7 +109,7 @@ Editing shortcuts inside an open document, spreadsheet, or presentation (`Cmd/Ct
 ## Screen-reader behavior
 
 - Icon-only buttons supply localized `aria-label` attributes; decorative icons carry `aria-hidden`.
-- Controls with visible text satisfy WCAG 2.1 SC 2.5.3 (Label in Name): visible button/link labels (including the account menu’s Language and region link, Flows template actions, Calendar first-of-month date buttons, and Product Home card titles) appear in their accessible names. Drive file cards (`.dr-card[role="gridcell"]`) expose their visible filename as `aria-label` and connect their activity footer via `aria-describedby`, verified directly in `tests/accessibility.spec.ts`.
+- To satisfy WCAG 2.1 SC 2.5.3 (Label in Name), the accessible names of buttons and links include their visible labels. This covers the Settings link in the account menu, Flows template actions, Calendar first-of-month date buttons and Product Home card titles. Drive file cards (`.dr-card[role="gridcell"]`) expose their visible filename as `aria-label` and connect their activity footer via `aria-describedby`, verified directly in `tests/accessibility.spec.ts`.
 - Visually hidden labels use `.sr-only` ([base.css](../../platform/client-core/src/base.css)).
 - User-authored names and file titles are wrapped in `<bdi>` (`UserText`) so mixed LTR/RTL strings do not reorder surrounding prose.
 - Toggle buttons expose `aria-pressed`, menus and popovers expose `aria-expanded` / `aria-haspopup`, and active navigation links expose `aria-current="page"` (or `aria-current="date"` on today's date in Calendar).

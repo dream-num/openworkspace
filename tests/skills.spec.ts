@@ -56,8 +56,8 @@ test.beforeEach(async ({ request }) => {
 
 async function openSkills(page: Page) {
   await page.goto("/#/copilot");
-  await page.getByRole("button", { name: "Personal settings", exact: true }).click();
-  await page.getByRole("link", { name: "Manage skills in Studio" }).click();
+  await page.locator(".cp-preferences").click();
+  await page.getByRole("link", { name: "Skills", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Skills" })).toBeVisible();
 }
 

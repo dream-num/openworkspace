@@ -89,13 +89,13 @@ test.describe("The Workspace Agent and flows", () => {
 
     // Her activity in My agents says what the agent decided and how much it read to decide; nothing ran.
     await page.goto("/#/agents/activity");
-    const noted = page.getByRole("list", { name: "Activity", exact: true }).locator(".ma-task").filter({ hasText: "Run Send the signed contract to finance" }).first();
+    const noted = page.getByRole("list", { name: "Activity log", exact: true }).locator(".ma-task").filter({ hasText: "Run Send the signed contract to finance" }).first();
     await expect(noted.locator("summary")).toContainText("One step waits for an answer.");
     await noted.locator("summary").click();
     await expect(noted.getByText("It read 1 source to decide.", { exact: true }).first()).toBeVisible();
     // The Agent page: the run waits for Ada.
-    await page.goto("/#/agent");
-    const main = page.getByRole("main", { name: "Autonomous tasks" });
+    await page.goto("/#/copilot/approvals");
+    const main = page.getByRole("main", { name: "Needs approval" });
     const waiting = main.locator("li").filter({ hasText: "Run Send the signed contract to finance" }).first();
     await expect(waiting).toBeVisible();
     try {
@@ -153,9 +153,9 @@ test.describe("The Workspace Agent and flows", () => {
     await expect(panel.getByLabel("Shape of the answer")).toHaveValue(/"title"/);
   });
 
-  test("a person chooses which flows' approvals their agent gives for them, on the Agent page", async ({ page, request }) => {
-    await page.goto("/#/agent");
-    const main = page.getByRole("main", { name: "Autonomous tasks" });
+  test("a person chooses which flows' approvals their agent gives for them in Agent settings", async ({ page, request }) => {
+    await page.goto("/#/agents");
+    const main = page.locator(".ma-page");
     const every = main.getByRole("checkbox", { name: "Every flow" });
     await expect(every).not.toBeChecked();
     // The box shows the state the server answers, so it is clicked rather than checked.
@@ -176,7 +176,7 @@ test.describe("The Workspace Agent and flows", () => {
       await call("copilot.agent.wake", {});
       await expect.poll(async () => (await call("workspace.request.list", { role: "decider" }))
         .some((item: { capability: string }) => item.capability === "automation.flow.create"), { timeout: 15_000 }).toBe(true);
-      await page.goto("/#/agent");
+      await page.goto("/#/copilot/approvals");
       const proposal = page.locator('li[data-capability="automation.flow.create"]').first();
       const save = proposal.getByRole("button", { name: "Save as draft" });
       await expect(save).toBeVisible();

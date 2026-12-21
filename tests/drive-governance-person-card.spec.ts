@@ -1,5 +1,6 @@
 import { deflateSync } from "node:zlib";
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
+import { openAccountSettings } from "./support/workspace";
 import { firstDayInbox } from "./support/first-day-inbox";
 import { CORE, freshServer, makeAdministrator, skipStarterPack } from "./support/first-run";
 
@@ -10,7 +11,7 @@ import { CORE, freshServer, makeAdministrator, skipStarterPack } from "./support
  * 1. Admin/Manager creates a Shared Drive and configures Governance in TeamDriveDialog:
  *    - Automatic access audience = All organization members (read-only viewer),
  *    - Controlled publishing enabled with N = 2 designated leaders (Manager 1 + Manager 2) and auto-lock read-only.
- * 2. Member updates their own Personal signature (bio) and raster PNG avatar via AccountPanel,
+ * 2. Member updates their own Personal signature (bio) and raster PNG avatar in personal settings,
  *    creates "Q4 Budget Template", triggers "Publish to shared drive" (PublishToDriveModal), and submits.
  * 3. Manager 1 opens #/requests, clicks the requester's PersonChip (Avatar + Name) to open PersonCard,
  *    verifying Avatar, Name, Personal Signature (bio), Organization Name, Department, Email, and
@@ -194,12 +195,11 @@ test("Shared Drive governance UI, controlled publishing N=2 quorum, clickable Pe
     await tdDialog.getByRole("button", { name: "Done", exact: true }).click();
     await expect(tdDialog).toHaveCount(0);
 
-    // 2. Clara updates Personal signature (bio) & Avatar via AccountPanel, creates "Q4 Budget Template", and submits via PublishToDriveModal.
+    // 2. Clara updates Personal signature (bio) & Avatar in personal settings, creates "Q4 Budget Template", and submits via PublishToDriveModal.
     const claraBio = "FP&A Lead · Quarterly Forecasting & Budgets";
     const claraCall = capabilityCaller(clara.page, server.origin);
     await clara.page.goto(`${server.origin}/#/files`, { waitUntil: "domcontentloaded" });
-    await clara.page.getByRole("button", { name: /^Account: Clara Oswald/ }).click();
-    await clara.page.getByRole("button", { name: "Edit profile", exact: true }).click();
+    await openAccountSettings(clara.page);
     const editRegion = clara.page.getByRole("region", { name: "Edit profile" });
     await expect(editRegion).toBeVisible();
     await expect(editRegion.getByLabel("Display name")).toHaveValue("Clara Oswald", { timeout: 15_000 });
@@ -218,7 +218,7 @@ test("Shared Drive governance UI, controlled publishing N=2 quorum, clickable Pe
     await saveProfileBtn.click();
     await expect(saveProfileBtn).toBeDisabled({ timeout: 15_000 });
     await expect(editRegion.getByLabel("Personal signature")).toHaveValue(claraBio);
-    await clara.page.locator(".account-panel .account-close").click();
+    await clara.page.getByRole("link", { name: "Back to workspace" }).click();
 
     await claraCall("office.document.create", {
       kind: "doc",

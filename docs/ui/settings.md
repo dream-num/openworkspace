@@ -1,14 +1,14 @@
 # Language and region settings
 
-The account menu shows the current language in its native spelling. Its Language and region link opens `#/settings` without changing the language. Signed-in product bars have no language toggle. Sign-in keeps its own chooser. The page puts the interface language, format region and time zone in one form with a preview of the saved format. It suggests the browser's language, regional format and time zone for fields the person has never set. The region picker shows local names and distinguishes regions with multiple conventions by language. The source and any organization lock appear beside the input. **Use organization default** clears just the selected override. The other fields keep their values.
+Choose **Settings → Language and region** to open `#/settings` without changing the language. Signed-in product bars have no language toggle. Sign-in keeps its own chooser. The page puts the interface language, format region and time zone in one form with a preview of the saved format. It suggests the browser's language, regional format and time zone for fields the person has never set. The region picker shows local names and distinguishes regions with multiple conventions by language. The source and any organization lock appear beside the input. **Use organization default** clears just the selected override. The other fields keep their values.
 
-Welcome and profile setup leave these preferences untouched. Members can change them individually from the account menu.
+Welcome and profile setup leave these preferences untouched. Members can change each one in **Settings → Language and region**.
 
 Admin › Account › Language and region (`#/admin/localization`) sets organization defaults. The language picker lists installed translations. Region and time zone suggestions also accept custom locale tags and IANA zone identifiers. Each organization row includes the effective source, lock reason and saved version. Deployment administrators can open the read-only deployment view from that page.
 
 ## Account page layout
 
-Personal account pages opt into the shared AccountShell column. It follows Autonomous tasks, with a maximum width of 840 px, 24 px side padding on desktop and 16 px on phones. The additional section navigation on Language and region occupies a separate 240 px track when space allows. Chrome measured the same 792 px content width in the Google pack at 1440 × 900 for Language and region, Signing in and security, Notifications, My agents, MCP / CLI settings, Connections and learning privacy. Before this change the corresponding page widths varied from 536 to 1152 px. The setup wizard retains its own layout.
+Personal account pages opt into the shared AccountShell column. The column has a maximum width of 840 px, 24 px side padding on desktop and 16 px on phones. The additional section navigation on Language and region occupies a separate 240 px track when space allows. Chrome measured the same 792 px content width in the Google pack at 1440 × 900 for Language and region, Signing in and security, Notifications, Permissions & approvals, MCP / CLI settings, Connections and learning privacy. Before this change the corresponding page widths varied from 536 to 1152 px. The setup wizard retains its own layout.
 
 Connections groups the eleven service presets and the custom server action in one responsive grid. Personal data connections have their own policy and action. Shared dialogs keep the title and actions visible while long OAuth and database forms scroll. The read-only redirect URL wraps and selects on focus. An account without permission to add its own servers still sees the organization notice.
 
@@ -20,7 +20,15 @@ In the Google pack, each app tile, organization link and full-page shortcut in t
 
 ## Account panel
 
-Both interface packs use a single surface up to 360px wide, with an 8px inset and thin dividers between groups. The profile and settings shortcuts share a 40px row when setup is complete. Desktop links are at least 36px high. On small screens and coarse pointers, links and shortcuts have a 44px minimum. The menu scrolls within the available height. The header's open menus sit above sticky page content, including the date strip in Meet and floating attention cards.
+Both interface packs use a single surface up to 360px wide, with an 8px inset and thin dividers between groups. **Settings** opens `#/settings/personal` in the same tab. **First-time setup** appears above Settings only while the current account has steps left. **MCP / CLI settings** opens `#/connect` directly below Settings. Three equal segments below the links switch between System, Light and Dark in place. Palette choices remain on Profile and appearance. In Chrome at 1440 × 900 the local Google pack menu measures 342 × 467 px. The identity block has 14px padding and 16px corners. Menu icons use a 20px column with a 12px gap before each label. The shared Settings logo in the product bar measures 136 × 48 px on Notifications. The main desktop actions are 40px high. On small screens and coarse pointers, links and shortcuts have a 44px minimum. The menu scrolls within the available height. The header's open menus sit above sticky page content, including the date strip in Meet and floating attention cards.
+
+## Personal settings
+
+**Profile and appearance** opens with an editable profile and the theme controls below it. Portrait changes apply immediately. Save applies the display name and signature together. The editor waits for the organization’s permissions and offers a retry if it cannot read them. The local workspace has only appearance controls. The desktop navigation and phone drawer list the same available sections.
+
+**AI assistant** groups peer links for Agent profile, Instructions & style, Memory, Background work, Permissions & approvals, Activity log and Voice & speech. Skills appears when models are available. **Apps & connections** groups Shared agents, Connections, Workspace apps and Model service according to the current account's access. Each link changes the content in the same settings shell. The mobile drawer closes on selection.
+
+**Ask** holds the operational pages. Task progress shows running work, results and failures. Needs approval collects decisions and pending changes. Scheduled tasks holds concrete schedules including reports and meeting preparation. Settings in Ask opens Agent profile in the same shell as the account menu.
 
 ## Reference review
 

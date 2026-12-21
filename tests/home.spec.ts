@@ -188,7 +188,7 @@ test("the launcher ends with Workbench and Admin side by side in English and Chi
 
   await expect(card.locator(".apps-group-title")).toHaveText(["Communication", "Files & creation", "Workflows"]);
   await expect(card.getByRole("region", { name: "Communication" }).locator("a > span:nth-child(2)")).toHaveText([
-    "Mail", "Meet", "Chat", "Contacts", "Groups", "Calendar", "Tasks",
+    "Meet", "Chat", "Contacts", "Groups", "Calendar", "Tasks",
   ]);
   await expect(card.getByRole("region", { name: "Files & creation" }).locator("a > span:nth-child(2)")).toHaveText([
     "Drive", "Docs", "Smart Docs", "Sheets", "Slides", "Smart Tables", "Whiteboard", "PDF",
@@ -236,7 +236,7 @@ test("the launcher ends with Workbench and Admin side by side in English and Chi
     await page.getByRole("button", { name: "应用", exact: true }).click();
     await expect(card.locator(".apps-group-title")).toHaveText(["沟通与日程", "云盘与文档", "工作流"]);
     await expect(card.getByRole("region", { name: "沟通与日程" }).locator("a > span:nth-child(2)")).toHaveText([
-      "邮件", "会议", "聊天", "通讯录", "群组", "日历", "任务",
+      "会议", "聊天", "通讯录", "群组", "日历", "任务",
     ]);
     await expect(card.getByRole("region", { name: "云盘与文档" }).locator("a > span:nth-child(2)")).toHaveText([
       "云端硬盘", "文档", "智能文档", "表格", "幻灯片", "智能表格", "白板", "PDF",

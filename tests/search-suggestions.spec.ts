@@ -1,3 +1,4 @@
+import { offerCapabilities } from "./support/workspace";
 import { expect, test } from "@playwright/test";
 import { CORE, freshServer, makeAdministrator } from "./support/first-run.ts";
 
@@ -16,6 +17,7 @@ test("Drive distinguishes file types and opens a spreadsheet and a calendar occu
     const sheet = await create("office.document.create", { kind: "sheet", name: "Sequoia budget", rows: [["Total", 30]] });
     await create("office.document.create", { kind: "slide", name: "Sequoia slides" });
     await create("office.document.create", { kind: "doc", name: "Sequoia notes", text: "Minutes" });
+    await offerCapabilities(page, "knowledge.answer");
     const meeting = await create("calendar.event.create", { title: "Sequoia planning",
       time: { kind: "zoned", start: "2027-01-12T09:00", end: "2027-01-12T09:30", timeZone: "UTC" } });
     await page.goto(site.origin + "/#/files");
@@ -58,6 +60,7 @@ test("Drive distinguishes file types and opens a spreadsheet and a calendar occu
     await expect(dialog.locator('.ws-result-head:has(a[href^="#/calendar/"]) .product-icon').first()).toBeVisible();
     await link.click();
     await expect(page.getByRole("dialog", { name: "Sequoia planning" })).toBeVisible();
+    await page.unroute("**/workspace-api/capabilities?availability=*");
     await page.goto(site.origin + "/#/files");
     await search.fill("Sequoia");
     await search.press("Enter");

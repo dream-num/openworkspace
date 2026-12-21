@@ -91,8 +91,9 @@ test("empty directories and mailbox setup keep the next action reachable on a ph
   const home = page.getByRole("link", { name: "邮件", exact: true });
   await expect(home).toBeInViewport({ ratio: 1 });
   await expect(home.getByText("邮件", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "添加其他邮箱" }).click();
-  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page.getByRole("button", { name: "添加其他邮箱" })).toHaveCount(0);
+  await page.getByRole("button", { name: "查看配置要求" }).click();
+  await expect(page.getByRole("dialog", { name: "查看配置要求" })).toBeVisible();
 });
 
 test("phone navigation keeps flow links and one request action on each approval page", async ({ page, request }) => {
@@ -222,14 +223,17 @@ test("Copilot opens personal work, schedules and history on a phone", async ({ p
   const menu = page.getByRole("button", { name: "智能助手菜单" });
   const dialog = page.getByRole("dialog", { name: "智能助手菜单" });
   await menu.click();
-  await dialog.getByRole("button", { name: "秘书任务" }).click();
-  const tasks = page.getByRole("main", { name: "秘书任务" });
-  const picker = tasks.getByRole("combobox", { name: "秘书任务" });
-  await expect(picker).toHaveValue("tasks");
-  await picker.selectOption("scheduled");
-  await expect(tasks.getByRole("region", { name: "定时安排" })).toContainText("组织尚未启用自主任务");
+  await dialog.getByRole("button", { name: "任务进度" }).click();
+  await expect(page.getByRole("main", { name: "任务进度" })).toBeVisible();
+  await menu.click();
+  await dialog.getByRole("button", { name: "待我确认" }).click();
+  await expect(page.getByRole("main", { name: "待我确认" })).toBeVisible();
+  await menu.click();
+  await dialog.getByRole("button", { name: "定时任务" }).click();
+  const tasks = page.getByRole("main", { name: "定时任务" });
+  await expect(tasks.getByRole("region", { name: "定时任务" })).toContainText("组织尚未启用自主任务");
   await page.reload();
-  await expect(tasks.getByRole("region", { name: "定时安排" })).toBeVisible();
+  await expect(tasks.getByRole("region", { name: "定时任务" })).toBeVisible();
   await menu.click();
   await expect(dialog.getByRole("heading", { name: "历史对话" })).toBeVisible();
   await dialog.getByRole("button", { name: "新对话" }).click();
@@ -237,9 +241,10 @@ test("Copilot opens personal work, schedules and history on a phone", async ({ p
   await expect(page).toHaveURL(/#\/copilot$/);
   await expect(page.getByRole("button", { name: "仅限当前组织" })).toHaveCount(0);
   await menu.click();
-  await dialog.getByRole("button", { name: "个人设置" }).click();
-  const settings = page.getByRole("dialog", { name: "个人设置" });
-  await settings.getByRole("tab", { name: "关联应用与安全" }).click();
+  await dialog.getByRole("link", { name: "设置" }).click();
+  await page.getByRole("button", { name: "打开个人配置导航" }).click();
+  await page.getByRole("link", { name: "工作区应用" }).click();
+  const settings = page.locator(".cp-settings-page");
   await settings.getByRole("button", { name: "仅限当前组织" }).click();
   await expect(page.getByText(/助手只能访问当前组织/)).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);

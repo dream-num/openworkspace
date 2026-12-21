@@ -74,20 +74,20 @@ An email from a connected app goes through the same review as an email from an a
 
 The [file access scenario](../../tests/requests.spec.ts) captures the list and review at both widths. The [mail scenario](../../tests/meeting-report-delivery.spec.ts) captures a pending send, exercises To, Cc and Bcc and checks the old reviewer's page after reassignment. The [organization identity scenario](../../tests/organization-request-identity.spec.ts) captures the configured agent on a calendar request.
 
-## My agents
+## Agent access and activity
 
-First-time setup occupies the first quick-action tile while a member has steps left. The checklist icon carries a count of remaining steps for the active organization; guests only see the profile step. Completing setup removes the tile, and the remaining actions share the row equally.
+First-time setup occupies the first quick-action tile while a member has steps left. The checklist icon shows how many steps remain for the active organization. Guests only see the profile step. Settings stays available after setup. The MCP / CLI shortcut and theme control sit below it.
 
-The Shared agents tab in My agents and the Admin page use the same panel. At 1320 × 865 in Chrome the list uses 40 px portraits and separate columns for service, unit, responsible person and status. The 48 px detail portrait stays square. The profile and access panels sit side by side from 48rem of available content width. At 390 × 800 they stack and the tab row scrolls locally. The shared Button, Dialog, Select and directory picker follow the active interface pack. Unsubmitted profile edits block access changes and require confirmation before leaving the panel or refreshing it. Cancellation keeps edits. A revoked user sees the unavailable state on refresh or a refused save. [Shared agent browser tests](../../tests/shared-agents.spec.ts) exercise both languages.
+The Shared agents page in Settings and the Admin page use the same panel. At 1320 × 865 in Chrome the list uses 40 px portraits and separate columns for service, unit, responsible person and status. The 48 px detail portrait stays square. The profile and access panels sit side by side from 48rem of available content width. At 390 × 800 they stack and the tab row scrolls locally. The shared Button, Dialog, Select and directory picker follow the active interface pack. Unsubmitted profile edits block access changes and require confirmation before leaving the panel or refreshing it. Cancellation keeps edits. A revoked user sees the unavailable state on refresh or a refused save. [Shared agent browser tests](../../tests/shared-agents.spec.ts) exercise both languages.
 
-The account menu opens My agents ([AgentsPage.tsx](../../modules/identity/client/AgentsPage.tsx), AGP-040 to AGP-042), where Google's account page has "Your connections to third-party apps & services". It replaces the menu's dialog "Apps with access to your account": the apps a person connected are listed there with every other agent of theirs, and "Remove access" is "Disconnect".
+Open **Settings → Permissions & approvals** ([AgentsPage.tsx](../../modules/identity/client/AgentsPage.tsx), AGP-040 to AGP-042) to review connected apps alongside personal agents. Both built-in and external sign-in methods count as workspace accounts. Members with either method can see **Shared agents**. Choose **Disconnect** to remove an app’s access. Google lists these connections under "Your connections to third-party apps & services".
 
-Chrome measured the workspace with a local account at 1440 × 900 and 390 × 844 on 2026-12-20. The [account page](settings.md#account-page-layout) now holds its width and tab position across all four routes. Previously the Shared agents tab grew from 720 to 1152 px and removed the introduction. The activity selector takes a full row on phones. These are workspace measurements. No private Google account was used.
+The [account page](settings.md#account-page-layout) holds the same navigation across these routes. Activity log provides a selector when there are multiple agents and a filter for links to a particular agent.
 
-| Part | My agents | From |
+| Part | Agent access | From |
 | --- | --- | --- |
 | Head | Start-aligned title 24/32 px and lead 14/20 px | MCP / CLI settings |
-| Tabs | Permissions, Shared agents where available, Activity and Pending changes use the shared 48 px tab row. Arrow keys move focus and Enter follows the route. | Workspace Tabs |
+| Navigation | Permissions & approvals, Shared agents and Activity log have direct links in Settings. Pending changes appear in Ask → Needs approval. | AccountShell |
 | An agent | A card: the icon, the name 18/24 px, "Your Workspace Agent" or "Connected app" with its organization, and a state chip (Active, Paused, Suspended) 12/16 px with radius 12 px | The account pages' card |
 | A permission | A row 16 × 24 px: what it allows in 14/20 px medium, then toward whom, who granted it, when it ends and when it was last used in the variant color; "Narrow" and "Take back" as text buttons, which stack under the text on a phone | AGP-041 |
 | A trusted terminal | On an app's card, under its scopes: "Trusted until {date and time}" 14/20 px medium, what that means in the variant color, and "Stop trusting" as a secondary button | Section 11, item 23; the pause button's measures |

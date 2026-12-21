@@ -98,10 +98,10 @@ test("MAT-EXT-02: Admin toggles external mail accounts policy while Web Mail con
     await setting(hedy, "mail.microsoft.clientId", undefined);
     await call(hedy, "mail.external.policy.set", { allowed: true, providers: ["gmail", "microsoft", "imap"] });
 
-    // 1. Unconfigured OAuth apps: Ada opens Add another mailbox and sees Gmail & Microsoft 365 disabled with exact reasons.
+    // 1. The setup requirements explain why Gmail and Microsoft 365 cannot be connected.
     await visit(ada, "#/mail");
-    await ada.getByRole("button", { name: "Add another mailbox" }).click();
-    const unconfiguredDialog = ada.getByRole("dialog", { name: "Add a mailbox" });
+    await ada.getByRole("button", { name: "View setup requirements" }).click();
+    const unconfiguredDialog = ada.getByRole("dialog", { name: "View setup requirements" });
     await expect(unconfiguredDialog.getByRole("button", { name: "Gmail" })).toBeDisabled();
     await expect(unconfiguredDialog.getByRole("button", { name: "Microsoft 365" })).toBeDisabled();
     await expect(unconfiguredDialog).toContainText("The organization has not set its application at Google.");
@@ -125,10 +125,10 @@ test("MAT-EXT-02: Admin toggles external mail accounts policy while Web Mail con
     await allowCheckbox.uncheck();
     await expect(connectedRegion).toContainText("Disabled by organization policy.");
 
-    // Ada reloads Mail -> Add another mailbox shows both Gmail and Microsoft 365 disabled with org-policy reason.
+    // A direct bookmark still explains which policy disabled the providers.
     await visit(ada, "#/mail");
-    await ada.getByRole("button", { name: "Add another mailbox" }).click();
-    const policyDialog = ada.getByRole("dialog", { name: "Add a mailbox" });
+    await ada.getByRole("button", { name: "View setup requirements" }).click();
+    const policyDialog = ada.getByRole("dialog", { name: "View setup requirements" });
     await expect(policyDialog.getByRole("button", { name: "Gmail" })).toBeDisabled();
     await expect(policyDialog.getByRole("button", { name: "Microsoft 365" })).toBeDisabled();
     await expect(policyDialog).toContainText("External mail accounts are disabled by your organization administrator.");

@@ -63,8 +63,7 @@ test("a writer reviews proposed text for a new email and inserts it without send
     const compose = page.getByRole("button", { name: "Compose", exact: true });
     await compose.click();
     const help = page.getByRole("button", { name: "Help me write", exact: true });
-    await expect(help).toBeDisabled();
-    await expect(help).toHaveAttribute("title", /.+/);
+    await expect(help).toHaveCount(0);
     await test.step("browser Back and Forward preserve a pending create and subsequent edits", async () => {
       const message = page.getByRole("textbox", { name: "Message", exact: true });
       const first = "Pending on the personal mailbox.";

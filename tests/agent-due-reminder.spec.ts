@@ -135,7 +135,7 @@ test("the personal agent follows up on project progress without meetings and lin
     });
     expect(wrong.ok()).toBe(false);
     await submit.click();
-    await expect(result.getByRole("link", { name: "Review changes before merging" })).toHaveAttribute("href", "#/agent", { timeout: 30_000 });
+    await expect(result.getByRole("link", { name: "Review changes before merging" })).toHaveAttribute("href", "#/copilot/approvals", { timeout: 30_000 });
     await page.keyboard.press("Escape");
     const [change] = await call("office.worktree.list", { id });
     expect(change.state).toBe("submitted");

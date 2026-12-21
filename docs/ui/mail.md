@@ -12,6 +12,10 @@ The source table and the administrator assistant are specific to Open Workspace.
 
 BP25 review, 2026-12-18. In the default pack at 1440 × 900, examples sit below the description in the left column. The saved rules, member review and pending changes share the right column. The preview has a 3 px start border and 12 px inset. At 390 × 844 the setting stacks, the rule source sits under its value and the four member columns fit within the permissions panel. The browser scenario in `tests/mail-native.spec.ts` checks English and Simplified Chinese, including invalid domains and reloading after a concurrent edit.
 
+## Availability in navigation
+
+Mail appears in Apps, the navigation rails and personal start page choices when the member has a mailbox or at least one provider allows a connection (MAIL-004, MAIL-007, MAIL-022). Shared mailboxes and accounts awaiting reconnection remain reachable. A card offers **Send email** only when a mailbox grants sending rights and does not require reconnection. Admin keeps the Mail configuration page. A bookmark can still explain missing configuration and take the member back to the workspace. The empty setup page omits the disabled search field. **View setup requirements** shows the provider restrictions when no connection can be added. At 1440 × 900 in the default Google test workspace, removing the unused Mail tile reduces Communication from three rows to two (212 px high).
+
 ## The inbox
 
 In the workspace header at 1280px a long account name left 192–214px for search. The options panel needs space for a 120px label and a date field. Above 960px it uses at least 416px. At narrower widths it leaves 8px on either side of the screen. Escape closes an open folder picker first, then returns focus to the options button. New and renamed labels use the workspace dialog with a 480px maximum width, 24px padding and 16px minimum side margins.
@@ -30,6 +34,8 @@ Add another mailbox (MAIL-007, MAIL-025) uses the same native modal as personal 
 | Rows | 40px high with 10px vertical padding, separated by an inset line `0 -1px rgba(100,121,143,.12)`. Cells from x=256: a 3px handle, checkbox 20px at x=272, star 20px at x=302, importance 30px, sender 200px wide with 32px padding on the right, then subject and snippet filling the row, then attachments and the hover actions, and the date in a 72px cell. Type 14px/20px, the date 12px/20px |
 | Unread and read | Unread: white, sender and subject 700, date `#202124`. Read: `#f2f6fc`, everything 400, snippet and date `#5f6368` |
 | Side panel | 56px wide at the right edge on the page color, with 56×56 cells for Calendar, Keep, Tasks, Contacts and add-ons |
+
+The Mail AI button and thread actions appear when the mailbox reports the Mail assistant ready. Help me write follows the separate writing feature. CRM setup opens **Settings → Connections**.
 
 In Open Workspace, the Mail AI button uses a 20px star and a 6px gap to its label to distinguish it from the workspace assistant. The selected button uses the primary container color. At 720px and below, the workspace assistant leaves the bar and the 40px Mail AI button shows just the star.
 

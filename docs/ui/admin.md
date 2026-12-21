@@ -566,7 +566,7 @@ The [targets scenario](../../tests/chat-targets.spec.ts) checks at 1440×900 and
 
 ### Default member avatar
 
-Directory settings offers two radio options for the default member avatar. Each shows four 32 px examples. In the account panel and personal onboarding, the portrait picker groups 44 px images in 48 px buttons by collection. The [member avatar scenario](../../tests/default-avatars.spec.ts) covers the directory, profile picker and both policy states.
+Directory settings offers two radio options for the default member avatar. Each shows four 32 px examples. In **Settings → Profile and appearance** and personal onboarding, the portrait picker groups 44 px images in 48 px buttons by collection. The [member avatar scenario](../../tests/default-avatars.spec.ts) covers the directory, profile picker and both policy states.
 
 ### HTTPS and device trust
 

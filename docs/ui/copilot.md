@@ -4,6 +4,12 @@ The copilot module ([modules/copilot](../../modules/copilot/README.md), [design/
 
 Read from Google Drive on 2026-11-20 in a window 1440×747 CSS pixels, light theme, by opening Gemini from the header and asking nothing. Nothing was changed in the account.
 
+## When to offer Ask (AI-03, COP-03, EXT-11, AGP-072)
+
+The header, Chat drawer, Workbench, Sites, project actions, editor menus and contextual shortcuts share the response for `copilot.run.start`. The action appears when the person can start a conversation. A connection for speech or a different feature alone leaves it hidden. The workspace checks again when the model connection, use or feature changes. Direct links still open conversation history and explain why the person cannot start a run. Personal model setup, permissions and activity for external agents remain accessible.
+
+Forms checks drafting, suggestions and response summaries separately. Drive offers the AI Overview source control only with an answer model. Ordinary workspace search remains available with indexed sources.
+
 ## Private meeting previews
 
 In the agent's meeting preparation settings, the employee can choose a short Chat preview. Each point links to its source. A single action creates the editable Smart Doc for this meeting. Reopening the card reads current permissions and the current calendar occurrence.
@@ -12,7 +18,7 @@ In the agent's meeting preparation settings, the employee can choose a short Cha
 
 ### Do not disturb
 
-The account menu, bell and **Later** on a reminder open the same workspace dialog. In the Google pack at 1440 × 900, the account panel measures 342 × 706 px with the 38 px pause row included. The 40 px icon control uses the bell header's existing size. The shared radio rows have a 44 px minimum height. A manual deadline and Calendar focus display their respective end times. Ending the manual pause leaves Calendar unchanged.
+The account menu, bell and **Later** on a reminder open the same workspace dialog. In the Google pack at 1440 × 900, the account panel is 342 px wide with a 40 px pause row. The 40 px icon control uses the bell header's existing size. The shared radio rows have a 44 px minimum height. A manual deadline and Calendar focus display their respective end times. Ending the manual pause leaves Calendar unchanged.
 
 Background preparation continues. The first current review after focus appears alone. A review with nothing left to do returns to the bell. During that session other earlier cards wait for the shortest **Later** interval (15 minutes), unless urgent, due before the next opportunity or explicitly snoozed until now. New items remain eligible. This applies to interruptions only and leaves the inbox available.
 
@@ -231,24 +237,24 @@ There is no Google page to follow for the Agent page; its lists follow Workspace
 
 | Part | Copilot | From |
 | --- | --- | --- |
-| Personal work | “Ask Mochi” opens `#/copilot`. With proactive work enabled, Autonomous tasks and Scheduled actions open in Copilot. The account shortcut “Autonomous tasks · Mochi” keeps the combined view at `#/agent`. | WSA-016, WAT-19 |
+| Personal work | Ask opens the conversation. Task progress, Needs approval and Scheduled tasks are separate links in the same sidebar. | WAT-19 |
 | Page navigation | The 320 px column uses 38 px rows with 18 px icons. Below 900 px the menu opens in a dialog with 44 px rows. | Workspace layout choice |
 | Connected apps | A 16 px shield opens the organization access explanation. A policy that requires private models for selected data has its own explanation. | BP29 |
-| My agents | Each of the person's organization cards shows its own 32×32 face. The card's accessible name includes the organization. A paused secretary shows the still waiting face. Reduced motion uses the still image. | AGP-040, WSA-001 |
+| Permissions & approvals | Each of the person's organization cards shows its own 32×32 face. The card's accessible name includes the organization. A paused secretary shows the still waiting face. Reduced motion uses the still image. | AGP-040, WSA-001 |
 | The page | Under the product bar, one column at most 840 px wide with 24 px around it (16 px and 12 px at 600 px and below) | The interface pack's spacing |
-| Its head | The face 56×56, its state following the work; the label 22px/28px/400 in the display family; a chip 24 px high, radius 8 px, 12px/16px/500, filled with the secondary container while working and the error container while stopped, out of budget or not set up, outlined otherwise; the reason in 14px/20px; "Check now", "Stop" or "Resume", and the settings as a 40×40 icon button | Copilot's own chips above |
+| Its head | The face 56×56, its state following the work; the label 22px/28px/400 in the display family; a chip 24 px high, radius 8 px, 12px/16px/500, filled with the secondary container while working and the error container while stopped, out of budget or not set up, outlined otherwise; the reason in 14px/20px; "Check now" when a check is available, "Stop all work" during a run and "Resume background tasks" only after a work stop | Copilot's own chips above |
 | Each section | A heading 16px/24px/500 over rows at least 48 px high, padding 8 px 12 px, radius 8 px, the hover color of the pack, a 1 px divider in the outline variant under the section: Now, Waiting for you (with the count as a 20 px pill in the primary color), Needs your attention, Activity, Made by your agent, Today's budget, Settings | Workspace Studio's Activity, not compared |
 | A proposal | Its title in 14px/20px/500, to whom and why in 12px/16px, Accept (filled) and Decline (outlined) | WSA-012 |
-| Activity | One sentence in 14px/20px, "Everything Mochi did for you, with undo where it can be undone, is in My agents.", and the link "Open its activity in My agents" to `#/agents/activity/<agent>`. The list itself, with its outcome chips and Undo, is the identity module's page since AP4 ([sign-in.md](sign-in.md), "My agents") | WSA-013, AGP-040 |
+| Activity | Settings → Activity log opens `#/agents/activity`. A link on a specific agent opens `#/agents/activity/<agent>` with that agent selected. | AGP-040 |
 | A failure | In the error color with its icon, the sentence the person can act on ("Mochi can no longer read Sales 2026; ask for access"), how many times it failed and whether it is paused, and the button "Ask for access" where there is one | WSA-017, WAT-20 |
 | The budget | "12 of 250 model calls used today" and a meter 8 px high, radius 4 px, the primary color on the surface container | WSA-015 |
-| Above the conversation | While the agent works on its own: a line on the secondary container, radius 8 px, 16 px from the panel's sides, "Mochi is working on: …" 13px/20px/500 as a link to the Agent page, and a 40×40 Stop | WSA-003, WAT-02 |
+| Above the conversation | While the agent works on its own: a line on the secondary container, radius 8 px, 16 px from the panel's sides, "Mochi is working on: …" 13px/20px/500 as a link to the Agent page, and a 40×40 Stop all work button | WSA-003, WAT-02 |
 
-Held by `tests/agent.spec.ts`, written and not run in the batch that built it.
+**Stop all work** ends current runs, including chat replies, cancels queued work and holds future background tasks. New conversations remain available. Pausing the agent in **Permissions & approvals** also blocks conversations. The task view uses the active stop source reported by `copilot.agent.status` to offer the right recovery. An organization-wide stop requires an administrator. See `tests/agent.spec.ts` and `tests/my-agents-identities.spec.ts`.
 
 #### Work schedule and limits
 
-Account → Autonomous tasks and Copilot → Task overview share the same settings. The account page opens them by default. The overview keeps them collapsed until requested. The rows follow the [account settings](settings.md) layout, with a heading, a description and an action that moves below the description on narrow screens.
+**Settings → Background work** controls whether the assistant can work on its own, shows working hours and usage, and sets check frequency. **Permissions & approvals** includes approval rules for flows. **Ask → Scheduled tasks** manages individual schedules, meeting preparation and daily reports.
 
 Measured in Chrome with the Google interface in Chinese at 1440 × 900 and 390 × 844 CSS pixels:
 
@@ -273,7 +279,7 @@ The reference is Workspace Studio's Skills page, as [flows.md](flows.md#what-stu
 
 | Part | Copilot | From |
 | --- | --- | --- |
-| Skills | **Personal settings** links to the Studio skill library when Studio is available. Otherwise the same settings dialog offers the skill editor. Enabled skills remain available through @ in the composer. | WSA-006 |
+| Skills | **Personal settings** links to the Studio skill library when Studio is available. Otherwise the settings page offers the skill editor. Enabled skills remain available through @ in the composer. | WSA-006 |
 | Templates | Cards in a grid of columns at least 247 px wide, radius 12 px, a 1 px outline, the name 22px/28px/400 in the display family, the line in on-surface-variant, and Customize | flows.md, Studio's template cards |
 | A skill | Its name 22px/28px; whose it is; a switch On or Off; the reason when it is not used; "In Copilot, type @name or ask for this kind of work" while on; the name, "When it applies" and the instructions as fields; Make a copy for one the person may not edit, Share with a people picker, Publish to the organization for administrators, Save | Studio's editor, WSA-006 |
 | @ in the composer | A floating list groups skills, manual flows, individual projects, apps and connected accounts. Typing also finds workspace sources without a separate app, such as meeting minutes and organization policies. Each source has the same icon in suggestions, menus and selected chips. Arrow keys move between choices, Enter or Tab selects one and Escape closes the list. | WSA-006, AGF-033 |
@@ -300,7 +306,7 @@ With flows (WA4, 2026-11-25), on the same page and with the same tokens, **not m
 
 | Part | Copilot | From |
 | --- | --- | --- |
-| A decision about a flow | A step of the agent's task in My agents since AP4, with the chip Decided when the flow does not run now, its reasons, and "It read 2 sources to decide." | WSA-027, WAT-14 |
+| A decision about a flow | A step of the agent's task in Activity log since AP4, with the chip Decided when the flow does not run now, its reasons, and "It read 2 sources to decide." | WSA-027, WAT-14 |
 | Work done in a flow's step | The source line says "In a flow" | WSA-028 |
 | Approvals your agent gives for you | Under Settings, a group headed so in 14px/20px, its line in 12px/16px, then checkboxes 14px/20px with 8 px between box and words: "Every flow", then each flow that asked the person, by name | WSA-029 |
 
@@ -329,13 +335,13 @@ In private Chat, on the full Copilot page and in the side panel, choose **+ → 
 
 [Google Workspace search settings](https://support.google.com/mail/answer/16813283?hl=en) let people choose which apps Gemini searches. Workspace applies a selection to one question (AGF-033). Each click in **Apps** or **Connectors** adds or removes a source immediately. The check mark and chip update together. Opening either list leaves the question at its original height. The first chip adds a 32 px row and an 8 px gap above the draft. Chips wrap as soon as they need another row. The menu follows the top of the composer and keeps its scroll position. Once the chips reach the smaller of 120 px and 22% of the viewport height, they scroll vertically to show the latest selection. Clearing the last chip collapses the row. Back switches lists. Clicking in the question, clicking outside, using the plus button or closing the menu with Escape all keep the current choices. Clicking Send directly uses the same selection. The composer tells the person when only those sources will be searched. Remove attachments and selected documents before switching to this mode.
 
-The full page keeps Search, Assistant tasks (when proactive work is enabled), recent conversations and Personal settings in one column. Existing research notebook links still open their notebooks. The conversation opens directly with a return control and no tool tabs or mobile tool selector. Saved links to Gems, Research, Daily briefing, Images and Decks still work and include **Back to chat**. The task overview and schedule retain their own tabs and mobile picker.
+The full page opens directly into chat. The navigation column contains Search, Task progress, Needs approval, Scheduled tasks, recent conversations and a Settings link. Existing research notebook links still open their notebooks.
 
-**Personal settings → Connected apps & security** shows the organization boundary and connected apps. **My connections** opens personal account settings. **Organization connectors** opens the Admin console for people who can manage connections across the organization. A saved link to `#/copilot/connectors` opens this settings pane.
+**Settings → Workspace apps** shows the organization boundary and connected apps. **Connections** opens personal connections. **Organization connectors** opens the Admin console for people who can manage connections.
 
 The 44 px New conversation button gains a shadow on hover. Its label and background keep the primary container colors, measured at 4.9:1 in Chrome with the light Google pack.
 
-In **Assistant tasks**, the overview prioritizes decisions and problems, followed by work in progress and recent results. **Scheduled actions** creates personal Studio flows and links to their editor and run history. The account page retains the full list of work settings (WAT-19, FLW-BP-AT-02).
+Task progress shows failures, running work and recent results. Needs approval holds proposals and pending changes. Scheduled tasks creates personal Studio flows with links to the editor and run history.
 
 The panel and full page share regular conversations. **Open full page** in the panel header opens `#/copilot` in the same tab. Use **Return to side panel** to reopen the conversation alongside the original app after switching tools. A direct visit without a host page returns to the workspace home. The app launcher and navigation rail omit this page. Existing links still work. Opening the full page carries over a draft and its source choices when there are no files attached or selected. Signing in to an account from the panel returns to the full page. Private Chat retains its own conversation and returns there after sign-in.
 
@@ -367,25 +373,25 @@ In Mail, **Ask about earlier mail** opens inside the existing Copilot panel. The
 
 ## Daily report delivery
 
-The employee chooses a single directory member, a source, daily or Calendar-working-day delivery, a local send time, a time zone and a last delivery date on the Agent page. Review shows the recipient and every limit together before the employee confirms recurring delivery. Working-day delivery checks the employee’s current Calendar hours, holidays and exceptions in that calendar’s zone, including immediately before sending. With no personal hours it uses Monday to Friday in the delivery zone. The active rule can be reopened or stopped there. The recipient sees the secretary's configured face and its name alongside the employee's name in Chat.
+The employee chooses a single directory member, a source, daily or Calendar-working-day delivery, a local send time, a time zone and a last delivery date in **Ask → Scheduled tasks**. Review shows the recipient and every limit together before the employee confirms recurring delivery. Working-day delivery checks the employee’s current Calendar hours, holidays and exceptions in that calendar’s zone, including immediately before sending. With no personal hours it uses Monday to Friday in the delivery zone. The active rule can be reopened or stopped there. The recipient sees the secretary's configured face and its name alongside the employee's name in Chat.
 
 The settings use the existing Agent page controls, with 10 px between fields and 4 px between a field and its label. The browser scenario checks the review at 1440 × 900 and 390 × 844 and attaches both views. [Daily report acceptance](../../tests/personal-daily-report.spec.ts) · [Existing Google Chat comparison](chat.md)
 
-The Agent page shows the organization's check interval and next check in the employee's working time zone inside its existing settings section. Admin uses its existing 40px inputs for an interval count and unit with an 8px gap. These controls use the same frequency and interval model as Calendar.
+Background work shows the organization’s check interval. Task progress shows the next check in the employee’s working time zone. Admin uses its existing 40px inputs for an interval count and unit with an 8px gap. These controls use the same frequency and interval model as Calendar.
 
 In a private agent conversation the notification card sits above the composer, with a scrollable area up to 32% of the viewport height. While a conversation waits for approval the card moves into the conversation's scroll area above the confirmation. Send and Allow remain operable at 390 × 844 and 1440 × 900. Allow uses a 40px Material Web filled button and Deny an outlined button, with an 8px gap. The Google pack pairs white text with its primary blue (#0b57d0) on the filled button. [Notification behavior](notifications.md)
 
 The approval names the action in the reader's language, with the proposed folder name where available. Open **Technical details** or expand a step to inspect the exact capability ID. The same workspace messages supply the labels in request previews, pending changes and notifications. An extension can use its public description while its translation is pending.
 
-## Redesigned side panel, Personal settings modal, and 2-tier composer
+## Side panel, settings and composer
 
-The Copilot side panel uses the calm Option A layout across apps and desktop editors, replacing the inline mode quickbar and per-composer audio settings gear with a single-row header, a unified Personal settings modal, and a 2-tier composer card.
+The Copilot side panel uses a single-row header and a two-tier composer across apps and desktop editors.
 
 | Part | Copilot | Notes |
 | --- | --- | --- |
-| Panel header | 56px single row with 24px agent face, agent name, **New conversation**, **Conversations**, **Tools**, **Open full page** and **Close**. | **Tools** offers **Personal settings** and the current page details, with **Pin context** where available. |
+| Panel header | 56px single row with 24px agent face, agent name, **New conversation**, **Conversations**, **Tools**, **Open full page** and **Close**. | **Tools** offers **Settings** and the current page details, with **Pin context** where available. |
 | Drag to resize | Default 360px width with a 9px resize handle, from 340 to 760px up to 72% of the viewport. Double-click resets the width. | In desktop editors the docked panel keeps its 8px side and bottom insets and 16px corners while narrowing the toolbar and canvas. |
-| Personal settings modal | 860×600 px dialog with a 224 px category column and horizontal tabs below 720 px. Open it from **Tools** in the side panel or the bottom of the full page navigation. | **You** groups agent identity, instructions and style, and skill management. **Input & access** groups voice, connected apps and security. |
+| Settings | Tools in the side panel and the link below conversations open `#/agent/profile` in the personal settings page. | Each section has a link in the desktop rail and phone drawer. |
 | Context and composer | A 24px-radius card with a single focus outline contains pending attachments, the auto-growing field and a 32px action bar with a tonal `+` (**Add to prompt** › **Upload from computer**, **Add from Drive**, **Projects**, **Skills**, **Apps**, **Connectors**), 32×32px microphone (no inline `.ow-voice-settings` gear), and 32×32px round **Send** / **Stop** | Voice listening renders a compact capsule with a 5-bar waveform meter (3px bars in a 22px meter), elapsed timer, Cancel, Stop, and Send |
 
 ### Private Agent conversation polish (M3 / Ask Gemini alignment)
@@ -416,7 +422,7 @@ Covered by [copilot.spec.ts](../../tests/copilot.spec.ts), [workspace-agent.spec
 
 ### Saving a proposed flow
 
-On the Agent page, **Waiting for you** contains inline proposals. In Chrome at 1440 × 900 a flow proposal now measures 440 px across, down from the full 792 px content row. At 390 × 844 it measures 366 px with a 12 px margin on either side. The evidence disclosure reads its source only when opened. A 36 px summary target and 40 px actions keep the request link and **Decline** available alongside **Save as draft**. The link moves above the buttons at narrow widths. Other requests keep their existing layout and wording. See [the browser test](../../tests/agent-flows.spec.ts).
+In Ask, **Needs approval** contains inline proposals. In Chrome at 1440 × 900 a flow proposal now measures 440 px across, down from the full 792 px content row. At 390 × 844 it measures 366 px with a 12 px margin on either side. The evidence disclosure reads its source only when opened. A 36 px summary target and 40 px actions keep the request link and **Decline** available alongside **Save as draft**. The link moves above the buttons at narrow widths. Other requests keep their existing layout and wording. See [the browser test](../../tests/agent-flows.spec.ts).
 
 ## Agent action buttons
 

@@ -307,7 +307,7 @@ test("a Copilot run's edit lands in its agent's worktree, and the person merges 
         { text: "Updated the price." },
       ]);
       expect((await ran("Update the desk price to 125.")).state).toBe("done");
-      await page.goto("/#/agent");
+      await page.goto("/#/copilot/approvals");
       const edit = page.locator("[data-direct-edit-id]").filter({ hasText: "Quote " }).first();
       const compare = edit.getByRole("button", { name: "Compare changes" });
       await expect(compare).toBeVisible({ timeout: 20000 });
@@ -460,7 +460,7 @@ test("BP60 Part N: pending changes panel one-click confirm, high-impact detail g
 
       // Desktop (1440×900): PendingChangesPanel on #/agent shows computed facts and lets one-click Confirm merge cleanly.
       await hedy.setViewportSize(DESKTOP);
-      await visit(hedy, "#/agent");
+      await visit(hedy, "#/copilot/approvals");
       const pendingSection = hedy.getByRole("region", { name: "Pending changes" });
       await expect(pendingSection).toBeVisible({ timeout: 30_000 });
       const card = pendingSection.locator(".cp-pending-card").filter({ hasText: `PartN ${stamp}` }).first();
@@ -503,7 +503,7 @@ test("BP60 Part N: pending changes panel one-click confirm, high-impact detail g
       await call(hedy, "office.sheet.reshape", { id: quote, change: "add_sheet", name: "Archive" });
       expect((await agent.as("office.sheet.reshape", { id: quote, change: "delete_sheet", sheet: "Archive" })).ok()).toBe(true);
       await hedy.setViewportSize(PHONE);
-      await visit(hedy, "#/agent");
+      await visit(hedy, "#/copilot/approvals");
       const highCard = hedy.getByRole("region", { name: "Pending changes" }).locator(".cp-pending-card").filter({ hasText: `PartN ${stamp}` }).first();
       await expect(highCard).toBeVisible({ timeout: 20_000 });
       await expect(highCard).toContainText(/1 sheet removed/i);

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { contrast } from "../interfaces/tools/tokens.mjs";
 import { colors, expectContrast } from "./support/contrast";
-import { expectSingleFocusRing, saved, tool } from "./support/workspace";
+import { expectSingleFocusRing, openAccountSettings, saved, tool } from "./support/workspace";
 
 for (const pack of ["google", "slack"]) {
   test(`${pack} keeps search hints readable on hover and focus across palettes`, async ({ page }) => {
@@ -127,7 +127,7 @@ for (const pack of ["google", "slack"]) {
 
   test(`${pack} keeps selected appearance controls highlighted when hovered`, async ({ page }) => {
     await page.goto(`/?pack=${pack}#/workbench`);
-    await page.getByRole("button", { name: /^Account:/ }).first().click();
+    await openAccountSettings(page);
     const selected = [page.getByRole("group", { name: "Theme", exact: true }).getByRole("button", { pressed: true })];
     if (pack === "slack") {
       selected.push(page.getByRole("radiogroup", { name: "Palette" }).getByRole("radio", { checked: true }));

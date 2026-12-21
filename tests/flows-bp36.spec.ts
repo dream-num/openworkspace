@@ -10,7 +10,7 @@ import { clickOnceWhilePending } from "./support/pending-action";
  *   DST skipped/repeated & missed-run policies, live preview), visual step insertion, limit validation,
  *   Open Workflow YAML/JSON export & import (and refusal of unsupported calls), test run & activation/pause.
  * - Schedule assistant actions: graceful disabled state when no model is configured, creating a personal zoned
- *   scheduled assistant action in Copilot (#/agent), inspecting active quota/next run/schedule settings, opening
+ *   scheduled assistant action in Copilot (#/copilot/scheduled), inspecting active quota/next run/schedule settings, opening
  *   in Flows, running/verifying output, pausing, resuming and deleting.
  */
 
@@ -165,9 +165,9 @@ test.describe("BP36 Flows parity", () => {
   test("FLW-BP-AT-02: Schedule assistant actions shows disabled without a model, creates a zoned scheduled action in Copilot, inspects next run and limit, runs and pauses or deletes", async ({ page, request }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
 
-    // 1. Without a model configured, Scheduled actions on the Agent page shows disabled cleanly with the reason.
-    await page.goto("/#/agent");
-    const section = page.getByRole("region", { name: "Scheduled actions" });
+    // 1. Without a model configured, Scheduled tasks on the Agent page shows disabled cleanly with the reason.
+    await page.goto("/#/copilot/scheduled");
+    const section = page.getByRole("region", { name: "Scheduled tasks" });
     await expect(section).toBeVisible();
     await expect(section.getByRole("button", { name: "New scheduled action" })).toBeDisabled();
     await expect(section.getByText("0 of 10 active")).toBeVisible();
@@ -216,7 +216,7 @@ test.describe("BP36 Flows parity", () => {
     await expect(page.getByRole("complementary", { name: "Test run" })).toContainText("Q1 Plan is on track.");
 
     // 5. Return to Copilot Agent page: inspect last run, pause, resume, and delete.
-    await page.goto("/#/agent");
+    await page.goto("/#/copilot/scheduled");
     const backRow = section.locator(".ag-scheduled-row").filter({ hasText: "Morning Drive digest" });
     await expect(backRow).toContainText("Last run: done");
     await clickOnceWhilePending(backRow.getByRole("button", { name: "Pause" }), "automation.flow.turnoff");

@@ -1,3 +1,4 @@
+import { offerCapabilities } from "./support/workspace";
 import { expect, test, type Locator } from "@playwright/test";
 
 async function box(control: Locator) {
@@ -43,6 +44,7 @@ test("the Google Chat header keeps its settings symbol centered at the header si
 
 for (const route of ["chat", "files", "mail", "calendar", "doc"]) {
   test(`U6: the Google assistant docks below the full-width ${route} header`, async ({ page }) => {
+    await offerCapabilities(page, "copilot.run.start");
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`/?pack=google#/${route}`);
     const trigger = page.locator('header button[data-panel="copilot"]');
@@ -186,6 +188,7 @@ for (const [pack, height] of [["google", 40], ["slack", 36]] as const) {
   });
 
   test(`${pack} form actions keep their icon sizes and centers when the rail moves to the bottom`, async ({ page }) => {
+    await offerCapabilities(page, "forms.ai.suggest");
     await page.goto(`/?pack=${pack}#/forms`);
     await page.getByRole("button", { name: /Blank form/ }).click();
     await page.getByLabel("Question type").selectOption("multiple_choice");

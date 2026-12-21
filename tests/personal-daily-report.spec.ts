@@ -25,7 +25,7 @@ test("an employee reviews one recipient, source, local time and expiry before en
     await grace.getByLabel("Confirm", { exact: true }).fill("bronze birch violet river");
     await grace.getByRole("button", { name: "Create account" }).click();
     await expect.poll(async () => (await (await grace.request.get(server.origin + "/workspace-api/session")).json()).principal?.user?.name).toBe("Grace Hopper");
-    await page.goto(server.origin + "/#/agent");
+    await page.goto(server.origin + "/#/copilot/scheduled");
     const panel = page.getByRole("group", { name: "Daily report in Chat" });
     const setup = panel.getByRole("button", { name: "Set up a daily report" });
     await setup.click();
@@ -74,7 +74,8 @@ test("an employee reviews one recipient, source, local time and expiry before en
     }
     await clickOnceWhilePending(review.getByRole("button", { name: "Confirm recurring delivery" }), "copilot.dailyreport.confirm");
     await expect(panel.getByRole("button", { name: "Stop daily delivery" })).toBeVisible();
-    await page.reload(); await expect(panel).toContainText("Grace Hopper");
+    await page.reload();
+    await expect(panel).toContainText("Grace Hopper");
     await expect(panel).toContainText("My Calendar working days");
     await panel.getByRole("button", { name: "Stop daily delivery" }).click();
     await expect(panel.getByRole("button", { name: "Set up a daily report" })).toBeVisible();

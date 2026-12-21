@@ -4,6 +4,7 @@ import type { LocalizationPreferencesView } from "../platform/core/src/localizat
 import { STARTER_PACKS, starterTeamScenario, type AppliedStarterPack } from "../platform/core/src/starter-packs";
 import { expect, test, type Page } from "@playwright/test";
 import { chooseInitialLayout, CORE, fillAdministrator, freshServer, makeAdministrator, openAgentSetup, skipStarterPack, WITH_AI } from "./support/first-run";
+import { openAccountSettings } from "./support/workspace";
 import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
 
 /*
@@ -13,7 +14,7 @@ import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
  *    on-demand vs background feature grouping, merged Org AI Safety Boundaries, and Starter Pack apply/cleanup).
  * 2. Redesigned Agent Identity card (directly editable Name, no nested fieldset, 7 single-row swatches,
  *    collapsed More appearance drawer) & SkillPickerModal (search, categories, live SKILL.md preview).
- * 3. Track B Personal Onboarding (#/onboarding), raster PNG avatar upload + inline profile editing,
+ * 3. Track B Personal Onboarding (#/onboarding), raster PNG avatar upload and profile editing in Settings,
  *    BP70 model-free onboarding, and Admin Directory Settings name-edit lock enforcement.
  * 4. Admin Bulk CSV Import + one-time 8-character activation code & #/activate/<token> link end-to-end.
  */
@@ -705,10 +706,9 @@ test("Track B personal onboarding (#/onboarding), raster PNG avatar upload, BP70
     await allowNameEdit.uncheck();
     await expect(page.getByRole("region", { name: "Account identity editing" }).getByRole("status")).toContainText("Saved");
 
-    // Member sees organization-managed lock badge and disabled display name input in both AccountPanel and #/onboarding.
+    // Member sees organization-managed lock badge and disabled display name input in both settings and #/onboarding.
     await memberPage.reload({ waitUntil: "domcontentloaded" });
-    await memberPage.getByRole("button", { name: /^Account: Bob Builder/ }).click();
-    await memberPage.getByRole("button", { name: "Edit profile", exact: true }).click();
+    await openAccountSettings(memberPage);
     const editRegion = memberPage.getByRole("region", { name: "Edit profile" });
     await expect(editRegion.getByLabel("Display name")).toBeDisabled();
     await expect(editRegion).toContainText("Managed by your organization");

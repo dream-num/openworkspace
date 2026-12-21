@@ -60,7 +60,8 @@ test("a member follows a Chat topic to its message and controls recommendations 
     await catalog.getByRole("link", { name: "Open cited message" }).click();
     await expect(page.locator(`[data-message="${message.id}"]`)).toContainText(quote);
     await page.goto(site.origin + "/#/copilot");
-    await page.getByRole("button", { name: "Personal settings", exact: true }).click();
+    await page.locator(".cp-preferences").click();
+    await page.getByRole("link", { name: "Memory", exact: true }).click();
     const contributions = page.getByRole("region", { name: "My knowledge contributions" });
     await expect(contributions.getByRole("link", { name: quote })).toBeVisible();
     await contributions.getByRole("button", { name: "Hide from suggestions" }).click();

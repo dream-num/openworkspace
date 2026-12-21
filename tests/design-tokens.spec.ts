@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { paletteContexts, readTokens, tokenValue } from "../interfaces/tools/tokens.mjs";
 import { PAGE } from "./support/accounts";
+import { openAccountSettings } from "./support/workspace";
 
 for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
   test(`the home page resolves its design tokens at ${viewport.width}px`, async ({ page }) => {
@@ -49,15 +50,15 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
 }
 
 for (const pack of ["google", "slack"]) {
-  test(`the ${pack} account menu shows the personal agent without a tile`, async ({ page }) => {
+  test(`the ${pack} personal agent has one profile link in Settings and no launcher tile`, async ({ page }) => {
     await page.goto(`/?pack=${pack}#/files`);
     await page.getByRole("button", { name: "Apps", exact: true }).click();
     const apps = page.getByRole("dialog", { name: "Apps" });
     await expect(apps).toBeVisible();
     await expect(apps.locator('a[href="#/copilot"], a[href="#/media"], .cp-face')).toHaveCount(0);
     await page.keyboard.press("Escape");
-    await page.getByRole("button", { name: /^Account:/ }).click();
-    const face = page.getByRole("dialog", { name: /^Account:/ }).locator(".cp-face").first();
+    await openAccountSettings(page, "Permissions & approvals");
+    const face = page.getByRole("link", { name: "Agent profile", exact: true }).locator(".cp-face");
     await expect(face).toBeVisible();
     await expect(face).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
     await expect(face).toHaveCSS("box-shadow", "none");
@@ -147,23 +148,20 @@ test("Chat opens a monochrome Studio panel and the launcher opens the colored pr
   await flows.close();
 });
 
-test("My agents and the header's assistant button use the same star artwork", async ({ page }) => {
+test("the settings header stays in place across assistant pages", async ({ page }) => {
   await page.goto("/#/agents");
-  const header = page.locator('button[data-panel="copilot"] img');
-  const pageMark = page.locator(".ph-logo img");
-  const navMark = page.getByRole("navigation").getByRole("link", { name: "My agents", exact: true }).locator("img");
-  await expect(header).toBeVisible();
-  const star = await header.evaluate(image => (image as HTMLImageElement).currentSrc);
-  expect(star).toBeTruthy();
-  for (const mark of [pageMark, navMark]) {
-    await expect(mark).toBeVisible();
-    await expect.poll(() => mark.evaluate(image => (image as HTMLImageElement).currentSrc)).toBe(star);
-  }
+  const header = page.locator(".ph-logo");
+  await expect(header).toHaveAccessibleName("Settings");
+  await expect(page.locator('button[data-panel="copilot"]')).toHaveCount(0);
+  await page.locator('.ac-nav-link[href="#/agents/activity"]').click();
+  await expect(page.getByRole("heading", { level: 1, name: "Activity log" })).toBeVisible();
+  await expect(header).toHaveAccessibleName("Settings");
+  await expect(header).toHaveAttribute("href", "#/settings/personal");
 });
 
 test("narrow product bars keep the home link named and the account reachable", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 844 });
-  for (const [id, name] of [["projects", "Projects"], ["agents", "My agents"]]) {
+  for (const [id, name] of [["projects", "Projects"], ["agents", "Settings"]]) {
     await page.goto(`/#/${id}`);
     const bar = page.locator(".ph-bar");
     await expect(bar.getByRole("link", { name, exact: true })).toBeVisible();
@@ -180,8 +178,8 @@ test("the phone account drawer keeps its group typography and application colors
   await page.locator(".ac-drawer-toggle").click();
   const drawer = page.getByRole("dialog");
   await expect(drawer.locator(".ac-nav-label").first()).toHaveCSS("font-size", "11px");
-  const settings = drawer.getByRole("link", { name: "Settings", exact: true });
-  const glyph = settings.locator(".product-icon svg");
+  const settings = drawer.getByRole("link", { name: "Language and region", exact: true });
+  const glyph = drawer.getByRole("link", { name: "Notifications", exact: true }).locator(".product-icon svg");
   await expect(glyph).toHaveCSS("color", await glyph.locator("..").evaluate(el => getComputedStyle(el).color));
   await settings.click();
   await expect(drawer).toHaveCount(0);

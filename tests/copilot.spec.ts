@@ -92,6 +92,24 @@ async function openPanel(page: Page) {
   await expect(panel(page)).toBeVisible();
   return panel(page);
 }
+test("Ask follows changes to the conversation feature when returning from Admin", async ({ page, request }) => {
+  await page.goto("/#/files");
+  const button = page.locator('button[data-panel="copilot"]');
+  await openPanel(page);
+  try {
+    await turnOff(ok(request), ["copilot.assistant"]);
+    await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+    await expect(button).toHaveCount(0, { timeout: 15_000 });
+    await expect(panel(page)).toHaveCount(0);
+    await expect(page.getByRole("searchbox", { name: "Search in Drive" })).toBeVisible();
+  } finally {
+    await turnOnWithDefaults(ok(request), ["copilot.assistant"]);
+    await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  }
+  await expect(button).toBeVisible({ timeout: 15_000 });
+  await expect(button).toHaveAttribute("aria-pressed", "false");
+});
+
 test("Full Copilot opens straight into chat and returns to the original side panel with the draft", async ({ page }) => {
   await page.goto("/#/files");
   const side = await openPanel(page);
@@ -106,12 +124,13 @@ test("Full Copilot opens straight into chat and returns to the original side pan
   await expectReadableHover(page.locator(".cp-new"));
   await test.info().attach("copilot-desktop", { body: await page.screenshot(), contentType: "image/png" });
   await expect(side).toHaveCount(0);
-  await expect(main.getByRole("button", { name: "Personal settings" })).toHaveCount(0);
+  await expect(main.getByRole("button", { name: "Settings" })).toHaveCount(0);
   await expect(page.getByRole("tab", { name: "Notebooks" })).toHaveCount(0);
-  await page.getByRole("button", { name: "Personal settings", exact: true }).click();
-  const settings = page.getByRole("dialog", { name: "Personal settings" });
-  await settings.getByRole("tab", { name: "Instructions & style" }).click();
-  await settings.getByRole("button", { name: "Close", exact: true }).click();
+  await page.locator(".cp-preferences").click();
+  await page.getByRole("link", { name: "Instructions & style" }).click();
+  await expect(page.locator(".cp-profile")).toBeVisible();
+  await page.goBack();
+  await page.goBack();
   await expect(main.getByRole("tablist")).toHaveCount(0);
   await expect(main.getByRole("combobox", { name: "Copilot workspace tools" })).toHaveCount(0);
   await expect(main.getByRole("region", { name: "Connected apps" })).toHaveCount(0);
@@ -137,9 +156,9 @@ test("the secretary offers only approved personal model services and clears the 
     await page.goto("/#/files");
     const side = await openPanel(page);
     await side.getByRole("button", { name: "Open full page" }).click();
-    await page.getByRole("button", { name: "Personal settings", exact: true }).click();
-    const settings = page.getByRole("dialog", { name: "Personal settings" });
-    await settings.getByRole("tab", { name: "Model service" }).click();
+    await page.locator(".cp-preferences").click();
+    await page.getByRole("link", { name: "Model service" }).click();
+    const settings = page.locator(".cp-settings-page");
     const select = settings.getByLabel("Provider");
     await expect(select.locator("option")).toHaveCount(2);
     await select.selectOption("grok");
@@ -167,10 +186,9 @@ test("On a phone the navigation opens settings and the return control stays visi
   await page.keyboard.press("Escape");
   await main.getByRole("button", { name: "Copilot navigation" }).click();
   const menu = page.getByRole("dialog", { name: "Copilot navigation" });
-  await menu.getByRole("button", { name: "Personal settings" }).click();
-  const settings = page.getByRole("dialog", { name: "Personal settings" });
-  await expect(settings).toBeVisible();
-  await settings.getByRole("button", { name: "Close", exact: true }).click();
+  await menu.getByRole("link", { name: "Settings" }).click();
+  await expect(page.locator(".cp-settings-page")).toBeVisible();
+  await page.goBack();
   const dock = main.getByRole("button", { name: "Return to side panel" });
   await expect(dock).toBeInViewport();
   await fullscreenIcon(dock);
@@ -1260,20 +1278,21 @@ test("a person changes their agent.md: their items take effect with their source
   await page.goto("/");
   const side = await openPanel(page);
   await side.getByRole("button", { name: "Tools", exact: true }).click();
-  await side.getByRole("menuitem", { name: "Personal settings", exact: true }).click();
-  const settingsDialog = page.getByRole("dialog", { name: "Personal settings" });
-  await settingsDialog.getByRole("tab", { name: "Instructions & style" }).click();
-  await expect(settingsDialog.getByRole("region", { name: "Your organization's policy" })).toContainText("Never share anyone's salary.");
-  await expect(settingsDialog.getByLabel("Style")).toBeDisabled();
-  await expect(settingsDialog.locator('[data-item="style"]')).toContainText("Locked by your organization: The house style is formal.");
-  await settingsDialog.getByLabel("Name").fill("Mochi");
-  await settingsDialog.getByLabel("Instructions").fill("Answer in short lists.");
-  await settingsDialog.getByRole("button", { name: "Save" }).click();
-  await expect(settingsDialog.getByRole("status").filter({ hasText: "Saved." })).toBeVisible();
-  await expect(settingsDialog.locator('[data-item="name"]')).toContainText("Yours");
+  await side.getByRole("menuitem", { name: "Settings", exact: true }).click();
+  const settingsPage = page.locator(".cp-settings-page");
+  await page.getByRole("link", { name: "Instructions & style" }).click();
+  await expect(settingsPage.getByRole("region", { name: "Your organization's policy" })).toContainText("Never share anyone's salary.");
+  await expect(settingsPage.getByLabel("Style")).toBeDisabled();
+  await expect(settingsPage.locator('[data-item="style"]')).toContainText("Locked by your organization: The house style is formal.");
+  await settingsPage.getByLabel("Name used in replies").fill("Mochi");
+  await settingsPage.getByLabel("Instructions").fill("Answer in short lists.");
+  await settingsPage.getByRole("button", { name: "Save" }).click();
+  await expect(settingsPage.getByRole("status").filter({ hasText: "Saved." })).toBeVisible();
+  await expect(settingsPage.locator('[data-item="name"]')).toContainText("Yours");
 
-  await settingsDialog.getByRole("button", { name: "Close" }).click();
-  await expect(settingsDialog).toHaveCount(0);
+  await page.goBack();
+  await page.goBack();
+  await openPanel(page);
   await script([{ text: "- Hello" }]);
   await composer(page).fill("Hi");
   await composer(page).press("Enter");
@@ -1766,16 +1785,17 @@ test.describe("tidied transcripts and answers read aloud (V5)", () => {
 
     // The person's choice, in Personal settings › Voice & speech: each new answer is read as it arrives.
     await side.getByRole("button", { name: "Tools", exact: true }).click();
-    await side.getByRole("menuitem", { name: "Personal settings", exact: true }).click();
-    const settingsDialog = page.getByRole("dialog", { name: "Personal settings" });
-    await settingsDialog.getByRole("tab", { name: "Voice & speech" }).click();
-    const always = settingsDialog.getByRole("checkbox", { name: "Read answers aloud" });
+    await side.getByRole("menuitem", { name: "Settings", exact: true }).click();
+    const settingsPage = page.locator(".cp-settings-page");
+    await page.getByRole("link", { name: "Voice & speech" }).click();
+    const always = settingsPage.getByRole("checkbox", { name: "Read answers aloud" });
     await expect(always).not.toBeChecked();
     await always.click();
     await expect(always).toBeChecked();
     await expect.poll(async () => (await capability(request, "copilot.speech.get")).body.readAloud).toBe(true);
-    await settingsDialog.getByRole("button", { name: "Close" }).click();
-    await expect(settingsDialog).toHaveCount(0);
+    await page.goBack();
+    await page.goBack();
+    await openPanel(page);
     await script([{ text: "You're welcome." }]);
     await scriptFor("tts-1", [{ seconds: 20 }]);
     await ask(page, "Thanks.", 1);
@@ -1785,13 +1805,14 @@ test.describe("tidied transcripts and answers read aloud (V5)", () => {
 
     // Turned off again: the reading ends, and the next answer is not read.
     await side.getByRole("button", { name: "Tools", exact: true }).click();
-    await side.getByRole("menuitem", { name: "Personal settings", exact: true }).click();
-    await settingsDialog.getByRole("tab", { name: "Voice & speech" }).click();
+    await side.getByRole("menuitem", { name: "Settings", exact: true }).click();
+    await page.getByRole("link", { name: "Voice & speech" }).click();
     await expect(always).toBeChecked();
     await always.click();
     await expect(always).not.toBeChecked();
-    await settingsDialog.getByRole("button", { name: "Close" }).click();
-    await expect(settingsDialog).toHaveCount(0);
+    await page.goBack();
+    await page.goBack();
+    await openPanel(page);
     await expect(readButton(page, 1)).toHaveAttribute("aria-pressed", "false");
     await script([{ text: "Goodbye." }]);
     await ask(page, "Bye.", 2);
@@ -1859,9 +1880,9 @@ test("Side panel: one full page action, personal settings in Tools and connector
   await toolsButton.click();
   const toolsMenu = side.getByRole("menu", { name: "Tools" });
   await expect(toolsMenu).toBeVisible();
-  await expect(toolsMenu.getByRole("menuitem", { name: "Personal settings" })).toBeVisible();
+  await expect(toolsMenu.getByRole("menuitem", { name: "Settings" })).toBeVisible();
   await expect(toolsMenu.getByRole("menuitem", { name: /Gems|Research|Daily briefing|Connectors|Expand panel in place/ })).toHaveCount(0);
-  await expect(side.getByRole("button", { name: "Personal settings" })).toHaveCount(0);
+  await expect(side.getByRole("button", { name: "Settings" })).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(toolsMenu).toHaveCount(0);
   await expect(toolsButton).toBeFocused();
@@ -1881,16 +1902,14 @@ test("Side panel: one full page action, personal settings in Tools and connector
   await addButton.click();
   await expect(addMenu).toHaveCount(0);
 
-  // Unified Personal settings modal lists the expected categories.
+  // The side panel opens the same flat navigation as the account menu.
   await side.getByRole("button", { name: "Tools", exact: true }).click();
-  await side.getByRole("menuitem", { name: "Personal settings", exact: true }).click();
-  const settingsDialog = page.getByRole("dialog", { name: "Personal settings" });
-  await expect(settingsDialog).toBeVisible();
-  for (const tabName of ["My agent", "Instructions & style", "Voice & speech", "Connected apps & security"]) {
-    await expect(settingsDialog.getByRole("tab", { name: tabName, exact: true })).toBeVisible();
+  await side.getByRole("menuitem", { name: "Settings", exact: true }).click();
+  const nav = page.getByRole("navigation", { name: "Account settings" });
+  for (const name of ["Agent profile", "Instructions & style", "Voice & speech", "Workspace apps"]) {
+    await expect(nav.getByRole("link", { name, exact: true })).toBeVisible();
   }
-  await settingsDialog.getByRole("button", { name: "Close", exact: true }).click();
-  await expect(settingsDialog).toHaveCount(0);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
 test("a new conversation clears unsent files and an Admin question replaces a saved source draft", async ({ page }) => {
