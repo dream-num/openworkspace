@@ -193,6 +193,13 @@ test("a spreadsheet reader opens a mentioned person's card from the saved cell a
   await canvas.hover({ position: { x: 76, y: 58 } });
   const profile = gracePage.getByRole("dialog", { name: "Grace Hopper", exact: true });
   await expect(profile.locator(".pc-name")).toHaveText("Grace Hopper");
+  // Re-enter before the old card closes. Its delayed dismissal must leave the new hover intact.
+  const firstCard = await profile.elementHandle();
+  const bounds = await canvas.boundingBox();
+  await gracePage.mouse.move(bounds!.x + 76, bounds!.y - 10);
+  await gracePage.mouse.move(bounds!.x + 76, bounds!.y + 58);
+  await firstCard.waitForElementState("hidden", { timeout: 5000 });
+  await expect(profile.locator(".pc-name")).toHaveText("Grace Hopper");
   await gracePage.keyboard.press("Escape");
   await expect(profile).toHaveCount(0);
 });
@@ -296,7 +303,12 @@ for (const kind of ["doc", "smartdoc", "sheet"] as const) test(`${kind}: collabo
       await saved(writer, 60_000);
       expect((await read(writer)).dataStream).toBe(`Ask \u001f@${name}\u001e \r\n`);
     }
-    await remove(writer);
+    if (first) await remove(writer);
+    else {
+      // A word deletion through a two-part name must not strand the first name or its ID.
+      await edit(writer);
+      await writer.keyboard.press(process.platform === "darwin" ? "Alt+Backspace" : "Control+Backspace");
+    }
     if (sheet) await writer.keyboard.press("Enter");
     await expect.poll(() => mentioned(writer, id), { timeout: 20_000 }).toEqual([]);
     await reader.bringToFront();

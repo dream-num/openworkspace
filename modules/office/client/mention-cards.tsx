@@ -28,9 +28,13 @@ export function watchMentionCards(injector: Injector, file: string, draftPerson?
     if (event.key === "Escape" && popup) close();
   }
   function close() {
+    clearTimeout(canvasTimer);
+    dismiss();
+  }
+  // A delayed dismissal belongs to the old card. The pointer may already be waiting over another name.
+  function dismiss() {
     document.removeEventListener("keydown", escape, true);
     clearTimeout(timer);
-    clearTimeout(canvasTimer);
     owner = undefined;
     hitKey = undefined;
     popup?.dispose();
@@ -39,8 +43,8 @@ export function watchMentionCards(injector: Injector, file: string, draftPerson?
   function leave(unit: string) {
     if (owner === unit) {
       clearTimeout(timer);
-      if (popup) timer = setTimeout(close, 200);
-      else close();
+      if (popup) timer = setTimeout(dismiss, 200);
+      else dismiss();
     }
   }
   function hover(unit: string, key: string, show: () => IDisposable | null | void, delay = HOVER_DELAY) {
@@ -66,7 +70,7 @@ export function watchMentionCards(injector: Injector, file: string, draftPerson?
       return () => { live = false; };
     }, [person]);
     return card ? <div role="dialog" aria-label={card.name} className="office-mention-card" tabIndex={-1}
-      onMouseEnter={() => clearTimeout(timer)} onMouseLeave={close} onFocus={() => clearTimeout(timer)}>
+      onMouseEnter={() => clearTimeout(timer)} onMouseLeave={dismiss} onFocus={() => clearTimeout(timer)}>
       <PersonCard card={card}/>
     </div> : null;
   }

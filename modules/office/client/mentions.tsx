@@ -1,14 +1,14 @@
 import { useLayoutEffect, useId, useSyncExternalStore } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import {
-  CommandType, DeleteDirection, DOCS_FORMULA_BAR_EDITOR_UNIT_ID_KEY, DOCS_NORMAL_EDITOR_UNIT_ID_KEY, generateRandomId, ICommandService, IUniverInstanceService,
+  CommandType, DeleteDirection, DOCS_FORMULA_BAR_EDITOR_UNIT_ID_KEY, DOCS_NORMAL_EDITOR_UNIT_ID_KEY, generateRandomId, ICommandService, IUniverInstanceService, UniverInstanceType,
   type DocumentDataModel, type ICellData, type IDisposable, type Injector, type Workbook,
 } from "@univerjs/core";
 import {
   DeleteTextCommand, DocSelectionManagerService, RichTextEditingMutation, SetTextSelectionsOperation,
   type IDeleteTextCommandParams, type IRichTextEditingMutationParams, type ISetTextSelectionsOperationParams,
 } from "@univerjs/docs";
-import { DocCanvasPopManagerService, IEditorService, ReplaceSelectionCommand } from "@univerjs/docs-ui";
+import { CutContentCommand, DocCanvasPopManagerService, IEditorService, ReplaceSelectionCommand } from "@univerjs/docs-ui";
 import type { FUniver } from "@univerjs/core/facade";
 import { IShortcutService, KeyCode, MetaKeys } from "@univerjs/ui";
 import { callCapability } from "@open-workspace/client-core/capabilities";
@@ -279,7 +279,21 @@ export function watchMentions(container: HTMLElement, host: MentionHost, file: {
   // FIELD ranges are editable in Univer. Keep their stored format (including older files), but
   // don't let Backspace or Delete remove a boundary mark and leave the person's id behind.
   const deleting = commands.beforeCommandExecuted((command, options) => {
-    if (command.id !== DeleteTextCommand.id || options?.fromCollab) return;
+    if (options?.fromCollab) return;
+    if (command.id === CutContentCommand.id) {
+      // Word deletion passes the captured selection explicitly, even when the visible selection has expanded.
+      const params = command.params as NonNullable<Parameters<typeof CutContentCommand.handler>[1]>;
+      if (params.selections?.length !== 1 || params.textRanges.length !== 1) return;
+      const [range] = params.selections;
+      const unit = instances.getCurrentUnitOfType<DocumentDataModel>(UniverInstanceType.UNIVER_DOC);
+      const body = unit?.getSelfOrHeaderFooterModel(params.segmentId)?.getBody();
+      const span = wholeMention(body, range.startOffset, range.endOffset);
+      if (!span) return;
+      params.selections = [{ ...range, ...span }];
+      params.textRanges = [{ ...params.textRanges[0], startOffset: span.startOffset, endOffset: span.startOffset }];
+      return;
+    }
+    if (command.id !== DeleteTextCommand.id) return;
     const params = command.params as IDeleteTextCommandParams;
     const { unitId, range, segmentId, len = 1, direction } = params;
     const body = instances.getUnit<DocumentDataModel>(unitId)?.getSelfOrHeaderFooterModel(segmentId)?.getBody();
