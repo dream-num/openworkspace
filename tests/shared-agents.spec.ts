@@ -48,7 +48,10 @@ test("shared agents are separate from personal settings and access ends on revoc
     const rules = member.getByRole("region", { name: "你的智能体可以做什么" });
     await expect(rules).toContainText("自主程度");
     await expect(rules).toContainText("提交表单");
-    await expect(rules).not.toContainText(/forMe|Agent autonomy|\b(change|free)\b/);
+    const recording = rules.getByRole("group", { name: "录制会议", exact: true });
+    await expect(recording).toContainText("从不");
+    await expect(recording).toContainText("允许（由主持人或管理员决定）");
+    await expect(rules).not.toContainText(/copilot\.rules\.|forMe|Agent autonomy|\b(change|free)\b/);
     const permissions = rail.getByRole("link", { name: "权限与审批" });
     await expect(permissions).toHaveAttribute("aria-current", "page");
     const before = await permissions.boundingBox();

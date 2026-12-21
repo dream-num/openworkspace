@@ -26,8 +26,8 @@ test("My agents shows the person's two same-named agents with their own faces an
     await page.goto(server.origin + "/#/agents");
     await expect(page.getByRole("link", { name: "Shared agents", exact: true })).toBeVisible();
     await expect(page.getByText(/This workspace has no accounts/)).toHaveCount(0);
-    const tasks = page.getByRole("link", { name: "Agent profile", exact: true });
-    await expect(tasks.locator(".cp-face")).toHaveAttribute("data-seed", second.id);
+    const profile = page.getByRole("link", { name: "Agent profile", exact: true });
+    await expect(profile.locator(".cp-face")).toHaveAttribute("data-seed", second.id);
     const card = (agent: string, organization: string) =>
       page.getByRole("region", { name: `${agent} Your Workspace Agent · In ${organization}`, exact: true });
     const firstCard = card("Juniper", "Analytical Engines");
@@ -51,9 +51,6 @@ test("My agents shows the person's two same-named agents with their own faces an
     await overview.getByRole("link", { name: "Permissions & approvals", exact: true }).click();
     await secondCard.getByRole("button", { name: "Resume Juniper" }).click();
     await expect(secondCard.getByText("Active", { exact: true })).toBeVisible();
-    await page.goto(server.origin + "/#/copilot/tasks");
-    await expect(overview.getByText("Not set up", { exact: true })).toBeVisible();
-    await expect(overview.getByRole("button", { name: /Resume|Stop|Check now/ })).toHaveCount(0);
     await page.goto(server.origin + "/#/copilot/tasks");
     await expect(overview.getByText("Not set up", { exact: true })).toBeVisible();
     await expect(overview.getByRole("button", { name: /Resume|Stop|Check now/ })).toHaveCount(0);

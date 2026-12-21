@@ -64,7 +64,12 @@ test("Grace sees what her agent may do and what it did, undoes an act, narrows a
   await expect(creating.getByText(/Ends .+ · Last used /)).toBeVisible();
   await expect(may.getByRole("listitem").filter({ hasText: "Browse all accessible files" }).getByText("Not used yet", { exact: false })).toBeVisible();
   // The rules that bound her agents are on the page, each with who set it.
-  await expect(grace.getByRole("region", { name: "What your agent may do" }).locator(".cp-in-effect").first()).toBeVisible();
+  const rules = grace.getByRole("region", { name: "What your agent may do" });
+  await expect(rules.locator(".cp-in-effect").first()).toBeVisible();
+  const recording = rules.getByRole("group", { name: "Recording meetings", exact: true });
+  await expect(recording).toContainText("Never");
+  await expect(recording).toContainText("Free (if host or manager allows)");
+  await expect(rules).not.toContainText("copilot.rules.");
   await test.info().attach("my-agents-permissions-1440.png", { body: await grace.locator(".ca-page").screenshot(), contentType: "image/png" });
 
   // Activity says in a sentence what the agent did for her; opened, it says who, from where and under which grant.

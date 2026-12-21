@@ -97,7 +97,10 @@ export function AgentPolicy({ section }: { section: "permissions" | "background"
   const level = (rule: AgentRule) => rule.level === "group"
     ? t("copilot.rules.level.group", { groups: (rule.groups ?? []).map((id) => groups.get(id) ?? id).join(", ") })
     : t(`copilot.rules.level.${rule.level}`);
-  const valueName = (value: string | boolean) => t(`copilot.rules.value.${String(value)}`);
+  const valueName = (value: string | boolean) => {
+    if (value === "never" || value === "free") return t(`copilot.adminControls.ruling.${value}`);
+    return t(`copilot.rules.value.${String(value)}`);
+  };
   const choose = async (rule: AgentRule, value: string) => {
     setError("");
     const chosen = value === "" ? null : rule.options.includes("true") ? value === "true" : value;
