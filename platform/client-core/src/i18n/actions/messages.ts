@@ -783,6 +783,7 @@ export default {
   "workspace.capability.drive.upload.start": "Start file upload",
   "workspace.capability.exchange.collaboration.get": "View collaboration",
   "workspace.capability.exchange.license.configure": "Configure license",
+  "workspace.capability.exchange.license.refresh": "Check for a free Office license update",
   "workspace.capability.exchange.license.status": "View status of license",
   "workspace.capability.forms.ai.draft": "Draft a form with AI",
   "workspace.capability.forms.ai.suggest": "Suggest follow-up questions with AI",
