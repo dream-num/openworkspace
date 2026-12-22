@@ -202,8 +202,19 @@ test("product owners, synthetic identities and an unfinished acceptance are vali
   const valid = check();
   assert.equal(valid.status, 0);
   assert.doesNotMatch(valid.output, /Review /);
-  write("docs/roadmap.md", row("done"));
-  const invalid = check();
-  assert.equal(invalid.status, 1);
-  assert.match(invalid.output, /keep the package in progress/);
+  for (const description of ["external acceptance pending", "pending external acceptance", "awaiting owner acceptance"]) {
+    write("docs/roadmap.md", row("done").replace("external acceptance pending", description));
+    const invalid = check();
+    assert.equal(invalid.status, 1);
+    assert.match(invalid.output, /keep the package in progress/);
+  }
+});
+
+test("Git failure diagnostics omit captured output and arguments", (context) => {
+  const { check, env } = fixture(context);
+  env.PR_BASE_SHA = "unavailable-private-fixture";
+  const result = check();
+  assert.equal(result.status, 1);
+  assert.match(result.output, /could not read git ls-tree output/);
+  assert.ok(!result.output.includes(env.PR_BASE_SHA));
 });

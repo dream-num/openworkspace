@@ -101,7 +101,7 @@ export function checkPublication(text: string, changed: (line: number) => boolea
     if (privateValues.some((pattern) => pattern.test(line))) report(i + 1, "possible credential");
     if (homePath.test(line)) report(i + 1, "personal home directory");
     if (hasAccount(line)) report(i + 1, "use a synthetic account or verify the public contact", true);
-    if (/^\|\s*[\w-]+\s*\|.*\|\s*done\b[^|]*\bexternal acceptance pending\b/i.test(line)) {
+    if (/^\|\s*[\w-]+\s*\|.*\|\s*done\b[^|]*\b(?:external acceptance pending|pending external acceptance|awaiting (?:the )?owner(?:'s)? acceptance)\b/i.test(line)) {
       report(i + 1, "keep the package in progress until external acceptance");
     }
     for (const [pattern, message] of review) if (pattern.test(line)) report(i + 1, message, true);

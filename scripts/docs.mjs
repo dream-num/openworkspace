@@ -17,7 +17,12 @@ const reviewed = [
 ];
 
 function git(...args) {
-  return execFileSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 32 * 1024 * 1024 });
+  try {
+    return execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: "pipe", maxBuffer: 32 * 1024 * 1024 });
+  } catch {
+    // Git errors can include the captured patch or index contents.
+    throw new Error("Publication check could not read git " + args[0] + " output.");
+  }
 }
 
 function comparison() {
