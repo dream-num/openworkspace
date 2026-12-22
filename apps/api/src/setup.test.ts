@@ -310,6 +310,46 @@ for (const engine of engines) {
       assert.equal((await server.ok("copilot.setup.finish", {}, who)).state, "dismissed");
     });
 
+  test(`${engine}: SUT-06 recommended features respect model readiness and administrator choices without enabling recording`,
+    { skip: needsPostgres(engine), timeout: 180_000 }, async context => {
+      const server = await workspace(context, { ...await place(context, engine), WORKSPACE_WORKER: "embedded" }, `${WITH_AI},rtc,meet,recording,transcription,minutes`);
+      const { who } = await administrator(server);
+      await server.openAdministration(who);
+      const model = await connected(server, who);
+      type Feature = { id: string; recommended: boolean; enabled: boolean; version: number; runs: string; proposed: boolean };
+      const list = async () => (await server.ok("models.feature.list", {}, who) as { features: Feature[] }).features;
+      const recommendations = async () => (await list()).filter(row => row.recommended).map(row => row.id);
+      assert.deepEqual(await recommendations(), []);
+      await server.ok("models.setup.main", { main: model.proposal.main }, who);
+      const first = await recommendations();
+      assert.ok(first.includes("copilot.assistant"));
+      assert.ok(first.includes("minutes.meetings"));
+      assert.ok(!first.includes("transcription.meetings"));
+      await server.ok("models.setup.speech", { model: { connection: model.connection.id, model: "whisper-1" } }, who);
+      const ready = await list();
+      assert.ok(ready.every(row => !row.enabled));
+      assert.deepEqual(ready.filter(row => row.recommended && row.runs === "itself").map(row => row.id).sort(), ["minutes.meetings", "transcription.meetings"]);
+      assert.ok(ready.every(row => row.runs !== "itself" || !row.proposed));
+      const features = await recommendations();
+      const input = { features, recommendedOnly: true };
+      const confirmed = await server.tool("models_setup_confirm", input, who);
+      assert.equal(confirmed.error, false, JSON.stringify(confirmed.body));
+      assert.deepEqual(confirmed.body.enabled, features);
+      assert.deepEqual(await recommendations(), []);
+      assert.deepEqual(await server.ok("models.setup.confirm", input, who), { enabled: [] });
+
+      const settings = await server.ok("admin.setting.list", { scope: "organization" }, who) as { key: string; effective: { value: unknown } }[];
+      const value = (key: string) => settings.find(setting => setting.key === key)?.effective.value;
+      for (const key of ["recording.allowed", "recording.autoStart", "minutes.automatic", "transcription.fileInDrive"]) assert.equal(value(key), false, key);
+      assert.equal(value("recording.transcription"), "off");
+
+      const minutes = (await list()).find(row => row.id === "minutes.meetings")!;
+      await server.ok("models.feature.disable", { feature: minutes.id, expectedVersion: minutes.version }, who);
+      assert.ok(!(await recommendations()).includes(minutes.id));
+      assert.equal((await server.capability("models.setup.confirm", input, who)).status, 409);
+      assert.equal((await list()).find(row => row.id === minutes.id)?.enabled, false);
+    });
+
   test(`${engine}: SUT-06 the features as proposed are confirmed: only the ticked ones work with the model shown, those that run by themselves stay off, each in the audit`,
     { skip: needsPostgres(engine), timeout: 180_000 }, async (context) => {
       const server = await workspace(context, { ...await place(context, engine), WORKSPACE_WORKER: "embedded" }, WITH_AI);

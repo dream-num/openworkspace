@@ -1317,7 +1317,7 @@ h2.ch-section-title { margin: 8px 0 0; font-size: var(--ow-font-size-13); font-w
 .ch-meeting-slot-votes { color: var(--ow-color-on-surface-variant); font-size: var(--ow-font-size-12); }
 .ch-meeting-slot-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .ch-meeting-slot-actions .text-button[aria-pressed="true"] { background: var(--ow-color-surface-container); }
-.ch-meeting-confirm-options { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 4px; border-top: 1px solid var(--ow-color-outline-variant); }
+.ch-meeting-confirm-options { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding-top: 4px; border-top: 1px solid var(--ow-color-outline-variant); }
 .ch-meeting-share-pick { display: flex; align-items: center; gap: 8px; font-size: var(--ow-font-size-12); color: var(--ow-color-on-surface-variant); }
 .ch-meeting-share-pick select { height: var(--ow-control-height-28); }
 .ch-meeting-poll-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--ow-control-gap-inline); padding-block-start: var(--ow-control-gap-field); border-top: 1px solid var(--ow-color-outline-variant); }

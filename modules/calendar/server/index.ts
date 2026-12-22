@@ -393,7 +393,7 @@ export const calendarSettings: ServerConfigDefinition[] = [
     description: "Minutes before an event for default notifications, including a space agent's reminder in a thread (Google Calendar's default is 10 minutes).",
   },
   {
-    key: "calendar.defaultConferencing", type: "boolean", default: false,
+    key: "calendar.defaultConferencing", type: "boolean", default: true,
     scopes: ["organization"] as ConfigScope[], version: 1, effect: "live", label: "Default video conferencing",
     description: "Automatically add Open Meet video conferencing to new events with guests.",
   },

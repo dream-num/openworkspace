@@ -141,6 +141,7 @@ export function EventDialog({ booking, members, people, deadline, attachMeet, se
   const exception = event?.occurrences?.find((entry) => entry.recurrenceId === occurrence?.recurrenceId);
   const alone = exception?.attendees ?? [];
   const [guests, setGuests] = useState<{ id: string; name?: string }[]>([...event?.attendees.filter(entry => !exception?.excluded?.includes(entry.id)) ?? [], ...alone, ...(event ? [] : draft?.attendees ?? [])]);
+  const memberGuests = guests.filter(guest => guest.id !== me && !guest.id.startsWith("google-guest:") && !guest.id.startsWith("group:"));
   const [permissions, setPermissions] = useState<GuestPermissions>(event?.guestPermissions ?? { modify: false, invite: fullscreen && !event, seeList: true });
   const permissionsChanged = permissions.modify !== (event?.guestPermissions?.modify ?? false)
     || permissions.invite !== (event?.guestPermissions?.invite ?? false) || permissions.seeList !== (event?.guestPermissions?.seeList ?? true);
@@ -169,18 +170,20 @@ export function EventDialog({ booking, members, people, deadline, attachMeet, se
   const [choice, setChoice] = useState<string>();
   const [asking, setAsking] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [meetingState, setMeetingState] = useState<"none" | "pending" | "attached">(initialMeeting ? "attached" : attachMeet || draft?.addMeeting ? "pending" : "none");
-  const meetingDismissed = useRef(draft?.addMeeting === false);
+  const [meetingChoice, setMeetingChoice] = useState<"none" | "pending" | "attached" | undefined>(
+    initialMeeting ? "attached" : attachMeet || draft?.addMeeting ? "pending" : draft?.addMeeting === false ? "none" : undefined,
+  );
   const [meetingCode, setMeetingCode] = useState<string | null>();
   const slot: EventSlot = { date: startDate, endDate, startTime, endTime, allDay };
+  const autoMeeting = defaultConferencing && !allDay && guests.length > 0 && !invalidMeeting(slot, timeZone, services.maxDuration);
+  const meetingState = meetingChoice ?? (autoMeeting ? "pending" : "none");
   const meeting = meetingState !== "none";
   const showLanes = meeting || guests.length > 0;
   const availability = useAvailability(slot, timeZone, guests, showLanes, event?.id);
   const overLimit = meeting && invalidMeeting(slot, timeZone, services.maxDuration);
   const suggestedDuration = Math.min(CALL_DEFAULTS.scheduledMinutes, services.maxDuration);
   function addVideo() {
-    meetingDismissed.current = false;
-    setMeetingState("pending");
+    setMeetingChoice("pending");
     // Preserve explicit grid selections, edits and multi-day events.
     if (!event && !allDay && draft?.endMinutes === undefined && startDate === endDate && startTime === clock(startMinutes) && endTime === clock(endMinutes)) {
       selectSlot(eventSlot(startDate, { start: startMinutes, end: startMinutes + suggestedDuration }));
@@ -214,12 +217,6 @@ export function EventDialog({ booking, members, people, deadline, attachMeet, se
     return () => { active = false; };
   }, [allDay, startDate, endDate, startTime, endTime, timeZone, event]);
   useEffect(() => setGuestActive(0), [guestResults]);
-  // Apply the organization's default conferencing policy once guests are added to a new event, unless the person removed it.
-  useEffect(() => {
-    if (defaultConferencing && !allDay && guests.length > 0 && meetingState === "none" && !meetingDismissed.current) {
-      addVideo();
-    }
-  }, [defaultConferencing, allDay, guests.length, meetingState]);
   useEffect(() => {
     if (meetingState !== "attached" || !initialMeeting?.id || !meetAvailable) { setMeetingCode(undefined); return; }
     let active = true;
@@ -269,7 +266,7 @@ export function EventDialog({ booking, members, people, deadline, attachMeet, se
 
   const [applied, setApplied] = useState<{ exact: Extract<SchedulingAnswer, { state: "suggested" }>; start: string; end: string; zone: string }>();
   const duration = minuteOf(endTime) - minuteOf(startTime);
-  const suggest = !event && !allDay && !rule && startDate === endDate && duration > 0 && guests.length === 1 && guests[0].id !== me && !guests[0].id.startsWith("google-guest:")
+  const suggest = !event && !allDay && !rule && startDate === endDate && duration > 0 && guests.length === 1 && memberGuests.length === 1
     && writable.some(entry => entry.id === calendar && entry.primary && entry.owner.id === me);
   function applyTime(exact: Extract<SchedulingAnswer, { state: "suggested" }>) {
     const start = wallClock.toLocal(exact.start, timeZone).slice(0, 16), end = wallClock.toLocal(exact.end, timeZone).slice(0, 16);
@@ -332,7 +329,8 @@ export function EventDialog({ booking, members, people, deadline, attachMeet, se
       if (ti.kind === "zoned" && !ti.dst && ti.timeZone && wallClock.resolve(ti.start, ti.timeZone).kind !== "exact") return undefined;
       let meetingId = createdMeeting.current;
       if (!meetingId) {
-        const invitees = guests.map((entry) => entry.id).filter((id) => id !== me && !id.startsWith("google-guest:"));
+        // Calendar expands groups and syncs their current members to the room when the event is saved.
+        const invitees = memberGuests.map(entry => entry.id);
         meetingId = await createEventMeeting(ti, allDay ? zone : timeZone, title, event ? rule : newRule(), invitees);
         createdMeeting.current = meetingId;
       }
@@ -399,7 +397,8 @@ export function EventDialog({ booking, members, people, deadline, attachMeet, se
         .map(id => ({ id }));
       if (additions.length) setGuests([...guests, ...additions]);
     } else if (entry.source === "directory" || entry.kind === "group") {
-      if (!guests.some((g) => g.id === entry.id)) setGuests([...guests, { id: entry.id, name: entry.name }]);
+      const id = entry.kind === "group" ? `group:${entry.id}` : entry.id;
+      if (!guests.some((g) => g.id === id)) setGuests([...guests, { id, name: entry.name }]);
     } else {
       const matched = [entry.email, ...(entry.emails ?? [])]
         .map(email => email && guestSearch.members.get(email.trim().toLowerCase())).find(member => Boolean(member));
@@ -522,14 +521,14 @@ export function EventDialog({ booking, members, people, deadline, attachMeet, se
                 {meetingState === "none" && <Button variant="outlined" onClick={addVideo}>{t("calendar.meet.add")}</Button>}
                 {meetingState === "pending" && <div className="cal-meet-attached">
                   <span>{t("calendar.meet.pending")}</span>
-                  <button type="button" className="cal-round small" aria-label={t("calendar.meet.remove")} title={t("calendar.meet.remove")} onClick={() => { meetingDismissed.current = true; setMeetingState("none"); }}><X size={16}/></button>
+                  <button type="button" className="cal-round small" aria-label={t("calendar.meet.remove")} title={t("calendar.meet.remove")} onClick={() => setMeetingChoice("none")}><X size={16}/></button>
                 </div>}
                 {meetingState === "attached" && <div className="cal-meet-attached">
                   <div className="cal-meet-info">
                     <span>{t("calendar.meet.conferencing")}</span>
                     {meetingCode && <span className="cal-muted">{meetingCode}</span>}
                   </div>
-                  <button type="button" className="cal-round small" aria-label={t("calendar.meet.remove")} title={t("calendar.meet.remove")} onClick={() => { meetingDismissed.current = true; setMeetingState("none"); }}><X size={16}/></button>
+                  <button type="button" className="cal-round small" aria-label={t("calendar.meet.remove")} title={t("calendar.meet.remove")} onClick={() => setMeetingChoice("none")}><X size={16}/></button>
                 </div>}
               </div>
             </div>}
@@ -541,7 +540,7 @@ export function EventDialog({ booking, members, people, deadline, attachMeet, se
               options={options} change={setOptions}/>
             <ScheduleHistory changes={event?.scheduleChanges}/>
             <div className="cal-row"><AlignLeft size={20} aria-hidden/>
-              <DescriptionEditor guests={guests.filter(guest => guest.id !== me && !guest.id.startsWith("google-guest:") && !guest.id.startsWith("group:"))} lines={lines} text={description} locked={saving} change={next => { setLines(next); setDescription(descriptionText(next)); }}/>
+              <DescriptionEditor guests={memberGuests} lines={lines} text={description} locked={saving} change={next => { setLines(next); setDescription(descriptionText(next)); }}/>
             </div>
             <AttachmentField services={services} value={files} change={setFiles} title={title}/>
             {!event && writableExternalAccounts.length > 0 && (

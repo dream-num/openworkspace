@@ -120,7 +120,7 @@ test("first run recommends the three live language features together and enables
       data: { features: ["meet.interpretation"] },
     });
     expect(refused.status()).toBe(400);
-    await page.getByRole("button", { name: "Recommended", exact: true }).click();
+    await page.getByRole("button", { name: "Select suggested on-demand features", exact: true }).click();
     await expect(captions).toBeChecked();
     await confirm.click();
     await expect(page.getByRole("heading", { name: "Workspace starter pack" })).toBeVisible();

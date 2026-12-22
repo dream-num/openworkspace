@@ -510,9 +510,8 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
       await call(grace, "chat.preference.update", { quickReactions: ["👍", "😂", "❤️"] });
       await visit(hedy, "#/admin/p/chat.overview");
       const policy = hedy.getByRole("region", { name: "Chat policies" });
-      await policy.getByLabel("Allow members to upload custom emoji").check();
-      await policy.getByLabel("Require approval for new member emoji").check();
-      await policy.getByRole("button", { name: "Save policies" }).click();
+      await expect(policy.getByLabel("Allow members to upload custom emoji")).toBeChecked();
+      await expect(policy.getByLabel("Require approval for new member emoji")).toBeChecked();
       await expect.poll(async () => (await call<ChatEmojiList>(ada, "chat.emoji.list", {})).canUpload).toBe(true);
       await openConversation(ada, room.id);
       const box = ada.getByRole("textbox", { name: "Message", exact: true });
@@ -595,7 +594,6 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
       await expect(shortcuts.nth(1)).toHaveText("👍");
     } finally {
       await call(grace, "chat.preference.update", { quickReactions: previous.quickReactions });
-      await call(hedy, "chat.policy.update", { emojiUploads: false, emojiReview: true });
       await call(ada, "chat.conversation.delete", { conversation: room.id }).catch(() => {});
     }
   });

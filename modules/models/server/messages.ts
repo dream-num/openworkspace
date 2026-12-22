@@ -1,4 +1,5 @@
 export default {
+  "models.feature.changed": "Recommendations changed. Review the available AI features again.",
   "models.member.denied": "Personal model access is unavailable. Check your organization’s policy or reopen settings.",
   "models.member.failed": "The personal model could not be verified or reached. Check the key and model.",
   "models.feature.off": "{name} is turned off for your organization. An administrator can turn it on in Admin › Apps › AI models and policies › Features.",

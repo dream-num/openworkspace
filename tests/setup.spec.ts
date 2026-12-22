@@ -358,6 +358,53 @@ test("SUT-01, SUT-03, SUT-04, SUT-05, SUT-06: the link opens the steps of what w
   }
 });
 
+test("SUT-06: one click enables ready AI features and keeps recording a separate choice", async ({ page }) => {
+  test.setTimeout(150_000);
+  const stub = await startModelStub();
+  const server = await freshServer(`${WITH_AI},rtc,meet,recording,transcription,minutes`, "embedded");
+  try {
+    await page.goto(server.link, { waitUntil: "domcontentloaded" });
+    await makeAdministrator(page);
+    await page.getByLabel("Provider").selectOption({ label: "OpenAI-compatible server" });
+    await page.getByLabel("Address of its API").fill(stub.url);
+    await page.getByLabel("API key, if it needs one").fill(STUB_KEY);
+    await page.getByRole("button", { name: "Connect", exact: true }).click();
+    await page.getByRole("button", { name: "Confirm the main model" }).click();
+    await page.getByRole("button", { name: "Confirm", exact: true }).click();
+    const enable = page.getByRole("button", { name: "Enable recommended features" });
+    await expect(enable).toBeVisible();
+    const offer = page.locator(".md-recommendations");
+    await expect(offer).toContainText("Transcribe meeting recordings");
+    await expect(offer).toContainText("Meeting minutes");
+    await expect(page.getByRole("checkbox", { name: "Meeting minutes", exact: true })).not.toBeChecked();
+    const consent = page.getByRole("checkbox", { name: /Allow authorized hosts/ });
+    await expect(consent).not.toBeChecked();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await enable.scrollIntoViewIfNeeded();
+    expect(await offer.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+    await enable.focus();
+    await enable.press("Enter");
+    await expect(page.getByRole("heading", { name: "Workspace starter pack" })).toBeVisible();
+    const read = async (id: string, data: object = {}) => {
+      const result = await page.request.post(`${server.origin}/workspace-api/capabilities/${id}`, { data });
+      expect(result.ok()).toBeTruthy();
+      return result.json();
+    };
+    const { features } = await read("models.feature.list") as { features: { id: string; enabled: boolean; recommended: boolean }[] };
+    for (const id of ["copilot.assistant", "minutes.meetings", "transcription.meetings"]) {
+      expect(features.find(feature => feature.id === id)?.enabled).toBe(true);
+    }
+    expect(features.some(feature => feature.recommended)).toBe(false);
+    const settings = await read("admin.setting.list", { scope: "organization" }) as { key: string; effective: { value: unknown } }[];
+    for (const key of ["recording.allowed", "recording.autoStart", "minutes.automatic"]) {
+      expect(settings.find(setting => setting.key === key)?.effective.value).toBe(false);
+    }
+  } finally {
+    await server.stop();
+    await stub.close();
+  }
+});
+
 test("SUT-06: a worker that is off explains why the connected model cannot run features", async ({ page }) => {
   test.setTimeout(120_000);
   const stub = await startModelStub();
@@ -373,7 +420,7 @@ test("SUT-06: a worker that is off explains why the connected model cannot run f
     await expect(page.getByRole("heading", { name: "Speech-to-text model" })).toBeVisible();
     await page.getByRole("button", { name: "Later" }).click();
     await expect(page.getByRole("status").filter({ hasText: /Enable the worker/ })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Recommended", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Enable recommended features", exact: true })).toHaveCount(0);
     await page.locator(".setup-fold").filter({ hasText: "Copilot" }).locator("summary").click();
     await expect(page.getByRole("checkbox", { name: "Copilot", exact: true })).toBeDisabled();
     await page.getByRole("button", { name: "Later" }).click();

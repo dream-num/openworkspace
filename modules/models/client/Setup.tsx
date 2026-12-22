@@ -57,7 +57,7 @@ interface Feature extends SetupFeature {
   uses: FeatureUse[];
 }
 interface RoleSummary { role: string; model?: Ref }
-interface OrgSetting { key: string; options?: string[]; effective: EffectiveSetting; own?: StoredSettingState }
+interface OrgSetting { deployment?: { allowed: boolean; own?: StoredSettingState }; key: string; options?: string[]; effective: EffectiveSetting; own?: StoredSettingState }
 
 export type ReasoningEffortLevel = "off" | "low" | "medium" | "high";
 export const REASONING_EFFORT_LEVELS: readonly ReasoningEffortLevel[] = ["off", "low", "medium", "high"];
@@ -676,6 +676,31 @@ function boundaryKindOf(settingKey: string): "autonomy" | "proactive" | "persona
   return "personalSkills";
 }
 
+/** An explicit alternative to the checklist. The server computes and rechecks this exact set. */
+export function RecommendedFeatures({ features, busy, onEnable }: {
+  features: Feature[]; busy: boolean; onEnable(ids: string[]): void;
+}) {
+  const t = useT();
+  const locale = useLocale();
+  const recommended = features.filter(feature => feature.recommended);
+  if (!recommended.length) return null;
+  const names = recommended.map(feature => {
+    const labels = Object.fromEntries(Object.entries(feature.translations ?? {}).map(([tag, entry]) => [tag, entry.name ?? feature.name]));
+    return pickLocalized(feature.name, labels, locale, `models.feature.${feature.id}.name`);
+  });
+  const format = new Intl.ListFormat(locale, { style: "short" });
+  const data = [...new Set(recommended.flatMap(feature => feature.sends))].map(item => t(`models.features.send.${item}`));
+  const models = [...new Set(recommended.flatMap(feature => feature.uses.filter(use => use.enabled !== false && use.proposal).map(use => use.proposal!.model)))];
+  return <div className="md-optional-callout md-skip-ai md-recommendations">
+    <strong>{t("models.setup.recommendations.list", { names: format.format(names) })}</strong>
+    {data.length > 0 && <span>{t("models.setup.recommendations.data", { data: format.format(data), models: format.format(models) })}</span>}
+    {recommended.some(feature => feature.runs === "itself") && <span>{t("models.setup.recommendations.meetings")}</span>}
+    <Button variant="filled" type="button" disabled={busy} onClick={() => onEnable(recommended.map(feature => feature.id))}>
+      {t("models.setup.recommendations.enable")}
+    </Button>
+  </div>;
+}
+
 /** Organization AI features & safety boundaries (models.features): only ready, ticked features are turned on. */
 export function Features({ done, later }: SetupStepProps) {
   const t = useT();
@@ -694,6 +719,8 @@ export function Features({ done, later }: SetupStepProps) {
   const [features, setFeatures] = useState<Feature[]>();
   const [roles, setRoles] = useState<RoleSummary[]>([]);
   const [ticked, setTicked] = useState<Set<string>>(new Set());
+  const [offerRecording, setOfferRecording] = useState(false);
+  const [allowRecording, setAllowRecording] = useState(false);
   const [boundaries, setBoundaries] = useState<OrgSetting[]>([]);
   const [boundaryDrafts, setBoundaryDrafts] = useState<Record<string, string>>({});
   const [boundaryPreviews, setBoundaryPreviews] = useState<Record<string, EffectiveSetting>>({});
@@ -703,13 +730,16 @@ export function Features({ done, later }: SetupStepProps) {
   const loadBoundaries = useCallback(async () => {
     if (!isOrgAdmin || !workspace) return;
     const all = await callCapability<OrgSetting[]>("admin.setting.list", { scope: "organization" }).catch(() => [] as OrgSetting[]);
+    // Deployment consent is separate from AI activation. A host denial exposes no editable installation value.
+    const recording = all.find(entry => entry.key === "recording.allowed")?.deployment;
+    setOfferRecording(Boolean(principal?.scopes.includes("admin") && recording?.own?.version === 0 && !recording.allowed));
     const matched = BOUNDARY_KEYS
       .map((settingKey) => all.find((entry) => entry.key === settingKey))
       .filter((entry): entry is OrgSetting => Boolean(entry));
     setBoundaries(matched);
     setBoundaryDrafts(Object.fromEntries(matched.map((entry) => [entry.key, entry.own?.value === undefined ? "" : String(entry.own.value)])));
     setBoundaryPreviews({});
-  }, [isOrgAdmin, workspace]);
+  }, [isOrgAdmin, workspace, principal?.scopes]);
 
   useEffect(() => {
     void Promise.all([
@@ -802,7 +832,8 @@ export function Features({ done, later }: SetupStepProps) {
     }
   }
 
-  async function confirm() {
+  async function confirm(recommendations?: string[]) {
+    if (busy) return;
     setBusy(true);
     setError("");
     try {
@@ -822,7 +853,13 @@ export function Features({ done, later }: SetupStepProps) {
           });
         }
       }
-      await callCapability("models.setup.confirm", { features: [...ticked] });
+      if (offerRecording && allowRecording && workspace) {
+        await callCapability("admin.setting.change", {
+          key: "recording.allowed", deployment: true, value: true, expectedVersion: 0, expectedWorkspace: workspace.id,
+        });
+        setOfferRecording(false);
+      }
+      await callCapability("models.setup.confirm", recommendations ? { features: recommendations, recommendedOnly: true } : { features: [...ticked] });
       done();
     } catch (failure) {
       setError(reason(failure));
@@ -857,6 +894,11 @@ export function Features({ done, later }: SetupStepProps) {
     <p className="setup-lead">{t("models.setup.features.description")}</p>
     {error && <p className="setup-error" role="alert">{error}</p>}
 
+    {offerRecording && <label className="md-recording-consent">
+      <input type="checkbox" checked={allowRecording} disabled={busy} onChange={event => setAllowRecording(event.target.checked)}/>
+      <span>{t("models.setup.recommendations.allowRecording")}</span>
+    </label>}
+    {features && <RecommendedFeatures features={features} busy={busy} onEnable={ids => void confirm(ids)}/>}
     {setupIssues(unavailable).map(issue => <p key={issue} className="md-optional-callout" role="status">{issue}</p>)}
     {features && readyTotal > 0 && <div className="md-batch-bar">
       <div className="md-batch-actions">

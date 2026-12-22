@@ -144,7 +144,7 @@ export const chatSettings: ConfigDefinition[] = [
     description: "Hours after sending before ordinary messages accepted while conversation history is off expire automatically (1 to 168; default 24 hours per Google Chat history, https://support.google.com/chat/answer/7664687?hl=en; CHAT-157)." }),
   setting({ key: "chat.messageExpiryDays", scopes: [...policyScopes], type: "integer", default: 0, minimum: 0, label: "Expire organization messages automatically (days)",
     description: "Days after which organization Chat messages expire automatically through the retention port; 0 disables automatic expiry. Active legal holds and keep rules always preserve messages (CHT-BP-003)." }),
-  setting({ key: "chat.emojiUploads", scopes: [...organization], type: "boolean", default: false, label: "Allow member emoji uploads",
+  setting({ key: "chat.emojiUploads", scopes: [...organization], type: "boolean", default: true, label: "Allow member emoji uploads",
     description: "Members can submit custom Chat emoji for this organization. Administrators can always upload." }),
   setting({ key: "chat.emojiReview", scopes: [...organization], type: "boolean", default: true, label: "Review member emoji uploads",
     description: "Require administrator approval before new member uploads can be used in messages and reactions." }),

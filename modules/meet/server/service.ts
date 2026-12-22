@@ -395,12 +395,8 @@ export function createMeetService(options: {
     if (conversation && options.canLinkConversation && !await options.canLinkConversation(context, conversation.id, conversation.thread)) {
       throw new WorkspaceError("forbidden", "You must be an active member of this unencrypted conversation to link it to a meeting.");
     }
-    const postMinutes = input.postMinutes
-      ? {
-        ...(input.postMinutes.reviewBeforePost !== undefined ? { reviewBeforePost: Boolean(input.postMinutes.reviewBeforePost) } : {}),
-        ...(input.postMinutes.share ? { share: input.postMinutes.share } : {}),
-      }
-      : undefined;
+    // Save the default at creation so linking Chat later keeps the host's choice.
+    const postMinutes = { reviewBeforePost: input.postMinutes?.reviewBeforePost ?? true, ...(input.postMinutes?.share && { share: input.postMinutes.share }) };
     return async (store: MeetRepository) => {
       const made: MeetingRecord = {
         id: randomUUID(), workspace: context.workspace, code: newCode(), ...(input.title?.trim() ? { title: input.title.trim() } : {}), host: context.actor.id,
@@ -409,7 +405,7 @@ export function createMeetService(options: {
         timeZone, ...(input.recurrence ? { recurrence: input.recurrence } : {}), ...(languages ? { languages } : {}),
         ...(files?.length ? { files } : {}),
         ...(conversation ? { conversation } : {}),
-        ...(postMinutes && Object.keys(postMinutes).length ? { postMinutes } : {}),
+        postMinutes,
         access: input.access ?? defaults.access, guests: (input.guests ?? true) && defaults.guests,
         ...(input.allowAttendingAgents === false ? { allowAttendingAgents: false } : {}),
         ...(input.autoCapture ? { autoCapture: { ...input.autoCapture } } : {}),

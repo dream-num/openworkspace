@@ -894,6 +894,7 @@ export default {
   "chat.meeting.voted": "已投票",
   "chat.meeting.confirm": "确认",
   "chat.meeting.chosen": "已选定",
+  "chat.meeting.reviewMinutes": "发布前先审核会议纪要",
   "chat.meeting.minutesAccess": "聊天室成员对会议纪要的权限",
   "chat.joinApproval": "加入需要管理员审批",
   "chat.joinApprovalMeans": "成员浏览此聊天室时需提交加入申请，由任一管理员决定。",

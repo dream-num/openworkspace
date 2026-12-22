@@ -191,6 +191,7 @@ A record number identifies a decision. Its context describes the system at that 
 | [0130](decisions/0130-meeting-notes-video.md) | Offer video as an option within AI meeting notes |
 | [0131](decisions/0131-office-license-renewal.md) | Enroll and renew the free Univer license once per installation |
 | [0132](decisions/0132-dedicated-office-conversions.md) | Assign queued Office conversions to one dedicated cluster member |
+| [0133](decisions/0133-recommended-meeting-features.md) | Enable recommended AI features and review meeting minutes before posting |
 
 ## Rules
 

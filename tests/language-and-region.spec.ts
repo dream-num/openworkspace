@@ -29,7 +29,7 @@ test("Drive selection counts follow the saved format region in the same interfac
   await saveAndSelectFile("1 selected");
 });
 
-test("saves independent language, format and zone preferences, and follows the device only when selected (GAT-01, GAT-07)", async ({ browser, page, request }) => {
+test("saves independent language, format and zone preferences, and can opt out of following the device (GAT-01, GAT-07)", async ({ browser, page, request }) => {
   const { preferences: initial } = await preferences(request);
   await page.goto("/");
   await openAccountSettings(page, "Language and region");
@@ -62,6 +62,9 @@ test("saves independent language, format and zone preferences, and follows the d
   await expect(page.getByLabel("Format region", { exact: true }).locator("option[value=en-US]")).toHaveText("United States");
   await expect(page.getByLabel("Format region", { exact: true }).locator("option[value=en-GB]")).toHaveText("United Kingdom");
   await page.getByLabel("Format region", { exact: true }).selectOption("de-DE");
+  const follow = page.getByRole("checkbox", { name: "Follow this device’s time zone" });
+  await expect(follow).toBeChecked();
+  await follow.uncheck();
   await page.getByLabel("Time zone", { exact: true }).fill("Asia/Tokyo");
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
