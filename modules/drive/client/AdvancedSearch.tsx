@@ -1,8 +1,13 @@
-import { DateRangeFields } from "@open-workspace/client-core/ui/DateRangeField";
-import { useId, useState, type FormEvent, type ReactNode } from "react";
+import { useId, useRef, useState, type FormEvent } from "react";
 import { emptyFileQuery, formatFileQuery, splitSearchWords, type FileLocation, type FileQuery } from "@open-workspace/core/file-query";
-import { Dialog } from "@open-workspace/client-core/home/dialogs";
+import { useFormFactor } from "@open-workspace/client-core/form-factor";
 import { useT } from "@open-workspace/client-core/i18n";
+import { composing } from "@open-workspace/client-core/text";
+import { Button } from "@open-workspace/client-core/ui/Button";
+import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
+import { DateRangeFields } from "@open-workspace/client-core/ui/DateRangeField";
+import { Dialog } from "@open-workspace/client-core/ui/Dialog";
+import { Search } from "@open-workspace/client-core/ui/icons";
 import { Select } from "@open-workspace/client-core/ui/Select";
 import { TextField } from "@open-workspace/client-core/ui/TextField";
 import { lastIncludedDay, modifiedRange, plainDate, presetOf, presetRange } from "./search";
@@ -38,47 +43,75 @@ function choiceOf(query: FileQuery): DateChoice {
   return "custom";
 }
 
+function useSearchDates(initial: FileQuery) {
+  const [start, setStart] = useState(initial.after ?? "");
+  const [end, setEnd] = useState(() => lastIncludedDay(initial.before));
+  const invalid = Boolean(start && end && start > end);
+  function onRange(first: string, last: string) {
+    setStart(first);
+    setEnd(last);
+  }
+  return { start, end, invalid, onRange };
+}
+
+function SearchDates({ start, end, invalid, onRange }: ReturnType<typeof useSearchDates>) {
+  const t = useT();
+  return <div className="dr-advanced-dates">
+    <DateRangeFields startLabel={t("drive.search.after")} endLabel={t("drive.search.before")} start={start} end={end}
+      limitStart onRange={onRange}/>
+    {invalid && <span role="alert" className="ow-ui-field-error">{t("drive.search.dateOrder")}</span>}
+  </div>;
+}
+
 export interface AdvancedSearchProps {
   initial: FileQuery;
   types: Choice[];
   owners: Choice[];
+  sources: Choice[];
   labels: Choice[];
   onSearch(query: FileQuery): void;
   onClose(): void;
 }
 
-export default function AdvancedSearch({ initial, types, owners, labels, onSearch, onClose }: AdvancedSearchProps) {
+export default function AdvancedSearch({ initial, types, owners, sources, labels, onSearch, onClose }: AdvancedSearchProps) {
   const t = useT();
   const id = useId();
+  const wordsField = useRef<HTMLInputElement>(null);
+  const desktop = useFormFactor() === "desktop";
   const [type, setType] = useState(initial.type ?? "");
   const [owner, setOwner] = useState(initial.owner ? `${initial.notOwner ? "-" : ""}${initial.owner}` : "");
   const [words, setWords] = useState(formatFileQuery({ ...emptyFileQuery(), words: initial.words }));
   const [name, setName] = useState(formatFileQuery({ ...emptyFileQuery(), words: initial.title }));
   const [location, setLocation] = useState<FileLocation | "">(initial.location ?? "");
+  const [source, setSource] = useState(initial.source ?? "");
   const [trashed, setTrashed] = useState(Boolean(initial.trashed));
   const [starred, setStarred] = useState(Boolean(initial.starred));
   const [date, setDate] = useState<DateChoice>(choiceOf(initial));
-  const [after, setAfter] = useState(initial.after ?? "");
-  const [through, setThrough] = useState(() => lastIncludedDay(initial.before));
+  const dates = useSearchDates(initial);
   const [label, setLabel] = useState(initial.label ?? "");
+  const invalidRange = date === "custom" && dates.invalid;
 
   function reset() {
-    setType(""); setOwner(""); setWords(""); setName(""); setLocation(""); setTrashed(false); setStarred(false); setDate("any"); setAfter(""); setThrough(""); setLabel("");
+    setWords(""); setName("");
+    setType(""); setOwner(""); setLocation(""); setSource(""); setLabel("");
+    setDate("any"); dates.onRange("", "");
+    setTrashed(false); setStarred(false);
+    if (desktop) wordsField.current?.focus();
   }
   function submit(event: FormEvent) {
     event.preventDefault();
-    if (date === "custom" && after && through && after > through) return;
-    const range = date === "custom" ? modifiedRange(after, through) : rangeOf(date);
+    if (invalidRange) return;
+    const range = date === "custom" ? modifiedRange(dates.start, dates.end) : rangeOf(date);
     onSearch({
       words: splitSearchWords(words), title: splitSearchWords(name),
       ...(type ? { type } : {}),
       ...(owner ? { owner: owner.replace(/^-/, ""), ...(owner.startsWith("-") ? { notOwner: true } : {}) } : {}),
       ...(location ? { location } : {}), ...(trashed ? { trashed } : {}), ...(starred ? { starred } : {}),
+      ...(source ? { source } : {}),
       ...(range.after ? { after: range.after } : {}), ...(range.before ? { before: range.before } : {}),
       ...(label ? { label } : {}),
     });
   }
-  const invalidRange = date === "custom" && Boolean(after && through && after > through);
   const extraType = type && !types.some((choice) => choice.id === type) ? type : undefined;
   const extraOwner = owner && owner !== "me" && owner !== "-me" && !owners.some((choice) => choice.id === owner) ? owner : undefined;
   const extraOwnerLabel = extraOwner
@@ -87,59 +120,62 @@ export default function AdvancedSearch({ initial, types, owners, labels, onSearc
       : extraOwner)
     : undefined;
   const extraLabel = label && !labels.some((choice) => choice.id === label) ? label : undefined;
-  const field = (key: string, title: string, control: ReactNode) => <div className="dr-advanced-row">
-    <label htmlFor={`${id}-${key}`}>{title}</label><div>{control}</div>
-  </div>;
+  const extraSource = source && !sources.some(choice => choice.id === source) ? source : undefined;
+  const showLabels = labels.length > 0 || Boolean(extraLabel);
 
-  return <Dialog title={t("drive.search.advanced")} className="dr-advanced" onClose={onClose}>
-    <form onSubmit={submit} data-testid="drive-advanced-search">
-      <div className="dr-advanced-fields">
-        {field("type", t("drive.type"), <Select id={`${id}-type`} value={type} onChange={(event) => setType(event.target.value)}>
+  return <Dialog open title={t("drive.search.advanced")} className="dr-advanced" closeLabel={t("workspace.close")}
+    onOpenChange={onClose} initialFocus={desktop ? wordsField : undefined} actions={<>
+      <Button onClick={reset}>{t("drive.search.reset")}</Button>
+      <Button type="submit" form={id} variant="filled" icon={Search} disabled={invalidRange}>{t("drive.search")}</Button>
+    </>}>
+    <form id={id} onSubmit={submit} data-testid="drive-advanced-search" onKeyDown={event => {
+      if (event.key === "Enter" && composing(event)) event.preventDefault();
+    }}>
+      <TextField label={t("drive.search.hasTheWords")} inputRef={wordsField} type="text" value={words}
+        placeholder={t("drive.search.hasTheWordsHint")} onChange={event => setWords(event.target.value)}/>
+      <TextField label={t("drive.search.itemName")} type="text" value={name}
+        placeholder={t("drive.search.itemNameHint")} onChange={event => setName(event.target.value)}/>
+      <div className="dr-advanced-pair">
+        <Select label={t("drive.type")} value={type} onChange={event => setType(event.target.value)}>
           <option value="">{t("drive.search.any")}</option>
           {types.map((choice) => <option key={choice.id} value={choice.id}>{choice.label}</option>)}
           {extraType && <option value={extraType}>{extraType}</option>}
-        </Select>)}
-        {field("owner", t("drive.search.owner"), <Select id={`${id}-owner`} value={owner} onChange={(event) => setOwner(event.target.value)}>
+        </Select>
+        <Select label={t("drive.search.owner")} value={owner} onChange={event => setOwner(event.target.value)}>
           <option value="">{t("drive.search.anyone")}</option>
           <option value="me">{t("drive.search.ownedByMe")}</option>
           <option value="-me">{t("drive.search.notOwnedByMe")}</option>
           {owners.map((choice) => <option key={choice.id} value={choice.id}>{choice.label}</option>)}
           {extraOwner && <option value={extraOwner}>{extraOwnerLabel}</option>}
-        </Select>)}
-        {field("words", t("drive.search.hasTheWords"), <TextField id={`${id}-words`} type="text" value={words} placeholder={t("drive.search.hasTheWordsHint")}
-          onChange={(event) => setWords(event.target.value)}/>)}
-        {field("name", t("drive.search.itemName"), <TextField id={`${id}-name`} type="text" value={name} placeholder={t("drive.search.itemNameHint")}
-          onChange={(event) => setName(event.target.value)}/>)}
-        {field("location", t("drive.search.location"), <>
-          <Select id={`${id}-location`} value={location} onChange={(event) => setLocation(event.target.value as FileLocation | "")}>
-            <option value="">{t("drive.search.anywhere")}</option>
-            <option value="my-files">{t("drive.myFiles")}</option>
-            <option value="shared-with-me">{t("drive.page.shared")}</option>
-            <option value="shared-drives">{t("drive.page.projects")}</option>
-          </Select>
-          <span className="dr-advanced-checks">
-            <label><input type="checkbox" checked={trashed} onChange={(event) => setTrashed(event.target.checked)}/>{t("drive.search.inTrash")}</label>
-            <label><input type="checkbox" checked={starred} onChange={(event) => setStarred(event.target.checked)}/>{t("drive.starred")}</label>
-          </span>
-        </>)}
-        {field("date", t("drive.search.dateModified"), <>
-          <Select id={`${id}-date`} value={date} onChange={(event) => setDate(event.target.value as DateChoice)}>
-            {dateChoices.map((choice) => <option key={choice} value={choice}>{t(`drive.search.date.${choice}`)}</option>)}
-          </Select>
-          {date === "custom" && <div className="dr-advanced-dates">
-            <DateRangeFields startLabel={t("drive.search.after")} endLabel={t("drive.search.before")} start={after} end={through}
-              limitStart onRange={(first, last) => { setAfter(first); setThrough(last); }}/>
-          </div>}
-        </>)}
-        {(labels.length > 0 || extraLabel) && field("label", t("drive.labels.filter"), <Select id={`${id}-label`} value={label} onChange={(event) => setLabel(event.target.value)}>
-          <option value="">{t("drive.search.any")}</option>
-          {labels.map((choice) => <option key={choice.id} value={choice.id}>{choice.label}</option>)}
-          {extraLabel && <option value={extraLabel}>{extraLabel}</option>}
-        </Select>)}
+        </Select>
       </div>
-      <div className="dialog-actions">
-        <button type="button" className="text-button" onClick={reset}>{t("drive.search.reset")}</button>
-        <button type="submit" className="primary" disabled={invalidRange}>{t("drive.search")}</button>
+      <div className="dr-advanced-pair">
+        <Select label={t("drive.search.location")} value={location} onChange={event => setLocation(event.target.value as FileLocation | "")}>
+          <option value="">{t("drive.search.anywhere")}</option>
+          <option value="my-files">{t("drive.myFiles")}</option>
+          <option value="shared-with-me">{t("drive.page.shared")}</option>
+          <option value="shared-drives">{t("drive.page.projects")}</option>
+        </Select>
+        <Select label={t("drive.search.dateModified")} value={date} onChange={event => setDate(event.target.value as DateChoice)}>
+          {dateChoices.map(choice => <option key={choice} value={choice}>{t(`drive.search.date.${choice}`)}</option>)}
+        </Select>
+      </div>
+      {date === "custom" && <SearchDates {...dates}/>}
+      {(initial.source || showLabels) && <div className="dr-advanced-pair">
+        {initial.source && <Select label={t("drive.search.source")} value={source} onChange={event => setSource(event.target.value)}>
+          <option value="">{t("drive.search.any")}</option>
+          {sources.map(choice => <option key={choice.id} value={choice.id}>{choice.label}</option>)}
+          {extraSource && <option value={extraSource}>{extraSource}</option>}
+        </Select>}
+        {showLabels && <Select label={t("drive.labels.filter")} value={label} onChange={event => setLabel(event.target.value)}>
+          <option value="">{t("drive.search.any")}</option>
+          {labels.map(choice => <option key={choice.id} value={choice.id}>{choice.label}</option>)}
+          {extraLabel && <option value={extraLabel}>{extraLabel}</option>}
+        </Select>}
+      </div>}
+      <div className="dr-advanced-checks">
+        <label><Checkbox checked={trashed} onChange={event => setTrashed(event.target.checked)}/>{t("drive.search.inTrash")}</label>
+        <label><Checkbox checked={starred} onChange={event => setStarred(event.target.checked)}/>{t("drive.starred")}</label>
       </div>
     </form>
   </Dialog>;
@@ -148,20 +184,17 @@ export default function AdvancedSearch({ initial, types, owners, labels, onSearc
 /** The Modified filter's custom range: both days shown are included. */
 export function DateRangeDialog({ initial, onApply, onClose }: { initial: FileQuery; onApply(range: Pick<FileQuery, "after" | "before">): void; onClose(): void }) {
   const t = useT();
-  const [after, setAfter] = useState(initial.after ?? "");
-  const [through, setThrough] = useState(() => lastIncludedDay(initial.before));
-  const invalidRange = Boolean(after && through && after > through);
-  return <Dialog title={t("drive.search.customRange")} className="dr-advanced dr-date-range" onClose={onClose}>
-    <form onSubmit={(event) => { event.preventDefault(); if (!invalidRange) onApply(modifiedRange(after, through)); }}>
-      <div className="dr-advanced-dates">
-        <DateRangeFields startLabel={t("drive.search.after")} endLabel={t("drive.search.before")} start={after} end={through}
-          limitStart onRange={(first, last) => { setAfter(first); setThrough(last); }}/>
-      </div>
-      <div className="dialog-actions">
-        <button type="button" className="text-button" onClick={() => { setAfter(""); setThrough(""); }}>{t("drive.search.clearAll")}</button>
-        <button type="button" className="secondary" onClick={onClose}>{t("workspace.cancel")}</button>
-        <button type="submit" className="primary" disabled={(!after && !through) || invalidRange}>{t("drive.search.apply")}</button>
-      </div>
+  const id = useId();
+  const dates = useSearchDates(initial);
+  const canApply = Boolean(dates.start || dates.end) && !dates.invalid;
+  return <Dialog open title={t("drive.search.customRange")} className="dr-advanced dr-date-range"
+    closeLabel={t("workspace.close")} onOpenChange={onClose} actions={<>
+      <Button onClick={() => dates.onRange("", "")}>{t("drive.search.clearAll")}</Button>
+      <Button variant="outlined" onClick={onClose}>{t("workspace.cancel")}</Button>
+      <Button type="submit" form={id} variant="filled" disabled={!canApply}>{t("drive.search.apply")}</Button>
+    </>}>
+    <form id={id} onSubmit={event => { event.preventDefault(); if (canApply) onApply(modifiedRange(dates.start, dates.end)); }}>
+      <SearchDates {...dates}/>
     </form>
   </Dialog>;
 }

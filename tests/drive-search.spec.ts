@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
+import { resetPreferences, setLanguage } from "./support/localization";
 import { cell, row, SERVER, startEmpty } from "./support/workspace";
 
 /*
@@ -17,6 +18,77 @@ async function make(page: Page, kind: string, name: string, mediaType?: string) 
 }
 const box = (page: Page) => page.getByRole("searchbox", { name: "Search in Drive" });
 const names = (page: Page) => page.getByRole("main").getByRole("row").locator("strong").allTextContents();
+
+test("DS1: Advanced search edits a draft, retains the source and returns focus without reopening suggestions", async ({ page }) => {
+  await page.goto("/#/files");
+  await box(page).fill("plan source:chat");
+  const card = page.getByTestId("drive-search-suggestions");
+  const open = page.getByRole("search").getByRole("button", { name: "Advanced search" });
+  const dialog = page.getByRole("dialog", { name: "Advanced search" });
+  const words = dialog.getByLabel("Has the words");
+  await card.getByRole("button", { name: "Advanced search" }).click();
+  await expect(words).toBeFocused();
+  await expect(words).toHaveValue("plan");
+  await expect(dialog.getByLabel("Source")).toHaveValue("chat");
+  await words.fill("discard");
+  await dialog.getByRole("button", { name: "Close" }).click();
+  await expect(open).toBeFocused();
+  await expect(card).toBeHidden();
+  await expect(box(page)).toHaveValue("plan source:chat");
+
+  await open.press("Enter");
+  await dialog.getByLabel("Starred").check();
+  await words.press("Enter");
+  await expect(page).toHaveURL(/source%3Achat/);
+  await expect(page).toHaveURL(/is%3Astarred/);
+  await open.click();
+  await dialog.getByLabel("Date modified").selectOption("custom");
+  await dialog.getByRole("button", { name: "Reset" }).click();
+  await expect(words).toBeFocused();
+  await expect(words).toHaveValue("");
+  await expect(dialog.getByLabel("Source")).toHaveValue("");
+  await expect(dialog.getByLabel("Starred")).not.toBeChecked();
+  await expect(dialog.getByLabel("Start date")).toBeHidden();
+  await words.fill("budget");
+  await words.press("Enter");
+  await expect(page).toHaveURL(/#\/search\?q=budget$/);
+});
+
+test("DS1: both date filters explain reversed dates and allow a single bound", async ({ page, request }) => {
+  await setLanguage(request, "zh-CN");
+  try {
+    await page.goto("/#/search?q=plan");
+    await page.getByRole("search").getByRole("button", { name: "高级搜索" }).click();
+    const dialog = page.getByRole("dialog", { name: "高级搜索" });
+    await dialog.getByLabel("修改日期").selectOption("custom");
+    await dialog.getByLabel("开始日期", { exact: true }).fill("2028-03-02");
+    await dialog.getByLabel("结束日期", { exact: true }).fill("2028-03-01");
+    await expect(dialog.getByRole("alert")).toHaveText("结束日期不能早于开始日期。");
+    await expect(dialog.getByRole("button", { name: "搜索", exact: true })).toBeDisabled();
+    await page.keyboard.press("Escape");
+    await expect(page).toHaveURL(/#\/search\?q=plan$/);
+  } finally {
+    await resetPreferences({ request });
+  }
+
+  await page.reload();
+  await page.getByRole("group", { name: "Search filters" }).getByRole("button", { name: "Modified", exact: true }).click();
+  await page.getByRole("menuitemradio", { name: "Custom date range" }).click();
+  const range = page.getByRole("dialog", { name: "Custom date range" });
+  await page.setViewportSize({ width: 320, height: 540 });
+  await expect(range).toBeInViewport({ ratio: 1 });
+  const apply = range.getByRole("button", { name: "Apply" });
+  await range.getByLabel("Start date").fill("2028-03-02");
+  await range.getByLabel("End date").fill("2028-03-01");
+  await expect(range.getByRole("alert")).toHaveText("End date must be on or after the start date.");
+  await expect(apply).toBeDisabled();
+  await range.getByRole("button", { name: "Clear all" }).click();
+  await expect(range.getByRole("alert")).toBeHidden();
+  await expect(apply).toBeDisabled();
+  await range.getByLabel("End date").fill("2028-03-01");
+  await apply.click();
+  await expect(page).toHaveURL(/#\/search\?q=plan\+before%3A2028-03-02$/);
+});
 
 test("Drive keeps the exclusive before date when choosing one day or a range", async ({ page }) => {
   await page.goto("/#/files");

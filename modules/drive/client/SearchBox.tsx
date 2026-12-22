@@ -66,6 +66,7 @@ export function SearchBox(props: SearchBoxProps) {
   const [recent, setRecent] = useState<string[]>([]);
   const [menu, setMenu] = useState(false);
   const sourceButton = useRef<HTMLButtonElement>(null);
+  const advancedButton = useRef<HTMLButtonElement>(null);
   const available = props.sources.available.includes("drive");
   useEffect(() => {
     if (!open || words.trim()) return;
@@ -138,6 +139,12 @@ export function SearchBox(props: SearchBoxProps) {
     close();
     onSearch(query);
   }
+  function openAdvanced() {
+    // The card unmounts. Return focus to the persistent trigger without reopening suggestions.
+    advancedButton.current?.focus();
+    close();
+    onAdvanced(base);
+  }
   const options: Option[] = words.trim()
     ? suggested.map((file) => ({ id: `${id}-file-${file.id}`, run: () => { setOpen(false); setActive(-1); onOpen(file); } }))
     : recent.map((line, index) => ({ id: `${id}-recent-${index}`, run: () => run(typedOver(line)) }));
@@ -196,8 +203,8 @@ export function SearchBox(props: SearchBoxProps) {
         onClick={() => { onChange(""); inputRef.current?.focus(); }}><X size={24}/></button>}
       {available && props.sources.answerReady && <IconButton ref={sourceButton} icon={Layers} label={t("drive.find.overview")}
         aria-expanded={menu} onClick={() => { setOpen(false); setActive(-1); setMenu(!menu); }}/>}
-      <button type="button" className="dr-search-tune" aria-label={t("drive.search.advanced")} title={t("drive.search.advanced")}
-        onClick={() => { close(); onAdvanced(base); }}><SlidersHorizontal size={24}/></button>
+      <button ref={advancedButton} type="button" className="dr-search-tune" aria-label={t("drive.search.advanced")} title={t("drive.search.advanced")}
+        aria-haspopup="dialog" onClick={openAdvanced}><SlidersHorizontal size={24}/></button>
     </form>
     {menu && props.sources.answerReady && <SourceMenu sources={props.sources}/>}
     {open && <div className="dr-suggest" data-testid="drive-search-suggestions">
@@ -235,7 +242,7 @@ export function SearchBox(props: SearchBoxProps) {
       </ul>}
       {words.trim() && !suggested.length && <p className="dr-suggest-none">{t("drive.search.noNameMatches")}</p>}
       <div className="dr-suggest-foot">
-        <Button className="dr-text" onMouseDown={(event) => event.preventDefault()} onClick={() => { setOpen(false); setActive(-1); onAdvanced(base); }}>{t("drive.search.advanced")}</Button>
+        <Button className="dr-text" aria-haspopup="dialog" onMouseDown={event => event.preventDefault()} onClick={openAdvanced}>{t("drive.search.advanced")}</Button>
         {!words.trim() && recent.length > 0 && <Button className="dr-text" onMouseDown={event => event.preventDefault()}
           onClick={() => remove()}>{t("drive.find.clearHistory")}</Button>}
         {available && words.trim() && <Button className="dr-text" onMouseDown={event => event.preventDefault()}

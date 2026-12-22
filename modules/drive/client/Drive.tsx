@@ -1089,9 +1089,11 @@ export function Drive({ app, route, files }: AppPageProps) {
     setMenu({ x: box.left, y: box.bottom + 2, entries, label: t(which === "type" ? "drive.type" : which === "people" ? "drive.search.people" : "drive.modified") });
   }
   const titleOnly = Boolean(asked && asked.title.length && !asked.words.length);
+  const sourceOptions = () => ["chat", "mail", "copilot", "meet", "calendar", "projects"].filter(id => appById(id))
+    .map(id => ({ id, label: sourceName(id, locale) }));
   const sourceChip = (query: FileQuery) => chip(t("drive.search.source"), query.source && sourceName(query.source, locale),
-    ["chat", "mail", "copilot", "meet", "calendar", "projects"].filter((id) => appById(id)).map((id): Item => ({
-      id, label: sourceName(id, locale), checked: query.source === id, run: () => go({ ...query, source: id }),
+    sourceOptions().map(({ id, label }): Item => ({
+      id, label, checked: query.source === id, run: () => go({ ...query, source: id }),
     })), () => go({ ...query, source: undefined }));
   const searchChips = asked && <div className="dr-chips dr-search-chips" role="group" aria-label={t("drive.search.filters")}>
     {chip(t("drive.type"), asked.type && t(typeName(asked.type)), typeEntriesFor(asked.type, (entry) => go({ ...asked, type: entry })), () => go({ ...asked, type: undefined }))}
@@ -1461,6 +1463,7 @@ export function Drive({ app, route, files }: AppPageProps) {
     })()}
     {action && <FileDialog action={action} files={files} onSubmit={submit} onClose={() => setAction(undefined)}/>}
     {advanced && <Suspense fallback={<LoadingBar placement="dialog"/>}><AdvancedSearch initial={advanced} onClose={() => setAdvanced(undefined)}
+      sources={sourceOptions()}
       types={typeFilters().map((entry) => ({ id: entry, label: t(typeName(entry)) }))} owners={owners.map((entry) => ({ id: entry.id, label: entry.name }))}
       labels={labelDefs.map((entry) => ({ id: entry.id, label: entry.name }))} onSearch={(query) => { setAdvanced(undefined); runSearch(query); }}/></Suspense>}
     {customRange && <Suspense fallback={<LoadingBar placement="dialog"/>}><DateRangeDialog initial={customRange} onClose={() => setCustomRange(undefined)}

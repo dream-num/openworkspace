@@ -240,7 +240,7 @@ for (const [pack, height] of [["google", 40], ["slack", 36]] as const) {
     }
   });
 
-  test(`${pack} Drive search icons stay centered when the search bar shrinks`, async ({ page }) => {
+  test(`${pack} Drive search keeps icons centered and advanced filters aligned as the window shrinks`, async ({ page }) => {
     await page.goto(`/?pack=${pack}#/files`);
     const search = page.getByRole("search");
     const advanced = search.getByRole("button", { name: "Advanced search" });
@@ -251,8 +251,26 @@ for (const [pack, height] of [["google", 40], ["slack", 36]] as const) {
     }
     await advanced.click();
     const dialog = page.getByRole("dialog", { name: "Advanced search" });
-    await expectRow(["Reset", "Search"].map(name => dialog.getByRole("button", { name, exact: true })), height);
-    expect(await dialog.evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
+    const actions = ["Reset", "Search"].map(name => dialog.getByRole("button", { name, exact: true }));
+    await dialog.getByLabel("Date modified").selectOption("custom");
+    for (const width of [1440, 390, 320]) {
+      await page.setViewportSize({ width, height: width === 320 ? 540 : 900 });
+      await expect(dialog).toBeInViewport({ ratio: 1 });
+      const words = await box(dialog.getByLabel("Has the words"));
+      expect(words.height).toBe(height);
+      for (const pair of [["Type", "Owner"], ["Location", "Date modified"], ["Start date", "End date"]]) {
+        const fields = pair.map(name => dialog.getByLabel(name, { exact: true }));
+        const [first, last] = width === 1440 ? await expectRow(fields, height) : await Promise.all(fields.map(box));
+        expect(first.x).toBe(words.x);
+        expect(first.width).toBe(last.width);
+        expect(last.x + last.width).toBe(words.x + words.width);
+        if (width < 400) expect(last.y).toBeGreaterThan(first.y + first.height);
+      }
+      const before = await expectRow(actions, height);
+      await dialog.getByLabel("Starred").scrollIntoViewIfNeeded();
+      expect(await expectRow(actions, height)).toEqual(before);
+      for (const action of actions) await expect(action).toBeInViewport({ ratio: 1 });
+    }
   });
 
   test(`${pack} digest controls and notification switches align across cards`, async ({ page }) => {
