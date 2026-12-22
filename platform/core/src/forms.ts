@@ -757,65 +757,72 @@ export function isSafeHttpUrl(raw: string | undefined): boolean {
   }
 }
 
+export type FormStructureMessage = (
+  issue: "image" | "sections" | "sectionId" | "duplicateSection" | "blockUrl" | "branch"
+    | "questionId" | "duplicateQuestion" | "questionSection" | "pattern" | "option",
+  params?: Record<string, string>,
+) => string;
+
 /** Checks whether a form definition has valid sections, questions, URLs, regex patterns, and no duplicate IDs. */
 export function validateFormStructure(
   form: { sections: readonly FormSection[]; questions: readonly FormQuestion[]; theme?: FormTheme },
+  explain?: FormStructureMessage,
 ): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
   if (form.theme?.headerImageUrl && !isSafeHttpUrl(form.theme.headerImageUrl)) {
-    issues.push({ field: "theme.headerImageUrl", message: "Theme header image URL must use http:// or https://." });
+    issues.push({ field: "theme.headerImageUrl", message: explain?.("image") ?? "Theme header image URL must use http:// or https://." });
   }
   if (!Array.isArray(form.sections) || form.sections.length === 0) {
-    issues.push({ field: "sections", message: "A form must have at least one section." });
+    issues.push({ field: "sections", message: explain?.("sections") ?? "A form must have at least one section." });
     return issues;
   }
   const sectionIds = new Set<string>();
   for (const section of form.sections) {
     if (!section.id?.trim()) {
-      issues.push({ field: "sections", message: "Every section must have an id." });
+      issues.push({ field: "sections", message: explain?.("sectionId") ?? "Every section must have an id." });
       continue;
     }
     if (sectionIds.has(section.id)) {
-      issues.push({ field: "sections", message: `Duplicate section id "${section.id}".` });
+      issues.push({ field: "sections", message: explain?.("duplicateSection", { id: section.id }) ?? `Duplicate section id "${section.id}".` });
     }
     sectionIds.add(section.id);
     if (section.layoutBlocks) {
       for (const blk of section.layoutBlocks) {
         if (blk.url && !isSafeHttpUrl(blk.url)) {
-          issues.push({ field: "sections", message: `Layout block "${blk.id}" URL must use http:// or https://.` });
+          issues.push({ field: "sections", message: explain?.("blockUrl", { id: blk.id }) ?? `Layout block "${blk.id}" URL must use http:// or https://.` });
         }
       }
     }
   }
   for (const section of form.sections) {
     if (section.nextAction?.kind === "goto" && !sectionIds.has(section.nextAction.sectionId)) {
-      issues.push({ field: "sections", message: `Section "${section.title}" branches to unknown section "${section.nextAction.sectionId}".` });
+      issues.push({ field: "sections", message: explain?.("branch", { title: section.title, id: section.nextAction.sectionId }) ?? `Section "${section.title}" branches to unknown section "${section.nextAction.sectionId}".` });
     }
   }
   const questionIds = new Set<string>();
   for (const q of form.questions) {
     if (!q.id?.trim()) {
-      issues.push({ field: "questions", message: "Every question must have an id." });
+      issues.push({ field: "questions", message: explain?.("questionId") ?? "Every question must have an id." });
       continue;
     }
     if (questionIds.has(q.id)) {
-      issues.push({ questionId: q.id, message: `Duplicate question id "${q.id}".` });
+      issues.push({ questionId: q.id, message: explain?.("duplicateQuestion", { id: q.id }) ?? `Duplicate question id "${q.id}".` });
     }
     questionIds.add(q.id);
     if (!sectionIds.has(q.sectionId)) {
-      issues.push({ questionId: q.id, message: `Question "${q.title}" references unknown section "${q.sectionId}".` });
+      issues.push({ questionId: q.id, message: explain?.("questionSection", { title: q.title, id: q.sectionId }) ?? `Question "${q.title}" references unknown section "${q.sectionId}".` });
     }
     if (q.validation?.pattern) {
       try {
         assertSafeRegex(q.validation.pattern);
       } catch (err) {
-        issues.push({ questionId: q.id, message: err instanceof Error ? err.message : String(err) });
+        issues.push({ questionId: q.id, message: explain?.("pattern") ?? (err instanceof Error ? err.message : String(err)) });
       }
     }
     if (q.options) {
       for (const opt of q.options) {
         if (opt.branch?.kind === "goto" && !sectionIds.has(opt.branch.sectionId)) {
-          issues.push({ questionId: q.id, message: `Option "${opt.label}" branches to unknown section "${opt.branch.sectionId}".` });
+          issues.push({ questionId: q.id, message: explain?.("option", { title: opt.label, id: opt.branch.sectionId }) ?? `Option "${opt.label}" branches to unknown section "${opt.branch.sectionId}".` });
         }
       }
     }

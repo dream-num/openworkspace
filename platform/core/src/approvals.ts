@@ -830,9 +830,9 @@ export function toSharedFormDefinition(
 }
 
 /** Validates an approval form schema's structure (sections, branch targets, safe regex patterns, duplicate IDs, URLs). */
-export function validateApprovalFormStructure(schema: ApprovalFormSchema): ValidationIssue[] {
+export function validateApprovalFormStructure(schema: ApprovalFormSchema, explain?: Parameters<typeof validateFormStructure>[1]): ValidationIssue[] {
   const shared = toSharedFormDefinition(schema);
-  return validateFormStructure(shared);
+  return validateFormStructure(shared, explain);
 }
 
 /**
