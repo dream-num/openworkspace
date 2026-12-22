@@ -130,18 +130,18 @@ function Inspector({ summary, data, enabled, destination, addTask, refresh, refr
   function content() {
     if (status === "loading") return <LoadingBar label={t("workbench.loading")}/>;
     if (status === "missing") return <div className="wb-detail-empty">
-      <span className="wb-mark"><Icon size={32} aria-hidden/></span>
+      <span className="wb-mark"><Icon size={24} aria-hidden/></span>
       <h3>{t("workbench.mailMissing")}</h3>
       {data.mail?.canConnect && <Button variant="tonal" href="#/mail?setup=1">{t("workbench.connect")}</Button>}
     </div>;
     if (status === "failed" && !total) return <div className="wb-detail-empty" role="status">
-      <CircleAlert size={32} aria-hidden/>
+      <CircleAlert size={24} aria-hidden/>
       <p>{t("workbench.unavailable")}</p>
       {retry}
     </div>;
     if (status === "ready" && empty) return <>
       <div className="wb-detail-empty">
-        <span className="wb-mark"><Icon size={32} aria-hidden/></span>
+        <span className="wb-mark"><Icon size={24} aria-hidden/></span>
         <h3>{active ? t(active.rows ? "workbench.noneNow" : "workbench.quiet") : t(`workbench.noActivity.${kind}`)}</h3>
         <p>{t(active?.rows ? `workbench.now.${kind}` : `workbench.counts.${kind}`)}</p>
         {kind === "tasks" && !showPreview &&
@@ -164,7 +164,7 @@ function Inspector({ summary, data, enabled, destination, addTask, refresh, refr
 
   return <Modal className={"wb-details wb-tone-" + kind} labelledBy={titleId} onClose={close}>
     <header>
-      <span className="wb-mark"><Icon size={22} aria-hidden/></span>
+      <span className="wb-mark"><Icon size={24} aria-hidden/></span>
       <div>
         <h2 id={titleId}>{t(active ? `workbench.feed.${kind}` : `workbench.stat.${kind}`)}</h2>
         <small>{active?.rows ? t(kind === "calendar" ? "workbench.title.calendar" : "workbench.current")
