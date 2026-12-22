@@ -22,7 +22,7 @@
 <picture>
   <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="docs/assets/readme/workbench-dark.webp" />
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/readme/workbench-light.webp" />
-  <img src="docs/assets/readme/workbench-tour.gif" alt="Maya opens a review email from Workbench, checks slide 2 in Drive, replies in Chat and joins Ivy’s live presentation in Meet." width="100%" />
+  <img src="docs/assets/readme/workbench-tour.webp" alt="Maya opens a review email from Workbench, checks slide 2 in Drive, replies in Chat and joins Ivy’s live presentation in Meet." width="100%" />
 </picture>
 
 <sub>From Workbench to Meet in 15 seconds. Open the email, check the slides in Drive, then join the call from Chat.</sub>
@@ -46,7 +46,7 @@ An agent can spot an overdue task, find the relevant discussion, and draft a fol
 What your team accepts, rejects, and revises can become a private dataset for evaluating and improving how agents work in your organization.
 
 <p align="center">
-  <img src="docs/assets/readme/illustration-knowledge-cycle.png" alt="Workspace updates feed the search index and the knowledge graph. An agent retrieves authorized sources and prepares a draft for you to review." width="680" />
+  <img src="docs/assets/readme/illustration-knowledge-cycle.webp" alt="Workspace updates feed the search index and the knowledge graph. An agent retrieves authorized sources and prepares a draft for you to review." width="680" />
 </p>
 
 **Your workspace, your data, your choice of models.**
@@ -65,11 +65,24 @@ These connections form a subgraph of your workspace’s knowledge graph. You and
 
 <p align="center">
   <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/readme/projects-source-still.webp" />
+    <img src="docs/assets/readme/projects-source.webp" alt="Maya opens the Atlas project's relationship graph, selects the legacy API discussion, and follows Open source to Noah's original message in Chat." width="100%" />
+  </picture>
+  <br /><sub>When can we retire the old API? Follow the link from the project to the exact message in Chat.</sub>
+</p>
+
+<details>
+<summary>Track milestones and dependencies on the Gantt chart</summary>
+
+<p align="center">
+  <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/projects-gantt-dark.webp" />
     <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/projects-gantt-light.webp" />
     <img src="docs/assets/readme/projects-gantt-light.webp" alt="Project Gantt schedule with milestones, dependencies, deadlines, and linked approvals" width="100%" />
   </picture>
 </p>
+
+</details>
 
 ### Seven Office editors, powered by Univer
 
@@ -131,11 +144,37 @@ Teams already have muscle memory. Open Workspace ships a Google Workspace-style 
 
 ## People and AI agents under one roof
 
+[Connect a model](docs/guides/installation.md#connect-an-existing-model-for-ai-features) to let agents work with the conversations, files, and tasks they have permission to read.
+
+### Review a reply in Chat
+
+Mention your secretary in a space where the feature is enabled. The team sees your question. Only you see the draft. Choose **Send reply** to share it in the conversation, or discard it.
+
 <p align="center">
-  <img src="docs/assets/readme/illustration-agents.webp" alt="Teammates and friendly geometric companion agents collaborating at one shared desk under a single permission key" width="680" />
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/readme/chat-private-review-still.webp" />
+    <img src="docs/assets/readme/chat-private-review.webp" alt="Maya asks Tofu when the legacy endpoint can be retired. Tofu drafts a reply based on the Atlas discussion. Maya reviews it privately and sends it to the space." width="100%" />
+  </picture>
 </p>
 
-Connect a model to use Copilot across supported apps. Review proposed changes before they take effect.
+### Follow up on unanswered email
+
+Schedule **Find mail I need to follow up** in Flows. Your agent checks for unanswered requests, quotes the original email in your private chat, and suggests a reply. You can edit the draft and confirm the recipient before it goes out.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/readme/mail-follow-up-still.webp" />
+    <img src="docs/assets/readme/mail-follow-up.webp" alt="Tofu flags Ava's request for a headcount. Maya adds the number of kits, approves the reply to Ava, and checks the sent message in Mail." width="100%" />
+  </picture>
+</p>
+
+### Let your agent present slides in Meet
+
+Choose a slide deck and let your agent walk your team through it. You can pause, resume, or take over at any time.
+
+*🔊 Watch with sound · 36 sec*
+
+https://github.com/user-attachments/assets/10102979-d636-4ee8-88ee-14531d6b3a52
 
 ### Unified context across your workspace
 
@@ -145,7 +184,7 @@ Use the **ontology** to define your business terms and how they relate. The **kn
 
 Save preferences for future conversations, like how you want weekly reports formatted. These notes stay private. You can edit or delete them anytime.
 
-<p align="center"><img src="docs/assets/readme/unified-context.png" width="680" alt="Search and the knowledge graph connect workspace content and linked external records to projects, agents, and workflows." /></p>
+<p align="center"><img src="docs/assets/readme/unified-context.webp" width="680" alt="Search and the knowledge graph connect workspace content and linked external records to projects, agents, and workflows." /></p>
 
 ### Data security and access control
 
@@ -155,7 +194,7 @@ Host files, search indexes, and AI models on your own infrastructure. Manage acc
 
 Open Workspace supports **OpenID Connect** and **SAML 2.0** for single sign-on, **SCIM 2.0** for directory synchronization, and **OAuth 2.1** for application and agent authorization.
 
-<p align="center"><img src="docs/assets/readme/lena-commenter.png" width="100%" alt="The sharing dialog for Atlas Weekly Review shows Maya as Owner, Noah as Editor, and Lena as Commenter." /><br /><sub>Lena can comment on the report but can’t edit it.</sub></p>
+<p align="center"><img src="docs/assets/readme/lena-commenter.webp" width="100%" alt="The sharing dialog for Atlas Weekly Review shows Maya as Owner, Noah as Editor, and Lena as Commenter." /><br /><sub>Lena can comment on the report but can’t edit it.</sub></p>
 
 ### MCP and CLI access
 
