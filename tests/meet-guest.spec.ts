@@ -22,7 +22,7 @@ test("an external calendar guest joins with a name and passcode and loses access
       return response.json();
     }
     for (const [key, value] of Object.entries({ "outbound.route": "smtp", "outbound.smtp.host": "127.0.0.1", "outbound.smtp.port": relay.port,
-      "outbound.smtp.security": "none", "outbound.from.address": "calendar@example.test", "meet.guestPasscodes": true, "calendar.defaultConferencing": true })) {
+      "outbound.smtp.security": "none", "outbound.from.address": "calendar@example.test", "meet.guestPasscodes": true })) {
       await call("admin.setting.change", { key, value, expectedVersion: 0 });
     }
     const email = "visitor@example.test";
@@ -35,6 +35,12 @@ test("an external calendar guest joins with a name and passcode and loses access
     await dialog.getByLabel("Add guests").press("Enter");
     await expect(dialog.getByRole("list", { name: "Guests" })).toContainText(email);
     await expect(dialog.getByText("Open Meet video conferencing will be added when saved")).toBeVisible();
+    await dialog.getByRole("button", { name: "Remove video conferencing", exact: true }).click();
+    await dialog.getByLabel("Add guests").fill("second@example.test");
+    await dialog.getByLabel("Add guests").press("Enter");
+    await expect(dialog.getByRole("list", { name: "Guests" })).toContainText("second@example.test");
+    await expect(dialog.getByRole("button", { name: "Add Open Meet video conferencing" })).toBeVisible();
+    await dialog.getByRole("button", { name: "Add Open Meet video conferencing" }).click();
     await info.attach("external-event", { body: await dialog.screenshot({ path: info.outputPath("event.png") }), contentType: "image/png" });
     await dialog.getByRole("button", { name: "Save", exact: true }).click();
     await expect(dialog).toHaveCount(0);
