@@ -1,4 +1,5 @@
 export default {
+  "admin.alertText.grant": "Administrator privilege granted",
   "admin.incidentText.opened": "Opened {severity} incident from {count} correlated signal(s), routed to holders of {privilege}.",
   "admin.incidentText.stewards": "Opened {severity} incident from {count} correlated signal(s), routed to holders of {privilege} and {stewards} steward(s).",
   "admin.incidentText.component": "Component: {component}",

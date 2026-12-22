@@ -336,11 +336,18 @@ export function aiopsService(options: AiopsServiceOptions): {
    * Merges related signals arriving within `windowMs` sharing a component/root cause into ONE unified incident,
    * routed strictly to holders of the required privilege (`whoCan`), publishing events inside `atomically(...)`.
    */
+  // Only internally generated signals supply a title formatter. A caller's title is always literal.
+  type GeneratedSignal = Omit<IncidentSignalInput, "title"> & { title: (t: Text) => string; originalTitle?: string };
+  function ingestGenerated(context: ExecutionContext, t: Text, signal: GeneratedSignal, systemBypass: boolean) {
+    const { title, originalTitle, ...fields } = signal;
+    return ingestAndCorrelateSignals(context, [{ ...fields, title: originalTitle ?? title(t) }], undefined, { systemBypass, notificationTitle: title });
+  }
+
   async function ingestAndCorrelateSignals(
     context: ExecutionContext,
     signals: readonly IncidentSignalInput[],
     windowMinutes = 30,
-    options?: { systemBypass?: boolean },
+    options?: { systemBypass?: boolean; notificationTitle?: (t: Text) => string },
   ): Promise<CorrelateSignalsResult> {
     const repo = requireRepo();
     const at = now();
@@ -582,7 +589,7 @@ export function aiopsService(options: AiopsServiceOptions): {
           urgency: result.incident.severity === "p0" ? "high" : "normal",
           title: {
             id: "admin.notify.incident.opened",
-            params: { severity: result.incident.severity.toUpperCase(), title: incidentTitle(t) },
+            params: { severity: result.incident.severity.toUpperCase(), title: options?.notificationTitle?.(t) ?? incidentTitle(t) },
           },
           body: {
             id: "admin.notify.incident.openedBody",
@@ -655,31 +662,44 @@ export function aiopsService(options: AiopsServiceOptions): {
           // routine medium/low alerts (such as admin data export requests) stay in Security Alert Center.
           if (data.severity !== "critical" && data.severity !== "high") return;
           const severity: IncidentSeverity = data.severity === "critical" ? "p0" : "p1";
-          await ingestAndCorrelateSignals(ctx, [{
+          await ingestGenerated(ctx, t, {
             kind: `security.${data.kind ?? "alert"}`,
             component: "identity.signin",
-            title: data.title,
+            // The stored alert can carry details (such as the granted role) missing from the event fields.
+            originalTitle: data.title,
+            title: t => {
+              const count = data.eventCount ?? 1;
+              switch (data.kind) {
+                case "brute_force_signin": return t("admin.alertText.signin", { count });
+                case "saml_sso_failure": return t("admin.alertText.saml");
+                case "untrusted_domain_sharing_refused": return t("admin.alertText.refused");
+                case "mass_download": return t("admin.alertText.downloads", { count });
+                case "data_export_requested": return t("admin.alertText.export");
+                case "admin_privilege_granted": return t("admin.alertText.grant");
+                default: return data.title!;
+              }
+            },
             summary: t("admin.incidentText.security", { kind: data.kind ?? "security", count: data.eventCount ?? 1 }),
             severity,
             alertId: data.id,
             source: "alert_center",
             occurredAt,
-          }], undefined, { systemBypass: true });
+          }, true);
           return;
         }
         if (event.type === "models.provider.degraded") {
           const data = (event.data ?? {}) as { useId?: string; reason?: string; degradedTo?: string };
           const useId = data.useId ?? "unknown";
-          await ingestAndCorrelateSignals(ctx, [{
+          await ingestGenerated(ctx, t, {
             kind: "models.provider_degraded",
             component: "models",
-            title: t("admin.incidentText.provider", { use: useId }),
+            title: t => t("admin.incidentText.provider", { use: useId }),
             summary: data.reason || t("admin.incidentText.fallback", { use: useId }),
             severity: "p1",
             source: "models",
             details: { useId, ...(data.degradedTo ? { degradedTo: data.degradedTo } : {}) },
             occurredAt,
-          }], undefined, { systemBypass: true });
+          }, true);
           return;
         }
         if (event.type === "workspace.task.failed") {
@@ -691,10 +711,10 @@ export function aiopsService(options: AiopsServiceOptions): {
           };
           if (!data.id) return;
           const label = data.capability || data.kind || "background_task";
-          await ingestAndCorrelateSignals(ctx, [{
+          await ingestGenerated(ctx, t, {
             kind: "queue.task_failed",
             component: "queues",
-            title: t("admin.incidentText.task", { label }),
+            title: t => t("admin.incidentText.task", { label }),
             summary: data.error?.message || t("admin.incidentText.retries", { id: data.id, label }),
             severity: "p1",
             source: "queues",
@@ -705,16 +725,16 @@ export function aiopsService(options: AiopsServiceOptions): {
               ...(data.error?.code ? { errorCode: data.error.code } : {}),
             },
             occurredAt,
-          }], undefined, { systemBypass: true });
+          }, true);
           return;
         }
         if (event.type === "automation.flow.failing") {
           const data = (event.data ?? {}) as { id?: string; run?: string; code?: string; message?: string };
           if (!data.id) return;
-          await ingestAndCorrelateSignals(ctx, [{
+          await ingestGenerated(ctx, t, {
             kind: "flow.failing",
             component: "data.sync",
-            title: t("admin.incidentText.flow", { id: data.id }),
+            title: t => t("admin.incidentText.flow", { id: data.id! }),
             summary: data.message || t("admin.incidentText.failure", { id: data.id, code: data.code ?? "error" }),
             severity: "p1",
             source: "automation",
@@ -724,7 +744,7 @@ export function aiopsService(options: AiopsServiceOptions): {
               ...(data.code ? { code: data.code } : {}),
             },
             occurredAt,
-          }], undefined, { systemBypass: true });
+          }, true);
           return;
         }
         if (event.type === "automation.datasync.schemadrift") {
@@ -736,10 +756,10 @@ export function aiopsService(options: AiopsServiceOptions): {
             added?: string[];
           };
           if (!data.flowId) return;
-          await ingestAndCorrelateSignals(ctx, [{
+          await ingestGenerated(ctx, t, {
             kind: "data_sync.schema_drift",
             component: "data.sync",
-            title: t("admin.incidentText.drift", { id: data.flowId }),
+            title: t => t("admin.incidentText.drift", { id: data.flowId! }),
             summary: t("admin.incidentText.paused", { id: data.flowId, missing: data.missing?.length ?? 0, added: data.added?.length ?? 0 }),
             severity: "p1",
             source: "automation",
@@ -749,7 +769,7 @@ export function aiopsService(options: AiopsServiceOptions): {
               ...(data.runId ? { runId: data.runId } : {}),
             },
             occurredAt,
-          }], undefined, { systemBypass: true });
+          }, true);
         }
       },
     });
@@ -819,7 +839,7 @@ export function aiopsService(options: AiopsServiceOptions): {
     const canDomain = (priv: string) => unrestricted || Boolean(orgPrivs?.has(priv));
     const checks: PatrolCheckResult[] = [];
     const predictions: PatrolPrediction[] = [];
-    const patrolSignals: { signal: IncidentSignalInput; requiredPrivilege: string }[] = [];
+    const patrolSignals: { signal: GeneratedSignal; requiredPrivilege: string }[] = [];
 
     // Resolve privilege routing per patrol domain up front so synthetic overrides can be authorized strictly.
     const backupRoute = await resolvePrivilegeRouting(context.workspace, "admin.retention.manage", ["admin.security.manage"]);
@@ -879,7 +899,7 @@ export function aiopsService(options: AiopsServiceOptions): {
           signal: {
             kind: "backup.stale",
             component: "backups",
-            title: backupHeld
+            title: t => backupHeld
               ? t("admin.patrol.restore")
               : t("admin.patrol.overdue", { hours: backupAge! }),
             summary: backupHeld
@@ -934,7 +954,7 @@ export function aiopsService(options: AiopsServiceOptions): {
           signal: {
             kind: "certificate.expiring",
             component: "certificates",
-            title: t("admin.patrol.expiry", { days }),
+            title: t => t("admin.patrol.expiry", { days }),
             summary: t("admin.patrol.date", { date: projectedAt.slice(0, 10) }),
             severity: certStatus === "critical" ? "p0" : "p1",
             source: "patrol",
@@ -1042,7 +1062,7 @@ export function aiopsService(options: AiopsServiceOptions): {
           signal: {
             kind: "disk.exhaustion_predicted",
             component: "storage",
-            title: t("admin.patrol.days", { days: diskDaysRemaining }),
+            title: t => t("admin.patrol.days", { days: diskDaysRemaining! }),
             summary: predSummary,
             severity: predSeverity,
             source: "patrol",
@@ -1072,7 +1092,7 @@ export function aiopsService(options: AiopsServiceOptions): {
           signal: {
             kind: "queue.depth_high",
             component: "queues",
-            title: t("admin.patrol.backlog", { queued: queuedTasks, failed: failedTasks }),
+            title: t => t("admin.patrol.backlog", { queued: queuedTasks, failed: failedTasks }),
             severity: queueStatus === "critical" ? "p0" : "p1",
             source: "patrol",
           },
@@ -1110,7 +1130,7 @@ export function aiopsService(options: AiopsServiceOptions): {
           signal: {
             kind: "data_sync.error",
             component: "data.sync",
-            title: t("admin.patrol.failures", { flows: failedFlows, errors: syncErrors }),
+            title: t => t("admin.patrol.failures", { flows: failedFlows, errors: syncErrors }),
             severity: flowStatus === "critical" || syncStatus === "critical" ? "p0" : "p1",
             source: "patrol",
           },
@@ -1164,7 +1184,7 @@ export function aiopsService(options: AiopsServiceOptions): {
           signal: {
             kind: "model.budget_threshold",
             component: "models",
-            title: t("admin.patrol.budgetAlert", { percent: Math.round(budgetRatio * 100) }),
+            title: t => t("admin.patrol.budgetAlert", { percent: Math.round(budgetRatio * 100) }),
             severity: budgetRatio >= 1 ? "p0" : "p1",
             source: "patrol",
           },
@@ -1175,7 +1195,7 @@ export function aiopsService(options: AiopsServiceOptions): {
           signal: {
             kind: "model.provider_degraded",
             component: "models",
-            title: t("admin.patrol.providerWarning", { count: degradedProviders }),
+            title: t => t("admin.patrol.providerWarning", { count: degradedProviders }),
             severity: "p1",
             source: "patrol",
           },
@@ -1236,7 +1256,7 @@ export function aiopsService(options: AiopsServiceOptions): {
     if (input.openIncidents !== false) {
       for (const { signal, requiredPrivilege } of patrolSignals) {
         if (!canDomain(requiredPrivilege)) continue;
-        const corr = await ingestAndCorrelateSignals(context, [signal], undefined, { systemBypass });
+        const corr = await ingestGenerated(context, t, signal, systemBypass);
         if (corr.created) incidentsOpened++;
       }
     }

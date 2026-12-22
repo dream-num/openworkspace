@@ -1,4 +1,5 @@
 export default {
+  "admin.alertText.grant": "已授予管理员权限",
   "admin.incidentText.opened": "已根据 {count} 个关联信号创建 {severity} 事件，并分派给拥有 {privilege} 权限的人员。",
   "admin.incidentText.stewards": "已根据 {count} 个关联信号创建 {severity} 事件，并分派给拥有 {privilege} 权限的人员及 {stewards} 位负责人。",
   "admin.incidentText.component": "组件：{component}",
