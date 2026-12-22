@@ -111,6 +111,7 @@ export function MeetingProposalCard({ proposal: initial, conversation, me, peopl
   const t = useT();
   const locale = useLocale();
   const [proposal, setProposal] = useState(initial);
+  const [reviewMinutesFirst, setReviewMinutesFirst] = useState(initial.reviewMinutesFirst ?? true);
   const [minutesShare, setMinutesShare] = useState<SharedRole>(initial.minutesShare ?? "viewer");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -136,7 +137,7 @@ export function MeetingProposalCard({ proposal: initial, conversation, me, peopl
     setError("");
     setBusy(true);
     try {
-      const updated = await chatApi.confirmMeeting(conversation.id, proposal.id, index, { minutesShare });
+      const updated = await chatApi.confirmMeeting(conversation.id, proposal.id, index, { minutesShare, reviewMinutesFirst });
       setProposal(updated.meeting);
     } catch (failure) {
       setError(errorText(failure));
@@ -184,6 +185,10 @@ export function MeetingProposalCard({ proposal: initial, conversation, me, peopl
       })}
     </ul>
     {open && isAsker && <div className="ch-meeting-confirm-options">
+      <label className="ch-meeting-share-pick">
+        <input type="checkbox" checked={reviewMinutesFirst} disabled={busy} onChange={event => setReviewMinutesFirst(event.target.checked)}/>
+        <span>{t("chat.meeting.reviewMinutes")}</span>
+      </label>
       <label className="ch-meeting-share-pick">
         <span>{t("chat.meeting.minutesAccess")}</span>
         <SelectControl value={minutesShare} disabled={busy} onChange={(event) => setMinutesShare(event.target.value as SharedRole)}>

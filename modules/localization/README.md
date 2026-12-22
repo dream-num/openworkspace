@@ -1,5 +1,7 @@
 # Localization
 
+Personal display follows the device time zone by default. A configured time zone takes precedence unless someone explicitly enables device following. A locked time zone always applies.
+
 Which language, format region and time zone apply, for whom, and why: the setting definitions and their resolution layer by layer, the localization context of every request and task, and the language packs of every module with their overrides, validation and publishing. A person sets their own in Settings; an administrator sets the organization's and the deployment's in Admin.
 
 Technical design: [DESIGN.md](DESIGN.md). Implementation plan: [PLAN.md](PLAN.md).

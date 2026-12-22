@@ -2,7 +2,7 @@
 
 Meetings with audio, video and screen sharing. Built here, on the calls `modules/rtc` shares with Chat: the media is forwarded by mediasoup in a media service of its own, an optional service reached by URL ([decision 0016](../../docs/decisions/0016-heavy-work-optional-and-queued.md)).
 
-[AI meeting notes](../../docs/decisions/0130-meeting-notes-video.md) provide a summary, transcript and one audio replay. **Include video** adds cameras and shared screens to that replay. The player keeps source selection for older and incomplete captures.
+[AI meeting notes](../../docs/decisions/0130-meeting-notes-video.md) provide a summary, transcript and one audio replay. New meetings hold minutes for organizer review before posting to a linked conversation. Hosts can opt into automatic posting. **Include video** adds cameras and shared screens to that replay. The player keeps source selection for older and incomplete captures.
 
 Technical design: [DESIGN.md](DESIGN.md). Implementation plan: [PLAN.md](PLAN.md).
 

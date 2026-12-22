@@ -349,7 +349,7 @@ test("B1: postMinutes blocks unappointed agents and non-organizer external files
   const proposed = await env.cap("chat.meeting.propose").run({
     conversation: env.space.id, thread: env.root.id, title: "Launch review", durationMinutes: 30,
   }, env.ctx("ada")) as { meeting: { id: string } };
-  await env.cap("chat.meeting.confirm").run({ conversation: env.space.id, meeting: proposed.meeting.id, slot: 0 }, env.ctx("ada"));
+  await env.cap("chat.meeting.confirm").run({ conversation: env.space.id, meeting: proposed.meeting.id, slot: 0, reviewMinutesFirst: false }, env.ctx("ada"));
 
   // Promote Bob to space manager to test non-organizer manager attaching an arbitrary external file.
   await env.chat.setRole(env.ctx("ada"), { conversation: env.space.id, user: "bob", role: "manager" });

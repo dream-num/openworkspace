@@ -97,7 +97,9 @@ export function createPreferences(configuration: ConfigurationService, currentPa
     const allowedUiLocales = offeredLanguages(policy);
     const fallback = await reader.resolve(fallbackKey);
     const selected = await uiLanguage(reader, at, language, allowedUiLocales, policy, fallback);
-    const deviceZone = deviceTimeZone && follow.value && !zone.locked ? timeZone(deviceTimeZone) : undefined;
+    // A saved time zone predates the device default. Only an explicit follow preference can override it.
+    const followsDevice = Boolean(follow.value) && (follow.source !== "default" || zone.source === "default");
+    const deviceZone = deviceTimeZone && followsDevice && !zone.locked ? timeZone(deviceTimeZone) : undefined;
     const source = deviceZone ? "device" : zone.source;
     const revision = createHash("sha256").update(JSON.stringify([policy, language, region, zone, follow, display, fallback, selected.value,
       organizationVersions, ownLanguage.version, ownRegion.version, ownZone.version, ownFollow.version])).digest("hex");
@@ -113,7 +115,7 @@ export function createPreferences(configuration: ConfigurationService, currentPa
       preferences: {
         uiLocale: preference(selected, ownLanguage, context.uiLocale), formatLocale: preference(region, ownRegion, context.formatLocale),
         timeZone: { ...preference(zone, ownZone, context.timeZone, source), ...(deviceZone ? { configured: String(zone.value) } : {}) },
-        followDevice: preference(follow, ownFollow, Boolean(follow.value)),
+        followDevice: preference(follow, ownFollow, followsDevice),
       },
       trace: [traceOf("uiLocale", selected, ownLanguage, selected.source, selected.skipped), traceOf("formatLocale", region, ownRegion),
         traceOf("timeZone", { ...zone, value: context.timeZone }, ownZone, source), traceOf("currencyDisplay", display),

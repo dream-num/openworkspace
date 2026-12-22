@@ -20,8 +20,10 @@ test("organization emoji respect upload, review and removal across messages, rea
   const token = ":org_hi_team:";
   const upload = () => call<ChatEmoji>("chat.emoji.upload", input, member);
   const list = () => call<ChatEmojiList>("chat.emoji.list", {}, other);
+  assert.equal((await list()).canUpload, true);
+  settingsValues["chat.emojiUploads"] = false;
   await assert.rejects(upload(), { code: "forbidden" });
-  settingsValues["chat.emojiUploads"] = true;
+  delete settingsValues["chat.emojiUploads"];
   await assert.rejects(call("chat.emoji.upload", input, as("hedy")), { code: "forbidden" });
   await assert.rejects(call("chat.emoji.upload", { ...input, content: "PHN2Zy8+" }, member), { code: "invalid_input" });
   const oversized = Buffer.from(content, "base64");

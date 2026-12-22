@@ -11,7 +11,7 @@ import { startModelStub, STUB_KEY } from "./support/model-stub.mjs";
 
 /*
  * After the meeting in real Chrome (MA9; docs/requirements-agent-host.md: AGH-180 to AGH-183, HAT-61 to HAT-63):
- * 1. Host links a Chat space, enables "Show me minutes before posting" and "Can edit" in Meet UI.
+ * 1. Host links a Chat space, keeps "Show me minutes before posting" and selects "Can edit" in Meet UI.
  * 2. Minutes hold for host review -> host clicks "Approve and post minutes" -> Drive file card + summary appear in Chat.
  * 3. Absent invitee Dana (in space) sees her private recap in her agent conversation; Erin (no access) sees nothing.
  * 4. Bob's accepted-in-meeting action item arrives in Calendar › Tasks pending list with "Accepted in the meeting" badge
@@ -141,7 +141,6 @@ test("MA9: minutes post-back review & Drive card, absent recap access control, a
     await expect(ada.getByTestId("after-meeting-conversation").locator("option", { hasText: "Launch Space" })).toBeAttached({ timeout: 15_000 });
     await ada.getByTestId("after-meeting-conversation").selectOption(space.id);
     await expect(ada.getByTestId("after-meeting-conversation")).toBeEnabled({ timeout: 15_000 });
-    await ada.getByTestId("after-meeting-review-toggle").click();
     await expect(ada.getByTestId("after-meeting-review-toggle")).toBeChecked({ timeout: 15_000 });
     await expect(ada.getByTestId("after-meeting-share-select")).toBeEnabled({ timeout: 15_000 });
     await ada.getByTestId("after-meeting-share-select").selectOption("editor");

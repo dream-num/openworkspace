@@ -100,6 +100,7 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
       const poll = threadAside.getByRole("region", { name: "Meeting time poll for Q4 launch sync" });
       await expect(poll).toBeVisible({ timeout: 15_000 });
       await expect(poll.locator(".ch-meeting-slot")).toHaveCount(3);
+      await expect(poll.getByRole("checkbox", { name: "Review minutes before posting" })).toBeChecked();
       await test.info().attach(`space-meeting-poll-${viewport.width}`, { body: await page.screenshot(), contentType: "image/png" });
 
       // Bob opens the same thread and votes on the first slot; he does NOT see Confirm (only the asker confirms).

@@ -649,7 +649,7 @@ export function spaceMeetings(deps: SpaceMeetingsDeps) {
       const title = typeof input.title === "string" && input.title.trim() ? input.title.trim().slice(0, 200) : claimed.title;
       const agenda = typeof input.agenda === "string" && input.agenda.trim() ? input.agenda.trim().slice(0, 4000) : claimed.agenda;
       const minutesShare: SharedRole = input.minutesShare === "editor" ? "editor" : "viewer";
-      const reviewMinutesFirst = Boolean(input.reviewMinutesFirst);
+      const reviewMinutesFirst = input.reviewMinutesFirst !== false;
       const appointHostAgent = Boolean(input.appointHostAgent);
       const guests = claimed.invitees.filter((person) => person !== context.actor.id);
       const askerLoc = await localized(context.workspace, context.actor.id);
@@ -1276,7 +1276,7 @@ export function spaceMeetings(deps: SpaceMeetingsDeps) {
           agenda: { type: "string", maxLength: 4000, description: "Optional updated meeting agenda." },
           appointHostAgent: { type: "boolean", description: "When true, appoints the organizer's Workspace Agent to host the Meet meeting." },
           minutesShare: { type: "string", enum: [...sharedRoles], description: "Access granted to space members when minutes are posted back: viewer (default) or editor." },
-          reviewMinutesFirst: { type: "boolean", description: "When true, waits for the organizer to post minutes instead of posting automatically." },
+          reviewMinutesFirst: { type: "boolean", description: "Wait for the organizer to review minutes before posting (default true). Set false to post automatically." },
         },
       },
       output: { type: "object", additionalProperties: false, required: ["meeting"], properties: { meeting: meetingViewSchema } },

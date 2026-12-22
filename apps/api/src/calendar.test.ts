@@ -553,41 +553,30 @@ for (const engine of ["sqlite", "postgres"] as const) {
       return found;
     };
 
-    // Default is false and carries Chinese translations inside Calendar's own catalog.
     const initial = await readSetting();
-    assert.equal(initial.effective.value, false);
+    assert.equal(initial.effective.value, true);
     assert.ok(initial.translations?.["zh-CN"]?.label);
     assert.ok(initial.translations?.["zh-CN"]?.description);
 
-    // Non-admin member cannot change the organization setting.
-    assert.equal((await app.capability("admin.setting.change", { key: "calendar.defaultConferencing", value: true, expectedVersion: initial.own?.version ?? 0 }, grace)).status, 403);
+    const change = { key: "calendar.defaultConferencing", value: false, expectedVersion: initial.own?.version ?? 0 };
+    assert.equal((await app.capability("admin.setting.change", change, grace)).status, 403);
+    type Calendars = { id: string; defaultConferencing?: boolean }[];
+    const check = async (expected: true | undefined) => {
+      assert.equal((await http<Calendars>("calendar.calendar.list", {}, grace))[0]?.defaultConferencing, expected);
+      assert.equal((await mcp<Calendars>("calendar.calendar.list", {}))[0]?.defaultConferencing, expected);
+    };
+    await check(true);
+    await http("admin.setting.change", change, hedy);
+    await check(undefined);
 
-    // When disabled, defaultConferencing is omitted from calendar.calendar.list on HTTP and MCP.
-    const beforeHttp = await http<{ id: string; defaultConferencing?: boolean }[]>("calendar.calendar.list", {}, grace);
-    const beforeMcp = await mcp<{ id: string; defaultConferencing?: boolean }[]>("calendar.calendar.list", {});
-    assert.equal(beforeHttp[0]?.defaultConferencing, undefined);
-    assert.equal(beforeMcp[0]?.defaultConferencing, undefined);
-
-    // Administrator enables calendar.defaultConferencing -> non-admin members and programs see defaultConferencing: true.
-    await http("admin.setting.change", { key: "calendar.defaultConferencing", value: true, expectedVersion: initial.own?.version ?? 0 }, hedy);
-    const enabledHttp = await http<{ id: string; defaultConferencing?: boolean }[]>("calendar.calendar.list", {}, grace);
-    const enabledMcp = await mcp<{ id: string; defaultConferencing?: boolean }[]>("calendar.calendar.list", {});
-    assert.equal(enabledHttp[0]?.defaultConferencing, true);
-    assert.equal(enabledMcp[0]?.defaultConferencing, true);
-
-    // Another organization keeps its own default (false) unaffected.
     await app.organization("other", "Other Org");
     const otherMember = await app.person("linus", "member", "other");
-    const otherList = await http<{ id: string; defaultConferencing?: boolean }[]>("calendar.calendar.list", {}, otherMember);
-    assert.equal(otherList[0]?.defaultConferencing, undefined);
+    const otherList = await http<Calendars>("calendar.calendar.list", {}, otherMember);
+    assert.equal(otherList[0]?.defaultConferencing, true);
 
-    // Administrator turns calendar.defaultConferencing off again -> omitted once more.
-    const afterEnable = await readSetting();
-    assert.equal(afterEnable.effective.value, true);
-    await http("admin.setting.change", { key: "calendar.defaultConferencing", value: false, expectedVersion: afterEnable.own?.version ?? 0 }, hedy);
-    const disabledHttp = await http<{ id: string; defaultConferencing?: boolean }[]>("calendar.calendar.list", {}, grace);
-    const disabledMcp = await mcp<{ id: string; defaultConferencing?: boolean }[]>("calendar.calendar.list", {});
-    assert.equal(disabledHttp[0]?.defaultConferencing, undefined);
-    assert.equal(disabledMcp[0]?.defaultConferencing, undefined);
+    const disabled = await readSetting();
+    assert.equal(disabled.effective.value, false);
+    await http("admin.setting.change", { key: change.key, expectedVersion: disabled.own!.version }, hedy);
+    await check(true);
   });
 }
