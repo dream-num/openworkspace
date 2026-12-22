@@ -95,7 +95,7 @@ Desktop Chrome at 1440 × 747 CSS pixels on SQLite and PostgreSQL kept the file 
 
 ## Gemini in Docs, measured on 2026-11-23
 
-Read in the owner's Business Plus test organization ([references.md](references.md), rule 7) at 1868×1041 CSS pixels, light theme, in a new document holding one test paragraph; Gemini was asked two questions.
+Read in a Business Plus test organization ([references.md](references.md), rule 7) at 1868×1041 CSS pixels, light theme, in a new document holding one test paragraph; Gemini was asked two questions.
 
 | Part | Gemini in Google Docs |
 | --- | --- |
@@ -117,7 +117,7 @@ While the assistant panel loads, the star in the product bar rotates. A [progres
 
 ## Gemini in Sheets and Slides, its conversations and its settings, measured on 2026-11-24
 
-Read twice that day, in the light theme, in a new spreadsheet, a new presentation and a document; nothing was asked. First at a viewport of 1440×803 in the personal Google account signed in to the owner's Chrome, which has Gemini; then at 1440×900 in the Business Plus test organization, which replicating follows. The two agree in everything but Sheets' panel, and the table says where.
+The light-theme comparison covered new spreadsheets, presentations and documents at 1440×803 with a personal Gemini account and 1440×900 with Business Plus. The layout follows Business Plus. Only the Sheets panel differed between editions.
 
 | Part | Gemini |
 | --- | --- |
@@ -275,7 +275,7 @@ Both appear in the existing private Chat timeline, inside its 16 px rounded surf
 
 ### Skills (WA6)
 
-The reference is Workspace Studio's Skills page, as [flows.md](flows.md#what-studio-can-do-read-on-2026-11-23) records it from the owner's organization on 2026-11-23: template cards 247×218 with radius 12px, a title 22px/28px and a line 14px/20px `#444746`; a skill's editor with a "Skill builder" conversation that drafts it, the skill as a name, a one-line description and the instructions, with Share, Delete and "Turn on"; and the card "Turn on, then in Workspace apps enter @ and its name". **Not measured.** The batch that built WA6 had no browser and no access to Google's products: what follows takes the values flows.md recorded and the interface pack's tokens, and nothing else of Studio's was compared. Studio's skill builder is a conversation beside the skill; here describing a skill is one field and a draft to read, which is the part WSA-006 asks for.
+The reference is Workspace Studio's Skills page, as [flows.md](flows.md#what-studio-can-do-read-on-2026-11-23) records it on 2026-11-23: template cards 247×218 with radius 12px, a title 22px/28px and a line 14px/20px `#444746`; a skill's editor with a "Skill builder" conversation that drafts it, the skill as a name, a one-line description and the instructions, with Share, Delete and "Turn on"; and the card "Turn on, then in Workspace apps enter @ and its name". **Not measured.** The batch that built WA6 had no browser and no access to Google's products: what follows takes the values flows.md recorded and the interface pack's tokens, and nothing else of Studio's was compared. Studio's skill builder is a conversation beside the skill; here describing a skill is one field and a draft to read, which is the part WSA-006 asks for.
 
 | Part | Copilot | From |
 | --- | --- | --- |

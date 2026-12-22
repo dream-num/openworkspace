@@ -4,7 +4,7 @@ Studio, the app for flows ([modules/automation](../../modules/automation/README.
 
 ## Measured on 2026-11-23
 
-Read in the owner's Business Plus test organization at a viewport of 1440×747 (window 1440×900), light theme, on Discover, Flows, a new flow built in the editor (an email starter, Summarize, Check if) and its Activity. Studio's navigation now says Flows, Skills and Approvals where it used to say My agents.
+Read in a Business Plus test organization at a viewport of 1440×747 (window 1440×900), light theme, on Discover, Flows, a new flow built in the editor (an email starter, Summarize, Check if) and its Activity. Studio's navigation now says Flows, Skills and Approvals where it used to say My agents.
 
 ### The app
 

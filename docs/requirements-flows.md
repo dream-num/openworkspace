@@ -141,6 +141,6 @@ Flows use the same lowercase capability ids as other modules (AGF-001). Under `a
 
 ## 6. Open
 
-- **Google's interface, measured.** Workspace Studio is measured in the owner's account when F1 starts, changing nothing there, and recorded in `docs/ui/`.
+- **Google's interface, measured.** Workspace Studio is measured in a test organization without changing its contents, and recorded in `docs/ui/`.
 - **Free-form canvas.** Proposed never for editing; a zoomable overview of large flows only.
 - **The expression library.** jq, as the DSL defines, by a library the license rule allows; chosen when F1 starts.

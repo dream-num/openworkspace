@@ -22,6 +22,6 @@ The owner found no menu entry and no design for the workspace's automation, and 
 ## Consequences
 
 - The roadmap gets a section "Flows" with F1 to F4 as packages, replacing the bullet in Phase P1, and WA4 after F3.
-- The automation module gets its client: the app, the panel, the editor, Activity; `docs/ui/references.md` keeps Workspace Studio as its reference, to be measured in the owner's account when F1 starts.
+- The automation module gets its client: the app, the panel, the editor, Activity; `docs/ui/references.md` keeps Workspace Studio as its reference, to be measured in a test organization when F1 starts.
 - Capabilities may declare `preview: true` for test runs; the capability definition gains the field by addition.
 - Errors in runs are written for people to act on (FLW-032), with the same codes programs read (AGF-019).
