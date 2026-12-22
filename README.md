@@ -402,31 +402,17 @@ Additional scripts in [package.json](package.json): `pnpm covers`, `pnpm extensi
 
 ---
 
-## Licenses
+## License
 
-Open Workspace source code is licensed under **Apache-2.0** ([LICENSE](LICENSE), [NOTICE](NOTICE), [decision 0085](docs/decisions/0085-apache-2-license.md)).
+Open Workspace is licensed under [Apache 2.0](LICENSE).
 
 ### Univer Office SDK
 
-**Univer provides a free Office license for Open Workspace** on `localhost`, `127.*`, `10.*`, `172.*`, and `192.*`. Multiple people can edit the same file together on one collaboration server.
+**Univer provides a free license for Open Workspace** on `localhost`, `127.*`, `10.*`, `172.*`, and `192.*`.
 
-Open Workspace [requests and renews the free license automatically](docs/guides/installation.md#automatic-office-license). You can check the active license and its expiration date in **Admin → Apps → Univer Office settings**.
+The license is issued and renewed automatically, with no manual setup required.
 
-If Univer is unreachable, Office keeps the current license until it expires. Without a valid license, Office falls back to the [bundled development license](docs/decisions/0007-development-license.md), which covers only `localhost` and `127.0.0.1`.
-
-You need a **multi-node license** to share editing sessions across collaboration servers. You can run [imports and exports on a separate machine](docs/guides/installation.md#run-office-conversions-on-a-separate-machine) with `--roles exchange` without adding a collaboration node.
-
-<details>
-<summary><strong>Manage a Univer license</strong></summary>
-
-- **Admin console.** In **Univer Office settings**, upload the ZIP (`license.txt` and `licenseKey.txt`) or JSON file issued by Univer and select **Verify and save license**. If prompted, [restart Office processes one node at a time](docs/guides/installation.md#configure-an-office-multi-node-license).
-- **Host configuration.** Run `pnpm license:set ./license-univer.zip` in a source checkout or `ows license set --file ./license-univer.zip` with the server package. Use `pnpm license:status` to inspect local settings and `pnpm license:clear` to remove the local override.
-- **License priority.** Host settings take precedence over an Admin upload. Either one disables automatic enrollment and renewal.
-- **Development fallback.** Maintainers use `pnpm license:sync` to refresh the bundled [development license](https://github.com/dream-num/univer-workspace) when it rotates every 90 days.
-
-</details>
-
-Univer Office SDK packages (`@univerjs/*`, `@univerjs-pro/*`, `@univer-cli/*`) are licensed under Univer’s own terms.
+The free license supports real-time collaboration on a single server. Multiple collaboration servers require a [multi-node license](docs/guides/installation.md#configure-an-office-multi-node-license).
 
 ---
 
