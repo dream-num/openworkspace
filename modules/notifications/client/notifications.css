@@ -185,6 +185,7 @@
   .nt-at-card:not([data-inline]) {
     /* Follow the review's scroll container when its position differs from the composer's. */
     position-anchor: --ow-attention-review;
+    inset-inline-end: clamp(16px, anchor(--ow-attention-panel start, 0px) + 16px, 100vw - 400px);
     top: 16px;
     bottom: clamp(144px, max(anchor(--ow-attention-dock top, 0px), anchor(--ow-attention-review top, 0px)) + 12px, 100dvh - 144px);
     block-size: fit-content;

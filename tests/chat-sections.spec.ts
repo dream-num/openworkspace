@@ -1042,8 +1042,8 @@ test("CHAT-020, AGH-230, AGH-260: composer tools expand Home and keep personal t
         await expect(card).toHaveCSS("position", "fixed");
         await expect.poll(async () => {
           const notice = await card.boundingBox();
-          const button = await post.boundingBox();
-          return !!notice && !!button && notice.y + notice.height <= button.y;
+          const panel = await survey.boundingBox();
+          return !!notice && !!panel && notice.x + notice.width <= panel.x;
         }).toBe(true);
         expect(await post.boundingBox()).toEqual(position);
         await capture("survey-notice");
