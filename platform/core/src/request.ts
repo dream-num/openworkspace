@@ -404,6 +404,7 @@ export const requestOperations = {
     input: {
       type: "object", additionalProperties: false,
       properties: {
+        inPlace: { type: "boolean", description: "With role decider, list only decisions reviewed at their source. These are excluded from the general inbox." },
         role: { enum: ["asker", "decider", "decided"], description: "The caller's own requests, those waiting for their decision, or those they decided in person." },
         states: { type: "array", items: { enum: [...requestStates] } }, limit: { type: "integer", minimum: 1, maximum: 200 },
       },

@@ -1,5 +1,5 @@
 import type { ExecutionContext } from "@open-workspace/core/context";
-import { REQUEST_RESOURCE, requestOperations as operations, type RequestState } from "@open-workspace/core/request";
+import { REQUEST_RESOURCE, requestOperations as operations } from "@open-workspace/core/request";
 import { agentCall } from "../agents.ts";
 import type { Placement, ResourceResolver } from "../authorization.ts";
 import type { Capability } from "../capabilities.ts";
@@ -29,7 +29,7 @@ export function requestCapabilities(requests: Requests): Capability[] {
   const target = (id: unknown, context: ExecutionContext, action: string) => agentCall(context)
     ? [{ resource: { workspace: context.workspace, type: REQUEST_RESOURCE, id: String(id) }, action }] : [];
   return [
-    { definition: operations.list, run: (input: { role?: "asker" | "decider" | "decided"; states?: RequestState[]; limit?: number }, context) => requests.list(context, input) },
+    { definition: operations.list, run: (input: Parameters<Requests["list"]>[1], context) => requests.list(context, input) },
     { definition: operations.get, resources: ({ id }, context) => target(id, context, "read"), run: (input: { id: string }, context) => requests.get(context, input.id) },
     { definition: operations.cancel, resources: ({ id }, context) => target(id, context, "edit"), run: (input: { id: string }, context) => requests.cancel(context, input.id) },
     {

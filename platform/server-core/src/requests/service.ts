@@ -110,6 +110,14 @@ export interface RequestDecisionHandler {
   cancel?(request: RequestRecord, context: ExecutionContext): Promise<void>;
 }
 
+/** A module can keep a personal confirmation at its source instead of offering a generic quick decision. */
+export function inPlaceReview(request: Pick<RequestRecord, "kind" | "payload">): string | undefined {
+  const data = request.payload;
+  if (request.kind !== "confirmation" || !data || typeof data !== "object" || !("reviewInPlace" in data)) return;
+  const link = data.reviewInPlace;
+  return typeof link === "string" && link.startsWith("/#/") ? link : undefined;
+}
+
 export interface Requests {
   registerManagers(provider: ManagersProvider): void;
   /** Notify current reviewers of still-pending requests after a manager assignment changes. */
@@ -174,7 +182,7 @@ export interface Requests {
   /** Which of these requests came from this person's own agent, for notifications kept before the sender was recorded. */
   fromPersonalAgent(workspace: string, person: string, agent: string, ids: string[]): Promise<string[]>;
   get(context: ExecutionContext, id: string): Promise<WorkspaceRequest>;
-  list(context: ExecutionContext, input: { role?: "asker" | "decider" | "decided"; states?: RequestState[]; limit?: number }): Promise<WorkspaceRequest[]>;
+  list(context: ExecutionContext, input: { role?: "asker" | "decider" | "decided"; inPlace?: boolean; states?: RequestState[]; limit?: number }): Promise<WorkspaceRequest[]>;
   decide(context: ExecutionContext, id: string, decision: "approve" | "decline", reason?: string): Promise<WorkspaceRequest>;
   cancel(context: ExecutionContext, id: string): Promise<WorkspaceRequest>;
   /**
@@ -184,6 +192,8 @@ export interface Requests {
    * after, or `undefined` when it is not the organization's or no longer waited.
    */
   withdraw(workspace: string, id: string, reason: string): Promise<RequestRecord | undefined>;
+  /** Withdraw the pending request for a stable key when the source changes. */
+  withdrawByKey(workspace: string, key: string, reason: string): Promise<RequestRecord | undefined>;
   /** Whether the caller asked a request or may decide it now, for what reaches only them. */
   concerns(context: ExecutionContext, id: string): Promise<boolean>;
   /** The worker's clean-up: passes on or lapses what ran out, and wakes a task a decision missed. */
@@ -357,7 +367,7 @@ export function createRequests(options: RequestsOptions): Requests {
       ...(resource ? { resource: unnamed ? { type: resource.type, id: resource.id } : resource } : {}),
       ...(needed > 1 ? { requiredApprovals: needed, approvals: request.approvals ?? [] } : request.approvals?.length ? { approvals: request.approvals } : {}),
       deciders: decidersNow(request).map(deciderOf).filter((decider): decider is RequestDecider => decider !== undefined),
-      stages: route.length, link: requestPage(request.id),
+      stages: route.length, link: inPlaceReview(request) ?? requestPage(request.id),
       mayDecide: mayDecideNow(request, keys, context, alone),
     };
   }
@@ -714,6 +724,7 @@ export function createRequests(options: RequestsOptions): Requests {
     },
     async list(context, input) {
       if (input.role === "decided" && !inPerson(context)) return [];
+      if (input.inPlace && (input.role !== "decider" || !inPerson(context))) return [];
       const keys = await keysOf(context);
       const limit = input.limit ?? 50;
       // The caller's own are filtered before the limit is applied: an app's list is not cut short by requests its
@@ -729,7 +740,8 @@ export function createRequests(options: RequestsOptions): Requests {
       let alone = false;
       for (let count = limit; ; count *= 4) {
         const found = await read(count);
-        const seen = found.filter((request) => sees(request, keys, context));
+        // Separate source-only reviews before applying the limit so they cannot crowd out permissions.
+        const seen = found.filter(request => Boolean(inPlaceReview(request)) === !!input.inPlace && sees(request, keys, context));
         alone = seen.some((request) => ownAsking(request, context)) && await aloneIn(context.workspace);
         // What waits for someone else's decision is not listed as the caller's to decide, though they are of its stage.
         const visibleReviews = await Promise.all(seen.map(async request => await canReadReview(request, context) ? request : undefined));
@@ -902,6 +914,11 @@ export function createRequests(options: RequestsOptions): Requests {
       });
       if (ended) await wake(ended);
       return viewOf(ended ?? (await repository.get(id))!, keys, context);
+    },
+
+    async withdrawByKey(workspace, key, reason) {
+      const request = await repository.latest(workspace, key);
+      if (request?.state === "waiting") return service.withdraw(workspace, request.id, reason);
     },
 
     async withdraw(workspace, id, reason) {
