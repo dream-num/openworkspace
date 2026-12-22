@@ -59,7 +59,7 @@ Server & host commands (on this machine):
   ows install [--data DIRECTORY] [--recorder | --no-recorder | --build-recorder] [--dry-run]
       Prepare this server. Meeting recording tools are optional. Press Enter to skip installation.
       OpenH264 Video Codec provided by Cisco Systems, Inc. Use --no-recorder to disable.
-  ows start [--no-recorder] [--lan-https] [--data DIRECTORY] [--port PORT] [--features drive,office,… | --without chat,meet | --interactive | --answers FILE] [--roles api,collab,worker | live | gateway | search]
+  ows start [--no-recorder] [--lan-https] [--data DIRECTORY] [--port PORT] [--features drive,office,… | --without chat,meet | --interactive | --answers FILE] [--roles api,collab,worker | exchange | live | gateway | search]
       Start Open Workspace (default command). Installs all built features on first run with no prompt; pass --features or --without to customize, or --interactive to choose in the terminal.
       Data lives in ~/.open-workspace (or WORKSPACE_DATA / --data); people open http://localhost:3010.
       A local installation console starts with: WORKSPACE_AUTH=local ows start --login-link.
@@ -109,9 +109,10 @@ General:
   ows version | --version | -v           Show the ows version`;
 
 const subHelp = {
-  start: `Usage: ows start [--no-recorder] [--lan-https] [--data DIRECTORY] [--port PORT] [--features drive,office,… | --without chat,meet | --interactive | --answers FILE] [--yes] [--roles api,collab,worker | live | gateway | search] [--login-link]
+  start: `Usage: ows start [--no-recorder] [--lan-https] [--data DIRECTORY] [--port PORT] [--features drive,office,… | --without chat,meet | --interactive | --answers FILE] [--yes] [--roles api,collab,worker | exchange | live | gateway | search] [--login-link]
 
 Start the Open Workspace server and serve the bundled web application.
+On a machine joined with --roles exchange, run Office import and export tasks only. Keep api,collab,worker on the main machine.
 By default all built features are installed on first run with no interactive prompt; pass --features or --without to trim features, or --interactive to choose in the terminal.
 Data lives in ~/.open-workspace (or WORKSPACE_DATA / --data); people open http://localhost:3010.
 With WORKSPACE_AUTH=local, pass --login-link to print a one-time installation console sign-in link.`,
@@ -281,7 +282,14 @@ async function dispatch(args) {
       modules: installed.map(module => ({ id: module.manifest.id, feature: featureOf[module.manifest.id], testing: module.manifest.testing, planned: module.manifest.state === "planned" })),
     });
     const configuredUrl = process.env.WORKSPACE_URL?.trim();
-    Object.assign(process.env, prepared.variables);
+    const { readNodeFile } = await import("../runtime/platform/server-core/src/cluster/node-file.js");
+    const member = readNodeFile(prepared.data);
+    const exchangeOnly = member?.roles.includes("exchange");
+    if (exchangeOnly && values["lan-https"]) throw new CliUsageError("Use --lan-https on the API machine. The exchange role has no public listener.");
+    // Let the joined machine inherit the cluster's module selection, authentication and URL before installer defaults.
+    for (const [name, value] of Object.entries(prepared.variables)) {
+      if (!exchangeOnly || !member.environment[name]) process.env[name] = value;
+    }
     process.env.WORKSPACE_DATA = prepared.data;
     await loadLicense(process.env.WORKSPACE_DATA, process.env);
     if (values.port !== undefined) {
@@ -297,13 +305,12 @@ async function dispatch(args) {
       process.env.WORKSPACE_EXCHANGE_UNIT_RUNTIME ??= "in-process";
     }
     const { secretKey } = await import("../runtime/platform/server-core/src/config/secrets.js");
-    const installationKey = secretKey(process.env.WORKSPACE_SECRET_KEY, join(process.env.WORKSPACE_DATA, "secret.key"));
+    const installationKey = exchangeOnly ? undefined : secretKey(process.env.WORKSPACE_SECRET_KEY, join(process.env.WORKSPACE_DATA, "secret.key"));
     // The local mail test, where `add mail --test` set it up, runs beside the server and is given to it as settings.
-    await startMailTest(process.env.WORKSPACE_DATA, process.env);
-    const { readNodeFile } = await import("../runtime/platform/server-core/src/cluster/node-file.js");
+    if (!exchangeOnly) await startMailTest(process.env.WORKSPACE_DATA, process.env);
     const { readConfig, serviceLanHttps } = await import("../runtime/platform/server-core/src/config.js");
     const { recorderEnabled, recorderDisabled, recorderHome, hasRecorderTools, recorderTools, launchRecorder } = await import("../runtime/apps/cli/src/recorder-tools.js");
-    for (const [role, service] of Object.entries(localServices)) {
+    if (!exchangeOnly) for (const [role, service] of Object.entries(localServices)) {
       if (service.url && (settings?.[service.url] || settings?.[service.secret] || process.env[service.prefix + "_URL"] || process.env[service.prefix + "_SECRET"])) continue;
       try {
         const enrolled = readNodeFile(join(prepared.data, "services", role));
@@ -338,7 +345,7 @@ async function dispatch(args) {
         }
       } catch (error) { console.error("The local " + role + " is unavailable: " + error.message); }
     }
-    if ((process.env.WORKSPACE_MODULES ?? "").split(",").includes("chat")) {
+    if (!exchangeOnly && (process.env.WORKSPACE_MODULES ?? "").split(",").includes("chat")) {
       const { localChatOrganizations } = await import("../runtime/apps/api/src/local-chat.js");
       const { localServiceMembership } = await import("../runtime/apps/api/src/cluster-cli.js");
       const { HEARTBEAT_MS } = await import("../runtime/platform/core/src/cluster.js");
@@ -358,21 +365,29 @@ async function dispatch(args) {
       }
     }
     let lan;
-    const serviceHttps = values.service && serviceLanHttps(process.env, settings);
+    const serviceHttps = !exchangeOnly && values.service && serviceLanHttps(process.env, settings);
     if (values["lan-https"] || serviceHttps) {
       const { prepareLanListener } = await import("../runtime/apps/api/src/lan-https.js");
       lan = await prepareLanListener(readConfig(), configuredUrl);
       process.env.WORKSPACE_URL = lan.origin;
     }
-    await import("../runtime/apps/api/src/main.js");
+    const { startupPage } = await import("../runtime/apps/api/src/main.js");
     if (lan) {
       await lan.listen();
-      console.log("Workspace LAN HTTPS is running at " + lan.origin);
+      if (!startupPage) console.log("Workspace LAN HTTPS is running at " + lan.origin);
+    }
+    if (startupPage) {
+      const { lanSuggestion, startAddresses } = await import("../runtime/apps/cli/src/start-addresses.js");
+      const suggestion = !lan && startupPage.auth === "accounts" && startupPage.collaboration
+        ? await lanSuggestion(prepared.data) : undefined;
+      console.log(["  Open Workspace is ready", ...startAddresses({
+        ...startupPage, launcher: "ows", https: !!lan, suggestion,
+      })].join("\n"));
     }
     if (values.service) {
       const { realpath } = await import("node:fs/promises");
       const release = resolve(await realpath(root), "../../..");
-      await announceReady(process.env.WORKSPACE_DATA, release, process.env.HOST ?? "127.0.0.1", Number(process.env.PORT ?? 3010));
+      await announceReady(process.env.WORKSPACE_DATA, release, process.env.HOST ?? "127.0.0.1", Number(process.env.PORT ?? 3010), exchangeOnly ? "exchange" : undefined);
     }
   } else if (command === "admin" && sub === "first") {
     if (wantsHelp(args.slice(2))) { console.log(subHelp["admin first"]); return; }

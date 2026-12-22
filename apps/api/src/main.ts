@@ -32,12 +32,16 @@ let config = (() => {
 // collector reads every line of the process the same way.
 const log = createLogger(config.log).with({ ...(config.node ? { node: config.node.node } : {}), roles: config.roles.join(",") });
 if (config.log.format === "json") logConsole(log);
+// The source launcher needs the effective roles, including defaults from the joined machine's file.
+const signalReady = () => process.send?.(process.argv.includes("--startup-summary")
+  ? { ready: true, roles: config.roles }
+  : "ready");
 // A media-only member forwards the cluster's control requests to its local SFU without opening the stores.
 if (config.node?.roles.length === 1 && config.node.roles[0] === "media") {
   const { startMediaAgent } = await import("@open-workspace/rtc-server/media-cluster");
   const agent = await startMediaAgent(config.node, config.variables.WORKSPACE_RTC_MEDIA_URL).catch(stop);
   console.info("Workspace media agent is running.");
-  process.send?.("ready");
+  signalReady();
   for (const signal of ["SIGINT", "SIGTERM"] as const) {
     process.once(signal, async () => { await agent.close(); process.exit(0); });
   }
@@ -48,7 +52,7 @@ if (config.roles.includes("gateway")) {
   const { startGatewayProcess } = await import("./gateway.ts");
   const running = await startGatewayProcess(config).catch((error: unknown) => stop(error));
   console.info(`Workspace gateway is running at ${config.gatewayTls ? "https" : "http"}://${config.host}:${running.port}`);
-  process.send?.("ready");
+  signalReady();
   let ending = false;
   for (const signal of ["SIGINT", "SIGTERM"] as const) {
     process.on(signal, async () => {
@@ -70,7 +74,9 @@ if (await enablePending(config, { version, features: installed.filter((module) =
   }
 }
 config = await publicOriginForStartup(config, sealer(() => secretKey(config.secretKey, join(config.data, "secret.key"))));
+const background = config.worker === "only" || config.roles.includes("exchange");
 const lanHttps = process.argv.includes("--serve-lan-https");
+if (background && lanHttps) stop("LAN HTTPS requires an API process.");
 const lan = lanHttps
   ? await prepareLanListener(config, config.url).catch((error: unknown) => stop(error))
   : undefined;
@@ -81,10 +87,10 @@ const server = await compose(config, undefined, installation ? { loginLink: inst
   throw error;
 });
 
-// A process that is the worker alone listens for nothing: it delivers events and runs tasks (WORKSPACE_WORKER).
+// Background roles use the cluster control listener only.
 let lanRunning: Awaited<ReturnType<NonNullable<typeof lan>["listen"]>> | undefined;
-if (config.worker === "only") {
-  console.info(`Workspace worker is running; data in ${config.data}`);
+if (background) {
+  console.info(`Workspace ${config.roles[0]} is running; data in ${config.data}`);
 } else try {
   await server.app.listen({ port: config.port, host: config.host });
 } catch (error) {
@@ -102,7 +108,12 @@ if (lan) {
   }
   console.info(`Workspace LAN HTTPS is running at ${lan.origin}`);
 }
-if (config.worker !== "only") console.info(`Workspace server is running at http://${config.host}:${config.port} as ${config.roles.join(", ")}; data in ${config.data}`);
+// The interactive installed launcher prints the page people can use after its HTTPS listener is ready.
+export const startupPage = !import.meta.main && !config.node && config.url && config.roles.includes("api")
+  && config.log.format !== "json" && !process.argv.includes("--service")
+  ? { url: config.url, host: config.host, auth: config.auth, collaboration: config.roles.includes("collab") }
+  : undefined;
+if (!background && !startupPage) console.info(`Workspace server is running at http://${config.host}:${config.port} as ${config.roles.join(", ")}; data in ${config.data}`);
 let closing = false;
 async function shutdown() {
   if (closing) return;
@@ -113,7 +124,7 @@ async function shutdown() {
 }
 for (const signal of ["SIGINT", "SIGTERM"] as const) process.on(signal, shutdown);
 // A forked worker can drain on IPC disconnect even on Windows, where SIGTERM terminates it immediately.
-if (process.send && config.worker === "only") process.once("disconnect", shutdown);
+if (process.send && background) process.once("disconnect", shutdown);
 // `pnpm dev` waits for this before it starts the page.
-process.send?.("ready");
+signalReady();
 for (const note of await server.notes()) console.info(note);

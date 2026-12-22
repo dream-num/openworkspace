@@ -150,13 +150,13 @@ test("resolveStartEnv applies accounts + embedded worker + dist defaults when un
   assert.equal(env.WORKSPACE_AUTH, "accounts");
   assert.equal(env.WORKSPACE_WORKER, "embedded");
   assert.equal(env.PORT, "3012");
-  assert.equal(env.WORKSPACE_URL, "http://127.0.0.1:3012");
+  assert.equal(env.WORKSPACE_URL, "http://localhost:3012");
   assert.equal(env.WORKSPACE_DATA, ".data");
   assert.equal(env.WORKSPACE_WEB_ROOT, resolve(root, "dist"));
   assert.deepEqual(summary, {
     host: "127.0.0.1",
     port: 3012,
-    url: "http://127.0.0.1:3012",
+    url: "http://localhost:3012",
     auth: "accounts",
     database: "sqlite",
     data: ".data",
@@ -296,7 +296,7 @@ test("formatBanner renders uncluttered summary with and without first-run setup 
   assert.equal(firstRun, [
     "============================================================",
     "  Open Workspace is ready",
-    "  URL:        http://127.0.0.1:3010",
+    "  Local:      http://127.0.0.1:3010",
     "  Setup link: http://127.0.0.1:3010/#/setup/tok123",
     "  Mode:       accounts (multi-user) · SQLite (.data)",
     "  Stop:       Press Ctrl+C",
@@ -319,6 +319,25 @@ test("formatBanner renders uncluttered summary with and without first-run setup 
     data: "/data",
   });
   assert.match(postgres, /Mode:\s+oidc \(SSO\) · PostgreSQL/);
+});
+
+test("local startup suggests LAN access without advertising a second sign-in origin", () => {
+  const ip = "192.168.1.20";
+  const { summary } = resolveStartEnv({ port: 3014, lanIp: ip });
+  const suggestion = { ip, enrolled: false };
+  const local = formatBanner({ ...summary, suggestion });
+  assert.match(local, /Local:\s+http:\/\/localhost:3014/);
+  assert.ok(local.includes("Use pnpm start --https for LAN collaboration (" + ip + ")"));
+  assert.ok(!local.includes("http://" + ip));
+  assert.doesNotMatch(formatBanner({ ...summary, suggestion, auth: "local" }), /Network:/);
+  assert.match(formatBanner({ ...summary, suggestion, roles: ["api", "collab"] }), /LAN collaboration/);
+  assert.doesNotMatch(formatBanner({ ...summary, suggestion, roles: ["api"] }), /Network:/);
+  for (const role of ["worker", "exchange", "collab"]) {
+    assert.doesNotMatch(formatBanner({ ...summary, suggestion, roles: [role], setupUrl: summary.url }), /Local:|Network:|Setup link:|URL:/);
+  }
+  const shared = resolveStartEnv({ env: { HOST: "0.0.0.0" }, port: 3014, lanIp: ip });
+  assert.equal(shared.env.WORKSPACE_URL, "http://" + ip + ":3014");
+  assert.match(formatBanner(shared.summary), /Network:\s+http:\/\/192\.168\.1\.20:3014  \(LAN collaboration\)/);
 });
 
 test("formatHelp, browserOpenCommand, and freshDataDir produce clean platform values", () => {
@@ -470,6 +489,8 @@ test("resolveStartEnv and formatBanner support LAN HTTPS with loopback backend a
     fingerprint: "AA:BB:CC",
     trusted: false,
   });
+  assert.match(untrustedBanner, /Network:\s+https:\/\/192\.168\.50\.10:3443  \(LAN collaboration\)/);
+  assert.doesNotMatch(untrustedBanner, /Local:|127\.0\.0\.1/);
   assert.match(untrustedBanner, /HTTPS CA:\s+SHA-256 AA:BB:CC \(not yet trusted on this device\)/);
   assert.match(untrustedBanner, /Trust tip:\s+Run `pnpm start --https --trust`/);
 

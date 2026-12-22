@@ -74,11 +74,11 @@ async function restart(host) {
 }
 
 // The packaged entry writes this after the API has listened. The service manager knows which PID it owns.
-export async function announceReady(data, release, host, port) {
+export async function announceReady(data, release, host, port, role) {
   const path = join(data, ".service-ready.json");
   const temporary = path + "." + randomUUID();
   try {
-    await writeFile(temporary, JSON.stringify({ pid: process.pid, release, host, port }), { flag: "wx", mode: 0o600 });
+    await writeFile(temporary, JSON.stringify({ pid: process.pid, release, host, port, role }), { flag: "wx", mode: 0o600 });
     await rename(temporary, path);
   } finally { await rm(temporary, { force: true }); }
 }
@@ -104,6 +104,8 @@ export async function checkService(host, data, release) {
       const address = ["0.0.0.0", "localhost"].includes(state.host) ? "127.0.0.1" : state.host === "::" ? "::1" : state.host;
       if (state.release === release && allowed.has(address) && Number.isInteger(state.port) && state.port > 0 && state.port <= 65535 &&
           state.pid > 0 && state.pid === await managerPid(host)) {
+        // Exchange announces readiness after joining the roster. It has no HTTP health route.
+        if (state.role === "exchange") return;
         const url = "http://" + (address.includes(":") ? "[" + address + "]" : address) + ":" + state.port + "/workspace-api/health/ready";
         const response = await fetch(url, { redirect: "error", signal: AbortSignal.timeout(1200) });
         if (response.ok && (await response.json()).ready === true && state.pid === await managerPid(host)) return;

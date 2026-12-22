@@ -8,7 +8,7 @@ import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { fileURLToPath } from "node:url";
 import { loadLicense, saveLicense } from "./bin/license.mjs";
-import { installWindowsMsi, manageService, serviceDefinition } from "./bin/service.mjs";
+import { announceReady, checkService, installWindowsMsi, manageService, serviceDefinition } from "./bin/service.mjs";
 
 // A simulated Unix host on Windows cannot rename a symlink over another directory link.
 const point = process.platform === "win32" ? async (directory: string, release: string) => {
@@ -16,6 +16,16 @@ const point = process.platform === "win32" ? async (directory: string, release: 
   await rm(current, { force: true });
   await symlink(release, current, "junction");
 } : undefined;
+
+test("exchange service readiness requires the started release and its manager PID without a public HTTP listener", async t => {
+  const data = await mkdtemp(join(tmpdir(), "workspace-service-exchange-"));
+  t.after(() => rm(data, { recursive: true, force: true }));
+  await announceReady(data, "release", "127.0.0.1", 3010, "exchange");
+  const host = { managerPid: () => process.pid, startTimeout: 100 };
+  await checkService(host, data, "release");
+  await assert.rejects(checkService({ ...host, managerPid: () => process.pid + 1 }, data, "release"), /startup timeout/);
+  await assert.rejects(checkService(host, data, "old"), /startup timeout/);
+});
 
 test("license set writes an owner-only complete pair, retains the original on bad input and respects deployment environment", async context => {
   const root = await mkdtemp(join(tmpdir(), "workspace-license-"));
