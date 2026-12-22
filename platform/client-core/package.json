@@ -91,6 +91,7 @@
     "./ui/ChangeHistory": "./src/ui/ChangeHistory.tsx",
     "./ui/Checkbox": "./src/ui/Checkbox.tsx",
     "./ui/Chip": "./src/ui/Chip.tsx",
+    "./ui/CopyLinkButton": "./src/ui/CopyLinkButton.tsx",
     "./ui/DateRangeField": "./src/ui/DateRangeField.tsx",
     "./ui/Dialog": "./src/ui/Dialog.tsx",
     "./ui/DoNotDisturb": "./src/ui/DoNotDisturb.tsx",

@@ -1,0 +1,45 @@
+.ow-copy-action {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+.ow-copy-action > .ow-copy-link {
+  box-sizing: border-box;
+  border: 1px solid var(--ow-color-outline-variant);
+  border-radius: var(--ow-radius-circle);
+  color: var(--ow-color-on-surface);
+  background: var(--ow-color-surface);
+  box-shadow: var(--ow-elevation-control);
+}
+@media (pointer: coarse) {
+  .ow-copy-action > .ow-copy-link {
+    width: var(--ow-control-height-40);
+    height: var(--ow-control-height-40);
+  }
+}
+.ow-copy-action > .ow-copy-link:is(:hover, :focus-visible),
+.ow-copy-action[data-copy="copied"] > .ow-copy-link {
+  color: var(--ow-color-on-primary-container);
+  background: var(--ow-color-primary-container);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ow-copy-target:not(:hover, :has(:focus-visible)) .ow-copy-action[data-copy="idle"] {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+.ow-copy-error {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-start: calc(100% + 4px);
+  z-index: 1;
+  width: max-content;
+  max-width: min(176px, 60vw);
+  padding: 4px 8px;
+  border-radius: var(--ow-radius-8);
+  background: var(--ow-color-inverse-surface);
+  color: var(--ow-color-on-inverse-surface);
+  font-size: var(--ow-font-size-12);
+  line-height: var(--ow-font-line-18);
+  pointer-events: none;
+}

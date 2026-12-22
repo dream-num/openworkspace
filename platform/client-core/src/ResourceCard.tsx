@@ -19,7 +19,8 @@ import { DRIVE_FILE_TYPE, DRIVE_FOLDER_TYPE, isDriveFileCardType } from "./resou
 import { ProductIcon } from "./shell";
 import { clearSecretaryFocus, focusSecretaryComposer } from "./surface";
 import { LoadingBar } from "./ui/LoadingBar";
-import { Check, CircleAlert, ExternalLink, File, History, Link as LinkIcon, Lock, Trash2 } from "./ui/icons";
+import { CopyLinkButton } from "./ui/CopyLinkButton";
+import { CircleAlert, ExternalLink, File, History, Lock, Trash2 } from "./ui/icons";
 import "./resource-card.css";
 
 /*
@@ -108,8 +109,18 @@ function ResourceCardCover({ card }: { card: ResolvedCardOk }) {
   );
 }
 
-// A review can be far up the chat history. Keep its footprint stable without asking for offscreen covers.
-function CompactCover({ card }: { card: ResolvedCardOk }) {
+// A saved preview may belong to an unpublished draft. Only use the current reader's permitted version.
+export function canPreviewResource(card: ResolvedCardOk) {
+  if (card.reader.role === "viewer" && card.details?.published === false) return false;
+  return !!card.cover || (typeof card.details?.coverFileId === "string" && !!kindById(card.kind)?.SavedCover);
+}
+
+export function opensResourceInNewTab(card: ResolvedCard) {
+  return isDriveFileCardType(card.ref.type) || (card.state === "ok" && (card.kind === "site" || card.kind === "form"));
+}
+
+// Keep the footprint stable without asking for offscreen covers.
+export function ResourceCardThumbnail({ card, className = "ow-rc-compact-cover" }: { card: ResolvedCardOk; className?: string }) {
   const frame = useRef<HTMLSpanElement>(null);
   const [visible, setVisible] = useState(false);
   useEffect(() => {
@@ -125,8 +136,8 @@ function CompactCover({ card }: { card: ResolvedCardOk }) {
   const fileId = card.details?.coverFileId;
   const kind = card.kind;
   const savedAt = card.activity.savedAt;
-  return <span ref={frame} className="ow-rc-compact-cover" aria-hidden="true">
-    {visible && (card.cover ? <ResourceCardCover card={card}/>
+  return <span ref={frame} className={className} aria-hidden="true">
+    {visible && canPreviewResource(card) && (card.cover ? <ResourceCardCover card={card}/>
       : typeof fileId === "string" && <Cover file={{ id: fileId, kind, name: card.name, parentId: null, createdAt: savedAt, modifiedAt: savedAt, savedAt }}>
         <Miniature kind={kind}/>
       </Cover>)}
@@ -149,13 +160,7 @@ export function ResourceCard({
 }: ResourceCardSlotProps) {
   const t = useT();
   const assistant = useAssistantAvailable();
-  const [copied, setCopied] = useState(false);
   const [requestState, setRequestState] = useState<"idle" | "busy" | "sent" | "error">("idle");
-  const copiedTimer = useRef<number | undefined>(undefined);
-
-  useEffect(() => () => {
-    if (copiedTimer.current !== undefined) window.clearTimeout(copiedTimer.current);
-  }, []);
 
   if (loading) {
     return (
@@ -165,7 +170,7 @@ export function ResourceCard({
           <span className="ow-rc-skel ow-rc-skel-icon" aria-hidden="true"/>
           <span className="ow-rc-skel ow-rc-skel-title" aria-hidden="true"/>
         </div>
-        <div className="ow-rc-well ow-rc-well-empty" aria-hidden="true"/>
+        {!compact && <div className="ow-rc-well ow-rc-well-empty" aria-hidden="true"/>}
       </div>
     );
   }
@@ -249,17 +254,6 @@ export function ResourceCard({
 
   const link = { href: resolvedHref, onClick: onOpen, ...(openInNewTab && { target: "_blank", rel: "noopener noreferrer" }) };
 
-  function handleCopy() {
-    if (onCopyLink) {
-      onCopyLink();
-    } else if (typeof navigator !== "undefined" && navigator.clipboard) {
-      void navigator.clipboard.writeText(copyUrlOf(okCard, resolvedHref)).catch(() => {});
-    }
-    setCopied(true);
-    if (copiedTimer.current !== undefined) window.clearTimeout(copiedTimer.current);
-    copiedTimer.current = window.setTimeout(() => setCopied(false), 2000);
-  }
-
   function handleSummarize() {
     if (onSummarize) {
       onSummarize();
@@ -289,13 +283,13 @@ export function ResourceCard({
 
   const AppIcon = !isDriveFileCardType(card.ref.type) && appById(card.ref.type.split(".")[0])?.icon;
   const icon = AppIcon ? <AppIcon size={20}/> : card.kind === "upload" ? <File size={20}/> : <ProductIcon kind={card.kind} size={20}/>;
-  const preview = card.cover || (typeof card.details?.coverFileId === "string" && kindById(card.kind)?.SavedCover);
+  const preview = canPreviewResource(card);
   const title = <a className="ow-rc-title" {...link} title={card.name}>{card.name}</a>;
   const defaultBody = (
     <>
-      {card.cover && (
+      {preview && (
         <a className="ow-rc-well" {...link} tabIndex={-1} aria-label={t("workspace.resourceCard.openFile", { name: card.name })}>
-          <ResourceCardCover card={card}/>
+          <ResourceCardThumbnail card={card} className="ow-rc-preview"/>
         </a>
       )}
       <div className="ow-rc-meta">
@@ -330,7 +324,7 @@ export function ResourceCard({
 
   return (
     <div
-      className="ow-rc"
+      className="ow-rc ow-copy-target"
       role="group"
       aria-label={card.name}
       data-testid="resource-card"
@@ -339,21 +333,11 @@ export function ResourceCard({
       data-ref={`${card.ref.type}:${card.ref.id}`}
     >
       <div className={compact ? "ow-rc-head ow-rc-compact" : "ow-rc-head"}>
-        {compact && preview && <CompactCover card={card}/>}
+        {compact && preview && <ResourceCardThumbnail card={card}/>}
         <span className="ow-rc-icon" aria-hidden="true">{icon}</span>
         {compact ? <span className="ow-rc-compact-label">{title}{accessControl}</span> : title}
-        {compact ? openInNewTab && <ExternalLink size={16} aria-hidden="true"/> : <span className="ow-rc-copy-wrap">
-          {copied && <span className="ow-rc-copied" role="status">{t("workspace.resourceCard.linkCopied")}</span>}
-          <button
-            type="button"
-            className="ow-rc-copy"
-            aria-label={copied ? t("workspace.resourceCard.linkCopied") : t("workspace.resourceCard.copyLink")}
-            title={copied ? t("workspace.resourceCard.linkCopied") : t("workspace.resourceCard.copyLink")}
-            onClick={(event) => { event.stopPropagation(); handleCopy(); }}
-          >
-            {copied ? <Check size={16} aria-hidden="true"/> : <LinkIcon size={16} aria-hidden="true"/>}
-          </button>
-        </span>}
+        {compact && openInNewTab && <ExternalLink size={16} aria-hidden="true"/>}
+        <CopyLinkButton url={copyUrlOf(card, resolvedHref)} name={compact ? card.name : undefined} onCopy={onCopyLink}/>
       </div>
       {!compact && <ResourceCardBodySlot card={card} href={resolvedHref} onOpen={onOpen} fallback={defaultBody}/>}
     </div>

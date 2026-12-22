@@ -1409,6 +1409,8 @@ export default {
   "workspace.feedback.notUseful": "无用",
   "workspace.feedback.dismiss": "关闭反馈征集",
   "workspace.resourceCard.copyLink": "复制链接",
+  "workspace.resourceCard.copyNamedLink": "复制 {name} 的链接",
+  "workspace.resourceCard.copyFailed": "链接复制失败。",
   "workspace.resourceCard.linkCopied": "已复制链接",
   "workspace.resourceCard.ownerYou": "你是所有者",
   "workspace.resourceCard.ownerOther": "{name} 是所有者",
