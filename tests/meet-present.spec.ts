@@ -84,6 +84,7 @@ for (const pack of ["google", "slack"]) {
       const types = picker.getByRole("group", { name: "File type" });
       const sheets = types.getByRole("button", { name: "Sheets" });
       const card = picker.locator(`[data-file-id="${sheet.id}"]`);
+      const estimates = picker.locator(`[data-file-id="${other}"]`);
       const confirm = startPresenting(host);
       await expect(search).toBeFocused();
       await expectSingleFocusRing(search);
@@ -96,15 +97,18 @@ for (const pack of ["google", "slack"]) {
       await expect(confirm).toBeEnabled();
       for (const width of [1440, 390]) {
         await host.setViewportSize({ width, height: 844 });
+        await host.emulateMedia({ reducedMotion: width === 390 ? "reduce" : "no-preference" });
         for (const theme of ["light", "dark"]) {
           await host.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
           await search.hover();
           await expectContrast(search, 4.5, "::placeholder");
           await sheets.hover();
           await expectContrast(sheets);
-          await card.hover();
-          await expectContrast(card.locator("bdi"));
-          await expectContrast(card.locator("small"));
+          for (const file of [card, estimates]) {
+            await file.hover();
+            await expectContrast(file.locator("bdi"));
+            await expectContrast(file.locator("small"));
+          }
           await expectReadableHover(confirm);
           await expect(confirm).toBeInViewport();
           expect(await picker.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1);
@@ -116,11 +120,16 @@ for (const pack of ["google", "slack"]) {
       await expectContrast(sheets);
       await search.fill("launch");
       await expect(picker.locator(`[data-file-id="${doc}"]`)).toHaveCount(0);
-      const estimates = picker.locator(`[data-file-id="${other}"]`);
       await search.press("ArrowDown");
       await expect(card).toBeFocused();
       await card.press("ArrowRight");
       await expect(estimates).toBeFocused();
+      await picker.evaluate(element => element.setAttribute("dir", "rtl"));
+      await estimates.press("ArrowRight");
+      await expect(card).toBeFocused();
+      await card.press("ArrowLeft");
+      await expect(estimates).toBeFocused();
+      await picker.evaluate(element => element.removeAttribute("dir"));
       await expect(card).toHaveAttribute("aria-pressed", "true");
       await estimates.press("Space");
       await expect(estimates).toHaveAttribute("aria-pressed", "true");
