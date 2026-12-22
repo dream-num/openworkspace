@@ -1,6 +1,6 @@
 # 0051 Copilot shows a run in its own events; AG-UI is an adapter beside them, and apps describe their surface in the core
 
-Date: 2026-11-22. Status: accepted with C1, for the owner to confirm on its pull request.
+Date: 2026-11-22. Status: accepted with C1.
 
 ## Context
 

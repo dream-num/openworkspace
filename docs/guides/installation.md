@@ -202,7 +202,11 @@ The role applies to the workspace's `exchange` queue. Direct whiteboard-to-Power
 
 ## Configure an Office multi-node license
 
-In **Admin › Apps › Univer Office settings**, a deployment administrator chooses the ZIP archive (`license.txt` and `licenseKey.txt`) or JSON file (`license` and `licenseKey`) issued by Univer, then selects **Verify and save license**. The installed SDK checks the pair and node entitlement, stores the pair encrypted, and applies it live without downtime (`service.license.update()` and `configureExchange()`), notifying peer Office processes over the bus to hot-reload from the shared store (only a cluster node that originally started in single-node `refused` mode needs a one-time restart to attach multi-node pub/sub). A failed check leaves the current license active. The same ZIP or JSON file is accepted by `ows license set --file FILE` for a host-managed installation and by `pnpm license:set FILE` (`pnpm license:status` / `pnpm license:clear`) in a source checkout. Explicit host environment variables and the CLI file take precedence over the Admin setting. Signed-in browsers receive the active browser license token from the server at runtime (without `licenseKey`), so pre-built installations on LAN IPs (`192.168.x.x`) and custom domains run licensed without rebuilding the web bundle.
+In **Admin › Apps › Univer Office settings**, upload the ZIP or JSON file issued by Univer and choose **Verify and save license**. The SDK checks the pair and node entitlement before the server stores the pair encrypted. A failed check leaves the active license unchanged. Office processes reload the updated license from the shared store. A node that started in single-node `refused` mode needs a one-time restart to attach multi-node pub/sub.
+
+For host-managed installations use `ows license set --file FILE`. In a source checkout use `pnpm license:set FILE`, `pnpm license:status` and `pnpm license:clear`. Keep deployment files and values out of version control.
+
+The server uses host credentials (environment or CLI) first, then the encrypted Admin setting, the [automatic free license](#automatic-office-license) and finally the [bundled development license](../decisions/0007-development-license.md). Signed-in browsers receive only the browser license at runtime, so LAN and custom-domain deployments can update it without rebuilding the web bundle.
 
 If prompted after upload, restart the Office processes one machine at a time. Select **Refresh node reports** and expand **Advanced settings** to read each machine's current source and SDK mode. **Editing across servers** requires a shared bus and multi-node entitlement. **Limited to one server** means that the license prevents multiple collaboration servers from sharing sessions. A silent machine has unknown status. Run `node --test --test-concurrency=1 apps/api/src/office-license.test.ts apps/api/src/collaboration-nodes.test.ts` with `UNIVER_LICENSE` and `UNIVER_LICENSE_KEY` supplied privately in the test environment to qualify the paid upload, second machine, shared sessions and live changes. The bundled development license covers the single-node refusal and recovery path.
 
@@ -237,7 +241,7 @@ If prompted after upload, restart the Office processes one machine at a time. Se
 | `WORKSPACE_LOG`, `WORKSPACE_LOG_LEVEL` | The log: `text`, the default, or `json`, one object a line for a collector; and the least level kept, `error`, `warn`, `info` (the default) or `debug` ([operations](operations.md#7-logs)) |
 | `WORKSPACE_METRICS`, `WORKSPACE_METRICS_TOKEN` | Where this process answers Prometheus at `/metrics`: `host:port` of a listener of its own, off by default; and a token Prometheus brings as a bearer ([operations](operations.md#6-metrics-for-prometheus)). The token is a secret |
 | `HOST`, `PORT` | Where the server listens: `127.0.0.1:3010` by default. A server reached from other machines listens on `0.0.0.0`, behind a proxy that holds the TLS certificate |
-| `UNIVER_LICENSE`, `UNIVER_LICENSE_KEY` | The deployment's own Univer license pair, both or neither. These override any uploaded or automatic license |
+| `UNIVER_LICENSE`, `UNIVER_LICENSE_KEY` | Set both or neither. See [Office license sources and precedence](#configure-an-office-multi-node-license). |
 | `WORKSPACE_EXCHANGE_AUTOMATIC_LICENSE` | Enable the [automatic Office license](#automatic-office-license) when no server license is configured. Defaults to `true` |
 | `WORKSPACE_APPLE_APPS`, `WORKSPACE_ANDROID_APPS` | The iOS and Android apps that open the workspace's links, as `TEAMID.bundle.id` and `package@SHA-256 fingerprint`, comma-separated. The server then answers the files Apple and Android read for them; without them it answers 404 |
 | `WORKSPACE_FEATURES` | Read by `pnpm install`, `pnpm features` and the image's build, not by the server: the features to install besides the core, comma-separated, or `all`. Without it every built feature is installed by default with no prompts |
@@ -324,7 +328,7 @@ Set these repository secrets and variables before the first run:
 | `ACR_REGISTRY` | Variable | The registry host, such as `registry.cn-hangzhou.aliyuncs.com`, without a scheme |
 | `ACR_NAMESPACE` | Variable | The ACR namespace that holds the image repositories |
 | `FFMPEG_URL`, `FFMPEG_SHA256` | Variable | The LGPL FFmpeg archive and its SHA-256, needed only by the recorder image |
-| `UNIVER_LICENSE` | Secret, optional | A deployment's own browser license; without it the image uses the development license |
+| `UNIVER_LICENSE` | Secret, optional | Browser license for the image build. The [server license](#configure-an-office-multi-node-license) is configured at runtime. |
 
 Chat works out of the box using the built-in stateless SQLite/PostgreSQL backend (`chat.provider = "auto"`). To replace built-in Chat with an optional Matrix homeserver (Tuwunel), use the [private Chat Compose profile](../../tests/verification/chat/README.md#start-the-optional-container-service) or configure `WORKSPACE_CHAT_MATRIX_URL` + `WORKSPACE_CHAT_MATRIX_JWT_KEY` (or **Admin › Apps › Chat**). It starts the released Tuwunel image on a separate internal network and stores its data in a dedicated volume.
 
@@ -416,7 +420,7 @@ What the workspace does while the primary fails over:
 
 **Read replicas.** `WORKSPACE_DATABASE_REPLICA_URL` names a replica, such as one of Patroni's replicas behind HAProxy's `/replica` check or a managed read replica. Only reads that may be a little late go there: the audit's list and the models' usage reports today. Everything else reads the primary, so a person always reads what they just wrote. A replica that does not answer is left alone for 30 seconds and the primary answers meanwhile.
 
-**Upgrading one machine at a time.** The database lets machines of two releases in a row run side by side: a step of the schema only adds while the release before still runs, and a step that removes what an earlier release reads comes a release later. A machine whose release would remove what another machine still reads does not start, and says which machine to upgrade or remove first. `ows upgrade` takes the machines in turn ([operations](operations.md#8-upgrading-a-cluster-one-machine-at-a-time)).
+**Upgrading one machine at a time.** The database lets machines of two releases in a row run side by side: a step of the schema only adds while the release before still runs, and a step that removes what an earlier release reads comes a release later. A machine whose release would remove what another machine still reads does not start, and says which machine to upgrade or remove first. `ows upgrade` takes the machines in turn ([operations](operations.md#upgrading-a-cluster-one-machine-at-a-time)).
 
 ## Optional live routing
 

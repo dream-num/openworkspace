@@ -1,10 +1,10 @@
 # 0098 Picture-in-picture is the browser's floating window, opened as Google Meet opens it
 
-Date: 2026-12-11. Status: accepted, by the owner. Extends [decision 0097](0097-the-call-stays-in-the-tab.md) (the call that stays) and [decision 0096](0096-chat-captures-beyond-google-chat.md) (one capture source, one floating window).
+Date: 2026-12-11. Status: accepted. Extends [decision 0097](0097-the-call-stays-in-the-tab.md) (the call that stays) and [decision 0096](0096-chat-captures-beyond-google-chat.md) (one capture source, one floating window).
 
 ## Context
 
-Google Meet offers picture-in-picture in Chrome on a computer: More options › Open picture-in-picture, a small window of the meeting above every other tab, window and application, with Back to tab at its top; it opens by itself when the person switches tabs (where the browser allows it) and when they share a window or a screen, and its settings let the person choose never, tab switching only, sharing only, or always ([Google Meet Help](https://support.google.com/meet/answer/13665919); Workspace Updates, August 2024 and December 2025). The owner asked for it on 2026-12-10 (MC2).
+Google Meet offers picture-in-picture in Chrome on a computer: More options › Open picture-in-picture, a small window of the meeting above every other tab, window and application, with Back to tab at its top; it opens by itself when the person switches tabs (where the browser allows it) and when they share a window or a screen, and its settings let the person choose never, tab switching only, sharing only, or always ([Google Meet Help](https://support.google.com/meet/answer/13665919); Workspace Updates, August 2024 and December 2025). This is part of MC2.
 
 ## Decision
 
@@ -24,4 +24,4 @@ Google Meet offers picture-in-picture in Chrome on a computer: More options › 
 
 - Picture-in-picture is offered in Chrome and Edge on a computer; elsewhere More options shows it disabled with the reason, as Google Meet's is not offered there.
 - Stylesheets a page loads after the window opened are not in it; the call's styles are loaded before.
-- The automatic opening on a tab switch depends on the browser's permission and could not be checked in a headless browser; the owner checks it in a real Chrome.
+- The automatic opening on a tab switch depends on the browser's permission and could not be checked in a headless browser. Verification requires Chrome.

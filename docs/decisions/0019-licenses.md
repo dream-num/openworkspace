@@ -1,12 +1,10 @@
 # 0019 Licenses: nothing that forbids commercial use
 
-Date: 2026-11-21. Status: accepted. Narrows [0006](0006-chat-and-meet-built-here.md) (search: Meilisearch only as its Community Edition), settles the open FFmpeg build of [0015](0015-calls-meetings-and-minutes.md), and makes Valkey the default of the Redis that [0017](0017-several-machines.md) asks of a cluster.
+Date: 2026-11-21. Status: accepted. Narrows [0006](0006-chat-and-meet-built-here.md) (search: Meilisearch only as its Community Edition), settles the open FFmpeg build of [0015](0015-calls-meetings-and-minutes.md), and makes Valkey the default of the Redis that [0017](0017-several-machines.md) asks of a cluster. [Decision 0085](0085-apache-2-license.md) covers the workspace source license.
 
 ## Context
 
-On 2026-11-21 the owner of the project asked that the whole project, and above all what it is built on, use no library under terms that forbid commercial use, Univer apart, and asked for a check.
-
-The check covered the 704 packages installed today, the lockfile's packages for other platforms, the container files, the fonts and icons, and every outside component the documents plan. What is installed is clean: apart from Univer's packages, everything is under permissive licenses, two fonts are under the SIL Open Font License, a build tool (lightningcss) is under MPL-2.0 and the browser tables of the build (caniuse-lite) are under CC-BY-4.0. No package needs to go. The plans had six things to correct:
+The dependency review covered installed packages, other platforms in the lockfile, container images, fonts, icons and planned services. It identified six choices that affect commercial use or redistribution.
 
 | Found | Why it matters |
 | --- | --- |
@@ -17,11 +15,9 @@ The check covered the 704 packages installed today, the lockfile's packages for 
 | Meilisearch, named for search beyond the database in 0006 | The Community Edition is MIT; the Enterprise Edition is BUSL-1.1 and may not be used freely in production |
 | "Product Sans" first in Drive's logo font stack | A proprietary font. It was never shipped, only used where a machine has it installed. Google Sans and Google Sans Flex, by contrast, are now under the Open Font License |
 
-The entry inside Nextcloud (W11) is a Nextcloud app, and Nextcloud's apps are AGPL like Nextcloud. The repository itself has no license file yet.
-
 ## Decision
 
-1. **The rule covers everything the project depends on, ships, installs, downloads or names as a default**: npm packages, development tools included; Rust crates; the optional services and their images; binaries such as FFmpeg; model weights its catalogs offer; fonts, icons and data. Univer's packages are under Univer's own terms, which the project has ([0007](0007-development-license.md)), and are left out.
+1. **The rule covers everything the project depends on, ships, installs, downloads or names as a default**: npm packages, development tools included; Rust crates; the optional services and their images; binaries such as FFmpeg; model weights its catalogs offer; fonts, icons and data. Univer packages are handled separately under their own terms ([0007](0007-development-license.md)).
 2. **Allowed**: permissive licenses (MIT, Apache-2.0, BSD, ISC, BlueOak, 0BSD, Zlib and the like); fonts under the Open Font License; data under CC-BY with attribution; MPL-2.0 files used as published.
 3. **Never**: terms that forbid or limit commercial or production use (CC-BY-NC, PolyForm Noncommercial, research-only model licenses, BUSL); source-available terms (SSPL, RSAL, the Elastic License, Commons Clause); proprietary software; anything without a stated license.
 4. **Copyleft stays out of the workspace's code and images.** GPL, AGPL and LGPL code never enters the workspace's packages, the page or an image the project builds. An LGPL native library comes in only by a named exception, unmodified and dynamically linked or run as a program of its own, as FFmpeg in the recorder. A server under a copyleft license that a company runs itself, and that the workspace reaches only over its protocol (Nextcloud, Redis 8 under AGPLv3), is the company's choice and works; the project never makes one its default, ships it, or tests against it alone.
@@ -41,6 +37,5 @@ The entry inside Nextcloud (W11) is a Nextcloud app, and Nextcloud's apps are AG
 
 ## Open
 
-- The project's own license. Everything it depends on is permissive, so any choice stays open.
-- The entry inside Nextcloud. Proposal: a Nextcloud app under AGPLv3, as Nextcloud's apps are, in a repository of its own, reaching the workspace only over HTTP, so that nothing of the workspace depends on it. To settle with W11.
+- The Nextcloud integration (W11). The proposed Nextcloud app would run separately under AGPLv3 and communicate with the workspace over HTTP.
 - Whether Admin shows the notices as a page, as Google's products have "Open source licenses".

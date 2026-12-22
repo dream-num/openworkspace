@@ -24,9 +24,9 @@ Technical design: [DESIGN.md](DESIGN.md). Implementation plan: [PLAN.md](PLAN.md
 
 | Step | Delivers | State |
 | --- | --- | --- |
-| N5 | A process of its own by role; routing by unit through the gateway and the printed configurations | in progress on `wp/n5-roles-as-processes` |
-| N4 | Several `collab` processes: the SDK's pub/sub and session tickets on the bus, sessions named by unit at the gateway, refusal while the bus is down, sessions ended on stop | in progress on `wp/n4-collab-nodes`; the pub/sub across machines waits for a Univer license for several nodes |
-| N7 | The rooms' metrics: rooms open, editors per room, changes per second, persistence lag | in progress on `wp/n6-n7-locks-and-metrics` |
+| N5 | A process of its own by role; routing by unit through the gateway and the printed configurations | in progress |
+| N4 | Several `collab` processes: the SDK's pub/sub and session tickets on the bus, sessions named by unit at the gateway, refusal while the bus is down, sessions ended on stop | in progress; the pub/sub across machines waits for a Univer license for several nodes |
+| N7 | The rooms' metrics: rooms open, editors per room, changes per second, persistence lag | in progress |
 | W8 | Runs in the one process first; a process of its own when routing by document is needed (DOC-06, P1) | planned |
 
 Set a step's state here when it is merged (`planned`, `in progress`, `done`), and keep the "Today" line true.

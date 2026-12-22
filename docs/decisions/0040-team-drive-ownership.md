@@ -1,6 +1,6 @@
 # 0040 Team Drive ownership follows the catalog ancestry
 
-Date: 2026-11-22. Status: proposed.
+Date: 2026-11-22. Status: implemented in [W15](../../modules/drive/DESIGN.md#team-drive-roles-w15).
 
 ## Context
 

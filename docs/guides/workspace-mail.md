@@ -2,7 +2,7 @@
 
 To move existing mailboxes and switch incoming delivery for their domain, follow [the mail cutover guide](mail-cutover.md).
 
-How the mail the workspace sends of its own accord leaves, and how an organization's administrators set it up: invitations with their single-use links, notification mail such as calendar invitations, and the notices administrators send. It describes the code as it is today (K3, the owner's decision of 2026-11-25, updated for [decision 0105](../decisions/0105-native-rust-mail-engine.md)). The parts are [modules/notifications](../../modules/notifications/README.md), which sends it, [modules/admin](../../modules/admin/README.md), whose pages set it up, and [modules/mail](../../modules/mail/README.md), which offers the organization's native mail server (`open-workspace-mail`) as its own mail server (E1).
+How the mail the workspace sends of its own accord leaves, and how an organization's administrators set it up: invitations with their single-use links, notification mail such as calendar invitations, and the notices administrators send. It describes the code as it is today (K3, 2026-11-25, updated for [decision 0105](../decisions/0105-native-rust-mail-engine.md)). The parts are [modules/notifications](../../modules/notifications/README.md), which sends it, [modules/admin](../../modules/admin/README.md), whose pages set it up, and [modules/mail](../../modules/mail/README.md), which offers the organization's native mail server (`open-workspace-mail`) as its own mail server (E1).
 
 ## What happens without set-up
 
@@ -67,7 +67,7 @@ Open **Admin › Apps › Mail › Deliverability & DNS** (or run `mail.delivera
 6. **IP and domain warm-up.** On a new public IP or domain, ramp outbound volume gradually over 2–4 weeks (starting with engaged conversational mail), monitor Gmail Postmaster Tools and Microsoft SNDS, and keep spam complaint rates under 0.1%.
 7. **Outside diagnostic test send.** Use **Admin › Apps › Mail › Deliverability & DNS › Diagnostic test send** (or `mail.deliverability.test`) to deliver a test message to an external Gmail and Microsoft 365 mailbox and inspect `Authentication-Results` (`spf=pass`, `dkim=pass`, `dmarc=pass`).
 
-> **Owner public-domain acceptance (`#1155`, `#1156`):** Automated CI verifies live DNS checks, copy-paste records, and diagnostic sends deterministically against an injectable DNS resolver and local mail stand-ins. Live internet inbox-placement acceptance against real Gmail and Microsoft 365 mailboxes awaits the owner's public domain and server (`#1155`, `#1156`).
+> **Public-domain acceptance (`#1155`, `#1156`).** CI tests DNS checks, generated records and diagnostic sends with an injectable DNS resolver and local mail stand-ins. Inbox placement in Gmail and Microsoft 365 still needs verification with a public domain and mail server.
 
 ## 4. Send a test message
 

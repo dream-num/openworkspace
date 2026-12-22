@@ -30,7 +30,7 @@ Technical design: [DESIGN.md](DESIGN.md). Implementation plan: [PLAN.md](PLAN.md
 | W14 | Runs the tasks of every queue | done |
 | X1 | Delivers events to outside subscriptions and callbacks, signed, on the queue `events.outside` | done, in `platform/server-core/src/subscriptions/` |
 | T5 | Office conversions and headless document tasks with lease recovery | done on SQLite and PostgreSQL ([acceptance](../../modules/office/T5-acceptance.md)) |
-| N5 | A process of its own from the one package, by role; a clean stop that gives back what it holds | in progress on `wp/n5-roles-as-processes` |
+| N5 | A process of its own from the one package, by role; a clean stop that gives back what it holds | in progress |
 | Later | Model calls and site builds | planned |
 
 Set a step's state here when it is merged (`planned`, `in progress`, `done`), and keep the "Today" line true.

@@ -6,7 +6,7 @@ Date: 2026-11-21. Status: accepted.
 
 Until now a deployment was one organization without the word: every row belonged to a user, and the execution context named a workspace that was always `default`. The requirements ask that accounts and memberships are separate (ID-01), that administrators keep membership, with organizations, a first administrator, invitations, removal, suspension and guests (ID-02), that signing in and membership are separate (ID-03, AT-03), that a suspension in one organization leaves the others alone (ID-06, AT-04), and that nothing is read across organizations (AT-23). The organization part's design had assumed one organization per installation.
 
-On 2026-11-21 the owner of the project asked for the complete kernel and answered that a deployment holds several organizations, made by the deployment's administrators.
+A single deployment must support multiple organizations created by its administrators.
 
 ## Decision
 

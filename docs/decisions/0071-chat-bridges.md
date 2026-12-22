@@ -1,10 +1,10 @@
 # 0071 Forwarding, rules and sync to chat platforms share one set of targets and one picker; connections a platform needs open are kept by the workers
 
-Date: 2026-11-28. Status: accepted, by the owner's draft of that day and answers to the lead's questions ([requirements-chat-bridges.md](../requirements-chat-bridges.md), section 9). Extends [decision 0070](0070-outside-agents-and-tools-in-places.md) (each chat platform is a connector behind one interface); replaces nothing.
+Date: 2026-11-28. Status: accepted ([requirements-chat-bridges.md](../requirements-chat-bridges.md), section 9). Extends [decision 0070](0070-outside-agents-and-tools-in-places.md) (each chat platform is a connector behind one interface); replaces nothing.
 
 ## Context
 
-The owner asked for messages to reach the chat products companies already use: Slack, Microsoft Teams, Google Chat, Discord and Feishu first, DingTalk after them. People should forward one message from Chat, set a conversation to keep forwarding, and build finer rules in Flows, without knowing any platform's ids and without a model.
+Messages should reach the chat products companies already use: Slack, Microsoft Teams, Google Chat, Discord and Feishu first, DingTalk after them. People should forward one message from Chat, set a conversation to keep forwarding, and build finer rules in Flows, without knowing any platform's ids and without a model.
 
 AP8 and AP9 built installations of a platform's app, with their credentials, the speaker's link and replies to a mention. What was missing: a place for webhooks that post to one conversation without an app, a target that a person can pick by name, the picker itself, a person's own place to send to, rules that keep forwarding, and a way to receive from platforms that deliver only over a connection the receiver opens.
 

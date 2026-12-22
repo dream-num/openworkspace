@@ -5,7 +5,7 @@ Date: 2026-11-28
 Main documents: [Chat](requirements-chat.md) v1.2, [Flows](requirements-flows.md), [permissions and consent for agents](requirements-agent-permissions.md)
 For: product, the Chat and Flows modules, identity and its chat platform connectors, Admin, testing
 
-Written in English from the owner's draft of 2026-11-28, which was in Chinese, and completed with the owner's answers of the same day (section 9). Where the draft named a platform's mechanism, the platform's current documentation was checked and the result is recorded in section 7; where it differs from the draft, the platform's limit governs what is offered, and the draft's intent is kept. The choices with alternatives are [decision 0071](decisions/0071-chat-bridges.md).
+Where the draft named a platform's mechanism, the platform's current documentation was checked and the result is recorded in section 7; where it differs from the draft, the platform's limit governs what is offered, and the draft's intent is kept. The choices with alternatives are [decision 0071](decisions/0071-chat-bridges.md).
 
 What follows are requirements to implement and accept, not a description of code. Ids, names and protocols are proposals and may change as long as their meaning is kept.
 
@@ -117,7 +117,7 @@ Those who manage the conversation create, pause, resume and remove its rules. Th
 "Customize in Flows" opens the same rule as a flow, with its source, target and fields; from then on the rule is the flow, listed in the settings as such. One rule never runs twice, as a rule and as a flow.
 
 **BRG-034 P1 Organization policy**
-Administrators set whether conversations may send outside at all, which conversations or spaces may (all, those of chosen groups, none), whether conversations with guests may, and which targets each may reach. Administrators explicitly bind each eligible group conversation or space to an organization department. Adding people from other departments preserves the association. An unbound conversation cannot forward outside in chosen-groups mode. [Owner decision](https://github.com/dream-num/openworkspace/issues/506#issuecomment-7252186502).
+Administrators set whether conversations may send outside at all, which conversations or spaces may (all, those of chosen groups, none), whether conversations with guests may, and which targets each may reach. Administrators explicitly bind each eligible group conversation or space to an organization department. Adding people from other departments preserves the association. An unbound conversation cannot forward outside in chosen-groups mode. [BRG-034 decision](https://github.com/dream-num/openworkspace/issues/506#issuecomment-7252186502).
 
 **BRG-035 P1 Files leaving**
 Administrators set whether file copies may be sent to outside targets, per target or for all, and the largest size. Without that, files leave as links only, whatever a person or rule chooses.
@@ -171,7 +171,7 @@ Where a platform delivers events only over a connection the receiver opens (Disc
 **BRG-062 P0 Who is speaking, and what they may see**
 Whatever the bot may post in a conversation, work on the workspace's files or business is done as the verified speaker, within that person's own access and grants; a bot that may post in the sales group gives nobody in it the right to read the quote.
 
-## 9. Settled by the owner on 2026-11-28
+## 9. Settled on 2026-11-28
 
 1. "Me" is a conversation with oneself in Chat, which can be replied in and searched (BRG-012).
 2. An encrypted conversation forwards only inside the workspace and keeps no rule that sends outside (BRG-014).

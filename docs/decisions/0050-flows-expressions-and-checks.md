@@ -1,5 +1,7 @@
 # 0050 Expressions and verification for Flows
 
+First recorded: 2026-11-23.
+
 The server and the editor share the TypeScript interpreter and document tree in `modules/automation/contracts`. They evaluate the Open Workflow jq subset used for field references, conditions, arithmetic, and list and object construction. Keeping evaluation in the same package lets the editor show the same names and values as a run. It also avoids a jq process on the server or a separate WebAssembly dependency in the browser.
 
 The function list is explicit. The `test` function accepts literal text with optional start and end anchors. An unsupported pattern reports an expression error. File content never supplies executable JavaScript.

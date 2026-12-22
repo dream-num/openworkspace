@@ -1,12 +1,12 @@
 # 0074 Departments as a tree inside one organization, separate IT and business roles, and ordered IT exceptions on groups
 
-Date: 2026-12-05. Status: accepted, by the owner's decisions of 2026-12-05. Replaces the rule "No department tree: groups are what the standards carry" in [modules/organization/README.md](../../modules/organization/README.md). Amends [decision 0042](0042-agent-permissions.md) (the group administrator role is removed, the group layer holds IT exceptions in both directions with per-setting order, business roles have no say over policy, and settings declared as safety floors keep 0042's tighten-only guarantee).
+Date: 2026-12-05. Status: accepted. Replaces the rule "No department tree: groups are what the standards carry" in [modules/organization/README.md](../../modules/organization/README.md). Amends [decision 0042](0042-agent-permissions.md) (the group administrator role is removed, the group layer holds IT exceptions in both directions with per-setting order, business roles have no say over policy, and settings declared as safety floors keep 0042's tighten-only guarantee).
 
 ## Context
 
 Open Workspace previously modeled organizations as flat lists of members plus arbitrary groups, delegating policy narrowing to group administrators (`W16`, [decision 0042](0042-agent-permissions.md)). As organizations approach 300 people, administrators need hierarchical structure for policy inheritance, delegated administration, reporting, directory browsing and an org chart, while business teams need ordinary groups for projects, distribution lists and sharing without those business roles accidentally changing security policies.
 
-On 2026-12-05 the owner compared Google Workspace's organizational units, Feishu's departments, Microsoft's administrative units and flat groups, and settled the model implemented in package `BP51`.
+The design for `BP51` compared Google Workspace's organizational units, Feishu's departments, Microsoft's administrative units and flat groups.
 
 ## Decision
 

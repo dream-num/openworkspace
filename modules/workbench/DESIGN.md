@@ -26,7 +26,7 @@ The read-only capability `workbench.activity.list` takes the time interval and s
 
 The worker and the history capability use the same organization setting, `workspace.events.storageDays`. The server returns the effective number of days even when the client requests no event sources. It clips earlier timestamps and marks clipped reads partial. The picker counts local dates including today. On refresh, a selection that no longer fits resets to this week. Periods over 31 days group the chart by month. Selecting one of those months shows the dates in the selected interval.
 
-Increasing retention cannot recover deleted events. Beyond the shortest retention option, compare successful writes against retained events by request ID. Only explicit resource-bound audit facts can supplement missing events. A gap marks the affected source partial. A plus sign identifies a known lower bound and a dash indicates an unavailable value. A failed service or an unconnected mailbox cannot establish zero. The same dated entries feed the metrics, chart and history list. See [decision 0122](../../docs/decisions/0123-activity-retention.md).
+Increasing retention cannot recover deleted events. Beyond the shortest retention option, compare successful writes against retained events by request ID. Only explicit resource-bound audit facts can supplement missing events. A gap marks the affected source partial. A plus sign identifies a known lower bound and a dash indicates an unavailable value. A failed service or an unconnected mailbox cannot establish zero. The same dated entries feed the metrics, chart and history list. See [decision 0123](../../docs/decisions/0123-activity-retention.md).
 
 | Source | Counted records |
 | --- | --- |

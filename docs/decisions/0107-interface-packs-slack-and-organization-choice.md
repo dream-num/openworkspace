@@ -1,6 +1,6 @@
 # 0107 Interface packs, organization choice, multi-palette themes, and a Slack pack in Phase 1
 
-Decided on 2026-12-13. Extends [A replaceable interface](../design/interface.md), amends [decision 0084](0084-phase-1-boundary.md) (moving the second interface pack into Phase 1 with an explicit decision-stage exception), and supersedes the owner's 2026-11-20 notes on "Who chooses" and "Which comes second".
+Decided on 2026-12-13. Extends [A replaceable interface](../design/interface.md), amends [decision 0084](0084-phase-1-boundary.md) (moving the second interface pack into Phase 1 with an explicit decision-stage exception), and supersedes the 2026-11-20 notes on "Who chooses" and "Which comes second".
 
 ## Context
 

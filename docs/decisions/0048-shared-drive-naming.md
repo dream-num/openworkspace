@@ -8,7 +8,7 @@ W15 gives organization-owned Team Drives the existing Projects catalog entries a
 
 ## Decision
 
-The owner chose Shared drives in Drive and Admin, using Google's standard English and Simplified Chinese names. Shared with me keeps its existing name for items other people share with you.
+Drive and Admin use Shared drives, using Google's standard English and Simplified Chinese names. Shared with me keeps its existing name for items other people share with you.
 
 - [Google Drive in English](https://support.google.com/a/users/answer/7212025?hl=en)
 - [Google Drive in Simplified Chinese](https://support.google.com/a/users/answer/9310249?hl=zh-Hans)

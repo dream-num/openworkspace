@@ -33,7 +33,7 @@ Technical design: [DESIGN.md](DESIGN.md). Implementation plan: [PLAN.md](PLAN.md
 | Links in an answer | `links` is true. Each HTTPS link is a run of its own in the card, labelled as written. |
 | Files | Teams takes files from a bot that declares them, through a consent card. The connector does not build them, so `files` is false. |
 
-The token on an activity does not cover its body, so it does not prove who wrote the message (`speakerSigned` is false). By the owner's answers of 2026-11-28 (requirements-agent-permissions, section 11, items 27 and 28), a mention in Teams may be read and answered, but every change the person's agent would make for it, and every read that sends their data out, waits for that person's own yes in the workspace; an answer that used their data goes to them alone, the thread saying only that it was answered privately, until they post it; and a speaker Teams does not place in the conversation makes nothing.
+The token on an activity does not cover its body, so it does not prove who wrote the message (`speakerSigned` is false). Under the 2026-11-28 rules (requirements-agent-permissions, section 11, items 27 and 28), a mention in Teams may be read and answered, but every change the person's agent would make for it, and every read that sends their data out, waits for that person's own yes in the workspace; an answer that used their data goes to them alone, the thread saying only that it was answered privately, until they post it; and a speaker Teams does not place in the conversation makes nothing.
 
 The [Workflows webhook](../chat-webhooks/README.md) posts to its configured conversation through BR2. Private-channel pairing uses an installed Teams bot.
 

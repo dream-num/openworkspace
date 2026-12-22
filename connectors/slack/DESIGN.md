@@ -49,7 +49,7 @@ HTTP 429 takes precedence over the body. For a 2xx refusal (`ok: false`), the co
 
 ## Settled
 
-The lead settled response handling, bearer authorization and the meaning of the support flags in the [AP8 issue decision](https://github.com/dream-num/openworkspace/issues/455#issuecomment-7183011595).
+The [AP8 decision](https://github.com/dream-num/openworkspace/issues/455#issuecomment-7183011595) defines response handling, bearer authorization and the support flags.
 
 The installation scopes the delivery claim, and the speaker's own team scopes account linking. The caller resolves task state text in the applicable language and passes `{ state, text }`. Slack presents `text` literally on both posts and edits. [AP8 review decision](https://github.com/dream-num/openworkspace/issues/455#issuecomment-7183400213).
 

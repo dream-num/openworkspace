@@ -260,7 +260,7 @@ The end-to-end test attaches the measurements for both viewport sizes and holds 
 
 ### Google Picker, measured on 2026-11-24
 
-Read in the owner's Business Plus test organization, in Google Docs under File › Open, which shows Google Picker in a frame of its own, at 1440×867 CSS pixels, light theme. The view was switched to the list and back to the grid; nothing else was changed. On a phone Google serves no picker of this kind, so the narrow width follows the design standard ([decision 0062](../decisions/0062-phone-layouts-follow-the-design-standard.md)).
+Read in a Business Plus test organization, in Google Docs under File › Open, which shows Google Picker in a frame of its own, at 1440×867 CSS pixels, light theme. The view was switched to the list and back to the grid; nothing else was changed. On a phone Google serves no picker of this kind, so the narrow width follows the design standard ([decision 0062](../decisions/0062-phone-layouts-follow-the-design-standard.md)).
 
 | Part | Google Picker |
 | --- | --- |

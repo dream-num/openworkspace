@@ -18,7 +18,7 @@ Proves: the refusals in `../api/src/roles.test.ts`; the routing by unit in `plat
 
 ## N4: Several collab processes
 
-Needs: N3, N5, W8. The owner's Univer license for several nodes for the pub/sub across processes (decision 0017, item 7).
+Needs: N3, N5, W8. Pub/sub across processes requires a multi-node Univer license ([decision 0017](../../docs/decisions/0017-several-machines.md), item 7).
 
 1. The SDK's pub/sub and session tickets on the bus, made when the bus is shared; without a license for several nodes, the endpoint without the pub/sub and Admin and the notes saying so (done in `modules/office/server/cluster.ts`)
 2. Sessions named by unit in their ticket and WebSocket, so that the gateway hashes them to the unit's process (done in `modules/office/client/collaboration.ts`)

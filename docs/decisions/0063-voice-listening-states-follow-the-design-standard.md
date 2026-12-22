@@ -1,12 +1,10 @@
-# 0063 The voice input's listening states follow the design standard; Google's are not captured
+# 0063 Listening states follow the voice input design standard
 
-Date: 2026-11-24. Status: accepted, by the owner's answer of that day. Applies point 2 of [decision 0062](0062-phone-layouts-follow-the-design-standard.md) to one more case.
+Date: 2026-11-24. Status: accepted. Applies point 2 of [decision 0062](0062-phone-layouts-follow-the-design-standard.md) to one more case.
 
 ## Context
 
-The shared voice input (V1) was built and its acceptance scenarios pass as tests. What stayed open was the comparison with Google's products on a screen. On 2026-11-24 the idle states were read signed in to the Plus test organization and recorded in [ui/voice-input.md](../ui/voice-input.md): Voice typing in Google Docs and the recording menu of Google Chat. Two readings could not be made. A listening state needs a Google page to use the microphone of the owner's computer. The Gemini web app, the reference for the composer's listening state, opens only after its terms are accepted in the account. In this edition neither Ask Gemini in Chat nor Gemini's panel in Docs has a microphone at all.
-
-Asked whether to arrange the two readings or to settle the listening states as the phone layouts were settled, the owner answered that the standard is enough and that they need not be measured.
+The [voice input comparison](../ui/voice-input.md) records the idle states of Google Docs voice typing and the Google Chat recording menu on 2026-11-24. It has no measurements for active listening or the Gemini web composer.
 
 ## Decision
 
@@ -17,8 +15,7 @@ Asked whether to arrange the two readings or to settle the listening states as t
 
 ## Alternatives
 
-- Reading both with the owner at the computer, to allow the microphone and accept the terms. Offered by the owner and not needed for the package; point 4 keeps the door open.
-- Leaving V1 open until then. Not chosen: nothing in the code waits for it.
+- Requiring a side-by-side comparison for every state would leave V1 waiting for measurements. The design standard and interaction tests provide acceptance criteria for the remaining states.
 
 ## Consequences
 

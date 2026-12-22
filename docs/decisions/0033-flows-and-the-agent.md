@@ -1,10 +1,10 @@
 # 0033 Flows and the agent: flows stay data, the agent brings judgment where a flow asks for it
 
-Date: 2026-11-21. Status: accepted for the direction, by the owner's statement of that day; the details are proposed.
+Date: 2026-11-21. Status: accepted for the direction; the details are proposed.
 
 ## Context
 
-The owner said the Workspace Agent should work with the workspace's automation, for instance deciding when a flow that was set up should run, and asked how to design the agent so that everyone's running at once is not too heavy ([requirements-workspace-agent.md](../requirements-workspace-agent.md), version 1.1). Flows are data, a starter and steps, run as their owner ([design/automation.md](../design/automation.md)). The alternatives were:
+The Workspace Agent should work with the workspace's automation, for instance deciding when a flow that was set up should run. The design must also limit the cost of running everyone's agents at once ([requirements-workspace-agent.md](../requirements-workspace-agent.md), version 1.1). Flows are data, a starter and steps, run as their owner ([design/automation.md](../design/automation.md)). The alternatives were:
 
 - the agent replaces flows: a person describes what they want and the agent does it each time, with no definition kept;
 - flows call a model in AI steps only, and the agent stays apart from them;

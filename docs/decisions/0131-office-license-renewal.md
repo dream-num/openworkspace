@@ -1,6 +1,6 @@
 # 0131 Automatic renewal of the free Univer license
 
-Date: 2026-12-22. Amends the runtime selection in [0007](0007-development-license.md).
+Date: 2026-12-22. Status: proposed. Amends the runtime selection in [0007](0007-development-license.md).
 
 ## Context
 

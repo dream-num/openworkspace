@@ -1,10 +1,10 @@
 # 0032 The Workspace Agent: one agent per person in the Copilot module, with an account of its own, proactive by default, bounded by levels the organization can override
 
-Date: 2026-11-21. Status: accepted, by the owner's statement and answers of that day; the names in code are proposed.
+Date: 2026-11-21. Status: accepted; the names in code are proposed.
 
 ## Context
 
-The owner asked for an agent of each person's own that they name and give a face, which works on its own when its proactive mode is on, and is the same agent the person talks to in Copilot ([requirements-workspace-agent.md](../requirements-workspace-agent.md)). The owner answered that it is one persona whose background work and conversations both take effect at once; that proactive mode is on by default; that it acts directly on what affects only its person and asks about what affects others, its person setting how far, and an administrator able to set it for everyone over the person's choice; that it has an account; and that it speaks as itself, saying whose agent it is. Until now Copilot's design said an agent gets no account of its own, and COP-10 that no separate account is made for it. What was not settled:
+Each person needs their own agent. They give it a name and a face. The same agent works proactively and speaks with the person in Copilot ([requirements-workspace-agent.md](../requirements-workspace-agent.md)). The requirements specify one persona whose background work and conversations both take effect at once. Proactive mode is on by default. The agent acts directly on what affects only its person and asks about what affects others. Each person sets the limits, subject to administrator overrides. It has an account and speaks as itself, saying whose agent it is. Until now Copilot's design said an agent gets no account of its own, and COP-10 that no separate account is made for it. What was not settled:
 
 - which module the agent belongs to;
 - what kind of identity it has, and how its access relates to its person's;

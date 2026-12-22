@@ -2,7 +2,7 @@
 
 The shared voice input ([design/voice-input.md](../design/voice-input.md), section 6) is one component in `platform/client-core/src/voice/` that every composer mounts. This page holds what Google's products show for speaking, what the workspace takes from each and what differs. The references are the ones [requirements-voice-input.md](../requirements-voice-input.md), section 2, names.
 
-Read on 2026-11-24 in the owner's Business Plus test organization ([references.md](references.md), rule 7), in a window 1440×803 CSS pixels, light theme. Nothing was said into a microphone: the browser's microphone permission for both sites was "ask", and it was left that way. Nothing was changed in the account.
+Measured on 2026-11-24 in a Business Plus environment ([references.md](references.md), rule 7), at 1440×803 CSS pixels in the light theme. The comparison covers idle states only.
 
 ## Where Google has a microphone, in this edition
 
@@ -12,7 +12,7 @@ Read on 2026-11-24 in the owner's Business Plus test organization ([references.m
 | Google Chat, a space's composer | No dictation. The last icon of the composer's row, "Open recording menu", offers "Voice message" and "Video message": a recording that is sent as a message. Measured below |
 | Ask Gemini in Chat | No microphone: the composer holds the Workspace tools button, the field, "Upload file" and "Send message" |
 | Gemini in Docs, the side panel | No microphone: the composer holds the "Ask Gemini" field, a plus, one more icon button and the send arrow, as seen on the screen (the panel is a frame of its own and was not read) |
-| The Gemini web app | Not read. On the first visit it shows a "Terms & Privacy" dialog with "No thanks" and "Use Gemini"; it was declined, since accepting terms in the account is the owner's choice |
+| The Gemini web app | Not measured |
 
 ## Voice typing in Google Docs
 
@@ -23,7 +23,7 @@ Read on 2026-11-24 in the owner's Business Plus test organization ([references.m
 | Head | "Voice typing" 500 14px/20px Google Sans `#1f1f1f`; at the right "Voice typing help" and "Close", icon buttons 32×32, radius 16px, `#444746`, each in a 48px touch target |
 | Microphone | A round button 96×96 on `#c2e7ff` with a 24px microphone in `#004a77`; its name is "Start dictation" and its tooltip "Start voice typing (⌘+Shift+S)" |
 | Language | An outlined select 156×40 under the microphone, 1px `#747775`, radius 4px, 13px Roboto, showing the language in short ("English (US)"); its name is "Change dictation language" |
-| While listening | Not read: it needs the microphone |
+| While listening | Not measured |
 
 ## The recording menu in Google Chat
 
@@ -31,7 +31,7 @@ Read on 2026-11-24 in the owner's Business Plus test organization ([references.m
 | --- | --- |
 | Button | "Open recording menu", 32×32, radius 12px, `#444746`, the fifth icon of the row after Formatting options, Add emoji, Add GIF or Sticker and Upload file |
 | Menu | 155×80, radius 16px, above the button: "Voice message" with a microphone and "Video message" with a camera, rows 32px high, 16px text |
-| Recording | Not read: it needs the microphone |
+| Recording | Not measured |
 
 ## The workspace beside them
 
@@ -48,8 +48,8 @@ Read on 2026-11-24 in the owner's Business Plus test organization ([references.m
 
 ## What is not compared
 
-- **Any listening state.** Reading one means letting a Google page use the microphone of the owner's computer.
-- **The Gemini web app's prompt box.** It opens only after its terms are accepted in the test account.
+- **Listening and transcription.** The [voice composer tests](../../tests/voice-composer.spec.ts) cover interactions, keyboard use and screen reader behavior.
+- **The Gemini web composer.** No comparison measurements are available.
 - **The states of an engine on the device** (V4). They are the listening states with another status text, and the download button in the settings menu; neither has a Google screen to be measured against, and none was opened for them. `tests/voice-device.spec.ts` holds them.
 
 By [decision 0063](../decisions/0063-voice-listening-states-follow-the-design-standard.md) the listening and transcribing states follow the design standard instead: the interface pack's tokens, Material Design 3 where the tokens say nothing, and `tests/voice-composer.spec.ts` to hold them. A later reading is recorded here.

@@ -94,7 +94,7 @@ Four additions, each optional, for a platform that signs only the time of a post
 
 ## OD3: The shared picker and sending files
 
-Needs: OD1. Settled with the owner in [decision 0093](../../docs/decisions/0093-one-drive-file-parts-and-one-picker.md), points 5 to 7.
+Needs: OD1. Defined in [decision 0093](../../docs/decisions/0093-one-drive-file-parts-and-one-picker.md), points 5 to 7.
 
 1. `file-sending.ts`: upload places and folders, the record of where a file was sent and its event, the recipients and the answer of the access check, the picker's options and result. Done
 

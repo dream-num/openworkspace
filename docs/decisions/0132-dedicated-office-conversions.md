@@ -1,6 +1,6 @@
 # 0132 A dedicated Office conversion member
 
-2026-12-22. N5, W14, CL-02, CL-03, CL-04 and CL-10. Decision stage **carry out**.
+Date: 2026-12-22. Status: proposed. N5, W14, CL-02, CL-03, CL-04 and CL-10. Decision stage **carry out**.
 
 ## Context
 

@@ -190,7 +190,7 @@ The notifications module's package ([its plan](../notifications/PLAN.md#mn1-done
 
 - [x] `chat.mention.removed` declared beside `chat.mention.created`, published for each person an edit of a message no longer names
 - [x] The platform's `MentionNotice` in a conversation, with `mentionMade()` after a send with a mention and after an edit
-- [x] The owner's rule of 2026-12-10: the message delivered at once, only the mention's own alert held, for a name and for everyone (`chat.alert.requested`, `chat_mention_holds`, `raiseMentionAlert`); an edit that takes everyone out publishes the removal for every member
+- [x] Deliver the message immediately and delay only the alert for an individual or everyone under the 2026-12-10 amendment to decision 0094 (`chat.alert.requested`, `chat_mention_holds`, `raiseMentionAlert`); an edit that takes everyone out publishes the removal for every member
 - [x] After review: a member's mute, None or pause reaches nobody else: `chat.alert.requested` (version 2) carries no `quiet`, and Chat answers `MENTION_ALERTS` when the delay ends (`apps/api/src/mention-delay.test.ts`, both databases: another member's live channel and program)
 - [ ] Whether a mention is also delivered into a conversation as a message: not settled ([notifications design, "Open"](../notifications/DESIGN.md#open))
 
@@ -244,7 +244,7 @@ A forwarded copy keeps the first message's conversation, author and time through
 - [x] Let a manager select a fixed destination and supervise active rules through Space settings and the published capabilities.
 - [x] Deliver new messages in order through Matrix and the outside target queue, preserve original Drive access, and stop a revoked queued send before it reaches the endpoint.
 - [x] Show members the destination in the header and notify active managers of a stopped rule. Let administrators inspect, pause and remove rules and set per-source outside policy.
-- [x] Bind group conversations and spaces to a department in Admin and apply the chosen-departments policy to pending sends and file copies. [Owner decision](https://github.com/dream-num/openworkspace/issues/506#issuecomment-7252186502).
+- [x] Bind group conversations and spaces to a department in Admin and apply the chosen-departments policy to pending sends and file copies. [BRG-034 decision](https://github.com/dream-num/openworkspace/issues/506#issuecomment-7252186502).
 
 - [x] Let a source member open and page through the people the installed channel app can identify. Withhold members when the provider, saved route, source or viewer no longer permits it. The [desktop case](../../tests/chat-rule-members.spec.ts) covers deliberate keyboard access and pagination.
 

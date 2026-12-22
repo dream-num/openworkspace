@@ -5,13 +5,13 @@ Date: 2026-11-22
 Main document: [Open Workspace architecture requirements](requirements.md) v1.2
 For: product, identity and organizations, authorization, Drive, the office module, Admin, operations, testing
 
-Written in English from the owner's plan of 2026-11-22, which was in Chinese, reviewed against the code of `main` at `285231d`, and completed with the owner's answers of the same day. The first enterprise customer gets a shared file space a department can use: people sign in with the company's account, upload, find, share and download files by their permissions, and the customer's IT invites people, takes access away, hands files over and restores data on its own. Most of it is built; this release proves it and closes what the plan found missing: the paths where saving and moving fail, revocation reaching every way in, finance sheets that only approved browsers open, and operations the customer's IT runs alone. The choices are in [decision 0044](decisions/0044-protected-files-in-approved-browsers.md) and [decision 0045](decisions/0045-restore-keeps-revocations.md).
+A department needs a shared file space where members sign in with organization accounts and work with files according to their permissions. Administrators manage membership, revoke access, transfer files and restore data. This release covers failed saves and moves, revocation across all access paths, [approved browsers for protected files](decisions/0044-protected-files-in-approved-browsers.md) and [revocation after a restore](decisions/0045-restore-keeps-revocations.md).
 
 What follows are requirements to implement and accept, not a description of code. Ids, names and protocols are proposals and may change as long as their meaning is kept.
 
 ## 1. What is there to accept
 
-On `285231d` these are built, and this release accepts them with the customer's identity provider and data rather than building them again:
+The following capabilities were present at `285231d`. Verify them with the organization's identity provider and test data.
 
 | Capability | Built by | What the acceptance must show |
 | --- | --- | --- |
@@ -44,8 +44,8 @@ Every original kept by Drive has a SHA-256 of its bytes recorded when it is writ
 
 ### 2.2 Signing in, taking access away and handing over
 
-**ENT-010 P0 The customer's identity provider**
-People sign in with the customer's OpenID Connect provider. Signing in proves who someone is; being a member of the organization is decided in the workspace, by invitation or by the organization's verified domain and its admission rule (ID-03). Both are checked, and an account that signs in without membership sees nothing of the organization.
+**ENT-010 P0 The organization's identity provider**
+People sign in with the organization's OpenID Connect provider. Signing in proves who someone is; being a member of the organization is decided in the workspace, by invitation or by the organization's verified domain and its admission rule (ID-03). Both are checked, and an account that signs in without membership sees nothing of the organization.
 
 **ENT-011 P0 Leaving the company reaches the workspace without SCIM**
 Until accounts are synchronized (ID-06, later), a person disabled at the identity provider loses the workspace: the identity provider's OpenID Connect Back-Channel Logout ends their sessions where the provider sends it; a session lasts no longer than the organization's maximum (14 days by default, the default length of a Google Workspace web session; administrators set it per organization between one hour and 30 days); and the provider is asked again when a session is renewed. Suspending a member in Admin takes effect at once, as today.
@@ -62,7 +62,7 @@ An administrator hands everything a leaving member owns to a successor in one op
 **ENT-015 P0 An audit that answers**
 The audit answers, for a period and a person or a file: who took which access away, who handed what to whom, who downloaded, who opened a protected file from which approved browser, and every refusal of protected content. An administrator filters it in Admin and exports it as CSV or JSON.
 
-### 2.3 Protected files: finance sheets opened only in approved browsers
+### 2.3 Protected files in approved browsers
 
 [Decision 0044](decisions/0044-protected-files-in-approved-browsers.md) has the reasons and the protocol.
 
@@ -93,12 +93,12 @@ Requests, approvals, declines, revocations, each opening and export of protected
 **ENT-028 P1 Phones later**
 The protocol leaves room for an app to register its key with its platform's attestation and to be revoked the same way; nothing of it is built in this release.
 
-### 2.4 Operations the customer's IT runs alone
+### 2.4 Operations the organization's IT runs alone
 
 [Decision 0045](decisions/0045-restore-keeps-revocations.md) has the reasons for ENT-042 and ENT-043.
 
 **ENT-040 P0 Guides that are followed, not read**
-Installing, upgrading, backing up, restoring and finding out why someone can or cannot open something each have a guide in `docs/guides/`, written for the customer's IT and tested by following it step by step on a clean machine, for SQLite and for PostgreSQL.
+Installing, upgrading, backing up, restoring and finding out why someone can or cannot open something each have a guide in `docs/guides/`, written for the organization's IT and tested by following it step by step on a clean machine, for SQLite and for PostgreSQL.
 
 **ENT-041 P0 One backup, consistent and checked**
 `openworkspace backup` (and its `pnpm` form until N0) takes, without stopping the server, the database, the originals, the collaboration content (snapshots and log), the deployment's configuration and the secret key, sealed, as one consistent set. It records the hash of every part, can be encrypted with a key the customer holds, and `backup verify` checks a set without restoring it.
@@ -110,7 +110,7 @@ Every revocation, unsharing, removal from a Team Drive, suspension, a browser re
 A restored installation starts held: outside deliveries, mail and flows wait; every session, app token and browser approval is invalid; revocations in the journal newer than the backup are applied again before anyone can sign in. An administrator sees what was applied, and releases the hold.
 
 **ENT-044 P0 Restored apart, for a drill**
-A backup can be restored into a separate environment under another address, held as above, with outside deliveries off until it is released, so a drill touches none of the customer's systems.
+A backup can be restored into a separate environment under another address, held as above, with outside deliveries off until it is released, so a drill touches none of the organization's systems.
 
 **ENT-045 P0 Why someone can or cannot**
 Admin and the command line answer, for a person and a file, whether they may open, change, download or share it and why: their role and where it comes from (AUTH-04), the file's settings, the protection, their approved browsers, and the revocations that apply.
@@ -127,7 +127,7 @@ Admin and the command line answer, for a person and a file, whether they may ope
 
 | Id | Situation | Expected |
 | --- | --- | --- |
-| EAT-01 | The customer's IT follows the guides: invites Ada and Grace, they sign in with company accounts, Ada uploads and shares, Grace finds and downloads it in another browser, Ada's browser is approved for the Finance Team Drive, the loss of Ada's laptop is played and its browser revoked from another, Ada is suspended and her files handed to Grace, and the backup is restored into a separate environment | Every step works from the guides alone; the evidence below holds |
+| EAT-01 | The organization's IT follows the guides: invites Ada and Grace, they sign in with company accounts, Ada uploads and shares, Grace finds and downloads it in another browser, Ada's browser is approved for the Finance Team Drive, the loss of Ada's laptop is played and its browser revoked from another, Ada is suspended and her files handed to Grace, and the backup is restored into a separate environment | Every step works from the guides alone; the evidence below holds |
 | EAT-02 | The cookies, local storage and bound credential of Ada's approved browser are copied into another browser profile | The Finance sheet is refused there; with a software key, a copy of the whole profile is refused once the re-verification interval has passed; with DBSC, even a copy of the whole profile is refused |
 | EAT-03 | Ada's approved browser has the Finance sheet open when it is revoked from her phone's browser | Its connection closes within five seconds; nothing it sends afterwards is accepted; the audit names the revocation |
 | EAT-04 | Each of the three revocations of ENT-012, one after the other | Every way in that ENT-012 lists refuses what is no longer allowed; the person's other files and organizations are unaffected |
@@ -154,13 +154,13 @@ Admin and the command line answer, for a person and a file, whether they may ope
 
 ## 6. Changed from the plan, and open
 
-Changed, with the owner's answers of 2026-11-22:
+Changes recorded on 2026-11-22
 
 - **A page's key alone does not stop a copied browser.** It stops a copied cookie or credential. A key the browser keeps in its profile is copied with the whole profile, so the plan's binding is kept for browsers without DBSC, and the re-verification interval with WebAuthn bounds how long such a copy works (ENT-023); where the browser offers DBSC, the key is in hardware.
 - **Program interfaces are not covered by approving a browser.** The plan named them among the ways in to protect; a browser's approval cannot vouch for a program, so in this release they refuse protected content (ENT-024).
 - **No draft of protected content in the browser.** The plan keeps local drafts when saving fails; for protected files that would outlive a revocation (ENT-025).
 - **A backup cannot know what was revoked after it.** Checking "the latest revocations" on restore needs them kept outside the backup (ENT-042, ENT-043).
-- **Numbers are published defaults that administrators change.** By the owner's rule of 2026-11-22 a number is not asked: an approval lasts 90 days (ENT-021), WebAuthn is asked again after 16 hours (ENT-023), exporting asks every time (ENT-023), and a session lasts at most 14 days (ENT-011), each from the source named beside it and each a setting. A customer that wants shorter, 12-hour sessions for instance, sets them.
+- **Numbers are published defaults that administrators change.** An approval lasts 90 days (ENT-021), WebAuthn is asked again after 16 hours (ENT-023), exporting asks every time (ENT-023), and a session lasts at most 14 days (ENT-011), each from the source named beside it and each a setting. An organization that wants shorter, 12-hour sessions for instance, sets them.
 
 Open:
 

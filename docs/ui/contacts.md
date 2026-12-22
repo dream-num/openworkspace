@@ -20,7 +20,7 @@ Read from Google Contacts on 2026-11-20 in a window 2560×1313 CSS pixels, light
 
 ## Measured on 2026-11-23
 
-Read in the owner's Business Plus test organization ([references.md](references.md), rule 7) at 1868×1097 CSS pixels. Two test contacts with the same name and `example.com` addresses were created and merged; nothing else in the account is recorded.
+Read in a Business Plus test organization ([references.md](references.md), rule 7) at 1868×1097 CSS pixels. Two test contacts with the same name and `example.com` addresses were created and merged; nothing else in the account is recorded.
 
 | Part | Google Contacts |
 | --- | --- |

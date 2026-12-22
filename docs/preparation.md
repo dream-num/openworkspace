@@ -4,16 +4,16 @@ What has to be in place before the work is divided among people and agents and w
 
 A package that finds it needs something not listed here adds it here, in the commit that says so.
 
-## 1. Before the work is divided
+## 1. Development prerequisites
 
 | Step | Who | State |
 | --- | --- | --- |
-| Push the local commits to the shared repository and run `pnpm install` on each machine, since new packages were added. The first install asks which features this copy installs (`pnpm features` asks again) | The owner | To do |
-| The first run of CI on the shared repository passes: the jobs of [ci.yml](../.github/workflows/ci.yml): `docs` (links), `check` (checks, then unit tests on SQLite and PostgreSQL 15), `e2e-build` (builds the page and cover render page once), `e2e-shard` (three independent runners reuse that build, each running its shard on SQLite and, at night and by hand, on PostgreSQL 15), `e2e` (the required check that reports whether the build and all shards passed), and `image` (the container image builds with its layers cached, becomes ready, hands out the page and stops cleanly) when what it is built from changed or at night. A change to documents alone runs `docs` only. Every merge is judged by them | The owner starts it; whoever is free fixes what fails | Never run there |
-| Protect the branch the packages start from: a merge needs both jobs to pass, and goes through a pull request | The owner, in the repository's settings | To do |
-| Name who takes each package that can start ([roadmap](roadmap.md#what-several-agents-can-take-today)). Two packages that touch the same part go to people who talk, or one after the other | The owner | To do |
-| Keep the Univer development license current: `pnpm license:sync` when it is renewed. Once it lapses the server says so in the lines it prints at start, and exports fall back to the free tier | The owner | Current |
-| The reference screens still missing ([ui/references.md](ui/references.md)): the Admin console, a Meet call, an open Chat conversation, Gemini's side panel, Drive's viewer. Each needs the owner signed in to a Google Workspace account | The owner, with an agent measuring | Open; not blocking |
+| Install dependencies with `pnpm install` and select the features to include with `pnpm features` | Contributors | [Getting started](../README.md#quick-start) |
+| Run the checks that apply to the change | Contributors | [CI workflow](../.github/workflows/ci.yml) |
+| Require reviewed pull requests and passing checks on the target branch | Repository administrators | Branch protection |
+| Coordinate work on shared modules through the relevant issues | Contributors | [Package dependencies](roadmap.md#package-dependencies) |
+| Refresh the bundled Univer development license with `pnpm license:sync` when it rotates | Maintainers | See [decision 0007](decisions/0007-development-license.md) |
+| Measure UI references in a test organization and record any missing comparisons | Contributors | [Reference procedure](ui/references.md) |
 
 ## 2. Accounts, credentials and outside services
 
@@ -21,8 +21,8 @@ Nothing in this table is committed to the repository except the development lice
 
 | What | Needed by | When | Provided by | Where it goes |
 | --- | --- | --- | --- | --- |
-| Univer development license | Every developer, CI | Now | The owner, with `pnpm license:sync` | The generated `license.ts` files ([decision 0007](decisions/0007-development-license.md)) |
-| Univer license pair of a deployment | Any deployment other than a developer's | Before the first one | The owner | `UNIVER_LICENSE` and `UNIVER_LICENSE_KEY` |
+| Univer development license | Local development and CI | Included | Maintainers | Generated files only ([decision 0007](decisions/0007-development-license.md)) |
+| Univer license for other origins | Office deployments outside localhost and 127.0.0.1 | Before use | Deployment administrator | [Office license settings](guides/installation.md#configure-an-office-multi-node-license) |
 | A secret key per deployment | Every deployment | At installation | Whoever installs: `openssl rand -base64 32` | `WORKSPACE_SECRET_KEY`, backed up apart from the database ([installation](guides/installation.md#backing-up)) |
 | An OpenID Connect provider: a client id and secret, and the return address `<WORKSPACE_URL>/workspace-api/sign-in/oidc/callback` registered with it | W4 and every deployment shared by several people | Before the first shared deployment. Development and the tests use the stand-in provider in `tests/support/oidc-provider.mjs` | The owner, or the company's identity team (Keycloak, Microsoft Entra ID, Google) | `WORKSPACE_OIDC_*` ([accounts](guides/accounts.md#setting-up-accounts)) |
 | PostgreSQL 15 or later | A deployment that chooses it; the second end-to-end run in CI | At installation; CI has its own | Operations | `WORKSPACE_DATABASE_URL` |
@@ -30,7 +30,7 @@ Nothing in this table is committed to the repository except the development lice
 | Valkey 7.2 or later, or another server of the Redis protocol at 7.0 or later (a managed one, or Redis itself where a company already runs it) | Every cluster: the bus, the Univer SDK's pub/sub and session tickets (N3, N4) | When N3 starts | Operations | The cluster's settings, given to the roles that need them at joining |
 | PostgreSQL with a standby and automatic failover, managed or Patroni | Every cluster (N6) | Before the first cluster in production | Operations | `WORKSPACE_DATABASE_URL` |
 | A load balancer with a TLS certificate for the workspace's address | Every cluster (N7) | Before the first cluster | Operations | Its own configuration; examples come with N7 |
-| A Univer license for several nodes, for development and CI | N4, and every test of collaboration on more than one node | Before N4 | The owner, with `pnpm license:sync` | The generated `license.ts` files, as today |
+| Univer multi-node license | N4 live collaboration tests across machines | Before running the multi-node tests | Test administrator | Private test environment, as described in the [installation guide](guides/installation.md#configure-an-office-multi-node-license) |
 | The npm scope to publish the server and the optional services under (`@open-workspace` is free of packages today) | Installing with npm on machines of one's own (N0) | Before the first published release | The owner | The packages' names |
 | A Nextcloud to test against, with an account | W11 | When W11 starts | The owner | Settings W11 declares |
 | An account with at least one model provider or relay (OpenAI, Anthropic, Google, OpenRouter, DeepSeek, Qwen and the like), or the address of a model server the company runs; for translation in volume, a key for a machine translation service | A1, then Copilot (C1), minutes (R7), translation (A3), AI steps in flows | When A1 starts | The owner | Connections made in Admin › Apps › AI models, their keys sealed in the database ([design/models.md](design/models.md)) |
@@ -69,9 +69,8 @@ The open rows of [architecture.md, section 21](architecture.md#21-decisions-and-
 | The agent runtime for Copilot, and whether AG-UI is used | C1 | A comparison in C1 |
 | Chat on Matrix or written here | M1 after M1.0 | The verification M1.0 |
 | The models of the optional local speech service for Chinese and English, among those whose license allows commercial use ([licenses.md](licenses.md#models)) | R6 | The evaluation in R6 |
-| Patents on the codecs a recording is exported in (H.264, AAC), apart from their software licenses | R5's export | The owner, before an export other than WebM is offered |
-| The project's own license: the repository has none yet | Publishing (N0) | The owner ([decision 0019](decisions/0019-licenses.md#open)) |
-| The entry inside Nextcloud, a Nextcloud app under AGPLv3 in a repository of its own | W11 | W11, with the owner ([decision 0019](decisions/0019-licenses.md#open)) |
+| Patents on the codecs a recording is exported in (H.264, AAC), apart from their software licenses | R5's export | Review the target format before enabling an additional codec |
+| Packaging the Nextcloud integration | W11 | [Decision 0019](decisions/0019-licenses.md#open) |
 | Whether `api` and `collab` stay one role in a cluster or are split from the start | N5 | Measurements, with the owner ([design/cluster.md](design/cluster.md#open)) |
 | The wrapper of libmediasoupclient the apps start from | R10 | The app repositories |
 | The Temporal implementation | G4 | The support matrix in G4 |

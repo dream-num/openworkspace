@@ -1,6 +1,6 @@
 # 0094 Mentions: told after a delay that can be undone, and written in the editors as the SDK's own fields and ranges
 
-Date: 2026-12-10. Status: accepted, by the owner's decisions of that day; the stage named in point 8 and the names in code are proposed, and nothing of it is built. Extends [decision 0030](0030-people-and-mentions.md) (one directory, one card, one @ picker) and [decision 0052](0052-notifications-rendered-per-reader.md) (notifications told once by a business key).
+Date: 2026-12-10. Status: accepted. MN1 implemented delayed notifications and undo. The [mentions roadmap](../roadmap.md#one-drive-and-one-set-of-people) tracks editor support (MN2–MN4). Extends [decision 0030](0030-people-and-mentions.md) (one directory, one card, one @ picker) and [decision 0052](0052-notifications-rendered-per-reader.md) (notifications told once by a business key).
 
 ## Context
 
@@ -15,11 +15,11 @@ Decision 0030 gave every app one directory, one @ picker and one person card, an
 1. **One mention panel and one person card, in the editors too.** The panel that opens on @ and the card that opens on a name are the client core's, filled from the directory (decision 0030), in the body of a document, in a cell and the formula bar, in a shape and in a comment. No editor draws its own.
 2. **A mention is told after a delay, and can be undone before it.** The notifications module holds a mention for a delay the organization sets and drops it when the mention is removed before the delay ends. The author sees a notice of the platform, "will be notified in N seconds · Undo". The delay is a setting administrators change; its default is a published default of the industry, named with its source where the setting is written (the repository guide, "A number is not a question").
 3. **The notifications module holds the delay for every app.** A module publishes its mention as before and publishes its removal; holding, dropping and telling once are in one place. Chat and to-dos adopt it first. A person chooses whether a mention also raises an attention card.
-4. **In Office's text a mention is a `FIELD` that carries the person's id in its instruction**, in a document's body, in a cell's and the formula bar's text and in a shape, by the owner's integration note. The name shown is drawn from the id when read (PEO-004). Mentions are off inside a formula.
+4. **In Office's text a mention is a `FIELD` that carries the person's id in its instruction**, in a document's body, in a cell's and the formula bar's text and in a shape. The name shown is drawn from the id when read (PEO-004). Mentions are off inside a formula.
 5. **In a comment a mention is the comment's own `MENTION` range**, written by the same panel on the default comment editor.
 6. **The server reads mentions from committed content.** For text it compares the mentions before and after a commit; for a comment it reads the comment's content, not the SDK's list of mentions. It then publishes `office.mention.created` and the removal. A page cannot have someone told by saying so, and a mention written by a program through the document tools is told like a person's.
 7. **The card on a mention in a sent comment waits for the SDK.** Cards open on mentions in the body, in a comment being written and on a comment's author. Nothing is drawn over the SDK's comment panel to imitate the rest.
-8. **The stages of a decision this serves** (decision 0084, section 5): `notice`, since a mention is how a person learns that something concerns them, and `discuss`, since it brings them into the thread where the matter is discussed. Proposed with this record; the owner confirms it on its pull request.
+8. **The stages of a decision this serves** (decision 0084, section 5): `notice`, since a mention is how a person learns that something concerns them, and `discuss`, since it brings them into the thread where the matter is discussed. Proposed with this record.
 
 A mention still grants nothing (decision 0030, PEO-005), and is told once (PEO-006): the delay changes when, not how often.
 
@@ -41,7 +41,7 @@ A mention still grants nothing (decision 0030, PEO-005), and is told once (PEO-0
 
 ## Amendment, 2026-12-10: in Chat only the mention's own alert is held
 
-The owner, 2026-12-10, on the question of what Undo takes back in Chat (pull request #1302):
+The 2026-12-10 amendment covers what Undo takes back in Chat (pull request #1302).
 
 - **In Chat the message is delivered at once; only the mention's alert is held.** The message appears in the conversation and counts as an ordinary unread for everyone, the person named included. A notification of it as a plain message follows the conversation's own notification rules at once.
 - **What marks it as a mention for that person waits for the delay** and is dropped on Undo or when the mention is edited out: the browser's notification raised for a mention, the mention count as distinct from the unread count, the Mentions view, the entry in the person's agent's inbox, and the bell and the card. Whoever hears of mentions only therefore hears nothing until the delay ends.
@@ -52,11 +52,11 @@ Point 2 stands for every app: the delay and the undo are one mechanism in the no
 
 Chat does not expand a group into its members: a mention of a group marks and tells nobody there, before MN1 and since, so the rule for a group applies where a module expands one.
 
-Two details the owner settled after the second review of #1302, written in the designs of [notifications](../../modules/notifications/DESIGN.md#how-it-works) and [Chat](../../modules/chat/DESIGN.md): following a thread because one was named there is part of the mention, so that follow is made when the alert is raised and never after an Undo; and the marks of a member who muted the conversation, chose None there or paused notifications are held and dropped on Undo like anyone's, the alert telling them nothing when the delay ends. What such a member chose stays theirs: no event that others may read says it ([#1290](https://github.com/dream-num/openworkspace/issues/1290)).
+Two details settled after the second review of #1302, written in the designs of [notifications](../../modules/notifications/DESIGN.md#how-it-works) and [Chat](../../modules/chat/DESIGN.md): following a thread because one was named there is part of the mention, so that follow is made when the alert is raised and never after an Undo; and the marks of a member who muted the conversation, chose None there or paused notifications are held and dropped on Undo like anyone's, the alert telling them nothing when the delay ends. What such a member chose stays theirs: no event that others may read says it ([#1290](https://github.com/dream-num/openworkspace/issues/1290)).
 
 ## Amendment, 2026-12-11: mentioning someone who cannot open the document
 
-The owner, 2026-12-11, on the question MN2 raised ([#1291](https://github.com/dream-num/openworkspace/issues/1291)): it works as in Google Docs.
+The 2026-12-11 amendment addresses MN2 ([#1291](https://github.com/dream-num/openworkspace/issues/1291)). It follows Google Docs.
 
 - When the author picks a person who cannot read the document, the page says so before anything is written and offers **Share with them**, which opens sharing for that person with a role within what the author may grant, after which the mention is written and told as usual after the delay, or **Mention without notifying**, which writes the mention and tells nobody. Cancel writes nothing.
 - The dialog is the "who cannot open it" dialog OD3 moves into the platform ([#1288](https://github.com/dream-num/openworkspace/issues/1288)), built there or in a small step right after it; MN2's design and OD3 point to each other.
@@ -65,10 +65,10 @@ The owner, 2026-12-11, on the question MN2 raised ([#1291](https://github.com/dr
 
 ## Note, 2026-12-11: who is told of a mention in Office's text (MN2)
 
-The owner, 2026-12-11: a person is told only of a mention someone newly picks for them in that document, and once, as copying a Google document notifies nobody. Copying a document, a template, an import, duplicating a sheet, pasting or moving a mention, and restoring a version tell nobody. A mention taken out and put back before its delay ended, by a cut and paste or Undo and Redo, is the same mention: held again, its author still whoever made it, and told once; put back after the delay, it tells nobody again. A program writing a mention is an author picking it, and the person is told (point 6). [Office's design](../../modules/office/DESIGN.md#mentions-in-the-text-mn2) lists each case.
+As of 2026-12-11, a person is told only of a mention someone newly picks for them in that document, and once, as copying a Google document notifies nobody. Copying a document, a template, an import, duplicating a sheet, pasting or moving a mention, and restoring a version tell nobody. A mention taken out and put back before its delay ended, by a cut and paste or Undo and Redo, is the same mention: held again, its author still whoever made it, and told once; put back after the delay, it tells nobody again. A program writing a mention is an author picking it, and the person is told (point 6). [Office's design](../../modules/office/DESIGN.md#mentions-in-the-text-mn2) lists each case.
 
 ## Open
 
-- **Whether a mention is also delivered as a message in Chat.** First it is told by the bell and, where the person chose it, an attention card. Not decided; asked of the owner.
+- **Whether a mention is also delivered as a message in Chat.** First it is told by the bell and, where the person chose it, an attention card. Still open.
 - Mentions in text and in comments, written, reopened and synchronized between two editors, are verified on the pinned SDK (1.6.0) before MN2 and MN3 start.
 - Mentions in Google Docs and in its comments are still to be measured in the Business Plus test organization; the measures go to [ui/](../ui/README.md) with the packages that build them.

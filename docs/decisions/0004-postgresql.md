@@ -6,7 +6,7 @@ Date: 2026-11-20. Status: accepted. Adds to [0001](0001-stack.md) and replaces i
 
 [0001](0001-stack.md) put everything in SQLite and kept "the path to PostgreSQL open": repository interfaces per module, SQL only in the database layer, a setting that names the database. [0003](0003-requirements-baseline.md) confirmed "SQLite first" against the requirements, which recommend PostgreSQL for the first phase and, in their section on authorization, for the authorization relations.
 
-An open path is not an offer. A company that installs the workspace for several hundred people, on several server instances, with its own backup and monitoring for databases, has to be able to choose PostgreSQL on the day it installs, and to rely on it being tested. The owner of the project decided that it can.
+An open path is not an offer. A company that installs the workspace for several hundred people, on several server instances, with its own backup and monitoring for databases, has to be able to choose PostgreSQL on the day it installs, and to rely on it being tested.
 
 ## Decision
 
