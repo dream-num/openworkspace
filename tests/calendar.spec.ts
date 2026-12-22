@@ -779,23 +779,20 @@ test("an event attaches Open Meet video conferencing on save, opens the meeting,
 });
 
 test.describe("with accounts, default conferencing policy", () => {
-  test("an administrator enables default video conferencing in Admin › Calendar and new events with guests auto-attach Open Meet unless removed", async ({ browser }) => {
+  test("new events with guests auto-attach Open Meet unless removed", async ({ browser }) => {
     const pages = await prepareAccounts(browser, "Grace Hopper", "Ada Lovelace");
     const [hedy, grace] = pages;
     const stamp = Date.now().toString(36);
     const createdEvents: string[] = [];
-    let restoreSetting = false;
     try {
-      // (a) Admin enables calendar.defaultConferencing in Admin › Calendar.
       await visit(hedy, "#/admin");
       await openAdminPage(hedy, "Apps", "Mail, chat & calendar", "Calendar");
       const setting = hedy.getByRole("region", { name: "Default video conferencing" });
       await expect(setting).toBeVisible();
-      await setting.getByRole("button", { name: "Change" }).click();
-      await setting.getByRole("switch").check();
-      await setting.getByRole("button", { name: "Save" }).click();
       await expect(setting.locator(".ad-value")).toHaveText("On");
-      restoreSetting = true;
+      await setting.getByRole("button", { name: "Change" }).click();
+      await expect(setting.getByRole("switch")).toBeChecked();
+      await setting.getByRole("button", { name: "Cancel" }).click();
 
       // A guest selected on the grid and the default Meet policy survive the handoff to the full editor.
       await visit(grace, "#/calendar/week/2027-05-06");
@@ -808,6 +805,11 @@ test.describe("with accounts, default conferencing policy", () => {
       await expect(autoDialog.getByText("Open Meet video conferencing will be added when saved")).toBeVisible();
       await autoDialog.getByRole("button", { name: "More options" }).click();
       await expect(autoDialog.getByRole("list", { name: "Guests" })).toContainText("Hedy Lamarr");
+      await expect(autoDialog.getByText("Open Meet video conferencing will be added when saved")).toBeVisible();
+      const allDay = autoDialog.getByLabel("All day", { exact: true });
+      await allDay.check();
+      await expect(autoDialog.getByRole("button", { name: "Add Open Meet video conferencing" })).toBeVisible();
+      await allDay.uncheck();
       await expect(autoDialog.getByText("Open Meet video conferencing will be added when saved")).toBeVisible();
       await autoDialog.getByRole("button", { name: "Save", exact: true }).click();
       await expect(snackbar(grace, "Event saved")).toBeVisible();
@@ -864,17 +866,6 @@ test.describe("with accounts, default conferencing policy", () => {
     } finally {
       for (const eventId of createdEvents) {
         try { await call(grace, "calendar.event.delete", { event: eventId }); } catch { /* best-effort cleanup */ }
-      }
-      if (restoreSetting) {
-        try {
-          const listed = await call<{ key: string; own?: { version: number } }[]>(hedy, "admin.setting.list", { scope: "organization" });
-          const current = listed.find((entry) => entry.key === "calendar.defaultConferencing");
-          await call(hedy, "admin.setting.change", {
-            key: "calendar.defaultConferencing",
-            value: false,
-            expectedVersion: current?.own?.version ?? 0,
-          });
-        } catch { /* best-effort restore */ }
       }
       await closeAccounts(pages);
     }

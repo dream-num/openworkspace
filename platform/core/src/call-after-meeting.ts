@@ -7,7 +7,7 @@ import type { EventDefinition } from "./event.ts";
  *
  * - Linking a meeting to a Chat conversation/thread and posting the ONE set of minutes (WSA-056) back once as a
  *   standard Drive file card granting conversation members "can view" (default) or "can edit" access following
- *   membership (CHAT-040, CHAT-041), directly by default or after host review when "show me first" is set.
+ *   membership (CHAT-040, CHAT-041), after host review by default for new meetings.
  * - Tracking action items from hosted meetings until done, dismissed, muted by the owner (WSA-031), or past the
  *   follow-up window (default 30 days after due, section 8): private pre-due reminder to the owner, live status at
  *   the next occurrence's opening, and overdue notice to the host.
@@ -39,7 +39,7 @@ export interface MeetingConversationLink {
 
 /** Host's settings for posting meeting minutes back to the linked conversation. */
 export interface MeetingPostMinutesSettings {
-  /** When true ("show me first"), holds minutes for the host's in-person approval before posting. Default false. */
+  /** When true ("show me first"), holds minutes for the host's in-person approval before posting. Defaults to true for new meetings. */
   reviewBeforePost?: boolean;
   /** Access granted to conversation members on the posted minutes Drive card: "viewer" (default) or "editor". */
   share?: MinutesShareRole;
@@ -113,7 +113,7 @@ export const meetingPostMinutesSettingsSchema = {
   additionalProperties: false,
   description: "How meeting minutes are posted back to the meeting's linked conversation (AGH-180).",
   properties: {
-    reviewBeforePost: { type: "boolean", description: "When true ('show me first'), hold minutes for the host's review before posting. False posts automatically (default)." },
+    reviewBeforePost: { type: "boolean", description: "When true ('show me first'), hold minutes for the host's review before posting. New meetings default to review. False allows automatic posting." },
     share: { type: "string", enum: [...minutesShareRoles], description: "Access granted to conversation members on the minutes card: 'viewer' (default) or 'editor'." },
   },
 } as const satisfies JsonSchema;

@@ -127,6 +127,7 @@ async function setup() {
   let meetCount = 0;
   let docCount = 0;
   let beforeMeetCreate: (() => Promise<void>) | undefined;
+  const linked = { reviewBeforePost: false, unlinked: false };
   let beforeDocCreate: (() => Promise<void>) | undefined;
   let summaryById = new Map<string, { call: string; owner: string; revision: number; items: { id: string; kind: "decision" | "action"; text: string; evidence: { transcriptRevision: number; segmentId: string; startMs: number; endMs: number }[] }[]; document?: string }>();
 
@@ -135,6 +136,7 @@ async function setup() {
       { id: "calendar.freebusy.query" },
       { id: "calendar.event.create" },
       { id: "meet.meeting.create" },
+      { id: "meet.meeting.get" },
       { id: "office.document.create" },
       { id: "office.doc.write" },
     ],
@@ -154,6 +156,10 @@ async function setup() {
                 : [],
           })),
         };
+      }
+      if (id === "meet.meeting.get") {
+        const created = executed.find(entry => entry.capability === "meet.meeting.create")!;
+        return { meeting: { conversation: linked.unlinked ? undefined : created.input.conversation, postMinutes: { reviewBeforePost: linked.reviewBeforePost } } };
       }
       if (id === "meet.meeting.create") {
         if (beforeMeetCreate) await beforeMeetCreate();
@@ -209,7 +215,7 @@ async function setup() {
 
   const cap = (id: string) => meetings.capabilities(async () => ({ state: "ready" })).find((c) => c.definition.id === id)!;
   return {
-    space, root, meetings, cap, ctx, executed, scheduled, chat, repository, delegations, drive, summaryById,
+    space, root, meetings, cap, ctx, executed, scheduled, chat, repository, delegations, drive, summaryById, linked,
     setBeforeMeetCreate: (fn: (() => Promise<void>) | undefined) => { beforeMeetCreate = fn; },
     setBeforeDocCreate: (fn: (() => Promise<void>) | undefined) => { beforeDocCreate = fn; },
     advanceTo: (ms: number) => { clock = ms; },
@@ -349,7 +355,7 @@ test("B1: postMinutes blocks unappointed agents and non-organizer external files
   const proposed = await env.cap("chat.meeting.propose").run({
     conversation: env.space.id, thread: env.root.id, title: "Launch review", durationMinutes: 30,
   }, env.ctx("ada")) as { meeting: { id: string } };
-  await env.cap("chat.meeting.confirm").run({ conversation: env.space.id, meeting: proposed.meeting.id, slot: 0 }, env.ctx("ada"));
+  await env.cap("chat.meeting.confirm").run({ conversation: env.space.id, meeting: proposed.meeting.id, slot: 0, reviewMinutesFirst: false }, env.ctx("ada"));
 
   // Promote Bob to space manager to test non-organizer manager attaching an arbitrary external file.
   await env.chat.setRole(env.ctx("ada"), { conversation: env.space.id, user: "bob", role: "manager" });
@@ -376,11 +382,18 @@ test("B1: postMinutes blocks unappointed agents and non-organizer external files
     /must be a Drive document/,
   );
 
+  env.summaryById.set("sum-1", { call: "call-1", owner: "ada", revision: 1, items: [{ id: "i1", kind: "decision", text: "Private decision", evidence: [] }] });
+  const deliver = () => env.meetings.minutesDue("default", { conversation: env.space.id, meeting: proposed.meeting.id, summary: "sum-1" }, { id: "m1", correlationid: "m1" });
+  env.linked.reviewBeforePost = true;
+  assert.deepEqual(await deliver(), { posted: false, reason: "audience" });
+  env.linked.reviewBeforePost = false;
+  env.linked.unlinked = true;
+  assert.deepEqual(await deliver(), { posted: false, reason: "audience" });
+  assert.equal(env.counts().docCount, 0);
+  env.linked.unlinked = false;
   // If an uninvited member (Erin) joins with full history, automatic minutesDue withholds private transcript highlights (AGH-010).
   await env.chat.addMembers(env.ctx("ada"), { conversation: env.space.id, people: ["erin"], history: { mode: "all" } });
-  env.summaryById.set("sum-1", { call: "call-1", owner: "ada", revision: 1, items: [{ id: "i1", kind: "decision", text: "Private decision", evidence: [] }] });
-  const withheld = await env.meetings.minutesDue("default", { conversation: env.space.id, meeting: proposed.meeting.id, summary: "sum-1" }, { id: "m1", correlationid: "m1" });
-  assert.deepEqual(withheld, { posted: false, reason: "audience" });
+  assert.deepEqual(await deliver(), { posted: false, reason: "audience" });
 
   // Organizer in person posting an explicit valid Drive doc succeeds.
   const posted = await env.cap("chat.meeting.minutes.post").run({

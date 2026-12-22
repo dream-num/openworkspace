@@ -2,6 +2,7 @@
 export interface SetupFeature {
   id: string;
   withheld: boolean;
+  recommended?: boolean;
   setupIssue?: string;
   setupRequires?: string[];
   uses: { enabled?: boolean; proposal?: { model: string } }[];

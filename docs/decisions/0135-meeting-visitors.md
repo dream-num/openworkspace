@@ -1,4 +1,4 @@
-# 0133 Meeting visitors with shared links or personal invitations
+# 0135 Meeting visitors with shared links or personal invitations
 
 Date: 2026-12-22. Status: proposed. Decision stage **discuss**. RTC-022, RTC-026, GLB-028 and BP2.
 

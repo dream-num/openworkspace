@@ -587,9 +587,13 @@ test("Nested groups across Chat, mail delivery, Drive revocation and Calendar in
       await dialog.getByRole("button", { name: "Save", exact: true }).click();
       const response = await created;
       expect(response.ok(), await response.text()).toBe(true);
-      const { id } = await response.json();
+      const { id, attachments } = await response.json();
       const event = await call<{ attendees: { id: string }[] }>(nested.page, "calendar.event.get", { event: id });
       expect(event.attendees.map(person => person.id).filter(id => id !== owner)).toEqual([nested.id]);
+      const room = attachments.find((link: { type: string }) => link.type === "meet.meeting");
+      expect(room).toBeDefined();
+      const { meeting } = await call<{ meeting: { invitees: string[] } }>(page, "meet.meeting.get", { meeting: room.id });
+      expect(meeting.invitees).toEqual([nested.id]);
     });
   });
 });

@@ -237,6 +237,8 @@ div.md-row-actions { display: flex; justify-content: flex-end; gap: 8px; white-s
   font-size: var(--ow-font-size-13);
   line-height: var(--ow-font-line-20);
 }
+.md-recommendations { margin-block: 12px; overflow-wrap: anywhere; }
+.md-recording-consent { display: flex; align-items: flex-start; gap: 8px; }
 .md-skip-ai { display: grid; gap: 12px; justify-items: start; }
 .md-skip-ai .ow-ui-btn { max-width: 100%; white-space: normal; }
 .md-voice-section {

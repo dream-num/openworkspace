@@ -8,7 +8,7 @@ How this part is built. What it owns and where it stands is in [README.md](READM
 
 ## Visitors without an account
 
-RTC-022 and RTC-026 follow [decision 0133](../../docs/decisions/0133-meeting-visitors.md). Migration 879 adds a nullable expiry to each database's existing external invitation. The lifetime extends one maximum RTC call (24 hours) past issue or the scheduled end, whichever is later. An invitation without a deadline cannot authorize a visitor. Meet derives a passcode per invitation from the deployment secret. The link contains the code and invitation ID. Revoking and issuing again changes both the invitation ID and password.
+RTC-022 and RTC-026 follow [decision 0135](../../docs/decisions/0135-meeting-visitors.md). Migration 879 adds a nullable expiry to each database's existing external invitation. The lifetime extends one maximum RTC call (24 hours) past issue or the scheduled end, whichever is later. An invitation without a deadline cannot authorize a visitor. Meet derives a passcode per invitation from the deployment secret. The link contains the code and invitation ID. Revoking and issuing again changes both the invitation ID and password.
 
 Migration 880 adds a nullable shared link to the meeting on SQLite and PostgreSQL. It holds a generation ID, mode and expiry. Existing meetings acquire no shared link. Hosts and co-hosts issue one with `meet.guestlink.create` and withdraw it with `meet.guestlink.revoke`. Separate keys derive a URL token and a passcode from the generation ID. Only the explicit host action returns credentials. Ordinary meeting reads expose the policy and current mode to hosts. A change emits `meet.meeting.changed` and rechecks participants.
 

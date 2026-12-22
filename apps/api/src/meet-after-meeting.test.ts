@@ -878,6 +878,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
       meeting: spaceMeeting.id,
       slot: 0,
       minutesShare: "viewer",
+      reviewMinutesFirst: false,
     });
     assert.equal(confirmed.status, 200, JSON.stringify(confirmed.body));
     const meetId = (confirmed.body as { meeting: { meetId?: string; meetCode?: string } }).meeting.meetId!;

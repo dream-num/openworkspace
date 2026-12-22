@@ -891,6 +891,7 @@ export default {
   "chat.meeting.voted": "Voted",
   "chat.meeting.confirm": "Confirm",
   "chat.meeting.chosen": "Confirmed",
+  "chat.meeting.reviewMinutes": "Review minutes before posting",
   "chat.meeting.minutesAccess": "Minutes access for space",
   "chat.joinApproval": "Require manager approval to join",
   "chat.joinApprovalMeans": "Members who browse this space request to join, and any manager decides.",

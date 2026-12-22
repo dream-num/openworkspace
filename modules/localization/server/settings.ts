@@ -51,7 +51,7 @@ export const settings: ServerConfigDefinition[] = [{
   ...preferences, key: keys.timeZone, type: "string", env: "WORKSPACE_TIME_DEFAULT_ZONE", default: productDefaults.timeZone,
   label: "Time zone", description: "The IANA time zone used to display times and as the default for new work.", normalize: timeZone,
 }, {
-  ...preferences, key: keys.followDevice, type: "boolean", default: false,
+  ...preferences, key: keys.followDevice, type: "boolean", default: true,
   label: "Follow this device", description: "Use the device's time zone for personal display whenever the organization allows it.",
 }, {
   ...policy, key: keys.currencyDisplay, type: "enum", options: [...currencyDisplays],

@@ -25,10 +25,15 @@ test("personal preferences resolve field by field, with locks, narrowing and ver
   const ada = await person("ada", "owner");
   const grace = await person("grace", "member");
   const set = (input: object) => capability(update, input, grace);
+  const device = { deviceTimeZone: "Europe/London" };
+  const fresh = (await capability(get, device, grace)).body;
+  assert.equal(fresh.preferences.followDevice.value, true);
+  assert.equal(fresh.context.timeZone, device.deviceTimeZone);
   const zone = { value: "Asia/Tokyo", expectedVersion: 0 };
   assert.equal((await set({ changes: { uiLocale: { value: "zh-CN", expectedVersion: 0 }, timeZone: zone } })).status, 200);
   assert.equal((await capability(admin, { key: keys.formatLocale, value: "de-DE", expectedVersion: 0 }, ada)).status, 200);
-  const before = (await capability(get, {}, grace)).body;
+  const before = (await capability(get, device, grace)).body;
+  assert.equal(before.preferences.followDevice.value, false);
   assert.deepEqual([before.context.uiLocale, before.context.formatLocale, before.context.timeZone], ["zh-CN", "de-DE", "Asia/Tokyo"]);
   assert.equal(before.preferences.formatLocale.source, "organization");
   assert.equal((await capability(admin, { key: keys.timeZone, value: "UTC", lock: "Working hours", expectedVersion: 0 }, ada)).status, 200);

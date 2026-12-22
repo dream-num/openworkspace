@@ -180,6 +180,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
         conversation, meeting: proposed.meeting.id, slot: 0, minutesShare: "viewer",
       }, ada);
       assert.equal(confirmed.meeting.state, "scheduled");
+      assert.equal(confirmed.meeting.reviewMinutesFirst, true);
       assert.ok(confirmed.meeting.calendarEventId);
       assert.ok(confirmed.meeting.meetId);
       assert.ok(confirmed.meeting.meetLink?.startsWith("#/meet/"));

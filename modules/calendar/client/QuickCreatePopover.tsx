@@ -88,9 +88,10 @@ export function QuickCreatePopover({ people, services, draft, anchor, calendars,
   const [taskList, setTaskList] = useState(todoLists.find(entry => entry.id === draft.calendar && entry.access !== "read")?.id ?? todoLists.find((entry) => entry.primary)?.id ?? todoLists[0]?.id ?? "");
   const [guests, setGuests] = useState(draft.attendees ?? []);
   const [meetingChoice, setAddMeeting] = useState(draft.addMeeting);
-  const addMeeting = canAddMeet && (meetingChoice ?? (!allDay && guests.length > 0 && calendars.some(entry => entry.defaultConferencing)));
   const [timeZone, setTimeZone] = useState(zone);
   const slot: EventSlot = { date: startDate, endDate, startTime, endTime, allDay };
+  const autoMeeting = !allDay && guests.length > 0 && calendars.some(entry => entry.defaultConferencing) && !invalidMeeting(slot, timeZone, services.maxDuration);
+  const addMeeting = canAddMeet && (meetingChoice ?? autoMeeting);
   const meeting = mode === "event" && addMeeting;
   const [docked, setDocked] = useState(false);
   const Card = mode === "event" && (meeting || guests.length > 0) && availabilityCard(session?.servicesOff);

@@ -1,7 +1,7 @@
 # Open Workspace supplementary requirements: the agent as meeting host and space manager
 
-Version: 1.0
-Date: 2026-12-04
+Version: 1.1
+Date: 2026-12-22
 Main documents: [the Workspace Agent](requirements-workspace-agent.md) v1.8, [permissions and consent for agents](requirements-agent-permissions.md) v1.4, [calls, Meet and meeting records](requirements-rtc-meet.md) v1.4, [Chat](requirements-chat.md) v1.2, [chat platforms](requirements-chat-bridges.md) v1.0, [voice input](requirements-voice-input.md) v1.1
 For: product, the Copilot module, RTC, Meet and the media service, transcription and the models module, Chat, to-dos and Calendar, knowledge, identity and authorization, Admin, testing
 
@@ -353,7 +353,7 @@ A host act by the agent is shown as its own, "Mochi · Ada's agent muted Bob", t
 ### 5.9 After the meeting (MA9)
 
 **AGH-180 P0 Posted back to the meeting's conversation**
-Where the meeting belongs to a Chat conversation, started from it or arranged in it (AGH-251), the agent posts the decisions, the action items and a link to the minutes into that thread, once, labeled as the agent's. The host chooses when appointing whether this is posted directly, which is the default, or shown to them first.
+Where the meeting belongs to a Chat conversation, started from it or arranged in it (AGH-251), the agent posts the decisions, the action items and a link to the minutes into that thread, once, labeled as the agent's. New meetings show the host the minutes first. The host can opt into direct posting.
 
 The minutes, and any document the agent posts into a conversation, are sent as a card like a Drive file's card (CHAT-040). Posting one gives the conversation's members access to it by itself, as a grant to the conversation that follows its membership (CHAT-041): the card is sent as "can view", the default, or "can edit", chosen by the host when appointing or by whoever asked for the post, within the file's settings and the organization's policy. The card's cover is asked for again each time a reader enters the conversation, so that it shows the document as it is now. What the post says in words is cut by AGH-010 to what the conversation's members may read.
 
@@ -625,7 +625,7 @@ The [roadmap](roadmap.md#the-agent-as-host-and-manager) keeps their order, needs
 7. The live transcript is kept as the host's transcript of the meeting while the hosting agent takes notes, and dropped at the end of the call otherwise (AGH-114).
 8. Without an agent, each participant turns captions on for themselves and nobody else is told (AGH-113).
 9. An action item its owner accepted aloud is marked "accepted in the meeting" and still waits for that owner's confirmation (AGH-182).
-10. The minutes are posted back to the meeting's conversation without the host's review by default, with "show me first" as the host's choice. Posting a document into a conversation gives its members access by itself; the card is sent as "can view" or "can edit". A document shared into a conversation is always a card like a Drive file's, and its cover is asked for again each time the conversation is entered (AGH-180).
+10. New meetings hold minutes for host review before posting to the linked conversation. The host may opt into automatic posting. Existing meetings keep their posting preferences. Posting a document into a conversation gives its members access by itself; the card is sent as "can view" or "can edit". A document shared into a conversation is always a card like a Drive file's, and its cover is asked for again each time the conversation is entered (AGH-180).
 11. A member who cannot come may send their agent unless the host refuses it for that meeting, and an attending agent hears the room without the host turning hearing on (AGH-190, AGH-191).
 12. A managing agent never does these by itself, whatever managed mode's rules say: removing a member, removing another's message, changing the space's settings, managers or guests, adding an app, granting access to a file other than by posting its card as item 10 says (AGH-227).
 13. The agent stops a recording it started when the meeting closes, and asks before stopping one a person started (AGH-171).
