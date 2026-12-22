@@ -58,6 +58,7 @@
 .cp-conversation { position: relative; display: flex; flex-direction: column; flex: 1; min-height: 0; }
 .cp-dock { flex: 0 0 auto; display: flex; flex-direction: column; padding-block-start: 4px; }
 .cp-composer { anchor-name: --ow-attention-dock; }
+.cp-ask { anchor-name: --ow-attention-review; }
 .cp-popover-menu .cp-context { inline-size: 184px; margin: 4px 10px; color: var(--ow-color-on-surface-variant); overflow-wrap: anywhere;
   font: var(--ow-font-size-12)/var(--ow-font-line-16) var(--ow-font-family-body); }
 .cp-composer > .cp-context, .cp-source-bar { align-self: flex-start; max-width: 100%; box-sizing: border-box; margin: 0; padding: 6px 10px;

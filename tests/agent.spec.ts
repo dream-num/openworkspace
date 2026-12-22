@@ -512,7 +512,7 @@ for (const review of [false, true]) {
   });
 }
 
-test("a notification stays visible without covering the agent's composer or inline approval", async ({ page, request }) => {
+test("a notification stays visible without covering the agent's composer or inline approval", async ({ page, request }, info) => {
   const api = ok(request);
   const prefs = await api("notifications.attention.preferences.get", {});
   const rule = (await api("copilot.policy.get", {})).find((entry: { key: string }) => entry.key === "copilot.agentWriteActions");
@@ -555,6 +555,13 @@ test("a notification stays visible without covering the agent's composer or inli
     await expect(allow).toHaveCSS("color", "rgb(255, 255, 255)");
     await allow.click({ trial: true });
     await page.setViewportSize({ width: 1440, height: 900 });
+    await expect(card).toHaveCSS("position", "fixed");
+    await expect.poll(async () => {
+      const notice = await card.boundingBox();
+      const actions = await ask.locator(".cp-ask-actions").boundingBox();
+      return !!notice && !!actions && notice.y + notice.height <= actions.y;
+    }).toBe(true);
+    await info.attach("notification-above-agent-approval", { body: await page.screenshot(), contentType: "image/png" });
     await allow.click();
     // A returning agent can have older folder actions in its conversation.
     const turn = (prompt: string) => page.locator(".cp-turn").filter({ has: page.getByText(prompt, { exact: true }) }).last();
