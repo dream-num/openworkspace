@@ -6,11 +6,11 @@
   <img src="docs/assets/readme/logo-light.svg" alt="Open Workspace" width="286" />
 </picture>
 
-<h1>Build your own agentic workspace</h1>
+<h1>An agentic workspace for your organization</h1>
 
 <p>
-  Open Workspace brings Office, files, communication, meetings and automation into one place.<br />
-  Your team works together here, and agents can read sources, edit files and follow up on tasks.
+  Open Workspace brings Office, files, communication, meetings, and automation into one place.<br />
+  Your team and AI agents work together with shared context and permissions, on your own infrastructure.
 </p>
 
 <p><a href="#quick-start">Quick&nbsp;start</a> &nbsp;·&nbsp; <a href="#a-quick-tour">Tour</a> &nbsp;·&nbsp; <a href="#mcp-and-cli-access">MCP&nbsp;&amp;&nbsp;CLI</a> &nbsp;·&nbsp; <a href="#whats-included">What's&nbsp;included</a> &nbsp;·&nbsp; <a href="#documentation">Docs</a></p>
@@ -157,11 +157,13 @@ Open Workspace supports **OpenID Connect** and **SAML 2.0** for single sign-on, 
 
 ### MCP and CLI access
 
-HTTP, MCP, the `ows` CLI, and Flows use the same [capability catalog](docs/guides/mcp.md), permission checks, and audit log. The catalog lists which interfaces support each operation.
+HTTP, MCP, the `ows` CLI, and Flows use the same [capability catalog](docs/guides/mcp.md), permission checks, and audit log. The catalog lists the interfaces available for each operation. For example, only HTTP and the CLI support changes to approval categories.
 
-External agents connect to `POST /workspace-api/mcp` over Streamable HTTP. Administrators manage client access in **Admin → Security → App access control**. Users can revoke a connection in **My agents**.
+MCP clients such as Claude Code and OpenClaw connect to `POST /workspace-api/mcp` over Streamable HTTP. In accounts mode, clients can register dynamically and request access through [OAuth 2.1 with PKCE](docs/decisions/0023-apps-sign-in-with-oauth.md). Each client acts within the permissions of the user who approved it.
 
-From the repository root, run `pnpm ows` to connect to an existing workspace. Replace `https://workspace.example.com` with your server URL.
+Administrators manage client access in **Admin → Security → App access control**. Users can revoke a connection in **My agents**.
+
+From a source checkout, use `pnpm ows` or `pnpm cli` to connect to an existing workspace. Replace `https://workspace.example.com` with your server URL.
 
 ```sh
 pnpm ows login --server https://workspace.example.com
@@ -180,7 +182,7 @@ The first npm beta will offer two packages. Both include the `ows` command, so y
 - **Host a workspace** with `openworkspace.io`. It includes the server, web apps, and CLI. Run `ows start` to launch it.
 - **Connect to an existing workspace** with `@openworkspace.io/cli`. Sign in with `ows login --server https://workspace.example.com`.
 
-Host commands such as `ows service install` require the full package. The TypeScript client and extension SDK are available from source.
+Host commands such as `ows service install` require the full package. Use `ows --help` to list commands and `ows --version` to check your version. The [TypeScript client](packages/client/README.md) (`@open-workspace/client`) and [extension SDK](apps/sdk/README.md) are available from source.
 
 - **Remote workspace client:** `ows login` / `logout` / `status` / `whoami`, `ows capabilities`, `ows <module> <noun> <verb>` (mapped directly from the server catalog), `ows call <id>`, `ows files [upload|download]`, `ows sites [push|publish]`, `ows task <id> [--wait]`, `ows request wait <id>`, `ows events tail`, `ows skills [list|get]`, `ows setup`.
 - **Server & host operations:** `ows start`, `ows install`, `ows service install`, `ows https init|renew|export|trust|enroll`, `ows firewall [rules|show|watch]`, `ows backup` / `backup verify` / `restore`, `ows upgrade [--check|--rollback|status]`, `ows license set`, `ows admin first <email>`, `ows account recover <email>`, `ows add mail|chat|media|recorder|speech|llm`, and cluster commands (`ows cluster enable|status`, `ows init`, `ows token create`, `ows join`, `ows status`, `ows leave`, `ows node remove`, `ows lb nginx|haproxy`).
@@ -193,17 +195,17 @@ Host commands such as `ows service install` require the full package. The TypeSc
 
 | Area | What you get |
 | --- | --- |
-| **Drive** | My Drive, Shared Drives, Drive-style search syntax, resumable chunked uploads, file covers, sensitivity labels, retention rules and legal holds, a non-destructive image editor, and Nextcloud mounting. |
-| **Office** | Docs, Smart Docs, Sheets, Slides, Smart Tables, Whiteboards, and PDFs on the Univer Office SDK with real-time editing, comments, version history, private worktrees, and Office/PDF conversion. |
+| **Drive** | My Drive, Shared Drives, Drive-style search syntax, resumable chunked uploads, file parts, file covers, sensitivity labels, retention rules and legal holds, a non-destructive image editor, and Nextcloud mounting. |
+| **Office** | Docs, Smart Docs, Sheets, Slides, Smart Tables, Whiteboards, and PDFs on the [Univer Office SDK](https://github.com/dream-num/univer) with real-time editing, comments, version history, private worktrees, and Office/PDF conversion. |
 | **Projects & Approvals** | [Projects](modules/projects/README.md) with milestones, Gantt schedules, linked chats and files, relationship graphs, [Approvals](modules/approvals/README.md), and progress reports or retrospectives (with or without AI). |
-| **Chat** | DMs, group chats, spaces, threads, Drive-backed files, voice messages, screen capture, auto-translation, space agents, and bridges for Slack, Feishu/Lark, DingTalk, WeCom, Discord, Teams, Google Chat, and webhooks. |
+| **Chat** | DMs, group chats, spaces, threads, Drive-backed files, voice messages, screen capture and recording, auto-translation, space agents, and bridges for Slack, Feishu/Lark, DingTalk, WeCom, Discord, Teams, Google Chat, and webhooks. |
 | **Meet** | Video calls, screen sharing, picture-in-picture, live captions, multi-track recording, speech transcription, cited AI minutes, and optional agent hosting. |
 | **Mail** | Unified webmail with conversations, labels, and search over four backends: the native Apache-2.0 Rust mail engine (`open-workspace-mail`), Gmail, Microsoft 365, or IMAP/SMTP (plus IMAP migration). |
-| **Calendar, Tasks & Contacts** | Shared calendars, availability, and coexistence with Google Calendar, Microsoft 365, and CalDAV; Tasks linked across meetings, chat, and flows; Contacts with vCard import and CardDAV. |
+| **Calendar, Tasks & Contacts** | Shared calendars, availability, invitations, and coexistence with Google Calendar, Microsoft 365, and CalDAV; Tasks linked across meetings, chat, and flows; Contacts with vCard import and CardDAV. |
 | **Sites & Forms** | Team sites with drafts, previews, releases, and Sheets bindings; Forms mapped 1:1 to Smart Tables with four-tier audience isolation. |
 | **Flows** | Visual cross-app workflow builder on Open Workflow DSL 1.0 with pre-run checks, approval waits, webhooks, connectors, and agent steps. |
-| **Knowledge & AI** | Full-text (`FTS5` / `tsvector`) and vector (`sqlite-vec` / `pgvector`) search, research notebooks, `schema.org` ontology, bitemporal knowledge graph, unified model routing, privacy-safe learning exports (never scoring individuals), and C2PA / GB 45438-2025 / EU AI Act marking. |
-| **Admin & Platform** | Built-in accounts (passkeys & passwords), OIDC SSO, SCIM 2.0, OAuth 2.1, multi-org management, department trees, dynamic groups, audit logs, data regions, portal embedding (`embed/picker`, `embed/editor`), branding, and replaceable interface packs. |
+| **Knowledge & AI** | [Copilot and Workspace Agent](modules/copilot/README.md) with pending change review and prompt injection checks, full-text (`FTS5` / `tsvector`) and vector (`sqlite-vec` / `pgvector`) search, research notebooks, `schema.org` ontology, bitemporal knowledge graph, unified model routing, privacy-safe learning exports (never scoring individuals), and C2PA / GB 45438-2025 / EU AI Act marking. |
+| **Admin & Platform** | Built-in accounts (passkeys & passwords), OIDC SSO, SCIM 2.0, OAuth 2.1, multi-org management, department trees, dynamic groups, audit logs, data regions, portal embedding (`embed/picker`, `embed/editor`), branding, English and Simplified Chinese, and [replaceable interface packs](docs/ui/README.md) with the Google layout by default. |
 
 <details>
 <summary><strong>Preview the Drive &amp; full app launcher</strong></summary>
@@ -241,60 +243,132 @@ Open Workspace maintains one internal data model and exchanges open standards at
   <img src="docs/assets/readme/illustration-selfhost.webp" alt="A single compact self-hosted machine connecting a team's laptops, phones, databases, and terminal tools" width="640" />
 </p>
 
-Requires **Node.js 24.7.0 or later** and **pnpm 12.29.0**.
+[Local network](#collaborate-on-your-local-network) · [App selection](#choose-which-apps-to-install) · [Docker Compose](#run-with-docker-compose) · [Startup options](#useful-startup-options) · [Storage](#database-and-storage) · [Hardware](#hardware-requirements) · [Services](#optional-services)
+
+### Run locally
+
+Start with **Node.js 24.7.0 or later** and **pnpm 12.29.0**. The first run builds the web app and starts a multi-user workspace with built-in Chat and SQLite in `.data/`. No separate database or AI model is required.
+
+All apps are enabled by default. To [choose your apps](#choose-which-apps-to-install) before the first build, run `pnpm features --interactive` between `pnpm install` and `pnpm start`.
 
 ```sh
+git clone https://github.com/dream-num/openworkspace.git
+cd openworkspace
 pnpm install --frozen-lockfile
 pnpm start
 ```
 
-That builds the client if needed, initializes SQLite in `.data/`, brings up the workspace in multi-user accounts mode with built-in Chat and local companion services (Meet media, call voice, optional recording, and file covers), and prints a one-time setup link in your terminal.
+1. If the installer offers to download the optional [meeting recording tools](docs/guides/installation.md#local-recording), press Enter to skip. You can add them later with `pnpm recorder:install`.
+2. Open the **Setup link** printed in the terminal. Create your organization and first administrator account with a password or passkey. Keep this one-time link private.
+3. Open the **Local** address on this computer. It defaults to `http://localhost:3010` and uses the next free port through 3030 if needed.
 
-Open the **Local** address on this computer. To edit together over the LAN, restart with `pnpm start --https`, [enroll the other devices](docs/guides/installation.md#https-on-a-private-ipv4-address) and share the **Network** address. Keep the one-time setup link private. A single collaboration server can serve multiple editors with the [free Office license](docs/guides/installation.md#automatic-office-license).
+### Collaborate on your local network
 
-On your first install, the terminal asks if you want to download optional [local meeting recording tools](docs/guides/installation.md#local-recording). Press Enter to skip, or run `pnpm recorder:install` later. (Only a deployment administrator can turn recording on across organizations.)
+Your team can edit Office files together on one server with the [free Univer license](#univer-office-sdk). No manual license upload is needed.
+
+A passkey created on `localhost` won’t work at the LAN IP address. If it’s your only sign-in method, sign in again on `localhost` and create a password in **Settings → Signing in and security** before switching.
+
+If the local server is running, stop it with Ctrl+C, then start it over HTTPS.
+
+```sh
+pnpm start --https
+```
+
+1. **Check the Network address.** Open Workspace detects your private IPv4 address and prints an HTTPS URL under **Network**. To specify an address and port, use `pnpm start --https --ip 192.168.1.20 --port 3010` with your own LAN IP.
+2. **Trust the certificate on the host.** Use `pnpm start --https --trust` on first launch to install the local root certificate on this computer. The certificate authority lives in `.data/lan-https/` by default. If this is a new workspace, open the private **Setup link** to create the administrator account.
+3. **Enroll each device.** In **Admin → Account → HTTPS and device trust → Private device enrollment**, create a [one-time QR code](docs/guides/installation.md#public-https-and-private-device-enrollment) for each device. Scan it, verify the root certificate’s SHA-256 fingerprint against the host terminal, then [trust the certificate](docs/guides/installation.md#https-on-a-private-ipv4-address) on that device.
+4. **Invite your team.** In **Admin → Directory → Users**, email invitations or copy each person’s invite link. Use the same **Network** URL on the host and all enrolled devices. Trusted HTTPS also enables camera and microphone access in the browser.
+
+The [LAN HTTPS listener](docs/guides/installation.md#https-on-a-private-ipv4-address) accepts private IPv4 addresses in `10.0.0.0/8`, `172.16.0.0/12`, and `192.168.0.0/16`. It requires accounts and cannot be combined with `--local`.
+
+### Choose which apps to install
+
+Run `pnpm features` to see the current selection. To change it, stop the server and open the interactive checklist in a terminal.
+
+```sh
+pnpm features --interactive
+```
+
+Use <kbd>↑</kbd> and <kbd>↓</kbd> to move, <kbd>Space</kbd> to toggle a feature, and <kbd>Enter</kbd> to save. Press <kbd>Esc</kbd> to cancel. Core modules and at least one interface pack stay enabled.
+
+![English terminal showing the feature picker with Recording, Transcription, and Meeting minutes unchecked.](docs/assets/readme/features-terminal.webp)
+
+Turning off **Recording** also turns off **Transcription** and **Meeting minutes**. Selecting a feature adds its required modules automatically.
+
+| Command | Effect |
+| --- | --- |
+| `pnpm features --list` | Show enabled and disabled features and their IDs. |
+| `pnpm features --only office,mail` | Keep the core, Office, Mail, and their dependencies. |
+| `pnpm features --without chat,meet` | Remove Chat and Meet from the current selection, along with anything that requires them. |
+| `pnpm features --all` | Restore the full selection. |
+
+Your selection is saved in `workspace.features.json`, which Git ignores. It controls what the server loads and what the web app includes. The installed npm packages stay the same.
+
+Run `pnpm start` for the first build. **If you already have a build**, run `pnpm start --build` to refresh the web app. Add `--https` for LAN access.
+
+For automated builds, set `WORKSPACE_FEATURES=office,mail` in the build environment to override the saved selection. Docker builds accept the same list via `--build-arg WORKSPACE_FEATURES=office,mail`.
 
 ### Run with Docker Compose
 
+Run these commands from the repository root in Bash or Zsh. Enter a strong, URL-safe password when prompted. Reuse it whenever you start the same database volume.
+
 ```sh
-POSTGRES_PASSWORD=change-me docker compose up -d
+printf 'PostgreSQL password: '
+read -rs POSTGRES_PASSWORD
+export POSTGRES_PASSWORD
+printf '\n'
+docker compose up -d
+docker compose ps
 ```
 
-Starts Open Workspace alongside PostgreSQL on `http://localhost:3010`. Unauthenticated health checks are exposed at `/workspace-api/health/live` and `/workspace-api/health/ready`. See [docs/guides/installation.md](docs/guides/installation.md) for reverse proxies, TLS, and backup routines.
+Open `http://localhost:3010`. [Compose](compose.yaml) runs the workspace and PostgreSQL with separate persistent volumes. Use `docker compose logs workspace` to troubleshoot startup. The endpoints `/workspace-api/health/live` and `/workspace-api/health/ready` work without signing in.
+
+**The default Compose setup is for local access.** It publishes the port on the loopback interface and runs without sign-in. Before sharing it, configure [authentication](docs/guides/accounts.md) in the `workspace` service environment, set `WORKSPACE_URL` to your public HTTPS URL, and put a TLS reverse proxy in front. See the [container guide](docs/guides/installation.md#running-it-in-a-container) for build options and companion services.
 
 ### Useful startup options
 
-Pass `--open` to launch the setup link in your browser, `--port <number>` to pin a port, or `--help` for every flag. Environment variables in `.env.local` load automatically.
+Run `pnpm start --help` for all flags. The server reads environment variables and `.env.local` automatically. See the [configuration example](.env.example) and [accounts guide](docs/guides/accounts.md) for OpenID Connect (`WORKSPACE_AUTH=oidc`) and SCIM 2.0 provisioning.
 
 | Command | What it does |
 | --- | --- |
-| `pnpm start` | Build if needed and start the full workspace on the first free port in `3010–3030`. |
-| `pnpm start --https` | Serve over LAN HTTPS (`https://<ip>:<port>`) with an auto-generated local CA in `.data/lan-https/` so cameras, microphones, passkeys, and **Admin › HTTPS and device trust** work across devices. Pass `--ip <ipv4>` to override detection, or `--trust` to trust the CA locally. |
-| `pnpm start --minimal` | Start the core workspace without local Meet media, call-voice, recording, or file covers. |
-| `pnpm start --no-recorder` | Skip the local recorder for this run (or set `WORKSPACE_LOCAL_RECORDER=off pnpm install` to persist). |
-| `pnpm start --only <list>` | Run core plus only the named features (or `--without <list>` to leave specific features out). |
-| `pnpm start --fresh` | Boot against a clean temporary directory (`.data/fresh-*`) to test first-run setup safely. |
-| `pnpm start --local` | Run in single-user local mode (`WORKSPACE_AUTH=local`) with no sign-in required. |
-| `pnpm dev` | Run Vite and the API server together with hot reload (supports `--accounts`, `--local`, `--fresh`, `--open`, `--no-covers`, `--port`; use `pnpm dev:web` or `pnpm serve` to run either side alone). |
+| `pnpm start --open` | Open the setup link or workspace in your browser. |
+| `pnpm start --port 3020` | Use a fixed port. |
+| `pnpm start --local` | Run as a single user without sign-in (`WORKSPACE_AUTH=local`). |
+| `pnpm start --fresh` | Try first-run setup with a new data directory under `.data/fresh-*`. Use the default SQLite configuration for an isolated database. |
+| `pnpm start --only office,mail` | Limit the installed server modules to the core, Office, Mail, and their dependencies for this run. This cannot enable apps omitted with `pnpm features`. |
+| `pnpm start --without chat,meet` | Run all installed server modules except Chat, Meet, and anything that requires them. The saved selection stays unchanged. |
+| `pnpm start --minimal` | Skip local Meet media, call voice, recording, and file covers. |
+| `pnpm start --no-recorder` | Skip the recorder for this run. To skip the tools during installation and remember that choice, use `WORKSPACE_LOCAL_RECORDER=off pnpm install`. |
 
-### Sizing, storage, and optional services
+For development, `pnpm dev` starts Vite and the API with hot reload. It accepts `--accounts`, `--local`, `--fresh`, `--open`, `--no-covers`, and `--port`. Use `pnpm dev:web` for the frontend alone or `pnpm serve` for the API alone.
 
-SQLite in `.data/` (`WORKSPACE_DATA`) runs out of the box with nothing else to install. Past 50 seats, switch to PostgreSQL 15+ via `WORKSPACE_DATABASE=postgres` and `WORKSPACE_DATABASE_URL` (`pnpm postgres` starts a local dev database, and `pnpm db:move` copies data over from SQLite). A single machine handles up to 300 seats. See the [hardware and database sizing guide](docs/guides/performance.md) for measured numbers.
+### Database and storage
 
-Binary files live on local disk or any S3-compatible store (`pnpm storage:move`). Built-in passkeys and passwords handle authentication by default, with OpenID Connect SSO (`WORKSPACE_AUTH=oidc`) and SCIM 2.0 ready when you want them ([.env.example](.env.example), [docs/guides/accounts.md](docs/guides/accounts.md)). Fresh installs turn on every module, and you can pare them down anytime with `pnpm features --list`, `--only office,mail`, `--without chat,meet`, `--all`, or `--interactive` (stored in git-ignored `workspace.features.json`).
+- **SQLite** stores workspace data in `.data/` by default. Set `WORKSPACE_DATA` to use another directory.
+- **PostgreSQL 15+** is recommended above 50 seats. Set `WORKSPACE_DATABASE=postgres` and `WORKSPACE_DATABASE_URL` before starting a new workspace. For development, `pnpm postgres` starts a local database and prints the settings.
+- **File storage** defaults to local disk. Use `pnpm storage:move` to [copy existing files to S3-compatible storage](docs/guides/installation.md#copying-file-bytes-to-s3).
 
-<details>
-<summary><strong>Optional companion services (<code>services/</code>)</strong></summary>
+For an existing SQLite workspace, [back up the data](docs/guides/installation.md#backing-up) and check the [migration requirements](docs/guides/installation.md#moving-from-sqlite-to-postgresql) before running `pnpm db:move`. Stop the server and workers first and use an empty target database. With the bundled SDK, a populated native Office collaboration store blocks migration.
 
-<br />
+### Hardware requirements
 
-Heavy runtimes stay out of the core install and connect by URL ([decision 0016](docs/decisions/0016-heavy-work-optional-and-queued.md)):
+Use these [single-machine sizing estimates](docs/guides/performance.md) as a starting point. Size storage for files, mail, and backups. Calls, recording, and local AI models may need additional resources.
 
-- **Calls & media:** [`services/media`](services/media/README.md) (mediasoup SFU), [`services/call-voice`](services/call-voice/README.md) (call audio for captions & agents), [`services/recorder`](services/recorder/README.md) (FFmpeg multi-track recording), [`services/turn`](services/turn/README.md) (WebRTC TURN relay).
-- **Covers & local AI:** [`services/covers`](services/covers/README.md) (headless browser file covers; bare-metal setup via `pnpm covers`), [`services/speech`](services/speech/README.md) (private CPU speech recognition via sherpa-onnx), [`services/llm`](services/llm/README.md) (private CPU models via node-llama-cpp).
-- **Native mail & large-scale search:** [`services/mail`](services/mail/README.md) (native Apache-2.0 Rust mail engine `open-workspace-mail`), [`services/mail-import`](services/mail-import/README.md) (IMAP migration), [`services/opensearch`](services/opensearch/README.md) (optional keyword-ranking offload for multi-million-passage deployments; built-in SQLite `FTS5`/`sqlite-vec` and PostgreSQL `tsvector`/`pgvector` cover full-text and vector search out of the box).
+| Seats | Typically active at once | vCPU | RAM | Minimum SSD storage |
+| --- | --- | --- | --- | --- |
+| 1–50 | 5–10 | 4 | 8 GB | 250 GB |
+| 50–150 | 15–30 | 8 | 16 GB | 1 TB |
+| 150–300 | 30–60 | 8–12 | 32 GB | 2.5 TB |
 
-</details>
+### Optional services
+
+`pnpm start` manages local Meet media, call voice, file covers, and the recorder when its tools are installed. Only a deployment administrator can enable recording across organizations. For other deployments, [run these services separately](docs/decisions/0016-heavy-work-optional-and-queued.md) and connect them by URL.
+
+- **Meet** uses [mediasoup](services/media/README.md) for audio and video, [call voice](services/call-voice/README.md) for captions and agents, [FFmpeg](services/recorder/README.md) for multi-track capture, and [TURN](services/turn/README.md) for network relay.
+- **File covers** use a [headless browser](services/covers/README.md). Run `pnpm covers` to start it separately.
+- **Local AI** can use [sherpa-onnx](services/speech/README.md) for speech recognition and [node-llama-cpp](services/llm/README.md) for language models on your own hardware.
+- **Mail** can use the [native Rust mail engine](services/mail/README.md) and [IMAP import](services/mail-import/README.md).
+- **Search** includes full-text and vector search with SQLite or PostgreSQL. [OpenSearch](services/opensearch/README.md) can handle keyword ranking for large indexes.
 
 ---
 
@@ -332,15 +406,17 @@ Additional scripts in [package.json](package.json): `pnpm covers`, `pnpm extensi
 
 ---
 
-## Licenses
+## License
 
-Open Workspace source code is licensed under **Apache-2.0** ([LICENSE](LICENSE), [NOTICE](NOTICE), [decision 0085](docs/decisions/0085-apache-2-license.md)).
+Open Workspace is licensed under [Apache 2.0](LICENSE).
 
-Univer Office SDK packages (`@univerjs/*`, `@univerjs-pro/*`, `@univer-cli/*`) carry Univer's own license terms. Unless a host or administrator supplies a license, Office [requests and renews a free license from Univer](docs/guides/installation.md#automatic-office-license). As a fallback, this repository bundles the Univer development license from [univer-workspace](https://github.com/dream-num/univer-workspace) ([decision 0007](docs/decisions/0007-development-license.md)), which runs on `localhost` and `127.0.0.1` out of the box and rotates every 90 days (`pnpm license:sync`).
+### Univer Office SDK
 
-One collaboration server can serve many editors. To keep large imports and exports off that machine, [join a dedicated Office conversion server](docs/guides/installation.md#run-office-conversions-on-a-separate-machine) with `--roles exchange`. It uses the shared queue and does not consume a collaboration node.
+[Univer](https://github.com/dream-num/univer) provides a free license for Open Workspace on `localhost`, `127.*`, `10.*`, `172.*`, and `192.*`.
 
-For multi-node collaboration, upload Univer's `.zip` (`license.txt` + `licenseKey.txt`) or `.json` in **Admin › Apps › Univer Office settings**, or store it locally in `.env.local` via `pnpm license:set ./license-univer.zip` or `ows license set --file ./license-univer.zip`. Check expiry with `pnpm license:status` (without printing secrets) or revert with `pnpm license:clear`.
+The license is issued and renewed automatically, with no manual setup required.
+
+The free license supports real-time collaboration on a single server. Multiple collaboration servers require a [multi-node license](docs/guides/installation.md#configure-an-office-multi-node-license).
 
 ---
 
