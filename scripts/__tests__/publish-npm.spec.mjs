@@ -37,6 +37,7 @@ function fixture(t) {
 test("a product release sends only the native bindings and the two qualified packages to npm in order", async t => {
   const { archive, remote, full, calls, run } = fixture(t);
   archive("@open-workspace/client");
+  archive("@openworkspace.io/full");
   await run(name => name === server ? { versions: {}, "dist-tags": { latest: "0.0.0-stage" } } : undefined);
   assert.equal(calls.length, engines().length * platforms.length + 2);
   for (const [, file] of calls.slice(0, -2)) assert.match(basename(file), /^openworkspace\.io-engine-/);
