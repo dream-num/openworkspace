@@ -43,7 +43,7 @@ Several architectural boundaries also had to be settled so builders do not diver
 
 ## Consequences
 
-- [docs/parity/business-plus.md](../parity/business-plus.md) marks the 57 excluded rows `out of scope` referencing this record, marks the 88 deferred rows `Deferred by the owner, 2026-12-05.`, and assigns the 111 active rows plus new Contacts (`BP50`) and Departments (`BP51`) rows to packages BP21 to BP51.
+- On 2026-12-05 the [Business Plus matrix](../parity/business-plus.md) excluded 57 rows with reasons, deferred 88 rows to phase 2 and assigned 111 active rows plus the new Contacts (`BP50`) and Departments (`BP51`) rows to BP21–BP51. The matrix tracks subsequent changes in status and links outstanding deferrals to this decision.
 - [docs/guides/accounts.md](../guides/accounts.md) records that SAML 2.0 Service Provider sign-in is built (BP18 F) while SAML IdP is out of scope.
 - [docs/roadmap.md](../roadmap.md) tracks BP20 to BP51 across five waves, including single-machine release readiness (`BP41` to `BP49`) and an early local-network trial after waves 1 and 2.
 - External integrations (`BP23`, `BP29`, `BP40`, `BP42`, `BP43`, `BP50`) are tracked on a `needs-owner` acceptance issue and never marked `done` until the owner signs off against real external systems.
