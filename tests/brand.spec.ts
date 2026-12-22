@@ -225,7 +225,7 @@ test("EXT-10 an administrator makes the workspace the company's own in Admin ›
     await unbrand(hedy);
     await visitor.reload();
     await expect(visitor).toHaveTitle("Sign in - Open Workspace");
-    await expect(visitor.locator(".sign-in-brand use")).toBeVisible();
+    await expect(signIn).toHaveAttribute("src", /favicon\.svg/);
     await expect(icon).toHaveAttribute("href", /favicon\.svg/);
     await visit(grace, "#/files");
     await expect(grace.getByRole("button", { name: /^Account: Grace Hopper/ })).toBeVisible();

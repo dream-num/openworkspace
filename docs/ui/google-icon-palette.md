@@ -7,12 +7,12 @@ Use this palette when designing icons for the `google` skin of Open Workspace. I
 | Role | Light theme | Dark theme |
 | --- | --- | --- |
 | Primary interface action, `--ow-color-primary` | `#0B57D0` | `#A8C7FA` |
-| Workspace logo, `--ow-color-on-surface` | `#1F1F1F` | `#E3E3E3` |
+| Workspace logo | Full color | Full color |
 | Agent halo, blue | `#64AAFF` | `#80B8FA` |
 | Agent halo, aqua | `#83D9F2` | `#72C6E6` |
 | Agent halo, lilac | `#ADC7FF` | `#9DAEEA` |
 
-The [Open Workspace mark](../../public/favicon.svg) uses the original 1081 × 1081 artwork on a transparent background. The browser tab shows it in black in light mode and white in dark mode. Entry pages use the active theme’s on-surface color. The Slack navigation uses its on-chrome color when the organization has no custom mark or logo.
+The browser tab, entry pages and Slack navigation share the [Open Workspace mark](../../public/favicon.svg). Its 24 × 24 view box has a transparent background. Both packs preserve the original gradients in light and dark themes. Organization images take precedence where configured (EXT-10).
 
 **Create.** The flat-ended plus uses violet `#B37AF6` on top, blue `#5C99FF` on the right, cyan `#02B6CA` below and orange `#FD8B3F` on the left. Four solid arms meet at a diagonal joint. The blank template uses a 56 px mark and Drive's New button uses 24 px.
 

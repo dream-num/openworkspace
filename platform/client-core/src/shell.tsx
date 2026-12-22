@@ -19,7 +19,7 @@ import { useLocale, useT } from "./i18n";
 import { composing, embedded, limited, limitedInput, NAME_LENGTH, UserText } from "./text";
 import { ancestry, can, isContainer, isTrashed, type WorkspaceFile } from "./model";
 import { arrangeNavigation, NAVIGATION_SEPARATOR, navigationGroups, type NavigationEntry } from "./navigation";
-import workspaceMark from "/favicon.svg?no-inline";
+import workspaceMark from "/favicon.svg?url";
 import { currentPack, loadSkinPart, useAppearance } from "./interface";
 
 /** Pieces shared by the file manager, the app home pages and the editor shell. */
@@ -28,7 +28,7 @@ export const filePath = (file: WorkspaceFile) =>
   file.kind === "folder" || file.kind === "project" ? `#/${file.kind}/${file.id}` : `#${documentRoute(file.id)}`;
 export const errorText = (error: unknown) => error instanceof Error ? error.message : String(error);
 
-/** Entry pages and navigation reuse the browser tab artwork with the active theme’s fill. */
+/** The built-in mark keeps the browser tab's gradients in every theme. */
 export function WorkspaceMark({ size = 28, entry = true }: { size?: number; entry?: boolean }) {
   const brand = useBrand();
   const src = entry && brand?.signInLogo?.url;
@@ -37,9 +37,7 @@ export function WorkspaceMark({ size = 28, entry = true }: { size?: number; entr
     <img src={src} alt="" style={{ height: size, maxWidth: size * 3, objectFit: "contain" }} onError={() => setFailed(src)}/>
   </span>;
   return <span className="product-icon" style={{ width: size, height: size }} aria-hidden>
-    <svg width={size} height={size} viewBox="0 0 32 32" fill="var(--ow-color-on-surface)">
-      <use href={`${workspaceMark}#workspace`}/>
-    </svg>
+    <img src={workspaceMark} alt="" width={size} height={size}/>
   </span>;
 }
 

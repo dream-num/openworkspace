@@ -65,16 +65,30 @@ for (const pack of ["google", "slack"]) {
   });
 }
 
-test("the sign-in page and browser tab share the square workspace mark", async ({ page }) => {
-  await page.goto(PAGE);
-  const icon = await page.locator('link[rel="icon"]').evaluate(link => new URL((link as HTMLLinkElement).href).pathname);
-  const mark = page.locator(".sign-in-brand .product-icon use");
-  await expect(mark).toHaveAttribute("href", /#workspace$/);
-  expect(await mark.evaluate(use => new URL(use.getAttribute("href")!, document.baseURI).pathname)).toBe(icon);
-  await expect.poll(() => mark.evaluate(use => {
-    const { width, height } = use.getBoundingClientRect();
-    return width > 0 && Math.abs(width - height) < 1;
-  })).toBe(true);
+test("the sign-in page and browser tab share the full-color workspace mark in both themes", async ({ page }) => {
+  for (const pack of ["google", "slack"]) {
+    await page.goto(`${PAGE}/?pack=${pack}`);
+    const icon = await page.locator('link[rel="icon"]').evaluate((link: HTMLLinkElement) => new URL(link.href).pathname);
+    const mark = page.locator(".sign-in-brand .product-icon img");
+    for (const colorScheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme });
+      await expect(page.locator("html")).toHaveAttribute("data-theme", colorScheme);
+      await expect(mark).toBeVisible();
+      const artwork = await mark.evaluate(async (image: HTMLImageElement) => {
+        await image.decode();
+        const canvas = document.createElement("canvas").getContext("2d")!;
+        canvas.drawImage(image, 0, 0, 24, 24);
+        const pixel = (x: number, y: number) => canvas.getImageData(x, y, 1, 1).data;
+        const [red, , blue] = pixel(21, 7);
+        const [bottomRed, , bottomBlue] = pixel(9, 21);
+        return {
+          path: new URL(image.currentSrc).pathname, width: image.width, height: image.height,
+          transparent: pixel(0, 0)[3] === 0, redArm: red > blue, blueStem: bottomBlue > bottomRed,
+        };
+      });
+      expect(artwork).toEqual({ path: icon, width: 36, height: 36, transparent: true, redArm: true, blueStem: true });
+    }
+  }
 });
 
 test("the launcher and product bar render the same app artwork in both themes", async ({ page }) => {
