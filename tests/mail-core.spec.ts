@@ -328,9 +328,14 @@ test("MAIL-010: a member sends to their own hosted address via the selected SMTP
     await visit(admin, "#/admin/p/mail.settings/setup");
     await admin.getByRole("button", { name: /对外发信/ }).click();
     await expect(admin.getByRole("radio", { name: "转交 SMTP 中继" })).toBeChecked();
-    await admin.getByRole("button", { name: /了解.*SMTP 凭据/ }).focus();
+    const relayHelp = admin.getByRole("button", { name: /了解.*SMTP 凭据/ });
+    await admin.getByRole("textbox", { name: "SMTP 主机" }).press("Shift+Tab");
+    await expect(relayHelp).toBeFocused();
     await expect(admin.getByRole("tooltip")).toContainText("由服务商代发");
     await admin.keyboard.press("Escape");
+    await relayHelp.click();
+    await expect(admin.getByRole("status").filter({ hasText: "由服务商代发" })).toBeVisible();
+    await relayHelp.click();
     await admin.locator(".ml-domain-route").scrollIntoViewIfNeeded();
     expect(await admin.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     expect(await admin.locator(".ml-setup-guide").evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
