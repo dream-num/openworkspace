@@ -77,8 +77,7 @@
   outline: 2px solid var(--ow-color-on-chrome);
   outline-offset: 1px;
 }
-.ow-slack-bar-home img { width: 20px; height: var(--ow-control-height-20); object-fit: contain; border-radius: var(--ow-radius-xs); }
-.ow-slack-bar-home .product-icon svg { fill: var(--ow-color-on-chrome); }
+.ow-slack-bar-home > img { width: 20px; height: var(--ow-control-height-20); object-fit: contain; border-radius: var(--ow-radius-xs); }
 
 /* Centered 28px translucent search pill inside the 40px top bar */
 .ow-slack-bar-search {
@@ -247,8 +246,15 @@
 .ow-slack-workspace-badge:hover {
   background: color-mix(in srgb, var(--ow-color-on-chrome) 28%, transparent);
 }
-.ow-slack-workspace-badge img { width: 100%; height: 100%; object-fit: cover; }
-.ow-slack-workspace-badge .product-icon svg { fill: var(--ow-color-on-chrome); }
+.ow-slack-workspace-badge > img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Let the rail show through the badge without fading the artwork. */
+:is(.ow-slack-bar-home, .ow-slack-workspace-badge):has(> .product-icon) {
+  background: color-mix(in srgb, var(--ow-color-on-chrome) 8%, transparent);
+}
+:is(.ow-slack-bar-home, .ow-slack-workspace-badge):has(> .product-icon):hover {
+  background: color-mix(in srgb, var(--ow-color-on-chrome) 14%, transparent);
+}
 
 .ow-slack-rail-items {
   --ow-color-scrollbar-thumb: color-mix(in srgb, var(--ow-color-on-chrome) 35%, transparent);

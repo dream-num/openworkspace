@@ -1,6 +1,7 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
+import { colors } from "./support/contrast";
 import { offerCapabilities, offerMailbox, openDriveDocument, saved, startEmpty, tool } from "./support/workspace";
 
 /*
@@ -218,6 +219,9 @@ test.describe("U9: Slack interface pack", () => {
     await page.goto("/?pack=slack#/files");
     await expect(page.getByTestId("slack-topbar")).toBeVisible();
 
+    const badge = page.getByTestId("slack-rail").getByRole("link", { name: "Open Workspace" });
+    const mark = badge.locator("img");
+    await expect(mark).toHaveAttribute("src", /favicon\.svg/);
     const expected: Record<string, { light: string; dark: string }> = {
       blue: { light: "#1d3c5c", dark: "#0f2236" },
       slate: { light: "#eceef1", dark: "#121417" },
@@ -225,7 +229,7 @@ test.describe("U9: Slack interface pack", () => {
       plum: { light: "#3f0e40", dark: "#1c091d" },
     };
 
-    for (const [palette, colors] of Object.entries(expected)) {
+    for (const [palette, swatches] of Object.entries(expected)) {
       for (const theme of ["light", "dark"] as const) {
         const chrome = await page.evaluate(({ p, t }) => {
           document.documentElement.dataset.theme = t;
@@ -234,11 +238,17 @@ test.describe("U9: Slack interface pack", () => {
           else document.documentElement.dataset.palette = p;
           return getComputedStyle(document.documentElement).getPropertyValue("--ow-color-chrome").trim().toLowerCase();
         }, { p: palette, t: theme });
-        expect(chrome, `${palette}/${theme} chrome token`).toBe(colors[theme]);
+        expect(chrome, `${palette}/${theme} chrome token`).toBe(swatches[theme]);
+        expect((await colors(badge)).fill.alpha).toBeCloseTo(0.08);
+        await expect(mark).toHaveCSS("width", "22px");
+        await expect(mark).toHaveCSS("opacity", "1");
         if (theme === "dark" && palette === "blue") await snap(page, "06-drive-blue-dark");
         if (theme === "light" && palette !== "blue") await snap(page, `07-drive-${palette}-light`);
       }
     }
+
+    await badge.hover();
+    expect((await colors(badge)).fill.alpha).toBeCloseTo(0.14);
 
     // Verify Dark mode surface consistency (#1a1d21)
     const darkSurface = await page.evaluate(() => {
@@ -271,13 +281,18 @@ test.describe("U9: Slack interface pack", () => {
     expect(printHidden).toEqual({ bar: "none", rail: "none" });
     await page.emulateMedia({ media: "screen" });
 
-    // 390x844 phone: rail collapses to phone drawer menu
+    // The compact bar makes room for search by moving the mark into the drawer at narrow widths.
+    await page.setViewportSize({ width: 540, height: 844 });
+    const home = page.getByTestId("slack-topbar").getByRole("link", { name: "Open Workspace" });
+    await expect(home.locator("img")).toHaveCSS("width", "18px");
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/?pack=slack#/files");
     await expect(page.getByTestId("slack-rail")).toHaveCount(0);
     await expect(page.getByTestId("slack-phone-menu")).toBeVisible();
+    await expect(home).toBeHidden();
     await page.getByTestId("slack-phone-menu").click();
     await expect(page.getByTestId("slack-phone-drawer")).toBeVisible();
+    await expect(page.getByTestId("slack-phone-drawer").getByRole("link", { name: "Open Workspace" }).locator("img")).toHaveCSS("width", "20px");
     await snap(page, "09-phone-drawer-390px");
     await page.keyboard.press("Escape");
     await expect(page.getByTestId("slack-phone-drawer")).toHaveCount(0);
