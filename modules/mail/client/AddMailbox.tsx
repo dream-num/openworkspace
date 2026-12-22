@@ -5,7 +5,7 @@ import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Mail, X } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import type { Mailbox, MailConnectOption, MailSecurity, MailSharedCandidate } from "@open-workspace/mail-contracts";
+import type { Mailbox, MailConnectOption, MailSecurity, MailServerAddress, MailSharedCandidate } from "@open-workspace/mail-contracts";
 import { mailApi } from "./api";
 import {
   detectMailBrand,
@@ -13,6 +13,7 @@ import {
   IMAP_PROVIDER_PRESETS,
   mailBrandLabelKey,
   presetForAddress,
+  workMailProvider,
   type MailImapPreset,
 } from "./provider-brands";
 import { MailProviderMark } from "./ProviderMark";
@@ -28,6 +29,10 @@ import { MailProviderMark } from "./ProviderMark";
 
 interface Server { host: string; port: string; security: MailSecurity }
 
+function serverFieldsFor(server: MailServerAddress): Server {
+  return { ...server, port: String(server.port) };
+}
+
 export function AddMailbox({ email, options, mailboxes, reconnect, onClose, onAdded }: {
   email?: string;
   options: MailConnectOption[]; mailboxes: Mailbox[]; reconnect?: Mailbox;
@@ -40,30 +45,33 @@ export function AddMailbox({ email, options, mailboxes, reconnect, onClose, onAd
     element?.showModal();
     return () => element?.close();
   }, []);
-  const [kind, setKind] = useState<"choose" | "imap" | "shared" | "delegated">(reconnect?.provider === "imap" ? "imap" : "choose");
+  const option = (provider: MailConnectOption["provider"]) => options.find((entry) => entry.provider === provider);
+  const oauth = Boolean(option("imap")?.oauth);
+  const preset = option("imap")?.available ? option("imap")?.preset : undefined;
+  const suggestion = workMailProvider(preset);
+  const name = preset?.displayName || t(suggestion?.labelKey ?? "mail.setup.work");
+  // Only skip the picker for a first mailbox with a single recommended route. Back still offers manual setup.
+  const initial = !reconnect && !mailboxes.length && !options.some(entry => entry.available && entry.provider !== "imap") ? preset : undefined;
+  const [guided, setGuided] = useState(Boolean(initial));
+  const [kind, setKind] = useState<"choose" | "imap" | "shared" | "delegated">(initial || reconnect?.provider === "imap" ? "imap" : "choose");
   const [problem, setProblem] = useState("");
   const [busy, setBusy] = useState(false);
-  const [form, setForm] = useState({ address: reconnect?.address ?? "", name: "", user: "", password: "" });
-  const [imap, setImap] = useState<Server>({ host: "", port: "993", security: "tls" });
-  const [smtp, setSmtp] = useState<Server>({ host: "", port: "465", security: "tls" });
+  const [form, setForm] = useState({ address: reconnect?.address ?? (initial ? email ?? "" : ""), name: "", user: "", password: "" });
+  const [imap, setImap] = useState<Server>(initial ? serverFieldsFor(initial.imap) : { host: "", port: "993", security: "tls" });
+  const [smtp, setSmtp] = useState<Server>(initial ? serverFieldsFor(initial.smtp) : { host: "", port: "465", security: "tls" });
   const microsoft = mailboxes.filter((mailbox) => mailbox.provider === "microsoft" && mailbox.kind === "personal" && mailbox.state !== "reconnect");
   const gmail = mailboxes.filter((mailbox) => mailbox.provider === "gmail" && mailbox.kind === "personal" && mailbox.state !== "reconnect");
   const [via, setVia] = useState(microsoft[0]?.address ?? "");
   const [shared, setShared] = useState("");
-  const option = (provider: MailConnectOption["provider"]) => options.find((entry) => entry.provider === provider);
-  // How an IMAP server is signed in to: a password for applications, or the organization's sign-in service where it set one.
-  const [method, setMethod] = useState<"password" | "oauth">("password");
-  const oauth = Boolean(option("imap")?.oauth);
-  const preset = option("imap")?.available ? option("imap")?.preset : undefined;
-  const [guided, setGuided] = useState(false);
+  const [method, setMethod] = useState<"password" | "oauth">(initial && oauth ? "oauth" : "password");
   function chooseOrganizationServers() {
     if (!preset) return;
     setGuided(true);
     setKind("imap");
     setMethod(oauth ? "oauth" : "password");
     setForm({ address: email ?? "", name: "", user: "", password: "" });
-    setImap({ ...preset.imap, port: String(preset.imap.port) });
-    setSmtp({ ...preset.smtp, port: String(preset.smtp.port) });
+    setImap(serverFieldsFor(preset.imap));
+    setSmtp(serverFieldsFor(preset.smtp));
   }
   function back() {
     setProblem("");
@@ -161,6 +169,11 @@ export function AddMailbox({ email, options, mailboxes, reconnect, onClose, onAd
     }
   };
 
+  const recommended = guided && preset && (["imap", "smtp"] as const).every(key => {
+    const value = key === "imap" ? imap : smtp;
+    return value.host === preset[key].host && Number(value.port) === preset[key].port && value.security === preset[key].security;
+  });
+  const mark = suggestion ? <MailProviderMark brand={suggestion.brand}/> : <Mail size={20} aria-hidden="true"/>;
   const title = reconnect ? t("mail.add.reconnectTitle")
     : options.some(option => option.available) ? t("mail.add.title") : t("mail.web.setupRequirements");
   return <dialog ref={dialog} className="ml-dialog ml-add-mailbox" onCancel={onClose}
@@ -170,7 +183,7 @@ export function AddMailbox({ email, options, mailboxes, reconnect, onClose, onAd
     {reconnect && <p className="ml-why">{t("mail.add.reconnectHint", { address: reconnect.address })}</p>}
     {kind === "choose" && <div className="ml-providers">
       {!reconnect && preset && <div>
-        <Button variant="tonal" icon={Mail} disabled={busy} onClick={chooseOrganizationServers}>{t("mail.setup.work")}</Button>
+        <Button variant="tonal" className="ml-work-provider" disabled={busy} onClick={chooseOrganizationServers}>{mark}<span>{name}</span></Button>
         <p className="ml-why">{t("mail.setup.workHint", { host: preset.imap.host })}</p>
       </div>}
       {(["gmail", "microsoft"] as const).filter((provider) => !reconnect || reconnect.provider === provider).map((provider) => {
@@ -203,6 +216,7 @@ export function AddMailbox({ email, options, mailboxes, reconnect, onClose, onAd
       </div>}
     </div>}
     {kind === "imap" && <form className="ml-add-form" onSubmit={addImap} aria-label={t("mail.add.imap")}>
+      {recommended && <div className="ml-detected-provider">{mark}<span>{name}</span></div>}
       {guided && <p className="ml-why">{t(method === "oauth" ? "mail.setup.login" : "mail.setup.code")}</p>}
       {!reconnect && !guided && <div className="ml-imap-presets" role="group" aria-label={t("mail.add.presets")}>
         <span className="ml-imap-presets-label">{t("mail.add.presets")}</span>
@@ -217,7 +231,7 @@ export function AddMailbox({ email, options, mailboxes, reconnect, onClose, onAd
           })}
         </div>
       </div>}
-      {detectedBrand && <div className="ml-detected-provider" role="status">
+      {!guided && detectedBrand && <div className="ml-detected-provider" role="status">
         <MailProviderMark brand={detectedBrand} size={20}/>
         <span>{t("mail.add.detectedProvider", { provider: t(mailBrandLabelKey(detectedBrand)) })}</span>
       </div>}
@@ -229,11 +243,11 @@ export function AddMailbox({ email, options, mailboxes, reconnect, onClose, onAd
         <label className="ml-choice"><input type="radio" name="ml-method" checked={method === "oauth"} onChange={() => setMethod("oauth")}/> {t("mail.add.methodOAuth")}</label>
       </fieldset>}
       {method === "password" ? <>
-        <label className="ml-option"><span>{t("mail.add.password")}</span><input type="password" required autoComplete="new-password" value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })}/></label>
-        <p className="ml-why">{t("mail.add.passwordHint")}</p>
-      </> : <p className="ml-why">{t("mail.add.oauthHint")}</p>}
+        <label className="ml-option"><span>{t(guided ? "mail.setup.appPassword" : "mail.add.password")}</span><input type="password" required autoComplete="new-password" value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })}/></label>
+        {!guided && <p className="ml-why">{t("mail.add.passwordHint")}</p>}
+      </> : !guided && <p className="ml-why">{t("mail.add.oauthHint")}</p>}
       {guided ? <details onInvalidCapture={event => { event.currentTarget.open = true; }}>
-        <summary>{t("mail.setup.advanced")} · {imap.host} / {smtp.host}</summary>
+        <summary>{t("mail.setup.advanced")}{!(recommended && suggestion) && <> · <bdi>{imap.host} / {smtp.host}</bdi></>}</summary>
         {identityFields}
         {serverFields}
       </details> : serverFields}

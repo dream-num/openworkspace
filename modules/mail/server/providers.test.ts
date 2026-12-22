@@ -152,6 +152,13 @@ test("MAIL-007: only valid, authorized server suggestions reach members, without
   assert.equal(await suggestion(), undefined);
   values["mail.imap.preset"] = JSON.stringify({ ...pair, imap: { ...pair.imap, extra: "ignored" }, extra: "ignored" });
   assert.deepEqual(await suggestion(), pair);
+  values["mail.imap.preset"] = JSON.stringify({ ...pair, displayName: "  Team mail  ", password: "ignored" });
+  assert.deepEqual(await suggestion(), { ...pair, displayName: "Team mail" });
+  for (const displayName of ["a\nb", "\u202etest", "x".repeat(201), 123]) {
+    values["mail.imap.preset"] = JSON.stringify({ ...pair, displayName });
+    assert.equal(await suggestion(), undefined);
+  }
+  values["mail.imap.preset"] = JSON.stringify(pair);
   values["mail.imap.servers"] = ["imap.example.test"];
   assert.equal(await suggestion(), undefined);
   await assert.rejects(mail.externalPolicySet(as("admin", "owner"), { preset: pair }), { code: "invalid_input" });

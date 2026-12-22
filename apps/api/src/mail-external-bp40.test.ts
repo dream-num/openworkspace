@@ -122,6 +122,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
     // Mail setup publishes public defaults through MCP. The HTTP status of each member follows the live allowlist.
     const preset = {
+      displayName: "Team mail",
       imap: { host: "imap.example.test", port: 993, security: "tls" },
       smtp: { host: "smtp.example.test", port: 587, security: "starttls" },
     };

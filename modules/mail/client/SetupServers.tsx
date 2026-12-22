@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useSession } from "@open-workspace/client-core/account";
 import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
@@ -8,22 +8,28 @@ import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { TextField } from "@open-workspace/client-core/ui/TextField";
 import { hostAllowed, mailImapServersKey, type MailConnectOption, type MailServerPreset } from "@open-workspace/mail-contracts";
 import { mailApi } from "./api";
+import { workMailProvider, type workMailProviders } from "./provider-brands";
 
 /** The same public defaults go to everyone. Permission to use the servers remains a separate decision. */
-export function SetupServers({ option, allowed, reload, onDirty }: {
-  allowed: string[];
+export function SetupServers({ option, template, allowed, reload, onDirty, busy, onBusy, children }: {
+  allowed: string[]; template?: (typeof workMailProviders)[number]; children: ReactNode;
+  busy: boolean; onBusy: (busy: boolean) => void;
   option?: MailConnectOption; reload: () => void; onDirty: (dirty: boolean) => void;
 }) {
   const t = useT();
   const workspace = useSession()?.principal?.workspace?.id;
   const [draft, setDraft] = useState<MailServerPreset>();
-  const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const pair = draft ?? option?.preset ?? {
+  // A policy change in another tab can remove this form before the administrator discards a draft.
+  useEffect(() => () => onDirty(false), [onDirty]);
+  const current = option?.preset;
+  const selected = workMailProvider(current) === template ? current : undefined;
+  const pair = draft ?? selected ?? template?.servers ?? {
     imap: { host: "", port: 993, security: "tls" },
     smtp: { host: "", port: 587, security: "starttls" },
   };
+  const changed = !!draft || (!!template && !selected);
   const missing = [...new Set([pair.imap.host, pair.smtp.host].filter(host => host && !hostAllowed(host, allowed)))];
   function change(next?: MailServerPreset) {
     setDraft(next);
@@ -34,7 +40,7 @@ export function SetupServers({ option, allowed, reload, onDirty }: {
   // This is a separate, explicit permission change. Read the current version so another admin's edits survive.
   async function allowServers() {
     if (busy || !workspace) return;
-    setBusy(true); setError(""); setNotice("");
+    onBusy(true); setError(""); setNotice("");
     try {
       const settings = await callCapability<{ key: string; own?: { version: number }; effective: { value?: string[] } }[]>(
         "admin.setting.list", { scope: "organization" },
@@ -49,11 +55,11 @@ export function SetupServers({ option, allowed, reload, onDirty }: {
       reload();
       setNotice(t("mail.setup.nowAllowed"));
     } catch (failure) { setError(errorText(failure)); }
-    finally { setBusy(false); }
+    finally { onBusy(false); }
   }
   async function save(clear = false) {
     if (busy) return;
-    setBusy(true); setError(""); setNotice("");
+    onBusy(true); setError(""); setNotice("");
     try {
       await mailApi.setExternalPolicy(clear ? { clearPreset: true } : { preset: pair });
       change();
@@ -62,22 +68,29 @@ export function SetupServers({ option, allowed, reload, onDirty }: {
     } catch (failure) {
       setError(failure instanceof CapabilityRefusal && (failure.detail as { field?: string })?.field === "preset"
         ? t("mail.setup.invalidPreset") : errorText(failure));
-    } finally { setBusy(false); }
+    } finally { onBusy(false); }
   }
   const protocols = ["imap", "smtp"] as const;
   return <form className="ml-setup-stack" onSubmit={event => { event.preventDefault(); void (missing.length ? allowServers() : save()); }}>
-    <div className="ml-setup-pair">
+    {current && !selected && <p>{t("mail.setup.replace", { name: current.displayName || current.imap.host })}</p>}
+    {template ? <p>{pair.displayName || t(template.labelKey)} · <bdi>{pair.imap.host} / {pair.smtp.host}</bdi></p> : <div className="ml-setup-pair">
       {protocols.map(key => <label key={key} className="ad-field">{t(key === "imap" ? "mail.add.imapServer" : "mail.add.smtpServer")}
         <TextField className="ad-input" value={pair[key].host} required maxLength={253} disabled={busy} autoComplete="off"
           pattern="[a-zA-Z0-9.\-]+" placeholder={t(`mail.setup.${key}Example`)}
           onChange={event => change({ ...pair, [key]: { ...pair[key], host: event.target.value.trim() } })}/>
       </label>)}
-    </div>
+    </div>}
     <details onInvalidCapture={event => { event.currentTarget.open = true; }}>
       <summary>{t("mail.setup.advanced")}</summary>
+      <label className="ad-field">{t("mail.setup.displayName")}
+        <TextField className="ad-input" maxLength={200} value={pair.displayName ?? ""} disabled={busy}
+          placeholder={t(template?.labelKey ?? "mail.setup.work")}
+          onChange={event => change({ ...pair, displayName: event.target.value || undefined })}/>
+      </label>
       {protocols.map(key => {
         const value = pair[key];
         const label = t(key === "imap" ? "mail.add.imapServer" : "mail.add.smtpServer");
+        if (template) return <p key={key}>{label} · {value.port} · {t("mail.add.tls")}</p>;
         return <div className="ml-setup-pair" role="group" key={key} aria-label={label}>
           <label className="ad-field">{label} · {t("mail.add.port")}
             <TextField className="ad-input" type="number" min={1} max={65535} required value={value.port || ""} disabled={busy}
@@ -95,14 +108,16 @@ export function SetupServers({ option, allowed, reload, onDirty }: {
           </label>
         </div>;
       })}
+      {children}
     </details>
-    {missing.length > 0 && <p>{t("mail.setup.allowHint", { hosts: missing.join(", ") })}</p>}
+    {missing.length > 0 && <p>{template && missing.length === 2
+      ? t("mail.setup.allowBoth") : t("mail.setup.allowHint", { hosts: missing.join(", ") })}</p>}
     <div className="ad-actions">
-      <Button variant="outlined" type="submit" disabled={busy || !draft || (missing.length ? !workspace : !option?.available)}>
+      {(!selected || draft) && <Button variant="filled" type="submit" disabled={busy || !changed || (missing.length ? !workspace : !option?.available)}>
         {t(missing.length ? "mail.setup.allowServers" : "mail.setup.publish")}
-      </Button>
+      </Button>}
       {draft && <Button disabled={busy} onClick={() => change()}>{t("mail.setup.discard")}</Button>}
-      {!draft && option?.preset && <Button disabled={busy} onClick={() => void save(true)}>{t("mail.setup.remove")}</Button>}
+      {!draft && selected && <Button disabled={busy} onClick={() => void save(true)}>{t("mail.setup.remove")}</Button>}
     </div>
     {error && <p className="ad-error" role="alert">{error}</p>}
     {notice && <p role="status">{notice}</p>}

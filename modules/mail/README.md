@@ -23,7 +23,7 @@ Message rows show attachment names and accessible Drive files under the subject.
 
 In Admin › Apps › Mail, open **Configuration guide**. These paths can coexist.
 
-- **Connect existing mailboxes** keeps the provider’s MX and filtering. Enable the provider and, for IMAP, allow the incoming and outgoing hosts. Suggesting servers is optional. Each member opens Mail › Add a mailbox, selects the work mailbox, checks the proposed address and signs in or enters a personal app password.
+- **Connect existing mailboxes** keeps the provider’s MX and filtering. Choose the service employees use. Gmail and Microsoft 365 lead to the application settings. For other providers, choose a work mailbox preset or enter the two servers. Allow the hosts, then optionally recommend them under a name employees recognize. When this is the only available connection for a first mailbox, Mail › Add a mailbox opens the short form directly. Members check their address and sign in or enter their own app password. Back opens all choices.
 - **Host mailboxes in OWS** checks domain ownership, links to the existing server and member assignment pages, and walks through inbound routing and outbound SMTP separately. Members with an assigned mailbox can open Mail directly. The deployment operator owns the [SMTP listener and optional scanners](../../services/mail/README.md). The DNS operator changes MX only after confirming forwarding, access rules and a pilot mailbox.
 - **Send system notifications only** uses the sender and test in Workspace mail. It does not create mailboxes or change employee delivery.
 

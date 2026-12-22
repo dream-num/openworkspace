@@ -10,7 +10,7 @@ Needs: W4, W5, W6, W14; N0 for `openworkspace add`.
 2. The native Apache-2.0 Rust mail engine (`open-workspace-mail` in `services/mail`) behind `server/providers/native.ts`; multi-tenant domains and mailboxes in the workspace database ([decision 0105](../../docs/decisions/0105-native-rust-mail-engine.md))
 3. Settings and secrets: whether self-hosted mail is available, its mode, the internal endpoint and shared secret (MAIL-003)
 4. `openworkspace add mail --test`: native `open-workspace-mail` binary on SQLite, Alice and Bob, loopback only, demonstration domain only, idempotent restarts
-5. Admin › Apps › Mail: not configured, start the test, connect an instance, its state and domains, test the connection. The [setup guide](README.md#mail-setup) separates provider access, hosted mail and system notifications.
+5. Admin › Apps › Mail: not configured, start the test, connect an instance, its state and domains, test the connection. The [setup guide](README.md#mail-setup) separates provider access, hosted mail and system notifications. Administrators can suggest a named pair of allowed servers. Employees authorize their own accounts.
 6. Unified workspace authentication and authorization across Web Mail, MCP, Flows, IMAP and SMTP Submission
 
 The native `open-workspace-mail` engine passed the installation, internal delivery, external refusal and restart cases in [the installer acceptance](../../apps/server/mail.test.ts).

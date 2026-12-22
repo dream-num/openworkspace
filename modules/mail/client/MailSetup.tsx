@@ -16,9 +16,18 @@ import type { MailGatewayConfig, MailOverview, MailPolicyView } from "@open-work
 import { DeliveryTest, DeliverabilityAdmin } from "./AdminDeliverability";
 import { GatewayAdmin } from "./AdminMailPolicies";
 import { mailApi } from "./api";
+import { workMailProvider, workMailProviders } from "./provider-brands";
+import { MailProviderMark } from "./ProviderMark";
 import { SetupServers } from "./SetupServers";
 import "./setup.css";
 
+const services = [
+  { brand: "gmail", labelKey: "mail.add.gmail" },
+  { brand: "microsoft", labelKey: "mail.add.microsoft" },
+  ...workMailProviders,
+  { brand: "custom", labelKey: "mail.setup.other" },
+] as const;
+type Service = (typeof services)[number]["brand"];
 const paths = { existing: Link, hosted: MailOpen, notices: Send };
 type Path = keyof typeof paths;
 type Inbound = "gateway" | "scan" | "direct" | "internal";
@@ -296,6 +305,51 @@ function Notifications({ review }: { review: boolean }) {
   </>;
 }
 
+function ProviderSetup({ service, connected, busy, onBusy, onDirty, reload }: {
+  service: Service; connected: MailOverview["connected"]; busy: boolean;
+  onBusy: (busy: boolean) => void; onDirty: (dirty: boolean) => void; reload: () => void;
+}) {
+  const t = useT();
+  const provider = service === "gmail" || service === "microsoft" ? service : "imap";
+  const connection = connected?.providers.find(entry => entry.provider === provider);
+  const blocked = connected?.allowed === false || connected?.allowedProviders?.includes(provider) === false;
+  const servers = connected?.imapServers ?? [];
+  const settings = <div className="ad-actions">
+    <OpenSettings href={`#/admin/p/mail.settings/external?provider=${provider === "gmail" ? "google" : provider}`}>
+      {t(provider !== "imap" ? "mail.setup.configure" : "mail.setup.imapSettings")}
+    </OpenSettings>
+    <Button size="sm" onClick={reload}>{t("mail.admin.checkAgain")}</Button>
+  </div>;
+  const registration = <Task at="provider" title={t("mail.setup.oauth")}>
+    <p>{t("mail.setup.register")}</p>
+    {connected?.redirectUri && <CopyValue label={t("mail.admin.redirectUri")} value={connected.redirectUri}/>}
+  </Task>;
+  if (blocked || (provider === "imap" && servers.length > 0 && !connection?.available)) {
+    return <Task at="ows" title={t("mail.setup.policy")}>
+      <p role="status">{connection?.reason}</p>
+      {settings}
+    </Task>;
+  }
+  if (provider !== "imap") return <>
+    {!connection?.application && registration}
+    <Task at="ows" title={t(connection?.available ? "mail.setup.ready" : "mail.setup.configure")}>
+      {!connection?.available && <p>{connection?.application ? connection.reason : t("mail.setup.oauthSettings")}</p>}
+      {settings}
+    </Task>
+  </>;
+  const template = workMailProviders.find(entry => entry.brand === service);
+  return <>
+    <Task at="provider" title={t("mail.setup.access")}><p>{t("mail.setup.enable")}</p></Task>
+    <Task at="ows" title={t("mail.setup.defaults")}>
+      <SetupServers template={template} option={connection} allowed={servers} reload={reload} onDirty={onDirty} busy={busy} onBusy={onBusy}>
+        {servers.length > 0 && <p>{t("mail.setup.allowed", { hosts: servers.join(", ") })}</p>}
+        {service === "custom" && !connection?.oauth && registration}
+        {settings}
+      </SetupServers>
+    </Task>
+  </>;
+}
+
 export function MailSetup({ overview, reload, domainsLink }: { overview: MailOverview; reload: () => void; domainsLink?: string }) {
   const t = useT();
   const heading = useRef<HTMLHeadingElement>(null);
@@ -314,8 +368,12 @@ export function MailSetup({ overview, reload, domainsLink }: { overview: MailOve
   const [dirty, setDirty] = useState(false);
   const [testing, setTesting] = useState(false);
   const locked = dirty || testing || rules.busy;
-  const [auth, setAuth] = useState<"oauth" | "password">("password");
+  const [chosen, setChosen] = useState<Service>();
   const imap = overview.connect?.find(option => option.provider === "imap");
+  const saved = workMailProvider(imap?.preset);
+  const service = chosen ?? saved?.brand ?? (imap?.preset ? "custom" : undefined);
+  const provider = service === "gmail" || service === "microsoft" ? service : "imap";
+  const preview = step === "connect" && provider === "imap" && service !== "custom" && service !== saved?.brand;
   const steps = path === "hosted" ? ["pick", "domain", "send", "receive", "review"]
     : ["pick", path === "existing" ? "connect" : "notify", "review"];
   const index = steps.indexOf(step);
@@ -330,7 +388,9 @@ export function MailSetup({ overview, reload, domainsLink }: { overview: MailOve
     window.addEventListener("focus", reload);
     return () => window.removeEventListener("focus", reload);
   }, [reload]);
-  const employee = t(path === "hosted" && relayed ? "mail.setup.employee.relay" : `mail.setup.employee.${path}`);
+  const employee = step === "connect" && service
+    ? t(provider !== "imap" || imap?.oauth ? "mail.setup.employee.signIn" : "mail.setup.employee.code")
+    : t(path === "hosted" && relayed ? "mail.setup.employee.relay" : `mail.setup.employee.${path}`);
   const choice = (key: Path) => {
     const Icon = paths[key];
     return <label className="ml-setup-path" data-selected={path === key}>
@@ -387,36 +447,22 @@ export function MailSetup({ overview, reload, domainsLink }: { overview: MailOve
       </Receiving>}
       {step === "connect" && <>
         <p>{t("mail.setup.keep")}</p>
-        <fieldset className="ml-setup-options">
-          <legend>{t("mail.setup.auth")}</legend>
-          <Radio name="ml-auth" label={t("mail.setup.password")} checked={auth === "password"} disabled={dirty} onChange={() => setAuth("password")}/>
-          <Radio name="ml-auth" label={t("mail.setup.oauth")} checked={auth === "oauth"} disabled={dirty} onChange={() => setAuth("oauth")}/>
+        <fieldset className="ml-setup-services" aria-label={t("mail.setup.step.connect")}>
+          {services.map(({ brand, labelKey }) => <label key={brand} className="ml-setup-service" data-selected={service === brand}>
+            {brand === "custom" ? <Mail size={20} aria-hidden="true"/> : <MailProviderMark brand={brand}/>}
+            <span>{t(labelKey)}</span>
+            <Radio name="ml-service" checked={service === brand} disabled={locked} onChange={() => setChosen(brand)}/>
+          </label>)}
         </fieldset>
-        <Task at="provider" title={t("mail.setup.access")}>
-          <p>{t(auth === "oauth" ? "mail.setup.register" : "mail.setup.enable")}</p>
-          {auth === "oauth" && overview.connected?.redirectUri && <CopyValue label={t("mail.admin.redirectUri")} value={overview.connected.redirectUri}/>}
-        </Task>
-        <Task at="ows" title={t("mail.setup.policy")}>
-          <p>{t(auth === "oauth" ? "mail.setup.oauthSettings" : "mail.setup.allowed")}</p>
-          {overview.connected?.imapServers.length ? <code>{overview.connected.imapServers.join(", ")}</code> : null}
-          <div className="ad-actions">
-            <OpenSettings href="#/admin/p/mail.settings/external?provider=imap">{t("mail.setup.imapSettings")}</OpenSettings>
-            {auth === "oauth" && (["google", "microsoft"] as const).map(key =>
-              <OpenSettings key={key} href={`#/admin/p/mail.settings/external?provider=${key}`}>{t(key === "google" ? "mail.provider.gmail" : "mail.provider.microsoft")}</OpenSettings>)}
-            <Button size="sm" onClick={reload}>{t("mail.admin.checkAgain")}</Button>
-          </div>
-          {!imap?.available && <p role="status">{imap?.reason}</p>}
-        </Task>
-        {(auth === "password" || imap?.oauth) && <Task at="ows" title={t("mail.setup.defaults")}>
-          <p>{t("mail.setup.defaultsHint")}</p>
-          <SetupServers option={imap} allowed={overview.connected?.imapServers ?? []} reload={reload} onDirty={setDirty}/>
-        </Task>}
+        {service && <ProviderSetup key={service} service={service} connected={overview.connected} reload={reload}
+          busy={testing} onBusy={setTesting} onDirty={setDirty}/>}
       </>}
       {path === "notices" && step !== "pick" && <Notifications key={step} review={step === "review"}/>}
       {step === "review" && path === "existing" && <>
         <Task at="ows" title={t("mail.setup.available")}>
-          {overview.connect?.map(option => <p key={option.provider}>
-            <strong>{t(`mail.provider.${option.provider}`)}</strong> · {option.available ? t("mail.setup.ready") : option.reason}
+          {overview.connect?.filter(option => option.available || option.provider === provider).map(option => <p key={option.provider}>
+            <strong>{option.preset?.displayName || (option.preset && saved ? t(saved.labelKey) : t(`mail.provider.${option.provider}`))}</strong>
+            {" · "}{option.available ? t("mail.setup.ready") : option.reason}
           </p>)}
           {imap?.preset && <code>{imap.preset.imap.host} · {imap.preset.smtp.host}</code>}
           <Button size="sm" onClick={reload}>{t("mail.admin.checkAgain")}</Button>
@@ -459,7 +505,7 @@ export function MailSetup({ overview, reload, domainsLink }: { overview: MailOve
       <footer>
         {index > 0 && <Button disabled={locked} onClick={() => go(steps[index - 1])}>{t("mail.add.back")}</Button>}
         {step === "review" ? <Button variant="filled" href="#/admin/p/mail.settings/overview">{t("mail.setup.finish")}</Button>
-          : <Button variant="filled" disabled={locked || (step === "receive" && (!rules.view || pending))} onClick={() => go(steps[index + 1])}>{t("mail.setup.next")}</Button>}
+          : <Button variant="filled" disabled={locked || preview || (step === "connect" && !service) || (step === "receive" && (!rules.view || pending))} onClick={() => go(steps[index + 1])}>{t("mail.setup.next")}</Button>}
       </footer>
     </div>
   </div>;

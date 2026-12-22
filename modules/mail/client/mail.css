@@ -303,7 +303,11 @@
 .ml-dialog h2 { margin: 0; font: 400 24px/32px var(--ow-font-family-display); color: var(--ow-color-on-surface); }
 .ml-providers { display: grid; gap: 12px; }
 .ml-providers .ml-outlined { width: 100%; justify-content: center; }
-.ml-add-form { display: grid; gap: 4px; }
+.ml-add-form { display: grid; gap: 4px; grid-template-columns: minmax(0, 1fr); }
+.ml-add-mailbox .ml-detected-provider, .ml-providers .ml-work-provider {
+  white-space: normal; overflow-wrap: anywhere; block-size: auto; min-block-size: 40px; box-sizing: border-box;
+}
+.ml-add-mailbox .ml-detected-provider svg, .ml-providers .ml-work-provider svg { flex: none; }
 .ml-add-form details { min-inline-size: 0; }
 .ml-add-form summary { cursor: pointer; overflow-wrap: anywhere; padding-block: 8px; color: var(--ow-color-primary); }
 .ml-providers .ow-ui-btn { inline-size: 100%; }

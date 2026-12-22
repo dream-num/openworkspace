@@ -1,4 +1,4 @@
-import type { MailSecurity } from "@open-workspace/mail-contracts";
+import type { MailSecurity, MailServerPreset } from "@open-workspace/mail-contracts";
 
 /*
  * Well-known email provider brand recognition and IMAP/SMTP presets (client-side only; zero network calls).
@@ -44,6 +44,26 @@ export interface MailImapPreset {
   labelKey: string;
   imap: { host: string; port: string; security: MailSecurity };
   smtp: { host: string; port: string; security: MailSecurity };
+}
+
+/** Work accounts and personal accounts can share a mark but use different servers. */
+export const workMailProviders = [
+  { brand: "qq", labelKey: "mail.setup.tencent", servers: secureServers("imap.exmail.qq.com", "smtp.exmail.qq.com") },
+  { brand: "aliyun", labelKey: "mail.setup.alibaba", servers: secureServers("imap.qiye.aliyun.com", "smtp.qiye.aliyun.com") },
+  { brand: "zoho", labelKey: "mail.setup.zoho", servers: secureServers("imappro.zoho.com", "smtppro.zoho.com") },
+] as const;
+
+function secureServers(incoming: string, outgoing: string): MailServerPreset {
+  return {
+    imap: { host: incoming, port: 993, security: "tls" },
+    smtp: { host: outgoing, port: 465, security: "tls" },
+  };
+}
+
+export function workMailProvider(pair?: MailServerPreset) {
+  if (!pair) return;
+  return workMailProviders.find(({ servers }) => (["imap", "smtp"] as const).every(key =>
+    servers[key].host === pair[key].host && servers[key].port === pair[key].port && servers[key].security === pair[key].security));
 }
 
 export const iCloudPreset: MailImapPreset = {

@@ -251,7 +251,11 @@ export function mailServerPreset(input: unknown, allowed: string[]): MailServerP
   const pair = input as Partial<MailServerPreset> | undefined;
   const imap = endpoint(pair?.imap);
   const smtp = endpoint(pair?.smtp);
-  if (imap && smtp) return { imap, smtp };
+  if (!imap || !smtp) return;
+  const name = pair?.displayName;
+  if (name === undefined) return { imap, smtp };
+  if (typeof name !== "string" || name.length > 200 || /[\p{Cc}\p{Bidi_Control}]/u.test(name)) return;
+  return name.trim() ? { displayName: name.trim(), imap, smtp } : { imap, smtp };
 }
 
 export const isLoopback = (host: string) => LOOPBACK.has(host.trim().toLowerCase());

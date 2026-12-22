@@ -300,7 +300,7 @@ export function hostAllowed(host: string, allowed: string[]): boolean {
   });
 }
 /** Optional organization defaults for the two servers. A member still signs in to their own mailbox. */
-export interface MailServerPreset { imap: MailServerAddress; smtp: MailServerAddress }
+export interface MailServerPreset { displayName?: string; imap: MailServerAddress; smtp: MailServerAddress }
 export interface MailExternalPolicyUpdate {
   allowed?: boolean;
   providers?: MailConnectKind[];

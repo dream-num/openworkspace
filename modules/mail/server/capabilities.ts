@@ -55,7 +55,10 @@ const serverSchema = (what: string): JsonSchema => ({
 const presetSchema: JsonSchema = {
   type: "object", additionalProperties: false, required: ["imap", "smtp"],
   description: "Member defaults for two allowed servers. TLS or STARTTLS is required. No sign-in details.",
-  properties: { imap: serverSchema("The IMAP server."), smtp: serverSchema("The SMTP server.") },
+  properties: {
+    displayName: { type: "string", maxLength: 200, description: "Optional public name shown to members alongside the server addresses." },
+    imap: serverSchema("The IMAP server."), smtp: serverSchema("The SMTP server."),
+  },
 };
 const statusProperties: Record<string, JsonSchema> = {
   writing: { type: "object", required: ["state"], properties: { state: { type: "string" }, reason: { type: "string" } } },
