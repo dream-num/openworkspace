@@ -61,6 +61,10 @@ For a privately enrolled installation, select **Private device enrollment** on t
 
 ## HTTPS on a private IPv4 address
 
+By default, `ows start` and `pnpm start` print a **Local** URL on `localhost`. When a private address is available, **Network** shows how to enable LAN collaboration. The address in that hint is a candidate. The server still listens on loopback. With a source checkout, restart with `pnpm start --https` to prepare the local certificate and start the private listener. With the installed package, run the two commands below, or just the second if the address is already enrolled.
+
+When **Network** shows an HTTPS URL, use that same address on this computer and on other enrolled devices. Sign-in and edits use one workspace origin. Share only the workspace URL and keep the setup link private. To keep using an existing checkout's loopback origin, set `WORKSPACE_URL` to its previous value, for example `http://127.0.0.1:3010`.
+
 Use the address assigned to this machine on the local network. The following example uses a separate installation data directory. Choose the same directory for every command.
 
 ```sh
@@ -152,11 +156,55 @@ The default, `WORKSPACE_STORAGE=local`, keeps file bytes in the data directory. 
 
 Drive and SDK file bytes use the selected store with either database. SQLite keeps sheet blocks in `collaboration.sqlite`. A fresh PostgreSQL collaboration database on S3 stores sheet blocks in the bucket and records their keys in PostgreSQL. A PostgreSQL database already using the SDK's original document tables keeps its blocks there, and reports this at startup. Keep using the same bucket and prefix for a database that references objects.
 
+## Automatic Office license
+
+The free Univer license covers `localhost`, `127.*`, `10.*`, `172.*` and `192.*`. These are license patterns. The [LAN HTTPS listener](#https-on-a-private-ipv4-address) accepts private addresses in `10.0.0.0/8`, `172.16.0.0/12` and `192.168.0.0/16` ([RFC 1918](https://www.rfc-editor.org/rfc/rfc1918#section-3)). Each device's `localhost` and `127.*` point back to itself. Several people can edit together through one collaboration server. A multi-node license is needed when multiple collaboration servers share editing sessions.
+
+Office uses the host's license first, then the license uploaded in **Admin › Apps › Univer Office settings**. Without either, the server contacts `https://univer.ai/universer-api/license/derivatives/enroll` with the bundled product manifest, a generated public key and a signed proof. It sends no documents or account details. Office saves the installation credentials and license encrypted in the workspace database. It checks for renewal at the time Univer specifies, through the same service's `refresh` endpoint.
+
+Open **Univer Office settings** to check the active source, expiry and next check or retry time. The first request runs in the background. If Univer is unreachable, Office keeps the last valid grant until expiry. Without a valid grant, Office uses the bundled development license for `localhost` and `127.0.0.1`. To disable automatic enrollment and renewal, set `WORKSPACE_EXCHANGE_AUTOMATIC_LICENSE=false` on each host and restart Office. The CLI's `license:status` reads local settings. Use `exchange.license.status` for the running processes.
+
+## Run Office conversions on a separate machine
+
+A single server already supports collaborative editing and Office import and export. For a busy workspace, move the Office conversion queue to a second machine. Keep one collaboration server and the same public workspace address. No additional collaboration license is needed for the conversion machine.
+
+| Machine | Roles | Work |
+| --- | --- | --- |
+| A, main | `api,collab,worker` | Sign-in, documents, editing sessions, uploads, downloads and general background tasks |
+| B, dedicated | `exchange` | Queued Office imports and exports, including the SDK's XLSX, DOCX and PPTX conversions |
+
+**Before starting.** Both machines need the same Open Workspace release and features, including Office. Upgrade all general workers to a release that recognizes the exchange role before joining B. Use a trusted private network for cluster traffic. Machine B receives the cluster's store credentials and secret key when it joins. It needs access to the same PostgreSQL database, S3-compatible bucket and Redis or Valkey bus as A. Each machine keeps its own data directory.
+
+**1. Check machine A.** If it already belongs to a cluster, run `ows status` and skip initialization. For a fresh deployment configured with the three shared stores, initialize A once, then start it. Replace the example URL and private addresses with your own. For an existing SQLite installation, first review [migration limitations](#moving-from-sqlite-to-postgresql) and run the cluster migration checks.
+
+```sh
+export WORKSPACE_URL=https://work.example.com
+ows init --url "$WORKSPACE_URL" --address 10.0.0.1:3011 --name main
+ows start --roles api,collab,worker
+```
+
+Point the reverse proxy for that HTTPS origin at A's HTTP listener. Keep `WORKSPACE_URL` set on subsequent starts.
+
+**2. Enroll machine B.** On A, use **Admin › Account › Cluster › Make a join token** and select only `exchange`. The equivalent terminal command is `ows token create --roles exchange --expires 1h`. Treat the one-time token as a secret. On B, supply it in place of `$JOIN_TOKEN` and run these commands.
+
+```sh
+ows join https://work.example.com --token "$JOIN_TOKEN" --roles exchange --name converter --address 10.0.0.2:3011
+ows start --roles exchange
+```
+
+Joining reserves the queue immediately. On later starts, `ows start` reads the role from B's node file. The address on port 3011 is B's cluster control listener. Keep the browser and load balancer pointed at A. B needs no public HTTP endpoint. Leave `WORKSPACE_WORKER` unset when specifying roles.
+
+**3. Verify the split.** Run `ows status` on A. Under **Admin › Apps › Univer Office settings**, select **Refresh node reports**. Check for one online collaboration server and **Dedicated server online** beside B's name. A newly joined server may still be waiting to report. If no dedicated server is configured and no background service reports, check the worker process. Open **Advanced settings** for per-machine reports and the document processing settings. Export a sheet to XLSX, then import that file through the workspace. Both jobs should finish with the same workspace URL.
+
+**If B stops**, queued conversions wait for it. A keeps serving editors and general background work. Restart B to resume. To retire it, use `ows leave` on B or remove B under **Admin › Account › Cluster**. A general worker then resumes conversions. Remove the previous member before joining a replacement. Only one dedicated conversion machine can be registered at a time.
+
+The role applies to the workspace's `exchange` queue. Direct whiteboard-to-PowerPoint responses and internal preview or indexing work keep their existing execution paths. See [the cluster design](../design/cluster.md#3-roles) for queue ownership and recovery.
+
 ## Configure an Office multi-node license
 
-In **Admin › Apps › Office import and export**, a deployment administrator chooses the ZIP archive (`license.txt` and `licenseKey.txt`) or JSON file (`license` and `licenseKey`) issued by Univer, then selects **Verify and save license**. The installed SDK checks the pair and node entitlement, stores the pair encrypted, and applies it live without downtime (`service.license.update()` and `configureExchange()`), notifying peer Office processes over the bus to hot-reload from the shared store (only a cluster node that originally started in single-node `refused` mode needs a one-time restart to attach multi-node pub/sub). A failed check leaves the current license active. The same ZIP or JSON file is accepted by `ows license set --file FILE` for a host-managed installation and by `pnpm license:set FILE` (`pnpm license:status` / `pnpm license:clear`) in a source checkout. Explicit host environment variables and the CLI file take precedence over the Admin setting. Signed-in browsers receive the active browser license token from the server at runtime (without `licenseKey`), so pre-built installations on LAN IPs (`192.168.x.x`) and custom domains run licensed without rebuilding the web bundle.
+In **Admin › Apps › Univer Office settings**, a deployment administrator chooses the ZIP archive (`license.txt` and `licenseKey.txt`) or JSON file (`license` and `licenseKey`) issued by Univer, then selects **Verify and save license**. The installed SDK checks the pair and node entitlement, stores the pair encrypted, and applies it live without downtime (`service.license.update()` and `configureExchange()`), notifying peer Office processes over the bus to hot-reload from the shared store (only a cluster node that originally started in single-node `refused` mode needs a one-time restart to attach multi-node pub/sub). A failed check leaves the current license active. The same ZIP or JSON file is accepted by `ows license set --file FILE` for a host-managed installation and by `pnpm license:set FILE` (`pnpm license:status` / `pnpm license:clear`) in a source checkout. Explicit host environment variables and the CLI file take precedence over the Admin setting. Signed-in browsers receive the active browser license token from the server at runtime (without `licenseKey`), so pre-built installations on LAN IPs (`192.168.x.x`) and custom domains run licensed without rebuilding the web bundle.
 
-Restart the Office processes one machine at a time. Select **Refresh node reports** to read each reachable machine's current source and SDK mode. **Shared through the bus** requires a shared bus and multi-node entitlement. **Limited to one node** means the SDK refused pub/sub. A silent machine has unknown status. Run `node --test --test-concurrency=1 apps/api/src/office-license.test.ts apps/api/src/collaboration-nodes.test.ts` with `UNIVER_LICENSE` and `UNIVER_LICENSE_KEY` supplied privately in the test environment to qualify the paid upload, second machine, shared sessions and live changes. The bundled development license covers the single-node refusal and recovery path.
+If prompted after upload, restart the Office processes one machine at a time. Select **Refresh node reports** and expand **Advanced settings** to read each machine's current source and SDK mode. **Editing across servers** requires a shared bus and multi-node entitlement. **Limited to one server** means that the license prevents multiple collaboration servers from sharing sessions. A silent machine has unknown status. Run `node --test --test-concurrency=1 apps/api/src/office-license.test.ts apps/api/src/collaboration-nodes.test.ts` with `UNIVER_LICENSE` and `UNIVER_LICENSE_KEY` supplied privately in the test environment to qualify the paid upload, second machine, shared sessions and live changes. The bundled development license covers the single-node refusal and recovery path.
 
 
 ## Settings
@@ -182,14 +230,15 @@ Restart the Office processes one machine at a time. Select **Refresh node report
 | `WORKSPACE_BUS` | The bus a cluster's machines share: `memory`, the default, for one machine, or the `redis://` or `rediss://` address of Redis or compatible Valkey ([below](#the-bus-between-machines)). It may hold a password |
 | `WORKSPACE_WEB_ROOT` | The built page (`pnpm build`, the `dist` folder) for the server to hand out at `/`, so that one process is the whole workspace. Without it the server answers its API alone and something else serves the page |
 | `WORKSPACE_WORKER` | Whether this process also delivers events and runs tasks: `embedded`, the default, beside the API; `off`, the API alone; `only`, the worker alone, listening for no requests. Processes on one database share the queues, so a deployment can run its API in some processes and its worker in others ([decision 0021](../decisions/0021-tasks-events-and-audit.md)) |
-| `WORKSPACE_ROLES` | What this process runs: `api`, `collab` and `worker` in any mix, or one of `live`, `search` and `gateway` alone. `ows start --roles` sets it. Without it, the roles the machine joined its cluster for, or all three on a machine of its own. It decides `WORKSPACE_WORKER`, which then needs no value ([cluster design](../design/cluster.md#3-roles)) |
+| `WORKSPACE_ROLES` | What this process runs: `api`, `collab` and `worker` in any mix, or one of `exchange`, `live`, `search` and `gateway` alone. `ows start --roles` sets it. Without it, the roles the machine joined its cluster for, or all three on a machine of its own. It decides `WORKSPACE_WORKER`, which then needs no value ([cluster design](../design/cluster.md#3-roles)) |
 | `WORKSPACE_DRAIN_SECONDS` | How long a process asked to stop lets requests and tasks in hand finish before it gives back the tasks left to other workers: 30 by default |
 | `WORKSPACE_GATEWAY_TLS_CERT`, `WORKSPACE_GATEWAY_TLS_KEY` | The PEM files the `gateway` role serves TLS with; without them it serves plain HTTP behind something that serves TLS |
 | `WORKSPACE_WORKER_INTERVAL` | How often, in milliseconds, the worker looks for work nobody told it of: 1000 by default |
 | `WORKSPACE_LOG`, `WORKSPACE_LOG_LEVEL` | The log: `text`, the default, or `json`, one object a line for a collector; and the least level kept, `error`, `warn`, `info` (the default) or `debug` ([operations](operations.md#7-logs)) |
 | `WORKSPACE_METRICS`, `WORKSPACE_METRICS_TOKEN` | Where this process answers Prometheus at `/metrics`: `host:port` of a listener of its own, off by default; and a token Prometheus brings as a bearer ([operations](operations.md#6-metrics-for-prometheus)). The token is a secret |
 | `HOST`, `PORT` | Where the server listens: `127.0.0.1:3010` by default. A server reached from other machines listens on `0.0.0.0`, behind a proxy that holds the TLS certificate |
-| `UNIVER_LICENSE`, `UNIVER_LICENSE_KEY` | The deployment's own Univer license pair, both or neither. Without them the server uses the development license that comes with the repository ([decision 0007](../decisions/0007-development-license.md)) |
+| `UNIVER_LICENSE`, `UNIVER_LICENSE_KEY` | The deployment's own Univer license pair, both or neither. These override any uploaded or automatic license |
+| `WORKSPACE_EXCHANGE_AUTOMATIC_LICENSE` | Enable the [automatic Office license](#automatic-office-license) when no server license is configured. Defaults to `true` |
 | `WORKSPACE_APPLE_APPS`, `WORKSPACE_ANDROID_APPS` | The iOS and Android apps that open the workspace's links, as `TEAMID.bundle.id` and `package@SHA-256 fingerprint`, comma-separated. The server then answers the files Apple and Android read for them; without them it answers 404 |
 | `WORKSPACE_FEATURES` | Read by `pnpm install`, `pnpm features` and the image's build, not by the server: the features to install besides the core, comma-separated, or `all`. Without it every built feature is installed by default with no prompts |
 

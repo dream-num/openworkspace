@@ -250,6 +250,8 @@ pnpm start
 
 That builds the client if needed, initializes SQLite in `.data/`, brings up the workspace in multi-user accounts mode with built-in Chat and local companion services (Meet media, call voice, optional recording, and file covers), and prints a one-time setup link in your terminal.
 
+Open the **Local** address on this computer. To edit together over the LAN, restart with `pnpm start --https`, [enroll the other devices](docs/guides/installation.md#https-on-a-private-ipv4-address) and share the **Network** address. Keep the one-time setup link private. A single collaboration server can serve multiple editors with the [free Office license](docs/guides/installation.md#automatic-office-license).
+
 On your first install, the terminal asks if you want to download optional [local meeting recording tools](docs/guides/installation.md#local-recording). Press Enter to skip, or run `pnpm recorder:install` later. (Only a deployment administrator can turn recording on across organizations.)
 
 ### Run with Docker Compose
@@ -334,9 +336,11 @@ Additional scripts in [package.json](package.json): `pnpm covers`, `pnpm extensi
 
 Open Workspace source code is licensed under **Apache-2.0** ([LICENSE](LICENSE), [NOTICE](NOTICE), [decision 0085](docs/decisions/0085-apache-2-license.md)).
 
-Univer Office SDK packages (`@univerjs/*`, `@univerjs-pro/*`, `@univer-cli/*`) carry Univer's own license terms. This repository bundles the Univer development license from [univer-workspace](https://github.com/dream-num/univer-workspace) ([decision 0007](docs/decisions/0007-development-license.md)), which runs on `localhost` and `127.0.0.1` out of the box and rotates every 90 days (`pnpm license:sync`).
+Univer Office SDK packages (`@univerjs/*`, `@univerjs-pro/*`, `@univer-cli/*`) carry Univer's own license terms. Unless a host or administrator supplies a license, Office [requests and renews a free license from Univer](docs/guides/installation.md#automatic-office-license). As a fallback, this repository bundles the Univer development license from [univer-workspace](https://github.com/dream-num/univer-workspace) ([decision 0007](docs/decisions/0007-development-license.md)), which runs on `localhost` and `127.0.0.1` out of the box and rotates every 90 days (`pnpm license:sync`).
 
-For other origins (including LAN IPs) or multi-node collaboration, upload Univer's `.zip` (`license.txt` + `licenseKey.txt`) or `.json` in **Admin › Apps › Office import and export**, or store it locally in `.env.local` via `pnpm license:set ./license-univer.zip` or `ows license set --file ./license-univer.zip`. Check expiry with `pnpm license:status` (without printing secrets) or revert with `pnpm license:clear`.
+One collaboration server can serve many editors. To keep large imports and exports off that machine, [join a dedicated Office conversion server](docs/guides/installation.md#run-office-conversions-on-a-separate-machine) with `--roles exchange`. It uses the shared queue and does not consume a collaboration node.
+
+For multi-node collaboration, upload Univer's `.zip` (`license.txt` + `licenseKey.txt`) or `.json` in **Admin › Apps › Univer Office settings**, or store it locally in `.env.local` via `pnpm license:set ./license-univer.zip` or `ows license set --file ./license-univer.zip`. Check expiry with `pnpm license:status` (without printing secrets) or revert with `pnpm license:clear`.
 
 ---
 

@@ -22,6 +22,7 @@ Needs: N2 and W14; server-core's N5.
 
 1. The roles of a process and what each refuses (`roles.ts`); its routes in the roster and the control listener's owner (`cluster.ts`); the clean stop (`server.ts`)
 2. The gateway's process (`gateway.ts`, `main.ts`) and `openworkspace lb nginx|haproxy` (`cluster-cli.ts`)
+3. Dedicated exchange member startup, conversion, restart and return to general workers on removal (CL-10, `src/roles.test.ts`)
 
 Proves: CL-12, and CL-01's and CL-09's routing, in `src/roles.test.ts` (PostgreSQL with an object store; the roles' refusals on both databases); CL-10 in `src/worker-roles.test.ts` on both databases.
 

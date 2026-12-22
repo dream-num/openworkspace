@@ -193,7 +193,11 @@ On December 3 the Calls page occupied 1440 CSS pixels at 1440 × 900 and 390 CSS
 
 ## Office license setup
 
-**Apps › Office import and export** keeps the license form beside the live collaboration summary. Its file field accepts the same JSON as the installer's CLI. The blue 36 px save button and the separate refresh control use the console's existing button styles. The machine table uses its 12 px/24 px cell spacing and two columns for machine and reported status. Each row shows the running SDK's entitlement and source, or explains why the report is unavailable. Google's licensing settings use an administrator-only workflow for subscriptions and users. OWS uses this page for its self-hosted SDK endpoints. [Google Admin licensing](https://support.google.com/a/answer/1727173?hl=en)
+**Apps › Univer Office settings** shows the effective server license and identifies the editor license separately when it differs. Only an active automatic license lists the free address patterns. A bundled development license lists the two loopback names. The renewal date, next check and retry use the user's date and time formats.
+
+The collaboration count includes only reporting `collab` machines. The conversion row requires a reporting worker or the reserved `exchange` server. A missing report, an unavailable server and a license problem have separate instructions. The page refreshes at the cluster heartbeat interval while visible and hides stale results after a failed request. The refresh and upload controls stay visible. **Advanced settings** starts closed. Its native disclosure uses 12 px block padding and opens the machine reports and the console's generated settings form together.
+
+In the Google pack, the existing Admin rows use 20 px vertical and 24 px horizontal padding. The license summary reuses the Office preview with 12 px vertical and 16 px horizontal padding. The 40 px file and save buttons use the console's button styles. Choosing a file replaces the ZIP or JSON hint with the name and enables verification. The two-column machine table uses 10 px vertical and 12 px horizontal cell padding. Each row shows the running SDK's entitlement and source, or explains why the report is unavailable. Google's licensing settings use an administrator-only workflow for subscriptions and users. OWS uses this page for its self-hosted SDK endpoints. [Google Admin licensing](https://support.google.com/a/answer/1727173?hl=en)
 
 ## Cluster (N2)
 

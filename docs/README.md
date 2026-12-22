@@ -172,6 +172,8 @@ Decisions so far:
 | [0128](decisions/0128-project-approvals.md) | Use Approvals for project sign-off across the page and program channels |
 | [0129](decisions/0129-meeting-replay.md) | Keep a single verified replay for new Meet captures |
 | [0130](decisions/0130-meeting-notes-video.md) | Offer video as an option within AI meeting notes |
+| [0131](decisions/0131-office-license-renewal.md) | Enroll and renew the free Univer license once per installation |
+| [0132](decisions/0132-dedicated-office-conversions.md) | Assign queued Office conversions to one dedicated cluster member |
 
 ## Rules
 

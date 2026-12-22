@@ -100,9 +100,11 @@ Proves: GAT-19 to GAT-22 in `apps/api/src/office-locale.test.ts` (HTTP and MCP, 
 Needs: N3, N5, W8.
 
 1. The SDK's pub/sub and session tickets on the bus (`server/cluster.ts`), and `Bus.once` in `platform/server-core` for the tickets (done)
-2. Without a license for several nodes: the endpoint without the pub/sub, `exchange.collaboration.get`, Admin › Apps › Office import and export and the start notes (done)
+2. Without a license for several nodes: the endpoint without the pub/sub, `exchange.collaboration.get`, Admin › Apps › Univer Office settings and the start notes (done)
 3. Sessions named by unit; the bus's 503 for a new session while it is down; sessions ended on stop (done)
 4. The Admin upload and SDK preflight, host precedence, encrypted pair and per-machine reports are implemented. The owner can qualify the live broadcast with an issued multi-node license and the commands in the installation guide.
+5. Office renews the free license for deployments without a configured pair. The [renewal tests](server/automatic-license.test.ts) and [API tests](../../apps/api/src/office-license.test.ts) cover credential isolation, priority, renewal and fallback (CFG-05, ENV-04, AT-44, prepare).
+6. A dedicated `exchange` member runs queued imports and exports. [Role tests](../../apps/api/src/roles.test.ts) exercise both directions, restart and removal (N5, CL-10).
 
 Proves: CL-01 and CL-06 in `apps/api/src/collaboration-nodes.test.ts`, `server/cluster.test.ts`, `tests/collaboration-nodes.spec.ts`.
 
