@@ -119,10 +119,10 @@ test("an administrator makes connected apps sign in again, and an app signed in 
     expect((await renewed.post(api("capabilities/drive.file.list"), { data: {} })).status()).toBe(200);
 
     // The organization may exempt the apps it trusts.
-    await hedy.getByRole("checkbox", { name: /Exempt trusted apps/ }).check();
+    await hedy.getByRole("switch", { name: /Exempt trusted apps/ }).check();
     await expect(hedy.getByRole("status").filter({ hasText: "Saved." })).toBeVisible();
     await openSessionControl(hedy);
-    await expect(hedy.getByRole("checkbox", { name: /Exempt trusted apps/ })).toBeChecked();
+    await expect(hedy.getByRole("switch", { name: /Exempt trusted apps/ })).toBeChecked();
     await expect(hedy.getByLabel("Sign in again every", { exact: true })).toHaveValue("8");
   } finally {
     await restore(hedy, "identity.appSessionMaxHours", 16).catch(() => undefined);

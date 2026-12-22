@@ -244,7 +244,7 @@ export default function AdminNotifications({ panel }: { panel?: string }) {
         <label className="nt-admin-policy-card">
           <span>{t("notifications.admin.cardsEnabled")}</span>
           <div className="nt-admin-policy-row">
-            <input type="checkbox" checked={cardsOn} disabled={!loaded || busy !== ""} onChange={(e) => { setCardsOn(e.target.checked); void saveCards(e.target.checked); }} data-testid="admin-attention-cards"/>
+            <input type="checkbox" role="switch" checked={cardsOn} disabled={!loaded || busy !== ""} onChange={(e) => { setCardsOn(e.target.checked); void saveCards(e.target.checked); }} data-testid="admin-attention-cards"/>
           </div>
           <small className="ad-note">{t("notifications.admin.cardsNote")}</small>
         </label>

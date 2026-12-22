@@ -776,7 +776,7 @@ function EditConnection({ connection, preset, onClose, onDone }: { connection: C
       <label className="md-field">{t("models.connections.timeout")}<input type="number" min={1} max={600} value={seconds} onChange={(event) => setSeconds(event.target.value)}/></label>
     </div>
     <label className="md-check"><input type="checkbox" checked={own} onChange={(event) => setOwn(event.target.checked)}/>{t("models.connections.private")}</label>
-    <label className="md-check"><input type="checkbox" checked={enabled} onChange={(event) => setEnabled(event.target.checked)}/>{t("models.connections.enabled")}</label>
+    <label className="md-check"><input type="checkbox" role="switch" checked={enabled} onChange={(event) => setEnabled(event.target.checked)}/>{t("models.connections.enabled")}</label>
   </FormDialog>;
 }
 
@@ -1570,7 +1570,7 @@ function PoliciesTab({ canEdit }: { canEdit: boolean }) {
     <div className="ad-section">
       <h2 id="md-policy-models">{t("models.policies.models")}</h2>
       <p className="md-hint">{t("models.policies.modelsLead")}</p>
-      <label className="md-check"><input type="checkbox" checked={limited} disabled={!canEdit || busy || Boolean(locked(policy.allowed))}
+      <label className="md-check"><input type="checkbox" role="switch" checked={limited} disabled={!canEdit || busy || Boolean(locked(policy.allowed))}
         onChange={(event) => void save([{ key: policy.allowed, value: event.target.checked ? models.map(keyOf) : undefined }])}/>{t("models.policies.limitModels")}</label>
       <Lock name={policy.allowed}/>
       {models.length === 0 ? <p className="ad-message">{t("models.models.none")}</p>
@@ -1586,7 +1586,7 @@ function PoliciesTab({ canEdit }: { canEdit: boolean }) {
               <span>{allowed.has(keyOf(model)) ? t("models.policies.yes") : t("models.policies.no")}</span></label></td>
           </tr>)}</tbody>
         </table></div>}
-      <label className="md-check"><input type="checkbox" checked={personal} disabled={!canEdit || busy || Boolean(locked(policy.personal))}
+      <label className="md-check"><input type="checkbox" role="switch" checked={personal} disabled={!canEdit || busy || Boolean(locked(policy.personal))}
         onChange={(event) => void save([{ key: policy.personal, value: event.target.checked }])}/>{t("models.policies.personal")}</label>
       <p className="md-hint">{t("models.policies.personalLead")}</p>
       <Lock name={policy.personal}/>

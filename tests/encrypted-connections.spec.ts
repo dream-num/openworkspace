@@ -27,11 +27,11 @@ test("an administrator requires encrypted connections in Admin, and an unencrypt
     await expect(posture).toContainText("Not encrypted (plain HTTP)");
     await expect(posture).toContainText("None configured");
 
-    const checkbox = hedy.getByRole("checkbox", { name: /Require encrypted connections/ });
-    await expect(checkbox).not.toBeChecked();
-    await checkbox.check();
+    const toggle = hedy.getByRole("switch", { name: /Require encrypted connections/ });
+    await expect(toggle).not.toBeChecked();
+    await toggle.check();
     await expect(hedy.getByRole("status").filter({ hasText: "Saved." })).toBeVisible();
-    await expect(checkbox).toBeChecked();
+    await expect(toggle).toBeChecked();
 
     // Unencrypted capability and file API calls in this organization are now refused with the reason.
     const expected = "Your organization requires encrypted connections (HTTPS). Connect over TLS and try again.";

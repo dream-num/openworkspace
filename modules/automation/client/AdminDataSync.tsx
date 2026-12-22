@@ -499,13 +499,13 @@ function CreateConnectionModal({
         <input type="number" min={1} max={100} value={maxConcurrentQueries} onChange={(e) => setMaxConcurrentQueries(e.target.value)}/>
       </label>
     </div>
-    <label className="fl-conn-check"><input type="checkbox" checked={useWindow} onChange={(e) => setUseWindow(e.target.checked)}/>{t("flows.datasync.enableRunWindow")}</label>
+    <label className="fl-conn-check"><input type="checkbox" role="switch" checked={useWindow} onChange={(e) => setUseWindow(e.target.checked)}/>{t("flows.datasync.enableRunWindow")}</label>
     {useWindow && <div className="fl-conn-fields">
       <label className="fl-conn-field">{t("flows.datasync.startHour")}<input type="number" min={0} max={23} value={startHour} onChange={(e) => setStartHour(e.target.value)}/></label>
       <label className="fl-conn-field">{t("flows.datasync.endHour")}<input type="number" min={0} max={24} value={endHour} onChange={(e) => setEndHour(e.target.value)}/></label>
       <label className="fl-conn-field">{t("flows.datasync.timezone")}<input value={timezone} onChange={(e) => setTimezone(e.target.value)}/></label>
     </div>}
-    {kind !== "http" && <label className="fl-conn-check"><input type="checkbox" checked={allowAdhocSql} onChange={(e) => setAllowAdhocSql(e.target.checked)}/>{t("flows.datasync.allowAdhocSql")}</label>}
+    {kind !== "http" && <label className="fl-conn-check"><input type="checkbox" role="switch" checked={allowAdhocSql} onChange={(e) => setAllowAdhocSql(e.target.checked)}/>{t("flows.datasync.allowAdhocSql")}</label>}
   </Dialog>;
 }
 

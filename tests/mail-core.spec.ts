@@ -163,13 +163,13 @@ test("BP22: Admin provisions a domain mailbox, adds an alias, toggles POP/IMAP a
     // Admin toggles POP and IMAP access controls (disable IMAP, enable POP).
     await visit(hedy, "#/admin/p/mail.settings/rules");
     const accessRow = hedy.getByRole("region", { name: "POP and IMAP access" });
-    const imapBox = accessRow.getByRole("checkbox", { name: "Allow external IMAP clients" });
-    const popBox = accessRow.getByRole("checkbox", { name: "Allow external POP3 clients" });
-    await expect(imapBox).toBeChecked();
-    await imapBox.uncheck();
+    const imapSwitch = accessRow.getByRole("switch", { name: "Allow external IMAP clients" });
+    const popSwitch = accessRow.getByRole("switch", { name: "Allow external POP3 clients" });
+    await expect(imapSwitch).toBeChecked();
+    await imapSwitch.uncheck();
     await expect(accessRow.getByRole("status")).toContainText("Changes saved.");
-    await popBox.check();
-    await expect(popBox).toBeChecked();
+    await popSwitch.check();
+    await expect(popSwitch).toBeChecked();
 
     // Grace opens POP & IMAP client setup in Web Mail and sees Admin's policy reflected cleanly.
     await visit(grace, `#/mail/${encodeURIComponent(graceAddress)}/inbox`);
@@ -182,12 +182,12 @@ test("BP22: Admin provisions a domain mailbox, adds an alias, toggles POP/IMAP a
     await accessDialog.getByRole("button", { name: "Close" }).click();
 
     // Admin re-enables IMAP and verifies IMAP enforcement + client setup.
-    await imapBox.check();
-    await expect(imapBox).toBeChecked();
+    await imapSwitch.check();
+    await expect(imapSwitch).toBeChecked();
 
     // Admin configures and tests the organization-wide outgoing SMTP mail gateway.
     const gwRow = hedy.getByRole("region", { name: "Outgoing mail gateway", exact: true });
-    await gwRow.getByRole("checkbox", { name: "Route outgoing external mail through this SMTP gateway" }).check();
+    await gwRow.getByRole("switch", { name: "Route outgoing external mail through this SMTP gateway" }).check();
     await gwRow.getByRole("textbox", { name: "Gateway host" }).fill(smtp.host);
     await gwRow.getByRole("spinbutton", { name: "Port" }).fill(String(smtp.port));
     await gwRow.getByRole("combobox", { name: "Security" }).selectOption("none");

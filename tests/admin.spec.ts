@@ -370,6 +370,26 @@ test("an administrator pauses and resumes a webhook and sees a test delivery rea
   }
 });
 
+test("the outgoing mail gateway switch keeps changes local until saved", async ({ page }) => {
+  await page.goto("/#/admin/p/mail.settings/rules");
+  const name = "Organization outgoing mail gateway";
+  const gateway = setting(page, name);
+  const change = gateway.getByRole("button", { name: "Change" });
+  const toggle = gateway.getByRole("switch", { name, exact: true });
+  await change.click();
+  await expect(toggle).toBeFocused();
+  await expect(toggle).not.toBeChecked();
+  await toggle.press("Space");
+  await expect(toggle).toBeChecked();
+  await expect(gateway.getByText("On", { exact: true })).toBeVisible();
+  await gateway.getByRole("button", { name: "Cancel" }).click();
+  await expect(change).toBeFocused();
+  await page.reload();
+  await change.click();
+  await expect(toggle).not.toBeChecked();
+  await expect(gateway.getByText("Off", { exact: true })).toBeVisible();
+});
+
 test("a deployment administrator allows recording and individual organizations can still opt out", async ({ page }) => {
   await page.goto("/#/admin/recording");
   const deployment = setting(page, "Allow recording for all organizations");
@@ -387,13 +407,13 @@ test("a deployment administrator allows recording and individual organizations c
   await expect(format.locator(".ad-value")).toHaveText("MP4 (H.264 + Opus)");
   await expect(deployment.locator(".ad-value")).toHaveText("Off");
   await deployment.getByRole("button", { name: "Change" }).click();
-  await deployment.getByRole("checkbox").check();
+  await deployment.getByRole("switch", { name: "Allow recording for all organizations" }).check();
   await deployment.getByRole("button", { name: "Save" }).click();
   await expect(organization.locator(".ad-value")).toHaveText("On");
   await page.reload();
   await expect(deployment.locator(".ad-value")).toHaveText("On");
   await organization.getByRole("button", { name: "Change" }).click();
-  await organization.getByRole("checkbox").uncheck();
+  await organization.getByRole("switch", { name: "Allow recording", exact: true }).uncheck();
   await organization.getByRole("button", { name: "Save" }).click();
   await expect(organization.locator(".ad-value")).toHaveText("Off");
   await expect(deployment.locator(".ad-value")).toHaveText("On");
@@ -421,7 +441,7 @@ test("a deployment administrator allows recording from the Chinese console on a 
     await expect(format.locator(".ad-value")).toHaveText("MP4（H.264 + Opus）");
     await expect(deployment.locator(".ad-value")).toHaveText("关");
     await deployment.getByRole("button", { name: "更改" }).click();
-    await deployment.getByRole("checkbox").check();
+    await deployment.getByRole("switch", { name: "允许录制（所有组织）" }).check();
     await deployment.getByRole("button", { name: "保存" }).click();
     await expect(setting(page, "允许录制").locator(".ad-value")).toHaveText("开");
     await expect.poll(() => deployment.evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);

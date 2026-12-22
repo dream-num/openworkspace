@@ -56,7 +56,7 @@ test("an administrator limits sharing and guest invitations to trusted domains, 
     const partnerRow = table.getByRole("row").filter({ hasText: "partner.example" });
     await expect(partnerRow).toContainText("Design partner");
 
-    const only = hedy.getByRole("checkbox", { name: /Limit external sharing, guest invitations and outside messaging to trusted domains/ });
+    const only = hedy.getByRole("switch", { name: /Limit external sharing, guest invitations and outside messaging to trusted domains/ });
     await expect(only).not.toBeChecked();
     await only.check();
     await expect(hedy.getByRole("status").filter({ hasText: "Saved." })).toBeVisible();

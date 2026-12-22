@@ -323,10 +323,10 @@ function ConnectionForm({ connection, onClose, onDone }: { connection?: Connecti
 
     <fieldset className="fl-conn-group">
       <legend>{t("flows.connections.approval")}</legend>
-      <label className="fl-conn-check"><input type="checkbox" checked={firstUse} onChange={(event) => setFirstUse(event.target.checked)}/>{t("flows.connections.firstUseChoice")}</label>
+      <label className="fl-conn-check"><input type="checkbox" role="switch" checked={firstUse} onChange={(event) => setFirstUse(event.target.checked)}/>{t("flows.connections.firstUseChoice")}</label>
       <label className="fl-conn-field">{t("flows.connections.approvalKinds")}<input value={approvalKinds} onChange={(event) => setApprovalKinds(event.target.value)}/></label>
-      <label className="fl-conn-check"><input type="checkbox" checked={signedCallbacks} onChange={(event) => setSignedCallbacks(event.target.checked)}/>{t("flows.connections.signedCallbacks")}</label>
+      <label className="fl-conn-check"><input type="checkbox" role="switch" checked={signedCallbacks} onChange={(event) => setSignedCallbacks(event.target.checked)}/>{t("flows.connections.signedCallbacks")}</label>
     </fieldset>
-    <label className="fl-conn-check"><input type="checkbox" checked={enabled} onChange={(event) => setEnabled(event.target.checked)}/>{t("flows.connections.enabled")}</label>
+    <label className="fl-conn-check"><input type="checkbox" role="switch" checked={enabled} onChange={(event) => setEnabled(event.target.checked)}/>{t("flows.connections.enabled")}</label>
   </FormDialog>;
 }

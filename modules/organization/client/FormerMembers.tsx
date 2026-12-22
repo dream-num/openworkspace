@@ -255,6 +255,7 @@ export function FormerMembersPanel({ onRestored, onCountChange }: {
       <label className="og-check og-former-toggle">
         <input
           type="checkbox"
+          role="switch"
           checked={showAvatar}
           disabled={policyBusy || Boolean(lockedReason)}
           onChange={(event) => void toggleShowAvatar(event.target.checked)}

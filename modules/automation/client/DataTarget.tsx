@@ -66,7 +66,7 @@ export function useDataTarget(personal: boolean, write = false, sqlOnly = false)
     </div>}
     {kind === "mysql" && <p className="fl-conn-hint">{t("flows.hub.mysqlTls")}</p>}
     {kind === "postgres" && <label className="fl-conn-check">
-      <input type="checkbox" checked={values.tls === "yes"} onChange={e => setValues({ ...values, tls: e.target.checked ? "yes" : "no" })}/>
+      <input type="checkbox" role="switch" checked={values.tls === "yes"} onChange={e => setValues({ ...values, tls: e.target.checked ? "yes" : "no" })}/>
       {t("flows.hub.tls")}
     </label>}
     {kind === "http" && <div className="fl-conn-fields">

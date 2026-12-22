@@ -165,7 +165,7 @@ test("SAT-13 an administrator sets the company home in Admin › Sites, and its 
 
     // The landing turned off: signing in opens the usual start, and the entry still works.
     await landing.getByRole("button", { name: "Change" }).click();
-    await landing.getByRole("checkbox").uncheck();
+    await landing.getByRole("switch").uncheck();
     await landing.getByRole("button", { name: "Save" }).click();
     await expect(landing.locator(".ad-value")).toHaveText("Off");
     await signInAtTheStart(grace, "Grace Hopper");

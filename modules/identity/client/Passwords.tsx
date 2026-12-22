@@ -47,7 +47,7 @@ export default function Passwords() {
   async function change(key: string, value: number | boolean) {
     setFailure("");
     setSaved("");
-    // Shown at once, as a checkbox is expected to; what the server keeps is read back below either way.
+    // Show the change immediately and read back the saved value even if the request fails.
     setSettings((place) => place?.[key] ? { ...place, [key]: { ...place[key], effective: { ...place[key].effective, value } } } : place);
     try {
       await callCapability("admin.setting.change", { key, value, expectedVersion: settings?.[key]?.own?.version ?? 0 });
@@ -102,12 +102,12 @@ export default function Passwords() {
         <p className="id-note">{t("identity.passwords.lengthNote")}</p>
         <div className="ad-actions"><button type="submit" className="ad-button" disabled={!settings}>{t("identity.passwords.saveLengths")}</button></div>
         <label className="id-check">
-          <input type="checkbox" disabled={!settings || Boolean(lockedAbove(passwordKeys.strong))} checked={settings?.[passwordKeys.strong]?.effective.value !== false}
+          <input type="checkbox" role="switch" disabled={!settings || Boolean(lockedAbove(passwordKeys.strong))} checked={settings?.[passwordKeys.strong]?.effective.value !== false}
             onChange={(event) => void change(passwordKeys.strong, event.target.checked)}/>
           <span>{t("identity.passwords.strong")}<small>{t("identity.passwords.strongNote")}</small></span>
         </label>
         <label className="id-check">
-          <input type="checkbox" disabled={!settings || Boolean(lockedAbove(passwordKeys.reuse))} checked={settings?.[passwordKeys.reuse]?.effective.value === true}
+          <input type="checkbox" role="switch" disabled={!settings || Boolean(lockedAbove(passwordKeys.reuse))} checked={settings?.[passwordKeys.reuse]?.effective.value === true}
             onChange={(event) => void change(passwordKeys.reuse, event.target.checked)}/>
           <span>{t("identity.passwords.reuse")}<small>{t("identity.passwords.reuseNote")}</small></span>
         </label>
@@ -131,7 +131,7 @@ export default function Passwords() {
           </div>
         </div>
         <label className="id-check">
-          <input type="checkbox" disabled={!settings || Boolean(lockedAbove(passwordKeys.enforceAtNextSignIn))} checked={settings?.[passwordKeys.enforceAtNextSignIn]?.effective.value === true}
+          <input type="checkbox" role="switch" disabled={!settings || Boolean(lockedAbove(passwordKeys.enforceAtNextSignIn))} checked={settings?.[passwordKeys.enforceAtNextSignIn]?.effective.value === true}
             onChange={(event) => void change(passwordKeys.enforceAtNextSignIn, event.target.checked)}/>
           <span>{t("identity.passwords.enforce")}<small>{t("identity.passwords.enforceNote")}</small></span>
         </label>

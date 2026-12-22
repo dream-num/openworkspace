@@ -478,7 +478,7 @@ export function TeamDrivePanel({ id, administration = false, showSettings = fals
             const lock = drive.locks[key];
             return <tr key={key}>
               <th scope="row">{name}</th>
-              <td><input type="checkbox" aria-label={name} checked={drive.settings[key]} disabled={busy || !edit || Boolean(lock && !administration)}
+              <td><input type="checkbox" role="switch" aria-label={name} checked={drive.settings[key]} disabled={busy || !edit || Boolean(lock && !administration)}
                 onChange={(event) => void changeSetting(key, event.target.checked)}/></td>
               <td>{lock && <p>{t("drive.adminFiles.lockedBy", { name: nameOf(lock.by), reason: lock.reason })}</p>}
                 {administration && (lock
@@ -686,6 +686,7 @@ export function TeamDrivePanel({ id, administration = false, showSettings = fals
             <label className="td-gov-check">
               <input
                 type="checkbox"
+                role="switch"
                 checked={governance.accessApproval.allowCrossDepartmentRequests}
                 disabled={busy}
                 onChange={(event) => setGovernance((current) => ({
@@ -702,6 +703,7 @@ export function TeamDrivePanel({ id, administration = false, showSettings = fals
             <label className="td-gov-check">
               <input
                 type="checkbox"
+                role="switch"
                 checked={governance.accessApproval.allowCrossOrganizationRequests}
                 disabled={busy}
                 onChange={(event) => setGovernance((current) => ({
@@ -722,6 +724,7 @@ export function TeamDrivePanel({ id, administration = false, showSettings = fals
             <label className="td-gov-check">
               <input
                 type="checkbox"
+                role="switch"
                 checked={governance.publishApproval.enabled}
                 disabled={busy}
                 onChange={(event) => setGovernance((current) => ({
@@ -864,6 +867,7 @@ export function TeamDrivePanel({ id, administration = false, showSettings = fals
               <label className="td-gov-check">
                 <input
                   type="checkbox"
+                  role="switch"
                   checked={governance.publishApproval.lockOnPublish}
                   disabled={busy}
                   onChange={(event) => setGovernance((current) => ({

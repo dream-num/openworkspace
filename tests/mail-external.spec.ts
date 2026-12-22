@@ -120,9 +120,11 @@ test("MAT-EXT-02: Admin toggles external mail accounts policy while Web Mail con
       await saveSetting(hedy, `${provider} application's client secret`, "org-app-secret");
       await expect(providersList.getByRole("listitem").filter({ hasText: name })).toContainText("Offered");
     }
-    const allowCheckbox = connectedRegion.getByLabel("Allow external mail accounts");
-    await expect(allowCheckbox).toBeChecked();
-    await allowCheckbox.uncheck();
+    const allowExternal = connectedRegion.getByRole("switch", { name: "Allow external mail accounts" });
+    const imap = connectedRegion.getByRole("checkbox", { name: "IMAP" });
+    await expect(allowExternal).toBeChecked();
+    await allowExternal.uncheck();
+    await expect(imap).toBeDisabled();
     await expect(connectedRegion).toContainText("Disabled by organization policy.");
 
     // A direct bookmark still explains which policy disabled the providers.
@@ -135,7 +137,8 @@ test("MAT-EXT-02: Admin toggles external mail accounts policy while Web Mail con
     await policyDialog.getByRole("button", { name: "Close" }).click();
 
     // 3. Admin re-enables external mail accounts in Admin › Apps › Mail.
-    await allowCheckbox.check();
+    await allowExternal.check();
+    await expect(imap).toBeEnabled();
     await expect(connectedRegion.getByRole("list", { name: "Where people may connect a mailbox" })).toContainText("Offered");
 
     // Seed fake messages for both Gmail and Microsoft 365.

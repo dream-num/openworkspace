@@ -82,7 +82,8 @@
 .td-gov-fieldset legend { padding-inline: 4px; font-size: var(--ow-font-size-13); font-weight: var(--ow-font-weight-medium); color: var(--ow-color-on-surface); }
 .td-gov-dept-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 6px 12px; max-height: 160px; overflow-y: auto; }
 .td-gov-check { display: inline-flex; align-items: flex-start; gap: 8px; font-size: var(--ow-font-size-13); color: var(--ow-color-on-surface); cursor: pointer; }
-.td-gov-check input { margin-block-start: 2px; flex: none; }
+.td-gov-check:has(> input[role="switch"]) { align-items: center; }
+.td-gov-check input:not([role="switch"]) { margin-block-start: 2px; flex: none; }
 .td-gov-hint { margin: 0; font-size: var(--ow-font-size-12); line-height: var(--ow-font-line-16); color: var(--ow-color-on-surface-variant); }
 .td-gov-designated { display: grid; gap: 8px; }
 .td-gov-designated .pp-field { width: 100%; min-width: 0; }

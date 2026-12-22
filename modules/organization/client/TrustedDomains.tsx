@@ -77,7 +77,7 @@ export default function TrustedDomains() {
       <div className="ad-card">
         <p className="ad-lead">{t("organization.trustedDomains.policyLead")}</p>
         <label className="og-check">
-          <input type="checkbox" disabled={!setting || Boolean(lockedAbove)} checked={only}
+          <input type="checkbox" role="switch" disabled={!setting || Boolean(lockedAbove)} checked={only}
             onChange={(event) => void toggleOnly(event.target.checked)}/>
           <span>{t("organization.trustedDomains.only")}</span>
         </label>

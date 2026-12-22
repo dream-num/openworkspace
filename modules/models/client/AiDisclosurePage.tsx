@@ -272,6 +272,7 @@ export default function AiDisclosurePage(_props: AdminPageProps) {
             <label className="md-disclosure-toggle">
               <input
                 type="checkbox"
+                role="switch"
                 data-testid="ai-disclosure-toggle-explicit"
                 checked={explicitEnabled}
                 disabled={busy || Boolean(locks?.explicitLocked || locks?.publishedExplicitLocked)}
@@ -291,6 +292,7 @@ export default function AiDisclosurePage(_props: AdminPageProps) {
             <label className="md-disclosure-toggle">
               <input
                 type="checkbox"
+                role="switch"
                 data-testid="ai-disclosure-toggle-implicit"
                 checked={implicitEnabled}
                 disabled={busy || Boolean(locks?.implicitLocked)}
@@ -310,6 +312,7 @@ export default function AiDisclosurePage(_props: AdminPageProps) {
             <label className="md-disclosure-toggle">
               <input
                 type="checkbox"
+                role="switch"
                 data-testid="ai-disclosure-toggle-interaction"
                 checked={interactionEnabled}
                 disabled={busy || Boolean(locks?.interactionLocked)}

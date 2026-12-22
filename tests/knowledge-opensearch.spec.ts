@@ -19,7 +19,7 @@ test("an administrator verifies the search connection, watches synchronization a
     const control = region(name);
     const previous = await control.locator(".ad-value").innerText();
     await control.getByRole("button", { name: "Change" }).click();
-    if (typeof value === "boolean") await control.getByRole("checkbox").setChecked(value);
+    if (typeof value === "boolean") await control.getByRole("switch").setChecked(value);
     else if (await control.getByRole("combobox").count()) await control.getByRole("combobox").selectOption(value);
     else await control.locator("input").fill(value);
     await control.getByRole("button", { name: "Save", exact: true }).click();

@@ -33,7 +33,7 @@ function ScopeSwitch({ workspace, source, place, name, generation = 0, onChanged
   }
   return <div className="ad-indexing-switch">
     {!state && !failure && <LoadingBar label={t("admin.loading")}/>}
-    <label className="ad-switch"><input type="checkbox" checked={pending ?? state?.enabled ?? false} disabled={!state || pending !== undefined} onChange={() => void change()}/>{name}</label>
+    <label className="ad-switch"><input type="checkbox" role="switch" checked={pending ?? state?.enabled ?? false} disabled={!state || pending !== undefined} onChange={() => void change()}/>{name}</label>
     {state?.enabled && !state.effective && <p role="status">{t("admin.indexing.inherited")}</p>}
     {failure && <p role="alert" className="ad-error">{t(failure)}</p>}
   </div>;

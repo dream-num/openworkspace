@@ -85,7 +85,7 @@ test("Admin turns the offer of worktrees on and off, live and traced (AT-47)", a
   expect((await (await list()).json()).code).toBe("not_enabled");
   try {
     await setting.getByRole("button", { name: "Change" }).click();
-    await setting.getByRole("checkbox").check();
+    await setting.getByRole("switch").check();
     await setting.getByRole("button", { name: "Save" }).click();
     await expect(setting.locator(".ad-source")).toContainText("Set for this organization");
     await expect(setting.locator(".ad-value")).toHaveText("On");

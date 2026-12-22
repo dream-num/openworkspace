@@ -192,6 +192,7 @@ export default function AdminSkills() {
           <td>
             <input
               type="checkbox"
+              role="switch"
               aria-label={t("copilot.adminSkills.welcomeNamed", { name: skill.name })}
               disabled={!welcome?.own || Boolean(locked) || saving}
               checked={isWelcome}

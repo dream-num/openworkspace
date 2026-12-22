@@ -165,7 +165,7 @@ test("a shared drive retains files when its last manager leaves and an administr
   expect((await hedy.request.get(api(`files/${document}/content`))).status()).toBe(404);
 
   const copySetting = "Allow viewers and commenters to download, print and copy";
-  const copies = hedy.getByRole("checkbox", { name: copySetting });
+  const copies = hedy.getByRole("switch", { name: copySetting });
   await copies.click();
   await expect(copies).not.toBeChecked();
   await hedy.getByRole("textbox", { name: `Why ${copySetting} is locked` }).fill("Keep research in the Drive");
@@ -218,9 +218,9 @@ test("a shared drive retains files when its last manager leaves and an administr
     await phoneContext.close();
   }
   await manage.getByRole("button", { name: "Shared drive settings" }).click();
-  await expect(settings.getByRole("checkbox", { name: copySetting })).toBeDisabled();
+  await expect(settings.getByRole("switch", { name: copySetting })).toBeDisabled();
   await expect(settings.getByText("Locked by Hedy Lamarr: Keep research in the Drive")).toBeVisible();
-  const creators = settings.getByRole("checkbox", { name: "Let creators manage the items they create" });
+  const creators = settings.getByRole("switch", { name: "Let creators manage the items they create" });
   await creators.click();
   await expect(creators).not.toBeChecked();
   await expect(settings.getByRole("status")).toHaveText("Settings saved.");
@@ -246,7 +246,7 @@ test("a shared drive retains files when its last manager leaves and an administr
   await expect(viewer.getByRole("list", { name: "Members" })).toContainText("Viewer");
   await expect(viewer.getByRole("combobox")).toHaveCount(0);
   await viewer.getByRole("button", { name: "Shared drive settings" }).click();
-  await expect(ada.getByRole("dialog").getByRole("checkbox", { name: copySetting })).toBeDisabled();
+  await expect(ada.getByRole("dialog").getByRole("switch", { name: copySetting })).toBeDisabled();
   await ada.getByRole("dialog").getByRole("button", { name: "Done" }).click();
 
   await visit(ada, `#/file/${document}`);
@@ -321,7 +321,7 @@ test("an administrator turns shared drive creation off and on while a member use
   await openAdminPage(admin, "Apps", "Files & documents", "Drive");
   const setting = admin.getByRole("region", { name: "Allow shared drive creation" });
   await setting.getByRole("button", { name: "Change" }).click();
-  await setting.getByRole("checkbox").uncheck();
+  await setting.getByRole("switch").uncheck();
   await setting.getByRole("button", { name: "Save" }).click();
   try {
     await expect(setting.locator(".ad-value")).toHaveText("Off");

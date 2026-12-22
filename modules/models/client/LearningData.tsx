@@ -459,11 +459,11 @@ export default function LearningDataTab({ canManageLearning = true }: { canManag
           </label>
         </div>
         <label className="md-check">
-          <input type="checkbox" checked={policyStructure} onChange={(e) => setPolicyStructure(e.target.checked)}/>
+          <input type="checkbox" role="switch" checked={policyStructure} onChange={(e) => setPolicyStructure(e.target.checked)}/>
           <span>{t("models.learning.structureCapture")}</span>
         </label>
         <label className="md-check">
-          <input type="checkbox" checked={policyContent} onChange={(e) => { setPolicyContent(e.target.checked); if (!e.target.checked) setRegionalDutiesConfirmed(false); }}/>
+          <input type="checkbox" role="switch" checked={policyContent} onChange={(e) => { setPolicyContent(e.target.checked); if (!e.target.checked) setRegionalDutiesConfirmed(false); }}/>
           <span>{t("models.learning.contentCapture")}</span>
         </label>
         {policyContent && (

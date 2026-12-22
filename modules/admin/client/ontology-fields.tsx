@@ -70,7 +70,7 @@ function Vocabulary({ item, update }: EditProps) {
         <span key={index} className={item.watchStates?.includes(state) ? "watched" : ""}>{state}
           {item.watchStates?.includes(state) && <small>{t("admin.mappings.watched")}</small>}</span>)}</div>}
       {!item.topic && <>
-        <label className="ad-map-toggle"><input type="checkbox" checked={Boolean(item.outside)}
+        <label className="ad-map-toggle"><input type="checkbox" role="switch" checked={Boolean(item.outside)}
           onChange={event => update({ outside: event.target.checked ? { connectionId: "", recordType: "" } : undefined })}/>
           {t("admin.mappings.outside")}</label>
         {item.outside && <Connection outside={item.outside} update={update}/>}

@@ -1,4 +1,3 @@
-import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useT } from "@open-workspace/client-core/i18n";
@@ -173,11 +172,11 @@ export default function AdminCalendarProviders() {
             </label>
           </div>
           <label className="cal-coex-check">
-            <Checkbox checked={orgWriteAllowed} onChange={(e) => setOrgWriteAllowed(e.target.checked)}/>
+            <input type="checkbox" role="switch" checked={orgWriteAllowed} onChange={(e) => setOrgWriteAllowed(e.target.checked)}/>
             <span>{t("calendar.coex.admin.allowOrgWrite")}</span>
           </label>
           <label className="cal-coex-check">
-            <Checkbox checked={enabled} onChange={(e) => setEnabled(e.target.checked)}/>
+            <input type="checkbox" role="switch" checked={enabled} onChange={(e) => setEnabled(e.target.checked)}/>
             <span>{t("calendar.coex.admin.enabled")}</span>
           </label>
           <button type="submit" className="cal-filled" disabled={saving || !displayName.trim() || (kind === "caldav" && !endpointUrl.trim())}>

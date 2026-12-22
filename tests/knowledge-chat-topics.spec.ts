@@ -29,7 +29,7 @@ test("a member follows a Chat topic to its message and controls recommendations 
     for (const name of ["Extract topics from shared Chat spaces", "Find colleagues by their contributions", "Suggest recurring topics as types"]) {
       const setting = page.getByRole("region", { name, exact: true });
       await setting.getByRole("button", { name: "Change" }).click();
-      await setting.getByRole("checkbox").check();
+      await setting.getByRole("switch").check();
       await setting.getByRole("button", { name: "Save", exact: true }).click();
       await expect(setting.getByRole("button", { name: "Change" })).toBeVisible();
     }

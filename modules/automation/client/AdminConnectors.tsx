@@ -238,7 +238,7 @@ function ConnectorList({ returning }: { returning: string | null }) {
     <div className="cn-mcp-settings">
     <div className="cn-mcp-bar">
       <label className="ad-switch fl-conn-check">
-        <input type="checkbox" checked={mayAdd} disabled={!setting.value}
+        <input type="checkbox" role="switch" checked={mayAdd} disabled={!setting.value}
           onChange={(event) => void act(() => callCapability("admin.setting.change", { key: PEOPLE_ADD, value: event.target.checked, expectedVersion: setting.value?.own?.version ?? 0 }))}/>
         <span>{t("flows.connectors.peopleAdd")}</span>
       </label>
@@ -583,7 +583,7 @@ function ConnectorForm({ connector, preset, onClose, onDone, onAuthorize }: { co
         <input type="number" min={1} max={10000000} placeholder={t("flows.connectors.noCap")} value={monthlyCallLimitText} onChange={(event) => setMonthlyCallLimitText(event.target.value)}/>
       </label>
     </details>
-    {!authorize && <label className="fl-conn-check"><input type="checkbox" checked={enabled} onChange={(event) => setEnabled(event.target.checked)}/>{t("flows.connections.enabled")}</label>}
+    {!authorize && <label className="fl-conn-check"><input type="checkbox" role="switch" checked={enabled} onChange={(event) => setEnabled(event.target.checked)}/>{t("flows.connections.enabled")}</label>}
     </>}
   </Dialog>;
 }

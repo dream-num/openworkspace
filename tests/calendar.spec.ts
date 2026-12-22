@@ -792,7 +792,7 @@ test.describe("with accounts, default conferencing policy", () => {
       const setting = hedy.getByRole("region", { name: "Default video conferencing" });
       await expect(setting).toBeVisible();
       await setting.getByRole("button", { name: "Change" }).click();
-      await setting.getByRole("checkbox").check();
+      await setting.getByRole("switch").check();
       await setting.getByRole("button", { name: "Save" }).click();
       await expect(setting.locator(".ad-value")).toHaveText("On");
       restoreSetting = true;

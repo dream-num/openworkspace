@@ -28,7 +28,7 @@ test("an administrator protects a shared drive in Admin; Drive marks its files a
     await hedy.getByLabel("Shared drive, folder or spreadsheet", { exact: true }).selectOption(drive.id);
     await expect(hedy.getByLabel("Verify again after (hours)", { exact: true })).toHaveValue("16");
     await expect(hedy.getByLabel("Approval lasts (days)", { exact: true })).toHaveValue("90");
-    await expect(hedy.getByRole("checkbox", { name: "Verify again for every export" })).toBeChecked();
+    await expect(hedy.getByRole("switch", { name: "Verify again for every export" })).toBeChecked();
     await hedy.getByRole("button", { name: "Protect", exact: true }).click();
     const places = hedy.getByRole("table", { name: "Protected places" });
     await expect(places.getByRole("row").filter({ hasText: "Finance" })).toBeVisible();

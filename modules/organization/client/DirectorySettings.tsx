@@ -357,6 +357,7 @@ export default function DirectorySettings() {
             <label className="og-check">
               <input
                 type="checkbox"
+                role="switch"
                 checked={pendingIdentity?.key === accountProfileSettings.memberCanEditName ? pendingIdentity.value === true : canEditName}
                 disabled={!reader.administers || identityBusy || Boolean(nameLockedAbove)}
                 onChange={(event) => void changeIdentitySetting(accountProfileSettings.memberCanEditName, nameEditSetting, event.target.checked)}
@@ -374,6 +375,7 @@ export default function DirectorySettings() {
             <label className="og-check">
               <input
                 type="checkbox"
+                role="switch"
                 checked={pendingIdentity?.key === accountProfileSettings.memberCanEditAvatar ? pendingIdentity.value === true : canEditAvatar}
                 disabled={!reader.administers || identityBusy || Boolean(avatarLockedAbove)}
                 onChange={(event) => void changeIdentitySetting(accountProfileSettings.memberCanEditAvatar, avatarEditSetting, event.target.checked)}
@@ -464,7 +466,7 @@ export default function DirectorySettings() {
           </label>
         </div>
         <label className="og-check">
-          <input type="checkbox" checked={attrSelfEditable} onChange={(event) => setAttrSelfEditable(event.target.checked)}/>
+          <input type="checkbox" role="switch" checked={attrSelfEditable} onChange={(event) => setAttrSelfEditable(event.target.checked)}/>
           <span>{t("organization.dirAdmin.attributes.selfEditableHint")}</span>
         </label>
         <div className="og-form-actions">

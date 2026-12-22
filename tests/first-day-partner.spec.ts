@@ -46,7 +46,7 @@ test("SUT-08: a new partner meets their own agent and opens the inviter's shared
     const source = await call("copilot.skill.create", { name: "Team handover", description: "Prepare a weekly handover.", instructions: "Summarize the week's unresolved questions." });
     await call("copilot.skill.publish", { id: source.id });
     await page.goto(server.origin + "/#/admin/p/copilot.skills");
-    const introduce = page.getByRole("checkbox", { name: "Introduce Team handover to new members" });
+    const introduce = page.getByRole("switch", { name: "Introduce Team handover to new members" });
     await introduce.check();
     await expect(introduce).toBeChecked();
     await expect(introduce).toBeEnabled();
