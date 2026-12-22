@@ -492,7 +492,7 @@ export function normalizeStyles(
 }
 
 /**
- * Computes the effective policy for an organization by applying its G9 region's mandatory legal floor
+ * Computes the effective policy for an organization by applying its G9 region's disclosure settings
  * over its stored preferences.
  */
 export function effectiveDisclosurePolicy(
@@ -522,7 +522,7 @@ export function effectiveDisclosurePolicy(
 
 /**
  * Validates an administrator's requested disclosure policy change against the organization's G9 jurisdiction.
- * Refuses any attempt to disable legally mandatory disclosures in China (CN) or EU/EEA (EU).
+ * Rejects changes to disclosures locked by the CN or EU/EEA policy.
  */
 export function validateDisclosurePolicyUpdate(
   patch: {
@@ -542,7 +542,7 @@ export function validateDisclosurePolicyUpdate(
     return {
       ok: false,
       code: "forbidden",
-      reason: `Organizations in ${rules.label} cannot disable explicit AI-generated content labels under ${rules.citation}.`,
+      reason: `The regional policy for ${rules.label} keeps explicit AI-generated content labels enabled (${rules.citation}).`,
       citation: rules.citation,
     };
   }
@@ -550,7 +550,7 @@ export function validateDisclosurePolicyUpdate(
     return {
       ok: false,
       code: "forbidden",
-      reason: `Organizations in ${rules.label} cannot disable explicit labels for published AI-generated text and synthetic media under ${rules.citation}.`,
+      reason: `The regional policy for ${rules.label} keeps explicit labels for published AI-generated text and synthetic media enabled (${rules.citation}).`,
       citation: rules.citation,
     };
   }
@@ -558,7 +558,7 @@ export function validateDisclosurePolicyUpdate(
     return {
       ok: false,
       code: "forbidden",
-      reason: `Organizations in ${rules.label} cannot disable machine-readable implicit AI provenance metadata (C2PA / GB 45438-2025) under ${rules.citation}.`,
+      reason: `The regional policy for ${rules.label} keeps machine-readable implicit AI provenance metadata (C2PA / GB 45438-2025) enabled (${rules.citation}).`,
       citation: rules.citation,
     };
   }
@@ -566,7 +566,7 @@ export function validateDisclosurePolicyUpdate(
     return {
       ok: false,
       code: "forbidden",
-      reason: `Organizations in ${rules.label} cannot disable AI interaction disclosure under ${rules.citation}.`,
+      reason: `The regional policy for ${rules.label} keeps AI interaction disclosure enabled (${rules.citation}).`,
       citation: rules.citation,
     };
   }

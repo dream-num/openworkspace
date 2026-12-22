@@ -68,7 +68,7 @@ export const ORGANIZATION_GOALS = token<OrganizationGoals>(
 
 /**
  * Posts meeting minutes back into a linked Chat conversation as the hosting agent with a Drive file card whose access
- * follows conversation membership (MA9; AGH-180, CHAT-040, CHAT-041, Owner Decision #10). Provided by Chat; consumed
+ * follows conversation membership (MA9; AGH-180, CHAT-040, CHAT-041). Provided by Chat; consumed
  * optionally by Meet so neither module imports the other.
  */
 export interface MeetingConversationPosts {

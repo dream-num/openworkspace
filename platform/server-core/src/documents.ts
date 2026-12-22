@@ -212,8 +212,8 @@ export interface Documents {
 export interface FreedFilePart extends FilePart { freedAt: number }
 
 /**
- * Which parts a file's content uses at this moment, as the module that owns the content reads it (OD2, the owner's
- * decision of 2026-12-11 on issue #1287): parts are removed only with their file or when a person frees a file's
+ * Which parts a file's content uses at this moment, as the module that owns the content reads it (OD2, issue #1287):
+ * parts are removed only with their file or when a person frees a file's
  * space, and then Drive, which never reads content, asks the content's module at that moment. The answer covers the
  * current content, every draft of it the module keeps open (an Office worktree) and every draft Drive keeps of it for a
  * person (EN1, `drive.draft.keep`), whose content the module reads for Drive; what only older versions name is not in use.

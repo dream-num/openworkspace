@@ -29,19 +29,19 @@ const makeSession = (
 });
 
 test("hasWorkspaceAccounts recognizes external providers and built-in password accounts", () => {
-  assert.equal(hasWorkspaceAccounts(makeSession(oidcMethods, { id: "u1", name: "Leon LL" })), true);
-  assert.equal(hasWorkspaceAccounts(makeSession(ownMethods, { id: "u1", name: "Leon LL" })), true);
+  assert.equal(hasWorkspaceAccounts(makeSession(oidcMethods, { id: "u1", name: "Mira Chen" })), true);
+  assert.equal(hasWorkspaceAccounts(makeSession(ownMethods, { id: "u1", name: "Mira Chen" })), true);
   assert.equal(hasWorkspaceAccounts(makeSession(localMethods, { id: "local-user", name: "Local user" })), false);
   assert.equal(hasWorkspaceAccounts(null), false);
 });
 
 test("accountPillName shows personal display names and falls back to bare avatar when unset or local", () => {
-  assert.equal(accountPillName(makeSession(ownMethods, { id: "u1", name: "  Leon LL  ", email: "leon@threadin.io" })), "Leon LL");
+  assert.equal(accountPillName(makeSession(ownMethods, { id: "u1", name: "  Mira Chen  ", email: "mira@example.test" })), "Mira Chen");
   assert.equal(accountPillName(makeSession(oidcMethods, { id: "u1", name: "Ada Lovelace", email: "ada@example.com" })), "Ada Lovelace");
   // Unset or whitespace-only name falls back to avatar only.
-  assert.equal(accountPillName(makeSession(ownMethods, { id: "u1", name: "   ", email: "leon@threadin.io" })), "");
+  assert.equal(accountPillName(makeSession(ownMethods, { id: "u1", name: "   ", email: "mira@example.test" })), "");
   // When an identity provider sets the name to the email address, avoid showing an email inside the pill.
-  assert.equal(accountPillName(makeSession(oidcMethods, { id: "u1", name: "leon@threadin.io", email: "leon@threadin.io" })), "");
+  assert.equal(accountPillName(makeSession(oidcMethods, { id: "u1", name: "mira@example.test", email: "mira@example.test" })), "");
   // Local single-person workspace never shows a named pill.
   assert.equal(accountPillName(makeSession(localMethods, { id: "local-user", name: "Local user" })), "");
   // The first real account on an accounts deployment may inherit the local-user id, and still shows their personal name.
@@ -50,8 +50,8 @@ test("accountPillName shows personal display names and falls back to bare avatar
 
 test("accountDisplayName, workspaceRoleMessage and formatIdentityDetails format identity fields cleanly", () => {
   const translate = (key: string) => `t(${key})`;
-  assert.equal(accountDisplayName({ id: "u1", name: "Leon LL", email: "leon@threadin.io" }, true, translate), "Leon LL");
-  assert.equal(accountDisplayName({ id: "u1", name: "  ", email: "leon@threadin.io" }, true, translate), "leon@threadin.io");
+  assert.equal(accountDisplayName({ id: "u1", name: "Mira Chen", email: "mira@example.test" }, true, translate), "Mira Chen");
+  assert.equal(accountDisplayName({ id: "u1", name: "  ", email: "mira@example.test" }, true, translate), "mira@example.test");
   assert.equal(accountDisplayName({ id: "u1", name: "" }, true, translate), "t(workspace.account)");
   assert.equal(accountDisplayName({ id: "local-user", name: "Local user" }, false, translate), "t(workspace.localUser)");
   assert.equal(accountDisplayName({ id: "local-user", name: "Alex" }, false, translate), "Alex");

@@ -18,7 +18,7 @@ import { outboundSettings } from "./settings.ts";
 import { writeMessage } from "./smtp.ts";
 
 /*
- * The workspace's own mail (K3, the owner's decision of 2026-11-25): nothing leaves until an organization chose how;
+ * The workspace's own mail (K3): nothing leaves until an organization chose how;
  * then each message is queued, handed to the SMTP relay or the organization's own server from no-reply at its primary
  * domain under its name, audited, told as an event without its words, and forgotten once sent. A refusal is kept with
  * its reason for Admin, tried again when it may help and given up when it cannot.

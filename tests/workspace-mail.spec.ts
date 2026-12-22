@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { call, closeAccounts, prepareAccounts, visit } from "./support/accounts";
 
 /*
- * The workspace's own mail and administrators' notices as a person sees them (K3, the owner's decision of 2026-11-25).
+ * The workspace's own mail and administrators' notices as a person sees them (K3).
  * Apps › Workspace mail says nothing leaves until a way is chosen, guides through verifying the domain and the DNS
  * records it needs, and shows a test that could not be handed over with the reason; the module's settings are drawn
  * under it. Directory › Notices sends one notice to a group, which each member finds under their bell in their own

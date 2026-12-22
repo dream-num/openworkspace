@@ -75,7 +75,7 @@ dualDb("Wave 3 seams: AIOps->Attention kind, Emergency Stop across BP62/BP59, an
     expectedVersion: 0,
   }, ada);
 
-  // Owner Decision A2: allowP0OutsideHours defaults to false; opt Ada in so P0 escalation test is independent of UTC wall clock.
+  // allowP0OutsideHours defaults to false; opt Ada in so P0 escalation test is independent of UTC wall clock.
   const defaultPrefs = await ok<{ allowP0OutsideHours: boolean }>("notifications.attention.preferences.get", {}, ada);
   assert.equal(defaultPrefs.allowP0OutsideHours, false);
   await ok("notifications.attention.preferences.update", { allowP0OutsideHours: true }, ada);

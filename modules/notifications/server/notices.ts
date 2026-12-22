@@ -11,7 +11,7 @@ import type { NotificationsRepository, StoredNotice } from "./repository.ts";
 import type { NotificationsService } from "./service.ts";
 
 /*
- * Administrators' notices (K3, the owner's decision of 2026-11-25): an administrator writes a notice once, in one
+ * Administrators' notices (K3): an administrator writes a notice once, in one
  * language, for everyone in the organization, a group or one person, and chooses where it shows: the bell, phones,
  * mailboxes. It is told to each person as any notification is, through the same rendering, so the words around the
  * administrator's (the organization's name, the app it comes from, the mail's footer) are in each reader's language,

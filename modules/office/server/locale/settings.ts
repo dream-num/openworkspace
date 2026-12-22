@@ -21,11 +21,11 @@ import type { DocumentLocaleRecord, OfficeRepository } from "./repository.ts";
  */
 
 /** What the installed Univer release does not apply yet (decision 0009, design/globalization.md section 11). */
-const awaited = "The Univer release that adds it, which the owner of the project confirmed will come (decision 0009).";
+const awaited = "This setting requires document-level support in the Univer SDK.";
 export const engineLimits: Record<EngineLimit["field"], EngineLimit> = {
   calculationTimeZone: {
     field: "calculationTimeZone", awaits: awaited,
-    reason: `Univer ${UNIVER_RELEASE} works out NOW() and TODAY() in the time zone of the browser or the server process that calculates, not in the workbook's. The zone is kept from the start, so nothing has to move when Univer takes it.`,
+    reason: `Univer ${UNIVER_RELEASE} works out NOW() and TODAY() in the time zone of the browser or the server process that calculates, not in the workbook's. The stored time zone does not affect recalculation.`,
   },
   calculationLocale: {
     field: "calculationLocale", awaits: awaited,

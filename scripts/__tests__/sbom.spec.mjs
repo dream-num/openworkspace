@@ -396,6 +396,12 @@ test("scripts/sbom.mjs produces identical SBOM and MIT licenses on Linux when ma
   assert.equal(JSON.stringify(linuxBom), JSON.stringify(macosBom), "SBOM output must be byte-for-byte identical across OSes");
 });
 
+test("the ACR client build takes only the browser license", () => {
+  const workflow = readFileSync(join(root, ".github/workflows/acr-images.yml"), "utf8");
+  assert.match(workflow, /^\s*VITE_UNIVER_LICENSE=\$\{\{\s*secrets\.VITE_UNIVER_LICENSE\s*\}\}\s*$/m);
+  assert.doesNotMatch(workflow, /\bUNIVER_LICENSE(?:_KEY)?\b/);
+});
+
 test(".github/workflows/release.yml validates version, isolates dry_run, prevents races, and signs releases (RD.2, AC 18)", () => {
   const path = join(root, ".github/workflows/release.yml");
   assert.ok(existsSync(path), ".github/workflows/release.yml must exist");
@@ -409,7 +415,7 @@ test(".github/workflows/release.yml validates version, isolates dry_run, prevent
   assert.match(yaml, /concurrency:\s*\n\s+group:\s*release-\$\{\{/);
   assert.match(yaml, /cancel-in-progress:\s*false/);
 
-  // Strict VERSION / TAG validation and Owner Decision A5 semver gate in Resolve release version.
+  // Resolve release version validates both inputs and recognizes stable tags.
   assert.match(yaml, /name:\s*Resolve release version/);
   assert.match(yaml, /\^\[0-9A-Za-z\._-\]\+\$/);
   assert.match(yaml, /\^v\[1-9\]\[0-9\]\*\\\.\(0\|\[1-9\]\[0-9\]\*\)\\\.\(0\|\[1-9\]\[0-9\]\*\)\$/);
@@ -464,7 +470,7 @@ test(".github/workflows/release.yml validates version, isolates dry_run, prevent
   assert.match(yaml, /actions\/attest-build-provenance@v2/);
   assert.match(yaml, /actions\/attest-sbom@v2/);
 
-  // Owner Decision A5: container-image gated strictly to published release + stable_v1_plus (never tag push).
+  // Automatic container publishing requires a stable published release. A tag push alone is insufficient.
   const containerSection = yaml.split("container-image:")[1];
   assert.ok(containerSection, "container-image job must exist");
   assert.match(containerSection, /github\.event_name == 'release' && needs\.release-artifacts\.outputs\.stable_v1_plus == 'true'/);

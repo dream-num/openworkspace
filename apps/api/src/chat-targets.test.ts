@@ -70,7 +70,7 @@ function platforms() {
   const channels = [{ id: "C0SALES01", name: "sales" }, { id: "C0SUPPORT", name: "support" }, { id: "G0BOARD01", name: "sales-board" },
     // A Slack Connect channel, and a channel of another team, which a link to this workspace's address name may still reach.
     { id: "C0PARTNER", name: "sales-partners", is_ext_shared: true }, { id: "C0ELSEWHR", name: "elsewhere", context_team_id: "T0OTHER" }]
-    .map(channel => ({ context_team_id: "T0UNIVER", is_ext_shared: false, ...channel }));
+    .map(channel => ({ context_team_id: "T0WILLOW", is_ext_shared: false, ...channel }));
   const answer = (status: number, body: unknown = "") => Promise.resolve({ status, body: typeof body === "string" ? body : JSON.stringify(body) });
   const transport: GuardedOutsideTransport = async ({ url, body, headers, upload }) => {
     const address = new URL(url);
@@ -120,7 +120,7 @@ function platforms() {
         profileReads.push(user);
         if (user === "UOUTSIDE") onAuthor?.();
         if (user === "U0ADA") onPeer?.();
-        return answer(200, { ok: true, user: { id: user, team_id: user === "UWRONGTEAM" ? "TOTHER" : "T0UNIVER", deleted: false, is_bot: false,
+        return answer(200, { ok: true, user: { id: user, team_id: user === "UWRONGTEAM" ? "TOTHER" : "T0WILLOW", deleted: false, is_bot: false,
           profile: { display_name: user === "U0ADA" ? "Robin Lane" : "Ada Chen" } } });
       }
       if (method === "auth.test") return answer(200, { ok: true, user_id: "U0BOT", bot_id: "B0BOT" });
@@ -197,7 +197,7 @@ function platforms() {
     return answer(200, { code: 0 });
   };
   return { transport, removed, posts, slackTexts, slackPosts, revisions, uploads, sharedFiles, rosterQueries,
-    addPrivateChannel(id: string, name: string) { channels.push({ id, name, context_team_id: "T0UNIVER", is_ext_shared: false }); },
+    addPrivateChannel(id: string, name: string) { channels.push({ id, name, context_team_id: "T0WILLOW", is_ext_shared: false }); },
     removeRemoteCopy(ts: string) { deletedPosts.add(ts); },
     duringRevision(change: () => Promise<void>) { onRevision = change; },
     loseNextRevisionAnswer() { loseRevisionAnswer = true; },
@@ -383,7 +383,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
       assert.ok(!result.isError, JSON.stringify(result)); return JSON.parse(result.content[0].text);
     };
     const flush = async () => { for (let i = 0; i < 4; i++) { await events.dispatch(); await tasks.tick(); await tasks.idle(); } };
-    const made = await call(installations.create.id, { platform: "slack", installation: "T0UNIVER" });
+    const made = await call(installations.create.id, { platform: "slack", installation: "T0WILLOW" });
     const id = made.installation.id;
     await call(installations.update.id, { id, credentials: { botToken: BOT_TOKEN, signingSecret: testSecret } });
     const source = await call(ops.create.id, { platform: "slack", connection: "app", installation: id, conversationId: "G0BOARD01" });
@@ -427,7 +427,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const rawWords = "Ask <@U0ADA> and <@U0ADA|Spoofed>. Copy <@UNSEEN> and <@UWRONGTEAM>.";
     const words = "Ask @Robin Lane and @Robin Lane. Copy @\u2026 and @\u2026.";
     const webhook = async (delivery: string, event: object, secret = testSecret) => {
-      const body = JSON.stringify({ type: "event_callback", event_id: delivery, team_id: "T0UNIVER", is_ext_shared_channel: false,
+      const body = JSON.stringify({ type: "event_callback", event_id: delivery, team_id: "T0WILLOW", is_ext_shared_channel: false,
         event: { type: "message", channel_type: "group", channel: "G0BOARD01", ...event } });
       const sig = signed(body, String(Math.floor(Date.now() / 1000)), secret);
       return (await ws.call("POST", new URL(made.requestUrl).pathname, body, { "content-type": "application/json", ...sig.headers as Headers })).status;
@@ -738,7 +738,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
       assert.ok(!result.body.result.isError, JSON.stringify(result.body));
       return JSON.parse(result.body.result.content[0].text);
     };
-    const made = await call(installations.create.id, { platform: "slack", installation: "T0UNIVER" });
+    const made = await call(installations.create.id, { platform: "slack", installation: "T0WILLOW" });
     const local = made.installation.id;
     await call(installations.update.id, { id: local, credentials: { botToken: BOT_TOKEN, signingSecret: testSecret } });
     const source = await call(ops.create.id, { platform: "slack", connection: "app", installation: local, conversationId: "C0SALES01" });
@@ -746,7 +746,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const dest = await call(ops.create.id, { platform: "teams", connection: "webhook", address: webhookAddresses.teams, conversation: "Dispatch" });
     const list = ownMentionCapabilities.list.id, match = ownMentionCapabilities.match.id;
     assert.deepEqual(await call(list, {}), []);
-    const speaker = { platform: "slack", workspace: "T0UNIVER", user: "U0ADA" };
+    const speaker = { platform: "slack", workspace: "T0WILLOW", user: "U0ADA" };
     const token = randomBytes(32).toString("base64url"), hash = createHash("sha256").update(token).digest("hex");
     await ws.database.chatPlatforms.issueLinkAddress(hash, { organization: "default", speaker, expiresAt: Date.now() + 60_000 });
     await ws.database.platformGrants.bindAddress(hash, local);
@@ -975,13 +975,13 @@ for (const engine of ["sqlite", "postgres"] as const) {
       assert.equal((await call(ops.update.id, { id: made.discord.id, address: webhookAddresses.teams })).status, 400);
 
       // An app's channel, from a pasted link and found by name (BRG-002), with what Slack's connector declares (BRG-003).
-      const installation = (await ok<{ installation: { id: string } }>(installations.create.id, { platform: "slack", installation: "T0UNIVER", appName: "Open Workspace" })).installation.id;
+      const installation = (await ok<{ installation: { id: string } }>(installations.create.id, { platform: "slack", installation: "T0WILLOW", appName: "Open Workspace" })).installation.id;
       await ok(installations.update.id, { id: installation, credentials: { signingSecret: "test-only-signing", botToken: BOT_TOKEN } });
       assert.equal((await call(ops.create.id, { platform: "slack", connection: "app", installation, link: "https://app.slack.com/client/T0OTHER/C0SALES01" })).status, 400);
       assert.equal((await call(ops.create.id, { platform: "slack", connection: "app", installation, link: "https://example.com/archives/C0SALES01" })).status, 400);
       // Nothing a link says is believed: Slack's answer for the channel says its team, and whether it is Slack Connect.
       const refusedChannel = async (input: object) => (await call(ops.create.id, { platform: "slack", connection: "app", installation, ...input })).body as { code: string; message: string };
-      assert.match((await refusedChannel({ link: "https://univer.slack.com/archives/C0ELSEWHR" })).message, /another Slack workspace/);
+      assert.match((await refusedChannel({ link: "https://willow-example.slack.com/archives/C0ELSEWHR" })).message, /another Slack workspace/);
       assert.match((await refusedChannel({ link: "https://app.slack.com/client/E0GRID01/C0ELSEWHR" })).message, /another Slack workspace/);
       assert.match((await refusedChannel({ conversationId: "C0PARTNER" })).message, /Slack Connect/);
       for (const id of ["D0DIRECT01", "U0PERSON01"]) assert.equal((await refusedChannel({ conversationId: id, conversation: "Someone" })).code, "invalid_input", id);
@@ -991,13 +991,13 @@ for (const engine of ["sqlite", "postgres"] as const) {
       assert.equal(unscoped.status, 412);
       assert.equal(unscoped.body.message, "The app lacks a permission. Update its scopes on the platform and reinstall it.");
       stand.scopes(true);
-      const channel = await ok<AdministeredTarget>(ops.create.id, { platform: "slack", connection: "app", installation, link: "https://univer.slack.com/archives/C0SALES01", workspace: "Univer" });
-      assert.deepEqual(channel.display, { platform: "Slack", workspace: "Univer", conversation: "#sales" });
+      const channel = await ok<AdministeredTarget>(ops.create.id, { platform: "slack", connection: "app", installation, link: "https://willow-example.slack.com/archives/C0SALES01", workspace: "Willow" });
+      assert.deepEqual(channel.display, { platform: "Slack", workspace: "Willow", conversation: "#sales" });
       assert.equal(channel.can.post && channel.can.threadReply && !channel.can.directMessages, true);
       assert.equal((await call(ops.create.id, { platform: "slack", connection: "app", installation, conversationId: "C0SALES01", conversation: "Sales again" })).status, 409);
       const found = await ok<{ conversations: { id: string; name: string }[] }>(ops.conversations.id, { installation, query: "sales" });
       assert.deepEqual(found.conversations.map(item => item.name), ["#sales", "#sales-board"]);
-      const board = await ok<AdministeredTarget>(ops.create.id, { platform: "slack", connection: "app", installation, conversationId: "G0BOARD01", workspace: "Univer" });
+      const board = await ok<AdministeredTarget>(ops.create.id, { platform: "slack", connection: "app", installation, conversationId: "G0BOARD01", workspace: "Willow" });
       assert.equal(board.display.conversation, "#sales-board");
       assert.deepEqual(await ok<TargetSent>(ops.test.id, { id: channel.id }), { sent: true });
       stand.notInChannel();
@@ -1006,7 +1006,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
       // Who may send to each (BRG-006), as Chat's recipient picker asks (CHAT_TARGETS); people see names alone (BRG-005).
       const outside = async (who: Headers) => (await ok<{ results: Recipient[] }>("chat.recipient.search", { kinds: ["target"], limit: 50 }, who)).results;
       const names = (results: Recipient[]) => results.map(entry => entry.name).sort();
-      assert.deepEqual(names(await outside(bob)), ["Discord · Sales floor", "Google Chat · Sales", "Microsoft Teams · Sales", "Slack · Sales", "Univer Slack · #sales", "Univer Slack · #sales-board"]);
+      assert.deepEqual(names(await outside(bob)), ["Discord · Sales floor", "Google Chat · Sales", "Microsoft Teams · Sales", "Slack · Sales", "Willow Slack · #sales", "Willow Slack · #sales-board"]);
       assert.ok(names(await outside(grace)).includes("Feishu · Sales"));
       assert.ok(!names(await outside(grace)).includes("Lark · Board"), "nobody but rules");
       // A rule's recipients are found by a manager of the space it forwards, and only a rule is offered a rules-only target.
@@ -1262,13 +1262,13 @@ for (const engine of ["sqlite", "postgres"] as const) {
       assert.deepEqual((await port()!.get(context("grace", "member"), [made.feishu.id, rules.id], { purpose: "rule" })).map(entry => entry.id), [made.feishu.id, rules.id]);
       assert.deepEqual(await port()!.get(context("hedy", "guest"), [made.slack.id], { purpose: "forward" }), []);
       assert.deepEqual(await outside(hedy), []);
-      const searched = (await ok<{ results: Recipient[] }>("chat.recipient.search", { query: "univer", kinds: ["target"] }, bob)).results;
-      assert.deepEqual(names(searched), ["Univer Slack · #sales", "Univer Slack · #sales-board"]);
+      const searched = (await ok<{ results: Recipient[] }>("chat.recipient.search", { query: "willow", kinds: ["target"] }, bob)).results;
+      assert.deepEqual(names(searched), ["Willow Slack · #sales", "Willow Slack · #sales-board"]);
       assert.ok(!JSON.stringify(searched).includes("C0SALES01"), "no platform id reaches people");
       assert.ok(searched.every(entry => entry.target?.can.post));
       const narrowed = await ok<AdministeredTarget>(ops.update.id, { id: board.id, audience: { who: "groups", groups: ["sales"] } });
       assert.deepEqual(narrowed.audience, { who: "groups", groups: ["sales"] });
-      assert.ok(!names(await outside(bob)).includes("Univer Slack · #sales-board"));
+      assert.ok(!names(await outside(bob)).includes("Willow Slack · #sales-board"));
       // BAT-01/08: choose a named Slack app and a signed Feishu webhook alongside native people. No model is installed.
       stand.joinChannel();
       const graceRoom = await ok<{ id: string }>("chat.conversation.self", {}, grace);
@@ -1278,7 +1278,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
       const destinations = (await ok<{ results: Recipient[] }>("chat.recipient.search", { query: "sales", kinds: ["target"] }, grace)).results;
       const outsideRef = (name: string) => ({ recipient: { kind: "target", id: destinations.find(item => item.name === name)!.id } });
       const input = { conversation: graceRoom.id, message: message.id, note: "For this quarter", recipients: [
-        { recipient: { kind: "me" } }, { recipient: { kind: "member", id: "bob" } }, outsideRef("Univer Slack · #sales"), outsideRef("Feishu · Sales"),
+        { recipient: { kind: "me" } }, { recipient: { kind: "member", id: "bob" } }, outsideRef("Willow Slack · #sales"), outsideRef("Feishu · Sales"),
       ] };
       const preview = await ok<ForwardPreview>("chat.forward.preview", input, grace);
       assert.deepEqual(preview.destinations.map(entry => entry.files[0].allCanOpen), [true, false, false, false]);
@@ -1315,7 +1315,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
         "replacing a webhook with the same displayed target cannot redirect an already approved send");
       await ok(ops.update.id, { id: made.feishu.id, address: originalAddress });
       // If the original is removed while delivery waits, the worker never sends its old text.
-      const changed = { ...input, recipients: [outsideRef("Univer Slack · #sales")] };
+      const changed = { ...input, recipients: [outsideRef("Willow Slack · #sales")] };
       const held = await ok<ForwardPreview>("chat.forward.preview", changed, grace);
       const waiting = await ok<ForwardReceipt>("chat.message.forward", { ...changed, preview: held.preview, operation: "withdraw-forward" }, grace);
       await ok("chat.message.remove", { conversation: graceRoom.id, message: message.id }, grace);
@@ -1424,7 +1424,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
       assert.equal((await ok<ForwardPreview>("chat.forward.preview", viewerInput, bob)).destinations[0].refusal, "copyUnavailable");
       // An installation turned off takes its targets out of the picker.
       await ok(installations.update.id, { id: installation, state: "off" });
-      assert.ok(!names(await outside(bob)).includes("Univer Slack · #sales"));
+      assert.ok(!names(await outside(bob)).includes("Willow Slack · #sales"));
       assert.equal((await ok<TargetSent & { why?: string }>(ops.test.id, { id: channel.id })).why, "connection_off");
 
       // A queued send (BR3) goes only to what the caller may use, and is checked again when it runs.

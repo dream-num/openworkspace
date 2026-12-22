@@ -10,7 +10,7 @@ import { conversationRoute } from "@open-workspace/core/navigation";
 import { MEET_EVENTS, type MeetingView } from "./common";
 
 /*
- * After-the-meeting host controls (MA9; AGH-180, HAT-61, Owner Decision #10):
+ * After-the-meeting host controls (MA9; AGH-180, HAT-61):
  * - Link or unlink the meeting's Chat conversation/space.
  * - Choose whether minutes post directly (default) or wait for the host's review ("Show me minutes before posting").
  * - Choose conversation members' access on the posted minutes card ("Can view" default, or "Can edit").

@@ -79,6 +79,6 @@ The remaining obligations of Regulation (EU) 2024/2847 apply from **2027-12-11**
 - [x] **Signed release artifacts and provenance:** Sigstore keyless OIDC signing and GitHub build provenance / SBOM attestations ([.github/workflows/release.yml](../../.github/workflows/release.yml)).
 - [x] **License compliance and third-party notices:** Apache-2.0 root [LICENSE](../../LICENSE), [NOTICE](../../NOTICE), dependency license policy ([decision 0019](../decisions/0019-licenses.md)), and third-party license inventory ([docs/licenses.md](../licenses.md)).
 - [ ] **External security review closure:** Close all high and critical findings from the external security review before `v1.0.0`.
-- [ ] **Security support period notice:** Publish the concrete end-of-support dates for the `v1.x` release line in release notes upon `v1.0.0` tagging (commercial distribution terms remain with the Repository Owner).
+- [ ] **Security support period notice:** Publish the concrete end-of-support dates for the `v1.x` release line in release notes upon `v1.0.0` tagging.
 - [ ] **Annex I & Annex VII technical documentation:** Finalize product threat model, secure-by-default verification record, and user security configuration guidance before 2027-12-11.
 - [ ] **Conformity assessment & EU Declaration of Conformity (where commercially applicable):** Complete conformity assessment and retain technical documentation for the statutory period prior to any regulated commercial placement on the EU market.

@@ -72,7 +72,7 @@ test("correlated incidents appear on Admin Home and Alert Center with diagnosis,
     await expect(dialog).toContainText("Read-only diagnosis");
     await expect(dialog).toContainText("Proposed remediation steps");
 
-    // Owner Decision A4: executing mail remediation on an unconfigured SMTP server runs real capability & live probe,
+    // executing mail remediation on an unconfigured SMTP server runs real capability & live probe,
     // honestly reporting post-verification failure rather than faking success.
     await dialog.getByRole("button", { name: "Confirm & execute" }).first().click();
     await expect(section).toContainText("Remediation ran, but post-action verification did not confirm recovery.");

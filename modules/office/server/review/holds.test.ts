@@ -154,8 +154,8 @@ test("initiation-based defaults: verified own secretary conversation on own doc 
   assert.equal(await holds(ownSecretary, "quote"), true, "ownRequests=pending holds own secretary");
 
   // autonomous=direct lets own autonomous secretary and personal flows write directly on personal docs,
-  // while Owner Decision A1 permanently forces outside MCP/OAuth/browser agents, external agent accounts,
-  // service accounts, unverified/forged agent calls, and Shared Drive edits to pending (worktree).
+  // while the policy keeps outside MCP/OAuth/browser agents, external agent accounts,
+  // service accounts, unverified/forged agent calls, and Shared Drive edits pending in a worktree.
   settings.set("copilot.pendingChanges.autonomous", "direct");
   assert.equal(isOutsideAgentCall(outsideApp), true);
   assert.equal(isOutsideAgentCall(callers["an agent's own account"]), true);
@@ -165,13 +165,13 @@ test("initiation-based defaults: verified own secretary conversation on own doc 
   assert.equal(isOutsideAgentCall(personalFlowPerson), false);
   assert.equal(await holds(autonomousSecretary, "quote"), false);
   assert.equal(await holds(personalFlowPerson, "quote"), false);
-  assert.equal(await holds(outsideApp, "quote"), true, "Owner Decision A1: outside app permanently forced to pending");
-  assert.equal(await holds(callers["an agent's own account"], "quote"), true, "Owner Decision A1: external agent permanently forced to pending");
-  assert.equal(await holds(service, "quote"), true, "Owner Decision A1: service account permanently forced to pending");
-  assert.equal(await holds(forgedSecretary, "quote"), true, "Owner Decision A1: non-own-secretary agent call permanently forced to pending");
-  assert.equal(await holds(mentionTaskSecretary, "quote"), true, "Owner Decision A1: mention task permanently forced to pending");
-  assert.equal(await holds(ownSecretary, "shared-doc"), true, "Owner Decision A1: Shared Drive edit stays pending");
-  assert.equal(await holds(autonomousSecretary, "shared-doc"), true, "Owner Decision A1: Shared Drive autonomous edit stays pending");
+  assert.equal(await holds(outsideApp, "quote"), true, "outside app permanently forced to pending");
+  assert.equal(await holds(callers["an agent's own account"], "quote"), true, "external agent permanently forced to pending");
+  assert.equal(await holds(service, "quote"), true, "service account permanently forced to pending");
+  assert.equal(await holds(forgedSecretary, "quote"), true, "non-own-secretary agent call permanently forced to pending");
+  assert.equal(await holds(mentionTaskSecretary, "quote"), true, "mention task permanently forced to pending");
+  assert.equal(await holds(ownSecretary, "shared-doc"), true, "Shared Drive edit stays pending");
+  assert.equal(await holds(autonomousSecretary, "shared-doc"), true, "Shared Drive autonomous edit stays pending");
 
   // When organization does not offer worktrees and strict doc is OFF, non-strict docs are not held.
   settings.set("copilot.pendingChanges.autonomous", "pending");

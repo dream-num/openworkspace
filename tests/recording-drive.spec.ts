@@ -6,7 +6,7 @@ import type { RecordingView } from "../platform/core/src/call-artifacts.ts";
 import { openDriveDocument, row, side } from "./support/workspace";
 
 /*
- * A finished recording in Drive, as a person sees it (R5; the owner's answer of 2026-11-25: follow Google Meet,
+ * A finished recording in Drive, as a person sees it (R5; follow Google Meet,
  * support.google.com/meet/answer/9308681). The organizer records a meeting that is on now; the recording lands in their
  * Drive, in Meet Recordings, and opens there with its player; an invited colleague finds it under Shared with me.
  * Started while its meeting's Calendar event is on, it is attached to the event, and a guest opens it from there. Who

@@ -10,7 +10,7 @@ import type { AccessLimit, Role, Subject } from "./access.ts";
  *
  * Nothing here knows a document: a part's kind and its actions are the owning module's words. The service knows three
  * actions of its own: `view`, which is the parent's `read`; `manage`, changing or removing the part's protection and who
- * is named on it, which is for whoever made the part and for the parent's owner and managers (the owner, 2026-12-12);
+ * is named on it, which is for whoever made the part and for the parent's owner and managers;
  * and every other action, which needs the parent's `edit` and then passes the part's line. Whoever made a part is its
  * owner for as long as they may change the parent, and no longer.
  *
@@ -25,7 +25,7 @@ export type PartReach = (typeof partReaches)[number];
 /**
  * A part's line. `edit` is the line for every action the part has no line of its own for; `actions` draws it apart for
  * the owning module's own actions, such as sorting in a protected sheet. There is no line for viewing: every reader of
- * the parent receives the whole of it, so hiding a part from them would not be secrecy (the owner, 2026-12-11).
+ * the parent receives the whole of it, so hiding a part from them would not be secrecy.
  */
 export interface PartLine { edit: PartReach; actions?: Record<string, PartReach> }
 
@@ -97,13 +97,13 @@ export interface PartDecision {
   known: boolean;
   /** Whether the part names the caller, by name or in a set of people; the parent's owner passes without it. */
   named: boolean;
-  /** Whether the caller is the parent's owner, who passes every part's line (the owner, 2026-12-11). */
+  /** Whether the caller is the parent's owner, who passes every part's line. */
   owner: boolean;
-  /** Whether the caller made the part and has a role that changes its parent: the part is theirs (the owner, 2026-12-12). */
+  /** Whether the caller made the part and has a role that changes its parent: the part is theirs. */
   maker: boolean;
   /**
    * Whether the caller passes the part's own line, whatever the parent lets them do: the parent's owner, its maker,
-   * someone it names, or anyone when its line is `all`. Copies ask this (the owner's decision 4).
+   * someone it names, or anyone when its line is `all`. Copies ask this.
    */
   passes: boolean;
   answers: Record<string, PartAnswer>;
@@ -128,7 +128,7 @@ export interface PartExplanation {
 /** A grant on a part as a list shows it: someone it names. */
 export interface PartGrant { subject: Subject; grantedBy: string; grantedAt: number }
 
-/** The detail of a refusal because of parts the caller does not pass, such as a copy refused (the owner's decision 4). */
+/** The detail of a refusal because of parts the caller does not pass, such as a copy refused. */
 export interface PartsRefusal {
   parts: { type: string; id: string; parent: string; name: string; kind: string }[];
 }

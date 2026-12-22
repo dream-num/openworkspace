@@ -1112,7 +1112,7 @@ export function createChat(deps: ChatDeps) {
         if (resolved && (base.state === "trashed" || resolved.state !== "ok")) {
           return { id, state: "trashed" as const, card: resolved.state === "ok" ? undefined : resolved };
         }
-        // What its posting gave the conversation is said on the card, to whoever may open the file (the owner's answer of 2026-12-04, item 10).
+        // What its posting gave the conversation is said on the card, to whoever may open the file.
         return {
           ...(base.state === "ok" && message.shared?.[id] ? { ...base, shared: message.shared[id] } : base),
           ...(resolved ? { card: resolved } : {}),
@@ -1694,8 +1694,8 @@ export function createChat(deps: ChatDeps) {
   }
 
   /**
-   * Checks that a post may share its files with the conversation before sending (CHAT-041; the owner's answer of
-   * 2026-12-04, item 10): whoever shares must be able to share each file, read as `sharer`. No Drive grant is written
+   * Checks that a post may share its files with the conversation before sending (CHAT-041):
+   * whoever shares must be able to share each file, read as `sharer`. No Drive grant is written
    * here so a rejected `authorize()` or failed provider send leaves no committed grant behind.
    */
   async function checkShare(sharer: ExecutionContext, files: string[], role: SharedRole) {
@@ -1710,7 +1710,7 @@ export function createChat(deps: ChatDeps) {
   }
 
   /**
-   * Sends a message that shares its files with the conversation (CHAT-041; the owner's answer of 2026-12-04, item 10):
+   * Sends a message that shares its files with the conversation (CHAT-041):
    * `authorize()` runs first inside the provider's send, then the Drive grants are written immediately before the room
    * takes the message so cards open for everyone at once; if granting or sending fails, every grant this call changed
    * is rolled back so a failed send or revoked appointment never leaves a committed Drive grant behind.
@@ -3836,8 +3836,8 @@ export function createChat(deps: ChatDeps) {
         ...(agent.reviewedAudience && { audience: agent.reviewedAudience }),
         app: { connector: agent.id, name: agent.name, requester: agent.reader, ...(agent.space && !agent.organization ? { spaceAgent: true as const, ...(agent.face && { spaceFace: agent.face }) } : agent.organization ? { organizationAgent: true as const } : { personalFace: agent.face ?? firstFace(agent.id) }) },
       };
-      // The agent grants a file to the conversation only by posting its card (the owner's answer of 2026-12-04, items 10
-      // and 12): checked as the run's own context (or the organizer's when sharing minutes), granted only after
+      // The agent grants a file to the conversation only by posting its card:
+      // checked as the run's own context (or the organizer's when sharing minutes), granted only after
       // authorize() passes and rolled back if the provider's send fails so a revoked appointment leaves no grant behind.
       const shareContext = sharer ?? context;
       if (input.share) await checkShare(shareContext, files, input.share);

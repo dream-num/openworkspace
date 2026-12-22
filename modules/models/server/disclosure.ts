@@ -46,7 +46,7 @@ import type { AiDisclosureRepository } from "./disclosure-repository.ts";
 /*
  * AI-Generated Content Disclosure Service (BP65; Supplementary Requirement W.1 - W.6).
  *
- * - Resolves jurisdiction-mandatory legal locks directly from the organization's G9 region (`REGION_POLICY`).
+ * - Resolves policy locks from the organization's G9 region (`REGION_POLICY`).
  * - Enforces non-disableable explicit/implicit/interaction disclosures in mainland China (CN) and
  *   interaction/implicit/published disclosures in EU/EEA (EU), while allowing full customization in JP/US/CA/OTHER.
  * - Stamps C2PA JUMBF, China GB 45438-2025 `AIGC`, IPTC/XMP, and visible PNG corner badges automatically.
@@ -531,7 +531,7 @@ export function createAiDisclosureService(options: AiDisclosureServiceOptions): 
       channels: ["http", "cli"],
       leftOut: leftOutAdmin,
       acts: [{ act: "read", resource: AI_DISCLOSURE_RESOURCE }],
-      description: "Reads the organization's effective AI-generated content disclosure policy, including its G9 region's legal regime (China GB 45438-2025, EU AI Act Article 50, Japan, North America, or default), mandatory locks, explicit label styles per content kind, and service provider code.",
+      description: "Reads the organization's effective AI-generated content disclosure policy, including the policy for its G9 region (China GB 45438-2025, EU AI Act Article 50, Japan, North America, or default), mandatory locks, explicit label styles per content kind, and service provider code.",
       input: { type: "object", additionalProperties: false, properties: {} },
       output: effectivePolicySchema,
     } satisfies CapabilityDefinition,
@@ -565,7 +565,7 @@ export function createAiDisclosureService(options: AiDisclosureServiceOptions): 
       channels: ["http", "cli"],
       leftOut: leftOutAdmin,
       acts: [{ act: "set_policy", resource: AI_DISCLOSURE_RESOURCE }],
-      description: "Updates the organization's AI-generated content disclosure policy, label styles, placement, and service provider code. Enforces legal floors from the organization's G9 region: mainland China (CN) refuses disabling explicit, implicit, or interaction disclosures; EU/EEA refuses disabling interaction, implicit C2PA, or published explicit disclosures; Japan, US, Canada, and other regions allow full customization.",
+      description: "Updates the organization's AI-generated content disclosure policy, label styles, placement, and service provider code. The CN policy locks explicit, implicit and interaction disclosures. The EU/EEA policy locks interaction disclosures, implicit C2PA metadata and explicit labels on published content. Other regional policies allow customization.",
       input: {
         type: "object",
         additionalProperties: false,

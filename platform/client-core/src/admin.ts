@@ -9,7 +9,7 @@ import { callCapability } from "./capabilities";
 /*
  * What modules add to the Admin console (ADM-02). The console is laid out as Google's: Home, then Directory, Devices,
  * Apps, Security, Reporting, Billing and Account, each a group of pages, with Connections after Apps for what the
- * workspace connects to outside it (the owner, 2026-11-28), which Google's console has no section for. A module contributes a page to a section by
+ * workspace connects to outside it, which Google's console has no section for. A module contributes a page to a section by
  * saying so in its package.json (`"openWorkspace": { "admin": [...] }`, scripts/modules.mjs), and the console shows
  * it without being edited. The console itself keeps the pages Google's has and nothing here has built yet, greyed,
  * each naming the work package that brings it; a contributed page with the same id takes such a page's place.

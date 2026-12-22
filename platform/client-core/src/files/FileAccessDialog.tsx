@@ -15,7 +15,7 @@ import "./file-picker.css";
 /*
  * The one dialog that says, before files are shown to people, who cannot open which of them (OD3, decision 0093,
  * point 5), for every app: Chat before a message goes, Mail before a mail goes, and Office when someone is mentioned in
- * a document (the owner's decision of 2026-12-11), where it is one person and one document. It offers three ways out,
+ * a document, where it is one person and one document. It offers three ways out,
  * as Google's "Share with them?" does: share, with a role no higher than the sender may give; go on without sharing
  * ("Send anyway", or for a mention "Mention without notifying"); or cancel.
  *

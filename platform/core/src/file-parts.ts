@@ -128,8 +128,8 @@ export const filePartAddedEvent = {
 } as const satisfies EventDefinition;
 
 /**
- * What a file's parts take of the storage and what of it can be freed (OD2, the owner's decision of 2026-12-11 on issue
- * #1287), served over HTTP, MCP, the command line and flows to the file's owner and managers. `get` reads it; `free`
+ * What a file's parts take of the storage and what of it can be freed (OD2, issue #1287),
+ * served over HTTP, MCP, the command line and flows to the file's owner and managers. `get` reads it; `free`
  * removes the parts that neither the file's current content nor any open draft of it uses, for good: older versions
  * then show those pictures as removed. The module that owns the content answers at that moment which parts are in use.
  */

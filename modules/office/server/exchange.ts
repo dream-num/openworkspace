@@ -717,7 +717,7 @@ export const exchange: ServerModule = {
       // editors that work in one. It takes its sessions' tickets from the main endpoint's store, as the SDK asks.
       const worktreeEndpoint = new UniverCollabWorktreeEndpoint(worktreeService, { ticketStore: nodes.ticketStore, ...(nodes.pubSub ? { pubSub: nodes.pubSub } : {}) });
       // Who is in a worktree is shown as in the main document. Its rooms are joined by who may edit its document, by the
-      // reviewers its setting names and by the agent that wrote it, for its own (the owner, 2026-11-28): a reader who
+      // reviewers its setting names and by the agent that wrote it, for its own: a reader who
       // may not edit sees that the worktree exists and its state, not what it holds.
       worktreeEndpoint.use("connect", async (ctx, next) => {
         const context = ctx.session.customData?.context as ExecutionContext | undefined;

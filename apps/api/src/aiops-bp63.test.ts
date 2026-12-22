@@ -1068,7 +1068,7 @@ copilotScenario(
 );
 
 copilotScenario(
-  "Owner Decision A4: real remediation execution + live probe, incident notification actions, M.8/queue/flow event ingestion, patrol prediction notifications, and Emergency Stop live event + P0 notice",
+  "real remediation execution + live probe, incident notification actions, M.8/queue/flow event ingestion, patrol prediction notifications, and Emergency Stop live event + P0 notice",
   async (context, db) => {
     const { ada, person, ok, database } = await setupServer(context, db);
     const storageAdmin = await person("storageadmin", "member");

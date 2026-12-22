@@ -12,7 +12,7 @@ const CLAIM_LEASE_MS = 60_000;
 
 /*
  * Posting meeting minutes back to a linked Chat conversation (MA9; requirements-agent-host, AGH-180, AGH-010, AGH-011;
- * Owner Decision #10; HAT-61). Exposed through `MEETING_CONVERSATION_POSTS` so Meet posts into Chat without importing
+ * HAT-61). Exposed through `MEETING_CONVERSATION_POSTS` so Meet posts into Chat without importing
  * Chat.
  *
  * - Enforces conversation existence, unencrypted space/conversation check, active non-guest host membership (CHAT-064),

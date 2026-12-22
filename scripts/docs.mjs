@@ -7,10 +7,22 @@ import { anchors, checkDecisions, checkLinks, checkPublication, prose } from "./
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const staged = process.argv.includes("--staged");
-const markdown = ["--", "*.md", "*.mdx"];
+// Limit the diff itself to publication inputs. The generated licenses are
+// managed separately by license:sync and must stay out of diagnostic output.
+const reviewed = [
+  "--", "*.md", "*.mdx", "*.txt", "*.ts", "*.tsx", "*.mts", "*.js", "*.jsx", "*.mjs", "*.cjs",
+  "*.rs", "*.sql", "*.css", "*.html", "*.json", "*.jsonc", "*.toml", "*.yaml", "*.yml", "*.lock",
+  "*.sh", "*.ps1", "*.wxs", "*.template", "*Dockerfile", "*.env.example", "*.npmrc",
+  ":(exclude)platform/core/src/license.ts", ":(exclude)platform/server-core/src/license.ts",
+];
 
 function git(...args) {
-  return execFileSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 32 * 1024 * 1024 });
+  try {
+    return execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: "pipe", maxBuffer: 32 * 1024 * 1024 });
+  } catch {
+    // Git errors can include the captured patch or index contents.
+    throw new Error("Publication check could not read git " + args[0] + " output.");
+  }
 }
 
 function comparison() {
@@ -30,7 +42,7 @@ const changes = new Map();
 // With renames disabled, each raw record has one NUL-delimited path, in patch
 // order. Patch headers can quote paths or append a tab to names with spaces.
 const [raw, patch = ""] = git("diff", "--raw", "-z", "--patch", "-U0", "--no-renames", "--no-color",
-  "--no-ext-diff", "--no-textconv", ...(staged ? ["--cached"] : []), base, ...markdown).split("\0\0");
+  "--no-ext-diff", "--no-textconv", ...(staged ? ["--cached"] : []), base, ...reviewed).split("\0\0");
 const paths = raw.split("\0").filter((_, i) => i % 2 === 1);
 let nextPath = 0;
 let changed;
@@ -46,7 +58,7 @@ for (const line of patch.split("\n")) {
     for (let line = start; line < start + count; line++) changed.add(line);
   }
 }
-if (nextPath !== paths.length) throw new Error("Cannot match Markdown patches to their paths.");
+if (nextPath !== paths.length) throw new Error("Cannot match publication patches to their paths.");
 
 const docs = new Map();
 const headings = new Map();
@@ -57,19 +69,24 @@ function report(file, line, message, warning = false) {
   else errors.push(location);
 }
 
-const unstaged = staged && new Set(git("diff", "--name-only", "-z", ...markdown).split("\0"));
-const files = git("ls-files", "-z", "--cached", ...(staged ? [] : ["--others", "--exclude-standard"]), ...markdown);
+const unstaged = staged && new Set(git("diff", "--name-only", "-z", ...reviewed).split("\0"));
+const files = git("ls-files", "-z", "--cached", ...(staged ? [] : ["--others", "--exclude-standard"]), ...reviewed);
 for (const file of files.split("\0").filter(Boolean)) {
+  const markdown = /\.mdx?$/i.test(file);
+  const isNew = !previous.has(file);
+  const added = changes.get(file);
+  if (!markdown && !isNew && !added?.size) continue;
   const path = join(root, file);
   const fromIndex = unstaged && unstaged.has(file);
   if (!fromIndex && !lstatSync(path, { throwIfNoEntry: false })?.isFile()) continue;
   const text = fromIndex ? git("show", `:${file}`) : readFileSync(path, "utf8");
+  if (isNew || added?.size) {
+    checkPublication(text, (line) => isNew || added.has(line), report.bind(null, file));
+  }
+  if (!markdown) continue;
   const lines = prose(text);
   docs.set(file, lines);
   headings.set(file, anchors(lines));
-  if (changes.has(file) || !previous.has(file)) {
-    checkPublication(text, (line) => !previous.has(file) || changes.get(file)?.has(line), report.bind(null, file));
-  }
 }
 
 // A local file left out of the proposed commit cannot satisfy a staged link.

@@ -22,7 +22,7 @@ import { capability, command, query } from "./define.ts";
 
 /*
  * Protected parts for programs (PP1, decision 0095): what the editors' protection panels do, as capabilities on every
- * channel (the owner's decision 3 of 2026-12-11), each authorized by the authorization service and audited by the
+ * channel, each authorized by the authorization service and audited by the
  * pipeline. A program protects a range or a sheet of a workbook, or an object of another document by its id, names
  * people on a part, takes them off, removes a protection, and asks for access to a part it may not change, which the
  * one who protected it and the file's owner receive and grant.
@@ -321,7 +321,7 @@ export function partTools(options: PartToolsOptions): Capability[] {
 
 /**
  * Routes a request for access to a protected part: to whoever protected it, while they may edit the file, and to the
- * file's owner, or in a shared drive, which nobody owns, its managers (the owner, 2026-12-12). It is granted by naming
+ * file's owner, or in a shared drive, which nobody owns, its managers. It is granted by naming
  * the asker on the part, as the decider, whose own right to do so the authorization service checks then.
  */
 export function partRequests(options: Pick<PartToolsOptions, "authorization" | "documents">): Parameters<Requests["registerAccess"]>[0] {

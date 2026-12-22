@@ -42,8 +42,8 @@ export const OFFICE_MENTION_PICKED_IN = "pickedIn";
 export const OFFICE_MENTION_ID = "mentionId";
 
 /**
- * The field's property, `true`, of a mention its author chose to make without notifying the person (the owner,
- * 2026-12-11): it is a mention like any other to read, and tells nobody, now or when it is taken out and put back.
+ * The field's property, `true`, of a mention its author chose to make without notifying the person:
+ * it is a mention like any other to read, and tells nobody, now or when it is taken out and put back.
  */
 export const OFFICE_MENTION_WITHOUT_NOTIFYING = "withoutNotifying";
 

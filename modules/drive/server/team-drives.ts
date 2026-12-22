@@ -142,7 +142,7 @@ export function teamDriveCapabilities({ repository, announce, memberships, servi
   /**
    * Who an id is in the organization: a member with their role, or one of its service accounts (decision 0056).
    * A service account keeps the guest's standing its token gives it everywhere else, but a shared drive counts the
-   * organization's own as internal members, as agent-first asks (the owner's choice for K6): a drive that keeps
+   * organization's own as internal members, as agent-first asks (K6): a drive that keeps
    * guests out still takes them, and turning guests off leaves them their reach. One of another organization is no
    * one here, and a disabled one is answered as no one: it keeps its place and reaches nothing.
    */

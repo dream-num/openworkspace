@@ -792,7 +792,7 @@ test("Security regressions (Findings 1–4, 6–8, 10): action HMAC verification
   void service;
 });
 
-test("F1 regressions: Owner Decision A2 (allowP0OutsideHours default false + opt-in true), P3 push suppression, scheduled digest sweep, delegated attention admin, whoCan incident escalation, and per-kind overrides", async () => {
+test("F1 regressions: (allowP0OutsideHours default false + opt-in true), P3 push suppression, scheduled digest sweep, delegated attention admin, whoCan incident escalation, and per-kind overrides", async () => {
   const {
     clock, engine, service, repository, tasks, taskRepo, configuration,
     availabilityByUser, delegatedAttentionAdmins, whoCanByPrivilege, setEmergencyStop,
@@ -802,9 +802,9 @@ test("F1 regressions: Owner Decision A2 (allowP0OutsideHours default false + opt
   const bob = as("bob");
   const carol = as("carol");
 
-  // 1. Owner Decision A2: allowP0OutsideHours MUST default to false!
+  // 1. allowP0OutsideHours MUST default to false!
   const defaultPrefs = await engine.preferences(ada);
-  assert.equal(defaultPrefs.allowP0OutsideHours, false, "allowP0OutsideHours must default to false per Owner Decision A2 / K.6");
+  assert.equal(defaultPrefs.allowP0OutsideHours, false, "allowP0OutsideHours must default to false");
 
   // Outside working hours: P0 does NOT interrupt card or escalate when allowP0OutsideHours is false.
   availabilityByUser.set("ada", {

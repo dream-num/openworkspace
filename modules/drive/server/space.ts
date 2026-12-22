@@ -13,7 +13,7 @@ import { partOf } from "./parts.ts";
 import type { FilesRepository, OwnedFile, StoredFilePart } from "./repository.ts";
 
 /*
- * Freeing a file's space by a person's choice (OD2, step 4; the owner's decision of 2026-12-11 on issue #1287; the
+ * Freeing a file's space by a person's choice (OD2, step 4; issue #1287; the
  * contract is platform/core/src/file-parts.ts). A part goes with its file; this is the one other way: the file's owner
  * or a manager removes the parts that neither the current content nor an open draft uses. Nothing is declared on a
  * save and nothing is removed by itself: Drive, which never reads content, asks the content's module at that moment.

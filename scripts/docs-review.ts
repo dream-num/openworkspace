@@ -71,12 +71,25 @@ export function checkLinks(
 const privateValues = [
   /-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----/,
   /\bhttps?:\/\/[^\s/:@]+:[^\s/@]+@/i,
-  /\b(?:UNIVER_LICENSE(?:_KEY)?|WORKSPACE_SECRET_KEY|CLIENT_SECRET|API_KEY|AWS_SECRET_ACCESS_KEY|GITHUB_TOKEN|ACCESS_TOKEN)["']?\s*[:=]\s*["']?[a-z0-9_+/=-]{16,}/i,
+  /\b(?:(?:VITE_)?UNIVER_LICENSE(?:_KEY)?|WORKSPACE_SECRET_KEY|CLIENT_SECRET|API_KEY|AWS_SECRET_ACCESS_KEY|GITHUB_TOKEN|ACCESS_TOKEN)["']?\s*[:=]\s*["']?[a-z0-9_+/=-]{16,}/i,
   /\b(?:gh[pousr]_[a-z0-9]{36,}|github_pat_[a-z0-9_]{40,}|sk-(?:proj-)?[a-z0-9_-]{32,})\b/i,
 ];
 const homePath = /(?:^|[\s"'`=(])(?:(?:\/Users|\/home)\/[\w.-]+\/|[a-z]:\\Users\\[\w.-]+\\)/i;
+
+// Synthetic domains are suitable in examples and test fixtures.
+function hasAccount(line: string) {
+  for (const match of line.matchAll(/\b[\w.+-]{1,64}@([\w-]+(?:\.[\w-]+)+)\b/gi)) {
+    if (line.slice(0, match.index).endsWith("://")) continue;
+    if (!/(?:^|\.)(?:example\.(?:com|net|org)|example|test|invalid|localhost)$/i.test(match[1])) return true;
+  }
+  return false;
+}
+
 const review = [
   [/\b(?:the owner(?: of the project)? (?:asked|said|answered|decided|confirmed)|in (?:progress|review) on `(?:wp|feat|fix)\/)/i, "keep the decision and move coordination to the issue"],
+  [/\b(?:owner decisions? (?:#\d+|[A-Z]\d+)|owner(?:'s (?:answers?|decisions?|choice))?,? (?:on |of )?20\d\d-\d\d-\d\d|owner's answers? \d+)\b/i, "keep the outcome and cite a public requirement or decision"],
+  [/\b(?:wp|feat|fix)\/[\w.-]+ (?:merged with|based on)|\bprivate (?:repo(?:sitory)?|pull request)\b/i, "use public evidence or a commit reference"],
+  [/\b(?:required by (?:regional |local )?law|metadata is never\s+stripped|confirmed will\s+come)\b|\u6cd5\u89c4\u5f3a\u5236\u8981\u6c42|\u6c38\u8fdc\u4e0d\u4f1a\u5265\u79bb/i, "describe the current product behavior and limitations"],
   [/\b(?:first (?:enterprise )?customer|commercial (?:terms|negotiations)|legally (?:required|locked)|guarantees? compliance|(?:vendor|provider|Univer) (?:promised|will add))\b/i, "check customer references, commitments and legal claims"],
   [/\b(?:experimental|benchmark.only)\b.*\b(?:production.ready|generally available|enabled by default)\b/i, "verify feature status and defaults"],
 ] as const;
@@ -87,6 +100,10 @@ export function checkPublication(text: string, changed: (line: number) => boolea
     if (!changed(i + 1)) continue;
     if (privateValues.some((pattern) => pattern.test(line))) report(i + 1, "possible credential");
     if (homePath.test(line)) report(i + 1, "personal home directory");
+    if (hasAccount(line)) report(i + 1, "use a synthetic account or verify the public contact", true);
+    if (/^\|\s*[\w-]+\s*\|.*\|\s*done\b[^|]*\b(?:external acceptance pending|pending external acceptance|awaiting (?:the )?owner(?:'s)? acceptance)\b/i.test(line)) {
+      report(i + 1, "keep the package in progress until external acceptance");
+    }
     for (const [pattern, message] of review) if (pattern.test(line)) report(i + 1, message, true);
   }
 }

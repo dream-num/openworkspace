@@ -4,7 +4,7 @@ on:
     inputs:
       retain_native:
         type: boolean
-        description: "Qualify the Fedora package and retain the installed native packages privately for two days"
+        description: "Qualify the Fedora package and retain native packages for two days (private repositories only)"
         default: false
   release:
     types: [published]

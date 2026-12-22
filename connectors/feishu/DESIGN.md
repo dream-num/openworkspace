@@ -139,7 +139,7 @@ Two points that were open in the first step were decided on the [package's issue
 
 ## Open
 
-What Feishu's pages leave unsaid, with what is built until a real tenant or the owner answers:
+What Feishu's pages leave unsaid, with the current behavior pending verification in a live tenant:
 
 - **The check of the address.** Built from the page: unsigned, encrypted, with the Verification Token inside. If a tenant shows that Feishu signs it as well, it verifies by its signature and nothing changes.
 - **The timestamp.** Its unit is not published, and neither is whether a retry carries the first sending's time. If it does, a retry more than five minutes after the first sending is refused, and a mention made while the server was down for longer is lost, as it is with Slack after its last retry. Proposed if so: a window that covers Feishu's schedule of retries, since the kept delivery id already refuses a repeat for seven days.

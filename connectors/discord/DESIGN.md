@@ -119,7 +119,7 @@ An administrator adds a channel by pasting its Discord link. The app reads the n
 
 ## Open
 
-What the pages leave unsaid, with what is built until a real Discord server or the owner answers:
+What the pages leave unsaid, with the current behavior pending verification on a live Discord server:
 
 - **Resuming on another machine.** The pages say a session stays resumable for a few minutes after a connection drops without 1000 or 1001, and do not say whether the resume may come from another address. It is built so, and the stand-in allows it; if Discord refuses, Invalid Session makes a new session, and what came between is lost.
 - **The resume point after a message taken.** The point written with a message is its own sequence number; a dispatch the receiver did not take moves it in memory only, so a process taking over may replay some dispatches it then passes over.

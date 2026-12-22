@@ -10,7 +10,7 @@ import type { NoticeChannel, NoticeView } from "@open-workspace/core/notificatio
 import "./mail.css";
 
 /*
- * Directory › Notices (K3, the owner's decision of 2026-11-25): an administrator writes a notice once, for everyone
+ * Directory › Notices (K3): an administrator writes a notice once, for everyone
  * in the organization, a group or one person, chooses where it shows (the bell, phones, mail) and sends it; each
  * person gets it within words of their own language. Below, the notices sent, newest first, with how far each got.
  * The notifications module has the capabilities that send and list notices; the people and the groups are the

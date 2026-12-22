@@ -13,7 +13,7 @@ import type { NotificationsRepository } from "../repository.ts";
 import { isLoopback, smtpSubmit, SmtpRefusal, writeMessage, type SmtpRelay, type SmtpSecurity } from "./smtp.ts";
 
 /*
- * The workspace's own mail (K3, the owner's decision of 2026-11-25): what answers `OUTBOUND_MAIL`. Each organization's
+ * The workspace's own mail (K3): what answers `OUTBOUND_MAIL`. Each organization's
  * administrators choose how it leaves, through the organization's own mail server where a module offers one, or
  * through an outside SMTP relay, and whom it is from: by default no-reply at the organization's primary verified
  * domain, under the organization's name.

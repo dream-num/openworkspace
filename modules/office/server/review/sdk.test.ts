@@ -84,7 +84,7 @@ test("an agent reads and writes only the worktree it is the author of; a person 
   assert.equal(await guard.joins({ context: ada }, "theirs", "quote"), true);
 });
 
-test("the merge preview is refused to a reader who may not review or merge, and to another agent (the owner, 2026-11-28)", async () => {
+test("the merge preview is refused to a reader who may not review or merge, and to another agent", async () => {
   const person = (id: string): ExecutionContext => ({ ...ada, actor: { id, name: id, kind: "person" } });
   // Ada owns the document and the two apps act for her; Bob may edit it, Carol and Dan only read it, and Dan is a
   // reviewer its setting names.
@@ -103,7 +103,7 @@ test("the merge preview is refused to a reader who may not review or merge, and 
   assert.equal(await sees(other, "mine"), false, "another agent");
 });
 
-test("a worktree's content and room need edit access or a reviewer's place; its state needs read access (the owner, 2026-11-28)", async () => {
+test("a worktree's content and room need edit access or a reviewer's place; its state needs read access", async () => {
   const person = (id: string): ExecutionContext => ({ ...ada, actor: { id, name: id, kind: "person" } });
   // Bob may edit the document, Carol only reads it, Dan only reads it and is a reviewer its setting names.
   const rights: Record<string, string[]> = { ada: ["read", "edit", "manage_access"], bob: ["read", "edit"], carol: ["read"], dan: ["read"] };

@@ -407,7 +407,7 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
     return {
       workspaceId,
       userId,
-      // Owner Decision A2 (Part K.6): opt-in quiet-hours protection — P0s stay quiet outside working hours unless allowed.
+      // opt-in quiet-hours protection — P0s stay quiet outside working hours unless allowed.
       allowP0OutsideHours: false,
       cardCollapseSeconds: DEFAULT_CARD_COLLAPSE_SECONDS,
       desktopKindsJson: "[]",

@@ -26,8 +26,8 @@ import { REMOVED_PICTURE, REMOVED_PICTURE_TYPE } from "./removed-picture.ts";
  * - A part is read and written under its file's own access: Drive asks it when a part is written; the SDK's middleware
  *   asks it before a record found here is signed or read (exchange.ts, `authorizeEmbeddedUnit`), which is also where a
  *   call presentation's followers may see a shown document's pictures.
- * - A part goes only with its file, or when a person frees the file's space and nothing in use names it (the owner's
- *   decision of 2026-12-11): the SDK's `delete` of a part takes nothing. An older version that names a freed picture
+ * - A part goes only with its file, or when a person frees the file's space and nothing in use names it:
+ *   the SDK's `delete` of a part takes nothing. An older version that names a freed picture
  *   shows `REMOVED_PICTURE` in its place, also where the SDK's own store still has the picture from before parts.
  * - Records the SDK kept before parts stay readable through its adapters until they are moved (pictures-move.ts), so
  *   existing documents keep their pictures before, during and after the move.

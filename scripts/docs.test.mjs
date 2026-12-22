@@ -149,3 +149,72 @@ test("staged examples are checked even when the working copy is clean, without p
   assert.match(staged.output, /personal home directory/);
   assert.ok(!staged.output.includes(placeholder));
 });
+
+test("source, fixtures and workflows get publication checks without Markdown link checks", (context) => {
+  const { check, write, git, env } = fixture(context);
+  const file = "client/widget.tsx";
+  const original = "// The " + "owner asked about the layout.\n";
+  write(file, original);
+  git("add", file);
+  git("commit", "-qm", "Existing source");
+  env.PR_BASE_SHA = git("rev-parse", "HEAD");
+  write(file, original + "// Owner " + "Decision A1\nconst text = '[item](missing)';\n");
+  write("scripts/test.mjs", "const email = 'fixture@" + "sample.tld';\n");
+  write("config/benchmark.json", JSON.stringify({ note: "wp/" + "sample merged with main" }));
+  write(".github/workflows/ci.yml", "# A vendor " + "will add support\n");
+  write("service/src/main.rs", "// Required by " + "regional law\n");
+  write("client/messages.zh-CN.ts", "// \u6cd5\u89c4\u5f3a\u5236\u8981\u6c42\n");
+  git("add", ".");
+  git("commit", "-qm", "Update source and workflow");
+  const result = check();
+  assert.equal(result.status, 0);
+  assert.doesNotMatch(result.output, /widget.tsx:1:|sample\.tld|Decision A1|missing local link/);
+  for (const location of [file + ":2", "scripts/test.mjs:1", "config/benchmark.json:1",
+    ".github/workflows/ci.yml:1", "service/src/main.rs:1", "client/messages.zh-CN.ts:1"]) {
+    assert.ok(result.output.includes("Review " + location + ":"), result.output);
+  }
+});
+
+test("staged workflow settings and untracked examples are checked without exposing the values", (context) => {
+  const { check, write, git } = fixture(context);
+  const placeholder = "fixture".repeat(6);
+  const workflow = ".github/workflows/release.yml";
+  write(workflow, "env:\n  VITE_UNIVER_LICENSE: " + placeholder);
+  git("add", workflow);
+  write(workflow, "env:\n  VITE_UNIVER_LICENSE: ${{ secrets.VITE_UNIVER_LICENSE }}");
+  write(".env.example", "WORKSPACE_DATA=/Users/" + placeholder + "/data");
+  const staged = check("--staged");
+  const local = check();
+  assert.equal(staged.status, 1);
+  assert.match(staged.output, /release.yml:2: possible credential/);
+  assert.doesNotMatch(staged.output, /personal home directory/);
+  assert.equal(local.status, 1);
+  assert.match(local.output, /\.env.example:1: personal home directory/);
+  assert.doesNotMatch(local.output, /possible credential/);
+  for (const { output } of [staged, local]) assert.ok(!output.includes(placeholder));
+});
+
+test("product owners, synthetic identities and an unfinished acceptance are valid", (context) => {
+  const { check, write } = fixture(context);
+  write("src/user.test.ts", "// The file owner grants access to mira@example.test and sam@example.org.\n");
+  const row = (status) => "| BP23 | Mail | " + status + " (external acceptance pending) |";
+  write("docs/roadmap.md", row("in progress"));
+  const valid = check();
+  assert.equal(valid.status, 0);
+  assert.doesNotMatch(valid.output, /Review /);
+  for (const description of ["external acceptance pending", "pending external acceptance", "awaiting owner acceptance"]) {
+    write("docs/roadmap.md", row("done").replace("external acceptance pending", description));
+    const invalid = check();
+    assert.equal(invalid.status, 1);
+    assert.match(invalid.output, /keep the package in progress/);
+  }
+});
+
+test("Git failure diagnostics omit captured output and arguments", (context) => {
+  const { check, env } = fixture(context);
+  env.PR_BASE_SHA = "unavailable-private-fixture";
+  const result = check();
+  assert.equal(result.status, 1);
+  assert.match(result.output, /could not read git ls-tree output/);
+  assert.ok(!result.output.includes(env.PR_BASE_SHA));
+});

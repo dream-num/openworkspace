@@ -10,8 +10,7 @@ import { CORE, freshServer, makeAdministrator, skipStarterPack, WITH_AI } from "
 import { startModelStub, STUB_KEY } from "./support/model-stub.mjs";
 
 /*
- * After the meeting in real Chrome (MA9; docs/requirements-agent-host.md: AGH-180 to AGH-183, HAT-61 to HAT-63,
- * Owner Decisions #9 & #10):
+ * After the meeting in real Chrome (MA9; docs/requirements-agent-host.md: AGH-180 to AGH-183, HAT-61 to HAT-63):
  * 1. Host links a Chat space, enables "Show me minutes before posting" and "Can edit" in Meet UI.
  * 2. Minutes hold for host review -> host clicks "Approve and post minutes" -> Drive file card + summary appear in Chat.
  * 3. Absent invitee Dana (in space) sees her private recap in her agent conversation; Erin (no access) sees nothing.
@@ -242,7 +241,7 @@ test("MA9: minutes post-back review & Drive card, absent recap access control, a
     await erin.waitForTimeout(1000);
     await expect(erin.getByTestId("meeting-recap")).toHaveCount(0);
 
-    // 10. HAT-63 (Owner Decision #9): Bob opens Calendar › Tasks and sees his pending to-do marked "Accepted in the meeting",
+    // 10. HAT-63: Bob opens Calendar › Tasks and sees his pending to-do marked "Accepted in the meeting",
     //     still waiting for Bob's confirmation, and confirms it!
     await bob.goto(`${server.origin}/#/calendar/tasks`);
     const pendingRegion = bob.locator(".cal-pending");

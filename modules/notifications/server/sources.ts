@@ -18,7 +18,7 @@ import type { NotificationsService } from "./service.ts";
  * - `<module>.mention.removed`, from any module: a mention still held for that person at that place tells nobody.
  * - `chat.notification.created`: Chat has decided who is told and why; its subject is that person. Told at once.
  * - `chat.alert.requested`: where the organization holds mentions, Chat delivers the message at once and asks for the
- *   mention's own alert apart (the owner, 2026-12-10). It is held like any mention, under the key of the message, and
+ *   mention's own alert apart. It is held like any mention, under the key of the message, and
  *   when it is told it takes the place of what the person was told of the message before. Chat raises its own marks
  *   when `notifications.mention.told` says so. The event says nothing of what the person chose, since every member
  *   of the conversation may read it: whether it tells anything is asked of Chat when its delay ends (`MENTION_ALERTS`).

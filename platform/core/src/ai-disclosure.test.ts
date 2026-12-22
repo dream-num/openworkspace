@@ -154,7 +154,7 @@ test("jurisdiction policy enforces mandatory locks in CN and EU while allowing s
   assert.equal(cnRefusal.ok, false);
   if (!cnRefusal.ok) {
     assert.equal(cnRefusal.code, "forbidden");
-    assert.match(cnRefusal.reason, /GB 45438-2025/);
+    assert.match(cnRefusal.reason, /^The regional policy .*GB 45438-2025/);
   }
   const cnImplicitRefusal = validateDisclosurePolicyUpdate({ implicitEnabled: false }, "cn-east");
   assert.equal(cnImplicitRefusal.ok, false);

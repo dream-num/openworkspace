@@ -1,7 +1,7 @@
 name: Release artifacts, SBOM, and signing
 # Builds release bundles, the typed client (X3), a deterministic CycloneDX 1.5 SBOM, SHA-256 checksums,
 # and Sigstore / GitHub provenance attestations (RD.2, AC 18).
-# Respects Owner Decision A5: container images are NOT auto-published before stable v1.0.0+.
+# Automatic container publishing starts with the first stable v1 release.
 on:
   push:
     tags:
@@ -103,7 +103,7 @@ jobs:
           validate_ident "release tag" "$TAG"
           validate_ident "release version" "$VERSION"
 
-          # Strict Owner Decision A5 semver gate: only stable v1.0.0+ releases qualify for automatic container publishing.
+          # Prerelease tags and versions below v1.0.0 do not qualify for automatic publishing.
           if [[ "$TAG" =~ ^v[1-9][0-9]*\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
             STABLE_V1_PLUS="true"
           else
@@ -281,8 +281,7 @@ jobs:
   container-image:
     name: Build, publish, and sign container image (v1.0+ only)
     needs: release-artifacts
-    # Owner Decision A5: never auto-publish container images before stable v1.0.0+.
-    # Gated strictly to published GitHub Releases with stable_v1_plus == 'true' (or explicit manual opt-in).
+    # A manual run can explicitly opt in to publishing outside the stable release path.
     if: >-
       (
         (github.event_name == 'release' && needs.release-artifacts.outputs.stable_v1_plus == 'true')

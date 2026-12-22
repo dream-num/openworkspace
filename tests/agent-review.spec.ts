@@ -140,7 +140,7 @@ for (const [form, size] of [["desktop", DESKTOP], ["phone", PHONE]] as const) {
         const graceId: string = (await (await grace.request.get(api("session"))).json()).principal.user.id;
         if (form === "desktop") {
           // Grace may only read the quote: she sees that the agent is writing a worktree, not what it holds, and is
-          // told why she cannot open it (the owner, 2026-11-28).
+          // told why she cannot open it.
           await call(hedy, "drive.access.grant", { id: quote, subject: { kind: "user", id: graceId }, role: "viewer" });
           await grace.setViewportSize(DESKTOP);
           await visit(grace, `#/file/${quote}`);
@@ -155,7 +155,7 @@ for (const [form, size] of [["desktop", DESKTOP], ["phone", PHONE]] as const) {
 
         if (form === "desktop") {
           // Grace may edit the quote and is not among its reviewers: she sees that the agent's changes wait for review,
-          // not what merging them would make, and is told why (the owner, 2026-11-28).
+          // not what merging them would make, and is told why.
           await call(hedy, "drive.access.grant", { id: quote, subject: { kind: "user", id: graceId }, role: "editor" });
           await grace.setViewportSize(DESKTOP);
           await visit(grace, `#/file/${quote}`);

@@ -105,7 +105,7 @@ const asName = (title: string | undefined) => (title ?? "").replace(/[\u0000-\u0
 
 /**
  * The folder of the caller's Drive where files uploaded for a conversation with Copilot are kept, `Copilot/<its title>`
- * (decision 0093, point 6; the owner, 2026-12-11), found again by the conversation wherever the person moved it and
+ * (decision 0093, point 6), found again by the conversation wherever the person moved it and
  * whatever they called it. They are the person's files: Copilot never removes them, also when the conversation goes.
  */
 export async function uploadFolderOf(documents: AttachmentDocuments | undefined, context: ExecutionContext, conversation: UploadConversation): Promise<string> {

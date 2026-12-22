@@ -10,7 +10,7 @@ import "./regions.css";
 import "./mail.css";
 
 /*
- * Apps › Workspace mail (K3, the owner's decision of 2026-11-25): how the mail the workspace sends of its own accord
+ * Apps › Workspace mail (K3): how the mail the workspace sends of its own accord
  * leaves, whether it does, and what the organization's domain needs for it. The state comes from `outbound.sender.get`:
  * not configured with the reason, ready, or the last failure with what the server said. A test message is queued as
  * any message is. Below it, a guide in steps, as Google Workspace's admin help explains sending from one's own domain:

@@ -86,7 +86,7 @@ const tables = (big: string) => `
 const registerGeneration = "ALTER TABLE notification_devices ADD COLUMN registration TEXT";
 
 /*
- * K3, the owner's decision of 2026-11-25: a notification kept only to be sent to phones or by mail is not listed; the
+ * K3: a notification kept only to be sent to phones or by mail is not listed; the
  * notices administrators send, with who they were for and how far their sending got; and what became of the
  * workspace's own mail per organization ("" for mail of none), so that Admin shows the last failure with its reason.
  */

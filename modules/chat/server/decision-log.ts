@@ -16,8 +16,8 @@ import type { Chat } from "./service.ts";
 import type { SpaceAgents } from "./space-agent.ts";
 
 /*
- * A space's decision log (CA5; requirements-agent-host, AGH-243, AGH-227; the owner's answers of 2026-12-04, items 10
- * and 12). The agent keeps a document of the space in Drive and adds each decision a thread's conclusion names, with
+ * A space's decision log (CA5; requirements-agent-host, AGH-243, AGH-227).
+ * The agent keeps a document of the space in Drive and adds each decision a thread's conclusion names, with
  * its date, who decided and its thread. It is the agent's act `chat.agent.decision`, the role's alone, which managed
  * mode's rules make a proposal to the managers by default (AGH-227): it starts on "ask" and a manager may set it to
  * "free". Chat queues it as a task, so a proposal waits for its decision and goes on once approved.

@@ -4,7 +4,7 @@ import { mailRoutes } from "@open-workspace/core/notification";
 import type { ServerConfigDefinition } from "@open-workspace/server-core/config/values";
 
 /*
- * How an organization's own mail leaves (K3, the owner's decision of 2026-11-25), as its administrators set it in
+ * How an organization's own mail leaves (K3), as its administrators set it in
  * Admin › Apps › Workspace mail. A deployment may set any of them for every organization by its variables
  * (WORKSPACE_OUTBOUND_…), and an organization changes what it may. The relay's password is a secret: written, never
  * read back through any way in. Nothing is sent until a way is chosen; port 587 with STARTTLS is the submission port

@@ -26,7 +26,7 @@ import type { AutomationRepository, DocumentFlow, DocumentRun, RunWait } from ".
 import type { EngineStep, EngineStepResult, startRunner } from "./runner.ts";
 
 /*
- * Real Flows Engine execution for BP55 Approvals (Owner Decision A4, Part B.3):
+ * Real Flows Engine execution for BP55 Approvals:
  * - Compiles every ApprovalTemplate's `chainSpec` (steps, nested conditional branches, default branches,
  *   DoA/manager-chain expansion slots) into a valid Open Workflow DSL 1.0 `FlowDocument` with a
  *   `form.submitted` starter and `automation.approvals.step` wait steps.

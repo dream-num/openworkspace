@@ -588,7 +588,7 @@ export function spaceAgents(deps: SpaceAgentDeps) {
     return undefined;
   };
   const guards: Partial<Record<string, (input: Readonly<Record<string, unknown>>, context: ExecutionContext, delegation: AgentDelegation) => Promise<ListedRuling | undefined>>> = {
-    // The agent takes back a message of its own; another's is never removed by the agent (the owner, 2026-12-04).
+    // The agent takes back a message of its own; another's is never removed by the agent.
     async "chat.message.remove"(input, context, delegation) {
       const message = typeof input.message === "string" ? await repository.message(context.workspace, input.message) : undefined;
       return message?.app && message.sender === delegation.agent.id && message.conversation === delegation.place.id ? "free" : "never";

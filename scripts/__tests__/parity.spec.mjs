@@ -23,13 +23,19 @@ test("a complete row resolves every capability and the collected browser test ti
   assert.match(evidence(inventory({ ids: "—", browser: "—" })).join(), /provide capabilities/);
 });
 
-test("a gap needs a state and an exclusion needs the owner's linked reason", () => {
+test("a gap needs a state and an exclusion needs a linked scope decision and reason", () => {
   const gap = { ids: "—", browser: "—", note: "The policy has no acceptance test." };
   for (const state of ["partial", "missing"]) assert.deepEqual(evidence(inventory({ ...gap, state })), []);
   assert.match(evidence(inventory({ ...gap, state: "planned" })).join(), /state/);
-  const decision = "[Owner decision](https://github.com/dream-num/openworkspace/issues/42#issuecomment-123)";
-  for (const note of ["Excluded", decision]) assert.match(evidence(inventory({ ...gap, state: "out of scope", note })).join(), /reason for exclusion/);
-  assert.deepEqual(evidence(inventory({ ...gap, state: "out of scope", note: "Covered by a separate subscription. " + decision })), []);
+  const issue = "https://github.com/dream-num/openworkspace/issues/42#issuecomment-123";
+  const exclusion = (note) => evidence(inventory({ ...gap, state: "out of scope", note }));
+  for (const decision of ["[Scope decision](../decisions/0073-business-plus-scope.md)", "[Scope decision](" + issue + ")", "[Owner decision](" + issue + ")"]) {
+    assert.match(exclusion(decision).join(), /reason for exclusion/);
+    assert.deepEqual(exclusion("Covered by a separate subscription. " + decision), []);
+  }
+  for (const note of ["Excluded", "Separate subscription. [Scope decision](../README.md)"]) {
+    assert.match(exclusion(note).join(), /reason for exclusion/);
+  }
 });
 
 test("an empty, malformed or duplicate row cannot silently disappear", () => {

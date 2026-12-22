@@ -83,6 +83,7 @@ scenario("one workbook keeps one calculation context for readers of every langua
     ["zh-CN", "de-DE", "Asia/Tokyo", "1900", 1, "owner"]);
   // What the installed engine does not apply yet is said, never pretended.
   assert.deepEqual(settings.engine.map((limit: { field: string }) => limit.field), ["calculationTimeZone", "calculationLocale", "contentDirection"]);
+  for (const limit of settings.engine) assert.match(limit.awaits, /requires document-level support in the Univer SDK/);
   assert.match(settings.engine[0].reason, /NOW\(\) and TODAY\(\)/);
   assert.deepEqual(await ok("office.document.locale.get", { id: book.id }, ada), settings);
 

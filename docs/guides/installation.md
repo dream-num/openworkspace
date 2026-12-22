@@ -328,7 +328,9 @@ Set these repository secrets and variables before the first run:
 | `ACR_REGISTRY` | Variable | The registry host, such as `registry.cn-hangzhou.aliyuncs.com`, without a scheme |
 | `ACR_NAMESPACE` | Variable | The ACR namespace that holds the image repositories |
 | `FFMPEG_URL`, `FFMPEG_SHA256` | Variable | The LGPL FFmpeg archive and its SHA-256, needed only by the recorder image. Its build also fetches Cisco's OpenH264 module and license from Cisco, with pinned digests. |
-| `UNIVER_LICENSE` | Secret, optional | Browser license for the image build. The [server license](#configure-an-office-multi-node-license) is configured at runtime. |
+| `VITE_UNIVER_LICENSE` | Secret, optional | Browser license included in the client bundle. Omit it to use the bundled development license. |
+
+For an existing ACR build, configure `VITE_UNIVER_LICENSE` only with a license intended for browsers. The image build no longer reads `UNIVER_LICENSE`. Configure the [server license](#configure-an-office-multi-node-license) and its key at runtime.
 
 Chat works out of the box using the built-in stateless SQLite/PostgreSQL backend (`chat.provider = "auto"`). To replace built-in Chat with an optional Matrix homeserver (Tuwunel), use the [private Chat Compose profile](../../tests/verification/chat/README.md#start-the-optional-container-service) or configure `WORKSPACE_CHAT_MATRIX_URL` + `WORKSPACE_CHAT_MATRIX_JWT_KEY` (or **Admin › Apps › Chat**). It starts the released Tuwunel image on a separate internal network and stores its data in a dedicated volume.
 

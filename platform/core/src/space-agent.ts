@@ -13,14 +13,13 @@ import { activitySkillRefSchema, ROLE_INSTRUCTIONS_LIMIT, roleSkillSummarySchema
  * - Whose agent (AGH-002): the appointing manager's own Workspace Agent, or the organization's agent in the spaces
  *   its administrators give it. A space has one; direct, group and encrypted conversations have none (AGH-200).
  * - `mentioned`, the default: the agent acts only on a member's message that mentions it, and posts nothing
- *   unprompted. `managed`, turned on by a manager: it also answers and does its duties without being mentioned (the
- *   owner, 2026-12-04; AGH-202).
+ *   unprompted. `managed`, turned on by a manager: it also answers and does its duties without being mentioned (AGH-202).
  * - In either mode a public answer uses only what every member of the space may read (audience.ts, AGH-010). A mode
  *   and a source list never widen that.
  */
 
 /**
- * The acts the role `spaceAgent` is offered (agent-delegation.ts), by the owner's answer of 2026-12-04 and AGH-227.
+ * The acts the role `spaceAgent` is offered (agent-delegation.ts), under AGH-227.
  * It posts in the space. What affects others is a proposal: for this role "ask" is a request any one manager of the
  * space decides, not the appointer alone. Never, whatever managed mode's rules say: removing a member, removing
  * another's message, changing the space's settings, managers or guests, adding an app, granting access to a file

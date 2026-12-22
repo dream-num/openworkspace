@@ -13,8 +13,8 @@ import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { AppClient, AppGrant, AppsRepository, TerminalTrust } from "./apps-repository.ts";
 
 /*
- * A terminal its person trusts (K1; requirements-agent-permissions.md, section 11, item 23, the owner's answer of
- * 2026-11-27). The workspace's own command line is an outside app: it asks its person first for acts that leave the
+ * A terminal its person trusts (K1; requirements-agent-permissions.md, section 11, item 23).
+ * The workspace's own command line is an outside app: it asks its person first for acts that leave the
  * workspace or cannot be undone. When the person confirms a device sign-in, a program in a terminal (RFC 8628), the
  * consent page offers "Trust this terminal for …": while it holds, a rule that says "ask first" counts as the person's
  * own asking for the calls made with that sign-in's tokens (the pipeline, platform/server-core/src/capabilities.ts);

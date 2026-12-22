@@ -348,7 +348,7 @@ test.describe("Connections for people and agents", () => {
       // Admin › Connections › Outside services and agents: add the server, signed in to with each person's account, offered to everyone.
       await page.goto("/#/admin/p/automation.connectors");
       await expect(page.getByRole("heading", { name: "Outside services and agents", level: 1 })).toBeVisible();
-      // It sits in the console's Connections section, beside Chat platforms (the owner, 2026-11-28).
+      // It sits in the console's Connections section, beside Chat platforms.
       const section = page.getByRole("navigation", { name: "Admin" }).locator(".ad-nav-section").filter({ has: page.getByRole("heading", { name: "Connections", exact: true }) });
       await expect(section.getByRole("link", { name: "Outside services and agents", exact: true })).toHaveAttribute("aria-current", "page");
       await expect(page.getByText("No connector yet.")).toBeVisible();

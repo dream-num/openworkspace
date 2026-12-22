@@ -178,7 +178,7 @@ export async function mayMerge(documents: Documents, context: ExecutionContext, 
 /**
  * Whether the caller may see the document a worktree's merge would make, which holds its author's unmerged changes:
  * those who may review or merge it, the document's owner, its managers and its named reviewers, and the agent that
- * wrote it, for its own. Not every reader of the document (the owner, 2026-11-28).
+ * wrote it, for its own. Not every reader of the document.
  */
 export async function seesMerge(documents: Documents, context: ExecutionContext, kept: Pick<WorktreeRecord, "file" | "author">, setting: DocumentReviewRecord | undefined) {
   if (kept.author === authorOf(context)) return true;
@@ -189,8 +189,8 @@ export async function seesMerge(documents: Documents, context: ExecutionContext,
 export const mergeHidden = "Only the document's owner, whoever manages it and the reviewers its setting names see what merging a worktree would make: it holds changes nobody has merged yet. Ask without content to see whether it fits.";
 
 /**
- * Whether the caller may read what a worktree holds, on its snapshot routes, in its room or through a capability
- * (the owner, 2026-11-28): its author, for its own; a person who may edit the document; and those who see its merge's
+ * Whether the caller may read what a worktree holds, on its snapshot routes, in its room or through a capability:
+ * its author, for its own; a person who may edit the document; and those who see its merge's
  * result by `seesMerge`, so that a reviewer the setting names reads the worktree they review with read access alone,
  * as the review's editor does where the main document did not move. Every other reader of the document sees that the
  * worktree exists and its state, not its content. Whether the caller may read the document at all is asked apart.

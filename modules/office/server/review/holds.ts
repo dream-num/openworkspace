@@ -24,8 +24,8 @@ import type { ReviewRepository } from "./records.ts";
  *   3. When the document-level strict setting is OFF and the organization offers worktrees (`features.worktree.enabled`):
  *      - Outside MCP/OAuth/browser agents (`context.delegation`, external `actor.kind === "agent"`, service accounts,
  *        or non-own-secretary agent calls) are PERMANENTLY forced to `pending` (worktree) even if an organization sets
- *        `copilot.pendingChanges.autonomous = "direct"` (Owner Decision A1).
- *      - Shared Drive documents ALWAYS route agent/autonomous edits to worktrees (`pending`) for safety (Owner Decision A1).
+ *        `copilot.pendingChanges.autonomous = "direct"`.
+ *      - Shared Drive documents ALWAYS route agent/autonomous edits to worktrees (`pending`) for safety.
  *      - Verified own-conversation secretary call (`isOwnSecretaryConversationCall`, strictly backed by the
  *        server-only `ownConversation` symbol) editing the actor's OWN personal document: follows
  *        `copilot.pendingChanges.ownRequests` (default `"direct"` -> writes to main with `"by your secretary"`
@@ -43,7 +43,7 @@ export function isOwnSecretaryConversationCall(context: ExecutionContext): boole
 /**
  * Whether this call comes from an outside MCP/OAuth/browser agent or non-own-secretary agent
  * (`context.delegation`, external `actor.kind === "agent"`, service account, or unverified/non-own-secretary agent).
- * Permanently forced to `pending` under Owner Decision A1 regardless of `copilot.pendingChanges.autonomous`.
+ * Permanently forced to `pending` regardless of `copilot.pendingChanges.autonomous`.
  */
 export function isOutsideAgentCall(context: ExecutionContext): boolean {
   if (context.delegation) return true;
@@ -114,7 +114,7 @@ export function reviewHolds(
     const autoMode = await readMode(PENDING_CHANGES_AUTONOMOUS_SETTING, places, "pending");
     if (autoMode === "unregistered") return false;
 
-    // Owner Decision A1: outside MCP/OAuth/browser agents & non-own-secretary agents are permanently forced to pending,
+    // outside MCP/OAuth/browser agents & non-own-secretary agents are permanently forced to pending,
     // even when an organization sets `copilot.pendingChanges.autonomous = "direct"`.
     if (isOutsideAgentCall(context)) return true;
 

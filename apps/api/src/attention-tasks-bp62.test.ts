@@ -93,7 +93,7 @@ dualDb("BP62 Part K Scenarios 1–3 & 5: meeting pacing, one-at-a-time cards, de
     busy: true,
   }, ada);
 
-  // Owner Decision A2 (K.6): allowP0OutsideHours MUST default to false; explicitly opt in to true for wall-clock independent P0 delivery during meetings.
+  // allowP0OutsideHours MUST default to false; explicitly opt in to true for wall-clock independent P0 delivery during meetings.
   const adaDefaultPrefs = await ok<{ allowP0OutsideHours: boolean }>("notifications.attention.preferences.get", {}, ada);
   assert.equal(adaDefaultPrefs.allowP0OutsideHours, false, "allowP0OutsideHours must default to false");
   await ok("notifications.attention.preferences.update", { allowP0OutsideHours: true }, ada);
@@ -417,7 +417,7 @@ dualDb("BP62 Security Regressions (Findings 1–8): confused-deputy actions, det
   const statuses = [r1.status, r2.status].sort((a, b) => a - b);
   assert.deepEqual(statuses, [200, 409]);
 
-  // F1 regressions: Owner Decision A2 allowP0OutsideHours default=false + opt-in=true, declared kinds, and BP57 delegated notifications.attention.admin!
+  // F1 regressions: allowP0OutsideHours default=false + opt-in=true, declared kinds, and BP57 delegated notifications.attention.admin!
   const bobPrefs = await ok<{ allowP0OutsideHours: boolean }>("notifications.attention.preferences.get", {}, bob);
   assert.equal(bobPrefs.allowP0OutsideHours, false, "allowP0OutsideHours MUST default to false");
   const bobOptIn = await ok<{ allowP0OutsideHours: boolean }>("notifications.attention.preferences.update", { allowP0OutsideHours: true }, bob);

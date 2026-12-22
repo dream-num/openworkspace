@@ -9,7 +9,7 @@ export type { SenderRecord };
  * says so instead of pretending a message left. Modules name the port and never the means, so the mail module or a
  * plain SMTP relay can answer it without anyone else changing.
  *
- * The notifications package provides it (K3, the owner's decision of 2026-11-25): an organization's administrators
+ * The notifications package provides it (K3): an organization's administrators
  * choose in Admin how its mail leaves, through its own mail server or an outside SMTP relay, and from which address.
  * Present, the port may still not send for an organization that chose nothing: `ready` says so beforehand, and `send`
  * refuses with `not_configured`.

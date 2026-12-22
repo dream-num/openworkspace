@@ -493,7 +493,7 @@ export function officeParts(options: OfficePartsOptions) {
     /**
      * Content about to become a file's document, a copy's, an import's or a browser-only document's: each rule whose id
      * is no part of this file becomes one, and the content names the new id. They are whoever's made the file: who makes
-     * a copy owns its parts (the owner, 2026-12-12).
+     * a copy owns its parts.
      */
     async adopt<T>(workspace: string, unitID: string, content: T, by: string): Promise<T> {
       const found = bindingsOf(content);

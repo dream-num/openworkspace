@@ -19,7 +19,7 @@ on:
   workflow_dispatch:
     inputs:
       private_image:
-        description: "Only qualify and retain an offline Linux image for this private repository"
+        description: "Qualify and retain only the offline Linux image (private repositories only)"
         type: boolean
         default: false
 
