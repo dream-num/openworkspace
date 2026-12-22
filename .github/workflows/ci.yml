@@ -128,7 +128,7 @@ jobs:
             echo 'matrix=[1,2,3,4,5,6,7,8]' >> "$GITHUB_OUTPUT"
           fi
 
-  # Relative links in every document resolve. Needs no installed packages, so it answers within a minute.
+  # The PR merge commit and its parents let the checker review only newly published text.
   docs:
     name: ${{ needs.changes.outputs.required == 'true' && 'docs' || 'additional docs' }}
     needs: changes
@@ -136,10 +136,14 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - uses: actions/setup-node@v4
         with:
           node-version: 24
       - run: node scripts/docs.mjs
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
       # A matrix-only edit still needs the runtime catalog and real test titles. Code changes run this in the static job.
       - if: needs.changes.outputs.parity_only == 'true'
         uses: pnpm/action-setup@v6
