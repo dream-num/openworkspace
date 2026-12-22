@@ -33,15 +33,17 @@
 
 ## Why we built this
 
-Most work spans multiple apps. Files live in one place, conversations in another, and tasks somewhere else. Bringing a teammate or an agent up to speed often means gathering links and explaining things you've already written down.
+Bringing a teammate or an agent up to speed often means digging through multiple apps to explain things you’ve already discussed and documented.
 
 We built Open Workspace so people and agents can work from the same context.
 
 All apps share a common identity and permission model. Projects bring related files, conversations, meetings, and tasks into one view.
 
-Open Workspace keeps your **private knowledge base** up to date as you work. The search index helps you find the original discussion. The ontology defines how projects, tasks, and people relate. The knowledge graph records those connections and links them to their sources.
+Your organization’s private knowledge base grows as you work. The ontology defines how business objects relate to one another. The knowledge graph records facts and links them to their original sources.
 
-An agent can spot an open task, find the relevant discussion, and draft a follow-up before you ask. It can only use sources it has permission to read. **You decide what to send.**
+An agent can spot an overdue task, find the relevant discussion, and draft a follow-up before you ask, all within its permissions. You decide what to send.
+
+What your team accepts, rejects, and revises can become a private dataset for evaluating and improving how agents work in your organization.
 
 <p align="center">
   <img src="docs/assets/readme/illustration-knowledge-cycle.png" alt="Workspace updates feed the search index and the knowledge graph. An agent retrieves authorized sources and prepares a draft for you to review." width="680" />
