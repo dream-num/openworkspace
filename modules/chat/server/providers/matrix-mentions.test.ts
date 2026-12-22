@@ -162,3 +162,40 @@ test("Matrix takes file sharing roles only as the workspace signed them", async 
   assert.equal(message("$tampered").shared, undefined);
   assert.equal(message("$unsigned-shared").shared, undefined);
 });
+
+test("Matrix retains the workspace's outside preview on send, edit and sync", async (context) => {
+  const homeserver = await startHomeserver();
+  context.after(() => homeserver.stop());
+  const { provider } = chatFor(homeserver.url);
+  context.after(() => provider.close());
+  const room = await provider.createRoom("acme", { id: "guides", kind: "space", name: "Guides" }, [
+    { user: "ada", name: "Ada", role: "manager" },
+  ]);
+  const { next } = await provider.sync("acme", undefined, 0);
+  const linkPreview = { url: "https://events.example.org/guide", title: "Visitor guide", imageKey: "a".repeat(64) + ".png" };
+  const draft: ProviderMessage = { id: "guide", text: linkPreview.url, everyone: false, files: [], mentions: [], linkPreview };
+  const sent = await provider.send("acme", room, "ada", draft, draft.id);
+  assert.deepEqual(sent.message.linkPreview, linkPreview);
+  const revision = { ...draft, text: "Read " + linkPreview.url, linkPreview: { ...linkPreview, title: "Weekend guide" } };
+  const edit = await provider.edit("acme", room, "ada", sent.eventId, revision, "guide-edit");
+  const fetch = globalThis.fetch;
+  context.mock.method(globalThis, "fetch", async (...args: Parameters<typeof fetch>) => {
+    const response = await fetch(...args);
+    if (!response.url.includes("/sync?")) return response;
+    type Event = { event_id: string; content: { [RECORD]: { linkPreview: typeof linkPreview } } };
+    const sync = await response.json() as { rooms: { join: Record<string, { timeline: { events: Event[] } }> } };
+    const events = sync.rooms.join[room].timeline.events;
+    const changed = structuredClone(events.find(event => event.event_id === sent.eventId)!);
+    changed.event_id = "$changed-preview";
+    changed.content[RECORD].linkPreview.title = "Different title";
+    events.push(changed);
+    return Response.json(sync);
+  });
+  const recovered = (await provider.sync("acme", next, 0)).events;
+  const changed = recovered.find(event => event.eventId === "$changed-preview");
+  assert.ok(changed?.type === "message");
+  assert.equal(changed.message.linkPreview, undefined);
+  const replacement = recovered.find(event => event.eventId === edit.eventId);
+  assert.ok(replacement?.type === "edit");
+  assert.deepEqual(replacement.message.linkPreview, revision.linkPreview);
+});
