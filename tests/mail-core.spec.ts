@@ -296,6 +296,14 @@ test("MAIL-010: a member sends to their own hosted address via the selected SMTP
     const guide = admin.getByRole("navigation", { name: "Setup steps" });
     await guide.getByRole("button", { name: /Outgoing mail/ }).click();
     await admin.getByRole("radio", { name: "Use an SMTP relay" }).check();
+    const help = admin.getByRole("button", { name: /Help for .*SMTP credentials/ });
+    await help.hover();
+    await expect(admin.getByRole("tooltip")).toContainText("MAIL FROM");
+    await admin.keyboard.press("Escape");
+    await help.click();
+    await expect(admin.getByRole("status").filter({ hasText: "DKIM" })).toBeVisible();
+    await help.press("Escape");
+    await expect(help).toHaveAttribute("aria-expanded", "false");
     await expect(admin.getByRole("radio", { name: "Deliver in OWS" })).toBeChecked();
     await admin.getByRole("radio", { name: "Send via SMTP relay" }).check();
     await admin.getByLabel("SMTP host").fill(smtp.host);
@@ -320,6 +328,10 @@ test("MAIL-010: a member sends to their own hosted address via the selected SMTP
     await visit(admin, "#/admin/p/mail.settings/setup");
     await admin.getByRole("button", { name: /对外发信/ }).click();
     await expect(admin.getByRole("radio", { name: "转交 SMTP 中继" })).toBeChecked();
+    await admin.getByRole("button", { name: /了解.*SMTP 凭据/ }).focus();
+    await expect(admin.getByRole("tooltip")).toContainText("由服务商代发");
+    await admin.keyboard.press("Escape");
+    await admin.locator(".ml-domain-route").scrollIntoViewIfNeeded();
     expect(await admin.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     expect(await admin.locator(".ml-setup-guide").evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
     await admin.locator(".ml-setup-guide details summary").click();

@@ -144,6 +144,7 @@ export default {
   "mail.setup.directSend": "Send directly from OWS",
   "mail.setup.directSendHint": "Check outbound TCP port 25, reverse DNS and sender authentication with your network operator.",
   "mail.setup.relay": "Use an SMTP relay",
+  "mail.setup.relayHelp": "The relay sends mail on behalf of employees. Even when the From address is the employee’s, recipients may see “via” and the provider’s domain. Check domain signing (DKIM) and the return address (MAIL FROM) with your provider.",
   "mail.setup.domainRoute": "Mail to a hosted domain",
   "mail.setup.localDelivery": "Deliver in OWS",
   "mail.setup.relayDelivery": "Send via SMTP relay",

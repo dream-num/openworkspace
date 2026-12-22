@@ -25,7 +25,7 @@ test("Mail setup step names, locations, route explanations and statuses exist in
   };
   const ids = Object.entries(groups).flatMap(([prefix, names]) => names.map(name => `${prefix}.${name}`));
   ids.push(...groups.step.map(name => `heading.${name}`), ...groups.employee.flatMap(name => [name, `${name}Hint`]));
-  ids.push(...["gateway", "scan", "direct", "internal"].flatMap(name => [name, `${name}Help`]));
+  ids.push(...["gateway", "scan", "direct", "internal", "relay"].flatMap(name => [name, `${name}Help`]));
   ids.push("ready", "not_configured", "failing", "imapExample", "smtpExample");
   for (const catalog of [english, chinese]) {
     for (const id of ids) assert.ok(Object.hasOwn(catalog, `mail.setup.${id}`), id);

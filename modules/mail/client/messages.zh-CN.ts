@@ -144,6 +144,7 @@ export default {
   "mail.setup.directSend": "OWS 直接投递",
   "mail.setup.directSendHint": "请运维人员检查出站 TCP 25 端口、反向 DNS 和发件域名认证。",
   "mail.setup.relay": "使用 SMTP 中继",
+  "mail.setup.relayHelp": "中继代员工发信。即使发件人是员工本人，收件方也可能显示“由服务商代发”。可在发信平台核对域名签名（DKIM）和退信地址（MAIL FROM）。",
   "mail.setup.domainRoute": "同域邮件投递",
   "mail.setup.localDelivery": "投递到 OWS",
   "mail.setup.relayDelivery": "转交 SMTP 中继",

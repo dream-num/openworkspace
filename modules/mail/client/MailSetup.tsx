@@ -31,10 +31,14 @@ const routes: Record<Inbound, (keyof typeof nodes)[]> = {
   internal: ["member", "inbox"],
 };
 
-function Task({ at, title, children }: { at: Location; title: string; children?: ReactNode }) {
+function Task({ at, title, help, children }: { at: Location; title: string; help?: string; children?: ReactNode }) {
   const t = useT();
+  const [expanded, setExpanded] = useState(false);
   return <section className="ml-setup-task">
-    <h4><span data-place={at}>{t(`mail.setup.at.${at}`)}</span>{title}</h4>
+    <h4><span data-place={at}>{t(`mail.setup.at.${at}`)}</span>{title}
+      {help && <SetupHelp title={title} help={help} expanded={expanded} toggle={() => setExpanded(!expanded)}/>}
+    </h4>
+    {help && expanded && <p className="ml-setup-explanation" role="status">{help}</p>}
     {children}
   </section>;
 }
@@ -68,7 +72,7 @@ function Flow({ steps }: { steps: (keyof typeof nodes)[] }) {
       const node = <span><Icon size={22} aria-hidden="true"/>{t(`mail.setup.node.${key}`)}</span>;
       return <Fragment key={index}>
         {index > 0 && <ChevronRight size={18} aria-hidden="true"/>}
-        {key === "gateway" || key === "scan"
+        {key === "gateway" || key === "scan" || key === "relay"
           ? <Tooltip content={t(`mail.setup.${key}Help`)} delay={150}>{node}</Tooltip>
           : node}
       </Fragment>;
@@ -76,20 +80,15 @@ function Flow({ steps }: { steps: (keyof typeof nodes)[] }) {
   </div>;
 }
 
-function InboundChoice({ route, selected, select, expanded, toggle }: {
-  route: Inbound; selected: boolean; select: () => void; expanded: boolean; toggle: () => void;
+function SetupHelp({ title, help, expanded, toggle }: {
+  title: string; help: string; expanded: boolean; toggle: () => void;
 }) {
   const t = useT();
   const id = useId();
-  const title = t(`mail.setup.${route}`);
-  const help = t(`mail.setup.${route}Help`);
-  return <div className="ml-setup-choice">
-    <Radio name="ml-inbound" checked={selected} onChange={select} label={title}/>
-    <Tooltip content={<span role="tooltip" id={id}>{help}</span>} delay={150}>
-      <IconButton icon={CircleHelp} label={t("mail.setup.explain", { title })} title="" size="sm" aria-expanded={expanded}
-        aria-describedby={id} onClick={toggle} onKeyDown={event => { if (expanded && event.key === "Escape") toggle(); }}/>
-    </Tooltip>
-  </div>;
+  return <Tooltip content={<span role="tooltip" id={id}>{help}</span>} delay={150}>
+    <IconButton icon={CircleHelp} label={t("mail.setup.explain", { title })} title="" size="sm" aria-expanded={expanded}
+      aria-describedby={id} onClick={toggle} onKeyDown={event => { if (expanded && event.key === "Escape") toggle(); }}/>
+  </Tooltip>;
 }
 
 function Receiving({ domain, route, select, host, setHost, busy, children }: {
@@ -101,8 +100,11 @@ function Receiving({ domain, route, select, host, setHost, busy, children }: {
   return <>
     <fieldset className="ml-setup-options" disabled={busy} aria-label={t("mail.setup.receiveQuestion")}>
       {(["gateway", "scan", "direct", "internal"] as const).map(key =>
-        <InboundChoice key={key} route={key} selected={key === route} select={() => { select(key); setHelp(undefined); }}
-          expanded={help === key} toggle={() => setHelp(help === key ? undefined : key)}/>)}
+        <div className="ml-setup-choice" key={key}>
+          <Radio name="ml-inbound" checked={key === route} onChange={() => { select(key); setHelp(undefined); }} label={t(`mail.setup.${key}`)}/>
+          <SetupHelp title={t(`mail.setup.${key}`)} help={t(`mail.setup.${key}Help`)}
+            expanded={help === key} toggle={() => setHelp(help === key ? undefined : key)}/>
+        </div>)}
     </fieldset>
     {help && <p className="ml-setup-explanation" role="status"><strong>{t(`mail.setup.${help}`)}</strong> · {t(`mail.setup.${help}Help`)}</p>}
     <Flow steps={routes[route]}/>
@@ -363,7 +365,7 @@ export function MailSetup({ overview, reload, domainsLink }: { overview: MailOve
         onDirty: setDirty, onSaved: reload, onTesting: setTesting,
         flow: relay => <>
           <Flow steps={relay ? ["inbox", "relay", "recipient"] : ["inbox", "recipient"]}/>
-          {relay && <Task at="relay" title={t("mail.setup.authorize")}/>}
+          {relay && <Task at="relay" title={t("mail.setup.authorize")} help={t("mail.setup.relayHelp")}/>}
         </>,
       }}/>}
       {rules.error && <div>

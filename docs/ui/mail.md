@@ -12,7 +12,9 @@ In Chrome at 1440 × 900 the guide has 1086 CSS px inside its border in the Goog
 
 The guide keeps deployment and DNS instructions separate from saved settings. A settings link opens a second tab, so the administrator can return to the same step. The hosted path shows outgoing delivery before incoming mail. The relay form shows the sender alongside the connection fields and keeps port and encryption in a closed disclosure. Save and test checks the connection and any configured sign-in. Sending a diagnostic message requires a separate action. Internal receiving leaves outgoing delivery available. The review reads back the organization defaults. Saving a suggested host pair and changing the allowlist are separate actions. Mail › Add a mailbox keeps the original provider choices and offers a short form for suggested servers. The employee can inspect the endpoints before authorizing or go back to manual setup.
 
-**Mail to a hosted domain** pairs the selected recipient domain with local and SMTP delivery radios. The review shows the saved route separately from the organization's incoming and outbound permissions. With a relay, the DNS summary shows the published MX destinations and required checks. A disclosure holds detailed findings and optional policies. The diagnostic form explains how to verify the employee route independently.
+**Mail to a hosted domain** pairs the selected recipient domain with local and SMTP delivery radios. Below 520 px the domain, controls and explanation share one column. The relay help explains why a recipient may see the sending provider alongside the employee's address. Hover or focus the help button for a tooltip, or press it to keep the explanation open.
+
+The review shows the saved route separately from the organization's incoming and outbound permissions. With a relay, the DNS summary shows the published MX destinations and required checks. A disclosure holds detailed findings and optional policies. The diagnostic form explains how to verify the employee route independently.
 
 ## Group mail
 
