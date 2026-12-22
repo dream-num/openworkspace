@@ -685,6 +685,7 @@ export default {
   "drive.search.date.custom": "Custom…",
   "drive.search.after": "Start date",
   "drive.search.before": "End date",
+  "drive.search.dateOrder": "End date must be on or after the start date.",
   "drive.search.reset": "Reset",
   "drive.search.clearAll": "Clear all",
   "drive.search.apply": "Apply",
