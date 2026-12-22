@@ -8,6 +8,17 @@ import { englishMessages, loadLocale, missingMessages, pickLocalized, registerMe
 import english from "./messages.ts";
 import chinese from "./zh-CN.ts";
 
+test("import names count files and embedded titles retain the product name", async () => {
+  await loadMessageRuntime();
+  const id = "workspace.import.filesName";
+  assert.equal(formatMessage("en-US", english[id], { count: 2 }), "2 files");
+  assert.equal(formatMessage("zh-CN", chinese[id], { count: 2 }), "2 个文件");
+  for (const key of ["workspace.embedPickerTitle", "workspace.embedEditorTitle"] as const) {
+    assert.notEqual(english[key], chinese[key]);
+    assert.ok(chinese[key].endsWith(" · Open Workspace"));
+  }
+});
+
 test("document counts retain their meaning in both languages, without interpreting a custom summary (GLB-021)", async () => {
   await loadMessageRuntime();
   const facts = computeDocumentFacts("doc", {}, { body: { dataStream: "One\rTwo\rThree\r\n" } });
