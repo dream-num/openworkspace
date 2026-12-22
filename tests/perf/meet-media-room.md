@@ -203,7 +203,7 @@ Qualification for 500 people with two cameras remains open in [#828](https://git
 
 ### Four workers on the two available LAN hosts
 
-With `win1` offline, [the replacement run](https://github.com/dream-num/openworkspace/actions/runs/46288116182/job/141425298740) used `leon_mac` for both presenters, four native media workers and half the audience. The other half ran on `win-univer`. Each worker retained the service limit of 500 consumers. The [director archive](https://github.com/dream-num/openworkspace/actions/runs/46288116182/artifacts/15321391423) includes the workload revision, host inventory, receiver samples and complete reports for the three measured rooms.
+With the third host offline, [the two-host run](https://github.com/dream-num/openworkspace/actions/runs/46288116182/job/141425298740) used host A for both presenters, four native media workers and half the audience. The other half ran on host B. Each worker retained the service limit of 500 consumers. The results below cover all three measured rooms.
 
 | People joined and left | Playing camera tiles | New decoded frames per tile | Counted consumers | Common sample |
 | ---: | ---: | ---: | ---: | ---: |
