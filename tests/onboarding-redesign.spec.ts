@@ -232,6 +232,8 @@ test.describe("First administrator regional defaults", () => {
       await page.goto(server.origin + "/#/settings");
       await expect(page.getByLabel("界面语言", { exact: true })).toHaveText("简体中文");
       await page.getByLabel("地区格式", { exact: true }).selectOption({ label: "美国" });
+      await expect(page.getByLabel("时区", { exact: true })).toHaveValue("Asia/Tokyo");
+      await page.getByRole("checkbox", { name: "跟随此设备的时区" }).uncheck();
       await page.getByLabel("时区", { exact: true }).fill("America/Los_Angeles");
       await page.getByRole("button", { name: "保存", exact: true }).click();
       await expect(page.getByText("偏好已保存。")).toBeVisible();
