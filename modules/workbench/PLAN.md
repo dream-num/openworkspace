@@ -19,6 +19,6 @@
 | Distinguish 200 from 200+ by final approval date, move reopened tasks out of outcomes and keep communication counts out of weekly and monthly drafts. | [Reports](client/activity.test.ts) and [secretary drafts](../../tests/agent.spec.ts) |
 | With a configured assistant, pass text or a linked report to the secretary as an editable draft. | [Secretary handoff](../../tests/agent.spec.ts) |
 | Workbench leads the Slack rail when installed and is omitted from More. | [Rail tests](../../interfaces/slack/arrange/navigation.test.ts) |
-| The Google launcher ends with Workbench beside Admin or a full-width Workbench link for members. | [Launcher](../../tests/home.spec.ts) and [member access](../../tests/start-page.spec.ts) |
+| The Google launcher starts with Workbench beside Admin or a full-width Workbench link for members without Admin. | [Launcher](../../tests/home.spec.ts) and [member access](../../tests/start-page.spec.ts) |
 | Keep both language catalogs in sync. | [Messages](client/messages.test.ts) |
 | Open management destinations in both packs, handle an empty list, and remove duties when a grant is revoked. | [Responsibilities](../../tests/management.spec.ts) |

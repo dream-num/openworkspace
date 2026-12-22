@@ -197,14 +197,14 @@ test.describe("UI polish, layout & interactive health audit", () => {
       await expect(page.getByRole("button", { name: /^Studio$/ })).toHaveCount(0);
 
       // Tasks is in the Communication launcher group with no right-side panel or top-bar pin,
-      // Forms is in Workflows (not Files & creation), and Admin occupies a full-width bottom row.
+      // Forms is in Workflows and Admin shares the first row with Workbench.
       await expect(page.locator('button[data-panel="calendar"]')).toHaveCount(0);
       await launcher.click();
       await expect(page.locator(".apps-panels")).toHaveCount(0);
       await expect(page.locator(".apps-card").getByRole("region", { name: "Communication" }).getByRole("link", { name: "Tasks", exact: true })).toBeVisible();
       await expect(page.locator(".apps-card").getByRole("region", { name: "Files & creation" }).getByRole("link", { name: "Forms", exact: true })).toHaveCount(0);
       await expect(page.locator(".apps-card").getByRole("region", { name: "Workflows" }).getByRole("link", { name: "Forms", exact: true })).toBeVisible();
-      await expect(page.locator('.apps-card .apps-group[data-variant="row"]').getByRole("link", { name: "Admin", exact: true })).toBeVisible();
+      await expect(page.locator('.apps-card .apps-group[data-variant="row"]:first-child').getByRole("link", { name: "Admin", exact: true })).toBeVisible();
       await page.keyboard.press("Escape");
 
       // Chat main menu toggle works even before Matrix is configured

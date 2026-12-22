@@ -2,7 +2,7 @@
 
 ## Registration
 
-The server manifest makes the module known to the platform and the start page resolver. The client manifest registers a dashboard icon, requests the launcher footer and opts into the existing start page choices. Google shares the last row with Admin when both apps are offered. Slack keeps Workbench first on the rail by default. The lazy page uses PageSurface. This keeps the start page independent of interface packs, Sites and the personal secretary.
+The server manifest makes the module known to the platform and the start page resolver. The client manifest registers a dashboard icon, requests the workspace shortcut row and opts into the existing start page choices. The Google launcher places Workbench first, with Admin alongside it when available. Slack keeps Workbench first on the rail by default. The lazy page uses PageSurface. This keeps the start page independent of interface packs, Sites and the personal secretary.
 
 ## Reads
 
