@@ -67,7 +67,18 @@ test("MAIL-010: Mail setup explains incoming routes, preserves saved settings an
     await scanner.focus();
     await expect(admin.getByRole("tooltip")).toContainText("ClamAV");
     await admin.keyboard.press("Escape");
+    const choices = admin.getByRole("group", { name: "Incoming mail route" }).getByRole("radio");
+    const positions = () => choices.evaluateAll(inputs => inputs.map(input => {
+      const { x, y } = input.getBoundingClientRect();
+      return [x, y];
+    }));
+    const before = await positions();
+    expect(before[0][1]).toBe(before[1][1]);
+    expect(before[2][1]).toBe(before[3][1]);
+    expect(before[0][0]).toBe(before[2][0]);
     await scanner.click();
+    await expect(admin.getByRole("status").filter({ hasText: "ClamAV" })).toBeVisible();
+    expect(await positions()).toEqual(before);
     await expect(scanner).toHaveAttribute("aria-expanded", "true");
     await expect(admin.getByRole("radio", { name: "Use a security gateway" })).toBeChecked();
     await admin.getByRole("radio", { name: "Connect scanning services" }).check();
@@ -75,14 +86,16 @@ test("MAIL-010: Mail setup explains incoming routes, preserves saved settings an
     await expect(admin.getByText(/WORKSPACE_MAIL_CLAMAV_ADDR/)).toBeHidden();
     await admin.getByText("Advanced settings · Scanner configuration").click();
     await expect(admin.getByText(/WORKSPACE_MAIL_CLAMAV_ADDR/)).toBeVisible();
-    await admin.getByRole("radio", { name: "Internal mail only" }).check();
-    await expect(guide.getByRole("button", { name: /Outgoing mail/ })).toHaveCount(0);
+    await admin.getByRole("radio", { name: "Receive internal mail only" }).check();
+    await expect(guide.getByRole("button", { name: /Outgoing mail/ })).toBeEnabled();
+    await expect(admin.getByRole("button", { name: "Only accept internal mail for this organization" })).toBeVisible();
+    await expect(admin.getByRole("button", { name: "Next", exact: true })).toBeDisabled();
     await admin.getByRole("radio", { name: "Receive directly" }).check();
     await guide.getByRole("button", { name: /Outgoing mail/ }).click();
     await admin.getByRole("radio", { name: "Use an SMTP relay" }).check();
     await expect(admin.getByText(/Advanced settings ·/)).toBeVisible();
     await expect(admin.getByRole("spinbutton", { name: "Port" })).toBeHidden();
-    await admin.getByRole("textbox", { name: "Gateway host" }).fill("relay.example.test");
+    await admin.getByRole("textbox", { name: "SMTP host" }).fill("relay.example.test");
     await expect(admin.getByRole("button", { name: "Next", exact: true })).toBeDisabled();
     await admin.getByRole("button", { name: "Discard changes" }).click();
     await guide.getByRole("button", { name: /Purpose/ }).click();

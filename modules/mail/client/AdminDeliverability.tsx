@@ -3,6 +3,8 @@ import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { errorText } from "@open-workspace/client-core/shell";
+import { Button } from "@open-workspace/client-core/ui/Button";
+import { TextField } from "@open-workspace/client-core/ui/TextField";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import type {
   DeliverabilityDnsRecord,
@@ -40,13 +42,6 @@ export function DeliverabilityAdmin({ overview, initialDomain = "", initialHost 
   const [loadingRecords, setLoadingRecords] = useState(false);
   const [copiedKey, setCopiedKey] = useState("");
   const [error, setError] = useState("");
-
-  // Diagnostic test send form state.
-  const [testTo, setTestTo] = useState("");
-  const [testFrom, setTestFrom] = useState("");
-  const [sending, setSending] = useState(false);
-  const [testOutcome, setTestOutcome] = useState<DeliverabilityTestSendOutcome>();
-  const [sendError, setSendError] = useState("");
 
   useEffect(() => {
     void callCapability<OrgDomain[]>("organization.domain.list")
@@ -121,25 +116,6 @@ export function DeliverabilityAdmin({ overview, initialDomain = "", initialHost 
       setTimeout(() => setCopiedKey((prev) => (prev === key ? "" : prev)), 2500);
     } catch {
       // Do not mark as copied when clipboard write fails.
-    }
-  }
-
-  async function runTestSend() {
-    if (!testTo.trim() || sending) return;
-    setSending(true);
-    setSendError("");
-    setTestOutcome(undefined);
-    try {
-      const outcome = await mailApi.deliverabilityTestSend({
-        to: testTo.trim(),
-        ...(testFrom.trim() ? { from: testFrom.trim() } : {}),
-        ...(domain.trim() ? { domain: domain.trim() } : {}),
-      });
-      setTestOutcome(outcome);
-    } catch (failure) {
-      setSendError(errorText(failure));
-    } finally {
-      setSending(false);
     }
   }
 
@@ -292,47 +268,66 @@ export function DeliverabilityAdmin({ overview, initialDomain = "", initialHost 
       </div>
     </>}
 
-    <div className="ml-dlv-test-box">
-      <h4 className="ml-dlv-heading">{t("mail.admin.deliverability.testSendTitle")}</h4>
-      <p className="ad-hint">{t("mail.admin.deliverability.testSendHint")}</p>
-      <form className="ad-filters" onSubmit={(event) => { event.preventDefault(); void runTestSend(); }}>
-        <label className="ad-field">
-          {t("mail.admin.deliverability.testTo")}
-          <input
-            className="ad-input"
-            type="email"
-            required
-            value={testTo}
-            placeholder={t("mail.admin.deliverability.testToPlaceholder")}
-            onChange={(event) => setTestTo(event.target.value)}
-          />
-        </label>
-        <label className="ad-field">
-          {t("mail.admin.deliverability.testFrom")}
-          <input
-            className="ad-input"
-            type="email"
-            value={testFrom}
-            placeholder={domain ? `no-reply@${domain}` : t("mail.admin.deliverability.testFromPlaceholder")}
-            onChange={(event) => setTestFrom(event.target.value)}
-          />
-        </label>
-        <div className="ad-actions">
-          <button type="submit" className="ad-button" disabled={sending || !testTo.trim()}>
-            {sending ? t("mail.admin.deliverability.sending") : t("mail.admin.deliverability.sendTest")}
-          </button>
-        </div>
-      </form>
-      {sendError && <p className="ad-error" role="alert">{sendError}</p>}
-      {testOutcome && <div role="status">
-        <span className={`ad-status${testOutcome.ok ? "" : " refused"}`}>
-          {t(testOutcome.ok ? "mail.admin.passed" : "mail.admin.failed")}
-        </span>{" "}
-        <span>{testOutcome.detail}</span>
-        {testOutcome.preflightWarnings.length > 0 && <p className="ml-dlv-detail">
-          {t("mail.admin.deliverability.preflightNote", { count: testOutcome.preflightWarnings.length })}
-        </p>}
-      </div>}
-    </div>
+    <DeliveryTest domain={domain}/>
+  </div>;
+}
+
+export function DeliveryTest({ domain, compact = false }: { domain: string; compact?: boolean }) {
+  const t = useT();
+  // Diagnostic test send form state.
+  const [testTo, setTestTo] = useState("");
+  const [testFrom, setTestFrom] = useState("");
+  const [sending, setSending] = useState(false);
+  const [testOutcome, setTestOutcome] = useState<DeliverabilityTestSendOutcome>();
+  const [sendError, setSendError] = useState("");
+
+  async function runTestSend() {
+    if (!testTo.trim() || sending) return;
+    setSending(true);
+    setSendError("");
+    setTestOutcome(undefined);
+    try {
+      const outcome = await mailApi.deliverabilityTestSend({
+        to: testTo.trim(),
+        ...(testFrom.trim() ? { from: testFrom.trim() } : {}),
+        ...(domain.trim() ? { domain: domain.trim() } : {}),
+      });
+      setTestOutcome(outcome);
+    } catch (failure) {
+      setSendError(errorText(failure));
+    } finally {
+      setSending(false);
+    }
+  }
+
+  return <div className="ml-dlv-test-box">
+    <h4 className="ml-dlv-heading">{t("mail.admin.deliverability.testSendTitle")}</h4>
+    <p className="ad-hint">{t(compact ? "mail.setup.testHint" : "mail.admin.deliverability.testSendHint")}</p>
+    <form className="ad-filters" onSubmit={event => { event.preventDefault(); void runTestSend(); }}>
+      <label className="ad-field">{t("mail.admin.deliverability.testTo")}
+        <TextField className="ad-input" type="email" required value={testTo} disabled={sending}
+          placeholder={t("mail.admin.deliverability.testToPlaceholder")}
+          onChange={event => { setTestTo(event.target.value); setTestOutcome(undefined); setSendError(""); }}/>
+      </label>
+      {!compact && <label className="ad-field">{t("mail.admin.deliverability.testFrom")}
+        <TextField className="ad-input" type="email" value={testFrom} disabled={sending}
+          placeholder={domain ? `no-reply@${domain}` : t("mail.admin.deliverability.testFromPlaceholder")}
+          onChange={event => { setTestFrom(event.target.value); setTestOutcome(undefined); setSendError(""); }}/>
+      </label>}
+      <Button type="submit" variant="outlined" disabled={sending || !testTo.trim()}>
+        {t(sending ? "mail.admin.deliverability.sending" : "mail.admin.deliverability.sendTest")}
+      </Button>
+    </form>
+    {sendError && <p className="ad-error" role="alert">{sendError}</p>}
+    {testOutcome && <div role="status">
+      <span className={`ad-status${testOutcome.ok ? "" : " refused"}`}>
+        {t(testOutcome.ok ? "mail.admin.passed" : "mail.admin.failed")}
+      </span>{" "}
+      <span>{!compact ? testOutcome.detail : !testOutcome.ok ? t("mail.setup.testFailed")
+        : t(testOutcome.route === "gateway" ? "mail.setup.accepted" : "mail.setup.submitted", { to: testOutcome.to })}</span>
+      {testOutcome.preflightWarnings.length > 0 && <p className="ml-dlv-detail">
+        {t("mail.admin.deliverability.preflightNote", { count: testOutcome.preflightWarnings.length })}
+      </p>}
+    </div>}
   </div>;
 }

@@ -1,4 +1,8 @@
 export default {
+  "mail.gateway.connected": "Connected to {host}:{port} ({security}).",
+  "mail.gateway.signedIn": "Connected and signed in to {host}:{port} ({security}).",
+  "mail.gateway.refused": "The gateway refused the configured SMTP credentials.",
+  "mail.gateway.failed": "Could not establish an SMTP connection to the configured gateway.",
   "mail.delivery.gmail": "Gmail does not say what became of a message after it took it.",
   "mail.delivery.microsoft": "Microsoft Graph does not say what became of a message after it took it.",
   "mail.delivery.imap": "SMTP says only that the server took a message, not what became of it.",

@@ -1,4 +1,8 @@
 export default {
+  "mail.gateway.connected": "已连接到 {host}:{port}（{security}）。",
+  "mail.gateway.signedIn": "已连接并登录 {host}:{port}（{security}）。",
+  "mail.gateway.refused": "SMTP 登录被拒绝，请检查用户名和密码。",
+  "mail.gateway.failed": "无法连接 SMTP 中继，请检查主机、端口和加密方式。",
   "mail.delivery.gmail": "Gmail 接收邮件后不提供后续投递状态。",
   "mail.delivery.microsoft": "Microsoft Graph 接收邮件后不提供后续投递状态。",
   "mail.delivery.imap": "SMTP 仅确认服务器已接收邮件，不提供后续投递状态。",

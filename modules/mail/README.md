@@ -27,7 +27,7 @@ In Admin › Apps › Mail, open **Configuration guide**. These paths can coexis
 - **Host mailboxes in OWS** checks domain ownership, links to the existing server and member assignment pages, and walks through inbound routing and outbound SMTP separately. Members with an assigned mailbox can open Mail directly. The deployment operator owns the [SMTP listener and optional scanners](../../services/mail/README.md). The DNS operator changes MX only after confirming forwarding, access rules and a pilot mailbox.
 - **Send system notifications only** uses the sender and test in Workspace mail. It does not create mailboxes or change employee delivery.
 
-The guide shows the selected incoming path as a plan. It cannot verify gateway firewall rules, scanner availability or that an external test message reached a recipient. See the [setup interaction](../../docs/ui/mail.md#mail-setup) and [administrator runbook](skills/admin-mail-providers/SKILL.md).
+For internal receiving with an outgoing relay, choose **Use an SMTP relay** and **Save and test connection**. A fixed sender replaces the sender address on relayed mail. Select **Receive internal mail only** and apply the organization default. OWS preserves the outbound rule, domain list and narrower overrides. The review screen can send a diagnostic message with a separate click. Confirm receipt in the destination inbox. Public incoming routes remain plans. The guide cannot verify gateway firewall rules or scanner availability. See the [setup interaction](../../docs/ui/mail.md#mail-setup) and [administrator runbook](skills/admin-mail-providers/SKILL.md).
 
 ## Owns
 

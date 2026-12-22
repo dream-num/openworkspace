@@ -12,9 +12,10 @@ import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { TextField } from "@open-workspace/client-core/ui/TextField";
 import { Tooltip } from "@open-workspace/client-core/ui/Tooltip";
 import type { MailSenderView } from "@open-workspace/core/notification";
-import type { MailOverview } from "@open-workspace/mail-contracts";
-import { DeliverabilityAdmin } from "./AdminDeliverability";
+import type { MailOverview, MailPolicyView } from "@open-workspace/mail-contracts";
+import { DeliveryTest, DeliverabilityAdmin } from "./AdminDeliverability";
 import { GatewayAdmin } from "./AdminMailPolicies";
+import { mailApi } from "./api";
 import { SetupServers } from "./SetupServers";
 import "./setup.css";
 
@@ -27,10 +28,10 @@ const routes: Record<Inbound, (keyof typeof nodes)[]> = {
   gateway: ["outside", "gateway", "inbox"],
   scan: ["outside", "ingress", "scan", "inbox"],
   direct: ["outside", "inbox"],
-  internal: ["member", "inbox", "member"],
+  internal: ["member", "inbox"],
 };
 
-function Task({ at, title, children }: { at: Location; title: string; children: ReactNode }) {
+function Task({ at, title, children }: { at: Location; title: string; children?: ReactNode }) {
   const t = useT();
   return <section className="ml-setup-task">
     <h4><span data-place={at}>{t(`mail.setup.at.${at}`)}</span>{title}</h4>
@@ -91,24 +92,22 @@ function InboundChoice({ route, selected, select, expanded, toggle }: {
   </div>;
 }
 
-function Receiving({ domain, route, select, host, setHost }: {
+function Receiving({ domain, route, select, host, setHost, busy, children }: {
+  children: ReactNode; busy: boolean;
   domain: string; route: Inbound; select: (route: Inbound) => void; host: string; setHost: (host: string) => void;
 }) {
   const t = useT();
   const [help, setHelp] = useState<Inbound>();
   return <>
-    <fieldset className="ml-setup-options">
-      <legend>{t("mail.setup.receiveQuestion")}</legend>
+    <fieldset className="ml-setup-options" disabled={busy} aria-label={t("mail.setup.receiveQuestion")}>
       {(["gateway", "scan", "direct", "internal"] as const).map(key =>
         <InboundChoice key={key} route={key} selected={key === route} select={() => { select(key); setHelp(undefined); }}
           expanded={help === key} toggle={() => setHelp(help === key ? undefined : key)}/>)}
-      {help && <p className="ml-setup-explanation" role="status">{t(`mail.setup.${help}Help`)}</p>}
     </fieldset>
+    {help && <p className="ml-setup-explanation" role="status"><strong>{t(`mail.setup.${help}`)}</strong> · {t(`mail.setup.${help}Help`)}</p>}
     <Flow steps={routes[route]}/>
-    {route === "internal" ? <Task at="ows" title={t("mail.setup.internalTitle")}>
-      <p>{t("mail.setup.internalHint")}</p>
-      <OpenSettings href="#/admin/p/mail.settings/rules">{t("mail.admin.tabs.rules")}</OpenSettings>
-    </Task> : <>
+    {children}
+    {route !== "internal" && <>
       {route === "gateway" && <Task at="filter" title={t("mail.setup.forward")}>
         <p>{t("mail.setup.forwardHint")}</p>
         {domain && <CopyValue label={t("mail.admin.deliverability.domain")} value={domain}/>}
@@ -127,15 +126,51 @@ function Receiving({ domain, route, select, host, setHost }: {
           </details>
         </>}
       </Task>
-      <Task at="ows" title={t("mail.setup.prepare")}>
-        <label className="ad-field">{t(route === "gateway" ? "mail.setup.gatewayHost" : "mail.setup.mailHost")}
-          <TextField className="ad-input" value={host} dir="ltr" placeholder={t(route === "gateway" ? "mail.setup.mxExample" : "mail.setup.mailExample")}
-            onChange={event => setHost(event.target.value.trim())}/>
-        </label>
+      <Task at="ows" title={t(route === "gateway" ? "mail.setup.gatewayHost" : "mail.setup.mailHost")}>
+        <TextField className="ad-input" value={host} dir="ltr" aria-label={t(route === "gateway" ? "mail.setup.gatewayHost" : "mail.setup.mailHost")}
+          placeholder={t(route === "gateway" ? "mail.setup.mxExample" : "mail.setup.mailExample")} onChange={event => setHost(event.target.value.trim())}/>
         <p>{t("mail.setup.mxHint")}</p>
       </Task>
     </>}
   </>;
+}
+
+/** The incoming plan is local. Only the explicit organization action writes a rule. */
+function useSetupRules(step?: string) {
+  const t = useT();
+  const [view, setView] = useState<MailPolicyView>();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [revision, refresh] = useState(0);
+  useEffect(() => {
+    setView(undefined);
+    setError("");
+    if (!step) return;
+    let current = true;
+    void mailApi.externalRules({ scope: "organization" }).then(result => {
+      if (current) setView(result);
+    }, failure => { if (current) setError(errorText(failure)); });
+    return () => { current = false; };
+  }, [step, revision]);
+
+  async function applyInternal() {
+    if (!view || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      // The capability replaces all overrides. Retain the outbound rule and any domain list verbatim.
+      const written = await mailApi.updateExternalRules({
+        scope: "organization", version: view.version, ...view.own, inbound: "internal",
+      });
+      const next = await mailApi.externalRules({ scope: "organization" }).catch(() => undefined);
+      if (!next || next.version !== written.version) {
+        setError(t(next ? "mail.routing.changedAgain" : "mail.routing.unverified"));
+      } else setView(next);
+    } catch (failure) {
+      setError((failure as { code?: string }).code === "conflict" ? t("mail.routing.conflict") : errorText(failure));
+    } finally { setBusy(false); }
+  }
+  return { view, error, busy, applyInternal, refresh: () => refresh(value => value + 1) };
 }
 
 type Domain = { domain: string; record: string; verifiedAt?: number };
@@ -264,18 +299,24 @@ export function MailSetup({ overview, reload, domainsLink }: { overview: MailOve
   const [path, setPath] = useState<Path>(overview.ready ? "hosted" : "existing");
   const [step, setStep] = useState("pick");
   const [domain, setDomain] = useState(overview.domains[0] ?? "");
-  const [route, setRoute] = useState<Inbound>("gateway");
+  const [plan, setPlan] = useState<Inbound>();
+  const rules = useSetupRules(path === "hosted" && (step === "receive" || step === "review") ? step : undefined);
+  const internal = rules.view?.effective.inbound === "internal";
+  const route = plan ?? (internal ? "internal" : "gateway");
+  const pending = route === "internal" && !internal;
   const [mx, setMx] = useState("");
   const [host, setHost] = useState("");
   const [dirty, setDirty] = useState(false);
+  const [testing, setTesting] = useState(false);
+  const locked = dirty || testing || rules.busy;
   const [auth, setAuth] = useState<"oauth" | "password">("password");
   const imap = overview.connect?.find(option => option.provider === "imap");
-  const steps = path === "hosted" ? ["pick", "domain", "receive", ...(route === "internal" ? [] : ["send"]), "review"]
+  const steps = path === "hosted" ? ["pick", "domain", "send", "receive", "review"]
     : ["pick", path === "existing" ? "connect" : "notify", "review"];
   const index = steps.indexOf(step);
   const publicHost = route === "gateway" ? mx : host;
   function go(next: string) {
-    if (dirty) return;
+    if (locked) return;
     setStep(next);
     heading.current?.focus();
     heading.current?.scrollIntoView({ block: "nearest" });
@@ -293,11 +334,11 @@ export function MailSetup({ overview, reload, domainsLink }: { overview: MailOve
       <Radio name="ml-setup-path" checked={path === key} disabled={key === "hosted" && !overview.selfHosted} onChange={() => setPath(key)}/>
     </label>;
   };
-  return <div className="ml-setup">
+  return <div className="ml-setup-guide">
     <aside>
       <nav aria-label={t("mail.setup.steps")}>
         {steps.map((item, position) => <button key={item} type="button" aria-current={item === step ? "step" : undefined}
-          disabled={dirty && item !== step} onClick={() => go(item)}>
+          disabled={locked && item !== step} onClick={() => go(item)}>
           <span>{position + 1}</span>{t(`mail.setup.step.${item}`)}
         </button>)}
       </nav>
@@ -315,20 +356,30 @@ export function MailSetup({ overview, reload, domainsLink }: { overview: MailOve
         <fieldset className="ml-setup-stack"><legend>{t("mail.setup.system")}</legend>{choice("notices")}</fieldset>
       </>}
       {step === "domain" && <DomainSetup overview={overview} domain={domain} select={setDomain} domainsLink={domainsLink} reload={reload}/>}
-      {step === "receive" && <Receiving domain={domain} route={route} select={setRoute} host={publicHost} setHost={route === "gateway" ? setMx : setHost}/>}
-      {step === "send" && <>
-        <p>{t("mail.setup.outboundHint")}</p>
-        <Task at="relay" title={t("mail.setup.authorize")}>
-          <p>{t("mail.setup.authorizeHint")}</p>
-          {domain && <CopyValue label={t("mail.admin.deliverability.domain")} value={domain}/>}
-        </Task>
-        <Task at="ows" title={t("mail.setup.outgoing")}>
-          <GatewayAdmin guide={{
-            onDirty: setDirty, onSaved: reload,
-            flow: relay => <Flow steps={relay ? ["inbox", "relay", "recipient"] : ["inbox", "recipient"]}/>,
-          }}/>
-        </Task>
-      </>}
+      {step === "send" && <GatewayAdmin guide={{
+        onDirty: setDirty, onSaved: reload, onTesting: setTesting,
+        flow: relay => <>
+          <Flow steps={relay ? ["inbox", "relay", "recipient"] : ["inbox", "recipient"]}/>
+          {relay && <Task at="relay" title={t("mail.setup.authorize")}/>}
+        </>,
+      }}/>}
+      {rules.error && <div>
+        <p className="ad-error" role="alert">{rules.error}</p>
+        <Button onClick={rules.refresh}>{t("mail.routing.reload")}</Button>
+      </div>}
+      {path === "hosted" && (step === "receive" || step === "review") && !rules.view && !rules.error &&
+        <LoadingBar label={t("mail.routing.loading")}/>}
+      {step === "receive" && rules.view && <Receiving domain={domain} route={route} select={setPlan} host={publicHost} busy={rules.busy}
+        setHost={route === "gateway" ? setMx : setHost}>
+        {route === "internal" ? <Task at="ows" title={t("mail.setup.internalTitle")}>
+          <p>{t("mail.setup.internalHint")}</p>
+          <div className="ad-actions">
+            {internal ? <span className="ad-status" role="status">{t("mail.setup.internalActive")}</span>
+              : <Button variant="filled" disabled={rules.busy || !!rules.error} onClick={rules.applyInternal}>{t("mail.setup.applyInternal")}</Button>}
+            <OpenSettings href="#/admin/p/mail.settings/rules">{t("mail.setup.exceptions")}</OpenSettings>
+          </div>
+        </Task> : internal && <p className="ml-setup-warning">{t("mail.setup.restricted")}</p>}
+      </Receiving>}
       {step === "connect" && <>
         <p>{t("mail.setup.keep")}</p>
         <fieldset className="ml-setup-options">
@@ -370,13 +421,22 @@ export function MailSetup({ overview, reload, domainsLink }: { overview: MailOve
           {overview.connect?.some(option => option.available) && <OpenSettings href="#/mail?setup=1">{t("mail.admin.openAdd")}</OpenSettings>}
         </Task>
       </>}
-      {step === "review" && path === "hosted" && <>
-        <Flow steps={routes[route]}/>
+      {step === "review" && path === "hosted" && rules.view && <>
         <Task at="ows" title={t("mail.setup.confirm")}>
-          <p>{domain || t("mail.setup.chooseDomain")} · {t(`mail.setup.${route}`)}{route !== "internal" && <> · {t(overview.gatewayEnabled ? "mail.setup.relay" : "mail.setup.directSend")}</>}</p>
-          <p>{t(route === "internal" ? "mail.setup.internalHint" : "mail.setup.reviewHint")}</p>
+          <dl className="ml-setup-summary">
+            <dt>{t("mail.admin.deliverability.domain")}</dt><dd>{domain || t("mail.setup.chooseDomain")}</dd>
+            <dt>{t("mail.routing.inbound")}</dt><dd>{t(`mail.routing.${rules.view.effective.inbound}`)}</dd>
+            <dt>{t("mail.routing.outbound")}</dt><dd>{rules.view.effective.outbound
+              ? t(overview.gatewayEnabled ? "mail.setup.relay" : "mail.setup.directSend") : t("mail.routing.deny")}</dd>
+          </dl>
+          {pending && <Button variant="outlined" onClick={() => go("receive")}>{t("mail.setup.pending")}</Button>}
+          {route !== "internal" && <p className={internal ? "ml-setup-warning" : undefined}>{t(internal ? "mail.setup.restricted" : "mail.setup.reviewHint")}</p>}
           <OpenSettings href="#/admin/p/mail.settings/rules">{t("mail.admin.tabs.rules")}</OpenSettings>
         </Task>
+        {route === "internal" && (!domain || !overview.ready || !overview.domains.includes(domain)) &&
+          <Button variant="outlined" onClick={() => go("domain")}>{t("mail.setup.checkDomain")}</Button>}
+        {route === "internal" && internal && rules.view.effective.outbound && domain && (overview.gatewayEnabled || overview.ready) &&
+          <DeliveryTest domain={domain} compact/>}
         {route !== "internal" && <Task at="dns" title={t("mail.setup.dns")}>
           <p>{t("mail.setup.cutover")}</p>
           {!overview.ready || overview.mode === "test" || !overview.verifiedDomains?.some(row => row.domain === domain && row.verified)
@@ -385,11 +445,11 @@ export function MailSetup({ overview, reload, domainsLink }: { overview: MailOve
             : <DeliverabilityAdmin overview={overview} initialDomain={domain} initialHost={publicHost}/>}
         </Task>}
       </>}
-      {dirty && <p role="status">{t("mail.setup.unsaved")}</p>}
+      {dirty && step !== "send" && <p role="status">{t("mail.setup.unsaved")}</p>}
       <footer>
-        {index > 0 && <Button disabled={dirty} onClick={() => go(steps[index - 1])}>{t("mail.add.back")}</Button>}
+        {index > 0 && <Button disabled={locked} onClick={() => go(steps[index - 1])}>{t("mail.add.back")}</Button>}
         {step === "review" ? <Button variant="filled" href="#/admin/p/mail.settings/overview">{t("mail.setup.finish")}</Button>
-          : <Button variant="filled" disabled={dirty} onClick={() => go(steps[index + 1])}>{t("mail.setup.next")}</Button>}
+          : <Button variant="filled" disabled={locked || (step === "receive" && (!rules.view || pending))} onClick={() => go(steps[index + 1])}>{t("mail.setup.next")}</Button>}
       </footer>
     </div>
   </div>;

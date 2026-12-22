@@ -2985,14 +2985,13 @@ export function createMail(deps: {
         throw new WorkspaceError("invalid_input", "Unencrypted SMTP gateway is permitted only on loopback hosts in test mode.");
       }
       const pinned = await resolveGatewayHost(gw.host, { allowLoopback });
+      const t = await texts(context);
       try {
         const creds = gw.user && gw.secret ? { user: gw.user, secret: gw.secret } : undefined;
         await smtpGatewayCheck({ host: pinned.host, port: gw.port, security: gw.security, lookup: pinned.lookup }, creds);
-        return { ok: true, host: gw.host, port: gw.port, security: gw.security, detail: `Connected to ${gw.host}:${gw.port} (${gw.security}).` };
+        return { ok: true, host: gw.host, port: gw.port, security: gw.security, detail: t(creds ? "mail.gateway.signedIn" : "mail.gateway.connected", { host: gw.host, port: String(gw.port), security: gw.security }) };
       } catch (error) {
-        const detail = error instanceof SignInRefused
-          ? "The gateway refused the configured SMTP credentials."
-          : "Could not establish an SMTP connection to the configured gateway.";
+        const detail = t(error instanceof SignInRefused ? "mail.gateway.refused" : "mail.gateway.failed");
         return { ok: false, host: gw.host, port: gw.port, security: gw.security, detail };
       }
     },

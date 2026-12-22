@@ -214,6 +214,66 @@ test("BP22: Admin provisions a domain mailbox, adds an alias, toggles POP/IMAP a
   }
 });
 
+test("MAIL-010: internal receiving keeps SMTP delivery and existing organization overrides", async ({ browser }) => {
+  test.setTimeout(120_000);
+  const accounts = await prepareAccounts(browser);
+  const [admin] = accounts;
+  const smtp = await startLoopbackSmtp();
+  const organization = { scope: "organization" };
+  const read = () => call<{ own: object; version: string }>(admin, "mail.external.get", organization);
+  const original = await read();
+  try {
+    await connectNativeMail(admin);
+    const overrides = { outbound: true, domains: ["partner.example"] };
+    await call(admin, "mail.external.set", { ...organization, version: original.version, inbound: "domains", ...overrides });
+    await visit(admin, "#/admin/p/mail.settings/setup");
+    const guide = admin.getByRole("navigation", { name: "Setup steps" });
+    await guide.getByRole("button", { name: /Outgoing mail/ }).click();
+    await admin.getByRole("radio", { name: "Use an SMTP relay" }).check();
+    await admin.getByRole("textbox", { name: "SMTP host" }).fill(smtp.host);
+    await admin.getByLabel("Sender address (optional)").fill("no-reply@openworkspace.test");
+    await admin.getByText(/Advanced settings ·/).click();
+    await admin.getByRole("spinbutton", { name: "Port" }).fill(String(smtp.port));
+    await admin.getByRole("combobox", { name: "Security" }).selectOption("none");
+    await admin.getByRole("button", { name: "Save and test connection" }).click();
+    await expect(admin.getByRole("status").filter({ hasText: "Connected to" })).toBeVisible();
+    expect(smtp.received).toHaveLength(0);
+    const next = admin.getByRole("button", { name: "Next", exact: true });
+    await next.click();
+    await admin.getByRole("radio", { name: "Receive internal mail only" }).check();
+    const before = await read();
+    expect(before.own).toEqual({ ...overrides, inbound: "domains" });
+    // A concurrent policy edit must be reviewed again before the guide can update it.
+    await call(admin, "mail.external.set", { ...organization, version: before.version, ...overrides, inbound: "replies" });
+    const apply = admin.getByRole("button", { name: "Only accept internal mail for this organization" });
+    await apply.click();
+    await expect(admin.getByRole("alert").filter({ hasText: "The policy changed" })).toBeVisible();
+    await admin.getByRole("button", { name: "Reload saved rules" }).click();
+    await apply.click();
+    await expect(admin.getByRole("status").filter({ hasText: "Receiving internal mail only" })).toBeVisible();
+    expect((await read()).own).toEqual({ ...overrides, inbound: "internal" });
+    await next.click();
+    await expect(admin.getByText("Internal only", { exact: true })).toBeVisible();
+    await expect(admin.getByText("Use an SMTP relay", { exact: true })).toBeVisible();
+    await expect(admin.getByLabel("Sender address (optional)")).toHaveCount(0);
+    await admin.getByLabel("Recipient address").fill("recipient@external.example");
+    await admin.getByRole("button", { name: "Send test email" }).click();
+    await expect(admin.getByRole("status").filter({ hasText: "SMTP relay accepted" })).toBeVisible();
+    expect(smtp.received).toHaveLength(1);
+    expect(smtp.received[0].from).toBe("no-reply@openworkspace.test");
+    await visit(admin, "#/admin/p/mail.settings/setup");
+    await guide.getByRole("button", { name: /Incoming mail/ }).click();
+    await expect(admin.getByRole("radio", { name: "Receive internal mail only" })).toBeChecked();
+    await guide.getByRole("button", { name: /Outgoing mail/ }).click();
+    await expect(admin.getByRole("radio", { name: "Use an SMTP relay" })).toBeChecked();
+  } finally {
+    await call(admin, "mail.external.set", { ...organization, version: (await read()).version, ...original.own });
+    await smtp.close();
+    await resetMailSettings(admin);
+    await closeAccounts(accounts);
+  }
+});
+
 test("BP22: Admin configures spam/malware protection, 25 MB/50 MB attachment limits, mandatory legal signature, and organization filtering rules", async ({ browser }) => {
   test.setTimeout(120_000);
   const accounts = await prepareAccounts(browser);

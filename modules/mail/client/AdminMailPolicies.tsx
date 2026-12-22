@@ -337,7 +337,7 @@ export function OrgRulesAdmin() {
 
 /** Admin › Apps › Mail: Organization-wide outgoing SMTP mail gateway (BP22). */
 export function GatewayAdmin({ guide }: { guide?: {
-  onDirty: (dirty: boolean) => void; onSaved: () => void; flow: (relay: boolean) => ReactNode;
+  onDirty: (dirty: boolean) => void; onSaved: () => void; onTesting: (testing: boolean) => void; flow: (relay: boolean) => ReactNode;
 } }) {
   const t = useT();
   const [config, setConfig] = useState<MailGatewayConfig>();
@@ -363,7 +363,7 @@ export function GatewayAdmin({ guide }: { guide?: {
   }, []);
 
   async function save() {
-    if (!config || busy) return;
+    if (!config || busy || testing) return;
     setBusy(true); setError(""); setNotice(""); setTestResult(undefined);
     try {
       const updated = await mailApi.setGateway(guide && !config.enabled ? { enabled: false } : {
@@ -380,6 +380,7 @@ export function GatewayAdmin({ guide }: { guide?: {
       guide?.onSaved();
       setSecret("");
       setNotice(t("mail.admin.saved"));
+      if (guide && updated.enabled) await runTest();
     } catch (failure) {
       setError(errorText(failure));
     } finally {
@@ -389,6 +390,7 @@ export function GatewayAdmin({ guide }: { guide?: {
 
   async function runTest() {
     if (testing) return;
+    guide?.onTesting(true);
     setTesting(true); setError(""); setTestResult(undefined);
     try {
       const outcome = await mailApi.testGateway();
@@ -397,13 +399,25 @@ export function GatewayAdmin({ guide }: { guide?: {
       setError(errorText(failure));
     } finally {
       setTesting(false);
+      guide?.onTesting(false);
     }
   }
 
   if (!config) return error ? <p className="ad-error" role="alert">{error}</p> : <LoadingBar label={t("mail.admin.loading")}/>;
+  const locked = busy || testing;
+  const endpointChanged = saved?.host !== config.host || saved?.port !== config.port || saved?.user !== config.user;
+  const needsPassword = !!guide && !!config.user?.trim() && (!config.hasSecret || endpointChanged);
   const gatewayBrand = detectMailBrand({ host: config.host, address: config.from });
+  const sender = <>
+    <label className="ad-field">{t("mail.admin.gateway.from")}
+      <TextField className="ad-input" type="email" value={config.from ?? ""} placeholder={t("mail.admin.gateway.fromPlaceholder")} disabled={locked}
+        onChange={event => update({ ...config, from: event.target.value })}/></label>
+    <label className="ad-field">{t("mail.admin.gateway.fromName")}
+      <TextField className="ad-input" value={config.fromName ?? ""} placeholder={t("mail.admin.gateway.fromNamePlaceholder")} disabled={locked}
+        onChange={event => update({ ...config, fromName: event.target.value })}/></label>
+  </>;
   return <form className="ad-edit" onSubmit={event => { event.preventDefault(); void save(); }}>
-    {(!guide || !dirty) && <div className="ad-value">
+    {!guide && <div className="ad-value">
       {gatewayBrand && <><MailProviderMark brand={gatewayBrand} size={18}/>{" "}</>}
       <span className={`ad-status${config.ready ? "" : config.enabled ? " refused" : " not_loaded"}`}>
         {t(config.ready ? "mail.admin.gateway.ready" : config.enabled ? "mail.admin.gateway.incomplete" : "mail.admin.gateway.off")}
@@ -411,57 +425,60 @@ export function GatewayAdmin({ guide }: { guide?: {
       {gatewayBrand && <span className="ad-hint"> · {t(mailBrandLabelKey(gatewayBrand))}</span>}
       {config.reason && <span className="ad-hint"> · {config.reason}</span>}
     </div>}
-    {guide ? <fieldset className="ml-setup-options">
-      <legend>{t("mail.setup.outgoing")}</legend>
-      <Radio name="ml-route" checked={!config.enabled} disabled={busy} onChange={() => update({ ...config, enabled: false })} label={t("mail.setup.directSend")}/>
-      <Radio name="ml-route" checked={config.enabled} disabled={busy} onChange={() => update({ ...config, enabled: true })} label={t("mail.setup.relay")}/>
-      <p>{t(config.enabled ? "mail.setup.relayHint" : "mail.setup.directSendHint")}</p>
+    {guide ? <fieldset className="ml-setup-options" aria-label={t("mail.setup.outgoing")}>
+      <Radio name="ml-route" checked={!config.enabled} disabled={locked} onChange={() => update({ ...config, enabled: false })} label={t("mail.setup.directSend")}/>
+      <Radio name="ml-route" checked={config.enabled} disabled={locked} onChange={() => update({ ...config, enabled: true })} label={t("mail.setup.relay")}/>
+      {!config.enabled && <p>{t("mail.setup.directSendHint")}</p>}
     </fieldset> : <label className="ad-switch">
-      <input type="checkbox" role="switch" checked={config.enabled} disabled={busy} onChange={event => update({ ...config, enabled: event.target.checked })}/>
+      <input type="checkbox" role="switch" checked={config.enabled} disabled={locked} onChange={event => update({ ...config, enabled: event.target.checked })}/>
       <span>{t("mail.admin.gateway.enable")}</span>
     </label>}
     {guide?.flow(config.enabled)}
     {(!guide || config.enabled) && <>
-      <div className="ad-filters ad-audit-filters">
-        <label className="ad-field">{t("mail.admin.gateway.host")}
-          <TextField className="ad-input" value={config.host ?? ""} required={config.enabled} placeholder={t("mail.admin.gateway.hostPlaceholder")} disabled={busy}
+      {guide && <h4 className="ml-setup-form-title"><span data-place="ows">{t("mail.setup.at.ows")}</span>{t("mail.setup.smtp")}</h4>}
+      <div className={guide ? "ml-setup-credentials" : "ad-filters ad-audit-filters"}>
+        <label className="ad-field">{t(guide ? "mail.setup.smtpHost" : "mail.admin.gateway.host")}
+          <TextField className="ad-input" value={config.host ?? ""} required={config.enabled} placeholder={t("mail.admin.gateway.hostPlaceholder")} disabled={locked}
             onChange={event => update({ ...config, host: event.target.value })}/></label>
-        <label className="ad-field">{t("mail.admin.gateway.user")}
-          <TextField className="ad-input" value={config.user ?? ""} disabled={busy}
+        <label className="ad-field">{t(guide ? "mail.setup.smtpUser" : "mail.admin.gateway.user")}
+          <TextField className="ad-input" value={config.user ?? ""} disabled={locked} required={!!guide && !!secret}
             onChange={event => update({ ...config, user: event.target.value })}/></label>
-        <label className="ad-field">{t("mail.admin.gateway.secret")}
-          <TextField className="ad-input" type="password" value={secret} placeholder={config.hasSecret ? t("mail.admin.gateway.secretSet") : ""} disabled={busy}
+        <label className="ad-field">{t(guide ? "mail.setup.smtpPassword" : "mail.admin.gateway.secret")}
+          <TextField className="ad-input" type="password" value={secret} autoComplete="new-password" required={needsPassword} disabled={locked}
+            placeholder={config.hasSecret && !needsPassword ? t("mail.admin.gateway.secretSet") : ""}
             onChange={event => { setSecret(event.target.value); update(config); }}/></label>
       </div>
+      {guide && <>
+        <div className="ml-setup-pair">{sender}</div>
+        <p className="ad-hint">{t("mail.setup.fromHint")}</p>
+      </>}
       <details open={guide ? undefined : true} onInvalidCapture={event => { event.currentTarget.open = true; }}>
         <summary>{t("mail.setup.advanced")} · {config.port} · {t(`mail.add.${config.security}`)}</summary>
         <div className="ad-filters ad-audit-filters">
           <label className="ad-field">{t("mail.admin.gateway.port")}
-            <TextField className="ad-input" type="number" min={1} max={65535} value={config.port} disabled={busy}
+            <TextField className="ad-input" type="number" min={1} max={65535} value={config.port} disabled={locked}
               onChange={event => update({ ...config, port: Number(event.target.value) || 587 })}/></label>
           <label className="ad-field">{t("mail.admin.gateway.security")}
-            <SelectControl className="ad-input" value={config.security} disabled={busy}
+            <SelectControl className="ad-input" value={config.security} disabled={locked}
               onChange={event => update({ ...config, security: event.target.value as MailGatewayConfig["security"] })}>
               <option value="starttls">{t("mail.add.starttls")}</option>
               <option value="tls">{t("mail.add.tls")}</option>
               <option value="none">{t("mail.add.none")}</option>
             </SelectControl></label>
-          <label className="ad-field">{t("mail.admin.gateway.from")}
-            <TextField className="ad-input" type="email" value={config.from ?? ""} placeholder={t("mail.admin.gateway.fromPlaceholder")} disabled={busy}
-              onChange={event => update({ ...config, from: event.target.value })}/></label>
-          <label className="ad-field">{t("mail.admin.gateway.fromName")}
-            <TextField className="ad-input" value={config.fromName ?? ""} placeholder={t("mail.admin.gateway.fromNamePlaceholder")} disabled={busy}
-              onChange={event => update({ ...config, fromName: event.target.value })}/></label>
+          {!guide && sender}
         </div>
       </details>
     </>}
     <div className="ad-actions">
-      <Button variant="outlined" type="submit" disabled={busy || testing || (Boolean(guide) && !dirty)}>{t("mail.admin.gateway.save")}</Button>
-      {guide && dirty && saved && <Button disabled={busy} onClick={() => { update(saved, false); setSecret(""); }}>{t("mail.setup.discard")}</Button>}
-      {(!guide || config.enabled) && <Button disabled={busy || testing || dirty || !config.host} onClick={() => void runTest()}>{testing ? t("mail.admin.testing") : t("mail.admin.gateway.test")}</Button>}
+      {(!guide || dirty) && <Button variant={guide ? "filled" : "outlined"} type="submit" disabled={locked}>
+        {t(!guide ? "mail.admin.gateway.save" : config.enabled ? "mail.setup.saveTest" : "mail.routing.save")}
+      </Button>}
+      {guide && dirty && saved && <Button disabled={locked} onClick={() => { update(saved, false); setSecret(""); }}>{t("mail.setup.discard")}</Button>}
+      {(!guide || (config.enabled && !dirty)) && <Button variant={guide ? "outlined" : "text"} disabled={locked || dirty || !config.host}
+        onClick={() => void runTest()}>{t(testing ? "mail.admin.testing" : guide ? "mail.setup.testConnection" : "mail.admin.gateway.test")}</Button>}
     </div>
     {testResult && <p role="status"><span className={`ad-status${testResult.ok ? "" : " refused"}`}>{t(testResult.ok ? "mail.admin.passed" : "mail.admin.failed")}</span> {testResult.detail}</p>}
-    {notice && <p role="status">{notice}</p>}
+    {notice && !testResult?.ok && <p role="status">{notice}</p>}
     {error && <p className="ad-error" role="alert">{error}</p>}
   </form>;
 }

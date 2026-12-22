@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { argumentsOf, compareCatalogs } from "@open-workspace/intl/messages";
+import { externalMailModes } from "@open-workspace/mail-contracts";
 import english from "./messages.ts";
 import chinese from "./messages.zh-CN.ts";
 
@@ -26,7 +27,8 @@ test("Mail setup step names, locations, route explanations and statuses exist in
   ids.push(...groups.step.map(name => `heading.${name}`), ...groups.employee.flatMap(name => [name, `${name}Hint`]));
   ids.push(...["gateway", "scan", "direct", "internal"].flatMap(name => [name, `${name}Help`]));
   ids.push("ready", "not_configured", "failing", "imapExample", "smtpExample");
-  for (const id of ids) {
-    for (const catalog of [english, chinese]) assert.ok(Object.hasOwn(catalog, `mail.setup.${id}`), id);
+  for (const catalog of [english, chinese]) {
+    for (const id of ids) assert.ok(Object.hasOwn(catalog, `mail.setup.${id}`), id);
+    for (const mode of externalMailModes) assert.ok(Object.hasOwn(catalog, `mail.routing.${mode}`), mode);
   }
 });
