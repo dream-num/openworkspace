@@ -199,6 +199,7 @@ test("a compact drawer keeps shortcuts, hidden unread counts and the open conver
         expect((await bubble.boundingBox())!.x).toBeLessThan(panel!.x + panel!.width / 2);
         await bubble.hover();
         await expect(hedy.locator(".ch-message.own .ch-actions")).toBeVisible();
+        await info.attach("compact-message-actions", { body: await hedy.screenshot(), contentType: "image/png" });
       }
     }
   } finally {

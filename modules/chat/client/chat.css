@@ -964,6 +964,7 @@ h2.ch-section-title { margin: 8px 0 0; font-size: var(--ow-font-size-13); font-w
 .ch-home-divider { display: none; }
 @container chat-home (width >= 720px) {
   .ch-home-column[data-split] { flex: 0 0 auto; }
+  .ch-content[data-home="reading"] .ch-home-divider { anchor-name: --ow-attention-panel; }
   .ch-home-column[data-split] .ch-home { border-start-end-radius: 0; border-end-end-radius: 0; }
   .ch-home-column[data-split] :is(.ch-home-feed, .ch-list-head) { padding-inline-end: 0; }
   .ch-home-divider { display: grid; place-items: center; flex: none; background: var(--ow-color-surface-tonal); outline-offset: -2px; cursor: col-resize; touch-action: none; user-select: none; }
