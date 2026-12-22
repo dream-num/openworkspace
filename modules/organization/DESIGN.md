@@ -135,12 +135,12 @@ An organization may structure its members into a rooted tree of departments insi
 
 ## Open
 
-- **A dictionary for readings.** Readings are given by hand today. Whether to add a dictionary (and which, under decision 0019) is the owner's choice; it would fill readings and initials for names nobody gave one.
+- **A dictionary for readings.** Readings are given by hand today. A dictionary could supply missing readings and initials. Whether to add one and which to use under decision 0019 remain open.
 - **The 200 ms at 50,000 members (PEO-050).** The candidate filter reduces transfer and matching work for selective queries. Broad terms can still match much of the organization. Measuring end-to-end latency and indexing folded search terms remain open.
 - **Readings of groups.** Groups are found by name and address only.
 - **Telling the author before sending (PEO-005, PAT-04).** The module that keeps the text asks the authorization service whether each person named can read the place, and publishes `readable` in `MentionCreated`; the organization cannot, as said above. A shared helper in server-core for it is not built.
 - **A former member in an old mention** reads as an unknown person, since nobody finds them.
-- **Who sees a group's members, by default and per group.** The default is `organization`, which keeps what PE1 showed; Google Groups sets "Who can view members" per group, with the organization's default under Directory settings. Whether `members` should be the default, and whether a group may set its own, is the owner's choice; a per-group setting would be a column of `workspace_groups` answered by the same `groupSight`.
+- **Who sees a group's members, by default and per group.** The default is `organization`, which keeps what PE1 showed; Google Groups sets "Who can view members" per group, with the organization's default under Directory settings. Two questions remain open. Should `members` be the default? Can a group override the default? A per-group setting would use a column of `workspace_groups` and the same `groupSight`.
 - **The card's member limit.** 50 entries is the directory's own page size (`SEARCH_LIMIT`), not a measured Google value; Google's group hover card was not read.
 
 ## Interface

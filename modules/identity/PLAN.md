@@ -227,8 +227,8 @@ The [work package](https://github.com/dream-num/openworkspace/issues/501), on BR
 - [x] Webhooks of Slack, Teams, Google Chat, Discord, Feishu and Lark (`connectors/chat-webhooks`); a Slack channel and a Feishu or Lark group from a link or by name.
 - [x] Send test message with reasons in words; sending within each platform's rate.
 - [x] Who may send; CHAT_TARGETS for the recipient picker, for a purpose, and its check by id.
-- [x] Admin › Connections › Chat platforms: targets beside the installations, in the console's own Connections section (the owner, 2026-11-28).
-- [x] From the review: sends queued through `CHAT_TARGETS.send` and checked again when they run; rules only as the lead settled it (made by a manager of the source in the rule audience, sent as the rule); every app conversation read from the platform first (team, Slack Connect, ids); one target per address; the rate on the platform's unit; missing permissions said as such.
+- [x] Admin › Connections › Chat platforms: targets beside the installations, in the console's own Connections section (2026-11-28).
+- [x] Queue sends through `CHAT_TARGETS.send` and check them again at execution. Only a manager of the source who belongs to the rule audience can create the rule. Send as the rule. Fetch each app conversation from the platform first (team, Slack Connect, ids), keep one target per address, rate-limit by the platform's unit and report missing permissions.
 - [x] BAT-04 over HTTP and MCP on SQLite and PostgreSQL (`apps/api/src/chat-targets.test.ts`); the page's spec `tests/chat-targets.spec.ts`, passed on macOS.
 - [ ] A Teams channel, a Google Chat space and a Discord channel through their apps, with BR4 to BR6.
 

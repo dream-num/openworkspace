@@ -68,11 +68,11 @@ Mentions told after the organization's delay and undone before it ([decision 009
 - [x] The organization's switch for attention cards, and both settings in Admin › Apps › Notifications
 - [x] `MentionNotice` in the client core; Chat and To-dos publish the removal and show the notice
 - [x] After review: holding and cancelling independent of the order and the number of deliveries (rows with a state and the newest event's order); asking again fails closed; a sweep; `author.for`
-- [x] The owner's rule for Chat (2026-12-10): the message at once, only the mention's alert held; `chat.alert.requested`, `MENTION_DELAY`, the told event naming the place
+- [x] Deliver Chat messages immediately and delay only the mention alert (decision 0094, amendment of 2026-12-10). Use `chat.alert.requested` and `MENTION_DELAY` and name the place in the told event.
 - [x] After the third review: a member's own choices reach nobody else. `chat.alert.requested` (version 2) names only the member and the message; whether an alert tells anything is asked of Chat when it is due (`MENTION_ALERTS`). `server/mentions.test.ts`; `apps/api/src/mention-delay.test.ts` (both databases: another member's live channel and program, the outbox)
 - [x] After the fourth review: a person named again by a later request once their earlier mention there ended is a new mention, held with its notice and told again, whatever they did with the earlier notification, which gives way to it; told exactly once per mention by the notification's own id. `server/mentions.test.ts`; `apps/api/src/mention-delay.test.ts` (To-dos, kept and removed alike, the same day and a day later, an event handed on again; both databases)
 - [x] The side-by-side with a Google product: there is none for a delayed mention; the notice is recorded as a deliberate difference in [docs/ui/README.md](../../docs/ui/README.md#people)
-- [ ] Not part of MN1 (issue #1290, "Do not"): whether a mention is also delivered into a Chat conversation (decision 0094, "Open"), asked of the owner
+- [ ] Not part of MN1 (issue #1290, "Do not"): whether a mention is also delivered into a Chat conversation (decision 0094, "Open")
 
 ## What needs the real services
 

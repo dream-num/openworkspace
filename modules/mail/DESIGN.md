@@ -195,7 +195,7 @@ Insert files using Drive opens the client core's `FilePicker` ([decision 0093](.
 - Files over 3 MB sent through Microsoft Graph are refused with why: larger ones need its upload sessions, not built.
 - The protocol fixture covers all three remote providers. Native `open-workspace-mail` qualification also connects through authenticated IMAP4rev1 and SMTP Submission. Real Gmail and Microsoft 365 logins remain open.
 
-## Settled by the owner
+## Mail decisions
 
 - **Native Apache-2.0 Rust mail engine (`open-workspace-mail`)** ([decision 0105](../../docs/decisions/0105-native-rust-mail-engine.md)): clean-room multi-tenant Rust mail service under `services/mail`, storing authoritative metadata in the workspace database (`mail_native` tables) and deduplicated `.eml`/attachment blobs in `connectors/storage`, replacing the previous external AGPL-3.0 mail daemon completely.
 - **The workspace's own mail may leave through `open-workspace-mail`** (K3, 2026-11-25): one sender for invitations, notification mail and notices, `OUTBOUND_MAIL` in the notifications package, and an administrator may choose the organization's own native mail server as its way. Built as "Workspace mail through `open-workspace-mail`".

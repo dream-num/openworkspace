@@ -22,7 +22,7 @@ Like Feishu, it exchanges stored credentials for a bearer (`authorize` and `auth
 
 DingTalk offers two ways for a robot to receive messages: HTTP mode, where DingTalk posts each message to an address of the app, and Stream mode, where the app holds a WebSocket connection to DingTalk open and messages arrive on it. DingTalk's pages recommend Stream mode.
 
-The connector serves HTTP mode, because the workspace receives every chat platform through identity's one signed route, and Stream mode needs a connection each server holds open for each installation, which identity does not have, and whose protocol is not on the pages that could be read for this package (see Sources). HTTP mode's signature covers the time and not the body, which the next section deals with. The owner has decided that Stream mode comes next and becomes the default; until then HTTP mode is accepted with what it leaves, both under [Open](#open).
+The connector serves HTTP mode, because the workspace receives every chat platform through identity's one signed route, and Stream mode needs a connection each server holds open for each installation, which identity does not have, and whose protocol is not on the pages that could be read for this package (see Sources). HTTP mode's signature covers the time and not the body, which the next section deals with. Stream mode is planned as the future default. The [open questions](#open) describe the limitations of HTTP mode in the meantime.
 
 ## Sources
 

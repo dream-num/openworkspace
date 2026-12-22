@@ -114,7 +114,7 @@ Leaves for OD2: Office's pictures and the image editor's source kept as parts, a
 
 ## OD2, step 1: Unused parts removed (dropped)
 
-Dropped by the owner on 2026-12-11 ([on #1287](https://github.com/dream-num/openworkspace/issues/1287#issuecomment-7602535788)): parts are removed only with their file, and a file's space is freed by a person's choice in the fourth step. What had been built, and had reached main, judged only files whose content declared its parts, which none did. The fourth step takes it out: the declarations, the marks, the worker's pass, `drive.file.part.clean`, `files.file.part.removed` and `files.unusedPartDays`, with OD2-AT-01 to OD2-AT-07. Migration 831 stays, since stored schema only moves forward.
+Dropped on 2026-12-11 ([#1287](https://github.com/dream-num/openworkspace/issues/1287#issuecomment-7602535788)): parts are removed only with their file, and a file's space is freed by a person's choice in the fourth step. What had been built, and had reached main, judged only files whose content declared its parts, which none did. The fourth step takes it out: the declarations, the marks, the worker's pass, `drive.file.part.clean`, `files.file.part.removed` and `files.unusedPartDays`, with OD2-AT-01 to OD2-AT-07. Migration 831 stays, since stored schema only moves forward.
 
 ## OD2, step 3: Office's pictures on parts (Drive's share)
 

@@ -106,7 +106,7 @@ If the actor leaves or its grant narrows, the worker can refuse finalization. Th
 - **Exits are leased for ten seconds**, renewed every two: ours, not a published default, so that a missed follow or two do not cut a recording. To be measured with R9 and made a setting.
 - **Playback reads are audited.** Every range a player asks is a check of `ARTIFACT_PERMISSIONS`, which records each in the audit log. Whether reads should be recorded once a session is not settled.
 
-## Settled by the owner
+## Recording decisions
 
 - **The event's guests the meeting did not invite get nothing by themselves.** Google shares the recording with the invited guests in the organizer's domain, who in Google are the meeting's invitees. Here an event can hold a meeting whose invitees differ. The meeting's invitees get the recording (above); the event's other guests see the attachment, are refused by Drive, and ask for access as for any Drive file.
 - **A narrower policy holds recordings already kept, as it holds new ones.** A recording the residency policy no longer lets be kept here is not played, downloaded, exported or shared, with the reason (`usable` in `server/service.ts`), until an administrator moves or deletes it; what it is stays readable. The organization's own region is always allowed, so this happens after the organization moves to another region than this deployment's.

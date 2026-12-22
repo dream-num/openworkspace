@@ -69,8 +69,8 @@ Needs: AP2.
 10. The page a browser agent works in with its app's token, which `office.worktree.open` answers as `page` (done)
 11. File › Agent changes disabled with the reason where the organization does not offer worktrees, and offered on a phone (done)
 12. A Copilot run through the review: its edit in its agent's worktree, submitted by it, merged by the person (done)
-13. The merge's result, in the review and from `office.worktree.preview` with `content` and the SDK's merge-preview route, only for those who may review or merge the worktree and for the agent that wrote it (the owner, 2026-11-28); `canPreview` on each worktree, and Review changes disabled with the reason for other readers (done)
-14. A worktree's content, on its snapshot routes, in its room and through the capabilities, only for those who may edit the document, its reviewers and the agent that wrote it (the owner, 2026-11-28); `canRead` on each worktree, and Open disabled with the reason for other readers (done)
+13. The merge's result, in the review and from `office.worktree.preview` with `content` and the SDK's merge-preview route, only for those who may review or merge the worktree and for the agent that wrote it (agent permissions, section 11, 2026-11-28); `canPreview` on each worktree, and Review changes disabled with the reason for other readers (done)
+14. A worktree's content, on its snapshot routes, in its room and through the capabilities, only for those who may edit the document, its reviewers and the agent that wrote it (agent permissions, section 11, 2026-11-28); `canRead` on each worktree, and Open disabled with the reason for other readers (done)
 
 Proves: AGP-AT-04 in `apps/api/src/agent-review.test.ts` for each of sheet, doc, smartdoc, slide, base and board, through HTTP and MCP on SQLite and PostgreSQL, and with Copilot in `apps/api/src/agent-review-copilot.test.ts`; `tests/agent-review.spec.ts` at 1440×900 and 390×844.
 
@@ -236,13 +236,13 @@ Proves: OD2-AT-20 to OD2-AT-26 in `apps/api/src/file-space.test.ts`; OD2-AT-18 i
 
 ## PP1: Protected parts in the one authorization service (built, in review)
 
-Needs: W5, W8, the authorization service's parts (modules/authorization, PP1). [Decision 0095](../../docs/decisions/0095-protected-parts-in-the-authorization-service.md) and the owner's decisions of 2026-12-11 on issue #1294 and of 2026-12-12, recorded there.
+Needs: W5, W8, the authorization service's parts (modules/authorization, PP1). [Decision 0095](../../docs/decisions/0095-protected-parts-in-the-authorization-service.md) includes the 2026-12-11 resolution of issue #1294 and the 2026-12-12 amendment.
 
 - [x] Answer every route of the SDK's authorization client from the service (`server/parts.ts`, `server/exchange.ts`): create, update, list, roles, collaborators and their changes, `allowed` and `batch_allowed` per object; under `/authz/view` only reading.
 - [x] Check every change against the parts it touches, from every way in, in one commit middleware (`server/parts-guard.ts`, `parts-content.ts`, `parts-structure.ts`); after it, settle which parts the content holds.
 - [x] Content new to a file, a copy's, an import's or a browser-only document's, brings parts of its own before its unit is made.
 - [x] Programs: `office.part.list`, `.protect`, `.update`, `.unprotect`, `.grant`, `.revoke`, `.explain`, `.request`, on HTTP, MCP, the command line and flows; requests for access to a part reach its maker and the file's owner or a shared drive's managers.
-- [x] The owner's decisions of 2026-12-12: a part is its maker's while they may edit the file; a move to another owner or shared drive takes the parts along and is no copy; requests tell the maker and the file's owner; a copy's parts are whoever's made it.
+- [x] Under the 2026-12-12 amendment, a part is its maker's while they may edit the file; a move to another owner or shared drive takes the parts along and is no copy; requests tell the maker and the file's owner; a copy's parts are whoever's made it.
 - [x] Copies: Drive's copy paths ask the service which parts a caller does not pass.
 - [x] Every editor's object permissions turned on in the page (`objectPermissionTypes`).
 - [x] The people picker for whom a part names in every editor's panel, and File › Protected parts.
