@@ -1,3 +1,4 @@
+import { workspaceOrigin, workspacePage } from "@open-workspace/server-core/address";
 import { join } from "node:path";
 import { signatureChanged } from "@open-workspace/mail-contracts/signature";
 import { vacationChanged } from "@open-workspace/mail-contracts/vacation";
@@ -209,7 +210,7 @@ export const mail = {
     // The providers reach a person's mailbox only with that person's sealed credential, which accounts opens.
     let imap: ReturnType<typeof imapProvider> | undefined;
     let microsoft: ReturnType<typeof microsoftProvider> | undefined;
-    const origin = () => new URL(context.config.url ?? `http://localhost:${context.config.port}`).origin;
+    const origin = () => workspaceOrigin(context.config);
     // G7: where each provider keeps the organization's mail, asked of its residency policy where the region module is (G9).
     const region = services.find(REGION_POLICY);
     const regions = mailRegions(settings, region);
@@ -269,7 +270,7 @@ export const mail = {
       mailKnowledge(registry, repository, services.find(ACCOUNT_ADDRESSES), services.find(MEMBERSHIPS), service.searchDetails));
     services.provide(LOCAL_MAILBOXES, service.external.localMailboxes);
     const sender = services.find(OUTBOUND_MAIL);
-    if (context.config.url && events && memberships && tasks) {
+    if (workspacePage(context.config) && events && memberships && tasks) {
       welcomeNewMailboxes(events, { page: origin(), memberships, repository, settings, tasks, sender, localize: services.find(LOCALIZATION)?.resolve,
         deliverLocal: async (workspace, address, id, message, retry) => (await provider.client(workspace)).welcomeLocal(address, id, message, retry),
       });

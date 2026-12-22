@@ -131,11 +131,12 @@ if (process.platform === "win32" && !data) {
     [["read", "chat.conversation", "thread"]]);
   assert.deepEqual(conditions("chat.conversation.create"), [["add_member", "people"]]);
   assert.deepEqual(conditions("calendar.event.create"), [
-    ["change_guests", "guestPermissions"], ["change_guests", "attendees"], ["send_invitation", "attendees"],
+    ["change_guests", "guestPermissions"], ["change_guests", "attendees"], ["change_guests", "externalAttendees"], ["send_invitation", "externalAttendees"], ["send_invitation", "attendees"],
   ]);
   assert.deepEqual(conditions("calendar.event.update"), [
     ["change_guests", "guestPermissions"],
-    ["change_guests", "attendees"], ["send_invitation", "attendees"], ["send_invitation", "time"], ["send_invitation", "recurrence"],
+    ["change_guests", "attendees"], ["change_guests", "externalAttendees"], ["send_invitation", "externalAttendees"], ["send_invitation", "attendees"],
+    ["send_invitation", "time"], ["send_invitation", "recurrence"], ["send_invitation", "attachments"],
   ]);
   assert.deepEqual(conditions("calendar.event.delete"), []);
 

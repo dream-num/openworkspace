@@ -286,7 +286,7 @@ export default {
   "identity.platformSetup.loading": "正在加载聊天平台…",
   "identity.platformSetup.missing": "此安装实例或平台不可用。",
   "identity.platformSetup.loadError": "无法加载聊天平台。请确认您拥有管理员权限，然后重试。",
-  "identity.platformSetup.publicUrl": "请先将 WORKSPACE_URL 设为工作区的公共 HTTPS 地址，再创建安装实例。",
+  "identity.platformSetup.publicUrl": "请先配置工作区的公共 HTTPS 访问地址，再创建安装实例。",
   "identity.platformSetup.conflict": "此平台安装 ID 已注册。",
   "identity.platformSetup.createError": "无法创建安装实例。请检查应用名称和安装 ID，然后重试。",
   "identity.platformSetup.updateError": "无法更新安装实例。请刷新状态，然后重试。",

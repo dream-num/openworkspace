@@ -1,3 +1,4 @@
+import { workspaceAccess, workspaceOrigin, workspacePage } from "@open-workspace/server-core/address";
 import { PROJECT_MATERIALS } from "@open-workspace/projects-server/material-repository";
 import { KNOWLEDGE_REPOSITORY } from "@open-workspace/knowledge-server/repository";
 import { MEET_REPOSITORY } from "@open-workspace/meet-server/repository";
@@ -128,8 +129,9 @@ import { clusterCapabilities } from "@open-workspace/server-core/cluster/capabil
 import { clusterEvents, holdsStores } from "@open-workspace/core/cluster";
 import { handOver, joinRoster, serveJoin } from "./cluster.ts";
 import { enableCapability } from "./enable.ts";
+import { addressCapabilities } from "./workspace-address.ts";
 import { certificateCapabilities } from "./public-https.ts";
-import { publicHttps } from "@open-workspace/server-core/tls/public";
+import { publicHttps, publicOriginForStartup } from "@open-workspace/server-core/tls/public";
 import { keepToRoles } from "./roles.ts";
 import { announceEndings } from "@open-workspace/server-core/tasks/events";
 import { createTasks, TASKS } from "@open-workspace/server-core/tasks";
@@ -156,7 +158,7 @@ import { DEFAULT_WORKSPACE, SYSTEM_ACTOR, type ExecutionContext } from "@open-wo
 import { taskEvents } from "@open-workspace/core/task";
 import { errorForChannel, isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
 import { transportSettingKeys } from "@open-workspace/core/transport";
-import { isAllowedOrigin, parseTrustedProxies, requestTransport } from "@open-workspace/server-core/transport";
+import { parseTrustedProxies, requestTransport } from "@open-workspace/server-core/transport";
 import { administers, consumesSeat, type Member } from "@open-workspace/core/organization";
 import { createContext, SERVICE_LABELS, SettingError, type ServerModule } from "@open-workspace/server-core/module";
 import { MONITORING_HEALTH } from "@open-workspace/server-core/monitoring";
@@ -205,6 +207,7 @@ async function closeHttp(app: ReturnType<typeof fastify>, graceMs: number) {
 }
 
 export interface WorkspaceServer {
+  workspaceOrigin?: string;
   app: ReturnType<typeof fastify>;
   /** Lines to print once the server listens. */
   notes(): Promise<string[]>;
@@ -225,6 +228,7 @@ export async function compose(config: Config, available: ServerModule[] = instal
     liveBinding?: Parameters<typeof serveLive>[1]["localBinding"];
     /** How outside WebSockets are opened, and how fast kept connections change hands: the tests' stand-ins. */
     clock?: () => number; taskClock?: () => number; outsideSocket?: OpenOutsideSocket; keptConnections?: { leaseMs?: number; intervalMs?: number } } = {}): Promise<WorkspaceServer> {
+  config = await publicOriginForStartup(config);
   const release = machine.version ?? version;
   const log = machine.log ?? silent;
   // What this process measures (N7): served to Prometheus only where WORKSPACE_METRICS says, counted all the same.
@@ -632,7 +636,7 @@ export async function compose(config: Config, available: ServerModule[] = instal
     .bind(KEPT_CONNECTIONS, keptOpen)
     .bind(OUTSIDE_SOCKET, machine.outsideSocket ? guardOutsideSocket(machine.outsideSocket) : openPublicSocket)
     .bind(CHAT_PLATFORMS, platforms)
-    .bind(RESOURCE_LINKS, createResourceLinks(config.url ?? `http://localhost:${config.port}`))
+    .bind(RESOURCE_LINKS, createResourceLinks(workspaceOrigin(config)))
     .bind(ACCOUNTS_REPOSITORY, database.accounts)
     .bind(APPS_REPOSITORY, database.apps)
     .bind(PLATFORM_GRANT_REPOSITORY, database.platformGrants)
@@ -1018,7 +1022,7 @@ export async function compose(config: Config, available: ServerModule[] = instal
     if (request.routeOptions.url) (request.raw as Routed)[ROUTE] = request.routeOptions.url;
   });
   const trustedProxy = parseTrustedProxies(config.trustedProxies ?? []);
-  const pageOrigin = setup?.sessions.origin ?? (config.url && URL.canParse(config.url) ? new URL(config.url).origin : undefined);
+  const pageAccess = workspaceAccess(config, setup?.sessions.origin);
   const stateChanging = new Set(["POST", "PUT", "PATCH", "DELETE"]);
   // SAML 2.0 ACS and OIDC RP-Initiated Logout accept cross-origin browser form POSTs and perform their own validation.
   const crossOriginFormPost = (path: string) =>
@@ -1030,7 +1034,7 @@ export async function compose(config: Config, available: ServerModule[] = instal
     if (typeof origin !== "string" || !origin) return;
     const path = request.url.split("?", 1)[0];
     if (crossOriginFormPost(path)) return;
-    if (!isAllowedOrigin(request.raw, pageOrigin, trustedProxy, { strictConfigured: hasAccounts })) {
+    if (!pageAccess.accepts(request.raw)) {
       return reply.code(403).header("Cache-Control", "no-store").send({ code: "forbidden", message: "Cross-origin state-changing requests are not allowed." });
     }
   });
@@ -1117,7 +1121,7 @@ export async function compose(config: Config, available: ServerModule[] = instal
   host.find(AUTHORIZATION)?.register(requestResourceResolver(requests));
 
   async function status() {
-    const report: ServerStatus = { ok: true, modules: {} };
+    const report: ServerStatus = { ok: true, modules: {}, workspaceOrigin: workspacePage(config) };
     for (const { module, running } of host.started) {
       if (running.status) (report.modules as Record<string, unknown>)[module.manifest.id] = await running.status();
     }
@@ -1232,7 +1236,7 @@ export async function compose(config: Config, available: ServerModule[] = instal
       const standing = await adminPrivileges.myStanding(ctx);
       return standing.orgWidePrivileges.length > 0;
     };
-    registry.register([...own, ...embed, ...taskCapabilities(tasks), ...requestCapabilities(requests), ...subscriptionCapabilities(subscriptions), ...operationsCapabilityList(hold, journal), ...clusterCapabilities(cluster), enableCapability(config, keys, () => events), ...certificateCapabilities(certificates), ...skillCapabilities(skills, version, hasSpecialistAdminAccess), ...resultCapabilities(() => registry, results)]);
+    registry.register([...own, ...embed, ...taskCapabilities(tasks), ...requestCapabilities(requests), ...subscriptionCapabilities(subscriptions), ...operationsCapabilityList(hold, journal), ...clusterCapabilities(cluster), enableCapability(config, keys, () => events), ...certificateCapabilities(certificates), ...addressCapabilities(config, events), ...skillCapabilities(skills, version, hasSpecialistAdminAccess), ...resultCapabilities(() => registry, results)]);
     // A capability that breaks the catalog's rules stops the server here, with the reasons.
     for (const { running } of host.started) registry.register(running.capabilities ?? []);
   } catch (error) {
@@ -1547,6 +1551,7 @@ export async function compose(config: Config, available: ServerModule[] = instal
   let stopping: Promise<void> | undefined;
   return {
     app,
+    workspaceOrigin: workspacePage(config),
     notes: async () => [...setup?.note ? [setup.note] : [],
       ...hold.held() ? ["This server was restored from a backup and is held: only the deployment's administrators sign in, nothing changes and nothing is delivered until one of them releases it in Admin › Reporting › Backup and restore, or with `ows workspace restore release`."] : [],
       ...hold.apart() && config.journal ? ["Restored apart for a drill: the journal of revocations is not written here."] : [],

@@ -42,11 +42,12 @@ export function useCallRecording(call: string | undefined) {
 }
 
 /** What everyone in the call sees while it is recorded, whatever their right on the recording (RTC-037). */
-export function RecordingPill({ status }: { status?: CallRecordingStatus }) {
+export type RecordingNotice = Pick<NonNullable<CallRecordingStatus["recording"]>, "state" | "mode" | "notes">;
+export function RecordingPill({ recording }: { recording?: RecordingNotice }) {
   const t = useT();
-  if (!status?.recording || !recordingStates.has(status.recording.state)) return null;
-  const label = status.recording.notes
-    ? status.recording.mode === "tracks" ? "meet.recording.videoNotesPill" : "meet.recording.notesPill"
+  if (!recording || !recordingStates.has(recording.state)) return null;
+  const label = recording.notes
+    ? recording.mode === "tracks" ? "meet.recording.videoNotesPill" : "meet.recording.notesPill"
     : "meet.recording.pill";
   return <div className="mr-pill" role="status" aria-live="polite"><span className="mr-dot" aria-hidden="true"/>{t(label)}</div>;
 }

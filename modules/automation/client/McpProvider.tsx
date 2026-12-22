@@ -1,3 +1,4 @@
+import { workspaceOrigin } from "@open-workspace/client-core/server";
 import { useState } from "react";
 import { mcpProviders, SIGNED_IN_ROUTE } from "@open-workspace/automation-contracts/connectors";
 import { artworkIcon } from "@open-workspace/client-core/ui/symbol";
@@ -45,7 +46,7 @@ export function McpProvider({ value, address, onSelect }: { value: string; addre
 
 export function RedirectUri({ wrap = false }: { wrap?: boolean }) {
   const t = useT();
-  const url = window.location.origin + SIGNED_IN_ROUTE;
+  const url = workspaceOrigin() + SIGNED_IN_ROUTE;
   const label = t("flows.connectors.redirectUri");
   if (wrap) return <TextArea label={label} readOnly dir="ltr" rows={2} value={url} onFocus={event => event.target.select()}/>;
   return <label className="fl-conn-field">{label}

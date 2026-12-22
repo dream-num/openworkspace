@@ -130,6 +130,7 @@ test("the host starts without Office and Drive, and offers what it has (AT-25)",
       ...["cluster.get", "cluster.token.create", "cluster.token.list", "cluster.token.revoke", "cluster.node.remove", "cluster.enable"].map((id) => `workspace.${id} ready`),
       "workspace.https.get ready",
       ...["configure", "issue", "enroll", "trust", "disable"].map((id) => `workspace.https.${id} not_enabled`),
+      "workspace.address.get ready", "workspace.address.configure ready",
       // The skills agents read, and the rest of an answer MCP cut, are the host's too (X7).
       "workspace.skills.list ready", "workspace.skills.get ready", "workspace.result.continue ready",
       // Without accounts, the one person still reads and undoes what their agents did in My agents (AP4, AGP-040).

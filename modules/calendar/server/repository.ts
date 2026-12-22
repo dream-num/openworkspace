@@ -201,6 +201,9 @@ export interface EventRecord {
   };
   /** The people invited, by id. Being invited lets a person see the event, and nothing it links (COM-07). */
   attendees: string[];
+  externalAttendees?: string[];
+  /** Private revocation references. Passcodes are sent by mail only. */
+  guestInvites?: { meeting: string; email: string; id: string }[];
   /**
    * G7: people invited to one occurrence only, beside those invited to all of it, by the occurrence's `recurrenceId`.
    * They see and answer that occurrence and no other.

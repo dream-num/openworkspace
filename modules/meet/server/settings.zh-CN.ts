@@ -44,12 +44,20 @@ export default {
   },
   "meet.defaultAccess": {
     label: "会议访问权限",
-    description: "选择哪些人可以直接加入新会议。默认的受信任模式允许组织成员和受邀者直接加入，其他人需要请求加入。",
+    description: "选择哪些已登录用户可以直接加入新会议。默认允许组织成员和受邀者直接加入，其他人需要申请。免登录访客按访客链接的规则入会。",
     options: { "open": "开放", "restricted": "受限", "trusted": "受信任" },
+  },
+  "meet.allowOpenGuestLinks": {
+    label: "允许自由入会",
+    description: "允许主持人选择自由入会。获得此类链接的人只需填写称呼，无需密码或主持人审批。默认关闭。",
+  },
+  "meet.guestPasscodes": {
+    label: "通过邮件发送专属访客邀请",
+    description: "向受邀的外部邮箱发送专属链接和密码。访客输入称呼和密码即可免登录入会。关闭后已有的邮件邀请密码也将失效。",
   },
   "meet.guests": {
     label: "会议中的访客",
-    description: "允许组织访客请求加入会议。关闭后，访客无法加入任何会议。",
+    description: "允许访客免登录参会。主持人可分享带密码的访客链接，也可逐一审批入会请求。关闭后所有会议均不允许访客加入。",
   },
   "meet.mediaApiAccess": {
     label: "允许程序化访问会议媒体",

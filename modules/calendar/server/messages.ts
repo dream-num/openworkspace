@@ -1,9 +1,13 @@
 export default {
+  "calendar.invitationMail.cancelled": "Cancelled: {title}",
+  "calendar.invitationMail.subject": "Invitation: {title}",
+  "calendar.bookMail.visitorReminder": "Use the private meeting link and passcode in your booking confirmation to join without signing in.",
   "calendar.bookMail.by": "Booked by",
   "calendar.bookMail.reminder": "{title} — appointment reminder",
   "calendar.bookMail.heading": "Appointment reminder",
   "calendar.bookMail.change": "To change this appointment, use your original confirmation email.",
   "calendar.bookMail.confirmation": "{title} — booking confirmation",
+  "calendar.bookMail.passcode": "Meeting passcode: {password}",
   "calendar.bookMail.join": "Sign in to join with Open Meet:",
   "calendar.bookMail.privacy": "Keep this message private. Anyone with the guest link can cancel your appointment.",
   "calendar.bookMail.guest": "Manage with your private guest link:",

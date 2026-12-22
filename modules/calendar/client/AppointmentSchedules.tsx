@@ -1,3 +1,4 @@
+import { workspaceLink } from "@open-workspace/client-core/server";
 import { useEffect, useId, useRef, useState } from "react";
 import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
@@ -14,7 +15,7 @@ import { bookingRequestId } from "./booking-request";
 
 type View = "list" | "new" | AppointmentSchedule;
 type Action = "create" | "update" | "publish" | "withdraw";
-const publicPage = (id: string) => new URL(`/#/bookings/${encodeURIComponent(id)}`, location.origin).href;
+const publicPage = (id: string) => workspaceLink(`/#/bookings/${encodeURIComponent(id)}`);
 
 export function AppointmentSchedules({ calendars, zone, date, firstDay, create, onClose }: {
   calendars: CalendarView[]; zone: string; date: PlainDate; firstDay: WeekDay; create?: boolean; onClose: () => void;

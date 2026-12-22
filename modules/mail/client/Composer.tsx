@@ -1,3 +1,4 @@
+import { workspaceOrigin } from "@open-workspace/client-core/server";
 import { useEffect, useImperativeHandle, useRef, useState, type ClipboardEvent, type KeyboardEvent, type Ref } from "react";
 import { flushSync } from "react-dom";
 import type { Availability } from "@open-workspace/core/capability";
@@ -151,10 +152,10 @@ export function Composer({
       setSaved("saving");
       try {
         const pending = now.attachments.filter((file) => file.content !== undefined && !file.blobId);
-        const html = draftHtml(now, window.location.origin);
+        const html = draftHtml(now, workspaceOrigin());
         const answer = await mailApi.saveDraft({
           mailbox: now.from, groupFrom: now.groupFrom, ...(now.id ? { draft: now.id } : {}), to: recipients(now.to), cc: recipients(now.cc), bcc: recipients(now.bcc), subject: now.subject,
-          text: draftText(now, window.location.origin), ...(html ? { html } : {}),
+          text: draftText(now, workspaceOrigin()), ...(html ? { html } : {}),
           attachments: pending.map(({ name, type, content }) => ({ name, type, content: content! })), keep: now.attachments.flatMap((file) => file.blobId ? [file.blobId] : []),
           ...(now.messages?.length ? { messages: now.messages.map(entry => entry.id) } : {}),
           ...(!now.id && (now.mode === "reply" || now.mode === "replyAll") && now.message ? { reply: now.message } : {}),
@@ -755,7 +756,7 @@ export function Composer({
           send: draft.send,
           subject: draft.subject,
           text: draft.text,
-          ...(draft.cards?.length ? { textSuffix: draftText({ text: "", cards: draft.cards }, window.location.origin) } : {}),
+          ...(draft.cards?.length ? { textSuffix: draftText({ text: "", cards: draft.cards }, workspaceOrigin()) } : {}),
           recipients: batch,
           ...files,
         });
@@ -769,10 +770,10 @@ export function Composer({
       return;
     }
     done.current = true;
-    const html = draftHtml(ready, window.location.origin);
+    const html = draftHtml(ready, workspaceOrigin());
     const message = {
       mailbox: ready.from, groupFrom: ready.groupFrom, send: ready.send, to: recipients(ready.to), cc: recipients(ready.cc), bcc: recipients(ready.bcc), subject: ready.subject,
-      text: draftText(ready, window.location.origin), ...(html ? { html } : {}), ...files,
+      text: draftText(ready, workspaceOrigin()), ...(html ? { html } : {}), ...files,
     };
     try {
       const outcome = ready.mode === "draft" && kept?.id && (!html || Boolean(kept.html) || Boolean(ready.inReplyTo))
@@ -880,7 +881,7 @@ export function Composer({
               </SelectControl>}
             </header>
             <p><strong>{t("mail.compose.subject")}:</strong> {renderMailMergeTemplate(draft.subject, { name: mergeRows[mergePreview].name, company: mergeRows[mergePreview].company })}</p>
-            <pre>{draftText({ ...draft, text: renderMailMergeTemplate(draft.text, { name: mergeRows[mergePreview].name, company: mergeRows[mergePreview].company }) }, window.location.origin)}</pre>
+            <pre>{draftText({ ...draft, text: renderMailMergeTemplate(draft.text, { name: mergeRows[mergePreview].name, company: mergeRows[mergePreview].company }) }, workspaceOrigin())}</pre>
           </div>}
         </section>}
         <label className="ml-field"><span className="ml-visually-hidden">{t("mail.compose.subject")}</span>

@@ -1,3 +1,4 @@
+import { workspaceOrigin } from "@open-workspace/client-core/server";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useSession } from "@open-workspace/client-core/account";
@@ -26,7 +27,7 @@ export interface Schedule { meetings?: Scheduled[]; error?: string }
 type Invite = { code: string; error?: never } | { error: string; code?: never };
 export type MeetAction = "new" | "join";
 
-const meetingLink = (code: string) => `${location.origin}${location.pathname}#/meet/${code}`;
+const meetingLink = (code: string) => `${workspaceOrigin()}/#/meet/${code}`;
 const formatTime = (locale: string) => displayDateFormatter(locale, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 
 function upcoming(meetings: Meeting[]): Scheduled[] {

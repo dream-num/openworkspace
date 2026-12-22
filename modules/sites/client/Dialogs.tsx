@@ -1,3 +1,4 @@
+import { workspaceLink, workspaceOrigin } from "@open-workspace/client-core/server";
 import { inspectPerson, PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { attribute } from "./html";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
@@ -256,7 +257,7 @@ export function PublishDialog({ project, onClose, onPublished, onUnpublished }: 
         await updateProject({ site: project.id, searchIndexing: !hideFromSearch });
       }
       const done = await publish({ site: project.id, version, address, review: publication.token, ...(confirmRepair ? { confirmRepair } : {}) });
-      onPublished(new URL(done.url, location.href).toString());
+      onPublished(workspaceLink(done.url));
     } catch (error) {
       setRepair(error instanceof CapabilityRefusal && error.code === "precondition_failed");
       if (error instanceof CapabilityRefusal && error.code === "conflict") {
@@ -270,7 +271,7 @@ export function PublishDialog({ project, onClose, onPublished, onUnpublished }: 
     <h2 id={title}>{t("sites.publishToWeb")}</h2>
     {failure && <p className="ss-error" role="alert">{failure}</p>}
     <label className="ss-label" htmlFor={`${title}-address`}>{t("sites.webAddress")}</label>
-    <div className="ss-address"><span>{`${location.host}/s/`}</span>
+    <div className="ss-address"><span>{`${new URL(workspaceOrigin()).host}/s/`}</span>
       <input id={`${title}-address`} value={address} onChange={(event) => setAddress(event.target.value.toLowerCase())} aria-invalid={Boolean(problem)}/></div>
     {problem ? <small className="ss-error">{problem}</small> : <small className="ss-note">{t("sites.addressStays")}</small>}
     <label className="ss-label" htmlFor={`${title}-version`}>{t("sites.versionToPublish")}</label>

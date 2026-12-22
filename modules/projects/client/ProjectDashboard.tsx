@@ -1,3 +1,4 @@
+import { workspaceOrigin } from "@open-workspace/client-core/server";
 import { LocalDateField } from "@open-workspace/client-core/ui/TextField";
 import { ArchiveProject, GenerateBriefingModal, ReportFormatIcon, ShareGoalModal } from "./ProjectActions";
 import { SourceLink } from "./ProjectLinks";
@@ -292,7 +293,7 @@ export function ProjectDashboard({
     }
   }
 
-  const link = `${location.origin}${location.pathname}#/projects/p/${encodeURIComponent(projectId)}`;
+  const link = `${workspaceOrigin()}/#/projects/p/${encodeURIComponent(projectId)}`;
   async function handleCopyGoalLink() {
     try {
       await navigator.clipboard.writeText(link);

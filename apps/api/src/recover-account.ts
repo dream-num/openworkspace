@@ -1,3 +1,5 @@
+import { publicOriginForStartup } from "@open-workspace/server-core/tls/public";
+import { workspaceOrigin } from "@open-workspace/server-core/address";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { openWorkspaceDatabase, type DatabaseKind } from "@open-workspace/database/open";
@@ -20,8 +22,8 @@ export class Refused extends Error {}
 
 export async function recoverAccount(config: Config, address: string, now = Date.now()): Promise<string> {
   if (config.auth !== "accounts") throw new Refused(`This workspace keeps no accounts of its own (WORKSPACE_AUTH=${config.auth}): its people get back in through ${config.auth === "local" ? "this machine, without an account" : "the company's sign-in service"}.`);
-  if (!config.url) throw new Refused("WORKSPACE_URL is needed to make the link.");
   const email = address.trim().toLowerCase();
+  config = await publicOriginForStartup(config);
   const database = await openWorkspaceDatabase(config.database as DatabaseKind, { directory: config.data, url: config.databaseUrl });
   try {
     const account = await database.accounts.ownAccount(email);
@@ -36,7 +38,7 @@ export async function recoverAccount(config: Config, address: string, now = Date
         throw new Refused(`A link printed for ${email} is still unused and works until ${new Date(Math.max(...open.map((link) => link.expiresAt))).toISOString()}. Nothing was done.`);
       }
       const token = await machineRecoveryLink(store, account.userId, now);
-      return `Open this link to get back into the account of ${email}. It works once, within 24 hours, and ends the account's other sessions:\n${new URL(config.url!).origin}/#/recover/${token}`;
+      return `Open this link to get back into the account of ${email}. It works once, within 24 hours, and ends the account's other sessions:\n${workspaceOrigin(config)}/#/recover/${token}`;
     });
   } finally {
     await database.close();

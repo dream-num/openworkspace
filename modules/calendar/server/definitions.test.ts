@@ -31,6 +31,7 @@ test("Calendar selects guest and invitation acts from the event inputs", () => {
     assert.deepEqual(selected(id, { title: "Planning" }), [event]);
     assert.deepEqual(selected(id, { attendees: [] }), [event, guests, invitation]);
     assert.deepEqual(selected(id, { attendees: ["ada"] }), [event, guests, invitation]);
+    assert.deepEqual(selected(id, { externalAttendees: ["visitor@example.test"] }), [event, guests, invitation]);
   }
   for (const input of [{ time: { kind: "allDay", start: "2026-11-26", end: "2026-11-27" } }, { recurrence: "FREQ=WEEKLY" }, { recurrence: null }]) {
     assert.deepEqual(selected("calendar.event.update", input), [["edit", "calendar.event"], invitation]);

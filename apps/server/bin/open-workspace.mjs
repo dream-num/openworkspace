@@ -281,7 +281,6 @@ async function dispatch(args) {
       port: values.port, env: process.env, catalog: featureCatalog, io: nodeIo(),
       modules: installed.map(module => ({ id: module.manifest.id, feature: featureOf[module.manifest.id], testing: module.manifest.testing, planned: module.manifest.state === "planned" })),
     });
-    const configuredUrl = process.env.WORKSPACE_URL?.trim();
     const { readNodeFile } = await import("../runtime/platform/server-core/src/cluster/node-file.js");
     const member = readNodeFile(prepared.data);
     const exchangeOnly = member?.roles.includes("exchange");
@@ -365,11 +364,13 @@ async function dispatch(args) {
       }
     }
     let lan;
-    const serviceHttps = !exchangeOnly && values.service && serviceLanHttps(process.env, settings);
-    if (values["lan-https"] || serviceHttps) {
-      const { prepareLanListener } = await import("../runtime/apps/api/src/lan-https.js");
-      lan = await prepareLanListener(readConfig(), configuredUrl);
-      process.env.WORKSPACE_URL = lan.origin;
+    if (values["lan-https"]) process.env.WORKSPACE_SERVICE_LAN_HTTPS = "true";
+    if (!exchangeOnly && serviceLanHttps(process.env, settings)) {
+      const config = readConfig();
+      if (values["lan-https"] || config.worker !== "only") {
+        const { prepareLanListener } = await import("../runtime/apps/api/src/lan-https.js");
+        lan = await prepareLanListener(config);
+      }
     }
     const { startupPage } = await import("../runtime/apps/api/src/main.js");
     if (lan) {
@@ -396,7 +397,8 @@ async function dispatch(args) {
     const { installationAccountSettings } = await import("../runtime/apps/cli/src/installer.js");
     const { readConfig } = await import("../runtime/platform/server-core/src/config.js");
     const { nameFirstAdministrator } = await import("../runtime/apps/api/src/first-administrator.js");
-    const config = readConfig({ ...process.env, ...installationAccountSettings(process.env), WORKSPACE_DATA: dataPath(values.data) });
+    const data = dataPath(values.data);
+  const config = readConfig({ ...process.env, ...installationAccountSettings(process.env, data), WORKSPACE_DATA: data });
     console.log(await nameFirstAdministrator(config, positionals[0]));
   } else if (command === "https" && sub === "enroll") {
     if (wantsHelp(args.slice(2))) { console.log(subHelp["https enroll"]); return; }

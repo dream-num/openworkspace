@@ -5,12 +5,15 @@ import type { MeetingConversationLink, MeetingPostMinutesSettings } from "@open-
 import type { AttendanceChange, AttendanceReport, AttendanceSelection } from "@open-workspace/core/call-attendance";
 import {
   DEFAULT_MEET_USER_PREFERENCES,
+  type GuestLink,
+  type GuestLinkMode,
+  type GuestLinkPolicy,
   type HostDelegateRole,
   type MeetExternalInvite,
   type MeetUserPreferences,
   type MeetingAutoCapture,
 } from "@open-workspace/core/call-management";
-import type { CallAttendance } from "@open-workspace/server-core/calls";
+import { meetingGuestPrefix, type CallAttendance } from "@open-workspace/server-core/calls";
 import { randomInt, randomUUID } from "node:crypto";
 import { meetingCodeOf } from "@open-workspace/core/meeting-code";
 import type { JoinCall } from "@open-workspace/core/call-invitations";
@@ -26,6 +29,7 @@ import type { AppointmentMeetings, CallOriginRules, Calls, OriginSchedule } from
 import type { Events } from "@open-workspace/server-core/events";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { TrustedDomains } from "@open-workspace/server-core/trusted-domains";
+import { passExpiry, type guestAccess } from "./guest-access.ts";
 import type { ExternalInviteRecord, MeetingAccess, MeetingLanguages, MeetingRecord, MeetRepository, MessageRecord } from "./repository.ts";
 
 /*
@@ -88,6 +92,8 @@ export interface MeetingView {
   autoCapture?: MeetingAutoCapture;
   /** External guest emails invited to this meeting (visible to host and co-hosts; BP27). */
   externalInvitees?: MeetExternalInvite[];
+  guestPasscodes?: boolean;
+  guestLink?: GuestLinkPolicy;
   /** Invitees who configured their personal agent to attend this meeting (host sees all without private update; invitee sees own with update). */
   attendingAgents?: AttendeeAgentView[];
   createdAt: number;
@@ -115,8 +121,10 @@ export interface MeetService {
   update(context: ExecutionContext, id: string, change: MeetingInput, expectedRevision?: number): Promise<MeetingView>;
   /** Promote/demote a co-host or transfer primary host to another active organization member (BP27). */
   delegateHost(context: ExecutionContext, input: { meeting?: string; call?: string; user: string; role: HostDelegateRole }): Promise<{ meeting: MeetingView; previousRole: HostDelegateRole; role: HostDelegateRole }>;
+  createGuestLink(context: ExecutionContext, meeting: string, mode: GuestLinkMode): Promise<GuestLink>;
+  revokeGuestLink(context: ExecutionContext, meeting: string): Promise<{ revoked: boolean }>;
   /** Invite an external guest by email, honoring meet.guests and organization.trustedDomainsOnly (BP27). */
-  inviteExternal(context: ExecutionContext, input: { meeting: string; email: string; name?: string }): Promise<{ invite: MeetExternalInvite; meeting: MeetingView }>;
+  inviteExternal(context: ExecutionContext, input: { meeting: string; email: string; name?: string; sendPasscode?: boolean }): Promise<{ invite: MeetExternalInvite; meeting: MeetingView }>;
   /** Revoke an external guest invitation for a meeting (BP27). */
   revokeExternal(context: ExecutionContext, input: { meeting: string; email: string }): Promise<{ revoked: boolean; meeting: MeetingView }>;
   /** Read or update the caller's persisted Meet device/enhancement/recording preferences (BP27). */
@@ -173,6 +181,7 @@ export function createMeetService(options: {
   repository: MeetRepository;
   calls: Calls;
   attendance?: CallAttendance;
+  visitors?: ReturnType<typeof guestAccess>;
   calendar?: {
     available(): boolean;
     canSchedule?(context: ExecutionContext, projectCalendar: string): Promise<boolean>;
@@ -284,6 +293,8 @@ export function createMeetService(options: {
       ...(meeting.postMinutes ? { postMinutes: meeting.postMinutes } : {}),
       access: meeting.access, guests: meeting.guests, allowAttendingAgents,
       ...(meeting.autoCapture ? { autoCapture: meeting.autoCapture } : {}),
+      ...(manages && options.visitors && { guestLink: await options.visitors.policy(meeting) }),
+      ...(manages && meeting.guests && await options.visitors?.enabled(context.workspace) ? { guestPasscodes: true } : {}),
       ...(externalInvitees.length ? { externalInvitees } : {}),
       ...(attendingAgents.length ? { attendingAgents } : {}),
       createdAt: meeting.createdAt, revision: meeting.revision,
@@ -343,6 +354,14 @@ export function createMeetService(options: {
     const meeting = await repository.meeting(context.workspace, which.id);
     if (!meeting || meeting.calendarSchedule?.cancelled) return { outcome: "deny", role: "participant", reason: "This meeting no longer exists.", source: "meeting.missing" };
     const you = standing(meeting, context.actor.id);
+    if (context.actor.id.startsWith(meetingGuestPrefix)) {
+      const invite = context.actor.id.slice(meetingGuestPrefix.length);
+      const mode = context.role === "guest" && await options.visitors?.valid(meeting, invite).catch(() => undefined);
+      if (mode === "approval") return { outcome: "wait", role: "guest", reason: "Waiting for the host", source: "meeting.guest_approval" };
+      if (mode === "open") return { outcome: "admit", role: "guest", reason: "Open visitor link", source: "meeting.guest_open" };
+      if (mode === "password") return { outcome: "admit", role: "guest", reason: "Invited visitor", source: "meeting.guest_passcode" };
+      return { outcome: "deny", role: "guest", reason: "This guest invitation is unavailable.", source: "meeting.guest_passcode" };
+    }
     if (context.role === "guest" && (!meeting.guests || !(await options.defaults(context.workspace)).guests)) {
       return { outcome: "deny", role: "guest", reason: "Guests cannot join this meeting.", source: "meeting.guests.off" };
     }
@@ -459,6 +478,29 @@ export function createMeetService(options: {
     if (!participant || (participant.admission !== "admitted" && participant.admission !== "left")) throw new WorkspaceError("not_found", "There is no such call, or you are not in it.");
   }
 
+  async function changeGuestLink(context: ExecutionContext, id: string, mode?: GuestLinkMode) {
+    const result = await repository.atomically(async store => {
+      const current = await store.meeting(context.workspace, id);
+      if (!current) throw noSuchMeeting();
+      hostOnly(current, context);
+      const at = now();
+      const next = { ...current, revision: current.revision + 1 };
+      if (mode) {
+        if (!current.guests) throw new WorkspaceError("forbidden", "Guests are turned off for this meeting.");
+        if (current.guestLink?.mode === mode && current.guestLink.expiresAt > at) return { meeting: current, changed: false };
+        next.guestLink = { id: randomUUID(), mode, expiresAt: passExpiry(at, current.end ?? current.start) };
+      } else {
+        if (!current.guestLink) return { meeting: current, changed: false };
+        delete next.guestLink;
+      }
+      await store.putMeeting(next);
+      await options.events?.publish(context, "meet.meeting.changed", { meeting: id, revision: next.revision, fields: ["guestLink"] }, { subject: id });
+      return { meeting: next, changed: true };
+    });
+    if (result.changed) await calls.revisit(context, origin(result.meeting));
+    return result;
+  }
+
   const service: MeetService = {
     async attendance(ctx, selection) {
       const meeting = await find(ctx, { meeting: selection.meeting });
@@ -535,6 +577,7 @@ export function createMeetService(options: {
         };
         if (change.start !== undefined || change.end !== undefined) await validateDuration(context.workspace, next);
         if (!next.title) delete next.title;
+        if (!next.guests) delete next.guestLink;
         if (change.files !== undefined && !next.files?.length) delete next.files;
         if (change.clearConversation && !linkedConversation) delete next.conversation;
         // Languages given and none chosen in them clear both.
@@ -641,6 +684,21 @@ export function createMeetService(options: {
       await calls.revisit(context, origin(updated));
       return { meeting: await view(context, updated), previousRole, role: input.role };
     },
+    async createGuestLink(context, id, mode) {
+      const meeting = await find(context, { meeting: id });
+      hostOnly(meeting, context);
+      const visitors = options.visitors;
+      if (!visitors) throw new WorkspaceError("not_enabled", "Visitor links are unavailable.");
+      const policy = await visitors.policy(meeting);
+      if (!policy.available) throw new WorkspaceError("forbidden", "This meeting or its organization does not allow visitor links.");
+      if (mode === "open" && !policy.openAllowed) throw new WorkspaceError("forbidden", "The organization does not allow open guest links.");
+      const result = await changeGuestLink(context, id, mode);
+      return visitors.invitation(result.meeting);
+    },
+    async revokeGuestLink(context, id) {
+      const result = await changeGuestLink(context, id);
+      return { revoked: result.changed };
+    },
     async inviteExternal(context, input) {
       const email = input.email.trim().toLowerCase();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new WorkspaceError("invalid_input", "Enter a valid email address for the external attendee.");
@@ -651,6 +709,8 @@ export function createMeetService(options: {
       if (!meeting.guests) throw new WorkspaceError("forbidden", "Guests are turned off for this meeting. Enable guests in Host controls first.");
       const trusted = options.trustedDomains?.();
       if (trusted) await trusted.checkAddress(context.workspace, email, "invite");
+      const send = input.sendPasscode ? await options.visitors?.prepareEmail(meeting) : undefined;
+      if (input.sendPasscode && !send) throw new WorkspaceError("not_enabled", "Guest passcodes are unavailable.");
       const record: ExternalInviteRecord = {
         id: randomUUID(),
         workspace: context.workspace,
@@ -663,7 +723,10 @@ export function createMeetService(options: {
       await repository.atomically(async (store) => {
         const existing = await store.externalInviteByEmail(context.workspace, meeting.id, email);
         if (existing) record.id = existing.id;
+        if (send) record.passExpiresAt = passExpiry(record.invitedAt, meeting.end ?? meeting.start);
+        else if (existing?.passExpiresAt) record.passExpiresAt = existing.passExpiresAt;
         await store.putExternalInvite(record);
+        await send?.(record);
         await options.events?.publish(context, "meet.external.invited", { meeting: meeting.id, invite: record.id, email }, { subject: meeting.id });
       });
       return {

@@ -1,3 +1,4 @@
+import { workspacePage } from "@open-workspace/server-core/address";
 import { platformAnswerLinksSchema, type PlatformAnswer, type PlatformMention, type PlatformSpeaker } from "@open-workspace/core/chat-platform";
 import { platformMentionReply, type PlatformLinkGrant } from "@open-workspace/core/chat-platform-grants";
 import type { ExecutionContext } from "@open-workspace/core/context";
@@ -67,7 +68,7 @@ export function registerPlatformGrants(server: ServerContext, services: Services
         const connector = platforms.get(row.platform)?.connect(row.botUserId);
         if (!connector) throw new WorkspaceError("unsupported", "The chat platform cannot answer this mention.");
         const request = platformAnswerRequest(connector, { conversation: mention.conversation, thread: mention.thread,
-          text: String(text), links: links as PlatformAnswer["links"] }, server.config.url);
+          text: String(text), links: links as PlatformAnswer["links"] }, workspacePage(server.config));
         const task = await queuePlatformRequest(tasks, as, local, request, delivery);
         if (!("id" in task)) throw new WorkspaceError("unsupported", "The chat platform cannot answer this mention.");
         return { task: task.id };

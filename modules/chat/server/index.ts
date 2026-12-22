@@ -1,3 +1,4 @@
+import { workspaceOrigin, workspacePage } from "@open-workspace/server-core/address";
 import { randomUUID } from "node:crypto";
 import { translateSettings } from "@open-workspace/core/configuration";
 import { WorkspaceError } from "@open-workspace/core/errors";
@@ -351,10 +352,10 @@ export const chat: ServerModule = {
       avatars: () => conversationAvatars,
       batchReads: config.chatBatchReads,
       configuration,
-      publicUrl: config.url,
+      publicUrl: workspacePage(config),
       inboxForward: () => services.find(INBOX_FORWARD),
       spaceTodos: () => services.find(SPACE_TODOS),
-      origin: () => config.url ? new URL(config.url).origin : `http://localhost:${config.port}`,
+      origin: () => workspaceOrigin(config),
       now: () => Date.parse(time.now()),
     });
     events?.registerLiveView?.(MESSAGE_CREATED, (context, event, after) => {
@@ -370,7 +371,7 @@ export const chat: ServerModule = {
       blobs: services.find(BLOB_STORAGE)?.area("chat-link-previews"),
       regionPolicy: region,
       transport: () => services.find(LINK_PREVIEW_FETCHER),
-      publicUrl: config.url,
+      publicUrl: workspacePage(config),
       now: () => Date.parse(time.now()),
       checkConversation: (context, conversationId) => service.conversationGuestCheck(context, conversationId),
     });
@@ -909,7 +910,7 @@ export const chat: ServerModule = {
     // Outside targets come from the identity module's connections once they have them (BR2); until then none.
     const recipients = chatRecipients({ chat: service, settings, registry: services.find(CAPABILITIES), targets: () => services.find(CHAT_TARGETS) });
     const blobs = services.find(BLOB_STORAGE)?.area("blobs");
-    const forward = chatForwarding({ editorSnapshots: () => services.find(EDITOR_SNAPSHOTS), ...(blobs && { openFile: (key: string) => blobs.read(key) }), copyAllowed: settings.copyAllowed, chat: service, settings, registry: services.find(CAPABILITIES), documents: services.find(DOCUMENTS), targets: () => services.find(CHAT_TARGETS), origin: config.url, audit: services.get(AUDIT_LOG), events });
+    const forward = chatForwarding({ editorSnapshots: () => services.find(EDITOR_SNAPSHOTS), ...(blobs && { openFile: (key: string) => blobs.read(key) }), copyAllowed: settings.copyAllowed, chat: service, settings, registry: services.find(CAPABILITIES), documents: services.find(DOCUMENTS), targets: () => services.find(CHAT_TARGETS), origin: workspacePage(config), audit: services.get(AUDIT_LOG), events });
     const privateInbox = privateChannelInbox(service, forward, provider, isOn, settings);
     services.provide(CHAT_PRIVATE_INBOX, privateInbox);
     services.provide(MEETING_CONVERSATION_POSTS, meetingConversationPosts({

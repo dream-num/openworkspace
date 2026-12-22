@@ -5,7 +5,7 @@
 #
 # The page is at http://localhost:3010. The port is open on this machine alone: a workspace without accounts lets
 # whoever reaches it in as its owner. For people elsewhere, set WORKSPACE_AUTH=oidc and the provider's settings
-# (docs/guides/accounts.md), put a TLS proxy in front, and set WORKSPACE_URL to the address they open.
+# (docs/guides/accounts.md), put a TLS proxy in front, and confirm the address in Admin or set WORKSPACE_URL.
 services:
   workspace:
     build: .
@@ -27,7 +27,9 @@ services:
       WORKSPACE_RECORDING_URL: ${WORKSPACE_RECORDING_URL:-}
       WORKSPACE_RECORDING_SECRET: ${WORKSPACE_RECORDING_SECRET:-}
       WORKSPACE_RECORDING_ALLOWED: ${WORKSPACE_RECORDING_ALLOWED:-}
-      WORKSPACE_URL: ${WORKSPACE_URL:-http://localhost:3010}
+      WORKSPACE_URL: ${WORKSPACE_URL:-}
+      WORKSPACE_TRUSTED_ORIGINS: ${WORKSPACE_TRUSTED_ORIGINS:-}
+      WORKSPACE_TRUSTED_PROXIES: ${WORKSPACE_TRUSTED_PROXIES:-}
       # A deployment's own Univer license pair, if it has one: both or neither (docs/guides/installation.md).
       UNIVER_LICENSE: ${UNIVER_LICENSE:-}
       UNIVER_LICENSE_KEY: ${UNIVER_LICENSE_KEY:-}

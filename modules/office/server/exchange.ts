@@ -1,3 +1,4 @@
+import { workspaceAccess } from "@open-workspace/server-core/address";
 import { OFFICE_UPLOAD_PASSAGES, PASSAGE_SOURCES, PDF_PASSAGES } from "@open-workspace/server-core/knowledge";
 import { indexPdf } from "./knowledge-pdf.ts";
 import { addPassage, officePassages } from "./knowledge.ts";
@@ -66,7 +67,7 @@ import { SERVICE_ACCOUNTS } from "@open-workspace/server-core/service-accounts";
 import { peopleOf } from "./people.ts";
 import { TASKS } from "@open-workspace/server-core/tasks";
 import { SettingError, turnedOffReason, WHOLE_FILE, type ServerModule } from "@open-workspace/server-core/module";
-import { isAllowedOrigin, parseTrustedProxies, requestTransport } from "@open-workspace/server-core/transport";
+import { parseTrustedProxies, requestTransport } from "@open-workspace/server-core/transport";
 import { SERVER_SKILLS } from "@open-workspace/server-core/server-skills";
 import { CommentUpdateEventType, type UnitAction, type UniverType } from "@univerjs/protocol";
 import { checklistCommitDatabase, checklistSubmission } from "./checklist-commit.ts";
@@ -290,6 +291,7 @@ export const exchange: ServerModule = {
     const nodes = exchangeOnly ? undefined : collaborationNodes(service, bus, { log: (message) => app.log.warn(message) });
     const nodeState = () => nodes?.state() ?? { mode: "one" as const, nodesLimit: service.license.nodesLimit, nodesStatus: "normal" };
     const transport = createNodeTransport();
+    const access = workspaceAccess(config);
     const trustedProxy = parseTrustedProxies(config.trustedProxies ?? []);
     const stateChanging = new Set(["POST", "PUT", "PATCH", "DELETE"]);
     const setSecurityHeaders = (req: IncomingMessage, res: ServerResponse) => {
@@ -305,7 +307,7 @@ export const exchange: ServerModule = {
     // every check behind them asks the workspace with that context (collaboration.ts).
     transport.use(async (context, next) => {
       setSecurityHeaders(context.incomingMessage, context.response);
-      if (stateChanging.has(context.incomingMessage.method ?? "") && !isAllowedOrigin(context.incomingMessage, config.url, trustedProxy)) {
+      if (stateChanging.has(context.incomingMessage.method ?? "") && !access.accepts(context.incomingMessage)) {
         context.response.writeHead(403, { "Content-Type": "application/json", "Cache-Control": "no-store" })
           .end(JSON.stringify({ code: "forbidden", message: "Cross-origin state-changing requests are not allowed." }));
         return;
@@ -343,7 +345,7 @@ export const exchange: ServerModule = {
     // editors reconnect, through the way in, to a collab process that stays, from the revision they had (N4).
     const upgraded = new Set<Socket>();
     transport.useUpgrade(async (context, next) => {
-      if (!isAllowedOrigin(context.incomingMessage, config.url, trustedProxy)) {
+      if (!access.accepts(context.incomingMessage)) {
         return context.reject(403, "Cross-origin collaboration connections are not allowed.");
       }
       const principal = await identify(context.incomingMessage);

@@ -280,6 +280,11 @@ export function memoryMeet(): MeetRepository {
         .sort((left, right) => left.invitedAt - right.invitedAt || left.email.localeCompare(right.email))
         .map(copy);
     },
+    async externalInviteById(workspace, meeting, id) {
+      const found = [...state.externalInvites.values()].find(entry =>
+        entry.workspace === workspace && entry.meeting === meeting && entry.id === id && entry.revokedAt === undefined);
+      return found && copy(found);
+    },
     async externalInviteByEmail(workspace, meeting, email) {
       const normalized = email.trim().toLowerCase();
       const found = state.externalInvites.get(key3(workspace, meeting, normalized));

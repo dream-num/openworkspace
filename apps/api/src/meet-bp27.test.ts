@@ -155,6 +155,8 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
     // Start a meeting at T = 0; default max duration is 1440 minutes (24 hours).
     const { meeting } = await ok("meet.meeting.create", { title: "24h Marathon", access: "trusted" }, ada);
+    const guest = await ok("meet.guestlink.create", { meeting: meeting.id }, ada);
+    assert.equal(guest.expiresAt, currentMs + 1440 * 60_000);
     const joinedAda = (await ok("meet.session.join", { code: meeting.code, clientKind: "page" }, ada)).join as JoinAnswer;
     const callId = joinedAda.call.id;
     assert.equal(joinedAda.call.state, "active");
@@ -175,6 +177,12 @@ for (const engine of ["sqlite", "postgres"] as const) {
     await eventually(async () => observed, (events) => events.some((e) => e.type === "rtc.call.ended" && (e.data as { call?: string; reason?: string }).call === callId && (e.data as { reason?: string }).reason === "max_duration"), "rtc.call.ended max_duration");
     const lateJoin = await app.capability("rtc.call.join", { call: callId }, bob);
     assert.equal(lateJoin.status, 409);
+    const expired = await app.call("POST", "/workspace-api/meet-guests/join", {
+      code: meeting.code, invite: guest.link.split("/").at(-2), name: "Sam", password: guest.password,
+    });
+    assert.equal(expired.status, 403);
+    const replacement = await ok("meet.guestlink.create", { meeting: meeting.id }, ada);
+    assert.ok(replacement.link !== guest.link && replacement.password !== guest.password);
 
     // Admin narrows rtc.maxCallDurationMinutes to 60 minutes; new call ends after 60 minutes.
     await ok("admin.setting.change", { key: "rtc.maxCallDurationMinutes", value: 60, expectedVersion: 0 }, ada);
@@ -211,6 +219,115 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal((await change(1800)).status, 403);
     assert.equal((await change(30)).status, 200);
     assert.equal((await app.capability("rtc.service.get", {}, owner)).body.defaults.maxDurationMinutes, 30);
+  });
+
+  test(`${engine}: shared visitor links work without Calendar or email over HTTP, MCP and CLI`, async t => {
+    const databaseUrl = engine === "postgres" ? await postgresUrl() : undefined;
+    const app = await accountsServer(t, {
+      WORKSPACE_MODULES: "organization,authorization,admin,rtc,meet",
+      ...(databaseUrl && { WORKSPACE_DATABASE: "postgres", WORKSPACE_DATABASE_URL: databaseUrl }),
+    });
+    const serverUrl = await app.server.app.listen({ port: 0, host: "127.0.0.1" });
+    const host = await app.person("ada", "owner");
+    const other = await app.person("bob", "member");
+    const cli = await app.app("Meeting CLI", host);
+    const mcp = async (id: string, input: object) => {
+      const reply = await app.mcp("tools/call", { name: toolName(id), arguments: input }, host);
+      assert.equal(reply.status, 200);
+      assert.ok(!reply.body.result?.isError, id + ": " + reply.body.result?.content[0].text);
+      return JSON.parse(reply.body.result.content[0].text);
+    };
+    const ok = async (id: string, input: object) => {
+      const reply = await app.capability(id, input, host);
+      assert.equal(reply.status, 200, id + ": " + reply.body.message);
+      return reply.body;
+    };
+    const set = (key: string, value: boolean, expectedVersion = 0) => ok("admin.setting.change", { key, value, expectedVersion });
+    const post = (action: string, data: object) => app.call("POST", "/workspace-api/meet-guests/" + action, data);
+    const { meeting } = await ok("meet.meeting.create", { invitees: ["bob"] });
+    const ref = { meeting: meeting.id };
+    const create = "meet.guestlink.create", revoke = "meet.guestlink.revoke";
+    const entry = (link: string, name: string, password?: string) => {
+      const [, , code, invite] = link.split("#")[1].split("/");
+      return post("join", { code, invite, name, password });
+    };
+    assert.deepEqual(meeting.guestLink, { available: true, openAllowed: false });
+    assert.equal((await app.capability(create, ref, other)).status, 403);
+    assert.equal((await app.capability(create, { ...ref, mode: "open" }, host)).status, 403);
+    const first = await ok(create, ref);
+    assert.equal(first.mode, "password");
+    assert.ok(first.password && first.link);
+    const second = await mcp(create, ref);
+    assert.ok(second.link === first.link && second.password === first.password);
+    const loaded = (await ok("meet.meeting.get", ref)).meeting;
+    assert.equal(loaded.guestLink.mode, "password");
+    assert.ok(!JSON.stringify(loaded).includes(first.password));
+    assert.equal((await app.capability("meet.meeting.get", ref, other)).body.meeting.guestLink, undefined);
+    assert.equal((await entry(first.link, "Sam")).status, 403);
+    assert.equal((await entry(first.link, "Sam", "wrong")).status, 403);
+    const sam = await entry(first.link, "Sam", first.password);
+    const pat = await entry(first.link, "Sam", first.password);
+    assert.equal(sam.status, 200);
+    assert.equal(pat.status, 200);
+    assert.notEqual(sam.body.join.participant, pat.body.join.participant);
+    const hostJoin = (await ok("meet.session.join", { code: meeting.code, clientKind: "page" })).join;
+    const approval = await runCliCall(serverUrl, app.data, cli, create, { ...ref, mode: "approval" });
+    assert.ok(!approval.password && approval.link !== first.link);
+    assert.ok((await mcp(create, { ...ref, mode: "approval" })).link === approval.link);
+    assert.equal((await post("status", { token: sam.body.token })).status, 403);
+    assert.equal((await entry(first.link, "Sam", first.password)).status, 403);
+    const waiting = await entry(approval.link, "Lee");
+    assert.equal(waiting.status, 200);
+    assert.equal(waiting.body.join.admission.outcome, "wait");
+    assert.ok(!waiting.body.join.endpoint && !waiting.body.join.grant);
+    const seat = { token: waiting.body.token };
+    assert.equal((await post("resume", seat)).status, 403);
+    assert.equal((await post("status", seat)).body.participants.length, 1);
+    await mcp("rtc.participant.admit", { call: hostJoin.call.id, participant: waiting.body.join.participant, admit: true });
+    assert.equal((await post("resume", seat)).body.join.admission.outcome, "admit");
+    const denied = await entry(approval.link, "Alex");
+    await runCliCall(serverUrl, app.data, cli, "rtc.participant.admit", {
+      call: hostJoin.call.id, participant: denied.body.join.participant, admit: false,
+    });
+    assert.equal((await post("status", { token: denied.body.token })).status, 403);
+    assert.equal((await app.capability("admin.setting.change", {
+      key: "meet.allowOpenGuestLinks", value: true, expectedVersion: 0,
+    }, other)).status, 403);
+    await set("workspace.mcpAdministration", true);
+    await mcp("admin.setting.change", { key: "meet.allowOpenGuestLinks", value: true, expectedVersion: 0 });
+    const open = await mcp(create, { ...ref, mode: "open" });
+    assert.ok(!open.password);
+    assert.ok((await runCliCall(serverUrl, app.data, cli, create, { ...ref, mode: "open" })).link === open.link);
+    const joined = await entry(open.link, "Jordan");
+    assert.equal(joined.body.join.admission.outcome, "admit");
+    assert.equal((await app.capability(revoke, ref, other)).status, 403);
+    const consoleClient = await app.app("Meeting administration", host, "read write administer");
+    await runCliCall(serverUrl, app.data, consoleClient, "admin.setting.change", { key: "meet.allowOpenGuestLinks", value: false, expectedVersion: 1 });
+    assert.equal((await entry(open.link, "Jordan")).status, 403);
+    assert.equal((await post("status", { token: joined.body.token })).status, 403);
+    assert.equal((await runCliCall(serverUrl, app.data, cli, revoke, ref)).revoked, true);
+    await set("meet.allowOpenGuestLinks", true, 2);
+    assert.equal((await entry(open.link, "Jordan")).status, 403);
+    const changed = await runCliCall(serverUrl, app.data, cli, create, ref);
+    assert.ok(changed.link !== first.link && changed.password !== first.password);
+    assert.equal((await mcp(revoke, ref)).revoked, true);
+    assert.equal((await entry(changed.link, "Sam", changed.password)).status, 403);
+    const changes = await app.database.work.outbox.list({ workspace: "default", type: "meet.meeting.changed", limit: 20 });
+    assert.ok(changes.some(change => JSON.stringify(change.data).includes("guestLink")));
+    assert.ok(!JSON.stringify(changes).includes(changed.password));
+    const finalLink = await ok(create, ref);
+    await ok("meet.meeting.update", { ...ref, guests: false });
+    assert.equal((await entry(finalLink.link, "Sam", finalLink.password)).status, 403);
+    assert.equal((await app.capability(create, ref, host)).status, 403);
+    await ok("meet.meeting.update", { ...ref, guests: true });
+    assert.equal((await entry(finalLink.link, "Sam", finalLink.password)).status, 403);
+    await set("meet.guests", false);
+    assert.equal((await app.capability(create, ref, host)).status, 403);
+    await set("meet.guests", true, 1);
+    await set("organization.trustedDomainsOnly", true);
+    for (const mode of ["password", "approval", "open"]) {
+      assert.equal((await app.capability(create, { ...ref, mode }, host)).status, 403);
+    }
   });
 
   test(`${engine}: BP27 — protected admission, waiting room, external invites, host delegation, hands & device preferences`, async (t) => {

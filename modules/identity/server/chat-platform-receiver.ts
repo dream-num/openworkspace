@@ -1,3 +1,4 @@
+import { workspacePage } from "@open-workspace/server-core/address";
 import { isUtf8 } from "node:buffer";
 import { createHash } from "node:crypto";
 import type { PlatformDelivery, PlatformFailure, PlatformFeedback, PlatformMention, PlatformRequest, PlatformStanceAction } from "@open-workspace/core/chat-platform";
@@ -346,7 +347,7 @@ const CHAT_PLATFORM_EVENTS_IP_LIMIT = 300;
 
 export function serveChatPlatformEvents({ app, config }: ServerContext, chat: ChatPlatformServices,
   send: SendPrivate, settings?: ConfigurationService, localization?: LocalizationService, reach?: ReceiverReach) {
-  const receive = chatPlatformReceiver(chat, config.url, settings, localization, reach);
+  const receive = chatPlatformReceiver(chat, workspacePage(config), settings, localization, reach);
   const trustedProxy = parseTrustedProxies(config.trustedProxies ?? []);
   const rateLimiter = new BoundedRateLimiter({ windowMs: 60_000, maxBuckets: 10_000 });
   const checkEventRateLimit = (request: { raw: Parameters<typeof clientIpAddress>[0] }, reply: { code(status: number): { header(name: string, value: string): { header(name: string, value: string): { send(body: unknown): unknown } } } }) => {

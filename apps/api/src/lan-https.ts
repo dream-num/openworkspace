@@ -3,9 +3,10 @@ import { Server as HttpsServer } from "node:https";
 import { localCertificates } from "./lan-certificate.ts";
 import { startGateway } from "@open-workspace/server-core/cluster/gateway";
 import { readLanAddress } from "@open-workspace/server-core/tls/lan";
+import { workspacePage } from "@open-workspace/server-core/address";
 import type { Config } from "@open-workspace/server-core/config";
 
-export async function prepareLanListener(config: Config, configuredUrl?: string) {
+export async function prepareLanListener(config: Config) {
   if (config.node || config.worker === "only" || !config.roles.includes("api") || !config.roles.includes("collab")) {
     throw new Error("Start the API and collaboration together on a single machine for LAN HTTPS.");
   }
@@ -15,7 +16,9 @@ export async function prepareLanListener(config: Config, configuredUrl?: string)
   if (!Number.isInteger(config.port) || config.port < 1 || config.port > 65535) throw new Error("LAN HTTPS needs a fixed TCP port between 1 and 65535.");
   const ip = await readLanAddress(config.data);
   const origin = new URL(`https://${ip}:${config.port}`).origin;
-  if (configuredUrl && new URL(configuredUrl).href !== origin + "/") throw new Error("WORKSPACE_URL must match the enrolled LAN HTTPS address.");
+  if ((config.address?.source === "manual" || config.address?.source === "deployment") && !workspacePage(config)?.startsWith("https://")) {
+    throw new Error("A primary address configured alongside LAN HTTPS must also use HTTPS.");
+  }
   const certificates = await localCertificates(config.data, ip);
   const first = await certificates.current();
   if ("warning" in first) console.warn(first.warning);

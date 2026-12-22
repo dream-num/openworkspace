@@ -2,7 +2,7 @@ import type { DelegationLists } from "@open-workspace/core/agent-delegation";
 import type { MeetingAgenda } from "@open-workspace/core/call-agenda";
 import type { AttendeeLeaveReason, AttendeeNoteItem, CallAgentAdmitRule, CallAnswerChannel, CallAnswerStatus, CallHostActNotice, CallSourceCitation } from "@open-workspace/core/call-agent";
 import type { ActionFollowupState, MeetingConversationLink, MeetingMinutesPostPreview, MeetingMinutesPostState, MeetingPostMinutesSettings, MinutesShareRole } from "@open-workspace/core/call-after-meeting";
-import type { AppearanceTouchUp, MeetingAutoCapture } from "@open-workspace/core/call-management";
+import type { AppearanceTouchUp, GuestLinkMode, MeetingAutoCapture } from "@open-workspace/core/call-management";
 import type { RecordingQuality } from "@open-workspace/core/call-artifacts";
 import type { LocaleTag } from "@open-workspace/core/localization";
 import type { EventTime } from "@open-workspace/intl/recurrence";
@@ -73,6 +73,8 @@ export interface MeetingRecord {
   postMinutes?: MeetingPostMinutesSettings;
   /** Whether the organization's guests may ask to join. */
   guests: boolean;
+  /** Only the current generation can issue new seats. Its id is separate from the public URL. */
+  guestLink?: { id: string; mode: GuestLinkMode; expiresAt: number };
   /** Whether invited members may send their personal agent to attend this meeting for them (MA10; AGH-190). Default true. */
   allowAttendingAgents?: boolean;
   /** Per-meeting auto-capture settings (recording, transcript, notes, quality) chosen by the host (BP27). */
@@ -338,6 +340,8 @@ export interface AttendeeNotesRecord {
 }
 /** An external guest email invited to a meeting, subject to meet.guests and trusted-domain policy (BP27). */
 export interface ExternalInviteRecord {
+  /** Only invitations mailed with a passcode have an expiry for account-free access. */
+  passExpiresAt?: number;
   id: string;
   workspace: string;
   meeting: string;
@@ -443,6 +447,7 @@ export interface MeetRepository {
   putAttendeeNotes(record: AttendeeNotesRecord): Promise<void>;
   /** External guest invitations for a meeting (BP27). */
   externalInvites(workspace: string, meeting: string): Promise<ExternalInviteRecord[]>;
+  externalInviteById(workspace: string, meeting: string, id: string): Promise<ExternalInviteRecord | undefined>;
   externalInviteByEmail(workspace: string, meeting: string, email: string): Promise<ExternalInviteRecord | undefined>;
   putExternalInvite(record: ExternalInviteRecord): Promise<void>;
   revokeExternalInvite(workspace: string, meeting: string, email: string, at: number): Promise<boolean>;

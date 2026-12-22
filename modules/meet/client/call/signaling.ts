@@ -40,6 +40,7 @@ export class SignalingRefused extends Error {
 }
 
 export interface SignalingOptions {
+  guest?: boolean;
   /** The call, the endpoint and the media epoch the join answered. */
   callId: string;
   endpointId: string;
@@ -75,7 +76,7 @@ const newId = () => globalThis.crypto.randomUUID();
 
 export function openSignaling(options: SignalingOptions): Signaling {
   const { timeoutMs = 10_000, id = newId } = options;
-  const socket = (options.socket ?? browserSocket)(SIGNALING_ROUTE, signalingProtocols.map(entry => entry.protocol));
+  const socket = (options.socket ?? browserSocket)(options.guest ? `${SIGNALING_ROUTE}?guest=1` : SIGNALING_ROUTE, signalingProtocols.map(entry => entry.protocol));
   const waiting = new Map<string, { resolve(result: unknown): void; reject(error: Error): void; timer: ReturnType<typeof setTimeout> }>();
   let closed = false;
   let ended: SignalingError | undefined;

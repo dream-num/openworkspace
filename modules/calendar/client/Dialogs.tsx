@@ -331,9 +331,9 @@ export function EventDetails({ canAddMeet, featured, toggleFeatured, occurrence,
     </div>}
     {occurrence.conferenceUrl && <div className="cal-details-row"><Video size={20} aria-hidden/><a href={occurrence.conferenceUrl} target="_blank" rel="noopener noreferrer">{t("calendar.coex.joinGoogle")}</a></div>}
     {event?.description && <div className="cal-details-row"><AlignLeft size={20} aria-hidden/><div className="cal-pre">{event.descriptionLines ? <BookingDescription lines={event.descriptionLines}/> : event.description}</div></div>}
-    {guests.length > 0 && <div className="cal-details-row"><Users size={20} aria-hidden/>
-      <div><span>{t("calendar.guestCount", { count: guests.length })}</span>
-        <ul aria-label={t("calendar.guests")}>{guests.map((person) => {
+    {guests.length + (event?.externalAttendees?.length ?? 0) > 0 && <div className="cal-details-row"><Users size={20} aria-hidden/>
+      <div><span>{t("calendar.guestCount", { count: guests.length + (event?.externalAttendees?.length ?? 0) })}</span>
+        <ul aria-label={t("calendar.guests")}>{event?.externalAttendees?.map(email => <li className="cal-guest-item" key={email}>{email}</li>)}{guests.map((person) => {
           const rsvp = responseOf(person.id);
           return <li key={person.id} className="cal-guest-item">
             <PersonName id={person.id} entry={person.name ? { name: person.name } : undefined} className="cal-guest-person">
@@ -393,7 +393,7 @@ export function EventDetails({ canAddMeet, featured, toggleFeatured, occurrence,
     {answering && <ScopeDialog title={t("calendar.respondRecurring")} choices={["this", "all"]} onClose={() => setAnswering(undefined)}
       onChoose={(scope) => { const choice = answering; setAnswering(undefined); void respond(choice, scope, choice === "agent" ? updateText : undefined); }}/>}
     {guestChanges && event && <GuestChanges event={event} close={() => setGuestChanges(false)} saved={() => onDeleted(t("calendar.saved"))}/>}
-    {asking && <ScopeDialog title={t("calendar.deleteRecurring")} onClose={() => setAsking(false)} onChoose={(scope) => { setAsking(false); void remove(scope); }}/>}
+    {asking && <ScopeDialog title={t("calendar.deleteRecurring")} choices={event?.externalAttendees?.length ? ["all"] : undefined} onClose={() => setAsking(false)} onChoose={(scope) => { setAsking(false); void remove(scope); }}/>}
   </div>;
   const detailsClass = highlighted ? "cal-details cal-anchor-detail" : "cal-details";
   if (floating) {

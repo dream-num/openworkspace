@@ -1,3 +1,4 @@
+import { workspaceOrigin } from "@open-workspace/client-core/server";
 import { useEffect, useState } from "react";
 import { useT } from "@open-workspace/client-core/i18n";
 import { PeoplePicker } from "@open-workspace/client-core/people/PeoplePicker";
@@ -132,7 +133,7 @@ export function PublishDialog({ form, onUpdated, onPublished, onClosed, onOpenCo
     try {
       const clean = Object.fromEntries(Object.entries(prefillValues).filter(([, v]) => v.trim()));
       const res = await formsApi.buildPrefill(form.id, clean);
-      setPrefillUrl(`${window.location.origin}/${res.url}`);
+      setPrefillUrl(`${workspaceOrigin()}/${res.url}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     }
@@ -145,8 +146,8 @@ export function PublishDialog({ form, onUpdated, onPublished, onClosed, onOpenCo
   };
 
   const respondLink = form.publicToken && form.publishing.audience.kind === "public"
-    ? `${window.location.origin}/#/public-forms/${form.publicToken}`
-    : `${window.location.origin}/#/forms/${form.id}/respond`;
+    ? `${workspaceOrigin()}/#/public-forms/${form.publicToken}`
+    : `${workspaceOrigin()}/#/forms/${form.id}/respond`;
 
   return (
     <Dialog open onOpenChange={(open) => { if (!open && !busy) onClose(); }}

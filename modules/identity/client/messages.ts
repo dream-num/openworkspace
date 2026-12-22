@@ -285,7 +285,7 @@ export default {
   "identity.platformSetup.loading": "Loading chat platforms…",
   "identity.platformSetup.missing": "This installation or platform is unavailable.",
   "identity.platformSetup.loadError": "Couldn’t load chat platforms. Check that you have administrator access and try again.",
-  "identity.platformSetup.publicUrl": "Set WORKSPACE_URL to the workspace’s public HTTPS address before creating an installation.",
+  "identity.platformSetup.publicUrl": "Configure the workspace’s public HTTPS address before creating an installation.",
   "identity.platformSetup.conflict": "This platform installation ID is already registered.",
   "identity.platformSetup.createError": "Couldn’t create the installation. Check the app name and installation ID and try again.",
   "identity.platformSetup.updateError": "Couldn’t update the installation. Refresh its status and try again.",

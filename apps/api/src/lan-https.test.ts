@@ -7,6 +7,8 @@ import { mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { networkInterfaces, tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
+import { publicOriginForStartup } from "@open-workspace/server-core/tls/public";
+import { workspaceAccess, workspaceLink } from "@open-workspace/server-core/address";
 import { readConfig } from "@open-workspace/server-core/config";
 import { setTimeout as delay } from "node:timers/promises";
 import { initializeLanHttps, renewLanHttps } from "@open-workspace/server-core/tls/lan";
@@ -19,8 +21,15 @@ test("BP1-002: a single-machine TLS listener announces the enrolled IP and keeps
   const config = readConfig({ WORKSPACE_DATA: data, WORKSPACE_AUTH: "accounts", PORT: "3443" });
   await initializeLanHttps(data, "10.23.4.5");
   assert.equal((await prepareLanListener(config)).origin, "https://10.23.4.5:3443");
-  await prepareLanListener(config, "https://10.23.4.5:3443/");
-  await assert.rejects(prepareLanListener(config, "http://10.23.4.5:3443"), /WORKSPACE_URL/);
+  const deployed = (url?: string) => readConfig({ WORKSPACE_DATA: data, WORKSPACE_AUTH: "accounts", PORT: "3443",
+    WORKSPACE_SERVICE_LAN_HTTPS: "true", WORKSPACE_URL: url });
+  const local = await publicOriginForStartup(deployed());
+  assert.equal(local.address?.source, "managed");
+  assert.equal(workspaceLink(local, "/#/calendar"), "https://10.23.4.5:3443/#/calendar");
+  const publicSite = await publicOriginForStartup(deployed("https://team.example.org"));
+  assert.equal(workspaceLink(publicSite, "/#/calendar"), "https://team.example.org/#/calendar");
+  assert.ok(workspaceAccess(publicSite).accepts({ headers: { host: "10.23.4.5:3443", origin: "https://10.23.4.5:3443" } }));
+  await assert.rejects(prepareLanListener(deployed("http://10.23.4.5:3443")), /must also use HTTPS/);
   await assert.rejects(prepareLanListener({ ...config, auth: "local" }), /accounts/);
   await assert.rejects(prepareLanListener({ ...config, host: "0.0.0.0" }), /loopback/);
   await assert.rejects(prepareLanListener({ ...config, worker: "only" }), /single machine/);

@@ -1,3 +1,4 @@
+import { workspaceOrigin } from "@open-workspace/client-core/server";
 import { displayDateFormatter } from "@open-workspace/client-core/model";
 import { lazy, Suspense, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { useMeetingScheduler } from "@open-workspace/client-core/meeting-scheduler";
@@ -24,6 +25,7 @@ import { addDays } from "@open-workspace/intl/time";
 import { Avatar, CALL_ORIGIN, CALLS_SERVICE, MEET_EVENTS, type MeetingView } from "./common";
 import { parseTranscriptSegmentRoute } from "./knowledge-navigation";
 import { dateText, dayIn, dayNumber, meetingDay, meetingTime, todayIn, weekOf } from "./when";
+import { GuestLinkControls } from "./GuestLinkControls";
 import { AttendanceReports } from "./Attendance";
 import { CALL_SLOT, keptCall, roomKey } from "./call/kept";
 import "./meet.css";
@@ -192,11 +194,11 @@ function NewMeeting({ compact = false, off = false, schedule }: { compact?: bool
   };
   const copyLink = () => {
     if (!link) return;
-    const url = `${location.origin}${location.pathname}#/meet/${link.code}`;
+    const url = `${workspaceOrigin()}/#/meet/${link.code}`;
     void navigator.clipboard?.writeText(url);
     setCopied(true);
   };
-  const joinUrl = link ? `${location.origin}${location.pathname}#/meet/${link.code}` : "";
+  const joinUrl = link ? `${workspaceOrigin()}/#/meet/${link.code}` : "";
   return <div className="mh-new" ref={holder} onKeyDown={(event) => {
     if (event.key === "Escape" && (open || link)) {
       setOpen(false); setLink(undefined); trigger.current?.focus();
@@ -218,10 +220,10 @@ function NewMeeting({ compact = false, off = false, schedule }: { compact?: bool
         <div className="mh-link-card">
           <div className="mh-link">
             <span data-testid="meeting-link">{joinUrl}</span>
-            <button type="button" className="mh-link-copy" aria-label={t("meet.home.copy")} title={copied ? t("meet.home.copied") : t("meet.home.copy")} onClick={copyLink}>{copied ? <Check size={20}/> : <Copy size={20}/>}</button>
+            <button type="button" className="mh-link-copy" aria-label={copied ? t("meet.home.copied") : t("meet.home.copy")} title={copied ? t("meet.home.copied") : t("meet.home.copy")} onClick={copyLink}>{copied ? <Check size={20}/> : <Copy size={20}/>}</button>
           </div>
-          <button type="button" className="mh-link-copy-text" onClick={copyLink}>{copied ? <Check size={18}/> : <Copy size={18}/>}<span>{copied ? t("meet.home.copied") : t("meet.home.copy")}</span></button>
         </div>
+        <GuestLinkControls key={link.id} meeting={link}/>
         <div className="mh-dialog-actions">
           <button type="button" className="mh-primary" onClick={() => go(link.code)} disabled={off} title={off ? t("meet.home.callsOff") : undefined}>{t("meet.home.joinNow")}</button>
         </div>

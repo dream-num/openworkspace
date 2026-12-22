@@ -1,3 +1,4 @@
+import { workspaceOrigin } from "@open-workspace/server-core/address";
 import { DOCUMENTS } from "@open-workspace/server-core/documents";
 import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
@@ -56,6 +57,8 @@ import { CALENDAR_PROVIDERS_PRIVILEGE, coexistenceEvents, createCalendarCoexiste
 import { memoryCalendarCoexistence } from "./coexistence-memory.ts";
 import { CALENDAR_COEXISTENCE_REPOSITORY } from "./coexistence-repository.ts";
 import { insightsCapability } from "./insights.ts";
+import { TRUSTED_DOMAINS } from "@open-workspace/server-core/trusted-domains";
+import { externalInvitations } from "./external-invitations.ts";
 import { createInvitations, invitationTexts } from "./invitations.ts";
 import { mailEventCapabilities, mailEventEvents } from "./mail-events.ts";
 import { resourceCapabilities, resourceEvents } from "./resources.ts";
@@ -417,7 +420,7 @@ export const calendarSettings: ServerConfigDefinition[] = [
 export const calendar: ServerModule = {
   manifest: {
     knowledge: { bindings: [{ type: "Event", resource: "calendar.event", events: ["calendar.event.created", "calendar.event.updated", "calendar.event.deleted"] }] },
-    id: "calendar", version: "0.2.0", platform: PLATFORM_API, requires: [CALENDAR_REPOSITORY, EVENTS], optional: [{ ...PROJECT_IDENTITY_PORT, lookup: "on-use" }, { ...DOCUMENTS, lookup: "on-use" }, CALENDAR_COEXISTENCE_REPOSITORY, SECRETS, { ...ADMIN_PRIVILEGES, lookup: "on-use" }, ADDRESS_BOOK, ADDRESS_BOOK_DIRECTORY, CONFIGURATION, PASSAGE_SOURCES, BITEMPORAL_KNOWLEDGE_PORT, ACCOUNT_ADDRESSES, IDENTITY, CAPABILITIES, MODELS, APPOINTMENT_MEETINGS, { ...MEET_ATTENDEE_SYNC, lookup: "on-use" }, { ...AGENT_ACCOUNTS, lookup: "on-use" }, { ...AGENT_DELEGATIONS, lookup: "on-use" }, OUTBOUND_MAIL, TIME, TASKS, AUTHORIZATION, MEMBERSHIPS, NOTIFICATIONS, LOCALIZATION, SERVER_SKILLS, DATA_EXPORTERS, REGION_POLICY, RESOURCE_LINKS], provides: [BUSY_TIME, CALL_EVENTS, CALENDAR_IMPORT_PORT, CALENDAR_OOO_PORT],
+    id: "calendar", version: "0.2.0", platform: PLATFORM_API, requires: [CALENDAR_REPOSITORY, EVENTS], optional: [TRUSTED_DOMAINS, { ...PROJECT_IDENTITY_PORT, lookup: "on-use" }, { ...DOCUMENTS, lookup: "on-use" }, CALENDAR_COEXISTENCE_REPOSITORY, SECRETS, { ...ADMIN_PRIVILEGES, lookup: "on-use" }, ADDRESS_BOOK, ADDRESS_BOOK_DIRECTORY, CONFIGURATION, PASSAGE_SOURCES, BITEMPORAL_KNOWLEDGE_PORT, ACCOUNT_ADDRESSES, IDENTITY, CAPABILITIES, MODELS, APPOINTMENT_MEETINGS, { ...MEET_ATTENDEE_SYNC, lookup: "on-use" }, { ...AGENT_ACCOUNTS, lookup: "on-use" }, { ...AGENT_DELEGATIONS, lookup: "on-use" }, OUTBOUND_MAIL, TIME, TASKS, AUTHORIZATION, MEMBERSHIPS, NOTIFICATIONS, LOCALIZATION, SERVER_SKILLS, DATA_EXPORTERS, REGION_POLICY, RESOURCE_LINKS], provides: [BUSY_TIME, CALL_EVENTS, CALENDAR_IMPORT_PORT, CALENDAR_OOO_PORT],
     resourceLinks: [calendarResourceLinks],
     configuration: translateSettings(calendarSettings, { "zh-CN": settingsZhCN }),
     models: [{ id: schedulingUse, kind: "chat", needs: ["structured-output"], sends: ["typed", "documents"], label: "Calendar scheduling suggestions",
@@ -533,7 +536,7 @@ export const calendar: ServerModule = {
       }
     });
     const coexistence = createCalendarCoexistence({
-      origin: context.config.url ?? `http://localhost:${context.config.port}`,
+      origin: workspaceOrigin(context.config),
       repository: services.find(CALENDAR_COEXISTENCE_REPOSITORY) ?? memoryCalendarCoexistence(),
       calendarRepository: repository,
       notifications: () => services.find(NOTIFICATIONS),
@@ -545,7 +548,7 @@ export const calendar: ServerModule = {
         if (!context.config.url || !registry) throw new WorkspaceError("precondition_failed", "A public workspace URL is required to share a meeting link.");
         const { meeting } = await registry.execute("meet.meeting.get", { meeting: meetingId }, caller) as { meeting: { code: string } };
         if (!MEETING_CODE.test(meeting.code)) throw new WorkspaceError("unavailable", "The meeting has no join code.");
-        return new URL(`/#/meet/${meeting.code}`, context.config.url).href;
+        return new URL(`/#/meet/${meeting.code}`, workspaceOrigin(context.config)).href;
       },
       access,
       events: services.get(EVENTS),
@@ -707,7 +710,7 @@ export const calendar: ServerModule = {
     });
     // What else makes people busy, such as a to-do's planned block, is asked of the module that keeps it (CAL-023).
     const busySources: BusySource[] = [];
-    const publishedBookings = publicBookings({ repository, localization: services.find(LOCALIZATION), time, tasks: services.find(TASKS), memberships, busySources, isOn: context.isOn, origin: context.config.url,
+    const publishedBookings = publicBookings({ repository, localization: services.find(LOCALIZATION), time, tasks: services.find(TASKS), memberships, busySources, isOn: context.isOn, origin: workspaceOrigin(context.config),
       addresses: () => services.find(IDENTITY)?.methods().some(method => method.kind !== "local") ? services.find(ACCOUNT_ADDRESSES) : undefined,
       meetings: () => services.find(APPOINTMENT_MEETINGS), meetingSync: () => services.find(MEET_ATTENDEE_SYNC),
       mail: () => services.find(OUTBOUND_MAIL), events: services.get(EVENTS) });
@@ -822,6 +825,11 @@ export const calendar: ServerModule = {
       },
     });
     const configuration = services.find(CONFIGURATION);
+    const external = externalInvitations({
+      localization: services.find(LOCALIZATION), time, memberships, meetings: () => services.find(APPOINTMENT_MEETINGS), mail: () => services.find(OUTBOUND_MAIL),
+      trustedDomains: () => services.find(TRUSTED_DOMAINS),
+      sender: async workspace => configuration?.value<string>("outbound.from.address", placesOf(workspace)),
+    });
     const defaultReminderMinutes = async (workspace: string) =>
       await configuration?.value<number>("calendar.defaultReminderMinutes", placesOf(workspace)) ?? DEFAULT_MEETING_REMINDER_MINUTES;
     const defaultConferencing = async (workspace: string) =>
@@ -833,6 +841,7 @@ export const calendar: ServerModule = {
     return {
       capabilities: [
         ...eventCapabilities({
+          external,
           maxDurationMinutes: async workspace => configuration?.value<number>("rtc.maxCallDurationMinutes", placesOf(workspace)),
           knowledge: () => services.find(BITEMPORAL_KNOWLEDGE_PORT), documents: () => services.find(DOCUMENTS), repository, access, reminders, events: services.get(EVENTS), time, busySources, personalTime, enabled: workspace => context.isOn(workspace, { fresh: true }), defaultConferencing, defaultReminderMinutes, workingLocationEnabled, models: () => services.find(MODELS), registry: () => services.find(CAPABILITIES), agentAccounts: () => services.find(AGENT_ACCOUNTS), delegations: () => services.find(AGENT_DELEGATIONS), meetAttendeeSync: () => services.find(MEET_ATTENDEE_SYNC), addressBook: () => services.find(ADDRESS_BOOK), addressBookDirectory: () => services.find(ADDRESS_BOOK_DIRECTORY), writeExternalEvent: coexistence.tryWriteCreatedEvent, queueGoogleCancellation: coexistence.queueGoogleCancellation, ...(memberships ? { memberships } : {}), ...(invitations ? { invitations } : {}) }),
         ...calendarCapabilities(repository, services.get(EVENTS), time),

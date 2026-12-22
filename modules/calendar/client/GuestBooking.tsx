@@ -6,7 +6,7 @@ import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { useFormatLocale, displayTimeZone } from "@open-workspace/client-core/localization";
 import { Modal } from "@open-workspace/client-core/shell";
 import { Button } from "@open-workspace/client-core/ui/Button";
-import { Clock3, Users, Video } from "@open-workspace/client-core/ui/icons";
+import { ChevronDown, Clock3, Globe, Users, Video } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { API } from "@open-workspace/core/api";
 import { addDays, createTimeService } from "@open-workspace/intl/time";
@@ -149,16 +149,18 @@ function Available({ id }: { id: string }) {
   function close() { if (!pending) { choose(undefined); setNotice(""); } }
   return <div className="cb-public">
     <header>
-      <h2><PersonChip name={host} size={36}/></h2>
+      <h2><PersonChip name={host} size={40}/></h2>
       <h1>{info?.title ?? t("calendar.booking.page")}</h1>
-      {info && <div className="cb-duration"><Clock3 size={20}/>{t("calendar.booking.duration", { count: info.durationMinutes })}</div>}
-      {info && info.conferencing !== "none" && <div className="cb-duration"><Video size={20}/>{t("calendar.booking.videoHint")}</div>}
+      {info && <div className="cb-details">
+        <span><Clock3 size={20} aria-hidden/>{t("calendar.booking.duration", { count: info.durationMinutes })}</span>
+        {info.conferencing !== "none" && <span><Video size={20} aria-hidden/>{t("calendar.booking.videoHint")}</span>}
+      </div>}
       {info?.description && <div className="cb-description">{info.descriptionLines?.length
         ? <BookingDescription lines={info.descriptionLines}/> : info.description}</div>}
     </header>
     <section className="cb-calendar">
       <div className="cb-toolbar"><h2>{t("calendar.booking.select")}</h2>
-        <label className="cb-zone">{zoneText}
+        <label className="cb-zone"><Globe size={18} aria-hidden/><span>{zoneText}</span><ChevronDown size={18} aria-hidden/>
           <SelectControl aria-label={t("calendar.timeZone")} value={zone} onChange={e => {
             const next = e.target.value;
             navigate(date === time.today(zone) ? time.today(next) : date);

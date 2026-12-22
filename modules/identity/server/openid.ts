@@ -238,6 +238,7 @@ export function signingKeys(options: { repository: AppsRepository; secrets?: Sec
 export interface SignInServiceOptions {
   /** The page's address; its origin is the issuer. */
   page: URL;
+  pageOrigin?(request: IncomingMessage): string | undefined;
   repository: AppsRepository;
   memberships: Memberships;
   configuration?: ConfigurationService;
@@ -411,7 +412,7 @@ export function signInService(options: SignInServiceOptions) {
         reply.header("Cache-Control", "no-store");
         const raw = (request.method === "POST" ? request.body : request.query) as Record<string, unknown> | undefined;
         const value = (name: string) => typeof raw?.[name] === "string" && raw[name] !== "" ? raw[name] as string : undefined;
-        const fromPage = request.method === "POST" && request.headers.origin === page.origin && (raw?.confirm === true || raw?.confirm === "true");
+        const fromPage = request.method === "POST" && request.headers.origin === (options.pageOrigin?.(request.raw) ?? page.origin) && (raw?.confirm === true || raw?.confirm === "true");
         const refuse = (message: string) => reply.code(400).type("text/plain; charset=utf-8").send(`This request to sign out cannot be used: ${message}`);
         const now = Date.now();
         const hintText = value("id_token_hint");

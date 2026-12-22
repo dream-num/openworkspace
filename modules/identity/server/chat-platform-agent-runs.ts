@@ -1,3 +1,4 @@
+import { workspacePage } from "@open-workspace/server-core/address";
 import { platformMentionReply, type DelegatedPlatformMention } from "@open-workspace/core/chat-platform-grants";
 import { chatPlatformEvents } from "@open-workspace/core/chat-platform-installations";
 import { platformAgentRunTask, platformAgentRunTaskSchema, type PlatformAgentRunTask } from "@open-workspace/core/chat-platform-runs";
@@ -113,7 +114,7 @@ export function registerPlatformAgentRuns(server: ServerContext, services: Servi
       if (!connector) throw new WorkspaceError("not_configured", "The chat platform is not installed.");
       const hours = await settings?.value<number>(platformTaskInputHours.key, { organization: context.workspace }) ?? platformTaskInputHours.default;
       try {
-        await reportPlatformRun(runs, run, tasks, store, grants, now, original.row.id, connector, original.mention, server.config.url, hours * 3_600_000,
+        await reportPlatformRun(runs, run, tasks, store, grants, now, original.row.id, connector, original.mention, workspacePage(server.config), hours * 3_600_000,
           agents, services.find(INSIDE_AGENT_FEED)?.identity, () => services.find(AI_FEEDBACK_PORT));
       } catch (error) {
         if (error instanceof RetryLater || !sendPrivate || !connector.supports.privateReplies) throw error;

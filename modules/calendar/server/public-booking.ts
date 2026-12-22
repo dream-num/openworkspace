@@ -22,6 +22,7 @@ import type { ServerContext } from "@open-workspace/server-core/module";
 import { BoundedRateLimiter, clientIpAddress, parseTrustedProxies } from "@open-workspace/server-core/transport";
 import { syncAttachedMeetings } from "./attachments.ts";
 import { primaryOwner } from "./access.ts";
+import { withdrawGuests } from "./external-invitations.ts";
 import { appointmentBlocks, appointmentSlots, type BusyAppointment } from "./booking-slots.ts";
 import type { AppointmentScheduleRecord, CalendarRepository, EventRecord, GuestAppointmentRecord } from "./repository.ts";
 
@@ -167,8 +168,9 @@ export function publicBookings({ repository, localization, time, tasks, membersh
         const join = current.meetingCode && event.attachments?.some(item => item.id === current.meeting && item.type === appointmentMeetingType)
           ? new URL(`/#/meet/${current.meetingCode}`, origin).href : undefined;
         const t = await guestTexts(workspace);
+        const personal = event.guestInvites?.some(entry => entry.meeting === current.meeting && entry.email === current.email);
         await send({ to: current.email, subject: t("calendar.bookMail.reminder", { title: current.title }),
-          text: [t("calendar.bookMail.heading"), ...details(t, current), current.description, join, t("calendar.bookMail.change")].filter(Boolean).join("\n") });
+          text: [t("calendar.bookMail.heading"), ...details(t, current), current.description, personal ? t("calendar.bookMail.visitorReminder") : join, t("calendar.bookMail.change")].filter(Boolean).join("\n") });
         // Retire earlier leads too. Other workers can claim those stale jobs after this transaction.
         await store.putBooking({ ...current, reminderMinutes: current.reminderMinutes?.filter(value => value < lead) });
       };
@@ -225,6 +227,7 @@ export function publicBookings({ repository, localization, time, tasks, membersh
         const meeting = schedule.conferencing === "none" ? undefined
           : await meet!.reserve(context, { title: schedule.title, start: firstAt, end: lastAt, timeZone: schedule.timeZone });
         const event = randomUUID(), secret = randomBytes(32).toString("base64url");
+        const pass = meeting ? await meet?.inviteGuest?.(context, meeting.id, input.email) : undefined;
         const leads = schedule.reminderMinutes?.filter(lead => firstAt - lead * 60_000 > now) ?? [];
         if (leads.length && !tasks) throw unavailable();
         const booking: GuestAppointmentRecord = { ...slot, publicId, id: randomUUID(), event, organizerEmail, meeting: meeting?.id, meetingCode: meeting?.code, cancelled: false,
@@ -237,6 +240,7 @@ export function publicBookings({ repository, localization, time, tasks, membersh
         const description = [contact, schedule.description].filter(Boolean).join("\n\n").slice(0, 8000);
         const record: EventRecord = { id: event, workspace: schedule.workspace, calendar: schedule.calendar, series: { uid: event, time: { kind: "instant", ...slot } },
           title: schedule.title, description, location: join ?? "", busy: true, visibility: "private", attendees: [],
+          ...(pass && meeting ? { guestInvites: [{ meeting: meeting.id, email: input.email, id: pass.id }] } : {}),
           attachments: meeting ? [{ type: appointmentMeetingType, id: meeting.id }] : [], firstAt, lastAt, version: 1, createdBy: schedule.owner, createdAt: now, updatedAt: now };
         await store.putEvent(record);
         if (meeting) await syncAttachedMeetings(meetingSync(), context, record);
@@ -250,8 +254,8 @@ export function publicBookings({ repository, localization, time, tasks, membersh
         const signedIn = new URL(`/#/calendar/booking/${booking.id}`, origin).href;
         const t = await guestTexts(booking.workspace);
         await send({ to: input.email, subject: t("calendar.bookMail.confirmation", { title: schedule.title }),
-          calendar: invitation(booking, "REQUEST", join),
-          text: [...details(t, booking), ...(schedule.description ? [schedule.description] : []), ...(join ? [t("calendar.bookMail.join"), join] : []),
+          calendar: invitation(booking, "REQUEST", pass?.link ?? join),
+          text: [...details(t, booking), ...(schedule.description ? [schedule.description] : []), ...(pass ? [pass.link, t("calendar.bookMail.passcode", { password: pass.password })] : join ? [t("calendar.bookMail.join"), join] : []),
             t("calendar.bookMail.privacy"),
             t("calendar.bookMail.guest"), manage, t("calendar.bookMail.account"), signedIn].join("\n") });
         return receipt(booking);
@@ -264,6 +268,7 @@ export function publicBookings({ repository, localization, time, tasks, membersh
     if (!current.cancelled) {
       const event = await store.event(current.workspace, current.event);
       if (event?.calendar === current.calendar) {
+        await withdrawGuests(meetings(), current.workspace, event.guestInvites);
         await syncAttachedMeetings(meetingSync(), context, event, true);
         await store.removeEvent(current.workspace, current.event);
         await events.publish(context, "calendar.event.deleted", { calendar: current.calendar, event: current.event, scope: "all" }, { subject: current.calendar });
@@ -311,8 +316,14 @@ export function publicBookings({ repository, localization, time, tasks, membersh
     const hash = digest(token);
     const known = await repository.managedBooking(hash);
     if (!known || !await isOn(known.workspace)) throw missing();
-    if (!cancel) return { ...receipt(known), cancelled: known.cancelled, publicId: known.publicId,
-      ...(!known.cancelled && { name: known.name, email: known.email, meetingCode: known.meetingCode }) };
+    if (!cancel) {
+      const view = { ...receipt(known), cancelled: known.cancelled, publicId: known.publicId };
+      if (known.cancelled) return view;
+      const event = known.meeting && await repository.event(known.workspace, known.event);
+      const attached = event && event.attachments?.some(item => item.id === known.meeting && item.type === appointmentMeetingType);
+      const guest = attached && event.guestInvites?.find(entry => entry.meeting === known.meeting && entry.email === known.email);
+      return { ...view, name: known.name, email: known.email, ...(attached && { meetingCode: known.meetingCode }), ...(guest && { guestInvite: guest.id }) };
+    }
     const previous = await repository.atomically(async store => {
       const current = await store.managedBooking(hash);
       if (!current || !await isOn(current.workspace, { fresh: true })) throw missing();

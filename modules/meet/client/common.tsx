@@ -3,7 +3,7 @@ import { Avatar as PersonAvatar } from "@open-workspace/client-core/PersonAvatar
 import type { CSSProperties } from "react";
 import type { ListeningState } from "@open-workspace/core/call";
 import type { AttendeeAgentView } from "@open-workspace/core/call-agent";
-import type { MeetExternalInvite, MeetingAutoCapture } from "@open-workspace/core/call-management";
+import type { GuestLinkPolicy, MeetExternalInvite, MeetingAutoCapture } from "@open-workspace/core/call-management";
 
 import "./avatar.css";
 
@@ -38,6 +38,8 @@ export interface MeetingView {
   start?: number; end?: number; timeZone: string; recurrence?: string; access: "open" | "trusted" | "restricted"; guests: boolean;
   allowAttendingAgents?: boolean;
   autoCapture?: MeetingAutoCapture;
+  guestPasscodes?: boolean;
+  guestLink?: GuestLinkPolicy;
   lobby?: { count: number; people: { id: string; name: string; picture?: string }[] };
   externalInvitees?: MeetExternalInvite[];
   attendingAgents?: AttendeeAgentView[];

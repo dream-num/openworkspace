@@ -95,6 +95,7 @@ export const ownAccountSettings: ConfigDefinition[] = [{
 export interface OwnAccountsOptions {
   localization?: LocalizationService;
   page: URL;
+  pageOrigin?(request: FastifyRequest["raw"]): string | undefined;
   repository: AccountsRepository;
   apps: AppsRepository;
   memberships: Memberships;
@@ -146,7 +147,10 @@ const ACTIVATION_INVALID = (): Refusal => new Refusal(404, { message: "This acti
 export function ownAccounts(options: OwnAccountsOptions) {
   const { page, repository, memberships, configuration, secrets, mail, events, audit } = options;
   const clock = options.now ?? (() => Date.now());
-  const expected = { origin: page.origin, rpId: page.hostname };
+  const expected = (request: FastifyRequest) => {
+    const origin = options.pageOrigin?.(request.raw) ?? page.origin;
+    return { origin, rpId: new URL(origin).hostname };
+  };
   const setting = async <T extends ConfigValue,>(key: string, fallback: T, at?: { organization: string }): Promise<T> => {
     const value = await configuration?.value<T>(key, at).catch(() => undefined);
     return value === undefined || value === null ? fallback : value;
@@ -428,7 +432,7 @@ export function ownAccounts(options: OwnAccountsOptions) {
         async handler(request, reply) {
           reply.header("Cache-Control", "no-store");
           // Only the workspace's own page signs people in or changes their ways in: a page elsewhere is refused.
-          if (request.headers.origin !== page.origin) return reply.code(403).send({ message: "Only the workspace's own page can do this." });
+          if (request.headers.origin !== expected(request).origin) return reply.code(403).send({ message: "Only the workspace's own page can do this." });
           try {
             const answer = await handle(request, reply, clock());
             return reply.send(answer ?? { step: "done" });
@@ -495,7 +499,7 @@ export function ownAccounts(options: OwnAccountsOptions) {
         const challenge = random();
         await repository.sweep(now, now - CEREMONY_LIFE * 2);
         await repository.putAttempt({ state: sha256(challenge), method: "passkey-get", memo: "{}", returnTo: "", createdAt: now });
-        return { challenge, rpId: expected.rpId, timeout: CEREMONY_LIFE, userVerification: "required", allowCredentials: [] } satisfies PasskeyRequest;
+        return { challenge, rpId: expected(request).rpId, timeout: CEREMONY_LIFE, userVerification: "required", allowCredentials: [] } satisfies PasskeyRequest;
       });
 
     route<{ credential?: PasskeyAssertion }>("POST", accountRoutes.passkey, "Sign in with a passkey",
@@ -528,7 +532,7 @@ export function ownAccounts(options: OwnAccountsOptions) {
         let signCount: number;
         let backupEligible: boolean;
         try {
-          ({ signCount, backupEligible } = verifyAssertion(credential!, challengeOf(credential!.response.clientDataJSON)!, stored, expected));
+          ({ signCount, backupEligible } = verifyAssertion(credential!, challengeOf(credential!.response.clientDataJSON)!, stored, expected(request)));
         } catch (error) {
           if (error instanceof PasskeyError) throw await refused(stored.userId, stored.id, "verification_failed");
           throw error;
@@ -821,7 +825,7 @@ export function ownAccounts(options: OwnAccountsOptions) {
         await repository.sweep(now, now - CEREMONY_LIFE * 2);
         await repository.putAttempt({ state: sha256(challenge), method: "passkey-create", memo: JSON.stringify(memo), returnTo: "", createdAt: now });
         return {
-          challenge, rp: { id: expected.rpId, name: "Open Workspace" },
+          challenge, rp: { id: expected(request).rpId, name: "Open Workspace" },
           user: { id: Buffer.from(user.id).toString("base64url"), name: user.email, displayName: user.name },
           pubKeyCredParams: ALGORITHMS.map((alg) => ({ type: "public-key" as const, alg })),
           // A security key is carried, not synced by a device's account: the browser is asked for one of those.
@@ -831,11 +835,11 @@ export function ownAccounts(options: OwnAccountsOptions) {
       });
 
     /** A new passkey's answer checked against its ceremony, for this purpose. */
-    async function registered(credential: PasskeyAttestation | undefined, purpose: "create" | "add" | "activate", now: number) {
+    async function registered(request: FastifyRequest, credential: PasskeyAttestation | undefined, purpose: "create" | "add" | "activate", now: number) {
       const challenge = challengeOf(credential?.response?.clientDataJSON);
       const memo = await ceremony(challenge, "passkey-create", now);
       if (!memo || memo.purpose !== purpose) throw new Refusal(400, { message: "The passkey took too long, or answered another request. Try again.", reason: "wrong" });
-      const passkey = verifyRegistration(credential!, challenge!, expected);
+      const passkey = verifyRegistration(credential!, challenge!, expected(request));
       if (await repository.passkey(passkey.id)) throw new Refusal(409, { message: "That passkey is in use already.", reason: "exists" });
       return { passkey, memo };
     }
@@ -938,7 +942,7 @@ export function ownAccounts(options: OwnAccountsOptions) {
           passwordHash = await hashPassword(request.body.password);
           passwordLength = [...request.body.password].length;
         } else if (request.body?.credential) {
-          const answer = await registered(request.body.credential, "activate", now);
+          const answer = await registered(request, request.body.credential, "activate", now);
           if (answer.memo.activationId !== found.record.id || answer.memo.user !== found.record.userId) {
             throw new Refusal(400, { message: "The passkey was made for another activation request.", reason: "wrong" });
           }
@@ -1025,7 +1029,7 @@ export function ownAccounts(options: OwnAccountsOptions) {
           password = await hashPassword(request.body.password);
           passwordLength = [...request.body.password].length;
         } else if (request.body?.credential) {
-          const answer = await registered(request.body.credential, "create", now);
+          const answer = await registered(request, request.body.credential, "create", now);
           if (answer.memo.link !== link.hash) throw new Refusal(400, { message: "The passkey was made for another link.", reason: "wrong" });
           passkey = answer.passkey;
           id = String(answer.memo.user);
@@ -1085,7 +1089,7 @@ export function ownAccounts(options: OwnAccountsOptions) {
       async (request, _reply, now) => {
         const holder = await enrollingHolder(request);
         await canAddWayIn(holder, repository, now);
-        const { passkey, memo } = await registered(request.body?.credential, "add", now);
+        const { passkey, memo } = await registered(request, request.body?.credential, "add", now);
         if (memo.user !== holder.user.id) throw new Refusal(400, { message: "The passkey was made for another account.", reason: "wrong" });
         await saveWayIn(holder, async (store) => {
           await store.putPasskey({ ...passkey, userId: holder.user.id, name: passkeyName(request.body?.name), createdAt: now });

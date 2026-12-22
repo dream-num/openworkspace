@@ -1,3 +1,4 @@
+import { workspacePage } from "@open-workspace/server-core/address";
 import { createHash, randomBytes } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import { routes } from "@open-workspace/core/api";
@@ -53,7 +54,7 @@ export async function installationSignIn(config: Config, repository: AccountsRep
       if (servesApi) await store.putUser({ id: LOCAL_USER, name: "Local user" }, Date.now());
       return;
     }
-    const page = new URL(config.url ?? "http://" + host + ":" + config.port);
+    const page = new URL(workspacePage(config) ?? "http://" + host + ":" + config.port);
     if (!loopback.has(host) || !loopback.has(page.hostname) || !["http:", "https:"].includes(page.protocol)) {
       throw new SettingError("First installation sign-in requires a loopback address. Configure OIDC for a shared installation.");
     }

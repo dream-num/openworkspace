@@ -207,7 +207,7 @@ export default {
   "admin.posture.transport.https.recommendation": "使用 HTTPS 部署工作区并启用强制加密连接，让登录、API 调用和 SCIM 请求都通过 TLS 传输。",
   "admin.posture.transport.https.pass": "已启用 HTTPS 和 HSTS，拒绝未加密请求。",
   "admin.posture.transport.https.off": "组织尚未强制使用加密连接（TLS/HSTS）。",
-  "admin.posture.transport.https.url": "已要求使用加密连接，但 WORKSPACE_URL 未配置为 https://。",
+  "admin.posture.transport.https.url": "已要求使用加密连接，但 工作区地址未使用 HTTPS。",
   "admin.posture.transport.https.current": "强制加密：{enabled}，部署协议：{scheme}",
   "admin.posture.auth.password_policy.title": "加强组织的密码政策",
   "admin.posture.auth.password_policy.recommendation": "将密码最短长度设为至少 12 个字符，启用强密码检查并禁止重复使用密码。",

@@ -57,7 +57,7 @@ test("default first start installs every built feature with zero prompts; --inte
   assert.deepEqual(started.features, ["admin", "drive", "identity", "mail", "office"]);
   assert.ok(said.some((line) => line.includes("The core is always installed: Identity, Admin, Drive")));
   assert.ok(!said.some((line) => line.includes("Contacts")), "a planned feature is not offered");
-  assert.deepEqual(started.variables, { WORKSPACE_AUTH: "accounts", WORKSPACE_URL: "http://localhost:3010", WORKSPACE_MODULES: "admin,files,drive,office,exchange,mail,platformwork" });
+  assert.deepEqual(started.variables, { WORKSPACE_AUTH: "accounts", WORKSPACE_MODULES: "admin,files,drive,office,exchange,mail,platformwork" });
   assert.deepEqual(JSON.parse(readFileSync(join(data, INSTALLATION_FILE), "utf8")).features, started.features);
 
   // A later start asks nothing, and the environment keeps what it says.
@@ -65,7 +65,7 @@ test("default first start installs every built feature with zero prompts; --inte
   const later = await prepareStart({ data, env: { WORKSPACE_AUTH: "oidc", PORT: "3999" }, catalog, modules, io: again.io });
   assert.equal(later.first, false);
   assert.deepEqual(again.said, []);
-  assert.deepEqual(later.variables, { WORKSPACE_URL: "http://localhost:3999", WORKSPACE_MODULES: "admin,files,drive,office,exchange,mail,platformwork" });
+  assert.deepEqual(later.variables, { WORKSPACE_MODULES: "admin,files,drive,office,exchange,mail,platformwork" });
 });
 
 test("the same choices are flags and a file, and nothing is asked (SET-001, SUT-11)", async (context) => {
@@ -104,13 +104,9 @@ test("a restart keeps a configured deployment link whose target is missing", { s
   assert.equal((await prepareStart({ ...options, env: { WORKSPACE_CONFIG_FILE: "operator.json" } })).variables.WORKSPACE_CONFIG_FILE, undefined);
 });
 
-test("the address people open follows a network address the server listens on, this machine's for every address, and is localhost otherwise", async (context) => {
-  const root = place(context);
-  const quiet = person([]);
-  assert.equal((await prepareStart({ data: join(root, "a"), yes: true, env: { HOST: "192.168.1.20", PORT: "4000" }, catalog, modules, io: quiet.io })).variables.WORKSPACE_URL, "http://192.168.1.20:4000");
-  assert.equal((await prepareStart({ data: join(root, "b"), yes: true, env: { HOST: "0.0.0.0" }, catalog, modules, io: quiet.io, addresses: () => "10.0.0.7" })).variables.WORKSPACE_URL, "http://10.0.0.7:3010");
-  assert.equal((await prepareStart({ data: join(root, "c"), yes: true, env: { HOST: "::" }, catalog, modules, io: quiet.io, addresses: () => undefined })).variables.WORKSPACE_URL, "http://localhost:3010");
-  assert.equal((await prepareStart({ data: join(root, "d"), yes: true, env: {}, catalog, modules, io: quiet.io })).variables.WORKSPACE_URL, "http://localhost:3010");
+test("the installer leaves address selection to the platform", async context => {
+  const started = await prepareStart({ data: place(context), yes: true, env: { HOST: "0.0.0.0" }, catalog, modules, io: person([]).io });
+  assert.equal(started.variables.WORKSPACE_URL, undefined);
 });
 
 test("a module of no feature is the platform's and always loads; fixtures and planned modules never do", () => {

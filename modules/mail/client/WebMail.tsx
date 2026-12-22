@@ -1,3 +1,4 @@
+import { workspaceOrigin } from "@open-workspace/client-core/server";
 import { DateRangeFields } from "@open-workspace/client-core/ui/DateRangeField";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
@@ -1155,7 +1156,7 @@ export default function WebMail({ app, route }: AppPageProps) {
       const cached = local?.id === kept.id ? local : undefined;
       setDraft({
         groupFrom: kept.groupFrom ?? cached?.groupFrom, send: cached?.send ?? newSend(), mode: "draft", id: kept.id, from: current.address, to: kept.to.join(", "), cc: kept.cc.join(", "), bcc: kept.bcc.join(", "), subject: kept.subject,
-        ...reopenDraftBody(kept.text, window.location.origin, cached, kept.html), inReplyTo: kept.inReplyTo,
+        ...reopenDraftBody(kept.text, workspaceOrigin(), cached, kept.html), inReplyTo: kept.inReplyTo,
         attachments: kept.attachments.map((file) => ({ name: file.name, type: file.type, size: file.size, blobId: file.blobId })),
       });
     }, (failure) => { if (request === openingDraft.current) setNotice(errorText(failure)); });

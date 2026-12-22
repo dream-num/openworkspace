@@ -1,3 +1,4 @@
+import { workspaceAddresses, workspaceOrigin } from "@open-workspace/server-core/address";
 import { agentRequest, agentTools } from "@open-workspace/server-core/agent-access";
 import type { IncomingMessage } from "node:http";
 import { routes } from "@open-workspace/core/api";
@@ -81,8 +82,8 @@ export interface McpOptions {
 export function serveTools({ app, config, identify }: ServerContext, registry: CapabilityRegistry, options: McpOptions) {
   const hosts = [...new Set([config.host, "127.0.0.1", "localhost", "[::1]"])].map((host) => `${host}:${config.port}`);
   // With accounts, programs reach the server at the address people open it at.
-  const page = config.auth !== "local" && config.url && URL.canParse(config.url) ? new URL(config.url) : undefined;
-  if (page) hosts.push(page.host);
+  const page = config.auth !== "local" ? new URL(workspaceOrigin(config)) : undefined;
+  if (page) hosts.push(...workspaceAddresses(config).map(address => new URL(address).host));
   const challenge = page ? `Bearer resource_metadata="${page.origin}${routes.resourceMetadata}${routes.mcp}"` : undefined;
   const instructions = skillText(options.instructions, "mcp");
   /** The skills the caller is told of, as MCP serves them. Read for each request: parts add theirs as they start. */
@@ -95,7 +96,7 @@ export function serveTools({ app, config, identify }: ServerContext, registry: C
     description: "Streamable HTTP without sessions: each POST carries one JSON-RPC request. `toolsets` chooses the tools listed: core when absent, agent for on-demand discovery and paged context, others by module or purpose, or all.",
     querystring: { type: "object", properties: { toolsets: { type: "string", description: "The toolsets to list, separated by commas, such as core,flows, or all." } } },
   };
-  const address = page?.origin ?? new URL(config.url ?? `http://localhost:${config.port}`).origin;
+  const address = page?.origin ?? workspaceOrigin(config);
   app.get<{ Params: { ticket: string } }>(`${routes.mcp}/downloads/:ticket`, { schema: { hide: true } }, async (request, reply) => {
     if (!request.headers.host || !hosts.includes(request.headers.host)) return reply.code(403).send(failure("This Host is not allowed."));
     let principal;

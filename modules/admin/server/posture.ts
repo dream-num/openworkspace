@@ -1,3 +1,4 @@
+import { workspacePage } from "@open-workspace/server-core/address";
 import { passwordPolicyKeys, signInRequirementKeys } from "@open-workspace/core/accounts";
 import type { ConfigValue } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
@@ -101,7 +102,7 @@ export function securityPostureCapabilities(options: SecurityPostureOptions): Ca
         retention ? retention.listHolds(context).catch(() => []) : Promise.resolve([]),
       ]);
 
-      const deploymentHttps = Boolean(config.url && config.url.toLowerCase().startsWith("https://"));
+      const deploymentHttps = Boolean(workspacePage(config)?.startsWith("https://"));
       const mfaEnforced = secondStep === "required" || securityKey === "required";
       const ssoEnabled = (identitySignal?.enabledSsoProviderCount ?? 0) > 0 || Boolean(config.oidc.issuer);
       const pwStrongEnough = pwMinLength >= 12 && pwStrong && !pwReuse;

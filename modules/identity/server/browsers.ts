@@ -138,6 +138,7 @@ export function checkProofClaims(claims: Record<string, unknown>, target: ProofT
 
 export interface BrowsersOptions {
   page: URL;
+  pageOrigin?(request: IncomingMessage): string | undefined;
   repository: AccountsRepository;
   browsers: BrowsersRepository;
   memberships: Memberships;
@@ -156,7 +157,10 @@ const personIn = (workspace: string, holder: SessionHolder, requestId: string): 
 export function browsersServer(options: BrowsersOptions) {
   const { page, repository, browsers, memberships, holderOf } = options;
   const now = options.now ?? Date.now;
-  const expected: Expected = { origin: page.origin, rpId: page.hostname };
+  const expectedFor = (request: IncomingMessage): Expected => {
+    const origin = options.pageOrigin?.(request) ?? page.origin;
+    return { origin, rpId: new URL(origin).hostname };
+  };
   const secure = page.protocol === "https:";
   const boundCookie = secure ? "__Host-ow_bound" : "ow_bound";
   /** What each request proved, once: a proof's id is taken the first time, and every later ask of the same request gets the same answer. */
@@ -172,7 +176,7 @@ export function browsersServer(options: BrowsersOptions) {
   async function checkedProof(request: IncomingMessage, at: number) {
     const header = request.headers[PROOF_HEADER];
     const { jwk, claims } = readSignedJwt(Array.isArray(header) ? header[0] : header, PROOF_TYPE);
-    const { jti, nonce } = checkProofClaims(claims, { method: request.method ?? "GET", path: pathOf(request), origin: page.origin, now: at });
+    const { jti, nonce } = checkProofClaims(claims, { method: request.method ?? "GET", path: pathOf(request), origin: expectedFor(request).origin, now: at });
     if (!await browsers.find(nonce, "nonce", at)) throw refuse("The proof's nonce was not given here or ran out: ask for a new one.");
     const key = thumbprint(jwk);
     if (!await browsers.claim(hex(`${key}\n${jti}`), "proof", at + PROOF_AGE_MS + PROOF_SKEW_MS, at)) throw refuse("The proof was used before.");
@@ -308,7 +312,7 @@ export function browsersServer(options: BrowsersOptions) {
    * Checks a WebAuthn answer to a challenge this server gave the person for this key: a new authenticator's attestation,
    * which is registered, or an assertion of one of theirs. Throws a PasskeyError or a ProofError.
    */
-  async function webauthn(user: SessionHolder["user"], key: string, answer: { attestation?: unknown; assertion?: unknown }, at: number) {
+  async function webauthn(expected: Expected, user: SessionHolder["user"], key: string, answer: { attestation?: unknown; assertion?: unknown }, at: number) {
     const credential = (answer.assertion ?? answer.attestation) as { response?: { clientDataJSON?: unknown } } | undefined;
     const challenge = challengeOf(credential?.response?.clientDataJSON);
     if (!challenge || challenge.length > 256) throw new PasskeyError("The WebAuthn answer carries no challenge.");
@@ -409,11 +413,11 @@ export function browsersServer(options: BrowsersOptions) {
         await repository.putAttempt({ state: hex(challenge), method: CHALLENGE_METHOD, memo: JSON.stringify({ user: holder.user.id, key }), returnTo: "", createdAt: now() });
         const known = await authenticatorsOf(holder.user.id);
         const get: PasskeyRequest = {
-          challenge, rpId: expected.rpId, timeout: CEREMONY_LIFE, userVerification: "required",
+          challenge, rpId: expectedFor(request.raw).rpId, timeout: CEREMONY_LIFE, userVerification: "required",
           allowCredentials: known.map((entry) => ({ type: "public-key", id: entry.id })),
         };
         const create: PasskeyCreation | undefined = known.length ? undefined : {
-          challenge, rp: { id: expected.rpId, name: "Open Workspace" },
+          challenge, rp: { id: expectedFor(request.raw).rpId, name: "Open Workspace" },
           user: { id: Buffer.from(holder.user.id).toString("base64url"), name: holder.user.email ?? holder.user.name, displayName: holder.user.name },
           pubKeyCredParams: ALGORITHMS.map((alg) => ({ type: "public-key" as const, alg })),
           authenticatorSelection: { residentKey: "required", requireResidentKey: true, userVerification: "required" },
@@ -457,7 +461,7 @@ export function browsersServer(options: BrowsersOptions) {
           jwk = stored.jwk;
           hardware = true;
         }
-        await webauthn(holder.user, key, { attestation: request.body?.attestation, assertion: request.body?.assertion }, at);
+        await webauthn(expectedFor(request.raw), holder.user, key, { attestation: request.body?.attestation, assertion: request.body?.assertion }, at);
         const known = await browsers.key(key);
         if (known && (known.user !== holder.user.id || known.revokedAt !== undefined)) throw new WorkspaceError("forbidden", "This browser's key was revoked. Clear the site's data in this browser to make a new one.");
         await browsers.putKey({
@@ -497,7 +501,7 @@ export function browsersServer(options: BrowsersOptions) {
         if (!bound) throw refuse("This browser carries no proof of an approved key.");
         const standing = await browsers.key(bound.key);
         if (!standing || standing.revokedAt !== undefined) throw new WorkspaceError("forbidden", "This browser was revoked or never asked for approval.");
-        await webauthn(holder.user, bound.key, { assertion: request.body?.assertion, attestation: request.body?.attestation }, at);
+        await webauthn(expectedFor(request.raw), holder.user, bound.key, { assertion: request.body?.assertion, attestation: request.body?.attestation }, at);
         await browsers.verified(bound.key, at);
         const workspace = await workspaceOf(holder);
         if (workspace) await record(personIn(workspace, holder, request.id), "identity.browser.verify", bound.key, { hardware: bound.hardware, address: addressOf(request.raw) });
@@ -527,7 +531,7 @@ export function browsersServer(options: BrowsersOptions) {
         if (holder.signedInAt === undefined || at - holder.signedInAt > minutes * MINUTE) {
           return reply.code(403).send({ code: "forbidden", message: `Sign in again first: revoking a browser needs a sign-in in the last ${minutes} minutes.`, detail: { signInAgain: true } });
         }
-        await webauthn(holder.user, key, { assertion: request.body?.assertion }, at);
+        await webauthn(expectedFor(request.raw), holder.user, key, { assertion: request.body?.assertion }, at);
         if (stored.revokedAt === undefined) {
           await browsers.revokeKey(key, holder.user.id, at);
           for (const organization of await memberships.of(holder.user.id).catch(() => [])) {
@@ -572,9 +576,9 @@ export function browsersServer(options: BrowsersOptions) {
       await browsers.proved(key, at);
       return cookie(boundCookie, value, { seconds: BOUND_CREDENTIAL_MS / 1000, secure });
     }
-    const sessionConfig = (key: string) => ({
+    const sessionConfig = (key: string, request: IncomingMessage) => ({
       session_identifier: key, refresh_url: browserRoutes.dbscRefresh,
-      scope: { origin: page.origin, include_site: false, scope_specification: [] },
+      scope: { origin: expectedFor(request).origin, include_site: false, scope_specification: [] },
       credentials: [{ type: "cookie", name: boundCookie, attributes: `Path=/; HttpOnly; SameSite=Lax${secure ? "; Secure" : ""}` }],
     });
     const dbscResponse = (request: FastifyRequest) => {
@@ -601,7 +605,7 @@ export function browsersServer(options: BrowsersOptions) {
         if (known && (known.user !== holder.user.id || known.revokedAt !== undefined)) throw refuse("This key is not the person's.");
         // Not verified yet: the page ties the person to it with WebAuthn before anything is asked for it.
         if (!known) await browsers.putKey({ id: key, user: holder.user.id, jwk: JSON.stringify(jwk), hardware: true, name: "Browser", system: "Unknown system", createdAt: at, verifiedAt: 0 });
-        return reply.header("Set-Cookie", await issueCredential(key, at)).send(sessionConfig(key));
+        return reply.header("Set-Cookie", await issueCredential(key, at)).send(sessionConfig(key, request.raw));
       } catch (error) {
         return refused(reply, error);
       }
@@ -633,7 +637,7 @@ export function browsersServer(options: BrowsersOptions) {
         if (thumbprint(jwk) !== stored.id) throw refuse("The answer is by another key.");
         const taken = typeof claims.jti === "string" ? await browsers.take(hex(claims.jti), "dbsc-challenge", at) : undefined;
         if (!taken || taken.key !== stored.id) throw refuse("The answer answers no challenge given here.");
-        return reply.header("Set-Cookie", await issueCredential(stored.id, at)).send(sessionConfig(stored.id));
+        return reply.header("Set-Cookie", await issueCredential(stored.id, at)).send(sessionConfig(stored.id, request.raw));
       } catch (error) {
         return refused(reply, error);
       }

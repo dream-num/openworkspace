@@ -1,3 +1,4 @@
+import { workspacePage } from "@open-workspace/server-core/address";
 import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { hostname } from "node:os";
@@ -216,7 +217,7 @@ export interface EnableOptions {
 export async function enableCluster(config: Config, target: EnableTarget, options: EnableOptions): Promise<EnableReport> {
   const log = options.log ?? (() => undefined);
   const environment = targetEnvironment(config, target);
-  const url = target.url?.trim() || config.url;
+  const url = target.url?.trim() || workspacePage(config);
   if (!url) throw new WorkspaceError("invalid_input", "Name the address people open the workspace at, which the next machines join through: --url https://work.example.com, or WORKSPACE_URL.");
   const address = target.address?.trim() || `${hostname()}:${CONTROL_PORT}`;
   if (!/^[^\s/]+:\d{1,5}$/.test(address)) throw new WorkspaceError("invalid_input", `The address is host:port, where the other machines reach this one, not ${address}.`);

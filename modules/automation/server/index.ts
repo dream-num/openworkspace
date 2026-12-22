@@ -1,3 +1,4 @@
+import { workspaceOrigin } from "@open-workspace/server-core/address";
 import type { Readable } from "node:stream";
 import { FORWARD_RULE_FLOWS } from "@open-workspace/server-core/forward-rule-flows";
 import { forwardingFlows } from "./forward-rule-flows.ts";
@@ -404,7 +405,7 @@ export const automationModule = (transport?: OutsideTransport): ServerModule => 
       runner: { wake: (workspace, run) => runner.wake(workspace, run), runContext: (run, causation) => runner.runContext(run, causation), taskContext: (run, causation) => runner.taskContext(run, causation) },
       // Where the server may make a request for someone else is one rule, the deployment's, for deliveries and for flows.
       rules: async () => ({ privateNetworks: await configuration?.value<boolean>("workspace.webhooks.privateAddresses") ?? false, loopback: context.config.testing }),
-      origin: () => new URL(context.config.url ?? `http://localhost:${context.config.port}`).origin,
+      origin: () => workspaceOrigin(context.config),
       on: (workspace) => context.isOn(workspace),
     }) : undefined;
     const notifications = services.find(NOTIFICATIONS);
@@ -423,12 +424,12 @@ export const automationModule = (transport?: OutsideTransport): ServerModule => 
       },
       runner: { wake: (workspace, run) => runner.wake(workspace, run) },
       rules: async () => ({ privateNetworks: await configuration?.value<boolean>("workspace.webhooks.privateAddresses") ?? false, loopback: context.config.testing }),
-      origin: () => new URL(context.config.url ?? `http://localhost:${context.config.port}`).origin,
+      origin: () => workspaceOrigin(context.config),
     }) : undefined;
     if (connectors) services.provide(OUTSIDE_CONNECTIONS_PORT, connectors.outsideConnectionsPort);
     services.find(REGION_POLICY)?.declareProviders("automation", async (workspace) => connectors ? connectors.placements(workspace) : []);
     // The AI steps (F2) ask a model through the models module alone, and make a file through the editors' own capability.
-    const origin = () => new URL(context.config.url ?? `http://localhost:${context.config.port}`).origin;
+    const origin = () => workspaceOrigin(context.config);
     const timeoutMs = (workspace: string) => value<number>("automation.mentionTimeoutMs", workspace);
     const dispatch = startMentionDispatch({ repository, registry, mentionable, now, origin, timeoutMs, transport, traces,
       credentials: () => services.find(TASK_CREDENTIALS), authorization: services.find(AUTHORIZATION), identity: services.find(IDENTITY), checkSending: connectors?.checkSending });

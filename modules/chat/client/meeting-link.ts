@@ -1,3 +1,4 @@
+import { workspaceOrigin } from "@open-workspace/client-core/server";
 import { MEETING_CODE } from "@open-workspace/core/meeting-code";
 
 /** Only a direct Google Meet URL may use the external meeting treatment. */
@@ -7,6 +8,7 @@ export function googleMeeting(url?: string): boolean {
 }
 
 export function workspaceMeeting(url: string): boolean {
-  const hash = url.startsWith("#") ? url : url.startsWith(location.origin + "/#") ? url.slice(location.origin.length + 1) : "";
+  const origin = !url.startsWith("#") && [workspaceOrigin(), location.origin].find(base => url.startsWith(base + "/#"));
+  const hash = origin ? url.slice(origin.length + 1) : url;
   return hash.startsWith("#/meet/") && MEETING_CODE.test(hash.slice(7).split("?")[0]);
 }

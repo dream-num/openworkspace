@@ -111,7 +111,7 @@ const fieldsInput: JsonSchema = { type: "array", minItems: 1, maxItems: 200, ite
 
 export interface BindingCapabilityOptions {
   bindings: Bindings;
-  /** The workspace's own address, `WORKSPACE_URL`, for links. */
+  /** The primary workspace address for links. */
   workspaceUrl?: string;
 }
 

@@ -75,6 +75,8 @@ export function BookingManagement({ reference, request, signedIn = false, backgr
       : <LoadingBar label={t("calendar.booking.loading")}/>}
   </section>;
   const guest = "publicId" in booking ? booking : undefined;
+  const meeting = guest?.meetingCode && encodeURIComponent(guest.meetingCode);
+  const join = meeting && (guest?.guestInvite ? `/#/meet-guest/${meeting}/${encodeURIComponent(guest.guestInvite)}` : `/#/meet/${meeting}`);
   const close = () => { if (!saving) location.replace(guest ? "#/bookings/" + guest.publicId : "#/calendar"); };
   return <>
     {guest && background?.(guest.publicId)}
@@ -86,7 +88,7 @@ export function BookingManagement({ reference, request, signedIn = false, backgr
       {!booking.cancelled && <>
         {guest && <div className="cb-booked-by"><Users size={20}/><div><h2>{t("calendar.booking.by")}</h2>
           <PersonChip name={guest.name} email={guest.email}/><br/>{guest.email}
-          {guest.meetingCode && <a href={`/#/meet/${encodeURIComponent(guest.meetingCode)}`} rel="noreferrer"><Video size={18}/>{t("calendar.booking.join")}</a>}
+          {join && <a href={join} rel="noreferrer"><Video size={18}/>{t("calendar.booking.join")}</a>}
         </div></div>}
         <div>{t("calendar.booking.change")}<br/>
           <Button ref={cancelButton} onClick={() => confirm(true)}>{t("calendar.booking.cancelAppointment")}</Button>

@@ -1,3 +1,4 @@
+import { workspaceOrigin } from "@open-workspace/server-core/address";
 import { join } from "node:path";
 import { attentionEvents } from "@open-workspace/core/attention";
 import { translateSettings } from "@open-workspace/core/configuration";
@@ -157,7 +158,7 @@ export const notifications: ServerModule = {
       // Notification mail goes through whatever sends the workspace's own mail; in a server for the tests whose fixture
       // catches it, to the fixture's outbox instead.
       mail: () => (config.testing && testOutbox.on ? testOutbox : undefined) ?? services.find(OUTBOUND_MAIL),
-      origin: () => config.url ? new URL(config.url).origin : `http://localhost:${config.port}`,
+      origin: () => workspaceOrigin(config),
       log: (error) => app.log.error(error),
     });
     service.catalog("notifications", { "en-US": english, "zh-CN": chinese });

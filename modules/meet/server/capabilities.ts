@@ -2,7 +2,7 @@ import { meetingConversationLinkSchema, meetingPostMinutesSettingsSchema } from 
 import { attendanceChange, attendanceReport, attendanceSelection, type AttendanceChange, type AttendanceSelection } from "@open-workspace/core/call-attendance";
 import { recordingQualities } from "@open-workspace/core/call-artifacts";
 import {
-  appearanceTouchUpLevels, hostDelegateRoles, meetExternalInviteSchema, meetUserPreferencesSchema, meetingAutoCaptureSchema,
+  appearanceTouchUpLevels, guestLinkModes, hostDelegateRoles, type GuestLinkMode, meetExternalInviteSchema, meetUserPreferencesSchema, meetingAutoCaptureSchema,
   type HostDelegateRole, type MeetUserPreferences,
 } from "@open-workspace/core/call-management";
 import { WorkspaceError } from "@open-workspace/core/errors";
@@ -65,6 +65,9 @@ const meetingSchema = {
     access: { enum: [...meetingAccess] }, guests: { type: "boolean" },
     allowAttendingAgents: { type: "boolean", description: "Whether invited organization members may send their personal agent to attend this meeting (AGH-190)." },
     autoCapture: meetingAutoCaptureSchema,
+    guestLink: { type: "object", description: "Visitor link policy for the hosts. Includes the current mode when a link exists.",
+      required: ["available", "openAllowed"], properties: { available: { type: "boolean" }, openAllowed: { type: "boolean" }, mode: { enum: [...guestLinkModes] } } },
+    guestPasscodes: { type: "boolean", description: "Hosts may send a meeting link and passcode to invited visitors." },
     externalInvitees: { type: "array", items: meetExternalInviteSchema, description: "External guest emails invited to this meeting (visible to hosts and co-hosts)." },
     attendingAgents: { type: "array", items: attendeeAgentViewSchema, description: "Invited members who configured their personal agent to attend this meeting." },
     createdAt: { type: "integer" }, revision: { type: "integer" }, you: { enum: ["host", "cohost", "invited", "none"] },
@@ -266,16 +269,47 @@ export function meetCapabilities(service: MeetService, calls?: (context: Executi
     },
     run: (input, ctx) => service.delegateHost(ctx, input),
   };
-  const inviteExternal: Capability<{ meeting: string; email: string; name?: string }> = {
+  const guestLink: Capability<{ meeting: string; mode?: GuestLinkMode }> = {
     definition: {
-      ...write, id: "meet.external.invite", version: 1, module: "meet", effect: "write", idempotent: true,
+      ...write, id: "meet.guestlink.create", module: "meet", version: 1, effect: "write", idempotent: true, openWorld: true,
+      channels: ["http", "mcp", "cli"],
+      leftOut: { automation: "The private invitation and passcode must not be retained in a flow's run history." },
       acts: [{ act: "edit", resource: "meet.meeting", target: "meeting", reaches: ["people", "outside"] }],
+      description: "As host or co-host, obtain a shareable visitor link without email or Calendar. Password is the default. Approval asks a host to admit each visitor. Open requires organization permission. Changing modes replaces the link and removes its visitors. Keep the returned invitation private.",
+      input: { type: "object", additionalProperties: false, required: ["meeting"], properties: {
+        meeting: which.meeting, mode: { type: "string", enum: [...guestLinkModes], default: "password" },
+      } },
+      output: { type: "object", required: ["link", "mode", "expiresAt"], properties: {
+        link: text, mode: { enum: [...guestLinkModes] }, password: text, expiresAt: { type: "integer", description: "Expiry in Unix milliseconds." },
+      } },
+    },
+    retainResult: false,
+    run: (input, ctx) => service.createGuestLink(ctx, input.meeting, input.mode ?? "password"),
+  };
+  const revokeGuestLink: Capability<{ meeting: string }> = {
+    definition: {
+      ...write, id: "meet.guestlink.revoke", module: "meet", version: 1, effect: "write", idempotent: true,
+      acts: [{ act: "edit", resource: "meet.meeting", target: "meeting", reaches: ["people"] }],
+      description: "As host or co-host, disable the shared visitor link and remove its visitors, leaving personal invitations intact.",
+      input: { type: "object", additionalProperties: false, required: ["meeting"], properties: { meeting: which.meeting } },
+      output: { type: "object", required: ["revoked"], properties: { revoked: { type: "boolean" } } },
+    },
+    run: (input, ctx) => service.revokeGuestLink(ctx, input.meeting),
+  };
+  const inviteExternal: Capability<{ meeting: string; email: string; name?: string; sendPasscode?: boolean }> = {
+    definition: {
+      ...write, id: "meet.external.invite", version: 1, module: "meet", effect: "external", openWorld: true, idempotent: false,
+      acts: [
+        { act: "edit", resource: "meet.meeting", target: "meeting", reaches: ["people", "outside"] },
+        { act: "send_invitation", resource: "meet.meeting", target: "meeting", reaches: ["people", "outside"], when: "sendPasscode" },
+      ],
       description: "Invite an external attendee from another organization by email, honoring meet.guests and organization.trustedDomainsOnly. Only hosts and co-hosts may invite external guests.",
       input: {
         type: "object", required: ["meeting", "email"], additionalProperties: false,
         properties: {
           meeting: which.meeting,
           email: { type: "string", minLength: 3, maxLength: 254, description: "External attendee's email address." },
+          sendPasscode: { type: "boolean", description: "Email this guest a private link and passcode for joining without an account." },
           name: { type: "string", minLength: 1, maxLength: 120, description: "Optional display name for the external attendee." },
         },
       },
@@ -341,6 +375,6 @@ export function meetCapabilities(service: MeetService, calls?: (context: Executi
     },
     run: async ({ call }, context) => ({ folder: await service.uploadFolder(context, call) }),
   };
-  const all = [files, upload, create, get, list, update, start, join, sessions, call, post, messages, attendanceGet, attendanceSet, attendanceExport, hostDelegate, inviteExternal, revokeExternal, preferencesGet, preferencesUpdate] as unknown as Capability[];
+  const all = [files, upload, create, get, list, update, start, join, sessions, call, post, messages, attendanceGet, attendanceSet, attendanceExport, hostDelegate, guestLink, revokeGuestLink, inviteExternal, revokeExternal, preferencesGet, preferencesUpdate] as unknown as Capability[];
   return calls ? all.map((capability) => onCalls.has(capability.definition.id) ? { ...capability, availability: calls } : capability) : all;
 }

@@ -1,3 +1,4 @@
+import { workspaceAccess } from "@open-workspace/server-core/address";
 import { randomUUID } from "node:crypto";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { API } from "@open-workspace/core/api";
@@ -10,7 +11,7 @@ import type { AiDisclosurePort } from "@open-workspace/server-core/ai-disclosure
 import { contextFor, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { ServerContext } from "@open-workspace/server-core/module";
-import { BoundedRateLimiter, clientIpAddress, expectedOrigin, parseTrustedProxies } from "@open-workspace/server-core/transport";
+import { BoundedRateLimiter, clientIpAddress, parseTrustedProxies } from "@open-workspace/server-core/transport";
 import type { SiteAccessService } from "./access.ts";
 import type { SiteAssets } from "./assets.ts";
 import type { Bindings } from "./bindings.ts";
@@ -231,7 +232,8 @@ export function serveOrigin({ context: server, repository, drafts, access, asset
     return Boolean(at && request.headers.host && new URL(at).host === request.headers.host.toLowerCase());
   }
 
-  const workspaceOrigin = (request: FastifyRequest) => expectedOrigin(config.url, request.raw, isTrustedProxy);
+  const workspace = workspaceAccess(config);
+  const workspaceOrigin = (request: FastifyRequest) => workspace.origin(request.raw);
 
   /** The visitor a ticket names, as they are now in its organization, or `undefined` when they no longer belong. */
   async function visitor(ticket: Ticket): Promise<ExecutionContext | undefined> {

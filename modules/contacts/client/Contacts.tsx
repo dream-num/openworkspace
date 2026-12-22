@@ -1,3 +1,4 @@
+import { workspaceOrigin } from "@open-workspace/client-core/server";
 import { displayDate } from "@open-workspace/client-core/model";
 import { Avatar } from "@open-workspace/client-core/PersonAvatar";
 import { useEffect, useRef, useState } from "react";
@@ -453,7 +454,7 @@ export default function Contacts({ app, route }: AppPageProps) {
     setPage({ contacts: rows }); setChosen(rows);
   }
   const shownTrash = trash.filter(row => row.contact.name.full.toLocaleLowerCase().includes(query.toLocaleLowerCase()));
-  const cardDavUrl = `${window.location.origin}/workspace-api/carddav/`;
+  const cardDavUrl = `${workspaceOrigin()}/workspace-api/carddav/`;
   const activeLabel = activeLabelId ? labelMap.get(activeLabelId) : undefined;
   const headingText = section === "contacts"
     ? (activeLabel ? activeLabel.name : t("contacts.title"))

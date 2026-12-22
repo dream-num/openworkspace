@@ -1,3 +1,4 @@
+import { workspacePage } from "@open-workspace/server-core/address";
 import { randomUUID } from "node:crypto";
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import type { PlatformAnswer } from "@open-workspace/core/chat-platform";
@@ -140,13 +141,13 @@ export function registerPlatformSchedules(server: ServerContext, services: Servi
           sourceRefused = true;
           throw new WorkspaceError("forbidden", "The reporting account cannot read the scheduled folder or shared drive.");
         }
-        answer = await weeklyReport(files, week, locale, connector.supports.links, server.config.url);
+        answer = await weeklyReport(files, week, locale, connector.supports.links, workspacePage(server.config));
       } catch (error) {
         if (!isWorkspaceError(error) || error.code !== "forbidden") throw error;
         refusal = error;
         answer = { text: catalog["identity.platformSchedule.refused"] };
       }
-      const request = platformAnswerRequest(connector, { conversation: row.conversation, ...answer }, server.config.url);
+      const request = platformAnswerRequest(connector, { conversation: row.conversation, ...answer }, workspacePage(server.config));
       if (request.kind === "unsupported") throw new WorkspaceError("unsupported", "The chat platform cannot post a report to this conversation.");
       await repository.atomically(async store => {
         if (alreadyPosted(await run.readCheckpoint()) || !await store.get(context.workspace, installationId, id)) return;

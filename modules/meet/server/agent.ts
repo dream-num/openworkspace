@@ -11,7 +11,7 @@ import { appointmentMark, withAppointment, type AgentDelegations, type Delegatio
 import type { InsideAgentFeed } from "@open-workspace/server-core/agent-feed";
 import type { AgentAccount, AgentAccounts } from "@open-workspace/server-core/agents";
 import type { AttendeeNotesDelivery, CallAgents, CallAttendeeNotes } from "@open-workspace/server-core/call-agents";
-import type { CallRestrictionNotice, Calls, MeetAttendeeSync, OriginEvents } from "@open-workspace/server-core/calls";
+import { meetingGuestPrefix, type CallRestrictionNotice, type Calls, type MeetAttendeeSync, type OriginEvents } from "@open-workspace/server-core/calls";
 import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { EventEnvelope } from "@open-workspace/core/event";
 import type { Events } from "@open-workspace/server-core/events";
@@ -260,6 +260,8 @@ export function meetAgent(options: MeetAgentOptions) {
     if (rule.invited !== false && isInvited) return "free";
     const isOrgMember = !isGuest && orgRole !== undefined;
     if (rule.organization !== false && isOrgMember) return "free";
+    // A self-chosen visitor nickname must never count as a pre-approved named guest.
+    if (target.user.id.startsWith(meetingGuestPrefix)) return "ask";
     const named = (rule.namedGuests ?? []).map((entry) => entry.trim().toLowerCase()).filter(Boolean);
     if (named.length && (named.includes(target.user.id.toLowerCase()) || (target.user.name && named.includes(target.user.name.trim().toLowerCase())))) {
       return "free";

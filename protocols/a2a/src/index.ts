@@ -1,3 +1,4 @@
+import { workspaceOrigin } from "@open-workspace/server-core/address";
 import { flowOperations, type FlowRunView } from "@open-workspace/automation-contracts";
 import { agentOperations, type FlowSkill } from "@open-workspace/automation-contracts/agents";
 import { isWorkspaceError } from "@open-workspace/core/errors";
@@ -23,7 +24,7 @@ export const a2a: ServerModule = {
   manifest: { id: "a2a", version: "0.1.0", platform: PLATFORM_API, requires: [CAPABILITIES] },
   start({ app, allow, config }, services) {
     const registry = services.get(CAPABILITIES);
-    const origin = () => new URL(config.url ?? `http://localhost:${config.port}`).origin;
+    const origin = () => workspaceOrigin(config);
 
     // The public card is what an agent reads before it has a token: it names nothing of any organization.
     app.get(CARD_PATH, { schema: { hide: true } }, async (_request, reply) => reply.header("Cache-Control", "public, max-age=3600").send(cardOf(origin())));

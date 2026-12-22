@@ -1,3 +1,4 @@
+import { workspaceAccess } from "@open-workspace/server-core/address";
 import type { IncomingMessage } from "node:http";
 import { lectureFileTitle } from "@open-workspace/core/call-presentation";
 import { addressedTask } from "@open-workspace/core/wake-name";
@@ -10,11 +11,14 @@ import {
   type SignalingChange, type SignalingError, type SignalingMethod, type SignalingPayloads, type SignalingRequest, type SignalingServerMessage,
 } from "@open-workspace/core/call-signaling";
 import { isWorkspaceError } from "@open-workspace/core/errors";
+import { randomUUID } from "node:crypto";
+import { meetingGuestPrefix } from "@open-workspace/server-core/calls";
+import type { ExecutionContext } from "@open-workspace/core/context";
+import { verifyGrant } from "./grant.ts";
 import { contextFor } from "@open-workspace/server-core/capabilities";
 import type { RtcPermissions } from "@open-workspace/server-core/call-permissions";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { ServerContext } from "@open-workspace/server-core/module";
-import { isAllowedOrigin, parseTrustedProxies } from "@open-workspace/server-core/transport";
 import { acceptWebSocket, closeCodes, type WebSocketConnection } from "@open-workspace/server-core/websocket";
 import { SignalingFailure, type CallMedia, type CallMediaState, type MediaSession } from "./media.ts";
 import type { Captions } from "./captions.ts";
@@ -80,8 +84,7 @@ export function serveSignaling(server: ServerContext, options: SignalingOptions)
   const ajv = new Ajv({ allErrors: false, allowUnionTypes: true });
   const envelope = ajv.compile(signalingEnvelopeSchema);
   const payloads = Object.fromEntries(signalingMethods.map((method) => [method, ajv.compile(signalingPayloadSchemas[method])])) as Record<SignalingMethod, ValidateFunction>;
-  const page = config.url && URL.canParse(config.url) ? new URL(config.url).origin : undefined;
-  const trustedProxy = parseTrustedProxies(config.trustedProxies ?? []);
+  const access = workspaceAccess(config);
   const sockets = new Set<WebSocketConnection>();
   const watches = new Map<string, Watch>();
   const protocols = signalingProtocols.map(entry => entry.protocol);
@@ -318,8 +321,9 @@ export function serveSignaling(server: ServerContext, options: SignalingOptions)
 
   async function open(request: IncomingMessage, socket: Duplex, head: Buffer) {
     socket.on("error", () => socket.destroy());
-    const own = isAllowedOrigin(request, page, trustedProxy);
-    const principal = own ? await identify(request).catch((error: unknown) => { app.log.error(error); return undefined; }) : undefined;
+    const own = access.accepts(request);
+    const visitor = request.url === `${SIGNALING_ROUTE}?guest=1`;
+    const principal = own && !visitor ? await identify(request).catch((error: unknown) => { app.log.error(error); return undefined; }) : undefined;
     const enabled = principal?.workspace && await isOn(principal.workspace.id);
     const burst = (await configuration.value<number>("rtc.signalingBurst")) ?? SIGNALING_LIMITS.burst;
     const perSecond = (await configuration.value<number>("rtc.signalingPerSecond")) ?? SIGNALING_LIMITS.perSecond;
@@ -334,10 +338,21 @@ export function serveSignaling(server: ServerContext, options: SignalingOptions)
     }
     const version = versionOf(websocket);
     if (!own) return end(websocket, { code: "forbidden", message: "A page of another site cannot open a call's signaling." });
-    if (!principal?.workspace) return end(websocket, { code: "unauthenticated", message: "Sign in to join a call." });
-    if (!enabled) return end(websocket, { code: "not_enabled", message: "Your organization has turned calls off." });
-    // The subject is fixed here, from the verified caller, and no message changes it (RTC-021, RTC-029).
-    const context = contextFor(principal, request.headers.authorization ? "http" : "page");
+    if (!visitor && !principal?.workspace) return end(websocket, { code: "unauthenticated", message: "Sign in to join a call." });
+    if (!visitor && !enabled) return end(websocket, { code: "not_enabled", message: "Your organization has turned calls off." });
+    const account = principal && contextFor(principal, request.headers.authorization ? "http" : "page");
+    // The public lobby uses only its single-use RTC grant. A member's grant can never substitute for a visitor's.
+    async function visitorContext(grant: string): Promise<ExecutionContext> {
+      const key = await configuration.secret("rtc.grantKey");
+      if (!visitor || !key) throw new SignalingFailure("unauthenticated", "A guest grant is required.");
+      const lifetime = await configuration.value<number>("rtc.joinGrantSeconds") ?? 60;
+      const claims = verifyGrant(grant, key, Math.floor(Date.now() / 1000), lifetime);
+      if (!claims.sub.startsWith(meetingGuestPrefix) || !await isOn(claims.org, { fresh: true })) {
+        throw new SignalingFailure("forbidden", "This guest grant is unavailable.");
+      }
+      return { workspace: claims.org, actor: { id: claims.sub, kind: "person", name: "Guest" },
+        role: "guest", channel: "page", scopes: ["read", "write"], requestId: randomUUID() };
+    }
 
     let session: Session | undefined;
     /** Whether the session ended by its own `session.leave`, or was ended by the server: then nothing dropped. */
@@ -365,6 +380,7 @@ export function serveSignaling(server: ServerContext, options: SignalingOptions)
         if (session) throw new SignalingFailure("conflict", "This connection has its session already.", "out_of_order");
         const { grant, resume } = message.payload as SignalingPayloads["session.open"]["request"];
         // The grant is checked against the caller of this connection, the call, the endpoint, the policy and both epochs, and is used up.
+        const context = account ?? await visitorContext(grant);
         const claims = await permissions.consume(context, message.callId, message.endpointId, grant);
         const member = await permissions.check(context, message.callId, "call.join");
         const opened: MediaSession = { context, workspace: context.workspace, call: message.callId, endpoint: message.endpointId, participant: claims.participant, connectionEpoch: claims.connectionEpoch ?? 0 };
@@ -392,7 +408,7 @@ export function serveSignaling(server: ServerContext, options: SignalingOptions)
             session.mediaVersion = Math.max(session.mediaVersion, state.mediaVersion);
             return { changes, mediaEpoch: state.mediaEpoch, mediaVersion: state.mediaVersion };
           }
-          const snapshot = await media.snapshot(session, await permissions.check(context, session.call, "call.join"));
+          const snapshot = await media.snapshot(session, await permissions.check(session.context, session.call, "call.join"));
           Object.assign(session, { mediaEpoch: snapshot.mediaEpoch, mediaVersion: snapshot.mediaVersion, revision: snapshot.call.revision, known: new Set(snapshot.producers.map((producer) => producer.id)) });
           return { snapshot, mediaEpoch: snapshot.mediaEpoch, mediaVersion: snapshot.mediaVersion };
         }

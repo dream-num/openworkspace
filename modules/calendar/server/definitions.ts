@@ -1,3 +1,4 @@
+import { guestAddress } from "@open-workspace/calendar-contracts/booking";
 import { scheduleChangeSchema, type ScheduleChange } from "@open-workspace/core/projects";
 import type { GuestPermissions } from "@open-workspace/calendar-contracts/event";
 import { mentionCreatedEvent, mentionRemovedEvent } from "@open-workspace/core/mention";
@@ -67,6 +68,7 @@ export interface EventView {
   mailSource?: EventMailSource;
   conferenceUrl?: string;
   attendees: PersonView[];
+  externalAttendees?: string[];
   attachments: { type: string; id: string }[];
   agenda?: CalendarEventAgenda;
   color?: string;
@@ -126,6 +128,7 @@ export interface OccurrenceView {
 }
 
 const calendarId = { type: "string", minLength: 1, maxLength: 200, pattern: "^[A-Za-z0-9][A-Za-z0-9._:@-]*$", description: "A calendar's id. A person's own calendar is primary:<their id>." };
+const externalAttendees = { type: "array", maxItems: 200, items: guestAddress, description: "External email addresses invited individually, without granting access to the workspace." };
 const eventId = { type: "string", minLength: 1, maxLength: 200, description: "An event's id, as calendar.event.list or calendar.event.create gave it." };
 const personId = { type: "string", minLength: 1, maxLength: 200, description: "A member of the organization, by id." };
 const color = { type: "string", pattern: "^#[0-9a-fA-F]{6}$", description: "A color as #rrggbb." };
@@ -205,7 +208,7 @@ export const eventSchema: JsonSchema = {
     eventKind: eventKindSchema, autoDecline: { type: "boolean" }, declineMessage: { type: "string" },
     resources: { type: "array", items: eventResourceSchema }, mailSource: mailSourceSchema, conferenceUrl: { type: "string" },
     color, guestPermissions, descriptionLines: descriptionLinesSchema,
-    attendees: { type: "array", items: person }, attachments: { type: "array", items: resource }, agenda: calendarEventAgendaSchema,
+    externalAttendees, attendees: { type: "array", items: person }, attachments: { type: "array", items: resource }, agenda: calendarEventAgendaSchema,
     busy: { type: "boolean", description: "Whether it counts as busy in free and busy." }, visibility: { type: "string", enum: ["default", "public", "private"] },
     defaults: { type: "array", items: { type: "string" }, description: "Settings left to their defaults when it was made." },
     scheduleChanges: { type: "array", items: scheduleChangeSchema },
@@ -391,6 +394,8 @@ export const eventOperations = {
       { act: "create", resource: "calendar.event", reaches: ["people"], undo: "calendar.event.delete" },
       { act: "change_guests", resource: "calendar.event", reaches: ["people"], when: "guestPermissions" },
       { act: "change_guests", resource: "calendar.event", reaches: ["people"], when: "attendees" },
+      { act: "change_guests", resource: "calendar.event", reaches: ["people"], when: "externalAttendees" },
+      { act: "send_invitation", resource: "calendar.invitation", reaches: ["people", "outside"], when: "externalAttendees" },
       { act: "send_invitation", resource: "calendar.invitation", reaches: ["people", "outside"], when: "attendees" },
     ],
     description: "Creates an event in a calendar the caller may write to (their own when left out): a title, when it is (all-day dates, a local time in a zone, a floating time or instants), optionally a repetition rule (RRULE), a description, a location, attendees by member id, linked files, whether it shows as busy and its visibility. A start the clocks skip or repeat is refused with the reason and the choices until dst chooses. Answers with the event.",
@@ -400,7 +405,7 @@ export const eventOperations = {
         reminderMinutes, calendar: { ...calendarId, description: "The calendar to put it in. Left out: the caller's own." }, title: { type: "string", maxLength: 1024 }, time: eventTimeSchema,
         recurrence: { type: "string", maxLength: 1024, description: "An RFC 5545 RRULE, such as FREQ=WEEKLY;BYDAY=MO, run on the event's own wall clock." },
         guestPermissions, color: { ...color, type: ["string", "null"], description: "Event color as #rrggbb, or null to follow the calendar." }, descriptionLines: descriptionLinesSchema,
-        description: { type: "string", maxLength: 8000 }, location: { type: "string", maxLength: 1024 }, attendees: { type: "array", maxItems: 200, items: personId },
+        description: { type: "string", maxLength: 8000 }, location: { type: "string", maxLength: 1024 }, attendees: { type: "array", maxItems: 200, items: personId }, externalAttendees,
         resources: { type: "array", maxItems: 25, items: { type: "string", minLength: 1, maxLength: 200 }, description: "Optional conference room or equipment resource IDs to book (auto-accepted when free, auto-declined on conflict)." },
         eventKind: eventKindSchema,
         autoDecline: { type: "boolean", description: "For outOfOffice (default true) or focusTime: automatically decline overlapping meeting invitations." },
@@ -419,9 +424,12 @@ export const eventOperations = {
       { act: "edit", resource: "calendar.event", target: "event", reaches: ["people"] },
       { act: "change_guests", resource: "calendar.event", target: "event", reaches: ["people"], when: "guestPermissions" },
       { act: "change_guests", resource: "calendar.event", target: "event", reaches: ["people"], when: "attendees" },
+      { act: "change_guests", resource: "calendar.event", target: "event", reaches: ["people"], when: "externalAttendees" },
+      { act: "send_invitation", resource: "calendar.invitation", reaches: ["people", "outside"], when: "externalAttendees" },
       { act: "send_invitation", resource: "calendar.invitation", reaches: ["people", "outside"], when: "attendees" },
       { act: "send_invitation", resource: "calendar.invitation", reaches: ["people", "outside"], when: "time" },
       { act: "send_invitation", resource: "calendar.invitation", reaches: ["people", "outside"], when: "recurrence" },
+      { act: "send_invitation", resource: "calendar.invitation", reaches: ["people", "outside"], when: "attachments" },
     ],
     description: "Changes an event, from the version the change was made from. For an event that repeats, scope says which occurrences: all of them, only this one (named by recurrenceId: its time, and its guests, which invites people to that occurrence only and sends them an invitation for it alone) or this and the following ones, which become an event of their own. A change of the series' time drops the changes made to single occurrences and names them in dropped. Answers with the event changed (the new one for following) and what was dropped.",
     input: {
@@ -431,7 +439,7 @@ export const eventOperations = {
         reminderMinutes, calendar: { ...calendarId, description: "Moves the event to another calendar the caller may write to." },
         title: { type: "string", maxLength: 1024 }, time: eventTimeSchema, recurrence: { type: ["string", "null"], maxLength: 1024, description: "A new RRULE, or null for no repetition." },
         guestPermissions, color: { ...color, type: ["string", "null"], description: "Event color as #rrggbb, or null to follow the calendar." }, descriptionLines: descriptionLinesSchema,
-        description: { type: "string", maxLength: 8000 }, location: { type: "string", maxLength: 1024 }, attendees: { type: "array", maxItems: 200, items: personId },
+        description: { type: "string", maxLength: 8000 }, location: { type: "string", maxLength: 1024 }, attendees: { type: "array", maxItems: 200, items: personId }, externalAttendees,
         resources: { type: "array", maxItems: 25, items: { type: "string", minLength: 1, maxLength: 200 }, description: "Updated conference room or equipment resource IDs (re-evaluated for booking conflicts)." },
         eventKind: eventKindSchema,
         autoDecline: { type: "boolean" },

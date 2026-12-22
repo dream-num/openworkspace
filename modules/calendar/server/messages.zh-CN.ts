@@ -1,9 +1,13 @@
 export default {
+  "calendar.invitationMail.cancelled": "已取消：{title}",
+  "calendar.invitationMail.subject": "日程邀请：{title}",
+  "calendar.bookMail.visitorReminder": "请使用预约确认邮件中的专属会议链接和密码免登录入会。",
   "calendar.bookMail.by": "预订人",
   "calendar.bookMail.reminder": "{title} — 预约提醒",
   "calendar.bookMail.heading": "预约提醒",
   "calendar.bookMail.change": "如需更改预约，请使用原始确认邮件。",
   "calendar.bookMail.confirmation": "{title} — 预约确认",
+  "calendar.bookMail.passcode": "会议密码：{password}",
   "calendar.bookMail.join": "登录后通过 Open Meet 加入：",
   "calendar.bookMail.privacy": "请勿转发此邮件。任何获得访客链接的人都能取消你的预约。",
   "calendar.bookMail.guest": "使用专属访客链接管理预约：",

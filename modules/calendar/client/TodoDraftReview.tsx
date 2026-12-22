@@ -1,3 +1,4 @@
+import { workspaceLink } from "@open-workspace/client-core/server";
 import { useEffect, useState } from "react";
 import { appById } from "@open-workspace/client-core/apps";
 import { useT } from "@open-workspace/client-core/i18n";
@@ -40,7 +41,7 @@ export function TodoDraftReview({ todo, agent, expanded, actions, onChange, onEr
     {work?.acceptedLink && work.file && work.acceptedDigest && appById("flows") && <p>
       <a href={`#/flows/report/${encodeURIComponent(work.file)}/${work.acceptedDigest}`}>{t("calendar.tasks.draft.propose")}</a></p>}
     {work?.acceptedLink && <label className="cal-draft-field">{t("calendar.tasks.draft.acceptedLink")}<input type="url" readOnly
-      value={new URL(work.acceptedLink, window.location.origin).href} onFocus={event => event.currentTarget.select()}/></label>}
+      value={workspaceLink(work.acceptedLink)} onFocus={event => event.currentTarget.select()}/></label>}
     {work?.error && <p role="alert">{work.error}</p>}
     {work?.request && <p><a href={requestPage(work.request)}>{t("calendar.tasks.draft.approval")}</a></p>}
     {todo.state === "open" && agent && (canAsk || work?.state === "in_review") && <>

@@ -102,6 +102,7 @@ export interface EventView {
   eventKind?: EventKind; autoDecline?: boolean; declineMessage?: string; resources?: EventResourceView[];
   mailSource?: { mailbox: string; messageId: string; subject: string; category: string };
   attendees: { id: string; name?: string; picture?: string }[]; attachments: { type: string; id: string }[]; busy: boolean; visibility: Visibility; defaults?: string[];
+  externalAttendees?: string[];
   version: number; canEdit: boolean; invited?: true; hidden?: true; reminderMinutes?: number | null;
   /** G7: guests of one occurrence only, and what invitees answered (MA10 adds attending-agent badge & private update). */
   occurrences?: { recurrenceId: string; attendees: { id: string; name?: string; picture?: string }[]; excluded?: string[]; unanswered?: string[] }[];
@@ -116,6 +117,7 @@ export interface EventChanges {
   color?: string | null; descriptionLines?: DescriptionLine[];
   calendar?: string; title?: string; time?: TimeInput; recurrence?: string | null; description?: string; location?: string;
   eventKind?: EventKind; autoDecline?: boolean; declineMessage?: string; resources?: string[];
+  externalAttendees?: string[];
   attendees?: string[]; attachments?: { type: string; id: string }[]; busy?: boolean; visibility?: Visibility; reminderMinutes?: number | null;
   writeToExternal?: boolean; externalAccountId?: string;
 }

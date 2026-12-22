@@ -7,9 +7,14 @@ import { accountsServer } from "./testing.ts";
 
 for (const engine of ["sqlite", "postgres"] as const) test(engine + ": only the deployment operator can configure HTTPS or download LAN trust artifacts; reading never reveals secrets", async t => {
   const postgres = engine === "postgres" ? await startTestPostgres() : undefined;
-  if (postgres) t.after(() => postgres.stop());
-  const app = await accountsServer(t, { WORKSPACE_MODULES: "organization,authorization,admin", WORKSPACE_AUTH: "accounts", PORT: "3010",
-    ...(postgres && { WORKSPACE_DATABASE: "postgres", WORKSPACE_DATABASE_URL: await postgres.database() }) });
+  let app: Awaited<ReturnType<typeof accountsServer>>;
+  try {
+    app = await accountsServer(t, { WORKSPACE_MODULES: "organization,authorization,admin", WORKSPACE_AUTH: "accounts", PORT: "3010",
+      ...(postgres && { WORKSPACE_DATABASE: "postgres", WORKSPACE_DATABASE_URL: await postgres.database() }) });
+  } finally {
+    // Stop the database after the API has released its connections.
+    if (postgres) t.after(() => postgres.stop());
+  }
   await app.database.accounts.addAdministrator("olga@example.com", Date.now());
   const admin = await app.person("olga", "admin"); await app.database.accounts.claimAdministrator("olga@example.com", "olga");
   const owner = await app.person("own", "owner"), member = await app.person("bob", "member");

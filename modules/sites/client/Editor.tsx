@@ -1,3 +1,4 @@
+import { workspaceLink } from "@open-workspace/client-core/server";
 import { useAssistantAvailable } from "@open-workspace/client-core/panels";
 import { attribute } from "./html";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -271,7 +272,7 @@ export default function SiteEditor({ file, files, returnTo }: FileViewProps) {
     : status === "failed" ? t("sites.notSaved") : t("sites.savedInDrafts");
   function copyPublishedLink() {
     if (!project?.publishedUrl) return;
-    const url = new URL(project.publishedUrl, location.href).toString();
+    const url = workspaceLink(project.publishedUrl);
     void navigator.clipboard?.writeText(url).then(() => setNotice(t("sites.linkCopied")), error => setNotice(errorText(error)));
   }
   const access = project?.access;

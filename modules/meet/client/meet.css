@@ -125,19 +125,17 @@
   .mh-code { width: auto; flex: 1; max-width: 340px; min-width: 180px; }
 }
 .mh-dialog-backdrop { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 16px; background: var(--ow-color-scrim); }
-.mh-dialog { width: min(368px, calc(100vw - 32px)); padding: 20px 24px 24px; border-radius: var(--ow-radius-28); background: var(--ow-color-surface-container-low); color: var(--ow-color-on-surface); box-shadow: var(--ow-elevation-dialog); text-align: start; }
+.mh-dialog { max-height: 92dvh; overflow-y: auto; width: min(400px, calc(100vw - 32px)); padding: 20px 24px 24px; border-radius: var(--ow-radius-28); background: var(--ow-color-surface-container-low); color: var(--ow-color-on-surface); box-shadow: var(--ow-elevation-dialog); text-align: start; }
 .mh-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
 .mh-dialog h2 { margin: 0 !important; font: var(--ow-font-weight-regular) var(--ow-font-size-22)/var(--ow-font-line-28) var(--ow-font-family-display); color: var(--ow-color-on-surface); }
 .mh-dialog-close { display: inline-grid; place-items: center; flex: none; width: 40px; height: var(--ow-control-height-40); margin-inline-end: -8px; border: 0; border-radius: var(--ow-radius-circle); background: transparent; color: var(--ow-color-on-surface-variant); transition: background-color var(--ow-motion-duration-short) var(--ow-motion-easing); }
 .mh-dialog-close:hover { background: var(--ow-color-state-hover-variant); color: var(--ow-color-on-surface); }
 .mh-dialog-intro { margin-bottom: 16px !important; font: var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-body); color: var(--ow-color-on-surface-variant); }
-.mh-link-card { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; padding: 12px 12px 12px 16px; border-radius: var(--ow-radius-16); background: var(--ow-color-surface-container-high); }
+.mh-link-card { margin-bottom: 16px; padding: 8px 12px 8px 16px; border-radius: var(--ow-radius-16); background: var(--ow-color-surface-container-high); }
 .mh-link { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: var(--ow-control-height-40); }
 .mh-link span { flex: 1; min-width: 0; font: var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-body); color: var(--ow-color-on-surface); overflow-wrap: anywhere; }
 .mh-link-copy { display: inline-grid; place-items: center; flex: none; width: 40px; height: var(--ow-control-height-40); border: 0; border-radius: var(--ow-radius-circle); background: transparent; color: var(--ow-color-on-surface-variant); transition: background-color var(--ow-motion-duration-short) var(--ow-motion-easing), color var(--ow-motion-duration-short) var(--ow-motion-easing); }
 .mh-link-copy:hover { background: var(--ow-color-state-hover-variant); color: var(--ow-color-on-surface); }
-.mh-link-copy-text { display: inline-flex; align-items: center; align-self: flex-start; gap: 8px; height: var(--ow-control-height-40); padding: 0 12px; margin-inline-start: -8px; border: 0; border-radius: var(--ow-radius-pill); background: transparent; color: var(--ow-color-primary); font: var(--ow-font-weight-medium) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-body) !important; }
-.mh-link-copy-text:hover { background: var(--ow-color-primary-hover); }
 .mh-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .mh-dialog-actions button { height: var(--ow-control-height-40); padding: 0 20px; border: 0; border-radius: var(--ow-radius-pill); background: transparent; color: var(--ow-color-primary); font: var(--ow-font-weight-medium) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-body) !important; }
 .mh-dialog-actions .mh-primary { background: var(--ow-color-primary); color: var(--ow-color-on-primary); }
@@ -1300,3 +1298,24 @@ a.me-home { display: inline-flex; align-items: center; text-decoration: none; }
 .app-dialog .mc-settings-group p { margin: 4px 0 8px; font: var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-body); }
 .mc-settings-choice { display: flex; align-items: center; gap: 16px; min-height: var(--ow-control-height-48); color: var(--ow-color-on-surface); font: var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-body); cursor: pointer; }
 .mc-settings-choice input { width: 20px; height: 20px; margin: 0; accent-color: var(--ow-color-primary); }
+
+.mv-page { display: flex; flex-direction: column; }
+.mv-link { display: grid; gap: 10px; min-width: 0; margin-block: 12px; padding-block: 16px; border-block-start: 1px solid var(--ow-color-outline-variant); }
+.mv-link label, .mv-invitation { display: grid; gap: 8px; min-width: 0; }
+.mv-link label { font-weight: var(--ow-font-weight-medium); }
+.mv-link select, .mv-invitation input { width: 100%; min-width: 0; height: var(--ow-control-height-40); padding-inline: 12px; border: 1px solid var(--ow-color-outline); border-radius: var(--ow-radius-8); color: var(--ow-color-on-surface); background: var(--ow-color-surface); font: inherit; }
+.mv-link p, .mv-link small { color: var(--ow-color-on-surface-variant); line-height: 1.45; }
+.mv-link .mv-actions button:hover:not(:disabled) { box-shadow: var(--ow-elevation-control); background: var(--ow-color-state-hover-variant); color: var(--ow-color-on-surface); }
+.mv-link [role="alert"] { color: var(--ow-color-error); }
+.mv-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.mv-actions button { min-height: var(--ow-control-height-40); padding-inline: 12px; border: 0; border-radius: var(--ow-radius-20); color: var(--ow-color-primary); background: transparent; font-weight: var(--ow-font-weight-medium); }
+.mv-actions button:first-child { background: var(--ow-color-primary-container); color: var(--ow-color-on-primary-container); }
+.mg-visitor-lobby { align-content: center; gap: 32px; }
+.mg-visitor-lobby .mg-name { max-width: calc(100% - 32px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mg-visitor { max-width: 100%; }
+.mg-visitor label { display: grid; width: 100%; gap: 6px; text-align: start; }
+.mg-visitor input { min-width: 0; height: 48px; padding: 0 12px; border: 1px solid var(--ow-color-outline); border-radius: 8px; background: var(--ow-color-surface); color: var(--ow-color-on-surface); font-size: 16px; }
+.mg-visitor .mg-join { margin-top: 12px; }
+.mg-visitor [role="alert"] { color: var(--ow-color-error); }
+.mc-visitors > .mc-tile.mc-screen { flex-basis: 100%; min-height: min(54dvh, 560px); }
+.mc-visitor-controls { display: flex; justify-content: center; gap: 12px; padding: 16px; }

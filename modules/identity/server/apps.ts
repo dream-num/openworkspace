@@ -174,6 +174,7 @@ export interface AppsOptions {
   catalog?: CapabilityRegistry;
   /** The page's address: the issuer, and where the person answers. */
   page: URL;
+  pageOrigin?(request: IncomingMessage): string | undefined;
   repository: AppsRepository;
   accounts: AccountsRepository;
   memberships: Memberships;
@@ -260,7 +261,7 @@ export function appsServer(options: AppsOptions) {
   };
   // The workspace as a sign-in service for tools (K8, openid.ts).
   const sso = signInService({
-    page, repository, memberships, configuration, secrets: options.secrets, events: options.events, audit: options.audit, holderOf: options.holderOf, endSession: options.endSession,
+    page, pageOrigin: options.pageOrigin, repository, memberships, configuration, secrets: options.secrets, events: options.events, audit: options.audit, holderOf: options.holderOf, endSession: options.endSession,
     requireEncrypted: options.requireEncrypted,
   });
   /** The sign-in app a client is, when an organization's administrators registered it. */
@@ -1122,7 +1123,7 @@ export function appsServer(options: AppsOptions) {
     };
 
     app.post<{ Body: Asked }>(routes.oauthRequest, { schema: { summary: "Describe an app's request", tags: ["oauth"], hide: true } }, async (request, reply) => {
-      if (request.headers.origin && request.headers.origin !== page.origin) return reply.code(403).send({ message: "Only the workspace's own page asks people." });
+      if (request.headers.origin && request.headers.origin !== (options.pageOrigin?.(request.raw) ?? page.origin)) return reply.code(403).send({ message: "Only the workspace's own page asks people." });
       try {
         const found = await pageRequest(request.raw, request.body ?? {});
         await options.requireEncrypted?.(found.workspace.id, request.raw);
@@ -1137,7 +1138,7 @@ export function appsServer(options: AppsOptions) {
     });
 
     app.post<{ Body: Asked }>(routes.oauthConsent, { schema: { summary: "Answer an app's request", tags: ["oauth"], hide: true } }, async (request, reply) => {
-      if (request.headers.origin !== page.origin) return reply.code(403).send({ message: "Only the workspace's own page takes the answer." });
+      if (request.headers.origin !== (options.pageOrigin?.(request.raw) ?? page.origin)) return reply.code(403).send({ message: "Only the workspace's own page takes the answer." });
       try {
         const body = request.body ?? {};
         const found = await pageRequest(request.raw, body);

@@ -207,7 +207,7 @@ export default {
   "admin.posture.transport.https.recommendation": "Serve the workspace over HTTPS and enable Require encrypted connections so all sign-ins, API calls, and SCIM requests enforce TLS.",
   "admin.posture.transport.https.pass": "HTTPS is active and unencrypted requests are refused with HSTS enabled.",
   "admin.posture.transport.https.off": "The organization does not currently enforce encrypted connections (TLS/HSTS).",
-  "admin.posture.transport.https.url": "Require encrypted connections is on, but WORKSPACE_URL is not configured with https://.",
+  "admin.posture.transport.https.url": "Require encrypted connections is on, but the workspace address does not use HTTPS.",
   "admin.posture.transport.https.current": "Enforced: {enabled}, Deployment URL: {scheme}",
   "admin.posture.auth.password_policy.title": "Strengthen organization password policy",
   "admin.posture.auth.password_policy.recommendation": "Set minimum password length to at least 12 characters, enforce strong passwords, and disallow password reuse.",

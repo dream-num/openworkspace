@@ -184,7 +184,7 @@ export interface CapabilityOptions {
   documents: Documents;
   authorization: Authorization;
   events?: Events;
-  /** The workspace's own address, `WORKSPACE_URL`, for links: without it a link is a path of the page. */
+  /** The primary workspace address for links. Local development can use a page-relative path. */
   workspaceUrl?: string;
   limits(context: ExecutionContext): Promise<Limits>;
   origin?: string;

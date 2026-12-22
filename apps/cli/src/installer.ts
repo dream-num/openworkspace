@@ -1,6 +1,6 @@
 import { existsSync, lstatSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { homedir, networkInterfaces } from "node:os";
+import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { installerLanguage, installerMessages } from "./installer-messages.ts";
@@ -127,29 +127,15 @@ export interface StartOptions {
   locale?: string;
   /** The suggested directory on this machine, supplied separately from an administrator’s explicit choice. */
   defaultData?: string;
-  /** This machine's address on its network, where HOST listens on every address; the first external IPv4 when absent. */
-  addresses?(): string | undefined;
 }
 
-/** The first IPv4 address of this machine that is not its loopback. */
-function networkAddress(): string | undefined {
-  for (const entries of Object.values(networkInterfaces())) {
-    for (const entry of entries ?? []) if (entry.family === "IPv4" && !entry.internal) return entry.address;
-  }
-  return undefined;
-}
-
-/** The host command that names an administrator and the installed server must agree on the account mode and public address. */
-export function installationAccountSettings(env: NodeJS.ProcessEnv, port?: string, addresses = networkAddress) {
-  // localhost, where passkeys work, unless the server listens on an address of the network, which people then open.
-  const host = env.HOST?.trim();
-  // Listening on every address: the first address of this machine on its network is the one others can reach.
-  const reachable = host === "0.0.0.0" || host === "::" ? addresses() : host;
-  const shown = reachable && !["127.0.0.1", "::1", "localhost", "0.0.0.0", "::"].includes(reachable) ? (reachable.includes(":") ? `[${reachable}]` : reachable) : "localhost";
-  return {
-    WORKSPACE_AUTH: env.WORKSPACE_AUTH?.trim() || "accounts",
-    WORKSPACE_URL: env.WORKSPACE_URL?.trim() || `http://${shown}:${port ?? env.PORT ?? "3010"}`,
-  };
+/** Both startup and the first administrator use the platform's address resolver. */
+export function installationAccountSettings(env: NodeJS.ProcessEnv, data: string): Record<string, string> {
+  const variables: Record<string, string> = { WORKSPACE_AUTH: env.WORKSPACE_AUTH?.trim() || "accounts" };
+  const deployment = join(data, DEPLOYMENT_FILE);
+  // A broken settings link must reach the configuration reader and stop startup.
+  if (!env.WORKSPACE_CONFIG_FILE?.trim() && lstatSync(deployment, { throwIfNoEntry: false })) variables.WORKSPACE_CONFIG_FILE = deployment;
+  return variables;
 }
 
 /**
@@ -192,9 +178,7 @@ export async function prepareStart(options: StartOptions): Promise<{ data: strin
   if (answers.settings && Object.keys(answers.settings).length) {
     await writeFile(deployment, `${JSON.stringify(answers.settings, null, 2)}\n`, { mode: 0o600 });
   }
-  // A broken settings link must reach the configuration reader and stop startup.
-  if (!env.WORKSPACE_CONFIG_FILE?.trim() && lstatSync(deployment, { throwIfNoEntry: false })) variables.WORKSPACE_CONFIG_FILE = deployment;
-  for (const [key, value] of Object.entries(installationAccountSettings(env, options.port, options.addresses))) set(key, value);
+  for (const [key, value] of Object.entries(installationAccountSettings(env, data))) set(key, value);
   set("WORKSPACE_MODULES", modulesOf(options.modules, new Set(installation.features)).join(","));
   if (first) io.say(words.installing(installation.features, data));
   return { data, features: installation.features, variables, first };

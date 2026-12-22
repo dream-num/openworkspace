@@ -1,3 +1,4 @@
+import { workspaceOrigin } from "@open-workspace/client-core/server";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { displayDateTime } from "@open-workspace/client-core/model";
 import { useCallback, useEffect, useState } from "react";
@@ -132,7 +133,7 @@ export default function Cluster() {
           onClick={() => void act(async () => { await capability("workspace.cluster.node.remove", { id: removing.id }); setRemoving(undefined); })}>{t("admin.cluster.remove")}</button>
       </div>
     </Dialog>}
-    {making && cluster && <MakeToken shared={cluster.stores.shared} url={location.origin} onClose={() => { setMaking(false); void load(); }}/>}
+    {making && cluster && <MakeToken shared={cluster.stores.shared} url={workspaceOrigin()} onClose={() => { setMaking(false); void load(); }}/>}
   </>;
 }
 

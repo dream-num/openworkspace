@@ -1,3 +1,4 @@
+import { workspacePage } from "@open-workspace/server-core/address";
 import { LOCALIZATION } from "@open-workspace/server-core/localization";
 import { type PinnedAnchor } from "@open-workspace/core/anchors";
 import type { Availability } from "@open-workspace/core/capability";
@@ -435,7 +436,7 @@ export const projects: ServerModule = {
       now: server.now,
     });
     const goalReportService = createGoalReportService({
-      workspaceUrl: server.config.url,
+      workspaceUrl: workspacePage(server.config),
       goalsRepository,
       goalsService,
       advisorService: goalAdvisorService,

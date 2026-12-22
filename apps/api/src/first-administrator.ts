@@ -1,3 +1,5 @@
+import { publicOriginForStartup } from "@open-workspace/server-core/tls/public";
+import { workspaceOrigin } from "@open-workspace/server-core/address";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { openWorkspaceDatabase, type DatabaseKind } from "@open-workspace/database/open";
@@ -20,6 +22,7 @@ export async function nameFirstAdministrator(config: Config, address: string): P
   if (config.auth === "local") throw new Refused("This workspace has no accounts (WORKSPACE_AUTH=local): its one person administers it, and there is nobody to name.");
   const email = address.trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Refused(`"${address}" is not an address to sign in with.`);
+  config = await publicOriginForStartup(config);
   const database = await openWorkspaceDatabase(config.database as DatabaseKind, { directory: config.data, url: config.databaseUrl });
   try {
     return await database.accounts.atomically(async (store) => {
@@ -28,9 +31,9 @@ export async function nameFirstAdministrator(config: Config, address: string): P
       await store.addAdministrator(email, now);
       // With accounts of the workspace's own (K7) there is no provider to vouch for the address: this machine does,
       // with a link that makes the account once. It is printed here and kept nowhere but as its hash.
-      if (config.auth === "accounts" && config.url) {
+      if (config.auth === "accounts") {
         const token = await setupLink(store, email, now);
-        return `${email} is the workspace's first administrator. Open this link to make their account, with a passkey or a password. It works once, within 24 hours:\n${new URL(config.url).origin}/#/join/${token}`;
+        return `${email} is the workspace's first administrator. Open this link to make their account, with a passkey or a password. It works once, within 24 hours:\n${workspaceOrigin(config)}/#/join/${token}`;
       }
       return `${email} is the workspace's first administrator from the moment they sign in with that address, verified by the provider.`;
     });

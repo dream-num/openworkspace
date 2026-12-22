@@ -9,7 +9,7 @@ import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/contex
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { CallAuthority } from "@open-workspace/server-core/call-permissions";
 import { appointmentMark } from "@open-workspace/server-core/agent-delegations";
-import type { CallOriginRules, CallRestrictionNotice, Calls, StartCall } from "@open-workspace/server-core/calls";
+import { meetingGuestPrefix, type CallOriginRules, type CallRestrictionNotice, type Calls, type StartCall } from "@open-workspace/server-core/calls";
 import type { Events } from "@open-workspace/server-core/events";
 import type { MemberDisplayInfo, Memberships } from "@open-workspace/server-core/memberships";
 import { putTimedEndpoint } from "./attendance.ts";
@@ -203,11 +203,14 @@ export function createCallService(repository: RtcRepository, directory: Pick<Mem
     if (!source) throw new WorkspaceError("unavailable", "The app that controls admission to this call is unavailable.");
     return store.readRules(() => source.admit(ctx, { type: c.originType, id: c.originId }, callView(c), admission));
   }
+  // Only Meet can vouch for a visitor without a directory entry, on every admission and media lease renewal.
+  const visitor = (c: CallRecord, p: ParticipantRecord) =>
+    c.originType === "meet.meeting" && p.role === "guest" && p.user.startsWith(meetingGuestPrefix);
   async function participantDecision(store: RtcRepository, ctx: ExecutionContext, c: CallRecord, p: ParticipantRecord) {
     if (p.kind === "agent") return appointed(p);
-    const member = await store.readRules(async () => (await directory.of(p.user)).find(w => w.id === ctx.workspace));
+    const member = visitor(c, p) ? undefined : await store.readRules(async () => (await directory.of(p.user)).find(w => w.id === ctx.workspace));
     const target: ExecutionContext = { workspace: ctx.workspace, actor: { id: p.user, name: p.name, kind: "person" },
-      role: member?.role, scopes: [], requestId: ctx.requestId, channel: "page" };
+      role: visitor(c, p) ? "guest" : member?.role, scopes: [], requestId: ctx.requestId, channel: "page" };
     return decide(store, target, c, p.admission);
   }
   const maySeeRoster = (c: CallRecord, p: ParticipantRecord) => p.admission === "admitted" ||
@@ -786,8 +789,8 @@ export function createCallService(repository: RtcRepository, directory: Pick<Mem
       for (const p of await store.participants(workspace, id)) {
         // An agent's endpoint is not renewed with the call's: it has a short lease of its own, renewed by whoever holds its session (AGH-302).
         if (p.admission !== "admitted" || p.kind === "agent") continue;
-        const member = await store.readRules(async () => (await directory.of(p.user)).find(w => w.id === workspace));
-        const decision = options.membership && !member ? undefined : await participantDecision(store, ctx, c, p);
+        const member = visitor(c, p) ? undefined : await store.readRules(async () => (await directory.of(p.user)).find(w => w.id === workspace));
+        const decision = options.membership && !member && !visitor(c, p) ? undefined : await participantDecision(store, ctx, c, p);
         if (decision && decision.outcome !== "deny") { keep.add(p.id); continue; }
         // The notice of this change never came, or came to nobody: the lease's look finds it all the same (RAT-11).
         removed = true;

@@ -7,6 +7,18 @@ import { namedAddresses, withinAudience } from "./audience.ts";
 
 const roles = async (ids: string[]) => new Map<string, WorkspaceRole>((([["ada", "member"], ["bob", "member"], ["gus", "guest"]]) as [string, WorkspaceRole][]).filter(([id]) => ids.includes(id)));
 
+test("a calendar or meeting invitation must include every external address in its audience", async () => {
+  const externalAttendees = ["Sam@outside.example"];
+  const mixed = { attendees: ["bob"], externalAttendees };
+  assert.equal(await withinAudience("calendar.event.create", mixed, "organization", roles), false);
+  assert.equal(await withinAudience("calendar.event.create", mixed, ["bob"], roles), false);
+  assert.equal(await withinAudience("calendar.event.create", mixed, ["sam@outside.example"], roles), false);
+  assert.equal(await withinAudience("calendar.event.create", mixed, ["bob", "sam@outside.example"], roles), true);
+  assert.equal(await withinAudience("calendar.event.create", { externalAttendees }, ["sam@outside.example"], roles), true);
+  assert.equal(await withinAudience("meet.external.invite", { email: externalAttendees[0] }, "organization", roles), false);
+  assert.equal(await withinAudience("meet.external.invite", { email: externalAttendees[0] }, ["sam@outside.example"], roles), true);
+});
+
 test("a mail is within given recipients only when every address it names is one of them", async () => {
   const customers = ["chen@customer.example", "Lin@Customer.example"];
   const send = (input: Record<string, unknown>, capability = "mail.message.send") => withinAudience(capability, { mailbox: "ada@example.com", ...input }, customers, roles);

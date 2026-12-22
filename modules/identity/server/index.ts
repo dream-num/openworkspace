@@ -1,3 +1,4 @@
+import { workspaceAccess, workspaceOrigin, workspacePage } from "@open-workspace/server-core/address";
 import { personInPerson, startingLists } from "@open-workspace/core/agent-delegation";
 import { translateSettings } from "@open-workspace/core/configuration";
 import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
@@ -304,7 +305,7 @@ export function accountModule(installation?: InstallationSessions): ServerModule
           enabledSsoProviderCount: ssoList.filter((entry) => entry.enabled).length,
           scimActiveTokenCount: scimList.filter((entry) => entry.revokedAt === undefined && (entry.expiresAt === undefined || entry.expiresAt > now)).length,
           ownAccountsEnabled: context.config.auth === "accounts",
-          deploymentUrlHttps: Boolean(context.config.url?.toLowerCase().startsWith("https://")),
+          deploymentUrlHttps: Boolean(workspacePage(context.config)?.toLowerCase().startsWith("https://")),
         };
       });
       // Whose verified address an address is: the organization module asks it to say which addresses are members' (AGP-020).
@@ -426,8 +427,8 @@ export function accountModule(installation?: InstallationSessions): ServerModule
         // Platforms that deliver over a connection the receiver opens are received by the workers (BRG-061).
         const keeper = services.find(KEPT_CONNECTIONS);
         const kept = keeper && keptChatConnections(chat, { keeper, sender, sendPrivate, holder: keeper.holder, socket: services.find(OUTSIDE_SOCKET) ?? openPublicSocket,
-          receive: chatPlatformReceiver(chat, context.config.url, chat.configuration, services.find(LOCALIZATION), reach), log: message => context.app.log.warn(message) });
-        const page = installation?.origin ?? context.config.url;
+          receive: chatPlatformReceiver(chat, workspacePage(context.config), chat.configuration, services.find(LOCALIZATION), reach), log: message => context.app.log.warn(message) });
+        const page = installation?.origin ?? workspacePage(context.config);
         if (page) servePlatformLinkPage(context, chat, new URL(page).origin, signIn.sessionCookie);
         running.capabilities = [...running.capabilities ?? [], ...installationCapabilities({ ...chat, sender, kept }, context.config), ...linkCapabilities(chat)];
         // Webhooks and the conversations installed apps reach, as targets people may send to (BR2, BRG-001 to BRG-006).
@@ -600,9 +601,6 @@ export function accounts(config: Config, repository: AccountsRepository, members
       ? `WORKSPACE_AUTH=${config.auth}: signing in with ${config.auth} is planned and not built yet. Use "local", "accounts" or "oidc".`
       : `WORKSPACE_AUTH=${config.auth} is not a way of signing in. Use "local", "accounts" or "oidc".`);
   }
-  if (!installation && (!config.url || !URL.canParse(config.url))) {
-    throw new SettingError(`WORKSPACE_AUTH=${config.auth} needs WORKSPACE_URL, the address people open the workspace at, such as http://localhost:5173.`);
-  }
   const { issuer, clientId, clientSecret, name, domains } = config.oidc;
   // Accounts of the workspace's own (K7) may run beside a company's provider, which is then offered when it is set.
   const own = !installation && config.auth === "accounts";
@@ -611,7 +609,7 @@ export function accounts(config: Config, repository: AccountsRepository, members
     throw new SettingError(`WORKSPACE_AUTH=${config.auth} needs WORKSPACE_OIDC_ISSUER, the provider's address, and WORKSPACE_OIDC_CLIENT_ID, the id it gave this workspace${own ? ", or neither of them" : ""}.`);
   }
   if (own && !extra.apps) throw new SettingError("WORKSPACE_AUTH=accounts needs the store of apps, where attempts to sign in are counted.");
-  const page = new URL(installation?.origin ?? config.url!);
+  const page = new URL(installation?.origin ?? workspaceOrigin(config));
   const providers: SignInProvider[] = installation || (own && !provided) ? [] : [oidcProvider({ issuer: issuer!, clientId: clientId!, clientSecret, name })];
 
   // Over HTTPS the names carry `__Host-`: the browser then takes such a cookie only from this very host, so a
@@ -625,7 +623,8 @@ export function accounts(config: Config, repository: AccountsRepository, members
    * A browser names the page a request comes from when that matters. A session is the person's only for
    * requests their own workspace page makes: a page elsewhere that reaches for it is nobody.
    */
-  const foreign = (request: IncomingMessage) => Boolean(request.headers.origin && request.headers.origin !== page.origin);
+  const access = workspaceAccess(config, installation?.origin);
+  const foreign = (request: IncomingMessage) => !access.accepts(request);
   /** The page, at the address a person was on, or with the reason signing in did not work. */
   function pageAt(returnTo: string, error?: SignInError) {
     const address = new URL(page);
@@ -773,7 +772,7 @@ export function accounts(config: Config, repository: AccountsRepository, members
     return holder && await selfKept?.setupSession(holder) ? undefined : holder;
   }
   const apps = extra.apps && appsServer({
-    page, catalog: extra.catalog, repository: extra.apps, accounts: repository, memberships, configuration: extra.configuration, events: extra.events, audit: extra.audit, holderOf: personOf,
+    page, pageOrigin: access.origin, catalog: extra.catalog, repository: extra.apps, accounts: repository, memberships, configuration: extra.configuration, events: extra.events, audit: extra.audit, holderOf: personOf,
     // What the session owes the organization an app would be approved for, which need not be the one it works in.
     owes: async (holder, organization) => Boolean(await owedBy(holder, Date.now(), organization)),
     // At a refresh, the strongest way in the account has stands for the sign-in nobody is at hand to give.
@@ -825,7 +824,7 @@ export function accounts(config: Config, repository: AccountsRepository, members
   }
   // Accounts of the workspace's own (K7): passkeys, passwords with a second step, links, recovery (own-accounts.ts).
   const selfKept = own ? ownAccounts({
-    page, repository, apps: extra.apps!, memberships, configuration: extra.configuration, secrets: extra.secrets, mail: extra.mail, localization: extra.localization, events: extra.events, audit: extra.audit,
+    page, pageOrigin: access.origin, repository, apps: extra.apps!, memberships, configuration: extra.configuration, secrets: extra.secrets, mail: extra.mail, localization: extra.localization, events: extra.events, audit: extra.audit,
     providerName: providers[0]?.name, catalog: extra.catalog, issuesSetupLinks: config.worker !== "only" && config.roles.includes("api"), holderOf, sessionOf, principalOf, startSession, sessionId,
     setSessionWorkspace: (id, workspace) => repository.setSessionWorkspace(id, workspace),
     requireEncrypted, requireEncryptedForUser,
@@ -836,7 +835,7 @@ export function accounts(config: Config, repository: AccountsRepository, members
 
   // Approved browsers (EN2, decision 0044): keys, WebAuthn, proofs and revoking from another browser (browsers.ts).
   const browserSide = repository.browsers && !installation ? browsersServer({
-    page, repository, browsers: repository.browsers, memberships, holderOf: personOf, events: extra.events, audit: extra.audit, configuration: extra.configuration,
+    page, pageOrigin: access.origin, repository, browsers: repository.browsers, memberships, holderOf: personOf, events: extra.events, audit: extra.audit, configuration: extra.configuration,
     requireEncrypted,
   }) : undefined;
 

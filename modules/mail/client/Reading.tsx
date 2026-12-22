@@ -1,3 +1,4 @@
+import { workspaceOrigin } from "@open-workspace/client-core/server";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { PassageAnchorQuote } from "@open-workspace/core/knowledge";
 import { useSession } from "@open-workspace/client-core/account";
@@ -403,7 +404,7 @@ export function MessageBody({ mailbox, message, anchorHighlight }: { mailbox: st
   }
   // Hide trailing Drive card link paragraphs appended for external mail clients when Web Mail renders cards below.
   const displayHtml = message.cards?.length
-    ? stripTrailingCardLinksHtml(message.html, window.location.origin).html
+    ? stripTrailingCardLinksHtml(message.html, workspaceOrigin()).html
     : message.html;
   return <HtmlBody html={displayHtml} remote={message.remote ?? 0} inline={inline} label={t("mail.read.body", { from: message.from })} onRemote={() => mailApi.remote(mailbox, message.id)} anchorHighlight={activeHighlight}/>;
 }

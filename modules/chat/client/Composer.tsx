@@ -1,3 +1,4 @@
+import { workspaceOrigin } from "@open-workspace/client-core/server";
 import type { AgentFace, AgentOwnerBadge } from "@open-workspace/core/agent-face";
 import { googleMeeting } from "./meeting-link";
 import { extractFirstOutsideUrl, quoteOf, type MessageQuote, CONVERSATION, CHAT_VOICE_USE, SCREEN_RECORDING_SECONDS, VIDEO_MESSAGE_SECONDS, VOICE_MESSAGE_SECONDS, type ChatMessage, type ChatPerson, type ConversationView, type MeetingCard, type OutsideLinkPreview, type RecalledText } from "@open-workspace/chat-contracts";
@@ -213,7 +214,7 @@ export function Composer({ workspace, activeSurface, appPicker, meetingPicker, o
       setLinkPreview(undefined);
       return;
     }
-    const origin = typeof window !== "undefined" ? window.location.origin : undefined;
+    const origin = typeof window !== "undefined" ? workspaceOrigin() : undefined;
     const detected = extractFirstOutsideUrl(text, origin);
     const outsideUrl = detected && !googleMeeting(detected) && !parseResourceLink(detected, origin) ? detected : undefined;
     if (!outsideUrl) {
@@ -632,7 +633,7 @@ export function Composer({ workspace, activeSurface, appPicker, meetingPicker, o
     recording: capturable && Boolean(allowed?.screenRecording) && canRecord(),
     ...(recordingReason ? { recordingReason } : {}),
   };
-  const fileLink = (id: string) => new URL(`/#/file/${encodeURIComponent(id)}`, window.location.origin).href;
+  const fileLink = (id: string) => new URL(`/#/file/${encodeURIComponent(id)}`, workspaceOrigin()).href;
   // Video messages (CHAT-166): the sender's camera from the button beside the microphone, where the organization offers them.
   const [VideoMessage, setVideoMessage] = useState<typeof import("./VideoMessage").VideoMessage>();
   // Resolve optional tools before rendering so a failed chunk stays local to the draft.

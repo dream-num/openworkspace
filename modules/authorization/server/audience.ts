@@ -59,6 +59,21 @@ export function namedAddresses(capability: string, input: Input): string[] | und
 export async function withinAudience(capability: string, input: Input, audience: Audience,
   roles: ((ids: string[]) => Promise<Map<string, WorkspaceRole> | undefined>) | undefined,
   addressRoles?: (addresses: string[]) => Promise<Map<string, WorkspaceRole> | undefined>): Promise<boolean> {
+  // A grant for members alone cannot cover the additional recipients of a personal visitor link.
+  const external = capability === "calendar.event.create" ? input.externalAttendees
+    : capability === "meet.external.invite" ? [input.email] : undefined;
+  if (external !== undefined) {
+    if (!Array.isArray(external)) return false;
+    if (external.length) {
+      if (audience === "organization") return false;
+      const allowed = new Set(audience.map(entry => entry.trim().toLowerCase()));
+      if (!external.every(entry => {
+        const address = plain(entry);
+        return address && allowed.has(address);
+      })) return false;
+      if (input.attendees === undefined || (Array.isArray(input.attendees) && !input.attendees.length)) return true;
+    }
+  }
   const members = namedMembers(capability, input);
   if (members) {
     const found = await roles?.(members);

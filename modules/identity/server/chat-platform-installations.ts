@@ -1,3 +1,4 @@
+import { workspacePage } from "@open-workspace/server-core/address";
 import { randomUUID } from "node:crypto";
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import { chatEventsPath, chatPlatformCapabilities as ops, chatPlatformEvents, validInstallationId, type ChatInstallation } from "@open-workspace/core/chat-platform-installations";
@@ -50,9 +51,10 @@ export function installationCapabilities(chat: ChatPlatformServices & { sender: 
     let requestUrl: string | undefined;
     // A platform that delivers over a connection the workers keep needs no address, public or not (BRG-061).
     if (!entry.keep) {
-      const origin = config.url && new URL(config.url);
+      const page = workspacePage(config);
+      const origin = page && new URL(page);
       const fixture = config.testing && row.platform === "test-chat" && origin && origin.protocol === "http:" && origin.hostname === "127.0.0.1";
-      if (!origin || (origin.protocol !== "https:" && !fixture)) throw new WorkspaceError("not_configured", "Set WORKSPACE_URL to the public HTTPS address for platform events.");
+      if (!origin || (origin.protocol !== "https:" && !fixture)) throw new WorkspaceError("not_configured", "Configure the public HTTPS address for platform events.");
       // An address is shown only once the installation's id is known, so that nobody copies one that will change.
       requestUrl = installation === undefined ? undefined : new URL(chatEventsPath(row.platform, installation), origin).href;
     }

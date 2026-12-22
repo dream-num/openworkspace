@@ -1,3 +1,4 @@
+import { workspacePage } from "@open-workspace/server-core/address";
 import { texts } from "./texts.ts";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { resolveTxt } from "node:dns/promises";
@@ -1471,7 +1472,7 @@ export const organization: ServerModule = {
     // Its runbooks for administrators' agents, beside its code (AGF-018, X9): the registry is the server's, absent in a test that binds none.
     services.find(SERVER_SKILLS)?.add("organization", new URL("../skills/", import.meta.url));
     const repository = services.get(ORGANIZATION_REPOSITORY);
-    const page = context.config.url && URL.canParse(context.config.url) ? new URL(context.config.url).origin : undefined;
+    const page = workspacePage(context.config);
     const events = services.find(EVENTS);
     const duties: MemberDuties[] = [];
     const news: MemberNews = async (context, type, data) => {

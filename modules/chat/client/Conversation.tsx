@@ -1,3 +1,4 @@
+import { workspaceOrigin } from "@open-workspace/client-core/server";
 import { chatRoute, CONVERSATION, DEFAULT_HISTORY_OFF_EXPIRY_HOURS, MESSAGE_CREATED, quoteOf, type ChatMessage, type ChatPerson, type ConversationView, type EphemeralPolicy, type RecalledText } from "@open-workspace/chat-contracts";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import { openedPartnerPlace, useFeatureSuite, useSession } from "@open-workspace/client-core/account";
@@ -1170,7 +1171,7 @@ export function Conversation({ manageMembers, onDirectAction, calls, narrow, pop
         }
       : {}),
     copyLink: (entry) => {
-      const url = `${location.origin}${location.pathname}#${chatRoute({ conversation: id, ...(entry.thread ? { thread: entry.thread } : {}), message: entry.id })}`;
+      const url = `${workspaceOrigin()}/#${chatRoute({ conversation: id, ...(entry.thread ? { thread: entry.thread } : {}), message: entry.id })}`;
       void Promise.resolve(navigator.clipboard?.writeText(url)).catch(() => {}).finally(() => showToast(t("chat.linkCopied")));
     },
     };

@@ -1,3 +1,4 @@
+import { workspaceOrigin } from "@open-workspace/client-core/server";
 import { useRef, useState } from "react";
 import type { FlowView } from "@open-workspace/automation-contracts";
 import { appById } from "@open-workspace/client-core/apps";
@@ -72,7 +73,7 @@ export function ShareReport({ flow, service, accepted, onClose }: { flow: FlowVi
         await callCapability("drive.access.grant", { id, subject: { kind: "user", id: service.id }, role: "viewer" });
         filesChanged();
       }
-      setLink(`${window.location.origin}/d/${encodeURIComponent(id)}?review=${selected.digest}`);
+      setLink(`${workspaceOrigin()}/d/${encodeURIComponent(id)}?review=${selected.digest}`);
     } catch (cause) { setError(errorText(cause)); }
     finally { setBusy(false); }
   }

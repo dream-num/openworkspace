@@ -1,3 +1,4 @@
+import { workspaceAddresses, workspacePage } from "@open-workspace/server-core/address";
 import { translateSettings } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
@@ -130,7 +131,7 @@ export const sites: ServerModule = {
     const given = await configuration.value<string>("sites.origin");
     const origin = originOf(given);
     if (given && !origin) throw new SettingError(`WORKSPACE_SITES_ORIGIN=${given} is not an http or https address.`);
-    if (origin && context.config.url && new URL(context.config.url).hostname === new URL(origin).hostname) {
+    if (origin && workspaceAddresses(context.config).some(address => new URL(address).hostname === new URL(origin).hostname)) {
       throw new SettingError("WORKSPACE_SITES_ORIGIN is the workspace's own origin. Sites are served from an origin apart from it, such as https://sites.example.com.");
     }
     // Derive a separate encryption key for frame links on every node using the deployment's existing secret.
@@ -192,7 +193,7 @@ export const sites: ServerModule = {
       repository, access, documents, drafts, limits, events, enabled: workspace => context.isOn(workspace, { fresh: true }),
     }));
     const capabilities = siteCapabilities({
-      repository, drafts, bindings, registry, access, assets, documents, authorization, events, origin, workspaceUrl: context.config.url,
+      repository, drafts, bindings, registry, access, assets, documents, authorization, events, origin, workspaceUrl: workspacePage(context.config),
       signPublication: material => createHmac("sha256", siteKey("open-workspace.sites.publication.v1")).update(material).digest("hex"),
       limits,
       publishing,
@@ -209,7 +210,7 @@ export const sites: ServerModule = {
       },
     });
     const home = homeCapabilities({
-      repository, access, documents, authorization, events, registry, workspaceUrl: context.config.url,
+      repository, access, documents, authorization, events, registry, workspaceUrl: workspacePage(context.config),
       landing: async (caller) => await configuration.value<boolean>("sites.home.landing", placesOf(caller.workspace)) ?? true,
       logoBytes: async (caller) => (await configuration.value<number>("sites.home.logoKilobytes", placesOf(caller.workspace)) ?? HOME_LOGO_KILOBYTES) * 1024,
     });
@@ -220,7 +221,7 @@ export const sites: ServerModule = {
       return reply.redirect(`/${COMPANY_HOME}`, 302);
     });
     return {
-      capabilities: [...capabilities, ...bindingCapabilities({ bindings, workspaceUrl: context.config.url }), ...home],
+      capabilities: [...capabilities, ...bindingCapabilities({ bindings, workspaceUrl: workspacePage(context.config) }), ...home],
       status: () => ({ origin: origin ?? null }),
       notes: () => origin ? [] : ["Sites: set WORKSPACE_SITES_ORIGIN to an origin apart from the workspace's, pointed at this server, to preview and publish Sites."],
     };

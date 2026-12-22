@@ -1,3 +1,4 @@
+import { workspaceAccess } from "@open-workspace/server-core/address";
 import { remoteLiveChecks, startLiveAuthority, type LiveAuthority } from "./live-authority.ts";
 import { createHash } from "node:crypto";
 import type { IncomingMessage } from "node:http";
@@ -8,7 +9,6 @@ import type { Authorization } from "@open-workspace/server-core/authorization";
 import type { Events } from "@open-workspace/server-core/events";
 import { createLiveHub, type LiveConnection, type LiveHub, type LivePeer } from "@open-workspace/server-core/events/live";
 import type { ServerContext } from "@open-workspace/server-core/module";
-import { isAllowedOrigin, parseTrustedProxies } from "@open-workspace/server-core/transport";
 import { acceptWebSocket, closeCodes, type WebSocketConnection } from "@open-workspace/server-core/websocket";
 
 /*
@@ -22,15 +22,6 @@ import { acceptWebSocket, closeCodes, type WebSocketConnection } from "@open-wor
 const RECHECK_MS = 2_000;
 /** How long a shutdown waits for clients to answer the closing handshake. */
 const CLOSING_MS = 1_000;
-
-/**
- * Whether a browser's request comes from the workspace's own page: the address the deployment names, or the one the
- * request was sent to. A WebSocket is not held back by the browser's rules for other sites, so a page elsewhere
- * could otherwise read what a workspace of one's own, which has no sign-in, sends. Programs send no origin.
- */
-function fromOwnPage(request: IncomingMessage, page: string | undefined, trustedProxy: ReturnType<typeof parseTrustedProxies>) {
-  return isAllowedOrigin(request, page, trustedProxy);
-}
 
 const pathOf = (url = "") => url.split("?")[0];
 
@@ -60,12 +51,11 @@ export async function serveLive(context: ServerContext, options: {
     credentialPages,
     record: config.testing, log: (error) => app.log.error(error),
   });
-  const page = config.url && URL.canParse(config.url) ? new URL(config.url).origin : undefined;
-  const trustedProxy = parseTrustedProxies(config.trustedProxies ?? []);
+  const access = workspaceAccess(config);
   const sockets = new Set<WebSocketConnection>();
 
   async function prepare(request: IncomingMessage, closed: () => boolean, onClose: (release: () => void) => void) {
-    const own = fromOwnPage(request, page, trustedProxy);
+    const own = access.accepts(request);
     const checkedAt = performance.now();
     const principal = own ? await identify(request).catch((error: unknown) => { app.log.error(error); return undefined; }) : undefined;
     if (closed()) return;

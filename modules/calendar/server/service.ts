@@ -31,6 +31,7 @@ import type { Capability, CapabilityRegistry } from "@open-workspace/server-core
 import type { Events } from "@open-workspace/server-core/events";
 import type { BitemporalKnowledgePort } from "@open-workspace/server-core/knowledge";
 import type { ModelService } from "@open-workspace/server-core/models";
+import { externalAddresses, type externalInvitations } from "./external-invitations.ts";
 import { aiScheduleCapability } from "./ai-schedule.ts";
 import { personalOpenings, personalScheduling } from "./personal-scheduling.ts";
 import type { eventReminders } from "./reminders.ts";
@@ -62,6 +63,7 @@ const AUTOMATION_DST: DstPolicy = { skipped: "skip", repeated: "earlier" };
 type Visibility = EventRecord["visibility"];
 interface TimeInput { kind: EventTime["kind"]; start: string; end: string; timeZone?: TimeZoneId; dst?: DstPolicy }
 interface EventInput {
+  externalAttendees?: string[];
   calendar?: string; title?: string; time?: TimeInput; recurrence?: string | null; description?: string; location?: string;
   attendees?: string[]; resources?: string[]; eventKind?: EventKind; autoDecline?: boolean; declineMessage?: string;
   guestPermissions?: GuestPermissions;
@@ -81,6 +83,7 @@ const escapeText = (value: string) => value.replace(/\\/g, "\\\\").replace(/;/g,
 const unescapeText = (value: string) => value.replace(/\\([\\;,nN])/g, (_all, character: string) => character === "n" || character === "N" ? "\n" : character);
 
 export function eventCapabilities(options: {
+  external?: ReturnType<typeof externalInvitations>;
   documents?: () => Documents | undefined;
   knowledge?: () => BitemporalKnowledgePort | undefined;
   repository: CalendarRepository; access: CalendarAccess; events: Events; time: ITimeService; memberships?: Memberships;
@@ -130,10 +133,19 @@ export function eventCapabilities(options: {
   }
   const capability = <Input,>(definition: CapabilityDefinition, run: (input: Input, context: ExecutionContext) => unknown): Capability => ({ definition, run: run as Capability["run"] });
   /** A capability with whom its invitations go to resolved for its confirmation (AGP-031). */
-  const inviting = (made: Capability, confirmation: NonNullable<Capability["confirmation"]>): Capability => ({ ...made, confirmation });
+  const inviting = (made: Capability, confirmation: NonNullable<Capability["confirmation"]>): Capability => ({
+    ...made, confirmation,
+    async sendsExternally(input, context) {
+      if (Array.isArray(input.externalAttendees) && input.externalAttendees.length) return true;
+      if (typeof input.event !== "string" || !["time", "recurrence", "attachments", "externalAttendees"].some(key => key in input)) return false;
+      // A retime or removal can send to an existing guest even when the input contains no addresses.
+      const { record } = await writable(context, input.event);
+      return Boolean(record.externalAttendees?.length);
+    },
+  });
   /** Everyone an event's invitations reach now: its guests, and those invited to one of its occurrences alone. */
-  const guestsOf = (record: { attendees: string[]; occurrences?: { attendees: string[] }[] }) =>
-    [...new Set([...record.attendees, ...(record.occurrences ?? []).flatMap((entry) => entry.attendees)])].sort();
+  const guestsOf = (record: { attendees: string[]; externalAttendees?: string[]; occurrences?: { attendees: string[] }[] }) =>
+    [...new Set([...record.attendees, ...record.externalAttendees ?? [], ...(record.occurrences ?? []).flatMap((entry) => entry.attendees)])].sort();
   const now = () => epochMilliseconds(time.now());
   async function prepareFiles(context: ExecutionContext, event: EventRecord, before?: EventRecord) {
     const previous = new Set(before?.attachments.filter((ref) => ref.type === "drive.file").map((ref) => ref.id));
@@ -341,6 +353,7 @@ export function eventCapabilities(options: {
       busy: record.busy, visibility: record.visibility, version: record.version, createdBy: record.createdBy, createdAt: instant(record.createdAt), updatedAt: instant(record.updatedAt),
       canEdit: atLeast(reach.level, "write") && record.googleMeeting?.organizer !== false,
       ...(!hidden && record.googleMeeting?.joinUrl ? { conferenceUrl: record.googleMeeting.joinUrl } : {}),
+      ...(!hidden && atLeast(reach.level, "write") && record.externalAttendees?.length ? { externalAttendees: record.externalAttendees } : {}),
       ...(!hidden && record.eventKind ? { eventKind: record.eventKind } : {}),
       ...(!hidden && record.autoDecline !== undefined ? { autoDecline: record.autoDecline } : {}),
       ...(!hidden && writer && record.declineMessage ? { declineMessage: record.declineMessage } : {}),
@@ -723,6 +736,7 @@ export function eventCapabilities(options: {
     const autoDecline = eventKind === "outOfOffice" ? (input.autoDecline ?? true) : (eventKind === "focusTime" ? input.autoDecline : undefined);
     const bounds = seriesBounds(series);
     let record: EventRecord = {
+      ...(input.externalAttendees?.length ? { externalAttendees: externalAddresses(input.externalAttendees) } : {}),
       id, workspace: context.workspace, calendar: calendar.id, series, title: input.title?.trim() ?? "", attendees, attachments: input.attachments ?? [],
       busy: input.busy ?? (eventKind === "outOfOffice" || eventKind === "focusTime" ? true : when.kind !== "allDay"), visibility: input.visibility ?? "default",
       ...(input.guestPermissions && { guestPermissions: input.guestPermissions }),
@@ -735,9 +749,11 @@ export function eventCapabilities(options: {
     };
     const recordFiles = await prepareFiles(context, record);
     const invite = await tell(context, "new", record, record.attendees);
+    const outside = await options.external?.prepare(context, undefined, record);
     const saved = await repository.atomically(async (store) => {
       await kept(store, calendar);
       if (guard && !await (memberships?.withTransactionReads ? memberships.withTransactionReads(() => guard(store)) : guard(store))) return false;
+      await outside?.();
       if (input.resources?.length) {
         record = { ...record, resources: await resolveResourceBookings(store, time, context.workspace, input.resources, series, bounds.firstAt, bounds.lastAt) };
       }
@@ -925,6 +941,10 @@ export function eventCapabilities(options: {
       if (calendar.primary) throw new WorkspaceError("forbidden", "A person's own calendar is not deleted. Delete its events instead.");
       if (calendar.owner !== context.actor.id) throw new WorkspaceError("forbidden", "Only the person who made a calendar deletes it.");
       await repository.atomically(async (store) => {
+        if (options.external) {
+          const events = await store.events(context.workspace, [calendar.id], Number.MIN_SAFE_INTEGER, Number.MAX_SAFE_INTEGER);
+          for (const event of events) if (event.guestInvites?.length) await options.external.withdraw(event);
+        }
         await store.removeCalendar(context.workspace, calendar.id);
         await publish(context, calendarEvents.calendarDeleted.type, { calendar: calendar.id }, {});
       });
@@ -1042,7 +1062,7 @@ export function eventCapabilities(options: {
       return eventView(context, record, reach);
     }),
     inviting(capability<EventInput & { time: TimeInput }>(ops.createEvent, (input, context) => createEvent(input, context)), async (input, context) => ({
-      shown: { guests: [...new Set((input.attendees as string[] | undefined) ?? [])].sort(),
+      shown: { guests: [...new Set([...(input.attendees as string[] ?? []), ...(input.externalAttendees as string[] ?? [])])].sort(),
         calendar: { ...await reviewCalendar(context, String(input.calendar ?? primaryId(context.actor.id))), title: String(input.title ?? ""),
           proposed: reviewTime(eventTime(input.time as TimeInput, context).time) } },
       bound: { calendar: input.calendar ?? primaryId(context.actor.id), time: input.time ?? null, recurrence: input.recurrence ?? null },
@@ -1084,7 +1104,8 @@ export function eventCapabilities(options: {
         const autoDecline = input.autoDecline !== undefined ? input.autoDecline : record.autoDecline;
         const declineMessage = input.declineMessage !== undefined ? input.declineMessage.trim() : record.declineMessage;
         return {
-          ...rest, ...(target ? { calendar: target.id } : {}), ...(input.title !== undefined ? { title: input.title.trim() } : {}), ...(attendees ? { attendees } : {}),
+          ...rest, ...(input.externalAttendees ? { externalAttendees: externalAddresses(input.externalAttendees) } : {}),
+          ...(target ? { calendar: target.id } : {}), ...(input.title !== undefined ? { title: input.title.trim() } : {}), ...(attendees ? { attendees } : {}),
           ...(input.attachments ? { attachments: input.attachments } : {}), ...(input.agenda ? { agenda: input.agenda } : {}), ...(input.busy !== undefined ? { busy: input.busy } : {}), ...(input.visibility ? { visibility: input.visibility } : {}),
           ...(input.guestPermissions && { guestPermissions: input.guestPermissions }),
           ...eventDescription(input, record), ...(color && { color }), ...(location ? { location } : {}),
@@ -1112,6 +1133,9 @@ export function eventCapabilities(options: {
       if (scope !== "all") {
         recurrenceId = occurrenceOf(series, input.recurrenceId);
         if (scope === "following" && recurrenceId === series.time.start) scope = "all";
+      }
+      if (scope !== "all" && (input.externalAttendees?.length || before.externalAttendees?.length)) {
+        invalid("Choose all events to change a series with external guests.");
       }
       if (scope === "this") {
         const others = fields.filter((field) => field !== "time" && field !== "attendees");
@@ -1254,9 +1278,11 @@ export function eventCapabilities(options: {
       const retimedNow = JSON.stringify(after.series.time) !== JSON.stringify(before.series.time) || after.series.recurrence !== before.series.recurrence;
       const moved = retimedNow ? await tell(context, "changed", after, both(after.attendees, before.attendees)) : async () => {};
       const invite = await tell(context, "new", after, without(after.attendees, before.attendees));
+      const outside = await options.external?.prepare(context, before, after);
       await repository.atomically(async (store) => {
         await checkEventVersion(store, before);
         if (target) await kept(store, target);
+        await outside?.();
         if (input.resources !== undefined || (retimedNow && after.resources?.length)) {
           let requestedIds: string[];
           if (input.resources !== undefined) {
@@ -1294,11 +1320,11 @@ export function eventCapabilities(options: {
       await recordSchedule(context, after);
       return { event: await eventView(context, after, target ? { level: "write", invited: false } : reach), ...(dropped.length ? { dropped } : {}) };
     }), async (input, context) => {
-      // A change of time tells the event's guests as they are now, not as the input names them.
+      // A retime reaches existing guests. Removed external addresses also receive a cancellation.
       const { record, reach } = await writable(context, String(input.event), input);
       const roster = !atLeast(reach.level, "write") && record.guestPermissions?.seeList === false ? [context.actor.id] : guestsOf(record);
       return {
-        shown: { guests: input.attendees ? [...new Set(input.attendees as string[])].sort() : roster, targetVersion: `${record.version}`,
+        shown: { guests: input.attendees || input.externalAttendees ? guestsOf({ attendees: input.attendees as string[] ?? roster, externalAttendees: [...record.externalAttendees ?? [], ...(input.externalAttendees as string[] ?? [])] }) : roster, targetVersion: `${record.version}`,
           calendar: { ...await reviewSchedule(input, record, context), ...(input.time ? { proposed: reviewTime(eventTime(input.time as TimeInput, context).time) } : {}) } },
         bound: { scope: input.scope ?? "all", recurrenceId: input.recurrenceId ?? null, before: roster },
       };
@@ -1310,8 +1336,10 @@ export function eventCapabilities(options: {
       let scope = series.recurrence || series.rdates?.length ? input.scope ?? "all" : "all";
       const recurrenceId = scope === "all" ? undefined : occurrenceOf(series, input.recurrenceId);
       if (scope === "following" && recurrenceId === series.time.start) scope = "all";
+      if (scope !== "all" && record.externalAttendees?.length) invalid("Choose all events to cancel a series with external guests.");
       if (scope === "all") {
         const cancelled = await tell(context, "cancelled", record, record.attendees);
+        const outside = await options.external?.prepare(context, record);
         // Whoever was invited to one occurrence alone hears that occurrence is cancelled.
         const alone: Telling[] = [];
         for (const entry of record.occurrences ?? []) {
@@ -1320,6 +1348,7 @@ export function eventCapabilities(options: {
         await repository.atomically(async (store) => {
           await checkEventVersion(store, record);
           if (record.calendar.startsWith("google-")) await options.queueGoogleCancellation?.(context, record, store);
+          await outside?.();
           await store.removeEvent(context.workspace, record.id);
           if (scheduleProjectId(record.calendar)) await access.projects?.()?.unlink(context, record.calendar, "calendar.event", record.id);
           await syncMeeting(context, record, true);

@@ -122,6 +122,124 @@ async function recipientReservations({ call, ok, verify, set, hedy }: Pick<Await
 }
 
 for (const database of ["sqlite", "postgres"] as const) {
+test(database + ": a booking passcode admits one named visitor without an account and cancellation withdraws access", async t => {
+  const server = await workspace(t, database, ["calendar", "todos", "rtc", "meet"]);
+  const { set, call, ok, hedy } = server;
+  await set("meet.guestPasscodes", true);
+  const reserve = await recipientReservations(server);
+  const email = "outside@example.test";
+  const booking = await reserve("09:00", email);
+  const text = mailText(received.find(message => message.to === email)!.data);
+  const [, code, invite] = /#\/meet-guest\/([a-z-]+)\/([a-f0-9-]+)/.exec(text) ?? [];
+  const password = /Meeting passcode: (\w+)/.exec(text)?.[1];
+  assert.ok(code && invite && password);
+  const viewBooking = await call("POST", "/workspace-api/bookings/manage/get", { token: booking.token });
+  assert.equal(viewBooking.body.guestInvite, invite);
+  assert.ok(!JSON.stringify(viewBooking.body).includes(password));
+  const input = { code, invite, name: "  Sam  ", password };
+  const post = (action: string, data: object) => call("POST", `/workspace-api/meet-guests/${action}`, data);
+  assert.equal((await post("join", { ...input, password: "wrong" })).status, 403);
+  assert.equal((await post("join", { ...input, name: " " })).status, 400);
+  const joined = await post("join", input);
+  assert.equal(joined.status, 200);
+  assert.equal(joined.body.join.admission.role, "guest");
+  assert.equal(joined.body.join.admission.outcome, "admit");
+  const token = joined.body.token;
+  const view = await post("status", { token });
+  assert.equal(view.status, 200);
+  assert.equal(view.body.participants[0].user.name, "Sam");
+  assert.ok(!JSON.stringify(view.body).includes(email));
+  assert.equal((await post("status", { token: "invalid" })).status, 403);
+  const host = await ok<{ meeting: { id: string } }>("meet.meeting.get", { code }, hedy);
+  assert.ok(!JSON.stringify(host).includes(password));
+  await set("meet.guestPasscodes", false);
+  assert.equal((await post("join", input)).status, 403);
+  assert.equal((await post("status", { token })).status, 403);
+  await set("meet.guestPasscodes", true);
+  assert.equal((await call("POST", "/workspace-api/bookings/manage/cancel", { token: booking.token })).status, 200);
+  assert.equal((await post("status", { token })).status, 403);
+  assert.equal((await post("join", input)).status, 403);
+});
+test(database + ": a host can invite an email directly from Meet and a revoked pass stays revoked on reinvitation", async t => {
+  const { app, call, ok, hedy, set, verify, confirmed } = await workspace(t, database, ["rtc", "meet"]);
+  await verify("acme.test", 1000);
+  const { meeting } = await ok<{ meeting: { id: string } }>("meet.meeting.create", { title: "Coffee" }, hedy);
+  const email = "visitor@example.test";
+  for (const [key, value] of Object.entries({ "outbound.route": "smtp", "outbound.smtp.host": "127.0.0.1",
+    "outbound.smtp.port": relay.port, "outbound.smtp.security": "none", "meet.guestPasscodes": true })) await set(key, value);
+  const assistant = await app("Host assistant", hedy);
+  const input = { meeting: meeting.id, email, sendPasscode: true };
+  const answer = await confirmed("meet_external_invite", input, assistant.headers, hedy);
+  assert.ok(!answer.isError, String(answer.value));
+  const letters = () => received.filter(entry => entry.to === email);
+  const text = mailText((await until(letters, rows => rows.length > 0))[0].data);
+  const [, code, invite] = /#\/meet-guest\/([a-z-]+)\/([a-f0-9-]+)/.exec(text) ?? [];
+  const password = /Meeting passcode: (\w+)/.exec(text)?.[1];
+  assert.ok(code && invite && password && !JSON.stringify(answer).includes(password));
+  const join = () => call("POST", "/workspace-api/meet-guests/join", { code, invite, password, name: "Lee" });
+  assert.equal((await join()).status, 200);
+  await ok("meet.external.revoke", { meeting: meeting.id, email }, hedy);
+  await ok("meet.external.invite", input, hedy);
+  const latest = mailText((await until(letters, rows => rows.length > 1))[1].data);
+  assert.ok(!latest.includes(invite) && !latest.includes(password));
+  assert.equal((await join()).status, 403);
+});
+test(database + ": Calendar can send an email-only invitation through MCP after approval without Meet installed", async t => {
+  const { app, hedy, set, verify, confirmed } = await workspace(t, database, ["calendar", "todos"]);
+  await verify("acme.test", 1000);
+  for (const [key, value] of Object.entries({ "outbound.route": "smtp", "outbound.smtp.host": "127.0.0.1",
+    "outbound.smtp.port": relay.port, "outbound.smtp.security": "none" })) await set(key, value);
+  const assistant = await app("Calendar assistant", hedy);
+  const email = "visitor@example.test";
+  const details = { title: "In person", externalAttendees: [email],
+    time: { kind: "instant", start: "2030-01-04T09:00:00Z", end: "2030-01-04T10:00:00Z" } };
+  const answer = await confirmed<{ id: string }>("calendar_event_create", details, assistant.headers, hedy);
+  assert.ok(!answer.isError, String(answer.value));
+  const letters = () => received.filter(entry => entry.to === email);
+  const letter = (await until(letters, rows => rows.length > 0))[0];
+  assert.ok(letter.data.includes("method=REQUEST") && !mailText(letter.data).includes("Meeting passcode:"));
+  const removed = await confirmed("calendar_event_update", { event: answer.value.id, expectedVersion: 1, externalAttendees: [] }, assistant.headers, hedy);
+  assert.ok(!removed.isError, String(removed.value));
+  assert.ok((await until(letters, rows => rows.length > 1))[1].data.includes("method=CANCEL"));
+});
+test(database + ": Calendar sends separate invitations and withdraws an external visitor on removal", async t => {
+  const { call, ok, hedy, set, verify, capability } = await workspace(t, database, ["calendar", "todos", "rtc", "meet"]);
+  await verify("acme.test", 1000);
+  const { meeting } = await ok<{ meeting: { id: string } }>("meet.meeting.create", { title: "Review" }, hedy);
+  const email = "partner@example.test", other = "another@example.test";
+  const details = { title: "Review", externalAttendees: [email, email.toUpperCase(), other],
+    time: { kind: "instant", start: "2030-01-04T09:00:00Z", end: "2030-01-04T10:00:00Z" },
+    attachments: [{ type: "meet.meeting", id: meeting.id }] };
+  assert.notEqual((await capability("calendar.event.create", details, hedy)).status, 200);
+  for (const [key, value] of Object.entries({ "outbound.route": "smtp", "outbound.smtp.host": "127.0.0.1",
+    "outbound.smtp.port": relay.port, "outbound.smtp.security": "none", "meet.guestPasscodes": true })) await set(key, value);
+  const event = await ok<{ id: string; externalAttendees: string[] }>("calendar.event.create", details, hedy);
+  assert.deepEqual(event.externalAttendees, [other, email]);
+  const letters = (to: string) => received.filter(entry => entry.to === to);
+  const first = (await until(() => letters(email), rows => rows.length > 0))[0];
+  assert.ok(first.data.includes("method=REQUEST"));
+  const text = mailText(first.data);
+  assert.ok(!text.includes(other));
+  const [, code, invite] = /#\/meet-guest\/([a-z-]+)\/([a-f0-9-]+)/.exec(text) ?? [];
+  const password = /Meeting passcode: (\w+)/.exec(text)?.[1];
+  assert.ok(code && invite && password && !JSON.stringify(event).includes(password));
+  const next = mailText((await until(() => letters(other), rows => rows.length > 0))[0].data);
+  assert.ok(!next.includes(password) && !next.includes(invite));
+  const join = () => call("POST", "/workspace-api/meet-guests/join", { code, invite, password, name: "Taylor" });
+  assert.equal((await join()).status, 200);
+  await ok("calendar.event.update", { event: event.id, expectedVersion: 1, externalAttendees: [other] }, hedy);
+  assert.equal((await join()).status, 403);
+  assert.ok((await until(() => letters(email), rows => rows.length > 1))[1].data.includes("method=CANCEL"));
+  const retime = (date: string, expectedVersion: number) => ok("calendar.event.update", { event: event.id, expectedVersion,
+    time: { kind: "instant", start: date + "T09:00:00Z", end: date + "T10:00:00Z" } }, hedy);
+  await retime("2030-01-06", 2);
+  assert.ok(mailText((await until(() => letters(other), rows => rows.length > 1))[1].data).includes("Meeting passcode:"));
+  await ok("meet.external.revoke", { meeting: meeting.id, email: other }, hedy);
+  await retime("2030-01-08", 3);
+  assert.ok(!mailText((await until(() => letters(other), rows => rows.length > 2))[2].data).includes("Meeting passcode:"));
+  await ok("calendar.event.delete", { event: event.id, expectedVersion: 4 }, hedy);
+  assert.ok((await until(() => letters(other), rows => rows.length > 3))[3].data.includes("method=CANCEL"));
+});
 test(database + ": appointment answers stay private and only active reservations send due reminder emails", async t => {
   const realNow = Date.now;
   let offset = 0;

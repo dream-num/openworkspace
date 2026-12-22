@@ -1,3 +1,4 @@
+import { workspacePage } from "@open-workspace/server-core/address";
 import { CAPABILITY_ID } from "@open-workspace/core/capability";
 import { isWorkspaceError } from "@open-workspace/core/errors";
 import { translateSettings } from "@open-workspace/core/configuration";
@@ -631,7 +632,7 @@ export const copilot: ServerModule = {
     const scheduledActions = scheduledActionCapabilities({ registry, configuration, models, policy, agents, events });
     const secretary = secretaryRoutines({ registry, repository, work, tasks, documents: services.find(DOCUMENTS), events, time, pendingChanges: pendingChanges.port });
     const distribution = meetingDistribution({ registry, repository, work, notifications, requests, memberships, minutes: () => services.find(MEETING_MINUTES_SOURCE) });
-    const meetingPrep = meetingPreparation({ registry, repository, configuration, work, tasks, documents: services.find(DOCUMENTS), events, time, origin: config.url, localize: services.find(LOCALIZATION)?.resolve });
+    const meetingPrep = meetingPreparation({ registry, repository, configuration, work, tasks, documents: services.find(DOCUMENTS), events, time, origin: workspacePage(config), localize: services.find(LOCALIZATION)?.resolve });
     // With flows (WA4): deciding when a flow runs, a flow's step, proposing flows, approvals by rule.
     const flows = createFlowAgents({ repository, registry, configuration, policy, agents, work, runs, models, events, pendingChanges: pendingChanges.port });
     services.provide(FLOW_AGENTS, flows.provider);

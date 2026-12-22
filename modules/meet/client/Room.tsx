@@ -1,3 +1,5 @@
+import { GuestLinkControls } from "./GuestLinkControls";
+import { workspaceOrigin } from "@open-workspace/client-core/server";
 import { useAssistantAvailable } from "@open-workspace/client-core/panels";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import { displayDateFormatter } from "@open-workspace/client-core/model";
@@ -23,11 +25,9 @@ import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { actionOfSource, hosts, supportsPersonalAgent, type CallAction, type CallSnapshot, type CallView, type JoinAnswer, type ListeningState } from "@open-workspace/core/call";
 import type { RaisedHand } from "@open-workspace/core/call-invitations";
 import type { EventEnvelope } from "@open-workspace/core/event";
-import { loadMediaDevice } from "./call/device";
 import { audioConstraints, canShareScreen, capture, captureSource, listDevices, videoConstraints, watchDevices, type DeviceProblem, type Devices } from "./call/devices";
 import { createLocalMedia, type LocalChoice, type LocalMedia, type LocalMediaState } from "./call/local";
 import { createRosterRefresh, participantCount, stageTiles } from "./call/roster";
-import { startCallMedia, type CallMedia, type CallMediaState } from "./call/session";
 import { CALL_SLOT, keptCall } from "./call/kept";
 import { MiniCall } from "./MiniCall";
 import { FloatingCall, type FloatingTile } from "./FloatingCall";
@@ -39,10 +39,11 @@ import { createNoisePreference, type NoisePreference, type OpenMicrophone } from
 import { useMediaPreferences, videoFilterOf, type MediaPreferencesState } from "./call/enhancement";
 import { NoiseCancellation } from "./NoiseCancellation";
 import { AudioEnhancementControl, VideoEnhancementControls } from "./MediaEnhancements";
-import { MicrophoneLevel, routeSpeaker, SpeakerTest } from "./AudioCheck";
+import { MicrophoneLevel, SpeakerTest } from "./AudioCheck";
 import { LobbyNetworkCheck } from "./NetworkCheck";
 import { hasTurnRelayServer } from "./call/network-check";
 import { AssistantPanel } from "./AssistantPanel";
+import { Track, useCallMedia } from "./CallMedia";
 import { LobbyPeople, notesEnabled, ScheduledNotes } from "./LobbyDetails";
 import { Avatar, MEET_EVENTS, MEETING_ORIGIN, type MeetingView } from "./common";
 import { go } from "./Meet";
@@ -628,7 +629,7 @@ function ScopedRoom({ kind, id, answer, phone, keptKey, storageKey, dismiss, tak
       {camera?.problem === "unsupported_codec" && <span className="mc-badge" role="status">{t("meet.call.trackUnsupported")}</span>}
       {known && !speaks(person.id) && <span className="mc-muted" role="img" aria-label={t("meet.call.micOff")}><MicOff size={16} filled/></span>}
       {away && <span className="mc-reconnecting" role="status">{t("meet.call.personReconnecting")}</span>}
-      <span className="mc-name">{person.user.name}{mine ? ` · ${t("meet.call.you")}` : ""}</span>
+      <span className="mc-name">{person.user.name}{person.role === "guest" && ` · ${t("meet.role.guest")}`}{mine ? ` · ${t("meet.call.you")}` : person.role === "guest" ? ` · ${t("meet.role.guest")}` : ""}</span>
       {person.hand && <span className="mc-hand" aria-label={t("meet.call.handRaised")}><Hand size={20} filled/></span>}
     </div>;
   });
@@ -662,7 +663,7 @@ function ScopedRoom({ kind, id, answer, phone, keptKey, storageKey, dismiss, tak
     </div>}
     <div className="mc-stage-pills">
       {!floating && micHint}
-      <RecordingPill status={recording.status}/>
+      <RecordingPill recording={recording.status?.recording}/>
       {own.camera === "on" && panel !== "effects" && <BackgroundStatus effects={effects}/>}
       <AgendaPill view={agendaState.view} timekeeping={agendaState.timekeeping} onOpen={() => setPanel("agenda")}/>
       <ListeningPill listening={currentListening} participants={snapshot.participants}/>
@@ -860,114 +861,6 @@ function ScopedRoom({ kind, id, answer, phone, keptKey, storageKey, dismiss, tak
     onLeave={() => void leave()}
   />}</>;
 }
-/**
- * The device's media in the call it joined (call/session.ts): opened with the join's grant where the call has media,
- * and left when the page leaves the call or joins anew. Without a media service there is no session, and the page says so.
- */
-function useCallMedia(joined: JoinAnswer | undefined, rejoin: () => Promise<{ grant: string; mediaEpoch: number } | undefined>, onCallChanged: () => void,
-  onLive: (messages: CallLiveMessage[]) => void, iceTransportPolicy: RTCIceTransportPolicy, onIceFallback: () => void) {
-  const [session, setSession] = useState<CallMedia>();
-  const latest = useRef({ rejoin, onCallChanged, onLive, onIceFallback });
-  latest.current = { rejoin, onCallChanged, onLive, onIceFallback };
-  const call = joined?.call.id, endpoint = joined?.endpoint, grant = joined?.media.state === "ready" ? joined.grant : undefined, mediaEpoch = joined?.call.mediaEpoch;
-  const meeting = joined?.call.mode === "meeting";
-  const iceServers = useRef(joined?.iceServers);
-  iceServers.current = joined?.iceServers;
-  const initialPolicy = useRef(iceTransportPolicy);
-  initialPolicy.current = iceTransportPolicy;
-  useEffect(() => {
-    if (!call || !endpoint || !grant || mediaEpoch === undefined) return;
-    let active = true;
-    let started: CallMedia | undefined;
-    // The media engine is fetched here, when a call with media starts, and not with the page (call/device.ts).
-    void loadMediaDevice({ meeting, iceServers: iceServers.current, iceTransportPolicy: initialPolicy.current }).then((device) => {
-      if (!active) return;
-      started = startCallMedia({ callId: call, endpointId: endpoint, mediaEpoch, grant, device, rejoin: () => latest.current.rejoin(), onCallChanged: () => latest.current.onCallChanged(),
-        onLive: (messages) => latest.current.onLive(messages), onIceFallback: () => latest.current.onIceFallback() });
-      setSession(started);
-    });
-    // A tab that is closed tells the call so, so that the others do not look at a picture that stopped.
-    const gone = () => { void started?.leave(); };
-    window.addEventListener("pagehide", gone);
-    return () => { active = false; window.removeEventListener("pagehide", gone); setSession(undefined); void started?.leave(); };
-    // A grant opens one session; auto relay fallback updates the device policy in place and rejoins for a fresh grant.
-  }, [call, endpoint, grant, mediaEpoch, meeting]);
-  const subscribe = useCallback((changed: () => void) => session?.subscribe(changed) ?? (() => {}), [session]);
-  const state = useSyncExternalStore<CallMediaState | undefined>(subscribe, () => session?.state(), () => undefined);
-  return { session, state };
-}
-
-/** A track on the page: a video in its tile, or audio that is only heard. */
-function Track({ track, kind, mirror, attempt, sink, volume, filter, fallback, onBlocked, onOutputError }: { fallback?: ReactNode; track: MediaStreamTrack; kind: "audio" | "video"; mirror?: boolean; attempt?: number; sink?: string; volume?: number; filter?: string; onBlocked?(): void; onOutputError?(id: string | undefined): void }) {
-  const element = useRef<HTMLVideoElement & HTMLAudioElement>(null);
-  const [interrupted, setInterrupted] = useState<MediaStreamTrack>();
-  const remoteCamera = !!fallback;
-  useEffect(() => {
-    const video = element.current;
-    if (!video || !remoteCamera) return;
-    // Keep the same subscribed track attached. A late frame can resume playback without reopening capture.
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const waiting = () => {
-      timer ??= setTimeout(() => setInterrupted(track), 2000);
-    };
-    const ready = () => {
-      if (track.muted) return;
-      clearTimeout(timer);
-      timer = undefined;
-      setInterrupted(undefined);
-    };
-    if (track.muted) waiting();
-    track.addEventListener("mute", waiting);
-    track.addEventListener("unmute", ready);
-    video.addEventListener("waiting", waiting);
-    video.addEventListener("playing", ready);
-    return () => {
-      clearTimeout(timer);
-      track.removeEventListener("mute", waiting);
-      track.removeEventListener("unmute", ready);
-      video.removeEventListener("waiting", waiting);
-      video.removeEventListener("playing", ready);
-    };
-  }, [track, remoteCamera]);
-  const blocked = useRef(onBlocked);
-  blocked.current = onBlocked;
-  useEffect(() => {
-    const current = element.current;
-    if (!current) return;
-    current.srcObject = new MediaStream([track]);
-    return () => { current.srcObject = null; };
-  }, [track]);
-  // Duck remote speaker volume while private spoken interpretation plays (AGH-196).
-  useEffect(() => {
-    if (kind === "audio" && element.current && volume !== undefined) {
-      element.current.volume = Math.max(0, Math.min(1, volume));
-    }
-  }, [kind, volume]);
-  // Do not autoplay on the system speakers while a chosen output is still being connected.
-  useEffect(() => {
-    const current = element.current;
-    if (kind !== "audio" || !current) return;
-    let active = true;
-    current.pause();
-    void routeSpeaker(current, sink).then(() => {
-      if (!active) return;
-      onOutputError?.(undefined);
-      void current.play().catch(() => { if (active) blocked.current?.(); });
-    }, () => {
-      if (!active) return;
-      if (sink) onOutputError?.(sink);
-      else blocked.current?.();
-    });
-    return () => { active = false; };
-  }, [kind, track, attempt, sink, onOutputError]);
-  if (kind === "audio") return <audio ref={element}/>;
-  const hidden = remoteCamera && interrupted === track;
-  return <>
-    <video ref={element} autoPlay playsInline muted hidden={hidden} className={mirror ? "mirror" : undefined} style={filter ? { filter } : undefined}/>
-    {hidden && fallback}
-  </>;
-}
-
 /** The browser's microphones, cameras and speakers while `active`, listed again when one is plugged in or out. */
 function useDevices(active: boolean, microphone?: MediaStreamTrack, camera?: MediaStreamTrack) {
   const [permissions, setPermissions] = useState(0);
@@ -1371,7 +1264,7 @@ function People({ snapshot, meeting, host, may, microphoneOn, agentState, hostin
     setInviting(true);
     setProblem(undefined);
     try {
-      await callCapability("meet.external.invite", { meeting: meeting.id, email: inviteEmail.trim() });
+      await callCapability("meet.external.invite", { meeting: meeting.id, email: inviteEmail.trim(), ...(meeting.guestPasscodes ? { sendPasscode: true } : {}) });
       setInviteEmail("");
       onMeetingChanged?.();
     } catch (error) {
@@ -1429,6 +1322,15 @@ function People({ snapshot, meeting, host, may, microphoneOn, agentState, hostin
   }
 
   return <div className="mp">
+    {host && waiting.length > 0 && <section>
+      <h3>{t("meet.people.waiting")}</h3>
+      <ul>{waiting.map((entry) => <li key={entry.id} className="mp-person">
+        <Avatar name={entry.user.name} picture={entry.user.picture} size={32}/><span>{entry.user.name}</span>
+        <button type="button" className="mp-deny" onClick={() => act(() => callCapability("rtc.participant.admit", { call, participant: entry.id, admit: false }))}>{t("meet.people.deny")}</button>
+        <button type="button" className="mp-admit" onClick={() => act(() => callCapability("rtc.participant.admit", { call, participant: entry.id, admit: true }))}>{t("meet.people.admit")}</button>
+      </li>)}</ul>
+    </section>}
+    {host && meeting && <GuestLinkControls key={meeting.id} meeting={meeting}/>}
     {host && meeting ? (
       <>
         <button type="button" className="mp-add" aria-expanded={adding} onClick={() => setAdding(!adding)}>
@@ -1455,6 +1357,7 @@ function People({ snapshot, meeting, host, may, microphoneOn, agentState, hostin
               />
               <button type="submit" disabled={inviting || !inviteEmail.trim()}>{t("meet.people.inviteSend")}</button>
             </div>
+            <small>{t(meeting.guestPasscodes ? "meet.guest.emailNotice" : "meet.guest.accountNotice")}</small>
             {externalInvitees.length > 0 && (
               <ul className="mp-external-list" data-testid="external-invite-list">
                 {externalInvitees.map((ext) => (
@@ -1480,14 +1383,6 @@ function People({ snapshot, meeting, host, may, microphoneOn, agentState, hostin
       <p id="mp-invite-reason">{t("meet.people.inviteUnavailable")}</p>
     </> : null}
     {problem && <p className="mp-problem" role="alert">{problem}</p>}
-    {host && waiting.length > 0 && <section>
-      <h3>{t("meet.people.waiting")}</h3>
-      <ul>{waiting.map((entry) => <li key={entry.id} className="mp-person">
-        <Avatar id={entry.user.id} name={entry.user.name} picture={entry.user.picture} size={32}/><span>{entry.user.name}</span>
-        <button type="button" className="mp-deny" onClick={() => act(() => callCapability("rtc.participant.admit", { call, participant: entry.id, admit: false }))}>{t("meet.people.deny")}</button>
-        <button type="button" className="mp-admit" onClick={() => act(() => callCapability("rtc.participant.admit", { call, participant: entry.id, admit: true }))}>{t("meet.people.admit")}</button>
-      </li>)}</ul>
-    </section>}
     {hands.length > 0 && <section aria-label={t("meet.people.hands")}>
       <div className="mp-hands-heading">
         <h3>{t("meet.people.hands")}</h3>
@@ -1564,12 +1459,13 @@ function Details({ meeting, call }: { meeting?: MeetingView; call: CallView }) {
     void read();
     return () => { active = false; };
   }, [call.id, call.state]);
-  const link = meeting ? `${location.origin}${location.pathname}#/meet/${meeting.code}` : `${location.origin}${location.pathname}#/meet/call/${call.id}`;
+  const link = meeting ? `${workspaceOrigin()}/#/meet/${meeting.code}` : `${workspaceOrigin()}/#/meet/call/${call.id}`;
   return <div className="mi">
     {files.length > 0 && <section><h3>{t("meet.callFiles")}</h3><DriveLinkCards files={files}/></section>}
     <h3>{t("meet.info.joining")}</h3>
     <p className="mi-link">{link}</p>
     <button type="button" className="mi-copy" onClick={() => void navigator.clipboard?.writeText(link)}><Copy size={20}/>{t("meet.info.copy")}</button>
+    {meeting && <GuestLinkControls key={meeting.id} meeting={meeting}/>}
     {meeting && <p className="mi-code">{t("meet.info.code", { code: meeting.code })}</p>}
     {call.maxDurationMinutes !== undefined && <p className="mi-duration" data-testid="call-max-duration">{t("meet.info.maxDuration", { hours: Math.floor(call.maxDurationMinutes / 60), minutes: call.maxDurationMinutes })}</p>}
     <p className="mi-note">{t("meet.info.files")}</p>

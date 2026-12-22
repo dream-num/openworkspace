@@ -1,4 +1,5 @@
 import { createHmac } from "node:crypto";
+import { workspaceAccess } from "@open-workspace/server-core/address";
 import { routes } from "@open-workspace/core/api";
 import { platformLinkEvents } from "@open-workspace/core/chat-platform-installations";
 import { isWorkspaceError } from "@open-workspace/core/errors";
@@ -12,6 +13,7 @@ import { serveLinkFixture } from "./chat-platform-link-fixture.ts";
 import { linkDigest } from "./chat-platform-links.ts";
 
 export function servePlatformLinkPage(context: ServerContext, chat: ChatPlatformServices, origin: string, sessionCookie: string) {
+  const access = workspaceAccess(context.config);
   const { app, allow } = context;
   const { repository, events, grants, now } = chat;
   if (context.config.testing) serveLinkFixture(context, chat);
@@ -28,7 +30,7 @@ export function servePlatformLinkPage(context: ServerContext, chat: ChatPlatform
       reply.header("Cache-Control", "no-store");
       const principal = request.principal!;
       const session = readCookie(request.headers.cookie, sessionCookie);
-      if (request.headers.origin !== origin || !session || principal.via || principal.kind !== "person") return reply.code(403).send();
+      if (request.headers.origin !== (access.origin(request.raw) ?? origin) || !session || principal.via || principal.kind !== "person") return reply.code(403).send();
       const account = principal.user.id, organization = principal.workspace!.id;
       const hash = linkDigest(request.body.token);
       const result = await repository.atomically(async store => {

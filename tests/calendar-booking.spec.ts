@@ -25,7 +25,7 @@ test("BP2: a guest books a published time, receives its email and can cancel fro
       return response.json() as Promise<T>;
     }
     for (const [key, value] of Object.entries({ "outbound.route": "smtp", "outbound.smtp.host": "127.0.0.1", "outbound.smtp.port": relay.port,
-      "outbound.smtp.security": "none", "outbound.from.address": "calendar@example.test" })) {
+      "outbound.smtp.security": "none", "outbound.from.address": "calendar@example.test", "meet.guestPasscodes": true })) {
       await call("admin.setting.change", { key, value, expectedVersion: 0 });
     }
     const calendar = (await call<{ id: string; primary: boolean }[]>("calendar.calendar.list", {})).find(row => row.primary)!.id;
@@ -128,8 +128,15 @@ test("BP2: a guest books a published time, receives its email and can cancel fro
     await guest.getByLabel("Time zone").selectOption("America/New_York");
     await expect(guest.locator(".cb-slots button")).toHaveText(/(?:4|5):00/);
     await expect(phone.locator(".cb-slots button")).toHaveText(/9:00/);
-    await info.attach("public-booking-hours", { body: await guest.screenshot(), contentType: "image/png" });
-    await info.attach("public-booking-phone", { body: await phone.screenshot({ fullPage: true }), contentType: "image/png" });
+    await expect(phone.locator(".cb-slots button")).toBeInViewport({ ratio: 1 });
+    await info.attach("public-booking-hours", { body: await guest.screenshot({ path: info.outputPath("booking.png") }), contentType: "image/png" });
+    await info.attach("public-booking-phone", { body: await phone.screenshot({ fullPage: true, path: info.outputPath("booking-phone.png") }), contentType: "image/png" });
+    for (const visitor of [guest, phone]) {
+      const host = visitor.locator(".cb-public header .pc-trigger");
+      await expect(host.locator(".pp-avatar")).toHaveCount(1);
+      await expect(host.locator(".pc-chip-name")).toHaveText("Ada Lovelace");
+      expect(await host.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+    }
     const measures = await Promise.all([guest, phone].map(async visitor => ({
       panel: (await visitor.locator(".cb-calendar").boundingBox())!.width,
       slot: (await visitor.locator(".cb-slots button").boundingBox())!.height,
@@ -156,7 +163,7 @@ test("BP2: a guest books a published time, receives its email and can cancel fro
       await solveVerification(visitor);
     }
     await selectTime(guest, "guest@example.test");
-    await info.attach("booking-contact", { body: await guest.screenshot(), contentType: "image/png" });
+    await info.attach("booking-contact", { body: await guest.screenshot({ path: info.outputPath("contact.png") }), contentType: "image/png" });
     const longer = { ...settings, durationMinutes: 60, windows: [{ weekday, startMinute: 540, endMinute: 600 }] };
     const changed = await call<{ version: number }>("calendar.appointment.update", { calendar, id: schedule.id, expectedVersion: version, settings: longer });
     await guest.getByRole("button", { name: "Book", exact: true }).click();
@@ -201,8 +208,10 @@ test("BP2: a guest books a published time, receives its email and can cancel fro
     expect(attempts[1]).toBe(attempts[0]);
     await expect.poll(() => relay.received.filter(mail => mail.to === "guest@example.test").length).toBe(1);
     const plain = mailText(relay.received.find(mail => mail.to === "guest@example.test")!.data);
-    const meeting = plain.split(/\r?\n/).find(line => line.startsWith(`${server.origin}/#/meet/`))!;
-    expect(meeting).toMatch(/#\/meet\/[a-z]{3}-[a-z]{4}-[a-z]{3}$/);
+    const visitorLink = plain.split(/\r?\n/).find(line => line.startsWith(`${server.origin}/#/meet-guest/`))!;
+    const password = /Meeting passcode: (\w+)/.exec(plain)?.[1];
+    expect(Boolean(visitorLink && password)).toBe(true);
+    const meeting = `${server.origin}/#/meet/${visitorLink.split("/").at(-2)}`;
     await call("localization.preferences.update", { changes: { timeZone: { value: "UTC", expectedVersion: 0 } } });
     await page.goto(`${server.origin}/#/calendar/day/${target}`);
     await page.getByRole("button", { name: /^Office hours,/ }).click();
@@ -218,6 +227,14 @@ test("BP2: a guest books a published time, receives its email and can cancel fro
     await join.click();
     await expect(page.getByTestId("tile")).toHaveCount(1);
     await info.attach("booking-meet-room", { body: await page.screenshot(), contentType: "image/png" });
+    await guest.goto(visitorLink);
+    await guest.getByLabel("Display name").fill("Guest speaker");
+    await guest.getByLabel("Meeting passcode").fill(password!);
+    await guest.getByRole("button", { name: "Join now" }).click();
+    await expect(guest.getByTestId("tile")).toHaveCount(2);
+    await expect(page.getByTestId("tile").filter({ hasText: "Guest speaker" })).toBeVisible();
+    await guest.getByRole("button", { name: "Leave call" }).click();
+    await expect(guest.getByRole("heading", { name: "You left the meeting" })).toBeVisible();
     await page.getByRole("button", { name: "Leave call" }).click();
     // The 9–10 appointment already exists. Widening the window distinguishes a buffer from a full day or a date outside the horizon.
     const morning = { ...longer, windows: [{ weekday, startMinute: 540, endMinute: 720 }] };
@@ -247,7 +264,7 @@ test("BP2: a guest books a published time, receives its email and can cancel fro
     expect(manage).toBeTruthy();
     await guest.goto(manage);
     await expect(guest.getByRole("heading", { name: "Upcoming appointment" })).toBeVisible();
-    await expect(guest.getByRole("link", { name: "Join with Open Meet" })).toHaveAttribute("href", "/" + new URL(meeting).hash);
+    await expect(guest.getByRole("link", { name: "Join with Open Meet" })).toHaveAttribute("href", "/" + new URL(visitorLink).hash);
     await expect(guest.getByRole("dialog")).toContainText("guest@example.test");
     await expect(guest.locator(".cb-month")).toBeVisible();
     await info.attach("booking-manage", { body: await guest.screenshot(), contentType: "image/png" });
@@ -274,7 +291,7 @@ test("BP2: a guest books a published time, receives its email and can cancel fro
       return Buffer.from(part.split("\r\n\r\n")[1].split("\r\n--")[0], "base64").toString("utf8").replace(/\r\n /g, "");
     });
     expect(invite).toContain("METHOD:REQUEST");
-    expect(invite).toContain("LOCATION:" + meeting);
+    expect(invite.includes("LOCATION:" + visitorLink)).toBe(true);
     expect(invite).toContain("mailto:guest@example.test");
     expect(invite).not.toContain("/manage/");
     expect(cancellation).toContain("METHOD:CANCEL");

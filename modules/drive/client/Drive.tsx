@@ -1,3 +1,4 @@
+import { workspaceOrigin } from "@open-workspace/client-core/server";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import type { FileSentRecord } from "@open-workspace/core/file-sending";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
@@ -545,7 +546,7 @@ export function Drive({ app, route, files }: AppPageProps) {
   const all = (targets: WorkspaceFile[], what: Parameters<typeof can>[1]) => targets.length > 0 && targets.every((file) => can(file, what));
   const notAllowed = t("drive.askForAccess");
   const [sharing, setSharing] = useState<string>();
-  const copyLink = (file: WorkspaceFile) => perform(async () => { await navigator.clipboard.writeText(`${window.location.origin}/d/${file.id}`); }, t("drive.linkCopied"));
+  const copyLink = (file: WorkspaceFile) => perform(async () => { await navigator.clipboard.writeText(`${workspaceOrigin()}/d/${file.id}`); }, t("drive.linkCopied"));
 
   /* ---- operations ---- */
   function create(kind: Kind) {

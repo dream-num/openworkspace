@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
+import { workspaceLink } from "@open-workspace/client-core/server";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import { appById, type AppPageProps } from "@open-workspace/client-core/apps";
 import { PageSurface, SurfaceSearchBox } from "@open-workspace/client-core/frames/PageSurface";
@@ -627,8 +628,8 @@ export function FormWorkspace({
           onUpdated={updateFormState}
           onPublished={(updated) => {
             const link = updated.publicToken && updated.publishing.audience.kind === "public"
-              ? `${window.location.origin}/#/public-forms/${updated.publicToken}`
-              : `${window.location.origin}/#/forms/${updated.id}/respond`;
+              ? workspaceLink(`/#/public-forms/${updated.publicToken}`)
+              : workspaceLink(`/#/forms/${updated.id}/respond`);
             setCopiedNotice(false);
             setPublishNotice({ kind: "published", link });
           }}

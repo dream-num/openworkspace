@@ -1,3 +1,4 @@
+import { trustedDomainSettingKeys } from "@open-workspace/core/trusted-domains";
 import { LOCALIZATION } from "@open-workspace/server-core/localization";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { randomUUID } from "node:crypto";
@@ -20,6 +21,7 @@ import { AGENT_ACCOUNTS } from "@open-workspace/server-core/agents";
 import { ATTENDEE_NOTES_DELIVERY, CALL_AGENDA_NOTES, CALL_AGENT_ANSWERS, CALL_AGENTS, CALL_ATTENDEE_NOTES, CALL_MEETING_INFO, CALL_OPEN_QUESTIONS, CALL_VOICE_SESSIONS, type CallVoiceSessions } from "@open-workspace/server-core/call-agents";
 import { MEETING_MINUTES_SOURCE, MEETING_TODOS } from "@open-workspace/server-core/call-permissions";
 import { MEETING_CONVERSATION_POSTS } from "@open-workspace/server-core/chat-posts";
+import { OUTBOUND_MAIL } from "@open-workspace/server-core/outbound-mail";
 import { CAPABILITIES } from "@open-workspace/server-core/capabilities";
 import { MEETING_SERIES_MEMORY_POLICY } from "@open-workspace/server-core/place-memory";
 import { REQUESTS } from "@open-workspace/server-core/requests";
@@ -61,6 +63,7 @@ import { createCallLiveTranslation, MEET_CAPTION_TRANSLATION_USE, MEET_INTERPRET
 import { MODELS, translateFeatures } from "@open-workspace/server-core/models";
 import { createInteractionService } from "./interaction.ts";
 import { createPresentationService } from "./presentation.ts";
+import { guestAccess } from "./guest-access.ts";
 import { MEET_REPOSITORY, linkedScheduleTime, meetingAccess, type MeetingAccess, type MeetingRecord } from "./repository.ts";
 import { createMeetService, MEETING_ORIGIN, newCode, type MeetingView } from "./service.ts";
 import settingsZhCN from "./settings.zh-CN.ts";
@@ -76,9 +79,13 @@ import featuresZhCN from "./features.zh-CN.ts";
 const organization = { scopes: ["organization"] as ConfigScope[], version: 1, effect: "live" as const };
 const settings: ServerConfigDefinition[] = [
   { ...organization, key: "meet.defaultAccess", type: "enum", options: [...meetingAccess], default: "trusted", label: "Meeting access",
-    description: "Who joins a new meeting without a host letting them in. Trusted, Google Meet's default for an organization: its members, and people invited; others ask." },
+    description: "Which signed-in users join a new meeting directly. Trusted admits organization members and invitees. Others ask a host. Guest links have separate rules." },
+  { ...organization, key: "meet.allowOpenGuestLinks", type: "boolean", default: false, label: "Allow open guest links",
+    description: "Let hosts choose entry by display name alone. Anyone with that link can join without a password or host approval. Off by default." },
+  { ...organization, key: "meet.guestPasscodes", type: "boolean", default: false, label: "Email personal guest passes",
+    description: "Email each invited visitor a private link and passcode. They enter their display name and passcode to join without signing in. Turning this off blocks existing passes too." },
   { ...organization, key: "meet.guests", type: "boolean", default: true, narrows: true, label: "Guests in meetings",
-    description: "Whether the organization's guests may ask to join its meetings. Turned off, no meeting lets them in." },
+    description: "Allow guests, including visitors without accounts. Hosts can share a password-protected link or approve visitors in the waiting room. Turning this off blocks all guests." },
   { ...organization, key: "meet.mediaApiAccess", type: "boolean", default: true, narrows: true, label: "Programmatic access to meeting media",
     description: "Whether authorized programs may access meeting media metadata, recordings and transcripts over HTTP, MCP and CLI (still enforcing per-artifact permissions and auditing every read)." },
   { ...organization, key: "meet.presentationThrottleMs", type: "integer", default: PRESENTATION_DEFAULTS.throttleMs, minimum: 50, maximum: 5000, label: "Presentation view throttle (ms)",
@@ -102,7 +109,7 @@ const settings: ServerConfigDefinition[] = [
 const events: EventDefinition[] = [
   { type: "meet.meeting.created", version: 1, description: "A meeting was made, with its code.", resource: "meet.meeting",
     data: { type: "object", properties: { meeting: { type: "string" }, code: { type: "string" } }, required: ["meeting"] } },
-  { type: "meet.meeting.changed", version: 1, description: "A meeting's title, schedule, time zone, languages, access, guests or people changed.", resource: "meet.meeting",
+  { type: "meet.meeting.changed", version: 1, description: "A meeting's title, schedule, time zone, languages, access, visitor link, guests or people changed.", resource: "meet.meeting",
     data: { type: "object", properties: { meeting: { type: "string" }, revision: { type: "integer" }, fields: { type: "array", items: { type: "string" } } }, required: ["meeting"] } },
   { type: "meet.message.posted", version: 1, description: "Someone wrote in the chat of a call; read it with meet.message.list.", resource: CALL_RESOURCE,
     data: { type: "object", properties: { call: { type: "string" }, message: { type: "string" } }, required: ["call", "message"] } },
@@ -133,7 +140,7 @@ export const meet: ServerModule = {
     requires: [MEET_REPOSITORY, CALLS, CONFIGURATION], provides: [APPOINTMENT_MEETINGS, CALL_PRESENTATIONS, CALL_AGENDA_NOTES, CALL_OPEN_QUESTIONS, MEETING_SERIES_MEMORY_POLICY, CALL_MEETING_INFO, CALL_ATTENDEE_NOTES, MEET_ATTENDEE_SYNC],
     optional: [
       LOCALIZATION,
-      BUS, EVENTS, MEMBERSHIPS, AUTHORIZATION, TIME, NOTIFICATIONS, TASKS, CALL_SCHEDULES, CALL_ATTENDANCE, MODELS, DOCUMENTS, AGENT_ACCOUNTS, REQUESTS, REGION_POLICY, RESOURCE_LINKS, SERVER_SKILLS,
+      BUS, EVENTS, OUTBOUND_MAIL, MEMBERSHIPS, AUTHORIZATION, TIME, NOTIFICATIONS, TASKS, CALL_SCHEDULES, CALL_ATTENDANCE, MODELS, DOCUMENTS, AGENT_ACCOUNTS, REQUESTS, REGION_POLICY, RESOURCE_LINKS, SERVER_SKILLS,
       { ...CAPABILITIES, lookup: "on-use" }, { ...CALL_EVENTS, lookup: "on-use" }, { ...CALL_VOICE_SESSIONS, lookup: "on-use" },
       { ...CALL_AGENTS, lookup: "on-use" }, { ...CALL_AGENT_ANSWERS, lookup: "on-use" }, { ...ATTENDEE_NOTES_DELIVERY, lookup: "on-use" }, { ...TEXT_TRANSLATOR, lookup: "on-use" }, { ...PRESENTATION_COLLAB, lookup: "on-use" }, { ...AUDIENCES, lookup: "on-use" },
       { ...HOST_ACTS, lookup: "on-use" }, { ...AGENT_DELEGATIONS, lookup: "on-use" }, { ...DELEGATION_POLICY, lookup: "on-use" }, { ...INSIDE_AGENT_FEED, lookup: "on-use" }, { ...SKILLS, lookup: "on-use" },
@@ -250,6 +257,8 @@ export const meet: ServerModule = {
       "meet.present.followerRights",
       "meet.defaultAccess",
       "meet.guests",
+      "meet.allowOpenGuestLinks",
+      "meet.guestPasscodes",
       "meet.mediaApiAccess",
       "meet.presentationThrottleMs",
       "meet.agentHosting",
@@ -319,6 +328,21 @@ export const meet: ServerModule = {
         "meet.notify.waitingGuest": "{name} 正在等候室等待加入会议。请审批 {agent} 的准入请求。",
       },
     });
+    const timeService = services.find(TIME);
+    const now = timeService ? () => epochMilliseconds(timeService.now()) : Date.now;
+    const visitors = guestAccess(context, {
+      now, localization: services.find(LOCALIZATION),
+      repository, calls, memberships: services.find(MEMBERSHIPS), trustedDomains: () => services.find(TRUSTED_DOMAINS),
+      mail: () => services.find(OUTBOUND_MAIL), registry: () => services.find(CAPABILITIES),
+      linkPolicy: async workspace => {
+        const at = placesOf(workspace);
+        const available = (await configuration.value<boolean>("meet.guests", at) ?? true)
+          && !await configuration.value<boolean>(trustedDomainSettingKeys.only, at);
+        return { available, openAllowed: available && await configuration.value<boolean>("meet.allowOpenGuestLinks", at) === true };
+      },
+      enabled: async workspace => Boolean(await configuration.value<boolean>("meet.guestPasscodes", placesOf(workspace)))
+        && (await configuration.value<boolean>("meet.guests", placesOf(workspace)) ?? true),
+    });
     const tasks = services.find(TASKS);
     const editingSchedule = new AsyncLocalStorage<MeetingRecord>();
     const scheduleTask = "meet.calendar.schedule";
@@ -339,7 +363,8 @@ export const meet: ServerModule = {
     const service = createMeetService({
       maxDurationMinutes: workspace => configuration.value<number>("rtc.maxCallDurationMinutes", placesOf(workspace)),
       documents: () => services.find(DOCUMENTS), resourceLinks: () => services.find(RESOURCE_LINKS),
-      repository, calls, attendance: services.find(CALL_ATTENDANCE), events: services.find(EVENTS), memberships: services.find(MEMBERSHIPS), time: services.find(TIME),
+      visitors,
+      repository, calls, attendance: services.find(CALL_ATTENDANCE), events: services.find(EVENTS), memberships: services.find(MEMBERSHIPS), time: timeService, now,
       trustedDomains: () => services.find(TRUSTED_DOMAINS),
       calendar: {
         available: () => Boolean(services.find(CALL_EVENTS)),
@@ -398,10 +423,13 @@ export const meet: ServerModule = {
         };
       },
     }));
-    services.provide(APPOINTMENT_MEETINGS, { async reserve(caller, input) {
-      if (!await context.isOn(caller.workspace, { fresh: true })) throw new WorkspaceError("not_enabled", "Meet is turned off for this organization.");
-      return service.appointments.reserve(caller, input);
-    } });
+    services.provide(APPOINTMENT_MEETINGS, {
+      inviteGuest: visitors.inviteGuest, withdrawGuest: visitors.withdrawGuest,
+      async reserve(caller, input) {
+        if (!await context.isOn(caller.workspace, { fresh: true })) throw new WorkspaceError("not_enabled", "Meet is turned off for this organization.");
+        return service.appointments.reserve(caller, input);
+      },
+    });
     for (const rules of service.rules) calls.origin(rules);
     // Where recording is installed, a meeting's recording goes to its organizer and its invitees as Google Meet's does (R5).
     services.find(CALL_SCHEDULES)?.register({ type: MEETING_ORIGIN, schedule: (workspace, origin, at) => service.schedule(workspace, origin.id, at) });
@@ -515,7 +543,6 @@ export const meet: ServerModule = {
     });
     calls.origin(interaction.breakoutRules);
     notifications?.catalog("meet", meetAfterMeetingNotificationTexts);
-    const timeService = services.find(TIME);
     const afterMeeting = createMeetAfterMeeting({
       localization: services.find(LOCALIZATION),
       repository,
@@ -618,7 +645,7 @@ export const meet: ServerModule = {
         const room = await repository.meeting(caller.workspace, id);
         if (!room || room.calendarSchedule?.event !== previousEvent || room.calendarSchedule.cancelled) return;
         // A split has its own guest list, access policy and cancellation lifecycle. Past calls keep the original room.
-        const next: MeetingRecord = { ...room, id: randomUUID(), code: newCode(), revision: 1,
+        const next: MeetingRecord = { ...room, guestLink: undefined, id: randomUUID(), code: newCode(), revision: 1,
           createdAt: timeService ? epochMilliseconds(timeService.now()) : Date.now(), calendarSchedule: { event: nextEvent } };
         while (!await repository.insertMeeting(next)) { next.id = randomUUID(); next.code = newCode(); }
         return next.id;
@@ -652,7 +679,7 @@ export const meet: ServerModule = {
       capabilities: () => services.find(CAPABILITIES),
       inForce: (workspace, call) => agent.activeAppointment(workspace, call),
       followupStatuses: (workspace, meetingId) => afterMeeting.followupStatusesForMeeting(workspace, meetingId),
-      now: timeService ? () => epochMilliseconds(timeService.now()) : Date.now,
+      now,
       log: (error, message) => context.app.log.error(error, message),
       async settings(workspace) {
         const places = placesOf(workspace);
@@ -749,7 +776,7 @@ export const meet: ServerModule = {
       events: services.find(EVENTS),
       inForce: (workspace, call) => agent.activeAppointment(workspace, call),
       delegatePublicAsk: (ctx, input, signal) => answersService!.ask(ctx, { call: input.call, question: input.question, replyIn: "message", ...(input.files ? { files: input.files } : {}) }, signal),
-      now: timeService ? () => epochMilliseconds(timeService.now()) : Date.now,
+      now,
     });
     return {
       capabilities: [

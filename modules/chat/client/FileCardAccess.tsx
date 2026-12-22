@@ -1,3 +1,4 @@
+import { workspaceOrigin } from "@open-workspace/client-core/server";
 import type { ConversationView } from "@open-workspace/chat-contracts";
 import type { ResolvedCard, ResolvedCardOk } from "@open-workspace/core/resource-links";
 import { useT } from "@open-workspace/client-core/i18n";
@@ -70,7 +71,7 @@ export function FileCardAccess({
     : "";
 
   async function refreshCard() {
-    const url = card.url ?? `${window.location.origin}/#/file/${encodeURIComponent(card.ref.id)}`;
+    const url = card.url ?? `${workspaceOrigin()}/#/file/${encodeURIComponent(card.ref.id)}`;
     const resolved = await chatApi.resolveLinks([url], conversation.id).catch(() => undefined);
     const updated = resolved?.cards[0];
     if (updated) onCardUpdated(updated);

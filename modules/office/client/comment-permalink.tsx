@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { workspaceLink } from "@open-workspace/client-core/server";
 import { useT } from "@open-workspace/client-core/i18n";
 import { Check, CircleAlert, Link } from "@open-workspace/client-core/ui/icons";
 import { documentRoute } from "@open-workspace/core/navigation";
@@ -13,7 +14,7 @@ interface CommentPermalinkProps {
 
 // A permalink carries only the thread address, never the sender's return route or file access token.
 export function commentPermalink({ unitId, subUnitId, threadId }: CommentPermalinkProps) {
-  return `${window.location.origin}/#${documentRoute(unitId)}?${commentLinkQuery(subUnitId, threadId)}`;
+  return workspaceLink(`/#${documentRoute(unitId)}?${commentLinkQuery(subUnitId, threadId)}`);
 }
 
 export function CommentPermalink(comment: CommentPermalinkProps) {

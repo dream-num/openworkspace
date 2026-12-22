@@ -5,7 +5,7 @@ import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { ChevronLeft, ChevronRight } from "@open-workspace/client-core/ui/icons";
 import type { AppointmentSlot, PublicAppointmentPage } from "@open-workspace/calendar-contracts/booking";
 import { addDays } from "@open-workspace/intl/time";
-import { appointmentTime, dateText, timeText } from "./format";
+import { appointmentTime, dateText, dayNumber, timeText } from "./format";
 import { step, weekStart } from "./layout";
 
 export const gridStart = (date: string) => weekStart(date.slice(0, 8) + "01", 7);
@@ -93,7 +93,7 @@ export function BookingGrid({ date, today, zone, page, navigate, choose, search,
             ref={date === day ? selected : undefined} onKeyDown={moveFocus} aria-current={today === day ? "date" : undefined}
             className={page ? available.has(day) ? "available" : "unavailable" : undefined}
             aria-label={page && !available.has(day) ? t("calendar.booking.noDate", { date: label }) : label}
-            onClick={() => navigate(day)}>{dateText(day, locale, { day: "numeric" })}</button></td>;
+            onClick={() => navigate(day)}>{dayNumber(day, locale)}</button></td>;
         })}</tr>)}</tbody>
       </table>
     </div>
@@ -101,8 +101,8 @@ export function BookingGrid({ date, today, zone, page, navigate, choose, search,
       <button className="cb-prev" aria-label={t("calendar.previous.day")} onClick={() => navigate(addDays(date, -columns))}><ChevronLeft size={20}/></button>
       <div className="cb-columns">
         {days.map(({ day, slots }) => <div key={day} className="cb-day">
-          <h3 aria-current={day === today ? "date" : undefined}>
-            <span>{dateText(day, locale, { weekday: day === today ? "narrow" : "short" })}</span>{dateText(day, locale, { day: "numeric" })}
+          <h3 aria-label={dateText(day, locale, { dateStyle: "full" })} aria-current={day === today ? "date" : undefined}>
+            <span>{dateText(day, locale, { weekday: day === today ? "narrow" : "short" })}</span>{dayNumber(day, locale)}
           </h3>
           {page && <Slots date={day} slots={slots} zone={zone} choose={choose}/>}
         </div>)}

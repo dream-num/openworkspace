@@ -18,6 +18,9 @@ function format(locale: string, options: Intl.DateTimeFormatOptions) {
 const noon = (date: PlainDate) => { const { year, month, day } = parsePlainDate(date); return Date.UTC(year, month - 1, day, 12); };
 
 export const dateText = (date: PlainDate, locale: string, options: Intl.DateTimeFormatOptions) => format(locale, { ...options, timeZone: "UTC" }).format(noon(date));
+/** Compact cells keep localized digits. The accessible name carries the full date with its units. */
+export const dayNumber = (date: PlainDate, locale: string) =>
+  format(locale, { day: "numeric", timeZone: "UTC" }).formatToParts(noon(date)).find(part => part.type === "day")!.value;
 export const datesText = (first: PlainDate, last: PlainDate, locale: string, options: Intl.DateTimeFormatOptions) =>
   first === last ? dateText(first, locale, options) : format(locale, { ...options, timeZone: "UTC" }).formatRange(noon(first), noon(last));
 export const eventStartText = (start: string, zone: TimeZoneId, locale: string) => isPlainDate(start)

@@ -1,6 +1,3 @@
-import { join } from "node:path";
-import { publicOriginForStartup } from "@open-workspace/server-core/tls/public";
-import { sealer, secretKey } from "@open-workspace/server-core/config/secrets";
 import { readConfig } from "@open-workspace/server-core/config";
 import { ModuleError } from "@open-workspace/server-core/host";
 import { CapabilityRuleError } from "@open-workspace/server-core/capabilities";
@@ -73,14 +70,13 @@ if (await enablePending(config, { version, features: installed.filter((module) =
     stop(error);
   }
 }
-config = await publicOriginForStartup(config, sealer(() => secretKey(config.secretKey, join(config.data, "secret.key"))));
 const background = config.worker === "only" || config.roles.includes("exchange");
 const lanHttps = process.argv.includes("--serve-lan-https");
 if (background && lanHttps) stop("LAN HTTPS requires an API process.");
 const lan = lanHttps
-  ? await prepareLanListener(config, config.url).catch((error: unknown) => stop(error))
+  ? await prepareLanListener(config).catch((error: unknown) => stop(error))
   : undefined;
-if (lan) config = { ...config, url: lan.origin };
+if (lan && config.address) config = { ...config, address: { ...config.address, lan: lan.origin } };
 const installation = process.env.OPEN_WORKSPACE_LOCAL_INSTALLATION;
 const server = await compose(config, undefined, installation ? { loginLink: installation === "login" } : undefined, { log }).catch((error: unknown) => {
   if (error instanceof SettingError || error instanceof ModuleError || error instanceof CapabilityRuleError) stop(error);
@@ -109,9 +105,9 @@ if (lan) {
   console.info(`Workspace LAN HTTPS is running at ${lan.origin}`);
 }
 // The interactive installed launcher prints the page people can use after its HTTPS listener is ready.
-export const startupPage = !import.meta.main && !config.node && config.url && config.roles.includes("api")
+export const startupPage = !import.meta.main && !config.node && server.workspaceOrigin && config.roles.includes("api")
   && config.log.format !== "json" && !process.argv.includes("--service")
-  ? { url: config.url, host: config.host, auth: config.auth, collaboration: config.roles.includes("collab") }
+  ? { url: server.workspaceOrigin, host: config.host, auth: config.auth, collaboration: config.roles.includes("collab") }
   : undefined;
 if (!background && !startupPage) console.info(`Workspace server is running at http://${config.host}:${config.port} as ${config.roles.join(", ")}; data in ${config.data}`);
 let closing = false;

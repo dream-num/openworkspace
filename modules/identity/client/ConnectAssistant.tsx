@@ -1,3 +1,4 @@
+import { workspaceOrigin } from "@open-workspace/client-core/server";
 import { useEffect, useState } from "react";
 import { routes } from "@open-workspace/core/api";
 import { administers } from "@open-workspace/core/organization";
@@ -53,7 +54,7 @@ export default function ConnectAssistant({ app }: AppPageProps) {
   const who = useSession();
   const withAccounts = hasWorkspaceAccounts(who);
   const [toolsets, setToolsets] = useState<(typeof toolsetChoices)[number]>("core");
-  const origin = window.location.origin;
+  const origin = workspaceOrigin();
   const address = `${origin}${routes.mcp}${toolsets === "core" ? "" : `?toolsets=${toolsets}`}`;
   const scopes = ["read", "write", ...administers(who?.principal?.workspace?.role) ? ["administer"] : []];
   const scopeText = (scope: string) => t(scope === "read" ? "workspace.appCanRead" : scope === "write" ? "workspace.appCanWrite" : "workspace.appCanAdminister");
