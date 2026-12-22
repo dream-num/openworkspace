@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useT } from "../i18n";
+import { workspaceLink } from "../server";
 import { IconButton } from "./IconButton";
 import { Check, CircleAlert, Copy } from "./icons";
 import "./copy-link-button.css";
@@ -23,7 +24,7 @@ export function CopyLinkButton({ url, name, onCopy }: {
     setState("pending");
     try {
       if (onCopy) await onCopy();
-      else await navigator.clipboard.writeText(new URL(url, window.location.href).href);
+      else await navigator.clipboard.writeText(workspaceLink(url));
       setState("copied");
     } catch {
       setState("failed");
