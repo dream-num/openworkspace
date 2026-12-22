@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { openWorkspaceDatabase } from "../platform/database/src/open.ts";
-import { CORE, freshServer, makeAdministrator } from "./support/first-run.ts";
+import { CORE, freshServer, makeAdministrator, skipStarterPack } from "./support/first-run.ts";
 import { expectContrast } from "./support/contrast.ts";
 
 /** Builds a minimal uncompressed ZIP archive (method 0) in memory for upload tests. */
@@ -45,6 +45,8 @@ test("a deployment administrator reads the Office node report and verifies a lic
   try {
     await page.goto(server.link);
     await makeAdministrator(page);
+    await skipStarterPack(page);
+    await page.getByRole("button", { name: "Open the workspace" }).click();
     await expect.poll(() => db.accounts.hasAdministratorSignIn()).toBe(true);
     await expect.poll(async () => Boolean((await (await page.request.get(server.origin + "/workspace-api/session")).json()).principal?.workspace?.id)).toBe(true);
     await page.goto(server.origin + "/#/admin/p/exchange.settings");

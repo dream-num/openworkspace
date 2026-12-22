@@ -243,6 +243,6 @@ test("AGP-091: DingTalk is offered with what it supports, and its setup asks for
     // DingTalk posts to a public HTTPS address, which this test server does not have: nothing is made without one.
     await main.getByLabel("App name").fill("Workspace robot");
     await main.getByRole("button", { name: "Generate configuration" }).click();
-    await expect(main.getByRole("alert")).toHaveText("Set WORKSPACE_URL to the workspace\u2019s public HTTPS address before creating an installation.");
+    await expect(main.getByRole("alert")).toHaveText("Configure the workspace\u2019s public HTTPS address before creating an installation.");
   } finally { await closeAccounts(pages); }
 });
