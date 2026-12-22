@@ -92,7 +92,7 @@ import { COLLABORATION_STORAGE } from "./storage.ts";
 import { collaborationCapabilities, collaborationNodes } from "./cluster.ts";
 import { OUTSIDE_TRANSPORT } from "@open-workspace/server-core/outside-transport";
 import { automaticOfficeLicense } from "./automatic-license.ts";
-import { EDITOR_LICENSE, licenseMeasures, managedOfficeLicense, officeLicense, officeLicenseSetting, type LicensePair } from "./managed-license.ts";
+import { EDITOR_LICENSE, licenseCheckRequested, licenseMeasures, managedOfficeLicense, officeLicense, officeLicenseSetting, type LicensePair } from "./managed-license.ts";
 import settingsZhCN from "./settings.zh-CN.ts";
 
 /**
@@ -145,7 +145,7 @@ export const exchange: ServerModule = {
       description: "A content edit in an Office file the recipient subscribed to.",
     }],
     id: "exchange", version: "0.1.0", platform: 1, requires: [COLLABORATION_STORAGE, CONFIGURATION], optional: [OUTSIDE_TRANSPORT, { ...NOTIFICATIONS, lookup: "on-use" }, DOCUMENTS, EMOJI_CATALOG, BLOB_STORAGE, PARTS_IN_USE, MEMBERSHIPS, SERVICE_ACCOUNTS, { ...AGENT_ACCOUNTS, lookup: "on-use" }, TASKS, EVENTS, PASSAGE_SOURCES, BUS, OFFICE_REPOSITORY, CAPABILITIES, SERVER_SKILLS, { ...CALL_PRESENTATIONS, lookup: "on-use" }, { ...PENDING_CHANGES_PORT, lookup: "on-use" }, { ...BASE_RECORD_LOCKS, lookup: "on-use" }, { ...APPROVAL_BASE_RECORD_LOCKS, lookup: "on-use" }, { ...AI_DISCLOSURE_PORT, lookup: "on-use" }, AUTHORIZATION, AUDIT_LOG],
-    events: Object.values(assignmentEvents),
+    events: [...Object.values(assignmentEvents), licenseCheckRequested],
     provides: [EDITOR_LICENSE, COLLABORATION, OFFICE_COMMENTS, DOCUMENT_EXPORT, EDITOR_SNAPSHOTS, WORKTREE_ENGINE, OFFICE_UPLOAD_PASSAGES, PDF_PASSAGES, PRESENTATION_COLLAB, EMBEDDED_FILES], configuration: translateSettings(settings, { "zh-CN": settingsZhCN }),
     privileges: [
       {
@@ -163,7 +163,7 @@ export const exchange: ServerModule = {
         description: "Inspects and configures the deployment-level Univer Pro collaboration license.",
         acts: ["read", "change"],
         resourceKinds: ["workspace.cluster"],
-        capabilities: ["exchange.license.configure", "exchange.license.status"],
+        capabilities: ["exchange.license.configure", "exchange.license.refresh", "exchange.license.status"],
         departmentScopable: false,
         deploymentOnly: true,
       },
@@ -1051,6 +1051,12 @@ export const exchange: ServerModule = {
       capabilities: [...collaborationCapabilities({ state: nodeState }), ...managedOfficeLicense({
         configuration, registry, node: config.node, roles: config.roles, running: () => ({ ...nodeState(), licenseStatus: service.license.status, revision, source }),
         check: checkLicense, reportingRoles, automatic: () => renewing ? automatic?.status() : undefined, editorSource: () => currentEditorLicense().source,
+        expiresAt: () => service.license.expiresAt,
+        async refresh(context) {
+          const result = await automatic?.refresh();
+          if (result) await events?.publish(context, licenseCheckRequested.type, { state: result.state });
+          return result;
+        },
         async apply(pair, nextRevision) {
           const outcome = await queueLicense(() => applyLiveLicense(pair, nextRevision, "admin"));
           // Notify peer Office processes to reload from the sealed configuration store; never send credentials on the bus.

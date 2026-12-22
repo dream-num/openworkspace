@@ -56,7 +56,7 @@ test("Office enrolls once, restores the sealed grant and signs scheduled refresh
   await setImmediate();
   assert.equal(requests.length, 2);
   assert.deepEqual(applied[1], { license: "renewed", licenseKey: "next-key" });
-  assert.deepEqual(second.status(), { state: "ready", nextCheckAt: (start + 600) * 1000, expiresAt: (start + 900) * 1000 });
+  assert.deepEqual(second.status(), { state: "ready", lastCheckAt: (start + 120) * 1000, nextCheckAt: (start + 600) * 1000, expiresAt: (start + 900) * 1000 });
   const { installPublicKey, manifest } = JSON.parse(requests[0].body);
   assert.equal(JSON.parse(Buffer.from(manifest.split(".")[1], "base64url").toString()).productId, "open-workspace-sdk");
   assert.deepEqual(Object.keys(installPublicKey.jwk).sort(), ["crv", "kty", "x", "y"]);
@@ -72,6 +72,41 @@ test("Office enrolls once, restores the sealed grant and signs scheduled refresh
     const text = ["POST", path, i ? enrollment.installId : "", start + i * 120, proof.nonce, hash].join("\n");
     assert.ok(verify("sha256", Buffer.from(text), { key, dsaEncoding: "ieee-p1363" }, Buffer.from(proof.signature, "base64url")));
   }
+});
+
+test("manual checks share an in-flight request, preserve the grant on failure and reschedule after success", async t => {
+  t.mock.timers.enable({ apis: ["Date", "setTimeout"], now: start * 1000 });
+  let requests = 0;
+  const { options, apply, applied } = fixture(async () => {
+    requests++;
+    if (requests === 1) return ok(enrollment);
+    if (requests === 2) throw new Error("Offline");
+    return ok({ ...enrollment, license: "updated", refreshAfter: start + 900, notAfter: start + 1800 });
+  });
+  const provider = await automaticOfficeLicense(options);
+  t.after(() => provider.close());
+  await provider.start(apply);
+  t.mock.timers.tick(1000);
+  const [first, second] = await Promise.all([provider.refresh(), provider.refresh()]);
+  assert.equal(requests, 2);
+  assert.deepEqual(first, second);
+  assert.equal(first?.state, "retry");
+  assert.equal(first?.lastCheckAt, (start + 1) * 1000);
+  assert.equal(first?.expiresAt, enrollment.notAfter * 1000);
+  assert.deepEqual(applied, [pair]);
+  t.mock.timers.tick(60_000);
+  await setImmediate();
+  assert.equal(requests, 3);
+  const result = provider.status();
+  assert.equal(result?.state, "ready");
+  assert.equal(result?.nextCheckAt, (start + 900) * 1000);
+  assert.equal(applied.at(-1)?.license, "updated");
+  t.mock.timers.tick(120_000);
+  await setImmediate();
+  assert.equal(requests, 3);
+  provider.stop();
+  assert.equal(await provider.refresh(), undefined);
+  assert.equal(requests, 3);
 });
 
 test("a failed, malformed, expired or SDK-rejected enrollment leaves the bundled license in place", async t => {
