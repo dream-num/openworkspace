@@ -176,7 +176,7 @@ Choose a slide deck and let your agent walk your team through it. You can pause,
 
 *🔊 Watch with sound · 36 sec*
 
-https://github.com/user-attachments/assets/e044eee8-4b42-4622-bbd6-99cce78131e2
+https://github.com/user-attachments/assets/10102979-d636-4ee8-88ee-14531d6b3a52
 
 ### Unified context across your workspace
 
