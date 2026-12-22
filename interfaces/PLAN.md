@@ -52,7 +52,7 @@ Done. Step 1: the settings `workspace.brand.*` with their limits and defaults (`
 
 ## U5–U9: Regions, components, organization choice, multi-palette themes, and the Slack pack
 
-Done (`wp/u5-u9-interface-packs`). See [docs/design/interface-packs.md](../docs/design/interface-packs.md) and [decision 0107](../docs/decisions/0107-interface-packs-slack-and-organization-choice.md) for the complete technical design and acceptance criteria (AC1–AC17):
+Done. See [docs/design/interface-packs.md](../docs/design/interface-packs.md) and [decision 0107](../docs/decisions/0107-interface-packs-slack-and-organization-choice.md) for the complete technical design and acceptance criteria (AC1–AC17):
 
 - **U5 (Done):** Google pack visual & geometric baseline (`tests/interface-baseline.spec.ts`, `tests/interface-baseline.styles.json`, `pnpm test:baseline`), passing across 10 core screens with only the intentional U8-6 `account-menu-open` height update.
 - **U6 (Done):** Persistent outer `AppShell` + declarative `<PageSurface>` across all 20+ workspace and file pages, canonical `@layer` cascade in `base.css`, `.ow-app`-scoped resize variables, `:not(.ph-bar button)` removed, and all 329 module CSS color literals cleared.
