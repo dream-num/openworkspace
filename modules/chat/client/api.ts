@@ -349,6 +349,6 @@ export const chatApi = {
   removeFileAccess: (conversation: string, file: string) =>
     callCapability<{ conversation: string; granted: { file: string; to: string }[]; removed?: { file: string; from: string }[] }>("chat.file.grant", { conversation, file, scope: "conversation", remove: true }),
   resolveLinks: (urls: string[], conversation?: string) =>
-    callCapability<{ cards: ResolvedCard[] }>("chat.link.resolve", { urls, ...(conversation ? { conversation } : {}) }),
+    callCapability<{ cards: ResolvedCard[]; affectedMembers?: number }>("chat.link.resolve", { urls, ...(conversation ? { conversation } : {}) }),
   uploadFolder: (conversation: string) => callCapability<{ folder: string }>("chat.upload.prepare", { conversation }),
 };

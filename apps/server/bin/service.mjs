@@ -161,7 +161,8 @@ export async function manageService(action, options, host = hostService()) {
     catch (error) { if (error.code !== "ENOENT") throw error; }
     if (!old && priorDefinition) throw new Error("An existing service definition already owns " + host.definition);
     if (action === "upgrade" && (!old || !priorDefinition || !saved?.data)) throw new Error("Install the service before upgrading it.");
-    release = await mkdtemp(join(directory, "release-"));
+    // Compare the same physical path that the service announces, including on macOS under /var.
+    release = await mkdtemp(join(await realpath(directory), "release-"));
     if (options.bundle) {
       // A native package already contains the target's Node executable and production dependencies.
       await cp(options.bundle, release, { recursive: true, verbatimSymlinks: true });
@@ -170,7 +171,7 @@ export async function manageService(action, options, host = hostService()) {
     }
     // The operating-system account must be able to traverse the root-owned release directory.
     await chmod(release, 0o755);
-    const bin = "node_modules/@universpace/ows/bin/open-workspace.mjs";
+    const bin = "node_modules/openworkspace.io/bin/open-workspace.mjs";
     if (host.inspect) await host.inspect(join(release, bin));
     if (action === "install") {
       const user = options.user ?? host.user;

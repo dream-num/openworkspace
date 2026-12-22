@@ -20,7 +20,9 @@ export async function stageRuntime(bundle, tarball, platform) {
   // npm's temporary root manifest records the builder's path to the tarball.
   await rm(join(bundle, "package.json"), { force: true });
   await rm(join(bundle, "node_modules/.package-lock.json"), { force: true });
-  const manifest = JSON.parse(await readFile(join(bundle, "node_modules/@universpace/ows/package.json"), "utf8"));
-  if (manifest.name !== "@universpace/ows" || !/^\d+\.\d+\.\d+$/u.test(manifest.version)) throw new Error("Expected a release of @universpace/ows.");
-  return manifest.version;
+  const manifest = JSON.parse(await readFile(join(bundle, "node_modules/openworkspace.io/package.json"), "utf8"));
+  const version = /^(\d+\.\d+\.\d+)(?:-beta\.[1-9]\d*)?$/u.exec(manifest.version);
+  if (manifest.name !== "openworkspace.io" || !version) throw new Error("Expected a release of openworkspace.io.");
+  // The installer uses a numeric product version and a separate revision. Keep the full npm version in the payload.
+  return version[1];
 }

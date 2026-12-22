@@ -1,7 +1,7 @@
 import { constants } from "node:fs";
 import { chmod, chown, lstat, mkdir, open, readFile, readlink, rm } from "node:fs/promises";
 import { join } from "node:path";
-import { hostService, manageService, serviceDefinition } from "./payload/node_modules/@universpace/ows/bin/service.mjs";
+import { hostService, manageService, serviceDefinition } from "./payload/node_modules/openworkspace.io/bin/service.mjs";
 
 const base = "/Library/Application Support/Open Workspace Server";
 const user = "_openworkspace", record = "/Users/" + user, domain = "system/org.open-workspace.server";
@@ -15,7 +15,7 @@ const missing = error => { if (error.code !== "ENOENT") throw error; };
 const previous = await readlink(current).catch(missing);
 const definition = await readFile(host.definition, "utf8").catch(missing);
 const expected = serviceDefinition("darwin", [join(current, "bin/node"), "--env-file=" + envFile,
-  join(current, "node_modules/@universpace/ows/bin/open-workspace.mjs"), "start", "--service", "--data", data], user, logFile);
+  join(current, "node_modules/openworkspace.io/bin/open-workspace.mjs"), "start", "--service", "--data", data], user, logFile);
 if (definition !== undefined && (!previous || definition !== expected)) throw new Error("Another installation or a local change owns the launch daemon definition.");
 if (previous && process.argv[2] === "install" && !definition) throw new Error("The installed launch daemon definition is missing.");
 const ds = async (...args) => (await host.run("/usr/bin/dscl", [".", ...args])).stdout.trim();

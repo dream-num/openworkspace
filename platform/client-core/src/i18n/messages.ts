@@ -1407,6 +1407,8 @@ export default {
   "workspace.feedback.notUseful": "Not useful",
   "workspace.feedback.dismiss": "Dismiss feedback request",
   "workspace.resourceCard.copyLink": "Copy link",
+  "workspace.resourceCard.copyNamedLink": "Copy the link of {name}",
+  "workspace.resourceCard.copyFailed": "Couldn't copy the link.",
   "workspace.resourceCard.linkCopied": "Link copied",
   "workspace.resourceCard.ownerYou": "You are the owner",
   "workspace.resourceCard.ownerOther": "{name} is the owner",

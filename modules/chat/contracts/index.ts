@@ -13,6 +13,7 @@ import type { SpaceMeetingView } from "@open-workspace/core/space-meeting";
 import { CHAT_SPACE_ASYNC_USE, type ChatPollView, type ChatSurveyView } from "@open-workspace/core/space-async";
 import { answerKeptReasons, chatTaskStates, type AnswerKept, type ChatTaskState } from "@open-workspace/core/mention-task";
 import { forwardRuleChanged, forwardRuleMessage } from "./forward-rules.ts";
+import type { ChatPost } from "./post.ts";
 import { snippet, type Mention } from "./text.ts";
 
 /*
@@ -25,6 +26,7 @@ import { snippet, type Mention } from "./text.ts";
 
 export { hasLinks, type Mention } from "./text.ts";
 export * from "./forward.ts";
+export * from "./post.ts";
 export * from "./flow-message.ts";
 export * from "./forward-rules.ts";
 
@@ -597,6 +599,8 @@ export interface ChatSectionView {
 }
 
 export interface ChatMessage {
+  /** Optional layout for a reviewed message. Resource previews still come from this reader's links. */
+  post?: ChatPost;
   /** Whether this mention follows the reader’s position in its own timeline. */
   unreadMention?: boolean;
   /** Returned for an assistant read when the message concerns the reader. */

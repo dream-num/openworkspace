@@ -13,7 +13,7 @@ import { canRecord, type Recording } from "@open-workspace/client-core/recorder"
 import { parseResourceLink } from "@open-workspace/client-core/resource-links";
 import { CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
-import { ResourceCard } from "@open-workspace/client-core/ResourceCard";
+import { opensResourceInNewTab, ResourceCard } from "@open-workspace/client-core/ResourceCard";
 import { extractWorkspaceLinks, isDriveFileCardType } from "@open-workspace/client-core/resource-links";
 import { errorText, Popover, PopoverPlacement } from "@open-workspace/client-core/shell";
 import type { ResolvedCard, StoredResourceLink } from "@open-workspace/core/resource-links";
@@ -1125,7 +1125,8 @@ export function Composer({ workspace, activeSurface, appPicker, meetingPicker, o
               <div key={key} className="ch-composer-link-item">
                 <ResourceCard
                   card={card ?? { ref: link.ref, state: "restricted", url: link.url }}
-                  openInNewTab={isDriveFileCardType(link.ref.type)}
+                  compact
+                  openInNewTab={card && opensResourceInNewTab(card)}
                   loading={!card}
                 />
                 <button

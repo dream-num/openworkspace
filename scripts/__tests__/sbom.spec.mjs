@@ -425,40 +425,45 @@ test(".github/workflows/release.yml validates version, isolates dry_run, prevent
   assert.match(yaml, /INPUT_VERSION:/);
   assert.match(yaml, /-manual\./);
 
-  // Only the gated registry step may receive the token or publish a package.
-  const publish = yaml.match(/^      - name: Publish platform bindings and the typed client to the public registry\n(?: {8}.*\n)+/m)?.[0];
-  assert.ok(publish, "The release must publish both native bindings and the typed client.");
-  assert.doesNotMatch(yaml.replace(publish, ""), /NPM_TOKEN|NODE_AUTH_TOKEN|npm publish/);
-  assert.match(
-    publish,
-    /\n\s+if:\s*env\.DRY_RUN != 'true' && github\.event_name == 'release'\n\s+env:\n\s+NODE_AUTH_TOKEN:\s*\$\{\{\s*secrets\.NPM_TOKEN\s*\}\}/,
-  );
+  // Pull requests, tag pushes and manual signing runs cannot enter the registry job.
+  const publish = yaml.slice(yaml.indexOf("  publish-npm:"), yaml.indexOf("  container-image:"));
+  assert.match(publish, /needs: release-artifacts/);
+  assert.match(publish, /needs\.release-artifacts\.result == 'success'/);
+  assert.match(publish, /github\.repository == 'dream-num\/openworkspace' && github\.event_name == 'release'/);
+  assert.match(publish, /github\.event\.action == 'published' && github\.ref == format\('refs\/tags\/\{0\}'/);
+  assert.match(publish, /name: release-artifacts\n\s+path: dist\/release/);
+  assert.match(publish, /sha256sum --check SHA256SUMS/);
+  assert.match(publish, /NODE_AUTH_TOKEN:\s*\$\{\{\s*secrets\.NPM_TOKEN\s*\}\}\n\s+run: node scripts\/publish-npm\.ts dist\/release/);
+  assert.doesNotMatch(yaml.replace(publish, ""), /NPM_TOKEN|NODE_AUTH_TOKEN|publish-npm\.ts|npm publish/);
+  assert.match(yaml, /uses: \.\/\.github\/workflows\/server-install\.yml/);
+  assert.match(yaml, /needs\.qualify\.result == 'success'/);
+  assert.match(yaml, /qualified\/server-install\/openworkspace\.io-/);
+  assert.match(yaml, /qualified\/cli-install\/openworkspace\.io-cli-/);
 
   // The native matrix supplies one package directory and a standalone binary per target.
   assert.match(yaml, /pattern: engine-\*\n\s+path: engines\/dist\n\s+merge-multiple: true/);
   assert.match(yaml, /for package in engines\/dist\/\*\/; do\n\s+npm pack "\.\/\$package" --pack-destination dist\/release/);
   assert.match(yaml, /sha256sum .* \*\.tgz \*\.node > SHA256SUMS/);
-  assert.match(publish, /for package in dist\/release\/universpace-engine-\*\.tgz; do\n\s+npm publish "\$package" --access public\n\s+done/);
 
   // Deterministic tar.gz without wall-clock gzip headers.
   assert.match(yaml, /GZIP=-n|--use-compress-program=["']gzip -n["']/);
 
-  // dry_run isolation: live signing, attestations, release upload, and npm publish are gated on DRY_RUN != 'true'.
+  // Live signing, attestations and release upload are gated on DRY_RUN != 'true'.
   assert.match(yaml, /DRY_RUN:\s*\$\{\{\s*github\.event_name == 'workflow_dispatch' && inputs\.dry_run == true && 'true' \|\| 'false'\s*\}\}/);
   assert.match(yaml, /name:\s*Sign release bundle, SBOM, and checksums with Sigstore keyless OIDC\n\s+if:\s*env\.DRY_RUN != 'true'/);
   assert.match(yaml, /name:\s*Attest build provenance for release artifacts\n\s+if:\s*env\.DRY_RUN != 'true'/);
   assert.match(yaml, /name:\s*Attest CycloneDX SBOM for release artifacts\n\s+if:\s*env\.DRY_RUN != 'true'/);
-  assert.match(yaml, /name:\s*Attach release bundle, SBOM, checksums, signatures, and client to the GitHub Release\n\s+if:\s*env\.DRY_RUN != 'true'/);
+  assert.match(yaml, /name:\s*Attach release bundle, SBOM, checksums, and signatures to the GitHub Release\n\s+if:\s*env\.DRY_RUN != 'true'/);
 
   // Tag-push draft guard skips already-published releases and creates a draft release if missing.
   assert.match(yaml, /--json isDraft --jq \.isDraft/);
   assert.match(yaml, /gh release create "\$TAG" --generate-notes --draft/);
   assert.match(yaml, /gh release upload "\$TAG" dist\/release\/\* --clobber/);
 
-  // Existing typed client workflow preserved (X3 / AGT-09).
+  // Keep SDK acceptance (X3 / AGT-09) without distributing an SDK in the beta.
   assert.match(yaml, /pnpm build:client/);
   assert.match(yaml, /pnpm test:client/);
-  assert.match(publish, /npm publish packages\/client\/dist\/\*\.tgz --access public/);
+  assert.doesNotMatch(yaml, /packages\/client\/dist\/\*\.tgz|npm publish .*packages\/client/);
 
   // Required OIDC and attestation permissions, SBOM, checksums, Sigstore new bundle format, and GitHub attestations.
   assert.match(yaml, /id-token:\s*write/);

@@ -66,8 +66,26 @@ test.describe("Chat file cards and link previews (LK3; CHAT-130, CHAT-134 to CHA
     const origin = new URL(ada.url()).origin;
     const docUrl = `${origin}/#/file/${docId}`;
 
-    // Paste/type the Docs URL into the composer and verify live composer link preview with dismiss button.
     const composer = ada.getByRole("textbox", { name: "Message", exact: true });
+    await ada.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin });
+    await ada.bringToFront();
+    // Only the outside metadata is a fixture. Copying and dismissing a preview both keep the draft.
+    const guide = "https://events.example.org/guide";
+    await ada.route(api("capabilities/chat.link.preview"), route =>
+      route.fulfill({ json: { preview: { url: guide, title: "Visitor guide", siteName: "Events" } } }), { times: 1 });
+    await composer.fill(guide);
+    const outside = ada.getByTestId("outside-link-preview-card");
+    await expect(outside).toContainText("events.example.org");
+    await expect(outside.getByRole("link")).toHaveAttribute("target", "_blank");
+    await outside.hover();
+    await outside.getByRole("button", { name: "Copy the link of Visitor guide" }).click();
+    await expect(outside.getByRole("button", { name: "Link copied" })).toBeVisible();
+    expect(await ada.evaluate(() => navigator.clipboard.readText())).toBe(guide);
+    await outside.getByRole("button", { name: "Remove link preview" }).click();
+    await expect(outside).toHaveCount(0);
+    await expect(composer).toHaveValue(guide);
+
+    // Paste/type the Docs URL into the composer and verify live composer link preview with dismiss button.
     await composer.fill(`Please review ${docUrl}`);
 
     const previewArea = ada.getByTestId("composer-link-previews");
@@ -92,9 +110,14 @@ test.describe("Chat file cards and link previews (LK3; CHAT-130, CHAT-134 to CHA
     await expect(adaCard).toContainText("You are the owner");
     await expect(adaCard).toContainText(/You haven't opened this file|No changes since last viewed by you/);
 
-    // Copy link shows "Link copied" confirmation toast.
+    // Use the file's canonical URL, without the private return route to this conversation.
+    await ada.mouse.move(4, 4);
+    await expect(adaCard.locator(".ow-copy-action")).toHaveCSS("opacity", "0");
+    await adaCard.locator(".ow-rc-well").hover();
+    await expect(adaCard.locator(".ow-copy-action")).toHaveCSS("opacity", "1");
     await adaCard.getByRole("button", { name: "Copy link" }).click();
-    await expect(adaCard.getByText("Link copied")).toBeVisible();
+    await expect(adaCard.getByRole("button", { name: "Link copied" })).toBeVisible();
+    expect(await ada.evaluate(() => navigator.clipboard.readText())).toBe(docUrl);
 
     // Unauthorized reader (Grace) sees strictly the restricted card with ZERO title or owner metadata leaked.
     await openConversation(grace, group.id);
@@ -102,7 +125,7 @@ test.describe("Chat file cards and link previews (LK3; CHAT-130, CHAT-134 to CHA
     await expect(graceRestricted).toBeVisible();
     await expect(graceRestricted).toHaveAttribute("data-state", "restricted");
     await expect(graceRestricted.locator(".ow-restricted-file-cover svg")).toBeVisible();
-    await expect(graceRestricted.locator("img, .ow-rc-well")).toHaveCount(0);
+    await expect(graceRestricted.locator("img, .ow-rc-well, .ow-copy-action")).toHaveCount(0);
     await expect(graceRestricted).toContainText("You don't have access");
     await expect(graceRestricted.getByRole("button", { name: "Request access" })).toBeVisible();
     await expect(graceRestricted).not.toContainText(docName);

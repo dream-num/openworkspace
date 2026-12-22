@@ -224,7 +224,7 @@ test("WSA-030, CHAT-011, AGP-031: address only my secretary and review a reply b
     const filePreview = review.getByTestId("resource-card");
     await expect(filePreview).toContainText("Launch notes");
     await expect(filePreview.getByRole("link")).toHaveAttribute("target", "_blank");
-    await expect(filePreview.getByRole("button")).toHaveCount(0);
+    await expect(filePreview.getByRole("button")).toHaveAccessibleName("Copy the link of Launch notes");
     const cover = filePreview.locator(".ow-rc-compact-cover");
     await expect(cover.locator("img, .ow-rc-miniature svg")).toBeVisible();
     const openingDraft = page.waitForEvent("popup");
@@ -250,6 +250,101 @@ test("WSA-030, CHAT-011, AGP-031: address only my secretary and review a reply b
     const file = await opening;
     await expect(file).toHaveURL(new RegExp("#/file/" + doc.id));
     await file.close();
+    await propose(JSON.stringify({
+      title: "Launch briefing", lead: "Review the plan.", points: [{ label: "Time", detail: "Thursday at 14:00" }], resources: [0],
+    }));
+    await mention("Prepare an announcement card with the launch notes " + docUrl);
+    const access = page.getByRole("dialog", { name: "Some people can't open these files" });
+    await access.getByLabel("Don't share").click();
+    await access.getByRole("button", { name: "Send without sharing" }).click();
+    const preview = review.locator(".ch-post");
+    await expect(preview.getByRole("heading")).toHaveText("Launch briefing");
+    await expect(preview.locator("li strong")).toHaveText("Time");
+    await expect(preview.locator(".ch-post-links a")).toHaveAttribute("target", "_blank");
+    await expect(preview.locator(".ch-secretary-access")).toHaveCount(0);
+    const permissions = review.locator(".ch-secretary-access");
+    await expect(permissions).toContainText("1 member needs access");
+    await permissions.getByRole("button", { name: "Manage access" }).click();
+    const sharing = page.getByRole("dialog", { name: "Manage access" });
+    await sharing.getByLabel("Don't share").click();
+    await sharing.getByRole("button", { name: "Back to draft" }).click();
+    await expect(permissions).toBeVisible();
+    await expect(review.locator("details")).toHaveCount(0);
+    await page.bringToFront();
+    await page.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin: server.origin });
+    const coverCopy = preview.locator('[data-placement="cover"] .ow-copy-link');
+    await page.mouse.move(4, 4);
+    await expect(coverCopy.locator("..")).toHaveCSS("opacity", "0");
+    await preview.locator(".ch-post-cover").hover();
+    await expect(coverCopy.locator("..")).toHaveCSS("opacity", "1");
+    await coverCopy.click();
+    await expect(coverCopy).toHaveAccessibleName("Link copied");
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(docUrl);
+    const link = preview.locator(".ch-post-links a");
+    await link.focus();
+    await page.keyboard.press("Tab");
+    const copyAction = preview.locator(".ch-post-links .ow-copy-link");
+    await expect(copyAction).toBeFocused();
+    await copyAction.press("Enter");
+    await expect(copyAction).toHaveAccessibleName("Link copied");
+    await expect(review).toBeVisible();
+    expect(page.context().pages()).toHaveLength(1);
+    await expect(member.locator(".ch-post")).toHaveCount(0);
+    const published = member.locator(".ch-post");
+    await review.getByRole("button", { name: "Send reply" }).press("Enter");
+    await expect(published.getByRole("heading")).toHaveText("Launch briefing");
+    await expect(published.locator("li")).toContainText("Thursday at 14:00");
+    await expect(published).toContainText("1 resource is restricted");
+    await expect(published).not.toContainText("Launch notes");
+    await expect(published.locator("img, a, .ow-copy-link")).toHaveCount(0);
+    await expect(page.locator(".ch-post-links a")).toHaveAttribute("href", docUrl);
+    await expect(page.locator(".ch-post")).toHaveCount(1);
+    const briefs = await Promise.all(["Plan", "Speakers", "Dates"].map(name => call("office.document.create", { kind: "doc", name, text: "Internal briefing" })));
+    const materials = briefs.map(file => server.origin + "/#/file/" + file.id);
+    await call("chat.message.send", { conversation, text: materials.join("\n") });
+    await propose(JSON.stringify({
+      title: "Launch materials", lead: "Please read before Thursday.", points: [{ label: "Time", detail: "14:00" }], resources: [0, 1, 2],
+    }));
+    const resolution = Promise.withResolvers<void>();
+    await page.route(url("chat.link.resolve"), async route => {
+      await resolution.promise;
+      await route.continue();
+    }, { times: 1 });
+    try {
+      await mention("Prepare a rich message card with the three briefing files.");
+      for (const destination of materials) await expect(review).toContainText(destination);
+      await expect(preview).toHaveCount(0);
+    } finally {
+      resolution.resolve();
+    }
+    await expect(preview.locator(".ch-post-asset")).toHaveCount(3);
+    const second = preview.locator(".ch-copyable").nth(1);
+    await second.hover();
+    await second.getByRole("button", { name: "Copy the link of Speakers" }).click();
+    await expect(second.getByRole("button")).toHaveAccessibleName("Link copied");
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(materials[1]);
+    await expect(permissions).toHaveCount(1);
+    await expect(permissions).toContainText("1 member needs access · 3 files");
+    await permissions.getByRole("button", { name: "Manage access" }).click();
+    await expect(sharing.locator("[data-file]")).toHaveCount(3);
+    await sharing.getByRole("button", { name: "Share files" }).click();
+    await expect(sharing).toBeHidden();
+    await expect(permissions).toHaveCount(0);
+    await expect(review).toBeVisible();
+    await expect(member.locator(".ch-post")).toHaveCount(1);
+    await expect(preview.locator(".ch-post-asset")).toHaveCount(3);
+    await review.getByRole("button", { name: "Send reply" }).click();
+    await expect(member.locator(".ch-post-asset")).toHaveCount(3);
+    await expect(member.locator(".ch-post .ow-copy-link")).toHaveCount(3);
+    await expect(member.locator(".ch-secretary-access")).toHaveCount(0);
+    await propose('{"title":"Incomplete draft"');
+    await mention("Draft a rich message card for the launch.");
+    const failure = "Your secretary could not create the card. Try asking again.";
+    await expect.poll(async () => JSON.stringify(await call("notifications.notification.list"))).toContain(failure);
+    expect(JSON.stringify(await call("notifications.notification.list"))).not.toContain("Background task dead-lettered");
+    expect(JSON.stringify(await api(member)("notifications.notification.list"))).not.toContain(failure);
+    expect(await waiting()).toBeUndefined();
+    await expect(review).toHaveCount(0);
     const root = await api(member)("chat.message.send", { conversation, text: "Thread about the launch" });
     await propose("This stays inside the thread.");
     const inThread = { ...forged, thread: root.id, id: randomUUID() };
@@ -290,6 +385,11 @@ test("WSA-030, CHAT-011, AGP-031: address only my secretary and review a reply b
     const eve = await invite(third, "Eve Tester", "eve@example.test");
     await third.close();
     const group = await call("chat.conversation.create", { kind: "group", people: [bob, eve] });
+    // Bob can open the shared briefing, Eve can open the notes. One missing reader per file, two in all.
+    await call("drive.access.grant", { id: doc.id, subject: { kind: "user", id: eve }, role: "viewer" });
+    const split = await call("chat.link.resolve", { conversation: group.id, urls: [docUrl, materials[0]] });
+    expect(split.cards.map((entry: { cannotOpen: number }) => entry.cannotOpen)).toEqual([1, 1]);
+    expect(split.affectedMembers).toBe(2);
     expect((await call("chat.conversation.get", { conversation: group.id })).secretary).toBeUndefined();
     expect((await member.request.post(url("chat.conversation.update"), { data: { ...open, conversation: group.id } })).ok()).toBe(false);
     await page.goto(server.origin + "/#/chat/c/" + group.id);

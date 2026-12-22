@@ -1,7 +1,7 @@
 import { createHash, createHmac, randomUUID } from "node:crypto";
 import { channel } from "node:diagnostics_channel";
 import {
-  imageEmojiUrl, isTaskMention, TODO_REMINDER_MESSAGE_PREFIX, VIDEO_MESSAGE_SECONDS, type MessageClip, type ReceiptListInput, type ReceiptPage,
+  imageEmojiUrl, isTaskMention, TODO_REMINDER_MESSAGE_PREFIX, VIDEO_MESSAGE_SECONDS, type ChatPost, type MessageClip, type ReceiptListInput, type ReceiptPage,
   CHAT_COLLAGE_MAX_MEMBERS, CHAT_SECTION_MAX_COUNT, CHAT_SECTION_MAX_NAME, CHAT_VOICE_MESSAGE_USE, chatConversationAvatarUrl, chatRoute, chosenHistory, conversationKinds, CONVERSATION, CONVERSATION_SUBJECT, DEFAULT_QUICK_REACTIONS, normalizeQuickReactions, defaultSpaceSettings, describeHistory, extractFirstOutsideUrl, INBOX, MESSAGE,
   quoteOf, validateEphemeralTimers, type MessageQuote, type AnswerKept, type AgentAnswerState, type BridgeRecallWarning, type ChatApprovalCard, type ChatAuthor, type ChatConnector, type ChatInvitationView, type ChatSectionView, type ConversationAgent, type ChatMessage, type ChatNotification, type ChatPerson, type CommonConversations, type ConversationKind, type ConversationRole, type ConversationView,
   type EphemeralConversationView, type FileCard, type HistoryGrant, type MeetingCard, type Mention, type MessageEditDeletePolicy, type MessageTakeBackMode, type Notice, type NotifyLevel, type OutsideLinkPreview, type Permission, type RecalledText, type RemovalKind, type RemoveMessageResult, type RetentionSweepResult, type SharedRole, type SpaceSettings, type StarredMessageView, type TakeBackPolicy, type ThreadListInput, type ThreadState, type TodoReminderCard,
@@ -43,6 +43,7 @@ import { createEmojiService } from "./emoji.ts";
 import { createConversationAvatarStore, type ConversationAvatarStore } from "./avatar.ts";
 import type { LinkPreviewService } from "./link-preview.ts";
 import { cardKindFromFileKind, formatCardPreview, isDriveFileCardType, messageResourceCards, normalizeMessageLinks, resolveResourceCards } from "./resource-cards.ts";
+import { publishedPost } from "./secretary-post.ts";
 import { mentionedPeople, readProviderRooms, type ChatProvider, type ProviderEvent, type ProviderMember, type ProviderMessage, type ProviderVoice, type RedactionDecision } from "./provider.ts";
 import { meetingViewOf } from "./meetings.ts";
 import { classifyMessageContent, resolveFileMeta } from "./classification.ts";
@@ -1268,6 +1269,8 @@ export function createChat(deps: ChatDeps) {
     return changed.map((message): ChatMessage => {
       const { conversation, contents, quotes, names, approvalCards } = roomViews.get(message.conversation)!;
       const record = contentOf(contents.get(message.editEvent ?? message.eventId));
+      const post = record?.app?.post && !message.removedAt && message.app?.personalFace && message.id.startsWith("secretary-")
+        ? publishedPost(record.app.post, record.text, message.links) : undefined;
       const quoted = contentOf(contents.get(message.eventId))?.quote;
       const preview = quoted && quotes.get(quoted);
       const quote: MessageQuote | undefined = !quoted ? undefined : preview && preview.state === "available" &&
@@ -1297,6 +1300,7 @@ export function createChat(deps: ChatDeps) {
         ...(!removed && quote && { quote }),
         ...(!removed && forwardSources.has(message.id) && { forwarded: forwardSources.get(message.id) }),
         ...(removed || !record ? { text: "", mentions: [] } : displayMentions(record.text, visibleMentions(message, record), people, names)),
+        ...(!removed && post && { post }),
         ...(!removed && message.app?.task && message.app.state ? { task: {
           task: message.app.task, state: message.app.state, requester: message.app.requester, ...(message.app.kept && { kept: message.app.kept }),
           canCancel: personWriting(context) && context.actor.id === message.app.requester && ["queued", "running", "waiting_for_input"].includes(message.app.state),
@@ -3786,7 +3790,7 @@ export function createChat(deps: ChatDeps) {
      * appointment again right before the provider takes the message, so a stop that lands meanwhile posts nothing
      * (AGH-004). The agent mentions people only, and never everyone.
      */
-    async sendAsAgent(context: ExecutionContext, input: { conversation: string; text?: string; thread?: string; mentions?: Mention[]; files?: string[]; meeting?: MeetingCard; id?: string; share?: SharedRole },
+    async sendAsAgent(context: ExecutionContext, input: { conversation: string; text?: string; thread?: string; mentions?: Mention[]; files?: string[]; meeting?: MeetingCard; id?: string; share?: SharedRole; post?: ChatPost },
       agent: { id: string; name: string; reader: string; face?: AgentFace; organization?: true; space?: string; cardsAsReader?: true; reviewedAudience?: string[] }, authorize: () => Promise<void>, sharer?: ExecutionContext) {
       const entry = agent.space ? await sharedEntry(context.workspace, input.conversation, agent.reader, agent.space)
         : await repository.conversationMembership(context.workspace, input.conversation, agent.reader);
@@ -3834,7 +3838,9 @@ export function createChat(deps: ChatDeps) {
       const message: ProviderMessage = {
         id, text, mentions, everyone: false, files, ...(agentLinks.length ? { links: agentLinks } : {}), ...(plannedShared ? { shared: plannedShared } : {}), ...(input.meeting ? { meeting: input.meeting } : {}), ...(root ? { root: root.eventId } : {}),
         ...(agent.reviewedAudience && { audience: agent.reviewedAudience }),
-        app: { connector: agent.id, name: agent.name, requester: agent.reader, ...(agent.space && !agent.organization ? { spaceAgent: true as const, ...(agent.face && { spaceFace: agent.face }) } : agent.organization ? { organizationAgent: true as const } : { personalFace: agent.face ?? firstFace(agent.id) }) },
+        app: { connector: agent.id, name: agent.name, requester: agent.reader,
+          ...(agent.reviewedAudience && input.post && { post: input.post }),
+          ...(agent.space && !agent.organization ? { spaceAgent: true as const, ...(agent.face && { spaceFace: agent.face }) } : agent.organization ? { organizationAgent: true as const } : { personalFace: agent.face ?? firstFace(agent.id) }) },
       };
       // The agent grants a file to the conversation only by posting its card:
       // checked as the run's own context (or the organizer's when sharing minutes), granted only after
@@ -4813,7 +4819,7 @@ export function createChat(deps: ChatDeps) {
     },
 
     /** Parses workspace resource URLs and resolves per-reader cards, optionally enriched for a conversation (CHAT-130, CHAT-134). */
-    async resolveLinks(context: ExecutionContext, input: { urls: string[]; conversation?: string }): Promise<{ cards: ResolvedCard[] }> {
+    async resolveLinks(context: ExecutionContext, input: { urls: string[]; conversation?: string }): Promise<{ cards: ResolvedCard[]; affectedMembers?: number }> {
       await callerRole(context);
       if (input.conversation) await within(context, input.conversation);
       if (!deps.resourceLinks || !input.urls.length) return { cards: [] };
@@ -4830,10 +4836,9 @@ export function createChat(deps: ChatDeps) {
         if (items.length >= 20) break;
       }
       if (!items.length) return { cards: [] };
-      const cards = await resolveResourceCards(context, deps.resourceLinks, items, input.conversation, {
+      return resolveResourceCards(context, deps.resourceLinks, items, input.conversation, {
         repository, authorization, documents, rolesOf,
       });
-      return { cards };
     },
 
     /** Grants, updates, or removes Drive file access for a conversation or its members (CHAT-041, CHAT-136). */

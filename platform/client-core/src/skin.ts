@@ -48,6 +48,7 @@ export const skinClasses: readonly string[] = [
   "ob-welcome-shell", "open",
   "ow-agent-avatar", "ow-agent-avatar-badge", "ow-agent-avatar-departed", "ow-agent-avatar-img", "ow-agent-avatar-org", "ow-agent-avatar-owner",
   "ow-annot", "ow-annot-bar", "ow-annot-cancel", "ow-annot-done", "ow-annot-group", "ow-annot-grow", "ow-annot-hint", "ow-annot-holder", "ow-annot-stage", "ow-annot-swatch", "ow-annot-text", "ow-annot-width", "ow-app", "ow-app-aside", "ow-app-bar", "ow-app-body", "ow-app-notices", "ow-app-progress", "ow-app-rail", "ow-change-history", "ow-checkbox", "ow-color-bar", "ow-color-button", "ow-colors", "ow-connecting",
+  "ow-copy-action", "ow-copy-error", "ow-copy-link", "ow-copy-target",
   "ow-dept-dialog", "ow-dept-heads", "ow-dept-indent", "ow-dept-meta", "ow-dept-problem", "ow-dept-results", "ow-dept-row", "ow-dept-search", "ow-dept-tabs", "ow-dept-tags", "ow-dept-trigger",
   "ow-emoji-picker", "ow-estop-banner", "ow-estop-link", "ow-estop-reason", "ow-estop-text",
   "ow-fb-ack", "ow-fb-active", "ow-fb-backdrop", "ow-fb-badge", "ow-fb-body", "ow-fb-btn", "ow-fb-canvas", "ow-fb-canvas-hint", "ow-fb-canvas-wrap", "ow-fb-checkbox", "ow-fb-chip", "ow-fb-chips", "ow-fb-close", "ow-fb-confirm", "ow-fb-confirm-head", "ow-fb-controls", "ow-fb-dialog", "ow-fb-dismiss", "ow-fb-error", "ow-fb-field", "ow-fb-footer", "ow-fb-header", "ow-fb-input", "ow-fb-labels", "ow-fb-lead",
@@ -68,8 +69,7 @@ export const skinClasses: readonly string[] = [
   "ow-prose", "ow-prose-dialog", "ow-prose-editor", "ow-prose-tools",
   "ow-range-calendar", "ow-range-days", "ow-range-field", "ow-range-footer", "ow-range-input", "ow-range-month", "ow-range-months", "ow-range-popup", "ow-range-toolbar", "ow-range-trigger",
   "ow-rc", "ow-rc-access", "ow-rc-actions", "ow-rc-activity-icon", "ow-rc-avatar", "ow-rc-compact", "ow-rc-compact-cover", "ow-rc-compact-label",
-  "ow-rc-copied", "ow-rc-copy", "ow-rc-copy-wrap", "ow-rc-cover-img",
-  "ow-rc-footer", "ow-rc-head", "ow-rc-icon", "ow-rc-meta", "ow-rc-miniature", "ow-rc-owner-text", "ow-rc-restricted", "ow-rc-row",
+  "ow-rc-cover-img", "ow-rc-footer", "ow-rc-head", "ow-rc-icon", "ow-rc-meta", "ow-rc-miniature", "ow-rc-owner-text", "ow-rc-preview", "ow-rc-restricted", "ow-rc-row",
   "ow-rc-skel", "ow-rc-skel-icon", "ow-rc-skel-title", "ow-rc-state", "ow-rc-state-action", "ow-rc-state-text",
   "ow-rc-summarize", "ow-rc-title", "ow-rc-well", "ow-rc-well-empty", "ow-restricted-file-cover", "ow-row-item",
   "ow-save-progress", "ow-scroll-thumb", "ow-scrollbars", "ow-search", "ow-search-path", "ow-search-results", "ow-sidebar-list",
@@ -146,7 +146,7 @@ export const skinClasses: readonly string[] = [
  * The data attributes a skin may select on: the form factor and the print restriction the frames set, and the states
  * the behavior kit (Base UI) sets on its parts.
  */
-export const skinAttributes: readonly string[] = ["data-active", "data-after", "data-app", "data-axis", "data-before", "data-between", "data-checked", "data-compact", "data-disabled", "data-dual", "data-edge", "data-empty", "data-ending-style", "data-form-factor", "data-frame", "data-highlighted", "data-initial", "data-launcher-size", "data-outside", "data-ow-pending", "data-panel", "data-panel-expanded", "data-phone-review", "data-picked", "data-popup-open", "data-preview", "data-print-restricted", "data-rail-collapsed", "data-selected", "data-shell-mode", "data-size", "data-starting-style", "data-state", "data-template", "data-theme", "data-tone", "data-tool", "data-tools-only", "data-variant", "data-width"];
+export const skinAttributes: readonly string[] = ["data-active", "data-after", "data-app", "data-axis", "data-before", "data-between", "data-checked", "data-compact", "data-copy", "data-disabled", "data-dual", "data-edge", "data-empty", "data-ending-style", "data-form-factor", "data-frame", "data-highlighted", "data-initial", "data-launcher-size", "data-outside", "data-ow-pending", "data-panel", "data-panel-expanded", "data-phone-review", "data-picked", "data-popup-open", "data-preview", "data-print-restricted", "data-rail-collapsed", "data-selected", "data-shell-mode", "data-size", "data-starting-style", "data-state", "data-template", "data-theme", "data-tone", "data-tool", "data-tools-only", "data-variant", "data-width"];
 
 /** The rule preludes of a stylesheet: what stands before each block, without comments and quoted text. */
 function preludes(css: string): string[] {

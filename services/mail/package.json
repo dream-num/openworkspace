@@ -10,7 +10,7 @@
       "workspace": "services/mail",
       "crate": "open-workspace-mail",
       "binary": "open-workspace-mail",
-      "npmPrefix": "@universpace/engine-mail"
+      "npmPrefix": "@openworkspace.io/engine-mail"
     }
   }
 }

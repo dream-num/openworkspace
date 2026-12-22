@@ -821,6 +821,13 @@ test("Office cards follow the actual destination when worktrees are off, enabled
     await expect(draft).toHaveAttribute("data-review", "written");
     await expect(draft.locator("a")).toHaveAttribute("href", "#/file/" + id + "/worktree/" + branch.id);
     await expect(draft.locator(".cp-output-actions")).toHaveCount(0);
+    await expect(draft.locator(".ow-copy-action")).toHaveCount(0);
+    if ((await (await request.get("/workspace-api/server")).json()).modules.covers?.ready) {
+      await draft.locator(".cp-output-preview img").scrollIntoViewIfNeeded();
+      await expect.poll(() => draft.locator(".cp-output-preview img").evaluateAll(images =>
+        images.some(image => (image as HTMLImageElement).naturalWidth > 0)), { timeout: 30_000 }).toBe(true);
+    }
+    await test.info().attach("private-worktree", { body: await draft.screenshot(), contentType: "image/png" });
     const main = await call("office.sheet.read", { id });
     expect(JSON.stringify(main.values)).not.toContain("Chair");
     await call("office.worktree.discard", { id, worktree: branch.id });
@@ -848,6 +855,13 @@ test("saved Sites and Forms link their own Drive covers in a private answer", as
     await expect(card.locator("a")).toHaveAttribute("href", "#/file/" + file.id);
     await expect(card.locator("img.file-cover")).toHaveAttribute("src", new RegExp(file.id));
     await expect(card.getByRole("button", { name: "Download" })).toHaveCount(0);
+    await card.hover();
+    await expect(card.locator(".ow-copy-action")).toHaveCSS("opacity", "1");
+    await expect(card.getByRole("button", { name: "Copy the link of " + file.name })).toBeVisible();
+    if ((await (await request.get("/workspace-api/server")).json()).modules.covers?.ready) {
+      await expect(card.locator("img.file-cover")).toHaveCSS("opacity", "1", { timeout: 30_000 });
+    }
+    await test.info().attach("saved-" + kind, { body: await card.screenshot(), contentType: "image/png" });
   }
 });
 

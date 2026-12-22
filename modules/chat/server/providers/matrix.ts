@@ -106,6 +106,14 @@ function sharedProof(key: string, workspace: string, room: string, sender: strin
   return createHmac("sha256", key).update(JSON.stringify(["chat.message.shared.v1", workspace, room, sender, id, entries])).digest("base64url");
 }
 
+// Only carry previews admitted by the workspace. Bind replacements to the event they edit.
+function previewProof(key: string, workspace: string, room: string, sender: string, message: ProviderMessage,
+  preview: NonNullable<ProviderMessage["linkPreview"]>, target?: string) {
+  const entries = Object.entries(preview).sort(([left], [right]) => left < right ? -1 : left > right ? 1 : 0);
+  const data = ["chat.message.preview.v1", workspace, room, sender, message.id, message.text, target, entries];
+  return createHmac("sha256", key).update(JSON.stringify(data)).digest("base64url");
+}
+
 interface Session { userId: string; url: string; accessToken: string; http: { authedRequest<T>(method: string, path: string, query?: Record<string, string>, body?: unknown, options?: { prefix?: string; abortSignal?: AbortSignal }): Promise<T> } }
 // A homeserver can drop custom redaction fields. Only the workspace service's own
 // fixed reasons describe an authorized decision, never text from another sender.
@@ -240,11 +248,15 @@ export function matrixProvider(settingsOf: (workspace: string) => Promise<Matrix
   const levelOf = (role: ProviderMember["role"]) => role === "manager" ? 50 : 0;
   const room = (id: string) => `/rooms/${encodeURIComponent(id)}`;
 
-  function contentOf(message: ProviderMessage, mentionIds: string[], proof?: string, audience?: string, shared?: string) {
+  function contentOf(message: ProviderMessage, mentionIds: string[], proofs: {
+    pick?: string; audience?: string; shared?: string; preview?: string;
+  }) {
+    const { pick, audience, shared, preview } = proofs;
     const record = {
       id: message.id, mentions: message.mentions, everyone: message.everyone, files: message.files,
       ...(message.links?.length ? { links: message.links } : {}),
-      ...(proof ? { pickProof: proof } : {}), ...(message.app ? { app: message.app } : {}), ...(message.meeting ? { meeting: message.meeting } : {}),
+      ...(pick ? { pickProof: pick } : {}), ...(message.app ? { app: message.app } : {}), ...(message.meeting ? { meeting: message.meeting } : {}),
+      ...(message.linkPreview && preview ? { linkPreview: message.linkPreview, previewProof: preview } : {}),
       ...(message.clip ? { clip: message.clip } : {}),
       ...(message.audience && audience ? { audience: message.audience, audienceProof: audience } : {}),
       ...(message.shared && shared ? { shared: message.shared, sharedProof: shared } : {}),
@@ -343,7 +355,16 @@ export function matrixProvider(settingsOf: (workspace: string) => Promise<Matrix
         }
       }
     }
-    const record = content[RECORD] as { app?: ProviderMessage["app"]; pickProof?: unknown; audience?: unknown; audienceProof?: unknown; shared?: unknown; sharedProof?: unknown } | undefined;
+    const record = content[RECORD] as {
+      app?: ProviderMessage["app"]; pickProof?: unknown; audience?: unknown; audienceProof?: unknown;
+      shared?: unknown; sharedProof?: unknown; linkPreview?: ProviderMessage["linkPreview"]; previewProof?: unknown;
+    } | undefined;
+    if (record?.linkPreview && typeof record.previewProof === "string" && typeof record.linkPreview.url === "string"
+      && typeof record.linkPreview.title === "string" && Object.values(record.linkPreview).every(value => typeof value === "string")) {
+      const expected = previewProof((await settings(workspace)).jwtKey, workspace, roomId, event.sender, message, record.linkPreview, target);
+      const supplied = Buffer.from(record.previewProof);
+      if (supplied.length === expected.length && timingSafeEqual(supplied, Buffer.from(expected))) message.linkPreview = record.linkPreview;
+    }
     // An audience narrows who is given the message from then on, so it is taken only as the workspace signed it.
     if (!target && Array.isArray(record?.audience) && typeof record.audienceProof === "string" && record.audience.every((user) => typeof user === "string")) {
       const expected = audienceProof((await settings(workspace)).jwtKey, workspace, roomId, event.sender, message.id, record.audience as string[]);
@@ -450,8 +471,10 @@ export function matrixProvider(settingsOf: (workspace: string) => Promise<Matrix
         ? audienceProof((await settings(workspace)).jwtKey, workspace, roomId, await matrixId(workspace, subject), message.id, message.audience) : undefined;
       const shared = message.shared && Object.keys(message.shared).length
         ? sharedProof((await settings(workspace)).jwtKey, workspace, roomId, await matrixId(workspace, subject), message.id, message.shared) : undefined;
+      const preview = message.linkPreview
+        ? previewProof((await settings(workspace)).jwtKey, workspace, roomId, await matrixId(workspace, subject), message, message.linkPreview) : undefined;
       const answer = await call<{ event_id: string }>(workspace, subject, "PUT",
-        `${room(roomId)}/send/m.room.message/${encodeURIComponent(transaction)}`, contentOf(message, mentionIds, proof, audience, shared), undefined, { authorize });
+        `${room(roomId)}/send/m.room.message/${encodeURIComponent(transaction)}`, contentOf(message, mentionIds, { pick: proof, audience, shared, preview }), undefined, { authorize });
       // A concurrent retry can get the first writer's event id even when it sent different content.
       const written = (await provider.read(workspace, roomId, [answer.event_id])).get(answer.event_id);
       if (written?.type !== "message" || written.room !== roomId) throw new WorkspaceError("conflict", "The sent message is no longer available.");
@@ -459,8 +482,10 @@ export function matrixProvider(settingsOf: (workspace: string) => Promise<Matrix
     },
     async edit(workspace, roomId, sender, target, message, transaction, authorize) {
       const mentionIds = await Promise.all(mentionedPeople(message.mentions).map((user) => matrixId(workspace, person(workspace, user))));
-      const { "m.relates_to": _thread, ...replacement } = contentOf(message, mentionIds) as Record<string, unknown>;
       const subject = message.app ? service(workspace) : person(workspace, sender);
+      const preview = message.linkPreview
+        ? previewProof((await settings(workspace)).jwtKey, workspace, roomId, await matrixId(workspace, subject), message, message.linkPreview, target) : undefined;
+      const { "m.relates_to": _thread, ...replacement } = contentOf(message, mentionIds, { preview }) as Record<string, unknown>;
       const answer = await call<{ event_id: string }>(workspace, subject, "PUT", `${room(roomId)}/send/m.room.message/${encodeURIComponent(transaction)}`, {
         msgtype: "m.text", body: `* ${message.text}`, "m.new_content": replacement, "m.relates_to": { rel_type: "m.replace", event_id: target },
       }, undefined, { authorize });

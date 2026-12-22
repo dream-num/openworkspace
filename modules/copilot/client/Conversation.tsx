@@ -445,7 +445,7 @@ function TurnView({ turn, target, store, sourceLabels, showFeedbackRequest }: { 
       {turn.parts.map((part, index) => part.kind === "step"
         ? <ul key={part.step.call} className="cp-steps" aria-label={t("copilot.steps")}><Step step={part.step} labelKey={part.labelKey} scoped={scoped}/></ul>
         : dismissed || preview ? null : <div key={part.message + index} className="cp-text">{review ? <span className="cp-passage">{part.text}</span> : <Answer text={part.text} prompt={run.prompt} attachments={run.attachments} outputs={outputs} scoped={scoped} complete={run.state === "done"}/>}</div>)}
-      {showOutputs && <div className="cp-outputs">
+      {showOutputs && <div className="cp-outputs" data-multiple={savedOutputs.length > 1 || undefined}>
         {run.state === "failed" && <div className="cp-failed" role="alert">
           <strong>{t("copilot.failed")}</strong> {t("copilot.output.partial")}
           {run.error && <details className="cp-ask-details">

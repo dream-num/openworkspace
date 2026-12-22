@@ -1,0 +1,171 @@
+.ch-body > .ch-post-frame[data-message-content] { width: min(100%, 520px); }
+.ch-message.own > .ch-body:has(> .ch-secretary-review > .ch-post) { min-width: min(100%, 520px); }
+[data-presentation-message="flat"] .ch-message.own .ch-secretary-review:has(.ch-post) { margin-inline-start: 0; }
+.ch-post {
+  container: chat-post / inline-size;
+  box-sizing: border-box;
+  width: min(100%, 520px);
+  color: var(--ow-color-on-surface);
+  background: var(--ow-color-surface);
+  border: 1px solid var(--ow-color-outline-variant);
+  border-radius: var(--ow-radius-12);
+  overflow-wrap: anywhere;
+  text-align: start;
+  font-size: var(--ow-font-size-14);
+  line-height: 1.55;
+}
+.ch-post h3 {
+  margin: 0;
+  padding: 12px 16px;
+  font: var(--ow-font-weight-medium) var(--ow-font-size-16)/var(--ow-font-line-24) var(--ow-font-family-display);
+  color: var(--ow-color-on-primary-container);
+  background: var(--ow-color-primary-container);
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+}
+.ch-post-content { padding: 14px 16px 16px; }
+.ch-post-content p { margin: 0; }
+.ch-post .ch-post-content ul { margin: 8px 0 0; padding-inline-start: 20px; }
+.ch-post-content li + li { margin-block-start: 6px; }
+.ch-post-content li::marker { color: var(--ow-color-primary); }
+.ch-post-content strong { margin-inline-end: 4px; }
+.ch-post-cover {
+  display: block;
+  position: relative;
+  aspect-ratio: 3 / 1;
+  min-height: 88px;
+  border-radius: var(--ow-radius-8);
+  background: var(--ow-color-surface-tonal);
+  overflow: hidden;
+}
+.ch-copyable[data-placement="cover"] { margin-block-end: 12px; }
+.ch-post-cover:hover { outline: 1px solid var(--ow-color-primary); }
+.ch-post-cover:focus-visible, .ch-post-asset:focus-visible { outline: 2px solid var(--ow-color-focus-ring); outline-offset: 2px; }
+.ch-post-thumbnail, .ch-post-thumbnail img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+.ch-post-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 184px), 1fr));
+  align-items: stretch;
+  gap: 8px;
+  padding-block-start: 12px;
+  margin-block-start: 12px;
+  border-block-start: 1px solid var(--ow-color-outline-variant);
+}
+.ch-post-links .ch-copyable > a { min-width: 0; max-width: 100%; }
+.ch-post-links[data-layout="actions"] .ch-copyable > a { padding-inline: calc(var(--ow-control-height-compact) + 8px); }
+.ch-post-links bdi { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+.ch-post-links[data-layout="actions"] bdi { text-align: center; text-wrap: balance; }
+.ch-post-links:not([data-layout="actions"]) {
+  grid-template-columns: minmax(0, 1fr);
+}
+@container chat-post (min-width: 311px) {
+  .ch-post-links[data-layout="grid"][data-count="2"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    --ch-post-copy-margin: 0;
+    --ch-post-copy-space: 8px;
+    --ch-post-open-icon: block;
+    --ch-post-direction: column;
+    --ch-post-preview-width: 100%;
+    --ch-post-divider: 1px;
+    --ch-post-side: 0px;
+  }
+}
+@container chat-post (min-width: 441px) {
+  .ch-post-links[data-layout="grid"][data-count="3"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    --ch-post-copy-margin: 0;
+    --ch-post-copy-space: 8px;
+    --ch-post-open-icon: block;
+    --ch-post-direction: column;
+    --ch-post-preview-width: 100%;
+    --ch-post-divider: 1px;
+    --ch-post-side: 0px;
+  }
+}
+.ch-post-asset {
+  display: flex;
+  flex-direction: var(--ch-post-direction, row);
+  text-decoration: none;
+  color: var(--ow-color-on-surface);
+  border: 1px solid var(--ow-color-outline-variant);
+  border-radius: var(--ow-radius-8);
+  overflow: hidden;
+}
+.ch-post-asset:hover, .ch-post-asset:focus-visible {
+  border-color: var(--ow-color-primary);
+  background: var(--ow-color-surface-tonal);
+}
+.ch-post-preview {
+  display: grid;
+  flex: none;
+  width: var(--ch-post-preview-width, 80px);
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  background: var(--ow-color-surface-tonal);
+  overflow: hidden;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  border-block-end: var(--ch-post-divider, 0px) solid var(--ow-color-outline-variant);
+  border-inline-end: var(--ch-post-side, 1px) solid var(--ow-color-outline-variant);
+  box-sizing: border-box;
+}
+.ch-post-label {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  min-width: 0;
+  font-weight: var(--ow-font-weight-medium);
+}
+.ch-post-label bdi { flex: 1; }
+.ch-post-label > svg:last-child { flex: none; color: var(--ow-color-on-surface-variant); }
+.ch-post-restricted { display: flex; align-items: center; gap: 6px; grid-column: 1 / -1; color: var(--ow-color-on-surface-variant); font-size: var(--ow-font-size-12); }
+.ch-secretary-review:has(.ch-post) {
+  width: min(100%, 520px);
+  padding: 0;
+  border: 0;
+}
+.ch-secretary-review:has(.ch-post) .ch-secretary-caption span:last-child { margin-inline-start: auto; }
+.ch-secretary-review .ch-post { margin-block: 8px; }
+@media (max-width: 600px) {
+  .ch-post h3, .ch-post-content { padding: 12px; }
+}
+.ch-copyable {
+  display: grid;
+  position: relative;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.ch-copyable > .ow-copy-action {
+  position: absolute;
+  inset-inline-end: 6px;
+  inset-block-start: 6px;
+}
+.ch-copyable[data-placement="asset"] > .ow-copy-action {
+  inset-inline-end: auto;
+  inset-inline-start: calc(var(--ch-post-preview-width, 80px) - var(--ow-control-height-compact) - 6px);
+}
+.ch-copyable[data-placement="action"] > .ow-copy-action {
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  inset-inline-end: 4px;
+}
+.ch-copyable[data-placement="action"] .ow-copy-error {
+  inset-block-start: auto;
+  inset-block-end: calc(100% + 4px);
+}
+@media (hover: none), (pointer: coarse) {
+  /* The banner always has a matching resource button below it. */
+  .ch-copyable[data-placement="cover"] > .ow-copy-action { display: none; }
+  .ch-copyable[data-placement="action"] > .ow-copy-action { inset-inline-end: 0; }
+  .ch-copyable[data-placement="action"] > a { min-height: var(--ow-control-height-44); }
+  .ch-copyable[data-placement="asset"] > .ow-copy-action {
+    inset-inline-start: auto;
+    inset-inline-end: 6px;
+    inset-block-end: 6px;
+    margin-block: var(--ch-post-copy-margin, auto);
+  }
+  .ch-copyable .ch-post-label { min-height: var(--ow-control-height-40); padding-inline-end: var(--ch-post-copy-space, calc(var(--ow-control-height-40) + 12px)); }
+  .ch-copyable .ch-post-label > svg:last-child { display: var(--ch-post-open-icon, none); }
+}

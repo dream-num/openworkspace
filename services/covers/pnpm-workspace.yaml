@@ -7,8 +7,3 @@ minimumReleaseAgeExclude:
 
 allowBuilds:
   protobufjs: false
-
-registries:
-  "@univerjs": "https://insider-npm-registry.univer.work/"
-  "@univerjs-pro": "https://insider-npm-registry.univer.work/"
-  "@univer-cli": "https://insider-npm-registry.univer.work/"

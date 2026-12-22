@@ -5,6 +5,8 @@ import {
   type OutsideLinkPreview,
 } from "@open-workspace/chat-contracts";
 import { useT } from "@open-workspace/client-core/i18n";
+import { CopyLinkButton } from "@open-workspace/client-core/ui/CopyLinkButton";
+import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { Globe, X } from "@open-workspace/client-core/ui/icons";
 
 /*
@@ -42,12 +44,12 @@ export function OutsideLinkPreviewCard({
   const safeCover = preview.imageKey && CHAT_LINK_PREVIEW_IMAGE_KEY.test(preview.imageKey)
     ? chatLinkPreviewImageUrl(preview.imageKey)
     : undefined;
-  const site = preview.siteName || hostnameOf(preview.url);
+  const host = hostnameOf(preview.url);
   const safeHref = preview.url.startsWith("https://") ? preview.url : undefined;
 
   return (
     <div
-      className={`ch-link-preview${onRemove ? " composer" : ""}`}
+      className={`ch-link-preview ow-copy-target${onRemove ? " composer" : ""}`}
       role="group"
       aria-label={t("chat.linkPreview.card", { title: preview.title })}
       data-testid="outside-link-preview-card"
@@ -63,17 +65,8 @@ export function OutsideLinkPreviewCard({
             </a>
           )
           : <span className="ch-link-preview-title">{preview.title}</span>}
-        {onRemove && (
-          <button
-            type="button"
-            className="ch-link-preview-remove"
-            aria-label={t("chat.linkPreview.remove")}
-            title={t("chat.linkPreview.remove")}
-            onClick={onRemove}
-          >
-            <X size={14} aria-hidden="true" />
-          </button>
-        )}
+        {safeHref && <CopyLinkButton url={safeHref} name={preview.title}/>}
+        {onRemove && <IconButton size="sm" icon={X} label={t("chat.linkPreview.remove")} onClick={onRemove}/>}
       </div>
       {safeCover && (
         safeHref
@@ -89,7 +82,10 @@ export function OutsideLinkPreviewCard({
           )
       )}
       {preview.description && <p className="ch-link-preview-desc">{preview.description}</p>}
-      <div className="ch-link-preview-site">{site}</div>
+      <div className="ch-link-preview-site">
+        <bdi>{host}</bdi>
+        {preview.siteName && preview.siteName !== host && <> · <bdi>{preview.siteName}</bdi></>}
+      </div>
     </div>
   );
 }

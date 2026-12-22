@@ -1,6 +1,6 @@
 import type { AgentFace } from "@open-workspace/core/agent-face";
 import type { StoredResourceLink } from "@open-workspace/core/resource-links";
-import type { AnswerKept, ChatTaskState, ConversationKind, ConversationRole, MeetingCard, Mention, MessageClip, MessageTakeBackMode, OutsideLinkPreview, RemovalKind, SharedRole } from "@open-workspace/chat-contracts";
+import type { AnswerKept, ChatPost, ChatTaskState, ConversationKind, ConversationRole, MeetingCard, Mention, MessageClip, MessageTakeBackMode, OutsideLinkPreview, RemovalKind, SharedRole } from "@open-workspace/chat-contracts";
 
 /*
  * The message provider behind Chat (DESIGN, Layers; COM-08). It carries the workspace's conversations over as rooms,
@@ -24,7 +24,7 @@ export interface ProviderMessage {
    */
   audience?: string[];
   /** An app posts through the workspace service account and never holds a Matrix session. */
-  app?: { connector: string; name: string; organizationAgent?: true; spaceAgent?: true; spaceFace?: AgentFace; personalFace?: AgentFace; platform?: string; requester: string; task?: string; state?: ChatTaskState; sequence?: number; kept?: AnswerKept };
+  app?: { connector: string; name: string; organizationAgent?: true; spaceAgent?: true; spaceFace?: AgentFace; personalFace?: AgentFace; post?: ChatPost; platform?: string; requester: string; task?: string; state?: ChatTaskState; sequence?: number; kept?: AnswerKept };
   everyone: boolean;
   files: string[];
   /** Workspace resource links recognized on this message (URL, ResourceRef, and optional target only; CHAT-130). */

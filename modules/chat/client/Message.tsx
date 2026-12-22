@@ -19,7 +19,7 @@ import { SecretaryResponses, SecretaryReview } from "./Secretary";
 import { AgentAvatar } from "@open-workspace/client-core/AgentAvatar";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { PersonChip, PersonName } from "@open-workspace/client-core/people/PersonCard";
-import { ResourceCard } from "@open-workspace/client-core/ResourceCard";
+import { opensResourceInNewTab, ResourceCard } from "@open-workspace/client-core/ResourceCard";
 import { DRIVE_FILE_TYPE, DRIVE_FOLDER_TYPE, isDriveFileCardType } from "@open-workspace/client-core/resource-links";
 import { errorText, ProductIcon } from "@open-workspace/client-core/shell";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
@@ -34,6 +34,7 @@ import { FileCardAccess } from "./FileCardAccess";
 import { ImageLightbox, InlineVideoCard } from "./MediaViewer";
 import { clock } from "./recording";
 import { MessageText } from "./Text";
+import { RichPost } from "./RichPost";
 import { ThreadTaskStatus } from "./Task";
 import { formatMeetingRange, MeetingProposalCard } from "./SpaceMeeting";
 import { SpaceTaskCard } from "./SpaceTaskCard";
@@ -201,7 +202,7 @@ export function MessageResourceCard({
     : undefined;
   return (
     <div className="ch-rc-wrap" onClick={(event) => event.stopPropagation()}>
-      <ResourceCard card={live} href={href} openInNewTab={isDriveFileCardType(live.ref.type) || (message.sender.kind === "app" && message.sender.personalAgent === true)} accessControl={accessControl}/>
+      <ResourceCard card={live} href={href} openInNewTab={opensResourceInNewTab(live) || (message.sender.kind === "app" && message.sender.personalAgent === true)} accessControl={accessControl}/>
       {aiDisclosure?.containsAiGenerated && (
         <span className="ch-chip ch-ai-disclosure" data-testid="chat-attachment-ai-badge" title={t("chat.aiDisclosure.fileMeans")}>
           {t("chat.aiDisclosure.containsAi")}
@@ -1012,9 +1013,10 @@ function MessageRow({ message, time, conversation, me, people, actions, compact,
     ? extractFirstOutsideUrl(message.text, location.origin) : undefined;
   const pastedMeet = googleMeeting(outside) ? outside : undefined;
   const pending = message.pendingCards;
+  const post = reviewedReply && !reviewedActivity && !message.unavailable && (!translation || original) ? message.post : undefined;
   const fileLinks = !files.length && message.links && message.links.length > 1
-    && message.links.every(card => isDriveFileCardType(card.ref.type));
-  const attachments = !removed && (pending || files.length > 0 || (message.links?.length ?? 0) > 0) && (
+    && message.links.every(opensResourceInNewTab);
+  const attachments = !removed && !post && (pending || files.length > 0 || (message.links?.length ?? 0) > 0) && (
     <div className={fileLinks ? "ch-cards ch-file-links" : "ch-cards"} data-message-content={!hasBubble || undefined} data-pending-cards={pending && !delivery ? message.id : undefined}>
       {pending && <div className="ch-card-slots">
         <LoadingBar placement="overlay" label={t("chat.loading")}/>
@@ -1031,7 +1033,11 @@ function MessageRow({ message, time, conversation, me, people, actions, compact,
         ))}
     </div>
   );
-  const bubble = !removed && !taskLink && !reviewedActivity && (
+  const bubble = !removed && post ? (
+    <div className="ch-post-frame" data-message-content data-pending-cards={pending ? message.id : undefined}>
+      <RichPost post={post} cards={message.links} pending={!!pending}/>
+    </div>
+  ) : !removed && !taskLink && !reviewedActivity && (
     <div data-message-content={hasBubble || message.unavailable || undefined} className={(() => {
       const agentSender = message.sender.kind === "app" && Boolean(message.sender.personalAgent || message.sender.organizationAgent || message.sender.spaceAgent);
       if (!app && !message.quote && !message.forwarded && isSingleEmoji(translation && !original ? translation.text : message.text)) return "ch-emoji-only";

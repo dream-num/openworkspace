@@ -10,6 +10,7 @@ import { can, contentRevision, type WorkspaceFile } from "@open-workspace/client
 import { download, useOfferedApp } from "@open-workspace/client-core/shell";
 import { fileAsNow, readContent } from "@open-workspace/client-core/storage";
 import { UserText } from "@open-workspace/client-core/text";
+import { CopyLinkButton } from "@open-workspace/client-core/ui/CopyLinkButton";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { Download, ExternalLink, Mail, ProgressActivity, Reply } from "@open-workspace/client-core/ui/icons";
@@ -153,17 +154,18 @@ export function OutputFile({ id, worktree }: { id: string; worktree?: string }) 
   }
   // Sites and Forms keep their content outside portable Office snapshots.
   const downloadFile = resolved.downloadable && file.kind !== "site" && file.kind !== "form";
-  return <div className="cp-output" data-kind={file.kind}>
-    <a className="cp-output-open" href={"#" + documentRoute(id)} target="_blank" rel="noopener noreferrer"
+  const href = "#" + documentRoute(id);
+  return <div className="cp-output ow-copy-target" data-kind={file.kind}>
+    <a className="cp-output-open" href={href} target="_blank" rel="noopener noreferrer"
       aria-label={t("copilot.attachments.openFile", { name: file.name })}>
       <span className="cp-output-heading">
         <AttachmentIcon file={file} size={24}/>
         <span className="cp-output-title"><strong><UserText>{file.name}</UserText></strong>
           <small>{attachmentMeta(file, t("copilot.attachments.file"))}</small></span>
-        <ExternalLink size={18} aria-hidden/>
       </span>
       {resolved.downloadable && <Preview file={file}/>}
     </a>
+    <CopyLinkButton name={file.name} url={"/" + href}/>
     {(downloadFile || email || Picker) && <div className="cp-output-actions">
       {downloadFile && <IconButton icon={saving ? ProgressActivity : Download} disabled={saving}
         label={t(saving ? "copilot.output.downloading" : "copilot.output.download")}

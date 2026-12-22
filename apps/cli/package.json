@@ -1,13 +1,14 @@
 {
-  "name": "@universpace/ows-cli",
-  "version": "0.0.0",
+  "name": "@openworkspace.io/cli",
+  "version": "0.1.0-beta.1",
   "license": "Apache-2.0",
   "private": true,
+  "publishConfig": { "access": "public", "tag": "latest" },
   "type": "module",
+  "scripts": { "build": "node build.mjs" },
   "description": "Lightweight Open Workspace CLI: signs in with a device code and calls capabilities over the HTTP API",
   "bin": {
-    "ows": "./src/main.ts",
-    "openworkspace": "./src/main.ts"
+    "ows": "./src/main.ts"
   },
   "dependencies": {
     "@open-workspace/connector-storage": "workspace:*",

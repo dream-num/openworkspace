@@ -49,7 +49,7 @@ function hostPlatformId() {
 }
 
 function resolveInstalledEngineMailBinary(exe) {
-  const pkgName = `@universpace/engine-mail-${hostPlatformId()}/package.json`;
+  const pkgName = `@openworkspace.io/engine-mail-${hostPlatformId()}/package.json`;
   for (const base of [join(here, "..", "package.json"), join(repoRoot, "services", "mail", "package.json")]) {
     try {
       const req = createRequire(base);
@@ -75,8 +75,8 @@ async function resolveCachedEngineMailBinary() {
 /**
  * Discovers the native `open-workspace-mail` binary in deterministic priority order:
  * 1. Explicit path or `WORKSPACE_MAIL_BIN`
- * 2. Bundled binary adjacent to `@universpace/ows` (`bin/` or `native/`)
- * 3. Platform npm optionalDependency (`@universpace/engine-mail-<platform>`)
+ * 2. Bundled binary adjacent to `openworkspace.io` (`bin/` or `native/`)
+ * 3. Platform npm optionalDependency (`@openworkspace.io/engine-mail-<platform>`)
  * 4. Repo build (`services/mail/open-workspace-mail[.exe]` or `services/mail/target/{release,debug}/...`)
  * 5. Downloaded verified release cache (`.data/engines-cache/open-workspace-mail-<platform>-<hash>[.exe]`)
  * 6. `PATH`

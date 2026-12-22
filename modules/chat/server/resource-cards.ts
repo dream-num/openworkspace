@@ -201,13 +201,17 @@ export async function resolveResourceCards(
   items: readonly ResourceLinkResolveItem[],
   conversationId: string | undefined,
   deps: CardEnrichmentDeps,
-): Promise<ResolvedCard[]> {
-  if (!items.length) return [];
+): Promise<{ cards: ResolvedCard[]; affectedMembers?: number }> {
+  if (!items.length) return { cards: [] };
   const resolved = (await resourceLinks.resolve(context, items)).map(sanitizeResolvedCard);
-  return conversationId ? enrichResourceCards(context, resolved, conversationId, deps) : resolved;
+  if (!conversationId) return { cards: resolved };
+  // Count a member once across the batch, without sending identities or repeating permission checks.
+  const affected = new Set<number>();
+  const cards = await enrichResourceCards(context, resolved, conversationId, deps, affected);
+  return affected.size ? { cards, affectedMembers: affected.size } : { cards };
 }
 
-async function enrichResourceCards(context: ExecutionContext, resolved: ResolvedCard[], conversationId: string, deps: CardEnrichmentDeps) {
+async function enrichResourceCards(context: ExecutionContext, resolved: ResolvedCard[], conversationId: string, deps: CardEnrichmentDeps, affected?: Set<number>) {
   const shareableIds = [
     ...new Set(
       resolved
@@ -267,7 +271,11 @@ async function enrichResourceCards(context: ExecutionContext, resolved: Resolved
         };
         return deps.documents!.allowed(callerOf(theirs), fileId, "read").catch(() => false);
       }));
-      cannotOpen = checks.filter((allowed) => !allowed).length;
+      for (const [index, allowed] of checks.entries()) {
+        if (allowed) continue;
+        cannotOpen++;
+        affected?.add(index);
+      }
     }
 
     enrichment.set(fileId, { ...(grant ? { grant } : {}), cannotOpen });

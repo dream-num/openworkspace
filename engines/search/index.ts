@@ -109,7 +109,7 @@ function load() {
     ? ((process.report.getReport() as { header: { glibcVersionRuntime?: string } }).header.glibcVersionRuntime ? "-gnu" : "-musl")
     : process.platform === "win32" ? "-msvc" : "";
   const platform = process.platform + "-" + process.arch + suffix;
-  for (const source of ["./search.node", "@universpace/engine-search-" + platform, "cache"]) {
+  for (const source of ["./search.node", "@openworkspace.io/engine-search-" + platform, "cache"]) {
     try {
       let path = source;
       if (source === "cache") {

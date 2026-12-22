@@ -74,6 +74,8 @@ A personal appointment follows the person who made it. A service appointment sta
 
 A [personal secretary](DESIGN.md#personal-secretary-replies-wsa-030-agp-031) can be mentioned by its owner in a direct conversation. A manager must first enable this in a group or space. Members see the prompt and acknowledgment. The owner reviews the resulting message, poll or survey in Chat before anyone else can see it.
 
+Ask for a rich message card to prepare a short announcement with a title, introduction, key points and links from the conversation. The [private preview and posted card](../../docs/ui/chat.md#reviewing-a-personal-secretary-reply) share the same layout. A recipient's access determines the available actions and cover. Sending the card does not share the underlying resources.
+
 ## Owns
 
 - Conversations as resources of the workspace, with messages, members and rooms behind a provider

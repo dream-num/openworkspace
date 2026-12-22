@@ -457,7 +457,12 @@ export function SpaceSettingsDialog({ navigation, conversation, onClose, onChang
  * the offer to share through Drive, with the conversation so that access follows its membership, or with those people
  * (CHAT-041, CAT-32). The dialog is the platform's (OD3, decision 0093); Chat says who is asked about and shares.
  */
-export function ConversationFileAccess({ conversation, files, onClose, onSend }: { conversation: ConversationView; files: string[]; onClose: () => void; onSend: () => Promise<void> }) {
+type ConversationFileAccessProps = { conversation: ConversationView; files: string[]; onClose: () => void } & (
+  | { onSend: () => Promise<void>; onManaged?: never }
+  | { onSend?: never; onManaged: () => void }
+);
+
+export function ConversationFileAccess({ conversation, files, onClose, onSend, onManaged }: ConversationFileAccessProps) {
   const t = useT();
   const key = files.join();
   const check = useMemo(() => async (): Promise<FileAccessCheck> => fileAccessOf(await chatApi.checkFiles(conversation.id, files)), [conversation.id, key]);
@@ -467,15 +472,19 @@ export function ConversationFileAccess({ conversation, files, onClose, onSend }:
       const sharing = found.files.filter((entry) => entry.canShare && entry.cannotOpen.length).map((entry) => entry.file.id);
       if (sharing.length) await chatApi.grantFiles(conversation.id, sharing, target as "conversation" | "members", role);
     }}
-    title={(found) => found?.external ? t("chat.externalWarningTitle") : t("chat.shareFilesTitle")}
+    title={(found) => found?.external ? t("chat.externalWarningTitle") : t(onManaged ? "chat.cardAccess.manage" : "chat.shareFilesTitle")}
     texts={{
       external: t("chat.externalWarning"), dontShare: t("chat.dontShare"), role: t("chat.accessRole"), cannotShareAny: t("chat.cannotShare"),
       roles: { viewer: t("chat.role.viewer"), commenter: t("chat.role.commenter"), editor: t("chat.role.editor") },
       describe: (entry) => t("chat.cannotOpenFile", { count: entry.cannotOpen.length, name: entry.file.name ?? "", people: entry.cannotOpen.map((person) => person.name ?? person.id).join(", ") }),
     }}
-    shareLabel={t("chat.shareAndSend")} proceedLabel={t("chat.sendAnyway")}
-    {...(conversation.external ? { note: <p className="ch-note">{t("chat.guestPolicy")}</p> } : {})}
-    onDone={() => onSend()} onCancel={onClose}/>;
+    shareLabel={t(onManaged ? "chat.secretary.shareFiles" : "chat.shareAndSend")}
+    proceedLabel={t(onManaged ? "chat.secretary.backToDraft" : "chat.sendAnyway")}
+    note={<>
+      {conversation.external && <p className="ch-note">{t("chat.guestPolicy")}</p>}
+      {onManaged && <p className="ch-note">{t("chat.secretary.shareNote")}</p>}
+    </>}
+    onDone={async () => onManaged ? onManaged() : onSend()} onCancel={onClose}/>;
 }
 
 /** Chat's check of a conversation's members, as the platform's dialog reads who cannot open what. */

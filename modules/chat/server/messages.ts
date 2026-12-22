@@ -12,6 +12,7 @@ export default {
   "chat.secretary.single": "Single choice",
   "chat.secretary.closes": "Closes in {minutes} min",
   "chat.secretary.failed": "Your secretary could not prepare this reply. Check access and try again.",
+  "chat.secretary.invalidPost": "Your secretary could not create the card. Try asking again.",
   "chat.server.notConfigured": "Chat has no message server in this organization. An administrator sets one in Admin › Apps › Chat.",
   "chat.summary.membership": "Your place in this space changed while the catch-up was made. Ask again.",
   "chat.summary.space": "A catch-up is offered in a space that is not encrypted, whose agent makes summaries.",
