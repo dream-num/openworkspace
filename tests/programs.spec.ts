@@ -304,7 +304,8 @@ test("tells who is asking and serves its modules' tools to MCP clients", async (
     // After the meeting (MA9): posting/approving minutes, inspecting post status, listing/checking/muting action-item follow-ups.
     "meet_minutes_post", "meet_minutes_status", "meet_followup_list", "meet_followup_check", "meet_followup_mute",
     // Meeting management, external guest invites, device preferences, audited media API and in-call assistant (BP27).
-    "meet_host_delegate", "meet_external_invite", "meet_external_revoke", "meet_preferences_get", "meet_preferences_update",
+    "meet_host_delegate", "meet_external_invite", "meet_external_revoke", "meet_guestlink_create", "meet_guestlink_revoke",
+    "meet_preferences_get", "meet_preferences_update",
     "meet_media_get", "meet_media_recording_get", "meet_media_transcript_get", "meet_assistant_ask",
     // Tidying what was said is offered once an organization turned it on; what would read aloud can always be asked (V5).
     "recording_permission_check",

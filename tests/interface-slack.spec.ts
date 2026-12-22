@@ -98,8 +98,7 @@ test.describe("U9: Slack interface pack", () => {
     //    and Chat's conversation sheet stays crisp pure white (#ffffff).
     await page.goto("/?pack=slack");
     await expect(page).toHaveURL(/#\/chat$/);
-    const chatSheetBg = await page.locator(".ow-slack-sheet").evaluate((el) => getComputedStyle(el).backgroundColor);
-    expect(chatSheetBg).toBe("rgb(255, 255, 255)");
+    await expect(page.locator(".ow-slack-sheet")).toHaveCSS("background-color", "rgb(255, 255, 255)");
     // 2. Scrollable 70px rail leads with Workbench, Chat, Drive, Mail, Calendar, Meet, Flows, Forms, Sites, Contacts;
     //    Admin sits in the top-right utility bar when permitted; `+` Create and `··· More` open cleanly right of the rail.
     const rail = page.getByTestId("slack-rail");
