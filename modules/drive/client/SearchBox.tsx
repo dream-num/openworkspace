@@ -55,6 +55,7 @@ export function SearchBox(props: SearchBoxProps) {
   const t = useT();
   const id = useId();
   const wrap = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLUListElement>(null);
   const prevChip = useRef<SearchChip | undefined>(undefined);
   // Base UI restores focus to the input when a chip menu closes; ignore that focus right after a menu pick or Escape.
   const suppressFocus = useRef(false);
@@ -85,7 +86,10 @@ export function SearchBox(props: SearchBoxProps) {
     setOpen(true);
   }
 
-  useEffect(() => { setActive(-1); }, [open, value]);
+  useEffect(() => {
+    setActive(-1);
+    list.current?.scrollTo({ top: 0 });
+  }, [open, value]);
   // Close the card on a pointer press outside both the card and any chip menu opened from it.
   useEffect(() => {
     if (!open && !menu) return;
@@ -150,6 +154,10 @@ export function SearchBox(props: SearchBoxProps) {
     : recent.map((line, index) => ({ id: `${id}-recent-${index}`, run: () => run(typedOver(line)) }));
   const hasOptions = open && options.length > 0;
   const activeOption = hasOptions && active >= 0 ? options[active] : undefined;
+  // Focus stays in the search field, so the browser does not scroll the active option into view.
+  useEffect(() => {
+    list.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [activeOption?.id]);
 
   function wrapKeys(event: ReactKeyboardEvent<HTMLDivElement>) {
     if (composing(event)) return;
@@ -220,7 +228,7 @@ export function SearchBox(props: SearchBoxProps) {
           {chip("modified", t("drive.modified"))}
         </>}
       </div>
-      {hasOptions && <ul id={`${id}-list`} role="listbox" aria-label={t(words.trim() ? "drive.search.suggestions" : "drive.search.recent")} className="dr-suggest-list"
+      {hasOptions && <ul ref={list} id={`${id}-list`} role="listbox" aria-label={t(words.trim() ? "drive.search.suggestions" : "drive.search.recent")} className="dr-suggest-list"
         onMouseMove={() => setActive(-1)}>
         {words.trim() ? suggested.map((file, index) => <li key={file.id} id={options[index].id} role="option" aria-selected={active === index}
           aria-label={file.name} aria-describedby={`${options[index].id}-owner ${options[index].id}-when`}

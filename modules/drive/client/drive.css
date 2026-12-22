@@ -735,7 +735,8 @@ section:first-child > .dr-group { margin-top: 8px; }
 .dr-chip-button { display: inline-flex; align-items: center; gap: 9px; height: var(--ow-control-height-32); padding-block: 0; padding-inline: 16px 10px; border: 1px solid var(--ow-color-outline); border-radius: var(--ow-radius-8); background: var(--ow-color-surface); color: var(--ow-color-on-surface-variant); font: var(--ow-font-weight-medium) var(--ow-font-size-14)/var(--ow-font-line-16) var(--ow-font-family-display); white-space: nowrap; }
 .dr-chip-button:hover, .dr-chip-button.open { background: var(--ow-color-state-hover); color: var(--ow-color-on-surface); }
 .dr-smart-chip { padding-inline: 16px; border-color: transparent; background: var(--ow-color-secondary-container); color: var(--ow-color-on-secondary-container); }
-.dr-suggest-list { margin: 0; padding: 8px 0 0; list-style: none; }
+.dr-suggest-list { margin: 0; padding: 8px 0 0; list-style: none; min-height: var(--ow-control-height-52); overflow-y: auto; overscroll-behavior: contain; }
+.dr-suggest-list:has(.dr-suggest-recent) { min-height: 34px; }
 .dr-suggest-row { display: flex; align-items: center; gap: 16px; min-height: var(--ow-control-height-52); padding-inline: 22px 24px; cursor: pointer; }
 .dr-suggest-row[aria-selected="true"], .dr-suggest-row:hover, .dr-source-menu button:enabled:hover { background: var(--ow-color-item-highlight); }
 .dr-suggest-mark { display: inline-grid; place-items: center; flex: 0 0 20px; color: var(--ow-color-on-surface-variant); }
@@ -751,6 +752,10 @@ section:first-child > .dr-group { margin-top: 8px; }
 .dr-suggest-foot .dr-text { height: var(--ow-control-height-40); padding-inline: 12px; border: 0; border-radius: var(--ow-radius-20); background: transparent; color: var(--ow-color-primary); font-weight: var(--ow-font-weight-medium); }
 .dr-suggest-foot .dr-text:disabled { color: var(--ow-color-on-surface-disabled); }
 .dr-suggest-all { display: inline-flex; align-items: center; gap: 8px; }
+@container (max-width: 360px) {
+  .dr-suggest-chips { padding-inline: 12px; gap: 4px; }
+  .dr-chip-button:not(.dr-smart-chip) { padding-inline: 8px 4px; gap: 4px; }
+}
 @container (max-width: 260px) {
   .dr-search { padding-inline: 2px; }
   .dr-search button { width: var(--ow-control-height-24); margin: 0; }

@@ -338,6 +338,8 @@ Advanced search uses the [shared field sizes](README.md#control-geometry-across-
 
 Measured in Chrome on 2026-12-22 at 1440 × 900 with no labels or source filter, the dialog was 576 × 488 px in Google and 576 × 462 px in Slack. At 390 × 844 the fields stacked in a 358 px dialog. At 320 × 540 only the filters scrolled. Reset and Search stayed visible. The separate Custom date range dialog also kept all three actions on one line at 320 px. Both date forms explain a reversed range and allow either date to be left open.
 
+At 667 × 375 and 320 × 540 the suggestion list scrolls between the filters and the actions. The arrow keys keep the selected row in view while focus stays in the search box. Editing the query returns the list to the top.
+
 Measured on drive.google.com, signed in, on 2026-12-09 at 1280×800 (DS1, [decision 0090](../decisions/0090-drive-search-query.md)). The query is [`platform/core/src/file-query.ts`](../../platform/core/src/file-query.ts); the page is [`SearchBox.tsx`](../../modules/drive/client/SearchBox.tsx), [`AdvancedSearch.tsx`](../../modules/drive/client/AdvancedSearch.tsx) and the search page of `Drive.tsx`. [Browser scenario](../../tests/drive-search.spec.ts) · [Google Drive search reference](https://support.google.com/drive/answer/2375114)
 
 | Part | Google Drive | Here |

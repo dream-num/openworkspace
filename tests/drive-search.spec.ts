@@ -19,6 +19,36 @@ async function make(page: Page, kind: string, name: string, mediaType?: string) 
 const box = (page: Page) => page.getByRole("searchbox", { name: "Search in Drive" });
 const names = (page: Page) => page.getByRole("main").getByRole("row").locator("strong").allTextContents();
 
+for (const pack of ["google", "slack"]) {
+  test(`DS1: ${pack} keeps the selected suggestion and search actions in view on short screens`, async ({ page }) => {
+    for (let i = 1; i <= 5; i++) await make(page, "doc", `Planning the office ${i}`);
+    await page.goto(`/?pack=${pack}#/files`);
+    const input = box(page);
+    const card = page.getByTestId("drive-search-suggestions");
+    const options = card.getByRole("option");
+    for (const [width, height] of [[667, 375], [320, 540]]) {
+      await page.setViewportSize({ width, height });
+      await input.fill("Plan");
+      await expect(options).toHaveCount(5);
+      await input.press("ArrowUp");
+      await expect(options.last()).toHaveAttribute("aria-selected", "true");
+      await expect(options.last()).toBeInViewport({ ratio: 1 });
+      for (const name of ["Modified", "Advanced search", "All results"]) {
+        await expect(card.getByRole("button", { name, exact: true })).toBeInViewport({ ratio: 1 });
+      }
+      await input.press("ArrowDown");
+      await expect(options.first()).toHaveAttribute("aria-selected", "true");
+      await expect(options.first()).toBeInViewport({ ratio: 1 });
+      await input.press("ArrowUp");
+      await expect(options.last()).toBeInViewport({ ratio: 1 });
+      await input.fill("Planning");
+      await expect(options.first()).toBeInViewport({ ratio: 1 });
+      await expect(input).toBeFocused();
+      await input.press("Escape");
+    }
+  });
+}
+
 test("DS1: Advanced search edits a draft, retains the source and returns focus without reopening suggestions", async ({ page }) => {
   await page.goto("/#/files");
   await box(page).fill("plan source:chat");
