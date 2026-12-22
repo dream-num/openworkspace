@@ -5,6 +5,7 @@ import { useOpenPanel } from "@open-workspace/client-core/panels";
 import { focusSecretaryComposer } from "@open-workspace/client-core/surface";
 import { FileAppHome } from "@open-workspace/client-core/home";
 import { useT } from "@open-workspace/client-core/i18n";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Monitor, Pencil, RectangleVertical, Smartphone, X } from "@open-workspace/client-core/ui/icons";
 import { getProject, type Project } from "./api";
 import { RepairNotice } from "./Bindings";
@@ -48,12 +49,17 @@ function Preview({ site, version }: { site: string; version: number }) {
   </div>;
 }
 
-function Published({ site, page }: { site: string; page?: string }) {
+function LinkedSite({ site, page, direct }: { site: string; page?: string; direct?: boolean }) {
   const t = useT();
-  const [project, setProject] = useState<Project>();
+  const [project, setProject] = useState<Project | null>();
   const [name, setName] = useState("");
-  useEffect(() => { void getProject(site).then(setProject, () => undefined); }, [site]);
+  useEffect(() => { void getProject(site).then(setProject, () => setProject(null)); }, [site]);
   useEffect(() => { if (name) document.title = name; }, [name]);
+  // A direct workspace link can name an unpublished Site. Explicit release links always open the release.
+  if (direct && !page) {
+    if (project === undefined) return <LoadingBar label={t("sites.opening")}/>;
+    if (project?.preview && project.version > 0) return <Preview site={project.id} version={project.version}/>;
+  }
   return <div className="ss-published">
     <SiteFrame target={{ site, page }} title={name || t("sites.publishedSite")} className="ss-published-frame" onOpened={(frame) => setName(frame.info.name)}/>
     {/* Google Sites offers its editors a way back to the editor from the published site. */}
@@ -77,8 +83,11 @@ export default function Sites(props: AppPageProps) {
   const [, , view, site, rest = ""] = props.route.split("/");
   if (view === "view" && site) {
     const page = props.route.split("/").slice(4).join("/");
-    return <Published key={props.route} site={decodeURIComponent(site)} page={page || undefined}/>;
+    return <LinkedSite key={props.route} site={decodeURIComponent(site)} page={page || undefined}/>;
   }
   if (view === "preview" && site && Number(rest) > 0) return <Preview key={props.route} site={site} version={Number(rest)}/>;
+  if (view && view !== "view" && view !== "preview" && !rest) {
+    return <LinkedSite key={props.route} site={decodeURIComponent(view)} page={site} direct/>;
+  }
   return <SitesHome {...props}/>;
 }

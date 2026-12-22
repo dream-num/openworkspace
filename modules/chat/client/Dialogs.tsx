@@ -399,6 +399,7 @@ export function SpaceSettingsDialog({ navigation, conversation, onClose, onChang
   const [description, setDescription] = useState(conversation.description ?? "");
   const [membersMayAdd, setMembersMayAdd] = useState(conversation.settings.membersMayAdd);
   const [everyone, setEveryone] = useState(conversation.settings.everyone);
+  const [personalSecretaries, setPersonalSecretaries] = useState<boolean>();
   const [agentMessageAnswers, setAgentMessageAnswers] = useState<boolean>();
   const [knowledgeTopics, setKnowledgeTopics] = useState<boolean>();
   const [discoverable, setDiscoverable] = useState(conversation.discoverable);
@@ -414,7 +415,7 @@ export function SpaceSettingsDialog({ navigation, conversation, onClose, onChang
       if (rename.allowed || settings.allowed) {
         await chatApi.update({
           conversation: conversation.id, ...(rename.allowed && name !== conversation.name ? { name } : {}),
-          ...(settings.allowed ? { description, settings: { membersMayAdd, everyone, joinApproval: discoverable ? joinApproval : false, ...(agentMessageAnswers !== undefined && { agentMessageAnswers }), ...(knowledgeTopics !== undefined && { knowledgeTopics }) }, discoverable } : {}),
+          ...(settings.allowed ? { description, settings: { membersMayAdd, everyone, ...(personalSecretaries !== undefined && { personalSecretaries }), joinApproval: discoverable ? joinApproval : false, ...(agentMessageAnswers !== undefined && { agentMessageAnswers }), ...(knowledgeTopics !== undefined && { knowledgeTopics }) }, discoverable } : {}),
         });
       }
       if (toggleHistory.allowed && historyEnabled !== conversation.historyEnabled) {
@@ -434,6 +435,7 @@ export function SpaceSettingsDialog({ navigation, conversation, onClose, onChang
       <label className="ch-label">{t("chat.spaceDescription")}<input value={description} maxLength={150} disabled={!settings.allowed} onChange={(event) => setDescription(event.target.value)}/></label>
       <label className="ch-check"><input type="checkbox" checked={membersMayAdd} disabled={!settings.allowed} onChange={(event) => setMembersMayAdd(event.target.checked)}/><span>{t("chat.membersMayAdd")}</span></label>
       <label className="ch-check"><input type="checkbox" checked={everyone === "members"} disabled={!settings.allowed} onChange={(event) => setEveryone(event.target.checked ? "members" : "managers")}/><span>{t("chat.membersMentionAll")}</span></label>
+      {!conversation.encrypted && <label className="ch-check"><input type="checkbox" checked={personalSecretaries ?? conversation.settings.personalSecretaries === true} disabled={!settings.allowed} onChange={event => setPersonalSecretaries(event.target.checked)}/><span>{t("chat.secretary.allow")}</span></label>}
       <label className="ch-check"><input type="checkbox" checked={agentMessageAnswers ?? conversation.settings.agentMessageAnswers === true} disabled={!settings.allowed} onChange={event => setAgentMessageAnswers(event.target.checked)}/><span>{t("chat.spaceQuestion.allowMessages")}</span></label>
       {!conversation.allowsGuests && !conversation.encrypted && <label className="ch-check"><input type="checkbox" checked={knowledgeTopics ?? conversation.settings.knowledgeTopics === true} disabled={!settings.allowed} onChange={event => setKnowledgeTopics(event.target.checked)}/><span>{t("chat.spaceQuestion.extractTopics")}</span></label>}
       <label className="ch-check"><input type="checkbox" checked={discoverable} disabled={!settings.allowed || conversation.allowsGuests} onChange={(event) => setDiscoverable(event.target.checked)}/>

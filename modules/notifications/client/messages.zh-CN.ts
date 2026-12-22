@@ -140,6 +140,8 @@ export default {
   "notifications.attention.reviewRequired": "确认前请先打开详情核对。",
   "notifications.review.hide": "收起到通知中心",
   "notifications.attention.moreFacts": "另有 {count, number} 项",
+  "notifications.attention.viewResult": "查看结果",
+  "notifications.attention.openConversation": "打开会话",
   "notifications.attention.viewDetails": "查看详情",
   "notifications.attention.urgent": "紧急",
   "notifications.attention.important": "重要",

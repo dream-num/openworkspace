@@ -426,6 +426,20 @@ M1 left the following questions and test limitations open.
 - **A mention is always answered** (provisional, 2026-12-04). Being mentioned is being asked, so the agent answers a member's mention whatever its duties; the duties govern only what it does unprompted, in managed mode.
 - **Folders, sites and knowledge sources as sources** are not read by the answer: named Drive files and the files sent in the space are.
 
+## Personal secretary replies (WSA-030, AGP-031)
+
+A personal pick refers to the owner's existing agent account. It creates no roster entry or room membership. The open conversation exposes that one option when Chat history is available, the account is active and the organization's Copilot chat use is ready. Direct messages follow the owner's eligibility. Groups and spaces additionally require a manager to turn on `settings.personalSecretaries`. An absent setting is off. Self, ephemeral and encrypted rooms and guest and delegated callers cannot invoke the secretary.
+
+Chat checks the selected name, identity, source and author on the initial send. The persisted pick carries the public face and consumes no reaction slots. Plain text, an edit, a forwarded quotation, a provider echo and an ordinary space agent mention cannot start this task. The worker in [secretary.ts](server/secretary.ts) reads at most 20 preceding messages in the same timeline plus the quoted message or thread root. It excludes removed and expiring rows and checks the current audience's read permissions. History is untrusted input to the organization model. Personal credentials, external agents and tools are outside this path.
+
+The response is a single private confirmation with its owner as sole reviewer. The message timeline contains no draft. The request binds the source and thread, destination, agent, context revision and exact proposed content. Chat rechecks permissions, source and audience before a model call, approval and delivery. After approval, the existing agent sender uses a stable transaction id, the owner's room membership and the reviewed audience. A later join cannot expand the recipient list. Polls and surveys reuse Chat's native validators and activity stores. Existing resource links resolve per reader. Sharing a link grants no new access.
+
+The owner decides in the original conversation. Chat lists these confirmations with `workspace.request.list` using `role: "decider"` and `inPlace: true`. General request lists and the approval center exclude them before pagination. The drawer links to pending drafts by conversation and the title links to drafts outside the visible timeline. Older request URLs resolve to the original prompt. Editing or removing a prompt withdraws the pending request by key. The notification service skips all stages of these requests. Permissions and proactive agent updates retain their usual notification paths. The publisher receives no incoming message alert for their own reviewed post. Other members retain their usual notification settings.
+
+Chat contributes a [private resource preview](client/SecretaryResources.tsx) to the owner's timeline. One call to `chat.link.resolve` checks up to five distinct workspace links for the reviewer in the destination conversation. Visible cards load small previews through the existing file cover service. The cover and title open the resource in a new tab without sharing it or deciding the request. A reply consisting entirely of resolved links keeps the exact addresses under a disclosure. Mixed content, incomplete matches and restricted resources keep the original text visible. Published replies use Chat's text renderer so links without a card still open in a new tab.
+
+[Browser coverage](../../tests/chat-secretary.spec.ts) exercises the manager and member flows, separate accounts, review surfaces, activity cards, replay, changed permissions and stale prompts.
+
 ## Managing the group (CA3)
 
 `server/management.ts` owns space community governance under `AGH-220` to `AGH-227` (migration 385: `chat_pins`, `chat_welcome_pending`, `chat_agent_flags`, `chat_agent_inactive`).

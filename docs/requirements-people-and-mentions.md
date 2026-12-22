@@ -85,7 +85,8 @@ The directory and mentions are capabilities like any other (AGF-001): `organizat
 | PEO-006 | EVT-01, K3 |
 | PEO-007, PEO-008 | AGF-001 to AGF-003; CAL-007; the comments of DOC |
 
+In Chat, a person may [mention their own secretary](../modules/chat/DESIGN.md#personal-secretary-replies-wsa-030-agp-031) without adding it to the conversation. Groups and spaces require a manager to enable this. Members see the prompt. The owner reviews and publishes the reply in the conversation (WSA-030, AGP-031).
+
 ## 6. Open
 
-- **Mentioning a person's agent** in a conversation it is not in. Proposed: allowed where the place accepts agents; the agent answers only within its person's rules (WSA-030).
 - **Departments and titles on the card.** No identity standard carries departments; proposed: groups, and a title from the directory when SCIM brings one (ID-06).

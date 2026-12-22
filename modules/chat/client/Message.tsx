@@ -15,6 +15,7 @@ import { withReturn } from "@open-workspace/core/navigation";
 import { firstFace, type AgentFace, type AgentOwnerBadge, type FaceState } from "@open-workspace/core/agent-face";
 import type { DirectoryCard } from "@open-workspace/core/people";
 import { Avatar as PersonAvatar } from "@open-workspace/client-core/PersonAvatar";
+import { SecretaryResponses, SecretaryReview } from "./Secretary";
 import { AgentAvatar } from "@open-workspace/client-core/AgentAvatar";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { PersonChip, PersonName } from "@open-workspace/client-core/people/PersonCard";
@@ -200,7 +201,7 @@ export function MessageResourceCard({
     : undefined;
   return (
     <div className="ch-rc-wrap" onClick={(event) => event.stopPropagation()}>
-      <ResourceCard card={live} href={href} openInNewTab={isDriveFileCardType(live.ref.type)} accessControl={accessControl}/>
+      <ResourceCard card={live} href={href} openInNewTab={isDriveFileCardType(live.ref.type) || (message.sender.kind === "app" && message.sender.personalAgent === true)} accessControl={accessControl}/>
       {aiDisclosure?.containsAiGenerated && (
         <span className="ch-chip ch-ai-disclosure" data-testid="chat-attachment-ai-badge" title={t("chat.aiDisclosure.fileMeans")}>
           {t("chat.aiDisclosure.containsAi")}
@@ -716,6 +717,7 @@ function MessageRow({ message, time, conversation, me, people, actions, compact,
   const pendingTodoReminder = !message.todoReminder && conversation.kind === "space" && message.sender.kind === "app"
     && (message.sender.personalAgent || message.sender.organizationAgent || message.sender.spaceAgent) && message.id.startsWith(TODO_REMINDER_MESSAGE_PREFIX);
   const mine = !app && message.sender.id === me;
+  const personal = !app && !message.delivery && !message.edited && !message.removed && message.mentions.find(item => item.secretary);
   const taskLink = conversation.kind === "space" && !app && !message.quote && !message.forwarded && !message.voice && !message.files.length
     && isTaskMention(message, message.links) ? message.links?.[0] : undefined;
   const readable = Boolean(!taskLink && message.text && !message.voice && !message.unavailable && !message.removed && !message.notice);
@@ -762,7 +764,10 @@ function MessageRow({ message, time, conversation, me, people, actions, compact,
   } else if (receipts && mine && (group || conversation.kind === "direct")) {
     marker = <MessageReceipt message={message} direct={!group}/>;
   }
-  const hasBubble = !taskLink && Boolean(message.text || message.quote || message.voice);
+  const reviewedReply = message.sender.kind === "app" && message.sender.personalAgent && message.id.startsWith("secretary-");
+  // A reviewed native activity already displays its question and options. Its fallback text is for other readers.
+  const reviewedActivity = reviewedReply && (message.poll || message.survey);
+  const hasBubble = !taskLink && !reviewedActivity && Boolean(message.text || message.quote || message.voice);
   const [sheetOpen, setSheetOpen] = useState(false);
   const moreTriggerRef = useRef<HTMLButtonElement>(null);
   const moreMenuRef = useRef<HTMLDivElement>(null);
@@ -1026,7 +1031,7 @@ function MessageRow({ message, time, conversation, me, people, actions, compact,
         ))}
     </div>
   );
-  const bubble = !removed && !taskLink && (
+  const bubble = !removed && !taskLink && !reviewedActivity && (
     <div data-message-content={hasBubble || message.unavailable || undefined} className={(() => {
       const agentSender = message.sender.kind === "app" && Boolean(message.sender.personalAgent || message.sender.organizationAgent || message.sender.spaceAgent);
       if (!app && !message.quote && !message.forwarded && isSingleEmoji(translation && !original ? translation.text : message.text)) return "ch-emoji-only";
@@ -1045,7 +1050,7 @@ function MessageRow({ message, time, conversation, me, people, actions, compact,
       </p>}
       {message.voice && !app ? <VoiceMessage message={message}/>
         : message.unavailable ? <p className="ch-removed">{t("chat.messageUnavailable")}</p>
-        : app ? message.text && <div className="ch-text"><p dir="auto">{translation && !original ? translation.text : message.text}</p></div>
+        : app && !reviewedReply ? message.text && <div className="ch-text"><p dir="auto">{translation && !original ? translation.text : message.text}</p></div>
         : translation && !original ? <div lang={locale} dir="auto"><MessageText text={translation.text} mentions={translation.mentions} everyone={message.everyone} people={people} me={me}/></div>
         : message.text && <MessageText text={message.text} mentions={message.mentions} everyone={message.everyone} people={people} me={me}/>}
     </div>
@@ -1108,11 +1113,13 @@ function MessageRow({ message, time, conversation, me, people, actions, compact,
         {pastedMeet ? <MeetingCardView meeting={{ link: pastedMeet }} ready/> : message.linkPreview && <OutsideLinkPreviewCard preview={message.linkPreview}/>}
         {!hasBubble && !attachments && marker}
         {readersOpen && group && receipts && <Readers conversation={conversation.id} message={message.id} close={() => setReadersOpen(false)}/>}
-        {message.reactions.length > 0 && <div className="ch-reactions">
+        {(personal || message.reactions.length > 0) && <div className="ch-reactions">
+          {personal && <SecretaryResponses message={message} mention={personal}/>}
           {message.reactions.map((reaction) => <button key={reaction.emoji} type="button" className={reaction.mine ? "mine" : ""} aria-pressed={reaction.mine}
             title={names(reaction.people)} aria-label={t("chat.reaction", { emoji: reaction.emoji, count: reaction.count })}
             onClick={() => actions.react(message, reaction.emoji, !reaction.mine)}><EmojiGlyph value={reaction.emoji}/> <span>{reaction.count}</span></button>)}
         </div>}
+        {mine && personal && conversation.secretary?.id === personal.ref.id && <SecretaryReview message={message.id}/>}
       </>}
       {children}
     </div>

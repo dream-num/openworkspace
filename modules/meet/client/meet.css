@@ -368,13 +368,7 @@
 .mc-translation-note { padding-top: 10px; border-top: 1px solid var(--ow-color-divider-subtle); }
 @media (max-width: 600px) { .mc-caption-text { font-size: 18px; line-height: 24px; } .mc-translation-popover { position: fixed; top: 16px; left: 16px; right: 16px; bottom: auto; max-height: calc(100dvh - 184px); overflow-y: auto; transform: none; width: auto; } }
 .mc-bar { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 10px; min-height: 80px; padding: 10px 16px; }
-/* Fit the full control bar beside a desktop notice only when 1024px remain. */
-@media (min-width: 1424px) {
-  .mc-bar { margin-inline-end: var(--ow-attention-width, 0px); }
-}
-@media (width < 1424px) {
-  .mc-bar { margin-block-end: var(--ow-attention-height, 0px); }
-}
+.mc-bar { anchor-name: --ow-attention-dock; }
 .mc-bar-start, .mc-bar-end { display: flex; flex-wrap: wrap; align-items: center; min-width: 0; }
 .mc-top { flex: none; display: flex; align-items: center; gap: 8px; height: 56px; padding: 8px 16px 0; }
 .mc-top > span { min-width: 0; font: 500 15px/22px var(--ow-font-family-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

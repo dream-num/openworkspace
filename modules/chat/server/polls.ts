@@ -233,8 +233,7 @@ export function spacePolls(deps: PollsDeps) {
     return undefined;
   }
 
-  async function createPoll(input: Input, context: ExecutionContext): Promise<{ poll: ChatPollView; message: string }> {
-    const conversationId = String(input.conversation);
+  function validate(input: { question?: unknown; options?: unknown }) {
     const question = String(input.question ?? "").trim();
     if (!question || question.length > 300) throw new WorkspaceError("invalid_input", "A poll question must be 1 to 300 characters.");
     const rawOptions = Array.isArray(input.options) ? input.options : [];
@@ -251,6 +250,19 @@ export function spacePolls(deps: PollsDeps) {
     if (options.length < POLL_OPTION_MIN || options.length > POLL_OPTION_MAX) {
       throw new WorkspaceError("invalid_input", `A poll must have between ${POLL_OPTION_MIN} and ${POLL_OPTION_MAX} options.`);
     }
+    return { question, options };
+  }
+
+  async function scheduleClose(poll: StoredPoll) {
+    if (poll.state !== "open" || poll.closesAt === undefined) return;
+    await deps.schedule(POLL_CLOSE_TASK, { conversation: poll.conversation, poll: poll.id } satisfies PollCloseTask,
+      poll.closesAt, `poll-close:${poll.id}:${poll.closesAt}`, poll.workspace);
+  }
+
+  interface ReviewedPoll { id: string; post(text: string): Promise<ChatMessage> }
+  async function createPoll(input: Input, context: ExecutionContext, reviewed?: ReviewedPoll): Promise<{ poll: ChatPollView; message: string }> {
+    const conversationId = String(input.conversation);
+    const { question, options } = validate(input);
     const multiple = Boolean(input.multiple);
     const anonymous = Boolean(input.anonymous);
     const thread = typeof input.thread === "string" && input.thread.trim() ? input.thread.trim() : undefined;
@@ -276,7 +288,17 @@ export function spacePolls(deps: PollsDeps) {
     let createdBy: string;
     let createdByAgent = false;
 
-    if (under) {
+    if (reviewed) {
+      const existing = await repository.poll(context.workspace, reviewed.id);
+      if (existing) {
+        await scheduleClose(existing);
+        return { poll: await viewOf(existing, context.actor.id), message: existing.messageId };
+      }
+      const posted = await reviewed.post(pollText);
+      messageId = posted.id;
+      createdBy = context.actor.id;
+      createdByAgent = true;
+    } else if (under) {
       const conv = await repository.conversation(context.workspace, conversationId);
       if (!conv || conv.deletedAt || conv.kind !== "space" || conv.encrypted) {
         throw new WorkspaceError("precondition_failed", "Only an unencrypted space supports space agent polls.");
@@ -307,7 +329,7 @@ export function spacePolls(deps: PollsDeps) {
 
     const poll: StoredPoll = {
       workspace: context.workspace,
-      id: randomUUID(),
+      id: reviewed?.id ?? randomUUID(),
       conversation: conversationId,
       ...(thread ? { thread } : {}),
       messageId,
@@ -322,15 +344,18 @@ export function spacePolls(deps: PollsDeps) {
       createdAt: at,
       version: 1,
     };
-    await repository.putPoll(poll);
-    if (closesAt !== undefined) {
-      await deps.schedule(POLL_CLOSE_TASK, { conversation: conversationId, poll: poll.id } satisfies PollCloseTask, closesAt, `poll-close:${poll.id}:${closesAt}`, context.workspace);
-    }
-    await events?.publish(context, "chat.poll.opened", {
-      conversation: conversationId, poll: poll.id, message: messageId, anonymous,
-    }, { subject: conversationId });
-
-    return { poll: await viewOf(poll, context.actor.id), message: messageId };
+    // Commit the card with its event. A replay can then recover the scheduled close without opening it twice.
+    const saved = await repository.atomically(context.workspace, async store => {
+      const existing = reviewed && await store.poll(context.workspace, reviewed.id);
+      if (existing) return existing;
+      await store.putPoll(poll);
+      await events?.publish(context, "chat.poll.opened", {
+        conversation: conversationId, poll: poll.id, message: messageId, anonymous,
+      }, { subject: conversationId });
+      return poll;
+    });
+    await scheduleClose(saved);
+    return { poll: await viewOf(saved, context.actor.id), message: saved.messageId };
   }
 
   async function closePollInternal(
@@ -752,7 +777,7 @@ export function spacePolls(deps: PollsDeps) {
       definition, availability, run: run as Capability["run"],
     });
     return [
-      cap(definitions.create, createPoll),
+      cap(definitions.create, (input, context) => createPoll(input, context)),
       cap(definitions.vote, votePoll),
       cap(definitions.close, closePoll),
       cap(definitions.get, getPoll),
@@ -761,7 +786,11 @@ export function spacePolls(deps: PollsDeps) {
     ];
   }
 
-  return { capabilities, pollCards, closeDue, fromMention, definitions };
+  function publishReviewed(context: ExecutionContext, input: Input, id: string, post: ReviewedPoll["post"]) {
+    return createPoll(input, context, { id, post });
+  }
+
+  return { capabilities, pollCards, closeDue, fromMention, definitions, validate, publishReviewed };
 }
 
 export type SpacePolls = ReturnType<typeof spacePolls>;

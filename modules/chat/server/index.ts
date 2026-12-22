@@ -24,6 +24,7 @@ import {
 import { organizationAnnouncements } from "./announcements.ts";
 import { agentStoppedMessages, spaceAgents, type SpaceAgents } from "./space-agent.ts";
 import { answerMessages, spaceAnswers } from "./answers.ts";
+import { personalSecretaries, type SecretaryTask } from "./secretary.ts";
 import { MANAGED_TASK, managedWake, type ManagedTask } from "./managed.ts";
 import { AUDIENCES } from "@open-workspace/server-core/audiences";
 import { REGION_POLICY } from "@open-workspace/server-core/region";
@@ -37,7 +38,7 @@ import { ruleStoppedMessages } from "./forward-rule-notices.ts";
 import { privateChannelInbox } from "./private-channel-inbox.ts";
 import { chatForwardRules } from "./forward-rules.ts";
 import { chatForwarding } from "./forward.ts";
-import { CHAT_CATCH_UP_USE, CHAT_SPACE_ASYNC_USE, CHAT_SPACE_SUMMARIES_USE, CHAT_SPACE_TODOS_USE, CHAT_VOICE_MESSAGE_USE, CHAT_VOICE_USE, chatEvents, CONVERSATION, MESSAGE, MESSAGE_CREATED } from "@open-workspace/chat-contracts";
+import { CHAT_CATCH_UP_USE, CHAT_SPACE_ASYNC_USE, CHAT_SPACE_SUMMARIES_USE, CHAT_SPACE_TODOS_USE, CHAT_VOICE_MESSAGE_USE, CHAT_VOICE_USE, chatEvents, CONVERSATION, MESSAGE, MESSAGE_CREATED, SECRETARY_TASK } from "@open-workspace/chat-contracts";
 import { POLL_CLOSE_TASK, pollEvents, spacePolls, type PollCloseTask } from "./polls.ts";
 import { SURVEY_CLOSE_TASK, surveyEvents, spaceSurveys, type SurveyCloseTask } from "./surveys.ts";
 import {
@@ -295,6 +296,7 @@ export const chat: ServerModule = {
     const rtc = services.find(CALLS);
     // The agents of spaces are built on the service, which shows them: the holder is filled right after it.
     let agents: SpaceAgents | undefined;
+    let secretary: ChatDeps["secretary"];
     let todosCardReader: ((context: ExecutionContext, messages: readonly string[]) => Promise<Map<string, import("@open-workspace/chat-contracts").TodoReminderCard>>) | undefined;
     let pollCardReader: ChatDeps["pollCards"];
     let surveyCardReader: ChatDeps["surveyCards"];
@@ -302,6 +304,7 @@ export const chat: ServerModule = {
     let linkPreviewService: LinkPreviewService | undefined;
     const conversationAvatars = createConversationAvatarStore(services.find(BLOB_STORAGE)?.area(CHAT_AVATARS_AREA));
     const service = createChat({
+      get secretary() { return secretary; },
       bus: services.find(BUS),
       emojiBlobs: services.find(BLOB_STORAGE)?.area("chat-emoji"),
       // The notifications module keeps the delay before a mention is told; without it Chat's mentions alert at once.
@@ -763,16 +766,51 @@ export const chat: ServerModule = {
       events, schedule: scheduleTask, localization, log,
     });
     pollCardReader = polls.pollCards;
-    queue?.define({ kind: POLL_CLOSE_TASK, queue: "chat.agents", description: "Close a Chat poll at its closing time and post the result summary.", maxAttempts: 3,
-      async run(input: PollCloseTask, { task, context }) {
-        if (!await isOn(context.workspace)) return { closed: false };
-        return polls.closeDue(context.workspace, input, { id: task.id, correlationid: task.id });
-      } });
     const surveys = spaceSurveys({
       chat: service, repository, agents: spaceAgent, models: () => services.find(MODELS), audiences: () => services.find(AUDIENCES),
       registry: () => services.find(CAPABILITIES), events, schedule: scheduleTask, localization, log,
     });
     surveyCardReader = surveys.surveyCards;
+    if (queue && events) {
+      const personal = personalSecretaries({
+        chat: service, polls, surveys, models: services.find(MODELS), enabled: reportChatAvailable,
+        localization: async (workspace, user) => services.find(LOCALIZATION)?.resolve({ workspace, user }),
+        accounts: () => services.find(AGENT_ACCOUNTS), feed: () => services.find(INSIDE_AGENT_FEED),
+        requests: () => services.find(REQUESTS), audiences: () => services.find(AUDIENCES),
+        async enqueue(context, task) {
+          await queue.enqueue(SECRETARY_TASK, task, context, { idempotencyKey: SECRETARY_TASK + ":" + task.message });
+        },
+      });
+      secretary = personal;
+      app.addHook("onReady", async () => { personal.link(); });
+      queue.define({ kind: SECRETARY_TASK, queue: "chat.agents", maxAttempts: 1,
+        description: "Prepare a private reply to a member's explicit secretary mention.",
+        async run(input: SecretaryTask, { context, signal }) {
+          try {
+            return await personal.prepare(context.workspace, input, signal);
+          } catch (error) {
+            await services.find(NOTIFICATIONS)?.notify(systemContext(context.workspace), {
+              recipients: [input.owner], app: "chat", category: "message", key: SECRETARY_TASK + ":" + input.message,
+              title: { id: "chat.secretary.failed" }, link: "/#/chat/c/" + encodeURIComponent(input.conversation),
+            });
+            throw error;
+          }
+        },
+      });
+      events.subscribe({ name: "chat.secretary.invalidated", types: ["chat.message.edited", "chat.message.removed"],
+        async handle(event) {
+          const { message, by } = event.data as { message: string; by?: string };
+          if (by === "expiry" || by === "retention") return;
+          await services.find(REQUESTS)?.withdrawByKey(event.workspace, SECRETARY_TASK + ":" + message, "The original message changed.");
+        },
+      });
+      events.subscribe({ name: "chat.secretary.approved", types: ["workspace.request.approved"], handle: personal.approved });
+    }
+    queue?.define({ kind: POLL_CLOSE_TASK, queue: "chat.agents", description: "Close a Chat poll at its closing time and post the result summary.", maxAttempts: 3,
+      async run(input: PollCloseTask, { task, context }) {
+        if (!await isOn(context.workspace)) return { closed: false };
+        return polls.closeDue(context.workspace, input, { id: task.id, correlationid: task.id });
+      } });
     queue?.define({ kind: SURVEY_CLOSE_TASK, queue: "chat.agents", description: "Close a Chat survey at its closing time and post its compiled results.", maxAttempts: 3,
       async run(input: SurveyCloseTask, { task, context }) {
         if (!await isOn(context.workspace)) return { closed: false };

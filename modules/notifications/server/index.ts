@@ -211,7 +211,10 @@ export const notifications: ServerModule = {
     // Requests are told to whoever may decide them and to whoever asked, under an app of their own (AP3).
     if (requests) {
       service.source(REQUEST_APP);
-      requests.listen(async (news) => { await service.notify(requestContext(news.request.workspace), requestNotification(news)); });
+      requests.listen(async (news) => {
+        const notification = requestNotification(news);
+        if (notification) await service.notify(requestContext(news.request.workspace), notification);
+      });
     }
 
     // A person's notifications are theirs alone: events about an inbox reach its person and nobody else (K2).

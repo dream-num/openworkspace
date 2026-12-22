@@ -8,7 +8,7 @@ import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { useLiveEvents } from "@open-workspace/client-core/live";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { UserText } from "@open-workspace/client-core/text";
-import { requestEvents, requestOperations as ops, type RequestDecider, type WorkspaceRequest } from "@open-workspace/core/request";
+import { requestEvents, requestOperations as ops, requestPage, type RequestDecider, type WorkspaceRequest } from "@open-workspace/core/request";
 import { SERVICE_ACCOUNT_RESOURCE } from "@open-workspace/core/service-account";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { ArrowLeft, Check, ChevronDown, ChevronRight, CircleCheck, Clock3, Layers, MessageSquareText, ShieldCheck, X } from "@open-workspace/client-core/ui/icons";
@@ -154,7 +154,14 @@ function One({ id }: { id: string }) {
   useEffect(() => {
     let live = true;
     callCapability<WorkspaceRequest>(ops.get.id, { id }).then((found) => {
-      if (live) { setRequest(found); setError(previous => previous === "loadFailed" || previous === "missing" ? undefined : previous); }
+      if (!live) return;
+      // A saved URL can point to a decision that must be reviewed in the originating app.
+      if (found.link.startsWith("/#/") && found.link !== requestPage(id)) {
+        location.replace(found.link.slice(1));
+        return;
+      }
+      setRequest(found);
+      setError(previous => previous === "loadFailed" || previous === "missing" ? undefined : previous);
     }, (cause: unknown) => {
       if (!live) return;
       setRequest(undefined);

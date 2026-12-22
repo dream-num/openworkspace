@@ -1,6 +1,7 @@
 import type { ConversationView } from "@open-workspace/chat-contracts";
 import { useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
+import { Button } from "@open-workspace/client-core/ui/Button";
 import { Check, ListChecks, Lock, Plus, X } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { POLL_OPTION_MAX, POLL_OPTION_MIN, SURVEY_QUESTION_MAX, type ChatSurveyView } from "@open-workspace/core/space-async";
@@ -196,9 +197,9 @@ function AnswerSurveyDialog({ survey, conversationId, onClose, onAnswered }: {
       {error && <p className="ch-error" role="alert">{error}</p>}
       <div className="dialog-actions">
         <button type="button" className="text-button" disabled={busy} onClick={onClose}>{t("chat.cancel")}</button>
-        <button type="submit" className="primary-button" disabled={busy}>
+        <Button type="submit" variant="filled" disabled={busy}>
           {busy ? t("chat.survey.submitting") : t("chat.survey.submitAnswer")}
-        </button>
+        </Button>
       </div>
     </form>
   </Dialog>;
@@ -274,7 +275,7 @@ export function SurveyCard({ survey: initial, conversation, me }: {
       <div className="ch-async-actions">
         {open && (survey.hasAnswered
           ? <span className="ch-chip"><Check size={14} aria-hidden/> {t("chat.survey.answered")}</span>
-          : <button type="button" className="primary-button" disabled={busy} onClick={() => setAnswering(true)}>{t("chat.survey.answerPrivately")}</button>)}
+          : <Button variant="filled" size="sm" disabled={busy} onClick={() => setAnswering(true)}>{t("chat.survey.answerPrivately")}</Button>)}
         {open && canManage && <button type="button" className="text-button" disabled={busy} onClick={() => void closeNow()}>{t("chat.survey.closeAndCompile")}</button>}
       </div>
     </footer>

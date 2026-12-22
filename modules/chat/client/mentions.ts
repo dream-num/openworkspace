@@ -2,7 +2,7 @@ import { isMentionRef, type MentionRef } from "@open-workspace/core/mention";
 import { EVERYONE, type Mention } from "@open-workspace/chat-contracts/text";
 
 /** A missing reference identifies an explicit choice of Everyone. Positions are textarea (UTF-16) offsets. */
-export interface PickedMention { ref?: MentionRef; start: number; length: number }
+export interface PickedMention { secretary?: true; ref?: MentionRef; start: number; length: number }
 export interface ComposerDraft { text: string; picked: PickedMention[] }
 export interface TextSelection { start: number; end: number; type: string }
 
@@ -99,7 +99,7 @@ export function createInputHistory(display = (text: string) => text) {
 
 /** Old sent messages store a message-wide everyone flag. A single visible @all identifies it unambiguously. */
 export function editMessage(message: { text: string; mentions: Mention[]; everyone: boolean }): ComposerDraft {
-  const picked: PickedMention[] = [...message.mentions];
+  const picked: PickedMention[] = message.mentions.filter(mention => !mention.secretary);
   if (message.everyone) {
     const choices = [...message.text.matchAll(/(?<![\p{L}\p{M}\p{N}_])@all(?![\p{L}\p{M}\p{N}_])/gu)]
       .filter((match) => !picked.some((entry) => entry.start <= match.index && match.index < entry.start + entry.length));

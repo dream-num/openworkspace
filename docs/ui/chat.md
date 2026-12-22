@@ -545,6 +545,19 @@ Follows Google Chat's collapsible **Agents** drawer section (between shortcuts a
 | Composite space-message avatars (`AgentAvatar`, `32px`) | `32 × 32 px` owner circle with `16 × 16 px` borderless circular corner badge (`Math.max(14, Math.round(size * 0.5))`, `border-radius: 50%`, `border: 0px`, `2px` `--ow-color-surface` ring) | Shared across Chat and platform modules via `platform/client-core`; preserves RTL logical insets and departed/erased owner grayscale rules |
 | Private agent conversation header (`.cp-agent-heading .cp-face`) | `32 × 32 px` bare live face | Keeps `data-state` accurate while gating celebration ribbons (`data-ribbons`): `"off"` by default for `idle` and `done` (so ribbons do not spill over adjacent text), `"on"` while `working`, and `"on"` on non-touch pointer hover or enclosing control `:focus-visible`; always `"off"` when `still` or under `prefers-reduced-motion: reduce` |
 
+### Reviewing a personal secretary reply
+
+**Manage conversation** shows the owner and managers the personal secretary switch in **Group settings** or **Space settings**. The mention picker describes who can see the question. Only the person who selects their own secretary can see the resulting draft.
+
+- Two compact responses under the question show the secretary's still avatar and an OK hand. Hovering the avatar animates it unless reduced motion is enabled. Selecting either response opens a small popover beside it with the secretary's image, name and owner. Escape or a click outside closes it. Neither response toggles a member reaction.
+- The private review names its destination. Confirming posts the reply, poll or survey in the original conversation or thread. Discarding keeps the public question intact.
+- The draft stays with the question. At the bottom, new messages move it up with the conversation. Reading earlier messages keeps your place. A count beside the conversation title links back to an offscreen draft, even when attention cards are muted.
+- Drafts are reviewed only in Chat. A small checklist icon beside another conversation opens its waiting draft at the original message, including a closed thread. Existing request links return to that same location. A draft never appears in the bell, approval list or floating notification.
+- Desktop notifications float above the input. Multiline input raises the card with the [workspace notification anchor](notifications.md). The composer keeps its size and position when a permission request or a private agent update appears.
+- The drawer, conversation, thread and pop-up share one request subscription. Only pending drafts need visibility tracking.
+
+See [the browser checks](../../tests/chat-secretary.spec.ts) and [the delivery rules](../../modules/chat/DESIGN.md#personal-secretary-replies-wsa-030-agp-031).
+
 ## Group & space collage avatars and custom covers
 
 Extends Google Chat's rounded-square space tile (`border-radius = 25%`, `--ow-color-surface-tonal` `#f0f4f9`, measured on 2026-11-23 above) uniformly to both group conversations (`group`) and spaces (`space`) with a WeChat-style balanced member collage by default and optional custom uploaded cover override. Verified in real Chrome at `1440 × 900` (desktop) and `390 × 844` (phone) with zero horizontal overflow in [chat-group-avatars.spec.ts](../../tests/chat-group-avatars.spec.ts):

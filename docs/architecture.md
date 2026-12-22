@@ -559,6 +559,8 @@ Open, with the current proposal. These are the parameters the requirements leave
 
 ## 22. Copilot and Sites
 
+[Personal secretary replies in Chat](../modules/chat/DESIGN.md#personal-secretary-replies-wsa-030-agp-031) use the existing agent account, organization model, Chat queue and private workspace requests. Chat owns the source and the destination. A committed owner approval authorizes one publication in the original conversation.
+
 **Today.** A private secretary question can select exact Automation connections and registered Knowledge source types. The run asks the current source for evidence under the employee's permissions before handing it to the model or redisplaying an answer. The private account grant travels with a selected read. Chat and voice share this path. [Operator guide](guides/mcp.md#external-sources-in-private-secretary-chat)
 
 In Docs and Smart Docs, Copilot can propose a one-paragraph summary of the main body. Applying it submits the native paragraph and its identifying document properties in a single revision-checked Office change.

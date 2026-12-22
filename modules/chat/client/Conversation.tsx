@@ -46,6 +46,7 @@ import { ConversationAvatar } from "./GroupAvatar";
 import { ConversationRules } from "./ForwardRules";
 import { ForwardDialog } from "./ForwardDialog";
 import { SpaceQuestion } from "./SpaceQuestion";
+import { GroupSecretarySetting, SecretaryReviews, SecretaryShortcut } from "./Secretary";
 import { SpaceAgentDialog, SpaceAgentEntry } from "./SpaceAgent";
 import { PersonalTaskPanel, SpaceTasksPanel } from "./SpaceTasks";
 import { ArrangeMeetingDialog } from "./SpaceMeeting";
@@ -980,6 +981,13 @@ export function Conversation({ manageMembers, onDirectAction, calls, narrow, pop
     };
   }, [id, view?.kind, view?.ephemeral?.endedAt, loading, unavailable, messages, me]);
 
+  function followSend(which?: string) {
+    requestAnimationFrame(() => {
+      const element = which ? threadScroller.current : scroller.current;
+      if (element && (!which || which === activeThread.current)) element.scrollTop = element.scrollHeight;
+    });
+  }
+
   /** Sends now, or keeps it on this device for when the connection returns (CHAT-010, CAT-04). */
   async function send(draft: Draft, which?: string, entry?: Pending) {
     if (view?.kind === "ephemeral") {
@@ -992,10 +1000,7 @@ export function Conversation({ manageMembers, onDirectAction, calls, narrow, pop
     const pending: Pending = entry ?? { ...draft, id: messageId(), conversation: id, at: Date.now(), ...(which ? { thread: which } : {}) };
     outbox.put({ ...pending, failed: false });
     (which ? threadPending : main).refresh();
-    requestAnimationFrame(() => {
-      const element = which ? threadScroller.current : scroller.current;
-      if (element && (!which || which === activeThread.current)) element.scrollTop = element.scrollHeight;
-    });
+    followSend(which);
     try {
       const { id: _id, conversation: _conversation, at: _at, failed: _failed, ...rest } = pending;
       // Create a room for the queued message, leaving the composer free for the next draft.
@@ -1235,16 +1240,17 @@ export function Conversation({ manageMembers, onDirectAction, calls, narrow, pop
       {icon}{active && <span className="ch-tool-label">{caption}</span>}
     </button>;
   }
+  const manageGroup = view.kind === "group" && !view.encrypted && (view.role === "manager" || view.may.manageRoles.allowed);
   const manage = <nav className="ch-manage-nav" aria-label={t("chat.menu.manage")}>
     <h2>{t("chat.menu.manage")}</h2>
     {(view.kind === "space" || view.kind === "group") && <button type="button" aria-current={dialog === "cover" ? "page" : undefined}
       disabled={!view.may.changeAvatar?.allowed} title={view.may.changeAvatar && refused(view.may.changeAvatar)} onClick={() => setDialog("cover")}>
       <Users size={18}/>{t("chat.cover.change")}
     </button>}
+    {(view.kind === "space" || manageGroup) && <button type="button" aria-current={dialog === "settings" ? "page" : undefined} onClick={() => setDialog("settings")}>
+      <Settings size={18}/>{t(manageGroup ? "chat.secretary.groupSettings" : "chat.spaceSettings")}
+    </button>}
     {view.kind === "space" && <>
-      <button type="button" aria-current={dialog === "settings" ? "page" : undefined} onClick={() => setDialog("settings")}>
-        <Settings size={18}/>{t("chat.spaceSettings")}
-      </button>
       <button type="button" aria-current={dialog === "agent" ? "page" : undefined}
         disabled={!view.agent && !view.may.appointAgent.allowed && view.may.appointAgent.why !== "managers" && view.may.appointAgent.why !== "guest"}
         title={view.agent ? undefined : refused(view.may.appointAgent)} onClick={() => setDialog("agent")}>
@@ -1295,7 +1301,7 @@ export function Conversation({ manageMembers, onDirectAction, calls, narrow, pop
     location.hash = conversationHref({ conversation }, inHome);
   }
 
-  return <VisibleReceipts conversation={view} me={me} onFound={openReaderChat}><section data-wide={wide && !!side && !openThread} className={`ch-panel ch-conversation ${openThread && !compact ? "with-thread" : ""}`} aria-label={name}>
+  return <SecretaryReviews view={view} onSend={followSend}><VisibleReceipts conversation={view} me={me} onFound={openReaderChat}><section data-wide={wide && !!side && !openThread} className={`ch-panel ch-conversation ${openThread && !compact ? "with-thread" : ""}`} aria-label={name}>
     {!(threadOnly && openThread) && <header className="ch-conversation-head" data-kind={view.kind}>
       {!popup && <a className="ch-icon-button ch-back" href="#/chat" aria-label={t("chat.backHome")} title={t("chat.backHome")}><ArrowLeft size={20}/></a>}
       <span className="ch-conversation-avatar">
@@ -1331,7 +1337,7 @@ export function Conversation({ manageMembers, onDirectAction, calls, narrow, pop
                 })()}
               </ConversationMenuGroup>
               <ConversationMenuGroup label={t("chat.menu.manage")}>
-                {view.kind !== "ephemeral" && <button type="button" aria-haspopup="dialog" onClick={() => setDialog(view.kind === "space" ? "settings" : "privacy")}>
+                {view.kind !== "ephemeral" && <button type="button" aria-haspopup="dialog" onClick={() => setDialog(view.kind === "space" || manageGroup ? "settings" : "privacy")}>
                   <Settings size={18}/>{t("chat.menu.manage")}
                 </button>}
                 {view.kind === "group" && view.may.manageRoles.allowed && <button type="button" onClick={() => setDialog("space")}>{t("chat.makeSpace")}</button>}
@@ -1343,6 +1349,7 @@ export function Conversation({ manageMembers, onDirectAction, calls, narrow, pop
               </ConversationMenuGroup>
             </Popover>
           )}</h1>
+          <SecretaryShortcut/>
           {compact && view.external && <External/>}
           {compact && view.kind === "ephemeral" && <span className="ch-chip ch-ephemeral-badge"><Clock3 size={14}/>{t(view.ephemeral?.endedAt !== undefined ? "chat.ephemeral.endedBadge" : "chat.ephemeral.badge")}</span>}
           {onPopup && <IconButton className="ch-popout" icon={PictureInPicture} label={t("chat.popup.open")} onClick={onPopup}/>}
@@ -1476,6 +1483,7 @@ export function Conversation({ manageMembers, onDirectAction, calls, narrow, pop
             <a className="ch-icon-button" href={mainLink} aria-label={t("chat.closeThread")} title={t("chat.closeThread")}><X size={20}/></a>
             <div><h2><a href={mainLink} title={t("chat.thread.backToChat", { name })}>{t("chat.thread")}</a></h2><span>{name}</span></div>
           </>}
+          {threadOnly && <SecretaryShortcut/>}
           {threadOnly && canCall && callMenu(true)}
           {/* A thread is resolved by whoever started it or a manager (AGH-242); resolved, it says so. */}
           {view.kind === "space" && view.agent?.meetings && !view.encrypted && view.may.post.allowed &&
@@ -1566,7 +1574,11 @@ export function Conversation({ manageMembers, onDirectAction, calls, narrow, pop
       else mainArrivals.current?.changed();
     }}/>}
     {dialog === "add" && <AddPeopleDialog conversation={view} me={me} onClose={() => setDialog(undefined)} onDone={() => { setDialog(undefined); void refreshView(); mainArrivals.current?.changed(); }}/>}
-    {dialog === "settings" && <SpaceSettingsDialog navigation={manage} conversation={view} onForwardRules={() => setDialog("forwardRules")} onClose={() => setDialog(undefined)} onChanged={() => { void refreshView(); onChanged(); }}/>}
+    {dialog === "settings" && manageGroup && <Dialog navigation={manage} title={t("chat.secretary.groupSettings")} onClose={() => setDialog(undefined)}>
+      <GroupSecretarySetting conversation={view} changed={fresh => { setView(fresh); onChanged(); }}/>
+      <div className="dialog-actions"><button type="button" className="text-button" onClick={() => setDialog(undefined)}>{t("chat.done")}</button></div>
+    </Dialog>}
+    {dialog === "settings" && view.kind === "space" && <SpaceSettingsDialog navigation={manage} conversation={view} onForwardRules={() => setDialog("forwardRules")} onClose={() => setDialog(undefined)} onChanged={() => { void refreshView(); onChanged(); }}/>}
     {dialog === "cover" && <ConversationCoverDialog navigation={manage} conversation={view} onClose={() => setDialog(undefined)} onUpdated={(next) => { setView(next); mainArrivals.current?.changed(); onChanged(); }}/>}
     {dialog === "space" && <MakeSpaceDialog conversation={view} onClose={() => setDialog(undefined)} onDone={() => { void refreshView(); onChanged(); }}/>}
     {dialog === "clear" && <ConfirmDialog title={t("chat.clearHistory.title", { name })} text={t("chat.clearHistory.text")} action={t("chat.clearHistory.confirm")} onClose={() => setDialog(undefined)}
@@ -1599,7 +1611,7 @@ export function Conversation({ manageMembers, onDirectAction, calls, narrow, pop
       onSaved={(updated) => { setView(updated); mainArrivals.current?.changed(); onChanged(); }}/>}
     {dialog === "endEphemeral" && <ConfirmDialog title={t("chat.ephemeral.endTitle")} text={t("chat.ephemeral.endText", { name })} action={t("chat.ephemeral.endAction")} onClose={() => setDialog(undefined)}
       onConfirm={async () => { await chatApi.endEphemeral(id); setMessages([]); await refreshView(); onChanged(); }}/>}
-  </section></VisibleReceipts>;
+  </section></VisibleReceipts></SecretaryReviews>;
 }
 
 /** The threads of the conversation, filtered as Google Chat's, or the files sent in it (CHAT-022, CHAT-045). */

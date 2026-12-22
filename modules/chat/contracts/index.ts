@@ -59,6 +59,7 @@ export interface HistoryGrant { mode: HistoryMode; count?: number }
 export const CONVERSATION = "chat.conversation";
 /** A message as a source of the content index, found by its id (KG1); what may read it is its conversation's matter. */
 export const MESSAGE = "chat.message";
+export const SECRETARY_TASK = "chat.secretary.prepare";
 export const MESSAGE_CREATED = "chat.message.created";
 /** A person's own part of Chat: their read positions, notifications and preferences, which only they read (CHAT-081). */
 export const INBOX = "chat.inbox";
@@ -926,6 +927,8 @@ export interface SpaceDigest { id: string; conversation: string; period: string;
 export interface HistoryPolicy { offers: HistoryMode[]; mode: HistoryMode; count: number; maxCount: number; locked: boolean }
 
 export interface SpaceSettings {
+  /** Personal secretaries may be addressed here only after a manager opts in. */
+  personalSecretaries?: boolean;
   /** Whether members, and not only managers, may add people. */
   membersMayAdd: boolean;
   /** Who may mention everyone. */
@@ -939,7 +942,15 @@ export interface SpaceSettings {
 }
 export const defaultSpaceSettings: SpaceSettings = { membersMayAdd: true, everyone: "members" };
 
+export interface ChatSecretary {
+  id: string;
+  name: string;
+  face?: AgentFace;
+}
+
 export interface ConversationView {
+  /** Available only to the signed-in owner in the open conversation. */
+  secretary?: ChatSecretary;
   id: string;
   /** On request, validates the reader's latest plain timeline page against chat.message.list. */
   timelineRevision?: string;

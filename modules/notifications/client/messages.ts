@@ -137,6 +137,8 @@ export default {
   "notifications.attention.reviewRequired": "Open details to review before confirming.",
   "notifications.review.hide": "Keep in notifications",
   "notifications.attention.moreFacts": "{count, number} more",
+  "notifications.attention.viewResult": "View result",
+  "notifications.attention.openConversation": "Open conversation",
   "notifications.attention.viewDetails": "View details",
   "notifications.attention.urgent": "Urgent",
   "notifications.attention.important": "Important",

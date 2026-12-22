@@ -68,7 +68,7 @@ const VoiceRecorder = lazy(() => import("./VoiceRecorder"));
 
 const emojiPattern = draftPattern(animatedEmoji);
 
-interface MentionOption extends ChatPerson { kind: "person" | "connector" | "organizationAgent" | "agent" | "everyone"; detail?: string; disabled?: boolean; face?: AgentFace; owner?: AgentOwnerBadge; personalAgent?: boolean; organizationAgent?: boolean }
+interface MentionOption extends ChatPerson { secretary?: true; kind: "person" | "connector" | "organizationAgent" | "agent" | "everyone"; detail?: string; disabled?: boolean; face?: AgentFace; owner?: AgentOwnerBadge; personalAgent?: boolean; organizationAgent?: boolean }
 
 function hasDraggedFiles(transfer: DataTransfer | null): boolean {
   if (!transfer) return false;
@@ -298,6 +298,10 @@ export function Composer({ workspace, activeSurface, appPicker, meetingPicker, o
     if (!isEphemeral && conversation.may.mentionEveryone.allowed && "all".startsWith(query)) {
       options.push({ kind: "everyone", id: "all", name: t("chat.everyone") });
     }
+    const secretary = !editing && !isEphemeral && !writing.picked.some(pick => pick.secretary) && conversation.secretary;
+    if (secretary && secretary.name.toLowerCase().includes(query)) {
+      options.push({ ...secretary, kind: "agent", secretary: true, personalAgent: true, detail: t("chat.secretary.pick") });
+    }
     // The space's own agent acts on a member's message that mentions it (AGH-202).
     const own = isEphemeral ? undefined : conversation.agent;
     if (own && own.name.toLowerCase().includes(query)) {
@@ -314,7 +318,8 @@ export function Composer({ workspace, activeSurface, appPicker, meetingPicker, o
       options.push({ kind: "connector", id: app.id, name: app.name, detail, disabled });
     }
   }
-  const firstApp = options.findIndex(option => option.kind === "agent" || option.kind === "organizationAgent" || option.kind === "connector");
+  const firstAgent = options.findIndex(option => option.kind === "agent" || option.kind === "organizationAgent");
+  const firstApp = options.findIndex(option => option.kind === "connector");
   const active = Math.min(mention?.index ?? 0, options.length - 1);
   useEffect(() => {
     if (active >= 0) document.getElementById(`${pickerId}-${active}`)?.scrollIntoView({ block: "nearest" });
@@ -337,7 +342,7 @@ export function Composer({ workspace, activeSurface, appPicker, meetingPicker, o
     const caret = mention.start + mention.query.length + 1;
     const next = editedRange(mention.start, caret, `@${name} `);
     const ref = option.kind === "everyone" ? undefined : { kind: option.kind, id: option.id, resource: { workspace, type: CONVERSATION, id: conversation.id } };
-    next.picked.push({ ref, start: mention.start, length: name.length + 1 });
+    next.picked.push({ ref, ...(option.secretary && { secretary: true as const }), start: mention.start, length: name.length + 1 });
     const at = mention.start + name.length + 2;
     commit(next, at);
     setMention(undefined);
@@ -839,7 +844,7 @@ export function Composer({ workspace, activeSurface, appPicker, meetingPicker, o
   function draftOf(from: ComposerDraft = writing): Draft {
     const { text, picked } = from;
     const everyone = conversation.may.mentionEveryone.allowed && picked.some((entry) => entry.ref === undefined);
-    const mentions = picked.flatMap(({ ref, start, length }) => ref ? [{ ref, start, length }] : []).sort((a, b) => a.start - b.start);
+    const mentions = picked.flatMap(({ ref, start, length, secretary }) => ref ? [{ ref, start, length, ...(secretary && { secretary }) }] : []).sort((a, b) => a.start - b.start);
     const readyFiles = isEphemeral ? [] : readyAttachmentIds(attached);
     const detected = isEphemeral ? [] : extractWorkspaceLinks(text, { limit: 5 });
     const keptLinks: StoredResourceLink[] | undefined = detected.length > 0
@@ -1032,8 +1037,8 @@ export function Composer({ workspace, activeSurface, appPicker, meetingPicker, o
     {completion.menu}
     {mention && options.length > 0 && <div className="ch-mentions" role="listbox" id={pickerId} aria-label={t("chat.mentionSomeone")}>
       {options.map((option, index) => {
-        const heading = index === firstApp ? "chat.mentionApps" : index === 0 ? "chat.people" : undefined;
-        return <Fragment key={`${option.kind}:${option.id}`}>
+        const heading = index === firstAgent ? "chat.agents" : index === firstApp ? "chat.mentionApps" : index === 0 ? "chat.people" : undefined;
+        return <Fragment key={`${option.secretary ? "secretary" : option.kind}:${option.id}`}>
           {heading && <div className="ch-mention-heading" role="presentation">{t(heading)}</div>}
           <div id={`${pickerId}-${index}`} role="option" aria-selected={index === active && !option.disabled} aria-disabled={option.disabled || undefined} title={option.disabled ? option.detail : undefined}
             onMouseDown={(event) => event.preventDefault()} onClick={() => choose(option)}>

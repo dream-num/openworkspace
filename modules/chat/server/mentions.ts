@@ -9,6 +9,8 @@ import type { Mentionable } from "@open-workspace/server-core/mentionable";
 import type { StoredConversation } from "./repository.ts";
 
 export const personWriting = (context: ExecutionContext) => context.actor.kind === "person" && !context.actor.agent;
+export const mayAddressSecretary = (context: ExecutionContext) =>
+  personWriting(context) && !context.delegation && !context.taskId && (context.channel === "http" || context.channel === "page");
 export const offersApps = (context: ExecutionContext, conversation: StoredConversation) =>
   personWriting(context) && context.role !== "guest" && !conversation.encrypted && conversation.kind !== "ephemeral";
 
@@ -21,7 +23,9 @@ const key = (ref: Pick<MentionRef, "kind" | "id">) => ref.kind + ":" + ref.id;
 export async function referenceNames(context: ExecutionContext, mentions: Mention[], registry?: CapabilityRegistry, connectors?: Mentionable, draft = false, names = new Map<string, string>()) {
   const ids = new Set<string>();
   const apps = new Set<string>();
-  for (const { ref } of mentions) {
+  for (const { ref, secretary } of mentions) {
+    // Personal mentions carry their selected display name and are checked against the owner's account in checkDraft.
+    if (secretary) continue;
     // A name already known, as the space's own agent's is, is not asked of the directory.
     if ((ref.kind === "group" || ref.kind === "agent") && !names.has(key(ref))) ids.add(ref.id);
     if (ref.kind === "connector") apps.add(ref.id);
@@ -53,7 +57,7 @@ export async function referenceNames(context: ExecutionContext, mentions: Mentio
  */
 export async function nameSpaceAgent(mentions: Mention[], spaceAgent?: () => Promise<{ id: string; name: string } | undefined>) {
   const names = new Map<string, string>();
-  if (!spaceAgent || !mentions.some(({ ref }) => ref.kind === "agent")) return names;
+  if (!spaceAgent || !mentions.some(({ ref, secretary }) => !secretary && ref.kind === "agent")) return names;
   const agent = await spaceAgent();
   if (agent) names.set(key({ kind: "agent", id: agent.id }), agent.name);
   return names;
@@ -90,8 +94,8 @@ export async function draftMentions(context: ExecutionContext, conversation: Sto
     if (!recipient || text.slice(choice.start, choice.start + choice.length) !== "@" + recipient.name) throw new WorkspaceError("invalid_input", "Select an available organization agent in this space.");
     names.set(key(choice.ref), recipient.name);
   }
-  for (const { ref } of picked) {
-    if (ref.kind !== "person" && !names.has(key(ref))) {
+  for (const { ref, secretary } of picked) {
+    if (!secretary && ref.kind !== "person" && !names.has(key(ref))) {
       const reason = ref.kind === "connector" ? "This connector is not admitted for you in Chat." : "Choose an entry from your directory.";
       throw new WorkspaceError("invalid_input", reason);
     }
@@ -107,10 +111,10 @@ export function displayMentions(text: string, mentions: Mention[], people: Map<s
   for (const mention of [...mentions].sort((a, b) => a.start - b.start)) {
     if (mention.start < end || !mentionsFit(text, [mention])) continue;
     const { ref } = mention;
-    const name = ref.kind === "organizationAgent" ? text.slice(mention.start + 1, mention.start + mention.length)
+    const name = mention.secretary || ref.kind === "organizationAgent" ? text.slice(mention.start + 1, mention.start + mention.length)
       : (ref.kind === "person" ? people.get(ref.id)?.name : names.get(key(ref))) ?? ref.id;
     displayed += text.slice(end, mention.start);
-    placed.push({ ref, start: displayed.length, length: name.length + 1 });
+    placed.push({ ...mention, ref, start: displayed.length, length: name.length + 1 });
     displayed += "@" + name;
     end = mention.start + mention.length;
   }
