@@ -166,8 +166,12 @@ test("a shared drive retains files when its last manager leaves and an administr
 
   const copySetting = "Allow viewers and commenters to download, print and copy";
   const copies = hedy.getByRole("switch", { name: copySetting });
+  await hedy.setViewportSize({ width: 390, height: 844 });
+  const copyLabel = hedy.getByRole("rowheader", { name: copySetting });
+  await expect.poll(() => copyLabel.evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
   await copies.click();
   await expect(copies).not.toBeChecked();
+  await hedy.setViewportSize({ width: 1440, height: 900 });
   await hedy.getByRole("textbox", { name: `Why ${copySetting} is locked` }).fill("Keep research in the Drive");
   await hedy.getByRole("button", { name: `Lock ${copySetting}` }).click();
   await expect(hedy.getByText("Locked by Hedy Lamarr: Keep research in the Drive")).toBeVisible();

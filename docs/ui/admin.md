@@ -141,7 +141,7 @@ The [Google Workspace administrator guide](https://knowledge.workspace.google.co
 
 Open Workspace's Apps › Manage shared drives page uses the Admin console's existing table and settings controls. The list can show archived Drives alongside active ones, with the same recovery workflow. The recovery scenario starts with the filter for Drives without managers, opens the members view, and appoints a manager without opening a file. Administrators can remove inactive memberships while guest policy or organization membership blocks access. The settings view covers the ceilings and locks listed in [Drive's design](../../modules/drive/DESIGN.md#team-drive-roles-w15).
 
-The existing Open Workspace Admin pages are the visual reference for this screen. The interactions follow the public Google guide. The workspace implementation was checked on 2026-11-22 in the light theme at 1440×900 and 390×844. At the narrower width, the Settings rows stack the lock controls below each label and checkbox, fitting within their 241px container. The members table scrolls within its container when needed.
+The existing Open Workspace Admin pages are the visual reference for this screen. The interactions follow the public Google guide. At 390 × 844, long setting names wrap beside their switches. The lock controls use the full row below them. The members table scrolls within its container when needed.
 
 ## Developer tools (X5)
 

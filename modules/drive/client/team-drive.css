@@ -43,6 +43,7 @@
   .td-admin .td-settings thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .td-admin .td-settings tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; border-bottom: 1px solid var(--ow-color-divider-subtle); }
   .td-admin .td-settings tbody tr:last-child, .td-admin .td-settings tbody :is(th, td) { border: 0; }
+  .td-admin .td-settings tbody th[scope=row] { width: auto; white-space: normal; overflow-wrap: anywhere; }
   .td-admin .td-settings tbody td:last-child { grid-column: 1 / -1; padding-top: 0; }
 }
 
