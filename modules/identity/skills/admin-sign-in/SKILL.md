@@ -32,14 +32,14 @@ How people sign in is the **deployment's**: variables of the server, read when i
 ### The company's directory, by OpenID Connect
 
 1. The administrator registers the workspace at the provider (Outside the workspace, 1) and gives you the issuer's address and the client id. Neither is a secret. The client secret never comes here.
-2. On the server's machine, whoever runs it sets, where the server reads its variables (the deployment's environment file; `.env.local` in a copy of the repository): `WORKSPACE_AUTH=oidc`, `WORKSPACE_URL` (the address people open, https), `WORKSPACE_OIDC_ISSUER`, `WORKSPACE_OIDC_CLIENT_ID`, `WORKSPACE_OIDC_CLIENT_SECRET` (left out for a public client), optionally `WORKSPACE_OIDC_NAME` (the name on the sign-in button) and `WORKSPACE_OIDC_DOMAINS`. With a provider anyone can register at, such as Google, `WORKSPACE_OIDC_DOMAINS` is not optional: without it anyone can sign in.
+2. On the server's machine, whoever runs it sets, where the server reads its variables (the deployment's environment file; `.env.local` in a copy of the repository): `WORKSPACE_AUTH=oidc`, optionally `WORKSPACE_URL` to fix the primary HTTPS address, `WORKSPACE_OIDC_ISSUER`, `WORKSPACE_OIDC_CLIENT_ID`, `WORKSPACE_OIDC_CLIENT_SECRET` (left out for a public client), optionally `WORKSPACE_OIDC_NAME` (the name on the sign-in button) and `WORKSPACE_OIDC_DOMAINS`. With a provider anyone can register at, such as Google, `WORKSPACE_OIDC_DOMAINS` is not optional: without it anyone can sign in.
 3. They restart the server. Settings that do not add up stop it at start with the reason; it never runs open.
 4. **The first administrator**, where nobody administers yet: on the server's machine, `pnpm admin:first <address>` with the server's settings. The address becomes its person's at their first sign-in. It runs once.
-5. Check the redirect address with the administrator: the server prints it at start, and it is `<origin of WORKSPACE_URL>/workspace-api/sign-in/oidc/callback`.
+5. Check the redirect address with the administrator: the server prints it at start, and it is `<primary origin>/workspace-api/sign-in/oidc/callback`.
 
 ### Accounts of the workspace's own
 
-1. On the server's machine: `WORKSPACE_AUTH=accounts`, `WORKSPACE_URL`, and a restart. With the `WORKSPACE_OIDC_` variables beside it, the company's provider is offered as well.
+1. Set `WORKSPACE_AUTH=accounts` and restart. Check the primary address with `capability:workspace.address.get`. Use Admin › Account › HTTPS and device trust to confirm a proxy address or set `WORKSPACE_URL` at deployment. With the `WORKSPACE_OIDC_` variables beside it, the company's provider is offered as well.
 2. The first administrator: `pnpm admin:first <address>` prints a link that makes their account once, within 24 hours. The link is a secret: it is theirs to open, not yours to see.
 3. Accounts come from invitations. `capability:organization.invitation.create` with the address and role invites someone; where the workspace sends no mail yet (see `admin-workspace-mail`), the administrator takes a link to share in Admin › Directory › Users instead. Do not ask for `link: true` yourself: the answer would carry a single-use link into this conversation.
 4. Someone locked out: an administrator issues a recovery link in Admin › Directory › Users, shown once. The last owner runs `pnpm account:recover <address>` on the server's machine.
@@ -147,8 +147,8 @@ Each is a `WORKSPACE_` variable of the server, read at the next start, and holds
 ## Outside the workspace
 
 1. **At the identity provider**, in its administration console, a new application of the kind web application that signs in with OpenID Connect and the authorization code flow:
-   - redirect (callback) address: `<origin of WORKSPACE_URL>/workspace-api/sign-in/oidc/callback`, exactly;
-   - back-channel logout address: `<WORKSPACE_URL>/workspace-api/sign-in/oidc/back-channel-logout`, so that signing out or being disabled at the provider ends the person's sessions and their apps' tokens here;
+   - redirect (callback) address: `<primary origin>/workspace-api/sign-in/oidc/callback`, exactly;
+   - back-channel logout address: `<primary origin>/workspace-api/sign-in/oidc/back-channel-logout`, so that signing out or being disabled at the provider ends the person's sessions and their apps' tokens here;
    - scopes: `openid`, `profile`, `email`; the address must come verified.
    Copy the issuer's address (the one whose `/.well-known/openid-configuration` answers) and the client id for step 2. The client secret is copied by the server's administrator straight into the server's variables.
 2. **At the domain's DNS host**: the TXT record `capability:organization.domain.add` answered, at the host and with the value it names.

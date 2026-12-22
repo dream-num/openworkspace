@@ -74,6 +74,8 @@ The two services exchange SRTP offers via the authenticated control plane. The f
 
 `signaling.ts` accepts the WebSocket at `/workspace-api/rtc/signaling`.
 
+For [Meet visitors](../meet/DESIGN.md#visitors-without-an-account), the guest connection ignores any workspace session. A single-use grant for a visitor identifies the caller and organization before the usual grant consumption and call checks. The meeting origin rechecks the invitation on media lease renewal (RTC-022, RTC-026).
+
 | Check | Where | Refusal |
 | --- | --- | --- |
 | Who is calling | The connection's cookie or bearer token, when it is accepted; a page of another site is refused | `unauthenticated`, `forbidden`, as a `closed` message |

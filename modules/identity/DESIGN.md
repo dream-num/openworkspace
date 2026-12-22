@@ -2,6 +2,10 @@
 
 How this part is built. What it owns and where it stands is in [README.md](README.md); the steps are in [PLAN.md](PLAN.md). Nothing here is built unless the README's "Today" line says so.
 
+## Workspace origin
+
+The [primary address](../../docs/decisions/0134-workspace-address.md) supplies the issuer, redirect targets and links sent by email. A browser at a configured alias proves its identity at that origin. Passkeys and browser-bound credentials use its own hostname and origin. Redirect-based sign-in starts on the primary host so the callback sees its attempt cookie.
+
 ## Shape
 
 `contracts/` (models, service interface, capability and event definitions), `server/`, `client/`. The server side holds the sign-in providers and the token service.

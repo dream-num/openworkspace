@@ -35,6 +35,10 @@ A visitor supplies the published page identifier. These routes work without a wo
 
 Availability and reservation also use the registry for authenticated programs as described below. A recipient with a matching verified account in the workspace can use the booking reference from their signed-in confirmation link with `calendar.booking.get` and `calendar.booking.cancel`. Their Copilot can propose cancelling the same reference and waits for confirmation under the default policy. The separate guest link continues to work for recipients without a verified account. Only the two guest HTTP routes accept its private credential.
 
+## External guests
+
+For COM-07, GLB-028 and BP2, an editor can add an external address in Guests or supply `externalAttendees` on `calendar.event.create` and `calendar.event.update`. The address receives its own calendar invitation. To include a private link and passcode, [enable visitor access](../../docs/guides/workspace-mail.md#inviting-a-visitor-to-a-meeting) and attach a meeting. The same policy applies to published booking pages.
+
 ## Owns
 
 - Calendars and events in the workspace's own database, behind the calendar contract; outside providers (CalDAV, Google, Microsoft) later

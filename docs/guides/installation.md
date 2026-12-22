@@ -49,6 +49,22 @@ You can install and run the workspace without a model. Both public deployments a
 
 Shared storage works on a single server. Several servers sharing one workspace still require collaboration across servers.
 
+## Workspace address
+
+Start normally on one machine. The platform uses `http://localhost:<port>` for a loopback listener. For a specific LAN address it uses that host. With `HOST=0.0.0.0` or `HOST=::` it suggests the first non-loopback IPv4 address. Check the selection on a machine with multiple network interfaces or in a container. Keep accountless local mode private.
+
+In **Admin › Account › HTTPS and device trust › Workspace address**, check the active address and its source. Leave **Automatic** selected for a direct installation. For a domain already open in the browser, check **Remember** and save. To use a different public domain while working on a LAN, choose **Manual** and enter its full origin, for example `https://team.example.org`. Under **Advanced network settings**, keep any other address people still use as an exact trusted address. Include the scheme and nonstandard port. Aliases each have their own browser sessions. Use HTTPS for both addresses when the primary site uses secure cookies.
+
+Restart the server and its workers after saving. The active address supplies links for invitations, appointments, file sharing, account recovery and sign-in callbacks. Update registered callback addresses when changing domains. A previously sent link keeps its original address. Use the connectivity link from an external network to check web access. A working web endpoint alone does not verify SMTP delivery, call media ports or TURN.
+
+| Deployment input | Use |
+| --- | --- |
+| `WORKSPACE_URL` or `workspace.url` | Optional fixed origin. This overrides Admin, managed public HTTPS and detection. A cluster falls back to its join address. |
+| `WORKSPACE_TRUSTED_ORIGINS` or `workspace.trustedOrigins` | Additional exact origins, for example `https://office.example.org`. |
+| `WORKSPACE_TRUSTED_PROXIES` or `workspace.trustedProxies` | IP addresses or CIDR ranges of the immediate reverse proxies. By default no forwarded headers are trusted. |
+
+Use comma-separated lists in the environment and arrays in the deployment file. Set the same primary address and aliases across a cluster and configure each node's proxy peers. For a reverse proxy, preserve the external host and overwrite `X-Forwarded-Host` and `X-Forwarded-Proto` at the trusted hop. For an installation with its own accounts, a trusted HTTPS request can open setup before the address has been confirmed. Confirm the domain in Admin so that later emails use it. Alternatively, set `WORKSPACE_URL` before startup. Server core never saves a hostname based on an incoming request.
+
 ## Public HTTPS and private device enrollment
 
 In **Admin › Account › HTTPS and device trust**, a deployment administrator can request a certificate for one public domain on a single-machine installation with an accounts-based API and collaboration service on `127.0.0.1`. Choose a separate public TCP port, the ACME account email and DNS provider. Cloudflare uses a zone-scoped token with DNS Edit and Zone Read. AliDNS uses an access key ID and secret authorized for the relevant zone. Saving seals the credential on this installation. A different domain, provider or account requires a new credential. After first production issuance, the panel indicates when to restart the workspace service so its sign-in origin, MCP address and live updates use the confirmed public URL. Register the new callback with any external identity provider first. A subsequent host-level override takes precedence. Point the domain and the external port mapping at this host, and allow that TCP port through the firewall. The Calls page reports the signed media node's actual UDP/TCP ports.
@@ -95,7 +111,7 @@ Open `https://192.168.1.20:3443` in an enrolled browser. The server uses workspa
 
 The running LAN listener renews the 90-day certificate during the last third of its validity and applies it to new connections. To rotate it immediately, run `ows https renew --data ./workspace-data` as the service account. Enrolled browsers keep their existing trust. Removing the imported root from the browser removes that installation's trust. Further device enrollment and DNS certificate qualification are tracked in [BP1](https://github.com/dream-num/openworkspace/issues/530).
 
-For an installed system service, initialize HTTPS for its data directory **as the service account**, then set `WORKSPACE_SERVICE_LAN_HTTPS=true` in the service's private environment file. The deployment JSON file also accepts `workspace.service.lanHttps` as a boolean. The environment takes precedence. Restart the service. It advertises the enrolled origin and keeps its plain backend on loopback. A staged service upgrade keeps the same environment file. It checks on startup and twice daily, and watches for a manually renewed certificate. If renewal fails, the listener keeps its working certificate and reports the failure. Restore the issuer key and its permissions before the current certificate expires. To turn the LAN listener off, set the value to `false` and restart. Browser enrollment uses only the public root above.
+For an installed system service, initialize HTTPS for its data directory **as the service account**, then set `WORKSPACE_SERVICE_LAN_HTTPS=true` in the service's private environment file. The deployment JSON file also accepts `workspace.service.lanHttps` as a boolean. The environment takes precedence. Restart the service. It uses the enrolled origin for links unless a public HTTPS listener or a manually selected HTTPS address takes priority. The enrolled LAN address remains available and the plain backend stays on loopback. A staged service upgrade keeps the same environment file. It checks on startup and twice daily, and watches for a manually renewed certificate. If renewal fails, the listener keeps its working certificate and reports the failure. Restore the issuer key and its permissions before the current certificate expires. To turn the LAN listener off, set the value to `false` and restart. Browser enrollment uses only the public root above.
 
 ### Allow LAN traffic through Linux firewalld
 
@@ -314,7 +330,7 @@ docker run -d --init -p 127.0.0.1:3010:3010 -v workspace-data:/data open-workspa
 
 The image holds every feature; `docker build --build-arg WORKSPACE_FEATURES=office,mail .` holds the core and those.
 
-Both examples open the port on the machine itself only. A workspace without accounts (`WORKSPACE_AUTH=local`) lets whoever reaches it in as its owner, so a server for other people sets up accounts first ([accounts.md](accounts.md)), sits behind a proxy with TLS, and has `WORKSPACE_URL` set to the address they open.
+Both examples open the port on the machine itself only. A workspace without accounts (`WORKSPACE_AUTH=local`) lets whoever reaches it in as its owner, so a server for other people sets up accounts first ([accounts.md](accounts.md)), sits behind a proxy with TLS, and uses the [workspace address](#workspace-address) its recipients can reach.
 
 ### Publishing images to Aliyun Container Registry
 

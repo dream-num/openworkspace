@@ -1,5 +1,7 @@
 # Admin
 
+Workspace address appears above certificate settings. The active origin, its source and a connection check share a row. The settings card uses the Admin 18/24 px heading, a 12 px corner radius and 24 px padding. At a content width of 660 px or less, padding drops to 16 px and fields stack. The proxy and alias fields stay collapsed until requested. Save activates on changes and Cancel restores the persisted values. This deployment control follows the workspace Admin form conventions and has no measured Google equivalent.
+
 The Admin console (`modules/admin/client`), against the Google Admin console. Built 2026-11-20 from the console's structure, the organization's pages 2026-11-21; the console itself was measured on 2026-11-23 in a Business Plus test organization ([below](#measured-on-2026-11-23)).
 
 The existing Open Workspace Admin pages remain the design reference for implementation. The measurements below document the comparison with Google.

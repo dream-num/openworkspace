@@ -6,6 +6,14 @@ How this part is built. What it owns and where it stands is in [README.md](READM
 
 `contracts/` (models, service interface, capability and event definitions), `server/`, `client/`. Calls, signaling and media are `modules/rtc`'s ([requirements, section 2](../../docs/requirements-rtc-meet.md#2-runtime-architecture-and-package-boundaries)); Meet keeps what makes a call a meeting.
 
+## Visitors without an account
+
+RTC-022 and RTC-026 follow [decision 0133](../../docs/decisions/0133-meeting-visitors.md). Migration 879 adds a nullable expiry to each database's existing external invitation. The lifetime extends one maximum RTC call (24 hours) past issue or the scheduled end, whichever is later. An invitation without a deadline cannot authorize a visitor. Meet derives a passcode per invitation from the deployment secret. The link contains the code and invitation ID. Revoking and issuing again changes both the invitation ID and password.
+
+Migration 880 adds a nullable shared link to the meeting on SQLite and PostgreSQL. It holds a generation ID, mode and expiry. Existing meetings acquire no shared link. Hosts and co-hosts issue one with `meet.guestlink.create` and withdraw it with `meet.guestlink.revoke`. Separate keys derive a URL token and a passcode from the generation ID. Only the explicit host action returns credentials. Ordinary meeting reads expose the policy and current mode to hosts. A change emits `meet.meeting.changed` and rechecks participants.
+
+`POST /workspace-api/meet-guests/join` takes the code, invitation ID or shared token, display name and, for a personal or password link, the passcode. The server reads the mode from the meeting. Each shared-link visitor receives a distinct identity scoped to the current generation. Approval uses the existing RTC waiting room and a chosen display name cannot satisfy a preapproval. Open entry also requires `meet.allowOpenGuestLinks`. Shared links are disabled under trusted-domain-only rules. Attempts are limited by address and invitation. The other visitor operations (`status`, `resume`, `leave`) take a sealed token for the guest's call. These endpoints serve only the recipient's browser and have no account or program session. Hosts use the existing registered invitation and revocation capabilities. The meeting origin checks the active invitation, current organization and meeting settings, and domain policy for admission and media lease renewal. RTC moderation and the waiting room still apply. A guest receives no permission to browse the workspace or read meeting artifacts.
+
 ## Contracts
 
 A sketch of the shape, not a published interface. Names are settled when the step that builds them starts.

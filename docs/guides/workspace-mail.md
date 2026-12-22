@@ -73,6 +73,15 @@ Open **Admin › Apps › Mail › Deliverability & DNS** (or run `mail.delivera
 
 On the same page, send a test message to an address. It is queued like any message and tried once. The page then shows when the last message was handed over, or the last failure with what the server said. `outbound.message.test` and `outbound.sender.get` do the same for a program, over HTTP, the command line, and MCP where the organization opened administration to apps.
 
+## Inviting a visitor to a meeting
+
+For a link you can send yourself, use [Meet guest links](../../modules/meet/README.md#inviting-visitors). The following steps apply only to personal invitations sent by email.
+
+1. Verify that outgoing mail works, the workspace's public URL is reachable, and the RTC media service is available for audio and video.
+2. In the organization's Meet settings, allow **Guests in meetings** and enable **Email personal guest passes** (`meet.guestPasscodes`, off by default). Allow guests on the meeting. Address restrictions still apply.
+3. In Calendar, type an external email under Guests and press Enter. Add Open Meet video conferencing and save. Alternatively, publish an appointment schedule and share its booking page. In a live meeting, hosts can invite an address directly from People.
+4. The visitor opens the private meeting link in the email, types a display name and the passcode, and selects **Join now**. The camera and microphone start off. Anyone with the whole email can use the invitation. Revoke it in People if it was forwarded.
+
 ## How a message leaves
 
 - `send` seals the message among the secrets and queues the task `outbound.message.send` in the queue `outbound.mail`. Nothing is sent in the request that asks.

@@ -15,6 +15,10 @@ Read from Google Meet's home page on 2026-11-20 in a window 2560×1313 CSS pixel
 | Nothing scheduled | An illustration; "No meetings scheduled for today" in 32px/40px/400 `#1f1f1f`; a line in 16px/24px `#444746`; a "New" button with its label in 16px/24px/500 `#0f5223` on the green of "New meeting" |
 | Notifications offer | A card at the bottom right in `#004a77` type with "Not now" and "Allow notifications" |
 
+## Visitor lobby
+
+The public invitation uses the Meet lobby preview. Display name and, when required, passcode use 16px text in 48px fields. Approval shows **Ask to join** and the existing waiting state. Other visitors use **Join now**. In the host's 400px joining dialog and in the call panels, guest access uses a 40px selector, 40px link field and buttons at least 40px high. These are workspace values. The Google reference has no equivalent passcode form in these measurements. The browser test checks the visitor lobby at 390px wide and the host's participant tiles on desktop.
+
 ## Workspace comparison
 
 When an urgent workspace notification is present, Google and Slack keep it in place from the home screen through the lobby, call and exit screen. On phones the call starts below the notice. On desktop the card floats above the control bar. Joining a call keeps the controls centred regardless of a pending notification. The join and leave checks in `tests/meet.spec.ts` cover both packs at 390, 1024 and 1440px.

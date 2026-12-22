@@ -20,6 +20,8 @@ Read from Google Calendar on 2026-11-20, week view, in a window 2560×1313 CSS p
 
 ## The event dialog
 
+External addresses use the same Guests field, list and remove control as members. Enter adds the typed email. The invitation flow adds no new dialog dimensions to the reference below.
+
 | Part | Google Calendar |
 | --- | --- |
 | Dialog | 448px wide, radius 28px, shadow `0 3px 4px rgba(0,0,0,.14), 0 3px 3px -2px rgba(0,0,0,.12), 0 1px 8px rgba(0,0,0,.2)`, next to the slot that was clicked. Close as a 28px round button at the top right |
@@ -122,7 +124,7 @@ The Google Calendar public appointment page measured on December 15, 2026 has a 
 
 The Google confirmation, upcoming appointment and cancellation dialogs measured 400 px across with 28 px corners and a date column beside the time range. The confirmation and cancellation marks sit inside a 68 px circle. The cancellation prompt opens on a second layer. Calendar keeps the private cancellation control behind the guest’s email link or verified account. It shows the visitor’s zone, the guest details on the private page and a struck-through title after cancellation. The meeting link appears only when a meeting exists.
 
-The [browser test](../../tests/calendar-booking.spec.ts) measures a 1392 px panel at 1440 × 900 and 374 px at 390 × 844, with 40 px starts. Calendar uses its own tokens and product credit. A published host name is opt-in, with a generated initial. The time zone remains selectable, repeated wall times retain offsets, and the workspace verification challenge stays in the dialog. The workspace does not reproduce Google's policy and feedback links.
+The [browser test](../../tests/calendar-booking.spec.ts) measures a 1392 px panel at 1440 × 900 and 374 px at 390 × 844, with 40 px starts. Calendar uses its own tokens and product credit. A published host name is opt-in and uses one 40 px initial beside the name. Host, title, duration and meeting details align with the calendar inset. The time zone has a globe and a picker indicator. Today has an outline, the selection is filled and other available days are tinted. On phones, 40 px month rows leave room for the first available start below the calendar. The time zone remains selectable, repeated wall times retain offsets, and the workspace verification challenge stays in the dialog. The workspace does not reproduce Google's policy and feedback links.
 
 On November 29, 2026, the public Google Calendar guest page and the workspace visitor page were compared in light Chrome at 1440 × 900. Google used a 1392 px availability panel with 24 px outer margins, an 8 px corner radius and a `#c4c7c5` border. The schedule title used 22 px type with a 28 px line height. The availability heading used 18 px type with a 24 px line height. A 230 × 196 px month grid sat beside seven day columns. An available time measured 133.7 × 40 px, with a 20 px radius and a `#747775` border. The earlier workspace version showed one day at a time. Its 864 px panel used the date and time-zone controls above the 44 px time buttons. The comparison covered the public list of available times. The public reference was linked from the [library service page](https://coffeyvillepl.org/services/).
 
