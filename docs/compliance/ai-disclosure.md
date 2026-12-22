@@ -5,18 +5,18 @@ This guide describes how Open Workspace implements marking, provenance, and tran
 > [!IMPORTANT]
 > This document is technical compliance documentation, not legal advice. Deploying organizations—especially those operating public-facing services, media publications, or regulated workflows in mainland China or the European Union—should review their exact provider vs. deployer obligations with qualified legal counsel.
 
-## 1. Regional Regulatory Regimes
+## 1. Regional disclosure settings
 
-Open Workspace resolves each organization's regulatory regime from its configured data region (`modules/region`, G9). Administrators view the active regime and locks in **Admin › Apps › AI disclosure** (`/#/admin/p/models.disclosure`).
+Open Workspace selects disclosure settings from the organization's configured data region (`modules/region`, G9). **Admin › Apps › AI disclosure** (`/#/admin/p/models.disclosure`) shows which controls the workspace locks. The table describes application behavior. Review the requirements for your deployment separately.
 
-| Regime | Region Match Examples | Legal Basis | Explicit Labels | Implicit Metadata (C2PA + GB 45438) | AI Interaction Disclosure | Admin Customization |
+| Policy | Region Match Examples | References | Explicit Labels | Implicit Metadata (C2PA + GB 45438) | AI Interaction Disclosure | Admin Customization |
 | --- | --- | --- | --- | --- | --- | --- |
 | `CN` | `cn-*`, mainland China places | *Measures for Labeling AI-Generated Synthetic Content* (2025-09-01) & **GB 45438-2025** | **Locked ON** | **Locked ON** | **Locked ON** | Styles/placement customizable; cannot disable; `serviceProviderCode` required |
 | `EU` | `eu-*`, EEA member states | *EU AI Act* (Regulation (EU) 2024/1689) **Article 50** (2026-08-02) | **Locked ON** for published media/text | **Locked ON** | **Locked ON** | Styles/placement customizable; cannot disable mandatory Art. 50 controls |
 | `JP` | `jp-*`, Japan | *AI Promotion Act* & METI/MIC transparency guidance | Default ON (unlocked) | Default ON (unlocked) | Default ON (unlocked) | Full customization of styles, placements, labels, and toggles |
 | `US` / `CA` / `OTHER` | `us-*`, `ca-*`, `local-primary`, other | Voluntary / sectoral transparency frameworks (e.g., NIST AI RMF) | Default ON (unlocked) | Default ON (unlocked) | Default ON (unlocked) | Full customization of styles, placements, labels, and toggles |
 
-Attempts to disable a legally locked setting via UI, HTTP API, or CLI (`models.disclosure.policy.set`) are refused with `403 forbidden` citing the applicable statute.
+The UI, HTTP API and CLI use `models.disclosure.policy.set`. The service returns `403 forbidden` for an attempt to disable a setting locked by the active regional policy.
 
 ## 2. Supported Standards & Format Matrix
 
