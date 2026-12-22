@@ -33,7 +33,7 @@ import type {
   RecordAiOutcomeInput, RecordCaptureResult, RecordTrajectoryInput,
 } from "@open-workspace/server-core/learning";
 import type { Memberships } from "@open-workspace/server-core/memberships";
-import { NO_MODEL_CONFIGURED_REASON, type GenerateInput, type GenerateResult } from "@open-workspace/server-core/models";
+import { modelSetupReason, type GenerateInput, type GenerateResult } from "@open-workspace/server-core/models";
 import type { ServerContext } from "@open-workspace/server-core/module";
 import type { Notifications } from "@open-workspace/server-core/notifications";
 import { applyComplementarySuppression, getMinimumGroupSize, smallGroupMessage, suppressSmallGroup, type MinimumGroupSizeService } from "@open-workspace/server-core/privacy";
@@ -1280,13 +1280,13 @@ export function createLearningService(options: LearningServiceOptions): Learning
     definition,
     availability: async (context) => {
       if (!(await modelConfigured(context.workspace))) {
-        return { state: "not_configured", reason: NO_MODEL_CONFIGURED_REASON };
+        return { state: "not_configured", reason: await modelSetupReason(context) };
       }
       return availability ? availability(context) : { state: "ready" };
     },
     run: (async (input: Input, context: ExecutionContext) => {
       if (!(await modelConfigured(context.workspace))) {
-        throw new WorkspaceError("not_configured", NO_MODEL_CONFIGURED_REASON);
+        throw new WorkspaceError("not_configured", await modelSetupReason(context));
       }
       return run(input, context);
     }) as Capability["run"],

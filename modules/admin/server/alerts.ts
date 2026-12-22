@@ -1,3 +1,5 @@
+import type { LocalizationService } from "@open-workspace/server-core/localization";
+import { texts } from "./texts.ts";
 import { randomUUID } from "node:crypto";
 import { personInPerson } from "@open-workspace/core/agent-delegation";
 import {
@@ -81,6 +83,7 @@ const SHARING_OR_INVITE_CAPS = new Set([
 const DOWNLOAD_CAPS = new Set(["drive.file.download", "office.document.export", "media.image.export"]);
 
 export interface SecurityAlertServiceOptions {
+  localization?: LocalizationService;
   repository?: SecurityAlertRepository;
   audit?: AuditRepository;
   events?: Events;
@@ -130,6 +133,7 @@ export function securityAlertService(options: SecurityAlertServiceOptions): {
       const at = Number.isFinite(Date.parse(event.time)) ? Date.parse(event.time) : now();
       const bucket = dayBucket(at);
       const ctx = systemContext(event.workspace, event.correlationid);
+      const t = await texts({ localization: await options.localization?.resolve({ workspace: event.workspace }).catch(() => undefined) });
       const data = (event.data ?? {}) as Record<string, unknown>;
 
       if (event.type === SAML_SIGN_IN_FAILED_AUDIT) {
@@ -141,8 +145,8 @@ export function securityAlertService(options: SecurityAlertServiceOptions): {
           kind: "saml_sso_failure",
           severity: "high",
           status: "open",
-          title: "SAML 2.0 sign-in failure",
-          summary: `A SAML sign-in attempt through provider ${provider} failed (${reason}).`,
+          title: t("admin.alertText.saml"),
+          summary: t("admin.alertText.provider", { provider, reason }),
           dedupeKey: `saml_sso_failure:${provider}:${bucket}`,
           resourceType: "identity.ssoprovider",
           resourceId: provider,
@@ -165,8 +169,8 @@ export function securityAlertService(options: SecurityAlertServiceOptions): {
           kind: "admin_privilege_granted",
           severity: "high",
           status: "open",
-          title: `Administrator privilege granted (${role})`,
-          summary: `Member ${userId} was assigned organization role "${role}" by ${event.actorid}.`,
+          title: t("admin.alertText.role", { role }),
+          summary: t("admin.alertText.granted", { user: userId, role, actor: event.actorid }),
           dedupeKey: `admin_privilege_granted:${userId}:${role}:${bucket}`,
           actorId: event.actorid,
           resourceType: "organization.member",
@@ -190,8 +194,8 @@ export function securityAlertService(options: SecurityAlertServiceOptions): {
           kind: "data_export_requested",
           severity: "medium",
           status: "open",
-          title: "Organization data export requested",
-          summary: `Export ${exportId} requested by ${requestedBy} covering ${apps.length ? apps.join(", ") : "organization data"}.`,
+          title: t("admin.alertText.export"),
+          summary: t("admin.alertText.request", { id: exportId, actor: requestedBy, scope: apps.length ? apps.join(", ") : t("admin.alertText.scope") }),
           dedupeKey: `data_export_requested:${exportId}`,
           actorId: requestedBy,
           resourceType: "admin.export",
@@ -307,6 +311,7 @@ export function securityAlertService(options: SecurityAlertServiceOptions): {
     }),
 
     make<{ windowMinutes?: number }>(securityAlertCapabilities.evaluate, async (input, context): Promise<AlertEvaluationResult> => {
+      const t = await texts(context);
       administering(context);
       const windowMinutes = input.windowMinutes ?? 60;
       const evaluatedAt = now();
@@ -373,8 +378,8 @@ export function securityAlertService(options: SecurityAlertServiceOptions): {
           kind: "brute_force_signin",
           severity: list.length >= BRUTE_FORCE_THRESHOLD * 2 ? "critical" : "high",
           status: "open",
-          title: `Repeated failed sign-ins (${list.length})`,
-          summary: `${actorName} (${actorId}) recorded ${list.length} failed authentication attempts within ${windowMinutes} minutes.`,
+          title: t("admin.alertText.signin", { count: list.length }),
+          summary: t("admin.alertText.attempts", { name: actorName, id: actorId, count: list.length, minutes: windowMinutes }),
           dedupeKey: `brute_force_signin:${actorId}:${bucket}`,
           actorId,
           actorName,
@@ -396,8 +401,8 @@ export function securityAlertService(options: SecurityAlertServiceOptions): {
           kind: "saml_sso_failure",
           severity: "high",
           status: "open",
-          title: "SAML 2.0 sign-in failure",
-          summary: `${list.length} SAML sign-in failure(s) detected for provider ${provider}.`,
+          title: t("admin.alertText.saml"),
+          summary: t("admin.alertText.samlFailures", { count: list.length, provider }),
           dedupeKey: `saml_sso_failure:${provider}:${bucket}`,
           resourceType: "identity.ssoprovider",
           resourceId: provider,
@@ -421,8 +426,8 @@ export function securityAlertService(options: SecurityAlertServiceOptions): {
           kind: "untrusted_domain_sharing_refused",
           severity: "medium",
           status: "open",
-          title: "External sharing or invitation refused",
-          summary: `${actorName} (${actorId}) had ${list.length} sharing or external invitation attempt(s) refused by policy.`,
+          title: t("admin.alertText.refused"),
+          summary: t("admin.alertText.policy", { name: actorName, id: actorId, count: list.length }),
           dedupeKey: `untrusted_domain_sharing_refused:${actorId}:${bucket}`,
           actorId,
           actorName,
@@ -447,8 +452,8 @@ export function securityAlertService(options: SecurityAlertServiceOptions): {
           kind: "mass_download",
           severity: list.length >= MASS_DOWNLOAD_THRESHOLD * 3 ? "critical" : "high",
           status: "open",
-          title: `Unusual download volume (${list.length} files)`,
-          summary: `${actorName} (${actorId}) downloaded or exported ${list.length} files within ${windowMinutes} minutes.`,
+          title: t("admin.alertText.downloads", { count: list.length }),
+          summary: t("admin.alertText.downloaded", { name: actorName, id: actorId, count: list.length, minutes: windowMinutes }),
           dedupeKey: `mass_download:${actorId}:${bucket}`,
           actorId,
           actorName,
@@ -468,8 +473,8 @@ export function securityAlertService(options: SecurityAlertServiceOptions): {
           kind: "data_export_requested",
           severity: "medium",
           status: "open",
-          title: "Organization data export requested",
-          summary: `${record.actor.name} (${record.actor.id}) requested organization data export ${exportId}.`,
+          title: t("admin.alertText.export"),
+          summary: t("admin.alertText.requested", { name: record.actor.name, id: record.actor.id, exportId }),
           dedupeKey: `data_export_requested:${exportId}`,
           actorId: record.actor.id,
           actorName: record.actor.name,
@@ -498,8 +503,8 @@ export function securityAlertService(options: SecurityAlertServiceOptions): {
             kind: "admin_privilege_granted",
             severity: "high",
             status: "open",
-            title: `Administrator privilege granted (${role})`,
-            summary: `${record.actor.name} updated member ${targetId} who holds organization role "${role}".`,
+            title: t("admin.alertText.role", { role }),
+            summary: t("admin.alertText.updated", { name: record.actor.name, id: targetId, role }),
             dedupeKey: `admin_privilege_granted:${targetId}:${role}:${bucket}`,
             actorId: record.actor.id,
             actorName: record.actor.name,

@@ -1,3 +1,5 @@
+import type { LocalizationService } from "@open-workspace/server-core/localization";
+import { texts, type Text } from "./texts.ts";
 import { createHash, createHmac, randomBytes, randomInt, randomUUID, timingSafeEqual } from "node:crypto";
 import { join } from "node:path";
 import { API } from "@open-workspace/core/api";
@@ -28,6 +30,7 @@ const missing = () => new WorkspaceError("not_found", "This booking page is unav
 const unavailable = () => new WorkspaceError("unavailable", "The calendar's availability could not be checked. Try again later.");
 
 interface PublicBookingOptions {
+  localization?: LocalizationService;
   repository: CalendarRepository;
   time: ITimeService;
   memberships?: Memberships;
@@ -42,7 +45,7 @@ interface PublicBookingOptions {
   events: Events;
 }
 
-export function publicBookings({ repository, time, tasks, memberships, addresses, busySources, isOn, origin, meetings, meetingSync, mail, events }: PublicBookingOptions) {
+export function publicBookings({ repository, localization, time, tasks, memberships, addresses, busySources, isOn, origin, meetings, meetingSync, mail, events }: PublicBookingOptions) {
   async function active(store: CalendarRepository, publicId: string, workspace?: string) {
     const schedule = await store.publishedSchedule(publicId);
     if (!schedule || workspace !== undefined && schedule.workspace !== workspace) throw missing();
@@ -125,9 +128,12 @@ export function publicBookings({ repository, time, tasks, memberships, addresses
     }) };
   }
 
-  function details(booking: GuestAppointmentRecord) {
+  // An external guest has no workspace preferences. Use the same organization default for every delivery.
+  const guestTexts = async (workspace: string) => texts({ localization: await localization?.resolve({ workspace }).catch(() => undefined) });
+
+  function details(t: Text, booking: GuestAppointmentRecord) {
     const { title, start, end, timeZone, name, email } = booking;
-    return [title, `${time.toLocal(start, timeZone)} – ${time.toLocal(end, timeZone)} (${timeZone})`, "Booked by", name, email];
+    return [title, `${time.toLocal(start, timeZone)} – ${time.toLocal(end, timeZone)} (${timeZone})`, t("calendar.bookMail.by"), name, email];
   }
 
   // A delivery is part of the original reservation, even if the public page is later withdrawn.
@@ -160,8 +166,9 @@ export function publicBookings({ repository, time, tasks, memberships, addresses
           !(await memberships?.of(calendar.owner))?.some(row => row.id === workspace && row.role !== "guest")) return;
         const join = current.meetingCode && event.attachments?.some(item => item.id === current.meeting && item.type === appointmentMeetingType)
           ? new URL(`/#/meet/${current.meetingCode}`, origin).href : undefined;
-        await send({ to: current.email, subject: `${current.title} — appointment reminder`,
-          text: ["Appointment reminder", ...details(current), current.description, join, "To change this appointment, use your original confirmation email."].filter(Boolean).join("\n") });
+        const t = await guestTexts(workspace);
+        await send({ to: current.email, subject: t("calendar.bookMail.reminder", { title: current.title }),
+          text: [t("calendar.bookMail.heading"), ...details(t, current), current.description, join, t("calendar.bookMail.change")].filter(Boolean).join("\n") });
         // Retire earlier leads too. Other workers can claim those stale jobs after this transaction.
         await store.putBooking({ ...current, reminderMinutes: current.reminderMinutes?.filter(value => value < lead) });
       };
@@ -241,11 +248,12 @@ export function publicBookings({ repository, time, tasks, memberships, addresses
         }
         const manage = new URL(`/#/bookings/manage/${secret}`, origin).href;
         const signedIn = new URL(`/#/calendar/booking/${booking.id}`, origin).href;
-        await send({ to: input.email, subject: `${schedule.title} — booking confirmation`,
+        const t = await guestTexts(booking.workspace);
+        await send({ to: input.email, subject: t("calendar.bookMail.confirmation", { title: schedule.title }),
           calendar: invitation(booking, "REQUEST", join),
-          text: [...details(booking), ...(schedule.description ? [schedule.description] : []), ...(join ? ["Sign in to join with Open Meet:", join] : []),
-            "Keep this message private. Anyone with the guest link can cancel your appointment.",
-            "Manage with your private guest link:", manage, "Manage with your verified workspace account:", signedIn].join("\n") });
+          text: [...details(t, booking), ...(schedule.description ? [schedule.description] : []), ...(join ? [t("calendar.bookMail.join"), join] : []),
+            t("calendar.bookMail.privacy"),
+            t("calendar.bookMail.guest"), manage, t("calendar.bookMail.account"), signedIn].join("\n") });
         return receipt(booking);
       };
       return memberships?.withTransactionReads ? memberships.withTransactionReads(commit) : commit();
@@ -269,8 +277,9 @@ export function publicBookings({ repository, time, tasks, memberships, addresses
   async function cancelled(previous: GuestAppointmentRecord): Promise<ManagedBooking> {
     if (!previous.cancelled) {
       const { workspace, id, email, title } = previous;
-      await mail()?.send({ workspace, to: email, subject: `${title} — appointment cancelled`,
-        text: ["Appointment cancelled", ...details(previous)].join("\n"), calendar: invitation(previous, "CANCEL"),
+      const t = await guestTexts(workspace);
+      await mail()?.send({ workspace, to: email, subject: t("calendar.bookMail.cancelled", { title }),
+        text: [t("calendar.bookMail.cancel"), ...details(t, previous)].join("\n"), calendar: invitation(previous, "CANCEL"),
       }, { idempotencyKey: `calendar:booking:${id}:cancelled` }).catch(() => {});
     }
     return { ...receipt(previous), cancelled: true };

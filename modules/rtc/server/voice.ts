@@ -1,3 +1,4 @@
+import { texts } from "./texts.ts";
 import { createHash, createHmac, randomUUID } from "node:crypto";
 import { CALL_RESOURCE, callOver, type ListeningState, type ParticipantView } from "@open-workspace/core/call";
 import { CALL_AGENT_DEFAULTS, type AgentBlock, type AgentState, type CallAgentFloor, type CallAgentStage, type Caption } from "@open-workspace/core/call-agent";
@@ -1404,8 +1405,8 @@ export function createCallVoice(options: CallVoiceOptions) {
   async function speakingAvailable(context: ExecutionContext): Promise<Availability> {
     const callsReady = await callsAvailable(context);
     if (callsReady.state !== "ready") return callsReady;
-    if (!await voiceClient()) return { state: "not_configured", reason: "This workspace has no call voice service, so an agent cannot speak into a call. An administrator sets its address and secret." };
-    if (!await media.configured()) return { state: "not_configured", reason: "This workspace has no media service, so an agent cannot speak into a call." };
+    if (!await voiceClient()) return { state: "not_configured", reason: (await texts(context))("rtc.voice.missing") };
+    if (!await media.configured()) return { state: "not_configured", reason: (await texts(context))("rtc.voice.media") };
     return { state: "ready" };
   }
 

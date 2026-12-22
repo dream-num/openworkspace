@@ -1,3 +1,4 @@
+import { LOCALIZATION } from "@open-workspace/server-core/localization";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { randomUUID } from "node:crypto";
 import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
@@ -131,6 +132,7 @@ export const meet: ServerModule = {
     id: "meet", version: "0.1.0", platform: PLATFORM_API,
     requires: [MEET_REPOSITORY, CALLS, CONFIGURATION], provides: [APPOINTMENT_MEETINGS, CALL_PRESENTATIONS, CALL_AGENDA_NOTES, CALL_OPEN_QUESTIONS, MEETING_SERIES_MEMORY_POLICY, CALL_MEETING_INFO, CALL_ATTENDEE_NOTES, MEET_ATTENDEE_SYNC],
     optional: [
+      LOCALIZATION,
       BUS, EVENTS, MEMBERSHIPS, AUTHORIZATION, TIME, NOTIFICATIONS, TASKS, CALL_SCHEDULES, CALL_ATTENDANCE, MODELS, DOCUMENTS, AGENT_ACCOUNTS, REQUESTS, REGION_POLICY, RESOURCE_LINKS, SERVER_SKILLS,
       { ...CAPABILITIES, lookup: "on-use" }, { ...CALL_EVENTS, lookup: "on-use" }, { ...CALL_VOICE_SESSIONS, lookup: "on-use" },
       { ...CALL_AGENTS, lookup: "on-use" }, { ...CALL_AGENT_ANSWERS, lookup: "on-use" }, { ...ATTENDEE_NOTES_DELIVERY, lookup: "on-use" }, { ...TEXT_TRANSLATOR, lookup: "on-use" }, { ...PRESENTATION_COLLAB, lookup: "on-use" }, { ...AUDIENCES, lookup: "on-use" },
@@ -515,6 +517,7 @@ export const meet: ServerModule = {
     notifications?.catalog("meet", meetAfterMeetingNotificationTexts);
     const timeService = services.find(TIME);
     const afterMeeting = createMeetAfterMeeting({
+      localization: services.find(LOCALIZATION),
       repository,
       calls,
       events: services.find(EVENTS),
@@ -586,6 +589,7 @@ export const meet: ServerModule = {
       },
     });
     const agent = meetAgent({
+      localization: services.find(LOCALIZATION),
       repository, calls, events: services.find(EVENTS), agents: () => services.find(CALL_AGENTS), delegations, hostActs: () => { delegations(); return services.find(HOST_ACTS); }, accounts: () => services.find(AGENT_ACCOUNTS),
       models: () => services.find(MODELS), feed: () => services.find(INSIDE_AGENT_FEED), audiences: () => services.find(AUDIENCES), skills: () => services.find(SKILLS), memberships: services.find(MEMBERSHIPS),
       registry: () => services.find(CAPABILITIES), requests: () => services.find(REQUESTS), delegationPolicy: () => services.find(DELEGATION_POLICY), notifications,

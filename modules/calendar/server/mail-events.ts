@@ -1,3 +1,4 @@
+import { texts, type Text } from "./texts.ts";
 import { createHash, randomUUID } from "node:crypto";
 import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
@@ -244,7 +245,7 @@ function findJsonLdScripts(html: string): string[] {
   return blocks;
 }
 
-function extractSchemaOrg(html: string, mailbox: string, messageId: string, fallbackZone: TimeZoneId): ExtractedMailEvent[] {
+function extractSchemaOrg(html: string, mailbox: string, messageId: string, fallbackZone: TimeZoneId, t: Text): ExtractedMailEvent[] {
   const results: ExtractedMailEvent[] = [];
   for (const scriptBody of findJsonLdScripts(html)) {
     if (results.length >= MAX_EVENTS_PER_MESSAGE) break;
@@ -274,11 +275,13 @@ function extractSchemaOrg(html: string, mailbox: string, messageId: string, fall
         const depAirport = ownString(depAirportObj, "iataCode") || ownString(depAirportObj, "name");
         const arrAirport = ownString(arrAirportObj, "iataCode") || ownString(arrAirportObj, "name");
         const route = depAirport && arrAirport ? ` (${depAirport} → ${arrAirport})` : "";
-        const title = truncateText(`Flight ${flightNum}${route}`, MAX_TITLE_CHARS) ?? "Flight";
+        // Source keys keep the original English input so a locale change cannot import a flight twice.
+        const sourceTitle = truncateText(`Flight ${flightNum}${route}`, MAX_TITLE_CHARS) ?? "Flight";
+        const title = t("calendar.import.flightNumber", { number: flightNum, route });
         const location = truncateText(depAirport, MAX_LOCATION_CHARS);
-        const description = conf ? truncateText(`Confirmation: ${conf}`, MAX_DESCRIPTION_CHARS) : undefined;
+        const description = conf ? truncateText(t("calendar.import.confirmation", { code: conf }), MAX_DESCRIPTION_CHARS) : undefined;
         results.push({
-          sourceKey: `mail:ld:flight:${hashKey([mailbox, conf ?? messageId, title, when.start])}`,
+          sourceKey: `mail:ld:flight:${hashKey([mailbox, conf ?? messageId, sourceTitle, when.start])}`,
           title, time: when, category: "flight",
           ...(location ? { location } : {}),
           ...(description ? { description } : {}),
@@ -291,16 +294,16 @@ function extractSchemaOrg(html: string, mailbox: string, messageId: string, fall
         const checkout = checkoutRaw ? checkoutRaw.slice(0, 10) : undefined;
         const when = checkin ? parseDateTimeToEventTime(checkin, checkout, fallbackZone) : undefined;
         if (!when) continue;
-        const hotelName = ownString(lodging, "name") || "Hotel stay";
+        const hotelName = ownString(lodging, "name");
         const addrObj = ownRecord(lodging, "address");
         const addr = addrObj
           ? (ownString(addrObj, "streetAddress") || ownString(addrObj, "addressLocality"))
           : ownString(lodging, "address");
-        const title = truncateText(`Stay at ${hotelName}`, MAX_TITLE_CHARS) ?? "Hotel stay";
+        const title = hotelName ? t("calendar.import.stay", { hotel: hotelName }) : t("calendar.import.hotel");
         const location = truncateText(addr, MAX_LOCATION_CHARS);
-        const description = conf ? truncateText(`Confirmation: ${conf}`, MAX_DESCRIPTION_CHARS) : undefined;
+        const description = conf ? truncateText(t("calendar.import.confirmation", { code: conf }), MAX_DESCRIPTION_CHARS) : undefined;
         results.push({
-          sourceKey: `mail:ld:hotel:${hashKey([mailbox, conf ?? messageId, hotelName, when.start])}`,
+          sourceKey: `mail:ld:hotel:${hashKey([mailbox, conf ?? messageId, hotelName || "Hotel stay", when.start])}`,
           title, time: when, category: "hotel",
           ...(location ? { location } : {}),
           ...(description ? { description } : {}),
@@ -311,14 +314,14 @@ function extractSchemaOrg(html: string, mailbox: string, messageId: string, fall
         const endRaw = ownString(node, "endTime") || ownString(target, "endDate") || undefined;
         const when = startRaw ? parseDateTimeToEventTime(startRaw, endRaw, fallbackZone) : undefined;
         if (!when) continue;
-        const name = ownString(target, "name") || "Reservation";
+        const name = ownString(target, "name");
         const locObj = ownRecord(target, "location");
         const loc = locObj ? ownString(locObj, "name") : ownString(target, "location");
-        const title = truncateText(name, MAX_TITLE_CHARS) ?? "Reservation";
+        const title = truncateText(name, MAX_TITLE_CHARS) ?? t("calendar.import.reservation");
         const location = truncateText(loc, MAX_LOCATION_CHARS);
-        const description = conf ? truncateText(`Confirmation: ${conf}`, MAX_DESCRIPTION_CHARS) : undefined;
+        const description = conf ? truncateText(t("calendar.import.confirmation", { code: conf }), MAX_DESCRIPTION_CHARS) : undefined;
         results.push({
-          sourceKey: `mail:ld:res:${hashKey([mailbox, conf ?? messageId, name, when.start])}`,
+          sourceKey: `mail:ld:res:${hashKey([mailbox, conf ?? messageId, name || "Reservation", when.start])}`,
           title, time: when, category: type === "EventReservation" ? "event" : "reservation",
           ...(location ? { location } : {}),
           ...(description ? { description } : {}),
@@ -329,7 +332,7 @@ function extractSchemaOrg(html: string, mailbox: string, messageId: string, fall
   return results;
 }
 
-function extractPlainTextReservation(subject: string, text: string, mailbox: string, messageId: string, fallbackZone: TimeZoneId): ExtractedMailEvent[] {
+function extractPlainTextReservation(subject: string, text: string, mailbox: string, messageId: string, fallbackZone: TimeZoneId, t: Text): ExtractedMailEvent[] {
   const safeSubject = subject.length > MAX_SUBJECT_CHARS ? subject.slice(0, MAX_SUBJECT_CHARS) : subject;
   const safeText = text.length > MAX_TEXT_CHARS ? text.slice(0, MAX_TEXT_CHARS) : text;
   const combined = `${safeSubject}\n${safeText}`;
@@ -344,14 +347,14 @@ function extractPlainTextReservation(subject: string, text: string, mailbox: str
     if (when) {
       const flightMatch = combined.match(/\bflight[ \t]+([A-Z]{2}[ \t]?\d{1,4})\b/i);
       const routeMatch = combined.match(/\b([A-Z]{3})[ \t]*(?:->|→|to)[ \t]*([A-Z]{3})\b/);
-      const rawTitle = flightMatch
-        ? `Flight ${flightMatch[1].replace(/[ \t]+/g, "")}${routeMatch ? ` (${routeMatch[1]} → ${routeMatch[2]})` : ""}`
-        : safeSubject.trim() || "Flight";
-      const title = truncateText(rawTitle, MAX_TITLE_CHARS) ?? "Flight";
+      const number = flightMatch?.[1].replace(/[ \t]+/g, "");
+      const route = routeMatch ? ` (${routeMatch[1]} → ${routeMatch[2]})` : "";
+      const sourceTitle = truncateText(number ? `Flight ${number}${route}` : safeSubject, MAX_TITLE_CHARS) ?? "Flight";
+      const title = number ? t("calendar.import.flightNumber", { number, route }) : safeSubject.trim() || t("calendar.import.flight");
       const location = truncateText(routeMatch?.[1], MAX_LOCATION_CHARS);
-      const description = conf ? truncateText(`Confirmation: ${conf}`, MAX_DESCRIPTION_CHARS) : undefined;
+      const description = conf ? truncateText(t("calendar.import.confirmation", { code: conf }), MAX_DESCRIPTION_CHARS) : undefined;
       return [{
-        sourceKey: `mail:txt:flight:${hashKey([mailbox, conf ?? messageId, title, when.start])}`,
+        sourceKey: `mail:txt:flight:${hashKey([mailbox, conf ?? messageId, sourceTitle, when.start])}`,
         title, time: when, category: "flight",
         ...(location ? { location } : {}),
         ...(description ? { description } : {}),
@@ -367,12 +370,13 @@ function extractPlainTextReservation(subject: string, text: string, mailbox: str
     if (when) {
       const hotelMatch = combined.match(/(?:(?:hotel|property)[ \t]*[:\-]|stay at)[ \t]*([^\n\r,]{2,80})/i);
       const rawTitle = hotelMatch ? `Stay at ${hotelMatch[1].trim()}` : safeSubject.trim() || "Hotel reservation";
-      const title = truncateText(rawTitle, MAX_TITLE_CHARS) ?? "Hotel reservation";
+      const sourceTitle = truncateText(rawTitle, MAX_TITLE_CHARS) ?? "Hotel reservation";
+      const title = hotelMatch ? t("calendar.import.stay", { hotel: hotelMatch[1].trim() }) : safeSubject.trim() || t("calendar.import.booking");
       const locMatch = combined.match(/address[ \t]*[:\-][ \t]*([^\n\r]{2,120})/i);
       const location = truncateText(locMatch?.[1], MAX_LOCATION_CHARS);
-      const description = conf ? truncateText(`Confirmation: ${conf}`, MAX_DESCRIPTION_CHARS) : undefined;
+      const description = conf ? truncateText(t("calendar.import.confirmation", { code: conf }), MAX_DESCRIPTION_CHARS) : undefined;
       return [{
-        sourceKey: `mail:txt:hotel:${hashKey([mailbox, conf ?? messageId, title, when.start])}`,
+        sourceKey: `mail:txt:hotel:${hashKey([mailbox, conf ?? messageId, sourceTitle, when.start])}`,
         title, time: when, category: "hotel",
         ...(location ? { location } : {}),
         ...(description ? { description } : {}),
@@ -388,11 +392,12 @@ function extractPlainTextReservation(subject: string, text: string, mailbox: str
       const when = parseDateTimeToEventTime(startMatch[1], endMatch?.[1], fallbackZone);
       if (when) {
         const locMatch = combined.match(/(?:location|venue|at)[ \t]*[:\-][ \t]*([^\n\r]{2,120})/i);
-        const title = truncateText(safeSubject, MAX_TITLE_CHARS) ?? "Reservation";
+        const sourceTitle = truncateText(safeSubject, MAX_TITLE_CHARS);
+        const title = sourceTitle ?? t("calendar.import.reservation");
         const location = truncateText(locMatch?.[1], MAX_LOCATION_CHARS);
-        const description = conf ? truncateText(`Confirmation: ${conf}`, MAX_DESCRIPTION_CHARS) : undefined;
+        const description = conf ? truncateText(t("calendar.import.confirmation", { code: conf }), MAX_DESCRIPTION_CHARS) : undefined;
         return [{
-          sourceKey: `mail:txt:res:${hashKey([mailbox, conf ?? messageId, title, when.start])}`,
+          sourceKey: `mail:txt:res:${hashKey([mailbox, conf ?? messageId, sourceTitle ?? "Reservation", when.start])}`,
           title, time: when, category: "reservation",
           ...(location ? { location } : {}),
           ...(description ? { description } : {}),
@@ -461,6 +466,7 @@ function extractHtmlPartsFromEml(raw: string): string[] {
 
 /** Pure extractor: extracts structured events from one email message (iCalendar, Schema.org JSON-LD, or structured text). */
 export function extractEventsFromMessage(
+  t: Text,
   message: MailThreadMessage, mailbox: string, fallbackZone: TimeZoneId, time: ITimeService, extraIcs: string[] = [], rawOriginal?: string,
 ): ExtractedMailEvent[] {
   const results: ExtractedMailEvent[] = [];
@@ -468,7 +474,7 @@ export function extractEventsFromMessage(
   const add = (item: ExtractedMailEvent) => {
     if (results.length >= MAX_EVENTS_PER_MESSAGE || seenKeys.has(item.sourceKey)) return;
     seenKeys.add(item.sourceKey);
-    const title = truncateText(item.title, MAX_TITLE_CHARS) ?? "Event";
+    const title = truncateText(item.title, MAX_TITLE_CHARS) ?? t("calendar.import.event");
     const location = truncateText(item.location, MAX_LOCATION_CHARS);
     const description = truncateText(item.description, MAX_DESCRIPTION_CHARS);
     results.push({
@@ -500,7 +506,7 @@ export function extractEventsFromMessage(
         add({
           sourceKey: `mail:ics:${hashKey([mailbox, entry.series.uid])}`,
           uid: entry.series.uid,
-          title: entry.summary?.trim() || message.subject?.trim() || "Calendar invitation",
+          title: entry.summary?.trim() || message.subject?.trim() || t("calendar.import.invitation"),
           time: entry.series.time,
           category: "invite",
           ...(loc ? { location: loc } : {}),
@@ -516,12 +522,12 @@ export function extractEventsFromMessage(
     ...(rawOriginal ? extractHtmlPartsFromEml(rawOriginal) : []),
   ];
   for (const html of htmlSources) {
-    for (const item of extractSchemaOrg(html, mailbox, message.id, fallbackZone)) add(item);
+    for (const item of extractSchemaOrg(html, mailbox, message.id, fallbackZone, t)) add(item);
   }
 
   // 3. Structured plain-text reservations (only if neither ICS nor JSON-LD already extracted from this message)
   if (results.length === 0) {
-    for (const item of extractPlainTextReservation(message.subject ?? "", message.text ?? "", mailbox, message.id, fallbackZone)) {
+    for (const item of extractPlainTextReservation(message.subject ?? "", message.text ?? "", mailbox, message.id, fallbackZone, t)) {
       add(item);
     }
   }
@@ -586,6 +592,7 @@ export function mailEventCapabilities(options: {
       }
       const capRegistry = registry();
       if (!capRegistry) throw new WorkspaceError("unavailable", "Mail capability registry is not available.");
+      const t = await texts(context);
       const fallbackZone = input.timeZone ?? context.localization?.timeZone ?? "UTC";
       if (!time.isZone(fallbackZone)) throw new WorkspaceError("invalid_input", `"${fallbackZone}" is not a valid IANA time zone.`);
 
@@ -652,7 +659,7 @@ export function mailEventCapabilities(options: {
                 if (orig.content) rawOriginal = decodeBoundedBase64(orig.content, MAX_EML_BYTES);
               } catch { /* original export optional */ }
             }
-            const extracted = extractEventsFromMessage(message, mailbox, fallbackZone, time, extraIcs, rawOriginal);
+            const extracted = extractEventsFromMessage(t, message, mailbox, fallbackZone, time, extraIcs, rawOriginal);
             for (const item of extracted) {
               const existingImport = await repository.mailImport(context.workspace, context.actor.id, item.sourceKey);
               if (existingImport) {
@@ -675,11 +682,11 @@ export function mailEventCapabilities(options: {
               const id = randomUUID();
               const uid = item.uid ?? `mail-${id}@open-workspace`;
               const series: EventSeries = { uid, time: item.time };
-              const safeTitle = truncateText(item.title, MAX_TITLE_CHARS) ?? "Event";
+              const safeTitle = truncateText(item.title, MAX_TITLE_CHARS) ?? t("calendar.import.event");
               const safeLocation = truncateText(item.location, MAX_LOCATION_CHARS);
               const safeDescription = truncateText(item.description, MAX_DESCRIPTION_CHARS);
               const mailSource: EventMailSource = {
-                mailbox, messageId: message.id, subject: truncateText(message.subject, MAX_SUBJECT_CHARS) ?? truncateText(safeTitle, MAX_SUBJECT_CHARS) ?? "Event", category: item.category,
+                mailbox, messageId: message.id, subject: truncateText(message.subject, MAX_SUBJECT_CHARS) ?? truncateText(safeTitle, MAX_SUBJECT_CHARS) ?? t("calendar.import.event"), category: item.category,
               };
               const record: EventRecord = {
                 id, workspace: context.workspace, calendar: calendar.id, series, title: safeTitle,

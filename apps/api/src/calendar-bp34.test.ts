@@ -391,6 +391,23 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(flightEvent.mailSource?.mailbox, "alice@openworkspace.test");
     assert.equal(flightEvent.mailSource?.category, "flight");
 
+    // Changing language must not change the source keys used to deduplicate imported flights and hotels.
+    await http("localization.preferences.update", { changes: { uiLocale: { value: "zh-CN", expectedVersion: 0 } } }, grace);
+    await http("mail.inbound.receive", {
+      from: "reservations@grandhotel.example", to: "alice@openworkspace.test", subject: "Hotel booking",
+      text: "Hotel: 星河酒店\nCheck-in: 2036-09-18\nCheck-out: 2036-09-19\nConfirmation: HTL-888",
+    }, hedy);
+    const localized = await http<{ created: { eventId: string; title: string }[]; skippedExisting: number }>(
+      "calendar.mail.sync", { mailbox: "alice@openworkspace.test", timeZone: "UTC" }, grace,
+    );
+    assert.equal(localized.created.length, 1);
+    assert.equal(localized.created[0].title, "入住星河酒店");
+    assert.ok(localized.skippedExisting >= 3);
+    await http("localization.preferences.update", { changes: { uiLocale: { value: "en-US", expectedVersion: 1 } } }, grace);
+    const reopened = await http<{ title: string; description: string }>("calendar.event.get", { event: localized.created[0].eventId }, grace);
+    assert.equal(reopened.title, localized.created[0].title);
+    assert.equal(reopened.description, "确认号：HTL-888");
+
     // Re-syncing over MCP is strictly idempotent (zero duplicates!).
     const synced2 = await mcp<{ created: unknown[]; skippedExisting: number }>("calendar.mail.sync", { mailbox: "alice@openworkspace.test", timeZone: "UTC" });
     assert.equal(synced2.created.length, 0);

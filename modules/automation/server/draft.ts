@@ -1,3 +1,5 @@
+import english from "./messages.ts";
+import { texts } from "./texts.ts";
 import { offeredFunction, offeredStarter } from "./flow-catalog.ts";
 import { DATA_SYNC_STEP } from "@open-workspace/automation-contracts/data-sync";
 import { addressedGoalPlan } from "./addressed-goals.ts";
@@ -94,10 +96,11 @@ const wrap = (source: string) => isExpression(source as unknown) ? source : `\${
  * Builds the Open Workflow document of a plan, from the catalog alone. Answers what could not be built, in words a
  * model or a person can act on; a plan with any such problem gives no document.
  */
-export function buildPlan(plan: FlowPlan, catalog: PlanCatalog, namespace: string): { definition?: FlowDocument; problems: string[] } {
+export function buildPlan(plan: FlowPlan, catalog: PlanCatalog, namespace: string, untitled = english["flows.untitled"]): { definition?: FlowDocument; problems: string[] } {
   const problems: string[] = [];
-  const title = plan.name.trim().slice(0, 120) || "Untitled flow";
-  const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "flow";
+  const supplied = plan.name.trim().slice(0, 120);
+  const title = supplied || untitled;
+  const slug = supplied ? supplied.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "flow" : "untitled-flow";
   const head: FlowDocument = { document: { dsl: flowDslVersion, namespace, name: slug, version: "1.0.0", title }, do: [] };
   const names = new Map<string, string>();
   const taken = new Set<string>();
@@ -599,7 +602,7 @@ export function startDrafts(options: DraftOptions) {
         for (const value of values) value.required = true;
       }
       prepareSteps(candidate, deferDestination, description, catalog.functions);
-      const built = buildPlan(candidate, catalog, context.workspace);
+      const built = buildPlan(candidate, catalog, context.workspace, (await texts(context))("flows.untitled"));
       if (!built.definition) {
         if (attempt + 1 === ATTEMPTS && candidate.starter.kind === "event" && !catalog.events.has(candidate.starter.event)) clarify("starter");
         if (attempt + 1 === ATTEMPTS && walkPlan(candidate.steps).some(step => step.kind === "step" && !catalog.functions.has(step.function.split(":")[0]))) {
@@ -654,9 +657,10 @@ export function startDrafts(options: DraftOptions) {
     // A step that is listed and not ready is named with its reason, rather than as if it were not installed.
     const all = new Map(available.map((entry) => [entry.id, entry]));
     const starters = context.localization?.uiLocale === "zh-CN" ? chineseFlowTemplates : flowTemplates;
+    const untitled = (await texts(context))("flows.untitled");
     const templates = starters.map((template): FlowTemplate => {
       const { plan, ...shown } = template;
-      const built = buildPlan(plan, catalog, context.workspace);
+      const built = buildPlan(plan, catalog, context.workspace, untitled);
       if (built.definition) {
         if (template.id === "meeting-report-delivery") built.definition.document.metadata = { ...built.definition.document.metadata, meetingReportDelivery: true };
         return { ...shown, definition: built.definition };
@@ -682,7 +686,7 @@ export function startDrafts(options: DraftOptions) {
             yes: { steps: [{ kind: "step", name: "followUp", function: "todos.item.create", input: { title: copy.reviewTask } }] },
             otherwise: { steps: [] } },
         ],
-      }, catalog, context.workspace);
+      }, catalog, context.workspace, untitled);
       if (built.definition) templates.unshift({ id: "business-review", category: "other", name: copy.reviewName, description: focus ? copy[focus.reason] : copy.reviewDescription,
         steps: [copy.reviewSchedule, copy.reviewCheck, copy.reviewTask], definition: built.definition });
     }

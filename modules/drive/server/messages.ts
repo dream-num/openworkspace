@@ -1,3 +1,15 @@
 export default {
+  "drive.creation.all": "Your organization has turned off creating and uploading new files.",
+  "drive.creation.shared": "Your organization has turned off shared drive creation.",
+  "drive.creation.kind": "Your organization has turned off creating new {kind} files.",
+  "drive.creation.kind.doc": "Docs",
+  "drive.creation.kind.smartdoc": "Smart Docs",
+  "drive.creation.kind.sheet": "Sheets",
+  "drive.creation.kind.slide": "Slides",
+  "drive.creation.kind.base": "Bases",
+  "drive.creation.kind.board": "Boards",
+  "drive.creation.kind.pdf": "PDF",
+  "drive.creation.kind.folder": "Folder",
+  "drive.creation.kind.upload": "File upload",
   "drive.approvals.categoryUnavailable": "Business categories are unavailable. Clear the category and try again.",
 };

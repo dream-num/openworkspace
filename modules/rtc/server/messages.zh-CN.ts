@@ -1,4 +1,9 @@
 export default {
+  "rtc.voice.missing": "此工作区没有通话语音服务，智能体无法在通话中发言。请联系管理员设置服务地址和密钥。",
+  "rtc.voice.media": "此工作区没有媒体服务，智能体无法在通话中发言。",
+  "rtc.hearing.voice": "此工作区没有通话语音服务，无法收听通话。请联系管理员设置服务地址和密钥。",
+  "rtc.hearing.transcription": "实时字幕和收听通话需要转写模块，此工作区尚未启用该模块。",
+  "rtc.hearing.media": "此工作区没有媒体服务，无法收听通话音频。",
   "rtc.status.provider": "通话使用 {name}，信令协议为 {signaling}，媒体协议为 {media}。{clients}",
   "rtc.status.clients": "可加入的外部客户端有 {clients}。",
   "rtc.status.noClients": "不支持通过外部客户端加入通话，包括 Matrix 客户端、SIP 和电话网络。",

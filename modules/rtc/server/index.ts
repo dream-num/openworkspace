@@ -162,7 +162,7 @@ export function rtcModule(authority?: CallAuthority): ServerModule {
         releaseFloor: (ws, id, delegation) => callVoice!.releaseFloor(ws, id, delegation),
         hearingAvailable: async (ctx) => {
           const callsReady = await available(ctx);
-          return callsReady.state === "ready" ? hearing.available() : callsReady;
+          return callsReady.state === "ready" ? hearing.available(ctx) : callsReady;
         },
         speakingAvailable: (ctx) => callVoice!.speakingAvailable(ctx),
         listening: (ctx, id, delegation, on, notes, options) => hearing.setListening(ctx, id, delegation, on, notes, options),

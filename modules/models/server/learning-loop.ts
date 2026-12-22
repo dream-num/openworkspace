@@ -25,7 +25,7 @@ import type { Events } from "@open-workspace/server-core/events";
 import type { LearningCapturePort } from "@open-workspace/server-core/learning";
 import type { LocalizationService } from "@open-workspace/server-core/localization";
 import type { Memberships } from "@open-workspace/server-core/memberships";
-import { NO_MODEL_CONFIGURED_REASON } from "@open-workspace/server-core/models";
+import { modelSetupReason } from "@open-workspace/server-core/models";
 import type { Notifications } from "@open-workspace/server-core/notifications";
 import { getMinimumGroupSize, smallGroupMessage, type MinimumGroupSizeService } from "@open-workspace/server-core/privacy";
 import { hasConfiguredModel } from "./calls.ts";
@@ -186,13 +186,13 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
     definition,
     availability: async (context) => {
       if (!(await modelConfigured(context.workspace))) {
-        return { state: "not_configured", reason: NO_MODEL_CONFIGURED_REASON };
+        return { state: "not_configured", reason: await modelSetupReason(context) };
       }
       return availability ? availability(context) : { state: "ready" };
     },
     run: (async (input: Input, context: ExecutionContext) => {
       if (!(await modelConfigured(context.workspace))) {
-        throw new WorkspaceError("not_configured", NO_MODEL_CONFIGURED_REASON);
+        throw new WorkspaceError("not_configured", await modelSetupReason(context));
       }
       return run(input, context);
     }) as Capability["run"],

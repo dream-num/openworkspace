@@ -1,3 +1,4 @@
+import { texts } from "../texts.ts";
 import { administrationLeftOut, type Availability, type CapabilityDefinition } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import type { EventDefinition } from "@open-workspace/core/event";
@@ -98,10 +99,10 @@ export interface ReviewToolOptions {
 }
 
 export function reviewTools({ reviews, offered, engine }: ReviewToolOptions): Capability[] {
-  const offeredTo = async (context: ExecutionContext): Promise<Availability> => await offered(context.workspace) ? { state: "ready" } : { state: "not_enabled", reason: reviewLimits.not_offered };
+  const offeredTo = async (context: ExecutionContext): Promise<Availability> => await offered(context.workspace) ? { state: "ready" } : { state: "not_enabled", reason: (await texts(context))("office.review.disabled") };
   const working = async (context: ExecutionContext): Promise<Availability> => {
     const answer = await offeredTo(context);
-    return answer.state === "ready" && !engine ? { state: "unsupported", reason: reviewLimits.service } : answer;
+    return answer.state === "ready" && !engine ? { state: "unsupported", reason: (await texts(context))("office.review.service") } : answer;
   };
   const defined = <Input>(definition: CapabilityDefinition, run: (input: Input, context: ExecutionContext) => Promise<unknown>, availability?: Capability["availability"]): Capability =>
     ({ definition, ...(availability ? { availability } : {}), run: (input, context) => run(input as Input, context) });

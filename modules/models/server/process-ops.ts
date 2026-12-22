@@ -54,7 +54,7 @@ import type { BitemporalKnowledgePort } from "@open-workspace/server-core/knowle
 import type { LearningCapturePort, LearningGovernancePort, OntologyInfoPort } from "@open-workspace/server-core/learning";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import {
-  NO_MODEL_CONFIGURED_REASON,
+  modelSetupReason,
   modelKinds,
   type GenerateInput,
   type GenerateResult,
@@ -619,10 +619,10 @@ export function createProcessOpsService(options: ProcessOpsOptions): ProcessOpsS
     definition,
     availability: async (context) => (await modelConfigured(context.workspace))
       ? { state: "ready" }
-      : { state: "not_configured", reason: NO_MODEL_CONFIGURED_REASON },
+      : { state: "not_configured", reason: await modelSetupReason(context) },
     run: (async (input: Input, context: ExecutionContext) => {
       if (!(await modelConfigured(context.workspace))) {
-        throw new WorkspaceError("not_configured", NO_MODEL_CONFIGURED_REASON);
+        throw new WorkspaceError("not_configured", await modelSetupReason(context));
       }
       return run(input, context);
     }) as Capability["run"],

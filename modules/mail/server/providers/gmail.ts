@@ -1,3 +1,4 @@
+import english from "../messages.ts";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type {
   MailAbilities, MailAttachment, MailboxAccess, MailFolder, MailFolderCount, MailLabel, MailMessage, ProviderMailPage, MailProvider, MailSearch, MailSummary, MailThread, OutgoingDraft,
@@ -22,7 +23,7 @@ export const gmailAbilities: MailAbilities = {
 };
 export const gmailReasons: Partial<Record<keyof MailAbilities, string>> = {
   sendAs: "Sending as another address is set up in Gmail itself.",
-  deliveryStatus: "Gmail does not say what became of a message after it took it.",
+  deliveryStatus: english["mail.delivery.gmail"],
   push: "The workspace looks at the inbox for new mail every few seconds while Web Mail is open; Gmail's push through Cloud Pub/Sub is not used.",
   manageAccounts: "Gmail's accounts are managed at Google.",
 };

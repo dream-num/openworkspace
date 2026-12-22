@@ -1,4 +1,9 @@
 export default {
+  "rtc.voice.missing": "This workspace has no call voice service, so an agent cannot speak into a call. An administrator sets its address and secret.",
+  "rtc.voice.media": "This workspace has no media service, so an agent cannot speak into a call.",
+  "rtc.hearing.voice": "This workspace has no call voice service, so nothing in a call can be heard. An administrator sets its address and secret.",
+  "rtc.hearing.transcription": "Live captions and room hearing need the transcription module, which this workspace does not run.",
+  "rtc.hearing.media": "This workspace has no media service, so a call has no audio to hear.",
   "rtc.status.provider": "Calls are bound to {name}, on the workspace's signaling protocol {signaling} and media protocol {media}. {clients}",
   "rtc.status.clients": "Outside clients that can join: {clients}.",
   "rtc.status.noClients": "No outside client can join its calls: not Matrix clients, SIP or the telephone network.",

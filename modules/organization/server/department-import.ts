@@ -1,3 +1,4 @@
+import { texts, type Text } from "./texts.ts";
 import { randomUUID } from "node:crypto";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import {
@@ -35,7 +36,7 @@ import type { OrganizationRepository } from "./repository.ts";
 const FORMULA_INJECTION = /^[=+\-@\t\r]/;
 
 /** Parses RFC 4180 CSV text into rows of string cells, stripping an optional UTF-8 BOM. */
-export function parseCsvRows(raw: string): string[][] {
+export function parseCsvRows(raw: string, t?: Text): string[][] {
   const input = raw.startsWith("\uFEFF") ? raw.slice(1) : raw;
   const rows: string[][] = [];
   let row: string[] = [];
@@ -80,7 +81,7 @@ export function parseCsvRows(raw: string): string[][] {
       index += 1;
     }
   }
-  if (inQuotes) throw new WorkspaceError("invalid_input", "Malformed CSV: unterminated quoted field.");
+  if (inQuotes) throw new WorkspaceError("invalid_input", t?.("organization.parse.unterminated") ?? "Malformed CSV: unterminated quoted field.");
   if (cell.length > 0 || row.length > 0) {
     row.push(cell);
     rows.push(row);
@@ -92,14 +93,14 @@ function normalizeHeader(name: string): string {
   return name.trim().toLowerCase().replace(/[\s-]+/g, "_");
 }
 
-function checkFormula(value: string, row: number, column: string, errors: CsvImportIssue[]): boolean {
+function checkFormula(t: Text, value: string, row: number, column: string, errors: CsvImportIssue[]): boolean {
   if (!value) return true;
   if (FORMULA_INJECTION.test(value)) {
     errors.push({
       row,
       column,
       code: "formula_injection",
-      message: `Row ${row} column "${column}" begins with a disallowed spreadsheet formula character.`,
+      message: t("organization.departmentCsv.formula", { row, column }),
     });
     return false;
   }
@@ -133,18 +134,19 @@ export async function runCsvDepartmentImport(options: {
   scimOwned?: boolean;
 }): Promise<CsvDepartmentImportResult> {
   const { repository, configuration, events, memberNews, chatSpaces, depthLimit, now, log, context, csv, dryRun, scimOwned } = options;
+  const t = await texts(context);
 
   if (Buffer.byteLength(csv, "utf8") > CSV_IMPORT_MAX_BYTES) {
-    throw new WorkspaceError("invalid_input", `CSV payload exceeds the maximum allowed size of ${CSV_IMPORT_MAX_BYTES} bytes.`);
+    throw new WorkspaceError("invalid_input", t("organization.departmentCsv.size", { limit: CSV_IMPORT_MAX_BYTES }));
   }
 
-  const parsedRows = parseCsvRows(csv);
+  const parsedRows = parseCsvRows(csv, t);
   if (parsedRows.length < 2) {
-    throw new WorkspaceError("invalid_input", "CSV must contain a header row and at least one data row.");
+    throw new WorkspaceError("invalid_input", t("organization.departmentCsv.data"));
   }
   const dataRows = parsedRows.slice(1);
   if (dataRows.length > CSV_IMPORT_MAX_ROWS) {
-    throw new WorkspaceError("invalid_input", `CSV contains ${dataRows.length} rows, exceeding the maximum of ${CSV_IMPORT_MAX_ROWS} rows.`);
+    throw new WorkspaceError("invalid_input", t("organization.departmentCsv.rows", { rows: dataRows.length, limit: CSV_IMPORT_MAX_ROWS }));
   }
 
   const headers = parsedRows[0].map(normalizeHeader);
@@ -170,7 +172,7 @@ export async function runCsvDepartmentImport(options: {
   if (idxDeptPath === -1 && idxEmail === -1 && idxUserId === -1) {
     throw new WorkspaceError(
       "invalid_input",
-      "CSV header must include at least one of department_path (or org_unit_path / primary_department_path), email, or user_id.",
+      t("organization.departmentCsv.header"),
     );
   }
 
@@ -249,14 +251,14 @@ export async function runCsvDepartmentImport(options: {
       leafCode?: string,
       leafSortOrder?: number,
     ): Promise<WorkingDept | undefined> => {
-      if (!checkFormula(rawPath, rowNum, "department_path", errors)) return undefined;
+      if (!checkFormula(t, rawPath, rowNum, "department_path", errors)) return undefined;
       const segments = parseDepartmentPath(rawPath);
       if (!segments || segments.length === 0) {
         errors.push({
           row: rowNum,
           column: "department_path",
           code: "invalid_path",
-          message: `Row ${rowNum}: invalid Google-style department path "${rawPath}" (expected format like /Sales/East).`,
+          message: t("organization.departmentCsv.invalid", { row: rowNum, path: rawPath }),
         });
         return undefined;
       }
@@ -265,12 +267,12 @@ export async function runCsvDepartmentImport(options: {
           row: rowNum,
           column: "department_path",
           code: "depth_limit",
-          message: `Row ${rowNum}: path "${rawPath}" exceeds the organization's department depth limit of ${limit}.`,
+          message: t("organization.departmentCsv.depth", { row: rowNum, path: rawPath, limit }),
         });
         return undefined;
       }
       for (const segment of segments) {
-        if (!checkFormula(segment, rowNum, "department_path", errors)) return undefined;
+        if (!checkFormula(t, segment, rowNum, "department_path", errors)) return undefined;
       }
 
       let parent: WorkingDept | undefined;
@@ -286,7 +288,7 @@ export async function runCsvDepartmentImport(options: {
             row: rowNum,
             column: "department_code",
             code: "archived_department",
-            message: `Row ${rowNum}: department code "${leafCode}" belongs to an archived department.`,
+            message: t("organization.departmentCsv.archived", { row: rowNum, code: leafCode! }),
           });
           return undefined;
         }
@@ -305,7 +307,7 @@ export async function runCsvDepartmentImport(options: {
                 row: rowNum,
                 column: "department_path",
                 code: "cycle",
-                message: `Row ${rowNum}: moving "${existing.name}" under "${segmentPath}" would create a cycle.`,
+                message: t("organization.departmentCsv.cycle", { row: rowNum, name: existing.name, path: segmentPath }),
               });
               return undefined;
             }
@@ -317,7 +319,7 @@ export async function runCsvDepartmentImport(options: {
                   row: rowNum,
                   column: "department_path",
                   code: "forbidden",
-                  message: `Row ${rowNum}: moving department "${existing.name}" is outside your delegated admin scope.`,
+                  message: t("organization.departmentCsv.move", { row: rowNum, name: existing.name }),
                 });
                 return undefined;
               }
@@ -328,7 +330,7 @@ export async function runCsvDepartmentImport(options: {
                 row: rowNum,
                 column: "department_path",
                 code: "duplicate_sibling",
-                message: `Row ${rowNum}: destination already has a sibling named "${segment}".`,
+                message: t("organization.departmentCsv.destination", { row: rowNum, name: segment }),
               });
               return undefined;
             }
@@ -346,7 +348,7 @@ export async function runCsvDepartmentImport(options: {
                 row: rowNum,
                 column: "department_path",
                 code: "depth_limit",
-                message: `Row ${rowNum}: moving "${existing.name}" would exceed depth limit ${limit}.`,
+                message: t("organization.departmentCsv.moveDepth", { row: rowNum, name: existing.name, limit }),
               });
               return undefined;
             }
@@ -368,7 +370,7 @@ export async function runCsvDepartmentImport(options: {
                   row: rowNum,
                   column: "department_path",
                   code: "forbidden",
-                  message: `Row ${rowNum}: updating department "${existing.name}" is outside your delegated admin scope.`,
+                  message: t("organization.departmentCsv.update", { row: rowNum, name: existing.name }),
                 });
                 return undefined;
               }
@@ -379,7 +381,7 @@ export async function runCsvDepartmentImport(options: {
                 row: rowNum,
                 column: "department_path",
                 code: "duplicate_sibling",
-                message: `Row ${rowNum}: another sibling is already named "${segment}".`,
+                message: t("organization.departmentCsv.duplicate", { row: rowNum, name: segment }),
               });
               return undefined;
             }
@@ -395,7 +397,7 @@ export async function runCsvDepartmentImport(options: {
                   row: rowNum,
                   column: "sort_order",
                   code: "forbidden",
-                  message: `Row ${rowNum}: updating department "${existing.name}" is outside your delegated admin scope.`,
+                  message: t("organization.departmentCsv.update", { row: rowNum, name: existing.name }),
                 });
                 return undefined;
               }
@@ -452,7 +454,7 @@ export async function runCsvDepartmentImport(options: {
                 row: rowNum,
                 column: "department_code",
                 code: "duplicate_code",
-                message: `Row ${rowNum}: department code "${leafCode}" is already used by another department.`,
+                message: t("organization.departmentCsv.taken", { row: rowNum, code: leafCode }),
               });
               return undefined;
             }
@@ -463,7 +465,7 @@ export async function runCsvDepartmentImport(options: {
                   row: rowNum,
                   column: "department_code",
                   code: "forbidden",
-                  message: `Row ${rowNum}: updating department "${existing.name}" is outside your delegated admin scope.`,
+                  message: t("organization.departmentCsv.update", { row: rowNum, name: existing.name }),
                 });
                 return undefined;
               }
@@ -479,7 +481,7 @@ export async function runCsvDepartmentImport(options: {
                   row: rowNum,
                   column: "sort_order",
                   code: "forbidden",
-                  message: `Row ${rowNum}: updating department "${existing.name}" is outside your delegated admin scope.`,
+                  message: t("organization.departmentCsv.update", { row: rowNum, name: existing.name }),
                 });
                 return undefined;
               }
@@ -521,7 +523,7 @@ export async function runCsvDepartmentImport(options: {
               row: rowNum,
               column: "department_path",
               code: "forbidden",
-              message: `Row ${rowNum}: creating department "${segmentPath}" is outside your delegated admin scope.`,
+              message: t("organization.departmentCsv.create", { row: rowNum, path: segmentPath }),
             });
             return undefined;
           }
@@ -584,12 +586,12 @@ export async function runCsvDepartmentImport(options: {
 
       let cleanCode: string | undefined;
       if (rawCode) {
-        if (!checkFormula(rawCode, rowNum, "department_code", errors)) continue;
+        if (!checkFormula(t, rawCode, rowNum, "department_code", errors)) continue;
         cleanCode = normalizeDepartmentCode(rawCode);
         if (!cleanCode) {
           errors.push({
             row: rowNum, column: "department_code", code: "invalid_code",
-            message: `Row ${rowNum}: invalid department code "${rawCode}".`,
+            message: t("organization.departmentCsv.code", { row: rowNum, code: rawCode }),
           });
           continue;
         }
@@ -600,7 +602,7 @@ export async function runCsvDepartmentImport(options: {
         if (!/^-?\d+$/.test(rawSortOrder)) {
           errors.push({
             row: rowNum, column: "sort_order", code: "invalid_sort_order",
-            message: `Row ${rowNum}: sort_order "${rawSortOrder}" must be an integer.`,
+            message: t("organization.departmentCsv.order", { row: rowNum, order: rawSortOrder }),
           });
           continue;
         }
@@ -615,7 +617,7 @@ export async function runCsvDepartmentImport(options: {
 
       const secondaryDepts: WorkingDept[] = [];
       if (rawSecondary) {
-        if (!checkFormula(rawSecondary, rowNum, "secondary_departments", errors)) continue;
+        if (!checkFormula(t, rawSecondary, rowNum, "secondary_departments", errors)) continue;
         const parts = rawSecondary.split(";").map((part) => part.trim()).filter(Boolean);
         let secondaryOk = true;
         for (const secPath of parts) {
@@ -624,7 +626,7 @@ export async function runCsvDepartmentImport(options: {
           if (primaryDept && ensured.id === primaryDept.id) {
             warnings.push({
               row: rowNum, column: "secondary_departments", code: "duplicate_primary_secondary",
-              message: `Row ${rowNum}: secondary department "${secPath}" matches the primary department and was skipped.`,
+              message: t("organization.departmentCsv.secondary", { row: rowNum, path: secPath }),
             });
             continue;
           }
@@ -636,31 +638,31 @@ export async function runCsvDepartmentImport(options: {
       // If no member identifier is supplied, this is a department-only row.
       if (!rawEmail && !rawUserId) {
         if (!rawDeptPath) {
-          warnings.push({ row: rowNum, code: "empty_row", message: `Row ${rowNum} has neither a department path nor a member identifier and was skipped.` });
+          warnings.push({ row: rowNum, code: "empty_row", message: t("organization.departmentCsv.skipped", { row: rowNum }) });
         }
         continue;
       }
 
-      if (rawEmail && !checkFormula(rawEmail, rowNum, "email", errors)) continue;
-      if (rawUserId && !checkFormula(rawUserId, rowNum, "user_id", errors)) continue;
-      if (rawTitle && !checkFormula(rawTitle, rowNum, "title", errors)) continue;
-      if (rawManager && !checkFormula(rawManager, rowNum, "manager", errors)) continue;
-      if (rawEmployeeId && !checkFormula(rawEmployeeId, rowNum, "employee_id", errors)) continue;
-      if (rawCostCenter && !checkFormula(rawCostCenter, rowNum, "cost_center", errors)) continue;
+      if (rawEmail && !checkFormula(t, rawEmail, rowNum, "email", errors)) continue;
+      if (rawUserId && !checkFormula(t, rawUserId, rowNum, "user_id", errors)) continue;
+      if (rawTitle && !checkFormula(t, rawTitle, rowNum, "title", errors)) continue;
+      if (rawManager && !checkFormula(t, rawManager, rowNum, "manager", errors)) continue;
+      if (rawEmployeeId && !checkFormula(t, rawEmployeeId, rowNum, "employee_id", errors)) continue;
+      if (rawCostCenter && !checkFormula(t, rawCostCenter, rowNum, "cost_center", errors)) continue;
 
       const member = (rawUserId ? membersById.get(rawUserId) : undefined)
         ?? (rawEmail ? membersByEmail.get(rawEmail.toLowerCase()) : undefined);
       if (!member) {
         errors.push({
           row: rowNum, column: rawUserId ? "user_id" : "email", code: "member_not_found",
-          message: `Row ${rowNum}: member "${rawUserId || rawEmail}" was not found in this organization.`,
+          message: t("organization.departmentCsv.missing", { row: rowNum, member: rawUserId || rawEmail }),
         });
         continue;
       }
       if (member.state !== "active" || member.role === "guest") {
         errors.push({
           row: rowNum, column: rawUserId ? "user_id" : "email", code: "member_ineligible",
-          message: `Row ${rowNum}: member "${member.email ?? member.userId}" must be an active non-guest member.`,
+          message: t("organization.departmentCsv.inactive", { row: rowNum, member: member.email ?? member.userId }),
         });
         continue;
       }
@@ -668,7 +670,7 @@ export async function runCsvDepartmentImport(options: {
       if (seenMemberRows.has(member.userId)) {
         warnings.push({
           row: rowNum, code: "duplicate_member_row",
-          message: `Row ${rowNum}: duplicate entry for member "${member.email ?? member.userId}" (previous row ${seenMemberRows.get(member.userId)}); later row takes precedence.`,
+          message: t("organization.departmentCsv.repeat", { row: rowNum, member: member.email ?? member.userId, previous: seenMemberRows.get(member.userId)! }),
         });
       }
       seenMemberRows.set(member.userId, rowNum);
@@ -676,21 +678,21 @@ export async function runCsvDepartmentImport(options: {
       const profile: MemberProfileFields = {};
       if (idxTitle !== -1) {
         if (rawTitle.length > PROFILE_FIELD_MAX) {
-          errors.push({ row: rowNum, column: "title", code: "too_long", message: `Row ${rowNum}: title exceeds ${PROFILE_FIELD_MAX} characters.` });
+          errors.push({ row: rowNum, column: "title", code: "too_long", message: t("organization.departmentCsv.title", { row: rowNum, limit: PROFILE_FIELD_MAX }) });
           continue;
         }
         if (rawTitle) profile.title = rawTitle;
       }
       if (idxEmployeeId !== -1) {
         if (rawEmployeeId.length > PROFILE_FIELD_MAX) {
-          errors.push({ row: rowNum, column: "employee_id", code: "too_long", message: `Row ${rowNum}: employee_id exceeds ${PROFILE_FIELD_MAX} characters.` });
+          errors.push({ row: rowNum, column: "employee_id", code: "too_long", message: t("organization.departmentCsv.employee", { row: rowNum, limit: PROFILE_FIELD_MAX }) });
           continue;
         }
         if (rawEmployeeId) profile.employeeId = rawEmployeeId;
       }
       if (idxCostCenter !== -1) {
         if (rawCostCenter.length > PROFILE_FIELD_MAX) {
-          errors.push({ row: rowNum, column: "cost_center", code: "too_long", message: `Row ${rowNum}: cost_center exceeds ${PROFILE_FIELD_MAX} characters.` });
+          errors.push({ row: rowNum, column: "cost_center", code: "too_long", message: t("organization.departmentCsv.cost", { row: rowNum, limit: PROFILE_FIELD_MAX }) });
           continue;
         }
         if (rawCostCenter) profile.costCenter = rawCostCenter;
@@ -702,7 +704,7 @@ export async function runCsvDepartmentImport(options: {
         if (!existingPrimary) {
           errors.push({
             row: rowNum, column: "secondary_departments", code: "missing_primary",
-            message: `Row ${rowNum}: member "${member.email ?? member.userId}" cannot be assigned secondary departments without a primary department.`,
+            message: t("organization.departmentCsv.primary", { row: rowNum, member: member.email ?? member.userId }),
           });
           continue;
         }
@@ -739,14 +741,14 @@ export async function runCsvDepartmentImport(options: {
         if (!mgr || mgr.state !== "active" || mgr.role === "guest") {
           errors.push({
             row: pm.row, column: "manager", code: "manager_not_found",
-            message: `Row ${pm.row}: manager "${pm.managerRaw}" was not found as an active non-guest member.`,
+            message: t("organization.departmentCsv.manager", { row: pm.row, manager: pm.managerRaw }),
           });
           continue;
         }
         if (mgr.userId === pm.member.userId) {
           errors.push({
             row: pm.row, column: "manager", code: "self_manager",
-            message: `Row ${pm.row}: member "${pm.member.email ?? pm.member.userId}" cannot be their own manager.`,
+            message: t("organization.departmentCsv.self", { row: pm.row, member: pm.member.email ?? pm.member.userId }),
           });
           continue;
         }
@@ -764,7 +766,7 @@ export async function runCsvDepartmentImport(options: {
         if (visited.has(cursor)) {
           errors.push({
             row: pm.row, column: "manager", code: "reporting_cycle",
-            message: `Row ${pm.row}: assigning manager creates a reporting cycle for "${pm.member.email ?? pm.member.userId}".`,
+            message: t("organization.departmentCsv.reportCycle", { row: pm.row, member: pm.member.email ?? pm.member.userId }),
           });
           break;
         }
@@ -823,7 +825,7 @@ export async function runCsvDepartmentImport(options: {
         if (administers(pm.member.role)) {
           errors.push({
             row: pm.row, code: "forbidden",
-            message: `Row ${pm.row}: department administrators cannot modify organization administrators.`,
+            message: t("organization.departmentCsv.admin", { row: pm.row }),
           });
           continue;
         }
@@ -834,14 +836,14 @@ export async function runCsvDepartmentImport(options: {
           if (!curMatch) {
             errors.push({
               row: pm.row, code: "forbidden",
-              message: `Row ${pm.row}: moving member "${pm.member.email ?? pm.member.userId}" is outside your delegated department scope.`,
+              message: t("organization.departmentCsv.memberMove", { row: pm.row, member: pm.member.email ?? pm.member.userId }),
             });
             continue;
           }
           if (!nextPrimary) {
             errors.push({
               row: pm.row, code: "forbidden",
-              message: `Row ${pm.row}: department administrators cannot remove a member from all departments.`,
+              message: t("organization.departmentCsv.remove", { row: pm.row }),
             });
             continue;
           }
@@ -857,7 +859,7 @@ export async function runCsvDepartmentImport(options: {
           if (!nextMatch) {
             errors.push({
               row: pm.row, code: "forbidden",
-              message: `Row ${pm.row}: moving member "${pm.member.email ?? pm.member.userId}" is outside your delegated department scope.`,
+              message: t("organization.departmentCsv.memberMove", { row: pm.row, member: pm.member.email ?? pm.member.userId }),
             });
             continue;
           }
@@ -873,7 +875,7 @@ export async function runCsvDepartmentImport(options: {
             if (!oldDept || !targetAnchorDept) {
               errors.push({
                 row: pm.row, code: "forbidden",
-                message: `Row ${pm.row}: moving member "${pm.member.email ?? pm.member.userId}" is outside your delegated department scope.`,
+                message: t("organization.departmentCsv.memberMove", { row: pm.row, member: pm.member.email ?? pm.member.userId }),
               });
               continue;
             }
@@ -898,7 +900,7 @@ export async function runCsvDepartmentImport(options: {
             if (escalates) {
               errors.push({
                 row: pm.row, code: "forbidden",
-                message: `Row ${pm.row}: you cannot move "${pm.member.email ?? pm.member.userId}" to a department where you hold broader administrative privileges than their current department.`,
+                message: t("organization.departmentCsv.broader", { row: pm.row, member: pm.member.email ?? pm.member.userId }),
               });
               continue;
             }
@@ -919,7 +921,7 @@ export async function runCsvDepartmentImport(options: {
               if (!secMatch) {
                 errors.push({
                   row: pm.row, code: "forbidden",
-                  message: `Row ${pm.row}: adding a secondary department outside your delegated scope is forbidden.`,
+                  message: t("organization.departmentCsv.add", { row: pm.row }),
                 });
                 secondaryForbidden = true;
                 break;
@@ -933,7 +935,7 @@ export async function runCsvDepartmentImport(options: {
               if (!secMatch) {
                 errors.push({
                   row: pm.row, code: "forbidden",
-                  message: `Row ${pm.row}: removing a secondary department outside your delegated scope is forbidden.`,
+                  message: t("organization.departmentCsv.removeSecondary", { row: pm.row }),
                 });
                 secondaryForbidden = true;
                 break;
@@ -947,7 +949,7 @@ export async function runCsvDepartmentImport(options: {
           if (!profMatch) {
             errors.push({
               row: pm.row, code: "forbidden",
-              message: `Row ${pm.row}: updating profile of "${pm.member.email ?? pm.member.userId}" is outside your delegated department scope.`,
+              message: t("organization.departmentCsv.profile", { row: pm.row, member: pm.member.email ?? pm.member.userId }),
             });
             continue;
           }
@@ -987,7 +989,7 @@ export async function runCsvDepartmentImport(options: {
 
     if (scimOwned && deptOps.length > 0) {
       if (apply) {
-        throw new WorkspaceError("conflict", "Department tree is managed by SCIM provisioning.");
+        throw new WorkspaceError("conflict", t("organization.departmentCsv.scim"));
       }
       for (const change of deptChanges) {
         if (change.action !== "unchanged") {
@@ -995,7 +997,7 @@ export async function runCsvDepartmentImport(options: {
             row: change.row,
             column: "department_path",
             code: "scim_managed",
-            message: "Department tree is managed by SCIM provisioning.",
+            message: t("organization.departmentCsv.scim"),
           });
         }
       }
@@ -1018,7 +1020,7 @@ export async function runCsvDepartmentImport(options: {
 
     if (apply) {
       if (errors.length > 0) {
-        throw new WorkspaceError("invalid_input", `CSV import refused with ${errors.length} validation error(s): ${errors[0].message}`, {
+        throw new WorkspaceError("invalid_input", t("organization.departmentCsv.refused", { count: errors.length, first: errors[0].message }), {
           detail: { errors: errors.map((issue) => ({ row: issue.row, code: issue.code, message: issue.message, ...(issue.column ? { column: issue.column } : {}) })) },
         });
       }

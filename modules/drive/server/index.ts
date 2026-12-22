@@ -1,3 +1,6 @@
+import { moduleMessages } from "@open-workspace/server-core/localization";
+import english from "./messages.ts";
+import chinese from "./messages.zh-CN.ts";
 import { APPROVAL_CATEGORIES, AWAY_DELEGATE_PORT } from "@open-workspace/server-core/approvals";
 import { filePartSchema as copiedPartSchema } from "@open-workspace/core/file-parts";
 import { minutesDocuments } from "./minutes-documents.ts";
@@ -21,7 +24,7 @@ import type { ConfirmedAct } from "@open-workspace/core/request";
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import { teamDriveEvents, teamDriveGovernanceEvents } from "@open-workspace/core/team-drives";
 import {
-  CREATION_KIND_LABELS, CREATION_KINDS, driveLabelEvents, isCreationKind, normalizeCreationKinds,
+  CREATION_KINDS, driveLabelEvents, isCreationKind, normalizeCreationKinds,
   type CreationKind, type CreationPolicy,
 } from "@open-workspace/core/document-management";
 import {
@@ -106,6 +109,8 @@ import settingsZhCN from "./settings.zh-CN.ts";
  * a row names (blobs.ts). The catalog is the organization's; what each person
  * sees of it and may do there, every route and every capability asks the authorization service (access.ts).
  */
+
+const creationMessages = moduleMessages(english, { "zh-CN": chinese });
 
 // Ids are made here or come from a browser's catalog on import. Either way they also make the keys of their bytes.
 const ID = "^[A-Za-z0-9_-]{1,80}$";
@@ -273,15 +278,16 @@ export const files: ServerModule = {
         ? (Array.isArray(rawAllowed) ? rawAllowed.filter(isCreationKind) : [...CREATION_KINDS])
         : [];
       const disabledKinds: Record<string, string> = {};
-      const globalReason = "Your organization has turned off creating and uploading new files.";
+      const t = await creationMessages(caller.context ?? {});
+      const globalReason = t("drive.creation.all");
       for (const kind of CREATION_KINDS) {
         if (!allowAll) disabledKinds[kind] = globalReason;
         else if (!allowedKinds.includes(kind)) {
-          disabledKinds[kind] = `Your organization has turned off creating new ${CREATION_KIND_LABELS[kind]} files.`;
+          disabledKinds[kind] = t("drive.creation.kind", { kind: t(`drive.creation.kind.${kind}`) });
         }
       }
       if (allowSharedDriveCreation === false) {
-        disabledKinds.project = "Your organization has turned off shared drive creation.";
+        disabledKinds.project = t("drive.creation.shared");
       }
       return {
         allowFileCreation: allowAll,
@@ -295,17 +301,17 @@ export const files: ServerModule = {
       const policy = await creationPolicyOf(caller);
       if (kind === "project") {
         if (!policy.allowSharedDriveCreation) {
-          throw new WorkspaceError("forbidden", "Your organization has turned off shared drive creation.");
+          throw new WorkspaceError("forbidden", policy.disabledKinds.project!);
         }
         return;
       }
       if (!policy.allowFileCreation) {
-        throw new WorkspaceError("forbidden", policy.reason ?? "Your organization has turned off creating and uploading new files.", {
+        throw new WorkspaceError("forbidden", policy.reason!, {
           detail: { reason: "file_creation_disabled", kind },
         });
       }
       if (isCreationKind(kind) && !policy.allowedKinds.includes(kind)) {
-        throw new WorkspaceError("forbidden", policy.disabledKinds[kind] ?? `Your organization has turned off creating new ${kind} files.`, {
+        throw new WorkspaceError("forbidden", policy.disabledKinds[kind]!, {
           detail: { reason: "kind_creation_disabled", kind, allowedKinds: policy.allowedKinds },
         });
       }

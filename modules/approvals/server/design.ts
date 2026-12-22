@@ -121,7 +121,7 @@ export async function inspectDesign(context: ExecutionContext, design: ApprovalD
   }
   const { timeouts } = normalizeSpecialCases(design.specialCases);
   if (timeouts.escalateAfterHours <= timeouts.remindAfterHours) add("timing");
-  for (const item of validateApprovalFormStructure(design.formSchema)) issues.push({ code: "form", severity: "error", message: item.message });
+  for (const item of validateApprovalFormStructure(design.formSchema, (issue, params) => t(`approvals.structure.${issue}`, params))) issues.push({ code: "form", severity: "error", message: item.message });
   function condition(expr: ApprovalConditionExpr, id: string, depth: number) {
     if (depth > MAX_APPROVAL_CHAIN_DEPTH) return add("depth", id);
     if (expr.kind === "not") return condition(expr.condition, id, depth + 1);

@@ -1,3 +1,4 @@
+import english from "../messages.ts";
 import { fileLinksHeader, listedAttachments } from "../list-files.ts";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type {
@@ -27,7 +28,7 @@ export const imapReasons: Partial<Record<keyof MailAbilities, string>> = {
   sharedMailboxes: "A server reached by IMAP has no shared mailboxes the workspace can find.",
   sendAs: "The SMTP server decides which addresses a mailbox sends as.",
   threadHistory: "This IMAP connection reads individual messages and cannot verify whether a reply already exists.",
-  deliveryStatus: "SMTP says only that the server took a message, not what became of it.",
+  deliveryStatus: english["mail.delivery.imap"],
   push: "This server does not advertise IMAP IDLE. Web Mail checks periodically.",
   manageAccounts: "The server's accounts are managed by whoever runs it.",
   drafts: "The IMAP server has no Drafts folder.",

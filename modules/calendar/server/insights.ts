@@ -1,3 +1,4 @@
+import { texts } from "./texts.ts";
 import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
@@ -111,7 +112,7 @@ export function insightsCapability(options: {
     async run(raw, context: ExecutionContext) {
       const input = raw as { from: Instant; to: Instant; timeZone?: TimeZoneId; targetMeetingHoursPerWeek?: number };
       if (!await timeInsightsEnabled(context.workspace)) {
-        throw new WorkspaceError("not_enabled", "Time Insights is turned off for your organization. An administrator can enable it in Admin › Apps › Calendar.");
+        throw new WorkspaceError("not_enabled", (await texts(context))("calendar.insightsDisabled"));
       }
       const from = epochMilliseconds(input.from), to = epochMilliseconds(input.to);
       if (to <= from) throw new WorkspaceError("invalid_input", "to must be later than from.");

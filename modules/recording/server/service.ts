@@ -1,3 +1,6 @@
+import { moduleMessages } from "@open-workspace/server-core/localization";
+import english from "./messages.ts";
+import chinese from "./messages.zh-CN.ts";
 import { publicObjects, replayTracks, selectReplay } from "./replay.ts";
 import { interrupted } from "./continuity.ts";
 import { createHash, createHmac, randomUUID } from "node:crypto";
@@ -57,6 +60,8 @@ import { transcriptionAfter } from "./settings.ts";
  *   installed, attached to the organizer's event that holds the meeting when it started while that event was on. From
  *   then on its access is the Drive file's, and its owner and starter are told. Without Drive, the first point above holds.
  */
+
+const recordingMessages = moduleMessages(english, { "zh-CN": chinese });
 
 /** How long a recorder session's exits go on without a renewal, in seconds. The sweep renews them every `SWEEP_MS`. */
 export const EXIT_LEASE_SECONDS = 10;
@@ -175,13 +180,15 @@ export function createRecordings(options: RecordingServiceOptions) {
   const system = (workspace: string): ExecutionContext => ({ workspace, actor: SYSTEM_ACTOR, scopes: [], channel: "page", requestId: randomUUID() });
 
   /** Why recording cannot start in this call now, or nothing when it can. */
-  async function unavailable(workspace: string, call: string): Promise<WorkspaceError | undefined> {
-    if (!await recorder()) return new WorkspaceError("not_configured", "Recording needs a recorder service. An administrator sets its address and secret (recording.recorderUrl, recording.recorderSecret).");
+  async function unavailable(context: ExecutionContext, call: string): Promise<WorkspaceError | undefined> {
+    const { workspace } = context;
+    const t = await recordingMessages(context);
+    if (!await recorder()) return new WorkspaceError("not_configured", t("recording.recorder"));
     const media = exits ? await exits.tracks(workspace, call) : undefined;
-    if (!media) return new WorkspaceError("not_configured", "This workspace has no media service, so calls carry no audio or video to record.");
-    if (media.over) return new WorkspaceError("conflict", "This call is over.");
+    if (!media) return new WorkspaceError("not_configured", t("recording.media"));
+    if (media.over) return new WorkspaceError("conflict", t("recording.over"));
     // DTLS-SRTP protects media in transit and is read by the media service; media only the participants could read is never recorded (RTC-035, RAT-18).
-    if (media.encryption !== "transport") return new WorkspaceError("unsupported", "This call's media is end-to-end encrypted: a server recorder cannot read it, so it cannot be recorded.");
+    if (media.encryption !== "transport") return new WorkspaceError("unsupported", t("recording.encrypted"));
     return undefined;
   }
 
@@ -194,18 +201,19 @@ export function createRecordings(options: RecordingServiceOptions) {
       ?? (await repository.ofCalls(context.workspace, [call], 1)).find((recording) => recording.state === "finalizing");
     const allowed = await configuration.value<boolean>("recording.allowed", placesOf(context.workspace)) === true;
     const may = mayRecord(participant.role, allowed) && context.scopes.includes("write");
-    const why = !allowed ? "Your organization does not allow recording. An administrator can allow it in Admin › Apps › Recording."
-      : !hosts(participant.role) ? "Only the meeting's hosts can record." : !context.scopes.includes("write") ? "This app may only read." : undefined;
+    const t = await recordingMessages(context);
+    const why = !allowed ? t("recording.disabled")
+      : !hosts(participant.role) ? t("recording.hosts") : !context.scopes.includes("write") ? t("recording.readOnly") : undefined;
     // A recording still finishing does not stop another from starting: what would stop one is said all the same.
-    const blocked = may && !(shown && inProgress.includes(shown.state)) ? await unavailable(context.workspace, call) ?? await options.residency?.refusal(context, call, false) : undefined;
+    const blocked = may && !(shown && inProgress.includes(shown.state)) ? await unavailable(context, call) ?? await options.residency?.refusal(context, call, false) : undefined;
     return {
       call, encryption: "transport",
       ...(shown ? { recording: { id: shown.id, state: shown.state, mode: shown.mode,
         ...(shown.marks.some(mark => mark.kind === "notes" || mark.kind === "privateNotes") && { notes: true }), quality: shown.quality ?? "standard", ...(shown.startedAt ? { startedAt: shown.startedAt } : {}), startedBy: shown.startedBy, ...(shown.startedByAgent ? { startedByAgent: shown.startedByAgent } : {}) } } : {}),
-      start: shown && inProgress.includes(shown.state) ? { allowed: false, reason: "This call is being recorded." }
+      start: shown && inProgress.includes(shown.state) ? { allowed: false, reason: t("recording.recording") }
         : blocked ? { allowed: false, reason: blocked.message } : may ? { allowed: true } : { allowed: false, reason: why! },
-      stop: shown && inProgress.includes(shown.state) ? (may ? { allowed: true } : { allowed: false, reason: why ?? "Only the meeting's hosts can stop recording." })
-        : { allowed: false, reason: "This call is not being recorded." },
+      stop: shown && inProgress.includes(shown.state) ? (may ? { allowed: true } : { allowed: false, reason: why ?? t("recording.stop") })
+        : { allowed: false, reason: t("recording.idle") },
     };
   }
 
@@ -239,7 +247,7 @@ export function createRecordings(options: RecordingServiceOptions) {
       }
     }
     if (!known) {
-      const refusal = await unavailable(context.workspace, input.call);
+      const refusal = await unavailable(context, input.call);
       if (refusal) throw refusal;
       // Where the recorder or the store is somewhere the organization's data may not go, nothing is recorded (RAT-28).
       const refused = await options.residency?.refusal(context, input.call);

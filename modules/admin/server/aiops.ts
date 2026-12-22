@@ -1,3 +1,6 @@
+import { displayCheck, displayPrediction } from "./patrol-text.ts";
+import type { LocalizationService } from "@open-workspace/server-core/localization";
+import { texts, type Text } from "./texts.ts";
 import { randomUUID } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import {
@@ -93,20 +96,36 @@ function assertBoundedSignalPayload(signal: IncidentSignalInput): void {
 
 const aiopsNotificationCatalog = {
   "en-US": {
+    "admin.notify.patrol.queue_backlog": "Operational prediction ({severity}): task queue backlog",
+    "admin.notify.patrol.queue_backlog.body": "Task queue backlog projected for {date}.",
     "admin.notify.incident.opened": "Operational incident ({severity}): {title}",
     "admin.notify.incident.openedBody": "Component {component} — routed to holders of {privilege}. Open Admin Alert Center to diagnose.",
     "admin.notify.patrol.prediction": "Operational prediction ({severity}): {title}",
     "admin.notify.patrol.predictionBody": "{summary}",
+    "admin.notify.patrol.disk_full": "Operational prediction ({severity}): disk full in about {days} days",
+    "admin.notify.patrol.certificate_expiry": "Operational prediction ({severity}): TLS certificate expiry approaching",
+    "admin.notify.patrol.budget_exhaustion": "Operational prediction ({severity}): model monthly budget nearing exhaustion",
+    "admin.notify.patrol.disk_full.body": "Disk full in about {days} days at this rate (projected {date}).",
+    "admin.notify.patrol.certificate_expiry.body": "TLS certificate expires in about {days} days ({date}).",
+    "admin.notify.patrol.budget_exhaustion.body": "Model spend at {percent}% of budget. Exhaustion projected in about {days} days.",
     "admin.notify.emergencyStop.activated": "P0: Organization Emergency Stop activated",
     "admin.notify.emergencyStop.activatedBody": "Activated by {actor}: {reason}. Proactive Workspace Agent wakes and automatic AIOps remediations are paused.",
     "admin.notify.emergencyStop.lifted": "Organization Emergency Stop lifted",
     "admin.notify.emergencyStop.liftedBody": "Lifted by {actor}{note}. Proactive Workspace Agent wakes and AIOps patrols may resume.",
   },
   "zh-CN": {
+    "admin.notify.patrol.queue_backlog": "运维预测预警（{severity}）：任务队列积压",
+    "admin.notify.patrol.queue_backlog.body": "预计 {date} 将出现任务队列积压。",
     "admin.notify.incident.opened": "运维事件（{severity}）：{title}",
     "admin.notify.incident.openedBody": "受影响组件 {component} — 已按权限 {privilege} 定向路由。请在管理控制台警报中心查看诊断。",
     "admin.notify.patrol.prediction": "运维预测预警（{severity}）：{title}",
     "admin.notify.patrol.predictionBody": "{summary}",
+    "admin.notify.patrol.disk_full": "运维预测预警（{severity}）：磁盘约 {days} 天后将满",
+    "admin.notify.patrol.certificate_expiry": "运维预测预警（{severity}）：TLS 证书即将到期",
+    "admin.notify.patrol.budget_exhaustion": "运维预测预警（{severity}）：模型月度预算即将用尽",
+    "admin.notify.patrol.disk_full.body": "按当前速度，磁盘约 {days} 天后将满（预计 {date}）。",
+    "admin.notify.patrol.certificate_expiry.body": "TLS 证书预计在 {days} 天后（{date}）到期。",
+    "admin.notify.patrol.budget_exhaustion.body": "模型支出已达预算的 {percent}%，预计约 {days} 天后用尽。",
     "admin.notify.emergencyStop.activated": "P0：组织级紧急停止已启动",
     "admin.notify.emergencyStop.activatedBody": "由 {actor} 启动：{reason}。主动工作区助手唤醒与自动运维修复已暂停。",
     "admin.notify.emergencyStop.lifted": "组织级紧急停止已解除",
@@ -134,6 +153,7 @@ export interface AiopsPostVerifyProbeInput {
 }
 
 export interface AiopsServiceOptions {
+  localization?: LocalizationService;
   repository?: AiopsRepository;
   adminPrivileges?: AdminPrivilegeService;
   configuration: ConfigurationService;
@@ -166,6 +186,22 @@ export function aiopsService(options: AiopsServiceOptions): {
     capabilities: capabilitiesProvider, tasks, backupStatus, automationHealth, modelsHealth, models, testing, postVerifyProbe,
   } = options;
   const now = options.now ?? Date.now;
+
+  // Notification bodies support message ids. Attention action labels are plain strings.
+  async function readers(context: ExecutionContext, recipients: string[]) {
+    const groups = new Map<string, { t: Text; recipients: string[] }>();
+    for (const user of recipients) {
+      const localization = await options.localization?.resolve({ workspace: context.workspace, user }).catch(() => undefined) ?? context.localization;
+      const key = localization?.uiLocale ?? "en-US";
+      let group = groups.get(key);
+      if (!group) {
+        group = { t: await texts({ localization }), recipients: [] };
+        groups.set(key, group);
+      }
+      group.recipients.push(user);
+    }
+    return groups.values();
+  }
 
   // Register localized notification templates for incident & patrol routing (K3 + O.6).
   notifications?.catalog("admin", aiopsNotificationCatalog);
@@ -396,6 +432,12 @@ export function aiopsService(options: AiopsServiceOptions): {
     const routedIds = [...new Set([...routing.holderIds, ...stewardUserIds])];
     const effectiveOwner = routing.ownerUserId ?? stewardUserIds[0];
 
+    const t = await texts(context);
+    const incidentTitle = (t: Text) => signals.length === 1
+      ? signals[0].title.trim()
+      : unified.component === "mail.delivery"
+        ? t("admin.incidentText.mail", { count: signals.length })
+        : t("admin.incidentText.multiple", { component: unified.component, count: signals.length });
     const result = await repo.atomically(async (store) => {
       const existing = await store.findCorrelatableIncident(context.workspace, unified.correlationKey, sinceMs);
       if (existing) {
@@ -423,7 +465,7 @@ export function aiopsService(options: AiopsServiceOptions): {
           at,
           kind: "correlated",
           actorId: context.actor.id,
-          summary: `Correlated ${addedCount || signals.length} additional signal(s) into incident (${signals.map((s) => s.title).join("; ")}).`,
+          summary: t("admin.incidentText.correlated", { count: addedCount || signals.length, titles: signals.map((s) => s.title).join("; ") }),
           detail: { signalKinds: signals.map((s) => s.kind), addedCount },
         };
         const mergedRouted = [...new Set([...(existing.routedUserIds ?? []), ...routedIds])];
@@ -451,19 +493,17 @@ export function aiopsService(options: AiopsServiceOptions): {
       }
 
       const id = randomUUID();
-      const title = signals.length === 1
-        ? signals[0].title.trim()
-        : unified.component === "mail.delivery"
-          ? `Mail delivery incident (${signals.length} correlated signals)`
-          : `${unified.component} operational incident (${signals.length} correlated signals)`;
       const timelineEntry: IncidentTimelineEntry = {
         id: randomUUID(),
         at,
         kind: "opened",
         actorId: context.actor.id,
-        summary: `Opened ${batchSeverity.toUpperCase()} incident from ${signals.length} correlated signal(s), routed to holders of ${routing.privilege}${stewardUserIds.length ? ` and ${stewardUserIds.length} steward(s)` : ""}.`,
+        summary: t(stewardUserIds.length ? "admin.incidentText.stewards" : "admin.incidentText.opened", {
+          severity: batchSeverity.toUpperCase(), count: signals.length, privilege: routing.privilege, stewards: stewardUserIds.length,
+        }),
         detail: { signalKinds: signals.map((s) => s.kind), routedUserIds: routedIds },
       };
+      const title = incidentTitle(t);
       const createdIncident: Incident = {
         id,
         workspaceId: context.workspace,
@@ -499,80 +539,82 @@ export function aiopsService(options: AiopsServiceOptions): {
     });
 
     // Notify ONLY holders of the required privilege (plus declared stewards for outside connections) via Notifications port (Part O.6, Y.6).
-    let notifiedUserIds: string[] = [];
+    const notifiedUserIds: string[] = [];
     if (result.created && routedIds.length > 0 && notifications) {
       const incidentLink = `/#/admin/p/console.alerts?incident=${encodeURIComponent(result.incident.id)}`;
-      const firstPlanStep = runbookRegistry[result.incident.runbookSkill]?.diagnose(result.incident).proposedPlan[0];
-      const incidentActions = [
-        {
-          id: "diagnose",
-          label: "Diagnose",
-          capability: aiopsCapabilities.incidentDiagnose.id,
-          input: { id: result.incident.id },
-          fingerprint: `incident:${result.incident.id}:diagnose`,
-          style: "outlined" as const,
-        },
-        ...(firstPlanStep ? [{
-          id: "remediate",
-          label: firstPlanStep.title,
-          capability: aiopsCapabilities.incidentRemediate.id,
-          input: { id: result.incident.id, stepId: firstPlanStep.stepId, confirmed: true },
-          fingerprint: `incident:${result.incident.id}:remediate:${firstPlanStep.stepId}`,
-          primary: true,
-          style: "primary" as const,
-        }] : []),
-        {
-          id: "resolve",
-          label: "Resolve",
-          capability: aiopsCapabilities.incidentResolve.id,
-          input: { id: result.incident.id },
-          fingerprint: `incident:${result.incident.id}:resolve`,
-          style: "outlined" as const,
-        },
-      ];
-      const delivered = await notifications.notify(context, {
-        recipients: routedIds,
-        includeActor: true,
-        app: "admin",
-        category: "alert",
-        key: `admin.incident.opened:${result.incident.id}`,
-        link: incidentLink,
-        resource: { type: ADMIN_INCIDENT_RESOURCE, id: result.incident.id },
-        urgency: result.incident.severity === "p0" ? "high" : "normal",
-        title: {
-          id: "admin.notify.incident.opened",
-          params: { severity: result.incident.severity.toUpperCase(), title: result.incident.title },
-        },
-        body: {
-          id: "admin.notify.incident.openedBody",
-          params: { component: result.incident.component, privilege: result.incident.requiredPrivilege },
-        },
-        attention: {
-          kind: "admin.incident",
-          level: result.incident.severity === "p0" ? "P0" : result.incident.severity === "p1" ? "P1" : "P2",
-          levelReason: `AIOps ${result.incident.severity.toUpperCase()} incident on ${result.incident.component}`,
-          decision: true,
-          requiresDetailReview: true,
-          requiredPrivilege: result.incident.requiredPrivilege,
-          actions: incidentActions,
-          facts: {
-            kind: "request",
-            capability: firstPlanStep?.capability ?? aiopsCapabilities.incidentRemediate.id,
-            summaryLines: [
-              `Component: ${result.incident.component}`,
-              `Runbook: ${result.incident.runbookSkill}`,
-              `Required privilege: ${result.incident.requiredPrivilege}`,
-              `Correlated signals: ${result.incident.evidence.length}`,
-            ],
+      for (const { t, recipients } of await readers(context, routedIds)) {
+        const firstPlanStep = runbookRegistry[result.incident.runbookSkill]?.diagnose(t, result.incident).proposedPlan[0];
+        const incidentActions = [
+          {
+            id: "diagnose",
+            label: t("admin.incidentText.diagnose"),
+            capability: aiopsCapabilities.incidentDiagnose.id,
+            input: { id: result.incident.id },
+            fingerprint: `incident:${result.incident.id}:diagnose`,
+            style: "outlined" as const,
           },
-          secondLevelLinks: [{
-            kind: "other",
-            label: "Inspect incident in Admin Alert Center",
-            href: incidentLink,
-          }],
-        },
-      }).catch(() => ({ told: [] as string[] }));
-      notifiedUserIds = delivered.told;
+          ...(firstPlanStep ? [{
+            id: "remediate",
+            label: firstPlanStep.title,
+            capability: aiopsCapabilities.incidentRemediate.id,
+            input: { id: result.incident.id, stepId: firstPlanStep.stepId, confirmed: true },
+            fingerprint: `incident:${result.incident.id}:remediate:${firstPlanStep.stepId}`,
+            primary: true,
+            style: "primary" as const,
+          }] : []),
+          {
+            id: "resolve",
+            label: t("admin.incidentText.resolve"),
+            capability: aiopsCapabilities.incidentResolve.id,
+            input: { id: result.incident.id },
+            fingerprint: `incident:${result.incident.id}:resolve`,
+            style: "outlined" as const,
+          },
+        ];
+        const delivered = await notifications.notify(context, {
+          recipients,
+          includeActor: true,
+          app: "admin",
+          category: "alert",
+          key: `admin.incident.opened:${result.incident.id}`,
+          link: incidentLink,
+          resource: { type: ADMIN_INCIDENT_RESOURCE, id: result.incident.id },
+          urgency: result.incident.severity === "p0" ? "high" : "normal",
+          title: {
+            id: "admin.notify.incident.opened",
+            params: { severity: result.incident.severity.toUpperCase(), title: incidentTitle(t) },
+          },
+          body: {
+            id: "admin.notify.incident.openedBody",
+            params: { component: result.incident.component, privilege: result.incident.requiredPrivilege },
+          },
+          attention: {
+            kind: "admin.incident",
+            level: result.incident.severity === "p0" ? "P0" : result.incident.severity === "p1" ? "P1" : "P2",
+            levelReason: t("admin.incidentText.reason", { severity: result.incident.severity.toUpperCase(), component: result.incident.component }),
+            decision: true,
+            requiresDetailReview: true,
+            requiredPrivilege: result.incident.requiredPrivilege,
+            actions: incidentActions,
+            facts: {
+              kind: "request",
+              capability: firstPlanStep?.capability ?? aiopsCapabilities.incidentRemediate.id,
+              summaryLines: [
+                t("admin.incidentText.component", { component: result.incident.component }),
+                t("admin.incidentText.runbook", { skill: result.incident.runbookSkill }),
+                t("admin.incidentText.privilege", { privilege: result.incident.requiredPrivilege }),
+                t("admin.incidentText.count", { count: result.incident.evidence.length }),
+              ],
+            },
+            secondLevelLinks: [{
+              kind: "other",
+              label: t("admin.incidentText.open"),
+              href: incidentLink,
+            }],
+          },
+        }).catch(() => ({ told: [] as string[] }));
+        notifiedUserIds.push(...delivered.told);
+      }
     }
 
     return {
@@ -597,7 +639,9 @@ export function aiopsService(options: AiopsServiceOptions): {
       ],
       async handle(event: EventEnvelope): Promise<void> {
         const occurredAt = Number.isFinite(Date.parse(event.time)) ? Date.parse(event.time) : now();
-        const ctx = systemContext(event.workspace, event.correlationid);
+        const localization = await options.localization?.resolve({ workspace: event.workspace }).catch(() => undefined);
+        const ctx = { ...systemContext(event.workspace, event.correlationid), localization };
+        const t = await texts(ctx);
         if (event.type === "admin.alert.raised") {
           const data = (event.data ?? {}) as {
             id?: string;
@@ -615,7 +659,7 @@ export function aiopsService(options: AiopsServiceOptions): {
             kind: `security.${data.kind ?? "alert"}`,
             component: "identity.signin",
             title: data.title,
-            summary: `Security Alert Center raised ${data.kind ?? "security"} alert (${data.eventCount ?? 1} events).`,
+            summary: t("admin.incidentText.security", { kind: data.kind ?? "security", count: data.eventCount ?? 1 }),
             severity,
             alertId: data.id,
             source: "alert_center",
@@ -629,8 +673,8 @@ export function aiopsService(options: AiopsServiceOptions): {
           await ingestAndCorrelateSignals(ctx, [{
             kind: "models.provider_degraded",
             component: "models",
-            title: `Model providers degraded for ${useId}`,
-            summary: data.reason || `All providers failed for ${useId}; degraded to rules-only mode.`,
+            title: t("admin.incidentText.provider", { use: useId }),
+            summary: data.reason || t("admin.incidentText.fallback", { use: useId }),
             severity: "p1",
             source: "models",
             details: { useId, ...(data.degradedTo ? { degradedTo: data.degradedTo } : {}) },
@@ -650,8 +694,8 @@ export function aiopsService(options: AiopsServiceOptions): {
           await ingestAndCorrelateSignals(ctx, [{
             kind: "queue.task_failed",
             component: "queues",
-            title: `Background task dead-lettered (${label})`,
-            summary: data.error?.message || `Background task ${data.id} (${label}) exhausted retries and failed.`,
+            title: t("admin.incidentText.task", { label }),
+            summary: data.error?.message || t("admin.incidentText.retries", { id: data.id, label }),
             severity: "p1",
             source: "queues",
             details: {
@@ -670,8 +714,8 @@ export function aiopsService(options: AiopsServiceOptions): {
           await ingestAndCorrelateSignals(ctx, [{
             kind: "flow.failing",
             component: "data.sync",
-            title: `Automation flow failing (${data.id})`,
-            summary: data.message || `Flow ${data.id} entered failing state (${data.code ?? "error"}).`,
+            title: t("admin.incidentText.flow", { id: data.id }),
+            summary: data.message || t("admin.incidentText.failure", { id: data.id, code: data.code ?? "error" }),
             severity: "p1",
             source: "automation",
             details: {
@@ -695,8 +739,8 @@ export function aiopsService(options: AiopsServiceOptions): {
           await ingestAndCorrelateSignals(ctx, [{
             kind: "data_sync.schema_drift",
             component: "data.sync",
-            title: `Data sync schema drift detected (${data.flowId})`,
-            summary: `Data sync flow ${data.flowId} paused due to schema drift (${data.missing?.length ?? 0} missing, ${data.added?.length ?? 0} added columns).`,
+            title: t("admin.incidentText.drift", { id: data.flowId }),
+            summary: t("admin.incidentText.paused", { id: data.flowId, missing: data.missing?.length ?? 0, added: data.added?.length ?? 0 }),
             severity: "p1",
             source: "automation",
             details: {
@@ -736,6 +780,7 @@ export function aiopsService(options: AiopsServiceOptions): {
     context: ExecutionContext,
     patrolOptions?: { systemBypass?: boolean },
   ): Promise<PatrolRun> {
+    const t = await texts(context);
     const systemBypass = patrolOptions?.systemBypass === true;
     if (!systemBypass) {
       await requireAnyAdminStanding(context);
@@ -815,18 +860,10 @@ export function aiopsService(options: AiopsServiceOptions): {
             ? "warning"
             : "ok";
     if (canDomain(backupRoute.privilege)) {
-      checks.push({
+      checks.push(displayCheck(t, {
         id: "patrol.backups",
         area: "backups",
         status: backupCheckStatus,
-        title: "Recent verified backups",
-        summary: backupHeld
-          ? "Server is currently held after a restore; verify and release restore hold."
-          : backupAge === undefined
-            ? "No verified backup artifact found yet. Configure automated backups or run ows backup."
-            : backupCheckStatus === "ok"
-              ? `Last verified backup completed ${backupAge}h ago.`
-              : `Last verified backup is ${backupAge}h old (exceeds 24h target).`,
         requiredPrivilege: backupRoute.privilege,
         runbookSkill: "ops-backups",
         routedUserIds: backupRoute.holderIds,
@@ -835,7 +872,7 @@ export function aiopsService(options: AiopsServiceOptions): {
           held: backupHeld,
           source: input.backupAgeHours !== undefined ? "override" : (liveBackup?.source ?? "none"),
         },
-      });
+      }));
       if (backupHeld || (backupAge !== undefined && backupAge > 24)) {
         patrolSignals.push({
           requiredPrivilege: backupRoute.privilege,
@@ -843,11 +880,11 @@ export function aiopsService(options: AiopsServiceOptions): {
             kind: "backup.stale",
             component: "backups",
             title: backupHeld
-              ? "Restored server held awaiting backup verification"
-              : `Backup verification overdue (${backupAge}h)`,
+              ? t("admin.patrol.restore")
+              : t("admin.patrol.overdue", { hours: backupAge! }),
             summary: backupHeld
-              ? "Server started held after restore and requires administrator verification."
-              : `Last verified backup completed ${backupAge} hours ago.`,
+              ? t("admin.patrol.verify")
+              : t("admin.patrol.age", { hours: backupAge! }),
             severity: backupCheckStatus === "critical" ? "p0" : "p1",
             source: "patrol",
           },
@@ -868,29 +905,23 @@ export function aiopsService(options: AiopsServiceOptions): {
           ? "warning"
           : "ok";
     if (canDomain(certRoute.privilege)) {
-      checks.push({
+      checks.push(displayCheck(t, {
         id: "patrol.certificates",
         area: "certificates",
         status: certStatus,
-        title: "TLS certificate expiry (> 14 days)",
-        summary: certDays === undefined
-          ? "No local TLS certificate files monitored on this node."
-          : certStatus === "ok"
-            ? `Nearest TLS certificate expires in ${Math.round(certDays)} days.`
-            : `TLS certificate expires in ${Math.round(certDays)} days (under 14-day threshold).`,
         requiredPrivilege: certRoute.privilege,
         runbookSkill: "ops-certificates",
         routedUserIds: certRoute.holderIds,
         detail: certDays !== undefined ? { daysRemaining: Math.round(certDays) } : { monitoredCertificates: 0 },
-      });
+      }));
       if (certDays !== undefined && certStatus !== "ok") {
         const days = Math.max(0, Math.min(MAX_PROJECTION_DAYS, Math.round(certDays)));
         const projectedAt = new Date(ranAt + days * DAY_MS).toISOString();
         predictions.push({
           id: randomUUID(),
           kind: "certificate_expiry",
-          title: "TLS certificate expiry approaching",
-          summary: `TLS certificate expires in about ${days} days (${projectedAt.slice(0, 10)}).`,
+          title: t("admin.patrol.approaching"),
+          summary: t("admin.patrol.prediction", { days, date: projectedAt.slice(0, 10) }),
           daysRemaining: days,
           projectedAt,
           requiredPrivilege: certRoute.privilege,
@@ -903,8 +934,8 @@ export function aiopsService(options: AiopsServiceOptions): {
           signal: {
             kind: "certificate.expiring",
             component: "certificates",
-            title: `TLS certificate expires in ${days} days`,
-            summary: `Certificate expires on ${projectedAt.slice(0, 10)}.`,
+            title: t("admin.patrol.expiry", { days }),
+            summary: t("admin.patrol.date", { date: projectedAt.slice(0, 10) }),
             severity: certStatus === "critical" ? "p0" : "p1",
             source: "patrol",
           },
@@ -972,14 +1003,10 @@ export function aiopsService(options: AiopsServiceOptions): {
         ? "warning"
         : "ok";
     if (canDomain(storageRoute.privilege)) {
-      checks.push({
+      checks.push(displayCheck(t, {
         id: "patrol.disk",
         area: "disk",
         status: diskStatus,
-        title: "Free disk capacity & growth projection",
-        summary: diskDaysRemaining !== undefined
-          ? `Disk usage at ${Math.round(diskRatio * 100)}%. Disk full in about ${diskDaysRemaining} days at this rate.`
-          : `Disk usage at ${Math.round(diskRatio * 100)}%.`,
         requiredPrivilege: storageRoute.privilege,
         runbookSkill: "ops-disk-and-storage",
         routedUserIds: storageRoute.holderIds,
@@ -993,14 +1020,14 @@ export function aiopsService(options: AiopsServiceOptions): {
           ...(diskDaysRemaining !== undefined ? { daysRemaining: diskDaysRemaining } : {}),
           ...(diskProjectedAt !== undefined ? { projectedAt: diskProjectedAt } : {}),
         },
-      });
+      }));
       if (diskDaysRemaining !== undefined && diskProjectedAt && diskDaysRemaining <= 60) {
         const predSeverity: IncidentSeverity = diskDaysRemaining <= 7 ? "p0" : diskDaysRemaining <= 30 ? "p1" : "p2";
-        const predSummary = `Disk full in about ${diskDaysRemaining} days at this rate (projected ${diskProjectedAt.slice(0, 10)}).`;
+        const predSummary = t("admin.patrol.full", { days: diskDaysRemaining, date: diskProjectedAt.slice(0, 10) });
         predictions.push({
           id: randomUUID(),
           kind: "disk_full",
-          title: `Disk full in about ${diskDaysRemaining} days at this rate`,
+          title: t("admin.patrol.days", { days: diskDaysRemaining }),
           summary: predSummary,
           daysRemaining: diskDaysRemaining,
           projectedAt: diskProjectedAt,
@@ -1015,7 +1042,7 @@ export function aiopsService(options: AiopsServiceOptions): {
           signal: {
             kind: "disk.exhaustion_predicted",
             component: "storage",
-            title: `Disk full in about ${diskDaysRemaining} days at this rate`,
+            title: t("admin.patrol.days", { days: diskDaysRemaining }),
             summary: predSummary,
             severity: predSeverity,
             source: "patrol",
@@ -1030,24 +1057,22 @@ export function aiopsService(options: AiopsServiceOptions): {
     const queuedTasks = snapshot?.queues.totalQueued ?? 0;
     const queueStatus = failedTasks >= 10 || queuedTasks >= 500 ? "critical" : failedTasks > 0 || queuedTasks >= 100 ? "warning" : "ok";
     if (canDomain(queueRoute.privilege)) {
-      checks.push({
+      checks.push(displayCheck(t, {
         id: "patrol.queues",
         area: "queues",
         status: queueStatus,
-        title: "Task queue depth & worker health",
-        summary: `Queues: ${queuedTasks} queued, ${failedTasks} failed.`,
         requiredPrivilege: queueRoute.privilege,
         runbookSkill: "ops-queues-and-workers",
         routedUserIds: queueRoute.holderIds,
         detail: { queuedTasks, failedTasks },
-      });
+      }));
       if (queueStatus !== "ok") {
         patrolSignals.push({
           requiredPrivilege: queueRoute.privilege,
           signal: {
             kind: "queue.depth_high",
             component: "queues",
-            title: `Queue backlog detected (${queuedTasks} queued, ${failedTasks} failed)`,
+            title: t("admin.patrol.backlog", { queued: queuedTasks, failed: failedTasks }),
             severity: queueStatus === "critical" ? "p0" : "p1",
             source: "patrol",
           },
@@ -1061,35 +1086,31 @@ export function aiopsService(options: AiopsServiceOptions): {
     const flowStatus = failedFlows >= 10 ? "critical" : failedFlows > 0 ? "warning" : "ok";
     const syncStatus = syncErrors >= 5 ? "critical" : syncErrors > 0 ? "warning" : "ok";
     if (canDomain(syncRoute.privilege)) {
-      checks.push({
+      checks.push(displayCheck(t, {
         id: "patrol.flows",
         area: "flows",
         status: flowStatus,
-        title: "Automation flow runs",
-        summary: failedFlows === 0 ? "No failed flow runs detected." : `${failedFlows} failed flow run(s) detected.`,
         requiredPrivilege: syncRoute.privilege,
         runbookSkill: "ops-data-sync",
         routedUserIds: syncRoute.holderIds,
         detail: { failedFlows },
-      });
-      checks.push({
+      }));
+      checks.push(displayCheck(t, {
         id: "patrol.data_sync",
         area: "data_sync",
         status: syncStatus,
-        title: "Data sync & import pipelines",
-        summary: syncErrors === 0 ? "All data sync pipelines healthy." : `${syncErrors} data sync error(s) detected.`,
         requiredPrivilege: syncRoute.privilege,
         runbookSkill: "ops-data-sync",
         routedUserIds: syncRoute.holderIds,
         detail: { syncErrors },
-      });
+      }));
       if (failedFlows > 0 || syncErrors > 0) {
         patrolSignals.push({
           requiredPrivilege: syncRoute.privilege,
           signal: {
             kind: "data_sync.error",
             component: "data.sync",
-            title: `Data sync / flow failures (${failedFlows} failed flows, ${syncErrors} sync errors)`,
+            title: t("admin.patrol.failures", { flows: failedFlows, errors: syncErrors }),
             severity: flowStatus === "critical" || syncStatus === "critical" ? "p0" : "p1",
             source: "patrol",
           },
@@ -1106,17 +1127,10 @@ export function aiopsService(options: AiopsServiceOptions): {
         ? "warning"
         : "ok";
     if (canDomain(modelRoute.privilege)) {
-      const spentUsd = liveModels ? (liveModels.spentMicros / 1_000_000).toFixed(2) : "0.00";
-      checks.push({
+      checks.push(displayCheck(t, {
         id: "patrol.models_budget",
         area: "models",
         status: modelStatus,
-        title: "Model provider spend vs monthly budget",
-        summary: budgetRatio !== undefined
-          ? `Current model spend is ${Math.round(budgetRatio * 100)}% of monthly budget.${degradedProviders > 0 ? ` ${degradedProviders} degraded provider(s).` : ""}`
-          : degradedProviders > 0
-            ? `${degradedProviders} model provider(s) degraded; monthly spend $${spentUsd} (no budget cap set).`
-            : `Model spend this month: $${spentUsd} (no monthly budget cap configured).`,
         requiredPrivilege: modelRoute.privilege,
         runbookSkill: "ops-model-providers",
         routedUserIds: modelRoute.holderIds,
@@ -1129,15 +1143,15 @@ export function aiopsService(options: AiopsServiceOptions): {
             totalConnections: liveModels.totalConnections,
           } : {}),
         },
-      });
+      }));
       if (budgetRatio !== undefined && budgetRatio >= 0.85) {
         const daysLeft = budgetRatio >= 1 ? 0 : Math.max(1, Math.min(MAX_PROJECTION_DAYS, Math.round((1 - budgetRatio) * 30)));
         const projectedAt = new Date(ranAt + daysLeft * DAY_MS).toISOString();
         predictions.push({
           id: randomUUID(),
           kind: "budget_exhaustion",
-          title: "Model monthly budget nearing exhaustion",
-          summary: `Model spend at ${Math.round(budgetRatio * 100)}% of budget; exhaustion projected in about ${daysLeft} days.`,
+          title: t("admin.patrol.budgetLow"),
+          summary: t("admin.patrol.budgetWarning", { percent: Math.round(budgetRatio * 100), days: daysLeft }),
           daysRemaining: daysLeft,
           projectedAt,
           requiredPrivilege: modelRoute.privilege,
@@ -1150,7 +1164,7 @@ export function aiopsService(options: AiopsServiceOptions): {
           signal: {
             kind: "model.budget_threshold",
             component: "models",
-            title: `Model spend reached ${Math.round(budgetRatio * 100)}% of budget`,
+            title: t("admin.patrol.budgetAlert", { percent: Math.round(budgetRatio * 100) }),
             severity: budgetRatio >= 1 ? "p0" : "p1",
             source: "patrol",
           },
@@ -1161,7 +1175,7 @@ export function aiopsService(options: AiopsServiceOptions): {
           signal: {
             kind: "model.provider_degraded",
             component: "models",
-            title: `${degradedProviders} AI model provider connection(s) degraded`,
+            title: t("admin.patrol.providerWarning", { count: degradedProviders }),
             severity: "p1",
             source: "patrol",
           },
@@ -1174,45 +1188,47 @@ export function aiopsService(options: AiopsServiceOptions): {
       const dayKey = new Date(ranAt).toISOString().slice(0, 10);
       for (const pred of predictions) {
         if (!pred.projectedAt || pred.routedUserIds.length === 0) continue;
-        await notifications.notify(context, {
-          recipients: pred.routedUserIds,
-          includeActor: true,
-          app: "admin",
-          category: "alert",
-          key: `admin.patrol.prediction:${context.workspace}:${pred.kind}:${dayKey}`,
-          link: "/#/admin/p/console.alerts",
-          resource: { type: ADMIN_PATROL_RESOURCE, id: pred.id },
-          urgency: pred.severity === "p0" ? "high" : "normal",
-          title: {
-            id: "admin.notify.patrol.prediction",
-            params: { severity: pred.severity.toUpperCase(), title: pred.title },
-          },
-          body: {
-            id: "admin.notify.patrol.predictionBody",
-            params: { summary: pred.summary },
-          },
+        for (const { t, recipients } of await readers(context, pred.routedUserIds)) {
+          await notifications.notify(context, {
+            recipients,
+            includeActor: true,
+            app: "admin",
+            category: "alert",
+            key: `admin.patrol.prediction:${context.workspace}:${pred.kind}:${dayKey}`,
+            link: "/#/admin/p/console.alerts",
+            resource: { type: ADMIN_PATROL_RESOURCE, id: pred.id },
+            urgency: pred.severity === "p0" ? "high" : "normal",
+            title: {
+              id: `admin.notify.patrol.${pred.kind}`,
+              params: { severity: pred.severity.toUpperCase(), days: pred.daysRemaining },
+            },
+            body: {
+              id: `admin.notify.patrol.${pred.kind}.body`,
+              params: { days: pred.daysRemaining, date: pred.projectedAt.slice(0, 10), percent: Math.round((budgetRatio ?? 0) * 100) },
+            },
             attention: {
               kind: "admin.patrol.prediction",
               level: pred.severity === "p0" ? "P0" : pred.severity === "p1" ? "P1" : "P2",
-              levelReason: `Daily patrol predicted ${pred.kind} on ${pred.projectedAt.slice(0, 10)}`,
+              levelReason: t("admin.incidentText.patrol", { kind: pred.kind, date: pred.projectedAt.slice(0, 10) }),
               decision: false,
               requiredPrivilege: pred.requiredPrivilege,
               facts: {
                 kind: "request",
                 summaryLines: [
-                  `Projected date: ${pred.projectedAt.slice(0, 10)}`,
-                  `Days remaining: ${pred.daysRemaining}`,
-                  `Runbook: ${pred.runbookSkill}`,
-                  `Required privilege: ${pred.requiredPrivilege}`,
+                  t("admin.incidentText.date", { date: pred.projectedAt.slice(0, 10) }),
+                  t("admin.incidentText.days", { days: pred.daysRemaining }),
+                  t("admin.incidentText.runbook", { skill: pred.runbookSkill }),
+                  t("admin.incidentText.privilege", { privilege: pred.requiredPrivilege }),
                 ],
               },
               secondLevelLinks: [{
                 kind: "other",
-                label: "Inspect patrol predictions in Admin Alert Center",
+                label: t("admin.incidentText.predictions"),
                 href: "/#/admin/p/console.alerts",
               }],
             },
-        }).catch(() => undefined);
+          }).catch(() => undefined);
+        }
       }
     }
 
@@ -1261,7 +1277,8 @@ export function aiopsService(options: AiopsServiceOptions): {
           skipped++;
           continue;
         }
-        await executePatrol({ openIncidents: true }, systemContext(ws), { systemBypass: true });
+        const localization = await options.localization?.resolve({ workspace: ws }).catch(() => undefined);
+        await executePatrol({ openIncidents: true }, { ...systemContext(ws), localization }, { systemBypass: true });
         ran++;
       } catch {
         skipped++;
@@ -1486,13 +1503,14 @@ export function aiopsService(options: AiopsServiceOptions): {
         await assertCanAccessIncident(context, existing);
         const descriptor = runbookRegistry[existing.runbookSkill];
         const snapshot = monitoring ? await monitoring.snapshot().catch(() => undefined) : undefined;
-        const { readOnlyChecks, likelyCauses, proposedPlan } = descriptor.diagnose(existing, snapshot);
+        const t = await texts(context);
+        const { readOnlyChecks, likelyCauses, proposedPlan } = descriptor.diagnose(t, existing, snapshot);
         const modelConfigured = await isModelConfigured(models?.(), context.workspace);
         const secretaryDiagnosisAvailable = modelConfigured;
         const secretaryDiagnosisNote = modelConfigured
           ? undefined
-          : "Secretary diagnosis is absent because no AI model is configured. Configure a model connection in Admin › Apps › AI models to enable AI-assisted diagnosis; deterministic runbook checks remain available.";
-        const diagnosisSummary = `Runbook ${existing.runbookSkill}: ${likelyCauses.join(" ")} (${readOnlyChecks.filter((c) => c.status === "fail").length} failed check(s); ${proposedPlan.length} confirmed remediation step(s) proposed).`;
+          : t("admin.patrol.diagnosis");
+        const diagnosisSummary = t("admin.patrol.result", { skill: existing.runbookSkill, causes: likelyCauses.join(" "), failed: readOnlyChecks.filter((c) => c.status === "fail").length, count: proposedPlan.length });
         // Strictly read-only query: never mutates incident state, timeline, updatedAt, or emits outbox events.
         const runbookStats = await repo.getRunbookStat(context.workspace, existing.runbookSkill);
         return {
@@ -1570,7 +1588,7 @@ export function aiopsService(options: AiopsServiceOptions): {
 
         const descriptor = runbookRegistry[existing.runbookSkill];
         const beforeSnapshot = monitoring ? await monitoring.snapshot().catch(() => undefined) : undefined;
-        const { proposedPlan } = descriptor.diagnose(existing, beforeSnapshot);
+        const { proposedPlan } = descriptor.diagnose(await texts(context), existing, beforeSnapshot);
         const stepIndex = proposedPlan.findIndex((p) => p.stepId === input.stepId);
         const step = stepIndex >= 0 ? proposedPlan[stepIndex] : undefined;
         if (!step) {
@@ -2088,7 +2106,13 @@ export function aiopsService(options: AiopsServiceOptions): {
       aiopsCapabilities.patrolList,
       async ({ limit }, context) => {
         await requireAnyAdminStanding(context);
-        const runs = await requireRepo().listPatrolRuns(context.workspace, limit ?? 20);
+        const t = await texts(context);
+        const saved = await requireRepo().listPatrolRuns(context.workspace, limit ?? 20);
+        const runs = saved.map(run => ({
+          ...run,
+          checks: run.checks.map(check => displayCheck(t, check)),
+          predictions: run.predictions.map(prediction => displayPrediction(t, prediction, run.checks)),
+        }));
         if (await isCallerUnrestricted(context)) return runs;
         const orgPrivs = await callerOrgWidePrivileges(context);
         return runs.map((run) => ({

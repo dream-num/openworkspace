@@ -1,3 +1,5 @@
+import type { LocalizationService } from "@open-workspace/server-core/localization";
+import { texts } from "./texts.ts";
 import { randomUUID } from "node:crypto";
 import { delegationListProblems, namesAgent, personInPerson, RULING_ORDER, startingLists, type AgentDelegation, type DelegationLists, type ListedRuling } from "@open-workspace/core/agent-delegation";
 import { CALL_RESOURCE, callOver, hosts, type CallAgentRole, type CallView, type ListeningState, type ParticipantView } from "@open-workspace/core/call";
@@ -15,7 +17,7 @@ import type { EventEnvelope } from "@open-workspace/core/event";
 import type { Events } from "@open-workspace/server-core/events";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { ModelService } from "@open-workspace/server-core/models";
-import { isModelConfigured, NO_MODEL_CONFIGURED_REASON } from "@open-workspace/server-core/models";
+import { isModelConfigured, modelSetupReason } from "@open-workspace/server-core/models";
 import type { ProjectIdentityPort } from "@open-workspace/server-core/projects";
 import type { Notifications } from "@open-workspace/server-core/notifications";
 import type { Requests } from "@open-workspace/server-core/requests";
@@ -61,6 +63,7 @@ const none = () => new WorkspaceError("not_found", "No agent is appointed to thi
 const hearingForbidden = "Your organization does not let agents hear meetings. An administrator changes that in Admin › Apps › Meet.";
 
 export interface MeetAgentOptions {
+  localization?: LocalizationService;
   repository: MeetRepository;
   calls: Calls;
   /** Looked up when used: RTC provides the agent's place, the delegations are kept beside the grants, Copilot knows the face. */
@@ -806,14 +809,16 @@ export function meetAgent(options: MeetAgentOptions) {
       const href = meeting?.code
         ? `#/meet/m/${encodeURIComponent(meeting.code)}`
         : `#/meet/call/${encodeURIComponent(callId)}`;
+      const localization = await options.localization?.resolve({ workspace, user: finalized.person }).catch(() => undefined);
+      const t = await texts({ localization });
       for (const g of boundGoals) {
         await projectIdentity.recordAdvisorFinding(personContext, {
           projectId: g.id,
           kind: "attending_agent_recap",
           severity: "info",
           title: finalized.meetingTitle
-            ? `${finalized.agentName} recap: ${finalized.meetingTitle}`
-            : `${finalized.agentName} meeting recap`,
+            ? t("meet.minutesPost.recap", { name: finalized.agentName, title: finalized.meetingTitle })
+            : t("meet.minutesPost.untitled", { name: finalized.agentName }),
           summary: finalized.summary,
           anchors: [{ resource, anchor: { kind: "source", href } }],
           sourcePath: "attending_agent",
@@ -1024,7 +1029,7 @@ export function meetAgent(options: MeetAgentOptions) {
       return { available: false, adminEnabled, modelConfigured, reason: attendingForbiddenOrg };
     }
     if (!modelConfigured) {
-      return { available: false, adminEnabled, modelConfigured, reason: NO_MODEL_CONFIGURED_REASON };
+      return { available: false, adminEnabled, modelConfigured, reason: await modelSetupReason(context) };
     }
     if (meetingId) {
       const meeting = await repository.meeting(context.workspace, meetingId);
@@ -1060,7 +1065,7 @@ export function meetAgent(options: MeetAgentOptions) {
     if (policy.attending === false) throw new WorkspaceError("forbidden", attendingForbiddenOrg);
     const modelConfigured = await isModelConfigured(options.models?.(), context.workspace);
     if (!modelConfigured) {
-      throw new WorkspaceError("not_configured", NO_MODEL_CONFIGURED_REASON);
+      throw new WorkspaceError("not_configured", await modelSetupReason(context));
     }
 
     const liveCall = await calls.get(context, input.call);

@@ -1,3 +1,4 @@
+import { texts } from "./texts.ts";
 import { TRACE_REFS_DRIVERS_EVENTS } from "@open-workspace/core/trace-propagation";
 import { offeredFunction, offeredStarter } from "./flow-catalog.ts";
 import { onCalendarOffset } from "@open-workspace/automation-contracts/calendar";
@@ -159,11 +160,11 @@ export function summaryOf(definition: FlowDocument) {
 }
 
 /** A definition with the envelope the DSL asks for, filled where it was left out. */
-export function normalized(definition: FlowDocument, workspace: string, name: string): FlowDocument {
-  const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "flow";
+export function normalized(definition: FlowDocument, workspace: string, name: string, slugSource = name): FlowDocument {
+  const slug = slugSource.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "flow";
   return {
     ...definition,
-    document: { ...definition.document, dsl: flowDslVersion, namespace: definition.document?.namespace || workspace, name: definition.document?.name || slug, version: definition.document?.version || "1.0.0", title: definition.document?.title ?? name },
+    document: { ...definition.document, dsl: flowDslVersion, namespace: definition.document?.namespace || workspace, name: definition.document?.name || slug, version: definition.document?.version || "1.0.0", title: definition.document?.title?.trim() ? definition.document.title : name },
     do: Array.isArray(definition.do) ? definition.do : [],
   };
 }
@@ -271,8 +272,9 @@ export function documentCapabilities(options: DocumentOptions) {
   }
 
   async function create(definition: FlowDocument, name: string | undefined, context: ExecutionContext, id: string = randomUUID()): Promise<FlowView> {
-    const title = (name ?? definition.document?.title ?? "").trim() || "Untitled flow";
-    const document = await pinDataNodeVersions(context.workspace, normalized(definition, context.workspace, title));
+    const supplied = name?.trim() || definition.document?.title?.trim();
+    const title = supplied || (await texts(context))("flows.untitled");
+    const document = await pinDataNodeVersions(context.workspace, normalized(definition, context.workspace, title, supplied || "untitled-flow"));
     const file = await documents().create(callerOf(context), { id, kind: FLOW_KIND, name: title, parentId: null }, { snapshot: document, preview: summaryOf(document) });
     const revision = contentRevision(file);
     const flow: DocumentFlow = { id, workspace: context.workspace, name: title, owner: { id: context.actor.id, name: context.actor.name }, createdAt: file.createdAt, enabled: false };

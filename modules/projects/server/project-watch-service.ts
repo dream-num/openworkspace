@@ -1,3 +1,7 @@
+import { moduleMessages } from "@open-workspace/server-core/localization";
+import english from "./messages.ts";
+import chinese from "./messages.zh-CN.ts";
+import type { LocalizationService } from "@open-workspace/server-core/localization";
 import { randomUUID } from "node:crypto";
 import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
 import {
@@ -23,7 +27,10 @@ import {
 import type { GoalAdvisorService } from "./project-advisor-service.ts";
 import type { ProjectsService } from "./project-service.ts";
 
+const watchMessages = moduleMessages(english, { "zh-CN": chinese });
+
 export interface GoalWatchServiceOptions {
+  localization?: LocalizationService;
   goalsRepository: ProjectsRepository;
   goalsService: ProjectsService;
   advisorService: GoalAdvisorService;
@@ -206,13 +213,15 @@ export function createGoalWatchService(options: GoalWatchServiceOptions) {
     };
     await goalsRepository.updateWatch(updated);
 
+    const localization = await options.localization?.resolve({ workspace: watch.workspaceId, user: watch.createdBy }).catch(() => undefined);
+    const t = await watchMessages({ localization });
     await advisorService
       .recordAdvisorFinding(systemContext(watch.workspaceId), {
         projectId: watch.projectId,
         kind: "watch_triggered",
         severity: "high",
-        title: "Project follow-up due",
-        summary: "Review your project reminders for details.",
+        title: t("projects.watch.due"),
+        summary: t("projects.watch.summary"),
         sourcePath: "rule",
       })
       .catch(() => undefined);

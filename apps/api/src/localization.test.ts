@@ -3,6 +3,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test, type TestContext } from "node:test";
+import { routes } from "@open-workspace/core/api";
 import { localizationContextSchema } from "@open-workspace/core/localization";
 import { localizationSettingKeys as keys } from "@open-workspace/core/localization-settings";
 import { removeTestDirectory } from "@open-workspace/database/testing/directory";
@@ -298,4 +299,108 @@ test("Admin settings and AI features ship Chinese labels and descriptions (GLB-0
     const text = feature.translations?.["zh-CN"];
     assert.ok(text?.name && text.description, feature.id);
   }
+});
+
+test("localized defaults and failures keep provider names, user text and technical identifiers (GLB-006, GLB-019)", async (context) => {
+  const app = await accountsServer(context, { WORKSPACE_TESTING: "0" });
+  await app.database.accounts.addAdministrator("owner@example.com", Date.now());
+  const owner = await app.person("owner", "owner");
+  await app.database.accounts.claimAdministrator("owner@example.com", "owner");
+  const member = await app.person("member", "member");
+  const request = async (id: string, input: object, actor = owner) => {
+    const result = await app.capability(id, input, actor);
+    assert.equal(result.status, 200, id);
+    return result.body;
+  };
+  for (const key of ["calendar.timeInsightsEnabled", "calendar.workingLocationEnabled"]) {
+    await request(admin, { key, value: false, expectedVersion: 0 });
+  }
+  await request(admin, { key: "files.allowedCreationKinds", value: ["doc"], expectedVersion: 0 });
+  const field = { id: "count", label: "Count", type: "number" };
+  const design = {
+    name: "Review", formSchema: { fields: [field, field] },
+    chainSpec: { nodes: [{ id: "lead", kind: "step", mode: "all", label: "Lead", target: { kind: "manager" } }] },
+  };
+  const flow = (name: string, title?: string) => ({
+    definition: { document: { dsl: "1.0.0", namespace: "default", name, version: "1.0.0", title }, do: [] },
+  });
+  const saved = await request("automation.flow.create", flow("original"), member);
+  assert.equal(saved.name, "Untitled flow");
+  for (const [index, uiLocale] of ["en-US", "zh-CN"].entries()) {
+    for (const actor of [owner, member]) {
+      await request(update, { changes: { uiLocale: { value: uiLocale, expectedVersion: index } } }, actor);
+    }
+    const chinese = uiLocale === "zh-CN";
+    const localized = (message: string) => {
+      assert.ok(message);
+      assert.equal(/\p{Script=Han}/u.test(message), chinese, message);
+    };
+    for (const type of ["member", "role", "department"]) {
+      const malformed = await app.capability(`organization.${type}.import.csv`, { csv: 'email,name\n"unfinished', dryRun: true }, owner);
+      assert.equal(malformed.body.code, "invalid_input");
+      localized(malformed.body.message);
+    }
+    const rows = await request("organization.member.import.csv", {
+      csv: "email,name,title\nnew@example.com,Pat,OpenAI\ninvalid,Test,", dryRun: true,
+    });
+    assert.equal(rows.rows[0].action, "create");
+    assert.ok(rows.rows[0].changes.includes(chinese ? "职位：OpenAI" : "title: OpenAI"));
+    localized(rows.rows[1].error);
+    const roles = await request("organization.role.import.csv", { csv: "role,email\nunknown,member@example.com", dryRun: true });
+    localized(roles.rows[0].error);
+    assert.match(roles.rows[0].error, /unknown/);
+    const departments = await request("organization.department.import.csv", { csv: "department_path,email\n/Sales,nobody@example.com", dryRun: true });
+    assert.equal(departments.errors[0].code, "member_not_found");
+    localized(departments.errors[0].message);
+    const review = await request("approvals.template.review", { design });
+    localized(review.issues.find((issue: { code: string }) => issue.code === "form").message);
+    assert.match(review.issues.at(-1).message, /count/);
+    const policy = await request("drive.policy.creation.get", {}, member);
+    localized(policy.disabledKinds.sheet);
+    assert.deepEqual(policy.allowedKinds, ["doc"]);
+    for (const [id, payload] of [
+      ["calendar.insights.get", { from: "2036-07-07T00:00:00.000Z", to: "2036-07-12T00:00:00.000Z", timeZone: "UTC" }],
+      ["calendar.worklocation.set", { kind: "home", date: "2036-07-08" }],
+    ] as const) {
+      const refused = await app.capability(id, payload, member);
+      assert.equal(refused.status, 403);
+      assert.equal(refused.body.code, "not_enabled");
+      localized(refused.body.message);
+    }
+    const mail = await request("mail.status.get", {}, member);
+    for (const [provider, brand] of Object.entries({ gmail: "Google", microsoft: "Microsoft", imap: "IMAP" })) {
+      const { reason } = mail.connect.find((option: { provider: string }) => option.provider === provider);
+      localized(reason);
+      assert.ok(reason.includes(brand));
+    }
+    const patrol = await request("admin.patrol.run", { certificateDaysRemaining: 3, openIncidents: false });
+    const history = await request("admin.patrol.list", {});
+    assert.ok(history.length >= index + 1);
+    for (const previous of history) {
+      for (const check of previous.checks) {
+        localized(check.title);
+        localized(check.summary);
+      }
+      const certificate = previous.predictions.find((item: { kind: string }) => item.kind === "certificate_expiry");
+      localized(certificate.title);
+      localized(certificate.summary);
+      assert.ok(certificate.title.includes("TLS"));
+    }
+    assert.ok(patrol.checks.length);
+    for (const check of patrol.checks) {
+      localized(check.title);
+      localized(check.summary);
+    }
+    const { body } = await app.call("GET", routes.capabilities, undefined, owner);
+    const reasons = body.map((entry: { availability?: { reason?: string } }) => entry.availability?.reason).filter(Boolean) as string[];
+    for (const identifier of ["WORKSPACE_COVERS_URL", "pnpm covers", "recording.recorderUrl"]) {
+      localized(reasons.find(reason => reason.includes(identifier))!);
+    }
+  }
+  assert.equal((await request("automation.flow.get", { id: saved.id }, member)).name, saved.name);
+  const created = await request("automation.flow.create", flow("example"), member);
+  assert.equal(created.name, "未命名流程");
+  assert.equal(created.definition.document.name, "example");
+  const named = await request("automation.flow.create", flow("named", "OpenAI / Microsoft"), member);
+  assert.equal(named.name, "OpenAI / Microsoft");
 });

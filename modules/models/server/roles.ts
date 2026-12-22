@@ -7,7 +7,7 @@ import type { Capability } from "@open-workspace/server-core/capabilities";
 import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";
 import {
-  MODEL_ROLE_META, NO_MODEL_CONFIGURED_REASON, isReasoningEffort, modelKinds, modelRoleOrder, reasoningEfforts,
+  MODEL_ROLE_META, modelSetupReason, isReasoningEffort, modelKinds, modelRoleOrder, reasoningEfforts,
   type ModelKind, type ModelRolesPort, type ReasoningEffort, type ReleaseModelOverride, type ReleaseModelResolver, type ResolvedModelBinding,
 } from "@open-workspace/server-core/models";
 import { hasConfiguredModel, type DeclaredUse } from "./calls.ts";
@@ -767,10 +767,10 @@ export function createRoles(options: RolesOptions): RolesService {
     definition,
     availability: async (context) => (await modelConfigured(context.workspace))
       ? { state: "ready" }
-      : { state: "not_configured", reason: NO_MODEL_CONFIGURED_REASON },
+      : { state: "not_configured", reason: await modelSetupReason(context) },
     run: (async (input: Input, context: ExecutionContext) => {
       if (!(await modelConfigured(context.workspace))) {
-        throw new WorkspaceError("not_configured", NO_MODEL_CONFIGURED_REASON);
+        throw new WorkspaceError("not_configured", await modelSetupReason(context));
       }
       return run(input, context);
     }) as Capability["run"],

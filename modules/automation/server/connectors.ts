@@ -1,3 +1,4 @@
+import { texts } from "./texts.ts";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import type { FlowDocument } from "@open-workspace/automation-contracts";
@@ -1831,8 +1832,9 @@ export function startConnectors(options: ConnectorsOptions) {
       throw new WorkspaceError("forbidden", "This connection is unavailable.", { detail });
     }
     if (pending.until < now() || !verifier) {
-      const lost = await changeLink(link, link.secretRef ? {} : { state: "refused", reason: "The sign-in took too long; start it again." }, ["pending"]);
-      throw Object.assign(new WorkspaceError("precondition_failed", "The sign-in took too long or cannot be read; start it again in Settings › Connections.", { hint: SETTINGS_HINT, detail }), { connection: lost });
+      const t = await texts(context);
+      const lost = await changeLink(link, link.secretRef ? {} : { state: "refused", reason: t("flows.timeout") }, ["pending"]);
+      throw Object.assign(new WorkspaceError("precondition_failed", t("flows.restart"), { hint: SETTINGS_HINT, detail }), { connection: lost });
     }
     if (input.error || !input.code) {
       // What the service says is shown as its words, never acted on.

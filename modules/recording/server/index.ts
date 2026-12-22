@@ -1,3 +1,7 @@
+import { moduleMessages } from "@open-workspace/server-core/localization";
+import english from "./messages.ts";
+import chinese from "./messages.zh-CN.ts";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { translateSettings } from "@open-workspace/core/configuration";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
 import { HOST_ACTS, type HostActs } from "@open-workspace/server-core/agent-delegations";
@@ -29,6 +33,8 @@ import { RECORDING_REPOSITORY } from "./repository.ts";
 import { createRecordings, FINALIZE_KIND, RECORDING_QUEUE, RECORDING_TYPE, SWEEP_MS } from "./service.ts";
 import { recordingSettings } from "./settings.ts";
 import settingsZhCN from "./settings.zh-CN.ts";
+
+const recordingMessages = moduleMessages(english, { "zh-CN": chinese });
 
 /** How often recordings past their organization's retention are removed, in milliseconds. */
 const RETENTION_MS = 60 * 60_000;
@@ -225,9 +231,9 @@ export const recording: ServerModule = {
     }, RETENTION_MS);
     retention.unref();
 
-    const availability = async () => {
+    const availability = async (context: Pick<ExecutionContext, "localization"> = {}) => {
       const url = await configuration.value<string>("recording.recorderUrl");
-      return url ? { state: "ready" as const } : { state: "not_configured" as const, reason: "Recording needs a recorder service. An administrator sets its address and secret (recording.recorderUrl, recording.recorderSecret)." };
+      return url ? { state: "ready" as const } : { state: "not_configured" as const, reason: (await recordingMessages(context))("recording.recorder") };
     };
     return {
       capabilities: recordingCapabilities(recordings, permissions, availability),

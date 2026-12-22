@@ -1,3 +1,4 @@
+import { texts } from "./texts.ts";
 import { createHash, randomUUID } from "node:crypto";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { fileEntrySchema, type WorkspaceFile } from "@open-workspace/core/files";
@@ -182,7 +183,7 @@ export function pictureCapabilities({ files, documents, renderer, tasks, events,
       },
       output: fileEntrySchema,
     },
-    availability: () => renderer.configured ? { state: "ready" } : { state: "not_configured", reason: RENDERER_MISSING },
+    availability: async (context) => renderer.configured ? { state: "ready" } : { state: "not_configured", reason: (await texts(context))("media.renderer") },
     async run({ id, format = "png", name, folder }, context, signal) {
       const { file: { caller, entry }, bytes } = await renderImageResult(files, documents, renderer, context, id, format, signal);
       // The task can be leased again after a crash, and a flow names the step when its task runs several exports.

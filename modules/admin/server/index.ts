@@ -936,6 +936,7 @@ export const admin: ServerModule = {
       now: context.now,
     });
     const alerts = securityAlertService({
+      localization: services.find(LOCALIZATION),
       repository: services.find(SECURITY_ALERT_REPOSITORY),
       audit: services.find(AUDIT_LOG),
       events: services.find(EVENTS),
@@ -943,6 +944,7 @@ export const admin: ServerModule = {
       now: context.now,
     });
     const aiops = aiopsService({
+      localization: services.find(LOCALIZATION),
       repository: services.find(AIOPS_REPOSITORY),
       adminPrivileges,
       configuration,

@@ -1,3 +1,5 @@
+import type { LocalizationService } from "@open-workspace/server-core/localization";
+import { texts } from "./texts.ts";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import {
@@ -91,6 +93,7 @@ export const ownAccountSettings: ConfigDefinition[] = [{
 }];
 
 export interface OwnAccountsOptions {
+  localization?: LocalizationService;
   page: URL;
   repository: AccountsRepository;
   apps: AppsRepository;
@@ -660,9 +663,12 @@ export function ownAccounts(options: OwnAccountsOptions) {
           const token = random();
           const minutes = await setting<number>("identity.recoveryLinkMinutes", 60);
           await repository.putAccountLink({ id: sha256(token), kind: "recovery", userId: account.userId, issuedBy: "mail", createdAt: now, expiresAt: now + minutes * 60_000 });
+          const workspace = (await memberships.of(account.userId).catch(() => []))[0]?.id;
+          const localization = workspace ? await options.localization?.resolve({ workspace, user: account.userId }).catch(() => undefined) : undefined;
+          const t = await texts({ localization });
           await mail.send({
-            to: account.email, subject: "Get back into your Open Workspace account",
-            text: `Someone asked to get back into the Open Workspace account of ${account.email}. If it was you, open this link within ${minutes} minutes. It works once:\n${page.origin}/#/recover/${token}\n\nIf it was not you, ignore this message: nothing changes.\n`,
+            to: account.email, subject: t("identity.mail.recover"),
+            text: t("identity.mail.link", { email: account.email, minutes, link: `${page.origin}/#/recover/${token}` }),
           }).catch(() => undefined);
         }
         reply.code(202);

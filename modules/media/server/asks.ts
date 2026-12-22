@@ -1,3 +1,4 @@
+import { texts } from "./texts.ts";
 import { createHash } from "node:crypto";
 import { setTimeout as wait } from "node:timers/promises";
 import { deflateSync } from "node:zlib";
@@ -16,7 +17,7 @@ import type { ModelService } from "@open-workspace/server-core/models";
 import type { Tasks } from "@open-workspace/server-core/tasks";
 import { mediaEvents } from "./events.ts";
 import { headerOf, stateOf, type ImageFiles, type OpenedImage, type State } from "./files.ts";
-import { RENDERER_MISSING, type PictureRenderer } from "./renderer.ts";
+import type { PictureRenderer } from "./renderer.ts";
 
 /*
  * A change a model makes to an image file (P1.4): what is sent, where the answer goes, and what is kept. The result is
@@ -99,7 +100,7 @@ const ROUNDS = 8;
 
 export function imageAsks({ files, documents, renderer, models, events, tasks, disclosure }: AskOptions) {
   async function availability(use: string, context: ExecutionContext): Promise<Availability> {
-    if (!renderer.configured) return { state: "not_configured", reason: RENDERER_MISSING };
+    if (!renderer.configured) return { state: "not_configured", reason: (await texts(context))("media.renderer") };
     if (!models || !documents.putPart) return { state: "not_configured", reason: "This workspace runs without the models module." };
     return models.available(use, context, "durable-task");
   }
