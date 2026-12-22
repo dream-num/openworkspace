@@ -9,6 +9,7 @@ import { callerOf, type FirstDayFiles } from "@open-workspace/server-core/docume
 import type { Setup } from "@open-workspace/server-core/setup";
 import type { Tasks } from "@open-workspace/server-core/tasks";
 import { checklistRows } from "./checklist-rows.ts";
+import type { HeadlessLicense } from "./headless.ts";
 import { initialContent } from "./initial-content.ts";
 import { waitForTask } from "./queue.ts";
 
@@ -17,7 +18,7 @@ const guideText = [
   "Open your Setup checklist sample in Sheets to see the remaining steps. Setup in Admin always shows the current list.",
 ].join("\n");
 
-export function firstDayTools({ files, registry, tasks, license, setup, reopen }: { files: FirstDayFiles; registry: CapabilityRegistry; tasks: Tasks; license: string; setup(): Setup | undefined;
+export function firstDayTools({ files, registry, tasks, license, setup, reopen }: { files: FirstDayFiles; registry: CapabilityRegistry; tasks: Tasks; license: HeadlessLicense; setup(): Setup | undefined;
   reopen?: (context: ExecutionContext) => Promise<string | undefined> }): Capability[] {
   const { get, ensure } = firstDaySampleCapabilities;
   const readRows = async (context: ExecutionContext) => checklistRows(await registry.execute(setupCapabilities.get.id, {}, context) as SetupView);

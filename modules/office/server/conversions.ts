@@ -54,7 +54,7 @@ function refusal(error: unknown): WorkspaceError {
 export function queuedConversions(service: IUniverExchangeService, tasks: Tasks, options: ConversionOptions): IUniverExchangeService {
   const concurrency = Math.max(1, options.concurrency);
   tasks.defineQueue({
-    name: CONVERSIONS_QUEUE, concurrency, timeoutMs: 10 * 60_000,
+    name: CONVERSIONS_QUEUE, dedicatedRole: "exchange", concurrency, timeoutMs: 10 * 60_000,
     maxWaiting: 10_000, maxWaitingPerOrganization: 500, organizationShare: Math.max(1, Math.ceil(concurrency / 2)),
   });
   const pollMs = options.pollMs ?? 200;

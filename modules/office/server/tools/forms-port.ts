@@ -18,7 +18,7 @@ import type { Collaboration } from "../collaboration.ts";
 import { fieldView, openBase, previewOf as basePreview, writeRecords, type Table } from "./bases.ts";
 import { kinds } from "./define.ts";
 import { officeEvents } from "./events.ts";
-import { keepResources, withUnitTurn, withUniver } from "./headless.ts";
+import { keepResources, withUnitTurn, withUniver, type HeadlessLicense } from "./headless.ts";
 import { ofUnit, onLatest, recorded, visibleFile } from "./session.ts";
 import { openWorkbook, previewOf as sheetPreview, writeRows } from "./sheets.ts";
 
@@ -195,7 +195,7 @@ export function createOfficeFormsPort(options: {
   documents: Documents;
   collaboration: Collaboration | undefined;
   events: Events | undefined;
-  license: string;
+  license: HeadlessLicense;
   baseRecordLocks?: () => BaseRecordLocks | undefined;
 }): OfficeFormsPort {
   const { documents, collaboration, events, license, baseRecordLocks } = options;

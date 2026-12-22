@@ -6,6 +6,7 @@ import { test } from "node:test";
 import { removeTestDirectory } from "@open-workspace/database/testing/directory";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { createBusNetwork } from "@open-workspace/server-core/bus";
+import { readConfig } from "@open-workspace/server-core/config";
 import { nodeRecord } from "@open-workspace/server-core/cluster/testing";
 import { createLogger } from "./logs.ts";
 import { accountsServer } from "./testing.ts";
@@ -14,9 +15,9 @@ const modules = "organization,authorization,admin,files,drive,exchange,office";
 
 for (const engine of ["sqlite", "postgres"] as const) test(engine + ": Office license verifies the actual SDK, protects the pair and distinguishes each machine", async t => {
   const pg = engine === "postgres" ? await startTestPostgres() : undefined;
-  if (pg) t.after(() => pg.stop());
   const network = createBusNetwork(), logs: string[] = [];
   const ws = await accountsServer(t, { WORKSPACE_MODULES: modules, ...(pg && { WORKSPACE_DATABASE: "postgres", WORKSPACE_DATABASE_URL: await pg.database() }) }, undefined, { bus: network.connect(), log: createLogger({ level: "debug", format: "json", write: line => logs.push(line) }) });
+  if (pg) t.after(() => pg.stop());
   const owner = await ws.person("owner", "owner"), admin = await ws.person("zoe", "admin");
   await ws.database.accounts.addAdministrator("zoe@example.com", Date.now());
   await ws.database.accounts.claimAdministrator("zoe@example.com", "zoe");
@@ -118,4 +119,62 @@ test("an issued multi-node license saved through Admin hot-reloads live without 
     await new Promise(resolve => setTimeout(resolve, 25));
   }
   assert.deepEqual(await read(second), { mode: "several", source: "admin", revision: 2, nodesStatus: "normal", nodesLimit: staged.body.nodesLimit, licenseStatus: "valid" });
+});
+
+test("automatic Office enrollment updates the SDK and the browser without disclosing installation credentials", async t => {
+  const logs: string[] = [];
+  const { license, licenseKey } = readConfig({}).serverLicense;
+  let requests = 0;
+  const ws = await accountsServer(t, {
+    WORKSPACE_MODULES: modules, WORKSPACE_EXCHANGE_AUTOMATIC_LICENSE: "true", WORKSPACE_TESTING: "1",
+  }, undefined, {
+    log: createLogger({ level: "debug", format: "json", write: line => logs.push(line) }),
+    async outsideTransport(request) {
+      requests++;
+      assert.equal(request.url, "https://univer.ai/universer-api/license/derivatives/enroll");
+      const now = Math.floor(Date.now() / 1000);
+      return { status: 200, body: JSON.stringify({
+        installId: "sample-installation", installToken: "sample-installation-token", license, licenseKey,
+        refreshAfter: now + 3600, notAfter: now + 7200,
+      }) };
+    },
+  });
+  const admin = await ws.person("zoe", "admin");
+  await ws.database.accounts.addAdministrator("zoe@example.com", Date.now());
+  await ws.database.accounts.claimAdministrator("zoe@example.com", "zoe");
+  assert.equal(requests, 0);
+  await ws.server.app.listen({ host: "127.0.0.1", port: 0 });
+  await t.waitFor(async () => {
+    const browser = await ws.call("GET", "/workspace-api/office/license", undefined, admin);
+    assert.equal(browser.body.source, "automatic");
+    assert.ok(browser.body.license === ws.config.serverLicense.license);
+    assert.deepEqual(Object.keys(browser.body).sort(), ["license", "source"]);
+    assert.match(String(browser.headers["cache-control"]), /no-store/);
+  });
+  const status = await ws.capability("exchange.license.status", {}, admin);
+  assert.equal(status.status, 200);
+  assert.equal(status.body.revision, 0);
+  assert.equal(status.body.editorSource, "automatic");
+  assert.equal(status.body.machines[0].running.source, "automatic");
+  assert.equal(status.body.machines[0].running.licenseStatus, "valid");
+  assert.equal(status.body.automatic.state, "ready");
+  assert.ok(status.body.automatic.nextCheckAt < status.body.automatic.expiresAt);
+  for (const value of ["sample-installation", "privateKey", ws.config.serverLicense.licenseKey, ws.config.serverLicense.license]) {
+    assert.ok(!JSON.stringify([status.body, logs]).includes(value));
+  }
+  assert.equal(requests, 1);
+});
+
+test("the host's Office license suppresses automatic enrollment", async t => {
+  let requests = 0;
+  const { license, licenseKey } = readConfig({}).serverLicense;
+  const ws = await accountsServer(t, {
+    WORKSPACE_MODULES: modules, WORKSPACE_EXCHANGE_AUTOMATIC_LICENSE: "true",
+    UNIVER_LICENSE: license, UNIVER_LICENSE_KEY: licenseKey,
+  }, undefined, { async outsideTransport() { requests++; throw new Error("Unexpected enrollment"); } });
+  const owner = await ws.person("owner", "owner");
+  await ws.server.app.listen({ host: "127.0.0.1", port: 0 });
+  const browser = await ws.call("GET", "/workspace-api/office/license", undefined, owner);
+  assert.equal(browser.body.source, "host");
+  assert.equal(requests, 0);
 });

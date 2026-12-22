@@ -6,11 +6,12 @@ import type { MeetingMinutesSource } from "@open-workspace/server-core/call-perm
 import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import { callerOf, type MinutesDocuments } from "@open-workspace/server-core/documents";
 import type { Tasks } from "@open-workspace/server-core/tasks";
+import type { HeadlessLicense } from "./headless.ts";
 import { initialContent } from "./initial-content.ts";
 import { waitForTask } from "./queue.ts";
 
 const name = "Meeting minutes";
-export function minutesDocumentTool(files: MinutesDocuments, source: () => MeetingMinutesSource | undefined, registry: CapabilityRegistry, tasks: Tasks, license: string): Capability<MinutesDocumentRequest> {
+export function minutesDocumentTool(files: MinutesDocuments, source: () => MeetingMinutesSource | undefined, registry: CapabilityRegistry, tasks: Tasks, license: HeadlessLicense): Capability<MinutesDocumentRequest> {
   const { id } = minutesDocumentCommand;
   async function read(context: ExecutionContext, request: MinutesDocumentRequest, automatic = false) {
     const current = source();

@@ -13,6 +13,8 @@ import type { FUniver } from "@univerjs/core/facade";
  * and two of them never read and write the same file at once.
  */
 
+export type HeadlessLicense = string | (() => string);
+
 interface Runtime { create: HeadlessUniverFactory; facade(univer: Awaited<ReturnType<HeadlessUniverFactory>>): FUniver }
 
 async function prepareLinuxFormulaBinding() {
@@ -30,17 +32,24 @@ async function prepareLinuxFormulaBinding() {
 }
 
 let loading: Promise<Runtime> | undefined;
-const runtime = (license: string) => loading ??= import("@univer-cli/headless-univer")
-  .then(async ({ createStandardHeadlessUniverFactory, createStandardHeadlessUniverFacade }): Promise<Runtime> => {
-    await prepareLinuxFormulaBinding();
-    return { create: createStandardHeadlessUniverFactory({ license }), facade: createStandardHeadlessUniverFacade };
-  })
-  .catch((error: unknown) => {
-    loading = undefined;
-    // A server whose packages predate these tools still starts; it says what is missing when one is called.
-    if ((error as NodeJS.ErrnoException).code === "ERR_MODULE_NOT_FOUND") throw new Error("The packages for working on documents are not installed. Run `pnpm install` and start the server again.");
-    throw error;
-  });
+let loadedLicense: string | undefined;
+
+function runtime(source: HeadlessLicense) {
+  const license = typeof source === "function" ? source() : source;
+  if (loading && loadedLicense === license) return loading;
+  loadedLicense = license;
+  return loading = import("@univer-cli/headless-univer")
+    .then(async ({ createStandardHeadlessUniverFactory, createStandardHeadlessUniverFacade }): Promise<Runtime> => {
+      await prepareLinuxFormulaBinding();
+      return { create: createStandardHeadlessUniverFactory({ license }), facade: createStandardHeadlessUniverFacade };
+    })
+    .catch((error: unknown) => {
+      loading = undefined;
+      // A server whose packages predate these tools still starts; it says what is missing when one is called.
+      if ((error as NodeJS.ErrnoException).code === "ERR_MODULE_NOT_FOUND") throw new Error("The packages for working on documents are not installed. Run `pnpm install` and start the server again.");
+      throw error;
+    });
+}
 
 let queue: Promise<unknown> = Promise.resolve();
 const turns = new Map<string, Promise<void>>();
@@ -61,12 +70,12 @@ export async function withUnitTurn<T>(id: string, work: (open: typeof inEditor) 
   }
 }
 
-export function withUniver<T>(license: string, unit: { id: string; type: UniverInstanceType; keepNativePermissions?: boolean }, work: (api: FUniver) => T | Promise<T>): Promise<T> {
+export function withUniver<T>(license: HeadlessLicense, unit: { id: string; type: UniverInstanceType; keepNativePermissions?: boolean }, work: (api: FUniver) => T | Promise<T>): Promise<T> {
   return withUnitTurn(unit.id, open => open(license, unit, work));
 }
 
 /** A single Facade owns the process until disposal, even for different files. */
-function inEditor<T>(license: string, unit: { id: string; type: UniverInstanceType; keepNativePermissions?: boolean }, work: (api: FUniver) => T | Promise<T>): Promise<T> {
+function inEditor<T>(license: HeadlessLicense, unit: { id: string; type: UniverInstanceType; keepNativePermissions?: boolean }, work: (api: FUniver) => T | Promise<T>): Promise<T> {
   const run = async () => {
     const { create, facade } = await runtime(license);
     const univer = await create({ unitId: unit.id, unitType: unit.type });

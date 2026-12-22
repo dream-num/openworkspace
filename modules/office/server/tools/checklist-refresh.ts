@@ -11,7 +11,7 @@ import type { Tasks } from "@open-workspace/server-core/tasks";
 import { unitTypes, type Collaboration } from "../collaboration.ts";
 import { checklistRows } from "./checklist-rows.ts";
 import { updateChecklist } from "./checklist-sheet.ts";
-import { keepResources, withUniver } from "./headless.ts";
+import { keepResources, withUniver, type HeadlessLicense } from "./headless.ts";
 import { ofUnit, recorded } from "./session.ts";
 import { openWorkbook, previewOf } from "./sheets.ts";
 
@@ -19,7 +19,7 @@ const refresh = "office.checklist.refresh";
 const page = "office.checklist.enrollments";
 
 export function liveChecklists(options: {
-  files: FirstDayFiles; documents: Documents; collaboration?: Collaboration; tasks: Tasks; events?: Events; license: string;
+  files: FirstDayFiles; documents: Documents; collaboration?: Collaboration; tasks: Tasks; events?: Events; license: HeadlessLicense;
   setup(): Setup | undefined; identity(): Identity | undefined;
 }) {
   const { files, documents, collaboration, tasks, events, license } = options;

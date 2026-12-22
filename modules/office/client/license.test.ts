@@ -7,6 +7,10 @@ test("shared editors use the ticket issuer's license when a build has its own li
   assert.equal(selectEditorLicense(server, "build-token", true), "server-token");
   assert.equal(selectEditorLicense(server, "build-token", false), "build-token");
   assert.equal(selectEditorLicense(server, "", false), "server-token");
+  const automatic = { source: "automatic", license: "free-token" };
+  assert.equal(selectEditorLicense(automatic, "build-token", true), "free-token");
+  assert.equal(selectEditorLicense(automatic, "build-token", false), "build-token");
+  assert.equal(selectEditorLicense(automatic, "", false), "free-token");
   const active = { source: "admin", license: "active-token" };
   assert.equal(selectEditorLicense(active, "build-token", false), "active-token");
   assert.equal(selectEditorLicense(undefined, "build-token", false), "build-token");

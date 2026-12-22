@@ -7,7 +7,7 @@ import { CHANGED_ELSEWHERE, contentRevision, type WorkspaceFile } from "@open-wo
 import { callerOf, type Documents } from "@open-workspace/server-core/documents";
 import type { Collaboration } from "../collaboration.ts";
 import { savedResult, submitToolChange } from "./recovery.ts";
-import { keepResources, withUnitTurn } from "./headless.ts";
+import { keepResources, withUnitTurn, type HeadlessLicense } from "./headless.ts";
 
 /*
  * How a tool works on one file of an editor: the file is opened in a Univer without a page (headless.ts), the tool
@@ -83,7 +83,7 @@ export interface DirectEditCapture {
 export function unitSessions(options: {
   documents: Documents;
   collaboration: Collaboration | undefined;
-  license: string;
+  license: HeadlessLicense;
   onDirectEdit?: (capture: DirectEditCapture) => Promise<void>;
 }) {
   const { documents, collaboration, license, onDirectEdit } = options;

@@ -8,15 +8,19 @@ import { agentCall } from "@open-workspace/server-core/agents";
 import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { Config } from "@open-workspace/server-core/config";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
+import { token } from "@open-workspace/server-core/module";
+import type { AutomaticLicenseStatus } from "./automatic-license.ts";
 import { collaborationGet, type CollaborationNodes } from "./cluster.ts";
+
+export const EDITOR_LICENSE = token<() => string>("office.editor-license", "the current Univer token for headless editors");
 
 export const officeLicenseSetting: ConfigDefinition = {
   key: "exchange.clusterLicense", version: 1, type: "secret", scopes: ["installation"], effect: "live",
-  label: "Office server license", description: "The sealed Univer credential pair for this deployment, set by its administrators under Office import and export and applied live without downtime.",
+  label: "Office server license", description: "The sealed Univer credential pair for this deployment, set by its administrators under Univer Office settings and applied live without downtime.",
 };
 const installation = { installation: "office-server" };
 const modes = ["one", "several", "refused"] as const;
-const sources = ["development", "host", "admin", "rejected"] as const;
+const sources = ["development", "host", "admin", "automatic", "rejected"] as const;
 const standings = ["normal", "exceeded", "exceeded-warning", "exceeded-offlineSoon", "exceeded-offline"] as const;
 export interface LicensePair { license: string; licenseKey: string }
 const licenseStates = ["valid", "expired", "not_configured"] as const;
@@ -65,10 +69,14 @@ const publicState = {
 } as const;
 const base = { ...collaborationGet, requires: { scopes: ["admin"] } } as const;
 const status: CapabilityDefinition = { ...base, id: "exchange.license.status",
-  description: "Reads the Office license generation and the latest SDK report from each enrolled store-holding machine. Offline and unreported machines are identified. Credentials never appear.",
+  description: "Reads the Office license generation and the latest SDK report from each enrolled store-holding machine. Includes automatic renewal status and deadlines in Unix milliseconds when enabled. Credentials never appear.",
   output: { type: "object", additionalProperties: false, required: ["revision", "machines"], properties: {
-    revision: { type: "integer" }, machines: { type: "array", items: { type: "object", additionalProperties: false, required: ["name", "id", "reachable"],
-      properties: { name: { type: "string" }, id: { type: "string" }, reachable: { type: "boolean" }, heartbeatAt: { type: "string" }, partialRoles: { type: "array", items: { enum: storeRoles } }, running: publicState } } },
+    editorSource: { enum: ["host", "admin", "automatic", "development"] },
+    automatic: { type: "object", additionalProperties: false, required: ["state"], properties: {
+      state: { enum: ["checking", "ready", "retry"] }, nextCheckAt: { type: "integer" }, expiresAt: { type: "integer" },
+    } },
+    revision: { type: "integer" }, machines: { type: "array", items: { type: "object", additionalProperties: false, required: ["name", "id", "roles", "reachable"],
+      properties: { name: { type: "string" }, id: { type: "string" }, roles: { type: "array", items: { enum: storeRoles } }, reachable: { type: "boolean" }, heartbeatAt: { type: "string" }, partialRoles: { type: "array", items: { enum: storeRoles } }, running: publicState } } },
   } },
 };
 const configure: CapabilityDefinition = { ...base, id: "exchange.license.configure", kind: "command", effect: "write", idempotent: false,
@@ -85,7 +93,8 @@ const configure: CapabilityDefinition = { ...base, id: "exchange.license.configu
 };
 
 export function managedOfficeLicense(options: { configuration: ConfigurationService; node?: Config["node"]; roles: readonly ClusterRole[]; registry?: CapabilityRegistry;
-  running(): NodeLicense; check(pair: LicensePair): Promise<number | null>;
+  reportingRoles?(): readonly ClusterRole[];
+  editorSource?(): Exclude<LicenseSource, "rejected">; automatic?(): AutomaticLicenseStatus | undefined; running(): NodeLicense; check(pair: LicensePair): Promise<number | null>;
   apply?(pair: LicensePair, revision: number): Promise<{ applied: boolean; restartRequired: boolean }> }): Capability[] {
   const { configuration, node } = options;
   return [{
@@ -93,11 +102,17 @@ export function managedOfficeLicense(options: { configuration: ConfigurationServ
     async run(_input, context) {
       const stored = await configuration.stored(officeLicenseSetting.key, "installation", installation);
       const partial = (assigned: readonly ClusterRole[], reported: readonly ClusterRole[]) => assigned.some(role => holdsStores([role]) && !reported.includes(role)) ? reported : undefined;
-      const local = { id: node?.node ?? "local", name: node?.name ?? hostname(), reachable: true, running: options.running(), partialRoles: partial(node?.roles ?? options.roles, options.roles.filter(role => holdsStores([role]))) };
+      const assigned = (roles: readonly ClusterRole[]) => roles.filter(role => holdsStores([role]));
+      const local = {
+        id: node?.node ?? "local", name: node?.name ?? hostname(), roles: assigned(node?.roles ?? options.roles),
+        reachable: true, running: options.running(), partialRoles: partial(node?.roles ?? options.roles, assigned(options.reportingRoles?.() ?? options.roles)),
+      };
       const cluster = options.registry && await options.registry.execute("workspace.cluster.get", {}, context) as ClusterView | undefined;
       const others = cluster?.nodes.filter(machine => machine.id !== local.id && holdsStores(machine.roles) && (machine.state === "active" || machine.state === "draining")) ?? [];
-      return { revision: stored.version, machines: [local, ...others.map(machine => ({
-        id: machine.id, name: machine.name, reachable: machine.reachable, heartbeatAt: machine.heartbeatAt, running: machine.reachable ? readMeasures(machine.load) : undefined,
+      const automatic = options.automatic?.();
+      const editorSource = options.editorSource?.();
+      return { revision: stored.version, ...(editorSource && { editorSource }), ...(automatic && { automatic }), machines: [local, ...others.map(machine => ({
+        id: machine.id, name: machine.name, roles: assigned(machine.roles), reachable: machine.reachable, heartbeatAt: machine.heartbeatAt, running: machine.reachable ? readMeasures(machine.load) : undefined,
         partialRoles: partial(machine.roles, storeRoles.filter(role => machine.load[`exchange.license.role.${role}`] === 1)),
       }))] };
     },

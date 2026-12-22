@@ -137,7 +137,7 @@ const capabilityFor: Partial<Record<Action, keyof FileCapabilities>> = {
 export interface CollaborationOptions {
   toolChanges?: ReturnType<typeof toolChanges>;
   service: UniverCollabService;
-  endpoint: UniverCollabEndpoint;
+  endpoint?: UniverCollabEndpoint;
   history: UniverHistoryService;
   comments: UniverCommentService;
   documents: Documents | undefined;
@@ -605,7 +605,7 @@ export function setUpCollaboration(options: CollaborationOptions) {
     // Everyone with the document open asks again about the parts that changed, each as themselves.
     changed: async (unitID, ids) => {
       for (const objectId of ids) {
-        await endpoint.publishTrustedUnitEvent({ unitID, memberID: "workspace", userID: "workspace", eventID: "update_permission_obj", data: { updatePermissionObjEvent: { objectId, strategies: [] } } })
+        await endpoint?.publishTrustedUnitEvent({ unitID, memberID: "workspace", userID: "workspace", eventID: "update_permission_obj", data: { updatePermissionObjEvent: { objectId, strategies: [] } } })
           .catch(log);
       }
     },
@@ -770,14 +770,14 @@ export function setUpCollaboration(options: CollaborationOptions) {
 
   /* ---- the realtime rooms: who is in which document, as whom ---- */
   const present = new Map<string, Map<string, { userID: string; context: ExecutionContext; rights: string }>>();
-  endpoint.use("connect", async (ctx, next) => {
+  endpoint?.use("connect", async (ctx, next) => {
     const context = contextIn(ctx.session.customData);
     const [person] = context ? await people(context.workspace, [ctx.session.userID], context.localization) : [];
     ctx.member.name = person?.name ?? context?.actor.name ?? ctx.session.userID;
     if (person?.picture) ctx.member.avatar = person.picture;
     await next();
   });
-  endpoint.use("joinUnit", async (ctx, next) => {
+  endpoint?.use("joinUnit", async (ctx, next) => {
     const context = contextIn(ctx.session.customData);
     await require(ctx.session.customData, ctx.unitID, "read", "You do not have access to this document.");
     await next();
@@ -785,7 +785,7 @@ export function setUpCollaboration(options: CollaborationOptions) {
     present.set(ctx.unitID, room);
     room.set(ctx.session.memberID, { userID: ctx.session.userID, context: context!, rights: await rightsIn(context!, ctx.unitID) ?? "" });
   });
-  endpoint.on("memberLeftUnit", ({ session, unitID }) => {
+  endpoint?.on("memberLeftUnit", ({ session, unitID }) => {
     present.get(unitID)?.delete(session.memberID);
     if (!present.get(unitID)?.size) present.delete(unitID);
   });
@@ -803,7 +803,7 @@ export function setUpCollaboration(options: CollaborationOptions) {
           if (!rights) {
             // Closing the session is the service's way to put one person out; their editor then finds the file gone.
             room.delete(memberID);
-            await endpoint.evictSessions({ unitID, memberID });
+            await endpoint?.evictSessions({ unitID, memberID });
             continue;
           }
           if (rights !== member.rights) {
@@ -817,7 +817,7 @@ export function setUpCollaboration(options: CollaborationOptions) {
     // there asks again what it may do, and each gets its own answer. Its data is the protocol's message field.
     for (const unitID of changed) {
       const updatePermissionObjEvent = { objectId: unitID, strategies: [] };
-      await endpoint.publishTrustedUnitEvent({ unitID, memberID: "workspace", userID: "workspace", eventID: "update_permission_obj", data: { updatePermissionObjEvent } })
+      await endpoint?.publishTrustedUnitEvent({ unitID, memberID: "workspace", userID: "workspace", eventID: "update_permission_obj", data: { updatePermissionObjEvent } })
         .catch(log);
     }
   }
@@ -1249,7 +1249,7 @@ export function setUpCollaboration(options: CollaborationOptions) {
       return { revision };
     },
     async publishOperation({ unitID, memberID, userID, presenter, operation }) {
-      await endpoint.publishTrustedUnitEvent({
+      await endpoint?.publishTrustedUnitEvent({
         unitID,
         memberID: memberID || "workspace",
         userID,
@@ -1276,7 +1276,7 @@ export function setUpCollaboration(options: CollaborationOptions) {
           const rights = await rightsIn(member.context, unitID).catch(() => undefined);
           if (!rights) {
             room.delete(memberID);
-            await endpoint.evictSessions({ unitID, memberID }).catch(log);
+            await endpoint?.evictSessions({ unitID, memberID }).catch(log);
           }
         }
         if (!room.size) present.delete(unitID);
@@ -1287,7 +1287,7 @@ export function setUpCollaboration(options: CollaborationOptions) {
       for (const userID of candidates) {
         const hasDriveRead = documents ? await documents.allowed({ workspace, user: userID }, unitID, "read").catch(() => false) : false;
         if (!hasDriveRead) {
-          await endpoint.evictSessions({ unitID, userID }).catch(log);
+          await endpoint?.evictSessions({ unitID, userID }).catch(log);
           tracked?.delete(userID);
         }
       }

@@ -17,6 +17,7 @@ import {
   replaceContent, requireRangeRevision, revisePassage, selectedText, textOf, type DocumentRange,
 } from "../tools/docs.ts";
 import { officeEvents } from "../tools/events.ts";
+import type { HeadlessLicense } from "../tools/headless.ts";
 import { initialContent } from "../tools/initial-content.ts";
 import type { ToolKit } from "../tools/kit.ts";
 import { savedResult } from "../tools/recovery.ts";
@@ -66,7 +67,7 @@ export interface Bp28Options {
   kit: ToolKit;
   documents: Documents;
   snapshots: Pick<Documents, "read">;
-  license: string;
+  license: HeadlessLicense;
   configuration?: Pick<ConfigurationService, "value">;
   repository?: OfficeRepository;
   events?: Events;

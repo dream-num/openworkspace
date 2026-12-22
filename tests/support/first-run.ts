@@ -34,7 +34,7 @@ export async function freshServer(modules = WITH_AI, worker: "off" | "embedded" 
   const port = await freePort(), origin = `http://127.0.0.1:${port}`;
   const local = environment.WORKSPACE_AUTH === "local";
   const env = {
-    ...process.env, ...environment, PORT: port, HOST: "127.0.0.1", WORKSPACE_DATA: data, WORKSPACE_URL: environment.WORKSPACE_URL ?? origin, WORKSPACE_AUTH: local ? "local" : "accounts", WORKSPACE_WEB_ROOT: "dist",
+    ...process.env, WORKSPACE_EXCHANGE_AUTOMATIC_LICENSE: "false", ...environment, PORT: port, HOST: "127.0.0.1", WORKSPACE_DATA: data, WORKSPACE_URL: environment.WORKSPACE_URL ?? origin, WORKSPACE_AUTH: local ? "local" : "accounts", WORKSPACE_WEB_ROOT: "dist",
     WORKSPACE_MODULES: modules, WORKSPACE_WORKER: worker, WORKSPACE_WORKER_INTERVAL: environment.WORKSPACE_WORKER_INTERVAL ?? "50", WORKSPACE_EXCHANGE_UNIT_RUNTIME: "in-process",
     ...(postgres && { WORKSPACE_DATABASE: "postgres", WORKSPACE_DATABASE_URL: databaseUrl }),
   };

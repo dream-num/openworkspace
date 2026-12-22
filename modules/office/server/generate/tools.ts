@@ -15,6 +15,7 @@ import type { AiFeedbackPort } from "@open-workspace/server-core/ai-feedback";
 import type { OfficeRepository } from "../locale/repository.ts";
 import { capability, command, id, present, query } from "../tools/define.ts";
 import { officeEvents } from "../tools/events.ts";
+import type { HeadlessLicense } from "../tools/headless.ts";
 import { initialContent } from "../tools/initial-content.ts";
 import type { ToolKit } from "../tools/kit.ts";
 import { savedResult } from "../tools/recovery.ts";
@@ -106,7 +107,7 @@ export interface GenerationOptions {
   /** Where a document's saved content is read: the collaboration service where there is one. */
   snapshots: Pick<Documents, "read">;
   textOf(snapshot: unknown): string;
-  license: string;
+  license: HeadlessLicense;
   configuration?: Pick<ConfigurationService, "value">;
   repository?: OfficeRepository;
   events?: Events;

@@ -25,6 +25,7 @@ import type { BlobStorage } from "@open-workspace/server-core/storage";
 import type { Collaboration } from "./collaboration.ts";
 import { inlineBytes, partsToInline } from "./pictures.ts";
 import type { OrgTemplateRecord } from "./locale/repository.ts";
+import type { HeadlessLicense } from "./tools/headless.ts";
 import { initialContent } from "./tools/initial-content.ts";
 import { newSlides } from "./tools/slide.tools.ts";
 import type { NewSlide } from "./tools/slides.ts";
@@ -149,7 +150,7 @@ export function orgTemplateCapabilities(options: LibraryServices & {
   sites: () => SiteTemplateProvider | undefined;
   labels?: FileLabelsPort;
   collaboration?: Collaboration;
-  license: string;
+  license: HeadlessLicense;
   events?: Events;
   /** Drive's area of the store of bytes, where a part's bytes are (`blobs`). */
   blobs?: Pick<BlobStorage, "read">;
