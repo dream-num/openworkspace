@@ -161,7 +161,7 @@ import { administers, consumesSeat, type Member } from "@open-workspace/core/org
 import { createContext, SERVICE_LABELS, SettingError, type ServerModule } from "@open-workspace/server-core/module";
 import { MONITORING_HEALTH } from "@open-workspace/server-core/monitoring";
 import { REGION_POLICY } from "@open-workspace/server-core/region";
-import { installationSignIn } from "./installation.ts";
+import { installationSignIn, servesInstallation } from "./installation.ts";
 import { serveLive, type AttachLive } from "./live.ts";
 import { admitCapabilities } from "./admission.ts";
 import { errorFields, fastifyLogger, observeRequests, REQUEST_ID, ROUTE, silent, type Logger, type Routed } from "./logs.ts";
@@ -928,7 +928,7 @@ export async function compose(config: Config, available: ServerModule[] = instal
     // That person is a member like any other, so the organization's pages list them as its owner. When the
     // deployment turns accounts on, the first person to sign in becomes them, files and ownership alike.
     const now = Date.now();
-    if (config.roles.includes("api") && !await database.organization.member(DEFAULT_WORKSPACE, LOCAL_USER)) await database.organization.putMember(DEFAULT_WORKSPACE, LOCAL_USER, "owner", "active", "local", now);
+    if (servesInstallation(config) && !await database.organization.member(DEFAULT_WORKSPACE, LOCAL_USER)) await database.organization.putMember(DEFAULT_WORKSPACE, LOCAL_USER, "owner", "active", "local", now);
     // That one person still sees what their own agent did, and undoes it, in My agents (AGP-040).
     loaded.push(localAgents);
   } else loaded.push(...accounts);
