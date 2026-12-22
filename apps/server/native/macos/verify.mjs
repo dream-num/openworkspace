@@ -101,7 +101,7 @@ try {
   const upgraded = await release();
   assert.notEqual(upgraded, first);
   await retained();
-  const bin = join(root, support, "Package/payload/node_modules/@universpace/ows/bin/open-workspace.mjs");
+  const bin = join(root, support, "Package/payload/node_modules/openworkspace.io/bin/open-workspace.mjs");
   await writeFile(bin, "#!/usr/bin/env node\nprocess.exit(19);\n");
   const bad = await packMac(root, work, version, "3");
   assert.throws(() => install(bad));

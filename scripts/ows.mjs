@@ -53,7 +53,7 @@ Server & host operations (on this machine):
   admin first <email> [--data <dir>]
   account recover <email> [--data <dir>]
   add mail --test [--data <dir>]
-  service install                 Requires the built @universpace/ows package (run "pnpm ows install --dry-run" to preview)
+  service install                 Requires the built openworkspace.io package (run "pnpm ows install --dry-run" to preview)
 
 Cluster commands:
   cluster enable --database postgres://… --objects s3://… --bus redis://… [--url <url>] [--address <host:port>] [--check]
@@ -82,15 +82,15 @@ Print a one-time 24-hour recovery link for an owner or deployment administrator 
 
 Provision the local native Apache-2.0 Rust mail engine for the demonstration domain openworkspace.test.
 
-Other companion services (chat, media, recorder, speech, llm) are enrolled on packaged @universpace/ows installations.
+Other companion services (chat, media, recorder, speech, llm) are enrolled on packaged openworkspace.io installations.
 In a source checkout, \`pnpm ows start\` auto-manages built-in Chat and local Meet media/covers companions automatically.`,
   "add mail": `Usage: pnpm ows add mail --test [--data <directory>] [--engine native]
 
 Provision the local native Apache-2.0 Rust mail engine for the demonstration domain openworkspace.test.`,
   service: `Usage: ows service install [--user <account>] [--data <directory>] [--port <port>] [--env-file <file>]
 
-Installing a system boot service (systemd / launchd / Windows MSI) runs from the packaged @universpace/ows server bundle:
-  pnpm build && pnpm --filter @universpace/ows run build
+Installing a system boot service (systemd / launchd / Windows MSI) runs from the packaged openworkspace.io server bundle:
+  pnpm build && pnpm --filter openworkspace.io run build
 
 To preview or generate service unit files from a source checkout, run:
   pnpm ows install --dry-run --data <directory> --port 3010`,
@@ -251,10 +251,10 @@ export async function runOws(rawArgs) {
     }
     if (PACKAGED_ADD_ROLES.has(sub)) {
       if (wantsHelp(args.slice(2))) {
-        console.log(`Usage: ows add ${sub} [options]\n\nEnrolls the optional ${sub} companion service on a packaged @universpace/ows server installation.\nBuild the package with \`pnpm build && pnpm --filter @universpace/ows run build\`, or run \`pnpm ows start\` in a source checkout.`);
+        console.log(`Usage: ows add ${sub} [options]\n\nEnrolls the optional ${sub} companion service on a packaged openworkspace.io server installation.\nBuild the package with \`pnpm build && pnpm --filter openworkspace.io run build\`, or run \`pnpm ows start\` in a source checkout.`);
         return 0;
       }
-      console.error(`"ows add ${sub}" enrolls a packaged companion service in an installed @universpace/ows deployment.\nBuild the server package with "pnpm build && pnpm --filter @universpace/ows run build", or use "pnpm ows start" in a source checkout.`);
+      console.error(`"ows add ${sub}" enrolls a packaged companion service in an installed openworkspace.io deployment.\nBuild the server package with "pnpm build && pnpm --filter openworkspace.io run build", or use "pnpm ows start" in a source checkout.`);
       return 2;
     }
     console.error(`Unknown target "add ${sub}".\n\n${sourceSubHelp.add}`);

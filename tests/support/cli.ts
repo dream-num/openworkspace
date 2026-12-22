@@ -18,7 +18,7 @@ export function installCli(home: string) {
 }
 
 export function cli(home: string, ...args: string[]) {
-  const installed = join(home, "installation/node_modules", "@universpace", "ows-cli", "src", "main.ts");
+  const installed = join(home, "installation/node_modules", "@openworkspace.io", "cli", "src", "main.ts");
   const fromPackage = existsSync(installed);
   const env = { ...process.env, XDG_CONFIG_HOME: home, WORKSPACE_SERVER: PAGE };
   // Windows installs a .cmd shim. Invoke its installed Node entry directly without interpreting arguments in a shell.

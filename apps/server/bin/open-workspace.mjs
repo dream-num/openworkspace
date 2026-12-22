@@ -387,7 +387,8 @@ async function dispatch(args) {
     }
     if (values.service) {
       const { realpath } = await import("node:fs/promises");
-      const release = resolve(await realpath(root), "../../..");
+      // The service owns <release>/node_modules/openworkspace.io, reached through the current symlink.
+      const release = resolve(await realpath(root), "../..");
       await announceReady(process.env.WORKSPACE_DATA, release, process.env.HOST ?? "127.0.0.1", Number(process.env.PORT ?? 3010), exchangeOnly ? "exchange" : undefined);
     }
   } else if (command === "admin" && sub === "first") {
@@ -624,8 +625,8 @@ async function dispatch(args) {
         // restarts with the new release and is waited for until it is back in the roster (N7). A machine alone is upgraded.
         try {
           const upgraded = await upgradeMember(async () => {
-            await manageService("upgrade", { package: "@universpace/ows@latest" }, host);
-            return JSON.parse(await readFile(join(host.directory, "current/node_modules/@universpace/ows/package.json"), "utf8")).version;
+            await manageService("upgrade", { package: "openworkspace.io@latest" }, host);
+            return JSON.parse(await readFile(join(host.directory, "current/node_modules/openworkspace.io/package.json"), "utf8")).version;
           }, { force: values.force });
           console.log("Open Workspace service upgraded to " + upgraded.release + ".");
         } catch (error) {

@@ -74,7 +74,7 @@ try {
   assert.equal(query().PathName.toLowerCase(), other.toLowerCase());
   await assert.rejects(access(root), { code: "ENOENT" });
   run(sc, ["delete", "OpenWorkspace"]);
-  run(process.execPath, [join(stage, "runtime/node_modules/@universpace/ows/bin/open-workspace.mjs"), "service", "install", "--msi", first], { timeout: 270_000 });
+  run(process.execPath, [join(stage, "runtime/node_modules/openworkspace.io/bin/open-workspace.mjs"), "service", "install", "--msi", first], { timeout: 270_000 });
   const original = await running();
   const logName = (await readdir(join(root, "Logs"))).find(file => file.endsWith(".out.log"));
   assert.ok(logName);
@@ -122,7 +122,7 @@ try {
   const good = await packWindows(stage, output, version, "2");
   cli(["upgrade", "--msi", good]);
   const approvedPath = offline("Disabled");
-  await writeFile(join(stage, "runtime/node_modules/@universpace/ows/bin/open-workspace.mjs"), "process.exit(19);\n");
+  await writeFile(join(stage, "runtime/node_modules/openworkspace.io/bin/open-workspace.mjs"), "process.exit(19);\n");
   await archiveWindows(stage);
   const broken = await packWindows(stage, output, version, "3");
   await msi("/i", broken, false);

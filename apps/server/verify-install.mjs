@@ -1,13 +1,33 @@
 import assert from "node:assert/strict";
 import { execFile, spawn } from "node:child_process";
-import { copyFile, mkdtemp, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
+import { copyFile, mkdtemp, readFile, readdir, realpath, rm, stat, writeFile } from "node:fs/promises";
+import { createRequire } from "node:module";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
 import { promisify } from "node:util";
 
-const executable = process.argv[2] && resolve(process.argv[2]);
+const executable = process.argv[2] && await realpath(process.argv[2]);
+if (executable) {
+  const require = createRequire(executable);
+  const manifest = require("../package.json");
+  assert.deepEqual(Object.keys(manifest.bin), ["ows"]);
+  if (manifest.dependencies["@univerjs/core"]) {
+    const insiders = manifest.dependencies["@univerjs/core"].includes("-insiders.");
+    const bundled = new Set(manifest.bundleDependencies ?? manifest.bundledDependencies);
+    for (const [name, version] of Object.entries(manifest.dependencies)) {
+      if (!/^@(univerjs|univerjs-pro|univer-cli)\//.test(name)) continue;
+      const factory = name === "@univer-cli/headless-univer" || name === "@univer-cli/doc-markdown-facade";
+      assert.equal(bundled.has(name), insiders || factory, name);
+      if (bundled.has(name)) assert.equal(require("../node_modules/" + name + "/package.json").version, version, name);
+    }
+    // A working headless document alone does not exercise native formulas or import and export.
+    for (const binding of ["engine-formula-rust-binding", "exchange-node-binding", "exchange-pdf-node-binding"]) {
+      assert.ok(Object.keys(require("@univerjs-pro/" + binding)).length, binding);
+    }
+  }
+}
 const data = await mkdtemp(join(tmpdir(), "workspace-install-"));
 const probe = createServer();
 await new Promise(resolve => probe.listen(0, "127.0.0.1", resolve));
@@ -51,7 +71,7 @@ async function signIn() {
 async function start(fresh = false) {
   const command = executable ? process.execPath : "npx";
   // A script answers the installer's choices with a flag: every built feature, nothing asked.
-  const args = executable ? [executable, "start", "--yes"] : ["--yes", "@universpace/ows", "start", "--yes"];
+  const args = executable ? [executable, "start", "--yes"] : ["--yes", "openworkspace.io", "start", "--yes"];
   const child = spawn(command, args, {
     cwd: data, env: { ...process.env, WORKSPACE_DATA: data, PORT: String(port) },
     detached: process.platform !== "win32", stdio: ["ignore", "pipe", "pipe"],
@@ -110,7 +130,7 @@ let chatAddress, chatRoom, chatMessage;
 async function addChat(chatPort) {
   const args = ["add", "chat", "--data", data, "--port", String(chatPort)];
   if (process.env.WORKSPACE_TEST_TUWUNEL_ARCHIVE) args.push("--archive", process.env.WORKSPACE_TEST_TUWUNEL_ARCHIVE);
-  await promisify(execFile)(executable ? process.execPath : "npx", executable ? [executable, ...args] : ["--yes", "@universpace/ows", ...args], { cwd: data, env: process.env });
+  await promisify(execFile)(executable ? process.execPath : "npx", executable ? [executable, ...args] : ["--yes", "openworkspace.io", ...args], { cwd: data, env: process.env });
 }
 const modelPackage = process.env.WORKSPACE_TEST_INSTALLED_LLM;
 let modelAddress, modelKey, modelNode;
@@ -150,7 +170,7 @@ try {
   // A fresh OIDC installation can name one administrator using just the installed package.
   const bootstrap = join(data, "oidc-bootstrap");
   const admin = (email) => promisify(execFile)(executable ? process.execPath : "npx",
-    [...(executable ? [executable] : ["--yes", "@universpace/ows"]), "admin", "first", email, "--data", bootstrap], {
+    [...(executable ? [executable] : ["--yes", "openworkspace.io"]), "admin", "first", email, "--data", bootstrap], {
       cwd: data, env: { ...process.env, WORKSPACE_AUTH: "oidc", WORKSPACE_DATABASE: "sqlite", WORKSPACE_DATABASE_URL: "" },
     });
   assert.match((await admin("first@example.com")).stdout, /verified by the provider/);
@@ -221,12 +241,20 @@ try {
   const file = await invoke("drive.folder.create", { name: "Installation acceptance" });
   const document = await invoke("office.document.create", { kind: "smartdoc", name: "Installed SDK", text: "# Installation proof" });
   assert.match(await invoke("office.doc.read", { id: document.id }), /Installation proof/u);
+  const sheet = await invoke("office.document.create", { kind: "sheet", name: "Installed formulas", rows: [[2], [3]] });
+  await invoke("office.sheet.write", { id: sheet.id, cell: "A3", rows: [["=SUM(A1:A2)"]] });
+  const before = await invoke("office.sheet.read", { id: sheet.id });
+  assert.equal(before.values[2][0], 5);
   const keyPath = join(data, "secret.key");
   const key = await readFile(keyPath);
   assert.equal(Buffer.from(key.toString().trim(), "base64").length, 32);
   if (process.platform !== "win32") assert.equal((await stat(keyPath)).mode & 0o077, 0);
   await stop();
   stop = await start();
+  assert.match(await invoke("office.doc.read", { id: document.id }), /Installation proof/u);
+  const after = await invoke("office.sheet.read", { id: sheet.id });
+  assert.deepEqual(after.formulas, before.formulas);
+  assert.deepEqual(after.values, before.values);
   const saved = (await invoke("drive.file.list", {})).find(entry => entry.id === file.id);
   assert.equal(saved?.name, file.name);
   assert.deepEqual(await readFile(keyPath), key);

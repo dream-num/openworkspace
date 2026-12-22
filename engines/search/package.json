@@ -12,7 +12,7 @@
     "engine": {
       "kind": "napi",
       "crate": "ow-engine-search",
-      "npmPrefix": "@universpace/engine-search"
+      "npmPrefix": "@openworkspace.io/engine-search"
     }
   }
 }

@@ -5,8 +5,24 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { npmAppManifest, readManifest } from "./workspace.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
+
+test("the server and remote CLI publish the same release under separate npm names", () => {
+  const { version } = readManifest(root, ".");
+  for (const [directory, name] of [["apps/server", "openworkspace.io"], ["apps/cli", "@openworkspace.io/cli"]]) {
+    const manifest = npmAppManifest(root, directory);
+    assert.equal(manifest.name, name);
+    assert.equal(manifest.version, version);
+    assert.equal(manifest.private, undefined);
+    assert.equal(manifest.dependencies, undefined);
+    assert.deepEqual(manifest.publishConfig, { access: "public", tag: "latest" });
+    assert.ok(manifest.bin.ows);
+    assert.deepEqual(Object.keys(manifest.bin), ["ows"]);
+    assert.equal(manifest.repository.directory, directory);
+  }
+});
 
 function runScript(scriptArgs, { env = {}, cwd = root } = {}) {
   return new Promise((resolveRun) => {

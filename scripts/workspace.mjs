@@ -1,6 +1,7 @@
 // The workspace's packages, as pnpm-workspace.yaml lists them: a path, or a pattern with `*` for one directory. A
 // directory without a package.json is not a package yet: a part that has only its plan is skipped, as pnpm skips it.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { copyFile } from "node:fs/promises";
 import { join, posix } from "node:path";
 
 /** pnpm stores its own dependencies before the project in a separate YAML document. */
@@ -42,6 +43,25 @@ export function workspacePackages(root) {
 }
 
 export const readManifest = (root, dir) => JSON.parse(readFileSync(join(root, dir, "package.json"), "utf8"));
+
+/** Publish built applications without the private checkout's scripts or workspace dependencies. */
+export function npmAppManifest(root, directory) {
+  const { version, license, engines } = readManifest(root, ".");
+  const app = readManifest(root, directory);
+  if (app.version !== version) throw new Error(app.name + " must match the workspace release " + version + ".");
+  return {
+    name: app.name, version, description: app.description, engines, type: app.type, bin: app.bin, license,
+    homepage: "https://openworkspace.io",
+    repository: { type: "git", url: "git+https://github.com/dream-num/openworkspace.git", directory },
+    publishConfig: app.publishConfig,
+  };
+}
+
+/** Keep release instructions separate from the contributor guides in the checkout. */
+export async function copyNpmDocuments(root, app, output) {
+  await copyFile(join(app, "README.npm.md"), join(output, "README.md"));
+  for (const file of ["LICENSE", "NOTICE"]) await copyFile(join(root, file), join(output, file));
+}
 
 /** Use the first matching export condition in declaration order, as an ESM import does. */
 function exportTarget(value, conditions) {

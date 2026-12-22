@@ -139,6 +139,10 @@ const SCOPES = new Set(["read", "write", "administer"]);
 const NOT_SIGNED_IN = "unauthenticated: Not signed in.";
 const SIGN_IN = "Run ows login first; a workspace of one's own needs none.";
 
+// Only the standalone remote package omits the host runtime.
+declare const __OWS_REMOTE_ONLY__: boolean;
+const remoteOnly = typeof __OWS_REMOTE_ONLY__ !== "undefined" && __OWS_REMOTE_ONLY__;
+
 export const usage = `Open Workspace from a terminal (ows).
 
 Usage:
@@ -189,7 +193,7 @@ Workspace commands (HTTP API):
   status | whoami [--json]        Where this terminal is signed in, as whom, with what, and until when you
                                   trust it, if you chose to when you confirmed its sign-in.
 
-Host operations (on the server's machine):
+${remoteOnly ? "" : `Host operations (on the server's machine):
   backup [--to <directory>] [--key-file <file>] [--mail-dir <directory>]
                                   On the server's machine, with its settings: one consistent backup set while it runs.
   backup verify <directory> [--key-file <file>]
@@ -211,7 +215,7 @@ Host operations (on the server's machine):
   firewall [rules|show] [--backend auto|ufw|firewalld|windows|pf] [--https-port 443] [--media-ports 44000-44099]
                                   Output host firewall rules for HTTPS (TCP) and Meet media (UDP range).
 
-General:
+`}General:
   help [<command>] | --help | -h  Show this help, or help for one command.
   version | --version | -v        Show the CLI version.
 
@@ -1350,11 +1354,15 @@ export async function main(argv: string[], terminal: Terminal, env: Record<strin
       terminal.out(commandHelp.sites);
       return exitCodes.ok;
     }
-    // Backing up and restoring, on the server's machine and over its data rather than its API (EN3, operations.ts).
-    if (command === "backup" || command === "restore") return await (await import("./operations.ts")).operations(command, args, terminal, env);
-    // Single-machine host lifecycle commands: install, upgrade pre-check, license set, firewall rules, local HTTPS (BP41, host.ts).
-    if (command === "install" || command === "upgrade" || command === "license" || command === "firewall" || command === "https") {
-      return await (await import("./host.ts")).hostCommand(command, args, terminal, env, jsonErrors);
+    const localData = command === "backup" || command === "restore";
+    const host = command === "install" || command === "upgrade" || command === "license" || command === "firewall" || command === "https";
+    if (remoteOnly) {
+      if (localData || host || command === "start" || command === "service") {
+        throw usageError(`ows ${command} requires the full openworkspace.io package on the server.`);
+      }
+    } else {
+      if (localData) return await (await import("./operations.ts")).operations(command, args, terminal, env);
+      if (host) return await (await import("./host.ts")).hostCommand(command, args, terminal, env, jsonErrors);
     }
     switch (command) {
       case "login":

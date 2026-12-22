@@ -1,13 +1,13 @@
 {
-  "name": "@universpace/ows",
-  "version": "0.1.0",
+  "name": "openworkspace.io",
+  "version": "0.1.0-beta.1",
   "license": "Apache-2.0",
   "private": true,
+  "publishConfig": { "access": "public", "tag": "latest" },
   "type": "module",
   "description": "Open Workspace on one machine",
   "bin": {
-    "ows": "./bin/open-workspace.mjs",
-    "openworkspace": "./bin/open-workspace.mjs"
+    "ows": "./bin/open-workspace.mjs"
   },
   "scripts": { "build": "node build.mjs" },
   "dependencies": { "@open-workspace/mail-server": "workspace:*" }

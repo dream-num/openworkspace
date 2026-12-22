@@ -5,14 +5,15 @@ import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ModuleKind, ScriptTarget } from "tsrs/proto";
 import { API } from "tsrs/sync";
-import { readManifest, workspacePackages } from "../../scripts/workspace.mjs";
+import { copyNpmDocuments, npmAppManifest, readManifest, workspacePackages } from "../../scripts/workspace.mjs";
 import { engines, platforms } from "../../scripts/engines.mjs";
+import { bundleUniver } from "./univer.mjs";
 import { recorderRelease } from "../cli/src/recorder-build.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "../..");
 const main = readManifest(root, ".");
-const source = readManifest(root, "apps/server");
+const application = npmAppManifest(root, "apps/server");
 const output = join(here, "dist");
 using compiler = new API({ cwd: root });
 const temp = await mkdtemp(join(here, ".pack-"));
@@ -75,35 +76,7 @@ try {
   if (dependencies["@univerjs-pro/exchange-node"]) {
     dependencies["@univerjs-pro/exchange-pdf-node-binding"] = versions.get("@univerjs-pro/exchange-pdf-node-binding");
   }
-  // A consuming npm install ignores this repository's pnpm overrides. Bundle the unmodified, pinned
-  // official factory code, and expose its normal SDK dependencies at the package root. Its optional covers
-  // runtime lives exclusively in services/covers and is never used by the API.
-  const factory = "@univer-cli/headless-univer";
-  const renderer = "@univer-cli/univer-render-runtime";
-  const bundledDependencies = [];
-  const overrides = await readFile(join(root, "pnpm-workspace.yaml"), "utf8");
-  // npm hoists the Markdown facade outside a bundled factory unless both SDK entry points travel together.
-  for (const name of [factory, "@univer-cli/doc-markdown-facade"]) {
-    if (!dependencies[name]) continue;
-    const source = join(root, "node_modules", name);
-    const manifest = JSON.parse(await readFile(join(source, "package.json"), "utf8"));
-    if (manifest.version !== dependencies[name]) throw new Error("The installed SDK version does not match the workspace pin: " + name);
-    const destination = join(temp, "node_modules", name);
-    await cp(source, destination, { recursive: true, dereference: true, filter: file => file === source || !relative(source, file).split(sep).includes("node_modules") });
-    if (name === factory) {
-      if (!overrides.split("\n").some(line => line.trim() === JSON.stringify(factory + "@" + manifest.version + ">" + renderer) + ': "-"')) {
-        throw new Error("The default installation must match the workspace's headless renderer policy.");
-      }
-      // Keep the original release metadata and record the workspace's single dependency removal in the staged graph.
-      await cp(join(source, "package.json"), join(destination, "upstream-package.json"));
-      delete manifest.dependencies[renderer];
-      await writeFile(join(destination, "package.json"), JSON.stringify(manifest, null, 2) + "\n");
-    }
-    for (const [dependency, version] of Object.entries(manifest.dependencies ?? {})) {
-      dependencies[dependency] ??= versions.get(dependency) ?? version;
-    }
-    bundledDependencies.push(name);
-  }
+  const bundledDependencies = await bundleUniver(root, temp, dependencies);
   // The skills the server gives agents (X9) are kept beside each part's code: a package's own folder, or its module's
   // for a module's server side. Every one is copied, as the server reads them from where its code is.
   const skills = new Set();
@@ -115,6 +88,7 @@ try {
   }
   await writeFile(join(temp, "runtime/package.json"), JSON.stringify({ type: "module", version: main.version, recorderRelease }) + "\n");
   await cp(join(here, "bin"), join(temp, "bin"), { recursive: true });
+  await copyNpmDocuments(root, here, temp);
   await readFile(join(root, "dist/index.html"));
   await cp(join(root, "dist"), join(temp, "web"), { recursive: true, dereference: true });
   const optionalDependencies = {};
@@ -122,8 +96,7 @@ try {
     for (const platform of platforms) optionalDependencies[engine.npmPrefix + "-" + platform] = engine.version;
   }
   const manifest = {
-    name: source.name, version: main.version, description: source.description, engines: main.engines, optionalDependencies,
-    type: "module", bin: source.bin, license: main.license,
+    ...application, optionalDependencies,
     bundledDependencies, dependencies: Object.fromEntries(Object.entries(dependencies).sort(([a], [b]) => a.localeCompare(b))),
   };
   await writeFile(join(temp, "package.json"), JSON.stringify(manifest, null, 2) + "\n");
