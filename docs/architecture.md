@@ -244,7 +244,7 @@ Organization roles are stored as role assignments, file access as grants with pa
 
 Chat can run a [space-owned agent](decisions/0115-space-owned-agents.md). The internal service has no external credentials. A current appointment limits access to one conversation and its shared files. [Chat settings](ui/chat.md#a-spaces-agent) show ownership and controls in the active interface pack.
 
-W15 adds Team Drive membership and ceilings to the file resolver and the authorization service. Removing a member cuts off access to the Drive and its files even when an older grant would allow it. The editor permission points apply the same copy, print, and export decisions. An organization administrator can recover a Drive without obtaining a role on its files. A move checks the caller's current access to the source and destination in the same transaction as the placement and ownership updates ([decision 0051](decisions/0047-authorization-reads-in-file-transactions.md)).
+W15 adds Team Drive membership and ceilings to the file resolver and the authorization service. Removing a member cuts off access to the Drive and its files even when an older grant would allow it. The editor permission points apply the same copy, print, and export decisions. An organization administrator can recover a Drive without obtaining a role on its files. A move checks the caller's current access to the source and destination in the same transaction as the placement and ownership updates ([decision 0047](decisions/0047-authorization-reads-in-file-transactions.md)).
 
 Identity stores selected resource items under the person's OAuth grant. A token identifies the grant and carries coarse scopes. Authorization checks item coverage using current placement. See [Apps and programs](guides/accounts.md#apps-and-programs) for consent and item management.
 
@@ -499,7 +499,7 @@ Beside these, once the platform's steps 3 and 6 are in: **several machines** (pa
 
 Beside these from step 2 on: **globalization** (packages G1 to G10, [section 23](#23-globalization)). Its contracts need only step 2; its settings need steps 4 and 6, its notifications step 7.
 
-The [Workbench](../modules/workbench/DESIGN.md) can be selected as the start page through the existing Admin and personal settings. It reads the viewer’s current work from installed apps and links back to the originals. The read-only `workbench.activity.list` combines existing events with audit attribution and checks current visibility. Incomplete history is marked. [Decision 0122](decisions/0123-activity-retention.md) ties the history window to each organization’s dispatched event retention. Secretary drafts separate verified work from activity.
+The [Workbench](../modules/workbench/DESIGN.md) can be selected as the start page through the existing Admin and personal settings. It reads the viewer’s current work from installed apps and links back to the originals. The read-only `workbench.activity.list` combines existing events with audit attribution and checks current visibility. Incomplete history is marked. [Decision 0123](decisions/0123-activity-retention.md) ties the history window to each organization’s dispatched event retention. Secretary drafts separate verified work from activity.
 
 The [Projects module](../modules/projects/DESIGN.md) now hosts the project dashboard and the register of recorded outcomes. The Apps menu has one Projects entry. Project membership, decision rights, approval routing and access to private sources retain independent checks.
 

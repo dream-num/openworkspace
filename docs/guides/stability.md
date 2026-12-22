@@ -74,7 +74,7 @@ Any change that **drops or renames a table or column, narrows a column type, add
    }
    ```
 
-   *(After the v1.0 release freeze, destructive drops/renames also require the two-release deprecation marker `removes: { since: "<release>" }` per [cluster design, section 11](../design/cluster.md#11-upgrades-and-rolling-changes).)*
+   *(After the v1.0 release freeze, destructive drops/renames also require the two-release deprecation marker `removes: { since: "<release>" }` per [cluster design, section 11](../design/cluster.md#11-upgrades-without-downtime).)*
 3. Regenerate both schema snapshots (`scripts/schema-snapshot.mjs --write`).
 4. Add the **`migration`** label to the pull request and describe in the PR body how stored data moves on both SQLite and PostgreSQL.
 5. **Review rules ([decision 0075](../decisions/0075-trial-internet-stored-data-imports-data-nodes.md)):**

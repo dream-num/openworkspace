@@ -1,6 +1,6 @@
 # 0099. Separate consent for private Google meeting synchronization
 
-Status: accepted.
+First recorded: 2026-12-11. Status: accepted.
 
 The availability connection powers scheduling and attention pacing using busy intervals. A one-time external copy also exists. Neither action grants permission to import the titles, guests or descriptions of a member's Google meetings.
 

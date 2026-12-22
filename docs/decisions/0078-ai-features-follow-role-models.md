@@ -6,7 +6,7 @@ Date: 2026-12-06. Status: accepted, by the owner's supplementary requirements of
 
 [Decision 0054](0054-ai-features-are-turned-on.md) established two rules: (1) configuring a model turns nothing on, because each AI feature stays off until an administrator turns it on; and (2) turning a feature on copies the default model of its kind onto each of the feature's uses, after which changing the default changes no feature that is already on.
 
-In practice, Open Workspace now declares roughly 40 model uses across roughly 36 features spanning eight model kinds (`chat`, `fast`, `vision`, `embedding`, `transcription`, `speech`, `image`, `translation`). Because each enabled feature holds a copied model ID, upgrading an organization's main model requires updating up to 40 uses individually (risking stragglers left on an obsolete model), and an AI configuration release ([Part M](../requirements-business-plus.md#process-operations-and-the-learning-loop-bp59)) evaluating a new main model would have to enumerate dozens of individual overrides instead of one role change.
+In practice, Open Workspace now declares roughly 40 model uses across roughly 36 features spanning eight model kinds (`chat`, `fast`, `vision`, `embedding`, `transcription`, `speech`, `image`, `translation`). Because each enabled feature holds a copied model ID, upgrading an organization's main model requires updating up to 40 uses individually (risking stragglers left on an obsolete model), and an AI configuration release ([Part M](../requirements-business-plus.md#process-operations-and-the-learning-loop-bp59-parts-m--l)) evaluating a new main model would have to enumerate dozens of individual overrides instead of one role change.
 
 ## Decision
 
