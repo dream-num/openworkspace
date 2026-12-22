@@ -6,7 +6,7 @@ import { readDeploymentFile } from "./config/loader.ts";
 import { readNodeFile, withNodeEnvironment, type NodeFile } from "./cluster/node-file.ts";
 import { check, fromText } from "./config/values.ts";
 import { chatBatchReadsSetting, chatWriterNodeSetting, chatWritersSetting, liveDedicatedSetting, liveDirectSetting, platformSettings, s3PathStyle, serviceLanHttpsSetting } from "./config/platform.ts";
-import { parseTrustedProxies } from "./transport.ts";
+import { resolveAddress, type WorkspaceAddress } from "./address.ts";
 import { UNIVER_LICENSE, UNIVER_LICENSE_KEY } from "./license.ts";
 
 /** Decision 0056 limits an access token to one hour. An organization can shorten its mention task credentials. */
@@ -55,9 +55,10 @@ export interface Config {
   auth: string;
   /**
    * The address people open the workspace at, such as https://workspace.example.com. A way of signing in sends
-   * the browser away and back to it, and a session counts only for requests from pages at this address.
+   * the browser away and back to it. Explicit aliases can serve their own same-origin browser sessions.
    */
   url: string | undefined;
+  address?: WorkspaceAddress;
   /**
    * The OpenID Connect provider people sign in with when `auth` is `oidc`. `name` is what the sign-in page
    * calls it. With `domains`, only people with a verified address at one of them are let in. The secret
@@ -444,14 +445,9 @@ function gatewayTlsOf(certificate: string | undefined, key: string | undefined):
   return { certificate: resolve(files.certificate), key: resolve(files.key) };
 }
 
-function trustedProxiesOf(value: string | undefined, file: Config["deploymentFile"]): string[] {
-  const raw = value !== undefined
-    ? value.split(",").map((entry) => entry.trim()).filter(Boolean)
-    : Array.isArray(file?.["workspace.trustedProxies"])
-      ? file["workspace.trustedProxies"].map((entry) => String(entry).trim()).filter(Boolean)
-      : [];
-  parseTrustedProxies(raw);
-  return raw;
+function deploymentList(value: string | undefined, file: unknown) {
+  const entries = value?.trim() ? value.split(",") : Array.isArray(file) ? file : undefined;
+  return entries?.map(entry => String(entry).trim()).filter(Boolean);
 }
 
 /** A deployment's own pair replaces the development pair as a whole: half a pair is a mistake, not a choice. */
@@ -535,13 +531,21 @@ export function readConfig(given: NodeJS.ProcessEnv = process.env): Config {
   const bus = busOf(env.WORKSPACE_BUS);
   if (node) verifyMemberStores(node, bus, storage);
   const metrics = metricsOf(env.WORKSPACE_METRICS, env.WORKSPACE_METRICS_TOKEN);
+  const data = resolve(env.WORKSPACE_DATA ?? ".data");
+  const host = env.HOST ?? "127.0.0.1";
+  const port = Number(env.PORT ?? 3010);
+  const auth = env.WORKSPACE_AUTH?.trim() || "local";
+  const configured = deploymentFile?.["workspace.url"];
+  const address = resolveAddress({
+    data, host, port, auth, url: env.WORKSPACE_URL?.trim() || (typeof configured === "string" ? configured.trim() : undefined) || node?.url,
+    aliases: deploymentList(env.WORKSPACE_TRUSTED_ORIGINS, deploymentFile?.["workspace.trustedOrigins"]),
+    trustedProxies: deploymentList(env.WORKSPACE_TRUSTED_PROXIES, deploymentFile?.["workspace.trustedProxies"]),
+  });
   const server = serverLicense(env);
   const searchEngine = env.WORKSPACE_SEARCH_ENGINE?.trim() || "tantivy";
   if (searchEngine !== "tantivy" && searchEngine !== "database" && searchEngine !== "replicas") throw new Error("WORKSPACE_SEARCH_ENGINE must be tantivy, database or replicas.");
   return {
-    host: env.HOST ?? "127.0.0.1",
-    port: Number(env.PORT ?? 3010),
-    data: resolve(env.WORKSPACE_DATA ?? ".data"),
+    host, port, data,
     searchEngine,
     localOcr: localOcr(env),
     renderPage: env.WORKSPACE_RENDER_PAGE ?? resolve(import.meta.dirname, "../../../dist-render"),
@@ -553,8 +557,7 @@ export function readConfig(given: NodeJS.ProcessEnv = process.env): Config {
     })(),
     webRoot: env.WORKSPACE_WEB_ROOT?.trim() ? resolve(env.WORKSPACE_WEB_ROOT.trim()) : undefined,
     browserLicense: env.VITE_UNIVER_LICENSE?.trim() || (!server.development ? server.license : BROWSER_LICENSE),
-    auth: env.WORKSPACE_AUTH?.trim() || "local",
-    url: env.WORKSPACE_URL?.trim() || undefined,
+    auth, ...address,
     oidc: {
       issuer: env.WORKSPACE_OIDC_ISSUER?.trim() || undefined,
       clientId: env.WORKSPACE_OIDC_CLIENT_ID?.trim() || undefined,
@@ -588,7 +591,6 @@ export function readConfig(given: NodeJS.ProcessEnv = process.env): Config {
       httpsProxy: env.https_proxy || env.HTTPS_PROXY || env.http_proxy || env.HTTP_PROXY,
       noProxy: env.no_proxy ?? env.NO_PROXY,
     }),
-    trustedProxies: trustedProxiesOf(env.WORKSPACE_TRUSTED_PROXIES, deploymentFile),
     journal: journalOf(env.WORKSPACE_JOURNAL),
     ...(env.WORKSPACE_MAIL_BACKUP_DIR?.trim() ? { mailBackupDir: resolve(env.WORKSPACE_MAIL_BACKUP_DIR.trim()) } : {}),
     nativeMail: nativeMailOf(env),

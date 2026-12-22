@@ -1,3 +1,4 @@
+import { workspaceOrigin } from "./server";
 import { AgentEntryMark } from "./AgentEntryMark";
 import { PersonChip } from "./people/PersonCard";
 import type { ResolvedCard, ResolvedCardOk } from "@open-workspace/core/resource-links";
@@ -51,7 +52,7 @@ function defaultHref(card: ResolvedCard): string {
 }
 
 function copyUrlOf(card: ResolvedCard, href?: string): string {
-  const origin = typeof window !== "undefined" ? window.location.origin : "http://localhost";
+  const origin = typeof window !== "undefined" ? workspaceOrigin() : "http://localhost";
   const params = new URLSearchParams();
   if (card.target?.range) params.set("range", card.target.range);
   if (card.target?.slide) params.set("slide", card.target.slide);

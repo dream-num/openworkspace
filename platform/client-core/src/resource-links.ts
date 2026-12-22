@@ -1,3 +1,4 @@
+import { workspaceOrigin } from "./server.ts";
 import {
   extractResourceLinks,
   matchResourceLink,
@@ -61,7 +62,7 @@ export function getResourceLinkDeclarations(): readonly ResourceLinkDeclaration[
 }
 
 function defaultOrigin(): string {
-  return typeof window !== "undefined" && window.location?.origin ? window.location.origin : "http://localhost";
+  return typeof window !== "undefined" && window.location?.origin ? workspaceOrigin() : "http://localhost";
 }
 
 /** Matches a single URL against registered workspace resource links. */

@@ -168,6 +168,8 @@ test("a machine that joined runs the roles it joined for, and only those", async
       assert.throws(() => readConfig({ WORKSPACE_DATA: data, [name]: "https://elsewhere.example" }), /S3 location/);
     }
     node(["api", "worker"]);
+    assert.equal(readConfig({ WORKSPACE_DATA: data }).url, "https://work.example.com");
+    assert.equal(readConfig({ WORKSPACE_DATA: data, WORKSPACE_URL: "https://external.example.com" }).url, "https://external.example.com");
     assert.deepEqual(readConfig({ WORKSPACE_DATA: data }).roles, ["api", "worker"]);
     assert.deepEqual(readConfig({ WORKSPACE_DATA: data, WORKSPACE_ROLES: "worker" }).roles, ["worker"]);
     assert.deepEqual(readConfig({ WORKSPACE_DATA: data, WORKSPACE_WORKER: "off" }).roles, ["api"]);

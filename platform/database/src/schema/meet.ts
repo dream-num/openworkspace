@@ -409,6 +409,12 @@ export const meetMigrations: Migration[] = [
   { id: 410, name: "meeting conversation links, minutes post-back and action follow-ups", sqlite: afterMeeting("INTEGER"), postgres: afterMeeting("BIGINT") },
   { id: 430, name: "meeting attending agent plans, host allowance and private attendee notes", sqlite: attendForMe("INTEGER"), postgres: attendForMe("BIGINT") },
   { id: 460, name: "meet management: auto-capture, recording quality, external invites and device preferences", sqlite: meetManagement("INTEGER"), postgres: meetManagement("BIGINT") },
+  { id: 879, name: "expiry of a meeting visitor's emailed passcode",
+    sqlite: "ALTER TABLE meet_external_invites ADD COLUMN pass_expires_at INTEGER;",
+    postgres: "ALTER TABLE meet_external_invites ADD COLUMN pass_expires_at BIGINT;" },
+  { id: 880, name: "independent meeting visitor links",
+    sqlite: "ALTER TABLE meet_meetings ADD COLUMN guest_link TEXT;",
+    postgres: "ALTER TABLE meet_meetings ADD COLUMN guest_link TEXT;" },
 ];
 export const meetTables = [
   "meet_meetings", "meet_messages", "meet_agent_appointments", "meet_agendas", "meet_call_answers", "meet_open_questions",
@@ -470,10 +476,10 @@ export interface MeetingRow {
   id: string; workspace_id: string; code: string; title: string | null; host: string; cohosts: string; invitees: string; start_at: number | string | null;
   end_at: number | string | null; time_zone: string; recurrence: string | null; languages: string | null; files: string | null;
   conversation: string | null; post_minutes: string | null; access: string; guests: number | boolean; allow_attending_agents?: number | boolean;
-  calendar_schedule?: string | null; auto_capture?: string | null; created_by: string; created_at: number | string; revision: number;
+  calendar_schedule?: string | null; guest_link?: string | null; auto_capture?: string | null; created_by: string; created_at: number | string; revision: number;
 }
-export const meetingColumns = "id, workspace_id, code, title, host, cohosts, invitees, start_at, end_at, time_zone, recurrence, access, guests, created_by, created_at, revision, languages, files, conversation, post_minutes, allow_attending_agents, auto_capture, calendar_schedule";
-export const meetingUpdate = "code = excluded.code, title = excluded.title, host = excluded.host, cohosts = excluded.cohosts, invitees = excluded.invitees, start_at = excluded.start_at, end_at = excluded.end_at, time_zone = excluded.time_zone, recurrence = excluded.recurrence, access = excluded.access, guests = excluded.guests, revision = excluded.revision, languages = excluded.languages, files = excluded.files, conversation = excluded.conversation, post_minutes = excluded.post_minutes, allow_attending_agents = excluded.allow_attending_agents, auto_capture = excluded.auto_capture, calendar_schedule = excluded.calendar_schedule";
+export const meetingColumns = "id, workspace_id, code, title, host, cohosts, invitees, start_at, end_at, time_zone, recurrence, access, guests, created_by, created_at, revision, languages, files, conversation, post_minutes, allow_attending_agents, auto_capture, calendar_schedule, guest_link";
+export const meetingUpdate = "code = excluded.code, title = excluded.title, host = excluded.host, cohosts = excluded.cohosts, invitees = excluded.invitees, start_at = excluded.start_at, end_at = excluded.end_at, time_zone = excluded.time_zone, recurrence = excluded.recurrence, access = excluded.access, guests = excluded.guests, revision = excluded.revision, languages = excluded.languages, files = excluded.files, conversation = excluded.conversation, post_minutes = excluded.post_minutes, allow_attending_agents = excluded.allow_attending_agents, auto_capture = excluded.auto_capture, calendar_schedule = excluded.calendar_schedule, guest_link = excluded.guest_link";
 export const meetingValues = (entry: MeetingRecord) => [
   entry.id, entry.workspace, entry.code, entry.title ?? null, entry.host, JSON.stringify(entry.cohosts), JSON.stringify(entry.invitees), entry.start ?? null, entry.end ?? null,
   entry.timeZone, entry.recurrence ?? null, entry.access, entry.guests ? 1 : 0, entry.createdBy, entry.createdAt, entry.revision,
@@ -481,6 +487,7 @@ export const meetingValues = (entry: MeetingRecord) => [
   entry.conversation ? JSON.stringify(entry.conversation) : null, entry.postMinutes ? JSON.stringify(entry.postMinutes) : null,
   entry.allowAttendingAgents === false ? 0 : 1,
   entry.autoCapture ? JSON.stringify(entry.autoCapture) : null, entry.calendarSchedule ? JSON.stringify(entry.calendarSchedule) : null,
+  entry.guestLink ? JSON.stringify(entry.guestLink) : null,
 ];
 export function meetingRow(row: MeetingRow): MeetingRecord {
   const schedule = row.calendar_schedule ? JSON.parse(row.calendar_schedule) as NonNullable<MeetingRecord["calendarSchedule"]> & { backfilled?: boolean } : undefined;
@@ -495,6 +502,7 @@ export function meetingRow(row: MeetingRow): MeetingRecord {
     access: row.access as MeetingRecord["access"], guests: Boolean(row.guests),
     ...(row.allow_attending_agents === 0 || row.allow_attending_agents === false ? { allowAttendingAgents: false } : {}),
     ...(schedule ? { calendarSchedule: { event: schedule.event, series: schedule.series, cancelled: schedule.cancelled } } : {}),
+  ...(row.guest_link ? { guestLink: JSON.parse(row.guest_link) as MeetingRecord["guestLink"] } : {}),
     ...(row.auto_capture ? { autoCapture: JSON.parse(row.auto_capture) as MeetingAutoCapture } : {}),
     createdBy: row.created_by, createdAt: Number(row.created_at), revision: Number(row.revision),
   };
@@ -747,19 +755,21 @@ export const attendeeNotesRow = (row: AttendeeNotesRow): AttendeeNotesRecord => 
 });
 
 export interface ExternalInviteRow {
+  pass_expires_at: number | string | null;
   id: string; workspace_id: string; meeting_id: string; email: string; name: string | null;
   invited_by: string; invited_at: number | string; revoked_at: number | string | null;
 }
-export const externalInviteColumns = "id, workspace_id, meeting_id, email, name, invited_by, invited_at, revoked_at";
-export const externalInviteUpdate = "id = excluded.id, name = excluded.name, invited_by = excluded.invited_by, invited_at = excluded.invited_at, revoked_at = excluded.revoked_at";
+export const externalInviteColumns = "id, workspace_id, meeting_id, email, name, invited_by, invited_at, revoked_at, pass_expires_at";
+export const externalInviteUpdate = "id = excluded.id, name = excluded.name, invited_by = excluded.invited_by, invited_at = excluded.invited_at, revoked_at = excluded.revoked_at, pass_expires_at = excluded.pass_expires_at";
 export const externalInviteValues = (entry: ExternalInviteRecord) => [
   entry.id, entry.workspace, entry.meeting, entry.email.trim().toLowerCase(), entry.name ?? null,
-  entry.invitedBy, entry.invitedAt, entry.revokedAt ?? null,
+  entry.invitedBy, entry.invitedAt, entry.revokedAt ?? null, entry.passExpiresAt ?? null,
 ];
 export const externalInviteRow = (row: ExternalInviteRow): ExternalInviteRecord => ({
   id: row.id, workspace: row.workspace_id, meeting: row.meeting_id, email: row.email,
   ...(row.name !== null ? { name: row.name } : {}),
   invitedBy: row.invited_by, invitedAt: Number(row.invited_at),
+  ...(row.pass_expires_at !== null ? { passExpiresAt: Number(row.pass_expires_at) } : {}),
   ...(row.revoked_at !== null ? { revokedAt: Number(row.revoked_at) } : {}),
 });
 

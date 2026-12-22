@@ -1,5 +1,5 @@
 import type {
-  AdmissionDecision, CallMode, CallOrigin, CallPolicy, CallView, InvitationView, JoinAnswer, ParticipantView,
+  AdmissionDecision, CallMode, CallOrigin, CallPolicy, CallSnapshot, CallView, InvitationView, JoinAnswer, ParticipantView,
 } from "@open-workspace/core/call";
 import type { CallLiveMessage } from "@open-workspace/core/call-agent";
 import type { MeetingAutoCapture } from "@open-workspace/core/call-management";
@@ -58,7 +58,12 @@ export interface CallRestrictionNotice {
   byAgent?: { id: string; name: string; of: string; ofName: string; delegation?: string };
 }
 
+/** Reserved participant ids for meeting invitations. These principals have no workspace session or directory entry. */
+export const meetingGuestPrefix = "meet-visitor:";
+
 export interface Calls {
+  snapshot?(context: ExecutionContext, call: string): Promise<Omit<CallSnapshot, "producers">>;
+  leave?(context: ExecutionContext, call: string, endpoint?: string): Promise<CallView>;
   /** Registers the rules of an origin type, while the origin's module starts. */
   origin(rules: CallOriginRules): void;
   /** Subscribes internally to private participant restriction notices (e.g. mute reason) without broadcasting them on call-wide SSE events. */
@@ -226,6 +231,9 @@ export const MEET_ATTENDEE_SYNC = token<MeetAttendeeSync>("meet.attendee-sync", 
 
 /** Calendar has checked the organizer and slot under its booking transaction. Meet creates its native meeting in that same transaction. */
 export interface AppointmentMeetings {
+  /** Only Calendar's sealed outbound mail receives the passcode. The event retains the revocable invitation id. */
+  inviteGuest?(context: ExecutionContext, meeting: string, email: string, event?: { end?: number; previous?: string }): Promise<{ id: string; link: string; password: string } | undefined>;
+  withdrawGuest?(workspace: string, meeting: string, email: string, invite: string): Promise<void>;
   reserve(context: ExecutionContext, input: { title: string; start: number; end: number; timeZone: string }): Promise<{ id: string; code: string }>;
 }
 export const APPOINTMENT_MEETINGS = token<AppointmentMeetings>("meet.appointments", "native meetings created with confirmed Calendar bookings", "on-use");

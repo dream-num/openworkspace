@@ -11,6 +11,7 @@ import {
 } from "@open-workspace/core/accounts";
 import type { SignInMethod } from "@open-workspace/core/api";
 import { ssoRoutes, type PublicSsoProvider } from "@open-workspace/core/sso";
+import { workspaceOrigin } from "./server";
 import { clearSignInError, readSignInError, signInAddress } from "./account";
 import { useT } from "./i18n";
 import { AccountFailure, accountStep, createPasskey, failureText, getPasskey, passkeysHere } from "./own-account";
@@ -55,7 +56,7 @@ async function discoverOrgSso(email: string): Promise<PublicSsoProvider[]> {
 }
 
 const ssoStartHref = (provider: PublicSsoProvider) =>
-  `${window.location.origin}${provider.start}?return=${encodeURIComponent(window.location.hash)}`;
+  `${workspaceOrigin()}${provider.start}?return=${encodeURIComponent(window.location.hash)}`;
 
 export default function SignIn({ methods }: { methods: SignInMethod[] }) {
   const t = useT();

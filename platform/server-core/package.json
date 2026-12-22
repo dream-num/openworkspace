@@ -16,6 +16,7 @@
     "./outcomes-stages": "./src/outcomes-stages.ts",
     "./trace-propagation": "./src/trace-propagation.ts",
     "./process-standards": "./src/process-standards.ts",
+    "./address": "./src/address.ts",
     "./address-book": "./src/address-book.ts",
     "./approvals": "./src/approvals.ts",
     "./handovers": "./src/handovers.ts",

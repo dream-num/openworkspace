@@ -76,6 +76,8 @@ export interface Capability<Input = Record<string, unknown>, Output = unknown> {
    * worktree (AP5, AGP-025). Answers a subset of `definition.acts`. Absent: the acts `when` selects from the input.
    */
   acts?(input: Input, context: ExecutionContext): CapabilityAct[] | Promise<CapabilityAct[]>;
+  /** A write may also send externally, depending on the recipients. Only raise the effect for the policy decision. */
+  sendsExternally?(input: Record<string, unknown>, context: ExecutionContext): boolean | Promise<boolean>;
   /**
    * What the act will really do, resolved from the server-side state its input points at (AGP-031): the recipients,
    * files and content a draft holds now, the members a message reaches, the guests an invitation goes to, the version
@@ -1046,7 +1048,9 @@ export function createRegistry(options: RegistryOptions = {}): CapabilityRegistr
     /** The rule whose asking waits for the act to be known: a confirmation, or an exception to a rule that forbids. */
     let asks: AgentDecision | undefined;
     if (agentCall(context)) {
-      const decided = await policy.decide(context, definition);
+      const sends = definition.effect === "write" && capability.sendsExternally && input && typeof input === "object"
+        && await capability.sendsExternally(input as Record<string, unknown>, context);
+      const decided = await policy.decide(context, sends ? { id: definition.id, effect: "external" } : definition);
       // A service account has no person who could be asked: a rule nobody set does not ask it, and what it may do
       // was given to it on each resource. A rule that a level did set asks those who answer for it.
       let ruling: AgentDecision = decided.decision === "ask" && decided.rule.level === "default" && context.actor.kind === "service" ? { ...decided, decision: "allowed" } : decided;

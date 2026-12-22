@@ -28,12 +28,26 @@ const understood = (answer: unknown) =>
   typeof (answer as ServerStatus | null)?.modules === "object" ? answer as ServerStatus : undefined;
 
 let pending: Promise<ServerStatus | undefined> | undefined;
+let publishedOrigin: string | undefined;
+
+/** Share links and callbacks use the workspace address. API calls and browser proofs stay on the current page. */
+export function workspaceOrigin(): string {
+  return publishedOrigin ?? window.location.origin;
+}
+
+export function workspaceLink(path: string) {
+  return new URL(path, workspaceOrigin()).href;
+}
 
 /** Asks once whether the server is running; `refresh` asks again, for example after an export used quota. */
 export function serverStatus(refresh = false) {
   if (!pending || refresh) {
     pending = fetch(window.location.origin + routes.status, { cache: "no-store" })
       .then(async (response) => response.ok ? understood(await response.json()) : undefined)
+      .then(status => {
+        if (status) publishedOrigin = status.workspaceOrigin;
+        return status;
+      })
       // No server, or a static host that answers every path with the page: both mean "not available".
       .catch(() => undefined);
   }

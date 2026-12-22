@@ -18,7 +18,7 @@ import {
 } from "../schema/meet.ts";
 import { repositoryOf, type SqliteDatabase } from "./database.ts";
 
-const insert = `INSERT INTO meet_meetings (${meetingColumns}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+const insert = `INSERT INTO meet_meetings (${meetingColumns}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
 
 export function sqliteMeet(database: SqliteDatabase): MeetRepository {
   const sql = (text: string) => database.prepare(text);
@@ -93,8 +93,9 @@ export function sqliteMeet(database: SqliteDatabase): MeetRepository {
   const putAttendeeNotes = sql(`INSERT INTO meet_attendee_notes (${attendeeNotesColumns}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT (workspace_id, call_id, person_id) DO UPDATE SET ${attendeeNotesUpdate}`);
   const listExternalInvites = sql("SELECT * FROM meet_external_invites WHERE workspace_id = ? AND meeting_id = ? AND revoked_at IS NULL ORDER BY invited_at ASC, email ASC");
+  const getExternalInviteById = sql("SELECT * FROM meet_external_invites WHERE workspace_id = ? AND meeting_id = ? AND id = ? AND revoked_at IS NULL");
   const getExternalInvite = sql("SELECT * FROM meet_external_invites WHERE workspace_id = ? AND meeting_id = ? AND email = ? AND revoked_at IS NULL");
-  const putExternalInvite = sql(`INSERT INTO meet_external_invites (${externalInviteColumns}) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+  const putExternalInvite = sql(`INSERT INTO meet_external_invites (${externalInviteColumns}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT (workspace_id, meeting_id, email) DO UPDATE SET ${externalInviteUpdate}`);
   const revokeExternalInvite = sql("UPDATE meet_external_invites SET revoked_at = ? WHERE workspace_id = ? AND meeting_id = ? AND email = ? AND revoked_at IS NULL");
   const getUserPreferences = sql("SELECT * FROM meet_user_preferences WHERE workspace_id = ? AND user_id = ?");
@@ -205,6 +206,10 @@ export function sqliteMeet(database: SqliteDatabase): MeetRepository {
     attendeeNotesOfPerson: (workspace, person, limit = 20) => (listAttendeeNotesOfPerson.all(workspace, person, limit) as AttendeeNotesRow[]).map(attendeeNotesRow),
     putAttendeeNotes: (entry) => void putAttendeeNotes.run(...attendeeNotesValues(entry)),
     externalInvites: (workspace, meetingId) => (listExternalInvites.all(workspace, meetingId) as ExternalInviteRow[]).map(externalInviteRow),
+    externalInviteById: (workspace, meetingId, id) => {
+      const row = getExternalInviteById.get(workspace, meetingId, id) as ExternalInviteRow | undefined;
+      return row && externalInviteRow(row);
+    },
     externalInviteByEmail: (workspace, meetingId, email) => {
       const row = getExternalInvite.get(workspace, meetingId, email.trim().toLowerCase()) as ExternalInviteRow | undefined;
       return row && externalInviteRow(row);
@@ -216,5 +221,5 @@ export function sqliteMeet(database: SqliteDatabase): MeetRepository {
       return row && userPreferencesRow(row);
     },
     putUserPreferences: (entry) => void putUserPreferences.run(...userPreferencesValues(entry)),
-  }, { readJoins: ["meeting", "meetingByCode", "breakoutByRoom", "externalInviteByEmail"], joinMethods: ["insertMeeting", "projectSchedule"] });
+  }, { readJoins: ["meeting", "meetingByCode", "breakoutByRoom", "externalInviteByEmail", "externalInviteById"], joinMethods: ["insertMeeting", "projectSchedule", "putExternalInvite", "revokeExternalInvite"] });
 }

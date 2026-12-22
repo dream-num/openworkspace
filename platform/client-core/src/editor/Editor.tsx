@@ -40,7 +40,7 @@ import { Toolbar, toolTexts, type ToolEntry } from "../ui/Toolbar";
 import { currentPack, loadSkinPart } from "../interface";
 import { download, FileDialog, Popover, ProductIcon, ShareDialog } from "../shell";
 import { useOfflineFiles } from "../home/offline";
-import { serverStatus } from "../server";
+import { serverStatus, workspaceLink } from "../server";
 import type { AppActions, EditorChrome, EditorContext, EditorDialogProps, EditorModule, EditorSession, SelectionFormat } from "./session";
 import { DraftDialog, type DraftPlace } from "./DraftDialog";
 
@@ -799,7 +799,7 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, form, setD
     move: () => run(async () => setPanel({ type: "move", files: await listFiles() })),
     details: () => run(async () => setPanel({ type: "details", files: await listFiles() })),
     ...(sharingHere() ? { share: () => { keepFreshFile(file.id); run(async () => setPanel({ type: "share", files: await listFiles() })); } } : {}),
-    copyLink: async () => { keepFreshFile(file.id); await navigator.clipboard.writeText(window.location.href); setNote("workspace.linkCopied"); },
+    copyLink: async () => { keepFreshFile(file.id); await navigator.clipboard.writeText(workspaceLink("/" + window.location.hash)); setNote("workspace.linkCopied"); },
     trash: () => { keepFreshFile(file.id); return leave(async () => { await updateFile(file.id, { trashedAt: Date.now() }); return back; }); },
     download: exportFile,
     fullScreen: () => document.fullscreenElement ? document.exitFullscreen() : shell.current?.requestFullscreen(),

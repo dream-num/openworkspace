@@ -6,8 +6,9 @@ import { join } from "node:path";
 import { createSecureContext, rootCertificates } from "node:tls";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { startGateway, type Gateway } from "../cluster/gateway.ts";
-import type { Config } from "../config.ts";
-import type { Sealer } from "../config/sealer.ts";
+import { serviceLanHttps, type Config } from "../config.ts";
+import { sealer, secretKey, type Sealer } from "../config/sealer.ts";
+import { workspacePage } from "../address.ts";
 import { lanTrustArtifact, openLanEnrollment, type EnrollmentFormat } from "./enrollment.ts";
 import { readLanAddress, readLanInfo } from "./lan.ts";
 import { issueDnsCertificate, privateFile, type DnsProfile } from "./acme.ts";
@@ -46,19 +47,32 @@ function supportedHost(config: Config) {
 const httpsOrigin = (domain: string, port: number) => new URL("https://" + domain + ":" + port).origin;
 
 /** Apply the operator-confirmed origin before identity, MCP and WebSockets bind their allowed origin. A later host override wins. */
-export async function publicOriginForStartup(config: Config, keys: Sealer, roots: readonly string[] = rootCertificates) {
-  if (!supportedHost(config)) return config;
+export async function publicOriginForStartup(config: Config,
+  keys: Sealer = sealer(() => secretKey(config.secretKey, join(config.data, "secret.key"))), roots: readonly string[] = rootCertificates) {
+  if (config.node || !["accounts", "oidc"].includes(config.auth)) return config;
+  const lan = config.address?.lan ?? (config.auth === "accounts" && serviceLanHttps(config.variables, config.deploymentFile)
+    ? httpsOrigin(await readLanAddress(config.data), config.port) : undefined);
+  if (lan && config.address) config = { ...config, address: { ...config.address, lan } };
+  if (config.address?.source === "manual" || config.address?.source === "deployment") return config;
+  const origin = await activePublicOrigin(config, keys, roots) ?? lan;
+  if (!origin) return config;
+  return { ...config, url: origin, ...(config.address && { address: { ...config.address, source: "managed" as const } }),
+    variables: { ...config.variables, WORKSPACE_URL: origin } };
+}
+
+async function activePublicOrigin(config: Config, keys: Sealer, roots: readonly string[]) {
   const dir = join(config.data, "public-https");
   try {
     const profile = JSON.parse(keys.open(await readFile(join(dir, "profile"), "utf8"))) as Profile;
-    if (!profile.domain) return config;
+    if (!profile.domain) return;
     const active = JSON.parse(keys.open(await readFile(join(dir, "active"), "utf8"))) as Active | null;
-    if (!active) return config;
-    const origin = httpsOrigin(active.domain, active.port), given = config.url && new URL(config.url).origin;
-    if (given !== active.previousOrigin && given !== origin) return config;
+    if (!active) return;
+    const origin = httpsOrigin(active.domain, active.port), given = workspacePage(config);
+    if (given !== active.previousOrigin && given !== origin && config.address?.source !== "confirmed"
+      && given !== config.address?.listener) return;
     checkedCertificate(active.pem, active.domain, Date.now(), roots);
-    return { ...config, url: origin, variables: { ...config.variables, WORKSPACE_URL: origin } };
-  } catch { return config; }
+    return origin;
+  } catch { return; }
 }
 
 /** Managed public TLS is a second listener in front of the authenticated loopback installation. */
@@ -87,7 +101,7 @@ export function publicHttps(config: Config, keys: Sealer, issuer = issueDnsCerti
   function view() {
     return { supported, version: profile?.version ?? 0, configured: Boolean(profile?.domain), busy: operation ?? "", startupFailure,
       ...(profile?.domain && { domain: profile.domain, email: profile.email, provider: profile.provider, port: profile.port, account: profile.account, credentialSet: Boolean(profile.credential) }),
-      ...(active && serving && { serving: { domain: active.domain, port: active.port, ...serving, restartNeeded: !config.url || new URL(config.url).origin !== httpsOrigin(active.domain, active.port) } }),
+      ...(active && serving && { serving: { domain: active.domain, port: active.port, ...serving, restartNeeded: workspacePage(config) !== httpsOrigin(active.domain, active.port) } }),
       ...(lan && { lan }), ...(report && { report }) };
   }
   function available() {
@@ -119,7 +133,7 @@ export function publicHttps(config: Config, keys: Sealer, issuer = issueDnsCerti
       const pem = await issuer(dir, selected, kind === "staging", stop.signal);
       stop.signal.throwIfAborted();
       if (kind === "staging") checkedCertificate(pem, selected.domain, now());
-      else await publish({ domain: selected.domain, port: selected.port, pem, previousOrigin: active ? active.previousOrigin : config.url && new URL(config.url).origin }, true);
+      else await publish({ domain: selected.domain, port: selected.port, pem, previousOrigin: active ? active.previousOrigin : workspacePage(config) }, true);
     } catch (error) {
       const reason = error instanceof Error ? error.message : "";
       result = ["unsupportedHost", "clientUnavailable", "challengeFailed", "listenerFailed"].includes(reason) ? reason : "invalidCertificate";

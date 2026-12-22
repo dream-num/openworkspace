@@ -18,7 +18,7 @@ import {
 } from "../schema/meet.ts";
 import { repositoryOf, type PostgresDatabase } from "./database.ts";
 
-const insert = `INSERT INTO meet_meetings (${meetingColumns}) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23)`;
+const insert = `INSERT INTO meet_meetings (${meetingColumns}) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24)`;
 
 export function postgresMeet(database: PostgresDatabase): MeetRepository {
   return repositoryOf<MeetRepository>(database, {
@@ -236,12 +236,16 @@ export function postgresMeet(database: PostgresDatabase): MeetRepository {
     },
     externalInvites: async (on, workspace, meetingId) =>
       (await on.query<ExternalInviteRow>("SELECT * FROM meet_external_invites WHERE workspace_id = $1 AND meeting_id = $2 AND revoked_at IS NULL ORDER BY invited_at ASC, email ASC", [workspace, meetingId])).rows.map(externalInviteRow),
+    externalInviteById: async (on, workspace, meetingId, id) => {
+      const row = (await on.query<ExternalInviteRow>("SELECT * FROM meet_external_invites WHERE workspace_id = $1 AND meeting_id = $2 AND id = $3 AND revoked_at IS NULL", [workspace, meetingId, id])).rows[0];
+      return row && externalInviteRow(row);
+    },
     externalInviteByEmail: async (on, workspace, meetingId, email) => {
       const row = (await on.query<ExternalInviteRow>("SELECT * FROM meet_external_invites WHERE workspace_id = $1 AND meeting_id = $2 AND email = $3 AND revoked_at IS NULL", [workspace, meetingId, email.trim().toLowerCase()])).rows[0];
       return row && externalInviteRow(row);
     },
     async putExternalInvite(on, entry) {
-      await on.query(`INSERT INTO meet_external_invites (${externalInviteColumns}) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+      await on.query(`INSERT INTO meet_external_invites (${externalInviteColumns}) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
         ON CONFLICT (workspace_id, meeting_id, email) DO UPDATE SET ${externalInviteUpdate}`, externalInviteValues(entry));
     },
     revokeExternalInvite: async (on, workspace, meetingId, email, at) =>
@@ -254,5 +258,5 @@ export function postgresMeet(database: PostgresDatabase): MeetRepository {
       await on.query(`INSERT INTO meet_user_preferences (${userPreferencesColumns}) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
         ON CONFLICT (workspace_id, user_id) DO UPDATE SET ${userPreferencesUpdate}`, userPreferencesValues(entry));
     },
-  }, { lock: "meet", readJoins: ["meeting", "meetingByCode", "breakoutByRoom", "externalInviteByEmail"], joinMethods: ["insertMeeting", "projectSchedule"] });
+  }, { lock: "meet", readJoins: ["meeting", "meetingByCode", "breakoutByRoom", "externalInviteByEmail", "externalInviteById"], joinMethods: ["insertMeeting", "projectSchedule", "putExternalInvite", "revokeExternalInvite"] });
 }

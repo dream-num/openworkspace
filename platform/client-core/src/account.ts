@@ -1,3 +1,4 @@
+import { workspaceOrigin } from "./server";
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { FILE_RESOURCE_TYPE } from "@open-workspace/core/files";
 import { defaultEnabledSuites, type FeatureSuiteId } from "@open-workspace/core/feature-suites";
@@ -198,7 +199,7 @@ export function linkRoute(route: string): { kind: "join" | "recover"; token: str
 }
 
 /** Where a way of signing in starts. The server brings the browser back to the address it is on now. */
-export const signInAddress = (method: SignInMethod) => `${at(method.start ?? "")}?return=${encodeURIComponent(window.location.hash)}`;
+export const signInAddress = (method: SignInMethod) => `${workspaceOrigin()}${method.start ?? ""}?return=${encodeURIComponent(window.location.hash)}`;
 
 /** Works in another of one's organizations: the page starts over in it, as its files and settings are its own. */
 export async function switchWorkspace(workspace: string, destination: boolean | `#/${string}` = false) {

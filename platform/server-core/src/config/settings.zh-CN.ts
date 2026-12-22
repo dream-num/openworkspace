@@ -413,6 +413,10 @@ export default {
     label: "测试",
     description: "加入端到端测试所需的功能。其他情况下切勿设置。",
   },
+  "workspace.trustedOrigins": {
+    label: "可信访问地址",
+    description: "允许访问本工作区的其他完整 HTTP 或 HTTPS 地址。分享链接和登录回调仍使用主地址。",
+  },
   "workspace.trustedProxies": {
     label: "受信任的代理",
     description: "本服务器在检查加密连接时信任其 X-Forwarded-Proto 标头的反向代理 IP 地址或 CIDR 范围，例如 127.0.0.1 或 10.0.0.0/8。留空时不信任任何转发标头。",

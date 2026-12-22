@@ -1,3 +1,4 @@
+import { workspaceOrigin } from "../server";
 import { SelectControl } from "../ui/Select";
 import { LoadingBar } from "../ui/LoadingBar";
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
@@ -287,7 +288,7 @@ export default function ShareDialog({ file, files, initialRole = "editor", onClo
     return act(() => callCapability<AccessList>("drive.access.settings.update", { id: file.id, key, value, expectedVersion: current.version }));
   };
   const copyLink = async () => {
-    await navigator.clipboard?.writeText(`${window.location.origin}/d/${file.id}`).catch(() => undefined);
+    await navigator.clipboard?.writeText(`${workspaceOrigin()}/d/${file.id}`).catch(() => undefined);
     setCopied(true);
   };
   useEffect(() => {

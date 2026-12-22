@@ -41,6 +41,11 @@ test("NIT-03: staging, atomic live renewal, failed renewal, persistent serving a
   const backendPort = await listen(backend); t.after(() => close(backend));
   const probe = createServer(); const port = await listen(probe); await close(probe);
   const config = readConfig({ WORKSPACE_AUTH: "accounts", WORKSPACE_DATA: data, PORT: String(backendPort) });
+  const lan = "https://192.168.0.50";
+  const listener = { ...config, address: { ...config.address!, lan } };
+  assert.equal((await publicOriginForStartup(listener, keys, [dns.root])).url, lan);
+  const manual = { ...listener, url: "https://portal.example", address: { ...listener.address, source: "manual" as const } };
+  assert.equal((await publicOriginForStartup(manual, keys, [dns.root])).url, manual.url);
   const secret = randomBytes(32).toString("hex");
   let failure = false, issued = 0;
   const issuer: Parameters<typeof publicHttps>[2] = async (_dir, profile) => {
@@ -75,6 +80,11 @@ test("NIT-03: staging, atomic live renewal, failed renewal, persistent serving a
   const boot = await publicOriginForStartup(config, keys, [dns.root]);
   assert.equal(boot.url, "https://" + domain + ":" + port);
   assert.equal(boot.variables.WORKSPACE_URL, boot.url);
+  assert.equal(boot.address?.source, "managed");
+  const worker = readConfig({ WORKSPACE_AUTH: "accounts", WORKSPACE_DATA: data, WORKSPACE_WORKER: "only" });
+  assert.equal((await publicOriginForStartup(worker, keys, [dns.root])).url, boot.url);
+  const explicit = readConfig({ WORKSPACE_AUTH: "accounts", WORKSPACE_DATA: data, WORKSPACE_URL: "https://front.example" });
+  assert.equal((await publicOriginForStartup(explicit, keys, [dns.root])).url, "https://front.example");
   assert.equal((await publicOriginForStartup({ ...config, url: "https://host-override.example" }, keys, [dns.root])).url, "https://host-override.example");
   const restarted = publicHttps(boot, keys, issuer, [dns.root]); t.after(() => restarted.close()); await restarted.start();
   assert.equal(restarted.view().serving?.fingerprint, renewed.fingerprint); assert.equal(await connect(), "workspace");
