@@ -1,10 +1,10 @@
 # 0044 Protected files open only in approved browsers, bound by DBSC or a page key verified again with WebAuthn, and nothing else reaches them at first
 
-Date: 2026-11-22. Status: accepted, by the owner's plan for the first enterprise release and answers of that day; the names in code are proposed.
+Date: 2026-11-22. Status: accepted. The names in code are proposed.
 
 ## Context
 
-The first enterprise customer keeps finance sheets that its people may read only from browsers the company approved, so that a session cookie stolen from a laptop opens nothing ([requirements-enterprise-release.md](../requirements-enterprise-release.md), section 2.3). The owner's plan proposed a key made by the browser, tied to the person by one WebAuthn check, approved by an administrator, and proofs of that key on every request after RFC 9449; and revoking a lost browser from another one.
+An organization may restrict [sensitive files](../requirements-enterprise-release.md) to approved browsers. A copied session cookie alone must be insufficient to open a protected file. Administrators must be able to revoke a lost browser from another device.
 
 What the alternatives protect against:
 
@@ -13,10 +13,8 @@ What the alternatives protect against:
 | A WebCrypto key the page cannot export, kept in the browser's storage | Yes | No: the key is in the profile | Every current browser |
 | The same, renewed beyond an interval only with WebAuthn | Yes | After the interval: the authenticator is hardware and is not copied | Every current browser with a platform authenticator or a security key |
 | Device Bound Session Credentials (DBSC): the browser keeps the key in the TPM or the Secure Enclave and renews short-lived cookies by proving it | Yes | Yes | Chrome on Windows (generally available since Chrome 146); macOS announced |
-| TLS client certificates | Yes | Depends on where the key is kept | Needs a PKI the customer runs and a proxy that passes the certificate |
-| Device management and attestation | Yes | Yes | Needs the customer's device management |
-
-The owner chose DBSC where the browser has it, and the page's key with WebAuthn again after an interval elsewhere; and that programs, agents, models, the index and the rest are refused protected content in this release.
+| TLS client certificates | Yes | Depends on where the key is kept | Needs an organization-managed PKI and a proxy that passes the certificate |
+| Device management and attestation | Yes | Yes | Needs the organization's device management |
 
 ## Decision
 

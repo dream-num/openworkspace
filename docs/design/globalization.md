@@ -122,14 +122,14 @@ Each module brings a message catalog per language, its setting definitions, its 
 
 ## 11. What comes from Univer
 
-Two abilities are Univer's to add, and the owner of the project confirmed on 2026-11-20 that Univer will add them. The workspace is designed as if they were there and does not build anything around their absence:
+Two features depend on support in the installed Univer SDK. Check each against its acceptance tests before enabling it.
 
-| Univer adds | For | The workspace's part |
+| SDK capability | For | The workspace's part |
 | --- | --- | --- |
 | A calculation time zone per workbook, and a clock the host can inject for `NOW()`, `TODAY()` and date parsing | GLB-036, GAT-19: the same result in the browser, on the server, for an agent and in the CLI | Store `calculationTimeZone` in the workbook's settings from the start, and hand it and `IClock` to Univer |
 | Right-to-left text in the rendering layer of documents, sheets and slides | GLB-044, GAT-23 | Pass `direction` and each paragraph's or cell's direction through |
 
-Univer 1.5.2 had neither, and 1.6.0, the release in use since, has neither yet: `NOW()` follows the runtime's zone and content renders left to right. G6 keeps the calculation time zone per document from the start and shows both as disabled with the reason ([modules/office/DESIGN.md](../../modules/office/DESIGN.md#open)); it hands them to the Univer release that has them.
+Tests with Univer 1.5.2 and 1.6.0 found that `NOW()` followed the runtime's zone and content rendered left to right. G6 stores the calculation time zone per document and explains disabled features in the [Office interface](../../modules/office/DESIGN.md#open).
 
 ## 12. Parts, packages and today
 
