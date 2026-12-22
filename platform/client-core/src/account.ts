@@ -1,4 +1,4 @@
-import { workspaceOrigin } from "./server";
+import { workspaceOrigin } from "./server.ts";
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { FILE_RESOURCE_TYPE } from "@open-workspace/core/files";
 import { defaultEnabledSuites, type FeatureSuiteId } from "@open-workspace/core/feature-suites";
@@ -198,7 +198,7 @@ export function linkRoute(route: string): { kind: "join" | "recover"; token: str
   return match ? { kind: match[1] as "join" | "recover", token: match[2] } : undefined;
 }
 
-/** Where a way of signing in starts. The server brings the browser back to the address it is on now. */
+/** Start sign-in on the registered workspace origin and preserve the page route. */
 export const signInAddress = (method: SignInMethod) => `${workspaceOrigin()}${method.start ?? ""}?return=${encodeURIComponent(window.location.hash)}`;
 
 /** Works in another of one's organizations: the page starts over in it, as its files and settings are its own. */
