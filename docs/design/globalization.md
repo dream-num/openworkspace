@@ -94,7 +94,7 @@ Use `displayDate` for instants in the reader's zone and `activityCalendar` for f
 
 **Types.** Instant, plain date, plain time, local date-time and zoned schedule are different types with different schemas (GLB-027). `platform/intl` gives Temporal's semantics through one adapter: native where the runtime has it, a published polyfill where it does not, both run against the same tests. `Date` parsing is not used for business input.
 
-**Meetings and events** follow the owner's emphasis: the time zone is one resolved setting, and a meeting keeps its own.
+**Meetings and events** use the same resolved time zone setting. Each meeting keeps its own time zone.
 
 - An event or meeting stores its local start and end, its IANA zone, its recurrence (RRULE with exceptions), its policy for local times that do not exist or happen twice, and the instant that results now (GLB-028, GLB-030, GLB-031).
 - Its zone is the organizer's effective time zone when it is made, unless they choose another. Changing a person's time zone later moves nothing.

@@ -78,7 +78,7 @@ Read on 2026-12-04. Where they and these requirements differ, these requirements
 A meeting's host appoints an agent to host one meeting. A space's manager appoints an agent to manage one space. The appointment is recorded as a grant (AGP-020): who appointed, which agent, the one meeting or the one space, the acts, when it ends, and whether it was revoked. It lets the agent do in that place, without asking, what section 5.8 and section 6.3 name. It adds no access to files, mail or calendars: at every call the agent's access is still its person's at that moment, cut by the rules of decision 0042 (WSA-002, WSA-065), and a level that forbids an act still forbids it (WSA-062).
 
 **AGH-002 P0 Whose agent**
-A meeting is hosted by the host's own Workspace Agent and by no other (owner, 2026-12-04). A space can have a dedicated identity (CA9), the appointing manager's own agent, or the organization's agent (WSA-005) in the spaces the organization's administrators give it (section 11, b). Nobody appoints another person's agent, and a guest appoints none (CHAT-064).
+A meeting is hosted by the host's own Workspace Agent and by no other. A space can have a dedicated identity (CA9), the appointing manager's own agent, or the organization's agent (WSA-005) in the spaces the organization's administrators give it (section 11, b). Nobody appoints another person's agent, and a guest appoints none (CHAT-064).
 
 **AGH-003 P0 Limited in time**
 A meeting's appointment starts when the host makes it or when the call starts, and ends when the call ends, at the latest after 24 hours. For a recurring meeting the host may appoint for the series, and each occurrence then gets a grant of its own when its call starts. A space's appointment lasts for one of AGP-032's durations, 90 days by default, and "until revoked" where the organization allows it; the appointing manager is asked to renew it before it ends.
@@ -198,7 +198,7 @@ Without a media service, or without the models the features need, appointing is 
 ### 5.2 Hearing the room (MA2)
 
 **AGH-110 P0 Turned on by the host**
-The host turns "Let the agent hear the meeting" on, alone or as part of appointing, and off at any time. No participant is asked for consent (owner, 2026-12-04). The organization may forbid it, or forbid it while guests are present (AGH-030).
+The host turns "Let the agent hear the meeting" on, alone or as part of appointing, and off at any time. No participant is asked for consent. The organization may forbid it, or forbid it while guests are present (AGH-030).
 
 **AGH-111 P0 Everyone is shown that the agent is listening**
 While it is on, every client shows "Mochi is listening" with the agent's face, on the page, the page on a phone and the native apps, on the screen before joining and to whoever joins late. A notice in the call marks when it turns on and off. `rtc.call.get` carries the state. Nothing reaches the speech engine while it is off.
@@ -207,10 +207,10 @@ While it is on, every client shows "Mochi is listening" with the agent's face, o
 Each participant's audio track is transcribed apart, as a stream, through a use of the models module on V1's engines. A segment is labeled by its endpoint and track (RTC-044): several people on one microphone stay that room, and an unknown speaker stays unknown. A muted track is not heard. The stream gives partial text, then final text.
 
 **AGH-113 P0 Live captions**
-Captions are made from the same stream: a participant turns them on for themselves and reads who said what. Where the organization turned the feature on, captions work without any agent in the call, and nobody else is told that a participant reads them (owner, 2026-12-04).
+Captions are made from the same stream: a participant turns them on for themselves and reads who said what. Where the organization turned the feature on, captions work without any agent in the call, and nobody else is told that a participant reads them.
 
 **AGH-114 P0 What is kept**
-Audio is streamed and not kept (VOI-011). The live transcript is kept as a transcript of the meeting (RTC-045), owned by the host and under the transcripts' retention and access, while the hosting agent takes notes, so that the minutes can cite it; otherwise it is dropped when the call ends (owner, 2026-12-04). The listening notice says that notes are taken while it is kept.
+Audio is streamed and not kept (VOI-011). The live transcript is kept as a transcript of the meeting (RTC-045), owned by the host and under the transcripts' retention and access, while the hosting agent takes notes, so that the minutes can cite it; otherwise it is dropped when the call ends. The listening notice says that notes are taken while it is kept.
 
 **AGH-115 P1 Summary so far**
 Whoever joins late may ask what was decided so far. The answer is theirs alone and comes from what was said in the meeting.
@@ -221,7 +221,7 @@ Whoever joins late may ask what was decided so far. The answer is theirs alone a
 What the agent says is synthesized through a use of the models module and published as its audio track. Everyone hears it like a participant, captions show it with the "AI" mark, and a recording holds its track like any other.
 
 **AGH-121 P0 It may speak without being named**
-Once appointed, the agent is the host and speaks as hosting needs, by the meeting's goal (owner, 2026-12-04): to open, to move on, to keep time, to call on people, to confirm decisions and to answer. The first time it speaks in a call it says its name, that it is an AI, and whose agent it is.
+Once appointed, the agent is the host and speaks as hosting needs, by the meeting's goal: to open, to move on, to keep time, to call on people, to confirm decisions and to answer. The first time it speaks in a call it says its name, that it is an AI, and whose agent it is.
 
 **AGH-122 P0 It stops at once when a person speaks**
 When a person starts to speak while the agent speaks, its audio stops (AGH-301). It then continues, shortens or drops what it was saying, by what the person said. Short noises do not stop it (section 8).
@@ -238,7 +238,7 @@ The host can set the agent to speak only when named, for a call or for part of o
 ### 5.4 Sharing and explaining a file (MA4)
 
 **AGH-130 P0 The agent presents a file**
-The agent opens a document, a presentation, a spreadsheet or a PDF from Drive and presents it to the call, beside the people. It opens the file under its person's access. The call carries which file is presented, and every client draws it itself: once a file is shared, each client opens it and follows the presenter through the editor's own operations (for the Office editors, Univer's operations, heard as collaboration hears them), so that the page, the selection and the pointer stay the same on every device (owner, 2026-12-04). A participant who may not open the file is given a view that holds for the presentation alone and ends with it (AGH-131). No screen is rendered on the server for the people in the call; a recording gets the presentation as a rendered track from an optional service.
+The agent opens a document, a presentation, a spreadsheet or a PDF from Drive and presents it to the call, beside the people. It opens the file under its person's access. The call carries which file is presented, and every client draws it itself: once a file is shared, each client opens it and follows the presenter through the editor's own operations (for the Office editors, Univer's operations, heard as collaboration hears them), so that the page, the selection and the pointer stay the same on every device. A participant who may not open the file is given a view that holds for the presentation alone and ends with it (AGH-131). No screen is rendered on the server for the people in the call; a recording gets the presentation as a rendered track from an optional service.
 
 **AGH-131 P0 Which file it may present**
 A file every participant present may read is presented at once. A file someone present may not open is presented only when the host named it for this meeting, in the agenda or in the call, since showing it is then the host's act, as sharing a screen is; otherwise the agent asks the host first. Presenting grants nobody lasting access to the file: a participant who may not open it reads it through the presentation alone, for as long as it is presented, and its link in the call opens under each reader's own access.
@@ -330,10 +330,10 @@ A quiz is a poll with right answers and a score shown when it closes. The agent 
 ### 5.8 Host controls by the agent (MA8)
 
 **AGH-170 P0 What it does without asking**
-Appointed, the agent does without asking (owner, 2026-12-04): muting a participant, admitting from the waiting room by the host's rule, speaking, presenting, posting in-call messages, lowering hands, running polls and the questions queue, and what else among the host's controls takes nothing from anyone that they cannot take back themselves at once. It never turns anyone's microphone or camera on (RTC-010, RTC-012).
+Appointed, the agent does without asking: muting a participant, admitting from the waiting room by the host's rule, speaking, presenting, posting in-call messages, lowering hands, running polls and the questions queue, and what else among the host's controls takes nothing from anyone that they cannot take back themselves at once. It never turns anyone's microphone or camera on (RTC-010, RTC-012).
 
 **AGH-171 P0 What asks the host first**
-Removing a person from the call, ending the call for everyone and starting a recording ask the host first by default (section 11, a): a confirmation in the call (AGP-031), answered by a tap or by the host's spoken yes from the host's own microphone. The host sets each to allowed or to never, within the organization's policy. The agent stops a recording it started when the meeting closes, and asks before stopping one a person started (owner, 2026-12-04).
+Removing a person from the call, ending the call for everyone and starting a recording ask the host first by default (section 11, a): a confirmation in the call (AGP-031), answered by a tap or by the host's spoken yes from the host's own microphone. The host sets each to allowed or to never, within the organization's policy. The agent stops a recording it started when the meeting closes, and asks before stopping one a person started.
 
 **AGH-172 P0 Admitting by rule**
 The host's rule names whom the agent admits: the invited, the organization's members, named guests. Anyone else stays in the waiting room and the host is told. The agent turns nobody away and admits nobody the meeting's policy refuses (RTC-022).
@@ -353,7 +353,7 @@ A host act by the agent is shown as its own, "Mochi · Ada's agent muted Bob", t
 ### 5.9 After the meeting (MA9)
 
 **AGH-180 P0 Posted back to the meeting's conversation**
-Where the meeting belongs to a Chat conversation, started from it or arranged in it (AGH-251), the agent posts the decisions, the action items and a link to the minutes into that thread, once, labeled as the agent's. The host chooses when appointing whether this is posted directly, which is the default, or shown to them first (owner, 2026-12-04).
+Where the meeting belongs to a Chat conversation, started from it or arranged in it (AGH-251), the agent posts the decisions, the action items and a link to the minutes into that thread, once, labeled as the agent's. The host chooses when appointing whether this is posted directly, which is the default, or shown to them first.
 
 The minutes, and any document the agent posts into a conversation, are sent as a card like a Drive file's card (CHAT-040). Posting one gives the conversation's members access to it by itself, as a grant to the conversation that follows its membership (CHAT-041): the card is sent as "can view", the default, or "can edit", chosen by the host when appointing or by whoever asked for the post, within the file's settings and the organization's policy. The card's cover is asked for again each time a reader enters the conversation, so that it shows the document as it is now. What the post says in words is cut by AGH-010 to what the conversation's members may read.
 
@@ -361,7 +361,7 @@ The minutes, and any document the agent posts into a conversation, are sent as a
 Each invited member who was absent gets a recap from their own agent, in private: what was decided that concerns them, action items proposed for them, questions put to them. It is made from the one set of minutes (WSA-056) and only where that member may read them. A member whose agent does no work on its own gets a notification with the link.
 
 **AGH-182 P0 Action items become to-dos by the rules that exist**
-Action items reach their owners as pending to-dos (CAL-010, CAL-011, WSA-023). One its owner accepted aloud from their own microphone is marked "accepted in the meeting"; it is still confirmed by its owner or by their rule (CAL-042; owner, 2026-12-04).
+Action items reach their owners as pending to-dos (CAL-010, CAL-011, WSA-023). One its owner accepted aloud from their own microphone is marked "accepted in the meeting"; it is still confirmed by its owner or by their rule (CAL-042).
 
 **AGH-183 P0 Followed until done**
 The host's agent follows each action item of a meeting it hosted: a reminder to its owner in private before it is due, its state at the next occurrence's opening, and a note to the host when it is overdue. Following ends when the item is done or dismissed, or when the follow-up time is over (section 8). An owner may tell the agent to stop reminding them (WSA-031).
@@ -369,10 +369,10 @@ The host's agent follows each action item of a meeting it hosted: a reminder to 
 ### 5.10 Attend for me (MA10)
 
 **AGH-190 P1 An invitee sends their agent**
-An invited member who cannot come has their own agent attend. The host sees it beforehand on the event and may refuse it for the meeting; the organization may turn it off (owner, 2026-12-04). The agent is admitted as its person would be, and is shown with the "AI" mark as "Pico · attending for Carol". A guest sends no agent.
+An invited member who cannot come has their own agent attend. The host sees it beforehand on the event and may refuse it for the meeting; the organization may turn it off. The agent is admitted as its person would be, and is shown with the "AI" mark as "Pico · attending for Carol". A guest sends no agent.
 
 **AGH-191 P1 It listens and takes notes for its person**
-It hears the call as a participant does, shown as listening, without the host having turned hearing on (owner, 2026-12-04), and notes for its person alone what concerned them, what was asked of them and what was proposed for them.
+It hears the call as a participant does, shown as listening, without the host having turned hearing on, and notes for its person alone what concerned them, what was asked of them and what was proposed for them.
 
 **AGH-192 P1 It reads out what its person prepared, and nothing else**
 Its person writes an update beforehand. When the host or the hosting agent calls on it, the attending agent reads that update out as written. To a question it says that it will pass it on, and does. It does not otherwise speak, vote or accept anything for its person.
@@ -402,13 +402,13 @@ A manager of a space turns on "Agent for this space" in its settings and appoint
 The managers set, for the space: the tone the agent writes in; its duties, each on or off: answering, welcoming, housekeeping, to-dos, summaries, meetings, polls and stand-ups; and the sources it may use besides the space's own messages and files: folders, files, sites and knowledge sources. The settings say for each source how many members cannot open it; such a source is not used in public (AGH-010).
 
 **AGH-202 P0 Two modes**
-"When mentioned", the default: the agent acts only on a member's message that mentions it by reference (CHAT-011), and posts nothing unprompted. "Managed mode", turned on by a manager: it also answers and does its duties without being mentioned (owner, 2026-12-04), by the rules of AGH-227.
+"When mentioned", the default: the agent acts only on a member's message that mentions it by reference (CHAT-011), and posts nothing unprompted. "Managed mode", turned on by a manager: it also answers and does its duties without being mentioned, by the rules of AGH-227.
 
 **AGH-203 P0 Shown to members**
 The space's header and member list show the agent, the "AI" mark, whose agent it is and its mode. Turning managed mode on or off posts a notice in the space. "About this agent" lists its duties, the names of its sources and whom to ask about it. A member can tell it not to address them (WSA-031).
 
 **AGH-204 P0 It reads within its authority and works with guests present**
-A dedicated identity reads only the history shared by current members and files granted to this space, with viewer access at most. A personal agent reads the space as the member its person is. In a space with guests it works as usual (owner, 2026-12-04), with guests counted in the audience (AGH-010). When the appointment ends (AGH-004), the other managers are told and may appoint.
+A dedicated identity reads only the history shared by current members and files granted to this space, with viewer access at most. A personal agent reads the space as the member its person is. In a space with guests it works as usual, with guests counted in the audience (AGH-010). When the appointment ends (AGH-004), the other managers are told and may appoint.
 
 ### 6.2 Public answers (CA2)
 
@@ -464,7 +464,7 @@ An act that affects others is a proposal to the managers, a request of the reque
 | Pin and unpin, append to the decision log | Propose |
 | Admit on a join request, create an event with guests | Propose |
 | Flag a violation, list inactive members | To the managers only |
-| Remove a member, remove another's message, change the space's settings, managers or guests, add an app, grant access to a file | Never by the agent (owner, 2026-12-04) |
+| Remove a member, remove another's message, change the space's settings, managers or guests, add an app, grant access to a file | Never by the agent |
 
 ### 6.4 To-dos (CA4)
 
