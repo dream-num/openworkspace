@@ -693,6 +693,7 @@ export default {
   "drive.search.date.custom": "自定义…",
   "drive.search.after": "开始日期",
   "drive.search.before": "结束日期",
+  "drive.search.dateOrder": "结束日期不能早于开始日期。",
   "drive.search.reset": "重置",
   "drive.search.clearAll": "全部清除",
   "drive.search.apply": "应用",

@@ -55,6 +55,7 @@ export function SearchBox(props: SearchBoxProps) {
   const t = useT();
   const id = useId();
   const wrap = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLUListElement>(null);
   const prevChip = useRef<SearchChip | undefined>(undefined);
   // Base UI restores focus to the input when a chip menu closes; ignore that focus right after a menu pick or Escape.
   const suppressFocus = useRef(false);
@@ -66,6 +67,7 @@ export function SearchBox(props: SearchBoxProps) {
   const [recent, setRecent] = useState<string[]>([]);
   const [menu, setMenu] = useState(false);
   const sourceButton = useRef<HTMLButtonElement>(null);
+  const advancedButton = useRef<HTMLButtonElement>(null);
   const available = props.sources.available.includes("drive");
   useEffect(() => {
     if (!open || words.trim()) return;
@@ -84,7 +86,10 @@ export function SearchBox(props: SearchBoxProps) {
     setOpen(true);
   }
 
-  useEffect(() => { setActive(-1); }, [open, value]);
+  useEffect(() => {
+    setActive(-1);
+    list.current?.scrollTo({ top: 0 });
+  }, [open, value]);
   // Close the card on a pointer press outside both the card and any chip menu opened from it.
   useEffect(() => {
     if (!open && !menu) return;
@@ -138,11 +143,21 @@ export function SearchBox(props: SearchBoxProps) {
     close();
     onSearch(query);
   }
+  function openAdvanced() {
+    // The card unmounts. Return focus to the persistent trigger without reopening suggestions.
+    advancedButton.current?.focus();
+    close();
+    onAdvanced(base);
+  }
   const options: Option[] = words.trim()
     ? suggested.map((file) => ({ id: `${id}-file-${file.id}`, run: () => { setOpen(false); setActive(-1); onOpen(file); } }))
     : recent.map((line, index) => ({ id: `${id}-recent-${index}`, run: () => run(typedOver(line)) }));
   const hasOptions = open && options.length > 0;
   const activeOption = hasOptions && active >= 0 ? options[active] : undefined;
+  // Focus stays in the search field, so the browser does not scroll the active option into view.
+  useEffect(() => {
+    list.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [activeOption?.id]);
 
   function wrapKeys(event: ReactKeyboardEvent<HTMLDivElement>) {
     if (composing(event)) return;
@@ -196,8 +211,8 @@ export function SearchBox(props: SearchBoxProps) {
         onClick={() => { onChange(""); inputRef.current?.focus(); }}><X size={24}/></button>}
       {available && props.sources.answerReady && <IconButton ref={sourceButton} icon={Layers} label={t("drive.find.overview")}
         aria-expanded={menu} onClick={() => { setOpen(false); setActive(-1); setMenu(!menu); }}/>}
-      <button type="button" className="dr-search-tune" aria-label={t("drive.search.advanced")} title={t("drive.search.advanced")}
-        onClick={() => { close(); onAdvanced(base); }}><SlidersHorizontal size={24}/></button>
+      <button ref={advancedButton} type="button" className="dr-search-tune" aria-label={t("drive.search.advanced")} title={t("drive.search.advanced")}
+        aria-haspopup="dialog" onClick={openAdvanced}><SlidersHorizontal size={24}/></button>
     </form>
     {menu && props.sources.answerReady && <SourceMenu sources={props.sources}/>}
     {open && <div className="dr-suggest" data-testid="drive-search-suggestions">
@@ -213,7 +228,7 @@ export function SearchBox(props: SearchBoxProps) {
           {chip("modified", t("drive.modified"))}
         </>}
       </div>
-      {hasOptions && <ul id={`${id}-list`} role="listbox" aria-label={t(words.trim() ? "drive.search.suggestions" : "drive.search.recent")} className="dr-suggest-list"
+      {hasOptions && <ul ref={list} id={`${id}-list`} role="listbox" aria-label={t(words.trim() ? "drive.search.suggestions" : "drive.search.recent")} className="dr-suggest-list"
         onMouseMove={() => setActive(-1)}>
         {words.trim() ? suggested.map((file, index) => <li key={file.id} id={options[index].id} role="option" aria-selected={active === index}
           aria-label={file.name} aria-describedby={`${options[index].id}-owner ${options[index].id}-when`}
@@ -235,7 +250,7 @@ export function SearchBox(props: SearchBoxProps) {
       </ul>}
       {words.trim() && !suggested.length && <p className="dr-suggest-none">{t("drive.search.noNameMatches")}</p>}
       <div className="dr-suggest-foot">
-        <Button className="dr-text" onMouseDown={(event) => event.preventDefault()} onClick={() => { setOpen(false); setActive(-1); onAdvanced(base); }}>{t("drive.search.advanced")}</Button>
+        <Button className="dr-text" aria-haspopup="dialog" onMouseDown={event => event.preventDefault()} onClick={openAdvanced}>{t("drive.search.advanced")}</Button>
         {!words.trim() && recent.length > 0 && <Button className="dr-text" onMouseDown={event => event.preventDefault()}
           onClick={() => remove()}>{t("drive.find.clearHistory")}</Button>}
         {available && words.trim() && <Button className="dr-text" onMouseDown={event => event.preventDefault()}
