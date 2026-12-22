@@ -1,6 +1,6 @@
 # 0093 One Drive: a file owns its parts, every app picks and uploads through one picker, and a file remembers where it was sent
 
-Date: 2026-12-10. Status: accepted, by the owner's decisions of that day; the names in code are proposed, and nothing of it is built. Extends [decision 0011](0011-file-model-is-the-platforms.md) (the file model is the platform's), [decision 0022](0022-editors-on-collaboration.md) (the editors on the collaboration service), [decision 0026](0026-chat-files-and-guests.md) (every file in Chat is a Drive file) and [decision 0092](0092-image-editor-in-phase-1.md) (the image file keeps its source).
+Date: 2026-12-10. Status: accepted. OD1 implemented file parts. The [One Drive roadmap](../roadmap.md#one-drive-and-one-set-of-people) tracks migration and picker adoption (OD2–OD4). Extends [decision 0011](0011-file-model-is-the-platforms.md) (the file model is the platform's), [decision 0022](0022-editors-on-collaboration.md) (the editors on the collaboration service), [decision 0026](0026-chat-files-and-guests.md) (every file in Chat is a Drive file) and [decision 0092](0092-image-editor-in-phase-1.md) (the image file keeps its source).
 
 ## Context
 

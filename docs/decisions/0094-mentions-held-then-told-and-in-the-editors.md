@@ -1,6 +1,6 @@
 # 0094 Mentions: told after a delay that can be undone, and written in the editors as the SDK's own fields and ranges
 
-Date: 2026-12-10. Status: accepted, by the owner's decisions of that day; the stage named in point 8 and the names in code are proposed, and nothing of it is built. Extends [decision 0030](0030-people-and-mentions.md) (one directory, one card, one @ picker) and [decision 0052](0052-notifications-rendered-per-reader.md) (notifications told once by a business key).
+Date: 2026-12-10. Status: accepted. MN1 implemented delayed notifications and undo. The [mentions roadmap](../roadmap.md#one-drive-and-one-set-of-people) tracks editor support (MN2–MN4). Extends [decision 0030](0030-people-and-mentions.md) (one directory, one card, one @ picker) and [decision 0052](0052-notifications-rendered-per-reader.md) (notifications told once by a business key).
 
 ## Context
 
