@@ -47,9 +47,10 @@ Do not call `capability:workspace.cluster.enable` with `database`, `objects` or 
 ### Adding a machine
 
 1. A token for the roles the machine will run. It is shown once and is a secret: the administrator makes it in Admin › Account › Cluster, or on a machine of the cluster with `ows token create --roles api --expires 1h`. Do not call `capability:workspace.cluster.token.create`: its answer would carry the token here.
-2. On the new machine: `npm install -g @open-workspace/server`, then `ows join <the workspace's address> --token <the token> --roles <roles> --address <host:port where the others reach it>`, then `ows service install`. Joining checks the cluster's certificate authority against the fingerprint in the token, gets the machine a certificate, and gives it only the configuration its roles need.
-3. Within ten seconds the gateway sends it requests; a company's own balancer is written from the roster with `ows lb nginx --out … --watch`. People stay signed in: sessions are in the database.
+2. On the new machine: `npm install -g @universpace/ows`, then `ows join <the workspace's address> --token <the token> --roles <roles> --address <host:port where the others reach it>`, then `ows service install`. Joining checks the cluster's certificate authority against the fingerprint in the token, gets the machine a certificate, and gives it only the configuration its roles need.
+3. For an API or collaboration server, the gateway sends it requests within ten seconds. A company's own balancer is written from the roster with `ows lb nginx --out … --watch`. People stay signed in: sessions are in the database.
 4. `capability:workspace.cluster.get` lists it with its roles, the cluster's version and a fresh heartbeat. A machine of another version or without the cluster's features is refused with the reason.
+5. For a dedicated Office conversion machine use `exchange` alone. Keep the general worker on the main server. The new member pulls queued imports and exports without a public route. If it stops, conversions wait. Restart the member to resume or remove it to return the queue to general workers.
 
 ### Draining and removing a machine
 

@@ -177,6 +177,12 @@ test("a machine that joined runs the roles it joined for, and only those", async
     assert.equal(readConfig({ WORKSPACE_DATA: data }).worker, "off");
     assert.throws(() => readConfig({ WORKSPACE_ROLES: "live,api" }), /dedicated process/);
     assert.throws(() => readConfig({ WORKSPACE_DATA: data, WORKSPACE_ROLES: "api" }), /joined/);
+    assert.throws(() => readConfig({ WORKSPACE_ROLES: "exchange" }), /dedicated cluster member/);
+    assert.throws(() => readConfig({ WORKSPACE_ROLES: "exchange,worker" }), /dedicated cluster member/);
+    node(["exchange"]);
+    assert.deepEqual(readConfig({ WORKSPACE_DATA: data }).roles, ["exchange"]);
+    assert.equal(readConfig({ WORKSPACE_DATA: data, WORKSPACE_ROLES: "exchange" }).worker, "off");
+    assert.throws(() => readConfig({ WORKSPACE_DATA: data, WORKSPACE_ROLES: "worker" }), /joined/);
     node(["search"]);
     assert.deepEqual(readConfig({ WORKSPACE_DATA: data }).roles, ["search"]);
     assert.equal(readConfig({ WORKSPACE_DATA: data }).worker, "off");

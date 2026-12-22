@@ -354,7 +354,7 @@ export default {
   },
   "workspace.roles": {
     label: "角色",
-    description: "此进程运行的内容：api、collab 和 worker 的任意组合，或单独的 gateway、live 或 search。未设置时，使用机器加入集群时的角色，或全部三项。ows start --roles 会设置它。",
+    description: "此进程运行的内容：api、collab 和 worker 的任意组合，或单独的 gateway、live、search 或 exchange。专用的 exchange 节点处理 Office 导入导出任务。未设置时，使用机器加入集群时的角色，或全部三项。ows start --roles 会设置它。",
   },
   "workspace.s3.accessKeyId": {
     label: "访问密钥 ID",

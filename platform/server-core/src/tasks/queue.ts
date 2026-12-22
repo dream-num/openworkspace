@@ -4,6 +4,7 @@ import { hostname } from "node:os";
 import { isDeepStrictEqual } from "node:util";
 import { collectPage } from "./pages.ts";
 export { collectPage } from "./pages.ts";
+import type { ClusterRole } from "@open-workspace/core/cluster";
 import type { Scope } from "@open-workspace/core/api";
 import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError, WorkspaceError, type ErrorCode } from "@open-workspace/core/errors";
@@ -32,6 +33,8 @@ import type { TaskFilter, TaskRecord, TaskRepository } from "./repository.ts";
 
 export interface QueueDefinition {
   name: string;
+  /** A cluster can assign this queue to one dedicated member. */
+  dedicatedRole?: ClusterRole;
   /** How many of its tasks one process runs at once. */
   concurrency: number;
   /** A shared API may reduce new leases for this queue under database pressure. */
@@ -201,6 +204,9 @@ export const TASKS = token<Tasks>("workspace.tasks", "tasks and their queues");
 
 export interface TaskOptions {
   repository: TaskRepository;
+  /** Dedicated members service only their assigned queues, including on immediate wake-ups. */
+  onlyRole?: ClusterRole;
+  canClaim?(role: ClusterRole): Promise<boolean>;
   /** Only embedded workers share the interactive connection pool. */
   databasePool?(): { max: number; open: number; idle: number; waiting: number } | undefined;
   foreground?(): boolean;
@@ -469,11 +475,12 @@ export function createTasks(options: TaskOptions): Tasks {
 
   async function pass(requested: ReadonlySet<string>) {
     if (draining) return;
-    const candidates = requested.size > 1 && repository.dueQueues
+    const candidates = (requested.size > 1 || options.onlyRole) && repository.dueQueues
       ? await repository.dueQueues([...requested], now()) : requested;
     for (const queue of queues.values()) {
       if (draining) return;
       if (!candidates.has(queue.name)) continue;
+      if (options.onlyRole && queue.dedicatedRole !== options.onlyRole) continue;
       const state = breaker(queue.name);
       if (state.restingUntil && state.restingUntil > now()) continue;
       if (state.restingUntil) { state.restingUntil = undefined; state.failures = 0; }
@@ -503,6 +510,9 @@ export function createTasks(options: TaskOptions): Tasks {
       }
       if (free <= 0 || queue.organizationShare <= 0) continue;
       const taken = await inQueue(queue.name, async (store) => {
+        // The roster read shares this transaction with the lease so a concurrent join cannot pass between them.
+        if (queue.dedicatedRole && options.canClaim && !await options.canClaim(queue.dedicatedRole)) return [];
+        if (draining) return [];
         const at = now();
         const reserved = new Set<string>();
         const background = new Map<string, number>();
@@ -603,7 +613,9 @@ export function createTasks(options: TaskOptions): Tasks {
 
   // Full polls discover work from other processes, elapsed waits and expired leases.
   function requestAll() {
-    for (const name of queues.keys()) pending.add(name);
+    for (const queue of queues.values()) {
+      if (!options.onlyRole || queue.dedicatedRole === options.onlyRole) pending.add(queue.name);
+    }
   }
 
   function tick() {
