@@ -45,11 +45,20 @@ test("an administrator sees the cluster, makes a token for a media machine that 
 
   await page.getByRole("button", { name: "Make a join token" }).click();
   const dialog = page.getByRole("dialog", { name: "Make a join token" });
-  const storeRoles = ["api", "collab", "worker", "search", "live"];
+  const storeRoles = ["api", "collab", "worker", "search", "live", "exchange"];
   for (const role of storeRoles) await expect(dialog.getByRole("checkbox", { name: role, exact: true })).toBeEnabled({ enabled: shared });
   await expect(dialog.getByText("Requires shared PostgreSQL, object storage and Redis")).toHaveCount(shared ? 0 : storeRoles.length);
   await expect(dialog.getByRole("button", { name: "Make token" })).toBeDisabled();
+  const exchange = dialog.getByRole("checkbox", { name: "exchange", exact: true });
+  await expect(dialog).toContainText("Office import and export only");
+  if (shared) {
+    const worker = dialog.getByRole("checkbox", { name: "worker", exact: true });
+    await worker.check();
+    await exchange.check();
+    await expect(worker).not.toBeChecked();
+  }
   await dialog.getByRole("checkbox", { name: "media", exact: true }).check();
+  await expect(exchange).not.toBeChecked();
   await dialog.getByRole("textbox", { name: "Note" }).fill("The media machine");
   await dialog.getByRole("button", { name: "Make token" }).click();
   const command = dialog.getByRole("textbox", { name: "Command to join" });

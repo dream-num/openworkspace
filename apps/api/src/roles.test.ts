@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import { once } from "node:events";
 import { mkdtempSync, rmSync } from "node:fs";
 import { request } from "node:http";
 import { createServer } from "node:net";
@@ -9,13 +10,14 @@ import { createInterface } from "node:readline";
 import { after, before, test, type TestContext } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
+import { UniverType } from "@univerjs/protocol";
+import { FileSource } from "@univerjs-pro/collaboration-file-service";
 import type { ClusterView, NodeView } from "@open-workspace/core/cluster";
-import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { createBusNetwork } from "@open-workspace/server-core/bus";
 import { readConfig } from "@open-workspace/server-core/config";
 import { joinCluster, runCluster } from "./cluster-cli.ts";
 import { startGatewayProcess } from "./gateway.ts";
-import { accountsServer, clusterBus, PAGE, type Headers } from "./testing.ts";
+import { accountsServer, clusterBus, PAGE, suitePostgres, type Headers } from "./testing.ts";
 
 /*
  * Roles as processes (N5; docs/design/cluster.md, sections 3, 9 and 10), through the composed server:
@@ -43,13 +45,7 @@ before(async () => {
 });
 after(() => standIn?.stop());
 
-// The API and worker cleanup hooks must drain their pools before PostgreSQL
-// stops. Each scenario still gets a separate database.
-let postgres: Awaited<ReturnType<typeof startTestPostgres>> | undefined;
-async function testPostgres() {
-  return postgres ??= await startTestPostgres();
-}
-after(() => postgres?.stop());
+const testPostgres = suitePostgres();
 
 for (const engine of ["sqlite", "postgres"] as const) {
   test(`${engine}: a process that runs api apart refuses collaboration, and one that runs collab apart answers only it`, async (t) => {
@@ -252,3 +248,115 @@ async function freePort() {
     });
   });
 }
+
+test("CL-10: a dedicated exchange process converts a sheet both ways and releases its queue on removal", async t => {
+  const pg = await testPostgres();
+  const port = await freePort();
+  const url = `http://127.0.0.1:${port}`;
+  const common = {
+    WORKSPACE_MODULES: MODULES + ",files,drive,exchange,office", WORKSPACE_EXCHANGE_AUTOMATIC_LICENSE: "false",
+    WORKSPACE_WORKER: "", WORKSPACE_WORKER_INTERVAL: "100", WORKSPACE_AUTH: "oidc", WORKSPACE_URL: url,
+    WORKSPACE_DATABASE: "postgres", WORKSPACE_DATABASE_URL: await pg.database(), WORKSPACE_BUS: await clusterBus(t),
+    WORKSPACE_STORAGE: "s3", WORKSPACE_S3_FORCE_PATH_STYLE: "true", WORKSPACE_S3_ENDPOINT: standIn!.url,
+    WORKSPACE_S3_BUCKET: "workspace", WORKSPACE_S3_PREFIX: `exchange-${Date.now()}`,
+    WORKSPACE_S3_ACCESS_KEY_ID: "stand-in-key", WORKSPACE_S3_SECRET_ACCESS_KEY: "stand-in-secret",
+  };
+  const root = mkdtempSync(join(tmpdir(), "workspace-exchange-"));
+  const env = { ...common, WORKSPACE_DATA: join(root, "main"), PORT: String(port) };
+  const terminal = { out: () => {}, err: () => {}, fetch };
+  let close: (() => Promise<void>) | undefined;
+  try {
+    assert.equal(await runCluster(["init", "--address", `127.0.0.1:${await freePort()}`, "--name", "main"], env, terminal), 0);
+    const main = await accountsServer(t, { ...env, WORKSPACE_ROLES: "api,collab,worker" });
+    close = () => main.server.close();
+    await main.server.app.listen({ port, host: "127.0.0.1" });
+    await main.database.accounts.addAdministrator("olga@example.com", Date.now());
+    const user = await main.person("olga", "admin");
+    await main.database.accounts.claimAdministrator("olga@example.com", "olga");
+    const capability = async (id: string, input: object = {}) => {
+      const answer = await main.capability(id, input, user);
+      assert.equal(answer.status, 200, id);
+      return answer.body;
+    };
+    const cluster: ClusterView = await capability("workspace.cluster.get");
+    assert.equal((await main.capability("workspace.cluster.token.create", { roles: ["exchange", "worker"] }, user)).status, 400);
+    const enroll = async (name: string) => {
+      const { token } = await capability("workspace.cluster.token.create", { roles: ["exchange"] });
+      return joinCluster({ url, token, roles: ["exchange"], name, address: `127.0.0.1:${await freePort()}`,
+        data: join(root, name), version: cluster.version, features: cluster.features });
+    };
+    const member = await enroll("converter");
+    await assert.rejects(enroll("duplicate"), /already has a dedicated exchange/);
+    const post = async (path: string, body: object) => {
+      const response = await fetch(url + path, { method: "POST", headers: { ...user, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      assert.equal(response.status, 200, path);
+      return await response.json() as { taskID: string };
+    };
+    const sheet = await main.call("POST", "/workspace-api/files", { kind: "sheet", name: "Ledger", parentId: null }, user);
+    const id = sheet.body.id;
+    assert.ok(id);
+    assert.equal((await main.call("POST", `/workspace-api/files/${id}/unit`, {}, user)).status, 200);
+    const exchange = `/universer-api/exchange/${UniverType.UNIVER_SHEET}`;
+    const exportSheet = () => post(exchange + "/export", { unitID: id, format: "xlsx" });
+    const { taskID } = await exportSheet();
+    assert.ok(taskID);
+    const queued = async (id: string) => {
+      await wait(400);
+      const task = await capability("workspace.task.get", { id });
+      assert.deepEqual([task.state, task.attempts], ["queued", 0]);
+    };
+    const completed = async (id: string) => {
+      for (const deadline = Date.now() + 30_000; ; await wait(100)) {
+        const task = await capability("workspace.task.get", { id });
+        if (task.state === "done") return task.output;
+        assert.ok(task.state !== "failed" && Date.now() < deadline, JSON.stringify({ state: task.state, error: task.error }));
+      }
+    };
+    await queued(taskID);
+    // An identical PORT is intentional: the second process must open only its own control listener.
+    const launch = async () => {
+      const processPath = fileURLToPath(new URL("./main.ts", import.meta.url));
+      const child = spawn(process.execPath, [processPath], {
+        env: { PATH: process.env.PATH, WORKSPACE_DATA: join(root, "converter"), PORT: String(port),
+          WORKSPACE_ROLES: "exchange", WORKSPACE_EXCHANGE_AUTOMATIC_LICENSE: "false", WORKSPACE_WORKER_INTERVAL: "100" },
+        stdio: ["ignore", "ignore", "inherit", "ipc"],
+      });
+      const ended = once(child, "exit");
+      const stop = async () => { if (child.connected) child.disconnect(); await ended; };
+      t.after(stop);
+      const ready = once(child, "message", { signal: AbortSignal.timeout(60_000) });
+      assert.equal((await Promise.race([ready, ended]))[0], "ready");
+      return stop;
+    };
+    const stop = await launch();
+    const { fileID } = await completed(taskID);
+    const report = await capability("exchange.license.status");
+    assert.deepEqual(report.machines.find((node: NodeView) => node.id === member.node)?.roles, ["exchange"]);
+    const download = await fetch(url + `/universer-api/file/${fileID}/download`, { headers: user });
+    assert.equal(download.status, 200);
+    const bytes = await download.arrayBuffer();
+    assert.equal(Buffer.from(bytes).subarray(0, 2).toString(), "PK");
+    await stop();
+    // A stopped converter must leave editing and the general worker available.
+    await capability("office.sheet.write", { id, rows: [["Still editing", 42]] });
+    const edited = await capability("office.sheet.read", { id, range: "A1:B1" });
+    assert.deepEqual(edited.values, [["Still editing", 42]]);
+    const form = new FormData();
+    form.set("file", new Blob([bytes]), "ledger.xlsx");
+    const upload = await fetch(url + `/universer-api/stream/file/upload?size=${bytes.byteLength}&source=${FileSource.HttpImport}`, { method: "POST", headers: user, body: form });
+    assert.equal(upload.status, 200);
+    const source = await upload.json() as { FileId: string };
+    const imported = await post(exchange + "/import", { fileID: source.FileId, outputType: 2 });
+    await queued(imported.taskID);
+    const stopAgain = await launch();
+    assert.ok((await completed(imported.taskID)).jsonID);
+    await stopAgain();
+    const pending = await exportSheet();
+    await queued(pending.taskID);
+    await capability("workspace.cluster.node.remove", { id: member.node });
+    assert.ok((await completed(pending.taskID)).fileID);
+  } finally {
+    await close?.();
+    t.after(() => rmSync(root, { recursive: true, force: true }));
+  }
+});

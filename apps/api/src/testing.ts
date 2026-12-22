@@ -32,6 +32,13 @@ export async function clusterBus(context: TestContext) {
   return bus.url as string;
 }
 
+/** Share the PostgreSQL process across a suite. Each test creates a database and drains its servers before shutdown. */
+export function suitePostgres() {
+  let postgres: ReturnType<typeof startTestPostgres> | undefined;
+  after(async () => (await postgres)?.stop());
+  return () => postgres ??= startTestPostgres();
+}
+
 /** Call at file scope when tests open several servers that must close before their data is removed. */
 export function suiteDirectories(prefix: string) {
   const root = mkdtempSync(join(tmpdir(), prefix));

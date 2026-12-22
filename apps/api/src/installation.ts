@@ -44,7 +44,7 @@ export async function installationSignIn(config: Config, repository: AccountsRep
     if (!owner && !reserved && (!installation || await store.hasUser(LOCAL_USER))) {
       // The source API commits its original local user under the same lock as an installed first-admin reservation.
       // A standalone worker neither accepts HTTP nor chooses an anonymous mode on behalf of an empty deployment.
-      if (config.worker !== "only") await store.putUser({ id: LOCAL_USER, name: "Local user" }, Date.now());
+      if (config.roles.includes("api")) await store.putUser({ id: LOCAL_USER, name: "Local user" }, Date.now());
       return;
     }
     const page = new URL(config.url ?? "http://" + host + ":" + config.port);
@@ -59,7 +59,7 @@ export async function installationSignIn(config: Config, repository: AccountsRep
   const { page, owner } = status;
   const name = (page.protocol === "https:" ? "__Host-" : "") + "ow_installation";
   const sessionId = (token: string) => digest(kind + ":" + token);
-  const canIssue = installation && config.worker !== "only" && (!owner || installation.loginLink);
+  const canIssue = installation && config.roles.includes("api") && (!owner || installation.loginLink);
   const token = canIssue ? randomBytes(32).toString("base64url") : undefined;
   if (token) {
     const now = Date.now();

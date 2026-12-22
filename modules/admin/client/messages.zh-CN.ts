@@ -913,6 +913,7 @@ export default {
   "admin.cluster.token.revoked": "已吊销",
   "admin.cluster.revoke": "吊销",
   "admin.cluster.revokeNamed": "吊销用于 {roles} 的令牌",
+  "admin.cluster.exchange": "仅处理 Office 导入导出，每个集群可配置一台专用机器。",
   "admin.cluster.needsShared": "需要共享的 PostgreSQL、对象存储和 Redis",
   "admin.cluster.madeNotice": "请在新机器上运行此命令。令牌只在此时显示：关闭此对话框前请复制。",
   "admin.cluster.joinCommand": "加入命令",

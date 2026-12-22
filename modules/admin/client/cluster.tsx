@@ -145,7 +145,11 @@ function MakeToken({ shared, url, onClose }: { shared: boolean; url: string; onC
   const [made, setMade] = useState<string>();
   const [failure, setFailure] = useState("");
   const [busy, setBusy] = useState(false);
-  const toggle = (role: ClusterRole) => setRoles((chosen) => chosen.includes(role) ? chosen.filter((entry) => entry !== role) : [...chosen, role]);
+  const toggle = (role: ClusterRole) => setRoles(chosen => {
+    if (chosen.includes(role)) return chosen.filter(entry => entry !== role);
+    if (role === "exchange" || chosen.includes("exchange")) return [role];
+    return [...chosen, role];
+  });
   const make = async () => {
     setBusy(true);
     try {
@@ -164,7 +168,7 @@ function MakeToken({ shared, url, onClose }: { shared: boolean; url: string; onC
           const unavailable = holdsStores([role]) && !shared;
           return <label key={role} className="ad-switch">
             <input type="checkbox" aria-label={role} checked={roles.includes(role)} disabled={unavailable} onChange={() => toggle(role)}/>
-            <span>{role}</span>{unavailable && <span className="ad-hint"> {t("admin.cluster.needsShared")}</span>}
+            <span>{role}</span>{role === "exchange" && <span className="ad-hint">{t("admin.cluster.exchange")}</span>}{unavailable && <span className="ad-hint"> {t("admin.cluster.needsShared")}</span>}
           </label>;
         })}
       </fieldset>

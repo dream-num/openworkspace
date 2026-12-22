@@ -89,7 +89,7 @@ Create, list, or revoke cluster join tokens (owj_…).`,
 Create a cluster join token (shown once).
 
 Options:
-  --roles <roles>    Comma-separated roles from: api, collab, worker, gateway, media, recorder, speech, llm, chat, search
+  --roles <roles>    Comma-separated roles from: ${clusterRoles.join(", ")}
   --expires <dur>    Lifetime such as 30m, 1h, or 2d
   --uses <count>     Maximum number of machines that may join with this token (default: 1)
   --note <text>      Optional operator note`,
@@ -155,7 +155,7 @@ async function openCluster(config: Config, options: { bus?: boolean } = {}) {
   const events = createEvents({ outbox: database.work.outbox, tasks });
   events.declare("workspace", clusterEvents);
   const cluster = createClusterService({
-    repository: database.cluster, audit: database.work.audit, events, sealer: sealer(key), version, features: features(),
+    repository: database.cluster, audit: database.work.audit, events, sealer: sealer(key), version, features: features(), enabledModules: config.modules,
     stores: { database: config.database, objects: config.storage.kind, bus: config.bus.kind }, self: config.node?.node, handOver: handOver(config, key),
     release: (node, at) => database.work.tasks.releaseHeld(`${node}/`, at), ...(notices ? { notices } : {}),
   });
