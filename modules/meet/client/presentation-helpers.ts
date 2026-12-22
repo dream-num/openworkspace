@@ -123,13 +123,14 @@ export function intersectFollowerCapabilities(
   };
 }
 
-/** Preserve recency and duplicate names within each rank. Selecting a file always needs a click. */
-export function matchingFiles<T extends { name: string }>(files: T[], query: string): T[] {
+/** Preserve recency and duplicate names within each rank. A match never selects a file automatically. */
+export function matchingFiles<T extends { name: string; kind: string }>(files: T[], query: string, kind?: PresentableKind): T[] {
   const normalize = (text: string) => text.normalize("NFKC").toLowerCase().replace(/[\s\p{P}]+/gu, "");
   const wanted = normalize(query);
-  if (!wanted) return files;
+  if (!wanted) return kind ? files.filter(file => file.kind === kind) : files;
   const exact: T[] = [], partial: T[] = [];
   for (const file of files) {
+    if (kind && file.kind !== kind) continue;
     const name = normalize(file.name);
     if (name === wanted) exact.push(file);
     else if (name.includes(wanted)) partial.push(file);

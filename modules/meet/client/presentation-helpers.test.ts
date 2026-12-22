@@ -5,7 +5,9 @@ import {
   presenterSheetPosition, presenterSlideNumber,
 } from "./presentation-helpers.ts";
 
-import { lectureFileTitle } from "@open-workspace/core/call-presentation";
+import { lectureFileTitle, presentableKinds } from "@open-workspace/core/call-presentation";
+import messages from "./messages.ts";
+import chinese from "./messages.zh-CN.ts";
 
 test("a named lecture filters locally, ranks exact names first and keeps ambiguous matches", () => {
   assert.equal(lectureFileTitle("打开《季度规划》并开始演讲。"), "季度规划");
@@ -13,9 +15,22 @@ test("a named lecture filters locally, ranks exact names first and keeps ambiguo
   assert.equal(lectureFileTitle("present Q4 Brief"), "Q4 Brief");
   assert.equal(lectureFileTitle("start lecture"), undefined);
   assert.equal(lectureFileTitle("why did you present Q4 Brief?"), undefined);
-  const files = ["Q4 Brief draft", "Q4-Brief", "Q3 Brief", "Q4 Brief"].map(name => ({ name }));
+  const files = [
+    { kind: "slide", name: "Q4 Brief draft" }, { kind: "doc", name: "Q4-Brief" },
+    { kind: "slide", name: "Q3 Brief" }, { kind: "slide", name: "Q4 Brief" },
+  ];
   assert.deepEqual(matchingFiles(files, "Ｑ４ brief"), [files[1], files[3], files[0]]);
+  assert.deepEqual(matchingFiles(files, "Ｑ４ brief", "slide"), [files[3], files[0]]);
+  assert.deepEqual(matchingFiles(files, "", "slide"), [files[0], files[2], files[3]]);
+  assert.deepEqual(matchingFiles(files, "Q3", "doc"), []);
   assert.deepEqual(matchingFiles(files, "Q5"), []);
+});
+
+test("every file type in the presentation picker has an English and Chinese label", () => {
+  for (const kind of presentableKinds) {
+    assert.ok(messages[`meet.present.kind.${kind}`]);
+    assert.ok(chinese[`meet.present.kind.${kind}`]);
+  }
 });
 
 test("columnToLetters and cellAddress format A1 spreadsheet coordinates", () => {

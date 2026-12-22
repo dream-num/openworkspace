@@ -3,11 +3,14 @@ import type { TestContext } from "node:test";
 import { expect, test, type Page } from "@playwright/test";
 import { callVoiceStandIn } from "../apps/api/src/call-voice.testing.ts";
 import { mediaStandIn } from "../apps/api/src/rtc-media.testing.ts";
-import { api, call, closeAccounts, prepareAccounts, visit } from "./support/accounts";
+import { api, call, closeAccounts, make, prepareAccounts, remove, setAccountLanguage, visit } from "./support/accounts";
+import { expectContrast, expectReadableHover } from "./support/contrast";
 import { fullscreenIcon } from "./support/fullscreen";
 import { turnOnWithDefaults } from "./support/features";
 import { freshServer, makeAdministrator, WITH_AI } from "./support/first-run";
+import { clickOnceWhilePending } from "./support/pending-action";
 import { SPEECH_KEY, startSpeechStub } from "./support/speech-stub.mjs";
+import { expectSingleFocusRing } from "./support/workspace";
 
 /*
  * Presenting a workspace file in a call and following via Univer operations (MA4; AGH-130 to AGH-135; HAT-38 to
@@ -28,6 +31,10 @@ async function openFilePicker(page: Page) {
   await expect(page.getByRole("dialog", { name: "Present a workspace file" })).toBeVisible();
 }
 
+function startPresenting(page: Page) {
+  return page.getByRole("dialog", { name: "Present a workspace file" }).getByRole("button", { name: "Start presenting" });
+}
+
 async function expectFileTheme(page: Page, dark: boolean) {
   await expect(page.getByTestId("presentation-theme")).toHaveAttribute("aria-pressed", String(dark));
   await expect.poll(() => page.evaluate(() => document.documentElement.classList.contains("univer-dark"))).toBe(dark);
@@ -37,6 +44,166 @@ async function assertNoHorizontalOverflow(page: Page) {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
 }
+
+for (const pack of ["google", "slack"]) {
+  test(`${pack} filters presentation covers by type and name before sharing a file (AGH-130)`, async ({ browser }, info) => {
+    test.slow();
+    const pages = await prepareAccounts(browser);
+    const [host] = pages;
+    const ids: string[] = [];
+    try {
+      const doc = await make(host, "doc", "Launch plan");
+      ids.push(doc);
+      const other = await make(host, "sheet", "Launch estimates for all regions and distribution partners");
+      ids.push(other);
+      const sheet = await call<{ id: string }>(host, "office.document.create", {
+        kind: "sheet", name: "Launch plan", rows: [["Region", "Target"], ["North", 120], ["South", 80]],
+      });
+      ids.push(sheet.id);
+      const { meeting } = await call<{ meeting: { code: string } }>(host, "meet.meeting.create", { access: "trusted" });
+      // The optional renderer may be absent on CI. Exercise the normal Drive cover request and decoding path.
+      if (!(await (await host.request.get(api("server"))).json()).modules.covers?.ready) {
+        await host.route(api("server"), async route => {
+          const response = await route.fetch();
+          const status = await response.json();
+          status.modules.covers = { ready: true };
+          await route.fulfill({ response, json: status });
+        });
+        const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAGUlEQVR4nGOsNvrAQApgIkn1qIZRDUNKAwAhfAG9746y8gAAAABJRU5ErkJggg==", "base64");
+        await host.route(api(`files/${sheet.id}/cover`), route => route.fulfill({ contentType: "image/png", body: png }));
+      }
+      await visit(host, `?pack=${pack}#/meet/${meeting.code}`);
+      await host.getByRole("button", { name: "Join now" }).click();
+      const starts: string[] = [];
+      host.on("request", request => {
+        if (request.url() === api("capabilities/meet.present.start")) starts.push(request.postDataJSON().file);
+      });
+      await openFilePicker(host);
+      const picker = host.getByRole("dialog", { name: "Present a workspace file" });
+      const search = picker.getByRole("searchbox", { name: "Search files by name" });
+      const types = picker.getByRole("group", { name: "File type" });
+      const sheets = types.getByRole("button", { name: "Sheets" });
+      const card = picker.locator(`[data-file-id="${sheet.id}"]`);
+      const confirm = startPresenting(host);
+      await expect(search).toBeFocused();
+      await expectSingleFocusRing(search);
+      await expect(confirm).toBeDisabled();
+      await expect(card.locator("img.file-cover")).toBeVisible({ timeout: 30_000 });
+      await expect(card).toContainText(sheet.id.slice(-8));
+      await expect(picker.locator(`[data-file-id="${doc}"] .file-cover-icon`)).toBeVisible();
+      await card.click();
+      await expect(card).toHaveAttribute("aria-pressed", "true");
+      await expect(confirm).toBeEnabled();
+      for (const width of [1440, 390]) {
+        await host.setViewportSize({ width, height: 844 });
+        for (const theme of ["light", "dark"]) {
+          await host.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+          await search.hover();
+          await expectContrast(search, 4.5, "::placeholder");
+          await sheets.hover();
+          await expectContrast(sheets);
+          await card.hover();
+          await expectContrast(card.locator("bdi"));
+          await expectContrast(card.locator("small"));
+          await expectReadableHover(confirm);
+          await expect(confirm).toBeInViewport();
+          expect(await picker.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1);
+          await info.attach(`picker-${width}-${theme}`, { body: await picker.screenshot(), contentType: "image/png" });
+        }
+      }
+      await sheets.click();
+      await expect(sheets).toHaveAttribute("aria-pressed", "true");
+      await expectContrast(sheets);
+      await search.fill("launch");
+      await expect(picker.locator(`[data-file-id="${doc}"]`)).toHaveCount(0);
+      const estimates = picker.locator(`[data-file-id="${other}"]`);
+      await search.press("ArrowDown");
+      await expect(card).toBeFocused();
+      await card.press("ArrowRight");
+      await expect(estimates).toBeFocused();
+      await expect(card).toHaveAttribute("aria-pressed", "true");
+      await estimates.press("Space");
+      await expect(estimates).toHaveAttribute("aria-pressed", "true");
+      await expect(card).toHaveAttribute("aria-pressed", "false");
+      await estimates.press("ArrowUp");
+      await expect(search).toBeFocused();
+      await search.fill("ＬＡＵＮＣＨ-plan");
+      await expect(picker.locator(`[data-file-id="${other}"]`)).toHaveCount(0);
+      await expect(confirm).toBeDisabled();
+      await card.click();
+      await types.getByRole("button", { name: "Docs" }).click();
+      await expect(search).toHaveValue("ＬＡＵＮＣＨ-plan");
+      await expect(card).toHaveCount(0);
+      await expect(confirm).toBeDisabled();
+      await expect(picker.locator(`[data-file-id="${doc}"]`)).toBeVisible();
+      await types.getByRole("button", { name: "PDF" }).click();
+      await picker.getByRole("button", { name: "Clear filters" }).click();
+      await expect(search).toHaveValue("");
+      await expect(types.getByRole("button", { name: "Any type" })).toHaveAttribute("aria-pressed", "true");
+      await sheets.click();
+      await search.fill("Launch plan");
+      await search.press("ArrowDown");
+      await expect(card).toBeFocused();
+      await card.press("Enter");
+      await expect(card).toHaveAttribute("aria-pressed", "true");
+      await expect(confirm).toBeEnabled();
+      expect(starts).toEqual([]);
+      await confirm.press("Enter");
+      await expect(host.getByTestId("presentation-stage")).toHaveAttribute("data-file-id", sheet.id);
+      expect(starts).toEqual([sheet.id]);
+      await host.getByTestId("presentation-stop").click();
+    } finally {
+      await remove(host, ...ids);
+      await closeAccounts(pages);
+    }
+  });
+}
+
+test("the Chinese presentation picker can retry a failed Drive request without losing the filter", async ({ browser }) => {
+  const pages = await prepareAccounts(browser);
+  const [host] = pages;
+  try {
+    const { meeting } = await call<{ meeting: { code: string } }>(host, "meet.meeting.create", { access: "trusted" });
+    await setAccountLanguage(host, "zh-CN");
+    await visit(host, `#/meet/${meeting.code}`);
+    await host.getByRole("button", { name: "立即加入" }).click();
+    await host.getByRole("button", { name: "共享屏幕或演示文件" }).click();
+    const catalog = Array.from({ length: 60 }, (_, index) => ({
+      id: "deck-" + index, kind: "slide", name: "Agenda " + index, parentId: null, createdAt: 1, modifiedAt: 100 - index,
+    }));
+    await host.route(api("files"), route => route.fulfill({ json: catalog }));
+    await host.route(api("files"), route => route.fulfill({ status: 503 }), { times: 1 });
+    await host.getByRole("menuitem", { name: "演示文件" }).click();
+    const picker = host.getByRole("dialog", { name: "选择要演示的工作区文件" });
+    await expect(picker.getByRole("alert")).toContainText("无法加载云端硬盘中的文件");
+    const type = picker.getByRole("button", { name: "幻灯片" });
+    await type.click();
+    const search = picker.getByRole("searchbox", { name: "按名称搜索文件" });
+    await search.fill("季度规划");
+    await picker.getByRole("button", { name: "重试" }).click();
+    await expect(picker.getByRole("status")).toContainText("没有匹配的文件");
+    await expect(type).toHaveAttribute("aria-pressed", "true");
+    await expect(search).toHaveValue("季度规划");
+    await search.press("Escape");
+    await expect(search).toHaveValue("");
+    const list = picker.getByRole("list");
+    await expect(list.getByRole("listitem").first()).toHaveAttribute("aria-setsize", "60");
+    expect(await list.getByRole("listitem").count()).toBeLessThan(60);
+    await list.evaluate(element => { element.scrollTop = element.scrollHeight; });
+    await expect(list.getByText("Agenda 30", { exact: true })).toBeVisible();
+    await search.fill("Agenda 59");
+    await expect(list.getByRole("button")).toHaveCount(1);
+    await expect(list.getByText("Agenda 59")).toBeInViewport();
+    await list.getByRole("button").click();
+    await expect(picker.getByRole("button", { name: "开始演示" })).toBeEnabled();
+    await search.press("Escape");
+    await search.press("Escape");
+    await expect(picker).toBeHidden();
+  } finally {
+    await setAccountLanguage(host, "en-US");
+    await closeAccounts(pages);
+  }
+});
 
 test("presenting a slide deck in a call syncs followers via Univer operations, detaches on manual navigation, syncs late joiners, and revokes temporary access on stop", async ({ browser }) => {
   test.setTimeout(120_000);
@@ -76,6 +243,7 @@ test("presenting a slide deck in a call syncs followers via Univer operations, d
     // Hedy opens the workspace file picker and presents "Q3 Roadmap".
     await openFilePicker(hedy);
     await hedy.locator(`[data-file-id="${deckId}"]`).click();
+    await startPresenting(hedy).click();
 
     // Presenter sees the embedded Univer slide editor with in-call controls and private speaker notes (AGH-134).
     const hedyStage = hedy.getByTestId("presentation-stage");
@@ -228,6 +396,7 @@ test("Office layout keeps viewers following until they navigate the shared file 
       });
       await openFilePicker(host);
       await host.locator(`[data-file-id="${id}"]`).click();
+      await startPresenting(host).click();
       await expect(editor.locator("canvas").first()).toBeVisible({ timeout: 20_000 });
       // The viewer keeps a private preference across files. A presenter can also switch independently.
       if (kind === "sheet") await viewer.getByTestId("presentation-theme").click();
@@ -259,6 +428,7 @@ test("Office layout keeps viewers following until they navigate the shared file 
     expect(pdf.ok()).toBe(true);
     await openFilePicker(host);
     await host.locator(`[data-file-id="${(await pdf.json()).id}"]`).click();
+    await startPresenting(host).click();
     const rail = host.getByTestId("presentation-editor");
     await rail.getByRole("button", { name: "New", exact: true }).click({ timeout: 20_000 });
     const pagesInView = editor.locator('[data-pdf-readonly="true"] [data-pdf-page-id]');
@@ -312,10 +482,19 @@ test("MP1 (AGH-136, AGH-137, AGH-138): follower with own Drive editor rights ope
     await ada.getByRole("button", { name: "Join now" }).click();
     await expect(ada.getByTestId("tile")).toHaveCount(2);
 
+    // Cancelling after selection discards the file and the proposed rights.
+    await openFilePicker(hedy);
+    await hedy.locator(`[data-file-id="${deckId}"]`).click();
+    await hedy.getByTestId("present-view-only-checkbox").check();
+    await hedy.getByRole("dialog").getByRole("button", { name: "Cancel" }).click();
+    await expect(ada.getByTestId("presentation-stage")).toHaveCount(0);
+
     // Hedy presents normally (own rights enabled).
     await openFilePicker(hedy);
+    await expect(startPresenting(hedy)).toBeDisabled();
     await expect(hedy.getByTestId("present-view-only-checkbox")).not.toBeChecked();
     await hedy.locator(`[data-file-id="${deckId}"]`).click();
+    await startPresenting(hedy).click();
 
     const adaStage = ada.getByTestId("presentation-stage");
     await expect(adaStage).toBeVisible({ timeout: 30_000 });
@@ -346,8 +525,14 @@ test("MP1 (AGH-136, AGH-137, AGH-138): follower with own Drive editor rights ope
 
     // Hedy presents again with "View only for this presentation" checked -> Ada mounts view-only with reason shown.
     await openFilePicker(hedy);
-    await hedy.getByTestId("present-view-only-checkbox").check();
     await hedy.locator(`[data-file-id="${deckId}"]`).click();
+    await hedy.getByTestId("present-view-only-checkbox").check();
+    await expect(adaStage).toHaveCount(0);
+    await clickOnceWhilePending(startPresenting(hedy), "meet.present.start", async () => {
+      await expect(hedy.getByTestId("present-view-only-checkbox")).toBeDisabled();
+      await expect(hedy.locator(`[data-file-id="${deckId}"]`)).toBeDisabled();
+      await expect(hedy.getByRole("dialog").getByRole("button", { name: "Cancel" })).toBeDisabled();
+    });
 
     await expect(adaStage).toBeVisible({ timeout: 30_000 });
     await expect(adaStage).toHaveAttribute("data-access", "own", { timeout: 15_000 });
@@ -428,22 +613,25 @@ test("presenting with an appointed hosting agent shows spoken narration controls
 
     // Start presenting "Q4 Launch Brief".
     await openFilePicker(page);
-    await page.getByLabel("Start an AI lecture when I choose a file").check();
-    await expect(page.getByLabel("Let the agent listen to the meeting for voice controls")).not.toBeChecked();
     const search = page.getByRole("searchbox", { name: "Search files by name" });
     await search.fill("missing deck");
-    await expect(page.getByText("No matching files. Try a shorter name.")).toBeVisible();
+    await expect(page.getByText("No matching files. Try a different name or file type.")).toBeVisible();
     await search.fill("q4 launch");
+    await page.locator(`[data-file-id="${deckId}"]`).click();
+    await page.getByLabel("Start an AI lecture with the presentation").check();
     const listen = page.getByLabel("Let the agent listen to the meeting for voice controls");
+    await expect(listen).not.toBeChecked();
     await listen.check();
     await expect(page.getByLabel("Resume the lecture after answering a question")).toBeChecked();
     await page.setViewportSize({ width: 390, height: 844 });
     await assertNoHorizontalOverflow(page);
     await expect(search).toBeVisible();
+    await expect(startPresenting(page)).toBeInViewport();
     await page.setViewportSize({ width: 1440, height: 900 });
     await listen.uncheck();
     await expect(page.getByLabel("Resume the lecture after answering a question")).toBeHidden();
-    await page.locator(`[data-file-id="${deckId}"]`).click();
+    expect(voice.spoken()).toHaveLength(0);
+    await startPresenting(page).click();
 
     const stage = page.getByTestId("presentation-stage");
     await expect(stage).toBeVisible({ timeout: 30_000 });
