@@ -1,5 +1,5 @@
 name: Release artifacts, SBOM, and signing
-# Builds release bundles, the typed client (X3), a deterministic CycloneDX 1.5 SBOM, SHA-256 checksums,
+# Builds release bundles, the npm applications, a deterministic CycloneDX 1.5 SBOM, SHA-256 checksums,
 # and Sigstore / GitHub provenance attestations (RD.2, AC 18).
 # Automatic container publishing starts with the first stable v1 release.
 on:
@@ -32,12 +32,19 @@ permissions:
   contents: read
 
 jobs:
+  # The install workflow already builds every Rust target. Reuse its artifacts for a published release.
   engines:
-    if: github.event_name != 'release' || startsWith(github.event.release.tag_name, 'v')
+    if: github.event_name != 'release'
     uses: ./.github/workflows/rust-engines.yml
 
+  qualify:
+    if: github.event_name == 'release' && startsWith(github.event.release.tag_name, 'v')
+    uses: ./.github/workflows/server-install.yml
+
   release-artifacts:
-    needs: engines
+    needs: [engines, qualify]
+    if: >-
+      !cancelled() && (needs.engines.result == 'success' || needs.qualify.result == 'success')
     name: Build, SBOM, checksums, and sign release artifacts
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -59,7 +66,6 @@ jobs:
         with:
           node-version: 24
           cache: pnpm
-          registry-url: https://registry.npmjs.org
       - if: env.DRY_RUN != 'true'
         uses: sigstore/cosign-installer@v3
 
@@ -73,6 +79,10 @@ jobs:
         run: |
           if [ "$EVENT_NAME" = "release" ]; then
             TAG="$RELEASE_TAG_NAME"
+            test "$TAG" = "v$(node -p 'require("./package.json").version')" || {
+              echo "::error::Release tag must match the workspace version."
+              exit 1
+            }
           elif [ "$EVENT_NAME" = "push" ]; then
             TAG="$REF_NAME"
           else
@@ -121,7 +131,6 @@ jobs:
       - run: pnpm build:client
       # The same acceptance CI runs: a standalone consumer of the packed client against a running server (AGT-09).
       - run: pnpm test:client
-      - run: pnpm --dir packages/client pack --pack-destination dist
 
       - name: Generate CycloneDX 1.5 JSON SBOM
         env:
@@ -135,6 +144,12 @@ jobs:
           path: engines/dist
           merge-multiple: true
 
+      - uses: actions/download-artifact@v4
+        if: github.event_name == 'release'
+        with:
+          pattern: "*-install"
+          path: ${{ runner.temp }}/qualified
+
       - name: Assemble release bundle and SHA-256 checksums
         env:
           SOURCE_DATE_EPOCH: ${{ steps.meta.outputs.source_date_epoch }}
@@ -144,10 +159,15 @@ jobs:
           cp dist/open-workspace.sbom.cdx.json dist/release/open-workspace.sbom.cdx.json
           cp dist/third-party-licenses.txt dist/release/third-party-licenses.txt
           cp packages/client/dist/openapi.json dist/release/openapi.json
-          cp packages/client/dist/*.tgz engines/dist/*.node engines/dist/open-workspace-mail-* dist/release/
+          cp engines/dist/*.node engines/dist/open-workspace-mail-* dist/release/
           for package in engines/dist/*/; do
             npm pack "./$package" --pack-destination dist/release
           done
+          if [ "$GITHUB_EVENT_NAME" = "release" ]; then
+            cp "$RUNNER_TEMP/qualified/server-install/openworkspace.io-${RELEASE_TAG#v}.tgz" dist/release/
+            cp "$RUNNER_TEMP/qualified/cli-install/openworkspace.io-cli-${RELEASE_TAG#v}.tgz" dist/release/
+            (cd dist/release && for archive in openworkspace.io-*.tgz; do sha256sum "$archive" > "$archive.sha256"; done)
+          fi
           tar \
             --sort=name \
             --mtime="@${SOURCE_DATE_EPOCH}" \
@@ -236,7 +256,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Attach release bundle, SBOM, checksums, signatures, and client to the GitHub Release
+      - name: Attach release bundle, SBOM, checksums, and signatures to the GitHub Release
         if: env.DRY_RUN != 'true' && (github.event_name == 'release' || github.event_name == 'push')
         env:
           GH_TOKEN: ${{ github.token }}
@@ -258,25 +278,33 @@ jobs:
           fi
           gh release upload "$TAG" dist/release/* --clobber
 
-      - name: Publish platform bindings and the typed client to the public registry
-        if: env.DRY_RUN != 'true' && github.event_name == 'release'
+  publish-npm:
+    needs: release-artifacts
+    if: >-
+      !cancelled() && needs.release-artifacts.result == 'success' &&
+      github.repository == 'dream-num/openworkspace' && github.event_name == 'release' &&
+      github.event.action == 'published' && github.ref == format('refs/tags/{0}', github.event.release.tag_name)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency: npm-publication
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-artifacts
+          path: dist/release
+      - name: Verify the signed release files
+        run: cd dist/release && sha256sum --check SHA256SUMS
+      - name: Publish the platform bindings, CLI and server to npm
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-          IS_PRIVATE: ${{ github.event.repository.private }}
-        run: |
-          if [ -z "${NODE_AUTH_TOKEN:-}" ]; then
-            echo "NPM_TOKEN secret is not configured; skipping npm registry publish."
-            exit 0
-          fi
-          for package in dist/release/universpace-engine-*.tgz; do
-            npm publish "$package" --access public
-          done
-          # Provenance needs a public repository; a private one publishes without it.
-          if [ "$IS_PRIVATE" = "false" ]; then
-            npm publish packages/client/dist/*.tgz --access public --provenance
-          else
-            npm publish packages/client/dist/*.tgz --access public
-          fi
+        run: node scripts/publish-npm.ts dist/release
 
   container-image:
     name: Build, publish, and sign container image (v1.0+ only)
