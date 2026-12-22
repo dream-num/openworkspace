@@ -18,6 +18,8 @@ For recordings started outside the notes flow, the organizer can request private
 
 Meet details and the Drive recording reader can follow the current transcript while a person plays or seeks. Select a passage to stay on its video, or choose **Listen to original microphone**. [Playback and transcript](client/RecordingPlayback.tsx)
 
+During a discussion, **Present a file** lets participants search by name and filter by file type together. The [presentation picker](../../docs/ui/meet.md#presenting-a-workspace-file-ma4) shows Drive covers when available. Participants select a file and review the options before **Start presenting** shares it with the call (AGH-130, AGH-131).
+
 ## Inviting visitors
 
 In **New meeting › Create a meeting for later**, or in **People** or **Meeting details** during a call, choose **Copy guest invitation**. A host or co-host can send the invitation through any channel. Meet uses the primary workspace address. Guests need a reachable address and a browser. Every visitor chooses a display name and gets a separate place in the call.

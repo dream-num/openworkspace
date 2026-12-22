@@ -7,21 +7,25 @@ import { editorFor, kindById } from "@open-workspace/client-core/apps";
 import { callCapability, capabilityAvailability } from "@open-workspace/client-core/capabilities";
 import type { EditorSession, PresentationBridge, PresentationDeckState } from "@open-workspace/client-core/editor/session";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
-import { useFormatLocale, deviceTimeZone, useLocalizationPreferences } from "@open-workspace/client-core/localization";
 import { useLiveEvents } from "@open-workspace/client-core/live";
-import { errorText, Modal } from "@open-workspace/client-core/shell";
+import type { WorkspaceFile } from "@open-workspace/client-core/model";
+import { errorText, Modal, ProductIcon } from "@open-workspace/client-core/shell";
+import { UserText } from "@open-workspace/client-core/text";
+import { Button } from "@open-workspace/client-core/ui/Button";
+import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
+import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { ChevronLeft, ChevronRight, Clock3, ExternalLink, Eye, FileSpreadsheet, FileText, Lock, Maximize, Minimize, Moon, Presentation, StickyNote, StopCircle, Volume2, X } from "@open-workspace/client-core/ui/icons";
 import { routes } from "@open-workspace/core/api";
 import {
-  applyPresentationOperation, isPresentableKind, orderedPresentationOperations, PRESENTATION_DEFAULTS,
+  applyPresentationOperation, orderedPresentationOperations, PRESENTATION_DEFAULTS,
   type CallPresentation, type PresentableKind, type PresentationEffectiveRights, type PresentationViewState,
 } from "@open-workspace/core/call-presentation";
-import type { WorkspaceFile } from "@open-workspace/client-core/model";
 import {
-  matchingFiles, intersectFollowerCapabilities, openInEditorHash, presenterSheetPosition, presenterSlideNumber,
+  intersectFollowerCapabilities, openInEditorHash, presenterSheetPosition, presenterSlideNumber,
 } from "./presentation-helpers";
 import type { HostingAgent } from "./AgentTile";
+import { PresentationFiles } from "./PresentationFiles";
 import { MEET_EVENTS } from "./common";
 
 const capability = (id: string) => id;
@@ -66,20 +70,12 @@ const iconForKind = (kind: PresentableKind) =>
 export function PresentFileDialog({ initialTitle, call, presenting, host, agent, me, listening, onError, onStarted, onClose }: PresentDialogProps) {
   const t = useT();
   const title = useId();
-  const locale = useFormatLocale(), zone = useLocalizationPreferences()?.context.timeZone ?? deviceTimeZone();
-  const modified = new Intl.DateTimeFormat(locale, { timeZone: zone, dateStyle: "short", timeStyle: "short" });
-  const [files, setFiles] = useState<WorkspaceFile[]>();
+  const search = useRef<HTMLInputElement>(null);
   const [problem, setProblem] = useState<string>();
-  const [starting, setStarting] = useState<string>();
-  const [query, setQuery] = useState(initialTitle ?? "");
+  const [selected, setSelected] = useState<WorkspaceFile>();
+  const [starting, setStarting] = useState(false);
   const [lecture, setLecture] = useState(!!initialTitle);
   const [resume, setResume] = useState(true);
-  const matches = files && matchingFiles(files, query);
-  const names = new Set<string>(), duplicates = new Set<string>();
-  for (const file of matches ?? []) {
-    if (names.has(file.name)) duplicates.add(file.name);
-    names.add(file.name);
-  }
   const [hear, setHear] = useState(false);
   const [unavailable, setUnavailable] = useState<string>();
   const canLecture = host && (agent?.delegation ? agent.delegation.appointedBy === me : agent?.appoint?.allowed);
@@ -95,6 +91,7 @@ export function PresentFileDialog({ initialTitle, call, presenting, host, agent,
   }, [canLecture, t]);
   const [orgViewOnly, setOrgViewOnly] = useState(false);
   const [viewOnly, setViewOnly] = useState(false);
+  const lectureBlocked = !canLecture || !!unavailable || agent?.state === "held";
 
   useEffect(() => {
     let active = true;
@@ -107,28 +104,22 @@ export function PresentFileDialog({ initialTitle, call, presenting, host, agent,
         }
       })
       .catch(() => undefined);
-    void fetch(routes.files, { credentials: "same-origin" })
-      .then(async (res) => {
-        if (!res.ok) throw new Error(res.statusText);
-        return (await res.json()) as WorkspaceFile[];
-      })
-      .then((list) => {
-        if (!active) return;
-        setFiles(list.filter((file) => !file.trashedAt && isPresentableKind(file.kind))
-          .sort((a, b) => (b.modifiedAt ?? 0) - (a.modifiedAt ?? 0)));
-      })
-      .catch((error) => { if (active) setProblem(errorText(error)); });
     return () => { active = false; };
   }, [call]);
 
-  const choose = async (file: WorkspaceFile) => {
-    if (lecture && (!canLecture || unavailable || agent?.state === "held")) return;
-    setStarting(file.id);
+  const selectFile = useCallback((file?: WorkspaceFile) => {
+    setSelected(file);
+    setProblem(undefined);
+  }, []);
+
+  const start = async () => {
+    if (!selected || starting || (lecture && lectureBlocked)) return;
+    setStarting(true);
     setProblem(undefined);
     try {
       await callCapability("meet.present.start", {
         call,
-        file: file.id,
+        file: selected.id,
         ...(presenting && host ? { takeover: true } : {}),
         ...(orgViewOnly || viewOnly ? { viewOnly: true } : {}),
       });
@@ -139,7 +130,7 @@ export function PresentFileDialog({ initialTitle, call, presenting, host, agent,
           if (!agent?.delegation) await callCapability("meet.agent.appoint", { call, hear });
           else if (hear && !listening) await callCapability("meet.listening.set", { call, on: true });
           await callCapability(PRESENT_NARRATE, {
-            call, action: "lecture", file: file.id, resumeAfterQuestions: resume && (listening || hear),
+            call, action: "lecture", file: selected.id, resumeAfterQuestions: resume && (listening || hear),
           });
         } catch (error) {
           onError(errorText(error));
@@ -150,68 +141,63 @@ export function PresentFileDialog({ initialTitle, call, presenting, host, agent,
     } catch (error) {
       setProblem(errorText(error));
     } finally {
-      setStarting(undefined);
+      setStarting(false);
     }
   };
 
-  return <Modal className="mh-dialog mc-present-dialog" labelledBy={title} onClose={() => { if (!starting) onClose(); }}>
+  return <Modal className="mh-dialog mc-present-dialog" labelledBy={title} focus={search} onClose={() => { if (!starting) onClose(); }}>
     <header className="mc-present-dialog-head">
       <h2 id={title}>{t("meet.present.pickTitle")}</h2>
-      <button type="button" onClick={onClose} disabled={!!starting} aria-label={t("meet.close")}><X size={20}/></button>
+      <IconButton icon={X} onClick={onClose} disabled={starting} label={t("meet.close")}/>
     </header>
     {presenting && host && <p className="mc-present-dialog-note">{t("meet.present.takeoverNote", { name: presenting.presenter.name })}</p>}
-    {(canLecture || lecture || refusal) && <div className="mc-present-ai">
-      <label>
-        <input type="checkbox" checked={lecture} disabled={!!starting || (!lecture && (!canLecture || !!unavailable || agent?.state === "held"))}
-          onChange={event => setLecture(event.target.checked)} />
-        {t("meet.present.lectureChoice")}
-      </label>
-      {agent?.state === "held" || unavailable || refusal
-        ? <small>{agent?.state === "held" ? t("meet.present.narrateHeld") : refusal ?? unavailable}</small>
-        : lecture && <>
-          <small>{t(agent?.delegation ? "meet.present.lectureNotice" : "meet.present.lectureAppoint")}</small>
-          {!listening && <label>
-            <input type="checkbox" checked={hear} disabled={!!starting} onChange={event => setHear(event.target.checked)} />
-            {t("meet.present.voiceChoice")}
-          </label>}
-          {(listening || hear) && <>
-            <small>{t("meet.present.voiceHint")}</small>
-            <label>
-              <input type="checkbox" checked={resume} disabled={!!starting} onChange={event => setResume(event.target.checked)} />
-              {t("meet.present.resumeAfterQuestions")}
-            </label>
-          </>}
-        </>}
-      {starting && lecture && <small role="status">{t("meet.present.preparingLecture")}</small>}
-    </div>}
-    <label className="mc-present-viewonly" data-testid="present-view-only-option">
-      <input
-        type="checkbox"
-        checked={orgViewOnly || viewOnly}
-        disabled={orgViewOnly || !!starting}
-        data-testid="present-view-only-checkbox"
-        onChange={(event) => setViewOnly(event.target.checked)}
-      />
-      <span>{t("meet.present.viewOnlyChoice")}</span>
-      {orgViewOnly && <small className="mc-present-viewonly-hint">{t("meet.present.viewOnlyByOrg")}</small>}
-    </label>
     {problem && <p className="mc-present-dialog-error" role="alert">{problem}</p>}
-    {!files && !problem && <LoadingBar label={t("meet.present.loadingFiles")}/>}
-    {files && files.length === 0 && <p className="mc-present-dialog-empty">{t("meet.present.noFiles")}</p>}
-    {files && files.length > 0 && <input type="search" className="mc-present-search" aria-label={t("meet.present.search")}
-      placeholder={t("meet.present.search")} value={query} disabled={!!starting} onChange={event => setQuery(event.target.value)}/>}
-    {!!files?.length && !matches?.length && <p className="mc-present-dialog-empty" role="status">{t("meet.present.noMatch")}</p>}
-    {matches && matches.length > 0 && <ul className="mc-present-file-list">
-      {matches.map((file) => <li key={file.id}>
-        <button type="button" className="mc-present-file-item" {...pendingButton(starting === file.id, !!starting || (lecture && (!canLecture || !!unavailable || agent?.state === "held")))} data-file-id={file.id} onClick={() => void choose(file)}>
-          <span className="mc-present-file-icon">{iconForKind(file.kind as PresentableKind)}</span>
-          <span className="mc-present-file-name" title={file.name}>{file.name}
-            {duplicates.has(file.name) && <small>{modified.format(file.modifiedAt)} · {file.id.slice(-8)}</small>}
-          </span>
-          <span className="mc-present-file-kind">{t(`meet.present.kind.${file.kind}`)}</span>
-        </button>
-      </li>)}
-    </ul>}
+    <PresentationFiles search={search} initialTitle={initialTitle} selected={selected?.id} disabled={starting} onSelect={selectFile}/>
+    <div className="mc-present-options">
+      {(canLecture || lecture || refusal) && <div className="mc-present-ai">
+        <label>
+          <Checkbox checked={lecture} disabled={starting || (!lecture && lectureBlocked)}
+            onChange={event => setLecture(event.target.checked)} />
+          {t("meet.present.lectureChoice")}
+        </label>
+        {agent?.state === "held" || unavailable || refusal
+          ? <small>{agent?.state === "held" ? t("meet.present.narrateHeld") : refusal ?? unavailable}</small>
+          : lecture && <>
+            <small>{t(agent?.delegation ? "meet.present.lectureNotice" : "meet.present.lectureAppoint")}</small>
+            {!listening && <label>
+              <Checkbox checked={hear} disabled={starting} onChange={event => setHear(event.target.checked)} />
+              {t("meet.present.voiceChoice")}
+            </label>}
+            {(listening || hear) && <>
+              <small>{t("meet.present.voiceHint")}</small>
+              <label>
+                <Checkbox checked={resume} disabled={starting} onChange={event => setResume(event.target.checked)} />
+                {t("meet.present.resumeAfterQuestions")}
+              </label>
+            </>}
+          </>}
+        {starting && lecture && <small role="status">{t("meet.present.preparingLecture")}</small>}
+      </div>}
+      <label className="mc-present-viewonly" data-testid="present-view-only-option">
+        <Checkbox
+          checked={orgViewOnly || viewOnly}
+          disabled={orgViewOnly || starting}
+          data-testid="present-view-only-checkbox"
+          onChange={(event) => setViewOnly(event.target.checked)}
+        />
+        <span>{t("meet.present.viewOnlyChoice")}</span>
+        {orgViewOnly && <small className="mc-present-viewonly-hint">{t("meet.present.viewOnlyByOrg")}</small>}
+      </label>
+    </div>
+    <footer className="mc-present-actions">
+      {selected && <span className="mc-present-selection" title={selected.name}>
+        <ProductIcon kind={selected.kind} size={20}/><UserText>{selected.name}</UserText>
+      </span>}
+      <Button disabled={starting} onClick={onClose}>{t("workspace.cancel")}</Button>
+      <Button variant="filled" {...pendingButton(starting, !selected || (lecture && lectureBlocked))} onClick={start}>
+        {t("meet.present.startPresenting")}
+      </Button>
+    </footer>
   </Modal>;
 }
 
