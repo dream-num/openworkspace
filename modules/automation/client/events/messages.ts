@@ -269,6 +269,7 @@ export default {
   "flows.event.drive.publish.completed": "Publishing settings completed",
   "flows.event.drive.publish.declined": "Publishing settings declined",
   "flows.event.drive.publish.requested": "Publishing settings requested",
+  "flows.event.exchange.license.check.requested": "Office license check requested",
   "flows.event.exchange.mention.created": "Table mention created",
   "flows.event.exchange.mention.removed": "Table mention removed",
   "flows.event.files.draft.kept": "File draft kept",
