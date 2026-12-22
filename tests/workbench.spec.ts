@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { instant } from "../platform/intl/src/time";
 import { expectContrast } from "./support/contrast";
 import { preferences, resetPreferences } from "./support/localization";
-import { SERVER, madeSheet, openProduct, startEmpty, tool } from "./support/workspace";
+import { SERVER, madeSheet, offerMailbox, openProduct, startEmpty, tool } from "./support/workspace";
 
 test.beforeEach(startEmpty);
 
@@ -60,6 +60,27 @@ test("workbench and project counts and date ranges follow the format region inde
     const missing = await page.evaluate(() =>
       (globalThis as unknown as { openWorkspaceMessages: { missing(locale: string): { id: string }[] } }).openWorkspaceMessages.missing("zh-CN"));
     expect(missing.filter(({ id }) => /^(workbench|projects)\./.test(id))).toEqual([]);
+  } finally {
+    await resetPreferences({ request });
+  }
+});
+
+test("agenda day numbers follow the same calendar as their accessible dates", async ({ page, request }) => {
+  const { preferences: { formatLocale } } = await preferences(request);
+  try {
+    const saved = await request.post(SERVER + "/workspace-api/capabilities/localization.preferences.update", { data: {
+      changes: { formatLocale: { value: "en-US-u-ca-islamic", expectedVersion: formatLocale.version } },
+    } });
+    expect(saved.ok()).toBeTruthy();
+    await page.goto("/#/workbench");
+    const days = page.locator(".wb-week button");
+    await expect(days).toHaveCount(7);
+    for (const day of await days.all()) {
+      const date = await day.getAttribute("aria-label");
+      const number = date?.match(/ (\d{1,2}), /)?.[1];
+      expect(number, date ?? "").toBeTruthy();
+      await expect(day.locator("span")).toHaveText(number!);
+    }
   } finally {
     await resetPreferences({ request });
   }
@@ -150,6 +171,21 @@ test("an empty task history explains the count and leads to real work in both pa
     await expect(page.getByRole("textbox", { name: "Task title" })).toBeFocused();
     await page.setViewportSize({ width: 1440, height: 900 });
   }
+});
+
+test("the panel returns to an existing task draft without replacing its title or date", async ({ page }) => {
+  await page.route("**/capabilities/todos.item.list", route => route.fulfill({ json: { items: [] } }));
+  await page.goto("/#/workbench");
+  await page.getByRole("button", { name: "Add a task with a due date" }).click();
+  const title = page.getByRole("textbox", { name: "Task title" });
+  const due = page.getByLabel("Due date");
+  await title.fill("Prepare an agenda");
+  await due.fill("2031-04-08");
+  await page.getByRole("button", { name: /Tasks completed/ }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Add task" }).click();
+  await expect(title).toBeFocused();
+  await expect(title).toHaveValue("Prepare an agenda");
+  await expect(due).toHaveValue("2031-04-08");
 });
 
 test("task details switch between completion history and live tasks without changing the board", async ({ page, request }) => {
@@ -515,6 +551,46 @@ test("unread conversations remain reachable when I did not post during the perio
   await panel.getByRole("tab", { name: /Mentions/ }).click();
   await expect(panel.getByRole("link", { name: /Studio/ })).toHaveCount(0);
   await expect(panel.getByRole("link", { name: /Design reviews/ })).toContainText("2 mentions");
+});
+
+test("an inspector can retry a failed source while the other source stays visible", async ({ page }) => {
+  await offerMailbox(page);
+  let failed = true;
+  await page.route("**/capabilities/mail.message.search", route => {
+    const { mailbox, folder, before } = route.request().postDataJSON();
+    if (failed && folder === "sent") return route.fulfill({ status: 503, json: {} });
+    const messages = [{ id: folder, subject: folder === "sent" ? "Sent notes" : "Inbox notes",
+      from: "team@example.test", to: [mailbox], unread: false, receivedAt: before - 1 }];
+    return route.fulfill({ json: { mailbox, messages, total: 1 } });
+  });
+  await page.route("**/capabilities/calendar.event.list", route => {
+    const { from, to } = route.request().postDataJSON();
+    if (Date.parse(to) > Date.now() + 86400000) return route.fulfill({ status: 503, json: {} });
+    return route.fulfill({ json: { occurrences: [{
+      calendar: "team", event: "review", title: "Planning call", invited: true, recurrenceId: "single",
+      time: { kind: "instant" }, start: from, end: to,
+    }] } });
+  });
+  await page.goto("/#/workbench");
+  const stats = page.getByRole("region", { name: "Personal overview" });
+  const panel = page.getByRole("dialog");
+  const retry = panel.getByRole("button", { name: "Refresh" });
+  await stats.getByRole("button", { name: /Mail in and out/ }).click();
+  await expect(panel.getByText("Inbox notes")).toBeVisible();
+  await expect(retry).toBeEnabled();
+  failed = false;
+  await retry.click();
+  await expect(panel.getByText("Sent notes")).toBeVisible();
+  await expect(panel.getByText("Inbox notes")).toBeVisible();
+  await expect(retry).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await stats.getByRole("button", { name: /Scheduled events/ }).click();
+  await expect(panel.getByText("Planning call")).toBeVisible();
+  await expect(panel.getByRole("status")).toContainText("Couldn’t load events");
+  await page.unroute("**/capabilities/calendar.event.list");
+  await retry.click();
+  await expect(panel.getByRole("tab", { name: /Next 7 days/ })).toBeVisible();
+  await expect(retry).toHaveCount(0);
 });
 
 test("the communication summary prioritizes unread personal mail and counts beyond the first page", async ({ page }) => {

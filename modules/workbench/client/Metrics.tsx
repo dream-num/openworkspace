@@ -120,6 +120,7 @@ function Inspector({ summary, data, enabled, destination, addTask, refresh, refr
   const empty = active ? active.count === 0 : total === 0;
   const showPreview = !active && !!preview?.length;
   const tabs = [{ tab: t(`workbench.tab.${kind}`), count: total }, ...parts];
+  const retry = <Button variant="tonal" icon={RefreshCw} disabled={refreshing} onClick={refresh}>{t("workbench.refresh")}</Button>;
   function startTask() {
     close();
     // Let the dialog restore focus before the task form takes it.
@@ -136,7 +137,7 @@ function Inspector({ summary, data, enabled, destination, addTask, refresh, refr
     if (status === "failed" && !total) return <div className="wb-detail-empty" role="status">
       <CircleAlert size={32} aria-hidden/>
       <p>{t("workbench.unavailable")}</p>
-      <Button variant="tonal" icon={RefreshCw} disabled={refreshing} onClick={refresh}>{t("workbench.refresh")}</Button>
+      {retry}
     </div>;
     if (status === "ready" && empty) return <>
       <div className="wb-detail-empty">
@@ -179,7 +180,13 @@ function Inspector({ summary, data, enabled, destination, addTask, refresh, refr
           label: <><strong>{displayNumber(count)}</strong> {tab}</>,
           panel: selected === index ? content() : null,
         }))}/> :
-      <div className="wb-detail-body">{content()}</div>}
+      <div className="wb-detail-body">
+        {kind === "calendar" && status === "ready" && data.agenda === null && <div className="wb-retry" role="status">
+          <span>{t("workbench.agendaUnavailable")}</span>{retry}
+        </div>}
+        {content()}
+        {((status === "failed" && total > 0) || (kind === "mail" && status === "partial")) && retry}
+      </div>}
     {href && status !== "missing" && <footer>
       <Button href={href}>{t(`workbench.open.${kind}`)}<ChevronRight size={18} aria-hidden/></Button>
     </footer>}

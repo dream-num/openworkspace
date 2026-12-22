@@ -157,7 +157,8 @@
 .wb-metric .wb-mark { width: 28px; height: 28px; border-radius: 50%; }
 .wb-inspect strong { font-weight: 600; font-size: 30px; line-height: 1.25; }
 .wb-spark { display: flex; height: 24px; align-items: end; justify-content: end; gap: 2px; width: 52%; min-width: 0; }
-.wb-spark i { flex: 1 0 0; max-width: 7px; background: var(--wb-ink); border-radius: var(--ow-radius-xs); }
+.wb-spark i { flex: 1 0 0; max-width: 7px; border-radius: var(--ow-radius-xs); }
+.wb-spark i, .wb-stack i { background: color-mix(in srgb, var(--wb-ink) 60%, var(--ow-color-on-surface)); }
 .wb-spark:has(i:nth-child(8)) { gap: 1px; }
 .wb-spark:has(i:nth-child(32)) { gap: 0; }
 .wb-primary > section:first-child { margin-top: 0; }
@@ -188,7 +189,7 @@
   border-bottom: 1px solid var(--wb-line);
   background: repeating-linear-gradient(to bottom, transparent 0 30px, color-mix(in srgb, var(--wb-line) 55%, transparent) 30px 31px);
 }
-.wb-stack i { width: min(55%, 36px); background: var(--wb-ink); }
+.wb-stack i { width: min(55%, 36px); }
 .wb-stack i:first-of-type { border-radius: var(--ow-radius-xs) var(--ow-radius-xs) 0 0; }
 .wb-plot button > small { font-size: 11px; overflow: visible; height: 18px; }
 .wb-plot:has(button:nth-child(8)) button:last-child > small { justify-self: end; }
@@ -381,6 +382,7 @@
 }
 .wb-count-note svg { margin-top: 2px; }
 .wb-details h3 { margin: 0; font-size: 16px; font-weight: 600; }
+.wb-retry { display: flex; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 16px; font-size: 14px; }
 .wb-detail-empty {
   display: flex; flex-direction: column; align-items: center; text-align: center;
   gap: 10px; padding: clamp(20px, 7vh, 72px) 12px;

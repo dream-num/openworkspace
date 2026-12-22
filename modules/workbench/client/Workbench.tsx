@@ -201,6 +201,7 @@ function Dashboard({ areas, files, query, searchForm, searchInput, advanced, set
   const [period, setPeriod] = useState<Period>("week");
   const { data, range, retention, refreshing, refresh } = useWork(areas, period, setPeriod, requests);
   const [adding, setAdding] = useState<"plain" | "dated">();
+  const taskTitle = useRef<HTMLInputElement>(null);
   const [state, setState] = useState<TaskState>();
   const [filter, setFilter] = useState("all");
   const [limit, setLimit] = useState(12);
@@ -272,10 +273,15 @@ function Dashboard({ areas, files, query, searchForm, searchInput, advanced, set
     for (const resource of project.resources) if (!projectTitles.has(resource)) projectTitles.set(resource, project.title);
   }
   const stats = { data, enabled, summary, selected: category, choose: setCategory };
-  function addTask() {
+  function addTask(mode: "plain" | "dated") {
+    if (taskTitle.current) {
+      taskTitle.current.focus();
+      return;
+    }
+    if (mode === "dated" && range.dueThrough < range.today) changePeriod("today");
     setFilter("all");
     setState(undefined);
-    setAdding("plain");
+    setAdding(mode);
   }
   const clear = !adding && !state && !tasks.length && todo.every(id => data[id]);
   function showActivity(category: Category | "all", project?: string) {
@@ -306,16 +312,11 @@ function Dashboard({ areas, files, query, searchForm, searchInput, advanced, set
         if ((kind === "chat" || kind === "mail") && !channels.includes(kind)) return;
         return kind === "drive" ? "#/files" : links[kind];
       }}
-      addTask={addTask} refresh={refresh} refreshing={refreshing}/>}
+      addTask={() => addTask("plain")} refresh={refresh} refreshing={refreshing}/>}
     <div className={"wb-board" + (full ? " wb-full" : "")}>
       {has("tasks") && <Distribution data={data} range={range} selected={state}
         select={value => { setLimit(12); setState(value); setAdding(undefined); setFilter("all"); }}
-        add={() => {
-          if (range.dueThrough < range.today) changePeriod("today");
-          setState(undefined);
-          setFilter("all");
-          setAdding("dated");
-        }}/>}
+        add={() => addTask("dated")}/>}
       {!!pending.length && <section id="wb-pending" className="wb-pending" aria-label={t("workbench.pending")}>
         <Heading title={state ? t("workbench.filtered", { state: t(`workbench.state.${state}`) }) : t("workbench.pending")}
           count={filtered ? displayNumber(filtered.length) : total(todo)}>
@@ -324,15 +325,15 @@ function Dashboard({ areas, files, query, searchForm, searchInput, advanced, set
             {pending.map(id => <option key={id} value={id}>{t(`workbench.title.${id}`)}</option>)}
           </SelectControl>}
           {has("tasks") && !clear && <button type="button" className="wb-add" aria-expanded={!!adding} title={t("workbench.newTask")}
-            aria-label={t("workbench.newTask")} onClick={() => adding ? setAdding(undefined) : addTask()}>
+            aria-label={t("workbench.newTask")} onClick={() => adding ? setAdding(undefined) : addTask("plain")}>
             <Plus size={18} aria-hidden/>
           </button>}
         </Heading>
-        {adding ? <NewTask key={adding} initialDue={adding === "dated" ? range.today : undefined}
+        {adding ? <NewTask titleRef={taskTitle} initialDue={adding === "dated" ? range.today : undefined}
           close={() => setAdding(undefined)} refresh={refresh}/> : clear ? <div className="wb-clear-work">
           <span className="wb-mark wb-tone-tasks"><CircleCheck size={24} aria-hidden/></span>
           <p role="status">{t("workbench.clear")}</p>
-          {has("tasks") && <button type="button" onClick={addTask}><Plus size={18} aria-hidden/>{t("workbench.newTask")}</button>}
+          {has("tasks") && <button type="button" onClick={() => addTask("plain")}><Plus size={18} aria-hidden/>{t("workbench.newTask")}</button>}
         </div> : filtered ? !filtered.length && <p>{t("workbench.clear")}</p> : <Status data={data} ids={todo} empty={t("workbench.clear")}/>}
         <div className="wb-todos" key={state ?? filter}>
           {tasks.slice(0, limit).map(row => <a key={row.id + row.href} href={row.href} className="wb-row">
@@ -435,6 +436,11 @@ function Dashboard({ areas, files, query, searchForm, searchInput, advanced, set
 function Week({ appointments, range }: { appointments: Row[]; range: WorkWindow }) {
   const t = useT();
   const locale = useLocale();
+  const context = useLocalizationPreferences()?.context;
+  // Keep the day in the viewer's calendar without the units in the full accessible date.
+  const dayNumber = useMemo(() => new Intl.DateTimeFormat(context?.formatLocale ?? locale, {
+    day: "numeric", timeZone: range.zone, calendar: context?.calendar, numberingSystem: context?.numberingSystem,
+  }), [context, locale, range.zone]);
   const days = calendarDays(range.zone, range.now);
   const [selected, setSelected] = useState<string>();
   const [limit, setLimit] = useState(12);
@@ -451,7 +457,7 @@ function Week({ appointments, range }: { appointments: Row[]; range: WorkWindow 
         aria-label={displayDate(day.at, locale, { dateStyle: "full" })}
         title={displayDate(day.at, locale, { dateStyle: "long" })} onClick={() => { setLimit(12); setSelected(active === day ? undefined : day.date); }}>
         <small>{displayDate(day.at, locale, { weekday: "narrow" })}</small>
-        <span>{displayNumber(Number(day.date.slice(-2)))}</span>
+        <span>{dayNumber.formatToParts(day.at).find(part => part.type === "day")?.value}</span>
         <i className={day.rows.length ? "wb-dot" : ""}/>
       </button>)}
     </div>

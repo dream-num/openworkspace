@@ -183,6 +183,7 @@ export default {
   "workbench.counts.approvals": "This includes requests you submitted, reviewed or returned during the selected dates.",
   "workbench.now.tasks": "Open tasks include overdue tasks and tasks without a due date, across all dates.",
   "workbench.now.calendar": "Events in progress and upcoming events for the next seven days, including today.",
+  "workbench.agendaUnavailable": "Couldn’t load events for the next seven days.",
   "workbench.now.chat": "Unread conversations and mentions reflect your current inbox across all dates.",
   "workbench.current": "Current status",
   "workbench.noneNow": "Nothing matches right now",

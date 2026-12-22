@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useSession } from "@open-workspace/client-core/account";
 import { appOfKind, turnedOff } from "@open-workspace/client-core/apps";
 import { callCapability } from "@open-workspace/client-core/capabilities";
@@ -126,7 +126,9 @@ export function NewFile({ empty }: { empty: boolean }) {
   </>;
 }
 
-export function NewTask({ close, refresh, initialDue }: { close(): void; refresh(): void; initialDue?: string }) {
+export function NewTask({ close, refresh, initialDue, titleRef }: {
+  close(): void; refresh(): void; initialDue?: string; titleRef: RefObject<HTMLInputElement | null>;
+}) {
   const t = useT();
   const [due, setDue] = useState(initialDue ?? "");
   const [task, setTask] = useState("");
@@ -146,7 +148,7 @@ export function NewTask({ close, refresh, initialDue }: { close(): void; refresh
     }
   }
   return <form className="wb-task-form" onSubmit={event => { event.preventDefault(); void save(); }}>
-    <input autoFocus aria-label={t("workbench.taskTitle")} placeholder={t("workbench.taskTitle")} value={task}
+    <input ref={titleRef} autoFocus aria-label={t("workbench.taskTitle")} placeholder={t("workbench.taskTitle")} value={task}
       onChange={event => setTask(event.target.value)} onKeyDown={event => { if (event.key === "Escape") close(); }}/>
     <input type="date" aria-label={t("workbench.dueDate")} value={due} onChange={event => setDue(event.target.value)}/>
     <button type="submit" disabled={!task.trim() || saving}>{t("workbench.add")}</button>

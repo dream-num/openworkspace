@@ -183,6 +183,7 @@ export default {
   "workbench.counts.approvals": "这里会列出你在所选时段发起、处理或退回的审批。",
   "workbench.now.tasks": "待办包含所有尚未完成的任务，包括已逾期和未设置截止日期的任务。",
   "workbench.now.calendar": "从今天起的七天内，正在进行和即将开始的日程。",
+  "workbench.agendaUnavailable": "未来 7 天的日程暂时无法加载。",
   "workbench.now.chat": "未读和提及显示当前状态，不受首页所选时段限制。",
   "workbench.current": "当前状态",
   "workbench.noneNow": "当前没有匹配的内容",
