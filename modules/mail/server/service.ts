@@ -1422,6 +1422,10 @@ export function createMail(deps: {
     }
     return cards;
   }
+  // IMAP UIDs are local to a folder. Scope externally inspected attachments to the provider and mailbox.
+  const externalFileKey = (mailbox: Mailbox, message: string, file: MailAttachment) =>
+    createHash("sha256").update(JSON.stringify([mailbox.provider, mailbox.address, message, file.blobId])).digest("hex");
+
   /** A message as it leaves the server: its HTML cleaned, its remote pictures counted, its cards for the reader, what protects it. */
   async function shownMessage(context: ExecutionContext, message: MailMessage, mailbox?: Mailbox, access?: MailboxAccess): Promise<MailMessage> {
     const { html: raw, ...rest } = message;
@@ -1437,8 +1441,16 @@ export function createMail(deps: {
           if (bytes) calendarInvite = parseCalendarInvite(Buffer.from(bytes).toString("utf8"));
         }
       }
-      // BP65 (W.4): inspect incoming attachments (up to 10 MB, first 10 attachments) for C2PA / GB 45438 AI provenance.
-      if (deps.aiDisclosure && rest.attachments.length) {
+      // BP65: connected mailboxes inspect at the first file read. Reuse the recorded result on subsequent displays.
+      if (deps.aiDisclosure && rest.attachments.length && !isSelfHostedProvider(mailbox.provider)) {
+        const ids = rest.attachments.map(file => externalFileKey(mailbox, message.id, file));
+        const known = await deps.aiDisclosure.summariesFor(context.workspace, "mail.attachment", ids)
+          .catch(() => new Map<string, FileAiDisclosureSummary>());
+        attachments = rest.attachments.map((file, index) => {
+          const summary = known.get(ids[index]);
+          return summary?.containsAiGenerated ? { ...file, aiDisclosure: summary } : file;
+        });
+      } else if (deps.aiDisclosure && rest.attachments.length) {
         const inspected: MailAttachment[] = [];
         for (const [index, file] of rest.attachments.entries()) {
           if (index >= 10 || file.size > 10 * 1024 * 1024) {
@@ -1508,7 +1520,19 @@ export function createMail(deps: {
     const { mailbox, access } = await use(context, input.mailbox);
     const found = (await original(context, mailbox, access, input.message)).attachments.find((file) => file.blobId === input.attachment);
     if (!found) throw new WorkspaceError("not_found", `The message has no file ${input.attachment}.`);
-    return { mailbox, access, file: found, bytes: await providerFor(mailbox.provider).download(context.workspace, access, found) };
+    const bytes = await providerFor(mailbox.provider).download(context.workspace, access, found);
+    if (deps.aiDisclosure && !isSelfHostedProvider(mailbox.provider) && bytes.byteLength <= 10 * 1024 * 1024) {
+      const result = await deps.aiDisclosure.inspectAndRecord({
+        workspace: context.workspace, resourceType: "mail.attachment", resourceId: externalFileKey(mailbox, input.message, found),
+        bytes, mediaType: found.type, filename: found.name, sourceOrigin: "uploaded",
+      }).catch(() => undefined);
+      if (result?.containsAiGenerated) {
+        const { standards, modelUse, generatedAt, humanEdited } = result;
+        const aiDisclosure = { containsAiGenerated: true, standards, modelUse, generatedAt, humanEdited };
+        return { mailbox, access, file: { ...found, aiDisclosure }, bytes };
+      }
+    }
+    return { mailbox, access, file: found, bytes };
   }
   /**
    * An attached message read, or why it is not (MAIL-040): an .eml with the platform's MIME reader, an Outlook .msg

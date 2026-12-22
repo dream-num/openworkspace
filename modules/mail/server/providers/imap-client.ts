@@ -351,6 +351,12 @@ export class ImapSession {
     if (!this.#exists) return { total: 0, rows: [] };
     // Deleted messages can await EXPUNGE. Keep the general search path for those sparse folders.
     if ((await this.search(["DELETED"])).length) return;
+    return this.sequenceWindow(position, limit);
+  }
+
+  /** Watches need only a tail, never an exact rank among messages waiting for EXPUNGE. */
+  async sequenceWindow(position: number, limit: number) {
+    if (this.#exists === undefined) throw new ServerUnreachable("The IMAP server did not report the folder size.");
     const end = this.#exists - position;
     const start = Math.max(1, end - limit + 1);
     const rows = end > 0 ? await this.fetchItems("FETCH " + start + ":" + end + " (UID FLAGS INTERNALDATE)") : [];

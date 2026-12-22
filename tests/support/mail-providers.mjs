@@ -46,7 +46,7 @@ const tokens = new Map(); // access token -> { provider, address }
 let importLifetime = 3600;
 const refreshes = new Map(); // refresh token -> { provider, address }
 const revoked = new Set(); // "provider address"
-const stats = { gmailRaw: 0, imapReads: 0, imapParts: 0, imapPrefixes: 0, imapWindows: 0, gmailLists: 0, gmailMessageReads: 0, refreshCalls: 0, revokeCalls: 0, revokedTokens: [] };
+const stats = { graphVersions: 0, imapSearches: 0, gmailRaw: 0, imapReads: 0, imapParts: 0, imapPrefixes: 0, imapWindows: 0, gmailLists: 0, gmailMessageReads: 0, refreshCalls: 0, revokeCalls: 0, revokedTokens: [] };
 
 // --- Messages -----------------------------------------------------------------------------------------------------
 let counter = 1;
@@ -113,7 +113,7 @@ const who = (address) => ({ emailAddress: { address, name: address.split("@")[0]
 const addressOf = (entry) => String(entry?.emailAddress?.address ?? "").toLowerCase();
 function outlookPut(address, fields, folder = "inbox") {
   const message = {
-    id: newId("m"), conversationId: newId("c"), internetMessageId: `<${randomUUID()}@outlook.stand-in.test>`, toRecipients: [], ccRecipients: [], bccRecipients: [], replyTo: [],
+    id: newId("m"), changeKey: randomUUID(), conversationId: newId("c"), internetMessageId: `<${randomUUID()}@outlook.stand-in.test>`, toRecipients: [], ccRecipients: [], bccRecipients: [], replyTo: [],
     // Graph gives the sent date in UTC, as it does the received one: the sender's offset does not come through.
     subject: "", body: { contentType: "text", content: "" }, receivedDateTime: new Date().toISOString(), sentDateTime: new Date().toISOString(), isRead: folder !== "inbox", isDraft: folder === "drafts",
     parentFolderId: folderId(address, folder), attachments: [], props: {}, ...fields,
@@ -404,6 +404,10 @@ async function graphApi(request, response, path, url) {
     found.sort((left, right) => right.receivedDateTime.localeCompare(left.receivedDateTime));
     const skip = Number(url.searchParams.get("$skip") ?? 0);
     const top = Number(url.searchParams.get("$top") ?? 10);
+    if (url.searchParams.get("$select") === "id,changeKey") {
+      stats.graphVersions++;
+      return json(response, 200, { value: found.slice(skip, skip + top).map(({ id, changeKey }) => ({ id, changeKey })), "@odata.count": found.length });
+    }
     return json(response, 200, { value: found.slice(skip, skip + top).map(message => ({ ...shown(message),
       ...(url.searchParams.get("$expand")?.includes("attachments") ? { attachments: message.attachments.map(({ contentBytes: _bytes, ...file }) => file) } : {}) })), ...(url.searchParams.get("$count") ? { "@odata.count": found.length } : {}) });
   }
@@ -424,6 +428,7 @@ async function graphApi(request, response, path, url) {
     if (request.method === "DELETE") { box.splice(box.indexOf(message), 1); return json(response, 204); }
     if (request.method === "PATCH") {
       const body = JSON.parse(await readBody(request));
+      message.changeKey = randomUUID();
       if (body.singleValueExtendedProperties) message.props = Object.fromEntries(body.singleValueExtendedProperties.map((entry) => [entry.id, entry.value]));
       for (const key of ["isRead", "flag", "subject", "toRecipients", "ccRecipients", "bccRecipients", "from"]) if (body[key] !== undefined) message[key] = body[key];
       if (body.body) message.body = { contentType: body.body.contentType.toLowerCase(), content: body.body.content };
@@ -441,6 +446,7 @@ async function graphApi(request, response, path, url) {
     // Graph moves a message to a folder by its id or well-known name, and answers it as it is there now.
     const body = JSON.parse(await readBody(request));
     const target = folderOf(String(body.destinationId)) ?? String(body.destinationId).split(":").pop();
+    message.changeKey = randomUUID();
     message.parentFolderId = folderId(mailbox, target);
     return json(response, 201, shown(message));
   }
@@ -519,7 +525,7 @@ const http = createServer(async (request, response) => {
       }
       return json(response, 200, { expired });
     }
-    if (path === "/control/stats" && request.method === "GET") return json(response, 200, { gmailRaw: stats.gmailRaw, imapReads: stats.imapReads, imapParts: stats.imapParts, imapPrefixes: stats.imapPrefixes, imapWindows: stats.imapWindows, gmailLists: stats.gmailLists, gmailMessageReads: stats.gmailMessageReads, refreshCalls: stats.refreshCalls, revokeCalls: stats.revokeCalls, revokedCount: stats.revokedTokens.length });
+    if (path === "/control/stats" && request.method === "GET") return json(response, 200, { graphVersions: stats.graphVersions, imapSearches: stats.imapSearches, gmailRaw: stats.gmailRaw, imapReads: stats.imapReads, imapParts: stats.imapParts, imapPrefixes: stats.imapPrefixes, imapWindows: stats.imapWindows, gmailLists: stats.gmailLists, gmailMessageReads: stats.gmailMessageReads, refreshCalls: stats.refreshCalls, revokeCalls: stats.revokeCalls, revokedCount: stats.revokedTokens.length });
     if (path === "/control/deliver" && request.method === "POST") {
       const body = JSON.parse(await readBody(request));
       const raw = body.raw ? Buffer.from(body.raw, "base64") : rawMessage({ from: body.from, to: [body.to], subject: body.subject, text: body.text, file: body.file });
@@ -528,7 +534,7 @@ const http = createServer(async (request, response) => {
         if (body.removeAfterList) message.removeAfterList = true;
         if (body.receivedAt !== undefined) message.internalDate = String(body.receivedAt);
       } else if (body.provider === "microsoft") outlookPut(body.to, { from: who(body.from), toRecipients: [who(body.to)], subject: body.subject, body: { contentType: "text", content: body.text }, attachments: body.attachments ?? [] });
-      else imapPut(body.to, "INBOX", raw);
+      else imapPut(body.to, "INBOX", raw, body.deleted ? ["\\Deleted"] : []);
       return json(response, 200, { delivered: true });
     }
     if (path === "/control/mailbox" && request.method === "GET") {
@@ -697,6 +703,7 @@ const imapServer = createTcp((socket) => {
         return write(`${tag} OK [READ-WRITE] SELECT completed`);
       }
       case "SEARCH": {
+        stats.imapSearches++;
         const found = box.folders[folder].filter((message) => imapMatch(message, list)).map((message) => message.uid);
         write(`* SEARCH${found.length ? ` ${found.join(" ")}` : ""}`);
         return write(`${tag} OK SEARCH completed`);

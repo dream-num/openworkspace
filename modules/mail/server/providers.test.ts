@@ -113,7 +113,7 @@ test("import consent, exchange and refresh keep the selected endpoints through a
   assert.equal(changedCalls, 0, "neither an authorization code nor a refresh token is posted to the alternate address");
 });
 
-function setUp(stand: { http: string }, overrides: Record<string, ConfigValue> = {}, secretValues: Record<string, string> = {}, now?: () => number, watchEveryMs?: number) {
+function setUp(stand: { http: string }, overrides: Record<string, ConfigValue> = {}, secretValues: Record<string, string> = {}, now?: () => number, watchEveryMs?: number, aiDisclosure?: Parameters<typeof createMail>[0]["aiDisclosure"]) {
   const values: Record<string, ConfigValue> = {
     "mail.imap.servers": ["127.0.0.1"], "mail.google.clientId": "org-app", "mail.microsoft.clientId": "org-app", "mail.microsoft.tenant": "contoso.test",
     "mail.google.authorizeEndpoint": `${stand.http}/google/authorize`, "mail.google.tokenEndpoint": `${stand.http}/google/token`, "mail.google.apiEndpoint": stand.http,
@@ -135,7 +135,7 @@ function setUp(stand: { http: string }, overrides: Record<string, ConfigValue> =
   microsoft = microsoftProvider(accounts.credentials);
   const providers = { gmail: gmailProvider(accounts.credentials), microsoft, imap };
   const mail = createMail({
-    settings, repository, events, audit, accounts, watchEveryMs, provider: nativeProvider(async () => undefined),
+    settings, repository, events, audit, accounts, watchEveryMs, aiDisclosure, provider: nativeProvider(async () => undefined),
     providers,
   });
   return { mail, accounts, repository, secrets, audit, published, settings, values, providers };
@@ -333,6 +333,7 @@ test("Smart sync checks closed inboxes once, skips history and respects policy a
   const grace = as("grace");
   const deliver = (subject: string) => control(stand, "deliver", { provider: "imap", to: GRACE, from: "other@example.com", subject, text: "Private body" });
   await deliver("Historical subject");
+  await control(stand, "deliver", { provider: "imap", to: GRACE, deleted: true, subject: "Awaiting EXPUNGE" });
   await accounts.addImap(grace, { address: GRACE, password: PASSWORD, ...imapServer(stand) });
   const alerts: string[] = [];
   let member = true;
@@ -370,6 +371,8 @@ test("Smart sync checks closed inboxes once, skips history and respects policy a
   assert.notEqual((await status())?.cursor, baseline.cursor);
   await worker.run();
   assert.equal(alerts.length, 1);
+  const stats = await (await fetch(stand.http + "/control/stats")).json() as { imapSearches: number };
+  assert.equal(stats.imapSearches, 0);
   await worker.stop();
   await deliver("After shutdown");
   await worker.run();
@@ -378,7 +381,12 @@ test("Smart sync checks closed inboxes once, skips history and respects policy a
 
 test("IMAP pages summaries and fetches a file only when downloaded", async t => {
   const stand = await launch(t);
-  const { accounts, mail, values } = setUp(stand);
+  const inspected: string[] = [];
+  const disclosure = {
+    async summariesFor() { return new Map(); },
+    async inspectAndRecord({ filename }: { filename: string }) { inspected.push(filename); return { containsAiGenerated: false }; },
+  } as unknown as Parameters<typeof createMail>[0]["aiDisclosure"];
+  const { accounts, mail, values } = setUp(stand, {}, {}, undefined, undefined, disclosure);
   const grace = as("grace");
   const stats = async () => await (await fetch(stand.http + "/control/stats")).json() as Record<string, number>;
   await accounts.addImap(grace, { address: GRACE, password: PASSWORD, ...imapServer(stand) });
@@ -401,9 +409,11 @@ test("IMAP pages summaries and fetches a file only when downloaded", async t => 
   assert.equal(reads.imapPrefixes, 3);
   assert.equal(reads.imapParts, 1);
   assert.equal(reads.imapReads, 0);
+  assert.deepEqual(inspected, []);
   const file = await mail.attachment(grace, { mailbox: GRACE, message, attachment: opened.messages[0].attachments[0].blobId });
   assert.equal(Buffer.from(file.content, "base64").length, 32_768);
   assert.equal((await stats()).imapReads, 1);
+  assert.deepEqual(inspected, ["report.txt"]);
   values["mail.sync.mode"] = "onDemand";
   await page();
   assert.equal((await stats()).imapPrefixes, 6);
@@ -563,6 +573,25 @@ test("MAT-06: a Gmail mailbox bound through the organization's application, read
   assert.equal((await mail.search(ada, { mailbox: "ada@gmail.test" })).messages.length, 1);
   // A mailbox Gmail delegates is opened only through the organization's service account, which is not set here, and says so.
   await assert.rejects(accounts.addShared(ada, { mailbox: "ada@gmail.test", address: "boss@gmail.test" }), (error: WorkspaceError) => error.code === "not_configured" && /service account/.test(error.message));
+});
+
+test("Microsoft 365 revalidates cached pages and conversations using change keys", async t => {
+  const stand = await launch(t);
+  const { mail, accounts } = setUp(stand);
+  const ada = as("ada");
+  const { account } = await accounts.finish(ada, await signIn((await accounts.connect(ada, { provider: "microsoft" })).authorizationUrl));
+  const mailbox = account.address;
+  await control(stand, "deliver", { provider: "microsoft", to: mailbox, from: "person@example.test", subject: "Brief", text: "Personal mail" });
+  const list = () => mail.search(ada, { mailbox, folder: "inbox" });
+  const first = (await list()).messages[0];
+  const open = () => mail.thread(ada, { mailbox, message: first.id });
+  assert.equal((await list()).messages[0].unread, true);
+  assert.equal((await open()).messages[0].text, "Personal mail");
+  assert.equal((await open()).messages[0].text, "Personal mail");
+  assert.equal((await (await fetch(stand.http + "/control/stats")).json() as { graphVersions: number }).graphVersions, 2);
+  await mail.mark(ada, { mailbox, messages: [first.id], seen: true });
+  assert.equal((await list()).messages[0].unread, false);
+  assert.equal((await open()).messages[0].unread, false);
 });
 
 test("MAT-07: a Microsoft 365 mailbox and a shared mailbox it gives, sent as where Microsoft allows and refused where it does not", async (t) => {

@@ -52,7 +52,7 @@ export function createInboxWorker({ repository, settings, accounts, providers, a
     }
 
     // A provider may rotate its token on refresh. Keep requests for the same mailbox sequential.
-    const page = await source.search(workspace, access, { folder: "inbox", limit: prior?.lastSyncedAt === undefined ? 50 : 10 });
+    const page = await source.search(workspace, access, { folder: "inbox", limit: prior?.lastSyncedAt === undefined ? 50 : 10 }, "background");
     const first = page.messages[0];
     const inbox = await source.inboxCounts?.(workspace, access);
     const previous = prior?.cursor ? page.messages.findIndex(message => message.id === prior.cursor) : -1;

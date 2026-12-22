@@ -285,17 +285,16 @@ export function imapProvider(credentials: MailCredentials) {
     async inboxChanges(workspace, access, limit) {
       return within(workspace, access, async session => {
         const validity = await session.select("INBOX");
-        const page = await session.window(0, limit);
-        const rows = page?.rows ?? await session.fetch((await session.search(["NOT", "DELETED"])).slice(-limit), "UID INTERNALDATE FLAGS");
+        const { rows } = await session.sequenceWindow(0, Math.max(25, limit));
         return rows.filter(row => !flagsOf(row).includes("\\deleted")).map(row => ({
           id: idOf({ folder: "INBOX", validity, uid: Number(row.get("UID")) }),
           receivedAt: Date.parse(String(row.get("INTERNALDATE"))) || 0,
-        })).sort((left, right) => placeOf(right.id).uid - placeOf(left.id).uid);
+        })).sort((left, right) => placeOf(right.id).uid - placeOf(left.id).uid).slice(0, limit);
       });
     },
-    async search(workspace, access, query): Promise<ProviderMailPage> {
+    async search(workspace, access, query, purpose): Promise<ProviderMailPage> {
       return within(workspace, access, async (session) => {
-        const listed = await session.list();
+        const listed = purpose === "background" ? [] : await session.list();
         const roles = rolesOf(listed);
         const where = places(query.folder ?? "inbox", roles, listed);
         const exact = query.after !== undefined || query.before !== undefined;
@@ -303,7 +302,9 @@ export function imapProvider(credentials: MailCredentials) {
         if (where.length === 1 && !exact && !query.from && !query.to && !query.subject && !query.body && !query.text) {
           const folder = where[0];
           const validity = await session.select(folder);
-          const page = await session.window(position, query.limit);
+          const page = purpose === "background"
+            ? await session.sequenceWindow(position, Math.max(25, query.limit))
+            : await session.window(position, query.limit);
           if (page) {
             const recent = query.folder === "inbox" ? await credentials.recent?.(workspace, access) : undefined;
             const headers = new Map<string, string>();
@@ -315,6 +316,7 @@ export function imapProvider(credentials: MailCredentials) {
               const id = idOf({ folder, validity, uid });
               const flags = flagsOf(row);
               if (!uid || flags.includes("\\deleted")) continue;
+              if (ids.length >= query.limit) break;
               ids.push(id);
               const cached = recent?.summary(id);
               if (!cached) { missing.push(uid); continue; }

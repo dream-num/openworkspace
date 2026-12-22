@@ -728,7 +728,7 @@ export interface MailProvider {
   /** Conditions the provider cannot answer on its server, each with why (MAIL-027). The rest it answers. */
   readonly unsupportedConditions?: Partial<Record<MailCondition, string>>;
   /** Finds mail in a folder or the whole mailbox, on the provider's server (MAIL-027), newest first. */
-  search(workspace: string, mailbox: MailboxAccess, query: MailSearch): Promise<ProviderMailPage>;
+  search(workspace: string, mailbox: MailboxAccess, query: MailSearch, purpose?: "background"): Promise<ProviderMailPage>;
   /** The conversation a message is in, or nothing when the mailbox has no such message. */
   thread(workspace: string, mailbox: MailboxAccess, message: string): Promise<MailThread | undefined>;
   /** Marks messages read or unread. */
