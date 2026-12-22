@@ -630,6 +630,7 @@ export default {
   "flows.event.transcription.transcript.ready": "转写文本已就绪",
   "flows.event.translation.automatic.changed": "自动翻译已更改",
   "flows.event.translation.document.created": "文档翻译已创建",
+  "flows.event.workspace.address.configured": "工作区访问地址设置已保存",
   "flows.event.workspace.cluster.enable.scheduled": "集群启用已安排",
   "flows.event.workspace.cluster.enabled": "集群已启用",
   "flows.event.workspace.cluster.node.joined": "集群节点已加入",

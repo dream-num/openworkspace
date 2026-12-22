@@ -676,6 +676,7 @@ export default {
   "flows.actionDescription.meet.call.answer.agent": "收到来电或会议邀请时，派个人智能体代为接听。",
   "flows.actionDescription.meet.call.start": "从会议应用向一人或多人发起通话。",
   "flows.actionDescription.meet.external.invite": "向其他组织的外部参会人发送邀请。",
+  "flows.actionDescription.meet.guestlink.revoke": "停用共享访客链接并移除通过此链接入会的访客，保留个人邀请。",
   "flows.actionDescription.meet.external.revoke": "撤销外部参会人的邀请，取消其加入资格。",
   "flows.actionDescription.meet.file.list": "列出通话期间发送的云端硬盘文件标识。",
   "flows.actionDescription.meet.followup.check": "检查行动项的进度，判断哪些事项需要跟进。",

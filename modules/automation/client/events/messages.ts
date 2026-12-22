@@ -630,6 +630,7 @@ export default {
   "flows.event.transcription.transcript.ready": "Transcript ready",
   "flows.event.translation.automatic.changed": "Automatic translation changed",
   "flows.event.translation.document.created": "Document translation created",
+  "flows.event.workspace.address.configured": "Workspace address settings saved",
   "flows.event.workspace.cluster.enable.scheduled": "Cluster activation scheduled",
   "flows.event.workspace.cluster.enabled": "Cluster enabled",
   "flows.event.workspace.cluster.node.joined": "Cluster node joined",
