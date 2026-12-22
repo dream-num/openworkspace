@@ -4,7 +4,7 @@ Status: accepted, 2026-11-21.
 
 ## Context
 
-The owner wants the workspace on phones: first as the web page, later as iOS and Android apps built in repositories of their own. Univer, which draws every editor, already solves the phone inside its products: each product and most features have a mobile interface, registered in place of the desktop one under the same name (53 such plugins in Univer 1.5.2). Its editors have no native SDK.
+The workspace targets phones first through the web page and later through iOS and Android apps built in repositories of their own. Univer, which draws every editor, already solves the phone inside its products: each product and most features have a mobile interface, registered in place of the desktop one under the same name (53 such plugins in Univer 1.5.2). Its editors have no native SDK.
 
 ## Decision
 

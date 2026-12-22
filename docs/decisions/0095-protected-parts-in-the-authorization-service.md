@@ -1,6 +1,6 @@
 # 0095 Protected parts of a document keep their grants in the one authorization service; the SDK keeps only which part is protected
 
-Date: 2026-12-10. Status: accepted, by the owner's decision of that day; its design questions settled by the owner on 2026-12-11, and what was left open on 2026-12-12 (both below); built by PP1. Amends [design/permissions.md](../design/permissions.md#7-where-it-is-enforced), section 7, "Protected parts". Applies [decision 0076](0076-roles-approvals-forms-learning-data.md) (one authorization model across every app).
+Date: 2026-12-10. Status: accepted; its design questions settled on 2026-12-11, and what was left open on 2026-12-12 (both below); built by PP1. Amends [design/permissions.md](../design/permissions.md#7-where-it-is-enforced), section 7, "Protected parts". Applies [decision 0076](0076-roles-approvals-forms-learning-data.md) (one authorization model across every app).
 
 ## Context
 
@@ -17,11 +17,11 @@ These are not the protected files of [decision 0044](0044-protected-files-in-app
 3. **A grant on a part is a narrowing under the file.** It limits what someone who may edit the document may change in that part, and never widens what the file allows: a viewer of the document gains nothing from a grant on a part, and someone who loses the file loses its parts.
 4. **The SDK asks per object.** In the page its permission service asks the server for each protected object, and on the server the collaboration service asks before it accepts a change to one, each participant as themselves (DOC-05). The answer comes from the authorization service on every way in (AUTH-07).
 5. **The people come from the directory.** The dialog that sets who may change a part uses the shared people picker (decision 0030), not a list of the SDK's own.
-6. **The stage of a decision this serves** (decision 0084, section 5): `prepare`, since the parts of a sheet or a brief that others rely on are kept from change while the rest is worked on. Proposed with this record; the owner confirms it on its pull request.
+6. **The stage of a decision this serves** (decision 0084, section 5): `prepare`, since the parts of a sheet or a brief that others rely on are kept from change while the rest is worked on. Proposed with this record.
 
 ## Settled on 2026-12-11
 
-The owner answered the design questions of PP1 on [#1294](https://github.com/dream-num/openworkspace/issues/1294):
+The PP1 design answers are recorded on [#1294](https://github.com/dream-num/openworkspace/issues/1294):
 
 1. The layer is generic: the authorization service keeps parts of any resource and knows nothing of Office. How resources that exist today are decided does not change.
 2. Only the file's owner passes a part's line without a grant. A manager of the file is limited until named.
@@ -32,7 +32,7 @@ The owner answered the design questions of PP1 on [#1294](https://github.com/dre
 
 ## Settled on 2026-12-12
 
-The owner answered the questions PP1 had left open:
+These decisions address PP1's remaining questions.
 
 1. **Whoever sets a protection is the owner of that part.** They change it, remove it, name people on it, answer requests and make new ones, also by an undo and through every channel. The file's owner is limited by no protection. Only people who may edit the file set one, and somebody who loses edit access to the file loses the part's management with it. This replaces the reading of 2026-12-11 under which an editor who made a part did not manage it.
 2. **A move is no copy.** Moving a file to another owner or to a shared drive is allowed whatever its parts, and the parts and their people go with it. Export, template, translation, forwarding, publishing and keeping a draft as a copy stay refused for whoever may not have the whole.
@@ -45,11 +45,11 @@ What follows from the first answer, settled with it:
 - **A copy's parts are whoever's made the copy**, in a shared drive too, whoever opens it first.
 - **Protections a document held before its parts were kept** do not say who set them. They are the file's owner's, and in a shared drive nobody's but its managers' to manage.
 
-Google's rule, which the owner named as the one to follow, from public documentation, not measured:
+Google's documentation describes the following behavior. It was not measured directly.
 
 - Owners and editors of a spreadsheet both decide who may edit ranges and sheets; an editor cannot take an owner's permission away; viewers and commenters change nothing ([Protect, hide, and edit sheets](https://support.google.com/docs/answer/1218656?hl=en)). The same here.
 - The spreadsheet's owner always edits protected ranges, and neither the owner nor the person running a script can be taken off a protection by it ([Apps Script, Protection](https://developers.google.com/apps-script/reference/spreadsheet/protection)). Here the owner always passes, and a part's maker stays on it while they may edit the file.
-- Reading who a protection names takes edit permission on the protected range, and the reference's examples remove a protection once the person is found to have it (the same page). So an editor named on a range appears to be able to change and remove its protection. **Here they may not**: the owner's sentence gives the part to whoever set it, and where the two differ it wins. Someone a part names changes what it covers.
+- Reading who a protection names takes edit permission on the protected range, and the reference's examples remove a protection once the person is found to have it (the same page). So an editor named on a range appears to be able to change and remove its protection. In Open Workspace, only the person who set the protection manages it. Someone a part names changes what it covers.
 - What becomes of a protection whose maker has left is not documented.
 
 ## Alternatives refused

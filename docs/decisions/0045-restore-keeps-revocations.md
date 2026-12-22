@@ -1,12 +1,12 @@
 # 0045 A restore starts held, invalidates every session, and applies again the revocations a journal outside the machine kept
 
-Date: 2026-11-22. Status: accepted, by the owner's plan for the first enterprise release and answer of that day.
+Date: 2026-11-22. Status: accepted.
 
 ## Context
 
-The owner's plan asks that restoring a backup check the latest membership and revocations and issue sessions again, so that an old backup does not reopen access taken away since ([requirements-enterprise-release.md](../requirements-enterprise-release.md), section 2.4). A backup holds the state of its moment; a share taken back an hour later is not in it, and nothing restored from it can know. Today the guide backs up by copying the data directory with the server stopped, or with `pg_dump` beside it ([installation](../guides/installation.md#backing-up)).
+Restoring a backup must check the latest membership and revocations and issue sessions again, so that an old backup does not reopen access taken away since ([requirements-enterprise-release.md](../requirements-enterprise-release.md), section 2.4). A backup holds the state of its moment; a share taken back an hour later is not in it, and nothing restored from it can know. Today the guide backs up by copying the data directory with the server stopped, or with `pg_dump` beside it ([installation](../guides/installation.md#backing-up)).
 
-The choices were to invalidate everything on restore and let administrators check revocations again by hand from an audit that was itself restored, or to keep revocations somewhere the backup does not hold. The owner chose the second.
+The choices were to invalidate everything on restore and let administrators check revocations again by hand from an audit that was itself restored, or to keep revocations somewhere the backup does not hold. The second option meets this requirement.
 
 ## Decision
 

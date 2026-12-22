@@ -1,10 +1,10 @@
 # 0097 The call stays in the tab, held by the shell, and a tab is in one call
 
-Date: 2026-12-11. Status: accepted, by the owner. Extends [decision 0096](0096-chat-captures-beyond-google-chat.md) (one capture source, and what keeps running across pages) and keeps to [decision 0006](0006-chat-and-meet-built-here.md) (Meet built here).
+Date: 2026-12-11. Status: accepted. Extends [decision 0096](0096-chat-captures-beyond-google-chat.md) (one capture source, and what keeps running across pages) and keeps to [decision 0006](0006-chat-and-meet-built-here.md) (Meet built here).
 
 ## Context
 
-The workspace shows every app in one tab: a link to a Doc in a meeting's chat, a file a person is asked to look at, the Drive a person goes to for something to present, all change the page. Until now a meeting's room was part of Meet's page, so changing the page unmounted the room, stopped capture and left the call. The owner asked on 2026-12-10 that the call go on while the person moves in the workspace, with the controls of the call at hand, and that a screen recording in Chat follow the person the same way.
+The workspace shows every app in one tab: a link to a Doc in a meeting's chat, a file a person is asked to look at, the Drive a person goes to for something to present, all change the page. Until now a meeting's room was part of Meet's page, so changing the page unmounted the room, stopped capture and left the call. The call and its controls should remain available across pages, as should a screen recording started in Chat.
 
 Google Meet keeps a meeting in a tab of its own, so the other Google apps never replace it; its answer to working beside a call is picture-in-picture (MC2). The workspace's apps share one tab, so the call has to be kept by the tab itself.
 
@@ -28,4 +28,4 @@ Google Meet keeps a meeting in a tab of its own, so the other Google apps never 
 - Any module can keep a part across pages the same way; Chat's screen recording is the next (CAP-003).
 - A part kept by the shell draws in the dock with the shell's stylesheets around it, not its page's: its styles may not depend on its page's ancestors.
 - Reloading the page still ends what was kept; Meet joins again as before.
-- The docked call has not been compared with a Google product yet: that needs a Google Meet call joined in the test workspace, which asks for the camera and the microphone, and only the owner may allow those ([ui/meet.md](../ui/meet.md#the-call-while-elsewhere-mc1)).
+- The docked call has not been compared with a Google product yet: that needs a Google Meet call joined in the test workspace, which asks for the camera and the microphone ([ui/meet.md](../ui/meet.md#the-call-while-elsewhere-mc1)).

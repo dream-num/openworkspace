@@ -1,6 +1,6 @@
 # 0052 Notifications: kept as what happened and rendered per reader, told once by a business key, pushed by providers of the workspace's own
 
-Date: 2026-11-22. Status: accepted with K3, for the owner to confirm on its pull request.
+Date: 2026-11-22. Status: accepted with K3.
 
 ## Context
 

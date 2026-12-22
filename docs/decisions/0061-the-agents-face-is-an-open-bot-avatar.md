@@ -1,10 +1,10 @@
 # 0061 An agent's face is an object with eyes, drawn and moved by Open Bot Avatar
 
-Date: 2026-11-23. Status: accepted, by the owner's request of that day. Supersedes points 1 to 3 of [decision 0058](0058-the-agents-face-is-gaze-and-alive.md) and point 1 of [decision 0060](0060-the-agents-face-can-be-adjusted.md). Point 4 of 0058 (one component) and its point 5 (name and character), and points 2 and 3 of 0060 (no upload, where the face is changed), stand.
+Date: 2026-11-23. Status: accepted. Supersedes points 1 to 3 of [decision 0058](0058-the-agents-face-is-gaze-and-alive.md) and point 1 of [decision 0060](0060-the-agents-face-can-be-adjusted.md). Point 4 of 0058 (one component) and its point 5 (name and character), and points 2 and 3 of 0060 (no upload, where the face is changed), stand.
 
 ## Context
 
-Decision 0058 took the DiceBear style Gaze for the picture and Awesome Agent Avatars for its motion; decision 0060 let a person adjust the face within that style. Later the same day the owner asked for another library instead, [Open Bot Avatar](https://dominikscholz.github.io/open-bot-avatar/), and for the requirements to be gone through again with it.
+Decision 0058 took the DiceBear style Gaze for the picture and Awesome Agent Avatars for its motion; decision 0060 let a person adjust the face within that style. The revised requirements use [Open Bot Avatar](https://dominikscholz.github.io/open-bot-avatar/) instead.
 
 It was read the same evening: the package `open-bot-avatar` 0.3.1 from the public registry, its [repository](https://github.com/DominikScholz/open-bot-avatar) at commit `630f60f7`, and stills of every shape and state drawn with the package itself.
 
@@ -30,7 +30,7 @@ It was read the same evening: the package `open-bot-avatar` 0.3.1 from the publi
 
 ## Alternatives
 
-- Keeping Gaze and its motion engine. They offer eleven states and more variety from a seed, and DiceBear is older. Not chosen, by the owner's choice; and here one package does both jobs, a face is an object one can name, "the mug", and a new shape is a small file of data.
+- Keeping Gaze and its motion engine. They offer eleven states and more variety from a seed, and DiceBear is older. Here one package does both jobs, a face is an object one can name, "the mug", and a new shape is a small file of data.
 - Copying the source into the repository instead of taking the package. Not chosen while releases keep coming; [decision 0005](0005-public-releases-only.md) prefers what the registry released. The license allows it should the project stop.
 - Waiting for a version 1. Not chosen: the one component and the pinned version carry the risk, and the kept stills show what an upgrade changes.
 

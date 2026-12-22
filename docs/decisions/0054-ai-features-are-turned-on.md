@@ -6,7 +6,7 @@ Date: 2026-11-23. Status: accepted (point 2 superseded on 2026-12-06 by [decisio
 
 [Decision 0018](0018-models.md) gave each kind of use a default model, "so that one connection is enough to begin", and A1 built it that way: a use is on unless an administrator turns it off, and without an assignment it takes its kind's default (AI-01). An administrator who adds one connection and picks the defaults has thereby started every AI feature of every installed module, among them ones that send data without anyone asking, such as indexing for search or transcripts of voice messages, and a module installed later starts its own the same way.
 
-Asked on 2026-11-23 whether translation should count as configured as soon as any default model exists ([decision 0053](0053-automatic-translation-and-dedicated-services.md)), the owner said that configuring it explicitly is the more reasonable way: an administrator has to know what is happening, and configuring a model must not switch on many capabilities by itself. The owner accepted the proposal below and added that some features may well be on from the first set-up, with a default model chosen, but as a shortcut for the administrator, not as how Admin is built.
+Translation ([decision 0053](0053-automatic-translation-and-dedicated-services.md)) needs an explicit setting. An administrator has to know what is happening, and configuring a model must not switch on many capabilities by itself. Some features may be on from the first set-up, with a default model chosen, but as a shortcut for the administrator, not as how Admin is built.
 
 ## Decision
 
@@ -20,7 +20,7 @@ Asked on 2026-11-23 whether translation should count as configured as soon as an
 
 ## Alternatives
 
-- Every use on by default with the default of its kind, as built. Not chosen, for the reason the owner gave.
+- Every use on by default with the default of its kind, as built. This would enable features without an administrator's knowledge.
 - No defaults at all: an administrator assigns a model to each use. Not chosen: it is the same decision made twenty times, and the proposal costs nothing since it still has to be confirmed.
 - A switch per use and no features. Not chosen: an administrator decides about "Copilot" or "translation in Chat", not about `copilot.fast`; the uses stay visible inside a feature for whoever wants a different model for one of them.
 

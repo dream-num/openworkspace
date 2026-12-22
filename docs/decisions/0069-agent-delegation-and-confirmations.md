@@ -1,6 +1,6 @@
 # 0069 Agents act by grants bound to acts and resources, confirmed acts are fingerprinted, and refusals say the way out
 
-Date: 2026-11-26. Status: accepted, by the owner's statement and answers of that day ([requirements-agent-permissions.md](../requirements-agent-permissions.md), section 11). Extends [decision 0042](0042-agent-permissions.md) (the levels of the agent's rules) and [decision 0056](0056-service-accounts-and-consent.md) (service accounts and consent); replaces neither.
+Date: 2026-11-26. Status: accepted ([requirements-agent-permissions.md](../requirements-agent-permissions.md), section 11). Extends [decision 0042](0042-agent-permissions.md) (the levels of the agent's rules) and [decision 0056](0056-service-accounts-and-consent.md) (service accounts and consent); replaces neither.
 
 ## Context
 

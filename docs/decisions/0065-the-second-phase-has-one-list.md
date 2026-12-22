@@ -1,12 +1,12 @@
 # 0065 What is left to the second phase is kept in one list; the cloud run of shared storage joins it
 
-Date: 2026-11-24. Status: accepted, by the owner's answer of that day. Adds to [decision 0064](0064-load-figures-wait-for-the-second-phase.md).
+Date: 2026-11-24. Status: accepted. Adds to [decision 0064](0064-load-figures-wait-for-the-second-phase.md).
 
 ## Context
 
 Shared storage (N1) is built: `BlobStorage` on the data directory and on an S3-compatible store, Drive's bytes and the Univer SDK's files and sheet blocks on it, and the move from one to the other. AT-14 passes on a directory and on SeaweedFS, in CI. The package also asks for one run on a cloud store. That run is ready, the workflow **Cloud store qualification** (`.github/workflows/storage-cloud.yml`), and needs what the repository does not hold: a bucket kept for tests and a key pair for it.
 
-Asked whether to provide a bucket now or to treat the run as the two load figures were treated, the owner answered that it is planned for the second phase, and asked for one record of everything the second phase holds.
+The bucket test belongs in phase 2 alongside the two load measurements. A single record should track the work deferred to that phase.
 
 ## Decision
 

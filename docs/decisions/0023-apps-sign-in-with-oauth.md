@@ -4,7 +4,7 @@ Date: 2026-11-21. Status: accepted; [decision 0056](0056-service-accounts-and-co
 
 ## Context
 
-K1 makes the workspace an authorization server for its own apps, outside MCP clients and the command line (MCP-03, AG-02 to AG-04, EXT-05). The design left open whether people may also make personal access tokens, and the MCP clients people use (Claude Desktop, Cursor and the like) expect to register themselves. The owner of the project decided both on 2026-11-21: OAuth only, without personal access tokens; any app may register, and administrators may restrict which ones their organization's people use.
+K1 makes the workspace an authorization server for its own apps, outside MCP clients and the command line (MCP-03, AG-02 to AG-04, EXT-05). The design left open whether people may also make personal access tokens, and the MCP clients people use (Claude Desktop, Cursor and the like) expect to register themselves. The decision on 2026-11-21 was OAuth only, without personal access tokens; any app may register, and administrators may restrict which ones their organization's people use.
 
 The other choices were opaque tokens or signed ones (JWT), and what an administrator's grant to an app carries.
 

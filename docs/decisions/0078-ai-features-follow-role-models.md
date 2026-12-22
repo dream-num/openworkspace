@@ -1,6 +1,6 @@
 # 0078 AI features follow the model of their role
 
-Date: 2026-12-06. Status: accepted, by the owner's supplementary requirements of 2026-12-06 (second supplement, Part R.2 and Part P.2 item 4). Supersedes point 2 of [decision 0054](0054-ai-features-are-turned-on.md) while keeping point 1 unchanged.
+Date: 2026-12-06. Status: accepted (second supplement, Part R.2 and Part P.2 item 4). Supersedes point 2 of [decision 0054](0054-ai-features-are-turned-on.md) while keeping point 1 unchanged.
 
 ## Context
 
@@ -30,7 +30,7 @@ In practice, Open Workspace now declares roughly 40 model uses across roughly 36
 
 - **Keep static model copies on every use (status quo of decision 0054 point 2):** Forces up to 40 repetitive edits when changing the main model and fragments release diffs, rollouts, and A/B experiments.
 - **Auto-enable features as soon as a role model is set:** Violates point 1 of decision 0054 and starts background features (indexing, transcription, proactive work) without explicit administrator consent.
-- **Maintain a separate per-department role table outside releases:** Allows departments to drift out of sync with sandbox replay and rollback history, violating the owner's condition that releases keep rollouts and experiments whole.
+- **Maintain a separate per-department role table outside releases:** Allows departments to drift out of sync with sandbox replay and rollback history, violating the requirement to keep rollouts and experiments whole across releases.
 
 ## Consequences
 

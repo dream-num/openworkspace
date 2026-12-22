@@ -1,10 +1,10 @@
 # 0025 One voice input for every composer; its engines are uses of the models module, reached through the server; speaking ends in sending
 
-Date: 2026-11-21. Status: accepted, by the owner's answers of that day.
+Date: 2026-11-21. Status: accepted.
 
 ## Context
 
-The owner asked on 2026-11-21 that Copilot and Chat both take voice input, that the speech recognition behind it be a model or an API that can be configured, and that what is said be sent as soon as the person finishes, taking Gemini and Google Chat as the reference ([requirements-voice-input.md](../requirements-voice-input.md)). Several things could be built more than one way:
+Copilot and Chat both need voice input with configurable speech recognition through a model or an API. Like Gemini and Google Chat, they should send the message when the person finishes speaking ([requirements-voice-input.md](../requirements-voice-input.md)). Several things could be built more than one way:
 
 - whether each module builds its own voice input or the platform offers one;
 - whether the speech engine is configured in the voice input's own settings or as a use of the models module ([decision 0018](0018-models.md));

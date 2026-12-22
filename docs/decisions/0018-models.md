@@ -6,7 +6,7 @@ Date: 2026-11-21. Status: accepted; point 7, and the place of machine translatio
 
 Copilot, translation, transcription, minutes, writing help in the editors, search, flows and Sites all need models. Until now the documents gave each its own setting: `WORKSPACE_TRANSCRIPTION_URL` and `WORKSPACE_MINUTES_MODEL` in the requirements on calls, a key for a model provider under Copilot in the preparation, and a `ModelProvider` row in the architecture with nothing behind it. The requirements ask that tools and models can be extended and replaced (AG-05, COP-08), that a person sets their assistant within what the organization allows (COP-07), that limits are narrowed level by level (CFG-04), that keys stay secret (CFG-05, NFR-02), and that data goes only where the organization's region allows (GLB-054 to GLB-057).
 
-On 2026-11-21 the owner of the project asked whether an SDK could configure the mainstream models and relays such as OpenRouter, with an administrator configuring them visually per module (translation, Copilot, transcription, minutes and the rest), and with a module for models deployed privately. Asked four questions, the owner chose:
+Administrators need to configure models for translation, Copilot, transcription, minutes and other uses. The integration must support mainstream providers, relays such as OpenRouter and privately deployed models. This raised four choices for the SDK and configuration interface.
 
 1. The Vercel AI SDK, behind the workspace's own contract.
 2. For private models, both: the company's own model servers first, and an optional local model service of this project.

@@ -1,6 +1,6 @@
 # 0046 Old mail is brought in beside the native mail server, behind a task of the mail module that owns its access, progress and checks
 
-Date: 2026-11-22 (updated for [0105](0105-native-rust-mail-engine.md)). Status: accepted, by the owner's supplement on Mail of that day.
+Date: 2026-11-22 (updated for [0105](0105-native-rust-mail-engine.md)). Status: accepted.
 
 ## Context
 
