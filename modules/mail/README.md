@@ -19,6 +19,16 @@ The composer labels each file as an attachment or a Drive link and shows its fil
 
 Message rows show attachment names and accessible Drive files under the subject. A file opens directly from the list. Mailbox actions are available on hover, keyboard focus or the phone’s message menu.
 
+## Mail setup
+
+In Admin › Apps › Mail, open **Configuration guide**. These paths can coexist.
+
+- **Connect existing mailboxes** keeps the provider’s MX and filtering. Enable the provider and, for IMAP, allow the incoming and outgoing hosts. Suggesting servers is optional. Each member opens Mail › Add a mailbox, selects the work mailbox, checks the proposed address and signs in or enters a personal app password.
+- **Host mailboxes in OWS** checks domain ownership, links to the existing server and member assignment pages, and walks through inbound routing and outbound SMTP separately. Members with an assigned mailbox can open Mail directly. The deployment operator owns the [SMTP listener and optional scanners](../../services/mail/README.md). The DNS operator changes MX only after confirming forwarding, access rules and a pilot mailbox.
+- **Send system notifications only** uses the sender and test in Workspace mail. It does not create mailboxes or change employee delivery.
+
+The guide shows the selected incoming path as a plan. It cannot verify gateway firewall rules, scanner availability or that an external test message reached a recipient. See the [setup interaction](../../docs/ui/mail.md#mail-setup) and [administrator runbook](skills/admin-mail-providers/SKILL.md).
+
 ## Owns
 
 - The mail contract and its four providers: native `open-workspace-mail`, Gmail, Microsoft 365, IMAP with SMTP

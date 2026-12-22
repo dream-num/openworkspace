@@ -1247,7 +1247,7 @@ export default function WebMail({ app, route }: AppPageProps) {
       : settingsDialog.type === "access" ? <ClientAccessDialog key={current.address} mailbox={current.address} onClose={closeSettings}/>
       : settingsDialog.type === "aliases" ? <AliasesDialog key={current.address} mailbox={current.address} onClose={closeSettings}/>
       : <PersonalImportDialog key={current.address} mailbox={current.address} onClose={closeSettings}/>}</Suspense>
-    : adding && <AddMailbox options={status.connect ?? []} mailboxes={mailboxes} reconnect={adding.reconnect} onClose={() => setAdding(undefined)} onAdded={added}/>;
+    : adding && <AddMailbox email={who?.principal?.user.email} options={status.connect ?? []} mailboxes={mailboxes} reconnect={adding.reconnect} onClose={() => setAdding(undefined)} onAdded={added}/>;
   const said = connectSaid && <p className="ml-problem" role="alert">{t(`mail.web.connect.${["denied", "unknown", "expired"].includes(connectSaid) ? connectSaid : "failed"}`)}</p>;
   if (!mailboxes.length && !place.mailbox && !meet) {
     const off = status.mode === "off" && !canAdd;

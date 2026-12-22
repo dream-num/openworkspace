@@ -304,6 +304,9 @@
 .ml-providers { display: grid; gap: 12px; }
 .ml-providers .ml-outlined { width: 100%; justify-content: center; }
 .ml-add-form { display: grid; gap: 4px; }
+.ml-add-form details { min-inline-size: 0; }
+.ml-add-form summary { cursor: pointer; overflow-wrap: anywhere; padding-block: 8px; color: var(--ow-color-primary); }
+.ml-providers .ow-ui-btn { inline-size: 100%; }
 .ml-servers { display: grid; gap: 4px; margin: 8px 0 0; padding: 8px 0 0; border: 0; border-top: 1px solid var(--ow-color-divider-soft); }
 .ml-servers legend { padding: 0; color: var(--ow-color-on-surface); font: 500 14px/20px var(--ow-font-family-display); }
 .ml-choice { display: flex; align-items: center; gap: 8px; min-height: 32px; color: var(--ow-color-on-surface); font: 400 14px/20px var(--ow-font-family-body); }

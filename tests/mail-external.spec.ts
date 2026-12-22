@@ -1,7 +1,7 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { createInterface } from "node:readline";
 import { expect, test, type Page } from "@playwright/test";
-import { call, closeAccounts, prepareAccounts, visit } from "./support/accounts";
+import { call, closeAccounts, prepareAccounts, setAccountLanguage, visit } from "./support/accounts";
 
 /*
  * BP40 — External mail accounts (MAT-EXT-02): Admin toggles `mail.externalAccounts.allowed` and provider allowlist;
@@ -42,6 +42,108 @@ async function saveSetting(page: Page, name: string, value: string) {
   await row.getByRole("button", { name: "Save", exact: true }).click();
   await expect(change).toBeVisible();
 }
+
+test("MAIL-010: Mail setup explains incoming routes, preserves saved settings and separates notifications", async ({ browser }) => {
+  const accounts = await prepareAccounts(browser);
+  const [admin] = accounts;
+  const domain = `setup-${Date.now()}.example.test`;
+  try {
+    await visit(admin, "#/admin/p/mail.settings/overview");
+    await admin.getByRole("link", { name: "Start setup" }).click();
+    await admin.getByRole("radio", { name: /Host mailboxes in OWS/ }).check();
+    const guide = admin.getByRole("navigation", { name: "Setup steps" });
+    await guide.getByRole("button", { name: /Domain and people/ }).click();
+    await admin.getByRole("textbox", { name: "New domain" }).fill(domain);
+    await admin.getByRole("button", { name: "Add domain" }).click();
+    await expect(admin.getByText(/^open-workspace-verification=/)).toBeVisible();
+    await expect(admin.getByRole("button", { name: "Verify domain" })).toBeEnabled();
+    await guide.getByRole("button", { name: /Incoming mail/ }).click();
+    await expect(admin.getByText(domain, { exact: true })).toBeVisible();
+    const gateway = admin.getByRole("button", { name: /Help for .*security gateway/ });
+    await gateway.hover();
+    await expect(admin.getByRole("tooltip")).toContainText("Amazon SES Mail Manager");
+    await admin.keyboard.press("Escape");
+    const scanner = admin.getByRole("button", { name: /Help for .*scanning services/ });
+    await scanner.focus();
+    await expect(admin.getByRole("tooltip")).toContainText("ClamAV");
+    await admin.keyboard.press("Escape");
+    await scanner.click();
+    await expect(scanner).toHaveAttribute("aria-expanded", "true");
+    await expect(admin.getByRole("radio", { name: "Use a security gateway" })).toBeChecked();
+    await admin.getByRole("radio", { name: "Connect scanning services" }).check();
+    await expect(admin.getByRole("group", { name: "Mail flow" })).toContainText("Scan result");
+    await expect(admin.getByText(/WORKSPACE_MAIL_CLAMAV_ADDR/)).toBeHidden();
+    await admin.getByText("Advanced settings · Scanner configuration").click();
+    await expect(admin.getByText(/WORKSPACE_MAIL_CLAMAV_ADDR/)).toBeVisible();
+    await admin.getByRole("radio", { name: "Internal mail only" }).check();
+    await expect(guide.getByRole("button", { name: /Outgoing mail/ })).toHaveCount(0);
+    await admin.getByRole("radio", { name: "Receive directly" }).check();
+    await guide.getByRole("button", { name: /Outgoing mail/ }).click();
+    await admin.getByRole("radio", { name: "Use an SMTP relay" }).check();
+    await expect(admin.getByText(/Advanced settings ·/)).toBeVisible();
+    await expect(admin.getByRole("spinbutton", { name: "Port" })).toBeHidden();
+    await admin.getByRole("textbox", { name: "Gateway host" }).fill("relay.example.test");
+    await expect(admin.getByRole("button", { name: "Next", exact: true })).toBeDisabled();
+    await admin.getByRole("button", { name: "Discard changes" }).click();
+    await guide.getByRole("button", { name: /Purpose/ }).click();
+    await admin.getByRole("radio", { name: /Send system notifications only/ }).check();
+    await admin.getByRole("button", { name: "Next", exact: true }).click();
+    await expect(admin.getByRole("link", { name: "Open Workspace mail" })).toHaveAttribute("href", "#/admin/p/outbound.settings");
+    await admin.setViewportSize({ width: 390, height: 844 });
+    await setAccountLanguage(admin, "zh-CN");
+    await visit(admin, "#/admin/p/mail.settings/setup");
+    await admin.getByRole("radio", { name: /由 OWS 托管邮箱/ }).check();
+    await admin.getByRole("button", { name: /收信与安全/ }).click();
+    await admin.getByRole("button", { name: /了解.*检测服务/ }).click();
+    await expect(admin.getByText(/Rspamd.*ClamAV/).first()).toBeVisible();
+    expect(await admin.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  } finally {
+    await call(admin, "organization.domain.remove", { domain }).catch(() => undefined);
+    await setAccountLanguage(admin, "en-US");
+    await closeAccounts(accounts);
+  }
+});
+
+test("MAIL-007: an administrator suggests approved servers and an employee can still choose manual setup", async ({ browser }) => {
+  const accounts = await prepareAccounts(browser, "Ada Lovelace");
+  const [admin, member] = accounts;
+  try {
+    await setting(admin, "mail.imap.servers", ["legacy.example.test"]);
+    await visit(admin, "#/admin/p/mail.settings/setup");
+    await admin.getByRole("radio", { name: /Connect existing mailboxes/ }).check();
+    await admin.getByRole("button", { name: "Next", exact: true }).click();
+    await admin.getByRole("radio", { name: /Provider sign-in/ }).check();
+    await expect(admin.getByText(/workspace-api\/mail\/oauth\/callback/)).toBeVisible();
+    await admin.getByRole("radio", { name: "App password" }).check();
+    await admin.getByRole("textbox", { name: "Incoming mail (IMAP)", exact: true }).fill("imap.example.test");
+    await admin.getByRole("textbox", { name: "Outgoing mail (SMTP)", exact: true }).fill("smtp.example.test");
+    await admin.getByRole("button", { name: "Add hosts to allowlist" }).click();
+    await expect(admin.getByText("legacy.example.test, imap.example.test, smtp.example.test")).toBeVisible();
+    await admin.getByRole("button", { name: "Save suggested servers" }).click();
+    await expect(admin.getByRole("button", { name: "Remove suggestion" })).toBeVisible();
+    await visit(member, "#/mail?setup=1");
+    const dialog = member.getByRole("dialog", { name: "Add a mailbox" });
+    await dialog.getByRole("button", { name: "Connect my work mailbox" }).click();
+    await expect(dialog.getByLabel("Email address")).toHaveValue("ada@example.com");
+    await expect(dialog.getByLabel("Password for apps")).toHaveValue("");
+    await expect(dialog.getByRole("group", { name: "Incoming mail (IMAP)" })).toBeHidden();
+    await dialog.getByText(/Advanced settings/).click();
+    await expect(dialog.getByRole("group", { name: "Incoming mail (IMAP)" }).getByLabel("Server")).toHaveValue("imap.example.test");
+    await expect(dialog.getByRole("group", { name: "Outgoing mail (SMTP)" }).getByLabel("Port")).toHaveValue("587");
+    await dialog.getByRole("button", { name: "Back", exact: true }).click();
+    await dialog.getByRole("button", { name: "Other mail (IMAP)" }).click();
+    await expect(dialog.getByRole("group", { name: "Incoming mail (IMAP)" }).getByLabel("Server")).toHaveValue("");
+    await admin.getByRole("button", { name: "Remove suggestion" }).click();
+    await expect(admin.getByRole("button", { name: "Remove suggestion" })).toHaveCount(0);
+    await visit(member, "#/mail?setup=1");
+    await expect(dialog.getByRole("button", { name: "Other mail (IMAP)" })).toBeEnabled();
+    await expect(dialog.getByRole("button", { name: "Connect my work mailbox" })).toHaveCount(0);
+  } finally {
+    await call(admin, "mail.external.policy.set", { clearPreset: true }).catch(() => undefined);
+    await setting(admin, "mail.imap.servers", undefined).catch(() => undefined);
+    await closeAccounts(accounts);
+  }
+});
 
 test("MAIL-010: saving allowed servers enables Mail setup without a reload and the iCloud preset uses both hosts", async ({ browser }) => {
   const accounts = await prepareAccounts(browser);

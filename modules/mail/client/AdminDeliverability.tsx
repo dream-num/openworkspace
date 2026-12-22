@@ -26,11 +26,13 @@ function statusClass(status: DeliverabilityStatus): string {
 }
 
 /** Admin › Apps › Mail: Deliverability & DNS live verification, copy-paste DNS records, and outside test send (BP42). */
-export function DeliverabilityAdmin({ overview }: { overview: MailOverview }) {
+export function DeliverabilityAdmin({ overview, initialDomain = "", initialHost = "" }: {
+  overview: MailOverview; initialDomain?: string; initialHost?: string;
+}) {
   const t = useT();
   const [orgDomains, setOrgDomains] = useState<string[]>();
-  const [domain, setDomain] = useState("");
-  const [mailHost, setMailHost] = useState("");
+  const [domain, setDomain] = useState(initialDomain);
+  const [mailHost, setMailHost] = useState(initialHost);
   const [outboundIp, setOutboundIp] = useState("");
   const [records, setRecords] = useState<DeliverabilityDnsRecord[]>([]);
   const [report, setReport] = useState<DeliverabilityReport>();

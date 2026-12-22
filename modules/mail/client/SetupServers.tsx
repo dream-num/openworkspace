@@ -1,0 +1,110 @@
+import { useState } from "react";
+import { useSession } from "@open-workspace/client-core/account";
+import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
+import { useT } from "@open-workspace/client-core/i18n";
+import { errorText } from "@open-workspace/client-core/shell";
+import { Button } from "@open-workspace/client-core/ui/Button";
+import { SelectControl } from "@open-workspace/client-core/ui/Select";
+import { TextField } from "@open-workspace/client-core/ui/TextField";
+import { hostAllowed, mailImapServersKey, type MailConnectOption, type MailServerPreset } from "@open-workspace/mail-contracts";
+import { mailApi } from "./api";
+
+/** The same public defaults go to everyone. Permission to use the servers remains a separate decision. */
+export function SetupServers({ option, allowed, reload, onDirty }: {
+  allowed: string[];
+  option?: MailConnectOption; reload: () => void; onDirty: (dirty: boolean) => void;
+}) {
+  const t = useT();
+  const workspace = useSession()?.principal?.workspace?.id;
+  const [draft, setDraft] = useState<MailServerPreset>();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const pair = draft ?? option?.preset ?? {
+    imap: { host: "", port: 993, security: "tls" },
+    smtp: { host: "", port: 587, security: "starttls" },
+  };
+  const missing = [...new Set([pair.imap.host, pair.smtp.host].filter(host => host && !hostAllowed(host, allowed)))];
+  function change(next?: MailServerPreset) {
+    setDraft(next);
+    onDirty(Boolean(next));
+    setNotice("");
+    setError("");
+  }
+  // This is a separate, explicit permission change. Read the current version so another admin's edits survive.
+  async function allowServers() {
+    if (busy || !workspace) return;
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const settings = await callCapability<{ key: string; own?: { version: number }; effective: { value?: string[] } }[]>(
+        "admin.setting.list", { scope: "organization" },
+      );
+      const setting = settings.find(entry => entry.key === mailImapServersKey);
+      if (!setting) { setError(t("mail.setup.noPermission")); return; }
+      const current = setting.effective.value ?? [];
+      const extra = missing.filter(host => !hostAllowed(host, current));
+      if (extra.length) await callCapability("admin.setting.change", {
+        key: mailImapServersKey, value: [...current, ...extra], expectedVersion: setting.own?.version ?? 0, expectedWorkspace: workspace,
+      });
+      reload();
+      setNotice(t("mail.setup.nowAllowed"));
+    } catch (failure) { setError(errorText(failure)); }
+    finally { setBusy(false); }
+  }
+  async function save(clear = false) {
+    if (busy) return;
+    setBusy(true); setError(""); setNotice("");
+    try {
+      await mailApi.setExternalPolicy(clear ? { clearPreset: true } : { preset: pair });
+      change();
+      setNotice(t(clear ? "mail.setup.removed" : "mail.admin.saved"));
+      reload();
+    } catch (failure) {
+      setError(failure instanceof CapabilityRefusal && (failure.detail as { field?: string })?.field === "preset"
+        ? t("mail.setup.invalidPreset") : errorText(failure));
+    } finally { setBusy(false); }
+  }
+  const protocols = ["imap", "smtp"] as const;
+  return <form className="ml-setup-stack" onSubmit={event => { event.preventDefault(); void (missing.length ? allowServers() : save()); }}>
+    <div className="ml-setup-pair">
+      {protocols.map(key => <label key={key} className="ad-field">{t(key === "imap" ? "mail.add.imapServer" : "mail.add.smtpServer")}
+        <TextField className="ad-input" value={pair[key].host} required maxLength={253} disabled={busy} autoComplete="off"
+          pattern="[a-zA-Z0-9.\-]+" placeholder={t(`mail.setup.${key}Example`)}
+          onChange={event => change({ ...pair, [key]: { ...pair[key], host: event.target.value.trim() } })}/>
+      </label>)}
+    </div>
+    <details onInvalidCapture={event => { event.currentTarget.open = true; }}>
+      <summary>{t("mail.setup.advanced")}</summary>
+      {protocols.map(key => {
+        const value = pair[key];
+        const label = t(key === "imap" ? "mail.add.imapServer" : "mail.add.smtpServer");
+        return <div className="ml-setup-pair" role="group" key={key} aria-label={label}>
+          <label className="ad-field">{label} · {t("mail.add.port")}
+            <TextField className="ad-input" type="number" min={1} max={65535} required value={value.port || ""} disabled={busy}
+              onChange={event => change({ ...pair, [key]: { ...value, port: Number(event.target.value) } })}/>
+          </label>
+          <label className="ad-field">{t("mail.add.security")}
+            <SelectControl className="ad-input" value={value.security} disabled={busy} onChange={event => {
+              const security = event.target.value === "tls" ? "tls" : "starttls";
+              const port = key === "imap" ? (security === "tls" ? 993 : 143) : (security === "tls" ? 465 : 587);
+              change({ ...pair, [key]: { ...value, security, port } });
+            }}>
+              <option value="tls">{t("mail.add.tls")}</option>
+              <option value="starttls">{t("mail.add.starttls")}</option>
+            </SelectControl>
+          </label>
+        </div>;
+      })}
+    </details>
+    {missing.length > 0 && <p>{t("mail.setup.allowHint", { hosts: missing.join(", ") })}</p>}
+    <div className="ad-actions">
+      <Button variant="outlined" type="submit" disabled={busy || !draft || (missing.length ? !workspace : !option?.available)}>
+        {t(missing.length ? "mail.setup.allowServers" : "mail.setup.publish")}
+      </Button>
+      {draft && <Button disabled={busy} onClick={() => change()}>{t("mail.setup.discard")}</Button>}
+      {!draft && option?.preset && <Button disabled={busy} onClick={() => void save(true)}>{t("mail.setup.remove")}</Button>}
+    </div>
+    {error && <p className="ad-error" role="alert">{error}</p>}
+    {notice && <p role="status">{notice}</p>}
+  </form>;
+}

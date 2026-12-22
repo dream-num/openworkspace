@@ -25,7 +25,7 @@ import {
   appendLegalSignatureHtml, appendLegalSignatureText, cardLinksOf, finalDeliveryStatuses, isSelfHostedProvider, isTestAddress, MAIL_ADDRESS as ADDRESS, MAILBOX_RESOURCE, MAIL_WRITING_USE, MAIL_TEST_COMMAND, MAIL_TEST_DOMAIN, MAIL_TEST_PEOPLE, mailAbilities, mailConditions, mailConnectKinds,
   renderMailMergeTemplate,
   type DeliverabilityRecordsAnswer, type DeliverabilityReport, type DeliverabilityTestSendOutcome,
-  type DeliveryRecord, type MailAbility, type MailAbilityState, type MailAccessPolicy, type MailAlias, type MailAppPassword, type MailAppPasswordCreated, type MailAttachment, type MailBlockedAction, type MailBlockedSender, type MailBulkRecipient, type MailBulkResultItem, type MailBulkSendOutcome, type MailboxAccess, type MailCard, type MailCardCheck, type MailCheck, type MailConnectKind, type MailConnectionTest, type MailDelivery, type MailDraft, type MailExternalPolicy, type MailExternalSync, type MailExternalSyncResult, type MailFolderList, type MailGatewayConfig, type MailLabel, type MailMessage, type MailMove, type MailOrgRule, type MailOrgRuleAction, type MailOrgRuleConditions, type MailOverview, type MailPreview, type MailProvider, type MailProviderKind, type MailRuleDirection, type MailSearch, type MailSecurityPolicy, type MailSpamAction, type MailStatus, type MailWritingInput, type Mailbox, type OutgoingMessage, type ReportedDelivery, type SelfHostedProviderKind, type SendOutcome, type SharedMailbox,
+  type DeliveryRecord, type MailAbility, type MailAbilityState, type MailAccessPolicy, type MailAlias, type MailAppPassword, type MailAppPasswordCreated, type MailAttachment, type MailBlockedAction, type MailBlockedSender, type MailBulkRecipient, type MailBulkResultItem, type MailBulkSendOutcome, type MailboxAccess, type MailCard, type MailCardCheck, type MailCheck, type MailConnectKind, type MailConnectionTest, type MailDelivery, type MailDraft, type MailExternalPolicy, type MailExternalPolicyUpdate, type MailExternalSync, type MailExternalSyncResult, type MailFolderList, type MailGatewayConfig, type MailLabel, type MailMessage, type MailMove, type MailOrgRule, type MailOrgRuleAction, type MailOrgRuleConditions, type MailOverview, type MailPreview, type MailProvider, type MailProviderKind, type MailRuleDirection, type MailSearch, type MailSecurityPolicy, type MailSpamAction, type MailStatus, type MailWritingInput, type Mailbox, type OutgoingMessage, type ReportedDelivery, type SelfHostedProviderKind, type SendOutcome, type SharedMailbox,
 } from "@open-workspace/mail-contracts";
 import { signatureChanged, type SignatureUpdate } from "@open-workspace/mail-contracts/signature";
 import { vacationChanged, type VacationUpdate } from "@open-workspace/mail-contracts/vacation";
@@ -47,7 +47,7 @@ import { imapReasons } from "./providers/imap.ts";
 import { microsoftReasons } from "./providers/microsoft.ts";
 import { smtpGatewayCheck, smtpGatewaySend } from "./providers/smtp-client.ts";
 import { evaluateOrgRules, evaluateSpam, matchesBlockedSender, scanForMalware } from "./security.ts";
-import { isLoopback, type MailSettings } from "./settings.ts";
+import { isLoopback, mailServerPreset, type MailSettings } from "./settings.ts";
 import type { AddressBookDirectoryPort, AddressBookPort } from "@open-workspace/server-core/address-book";
 import type { AuditMailOperation, AuditRuleExecutionOperation } from "@open-workspace/core/audit-families";
 import { auditActorAttribution, outboundAgentHeaders } from "@open-workspace/server-core/agents";
@@ -2693,8 +2693,15 @@ export function createMail(deps: {
     },
 
     /** BP40: updates organization-level external mail accounts policy and provider allowlist. For administrators. */
-    async externalPolicySet(context: ExecutionContext, input: { allowed?: boolean; providers?: MailConnectKind[] }): Promise<MailExternalPolicy> {
+    async externalPolicySet(context: ExecutionContext, input: MailExternalPolicyUpdate): Promise<MailExternalPolicy> {
       administrator(context, "manage external mail accounts policy");
+      if (input.preset) {
+        const preset = mailServerPreset(input.preset, await settings.imapServers(context.workspace));
+        if (!preset || input.clearPreset) throw new WorkspaceError("invalid_input", "Choose allowed IMAP and SMTP hosts with TLS or STARTTLS.", { detail: { field: "preset" } });
+        await setOrgSetting(context, "mail.imap.preset", JSON.stringify(preset));
+      } else if (input.clearPreset) {
+        await setOrgSetting(context, "mail.imap.preset", "");
+      }
       if (input.allowed !== undefined) await setOrgSetting(context, "mail.externalAccounts.allowed", input.allowed);
       if (input.providers !== undefined) {
         const clean = [...new Set(input.providers.filter((entry): entry is MailConnectKind => (mailConnectKinds as readonly string[]).includes(entry)))];

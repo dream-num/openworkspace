@@ -139,6 +139,38 @@ function setUp(stand: { http: string }, overrides: Record<string, ConfigValue> =
   return { mail, accounts, repository, secrets, audit, published, settings, values };
 }
 
+test("MAIL-007: only valid, authorized server suggestions reach members, without extra settings or credentials", async () => {
+  const pair = {
+    imap: { host: "imap.example.test", port: 993, security: "tls" },
+    smtp: { host: "smtp.example.test", port: 587, security: "starttls" },
+  } as const;
+  const { accounts, values, mail } = setUp({ http: "http://127.0.0.1" }, {
+    "mail.imap.servers": ["*.example.test"],
+    "mail.connect.providers": ["imap"],
+  });
+  const suggestion = async () => (await accounts.options("default")).find(option => option.provider === "imap")?.preset;
+  assert.equal(await suggestion(), undefined);
+  values["mail.imap.preset"] = JSON.stringify({ ...pair, imap: { ...pair.imap, extra: "ignored" }, extra: "ignored" });
+  assert.deepEqual(await suggestion(), pair);
+  values["mail.imap.servers"] = ["imap.example.test"];
+  assert.equal(await suggestion(), undefined);
+  await assert.rejects(mail.externalPolicySet(as("admin", "owner"), { preset: pair }), { code: "invalid_input" });
+  values["mail.imap.servers"] = ["*.example.test"];
+  values["mail.externalAccounts.allowed"] = false;
+  assert.equal(await suggestion(), undefined);
+  values["mail.externalAccounts.allowed"] = true;
+  values["mail.connect.providers"] = ["gmail"];
+  assert.equal(await suggestion(), undefined);
+  values["mail.connect.providers"] = ["imap"];
+  for (const override of [{ port: 0 }, { port: 65536 }, { security: "none" }, { host: "user@imap.example.test" }]) {
+    values["mail.imap.preset"] = JSON.stringify({ ...pair, imap: { ...pair.imap, ...override } });
+    assert.equal(await suggestion(), undefined);
+  }
+  values["mail.imap.preset"] = "{";
+  assert.equal(await suggestion(), undefined);
+  await assert.rejects(mail.externalPolicySet(as("member"), { clearPreset: true }), { code: "forbidden" });
+});
+
 test("every Mail capability declares its grantable acts and resources", () => {
   const { mail, accounts } = setUp({ http: "http://127.0.0.1" });
   const definitions = mailCapabilities(mail, accounts).map(capability => capability.definition);

@@ -2,8 +2,8 @@ import type { ServerConfigDefinition as ConfigDefinition } from "@open-workspace
 import type { ConfigValue } from "@open-workspace/core/configuration";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import {
-  MAIL_INBOUND_ATTACHMENT_LIMIT, MAIL_OUTBOUND_ATTACHMENT_LIMIT, mailConnectKinds, mailSpamActions,
-  type MailConnectKind, type MailMode, type MailSpamAction,
+  MAIL_INBOUND_ATTACHMENT_LIMIT, MAIL_OUTBOUND_ATTACHMENT_LIMIT, hostAllowed, mailConnectKinds, mailImapServersKey, mailSpamActions,
+  type MailConnectKind, type MailMode, type MailServerAddress, type MailServerPreset, type MailSpamAction,
 } from "@open-workspace/mail-contracts";
 import { undoPreferenceSetting } from "./undo-preferences.ts";
 
@@ -51,7 +51,9 @@ export const mailSettings: ConfigDefinition[] = [
     description: "Whether members may connect and sync personal external mailboxes (Gmail, Microsoft 365, and IMAP/SMTP). Turned off, new external connections and external mailbox reads, syncs, and sends are refused organization-wide." }),
   setting({ key: "mail.connect.providers", type: "list", default: [...mailConnectKinds], narrows: true, label: "Mailboxes people may connect",
     description: "Where people may connect a mailbox of their own: gmail, microsoft (Microsoft 365) and imap (any server by IMAP and SMTP). Gmail and Microsoft 365 also need the organization's application, set below." }),
-  setting({ key: "mail.imap.servers", type: "list", default: [], label: "IMAP and SMTP servers allowed",
+  setting({ key: "mail.imap.preset", type: "string", label: "Suggested mail servers",
+    description: "The IMAP and SMTP hosts, ports and encryption offered to members by Mail setup. Both servers must also be allowed." }),
+  setting({ key: mailImapServersKey, type: "list", default: [], label: "IMAP and SMTP servers allowed",
     description: "The servers people may connect a mailbox on by IMAP and SMTP, by host name, such as imap.example.com, or *.example.com for every host of a domain. None by default: a server not listed is refused." }),
   setting({ key: "mail.google.clientId", type: "string", label: "Google application's client id",
     description: "The OAuth client id of the organization's own application at Google (an internal one, so that Gmail's restricted scope needs no review), of the type web application, with the address Admin › Apps › Mail shows as its redirect URI." }),
@@ -232,16 +234,24 @@ export function addressProblem(mode: MailMode, url: string): string | undefined 
   return undefined;
 }
 
-/** Whether a host is one of the servers an organization allows, by its name or a `*.domain` pattern (MAIL-007). */
-export function hostAllowed(host: string, allowed: string[]): boolean {
-  const wanted = host.trim().toLowerCase().replace(/\.$/, "");
-  return allowed.some((entry) => {
-    const pattern = entry.trim().toLowerCase().replace(/\.$/, "");
-    if (!pattern) return false;
-    if (pattern.startsWith("*.")) return wanted.endsWith(pattern.slice(1)) && wanted.length > pattern.length - 1;
-    return wanted === pattern;
-  });
+export { hostAllowed };
+
+/** Read only public connection fields. Never turn a preset into an implicit permission to contact a host. */
+export function mailServerPreset(input: unknown, allowed: string[]): MailServerPreset | undefined {
+  function endpoint(value: unknown): MailServerAddress | undefined {
+    if (!value || typeof value !== "object") return;
+    const { host, port, security } = value as Partial<MailServerAddress>;
+    if (typeof host !== "string" || host.length > 253 || !/^[a-z0-9.-]+$/i.test(host) || !hostAllowed(host, allowed)) return;
+    if (typeof port !== "number" || !Number.isInteger(port) || port < 1 || port > 65535) return;
+    if (security !== "tls" && security !== "starttls") return;
+    return { host: host.toLowerCase(), port, security };
+  }
+  const pair = input as Partial<MailServerPreset> | undefined;
+  const imap = endpoint(pair?.imap);
+  const smtp = endpoint(pair?.smtp);
+  if (imap && smtp) return { imap, smtp };
 }
+
 export const isLoopback = (host: string) => LOOPBACK.has(host.trim().toLowerCase());
 
 /**
@@ -322,7 +332,13 @@ export function mailSettingsOf(reader: SettingsReader, options: MailSettingsOpti
     /** Where people may connect a mailbox of their own (E3). */
     providers: async (workspace: string): Promise<MailConnectKind[]> =>
       ((await value<string[]>(workspace, "mail.connect.providers")) ?? []).filter((entry): entry is MailConnectKind => (mailConnectKinds as readonly string[]).includes(entry)),
-    imapServers: async (workspace: string): Promise<string[]> => (await value<string[]>(workspace, "mail.imap.servers")) ?? [],
+    imapServers: async (workspace: string): Promise<string[]> => (await value<string[]>(workspace, mailImapServersKey)) ?? [],
+    async imapPreset(workspace: string, allowed: string[]) {
+      const stored = await value<string>(workspace, "mail.imap.preset");
+      if (!stored) return;
+      try { return mailServerPreset(JSON.parse(stored), allowed); }
+      catch { return undefined; }
+    },
     /** G7: the region an outside provider keeps the organization's mail in, as its administrators declared it. */
     region: async (workspace: string, provider: MailConnectKind): Promise<string | undefined> =>
       (await value<string>(workspace, `mail.${provider === "gmail" ? "google" : provider}.region`))?.trim() || undefined,

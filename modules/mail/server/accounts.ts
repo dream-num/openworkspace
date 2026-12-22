@@ -150,10 +150,17 @@ export function createAccounts(deps: AccountsDeps) {
     const t = await texts(context);
     return Promise.all(mailConnectKinds.map(async (provider): Promise<MailConnectOption> => {
       const option = await offered(workspace, provider, orgAllowed, allowedProviders, servers, t);
-      if (!deps.regions || !orgAllowed || !allowedProviders.includes(provider)) return option;
-      // G7: where the provider would keep the mail, and whether the organization's policy allows it (GLB-054).
-      const { region, residency } = await deps.regions.of(systemContext(workspace), provider);
-      return { ...option, ...(region ? { region } : {}), ...(option.available && residency && !residency.allowed ? { available: false, reason: residency.reason } : {}) };
+      if (deps.regions && orgAllowed && allowedProviders.includes(provider)) {
+        // G7: where the provider would keep the mail, and whether the organization's policy allows it (GLB-054).
+        const { region, residency } = await deps.regions.of(systemContext(workspace), provider);
+        if (region) option.region = region;
+        if (option.available && residency && !residency.allowed) return { ...option, available: false, reason: residency.reason };
+      }
+      if (provider === "imap" && option.available) {
+        const preset = await settings.imapPreset(workspace, servers);
+        if (preset) option.preset = preset;
+      }
+      return option;
     }));
   }
   async function offered(workspace: string, provider: MailConnectKind, orgAllowed: boolean, allowedProviders: MailConnectKind[], servers: string[], t: Text): Promise<MailConnectOption> {

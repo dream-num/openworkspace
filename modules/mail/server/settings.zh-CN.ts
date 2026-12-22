@@ -44,6 +44,10 @@ export default {
     label: "允许连接的邮箱类型",
     description: "可选 gmail、microsoft（Microsoft 365）或 imap（通过 IMAP 和 SMTP 连接）。使用前两项还需在下方配置组织的应用。",
   },
+  "mail.imap.preset": {
+    label: "推荐的邮件服务器",
+    description: "邮件配置向导向成员推荐的 IMAP 和 SMTP 主机、端口与加密方式。两台服务器都必须在允许列表中。",
+  },
   "mail.imap.servers": {
     label: "允许使用的 IMAP 和 SMTP 服务器",
     description: "填写主机名（如 imap.example.com）或网域通配符（如 *.example.com）。默认列表为空，无法连接未列出的服务器。",

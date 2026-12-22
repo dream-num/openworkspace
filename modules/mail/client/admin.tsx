@@ -17,6 +17,7 @@ export const mailPages: AdminPage[] = [
       title: "mail.admin.title",
       items: [
         { id: "overview", label: "mail.admin.tabs.overview", help: "mail.admin.tabs.overviewHelp" },
+        { id: "setup", label: "mail.setup.title", help: "mail.setup.intro" },
         { id: "domains", label: "mail.admin.tabs.domains", help: "mail.admin.tabs.domainsHelp" },
         { id: "external", label: "mail.admin.tabs.external", help: "mail.admin.tabs.externalHelp",
           picker: {

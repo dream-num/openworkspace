@@ -13,6 +13,7 @@ import { mailConnectKinds } from "@open-workspace/mail-contracts";
 import { serviceAccountCapabilities, type ServiceAccount } from "@open-workspace/core/service-account";
 import { importImapProviders } from "@open-workspace/core/mail-import";
 import { mailApi } from "./api";
+import { MailSetup } from "./MailSetup";
 import { DeliverabilityAdmin } from "./AdminDeliverability";
 import { ExternalMailPolicy, MailRuleExamples } from "./ExternalMailPolicy";
 import { AccessPolicyAdmin, AliasesAdmin, GatewayAdmin, OrgRulesAdmin, SecurityPolicyAdmin } from "./AdminMailPolicies";
@@ -423,7 +424,7 @@ function MailPanel({ panel, settingsRevision }: Pick<AdminPageProps, "panel" | "
   const load = useCallback(() => refresh(value => value + 1), []);
   const pageSize = 20;
   const paged = panel === "mailboxes" || panel === "external" || panel === "migration";
-  const view = paged ? panel : "summary";
+  const view = panel === "setup" ? "external" : paged ? panel : "summary";
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
@@ -452,6 +453,11 @@ function MailPanel({ panel, settingsRevision }: Pick<AdminPageProps, "panel" | "
     : !overview.configured ? t("mail.admin.incomplete") : overview.ready ? t(overview.mode === "test" ? "mail.admin.runningTest" : "mail.admin.connected") : t("mail.admin.notAnswering");
   return <>
     {error && <p className="ad-error" role="alert">{error}</p>}
+    {panel === "overview" && <div className="ml-setup-launch">
+      <div><strong>{t("mail.setup.title")}</strong><p>{t("mail.setup.intro")}</p></div>
+      <Button variant="filled" href="#/admin/p/mail.settings/setup">{t("mail.setup.start")}</Button>
+    </div>}
+    {panel === "setup" && overview && <MailSetup overview={overview} reload={load} domainsLink={domainsLink}/>}
     {panel === "overview" && <div className="ad-setup-options">
       <a href="#/admin/p/mail.settings/domains"><strong>{t("mail.admin.tabs.domains")}</strong><span>{t("mail.admin.setupDomain")}</span></a>
       <a href="#/admin/p/mail.settings/external"><strong>{t("mail.admin.tabs.external")}</strong><span>{t("mail.admin.setupExternal")}</span></a>

@@ -40,6 +40,19 @@ const abilities: JsonSchema = {
   type: "array", description: "What the provider can do, each with why not where it cannot (MAIL-001).",
   items: { type: "object", required: ["ability", "available"], properties: { ability: { type: "string", enum: [...mailAbilities] }, available: { type: "boolean" }, reason: { type: "string" } } },
 };
+const serverSchema = (what: string): JsonSchema => ({
+  type: "object", additionalProperties: false, required: ["host", "port", "security"], description: what,
+  properties: {
+    host: { type: "string", minLength: 1, maxLength: 253, description: "The server's host name, one the organization allows." },
+    port: { type: "integer", minimum: 1, maximum: 65535, description: "Its port: 993 for IMAP over TLS, 465 for SMTP over TLS, 587 for SMTP with STARTTLS." },
+    security: { type: "string", enum: [...mailSecurities], description: "tls, starttls, or none for a server on the workspace's own machine only." },
+  },
+});
+const presetSchema: JsonSchema = {
+  type: "object", additionalProperties: false, required: ["imap", "smtp"],
+  description: "Member defaults for two allowed servers. TLS or STARTTLS is required. No sign-in details.",
+  properties: { imap: serverSchema("The IMAP server."), smtp: serverSchema("The SMTP server.") },
+};
 const statusProperties: Record<string, JsonSchema> = {
   writing: { type: "object", required: ["state"], properties: { state: { type: "string" }, reason: { type: "string" } } },
   assistant: { type: "object", required: ["state"], properties: { state: { type: "string" }, reason: { type: "string" } } },
@@ -51,6 +64,7 @@ const statusProperties: Record<string, JsonSchema> = {
   connect: {
     type: "array", description: "Where the caller may connect a mailbox of their own (Gmail, Microsoft 365, IMAP with SMTP), each with why not where they cannot.",
     items: { type: "object", required: ["provider", "available"], properties: { provider: { type: "string", enum: [...mailConnectKinds] }, available: { type: "boolean" }, reason: { type: "string" }, region: { type: "string", description: "The region the organization declared this provider keeps its mail in. Not available, with why, where its residency policy does not allow it." },
+      preset: presetSchema,
       oauth: { type: "boolean", description: "For imap: true where the organization set an OAuth application for its IMAP servers, so that mail.account.imap.connect signs in there instead of a password." } } },
   },
   externalAccountsAllowed: { type: "boolean", description: "Whether the organization allows members to connect and sync external mail accounts." },
@@ -102,14 +116,6 @@ const mailbox: JsonSchema = {
   },
 };
 
-const serverSchema = (what: string): JsonSchema => ({
-  type: "object", additionalProperties: false, required: ["host", "port", "security"], description: what,
-  properties: {
-    host: { type: "string", minLength: 1, maxLength: 253, description: "The server's host name, one the organization allows." },
-    port: { type: "integer", minimum: 1, maximum: 65535, description: "Its port: 993 for IMAP over TLS, 465 for SMTP over TLS, 587 for SMTP with STARTTLS." },
-    security: { type: "string", enum: [...mailSecurities], description: "tls, starttls, or none for a server on the workspace's own machine only." },
-  },
-});
 const accountSchema: JsonSchema = {
   type: "object", required: ["address", "name", "provider", "kind", "state", "createdAt"], description: "A mailbox the person connected. Never its credential.",
   properties: {
@@ -1966,6 +1972,8 @@ export function mailCapabilities(mail: Mail, accounts?: MailAccounts, imports?: 
         input: {
           type: "object", additionalProperties: false,
           properties: {
+            preset: presetSchema,
+            clearPreset: { type: "boolean", description: "Remove the suggested servers without changing the allowlist or existing accounts." },
             allowed: { type: "boolean", description: "Whether members may connect and sync external mail accounts." },
             providers: { type: "array", items: { type: "string", enum: [...mailConnectKinds] }, description: "Allowed external mail providers." },
           },

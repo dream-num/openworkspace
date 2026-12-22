@@ -4,6 +4,14 @@ The mail module ([modules/mail](../../modules/mail/README.md)) draws Web Mail fr
 
 Read from Gmail on 2026-11-20 in a window 2560×1313 CSS pixels, light theme, default density. Nothing was changed in the account, and none of its content is recorded here. Positions are from the window's left edge; the list, the conversation and the composer keep their sizes at other widths, and what stretches is said.
 
+## Mail setup
+
+MAIL-010 and MAIL-007, carry out and review. The [Admin comparison](admin.md#navigation-and-search-2026-12-12) supplies the navigation and settings measurements. The mail flow and the handoff between an administrator and a member are specific to Open Workspace. The existing status and individual settings stay accessible from their original tabs.
+
+In Chrome at 1440 × 900 the guide has 1086 CSS px inside its border in the Google pack and 1024 px in Slack. Its 204 px step column contains the member instructions. The content uses 28 px side padding, 24 px purpose icons and 18 px help icons in 32 px buttons. The step column stacks above the form below 731 px of available width. At 390 × 844 both packs give the guide 356 px inside the border, 16 px content padding and a vertical mail flow. The security gateway and scanner explanations work on hover, keyboard focus and activation. The choices identify who accepts mail first.
+
+The guide keeps deployment and DNS instructions separate from saved settings. A settings link opens a second tab, so the administrator can return to the same step. Saving a suggested host pair, changing the allowlist and testing a saved outgoing relay are separate actions. Mail › Add a mailbox keeps the original provider choices and offers a short form for suggested servers. The employee can inspect the endpoints before authorizing or go back to manual setup.
+
 ## Group mail
 
 Google Groups shows an address and membership subscription in My groups. The Mail composer keeps the group address in From, separate from the personal mailbox where Sent is stored. Group conversations offer explicit reply targets. The administration panel uses the existing settings row, selection control, source labels and effective permissions table in both interface packs. In the supplied 4288 × 2361 Google Groups reference the two-line group entry runs from y=424 to y=514 (90 image pixels), with a 56 image-pixel avatar and a separate subscription selector. These are screenshot pixels, without an assumed CSS scale.

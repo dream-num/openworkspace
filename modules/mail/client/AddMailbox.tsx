@@ -28,7 +28,8 @@ import { MailProviderMark } from "./ProviderMark";
 
 interface Server { host: string; port: string; security: MailSecurity }
 
-export function AddMailbox({ options, mailboxes, reconnect, onClose, onAdded }: {
+export function AddMailbox({ email, options, mailboxes, reconnect, onClose, onAdded }: {
+  email?: string;
   options: MailConnectOption[]; mailboxes: Mailbox[]; reconnect?: Mailbox;
   onClose: () => void; onAdded: (address: string) => void;
 }) {
@@ -53,6 +54,28 @@ export function AddMailbox({ options, mailboxes, reconnect, onClose, onAdded }: 
   // How an IMAP server is signed in to: a password for applications, or the organization's sign-in service where it set one.
   const [method, setMethod] = useState<"password" | "oauth">("password");
   const oauth = Boolean(option("imap")?.oauth);
+  const preset = option("imap")?.available ? option("imap")?.preset : undefined;
+  const [guided, setGuided] = useState(false);
+  function chooseOrganizationServers() {
+    if (!preset) return;
+    setGuided(true);
+    setKind("imap");
+    setMethod(oauth ? "oauth" : "password");
+    setForm({ address: email ?? "", name: "", user: "", password: "" });
+    setImap({ ...preset.imap, port: String(preset.imap.port) });
+    setSmtp({ ...preset.smtp, port: String(preset.smtp.port) });
+  }
+  function back() {
+    setProblem("");
+    setForm({ ...form, password: "" });
+    if (guided) {
+      setGuided(false);
+      setMethod("password");
+      setImap({ host: "", port: "993", security: "tls" });
+      setSmtp({ host: "", port: "465", security: "tls" });
+    }
+    setKind("choose");
+  }
   // The shared mailboxes Microsoft 365 lets the person open, asked for through the mailbox chosen.
   const [found, setFound] = useState<MailSharedCandidate[] | undefined>();
   useEffect(() => {
@@ -117,6 +140,14 @@ export function AddMailbox({ options, mailboxes, reconnect, onClose, onAdded }: 
       </SelectControl></label>
   </fieldset>;
 
+  const identityFields = <>
+    {!reconnect && <label className="ml-option"><span>{t("mail.add.name")}</span><input value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })}/></label>}
+    <label className="ml-option"><span>{t("mail.add.user")}</span><input value={form.user} placeholder={form.address} autoComplete="username" onChange={(event) => setForm({ ...form, user: event.target.value })}/></label>
+  </>;
+  const serverFields = <>
+    {server(t("mail.add.imapServer"), imap, setImap, ["993", "143"])}
+    {server(t("mail.add.smtpServer"), smtp, setSmtp, ["465", "587"])}
+  </>;
   const detectedBrand = detectMailBrand({ address: form.address, host: imap.host.trim() || smtp.host.trim() });
   const applyPreset = (preset: MailImapPreset) => {
     setImap({ ...preset.imap });
@@ -138,6 +169,10 @@ export function AddMailbox({ options, mailboxes, reconnect, onClose, onAdded }: 
       <button type="button" className="ml-round" aria-label={t("mail.add.close")} title={t("mail.add.close")} onClick={onClose}><X size={20}/></button></header>
     {reconnect && <p className="ml-why">{t("mail.add.reconnectHint", { address: reconnect.address })}</p>}
     {kind === "choose" && <div className="ml-providers">
+      {!reconnect && preset && <div>
+        <Button variant="tonal" icon={Mail} disabled={busy} onClick={chooseOrganizationServers}>{t("mail.setup.work")}</Button>
+        <p className="ml-why">{t("mail.setup.workHint", { host: preset.imap.host })}</p>
+      </div>}
       {(["gmail", "microsoft"] as const).filter((provider) => !reconnect || reconnect.provider === provider).map((provider) => {
         const state = option(provider);
         return <div key={provider}>
@@ -168,7 +203,8 @@ export function AddMailbox({ options, mailboxes, reconnect, onClose, onAdded }: 
       </div>}
     </div>}
     {kind === "imap" && <form className="ml-add-form" onSubmit={addImap} aria-label={t("mail.add.imap")}>
-      {!reconnect && <div className="ml-imap-presets" role="group" aria-label={t("mail.add.presets")}>
+      {guided && <p className="ml-why">{t(method === "oauth" ? "mail.setup.login" : "mail.setup.code")}</p>}
+      {!reconnect && !guided && <div className="ml-imap-presets" role="group" aria-label={t("mail.add.presets")}>
         <span className="ml-imap-presets-label">{t("mail.add.presets")}</span>
         <div className="ml-imap-presets-list">
           {IMAP_PROVIDER_PRESETS.map((preset) => {
@@ -186,8 +222,7 @@ export function AddMailbox({ options, mailboxes, reconnect, onClose, onAdded }: 
         <span>{t("mail.add.detectedProvider", { provider: t(mailBrandLabelKey(detectedBrand)) })}</span>
       </div>}
       <label className="ml-option"><span>{t("mail.add.address")}</span><input type="email" required readOnly={Boolean(reconnect)} value={form.address} onChange={(event) => onAddressChange(event.target.value)}/></label>
-      {!reconnect && <label className="ml-option"><span>{t("mail.add.name")}</span><input value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })}/></label>}
-      <label className="ml-option"><span>{t("mail.add.user")}</span><input value={form.user} placeholder={form.address} autoComplete="username" onChange={(event) => setForm({ ...form, user: event.target.value })}/></label>
+      {!guided && identityFields}
       {oauth && <fieldset className="ml-servers">
         <legend>{t("mail.add.method")}</legend>
         <label className="ml-choice"><input type="radio" name="ml-method" checked={method === "password"} onChange={() => setMethod("password")}/> {t("mail.add.methodPassword")}</label>
@@ -197,10 +232,13 @@ export function AddMailbox({ options, mailboxes, reconnect, onClose, onAdded }: 
         <label className="ml-option"><span>{t("mail.add.password")}</span><input type="password" required autoComplete="new-password" value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })}/></label>
         <p className="ml-why">{t("mail.add.passwordHint")}</p>
       </> : <p className="ml-why">{t("mail.add.oauthHint")}</p>}
-      {server(t("mail.add.imapServer"), imap, setImap, ["993", "143"])}
-      {server(t("mail.add.smtpServer"), smtp, setSmtp, ["465", "587"])}
+      {guided ? <details onInvalidCapture={event => { event.currentTarget.open = true; }}>
+        <summary>{t("mail.setup.advanced")} · {imap.host} / {smtp.host}</summary>
+        {identityFields}
+        {serverFields}
+      </details> : serverFields}
       <div className="ml-option-actions">
-        {!reconnect && <button type="button" className="ml-text-button" onClick={() => setKind("choose")}>{t("mail.add.back")}</button>}
+        {!reconnect && <button type="button" className="ml-text-button" disabled={busy} onClick={back}>{t("mail.add.back")}</button>}
         <button type="submit" className="ml-filled" disabled={busy}>{t(busy ? "mail.add.checking" : method === "oauth" ? "mail.add.signIn" : reconnect ? "mail.add.reconnect" : "mail.add.add")}</button>
       </div>
     </form>}

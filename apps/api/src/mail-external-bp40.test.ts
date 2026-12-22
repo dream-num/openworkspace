@@ -120,6 +120,32 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(initialPolicy.options.find((o) => o.provider === "microsoft")?.available, false);
     assert.match(initialPolicy.options.find((o) => o.provider === "microsoft")?.reason ?? "", /Microsoft/);
 
+    // Mail setup publishes public defaults through MCP. The HTTP status of each member follows the live allowlist.
+    const preset = {
+      imap: { host: "imap.example.test", port: 993, security: "tls" },
+      smtp: { host: "smtp.example.test", port: 587, security: "starttls" },
+    };
+    const suggestion = async (actor: Headers) => {
+      const policy = await ok<{ options: { provider: string; preset?: typeof preset }[] }>("mail.external.policy.get", {}, actor);
+      return policy.options.find(option => option.provider === "imap")?.preset;
+    };
+    assert.equal((await capability("mail.external.policy.set", { preset }, hedy)).status, 400);
+    await setting("mail.imap.servers", ["*.example.test"]);
+    assert.equal((await capability("mail.external.policy.set", { preset }, grace)).status, 403);
+    assert.ok((await tool("mail_external_policy_set", { preset }, hedy)).isError);
+    await setting("workspace.mcpAdministration", true);
+    const published = await tool("mail_external_policy_set", { preset }, hedy);
+    await setting("workspace.mcpAdministration", false);
+    assert.ok(!published.isError, published.content[0]?.text);
+    assert.deepEqual(await suggestion(grace), preset);
+    assert.equal(await suggestion(bob), undefined);
+    await setting("mail.imap.servers", ["imap.example.test"]);
+    assert.equal(await suggestion(grace), undefined);
+    await ok("mail.external.policy.set", { clearPreset: true }, hedy);
+    await setting("mail.imap.servers", ["*.example.test"]);
+    assert.equal(await suggestion(grace), undefined);
+    await setting("mail.imap.servers", []);
+
     // Configure Google & Microsoft OAuth apps on default org (and Google on other-org for isolation test).
     for (const prefix of ["mail.google", "mail.microsoft"]) {
       await setting(`${prefix}.clientId`, "org-app");

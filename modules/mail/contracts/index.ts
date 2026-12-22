@@ -289,6 +289,25 @@ export interface Binding {
 export const mailConnectKinds = ["gmail", "microsoft", "imap"] as const;
 export type MailConnectKind = (typeof mailConnectKinds)[number];
 
+/** Whether a host is one of the servers an organization allows, by its name or a `*.domain` pattern (MAIL-007). */
+export function hostAllowed(host: string, allowed: string[]): boolean {
+  const wanted = host.trim().toLowerCase().replace(/\.$/, "");
+  return allowed.some((entry) => {
+    const pattern = entry.trim().toLowerCase().replace(/\.$/, "");
+    if (!pattern) return false;
+    if (pattern.startsWith("*.")) return wanted.endsWith(pattern.slice(1)) && wanted.length > pattern.length - 1;
+    return wanted === pattern;
+  });
+}
+/** Optional organization defaults for the two servers. A member still signs in to their own mailbox. */
+export interface MailServerPreset { imap: MailServerAddress; smtp: MailServerAddress }
+export interface MailExternalPolicyUpdate {
+  allowed?: boolean;
+  providers?: MailConnectKind[];
+  preset?: MailServerPreset;
+  clearPreset?: boolean;
+}
+
 /** Whether a person may connect a mailbox at a provider now, and if not, why (MAIL-007). */
 export interface MailConnectOption {
   provider: MailConnectKind; available: boolean; reason?: string;
@@ -299,6 +318,7 @@ export interface MailConnectOption {
    * person may sign in there (XOAUTH2 or OAUTHBEARER) instead of giving a password for applications. Left out otherwise.
    */
   oauth?: boolean;
+  preset?: MailServerPreset;
 }
 
 /** How a connection to an IMAP or SMTP server is protected. `none` is taken only for a server on this machine. */
@@ -369,7 +389,8 @@ export interface MailAccount {
 export interface MailSharedCandidate { address: string; name?: string; opened: boolean }
 
 export const mailPolicyFields = ["inbound", "domains", "outbound"] as const;
-export const mailExternalPolicySettingKeys = ["mail.externalAccounts.allowed", "mail.connect.providers"] as const;
+export const mailImapServersKey = "mail.imap.servers";
+export const mailExternalPolicySettingKeys = ["mail.externalAccounts.allowed", "mail.connect.providers", "mail.imap.preset"] as const;
 export const mailPolicySettingKeys = mailPolicyFields.map(field => "mail.external." + field);
 export const externalMailModes = ["internal", "replies", "domains", "all"] as const;
 export type ExternalMailMode = (typeof externalMailModes)[number];
