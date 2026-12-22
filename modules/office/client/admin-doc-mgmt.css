@@ -264,3 +264,11 @@
   .odm-pair { grid-template-columns: minmax(0, 1fr); }
   .odm-views { gap: 8px; }
 }
+
+.odm-advanced > summary {
+  padding-block: 12px;
+  cursor: pointer;
+  color: var(--ow-color-primary);
+  font-weight: var(--ow-font-weight-medium);
+}
+.odm-advanced > summary:hover { background: var(--ow-color-state-hover); }

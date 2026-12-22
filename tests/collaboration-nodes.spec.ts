@@ -11,10 +11,14 @@ import { expect, test } from "@playwright/test";
 test("Admin › Apps › Univer Office settings says how collaboration runs across machines, above the module's settings", async ({ page }) => {
   await page.goto("/#/admin/p/exchange.settings");
   await expect(page.getByRole("heading", { name: "Univer Office settings", exact: true, level: 1 })).toBeVisible();
-  const row = page.locator(".ad-setting").filter({ has: page.getByRole("heading", { name: "Collaboration on several machines", exact: true }) });
+  const row = page.getByRole("region", { name: "Collaboration servers" });
   await expect(row).toContainText("One machine");
-  await expect(row).toContainText("Collaboration runs on this machine alone, so it needs nothing more.");
+  await expect(row).toContainText("first obtain a license that covers the LAN address");
+  await expect(row).toContainText("A multi-node license is only needed for multiple collaboration servers.");
   await expect(row).toContainText(/The Univer license (allows \d+ nodes?|sets no limit on nodes)\./);
+  const exchange = page.getByRole("region", { name: "Office import and export", exact: true });
+  await expect(exchange).toContainText("Handled in the background");
+  await expect(exchange).toContainText("create a join token for exchange");
   // The license uploader accepts Univer's official ZIP archive (license.txt + licenseKey.txt) as well as JSON.
   const upload = page.locator('input[type="file"][name="license"]');
   await expect(upload).toHaveAttribute("accept", /\.zip/);
@@ -28,7 +32,11 @@ test("Admin › Apps › Univer Office settings says how collaboration runs acro
   expect(typeof runtimeLicense.body.license).toBe("string");
   expect(runtimeLicense.body.license.length).toBeGreaterThan(20);
   expect("licenseKey" in runtimeLicense.body).toBe(false);
-  // The exchange module's settings, which the console draws under its own page.
+  const advanced = page.locator("summary").filter({ hasText: "Advanced settings" });
+  await expect(advanced).toBeVisible();
+  const runtime = page.getByText("Where documents are worked on", { exact: true });
+  await expect(runtime).toBeHidden();
+  await advanced.press("Enter");
   await expect(page.locator(".ad-setting").filter({ has: page.getByRole("heading", { name: "Where documents are worked on", exact: true }) })).toBeVisible();
 
   // The console lists the module once, under its page's name.
