@@ -29,6 +29,8 @@ In Admin › Apps › Mail, open **Configuration guide**. These paths can coexis
 
 For internal receiving with an outgoing relay, choose **Use an SMTP relay** and **Save and test connection**. A fixed sender replaces the sender address on relayed mail. Select **Receive internal mail only** and apply the organization default. OWS preserves the outbound rule, domain list and narrower overrides. The review screen can send a diagnostic message with a separate click. Confirm receipt in the destination inbox. Public incoming routes remain plans. The guide cannot verify gateway firewall rules or scanner availability. See the [setup interaction](../../docs/ui/mail.md#mail-setup) and [administrator runbook](skills/admin-mail-providers/SKILL.md).
 
+For an existing provider that still receives a hosted domain's mail, select that domain in **Domain and people**. In **Outgoing mail**, select **Send via SMTP relay** under **Mail to a hosted domain**. This affects every Web Mail recipient at that exact domain, including the sender. Keep the provider's MX records and confirm the relay will deliver there without forwarding back to itself. Leave the fixed sender blank to keep the employee's authorized address. Verify with a message from Web Mail and check the provider's inbox. An administrator's diagnostic always uses the enabled relay, even when employee delivery is local.
+
 ## Owns
 
 - The mail contract and its four providers: native `open-workspace-mail`, Gmail, Microsoft 365, IMAP with SMTP

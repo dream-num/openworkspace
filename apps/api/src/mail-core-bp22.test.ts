@@ -583,6 +583,43 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.deepEqual(smtp.received[smtp.received.length - 1].to, ["mixed-ext@outside.example"]);
     assert.ok(smtp.received[smtp.received.length - 1].data.includes("brief.txt"), "Gateway MIME must include downloaded blobId attachment");
 
+    await t.test("hosted domains opt in to external delivery and still require permission to send externally", async () => {
+      const domain = "openworkspace.test";
+      const mailbox = "alice@" + domain;
+      const message = { mailbox, to: [mailbox], subject: "Via the existing provider", text: "Self delivery" };
+      const inboxCount = async () => (await ok<{ messages: unknown[] }>("mail.message.search", {
+        mailbox, folder: "inbox", subject: message.subject,
+      })).messages.length;
+      const before = smtp.received.length;
+      assert.deepEqual((await ok("mail.gateway.get")).relayDomains, []);
+      assert.equal((await capability("mail.gateway.set", { relayDomains: ["other.example"] }, ada)).status, 400);
+      const saved = await ok("mail.gateway.set", { relayDomains: [domain.toUpperCase(), domain] });
+      assert.deepEqual(saved.relayDomains, [domain]);
+      assert.deepEqual((await ok("mail.gateway.set", { from: "" })).relayDomains, [domain]);
+      await ok("admin.setting.change", { key: "mail.external.outbound", value: false, expectedVersion: 0 });
+      assert.equal((await capability("mail.message.send", message, ada)).status, 403);
+      assert.equal(smtp.received.length, before);
+      await ok("admin.setting.change", { key: "mail.external.outbound", value: true, expectedVersion: 1 });
+
+      const send = { ...message, send: "relay-self", cc: ["bob@" + domain], bcc: ["private@other.example"] };
+      await ok("mail.message.send", send);
+      await ok("mail.message.send", send);
+      assert.equal(smtp.received.length, before + 1);
+      const delivered = smtp.received[before];
+      assert.equal(delivered.from, mailbox);
+      assert.deepEqual(delivered.to, [...send.to, ...send.cc, ...send.bcc]);
+      assert.doesNotMatch(delivered.data, /private@other\.example/i);
+      assert.equal(await inboxCount(), 0);
+      await ok("mail.gateway.set", { enabled: false });
+      await ok("mail.message.send", message);
+      assert.equal(await inboxCount(), 1);
+      assert.equal(smtp.received.length, before + 1);
+      await ok("mail.gateway.set", { enabled: true, relayDomains: [] });
+      await ok("mail.message.send", message);
+      assert.equal(await inboxCount(), 2);
+      assert.equal(smtp.received.length, before + 1);
+    });
+
     await t.test("checking delivery after the gateway loses its final reply never submits the message twice", async () => {
       const submission = { mailbox: "alice@openworkspace.test", send: "lost-gateway-reply" };
       const recipient = "lost-reply@outside.example";

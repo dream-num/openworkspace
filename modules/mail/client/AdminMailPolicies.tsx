@@ -336,13 +336,14 @@ export function OrgRulesAdmin() {
 }
 
 /** Admin › Apps › Mail: Organization-wide outgoing SMTP mail gateway (BP22). */
-export function GatewayAdmin({ guide }: { guide?: {
+export function GatewayAdmin({ domains, guide }: { domains: string[]; guide?: {
   onDirty: (dirty: boolean) => void; onSaved: () => void; onTesting: (testing: boolean) => void; flow: (relay: boolean) => ReactNode;
 } }) {
   const t = useT();
   const [config, setConfig] = useState<MailGatewayConfig>();
   const [dirty, setDirty] = useState(false);
   const [saved, setSaved] = useState<MailGatewayConfig>();
+  const [selectedDomain, setSelectedDomain] = useState("");
   function update(value: MailGatewayConfig, edited = true) {
     setConfig(value);
     if (!edited) setSaved(value);
@@ -368,6 +369,7 @@ export function GatewayAdmin({ guide }: { guide?: {
     try {
       const updated = await mailApi.setGateway(guide && !config.enabled ? { enabled: false } : {
         enabled: config.enabled,
+        ...(config.relayDomains !== saved?.relayDomains && { relayDomains: config.relayDomains }),
         host: config.host ?? "",
         port: config.port,
         security: config.security,
@@ -405,6 +407,9 @@ export function GatewayAdmin({ guide }: { guide?: {
 
   if (!config) return error ? <p className="ad-error" role="alert">{error}</p> : <LoadingBar label={t("mail.admin.loading")}/>;
   const locked = busy || testing;
+  const domain = domains.includes(selectedDomain) ? selectedDomain : domains[0];
+  const relayDomains = config.relayDomains ?? [];
+  const relayed = relayDomains.includes(domain);
   const endpointChanged = saved?.host !== config.host || saved?.port !== config.port || saved?.user !== config.user;
   const needsPassword = !!guide && !!config.user?.trim() && (!config.hasSecret || endpointChanged);
   const gatewayBrand = detectMailBrand({ host: config.host, address: config.from });
@@ -452,9 +457,21 @@ export function GatewayAdmin({ guide }: { guide?: {
         <div className="ml-setup-pair">{sender}</div>
         <p className="ad-hint">{t("mail.setup.fromHint")}</p>
       </>}
+      {config.enabled && domain && <fieldset className="ml-domain-route" disabled={locked}>
+        <legend>{t("mail.setup.domainRoute")}</legend>
+        {domains.length > 1 ? <SelectControl className="ad-input" aria-label={t("mail.admin.deliverability.domainSelect")}
+          value={domain} onChange={event => setSelectedDomain(event.target.value)}>
+          {domains.map(item => <option value={item} key={item}>{item}</option>)}
+        </SelectControl> : <strong dir="ltr">@{domain}</strong>}
+        <Radio name="ml-domain-route" label={t("mail.setup.localDelivery")} checked={!relayed}
+          onChange={() => update({ ...config, relayDomains: relayDomains.filter(item => item !== domain) })}/>
+        <Radio name="ml-domain-route" label={t("mail.setup.relayDelivery")} checked={relayed}
+          onChange={() => update({ ...config, relayDomains: [...relayDomains, domain] })}/>
+        <p className="ad-hint">{t(relayed ? "mail.setup.relayDeliveryHint" : "mail.setup.localDeliveryHint")}</p>
+      </fieldset>}
       <details open={guide ? undefined : true} onInvalidCapture={event => { event.currentTarget.open = true; }}>
         <summary>{t("mail.setup.advanced")} · {config.port} · {t(`mail.add.${config.security}`)}</summary>
-        <div className="ad-filters ad-audit-filters">
+        <div className={guide ? "ml-setup-pair" : "ad-filters ad-audit-filters"}>
           <label className="ad-field">{t("mail.admin.gateway.port")}
             <TextField className="ad-input" type="number" min={1} max={65535} value={config.port} disabled={locked}
               onChange={event => update({ ...config, port: Number(event.target.value) || 587 })}/></label>

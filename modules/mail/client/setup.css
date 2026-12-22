@@ -73,12 +73,21 @@
 .ml-setup-summary { margin: 0; display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); gap: 8px 24px; }
 .ml-setup-summary dt { color: var(--ow-color-on-surface-variant); }
 .ml-setup-summary dd { margin: 0; }
+.ml-domain-route {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; min-inline-size: 0; margin: 0;
+  border: 1px solid var(--ow-color-outline-variant); border-radius: var(--ow-radius-12); padding: 10px 16px 12px;
+}
+.ml-domain-route legend { padding-inline: 4px; font-weight: var(--ow-font-weight-medium); }
+.ml-domain-route strong { overflow-wrap: anywhere; }
+.ml-domain-route .ad-input { max-inline-size: 100%; inline-size: auto; }
+.ml-domain-route .ad-hint { flex-basis: 100%; margin: 0; }
 @container mail-setup (max-width: 890px) {
   .ml-setup-credentials { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ml-setup-credentials > :first-child { grid-column: 1 / -1; }
 }
 @container mail-setup (max-width: 520px) {
   .ml-setup-options, .ml-setup-pair, .ml-setup-credentials { grid-template-columns: minmax(0, 1fr); }
+  .ml-domain-route { flex-direction: column; align-items: flex-start; }
 }
 .ml-setup-flow {
   display: flex; justify-content: space-evenly; align-items: center; padding: 12px 8px;
@@ -102,6 +111,7 @@
 .ml-setup-task > .ow-ui-btn, .ml-setup-main > .ow-ui-btn { justify-self: start; align-self: start; }
 .ml-setup-guide :is(.ad-field,.ad-input,.ad-edit) { min-inline-size: 0; max-inline-size: 100%; }
 .ml-setup-guide summary { color: var(--ow-color-primary); cursor: pointer; padding-block: 6px; }
+.ml-setup-guide details:not([open]) > :not(summary) { display: none; }
 .ml-setup-guide details > :not(summary) { margin-block-start: 10px; }
 .ml-setup-copy {
   display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; font-size: var(--ow-font-size-13);

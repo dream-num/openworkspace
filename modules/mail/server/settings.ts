@@ -111,6 +111,8 @@ export const mailSettings: ConfigDefinition[] = [
     description: "Maximum combined size of attachments on an incoming message in bytes. Defaults to 50 MB (52,428,800 bytes), matching Google Workspace." }),
   setting({ key: "mail.gateway.enabled", type: "boolean", default: false, label: "Organization outgoing mail gateway",
     description: "Route outgoing organization mail through the configured SMTP relay gateway." }),
+  setting({ key: "mail.gateway.relayDomains", type: "list", default: [], label: "Hosted domains delivered by SMTP relay",
+    description: "Send Web Mail to these exact hosted recipient domains through the outgoing relay. Other hosted domains keep local delivery." }),
   setting({ key: "mail.gateway.host", type: "string", label: "Outgoing gateway host",
     description: "Host name of the organization-wide outgoing SMTP relay gateway, such as smtp-relay.example.com." }),
   setting({ key: "mail.gateway.port", type: "integer", default: 587, minimum: 1, maximum: 65535, label: "Outgoing gateway port",
@@ -413,6 +415,7 @@ export function mailSettingsOf(reader: SettingsReader, options: MailSettingsOpti
     /** BP22: organization-wide outgoing SMTP gateway settings. */
     async gateway(workspace: string) {
       const enabled = (await value<boolean>(workspace, "mail.gateway.enabled")) ?? false;
+      const relayDomains = (await value<string[]>(workspace, "mail.gateway.relayDomains") ?? []).map(domain => domain.trim().toLowerCase());
       const host = (await value<string>(workspace, "mail.gateway.host"))?.trim() || undefined;
       const port = Number(await value<number>(workspace, "mail.gateway.port")) || 587;
       const secRaw = await value<string>(workspace, "mail.gateway.security");
@@ -421,7 +424,7 @@ export function mailSettingsOf(reader: SettingsReader, options: MailSettingsOpti
       const secret = await reader.secret("mail.gateway.secret", { organization: workspace });
       const from = (await value<string>(workspace, "mail.gateway.from"))?.trim().toLowerCase() || undefined;
       const fromName = (await value<string>(workspace, "mail.gateway.fromName"))?.trim() || undefined;
-      return { enabled, host, port, security, user, secret, from, fromName };
+      return { enabled, relayDomains, host, port, security, user, secret, from, fromName };
     },
     /** The address the instance is reached at, which an administrator may see. */
     async address(workspace: string): Promise<string | undefined> {

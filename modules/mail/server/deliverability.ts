@@ -47,6 +47,8 @@ export interface ExpectedDkimKey {
 
 export interface DeliverabilityInput {
   domain: string;
+  /** The submission endpoint need not receive mail or sign and deliver it to the Internet. */
+  viaRelay?: boolean;
   mailHost?: string;
   outboundIp?: string;
   dkimSelector?: string;
@@ -365,15 +367,18 @@ export function createFakeDnsResolver(fixture: FakeDnsFixture): DnsResolver {
   };
 }
 
-/** Builds the actionable copy-paste DNS record blueprint for a company mail domain. */
-export function buildExpectedDnsRecords(options: {
-  domain: string;
-  mailHost?: string;
-  outboundIp?: string;
-  dkimSelector?: string;
-  dkimKeys?: ExpectedDkimKey[];
-  stsId?: string;
-}): DeliverabilityDnsRecord[] {
+/** Only offer records the administrator can derive from the selected delivery route. */
+function applicableRecords(records: DeliverabilityDnsRecord[], input: DeliverabilityInput) {
+  if (!input.viaRelay) return records;
+  return records.filter(record => record.purpose === "dmarc" || record.purpose === "tls_rpt"
+    || (input.mailHost && (record.purpose === "mx" || record.purpose === "mta_sts")));
+}
+
+export function buildExpectedDnsRecords(options: DeliverabilityInput & { stsId?: string }): DeliverabilityDnsRecord[] {
+  return applicableRecords(dnsTemplates(options), options);
+}
+
+function dnsTemplates(options: DeliverabilityInput & { stsId?: string }): DeliverabilityDnsRecord[] {
   const domain = normalizeDomain(options.domain);
   const mailHost = options.mailHost ? normalizeDomain(options.mailHost) : `mail.${domain}`;
   const spfParts = ["v=spf1", "mx"];
@@ -1645,7 +1650,8 @@ export async function verifyDeliverability(
   const domain = normalizeDomain(input.domain);
   const mailHost = normalizeHostname(input.mailHost);
   const outboundIp = normalizeIp(input.outboundIp);
-  const dkimSelector = normalizeSelector(input.dkimSelector) ?? input.dkimKeys?.[0]?.selector ?? "default";
+  const dkimKeys = input.viaRelay ? [] : input.dkimKeys ?? [];
+  const dkimSelector = normalizeSelector(input.dkimSelector) ?? dkimKeys[0]?.selector ?? "default";
   const allowPrivateIps = Boolean(input.allowPrivateIps);
 
   if (!allowPrivateIps) {
@@ -1657,32 +1663,28 @@ export async function verifyDeliverability(
     }
   }
 
-  const records = buildExpectedDnsRecords({
-    domain,
-    mailHost,
-    outboundIp,
-    dkimSelector,
-    dkimKeys: input.dkimKeys,
-  });
-  const recordBy = (purpose: DeliverabilityCheck["id"]) => records.find((r) => r.purpose === purpose)!;
+  const templates = dnsTemplates({ domain, mailHost, outboundIp, dkimSelector, dkimKeys });
+  const records = applicableRecords(templates, input);
+  const recordBy = (purpose: DeliverabilityCheck["id"]) => templates.find(r => r.purpose === purpose)!;
 
   const mxResult = await checkMx(domain, resolver, recordBy("mx"), mailHost, allowPrivateIps);
 
   let outboundIps: string[] = [];
   if (outboundIp) {
     outboundIps = [outboundIp];
-  } else if (mailHost) {
+  } else if (!input.viaRelay && mailHost) {
     const [v4, v6] = await Promise.all([resolver.resolve4(mailHost), resolver.resolve6(mailHost)]);
     outboundIps = [...new Set([...v4, ...v6])];
-  } else {
+  } else if (!input.viaRelay) {
     outboundIps = mxResult.resolvedIps;
   }
 
+  const outboundHost = input.viaRelay ? undefined : mailHost ?? mxResult.primaryExchanges[0];
   const [spfCheck, dkimCheck, dmarcResult, ptrCheck, mtaStsCheck, tlsRptCheck] = await Promise.all([
-    checkSpf(domain, resolver, recordBy("spf"), mailHost ?? mxResult.primaryExchanges[0], outboundIps, allowPrivateIps),
-    checkDkim(domain, resolver, records, input.dkimKeys ?? [], dkimSelector),
+    checkSpf(domain, resolver, recordBy("spf"), outboundHost, outboundIps, allowPrivateIps),
+    !input.viaRelay || input.dkimSelector ? checkDkim(domain, resolver, templates, dkimKeys, dkimSelector) : undefined,
     checkDmarc(domain, resolver, recordBy("dmarc")),
-    checkPtr(resolver, recordBy("ptr"), mailHost ?? mxResult.primaryExchanges[0], outboundIps, allowPrivateIps),
+    !input.viaRelay || outboundIp ? checkPtr(resolver, recordBy("ptr"), outboundHost, outboundIps, allowPrivateIps) : undefined,
     checkMtaSts(domain, resolver, recordBy("mta_sts"), Boolean(input.checkMtaStsPolicy ?? resolver.fetchMtaStsPolicy)),
     checkTlsRpt(domain, resolver, recordBy("tls_rpt")),
   ]);
@@ -1691,20 +1693,28 @@ export async function verifyDeliverability(
   const checks: DeliverabilityCheck[] = [
     mxResult.check,
     spfCheck,
-    dkimCheck,
+    ...(dkimCheck ? [dkimCheck] : []),
     dmarcResult.check,
-    ptrCheck,
+    ...(ptrCheck ? [ptrCheck] : []),
     mtaStsCheck,
     tlsRptCheck,
     bimiCheck,
   ];
 
   let score = 0;
+  let possible = 0;
   for (const check of checks) {
+    // Never suggest replacing an existing provider's records with local server defaults.
+    if (input.viaRelay && check.expected && !records.some(record => record.purpose === check.id)) {
+      delete check.expected;
+      delete check.remediation;
+    }
     const weight = CHECK_WEIGHTS[check.id];
+    possible += weight;
     if (check.status === "pass") score += weight;
     else if (check.status === "warn") score += Math.round(weight * 0.5);
   }
+  score = Math.round(100 * score / possible);
   // If optional BIMI is explicitly published and malformed, deduct 5 points without exceeding 0 floor.
   if (bimiCheck.status === "fail") score = Math.max(0, score - 5);
 

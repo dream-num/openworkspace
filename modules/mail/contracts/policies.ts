@@ -113,6 +113,8 @@ export interface MailBlockedSender {
 /** Organization-wide outgoing SMTP gateway configuration (never returns the password). */
 export interface MailGatewayConfig {
   enabled: boolean;
+  /** Hosted recipient domains delivered by the relay instead of the local mail server. */
+  relayDomains?: string[];
   host?: string;
   port: number;
   security: "starttls" | "tls" | "none";
@@ -308,6 +310,7 @@ export const mailCoreEvents: EventDefinition[] = [
       type: "object", required: ["enabled"],
       properties: {
         enabled: { type: "boolean", description: "Whether the outgoing SMTP gateway is enabled." },
+        relayDomains: { type: "array", items: str("A hosted recipient domain routed through the relay when enabled.") },
         host: str("The gateway host name, when set."),
         port: { type: "integer", description: "The gateway port." },
       },

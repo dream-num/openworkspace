@@ -23,7 +23,7 @@ import { grantedAdminPrivilege, stripAdminPrivilege, type AdminPrivilegeService 
 import type { ConfirmedAct } from "@open-workspace/core/request";
 import {
   appendLegalSignatureHtml, appendLegalSignatureText, cardLinksOf, finalDeliveryStatuses, isSelfHostedProvider, isTestAddress, MAIL_ADDRESS as ADDRESS, MAILBOX_RESOURCE, MAIL_WRITING_USE, MAIL_TEST_COMMAND, MAIL_TEST_DOMAIN, MAIL_TEST_PEOPLE, mailAbilities, mailConditions, mailConnectKinds,
-  renderMailMergeTemplate,
+  renderMailMergeTemplate, validMailDomain,
   type DeliverabilityRecordsAnswer, type DeliverabilityReport, type DeliverabilityTestSendOutcome,
   type DeliveryRecord, type MailAbility, type MailAbilityState, type MailAccessPolicy, type MailAlias, type MailAppPassword, type MailAppPasswordCreated, type MailAttachment, type MailBlockedAction, type MailBlockedSender, type MailBulkRecipient, type MailBulkResultItem, type MailBulkSendOutcome, type MailboxAccess, type MailCard, type MailCardCheck, type MailCheck, type MailConnectKind, type MailConnectionTest, type MailDelivery, type MailDraft, type MailExternalPolicy, type MailExternalPolicyUpdate, type MailExternalSync, type MailExternalSyncResult, type MailFolderList, type MailGatewayConfig, type MailLabel, type MailMessage, type MailMove, type MailOrgRule, type MailOrgRuleAction, type MailOrgRuleConditions, type MailOverview, type MailPreview, type MailProvider, type MailProviderKind, type MailRuleDirection, type MailSearch, type MailSecurityPolicy, type MailSpamAction, type MailStatus, type MailWritingInput, type Mailbox, type OutgoingMessage, type ReportedDelivery, type SelfHostedProviderKind, type SendOutcome, type SharedMailbox,
 } from "@open-workspace/mail-contracts";
@@ -874,7 +874,10 @@ export function createMail(deps: {
         }
       }
     }
-    await external.checkOutbound(context.workspace, context.actor.id, [...expandedTo, ...expandedCc ?? [], ...expandedBcc ?? []], route);
+    // Use the same routing decision for outbound permission and dispatch, including expanded group members.
+    const gateway = isSelfHostedProvider(target.mailbox.provider) ? await settings.gateway(context.workspace) : undefined;
+    const relayDomains = gateway?.enabled && gateway.host ? gateway.relayDomains : [];
+    await external.checkOutbound(context.workspace, context.actor.id, [...expandedTo, ...expandedCc ?? [], ...expandedBcc ?? []], route, relayDomains);
     const replyAddress = await external.replyDestination(context.workspace, matchedGroups, [...message.to, ...message.cc ?? []], route);
     // Connected providers construct their envelope from the MIME headers.
     // Send list members as blind copies there, never as visible To/Cc.
@@ -951,7 +954,6 @@ export function createMail(deps: {
       } : undefined;
       // BP22: organization-wide outgoing SMTP gateway for external recipients when enabled on the organization mail server.
       const beforeSmtpData = options.dispatch ? () => reserveSmtpData(repository, context.workspace, id) : undefined;
-      const gateway = isSelfHostedProvider(target.mailbox.provider) ? await settings.gateway(context.workspace) : undefined;
       const allRecipients = [...new Set([...effectiveMessage.to, ...effectiveMessage.cc ?? [], ...effectiveMessage.bcc ?? []])];
       if (uniqueMatchedGroups.length > 0 && allRecipients.length === 0) {
         // All matched groups were held for moderation, archive-only, or had no deliverable member addresses.
@@ -960,9 +962,10 @@ export function createMail(deps: {
         let routedExternal: string[] = [];
         let localRecipients: string[] = allRecipients;
         if (gateway?.enabled && gateway.host) {
-          const heldDomains = new Set((await (await provider.client(context.workspace)).domains()).map((d) => d.name));
-          routedExternal = allRecipients.filter((addr) => !heldDomains.has(domainOf(addr)));
-          localRecipients = allRecipients.filter((addr) => heldDomains.has(domainOf(addr)));
+          const localDomains = new Set((await (await provider.client(context.workspace)).domains()).map(d => d.name.toLowerCase()));
+          for (const domain of relayDomains) localDomains.delete(domain);
+          routedExternal = allRecipients.filter(addr => !localDomains.has(domainOf(addr)));
+          localRecipients = allRecipients.filter(addr => localDomains.has(domainOf(addr)));
         }
         if (gateway?.enabled && gateway.host && routedExternal.length > 0 && localRecipients.length === 0) {
           const pinned = await resolveGatewayHost(gateway.host, { allowLoopback: await settings.mode(context.workspace) === "test" });
@@ -2930,6 +2933,7 @@ export function createMail(deps: {
             : undefined;
       return {
         enabled: gw.enabled,
+        relayDomains: gw.relayDomains,
         ...(gw.host ? { host: gw.host } : {}),
         port: gw.port,
         security: gw.security,
@@ -2944,7 +2948,7 @@ export function createMail(deps: {
 
     /** Updates the organization-wide outgoing SMTP mail gateway configuration. For administrators. */
     async gatewaySet(context: ExecutionContext, input: {
-      enabled?: boolean; host?: string; port?: number; security?: "starttls" | "tls" | "none"; user?: string; secret?: string; from?: string; fromName?: string;
+      enabled?: boolean; relayDomains?: string[]; host?: string; port?: number; security?: "starttls" | "tls" | "none"; user?: string; secret?: string; from?: string; fromName?: string;
     }): Promise<MailGatewayConfig> {
       administrator(context, "configure the outgoing mail gateway");
       const current = await settings.gateway(context.workspace);
@@ -2955,6 +2959,13 @@ export function createMail(deps: {
       if (nextFrom && !ADDRESS.test(nextFrom)) {
         throw new WorkspaceError("invalid_input", "Enter a valid sender email address for the outgoing gateway.");
       }
+      const relayDomains = input.relayDomains && [...new Set(input.relayDomains.map(domain => domain.trim().toLowerCase()))];
+      if (relayDomains?.length) {
+        const hosted = new Set((await (await provider.client(context.workspace)).domains()).map(d => d.name.toLowerCase()));
+        if (relayDomains.some(domain => !validMailDomain(domain) || !hosted.has(domain))) {
+          throw new WorkspaceError("invalid_input", (await texts(context))("mail.gateway.hostedOnly"));
+        }
+      }
       const allowLoopback = await settings.mode(context.workspace) === "test";
       if (nextHost) {
         await resolveGatewayHost(nextHost, { allowLoopback, allowUnresolved: !nextEnabled });
@@ -2962,16 +2973,24 @@ export function createMail(deps: {
       if (nextSecurity === "none" && nextHost && (!allowLoopback || !isLoopback(nextHost))) {
         throw new WorkspaceError("invalid_input", "Unencrypted SMTP gateway (security: none) is permitted only on loopback hosts in test mode.");
       }
-      if (input.enabled !== undefined) await setOrgSetting(context, "mail.gateway.enabled", input.enabled);
-      if (input.host !== undefined) await setOrgSetting(context, "mail.gateway.host", input.host.trim());
-      if (input.port !== undefined) await setOrgSetting(context, "mail.gateway.port", input.port);
-      if (input.security !== undefined) await setOrgSetting(context, "mail.gateway.security", input.security);
-      if (input.user !== undefined) await setOrgSetting(context, "mail.gateway.user", input.user.trim());
-      if (input.secret !== undefined) await setOrgSetting(context, "mail.gateway.secret", input.secret);
-      if (nextFrom !== undefined) await setOrgSetting(context, "mail.gateway.from", nextFrom);
-      if (input.fromName !== undefined) await setOrgSetting(context, "mail.gateway.fromName", input.fromName.replace(/[\r\n\u0000]/g, " ").trim());
+      // A domain must never switch to a half-updated relay.
+      const configuration = deps.configuration;
+      if (!configuration) throw new WorkspaceError("not_configured", "Configuration service is not available.");
+      const at = { organization: context.workspace };
+      const changes = [];
+      const fields = {
+        enabled: input.enabled, relayDomains, host: input.host?.trim(), port: input.port, security: input.security,
+        user: input.user?.trim(), secret: input.secret, from: nextFrom, fromName: input.fromName?.replace(/[\r\n\u0000]/g, " ").trim(),
+      };
+      for (const [name, value] of Object.entries(fields)) {
+        if (value === undefined) continue;
+        const key = `mail.gateway.${name}`;
+        const { version } = await configuration.stored(key, "organization", at);
+        changes.push({ key, value: value === "" ? undefined : value, expectedVersion: version, actor: context.actor.id });
+      }
+      await configuration.changeMany("organization", at, changes, context);
       const next = await this.gatewayGet(context);
-      await deps.events?.publish(context, "mail.gateway.changed", { enabled: next.enabled, ...(next.host ? { host: next.host } : {}), port: next.port });
+      await deps.events?.publish(context, "mail.gateway.changed", { enabled: next.enabled, relayDomains: next.relayDomains, ...(next.host ? { host: next.host } : {}), port: next.port });
       return next;
     },
 
@@ -3320,13 +3339,7 @@ export function createMail(deps: {
     } = {}): Promise<DeliverabilityRecordsAnswer> {
       administrator(context, "inspect mail deliverability DNS records");
       const info = await resolveDeliverabilityContext(context, input);
-      const records = buildExpectedDnsRecords({
-        domain: info.domain,
-        mailHost: info.mailHost,
-        outboundIp: info.outboundIp,
-        dkimSelector: info.dkimSelector,
-        dkimKeys: info.dkimKeys,
-      });
+      const records = buildExpectedDnsRecords(info);
       return {
         domain: info.domain,
         ...(info.mailHost ? { mailHost: info.mailHost } : {}),
@@ -3344,14 +3357,7 @@ export function createMail(deps: {
       const info = await resolveDeliverabilityContext(context, input);
       const resolver = deps.dnsResolver ?? getTestDeliverabilityResolver() ?? nodeDnsResolver();
       const report = await verifyDeliverability({
-        domain: info.domain,
-        mailHost: info.mailHost,
-        outboundIp: info.outboundIp,
-        dkimSelector: info.dkimSelector,
-        dkimKeys: info.dkimKeys,
-        domainVerified: info.domainVerified,
-        onMailServer: info.onMailServer,
-        allowPrivateIps: info.allowPrivateIps,
+        ...info,
         checkMtaStsPolicy: input.checkMtaStsPolicy,
         now: now(),
       }, resolver);
@@ -3390,7 +3396,8 @@ export function createMail(deps: {
       }
 
       // Enforces positive organization/mail-server domain ownership and fails closed on ownership lookup errors.
-      const info = await resolveDeliverabilityContext(context, { domain: targetDomain });
+      const gw = await settings.gateway(context.workspace);
+      const info = await resolveDeliverabilityContext(context, { domain: targetDomain }, gw);
       const domain = info.domain;
       from ??= `no-reply@${domain}`;
 
@@ -3399,15 +3406,7 @@ export function createMail(deps: {
       let preflightWarnings: string[] = [];
       try {
         const resolver = deps.dnsResolver ?? getTestDeliverabilityResolver() ?? nodeDnsResolver();
-        const preflight = await verifyDeliverability({
-          domain: info.domain,
-          mailHost: info.mailHost,
-          dkimKeys: info.dkimKeys,
-          domainVerified: info.domainVerified,
-          onMailServer: info.onMailServer,
-          allowPrivateIps: info.allowPrivateIps,
-          now: now(),
-        }, resolver);
+        const preflight = await verifyDeliverability({ ...info, now: now() }, resolver);
         preflightStatus = preflight.status;
         preflightWarnings = preflight.warnings;
       } catch {
@@ -3421,10 +3420,9 @@ export function createMail(deps: {
         `From: ${from}`,
         `To: ${to}`,
         `Sent at: ${new Date(now()).toISOString()}`,
-        ...(preflightStatus ? [`DNS preflight: ${preflightStatus}`] : []),
+        ...(!info.viaRelay && preflightStatus ? [`DNS preflight: ${preflightStatus}`] : []),
       ].join("\n");
 
-      const gw = await settings.gateway(context.workspace);
       if (gw.enabled && gw.host) {
         const allowLoopback = await settings.mode(context.workspace) === "test";
         if (gw.security === "none" && (!allowLoopback || !isLoopback(gw.host))) {
@@ -3573,8 +3571,10 @@ export function createMail(deps: {
   async function resolveDeliverabilityContext(
     context: ExecutionContext,
     input: { domain?: string; mailHost?: string; outboundIp?: string; dkimSelector?: string },
+    gateway?: Pick<MailGatewayConfig, "enabled" | "host">,
   ): Promise<{
     domain: string;
+    viaRelay: boolean;
     mailHost?: string;
     outboundIp?: string;
     dkimSelector?: string;
@@ -3618,8 +3618,10 @@ export function createMail(deps: {
     }
 
     const allowPrivateIps = mode === "test";
+    const gw = gateway ?? await settings.gateway(context.workspace);
+    const viaRelay = Boolean(gw.enabled && gw.host);
     let configuredHost: string | undefined;
-    const rawUrl = mode !== "off" ? await settings.address(context.workspace) : undefined;
+    const rawUrl = !viaRelay && mode !== "off" ? await settings.address(context.workspace) : undefined;
     if (rawUrl) {
       try {
         const parsedHost = new URL(rawUrl).hostname.replace(/^\[|\]$/g, "").toLowerCase();
@@ -3628,12 +3630,6 @@ export function createMail(deps: {
         }
       } catch {
         // Ignore unparseable URL when deriving default hostname.
-      }
-    }
-    if (!configuredHost) {
-      const gw = await settings.gateway(context.workspace);
-      if (gw.enabled && gw.host && isIP(gw.host) === 0 && !isLoopback(gw.host) && gw.host.includes(".")) {
-        try { configuredHost = normalizeHostname(gw.host); } catch { /* ignore */ }
       }
     }
 
@@ -3650,7 +3646,7 @@ export function createMail(deps: {
     const dkimSelector = normalizeSelector(input.dkimSelector);
 
     const dkimKeys: ExpectedDkimKey[] = [];
-    if (client && onMailServer) {
+    if (!viaRelay && client && onMailServer) {
       const rawRecords = await client.dkimRecords(domain).catch(() => []);
       for (const entry of rawRecords) {
         if (dkimSelector && entry.selector.toLowerCase() !== dkimSelector) continue;
@@ -3668,6 +3664,7 @@ export function createMail(deps: {
 
     return {
       domain,
+      viaRelay,
       ...(mailHost ? { mailHost } : {}),
       ...(outboundIp ? { outboundIp } : {}),
       ...(dkimSelector ? { dkimSelector } : {}),

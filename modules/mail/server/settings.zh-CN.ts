@@ -161,6 +161,10 @@ export default {
     label: "组织外发邮件网关",
     description: "通过指定的 SMTP 中继网关发送组织邮件。",
   },
+  "mail.gateway.relayDomains": {
+    label: "通过 SMTP 中继投递的托管域名",
+    description: "在 OWS 邮件中，发往这些域名的邮件通过中继投递。其他托管域名仍在本地投递。",
+  },
   "mail.gateway.host": {
     label: "外发网关主机",
     description: "组织 SMTP 中继网关的主机名，例如 smtp-relay.example.com。",

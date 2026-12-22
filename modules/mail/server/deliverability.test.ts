@@ -98,6 +98,30 @@ describe("domain, selector, IP validation and private-IP detection", () => {
 });
 
 describe("verifyDeliverability — healthy domain and copy-paste records", () => {
+  test("a relay checks the published MX without treating it as the sender or requiring local DKIM and PTR", async () => {
+    const domain = "acme.example";
+    const fixture = healthyFixture(domain);
+    fixture.mx = { [domain]: [{ priority: 5, exchange: "inbox.provider.example" }] };
+    fixture.a = { "inbox.provider.example": ["198.51.101.52"] };
+    fixture.ptr = {};
+    fixture.txt![domain] = ["v=spf1 ip4:198.51.101.25 -all"];
+    const resolver = createFakeDnsResolver(fixture);
+    const input = { domain, viaRelay: true, dkimKeys: [{ selector: "local", publicKey: RSA_2048_PUB }] };
+    const report = await verifyDeliverability(input, resolver);
+    assert.equal(report.mailHost, "inbox.provider.example");
+    assert.deepEqual(report.warnings, []);
+    assert.equal(report.score, 100);
+    assert.deepEqual(report.checks.map(check => check.id), ["mx", "spf", "dmarc", "mta_sts", "tls_rpt", "bimi"]);
+    assert.deepEqual(report.records, buildExpectedDnsRecords(input));
+    assert.deepEqual(report.records.map(record => record.purpose), ["dmarc", "tls_rpt"]);
+    assert.equal(report.checks.find(check => check.id === "spf")?.expected, undefined);
+
+    const explicit = await verifyDeliverability({
+      ...input, mailHost: "other.provider.example", outboundIp: "198.51.101.25", dkimSelector: "missing",
+    }, resolver);
+    assert.deepEqual(explicit.checks.filter(check => check.status === "fail").map(check => check.id), ["mx", "dkim", "ptr"]);
+  });
+
   test("passes all checks with 100/100 score on a properly configured domain", async () => {
     const resolver = createFakeDnsResolver(healthyFixture("acme.example"));
     const report = await verifyDeliverability({

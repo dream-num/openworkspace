@@ -36,6 +36,10 @@ type Input = Record<string, unknown>;
 const base = { version: 1, module: "mail", channels: ["http", "mcp", "cli", "automation"], execution: "inline", openWorld: false } as const;
 const empty = { type: "object" as const, additionalProperties: false, properties: {} };
 
+const relayDomains: JsonSchema = {
+  type: "array", maxItems: mailDomainLimit, items: { type: "string", minLength: 3, maxLength: 253 },
+  description: "Exact hosted recipient domains to deliver through the enabled SMTP gateway instead of locally. Omit to preserve the list or supply [] to restore local delivery.",
+};
 const abilities: JsonSchema = {
   type: "array", description: "What the provider can do, each with why not where it cannot (MAIL-001).",
   items: { type: "object", required: ["ability", "available"], properties: { ability: { type: "string", enum: [...mailAbilities] }, available: { type: "boolean" }, reason: { type: "string" } } },
@@ -1421,7 +1425,7 @@ export function mailCapabilities(mail: Mail, accounts?: MailAccounts, imports?: 
       input: empty,
       output: {
         type: "object", required: ["enabled", "port", "security", "hasSecret", "ready"],
-        properties: { enabled: { type: "boolean" }, host: { type: "string" }, port: { type: "integer" }, security: { type: "string", enum: [...mailSecurities] }, user: { type: "string" }, from: { type: "string" }, fromName: { type: "string" }, hasSecret: { type: "boolean" }, ready: { type: "boolean" }, reason: { type: "string" } },
+        properties: { enabled: { type: "boolean" }, relayDomains, host: { type: "string" }, port: { type: "integer" }, security: { type: "string", enum: [...mailSecurities] }, user: { type: "string" }, from: { type: "string" }, fromName: { type: "string" }, hasSecret: { type: "boolean" }, ready: { type: "boolean" }, reason: { type: "string" } },
       },
     }, (_input, context) => mail.gatewayGet(context)),
     administrative({
@@ -1432,6 +1436,7 @@ export function mailCapabilities(mail: Mail, accounts?: MailAccounts, imports?: 
         type: "object", additionalProperties: false,
         properties: {
           enabled: { type: "boolean", description: "Enable or disable routing outgoing external mail through the gateway." },
+          relayDomains,
           host: { type: "string", maxLength: 253, description: "Gateway SMTP host name." },
           port: { type: "integer", minimum: 1, maximum: 65535, description: "Gateway SMTP port (587 STARTTLS, 465 TLS)." },
           security: { type: "string", enum: [...mailSecurities], description: "Transport security: starttls, tls, or none for loopback only." },
@@ -1443,7 +1448,7 @@ export function mailCapabilities(mail: Mail, accounts?: MailAccounts, imports?: 
       },
       output: {
         type: "object", required: ["enabled", "port", "security", "hasSecret", "ready"],
-        properties: { enabled: { type: "boolean" }, host: { type: "string" }, port: { type: "integer" }, security: { type: "string" }, user: { type: "string" }, from: { type: "string" }, fromName: { type: "string" }, hasSecret: { type: "boolean" }, ready: { type: "boolean" }, reason: { type: "string" } },
+        properties: { enabled: { type: "boolean" }, relayDomains, host: { type: "string" }, port: { type: "integer" }, security: { type: "string" }, user: { type: "string" }, from: { type: "string" }, fromName: { type: "string" }, hasSecret: { type: "boolean" }, ready: { type: "boolean" }, reason: { type: "string" } },
       },
     }, (input, context) => mail.gatewaySet(context, input as never)),
     administrative({

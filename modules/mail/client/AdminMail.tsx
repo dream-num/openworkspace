@@ -570,7 +570,7 @@ function MailPanel({ panel, settingsRevision }: Pick<AdminPageProps, "panel" | "
           <OrgRulesAdmin/>
         </Row>
         <Row id="gateway" title={t("mail.admin.gateway.title")} hint={t("mail.admin.gateway.hint")}>
-          <GatewayAdmin/>
+          <GatewayAdmin domains={overview.domains}/>
         </Row>
       </>}
       {panel === "migration" && overview.ready && <>

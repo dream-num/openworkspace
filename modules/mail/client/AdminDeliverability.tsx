@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
@@ -28,11 +28,13 @@ function statusClass(status: DeliverabilityStatus): string {
 }
 
 /** Admin › Apps › Mail: Deliverability & DNS live verification, copy-paste DNS records, and outside test send (BP42). */
-export function DeliverabilityAdmin({ overview, initialDomain = "", initialHost = "" }: {
-  overview: MailOverview; initialDomain?: string; initialHost?: string;
+export function DeliverabilityAdmin({ overview, initialDomain = "", initialHost = "", compact = false, allowSender = false }: {
+  overview: MailOverview; initialDomain?: string; initialHost?: string; compact?: boolean; allowSender?: boolean;
 }) {
   const t = useT();
-  const [orgDomains, setOrgDomains] = useState<string[]>();
+  const relay = compact || overview.gatewayEnabled;
+  const recordRequest = useRef(0);
+  const [orgDomains, setOrgDomains] = useState<string[] | undefined>(compact ? [] : undefined);
   const [domain, setDomain] = useState(initialDomain);
   const [mailHost, setMailHost] = useState(initialHost);
   const [outboundIp, setOutboundIp] = useState("");
@@ -44,10 +46,11 @@ export function DeliverabilityAdmin({ overview, initialDomain = "", initialHost 
   const [error, setError] = useState("");
 
   useEffect(() => {
+    if (compact) return;
     void callCapability<OrgDomain[]>("organization.domain.list")
       .then((list) => setOrgDomains(list.map((entry) => entry.domain.toLowerCase())))
       .catch(() => setOrgDomains([]));
-  }, []);
+  }, [compact]);
 
   const domainOptions = [...new Set([
     ...overview.domains.map((entry) => entry.toLowerCase()),
@@ -63,6 +66,7 @@ export function DeliverabilityAdmin({ overview, initialDomain = "", initialHost 
   const loadRecords = useCallback(async (targetDomain: string, host?: string, ip?: string) => {
     const clean = targetDomain.trim();
     if (!clean) return;
+    const request = ++recordRequest.current;
     setLoadingRecords(true);
     setError("");
     try {
@@ -71,26 +75,33 @@ export function DeliverabilityAdmin({ overview, initialDomain = "", initialHost 
         ...(host?.trim() ? { mailHost: host.trim() } : {}),
         ...(ip?.trim() ? { outboundIp: ip.trim() } : {}),
       });
-      setRecords(answer.records);
+      if (recordRequest.current === request) setRecords(answer.records);
     } catch (failure) {
-      setError(errorText(failure));
+      if (recordRequest.current === request) setError(errorText(failure));
     } finally {
-      setLoadingRecords(false);
+      if (recordRequest.current === request) setLoadingRecords(false);
     }
   }, []);
 
   useEffect(() => {
     const clean = domain.trim().toLowerCase();
-    if (!clean || !domainOptions.includes(clean)) return;
+    recordRequest.current++;
+    setRecords([]);
+    setLoadingRecords(false);
+    setReport(undefined);
+    setError("");
+    if (relay || !clean || !domainOptions.includes(clean)) return;
     const timer = setTimeout(() => {
       void loadRecords(clean, mailHost, outboundIp);
     }, 150);
     return () => clearTimeout(timer);
-  }, [domain, domainOptions.join(","), loadRecords]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [domain, mailHost, outboundIp, relay, domainOptions.join(","), loadRecords]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function runCheck() {
     const clean = domain.trim();
     if (!clean || checking) return;
+    recordRequest.current++;
+    setLoadingRecords(false);
     setChecking(true);
     setError("");
     try {
@@ -119,12 +130,23 @@ export function DeliverabilityAdmin({ overview, initialDomain = "", initialHost 
     }
   }
 
-  return <div className="ml-dlv">
-    <form className="ad-filters ad-audit-filters" onSubmit={(event) => { event.preventDefault(); void runCheck(); }}>
-      {domainOptions.length > 0 && <label className="ad-field">
+  const fields = <>
+    <label className="ad-field">{t(relay ? "mail.setup.expectedMx" : "mail.admin.deliverability.mailHost")}
+      <TextField className="ad-input" value={mailHost} disabled={checking}
+        placeholder={domain ? `mail.${domain}` : t("mail.admin.deliverability.mailHostPlaceholder")}
+        onChange={event => setMailHost(event.target.value)}/>
+    </label>
+    <label className="ad-field">{t("mail.admin.deliverability.outboundIp")}
+      <TextField className="ad-input" value={outboundIp} disabled={checking}
+        placeholder={t("mail.admin.deliverability.outboundIpPlaceholder")} onChange={event => setOutboundIp(event.target.value)}/>
+    </label>
+  </>;
+  const form = <form className={compact ? undefined : "ad-filters ad-audit-filters"} onSubmit={(event) => { event.preventDefault(); void runCheck(); }}>
+      {!compact && domainOptions.length > 0 && <label className="ad-field">
         {t("mail.admin.deliverability.domainSelect")}
         <SelectControl
           className="ad-input"
+          disabled={checking}
           value={domainOptions.includes(domain.trim().toLowerCase()) ? domain.trim().toLowerCase() : ""}
           onChange={(event) => {
             if (event.target.value) {
@@ -137,50 +159,33 @@ export function DeliverabilityAdmin({ overview, initialDomain = "", initialHost 
           {domainOptions.map((item) => <option key={item} value={item}>{item}</option>)}
         </SelectControl>
       </label>}
-      <label className="ad-field">
+      {!compact && <label className="ad-field">
         {t("mail.admin.deliverability.domain")}
         <input
           className="ad-input"
           type="text"
           required
+          disabled={checking}
           value={domain}
           placeholder={t("mail.admin.deliverability.domainPlaceholder")}
           onChange={(event) => setDomain(event.target.value)}
         />
-      </label>
-      <label className="ad-field">
-        {t("mail.admin.deliverability.mailHost")}
-        <input
-          className="ad-input"
-          type="text"
-          value={mailHost}
-          placeholder={domain ? `mail.${domain}` : t("mail.admin.deliverability.mailHostPlaceholder")}
-          onChange={(event) => setMailHost(event.target.value)}
-        />
-      </label>
-      <label className="ad-field">
-        {t("mail.admin.deliverability.outboundIp")}
-        <input
-          className="ad-input"
-          type="text"
-          value={outboundIp}
-          placeholder={t("mail.admin.deliverability.outboundIpPlaceholder")}
-          onChange={(event) => setOutboundIp(event.target.value)}
-        />
-      </label>
+      </label>}
+      {!compact && (relay ? <details className="ml-dlv-advanced">
+        <summary>{t("mail.setup.advanced")}</summary>
+        <div className="ad-filters">{fields}</div>
+      </details> : fields)}
       <div className="ad-actions">
         <button type="submit" className="ad-button primary" disabled={checking || !domain.trim()}>
           {checking ? t("mail.admin.deliverability.checking") : t("mail.admin.deliverability.runCheck")}
         </button>
-        <button type="button" className="ad-button" disabled={loadingRecords || !domain.trim()} onClick={() => void loadRecords(domain, mailHost, outboundIp)}>
+        {!compact && <button type="button" className="ad-button" disabled={checking || loadingRecords || !domain.trim()} onClick={() => void loadRecords(domain, mailHost, outboundIp)}>
           {t("mail.admin.deliverability.refreshRecords")}
-        </button>
+        </button>}
       </div>
-    </form>
+    </form>;
 
-    {(!orgDomains || loadingRecords) && <LoadingBar/>}
-    {error && <p className="ad-error" role="alert">{error}</p>}
-
+  const diagnostics = <>
     {report && <>
       <div className="ml-dlv-summary" role="status">
         <span className={statusClass(report.status)}>{t(`mail.admin.deliverability.status.${report.status}`)}</span>
@@ -229,7 +234,7 @@ export function DeliverabilityAdmin({ overview, initialDomain = "", initialHost 
 
     {records.length > 0 && <>
       <h4 className="ml-dlv-heading">{t("mail.admin.deliverability.recordsTitle")}</h4>
-      <p className="ad-hint">{t("mail.admin.deliverability.recordsHint")}</p>
+      <p className="ad-hint">{t(relay ? "mail.setup.relayRecords" : "mail.admin.deliverability.recordsHint")}</p>
       <div className="ml-dlv-table-wrap">
         <table className="ad-table" aria-label={t("mail.admin.deliverability.recordsTable")}>
           <thead>
@@ -267,12 +272,31 @@ export function DeliverabilityAdmin({ overview, initialDomain = "", initialHost 
         </table>
       </div>
     </>}
-
-    <DeliveryTest domain={domain}/>
+  </>;
+  return <div className="ml-dlv">
+    {relay && <p className="ad-hint">{t("mail.setup.relayDns")}</p>}
+    {form}
+    {(!orgDomains || loadingRecords || checking) && <LoadingBar label={t("mail.admin.loading")}/>}
+    {error && <p className="ad-error" role="alert">{error}</p>}
+    {relay && report && <div className="ml-dlv-relay" role="status">
+      {report.checks.filter(check => check.required).map(check =>
+        <div key={check.id}>
+          <strong>{check.label}</strong>
+          <span className={statusClass(check.status)}>{t(`mail.admin.deliverability.status.${check.status}`)}</span>
+          {check.id === "mx" && check.observed?.length ? <bdi>{check.observed.join(" · ")}</bdi> : null}
+        </div>)}
+    </div>}
+    {relay ? (report || records.length > 0) && <details className="ml-dlv-advanced">
+      <summary>{report ? t("mail.setup.dnsDetails", { count: report.warnings.length }) : t("mail.admin.deliverability.recordsTable")}</summary>
+      {diagnostics}
+    </details> : diagnostics}
+    <DeliveryTest key={domain} domain={domain} compact={compact} allowSender={allowSender} relay={relay}/>
   </div>;
 }
 
-export function DeliveryTest({ domain, compact = false }: { domain: string; compact?: boolean }) {
+export function DeliveryTest({ domain, compact = false, allowSender = false, relay = false }: {
+  domain: string; compact?: boolean; allowSender?: boolean; relay?: boolean;
+}) {
   const t = useT();
   // Diagnostic test send form state.
   const [testTo, setTestTo] = useState("");
@@ -302,14 +326,14 @@ export function DeliveryTest({ domain, compact = false }: { domain: string; comp
 
   return <div className="ml-dlv-test-box">
     <h4 className="ml-dlv-heading">{t("mail.admin.deliverability.testSendTitle")}</h4>
-    <p className="ad-hint">{t(compact ? "mail.setup.testHint" : "mail.admin.deliverability.testSendHint")}</p>
+    <p className="ad-hint">{t(relay ? "mail.setup.relayTest" : compact ? "mail.setup.testHint" : "mail.admin.deliverability.testSendHint")}</p>
     <form className="ad-filters" onSubmit={event => { event.preventDefault(); void runTestSend(); }}>
       <label className="ad-field">{t("mail.admin.deliverability.testTo")}
         <TextField className="ad-input" type="email" required value={testTo} disabled={sending}
           placeholder={t("mail.admin.deliverability.testToPlaceholder")}
           onChange={event => { setTestTo(event.target.value); setTestOutcome(undefined); setSendError(""); }}/>
       </label>
-      {!compact && <label className="ad-field">{t("mail.admin.deliverability.testFrom")}
+      {(!compact || allowSender) && <label className="ad-field">{t("mail.admin.deliverability.testFrom")}
         <TextField className="ad-input" type="email" value={testFrom} disabled={sending}
           placeholder={domain ? `no-reply@${domain}` : t("mail.admin.deliverability.testFromPlaceholder")}
           onChange={event => { setTestFrom(event.target.value); setTestOutcome(undefined); setSendError(""); }}/>

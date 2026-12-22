@@ -2,7 +2,7 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { createServer, type AddressInfo } from "node:net";
 import { createInterface } from "node:readline";
 import { expect, test, type Page } from "@playwright/test";
-import { api, call, closeAccounts, make, prepareAccounts, remove, sessionUserId, visit } from "./support/accounts";
+import { api, call, closeAccounts, make, prepareAccounts, remove, sessionUserId, setAccountLanguage, visit } from "./support/accounts";
 
 /*
  * BP22 Mail core on the native mail engine (docs/parity/business-plus.md, 14 D1 rows):
@@ -108,7 +108,7 @@ async function resetMailSettings(admin: Page) {
     "mail.security.spamFilterEnabled", "mail.security.spamThreshold", "mail.security.spamAction",
     "mail.security.virusScanEnabled", "mail.security.blockExecutableAttachments",
     "mail.attachments.maxOutboundBytes", "mail.attachments.maxInboundBytes",
-    "mail.gateway.enabled", "mail.gateway.host", "mail.gateway.port", "mail.gateway.security", "mail.gateway.user", "mail.gateway.secret", "mail.gateway.from", "mail.gateway.fromName",
+    "mail.gateway.enabled", "mail.gateway.relayDomains", "mail.gateway.host", "mail.gateway.port", "mail.gateway.security", "mail.gateway.user", "mail.gateway.secret", "mail.gateway.from", "mail.gateway.fromName",
   ]) {
     await setSetting(admin, key, undefined).catch(() => undefined);
   }
@@ -267,6 +267,84 @@ test("MAIL-010: internal receiving keeps SMTP delivery and existing organization
     await guide.getByRole("button", { name: /Outgoing mail/ }).click();
     await expect(admin.getByRole("radio", { name: "Use an SMTP relay" })).toBeChecked();
   } finally {
+    await call(admin, "mail.external.set", { ...organization, version: (await read()).version, ...original.own });
+    await smtp.close();
+    await resetMailSettings(admin);
+    await closeAccounts(accounts);
+  }
+});
+
+test("MAIL-010: a member sends to their own hosted address via the selected SMTP relay", async ({ browser }) => {
+  test.setTimeout(120_000);
+  const accounts = await prepareAccounts(browser, "Grace Hopper");
+  const [admin, member] = accounts;
+  const smtp = await startLoopbackSmtp();
+  const domain = "openworkspace.test";
+  const organization = { scope: "organization" };
+  const read = () => call<{ own: object; version: string }>(admin, "mail.external.get", organization);
+  const original = await read();
+  try {
+    await connectNativeMail(admin);
+    await call(admin, "mail.admin.binding.set", { user: await sessionUserId(member), address: ALICE, bound: true });
+    await call(admin, "mail.external.set", { ...organization, version: original.version, inbound: "internal", outbound: true });
+    await call(admin, "mailfixture.provider.point", { endpoints: {}, dns: {
+      mx: { [domain]: [{ priority: 10, exchange: "mx.provider.example" }] },
+      a: { "mx.provider.example": ["198.51.101.25"] },
+      txt: { [domain]: ["v=spf1 ip4:198.51.101.26 -all"], [`_dmarc.${domain}`]: [`v=DMARC1; p=reject; rua=mailto:reports@${domain}`] },
+    } });
+    await visit(admin, "#/admin/p/mail.settings/setup");
+    const guide = admin.getByRole("navigation", { name: "Setup steps" });
+    await guide.getByRole("button", { name: /Outgoing mail/ }).click();
+    await admin.getByRole("radio", { name: "Use an SMTP relay" }).check();
+    await expect(admin.getByRole("radio", { name: "Deliver in OWS" })).toBeChecked();
+    await admin.getByRole("radio", { name: "Send via SMTP relay" }).check();
+    await admin.getByLabel("SMTP host").fill(smtp.host);
+    await admin.getByText(/Advanced settings ·/).click();
+    await admin.getByRole("spinbutton", { name: "Port" }).fill(String(smtp.port));
+    await admin.getByRole("combobox", { name: "Security" }).selectOption("none");
+    await admin.getByRole("button", { name: "Save and test connection" }).click();
+    await expect(admin.getByRole("status").filter({ hasText: "Connected to" })).toBeVisible();
+    await guide.getByRole("button", { name: /Review and test/ }).click();
+    await expect(admin.getByText("Send via SMTP relay", { exact: true })).toBeVisible();
+    await admin.getByRole("button", { name: "Run live DNS check" }).click();
+    await expect(admin.getByRole("status").filter({ hasText: "mx.provider.example" })).toBeVisible();
+    await expect(admin.getByRole("table", { name: "Live DNS deliverability checks" })).toBeHidden();
+    await admin.getByText(/DNS details/).click();
+    const table = admin.getByRole("table", { name: "Live DNS deliverability checks" });
+    await expect(table).toBeVisible();
+    await expect(table.locator("tbody strong")).toHaveText(["MX", "SPF", "DMARC", "MTA-STS", "TLS-RPT", "BIMI"]);
+    expect(smtp.received).toHaveLength(0);
+
+    await admin.setViewportSize({ width: 390, height: 844 });
+    await setAccountLanguage(admin, "zh-CN");
+    await visit(admin, "#/admin/p/mail.settings/setup");
+    await admin.getByRole("button", { name: /对外发信/ }).click();
+    await expect(admin.getByRole("radio", { name: "转交 SMTP 中继" })).toBeChecked();
+    expect(await admin.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    expect(await admin.locator(".ml-setup-guide").evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+    await admin.locator(".ml-setup-guide details summary").click();
+    await expect(admin.getByRole("spinbutton")).toBeVisible();
+    expect(await admin.locator(".ml-setup-guide").evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+    await admin.locator(".ml-setup-guide details summary").click();
+    await visit(member, `#/mail/${encodeURIComponent(ALICE)}/inbox`);
+    await member.getByRole("button", { name: "Compose" }).click();
+    const composer = member.locator(".ml-composer");
+    const subject = "Self via SMTP";
+    await composer.getByRole("textbox", { name: "To", exact: true }).fill(ALICE);
+    await composer.getByPlaceholder("Subject").fill(subject);
+    await composer.getByRole("textbox", { name: "Message", exact: true }).fill("Test from Web Mail");
+    await composer.getByRole("button", { name: "Send", exact: true }).click();
+    await expect.poll(() => smtp.received.length, { timeout: 35_000 }).toBe(1);
+    expect(smtp.received[0].from).toBe(ALICE);
+    expect(smtp.received[0].to).toEqual([ALICE]);
+    expect(smtp.received[0].data).toContain(`From: ${ALICE}`);
+    await member.getByRole("navigation", { name: "Mail folders" }).getByRole("link", { name: "Sent" }).click();
+    await member.getByRole("list", { name: "Messages" }).getByRole("link", { name: subject }).click();
+    await expect(member.getByRole("region", { name: "Delivery" })).toContainText("Accepted by the SMTP server");
+    const inbox = await call<{ messages: unknown[] }>(member, "mail.message.search", { mailbox: ALICE, folder: "inbox", subject });
+    expect(inbox.messages).toHaveLength(0);
+  } finally {
+    await call(admin, "mailfixture.provider.point", { endpoints: {}, dns: { reset: true } });
     await call(admin, "mail.external.set", { ...organization, version: (await read()).version, ...original.own });
     await smtp.close();
     await resetMailSettings(admin);

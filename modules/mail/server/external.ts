@@ -302,10 +302,11 @@ export function mailPolicy({ configuration, repository, memberships, administrat
     return address;
   }
 
-  async function checkOutbound(workspace: string, user: string, recipients: string[], route?: MailGroupRoute) {
+  async function checkOutbound(workspace: string, user: string, recipients: string[], route?: MailGroupRoute, relayDomains: readonly string[] = []) {
     const person = await values(workspace, user);
     if (person.outbound && (!route || (await values(workspace, undefined, route)).outbound)) return;
     const local = new Set(await domains(workspace));
+    for (const domain of relayDomains) local.delete(domain);
     if (recipients.some(address => !local.has(address.split("@")[1]?.toLowerCase()))) throw forbidden();
   }
 

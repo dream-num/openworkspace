@@ -141,7 +141,7 @@ export const mailApi = {
     callCapability<{ rule: MailOrgRule }>("mail.org.rule.update", input),
   deleteOrgRule: (id: string) => callCapability<{ id: string; deleted: boolean }>("mail.org.rule.delete", { id }),
   gateway: () => callCapability<MailGatewayConfig>("mail.gateway.get"),
-  setGateway: (input: { enabled?: boolean; host?: string; port?: number; security?: "starttls" | "tls" | "none"; user?: string; secret?: string; from?: string; fromName?: string }) =>
+  setGateway: (input: { enabled?: boolean; relayDomains?: string[]; host?: string; port?: number; security?: "starttls" | "tls" | "none"; user?: string; secret?: string; from?: string; fromName?: string }) =>
     callCapability<MailGatewayConfig>("mail.gateway.set", input),
   testGateway: () => callCapability<{ ok: boolean; host?: string; port: number; security: string; detail: string }>("mail.gateway.test"),
   blockedSenders: async () => (await callCapability<{ senders: MailBlockedSender[] }>("mail.sender.list")).senders,

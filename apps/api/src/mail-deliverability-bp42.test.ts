@@ -312,6 +312,20 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
     // 8. Diagnostic test send via outgoing SMTP gateway stand-in over both HTTP and MCP.
     await ok("mail.gateway.set", { enabled: true, host: smtp.host, port: smtp.port, security: "none" });
+    const routes = { relayDomains: ["openworkspace.test"] };
+    assert.ok((await tool("mail.gateway.set", routes, memberApp.headers)).refused);
+    let saved = await tool("mail.gateway.set", routes);
+    if (saved.refused && await server.confirm(saved.body, ada)) saved = await tool("mail.gateway.set", routes);
+    assert.equal(saved.refused, false);
+    assert.deepEqual((await ok("mail.gateway.get")).relayDomains, routes.relayDomains);
+    const relayReport = await ok<DeliverabilityReport>("mail.deliverability.check", { domain });
+    assert.equal(relayReport.mailHost, mailHost);
+    assert.equal(relayReport.checks.find(check => check.id === "mx")?.status, "pass");
+    assert.equal(relayReport.checks.find(check => check.id === "spf")?.status, "fail");
+    assert.ok(!relayReport.checks.some(check => check.id === "ptr" || check.id === "dkim"));
+    const relayRecords = await ok<DeliverabilityRecordsAnswer>("mail.deliverability.records", { domain });
+    assert.deepEqual(relayReport.records, relayRecords.records);
+    assert.ok(!relayRecords.records.some(record => ["mx", "spf", "ptr", "dkim"].includes(record.purpose)));
     const gwHttp = await ok<DeliverabilityTestSendOutcome>("mail.deliverability.test", {
       to: "inbox-check@gmail.example",
       from: "deliverability@acme.example",
@@ -320,6 +334,8 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(gwHttp.ok, true);
     assert.equal(gwHttp.route, "gateway");
     assert.equal(gwHttp.from, "deliverability@acme.example");
+    assert.equal(gwHttp.preflightStatus, "fail");
+    assert.deepEqual(gwHttp.preflightWarnings, relayReport.warnings);
     assert.equal(gwHttp.to, "inbox-check@gmail.example");
     assert.equal(smtp.received.length, 1);
     assert.match(smtp.received[0].data, /BP42 HTTP Diagnostic/);

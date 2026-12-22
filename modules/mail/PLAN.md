@@ -123,7 +123,7 @@ Completed all 14 D1 Business Plus parity rows on the native `open-workspace-mail
 3. External POP/IMAP client setup & admin access controls (`mail.imapEnabled`, `mail.popEnabled`, `mail.access.policy.{get,set}`, enforced on IMAP/POP access checks and external IMAP additions).
 4. Spam and infected mail filtering (`mail.security.policy.{get,set}`, deterministic EICAR malware + executable attachment blocking, GTUBE spam scoring & Spam folder routing).
 5. Organization mail filtering rules (`mail_org_rules`, migration 455; `mail.org.rule.{list,create,update,delete}`, evaluated before send/delivery for reject, quarantine, route, tag).
-6. Organization-wide outgoing SMTP mail gateway (`mail.gateway.{get,set,test}` + external SMTP relay routing).
+6. Organization-wide outgoing SMTP mail gateway (`mail.gateway.{get,set,test}` + external SMTP relay routing). The [Web Mail scenario](../../tests/mail-core.spec.ts) covers opt-in hosted domains and the [DNS tests](server/deliverability.test.ts) cover a separate receiving provider.
 7. Mandatory legal signatures in outgoing mail (`mail.legalSignature`, read-only preview in Composer, server-enforced idempotent text + HTML footer).
 8. Personal sender blocking (`mail_blocked_senders`, migration 455; `mail.sender.{list,block,unblock}`, message-header Block action and Blocked senders dialog).
 9. Personalized bulk email / mail merge (`mail.bulk.send`, Composer Mail merge mode with `{{field}}` templates, CSV import, live preview, isolated individual sends).

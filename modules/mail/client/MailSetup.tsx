@@ -12,7 +12,7 @@ import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { TextField } from "@open-workspace/client-core/ui/TextField";
 import { Tooltip } from "@open-workspace/client-core/ui/Tooltip";
 import type { MailSenderView } from "@open-workspace/core/notification";
-import type { MailOverview, MailPolicyView } from "@open-workspace/mail-contracts";
+import type { MailGatewayConfig, MailOverview, MailPolicyView } from "@open-workspace/mail-contracts";
 import { DeliveryTest, DeliverabilityAdmin } from "./AdminDeliverability";
 import { GatewayAdmin } from "./AdminMailPolicies";
 import { mailApi } from "./api";
@@ -139,6 +139,7 @@ function Receiving({ domain, route, select, host, setHost, busy, children }: {
 function useSetupRules(step?: string) {
   const t = useT();
   const [view, setView] = useState<MailPolicyView>();
+  const [gateway, setGateway] = useState<MailGatewayConfig>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [revision, refresh] = useState(0);
@@ -147,8 +148,8 @@ function useSetupRules(step?: string) {
     setError("");
     if (!step) return;
     let current = true;
-    void mailApi.externalRules({ scope: "organization" }).then(result => {
-      if (current) setView(result);
+    void Promise.all([mailApi.externalRules({ scope: "organization" }), mailApi.gateway()]).then(([result, saved]) => {
+      if (current) { setView(result); setGateway(saved); }
     }, failure => { if (current) setError(errorText(failure)); });
     return () => { current = false; };
   }, [step, revision]);
@@ -170,7 +171,7 @@ function useSetupRules(step?: string) {
       setError((failure as { code?: string }).code === "conflict" ? t("mail.routing.conflict") : errorText(failure));
     } finally { setBusy(false); }
   }
-  return { view, error, busy, applyInternal, refresh: () => refresh(value => value + 1) };
+  return { view, gateway, error, busy, applyInternal, refresh: () => refresh(value => value + 1) };
 }
 
 type Domain = { domain: string; record: string; verifiedAt?: number };
@@ -302,7 +303,9 @@ export function MailSetup({ overview, reload, domainsLink }: { overview: MailOve
   const [plan, setPlan] = useState<Inbound>();
   const rules = useSetupRules(path === "hosted" && (step === "receive" || step === "review") ? step : undefined);
   const internal = rules.view?.effective.inbound === "internal";
-  const route = plan ?? (internal ? "internal" : "gateway");
+  const relay = rules.gateway?.ready;
+  const relayed = relay && rules.gateway?.relayDomains?.includes(domain);
+  const route = plan ?? (internal || relayed ? "internal" : "gateway");
   const pending = route === "internal" && !internal;
   const [mx, setMx] = useState("");
   const [host, setHost] = useState("");
@@ -325,7 +328,7 @@ export function MailSetup({ overview, reload, domainsLink }: { overview: MailOve
     window.addEventListener("focus", reload);
     return () => window.removeEventListener("focus", reload);
   }, [reload]);
-  const employee = t(`mail.setup.employee.${path}`);
+  const employee = t(path === "hosted" && relayed ? "mail.setup.employee.relay" : `mail.setup.employee.${path}`);
   const choice = (key: Path) => {
     const Icon = paths[key];
     return <label className="ml-setup-path" data-selected={path === key}>
@@ -356,7 +359,7 @@ export function MailSetup({ overview, reload, domainsLink }: { overview: MailOve
         <fieldset className="ml-setup-stack"><legend>{t("mail.setup.system")}</legend>{choice("notices")}</fieldset>
       </>}
       {step === "domain" && <DomainSetup overview={overview} domain={domain} select={setDomain} domainsLink={domainsLink} reload={reload}/>}
-      {step === "send" && <GatewayAdmin guide={{
+      {step === "send" && <GatewayAdmin domains={overview.domains.includes(domain) ? [domain] : []} guide={{
         onDirty: setDirty, onSaved: reload, onTesting: setTesting,
         flow: relay => <>
           <Flow steps={relay ? ["inbox", "relay", "recipient"] : ["inbox", "recipient"]}/>
@@ -372,7 +375,7 @@ export function MailSetup({ overview, reload, domainsLink }: { overview: MailOve
       {step === "receive" && rules.view && <Receiving domain={domain} route={route} select={setPlan} host={publicHost} busy={rules.busy}
         setHost={route === "gateway" ? setMx : setHost}>
         {route === "internal" ? <Task at="ows" title={t("mail.setup.internalTitle")}>
-          <p>{t("mail.setup.internalHint")}</p>
+          <p>{t(relayed ? "mail.setup.keepMx" : "mail.setup.internalHint")}</p>
           <div className="ad-actions">
             {internal ? <span className="ad-status" role="status">{t("mail.setup.internalActive")}</span>
               : <Button variant="filled" disabled={rules.busy || !!rules.error} onClick={rules.applyInternal}>{t("mail.setup.applyInternal")}</Button>}
@@ -427,7 +430,11 @@ export function MailSetup({ overview, reload, domainsLink }: { overview: MailOve
             <dt>{t("mail.admin.deliverability.domain")}</dt><dd>{domain || t("mail.setup.chooseDomain")}</dd>
             <dt>{t("mail.routing.inbound")}</dt><dd>{t(`mail.routing.${rules.view.effective.inbound}`)}</dd>
             <dt>{t("mail.routing.outbound")}</dt><dd>{rules.view.effective.outbound
-              ? t(overview.gatewayEnabled ? "mail.setup.relay" : "mail.setup.directSend") : t("mail.routing.deny")}</dd>
+              ? t(relay ? "mail.setup.relay" : "mail.setup.directSend") : t("mail.routing.deny")}</dd>
+            {relay && overview.domains.includes(domain) && <>
+              <dt>{t("mail.setup.domainRoute")}</dt>
+              <dd>{t(!relayed ? "mail.setup.localDelivery" : rules.view.effective.outbound ? "mail.setup.relayDelivery" : "mail.routing.deny")}</dd>
+            </>}
           </dl>
           {pending && <Button variant="outlined" onClick={() => go("receive")}>{t("mail.setup.pending")}</Button>}
           {route !== "internal" && <p className={internal ? "ml-setup-warning" : undefined}>{t(internal ? "mail.setup.restricted" : "mail.setup.reviewHint")}</p>}
@@ -435,8 +442,9 @@ export function MailSetup({ overview, reload, domainsLink }: { overview: MailOve
         </Task>
         {route === "internal" && (!domain || !overview.ready || !overview.domains.includes(domain)) &&
           <Button variant="outlined" onClick={() => go("domain")}>{t("mail.setup.checkDomain")}</Button>}
-        {route === "internal" && internal && rules.view.effective.outbound && domain && (overview.gatewayEnabled || overview.ready) &&
-          <DeliveryTest domain={domain} compact/>}
+        {route === "internal" && internal && rules.view.effective.outbound && domain && (relay
+          ? <DeliverabilityAdmin key={domain} overview={overview} initialDomain={domain} compact allowSender={!rules.gateway?.from}/>
+          : overview.ready && <DeliveryTest domain={domain} compact/>)}
         {route !== "internal" && <Task at="dns" title={t("mail.setup.dns")}>
           <p>{t("mail.setup.cutover")}</p>
           {!overview.ready || overview.mode === "test" || !overview.verifiedDomains?.some(row => row.domain === domain && row.verified)
