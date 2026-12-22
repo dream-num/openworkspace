@@ -67,11 +67,24 @@ These connections form a subgraph of your workspace’s knowledge graph. You and
 
 <p align="center">
   <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/readme/projects-source-still.webp" />
+    <img src="docs/assets/readme/projects-source.webp" alt="Maya opens the Atlas project's relationship graph, selects the legacy API discussion, and follows Open source to Noah's original message in Chat." width="100%" />
+  </picture>
+  <br /><sub>When can we retire the old API? Follow the link from the project to the exact message in Chat.</sub>
+</p>
+
+<details>
+<summary>Track milestones and dependencies on the Gantt chart</summary>
+
+<p align="center">
+  <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/projects-gantt-dark.webp" />
     <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/projects-gantt-light.webp" />
     <img src="docs/assets/readme/projects-gantt-light.webp" alt="Project Gantt schedule with milestones, dependencies, deadlines, and linked approvals" width="100%" />
   </picture>
 </p>
+
+</details>
 
 ### Seven Office editors, powered by Univer
 
@@ -133,11 +146,29 @@ Teams already have muscle memory. Open Workspace ships a Google Workspace-style 
 
 ## People and AI agents under one roof
 
+[Connect a model](docs/guides/installation.md#connect-an-existing-model-for-ai-features) to let agents work with the conversations, files, and tasks they have permission to read.
+
+### Review a reply in Chat
+
+Mention your secretary in a space where the feature is enabled. The team sees your question. Only you see the draft. Choose **Send reply** to share it in the conversation, or discard it.
+
 <p align="center">
-  <img src="docs/assets/readme/illustration-agents.webp" alt="Teammates and friendly geometric companion agents collaborating at one shared desk under a single permission key" width="680" />
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/readme/chat-private-review-still.webp" />
+    <img src="docs/assets/readme/chat-private-review.webp" alt="Maya asks Tofu when the legacy endpoint can be retired. Tofu drafts a reply based on the Atlas discussion. Maya reviews it privately and sends it to the space." width="100%" />
+  </picture>
 </p>
 
-Connect a model to use Copilot across supported apps. Review proposed changes before they take effect.
+### Follow up on unanswered email
+
+Schedule **Find mail I need to follow up** in Flows. Your agent checks for unanswered requests, quotes the original email in your private chat, and suggests a reply. You can edit the draft and confirm the recipient before it goes out.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/readme/mail-follow-up-still.webp" />
+    <img src="docs/assets/readme/mail-follow-up.webp" alt="Tofu flags Ava's request for a headcount. Maya adds the number of kits, approves the reply to Ava, and checks the sent message in Mail." width="100%" />
+  </picture>
+</p>
 
 ### Unified context across your workspace
 
