@@ -126,6 +126,7 @@ A piece of work is done when all of these hold:
 
 ## Rules
 
+- **Reduce cognitive load for users and administrators.** Meet the full requirement with the fewest decisions people need to make. Reuse existing controls, choose safe defaults that work without setup, and show advanced options only where they matter. Before adding a setting, identify the independent decision it gives an administrator and check whether an existing policy already covers it. Verify the default path and the administrator's override. Keep the same actions and defaults available through MCP and the CLI.
 - **TypeScript only.** Page, server and scripts. Where native speed is needed, follow [decision 0001](docs/decisions/0001-stack.md); do not start a service in another language.
 - **Node runs the server code as it is** (`--experimental-strip-types`): no `enum`, no parameter properties, no namespaces, no decorators; type imports use `import type`; relative imports end in `.ts`.
 - **The first script carries manifests only.** Heavy things (editors, the SDK, large libraries) load with `import()`. The size check stops what breaks this.
