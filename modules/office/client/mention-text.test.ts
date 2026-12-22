@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { holdsMention, mentionBody, mentionQuery, mentionSpans, withoutSpan, writableName } from "./mention-text.ts";
+import { holdsMention, mentionBody, mentionQuery, mentionSpans, wholeMention, withoutSpan, writableName } from "./mention-text.ts";
 
 const text = (dataStream: string) => ({ dataStream: `${dataStream}\r\n` });
 
@@ -44,4 +44,16 @@ test("a picked person is a field with their id, styled, with a space after it; t
   ] };
   assert.deepEqual(mentionSpans(twice, "r1"), [{ start: 8, end: 16 }, { start: 0, end: 8 }]);
   assert.deepEqual([writableName("Lina"), writableName(" "), writableName("a\nb")], [true, false, false]);
+});
+
+test("a partial edit includes the whole mention but leaves adjacent text and other fields alone", () => {
+  const body = mentionBody({ id: "u1", name: "Lina" }, { unit: "doc", mentionId: "a" });
+  const range = body.customRanges![0];
+  const both = { dataStream: body.dataStream.repeat(2), customRanges: [range, { ...range, rangeId: "b", startIndex: 8, endIndex: 14 }] };
+  for (const [start, end] of [[0, 1], [6, 7], [3, 3], [1, 5]]) {
+    assert.deepEqual(wholeMention(both, start, end), { startOffset: 0, endOffset: 7, collapsed: false });
+  }
+  assert.deepEqual(wholeMention(both, 3, 10), { startOffset: 0, endOffset: 15, collapsed: false });
+  for (const [start, end] of [[0, 0], [7, 7], [8, 8], [7, 8], [0, 7]]) assert.equal(wholeMention(both, start, end), undefined);
+  assert.equal(wholeMention({ ...body, customRanges: [{ ...range, properties: { fieldType: "DATE" } }] }, 3, 3), undefined);
 });

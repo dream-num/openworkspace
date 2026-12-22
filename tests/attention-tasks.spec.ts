@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { trackPosition } from "./support/track-position";
 import { call, closeAccounts, make, prepareAccounts, remove, visit } from "./support/accounts";
-import { clearAttention } from "./support/workspace";
+import { offerCapabilities, clearAttention } from "./support/workspace";
 
 /*
  * BP62 End-to-End (Chrome on production build):
@@ -54,6 +54,7 @@ test("scrolling the full inbox keeps the account navigation, tabs and status fil
 });
 
 test("Tasks signals a loading assistant and ignores repeated clicks until the panel opens", async ({ page }) => {
+  await offerCapabilities(page, "copilot.run.start");
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/#/tasks");
   const button = page.locator('button[data-panel="copilot"]');

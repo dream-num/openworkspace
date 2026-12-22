@@ -3,26 +3,24 @@ import { accountRoutes, type PasskeyCreation } from "@open-workspace/core/accoun
 import { setupCapabilities, setupRoutes } from "@open-workspace/core/setup";
 import { LoadingBar } from "../ui/LoadingBar";
 import { callCapability, CapabilityRefusal } from "../capabilities";
-import { getLocale, localeNames, useT } from "../i18n";
-import { accountStep, createPasskey, failureText, passkeysHere } from "../own-account";
+import { useT } from "../i18n";
+import { AccountFailure, accountStep, createPasskey, failureText, passkeysHere } from "../own-account";
 import { SignInField } from "../SignInCard";
+import { saveSetupLanguage, SetupLanguage, stageSetupLanguage } from "./SetupLanguage";
 
 /*
- * The first step (SET-010): the administrator's name, address and way in, a passkey first or a password, and the
- * organization's name, with the language, formats and time zone this browser proposes, shown to confirm. The link
- * the terminal printed is taken here, once, and only when the person goes on; then the step is the capability a
- * program calls (identity.setup.administrator), and the password or passkey is added as a signed-in person adds one.
+ * The account step (SET-010) consumes the setup link only on submission. The account and organization are
+ * created through identity.setup.administrator. The administrator then adds a passkey or password and can
+ * save their own language. Leaving the organization defaults unset keeps deployment policy in effect.
  */
 
-const browserFormats = () => (typeof navigator !== "undefined" && navigator.language) || "en-US";
-const browserZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
-
-export function Administrator({ token, begun, known, done, onTokenUsed }: {
+export function Administrator({ token, begun, showLanguage, known, done, onLinkSettled }: {
   token?: string;
   begun: boolean;
+  showLanguage: boolean;
   known?: { name?: string; organization?: string };
-  done(): void;
-  onTokenUsed?(): void;
+  done(workspace: string): Promise<void>;
+  onLinkSettled(result: "opened" | "rejected"): void;
 }) {
   const t = useT();
   const [name, setName] = useState("");
@@ -50,11 +48,24 @@ export function Administrator({ token, begun, known, done, onTokenUsed }: {
       }, () => undefined)
       .finally(() => setChecked(true));
   }, [begun]);
-  const language = getLocale();
-  const formats = browserFormats();
-  const zone = browserZone();
+  const [pendingWorkspace, setPendingWorkspace] = useState<string>();
+
+  async function finish(workspace: string) {
+    setBusy(true);
+    setError("");
+    try {
+      await saveSetupLanguage(workspace);
+      await done(workspace);
+    } catch {
+      // Access is already set up. Retry only the personal save, never the credentials.
+      setError("workspace.setup.personal.saveFailed");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function submit() {
+    if (busy) return;
     setError("");
     if (!name.trim()) return setError("workspace.account.enterName");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return setError("workspace.setup.administrator.enterEmail");
@@ -63,23 +74,20 @@ export function Administrator({ token, begun, known, done, onTokenUsed }: {
     setBusy(true);
     try {
       if (!opened) {
-        if (!token) throw new Error("workspace.setup.linkEndedLead");
+        if (!token) return setError("workspace.setup.resumeLead");
         try {
           await accountStep(setupRoutes.begin, { token });
         } catch (beginError) {
-          // A token that the server explicitly refused as used/expired must not stay cached in sessionStorage.
-          if (beginError instanceof Error && "status" in beginError) {
-            const status = Number((beginError as { status?: unknown }).status);
-            if (status >= 400 && status < 500 && status !== 429) onTokenUsed?.();
-          }
+          // Keep the link for a retry after a network failure or rate limit.
+          if (beginError instanceof AccountFailure && beginError.reason === "used") return onLinkSettled("rejected");
           throw beginError;
         }
-        onTokenUsed?.();
+        onLinkSettled("opened");
         setOpened(true);
       }
       // Done again while the account has no way in: the same address, or another one given here.
-      await callCapability(setupCapabilities.administrator.id, {
-        name: name.trim(), email: email.trim(), organization: organization.trim(), uiLocale: language, formatLocale: formats, timeZone: zone,
+      const created = await callCapability<{ organization: { id: string } }>(setupCapabilities.administrator.id, {
+        name: name.trim(), email: email.trim(), organization: organization.trim(),
       });
       setMade(true);
       // The way in is added as a signed-in person adds one: no secret is a capability's input.
@@ -88,7 +96,10 @@ export function Administrator({ token, begun, known, done, onTokenUsed }: {
         const options = await accountStep<PasskeyCreation>(accountRoutes.passkeyCreation, {});
         await accountStep(accountRoutes.passkeys, { name: t("workspace.account.firstPasskey"), credential: await createPasskey(options) });
       }
-      done();
+      setPassword("");
+      setConfirm("");
+      setPendingWorkspace(created.organization.id);
+      await finish(created.organization.id);
     } catch (failure) {
       setError(failure instanceof CapabilityRefusal ? failure.message : failureText(failure));
       // A passkey the browser did not make leaves the account without a way in: a password is the other way.
@@ -99,28 +110,32 @@ export function Administrator({ token, begun, known, done, onTokenUsed }: {
   }
 
   if (!checked) return <LoadingBar label={t("workspace.setup.opening")}/>;
+  if (pendingWorkspace) return <section className="setup-step">
+    {busy ? <LoadingBar label={t("workspace.setup.opening")}/> : <>
+      <p className="setup-error" role="alert">{t(error)}</p>
+      <div className="setup-actions">
+        <button type="button" onClick={() => { stageSetupLanguage(); void done(pendingWorkspace); }}>{t("workspace.setup.later")}</button>
+        <button type="button" className="primary" onClick={() => void finish(pendingWorkspace)}>{t("workspace.retrySave")}</button>
+      </div>
+    </>}
+  </section>;
   return <form className="setup-step" noValidate onSubmit={(event) => { event.preventDefault(); void submit(); }}>
+    {showLanguage && <SetupLanguage disabled={busy} onChanging={setBusy}/>}
     <h1>{t("workspace.setup.administrator.title")}</h1>
     <p className="setup-lead">{made ? t("workspace.setup.administrator.wayIn", { email }) : t("workspace.setup.administrator.lead")}</p>
     {error && <p className="setup-error" role="alert">{t(error)}</p>}
     <SignInField label={t("workspace.account.yourName")} autoComplete="name" autoFocus value={name} onChange={setName}/>
     <SignInField label={t("workspace.setup.administrator.email")} type="email" inputMode="email" autoComplete="email" value={email} onChange={setEmail}/>
     {withPassword ? <>
-      <SignInField label={t("workspace.account.createPassword")} type="password" autoComplete="new-password" value={password} onChange={setPassword} hint={t("workspace.account.passwordHint")}/>
-      <SignInField label={t("workspace.account.confirmPassword")} type="password" autoComplete="new-password" value={confirm} onChange={setConfirm}/>
+      <SignInField label={t("workspace.account.createPassword")} type="password" autoComplete="new-password" value={password} onChange={setPassword}
+        hint={t("workspace.account.passwordHint")} passwordToggle={{ show: t("workspace.account.showPassword"), hide: t("workspace.account.hidePassword") }}/>
+      <SignInField label={t("workspace.account.confirmPassword")} type="password" autoComplete="new-password" value={confirm} onChange={setConfirm}
+        passwordToggle={{ show: t("workspace.account.showConfirmation"), hide: t("workspace.account.hideConfirmation") }}/>
     </> : <p>{t("workspace.account.passkeyLead")}</p>}
     {passkeysHere() && <button type="button" className="setup-text" onClick={() => { setError(""); setWithPassword(!withPassword); }}>
       {withPassword ? t("workspace.account.usePasskeyInstead") : t("workspace.account.usePasswordInstead")}
     </button>}
-    <>
-      <SignInField label={t("workspace.setup.administrator.organization")} autoComplete="organization" value={organization} onChange={setOrganization}/>
-      <dl className="setup-facts" aria-label={t("workspace.setup.administrator.fromBrowser")}>
-        <div><dt>{t("workspace.setup.administrator.language")}</dt><dd>{localeNames[language] ?? language}</dd></div>
-        <div><dt>{t("workspace.setup.administrator.formats")}</dt><dd>{formats}</dd></div>
-        <div><dt>{t("workspace.setup.administrator.timeZone")}</dt><dd>{zone}</dd></div>
-      </dl>
-      <p className="setup-note">{t("workspace.setup.administrator.fromBrowser")}</p>
-    </>
+    <SignInField label={t("workspace.setup.administrator.organization")} autoComplete="organization" value={organization} onChange={setOrganization}/>
     <div className="setup-actions">
       <button type="submit" className="primary" disabled={busy}>{withPassword ? t("workspace.account.createAccount") : t("workspace.account.createPasskey")}</button>
     </div>

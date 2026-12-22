@@ -337,7 +337,14 @@ test("postgres: pooled storage includes trash, drafts and parts exactly once and
   const files = postgresFiles(database);
   const organization = postgresOrganization(database);
   const members = await organization.members("default");
-  assert.equal(await organization.licensedSeats!("default"), members.filter(m => m.state === "active" && m.role !== "guest").length);
+  const initial = members.filter(m => m.state === "active" && m.role !== "guest").length;
+  assert.equal(await organization.licensedSeats!("default"), initial);
+  const accounts = postgresAccounts(database);
+  await accounts.putUser({ id: "sample-demo", name: "Sample" }, 1);
+  await organization.putMember("default", "sample-demo", "member", "active", "starter-team", 1);
+  assert.equal(await organization.licensedSeats!("default"), initial);
+  await accounts.putUser({ id: "sample-demo", name: "Regular", email: "regular@example.com" }, 2);
+  assert.equal(await organization.licensedSeats!("default"), initial + 1);
   const before = await files.pooledBytes!("default");
   assert.notEqual(before, undefined);
   await files.put("default", "me", folder("folder", { size: 900 }));

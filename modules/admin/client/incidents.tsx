@@ -1,3 +1,4 @@
+import { useAssistantAvailable } from "@open-workspace/client-core/panels";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import { displayDate } from "@open-workspace/client-core/model";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
@@ -51,7 +52,7 @@ function checkStatusKey(status: "ok" | "pass" | "warn" | "warning" | "fail" | "c
  */
 export function IncidentsSummary() {
   const t = useT();
-  const modelsConfigured = useModelsConfigured();
+  const assistant = useAssistantAvailable();
   const [incidents, setIncidents] = useState<Incident[]>();
   const [stopState, setStopState] = useState<EmergencyStopState>();
 
@@ -101,7 +102,7 @@ export function IncidentsSummary() {
               </span>
             </div>
             <div className="aiops-card-actions">
-              {modelsConfigured && <button
+              {assistant && <button
                 type="button"
                 className="ad-button"
                 onClick={() => askSecretary({
@@ -126,6 +127,7 @@ export function IncidentsSection({ onOpenIncident }: { onOpenIncident?: (inciden
   const t = useT();
   const locale = useLocale();
   const modelsConfigured = useModelsConfigured();
+  const assistant = useAssistantAvailable();
   const [standing, setStanding] = useState<AdminMeResult>();
   const [stopState, setStopState] = useState<EmergencyStopState>();
   const [incidents, setIncidents] = useState<Incident[]>();
@@ -461,7 +463,7 @@ export function IncidentsSection({ onOpenIncident }: { onOpenIncident?: (inciden
                         {t("admin.aiops.resolve")}
                       </button>
                     )}
-                    {modelsConfigured && <button
+                    {assistant && <button
                       type="button"
                       className="ad-button"
                       onClick={() => askSecretary({
@@ -623,7 +625,7 @@ export function IncidentsSection({ onOpenIncident }: { onOpenIncident?: (inciden
         </>}
 
         <div className="al-dialog-actions">
-          {modelsConfigured && <button
+          {assistant && <button
             type="button"
             className="ad-button"
             onClick={() => {

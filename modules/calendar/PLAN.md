@@ -47,7 +47,7 @@ Check mixed private candidates, recurrence overrides and unrelated events in the
 
 ## BP2: Public appointment booking pages
 
-The organizer creates a draft, sets its weekly local hours and booking limits, and publishes or withdraws its public link. The public page shows available dates over six weeks and one to seven columns of starts in the visitor's zone. A confirmed booking creates one busy Calendar event, an optional Open Meet meeting and a guest confirmation through the installed outbound mail service. The organizer can include a calendar invitation by sharing their email address. Cancellation releases the reserved time and invalidates the linked room. Track the package in [#599](https://github.com/dream-num/open-workspace/issues/599).
+The organizer creates a draft, sets its weekly local hours and booking limits, and publishes or withdraws its public link. The public page shows available dates over six weeks and one to seven columns of starts in the visitor's zone. A confirmed booking creates one busy Calendar event, an optional Open Meet meeting and a guest confirmation through the installed outbound mail service. The organizer can include a calendar invitation by sharing their email address. Cancellation releases the reserved time and invalidates the linked room. Track the package in [#599](https://github.com/dream-num/openworkspace/issues/599).
 
 1. Share the organizer's schedule and the visitor's page, slot and booking contracts. Specify which private data each response may carry.
 2. Use Calendar's time service and busy intervals to compute slots. Verify booking horizons, buffers and daily caps, including across both daylight-saving transitions.
@@ -62,7 +62,7 @@ The [recipient tests](../../apps/api/src/workspace-mail.test.ts) cover a matchin
 
 ## Assistant scheduling
 
-For [#663](https://github.com/dream-num/open-workspace/issues/663), a person can request a time for an unsaved, timed event and one other member. Calendar checks both sources before each model submission and before returning a time. The public protocol, program grant and concurrent change tests run on both databases. The desktop test also requires the organizer to apply the time and save the event. Group scheduling and rescheduling an existing event remain open.
+For [#663](https://github.com/dream-num/openworkspace/issues/663), a person can request a time for an unsaved, timed event and one other member. Calendar checks both sources before each model submission and before returning a time. The public protocol, program grant and concurrent change tests run on both databases. The desktop test also requires the organizer to apply the time and save the event. Group scheduling and rescheduling an existing event remain open.
 
 Personal meeting actions can use a deterministic, conflict-checked slot on the employee’s own calendar. The meeting review integration covers a busy morning, a completely booked day, two competing reservations, a review overtaken by another event and an explicitly selected employee zone. The delayed-worker test advances the clock after approval and before the reserved interval can commit.
 

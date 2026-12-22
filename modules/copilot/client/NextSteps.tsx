@@ -1,3 +1,4 @@
+import { useOfferedApp } from "@open-workspace/client-core/shell";
 import { Suspense, useEffect, useState } from "react";
 import { currentSession, sessionScope, useSession } from "@open-workspace/client-core/account";
 import { appById, type ApprovalFormProps, type ScheduleSurfaceProps } from "@open-workspace/client-core/apps";
@@ -65,6 +66,8 @@ export function NextSteps({ source: live, refresh, review, secondary, direct }: 
   const [current, choose] = useState<Step | undefined>(direct?.step);
   const [guided, setGuided] = useState(!!direct);
   const [available, setAvailable] = useState<Step[]>();
+  const chat = useOfferedApp("chat");
+  const mail = useOfferedApp("mail");
   useEffect(() => {
     let active = true;
     const operations = [...new Set(Object.values(stepOperations))];
@@ -89,7 +92,12 @@ export function NextSteps({ source: live, refresh, review, secondary, direct }: 
   }, [open, projectId, source.id, scope]);
   const start = (key: Step, follow = false) => { capture(live); setGuided(follow); choose(key); };
   const close = () => { direct?.close(); capture(undefined); choose(undefined); setContext(undefined); };
-  const allowed = (key: Step) => available?.includes(key) === true && (!!source.project || !["sheet", "slide", "update"].includes(key));
+  const allowed = (key: Step) => {
+    if (!available?.includes(key)) return false;
+    if (key === "chat") return Boolean(chat?.prepareChatDraft);
+    if (key === "mail") return Boolean(mail);
+    return Boolean(source.project) || !["sheet", "slide", "update"].includes(key);
+  };
   const plan = suggestions(source);
   const first = plan.find(key => !results[key]);
   const index = current && guided ? plan.indexOf(current) : -1;
@@ -284,7 +292,7 @@ function ReviewStep({ principal, step, source, project, close, verify, done, pri
           throw new Error(t("copilot.next.noBranch"));
         const staged = await save<{ pendingChangeId?: string }>(op, { notice: source.id, projectId: project.id, expectedVersion: project.version, file,
           format: selected.kind === "smartdoc" ? "doc" : selected.kind, text });
-        done({ href: "#/agent", pending: staged.pendingChangeId, submittedText: text });
+        done({ href: "#/copilot/approvals", pending: staged.pendingChangeId, submittedText: text });
       } else if (step === "project") {
         const made = await save<{ id: string }>(op, { title: name, summary: text });
         done({ href: "#/projects/p/" + encodeURIComponent(made.id) });

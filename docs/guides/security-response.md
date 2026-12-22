@@ -23,7 +23,7 @@ When the project becomes aware of **(a) an actively exploited vulnerability** in
 | Role | Responsibilities |
 | --- | --- |
 | **Repository Owner** | Final decision authority on severity classification, CRA reportability, official submissions to the designated CSIRT and ENISA Single Reporting Platform, CVE/advisory publication timing, and deployer notifications. |
-| **Security Triage Lead** | Monitors GitHub Private Vulnerability Reporting, acknowledges reports within 48 hours, reproduces issues privately, checks affected dependency versions via `pnpm sbom` and `pnpm audit`, starts the UTC incident timeline log, and escalates immediately to the Repository Owner whenever active exploitation or a severe incident is suspected. |
+| **Security Triage Lead** | Monitors GitHub Private Vulnerability Reporting, acknowledges reports within 48 hours, reproduces issues privately, checks affected dependency versions via `pnpm run sbom` and `pnpm audit`, starts the UTC incident timeline log, and escalates immediately to the Repository Owner whenever active exploitation or a severe incident is suspected. |
 | **Module / Engineering Owner** | Develops the minimal fix and regression tests in a private GitHub Security Advisory fork (never in a public branch or public PR before coordinated release). Keeps commit messages and release-bound PR descriptions minimal until the fix ships. |
 | **Release Maintainer** | Cuts the patched release tag, verifies that [.github/workflows/release.yml](../../.github/workflows/release.yml) publishes the CycloneDX 1.5 SBOM (`open-workspace.sbom.cdx.json`), `SHA256SUMS`, Sigstore signatures, and GitHub attestations, and coordinates publishing the GitHub Security Advisory immediately after artifacts are verified. |
 
@@ -31,7 +31,7 @@ When the project becomes aware of **(a) an actively exploited vulnerability** in
 
 ### Phase 1: Intake and Immediate Escalation (`T0` to `T0 + 4h`)
 
-1. Receive the report via GitHub Private Vulnerability Reporting (`https://github.com/dream-num/open-workspace/security/advisories/new`). If a vulnerability is accidentally filed as a public issue, immediately notify the Repository Owner to hide or delete the sensitive details and move coordination to a private advisory.
+1. Receive the report via GitHub Private Vulnerability Reporting (`https://github.com/dream-num/openworkspace/security/advisories/new`). If a vulnerability is accidentally filed as a public issue, immediately notify the Repository Owner to hide or delete the sensitive details and move coordination to a private advisory.
 2. Open a private incident log (outside the public repository) recording `T0` (UTC timestamp of first awareness), reporter contact, affected component, and initial evidence.
 3. Escalate immediately to the **Repository Owner** if any of the following hold:
    - Evidence of exploitation in the wild (actively exploited vulnerability).
@@ -41,7 +41,7 @@ When the project becomes aware of **(a) an actively exploited vulnerability** in
 ### Phase 2: Triage, Impact Analysis, and 24-Hour Early Warning (`T0 + 4h` to `T0 + 24h`)
 
 1. Reproduce the issue in an isolated environment and confirm affected versions and configurations (SQLite, PostgreSQL, HTTP, MCP, CLI, optional services).
-2. If a third-party dependency is involved, inspect the release CycloneDX SBOM (`pnpm sbom` via [scripts/sbom.mjs](../../scripts/sbom.mjs)) and run `pnpm audit` to identify all affected packages and transitive consumers.
+2. If a third-party dependency is involved, inspect the release CycloneDX SBOM (`pnpm run sbom` via [scripts/sbom.mjs](../../scripts/sbom.mjs)) and run `pnpm audit` to identify all affected packages and transitive consumers.
 3. Determine CRA reportability with the **Repository Owner**:
    - If actively exploited or a severe incident, the **Repository Owner** files the **24-hour early warning** via the ENISA Single Reporting Platform / designated CSIRT before `T0 + 24h`, and logs the submission reference and UTC timestamp.
 4. Draft temporary mitigations or configuration workarounds (for example, disabling an affected connector or module via `WORKSPACE_MODULES`) if a patch cannot ship immediately.

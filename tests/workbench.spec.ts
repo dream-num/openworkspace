@@ -25,9 +25,11 @@ test("workbench and project counts and date ranges follow the format region inde
     const search = page.getByRole("searchbox", { name: "搜索工作区内容" });
     await search.fill("renewal");
     const sources = page.getByRole("group", { name: "按应用筛选" });
+    await sources.getByRole("button", { name: "更多", exact: true }).click();
     for (const name of ["项目", "组织制度", "外部记录"]) {
-      await expect(sources.getByRole("button", { name, exact: true })).toBeVisible();
+      await expect(page.getByRole("menuitem", { name, exact: true })).toBeVisible();
     }
+    await page.keyboard.press("Escape");
     await search.clear();
     const metric = page.getByRole("region", { name: "个人工作概览" }).getByRole("button", { name: /完成任务/ });
     await expect(metric.locator("strong")).toHaveText(/^[\u0661-\u0669][\u0660-\u0669]*$/);
@@ -194,9 +196,11 @@ for (const pack of ["google", "slack"]) {
     await expect(names).toHaveCount(0);
     await expect(results.getByRole("link", { name: /archive|obsolete/ })).toHaveCount(0);
     const sources = results.getByRole("group", { name: "Filter by app" });
+    await sources.getByRole("button", { name: "More", exact: true }).click();
     for (const name of ["Projects", "Policies", "External records"]) {
-      await expect(sources.getByRole("button", { name, exact: true })).toBeVisible();
+      await expect(page.getByRole("menuitem", { name, exact: true })).toBeVisible();
     }
+    await page.keyboard.press("Escape");
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(search).toBeInViewport({ ratio: 1 });
     expect(await results.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1);
@@ -206,7 +210,7 @@ for (const pack of ["google", "slack"]) {
     await expect(names).toHaveCount(0);
     await sources.getByRole("button", { name: "Drive" }).click();
     await expect(notes).toBeVisible();
-    await results.getByText("Filters", { exact: true }).click();
+    await results.getByRole("button", { name: "Advanced search" }).click();
     const field = results.getByRole("combobox", { name: "Content field" });
     await field.selectOption("formula");
     await expect(results.getByText("No readable sources matched your search.")).toBeVisible();
@@ -227,7 +231,9 @@ for (const pack of ["google", "slack"]) {
     await expect(results.getByText("No readable sources matched your search.")).toHaveCount(0);
     const more = results.getByRole("button", { name: "More sources" });
     await expect(more).toBeVisible();
+    await page.route("**/capabilities/knowledge.search", route => route.abort(), { times: 1 });
     await more.click();
+    await results.getByRole("button", { name: "Retry" }).click();
     await expect(names).toHaveCount(0);
     await expect(results.getByRole("link", { name: word + " budget" })).toHaveCount(1);
     await expect(more).toHaveCount(0);
@@ -259,6 +265,8 @@ test("Workbench retains local title search without Knowledge and isolates a fail
   await expect(taskLink).toHaveCount(0);
   await filter.selectOption("all");
   await expect(taskLink).toBeVisible();
+  const inbox = page.getByRole("region", { name: "Recent communication" });
+  await expect(inbox.getByRole("button", { name: "Email", exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "Mail", exact: true }).click();
   await expect(page.getByRole("button", { name: "Mail", exact: true })).toHaveAttribute("aria-pressed", "true");
   const search = page.getByRole("searchbox", { name: "Search this workbench" });
@@ -371,6 +379,9 @@ test("the communication summary prioritizes unread personal mail and counts beyo
   });
   await page.goto("/#/workbench");
   const summary = page.getByRole("region", { name: "Recent communication" });
+  const mailFilter = summary.getByRole("button", { name: "Email", exact: true });
+  await mailFilter.click();
+  await expect(mailFilter).toHaveAttribute("aria-pressed", "true");
   const first = summary.getByRole("link", { name: /Budget update/ }).first();
   await expect(first).toContainText("Budget update 10");
   await expect(first).toHaveAttribute("href", "#/mail/member%40example.test/all/note-10");

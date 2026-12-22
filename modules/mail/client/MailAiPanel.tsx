@@ -1,3 +1,5 @@
+import { useSession } from "@open-workspace/client-core/account";
+import { appById, turnedOff } from "@open-workspace/client-core/apps";
 import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import { displayMoney } from "@open-workspace/client-core/localization";
@@ -31,6 +33,9 @@ export function MailAiPanel({
   onClose: () => void;
 }) {
   const t = useT();
+  const session = useSession();
+  const connections = appById("connections");
+  const canConnect = connections?.account?.(session?.principal?.workspace) && !turnedOff(connections, session?.servicesOff);
   const ready = assistant?.state === "ready";
   const assistantReason = ready ? undefined : assistant?.reason || t("mail.ai.unavailable");
 
@@ -162,7 +167,7 @@ export function MailAiPanel({
         {crmProblem && <p className="ml-problem" role="alert">{crmProblem}</p>}
         {crm && !crm.configured && <div className="ml-ai-crm-empty">
           <p className="ml-muted">{crm.reason || t("mail.ai.crm.unconfigured")}</p>
-          <a className="ml-text-button" href="#/copilot">{t("mail.ai.crm.openConnectors")}</a>
+          {canConnect && <a className="ml-text-button" href="#/connections">{t("mail.ai.crm.openConnectors")}</a>}
         </div>}
         {crm && crm.configured && <>
           <form className="ml-ai-crm-search" onSubmit={submitCrmSearch}>

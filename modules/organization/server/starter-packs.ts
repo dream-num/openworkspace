@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
 import { starterChain, starterSchema, starterSummary } from "@open-workspace/core/approval-starters";
 import { approvalStarterTemplates, defaultSpecialCases } from "@open-workspace/core/approvals";
+import { HEARTBEAT_MS, UNREACHABLE_MS } from "@open-workspace/core/cluster";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { departmentCapabilities } from "@open-workspace/core/departments";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
@@ -9,6 +11,7 @@ import { administers, memberWelcomeSettings } from "@open-workspace/core/organiz
 import { platformSteps, type SetupStepDeclaration } from "@open-workspace/core/setup";
 import { skillCapabilities } from "@open-workspace/core/skills";
 import {
+  DEFAULT_STARTER_PACK_LOCALE,
   localizeStarterPackText,
   previewStarterPack,
   STARTER_PACKS,
@@ -26,10 +29,12 @@ import {
 import { teamDriveGovernanceOperations, teamDriveOperations } from "@open-workspace/core/team-drives";
 import { noteAudit } from "@open-workspace/server-core/audit";
 import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import type { SharedLeases } from "@open-workspace/server-core/cluster/repository";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";
 import type { Setup } from "@open-workspace/server-core/setup";
 import type { OrganizationSkillSnapshot, Skills } from "@open-workspace/server-core/skills";
+import type { starterTeams } from "./starter-team.ts";
 import type { OrganizationRepository } from "./repository.ts";
 
 /*
@@ -62,6 +67,14 @@ function requireAdmin(context: ExecutionContext, action: string): void {
   }
 }
 
+// Archiving keeps a department code or template slug reserved. Stop at a live match so a
+// second pack can share it without taking ownership or publishing an archived template.
+function starterKey(base: string, archived: ReadonlySet<string>): string {
+  let key = base;
+  for (let version = 2; archived.has(key); version++) key = `${base}-${version}`;
+  return key;
+}
+
 function emptyResources(): StarterPackAppliedResources {
   return {
     departmentIds: [],
@@ -82,6 +95,7 @@ function cleanResources(resources: StarterPackAppliedResources): StarterPackAppl
     skillIds: [...new Set(resources.skillIds)],
     approvalTemplateIds: [...new Set(resources.approvalTemplateIds)],
     sampleFileIds: [...new Set(resources.sampleFileIds)],
+    ...(resources.team ? { team: structuredClone(resources.team) } : {}),
   };
 }
 
@@ -163,6 +177,9 @@ export interface StarterPackSummary {
 
 export function createStarterPacks(options: {
   repository: OrganizationRepository;
+  leases?: SharedLeases;
+  organizationLanguage?: (workspace: string) => Promise<string>;
+  teams?: ReturnType<typeof starterTeams>;
   registry?: () => CapabilityRegistry | undefined;
   configuration?: ConfigurationService;
   events?: Events;
@@ -174,6 +191,79 @@ export function createStarterPacks(options: {
   const { repository, configuration, events, setup, skills, log } = options;
   const clock = options.now ?? Date.now;
   const getRegistry = () => options.registry?.();
+
+  // Do not hold an organization transaction open while calling other modules.
+  // Replicas use the cluster's clock and heartbeat to guard the same cleanup record.
+  async function withLease(workspace: string, run: (check: () => Promise<void>) => Promise<AppliedStarterPack>) {
+    const { leases } = options;
+    if (!leases) return run(async () => {});
+    const name = "organization.starterpack:" + workspace;
+    const holder = randomUUID();
+    const conflict = () => new WorkspaceError("conflict", "Another starter pack operation is in progress. Try again.");
+    const take = async () => {
+      const now = await leases.now();
+      const lease = await leases.takeLease(name, holder, now, now + UNREACHABLE_MS);
+      if (lease.holder !== holder) throw conflict();
+    };
+    const check = async () => {
+      const lease = await leases.lease(name);
+      if (lease?.holder !== holder || lease.expiresAt <= await leases.now()) throw conflict();
+    };
+    await take();
+    let renewal: Promise<void> | undefined;
+    const timer = setInterval(() => {
+      if (!renewal) renewal = check().then(take).catch(error => { log?.(error); }).finally(() => { renewal = undefined; });
+    }, HEARTBEAT_MS);
+    try {
+      return await run(check);
+    } finally {
+      clearInterval(timer);
+      await renewal;
+      await leases.releaseLease(name, holder);
+    }
+  }
+
+  // A process can stall even after checking its lease. Compare against the last
+  // saved snapshot under the organization write lock, including membership saves.
+  function recordChanges(previous: AppliedStarterPack | undefined) {
+    let expected = previous;
+    return async (entry: AppliedStarterPack, transaction?: OrganizationRepository) => {
+      const write = async (store: OrganizationRepository) => {
+        const current = await store.starterPack(entry.workspace, entry.packId);
+        if (!isDeepStrictEqual(current, expected)) {
+          throw new WorkspaceError("conflict", "This starter pack changed during setup. Reload its current status.");
+        }
+        await store.putStarterPack(entry);
+      };
+      if (transaction) await write(transaction);
+      else await repository.atomically(write);
+      expected = structuredClone(entry);
+    };
+  }
+
+  // An application owns a single cleanup record. A second tab must see the first
+  // request's saved resources before it decides whether to install or remove them.
+  const mutations = new Map<string, Promise<void>>();
+  function serialized(run: (input: unknown, context: ExecutionContext, check: () => Promise<void>) => Promise<AppliedStarterPack>) {
+    return async (input: unknown, context: ExecutionContext) => {
+      const { workspace } = context;
+      const previous = mutations.get(workspace) ?? Promise.resolve();
+      const work = previous.then(() => withLease(workspace, check => run(input, context, check)));
+      const tail = work.then(() => undefined, () => undefined);
+      mutations.set(workspace, tail);
+      try {
+        return await work;
+      } finally {
+        if (mutations.get(workspace) === tail) mutations.delete(workspace);
+      }
+    };
+  }
+
+  // Shared sample content must be the same for administrators with different personal languages.
+  async function defaultLocale(workspace: string) {
+    const language = await options.organizationLanguage?.(workspace);
+    return language === "zh-CN" ? language : DEFAULT_STARTER_PACK_LOCALE;
+  }
 
   function hasCapability(id: string): boolean {
     const reg = getRegistry();
@@ -253,7 +343,8 @@ export function createStarterPacks(options: {
     resources: StarterPackAppliedResources,
   ): Promise<void> {
     if (pack.departments.length > 0 && hasCapability(departmentCapabilities.create.id)) {
-      const existing = await repository.departments(context.workspace, { includeArchived: false });
+      const existing = await repository.departments(context.workspace, { includeArchived: true });
+      const archivedCodes = new Set(existing.flatMap(dept => dept.state === "archived" && dept.code ? [dept.code.toUpperCase()] : []));
       const keyToId = new Map<string, string>();
       const remaining = [...pack.departments];
       let progress = true;
@@ -269,10 +360,11 @@ export function createStarterPacks(options: {
           progress = true;
           const parentId = item.parentKey ? (keyToId.get(item.parentKey) ?? null) : null;
           const name = localizeStarterPackText(item.name, locale);
+          const code = starterKey(item.code.toUpperCase(), archivedCodes);
           const match = existing.find((dept) =>
             dept.state === "active"
             && ((dept.parentId === parentId && dept.name.toLowerCase() === name.toLowerCase())
-              || (item.code && dept.code?.toUpperCase() === item.code.toUpperCase())),
+              || (code && dept.code?.toUpperCase() === code)),
           );
           if (match) {
             keyToId.set(item.key, match.id);
@@ -281,7 +373,7 @@ export function createStarterPacks(options: {
           try {
             const created = await tryExecute<{ id: string }>(
               departmentCapabilities.create.id,
-              { name, parentId, code: item.code },
+              { name, parentId, code },
               context,
             );
             if (created?.id) {
@@ -294,7 +386,7 @@ export function createStarterPacks(options: {
               const found = refreshed.find((dept) =>
                 dept.state === "active"
                 && ((dept.parentId === parentId && dept.name.toLowerCase() === name.toLowerCase())
-                  || (item.code && dept.code?.toUpperCase() === item.code.toUpperCase())),
+                  || (code && dept.code?.toUpperCase() === code)),
               );
               if (found) keyToId.set(item.key, found.id);
             } else {
@@ -579,21 +671,25 @@ export function createStarterPacks(options: {
       { includeAll: true },
       context,
     );
+    const archivedSlugs = new Set((existingList?.templates ?? []).flatMap(template =>
+      template.status === "archived" && template.slug ? [template.slug] : [],
+    ));
     const existingSlugs = new Set(
       (existingList?.templates ?? [])
         .filter((tmpl) => tmpl.status !== "archived" && tmpl.slug)
         .map((tmpl) => tmpl.slug!),
     );
 
-    for (const slug of pack.approvals) {
+    for (const base of pack.approvals) {
+      const slug = starterKey(base, archivedSlugs);
       if (existingSlugs.has(slug)) continue;
-      const starter = bySlug.get(slug);
+      const starter = bySlug.get(base);
       if (!starter) continue;
       try {
         const created = await tryExecute<{ id?: string; status?: string }>(
           "approvals.template.create",
           {
-            slug: starter.slug,
+            slug,
             ...starterSummary(starter, locale),
             category: starter.category,
             formSchema: starterSchema(starter.slug, starter.formSchema, locale),
@@ -618,12 +714,13 @@ export function createStarterPacks(options: {
     }
 
     for (const custom of customApprovals) {
-      if (existingSlugs.has(custom.slug)) continue;
+      const slug = starterKey(custom.slug, archivedSlugs);
+      if (existingSlugs.has(slug)) continue;
       try {
         const created = await tryExecute<{ id?: string; status?: string }>(
           "approvals.template.create",
           {
-            slug: custom.slug,
+            slug,
             name: localizeStarterPackText(custom.name, locale),
             description: localizeStarterPackText(custom.description, locale),
             category: custom.category,
@@ -639,7 +736,7 @@ export function createStarterPacks(options: {
             await safeBestEffort(() => tryExecute("approvals.template.publish", { id: created.id }, context));
           }
           resources.approvalTemplateIds.push(created.id);
-          existingSlugs.add(custom.slug);
+          existingSlugs.add(slug);
         }
       } catch (error) {
         if (!isWorkspaceError(error) || error.code !== "conflict") {
@@ -672,12 +769,22 @@ export function createStarterPacks(options: {
       const dedupeKey = `${sample.kind}:${title.toLowerCase()}`;
       if (existingTopLevel.has(dedupeKey)) continue;
       const body = localizeStarterPackText(sample.body, locale);
-      const payload = sample.kind === "sheet"
-        ? { kind: "sheet", name: title, rows: parseStarterSheetRows(body) }
+      const payload = { kind: sample.kind, name: title, brief: true };
+      const content = sample.kind === "sheet"
+        ? { rows: parseStarterSheetRows(body), decimalPlaces: 0 }
         : sample.kind === "slide"
-          ? { kind: "slide", name: title, slides: [{ title, body }] }
-          : { kind: "doc", name: title, text: body };
-      const created = await tryExecute<{ id: string }>("office.document.create", payload, context);
+          ? {
+            slides: [
+              { title, body, notes: localizeStarterPackText(sample.summary, locale) },
+              ...(sample.additionalSlides ?? []).map((slide) => ({
+                title: localizeStarterPackText(slide.title, locale),
+                body: localizeStarterPackText(slide.body, locale),
+                notes: localizeStarterPackText(slide.notes, locale),
+              })),
+            ],
+          }
+          : { text: body };
+      const created = await tryExecute<{ id: string }>("office.document.create", { ...payload, ...content }, context);
       if (created?.id) {
         resources.sampleFileIds.push(created.id);
         existingTopLevel.add(dedupeKey);
@@ -688,10 +795,11 @@ export function createStarterPacks(options: {
   const capabilities: Capability[] = [
     {
       definition: starterPackCapabilities.list,
-      run: async (rawInput, context): Promise<{ packs: StarterPackSummary[] }> => {
+      run: async (rawInput, context) => {
         requireAdmin(context, "list workspace starter packs");
         const input = (rawInput ?? {}) as { locale?: string };
-        const locale = input.locale ?? context.localization?.uiLocale;
+        const organizationLocale = await defaultLocale(context.workspace);
+        const locale = input.locale ?? organizationLocale;
         const stored = await repository.starterPacks(context.workspace);
         const byPackId = new Map(stored.map((entry) => [entry.packId, cleanApplied(entry)]));
         const packs: StarterPackSummary[] = STARTER_PACKS.map((pack) => {
@@ -709,7 +817,7 @@ export function createStarterPacks(options: {
             ...(applied ? { applied } : {}),
           };
         });
-        return { packs };
+        return { packs, defaultLocale: organizationLocale, canStartTeam: hasCapability("office.document.create") && Boolean(await options.teams?.available(context)) };
       },
     },
     {
@@ -719,27 +827,34 @@ export function createStarterPacks(options: {
         const input = rawInput as { packId: StarterPackId; components?: StarterPackComponent[]; locale?: string };
         const pack = starterPackById(input.packId);
         if (!pack) throw new WorkspaceError("not_found", `Unknown starter pack "${String(input.packId)}".`);
-        const locale = input.locale ?? context.localization?.uiLocale;
+        const locale = input.locale ?? await defaultLocale(context.workspace);
         return previewStarterPack(pack, input.components ?? pack.defaultComponents, locale);
       },
     },
     {
       definition: starterPackCapabilities.apply,
-      run: async (rawInput, context): Promise<AppliedStarterPack> => {
+      run: serialized(async (rawInput, context, check): Promise<AppliedStarterPack> => {
         requireAdmin(context, "apply workspace starter packs");
-        const input = rawInput as { packId: StarterPackId; components?: StarterPackComponent[]; locale?: string };
+        const input = rawInput as { packId: StarterPackId; components?: StarterPackComponent[]; locale?: string; withTeam?: boolean };
         const pack = starterPackById(input.packId);
         if (!pack) throw new WorkspaceError("not_found", `Unknown starter pack "${String(input.packId)}".`);
-        const locale = input.locale ?? context.localization?.uiLocale;
+        const locale = input.locale ?? await defaultLocale(context.workspace);
         const requested = pack.id === "blank"
           ? []
           : starterPackComponents.filter((component) => (input.components ?? pack.defaultComponents).includes(component));
 
         const existing = await repository.starterPack(context.workspace, pack.id);
+        await check();
         const alreadyApplied = existing?.status === "applied";
         const resources: StarterPackAppliedResources = alreadyApplied
           ? cleanResources(structuredClone(existing.resources))
           : emptyResources();
+        if (input.withTeam && !resources.team && (
+          !requested.includes("samples") || alreadyApplied || !hasCapability("office.document.create")
+          || !await options.teams?.available(context)
+        )) {
+          throw new WorkspaceError("forbidden", "Start the sample team in a private organization with sample files and built-in Chat.");
+        }
         const appliedComponents = new Set<StarterPackComponent>(alreadyApplied ? existing.components : []);
         const missingComponents = requested.filter((component) => !appliedComponents.has(component));
 
@@ -770,7 +885,15 @@ export function createStarterPacks(options: {
           appliedAt: alreadyApplied ? existing.appliedAt : clock(),
         });
 
-        await repository.putStarterPack(entry);
+        await check();
+        const save = recordChanges(existing);
+        await save(entry);
+        if (input.withTeam && !entry.resources.team && options.teams) {
+          await options.teams.start(context, pack, locale, entry.resources, clock(), async store => {
+            if (!store) await check();
+            await save(entry, store);
+          }, check);
+        }
         await safeBestEffort(async () => {
           await setup?.()?.done(context, platformSteps.starterPack);
         });
@@ -787,11 +910,11 @@ export function createStarterPacks(options: {
           );
         }
         return entry;
-      },
+      }),
     },
     {
       definition: starterPackCapabilities.remove,
-      run: async (rawInput, context): Promise<AppliedStarterPack> => {
+      run: serialized(async (rawInput, context, check): Promise<AppliedStarterPack> => {
         requireAdmin(context, "remove workspace starter packs");
         const input = rawInput as { packId: StarterPackId };
         const pack = starterPackById(input.packId);
@@ -803,6 +926,13 @@ export function createStarterPacks(options: {
         if (existing.status === "removed") return cleanApplied(existing);
 
         const { resources } = existing;
+
+        if (resources.team) {
+          if (context.actor.id !== existing.appliedBy || !options.teams) {
+            throw new WorkspaceError("forbidden", "Only the person who created the sample team can remove their private materials.");
+          }
+          await options.teams.remove(context, resources.team, existing.appliedAt, resources.sampleFileIds);
+        }
 
         // 1. Trash tracked sample files only.
         for (const fileId of resources.sampleFileIds) {
@@ -817,12 +947,8 @@ export function createStarterPacks(options: {
         // 3. Trash Policies Team Drive ONLY if created by this pack AND no user-created files remain inside it.
         if (resources.policiesDriveId) {
           const driveId = resources.policiesDriveId;
-          let remainingUserFiles = 0;
-          if (hasCapability("drive.file.list")) {
-            const listed = await tryExecute<Array<{ id: string }>>("drive.file.list", { folder: driveId }, context);
-            if (listed) remainingUserFiles = listed.length;
-          }
-          if (remainingUserFiles === 0) {
+          const listed = await tryExecute<Array<{ id: string }>>("drive.file.list", { folder: driveId }, context);
+          if (listed?.length === 0) {
             await safeBestEffort(() => tryExecute(teamDriveOperations.delete.id, { id: driveId }, context));
           }
         }
@@ -891,7 +1017,9 @@ export function createStarterPacks(options: {
           status: "removed",
           removedAt: clock(),
         });
-        await repository.putStarterPack(updated);
+        await check();
+        const save = recordChanges(existing);
+        await save(updated);
         noteAudit(context, {
           service: "organization",
           resource: { workspace: context.workspace, type: "organization.organization", id: context.workspace },
@@ -903,7 +1031,7 @@ export function createStarterPacks(options: {
           { subject: context.workspace },
         );
         return updated;
-      },
+      }),
     },
   ];
 

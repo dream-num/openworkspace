@@ -1,10 +1,11 @@
 import { useBrand } from "./brand";
-import { useId, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { AuroraStage, BlurTitle, LazyHairlineStage, SpotlightSurface, type HairlineVariant } from "./atmosphere";
 import { getLocale, localeNames, setLocale, useT } from "./i18n";
 import { interfaceLocales } from "./localization";
 import { WorkspaceMark } from "./shell";
-import { CircleAlert } from "./ui/icons";
+import { IconButton } from "./ui/IconButton";
+import { CircleAlert, Eye, EyeOff } from "./ui/icons";
 
 /**
  * The architectural split-stage auth shell every step of signing in, joining, recovery, and welcome renders on:
@@ -59,16 +60,23 @@ export function SignInCard({ title, lead, person, error, className, stage = "por
 }
 
 /** An outlined field with its label, as Google's password step draws it. */
-export function SignInField({ label, value, onChange, type = "text", autoComplete, autoFocus, hint, inputMode }: {
+export function SignInField({ label, value, onChange, type = "text", autoComplete, autoFocus, hint, inputMode, passwordToggle }: {
   label: string; value: string; onChange: (value: string) => void; type?: string; autoComplete?: string; autoFocus?: boolean; hint?: string;
   inputMode?: "text" | "numeric" | "email";
+  passwordToggle?: { show: string; hide: string };
 }) {
   const id = useId();
   const hintId = `${id}-hint`;
+  const [shown, setShown] = useState(false);
+  const input = <input id={id} type={passwordToggle && shown ? "text" : type} value={value} autoComplete={autoComplete} autoFocus={autoFocus}
+    inputMode={inputMode} spellCheck={false} aria-describedby={hint ? hintId : undefined} onChange={(event) => onChange(event.target.value)}/>;
   return <div className="sign-in-field">
     <label htmlFor={id}>{label}</label>
-    <input id={id} type={type} value={value} autoComplete={autoComplete} autoFocus={autoFocus} inputMode={inputMode} spellCheck={false}
-      aria-describedby={hint ? hintId : undefined} onChange={(event) => onChange(event.target.value)}/>
+    {passwordToggle ? <div className="sign-in-password">
+      {input}
+      <IconButton icon={shown ? Eye : EyeOff} label={shown ? passwordToggle.hide : passwordToggle.show} aria-controls={id}
+        onMouseDown={(event) => event.preventDefault()} onClick={() => setShown(!shown)}/>
+    </div> : input}
     {hint && <small id={hintId}>{hint}</small>}
   </div>;
 }

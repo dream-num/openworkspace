@@ -3,16 +3,17 @@ import type { IconComponent } from "./ui/symbol";
 import type { ComponentType, ReactNode } from "react";
 import type { FileCapabilities } from "@open-workspace/core/access";
 import type { AgentFace, FaceState } from "@open-workspace/core/agent-face";
-import type { CoverUnit, Scope } from "@open-workspace/core/api";
+import type { CoverUnit, Scope, Session } from "@open-workspace/core/api";
 import type { ApprovalAttachment, ApprovalFormSchema, ApprovalTemplateView } from "@open-workspace/core/approvals";
 import type { FeatureSuiteId } from "@open-workspace/core/feature-suites";
 import type { PlainDate, TimeZoneId } from "@open-workspace/core/localization";
 import type { ReturnTarget } from "@open-workspace/core/navigation";
 import type { WorkspaceRequest } from "@open-workspace/core/request";
+import { personalOnboardingSteps as orderedSteps, type PersonalOnboardingStep } from "@open-workspace/core/setup";
 import type { ResourceLinkDeclaration } from "@open-workspace/core/resource-links";
 import { registerResourceLinks, resetResourceLinks } from "./resource-links";
 import type { BrandSource } from "./brand";
-import { callCapability } from "./capabilities";
+import { callCapability, capabilityAvailability } from "./capabilities";
 import type { EditorChrome, EditorModule } from "./editor/session";
 import type { FormFactor } from "./formFactor";
 import { translate, translateText, type Locale } from "./i18n";
@@ -94,8 +95,22 @@ export interface ScheduleSurfaceProps {
   onClose(): void;
 }
 
+export interface AccountPage {
+  path: string;
+  label: string;
+  icon?: IconComponent;
+  group: "agents" | "connections";
+  order: number;
+  requiresAccounts?: boolean;
+  requiresModel?: boolean;
+}
+
 /** What an app's own page is given. `route` is the address after `#`. */
-export interface AppPageProps { app: AppManifest; route: string; files: WorkspaceFile[] }
+export interface AppPageProps {
+  app: AppManifest;
+  route: string;
+  files: WorkspaceFile[];
+}
 
 /** A page hosted inside another app's surface. Internal links stay under base, without the leading hash. */
 export interface EmbeddedPageProps { base: string; route: string }
@@ -391,10 +406,14 @@ export interface AppManifest {
    * manifest stays small.
    */
   count?: () => Promise<number>;
+  /** A panel or file editor can be usable without having its own launcher tile. */
+  launcher?: false;
   /** Preferred group for an offered app. Each interface pack controls placement. */
   launcherGroup?: "communication" | "files" | "workspace" | "more" | "footer";
-  /** Opened from the account menu when available, in place of a tile in the launcher. */
+  /** Opened from personal settings when available, in place of a tile in the launcher. */
   account?: (workspace?: { role?: string }) => boolean;
+  /** Direct links in the settings rail for modules that contribute several pages. */
+  accountPages?: readonly AccountPage[];
   /** Hidden from the account menu and launcher when the organization has no configured AI model (BP70 / Part P.3). */
   requiresModel?: boolean;
   /** Hidden from the launcher and direct routes when this workspace Feature Suite is disabled (BP93). */
@@ -413,11 +432,13 @@ export interface AppManifest {
   /** Hosts that offer the quick panel. Omit to offer it in every participating header. */
   panelHosts?: readonly string[];
   /**
-   * Whether the launcher offers the app to this person, for an app that is there for some and not for others, as an
-   * organization's company home is for its audience: asked each time the launcher opens, and the tile stays away
-   * until it answers yes. It loads what it needs itself. The app's address answers either way.
+   * Whether this person can use the app, for example a member in the company home's audience. Navigation and
+   * personal start page choices wait for an affirmative answer. The app loads what it needs and remains
+   * responsible for direct links.
    */
-  offered?: () => Promise<boolean>;
+  offered?: (options: { refresh: boolean }) => Promise<boolean>;
+  /** Recheck an entry when its configuration changes, even while the entry is hidden. */
+  offeredEvents?: string[];
   /**
    * Where a person starts when they arrive at the workspace's address without naming a page, as they do after signing
    * in: an address of the app, or nothing to leave them where they start otherwise. Asked once as the page loads; the
@@ -458,8 +479,8 @@ export interface AppManifest {
    */
   scope?: Scope;
   /**
-   * `planned`: the app's place in the workspace is made and its plan written, and it is not built yet. The launcher
-   * shows it greyed, as Google's shows an app that is not available, and its page (`PlannedApp`) says what it will
+   * `planned`: the app's place in the workspace is made and its plan written, and it is not built yet.
+   * Navigation omits it. Its page (`PlannedApp`) says what it will
    * do: `description`, in English, translated under `<namespace>.app.<id>.description`.
    */
   state?: "planned";
@@ -493,6 +514,15 @@ export function install(apps: AppManifest[]) {
   if (apps.filter((app) => app.home).length !== 1) throw new Error("Exactly one app is the home app.");
 }
 
+/** A model enabled for one purpose need not be available to another. Check the actual operation. */
+export function modelFeature(capability: string) {
+  return {
+    offeredEvents: ["models.use.*", "models.connection.*", "models.feature.*"],
+    offered: async (options: { refresh: boolean }) => (await capabilityAvailability(capability, options))?.state === "ready",
+  };
+}
+
+export const personalSettingsRoute = "/settings/personal";
 export const apps = () => installed;
 /** Public links have their own page and never inherit a signed-in person's workspace data. */
 export function publicPageFor(route: string) {
@@ -541,6 +571,15 @@ export function personalOnboardingSteps(servicesOff?: readonly string[]): {
     SkillsStep ??= app.personalOnboarding.SkillsStep;
   }
   return { AgentStep, SkillsStep };
+}
+
+/** The account menu counts the same steps that the welcome page can show. */
+export function onboardingFor(who: Session, guest: boolean) {
+  const steps = personalOnboardingSteps(who.servicesOff);
+  let visibleSteps: readonly PersonalOnboardingStep[] = orderedSteps;
+  if (guest) visibleSteps = ["profile"];
+  else if (!who.modelsConfigured || !steps.AgentStep) visibleSteps = ["profile", "skills"];
+  return { ...steps, visibleSteps };
 }
 
 /** How long the page waits for an app to say where a person starts, before it shows where they start otherwise. */

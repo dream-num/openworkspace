@@ -6,6 +6,7 @@ import type { WorkspaceRole } from "@open-workspace/core/organization";
 import { createRegistry } from "@open-workspace/server-core/capabilities";
 import { membershipsOf, organizationCapabilities } from "./index.ts";
 import { createGroupsBusiness } from "./groups-business.ts";
+import { createDepartedMembers } from "./departed.ts";
 import { memoryOrganization } from "./memory.ts";
 
 /*
@@ -22,7 +23,7 @@ const people = [
 const person = (id: string) => people.find((entry) => entry.id === id)!;
 
 function setup(dns: Record<string, string[][]> = {}) {
-  const repository = memoryOrganization(people, 1);
+  const repository = memoryOrganization([...people, { id: "sample-colleague", name: "Sample colleague" }], 1);
   const memberships = membershipsOf(repository);
   const registry = createRegistry({ checkOutputs: true });
   registry.register(organizationCapabilities(repository, { hasAccounts: () => true, verifyDomain: async (domain) => dns[domain] ?? [] }));
@@ -36,6 +37,21 @@ const refusal = async (promise: Promise<unknown>) => {
 };
 const admitted = (memberships: ReturnType<typeof membershipsOf>, id: string, emailVerified = true) =>
   memberships.admit({ user: person(id), emailVerified, administrator: id === "u-ada" }, 10);
+
+test("sample teammates cannot replace the last real owner on promotion or rehire", async () => {
+  const { repository, memberships, registry, as } = setup();
+  registry.register(createDepartedMembers({ repository }).capabilities);
+  await admitted(memberships, "u-ada");
+  const owner = as("u-ada", "default", "owner");
+  const userId = "sample-colleague";
+  await repository.putMember("default", userId, "member", "active", "starter-team", 10);
+  assert.equal((await memberships.membership?.("default", userId))?.sample, true);
+  assert.equal(await refusal(registry.execute("organization.member.update", { userId, role: "owner" }, owner)), "conflict");
+  await repository.offboardMember("default", userId, "u-ada", 11, { name: "Sample colleague" });
+  assert.equal(await refusal(registry.execute("organization.member.rehire", { userId, role: "owner" }, owner)), "conflict");
+  await registry.execute("organization.member.rehire", { userId, role: "member" }, owner);
+  assert.equal(await refusal(registry.execute("organization.member.update", { userId: "u-ada", role: "member" }, owner)), "conflict");
+});
 
 test("creating an organization requires an identity provider with accounts", async () => {
   const { repository, as } = setup();
@@ -54,7 +70,7 @@ test("the deployment's administrator owns the first organization, which lets in 
 });
 
 test("an address is a member's where an account holds it verified and that account is an active member here", async () => {
-  const repository = memoryOrganization(people, 1);
+  const repository = memoryOrganization([...people, { id: "sample-colleague", name: "Sample colleague" }], 1);
   // The accounts module's answer: who holds each address verified. Mallory's is held by nobody who proved it.
   const held = new Map([["ada@example.com", ["u-ada"]], ["grace@example.com", ["u-grace"]], ["eve@example.com", ["u-eve"]]]);
   const asked: string[][] = [];

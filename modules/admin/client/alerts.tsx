@@ -2,7 +2,7 @@ import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import { displayDate } from "@open-workspace/client-core/model";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { useModelsConfigured } from "@open-workspace/client-core/account";
+import { useAssistantAvailable } from "@open-workspace/client-core/panels";
 import { holdsPrivilege, useAdminGrants } from "@open-workspace/client-core/admin";
 import { callCapability as capability } from "@open-workspace/client-core/capabilities";
 import { Dialog } from "@open-workspace/client-core/home/dialogs";
@@ -46,7 +46,7 @@ function investigationHref(alert: SecurityAlert): string {
 export default function AlertCenter() {
   const t = useT();
   const locale = useLocale();
-  const modelsConfigured = useModelsConfigured();
+  const assistant = useAssistantAvailable();
   const grants = useAdminGrants();
   // A role may handle incidents and not the security alerts behind them.
   const readsAlerts = !grants || holdsPrivilege(grants, adminPrivilegeIds.adminSecurityManage);
@@ -212,7 +212,7 @@ export default function AlertCenter() {
                   <div className="al-row-actions">
                     <button type="button" className="ad-button" onClick={() => openTriage(alert)}>{t("admin.alerts.triage")}</button>
                     <a className="ad-button" href={investigationHref(alert)}>{t("admin.alerts.investigate")}</a>
-                    {modelsConfigured && <button
+                    {assistant && <button
                       type="button"
                       className="ad-button"
                       onClick={() => askSecretary({
@@ -261,7 +261,7 @@ export default function AlertCenter() {
             <textarea className="ad-input" aria-label={t("admin.alerts.resolutionNote")} placeholder={t("admin.alerts.resolutionNoteHint")} value={resolutionNote} onChange={(event) => setResolutionNote(event.target.value)} />
           </label>
           <div className="al-dialog-actions">
-            {modelsConfigured && <button
+            {assistant && <button
               type="button"
               className="ad-button"
               onClick={() => askSecretary({

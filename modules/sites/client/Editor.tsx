@@ -1,4 +1,4 @@
-import { useSiteAssistant } from "./useSiteAssistant";
+import { useAssistantAvailable } from "@open-workspace/client-core/panels";
 import { attribute } from "./html";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CELL_ADDRESS, isPage, siteEventTypes, type SiteNavigationItem } from "@open-workspace/sites-contracts";
@@ -94,14 +94,13 @@ export default function SiteEditor({ file, files, returnTo }: FileViewProps) {
   const session = useSession();
   const organization = session?.principal?.workspace?.id ?? DEFAULT_WORKSPACE;
   const openPanel = useOpenPanel();
-  const ready = useSiteAssistant();
-  const assistantReady = Boolean(ready);
+  const assistantReady = useAssistantAvailable();
   const showingAssistant = assistantReady && openPanel === "copilot";
   const scope = sessionScope(session);
   const preference = scope ? `sites.copilot.closed:${scope}` : undefined;
   const offered = useRef<{ key: string; visible: boolean } | undefined>(undefined);
   useEffect(() => {
-    if (ready === undefined || !preference) return;
+    if (!preference) return;
     if (!assistantReady) {
       offered.current = undefined;
       if (openPanel === "copilot") closePanel();
@@ -120,7 +119,7 @@ export default function SiteEditor({ file, files, returnTo }: FileViewProps) {
         else sessionStorage.setItem(preference, "true");
       } catch { /* The open panel still works for this visit. */ }
     }
-  }, [assistantReady, ready, preference, openPanel]);
+  }, [assistantReady, preference, openPanel]);
 
   const pendingPick = useRef(0);
   const pickButton = useRef<HTMLElement>(null);

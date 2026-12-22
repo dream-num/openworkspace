@@ -3,7 +3,7 @@ import { SUPER_ADMIN_ROLE_ID, type AdminPrivilegeId } from "@open-workspace/core
 import type { AdminRoleAssignment } from "@open-workspace/core/admin-roles";
 import type { AdminScope } from "@open-workspace/core/departments";
 import type { FeatureSuiteId } from "@open-workspace/core/feature-suites";
-import type { SetupStepView } from "@open-workspace/core/setup";
+import { platformSteps, type SetupStepView } from "@open-workspace/core/setup";
 import { callCapability } from "./capabilities";
 
 /*
@@ -123,13 +123,21 @@ export interface AdminPage {
   setupCompletion?: ComponentType<{ servicesOff?: readonly string[] }>;
 }
 
+/** The wizard and Admin hide the same model-dependent choices until a model is available. */
+export function setupStepAvailable(id: string, modelReady: boolean) {
+  if (id === platformSteps.agent || id === platformSteps.speech || id === platformSteps.features) return modelReady;
+  return true;
+}
+
 /** What a set-up step's page is handed by the frame (platform/client-core/src/setup). */
 export interface SetupStepProps {
   step: SetupStepView;
+  /** Stage the layout locally. The frame runs the save only after sign-in succeeds for the new organization. */
+  prepareLayout?(save: (workspace: string) => Promise<void>): void;
   /** The step is done: the frame reads the list again and turns to the next step. */
   done(): void;
   /** "Later": the frame records it and turns to the next step. Absent for a required step. */
-  later?(): void;
+  later?(): void | Promise<void>;
   /** Something answered for the first time, as a model does: the still page comes alive (SET-027). */
   alive(): void;
 }

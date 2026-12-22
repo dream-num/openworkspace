@@ -129,7 +129,7 @@ Identity is the caller and holds every credential, by the ids declared here. Its
 
 ## Settled
 
-Two points that were open in the first step were decided on the [package's issue](https://github.com/dream-num/open-workspace/issues/469) and are built: the installation is the app, by its App ID, and the tenant stays the speaker's team; the four values are four declared credentials, kept by id, in place of two packed secrets; and the App ID is entered once, as the credential the installation's id is taken from.
+Two points that were open in the first step were decided on the [package's issue](https://github.com/dream-num/openworkspace/issues/469) and are built: the installation is the app, by its App ID, and the tenant stays the speaker's team; the four values are four declared credentials, kept by id, in place of two packed secrets; and the App ID is entered once, as the credential the installation's id is taken from.
 
 ## Not done
 

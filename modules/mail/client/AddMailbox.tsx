@@ -130,9 +130,11 @@ export function AddMailbox({ options, mailboxes, reconnect, onClose, onAdded }: 
     }
   };
 
+  const title = reconnect ? t("mail.add.reconnectTitle")
+    : options.some(option => option.available) ? t("mail.add.title") : t("mail.web.setupRequirements");
   return <dialog ref={dialog} className="ml-dialog ml-add-mailbox" onCancel={onClose}
-    aria-label={t(reconnect ? "mail.add.reconnectTitle" : "mail.add.title")}>
-    <header><h2>{t(reconnect ? "mail.add.reconnectTitle" : "mail.add.title")}</h2>
+    aria-label={title}>
+    <header><h2>{title}</h2>
       <button type="button" className="ml-round" aria-label={t("mail.add.close")} title={t("mail.add.close")} onClick={onClose}><X size={20}/></button></header>
     {reconnect && <p className="ml-why">{t("mail.add.reconnectHint", { address: reconnect.address })}</p>}
     {kind === "choose" && <div className="ml-providers">

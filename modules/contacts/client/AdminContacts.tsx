@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { askSecretary } from "@open-workspace/client-core/surface";
-import { useModelsConfigured } from "@open-workspace/client-core/account";
+import { useAssistantAvailable } from "@open-workspace/client-core/panels";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { useT } from "@open-workspace/client-core/i18n";
@@ -85,7 +85,7 @@ function ImportContacts({ departments, onClose, onDone }: {
 
 export default function AdminContacts() {
   const t = useT();
-  const models = useModelsConfigured();
+  const assistant = useAssistantAvailable();
   const [importing, setImporting] = useState(false);
   const [next, setNext] = useState<string>();
   const [contacts, setContacts] = useState<SharedExternalContact[]>([]);
@@ -207,7 +207,7 @@ export default function AdminContacts() {
       <div className="ad-actions">
         <button type="button" className="ad-button primary" onClick={() => openEditor("new")}><Plus size={16}/>{t("contacts.admin.create")}</button>
         <button type="button" className="ad-button" onClick={() => setImporting(true)}>{t("contacts.admin.csv")}</button>
-        {models && <button type="button" className="ad-button" onClick={() => askSecretary({
+        {assistant && <button type="button" className="ad-button" onClick={() => askSecretary({
           adminContext: { app: "admin", page: window.location.hash.split("/")[3] }, surfaceId: "#/admin/p/contacts.external", prompt: t("contacts.admin.askPrompt"),
         })}>{t("contacts.admin.ask")}</button>}
       </div>

@@ -1,6 +1,6 @@
 # 0110 Route live connections separately and share Chat admission
 
-Date: 2026-12-13. Status: proposed for [RT1](https://github.com/dream-num/open-workspace/issues/1359). This changes the cluster admission assumption in [0101](0101-chat-live-delivery.md). It serves discussion, including CHAT-015, CHAT-120 to CHAT-122, AUTH-08, AUTH-09 and CL-06.
+Date: 2026-12-13. Status: proposed for [RT1](https://github.com/dream-num/openworkspace/issues/1359). This changes the cluster admission assumption in [0101](0101-chat-live-delivery.md). It serves discussion, including CHAT-015, CHAT-120 to CHAT-122, AUTH-08, AUTH-09 and CL-06.
 
 ## Context
 

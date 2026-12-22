@@ -1,5 +1,6 @@
 import { createHmac, randomBytes } from "node:crypto";
 import { expect, test, type Browser, type Page } from "@playwright/test";
+import { openAccountSettings } from "./support/workspace";
 import { openAdminPage } from "./support/admin";
 import { api, closeAccounts, PAGE, prepareAccounts, signInAs, workIn } from "./support/accounts";
 
@@ -136,8 +137,7 @@ test.describe.serial("accounts of the workspace's own", () => {
     // She signs in and turns the second step on in Signing in and security.
     await signIn(address, password);
     await expect(account(olivia, name)).toBeVisible();
-    await account(olivia, name).click();
-    await olivia.getByRole("link", { name: "Signing in and security", exact: true }).click();
+    await openAccountSettings(olivia, "Signing in and security");
     await expect(olivia.getByRole("heading", { name: "Signing in and security", level: 1 })).toBeVisible();
     await expect(olivia.getByRole("region", { name: "Password" })).toContainText("Last changed");
     await olivia.getByRole("button", { name: "Set up" }).click();

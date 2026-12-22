@@ -43,7 +43,7 @@ test("a member given an admin role finds the pages the role reaches, and no othe
   const expected: Record<string, { has: string[]; not: string[] }> = {
     user_management: {
       has: ["organization.users", "organization.csvImport", "organization.units", "organization.account", "organization.domains"],
-      not: ["console.roles", "console.audit", "chat.settings", "identity.authentication", "console.apps"],
+      not: ["console.roles", "console.audit", "chat.settings", "identity.authentication", "console.apps", "organization.starterPacks"],
     },
     groups: { has: ["organization.groups", "organization.audiences"], not: ["identity.authentication", "organization.users", "console.roles"] },
     department_admin: { has: ["organization.users", "organization.units", "console.reports"], not: ["identity.authentication", "organization.account"] },

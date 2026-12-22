@@ -4,7 +4,7 @@ import { call, closeAccounts, prepareAccounts, visit } from "./support/accounts"
 /*
  * Recording in a meeting, as a person sees it (R5; RTC-037, RTC-041, RTC-059; docs/ui/meet.md, "Recording"). The test
  * servers have neither a media service nor a recorder, and the organization has not allowed recording: the host
- * finds the Recording panel, is told why it cannot record, and nothing pretends to record. Recording a call end to
+ * finds the AI meeting notes panel, is told why it cannot record, and nothing pretends to record. Recording a call end to
  * end against stand-ins is apps/api/src/recording.test.ts. The native recorder path is in meeting-organizer-transcript.spec.ts.
  */
 
@@ -18,11 +18,11 @@ test("a host sees why a meeting cannot be recorded, and nobody is shown a record
     await expect(host.getByTestId("tile")).toHaveCount(1);
     await expect(host.locator(".mr-pill")).toHaveCount(0);
 
-    await host.locator(".mc-bar-end").getByRole("button", { name: "Recording", exact: true }).click();
-    const panel = host.getByRole("complementary", { name: "Recording" });
-    await expect(panel.getByRole("heading", { name: "Record your video call" })).toBeVisible();
+    await host.locator(".mc-bar-end").getByRole("button", { name: "AI meeting notes", exact: true }).click();
+    const panel = host.getByRole("complementary", { name: "AI meeting notes" });
+    await expect(panel.getByRole("heading", { name: "Summary, transcript and replay" })).toBeVisible();
     await expect(panel).toContainText("encrypted in transit, not end to end");
-    const start = panel.getByRole("button", { name: "Start recording" });
+    const start = panel.getByRole("button", { name: "Start AI meeting notes" });
     await expect(start).toBeDisabled();
     const reason = "Your organization does not allow recording. An administrator can allow it in Admin › Apps › Recording.";
     await expect(start).toHaveAttribute("title", reason);

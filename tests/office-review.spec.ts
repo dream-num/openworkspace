@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { menu, resource, SERVER, startEmpty } from "./support/workspace";
+import { menu, offerCapabilities, resource, SERVER, startEmpty } from "./support/workspace";
 import { resetPreferences, setLanguage } from "./support/localization";
 
 const SHOT_DIR = process.env.OW_REVIEW_SHOTS;
@@ -20,6 +20,7 @@ async function savedZh(page: Page, timeout = 30_000) {
 }
 
 test.beforeEach(startEmpty);
+test.beforeEach(async ({ page }) => { await offerCapabilities(page, "copilot.run.start"); });
 test.afterEach(async ({ request }) => {
   await resetPreferences({ request });
 });

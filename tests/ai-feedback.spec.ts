@@ -492,8 +492,10 @@ test("BP69: quiet Level 2 controls, targeted Level 3 requests, Admin Learning & 
       await expect(hedy.getByTestId("learning-feedback-candidates")).toHaveCount(0);
 
       await visit(hedy, "#/files");
-      await hedy.locator('button[data-panel="copilot"]').click();
-      await expect(hedy.getByRole("complementary", { name: /^Ask / })).toBeVisible();
+      await expect(hedy.getByRole("searchbox", { name: "Search in Drive" })).toBeVisible();
+      await expect(hedy.locator('button[data-panel="copilot"]')).toHaveCount(0);
+      await visit(hedy, "#/copilot");
+      await expect(hedy.getByRole("textbox", { name: /^Ask / })).toBeDisabled();
       await expect(hedy.getByTestId("ai-feedback-controls")).toHaveCount(0);
       await expect(hedy.getByTestId("ai-feedback-request-bar")).toHaveCount(0);
       await expect(hedy.getByTestId("ai-report-problem-menu")).toHaveCount(0);

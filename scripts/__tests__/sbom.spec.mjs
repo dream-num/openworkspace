@@ -18,7 +18,6 @@ import { workspacePackages } from "../workspace.mjs";
 /* RD.1 (Apache-2.0) and RD.2 (security process, EU CRA runbook, CycloneDX 1.5 SBOM, signed releases — AC 18). */
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
-const sbomScript = fileURLToPath(new URL("../sbom.mjs", import.meta.url));
 
 function assertValidCycloneDxLicenses(licenses, label) {
   assert.ok(Array.isArray(licenses) && licenses.length > 0, `${label}: licenses must be a non-empty array`);
@@ -99,7 +98,6 @@ test("NOTICE exists and names Apache-2.0 and Univer's separate license (RD.1)", 
 test("root package.json and every workspace package declare Apache-2.0 license (RD.1)", () => {
   const rootPkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
   assert.equal(rootPkg.license, "Apache-2.0", "root package.json must declare Apache-2.0");
-  assert.equal(rootPkg.scripts?.sbom, "node scripts/sbom.mjs", "root package.json must define sbom script");
 
   const dirs = workspacePackages(root);
   assert.ok(dirs.length > 0, "workspace packages must be discovered from pnpm-workspace.yaml");
@@ -117,7 +115,7 @@ test("SECURITY.md covers private reporting, supported versions, advisories, and 
   const path = join(root, "SECURITY.md");
   assert.ok(existsSync(path), "root SECURITY.md must exist");
   const text = readFileSync(path, "utf8");
-  assert.match(text, /https:\/\/github\.com\/dream-num\/open-workspace\/security\/advisories\/new/);
+  assert.match(text, /https:\/\/github\.com\/dream-num\/openworkspace\/security\/advisories\/new/);
   assert.match(text, /Do not report security vulnerabilities in public/i);
   assert.match(text, /Supported Versions/i);
   assert.match(text, /Security Advisories/i);
@@ -244,10 +242,15 @@ test("scripts/sbom.mjs generates valid, deterministic CycloneDX 1.5 JSON with st
   const tempDir = mkdtempSync(join(tmpdir(), "open-workspace-sbom-"));
   context.after(() => rmSync(tempDir, { recursive: true, force: true }));
   const outFile = join(tempDir, "open-workspace.sbom.cdx.json");
-  execFileSync(process.execPath, [sbomScript, "--out", outFile], { cwd: root, encoding: "utf8" });
+  // pnpm also has a built-in sbom command. Exercise the project script with a release version.
+  const version = "0.2.0-rc.1";
+  execFileSync("pnpm", ["run", "sbom", "--out", outFile, "--version", version], { cwd: root });
   const raw = readFileSync(outFile, "utf8");
   const cliBom = JSON.parse(raw);
-  assert.equal(cliBom.serialNumber, bomA.serialNumber);
+  assert.equal(cliBom.metadata.component.version, version);
+  assert.equal(cliBom.metadata.component.purl, packageUrl("open-workspace", version));
+  assert.equal(cliBom.metadata.component.externalReferences.find(ref => ref.type === "vcs")?.url, "https://github.com/dream-num/openworkspace");
+  assert.equal(cliBom.serialNumber, generateSbom({ root, version }).serialNumber);
 
   // Must not leak absolute host paths, secrets, tokens, or bundled Univer license payload.
   assert.doesNotMatch(raw, /\/Users\/|\/home\/|C:\\\\Users\\\\/i);
@@ -454,7 +457,6 @@ test(".github/workflows/release.yml validates version, isolates dry_run, prevent
   // Required OIDC and attestation permissions, SBOM, checksums, Sigstore new bundle format, and GitHub attestations.
   assert.match(yaml, /id-token:\s*write/);
   assert.match(yaml, /attestations:\s*write/);
-  assert.match(yaml, /pnpm sbom --out dist\/open-workspace\.sbom\.cdx\.json/);
   assert.match(yaml, /SHA256SUMS/);
   assert.match(yaml, /cosign sign-blob --yes --new-bundle-format/);
   assert.match(yaml, /cosign verify-blob \\\n\s+--new-bundle-format/);

@@ -54,18 +54,20 @@ export default function Organizations() {
             : t("organization.organizations.noMembership")}</td>
       </tr>)}</tbody>
     </table></div>}
-    {creating && <Create onClose={() => setCreating(false)} onDone={() => { organizations.reload(); void refreshSession(); }}/>}
+    {creating && <CreateOrganization onClose={() => setCreating(false)} onDone={() => { organizations.reload(); void refreshSession(); }}/>}
   </>;
 }
 
-function Create({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
+export function CreateOrganization({ onClose, onDone, openAfterCreate = false }: {
+  onClose: () => void; onDone: (organization: Organization) => void | Promise<void>; openAfterCreate?: boolean;
+}) {
   const t = useT();
   const [name, setName] = useState("");
   const [owner, setOwner] = useState("");
-  return <FormDialog title={t("organization.organizations.create")} action={t("organization.create")} disabled={!name.trim()} onClose={onClose}
-    onSubmit={() => capability("organization.organization.create", { name: name.trim(), ...(owner.trim() ? { owner: owner.trim() } : {}) }).then(onDone)}>
-    <p>{t("organization.organizations.createLead")}</p>
+  return <FormDialog title={t("organization.organizations.create")} action={t(openAfterCreate ? "organization.starterPack.createAndOpen" : "organization.create")} disabled={!name.trim()} onClose={onClose}
+    onSubmit={() => capability<Organization>("organization.organization.create", { name: name.trim(), ...(owner.trim() ? { owner: owner.trim() } : {}) }).then(onDone)}>
+    <p>{t(openAfterCreate ? "organization.starterPack.newLead" : "organization.organizations.createLead")}</p>
     <label className="og-field">{t("organization.name")}<input value={name} onChange={(event) => setName(event.target.value)} required/></label>
-    <label className="og-field">{t("organization.organizations.owner")}<input type="email" value={owner} onChange={(event) => setOwner(event.target.value)}/></label>
+    {!openAfterCreate && <label className="og-field">{t("organization.organizations.owner")}<input type="email" value={owner} onChange={(event) => setOwner(event.target.value)}/></label>}
   </FormDialog>;
 }

@@ -1984,6 +1984,17 @@ h2.ch-section-title { margin: 8px 0 0; font-size: var(--ow-font-size-13); font-w
 .ch-message.own .ch-cards {
   align-items: flex-end;
 }
+.ch-file-links .ow-rc[data-kind="sheet"] .ow-rc-cover-img { object-fit: contain; object-position: center; }
+@container chat-column (min-width: 780px) {
+  .ch-cards.ch-file-links {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    width: min(100%, 896px);
+  }
+  .ch-file-links .ow-rc-well { height: clamp(144px, 15cqi, 190px); }
+  .ch-file-links .ow-rc-owner { flex-wrap: wrap; }
+  .ch-file-links .ow-rc-access { margin-inline-start: 0; }
+}
 /* Reserve the cover well and its surrounding controls before reading any file metadata. */
 .ch-card-slots { position: relative; display: grid; gap: 8px; width: 440px; max-width: 100%; }
 .ch-card-slot {

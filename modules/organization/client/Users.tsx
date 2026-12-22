@@ -26,7 +26,7 @@ import { departmentCapabilities, type Department } from "@open-workspace/core/de
 import type { MailSenderView } from "@open-workspace/core/notification";
 import { peopleCapabilities } from "@open-workspace/core/people";
 import type { DirectoryAttributeDefinition, DirectoryAttributeValue, SeatOverview } from "@open-workspace/core/directory-admin";
-import { workspaceRoles, type Invitation, type Member, type WorkspaceRole } from "@open-workspace/core/organization";
+import { administers, isStarterTeamMember, workspaceRoles, type Invitation, type Member, type WorkspaceRole } from "@open-workspace/core/organization";
 import { capability, Failure, FormDialog, Heading, useAnswer, useDate, useReader, useRefusal, useRoleName } from "./shared";
 import { FormerMembersPanel, OffboardDialog, useHandover } from "./FormerMembers";
 import {
@@ -176,6 +176,7 @@ export default function Users() {
     () => (members.answer ?? []).filter((m) =>
       own
       && m.state === "active"
+      && !isStarterTeamMember(m)
       && unactivatedUserIds.has(m.userId)
       && m.userId !== reader.id
       && (reader.owner || m.role !== "owner")
@@ -378,13 +379,14 @@ export default function Users() {
         // An administrator leaves owners to the owners, and an admin role leaves administrators to the administrators.
         const locked = (!reader.owner && member.role === "owner") || (!reader.whole && member.role === "admin");
         const manager = member.managerId ? membersById.get(member.managerId) : undefined;
-        const isPendingActivation = own && member.state === "active" && unactivatedUserIds.has(member.userId);
+        const sample = isStarterTeamMember(member);
+        const isPendingActivation = own && !sample && member.state === "active" && unactivatedUserIds.has(member.userId);
         const userActivations = activationsByUser.get(member.userId) ?? [];
         const latestPendingCode = userActivations.find((entry) => entry.status === "pending");
         const latestActivation = userActivations[0];
         const actions: MenuEntry[] = [];
         if (reader.administers && !locked && !self) {
-          if (own && reader.administrator && !isPendingActivation) {
+          if (own && reader.administrator && !sample && !isPendingActivation) {
             actions.push({ id: "recovery", icon: KeyRound, label: t("organization.users.recoveryLink"), onSelect: () => recover(member) });
           }
           const active = member.state === "active";
@@ -410,7 +412,7 @@ export default function Users() {
           <td data-label={t("organization.role")}>{reader.administers && !locked
             ? <SelectControl className="ad-input og-select" aria-label={t("organization.roleOf", { name: member.name })} value={member.role}
               onChange={(event) => change(member, { role: event.target.value as WorkspaceRole })}>
-              {offered.map((role) => <option key={role} value={role}>{roleName(role)}</option>)}
+              {offered.filter(role => !sample || !administers(role)).map((role) => <option key={role} value={role}>{roleName(role)}</option>)}
             </SelectControl>
             : roleName(member.role)}</td>
           <td data-label={t("organization.departments.manager")}>

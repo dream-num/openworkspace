@@ -52,12 +52,13 @@ export interface WakePreview {
 export const FAILURES_BEFORE_PAUSE = 5;
 /** The resource an event of the calendar is, as an act of the agent names what it made. */
 export const CALENDAR_EVENT_RESOURCE = "calendar.event";
-/** The address of the Agent page. */
-export const AGENT_PAGE = "#/agent";
+/** Task failures open the work in Ask. */
+export const AGENT_PAGE = "#/copilot/tasks";
 
 /** What the agent is doing on its own, for the Agent page (WSA-016), in order of what is said first. */
 export const workStates = ["suspended", "off", "stopped", "notConfigured", "outOfBudget", "working", "outsideHours", "idle"] as const;
 export type WorkState = (typeof workStates)[number];
+export const workStopSources = ["work", "account", "organization"] as const;
 
 /** What woke the agent, or started what it did: its schedule, an event, its person, a conversation, a routine, a flow (WA4). */
 export const sourceKinds = ["schedule", "event", "person", "conversation", "routine", "flow"] as const;
@@ -80,6 +81,8 @@ export interface AgentStatus {
   /** Whether proactive mode is on for this person, and which level said so (WSA-010). */
   proactive: { on: boolean; level: string; locked?: boolean };
   state: WorkState;
+  /** Which control can lift the effective stop, even when more than one applies. */
+  stopSource?: (typeof workStopSources)[number];
   /** Why it is in that state, in words, for programs; the page says it in the person's language from `state`. */
   reason: string;
   current: CurrentWork[];

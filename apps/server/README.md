@@ -4,7 +4,7 @@ This package assembles the API process, CLI and browser assets for an installati
 
 **Today.** For a local network, the installed command prepares and renews a private IPv4 certificate, exports its public enrollment files, and starts a single server with [LAN HTTPS](../../docs/guides/installation.md#https-on-a-private-ipv4-address). The local Debian, RPM, macOS and Windows packages include Node 24. They install a dedicated service through systemd, launchd or Windows Service Control Manager. FR1: by default the first `ows start` installs every built feature into `~/.open-workspace` with no interactive prompt, or takes `--features`, `--without`, `--answers FILE` or `--interactive` (to choose in the terminal), then starts with accounts of the workspace's own on the loopback address and the chosen features' modules and prints the set-up link ([apps/cli](../cli/DESIGN.md)); `WORKSPACE_AUTH=local` keeps the installation console below. The package builder emits JavaScript for the installed API and CLI, includes the web and embedded editor pages, and pins the runtime dependencies declared by the workspace. The default command starts the API and serves the packaged page. The data directory defaults to `~/.open-workspace`. Pass `--data` and `--port` to override those defaults. Office collaboration runs in the server process on a one-machine installation. The deployment file or `WORKSPACE_EXCHANGE_UNIT_RUNTIME` can select isolated workers. Private media and recorder packages can enroll alongside the workspace. The media package can also run on a separate host. A host administrator may use `firewall show` and `firewall watch` to inspect verified local endpoints and maintain scoped rules in firewalld, UFW, PF or Windows Firewall; see [LAN firewall operation](../../docs/guides/installation.md#allow-lan-traffic-through-linux-firewalld).
 
-When the owner publishes a product release with a `v` tag, the [installation workflow](../../.github/workflows/server-install.yml) tests the server tarball against SQLite and PostgreSQL, including upgrades and recovery. After both pass, it attaches that tarball to the release. Download the `open-workspace-server-<version>.tgz` asset and install it on a machine with Node 24 and npm:
+When the owner publishes a product release with a `v` tag, the [installation workflow](../../.github/workflows/server-install.yml) tests the server tarball against SQLite and PostgreSQL, including upgrades and recovery. After both pass, it attaches that tarball to the release. Download the `open-workspace-server-<version>.tgz` asset and install it on a machine with Node.js 24.7.0 or later and npm:
 
 ```sh
 npm install --global ./open-workspace-server-*.tgz
@@ -32,7 +32,7 @@ When testing a tarball built with Univer Insiders, set `NPM_CONFIG_USERCONFIG` t
 
 On the target machine, install the resulting tarball with npm and run `ows start` through its installed bin. The package reads ordinary server settings, including database, authentication and worker configuration. Its other CLI commands use the same executable. Optional document cover rendering runs in the separately installed covers service, selected with `WORKSPACE_COVERS_URL`.
 
-Chat works out of the box on macOS, Windows and Linux using the built-in stateless workspace database backend (SQLite or PostgreSQL). Optionally, on Linux x64 or ARM64, run `ows add chat --data ./workspace-data` and restart the server to replace built-in Chat with [Tuwunel v2.0.0](https://github.com/matrix-construct/tuwunel/releases/tag/v2.0.0-assets), the Apache-2.0 Matrix homeserver already used by the [private Chat profile](../../compose.chat.yaml). The installer checks the upstream archive (43.1 MB on x64, 42.3 MB on ARM64) before unpacking or running it. Supply that file with `--archive FILE.zst` for an offline installation. The host needs Node 24, `setpriv` from its Linux util-linux package and the libraries used by the upstream Linux build. The homeserver uses the configured `SSL_CERT_FILE` and `SSL_CERT_DIR` or the system CA store. On a minimal Linux image without that store, it uses the running Node process’s trusted certificates. Other platforms can connect a separate private homeserver in Admin › Apps › Chat.
+Chat works out of the box on macOS, Windows and Linux using the built-in stateless workspace database backend (SQLite or PostgreSQL). Optionally, on Linux x64 or ARM64, run `ows add chat --data ./workspace-data` and restart the server to replace built-in Chat with [Tuwunel v2.0.0](https://github.com/matrix-construct/tuwunel/releases/tag/v2.0.0-assets), the Apache-2.0 Matrix homeserver already used by the [private Chat profile](../../compose.chat.yaml). The installer checks the upstream archive (43.1 MB on x64, 42.3 MB on ARM64) before unpacking or running it. Supply that file with `--archive FILE.zst` for an offline installation. The host needs Node.js 24.7.0 or later, `setpriv` from its Linux util-linux package and the libraries used by the upstream Linux build. The homeserver uses the configured `SSL_CERT_FILE` and `SSL_CERT_DIR` or the system CA store. On a minimal Linux image without that store, it uses the running Node process’s trusted certificates. Other platforms can connect a separate private homeserver in Admin › Apps › Chat.
 
 If there is more than one organization, pass `--organization ID`. Use a different port for each server (`--port PORT`, default 6167). Each organization has its own node, local-only listener, login key and database. Public registration and federation are disabled. Only the executable is shared. An existing external Chat connection is preserved. Repeat the same command to reuse an installation. Remove its node in Admin › Cluster to stop serving that organization. To restore it, enroll it again on its original port. Include each organization's Chat directory in the same stopped backup as the workspace database, data directory and master key.
 
@@ -47,7 +47,7 @@ For private text generation and embeddings, use the [local model package](../../
 For private English transcription, prepare the [speech package and offline assets](../../services/speech/README.md#install-beside-the-workspace). Run `ows add speech --package ./open-workspace-speech-service-0.1.0.tgz --assets ./speech-assets --data ./workspace-data`, then restart. In Admin, add a private OpenAI-compatible connection at `http://127.0.0.1:3050/v1`. Its key is in `workspace-data/services/speech/provider.key`, readable only by the service account on POSIX. Choose which transcription uses may call it. Removing the speech node stops transcription independently of media and recording.
 
 
-[Design](DESIGN.md) · [Plan](PLAN.md) · [Package issue](https://github.com/dream-num/open-workspace/issues/51)
+[Design](DESIGN.md) · [Plan](PLAN.md) · [Package issue](https://github.com/dream-num/openworkspace/issues/51)
 
 ## A cluster
 
@@ -63,7 +63,7 @@ For a separate WebSocket pool, join a trusted machine with `--roles live`. It us
 
 ## Local Debian package
 
-Build on a Linux x64 or ARM64 host with Debian's `dpkg-deb`, the official Node 24 distribution and the server tarball. The builder resolves production dependencies for that architecture. The target machine needs systemd and the system libraries declared by the package. Installation uses the bundled runtime and works offline.
+Build on a Linux x64 or ARM64 host with Debian's `dpkg-deb`, the official Node.js 24.x distribution (24.7.0 or later) and the server tarball. The builder resolves production dependencies for that architecture. The target machine needs systemd and the system libraries declared by the package. Installation uses the bundled runtime and works offline.
 
 ```sh
 node apps/server/native/debian/build.mjs --tarball /path/to/open-workspace-server-0.1.0.tgz --output ./packages
@@ -75,7 +75,7 @@ Choose the package built for the target architecture. The service runs as `ows` 
 
 ## Local RPM package
 
-On the target x64 or ARM64 Linux architecture, install the RPM build tools and use the official Node 24 distribution. Build the application tarball as above, then build the RPM. For example, on ARM64:
+On the target x64 or ARM64 Linux architecture, install the RPM build tools and use the official Node.js 24.x distribution (24.7.0 or later). Build the application tarball as above, then build the RPM. For example, on ARM64:
 
 ```sh
 node apps/server/native/rpm/build.mjs --tarball /path/to/open-workspace-server-0.1.0.tgz --output ./packages
@@ -87,7 +87,7 @@ RPM uses the same `ows` account, service, configuration directory and data direc
 
 ## Local macOS package
 
-Build the package on a Mac of the target architecture with the official Node 24 distribution. The build uses Apple's `pkgbuild`. Install the local package with Installer. The following commands use the ARM64 package:
+Build the package on a Mac of the target architecture with the official Node.js 24.x distribution (24.7.0 or later). The build uses Apple's `pkgbuild`. Install the local package with Installer. The following commands use the ARM64 package:
 
 ```sh
 node apps/server/native/macos/build.mjs --tarball ./open-workspace-server-0.1.0.tgz --output ./packages
@@ -97,11 +97,11 @@ sudo launchctl print system/org.open-workspace.server
 
 The `_openworkspace` account runs the daemon. Its private setup log, `service.log`, is under `/Library/Application Support/Open Workspace Server` beside `Data` and `server.env`. An operator can set ordinary deployment settings in that file. Install the next package to upgrade. Failed activation restores the prior healthy release. A local installation can be removed with `sudo ows service remove`. It keeps the data, settings and service account for a subsequent installation.
 
-The unsigned package passed the [native installation test on macOS 15.8.2 ARM64](https://github.com/dream-num/open-workspace/actions/runs/46143419218/job/140974846131). Signing and notarization for distribution are separate release work.
+The unsigned package passed the [native installation test on macOS 15.8.2 ARM64](https://github.com/dream-num/openworkspace/actions/runs/46143419218/job/140974846131). Signing and notarization for distribution are separate release work.
 
 ## Local Windows installer
 
-On an x64 Windows builder with the official Node 24 distribution and WiX Toolset 3.14, build the application tarball, then build the local MSI. A package revision is between 1 and 99. Install it from an elevated PowerShell window:
+On an x64 Windows builder with the official Node.js 24.x distribution (24.7.0 or later) and WiX Toolset 3.14, build the application tarball, then build the local MSI. A package revision is between 1 and 99. Install it from an elevated PowerShell window:
 
 ```powershell
 node apps/server/native/windows/build.mjs --tarball .\open-workspace-server-0.1.0.tgz --output .\packages

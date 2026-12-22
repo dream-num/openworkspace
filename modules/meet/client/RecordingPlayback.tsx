@@ -3,7 +3,7 @@ import type { RecordingView, Transcript, TranscriptSegment } from "@open-workspa
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { RecordingPlayer, type RecordingPosition } from "./RecordingPlayer";
 import { useT } from "@open-workspace/client-core/i18n";
-import { passageTarget, replayClocks } from "./recording-timeline";
+import { hasMeetingNotes, passageTarget, replayClocks } from "./recording-timeline";
 import { TranscriptPassages } from "./TranscriptPassages";
 
 const RecordingTranscript = lazy(() => import("./RecordingTranscript").then(module => ({ default: module.RecordingTranscript })));
@@ -45,10 +45,11 @@ export function RecordingPlayback({ recording, compact = false, target }: { reco
   function play(object: string, seconds?: number) {
     if (recording.objects.some(item => item.name === object)) setPosition({ object, seconds, autoplay: true });
   }
+  const notes = hasMeetingNotes(recording);
   const playable = recording.objects.length > 0 && (recording.state === "ready" || recording.state === "partial");
   if (!playable && !target) return null;
   const startMs = speech ? (speech.startMs ?? speech.passage.startMs) : undefined;
-  return <div className="mr-replay">
+  return <div className="mr-replay" data-notes={notes || undefined}>
     <div className="mr-replay-player"><RecordingPlayer recording={recording} clocks={clocks} position={position} onSelect={play} onMedia={setMedia} preload={compact ? "none" : "metadata"}/></div>
     {speech && passage && <section className="mr-transcript" aria-label={t("meet.transcript.title")} data-anchor-start-ms={String(startMs ?? 0)}>
       {speech.status === "moved" && <p role="status" className="mr-anchor-notice" data-anchor-status="moved">{t("meet.transcript.passageMoved")}</p>}
@@ -57,6 +58,7 @@ export function RecordingPlayback({ recording, compact = false, target }: { reco
         <TranscriptPassages
           key={speech.transcript.id + ":" + speech.transcript.revision + ":" + passage.segmentId}
           transcript={speech.transcript}
+          singleReplay={notes && recording.objects.length === 1}
           clocks={clocks}
           media={media}
           play={play}

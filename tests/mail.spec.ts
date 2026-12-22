@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { createServer, type IncomingHttpHeaders } from "node:http";
 import type { AddressInfo } from "node:net";
 import { createInterface } from "node:readline";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { trackPosition } from "./support/track-position";
 import { openAdminPage } from "./support/admin";
 import type { LocalizationPreferencesView } from "@open-workspace/core/localization-settings";
@@ -23,6 +23,47 @@ import { PAGE, api, call, closeAccounts, make, prepareAccounts, remove, sessionU
  * Web Mail (E2; MAT-02, MAT-04's switching, MAT-15's search) runs against the native mail stand-in of tests/support,
  * started here as a process of its own and connected as the local test by the organization's settings, then set off again.
  */
+
+test("Mail offers a destination only with a mailbox or a working connection option", async ({ page }) => {
+  const apps = page.getByRole("dialog", { name: "Apps", exact: true });
+  const mail = (area: Locator) => area.getByRole("link", { name: "Mail", exact: true });
+  const status = () => page.waitForResponse(response => response.url().endsWith("/mail.status.get") && response.ok());
+  await page.goto("/?pack=google#/files");
+  await Promise.all([status(), page.getByRole("button", { name: "Apps", exact: true }).click()]);
+  await expect(apps.getByRole("link", { name: "Meet", exact: true })).toBeVisible();
+  await expect(mail(apps)).toHaveCount(0);
+  await page.keyboard.press("Escape");
+
+  // An old bookmark can explain the missing configuration without promising a connection.
+  await page.goto("/#/mail");
+  await expect(page.getByRole("heading", { name: "Mail is not set up" })).toBeVisible();
+  await expect(page.locator(".ml-rail")).toHaveCount(0);
+  await expect(page.getByRole("searchbox", { name: "Search mail" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Back to workspace" })).toHaveAttribute("href", "#/files");
+  await expect(page.getByRole("button", { name: "Add another mailbox" })).toHaveCount(0);
+  await page.getByRole("button", { name: "View setup requirements" }).click();
+  await expect(page.getByRole("dialog", { name: "View setup requirements" })).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  const rail = page.getByTestId("slack-rail");
+  await Promise.all([status(), page.goto("/?pack=slack#/files")]);
+  await expect(rail.getByRole("link", { name: "Meet", exact: true })).toBeVisible();
+  await expect(mail(rail)).toHaveCount(0);
+  await page.route("**/capabilities/mail.status.get", route => route.fulfill({ json: {
+    mode: "off", configured: false, connect: [{ provider: "imap", available: true }],
+  } }));
+  await page.reload();
+  await expect(mail(rail)).toBeVisible();
+
+  // Losing the ability to add another account must not hide an existing mailbox.
+  await page.unroute("**/capabilities/mail.status.get");
+  await page.route("**/capabilities/mail.mailbox.list", route => route.fulfill({ json: {
+    mailboxes: [{ address: "shared@example.test", kind: "shared", rights: { read: true, sendAs: false } }],
+  } }));
+  await page.goto("/?pack=google#/files");
+  await page.getByRole("button", { name: "Apps", exact: true }).click();
+  await expect(mail(apps)).toBeVisible();
+});
 
 test("Mail search fits the Slack top bar after switching from Drive and keeps Google's full height", async ({ browser }) => {
   test.setTimeout(120_000);
@@ -490,9 +531,7 @@ test("MAT-02, MAT-04, MAT-15: a shared mailbox opened from the avatar menu, repl
     await expect(ada.getByRole("dialog", { name: "Show search options" })).toBeInViewport();
     await ada.getByRole("button", { name: "Cancel", exact: true }).click();
     const assistant = ada.getByRole("banner").getByRole("button", { name: "Mail AI panel" });
-    await assistant.click();
-    await expect(assistant).toHaveAttribute("aria-pressed", "true");
-    await assistant.click();
+    await expect(assistant).toHaveCount(0);
     await ada.getByRole("button", { name: "Mail settings" }).click();
     await expect(ada.getByRole("dialog", { name: "Mail settings" })).toBeInViewport();
     await ada.keyboard.press("Escape");

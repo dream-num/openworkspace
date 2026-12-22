@@ -9,10 +9,12 @@
   color: var(--ow-color-on-surface);
   overflow-wrap: anywhere;
 }
-.ac-page > h1 {
-  margin: 0 0 8px;
+.ac-page-heading { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.ac-page > h1, .ac-page-heading > h1 {
+  margin: 0;
   font: var(--ow-font-weight-regular) var(--ow-font-size-24)/var(--ow-font-line-32) var(--ow-font-family-display);
 }
+.ac-page > h1 { margin-bottom: 8px; }
 .ac-page > .ac-lead {
   margin: 0 0 20px;
   color: var(--ow-color-on-surface-variant);
@@ -26,3 +28,17 @@
 .ow-ui-dialog.ac-confirm { box-sizing: border-box; overflow-wrap: anywhere; }
 .ow-ui-dialog.ac-confirm:dir(rtl) { transform: translate(50%, -50%); }
 .ac-confirm .ow-ui-dialog-body { overflow-y: auto; font-size: var(--ow-font-size-14); line-height: var(--ow-font-line-20); }
+
+.ac-personal, .ac-personal > .ow-ui-card, .ac-profile {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ow-control-gap-section);
+}
+.ac-personal > .ow-ui-card { padding: 20px var(--ac-inset); }
+.ac-personal h2 { margin: 0; font: var(--ow-font-weight-medium) var(--ow-font-size-18)/var(--ow-font-line-24) var(--ow-font-family-display); }
+.ac-profile-actions, .ac-managed {
+  display: flex; align-items: center; gap: 8px; color: var(--ow-color-on-surface-variant);
+  font-size: var(--ow-font-size-14); line-height: var(--ow-font-line-20);
+}
+.ac-profile-actions { flex-wrap: wrap; justify-content: flex-end; gap: 12px; }
+.ac-profile-actions [role="alert"] { color: var(--ow-color-error); }
+.ac-personal :is(.account-appearance-row, .account-appearance-swatches) { padding-inline: 0; }
+.ac-personal .account-appearance-palettes { margin-block-start: 12px; padding-block: 12px 0; }

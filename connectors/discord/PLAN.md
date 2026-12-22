@@ -2,7 +2,7 @@
 
 ## BR6
 
-The [work package](https://github.com/dream-num/open-workspace/issues/505) brings Discord behind AP8's interface (BRG-050), received over a connection the workers keep (BRG-061).
+The [work package](https://github.com/dream-num/openworkspace/issues/505) brings Discord behind AP8's interface (BRG-050), received over a connection the workers keep (BRG-061).
 
 - [x] The connector: the seal and its verification, `MESSAGE_CREATE` read as a mention or a direct message, the requests and Discord's answers, the private message in two steps, the configuration for the Developer Portal; the shared contract tests.
 - [x] The Gateway: Hello, heartbeats and zombies, Identify with three intents, READY's application checked, Resume and replay, Reconnect, Invalid Session, close codes; tested against a stand-in that speaks its frames (`gateway.test.ts`).

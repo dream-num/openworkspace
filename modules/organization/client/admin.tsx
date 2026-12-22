@@ -32,7 +32,6 @@ export const organizationPages: AdminPage[] = [
     Page: lazy(() => import("./Account")), managedSettings: Object.values(seatSettingKeys),
     setup: [{ step: platformSteps.starterPack, Step: lazy(() => import("./SetupStarterPack")) }] },
   { id: "organization.starterPacks", section: "account", name: "Starter packs", messages: "organization", order: 8,
-    privileges: { organization: [ids.organizationDirectoryManage] },
     Page: lazy(() => import("./SetupStarterPack").then((module) => ({ default: module.StarterPackAdminPage }))) },
   { id: "console.roles", section: "account", name: "Admin roles", messages: "organization", order: 20, privileges: { organization: [ids.adminRolesManage, ids.adminScopesManage], department: [ids.adminRolesManage, ids.adminScopesManage] }, Page: lazy(() => import("./Roles")) },
   { id: "organization.domains", section: "account", name: "Domains", messages: "organization", order: 25, privileges: { organization: [ids.organizationDirectoryManage] }, Page: lazy(() => import("./Domains")) },

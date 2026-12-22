@@ -1,4 +1,4 @@
-import { expect, type APIRequestContext, type Locator, type Page } from "@playwright/test";
+import { expect, type APIRequestContext, type Locator, type Page, type Route } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 
 /*
@@ -6,6 +6,34 @@ import { readFile } from "node:fs/promises";
  * this folder, so that a change to one part adds to one file. playwright.config.ts starts what they run
  * against: the built page, and the workspace server that keeps the files.
  */
+
+/** Exercise a configured control's layout or a stubbed action without changing any other capability in its batch. */
+export async function offerCapabilities(page: Page, ...ids: string[]) {
+  const pattern = "**/workspace-api/capabilities?availability=*";
+  const handler = async (route: Route) => {
+    const requested = new URL(route.request().url()).searchParams.get("availability")?.split(",") ?? [];
+    if (!requested.some(id => ids.includes(id))) return route.fallback();
+    const response = await route.fetch();
+    const entries = await response.json();
+    for (const entry of entries) if (ids.includes(entry.id)) entry.availability = { state: "ready" };
+    await route.fulfill({ response, json: entries });
+  };
+  await page.route(pattern, handler);
+  return () => page.unroute(pattern, handler);
+}
+
+/** A connected inbox for layout tests that need Mail navigation and search. */
+export async function offerMailbox(page: Page, labels: { id: string; name: string; unread: number }[] = []) {
+  const mailbox = "reader@example.test";
+  await page.route("**/capabilities/mail.status.get", route => route.fulfill({ json: { mode: "connected", configured: true, ready: true, selfHosted: true } }));
+  await page.route("**/capabilities/mail.mailbox.list", route => route.fulfill({ json: { mailboxes: [{
+    address: mailbox, name: "Reader", provider: "native", kind: "personal", rights: { read: true, sendAs: true, manage: false },
+    abilities: [{ ability: "labels", available: true }, { ability: "counts", available: true }],
+  }] } }));
+  await page.route("**/capabilities/mail.folder.list", route => route.fulfill({ json: { folders: [], labels } }));
+  await page.route("**/capabilities/mail.message.search", route => route.fulfill({ json: { mailbox, messages: [], total: 0, position: 0 } }));
+  await page.route("**/capabilities/mail.mailbox.watch", route => route.fulfill({ json: { every: 90000, until: Date.now() + 90000 } }));
+}
 
 export async function expectSingleFocusRing(field: Locator) {
   await field.focus();
@@ -22,6 +50,17 @@ export async function expectSingleFocusRing(field: Locator) {
 }
 
 export const navigation = (page: Page, name: string) => page.getByRole("navigation", { name: "Main menu" }).getByRole("link", { name, exact: true });
+/** Follow the same settings entry from a product header and its account drawer on phones. */
+export async function openAccountSettings(page: Page, section?: string) {
+  await page.getByRole("button", { name: /^Account:/ }).click();
+  await page.locator(".account-panel").getByRole("link", { name: "Settings", exact: true }).click();
+  await expect(page.locator(".ac-personal")).toBeVisible();
+  if (!section) return;
+  const drawer = page.getByRole("button", { name: "Open account navigation" });
+  if (await drawer.isVisible()) await drawer.click();
+  await page.getByRole("navigation", { name: "Account settings" }).getByRole("link", { name: section, exact: true }).click();
+}
+
 /** A link of the Drive side column. */
 export const side = (page: Page, name: string) => page.getByRole("navigation", { name: "Drive" }).getByRole("link", { name, exact: true });
 /** A file or folder in Drive's grid layout. One click selects it and a double click opens it, as in Google Drive. */

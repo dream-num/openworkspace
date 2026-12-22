@@ -52,7 +52,8 @@ export function useLiveEvents(types: string[], handler: (event: EventEnvelope, v
   const current = useRef({ handler, onReset });
   current.current = { handler, onReset };
   const key = types.join(" ");
-  const who = useSession();
+  // Public pages can render a person card without any topics or a workspace session.
+  const who = useSession(Boolean(key));
   const scope = sessionScope(who);
   const workspace = who?.principal?.workspace?.id;
   useEffect(() => {

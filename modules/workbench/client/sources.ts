@@ -4,9 +4,8 @@ import { nameFilter } from "@open-workspace/client-core/names";
 import { filePath } from "@open-workspace/client-core/shell";
 import type { ApprovalHubItem, ApprovalRequestPage } from "@open-workspace/core/approvals";
 import type { EventStorageDays } from "@open-workspace/core/event";
-import { FILE_RESOURCE_TYPE, isContainer, trashedIds } from "@open-workspace/core/files";
+import { isContainer, trashedIds } from "@open-workspace/core/files";
 import type { GroupDetail } from "@open-workspace/core/groups";
-import type { KnowledgePassage, KnowledgeSearchInput } from "@open-workspace/core/knowledge";
 import type { LocaleTag } from "@open-workspace/core/localization";
 import { conversationRoute } from "@open-workspace/core/navigation";
 import type { ProjectRecord } from "@open-workspace/core/projects";
@@ -80,26 +79,21 @@ export function fileActivity(files: WorkspaceFile[]) {
   return { live, recent, lookup: new Map(visible.map(file => [file.id, file])) };
 }
 
-// Drive names can precede their index entries. Groups and running flows have no searchable passages.
-export function matchingNames(files: WorkspaceFile[], data: Results, filters: KnowledgeSearchInput, passages: KnowledgePassage[], locale: LocaleTag) {
-  const rows = new Map<string, { title: string; area: "drive" | "groups" | "flows" | "approvals" | "chat" }>();
-  if (filters.field || filters.person || (filters.type && filters.type !== FILE_RESOURCE_TYPE)) return rows;
-  const matches = nameFilter(filters.query, locale);
-  const found = new Set(passages.filter(item => item.resource.type === FILE_RESOURCE_TYPE).map(item => item.resource.id));
-  for (const file of files) {
-    if (found.has(file.id) || (filters.from !== undefined && file.modifiedAt < filters.from)
-      || (filters.to !== undefined && file.modifiedAt >= filters.to)) continue;
-    if (matches(file.name)) rows.set(filePath(file), { title: file.name, area: "drive" });
-  }
-  if (!filters.type && filters.from === undefined && filters.to === undefined) {
-    for (const source of ["groups", "flows", "approvals", "sent", "approved", "chat"] as const) {
-      const area = source === "sent" || source === "approved" ? "approvals" : source;
-      for (const row of data[source]?.rows ?? []) {
-        if (matches(row.title)) rows.set(row.href, { title: row.title, area });
-      }
+// Workbench can also link to named items that have no searchable passages.
+export function matchingNames(data: Results, query: string, locale: LocaleTag, t: Translate) {
+  const rows = new Map<string, { title: string; href: string; app: string; badge: string }>();
+  const matches = nameFilter(query, locale);
+  const labels = {
+    groups: t("workbench.title.groups"), flows: t("workbench.title.flows"),
+    approvals: t("workbench.feed.approvals"), chat: t("workbench.feed.chat"),
+  };
+  for (const source of ["groups", "flows", "approvals", "sent", "approved", "chat"] as const) {
+    const app = source === "sent" || source === "approved" ? "approvals" : source;
+    for (const { title, href } of data[source]?.rows ?? []) {
+      if (matches(title)) rows.set(href, { title, href, app, badge: labels[app] });
     }
   }
-  return rows;
+  return [...rows.values()];
 }
 
 export function recordedActivity(data: Results, files: Map<string, WorkspaceFile>): Activity[] {

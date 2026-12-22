@@ -27,43 +27,43 @@
     "interface": {
       "id": "google",
       "name": "Google Workspace",
-      "description": "Google Workspace layout, Material 3 controls, and top application bar",
+      "description": "Open apps from the grid in the top bar.",
       "translations": {
         "zh-CN": {
           "name": "Google Workspace",
-          "description": "Google Workspace 布局、Material 3 控件与顶部应用栏"
+          "description": "从顶部的九宫格菜单打开应用。"
         },
         "zh-TW": {
           "name": "Google Workspace",
-          "description": "Google Workspace 版面配置、Material 3 控制項與頂部應用程式列"
+          "description": "從頂端的九宮格選單開啟應用程式。"
         },
         "ja-JP": {
           "name": "Google Workspace",
-          "description": "Google Workspace のレイアウト、Material 3 コントロール、上部アプリバー"
+          "description": "上部のメニューからアプリを開きます。"
         },
         "ko-KR": {
           "name": "Google Workspace",
-          "description": "Google Workspace 레이아웃, Material 3 컨트롤 및 상단 앱 표시줄"
+          "description": "상단 바의 앱 메뉴에서 앱을 엽니다."
         },
         "de-DE": {
           "name": "Google Workspace",
-          "description": "Google Workspace-Layout, Material 3-Steuerelemente und obere App-Leiste"
+          "description": "Öffnen Sie Apps über das App-Menü in der oberen Leiste."
         },
         "fr-FR": {
           "name": "Google Workspace",
-          "description": "Disposition Google Workspace, contrôles Material 3 et barre d'applications supérieure"
+          "description": "Ouvrez les applications depuis la grille de la barre supérieure."
         },
         "es-ES": {
           "name": "Google Workspace",
-          "description": "Diseño de Google Workspace, controles Material 3 y barra superior de aplicaciones"
+          "description": "Abre aplicaciones desde la cuadrícula de la barra superior."
         },
         "pt-BR": {
           "name": "Google Workspace",
-          "description": "Layout do Google Workspace, controles Material 3 e barra superior de aplicativos"
+          "description": "Abra os apps pela grade na barra superior."
         },
         "ar-SA": {
           "name": "Google Workspace",
-          "description": "تخطيط Google Workspace وعناصر تحكم Material 3 وشريط التطبيقات العلوي"
+          "description": "افتح التطبيقات من شبكة التطبيقات في الشريط العلوي."
         }
       },
       "order": 10,

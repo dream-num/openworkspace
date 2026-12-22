@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { SERVER, startEmpty } from "./support/workspace";
+import { offerCapabilities, SERVER, startEmpty } from "./support/workspace";
 
 /*
  * Part O AIOps (BP63) end-to-end UI tests:
@@ -173,6 +173,7 @@ test("Admin settings explain their effective layer & lock and open the secretary
   const stubConnId = (stubConnRes.body as { id: string }).id;
 
   try {
+    await offerCapabilities(page, "copilot.run.start");
     await page.goto("/#/admin/files");
     const settingSection = page.locator('.ad-setting[data-setting-key="files.maxUploadMegabytes"]');
     await expect(settingSection).toBeVisible();

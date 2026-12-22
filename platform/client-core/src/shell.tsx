@@ -6,7 +6,9 @@ import { ArrowLeft, ChevronRight, CircleHelp, ExternalLink, File, FolderClosed, 
 import { lazy, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { ModalProps, PopoverProps } from "./overlays";
 export { PopoverPlacement, type PopoverPlacementOptions } from "./overlays/placement";
-import { isSuiteEnabled, sessionScope, useSession } from "./account";
+import { sessionScope, useSession } from "./account";
+import { useOfferedApps } from "./offered-apps";
+export { useModelFeature, useOfferedApp, useOfferedApps } from "./offered-apps";
 import { useDelegatedAdminScopes } from "./admin";
 import { administers } from "@open-workspace/core/organization";
 import { appFor, appIdentityName, appName, apps, panelLabel, turnedOff, type AppManifest } from "./apps";
@@ -217,27 +219,13 @@ export function useOfferedWorkspaceEntries(): LauncherEntry[] {
   const organization = principal?.workspace;
   const delegated = useDelegatedAdminScopes(organization && organization.role !== "guest" && !fullAdmin && apps().some((app) => app.id === "admin")
     ? sessionScope(who) : undefined);
-  // An app that is there for some people and not for others says so itself, as the navigation mounts.
-  const [offered, setOffered] = useState<ReadonlySet<string>>(new Set());
-  useEffect(() => {
-    let live = true;
-    for (const app of apps()) {
-      if (!app.offered) continue;
-      void app.offered().catch(() => false).then((yes) => {
-        if (!live) return;
-        setOffered((known) => {
-          if (known.has(app.id) === yes) return known;
-          const next = new Set(known);
-          if (yes) next.add(app.id);
-          else next.delete(app.id);
-          return next;
-        });
-      });
-    }
-    return () => { live = false; };
-  }, []);
-  const shown = apps().filter((app) => !app.account && !turnedOff(app, who?.servicesOff) && (!app.requiresModel || Boolean(who?.modelsConfigured)) && (!app.requiresSuite || isSuiteEnabled(who, app.requiresSuite)) && (!app.offered || offered.has(app.id)) && (!app.scope || principal?.scopes.includes(app.scope)
-    || (app.scope === "admin" && (fullAdmin || (app.id === "admin" && Boolean(delegated?.scopes.length || delegated?.roleAssignments.length))))));
+  const delegatedAdmin = Boolean(delegated?.scopes.length || delegated?.roleAssignments.length);
+  const candidates = useMemo(() => apps().filter(app =>
+    !app.account && app.launcher !== false
+    && (!app.scope || principal?.scopes.includes(app.scope)
+      || (app.scope === "admin" && (fullAdmin || (app.id === "admin" && delegatedAdmin))))
+  ), [principal, fullAdmin, delegatedAdmin]);
+  const shown = useOfferedApps(candidates);
   const brand = useBrand();
   const links = brand?.navigation ?? [];
   return [

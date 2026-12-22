@@ -604,7 +604,8 @@ export function Conversation({ manageMembers, onDirectAction, calls, narrow, pop
   useLayoutEffect(() => { if (openThread || message) firstScroll.current = true; }, [id, message, openThread]);
   useEffect(() => {
     const element = scroller.current;
-    if (!element) return;
+    // Pin messages to the bottom only after the loading indicator has left the timeline.
+    if (!element || loading) return;
     const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => {
       if (!pinnedBottom.current || !element.isConnected || element.scrollTop < lastTop.current) return;
       element.scrollTop = element.scrollHeight;

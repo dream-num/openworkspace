@@ -1,6 +1,6 @@
 # 0068 Chat's transactions take turns by organization, and every lock is taken when a transaction begins
 
-Date: 2026-11-25. Status: accepted, by the owner's decision of that day on N6 ([#56](https://github.com/dream-num/open-workspace/issues/56)), answers 1a, 2b and 3b. Supersedes the last consequence of [decision 0067](0067-postgresql-locks-per-store.md), that finer locks than a store are not taken; the rest of 0067 stands.
+Date: 2026-11-25. Status: accepted, by the owner's decision of that day on N6 ([#56](https://github.com/dream-num/openworkspace/issues/56)), answers 1a, 2b and 3b. Supersedes the last consequence of [decision 0067](0067-postgresql-locks-per-store.md), that finer locks than a store are not taken; the rest of 0067 stands.
 
 ## Context
 

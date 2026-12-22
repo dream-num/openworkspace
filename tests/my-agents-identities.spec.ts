@@ -24,6 +24,10 @@ test("My agents shows the person's two same-named agents with their own faces an
     expect(first.id).not.toBe(second.id);
     await page.goto("about:blank");
     await page.goto(server.origin + "/#/agents");
+    await expect(page.getByRole("link", { name: "Shared agents", exact: true })).toBeVisible();
+    await expect(page.getByText(/This workspace has no accounts/)).toHaveCount(0);
+    const profile = page.getByRole("link", { name: "Agent profile", exact: true });
+    await expect(profile.locator(".cp-face")).toHaveAttribute("data-seed", second.id);
     const card = (agent: string, organization: string) =>
       page.getByRole("region", { name: `${agent} Your Workspace Agent · In ${organization}`, exact: true });
     const firstCard = card("Juniper", "Analytical Engines");
@@ -40,8 +44,18 @@ test("My agents shows the person's two same-named agents with their own faces an
     await expect(secondFace).toHaveAttribute("data-state", "waiting");
     await expect(secondFace).toHaveAttribute("data-still", "true");
     await expect(firstCard.getByText("Active", { exact: true })).toBeVisible();
+    await page.goto(server.origin + "/#/copilot/tasks");
+    const overview = page.getByRole("main", { name: "Task progress" });
+    await expect(overview.getByText("Agent paused", { exact: true })).toBeVisible();
+    await expect(overview.getByRole("button", { name: /Resume|Stop|Check now/ })).toHaveCount(0);
+    await overview.getByRole("link", { name: "Permissions & approvals", exact: true }).click();
     await secondCard.getByRole("button", { name: "Resume Juniper" }).click();
     await expect(secondCard.getByText("Active", { exact: true })).toBeVisible();
+    await page.goto(server.origin + "/#/copilot/tasks");
+    await expect(overview.getByText("Not set up", { exact: true })).toBeVisible();
+    await expect(overview.getByRole("button", { name: /Resume|Stop|Check now/ })).toHaveCount(0);
+    await expect(overview.getByRole("button", { name: "Agent settings" })).toHaveCount(0);
+    await page.goto(server.origin + "/#/agents");
     await page.emulateMedia({ reducedMotion: "reduce" });
     await expect(firstFace).toHaveAttribute("data-still", "true");
     await expect(secondFace).toHaveAttribute("data-still", "true");

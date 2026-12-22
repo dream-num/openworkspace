@@ -7,6 +7,7 @@
 | An administrator chooses the organization start page. Deep links, group settings and personal preferences continue to apply. | [Start page](../../tests/start-page.spec.ts) |
 | Open the app without a model, follow a real project, search by title, filter tasks and mail, check a task link and keep using available sections while Calendar fails. | [Workbench](../../tests/workbench.spec.ts) |
 | Search by file name and document body, exclude trashed folders and their contents, find an event outside the overview period, filter by app and clear search without losing the period. | [Workbench](../../tests/workbench.spec.ts) |
+| Browse by file type without a keyword, refine workspace results and reach matches by keyboard from Workbench or Agent. | [Workspace search](../../tests/workspace-search.spec.ts) |
 | Check status changes, upcoming deadlines, local week boundaries, unique task ids, inaccessible sources and final approval counts with and without overflow. | [Activity](client/activity.test.ts) and [Workbench](../../tests/workbench.spec.ts) |
 | Switch between local periods, select a day and project, follow a completed task and keep the next event visible. | [Workbench](../../tests/workbench.spec.ts) |
 | Filter actual Drive files by kind, prioritize unread personal mail and count past the first 50 messages. | [Workbench](../../tests/workbench.spec.ts) |

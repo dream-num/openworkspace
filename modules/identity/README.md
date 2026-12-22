@@ -116,7 +116,7 @@ Set a step's state here when it is merged (`planned`, `in progress`, `done`), an
 
 A run against a real Slack workspace: the generated manifest, the request address and the envelopes Slack sends are tested against signed fixtures and a stand-in of Slack's Web API only ([connectors/slack](../../connectors/slack/DESIGN.md#open)). That run is the owner's.
 
-Reports that summarize file content and other kinds of scheduled team work need a model and the organization's agent (WA5). [Report scope](https://github.com/dream-num/open-workspace/issues/455#issuecomment-7189284456).
+Reports that summarize file content and other kinds of scheduled team work need a model and the organization's agent (WA5). [Report scope](https://github.com/dream-num/openworkspace/issues/455#issuecomment-7189284456).
 
 ## Rules here
 

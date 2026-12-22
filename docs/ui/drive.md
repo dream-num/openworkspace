@@ -355,7 +355,19 @@ When an upload has no picture, a 64px file mark occupies the preview area. Its t
 
 ### Searching inside files across the workspace
 
-The button beside the results opens the workspace content search with Drive selected. The 640px dialog uses a 44px search row and collapsible filters for source type, field, person and dates. Each result shows its passage and opens the cited location. The employee's named secretary can answer from those results while the links stay on screen. The desktop test searches for wording that appears only in the body of a document. [Browser scenario](../../tests/knowledge-opensearch.spec.ts)
+The button beside the results opens workspace search with Drive selected. The dialog keeps the current folder or meeting scope until the reader chooses My workspace. Each passage opens the cited location. The employee's named secretary can answer from those results while the links stay on screen. [Browser scenario](../../tests/knowledge-opensearch.spec.ts)
+
+Workbench and Agent share the full search page (KNO-BP-001, HOME-001, prepare and review). The source row follows the enabled sources. More lists the remaining apps. File filters select Drive and use its type, owner, location and star rules. Selecting another source clears file constraints. With no keywords, choosing a file type browses the live catalog. Content queries use the search service's cursor. Counts describe loaded matches. A name match gives way to the link into the file when a matching passage arrives. Arrow Down moves from the field to the first result. Arrow Up from the first result returns to the field. [Browser scenarios](../../tests/workspace-search.spec.ts)
+
+Measured in Chrome on 2026-12-21 with the Google pack, the same six test results and the query “meeting”. The reference for the chips is the Google Drive measurement above. The cross-app row and inline advanced fields are workspace choices.
+
+| Element | 1440 × 900 | 390 × 844 |
+| --- | --- | --- |
+| Source row including divider | 976 × 45 | 366 × 45 |
+| File type filter | 127 × 32, 14px text | 119 × 36, 13px text |
+| Filter color, radius and gap | `#444746`, 8px, 8px | Same |
+| First result | y=272, 974 × 56, 14px text | y=322, 364 × 66, type and date below the name |
+| Advanced search | 976 × 226, four columns | One column with sticky actions |
 
 ## Workspace app and upload identity
 

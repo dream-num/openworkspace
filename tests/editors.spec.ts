@@ -751,7 +751,7 @@ test("Smart Tables: compact single-row header without menubar, More actions menu
   await expect(header.getByRole("button", { name: "Share", exact: true })).toBeVisible();
   await info.attach("smart-tables-compact-header", { body: await page.screenshot(), contentType: "image/png" });
 
-  // 1. More actions > New is scoped strictly to 3 entries with icons, and omits disabled stubs & header/toolbar duplicates.
+  // 1. More actions > New omits assistant commands without a model, and omits disabled stubs & header/toolbar duplicates.
   const moreButton = page.getByRole("button", { name: "More actions", exact: true });
   await moreButton.click();
   const rootLabels = page.locator(".ow-menu:not(.nested) .ow-menu-label");
@@ -762,9 +762,9 @@ test("Smart Tables: compact single-row header without menubar, More actions menu
   }
   await page.getByRole("menuitem", { name: "New", exact: true }).hover();
   await expect(page.locator(".ow-menu.nested .ow-menu-item .ow-menu-label")).toHaveText([
-    "Smart table", "Help me create", "From a template",
+    "Smart table", "From a template",
   ]);
-  await expect(page.locator(".ow-menu.nested .ow-menu-item .ow-menu-mark svg")).toHaveCount(3);
+  await expect(page.locator(".ow-menu.nested .ow-menu-item .ow-menu-mark svg")).toHaveCount(2);
   await page.keyboard.press("Escape");
   await page.getByRole("menuitem", { name: "Help", exact: true }).hover();
   await expect(page.locator(".ow-menu.nested .ow-menu-item .ow-menu-label")).toHaveText([
@@ -847,7 +847,7 @@ test("Smart Tables: compact single-row header without menubar, More actions menu
     await expect(page.locator(".ow-menu:not(.nested) .ow-menu-label").getByText("从智能表格创建表单", { exact: true })).toBeVisible();
     await expect(page.locator(".ow-menu:not(.nested) .ow-menu-label").getByText("通知设置", { exact: true })).toBeVisible();
     await page.getByRole("menuitem", { name: "新建", exact: true }).hover();
-    await expect(page.locator(".ow-menu.nested .ow-menu-item .ow-menu-label")).toHaveText(["智能表格", "秘书帮忙", "来自模板"]);
+    await expect(page.locator(".ow-menu.nested .ow-menu-item .ow-menu-label")).toHaveText(["智能表格", "来自模板"]);
     await page.keyboard.press("Escape");
     await page.keyboard.press("Escape");
     await editorMenu(page, "新建", "来自模板");

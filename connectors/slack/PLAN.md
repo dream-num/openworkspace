@@ -2,7 +2,7 @@
 
 ## AP8
 
-The [work package](https://github.com/dream-num/open-workspace/issues/455) covers both directions of access in AGP-090.
+The [work package](https://github.com/dream-num/openworkspace/issues/455) covers both directions of access in AGP-090.
 
 - [x] Define the connector interface and its test kit. Verify Slack signatures, recognize challenges, mentions and retry ids, build answer requests, state requests and the app manifest, and read Slack's send results. The shared tests exercise the connector clauses of AGP-AT-09.
 - [x] Register Slack for identity's installation capabilities and signed HTTP receiver. Migration 240 stores installations and claims each delivery once before acknowledgement. The outbox carries the mention hand-over without its text.

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { ApprovalChainSpec, ApprovalFormSchema } from "@open-workspace/core/approvals";
+import { UNREACHABLE_MS } from "@open-workspace/core/cluster";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { memberWelcomeSettings, type WorkspaceRole } from "@open-workspace/core/organization";
@@ -20,6 +21,7 @@ import {
   type TeamDriveGovernancePatch,
 } from "@open-workspace/core/team-drives";
 import { createRegistry, type Capability } from "@open-workspace/server-core/capabilities";
+import { memoryCluster, sharedLeases, type SharedLeases } from "@open-workspace/server-core/cluster/repository";
 import { memoryConfig } from "@open-workspace/server-core/config/memory";
 import { createConfiguration } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";
@@ -66,13 +68,17 @@ function ctx(userId: string, role: WorkspaceRole, locale?: string): ExecutionCon
 }
 
 interface HarnessOptions {
+  repository?: ReturnType<typeof memoryOrganization>;
+  leases?: SharedLeases;
+  beforeLanguage?: () => Promise<void>;
+  organizationLanguage?: string;
   noModel?: boolean;
   existingPoliciesDrive?: { id: string; name: string };
   withDriveGovernance?: boolean;
 }
 
 async function createHarness(options: HarnessOptions = {}) {
-  const repository = memoryOrganization(PEOPLE, 100);
+  const repository = options.repository ?? memoryOrganization(PEOPLE, 100);
   await repository.putMember("default", "u-owner", "owner", "active", "first", 100);
   await repository.putMember("default", "u-admin", "admin", "active", "invitation", 101);
   await repository.putMember("default", "u-member", "member", "active", "invitation", 102);
@@ -138,7 +144,7 @@ async function createHarness(options: HarnessOptions = {}) {
       members: [{ userId: "u-owner", role: "manager" }],
     });
   }
-  const files = new Map<string, { id: string; kind: string; name: string; parentId: string | null; text?: string; rows?: unknown[][]; trashedAt?: number }>();
+  const files = new Map<string, { id: string; kind: string; name: string; parentId: string | null; text?: string; rows?: unknown[][]; slides?: { title: string; body: string; notes: string }[]; trashedAt?: number }>();
   const grants: Array<{ id: string; subject: { kind: string; id?: string }; role: string }> = [];
   const approvalTemplates = new Map<string, {
     id: string; slug: string; name: string; status: string; formSchema: ApprovalFormSchema; chainSpec: ApprovalChainSpec;
@@ -265,6 +271,7 @@ async function createHarness(options: HarnessOptions = {}) {
         name: String(input.name),
         parentId: input.folder ? String(input.folder) : null,
         ...(typeof input.text === "string" ? { text: input.text } : {}),
+        ...(Array.isArray(input.slides) ? { slides: input.slides } : {}),
         ...(Array.isArray(input.rows) ? { rows: input.rows as unknown[][] } : {}),
       };
       files.set(id, entry);
@@ -315,6 +322,7 @@ async function createHarness(options: HarnessOptions = {}) {
       templates: [...approvalTemplates.values()],
     })),
     stub("approvals.template.create", "approvals", "command", "write", "create", "approvals.template", (input) => {
+      assert.ok(![...approvalTemplates.values()].some(template => template.slug === input.slug), "Archived slugs are reserved");
       const id = nextId("tmpl");
       const record = {
         id,
@@ -337,6 +345,12 @@ async function createHarness(options: HarnessOptions = {}) {
   let clockTime = 1_700_000_000_000;
   const starterPacks = createStarterPacks({
     repository,
+    leases: options.leases,
+    organizationLanguage: async workspace => {
+      await options.beforeLanguage?.();
+      assert.equal(workspace, "default");
+      return options.organizationLanguage ?? "en-US";
+    },
     registry: () => registry,
     configuration,
     events,
@@ -435,6 +449,21 @@ test("preview returns deterministic localized dry-run items without mutating wor
   assert.equal(files.size, 0);
 });
 
+test("starter packs use the organization language independently of the caller and honor an explicit choice", async () => {
+  const { registry, files } = await createHarness({ organizationLanguage: "zh-CN" });
+  const caller = ctx("u-owner", "owner", "en-US");
+  const list = await registry.execute(starterPackCapabilities.list.id, {}, caller) as { defaultLocale: string };
+  assert.equal(list.defaultLocale, "zh-CN");
+  const input = { packId: "finance", components: ["samples"] };
+  const preview = await registry.execute(starterPackCapabilities.preview.id, input, caller) as StarterPackPreview;
+  const english = await registry.execute(starterPackCapabilities.preview.id, { ...input, locale: "en-US" }, caller) as StarterPackPreview;
+  const pack = STARTER_PACKS.find(item => item.id === "finance")!;
+  assert.deepEqual(preview.items.samples, pack.samples.map(sample => sample.title["zh-CN"]));
+  assert.deepEqual(english.items.samples, pack.samples.map(sample => sample.title.en));
+  const applied = await registry.execute(starterPackCapabilities.apply.id, input, caller) as AppliedStarterPack;
+  assert.deepEqual(applied.resources.sampleFileIds.map(id => files.get(id)?.name), preview.items.samples);
+});
+
 test("applying blank marks setup step done cleanly without creating extra sample entities", async () => {
   const { registry, repository, setupDoneSteps, publishedEvents, drives, files } = await createHarness();
   const applied = await registry.execute(
@@ -455,6 +484,86 @@ test("applying blank marks setup step done cleanly without creating extra sample
   assert.ok(publishedEvents.some((e) => e.type === starterPackEvents.applied.type));
 });
 
+test("API replicas share the starter pack lease and release it for cleanup", async () => {
+  const cluster = memoryCluster();
+  const owner = ctx("u-owner", "owner");
+  const input = { packId: "small-team", components: ["samples"] };
+  const second = await createHarness({ leases: sharedLeases(cluster) });
+  const first = await createHarness({
+    leases: sharedLeases(cluster), repository: second.repository,
+    beforeLanguage: async () => {
+      await assert.rejects(second.registry.execute(starterPackCapabilities.apply.id, input, owner), { code: "conflict" });
+      await assert.rejects(second.registry.execute(starterPackCapabilities.remove.id, { packId: input.packId }, owner), { code: "conflict" });
+      assert.equal(second.files.size, 0);
+    },
+  });
+  const applied = await first.registry.execute(starterPackCapabilities.apply.id, input, owner) as AppliedStarterPack;
+  const again = await second.registry.execute(starterPackCapabilities.apply.id, input, owner) as AppliedStarterPack;
+  assert.equal(applied.resources.sampleFileIds.length, 3);
+  assert.deepEqual(again.resources, applied.resources);
+  await first.registry.execute(starterPackCapabilities.remove.id, { packId: input.packId }, owner);
+  for (const file of first.files.values()) assert.ok(file.trashedAt);
+});
+
+test("a stalled API cannot overwrite the cleanup record after losing its lease", async () => {
+  let now = 0;
+  const cluster = memoryCluster(() => now);
+  const owner = ctx("u-owner", "owner");
+  const input = { packId: "small-team", components: ["samples"] };
+  const active = await createHarness({ leases: sharedLeases(cluster) });
+  const stalled = await createHarness({
+    leases: sharedLeases(cluster), repository: active.repository,
+    beforeLanguage: async () => {
+      now += UNREACHABLE_MS + 1;
+      await active.registry.execute(starterPackCapabilities.apply.id, input, owner);
+    },
+  });
+  await assert.rejects(stalled.registry.execute(starterPackCapabilities.apply.id, input, owner), { code: "conflict" });
+  const applied = await active.repository.starterPack("default", "small-team");
+  assert.equal(applied?.resources.sampleFileIds.length, 3);
+  assert.equal(stalled.files.size, 0);
+  await active.registry.execute(starterPackCapabilities.remove.id, { packId: input.packId }, owner);
+  for (const file of active.files.values()) assert.ok(file.trashedAt);
+});
+
+test("a lease expiring at the write boundary cannot replace a newer install", async () => {
+  let now = 0;
+  const cluster = memoryCluster(() => now);
+  const owner = ctx("u-owner", "owner");
+  const input = { packId: "small-team", components: ["samples"] };
+  const active = await createHarness({ leases: sharedLeases(cluster) });
+  const stalled = await createHarness({
+    leases: sharedLeases(cluster),
+    repository: {
+      ...active.repository,
+      async atomically(change) {
+        now += UNREACHABLE_MS + 1;
+        await active.registry.execute(starterPackCapabilities.apply.id, { packId: input.packId, components: ["departments"] }, owner);
+        return active.repository.atomically(change);
+      },
+    },
+  });
+  await assert.rejects(stalled.registry.execute(starterPackCapabilities.apply.id, input, owner), { code: "conflict" });
+  const saved = await active.repository.starterPack("default", "small-team");
+  assert.ok(saved);
+  assert.deepEqual(saved.components, ["departments"]);
+  assert.ok(saved.resources.departmentIds.length > 0);
+  await active.registry.execute(starterPackCapabilities.remove.id, { packId: input.packId }, owner);
+});
+
+test("two tabs installing the same examples share one set of removable files", async () => {
+  const { registry, files } = await createHarness({ noModel: true });
+  const owner = ctx("u-owner", "owner");
+  const input = { packId: "small-team", components: ["samples"] };
+  const apply = () => registry.execute(starterPackCapabilities.apply.id, input, owner) as Promise<AppliedStarterPack>;
+  const [first, second] = await Promise.all([apply(), apply()]);
+  assert.deepEqual(second.resources.sampleFileIds, first.resources.sampleFileIds);
+  assert.equal(first.resources.sampleFileIds.length, 3);
+  assert.equal(files.size, 3);
+  await registry.execute(starterPackCapabilities.remove.id, { packId: input.packId }, owner);
+  for (const file of files.values()) assert.ok(file.trashedAt);
+});
+
 test("applying finance creates departments, roles, Policies Drive (Z.16), skills, approvals, and samples idempotently", async () => {
   const h = await createHarness();
   const owner = ctx("u-owner", "owner", "en-US");
@@ -472,7 +581,7 @@ test("applying finance creates departments, roles, Policies Drive (Z.16), skills
   assert.equal(applied.resources.policyFileIds.length, 3);
   assert.equal(applied.resources.skillIds.length, 3);
   assert.equal(applied.resources.approvalTemplateIds.length, 3);
-  assert.equal(applied.resources.sampleFileIds.length, 1);
+  assert.equal(applied.resources.sampleFileIds.length, 3);
 
   // Verify nested parent-child department hierarchy.
   const depts = await h.repository.departments("default");
@@ -629,7 +738,15 @@ test("simulated-company (M.9) applies and removes 100% deterministically with NO
   assert.equal(applied.resources.policyFileIds.length, 3);
   assert.equal(applied.resources.skillIds.length, 3, "SKILLS port fallback seeds org skills even with no model");
   assert.equal(applied.resources.approvalTemplateIds.length, 2);
-  assert.equal(applied.resources.sampleFileIds.length, 2);
+  assert.equal(applied.resources.sampleFileIds.length, 3);
+
+  const [memo, forecast, review] = applied.resources.sampleFileIds.map(id => h.files.get(id)!);
+  assert.match(memo.text!, /13,750 美元/);
+  assert.equal(forecast.rows![2][7], "=F3-G3");
+  assert.equal(forecast.rows![10][7], "=SUM(H3:H10)");
+  assert.equal(review.slides?.length, 6);
+  assert.ok(review.slides?.every(slide => /[一-龥]/.test(slide.notes)));
+  assert.match(review.slides![4].body, /16,500 美元/);
 
   // Skills were seeded in zh-CN and added to welcomeSkills.
   assert.equal(h.orgSkills.size, 3);
@@ -646,6 +763,67 @@ test("simulated-company (M.9) applies and removes 100% deterministically with NO
   assert.equal(h.orgSkills.size, 0);
   const remainingWelcome = await h.configuration.value<string[]>(memberWelcomeSettings.skills, { organization: "default" });
   assert.deepEqual(remainingWelcome, []);
+});
+
+test("industry sheets, memos and presentations use one language and a shared decision model", async () => {
+  for (const locale of ["en", "zh-CN"] as const) {
+    const h = await createHarness({ noModel: true });
+    const owner = ctx("u-owner", "owner", locale);
+    for (const pack of STARTER_PACKS) {
+      if (!pack.review) continue;
+      const { resources } = await h.registry.execute(
+        starterPackCapabilities.apply.id, { packId: pack.id, components: ["samples"], locale }, owner,
+      ) as AppliedStarterPack;
+      assert.equal(resources.sampleFileIds.length, 3, pack.id);
+      const [sheet, memo, deck] = resources.sampleFileIds.map(id => h.files.get(id)!);
+      const rows = sheet.rows!;
+      assert.equal(rows[2].length, 8, pack.id);
+      assert.equal(rows[7][4], "=SUM(E3:E7)");
+      assert.equal(rows[7][6], "=SUM(G3:G7)");
+      assert.notEqual(rows[2][2], rows[2][5]);
+      assert.ok(memo.text?.includes(pack.review.decision[locale]));
+      assert.equal(deck.slides?.length, 6);
+      assert.equal(deck.slides![0].body, pack.review.question[locale]);
+      assert.ok(deck.slides![2].body.includes(pack.review.after.toLocaleString("en-US")));
+      assert.equal(deck.slides![5].body, pack.review.check[locale]);
+    }
+  }
+});
+
+test("an existing same-name sample stays outside the pack and survives removal", async () => {
+  const h = await createHarness({ noModel: true });
+  const owner = ctx("u-owner", "owner", "en-US");
+  const pack = STARTER_PACKS.find(item => item.id === "finance")!;
+  const sample = pack.samples.find(item => item.kind === "sheet")!;
+  h.files.set("own", { id: "own", kind: "sheet", name: sample.title.en, parentId: null });
+  const { resources } = await h.registry.execute(
+    starterPackCapabilities.apply.id, { packId: pack.id, components: ["samples"] }, owner,
+  ) as AppliedStarterPack;
+  assert.equal(resources.sampleFileIds.length, 2);
+  assert.ok(!resources.sampleFileIds.includes("own"));
+  await h.registry.execute(starterPackCapabilities.remove.id, { packId: pack.id }, owner);
+  assert.equal(h.files.get("own")!.trashedAt, undefined);
+});
+
+test("restarting a pack creates new departments and approvals without changing the archive", async () => {
+  const h = await createHarness({ noModel: true });
+  const owner = ctx("u-owner", "owner");
+  const packId = "simulated-company";
+  const apply = (locale: string) => h.registry.execute(starterPackCapabilities.apply.id, { packId, locale }, owner) as Promise<AppliedStarterPack>;
+  const first = await apply("en-US");
+  for (const locale of ["zh-CN", "en-US"]) {
+    await h.registry.execute(starterPackCapabilities.remove.id, { packId }, owner);
+    const { resources } = await apply(locale);
+    assert.equal(resources.departmentIds.length, 4);
+    assert.equal(resources.approvalTemplateIds.length, 2);
+    assert.equal(resources.sampleFileIds.length, 3);
+    assert.deepEqual((await apply(locale)).resources, resources);
+    const all = await h.repository.departments(owner.workspace, { includeArchived: true });
+    assert.equal(all.filter(dept => dept.state === "active").length, 4);
+    for (const id of first.resources.departmentIds) assert.equal(all.find(dept => dept.id === id)?.state, "archived");
+    for (const id of first.resources.approvalTemplateIds) assert.equal(h.approvalTemplates.get(id)?.status, "archived");
+    for (const id of resources.approvalTemplateIds) assert.equal(h.approvalTemplates.get(id)?.status, "published");
+  }
 });
 
 test("remove cleans tracked pack resources while preserving user-created files, non-empty departments, and held roles", async () => {
@@ -759,7 +937,7 @@ test("all 6 new enterprise industry packs preview, apply deterministically witho
     assert.equal(preview.counts.policyDocs, 3);
     assert.ok(preview.counts.skills >= 2);
     assert.ok(preview.counts.approvals >= 3);
-    assert.equal(preview.counts.samples, 2);
+    assert.equal(preview.counts.samples, 3);
 
     // Preview does not mutate state.
     assert.equal((await h.repository.departments("default")).length, 0);
@@ -874,10 +1052,22 @@ test("memberIntroduction filters welcome skills by department targeting while ke
   assert.deepEqual(adminView.skills.map((s) => s.id), ["sk-general", "sk-finance", "sk-eng"]);
 });
 
+test("an English organization previews and creates English content for a Chinese-speaking administrator", async () => {
+  const h = await createHarness({ organizationLanguage: "en-US" });
+  const owner = ctx("u-owner", "owner", "zh-CN");
+  const input = { packId: "simulated-company" };
+  const preview = await h.registry.execute(starterPackCapabilities.preview.id, input, owner) as StarterPackPreview;
+  assert.ok(preview.items.samples.includes("Q4 renewal forecast"));
+  assert.ok(preview.items.departments.includes("Sales"));
+  const applied = await h.registry.execute(starterPackCapabilities.apply.id, input, owner) as AppliedStarterPack;
+  assert.ok(applied.resources.sampleFileIds.some(id => h.files.get(id)?.name === "Q4 renewal forecast"));
+  assert.ok((await h.repository.departments(owner.workspace)).some(d => d.name === "Sales"));
+});
+
 test("Chinese starter packs publish translated forms with the original branch values", async () => {
   const h = await createHarness();
   const owner = ctx("u-owner", "owner", "zh-CN");
-  const input = { packId: "healthcare-clinic", components: ["approvals"] };
+  const input = { packId: "healthcare-clinic", components: ["approvals"], locale: "zh-CN" };
   const preview = await h.registry.execute(starterPackCapabilities.preview.id, input, owner) as StarterPackPreview;
   assert.ok(preview.items.approvals.includes("请假申请"));
   await h.registry.execute(starterPackCapabilities.apply.id, input, owner);
@@ -889,4 +1079,22 @@ test("Chinese starter packs publish translated forms with the original branch va
   const urgency = supplies.formSchema.fields.find(field => field.id === "urgency")!;
   assert.equal(urgency.label, "紧急程度");
   assert.ok(urgency.options?.includes("Emergency"));
+});
+
+test("unavailable team provisioning refuses the entire request before any starter data is written", async () => {
+  const { registry, repository, drives, files, setupDoneSteps } = await createHarness();
+  const context = ctx("u-owner", "owner");
+  const before = await repository.members(context.workspace);
+  const result = await registry.execute(starterPackCapabilities.list.id, {}, context) as { canStartTeam: boolean };
+  assert.equal(result.canStartTeam, false);
+  await assert.rejects(
+    () => registry.execute(starterPackCapabilities.apply.id, { packId: "manufacturing", withTeam: true }, context),
+    (error: unknown) => error instanceof WorkspaceError && error.code === "forbidden",
+  );
+  assert.deepEqual(await repository.members(context.workspace), before);
+  assert.equal((await repository.departments(context.workspace)).length, 0);
+  assert.equal((await repository.starterPacks(context.workspace)).length, 0);
+  assert.equal(drives.size, 0);
+  assert.equal(files.size, 0);
+  assert.equal(setupDoneSteps.length, 0);
 });

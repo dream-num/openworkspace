@@ -43,6 +43,7 @@ registerPersonAction({
   service: "chat",
   order: 10,
   label: "chat.personAction.message",
+  available: chatOffered,
   icon: MessagesSquare,
   applies: (entry) => entry.kind === "person",
   run: async (entry) => {
@@ -95,6 +96,11 @@ const CHAT_MESSAGE_TYPE = ["chat", "message"].join(".");
 const CHAT_THREAD_TYPE = ["chat", "thread"].join(".");
 const UNREAD_CAPABILITY = capability("chat.unread.get");
 
+async function chatOffered() {
+  const { capabilityAvailability } = await import("@open-workspace/client-core/capabilities");
+  return (await capabilityAvailability(UNREAD_CAPABILITY))?.state === "ready";
+}
+
 /**
  * Chat: direct messages, group conversations and spaces, laid out as Google Chat (docs/ui/chat.md). The page and
  * everything it needs load when Chat is opened (CHAT-123); the launcher's count asks the server on its own.
@@ -106,6 +112,7 @@ export const chat: AppManifest = {
   icon: MessagesSquare,
   description: "Direct messages, group conversations and spaces.",
   startPage: true,
+  offered: chatOffered,
   Page: lazy(() => import("./Chat")),
   recentShortcuts: lazy(() => import("./RecentConversations")),
   voiceRecorder: lazy(() => import("./VoiceRecorder")),

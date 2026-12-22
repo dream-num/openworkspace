@@ -420,7 +420,7 @@ export function createPendingChangesService(options: PendingChangesServiceOption
       ]
       : record.requestId
         ? [{ kind: "approval" as const, label: "Open request", href: `/#/requests/${encodeURIComponent(record.requestId)}` }]
-        : [{ kind: "other" as const, label: "Pending changes", href: "/#/agent" }];
+        : [{ kind: "other" as const, label: "Pending changes", href: "/#/copilot/approvals" }];
     await notifications.notify(context, {
       recipients: [record.ownerUserId],
       includeActor: true,
@@ -432,7 +432,7 @@ export function createPendingChangesService(options: PendingChangesServiceOption
         ? { id: `copilot.notify.pendingChange.${firstCount.key}`, params: { count: firstCount.count } }
         : facts.kind === "document" ? { id: "copilot.notify.pendingChange.review" }
         : { id: "copilot.notify.pendingChange.body", params: { facts: facts.summaryLines.join(" · ") || record.summary } },
-      link: fileHref ?? (record.requestId ? `/#/requests/${encodeURIComponent(record.requestId)}` : "/#/agent"),
+      link: fileHref ?? (record.requestId ? `/#/requests/${encodeURIComponent(record.requestId)}` : "/#/copilot/approvals"),
       resource: { type: PENDING_RESOURCE, id: record.id },
       urgency: record.priority === "P0" || record.priority === "P1" ? "high" : "normal",
       attention: {
@@ -486,7 +486,7 @@ export function createPendingChangesService(options: PendingChangesServiceOption
     const facts = JSON.parse(record.computedFactsJson) as PendingChangeComputedFacts;
     const provenance = JSON.parse(record.provenanceJson) as PendingChangeProvenance;
     const isFile = record.targetKind === "drive.file";
-    const href = isFile ? `/#/file/${encodeURIComponent(record.targetId)}` : "/#/agent";
+    const href = isFile ? `/#/file/${encodeURIComponent(record.targetId)}` : "/#/copilot/approvals";
     await notifications.notify(context, {
       recipients: [record.ownerUserId],
       includeActor: true,

@@ -143,6 +143,19 @@ export interface ClusterRepository {
 
 export const CLUSTER_REPOSITORY = token<ClusterRepository>("workspace.cluster-repository", "the cluster's roster and tokens");
 
+/** Modules coordinating workspace changes need leases, without access to the roster or join tokens. */
+export type SharedLeases = Pick<ClusterRepository, "now" | "takeLease" | "releaseLease" | "lease">;
+export const SHARED_LEASES = token<SharedLeases>("workspace.shared-leases", "leases for cross-process changes");
+
+export function sharedLeases(store: ClusterRepository): SharedLeases {
+  return {
+    now: () => store.now(),
+    takeLease: (name, holder, at, until) => store.takeLease(name, holder, at, until),
+    releaseLease: (name, holder) => store.releaseLease(name, holder),
+    lease: name => store.lease(name),
+  };
+}
+
 /** A narrow view of cluster storage. Callers supply an opaque digest, never credentials. */
 export interface SharedCooldowns {
   remaining(key: string): Promise<number>;

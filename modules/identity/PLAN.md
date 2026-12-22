@@ -168,10 +168,10 @@ Proves: WAT-09 and WAT-26 with `modules/copilot` and `modules/authorization` (`a
 
 - [x] Offer reply on the installation, with the speaker's chosen duration. Unlinking revokes its grant. A missing or unusable grant prompts the speaker privately (AGP-AT-09).
 - [x] Exercise two speakers in one thread, their own task histories and file links opened under each reader's access (AGP-AT-03). Reusable grants cover localized states, edits and answers. Missing models produce a private notice and failures use fixed text.
-- [x] Build the signed-in Identity task page and waiting link. Verify owner-only read, answer hand-over and cancellation over HTTP and MCP. [Task page decision](https://github.com/dream-num/open-workspace/issues/455#issuecomment-7189326225)
+- [x] Build the signed-in Identity task page and waiting link. Verify owner-only read, answer hand-over and cancellation over HTTP and MCP. [Task page decision](https://github.com/dream-num/openworkspace/issues/455#issuecomment-7189326225)
 
-- [x] Draw the link page's reply row and primary action with client-core's `ConsentItems` and `ConsentPrimaryAction` from [AP1 #453](https://github.com/dream-num/open-workspace/issues/453).
-- [x] One use of `reply` covers the states and answer of its delivery: AP2 passes the root receipt to child send tasks ([#459](https://github.com/dream-num/open-workspace/issues/459)), and `one use of reply covers the states and answer of its admitted delivery` passes on both databases.
+- [x] Draw the link page's reply row and primary action with client-core's `ConsentItems` and `ConsentPrimaryAction` from [AP1 #453](https://github.com/dream-num/openworkspace/issues/453).
+- [x] One use of `reply` covers the states and answer of its delivery: AP2 passes the root receipt to child send tasks ([#459](https://github.com/dream-num/openworkspace/issues/459)), and `one use of reply covers the states and answer of its admitted delivery` passes on both databases.
 - [x] Run the speaker's agent as that person on their own asking, apart from the bot's task (`startOwnRun` in `platform/server-core`, requirements 13.1); release the attempt while the agent waits on its person, bounded by `identity.platform.taskInputHours`; decide the approval on the private page through AP6's `AGENT_RUNS.answer`, which the API composition binds, and follow the same run to its answer in the thread. [The Slack end-to-end test](../../apps/api/src/chat-platform-slack.test.ts) runs it with the real Copilot and the model stand-in on both databases.
 - [x] Run the browser scenarios of the link and task pages at both sizes ([link](../../tests/chat-platform-link.spec.ts), [task](../../tests/chat-platform-task.spec.ts)), on the owner's Mac runner (Chrome, production build, SQLite), 2026-11-27.
 
@@ -220,7 +220,7 @@ Requirements AGP-003, AGP-040 to AGP-044. The contract is `platform/core/src/age
 
 ## BR2 chat platform connections and targets
 
-The [work package](https://github.com/dream-num/open-workspace/issues/501), on BR1's contracts.
+The [work package](https://github.com/dream-num/openworkspace/issues/501), on BR1's contracts.
 
 - [x] Contracts: a platform's webhook and an app's conversations as connectors declare them, targets as administrators see them, the reasons a send fails, `identity.platform.target.*` and its event (`platform/core/src/chat-platform-targets.ts`).
 - [x] Keep targets on both databases (migration 276) with their addresses and secrets in the secret store.
@@ -234,7 +234,7 @@ The [work package](https://github.com/dream-num/open-workspace/issues/501), on B
 
 ## AX1: Delegation
 
-Needs: AP1, AP2, AP3, WA1. [Design](../../docs/design/agent-host.md), sections 5 and 6; [DESIGN.md](DESIGN.md#agent-delegations-ax1). The [work package](https://github.com/dream-num/open-workspace/issues/1033).
+Needs: AP1, AP2, AP3, WA1. [Design](../../docs/design/agent-host.md), sections 5 and 6; [DESIGN.md](DESIGN.md#agent-delegations-ax1). The [work package](https://github.com/dream-num/openworkspace/issues/1033).
 
 - [x] The store on both databases (migration 335): delegations ended and never removed, one in force per place, role and agent, one hosting or managing agent, bindings of runs and requests.
 - [x] `AGENT_DELEGATIONS` and `HOST_ACTS`: appoint, update, end, in force, bind, the rule; who may appoint whose agent; lists held to the registered acts; the ends by time and by the organization's durations.

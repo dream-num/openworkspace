@@ -6,7 +6,7 @@ import { homeserver, MATRIX_KEY } from "../apps/api/src/chat-matrix.testing.ts";
 import { mediaStandIn } from "../apps/api/src/rtc-media.testing.ts";
 import { openWorkspaceDatabase } from "../platform/database/src/open.ts";
 import { turnOnWithDefaults } from "./support/features";
-import { freshServer, makeAdministrator, WITH_AI } from "./support/first-run";
+import { CORE, freshServer, makeAdministrator, skipStarterPack, WITH_AI } from "./support/first-run";
 import { startModelStub, STUB_KEY } from "./support/model-stub.mjs";
 
 /*
@@ -223,8 +223,10 @@ test("MA9: minutes post-back review & Drive card, absent recap access control, a
 
     // 8. Ada opens the linked Chat conversation and verifies the minutes summary + Drive file card!
     await ada.getByTestId("minutes-posted").getByRole("link", { name: "Open conversation" }).click();
-    await expect(ada.getByText("Ship Q4 release on Friday")).toBeVisible({ timeout: 30_000 });
-    await expect(ada.getByText("Publish rollout checklist")).toBeVisible();
+    // The same action can also appear in an attention card outside the conversation.
+    const messages = ada.getByRole("log", { name: "Messages" });
+    await expect(messages.getByText("Ship Q4 release on Friday")).toBeVisible({ timeout: 30_000 });
+    await expect(messages.getByText("Publish rollout checklist")).toBeVisible();
     await expect(ada.locator(".chat-card, .ch-file-card, [data-testid='file-card'], a[href*='#/file/']").first()).toBeVisible({ timeout: 15_000 });
 
     // 9. HAT-62: Absent invitee Dana (in space) opens her private agent conversation and sees her recap!
@@ -263,7 +265,41 @@ test("MA9: minutes post-back review & Drive card, absent recap access control, a
   }
 });
 
-test("a named meeting previews joined people and lets the host choose audio notes or video before joining", async ({ page, browser }, info) => {
+test("the host can cancel scheduled capture when the notes services are unavailable", async ({ page }) => {
+  const server = await freshServer(`${CORE},files,drive,rtc,meet,recording`);
+  try {
+    await page.goto(server.link);
+    await makeAdministrator(page);
+    await skipStarterPack(page);
+    const { meeting } = await call(page, server.origin, "meet.meeting.create", {
+      title: "Design weekly sync", autoCapture: { recording: true },
+    });
+    await page.goto(new URL(meeting.link, server.origin).href);
+    const cancel = page.getByRole("button", { name: "Turn off scheduled recording" });
+    await expect(page.getByText("Video recording is scheduled. AI meeting notes are unavailable.")).toBeVisible();
+    await expect(page.getByTestId("autocapture-notes")).toHaveCount(0);
+    await cancel.click();
+    await expect(cancel).toHaveCount(0);
+    const saved = await call(page, server.origin, "meet.meeting.get", { meeting: meeting.id });
+    expect(saved.meeting.autoCapture.recording).toBe(false);
+    await page.getByRole("button", { name: "Join now" }).click();
+    await expect(page.getByRole("button", { name: "Leave call" })).toBeVisible();
+    await call(page, server.origin, "meet.meeting.update", {
+      meeting: meeting.id, autoCapture: { notes: true, notesAudio: true },
+    });
+    await page.getByRole("button", { name: "Host controls", exact: true }).click();
+    await expect(page.getByText("Audio recording is scheduled. AI meeting notes are unavailable.")).toBeVisible();
+    await expect(page.getByTestId("autocapture-notes")).toHaveCount(0);
+    await cancel.click();
+    await expect(cancel).toHaveCount(0);
+    const cancelled = await call(page, server.origin, "meet.meeting.get", { meeting: meeting.id });
+    expect(cancelled.meeting.autoCapture).toMatchObject({ notes: false, notesAudio: false, recording: false });
+  } finally {
+    await server.stop();
+  }
+});
+
+test("a named meeting previews joined people and lets the host add video to notes before joining", async ({ page, browser }, info) => {
   const server = await freshServer(MODULES);
   const guest = await browser.newPage();
   try {
@@ -281,28 +317,63 @@ test("a named meeting previews joined people and lets the host choose audio note
     await call(guest, server.origin, "meet.session.join", { code: meeting.code, clientKind: "page" });
     await page.goto(url);
     await expect(page.getByText("Lena is in this call")).toBeVisible();
-    const notes = page.getByRole("button", { name: "AI meeting notes" });
-    await expect(notes).toHaveAttribute("aria-pressed", "false");
+    const notes = page.getByRole("switch", { name: "AI meeting notes" });
+    const video = page.getByRole("switch", { name: "Include video" });
+    await expect(video).toHaveCount(0);
+    await expect(notes).not.toBeChecked();
     await info.attach("lobby-people", { body: await page.screenshot(), contentType: "image/png" });
+    // Joining must wait for consent to be saved. A failed write leaves capture off.
+    const save = Promise.withResolvers<void>();
+    await page.route("**/capabilities/meet.meeting.update", async route => {
+      await save.promise;
+      await route.abort();
+    }, { times: 1 });
     await notes.click();
-    await expect(notes).toHaveAttribute("aria-pressed", "true");
+    const join = page.getByRole("button", { name: "Join now" });
+    await expect(join).toBeDisabled();
+    save.resolve();
+    await expect(page.getByRole("alert")).toBeVisible();
+    await expect(notes).not.toBeChecked();
+    await expect(video).toHaveCount(0);
+    await expect(join).toBeEnabled();
+    await notes.click();
+    await expect(notes).toBeChecked();
     await page.reload();
-    await expect(notes).toHaveAttribute("aria-pressed", "true");
+    await expect(notes).toBeChecked();
     const saved = await call(page, server.origin, "meet.meeting.get", { meeting: meeting.id });
     expect(saved.meeting.autoCapture).toEqual({ notes: true, notesAudio: true, recording: false, transcript: false });
-    await expect(page.getByText("Save audio and get a summary and transcript.")).toBeVisible();
-    const video = page.getByRole("button", { name: "Video recording", exact: true });
-    await video.click();
-    await expect(video).toHaveAttribute("aria-pressed", "true");
-    await expect(page.getByText("Get a summary and transcript linked to the video.")).toBeVisible();
-    await video.click();
-    await expect(video).toHaveAttribute("aria-pressed", "false");
+    await expect(page.getByText("Get a summary, transcript and audio replay.")).toBeVisible();
+    await expect(video).not.toBeChecked();
+    expect((await video.boundingBox())?.width).toEqual((await notes.boundingBox())?.width);
+    await video.focus();
+    await page.keyboard.press("Space");
+    await expect(video).toBeChecked();
+    await expect(page.getByText("Get a summary and transcript linked to one video replay with sound.")).toBeVisible();
+    await page.reload();
+    await expect(video).toBeChecked();
     await notes.click();
-    await expect(notes).toHaveAttribute("aria-pressed", "false");
+    await expect(notes).not.toBeChecked();
+    await expect(video).toHaveCount(0);
+    const disabled = await call(page, server.origin, "meet.meeting.get", { meeting: meeting.id });
+    expect(disabled.meeting.autoCapture).toMatchObject({ notes: false, notesAudio: false, recording: false });
+    await notes.click();
+    await expect(video).not.toBeChecked();
     await expect(page.getByText("Lena is in this call")).toBeVisible();
     await page.setViewportSize({ width: 320, height: 640 });
     await expect(page.getByRole("button", { name: "Join now" })).toBeInViewport({ ratio: 1 });
     await info.attach("lobby-people-phone", { body: await page.screenshot(), contentType: "image/png" });
+
+    // A previous integration's video preference is visible without implying consent to AI.
+    await call(page, server.origin, "meet.meeting.update", {
+      meeting: meeting.id, autoCapture: { recording: true, notes: false, notesAudio: false },
+    });
+    await page.reload();
+    await expect(notes).not.toBeChecked();
+    await expect(video).toHaveCount(0);
+    await page.getByRole("button", { name: "Turn off scheduled recording" }).click();
+    await expect(page.getByRole("button", { name: "Turn off scheduled recording" })).toHaveCount(0);
+    const cancelled = await call(page, server.origin, "meet.meeting.get", { meeting: meeting.id });
+    expect(cancelled.meeting.autoCapture).toMatchObject({ notes: false, notesAudio: false, recording: false });
   } finally {
     await guest.close();
     await server.stop();

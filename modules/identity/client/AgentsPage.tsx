@@ -1,6 +1,6 @@
 import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import { displayDate } from "@open-workspace/client-core/model";
-import { useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import type { OAuthClientPolicyRules } from "@open-workspace/core/api";
 import { agentProfileChanged, type AgentItemView, type AgentList, type AgentRuleView, type AgentView } from "@open-workspace/core/agent-activity";
 import {
@@ -9,10 +9,11 @@ import {
   type PendingChangeView,
 } from "@open-workspace/core/pending-changes";
 import type { AgentOwnerBadge } from "@open-workspace/core/agent-face";
-import { sessionScope, useSession } from "@open-workspace/client-core/account";
+import { hasWorkspaceAccounts, sessionScope, useSession } from "@open-workspace/client-core/account";
 import { AgentAvatar } from "@open-workspace/client-core/AgentAvatar";
-import type { AppPageProps } from "@open-workspace/client-core/apps";
+import { appById, turnedOff, type AppPageProps } from "@open-workspace/client-core/apps";
 import { callCapability, capabilityLabel } from "@open-workspace/client-core/capabilities";
+import { useAssistantAvailable } from "@open-workspace/client-core/panels";
 import { ProductBar } from "@open-workspace/client-core/home/bar";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { useLiveEvents } from "@open-workspace/client-core/live";
@@ -22,7 +23,6 @@ import { Button } from "@open-workspace/client-core/ui/Button";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Check, CirclePause, ExternalLink, History, KeyRound, Lock, Play, ShieldCheck, X } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import { Tabs } from "@open-workspace/client-core/ui/Tabs";
 import { TextField } from "@open-workspace/client-core/ui/TextField";
 import { ActivityList, type ReadTasks } from "./AgentActivity";
 import { Appointments } from "./Appointments";
@@ -31,7 +31,7 @@ import { SharedAgentPanel } from "./SharedAgents";
 import "./agents.css";
 
 /*
- * My agents (AGP-040 to AGP-042), from the account menu: the person's own Workspace Agent and every outside agent or
+ * My agents (AGP-040 to AGP-042), in personal settings: the person's own Workspace Agent and every outside agent or
  * app they connected, in each organization. Permissions says, for each, what it may do, on which resources and toward
  * whom, who granted it, when it ends and when it was last used, and which rules the organization locked; the person
  * narrows a permission, takes one back, disconnects the app, stops trusting a terminal they trusted, or pauses their own
@@ -150,7 +150,13 @@ interface ConnectedAppDetail {
   recentActs?: { at: number; capability: string; outcome: string; resource?: string }[];
 }
 
-function AgentCard({ agent, detail, here, onChange, attempt }: { agent: AgentView; detail?: ConnectedAppDetail; here: boolean; onChange(): void; attempt(work: () => Promise<unknown>): void }) {
+function AgentCard({ agent, detail, here, onChange, attempt }: {
+  agent: AgentView;
+  detail?: ConnectedAppDetail;
+  here: boolean;
+  onChange(): void;
+  attempt(work: () => Promise<unknown>): void;
+}) {
   const t = useT();
   const locale = useLocale();
   const session = useSession();
@@ -189,11 +195,12 @@ function AgentCard({ agent, detail, here, onChange, attempt }: { agent: AgentVie
     </header>
     {agent.kind === "inside" && <div className="ca-row">
       <p>{agent.state === "paused" && agent.pausedAt !== undefined ? t("identity.agents.pausedSince", { date: date(agent.pausedAt) }) : agent.state === "suspended" ? t("identity.agents.suspended") : t("identity.agents.insideMay")}</p>
+      {here && agent.pausable && agent.state === "active" && <p className="ma-note">{t("identity.agents.pauseEffect", { agent: name })}</p>}
       {here && <div className="ma-controls">
         {activity}
         {agent.pausable && agent.state !== "suspended" && (agent.state === "paused"
-          ? <Button variant="outlined" icon={Play} aria-label={t("identity.agents.resumeOf", { agent: name })} onClick={() => attempt(() => callCapability("identity.agent.resume"))}>{t("identity.agents.resume")}</Button>
-          : <Button variant="outlined" icon={CirclePause} aria-label={t("identity.agents.pauseOf", { agent: name })} onClick={() => attempt(() => callCapability("identity.agent.pause"))}>{t("identity.agents.pause")}</Button>)}
+          ? <Button variant="outlined" icon={Play} onClick={() => attempt(() => callCapability("identity.agent.resume"))}>{t("identity.agents.resumeOf", { agent: name })}</Button>
+          : <Button variant="outlined" icon={CirclePause} onClick={() => attempt(() => callCapability("identity.agent.pause"))}>{t("identity.agents.pauseOf", { agent: name })}</Button>)}
       </div>}
       {elsewhere}
     </div>}
@@ -445,10 +452,11 @@ function PendingChangesTab({ scope }: { scope?: string }) {
 }
 
 export default function AgentsPage({ app, route }: AppPageProps) {
+  const assistantAvailable = useAssistantAvailable();
   const t = useT();
   const who = useSession();
   const scope = sessionScope(who);
-  const withAccounts = Boolean(who?.methods.some((method) => method.start));
+  const withAccounts = hasWorkspaceAccounts(who);
   const current = who?.principal?.workspace;
   const [, , place = "", chosen = ""] = route.split("/");
   const showShared = withAccounts && current && current.role !== "guest";
@@ -462,7 +470,7 @@ export default function AgentsPage({ app, route }: AppPageProps) {
   const load = useCallback(() => setRevision(value => value + 1), []);
   useLiveEvents([agentProfileChanged], load, load);
   useEffect(() => {
-    if (!scope || tab === "shared") return;
+    if (!scope || tab === "shared" || tab === "pending") return;
     let active = true;
     Promise.all([
       callCapability<AgentList>("identity.agent.list"),
@@ -483,45 +491,46 @@ export default function AgentsPage({ app, route }: AppPageProps) {
   // The organization the person works in comes first: there they can change things.
   const agents = [...list?.agents ?? []].sort((left, right) => Number(right.workspace === current?.id) - Number(left.workspace === current?.id));
   const here = agents.filter((entry) => entry.workspace === current?.id && !entry.signIn);
+  const assistant = appById("agent");
+  const Permissions = assistant?.account?.(current) && !turnedOff(assistant, who?.servicesOff)
+    ? assistant.embeddedPages?.permissions : undefined;
   const read = useCallback<ReadTasks>((input) => callCapability("identity.activity.list", { ...input, ...(agent ? { agent } : {}) }), [agent]);
   return <div className="ph ca-shell">
     <ProductBar app={app}/>
     <main className="ac-page ca-page ma-page">
-      <h1>{t("identity.agents.title")}</h1>
-      <p className="ac-lead">{t("identity.agents.lead")}</p>
-      {/* A workspace of one's own has no accounts: nothing signs in, so only the person's own agent is told apart. */}
-      {!withAccounts && <p className="ma-note ma-local">{t("identity.agents.noAccounts")}</p>}
-      <>
-        <Tabs className="ma-tabs" aria-label={t("identity.agents.tabs")} value={tab}
-          onValueChange={value => { location.hash = value === "permissions" ? "#/agents" : "#/agents/" + value; }}
-          items={[
-            { value: "permissions", label: t("identity.agents.tab.permissions") },
-            ...(showShared ? [{ value: "shared", label: t("identity.shared.title") }] : []),
-            { value: "activity", label: t("identity.agents.tab.activity") },
-            { value: "pending", label: t("identity.agents.tab.pending") },
-          ]}/>
-        {failure && tab !== "shared" && <p className="ca-error" role="alert">{t(failure)}</p>}
-        {tab === "shared" && <SharedAgentPanel key={scope} selected={agent}/>}
-        {tab === "permissions" && <>
-          {!list && !failure && <LoadingBar label={t("identity.agents.loading")}/>}
-          {list && !agents.length && <p className="ca-row">{t("identity.agents.none")} {withAccounts && <a className="ma-link" href="#/connect">{t("identity.agents.connectOne")}</a>}</p>}
-          {agents.map((entry) => <AgentCard key={`${entry.kind}:${entry.grant ?? entry.id}:${entry.workspace}`} agent={entry} detail={entry.grant ? appDetails?.get(entry.grant) : undefined} here={entry.workspace === current?.id} onChange={load} attempt={attempt}/>)}
-          {list && <Appointments revision={revision} attempt={attempt}/>}
-          {list && <Rules rules={list.rules} organization={current?.name ?? ""}/>}
-        </>}
-        {tab === "activity" && <section className="ca-card" aria-labelledby="ma-activity">
-          <header className="ma-activity-head"><History size={24}/><div><h2 id="ma-activity">{t("identity.agents.tab.activity")}</h2><p>{t("identity.agents.activityIn", { organization: current?.name ?? "" })}</p></div>
-            <label className="ma-filter">{t("identity.agents.activity.agent")}
-              <SelectControl value={agent} onChange={(event) => { location.hash = `#/agents/activity${event.target.value ? `/${encodeURIComponent(event.target.value)}` : ""}`; }}>
-                <option value="">{t("identity.agents.activity.all")}</option>
-                {here.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
-              </SelectControl>
-            </label>
-          </header>
-          <ActivityList read={read} undo empty={t("identity.agents.activity.none")} label={t("identity.agents.tab.activity")}/>
-        </section>}
-        {tab === "pending" && <PendingChangesTab key={scope} scope={scope}/>}
-      </>
+      <h1>{t(tab === "shared" ? "identity.shared.title" : tab === "activity" ? "identity.agents.tab.activity"
+        : tab === "pending" ? "identity.agents.tab.pending" : "identity.agents.title")}</h1>
+      {tab === "permissions" && <p className="ac-lead">
+        {t("identity.agents.lead")}{" "}
+        <a className="ma-link" href={assistantAvailable && current?.role !== "guest" ? "#/copilot/approvals" : "#/agents/pending"}>
+          {t("identity.agents.tab.pending")}
+        </a>
+      </p>}
+      {tab === "permissions" && !withAccounts && <p className="ma-note ma-local">{t("identity.agents.noAccounts")}</p>}
+      {failure && tab !== "shared" && <p className="ca-error" role="alert">{t(failure)}</p>}
+      {tab === "shared" && <SharedAgentPanel key={scope} selected={agent}/>}
+      {tab === "permissions" && <>
+        {!list && !failure && <LoadingBar label={t("identity.agents.loading")}/>}
+        {list && !agents.length && <p className="ca-row">{t("identity.agents.none")} {withAccounts && <a className="ma-link" href="#/connect">{t("identity.agents.connectOne")}</a>}</p>}
+        {agents.map((entry) => <AgentCard key={`${entry.kind}:${entry.grant ?? entry.id}:${entry.workspace}`} agent={entry}
+          detail={entry.grant ? appDetails?.get(entry.grant) : undefined} here={entry.workspace === current?.id} onChange={load} attempt={attempt}/>)}
+        {list && <Appointments revision={revision} attempt={attempt}/>}
+        {list && (Permissions
+          ? <Suspense fallback={<LoadingBar/>}><Permissions base="/agents" route={route}/></Suspense>
+          : <Rules rules={list.rules} organization={current?.name ?? ""}/>)}
+      </>}
+      {tab === "activity" && <section className="ca-card" aria-label={t("identity.agents.tab.activity")}>
+        <header className="ma-activity-head"><History size={24}/><div><p>{t("identity.agents.activityIn", { organization: current?.name ?? "" })}</p></div>
+          {(here.length > 1 || agent) && <label className="ma-filter">{t("identity.agents.activity.agent")}
+            <SelectControl value={agent} onChange={(event) => { location.hash = `#/agents/activity${event.target.value ? `/${encodeURIComponent(event.target.value)}` : ""}`; }}>
+              <option value="">{t("identity.agents.activity.all")}</option>
+              {here.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
+            </SelectControl>
+          </label>}
+        </header>
+        <ActivityList read={read} undo empty={t("identity.agents.activity.none")} label={t("identity.agents.tab.activity")}/>
+      </section>}
+      {tab === "pending" && <PendingChangesTab key={scope} scope={scope}/>}
     </main>
   </div>;
 }

@@ -2,7 +2,7 @@
 
 ## BR5
 
-The [work package](https://github.com/dream-num/open-workspace/issues/504) brings Google Chat behind the interface Slack defined and Feishu and Teams extended (BRG-050, AGP-089), in both directions of AGP-090 as far as identity already serves them (BRG-051).
+The [work package](https://github.com/dream-num/openworkspace/issues/504) brings Google Chat behind the interface Slack defined and Feishu and Teams extended (BRG-050, AGP-089), in both directions of AGP-090 as far as identity already serves them (BRG-051).
 
 - [x] Take the interface's additions Teams needs from PR #512 as they are, since Google Chat needs the same: keys a platform publishes, a bot named by a credential, a speaker the platform does not sign with the message and its membership, and the run that asks its person before any change. No other mechanism is added.
 - [x] Read the certificates of `chat@system.gserviceaccount.com`, keeping each certificate's public key.

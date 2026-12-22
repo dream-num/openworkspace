@@ -43,6 +43,18 @@ export const groupMembersVisibilities: readonly GroupMembersVisibility[] = ["org
 export type MembershipState = "active" | "suspended" | "departed";
 export const membershipStates: readonly MembershipState[] = ["active", "suspended", "departed"];
 
+type SeatIdentity = Pick<Member, "source" | "userId" | "email">;
+
+/** Only the credential-free accounts provisioned by a starter pack are exempt. */
+export function isStarterTeamMember(member: SeatIdentity) {
+  return member.source === "starter-team" && member.userId.startsWith("sample-") && !member.email;
+}
+
+/** Keep the PostgreSQL pooled storage count in sync with this membership rule. */
+export function consumesSeat(role: WorkspaceRole, state: MembershipState = "active", member?: SeatIdentity) {
+  return state === "active" && role !== "guest" && !(member && isStarterTeamMember(member));
+}
+
 export interface Organization {
   id: string;
   name: string;

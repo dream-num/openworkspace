@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ChevronDown } from "@open-workspace/client-core/ui/icons";
+import { useModelsConfigured } from "@open-workspace/client-core/account";
+import { setupStepAvailable } from "@open-workspace/client-core/admin";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { translateText, useT } from "@open-workspace/client-core/i18n";
 import { setupCapabilities, type SetupStepView, type SetupView } from "@open-workspace/core/setup";
@@ -14,12 +16,14 @@ const named = (step: SetupStepView, field: "title" | "description") => translate
 
 export function SetupList() {
   const t = useT();
+  const modelReady = useModelsConfigured();
   const [expanded, setExpanded] = useState(true);
   const [view, setView] = useState<SetupView | null>();
   const load = useCallback(() => void callCapability<SetupView>(setupCapabilities.get.id, {}).then(setView, () => setView(null)), []);
   useEffect(load, [load]);
   if (!view || !view.left) return null;
-  const left = view.steps.filter((step) => step.state !== "done" && step.state !== "dismissed");
+  const left = view.steps.filter(step => step.state !== "done" && step.state !== "dismissed" && setupStepAvailable(step.id, modelReady));
+  if (!left.length) return null;
   const dismiss = (step: SetupStepView) => void callCapability(setupCapabilities.dismiss.id, { step: step.id }).then(load, load);
   const state = (step: SetupStepView) => step.waitingFor.length
     ? t("admin.setup.waitingFor", { steps: step.waitingFor.map((id) => named(view.steps.find((entry) => entry.id === id) ?? { ...step, id, title: id }, "title")).join(", ") })

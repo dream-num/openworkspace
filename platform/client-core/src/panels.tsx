@@ -1,20 +1,21 @@
-import { Component, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { Component, createContext, Suspense, useCallback, useContext, useMemo, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { administers } from "@open-workspace/core/organization";
 import { useSession } from "./account";
-import { appName, apps, panelLabel, StaticIdentity, turnedOff, type AppManifest } from "./apps";
+import { appName, apps, panelLabel, StaticIdentity, type AppManifest } from "./apps";
 import { useLocale, useT } from "./i18n";
 import { composing } from "./text";
 import { X } from "./ui/icons";
 import { LoadingBar } from "./ui/LoadingBar";
 import { currentPack, loadSkinPart } from "./interface";
 import { getAppShellElement } from "./frames/shell-store";
+import { useOfferedApps } from "./offered-apps";
 import { registerPanelOpener } from "./surface";
 
 void loadSkinPart("panels");
 
 /** Quick panels available to this person in the current app's header. */
 const panelled = (session: ReturnType<typeof useSession>, current: string) => apps().filter((app) => app.panel
-  && (!app.panelHosts || app.panelHosts.includes(current)) && app.state !== "planned" && !turnedOff(app, session?.servicesOff)
+  && (!app.panelHosts || app.panelHosts.includes(current))
   && (!app.scope || session?.principal?.scopes.includes(app.scope) || (app.scope === "admin" && administers(session?.principal?.workspace?.role))));
 
 /**
@@ -78,7 +79,8 @@ export function AppPanels({ current }: { current: string }) {
     window.addEventListener("keydown", close);
     return () => window.removeEventListener("keydown", close);
   }, [open]);
-  const offered = panelled(session, current);
+  const candidates = useMemo(() => panelled(session, current), [session, current]);
+  const offered = useOfferedApps(candidates);
   const products = currentPack()?.icons?.products;
   const shown: AppManifest | undefined = offered.find((app) => app.id === open);
   if (!offered.length) return null;
@@ -182,10 +184,25 @@ export function usePinnedPanels() {
   return useSyncExternalStore((listener) => { pinListeners.add(listener); return () => pinListeners.delete(listener); }, () => pinnedOverrides);
 }
 
-/** The apps with a panel the person's organization has on. */
-export function usePanelApps(): AppManifest[] {
-  const who = useSession();
-  return apps().filter((app) => app.sidePanel && app.state !== "planned" && !turnedOff(app, who?.servicesOff));
+const PanelApps = createContext<readonly AppManifest[]>([]);
+
+/** Check once for the entire workspace, including editors, contextual actions and the open panel itself. */
+export function PanelAppsProvider({ children }: { children: ReactNode }) {
+  const candidates = useMemo(() => apps().filter(app => app.sidePanel), []);
+  const offered = useOfferedApps(candidates);
+  const current = useOpenPanel();
+  useEffect(() => {
+    if (current && !offered.some(app => app.id === current)) closePanel();
+  }, [current, offered]);
+  return <PanelApps.Provider value={offered}>{children}</PanelApps.Provider>;
+}
+
+export function usePanelApps() {
+  return useContext(PanelApps);
+}
+
+export function useAssistantAvailable() {
+  return usePanelApps().some(app => app.id === "copilot");
 }
 
 /** The buttons that open the pinned panels, for a header. */

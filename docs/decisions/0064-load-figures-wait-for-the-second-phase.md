@@ -6,7 +6,7 @@ Date: 2026-11-24. Status: accepted, by the owner's answer of that day.
 
 Two packages were complete except for one figure each, and each figure is a load test on a reference deployment.
 
-**Chat, CAT-27.** CHAT-122 asks for an organization of 1,000 people, spaces of 500 members, 100 messages a second and a conversation of 100,000 messages; CHAT-120 for a message on the open pages within 1 second at the 95th percentile and a notification within 5 seconds; CHAT-121 for read positions within 2 seconds and a removed member cut off within 5. The measurements are kept in [tests/perf/chat-deployment.md](../../tests/perf/chat-deployment.md) and on [#32](https://github.com/dream-num/open-workspace/issues/32). On one hosted runner of 2 vCPUs (AMD EPYC 7763) and 7.7 GiB that ran PostgreSQL 15, the released Tuwunel 2.0.0, the workspace server with its worker and three browser pages together:
+**Chat, CAT-27.** CHAT-122 asks for an organization of 1,000 people, spaces of 500 members, 100 messages a second and a conversation of 100,000 messages; CHAT-120 for a message on the open pages within 1 second at the 95th percentile and a notification within 5 seconds; CHAT-121 for read positions within 2 seconds and a removed member cut off within 5. The measurements are kept in [tests/perf/chat-deployment.md](../../tests/perf/chat-deployment.md) and on [#32](https://github.com/dream-num/openworkspace/issues/32). On one hosted runner of 2 vCPUs (AMD EPYC 7763) and 7.7 GiB that ran PostgreSQL 15, the released Tuwunel 2.0.0, the workspace server with its worker and three browser pages together:
 
 - The 100,000 messages paged through the API at 56 to 68 ms at the 95th percentile. That part holds.
 - Of 1,000 sends offered at 100 a second across two spaces of 500, 416 to 459 were confirmed before the deadline, at about 17 a second; every one of the 1,000 was in the homeserver and in the database afterwards, once each. Nothing was lost.
@@ -35,6 +35,6 @@ Asked, the owner answered: what is easy is done now; what is hard, or needs anot
 
 ## Consequences
 
-- M1 is done; [#32](https://github.com/dream-num/open-workspace/issues/32) closes with this record. KG1 closes when its scenarios pass.
+- M1 is done; [#32](https://github.com/dream-num/openworkspace/issues/32) closes with this record. KG1 closes when its scenarios pass.
 - The roadmap lists both figures under the phase that follows, and N6's issue names CAT-27 as a scenario that waits for it.
 - A deployment that needs these sizes before then runs the homeserver apart on its own machine, which is how Chat is deployed anyway, and measures with `tests/perf`.

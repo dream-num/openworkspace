@@ -236,6 +236,8 @@ div.md-row-actions { display: flex; justify-content: flex-end; gap: 8px; white-s
   font-size: var(--ow-font-size-13);
   line-height: var(--ow-font-line-20);
 }
+.md-skip-ai { display: grid; gap: 12px; justify-items: start; }
+.md-skip-ai .ow-ui-btn { max-width: 100%; white-space: normal; }
 .md-voice-section {
   display: grid;
   gap: 10px;

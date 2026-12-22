@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { resetPreferences, setLanguage } from "./support/localization";
-import { navigation, side, cell, row, actions, menu, startEmpty } from "./support/workspace";
+import { navigation, side, cell, row, actions, menu, offerMailbox, startEmpty } from "./support/workspace";
 
 // The home page of a product: templates, recent files and search.
 test.beforeEach(startEmpty);
@@ -86,10 +86,14 @@ test("the drawer of a product home keeps its groups as the interface pack arrang
 });
 
 test("the launcher opens the personal address book and its product bar opens other apps", async ({ page }) => {
+  const slack = process.env.WORKSPACE_E2E_PACK === "slack";
+  // With Mail configured, Groups stays in the overflow menu instead of taking its rail slot.
+  if (slack) await offerMailbox(page);
   await page.goto("/");
-  if ((process.env.WORKSPACE_E2E_PACK ?? "google") === "slack") {
+  if (slack) {
     // Slack pins top hubs directly on the 70px left rail and reserves the More menu for overflow workspace tools.
     const rail = page.getByTestId("slack-rail");
+    await expect(rail.getByRole("link", { name: "Mail", exact: true })).toBeVisible();
     await rail.getByRole("link", { name: "Contacts", exact: true }).click();
     await expect(page.getByRole("heading", { name: "My contacts" })).toBeVisible();
     await page.getByLabel("Apps").click();
@@ -188,7 +192,7 @@ test("the launcher ends with Workbench and Admin side by side in English and Chi
 
   await expect(card.locator(".apps-group-title")).toHaveText(["Communication", "Files & creation", "Workflows"]);
   await expect(card.getByRole("region", { name: "Communication" }).locator("a > span:nth-child(2)")).toHaveText([
-    "Mail", "Meet", "Chat", "Contacts", "Groups", "Calendar", "Tasks",
+    "Meet", "Chat", "Contacts", "Groups", "Calendar", "Tasks",
   ]);
   await expect(card.getByRole("region", { name: "Files & creation" }).locator("a > span:nth-child(2)")).toHaveText([
     "Drive", "Docs", "Smart Docs", "Sheets", "Slides", "Smart Tables", "Whiteboard", "PDF",
@@ -236,7 +240,7 @@ test("the launcher ends with Workbench and Admin side by side in English and Chi
     await page.getByRole("button", { name: "应用", exact: true }).click();
     await expect(card.locator(".apps-group-title")).toHaveText(["沟通与日程", "云盘与文档", "工作流"]);
     await expect(card.getByRole("region", { name: "沟通与日程" }).locator("a > span:nth-child(2)")).toHaveText([
-      "邮件", "会议", "聊天", "通讯录", "群组", "日历", "任务",
+      "会议", "聊天", "通讯录", "群组", "日历", "任务",
     ]);
     await expect(card.getByRole("region", { name: "云盘与文档" }).locator("a > span:nth-child(2)")).toHaveText([
       "云端硬盘", "文档", "智能文档", "表格", "幻灯片", "智能表格", "白板", "PDF",

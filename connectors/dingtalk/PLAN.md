@@ -2,7 +2,7 @@
 
 ## AP10
 
-The [work package](https://github.com/dream-num/open-workspace/issues/494) brings DingTalk behind the interface Slack defined and Feishu extended (AGP-089), in both directions of AGP-090 as far as identity already serves them.
+The [work package](https://github.com/dream-num/openworkspace/issues/494) brings DingTalk behind the interface Slack defined and Feishu extended (AGP-089), in both directions of AGP-090 as far as identity already serves them.
 
 - [x] Add to the interface what DingTalk needs and Slack and Feishu did not: the header that carries the bearer, the id of a signature that covers the time alone, the credentials that are no secret for identification, and the request beside the answer in `identified`. Extend the contract kit, and keep Slack and Feishu passing.
 - [x] Verify a delivery's `timestamp` and `sign` with the Client Secret within an hour, and give the signature's id. Take each signature with one delivery in identity, kept and purged with the deliveries (migration 268).

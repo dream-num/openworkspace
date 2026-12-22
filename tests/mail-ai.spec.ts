@@ -11,7 +11,7 @@ import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
  * BP24 Mail AI end-to-end browser verification (MAI-AT-01 to MAI-AT-05).
  *
  * Verifies in desktop (1440x900) and mobile (390x844) Chromium with zero horizontal overflow:
- * - Disabled-with-reason Mail AI controls before enabling `mail.writing` / `mail.assistant`
+ * - Absent Mail AI controls before enabling `mail.writing` / `mail.assistant`
  * - Compose "Help me write" tone/length refinement (Formalize -> Replace draft, never auto-sending)
  * - Thread header "Summarize thread" card (overview, bullets, action items)
  * - Thread header "Suggest meeting times" card (Calendar free/busy checked, one-click Calendar booking + Insert into reply)
@@ -78,30 +78,14 @@ test("BP24: Mail AI compose refinement, contextual replies, thread summary, meet
     });
     const threadUrl = `${site.origin}/#/mail/${encodeURIComponent(alice)}/inbox/${encodeURIComponent(inbound.id)}`;
 
-    // 1. Before enabling AI features: Mail AI thread controls are disabled with exact reason, and CRM panel shows clear unconfigured state.
+    // Mail still works when the organization has no model for the Mail assistant.
     await page.goto(threadUrl);
     await expect(page.getByRole("heading", { name: "Acme Q4 Renewal Sync" })).toBeVisible();
     const summarizeBtn = page.getByRole("button", { name: "Summarize thread", exact: true });
     const suggestTimesBtn = page.getByRole("button", { name: "Suggest meeting times", exact: true });
     const suggestRepliesBtn = page.getByRole("button", { name: "Suggest replies", exact: true });
     const mailToggle = page.getByRole("banner").getByRole("button", { name: "Mail AI panel" });
-    await expect(summarizeBtn.locator("img")).toHaveAttribute("src", (await mailToggle.locator("img").getAttribute("src"))!);
-    for (const width of [390, 721, 1440]) {
-      await page.setViewportSize({ width, height: 900 });
-      await expect(mailToggle).toBeInViewport({ ratio: 1 });
-      await expect(mailToggle.getByText("Mail AI", { exact: true })).toBeVisible({ visible: width > 720 });
-    }
-    await expect(summarizeBtn).toBeDisabled();
-    await expect(suggestTimesBtn).toBeDisabled();
-    await expect(suggestRepliesBtn).toBeDisabled();
-
-    // Open Mail AI side panel before CRM connector is added: verify disabled Q&A + unconfigured CRM guidance.
-    await page.locator(".ml-ai-zone").getByRole("button", { name: "Mail AI panel", exact: true }).click();
-    const aiPanel = page.getByRole("complementary", { name: "Mail AI" });
-    await expect(aiPanel).toBeVisible();
-    await expect(mailToggle).toHaveAttribute("aria-pressed", "true");
-    await expect(aiPanel.getByRole("region", { name: "CRM context" })).toContainText("No CRM connector is configured");
-    await expect(aiPanel.getByRole("link", { name: "Open Copilot Connectors" })).toBeVisible();
+    for (const entry of [summarizeBtn, suggestTimesBtn, suggestRepliesBtn, mailToggle]) await expect(entry).toHaveCount(0);
 
     // 2. Configure stand-in model + enable mail.writing and mail.assistant + configure local fake CRM connector.
     const conn = await call("models.connection.create", {
@@ -110,6 +94,22 @@ test("BP24: Mail AI compose refinement, contextual replies, thread summary, meet
     await call("models.connection.test", { id: conn.id });
     await call("models.default.set", { kind: "chat", model: { connection: conn.id, model: "gpt-4.1" } });
     await turnOnWithDefaults(call, ["mail.writing", "mail.assistant"]);
+
+    // Mail has an independent model. Connecting a CRM goes directly to personal settings.
+    await page.reload();
+    await expect(page.locator('button[data-panel="copilot"]')).toHaveCount(0);
+    await expect(summarizeBtn.locator("img")).toHaveAttribute("src", (await mailToggle.locator("img").getAttribute("src"))!);
+    for (const width of [390, 721, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expect(mailToggle).toBeInViewport({ ratio: 1 });
+      await expect(mailToggle.getByText("Mail AI", { exact: true })).toBeVisible({ visible: width > 720 });
+    }
+    await page.locator(".ml-ai-zone").getByRole("button", { name: "Mail AI panel", exact: true }).click();
+    const aiPanel = page.getByRole("complementary", { name: "Mail AI" });
+    await expect(aiPanel).toBeVisible();
+    await expect(mailToggle).toHaveAttribute("aria-pressed", "true");
+    await expect(aiPanel.getByRole("region", { name: "CRM context" })).toContainText("No CRM connector is configured");
+    await expect(aiPanel.getByRole("link", { name: "Open Connections" })).toHaveAttribute("href", "#/connections");
 
     await call("automation.admin.connector.create", {
       kind: "http",

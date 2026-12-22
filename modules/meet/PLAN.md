@@ -4,7 +4,7 @@ How the steps of [README.md](README.md) are carried out, by the design in [DESIG
 
 The packages are the roadmap's R1 to R10 ([requirements](../../docs/requirements-rtc-meet.md#11-work-packages-and-phases)); this plan lists Meet's part of them.
 
-R5 checks single MP4 and WebM playback and recovery source selection in [recording-drive.spec.ts](../../tests/recording-drive.spec.ts). R5/R6 playback links the authorized recording and transcript in both directions in Meet and Drive. The [browser scenario](../../tests/meeting-replay.spec.ts) exercises presentation cuts, camera and microphone playback, overlapping speech and manual transcript browsing.
+R5 checks that the lobby and Host controls offer video only after notes are enabled. In-call tests cover starting with video and adding it to an audio replay. R5 checks single MP4 and WebM playback and recovery source selection in [recording-drive.spec.ts](../../tests/recording-drive.spec.ts). R5/R6 playback links the authorized recording and transcript in both directions in Meet and Drive. The [browser scenario](../../tests/meeting-replay.spec.ts) exercises presentation cuts, camera and microphone playback, overlapping speech and manual transcript browsing.
 
 ## R2: Meetings
 
@@ -67,7 +67,7 @@ Needs: the recording, transcription and minutes modules.
 1. The entry to a meeting's recordings, transcripts and minutes, each with its own state and permission
 2. R5: the meeting's schedule for its recording (`CALL_SCHEDULES`: the host organizes, co-hosts and invitees are invited, the occurrence a time belongs to), and a recording saved in Drive opened from there (`client/RecordingFile.tsx`). Done; `server/service.test.ts`
 
-3. R7: the organizer can request private cited notes in the active Recording panel. The in-call request and its private Smart Doc are exercised by the native desktop qualification on both databases.
+3. R7: the organizer can request private cited notes in the AI meeting notes panel for an existing recording. The in-call request and its private Smart Doc are exercised by the native desktop qualification on both databases.
 
 Proves: RAT-22, RAT-26 and RAT-27 for what Meet shows.
 
@@ -89,7 +89,7 @@ By [the agent as a call participant](../../docs/design/agent-host.md), sections 
 
 The organizer can turn tracking on or off for each live occurrence from Host controls. In Meetings, Attendance reports lists up to the most recent 100 occurrences. A report opens after the call ends if at least two distinct people attended while tracking was on. HTTP, MCP, CLI and flows use `meet.attendance.get`, `meet.attendance.set` and `meet.attendance.export`. The CSV includes participant ID, name, first arrival and last exit in UTC, plus time present in milliseconds. The page displays times in the reader's selected time zone.
 
-RTC stores each connected device's observed intervals in the same transaction as joining, losing signaling, resuming or leaving. A person on two devices counts once during any overlap. A waiting-room request or a moderator's approval alone gives no attendance. The first enable starts observation at that moment. Older calls with no tracking record remain untracked. The 500-participant media qualification stays in [BP3](https://github.com/dream-num/open-workspace/issues/607).
+RTC stores each connected device's observed intervals in the same transaction as joining, losing signaling, resuming or leaving. A person on two devices counts once during any overlap. A waiting-room request or a moderator's approval alone gives no attendance. The first enable starts observation at that moment. Older calls with no tracking record remain untracked. The 500-participant media qualification stays in [BP3](https://github.com/dream-num/openworkspace/issues/607).
 
 In People, the raised-hand queue uses one entry per admitted person. An admitted host or co-host can lower one observed hand or the displayed queue. A second device keeps the same person’s place.
 

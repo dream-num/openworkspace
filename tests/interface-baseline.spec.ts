@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
-import { startEmpty } from "./support/workspace";
+import { offerCapabilities, startEmpty } from "./support/workspace";
 
 /*
  * U5: The Google pack's visual and geometric baseline (docs/design/interface-packs.md, section 5).
@@ -127,6 +127,7 @@ test.describe("U5: Google interface pack baseline", () => {
     const measured: BaselineSnapshot = {};
 
     // 1. Drive desktop light (1440x900)
+    await offerCapabilities(page, "knowledge.answer", "copilot.run.start");
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/#/files");
     await expect(page.getByRole("searchbox", { name: "Search in Drive" })).toBeVisible();
@@ -158,7 +159,7 @@ test.describe("U5: Google interface pack baseline", () => {
 
     // 3. Launcher open (1440x900)
     await page.getByRole("button", { name: "Apps", exact: true }).click();
-    await expect(page.locator(".apps-card")).toBeVisible();
+    await expect(page.locator('.apps-card a[href="#/chat"]')).toBeVisible();
     measured["launcher-open"] = await probeElements(page, {
       popup: ".popover.apps .popover-items",
       card: ".apps-card",
@@ -169,9 +170,8 @@ test.describe("U5: Google interface pack baseline", () => {
 
     // 4. Account menu open (1440x900)
     await page.getByRole("button", { name: /^Account/ }).click();
-    // Both workspace entries appear after their availability checks.
     await expect(page.locator(".account-panel").getByRole("button", { name: "Do not disturb", exact: true })).toBeVisible();
-    await expect(page.locator(".account-panel").getByRole("link", { name: /^Autonomous tasks/ })).toBeVisible();
+    await expect(page.locator(".account-panel").getByRole("link", { name: "Settings", exact: true })).toBeVisible();
     measured["account-menu-open"] = await probeElements(page, {
       panel: ".account-panel",
       person: ".account-person",

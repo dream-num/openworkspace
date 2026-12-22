@@ -52,16 +52,20 @@ test("the organizer and an invitee play a filed recording, and an uninvited coll
     // Hedy starts capture. Ada joins after it starts, with an independent microphone and camera.
     await shareTestTab(host);
     await joinWithMicrophone(host, meeting.code);
-    await host.locator(".mc-bar-end").getByRole("button", { name: "Recording", exact: true }).click();
-    const panel = host.getByRole("complementary", { name: "Recording" });
+    await host.locator(".mc-bar-end").getByRole("button", { name: "AI meeting notes", exact: true }).click();
+    const panel = host.getByRole("complementary", { name: "AI meeting notes" });
     await expect(panel).toContainText("the recording goes to the meeting organizer's Drive, in Meet Recordings");
-    await panel.getByRole("button", { name: "Start recording" }).click();
+    await panel.getByRole("button", { name: "Start AI meeting notes" }).click();
     const start = host.getByRole("dialog", { name: "Make sure everyone is ready" });
-    await expect(start.getByText("Save audio, cameras and shared screens in one video.")).toBeVisible();
+    const videoOption = start.getByRole("switch", { name: "Include video" });
+    await expect(videoOption).not.toBeChecked();
+    await videoOption.click();
+    await expect(start.getByText("Get a summary and transcript linked to one video replay with sound.")).toBeVisible();
     await start.screenshot({ path: test.info().outputPath("recording-mode.png") });
     await start.getByRole("button", { name: "Start", exact: true }).click();
     await expect(host.locator(".mr-pill")).toBeVisible();
-    await expect(panel).toContainText("Microphones, cameras and shared screens are being recorded");
+    await expect(panel).toContainText("Get a summary and transcript linked to one video replay with sound.");
+    await expect(panel.getByRole("button", { name: "Add video to notes" })).toHaveCount(0);
     await joinWithMicrophone(ada, meeting.code, 2);
     await ada.getByRole("button", { name: "Turn on camera", exact: true }).click();
     await host.getByRole("button", { name: "Share screen or present a file", exact: true }).click();
@@ -70,8 +74,8 @@ test("the organizer and an invitee play a filed recording, and an uninvited coll
       const { recordings } = await call<{ recordings: RecordingView[] }>(host, "recording.recording.list", { origin: { type: "meet.meeting", id: meeting.id } });
       return recordings[0]?.tracks.filter(track => track.state === "receiving" && track.offsetMs !== undefined).map(track => track.source).sort();
     }, { timeout: 30_000 }).toEqual(["camera", "microphone", "microphone", "screen"]);
-    await panel.getByRole("button", { name: "Stop recording" }).click();
-    await host.getByRole("dialog", { name: "Stop recording?" }).getByRole("button", { name: "Stop recording", exact: true }).click();
+    await panel.getByRole("button", { name: "Stop taking notes" }).click();
+    await host.getByRole("dialog", { name: "Stop taking notes?" }).getByRole("button", { name: "Stop taking notes", exact: true }).click();
     await expect(host.locator(".mr-pill")).toHaveCount(0);
     await ada.getByRole("button", { name: "Leave call" }).click();
     let file = "";
@@ -187,14 +191,22 @@ test("a recording started while its meeting's Calendar event is on is attached t
     await call(host, "calendar.event.create", { title, time: { kind: "instant", start: iso(start), end: iso(end) }, attendees: [adaId], attachments: [{ type: "meet.meeting", id: meeting.id }] });
 
     await joinWithMicrophone(host, meeting.code);
-    await host.locator(".mc-bar-end").getByRole("button", { name: "Recording", exact: true }).click();
-    const panel = host.getByRole("complementary", { name: "Recording" });
-    await panel.getByRole("button", { name: "Start recording" }).click();
+    await host.locator(".mc-bar-end").getByRole("button", { name: "AI meeting notes", exact: true }).click();
+    const panel = host.getByRole("complementary", { name: "AI meeting notes" });
+    await panel.getByRole("button", { name: "Start AI meeting notes" }).click();
     await host.getByRole("dialog", { name: "Make sure everyone is ready" }).getByRole("button", { name: "Start", exact: true }).click();
     await expect(host.locator(".mr-pill")).toBeVisible();
     await recordAudio(host, meeting.id);
-    await panel.getByRole("button", { name: "Stop recording" }).click();
-    await host.getByRole("dialog", { name: "Stop recording?" }).getByRole("button", { name: "Stop recording", exact: true }).click();
+    const captures = async () => (await call<{ recordings: RecordingView[] }>(host, "recording.recording.list", { origin: { type: "meet.meeting", id: meeting.id } })).recordings;
+    const [audio] = await captures();
+    expect(audio.mode).toBe("audio");
+    await host.getByRole("button", { name: "Turn on camera", exact: true }).click();
+    await panel.getByRole("button", { name: "Add video to notes" }).click();
+    await host.getByRole("dialog").getByRole("button", { name: "Start", exact: true }).click();
+    await expect.poll(async () => (await captures())[0].tracks.some(track => track.source === "camera" && track.state === "receiving"), { timeout: 30_000 }).toBe(true);
+    expect(await captures()).toMatchObject([{ id: audio.id, mode: "tracks" }]);
+    await panel.getByRole("button", { name: "Stop taking notes" }).click();
+    await host.getByRole("dialog", { name: "Stop taking notes?" }).getByRole("button", { name: "Stop taking notes", exact: true }).click();
     await host.getByRole("button", { name: "Leave call" }).click();
     let file = "";
     await expect.poll(async () => {

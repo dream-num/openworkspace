@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { DEFAULT_WORKSPACE } from "@open-workspace/core/context";
 import { ATTENTION_LIVE_EVENTS, safeAttentionHref, type AttentionAction, type AttentionHistoryEntry, type AttentionItemView } from "@open-workspace/core/attention";
 import { pendingChangeCapabilities } from "@open-workspace/core/pending-changes";
+import { useAssistantAvailable } from "./panels";
 import { useSession } from "./account";
 import { agentAttribution, attentionComparison, attentionFacts, attentionDefaultText, attentionSource, attentionText, closeAttentionDetail, findAttentionDetailRenderer, notifyAttentionChanged, showAttentionSnackbar } from "./attention";
 import { callCapability } from "./capabilities";
@@ -36,6 +37,7 @@ export default function AttentionDetailPanel({ id }: { id: string }) {
   const t = useT();
   const locale = useLocale();
   const who = useSession();
+  const assistant = useAssistantAvailable();
   const [data, setData] = useState<DetailPayload>();
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState("");
@@ -359,7 +361,7 @@ export default function AttentionDetailPanel({ id }: { id: string }) {
                 {t("workspace.attention.dismiss")}
               </button>
             </>}
-            {Boolean(who?.modelsConfigured) && <button
+            {assistant && <button
               type="button"
               className="at-btn"
               data-testid="attention-detail-ask-secretary"

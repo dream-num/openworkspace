@@ -69,7 +69,7 @@ SET-002 to SET-004 and SET-053 of [the first run](../../docs/requirements-first-
   - `admin.setup.step.dismiss`: the step leaves the list; undone by `admin.setup.step.reopen`, which puts it back as it was before.
 - **Event** `admin.setup.step.changed` with the step and its state, published with each change of a stored state, so that a flow, the page's live channel and FR3's living sheet follow the list.
 - **Before anyone is signed in** the server answers `GET /workspace-api/setup` (`setupRoutes.state`), for the pages the terminal's link opens: whether the first administrator exists and, until then, the steps without their states. Once there is one it answers only that.
-- **The list at the top of Admin** (`client/setup-list.tsx`, on Home). One line per step neither done nor dismissed, as Google Admin's set-up lists show what is left: the title, the state (To do, Later, Waiting for …), what is absent meanwhile, "Continue" to `#/setup?step=<id>` and "Dismiss". It is gone once every step is done or dismissed.
+- **The list at the top of Admin** (`client/setup-list.tsx`, on Home) counts unfinished, available steps. Without a model, the connection remains available while speech, AI features and the personal agent stay hidden. Each entry shows its state and offers **Continue** (`#/setup?step=<id>`) and **Dismiss**. The underlying checklist retains all installed steps.
 
 ## Organization data export (BP18)
 

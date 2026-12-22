@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openAccountSettings } from "./support/workspace";
 import { CORE, freshServer, makeAdministrator } from "./support/first-run";
 
 test("member portraits follow the directory policy and uploaded photos take precedence", async ({ page }, testInfo) => {
@@ -27,8 +28,7 @@ test("member portraits follow the directory policy and uploaded photos take prec
     await page.screenshot({ path: testInfo.outputPath("directory-portraits.png") });
 
     const editProfile = async () => {
-      await page.getByRole("button", { name: /^Account: Ada Lovelace/ }).click();
-      await page.getByRole("button", { name: "Edit profile", exact: true }).click();
+      await openAccountSettings(page);
       const region = page.getByRole("region", { name: "Edit profile" });
       await expect(region.getByLabel("Display name")).toHaveValue("Ada Lovelace");
       return region;
@@ -41,7 +41,7 @@ test("member portraits follow the directory policy and uploaded photos take prec
     await expect(gallery.getByRole("button", { pressed: true })).toHaveAttribute("title", "Short blonde hair and a black turtleneck");
     await expect(editor.getByRole("status")).toHaveText("Profile updated");
     await editor.screenshot({ path: testInfo.outputPath("choose-portrait.png") });
-    await page.reload();
+    await page.goto(users);
     await expect(ada.locator("img.pp-avatar")).toHaveAttribute("src", "/avatars/avatarly/44.webp");
     await editProfile();
     await editor.getByRole("button", { name: "Choose a portrait" }).click();
@@ -57,7 +57,6 @@ test("member portraits follow the directory policy and uploaded photos take prec
     await expect(gallery.getByRole("button", { pressed: true })).toHaveAccessibleName("Technologist 14");
     await expect(editor.getByRole("status")).toHaveText("Profile updated");
     await editor.screenshot({ path: testInfo.outputPath("choose-tech-portrait.png") });
-    await page.locator(".account-close").click();
     await page.goto(settings);
     const portraits = page.getByRole("radio", { name: "3D portraits" });
     const initials = page.getByRole("radio", { name: "Name initials" });
@@ -77,12 +76,12 @@ test("member portraits follow the directory policy and uploaded photos take prec
       name: "profile.webp", mimeType: "image/webp", buffer: await (await page.request.get(`${server.origin}/avatars/avatarly/21.webp`)).body(),
     });
     await expect(editor.getByRole("status")).toHaveText("Profile updated");
-    await page.reload();
+    await page.goto(users);
     await expect(ada.locator("img.pp-avatar")).toHaveAttribute("src", /\/workspace-api\/identity\/avatar\//);
     await editProfile();
     await editor.getByRole("button", { name: "Use organization default" }).click();
     await expect(editor.getByRole("status")).toHaveText("Profile updated");
-    await page.reload();
+    await page.goto(users);
     await expect(ada.locator("span.pp-avatar")).toHaveText("A");
     await page.screenshot({ path: testInfo.outputPath("directory-initials.png") });
 
@@ -99,7 +98,7 @@ test("member portraits follow the directory policy and uploaded photos take prec
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
     await page.getByRole("button", { name: /Ada Lovelace/ }).first().click();
-    await page.getByRole("button", { name: "编辑个人资料", exact: true }).click();
+    await page.locator(".account-panel").getByRole("link", { name: "设置", exact: true }).click();
     const profile = page.getByRole("region", { name: "编辑个人资料" });
     await profile.getByRole("button", { name: "选择虚拟头像" }).click();
     await expect(profile.getByRole("button", { name: "职场人物（24）" })).toBeVisible();
@@ -111,7 +110,6 @@ test("member portraits follow the directory policy and uploaded photos take prec
       await expect.poll(() => images.evaluateAll(nodes => nodes.every(img => (img as HTMLImageElement).naturalWidth > 0))).toBe(true);
       await profile.screenshot({ path: testInfo.outputPath(file) });
     }
-    await page.locator(".account-close").click();
     await page.goto(settings);
     const options = page.getByRole("group", { name: "默认成员头像" });
     await expect(options.getByRole("radio", { name: "3D 人物头像" })).toBeChecked();

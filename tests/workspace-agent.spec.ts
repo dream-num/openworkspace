@@ -87,8 +87,8 @@ test("Copilot offers the person's own agent; they rename it Mochi, change its fa
   await expect(listed.locator(".cp-agent-label").filter({ hasText: agent.label })).toBeVisible();
 
   await listed.getByRole("button", { name: "Tools", exact: true }).click();
-  await listed.getByRole("menuitem", { name: "Personal settings" }).click();
-  const settingsDialog = page.getByRole("dialog", { name: "Personal settings" });
+  await listed.getByRole("menuitem", { name: "Settings" }).click();
+  const settingsDialog = page.locator(".cp-settings-page");
   const identity = settingsDialog.getByRole("form", { name: "Your agent" });
   await identity.getByRole("textbox", { name: "Name" }).fill("Mochi");
   await identity.getByRole("combobox", { name: "Persona" }).selectOption("calm");
@@ -121,15 +121,10 @@ test("Copilot offers the person's own agent; they rename it Mochi, change its fa
   await identity.getByRole("button", { name: "Save" }).click();
   await expect(identity.getByRole("status")).toHaveText("Saved.");
   await expect(identity.getByRole("heading", { name: /^Mochi · .+'s agent$/ })).toBeVisible();
-  await settingsDialog.getByRole("button", { name: "Close" }).click();
+  await page.goBack();
   await expect(settingsDialog).toHaveCount(0);
-  // The saved appearance is already being fetched before the account menu is opened.
+  // The saved appearance is prefetched before opening My agents.
   const savedPicture = (await picture).url();
-  await page.getByRole("button", { name: /^Account:/ }).click();
-  const menuFace = page.getByRole("dialog", { name: /^Account:/ }).locator(".cp-face img").first();
-  await expect(menuFace).toHaveJSProperty("src", savedPicture);
-  await expect(menuFace).toHaveJSProperty("naturalWidth", 96);
-  await page.keyboard.press("Escape");
   const entry = page.getByRole("button", { name: "Ask Mochi", exact: true });
   await expect(entry.locator("img")).toBeVisible();
   await expect(entry.locator("canvas")).toHaveCount(0);
@@ -140,9 +135,14 @@ test("Copilot offers the person's own agent; they rename it Mochi, change its fa
   await expect(privateChat.locator(".cp-agent-heading .cp-face-still svg")).toBeVisible();
   await expect(privateChat.locator(".cp-agent-heading canvas")).toHaveCount(0);
   await test.info().attach("personal-agent-private-chat", { body: await privateChat.locator("header").first().screenshot(), contentType: "image/png" });
+  await chat.goto("/#/agents");
+  const taskFace = chat.getByRole("link", { name: "Agent profile", exact: true }).locator(".cp-face img");
+  await expect(taskFace).toHaveJSProperty("src", savedPicture);
+  await expect(taskFace).toHaveJSProperty("naturalWidth", 96);
   await chat.close();
 
   // Back in the conversation, it answers as Mochi; its face thinks while the model is asked, and is done after.
+  await entry.click();
   await expect(listed.locator(".cp-agent-label").filter({ hasText: /^Mochi · .+'s agent$/ })).toBeVisible();
   await script([{ text: "I am Mochi, and I work for you.", delayMs: 400 }]);
   await listed.getByRole("textbox", { name: "Ask Mochi", exact: true }).fill("Who are you?");
@@ -157,13 +157,13 @@ test("Copilot offers the person's own agent; they rename it Mochi, change its fa
   // With less motion asked, the face is still.
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/#/copilot");
-  await page.getByRole("button", { name: "Personal settings", exact: true }).click();
+  await page.locator(".cp-preferences").click();
   const still = page.getByRole("form", { name: "Your agent" }).getByRole("img").first();
   await expect(still).toHaveAttribute("data-still", "true");
   // The still twin is the package's SVG, drawn in the page; nothing moves, so no canvas is mounted.
   await expect(still.locator(".cp-face-still svg")).toHaveCount(1);
   await expect(still.locator("canvas")).toHaveCount(0);
-  await page.getByRole("dialog", { name: "Personal settings" }).getByRole("button", { name: "Close", exact: true }).click();
+  await page.goBack();
   await capability(request, "copilot.agent.update", { name: agent.name, expectedVersion: (await capability(request, "copilot.agent.get")).body.version });
   await expect(page.locator(".ph-logo")).toHaveAccessibleName(`Ask ${agent.name}`);
   await expect(page).toHaveTitle(`Ask ${agent.name} - Copilot`);
@@ -175,8 +175,7 @@ test("the agent's rules show who set each, a rule the organization fixed overrid
   expect(own.status, JSON.stringify(own.body)).toBe(200);
   await setForOrganization(request, "copilot.agentAutonomy", "suggest", "Agents propose everything during the pilot.");
   try {
-    await page.goto("/#/copilot");
-    await page.getByRole("button", { name: "Personal settings", exact: true }).click();
+    await page.goto("/#/agents");
     const rules = page.getByRole("region", { name: "What your agent may do" });
     const autonomy = rules.getByRole("group", { name: "Autonomy" });
     await expect(autonomy.getByText("In effect: Suggest, set by the organization")).toBeVisible();
@@ -192,6 +191,7 @@ test("the agent's rules show who set each, a rule the organization fixed overrid
     await expect(leaving.getByText("In effect: Forbidden, set by you")).toBeVisible();
     await leaving.getByRole("combobox").selectOption("");
     // The memory is the person's to read and clear.
+    await page.locator('.ac-nav-link[href="#/agent/memory"]').click();
     const memory = page.getByRole("region", { name: "Memory" });
     await memory.getByRole("textbox", { name: "Add a note" }).fill("My weekly report goes to Grace on Fridays");
     await memory.getByRole("button", { name: "Add a note" }).click();

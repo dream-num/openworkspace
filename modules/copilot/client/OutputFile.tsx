@@ -1,6 +1,5 @@
 import { Suspense, useEffect, useState } from "react";
 import { currentSession, sessionScope, useSession } from "@open-workspace/client-core/account";
-import { appById, turnedOff } from "@open-workspace/client-core/apps";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { SavedFileCover, useCover } from "@open-workspace/client-core/covers";
 import { openFileDraft } from "@open-workspace/client-core/files/draft";
@@ -8,7 +7,7 @@ import { useT } from "@open-workspace/client-core/i18n";
 import { useLiveEvents } from "@open-workspace/client-core/live";
 import { Miniature } from "@open-workspace/client-core/Miniature";
 import { can, contentRevision, type WorkspaceFile } from "@open-workspace/client-core/model";
-import { download } from "@open-workspace/client-core/shell";
+import { download, useOfferedApp } from "@open-workspace/client-core/shell";
 import { fileAsNow, readContent } from "@open-workspace/client-core/storage";
 import { UserText } from "@open-workspace/client-core/text";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
@@ -82,6 +81,8 @@ export function OutputFile({ id, worktree }: { id: string; worktree?: string }) 
   const t = useT();
   const session = useSession();
   const scope = sessionScope(session);
+  const email = useOfferedApp("mail");
+  const Picker = useOfferedApp("chat")?.conversationPicker;
   const [resolved, setResolved] = useState<Awaited<ReturnType<typeof resolveSavedOutput>>>();
   const [version, update] = useState(0);
   const [choosing, choose] = useState(false);
@@ -113,7 +114,7 @@ export function OutputFile({ id, worktree }: { id: string; worktree?: string }) 
     const submitted = branch.state === "submitted";
     const status = branch.siblingConflict ? t("copilot.output.conflict") :
       submitted ? t("copilot.output.submitted") : t("copilot.output.draft");
-    const href = submitted ? "#/agent" : "#" + documentRoute(id) + "/worktree/" + encodeURIComponent(branch.id);
+    const href = submitted ? "#/copilot/approvals" : "#" + documentRoute(id) + "/worktree/" + encodeURIComponent(branch.id);
     return <div className="cp-output" data-kind={file.kind} data-review={branch.state}>
       <a className="cp-output-open" href={href} target="_blank" rel="noopener noreferrer">
         <span className="cp-output-heading">
@@ -152,10 +153,6 @@ export function OutputFile({ id, worktree }: { id: string; worktree?: string }) 
   }
   // Sites and Forms keep their content outside portable Office snapshots.
   const downloadFile = resolved.downloadable && file.kind !== "site" && file.kind !== "form";
-  const mail = appById("mail");
-  const chat = appById("chat");
-  const email = mail && mail.state !== "planned" && !turnedOff(mail, session?.servicesOff);
-  const Picker = chat && chat.state !== "planned" && !turnedOff(chat, session?.servicesOff) ? chat.conversationPicker : undefined;
   return <div className="cp-output" data-kind={file.kind}>
     <a className="cp-output-open" href={"#" + documentRoute(id)} target="_blank" rel="noopener noreferrer"
       aria-label={t("copilot.attachments.openFile", { name: file.name })}>

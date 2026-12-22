@@ -2,6 +2,7 @@ import {
   AVATAR_MAX_BASE64_LENGTH,
   avatarMediaTypes,
   type AvatarMediaType,
+  type ProfileView,
 } from "@open-workspace/core/accounts";
 import type { User } from "@open-workspace/core/api";
 
@@ -11,25 +12,19 @@ export const AVATAR_ACCEPT = "image/png,image/jpeg,image/webp,image/gif";
 const AVATAR_CANVAS_SIZE = 256;
 const ALLOWED_RASTER_INPUT = new Set<string>(avatarMediaTypes);
 
-export interface ProfileState {
-  id: string;
-  name: string;
-  email?: string;
-  picture?: string;
-  bio?: string;
-  nameCustomized: boolean;
-  avatarCustomized: boolean;
+export interface ProfileState extends ProfileView {
   canEditName: boolean;
   canEditAvatar: boolean;
 }
 
-/** Loads the signed-in caller's profile and effective organization self-edit permissions, falling back cleanly on error. */
-export async function fetchSelfProfile(fallback: User): Promise<ProfileState> {
+/** Onboarding can continue with session defaults. The editor waits for the actual profile and permissions. */
+export async function fetchSelfProfile(fallback?: User): Promise<ProfileState> {
   try {
     const response = await fetch(window.location.origin + PROFILE_ENDPOINT, { cache: "no-store" });
     if (!response.ok) throw new Error(response.statusText);
     return await response.json() as ProfileState;
-  } catch {
+  } catch (error) {
+    if (!fallback) throw error;
     return {
       id: fallback.id,
       name: fallback.name,

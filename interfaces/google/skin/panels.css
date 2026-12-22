@@ -62,6 +62,21 @@ body.side-panel-resizing .ow-app-body, body.side-panel-resizing .side-panel { tr
   body.panel-open .editor-shell:not(.editor-mobile):not(:fullscreen) > :is(.univer-host, .editor-error, .editor-freshness, .editor-draft, .editor-message) { margin-inline-end: var(--side-panel-offset, var(--side-panel-width)); }
   body.panel-open .editor-shell:not(.editor-mobile):not(:fullscreen) > .editor-lost { inset-inline-end: var(--side-panel-offset, var(--side-panel-width)); }
 }
+@media (min-width: 1024px) {
+  /* The fixed Copilot card sits below the editor header with an inset on the two outer edges. */
+  body.panel-open:not(.panel-expanded) .ow-app:has(.editor-shell.editor-desktop):has(.side-panel[data-panel="copilot"]) {
+    --side-panel-offset: calc(var(--side-panel-width) + 8px);
+
+    & .side-panel[data-panel="copilot"] {
+      inset-inline-end: 8px;
+      bottom: 8px;
+      border: 1px solid var(--ow-color-outline-variant);
+      border-radius: var(--ow-radius-16);
+      overflow: hidden;
+    }
+    &:has(.editor-shell.menus-hidden) .side-panel[data-panel="copilot"] { top: 8px; }
+  }
+}
 .side-panel[data-panel-expanded="true"] { inset: 0; width: 100vw; border: 0; border-radius: var(--ow-radius-0); z-index: 45; }
 body.panel-expanded .ow-app-body { margin-inline-end: 0; }
 @media (max-width: 599px) {

@@ -1,67 +1,256 @@
-# Open Workspace
+<div align="center">
 
-**Open Workspace is an open-source agentic workspace for decisions.**
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/logo-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/logo-light.svg" />
+  <img src="docs/assets/readme/logo-light.svg" alt="Open Workspace" width="286" />
+</picture>
 
-Self-host docs, sheets, mail, chat, meetings, approvals, and flows under one permission model. People and AI agents work in the same place, keep the context behind every decision, and act on it. AI models are optional.
+<h1>Build your own agentic workspace</h1>
 
-- **One workspace, one permission model.** Files, messages, meetings, decisions, approvals, and flows share a single authorization service across people, apps, and agents.
-- **Decision context captured where work happens.** Record what was known and when, who discussed it, which options were weighed, who decided and why, what was done, and what came of it ([decision 0083](docs/decisions/0083-positioning-system-of-record-for-decisions.md)).
-- **Built for people and agents alike.** Every action in the UI is also a typed capability exposed over HTTP, MCP, the CLI, and Flows under the same permissions and audit log.
-- **Single-machine ready, heavy work optional.** Runs on one machine with SQLite or PostgreSQL for up to 300 seats. Models, call media, recording, speech recognition, covers, and OpenSearch stay optional outside the core install.
+<p>
+  Open Workspace brings Office, files, communication, meetings and automation into one place.<br />
+  Your team works together here, and agents can read sources, edit files and follow up on tasks.
+</p>
+
+<p><a href="#quick-start">Quick&nbsp;start</a> &nbsp;·&nbsp; <a href="#a-quick-tour">Tour</a> &nbsp;·&nbsp; <a href="#mcp-and-cli-access">MCP&nbsp;&amp;&nbsp;CLI</a> &nbsp;·&nbsp; <a href="#whats-included">What's&nbsp;included</a> &nbsp;·&nbsp; <a href="#documentation">Docs</a></p>
+
+<p><a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-1f2937?style=flat-square" alt="Apache-2.0 License" /></a>&nbsp;<img src="https://img.shields.io/badge/node-%E2%89%A524.7-1f2937?style=flat-square" alt="Node.js 24.7 or later" />&nbsp;<a href="docs/standards.md"><img src="https://img.shields.io/badge/protocols-MCP%20%C2%B7%20A2A%20%C2%B7%20AG--UI-1a73e8?style=flat-square" alt="MCP, A2A, and AG-UI" /></a>&nbsp;<a href="docs/guides/installation.md"><img src="https://img.shields.io/badge/database-SQLite%20%C2%B7%20PostgreSQL-188038?style=flat-square" alt="SQLite and PostgreSQL" /></a></p>
+
+<br />
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="docs/assets/readme/workbench-dark.webp" />
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/readme/workbench-light.webp" />
+  <img src="docs/assets/readme/workbench-tour.gif" alt="Maya opens a review email from Workbench, checks slide 2 in Drive, replies in Chat and joins Ivy’s live presentation in Meet." width="100%" />
+</picture>
+
+<sub>From Workbench to Meet in 15 seconds. Open the email, check the slides in Drive, then join the call from Chat.</sub>
+
+</div>
+
+<br />
+
+## Why we built this
+
+Most work spans multiple apps. Files live in one place, conversations in another, and tasks somewhere else. Bringing a teammate or an agent up to speed often means gathering links and explaining things you've already written down.
+
+We built Open Workspace so people and agents can work from the same context.
+
+All apps share a common identity and permission model. Projects bring related files, conversations, meetings, and tasks into one view.
+
+Open Workspace keeps your **private knowledge base** up to date as you work. The search index helps you find the original discussion. The ontology defines how projects, tasks, and people relate. The knowledge graph records those connections and links them to their sources.
+
+An agent can spot an open task, find the relevant discussion, and draft a follow-up before you ask. It can only use sources it has permission to read. **You decide what to send.**
+
+<p align="center">
+  <img src="docs/assets/readme/illustration-knowledge-cycle.png" alt="Workspace updates feed the search index and the knowledge graph. An agent retrieves authorized sources and prepares a draft for you to review." width="680" />
+</p>
+
+**Your workspace, your data, your choice of models.**
+
+Self-host Open Workspace, connect your own models or external agents, or run it without AI entirely.
+
+---
+
+## A quick tour
+
+### Projects give people and agents shared context
+
+Each [project](modules/projects/README.md) is a focused view of your workspace. It brings together files, conversations, tasks, calendar events, and [approvals](modules/approvals/README.md). Everything stays in its original app, with its existing permissions.
+
+These connections form a subgraph of your workspace’s knowledge graph. You and your agents can work from the same project context, trace decisions back to their sources, track progress, and [prepare reports](docs/guides/trial-and-demo.md).
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/projects-gantt-dark.webp" />
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/projects-gantt-light.webp" />
+    <img src="docs/assets/readme/projects-gantt-light.webp" alt="Project Gantt schedule with milestones, dependencies, deadlines, and linked approvals" width="100%" />
+  </picture>
+</p>
+
+### Seven Office editors, powered by Univer
+
+Docs, pageless Smart Docs, Sheets, Slides, Smart Tables, Whiteboards, and PDFs all run natively inside the workspace on the [Univer Office SDK](https://github.com/dream-num/univer). Real-time collaboration, threaded comments, version history, private document worktrees, and `.docx` / `.xlsx` / `.pptx` / `.pdf` import and export work out of the box.
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/assets/readme/office-sheets.webp" alt="Univer Sheets running a sales performance model with live charts and attainment calculations" width="100%" />
+      <br /><sub><strong>Sheets</strong> — formulas, charts, conditional formatting, and Excel interop</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/assets/readme/office-smart-tables.webp" alt="Smart Tables cash collection dashboard with KPI cards, bar charts, and donut charts" width="100%" />
+      <br /><sub><strong>Smart Tables</strong> — structured tables, dashboards, and 1:1 linked Forms</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/assets/readme/office-whiteboard.webp" alt="Whiteboard canvas with project kickoff milestones and sticky notes" width="100%" />
+      <br /><sub><strong>Whiteboard</strong> — freeform canvas, sticky notes, and mind maps</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/assets/readme/office-slides.webp" alt="Slides presentation editor with slide filmstrip and speaker notes" width="100%" />
+      <br /><sub><strong>Slides</strong> — slide decks, speaker notes, and presentation mode</sub>
+    </td>
+  </tr>
+</table>
+
+### Visual cross-app workflows (`Flows`)
+
+Flows lets you wire workspace events, conditional branches, approval waits, incoming webhooks, external connectors, and optional agent steps on [Open Workflow DSL 1.0](docs/standards.md). Every flow runs static checks before you turn it on, so missing inputs or broken references show up in the editor instead of failing silently in production.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/flows-dark.webp" />
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/flows-light.webp" />
+    <img src="docs/assets/readme/flows-light.webp" alt="Studio visual workflow builder displaying an approval-triggered branching flowchart" width="100%" />
+  </picture>
+</p>
+
+### Replaceable interface packs
+
+Teams already have muscle memory. Open Workspace ships a Google Workspace-style layout by default alongside a standalone Slack-style pack, both with light and dark themes plus English and Simplified Chinese ([docs/ui](docs/ui)). Here is the same team space in both packs:
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/assets/readme/pack-google-chat.webp" alt="Team chat space rendered in the default Google Workspace interface pack in light mode" width="100%" />
+      <br /><sub><strong>Google pack (Light)</strong> — default suite navigation and chat view</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/assets/readme/pack-slack-chat.webp" alt="The exact same team chat space rendered in the Slack interface pack in dark mode" width="100%" />
+      <br /><sub><strong>Slack pack (Dark)</strong> — left app rail and compact channel layout</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## People and AI agents under one roof
+
+<p align="center">
+  <img src="docs/assets/readme/illustration-agents.webp" alt="Teammates and friendly geometric companion agents collaborating at one shared desk under a single permission key" width="680" />
+</p>
+
+Connect a model to use Copilot across supported apps. Review proposed changes before they take effect.
+
+### Unified context across your workspace
+
+Your team’s files, messages, and meeting notes form a **private knowledge base** that stays up to date as you work.
+
+Use the **ontology** to define your business terms and how they relate. The **knowledge graph** shows which tasks belong to each project and who owns them, with links to the original sources.
+
+Save preferences for future conversations, like how you want weekly reports formatted. These notes stay private. You can edit or delete them anytime.
+
+<p align="center"><img src="docs/assets/readme/unified-context.png" width="680" alt="Search and the knowledge graph connect workspace content and linked external records to projects, agents, and workflows." /></p>
+
+### Data security and access control
+
+**Your organization controls where its data lives and who can access it.**
+
+Host files, search indexes, and AI models on your own infrastructure. Manage access by user, group, or department. Agents operate within the permissions you grant.
+
+Open Workspace supports **OpenID Connect** and **SAML 2.0** for single sign-on, **SCIM 2.0** for directory synchronization, and **OAuth 2.1** for application and agent authorization.
+
+<p align="center"><img src="docs/assets/readme/lena-commenter.png" width="100%" alt="The sharing dialog for Atlas Weekly Review shows Maya as Owner, Noah as Editor, and Lena as Commenter." /><br /><sub>Lena can comment on the report but can’t edit it.</sub></p>
+
+### MCP and CLI access
+
+HTTP, MCP, the `ows` CLI, and Flows use the same [capability catalog](docs/guides/mcp.md), permission checks, and audit log. The catalog lists which interfaces support each operation.
+
+External agents connect to `POST /workspace-api/mcp` over Streamable HTTP. Administrators manage client access in **Admin → Security → App access control**. Users can revoke a connection in **My agents**.
+
+From the repository root, run `pnpm ows` to connect to an existing workspace. Replace `https://workspace.example.com` with your server URL.
+
+```sh
+pnpm ows login --server https://workspace.example.com
+pnpm ows drive file list
+pnpm ows events tail
+pnpm ows --help
+```
+
+<details>
+<summary><strong>Packages and <code>ows</code> commands</strong></summary>
+
+<br />
+
+The first npm beta will offer two packages. Both include the `ows` command, so you only need one.
+
+- **Host a workspace** with `openworkspace.io`. It includes the server, web apps, and CLI. Run `ows start` to launch it.
+- **Connect to an existing workspace** with `@openworkspace.io/cli`. Sign in with `ows login --server https://workspace.example.com`.
+
+Host commands such as `ows service install` require the full package. The TypeScript client and extension SDK are available from source.
+
+- **Remote workspace client:** `ows login` / `logout` / `status` / `whoami`, `ows capabilities`, `ows <module> <noun> <verb>` (mapped directly from the server catalog), `ows call <id>`, `ows files [upload|download]`, `ows sites [push|publish]`, `ows task <id> [--wait]`, `ows request wait <id>`, `ows events tail`, `ows skills [list|get]`, `ows setup`.
+- **Server & host operations:** `ows start`, `ows install`, `ows service install`, `ows https init|renew|export|trust|enroll`, `ows firewall [rules|show|watch]`, `ows backup` / `backup verify` / `restore`, `ows upgrade [--check|--rollback|status]`, `ows license set`, `ows admin first <email>`, `ows account recover <email>`, `ows add mail|chat|media|recorder|speech|llm`, and cluster commands (`ows cluster enable|status`, `ows init`, `ows token create`, `ows join`, `ows status`, `ows leave`, `ows node remove`, `ows lb nginx|haproxy`).
+
+</details>
+
+---
 
 ## What's included
 
-| Product | What it covers |
+| Area | What you get |
 | --- | --- |
-| **Drive** | My Drive, Shared Drives, projects, Google Drive-style search syntax, resumable chunked uploads, file parts, covers, sensitivity labels, retention rules and legal holds, non-destructive image editor, and Nextcloud mounting. |
-| **Office** | Seven editors built on Univer SDK **1.6.0** (Docs, Smart Docs, Sheets, Slides, Smart Tables, Whiteboards, and PDFs) with real-time collaboration, comments, version history, private document worktrees, and `.docx`/`.xlsx`/`.pptx`/`.pdf` import and export. |
-| **Meet** | Video meetings with screen sharing, picture-in-picture, live captions, multi-track recording, speech transcription, cited AI meeting minutes, and optional agent hosting. |
-| **Chat** | Direct messages, group chats, spaces, threads, Drive-backed files, voice messages, screen capture and recording, automatic translation, space agents, and bridges for Slack, Feishu/Lark, DingTalk, WeCom, Discord, Microsoft Teams, Google Chat, and incoming webhooks. |
-| **Mail** | Unified webmail (conversations, labels, search) over four backends: the native self-hosted Apache-2.0 Rust mail engine (`open-workspace-mail`), Gmail, Microsoft 365, and IMAP/SMTP, plus IMAP mail import. |
-| **Calendar, Tasks & Contacts** | Calendars, availability, invitations, and coexistence with Google Calendar, Microsoft 365, and CalDAV; Tasks linked to meetings, chat, and flows; personal Contacts with vCard import and CardDAV. |
-| **Decisions & Approvals** | Working decisions (questions, versioned options, pinned materials, bitemporal evidence with PROV-O lineage, one-click non-voting stances, rationale, linked actions) alongside versioned approval templates, conditional/DoA chains, and file locking. |
-| **Sites & Forms** | No-code team sites (drafts, previews, releases, Sheets bindings) and Forms bound 1:1 to Smart Tables with four-tier audience isolation. |
-| **Flows** | Visual cross-app workflow builder on Open Workflow DSL 1.0 with pre-run checks, approval waits, incoming webhooks, data connectors, and agent steps. |
-| **Copilot, Workspace Agent & Knowledge** | Embedded Copilot and a personal Workspace Agent per user with pending-change review and prompt-injection defense; unified full-text (`FTS5`/`tsvector`) and vector (`sqlite-vec`/`pgvector`) search, research notebooks, `schema.org`-aligned ontology, bitemporal knowledge graph, unified model routing, privacy-safe learning exports (never evaluating individuals), and C2PA / GB 45438-2025 / EU AI Act disclosure marking. |
-| **Admin & Platform** | Built-in accounts (passkeys & passwords), OIDC SSO, SCIM 2.0, OAuth 2.1, multi-organization management, department trees, dynamic groups, audit logs, 19 languages, data regions, portal embedding (`embed/picker`, `embed/editor`), brand customization, and replaceable interface packs (Google Workspace layout by default; [docs/ui](docs/ui)). |
+| **Drive** | My Drive, Shared Drives, Drive-style search syntax, resumable chunked uploads, file covers, sensitivity labels, retention rules and legal holds, a non-destructive image editor, and Nextcloud mounting. |
+| **Office** | Docs, Smart Docs, Sheets, Slides, Smart Tables, Whiteboards, and PDFs on the Univer Office SDK with real-time editing, comments, version history, private worktrees, and Office/PDF conversion. |
+| **Projects & Approvals** | [Projects](modules/projects/README.md) with milestones, Gantt schedules, linked chats and files, relationship graphs, [Approvals](modules/approvals/README.md), and progress reports or retrospectives (with or without AI). |
+| **Chat** | DMs, group chats, spaces, threads, Drive-backed files, voice messages, screen capture, auto-translation, space agents, and bridges for Slack, Feishu/Lark, DingTalk, WeCom, Discord, Teams, Google Chat, and webhooks. |
+| **Meet** | Video calls, screen sharing, picture-in-picture, live captions, multi-track recording, speech transcription, cited AI minutes, and optional agent hosting. |
+| **Mail** | Unified webmail with conversations, labels, and search over four backends: the native Apache-2.0 Rust mail engine (`open-workspace-mail`), Gmail, Microsoft 365, or IMAP/SMTP (plus IMAP migration). |
+| **Calendar, Tasks & Contacts** | Shared calendars, availability, and coexistence with Google Calendar, Microsoft 365, and CalDAV; Tasks linked across meetings, chat, and flows; Contacts with vCard import and CardDAV. |
+| **Sites & Forms** | Team sites with drafts, previews, releases, and Sheets bindings; Forms mapped 1:1 to Smart Tables with four-tier audience isolation. |
+| **Flows** | Visual cross-app workflow builder on Open Workflow DSL 1.0 with pre-run checks, approval waits, webhooks, connectors, and agent steps. |
+| **Knowledge & AI** | Full-text (`FTS5` / `tsvector`) and vector (`sqlite-vec` / `pgvector`) search, research notebooks, `schema.org` ontology, bitemporal knowledge graph, unified model routing, privacy-safe learning exports (never scoring individuals), and C2PA / GB 45438-2025 / EU AI Act marking. |
+| **Admin & Platform** | Built-in accounts (passkeys & passwords), OIDC SSO, SCIM 2.0, OAuth 2.1, multi-org management, department trees, dynamic groups, audit logs, data regions, portal embedding (`embed/picker`, `embed/editor`), branding, and replaceable interface packs. |
 
-## Built on open standards
+<details>
+<summary><strong>Preview the Drive &amp; full app launcher</strong></summary>
 
-Open Workspace keeps one internal data model and aligns with or exchanges open standards at its boundaries ([docs/standards.md](docs/standards.md)):
+<br />
+
+<p align="center">
+  <img src="docs/assets/readme/drive-apps.webp" alt="Drive file view with the full grouped Open Workspace app launcher menu open" width="100%" />
+</p>
+
+</details>
+
+<details>
+<summary><strong>Open standards supported at the boundaries</strong> (<a href="docs/standards.md">docs/standards.md</a>)</summary>
+
+<br />
+
+Open Workspace maintains one internal data model and exchanges open standards at its edges:
 
 | Area | Standards |
 | --- | --- |
 | **Agent & API protocols** | `MCP` (`2025-03-26`), `A2A` (`1.0`), `AG-UI` (`1.0`), `OpenAPI 3.1`, `CloudEvents 1.0`, `Standard Webhooks` |
-| **Decisions, ontology & provenance** | `W3C PROV-O`, `W3C Web Annotation` (`RFC 8118`, `RFC 7111`, `Media Fragments 1.0`), `schema.org`, `IBIS`, `OMG DMN` |
+| **Evidence, ontology & provenance** | `W3C PROV-O`, `W3C Web Annotation` (`RFC 8118`, `RFC 7111`, `Media Fragments 1.0`), `schema.org` |
 | **Workflows, tracing & ML datasets** | `Open Workflow DSL 1.0 (CNCF)`, `OCEL 2.0`, `XES (IEEE 1849-2023)`, `BPMN 2.0.2`, `W3C Trace Context`, `OpenTelemetry GenAI`, `Hugging Face TRL`, `OpenAI DPO`, `Croissant-RAI` |
 | **Content provenance & supply chain** | `C2PA 2.1 (JUMBF)`, `GB 45438-2025 (AIGC)`, `EU AI Act Art. 50`, `CycloneDX SBOM` |
 | **Identity & collaboration interop** | `OAuth 2.1`, `OIDC 1.0`, `SCIM 2.0`, `SAML 2.0 SP`, `JMAP` / `IMAP` / `SMTP`, `CalDAV` / `iCalendar`, `CardDAV` |
 
+</details>
+
+---
+
 ## Quick start
 
-Requires **Node.js 24+** and **pnpm 12.29.0**.
+<p align="center">
+  <img src="docs/assets/readme/illustration-selfhost.webp" alt="A single compact self-hosted machine connecting a team's laptops, phones, databases, and terminal tools" width="640" />
+</p>
+
+Requires **Node.js 24.7.0 or later** and **pnpm 12.29.0**.
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm start
 ```
 
-The first terminal install offers optional [local meeting recording](docs/guides/installation.md#local-recording). Enter skips the download. Run `pnpm recorder:install` later to add the tools. Only a deployment administrator can allow recording across organizations.
+That builds the client if needed, initializes SQLite in `.data/`, brings up the workspace in multi-user accounts mode with built-in Chat and local companion services (Meet media, call voice, optional recording, and file covers), and prints a one-time setup link in your terminal.
 
-`pnpm start` builds if needed and starts the full workspace in multi-user accounts mode with SQLite in `.data/`, built-in Chat, and auto-managed local Meet media, call-voice, optional recording and file-cover companion services, printing the one-time setup link on first run.
-
-| Command | What it does |
-| --- | --- |
-| `pnpm start` | Build if needed and start the full workspace (picks the first free port in `3010–3030`). |
-| `pnpm start --https` | Auto-detect your private LAN IPv4 (or pass `--ip <ipv4>`), initialize a local HTTPS CA in `.data/lan-https/`, and serve `https://<ip>:<port>` so cameras, microphones, passkeys, and **Admin › HTTPS and device trust** work across devices. Add `--trust` to trust the local root CA on macOS, Windows, or Linux. |
-| `pnpm start --minimal` | Start without local Meet media, call-voice, recording or file covers. |
-| `pnpm start --no-recorder` | Skip just the local recorder for this run. Use `WORKSPACE_LOCAL_RECORDER=off pnpm install` to skip [recording tools](docs/guides/installation.md#local-recording) and persist that choice. |
-| `pnpm start --only <list>` | Start core plus only the named features (or `--without <list>` to omit features). |
-| `pnpm start --fresh` | Start with a clean temporary directory (`.data/fresh-*`) to test first-run setup without touching `.data/`. |
-| `pnpm start --local` | Start in single-user local mode (`WORKSPACE_AUTH=local`) with no sign-in required. |
-| `pnpm dev` | Start Vite and the API server together with hot reload (supports `--accounts`, `--local`, `--fresh`, `--open`, `--no-covers`, `--port`; also `pnpm dev:web` for frontend only and `pnpm serve` for API only). |
-
-Pass `--open` to launch the setup link or workspace URL in your browser, `--port <number>` to pin a port, or `--help` for all flags. Variables in `.env.local` or your environment are loaded automatically.
+On your first install, the terminal asks if you want to download optional [local meeting recording tools](docs/guides/installation.md#local-recording). Press Enter to skip, or run `pnpm recorder:install` later. (Only a deployment administrator can turn recording on across organizations.)
 
 ### Run with Docker Compose
 
@@ -69,101 +258,97 @@ Pass `--open` to launch the setup link or workspace URL in your browser, `--port
 POSTGRES_PASSWORD=change-me docker compose up -d
 ```
 
-Builds and runs Open Workspace beside PostgreSQL at `http://localhost:3010`. Health endpoints `/workspace-api/health/live` and `/workspace-api/health/ready` respond without authentication. See [docs/guides/installation.md](docs/guides/installation.md) for production setup, backups, and reverse proxies.
+Starts Open Workspace alongside PostgreSQL on `http://localhost:3010`. Unauthenticated health checks are exposed at `/workspace-api/health/live` and `/workspace-api/health/ready`. See [docs/guides/installation.md](docs/guides/installation.md) for reverse proxies, TLS, and backup routines.
 
-## CLI & packages (`ows`)
+### Useful startup options
 
-Open Workspace provides one consistent CLI command (`ows`) across two package tiers, plus a typed HTTP client SDK:
+Pass `--open` to launch the setup link in your browser, `--port <number>` to pin a port, or `--help` for every flag. Environment variables in `.env.local` load automatically.
 
-| Package | Role | Binary |
-| --- | --- | --- |
-| **`@universpace/ows`** ([apps/server](apps/server/README.md)) | Full self-hosted server package (Web + API + Univer Server SDK + host operations + built-in CLI) for single-machine and cluster nodes. | `ows` |
-| **`@universpace/ows-cli`** ([apps/cli](apps/cli/README.md)) | Lightweight remote CLI client for developer laptops, scripts, and external AI agents (no server or frontend bundle). | `ows` |
-| **`@open-workspace/client`** ([packages/client](packages/client/package.json)) | Typed TypeScript SDK for calling workspace capabilities over HTTP. | — |
+| Command | What it does |
+| --- | --- |
+| `pnpm start` | Build if needed and start the full workspace on the first free port in `3010–3030`. |
+| `pnpm start --https` | Serve over LAN HTTPS (`https://<ip>:<port>`) with an auto-generated local CA in `.data/lan-https/` so cameras, microphones, passkeys, and **Admin › HTTPS and device trust** work across devices. Pass `--ip <ipv4>` to override detection, or `--trust` to trust the CA locally. |
+| `pnpm start --minimal` | Start the core workspace without local Meet media, call-voice, recording, or file covers. |
+| `pnpm start --no-recorder` | Skip the local recorder for this run (or set `WORKSPACE_LOCAL_RECORDER=off pnpm install` to persist). |
+| `pnpm start --only <list>` | Run core plus only the named features (or `--without <list>` to leave specific features out). |
+| `pnpm start --fresh` | Boot against a clean temporary directory (`.data/fresh-*`) to test first-run setup safely. |
+| `pnpm start --local` | Run in single-user local mode (`WORKSPACE_AUTH=local`) with no sign-in required. |
+| `pnpm dev` | Run Vite and the API server together with hot reload (supports `--accounts`, `--local`, `--fresh`, `--open`, `--no-covers`, `--port`; use `pnpm dev:web` or `pnpm serve` to run either side alone). |
 
-The subcommands and flags are identical in a source checkout and after package installation — only the prefix changes:
+### Sizing, storage, and optional services
 
-```sh
-# From a source checkout (development; `pnpm cli` also works for workspace & host commands)
-pnpm ows drive file list
-pnpm ows --help
+SQLite in `.data/` (`WORKSPACE_DATA`) runs out of the box with nothing else to install. Past 50 seats, switch to PostgreSQL 15+ via `WORKSPACE_DATABASE=postgres` and `WORKSPACE_DATABASE_URL` (`pnpm postgres` starts a local dev database, and `pnpm db:move` copies data over from SQLite). A single machine handles up to 300 seats. See the [hardware and database sizing guide](docs/guides/performance.md) for measured numbers.
 
-# With @universpace/ows or @universpace/ows-cli installed
-ows drive file list
-ows --help
-```
+Binary files live on local disk or any S3-compatible store (`pnpm storage:move`). Built-in passkeys and passwords handle authentication by default, with OpenID Connect SSO (`WORKSPACE_AUTH=oidc`) and SCIM 2.0 ready when you want them ([.env.example](.env.example), [docs/guides/accounts.md](docs/guides/accounts.md)). Fresh installs turn on every module, and you can pare them down anytime with `pnpm features --list`, `--only office,mail`, `--without chat,meet`, `--all`, or `--interactive` (stored in git-ignored `workspace.features.json`).
 
-### Common `ows` commands
+<details>
+<summary><strong>Optional companion services (<code>services/</code>)</strong></summary>
 
-- **Workspace client (remote HTTP API):** `ows login` / `logout` / `status` / `whoami`, `ows capabilities`, `ows <module> <noun> <verb>` (dynamically mapped from the server catalog), `ows call <id>`, `ows files [upload|download]`, `ows sites [push|publish]`, `ows task <id> [--wait]`, `ows request wait <id>`, `ows events tail`, `ows skills [list|get]`, `ows setup`.
-- **Host & server operations (on the server machine):** `ows start`, `ows install`, `ows service install`, `ows https init|renew|export|trust|enroll`, `ows firewall [rules|show|watch]`, `ows backup` / `backup verify` / `restore`, `ows upgrade [--check|--rollback|status]`, `ows license set`, `ows admin first <email>`, `ows account recover <email>`, `ows add mail|chat|media|recorder|speech|llm`, and cluster commands (`ows cluster enable`, `ows cluster status`, `ows init`, `ows token create`, `ows join`, `ows status`, `ows leave`, `ows node remove`, `ows lb nginx|haproxy`).
-- **Help & version:** Every command and subcommand supports `--help` / `-h` (or `ows help <command>`) and `ows --version` / `-v`.
+<br />
 
-### MCP endpoint for external agents
+Heavy runtimes stay out of the core install and connect by URL ([decision 0016](docs/decisions/0016-heavy-work-optional-and-queued.md)):
 
-External MCP clients (Claude Code, Codex, OpenClaw, and others) connect to `POST /workspace-api/mcp` over Streamable HTTP with OAuth 2.1 (`PKCE` / dynamic registration) under the user's own permissions, governed by **Admin › Security › App access control** and revocable in **My agents**. See [docs/guides/mcp.md](docs/guides/mcp.md).
+- **Calls & media:** [`services/media`](services/media/README.md) (mediasoup SFU), [`services/call-voice`](services/call-voice/README.md) (call audio for captions & agents), [`services/recorder`](services/recorder/README.md) (FFmpeg multi-track recording), [`services/turn`](services/turn/README.md) (WebRTC TURN relay).
+- **Covers & local AI:** [`services/covers`](services/covers/README.md) (headless browser file covers; bare-metal setup via `pnpm covers`), [`services/speech`](services/speech/README.md) (private CPU speech recognition via sherpa-onnx), [`services/llm`](services/llm/README.md) (private CPU models via node-llama-cpp).
+- **Native mail & large-scale search:** [`services/mail`](services/mail/README.md) (native Apache-2.0 Rust mail engine `open-workspace-mail`), [`services/mail-import`](services/mail-import/README.md) (IMAP migration), [`services/opensearch`](services/opensearch/README.md) (optional keyword-ranking offload for multi-million-passage deployments; built-in SQLite `FTS5`/`sqlite-vec` and PostgreSQL `tsvector`/`pgvector` cover full-text and vector search out of the box).
 
-## Configuration, storage & optional services
+</details>
 
-- **Accounts & SSO:** `pnpm start` defaults to built-in multi-user accounts (passkeys & passwords). OpenID Connect SSO (`WORKSPACE_AUTH=oidc`) and SCIM 2.0 are also supported, and `--local` runs single-user mode without sign-in. See [.env.example](.env.example) and [docs/guides/accounts.md](docs/guides/accounts.md).
-- **Database & blob storage:** Uses SQLite in `.data/` (`WORKSPACE_DATA`) by default with nothing to install. Switch to PostgreSQL 15+ with `WORKSPACE_DATABASE=postgres` and `WORKSPACE_DATABASE_URL` (`pnpm postgres` starts a local dev instance; `pnpm db:move` migrates from SQLite). Binary files live on local disk or any S3-compatible store (`pnpm storage:move`).
-- **Customizing installed features:** `pnpm install` enables all 29 built features by default with no prompts. Customize with `pnpm features --only office,mail`, `pnpm features --without chat,meet`, `pnpm features --all`, `pnpm features --list`, or `pnpm features --interactive` (stored in git-ignored `workspace.features.json`).
-- **Optional companion services (`services/`):** Heavy runtimes stay outside the main install and connect by URL ([decision 0016](docs/decisions/0016-heavy-work-optional-and-queued.md)):
-  - [`services/media`](services/media/README.md) (mediasoup audio/video forwarding), [`services/call-voice`](services/call-voice/README.md) (call audio for captions & agents), [`services/recorder`](services/recorder/README.md) (FFmpeg multi-track recording), [`services/turn`](services/turn/README.md) (WebRTC TURN relay).
-  - [`services/covers`](services/covers/README.md) (headless browser file covers; bare-metal setup via `pnpm covers`).
-  - [`services/speech`](services/speech/README.md) (private CPU speech recognition via sherpa-onnx), [`services/llm`](services/llm/README.md) (private CPU models via node-llama-cpp), [`services/mail`](services/mail/README.md) (native Apache-2.0 Rust mail engine `open-workspace-mail`), [`services/mail-import`](services/mail-import/README.md) (IMAP migration into `open-workspace-mail`).
-  - [`services/opensearch`](services/opensearch/README.md) (optional keyword-ranking offload for multi-million-passage deployments; built-in SQLite `FTS5`/`sqlite-vec` and PostgreSQL `tsvector`/`pgvector` provide complete full-text and vector search out of the box).
+---
 
 ## Development & verification
 
 ```sh
 pnpm check       # Type-check client & server, package boundaries, migrations, schemas, capabilities, links, licenses, messages, tokens
-pnpm test:unit   # Run server and script unit tests with Node's test runner
+pnpm test:unit   # Run server and script unit tests with Node's built-in test runner
 pnpm build       # Production build + 100 KB gzip initial bundle budget check + third-party license notices
-pnpm test:e2e    # End-to-end Playwright suite on the production build
-pnpm verify      # Run all four checks above in order
+pnpm test:e2e    # End-to-end Playwright suite against the production build
+pnpm verify      # Run all four checks in order
 ```
 
-Other workspace scripts in [package.json](package.json): `pnpm covers`, `pnpm extensions`, `pnpm new:module`, `pnpm modules`, `pnpm postgres`, `pnpm db:move`, `pnpm storage:move`, `pnpm admin:first`, `pnpm account:recover`, `pnpm build:client`, `pnpm test:client`, `pnpm sbom`, `pnpm bench:300`, `pnpm test:capacity`, `pnpm eval:agent-host`, `pnpm stability:baseline`, `pnpm stability:freeze`.
+<details>
+<summary><strong>Repository layout and extra workspace scripts</strong></summary>
 
-### Repository layout
+<br />
 
-Open Workspace is organized as a modular pnpm workspace:
+Open Workspace is a modular pnpm monorepo:
 
 - `platform/` — Shared contracts (`core`), localization (`intl`), client shell & UI (`client-core`), server host & execution pipeline (`server-core`), and dual-database SQL/migrations (`database`).
-- `modules/` — Domain modules (`drive`, `office`, `meet`, `chat`, `mail`, `calendar`, `todos`, `contacts`, `decisions`, `approvals`, `sites`, `forms`, `automation`, `copilot`, `knowledge`, `models`, `admin`, `identity`, `organization`, `authorization`, and supporting modules), each with its own contracts, server, and client packages.
+- `modules/` — Domain modules (`drive`, `office`, `meet`, `chat`, `mail`, `calendar`, `todos`, `contacts`, `projects`, `approvals`, `sites`, `forms`, `automation`, `copilot`, `knowledge`, `models`, `admin`, `identity`, `organization`, `authorization`, and supporting modules), each keeping its own contracts, server, and client packages.
 - `protocols/` — `http` (OpenAPI), `mcp`, `a2a`, and `ag-ui` adapters.
 - `connectors/` — Storage, Nextcloud, and external chat platform connectors.
 - `apps/` — Entry points (`web`, `api`, `cli`, `server`, `sdk`).
-- `interfaces/` — Replaceable UI packs (`interfaces/google` by default) and design tokens.
+- `interfaces/` — Replaceable UI packs (`interfaces/google` by default, plus `interfaces/slack`) and design tokens.
 - `services/` — Optional companion services outside the core install.
 - `embed/` & `packages/client/` — Embeddable picker/editor frames and the typed HTTP client SDK.
 
-On mobile screens, every editor opens in Univer's mobile layout while keeping a desktop switch in the account menu. Interface icons use [Material Symbols](https://fonts.google.com/icons) (Apache-2.0, regenerated via `node scripts/icons.mjs`) and [Lucide](https://lucide.dev) (ISC).
+On phones, the account menu lets you switch to the desktop layout; see [mobile editor support](docs/design/clients.md#1-form-factors-in-the-page) for per-device controls. Interface icons come from [Material Symbols](https://fonts.google.com/icons) (Apache-2.0, regenerated via `node scripts/icons.mjs`) and [Lucide](https://lucide.dev) (ISC).
+
+Additional scripts in [package.json](package.json): `pnpm covers`, `pnpm extensions`, `pnpm new:module`, `pnpm modules`, `pnpm postgres`, `pnpm db:move`, `pnpm storage:move`, `pnpm admin:first`, `pnpm account:recover`, `pnpm build:client`, `pnpm test:client`, `pnpm run sbom`, `pnpm bench:300`, `pnpm test:capacity`, `pnpm eval:agent-host`, `pnpm stability:baseline`, `pnpm stability:freeze`.
+
+</details>
+
+---
 
 ## Licenses
 
 Open Workspace source code is licensed under **Apache-2.0** ([LICENSE](LICENSE), [NOTICE](NOTICE), [decision 0085](docs/decisions/0085-apache-2-license.md)).
 
-Univer SDK packages (`@univerjs/*`, `@univerjs-pro/*`, `@univer-cli/*`) are licensed separately under Univer's own terms. This repository includes the Univer runtime development license shipped by [univer-workspace](https://github.com/dream-num/univer-workspace) ([decision 0007](docs/decisions/0007-development-license.md)), which works on `localhost` and `127.0.0.1` out of the box and rotates every 90 days (`pnpm license:sync`).
+Univer Office SDK packages (`@univerjs/*`, `@univerjs-pro/*`, `@univer-cli/*`) carry Univer's own license terms. This repository bundles the Univer development license from [univer-workspace](https://github.com/dream-num/univer-workspace) ([decision 0007](docs/decisions/0007-development-license.md)), which runs on `localhost` and `127.0.0.1` out of the box and rotates every 90 days (`pnpm license:sync`).
 
-For other origins (including LAN IPs) or multi-node collaboration, upload Univer's `.zip` (`license.txt` + `licenseKey.txt`) or `.json` in **Admin › Apps › Office import and export** for zero-downtime hot reload, or install it locally into git-ignored `.env.local`:
+For other origins (including LAN IPs) or multi-node collaboration, upload Univer's `.zip` (`license.txt` + `licenseKey.txt`) or `.json` in **Admin › Apps › Office import and export**, or store it locally in `.env.local` via `pnpm license:set ./license-univer.zip` or `ows license set --file ./license-univer.zip`. Check expiry with `pnpm license:status` (without printing secrets) or revert with `pnpm license:clear`.
 
-```sh
-pnpm license:set ./license-univer.zip   # or: ows license set --file ./license-univer.zip
-pnpm license:status                     # inspect expiry and host scope without printing secrets
-pnpm license:clear                      # revert to the bundled development license
-```
+---
 
 ## Documentation
 
-| Document | Answers |
+| Document | Covers |
 | --- | --- |
 | [docs/README.md](docs/README.md) | Full document index and documentation rules |
 | [docs/architecture.md](docs/architecture.md) | Target architecture, current state, and module boundaries |
 | [docs/roadmap.md](docs/roadmap.md) | Work packages, status, and Phase 1 / Phase 2 boundary |
 | [docs/standards.md](docs/standards.md) | Aligned and exchanged open standards and mappings |
-| [docs/glossary.md](docs/glossary.md) | Canonical definitions for decisions, evidence, policies, and cross-system work |
+| [docs/glossary.md](docs/glossary.md) | Canonical terms for decisions, evidence, policies, and cross-system work |
 | [docs/guides](docs/guides) | Installation, accounts, MCP, external automation, across-systems workflows, operations, trial & demo, extending |
 | [docs/ui](docs/ui) | Default client specification, menus, covers, and WCAG 2.2 AA accessibility |
 | [docs/decisions](docs/decisions) | Architecture decision records (ADRs) |

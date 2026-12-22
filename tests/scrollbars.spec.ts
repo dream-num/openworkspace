@@ -1,5 +1,5 @@
 import { expect, test as base, type Locator, type Page } from "@playwright/test";
-import { startEmpty } from "./support/workspace";
+import { offerMailbox, startEmpty } from "./support/workspace";
 
 const test = base.extend<{ threadRoute: string }>({
   threadRoute: async ({ request }, use) => {
@@ -109,17 +109,9 @@ test("collapsing task lists clears the thumb under a stationary pointer", async 
 
 for (const pack of ["google", "slack"]) {
   test(`${pack} Mail keeps long labels clear of actions and the scrollbar`, async ({ page }) => {
-    const mailbox = "reader@example.test";
     const name = "InternationalPartnershipsRoadmap";
     const labels = Array.from({ length: 20 }, (_, id) => ({ id: String(id), name: name + id, unread: 12 }));
-    await page.route("**/capabilities/mail.status.get", route => route.fulfill({ json: { mode: "connected", configured: true, ready: true, selfHosted: true } }));
-    await page.route("**/capabilities/mail.mailbox.list", route => route.fulfill({ json: { mailboxes: [{
-      address: mailbox, name: "Reader", provider: "native", kind: "personal", rights: { read: true, sendAs: true, manage: false },
-      abilities: [{ ability: "labels", available: true }, { ability: "counts", available: true }],
-    }] } }));
-    await page.route("**/capabilities/mail.folder.list", route => route.fulfill({ json: { folders: [], labels } }));
-    await page.route("**/capabilities/mail.message.search", route => route.fulfill({ json: { mailbox, messages: [], total: 0, position: 0 } }));
-    await page.route("**/capabilities/mail.mailbox.watch", route => route.fulfill({ json: { every: 90000, until: Date.now() + 90000 } }));
+    await offerMailbox(page, labels);
     await page.goto(`/?pack=${pack}#/mail`);
     const nav = page.locator(".ml-nav");
     const list = nav.locator(".ow-sidebar-list");

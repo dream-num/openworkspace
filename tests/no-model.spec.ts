@@ -1,11 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openAccountSettings } from "./support/workspace";
 import { expandAdmin, openAdminPage } from "./support/admin";
 import { api, call, closeAccounts, PAGE, prepareAccounts, visit, workIn, workTogetherInNewOrganization } from "./support/accounts";
 
 /*
  * Work without a model (AP7; AGP-072, AGP-073, AGP-AT-01), as a person sees it. In an organization of her own, where
  * no AI feature was ever turned on, Hedy's outside agent makes a sheet and writes 12, 34 and a sum; she finds what it
- * did in My agents; Copilot tells her once, with the reason, that it cannot answer yet; and Admin › AI models shows
+ * did in My agents; a direct Copilot link explains why it cannot answer yet; and Admin › AI models shows
  * that the workspace made no model call, with this month's cost at nothing on every line. The server side of the same
  * scenario, over HTTP and MCP on both databases, is apps/api/src/no-model.test.ts.
  */
@@ -30,7 +31,7 @@ async function connect(hedy: Page, name: string, workspace: string) {
   return tokens.access_token;
 }
 
-test("an outside agent makes a sheet where no model is configured; Copilot says it cannot answer yet, and no model was called", async ({ browser }) => {
+test("an outside agent makes a sheet where no model is configured; only a direct Copilot link shows why it cannot answer, and no model was called", async ({ browser }) => {
   const [hedy] = accounts;
   const stamp = Date.now();
   const name = `OpenClaw ${stamp}`;
@@ -56,25 +57,22 @@ test("an outside agent makes a sheet where no model is configured; Copilot says 
     // My agents › Activity names the agent and what it did for her.
     await hedy.setViewportSize({ width: 1440, height: 900 });
     await visit(hedy, "#/files");
-    await hedy.getByRole("button", { name: /^Account: Hedy Lamarr/ }).click();
-    await hedy.getByRole("link", { name: "My agents", exact: true }).click();
-    await expect(hedy.getByRole("heading", { name: "My agents", level: 1 })).toBeVisible();
+    await openAccountSettings(hedy, "Permissions & approvals");
+    await expect(hedy.getByRole("heading", { name: "Permissions & approvals", level: 1 })).toBeVisible();
     await expect(hedy.getByRole("region", { name, exact: true })).toBeVisible();
-    await hedy.getByRole("tab", { name: "Activity", exact: true }).click();
-    const did = hedy.getByRole("list", { name: "Activity", exact: true }).locator(".ma-task").filter({ hasText: name });
+    await hedy.getByRole("link", { name: "Activity log", exact: true }).click();
+    const did = hedy.getByRole("list", { name: "Activity log", exact: true }).locator(".ma-task").filter({ hasText: name });
     await expect(did.first().locator("summary")).toContainText(`${name} did this for you`);
     await expect(did.filter({ hasText: sheetName }).first()).toBeVisible();
 
-    // Copilot needs a model: it says so once, plainly, and the rest of the page goes on.
-    await visit(hedy, "#/files");
-    await hedy.locator('button[data-panel="copilot"]').click();
-    const side = hedy.getByRole("complementary", { name: /^Ask / });
-    const unavailable = side.getByRole("alert").filter({ hasText: "Copilot can't answer yet." });
+    // Settings and the history of outside agents survive. A direct bookmark explains the missing feature.
+    await expect(hedy.locator('button[data-panel="copilot"]')).toHaveCount(0);
+    await visit(hedy, "#/copilot");
+    const unavailable = hedy.getByRole("alert").filter({ hasText: "Copilot can't answer yet." });
     await expect(unavailable).toHaveCount(1);
     await expect(unavailable).toContainText("Admin");
-    await expect(side.getByRole("textbox", { name: /^Ask / })).toBeDisabled();
+    await expect(hedy.getByRole("textbox", { name: /^Ask / })).toBeDisabled();
     await test.info().attach("no-model-copilot-1440.png", { body: await hedy.screenshot(), contentType: "image/png" });
-    await hedy.locator('button[data-panel="copilot"]').click();
 
     // Admin › AI models: no call was made, and this month's cost is nothing on every line (AGP-073).
     await visit(hedy, "#/admin");
@@ -120,10 +118,10 @@ test("BP70 Part P.3 without a model: AI pages/tabs hidden, approval due today P0
   expect(hedyUserId).toBeTruthy();
 
   try {
-    // 1. Account menu hides "What of my work was used for learning"; deep-linking `#/my-learning` renders clean no-model notice.
+    // 1. Personal settings hide "What of my work was used for learning"; deep-linking `#/my-learning` renders clean no-model notice.
     await visit(hedy, "#/files");
-    await hedy.getByRole("button", { name: /^Account: Hedy Lamarr/ }).click();
-    await expect(hedy.getByRole("link", { name: "My agents", exact: true })).toBeVisible();
+    await openAccountSettings(hedy);
+    await expect(hedy.getByRole("link", { name: "Permissions & approvals", exact: true })).toBeVisible();
     await expect(hedy.getByRole("link", { name: "What of my work was used for learning", exact: true })).toHaveCount(0);
 
     await visit(hedy, "#/my-learning");
@@ -234,7 +232,7 @@ test("BP70 Part P.3 without a model: AI pages/tabs hidden, approval due today P0
     await expect(diagNotice).toContainText(/no AI model is configured/i);
     await expect(hedy.getByRole("button", { name: "Ask the secretary" })).toHaveCount(0);
 
-    // 5. Part N: Outside agent staged sheet edit -> reachable in My agents › Pending changes -> inspect & confirm in UI without any model!
+    // 5. Part N: Outside agent staged sheet edit -> reachable in Permissions & approvals › Pending changes -> inspect & confirm in UI without any model!
     const allSettings = await call<{ key: string; effective: { value?: unknown }; own?: { value?: unknown; version: number } }[]>(
       hedy,
       "admin.setting.list",
@@ -264,11 +262,13 @@ test("BP70 Part P.3 without a model: AI pages/tabs hidden, approval due today P0
     });
     expect(writeRes.ok(), await writeRes.text()).toBe(true);
 
-    // Main sheet stays untouched until Hedy confirms via My agents › Pending changes!
+    // Main sheet stays untouched until Hedy confirms via Permissions & approvals › Pending changes!
     const beforeConfirm = await call<{ values: unknown[][] }>(hedy, "office.sheet.read", { id: sheet.id });
     expect(JSON.stringify(beforeConfirm.values)).not.toContain("Desks");
 
-    await visit(hedy, "#/agents/pending");
+    await visit(hedy, "#/files");
+    await openAccountSettings(hedy, "Permissions & approvals");
+    await hedy.getByRole("link", { name: "Pending changes", exact: true }).click();
     const pendingCard = hedy.getByTestId("agents-pending-changes").locator("li[data-pending-id]", { hasText: sheetName }).first();
     await expect(pendingCard).toBeVisible();
     const pendingId = await pendingCard.getAttribute("data-pending-id");

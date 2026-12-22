@@ -5,7 +5,7 @@ import {
   formatDepartmentPath, mapScimDepartmentPath, normalizeDepartmentName, type Department,
 } from "@open-workspace/core/departments";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { administers, type Member } from "@open-workspace/core/organization";
+import { administers, isStarterTeamMember, type Member } from "@open-workspace/core/organization";
 import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import type { DepartmentChatSpaces } from "@open-workspace/server-core/chat-posts";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
@@ -244,7 +244,7 @@ export function createScimDirectory(options: {
         repository.allMemberDepartments(workspace),
       ]);
       const displayPaths = buildDisplayPathMap(depts);
-      return members.map((member) => {
+      return members.filter(member => !isStarterTeamMember(member)).map((member) => {
         const assigned = deptMap.get(member.userId);
         return toScimUser({
           ...member,
@@ -254,24 +254,25 @@ export function createScimDirectory(options: {
     },
     async getMember(workspace, userId) {
       const member = await repository.member(workspace, userId);
-      return member ? enrichMember(workspace, member) : undefined;
+      return member && !isStarterTeamMember(member) ? enrichMember(workspace, member) : undefined;
     },
     async findMemberByEmail(workspace, email) {
       const target = email.trim().toLowerCase();
       const member = (await repository.members(workspace)).find((entry) => entry.email?.toLowerCase() === target);
-      return member ? enrichMember(workspace, member) : undefined;
+      return member && !isStarterTeamMember(member) ? enrichMember(workspace, member) : undefined;
     },
     async upsertMember(context, input, now) {
       const depthLimit = await depthLimitOf(context.workspace);
       const outcome = await repository.atomically(async (store) => {
         const current = await store.member(context.workspace, input.userId);
+        if (current && isStarterTeamMember(current)) throw new WorkspaceError("forbidden", "Sample teammates cannot be provisioned.");
         const nextRole = input.role ?? current?.role ?? "member";
         const nextState = input.state ?? current?.state ?? "active";
         if (current && nextState === "suspended") {
           await assertCanDeactivate(store, context.workspace, current);
         }
-        const wasSeat = current ? consumesSeat(current.role, current.state) : false;
-        const willBeSeat = consumesSeat(nextRole, nextState);
+        const wasSeat = current ? consumesSeat(current.role, current.state, current) : false;
+        const willBeSeat = consumesSeat(nextRole, nextState, current);
         if (!wasSeat && willBeSeat && seats) {
           await seats.assertSeatAvailable(store, context.workspace, 1);
         }

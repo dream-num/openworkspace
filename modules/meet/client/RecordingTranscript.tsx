@@ -15,7 +15,7 @@ import type { RecordingView, Transcript } from "@open-workspace/core/call-artifa
 import { RecordingMinutes } from "./RecordingMinutes";
 import { TranscriptPassages } from "./TranscriptPassages";
 import { useRecordingResult } from "./recording-result";
-import type { ReplayClocks } from "./recording-timeline";
+import { hasMeetingNotes, type ReplayClocks } from "./recording-timeline";
 
 function TranscriptStatus({ id, state }: { id: string; state: Transcript["state"] }) {
   const t = useT();
@@ -57,7 +57,7 @@ export function RecordingTranscript({ recording, clocks, media, play, compact }:
   recording: RecordingView; clocks: ReplayClocks; media: HTMLMediaElement | null; compact?: boolean; play(object: string, seconds: number): void;
 }) {
   const t = useT();
-  const notes = recording.marks.some(mark => mark.kind === "notes" || mark.kind === "privateNotes");
+  const notes = hasMeetingNotes(recording);
   const [expanded, setExpanded] = useState(!compact || notes);
   const owner = recording.you.role === "owner";
   const hasMicrophone = recording.tracks.some(track => track.source === "microphone");
@@ -159,7 +159,8 @@ export function RecordingTranscript({ recording, clocks, media, play, compact }:
         {result.revision > result.originalRevision && <Button disabled={pending} onClick={() => setRevision(result.revision - 1)}>{t("meet.transcript.previous")}</Button>}
         {result.revision < result.latestRevision && <Button disabled={pending} onClick={() => setRevision(result.revision + 1 === result.latestRevision ? undefined : result.revision + 1)}>{t("meet.transcript.next")}</Button>}
       </>}
-      {result.segments.length > 0 && <TranscriptPassages key={result.id + ":" + result.revision} transcript={result} clocks={clocks} media={media} play={play} refresh={refresh}/>}
+      {result.segments.length > 0 && <TranscriptPassages key={result.id + ":" + result.revision} transcript={result} clocks={clocks} media={media}
+        singleReplay={notes && recording.objects.length === 1} play={play} refresh={refresh}/>}
       {result.state === "ready" && (result.driveFile || driveLink) && (
         <p className="mr-transcript-drive">
           <a data-testid="transcript-drive-link" href={`#/file/${(driveLink ?? result.driveFile)!.file}`} target="_blank" rel="noopener noreferrer">

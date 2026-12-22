@@ -190,6 +190,6 @@ function ReviewChange({ pending, settled, submittedText }: { pending: string; su
   const changes = usePendingChanges([]);
   if (changes.loaded === undefined) return <LoadingBar label={t("copilot.loading")}/>;
   const items = changes.items.filter(item => item.id === pending);
-  if (!items.length) return <Button href="#/agent">{t("copilot.next.reviewChange")}</Button>;
+  if (!items.length) return <Button href="#/copilot/approvals">{t("copilot.next.reviewChange")}</Button>;
   return <PendingChangesPanel compact submittedText={submittedText} settled={settled} changes={{ ...changes, items, directEdits: [] }}/>;
 }

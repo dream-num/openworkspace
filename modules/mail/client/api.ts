@@ -1,4 +1,5 @@
 import type { GroupMailIdentity, HeldSend, MailPolicyQuery, MailPolicyUpdate, MailPolicyView } from "@open-workspace/mail-contracts";
+import { currentSession } from "@open-workspace/client-core/account";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import type { AnchorResolutionResult } from "@open-workspace/core/anchors";
 import type { PassageAnchorQuote } from "@open-workspace/core/knowledge";
@@ -38,6 +39,24 @@ export type RemoteImage = { index: number; type: string; content: string } | { i
 
 export const PAGE_SIZE = 50;
 
+export function canAddMailbox(status?: MailStatus) {
+  return Boolean(status?.connect?.some(option => option.available));
+}
+
+// The page, its rail and a person card can open together. Share only outstanding reads in the same session.
+function shareRead<T>(read: () => Promise<T>) {
+  const pending = new WeakMap<object, Promise<T>>();
+  return () => {
+    const session = currentSession();
+    if (!session) return read();
+    const active = pending.get(session);
+    if (active) return active;
+    const next = read().finally(() => pending.delete(session));
+    pending.set(session, next);
+    return next;
+  };
+}
+
 export const mailApi = {
   externalRules: (input: MailPolicyQuery) => callCapability<MailPolicyView>("mail.external.get", { ...input }),
   updateExternalRules: (input: MailPolicyUpdate) => callCapability<MailPolicyView>("mail.external.set", { ...input }),
@@ -46,8 +65,8 @@ export const mailApi = {
   saveSignature: (input: SignatureUpdate) => callCapability<SenderSignature>("mail.signature.update", input),
   vacation: (mailbox: string) => callCapability<VacationReply>("mail.vacation.get", { mailbox }),
   saveVacation: (input: VacationUpdate) => callCapability<VacationReply>("mail.vacation.update", input),
-  status: () => callCapability<MailStatus>("mail.status.get"),
-  mailboxes: async () => (await callCapability<{ mailboxes: Mailbox[] }>("mail.mailbox.list")).mailboxes,
+  status: shareRead(() => callCapability<MailStatus>("mail.status.get")),
+  mailboxes: shareRead(async () => (await callCapability<{ mailboxes: Mailbox[] }>("mail.mailbox.list")).mailboxes),
   search: (mailbox: string, query: SearchQuery & { folder?: MailFolder; label?: string }, position = 0) =>
     callCapability<MailPageAnswer>("mail.message.search", { mailbox, ...query, limit: PAGE_SIZE, position }),
   thread: (mailbox: string, message: string) => callCapability<ThreadAnswer>("mail.thread.get", { mailbox, message }),

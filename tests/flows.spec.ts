@@ -1,7 +1,7 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { api as accountsApi, call, closeAccounts, prepareAccounts, visit } from "./support/accounts";
 import { resetPreferences, setLanguage } from "./support/localization";
-import { openProduct, SERVER, startEmpty, tool } from "./support/workspace";
+import { offerCapabilities, openProduct, SERVER, startEmpty, tool } from "./support/workspace";
 
 /*
  * Flows (F1; docs/requirements-flows.md): the app and the quick panel in Chat, the flowchart editor, its checks,
@@ -805,6 +805,7 @@ test.describe("Flows in a workspace of one's own", () => {
   });
 
   test("a phone library follows a saved edit and keeps the agent and product artwork", async ({ page, context, request }) => {
+    await offerCapabilities(page, "copilot.run.start");
     const title = "Review active projects";
     const flow = await capability<Flow>(request, "automation.flow.create", { definition: {
       document: { ...head("review-register", title), metadata: { agentStarter: { condition: "Review an updated project." } } },

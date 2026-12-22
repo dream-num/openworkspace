@@ -1009,7 +1009,7 @@ export function Composer({
         <IconButton size="sm" icon={Smile} className={`ml-round small ml-compose-tool ${popover === "emoji" ? "active" : ""}`} active={popover === "emoji"} data-compose-popover-trigger="emoji" aria-expanded={popover === "emoji"} label={t("mail.compose.insertEmoji")} onMouseDown={(e) => { e.preventDefault(); captureSelection(); }} onClick={() => setPopover((current) => current === "emoji" ? null : "emoji")}/>
         <IconButton size="sm" icon={HardDrive} className="ml-round small ml-compose-tool" label={t("mail.compose.insertFiles")} onClick={() => setChoosing(true)}/>
         <IconButton size="sm" icon={Image} className="ml-round small ml-compose-tool" label={t("mail.compose.insertPhoto")} onClick={pickPhotos}/>
-        <WritingHelp key={JSON.stringify([draft.send, draft.from, draft.text, changed, writing?.state])}
+        {writing?.state === "ready" && <WritingHelp key={JSON.stringify([draft.send, draft.from, draft.text, changed, writing?.state])}
           availability={writing} mailbox={draft.from} body={draft.text} subject={draft.subject} recipients={everyone}
           replace={text => {
             if (latest.current.send === draft.send && latest.current.text === draft.text) {
@@ -1026,7 +1026,7 @@ export function Composer({
             } else {
               set({ text: draft.text ? text + (draft.text.startsWith("\n") ? "" : "\n\n") + draft.text : text });
             }
-          }}/>
+          }}/>}
         <span className="ml-toolbar-gap"/>
         {saved && <span className="ml-muted ml-saved" role="status">{saved === "saving" ? t("mail.compose.saving") : saved === "saved" ? t("mail.compose.saved") : t("mail.compose.notSaved", { reason: saved.problem })}</span>}
         <IconButton size="sm" icon={Trash2} className="ml-round small ml-compose-tool" label={t("mail.compose.discard")} onClick={() => void finish(false)}/>

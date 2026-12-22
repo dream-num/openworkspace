@@ -1,7 +1,7 @@
 import { Component, Fragment, lazy, Suspense, useDeferredValue, useEffect, useRef, useState, type ReactNode } from "react";
 import { fileIdInRoute, readReturn } from "@open-workspace/core/navigation";
 import { isSuiteEnabled, linkRoute, sessionScope, useSession } from "./account";
-import { apps, appById, appIdentityName, appName, appOfKind, brandSource, homeApp, kindById, landingAddress, pageFor, publicPageFor, turnedOff, unavailableFileOf, viewFor, type AppManifest } from "./apps";
+import { apps, appById, appIdentityName, appName, appOfKind, brandSource, homeApp, kindById, landingAddress, pageFor, personalSettingsRoute, publicPageFor, turnedOff, unavailableFileOf, viewFor, type AppManifest } from "./apps";
 import { applyBrand, followBrand, useBrand } from "./brand";
 import { catalogRefresh } from "./catalog";
 import { useFormFactor } from "./formFactor";
@@ -18,7 +18,7 @@ import { workspaceAttentionHost } from "./attention";
 import { AttentionHost } from "./AttentionHost";
 import { EmergencyStopBanner } from "./EmergencyStopBanner";
 import { FeedbackHost } from "./feedback/FeedbackHost";
-import { PanelButtons, PanelHost } from "./panels";
+import { PanelAppsProvider, PanelButtons, PanelHost } from "./panels";
 import { KeptHost } from "./kept";
 import { TooltipHost } from "./TooltipHost";
 import { installScrollbars } from "./scrollbars";
@@ -80,7 +80,7 @@ export function Workspace() {
   }, [inPublicPage]);
   if (Guest) return <Suspense fallback={<main><LoadingBar/></main>}><Guest key={route} route={route}/></Suspense>;
   // What must keep running across pages, a call, is held beside them, so that changing the page does not end it.
-  return <><WorkspacePage route={route}/><KeptHost/><SessionOverlays/></>;
+  return <PanelAppsProvider><WorkspacePage route={route}/><KeptHost/><SessionOverlays/></PanelAppsProvider>;
 }
 
 function SessionOverlays() {
@@ -429,14 +429,14 @@ function WorkspacePage({ route: requested }: { route: string }) {
   if (refused) return refused;
   // A dedicated mobile page has its own component type. A shared page keeps its state on resize.
   const Page = pageFor(shown, form);
-  const inAccountShell = Boolean(shown.account?.(who?.principal?.workspace));
-  const pageNode = <Page key={shown.id} app={shown} route={route} files={all}/>;
+  const inAccountShell = Boolean(shown.account?.(who?.principal?.workspace)) || route === personalSettingsRoute;
+  const pageProps = { app: shown, route, files: all };
   return (
     <WorkspaceAppShell route={route} pending={pending} fallbackMode="workspace" currentAppId={shown.id} extraBanner={interfaceReloadBanner}>
       {PageIdentity && <PageIdentity>{identity =>
         <TabTitle title={identity ? `${appIdentityName(shown, identity)} - ${appTitle}` : tabTitle}/>
       }</PageIdentity>}
-      {inAccountShell ? <AccountShell app={shown}>{pageNode}</AccountShell> : pageNode}
+      {inAccountShell ? <AccountShell Page={Page} {...pageProps}/> : <Page key={shown.id} {...pageProps}/>}
     </WorkspaceAppShell>
   );
 }

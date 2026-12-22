@@ -8,7 +8,7 @@ import {
   isOutsideConnectionCategory,
   isValidGithubRepository,
   normalizeCodePath,
-} from "./outside-connections.ts";
+} from "../outside-connections.ts";
 
 test("outside connection guards validate categories, modes, scopes, protocols and sources", () => {
   assert.equal(isOutsideConnectionCategory("crm"), true);
@@ -49,7 +49,7 @@ test("normalizeCodePath cleans valid relative paths and refuses traversal or abs
 });
 
 test("isValidGithubRepository validates owner/repo format and refuses traversal segments", () => {
-  assert.equal(isValidGithubRepository("dream-num/open-workspace"), true);
+  assert.equal(isValidGithubRepository("dream-num/openworkspace"), true);
   assert.equal(isValidGithubRepository("acme/app.v2"), true);
   assert.equal(isValidGithubRepository("not-a-repo"), false);
   assert.equal(isValidGithubRepository("https://github.com/a/b"), false);

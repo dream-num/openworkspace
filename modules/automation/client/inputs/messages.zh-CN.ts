@@ -4278,6 +4278,8 @@ export default {
   "flows.actionInput.office.doc.write.range.segment.hint": "可指定页眉或页脚标识，留空使用正文。",
   "flows.actionInput.office.doc.write.summaryRevision.hint": "行内摘要所依据的已确认原生修订版。",
   "flows.actionInput.office.doc.write.text.hint": "填写要写入的文字。",
+  "flows.actionInput.office.document.create.brief.hint": "未启用组织品牌样式时，为新建内容应用简报样式。",
+  "flows.actionInput.office.document.create.brief.label": "使用简报样式",
   "flows.actionInput.office.document.create.folder.hint": "填写目标文件夹或共享云盘的标识。留空时创建在顶层。",
   "flows.actionInput.office.document.create.folder.label": "保存位置",
   "flows.actionInput.office.document.create.decimalPlaces.hint": "仅用于电子表格。设置数字和公式结果的显示精度，不改变实际数值。",

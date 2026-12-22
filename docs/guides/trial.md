@@ -31,7 +31,7 @@ The local-network trial server has **no public inbound domain**, but its private
 
 Choose the static or DHCP-reserved private IPv4 address of the server on your LAN (such as `192.168.1.20`) and a data directory (such as `./workspace-data` or `/var/lib/open-workspace`).
 
-### Option A: Using `ows` directly (Node 24)
+### Option A: Using `ows` directly (Node.js 24.7.0 or later)
 
 Initialize the local certificate authority and generate the service file and firewall plan in one command:
 

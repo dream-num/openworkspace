@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { refreshSession, useSession } from "@open-workspace/client-core/account";
 import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
-import { getLocale, pickLocalized, useLocale, useT } from "@open-workspace/client-core/i18n";
+import { getLocale, pickLocalized, translateText, useLocale, useT } from "@open-workspace/client-core/i18n";
 import { Typed, type SetupStepProps } from "@open-workspace/client-core/setup";
+import { Button } from "@open-workspace/client-core/ui/Button";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import type { EffectiveSetting, StoredSettingState } from "@open-workspace/core/configuration";
 import { administers } from "@open-workspace/core/organization";
@@ -31,6 +32,12 @@ interface Preset {
   speechModels?: PresetModelOption[];
   ttsModels?: PresetModelOption[];
 }
+
+/** The registry supplies English. Only preset labels are localized, never a saved connection name. */
+export function presetText(preset: Pick<Preset, "id" | "name" | "description">, field: "name" | "description") {
+  return translateText(`models.preset.${preset.id}.${field}`, preset[field]);
+}
+
 interface Ref { connection: string; model: string }
 interface Model { connection: string; connectionName: string; model: string; name: string; capabilities: string[]; enabled: boolean }
 interface Connected { connection: { id: string; name: string; preset: string; models?: number }; greeting: string; proposal: { main: Ref; fast?: Ref; vision?: Ref; speech?: Ref } }
@@ -105,6 +112,7 @@ export function Connection({ done, later, alive }: SetupStepProps) {
   const [secret, setSecret] = useState("");
   const [address, setAddress] = useState("");
   const [busy, setBusy] = useState(false);
+  const [skipping, setSkipping] = useState(false);
   const [error, setError] = useState("");
   const [connected, setConnected] = useState<Connected>();
   const [models, setModels] = useState<Model[]>([]);
@@ -123,6 +131,7 @@ export function Connection({ done, later, alive }: SetupStepProps) {
   );
 
   async function connect() {
+    if (busy || skipping) return;
     setBusy(true);
     setError("");
     try {
@@ -163,6 +172,17 @@ export function Connection({ done, later, alive }: SetupStepProps) {
       setBusy(false);
     }
   }
+  async function skip() {
+    if (!later || busy || skipping) return;
+    setError("");
+    setSkipping(true);
+    try {
+      await later();
+    } catch (failure) {
+      setError(reason(failure));
+      setSkipping(false);
+    }
+  }
   async function confirm() {
     setBusy(true);
     setError("");
@@ -184,20 +204,23 @@ export function Connection({ done, later, alive }: SetupStepProps) {
   return <section className="setup-step">
     <p className="md-scope-badge">{t("models.setup.scope.deployment")}</p>
     <h1>{t("models.setup.connection.title")}</h1>
-    <p className="setup-lead">{t("models.setup.connection.description")}</p>
-    {!connected && <p className="md-optional-callout">{t("models.setup.connection.optionalNote")}</p>}
+    {!connected && later && <div className="md-optional-callout md-skip-ai" aria-busy={skipping}>
+      <span>{t("models.setup.connection.optionalNote")}</span>
+      <Button variant="filled" disabled={busy || skipping} onClick={() => void skip()}>{t("models.setup.connection.skip")}</Button>
+    </div>}
     {error && <p className="setup-error" role="alert">{error}</p>}
     {!connected ? <form className="setup-step-form" noValidate onSubmit={(event) => { event.preventDefault(); void connect(); }}>
+      <p className="setup-lead">{t("models.setup.connection.description")}</p>
       <label className="setup-field"><span>{t("models.setup.provider")}</span>
         <SelectControl value={preset} onChange={(event) => {
           setPreset(event.target.value);
           setSecret("");
           setAddress("");
         }}>
-          {presets.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
+          {presets.map((entry) => <option key={entry.id} value={entry.id}>{presetText(entry, "name")}</option>)}
         </SelectControl>
       </label>
-      {chosen && <p className="setup-note">{chosen.description}</p>}
+      {chosen && <p className="setup-note">{presetText(chosen, "description")}</p>}
       {chosen && !chosen.address && <label className="sign-in-field"><span>{t("models.setup.address")}</span>
         <input type="url" value={address} spellCheck={false} placeholder={t("models.setup.addressExample")} onChange={(event) => setAddress(event.target.value)}/>
       </label>}
@@ -206,8 +229,7 @@ export function Connection({ done, later, alive }: SetupStepProps) {
         <small>{t("models.setup.keyHint")}</small>
       </label>}
       <div className="setup-actions">
-        <Later later={later}/>
-        <button type="submit" className="primary" disabled={busy || !chosen || (chosen.key === "required" && !secret.trim())}>{busy ? t("models.setup.trying") : t("models.setup.connect")}</button>
+        <button type="submit" className="primary" disabled={skipping || busy || !chosen || (chosen.key === "required" && !secret.trim())}>{busy ? t("models.setup.trying") : t("models.setup.connect")}</button>
       </div>
     </form> : <>
       <Typed text={connected.greeting}/>
@@ -475,7 +497,7 @@ export function Speech({ done, later }: SetupStepProps) {
                   setTtsCustomModelId("");
                   setTtsError("");
                 }}>
-                  {ttsPresets.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
+                  {ttsPresets.map((entry) => <option key={entry.id} value={entry.id}>{presetText(entry, "name")}</option>)}
                 </SelectControl>
               </label>
               {selectedTtsPreset && <p className="setup-note">{selectedTtsPreset.description}</p>}
@@ -566,7 +588,7 @@ export function Speech({ done, later }: SetupStepProps) {
             setCustomModelId("");
             setError("");
           }}>
-            {speechPresets.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
+            {speechPresets.map((entry) => <option key={entry.id} value={entry.id}>{presetText(entry, "name")}</option>)}
           </SelectControl>
         </label>
         {selectedPreset && <p className="setup-note">{selectedPreset.description}</p>}

@@ -107,7 +107,7 @@ export interface OrganizationRepository extends AdminRoleRepository {
   setReading(workspace: string, userId: string, reading: string | undefined): Promise<boolean>;
   /** How many active owners the organization has. */
   owners(workspace: string): Promise<number>;
-  /** Active members other than guests, for pooled storage checks without reading directory profiles. */
+  /** Licensed members excluding guests and sample teammates, for pooled storage checks without reading directory profiles. */
   licensedSeats?(workspace: string): Promise<number>;
 
   invitations(workspace: string): Promise<Invitation[]>;

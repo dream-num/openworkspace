@@ -1,7 +1,7 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
-import { startEmpty, openDriveDocument } from "./support/workspace";
+import { offerCapabilities, offerMailbox, openDriveDocument, saved, startEmpty, tool } from "./support/workspace";
 
 /*
  * U9: Standalone Slack interface pack E2E regression suite (docs/ui/slack/, decision 0107):
@@ -24,6 +24,8 @@ test.describe("U9: Slack interface pack", () => {
 
   test("boots Slack with zero Google font/CSS/JS downloads and renders S1/S3/S4 templates cleanly", async ({ page }) => {
     test.slow();
+    // Exercise the full default rail. Slack fills a missing Mail slot with an overflow app.
+    await offerMailbox(page);
     const requests: string[] = [];
     page.on("request", (req) => { requests.push(req.url()); });
 
@@ -103,6 +105,7 @@ test.describe("U9: Slack interface pack", () => {
     const rail = page.getByTestId("slack-rail");
     await expect(rail.getByRole("link", { name: "Workbench", exact: true })).toBeVisible();
     await expect(rail.getByRole("link", { name: "Chat", exact: true })).toBeVisible();
+    await expect(rail.getByRole("link", { name: "Mail", exact: true })).toBeVisible();
     await expect(rail.locator('a[href="#/copilot"], a[href="#/media"], a[href="#/groups"]')).toHaveCount(0);
     await expect(rail.getByRole("link", { name: "Drive", exact: true })).toBeVisible();
     await expect(rail.getByRole("link", { name: "Studio", exact: true })).toBeVisible();
@@ -305,6 +308,25 @@ test.describe("U9: Slack interface pack", () => {
     await expect(page.getByTestId("interface-pack-card-slack")).toBeVisible();
     await snap(page, "10-admin-interface-slack");
   });
+
+  for (const kind of ["smartdoc", "sheet"]) {
+    test(`docks Copilot beside the ${kind} editor with the full composer in view`, async ({ page, request }) => {
+      test.slow();
+      await offerCapabilities(page, "copilot.run.start");
+      const { id } = await tool(request, "office_document_create", { kind, name: "Project update" });
+      await page.goto(`/?pack=slack#/file/${id}`);
+      await saved(page, 30_000);
+      const editor = page.getByRole("main");
+      await page.getByTestId("slack-topbar").getByRole("button", { name: /^Ask / }).click();
+      const panel = page.getByRole("complementary", { name: /^Ask / });
+      await expect(panel.getByRole("button", { name: "Send", exact: true })).toBeInViewport({ ratio: 1 });
+      await snap(page, `editor-${kind}-copilot`);
+      await expect(panel).toBeInViewport({ ratio: 1 });
+      const sheet = (await editor.boundingBox())!;
+      const aside = (await panel.boundingBox())!;
+      expect(aside).toMatchObject({ x: sheet.x + sheet.width + 4, y: sheet.y, height: sheet.height });
+    });
+  }
 
   test("opens persistent aside panel as a 4px-gapped independent card that survives route navigation", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });

@@ -73,7 +73,7 @@ const definitionOf = (id: string, effect: Effect): CapabilityDefinition => ({
   effect, execution: "inline", idempotent: false, openWorld: false,
 });
 
-interface Options { busy?: import("./work.ts").WorkOptions["busy"]; beforeModel?(input: GenerateInput): void | Promise<void>; partner?: NonNullable<Memberships["partnerForWork"]>; beforeDone?(): void; star?(): void; holidays?: { date: string; name: string }[]; exceptions?: CalendarException[]; start?: number; timeZone?: string; documents?: Pick<Documents, "metadata">; definitions?: CapabilityDefinition[]; events?: EventDefinition[]; calendar?: { timeZone: string; workingDays: number[]; hours: { start: string; end: string }[] }; triage?: boolean; triageResult?: unknown }
+interface Options { emergencyStop?: import("./work.ts").WorkOptions["emergencyStop"]; busy?: import("./work.ts").WorkOptions["busy"]; beforeModel?(input: GenerateInput): void | Promise<void>; partner?: NonNullable<Memberships["partnerForWork"]>; beforeDone?(): void; star?(): void; holidays?: { date: string; name: string }[]; exceptions?: CalendarException[]; start?: number; timeZone?: string; documents?: Pick<Documents, "metadata">; definitions?: CapabilityDefinition[]; events?: EventDefinition[]; calendar?: { timeZone: string; workingDays: number[]; hours: { start: string; end: string }[] }; triage?: boolean; triageResult?: unknown }
 
 async function world(options: Options = {}) {
   let clock = options.start ?? TUESDAY_10;
@@ -180,7 +180,7 @@ async function world(options: Options = {}) {
   const agents = createAgents({ repository, configuration, policy, now });
   const kinds = new Map<string, TaskKind>();
   const feedbackStore = memoryAiFeedback();
-  const work = createWork({ repository, registry, models, busy: options.busy, feedbackStore, configuration, agents, tasks: { ...tasks, define(kind) { tasks.define(kind); kinds.set(kind.kind, kind); } }, events, notifications, requests, now, documents: options.documents,
+  const work = createWork({ repository, registry, models, emergencyStop: options.emergencyStop, busy: options.busy, feedbackStore, configuration, agents, tasks: { ...tasks, define(kind) { tasks.define(kind); kinds.set(kind.kind, kind); } }, events, notifications, requests, now, documents: options.documents,
     ...(options.partner && { memberships: { of: async () => [{ id: "acme", name: "Acme", role: "member" }], partnerForWork: options.partner } }),
     localize: async ({ user, workspace }) => {
     assert.deepEqual([workspace, user], ["acme", "ada"]);
@@ -1437,6 +1437,19 @@ test("what a copy made is named by its returned id, and only when the copy is th
   assert.equal((await work.record(ada, { ...entry, output: { id: "copy" } }))?.resource, undefined);
 });
 
+test("an organization stop takes precedence over a personal work stop until the organization lifts it", async () => {
+  let active = false;
+  const { work } = await world({ emergencyStop: {
+    isActive: async () => active,
+    get: async workspaceId => ({ workspaceId, active, updatedAt: TUESDAY_10 }),
+  } });
+  await work.stop(ada);
+  active = true;
+  assert.equal((await work.status(ada)).stopSource, "organization");
+  active = false;
+  assert.equal((await work.status(ada)).stopSource, "work");
+});
+
 test("a stop ends the agent's run within five seconds and nothing more is sent; it holds until resumed (WAT-10, WSA-032)", async () => {
   const world_ = await world({ triage: false });
   let release = () => {};
@@ -1456,6 +1469,7 @@ test("a stop ends the agent's run within five seconds and nothing more is sent; 
   assert.deepEqual(world_.executed.map((call) => call.input), [{ to: "grace", part: 1 }], "the second part is never sent");
   const status = await world_.work.status(ada);
   assert.deepEqual([status.state, status.current], ["stopped", []]);
+  assert.equal(status.stopSource, "work");
   // While stopped it wakes for nothing, and the gate refuses any call its work would still make.
   await world_.handTask("Send it again.");
   assert.match(String((await world_.work.wake({ person: "ada", reason: "person" }, wakeOf(ada)) as { skipped: string }).skipped), /Stopped by its person/);
@@ -1466,6 +1480,7 @@ test("a stop ends the agent's run within five seconds and nothing more is sent; 
   await assert.rejects(world_.work.stop({ ...ada, actor: { id: "bob", name: "Bob", kind: "person" } }, { person: "ada" }), /owners and administrators/);
   await world_.work.resume(ada);
   assert.equal((await world_.work.status(ada)).stoppedAt, undefined);
+  assert.equal((await world_.work.status(ada)).stopSource, undefined);
   assert.equal((await world_.tasks.list({ workspace: "acme", queue: QUEUE, states: ["queued"], limit: 10 })).filter((task) => task.kind === WAKE).length, 1);
 });
 

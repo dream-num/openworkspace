@@ -51,10 +51,10 @@ export function DoNotDisturbEntry({ until, onOpen }: { until: number | null; onO
   const t = useT();
   return <div className="account-card ow-ui-quiet-menu">
     <button type="button" className="account-row" aria-haspopup="dialog" aria-busy={!onOpen} disabled={!onOpen} onClick={onOpen}>
-      <Moon size={18} filled={!!until}/>
+      <Moon size={20} filled={!!until}/>
       <span className="account-row-label">{t(until ? "workspace.doNotDisturbOn" : "workspace.doNotDisturb")}</span>
       {until && <small><Remaining until={until}/></small>}
-      <ChevronRight size={16} className="account-chevron"/>
+      <ChevronRight size={16} className="account-chevron ow-mirror"/>
     </button>
   </div>;
 }

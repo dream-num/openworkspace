@@ -6,10 +6,11 @@ import { translateSettings } from "@open-workspace/core/configuration";
 import { DEFAULT_WORKSPACE, type ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import {
-  administers, createInvitationInput, DOMAIN, domainOf, enterInvitation, groupMembersVisibilities, invitationArrival, invitationEntered, memberWelcome, membershipStates, joinPolicies, verificationRecord, workspaceRoles,
+  administers, createInvitationInput, DOMAIN, domainOf, enterInvitation, groupMembersVisibilities, invitationArrival, invitationEntered, isStarterTeamMember, memberWelcome, membershipStates, joinPolicies, verificationRecord, workspaceRoles,
   type CreateInvitationInput, type GroupMembersVisibility, type Invitation, type InvitationDestination, type JoinPolicy, type MembershipState, type PendingInvitation, type WorkspaceRole, type WorkspaceSummary,
 } from "@open-workspace/core/organization";
 import { CAPABILITIES, type Capability } from "@open-workspace/server-core/capabilities";
+import { SHARED_LEASES } from "@open-workspace/server-core/cluster/repository";
 import { DEPARTMENT_CHAT_SPACES, type DepartmentChatSpaces } from "@open-workspace/server-core/chat-posts";
 import { ADDRESS_BOOK_DIRECTORY } from "@open-workspace/server-core/address-book";
 import { ADMIN_PRIVILEGES, isUnrestrictedOrgAdmin, originalWorkspaceRole, type AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
@@ -69,6 +70,7 @@ import { createOrganizationRoles } from "./org-roles.ts";
 import { createPrivacySettings, privacySettings } from "./privacy.ts";
 import { createScimDirectory } from "./scim-directory.ts";
 import { consumesSeat, createSeatManagement, seatSettings, type SeatManagement } from "./seats.ts";
+import { starterTeams } from "./starter-team.ts";
 import { createStarterPacks, starterPackStep } from "./starter-packs.ts";
 import { createTrustedDomains, trustedDomainSettings } from "./trusted-domains.ts";
 import { ORGANIZATION_REPOSITORY, type AcceptedDestination, type InvitationFor, type OrganizationRepository } from "./repository.ts";
@@ -300,6 +302,7 @@ export function membershipsOf(repository: OrganizationRepository, news: MemberNe
       return {
         role: found.role,
         state: found.state,
+        ...(isStarterTeamMember(found) ? { sample: true } : {}),
         ...(found.departedAt !== undefined ? { departedAt: found.departedAt } : {}),
         ...(found.erasedAt !== undefined ? { erasedAt: found.erasedAt } : {}),
       };
@@ -805,8 +808,11 @@ export function organizationCapabilities(repository: OrganizationRepository, opt
         }
         const resolvedRole = nextRole ?? current.role;
         const resolvedState = state ?? current.state;
+        if (administers(resolvedRole) && isStarterTeamMember(current)) {
+          throw new WorkspaceError("conflict", "A sample teammate cannot administer the organization.");
+        }
         if (resolvedRole === "guest" && current.role !== "guest") await retireGroupRoles(store, context, target, options.events);
-        if (!consumesSeat(current.role, current.state) && consumesSeat(resolvedRole, resolvedState) && options.seats) {
+        if (!consumesSeat(current.role, current.state, current) && consumesSeat(resolvedRole, resolvedState, current) && options.seats) {
           await options.seats.assertSeatAvailable(store, context.workspace, 1);
           consumedSeat = true;
         }
@@ -1414,7 +1420,7 @@ export const organization: ServerModule = {
       { resourceKind: "organization.directory", label: "Employee directory", roles: [{ role: "viewer", coreRole: "viewer" }, { role: "editor", coreRole: "editor" }, { role: "manager", coreRole: "manager" }] },
       { resourceKind: "organization.privacy", label: "Organization privacy threshold", roles: [{ role: "viewer", coreRole: "viewer" }, { role: "manager", coreRole: "manager" }] },
     ],
-    optional: [CAPABILITIES, CONFIGURATION, ADMIN_PRIVILEGES, { ...AUTHORIZATION, lookup: "on-use" }, { ...SKILLS, lookup: "on-use" }, { ...DOCUMENTS, lookup: "on-use" }, { ...IDENTITY, lookup: "on-use" }, { ...ACCOUNT_PROVISIONING, lookup: "on-use" }, { ...DEPARTMENT_CHAT_SPACES, lookup: "on-use" }, { ...RETENTION_PORT, lookup: "on-use" }, SETUP, POSTURE_SIGNALS, REGION_POLICY, EVENTS, AUDIT_LOG, OUTBOUND_MAIL, { ...LOCAL_MAILBOXES, lookup: "on-use" }, LOCALIZATION, TASKS, ACCOUNT_ADDRESSES, SERVER_SKILLS, DATA_EXPORTERS],
+    optional: [CAPABILITIES, CONFIGURATION, ADMIN_PRIVILEGES, SHARED_LEASES, { ...AUTHORIZATION, lookup: "on-use" }, { ...SKILLS, lookup: "on-use" }, { ...DOCUMENTS, lookup: "on-use" }, { ...IDENTITY, lookup: "on-use" }, { ...ACCOUNT_PROVISIONING, lookup: "on-use" }, { ...DEPARTMENT_CHAT_SPACES, lookup: "on-use" }, { ...RETENTION_PORT, lookup: "on-use" }, SETUP, POSTURE_SIGNALS, REGION_POLICY, EVENTS, AUDIT_LOG, OUTBOUND_MAIL, { ...LOCAL_MAILBOXES, lookup: "on-use" }, LOCALIZATION, TASKS, ACCOUNT_ADDRESSES, SERVER_SKILLS, DATA_EXPORTERS],
     events: [
       ...Object.values(trustedDomainEvents), ...Object.values(departmentEvents), ...Object.values(groupBusinessEvents), ...Object.values(orgRoleEvents), ...Object.values(dynamicGroupEvents), ...Object.values(privacyEvents), ...Object.values(starterPackEvents), ...seatEvents, ...directoryAdminEvents, ...departedEvents, memberCsvImportedEvent, invitationEntered,
       {
@@ -1857,7 +1863,14 @@ export const organization: ServerModule = {
     const privacy = createPrivacySettings({ configuration, events, adminPrivileges });
     services.provide(MINIMUM_GROUP_SIZE, privacy.port);
     const starterPacks = createStarterPacks({
-      repository,
+      repository, leases: services.find(SHARED_LEASES),
+      organizationLanguage: localization && (async workspace => String((await localization.defaultLanguage(workspace)).value)),
+      teams: starterTeams({
+        repository, registry: () => services.find(CAPABILITIES),
+        authorization: () => services.find(AUTHORIZATION),
+        provisioning: () => services.find(ACCOUNT_PROVISIONING),
+        localChat: async workspace => await chatSpaces()?.supportsSampleTeam?.(workspace) ?? false,
+      }),
       registry: () => services.find(CAPABILITIES),
       configuration,
       events,

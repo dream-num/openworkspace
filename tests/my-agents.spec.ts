@@ -1,4 +1,5 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { openAccountSettings } from "./support/workspace";
 import { openAdminPage } from "./support/admin";
 import { api, call, closeAccounts, organizationName, PAGE, prepareAccounts, visit } from "./support/accounts";
 
@@ -48,13 +49,12 @@ test("Grace sees what her agent may do and what it did, undoes an act, narrows a
   expect(made.ok(), await made.text()).toBe(true);
   const { id: folderId } = await made.json() as { id: string };
 
-  // From the account menu she opens My agents: the app is there, in her organization, with each permission on its own.
+  // From personal settings she opens My agents: the app is there, in her organization, with each permission on its own.
   await grace.setViewportSize({ width: 1440, height: 900 });
   await visit(grace, "#/files");
-  await grace.getByRole("button", { name: /^Account: Grace Hopper/ }).click();
-  await grace.getByRole("link", { name: "My agents", exact: true }).click();
-  await expect(grace.getByRole("heading", { name: "My agents", level: 1 })).toBeVisible();
-  await expect(grace.getByRole("tab", { name: "Permissions", exact: true })).toHaveAttribute("aria-selected", "true");
+  await openAccountSettings(grace, "Permissions & approvals");
+  await expect(grace.getByRole("heading", { name: "Permissions & approvals", level: 1 })).toBeVisible();
+  await expect(grace.getByRole("link", { name: "Permissions & approvals", exact: true })).toHaveAttribute("aria-current", "page");
   const connected = grace.getByRole("region", { name, exact: true });
   await expect(connected.getByText(`Connected app · In ${organization}`, { exact: true })).toBeVisible();
   const may = connected.getByRole("list", { name: `What ${name} may do`, exact: true });
@@ -64,13 +64,18 @@ test("Grace sees what her agent may do and what it did, undoes an act, narrows a
   await expect(creating.getByText(/Ends .+ · Last used /)).toBeVisible();
   await expect(may.getByRole("listitem").filter({ hasText: "Browse all accessible files" }).getByText("Not used yet", { exact: false })).toBeVisible();
   // The rules that bound her agents are on the page, each with who set it.
-  await expect(grace.getByRole("region", { name: "Rules for your agents", exact: true }).getByRole("listitem").first()).toBeVisible();
+  const rules = grace.getByRole("region", { name: "What your agent may do" });
+  await expect(rules.locator(".cp-in-effect").first()).toBeVisible();
+  const recording = rules.getByRole("group", { name: "Recording meetings", exact: true });
+  await expect(recording).toContainText("Never");
+  await expect(recording).toContainText("Free (if host or manager allows)");
+  await expect(rules).not.toContainText("copilot.rules.");
   await test.info().attach("my-agents-permissions-1440.png", { body: await grace.locator(".ca-page").screenshot(), contentType: "image/png" });
 
   // Activity says in a sentence what the agent did for her; opened, it says who, from where and under which grant.
-  await grace.getByRole("tab", { name: "Activity", exact: true }).click();
-  await expect(grace.getByRole("tab", { name: "Activity", exact: true })).toHaveAttribute("aria-selected", "true");
-  const tasks = grace.getByRole("list", { name: "Activity", exact: true });
+  await grace.getByRole("link", { name: "Activity log", exact: true }).click();
+  await expect(grace.getByRole("link", { name: "Activity log", exact: true })).toHaveAttribute("aria-current", "page");
+  const tasks = grace.getByRole("list", { name: "Activity log", exact: true });
   const task = tasks.locator(".ma-task").filter({ hasText: folder });
   await expect(task.locator("summary")).toContainText(`${name} did this for you: Create ${folder}. It is done.`);
   await expect(task.locator("summary")).toContainText("Today at ");
@@ -111,11 +116,12 @@ test("Grace sees what her agent may do and what it did, undoes an act, narrows a
   // At a phone's width the page keeps its tabs, the task stays open and nothing runs off the side.
   await grace.setViewportSize({ width: 390, height: 844 });
   await expect(grace.locator("html")).toHaveAttribute("data-form-factor", "mobile");
-  await expect(grace.getByRole("tab", { name: "Activity", exact: true })).toBeVisible();
+  await expect(grace.getByRole("heading", { name: "Activity log", level: 1 })).toBeVisible();
   await expect(undone.locator(".ma-chip")).toHaveText("Undone");
   expect(await grace.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await test.info().attach("my-agents-activity-390.png", { body: await grace.locator(".ca-page").screenshot(), contentType: "image/png" });
-  await grace.getByRole("tab", { name: "Permissions", exact: true }).click();
+  await grace.getByRole("button", { name: "Open account navigation" }).click();
+  await grace.getByRole("link", { name: "Permissions & approvals", exact: true }).click();
   await expect(connected).toBeVisible();
   expect(await grace.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await test.info().attach("my-agents-permissions-390.png", { body: await grace.locator(".ca-page").screenshot(), contentType: "image/png" });
@@ -136,7 +142,7 @@ test("Grace sees what her agent may do and what it did, undoes an act, narrows a
   const refused = await capability(agent, "drive.folder.create", { name: `${folder} again` });
   expect(refused.status()).toBe(403);
   expect((await refused.json() as { detail: { resolution: string } }).detail.resolution).toBe("approve_yourself");
-  await grace.getByRole("tab", { name: "Activity", exact: true }).click();
+  await grace.getByRole("link", { name: "Activity log", exact: true }).click();
   const latest = tasks.locator(".ma-task").first();
   await expect(latest.locator("summary")).toContainText("One step was refused.");
   await expect(latest.locator("summary .ma-chip")).toHaveText("Refused");
@@ -161,7 +167,7 @@ test("Grace sees what her agent may do and what it did, undoes an act, narrows a
   await connected.getByRole("button", { name: `Disconnect ${name} in ${organization}`, exact: true }).click();
   await expect(connected).toHaveCount(0);
   expect((await agent.get(api("files"))).status()).toBe(401);
-  await grace.getByRole("tab", { name: "Activity", exact: true }).click();
+  await grace.getByRole("link", { name: "Activity log", exact: true }).click();
   await expect(tasks.locator(".ma-task").filter({ hasText: name }).first()).toBeVisible();
 });
 

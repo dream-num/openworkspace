@@ -1,46 +1,26 @@
-import { useCallback, useEffect, useId, useState, type ComponentType } from "react";
-import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
-import { useModelsConfigured, useSession } from "@open-workspace/client-core/account";
-import { appById, turnedOff } from "@open-workspace/client-core/apps";
+import { useCallback, useEffect, useState } from "react";
+import { useSession } from "@open-workspace/client-core/account";
+import { appById, turnedOff, type AppPageProps } from "@open-workspace/client-core/apps";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
-import { errorText, Modal } from "@open-workspace/client-core/shell";
+import { errorText } from "@open-workspace/client-core/shell";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import {
   ChevronRight,
-  ExternalLink,
-  Link,
   Mic,
   ShieldCheck,
-  SlidersHorizontal,
-  Users,
   Volume2,
-  X,
 } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { adminPrivilegeIds, type AdminMeResult } from "@open-workspace/core/admin-roles";
 import type { VoiceEnding, VoiceState } from "@open-workspace/core/voice";
 import { COPILOT_VOICE_USE } from "@open-workspace/copilot-contracts";
-import { AgentSettings } from "./Agent";
+import { AgentPolicy, AgentProfile } from "./Agent";
 import { ModelSettings } from "./ModelSettings";
 import { Profile } from "./Profile";
 import { Skills } from "./Skills";
 import { WorkspaceAppsCard } from "./WorkspaceAppsCard";
 import { chooseReading, refreshReading, useReading } from "./speech";
-
-export type PersonalSettingsTab = "agent" | "profile" | "skills" | "voice" | "models" | "connected";
-
-export interface PersonalSettingsModalProps {
-  open?: PersonalSettingsTab;
-  createSkill?: boolean;
-  onClose: () => void;
-}
-
-interface NavItem {
-  id: PersonalSettingsTab;
-  label: string;
-  Icon: ComponentType<{ size: number; filled?: boolean; "aria-hidden"?: boolean }>;
-}
 
 function VoiceSpeechSettings() {
   const t = useT();
@@ -179,7 +159,7 @@ function VoiceSpeechSettings() {
   </div>;
 }
 
-function ConnectedAccessSettings({ onClose }: { onClose: () => void }) {
+function ConnectedAccessSettings() {
   const t = useT();
   const session = useSession();
   const connections = appById("connections");
@@ -196,140 +176,45 @@ function ConnectedAccessSettings({ onClose }: { onClose: () => void }) {
   }, [available, principal?.workspace?.id, principal?.user.id]);
   const manageOrganization = available && access && access.workspace === principal?.workspace?.id && access.userId === principal.user.id &&
     (access.isUnrestrictedAdmin || access.orgWidePrivileges.includes(adminPrivilegeIds.automationConnectionsManage));
-  const cards = [
-    ...(available ? [{
-      href: "#/connections",
-      Icon: Link,
-      title: t("copilot.settings.connected.connectorsTitle"),
-      description: t("copilot.settings.connected.connectorsDesc"),
-    }] : []),
-    ...(manageOrganization ? [{
-      href: "#/admin/p/automation.connectors",
-      Icon: ShieldCheck,
-      title: t("copilot.settings.connected.organizationTitle"),
-      description: t("copilot.settings.connected.organizationDesc"),
-    }] : []),
-    {
-      href: "#/agents",
-      Icon: AgentEntryMark,
-      title: t("copilot.settings.connected.agentsTitle"),
-      description: t("copilot.settings.connected.agentsDesc"),
-    },
-    {
-      href: "#/security",
-      Icon: ShieldCheck,
-      title: t("copilot.settings.connected.securityTitle"),
-      description: t("copilot.settings.connected.securityDesc"),
-    },
-    {
-      href: "#/onboarding",
-      Icon: Users,
-      title: t("copilot.settings.connected.onboardingTitle"),
-      description: t("copilot.settings.connected.onboardingDesc"),
-    },
-  ];
-
   return <div className="cp-settings-pane">
-    <section className="cp-settings-section" aria-label={t("copilot.settings.tab.connected")}>
-      <div className="cp-settings-section-head">
-        <h3>{t("copilot.settings.tab.connected")}</h3>
-        <p className="cp-intro">{t("copilot.settings.connected.intro")}</p>
-      </div>
-      <WorkspaceAppsCard/>
-      <div className="cp-settings-links">
-        {cards.map(({ href, Icon, title, description }) => (
-          <a key={href} href={href} className="cp-settings-link-card" onClick={onClose}>
-            <span className="cp-settings-link-icon" aria-hidden="true"><Icon size={20}/></span>
-            <span className="cp-settings-link-body">
-              <strong>{title}</strong>
-              <span>{description}</span>
-            </span>
-            <ChevronRight size={18} aria-hidden className="cp-settings-link-arrow"/>
-          </a>
-        ))}
-      </div>
-    </section>
+    <WorkspaceAppsCard/>
+    {manageOrganization && <a href="#/admin/p/automation.connectors" className="cp-settings-link-card">
+      <span className="cp-settings-link-icon" aria-hidden="true"><ShieldCheck size={20}/></span>
+      <span className="cp-settings-link-body">
+        <strong>{t("copilot.settings.connected.organizationTitle")}</strong>
+        <span>{t("copilot.settings.connected.organizationDesc")}</span>
+      </span>
+      <ChevronRight size={18} aria-hidden className="cp-settings-link-arrow"/>
+    </a>}
   </div>;
 }
 
-export function useStudioSkills() {
-  const session = useSession();
-  const studio = appById("flows");
-  return Boolean(session?.modelsConfigured && studio && studio.state !== "planned" && !turnedOff(studio, session.servicesOff));
-}
-
-export function PersonalSettingsModal({ open, onClose, createSkill }: PersonalSettingsModalProps) {
-  const studio = useStudioSkills();
+export default function AssistantSettings({ app, route }: AppPageProps) {
   const t = useT();
-  const modelsConfigured = useModelsConfigured();
-  const titleId = useId();
-  const [tab, setTab] = useState<PersonalSettingsTab>(open ?? "agent");
-
+  const session = useSession();
+  const models = session?.modelsConfigured;
+  const [, , section, sub] = route.split("?")[0].split("/");
+  const studio = appById("flows");
+  const studioSkills = models && studio && studio.state !== "planned" && !turnedOff(studio, session?.servicesOff);
+  const page = app.accountPages?.find(entry => entry.path === "/agent/" + section);
+  const loading = page?.requiresModel && session === undefined;
+  let redirect: string | undefined;
+  if (!section) redirect = "#/copilot/tasks";
+  else if (!page || (page.requiresModel && !loading && !models)) redirect = "#/agent/profile";
+  else if (section === "skills" && studioSkills) redirect = sub === "new" ? "#/flows/skills/new" : "#/flows/skills";
   useEffect(() => {
-    if (open) setTab(open);
-  }, [open]);
+    if (redirect) location.replace(redirect);
+  }, [redirect]);
+  if (!page || loading || redirect) return <LoadingBar/>;
 
-  useEffect(() => {
-    if ((!modelsConfigured || studio) && tab === "skills") setTab("agent");
-  }, [modelsConfigured, studio, tab]);
-
-  if (!open) return null;
-
-  const youItems: NavItem[] = [
-    { id: "agent", label: t("copilot.settings.tab.agent"), Icon: AgentEntryMark },
-    { id: "profile", label: t("copilot.settings.tab.profile"), Icon: SlidersHorizontal },
-    ...(modelsConfigured ? [{ id: "skills" as const, label: t("copilot.settings.tab.skills"), Icon: AgentEntryMark }] : []),
-  ];
-
-  const inputAccessItems: NavItem[] = [
-    { id: "models", label: t("copilot.keys.title"), Icon: AgentEntryMark },
-    { id: "voice", label: t("copilot.settings.tab.voice"), Icon: Mic },
-    { id: "connected", label: t("copilot.settings.tab.connected"), Icon: ShieldCheck },
-  ];
-
-  const renderNavGroup = (heading: string, items: NavItem[]) => (
-    <div className="cp-settings-nav-group">
-      <p className="cp-settings-nav-heading">{heading}</p>
-      {items.map(({ id, label, Icon }) => id === "skills" && studio ? (
-        <a key={id} className="cp-settings-nav-item" href="#/flows/skills" onClick={onClose}>
-          <ExternalLink size={18} aria-hidden/>{t("copilot.settings.studioSkills")}
-        </a>
-      ) : (
-        <button
-          key={id}
-          type="button"
-          role="tab"
-          aria-selected={tab === id}
-          className="cp-settings-nav-item"
-          onClick={() => setTab(id)}
-        >
-          <Icon size={18} filled={tab === id} aria-hidden/>
-          <span>{label}</span>
-        </button>
-      ))}
-    </div>
-  );
-
-  return <Modal className="cp-settings-modal" labelledBy={titleId} onClose={onClose}>
-    <header className="cp-settings-header">
-      <h2 id={titleId}>{t("copilot.settings.title")}</h2>
-      <button type="button" className="cp-icon" aria-label={t("copilot.close")} title={t("copilot.close")} onClick={onClose}>
-        <X size={20} aria-hidden/>
-      </button>
-    </header>
-    <div className="cp-settings-body">
-      <nav className="cp-settings-nav" role="tablist" aria-orientation="vertical" aria-label={t("copilot.settings.categories")}>
-        {renderNavGroup(t("copilot.settings.group.you"), youItems)}
-        {renderNavGroup(t("copilot.settings.group.inputAccess"), inputAccessItems)}
-      </nav>
-      <div className="cp-settings-content" role="tabpanel">
-        {tab === "agent" && <AgentSettings/>}
-        {tab === "profile" && <div className="cp-settings-pane"><Profile/></div>}
-        {tab === "skills" && modelsConfigured && <div className="cp-settings-pane"><Skills create={createSkill}/></div>}
-        {tab === "models" && <ModelSettings/>}
-        {tab === "voice" && <VoiceSpeechSettings/>}
-        {tab === "connected" && <ConnectedAccessSettings onClose={onClose}/>}
-      </div>
-    </div>
-  </Modal>;
+  return <main key={section} className="ac-page cp-settings-page">
+    <h1>{t(page.label)}</h1>
+    {section === "profile" && <AgentProfile/>}
+    {section === "instructions" && <Profile/>}
+    {(section === "background" || section === "memory") && <AgentPolicy section={section}/>}
+    {section === "skills" && <Skills create={sub === "new"}/>}
+    {section === "models" && <ModelSettings/>}
+    {section === "voice" && <VoiceSpeechSettings/>}
+    {section === "apps" && <ConnectedAccessSettings/>}
+  </main>;
 }

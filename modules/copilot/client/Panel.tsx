@@ -18,7 +18,6 @@ import { useAgent } from "./agent-store";
 import { BackgroundWork } from "./BackgroundWork";
 import { Conversation } from "./Conversation";
 import { History } from "./History";
-import { PersonalSettingsModal, type PersonalSettingsTab } from "./PersonalSettingsModal";
 import { openFullPage } from "./page-navigation";
 import { startOver } from "./store";
 import "./copilot.css";
@@ -31,7 +30,6 @@ export default function Panel({ close, expanded, toggleExpand }: SidePanelProps)
   const [view, setView] = useState<PanelView>("conversation");
   const [toolsOpen, setToolsOpen] = useState(false);
   const [toolsMenu, setToolsMenu] = useState<HTMLDivElement | null>(null);
-  const [settingsTab, setSettingsTab] = useState<PersonalSettingsTab>();
   const toolsRef = useRef<HTMLDivElement>(null);
   useEffect(() => watchSecretaryRequests(() => { setToolsOpen(false); setView("conversation"); }), []);
 
@@ -83,10 +81,10 @@ export default function Panel({ close, expanded, toggleExpand }: SidePanelProps)
             <EllipsisVertical size={20} aria-hidden/>
           </button>
           {toolsOpen && <div ref={setToolsMenu} className="cp-popover-menu" role="menu" aria-label={t("copilot.tools.menu")}>
-            <button type="button" role="menuitem" className="cp-menu-item" aria-haspopup="dialog"
-              onClick={() => { setToolsOpen(false); setSettingsTab("agent"); }}>
+            <button type="button" role="menuitem" className="cp-menu-item"
+              onClick={() => { close(); location.hash = "#/agent/profile"; }}>
               <SlidersHorizontal size={16} aria-hidden/>
-              <span>{t("copilot.settings.title")}</span>
+              <span>{t("workspace.settings")}</span>
             </button>
           </div>}
         </div>
@@ -103,10 +101,9 @@ export default function Panel({ close, expanded, toggleExpand }: SidePanelProps)
       <button type="button" className="cp-icon" aria-label={t("copilot.close")} title={t("copilot.close")} onClick={close}><X size={20} aria-hidden/></button>
     </header>
     {view === "conversation" && <>
-      <BackgroundWork/>
+      <BackgroundWork onOpen={close}/>
       <Conversation wide={expanded} tools={toolsMenu ? { menu: toolsMenu, close: () => setToolsOpen(false) } : undefined}/>
     </>}
     {view === "history" && <div className="cp-pane"><History onOpen={() => setView("conversation")}/></div>}
-    <PersonalSettingsModal open={settingsTab} onClose={() => setSettingsTab(undefined)}/>
   </div>;
 }

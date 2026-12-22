@@ -108,7 +108,7 @@ test("SUT-08: a new partner meets their own agent and opens the inviter's shared
     await info.attach("collaborators-in-the-invited-document", { body: await page.screenshot(), contentType: "image/png" });
     await partner.goto("about:blank");
     await expect(alsoHere).toHaveCount(0);
-    await page.goto(server.origin + "/#/agent");
+    await page.goto(server.origin + "/#/copilot/approvals");
     const proposal = page.locator(".ag-proposal[data-capability='todos.item.create']");
     await expect(proposal).toContainText("Choose our first next step together", { timeout: 25_000 });
     expect(await invited()).toHaveLength(1);

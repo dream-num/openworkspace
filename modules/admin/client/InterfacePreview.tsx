@@ -1,5 +1,3 @@
-import { useT } from "@open-workspace/client-core/i18n";
-
 interface SlackThemeTokens {
   chrome: string;
   onChrome: string;
@@ -293,29 +291,4 @@ export function InterfacePackPreview({
   if (packId === "slack") return <SlackMiniature paletteId={paletteId} dark={dark}/>;
   if (fallbackUrl) return <img src={fallbackUrl} alt=""/>;
   return <span className="ad-interface-preview-fallback">{packName}</span>;
-}
-
-const HIGHLIGHT_KEYS: Record<string, readonly string[]> = {
-  google: [
-    "admin.interface.highlight.google.home",
-    "admin.interface.highlight.google.launcher",
-    "admin.interface.highlight.google.style",
-  ],
-  slack: [
-    "admin.interface.highlight.slack.home",
-    "admin.interface.highlight.slack.rail",
-    "admin.interface.highlight.slack.palettes",
-  ],
-};
-
-/** Concise feature tags rendered beneath each pack card so administrators grasp the layout difference at a glance. */
-export function InterfacePackHighlights({ packId }: { packId: string }) {
-  const t = useT();
-  const keys = HIGHLIGHT_KEYS[packId];
-  if (!keys?.length) return null;
-  return (
-    <ul className="ad-interface-tags">
-      {keys.map((key) => <li key={key}>{t(key)}</li>)}
-    </ul>
-  );
 }

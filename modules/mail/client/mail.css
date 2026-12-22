@@ -19,7 +19,8 @@
 .ml-setup { margin-block: clamp(36px, 14dvh, 144px) 32px; max-width: 464px; }
 .ml-setup > svg { box-sizing: content-box; display: block; margin: 0 auto 20px; padding: 20px; border-radius: var(--ow-radius-circle); background: var(--ow-color-primary-container); color: var(--ow-color-on-primary-container); }
 .ml-setup p { margin: 0; text-wrap: balance; }
-.ml-setup .ml-filled { margin-top: 24px; height: var(--ow-control-height-40); border-radius: var(--ow-radius-pill); }
+.ml-setup-actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin-block-start: 24px; }
+.ml-setup .ml-filled { display: inline-flex; align-items: center; text-decoration: none; height: var(--ow-control-height-40); border-radius: var(--ow-radius-pill); }
 .ml-round { display: inline-grid; place-items: center; flex: none; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ow-color-on-surface-variant); cursor: pointer; }
 .ml-round.small { width: 32px; height: 32px; }
 .ml-round:hover:not(:disabled) { background: var(--ow-color-state-hover-variant); }
@@ -35,6 +36,7 @@
 
 /* The bar: Gmail's search field in the middle, the menu of mailboxes before the account at the end. */
 .ph-bar.ml-bar { background: var(--ow-color-page); }
+.ph-bar.ml-bar:not(:has(.ml-search-place)) { grid-template-columns: minmax(0, 1fr) auto; }
 .ml-search-place { position: relative; min-width: 0; }
 .ml-search { display: flex; align-items: center; height: var(--ow-control-height-48); padding: 0 4px; border-radius: var(--ow-radius-24); background: var(--ow-color-surface-container); }
 .ml-search .ml-round { width: var(--ow-control-height-40); height: var(--ow-control-height-40); }
@@ -249,7 +251,7 @@
 /* Give search its own row when the mailbox actions would squeeze its input. */
 @media (max-width: 960px) {
   .ml-page { --ml-compact-bar: 108px; }
-  .ph-bar.ml-bar { z-index: 30; flex: none; height: var(--ml-compact-bar); grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 48px 48px; gap: 4px; padding: 0 8px 8px; }
+  .ph-bar.ml-bar:has(.ml-search-place) { z-index: 30; flex: none; height: var(--ml-compact-bar); grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 48px 48px; gap: 4px; padding: 0 8px 8px; }
   .ml-bar .ph-bar-end { grid-column: 2; grid-row: 1; gap: 0; padding: 0; }
   .ml-search-place { grid-column: 1 / -1; grid-row: 2; }
   .ml-options { position: fixed; top: var(--ml-compact-bar, var(--ow-frame-top)); inset-inline: 8px; max-height: calc(100dvh - var(--ml-compact-bar, var(--ow-frame-top))); }

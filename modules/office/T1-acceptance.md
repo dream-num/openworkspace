@@ -1,6 +1,6 @@
 # T1 document tools acceptance and handoff
 
-The scenarios specified before implementation cover collaborative Office tools and the creation of a downloadable file in Drive. They implement DOC-01, DOC-02, DOC-05 and AGF-001 through AGF-003. The method names and input schemas come from the shared capability registry. [Original scenarios](DESIGN.md#t1-acceptance-scenarios) · [Work package](https://github.com/dream-num/open-workspace/issues/12)
+The scenarios specified before implementation cover collaborative Office tools and the creation of a downloadable file in Drive. They implement DOC-01, DOC-02, DOC-05 and AGF-001 through AGF-003. The method names and input schemas come from the shared capability registry. [Original scenarios](DESIGN.md#t1-acceptance-scenarios) · [Work package](https://github.com/dream-num/openworkspace/issues/12)
 
 | Scenario | Evidence |
 | --- | --- |

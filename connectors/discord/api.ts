@@ -7,7 +7,7 @@ export const discordApi = "https://discord.com/api/v10";
 export const gatewayVersion = "10";
 
 /** "User-Agent: DiscordBot ($url, $versionNumber)"; requests without it may be blocked. */
-export const userAgent = "DiscordBot (https://github.com/dream-num/open-workspace, 0.1.0)";
+export const userAgent = "DiscordBot (https://github.com/dream-num/openworkspace, 0.1.0)";
 
 /** GUILDS (1 << 0), GUILD_MESSAGES (1 << 9) and DIRECT_MESSAGES (1 << 12). No privileged intent: a message that
  * mentions the bot and a direct message carry their content without MESSAGE_CONTENT (1 << 15). */

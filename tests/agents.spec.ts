@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { api, closeAccounts, PAGE, prepareAccounts, remove, visit, organizationName } from "./support/accounts";
 import { cli, installCli, signInCli } from "./support/cli";
-import { SERVER, startEmpty } from "./support/workspace";
+import { openAccountSettings, SERVER, startEmpty } from "./support/workspace";
 
 /*
  * "MCP / CLI settings" (X7, AGF-016, AGT-12): the page in the account menu gives the address an assistant
@@ -31,8 +31,7 @@ async function listTools(page: (cursor?: string) => Promise<{ tools: Tool[]; nex
 }
 
 async function openConnect(page: Page) {
-  await page.getByRole("button", { name: /^Account:/ }).click();
-  await page.locator(".account-panel").getByRole("link", { name: "MCP / CLI settings", exact: true }).click();
+  await openAccountSettings(page, "MCP / CLI settings");
   await expect(page.getByRole("heading", { name: "MCP / CLI settings", level: 1 })).toBeVisible();
 }
 
@@ -207,8 +206,8 @@ test.describe("a workspace with accounts", () => {
       await expect(grace.locator("html")).toHaveAttribute("data-form-factor", width === 390 ? "mobile" : "desktop");
       await expect(allTools).toBeChecked();
     }
-    await grace.getByRole("link", { name: "Open My agents", exact: true }).click();
-    await expect(grace.getByRole("heading", { name: "My agents", level: 1 })).toBeVisible();
+    await grace.locator(".ac-page").getByRole("link", { name: "Permissions & approvals", exact: true }).click();
+    await expect(grace.getByRole("heading", { name: "Permissions & approvals", level: 1 })).toBeVisible();
     // My agents lists the app with what it may do, at both widths, and disconnects it.
     const connected = grace.getByRole("region", { name: registered.client_name, exact: true });
     await expect(connected.getByText("Everything your account can do, within read and write", { exact: true })).toBeVisible();

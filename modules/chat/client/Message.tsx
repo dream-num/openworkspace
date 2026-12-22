@@ -1007,8 +1007,10 @@ function MessageRow({ message, time, conversation, me, people, actions, compact,
     ? extractFirstOutsideUrl(message.text, location.origin) : undefined;
   const pastedMeet = googleMeeting(outside) ? outside : undefined;
   const pending = message.pendingCards;
+  const fileLinks = !files.length && message.links && message.links.length > 1
+    && message.links.every(card => isDriveFileCardType(card.ref.type));
   const attachments = !removed && (pending || files.length > 0 || (message.links?.length ?? 0) > 0) && (
-    <div className="ch-cards" data-message-content={!hasBubble || undefined} data-pending-cards={pending && !delivery ? message.id : undefined}>
+    <div className={fileLinks ? "ch-cards ch-file-links" : "ch-cards"} data-message-content={!hasBubble || undefined} data-pending-cards={pending && !delivery ? message.id : undefined}>
       {pending && <div className="ch-card-slots">
         <LoadingBar placement="overlay" label={t("chat.loading")}/>
         {Array.from({ length: pending.files + pending.links }, (_, index) => (

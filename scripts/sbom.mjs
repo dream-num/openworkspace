@@ -13,7 +13,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { engineCrates } from "./engine-licenses.mjs";
 import { projectLockfileDocument, workspacePackages } from "./workspace.mjs";
 
-const REPOSITORY_URL = "https://github.com/dream-num/open-workspace";
+const REPOSITORY_URL = "https://github.com/dream-num/openworkspace";
 const CYCLONEDX_SCHEMA = "http://cyclonedx.org/schema/bom-1.5.schema.json";
 const UNIVER_PACKAGE_RE = /^@(univerjs|univerjs-pro|univer-cli)\//;
 const UNIVER_DEFAULT_LICENSE = "Univer Office SDK Licensing";

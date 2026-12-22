@@ -3,7 +3,7 @@ import { DriveImage } from "./DriveImage";
 import { loadDialog } from "@open-workspace/client-core/ui/LoadingBar";
 import { DriveAdd, Redo2, Undo2 } from "@open-workspace/client-core/ui/icons";
 import { localeNames, locales, nounParams, translate, translateText } from "@open-workspace/client-core/i18n";
-import { appById, describe, kindById } from "@open-workspace/client-core/apps";
+import { describe, kindById } from "@open-workspace/client-core/apps";
 import { can, type Kind } from "@open-workspace/client-core/model";
 import { ProductIcon } from "@open-workspace/client-core/shell";
 import { sharingHere } from "@open-workspace/client-core/storage";
@@ -157,8 +157,8 @@ export function fileMenu<S extends EditorSession>({
       { id: "file.new", label: "New", children: [
         { id: `file.new.${kind}`, label: ownLabel, icon: productMenuIcon(kind), run: ({ app }) => app.newFile(kind) },
         {
-          id: "file.new.help-create", label: "Help me create",
-          blocked: ({ server, session }) => session.agent ? "agent" : !appById("copilot") ? "unsupported" : !server ? "offline" : false,
+          id: "file.new.help-create", label: "Help me create", requiresPanel: "copilot",
+          blocked: ({ server, session }) => session.agent ? "agent" : !server ? "offline" : false,
           run: ({ locale }) => {
             const label = describe(kind, locale).label;
             focusSecretaryComposer({ starter: translate("office.new.helpCreateStarter", locale, nounParams(label)) });

@@ -1,5 +1,5 @@
 import { expect, test, type Locator } from "@playwright/test";
-import { freshServer, makeAdministrator, WITH_AI } from "./support/first-run";
+import { freshServer, makeAdministrator, openAgentSetup, WITH_AI } from "./support/first-run";
 import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
 
 /** The live renderer shrinks to a mark as it changes state. Measure the opaque drawing in CSS pixels. */
@@ -27,18 +27,15 @@ test("SUT-05: the administrator introduces, renames and confirms their agent in 
     await page.goto(server.link);
     await makeAdministrator(page);
     const steps = page.getByRole("navigation", { name: "Steps of the set-up" });
-    const chooseAgent = () => steps.getByRole("button", { name: "Meet your Workspace Agent" }).click();
+    const chooseAgent = () => openAgentSetup(page, server.origin);
     const read = async (id: string) => {
       const response = await page.request.post(server.origin + "/workspace-api/capabilities/" + id, { data: {} });
       expect(response.ok()).toBe(true);
       return response.json();
     };
-    await chooseAgent();
+    await expect(page.getByRole("button", { name: "Skip AI setup for now" })).toBeVisible();
+    await expect(steps).not.toContainText("Meet your Workspace Agent");
     const initial = await read("copilot.agent.get");
-    await expect(page.getByText(/Live introduction chat becomes available once an AI model is connected\./)).toBeVisible();
-    await page.getByRole("button", { name: "Skip", exact: true }).click();
-    expect((await read("copilot.agent.get")).version).toBe(initial.version);
-    await steps.getByRole("button", { name: "A model that works" }).click();
     await page.getByLabel("Provider").selectOption({ label: "OpenAI-compatible server" });
     await page.getByLabel("Address of its API").fill(stub.url);
     await page.getByLabel("API key, if it needs one").fill(STUB_KEY);

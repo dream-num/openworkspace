@@ -12,7 +12,7 @@ import { usePendingAction } from "@open-workspace/client-core/ui/usePendingActio
 import { composing } from "@open-workspace/client-core/text";
 import { useLiveEvents } from "@open-workspace/client-core/live";
 import { Button } from "@open-workspace/client-core/ui/Button";
-import { errorText, Modal } from "@open-workspace/client-core/shell";
+import { errorText, Modal, useOfferedApp } from "@open-workspace/client-core/shell";
 import { AlignLeft, Bell, Building, CalendarDays, Check, Lock, Mail, Monitor, Paperclip, Pencil, Repeat, Trash2, Users, Video, X } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { MeetingAttachment } from "./MeetingAttachment";
@@ -157,6 +157,7 @@ export function EventDetails({ canAddMeet, featured, toggleFeatured, occurrence,
   const closeButton = useRef<HTMLButtonElement>(null);
   const [pos, setPos] = useState<{ left: number; top: number }>();
   const [event, setEvent] = useState<EventView>();
+  const mail = useOfferedApp(event?.mailSource ? "mail" : undefined);
   const [guestChanges, setGuestChanges] = useState(false);
   const [asking, setAsking] = useState(false);
   const [problem, setProblem] = useState<string>();
@@ -325,7 +326,7 @@ export function EventDetails({ canAddMeet, featured, toggleFeatured, occurrence,
       <Mail size={20} aria-hidden/>
       <span>
         {t("calendar.mail.provenance", { subject: event.mailSource.subject })}{" "}
-        <a href="#/mail">{t("calendar.mail.openInMail")}</a>
+        {mail && <a href="#/mail">{t("calendar.mail.openInMail")}</a>}
       </span>
     </div>}
     {occurrence.conferenceUrl && <div className="cal-details-row"><Video size={20} aria-hidden/><a href={occurrence.conferenceUrl} target="_blank" rel="noopener noreferrer">{t("calendar.coex.joinGoogle")}</a></div>}

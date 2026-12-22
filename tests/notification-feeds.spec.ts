@@ -194,6 +194,8 @@ test("Chat app filters follow the Chinese catalog and the active interface pack"
   try {
     await call(grace, "localization.preferences.update", { changes: { uiLocale: { value: "zh-CN", expectedVersion: await version() } } });
     for (const pack of ["google", "slack"]) {
+      // Keep the pointer off the rail so switching packs cannot open a hover preview.
+      await grace.mouse.move(640, 100);
       await visit(grace, `?pack=${pack}#/chat/mentions`);
       await expect(grace.locator("html")).toHaveAttribute("lang", "zh-CN");
       await expect(grace.getByRole("heading", { name: "提及", exact: true })).toBeVisible();

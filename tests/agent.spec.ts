@@ -3,15 +3,13 @@ import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
 import { turnOff, turnOnWithDefaults } from "./support/features";
 import { synthesizedMicrophone } from "./support/microphone";
 import { resetPreferences, setLanguage } from "./support/localization";
-import { SERVER, startEmpty } from "./support/workspace";
+import { openAccountSettings, SERVER, startEmpty } from "./support/workspace";
 import { clickOnceWhilePending } from "./support/pending-action";
+import { expectContrast } from "./support/contrast";
 
 /*
- * The Workspace Agent at work on its own in the page (WA2): the Agent entry in the account menu under the agent's own name
- * while proactive mode is on, and its page with state, current work, proposals, outputs, budget and settings, and the
- * way to its activity in My agents; gone when the mode is off (WAT-19). A proposal accepted on the page and an act
- * undone in My agents, also in this workspace without accounts (WAT-12, WAT-13, AGP-040),
- * the background work shown above the conversation and stopped from there (WAT-02, WAT-10). The server side of the same
+ * The Workspace Agent at work (WA2). Ask handles work and approvals. Settings owns the preferences
+ * and activity log, including undo in a workspace without accounts (WAT-12, WAT-13, AGP-040).
  * scenarios is apps/api/src/agent-work.test.ts and modules/copilot/server/work.test.ts.
  */
 
@@ -75,7 +73,7 @@ async function checkAgentLauncher(page: Page) {
   await expect(launcher.locator('a[href$="#/copilot"], a[href$="#/agent"]')).toHaveCount(0);
   await page.keyboard.press("Escape");
 }
-const agentPage = (page: Page) => page.getByRole("main", { name: "Autonomous tasks" });
+const agentPage = (page: Page) => page.getByRole("main", { name: "Task progress" });
 
 test("Workbench hands an editable draft to the secretary without sending it", async ({ page }) => {
   await page.goto("/#/workbench");
@@ -164,8 +162,8 @@ test("an administrator chooses a calendar interval for the checks employees see 
     await info.attach("organization-recurring-check-controls", { body: await row.screenshot(), contentType: "image/png" });
     await row.getByRole("button", { name: "Save", exact: true }).click();
     await expect(row.getByText("Every 2 weeks", { exact: true })).toBeVisible();
-    await page.goto("/#/agent");
-    await expect(agentPage(page).getByText("Scheduled checks every 2 weeks", { exact: true })).toBeVisible();
+    await page.goto("/#/agent/background");
+    await expect(page.getByText("Scheduled checks every 2 weeks", { exact: true })).toBeVisible();
   } finally {
     const saved = await setting();
     if (saved.version !== original.version) expect((await capability(request, "admin.setting.change",
@@ -185,7 +183,9 @@ test("personal checks use the workspace limits and keep the saved interval acros
     // A one-minute inherited schedule allows five minutes even though the default minimum setting is ten.
     await api("admin.setting.change", { key, value: "FREQ=MINUTELY;INTERVAL=1", expectedVersion: original.version });
     await setLanguage(request, "zh-CN");
-    await page.goto("/#/agent");
+    await page.goto("/#/agent/background");
+    await expect(page.getByRole("link", { name: "后台运行", exact: true })).toHaveAttribute("aria-current", "page");
+    await expect(page.getByRole("combobox", { name: "允许后台运行" })).toHaveCount(1);
     const cadence = page.getByTestId("personal-wake-cadence");
     const field = cadence.getByRole("spinbutton");
     const save = cadence.getByRole("button", { name: "保存" });
@@ -207,12 +207,20 @@ test("personal checks use the workspace limits and keep the saved interval acros
     await setLanguage(request, "en-US");
     await page.goto("about:blank");
     await page.goto("/#/copilot/tasks");
-    await page.getByText("Work schedule and limits", { exact: true }).click();
+    await expect(cadence).toHaveCount(0);
+    await page.locator(".cp-preferences").click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await page.getByRole("link", { name: "Background work", exact: true }).click();
+    await expect(page.getByRole("combobox", { name: "Allow background work" })).toBeInViewport();
     await expect(field).toHaveValue("5");
     await page.setViewportSize({ width: 390, height: 844 });
     expect(await cadence.evaluate(node => node.scrollWidth - node.clientWidth)).toBe(0);
     await cadence.getByRole("button", { name: "Use default" }).click();
     await expect(field).toHaveValue("1");
+    await page.goBack();
+    await page.goBack();
+    await expect(page).toHaveURL(/#\/copilot\/tasks$/);
+    await expect(cadence).toHaveCount(0);
   } finally {
     const saved = await api("copilot.wake.get", {});
     if (saved.ownMinutes !== before.ownMinutes) {
@@ -259,45 +267,57 @@ test("a monthly AI budget has its own employee-facing notice in English and Chin
   }
 });
 
-test("the launcher omits both agent tiles, the account menu offers autonomous tasks only in proactive mode, and the panel opens the full conversation page (WAT-19)", async ({ page, request }) => {
+test("the launcher omits both agent tiles and settings stay flat even with background work off (WAT-19)", async ({ page, request }) => {
   const agent = await agentOf(request);
   await ownRule(request, "copilot.agentProactive", true);
   await checkAgentLauncher(page);
+  await page.locator('button[data-panel="copilot"]').click();
+  const panel = page.locator(".cp-panel");
+  const shortcut = panel.getByRole("link", { name: "Task progress", exact: true });
+  await shortcut.hover();
+  await expectContrast(shortcut);
+  await expectContrast(shortcut.locator("svg").first(), 3);
+  await shortcut.click();
+  await expect(page).toHaveURL(/#\/copilot\/tasks$/);
+  await expect(panel).toHaveCount(0);
+  await expect(agentPage(page)).toBeVisible();
 
-  // The person's autonomous workspace agent lives in the personal Account menu alongside My agents.
-  await page.locator(".popover.account > .popover-trigger").click();
-  const accountPanel = page.locator(".account-panel");
-  const entry = accountPanel.getByRole("link", { name: `Autonomous tasks · ${agent.name}`, exact: true });
-  await expect(entry).toBeVisible();
+  const main = agentPage(page);
+  await expect(main.getByRole("heading", { level: 1, name: agent.name })).toBeVisible();
+  await expect(main.getByRole("tab")).toHaveCount(0);
+  await expect(main.getByRole("button", { name: "Stop all work" })).toHaveCount(0);
+  for (const name of ["Task progress", "Needs approval", "Scheduled tasks"]) {
+    await expect(page.getByRole("button", { name })).toBeVisible();
+  }
+  await openAccountSettings(page, "Permissions & approvals");
+  const nav = page.getByRole("navigation", { name: "Account settings" });
+  await expect(page.locator(".ma-agent").filter({ hasText: agent.name })).toBeVisible();
+  for (const name of ["Agent profile", "Instructions & style", "Memory", "Background work", "Permissions & approvals", "Activity log", "Voice & speech"]) {
+    await expect(nav.getByRole("link", { name, exact: true })).toHaveCount(1);
+  }
+  const entry = nav.getByRole("link", { name: "Agent profile", exact: true });
   await expect(entry.locator(".cp-face")).toHaveAttribute("data-seed", agent.id);
   await entry.click();
-  await expect(page).toHaveURL(/#\/agent$/);
-  await expect(page).toHaveTitle(`Autonomous tasks · ${agent.name} - Autonomous tasks`);
-  await expect(page.getByRole("navigation", { name: "Account settings" })).toBeVisible();
-  const main = agentPage(page);
-  await expect(main.getByRole("heading", { level: 1, name: agent.label })).toBeVisible();
-  for (const section of ["Now", "Waiting for you", "Activity", "Made by your agent", "Today's budget", "Settings"]) {
-    await expect(main.getByRole("heading", { level: 2, name: section })).toBeVisible();
-  }
-  await expect(main.getByRole("meter", { name: "Today's budget" })).toHaveAttribute("aria-valuemax", "250");
-  await expect(main.getByText("Proactive mode is on: your agent works on its own within its rules.")).toBeVisible();
-
-  // Turned off, the page says so and the account menu no longer has the entry.
+  await expect(page.getByRole("form", { name: "Your agent" })).toBeVisible();
+  await expect(page.locator(".cp-rule")).toHaveCount(0);
+  await nav.getByRole("link", { name: "Memory", exact: true }).click();
+  await expect(page.locator('[data-rule="copilot.agentMemory"]')).toBeVisible();
   await ownRule(request, "copilot.agentProactive", false);
-  await page.reload();
-  await expect(main.getByText("Proactive mode off", { exact: true })).toBeVisible();
-  await page.locator(".popover.account > .popover-trigger").click();
-  await expect(page.locator(".account-panel").getByRole("link", { name: `Autonomous tasks · ${agent.name}`, exact: true })).toHaveCount(0);
-  await page.keyboard.press("Escape");
+  await page.goto("/#/agent");
+  await expect(main.getByText("Background work off", { exact: true })).toBeVisible();
+  await openAccountSettings(page, "Background work");
+  await expect(page.getByRole("combobox", { name: "Allow background work" })).toBeVisible();
 
   await checkAgentLauncher(page);
   await page.locator('button[data-panel="copilot"]').click();
-  await page.locator(".cp-panel").getByRole("button", { name: "Open full page" }).click();
+  await expect(panel).toBeVisible();
+  await expect(shortcut).toHaveCount(0);
+  await panel.getByRole("button", { name: "Open full page" }).click();
   await expect(page).toHaveURL(/#\/copilot$/);
   await expect(page.locator(".cp-panel")).toHaveCount(0);
   await expect(page).toHaveTitle(`Ask ${agent.name} - Copilot`);
-  await expect(page.getByRole("button", { name: "Assistant tasks" })).toHaveCount(0);
-  await expect(page.getByRole("tab", { name: "Scheduled actions" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Task progress" })).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Scheduled tasks" })).toHaveCount(0);
   const header = page.locator(".ph-logo");
   await expect(header).toHaveAccessibleName(`Ask ${agent.name}`);
   await expect(header.locator(".cp-face")).toHaveAttribute("data-seed", agent.id);
@@ -314,24 +334,24 @@ test("what the agent proposes waits on its page; Ada accepts it there, then undo
     { text: "I made a folder and proposed the sync." },
   ]);
   expect((await capability(request, "copilot.agent.wake", { task: "Get the Acme work started: a folder for notes and a calendar event for the sync." })).status).toBe(200);
-  await page.goto("/#/agent");
-  const main = agentPage(page);
+  await page.goto("/#/copilot/approvals");
+  const main = page.getByRole("main", { name: "Needs approval" });
   const proposal = main.locator(".ag-proposal[data-capability='calendar.event.create']");
   await expect(proposal).toBeVisible({ timeout: 15_000 });
   await expect(proposal.locator("strong")).toHaveText("Create a calendar event");
   await expect(proposal).toContainText("Acme sync");
 
   await page.goto("/#/copilot");
-  const tasksButton = page.getByRole("button", { name: "Assistant tasks" });
+  const tasksButton = page.getByRole("button", { name: "Needs approval" });
   await expect(tasksButton).toContainText("1 waiting");
   await tasksButton.click();
-  const overview = page.getByRole("main", { name: "Assistant tasks" });
-  await expect(overview.getByRole("heading", { name: /Waiting for you/ })).toBeVisible();
+  const overview = main;
+  await expect(overview.getByRole("heading", { name: /Requests/ })).toBeVisible();
   await expect(overview.getByText("Acme sync", { exact: true }).first()).toBeVisible();
   await expect(overview.getByRole("meter")).toBeHidden();
-  await overview.getByRole("tab", { name: "Scheduled actions" }).click();
-  await expect(overview.getByRole("region", { name: "Scheduled actions" })).toContainText("Studio");
-  await overview.getByRole("tab", { name: "Overview" }).click();
+  await page.getByRole("button", { name: "Scheduled tasks" }).click();
+  await expect(page.getByRole("region", { name: "Scheduled tasks" })).toContainText("Studio");
+  await tasksButton.click();
   await expect(overview.locator(".ag-proposal")).toContainText("Acme sync");
   const related = overview.locator(".cp-related-changes");
   await expect(related).toBeVisible();
@@ -344,16 +364,14 @@ test("what the agent proposes waits on its page; Ada accepts it there, then undo
   await expect(change).toHaveCount(0);
   const saved = await capability(request, "copilot.pendingchange.list", { statuses: ["confirmed"] });
   expect(saved.body.items).toContainEqual(expect.objectContaining({ id: changeId, status: "confirmed" }));
-  await page.goto("/#/agent");
-  await expect(main.getByRole("heading", { name: /Waiting for you/ })).toBeVisible();
+  await page.goto("/#/copilot/approvals");
+  await expect(main.getByRole("heading", { name: "Needs approval" })).toBeVisible();
   await expect(proposal).toHaveCount(0);
   await expect(change).toHaveCount(0);
   await expect(main.locator(`[data-confirmed-undo-id="${changeId}"]`)).toHaveCount(0);
-  // What it did is in My agents, which the page leads to: there she undoes the folder, by the undo its capability declares.
-  await main.getByRole("link", { name: "Open its activity in My agents", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "My agents", level: 1 })).toBeVisible();
-  await expect(page.getByRole("tab", { name: "Activity", exact: true })).toHaveAttribute("aria-selected", "true");
-  const tasks = page.getByRole("list", { name: "Activity", exact: true });
+  await openAccountSettings(page, "Activity log");
+  await expect(page.getByRole("heading", { name: "Activity log", level: 1 })).toBeVisible();
+  const tasks = page.getByRole("list", { name: "Activity log", exact: true });
   const made = tasks.locator(".ma-task").filter({ hasText: "Create Acme notes" }).first();
   await expect(made.locator("summary")).toContainText("did this for you: Create Acme notes");
   await made.locator("summary").click();
@@ -397,21 +415,24 @@ test("an administrator's agent asks once for a plan of administration acts; the 
 
 test("the background work is shown above the conversation while Ada talks to the same agent, and Stop there stops it (WAT-02, WAT-10)", async ({ page, request }) => {
   const agent = await agentOf(request);
-  // A long answer keeps the background run going while the page looks.
-  await script([{ text: "Working through the brief, part by part, slowly.", delayMs: 800 }]);
-  expect((await capability(request, "copilot.agent.wake", { task: "Prepare the Acme brief." })).status).toBe(200);
   await page.goto("/");
   await page.locator('button[data-panel="copilot"]').click();
   const panel = page.getByRole("complementary", { name: /^Ask / });
+  await expect(panel.getByRole("link", { name: "Task progress" })).toBeVisible();
+  // Start after the panel loads so a slow first load cannot outlast the background run.
+  await script([{ text: "Working through the brief, part by part, slowly.", delayMs: 2000 }]);
+  expect((await capability(request, "copilot.agent.wake", { task: "Prepare the Acme brief." })).status).toBe(200);
   const line = panel.getByRole("status").filter({ hasText: `${agent.name} is working on: Prepare the Acme brief.` });
   await expect(line).toBeVisible({ timeout: 15_000 });
-  await expect(line.getByRole("link")).toHaveAttribute("href", "#/agent");
-  await clickOnceWhilePending(line.getByRole("button", { name: "Stop" }), "copilot.agent.stop");
+  await expect(panel.getByRole("link", { name: "Task progress" })).toHaveCount(0);
+  await expect(line.getByRole("link")).toHaveAttribute("href", "#/copilot/tasks");
+  await clickOnceWhilePending(line.getByRole("button", { name: "Stop all work" }), "copilot.agent.stop");
   await expect(line).toHaveCount(0, { timeout: 5_000 });
   await page.goto("/#/agent");
   await expect(agentPage(page).getByText("Stopped", { exact: true })).toBeVisible();
-  await clickOnceWhilePending(agentPage(page).getByRole("button", { name: "Resume" }), "copilot.agent.resume");
-  await expect(agentPage(page).getByRole("button", { name: "Stop" })).toBeVisible();
+  await clickOnceWhilePending(agentPage(page).getByRole("button", { name: "Resume background tasks" }), "copilot.agent.resume");
+  await expect(agentPage(page).getByRole("button", { name: "Check now" })).toBeEnabled();
+  await expect(agentPage(page).getByRole("button", { name: "Stop all work" })).toHaveCount(0);
 });
 
 test("Chinese action names reach the urgent card, detail panel and notification list", async ({ page, request }) => {

@@ -38,7 +38,7 @@ for (const upload of [true, false]) test(upload
       await expect(report).toHaveText("Weekly report");
     }
     const title = upload ? "Weekly report.txt" : "My first day with my Workspace Agent";
-    await page.goto(server.origin + "/#/agent");
+    await page.goto(server.origin + "/#/copilot/approvals");
     const proposal = page.locator(`.ag-proposal[data-capability='${upload ? "drive.file.update" : "office.document.create"}']`);
     // The no-upload check is scheduled a minute after personal opt-in. Leave the real Agent page open for its normal refresh.
     await expect(proposal).toContainText(title, { timeout: upload ? 20000 : 110000 });
@@ -54,10 +54,10 @@ for (const upload of [true, false]) test(upload
     await expect(request).toContainText(title);
     await request.getByRole("region", { name: "Your decision" }).getByRole("button", { name: "Decline", exact: true }).click();
     await expect(request.getByRole("status")).toContainText("Declined");
-    await page.goto(server.origin + "/#/agent");
+    await page.goto(server.origin + "/#/copilot/approvals");
     await expect(proposal).toHaveCount(0);
-    await page.getByRole("link", { name: "Open its activity in My agents" }).click();
-    await expect(page.getByRole("list", { name: "Activity", exact: true })).toContainText(title);
+    await page.goto(server.origin + "/#/agents/activity");
+    await expect(page.getByRole("list", { name: "Activity log", exact: true })).toContainText(title);
 
     const files = await capability("drive.file.list") as { id: string; name: string }[];
     expect(files.some(entry => entry.name === "My first day with my Workspace Agent")).toBe(false);

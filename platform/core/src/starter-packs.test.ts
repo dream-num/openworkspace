@@ -4,6 +4,8 @@ import { approvalStarterTemplates, validateApprovalFormStructure } from "./appro
 import { actConditionProblems, actTargetProblems, CAPABILITY_ID } from "./capability.ts";
 import { EVENT_TYPE } from "./event.ts";
 import { grantVocabularyProblems } from "./grant.ts";
+import { memberPicture } from "./member-portraits.ts";
+import { consumesSeat } from "./organization.ts";
 import { SIMULATED_COMPANY } from "./simulated-company.ts";
 import { skillProblem } from "./skills.ts";
 import {
@@ -15,6 +17,8 @@ import {
   starterPackComponents,
   starterPackEvents,
   starterPackIds,
+  starterTeamScenario,
+  starterTeamSize,
   type StarterPackLocalizedText,
 } from "./starter-packs.ts";
 
@@ -163,11 +167,30 @@ test("starter packs define all 16 unique enterprise packs with bilingual content
       assert.ok(custom.chainSpec.nodes.length >= 1, `${pack.id}.customApproval.${custom.slug}: needs approval nodes`);
     }
 
-    assert.ok(pack.samples.length >= 1, `${pack.id}: expected at least 1 starter sample`);
+    assert.deepEqual(pack.samples.map(sample => sample.kind).sort(), ["doc", "sheet", "slide"], pack.id);
+    if (!pack.simulatedCompanyId) {
+      assert.ok(pack.review);
+      assertBilingual(pack.review.question, pack.id);
+      assertBilingual(pack.review.metric, pack.id);
+      assertBilingual(pack.review.owner, pack.id);
+      assertBilingual(pack.review.handoff, pack.id);
+      assert.equal(pack.review.roles.length, 5);
+      for (const role of pack.review.roles) {
+        assert.ok(deptCodes.has(role.department), pack.id + " has an unknown department " + role.department);
+        assertBilingual(role.title, pack.id);
+      }
+      assert.notEqual(pack.review.before, pack.review.after);
+    }
     for (const sample of pack.samples) {
       assertBilingual(sample.title, `${pack.id}.sample.${sample.key}.title`);
       assertBilingual(sample.summary, `${pack.id}.sample.${sample.key}.summary`);
       assertBilingual(sample.body, `${pack.id}.sample.${sample.key}.body`);
+      if (sample.kind === "slide") {
+        assert.equal(sample.additionalSlides?.length, 5);
+        for (const slide of sample.additionalSlides!) {
+          for (const part of [slide.title, slide.body, slide.notes]) assertBilingual(part, sample.key);
+        }
+      }
     }
 
     if ((NEW_INDUSTRY_6_IDS as readonly string[]).includes(pack.id)) {
@@ -226,7 +249,7 @@ test("previewStarterPack respects selected components and locale", () => {
   assert.equal(consultingZh.counts.policyDocs, 3);
   assert.equal(consultingZh.counts.skills, 2);
   assert.equal(consultingZh.counts.approvals, consulting.approvals.length + (consulting.customApprovals?.length ?? 0));
-  assert.equal(consultingZh.counts.samples, 2);
+  assert.equal(consultingZh.counts.samples, 3);
   assert.ok(consultingZh.items.approvals.includes("项目立项与折扣审批"));
 });
 
@@ -242,4 +265,63 @@ test("starter pack capabilities and events satisfy platform naming and grant rul
     assert.match(ev.type, EVENT_TYPE, `${key} has invalid event type ${ev.type}`);
     assert.ok(ev.description.length >= 30, `${ev.type} description shorter than 30 chars`);
   }
+});
+
+test("each non-empty starter pack previews the same people and opening messages it installs in both languages", () => {
+  const sizes = {
+    "small-team": 5, finance: 8, manufacturing: 12, engineering: 9, "sales-support": 8, "hr-admin": 7,
+    "legal-procurement": 6, "retail-ops": 11, "consulting-agency": 8, "marketing-brand": 7, "logistics-supply": 10,
+    "construction-engineering": 12, "healthcare-clinic": 9, "education-training": 8, "simulated-company": 20,
+  };
+  assert.equal(starterTeamSize("blank"), 0);
+  for (const locale of ["en-US", "zh-CN"]) {
+    const questions = new Set<string>();
+    const names = new Set<string>();
+    const copy = new Set<string>();
+    for (const pack of STARTER_PACKS) {
+      if (pack.id === "blank") continue;
+      const story = starterTeamScenario(pack, locale);
+      assert.equal(story.people.length, sizes[pack.id]);
+      assert.equal(story.people.length, starterTeamSize(pack.id));
+      assert.equal(new Set(story.people.map(person => memberPicture(person.id, undefined))).size, story.people.length);
+      assert.deepEqual(story.people.map(person => person.id), starterTeamScenario(pack, "en-US").people.map(person => person.id));
+      assert.equal(story.comments.length, Math.min(8, Math.ceil(story.people.length / 2)), pack.id);
+      assert.equal(new Set(story.comments.map(note => note.speaker)).size, story.comments.length);
+      assert.ok(story.comments.some(note => note.kind === "doc"));
+      assert.ok(story.comments.some(note => note.kind === "sheet"));
+      const memo = pack.samples.find(sample => sample.kind === "doc")!.body[locale === "zh-CN" ? "zh-CN" : "en"];
+      for (const note of story.comments) {
+        assert.ok(story.people[note.speaker], pack.id);
+        if (note.kind === "doc") assert.ok(memo.includes(note.quote), pack.id);
+      }
+      for (const line of [story.brief, ...story.comments.map(note => note.text), story.greeting, story.slides, story.workflow, story.discussion.at(-1)!.text,
+        ...story.meetings.map(meeting => meeting.title), ...story.steps.map(step => step.title)]) {
+        assert.equal(copy.has(line), false, line);
+        assert.equal(/\p{Script=Han}/u.test(line), locale === "zh-CN", line);
+        copy.add(line);
+      }
+      assert.equal(story.discussion[1].text, story.question);
+      assert.equal(story.discussion[2].text, story.evidence);
+      assert.deepEqual(story.discussion.at(-1)?.files, ["doc", "sheet", "slide"]);
+      assert.ok(story.people.every(person => person.name && person.title && person.department));
+      assert.ok(story.group.every(message => message.speaker < 3));
+      for (const [index, person] of story.people.entries()) {
+        assert.equal(names.has(person.name), false, person.name);
+        names.add(person.name);
+        assert.ok(story.discussion.some(message => message.speaker === index), person.name);
+      }
+      assert.equal(/\p{Script=Han}/u.test(story.question), locale === "zh-CN", pack.id);
+      questions.add(story.question);
+    }
+    assert.equal(questions.size, 15);
+  }
+});
+
+test("only starter team identities without email are exempt from the member seat count", () => {
+  const sample = { userId: "sample-example", source: "starter-team" };
+  assert.equal(consumesSeat("member", "active", sample), false);
+  assert.equal(consumesSeat("member", "active", { ...sample, source: "invite" }), true);
+  assert.equal(consumesSeat("member", "active", { ...sample, userId: "regular-user" }), true);
+  assert.equal(consumesSeat("member", "active", { ...sample, email: "member@example.com" }), true);
+  assert.equal(consumesSeat("member", "active"), true);
 });

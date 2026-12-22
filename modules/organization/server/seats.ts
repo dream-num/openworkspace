@@ -8,7 +8,7 @@ import {
   seatStatuses, type SeatEnforcement, type SeatOverview,
 } from "@open-workspace/core/directory-admin";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { administers, type MembershipState, type WorkspaceRole } from "@open-workspace/core/organization";
+import { administers, consumesSeat, isStarterTeamMember } from "@open-workspace/core/organization";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";
@@ -17,8 +17,7 @@ import type { OrganizationRepository } from "./repository.ts";
 /*
  * Business Plus 1–300 seat tenancy and license capacity management (BP38; ORG-BP-001).
  *
- * Active non-guest members (`state === "active" && role !== "guest"`) consume licensed seats.
- * Guests and suspended members do not consume licensed seats, matching Google Workspace Business Plus.
+ * Guest, suspended and starter team memberships are excluded from licensed seats.
  * Enforcement supports both `hard` (blocks new seats above `organization.seatLimit`) and `soft`
  * (permits overage while reporting `over_limit` status and emitting `organization.seats.threshold`).
  */
@@ -28,11 +27,11 @@ export const seatSettings: ConfigDefinition[] = [{
   version: 1,
   type: "integer",
   label: "Organization licensed seat limit",
-  description: "Maximum number of active non-guest members (1 to 300) for Business Plus tenancy. Defaults to 300 seats with no artificial lower cap.",
+  description: "Maximum number of licensed members (1 to 300). Guests, suspended members and sample teammates use no seats.",
   translations: {
     "zh-CN": {
       label: "组织授权席位上限",
-      description: "商业增强版租户允许的活跃非访客成员上限（1 至 300 席，默认 300 席）。",
+      description: "组织授权席位上限（1 至 300 席）。访客、已暂停成员和模拟同事不占用席位。",
     },
   },
   default: DEFAULT_SEAT_LIMIT,
@@ -84,8 +83,7 @@ export const seatSettings: ConfigDefinition[] = [{
   effect: "live",
 }];
 
-export const consumesSeat = (role: WorkspaceRole, state: MembershipState = "active"): boolean =>
-  state === "active" && role !== "guest";
+export { consumesSeat };
 
 const seatOverviewSchema: JsonSchema = {
   type: "object",
@@ -183,6 +181,7 @@ export function createSeatManagement(options: {
     const deptCounts = new Map<string | null, number>();
 
     for (const member of members) {
+      if (isStarterTeamMember(member)) continue;
       if (member.state === "suspended") {
         suspendedMembers += 1;
         continue;
@@ -258,7 +257,7 @@ export function createSeatManagement(options: {
       return { policy, projectedSeats: 0, status: "ok" };
     }
     const members = await store.members(workspace);
-    const activeSeats = members.filter((m) => consumesSeat(m.role, m.state)).length;
+    const activeSeats = members.filter((m) => consumesSeat(m.role, m.state, m)).length;
     let reserved = 0;
     if (opts?.includePendingInvitations) {
       const now = Date.now();

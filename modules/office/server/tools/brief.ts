@@ -9,7 +9,7 @@ import {
 } from "@univerjs-pro/slides";
 import type { NewSlide } from "./slides.ts";
 
-// Applied only to fresh agent-authored content. Existing files and organization templates own their formatting.
+// Applied to new agent-authored content and opt-in briefs. Existing files and organization templates own their formatting.
 const ink = "#102741";
 const teal = "#006D67";
 const mint = "#60E2BF";

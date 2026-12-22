@@ -1,5 +1,5 @@
 import { expect, test, type Locator } from "@playwright/test";
-import { downloadSnapshot, editorMenu, openProduct, startEmpty, tool } from "./support/workspace";
+import { offerCapabilities, downloadSnapshot, editorMenu, openProduct, startEmpty, tool } from "./support/workspace";
 import { resetOrganizationLanguage, resetPreferences, setLanguage } from "./support/localization";
 
 /*
@@ -705,6 +705,7 @@ for (const pack of ["google", "slack"]) {
 }
 
 test("the Forms rail imports selected questions and persists media in the active section", async ({ page, request }) => {
+  await offerCapabilities(page, "forms.ai.suggest", "forms.ai.draft", "forms.ai.summarize");
   test.slow();
   const source = await request.post("/workspace-api/capabilities/forms.form.create", {
     data: { title: "Import source", templateId: "event-registration" },
@@ -774,6 +775,7 @@ test("the Forms rail imports selected questions and persists media in the active
 });
 
 test("Escape dismisses one editor layer at a time and returns focus to its trigger", async ({ page }) => {
+  await offerCapabilities(page, "forms.ai.suggest", "forms.ai.draft", "forms.ai.summarize");
   await page.goto("/#/forms");
   await page.getByRole("button", { name: /Blank form/ }).click();
   const button = (name: string) => page.getByRole("button", { name, exact: true });
@@ -848,6 +850,7 @@ test("the choice menu exposes relevant settings and persists independent mouse a
 });
 
 test("AI suggestions use saved edits, let the editor retry, and insert only selected questions", async ({ page }) => {
+  await offerCapabilities(page, "forms.ai.suggest", "forms.ai.draft", "forms.ai.summarize");
   await page.goto("/#/forms");
   await page.getByRole("button", { name: /Blank form/ }).click();
   await page.getByLabel("Form title").fill("Retreat itinerary");
@@ -984,6 +987,7 @@ test("dragging past a card midpoint moves a block after it and leaves text edita
 });
 
 test("an AI preview can be discarded or regenerated without creating files, then accepted exactly once", async ({ page, request }) => {
+  await offerCapabilities(page, "forms.ai.suggest", "forms.ai.draft", "forms.ai.summarize");
   const driveFiles = async () => {
     const response = await request.post("/workspace-api/capabilities/drive.file.list", { data: {} });
     expect(response.ok()).toBeTruthy();
@@ -1041,6 +1045,7 @@ test("an AI preview can be discarded or regenerated without creating files, then
 });
 
 test("AI option suggestions can be discarded or selectively appended without replacing choices or branches", async ({ page, request }) => {
+  await offerCapabilities(page, "forms.ai.suggest", "forms.ai.draft", "forms.ai.summarize");
   const result = await request.post("/workspace-api/capabilities/forms.form.create", { data: {
     title: "Trip",
     sections: [
@@ -1120,6 +1125,7 @@ test("AI option suggestions can be discarded or selectively appended without rep
 });
 
 test("the editor can preview a new form or suggest questions at the end without changing the current form", async ({ page, request }) => {
+  await offerCapabilities(page, "forms.ai.suggest", "forms.ai.draft", "forms.ai.summarize");
   const response = await request.post("/workspace-api/capabilities/forms.form.create", { data: {
     title: "Field trip",
     sections: [{ id: "one", title: "Participants", order: 0, nextAction: { kind: "submit" } }],
@@ -1154,6 +1160,7 @@ test("the editor can preview a new form or suggest questions at the end without 
 });
 
 test("late options cannot appear on a different card or overwrite manual edits", async ({ page, request }) => {
+  await offerCapabilities(page, "forms.ai.suggest", "forms.ai.draft", "forms.ai.summarize");
   const response = await request.post("/workspace-api/capabilities/forms.form.create", { data: {
     title: "Course preferences",
     sections: [{ id: "s", title: "Courses", order: 0, nextAction: { kind: "submit" } }],
@@ -1386,6 +1393,7 @@ test("restoring a cleared title keeps its formatting and plain replacements disc
 });
 
 test("builder previews, file upload restrictions, scrolled question menu, auto-close publish, and home AI entry match Google Forms", async ({ page, request }) => {
+  await offerCapabilities(page, "forms.ai.suggest", "forms.ai.draft", "forms.ai.summarize");
   await page.goto("/#/forms");
 
   // Home Draft with AI is enabled even with an empty prompt and opens the draft dialog with examples

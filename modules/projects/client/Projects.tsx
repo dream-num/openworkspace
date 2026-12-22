@@ -1,7 +1,8 @@
+import { useAssistantAvailable } from "@open-workspace/client-core/panels";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import { focusSecretaryComposer } from "@open-workspace/client-core/surface";
 import { lazy, useEffect, useState } from "react";
-import { useFeatureSuite, useSession, useModelsConfigured } from "@open-workspace/client-core/account";
+import { useFeatureSuite, useSession } from "@open-workspace/client-core/account";
 import type { AppPageProps } from "@open-workspace/client-core/apps";
 import { PageSurface } from "@open-workspace/client-core/frames/PageSurface";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
@@ -49,7 +50,7 @@ function ProjectList({ workspaceId, currentUserId, create }: { workspaceId?: str
   const locale = useLocale();
   const identity = useProjectIdentity();
   const policies = useFeatureSuite(FEATURE_SUITES.policies);
-  const configured = useModelsConfigured();
+  const assistant = useAssistantAvailable();
   const [creating, setCreating] = useState(false);
   useEffect(() => {
     if (!create || !workspaceId || !identity.canInitiateGoal) return;
@@ -79,7 +80,7 @@ function ProjectList({ workspaceId, currentUserId, create }: { workspaceId?: str
       <h1>{t("projects.mine")}</h1>
       <div className="prj-actions">
         {policies && <a href="#/projects/policies">{t("projects.nav.myPolicies")}</a>}
-        {identity.canInitiateGoal && configured && <button type="button" className="text-button"
+        {identity.canInitiateGoal && assistant && <button type="button" className="text-button"
           onClick={() => focusSecretaryComposer({ starter: t("projects.secretary.prompt") })}>
           <AgentEntryMark size={16}/>{t("projects.secretary.start")}
         </button>}

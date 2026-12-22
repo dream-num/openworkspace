@@ -8,7 +8,7 @@ This supplement defines how a release measures its coverage of Google Workspace 
 | BPP-002 | P0 | Record each row as `done`, `partial`, `missing`, or `out of scope`. Completion means every row is done or has an owner-approved exclusion with a reason and a decision link. Domain, tier, scale and entitlement restrictions belong with the feature. |
 | BPP-003 | P0 | Run the parity evidence check in `pnpm check`. A completed row must identify registered capabilities and an actual end-to-end scenario. A stale or absent reference fails verification. |
 
-The owner accepts AI parity by the outcome available with a company-selected model. Record vendor-specific differences with the feature and verify the user workflow. [Owner decision](https://github.com/dream-num/open-workspace/issues/525#issuecomment-7235518878)
+The owner accepts AI parity by the outcome available with a company-selected model. Record vendor-specific differences with the feature and verify the user workflow. [Owner decision](https://github.com/dream-num/openworkspace/issues/525#issuecomment-7235518878)
 
 ## Acceptance
 
@@ -63,7 +63,7 @@ Each scenario passes over HTTP and MCP on SQLite and PostgreSQL, and as a person
 | APT-03 | Of two visitors attempting mutually conflicting appointments only one succeeds. The visitor approves the displayed schedule version. A stale, uncommitted request needs a fresh selection. Repeating an accepted request preserves its event, meeting and mail delivery after a schedule edit. Withdrawing a schedule or adding a conflicting commitment excludes its affected slots. Both database engines exercise these cases. |
 | APT-04 | The organizer opens the confirmed event and its meeting. The guest receives the confirmation from the configured organization mail system in a real isolated mailbox. Their private link manages only that booking. |
 
-[Package and acceptance](https://github.com/dream-num/open-workspace/issues/599) · [Google Calendar appointment schedules](https://support.google.com/calendar/answer/10729749?hl=en)
+[Package and acceptance](https://github.com/dream-num/openworkspace/issues/599) · [Google Calendar appointment schedules](https://support.google.com/calendar/answer/10729749?hl=en)
 
 
 ## Generated presentations, documents and spoken documents
@@ -489,7 +489,7 @@ BP26 delivers organization-wide pooled storage (5 TB per active licensed seat by
 
 | Id | Priority | Requirement |
 | --- | --- | --- |
-| STG-001 | P0 | **Organization storage pool and expansion.** Each organization receives a shared storage pool defaulting to `5 TB` (`5 * 1024^4` bytes) multiplied by its active licensed seats (active non-guest members, minimum 1). Administrators can adjust the per-seat allocation and add pool expansion capacity (`extraPoolBytes`) so self-hosted organizations can expand their pooled storage cleanly without reinstalling or changing tenants. |
+| STG-001 | P0 | **Organization storage pool and expansion.** Each organization receives a shared storage pool defaulting to `5 TB` (`5 * 1024^4` bytes) multiplied by its active licensed seats (active non-guest members excluding credential-free starter teams, minimum 1). Administrators can adjust the per-seat allocation and add pool expansion capacity (`extraPoolBytes`) so self-hosted organizations can expand their pooled storage cleanly without reinstalling or changing tenants. |
 | STG-002 | P0 | **Cross-app usage accounting via core port.** `STORAGE_QUOTA_PORT` in `platform/server-core` aggregates organization and per-user usage across **Drive** (files, snapshots, uploads, drafts/versions and Trash, attributing shared-drive files to their shared drive without double-counting), **Mail** (mailbox usage and attachments charged to the shared pool), **Chat** (voice messages and attachments), and **Meet** (call recordings) with zero module-to-module imports. |
 | STG-003 | P0 | **Per-user and per-shared-drive quotas with safe recovery.** Administrators configure an organization default per-user storage limit, per-user limit overrides, per-shared-drive limits, soft warning thresholds (default `80%` warning and `95%` critical), and hard enforcement at `100%`. When a write, upload or copy would exceed the organization pool, the user's limit or the target shared drive's limit, the server refuses it with a structured quota error (`STORAGE_QUOTA_EXCEEDED`, scope, used/limit/requested bytes and remediation guidance) and emits `admin.storage.threshold.reached`. Deletions, moving to Trash, emptying Trash, discarding drafts and administrator recovery are ALWAYS allowed so users can free space. |
 | STG-004 | P0 | **Programmatic capabilities and strict isolation.** Administrative capabilities (`admin.storage.overview`, `admin.storage.limits.get`, `admin.storage.limits.set`, `admin.storage.users.list`, `admin.storage.drives.list`) are served over HTTP, CLI and (where `workspace.mcpAdministration` is enabled) MCP, refusing non-administrators with `403` and isolating every organization strictly. Members read their own usage, limit, warning status and organization pool summary via `drive.storage.summary` over HTTP, MCP, CLI and flows. Configuration changes emit `admin.storage.limit.changed` and are audited. |

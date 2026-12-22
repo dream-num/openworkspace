@@ -1,3 +1,4 @@
+import { useModelFeature } from "@open-workspace/client-core/shell";
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from "react";
 import { useT } from "@open-workspace/client-core/i18n";
 import {
@@ -166,6 +167,7 @@ export function FormBuilder({
   const [activeId, setActive] = useState<string | null>(form.questions[0]?.id ?? null);
   const [dialog, setDialog] = useState<"import" | FormLayoutBlock | null>(null);
   const [fieldSection, setFieldSection] = useState<string>();
+  const canSuggest = useModelFeature("forms.ai.suggest");
   const [assistant, setAssistant] = useState<"write" | "suggest" | "options" | null>(null);
   const setActiveId = (id: string | null) => {
     if (id !== activeId) setAssistant(null);
@@ -1103,7 +1105,7 @@ export function FormBuilder({
                                 {t("forms.builder.addOther")}
                               </button>
                             )}
-                            {!(isActive && assistant === "options") && (
+                            {canSuggest && !(isActive && assistant === "options") && (
                               <button type="button" className="fm-btn fm-btn-sm fm-btn-ghost fm-generate-options"
                                 onClick={() => setAssistant("options")}>
                                 <Sparkles size={16} /> {t("forms.builder.aiOptions")}
@@ -1808,7 +1810,7 @@ export function FormBuilder({
             <button type="button" className="fm-btn" onClick={addSection}>
               <Layers size={16} /> {t("forms.builder.addSection")}
             </button>
-            {questions.length >= 2 && title.trim() && !assistant && (
+            {canSuggest && questions.length >= 2 && title.trim() && !assistant && (
               <button ref={suggestButton} type="button" className="fm-btn fm-btn-pill" onClick={() => {
                 setActive(orderedSections.at(-1)!.id);
                 setAssistant("suggest");
@@ -1825,10 +1827,10 @@ export function FormBuilder({
 
       {canEdit && (
         <aside ref={rail} className="fm-floating-rail" aria-label={t("forms.builder.tools")}>
-          <button ref={writeButton} type="button" className="fm-rail-btn fm-rail-ai" aria-expanded={!!assistantPanel}
+          {canSuggest && <button ref={writeButton} type="button" className="fm-rail-btn fm-rail-ai" aria-expanded={!!assistantPanel}
             aria-label={t("forms.builder.aiWrite")} title={t("forms.builder.aiWrite")} onClick={() => setAssistant(assistantPanel ? null : "write")}>
             <PenLine size={24} /><Sparkles size={14} />
-          </button>
+          </button>}
           <div className="fm-rail-tools">
             <button type="button" className="fm-rail-btn" aria-label={t("forms.builder.addQuestion")}
               title={t("forms.builder.addQuestion")} onClick={() => addQuestion(activeSectionId)}>
