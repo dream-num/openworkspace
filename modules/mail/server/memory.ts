@@ -57,6 +57,12 @@ export function memoryMail(): MailRepository {
       state.imports.set(key, copy(record));
       return true;
     },
+    async syncTargets(after, limit) {
+      const key = (row: { workspace: string; user: string; address: string }) => [row.workspace, row.user, row.address].join("\0");
+      return state.bindings.filter(row => row.state === "active" && (!row.kind || row.kind === "personal") &&
+        ["gmail", "microsoft", "imap"].includes(row.provider) && (!after || key(row) > key(after)))
+        .sort((a, b) => key(a) < key(b) ? -1 : 1).slice(0, limit).map(({ workspace, user, address }) => ({ workspace, user, address }));
+    },
     async bindings(workspace, user) {
       return copy(state.bindings.filter((entry) => entry.workspace === workspace && (user === undefined || entry.user === user))
         .sort((left, right) => left.createdAt - right.createdAt || left.address.localeCompare(right.address)));

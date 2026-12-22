@@ -1,4 +1,4 @@
-import { appPasswordRow, appPasswordValues, verifyAppPasswordHash, type MailAppPasswordRow, type MailRepository } from "@open-workspace/mail-server/repository";
+import { appPasswordRow, appPasswordValues, verifyAppPasswordHash, type MailAppPasswordRow, type MailRepository, type MailSyncTarget } from "@open-workspace/mail-server/repository";
 import {
   aliasRow, aliasValues, bindingRow, bindingValues, blockedSenderRow, blockedSenderValues, deliveryRow, deliverySearchSql, deliveryValues, externalSyncRow, externalSyncValues, importItemRow, importItemValues, importJobRow, importJobValues, memberRow, memberValues, orgRuleRow, orgRuleValues, sendRow, sendValues, sharedRow, sharedValues, signInRow, signInValues,
   type MailAliasRow, type MailBindingRow, type MailBlockedSenderRow, type MailDeliveryRow, type MailExternalSyncRow, type MailImportItemRow, type MailImportJobRow, type MailOrgRuleRow, type MailSendRow, type MailSignInRow, type SharedMailboxRow, type SharedMemberRow,
@@ -71,6 +71,12 @@ export function postgresMail(database: PostgresDatabase): MailRepository {
         ? await on.query("INSERT INTO mail_imports(workspace_id, id, revision, record) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING", [record.workspace, record.id, record.revision, JSON.stringify(record)])
         : await on.query("UPDATE mail_imports SET revision = $1, record = $2 WHERE workspace_id = $3 AND id = $4 AND revision = $5", [record.revision, JSON.stringify(record), record.workspace, record.id, expected]);
       return result.rowCount === 1;
+    },
+    async syncTargets(on, after, limit) {
+      return (await on.query<MailSyncTarget>(`SELECT workspace_id AS workspace, user_id AS "user", address FROM mail_bindings
+        WHERE state = 'active' AND provider IN ('gmail', 'microsoft', 'imap') AND (kind IS NULL OR kind = 'personal')
+          AND (workspace_id, user_id, address) > ($1, $2, $3)
+        ORDER BY workspace_id, user_id, address LIMIT $4`, [after?.workspace ?? "", after?.user ?? "", after?.address ?? "", limit])).rows;
     },
     bindings: async (on, workspace, user) => (user === undefined
       ? await on.query<MailBindingRow>("SELECT * FROM mail_bindings WHERE workspace_id = $1 ORDER BY created_at, address", [workspace])

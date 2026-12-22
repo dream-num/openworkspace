@@ -10,6 +10,20 @@ const send = (id: string, change: Partial<MailSendRecord> = {}): MailSendRecord 
 });
 
 export function mailRepositoryContract(name: string, make: () => MailRepository | Promise<MailRepository>) {
+  test(`${name}: the mail worker pages through active personal connections without credentials`, async () => {
+    const store = await make();
+    const base = { workspace: "default", user: "ada", address: "one@example.test", provider: "imap" as const, state: "active" as const, createdAt: 1 };
+    await store.putBinding({ ...base, secret: "private-reference" });
+    await store.putBinding({ ...base, workspace: "other", provider: "gmail" });
+    await store.putBinding({ ...base, user: "bob", provider: "microsoft", kind: "personal" });
+    await store.putBinding({ ...base, user: "offline", state: "reconnect" });
+    await store.putBinding({ ...base, user: "service", kind: "organization-sender" });
+    await store.putBinding({ ...base, user: "hosted", provider: "native" });
+    const page = await store.syncTargets(undefined, 2);
+    assert.deepEqual(page, ["ada", "bob"].map(user => ({ workspace: "default", user, address: base.address })));
+    assert.deepEqual(await store.syncTargets(page[1], 2), [{ workspace: "other", user: "ada", address: base.address }]);
+  });
+
   test(`${name}: concurrent message flag claims elect one writer and a stale owner cannot remove it`, async () => {
     const store = await make();
     const origin = { actor: { id: "reader", kind: "person" as const, name: "Reader" }, requestId: "original" };

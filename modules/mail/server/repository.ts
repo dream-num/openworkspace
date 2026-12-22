@@ -16,6 +16,8 @@ import { token } from "@open-workspace/server-core/module";
 
 export type ImapFeatures = Record<"drafts" | "push" | "archive" | "trash", boolean>;
 
+export interface MailSyncTarget { workspace: string; user: string; address: string }
+
 /** A person's own mailbox at a provider, as an administrator gave it to them (MAIL-007, MAIL-010). */
 export interface MailBindingRecord {
   workspace: string;
@@ -417,6 +419,8 @@ export interface MailRepository {
   imports(workspace: string): Promise<MailImportRecord[]>;
   /** Insert when expected is null; otherwise replace this exact revision. */
   putImport(record: MailImportRecord, expected: number | null): Promise<boolean>;
+  /** Active personal connections in key order. Worker discovery never needs a credential or the entire directory. */
+  syncTargets(after: MailSyncTarget | undefined, limit: number): Promise<MailSyncTarget[]>;
   /** People's mailboxes: one person's, oldest first, or the organization's. */
   bindings(workspace: string, user?: string): Promise<MailBindingRecord[]>;
   /** Adds a binding or replaces what it holds; one there already keeps when it was made. */
