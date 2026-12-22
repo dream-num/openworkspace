@@ -14,4 +14,4 @@ The signed product manifest ships in the server package. The installation key, t
 
 ## Consequences
 
-Enrollment runs in the background. The SDKs check a new grant before it replaces a working pair. A failed refresh keeps the current grant only until expiry. A rejected installation continues to use its original identity for retries. An editor reads the current browser token when it opens. The server key and installation credentials stay on the server (CFG-05, ENV-04, AT-44).
+Enrollment runs in the background. Deployment administrators can check now through the same renewal service. Simultaneous checks reuse one request and cluster members observe the shared admission limit. Refreshing node reports only reads state. The SDKs check a new grant before it replaces a working pair. A failed refresh keeps the current grant only until expiry. A rejected installation continues to use its original identity for retries. An editor reads the current browser token when it opens. The server key and installation credentials stay on the server (CFG-05, ENV-04, AT-44).

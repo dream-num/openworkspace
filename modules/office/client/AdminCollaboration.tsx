@@ -16,7 +16,8 @@ interface LicenseStatus {
   revision: number;
   machines: Machine[];
   editorSource?: "host" | "admin" | "automatic" | "development";
-  automatic?: { state: "checking" | "ready" | "retry"; nextCheckAt?: number; expiresAt?: number };
+  expiresAt?: string;
+  automatic?: { state: "checking" | "ready" | "retry"; lastCheckAt?: number; nextCheckAt?: number; expiresAt?: number };
 }
 function reports(machine: Machine, role: string) {
   return machine.reachable && machine.running && (machine.partialRoles ?? machine.roles).includes(role);
@@ -42,21 +43,27 @@ function conversionStatus(machines: Machine[]) {
 export default function AdminCollaboration({ settings }: AdminPageProps) {
   const t = useT();
   const locale = useLocale();
-  const when = (time: number) => displayFormats()?.dateTime(time, { dateStyle: "medium", timeStyle: "short" })
-    ?? new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(time);
+  const when = (time: number) => displayFormats()?.dateTime(time, { dateStyle: "medium", timeStyle: "medium" })
+    ?? new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "medium" }).format(time);
   const [report, setReport] = useState<LicenseStatus>();
   const [unavailable, setUnavailable] = useState(false);
   const [request, setRequest] = useState(0);
+  const [reportedAt, setReportedAt] = useState<number>();
+  const [checking, setChecking] = useState(false);
+  const [manualCheck, setManualCheck] = useState<"done" | "failed">();
   const license = unavailable ? undefined : report;
   const [licenseError, setLicenseError] = useState("");
   const [savedMessage, setSavedMessage] = useState("");
   const picker = useRef<HTMLInputElement>(null);
   const [selected, setSelected] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const busy = checking || saving;
   const local = license?.machines[0]?.running;
   const valid = local?.licenseStatus === "valid" && local.source !== "rejected";
   const automatic = local?.source === "development" || local?.source === "automatic" ? license?.automatic : undefined;
   const editor = license?.editorSource ?? local?.source;
+  const sdkExpiry = license?.expiresAt ? Date.parse(license.expiresAt) : undefined;
+  const expiresAt = local?.source === "automatic" && automatic?.expiresAt ? automatic.expiresAt : sdkExpiry;
   const collaboration = license?.machines.filter(machine => machine.roles.includes("collab")) ?? [];
   const online = collaboration.filter(machine => reports(machine, "collab"));
   const nodes = online.find(machine => machine.running?.mode === "refused" || !licensed(machine) || machine.running?.nodesStatus !== "normal")?.running ?? online[0]?.running;
@@ -73,7 +80,7 @@ export default function AdminCollaboration({ settings }: AdminPageProps) {
       pending = true;
       try {
         const current = await callCapability<LicenseStatus>("exchange.license.status", {}, { signal: abort.signal });
-        if (!abort.signal.aborted) { setReport(current); setUnavailable(false); }
+        if (!abort.signal.aborted) { setReport(current); setReportedAt(Date.now()); setUnavailable(false); }
       } catch {
         if (!abort.signal.aborted) setUnavailable(true);
       } finally {
@@ -89,12 +96,24 @@ export default function AdminCollaboration({ settings }: AdminPageProps) {
       document.removeEventListener("visibilitychange", refresh);
     };
   }, [request, busy]);
+  async function checkForUpdate() {
+    setChecking(true);
+    setManualCheck(undefined);
+    try {
+      const result = await callCapability<NonNullable<LicenseStatus["automatic"]>>("exchange.license.refresh", {});
+      if (result.state === "ready") setManualCheck("done");
+    } catch {
+      setManualCheck("failed");
+    } finally {
+      setChecking(false);
+    }
+  }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
     const file = picker.current?.files?.[0];
     if (!file || !license) return;
-    setBusy(true); setSavedMessage(""); setLicenseError("");
+    setSaving(true); setSavedMessage(""); setLicenseError("");
     try {
       if (file.size > 256 * 1024) throw new Error(t("office.admin.license.fileError"));
       let pair;
@@ -112,7 +131,7 @@ export default function AdminCollaboration({ settings }: AdminPageProps) {
       else if (failure instanceof CapabilityRefusal && failure.code === "precondition_failed") setLicenseError(t("office.admin.license.single"));
       else setLicenseError(errorText(failure));
     }
-    finally { form.reset(); setSelected(""); setBusy(false); }
+    finally { form.reset(); setSelected(""); setSaving(false); }
   }
   // A shared store also serves non-collaboration roles. One collab machine needs no cross-machine rooms.
   const mode = (node: Nodes) => node.mode === "refused" && node.nodesLimit === 1 && collaboration.length === 1 ? "one" : node.mode;
@@ -130,13 +149,13 @@ export default function AdminCollaboration({ settings }: AdminPageProps) {
     {unavailable ? <p className="ad-error" role="alert">{t("office.admin.unavailable")}</p>
       : !license && <LoadingBar label={t("office.admin.loading")}/>}
     <div className="ad-actions">
-      <button type="button" className="ad-button" disabled={busy} onClick={() => { setLicenseError(""); setRequest(value => value + 1); }}>{t("office.admin.license.refresh")}</button>
+      <button type="button" className="ad-button" disabled={busy} onClick={() => { setLicenseError(""); setManualCheck(undefined); setRequest(value => value + 1); }}>{t("office.admin.license.refresh")}</button>
+      {reportedAt && <span className="ad-hint">{t("office.admin.reportedAt", { time: when(reportedAt) })}</span>}
     </div>
     <section className="ad-setting" aria-labelledby="office-license">
       <div className="ad-setting-head">
         <h3 id="office-license">{t("office.admin.license.title")}</h3>
-        {valid && <p>{editor === "automatic" ? t("office.admin.license.coverage")
-          : editor === "development" ? t("office.admin.license.localCoverage") : t("office.admin.license.customCoverage")}</p>}
+        <p>{t("office.admin.license.coverage")}</p>
       </div>
       <div className="ad-setting-body">
         {local && <div className="odm-preview" aria-live="polite">
@@ -146,10 +165,20 @@ export default function AdminCollaboration({ settings }: AdminPageProps) {
           </div>
           {local.licenseStatus !== "valid" && <div className="ad-error">{t(`office.admin.license.${local.licenseStatus}`)}</div>}
           {editor && editor !== local.source && <div>{t("office.admin.license.editor", { source: t(`office.admin.license.${editor}`) })}</div>}
-          {valid && local.source === "automatic" && automatic?.expiresAt && <div>{t("office.admin.license.expires", { time: when(automatic.expiresAt) })}</div>}
-          {automatic?.state === "checking" ? t("office.admin.license.checking") : automatic?.nextCheckAt &&
+          {valid && editor !== "automatic" && <div>{t(editor === "development" ? "office.admin.license.localCoverage" : "office.admin.license.customCoverage")}</div>}
+          {expiresAt && Number.isFinite(expiresAt) && local.source !== "rejected" && local.licenseStatus !== "not_configured" && <div>
+            {t(valid && local.source === "automatic" ? "office.admin.license.expires" : "office.admin.license.expiry", { time: when(expiresAt) })}
+          </div>}
+          {automatic?.lastCheckAt && <div>{t("office.admin.license.lastCheck", { time: when(automatic.lastCheckAt) })}</div>}
+          {checking || automatic?.state === "checking" ? t("office.admin.license.checking") : automatic?.nextCheckAt &&
             t(automatic.state === "retry" ? "office.admin.license.retry" : "office.admin.license.nextCheck", { time: when(automatic.nextCheckAt) })}
         </div>}
+        {automatic && <div className="ad-actions">
+          <button type="button" className="ad-button" onClick={checkForUpdate} disabled={busy || automatic.state === "checking"}>{t("office.admin.license.checkNow")}</button>
+        </div>}
+        {local?.source === "development" && !automatic && <p className="ad-hint">{t("office.admin.license.inactive")}</p>}
+        {manualCheck === "done" && automatic?.state === "ready" && <p className="ad-message" role="status">{t("office.admin.license.checked")}</p>}
+        {manualCheck === "failed" && <p className="ad-error" role="alert">{t("office.admin.license.checkFailed")}</p>}
       </div>
     </section>
     {license && <section className="ad-setting" aria-labelledby="office-admin-collaboration">

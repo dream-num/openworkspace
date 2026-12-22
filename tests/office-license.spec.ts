@@ -52,7 +52,10 @@ test("a deployment administrator reads the Office node report and verifies a lic
     const table = page.getByRole("table", { name: "Office machines" });
     const license = page.getByRole("region", { name: "Office server license" });
     await expect(license).toContainText("127.0.0.1");
-    await expect(license).not.toContainText("192.*");
+    for (const address of ["192.*", "172.*", "10.*", "localhost", "127.*"]) await expect(license).toContainText(address);
+    await expect(license).toContainText("License expires");
+    await expect(license).toContainText("Automatic licensing is inactive");
+    await expect(license.getByRole("button", { name: "Check for license updates" })).toHaveCount(0);
     await expect(page.getByRole("region", { name: "Office import and export" })).toContainText("No service detected");
     await expect(table).toBeHidden();
     await page.getByText("Advanced settings", { exact: true }).click();
@@ -93,6 +96,14 @@ test("Univer Office settings explain automatic renewal and retries in both langu
   const server = await freshServer(CORE + ",files,drive,exchange,office", "off", { WORKSPACE_AUTH: "local" });
   try {
     let state: "online" | "waiting" | "offline" | "host" | "expired" | "error" = "online";
+    let checks = 0;
+    let failCheck = false;
+    await page.route("**/workspace-api/capabilities/exchange.license.refresh", async route => {
+      expect(route.request().method()).toBe("POST");
+      checks++;
+      if (failCheck) return route.fulfill({ status: 503, json: {} });
+      await route.fulfill({ json: { state: "ready", lastCheckAt: Date.now() } });
+    });
     await page.route("**/workspace-api/capabilities/exchange.license.status", async route => {
       if (state === "error") return route.fulfill({ status: 503, json: {} });
       const retry = state === "offline";
@@ -105,7 +116,7 @@ test("Univer Office settings explain automatic renewal and retries in both langu
       main.running.mode = "refused";
       main.running.nodesLimit = 1;
       report.machines.push({ id: "exchange", name: "converter-01", roles: ["exchange"], reachable: !retry, running: retry || state === "waiting" ? undefined : main.running });
-      report.automatic = { state: retry ? "retry" : "ready", nextCheckAt: Date.now() + 3_600_000, expiresAt: Date.now() + 86_400_000 };
+      report.automatic = { state: retry ? "retry" : "ready", lastCheckAt: Date.now() - 60_000, nextCheckAt: Date.now() + 3_600_000, expiresAt: Date.now() + 86_400_000 };
       await route.fulfill({ response, json: report });
     });
     for (const [pack, source, expiry, scheduled, failed, refresh] of [
@@ -150,12 +161,34 @@ test("Univer Office settings explain automatic renewal and retries in both langu
       await expect(status).toContainText(expiry);
       await expect(status).toContainText(scheduled);
       const button = page.getByRole("button", { name: refresh });
+      const manual = region.getByRole("button", { name: pack === "google" ? "Check for license updates" : "检查许可证更新" });
+      await expect(status).toContainText(pack === "google" ? "Last checked" : "上次检查时间");
+      await expect(page.getByText(pack === "google" ? /Status last refreshed/ : /状态刷新于/)).toBeVisible();
+      const before = checks;
+      await button.click();
+      await expect(manual).toBeEnabled();
+      expect(checks).toBe(before);
+      await manual.click();
+      await expect(region.getByRole("status")).toContainText(pack === "google" ? "License check complete" : "已完成许可证检查");
+      expect(checks).toBe(before + 1);
+      failCheck = true;
+      await manual.click();
+      await expect(region.getByRole("alert")).toContainText(pack === "google" ? "Couldn’t request" : "无法发起许可证检查");
+      failCheck = false;
+      await button.click();
+      await expect(region.getByRole("alert")).toHaveCount(0);
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.evaluate(() => { document.documentElement.dataset.theme = "light"; });
+      await page.locator("h1").first().scrollIntoViewIfNeeded();
+      await page.screenshot({ path: info.outputPath("license-update-" + pack + ".png") });
       for (const width of [1440, 390]) {
         await page.setViewportSize({ width, height: 900 });
         for (const theme of ["light", "dark"]) {
           await page.evaluate(theme => { document.documentElement.dataset.theme = theme; }, theme);
           await summary.hover();
           await expectContrast(summary);
+          await manual.hover();
+          await expectContrast(manual);
           await button.hover();
           await expectContrast(button);
           await expectContrast(status);
@@ -179,12 +212,16 @@ test("Univer Office settings explain automatic renewal and retries in both langu
       state = "host";
       await button.click();
       await expect(status).toContainText(pack === "google" ? "Host-managed license" : "主机配置的许可证");
-      await expect(region).not.toContainText("192.*");
+      await expect(region).toContainText("192.*");
+      await expect(status).not.toContainText("192.*");
       await expect(status).not.toContainText(expiry);
+      await expect(manual).toHaveCount(0);
       state = "expired";
       await button.click();
       await expect(status).toContainText(pack === "google" ? "has expired" : "许可证已过期");
-      await expect(region).not.toContainText("192.*");
+      await expect(status).not.toContainText(expiry);
+      await expect(region).toContainText("192.*");
+      await expect(status).not.toContainText("192.*");
       await expect(exchange.locator(".ad-status")).toHaveClass(/refused/);
       state = "error";
       await button.click();

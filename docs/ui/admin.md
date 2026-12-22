@@ -193,7 +193,7 @@ On December 3 the Calls page occupied 1440 CSS pixels at 1440 × 900 and 390 CSS
 
 ## Office license setup
 
-**Apps › Univer Office settings** shows the effective server license and identifies the editor license separately when it differs. Only an active automatic license lists the free address patterns. A bundled development license lists the two loopback names. The renewal date, next check and retry use the user's date and time formats.
+**Apps › Univer Office settings** shows the effective server license and identifies the editor license separately when it differs. The free address patterns remain visible beside the active license. The development license identifies its two loopback names separately. The page shows the report time and the active license expiry. Automatic licensing adds the last check, the next check or retry, and a **Check for license updates** button. Times use the user's locale and time zone.
 
 The collaboration count includes only reporting `collab` machines. The conversion row requires a reporting worker or the reserved `exchange` server. A missing report, an unavailable server and a license problem have separate instructions. The page refreshes at the cluster heartbeat interval while visible and hides stale results after a failed request. The refresh and upload controls stay visible. **Advanced settings** starts closed. Its native disclosure uses 12 px block padding and opens the machine reports and the console's generated settings form together.
 
