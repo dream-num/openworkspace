@@ -6,11 +6,11 @@
   <img src="docs/assets/readme/logo-light.svg" alt="Open Workspace" width="286" />
 </picture>
 
-<h1>Build your own agentic workspace</h1>
+<h1>An agentic workspace for your organization</h1>
 
 <p>
-  Open Workspace brings Office, files, communication, meetings and automation into one place.<br />
-  Your team works together here, and agents can read sources, edit files and follow up on tasks.
+  Open Workspace brings Office, files, communication, meetings, and automation into one place.<br />
+  Your team and AI agents work together with shared context and permissions, on your own infrastructure.
 </p>
 
 <p><a href="#quick-start">Quick&nbsp;start</a> &nbsp;·&nbsp; <a href="#a-quick-tour">Tour</a> &nbsp;·&nbsp; <a href="#mcp-and-cli-access">MCP&nbsp;&amp;&nbsp;CLI</a> &nbsp;·&nbsp; <a href="#whats-included">What's&nbsp;included</a> &nbsp;·&nbsp; <a href="#documentation">Docs</a></p>
