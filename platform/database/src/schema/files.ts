@@ -78,7 +78,7 @@ const partsTable = (integer: string) => `
   CREATE INDEX file_parts_blob ON file_parts (blob_key);
 `;
 
-// OD2, step 1 (the owner's decision of 2026-12-10 on issue #1287, dropped on 2026-12-11): what a file's content would
+// OD2, step 1 (issue #1287, retired on 2026-12-11): what a file's content would
 // have declared of the parts it uses. `file_part_declarations` held one row per file whose content said which parts it
 // uses, `file_part_uses` the names the kept versions use, and `file_parts.unused_since` marked a part no kept version
 // names. Nothing ever declared, so the tables are empty and the column null in every store, and since OD2's fourth

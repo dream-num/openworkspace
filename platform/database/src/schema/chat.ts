@@ -704,7 +704,7 @@ const chatCustomSections = (big: string) => `
 `;
 
 /*
- * MN1 (decision 0094; the owner, 2026-12-10): in Chat a message is delivered at once and only the mention's own alert
+ * MN1 (decision 0094): in Chat a message is delivered at once and only the mention's own alert
  * waits for the organization's delay. A row says that what marks the message as a mention for one person, the mention
  * count and the Mentions view, is held back; it leaves when the notifications module says the person was told, and
  * stays when the mention was undone or edited out.

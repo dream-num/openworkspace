@@ -119,7 +119,7 @@ export interface DocumentWorktree {
   /**
    * Whether the caller may see the document a merge of this submitted worktree would make (office.worktree.preview
    * with `content`, the review's editor): its owner, its managers and its named reviewers, and the agent that wrote
-   * it. Every other reader sees its state and whether it fits, not its content (the owner, 2026-11-28).
+   * it. Every other reader sees its state and whether it fits, not its content.
    */
   canPreview: boolean;
   canDiscard: boolean;
@@ -127,7 +127,7 @@ export interface DocumentWorktree {
    * Whether the caller may read what the worktree holds and join its room: its author, for its own; a person who may
    * edit the document; and those who see its merge's result (`canPreview`'s people), so that a reviewer the setting
    * names reads the worktree they review. Every other reader of the document sees that it exists and its state, not
-   * its content (the owner, 2026-11-28).
+   * its content.
    */
   canRead: boolean;
 }

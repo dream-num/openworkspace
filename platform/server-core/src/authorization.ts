@@ -288,7 +288,7 @@ export interface Authorization {
   revokePart?(context: ExecutionContext, part: ResourceRef, subject: Subject): Promise<PartGrant[]>;
   /**
    * The parts in effect under a parent that the caller does not pass, of every kind registered under its type: what
-   * keeps them from a whole copy (the owner's decision 4). Empty when there are none.
+   * keeps them from a whole copy. Empty when there are none.
    */
   unpassedParts?(context: ExecutionContext, parent: ResourceRef): Promise<Part[]>;
   /**

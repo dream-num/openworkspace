@@ -16,7 +16,7 @@ const ajv = new Ajv();
 const said = (text: string, final = false): Caption => ({ id: "c1", participant: "p1", text, final, startAt: 10 });
 const host = startingLists(CALL_ROLE_ACTS.host);
 
-test("a hosting appointment starts as the owner said: speaking, muting, hands and messages free, three acts asked (AGH-170, AGH-171)", () => {
+test("a hosting appointment starts with these defaults: speaking, muting, hands and messages free, three acts asked (AGH-170, AGH-171)", () => {
   assert.deepEqual(offerProblems(CALL_ROLE_ACTS.host), []);
   assert.deepEqual(host.free, [
     "meet.agent.say", "rtc.participant.restrict", "rtc.hand.lower", "meet.message.post",

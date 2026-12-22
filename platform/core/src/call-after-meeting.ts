@@ -37,7 +37,7 @@ export interface MeetingConversationLink {
   thread?: string;
 }
 
-/** Host's settings for posting meeting minutes back to the linked conversation (Owner Decision #10). */
+/** Host's settings for posting meeting minutes back to the linked conversation. */
 export interface MeetingPostMinutesSettings {
   /** When true ("show me first"), holds minutes for the host's in-person approval before posting. Default false. */
   reviewBeforePost?: boolean;

@@ -130,4 +130,4 @@ Google's look is one interface pack among those there can be. This part defines 
 
 - Voice input on the device opens the microphone twice, once for the capture's meter and once inside the Web Speech API. Giving the recognizer the capture's own track (`start(track)` in Chrome) would make it one; it waits for a browser to try it in.
 - Messages are in catalogs per module and language (G3.1). An administrator's overrides and published packs come with G3.2
-- OD3: the shared picker has not been put beside Google's file picker on screen: that needs the owner's signed-in browser in the Business Plus test organization ([docs/ui/drive.md](../../docs/ui/drive.md#the-shared-picker-od3)). Its sizes come from the Picker API's published bounds only.
+- OD3: the shared picker has not been put beside Google's file picker on screen: that needs a signed-in session in the Business Plus test organization ([docs/ui/drive.md](../../docs/ui/drive.md#the-shared-picker-od3)). Its sizes come from the Picker API's published bounds only.

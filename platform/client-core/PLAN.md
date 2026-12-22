@@ -91,7 +91,7 @@ Needs: the contracts of `platform/core` (`file-sending.ts`); Drive's `drive.file
 1. `files/picker-logic.ts`: what each tab shows and what may be chosen, by the options. Done
 2. `files/FilePicker.tsx`: the dialog, its tabs, search, folders, Upload into the app's folder. Done
 3. `files/FileAccessDialog.tsx`: who cannot open which file; share with a role within what the sender may give, go on, or cancel; `driveAccessCheck`, `shareThroughDrive` and `needsAccessDialog`. Done
-4. A side-by-side comparison with Google's file picker in the Business Plus test organization, recorded in `docs/ui/drive.md`. Planned: it needs the owner's signed-in browser.
+4. A side-by-side comparison with Google's file picker in the Business Plus test organization, recorded in `docs/ui/drive.md`. Planned: the comparison requires a signed-in test session.
 
 Proves: `src/files/picker-logic.test.ts`, `src/files/access-logic.test.ts`; on the page, `tests/file-picker.spec.ts` (Chat, with the keyboard, the options and a phone's width), `tests/mail.spec.ts` and `tests/mail-core.spec.ts` (Mail), `tests/copilot.spec.ts` (Copilot).
 

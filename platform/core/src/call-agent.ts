@@ -29,7 +29,7 @@ import { activitySkillRefSchema, ROLE_INSTRUCTIONS_LIMIT, roleSkillSummarySchema
  * The acts each role in a call is offered, with the list a new appointment puts each on and the laxest it may be
  * moved to (agent-delegation.ts). Later packages add theirs through HOST_ACTS, by role.
  *
- * - `host`. Free is what the owner named on 2026-12-04 (AGH-170): speaking, muting, lowering hands, in-call messages.
+ * - `host`. Actions that need no confirmation (AGH-170): speaking, muting, lowering hands, in-call messages.
  *   Admitting is the owner's too, but only by the host's rule (AGH-172), which MA8 builds as a guard: until then it
  *   asks. Asked first, and free where the host sets it so (AGH-171): removing a person, ending the call, starting a
  *   recording. A recording the appointment started is stopped without asking; a person's asks (the owner). Never:
@@ -214,7 +214,7 @@ export function applyCaption(captions: readonly Caption[], next: Caption): Capti
 export const captionsSince = (captions: readonly Caption[], admittedAt: number) => captions.filter((caption) => caption.startAt >= admittedAt);
 
 /*
- * The live transcript that is kept (AGH-114; the owner, 2026-12-04): while the hosting agent takes notes, the final
+ * The live transcript that is kept (AGH-114): while the hosting agent takes notes, the final
  * captions become a transcript of the meeting that the host owns, so that the minutes can cite it. It has no
  * recording. A transcript today names its recording and takes its access from it (call-artifacts.ts,
  * `Transcript.recordingRef`), so MA2 widens that contract with everyone who uses it: a transcript names either its

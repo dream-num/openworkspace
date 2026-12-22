@@ -323,7 +323,7 @@ export const notificationTextSchema: JsonSchema = {
 };
 
 /*
- * The workspace's own mail and administrators' notices (K3, the owner's decision of 2026-11-25). The notifications
+ * The workspace's own mail and administrators' notices (K3). The notifications
  * package sends the mail the workspace sends of its own accord, as each organization's administrators chose in Admin,
  * and lets them send a notice to everyone, a group or one person, which each reader gets in their own language.
  */
