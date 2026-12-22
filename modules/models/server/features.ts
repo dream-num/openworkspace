@@ -104,6 +104,7 @@ const featureSchema: JsonSchema = {
     setupIssue: { type: "string", description: "What prevents this feature from working in quick set-up, even with a proposed model." },
     setupRequires: { type: "array", items: { type: "string" }, description: "Other features that still need to be selected in this set-up." },
     proposed: { type: "boolean", description: "The quick set-up proposes it ticked. Never for a feature that runs by itself." },
+    recommended: { type: "boolean", description: "Ready for explicit one-click activation. Includes meeting transcription and minutes without changing recording or automation settings." },
     enabled: { type: "boolean" }, version: { type: "integer", description: "The version to name when turning it on or off; 0 before its first change." },
     new: { type: "boolean", description: "It arrived after features were introduced, and the organization's administrators have not acknowledged it yet." },
     withheld: { type: "boolean", description: "The deployment does not offer it (models.features.withheld): it cannot be turned on." },
@@ -383,9 +384,22 @@ export function createFeatures(options: FeatureOptions) {
       }
       // Programs can use the same recommendations as first run without inferring readiness from a saved model.
       const active = row.uses.filter(use => use.enabled);
-      const proposed = row.proposed && !row.enabled && !row.withheld && !issue && active.length > 0 && active.every(use => use.proposal);
-      return { ...row, proposed, ...(issue ? { setupIssue: issue } : {}), ...(pending.length ? { setupRequires: pending } : {}) };
+      const ready = !row.enabled && !row.withheld && !issue && active.length > 0 && active.every(use => use.proposal);
+      const proposed = row.proposed && ready;
+      // These two features also serve explicit host requests. Never pre-tick a background feature.
+      const meeting = row.id === "transcription.meetings" || row.id === "minutes.meetings";
+      const recommended = ready && row.version === 0 && (proposed || meeting);
+      return { ...row, proposed, recommended, ...(issue ? { setupIssue: issue } : {}), ...(pending.length ? { setupRequires: pending } : {}) };
     });
+    // Only include a feature once every pending prerequisite is also recommended.
+    const included = new Set<string>();
+    for (let previous = -1; previous !== included.size;) {
+      previous = included.size;
+      for (const item of items) {
+        if (item.recommended && !item.setupRequires?.some(id => !included.has(id))) included.add(item.id);
+      }
+    }
+    for (const item of items) item.recommended = included.has(item.id);
     return {
       defaults: modelKinds.map((kind) => { const entry = defaults.find((each) => each.kind === kind); return { kind, ...(entry ? { model: entry.model } : {}) }; }),
       features: items,
@@ -616,13 +630,16 @@ export function createFeatures(options: FeatureOptions) {
       return (await listed(context, [feature])).features[0];
     }),
 
-    capability<{ features: string[] }>({
+    capability<{ features: string[]; recommendedOnly?: boolean }>({
       ...base, kind: "command", effect: "write", idempotent: true, requires: { scopes: ["write"] }, id: "models.setup.confirm",
       acts: [{ act: "enable", resource: "models.feature" }],
       description: "Confirms the quick set-up: turns on each AI feature named, with the model proposed for each of its uses, each recorded in the audit log. Include the prerequisites in setupRequires and resolve any setupIssue first. A feature already on is left as it is. All or nothing: one that cannot be turned on keeps the others off too. Which to name is the caller's: models.feature.list says which the modules propose.",
-      input: { type: "object", required: ["features"], additionalProperties: false, properties: { features: { type: "array", items: { type: "string" }, uniqueItems: true, maxItems: 200 } } },
+      input: { type: "object", required: ["features"], additionalProperties: false, properties: {
+        features: { type: "array", items: { type: "string" }, uniqueItems: true, maxItems: 200 },
+        recommendedOnly: { type: "boolean", description: "Only enable listed recommendations still eligible for first activation. Preserve explicit administrator choices." },
+      } },
       output: { type: "object", required: ["enabled"], properties: { enabled: { type: "array", items: { type: "string" }, description: "The features this turned on." } } },
-    }, async ({ features: ids }, context) => {
+    }, async ({ features: ids, recommendedOnly }, context) => {
       administering(context);
       const chosen = ids.map(found);
       for (const declared of chosen) await offered(context, declared);
@@ -632,6 +649,7 @@ export function createFeatures(options: FeatureOptions) {
         for (const row of plan.features) {
           if (row.enabled) continue;
           if (row.setupIssue) throw new WorkspaceError("not_configured", row.setupIssue);
+          if (recommendedOnly && !row.recommended) throw new WorkspaceError("conflict", (await refusalMessages(context))("models.feature.changed"));
           const missing = row.setupRequires?.find(id => !ids.includes(id));
           if (missing) throw new WorkspaceError("invalid_input", `Select ${found(missing).declaration.name} with ${row.name}.`);
         }
@@ -641,6 +659,7 @@ export function createFeatures(options: FeatureOptions) {
         for (const declared of chosen) {
           const current = await store.feature(context.workspace, declared.declaration.id);
           if (current?.enabled) continue;
+          if (recommendedOnly) stale(declared, current, 0);
           done.push({ feature: declared.declaration.id, uses: await turnOn(store, context, declared, [], "setup", current) });
         }
         return done;

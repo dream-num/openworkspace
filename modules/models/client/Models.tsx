@@ -14,7 +14,7 @@ import { isFeatureReady as ready, missingSelection, setupIssues, type SetupFeatu
 import { FEATURE_SUITES } from "@open-workspace/core/feature-suites";
 import { administers } from "@open-workspace/core/organization";
 import LearningDataTab from "./LearningData";
-import { modelSupportsReasoningEffort, presetText, REASONING_EFFORT_LEVELS, type ReasoningEffortLevel } from "./Setup";
+import { RecommendedFeatures, modelSupportsReasoningEffort, presetText, REASONING_EFFORT_LEVELS, type ReasoningEffortLevel } from "./Setup";
 import "./models.css";
 
 const ReleasesTab = lazy(() => import("./ReleasesTab"));
@@ -256,7 +256,7 @@ export default function AiModels({ route }: AdminPageProps) {
     {reader.administers && !blockedByNoModel && tab === "roles" && <RolesTab setUp={setUp} onSetUp={openSetUp} canEdit={reader.canManageBudget} canReplay={reader.canManageReleases && aiOperationsEnabled}/>}
     {reader.administers && tab === "connections" && <ConnectionsTab deployment={reader.deployment}/>}
     {reader.administers && tab === "models" && <ModelsTab deployment={reader.deployment}/>}
-    {reader.administers && tab === "features" && <FeaturesTab setUp={setUp} onSetUp={openSetUp} modelsConfigured={modelsConfigured}/>}
+    {reader.administers && tab === "features" && <FeaturesTab canManage={reader.canManageFeatures} setUp={setUp} onSetUp={openSetUp} modelsConfigured={modelsConfigured}/>}
     {reader.administers && tab === "policies" && <PoliciesTab canEdit={reader.canManageBudget}/>}
     {reader.administers && tab === "usage" && <UsageTab/>}
     {reader.administers && !blockedByNoModel && !blockedBySuite && tab === "learning" && <LearningDataTab canManageLearning={reader.canManageLearning}/>}
@@ -876,7 +876,7 @@ function useFeatureText() {
  * module, off until an administrator turns it on. Each enabled use dynamically follows its model role unless
  * overridden with an optional reason; Details lets an administrator switch between following the role and overriding it.
  */
-function FeaturesTab({ setUp, onSetUp, modelsConfigured }: { setUp: boolean; onSetUp: (open: boolean) => void; modelsConfigured: boolean }) {
+function FeaturesTab({ canManage, setUp, onSetUp, modelsConfigured }: { canManage: boolean; setUp: boolean; onSetUp: (open: boolean) => void; modelsConfigured: boolean }) {
   const t = useT();
   const refusal = useRefusal();
   const text = useFeatureText();
@@ -898,6 +898,24 @@ function FeaturesTab({ setUp, onSetUp, modelsConfigured }: { setUp: boolean; onS
     work.then(() => { features.reload(); void refreshSession(); }).catch((error: unknown) => { setFailure(refusal(error)); setTurning({}); features.reload(); });
   };
   const changeUse = (use: FeatureUse, fields: object) => act(capability("models.use.update", { use: use.id, expectedVersion: use.version, ...fields }));
+  const [applying, setApplying] = useState(false);
+  const [applied, setApplied] = useState(false);
+  async function enableRecommended(ids: string[]) {
+    if (applying) return;
+    setApplying(true);
+    setFailure("");
+    setApplied(false);
+    try {
+      await capability("models.setup.confirm", { features: ids, recommendedOnly: true });
+      setApplied(true);
+      void refreshSession();
+    } catch (error) {
+      setFailure(refusal(error));
+    } finally {
+      features.reload();
+      setApplying(false);
+    }
+  }
   const list = features.answer?.features ?? [];
   const modules = [...new Set(list.map((feature) => feature.module))];
   return <section>
@@ -908,6 +926,8 @@ function FeaturesTab({ setUp, onSetUp, modelsConfigured }: { setUp: boolean; onS
         <p className="ad-message">{t("models.features.lead")}</p>
         {modelsConfigured && <button type="button" className="ad-button primary" onClick={() => onSetUp(true)}>{t("models.setup.open")}</button>}
       </div>
+      {modelsConfigured && canManage && !setUp && <RecommendedFeatures features={list} busy={applying} onEnable={ids => void enableRecommended(ids)}/>}
+      {applied && <p role="status" className="ad-message">{t("models.setup.recommendations.done")}</p>}
       {modelsConfigured && <div className="md-notice md-offer">
         <p>{t("models.features.rolesNotice")}</p>
         <a className="ad-button" href="#/admin/p/models.ai/roles">{t("models.features.manageRoles")}</a>
@@ -1184,13 +1204,12 @@ function QuickSetUp({ onClose, onDone }: { onClose: () => void; onDone: () => vo
     }
   }
 
-  async function confirmFeatures(event: FormEvent) {
-    event.preventDefault();
-    if (busy || ticked.size === 0) return;
+  async function confirmFeatures(recommendations?: string[]) {
+    if (busy || (!recommendations && ticked.size === 0)) return;
     setBusy(true);
     setFailure("");
     try {
-      await capability("models.setup.confirm", { features: [...ticked] });
+      await capability("models.setup.confirm", recommendations ? { features: recommendations, recommendedOnly: true } : { features: [...ticked] });
       onDone();
       onClose();
     } catch (error) {
@@ -1257,7 +1276,7 @@ function QuickSetUp({ onClose, onDone }: { onClose: () => void; onDone: () => vo
         <button type="button" className="text-button" onClick={onClose}>{t("models.cancel")}</button>
         <button className="text-button" disabled={busy || !roleDraft}>{t("models.setup.nextFeatures")}</button>
       </div>
-    </form> : <form onSubmit={(event) => void confirmFeatures(event)}>
+    </form> : <form onSubmit={event => { event.preventDefault(); void confirmFeatures(); }}>
       <h2 id="md-dialog-title">{t("models.setup.title")}</h2>
       <p className="md-step-indicator">{t("models.setup.stepFeatures")}</p>
       <p>{t("models.setup.lead")}</p>
@@ -1279,6 +1298,7 @@ function QuickSetUp({ onClose, onDone }: { onClose: () => void; onDone: () => vo
         <span className="md-batch-count">{t("models.setup.features.selectedCount", { selected: ticked.size, ready: readyTotal })}</span>
       </div>}
       <div className="md-setup-group-scroll" aria-label={t("models.setup.title")}>
+        <RecommendedFeatures features={choosable} busy={busy} onEnable={ids => void confirmFeatures(ids)}/>
         {readyOnDemand.length > 0 && <section className="md-feature-group">
           <div className="md-feature-group-head">
             <h3>{t("models.setup.features.groupOnDemand")}</h3>

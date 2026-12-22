@@ -1186,6 +1186,18 @@ export function spaceMeetings(deps: SpaceMeetingsDeps) {
         ...(sharer ? { sharer } : {}),
         // AGH-010, AGH-180: verify every current member of the space was invited or can read the minutes before posting transcript highlights in public.
         extraCheck: async (everyone) => {
+          // A host can re-enable review or unlink the thread in Meet after scheduling in Chat.
+          const registry = deps.registry();
+          const role = (await chat.rolesOf(workspace, [stored.askedBy])).get(stored.askedBy);
+          if (!stored.meetId || !role || !registry) throw new WorkspaceError("forbidden", "The meeting cannot be verified.");
+          const organizer = personContext(workspace, stored.askedBy, role, ["read"]);
+          const { meeting } = await registry.execute("meet.meeting.get", { meeting: stored.meetId }, organizer) as {
+            meeting: { conversation?: { id: string; thread?: string }; postMinutes?: { reviewBeforePost?: boolean; share?: SharedRole } };
+          };
+          if (meeting.conversation?.id !== stored.conversation || meeting.conversation.thread !== stored.thread ||
+              meeting.postMinutes?.reviewBeforePost !== false || (meeting.postMinutes.share ?? "viewer") !== (stored.minutesShare ?? "viewer")) {
+            throw new WorkspaceError("forbidden", "The organizer must review these minutes before posting.");
+          }
           const currentAudience = await deps.audiences()?.of({ workspace, type: CONVERSATION, id: task.conversation });
           if (!currentAudience) throw new WorkspaceError("forbidden", "Space audience cannot be verified for automatic minutes posting.");
           const inviteeSet = new Set(stored.invitees);

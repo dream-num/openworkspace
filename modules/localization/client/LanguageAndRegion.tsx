@@ -253,7 +253,7 @@ export default function LanguageAndRegion({ app }: AppPageProps) {
             <button type="button" className="text-button" disabled={busy} onClick={() => {
               if (firstLanguage) edit("uiLocale", firstLanguage);
               if (firstFormat) edit("formatLocale", firstFormat.tag);
-              if (firstZone) edit("timeZone", firstZone);
+              if (firstZone && !follows) edit("timeZone", firstZone);
             }}>{t("localization.useSuggestion")}</button>
           </aside>}
           {field("uiLocale", <button id="uiLocale" type="button" aria-haspopup="dialog" aria-expanded={choosingLanguage} aria-describedby="lr-language-value"

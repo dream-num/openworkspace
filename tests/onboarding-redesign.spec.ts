@@ -448,7 +448,7 @@ test("Track A setup visual stage, dual-theme & reduced motion, DeepSeek tiers, i
     await expect(onDemand.getByRole("checkbox", { name: "Copilot", exact: true })).toBeChecked();
     await onDemand.getByRole("button", { name: "Clear On-demand AI features" }).click();
     await expect(onDemand.getByRole("checkbox", { name: "Copilot", exact: true })).not.toBeChecked();
-    await page.getByRole("button", { name: "Recommended", exact: true }).click();
+    await page.getByRole("button", { name: "Select suggested on-demand features", exact: true }).click();
     await expect(onDemand.getByRole("checkbox", { name: "Copilot", exact: true })).toBeChecked();
 
     const boundaries = page.getByRole("region", { name: "Organization AI safety boundaries" });

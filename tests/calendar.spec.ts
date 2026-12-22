@@ -803,6 +803,11 @@ test.describe("with accounts, default conferencing policy", () => {
       await autoDialog.getByRole("button", { name: "More options" }).click();
       await expect(autoDialog.getByRole("list", { name: "Guests" })).toContainText("Hedy Lamarr");
       await expect(autoDialog.getByText("Open Meet video conferencing will be added when saved")).toBeVisible();
+      const allDay = autoDialog.getByLabel("All day", { exact: true });
+      await allDay.check();
+      await expect(autoDialog.getByRole("button", { name: "Add Open Meet video conferencing" })).toBeVisible();
+      await allDay.uncheck();
+      await expect(autoDialog.getByText("Open Meet video conferencing will be added when saved")).toBeVisible();
       await autoDialog.getByRole("button", { name: "Save", exact: true }).click();
       await expect(snackbar(grace, "Event saved")).toBeVisible();
 

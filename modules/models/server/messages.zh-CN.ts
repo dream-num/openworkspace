@@ -1,4 +1,5 @@
 export default {
+  "models.feature.changed": "推荐配置已更新，请重新查看可用的 AI 功能。",
   "models.member.denied": "个人模型访问已停用或授权已更新，请重新打开设置。",
   "models.member.failed": "暂时无法验证或调用个人模型，请检查密钥和模型。",
   "models.feature.off": "你的组织尚未开启“{name}”。管理员可以前往“管理控制台 › 应用 › AI 模型与策略 › 功能”开启。",
