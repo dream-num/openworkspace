@@ -35,6 +35,7 @@ import { STORAGE_QUOTA_PORT } from "@open-workspace/server-core/storage-quota";
 import { TIME } from "@open-workspace/server-core/time";
 import { OUTSIDE_CONNECTIONS_PORT } from "@open-workspace/server-core/outside-connections";
 import settingsZhCN from "./settings.zh-CN.ts";
+import { createInboxWorker } from "./sync.ts";
 import { createMailAi } from "./ai.ts";
 import featuresZhCN from "./features.zh-CN.ts";
 import { mailKnowledge } from "./knowledge.ts";
@@ -250,13 +251,14 @@ export const mail = {
       },
     });
     const tasks = services.find(TASKS);
+    const providers = { gmail: gmailProvider(accounts.credentials), microsoft, imap };
     const service = createMail({
       ...(tasks && { undo: { tasks, cipher: sealer(() => secretKey(context.config.secretKey, join(context.config.data, "secret.key"))) } }),
       directory: () => services.find(ADDRESS_BOOK_DIRECTORY),
       memberships, adminPrivileges: services.find(ADMIN_PRIVILEGES), addressBook: () => services.find(ADDRESS_BOOK), trustedDomains: services.find(TRUSTED_DOMAINS), serviceAccounts: services.find(SERVICE_ACCOUNTS), reviewers: () => services.find(FLOW_TASK_REVIEWERS),
       settings, configuration: services.get(CONFIGURATION), provider, repository, events, audit, accounts, origin, registry, models: services.find(MODELS), documents: services.find(DOCUMENTS), regions, storageQuota,
       get aiDisclosure() { return services.find(AI_DISCLOSURE_PORT); },
-      providers: { gmail: gmailProvider(accounts.credentials), microsoft, imap },
+      providers,
       ...(memberships ? {
         activeMember: (workspace: string, user: string, committing: boolean) => {
           const lookup = async () => (await memberships.of(user)).some(org => org.id === workspace);
@@ -480,6 +482,12 @@ export const mail = {
       clientOf: (workspace) => provider.client(workspace),
     });
 
-    return { capabilities, status: () => ({ ready: true }) };
+    const worker = createInboxWorker({
+      repository, accounts, providers, settings, notifications: services.find(NOTIFICATIONS),
+      active: async (workspace, user) => !!memberships && await context.isOn(workspace, { fresh: true }) &&
+        (await memberships.of(user)).some(org => org.id === workspace),
+    });
+    if (context.config.worker !== "off" && memberships) worker.start();
+    return { capabilities, status: () => ({ ready: true }), async close() { service.stopWatching(); await worker.stop(); } };
   },
 } satisfies ServerModule;

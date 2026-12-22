@@ -1,4 +1,5 @@
 export default {
+  "mail.sync.arrival": "You have new mail.",
   "mail.gateway.hostedOnly": "Choose a domain hosted on this organization's mail server.",
   "mail.gateway.connected": "Connected to {host}:{port} ({security}).",
   "mail.gateway.signedIn": "Connected and signed in to {host}:{port} ({security}).",

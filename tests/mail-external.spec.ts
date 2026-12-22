@@ -266,6 +266,50 @@ test("MAIL-010: saving allowed servers enables Mail setup without a reload and t
   }
 });
 
+test("MAIL-EXT-003: smart sync is automatic and only administrators see the advanced options", async ({ browser }) => {
+  const accounts = await prepareAccounts(browser, "Ada Lovelace");
+  const [admin, member] = accounts;
+  try {
+    await visit(admin, "#/admin/p/mail.settings/external");
+    const settings = admin.locator(".ml-sync-settings");
+    const mode = settings.getByRole("combobox", { name: "Sync mode" });
+    const days = settings.getByRole("combobox", { name: "Cache recent mail" });
+    const alerts = settings.getByRole("switch");
+    await expect(settings).toBeVisible();
+    await expect(mode).toBeHidden();
+    await settings.getByText("Advanced sync settings").click();
+    await expect(mode).toHaveValue("smart");
+    await expect(days).toHaveValue("30");
+    await expect(alerts).toBeChecked();
+    await days.selectOption("7");
+    await expect(days).toHaveValue("7");
+    await alerts.click();
+    await expect(alerts).not.toBeChecked();
+    await mode.selectOption("onDemand");
+    await expect(settings.getByText(/Background notifications and caching are off/)).toBeVisible();
+    await expect(days).toBeDisabled();
+    await expect(alerts).toBeDisabled();
+    await setAccountLanguage(admin, "zh-CN");
+    await visit(admin, "#/admin/p/mail.settings/external");
+    await admin.setViewportSize({ width: 390, height: 844 });
+    await settings.getByText("同步高级设置").click();
+    const translated = settings.getByRole("combobox", { name: "同步方式" });
+    await expect(translated).toHaveValue("onDemand");
+    await translated.selectOption("smart");
+    await expect(alerts).toBeEnabled();
+    await expect(alerts).not.toBeChecked();
+    await expect(settings.getByRole("combobox", { name: "缓存范围" })).toHaveValue("7");
+    expect(await settings.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+    await visit(member, "#/mail");
+    await expect(member.locator(".ml-setup")).toBeVisible();
+    await expect(member.locator(".ml-sync-settings")).toHaveCount(0);
+  } finally {
+    for (const key of ["mail.sync.days", "mail.sync.background", "mail.sync.mode"]) await setting(admin, key, undefined).catch(() => undefined);
+    await setAccountLanguage(admin, "en-US");
+    await closeAccounts(accounts);
+  }
+});
+
 test("MAT-EXT-02: Admin toggles external mail accounts policy while Web Mail connects Gmail and Microsoft 365, switches unified and per-account inboxes, syncs, and disconnects", async ({ browser }) => {
   test.setTimeout(240_000);
   const accounts = await prepareAccounts(browser, "Ada Lovelace");
@@ -349,6 +393,7 @@ test("MAT-EXT-02: Admin toggles external mail accounts policy while Web Mail con
     await ada.getByRole("button", { name: "Add another mailbox" }).click();
     const choices = ada.getByRole("dialog", { name: "Add a mailbox" });
     await expect(choices.getByRole("button", { name: "Research mail" })).toBeEnabled();
+    await expect(ada.locator(".ml-sync-settings")).toHaveCount(0);
     await expect(choices.getByRole("button", { name: "Microsoft 365" })).toBeEnabled();
     await choices.getByRole("button", { name: "Gmail" }).click();
     await expect(ada).toHaveURL(/#\/mail\/ada%40gmail\.test\/inbox$/);
@@ -398,6 +443,17 @@ test("MAT-EXT-02: Admin toggles external mail accounts policy while Web Mail con
     await hedy.setViewportSize({ width: 390, height: 844 });
     expect(await hedy.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await hedy.setViewportSize({ width: 1440, height: 900 });
+
+    // Leaving Mail must not stop delivery to the member's notification center.
+    await visit(ada, "#/files");
+    await expect(ada.locator(".ml-message-who")).toHaveCount(0);
+    const arrivals = async () => {
+      const page = await call<{ notifications: { link?: string; title: string }[] }>(ada, "notifications.notification.list", { app: "mail" });
+      return page.notifications.filter(entry => entry.link === "/#/mail/ada%40gmail.test/inbox").map(entry => entry.title);
+    };
+    const before = await arrivals();
+    await control("deliver", { provider: "gmail", to: "ada@gmail.test", from: "dave@example.com", subject: "Private update", text: "Private body" });
+    await expect.poll(arrivals, { timeout: 50_000, intervals: [1000, 2000] }).toEqual(["You have new mail.", ...before]);
 
     // 7. Disconnect Gmail cleanly from Web Mail sidebar.
     await visit(ada, `#/mail/${encodeURIComponent("ada@gmail.test")}/inbox`);

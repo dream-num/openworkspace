@@ -6,6 +6,8 @@ Read from Gmail on 2026-11-20 in a window 2560×1313 CSS pixels, light theme, de
 
 ## Mail setup
 
+The existing mailbox review step and the External mailboxes tab share a collapsed Advanced sync settings disclosure. The server reads the saved values when it opens. The two selects and notification switch wrap with 12 px row and 24 px column gaps. On demand disables both dependent controls without clearing the saved choices. Members see no sync controls.
+
 MAIL-010 and MAIL-007, carry out and review. The [Admin comparison](admin.md#navigation-and-search-2026-12-12) supplies the navigation and settings measurements. The mail flow and the handoff between an administrator and a member are specific to Open Workspace. The existing status and individual settings stay accessible from their original tabs.
 
 In Chrome at 1440 × 900 the guide has 1086 CSS px inside its border in the Google pack and 1024 px in Slack. Its 204 px step column contains the member instructions. The content uses 28 px side padding, 24 px purpose icons and 18 px help icons in 32 px buttons. The step column stacks above the form below 731 px of available width. At 390 × 844 both packs give the guide 356 px inside the border, 16 px content padding and a vertical mail flow. The security gateway and scanner explanations work on hover, keyboard focus and activation. The four choices use two columns, dropping to one at 520 px. A pinned explanation sits below the entire group. Hover, focus and tap keep the radio buttons in place.

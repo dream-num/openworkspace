@@ -390,7 +390,9 @@ export interface MailSharedCandidate { address: string; name?: string; opened: b
 
 export const mailPolicyFields = ["inbound", "domains", "outbound"] as const;
 export const mailImapServersKey = "mail.imap.servers";
-export const mailExternalPolicySettingKeys = ["mail.externalAccounts.allowed", "mail.connect.providers", "mail.imap.preset"] as const;
+export const mailSyncKeys = ["mail.sync.mode", "mail.sync.days", "mail.sync.background"] as const;
+export const mailCacheDays = ["7", "30", "90"] as const;
+export const mailExternalPolicySettingKeys = ["mail.externalAccounts.allowed", "mail.connect.providers", "mail.imap.preset", ...mailSyncKeys] as const;
 export const mailPolicySettingKeys = mailPolicyFields.map(field => "mail.external." + field);
 export const externalMailModes = ["internal", "replies", "domains", "all"] as const;
 export type ExternalMailMode = (typeof externalMailModes)[number];
@@ -741,6 +743,8 @@ export interface MailProvider {
   removeShared(workspace: string, address: string): Promise<void>;
   /** Whether the provider holds a person's mailbox at this address, for binding it to someone. */
   hasMailbox(workspace: string, address: string): Promise<boolean>;
+  /** Count only the inbox. A background check must not enumerate every label. */
+  inboxCounts?(workspace: string, mailbox: MailboxAccess): Promise<{ total: number; unread: number }>;
   /** Lists previously unseen inbox IDs and their delivery times without reading message bodies or file metadata. */
   inboxChanges?(workspace: string, mailbox: MailboxAccess, limit: number, known: ReadonlySet<string> | undefined): Promise<Pick<MailSummary, "id" | "receivedAt">[]>;
   /** Resolves when push stops. An absent implementation or a connection loss falls back to inbox polling. */

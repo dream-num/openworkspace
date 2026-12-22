@@ -5,6 +5,7 @@ import type {
   MailAbilities, MailAttachment, MailboxAccess, MailFolder, MailFolderCount, MailMessage, ProviderMailPage, MailProvider, MailSearch, MailSummary, MailThread, OutgoingDraft,
   OutgoingMessage, SendOutcome,
 } from "@open-workspace/mail-contracts";
+import { mapMail } from "../recent.ts";
 import type { MailCredentials } from "../accounts.ts";
 import { previewOf } from "../mime.ts";
 import { textOfHtml } from "../text.ts";
@@ -34,12 +35,13 @@ export const SEND_PROPERTY = "String {00020329-0000-0000-C000-000000000046} Name
 /** Graph takes a file of at most 3 MB in one request; a larger one needs an upload session (learn.microsoft.com, "attach large files"). */
 const ATTACHMENT_LIMIT = 3 * 1024 * 1024;
 const FOLDER: Record<Exclude<MailFolder, "all">, string> = { inbox: "inbox", sent: "sentitems", drafts: "drafts", spam: "junkemail", trash: "deleteditems" };
-const SELECT = "id,conversationId,internetMessageId,from,toRecipients,subject,receivedDateTime,sentDateTime,bodyPreview,isRead,flag,hasAttachments";
+const SELECT = "id,changeKey,conversationId,internetMessageId,from,toRecipients,subject,receivedDateTime,sentDateTime,bodyPreview,isRead,flag,hasAttachments";
 
 type Fetch = typeof fetch;
 interface Recipient { emailAddress?: { address?: string; name?: string } }
 interface GraphFile { "@odata.type"?: string; id: string; name?: string; contentType?: string; size?: number; isInline?: boolean }
 interface GraphMessage {
+  changeKey?: string;
   attachments?: GraphFile[];
   id: string; conversationId?: string; internetMessageId?: string; from?: Recipient; toRecipients?: Recipient[]; ccRecipients?: Recipient[]; bccRecipients?: Recipient[];
   replyTo?: Recipient[]; subject?: string; receivedDateTime?: string; sentDateTime?: string; bodyPreview?: string; isRead?: boolean; hasAttachments?: boolean; isDraft?: boolean;
@@ -161,6 +163,16 @@ export function microsoftProvider(credentials: MailCredentials, options: { fetch
     async list(workspace, mailbox, query) {
       return (await provider.search(workspace, { address: mailbox }, { folder: "inbox", limit: query.limit })).messages;
     },
+    async inboxCounts(workspace, access) {
+      const folder = await json<{ totalItemCount: number; unreadItemCount: number }>(workspace, access,
+        root(access) + "/mailFolders/inbox?$select=totalItemCount,unreadItemCount", {}, "read");
+      return { total: folder.totalItemCount, unread: folder.unreadItemCount };
+    },
+    async inboxChanges(workspace, access, limit) {
+      const page = await json<{ value?: GraphMessage[] }>(workspace, access,
+        `${root(access)}/mailFolders/inbox/messages?$select=id,receivedDateTime&$orderby=receivedDateTime desc&$top=${limit}`, {}, "read");
+      return (page.value ?? []).map(message => ({ id: message.id, receivedAt: Date.parse(message.receivedDateTime ?? "") || 0 }));
+    },
     async search(workspace, access, query): Promise<ProviderMailPage> {
       // Graph allows custom headers at creation. Reply drafts may instead have links in their editable body.
       const listSelect = SELECT + (query.folder === "drafts" ? ",body" : "") + ",internetMessageHeaders&$expand=attachments($select=id,name,contentType,size,isInline)";
@@ -168,10 +180,26 @@ export function microsoftProvider(credentials: MailCredentials, options: { fetch
       const where = !query.folder || query.folder === "all" ? `${root(access)}/messages` : `${root(access)}/mailFolders/${FOLDER[query.folder]}/messages`;
       const kqlQuery = graphSearch(query);
       if (!kqlQuery) {
-        const answer = await json<{ value?: GraphMessage[]; "@odata.count"?: number; "@odata.nextLink"?: string }>(workspace, access,
-          `${where}?$select=${listSelect}&$orderby=receivedDateTime desc&$top=${query.limit}&$skip=${position}&$count=true`, {}, "read");
+        const recent = query.folder === "inbox" ? await credentials.recent?.(workspace, access) : undefined;
+        const list = (fields: string) => json<{ value?: GraphMessage[]; "@odata.count"?: number; "@odata.nextLink"?: string }>(workspace, access,
+          `${where}?$select=${fields}&$orderby=receivedDateTime desc&$top=${query.limit}&$skip=${position}&$count=true`, {}, "read");
+        if (recent?.populated()) {
+          const check = await list("id,changeKey");
+          const hits = (check.value ?? []).map(item => item.changeKey ? recent.summary(item.id, item.changeKey) : undefined);
+          if (hits.length && hits.every(item => item !== undefined)) {
+            const fileLinkHeaders = new Map(hits.map(item => [item.message.id, item.links ?? ""]));
+            return { messages: hits.map(item => item.message), position, fileLinkHeaders,
+              total: check["@odata.count"] ?? position + hits.length + (check["@odata.nextLink"] ? 1 : 0) };
+          }
+        }
+        const answer = await list(listSelect);
         const messages = answer.value ?? [];
-        return pageOf(messages, answer["@odata.count"] ?? position + messages.length + (answer["@odata.nextLink"] ? 1 : 0), position);
+        const page = pageOf(messages, answer["@odata.count"] ?? position + messages.length + (answer["@odata.nextLink"] ? 1 : 0), position);
+        page.messages.forEach((message, index) => {
+          const version = messages[index].changeKey;
+          if (version) recent?.remember(message, page.fileLinkHeaders?.get(message.id), version);
+        });
+        return page;
       }
       // $search answers newest first and has no $skip: its pages are followed (learn.microsoft.com, "search query parameter").
       const found: GraphMessage[] = [];
@@ -189,30 +217,43 @@ export function microsoftProvider(credentials: MailCredentials, options: { fetch
     },
     async thread(workspace, access, id): Promise<MailThread | undefined> {
       let first: GraphMessage;
-      try { first = await json<GraphMessage>(workspace, access, `${root(access)}/messages/${encodeURIComponent(id)}?$select=id,conversationId`, {}, "read"); } catch (error) {
+      try { first = await json<GraphMessage>(workspace, access, `${root(access)}/messages/${encodeURIComponent(id)}?$select=id,conversationId,changeKey`, {}, "read"); } catch (error) {
         if (error instanceof WorkspaceError && error.code === "not_found") return undefined;
         throw error;
       }
+      const recent = await credentials.recent?.(workspace, access);
       const select = `${SELECT},ccRecipients,bccRecipients,replyTo,isDraft,parentFolderId,body,internetMessageHeaders`;
       const filter = first.conversationId ? `$filter=${encodeURIComponent(`conversationId eq '${first.conversationId.replace(/'/g, "''")}'`)}&` : "";
+      const hit = first.changeKey ? recent?.body(first.id, first.changeKey) : undefined;
+      if (hit && recent && first.conversationId) {
+        const check = await json<{ value: GraphMessage[]; "@odata.nextLink"?: string }>(workspace, access,
+          `${root(access)}/messages?${filter}$select=id,changeKey&$top=100`, {}, "read");
+        const messages = check.value.map(item => item.changeKey ? recent.body(item.id, item.changeKey) : undefined);
+        if (messages.length && messages.every(item => item !== undefined)) {
+          messages.sort((left, right) => left.receivedAt - right.receivedAt);
+          return { id: first.conversationId, subject: messages[0].subject, messages, historyComplete: !check["@odata.nextLink"] };
+        }
+      }
       const page = first.conversationId ? await json<{ value: GraphMessage[]; "@odata.nextLink"?: string }>(workspace, access,
         `${root(access)}/messages?${filter}$select=${select}&$top=100`, { headers: { prefer: "outlook.body-content-type=\"text\"" } }, "read") : undefined;
       const listed = page ? page.value ?? [] : [await json<GraphMessage>(workspace, access, `${root(access)}/messages/${encodeURIComponent(id)}?$select=${select}`, { headers: { prefer: "outlook.body-content-type=\"text\"" } }, "read")];
       const folders = await folderIds(workspace, access);
-      const messages: MailMessage[] = await Promise.all(listed.map(async (message) => {
+      const messages = await mapMail(listed, async message => {
         const files = message.hasAttachments
           ? (await json<{ value?: { id: string; name?: string; contentType?: string; size?: number }[] }>(workspace, access, `${root(access)}/messages/${encodeURIComponent(message.id)}/attachments?$select=id,name,contentType,size`, {}, "read")).value ?? []
           : [];
         const header = (name: string) => message.internetMessageHeaders?.find((entry) => entry.name.toLowerCase() === name)?.value;
         const text = message.body?.contentType?.toLowerCase() === "html" ? textOfHtml(message.body.content ?? "") : (message.body?.content ?? "").replace(/\r\n/g, "\n").trim();
         const folder = message.parentFolderId ? folders.get(message.parentFolderId) : undefined;
-        return {
+        const opened: MailMessage = {
           ...summaryOf(message), threadId: message.conversationId ?? message.id, cc: addressesOf(message.ccRecipients), bcc: addressesOf(message.bccRecipients), replyTo: addressesOf(message.replyTo),
           text, preview: previewOf(text), attachments: files.map((file) => ({ blobId: `${message.id}|${file.id}`, name: file.name ?? "attachment", type: file.contentType ?? "application/octet-stream", size: file.size ?? 0 })),
           inReplyTo: [bare(header("in-reply-to"))].filter((entry): entry is string => Boolean(entry)), references: [...(header("references") ?? "").matchAll(/<([^<>]+)>/g)].map((match) => match[1]),
           draft: Boolean(message.isDraft), folders: [...folder ? [folder] : [], "all"],
         };
-      }));
+        if (message.changeKey) recent?.opened(opened, message.changeKey);
+        return opened;
+      });
       messages.sort((left, right) => left.receivedAt - right.receivedAt);
       return { id: first.conversationId ?? id, subject: messages[0]?.subject ?? "", messages, historyComplete: Boolean(page?.value && !page["@odata.nextLink"]) };
     },

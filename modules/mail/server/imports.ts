@@ -1,3 +1,5 @@
+import english from "./messages.ts";
+import chinese from "./messages.zh-CN.ts";
 import { randomUUID } from "node:crypto";
 import { setTimeout as wait } from "node:timers/promises";
 import type { ExecutionContext } from "@open-workspace/core/context";
@@ -32,8 +34,8 @@ function view({ id, source, target, sourceServer, imapProvider, revision, state,
 export function mailImports(repository: MailRepository, worker: MailImportWorker, tasks?: Tasks, events?: Events, notifications?: Notifications, memberships?: Memberships,
   personalImports?: (workspace: string) => Promise<boolean>, oauth?: MailAccounts["importOAuth"]) {
   notifications?.catalog("mail", {
-    "en-US": { "mail.import.notify.started": "{actor} started copying your mailbox.", "mail.import.notify.ended": "{actor} ended your mailbox migration." },
-    "zh-CN": { "mail.import.notify.started": "{actor} 已开始复制您的邮箱。", "mail.import.notify.ended": "{actor} 已结束您的邮箱迁移。" },
+    "en-US": { "mail.sync.arrival": english["mail.sync.arrival"], "mail.import.notify.started": "{actor} started copying your mailbox.", "mail.import.notify.ended": "{actor} ended your mailbox migration." },
+    "zh-CN": { "mail.sync.arrival": chinese["mail.sync.arrival"], "mail.import.notify.started": "{actor} 已开始复制您的邮箱。", "mail.import.notify.ended": "{actor} 已结束您的邮箱迁移。" },
   });
   const notify = (context: ExecutionContext, item: MailImportRecord, action: "started" | "ended") =>
     notifications?.notify(context, { app: "mail", category: "mail_migration", recipients: [item.sourceOwner], includeActor: true,

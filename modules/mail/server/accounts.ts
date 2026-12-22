@@ -1,3 +1,4 @@
+import { recentMail, type RecentMailbox } from "./recent.ts";
 import { texts, type Text } from "./texts.ts";
 import { createHash, createSign, randomBytes, randomUUID } from "node:crypto";
 import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
@@ -67,6 +68,7 @@ export interface OAuthCredential { token: string; renew(): Promise<string> }
 
 /** How the providers reach a person's mailbox: with their binding's credential, never another's. */
 export interface MailCredentials {
+  recent?(workspace: string, access: MailboxAccess): Promise<RecentMailbox>;
   binding(workspace: string, access: MailboxAccess): Promise<MailBindingRecord>;
   oauth(workspace: string, access: MailboxAccess): Promise<OAuthCredential>;
   /** An IMAP and SMTP mailbox's sign-in: its password, or an OAuth token with how to renew it. */
@@ -102,6 +104,7 @@ export interface AccountsDeps {
 export function createAccounts(deps: AccountsDeps) {
   const { settings, repository } = deps;
   const now = deps.now ?? Date.now;
+  const cache = recentMail(now);
   const fetcher = deps.fetch ?? fetch;
   const redirectUri = () => `${deps.origin().replace(/\/+$/, "")}${OAUTH_CALLBACK}`;
   const systemContext = (workspace: string): ExecutionContext => ({ workspace, actor: SYSTEM_ACTOR, scopes: [], channel: "automation", requestId: randomUUID() } as ExecutionContext);
@@ -121,6 +124,7 @@ export function createAccounts(deps: AccountsDeps) {
   const forget = async (reference: string | undefined) => { if (reference) await deps.secrets?.write("", reference).catch(() => undefined); };
 
   async function changed(context: ExecutionContext, binding: MailBindingRecord, state: "connected" | "reconnect" | "removed") {
+    cache.clear(binding);
     const kind = binding.kind ?? "personal";
     await deps.events?.publish(context, "mail.account.changed", {
       user: binding.user, address: binding.address, provider: binding.provider, kind, state,
@@ -311,6 +315,12 @@ export function createAccounts(deps: AccountsDeps) {
   const credentials: MailCredentials = {
     endpoints: settings.endpoints,
     binding: credential,
+    async recent(workspace, access) {
+      if (access.via || access.retained) return;
+      const policy = await settings.syncPolicy(workspace);
+      const binding = await credential(workspace, access);
+      return cache.open(binding, policy.smart ? policy.days : 0);
+    },
     async lapse(workspace, binding, reason) {
       const lapsed = await repository.atomically(async store => {
         const current = (await store.bindings(workspace, binding.user)).find(entry => entry.address === binding.address);
@@ -584,6 +594,7 @@ export function createAccounts(deps: AccountsDeps) {
 
   return {
     credentials,
+    pruneRecent: cache.prune,
     importOAuth,
     allowed,
     options,

@@ -2,7 +2,7 @@ import type { ServerConfigDefinition as ConfigDefinition } from "@open-workspace
 import type { ConfigValue } from "@open-workspace/core/configuration";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import {
-  MAIL_INBOUND_ATTACHMENT_LIMIT, MAIL_OUTBOUND_ATTACHMENT_LIMIT, hostAllowed, mailConnectKinds, mailImapServersKey, mailSpamActions,
+  MAIL_INBOUND_ATTACHMENT_LIMIT, MAIL_OUTBOUND_ATTACHMENT_LIMIT, hostAllowed, mailCacheDays, mailConnectKinds, mailImapServersKey, mailSpamActions,
   type MailConnectKind, type MailMode, type MailServerAddress, type MailServerPreset, type MailSpamAction,
 } from "@open-workspace/mail-contracts";
 import { undoPreferenceSetting } from "./undo-preferences.ts";
@@ -47,6 +47,14 @@ export const mailSettings: ConfigDefinition[] = [
     description: "The deployment-wide shared credential of its private import worker. Kept sealed on the workspace server." }),
 
   // E3 / BP40: the mailboxes people already have, connected by themselves (MAIL-007, MAIL-010, MAIL-EXT-003).
+  setting({ key: "mail.sync.mode", type: "enum", options: ["smart", "onDemand"], default: "smart",
+    optionLabels: { smart: "Smart sync", onDemand: "On demand" },
+    label: "Sync mode", description: "Smart sync checks personal work inboxes in the background. On demand checks only while Mail is in use." }),
+  setting({ key: "mail.sync.days", type: "enum", options: [...mailCacheDays], default: "30",
+    optionLabels: { "7": "7 days", "30": "30 days", "90": "90 days" },
+    label: "Recent mail", description: "Only recent summaries and opened messages qualify for the bounded memory cache. Older mail remains searchable." }),
+  setting({ key: "mail.sync.background", type: "boolean", default: true,
+    label: "Background notifications", description: "Notify members of new mail even when Mail is closed. Personal notification preferences still apply." }),
   setting({ key: "mail.externalAccounts.allowed", type: "boolean", default: true, label: "Allow external mail accounts",
     description: "Whether members may connect and sync personal external mailboxes (Gmail, Microsoft 365, and IMAP/SMTP). Turned off, new external connections and external mailbox reads, syncs, and sends are refused organization-wide." }),
   setting({ key: "mail.connect.providers", type: "list", default: [...mailConnectKinds], narrows: true, label: "Mailboxes people may connect",
@@ -324,6 +332,11 @@ export function mailSettingsOf(reader: SettingsReader, options: MailSettingsOpti
   const endpointOf = async (workspace: string, key: string) => (allowTestEndpoints ? testEndpoints[key] : undefined) ?? (await value<string>(workspace, key));
   return {
     selfHosted, engineOf, mode,
+    async syncPolicy(workspace: string) {
+      const smart = await value<string>(workspace, "mail.sync.mode") === "smart";
+      const days = Number(await value<string>(workspace, "mail.sync.days"));
+      return { smart, days, background: smart && await value<boolean>(workspace, "mail.sync.background") };
+    },
     /** BP40: organization-wide toggle permitting or forbidding external mail accounts. */
     externalAccountsAllowed: async (workspace: string): Promise<boolean> => (await value<boolean>(workspace, "mail.externalAccounts.allowed")) ?? true,
     personalImports: (workspace: string) => value<boolean>(workspace, "mail.import.personal"),

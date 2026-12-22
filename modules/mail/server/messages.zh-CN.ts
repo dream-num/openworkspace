@@ -1,4 +1,5 @@
 export default {
+  "mail.sync.arrival": "你有新邮件。",
   "mail.gateway.hostedOnly": "请选择本组织邮件服务器已托管的域名。",
   "mail.gateway.connected": "已连接到 {host}:{port}（{security}）。",
   "mail.gateway.signedIn": "已连接并登录 {host}:{port}（{security}）。",

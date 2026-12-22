@@ -147,3 +147,8 @@
   .ml-setup-flow > span { display: flex; align-items: center; }
   .ml-setup-flow > svg, .ml-setup-flow:dir(rtl) > svg { transform: rotate(90deg); }
 }
+
+.ml-sync-settings { margin-block: 12px; min-inline-size: 0; }
+.ml-sync-settings summary { cursor: pointer; color: var(--ow-color-primary); padding-block: 6px; }
+.ml-sync-settings .ad-filters { flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+.ml-sync-settings :is(.ad-field,.ad-input,.ad-switch) { min-inline-size: 0; max-inline-size: 100%; }

@@ -1,3 +1,4 @@
+import { SyncSettings } from "./SyncSettings";
 import { useOrganizationAdminLink, type AdminPageProps } from "@open-workspace/client-core/admin";
 import { MailMember } from "./MailMember";
 import { activityCalendar, displayDate } from "@open-workspace/client-core/model";
@@ -304,6 +305,7 @@ function Connected({ connected, onChange }: { connected: NonNullable<MailOvervie
         </label>;
       })}
     </div>
+    <SyncSettings/>
     {notice && <p role="status">{notice}</p>}
     <div className="ad-value"><span>{t("mail.admin.redirectUri")}</span> <code className="ad-code">{connected.redirectUri}</code></div>
     <p className="ad-hint">{t("mail.admin.importScopes", { google: importImapProviders.gmail.scope, microsoft: importImapProviders.microsoft.scope })}</p>

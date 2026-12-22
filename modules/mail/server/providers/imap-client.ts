@@ -324,9 +324,13 @@ export class ImapSession {
     throw new ServerUnreachable("The IMAP server did not report the folder counts.");
   }
 
+  #exists?: number;
+
   /** Selects a folder and answers its UIDVALIDITY. */
   async select(folder: string): Promise<string> {
     const responses = await this.run("SELECT ", astring(folder));
+    const count = responses.map(row => /^\* (\d+) EXISTS/i.exec(row.line)).find(Boolean);
+    this.#exists = count ? Number(count[1]) : undefined;
     for (const response of responses) {
       const match = /\[UIDVALIDITY (\d+)\]/i.exec(response.line);
       if (match) return match[1];
@@ -341,11 +345,27 @@ export class ImapSession {
     return responses.flatMap((response) => /^\* SEARCH/i.test(response.line) ? response.line.slice(8).trim().split(/\s+/).filter(Boolean).map(Number) : []);
   }
 
+  /** Page by sequence number within this SELECT. Avoid transferring every UID for a large inbox. */
+  async window(position: number, limit: number) {
+    if (this.#exists === undefined) return;
+    if (!this.#exists) return { total: 0, rows: [] };
+    // Deleted messages can await EXPUNGE. Keep the general search path for those sparse folders.
+    if ((await this.search(["DELETED"])).length) return;
+    const end = this.#exists - position;
+    const start = Math.max(1, end - limit + 1);
+    const rows = end > 0 ? await this.fetchItems("FETCH " + start + ":" + end + " (UID FLAGS INTERNALDATE)") : [];
+    return { total: this.#exists, rows: rows.reverse() };
+  }
+
   /** Fetches items of messages by UID: each message's items by their names in upper case. */
   async fetch(uids: number[], items: string): Promise<Map<string, ImapValue>[]> {
     if (!uids.length) return [];
+    return this.fetchItems(`UID FETCH ${uids.join(",")} (${items})`);
+  }
+
+  private async fetchItems(command: string) {
     const answers: Map<string, ImapValue>[] = [];
-    for (const response of await this.run(`UID FETCH ${uids.join(",")} (${items})`)) {
+    for (const response of await this.run(command)) {
       const values = tokens(response);
       if (values[0] !== "*" || String(values[2]).toUpperCase() !== "FETCH" || !Array.isArray(values[3])) continue;
       const pairs = values[3];

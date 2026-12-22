@@ -27,6 +27,8 @@ Open Workspace {{version}}. Use this when an administrator wants Web Mail to wor
 
 ## Steps
 
+Smart sync is automatic for personal work inboxes. Under External mailboxes › Advanced, administrators can change `setting:mail.sync.mode`, `setting:mail.sync.days` and `setting:mail.sync.background` through `capability:admin.setting.change`. The age window limits eligibility for the memory cache. It does not import history. On demand stops background checks.
+
 ### The organization's own mail server (`open-workspace-mail`)
 
 1. `setting:mail.selfHosted` is the deployment's: off, the deployment offers no self-hosted mail, and only its administrator turns it on (`WORKSPACE_MAIL_SELF_HOSTED`).

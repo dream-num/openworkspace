@@ -6,7 +6,7 @@ import type {
 } from "@open-workspace/mail-contracts";
 import type { MailCredentials } from "../accounts.ts";
 import { languagesOf, sentDateOf } from "../dates.ts";
-import { mimeFileName, decodeMimeParameters, addressesOf, messageIdsOf, parseMessage, previewOf, writeMessage } from "../mime.ts";
+import { MAX_MIME_DEPTH, mimeFileName, decodeMimeParameters, addressesOf, messageIdsOf, parseMessage, previewOf, writeMessage } from "../mime.ts";
 import type { ImapFeatures, MailBindingRecord } from "../repository.ts";
 import { astring, imapSession, OAuthUnsupported, ServerUnreachable, SignInRefused, searchDate, type ImapFolder, type ImapSecret, type ImapSession, type ImapValue } from "./imap-client.ts";
 import { smtpCheck, smtpSend } from "./smtp-client.ts";
@@ -63,17 +63,17 @@ const flagsOf = (map: Map<string, ImapValue>) => ((map.get("FLAGS") as ImapValue
 const attached = (value: ImapValue | undefined): boolean => Array.isArray(value) ? value.some((entry) => (typeof entry === "string" && entry.toLowerCase() === "attachment") || attached(entry)) : false;
 
 /** RFC 3501 BODYSTRUCTURE supplies MIME part numbers even when the bytes lie beyond the preview prefix. */
-function imapFiles(value: ImapValue | undefined, id: string, path = ""): MailAttachment[] {
+function imapFiles(value: ImapValue | undefined, id: string, path = "", display = false): MailAttachment[] {
   if (!Array.isArray(value)) return [];
   if (Array.isArray(value[0])) {
     const files: MailAttachment[] = [];
-    for (let i = 0; Array.isArray(value[i]); i++) files.push(...imapFiles(value[i], id, path ? path + "." + (i + 1) : String(i + 1)));
+    for (let i = 0; Array.isArray(value[i]); i++) files.push(...imapFiles(value[i], id, path ? path + "." + (i + 1) : String(i + 1), display));
     return files;
   }
   const type = String(value[0]).toLowerCase() + "/" + String(value[1]).toLowerCase();
   const disposition = value.find(item => Array.isArray(item) && typeof item[0] === "string" && /^(inline|attachment)$/i.test(item[0]));
   const role = Array.isArray(disposition) ? String(disposition[0]).toLowerCase() : undefined;
-  if (role !== "attachment" && value[3]) return [];
+  if (!display && role !== "attachment" && value[3]) return [];
   function parameter(parameters: ImapValue | undefined, key: string) {
     if (!Array.isArray(parameters)) return undefined;
     const entries: [string, string][] = [];
@@ -84,7 +84,20 @@ function imapFiles(value: ImapValue | undefined, id: string, path = ""): MailAtt
   }
   const name = mimeFileName(type, role, parameter(Array.isArray(disposition) ? disposition[1] : null, "filename") ?? parameter(value[2], "name"));
   if (!name) return [];
-  return [{ blobId: id + "/" + (path || "1"), type, name, size: Number(value[6]) || 0 }];
+  const cid = value[3] ? String(value[3]).replace(/^<|>$/g, "") : undefined;
+  return [{ blobId: id + "/" + (path || "1"), type, name, size: Number(value[6]) || 0,
+    ...(cid && { cid, inline: role !== "attachment" }) }];
+}
+
+/** Only structural part numbers can reach FETCH. Never fetch a named text attachment as the message body. */
+function textParts(value: ImapValue | undefined, path = "", depth = 0): string[] {
+  if (!Array.isArray(value) || depth >= MAX_MIME_DEPTH) return [];
+  if (!Array.isArray(value[0])) return String(value[0]).toLowerCase() === "text" && !imapFiles(value, "", path, true).length ? [path || "1"] : [];
+  const parts: string[] = [];
+  for (let i = 0; Array.isArray(value[i]); i++) {
+    parts.push(...textParts(value[i], path ? path + "." + (i + 1) : String(i + 1), depth + 1));
+  }
+  return parts;
 }
 
 /** The folders a role is found in. */
@@ -159,13 +172,35 @@ export function imapProvider(credentials: MailCredentials) {
     });
   }
 
-  async function read(session: ImapSession, place: Place, roles: ReturnType<typeof rolesOf>): Promise<{ message: MailMessage; raw: Buffer } | undefined> {
+  async function read(session: ImapSession, place: Place, roles: ReturnType<typeof rolesOf>, display = false): Promise<{ message: MailMessage; raw: Buffer } | undefined> {
     const validity = await session.select(place.folder);
     if (validity !== place.validity) return undefined;
-    const [map] = await session.fetch([place.uid], "UID FLAGS INTERNALDATE BODY.PEEK[]");
+    const [map] = await session.fetch([place.uid], display ? "UID FLAGS INTERNALDATE BODYSTRUCTURE BODY.PEEK[HEADER]" : "UID FLAGS INTERNALDATE BODY.PEEK[]");
     if (!map) return undefined;
-    const raw = bodyOf(map);
+    let raw = bodyOf(map);
+    const structure = map.get("BODYSTRUCTURE");
+    const files = display && raw.length ? imapFiles(structure, idOf(place), "", true) : [];
+    if (display && !files.length) {
+      const [whole] = await session.fetch([place.uid], "UID BODY.PEEK[]");
+      if (!whole) return undefined;
+      raw = bodyOf(whole);
+    }
     const parsed = parseMessage(raw);
+    if (files.length) {
+      const texts: string[] = [];
+      const html: string[] = [];
+      for (const path of textParts(structure)) {
+        const [mime] = await session.fetch([place.uid], "UID BODY.PEEK[" + path + ".MIME]");
+        const [data] = await session.fetch([place.uid], "UID BODY.PEEK[" + path + "]");
+        if (!mime || !data) return undefined;
+        const part = parseMessage(Buffer.concat([bodyOf(mime), bodyOf(data)]));
+        if (part.html) html.push(part.html);
+        else if (part.text) texts.push(part.text);
+        if (!parsed.text && part.html) parsed.text = part.text;
+      }
+      if (texts.length) parsed.text = texts.join("\n");
+      if (html.length) parsed.html = html.join("\n");
+    }
     const flags = flagsOf(map);
     if (flags.includes("\\deleted")) return undefined;
     const id = idOf(place);
@@ -179,8 +214,8 @@ export function imapProvider(credentials: MailCredentials) {
         receivedAt: Date.parse(String(map.get("INTERNALDATE") ?? "")) || 0, ...(sentDateOf(parsed.header("date")) ? { sent: sentDateOf(parsed.header("date")) } : {}),
         ...(languagesOf(parsed.header("content-language")) ? { language: languagesOf(parsed.header("content-language")) } : {}),
         preview: previewOf(parsed.text), unread: !flags.includes("\\seen"), starred: flags.includes("\\flagged"), text: parsed.text,
-        attachments: parsed.attachments.map((file) => ({ blobId: `${id}/${file.part}`, name: file.name, type: file.type, size: file.size, ...(file.cid ? { cid: file.cid } : {}), ...(file.inline ? { inline: true } : {}) })),
-        ...(parsed.html ? { html: parsed.html } : {}), hasAttachment: parsed.attachments.length > 0,
+        attachments: files.length ? files : parsed.attachments.map((file) => ({ blobId: `${id}/${file.part}`, name: file.name, type: file.type, size: file.size, ...(file.cid ? { cid: file.cid } : {}), ...(file.inline ? { inline: true } : {}) })),
+        ...(parsed.html ? { html: parsed.html } : {}), hasAttachment: files.length > 0 || parsed.attachments.length > 0,
         inReplyTo: messageIdsOf(parsed.header("in-reply-to")), references: messageIdsOf(parsed.header("references")), draft: flags.includes("\\draft"),
         folders: [...role ? [role] : [], ...role === "trash" ? [] : ["all" as const]],
       },
@@ -244,6 +279,20 @@ export function imapProvider(credentials: MailCredentials) {
     async list(workspace, mailbox, query) {
       return (await provider.search(workspace, { address: mailbox }, { folder: "inbox", limit: query.limit })).messages;
     },
+    async inboxCounts(workspace, access) {
+      return within(workspace, access, session => session.counts("INBOX"));
+    },
+    async inboxChanges(workspace, access, limit) {
+      return within(workspace, access, async session => {
+        const validity = await session.select("INBOX");
+        const page = await session.window(0, limit);
+        const rows = page?.rows ?? await session.fetch((await session.search(["NOT", "DELETED"])).slice(-limit), "UID INTERNALDATE FLAGS");
+        return rows.filter(row => !flagsOf(row).includes("\\deleted")).map(row => ({
+          id: idOf({ folder: "INBOX", validity, uid: Number(row.get("UID")) }),
+          receivedAt: Date.parse(String(row.get("INTERNALDATE"))) || 0,
+        })).sort((left, right) => placeOf(right.id).uid - placeOf(left.id).uid);
+      });
+    },
     async search(workspace, access, query): Promise<ProviderMailPage> {
       return within(workspace, access, async (session) => {
         const listed = await session.list();
@@ -251,6 +300,34 @@ export function imapProvider(credentials: MailCredentials) {
         const where = places(query.folder ?? "inbox", roles, listed);
         const exact = query.after !== undefined || query.before !== undefined;
         const position = query.position ?? 0;
+        if (where.length === 1 && !exact && !query.from && !query.to && !query.subject && !query.body && !query.text) {
+          const folder = where[0];
+          const validity = await session.select(folder);
+          const page = await session.window(position, query.limit);
+          if (page) {
+            const recent = query.folder === "inbox" ? await credentials.recent?.(workspace, access) : undefined;
+            const headers = new Map<string, string>();
+            const byId = new Map<string, MailSummary>();
+            const missing: number[] = [];
+            const ids: string[] = [];
+            for (const row of page.rows) {
+              const uid = Number(row.get("UID"));
+              const id = idOf({ folder, validity, uid });
+              const flags = flagsOf(row);
+              if (!uid || flags.includes("\\deleted")) continue;
+              ids.push(id);
+              const cached = recent?.summary(id);
+              if (!cached) { missing.push(uid); continue; }
+              if (cached.links) headers.set(id, cached.links);
+              byId.set(id, { ...cached.message, unread: !flags.includes("\\seen"), starred: flags.includes("\\flagged") });
+            }
+            for (const { at: _at, ...message } of await summaries(session, folder, validity, missing, headers)) {
+              byId.set(message.id, message);
+              recent?.remember(message, headers.get(message.id));
+            }
+            return { messages: ids.flatMap(id => byId.get(id) ?? []), total: page.total, position, fileLinkHeaders: headers };
+          }
+        }
         // Every folder's matches with their times, newest first; only the page shown is read further.
         const found: { folder: string; validity: string; uid: number; at: number }[] = [];
         for (const name of where) {
@@ -368,7 +445,19 @@ export function imapProvider(credentials: MailCredentials) {
     async thread(workspace, access, id): Promise<MailThread | undefined> {
       const place = placeOf(id);
       return within(workspace, access, async (session) => {
-        const found = await read(session, place, rolesOf(await session.list()));
+        const recent = await credentials.recent?.(workspace, access);
+        const cached = recent?.body(id);
+        if (cached) {
+          if (await session.select(place.folder) !== place.validity) return;
+          const [row] = await session.fetch([place.uid], "UID FLAGS");
+          if (!row) return;
+          const flags = flagsOf(row);
+          if (flags.includes("\\deleted")) return;
+          const message = { ...cached, unread: !flags.includes("\\seen"), starred: flags.includes("\\flagged") };
+          return { id, subject: message.subject, messages: [message], historyComplete: false };
+        }
+        const found = await read(session, place, rolesOf(await session.list()), true);
+        if (found) recent?.opened(found.message);
         return found && { id, subject: found.message.subject, messages: [found.message], historyComplete: false };
       });
     },

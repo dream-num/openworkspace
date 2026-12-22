@@ -1,3 +1,4 @@
+import { SyncSettings } from "./SyncSettings";
 import { Fragment, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useOrganizationAdminLink } from "@open-workspace/client-core/admin";
 import { callCapability } from "@open-workspace/client-core/capabilities";
@@ -467,6 +468,7 @@ export function MailSetup({ overview, reload, domainsLink }: { overview: MailOve
           {imap?.preset && <code>{imap.preset.imap.host} · {imap.preset.smtp.host}</code>}
           <Button size="sm" onClick={reload}>{t("mail.admin.checkAgain")}</Button>
         </Task>
+        <SyncSettings/>
         <Task at="ows" title={t("mail.setup.pilot")}>
           <p>{t("mail.setup.pilotHint")}</p>
           {overview.connect?.some(option => option.available) && <OpenSettings href="#/mail?setup=1">{t("mail.admin.openAdd")}</OpenSettings>}

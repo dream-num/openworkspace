@@ -1,3 +1,4 @@
+import { createInboxWorker } from "./sync.ts";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { generateKeyPairSync } from "node:crypto";
@@ -132,11 +133,12 @@ function setUp(stand: { http: string }, overrides: Record<string, ConfigValue> =
   });
   imap = imapProvider(accounts.credentials);
   microsoft = microsoftProvider(accounts.credentials);
+  const providers = { gmail: gmailProvider(accounts.credentials), microsoft, imap };
   const mail = createMail({
     settings, repository, events, audit, accounts, watchEveryMs, provider: nativeProvider(async () => undefined),
-    providers: { gmail: gmailProvider(accounts.credentials), microsoft, imap },
+    providers,
   });
-  return { mail, accounts, repository, secrets, audit, published, settings, values };
+  return { mail, accounts, repository, secrets, audit, published, settings, values, providers };
 }
 
 test("MAIL-007: only valid, authorized server suggestions reach members, without extra settings or credentials", async () => {
@@ -259,6 +261,10 @@ test("Gmail list IDs download named inline text and unnamed binary parts, omitti
   const [message] = (await mail.search(actor, { mailbox })).messages;
   const files = message.attachments!;
   assert.deepEqual(files.map(file => file.name), ["totals.csv", "attachment"]);
+  const opened = await mail.thread(actor, { mailbox, message: message.id });
+  assert.equal(opened.messages[0].text, "The report.");
+  assert.equal(opened.messages[0].attachments.length, 3);
+  assert.equal((await (await fetch(stand.http + "/control/stats")).json() as { gmailRaw: number }).gmailRaw, 0);
   for (const [index, file] of files.entries()) {
     const answer = await mail.attachment(actor, { mailbox, message: message.id, attachment: file.blobId });
     assert.equal(Buffer.from(answer.content, "base64").toString(), ["total,21", "%PDF-1.4"][index]);
@@ -318,6 +324,89 @@ test("an existing IMAP binding polls until its server features have been discove
   const discovered = (await mail.mailboxes(grace))[0].abilities!;
   assert.equal(discovered.find(a => a.ability === "push")?.available, false);
   assert.equal(discovered.find(a => a.ability === "drafts")?.available, true);
+});
+
+test("Smart sync checks closed inboxes once, skips history and respects policy and membership", async t => {
+  const stand = await launch(t);
+  const deps = setUp(stand);
+  const { accounts, values, repository } = deps;
+  const grace = as("grace");
+  const deliver = (subject: string) => control(stand, "deliver", { provider: "imap", to: GRACE, from: "other@example.com", subject, text: "Private body" });
+  await deliver("Historical subject");
+  await accounts.addImap(grace, { address: GRACE, password: PASSWORD, ...imapServer(stand) });
+  const alerts: string[] = [];
+  let member = true;
+  const worker = createInboxWorker({
+    ...deps, active: async () => member,
+    notifications: { async notify(_, request) {
+      assert.deepEqual(request.recipients, ["grace"]);
+      assert.equal(request.title.id, "mail.sync.arrival");
+      assert.doesNotMatch(JSON.stringify(request), /Private|Historical/);
+      alerts.push(request.key);
+      return { told: request.recipients };
+    } },
+  });
+  const status = () => repository.externalSync(grace.workspace, grace.actor.id, GRACE);
+  await worker.run();
+  const baseline = await status();
+  assert.ok(baseline?.cursor);
+  assert.equal(alerts.length, 0);
+  await deliver("Private subject");
+  values["mail.sync.mode"] = "onDemand";
+  await worker.run();
+  values["mail.sync.mode"] = "smart";
+  values["mail.sync.background"] = false;
+  await worker.run();
+  values["mail.sync.background"] = true;
+  values["mail.imap.servers"] = ["different.example.test"];
+  await worker.run();
+  values["mail.imap.servers"] = ["127.0.0.1"];
+  member = false;
+  await worker.run();
+  assert.deepEqual(await status(), baseline);
+  assert.equal(alerts.length, 0);
+  member = true;
+  await Promise.all([worker.run(), worker.run()]);
+  assert.notEqual((await status())?.cursor, baseline.cursor);
+  await worker.run();
+  assert.equal(alerts.length, 1);
+  await worker.stop();
+  await deliver("After shutdown");
+  await worker.run();
+  assert.equal(alerts.length, 1);
+});
+
+test("IMAP pages summaries and fetches a file only when downloaded", async t => {
+  const stand = await launch(t);
+  const { accounts, mail, values } = setUp(stand);
+  const grace = as("grace");
+  const stats = async () => await (await fetch(stand.http + "/control/stats")).json() as Record<string, number>;
+  await accounts.addImap(grace, { address: GRACE, password: PASSWORD, ...imapServer(stand) });
+  for (let i = 0; i < 12; i++) await control(stand, "deliver", {
+    provider: "imap", to: GRACE, from: "carol@example.com", subject: "Note " + i, text: "Short note",
+    file: { name: "report.txt", content: "a".repeat(32_768) },
+  });
+  const page = () => mail.search(grace, { mailbox: GRACE, folder: "inbox", limit: 3 });
+  const first = await page();
+  assert.equal(first.total, 12);
+  assert.deepEqual(first.messages.map(row => row.subject), ["Note 11", "Note 10", "Note 9"]);
+  await page();
+  const message = first.messages[0].id;
+  const opened = await mail.thread(grace, { mailbox: GRACE, message });
+  assert.equal(opened.messages[0].text, "Short note");
+  await mail.mark(grace, { mailbox: GRACE, messages: [message], seen: true });
+  assert.equal((await mail.thread(grace, { mailbox: GRACE, message })).messages[0].unread, false);
+  const reads = await stats();
+  assert.equal(reads.imapWindows, 2);
+  assert.equal(reads.imapPrefixes, 3);
+  assert.equal(reads.imapParts, 1);
+  assert.equal(reads.imapReads, 0);
+  const file = await mail.attachment(grace, { mailbox: GRACE, message, attachment: opened.messages[0].attachments[0].blobId });
+  assert.equal(Buffer.from(file.content, "base64").length, 32_768);
+  assert.equal((await stats()).imapReads, 1);
+  values["mail.sync.mode"] = "onDemand";
+  await page();
+  assert.equal((await stats()).imapPrefixes, 6);
 });
 
 for (const push of [true, false]) test(`IMAP publishes incoming mail with ${push ? "IDLE" : "polling when IDLE is unavailable"}`, async t => {
