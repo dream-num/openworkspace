@@ -127,6 +127,7 @@ test("Admin AI disclosure page configures label style, inspects an uploaded C2PA
   await page.goto("/#/admin/p/models.disclosure");
   await expect(page.getByTestId("ai-disclosure-page")).toBeVisible();
   await expect(page.getByTestId("ai-disclosure-regime-card")).toBeVisible();
+  await expect(page.getByTestId("ai-disclosure-regime-card")).toContainText("Open Workspace has no option to remove AI labels");
   await expect(page.getByTestId("ai-disclosure-policy-form")).toBeVisible();
 
   await page.getByTestId("ai-disclosure-style-media").selectOption("caption");

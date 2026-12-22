@@ -51,7 +51,7 @@ const settings: ServerConfigDefinition[] = [{
   scopes: [], effect: "restart",
 }, {
   key: "sites.draftMegabytes", version: 1, type: "integer", label: "Largest draft",
-  description: "The most a Site's draft holds, in megabytes, whoever sends it. Pictures, video and audio are kept in Drive. 10 MB by default, the owner's choice in the requirements (SITE-13).",
+  description: "A site draft can contain up to 10 MB by default. Drive stores pictures, video and audio separately (SITE-13).",
   default: 10, minimum: 1, maximum: 1024, scopes: ["organization"], narrows: true, effect: "live",
 }, {
   key: "sites.draftFiles", version: 1, type: "integer", label: "Most files in a draft",

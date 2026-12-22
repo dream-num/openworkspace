@@ -8,7 +8,7 @@ export default {
   },
   "sites.draftMegabytes": {
     label: "草稿容量上限",
-    description: "单个网站草稿的总容量上限，单位为 MB。",
+    description: "单个网站草稿的容量上限默认为 10 MB。图片、视频和音频单独存放在云端硬盘中。",
   },
   "sites.home.landing": {
     label: "登录后从公司主页开始",

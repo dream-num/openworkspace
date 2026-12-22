@@ -181,7 +181,7 @@ for (const engine of engines) {
       assert.equal(setCode.body.styles.media.label, "AI 生成");
     }
 
-    // 2. EU / EEA (eu-central): EU AI Act Art. 50 forbids disabling interaction or implicit metadata.
+    // 2. EU / EEA (eu-central): the regional policy locks interaction disclosures and implicit metadata.
     {
       const { ws, ada } = await boot(t, engine, { WORKSPACE_REGION_ID: "eu-central" });
       const getRes = await ws.capability("models.disclosure.policy.get", {}, ada);

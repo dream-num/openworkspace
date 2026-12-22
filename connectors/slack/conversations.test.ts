@@ -9,8 +9,8 @@ test("private text identifies literal Slack person references outside code and e
 });
 
 test("a Slack channel's link names the channel and, from the browser's address, the team; never a name to show", () => {
-  assert.deepEqual(slackLink("https://univer.slack.com/archives/C0123SALES"), { conversation: "C0123SALES" });
-  assert.deepEqual(slackLink("https://univer.slack.com/archives/C0123SALES/p1700000000123456"), { conversation: "C0123SALES" });
+  assert.deepEqual(slackLink("https://willow-example.slack.com/archives/C0123SALES"), { conversation: "C0123SALES" });
+  assert.deepEqual(slackLink("https://willow-example.slack.com/archives/C0123SALES/p1700000000123456"), { conversation: "C0123SALES" });
   assert.deepEqual(slackLink("https://app.slack.com/client/T0TEAM/G0PRIVATE"), { workspace: "T0TEAM", conversation: "G0PRIVATE" });
   // An Enterprise Grid organization's id is no team: the team is the one Slack answers for the channel.
   assert.deepEqual(slackLink("https://app.slack.com/client/E0GRID/C0123SALES"), { conversation: "C0123SALES" });
@@ -20,8 +20,8 @@ test("a Slack channel's link names the channel and, from the browser's address, 
   assert.equal(slackConversations.accepts("C0123SALES"), true);
   assert.equal(slackConversations.accepts("G0PRIVATE"), true);
   for (const id of ["D0DIRECT", "U0PERSON", "W0PERSON", "c0123sales", "C0123SALES?x"]) assert.equal(slackConversations.accepts(id), false, id);
-  for (const refused of ["https://univer.slack.com/archives/D0DIRECT", "http://univer.slack.com/archives/C0123", "https://slack.com.evil.example/archives/C0123",
-    "https://univer.slack.com/messages/C0123", "https://app.slack.com/client/T0TEAM", "C0123SALES", "https://user@univer.slack.com/archives/C0123"]) {
+  for (const refused of ["https://willow-example.slack.com/archives/D0DIRECT", "http://willow-example.slack.com/archives/C0123", "https://slack.com.evil.example/archives/C0123",
+    "https://willow-example.slack.com/messages/C0123", "https://app.slack.com/client/T0TEAM", "C0123SALES", "https://user@willow-example.slack.com/archives/C0123"]) {
     assert.equal(slackLink(refused), undefined, refused);
   }
 });
