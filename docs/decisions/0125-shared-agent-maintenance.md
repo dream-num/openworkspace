@@ -1,5 +1,7 @@
 # 0125. Share maintenance without sharing credentials
 
+First recorded: 2026-12-19.
+
 ## Decision
 
 A public-facing assistant runs as a service of one organization. A department is an optional owning unit inside that organization. Each service has one responsible member. An active internal member may maintain a particular profile from another department by an explicit editor grant. Organization and department administrators manage services within their current administrative assignments. These are assignments on the existing resource and privilege services. The personal agent remains bound to its person.

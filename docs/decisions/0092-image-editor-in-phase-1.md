@@ -1,6 +1,6 @@
 # 0092 The image editor is built in Phase 1, after Google Pics; the video editor stays frozen
 
-Date: 2026-12-10. Status: accepted, by the owner. Amends [decision 0084](0084-phase-1-boundary.md), section 3. Extends [decision 0003](0003-requirements-baseline.md) (media editors as ordinary modules) and [decision 0073](0073-business-plus-scope.md).
+Date: 2026-12-10. Status: accepted. Amends [decision 0084](0084-phase-1-boundary.md), section 3. Extends [decision 0003](0003-requirements-baseline.md) (media editors as ordinary modules) and [decision 0073](0073-business-plus-scope.md).
 
 ## Context
 
@@ -24,7 +24,7 @@ Measured on 2026-12-10 in the Business Plus test organization ([ui/media.md](../
 
 ## What differs from Google, on purpose
 
-- **Drive asks before it adds the file.** "Edit" on a picture opens the same "Create editable copy?" dialog as on an Office or PDF upload. Google adds a file at every click without asking, which leaves copies behind; the owner chose to keep the dialog (2026-12-10).
+- **Drive asks before it adds the file.** "Edit" on a picture opens the same "Create editable copy?" dialog as on an Office or PDF upload. Google adds a file at every click without asking, which leaves copies behind. The dialog stays (2026-12-10).
 - **More kinds of picture, fewer in one case.** Pics takes JPEG, PNG, BMP and TIFF. The image editor takes what a browser decodes: PNG, JPEG, WebP, BMP, AVIF, and SVG, which is drawn to pixels once. It does not take TIFF or HEIC, which browsers do not decode, nor a moving picture (GIF, animated PNG, WebP or AVIF), of which only the first frame would be kept. Each refusal says why.
 - **PNG beside JPEG.** Pics downloads JPEG only. The image editor also writes PNG, which keeps transparency.
 

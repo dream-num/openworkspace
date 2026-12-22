@@ -8,7 +8,7 @@ Date: 2026-11-23. Status: accepted. Supersedes point 7 of [decision 0018](0018-m
 
 The same decision also made the machine translation services (DeepL, Google Cloud Translation, Microsoft Translator, Baidu Translate, Volcengine Translate) connections like any provider of models, listed in Admin › Apps › AI models, with "a translation service" among the defaults by kind.
 
-Shown the comparison, the owner said the same day:
+The comparison led to these requirements.
 
 1. Make it like Google's: automatic translation, off by default, set by the deployment's administrators, an organization's administrators and each person.
 2. The translator is also an administrator's setting, and it may be a model.
@@ -28,8 +28,8 @@ Shown the comparison, the owner said the same day:
 
 ## Alternatives
 
-- Dropping the action on one message, as Google Chat has none. Not chosen: the owner kept it, so that a reader who leaves automatic translation off can still read one message in their language.
-- Showing the action and the switch disabled, with the reason, where no translator is configured. Not chosen: the owner asked that they not be shown; a person can do nothing about it, and the administrator sees the reason in Admin.
+- Dropping the action on one message, as Google Chat has none. A reader who leaves automatic translation off can still read one message in their language.
+- Showing the action and the switch disabled, with the reason, where no translator is configured. A person can do nothing about it, and the administrator sees the reason in Admin.
 - Letting the feature call its service itself, with its own key, queue and usage. Not chosen: the rules on residency, budgets and secrets would then be written once per feature.
 - Leaving the machine translation services among the connections and only hiding them from other uses. Not chosen: an administrator would still meet a "model" that no feature but one can take.
 

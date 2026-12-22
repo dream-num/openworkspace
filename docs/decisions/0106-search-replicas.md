@@ -1,6 +1,6 @@
 # 0106 Dedicated search replicas
 
-Proposed on 2026-12-13. Extends [0100](0100-embedded-search.md) and [0017](0017-several-machines.md) for notice, discussion and review.
+Date: 2026-12-13. Status: implemented as an [optional deployment](../../modules/chat/DESIGN.md#built-in-search-replicas). Extends [0100](0100-embedded-search.md) and [0017](0017-several-machines.md) for notice, discussion and review.
 
 ## Decision
 

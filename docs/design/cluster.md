@@ -38,7 +38,7 @@ npx @open-workspace/server
 - `openworkspace add media` (or `recorder`, `speech`, `chat`) installs that optional service's package and runs it beside the workspace, joined to it by the same mechanism as a second machine, with a token the command makes and spends itself.
 - `openworkspace upgrade` installs the newer version and restarts; `openworkspace license set` adds a deployment's Univer license, without which the free tier's limits apply.
 - The container image is published too, for machines without Node: `docker run -p 3010:3010 -v workspace:/data <image>`, and `docker compose --profile media up` with the optional services.
-- When one machine is no longer enough, `openworkspace cluster enable --database postgres://… --bus redis://… --objects s3://…` moves SQLite to PostgreSQL (the move exists: `pnpm db:move`) and the bytes to the object store, and makes this machine the cluster's first; tokens bring the next ones. It runs with the server stopped, and `--check` only checks the stores; the capability `workspace.cluster.enable` asks the running server instead, which checks at once and moves as it next starts, before it opens anything. The settings of the stores go into the node file, beneath the environment, which must not set other stores itself. Both commands refuse a populated native store with the SDK in the default installation. The [private SDK transfer qualification](../../apps/server/PLAN.md) covers opening existing files on the second machine after conversion.
+- When one machine is no longer enough, `openworkspace cluster enable --database postgres://… --bus redis://… --objects s3://…` moves SQLite to PostgreSQL (the move exists: `pnpm db:move`) and the bytes to the object store, and makes this machine the cluster's first; tokens bring the next ones. It runs with the server stopped, and `--check` only checks the stores; the capability `workspace.cluster.enable` asks the running server instead, which checks at once and moves as it next starts, before it opens anything. The settings of the stores go into the node file, beneath the environment, which must not set other stores itself. Both commands refuse a populated native store with the SDK in the default installation. A [separate test with SDK transfer hooks](../../apps/server/PLAN.md) verified that the second machine could reopen existing files after conversion.
 
 ## 3. Roles
 
@@ -50,6 +50,7 @@ One server package, `@open-workspace/server`, runs any of the workspace's roles;
 | `live` (optional) | WebSocket upgrades on `/workspace-api/live` for every module | Local connections and bounded delivery queues | Concurrent connections and fan-out | Yes, with API fallback |
 | `collab` | Univer collaboration: sessions, rooms, presence, submissions | None that is authoritative: revisions are in the database | Adding machines | Yes; requests of one document best to one machine |
 | `worker` | The queues of W14: conversion, covers, delivery of events, calls to speech and model services, recording's finishing | Claims on tasks, with leases | The length of the queues | No |
+| `exchange` (optional) | Only queued Office imports and exports | Conversion task leases | One dedicated member per cluster | No |
 | `media` (optional) | Media of calls, mediasoup | Live rooms, which a lost machine loses | Rooms | No: clients reach the machine their call is placed on |
 | `recorder` (optional) | Recording tracks of calls | Recordings in progress, written in segments | Recordings | No |
 | `speech` (optional) | Local speech recognition | None | Requests | Its own, inside the cluster |
@@ -57,6 +58,8 @@ One server package, `@open-workspace/server`, runs any of the workspace's roles;
 | `gateway` | The way in: TLS, and every request sent to a machine that runs its role, from the roster (section 9) | None | Two or more, behind a virtual address or DNS | It is the load balancer, unless the company brings its own |
 
 At first `api` and `collab` run together, as today; they are separated when a deployment needs it, with no change to anything else. Each role's process has its own dependency injection container (DI-04).
+
+A dedicated `exchange` member runs alone (N5, W14, CL-10). The roster reserves that role under the join lock. General workers run conversions until such a member joins. A silent or draining member retains its reservation. After it leaves or is removed, normal workers resume claiming those tasks. Leases already held follow the same drain and recovery rules as other queues. See [decision 0132](../decisions/0132-dedicated-office-conversions.md).
 
 A dedicated `live` process runs the same module policies and session checks as the API. It accepts health checks and the exact live path. The `chat` role continues to mean the optional Matrix service. The API retains live support for rolling upgrades and fallback. A new route changes only new connections. Existing sockets stay on their process until they reconnect. The shared event channel also feeds non-socket listeners. Recipient hints narrow work locally and every delivery still checks current access. Each publishing process suppresses only its own echo, including when several processes share a machine identity.
 
@@ -94,7 +97,7 @@ The Univer Server SDK supports it directly; the README of `@univerjs-pro/collabo
 - The order of changes is the revisions in PostgreSQL; submissions are idempotent by `sid` and `reqId`. A broadcast that does not arrive is recovered by the client from the missing changesets.
 - The load balancer sends the requests of one document to one machine by consistent hashing on the unit id in the path, which the SDK recommends for speed, and correctness does not need.
 - A submission made by a background task on a `worker` machine commits correctly; the clients see it through the missing changesets, and through the bus once the worker publishes it.
-- Several machines need a Univer license for several nodes: with a single-node license, the endpoint refuses the pub/sub. The owner provides one for development and CI.
+- Several collaboration servers sharing rooms require a Univer multi-node license. A dedicated `exchange` machine opens no rooms. It can share storage with a single collaboration server on a one-node license. See [Office configuration](../guides/installation.md#configure-an-office-multi-node-license).
 
 ## 7. Calls, queues and events on several machines
 
@@ -136,7 +139,7 @@ openworkspace service install               # a systemd unit, started at boot
 
 | Role | Receives |
 | --- | --- |
-| `api`, `collab`, `worker`, `live` | The database's address and credentials, the object store's, the bus's, the secret key, the Univer license of the deployment |
+| `api`, `collab`, `worker`, `exchange`, `search`, `live` | The database's address and credentials, the object store's, the bus's, the secret key, the Univer license of the deployment |
 | `media` | The cluster's address for its control RPC, its own certificate, the TURN secret. No database, no object store, no secret key |
 | `recorder` | Its control RPC, and write access to recordings in the object store only |
 | `speech` | Nothing of the cluster's: it only answers requests from the cluster's machines |
@@ -154,7 +157,7 @@ Choosing a role is all a machine is told; everything else it finds through the c
 
 **Three kinds of link.**
 
-1. **Shared stores.** `api`, `collab`, `worker` and `live` connect to the same PostgreSQL, bus and object store, given to them at joining. That alone links them: a file saved through one `api` is read through another; a task an `api` writes is claimed by a `worker`, which the bus wakes; a change a `worker` makes reaches the right `api`'s live channel through the bus.
+1. **Shared stores.** `api`, `collab`, `worker`, `exchange`, `search` and `live` connect to the same PostgreSQL, bus and object store, given to them at joining. That alone links them: a file saved through one `api` is read through another; a task an `api` writes is claimed by a `worker`, which the bus wakes; a change a `worker` makes reaches the right `api`'s live channel through the bus.
 2. **Control connections.** The optional services do not touch the stores. Each opens a connection to the cluster's address with its certificate, says which roles it runs, and keeps it open; the cluster records it in the roster. When an `api` needs one, a media machine for a call or a recorder, it picks one from the roster by load and calls it at its internal address, over TLS with certificates on both sides.
 3. **The way in.** The `gateway` role reads the roster and sends requests to the machines that can answer: the page and the API round robin among `api` machines, live upgrades to their own pool when available with API backups, collaboration by consistent hashing on the unit id among `collab` machines, WebSocket upgrades kept where they land. It reloads the roster every few seconds and when the bus says it changed, and stops sending to a machine that drains or goes silent, so adding a machine needs no configuration. Two gateways behind a virtual address or a DNS name leave no single point of failure. A company that has its own load balancer runs `openworkspace lb nginx` (or `haproxy`, `caddy`) to print a configuration from the roster, again when machines change, or in a mode that keeps it current.
 
@@ -166,6 +169,7 @@ Choosing a role is all a machine is told; everything else it finds through the c
 | --- | --- | --- |
 | `api` | Round robin; health from `/workspace-api/health/ready`, which turns false while a machine drains | Latency, CPU |
 | `collab` | Consistent hashing on the unit id; WebSocket upgrades kept on the machine they reached | Rooms, submissions per second, CPU |
+| `exchange` | None. The member pulls Office conversions. | Age of pending conversions |
 | `worker` | None: workers pull | Length and waiting time of the queues |
 | `media` | None: the control plane places calls | Consumers per worker, CPU, egress |
 | `recorder`, `speech` | None: the queues and the control plane hand out work | Their queues |
@@ -197,6 +201,7 @@ A cell is a whole cluster serving a set of organizations. A small global directo
 | --- | --- | --- |
 | An `api` machine | The load balancer stops sending to it; its WebSockets reconnect elsewhere | Nothing more |
 | A `collab` machine | Its sessions reconnect to another; nothing committed is lost | Clients fetch missing changesets |
+| The dedicated `exchange` member | Conversions wait for restart, leave or removal | Durable queue and membership reservation |
 | A `worker` | Its leases lapse; other workers take its tasks | Idempotent tasks |
 | A `media` machine | Its calls are interrupted and shown as reconnecting | A new epoch and new media elsewhere |
 | The bus | New collaboration sessions are refused with a retryable 503, as the SDK does; broadcasts and cache notices stop; nothing committed is lost | The bus back; clients catch up by revision |
@@ -209,7 +214,7 @@ N1 lets Drive and Office use an S3-compatible store for file bytes. A fresh Post
 
 | Today | Package that changes it |
 | --- | --- |
-| Collaboration without pub/sub, on a single-node license | N4: the SDK's pub/sub and session tickets on the bus (`modules/office/server/cluster.ts`), taken by the SDK with a license for several nodes; with the development license, for one node, sessions share tickets and the gateway keeps each document on one process. Waits on the owner's license |
+| Collaboration without pub/sub, on a single-node license | N4: the SDK's pub/sub and session tickets on the bus (`modules/office/server/cluster.ts`), taken by the SDK with a license for several nodes; with the development license, for one node, sessions share tickets and the gateway keeps each document on one process. |
 | One advisory lock for every write transaction on PostgreSQL | N6 |
 | The secret key kept in the data directory when not set | N2: the cluster's key, given at joining |
 | Conversion and covers in the API process | T5 and W14 |

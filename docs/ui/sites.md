@@ -18,7 +18,7 @@ Open Workspace keeps the template strip and recent sites in place. Audience grow
 
 ## Measured on 2026-11-23
 
-Read in the owner's Business Plus test organization ([references.md](references.md), rule 7) at 1868×1097 CSS pixels, light theme. A blank site named "Measure site" was created and published inside the organization; nothing else in the account is recorded.
+Read in a Business Plus test organization ([references.md](references.md), rule 7) at 1868×1097 CSS pixels, light theme. A blank site named "Measure site" was created and published inside the organization; nothing else in the account is recorded.
 
 | Part | Google Sites |
 | --- | --- |

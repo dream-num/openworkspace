@@ -1,34 +1,95 @@
-// Checks that every relative link in the guides points at a file that exists. The guides name source files
-// throughout, and a move or a rename would otherwise leave them pointing at nothing without anyone noticing.
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+// Run on the checkout before pushing or use --staged to check the proposed commit.
+import { execFileSync } from "node:child_process";
+import { existsSync, lstatSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { dirname, join, resolve } from "node:path";
+import { anchors, checkDecisions, checkLinks, checkPublication, prose } from "./docs-review.ts";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-function guides(directory, out = []) {
-  for (const name of readdirSync(join(root, directory))) {
-    if (name === "node_modules" || name === "dist") continue;
-    const path = join(directory, name);
-    if (statSync(join(root, path)).isDirectory()) guides(path, out);
-    else if (name.endsWith(".md")) out.push(path);
-  }
-  return out;
+const staged = process.argv.includes("--staged");
+const markdown = ["--", "*.md", "*.mdx"];
+
+function git(...args) {
+  return execFileSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 32 * 1024 * 1024 });
 }
 
-const broken = [];
-// The parts keep their plans beside their code, so those directories are read as well.
-const places = ["docs", "platform", "modules", "protocols", "connectors", "engines", "interfaces", "apps"].filter((path) => existsSync(join(root, path)));
-for (const file of [...places.flatMap((path) => guides(path)), "README.md", "AGENTS.md", "CLAUDE.md"].filter((path) => existsSync(join(root, path)))) {
-  // Code samples show links that are not meant to resolve.
-  const text = readFileSync(join(root, file), "utf8").replace(/```[\s\S]*?```/g, "");
-  for (const [, target] of text.matchAll(/\]\(([^)\s]+)\)/g)) {
-    if (/^[a-z][a-z0-9+.-]*:|^#/i.test(target)) continue;
-    const path = resolve(root, dirname(file), decodeURI(target.split("#")[0]));
-    if (!existsSync(path)) broken.push(`${file}: ${target}`);
+function comparison() {
+  if (staged) return "HEAD";
+  if (process.env.PR_BASE_SHA) return process.env.PR_BASE_SHA;
+  if (git("branch", "--remotes", "--list", "origin/main").trim()) {
+    return git("merge-base", "origin/main", "HEAD").trim();
+  }
+  return "HEAD";
+}
+
+// Only report publication issues on added lines, including new files. Structural
+// checks include unchanged files since a renamed section can break incoming links.
+const base = comparison();
+const previous = new Set(git("ls-tree", "-r", "--name-only", "-z", base).split("\0"));
+const changes = new Map();
+// With renames disabled, each raw record has one NUL-delimited path, in patch
+// order. Patch headers can quote paths or append a tab to names with spaces.
+const [raw, patch = ""] = git("diff", "--raw", "-z", "--patch", "-U0", "--no-renames", "--no-color",
+  "--no-ext-diff", "--no-textconv", ...(staged ? ["--cached"] : []), base, ...markdown).split("\0\0");
+const paths = raw.split("\0").filter((_, i) => i % 2 === 1);
+let nextPath = 0;
+let changed;
+for (const line of patch.split("\n")) {
+  if (line.startsWith("diff --git ")) {
+    changed = new Set();
+    changes.set(paths[nextPath++], changed);
+  }
+  const hunk = /^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@/.exec(line);
+  if (hunk && changed) {
+    const start = Number(hunk[1]);
+    const count = Number(hunk[2] ?? 1);
+    for (let line = start; line < start + count; line++) changed.add(line);
   }
 }
-if (broken.length) {
-  console.error(`${broken.length} link${broken.length === 1 ? "" : "s"} in the guides point at nothing:\n  ${broken.join("\n  ")}`);
-  process.exit(1);
+if (nextPath !== paths.length) throw new Error("Cannot match Markdown patches to their paths.");
+
+const docs = new Map();
+const headings = new Map();
+const errors = [];
+function report(file, line, message, warning = false) {
+  const location = `${file}:${line}: ${message}`;
+  if (warning) console.warn(`Review ${location}`);
+  else errors.push(location);
 }
-console.log("Guide links resolve.");
+
+const unstaged = staged && new Set(git("diff", "--name-only", "-z", ...markdown).split("\0"));
+const files = git("ls-files", "-z", "--cached", ...(staged ? [] : ["--others", "--exclude-standard"]), ...markdown);
+for (const file of files.split("\0").filter(Boolean)) {
+  const path = join(root, file);
+  const fromIndex = unstaged && unstaged.has(file);
+  if (!fromIndex && !lstatSync(path, { throwIfNoEntry: false })?.isFile()) continue;
+  const text = fromIndex ? git("show", `:${file}`) : readFileSync(path, "utf8");
+  const lines = prose(text);
+  docs.set(file, lines);
+  headings.set(file, anchors(lines));
+  if (changes.has(file) || !previous.has(file)) {
+    checkPublication(text, (line) => !previous.has(file) || changes.get(file)?.has(line), report.bind(null, file));
+  }
+}
+
+// A local file left out of the proposed commit cannot satisfy a staged link.
+const indexed = new Set();
+if (staged) {
+  for (const path of git("ls-files", "-z", "--cached").split("\0")) {
+    indexed.add(path);
+    for (let i = path.indexOf("/"); i !== -1; i = path.indexOf("/", i + 1)) indexed.add(path.slice(0, i));
+  }
+}
+function exists(path) {
+  if (/\.mdx?$/i.test(path)) return docs.has(path);
+  if (!staged) return existsSync(join(root, path));
+  return path === "." || indexed.has(path.replace(/\/$/, ""));
+}
+for (const [file, lines] of docs) checkLinks(file, lines, headings, exists, report.bind(null, file));
+checkDecisions(docs, (file) => !previous.has(file), report);
+if (errors.length) {
+  console.error(errors.join("\n"));
+  process.exitCode = 1;
+} else {
+  console.log(`Documentation checks passed (${docs.size} files).`);
+}

@@ -1,6 +1,6 @@
 # 0093 One Drive: a file owns its parts, every app picks and uploads through one picker, and a file remembers where it was sent
 
-Date: 2026-12-10. Status: accepted, by the owner's decisions of that day; the names in code are proposed, and nothing of it is built. Extends [decision 0011](0011-file-model-is-the-platforms.md) (the file model is the platform's), [decision 0022](0022-editors-on-collaboration.md) (the editors on the collaboration service), [decision 0026](0026-chat-files-and-guests.md) (every file in Chat is a Drive file) and [decision 0092](0092-image-editor-in-phase-1.md) (the image file keeps its source).
+Date: 2026-12-10. Status: accepted. OD1 implemented file parts. The [One Drive roadmap](../roadmap.md#one-drive-and-one-set-of-people) tracks migration and picker adoption (OD2–OD4). Extends [decision 0011](0011-file-model-is-the-platforms.md) (the file model is the platform's), [decision 0022](0022-editors-on-collaboration.md) (the editors on the collaboration service), [decision 0026](0026-chat-files-and-guests.md) (every file in Chat is a Drive file) and [decision 0092](0092-image-editor-in-phase-1.md) (the image file keeps its source).
 
 ## Context
 
@@ -27,7 +27,7 @@ Decision 0026 made Drive the place of every file sent in Chat. The other apps di
    A card in a message, a to-do or an event is a link. A picture placed in a document is a part, also when it was chosen from Drive: the document keeps its own copy, so it does not change or disappear with the file it came from.
 4. **Office's pictures and the image editor's source move onto parts.** The SDK's interfaces for pictures, `IImageIoService` in the page and `UniverFileService` on the server, are answered from parts; Univer's file store is not kept as a second catalog. Pictures already stored move forward on both databases. The image file's content becomes version 2 with its source as a part; version 1 is still read and is upgraded on the next save, and the 24 MB limit goes. Files a conversion needs for a moment are kept in a temporary area that is swept, not in the catalog.
 5. **One picker, in the client core.** Recent, My files, Shared with me, Shared drives, search and Upload, with options for the kinds offered, one or many, folders, protected files and a limit. The dialog that says who cannot open a chosen file moves to the platform with it. Chat, Mail and Copilot adopt it and their own pickers are removed; every other app that takes a file uses it.
-6. **An upload from an app goes to the uploader's Drive, under `App/Place`**, as Chat's do today (decision 0026): `Chat/<conversation>`, `Meet/<meeting>`. Drive provides the folder through a port; no module claims folders of its own. Copilot's uploads follow the same rule (the owner, 2026-12-11): `Copilot/<conversation>`, kept until the person deletes them, also when the conversation is deleted. The folder "Copilot temporary files" that Copilot kept before, and whose files it moved to Trash after 30 days untouched, stays where it is with its files; nothing in it is trashed by Copilot any more and no new one is made.
+6. **An upload from an app goes to the uploader's Drive, under `App/Place`**, as Chat's do today (decision 0026): `Chat/<conversation>`, `Meet/<meeting>`. Drive provides the folder through a port; no module claims folders of its own. Copilot's uploads follow the same rule (2026-12-11): `Copilot/<conversation>`, kept until the person deletes them, also when the conversation is deleted. The folder "Copilot temporary files" that Copilot kept before, and whose files it moved to Trash after 30 days untouched, stays where it is with its files; nothing in it is trashed by Copilot any more and no new one is made.
 7. **Where a file was sent is recorded on the file**, by Drive, when the picker's choice is sent. Drive shows it as "Sent in" in a file's details, filters by it (Source), and reads `source:` in the query line of [decision 0090](0090-drive-search-query.md).
 8. **Meet's in-call chat takes Drive links as cards and attachments**, and a call lists its files; `meet.message.post` takes file ids. It stays plain text otherwise.
 9. **To-dos take Drive links as cards, not uploads.**
@@ -37,7 +37,7 @@ What a person can do here a program can do: parts, the upload folder, where a fi
 
 ## What differs from Google, on purpose
 
-- **Meet's in-call chat takes Drive files.** Google Meet's in-call messages are text; this was not measured again for this record. Here a file shown during a meeting is a card in its chat and is recorded on the file, so the meeting's material can be found afterwards. The owner chose this for the trace (2026-12-10).
+- **Meet's in-call chat takes Drive files.** Google Meet's in-call messages are text; this was not measured again for this record. Here a file shown during a meeting is a card in its chat and is recorded on the file, so the meeting's material can be found afterwards.
 - **Uploads live in the uploader's Drive in every app**, as decision 0026 already chose for Chat against Google Chat's own store.
 
 ## Alternatives refused

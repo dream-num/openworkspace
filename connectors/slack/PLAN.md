@@ -12,7 +12,7 @@ The [work package](https://github.com/dream-num/openworkspace/issues/455) covers
 - [x] Complete the single-use child send with AP2's root receipt (#459) and link the waiting state to Identity's private task page.
 - [x] Run the speaker's own agent with the real Copilot from a signed Slack mention, decide its approval on the private task page through AP6's answer operation, and post the answer in the thread ([end-to-end test](../../apps/api/src/chat-platform-slack.test.ts), both databases).
 - [x] Identify the bot from its token and manage the organization's installations in Admin.
-- [x] Verify the setup screens in Chrome at both sizes (on the owner's Mac runner (Chrome, production build, SQLite), 2026-11-27).
+- [x] Verify the setup screens in Chrome at both sizes (on macOS (Chrome, production build, SQLite), 2026-11-27).
 - [ ] Verify the generated manifest against a live Slack installation (the owner's).
 - [x] Run scheduled team work as the organization's service account (AGP-061), posted through Slack with each file as a labeled link ([schedule scenarios](../../apps/api/src/chat-platform-schedules.test.ts)).
 

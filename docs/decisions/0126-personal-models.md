@@ -1,5 +1,7 @@
 # 0126. Personal credentials belong to an interactive conversation
 
+First recorded: 2026-12-20.
+
 ## Decision
 
 **Prepare and discuss** (AI-04, AI-06, SAT-02 to SAT-04). Keep organization model choice and personal billing independent. Enterprise conversations and scheduled work keep their existing models. A verified personal key is never a deployment connection, role default or fallback. Putting these keys in the connection catalog would let routing, sharing and automated work select someone's personal account.

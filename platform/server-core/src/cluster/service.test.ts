@@ -20,7 +20,7 @@ import { makeAuthority, fingerprintOf, verifyIssued } from "./x509.ts";
  */
 
 const olga: ExecutionContext = { workspace: "default", actor: { id: "olga", name: "Olga", kind: "person" }, scopes: ["read", "write", "admin"], channel: "http", requestId: "r1" };
-const FEATURES = ["drive", "office", "admin"];
+const FEATURES = ["drive", "office", "exchange", "admin"];
 const STORES = { WORKSPACE_DATABASE: "postgres", WORKSPACE_DATABASE_URL: "postgres://workspace:pw@db:5432/workspace", WORKSPACE_STORAGE: "s3", WORKSPACE_S3_BUCKET: "b", WORKSPACE_SECRET_KEY: "key" };
 
 function setup(options: { database?: string; objects?: string; bus?: "memory" | "redis" } = {}) {
@@ -28,8 +28,9 @@ function setup(options: { database?: string; objects?: string; bus?: "memory" | 
   const repository = memoryCluster(() => clock);
   const audit = memoryAudit();
   const released: string[] = [];
-  const cluster = createClusterService({
-    repository, audit, sealer: sealer(randomBytes(32)), version: "1.2.0", features: FEATURES,
+  const keys = sealer(randomBytes(32));
+  const open = (enabledModules?: string[]) => createClusterService({
+    repository, audit, sealer: keys, version: "1.2.0", features: FEATURES, enabledModules,
     stores: { database: options.database ?? "postgres", objects: options.objects ?? "s3", bus: options.bus ?? "redis" },
     handOver: () => ({ ...STORES }),
     release: async (node) => { released.push(node); return 1; },
@@ -37,12 +38,51 @@ function setup(options: { database?: string; objects?: string; bus?: "memory" | 
   const claims = (roles: ClusterRole[], change: Partial<{ name: string; version: string; features: string[] }> = {}) =>
     ({ name: change.name ?? `machine-${roles.join("-")}`, roles, address: "127.0.0.1:4100", version: change.version ?? "1.2.0", features: change.features ?? FEATURES });
   const refusals = async () => (await audit.list({ workspace: "default", capability: "workspace.cluster.join", limit: 50 })).map((record) => [record.outcome, record.operation?.cluster?.refusal]);
-  return { repository, audit, cluster, claims, refusals, released, tick: (ms: number) => { clock += ms; } };
+  return { repository, audit, cluster: open(), open, claims, refusals, released, tick: (ms: number) => { clock += ms; } };
 }
 
 const refused = async (work: Promise<unknown>, refusal: string) => {
   await assert.rejects(work, (error: unknown) => error instanceof JoinRefused && error.refusal === refusal && error.message.length > 20);
 };
+
+test("a release with Office disabled cannot issue or accept exchange tokens", async () => {
+  const { cluster, claims, open } = setup();
+  const token = parseJoinToken((await cluster.createToken(olga, { roles: ["exchange"] })).token)!;
+  const disabled = open(["drive", "admin"]);
+  await assert.rejects(disabled.createToken(olga, { roles: ["exchange"] }), /enable Office/);
+  const request = makeJoinRequest(token, claims(["exchange"])).request;
+  await refused(disabled.join(request), "role_not_allowed");
+  assert.equal(await cluster.canClaim("exchange", false), true);
+  assert.ok((await cluster.join(request)).node);
+});
+
+test("CL-04: a silent or draining exchange member keeps the queue until it leaves", async () => {
+  const { cluster, claims, tick, repository } = setup();
+  const token = parseJoinToken((await cluster.createToken(olga, { roles: ["exchange"], uses: 2 })).token)!;
+  const join = (name: string) => cluster.join(makeJoinRequest(token, claims(["exchange"], { name })).request);
+  assert.equal(await cluster.canClaim("exchange", false), true);
+  const { node } = await join("converter");
+  const converter = createClusterService({
+    repository, audit: memoryAudit(), sealer: sealer(Buffer.alloc(32)), version: "1.2.0", features: FEATURES, self: node,
+    stores: { database: "postgres", objects: "s3", bus: "redis" }, handOver: () => ({}),
+  });
+  assert.equal(await converter.canClaim("exchange", true), true);
+  assert.equal(await cluster.canClaim("exchange", false), false);
+  tick(31_000);
+  assert.equal(await converter.canClaim("exchange", true), false);
+  assert.equal(await cluster.canClaim("exchange", false), false);
+  await refused(join("replacement"), "role_not_allowed");
+  await cluster.heartbeat(node, {});
+  assert.equal(await converter.canClaim("exchange", true), true);
+  await cluster.drain(node);
+  assert.equal(await converter.canClaim("exchange", true), false);
+  assert.equal(await cluster.canClaim("exchange", false), false);
+  await refused(join("replacement"), "role_not_allowed");
+  await cluster.leave(node);
+  assert.equal(await cluster.canClaim("exchange", false), true);
+  await join("replacement");
+  assert.equal(await converter.canClaim("exchange", true), false);
+});
 
 test("CL-02: admission rechecks the clock after waiting for the roster and init cannot reuse a live name", async () => {
   const { cluster, repository, claims, tick } = setup();

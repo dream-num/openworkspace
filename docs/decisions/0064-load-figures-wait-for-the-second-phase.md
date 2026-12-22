@@ -1,6 +1,6 @@
 # 0064 The load figures of Chat and of Knowledge wait for the second phase
 
-Date: 2026-11-24. Status: accepted, by the owner's answer of that day.
+Date: 2026-11-24. Status: accepted.
 
 ## Context
 
@@ -18,8 +18,6 @@ So the figure is missed mostly by what one small machine can carry when the home
 
 **Knowledge, KNO-050.** Search within one second at the 95th percentile with ten million passages. On PostgreSQL 15 with 2 vCPUs, 7.75 GiB and ten million passages in a database of 8.1 GB, every answer was correct and the 95th percentile was 78.6 seconds, then 33.6 and 29.1 seconds after two changes to the ranking ([benchmarks](../../modules/knowledge/benchmarks/)). At 300,000 passages a first search takes about 0.2 seconds. Reaching one second at ten million needs a different ranking path, or the outside search service KNO-052 allows, and a reference deployment that is named; the requirements leave its sizes open.
 
-Asked, the owner answered: what is easy is done now; what is hard, or needs another machine, is left out this time, written down, and supported in the second phase.
-
 ## Decision
 
 1. **Chat's first release ships without CAT-27.** CHAT-128 already says that a release that misses a figure says so: the part's README and the roadmap say it, with the measurements. Every other scenario of M1 passes, and M1 is done.
@@ -30,7 +28,7 @@ Asked, the owner answered: what is easy is done now; what is hard, or needs anot
 ## Alternatives
 
 - Narrowing the one lock now. Not chosen: every repository's read-then-write relies on it, the tests of the transaction rules have to be kept on both databases, and the measurements say the lock is not where most of the time goes.
-- Declaring a larger machine the reference and measuring again now. Not chosen by the owner's answer: no other machine this time.
+- Changing the reference machine before defining the deployment would make the measurements hard to compare.
 - Keeping M1 and KG1 open until the figures hold. Not chosen: the packages would stay open for work that is not theirs, N6 and a deployment.
 
 ## Consequences

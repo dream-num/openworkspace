@@ -64,32 +64,61 @@ img.file-cover.whole { height: 100%; object-fit: contain; }
 .popover-items button:disabled { color: var(--ow-color-on-surface-disabled); cursor: default; }
 .popover-items .destructive { color: var(--ow-color-error); }
 
-/* The apps launcher groups entries in three-column grids. */
+/* The launcher keeps workspace shortcuts above a grid of square app tiles. */
 .popover:is(.apps, .workspace-help) > .popover-trigger { width: 40px; height: var(--ow-control-height-40); padding: 0; border-radius: var(--ow-radius-circle); color: var(--ow-color-on-surface-variant); transition: background-color var(--ow-motion-duration-short) var(--ow-motion-easing), color var(--ow-motion-duration-short) var(--ow-motion-easing); }
 .popover:is(.apps, .workspace-help) > .popover-trigger:hover { background: var(--ow-color-state-hover-variant); color: var(--ow-color-on-surface); }
 .popover:is(.apps, .workspace-help).open > .popover-trigger { background: var(--ow-color-state-active); color: var(--ow-color-on-surface); }
 .ow-help-trigger { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: var(--ow-control-height-40); border-radius: var(--ow-radius-circle); color: var(--ow-color-on-surface-variant); text-decoration: none; transition: background-color var(--ow-motion-duration-short) var(--ow-motion-easing), color var(--ow-motion-duration-short) var(--ow-motion-easing); }
 .ow-help-trigger:hover { background: var(--ow-color-state-hover-variant); color: var(--ow-color-on-surface); }
 .ow-help-trigger:focus-visible { outline: 2px solid var(--ow-color-focus-ring); outline-offset: 2px; }
-.popover.apps .popover-items { width: 356px; max-width: calc(100vw - 16px); max-height: min(var(--available-height), calc(100dvh - 16px)); overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; min-width: 0; padding: 10px; border: 1px solid color-mix(in srgb, var(--ow-color-outline-variant) 82%, transparent); border-radius: var(--ow-radius-28);
+.popover.apps .popover-items { width: 264px; max-width: calc(100vw - 16px); max-height: min(var(--available-height), calc(100dvh - 16px)); overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; min-width: 0; padding: 10px; border: 1px solid color-mix(in srgb, var(--ow-color-outline-variant) 82%, transparent); border-radius: var(--ow-radius-28);
   background: color-mix(in srgb, var(--ow-color-surface-container) 92%, transparent); backdrop-filter: blur(22px) saturate(1.15); box-shadow: var(--ow-elevation-popup); }
 :root[data-theme="dark"] .popover.apps .popover-items { border-color: color-mix(in srgb, var(--ow-color-on-surface) 14%, transparent); background: color-mix(in srgb, var(--ow-color-surface-tonal) 92%, transparent); }
 .popover.apps .apps-card { display: flex; flex-direction: column; gap: 8px; padding: 0; border: 0; background: transparent; }
-.popover.apps .apps-group:not([data-variant="row"]) { padding: 10px 4px 8px; border-radius: var(--ow-radius-20); border: 1px solid color-mix(in srgb, var(--ow-color-outline-variant) 58%, transparent); background: var(--ow-color-surface); }
+.popover.apps .apps-group:not([data-variant="row"]) { padding: 8px 4px 4px; border-radius: var(--ow-radius-20); border: 1px solid color-mix(in srgb, var(--ow-color-outline-variant) 58%, transparent); background: var(--ow-color-surface); }
 :root[data-theme="dark"] .popover.apps .apps-group:not([data-variant="row"]) { border-color: color-mix(in srgb, var(--ow-color-on-surface) 9%, transparent); background: color-mix(in srgb, var(--ow-color-surface) 90%, transparent); }
-.popover.apps .apps-group-title { margin: 0 0 6px; padding-inline: 14px; font: var(--ow-font-weight-medium) var(--ow-font-size-11)/var(--ow-font-line-16) var(--ow-font-family-display); letter-spacing: .04em; text-transform: uppercase; color: var(--ow-color-on-surface-variant); }
-.popover.apps .apps-group-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 2px; }
+.popover.apps .apps-group-title { margin: 0 0 2px; padding-inline: 10px; font: var(--ow-font-weight-medium) var(--ow-font-size-11)/var(--ow-font-line-16) var(--ow-font-family-display); letter-spacing: .04em; text-transform: uppercase; color: var(--ow-color-on-surface-variant); }
+.popover.apps .apps-group-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); justify-items: center; gap: 2px; }
 .popover.apps .apps-group[data-variant="row"] .apps-group-grid { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
-.popover.apps .apps-group a { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 6px; width: auto; min-width: 0; height: 84px; margin: 0 4px; padding: 10px 4px 4px; border: 1px solid transparent; border-radius: var(--ow-radius-16);
-  font: var(--ow-font-weight-regular) var(--ow-font-size-13)/var(--ow-font-line-16) var(--ow-font-family-body); color: var(--ow-color-on-surface); text-align: center; white-space: nowrap; }
-.popover.apps .apps-group a > span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
-.popover.apps .apps-group[data-variant="row"] a { flex-direction: row; align-items: center; justify-content: center; gap: 8px; width: 100%; height: auto; min-height: var(--ow-control-height-56); margin: 0; padding: 8px 12px; border-radius: var(--ow-radius-pill);
+.popover.apps .apps-group a { position: relative; flex-direction: column; justify-content: center; gap: 4px; min-width: 0; aspect-ratio: 1; padding: 0; border: 1px solid transparent; border-radius: var(--ow-radius-16);
+  font: var(--ow-font-weight-regular) var(--ow-font-size-12)/var(--ow-font-line-16) var(--ow-font-family-body); text-align: center; white-space: nowrap; }
+.popover.apps .apps-group:not([data-variant="row"]) a > span:nth-child(2) { max-width: 72px; overflow: hidden; text-overflow: ellipsis; }
+.popover.apps .apps-group[data-variant="row"] a { flex-direction: row; gap: 4px; aspect-ratio: auto; min-height: var(--ow-control-height-48); padding: 6px 4px; border-radius: var(--ow-radius-pill);
   background: var(--ow-color-surface); border-color: color-mix(in srgb, var(--ow-color-outline-variant) 58%, transparent);
-  font: var(--ow-font-weight-medium) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-body); white-space: normal; overflow-wrap: anywhere; }
+  font: var(--ow-font-weight-medium) var(--ow-font-size-13)/var(--ow-font-line-20) var(--ow-font-family-body); white-space: normal; overflow-wrap: anywhere; }
 .popover.apps .apps-group[data-variant="row"] a:hover:not([aria-current]) { background: color-mix(in srgb, var(--ow-color-primary) 8%, var(--ow-color-surface)); }
 .popover.apps .apps-group a[aria-current] { background: var(--ow-color-primary-container); border-color: color-mix(in srgb, var(--ow-color-primary) 34%, transparent); color: var(--ow-color-on-primary-container); }
-.popover.apps .apps-card .apps-count { position: absolute; top: 6px; inset-inline-start: calc(50% + 10px); min-width: 20px; height: var(--ow-control-height-20); padding: 0 6px; border-radius: var(--ow-radius-pill);
+.popover.apps .apps-card .apps-count { position: absolute; top: 2px; inset-inline-end: 3px; min-width: 20px; height: var(--ow-control-height-20); padding: 0 6px; border-radius: var(--ow-radius-pill);
   background: var(--ow-color-error); color: var(--ow-color-on-error); font: var(--ow-font-weight-medium) var(--ow-font-size-12)/var(--ow-font-line-20) var(--ow-font-family-body); text-align: center; }
+/* Use the full grid whenever the offered rows fit. Narrower layouts keep the same three columns. */
+.popover.apps .popover-items[data-launcher-size="full"] {
+  width: 356px;
+  & .apps-group:not([data-variant="row"]) { padding: 10px 4px 8px; }
+  & .apps-group-title { margin-bottom: 6px; padding-inline: 14px; }
+  & .apps-group:not([data-variant="row"]) a { max-width: 84px; gap: 6px; font-size: var(--ow-font-size-13); }
+  & .apps-group a > span:nth-child(2) { max-width: 100%; }
+  & .apps-group[data-variant="row"] a { min-height: var(--ow-control-height-56); gap: 8px; font-size: var(--ow-font-size-14); }
+  & .apps-count { top: 6px; inset-inline-end: 10px; }
+}
+
+/* Keep the label at its column width and the highlight on the icon as tiles shrink. */
+.popover.apps .popover-items:is([data-launcher-size="small"], [data-launcher-size="minimum"]) {
+  width: 256px;
+  padding-block: 8px;
+  & .apps-card { gap: 6px; }
+  & .apps-group:not([data-variant="row"]) { padding-block: 6px 2px; }
+  & .apps-group-title { margin-bottom: 0; }
+  & .apps-group[data-variant="row"] a { min-height: var(--ow-control-height-44); }
+  & .apps-group:not([data-variant="row"]) a { width: var(--apps-tile-size, clamp(54px, 8dvh, 72px)); background: transparent; border-color: transparent; }
+  & .apps-group:not([data-variant="row"]) .product-icon { max-width: 56%; max-height: 56%; border-radius: var(--ow-radius-12); }
+  & .apps-group:not([data-variant="row"]) a:hover .product-icon { box-shadow: 0 0 0 3px var(--ow-color-state-hover-variant); }
+  & .apps-group:not([data-variant="row"]) a[aria-current] { color: var(--ow-color-primary); }
+  & .apps-group:not([data-variant="row"]) a[aria-current] .product-icon { box-shadow: 0 0 0 1px var(--ow-color-surface), 0 0 0 3px var(--ow-color-primary); }
+  /* Some pages outline every focused descendant outside the skin layer. Keep one ring on the icon. */
+  & .apps-group:not([data-variant="row"]) a:focus-visible { outline: none !important; }
+  & .apps-group:not([data-variant="row"]) a:focus-visible .product-icon { box-shadow: none; outline: 2px solid var(--ow-color-focus-ring); outline-offset: 2px; }
+  &[data-launcher-size="minimum"] { --apps-tile-size: 50px; }
+}
 /* An app that is planned and not built yet is greyed, as Google's launcher shows an app that is not available. */
 .popover.apps .apps-group a.planned { color: var(--ow-color-on-surface-muted); }
 /* The links an organization adds (brand.ts): a second card under the apps, each with its initial where an app has its mark. */

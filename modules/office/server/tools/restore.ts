@@ -7,7 +7,7 @@ import { callerOf, type Documents } from "@open-workspace/server-core/documents"
 import type { Collaboration } from "../collaboration.ts";
 import { kinds } from "./define.ts";
 import { openDocument, previewOf as docPreview, replaceContent } from "./docs.ts";
-import { keepResources, withUniver } from "./headless.ts";
+import { keepResources, withUniver, type HeadlessLicense } from "./headless.ts";
 import { ofUnit, recorded } from "./session.ts";
 import { openWorkbook, previewOf as sheetPreview } from "./sheets.ts";
 
@@ -65,7 +65,7 @@ function targetGrid(sheet: SheetLike | undefined, rows: number, cols: number): (
 }
 
 export async function recordSnapshotApplyMutations(
-  license: string,
+  license: HeadlessLicense,
   file: Pick<WorkspaceFile, "id" | "kind" | "name">,
   currentSnapshot: unknown,
   targetSnapshot: unknown,
@@ -140,7 +140,7 @@ export async function recordSnapshotApplyMutations(
 export async function restoreSnapshotToMain(options: {
   documents: Documents;
   collaboration: Collaboration | undefined;
-  license: string;
+  license: HeadlessLicense;
   context: ExecutionContext;
   fileId: string;
   snapshot: unknown;

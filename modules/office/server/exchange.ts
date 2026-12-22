@@ -90,7 +90,9 @@ import { notifySheetSnapshots } from "./knowledge-sheet-replay.ts";
 import { officeUploadPassages } from "./knowledge-uploads.ts";
 import { COLLABORATION_STORAGE } from "./storage.ts";
 import { collaborationCapabilities, collaborationNodes } from "./cluster.ts";
-import { licenseMeasures, managedOfficeLicense, officeLicense, officeLicenseSetting } from "./managed-license.ts";
+import { OUTSIDE_TRANSPORT } from "@open-workspace/server-core/outside-transport";
+import { automaticOfficeLicense } from "./automatic-license.ts";
+import { EDITOR_LICENSE, licenseCheckRequested, licenseMeasures, managedOfficeLicense, officeLicense, officeLicenseSetting, type LicensePair } from "./managed-license.ts";
 import settingsZhCN from "./settings.zh-CN.ts";
 
 /**
@@ -100,6 +102,10 @@ import settingsZhCN from "./settings.zh-CN.ts";
  * (a Node 22 defect in loading ES modules from CommonJS, which termination interrupts).
  */
 const settings: ConfigDefinition[] = [officeLicenseSetting, {
+  key: "exchange.automaticLicense", version: 1, type: "boolean", label: "Automatic free license",
+  description: "Request and renew a free license from Univer when no server license is configured. Turn this off to use the bundled development license instead.",
+  default: true, scopes: [], effect: "restart",
+}, {
   key: "exchange.unitRuntime", version: 1, type: "enum", options: ["worker", "in-process"], label: "Where documents are worked on",
   description: "Where the collaboration service applies changes to open documents and exports read them: worker, in threads of their own, or in-process, in the server's own thread.",
   default: "worker", scopes: [], effect: "restart",
@@ -138,9 +144,9 @@ export const exchange: ServerModule = {
       p0Criteria: "Never P0. A followed file edit notice is informational.",
       description: "A content edit in an Office file the recipient subscribed to.",
     }],
-    id: "exchange", version: "0.1.0", platform: 1, requires: [COLLABORATION_STORAGE, CONFIGURATION], optional: [{ ...NOTIFICATIONS, lookup: "on-use" }, DOCUMENTS, EMOJI_CATALOG, BLOB_STORAGE, PARTS_IN_USE, MEMBERSHIPS, SERVICE_ACCOUNTS, { ...AGENT_ACCOUNTS, lookup: "on-use" }, TASKS, EVENTS, PASSAGE_SOURCES, BUS, OFFICE_REPOSITORY, CAPABILITIES, SERVER_SKILLS, { ...CALL_PRESENTATIONS, lookup: "on-use" }, { ...PENDING_CHANGES_PORT, lookup: "on-use" }, { ...BASE_RECORD_LOCKS, lookup: "on-use" }, { ...APPROVAL_BASE_RECORD_LOCKS, lookup: "on-use" }, { ...AI_DISCLOSURE_PORT, lookup: "on-use" }, AUTHORIZATION, AUDIT_LOG],
-    events: Object.values(assignmentEvents),
-    provides: [COLLABORATION, OFFICE_COMMENTS, DOCUMENT_EXPORT, EDITOR_SNAPSHOTS, WORKTREE_ENGINE, OFFICE_UPLOAD_PASSAGES, PDF_PASSAGES, PRESENTATION_COLLAB, EMBEDDED_FILES], configuration: translateSettings(settings, { "zh-CN": settingsZhCN }),
+    id: "exchange", version: "0.1.0", platform: 1, requires: [COLLABORATION_STORAGE, CONFIGURATION], optional: [OUTSIDE_TRANSPORT, { ...NOTIFICATIONS, lookup: "on-use" }, DOCUMENTS, EMOJI_CATALOG, BLOB_STORAGE, PARTS_IN_USE, MEMBERSHIPS, SERVICE_ACCOUNTS, { ...AGENT_ACCOUNTS, lookup: "on-use" }, TASKS, EVENTS, PASSAGE_SOURCES, BUS, OFFICE_REPOSITORY, CAPABILITIES, SERVER_SKILLS, { ...CALL_PRESENTATIONS, lookup: "on-use" }, { ...PENDING_CHANGES_PORT, lookup: "on-use" }, { ...BASE_RECORD_LOCKS, lookup: "on-use" }, { ...APPROVAL_BASE_RECORD_LOCKS, lookup: "on-use" }, { ...AI_DISCLOSURE_PORT, lookup: "on-use" }, AUTHORIZATION, AUDIT_LOG],
+    events: [...Object.values(assignmentEvents), licenseCheckRequested],
+    provides: [EDITOR_LICENSE, COLLABORATION, OFFICE_COMMENTS, DOCUMENT_EXPORT, EDITOR_SNAPSHOTS, WORKTREE_ENGINE, OFFICE_UPLOAD_PASSAGES, PDF_PASSAGES, PRESENTATION_COLLAB, EMBEDDED_FILES], configuration: translateSettings(settings, { "zh-CN": settingsZhCN }),
     privileges: [
       {
         id: "exchange.collaboration.read",
@@ -157,7 +163,7 @@ export const exchange: ServerModule = {
         description: "Inspects and configures the deployment-level Univer Pro collaboration license.",
         acts: ["read", "change"],
         resourceKinds: ["workspace.cluster"],
-        capabilities: ["exchange.license.configure", "exchange.license.status"],
+        capabilities: ["exchange.license.configure", "exchange.license.refresh", "exchange.license.status"],
         departmentScopable: false,
         deploymentOnly: true,
       },
@@ -184,16 +190,33 @@ export const exchange: ServerModule = {
     // The folder sits directly in the data directory, where it was before the server had modules.
     await mkdir(config.data, { recursive: true });
 
-    // The SDKs are handed the license here, the deployment's own or the development one that comes with
-    // the repository.
+    // Probe both SDKs with per-call credentials without touching the running license or registering a node.
+    async function checkLicense(pair: LicensePair) {
+      const quota = await getExportQuota(pair);
+      if (quota.licenseStatus !== "valid") throw new Error("Invalid Exchange license.");
+      const probe = new UniverCollabService({ dbAdapter: storage.database, runtime: { execution: { mode: "in-process" } }, ...pair });
+      try {
+        if (probe.license.status !== "valid") throw new Error("Invalid Office license.");
+        return probe.license.nodesLimit;
+      } finally { await probe.dispose(); }
+    }
     const loaded = await officeLicense(configuration, config.serverLicense);
-    let { license, licenseKey } = loaded.pair;
-    let source = loaded.source;
+    const outside = services.find(OUTSIDE_TRANSPORT);
+    const setting = await configuration.resolve("exchange.automaticLicense");
+    // Avoid enrolling disposable installations in Node and browser tests unless the test explicitly opts in.
+    const enabled = setting.value && (setting.source !== "default" || (!config.testing && !process.env.NODE_TEST_CONTEXT));
+    const automatic = enabled && outside && loaded.source === "development"
+      ? await automaticOfficeLicense({ configuration, transport: outside, bus, check: checkLicense,
+        warn: () => app.log.warn("Could not update the free Univer license. Office will retry automatically."),
+      }).catch(() => { app.log.warn("Cannot load the Office product manifest. Using the bundled license."); return undefined; })
+      : undefined;
+    let { license, licenseKey } = automatic?.initial ?? loaded.pair;
+    let source: typeof loaded.source = automatic?.initial ? "automatic" : loaded.source;
     let revision = loaded.revision;
     let refused = await configureExchange({ license, licenseKey }).then(() => false, () => true);
     if (refused && source === "host") throw new SettingError("The Univer license in UNIVER_LICENSE and UNIVER_LICENSE_KEY was not accepted. Correct the pair, or remove both to use the development license.");
-    if (refused && source === "admin") {
-      source = "rejected";
+    if (refused && (source === "admin" || source === "automatic")) {
+      source = source === "admin" ? "rejected" : "development";
       ({ license, licenseKey } = config.serverLicense);
       refused = await configureExchange({ license, licenseKey }).then(() => false, () => true);
     }
@@ -262,7 +285,10 @@ export const exchange: ServerModule = {
     const commentMentions = watchCommentMentions(storage.comments);
     const commentService = new UniverCommentService({ database: commentMentions.store, userProvider });
     // On several machines the endpoint shares its rooms and session tickets through the bus (N4, cluster.ts).
-    const nodes = collaborationNodes(service, bus, { log: (message) => app.log.warn(message) });
+    // Exchange needs the document service to resolve revisions, but must never open a collaboration endpoint.
+    const exchangeOnly = config.roles.includes("exchange");
+    const nodes = exchangeOnly ? undefined : collaborationNodes(service, bus, { log: (message) => app.log.warn(message) });
+    const nodeState = () => nodes?.state() ?? { mode: "one" as const, nodesLimit: service.license.nodesLimit, nodesStatus: "normal" };
     const transport = createNodeTransport();
     const trustedProxy = parseTrustedProxies(config.trustedProxies ?? []);
     const stateChanging = new Set(["POST", "PUT", "PATCH", "DELETE"]);
@@ -296,7 +322,7 @@ export const exchange: ServerModule = {
         return;
       }
       // A session begun while the bus is down would not hear what the other machines commit (CL-06).
-      const busy = nodes.refusal(context.incomingMessage.url);
+      const busy = nodes?.refusal(context.incomingMessage.url);
       if (busy) {
         context.response.writeHead(503, { "Content-Type": "application/json", "Retry-After": String(busy.retryAfter), "Cache-Control": "no-store" }).end(JSON.stringify(busy.body));
         return;
@@ -324,7 +350,7 @@ export const exchange: ServerModule = {
       if (!principal) return context.reject(401, "Sign in to use the workspace.");
       if (!principal.workspace) return context.reject(403, "You are not a member of an organization in this workspace yet.");
       if (!await isOn(principal.workspace.id)) return context.reject(403, turnedOffReason("exchange"));
-      const busy = nodes.refusal(context.incomingMessage.url);
+      const busy = nodes?.refusal(context.incomingMessage.url);
       if (busy) return context.reject(503, busy.body.message);
       const socket = context.incomingMessage.socket;
       upgraded.add(socket);
@@ -335,7 +361,7 @@ export const exchange: ServerModule = {
       for (const socket of upgraded) socket.destroy();
       upgraded.clear();
     });
-    const endpoint = nodes.endpoint;
+    const endpoint = nodes?.endpoint;
     const reviews = services.find(OFFICE_REPOSITORY);
     // A session that is not its person's own, an app's, a task's or a service account's, is decided by the pipeline
     // at each call, as a program's call on a route is (AGP-070): its grant's items on the file as they stand now.
@@ -682,46 +708,48 @@ export const exchange: ServerModule = {
       }
       await next();
     });
-    // The main endpoint first: the transport disposes in reverse order, and comments use its rooms.
-    transport.register(endpoint);
-    transport.register(new UniverCommentEndpoint({ service: commentService, roomHost: endpoint }));
-    transport.register(new UniverHistoryEndpoint(historyService));
-    // A worktree's own snapshot, changeset and session routes, under /universer-api/worktrees/:worktreeID, for the
-    // editors that work in one. It takes its sessions' tickets from the main endpoint's store, as the SDK asks.
-    const worktreeEndpoint = new UniverCollabWorktreeEndpoint(worktreeService, { ticketStore: nodes.ticketStore, ...(nodes.pubSub ? { pubSub: nodes.pubSub } : {}) });
-    // Who is in a worktree is shown as in the main document. Its rooms are joined by who may edit its document, by the
-    // reviewers its setting names and by the agent that wrote it, for its own (the owner, 2026-11-28): a reader who
-    // may not edit sees that the worktree exists and its state, not what it holds.
-    worktreeEndpoint.use("connect", async (ctx, next) => {
-      const context = ctx.session.customData?.context as ExecutionContext | undefined;
-      const [person] = context ? await peopleIn(context.workspace, [ctx.session.userID], context.localization) : [];
-      ctx.member.name = person?.name ?? context?.actor.name ?? ctx.session.userID;
-      if (person?.picture) ctx.member.avatar = person.picture;
-      await next();
-    });
-    worktreeEndpoint.use("joinUnit", async (ctx, next) => {
-      if (!await worktreeGuard.joins(ctx.session.customData, ctx.worktreeID, ctx.unitID)) throw new CollabError("PERMISSION_DENIED", worktreeHidden);
-      await next();
-    });
-    // The document a worktree's merge would make is shown to those who may review or merge it, not to every reader.
-    transport.use(async (context, next) => {
-      const path = new URL(context.incomingMessage.url ?? "/", "http://localhost").pathname;
-      const worktree = /^\/universer-api\/worktrees\/([^/]+)\/units\/[^/]+\/merge-preview$/.exec(path)?.[1];
-      if (worktree !== undefined) {
-        try {
-          await worktreeGuard.previews(context.customData, worktree);
-        } catch (error) {
-          if (!(error instanceof CollabError)) throw error;
-          context.response.writeHead(403, { "Content-Type": "application/json" }).end(JSON.stringify({ code: "forbidden", message: error.message }));
-          return;
+    if (nodes && endpoint) {
+      // The main endpoint first: the transport disposes in reverse order, and comments use its rooms.
+      transport.register(endpoint);
+      transport.register(new UniverCommentEndpoint({ service: commentService, roomHost: endpoint }));
+      transport.register(new UniverHistoryEndpoint(historyService));
+      // A worktree's own snapshot, changeset and session routes, under /universer-api/worktrees/:worktreeID, for the
+      // editors that work in one. It takes its sessions' tickets from the main endpoint's store, as the SDK asks.
+      const worktreeEndpoint = new UniverCollabWorktreeEndpoint(worktreeService, { ticketStore: nodes.ticketStore, ...(nodes.pubSub ? { pubSub: nodes.pubSub } : {}) });
+      // Who is in a worktree is shown as in the main document. Its rooms are joined by who may edit its document, by the
+      // reviewers its setting names and by the agent that wrote it, for its own (the owner, 2026-11-28): a reader who
+      // may not edit sees that the worktree exists and its state, not what it holds.
+      worktreeEndpoint.use("connect", async (ctx, next) => {
+        const context = ctx.session.customData?.context as ExecutionContext | undefined;
+        const [person] = context ? await peopleIn(context.workspace, [ctx.session.userID], context.localization) : [];
+        ctx.member.name = person?.name ?? context?.actor.name ?? ctx.session.userID;
+        if (person?.picture) ctx.member.avatar = person.picture;
+        await next();
+      });
+      worktreeEndpoint.use("joinUnit", async (ctx, next) => {
+        if (!await worktreeGuard.joins(ctx.session.customData, ctx.worktreeID, ctx.unitID)) throw new CollabError("PERMISSION_DENIED", worktreeHidden);
+        await next();
+      });
+      // The document a worktree's merge would make is shown to those who may review or merge it, not to every reader.
+      transport.use(async (context, next) => {
+        const path = new URL(context.incomingMessage.url ?? "/", "http://localhost").pathname;
+        const worktree = /^\/universer-api\/worktrees\/([^/]+)\/units\/[^/]+\/merge-preview$/.exec(path)?.[1];
+        if (worktree !== undefined) {
+          try {
+            await worktreeGuard.previews(context.customData, worktree);
+          } catch (error) {
+            if (!(error instanceof CollabError)) throw error;
+            context.response.writeHead(403, { "Content-Type": "application/json" }).end(JSON.stringify({ code: "forbidden", message: error.message }));
+            return;
+          }
         }
-      }
-      await next();
-    });
-    transport.register(worktreeEndpoint);
-    // Exchange stores its source files and results through File: register File first.
-    // Revalidate downloads every time so revoked or protected assets are never served from browser cache.
-    transport.register(new UniverFileEndpoint(fileService, { downloadCacheMaxAgeSeconds: 0 }));
+        await next();
+      });
+      transport.register(worktreeEndpoint);
+      // Exchange stores its source files and results through File: register File first.
+      // Revalidate downloads every time so revoked or protected assets are never served from browser cache.
+      transport.register(new UniverFileEndpoint(fileService, { downloadCacheMaxAgeSeconds: 0 }));
+    }
     // Each conversion waits its turn in the workspace's queue (conversions.ts), where one is there.
     const conversions = tasks ? queuedConversions(exchangeService, tasks, {
       concurrency: workers || 2,
@@ -797,8 +825,10 @@ export const exchange: ServerModule = {
       },
     }) : exchangeService;
     services.provide(DOCUMENT_EXPORT, { convert: tasks ? documentExporter(conversions, fileService, tasks) : undefined });
-    transport.register(new UniverExchangeEndpoint(conversions));
-    transport.attach(http);
+    if (nodes) {
+      transport.register(new UniverExchangeEndpoint(conversions));
+      transport.attach(http);
+    }
 
     /* What the editors ask the workspace beside the SDK's own routes. */
     const asked = (request: { principal: Parameters<typeof contextFor>[0] | null; id: string }) => contextFor(request.principal!, "page", request.id);
@@ -898,13 +928,13 @@ export const exchange: ServerModule = {
     });
 
     // The license token browsers initialize UniverLicensePlugin with (never includes licenseKey).
-    // Precedence: explicit host VITE_UNIVER_LICENSE -> host UNIVER_LICENSE -> active Admin license -> bundled dev license.
     const explicitHostBrowser = config.serverLicense.development && config.browserLicense !== BUNDLED_BROWSER_LICENSE;
-    const currentEditorLicense = (): { license: string; source: "host" | "admin" | "development" } => !config.serverLicense.development || explicitHostBrowser
+    const currentEditorLicense = (): { license: string; source: "host" | "admin" | "automatic" | "development" } => !config.serverLicense.development || explicitHostBrowser
       ? { license: config.browserLicense, source: "host" }
-      : (!refused && source === "admin" && service.license.status === "valid")
-        ? { license, source: "admin" }
+      : (!refused && (source === "admin" || source === "automatic") && service.license.status === "valid")
+        ? { license, source }
         : { license: config.browserLicense, source: "development" };
+    services.provide(EDITOR_LICENSE, () => currentEditorLicense().license);
     app.get(routes.officeLicense, { preHandler: allow("read"), schema: { hide: true } }, async (request, reply) => {
       reply.header("Cache-Control", "private, no-store");
       if (!await isOn(request.principal!.workspace!.id)) {
@@ -918,8 +948,16 @@ export const exchange: ServerModule = {
     // the bus and reload the sealed pair directly from the shared configuration store.
     const LICENSE_CHANNEL = "exchange.license.updated";
     let licenseReload: Promise<void> = Promise.resolve();
-    const applyLiveLicense = async (nextPair: { license: string; licenseKey: string }, nextRevision: number) => {
-      if (!config.serverLicense.development) return { applied: false, restartRequired: false };
+    // Serialize the SDK updates, including a renewal that finishes during an administrator upload.
+    function queueLicense<T>(work: () => Promise<T>) {
+      const result = licenseReload.then(work);
+      licenseReload = result.then(() => undefined, () => undefined);
+      return result;
+    }
+    const applyLiveLicense = async (nextPair: LicensePair, nextRevision: number, nextSource: "admin" | "automatic" | "development") => {
+      if (!config.serverLicense.development || nextSource === "admin" && nextRevision < revision) {
+        return { applied: false, restartRequired: false };
+      }
       const previous = { license, licenseKey, refused };
       service.license.update(nextPair);
       try {
@@ -932,18 +970,19 @@ export const exchange: ServerModule = {
       }
       license = nextPair.license;
       licenseKey = nextPair.licenseKey;
-      source = "admin";
+      source = nextSource;
+      if (source === "admin") automatic?.stop();
       revision = nextRevision;
       refused = false;
-      return { applied: true, restartRequired: nodes.state().mode === "refused" };
+      return { applied: true, restartRequired: nodeState().mode === "refused" };
     };
     const stopLicenseWatch = bus && config.serverLicense.development
       ? bus.subscribe(LICENSE_CHANNEL, () => {
-        licenseReload = licenseReload.then(async () => {
+        void queueLicense(async () => {
           try {
             const next = await officeLicense(configuration, config.serverLicense);
             if (next.source === "admin" && next.revision > revision) {
-              await applyLiveLicense(next.pair, next.revision);
+              await applyLiveLicense(next.pair, next.revision, "admin");
             }
           } catch {
             app.log.warn("Could not hot-reload the updated Office license; keeping the current license active.");
@@ -984,26 +1023,48 @@ export const exchange: ServerModule = {
       }
     });
 
+    const applyAutomatic = (pair?: LicensePair) => queueLicense(async () => {
+      if (source === "admin") return;
+      // Recheck the shared store even if the administrator's bus notification was missed.
+      const current = await officeLicense(configuration, config.serverLicense);
+      if (current.source === "admin") {
+        await applyLiveLicense(current.pair, current.revision, "admin");
+      } else if (current.source === "development") {
+        await applyLiveLicense(pair ?? current.pair, 0, pair ? "automatic" : "development");
+      }
+    });
+    let working = false;
+    let renewing = false;
+    const reportingRoles = () => working ? config.roles : config.roles.filter(role => role !== "worker" && role !== "exchange");
+    const startRenewal = () => {
+      renewing = true;
+      void automatic?.start(applyAutomatic);
+    };
     return {
-      capabilities: [...collaborationCapabilities(nodes), ...managedOfficeLicense({
-        configuration, registry, node: config.node, roles: config.roles, running: () => ({ ...nodes.state(), licenseStatus: service.license.status, revision, source }),
-        async check(pair) {
-          // Per-call credentials; the live Exchange runtime and its current quotas are untouched.
-          await getExportQuota(pair);
-          const probe = new UniverCollabService({ dbAdapter: storage.database, runtime: { execution: { mode: "in-process" } }, ...pair });
-          try {
-            if (probe.license.status !== "valid") throw new Error("Invalid Office license.");
-            return probe.license.nodesLimit;
-          } finally { await probe.dispose(); }
+      startWork({ apart }) {
+        working = true;
+        // A restore drill stays isolated. Catalog generation composes an API server but never listens.
+        if (apart || !automatic) return;
+        if (config.worker === "only" || exchangeOnly || http.listening) startRenewal();
+        else http.once("listening", startRenewal);
+      },
+      capabilities: [...collaborationCapabilities({ state: nodeState }), ...managedOfficeLicense({
+        configuration, registry, node: config.node, roles: config.roles, running: () => ({ ...nodeState(), licenseStatus: service.license.status, revision, source }),
+        check: checkLicense, reportingRoles, automatic: () => renewing ? automatic?.status() : undefined, editorSource: () => currentEditorLicense().source,
+        expiresAt: () => service.license.expiresAt,
+        async refresh(context) {
+          const result = await automatic?.refresh();
+          if (result) await events?.publish(context, licenseCheckRequested.type, { state: result.state });
+          return result;
         },
         async apply(pair, nextRevision) {
-          const outcome = await applyLiveLicense(pair, nextRevision);
+          const outcome = await queueLicense(() => applyLiveLicense(pair, nextRevision, "admin"));
           // Notify peer Office processes to reload from the sealed configuration store; never send credentials on the bus.
           await bus?.publish(LICENSE_CHANNEL, JSON.stringify({ revision: nextRevision })).catch(() => undefined);
           return outcome;
         },
       })],
-      measures: () => licenseMeasures({ ...nodes.state(), licenseStatus: service.license.status, revision, source }, config.roles),
+      measures: () => licenseMeasures({ ...nodeState(), licenseStatus: service.license.status, revision, source }, reportingRoles()),
       // The editors ask this before they offer import and export. The license itself never leaves the server.
       async status(): Promise<ModuleStatus["exchange"]> {
         const quota = await getExportQuota().catch(() => undefined);
@@ -1012,21 +1073,24 @@ export const exchange: ServerModule = {
       // A license that is in order needs no word.
       notes() {
         const { status, expiresAt } = service.license;
-        if (!refused && status === "valid") return [...storage.notes ?? [], ...nodes.notes()];
+        if (source === "rejected") return [...storage.notes ?? [], ...(nodes?.notes() ?? []), "The uploaded Univer license could not be loaded. Check the active license in Admin › Apps › Univer Office settings."];
+        if (!refused && status === "valid") return [...storage.notes ?? [], ...(nodes?.notes() ?? [])];
         const state = refused ? "not accepted" : status === "expired" ? `expired${expiresAt ? ` since ${expiresAt.slice(0, 10)}` : ""}` : "not accepted";
-        return [...storage.notes ?? [], ...nodes.notes(), source === "development"
+        return [...storage.notes ?? [], ...(nodes?.notes() ?? []), source === "development"
           ? `The Univer development license that comes with the repository is ${state}, so exports run on the free tier. Run \`pnpm license:sync\` for the current one and start the server again.`
-          : `The Univer license in UNIVER_LICENSE and UNIVER_LICENSE_KEY is ${state}, so exports run on the free tier.`];
+          : `The active Univer license is ${state}. Check the license in Admin › Apps › Univer Office settings.`];
       },
       async close() {
         moving.abort();
-        await moved;
         stopLicenseWatch?.();
+        http.off("listening", startRenewal);
+        await automatic?.close();
+        await moved;
         await licenseReload.catch(() => undefined);
         // Disposed in reverse order of assembly, as the Server SDK asks. The storage is the server entry's, and
         // is closed after the modules.
         await transport.dispose();
-        await nodes.dispose();
+        await nodes?.dispose();
         await historyService.dispose();
         await commentService.dispose();
         await exchangeService.dispose();

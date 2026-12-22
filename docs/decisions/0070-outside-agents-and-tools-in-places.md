@@ -1,10 +1,10 @@
 # 0070 Outside agents and tools are connectors, a mention is one task with its own credential, and each chat platform is a connector
 
-Date: 2026-11-26. Status: accepted, by the owner's acceptance of the lead's proposal that day ([requirements-agent-permissions.md](../requirements-agent-permissions.md), section 11, items 14 to 16, and section 12). Extends [decision 0055](0055-connections-to-outside-services.md) (connections to outside services) and [decision 0069](0069-agent-delegation-and-confirmations.md) (grants, and shared bots in its item 9); replaces neither.
+Date: 2026-11-26. Status: accepted ([requirements-agent-permissions.md](../requirements-agent-permissions.md), section 11, items 14 to 16, and section 12). Extends [decision 0055](0055-connections-to-outside-services.md) (connections to outside services) and [decision 0069](0069-agent-delegation-and-confirmations.md) (grants, and shared bots in its item 9); replaces neither.
 
 ## Context
 
-The owner asked whether an outside agent or application, Slack's for example, can be called on by a mention, in the workspace and from outside chats, and whether that can be open to any application and not built for one.
+The question is whether an outside agent or application, Slack's for example, can be called on by a mention, in the workspace and from outside chats, and whether that can be open to any application and not built for one.
 
 Most of what it needs exists or is planned, each for its own purpose:
 
@@ -26,7 +26,7 @@ What was missing is what joins them: one place an outside agent is registered, a
 7. **A mentioned tool is the Workspace Agent's work**, under decision 0055's rules: it reads at once and asks before it writes outside. It needs a model; outside agents do not.
 8. **The answer and the progress appear where the mention was made**, as Chat's requirements already say for `@workspacebot`; what an outside agent answers is data.
 9. **Each outside chat platform is a connector behind one interface**, in a package of its own: it verifies the platform's signature, takes a delivery once, resolves the speaker to a linked account, hands the mention over as a task and posts the answer back. It works in both directions: the workspace's agents can be reached from the platform, and an outside agent's own bot there reaches the workspace as decision 0069's item 9 says.
-10. **Order.** The workspace's own Chat first, then Slack. The owner names what follows among Feishu, DingTalk and WeCom by where the users are.
+10. **Order.** The workspace's own Chat first, then Slack. User demand determines the order of Feishu, DingTalk and WeCom.
 
 ## Alternatives
 

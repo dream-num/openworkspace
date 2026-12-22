@@ -735,7 +735,8 @@ section:first-child > .dr-group { margin-top: 8px; }
 .dr-chip-button { display: inline-flex; align-items: center; gap: 9px; height: var(--ow-control-height-32); padding-block: 0; padding-inline: 16px 10px; border: 1px solid var(--ow-color-outline); border-radius: var(--ow-radius-8); background: var(--ow-color-surface); color: var(--ow-color-on-surface-variant); font: var(--ow-font-weight-medium) var(--ow-font-size-14)/var(--ow-font-line-16) var(--ow-font-family-display); white-space: nowrap; }
 .dr-chip-button:hover, .dr-chip-button.open { background: var(--ow-color-state-hover); color: var(--ow-color-on-surface); }
 .dr-smart-chip { padding-inline: 16px; border-color: transparent; background: var(--ow-color-secondary-container); color: var(--ow-color-on-secondary-container); }
-.dr-suggest-list { margin: 0; padding: 8px 0 0; list-style: none; }
+.dr-suggest-list { margin: 0; padding: 8px 0 0; list-style: none; min-height: var(--ow-control-height-52); overflow-y: auto; overscroll-behavior: contain; }
+.dr-suggest-list:has(.dr-suggest-recent) { min-height: 34px; }
 .dr-suggest-row { display: flex; align-items: center; gap: 16px; min-height: var(--ow-control-height-52); padding-inline: 22px 24px; cursor: pointer; }
 .dr-suggest-row[aria-selected="true"], .dr-suggest-row:hover, .dr-source-menu button:enabled:hover { background: var(--ow-color-item-highlight); }
 .dr-suggest-mark { display: inline-grid; place-items: center; flex: 0 0 20px; color: var(--ow-color-on-surface-variant); }
@@ -751,6 +752,10 @@ section:first-child > .dr-group { margin-top: 8px; }
 .dr-suggest-foot .dr-text { height: var(--ow-control-height-40); padding-inline: 12px; border: 0; border-radius: var(--ow-radius-20); background: transparent; color: var(--ow-color-primary); font-weight: var(--ow-font-weight-medium); }
 .dr-suggest-foot .dr-text:disabled { color: var(--ow-color-on-surface-disabled); }
 .dr-suggest-all { display: inline-flex; align-items: center; gap: 8px; }
+@container (max-width: 360px) {
+  .dr-suggest-chips { padding-inline: 12px; gap: 4px; }
+  .dr-chip-button:not(.dr-smart-chip) { padding-inline: 8px 4px; gap: 4px; }
+}
 @container (max-width: 260px) {
   .dr-search { padding-inline: 2px; }
   .dr-search button { width: var(--ow-control-height-24); margin: 0; }
@@ -767,27 +772,33 @@ section:first-child > .dr-group { margin-top: 8px; }
 .dr-ask-pill:hover { box-shadow: var(--ow-elevation-control); }
 .dr-row-place { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--ow-color-on-surface-variant); }
 .dr-row-place > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dr-advanced.dr-advanced { width: min(722px, calc(100vw - 32px)); max-width: none; }
-.dr-date-range.dr-date-range { width: min(420px, calc(100vw - 32px)); }
-.dr-advanced form { display: grid; gap: 16px; }
-/* Keep both actions in reach when a short viewport or the keyboard clips the filters. */
-.dr-advanced:not(.dr-date-range) { display: flex; flex-direction: column; overflow: hidden; }
-.dr-advanced:not(.dr-date-range) h2 { flex: none; }
-.dr-advanced:not(.dr-date-range) form { min-height: 0; grid-template-rows: minmax(0, 1fr) auto; }
-.dr-advanced-fields { display: grid; gap: 16px; overflow: auto; padding: 4px; margin: -4px; }
-.dr-advanced-fields + .dialog-actions { margin-top: 0; }
-.dr-advanced-row { display: grid; grid-template-columns: 140px minmax(0, 1fr); align-items: center; gap: 16px; }
-.dr-advanced-row label { font-weight: var(--ow-font-weight-medium); }
-.dr-advanced-row select, .dr-advanced-row input[type="text"] { width: 100%; max-width: 480px; }
-.dr-advanced-row select { max-width: 248px; }
-.dr-advanced-checks { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 8px; }
-.dr-advanced-dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 8px; }
-.dr-advanced-checks label { display: inline-flex; align-items: center; gap: 8px; font-weight: var(--ow-font-weight-regular); }
-.dr-advanced-dates label { display: flex; flex-direction: column; gap: 4px; font-weight: var(--ow-font-weight-regular); }
+.ow-ui-dialog.dr-advanced { width: min(576px, calc(100vw - 32px)); overflow: hidden; }
+.dr-advanced.dr-date-range { width: min(448px, calc(100vw - 32px)); }
+/* Scroll only the filters and leave room for the focus ring at the edges. */
+.dr-advanced .ow-ui-dialog-body { overflow: auto; padding: 4px; margin: -4px; }
+.dr-advanced form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ow-control-gap-field); }
+.dr-advanced-pair, .dr-advanced-dates {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 176px), 1fr));
+  align-items: end; gap: var(--ow-control-gap-field) var(--ow-control-gap-section);
+}
+.dr-advanced-dates .ow-range-field { gap: var(--ow-control-gap-label); }
+.dr-advanced-dates label {
+  font: var(--ow-font-weight-medium) var(--ow-font-size-13)/var(--ow-font-line-18) var(--ow-font-family-body);
+}
+.dr-advanced-dates .ow-ui-field-error { grid-column: 1 / -1; }
+.dr-advanced-checks { display: flex; flex-wrap: wrap; gap: 0 var(--ow-control-gap-section); }
+.dr-advanced-checks label {
+  display: inline-flex; align-items: center; gap: var(--ow-control-gap-inline); cursor: pointer;
+  min-height: var(--ow-control-height-compact);
+  font: var(--ow-font-weight-regular) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-body);
+}
+@media (max-width: 480px) {
+  .ow-ui-dialog.dr-advanced { padding: var(--ow-control-gap-section); }
+  .dr-date-range .ow-ui-dialog-actions .ow-ui-btn { padding-inline: var(--ow-control-gap-field); }
+}
 .dr-search-list th:nth-child(2) { width: 14%; }
 .dr-search-list th:nth-child(3) { width: 10%; }
 .dr-search-list th:nth-child(4) { width: 20%; }
-:root[data-form-factor="mobile"] .dr-advanced-row { grid-template-columns: 1fr; gap: 4px; }
 
 .dr-source-menu { position: absolute; z-index: 41; inset-block-start: calc(100% - 4px); inset-inline-end: 4px; width: min(288px, 100%); max-height: calc(100dvh - 128px); overflow: auto; padding: 10px 6px 8px; background: var(--ow-color-surface); border-radius: var(--ow-radius-sm); box-shadow: var(--ow-elevation-menu); }
 .dr-source-menu strong { padding-inline: 6px; font-weight: var(--ow-font-weight-medium); }

@@ -62,7 +62,7 @@ Without structured decision evidence, a manager's comment on a quote sheet ("85%
 
 6. **No retroactive extraction over history in Phase 1 (`E.7`, `E.16`).**
    - Live evidence extraction (path 2 of `Z.14`) runs only on content created or changed after the feature is turned on for a place, proposing batched `inferred` items to the decision owner under existing indexing rights (`KG1`).
-   - Content created while extraction was off is **not** retroactively mined in Phase 1 (the owner, 2026-12-08). People can still attach earlier items manually (`"Use as evidence"`) or via outside agents (inferred until confirmed).
+   - Content created while extraction was off is **not** retroactively mined in Phase 1 (2026-12-08). People can still attach earlier items manually (`"Use as evidence"`) or via outside agents (inferred until confirmed).
 
 ## Alternatives
 

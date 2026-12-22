@@ -125,7 +125,7 @@ import { searchReplicas, SEARCH_REPLICAS } from "@open-workspace/server-core/sea
 import { createClusterService, sharedStores } from "@open-workspace/server-core/cluster";
 import { sharedCooldowns, SHARED_COOLDOWNS, sharedLeases, SHARED_LEASES } from "@open-workspace/server-core/cluster/repository";
 import { clusterCapabilities } from "@open-workspace/server-core/cluster/capabilities";
-import { clusterEvents } from "@open-workspace/core/cluster";
+import { clusterEvents, holdsStores } from "@open-workspace/core/cluster";
 import { handOver, joinRoster, serveJoin } from "./cluster.ts";
 import { enableCapability } from "./enable.ts";
 import { certificateCapabilities } from "./public-https.ts";
@@ -161,7 +161,7 @@ import { administers, consumesSeat, type Member } from "@open-workspace/core/org
 import { createContext, SERVICE_LABELS, SettingError, type ServerModule } from "@open-workspace/server-core/module";
 import { MONITORING_HEALTH } from "@open-workspace/server-core/monitoring";
 import { REGION_POLICY } from "@open-workspace/server-core/region";
-import { installationSignIn } from "./installation.ts";
+import { installationSignIn, servesInstallation } from "./installation.ts";
 import { serveLive, type AttachLive } from "./live.ts";
 import { admitCapabilities } from "./admission.ts";
 import { errorFields, fastifyLogger, observeRequests, REQUEST_ID, ROUTE, silent, type Logger, type Routed } from "./logs.ts";
@@ -256,8 +256,12 @@ export async function compose(config: Config, available: ServerModule[] = instal
   const loaded = config.modules ? buildable.filter((module) => config.modules!.includes(module.manifest.id)) : [...buildable];
 
   // A machine that joined for a role without the stores runs that service's own package, not this server (N2).
-  if (config.node && !config.node.roles.some((role) => ["api", "collab", "worker", "search", "live"].includes(role))) {
+  if (config.node && !holdsStores(config.node.roles)) {
     throw new SettingError(`This machine joined its cluster as ${config.node.roles.join(", ")}, which the workspace server does not run: start that service with the node file in ${config.data}.`);
+  }
+  const exchangeOnly = config.roles.includes("exchange");
+  if (exchangeOnly && !loaded.some(module => module.manifest.id === "exchange")) {
+    throw new SettingError("The exchange role requires the Office import and export module.");
   }
   const stores = { database: config.database, objects: config.storage.kind, bus: config.bus.kind };
   if (config.node && !sharedStores(stores)) {
@@ -406,6 +410,8 @@ export async function compose(config: Config, available: ServerModule[] = instal
     ? () => interactiveRequests > 0 || performance.now() < foregroundUntil : undefined;
   const tasks = createTasks({
     foreground,
+    onlyRole: exchangeOnly ? "exchange" : undefined,
+    canClaim: role => cluster.canClaim(role, exchangeOnly),
     databasePool: config.worker === "embedded" ? () => database.pool() : undefined,
     repository: database.work.tasks, now: machine.taskClock, modulesOff, localize, asked: async (id) => requests?.standing(id),
     // A machine of a cluster takes its leases under its own id, so that they go back when it is removed (N2).
@@ -466,7 +472,7 @@ export async function compose(config: Config, available: ServerModule[] = instal
   if (journal) events.listen((event) => journal!.observe(event));
   // The cluster this server belongs to (N2): every installation is a cluster of one at first; machines join by token.
   const cluster = createClusterService({
-    repository: database.cluster, audit: database.work.audit, events, notices, sealer: keys, version: release, features,
+    repository: database.cluster, audit: database.work.audit, events, notices, sealer: keys, version: release, features, enabledModules: loaded.map(module => module.manifest.id),
     stores, self: config.node?.node,
     handOver: handOver(config, () => secretKey(config.secretKey, join(config.data, "secret.key"))),
     release: async (node, at) => await database.work.tasks.releaseHeld(`${node}/`, at),
@@ -922,7 +928,7 @@ export async function compose(config: Config, available: ServerModule[] = instal
     // That person is a member like any other, so the organization's pages list them as its owner. When the
     // deployment turns accounts on, the first person to sign in becomes them, files and ownership alike.
     const now = Date.now();
-    if (config.worker !== "only" && !await database.organization.member(DEFAULT_WORKSPACE, LOCAL_USER)) await database.organization.putMember(DEFAULT_WORKSPACE, LOCAL_USER, "owner", "active", "local", now);
+    if (servesInstallation(config) && !await database.organization.member(DEFAULT_WORKSPACE, LOCAL_USER)) await database.organization.putMember(DEFAULT_WORKSPACE, LOCAL_USER, "owner", "active", "local", now);
     // That one person still sees what their own agent did, and undoes it, in My agents (AGP-040).
     loaded.push(localAgents);
   } else loaded.push(...accounts);
@@ -1428,14 +1434,21 @@ export async function compose(config: Config, available: ServerModule[] = instal
         await purgeExpiredImportPreviews(database.exportImports, storage.stores.area(EXPORT_IMPORT_AREA), now, 100);
       },
     });
+  let workStarted = false;
   startWork = () => {
-    if (!closing && !worker && config.worker !== "off") {
+    if (closing || workStarted) return;
+    workStarted = true;
+    if (exchangeOnly) {
+      // Only the conversion queue runs here. Event delivery and maintenance stay with the general worker.
+      tasks.start(config.workerInterval);
+      worker = { round: tasks.tick, stop: tasks.stop, drain: tasks.drain };
+    } else if (config.worker !== "off") {
       if (foreground) foregroundUntil = performance.now() + interactiveGraceMs;
       worker = runWorker();
       keptOpen.start();
     }
+    for (const { running } of host.started) running.startWork?.({ apart: hold.apart() });
   };
-  if (!hold.held()) startWork();
   // Another machine may release the hold: each looks again now and then, and starts its work once it is released.
   const holding = hold.held() ? setInterval(() => void hold.load().then(() => { if (!hold.held()) { clearInterval(holding); startWork(); } }).catch(() => undefined), 15_000) : undefined;
   holding?.unref();
@@ -1473,6 +1486,8 @@ export async function compose(config: Config, available: ServerModule[] = instal
     throw new SettingError(error instanceof WorkspaceError && error.code === "conflict" ? error.message
       : `This machine's control listener could not start at ${config.node?.address}: ${error instanceof Error ? error.message : String(error)}`);
   });
+
+  if (!hold.held()) startWork();
 
   // Prometheus' listener, where WORKSPACE_METRICS puts it (N7). What is read when it scrapes is read here.
   metrics.collect(() => gauges.ready.set(undefined, closing || machineDraining ? 0 : 1));

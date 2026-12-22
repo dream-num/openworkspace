@@ -6,8 +6,8 @@
 import { spawn, spawnSync } from "node:child_process";
 import { randomBytes, X509Certificate } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { createServer, isIP } from "node:net";
-import { homedir, networkInterfaces, tmpdir } from "node:os";
+import { createServer } from "node:net";
+import { homedir, tmpdir } from "node:os";
 import { join, relative, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
@@ -16,6 +16,8 @@ import { complete, installedFeatures, loadFeatures, without as withoutFeature } 
 import { shouldStartCoversCompanion, startLocalCoversCompanion } from "./covers.mjs";
 import { hasRecorderTools, launchRecorder, recorderDisabled, recorderHome, recorderEnabled } from "../apps/cli/src/recorder-tools.ts";
 import { readDeploymentFile } from "../platform/server-core/src/config/loader.ts";
+import { detectPrivateIpv4, lanSuggestion, startAddresses } from "../apps/cli/src/start-addresses.ts";
+import { isPrivateIpv4 } from "../platform/server-core/src/tls/lan.ts";
 import { writeModuleLists } from "./modules.mjs";
 
 const DEFAULT_PORT_START = 3010;
@@ -67,31 +69,7 @@ export function parsePort(raw, flag = "--port") {
   return value;
 }
 
-const VIRTUAL_IFACE_PATTERN = /^(lo|utun|tun|tap|docker|br-|veth|virbr|vmnet|vboxnet|tailscale|wg|bridge|awdl|llw|anpi|gif|stf|ap|vethernet|wsl|hyper-v)/i;
-
-/** Returns true when `ip` is a single RFC 1918 private IPv4 address (`10/8`, `172.16/12`, `192.168/16`). */
-export function isPrivateIpv4(ip) {
-  if (typeof ip !== "string" || isIP(ip) !== 4) return false;
-  const [first, second] = ip.split(".").map(Number);
-  return first === 10 || (first === 192 && second === 168) || (first === 172 && second >= 16 && second <= 31);
-}
-
-/** Detects the best private IPv4 LAN address on this machine, preferring physical LAN/Wi-Fi adapters. */
-export function detectPrivateIpv4(interfaces = networkInterfaces()) {
-  const physical = [];
-  const virtual = [];
-  for (const [name, entries] of Object.entries(interfaces ?? {})) {
-    if (!Array.isArray(entries)) continue;
-    const isVirtual = VIRTUAL_IFACE_PATTERN.test(name);
-    for (const entry of entries) {
-      if (!entry || entry.internal) continue;
-      if (entry.family !== "IPv4" && entry.family !== 4) continue;
-      if (!isPrivateIpv4(entry.address)) continue;
-      (isVirtual ? virtual : physical).push(entry.address);
-    }
-  }
-  return physical[0] ?? virtual[0];
-}
+export { detectPrivateIpv4, isPrivateIpv4 };
 
 /** Parses and validates a private IPv4 address for `--ip`. */
 export function parsePrivateIp(raw, flag = "--ip") {
@@ -390,7 +368,12 @@ export function resolveStartEnv({
   } else if (existingUrl) {
     url = existingUrl;
   } else {
-    url = `http://${urlHostOf(host)}:${resolvedPort}`;
+    let pageHost = urlHostOf(host);
+    if (auth === "accounts") {
+      if (!defined("HOST")) pageHost = "localhost";
+      else if ((host === "0.0.0.0" || host === "::") && lanIp) pageHost = lanIp;
+    }
+    url = `http://${pageHost}:${resolvedPort}`;
     childEnv.WORKSPACE_URL = url;
   }
 
@@ -472,13 +455,14 @@ function formatMode({ auth = "accounts", database = "sqlite", data = ".data" }) 
 }
 
 /** Formats the uncluttered startup summary box printed once the server is ready. */
-export function formatBanner({ url, setupUrl, auth = "accounts", database = "sqlite", data = ".data", https = false, fingerprint, trusted, services }) {
+export function formatBanner({ url, roles, host = "127.0.0.1", suggestion, setupUrl, auth = "accounts", database = "sqlite", data = ".data", https = false, fingerprint, trusted, services }) {
   const rule = "=".repeat(60);
+  const web = !roles || roles.includes("api");
   const lines = [
     rule,
     "  Open Workspace is ready",
-    `  URL:        ${url}`,
-    ...(setupUrl ? [`  Setup link: ${setupUrl}`] : []),
+    ...(web ? startAddresses({ launcher: "pnpm", url, host, auth, https, suggestion, collaboration: roles?.includes("collab") }) : []),
+    ...(web && setupUrl ? [`  Setup link: ${setupUrl}`] : []),
     ...(https && fingerprint
       ? [`  HTTPS CA:   SHA-256 ${fingerprint} (${trusted ? "trusted on this device" : "not yet trusted on this device"})`]
       : []),
@@ -1019,7 +1003,7 @@ async function main() {
     port: probedPort,
     root,
     freshDir,
-    lanIp: lanInfo?.ip,
+    lanIp: lanInfo?.ip ?? (host === "0.0.0.0" || host === "::" ? detectPrivateIpv4() : undefined),
     modules: selectedModules,
     companionEnv: { ...companions.env, ...coversCompanion.env },
   });
@@ -1052,9 +1036,10 @@ async function main() {
     ? (relative(root, summary.data) || ".")
     : summary.data;
 
-  const serverArgs = ["--env-file-if-exists=.env.local", "--experimental-strip-types", "apps/api/src/main.ts"];
+  const serverArgs = ["--env-file-if-exists=.env.local", "--experimental-strip-types", "apps/api/src/main.ts", "--startup-summary"];
   if (args.https) serverArgs.push("--serve-lan-https");
 
+  const suggestion = !args.https && summary.auth === "accounts" ? await lanSuggestion(resolvedDataDir) : undefined;
   const server = spawn(
     process.execPath,
     serverArgs,
@@ -1062,6 +1047,7 @@ async function main() {
   );
 
   let ready = false;
+  let roles;
   let bannerPrinted = false;
   let setupUrl;
   let bannerTimer;
@@ -1072,13 +1058,15 @@ async function main() {
     if (bannerTimer) clearTimeout(bannerTimer);
     console.log(`\n${formatBanner({
       ...summary,
+      roles,
+      suggestion,
       data: displayData,
       setupUrl,
       fingerprint: lanInfo?.fingerprint,
       trusted: trustedLocally,
       services: servicesSummary,
     })}\n`);
-    if (args.open) {
+    if (args.open && roles.includes("api")) {
       openInBrowser(setupUrl ?? summary.url);
     }
   };
@@ -1107,7 +1095,8 @@ async function main() {
   });
 
   server.once("message", (message) => {
-    if (message !== "ready") return;
+    if (!message?.ready || !Array.isArray(message.roles)) return;
+    roles = message.roles;
     ready = true;
     if (setupUrl) {
       scheduleBanner(30);

@@ -17,6 +17,7 @@ export const approvals: AppManifest = {
   id: "approvals",
   notificationFeed: { sources: [{ app: "approvals" }] },
   name: "Approval Center",
+  launcherLabel: "Approvals",
   color: "#1a73e8",
   icon: CircleCheckBig,
   description: "Review and track every approval request, configure templates, conditional routes, and DoA chains.",

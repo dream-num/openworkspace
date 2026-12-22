@@ -2,12 +2,12 @@ import { kinds, type OfficeKind } from "./define.ts";
 import { documentFromMarkdown, previewOf as docPreview } from "./docs.ts";
 import { initializeChecklist } from "./checklist-sheet.ts";
 import { formatBriefDocument, formatBriefSheet, formatBriefSlides } from "./brief.ts";
-import { withUniver } from "./headless.ts";
+import { withUniver, type HeadlessLicense } from "./headless.ts";
 import { addSlides, openPresentation, previewOf as slidePreview, type NewSlide } from "./slides.ts";
 import { openWorkbook, previewOf as sheetPreview, writeRows } from "./sheets.ts";
 
 /** Build native content on the headless worker before opening Drive's publication transaction. */
-export function initialContent(license: string, file: { id: string; name: string; kind: OfficeKind }, input: { rows?: unknown[][]; decimalPlaces?: number; text?: string; slides?: NewSlide[]; brief?: boolean; firstDayChecklist?: false } | { firstDayChecklist: true; rows: string[][]; text?: never }) {
+export function initialContent(license: HeadlessLicense, file: { id: string; name: string; kind: OfficeKind }, input: { rows?: unknown[][]; decimalPlaces?: number; text?: string; slides?: NewSlide[]; brief?: boolean; firstDayChecklist?: false } | { firstDayChecklist: true; rows: string[][]; text?: never }) {
   return withUniver(license, { id: file.id, type: kinds[file.kind] }, async api => {
     if (file.kind === "sheet") {
       const workbook = openWorkbook(api, file.id, file.name, undefined);

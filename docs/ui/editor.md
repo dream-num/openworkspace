@@ -162,7 +162,7 @@ The Docs and Smart Docs Tools menu opens **Translate document**. The spreadsheet
 
 On 2026-11-23, Chromium on the production build measured a 405×434 px dialog at 1440×900 and a 358×434 px dialog at 390×844, leaving 16 px on either side on the phone. Both had 24 px padding, 28 px corners, 56 px fields and a 24 px title on a 32 px line. The computed colors were `#ffffff` and `#1f1f1f`; the font stack began with Google Sans Variable and Roboto Variable. The [two-database browser qualification](https://github.com/dream-num/openworkspace/actions/runs/45086926196) retains its screenshots and measured styles. These measurements come from Open Workspace.
 
-The Google Docs Tools menu contained Translate document in the 2026-11-19 [menu inspection](menus/docs.md). Its dialog was read on 2026-11-24, in the light theme at a viewport of 2012×1081, opened and closed without translating. The account was the personal Google account signed in to the owner's Chrome that day, not the Business Plus test organization; the dialog is part of Docs in every edition:
+The Google Docs Tools menu contained Translate document in the 2026-11-19 [menu inspection](menus/docs.md). The dialog was measured on 2026-11-24 at 2012×1081 in the light theme with a personal account.
 
 | Part | Google Docs › Tools › Translate document |
 | --- | --- |
@@ -198,7 +198,7 @@ Where the organization does not offer worktrees and the document's setting is of
 
 ### Reviewing a worktree
 
-A submitted worktree has **Review changes** in place of Merge and Ask for changes, for those who may review or merge it: the document's owner, whoever manages it and the reviewers its setting names. Anyone else who may read the document sees the button disabled, with "Only the document's owner, whoever manages it and its reviewers see what merging would make, since it holds changes nobody has merged yet" in 12px/16px below it (the owner, 2026-11-28). It opens **Review agent changes**, the review of the whole worktree, which follows Google Docs' review of suggested edits (Tools › Review suggested edits), where the document stays in view with the suggestions in place and a list beside it accepts or rejects them:
+A submitted worktree has **Review changes** in place of Merge and Ask for changes, for those who may review or merge it: the document's owner, whoever manages it and the reviewers its setting names. Anyone else who may read the document sees the button disabled, with "Only the document's owner, whoever manages it and its reviewers see what merging would make, since it holds changes nobody has merged yet" in 12px/16px below it (2026-11-28). It opens **Review agent changes**, the review of the whole worktree, which follows Google Docs' review of suggested edits (Tools › Review suggested edits), where the document stays in view with the suggestions in place and a list beside it accepts or rejects them:
 
 | Part | The workspace | Why it differs from Google |
 | --- | --- | --- |
@@ -208,7 +208,7 @@ A submitted worktree has **Review changes** in place of Merge and Ask for change
 
 The dialog is the workspace's dialog (24px padding, 28px corners, its title 24px/32px) made as large as the window allows: `min(1200px, 100vw − 32px)` by `min(840px, 100vh − 32px)`, the editor in a 1px `--ow-color-outline-variant` frame with 8px corners and 24px between it and the list. On a phone (under 600px) it takes the window less 8px on each side with 16px padding, the editor at least 280px high above the list. Merge passes the revision the review was made against; a document that moved meanwhile is reviewed again, with "The document changed while you were looking".
 
-Measured on 2026-11-27 by `tests/agent-review.spec.ts` on the production build in Chrome on the owner's Mac, light theme, a submitted worktree of a sheet (run 46003255517):
+Measured on 2026-11-27 by `tests/agent-review.spec.ts` on the production build in Chrome on macOS, light theme, a submitted worktree of a sheet (run 46003255517):
 
 | Window | Dialog | Editor | List | Text |
 | --- | --- | --- | --- | --- |
@@ -227,7 +227,7 @@ Not compared yet: Google Docs' review of suggested edits was not captured for th
 
 A host's page opens a file's editor in a frame at `/embed/editor` with a session it was issued (AT-02; [Drive, Embedded picker](drive.md#embedded-picker) for the picker).
 
-Google Docs opened by its address with an embedding mode, read on 2026-11-24 in the owner's Business Plus test organization at 1440×867 CSS pixels, light theme, on a test document. Nothing was changed.
+Google Docs opened by its address with an embedding mode, read on 2026-11-24 in a Business Plus test organization at 1440×867 CSS pixels, light theme, on a test document. Nothing was changed.
 
 | Address | Google Docs |
 | --- | --- |
@@ -308,8 +308,8 @@ Compared with Google Sheets' **Data › Protect sheets and ranges** from its pub
 | A panel on the right, **Add a sheet or range**, tabs **Range** and **Sheet** | The SDK's protection panel, from Data › Protect sheets and ranges and from Show › Protected ranges, with range and sheet; documents, presentations, smart tables and whiteboards open a panel and a dialog of the workspace from the SDK's own entries, for sections, paragraphs, slides, tables, records and objects. File › Protected parts lists every protected part of any of them |
 | **Restrict who can edit this range**: Only you, Custom, Only domain, Copy permissions from another range | Only the people the protection names, or every editor of the file (`edit: named` or `all`); people and groups are chosen with the workspace's one people picker, who has the file first. "Only domain" and copying another range's permissions are not offered |
 | **Show a warning when editing this range** | Not offered: the SDK's panel has no warning mode |
-| The owner can always edit; editors cannot take permissions away from owners | The file's owner passes every protection. Whoever protected a part passes it, changes and removes its protection and chooses whom it names, while they may edit the file; the file's managers manage it too, limited by it until named (the owner's decisions of 2026-12-11 and 2026-12-12) |
-| An editor named on a range appears to be able to change or remove its protection ([Apps Script's reference](https://developers.google.com/apps-script/reference/spreadsheet/protection)) | Someone a protection names changes what it covers, not the protection (the owner's decision of 2026-12-12, which wins over Google's rule) |
+| The owner can always edit; editors cannot take permissions away from owners | The file's owner passes every protection. Whoever protected a part passes it, changes and removes its protection and chooses whom it names, while they may edit the file; the file's managers manage it too, limited by it until named (decision 0095, amendments of 2026-12-11 and 2026-12-12) |
+| An editor named on a range appears to be able to change or remove its protection ([Apps Script's reference](https://developers.google.com/apps-script/reference/spreadsheet/protection)) | Someone a protection names changes what it covers, not the protection (2026-12-12, a deliberate difference from Google) |
 | "This shouldn't be used as a security measure": protected content can still be copied, printed and exported | The same holds for reading; changing is refused on the server for every way in. A whole copy of a file is refused to who does not pass every protection: a dialog names the parts and asks for access to each |
 | No "only me can view" | No "no one else can view" either: every reader receives the whole document |
 

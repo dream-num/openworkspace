@@ -1,10 +1,10 @@
 # 0043 The agents' faces come from open CC0 robot and creature styles, drawn from a seed, and their names from lists per language
 
-Date: 2026-11-22. Status: accepted, by the owner's request and answer of that day; points 1, 2 and 4 superseded by [decision 0058](0058-the-agents-face-is-gaze-and-alive.md).
+Date: 2026-11-22. Status: accepted; points 1, 2 and 4 superseded by [decision 0058](0058-the-agents-face-is-gaze-and-alive.md).
 
 ## Context
 
-Every agent is offered with a name, a persona and a picture, which its person keeps or changes (WSA-001). The supplement left open which names and pictures ship. The owner asked for cute open-source designs and names that are fun and fit a company, with people free to choose their own; asked, the owner chose robots and creatures over human-like faces.
+Every agent is offered with a name, a persona and a picture, which its person keeps or changes (WSA-001). The supplement left open which names and pictures ship. The designs should be open source, playful and suitable for use at work. People can choose their own names and pictures. The default set favors robots and creatures over human-like faces.
 
 The choices were to draw a set for the project, to take an emoji set (OpenMoji is CC BY-SA, whose share-alike reaches what is made from it; Twemoji's graphics are CC BY), or to take a generator. DiceBear (`@dicebear/core`, MIT) draws an avatar from a seed in one of many styles, each under its creator's license; in `@dicebear/styles` 10.6, most are CC0 1.0, some CC BY 4.0, and four "free for personal and commercial use", which is not a license [decision 0019](0019-licenses.md) can check.
 

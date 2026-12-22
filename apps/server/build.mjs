@@ -70,7 +70,7 @@ async function compile(path) {
 }
 
 try {
-  for (const entry of ["apps/api/src/main.ts", "apps/api/src/first-administrator.ts", "apps/api/src/cluster-cli.ts", "apps/api/src/lan-https.ts", "apps/cli/src/main.ts", "apps/cli/src/installer.ts", "services/recorder/main.ts", "platform/server-core/src/tls/lan.ts"]) await compile(join(root, entry));
+  for (const entry of ["apps/api/src/main.ts", "apps/api/src/first-administrator.ts", "apps/api/src/cluster-cli.ts", "apps/api/src/lan-https.ts", "apps/cli/src/main.ts", "apps/cli/src/installer.ts", "apps/cli/src/start-addresses.ts", "services/recorder/main.ts", "platform/server-core/src/tls/lan.ts"]) await compile(join(root, entry));
   // Exchange loads its native PDF binding at runtime when the PDF adapter is registered.
   if (dependencies["@univerjs-pro/exchange-node"]) {
     dependencies["@univerjs-pro/exchange-pdf-node-binding"] = versions.get("@univerjs-pro/exchange-pdf-node-binding");
@@ -110,7 +110,7 @@ try {
   for (const dir of workspacePackages(root)) {
     for (const folder of [join(dir, "skills"), join(dirname(dir), "skills")]) if (existsSync(join(root, folder))) skills.add(unix(folder));
   }
-  for (const asset of [...skills, "modules/automation/server/schema", "modules/office/cli-guides"]) {
+  for (const asset of [...skills, "modules/automation/server/schema", "modules/office/cli-guides", "modules/office/server/manifest.txt"]) {
     await cp(join(root, asset), join(temp, "runtime", asset), { recursive: true });
   }
   await writeFile(join(temp, "runtime/package.json"), JSON.stringify({ type: "module", version: main.version, recorderRelease }) + "\n");

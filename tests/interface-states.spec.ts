@@ -161,6 +161,24 @@ for (const pack of ["google", "slack"]) {
     await expectContrast(type);
   });
 
+  test(`${pack} keeps Drive advanced search hints and actions readable on hover`, async ({ page }) => {
+    await page.goto(`/?pack=${pack}#/files`);
+    await page.getByRole("search").getByRole("button", { name: "Advanced search" }).click();
+    const dialog = page.getByRole("dialog", { name: "Advanced search" });
+    const field = dialog.getByLabel("Item name");
+    const submit = dialog.getByRole("button", { name: "Search", exact: true });
+    const close = dialog.getByRole("button", { name: "Close" });
+    for (const theme of ["light", "dark"]) {
+      await page.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+      await field.hover();
+      await expectContrast(field, 4.5, "::placeholder");
+      await submit.hover();
+      await expectContrast(submit);
+      await close.hover();
+      await expectContrast(close.locator("svg"), 3);
+    }
+  });
+
   test(`${pack} keeps the duplicate contact count readable in the navigation`, async ({ page }) => {
     await page.route("**/capabilities/contacts.contact.duplicates.all", route => route.fulfill({
       json: { pairs: [{ primary: { id: "first" }, duplicate: { id: "second" } }] },

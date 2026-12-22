@@ -4,7 +4,7 @@ Date: 2026-11-21. Status: accepted.
 
 ## Context
 
-Work package W8 moves the editors and the document tools onto one write path (DOC-02), with each participant checked as themselves (DOC-05), versions, comments, and recovery after a restart (AT-08, AT-09). The owner asked on 2026-11-21 for Univer to be applied in full: every editor on the Server SDK's collaboration, its version history and restore, its comment data source, read-only and comment-only through its permission points driven by the workspace, document tools writing as participants, import and export as queued tasks, and revocation reaching open editors within five seconds.
+Work package W8 moves the editors and the document tools onto one write path (DOC-02), with each participant checked as themselves (DOC-05), versions, comments, and recovery after a restart (AT-08, AT-09). Every editor must use the Server SDK for collaboration, version history, restore and comments. The workspace controls read-only and comment-only access through the SDK's permission points. Document tools write as participants, imports and exports run as queued tasks, and revocations must reach open editors within five seconds.
 
 Before W8 Drive kept each editor's content as a whole snapshot, which lists, covers, search, downloads and the tools read. The choices were where the content lives once the SDK keeps a log, how a new file gets its template, how a change of rights reaches open editors, and how conversions are queued.
 

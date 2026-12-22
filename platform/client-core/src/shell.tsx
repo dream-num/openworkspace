@@ -11,7 +11,7 @@ import { useOfferedApps } from "./offered-apps";
 export { useModelFeature, useOfferedApp, useOfferedApps } from "./offered-apps";
 import { useDelegatedAdminScopes } from "./admin";
 import { administers } from "@open-workspace/core/organization";
-import { appFor, appIdentityName, appName, apps, panelLabel, turnedOff, type AppManifest } from "./apps";
+import { appFor, appIdentityName, appName, apps, launcherLabel, panelLabel, turnedOff, type AppManifest } from "./apps";
 import { persistLocalLayout } from "./boot";
 import { useBrand, type BrandLink } from "./brand";
 import { callCapability } from "./capabilities";
@@ -408,6 +408,37 @@ export function useRailRecentItems(appId: string | null): { items: RailRecentIte
   return { items: state.appId === appId ? state.items : [], loading: state.appId === appId && state.loading };
 }
 
+/** Fit the apps actually offered, including late arrivals and organization links, in the space below the trigger. */
+function fitLauncher(card: HTMLDivElement | null) {
+  const popup = card?.parentElement;
+  if (!card || !popup) return;
+  const fit = () => {
+    if (!popup.clientHeight) return;
+    const scrollTop = popup.scrollTop;
+    for (const size of ["full", "compact", "small", "minimum"]) {
+      popup.dataset.launcherSize = size;
+      if (popup.scrollHeight <= popup.clientHeight) break;
+    }
+    popup.scrollTop = scrollTop;
+  };
+
+  // The menu itself can stop growing at its height limit while the content or the viewport still changes.
+  let frame = 0;
+  const observer = new ResizeObserver(() => {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(fit);
+  });
+  observer.observe(card);
+  observer.observe(popup);
+  observer.observe(popup.ownerDocument.documentElement);
+  fit();
+  return () => {
+    observer.disconnect();
+    cancelAnimationFrame(frame);
+    delete popup.dataset.launcherSize;
+  };
+}
+
 function LauncherApps({ current }: { current: string }) {
   const t = useT();
   const locale = useLocale();
@@ -426,8 +457,10 @@ function LauncherApps({ current }: { current: string }) {
 
   const tile = (entry: LauncherEntry) => entry.app
     ? <a key={entry.id} href={appPath(entry.app)} {...launch} aria-current={entry.app.id === current ? "page" : undefined}
+      data-tooltip={!compactLauncher && entry.app.launcherLabel ? appName(entry.app) : undefined}
       className={entry.app.state === "planned" ? "planned" : undefined} title={entry.app.state === "planned" ? t("workspace.planned.notYet") : undefined}>
-      <ProductIcon kind={entry.app.id} size={compactLauncher ? 24 : entry.group === "footer" ? 28 : 40} menu/><span><AppDisplayName app={entry.app}/></span>
+      <ProductIcon kind={entry.app.id} size={compactLauncher ? 24 : entry.group === "footer" ? 28 : 40} menu/>
+      <span>{compactLauncher || entry.app.Identity ? <AppDisplayName app={entry.app}/> : launcherLabel(entry.app, locale)}</span>
       {entry.app.count && entry.app.state !== "planned" && <LauncherCount count={entry.app.count}/>}
     </a>
     : entry.link && <a key={entry.id} href={entry.link.href} {...(entry.link.href.startsWith("#/") ? launch : newTab)}>
@@ -560,10 +593,10 @@ function LauncherApps({ current }: { current: string }) {
   }
 
   const groups = navigationGroups(arrangeNavigation("launcher", entries));
-  const footer = groups.find((group) => group[0]?.group === "footer");
-  const appGroups = groups.filter((group) => group !== footer && group.some((entry) => entry.app));
+  const appGroups = groups.filter((group) => group.some((entry) => entry.app));
   const linkGroups = groups.filter((group) => group.length > 0 && group.every((entry) => entry.link));
-  const showTitles = appGroups.length > 1;
+  const isShortcutRow = (group: LauncherEntry[]) => group[0]?.group === "footer";
+  const showTitles = appGroups.filter((group) => !isShortcutRow(group)).length > 1;
   const groupTitleOf = (group: LauncherEntry[]) => {
     const key = group[0]?.group;
     if (!key) return "";
@@ -571,10 +604,11 @@ function LauncherApps({ current }: { current: string }) {
     const label = t(messageId);
     return label === messageId ? "" : label;
   };
-  return <div className="apps-card">
+  return <div className="apps-card" ref={fitLauncher}>
     {appGroups.map((group, index) => {
-      const title = showTitles ? groupTitleOf(group) : "";
-      return <section key={group[0]?.group ?? index} className="apps-group" aria-label={title || undefined}>
+      const shortcuts = isShortcutRow(group);
+      const title = showTitles && !shortcuts ? groupTitleOf(group) : "";
+      return <section key={group[0]?.group ?? index} className="apps-group" data-variant={shortcuts ? "row" : undefined} aria-label={title || undefined}>
         {title && <h3 className="apps-group-title">{title}</h3>}
         <div className="apps-group-grid">{group.map(tile)}</div>
       </section>;
@@ -607,9 +641,6 @@ function LauncherApps({ current }: { current: string }) {
         </div>;
       })}
     </div>}
-    {footer && <section className="apps-group" data-variant="row">
-      <div className="apps-group-grid">{footer.map(tile)}</div>
-    </section>}
   </div>;
 }
 

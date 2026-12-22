@@ -2,7 +2,7 @@
 
 The media module ([modules/media](../../modules/media/README.md)) has an image editor and a video editor. The video editor follows Google Vids. This page holds Vids' measures for whoever builds it.
 
-Read from Google Vids in the owner's Business Plus test organization ([references.md](references.md), rule 7) on 2026-11-23 at 1868×1097 CSS pixels, light theme. A blank video was created; nothing else in the account is recorded.
+Read from Google Vids in a Business Plus test organization ([references.md](references.md), rule 7) on 2026-11-23 at 1868×1097 CSS pixels, light theme. A blank video was created; nothing else in the account is recorded.
 
 ## The home page
 
@@ -35,7 +35,7 @@ The image editor follows Google Pics ([decision 0092](../decisions/0092-image-ed
 | Part | Google Drive | Here |
 | --- | --- | --- |
 | The entry | At the top right of the viewer, before Share: an outlined split pill, "Edit with Google Pics" with the Pics mark, and a caret. The caret opens "Open in new tab", then "Connected apps" (Google Pics), "Suggested third-party apps" and "Connect more apps" | The viewer's primary "Edit" button, a split button when several apps can open the upload, as for Office and PDF uploads |
-| What a click does | Adds a Google Pics file next to the picture, named after it without its extension, and opens it in a new tab. Every click adds another file. The picture is not changed | Opens "Create editable copy?" first, then adds the image file next to the picture and opens it in the same tab. The owner kept the dialog (decision 0092). A picture the editor cannot open is refused in the dialog with the reason, and no file is added. A TIFF becomes a PNG on the server first, the dialog saying "Creating…" meanwhile; without the picture service the dialog says what is missing. A HEIC opens the same way where the service's operator added a reader for it, and is otherwise refused with what can be done ([decision 0103](../decisions/0103-pictures-drawn-by-the-covers-service.md)). Google Pics' handling of both was not measured |
+| What a click does | Adds a Google Pics file next to the picture, named after it without its extension, and opens it in a new tab. Every click adds another file. The picture is not changed | Opens "Create editable copy?" first, then adds the image file next to the picture and opens it in the same tab. The workspace keeps the dialog (decision 0092). A picture the editor cannot open is refused in the dialog with the reason, and no file is added. A TIFF becomes a PNG on the server first, the dialog saying "Creating…" meanwhile; without the picture service the dialog says what is missing. A HEIC opens the same way where the service's operator added a reader for it, and is otherwise refused with what can be done ([decision 0103](../decisions/0103-pictures-drawn-by-the-covers-service.md)). Google Pics' handling of both was not measured |
 | The viewer's own menus | File (Open, Share, Download, Approvals, Rename, Move, Add to starred, Details, Security limitations, Print), View (Comments, Zoom, Full screen), Insert (Add a comment), Tools (Ask Gemini, Manage notifications). Nothing changes the picture | Not compared here; the viewer is recorded in [drive.md](drive.md) |
 
 ### The editor

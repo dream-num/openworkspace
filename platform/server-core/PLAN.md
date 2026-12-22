@@ -118,6 +118,7 @@ Needs: N2, W14. Design: [docs/design/cluster.md](../../docs/design/cluster.md), 
 2. Where each process answers in the roster (migration 214), written with its heartbeat, draining, withdrawn, and given by the control listener: done
 3. `drain` for the queues and the worker: done
 4. The gateway (`cluster/gateway.ts`) and the printed configurations (`cluster/balancers.ts`): done
+5. Dedicated queue ownership, including silent and draining members (`cluster/service.test.ts`, `tasks/queue.test.ts`): done
 
 Proves: CL-12 and CL-01's routing in `cluster/gateway.test.ts` and `apps/api/src/roles.test.ts`; CL-10's hand-back in `tasks/queue.test.ts` and `apps/api/src/worker-roles.test.ts`.
 

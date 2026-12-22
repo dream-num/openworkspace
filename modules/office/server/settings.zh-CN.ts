@@ -8,7 +8,11 @@ export default {
   },
   "exchange.clusterLicense": {
     label: "Office 服务端许可",
-    description: "部署管理员在「Office 导入和导出」中设置的 Univer 许可凭据，以加密形式保存。",
+    description: "部署管理员在「Univer Office 设置」中设置的 Univer 许可凭据，以加密形式保存。",
+  },
+  "exchange.automaticLicense": {
+    label: "自动获取免费许可证",
+    description: "未配置服务端许可证时，向 Univer 申请免费许可证并自动续期。关闭后，服务器会使用内置开发许可证。",
   },
   "exchange.unitRuntime": {
     label: "文档的处理位置",

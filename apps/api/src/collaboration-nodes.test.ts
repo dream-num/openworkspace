@@ -5,9 +5,8 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test, type TestContext } from "node:test";
-import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { BUS_RETRY_SECONDS, createBusNetwork } from "@open-workspace/server-core/bus";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer, suitePostgres, type Headers } from "./testing.ts";
 
 /*
  * Collaboration on several machines (N4; docs/design/cluster.md, sections 6 and 14). Servers that share one database
@@ -126,12 +125,13 @@ const read = async (server: Server, who: Headers, id: string, range: string) => 
 };
 const revisionOf = async (server: Server, who: Headers, id: string) => (await server.call("POST", `/workspace-api/files/${id}/unit`, {}, who)).body.revision as number;
 
+const testPostgres = suitePostgres();
+
 for (const database of ["sqlite", "postgres"] as const) {
   test(`CL-06: while the bus is down a new collaboration session is refused with its retryable 503; editing goes on and catches up after (${database})`, async (t) => {
     const variables: Record<string, string> = { WORKSPACE_MODULES: MODULES, ...WORKER };
     if (database === "postgres") {
-      const pg = await startTestPostgres();
-      t.after(() => pg.stop());
+      const pg = await testPostgres();
       Object.assign(variables, { WORKSPACE_DATABASE: "postgres", WORKSPACE_DATABASE_URL: await pg.database() });
     }
     const network = createBusNetwork();
@@ -168,8 +168,7 @@ for (const database of ["sqlite", "postgres"] as const) {
 }
 
 test("CL-01: two collab machines share session tickets, three people edit one sheet through either, and one machine stopped loses nothing (postgres)", async (t) => {
-  const pg = await startTestPostgres();
-  t.after(() => pg.stop());
+  const pg = await testPostgres();
   const data = mkdtempSync(join(tmpdir(), "workspace-collab-nodes-"));
   t.after(() => rmSync(data, { recursive: true, force: true }));
   const variables = { WORKSPACE_DATA: data, WORKSPACE_DATABASE: "postgres", WORKSPACE_DATABASE_URL: await pg.database(), WORKSPACE_MODULES: MODULES, ...WORKER };

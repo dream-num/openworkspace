@@ -137,7 +137,7 @@ export interface Config {
   workerInterval: number;
   /**
    * The roles this process runs (N5; docs/design/cluster.md, section 3), from WORKSPACE_ROLES, which
-   * `ows start --roles api,collab` sets: `api`, `collab` and `worker` in any mix, or `gateway`, `live` or `search` alone. Without
+   * `ows start --roles api,collab` sets: `api`, `collab` and `worker` in any mix, or `gateway`, `live`, `exchange` or `search` alone. Without
    * it, the roles the machine joined for, or all three on a machine of its own, less what WORKSPACE_WORKER leaves out.
    * `worker` follows from it.
    */
@@ -395,7 +395,7 @@ function workerOf(value: string | undefined): Config["worker"] {
 }
 
 /** What one process of the workspace server can run: the roles that share the stores, or the way in. */
-export const processRoles = ["api", "collab", "worker", "gateway", "search", "live"] as const;
+export const processRoles = ["api", "collab", "worker", "gateway", "search", "live", "exchange"] as const;
 export type ProcessRole = (typeof processRoles)[number];
 const workerRoles: Record<Config["worker"], ProcessRole[]> = { embedded: ["api", "collab", "worker"], off: ["api", "collab"], only: ["worker"] };
 
@@ -423,12 +423,14 @@ function rolesOf(listed: string | undefined, worker: string | undefined, joined:
     const wanted = workerRoles[workerOf(worker)];
     const stores = machine?.filter((role) => (storeRoles as readonly string[]).includes(role));
     // A machine that joined for an optional service only is refused by the server itself, which names the service.
-    if (stores?.includes("search")) roles = ["search"];
+    if (stores?.includes("exchange")) roles = ["exchange"];
+    else if (stores?.includes("search")) roles = ["search"];
     else if (stores?.includes("live")) roles = ["live"];
     else if (stores?.length) roles = wanted.filter((role) => stores.includes(role));
     else roles = machine?.includes("gateway") ? ["gateway"] : wanted;
     if (!roles.length) throw new Error(`This machine joined its cluster for ${joined!.join(", ")}, and WORKSPACE_WORKER=${worker?.trim()} leaves none of them to run. Name the roles with WORKSPACE_ROLES.`);
   }
+  if (roles.includes("exchange") && (roles.length !== 1 || joined?.length !== 1)) throw new Error("Office conversions need a dedicated cluster member joined with --roles exchange.");
   if (roles.includes("search") && (roles.length !== 1 || joined?.length !== 1)) throw new Error("Search needs a dedicated cluster member joined with --roles search.");
   if (roles.includes("live") && roles.length !== 1) throw new Error("Run the live role in a dedicated process with --roles live.");
   if (roles.includes("gateway") && roles.length > 1) throw new Error("The gateway runs in a process of its own: start it with --roles gateway (WORKSPACE_ROLES=gateway), and the other roles in others.");

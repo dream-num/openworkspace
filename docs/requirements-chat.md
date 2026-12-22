@@ -5,11 +5,11 @@ Date: 2026-12-16
 Main document: [Open Workspace architecture requirements](requirements.md) v1.2
 For: product, front end and back end, the Chat module, Drive and Office, identity and organizations, integrations and agents, testing
 
-Written in English from the owner's draft of 2026-11-21, which was in Chinese, and completed with the owner's answers of the same day: a file uploaded from a device is kept in the sender's Drive and sent as a card, and the first release admits the organization's guests. The draft's own order and acceptance are kept; what it left open is filled in here and marked as a proposal where the owner has not decided. The design is [modules/chat/DESIGN.md](../modules/chat/DESIGN.md), the steps [modules/chat/PLAN.md](../modules/chat/PLAN.md), and the choices with alternatives [decision 0006](decisions/0006-chat-and-meet-built-here.md) and [decision 0026](decisions/0026-chat-files-and-guests.md).
+A file uploaded from a device is kept in the sender's Drive and sent as a card, and the first release admits the organization's guests. The draft's own order and acceptance are kept; what it left open is filled in here and marked as a proposal where a decision is pending. The design is [modules/chat/DESIGN.md](../modules/chat/DESIGN.md), the steps [modules/chat/PLAN.md](../modules/chat/PLAN.md), and the choices with alternatives [decision 0006](decisions/0006-chat-and-meet-built-here.md) and [decision 0026](decisions/0026-chat-files-and-guests.md).
 
-Version 1.1, of the same day, records the owner's further answers: a person added to a conversation brings in as many earlier messages as the one adding chooses, within what the organization's administrators set; the figures of section 4 hold, as settings administrators control where they are limits, and are proven by load tests; a file can be granted to a conversation from the first release.
+Version 1.1 (2026-11-21), specifies that a person added to a conversation brings in as many earlier messages as the one adding chooses, within what the organization's administrators set; the figures of section 4 hold, as settings administrators control where they are limits, and are proven by load tests; a file can be granted to a conversation from the first release.
 
-Version 1.2, of 2026-11-23, adds CHAT-016 with CAT-44 to CAT-46 from the owner's statements of that day, made after Google Chat was read with a second account writing in another language ([ui/chat.md](ui/chat.md#with-a-second-person-measured-on-2026-11-23)): translation in Chat is automatic, as Google's is, off by default, and set by the deployment's administrators, an organization's administrators and each person; a reader can still translate one message by hand; an administrator chooses the translator, which may be a model, and without one nothing is offered ([decision 0053](decisions/0053-automatic-translation-and-dedicated-services.md)).
+Version 1.2, of 2026-11-23, adds CHAT-016 with CAT-44 to CAT-46 after Google Chat was read with a second account writing in another language ([ui/chat.md](ui/chat.md#with-a-second-person-measured-on-2026-11-23)): translation in Chat is automatic, as Google's is, off by default, and set by the deployment's administrators, an organization's administrators and each person; a reader can still translate one message by hand; an administrator chooses the translator, which may be a model, and without one nothing is offered ([decision 0053](decisions/0053-automatic-translation-and-dedicated-services.md)).
 
 Version 1.3, of 2026-12-08, adds CHAT-112 to CHAT-117 with CHAT-AT-112 to CHAT-AT-117 for organization-configured message recall: an organization chooses between Google Chat's unlimited removal (default) and time-limited recall with a notice, client-only re-edit, notification withdrawal, bridged-platform propagation, retention and legal-hold preservation, and content-free audit.
 
@@ -19,9 +19,9 @@ Version 1.5, of 2026-12-10, adds CAP-001, CAP-004 and CHAT-163 to CHAT-173 with 
 
 Version 1.6, of 2026-12-11, builds CHAT-166 (work package VM1) and adds CHAT-AT-166: the video message is recorded from its own button beside the microphone, whose menu already chooses between dictation and a voice message; the dialog, the clip, the two settings and the server's checks are as CHAT-166 says.
 
-Version 1.7 adds CHAT-174 for the owner's read receipt controls, direct check mark and group reader list at the `discuss` stage.
+Version 1.7 adds CHAT-174 for read receipt controls, direct check mark and group reader list at the `discuss` stage.
 
-Version 1.8 updates CHAT-172 at the owner’s request. Upload from device and Add from Drive appear only in the Add menu.
+Version 1.8 updates CHAT-172. Upload from device and Add from Drive appear only in the Add menu.
 
 Version 1.9 adds preview before sending to CHAT-151 and moves the image editing action into the preview in CHAT-164.
 
@@ -338,7 +338,7 @@ The server enforces message expiry on every read, list, locate, quote and thread
 
 ## 4. Non-functional requirements
 
-Measured on the light tier, one machine, unless stated. The owner confirmed these figures. Those that are limits, such as members in a space, messages a second from one person, the size of an upload and the history N, are settings the organization's administrators set within what the deployment allows.
+Measured on the light tier, one machine, unless stated. Those that are limits, such as members in a space, messages a second from one person, the size of an upload and the history N, are settings the organization's administrators set within what the deployment allows.
 
 | Id | Requirement |
 | --- | --- |
@@ -503,7 +503,7 @@ GitHub and agent tasks need apps' identities and installation grants; agent task
 
 ## 7. Settled and open
 
-Settled by the owner on 2026-11-21: a file can be granted to a conversation from the first release, so that access follows its membership (CHAT-041, [decision 0026](decisions/0026-chat-files-and-guests.md)); history for new members as CHAT-004 says; the figures of section 4, with load tests and limits administrators set; a voice message's recording kept in the provider's media store, its transcript being what search and agents read (CHAT-074).
+Settled on 2026-11-21: a file can be granted to a conversation from the first release, so that access follows its membership (CHAT-041, [decision 0026](decisions/0026-chat-files-and-guests.md)); history for new members as CHAT-004 says; the figures of section 4, with load tests and limits administrators set; a voice message's recording kept in the provider's media store, its transcript being what search and agents read (CHAT-074).
 
 Open, each with the proposal the documents follow until answered:
 

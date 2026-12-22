@@ -14,7 +14,7 @@ Teams differs from Slack and Feishu in three ways, and each is an optional membe
 
 Teams also issues a bearer for stored credentials, as Feishu does, so the connector has `authorize` and `authorized`.
 
-The review of BR4 and the owner's answer of 2026-11-28 added five more, each optional:
+The review of BR4 on 2026-11-28 added five more, each optional:
 
 | Teams | The interface |
 | --- | --- |
@@ -72,7 +72,7 @@ The Azure portal shows three values for one bot. The connector [declares](index.
 
 **The token.** [`verify`](token.ts) holds every requirement Microsoft lists, none of which can be turned off: one `Authorization` header with a Bearer token; a JWT of three base64url parts; `alg` RS256 and a `kid` among the published keys, whose signature over the first two parts verifies with `node:crypto`; `iss` the metadata's issuer; `aud` exactly the installation's App ID, a string; `exp` present and `nbf` where present, each with five minutes of skew; the key's endorsements including the activity's `channelId`, which must be `msteams`; and the token's `serviceUrl` claim equal to the activity's `serviceUrl`. Two checks are the workspace's own: the service address must be one of Microsoft's (below), since replies go there, and `channelData.tenant.id` must be the installation's tenant, compared without regard to case, since a single-tenant app serves its tenant alone. Credentials without the App ID or the tenant, or no keys, verify nothing.
 
-**What the token does not bind.** The token binds the bot, its time and the service address, not the body: a changed text under a valid token verifies. That is Microsoft's protocol, whose integrity rests on TLS and the token's short life. The contract kit's changed delivery for this connector changes the service address, which the token does bind. What follows from it is the owner's answer of 2026-11-28: the connector says `speakerSigned: false`; every change the person's agent would make for such a mention waits for that person's own yes; the speaker must be a member of the conversation; and the activity's own `timestamp` must lie within the token's life of now, plus the skew, so that a captured token cannot carry an old message as new. A token is a bearer: the deployment's reverse proxy must not log the `Authorization` header on `/workspace-api/chat-platforms/`, which the runbook says.
+**What the token does not bind.** The token binds the bot, its time and the service address, not the body: a changed text under a valid token verifies. That is Microsoft's protocol, whose integrity rests on TLS and the token's short life. The contract kit's changed delivery for this connector changes the service address, which the token does bind. Under the 2026-11-28 rule, the connector says `speakerSigned: false`; every change the person's agent would make for such a mention waits for that person's own yes; the speaker must be a member of the conversation; and the activity's own `timestamp` must lie within the token's life of now, plus the skew, so that a captured token cannot carry an old message as new. A token is a bearer: the deployment's reverse proxy must not log the `Authorization` header on `/workspace-api/chat-platforms/`, which the runbook says.
 
 **The rest of the header.** A token whose header has `crit` is refused: it names extensions the reader must understand (RFC 7515), and this connector understands none. The App ID and the tenant must be GUIDs.
 

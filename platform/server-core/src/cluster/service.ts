@@ -53,6 +53,8 @@ export interface ClusterOptions {
   /** What this machine runs: a machine that joins must run the same. */
   version: string;
   features: string[];
+  /** A deployment can load only a subset of the modules shipped in its release. */
+  enabledModules?: readonly string[];
   /** A store role needs a shared notification path as well as shared data. */
   stores: ClusterStores;
   /** The settings the roles that share the stores are given, as the variables the server reads. */
@@ -98,6 +100,8 @@ export function createClusterService(options: ClusterOptions) {
   const features = [...new Set(options.features)].sort();
   const now = async () => options.now ? await options.now() : await repository.now();
   const shared = sharedStores(options.stores);
+  const exchangeEnabled = features.includes("exchange") && (!options.enabledModules || options.enabledModules.includes("exchange"));
+  const exchangeRequired = "Install and enable Office before adding an exchange machine.";
 
   /*
    * The roster's changes, told on the bus. A notice is a hint (design, section 5, rule 7): a reader that misses one
@@ -170,9 +174,13 @@ export function createClusterService(options: ClusterOptions) {
     state: token.revokedAt !== undefined ? "revoked" : token.usesLeft <= 0 ? "used" : token.expiresAt <= at ? "expired" : "usable",
   });
 
-  /** Check the name while holding the roster lock, before spending a token or issuing a certificate. */
-  async function requireFreeName(store: ClusterRepository, name: string) {
-    if ((await store.nodes()).some(node => node.name === name && (node.state === "active" || node.state === "draining"))) {
+  /** Check both reservations under the roster lock before spending a token or issuing a certificate. */
+  async function requireRoom(store: ClusterRepository, name: string, roles: ClusterRole[]) {
+    const members = (await store.nodes()).filter(node => node.state === "active" || node.state === "draining");
+    if (roles.includes("exchange") && members.some(node => node.roles.includes("exchange"))) {
+      throw new JoinRefused("role_not_allowed", "This cluster already has a dedicated exchange machine. Remove it before joining a replacement.");
+    }
+    if (members.some(node => node.name === name)) {
       throw new JoinRefused("name_taken", `A machine named ${name} is in the cluster already. Give this one another name, or remove that one first.`);
     }
   }
@@ -255,6 +263,8 @@ export function createClusterService(options: ClusterOptions) {
       const cluster = await adopt(options.self);
       const roles = [...new Set(input.roles)];
       if (!roles.length || roles.some((role) => !clusterRoles.includes(role))) throw new WorkspaceError("invalid_input", `Name the roles a machine may run with it: ${clusterRoles.join(", ")}.`);
+      if (roles.includes("exchange") && roles.length !== 1) throw new WorkspaceError("invalid_input", "Issue a separate token for the dedicated exchange role.");
+      if (roles.includes("exchange") && !exchangeEnabled) throw new WorkspaceError("precondition_failed", exchangeRequired);
       if (holdsStores(roles) && !shared) {
         throw new WorkspaceError("precondition_failed", sharedStoreRequirement);
       }
@@ -305,7 +315,7 @@ export function createClusterService(options: ClusterOptions) {
         await audit(workspace, JOIN, refusalCodes[refusal], { ...said, refusal, ...(tokenId ? { token: tokenId } : {}) });
         throw new JoinRefused(refusal, message);
       };
-      if (!name || name.length > 120 || ((roles.includes("search") || roles.includes("live")) && roles.length > 1) || !roles.length || roles.some((role) => !clusterRoles.includes(role)) || !/^[^\s/]+:\d{1,5}$/.test(claims.address)) {
+      if (!name || name.length > 120 || ((roles.includes("search") || roles.includes("live") || roles.includes("exchange")) && roles.length > 1) || !roles.length || roles.some((role) => !clusterRoles.includes(role)) || !/^[^\s/]+:\d{1,5}$/.test(claims.address)) {
         throw new WorkspaceError("invalid_input", `A machine joins with a name, one or more of the roles ${clusterRoles.join(", ")}, and the host:port the others reach it at.`);
       }
       if (request.cluster !== cluster.id) return refuse("cluster_mismatch", "The token was made by another cluster. Make one in Admin › Cluster of the cluster this machine should join.");
@@ -329,9 +339,10 @@ export function createClusterService(options: ClusterOptions) {
         const more = mine.filter((feature) => !cluster.features.includes(feature));
         return refuse("features_mismatch", `The cluster's features differ from this machine's.${missing.length ? ` It lacks ${missing.join(", ")}.` : ""}${more.length ? ` It has ${more.join(", ")}, which the cluster does not.` : ""} Choose the same features, then join.`);
       }
+      if (roles.includes("exchange") && !exchangeEnabled) return refuse("role_not_allowed", exchangeRequired);
       if (holdsStores(roles) && !shared) return refuse("needs_shared_stores", sharedStoreRequirement);
       const node = await repository.atomically(async (store) => {
-        await requireFreeName(store, name);
+        await requireRoom(store, name, roles);
         // A token can expire while waiting for a concurrent join on another API.
         const admittedAt = options.now ? await options.now() : await store.now();
         if (token.expiresAt <= admittedAt) throw new JoinRefused("token_expired", `The token expired at ${iso(token.expiresAt)}. Make a new one.`);
@@ -360,7 +371,7 @@ export function createClusterService(options: ClusterOptions) {
       const cluster = await adopt();
       const at = await now();
       const node = await repository.atomically(async store => {
-        await requireFreeName(store, claims.name);
+        await requireRoom(store, claims.name, claims.roles);
         return admit(store, { ...claims, version: options.version, features }, at);
       });
       const first = { cluster, node, authority: cluster.authority.certificate };
@@ -395,6 +406,14 @@ export function createClusterService(options: ClusterOptions) {
     async routable(role: ClusterRole) {
       const at = await now();
       return (await repository.nodes()).filter((node) => node.roles.includes(role) && reachable(node, at));
+    },
+
+    /** A silent or draining member keeps its dedicated queue until it leaves or is removed. */
+    async canClaim(role: ClusterRole, dedicated: boolean) {
+      if (!shared) return !dedicated;
+      const owner = (await repository.nodes()).find(node => node.roles.includes(role) && (node.state === "active" || node.state === "draining"));
+      if (!owner) return !dedicated;
+      return dedicated && owner.id === options.self && reachable(owner, await now());
     },
 
     /** A machine drains: it takes nothing new. Then it leaves, and what it still held goes back to the queues. */

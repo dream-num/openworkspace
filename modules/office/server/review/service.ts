@@ -25,6 +25,7 @@ import type { Notifications } from "@open-workspace/server-core/notifications";
 import type { PendingChangesPort, PendingChangeWorktreePort } from "@open-workspace/server-core/pending-changes";
 import type { Collaboration } from "../collaboration.ts";
 import { officeEvents } from "../tools/events.ts";
+import type { HeadlessLicense } from "../tools/headless.ts";
 import { recordSnapshotApplyMutations, restoreSnapshotToMain } from "../tools/restore.ts";
 import { reviewLimits, type WorktreeEngine } from "./engine.ts";
 import { isAutonomousOrAgentCall, isNotOffered } from "./holds.ts";
@@ -99,7 +100,7 @@ export interface ReviewOptions {
   configuration?: ConfigurationService;
   notifications?: Notifications;
   pendingChanges?: () => PendingChangesPort | undefined;
-  license?: string;
+  license?: HeadlessLicense;
   now?: () => number;
 }
 

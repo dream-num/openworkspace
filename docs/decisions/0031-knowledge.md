@@ -1,10 +1,10 @@
 # 0031 Knowledge: one index, a graph with provenance and a core ontology, in the workspace's database, cut to the caller at query time
 
-Date: 2026-11-21. Status: accepted for the direction, by the owner's statement and answer of that day; the storage and the names are proposed.
+Date: 2026-11-21. Status: accepted for the direction; the storage and the names are proposed.
 
 ## Context
 
-The owner asked that what people write, messages included, become the organization's knowledge, indexed and linked in a knowledge graph on an ontology settled beforehand, for the workspace's agents and outside ones over MCP, each seeing only what its person may see; the index covers every source, cut to the caller ([requirements-knowledge.md](../requirements-knowledge.md)). The models module already reserved uses for search (`search.embedding`, `search.rerank`, `search.answer`) and left open where embeddings live ([design/models.md](../design/models.md)). What was not settled:
+What people write, including messages, should become the organization's knowledge, indexed and linked in a knowledge graph on an ontology settled beforehand, for the workspace's agents and outside ones over MCP, each seeing only what its person may see; the index covers every source, cut to the caller ([requirements-knowledge.md](../requirements-knowledge.md)). The models module already reserved uses for search (`search.embedding`, `search.rerank`, `search.answer`) and left open where embeddings live ([design/models.md](../design/models.md)). What was not settled:
 
 - where the index and the graph are kept: the workspace database, a search engine, a graph database;
 - whether access is copied into the index or checked at query time;

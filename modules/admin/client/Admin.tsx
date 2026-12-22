@@ -879,6 +879,12 @@ function OrganizationConsole({ app, route, grants }: AppPageProps & { grants?: A
   const matches = words ? pages.filter((entry) => name(entry).toLocaleLowerCase(locale).includes(words)) : [];
   const navigation = <Navigation key={current?.id} pages={pages} name={name} current={words ? undefined : current} home={!module && !words}/>;
   const offers = (href: string) => contributedPages.some((entry) => `#/admin/p/${entry.id}` === href);
+  const moduleSettings = contributed && settings && settingsModuleOf(contributed.id) && <SettingsList key={contributed.id} panel={panel} panelOf={contributed.panels?.setting}
+    provider={new URLSearchParams(routeQuery).get("provider")}
+    picker={contributed.panels?.items.find(item => item.id === panel)?.picker}
+    settings={settings.filter(setting => settingGroup(setting.module) === settingsModuleOf(contributed.id)
+      && !contributed.managedSettings?.includes(setting.key) && !minuteFallbacks.has(setting.key))}
+    onSaved={() => { setSettingsRevision(value => value + 1); load(); }} workspace={principal?.workspace?.id} page={contributed.id} onSelect={setFocusedSetting}/>;
   const nonAdminKnowledgeReview = module === "knowledge" && !words && !pageId && Boolean(principal?.workspace)
     && (settings ? assigned && !listed.length : forbiddenSettings);
   return <ConsoleShell app={app} page={routePath} search={{ label: t("admin.searchSettings"), value: query, onChange: setQuery }} navigation={navigation}>
@@ -902,7 +908,7 @@ function OrganizationConsole({ app, route, grants }: AppPageProps & { grants?: A
       </div>
     </>}
     <Activity mode={words ? "hidden" : "visible"}>
-      {pageId && (contributed ? <><PanelHeading page={contributed} panel={panel}/><contributed.Page route={pageRoute} panel={panel} settingsRevision={settingsRevision} delegatedScopes={grants?.scopes} roleAssignments={grants?.roleAssignments}/></>
+      {pageId && (contributed ? <><PanelHeading page={contributed} panel={panel}/><contributed.Page route={pageRoute} panel={panel} settings={contributed.settingsInPage ? moduleSettings : undefined} settingsRevision={settingsRevision} delegatedScopes={grants?.scopes} roleAssignments={grants?.roleAssignments}/></>
         : hiddenByNoModel ? <section className="ad-section" data-testid="admin-no-model-page">
             <h1>{entryName({ id: hiddenByNoModel.id, name: hiddenByNoModel.name, messages: hiddenByNoModel.messages })}</h1>
             <p className="ad-message" role="status">{t("admin.noModelPage.body")}</p>
@@ -918,12 +924,7 @@ function OrganizationConsole({ app, route, grants }: AppPageProps & { grants?: A
         : grants ? <p role="alert">{t("admin.noGroupAccess")}</p>
         : <p className="ad-message">{t("admin.noPage")}</p>)}
       {/* A module's own settings page: what it contributes, then its settings as the console draws any module's. */}
-      {contributed && settings && settingsModuleOf(contributed.id) && <SettingsList key={contributed.id} panel={panel} panelOf={contributed.panels?.setting}
-        provider={new URLSearchParams(routeQuery).get("provider")}
-        picker={contributed.panels?.items.find(item => item.id === panel)?.picker}
-        settings={settings.filter(setting => settingGroup(setting.module) === settingsModuleOf(contributed.id)
-          && !contributed.managedSettings?.includes(setting.key) && !minuteFallbacks.has(setting.key))}
-        onSaved={() => { setSettingsRevision(value => value + 1); load(); }} workspace={principal?.workspace?.id} page={contributed.id} onSelect={setFocusedSetting}/>}
+      {!contributed?.settingsInPage && moduleSettings}
       {pageId === groupPageId && groupFromRoute(route) && (!grants || holdsPrivilege(grants, adminPrivilegeIds.adminSettingsManage, adminPrivilegeIds.settingsDepartment)) && <GroupPolicy key={route} groupId={groupFromRoute(route)!} workspace={principal?.workspace?.id}/>}
       {pageId === departmentPageId && departmentFromRoute(route) && (!grants || editsDepartmentPolicies(grants)) && <DepartmentPolicy key={route} departmentId={departmentFromRoute(route)!} workspace={principal?.workspace?.id}/>}
       {deploymentLanguages && <DeploymentLanguage/>}

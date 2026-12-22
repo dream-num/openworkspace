@@ -6,7 +6,7 @@ Date: 2026-12-08. Status: accepted (BP71, Plan 2026-12-08 Part Z.3a). Extends [d
 
 In Open Workspace, people decide and agents prepare, gather materials, draft briefs, recommend options, and carry out confirmed actions. However, for high-volume, bounded operational decision types (such as small routine expense exceptions or standard pre-approved discounts), organizations want a person or role holder to be able to delegate decision execution to their agent within explicit limits — without weakening human accountability, creating shadow authority outside AX1 delegation ([decision 0069](0069-agent-delegation-and-confirmations.md)), or allowing external untrusted content to trigger autonomous decisions.
 
-The owner confirmed on 2026-12-08 that agents may decide in Phase 1 only within explicit delegation and reviewed by a person by default (`Z.3a`).
+In Phase 1, agents may decide only within explicit delegation. A person reviews their decisions by default (`Z.3a`).
 
 ## Decision
 

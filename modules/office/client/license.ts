@@ -16,7 +16,7 @@ let lastKnown: ActiveLicense | undefined;
 export function selectEditorLicense(active: ActiveLicense | undefined, configured: string, collaboration: boolean): string {
   if (!active) return configured || UNIVER_LICENSE;
   // The SDK signs collaboration ticket requests with the token of the server that issues the ticket.
-  if (!collaboration && configured && active.source === "development") return configured;
+  if (!collaboration && configured && (active.source === "development" || active.source === "automatic")) return configured;
   return active.license;
 }
 

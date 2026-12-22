@@ -32,8 +32,14 @@ form.addEventListener("submit", async event => {
 });`;
 const csp = "default-src 'none'; script-src 'sha256-" + createHash("sha256").update(script).digest("base64") + "'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'";
 
+/** A worker-only process may reuse the deployment's config before its API starts. */
+export function servesInstallation(config: Config) {
+  return config.worker !== "only" && config.roles.includes("api");
+}
+
 export async function installationSignIn(config: Config, repository: AccountsRepository, installation?: { loginLink: boolean }) {
   const host = config.host === "::1" ? "[::1]" : config.host;
+  const servesApi = servesInstallation(config);
   const status = await repository.atomically(async store => {
     const owner = await store.userOf(issuer, LOCAL_USER);
     const administrators = await store.administrators();
@@ -44,7 +50,7 @@ export async function installationSignIn(config: Config, repository: AccountsRep
     if (!owner && !reserved && (!installation || await store.hasUser(LOCAL_USER))) {
       // The source API commits its original local user under the same lock as an installed first-admin reservation.
       // A standalone worker neither accepts HTTP nor chooses an anonymous mode on behalf of an empty deployment.
-      if (config.worker !== "only") await store.putUser({ id: LOCAL_USER, name: "Local user" }, Date.now());
+      if (servesApi) await store.putUser({ id: LOCAL_USER, name: "Local user" }, Date.now());
       return;
     }
     const page = new URL(config.url ?? "http://" + host + ":" + config.port);
@@ -59,7 +65,7 @@ export async function installationSignIn(config: Config, repository: AccountsRep
   const { page, owner } = status;
   const name = (page.protocol === "https:" ? "__Host-" : "") + "ow_installation";
   const sessionId = (token: string) => digest(kind + ":" + token);
-  const canIssue = installation && config.worker !== "only" && (!owner || installation.loginLink);
+  const canIssue = installation && servesApi && (!owner || installation.loginLink);
   const token = canIssue ? randomBytes(32).toString("base64url") : undefined;
   if (token) {
     const now = Date.now();

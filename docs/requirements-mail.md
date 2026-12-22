@@ -5,9 +5,9 @@ Date: 2026-11-22
 Main document: [Open Workspace architecture requirements](requirements.md) v1.2
 For: product, front end and back end, the Mail module, Drive and Office, identity and organizations, operations, testing
 
-Written in English from the owner's draft of 2026-11-21, which was in Chinese, and updated for [decision 0105](decisions/0105-native-rust-mail-engine.md): Open Workspace's native, multi-tenant, Apache-2.0 Rust mail engine (`open-workspace-mail` in `services/mail`) is the self-hosted mail server; Gmail, Microsoft 365 and any server reached by IMAP and SMTP are supported together with it. Version 1.1 adds the owner's later answers: how long delivery records are kept is the administrators' choice, a sheet card shows the sheet's latest thumbnail and opens it in a new tab, and administrators choose OpenPGP or S/MIME. What the draft left open is filled in here and marked as a proposal where the owner has not decided. The module's plan is [modules/mail](../modules/mail/README.md); the interface follows Gmail ([ui/mail.md](ui/mail.md)).
+Updated for [decision 0105](decisions/0105-native-rust-mail-engine.md): Open Workspace's native, multi-tenant, Apache-2.0 Rust mail engine (`open-workspace-mail` in `services/mail`) is the self-hosted mail server; Gmail, Microsoft 365 and any server reached by IMAP and SMTP are supported together with it. Version 1.1 clarifies that the retention period for delivery records is the administrators' choice, a sheet card shows the sheet's latest thumbnail and opens it in a new tab, and administrators choose OpenPGP or S/MIME. What the draft left open is filled in here and marked as a proposal where a decision is pending. The module's plan is [modules/mail](../modules/mail/README.md); the interface follows Gmail ([ui/mail.md](ui/mail.md)).
 
-Version 1.2, of 2026-11-22, adds the owner's supplement of that day: bringing a company's old mail into its native `open-workspace-mail` mailboxes, keeping its domain, and switching mail over with it (section 9.1, MAIL-100 to MAIL-107), and what searching a mailbox must find (MAIL-027); the choice of the tool is [decision 0046](decisions/0046-old-mail-brought-in-with-vandelay.md).
+Version 1.2, of 2026-11-22, covers bringing a company's old mail into its native `open-workspace-mail` mailboxes, keeping its domain, and switching mail over with it (section 9.1, MAIL-100 to MAIL-107), and what searching a mailbox must find (MAIL-027); the choice of the tool is [decision 0046](decisions/0046-old-mail-brought-in-with-vandelay.md).
 
 What follows are requirements to implement and accept, not a description of code. Ids, names and protocols are proposals and may change as long as their meaning is kept.
 
@@ -200,7 +200,7 @@ A person brings their own old mailbox into their own native `open-workspace-mail
 
 ## 10. Non-functional requirements
 
-Figures are proposals for the owner to confirm, measured on one machine.
+These proposed figures use measurements from one machine and await confirmation.
 
 | Id | Requirement |
 | --- | --- |
@@ -268,4 +268,4 @@ For the owner. Each has a proposal that the documents follow until answered.
 - **Google and Microsoft applications.** Each organization registers its own application with Google (an internal one, so that Gmail's restricted scopes need no review) and with Microsoft (with an administrator's consent). Proposed: the Admin page guides it and stores the secrets.
 - **Test mode on other platforms.** Linux on x64 and ARM64 next, then Windows.
 - **What Vandelay does, to be proved on its pinned release** before the import is built on it: whether it opens the source read-only and fetches without marking; whether it keeps the date of arrival; whether a message in several source folders becomes one message in several target mailboxes; whether it reports progress per folder and per message in a form a program reads; its license, and where it may run under [decision 0019](decisions/0019-licenses.md). Proposed: each is a test of E8's first step, and what fails it is done by the workspace's own importer (decision 0046).
-- Settled by the owner on 2026-11-21: the figures of section 10; delivery records kept as long as administrators set (90 days by default); sheet cards with the latest thumbnail instead of a picture made at sending; OpenPGP and S/MIME both, chosen by administrators.
+- Settled on 2026-11-21: the figures of section 10; delivery records kept as long as administrators set (90 days by default); sheet cards with the latest thumbnail instead of a picture made at sending; OpenPGP and S/MIME both, chosen by administrators.

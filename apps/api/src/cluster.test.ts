@@ -9,13 +9,12 @@ import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import type { KnowledgeSearchPage } from "@open-workspace/core/knowledge";
 import { clusterRoutes, parseJoinToken, type ClusterView, type NodeView, type TokenView } from "@open-workspace/core/cluster";
-import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { createBusNetwork } from "@open-workspace/server-core/bus";
 import { makeJoinRequest } from "@open-workspace/server-core/cluster/join";
 import { readNodeFile } from "@open-workspace/server-core/cluster/node-file";
 import { joinCluster, runCluster } from "./cluster-cli.ts";
 import { version } from "./server.ts";
-import { accountsServer, clusterBus, type Headers } from "./testing.ts";
+import { accountsServer, clusterBus, suitePostgres, type Headers } from "./testing.ts";
 
 /*
  * The cluster through the composed server on both databases (N2): Admin's capabilities over HTTP and MCP, joining
@@ -49,10 +48,11 @@ const fetchOf = (server: Server): typeof fetch => (async (url: string | URL, ini
   return new Response(answer.body, { status: answer.statusCode });
 }) as typeof fetch;
 
+const testPostgres = suitePostgres();
+
 for (const engine of ["sqlite", "postgres"] as const) {
-  const start = async (t: test.TestContext, shared: boolean, modules = MODULES, database?: Awaited<ReturnType<typeof startTestPostgres>>) => {
-    const pg = database ?? (engine === "postgres" ? await startTestPostgres() : undefined);
-    if (pg && !database) t.after(() => pg.stop());
+  const start = async (t: test.TestContext, shared: boolean, modules = MODULES) => {
+    const pg = engine === "postgres" ? await testPostgres() : undefined;
     const stores: Record<string, string> = pg ? { WORKSPACE_DATABASE: "postgres", WORKSPACE_DATABASE_URL: await pg.database() } : {};
     const objects: Record<string, string> = shared ? {
       WORKSPACE_BUS: await clusterBus(t), WORKSPACE_STORAGE: "s3", WORKSPACE_S3_FORCE_PATH_STYLE: "true", WORKSPACE_S3_ENDPOINT: standIn!.url, WORKSPACE_S3_BUCKET: "workspace", WORKSPACE_S3_PREFIX: `n2-${Date.now()}`,
@@ -83,11 +83,9 @@ for (const engine of ["sqlite", "postgres"] as const) {
   if (engine === "postgres") test("joined search nodes rank Drive passages and an API still enforces revocation (SRC-006)", {
     skip: !existsSync(new URL("../../../engines/search/search.node", import.meta.url)) && "Build the native search engine.",
   }, async parent => {
-    const database = await startTestPostgres();
-    parent.after(() => database.stop());
     await parent.test("page and revoke through the API", async t => {
       const modules = MODULES + ",files,drive,knowledge";
-      const first = await start(t, true, modules, database);
+      const first = await start(t, true, modules);
       const terminal = { out: () => {}, err: () => {}, fetch: fetchOf(first.app) };
       const env = { WORKSPACE_DATA: first.app.data, WORKSPACE_URL: "http://127.0.0.1:4999", WORKSPACE_AUTH: "oidc", ...first.stores, ...first.objects };
       assert.equal(await runCluster(["init", "--address", "127.0.0.1:" + await freePort(), "--name", "first"], env, terminal), 0);

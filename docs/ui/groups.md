@@ -2,7 +2,7 @@
 
 The Groups app and [Admin directory](admin.md#directory) share one [organization directory](../../modules/organization/README.md). The measurements below describe the Google reference.
 
-Read on 2026-11-23 in the owner's Business Plus test organization ([references.md](references.md), rule 7), in a window 1770×1033 CSS pixels, on the group made earlier for measuring. Nothing was posted and no setting was saved.
+Read on 2026-11-23 in a Business Plus test organization ([references.md](references.md), rule 7), in a window 1770×1033 CSS pixels, on the group made earlier for measuring. Nothing was posted and no setting was saved.
 
 ## What it is for
 

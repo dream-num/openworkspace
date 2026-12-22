@@ -182,7 +182,19 @@ test("opening and closing an untouched spreadsheet template does not save duplic
   await expect(page.getByRole("menuitemcheckbox", { name: "Available offline" })).toHaveAttribute("aria-checked", "false");
 });
 
-test("the launcher ends with Workbench and Admin side by side in English and Chinese", async ({ page, request }, info) => {
+test("the launcher keeps its full spacing when the offered apps fit", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/?pack=google#/files");
+  await page.getByRole("button", { name: "Apps", exact: true }).click();
+  const popup = page.locator(".popover.apps .popover-items");
+  await expect(popup.getByRole("link", { name: "Mail", exact: true })).toHaveCount(0);
+  await expect(popup).toHaveAttribute("data-launcher-size", "full");
+  await expect(popup.getByRole("link").last()).toBeInViewport({ ratio: 1 });
+});
+
+test("the launcher starts with Workbench and Admin and fits all apps in English and Chinese", async ({ page, request }, info) => {
+  // A connected mailbox puts Tasks on a third row in Communication.
+  await offerMailbox(page);
   await page.goto("/?pack=google#/files");
   await expect(page.locator('button[data-panel="calendar"]')).toHaveCount(0);
   await page.getByRole("button", { name: "Apps", exact: true }).click();
@@ -192,24 +204,38 @@ test("the launcher ends with Workbench and Admin side by side in English and Chi
 
   await expect(card.locator(".apps-group-title")).toHaveText(["Communication", "Files & creation", "Workflows"]);
   await expect(card.getByRole("region", { name: "Communication" }).locator("a > span:nth-child(2)")).toHaveText([
-    "Meet", "Chat", "Contacts", "Groups", "Calendar", "Tasks",
+    "Mail", "Meet", "Chat", "Contacts", "Groups", "Calendar", "Tasks",
   ]);
   await expect(card.getByRole("region", { name: "Files & creation" }).locator("a > span:nth-child(2)")).toHaveText([
     "Drive", "Docs", "Smart Docs", "Sheets", "Slides", "Smart Tables", "Whiteboard", "PDF",
   ]);
   await expect(card.getByRole("region", { name: "Workflows" }).locator("a > span:nth-child(2)")).toHaveText([
-    "Studio", "Approval Center", "Projects", "Forms", "Sites",
+    "Studio", "Approvals", "Projects", "Forms", "Sites",
   ]);
-  const footer = card.locator('[data-variant="row"]:last-child');
-  async function checkFooter(workbench: string, admin: string) {
-    const links = footer.getByRole("link");
+  const shortcuts = card.locator('[data-variant="row"]:first-child');
+  const popup = page.locator(".popover.apps .popover-items");
+  async function checkLauncher(workbench: string, admin: string) {
+    const links = shortcuts.getByRole("link");
     await expect(links).toHaveText([workbench, admin]);
     await expect(card.getByRole("link", { name: workbench, exact: true })).toHaveCount(1);
     await expect(links.first()).toHaveAttribute("href", "#/workbench");
     await expect(links.last()).toHaveAttribute("href", "#/admin");
     await expect(links.locator(":scope > svg")).toHaveCount(0);
-    await links.first().scrollIntoViewIfNeeded();
-    await expect(footer).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(links.first()).toBeInViewport({ ratio: 1 });
+    await expect(card.getByRole("link").last()).toBeInViewport({ ratio: 1 });
+    await expect.poll(() => popup.evaluate(el => el.scrollHeight - el.clientHeight)).toBe(0);
+    const tiles = await card.getByRole("region").getByRole("link").evaluateAll(apps => apps.map(app => {
+      const { x, y, width, height } = app.getBoundingClientRect();
+      const label = app.children[1];
+      const singleLine = label.clientHeight <= parseFloat(getComputedStyle(label).lineHeight);
+      return { x, y, width, height, singleLine, clipped: label.scrollWidth > label.clientWidth || label.scrollHeight > label.clientHeight };
+    }));
+    expect(tiles.filter(tile => tile.width !== tile.height || !tile.singleLine || tile.clipped)).toEqual([]);
+    const [first, , third, fourth] = tiles;
+    expect(third.y).toBe(first.y);
+    expect(fourth.x).toBe(first.x);
+    expect(fourth.y).toBeGreaterThan(first.y);
+    await expect(shortcuts).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
     const [left, right] = await links.evaluateAll(rows => rows.map(row => {
       const { top, left, right, width, height } = row.getBoundingClientRect();
       const label = row.children[1];
@@ -225,8 +251,35 @@ test("the launcher ends with Workbench and Admin side by side in English and Chi
     expect(Math.max(Math.abs(left.offset), Math.abs(right.offset))).toBeLessThan(1);
     expect(left.clipped || right.clipped).toBe(false);
   }
-  await checkFooter("Workbench", "Admin");
+  await checkLauncher("Workbench", "Admin");
+  await expect(popup).toHaveAttribute("data-launcher-size", "compact");
+  await page.setViewportSize({ width: 1440, height: 1080 });
+  await expect(popup).toHaveAttribute("data-launcher-size", "full");
+  await checkLauncher("Workbench", "Admin");
+  await card.getByRole("link", { name: "Approvals", exact: true }).hover();
+  await expect(page.getByRole("tooltip")).toHaveText("Approval Center");
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await expect(popup).toHaveAttribute("data-launcher-size", "small");
+  await checkLauncher("Workbench", "Admin");
+  await page.setViewportSize({ width: 375, height: 667 });
+  await checkLauncher("Workbench", "Admin");
+  await shortcuts.getByRole("link", { name: "Admin", exact: true }).focus();
+  await page.keyboard.press("Tab");
+  const mail = card.getByRole("link", { name: "Mail", exact: true });
+  await expect(mail).toBeFocused();
+  await expect(mail).toHaveCSS("outline-style", "none");
+  await expect(mail.locator(".product-icon")).toHaveCSS("outline-style", "solid");
+  await page.setViewportSize({ width: 360, height: 550 });
+  await expect(popup).toHaveAttribute("data-launcher-size", "minimum");
+  await expect.poll(() => popup.evaluate(el => el.scrollHeight > el.clientHeight)).toBe(true);
+  const last = card.getByRole("link").last();
+  await last.scrollIntoViewIfNeeded();
+  await expect(last).toBeInViewport({ ratio: 1 });
+  await page.setViewportSize({ width: 1440, height: 1080 });
+  await expect(popup).toHaveAttribute("data-launcher-size", "full");
+  await checkLauncher("Workbench", "Admin");
   await page.keyboard.press("Escape");
+  await page.setViewportSize({ width: 1440, height: 900 });
 
   // Opening Tasks directly via `#/tasks` renders the full-screen Tasks view.
   await page.goto("/?pack=google#/tasks");
@@ -240,7 +293,7 @@ test("the launcher ends with Workbench and Admin side by side in English and Chi
     await page.getByRole("button", { name: "应用", exact: true }).click();
     await expect(card.locator(".apps-group-title")).toHaveText(["沟通与日程", "云盘与文档", "工作流"]);
     await expect(card.getByRole("region", { name: "沟通与日程" }).locator("a > span:nth-child(2)")).toHaveText([
-      "会议", "聊天", "通讯录", "群组", "日历", "任务",
+      "邮件", "会议", "聊天", "通讯录", "群组", "日历", "任务",
     ]);
     await expect(card.getByRole("region", { name: "云盘与文档" }).locator("a > span:nth-child(2)")).toHaveText([
       "云端硬盘", "文档", "智能文档", "表格", "幻灯片", "智能表格", "白板", "PDF",
@@ -248,10 +301,12 @@ test("the launcher ends with Workbench and Admin side by side in English and Chi
     await expect(card.getByRole("region", { name: "工作流" }).locator("a > span:nth-child(2)")).toHaveText([
       "自动化", "审批中心", "项目", "表单", "网站",
     ]);
-    await checkFooter("工作台", "管理控制台");
-    await info.attach("launcher-admin", { body: await footer.screenshot(), contentType: "image/png" });
+    await checkLauncher("工作台", "管理控制台");
+    await info.attach("launcher-admin", { body: await card.screenshot(), contentType: "image/png" });
     await page.setViewportSize({ width: 390, height: 844 });
-    await checkFooter("工作台", "管理控制台");
+    await checkLauncher("工作台", "管理控制台");
+    await page.setViewportSize({ width: 375, height: 667 });
+    await checkLauncher("工作台", "管理控制台");
   } finally {
     await resetPreferences({ request });
   }

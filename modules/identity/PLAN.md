@@ -125,7 +125,7 @@ Proves: WAT-09 and WAT-26 with `modules/copilot` and `modules/authorization` (`a
 - [x] Name the bot from a credential where the platform has no lookup (`bot`): the credentials are still exchanged once when they are entered, so a refused secret turns the installation off as it does elsewhere, and a hand-entered bot id is refused.
 - [x] Hand the installation's id to the connector's manifest, for a platform whose app configuration names it. The [Teams API test](../../apps/api/src/chat-platform-teams.test.ts) covers the three on both databases, and Slack's and Feishu's tests run unchanged.
 - [x] Name Teams and its three credentials on the Admin page in English and Chinese.
-- [x] The review and the owner's answer of 2026-11-28: for a platform whose speaker is unsigned, ask the speaker's membership before a hand-over and start the agent with `confirmChanges`; send a private reply in two steps and post a neutral notice where the platform refuses it; retry `unavailable`; check `origins` and `exchangeOrigin`; look the installation up before reading keys, wait a minute after a failed reading, read again only for an unknown key; 403 for `"forbidden"`. `apps/api/src/chat-platform-teams.test.ts` and `chat-platform-teams-runs.test.ts` on both databases.
+- [x] The 2026-11-28 review established the following rule. For a platform whose speaker is unsigned, ask the speaker's membership before a hand-over and start the agent with `confirmChanges`; send a private reply in two steps and post a neutral notice where the platform refuses it; retry `unavailable`; check `origins` and `exchangeOrigin`; look the installation up before reading keys, wait a minute after a failed reading, read again only for an unknown key; 403 for `"forbidden"`. `apps/api/src/chat-platform-teams.test.ts` and `chat-platform-teams-runs.test.ts` on both databases.
 - [x] Item 28: keep an answer that used the person's data for them alone on such a platform, privately and on the task page, with "Post to the conversation" (`identity.platform.task.post`, migration 274); show the asked call's input on the task page; retry identification when the platform is unavailable; refuse an unsigned connector without membership.
 
 ## BR5 Google Chat through the same installation
@@ -147,14 +147,14 @@ Proves: WAT-09 and WAT-26 with `modules/copilot` and `modules/authorization` (`a
 
 - [x] Contribute Admin › Apps › Chat platforms (since 2026-11-28 Admin › Connections › Chat platforms) with platform support, installation setup, write-only credentials, server state, turn-off and confirmed removal.
 - [x] Add [browser scenarios](../../tests/chat-platforms.spec.ts) at 1440×900 and 390×844 using a registry-injected connector and two organizations.
-- [x] Verify both setup viewports on the shared Playwright servers with Chrome, on the owner's Mac runner (Chrome, production build, SQLite), 2026-11-27.
+- [x] Verify both setup viewports on the shared Playwright servers with Chrome, on macOS (Chrome, production build, SQLite), 2026-11-27.
 
 ## AP8.3 Linking a speaker
 
 - [x] Bind a one-use address to an unlinked speaker, take confirmation from the signed-in session, and expose personal list and removal and administrator listing over HTTP and MCP (AGP-060).
 - [x] Resolve two speakers in one conversation independently, record use, and stop hand-over after revocation (first half of AGP-AT-03).
 - [x] Send private invitations through the guarded sender after the receipt commits. Exercise single delivery, a failed send and credential redaction in the [link integration test](../../apps/api/src/chat-platform-links.test.ts).
-- [x] Run sign-in and consent in Chrome at both viewports, on the owner's Mac runner (Chrome, production build, SQLite), 2026-11-27.
+- [x] Run sign-in and consent in Chrome at both viewports, on macOS (Chrome, production build, SQLite), 2026-11-27.
 
 ## BR6 Kept connections (BRG-061)
 
@@ -173,7 +173,7 @@ Proves: WAT-09 and WAT-26 with `modules/copilot` and `modules/authorization` (`a
 - [x] Draw the link page's reply row and primary action with client-core's `ConsentItems` and `ConsentPrimaryAction` from [AP1 #453](https://github.com/dream-num/openworkspace/issues/453).
 - [x] One use of `reply` covers the states and answer of its delivery: AP2 passes the root receipt to child send tasks ([#459](https://github.com/dream-num/openworkspace/issues/459)), and `one use of reply covers the states and answer of its admitted delivery` passes on both databases.
 - [x] Run the speaker's agent as that person on their own asking, apart from the bot's task (`startOwnRun` in `platform/server-core`, requirements 13.1); release the attempt while the agent waits on its person, bounded by `identity.platform.taskInputHours`; decide the approval on the private page through AP6's `AGENT_RUNS.answer`, which the API composition binds, and follow the same run to its answer in the thread. [The Slack end-to-end test](../../apps/api/src/chat-platform-slack.test.ts) runs it with the real Copilot and the model stand-in on both databases.
-- [x] Run the browser scenarios of the link and task pages at both sizes ([link](../../tests/chat-platform-link.spec.ts), [task](../../tests/chat-platform-task.spec.ts)), on the owner's Mac runner (Chrome, production build, SQLite), 2026-11-27.
+- [x] Run the browser scenarios of the link and task pages at both sizes ([link](../../tests/chat-platform-link.spec.ts), [task](../../tests/chat-platform-task.spec.ts)), on macOS (Chrome, production build, SQLite), 2026-11-27.
 
 ## AP8.4 Scheduled team work (AGP-012, AGP-061)
 
@@ -188,7 +188,7 @@ Proves: WAT-09 and WAT-26 with `modules/copilot` and `modules/authorization` (`a
 - [x] Step 1. Store resource-bound grant items and their duration policy. Let people list, narrow or revoke items independently and publish the changes (AGP-020, AGP-021, AGP-023, AGP-032).
 - [x] Step 2. Name visible resources in the selected organization and record only the items the person approves, each for a duration the organization permits (AGP-023, AGP-030, AGP-032).
 - [x] Step 3. Accept only act and resource pairs in the capability registry and require an audience when a declared action reaches people (AGP-024, AGP-025).
-- [x] Step 5. Tell the page of the one item a request for scopes alone would be given and the durations offered for it; record it with the duration the person chose, or connect the app with no item when they untick it, taking back one that stood (AGP-023, AGP-030, AGP-032). The owner confirmed the arrangement on 2026-11-27: ticked by default, with the organization's default duration (requirements, section 13, item 1).
+- [x] Step 5. Tell the page of the one item a request for scopes alone would be given and the durations offered for it; record it with the duration the person chose, or connect the app with no item when they untick it, taking back one that stood (AGP-023, AGP-030, AGP-032). The arrangement was confirmed on 2026-11-27: ticked by default, with the organization's default duration (requirements, section 13, item 1).
 
 ## AP4: My agents
 
@@ -227,9 +227,9 @@ The [work package](https://github.com/dream-num/openworkspace/issues/501), on BR
 - [x] Webhooks of Slack, Teams, Google Chat, Discord, Feishu and Lark (`connectors/chat-webhooks`); a Slack channel and a Feishu or Lark group from a link or by name.
 - [x] Send test message with reasons in words; sending within each platform's rate.
 - [x] Who may send; CHAT_TARGETS for the recipient picker, for a purpose, and its check by id.
-- [x] Admin › Connections › Chat platforms: targets beside the installations, in the console's own Connections section (the owner, 2026-11-28).
-- [x] From the review: sends queued through `CHAT_TARGETS.send` and checked again when they run; rules only as the lead settled it (made by a manager of the source in the rule audience, sent as the rule); every app conversation read from the platform first (team, Slack Connect, ids); one target per address; the rate on the platform's unit; missing permissions said as such.
-- [x] BAT-04 over HTTP and MCP on SQLite and PostgreSQL (`apps/api/src/chat-targets.test.ts`); the page's spec `tests/chat-targets.spec.ts`, passed on the owner's Mac runner.
+- [x] Admin › Connections › Chat platforms: targets beside the installations, in the console's own Connections section (2026-11-28).
+- [x] Queue sends through `CHAT_TARGETS.send` and check them again at execution. Only a manager of the source who belongs to the rule audience can create the rule. Send as the rule. Fetch each app conversation from the platform first (team, Slack Connect, ids), keep one target per address, rate-limit by the platform's unit and report missing permissions.
+- [x] BAT-04 over HTTP and MCP on SQLite and PostgreSQL (`apps/api/src/chat-targets.test.ts`); the page's spec `tests/chat-targets.spec.ts`, passed on macOS.
 - [ ] A Teams channel, a Google Chat space and a Discord channel through their apps, with BR4 to BR6.
 
 ## AX1: Delegation

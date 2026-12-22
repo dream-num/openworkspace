@@ -8,7 +8,7 @@ metadata:
 
 # Office import, export and collaboration
 
-Open Workspace {{version}}. Use this when opening, importing or exporting documents is slow or fails, when the server runs out of memory under many open documents, or before the deployment runs on more than one machine. The collaboration service applies people's changes to open documents and reads them for exports and conversions; it is the Univer server SDK, run inside the workspace's server. Runtime settings take effect at the next start. The deployment's page is Admin › Apps › Office import and export, shown to the deployment's administrators only. An organization has nothing to set here.
+Open Workspace {{version}}. Use this when opening, importing or exporting documents is slow or fails, when the server runs out of memory under many open documents, or before the deployment runs on more than one machine. The collaboration service applies people's changes to open documents and reads them for exports and conversions; it is the Univer server SDK, run inside the workspace's server. Runtime settings take effect at the next start. The deployment's page is Admin › Apps › Univer Office settings, shown to the deployment's administrators only. An organization has nothing to set here.
 
 ## Rules
 
@@ -20,7 +20,7 @@ Open Workspace {{version}}. Use this when opening, importing or exporting docume
 
 ## Check first
 
-- `capability:exchange.collaboration.get` on the machine that answers: `mode` `one` (one machine alone), `several` (machines sharing their sessions through the bus) or `refused` (several machines, a license for one: the free tier's limits apply), `nodesLimit` (the nodes the Univer license allows; null for no limit) and `nodesStatus` (`normal`, or how far over the limit the deployment is).
+- `capability:exchange.collaboration.get` on the machine that answers: `mode` `one` (one machine alone), `several` (machines sharing their sessions through the bus) or `refused` (shared collaboration rooms unavailable), `nodesLimit` (the nodes the Univer license allows; null for no limit) and `nodesStatus` (`normal`, or how far over the limit the deployment is).
 - `capability:admin.setting.list` with scope `deployment` shows `setting:exchange.unitRuntime` and `setting:exchange.unitWorkers` with the values the environment set and that they take effect at the next start.
 - `capability:exchange.license.status` reports each enrolled Office machine and its last heartbeat's license source, validity, node standing and loaded generation. An unreachable or unreported machine has unknown status.
 - For several machines, read the cluster's state first (skill `admin-cluster`).
@@ -30,16 +30,19 @@ Open Workspace {{version}}. Use this when opening, importing or exporting docume
 1. **Where documents are worked on**, `setting:exchange.unitRuntime`, the variable `WORKSPACE_EXCHANGE_UNIT_RUNTIME`: `worker` (the default), each document worked on in a thread of its own so that a heavy one does not hold up the server; or `in-process`, in the server's own thread, which starts at once and uses less memory, for a small deployment.
 2. **How many threads**, `setting:exchange.unitWorkers`, the variable `WORKSPACE_EXCHANGE_UNIT_WORKERS`: 0 (the default) lets the collaboration service choose from the processors and memory there are; a number up to 64 fixes it. Lower it on a machine short of memory.
 3. The administrator of the server sets the variable on every machine and restarts them one at a time. You propose the value and why; you do not restart anything.
-4. **More than one machine.** A signed-in deployment administrator chooses the ZIP archive (`license.txt` and `licenseKey.txt`) or JSON file issued by Univer under **Admin › Apps › Office import and export › Office server license**, then selects **Verify and save license**. The page runs `capability:exchange.license.configure` for `setting:exchange.clusterLicense`. A program never supplies these credentials. The encrypted pair is applied live across running processes without downtime (a node that started in single-node refused mode still needs one restart to attach multi-node pub/sub); explicit host credentials take priority.
+4. **More than one collaboration server.** A signed-in deployment administrator chooses the ZIP archive (`license.txt` and `licenseKey.txt`) or JSON file issued by Univer under **Admin › Apps › Univer Office settings › Upload a multi-node license**, then selects **Verify and save license**. The page runs `capability:exchange.license.configure` for `setting:exchange.clusterLicense`. A program never supplies these credentials. The encrypted pair is applied live across running processes without downtime (a node that started in single-node refused mode still needs one restart to attach multi-node pub/sub); explicit host credentials take priority.
+5. **Dedicated conversions.** One `exchange` machine may share the cluster with one `collab` machine. In **Advanced settings** or `capability:exchange.license.status`, check reachability and the roles actually reporting. A newly joined server may still be waiting to report. Without a dedicated machine, look for a reporting worker. If conversions wait and the dedicated machine is offline, restart that machine. Removing it from the cluster returns the queue to general workers. The collaboration limit applies to collaboration servers only.
+6. **Check for license updates.** Read `capability:exchange.license.status`. When automatic licensing is active, **Check for license updates** runs `capability:exchange.license.refresh`. Read the returned state, last check, expiry and next check or retry. **Refresh node reports** only reads the current status.
+7. **Automatic free license.** With no host or Admin credentials, `setting:exchange.automaticLicense` lets Office contact Univer to enroll and renew this installation. Check `capability:exchange.license.status` for the source, expiry and next check. Failed renewals keep the last valid grant until expiry, then Office uses the bundled development license. Set `WORKSPACE_EXCHANGE_AUTOMATIC_LICENSE=false` on all hosts and restart to keep Office offline.
 
 ## Outside the workspace
 
-- On the server's machines: the two variables above, and the restart. You have only the administrator's word that they were set.
+- On the server's machines: the variables above, and the restart. You have only the administrator's word that they were set.
 - The deployment's contract holder obtains an appropriate license from Univer. Only the administrator uploads it or supplies it through the host CLI.
 
 ## Verify
 
-- `capability:exchange.collaboration.get` on each machine after its restart: the expected `mode`, and `nodesStatus` `normal`.
+- Read `capability:exchange.license.status` after restart. Count only machines reporting `collab` toward the collaboration limit. Check that a dedicated `exchange` machine has a recent heartbeat.
 - `capability:admin.setting.list` with scope `deployment`: the new values.
 - Open, import and export a document afterwards, or ask the administrator to. Say that you did not watch the machines' memory or threads yourself.
 
@@ -47,8 +50,8 @@ Open Workspace {{version}}. Use this when opening, importing or exporting docume
 
 | What you see | What it means, and what to do |
 | --- | --- |
-| `mode` `refused` | Several machines and a license for one: collaboration falls back to the free tier's limits. Run one machine, or set a license that allows the nodes |
-| `nodesStatus` `exceeded-warning` or `exceeded-offlineSoon` | More machines than the license allows: remove machines (skill `admin-cluster`) or extend the license before it stops |
+| `mode` `refused` | One collaboration server can run alongside a dedicated exchange machine without shared rooms. If several collaboration servers need to share rooms, check the SDK status and the collaboration license. |
+| `nodesStatus` `exceeded-warning` or `exceeded-offlineSoon` | More collaboration servers than the license allows. Remove excess collaboration servers (skill `admin-cluster`) or extend the license before it stops |
 | The server runs out of memory with many documents open | Too many threads for the machine: lower `setting:exchange.unitWorkers`, or use `in-process` on a small deployment |
 | A changed value is not in effect | The machine was not restarted, or the variable was set on another machine |
 | `forbidden` | The caller is not an administrator of the deployment |

@@ -456,9 +456,9 @@ Open Workspace marks AI-generated media, documents, published pages, and AI assi
 ### Configuring disclosure policies
 
 1. Open **Admin › Apps › AI disclosure** (`/#/admin/p/models.disclosure`). Requires organization administrator access or the `models.disclosure.manage` privilege.
-2. Verify the organization's resolved data region (`modules/region`) and active regulatory regime:
-   - **Mainland China (`CN`):** Explicit labels, implicit C2PA/GB 45438 metadata, and AI interaction disclosures are legally locked on and cannot be disabled. Enter your organization's **Service provider code** (`ContentProducer` / `ContentPropagator`) for GB 45438-2025 compliance.
-   - **European Union / EEA (`EU`):** AI interaction disclosure, machine-readable implicit metadata, and explicit labels on published synthetic media/text are legally locked on per EU AI Act Article 50.
+2. Check the data region and the [disclosure settings](../compliance/ai-disclosure.md#1-regional-disclosure-settings) that apply to it.
+   - **Mainland China (`CN`).** The workspace keeps explicit labels, implicit C2PA/GB 45438 metadata and AI interaction disclosures enabled. Enter the organization's **Service provider code** for `ContentProducer` and `ContentPropagator`.
+   - **European Union / EEA (`EU`).** The workspace keeps AI interaction disclosures, machine-readable metadata and explicit labels for published synthetic media and text enabled.
    - **Japan (`JP`), US, Canada, and other regions:** Disclosures default on and administrators may customize styles, placements, custom labels, or toggles per content kind (`media`, `audio`, `text`, `published`, `interaction`).
 3. Use the **File provenance inspector** on the same page (or `models.disclosure.inspect` via HTTP/MCP/CLI) to check any Drive file or local file for embedded C2PA, GB 45438-2025, or IPTC/XMP provenance.
 4. Review the **Generation & disclosure audit** (`models.disclosure.audit.list`) filtered by `modelUse` or `contentKind`. Audit entries and file metadata never contain individual `userId` values or personal names.

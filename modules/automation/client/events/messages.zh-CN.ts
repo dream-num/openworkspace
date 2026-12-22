@@ -269,6 +269,7 @@ export default {
   "flows.event.drive.publish.completed": "发布设置已完成",
   "flows.event.drive.publish.declined": "发布设置已拒绝",
   "flows.event.drive.publish.requested": "发布设置收到申请",
+  "flows.event.exchange.license.check.requested": "已请求检查 Office 许可证更新",
   "flows.event.exchange.mention.created": "智能表格提及已创建",
   "flows.event.exchange.mention.removed": "智能表格提及已移除",
   "flows.event.files.draft.kept": "文件草稿已保留",

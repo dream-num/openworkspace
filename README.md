@@ -260,22 +260,22 @@ pnpm start
 
 1. If the installer offers to download the optional [meeting recording tools](docs/guides/installation.md#local-recording), press Enter to skip. You can add them later with `pnpm recorder:install`.
 2. Open the **Setup link** printed in the terminal. Create your organization and first administrator account with a password or passkey. Keep this one-time link private.
-3. Bookmark the **URL** printed at startup. It defaults to `http://127.0.0.1:3010` and uses the next free port through 3030 if needed.
+3. Open the **Local** address on this computer. It defaults to `http://localhost:3010` and uses the next free port through 3030 if needed.
 
 ### Collaborate on your local network
 
-To share the workspace with devices on the same network, start it over HTTPS. If the local server is running, stop it with Ctrl+C first.
+Your team can edit Office files together on one server with the [free Univer license](#univer-office-sdk). No manual license upload is needed. If the local server is running, stop it with Ctrl+C, then start it over HTTPS.
 
 ```sh
 pnpm start --https
 ```
 
-1. **Check the LAN address.** Open Workspace detects your private IPv4 address and prints the HTTPS URL. To choose an address and port, use `pnpm start --https --ip 192.168.1.20 --port 3010` with your own LAN IP.
+1. **Check the Network address.** Open Workspace detects your private IPv4 address and prints an HTTPS URL under **Network**. To specify an address and port, use `pnpm start --https --ip 192.168.1.20 --port 3010` with your own LAN IP.
 2. **Trust the certificate on the host.** Use `pnpm start --https --trust` on first launch to install the local root certificate on this computer. The certificate authority lives in `.data/lan-https/` by default. If this is a new workspace, open the private **Setup link** to create the administrator account.
 3. **Enroll each device.** In **Admin → Account → HTTPS and device trust → Private device enrollment**, create a [one-time QR code](docs/guides/installation.md#public-https-and-private-device-enrollment) for each device. Scan it, verify the root certificate’s SHA-256 fingerprint against the host terminal, then [trust the certificate](docs/guides/installation.md#https-on-a-private-ipv4-address) on that device.
-4. **Invite your team.** In **Admin → Directory → Users**, email invitations or copy each person’s invite link. Teammates can sign in at the LAN URL and use their cameras and microphones over trusted HTTPS.
+4. **Invite your team.** In **Admin → Directory → Users**, email invitations or copy each person’s invite link. Use the same **Network** URL on the host and all enrolled devices. Trusted HTTPS also enables camera and microphone access in the browser.
 
-LAN HTTPS requires accounts and cannot be combined with `--local`. For Office collaboration on a LAN IP, [configure a Univer license](#licenses) that covers that address.
+The [LAN HTTPS listener](docs/guides/installation.md#https-on-a-private-ipv4-address) accepts private IPv4 addresses in `10.0.0.0/8`, `172.16.0.0/12`, and `192.168.0.0/16`. It requires accounts and cannot be combined with `--local`.
 
 ### Choose which apps to install
 
@@ -406,11 +406,27 @@ Additional scripts in [package.json](package.json): `pnpm covers`, `pnpm extensi
 
 Open Workspace source code is licensed under **Apache-2.0** ([LICENSE](LICENSE), [NOTICE](NOTICE), [decision 0085](docs/decisions/0085-apache-2-license.md)).
 
-Univer Office SDK packages (`@univerjs/*`, `@univerjs-pro/*`, `@univer-cli/*`) carry Univer's own license terms. This repository bundles the Univer development license from [univer-workspace](https://github.com/dream-num/univer-workspace) ([decision 0007](docs/decisions/0007-development-license.md)), which runs on `localhost` and `127.0.0.1` out of the box and rotates every 90 days (`pnpm license:sync`).
+### Univer Office SDK
 
-For LAN IPs, custom domains, or multi-node collaboration, upload the Univer `.zip` (`license.txt` and `licenseKey.txt`) or `.json` under **Admin → Apps → Office import and export**. Select **Verify and save license** and check which license is active. Host settings take precedence over the Admin upload. If prompted, [restart Office processes one node at a time](docs/guides/installation.md#configure-an-office-multi-node-license).
+**Univer provides a free Office license for Open Workspace** on `localhost`, `127.*`, `10.*`, `172.*`, and `192.*`. Multiple people can edit the same file together on one collaboration server.
 
-For a host-managed license, run `pnpm license:set ./license-univer.zip` in a source checkout or `ows license set --file ./license-univer.zip` with the server package. Use `pnpm license:status` to check expiry and host scope without printing secrets. Use `pnpm license:clear` to remove the override from the Git-ignored `.env.local` file.
+Open Workspace [requests and renews the free license automatically](docs/guides/installation.md#automatic-office-license). You can check the active license and its expiration date in **Admin → Apps → Univer Office settings**.
+
+If Univer is unreachable, Office keeps the current license until it expires. Without a valid license, Office falls back to the [bundled development license](docs/decisions/0007-development-license.md), which covers only `localhost` and `127.0.0.1`.
+
+You need a **multi-node license** to share editing sessions across collaboration servers. You can run [imports and exports on a separate machine](docs/guides/installation.md#run-office-conversions-on-a-separate-machine) with `--roles exchange` without adding a collaboration node.
+
+<details>
+<summary><strong>Manage a Univer license</strong></summary>
+
+- **Admin console.** In **Univer Office settings**, upload the ZIP (`license.txt` and `licenseKey.txt`) or JSON file issued by Univer and select **Verify and save license**. If prompted, [restart Office processes one node at a time](docs/guides/installation.md#configure-an-office-multi-node-license).
+- **Host configuration.** Run `pnpm license:set ./license-univer.zip` in a source checkout or `ows license set --file ./license-univer.zip` with the server package. Use `pnpm license:status` to inspect local settings and `pnpm license:clear` to remove the local override.
+- **License priority.** Host settings take precedence over an Admin upload. Either one disables automatic enrollment and renewal.
+- **Development fallback.** Maintainers use `pnpm license:sync` to refresh the bundled [development license](https://github.com/dream-num/univer-workspace) when it rotates every 90 days.
+
+</details>
+
+Univer Office SDK packages (`@univerjs/*`, `@univerjs-pro/*`, `@univer-cli/*`) are licensed under Univer’s own terms.
 
 ---
 

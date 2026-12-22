@@ -783,6 +783,7 @@ export default {
   "workspace.capability.drive.upload.start": "启动文件上传",
   "workspace.capability.exchange.collaboration.get": "查看协作状态",
   "workspace.capability.exchange.license.configure": "配置许可证",
+  "workspace.capability.exchange.license.refresh": "检查 Office 免费许可证更新",
   "workspace.capability.exchange.license.status": "查看许可证状态",
   "workspace.capability.forms.ai.draft": "用 AI 起草表单",
   "workspace.capability.forms.ai.suggest": "用 AI 推荐后续问题",

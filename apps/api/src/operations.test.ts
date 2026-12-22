@@ -148,9 +148,12 @@ for (const engine of ["sqlite", "postgres"] as const) {
     });
     assert.equal(report.backup.id, manifest.id);
     assert.deepEqual(report.applied.map((step) => step.type), ["authorization.access.changed", "audit"]);
+    let enrollments = 0;
     const restored = await accountsServer(context, {
       ...target, WORKSPACE_DATA: data, WORKSPACE_SECRET_KEY: secret, WORKSPACE_TESTING: "1", WORKSPACE_WORKER: "embedded", WORKSPACE_WORKER_INTERVAL: "50",
-    });
+      WORKSPACE_EXCHANGE_AUTOMATIC_LICENSE: "true",
+    }, undefined, { async outsideTransport() { enrollments++; throw new Error("Offline during restore test"); } });
+    await restored.server.app.listen({ host: "127.0.0.1", port: 0 });
     assert.ok((await restored.server.notes()).some((note) => note.includes("restored from a backup and is held")));
 
     // Every session asks to sign in again: Grace's, Ada's and the administrator's alike.
@@ -176,11 +179,20 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.deepEqual((await restored.database.access.grants("default", "drive.file", [budget.id])).filter((grant) => grant.subject.kind === "user" && grant.subject.id === "grace"), []);
     await new Promise((resolve) => setTimeout(resolve, 1_000));
     assert.deepEqual(hook.received, []);
+    const office = async () => (await restored.capability("exchange.license.status", {}, hedyAgain)).body;
+    const paused = await office();
+    assert.equal(paused.automatic, undefined);
+    assert.ok(!paused.machines[0].partialRoles.includes("worker"));
+    assert.equal(enrollments, 0);
 
     // Released: the waiting delivery goes out, Grace signs in, and the file stays closed to her.
     const released = await restored.capability("workspace.restore.release", { id: report.id }, hedyAgain);
     assert.equal(released.status, 200, JSON.stringify(released.body));
     assert.equal((released.body as RestoreReport).releasedBy, "hedy");
+    await until(() => enrollments, count => count === 1);
+    const active = await office();
+    assert.equal(active.machines[0].partialRoles, undefined);
+    assert.ok(active.automatic);
     await until(() => hook.received.length, (count) => count >= 1);
     assert.equal(JSON.parse(hook.received[0]!).type, "files.file.created");
     assert.notEqual((await restored.call("GET", routes.session, undefined, graceAgain)).body.principal, null);

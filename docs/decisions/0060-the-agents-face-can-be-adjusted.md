@@ -1,10 +1,10 @@
 # 0060 A person adjusts their agent's face within the one style; only pictures of their own are out
 
-Date: 2026-11-23. Status: accepted, by the owner's clarification of that day; point 1 superseded by [decision 0061](0061-the-agents-face-is-an-open-bot-avatar.md), which names what is adjusted on the new face. Amends point 1 of [decision 0058](0058-the-agents-face-is-gaze-and-alive.md); the rest of it stands.
+Date: 2026-11-23. Status: accepted; point 1 superseded by [decision 0061](0061-the-agents-face-is-an-open-bot-avatar.md), which names what is adjusted on the new face. Amends point 1 of [decision 0058](0058-the-agents-face-is-gaze-and-alive.md); the rest of it stands.
 
 ## Context
 
-Decision 0058 read the owner's request as "nobody changes an agent's face": every agent got the one style, Gaze, as drawn from its seed. The owner then said the request had been put too briefly and showed the style's own controls: a shape, a body color from a palette, the eyes, their spacing in five steps, their color in two, a draw at random and a reset. Those are meant to be the person's. What is out is a picture someone uploads, or another style, because neither would be alive.
+Decision 0058 gave every agent a face drawn from a seed in the Gaze style. That style also supports a shape, a body color from a palette, the eyes, their spacing in five steps, their color in two, a draw at random and a reset. Those are meant to be the person's. What is out is a picture someone uploads, or another style, because neither would be alive.
 
 ## Decision
 

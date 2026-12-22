@@ -70,21 +70,12 @@ A site's code is written by an agent and is treated as untrusted (SITE-10).
 
 A site needs no binding and then needs no Office module (SITE-03, SAT-06). With a binding, a page shows a sheet's data, changes it where the visitor may, and offers downloads where allowed.
 
-**The reference.** The supplement builds on "Univer's existing two-way binding". That is the Pages feature of the univer-workspace product, read in the owner's `workspace-dev` checkout on 2026-11-20. How it works there:
-
-- A page is an HTML file kept with the other files. Its elements declare what they are bound to: a cell to show, a cell that an input edits in both directions, a cell or a range a chart subscribes to. Scripts write through a small binding object and flush. A cell is addressed by document, sheet and position.
-- The page runs in a sandboxed frame with an opaque origin and no credentials. Around it sits a host that loads, for each source document, an **engine in the visitor's browser**: a workbook with the formula engine, joined to the collaboration service. A change on the page is a change in that workbook and goes out through collaboration; a change by anyone else arrives the same way; formulas are computed in the sheet and never rewritten in the page.
-- The host authorizes each source document for the visitor before loading it. A visitor who may not edit stays live and read-only; a write is refused with the reason. Where the host allows it, such a visitor can still try values: the engine then leaves collaboration and the changes stay in the browser, unsaved and said to be so.
-- Before a page is left, pending drafts and writes are committed and confirmed. An inspection view shows which cells each element is bound to. A validator checks a page's bindings before it is published.
-
-The parts that do this are a pre-release on Univer's insider registry, and this project uses only public releases ([decision 0005](../decisions/0005-public-releases-only.md)). So the binding is **built here on Univer's public API**, and the reference is followed for its design.
-
-**Two ways to serve bound data.** The reference loads the whole source document into the visitor's browser. That is right for a visitor who may read the source. It cannot serve a visitor who may see only a range (SITE-08), and it cannot keep a download to the bound fields (SITE-09), because the browser already holds everything. So there are two paths behind one contract:
+**Two ways to serve bound data.** Sites uses Univer's public API ([decision 0005](../decisions/0005-public-releases-only.md)). Loading a whole workbook in the browser requires permission to read the whole source. For a range grant (SITE-08) or a download limited to bound fields (SITE-09), the server must filter the data before it reaches the browser. Both paths use the same binding contract.
 
 | Path | For | How | Needs |
 | --- | --- | --- | --- |
 | On the server | Every visitor; the only path for a visitor who has a grant on the binding and not on the source | The bridge calls `sites.binding.query`, `mutate` and `export`. The server works on the sheet with the headless Univer it already has, checks the visitor, the site, the source and the range on every call, and answers with the bound cells and nothing else | Authorization (W5). Reading and downloading work on what exists today; a write is the visitor's own change through collaboration (W8) |
-| In the browser | A visitor who may read the whole source | The reference's way: an engine in the browser joined to collaboration, so values and formulas update as they change, and a visitor can try values without saving | The collaboration write path (W8) |
+| In the browser | A visitor who may read the whole source | An engine in the browser joined to collaboration, so values and formulas update as they change, and a visitor can try values without saving | The collaboration write path (W8) |
 
 The server path comes first: it enforces the range, it uses only packages that are installed, and it is what the supplement's capabilities describe. The browser path is added for liveness. Collaboration's write path (W8) is built, so writes from the server path go through it from the start, as the visitor's change.
 
@@ -140,4 +131,4 @@ A release fixes the source, the assets and the binding configuration, and by def
 
 **Media in Drive.** A Site's pictures, video and audio are Drive files the Site refers to by id, uploaded by its editors or an agent like any file; the draft holds only the references. Publishing checks that the publisher may share each referenced file with the Site's viewers (the file's `share` and `take_out` within policy), and the release records each one's version and serves it from the Sites origin to anyone who may see the Site, as a part of the release. A file changed in Drive later shows in the next release, not the published one.
 
-Open: whether the declarations in a page use the same names as the reference's, so that pages carry over; the domains for previews and published sites; which files and frameworks the first version states as supported.
+Open: which binding declarations to support when importing a page; the domains for previews and published sites; which files and frameworks the first version states as supported.

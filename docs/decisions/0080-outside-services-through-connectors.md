@@ -1,6 +1,6 @@
 # 0080 Outside services, search, and reading go strictly through administrator-connected connectors
 
-Date: 2026-12-07. Status: accepted, by the owner's supplementary requirements of 2026-12-07 (Requirement V, BP66). Reaffirms and completes [decision 0055](0055-connections-to-outside-services.md) and supersedes the separate `copilot_connectors` store introduced during BP29 under [decision 0073](0073-business-plus-scope.md).
+Date: 2026-12-07. Status: accepted (Requirement V, BP66). Reaffirms and completes [decision 0055](0055-connections-to-outside-services.md) and supersedes the separate `copilot_connectors` store introduced during BP29 under [decision 0073](0073-business-plus-scope.md).
 
 ## Context
 
@@ -8,13 +8,13 @@ Date: 2026-12-07. Status: accepted, by the owner's supplementary requirements of
 
 During BP29, a parallel store (`copilot_connectors`, `copilot.connector.*`, `WORKSPACE_CONNECTOR_PORT`) was introduced for CRM and code repositories. Maintaining two separate connector stores splits credentials, audience policies, residency checks, usage accounting, and audit trails across modules.
 
-Meanwhile, workspace assistants and research workflows increasingly need live web search, page extraction, and recurring external source monitoring. Shipping a built-in headless browser service, crawler, sandboxed code execution VM, or self-hosted meta-search engine inside Open Workspace would place scraping compliance (Terms of Service, `robots.txt`, copyright, rate-limiting) and high-risk sandbox maintenance directly onto every self-hosting organization.
+Workspace assistants and research workflows need web search, page extraction and recurring monitoring. Running a browser, crawler or search index would add infrastructure to each deployment.
 
 ## Decision
 
 1. **Web search, reading, and collection go only through third-party services connected via X6/X8.**
    - Administrators connect external search, extraction, CRM, code, and domain services over MCP (X8) or signed/authenticated HTTP connections (X6).
-   - The third-party service providers carry the legal and operational compliance burden (Terms of Service, `robots.txt`, copyright, crawling politeness, and rate limits).
+   - The selected service runs the collection process. Administrators configure the connector and review the provider's terms, access rules and rate limits for their use.
 2. **The workspace builds and ships none of the following:**
    - No browser automation service for agents.
    - No web crawler or scraper.
@@ -38,7 +38,7 @@ Meanwhile, workspace assistants and research workflows increasingly need live we
 ## Alternatives
 
 - **Keep `copilot_connectors` beside X6/X8 connectors:** Rejected because it fragments credential governance, DLP enforcement, residency checks, and auditing across two independent connector stacks, directly violating point 1 of [decision 0055](0055-connections-to-outside-services.md).
-- **Bundle a built-in crawler, headless browser, or SearXNG service:** Rejected because it shifts scraping/ToS/copyright liability onto self-hosting deployments and adds heavy operational infrastructure prohibited by [decision 0016](0016-heavy-work-optional-and-queued.md).
+- **Bundling a crawler, headless browser or search engine** would require additional services in the main installation, contrary to [decision 0016](0016-heavy-work-optional-and-queued.md).
 - **Turn the Workspace Agent into an open shell/browser agent:** Rejected because uncontrolled local code execution and web browsing violate the workspace's bounded capability security model; users who need an open agent connect one externally through OAuth-gated MCP or CLI.
 
 ## Consequences

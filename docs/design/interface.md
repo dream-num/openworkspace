@@ -1,6 +1,6 @@
 # A replaceable interface
 
-*Answers MOD-01, MOD-02, EXT-01, EXT-02 and EXT-10, and the owner's direction of 2026-11-20: the workspace must be able to wear more than one interface, and a company must be able to make it its own.*
+*Answers MOD-01, MOD-02, EXT-01, EXT-02 and EXT-10. The workspace must be able to wear more than one interface, and a company must be able to make it its own.*
 
 The [architecture](../architecture.md#18-the-default-client) says the interface is replaceable and the backend never assumes it. This document says what "replaceable" is made of on the client: which parts of the interface can change, what stays the same underneath, and how far a company can go with configuration, with a package, and with a client of its own. It is a target. [Section 10](#10-today) says where the code stands.
 

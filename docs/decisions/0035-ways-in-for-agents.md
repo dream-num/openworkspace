@@ -1,17 +1,10 @@
 # 0035 Ways in for agents: MCP for every agent, the command line for agents with a shell, toolsets, skills from the server, errors with a hint
 
-Date: 2026-11-21. Status: accepted for the direction, by the owner's question of that day; formats are proposed.
+Date: 2026-11-21. Status: accepted for the direction. Formats are proposed.
 
 ## Context
 
-The owner asked whether agents should reach the workspace by MCP or by the command line, pointed to Univer Workspace's reference implementations of both, and asked what agents should do with errors ([requirements-agent-friendly.md](../requirements-agent-friendly.md), version 1.4). Decision 0028 already makes both from one catalog. Univer Workspace (its repository's `apps/cli`, `apps/mcp` and their designs) went this way:
-
-- its command line, `uvw`, is written for agents first: no prompt ever, a login in two steps without polling, `--json` everywhere, exit code 4 for "sign in", skills shipped with the command line and read with `uvw skills get`, no global default that concurrent agents could overwrite;
-- its remote MCP server came later, because most of its users' agents (in chat apps, on phones) have no shell: an address and one sign-in, no install;
-- tools are grouped in toolsets chosen in the address (`core` by default), annotated, in a fixed order, with short descriptions that lead with the key point;
-- errors are `isError` with `{code, message, detail}`, a sign-in that failed is HTTP 401 rather than a tool error, a missing scope names the scope, and a write with an unknown result asks for a retry with the same idempotency key;
-- results are cut at 100,000 characters with a cursor; binaries are links;
-- skills reach MCP clients through the MCP skills extension, with a tool that reads the same bytes for clients without it, and server instructions carry the rules for clients that read neither.
+Some agents have a shell and can run commands in scripts or CI. Others need a remote endpoint. Both need the same capabilities, guidance and error handling so they can recover from a failed request without repeating a write. See the [agent requirements](../requirements-agent-friendly.md) and decision 0028.
 
 ## Decision
 
@@ -20,7 +13,7 @@ The owner asked whether agents should reach the workspace by MCP or by the comma
 3. **Guidance from the server**, versioned with it: server instructions, MCP skills with a fallback tool, and `openworkspace skills get` on the command line, from the same files.
 4. **One error shape everywhere**: `code`, `message`, `detail`, `hint`, `retryable`, `retryAfter`; 401 for sign-in on MCP and exit code 3 on the command line, as X2 already has; unknown results retried with the same idempotency key.
 5. **Results that fit**: cut at 100,000 characters with a cursor, binaries as download addresses.
-6. **Not taken from it**: Univer Workspace runs code a model writes on its server; decision 0002 keeps this workspace from doing so. Its personal access tokens that never expire are not followed either: tokens here are OAuth grants that an organization can limit and revoke (decision 0023).
+6. **Execution and access.** Agents use the workspace's declared tools. The server does not execute code submitted by clients (decision 0002). Organizations can restrict and revoke OAuth grants (decision 0023).
 
 ## Consequences
 

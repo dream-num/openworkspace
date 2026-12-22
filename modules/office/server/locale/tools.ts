@@ -11,7 +11,7 @@ import type { Capability } from "@open-workspace/server-core/capabilities";
 import { callerOf, type Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
 import { ToolInputError, kinds } from "../tools/define.ts";
-import { withUniver } from "../tools/headless.ts";
+import { withUniver, type HeadlessLicense } from "../tools/headless.ts";
 import { openWorkbook, previewOf } from "../tools/sheets.ts";
 import { readCsv, type CsvReading } from "./csv.ts";
 import type { OfficeRepository } from "./repository.ts";
@@ -151,7 +151,7 @@ export interface LocaleToolsOptions {
   locales: DocumentLocales;
   repository: OfficeRepository;
   events?: Events;
-  license: string;
+  license: HeadlessLicense;
   fileOf(context: ExecutionContext, given: string, ...kinds: string[]): Promise<WorkspaceFile>;
 }
 

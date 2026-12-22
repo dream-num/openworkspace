@@ -5,17 +5,17 @@ Date: 2026-12-06
 Main document: [Open Workspace architecture requirements](requirements.md) v1.2
 For: identity, authorization, every module's capabilities, Copilot and the Workspace Agent, Office, the protocols, the command line, automation, testing
 
-Written in English from the owner's statement of 2026-11-26 on permissions for agents inside and outside the workspace, with the lead's review and the owner's answers of the same day (section 11). It extends [decision 0042](decisions/0042-agent-permissions.md) (the levels of the agent's rules), [decision 0056](decisions/0056-service-accounts-and-consent.md) (service accounts and consent) and [the requirements that make every app usable by programs and agents](requirements-agent-friendly.md). The choices it rests on are recorded in [decision 0069](decisions/0069-agent-delegation-and-confirmations.md).
+The 2026-11-26 specification extends [decision 0042](decisions/0042-agent-permissions.md) (the levels of the agent's rules), [decision 0056](decisions/0056-service-accounts-and-consent.md) (service accounts and consent) and [the requirements that make every app usable by programs and agents](requirements-agent-friendly.md). The choices it rests on are recorded in [decision 0069](decisions/0069-agent-delegation-and-confirmations.md).
 
-Version 1.1, of the same day, adds section 12 with AGP-080 to AGP-091 and AGP-AT-07 to AGP-AT-09: the owner accepted the lead's proposal for one open way to bring outside agents and tools in, met first in the workspace's own Chat and then in outside chat platforms ([decision 0070](decisions/0070-outside-agents-and-tools-in-places.md)).
+Version 1.1 (2026-11-26), adds section 12 with AGP-080 to AGP-091 and AGP-AT-07 to AGP-AT-09: one open way to bring outside agents and tools in, met first in the workspace's own Chat and then in outside chat platforms ([decision 0070](decisions/0070-outside-agents-and-tools-in-places.md)).
 
-Version 1.2, of the same day, changes AGP-011: the owner answered that a person's own Workspace Agent is not granted item by item (section 11, item 17).
+Version 1.2 (2026-11-26), changes AGP-011: a person's own Workspace Agent is not granted item by item (section 11, item 17).
 
-Version 1.3, of 2026-11-27, says in AGP-023 how the consent page's boxes start, and adds the owner's answers on trusting the command line's terminal and on those boxes (section 11, items 23 and 24).
+Version 1.3, of 2026-11-27, says in AGP-023 how the consent page's boxes start, and clarifies terminal trust and the consent defaults (section 11, items 23 and 24).
 
-Version 1.4, of 2026-11-28, adds the owner's answers on who sees what merging an agent's worktree would make and who may read the worktree (section 11, items 25 and 26), and on chat platforms whose statement of who spoke does not cover the message: what such a mention may do, and where its answer goes (section 11, items 27 and 28, and section 13.1).
+Version 1.4, of 2026-11-28, clarifies who sees what merging an agent's worktree would make and who may read the worktree (section 11, items 25 and 26). For chat platforms whose identification of the speaker does not cover the message, it defines what a mention may do and where the answer goes (section 11, items 27 and 28, and section 13.1).
 
-Version 1.5, of 2026-12-06, revises section 7 (`AGP-050` to `AGP-053`) and `AGP-AT-04` per the owner's second supplementary requirements of 2026-12-06 (Part N, `BP60`): unified pending changes across Office worktrees and AP3 requests, initiation-based defaults with two narrowing configuration settings alongside the strict per-document review switch, one-click confirmation with server-computed facts, mandatory detail review for high-impact changes, provenance and prompt-injection detection, decision labels fed into learning capture, and worktree staleness, sibling re-sync and storage quota accounting.
+Version 1.5, of 2026-12-06, revises section 7 (`AGP-050` to `AGP-053`) and `AGP-AT-04` under the second supplement (Part N, `BP60`): unified pending changes across Office worktrees and AP3 requests, initiation-based defaults with two narrowing configuration settings alongside the strict per-document review switch, one-click confirmation with server-computed facts, mandatory detail review for high-impact changes, provenance and prompt-injection detection, decision labels fed into learning capture, and worktree staleness, sibling re-sync and storage quota accounting.
 
 What follows are requirements to implement and accept, not a description of code. Ids, names and protocols are proposals and may change as long as their meaning is kept.
 
@@ -244,9 +244,9 @@ A person's conversations in Copilot, a person's agent working on its own and the
 
 **AGP-AT-09 A chat platform's connector.** Run for each platform's connector: a delivery whose signature does not verify makes nothing; the same delivery twice makes one task; a speaker who has not linked their account gets the way to sign in and nothing else; for two linked speakers AGP-AT-03 holds in that platform; the contract tests of the connector's interface pass, and what the platform lacks is reported as unsupported.
 
-## 11. The owner's answers
+## 11. Permission decisions
 
-The owner accepted the statement of 2026-11-26 and the lead's review, with these answers:
+These decisions clarify the 2026-11-26 requirements.
 
 1. Decision 0042's levels and rule values are the ones used here; "confirm each time" is its "ask first".
 2. An organization's agent has two checks, not three (AGP-012).
@@ -354,7 +354,7 @@ Each with the proposal the documents follow until answered:
 
 ## 13. How the packages were brought together
 
-Three arrangements were made by the lead while AP1, AP2, AP6 and AP8 were brought together (2026-11-27), so that what apps did before these packages still works. The owner answered each on 2026-11-27 (section 11, items 18 to 20), so they are settled as written here.
+The compatibility rules below preserve existing app behavior across AP1, AP2, AP6 and AP8 (2026-11-27, section 11, items 18 to 20).
 
 1. **A request for scopes alone gets one item for all its scopes cover.** An app that asks for `read` and `write` and names no `authorization_details` is given one item for everything those scopes allow, for the organization's default duration; it is listed with the app's other items, ends, and is revoked like any other (AGP-023). The consent page shows it as an item the person may untick. Without it every MCP client that does not yet speak RFC 9396 would be refused each call. An app that names its acts and resources gets exactly those, and no item for the rest.
 2. **Who is asked first.** Until confirmations existed, a rule nobody set asked neither an app nor a service account. With confirmations (AGP-031, AP3):
@@ -363,9 +363,9 @@ Three arrangements were made by the lead while AP1, AP2, AP6 and AP8 were brough
    - **Where a level did set "ask first", a service account is asked, and the confirmation goes to those who manage it**: the member who answers for it (decision 0056), then the organization's administrators (AGP-033). The refusal says `ask_admin` and carries the request's id.
 3. **Work an app started stays the app's.** A step of a queued task that names no app runs under the task's delegation and is checked as that app. Work a module queues itself, a scheduled report or a notice's delivery, has no admitted reach to stay within: each call it makes is checked against the grants and access as they stand then (AGP-071). The steps of a flow that a person's own agent started are the flow's: the agent's rule decided when the run started, and the steps are not asked about one by one.
 
-### 13.1 Settled by the owner on 2026-11-27
+### 13.1 Settled on 2026-11-27
 
 - **What a person asked for themselves is not asked back.** A mention a chat platform signed for a speaker who linked their account (AGP-060) is that person's own asking: queuing their agent's run for it needs no confirmation, while a rule that forbids still forbids.
-- **Unless the platform does not prove who spoke with the message** (the owner, 2026-11-28; section 11, items 27 and 28). Where a connector declares its speaker's statement unsigned (`speakerSigned` false: Microsoft Teams, Google Chat, DingTalk's HTTP mode), each act of the person's agent that writes, sends or deletes, and each read that sends their data to an outside service, waits for that person's own yes on the private task page, whatever their rules allow; a speaker the platform does not place in the conversation makes nothing; and an answer that used the person's data goes to them alone, the thread showing only that it was answered privately, until they choose to post it to the conversation themselves.
-- **The answer goes back where it was asked without asking again.** The reply of an outside bot for a linked speaker (`identity.platform.mention.reply`), posted in the thread where that person made the mention, counts as their own asking and is not confirmed again: it goes to the person who asked, in the conversation they are in. Posting anywhere else, or anything else the run does outside the workspace, is asked about as any act is. Safe and easy to use at once was the owner's aim.
+- **Unless the platform does not prove who spoke with the message** (2026-11-28, section 11, items 27 and 28). Where a connector declares its speaker's statement unsigned (`speakerSigned` false: Microsoft Teams, Google Chat, DingTalk's HTTP mode), each act of the person's agent that writes, sends or deletes, and each read that sends their data to an outside service, waits for that person's own yes on the private task page, whatever their rules allow; a speaker the platform does not place in the conversation makes nothing; and an answer that used the person's data goes to them alone, the thread showing only that it was answered privately, until they choose to post it to the conversation themselves.
+- **The answer goes back where it was asked without asking again.** The reply of an outside bot for a linked speaker (`identity.platform.mention.reply`), posted in the thread where that person made the mention, counts as their own asking and is not confirmed again: it goes to the person who asked, in the conversation they are in. Posting anywhere else, or anything else the run does outside the workspace, is asked about as any act is.
 - **An administrator's own agent administers, confirmed once for a whole plan.** A person's own Workspace Agent acting for an administrator may call administration capabilities whether or not the organization opened administration to outside programs (`workspace.mcpAdministration`, which keeps governing outside apps only). It does not ask about each act: it shows the administrator the whole set of administration acts it means to make (the plan of a runbook, with each act and its effect), the administrator reviews and approves the set once, and the approved set runs, each act still under the administrator's access and the levels' rules and each recorded; anything outside the approved set is asked about again. This holds in a conversation of the administrator with their own agent, there and then; working on its own, in a mention's task or as a flow's step, the agent is not offered administration. A person's own agent asks through the request service, as an app does: a confirmation of one act, a proposal, or a plan, each decided by the person signed in; an app cannot give its person's answer (AGP-035).

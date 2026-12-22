@@ -1,10 +1,10 @@
 # 0042 What an agent may do is set at four levels, each above the next, and the strictest rule wins
 
-Date: 2026-11-22. Status: accepted, by the owner's request and answers of that day; amended on 2026-12-05 by [decision 0074](0074-departments.md) (department layer added, W16 group administrator role removed, group layer holds ordered IT exceptions, safety-floor settings retain the tighten-only guarantee).
+Date: 2026-11-22. Status: accepted; amended on 2026-12-05 by [decision 0074](0074-departments.md) (department layer added, W16 group administrator role removed, group layer holds ordered IT exceptions, safety-floor settings retain the tighten-only guarantee).
 
 ## Context
 
-[Decision 0032](0032-workspace-agent.md) gave the Workspace Agent three levels of autonomy, chosen by its person under a ceiling or a fixed level an organization sets for everyone or a group. The owner asked for more: administrators set what agents may do, each person configures their own agent within that, and "each level of administrators above has the greater priority". Asked, the owner chose four levels, the deployment, the organization, a group with administrators of its own, and the person; and that when a person's groups differ, the strictest rule wins.
+[Decision 0032](0032-workspace-agent.md) gave the Workspace Agent three levels of autonomy, chosen by its person under a ceiling or a fixed level an organization sets for everyone or a group. Administrators need to set limits on what agents may do, and each person configures their agent within those limits. The four levels, in descending priority, are the deployment, the organization, a group with its own administrators, and the person. When a person's groups differ, the strictest rule wins.
 
 The organization module has groups but no administrators of a group; the configuration service already composes hard limits and preferences separately, with locks and narrowing (CFG-04, [decision 0012](0012-settings-and-secrets.md)); the authorization service answers what the agent's person may do (W5); the agent's runtime asks before every tool call ([decision 0041](0041-agent-runtime-pi.md)).
 

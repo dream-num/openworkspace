@@ -27,6 +27,35 @@ function setup(change: Partial<QueueDefinition> = {}, contextOf?: (task: { actor
 }
 const kind = (run: TaskKind["run"], change: Partial<TaskKind> = {}): TaskKind => ({ kind: "test.thing.do", queue: "work", description: "Does a thing.", run, ...change });
 
+test("a dedicated process takes only its queue, and ordinary workers wait for its reservation to end", async () => {
+  const repository = memoryTasks();
+  let reserved = true;
+  const dedicated = createTasks({ repository, onlyRole: "exchange", canClaim: async role => role === "exchange" && reserved });
+  const general = createTasks({ repository, canClaim: async () => !reserved });
+  const runs: string[] = [];
+  for (const [owner, tasks] of [["general", general], ["dedicated", dedicated]] as const) {
+    tasks.defineQueue(queue());
+    tasks.defineQueue(queue({ name: "convert", dedicatedRole: "exchange" }));
+    tasks.define(kind(async () => { runs.push(owner + ".work"); }));
+    tasks.define(kind(async () => { runs.push(owner + ".convert"); }, { kind: "test.convert", queue: "convert" }));
+  }
+  await general.enqueue("test.thing.do", {}, ada);
+  await general.enqueue("test.convert", {}, ada);
+  await dedicated.tick();
+  await dedicated.idle();
+  assert.deepEqual(runs, ["dedicated.convert"]);
+  await general.enqueue("test.convert", {}, ada);
+  await general.tick();
+  await general.idle();
+  assert.deepEqual(runs, ["dedicated.convert", "general.work"]);
+  reserved = false;
+  await dedicated.tick();
+  await dedicated.idle();
+  await general.tick();
+  await general.idle();
+  assert.deepEqual(runs, ["dedicated.convert", "general.work", "general.convert"]);
+});
+
 test("only an internal refresh awaiting its first lease can cover a later change", async () => {
   const { tasks, repository } = setup();
   tasks.define(kind(async () => { await nextTurn(); }));

@@ -5,7 +5,7 @@ Date: 2026-11-21
 Main document: [Open Workspace architecture requirements](requirements.md) v1.2; [requirements-rtc-meet.md](requirements-rtc-meet.md) for meeting minutes
 For: product, front end and back end, the Calendar and to-do modules, Meet's minutes, Copilot and agents, testing
 
-Written in English from the owner's draft of 2026-11-21, which was in Chinese, and completed with the owner's answers of the same day: calendars and to-dos are kept in the workspace's own database; an action item drawn from minutes waits for its owner's confirmation, or the organizer's when it names no owner; and agents will later take to-dos over in three ways, by doing them, by managing the list, and by confirming what rules allow. Version 1.1, of the same day, adds the owner's further answers: a due date can carry a time and the calendar shows it; repeating to-dos, steps inside a to-do and related members picked with @ are in the first release, the @ being the workspace's shared mention ([requirements-people-and-mentions.md](requirements-people-and-mentions.md)); Tasks is reached from Calendar's switch, without a tile of its own; and the agents of section 3.5 are each person's Workspace Agent ([requirements-workspace-agent.md](requirements-workspace-agent.md)). The choices are recorded in [decision 0029](decisions/0029-calendar-and-todos.md), the design in [modules/calendar/DESIGN.md](../modules/calendar/DESIGN.md) until the `todos` module has its own, and the packages L1 to L4 in the [roadmap](roadmap.md#calendar-and-to-dos).
+Calendars and to-dos are kept in the workspace's own database; an action item drawn from minutes waits for its owner's confirmation, or the organizer's when it names no owner; and agents will later take to-dos over in three ways, by doing them, by managing the list, and by confirming what rules allow. Version 1.1 (2026-11-21), clarifies that a due date can carry a time and the calendar shows it; repeating to-dos, steps inside a to-do and related members picked with @ are in the first release, the @ being the workspace's shared mention ([requirements-people-and-mentions.md](requirements-people-and-mentions.md)); Tasks is reached from Calendar's switch, without a tile of its own; and the agents of section 3.5 are each person's Workspace Agent ([requirements-workspace-agent.md](requirements-workspace-agent.md)). The choices are recorded in [decision 0029](decisions/0029-calendar-and-todos.md), the design in [modules/calendar/DESIGN.md](../modules/calendar/DESIGN.md) until the `todos` module has its own, and the packages L1 to L4 in the [roadmap](roadmap.md#calendar-and-to-dos).
 
 What follows are requirements to implement and accept, not a description of code. Ids, names and protocols are proposals and may change as long as their meaning is kept.
 
@@ -99,7 +99,7 @@ A to-do is seen by its owner, the one who made or assigned it, and its related m
 
 ### 3.5 Agents take over, later
 
-The owner asked for all three. Each person's Workspace Agent does them ([requirements-workspace-agent.md](requirements-workspace-agent.md)), within the autonomy its person and the organization allow (WSA-011); they come after the first release.
+Each person's Workspace Agent handles all three ([requirements-workspace-agent.md](requirements-workspace-agent.md)), within the autonomy its person and the organization allow (WSA-011); they come after the first release.
 
 **CAL-040 P1 An agent does a to-do**
 A person hands a to-do to an agent, "draft the weekly report", say. The agent works on it as a task under the person's delegation, narrowed to what the to-do needs, as CHAT-101 says; the to-do shows that the agent is working, waiting for input or done, and links what it made. The person looks at the result and finishes the to-do; an agent never finishes a to-do it did by itself unless the person's rule says so.
@@ -123,7 +123,7 @@ The person sets rules for pending to-dos that may be confirmed without them, suc
 
 | Id | Scenario | What must be observed |
 | --- | --- | --- |
-| LAT-01 | The owner's example: an agent draws "Finish the weekly report by Friday" from minutes; the person confirms it; plans it on Thursday 14:00–15:00; finishes it in the calendar; switches to Tasks | Friday shows the Due mark; Thursday shows the block; after finishing in the calendar, Tasks shows the same to-do done; its source opens the original minutes at the action item |
+| LAT-01 | An agent draws "Finish the weekly report by Friday" from minutes; the person confirms it; plans it on Thursday 14:00–15:00; finishes it in the calendar; switches to Tasks | Friday shows the Due mark; Thursday shows the block; after finishing in the calendar, Tasks shows the same to-do done; its source opens the original minutes at the action item |
 | LAT-02 | A pending to-do is confirmed without a date | It is in the list without a date, nowhere in the calendar; giving it a date later shows the Due mark |
 | LAT-03 | The block is dragged from Thursday 14:00 to Wednesday 10:00, then stretched to two hours | The planned time changes; the due date stays Friday |
 | LAT-04 | The due date is moved from Friday to Wednesday in the panel | The Due mark moves to Wednesday; the block stays on Thursday and is marked as after the due date |
@@ -158,9 +158,9 @@ The person sets rules for pending to-dos that may be confirmed without them, suc
 
 ## 7. Settled
 
-By the owner, 2026-11-21: a due date may carry a time, and the calendar shows it; repeating to-dos, steps and related members picked with @ are in the first release; the @ is a capability every app shares; Tasks has no launcher tile and is switched to from Calendar; Google Calendar's Tasks view is measured when L2 starts.
+The 2026-11-21 requirements allow a due date to include a time shown on the calendar. The first release includes repeating to-dos, steps and related members selected with the shared @mention picker. The original design opened Tasks through Calendar without a launcher tile and called for measuring Google Calendar's Tasks view at the start of L2.
 
 ## 8. Open
 
-- **Syncing out.** CalDAV for events and to-dos (VTODO), and connecting Google's and Microsoft's calendars, after the first release, as the owner chose to keep them in the workspace's own database first.
+- **Syncing out.** CalDAV for events and to-dos (VTODO), and connecting Google's and Microsoft's calendars, after the first release. The first release uses the workspace's own database.
 - **Comments on a to-do** by its related members. Proposed P1, on the same comments as documents'.

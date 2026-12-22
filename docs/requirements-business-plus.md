@@ -8,7 +8,7 @@ This supplement defines how a release measures its coverage of Google Workspace 
 | BPP-002 | P0 | Record each row as `done`, `partial`, `missing`, or `out of scope`. Completion means every row is done or has an owner-approved exclusion with a reason and a decision link. Domain, tier, scale and entitlement restrictions belong with the feature. |
 | BPP-003 | P0 | Run the parity evidence check in `pnpm check`. A completed row must identify registered capabilities and an actual end-to-end scenario. A stale or absent reference fails verification. |
 
-The owner accepts AI parity by the outcome available with a company-selected model. Record vendor-specific differences with the feature and verify the user workflow. [Owner decision](https://github.com/dream-num/openworkspace/issues/525#issuecomment-7235518878)
+Assess AI parity by the outcome available with a company-selected model. Record vendor-specific differences with the feature and verify the user workflow. [AI parity criteria](https://github.com/dream-num/openworkspace/issues/525#issuecomment-7235518878)
 
 ## Acceptance
 
@@ -320,7 +320,7 @@ WCAG 2.2 Level AA compliance across every workspace application for keyboard use
 
 ## Security review (BP49)
 
-Self-review of the workspace server, identity, authorization, storage, protocol adapters, and client boundaries against OWASP ASVS v4.0.3 Level 2, with all discovered gaps fixed in code and an automated regression suite so the installation is ready for the owner's chosen outside reviewer (#1154).
+Self-review of the workspace server, identity, authorization, storage, protocol adapters, and client boundaries against OWASP ASVS v4.0.3 Level 2, with all discovered gaps fixed in code and an automated regression suite so the installation is ready for external review (#1154).
 
 | Id | Priority | Requirement |
 | --- | --- | --- |
@@ -458,7 +458,7 @@ BP36 completes Business Plus parity for Workspace Studio workflow authoring and 
 
 ## Stored data survives every upgrade from the first trial version (BP45)
 
-From the first trial version onward ([decision 0075](decisions/0075-trial-internet-stored-data-imports-data-nodes.md), wave 2 before the internal trial), everything people saved must open cleanly after every upgrade, guarded by four live CI checks on every pull request. Complete organization export/import is not the upgrade path. Programmatic interfaces (HTTP API, events, capabilities) remain free to evolve before the first public release and freeze at the v1.0 release tag (`#1153`).
+From the first trial version onward ([decision 0075](decisions/0075-trial-internet-stored-data-imports-data-nodes.md)), everything people saved must open cleanly after every upgrade, guarded by four live CI checks on every pull request. Complete organization export/import is not the upgrade path. Programmatic interfaces (HTTP API, events, capabilities) remain free to evolve before the first public release and freeze at the v1.0 release tag (`#1153`).
 
 | Id | Priority | Requirement |
 | --- | --- | --- |
@@ -552,7 +552,7 @@ BP24 delivers Business Plus Mail AI parity across group D3 of the [matrix](parit
 
 ## Mail deliverability (BP42)
 
-Live DNS verification, copy-paste DNS records, spam/refusal risk diagnostics, and outbound diagnostic test sends so a company's self-hosted `open-workspace-mail` domain reaches Gmail, Microsoft 365, and other internet mailboxes reliably without landing in spam. Built and verified against an injectable DNS resolver and local mail stand-ins; live public-domain delivery acceptance against real external mailboxes awaits the owner's public domain (`#1155`, `#1156`).
+Live DNS verification, copy-paste DNS records, spam/refusal risk diagnostics, and outbound diagnostic test sends so a company's self-hosted `open-workspace-mail` domain reaches Gmail, Microsoft 365, and other internet mailboxes reliably without landing in spam. Built and verified against an injectable DNS resolver and local mail stand-ins; live public-domain delivery acceptance against real external mailboxes awaits a public test domain (`#1155`, `#1156`).
 
 | Id | Priority | Requirement |
 | --- | --- | --- |
@@ -564,7 +564,7 @@ Live DNS verification, copy-paste DNS records, spam/refusal risk diagnostics, an
 ### Acceptance
 
 - **DLV-AT-01** On both SQLite and PostgreSQL, over HTTP and MCP (with `workspace.mcpAdministration`), an organization administrator queries `mail.deliverability.records`, runs `mail.deliverability.check` against deterministic fake DNS records covering healthy passing domains as well as every malformed/failing case (missing/private MX, multiple SPF records, >10 SPF lookups, `+all`/`?all`, revoked/mismatched DKIM, missing/multiple/`p=none` DMARC, PTR/FCrDNS mismatch, missing MTA-STS/TLS-RPT), runs `mail.deliverability.test` against the local `open-workspace-mail` and loopback SMTP gateway stand-ins, and verifies invalid domains are refused (`400`), non-administrators are refused (`403`), unauthenticated callers are refused (`401`), and an administrator of another organization cannot check or test-send for this organization's domain (`403`).
-- **DLV-AT-02** In Chrome at 1440×900 and 390×844 (in English and Simplified Chinese), an administrator opens Admin › Apps › Mail › **Deliverability & DNS**, selects a domain, views copy-paste DNS records, runs a live DNS check against injected fake DNS fixtures showing `Pass / Warning / Fail` rows and remediation warnings, and executes a diagnostic test send with zero horizontal overflow. Live delivery to external Gmail and Microsoft 365 mailboxes awaits the owner's public domain (`#1155`, `#1156`).
+- **DLV-AT-02** In Chrome at 1440×900 and 390×844 (in English and Simplified Chinese), an administrator opens Admin › Apps › Mail › **Deliverability & DNS**, selects a domain, views copy-paste DNS records, runs a live DNS check against injected fake DNS fixtures showing `Pass / Warning / Fail` rows and remediation warnings, and executes a diagnostic test send with zero horizontal overflow. Live delivery to external Gmail and Microsoft 365 mailboxes awaits a public test domain (`#1155`, `#1156`).
 
 [Package](roadmap.md#business-plus-parity) · [Workspace mail](guides/workspace-mail.md) · [Switch a mail domain to Open Workspace Mail](guides/mail-cutover.md)
 
@@ -1274,7 +1274,7 @@ Prepares Open Workspace for public Phase 1 release: Apache-2.0 source licensing,
 
 | Id | Priority | Requirement |
 | --- | --- | --- |
-| RDY-BP-001 | P0 | **Apache-2.0 source license (`RD.1`, `BP72`, [decision 0085](decisions/0085-apache-2-license.md)).** Commits root `LICENSE` (Apache-2.0 text) and `NOTICE`, sets `"license": "Apache-2.0"` across every workspace package's `package.json`, states in `README.md` that Univer packages are licensed separately ([decision 0007](decisions/0007-development-license.md)), and leaves commercial terms, production Univer license acquisition, and contribution terms to the owner. |
+| RDY-BP-001 | P0 | **Apache-2.0 source license (`RD.1`, `BP72`, [decision 0085](decisions/0085-apache-2-license.md)).** Commits root `LICENSE` (Apache-2.0 text) and `NOTICE`, sets `"license": "Apache-2.0"` across every workspace package's `package.json`, and states in `README.md` that Univer packages are licensed separately ([decision 0007](decisions/0007-development-license.md)). |
 | RDY-BP-002 | P0 | **Security process, signed SBOM releases, and EU CRA runbook (`RD.2`, `BP72`).** Adds root `SECURITY.md` (GitHub Private Vulnerability Reporting, support policy, coordinated advisory disclosure), publishes a concise EU CRA response runbook (`docs/guides/security-response.md`, covering 24-hour early warning for actively exploited vulnerabilities from 2026-09-11 and 2027-12-11 obligations), generates a machine-readable CycloneDX/SPDX SBOM from the lockfile in CI, and signs release artifacts and container images. |
 | RDY-BP-003 | P0 | **Four-week team trial and in-product `"Send feedback"` (`RD.3`, `BP82`).** Supports four consecutive weeks of daily team use on a trial installation with a model configured plus a second model-free organization (`Z.14`), and adds an account-menu `"Send feedback"` entry attaching the current page and a user-editable screenshot to create a `feedback`-labelled issue carrying zero personal data unless included by the reporter. |
 | RDY-BP-004 | P0 | **Localized in-product Help Centre and onboarding guides (`RD.4`, `BP82`).** Ships an in-product Help Centre for members and administrators translated like the interface (`en` and `zh-CN`), leading with Open Workspace's concepts (secretary, pending changes, attention, decisions & briefs, approvals, flows, connections), plus a first sign-in guide for members and a first set-up guide for administrators alongside `BP58` quick start. |

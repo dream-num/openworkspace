@@ -6,7 +6,7 @@ Date: 2026-11-23. Status: accepted.
 
 A workspace runs either without accounts, as one person's own, or with an OpenID Connect provider that signs people in ([guides/accounts.md](../guides/accounts.md)). Accounts, members, organizations and permissions are the workspace's own in both cases; only proving who someone is was left to a provider. A team that installs the workspace for itself has no provider, so it could neither make the administrator's account in the first run nor invite a partner ([requirements-first-run.md](../requirements-first-run.md)).
 
-The owner had expected an account system to come with the workspace. Shown on 2026-11-23 what exists and the two ways to fill the gap, sign-in built into the identity module or a bundled sign-in service, with a proposal for each open point, the owner agreed with the proposals.
+The workspace needs a built-in account system. Sign-in could live in the identity module or in a bundled service.
 
 ## Decision
 

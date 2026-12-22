@@ -1,6 +1,6 @@
 # 0100 Embedded keyword search and native engines
 
-Date: 2026-12-11. Status: proposed. Extends [0031](0031-knowledge.md) and [0006](0006-chat-and-meet-built-here.md).
+Date: 2026-12-11. Status: implemented. The [installation settings](../guides/installation.md#settings) describe the embedded default and database fallback. Extends [0031](0031-knowledge.md) and [0006](0006-chat-and-meet-built-here.md).
 
 ## Context
 

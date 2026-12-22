@@ -104,7 +104,7 @@ export function collaborationNodes(service: UniverCollabService, bus: Bus | unde
       mode = "refused";
       // Tickets on the bus still let a session open on whichever machine the WebSocket reaches.
       endpoint = new UniverCollabEndpoint(service, { ticketStore });
-      options.log(service.license.nodesLimit === 1 ? "Collaboration runs without the bus between machines: the Univer license is for one node." : "The Univer SDK refused shared collaboration on this node. Local editing remains available.");
+      options.log(service.license.nodesLimit === 1 ? "The Univer license permits one collaboration server. A separate exchange server can share its stores." : "The Univer SDK refused shared collaboration on this node. Local editing remains available.");
     }
   } else endpoint = new UniverCollabEndpoint(service, { ticketStore });
 
@@ -134,8 +134,8 @@ export function collaborationNodes(service: UniverCollabService, bus: Bus | unde
     notes(): string[] {
       const limit = service.license.nodesLimit;
       if (mode === "refused") {
-        if (limit !== 1) return ["The Univer SDK refused shared collaboration on this machine. Check the shared bus and the SDK license report in Admin › Apps › Office import and export."];
-        return [`Collaboration on several machines needs a Univer license for several nodes; the one in use is for one, so the free tier's limits apply: each document is edited on one collab machine, and changes made on another reach open editors late. Set one in Admin › Apps › Office import and export or with \`ows license set\` and start the machines again.`];
+        if (limit !== 1) return ["The Univer SDK refused shared collaboration on this machine. Check the shared bus and the SDK license report in Admin › Apps › Univer Office settings."];
+        return [`Sharing rooms across collaboration servers needs a Univer license for several nodes. A single collaboration server can run alongside a dedicated exchange server. To add collaboration servers, upload a multi-node license in Admin › Apps › Univer Office settings or use \`ows license set\` and start the machines again.`];
       }
       if (mode === "several" && endpoint.license.nodes.status !== "normal") {
         return [`This collab machine is beyond the ${limit ?? ""} nodes the Univer license allows (${endpoint.license.nodes.status}): new collaboration sessions will be refused once it goes offline. Set a license for more nodes with \`ows license set\`.`];
@@ -148,7 +148,7 @@ export function collaborationNodes(service: UniverCollabService, bus: Bus | unde
   };
 }
 
-/** Admin › Apps › Office import and export reads where collaboration stands through this, as a program may. */
+/** Admin › Apps › Univer Office settings reads where collaboration stands through this, as a program may. */
 export const collaborationGet: CapabilityDefinition = {
   id: "exchange.collaboration.get", version: 1, module: "exchange", kind: "query", effect: "none", idempotent: true,
   acts: [{ act: "read", resource: "workspace.cluster" }],
