@@ -67,7 +67,19 @@ for (const file of files.split("\0").filter(Boolean)) {
   }
 }
 
-const exists = (path) => /\.mdx?$/i.test(path) ? docs.has(path) : existsSync(join(root, path));
+// A local file left out of the proposed commit cannot satisfy a staged link.
+const indexed = new Set();
+if (staged) {
+  for (const path of git("ls-files", "-z", "--cached").split("\0")) {
+    indexed.add(path);
+    for (let i = path.indexOf("/"); i !== -1; i = path.indexOf("/", i + 1)) indexed.add(path.slice(0, i));
+  }
+}
+function exists(path) {
+  if (/\.mdx?$/i.test(path)) return docs.has(path);
+  if (!staged) return existsSync(join(root, path));
+  return path === "." || indexed.has(path.replace(/\/$/, ""));
+}
 for (const [file, lines] of docs) checkLinks(file, lines, headings, exists, report.bind(null, file));
 checkDecisions(docs, (file) => !previous.has(file), report);
 if (errors.length) {

@@ -93,6 +93,31 @@ test("review prompts apply only to new lines and do not reject a document", (con
   assert.doesNotMatch(result.output, /Review README.md:1:/);
 });
 
+test("older records can be partially superseded only by another decision on the status line", (context) => {
+  const { check, write, index } = fixture(context);
+  write("docs/README.md", index + "| [0002](decisions/0002-next.md) | Next |\n");
+  write("docs/decisions/0002-next.md", "# 0002 Next\n\nDate: 2026-12-11. Status: accepted.");
+  const original = "docs/decisions/0001-old.md";
+  const header = "# 0001 Old record\n\nStatus: superseded for storage";
+  write(original, header + ".\n\nSee [0002](0002-next.md).");
+  assert.match(check().output, /link the superseding decision/);
+  write(original, header + " by [0001](0001-old.md).");
+  assert.match(check().output, /link the superseding decision/);
+  write(original, header + " by [0002](0002-next.md).");
+  assert.equal(check().status, 0);
+});
+
+test("staged links require the file and directory to be included in the commit", (context) => {
+  const { check, write, git } = fixture(context);
+  write("README.md", "[example](examples/guide.txt) in [examples](examples/)\n");
+  write("examples/guide.txt", "Short example\n");
+  git("add", "README.md");
+  assert.equal(check().status, 0);
+  assert.match(check("--staged").output, /missing local link target/);
+  git("add", "examples");
+  assert.equal(check("--staged").status, 0);
+});
+
 test("staged examples are checked even when the working copy is clean, without printing values", (context) => {
   const { check, write, git } = fixture(context);
   const placeholder = "fixture".repeat(6);

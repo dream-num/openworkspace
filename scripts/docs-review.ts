@@ -118,18 +118,24 @@ export function checkDecisions(
     if (!entries.has(file.slice(5))) report(file, 1, "missing from docs/README.md");
     if (/^# (\d{4})\b/.exec(lines[0])?.[1] !== id) report(file, 1, "decision heading must match the file number");
 
+    const header = lines.slice(1, 6).join("\n");
+    // An existing record normally acquires this status when a new one is added.
+    const superseded = /\bStatus: superseded\b(.*)/i.exec(header);
+    if (superseded) {
+      const successor = /\]\((\d{4}-[a-z0-9-]+\.md)\)/.exec(superseded[1])?.[1];
+      if (!successor || !documents.has("docs/decisions/" + successor) || successor === posix.basename(file)) {
+        report(file, 3, "link the superseding decision on the status line");
+      }
+    }
+
     // Preserve earlier records with prose status lines and unknown approval dates.
     if (!isNew(file)) continue;
-    const header = lines.slice(1, 6).join("\n");
     const date = /^Date: (\d{4}-\d{2}-\d{2})\b/m.exec(header)?.[1];
     if (!date || !Number.isFinite(Date.parse(date)) || new Date(date).toISOString().slice(0, 10) !== date) {
       report(file, 3, "expected a valid decision date (YYYY-MM-DD)");
     }
     if (!/\bStatus: (proposed|accepted|superseded|deprecated)(?:[.\s]|$)/i.test(header)) {
       report(file, 3, "expected a decision status from the template");
-    }
-    if (/\bStatus: superseded/i.test(header) && !/\]\(\d{4}-[^)]+\.md\)/.test(header)) {
-      report(file, 3, "link the superseding decision");
     }
   }
 }
