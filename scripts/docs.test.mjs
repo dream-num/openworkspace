@@ -93,6 +93,24 @@ test("review prompts apply only to new lines and do not reject a document", (con
   assert.doesNotMatch(result.output, /Review README.md:1:/);
 });
 
+test("publication checks keep paths with spaces and ignore patch headers in Markdown", (context) => {
+  const { check, write, git } = fixture(context);
+  const files = ["guide.md", "release notes.md"];
+  for (const file of files) write(file, "# Guide\n\nExisting line\n");
+  git("add", ...files);
+  git("commit", "-qm", "Add guides");
+  for (const file of files) {
+    write(file, "# Guide\n++ b/example.md\n\nExisting line\n/Users/fixture/file\n");
+  }
+  git("add", ...files);
+  for (const result of [check(), check("--staged")]) {
+    assert.equal(result.status, 1);
+    for (const file of files) {
+      assert.ok(result.output.includes(`${file}:5: personal home directory`), result.output);
+    }
+  }
+});
+
 test("older records can be partially superseded only by another decision on the status line", (context) => {
   const { check, write, index } = fixture(context);
   write("docs/README.md", index + "| [0002](decisions/0002-next.md) | Next |\n");

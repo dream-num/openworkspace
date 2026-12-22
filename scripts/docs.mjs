@@ -27,13 +27,17 @@ function comparison() {
 const base = comparison();
 const previous = new Set(git("ls-tree", "-r", "--name-only", "-z", base).split("\0"));
 const changes = new Map();
-const patch = git("-c", "core.quotePath=false", "diff", "--no-color", "--no-ext-diff", "--no-textconv", "--dst-prefix=b/",
-  "--no-renames", "-U0", ...(staged ? ["--cached"] : []), base, ...markdown);
+// With renames disabled, each raw record has one NUL-delimited path, in patch
+// order. Patch headers can quote paths or append a tab to names with spaces.
+const [raw, patch = ""] = git("diff", "--raw", "-z", "--patch", "-U0", "--no-renames", "--no-color",
+  "--no-ext-diff", "--no-textconv", ...(staged ? ["--cached"] : []), base, ...markdown).split("\0\0");
+const paths = raw.split("\0").filter((_, i) => i % 2 === 1);
+let nextPath = 0;
 let changed;
 for (const line of patch.split("\n")) {
-  if (line.startsWith("+++ b/")) {
+  if (line.startsWith("diff --git ")) {
     changed = new Set();
-    changes.set(line.slice(6), changed);
+    changes.set(paths[nextPath++], changed);
   }
   const hunk = /^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@/.exec(line);
   if (hunk && changed) {
@@ -42,6 +46,7 @@ for (const line of patch.split("\n")) {
     for (let line = start; line < start + count; line++) changed.add(line);
   }
 }
+if (nextPath !== paths.length) throw new Error("Cannot match Markdown patches to their paths.");
 
 const docs = new Map();
 const headings = new Map();
