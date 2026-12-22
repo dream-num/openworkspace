@@ -118,6 +118,20 @@ test("resizing keeps the person card on screen and dismisses Drive menus anchore
 });
 
 for (const [pack, height] of [["google", 40], ["slack", 36]] as const) {
+  test(`${pack} shared dialog padding stays inside the phone viewport`, async ({ page }) => {
+    await page.goto(`/?pack=${pack}#/admin/p/console.interface`);
+    await page.getByTestId(/^interface-pack-card-/).and(page.getByRole("radio", { checked: false })).first().click();
+    await page.getByTestId("interface-save").click();
+    const dialog = page.getByRole("dialog");
+    for (const width of [390, 320]) {
+      await page.setViewportSize({ width, height: 540 });
+      await expect(dialog).toBeInViewport({ ratio: 1 });
+      expect((await box(dialog)).width).toBe(width - 32);
+    }
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+  });
+
   test(`${pack} paints action tooltips above the person card`, async ({ page }) => {
     await page.goto(`/?pack=${pack}#/admin/p/organization.users`);
     await page.getByRole("button", { name: "Local user", exact: true }).first().hover();
