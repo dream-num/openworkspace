@@ -573,7 +573,7 @@ function PublishNodeModal({
     }}>
     {!editing && <label className="fl-conn-field">{t("flows.datasync.connection")}
       <SelectControl value={connectionId} onChange={(e) => setConnectionId(e.target.value)}>
-        {connections.map((c) => <option key={c.id} value={c.id}>{c.name} ({c.kind})</option>)}
+        {connections.map((c) => <option key={c.id} value={c.id}>{c.name} ({t(`flows.datasync.kind.${c.kind}`)})</option>)}
       </SelectControl>
     </label>}
     <label className="fl-conn-field">{t("flows.mine.name")}<input value={name} maxLength={120} onChange={(e) => setName(e.target.value)}/></label>

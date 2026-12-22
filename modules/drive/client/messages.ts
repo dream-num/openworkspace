@@ -1,6 +1,8 @@
 // Drive's messages in English, their source (ICU MessageFormat).
 // Written by the catalog generator of G3.1; kept by hand from now on.
 export default {
+  "drive.uploadExpired": "The upload expired or was given up. Upload the file again.",
+  "drive.uploadResponse": "The workspace server answered {status}.",
   "drive.approvals.category": "Business category",
   "drive.approvals.unclassified": "Unclassified",
   "drive.approvals.categoryLabel": "Business category · {name}",

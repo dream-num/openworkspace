@@ -323,7 +323,8 @@ test("BP69: quiet Level 2 controls, targeted Level 3 requests, Admin Learning & 
 
     const relRow = releasesRegion.locator("tbody tr", { hasText: relName }).first();
     await relRow.getByRole("button", { name: "Run sandbox replay" }).click();
-    await expect(relRow).toContainText("replay_passed");
+    await expect(relRow).toHaveAttribute("data-release-status", "replay_passed");
+    await expect(relRow).toContainText("Replay passed");
 
     const rolloutCard = releasesRegion.getByRole("region", { name: "Department rollout & A/B experiment" });
     await rolloutCard.getByRole("combobox", { name: "Choose a replay-passed release" }).selectOption({ label: `v1 · ${relName}` });

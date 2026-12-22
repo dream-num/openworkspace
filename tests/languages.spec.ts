@@ -31,6 +31,17 @@ test("administrator roles and the privilege picker translate registered names an
   expect(await missing(page)).toEqual([]);
 });
 
+test("the Admin palette picker translates colors and keeps the Slack name", async ({ page, request }) => {
+  for (const [locale, label] of [["en-US", "Emerald"], ["zh-CN", "翡翠绿"]] as const) {
+    await setLanguage(request, locale);
+    await page.goto(`/?pack=slack&localeTest=${locale}#/admin/p/console.interface`);
+    const slack = page.getByTestId("interface-pack-card-slack");
+    await expect(slack).toContainText("Slack");
+    await slack.click();
+    await expect(page.getByTestId("interface-palette-emerald")).toContainText(label);
+  }
+});
+
 test("administrator reports use the current language for server findings", async ({ page, request }) => {
   await setLanguage(request, "zh-CN");
   await page.goto("/#/admin/p/console.posture");

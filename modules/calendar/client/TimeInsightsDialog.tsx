@@ -1,3 +1,4 @@
+import { displayNumber } from "@open-workspace/client-core/localization";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { useCallback, useEffect, useId, useState } from "react";
 import { useT } from "@open-workspace/client-core/i18n";
@@ -9,7 +10,7 @@ import { calendarApi, type TimeInsightsView } from "./api";
 
 function formatHours(minutes: number): string {
   const hours = Math.round((minutes / 60) * 10) / 10;
-  return `${hours}h`;
+  return `${displayNumber(hours)}h`;
 }
 
 export function TimeInsightsDialog({ from, to, zone, onClose }: {

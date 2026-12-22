@@ -519,7 +519,7 @@ export default function LearningDataTab({ canManageLearning = true }: { canManag
               <span className="md-sub">{prop.description}</span>
             </div>
             <div className="ad-actions">
-              <span className="ad-status">{prop.status}</span>
+              <span className="ad-status">{t(`models.state.${prop.status}`)}</span>
               {prop.status === "proposed" && <>
                 <button type="button" className="ad-button primary" disabled={busy} onClick={() => void decideProposal(prop.id, "accept")}>{t("models.learning.proposalAccept")}</button>
                 <button type="button" className="ad-button" disabled={busy} onClick={() => void decideProposal(prop.id, "decline")}>{t("models.learning.proposalDecline")}</button>
@@ -569,7 +569,7 @@ export default function LearningDataTab({ canManageLearning = true }: { canManag
             return <tr key={rel.id}>
               <td>v{rel.versionNumber}</td>
               <td><strong>{rel.name}</strong></td>
-              <td><span className="ad-status">{rel.status}</span></td>
+              <td><span className="ad-status">{t(`models.state.${rel.status}`)}</span></td>
               <td>{latestReplay
                 ? t(latestReplay.passed ? "models.releases.replayShortPass" : "models.releases.replayShortFail", {
                     acc: Math.round(latestReplay.scores.overallCandidateAccuracy * 100),
@@ -652,7 +652,7 @@ export default function LearningDataTab({ canManageLearning = true }: { canManag
         </tr></thead>
         <tbody>{datasets.map((ds) => <tr key={ds.id}>
           <td><strong>{ds.name}</strong>{ds.description && <span className="md-sub">{ds.description}</span>}</td>
-          <td><div className="md-chips">{ds.kinds.map((k) => <span key={k} className="md-chip">{k}</span>)}</div></td>
+          <td><div className="md-chips">{ds.kinds.map((k) => <span key={k} className="md-chip">{t(`models.learning.kind.${k}`)}</span>)}</div></td>
           <td>{ds.excludedProviders.join(", ") || "—"}</td>
           <td><button type="button" className="ad-button" disabled={busy} onClick={() => void buildRelease(ds.id)}>{t("models.learning.buildRelease")}</button></td>
         </tr>)}</tbody>
@@ -667,7 +667,7 @@ export default function LearningDataTab({ canManageLearning = true }: { canManag
           </tr></thead>
           <tbody>{releases.map((rel) => <tr key={rel.id}>
             <td><strong>{rel.definitionSnapshot.name} v{rel.releaseNumber}</strong><span className="md-sub">{rel.id}</span></td>
-            <td><span className="ad-status">{rel.status}</span></td>
+            <td><span className="ad-status">{t(`models.state.${rel.status}`)}</span></td>
             <td>v{rel.ontologyVersion}</td>
             <td>{t("models.learning.sampleCounts", { approved: rel.stats.approvedSamples, pending: rel.stats.pendingSamples, total: rel.stats.includedCount })}</td>
             <td className="md-row-actions">
@@ -685,7 +685,7 @@ export default function LearningDataTab({ canManageLearning = true }: { canManag
         {samples.length === 0 ? <p className="ad-message">{t("models.learning.noSamples")}</p> : (
           <ul className="md-sample-list">{samples.map((sample) => <li key={sample.id} className="ad-card">
             <div className="md-heading">
-              <span><strong>{sample.sampleKind}</strong> · <code>{sample.captureMode}</code> · <span className="ad-status">{sample.reviewStatus}</span></span>
+              <span><strong>{t(`models.learning.kind.${sample.sampleKind}`)}</strong> · <code>{t(`models.learning.mode.${sample.captureMode}`)}</code> · <span className="ad-status">{t(`models.state.${sample.reviewStatus}`)}</span></span>
               <div className="ad-actions">
                 <button type="button" className="ad-button primary" disabled={busy} onClick={() => void reviewSample(selectedReleaseId, sample.id, "approved")}>{t("models.learning.approveSample")}</button>
                 <button type="button" className="ad-button" disabled={busy} onClick={() => void reviewSample(selectedReleaseId, sample.id, "rejected")}>{t("models.learning.rejectSample")}</button>
@@ -720,7 +720,7 @@ export default function LearningDataTab({ canManageLearning = true }: { canManag
           <label className="md-field">
             <span>{t("models.learning.exportTarget")}</span>
             <SelectControl value={exportTarget} onChange={(e) => setExportTarget(e.target.value as LearningExportTarget)}>
-              {LEARNING_EXPORT_TARGETS.map((tgt) => <option key={tgt} value={tgt}>{tgt}</option>)}
+              {LEARNING_EXPORT_TARGETS.map((tgt) => <option key={tgt} value={tgt}>{t(`models.learning.target.${tgt}`)}</option>)}
             </SelectControl>
           </label>
           {exportTarget === "huggingface" && (
@@ -782,9 +782,9 @@ export default function LearningDataTab({ canManageLearning = true }: { canManag
           <th>{t("models.learning.exportTarget")}</th><th>{t("models.learning.exportFormat")}</th><th>{t("models.connections.status")}</th><th>{t("models.actions")}</th>
         </tr></thead>
         <tbody>{exportsList.map((exp) => <tr key={exp.id}>
-          <td>{exp.target}{exp.deliveryLocation && <span className="md-sub">{exp.deliveryLocation}</span>}</td>
+          <td>{t(`models.learning.target.${exp.target}`)}{exp.deliveryLocation && <span className="md-sub">{exp.deliveryLocation}</span>}</td>
           <td><code>{exp.format}</code></td>
-          <td><span className="ad-status">{exp.status}</span></td>
+          <td><span className="ad-status">{t(`models.state.${exp.status}`)}</span></td>
           <td>{exp.downloadUrl ? <a className="ad-button" href={exp.downloadUrl}>{t("models.learning.downloadPackage")}</a> : "—"}</td>
         </tr>)}</tbody>
       </table>}
@@ -839,7 +839,7 @@ export default function LearningDataTab({ canManageLearning = true }: { canManag
             wins: ev.metrics.candidateWins,
             total: ev.metrics.totalItems,
           }) : "—"}</td>
-          <td><span className="ad-status">{ev.status}</span></td>
+          <td><span className="ad-status">{t(`models.state.${ev.status}`)}</span></td>
         </tr>)}</tbody>
       </table>}
 
@@ -885,7 +885,7 @@ export default function LearningDataTab({ canManageLearning = true }: { canManag
               />
             ) : `${r.percentage}%`}
           </td>
-          <td><span className="ad-status">{r.status}</span></td>
+          <td><span className="ad-status">{t(`models.state.${r.status}`)}</span></td>
           <td className="md-row-actions">
             {r.status === "active" && <>
               <button type="button" className="ad-button primary" disabled={busy} onClick={() => void updateRolloutPercentage(r.id, r.percentage)}>{t("models.learning.updateRollout")}</button>

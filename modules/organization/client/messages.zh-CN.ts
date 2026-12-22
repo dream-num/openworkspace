@@ -1,5 +1,6 @@
 // The organization pages' messages in Simplified Chinese.
 export default {
+  "organization.orgRoles.importAssign": "分配",
   "organization.adminscopes.priv.approvals.analytics.read": "查看审批统计",
   "organization.grants.noRole": "当前管理范围内没有可分配的角色。",
   "organization.users.moreActions": "{name} 的更多操作",

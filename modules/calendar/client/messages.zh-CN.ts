@@ -1,5 +1,10 @@
 // Calendar's messages in Simplified Chinese.
 export default {
+  "calendar.mail.category.invite": "邀请",
+  "calendar.mail.category.flight": "航班",
+  "calendar.mail.category.hotel": "酒店",
+  "calendar.mail.category.reservation": "预订",
+  "calendar.mail.category.event": "日程",
   "calendar.project.preview": "近期安排 · {dates}",
   "calendar.project.end": "重复结束方式",
   "calendar.project.byDeadline": "截至项目结束日 · {date}",

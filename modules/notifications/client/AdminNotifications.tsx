@@ -1,3 +1,4 @@
+import { displayNumber } from "@open-workspace/client-core/localization";
 import { useOrganizationAdminLink } from "@open-workspace/client-core/admin";
 import { displayDate } from "@open-workspace/client-core/model";
 import { attentionKindName } from "@open-workspace/client-core/attention";
@@ -40,10 +41,10 @@ function pct(value: number): string {
 function formatDuration(ms: number | null): string {
   if (ms === null || !Number.isFinite(ms)) return "—";
   const sec = Math.round(ms / 1000);
-  if (sec < 60) return `${sec}s`;
+  if (sec < 60) return `${displayNumber(sec)}s`;
   const min = Math.round(sec / 60);
-  if (min < 60) return `${min}m`;
-  return `${(min / 60).toFixed(1)}h`;
+  if (min < 60) return `${displayNumber(min)}m`;
+  return `${displayNumber(min / 60, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}h`;
 }
 
 export default function AdminNotifications({ panel }: { panel?: string }) {
@@ -407,7 +408,7 @@ export default function AdminNotifications({ panel }: { panel?: string }) {
               <td data-label={t("notifications.admin.colCardShare")}>{row.suppressed || !row.metrics ? "—" : pct(row.metrics.decidedFromCardShare)}</td>
               <td data-label={t("notifications.admin.colOpenedShare")}>{row.suppressed || !row.metrics ? "—" : pct(row.metrics.openedBeforeDecideShare)}</td>
               <td data-label={t("notifications.admin.colIgnoredShare")}>{row.suppressed || !row.metrics ? "—" : pct(row.metrics.ignoredSnoozedExpiredShare)}</td>
-              <td data-label={t("notifications.admin.colP0Rate")}>{row.suppressed || !row.metrics ? "—" : row.metrics.p0PerPersonPerDay.toFixed(2)}</td>
+              <td data-label={t("notifications.admin.colP0Rate")}>{row.suppressed || !row.metrics ? "—" : displayNumber(row.metrics.p0PerPersonPerDay, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
               <td data-label={t("notifications.admin.colEscalationRate")}>{row.suppressed || !row.metrics ? "—" : pct(row.metrics.escalationRate)}</td>
             </tr>)}
           </tbody>

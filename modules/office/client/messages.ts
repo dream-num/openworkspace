@@ -1,6 +1,12 @@
 // The editors' messages in English whose source is not kept beside them in code.
 // Written by the catalog generator of G3.1; kept by hand from now on.
 export default {
+  "office.loadFailure.doc": "The workspace server could not give this document.",
+  "office.loadFailure.sheet": "The workspace server could not give this spreadsheet.",
+  "office.loadFailure.board": "The workspace server could not give this whiteboard.",
+  "office.loadFailure.base": "The workspace server could not give this smart table.",
+  "office.loadFailure.slide": "The workspace server could not give this presentation.",
+  "office.loadFailure.pdf": "The workspace server could not give this PDF.",
   "office.comparison.title": "Compare versions",
   "office.comparison.draftFormulas": "Drafts show formula expressions because calculated values may change at merge.",
   "office.comparison.method": "How versions are compared",

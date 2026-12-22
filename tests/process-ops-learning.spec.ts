@@ -103,7 +103,8 @@ test("Admin manages Learning Loop dashboard, AI Releases sandbox replay, trained
   // Run isolated sandbox replay -> passes with stubbed side effects and 0 executed!
   await releaseRow.getByRole("button", { name: "Run sandbox replay" }).click();
   await expect(releasesRoot.getByRole("status")).toContainText(/Sandbox replay passed.*0 executed/i);
-  await expect(releaseRow).toContainText("replay_passed");
+  await expect(releaseRow).toHaveAttribute("data-release-status", "replay_passed");
+  await expect(releaseRow).toContainText("Replay passed");
 
   // L.7 Register, evaluate, and promote an Apache-2.0 trained specialist model asset (Finding #11)
   const assetsCard = releasesRoot.getByRole("region", { name: "Trained specialist model assets" });
@@ -118,7 +119,7 @@ test("Admin manages Learning Loop dashboard, AI Releases sandbox replay, trained
   const assetRow = assetsCard.locator("tbody tr", { hasText: assetTitle }).first();
   await expect(assetRow).toBeVisible();
   await assetRow.getByRole("button", { name: "Mark evaluated" }).click();
-  await expect(assetRow).toContainText("evaluated");
+  await expect(assetRow).toContainText("Evaluated");
   await expect(assetRow.getByRole("button", { name: "Promote" })).toBeVisible();
 
   // M.5 small-org process measures note is displayed on Rollouts card (Finding #12)

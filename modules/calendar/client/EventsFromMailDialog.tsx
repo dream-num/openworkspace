@@ -1,3 +1,5 @@
+import { useFormatLocale } from "@open-workspace/client-core/localization";
+import { eventStartText } from "./format";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
 import { useCallback, useEffect, useId, useState } from "react";
 import { useT } from "@open-workspace/client-core/i18n";
@@ -12,6 +14,7 @@ export function EventsFromMailDialog({ zone, onClose, onSynced }: {
   onSynced: (message: string) => void;
 }) {
   const t = useT();
+  const locale = useFormatLocale();
   const heading = useId();
   const [pref, setPref] = useState<MailPreferenceView>();
   const [syncing, setSyncing] = useState(false);
@@ -95,7 +98,7 @@ export function EventsFromMailDialog({ zone, onClose, onSynced }: {
               {result.created.map((item) => (
                 <li key={item.eventId} className="cal-discover-item">
                   <strong>{item.title}</strong>
-                  <span className="cal-muted">{item.category} · {item.start}</span>
+                  <span className="cal-muted">{t(`calendar.mail.category.${item.category}`)} · {eventStartText(item.start, zone, locale)}</span>
                 </li>
               ))}
             </ul>

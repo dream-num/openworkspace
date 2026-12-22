@@ -1,6 +1,8 @@
 // Drive's messages in Simplified Chinese.
 // Written by the catalog generator of G3.1; kept by hand from now on.
 export default {
+  "drive.uploadExpired": "上传已过期或已取消。请重新上传文件。",
+  "drive.uploadResponse": "工作区服务器返回了状态码 {status}。",
   "drive.approvals.category": "业务分类",
   "drive.approvals.unclassified": "未分类",
   "drive.approvals.categoryLabel": "业务分类 · {name}",

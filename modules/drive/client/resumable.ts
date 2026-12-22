@@ -1,3 +1,4 @@
+import { translate } from "@open-workspace/client-core/i18n";
 import {
   PART_BYTES, PART_TYPE, UPLOAD_OFFSET, uploadRoutes, type UploadSession, type UploadStart,
 } from "@open-workspace/drive-contracts/uploads";
@@ -38,7 +39,7 @@ const LONGEST_WAIT = 64 * 1000;
 /** The server's words for a refusal, or its status. */
 async function reason(response: Response) {
   const message: unknown = await response.json().then((body) => body?.message, () => undefined);
-  return typeof message === "string" ? message : `The workspace server answered ${response.status}.`;
+  return typeof message === "string" ? message : translate("drive.uploadResponse", undefined, { status: String(response.status) });
 }
 
 /** A refusal that trying again would not change. */
@@ -65,8 +66,8 @@ export async function uploadInParts(blob: Blob, options: PartsOptions): Promise<
   /** The offset the server kept, asked after a break. */
   async function kept() {
     const response = await call(url, { method: "HEAD", cache: "no-store" });
-    if (response.status === 404) throw new Refused("The upload expired or was given up. Upload the file again.");
-    if (!response.ok) throw new Error(`The workspace server answered ${response.status}.`);
+    if (response.status === 404) throw new Refused(translate("drive.uploadExpired"));
+    if (!response.ok) throw new Error(translate("drive.uploadResponse", undefined, { status: String(response.status) }));
     return Number(response.headers.get(UPLOAD_OFFSET));
   }
 

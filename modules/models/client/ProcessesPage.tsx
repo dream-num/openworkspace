@@ -1,4 +1,4 @@
-import { displayMoney } from "@open-workspace/client-core/localization";
+import { displayMoney, displayNumber } from "@open-workspace/client-core/localization";
 import { displayDateTime } from "@open-workspace/client-core/model";
 import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { useSession } from "@open-workspace/client-core/account";
@@ -315,10 +315,10 @@ export default function ProcessesPage(_props: AdminPageProps) {
   const formatUsd = (amount: number) =>
     displayMoney(amount, "USD", { minimumFractionDigits: 2, maximumFractionDigits: 4 });
   const formatDuration = (ms: number) => ms >= 3_600_000
-    ? `${(ms / 3_600_000).toFixed(1)} h`
+    ? `${displayNumber(ms / 3_600_000, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} h`
     : ms >= 60_000
-      ? `${(ms / 60_000).toFixed(1)} m`
-      : `${Math.round(ms / 1000)} s`;
+      ? `${displayNumber(ms / 60_000, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} m`
+      : `${displayNumber(Math.round(ms / 1000))} s`;
 
   const nodes = mapData?.nodes ?? [];
 
@@ -767,7 +767,7 @@ export default function ProcessesPage(_props: AdminPageProps) {
                 <td>{tr.connectionId}/{tr.modelId}</td>
                 <td>{t("models.processes.traceLatencyValue", { ms: tr.latencyMs })}</td>
                 <td>{formatUsd(tr.costUsd)}</td>
-                <td><span className="ad-status">{tr.status}</span>{tr.fallbackUsed && <span className="md-sub">{t("models.processes.traceFallbackUsed")}</span>}</td>
+                <td><span className="ad-status">{t(`models.processes.traceStatus.${tr.status}`)}</span>{tr.fallbackUsed && <span className="md-sub">{t("models.processes.traceFallbackUsed")}</span>}</td>
                 <td><button type="button" className="ad-button" disabled={traceBusy} onClick={() => void inspectTrace(tr.id)}>{t("models.processes.inspect")}</button></td>
               </tr>
             ))}</tbody>

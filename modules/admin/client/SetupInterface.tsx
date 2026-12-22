@@ -5,7 +5,7 @@ import { useSession } from "@open-workspace/client-core/account";
 import type { SetupStepProps } from "@open-workspace/client-core/admin";
 import { loadAndInstallPack, persistOrgPack } from "@open-workspace/client-core/boot";
 import { callCapability } from "@open-workspace/client-core/capabilities";
-import { useLocale, useT } from "@open-workspace/client-core/i18n";
+import { translateText, useLocale, useT } from "@open-workspace/client-core/i18n";
 import { SetupLanguage } from "@open-workspace/client-core/setup";
 import { applyPalette, currentPack, installedPackDescriptors, useAppearance } from "@open-workspace/client-core/interface";
 import { errorText } from "@open-workspace/client-core/shell";
@@ -184,7 +184,7 @@ export default function SetupInterface({ done, later, prepareLayout }: SetupStep
                       onClick={() => setSelectedPalette(palette.id)}
                     >
                       <span className="ad-interface-swatch" style={{ background: previewDark && palette.darkSwatch ? palette.darkSwatch : palette.swatch }} aria-hidden/>
-                      <span>{palette.label}</span>
+                      <span>{translateText(`workspace.appearance.palette.${activePackMeta.id}.${palette.id}`, palette.label)}</span>
                     </button>
                   );
                 })}

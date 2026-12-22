@@ -1,3 +1,4 @@
+import { translate } from "@open-workspace/client-core/i18n";
 import { createElement } from "react";
 import { UniverPdfsExchangeClientPlugin } from "@univerjs-pro/pdfs-exchange-client";
 import "@univerjs-pro/pdfs-exchange-client/facade";
@@ -350,7 +351,7 @@ export const mount: MountEditor<PdfSession> = async (container, file, data, opti
     watchPermissionAlerts(univer, file, options, joined?.worktree);
     if (together) await together.prepare(univer, api, "pdf", options, file, container);
     const loaded = together && await together.loadUnit(univer, "pdf", file.id, !options.view) ? api.getPdf(file.id) : null;
-    if (together && !loaded) throw new Error("The workspace server could not give this PDF.");
+    if (together && !loaded) throw new Error(translate("office.loadFailure.pdf", locale));
     const initial = getPdfsEmptySnapshot(file.id, file.name);
     if (!together && !data && file.templateId) {
       await (await import("./pdf-starters")).preparePdf(initial, file.templateId);

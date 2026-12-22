@@ -394,7 +394,7 @@ export default function ReleasesTab({ canManageLearning = true }: { canManageLea
             return <tr key={rel.id} data-release-status={rel.status}>
               <td>v{rel.versionNumber}</td>
               <td><strong>{rel.name}</strong>{rel.description && <span className="md-sub">{rel.description}</span>}</td>
-              <td><span className="ad-status">{rel.status}</span></td>
+              <td><span className="ad-status">{t(`models.state.${rel.status}`)}</span></td>
               <td>{rp
                 ? t(rp.passed ? "models.releases.replayPassedSummary" : "models.releases.replayFailedSummary", {
                     acc: Math.round(rp.scores.overallCandidateAccuracy * 100),
@@ -594,8 +594,8 @@ export default function ReleasesTab({ canManageLearning = true }: { canManageLea
           <th>{t("models.releases.mode")}</th><th>{t("models.releases.status")}</th><th>{t("models.learning.department")}</th><th>{t("models.actions")}</th>
         </tr></thead>
         <tbody>{rollouts.map((r) => <tr key={r.id}>
-          <td><code>{r.mode}</code></td>
-          <td><span className="ad-status">{r.status}</span>{r.breachReason && <span className="md-sub">{r.breachReason}</span>}</td>
+          <td>{t(r.mode === "department" ? "models.releases.modeDept" : "models.releases.modeAb")}</td>
+          <td><span className="ad-status">{t(`models.state.${r.status}`)}</span>{r.breachReason && <span className="md-sub">{r.breachReason}</span>}</td>
           <td>{r.departmentIds.join(", ") || (r.abConfig ? t("models.releases.abMinSamplePerArm", { count: r.abConfig.minSampleSizePerArm }) : "—")}</td>
           <td className="md-row-actions">
             {r.mode === "ab" && <button type="button" className="ad-button" disabled={busy} onClick={() => void evaluateAb(r.id)}>{t("models.releases.evaluateAb")}</button>}
@@ -644,7 +644,7 @@ export default function ReleasesTab({ canManageLearning = true }: { canManageLea
           <td><strong>{a.name}</strong><span className="md-sub">{a.sensitivityLabelId}</span></td>
           <td>{a.baseModel}</td>
           <td><code>{a.baseLicense}</code></td>
-          <td><span className="ad-status">{a.status}</span></td>
+          <td><span className="ad-status">{t(`models.state.${a.status}`)}</span></td>
           <td className="md-row-actions">
             {a.status === "registered" && <button type="button" className="ad-button" disabled={busy} onClick={() => void assetAction(a.id, "evaluate")}>{t("models.releases.assetEvaluate")}</button>}
             {a.status === "evaluated" && <button type="button" className="ad-button primary" disabled={busy} onClick={() => void assetAction(a.id, "promote")}>{t("models.releases.assetPromote")}</button>}

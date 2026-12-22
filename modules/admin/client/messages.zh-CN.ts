@@ -1,5 +1,13 @@
 // Admin's messages in Simplified Chinese.
 export default {
+  "admin.reports.role.owner": "所有者",
+  "admin.reports.role.member": "成员",
+  "admin.reports.role.admin": "管理员",
+  "admin.reports.role.guest": "访客",
+  "admin.reports.role.person": "用户",
+  "admin.reports.role.system": "系统",
+  "admin.reports.role.agent": "智能体",
+  "admin.reports.role.service": "服务",
   "admin.externalDrives": "外部云盘",
   "admin.nextcloudHelp": "当前支持 Nextcloud。管理员在此设置服务器地址，成员使用应用专用密码关联自己的账号后，可只读浏览和打开外部文件。",
   "admin.pendingPolicy": "查看秘书的待审核更改策略",

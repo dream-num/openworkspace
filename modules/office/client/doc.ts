@@ -1,3 +1,4 @@
+import { translate } from "@open-workspace/client-core/i18n";
 import { Fragment, createElement } from "react";
 import {
   BaselineOffset, BooleanNumber, BuildTextUtils, DataStreamTreeTokenType, DEFAULT_DOCUMENT_PARAGRAPH_LINE_SPACING,
@@ -104,7 +105,7 @@ export const createMount = (flavor: DocumentFlavor.TRADITIONAL | DocumentFlavor.
     watchPermissionAlerts(univer, file, options, joined?.worktree);
     if (together) await together.prepare(univer, univerAPI, kind, options, file, container);
     const loaded = together && await together.loadUnit(univer, kind, file.id, !options.view) ? univerAPI.getDocument(file.id) : null;
-    if (together && !loaded) throw new Error("The workspace server could not give this document.");
+    if (together && !loaded) throw new Error(translate("office.loadFailure.doc", locale));
     const initial = data ? rebindSnapshotUnitId(data as IDocumentData, file.id) : getDocsEmptySnapshot(file.id, type, file.name, flavor);
     const template = !together && !data ? localTemplate(file.templateId, locale) : undefined;
     if (template?.kind === kind && !template.lines) {

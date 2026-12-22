@@ -1,6 +1,6 @@
 import type { Instant, PlainDate, TimeZoneId } from "@open-workspace/core/localization";
 import type { EventTime } from "@open-workspace/intl/recurrence";
-import { addDays, parsePlainDate } from "@open-workspace/intl/time";
+import { addDays, isLocalDateTime, isPlainDate, parsePlainDate } from "@open-workspace/intl/time";
 
 /*
  * Dates and times as the person's language writes them. A date is written as a date, at noon on a clock with no zone,
@@ -20,6 +20,11 @@ const noon = (date: PlainDate) => { const { year, month, day } = parsePlainDate(
 export const dateText = (date: PlainDate, locale: string, options: Intl.DateTimeFormatOptions) => format(locale, { ...options, timeZone: "UTC" }).format(noon(date));
 export const datesText = (first: PlainDate, last: PlainDate, locale: string, options: Intl.DateTimeFormatOptions) =>
   first === last ? dateText(first, locale, options) : format(locale, { ...options, timeZone: "UTC" }).formatRange(noon(first), noon(last));
+export const eventStartText = (start: string, zone: TimeZoneId, locale: string) => isPlainDate(start)
+  ? dateText(start, locale, { dateStyle: "medium" })
+  : isLocalDateTime(start)
+    ? format(locale, { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }).format(new Date(start + "Z"))
+    : format(locale, { dateStyle: "medium", timeStyle: "short", timeZone: zone }).format(new Date(start));
 export const timeText = (at: Instant, zone: TimeZoneId, locale: string) => format(locale, { hour: "numeric", minute: "2-digit", timeZone: zone }).format(new Date(at));
 export const timeRangeText = (start: Instant, end: Instant, zone: TimeZoneId, locale: string) =>
   format(locale, { hour: "numeric", minute: "2-digit", timeZone: zone }).formatRange(new Date(start), new Date(end));

@@ -1,5 +1,6 @@
+import { errorCodes } from "@open-workspace/core/errors";
 import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
-import { displayMoney } from "@open-workspace/client-core/localization";
+import { displayMoney, displayNumber } from "@open-workspace/client-core/localization";
 import { displayDate } from "@open-workspace/client-core/model";
 import { useCallback, useEffect, useRef, useMemo, useState } from "react";
 import { holdsPrivilege, useAdminGrants, type AdminPageProps } from "@open-workspace/client-core/admin";
@@ -437,7 +438,7 @@ function PendingSafetyPanel() {
           <td><code>{flag.sourceKind}</code> · {flag.sourceId}</td>
           <td>{flag.matchedRules.join(", ")}</td>
           <td>{flag.excerptRedacted}</td>
-          <td><span className={`ad-status${flag.status === "flagged" ? " refused" : ""}`}>{flag.status}</span></td>
+          <td><span className={`ad-status${flag.status === "flagged" ? " refused" : ""}`}>{t(`copilot.adminControls.flag.${flag.status}`)}</span></td>
           <td>
             {flag.status === "flagged" ? <div className="ad-row-actions">
               <input className="ad-input" type="text" placeholder={t("copilot.adminControls.pending.clearReasonPlaceholder")}
@@ -652,11 +653,11 @@ function WakeCadencePanel() {
       <div className="cp-cadence-preview-wrap"><table className="ad-table cp-cadence-preview" aria-label={t("copilot.adminControls.cadence.previewHeading")}>
         <tbody>
           <tr><th>{t("copilot.adminControls.cadence.affectedPeople")}</th><td>{preview.affectedPeople}</td></tr>
-          <tr><th>{t("copilot.adminControls.cadence.wakesPerMonth")}</th><td>{preview.totalWakesPerMonth}</td></tr>
+          <tr><th>{t("copilot.adminControls.cadence.wakesPerMonth")}</th><td>{displayNumber(preview.totalWakesPerMonth)}</td></tr>
           <tr><th>{t("copilot.adminControls.cadence.estimatedSpend")}</th><td>{displayMoney(preview.estimatedMonthlySpendUsd, "USD")}</td></tr>
-          <tr><th>{t("copilot.adminControls.cadence.peakRate")}</th><td>{preview.peakWakesPerMinute} / min</td></tr>
-          <tr><th>{t("copilot.adminControls.cadence.recommendedConcurrency")}</th><td>{preview.recommendedConcurrency}</td></tr>
-          <tr><th>{t("copilot.adminControls.cadence.queueWait")}</th><td>{preview.estimatedQueueWaitSeconds}s</td></tr>
+          <tr><th>{t("copilot.adminControls.cadence.peakRate")}</th><td>{displayNumber(preview.peakWakesPerMinute)} / min</td></tr>
+          <tr><th>{t("copilot.adminControls.cadence.recommendedConcurrency")}</th><td>{displayNumber(preview.recommendedConcurrency)}</td></tr>
+          <tr><th>{t("copilot.adminControls.cadence.queueWait")}</th><td>{displayNumber(preview.estimatedQueueWaitSeconds)}s</td></tr>
         </tbody>
       </table></div>
     </div>}
@@ -696,7 +697,8 @@ function ActivityPanel() {
         <td>{record.actor.agent ? `${record.actor.agent.name} (${record.actor.name})` : record.actor.name}</td>
         <td><code className="ad-code">{record.capability}</code></td>
         <td>{(record.operation?.appointment ?? record.delegation?.grant) ? <code className="ad-code">{record.operation?.appointment ?? record.delegation?.grant}</code> : "—"}</td>
-        <td><span className={`ad-status${record.outcome === "done" ? "" : " refused"}`}>{record.outcome}</span></td>
+        <td><span className={`ad-status${record.outcome === "done" ? "" : " refused"}`}>{record.outcome === "done" || errorCodes.some((code) => code === record.outcome)
+          ? t(`copilot.adminControls.outcome.${record.outcome}`) : record.outcome}</span></td>
       </tr>)}</tbody>
     </table></div>}
   </section>;

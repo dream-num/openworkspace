@@ -1,5 +1,13 @@
 // Admin's messages in English, their source (ICU MessageFormat).
 export default {
+  "admin.reports.role.owner": "Owner",
+  "admin.reports.role.member": "Member",
+  "admin.reports.role.admin": "Administrator",
+  "admin.reports.role.guest": "Guest",
+  "admin.reports.role.person": "Person",
+  "admin.reports.role.system": "System",
+  "admin.reports.role.agent": "Agent",
+  "admin.reports.role.service": "Service",
   "admin.externalDrives": "External drives",
   "admin.nextcloudHelp": "Nextcloud is the available connector. Set the server URL here. Members link their own accounts with an app password to browse and open external files read-only.",
   "admin.pendingPolicy": "Review the agent’s pending changes policy",

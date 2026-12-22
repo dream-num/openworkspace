@@ -1,3 +1,4 @@
+import { displayNumber } from "@open-workspace/client-core/localization";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { useEffect, useMemo, useState } from "react";
 import { callCapability } from "@open-workspace/client-core/capabilities";
@@ -15,10 +16,10 @@ import {
 } from "@open-workspace/core/outcomes-stages";
 
 function formatDurationMs(ms: number): string {
-  if (ms >= 3_600_000) return `${(ms / 3_600_000).toFixed(1)}h`;
-  if (ms >= 60_000) return `${(ms / 60_000).toFixed(1)}m`;
-  if (ms >= 1000) return `${(ms / 1000).toFixed(1)}s`;
-  return `${Math.round(ms)}ms`;
+  if (ms >= 3_600_000) return `${displayNumber(ms / 3_600_000, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}h`;
+  if (ms >= 60_000) return `${displayNumber(ms / 60_000, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}m`;
+  if (ms >= 1000) return `${displayNumber(ms / 1000, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}s`;
+  return `${displayNumber(Math.round(ms))}ms`;
 }
 
 /**

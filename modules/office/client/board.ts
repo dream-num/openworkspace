@@ -246,7 +246,7 @@ export const mount: MountEditor<BoardSession> = async (container, file, data, op
       }
     }
     const loaded = together && await together.loadUnit(univer, "board", file.id, !options.view) ? api.getBoard(file.id) : null;
-    if (together && !loaded) throw new Error("The workspace server could not give this whiteboard.");
+    if (together && !loaded) throw new Error(translate("office.loadFailure.board", locale));
     const initial = getBoardsEmptySnapshot(file.id, file.name);
     if (!together && !data && file.templateId) {
       await (await import("./board-starters")).populateBoard(initial, file.templateId);
