@@ -67,7 +67,7 @@ Open **Admin › Apps › Mail › Deliverability & DNS** (or run `mail.delivera
 6. **IP and domain warm-up.** On a new public IP or domain, ramp outbound volume gradually over 2–4 weeks (starting with engaged conversational mail), monitor Gmail Postmaster Tools and Microsoft SNDS, and keep spam complaint rates under 0.1%.
 7. **Outside diagnostic test send.** Use **Admin › Apps › Mail › Deliverability & DNS › Diagnostic test send** (or `mail.deliverability.test`) to deliver a test message to an external Gmail and Microsoft 365 mailbox and inspect `Authentication-Results` (`spf=pass`, `dkim=pass`, `dmarc=pass`).
 
-> **Owner public-domain acceptance (`#1155`, `#1156`):** Automated CI verifies live DNS checks, copy-paste records, and diagnostic sends deterministically against an injectable DNS resolver and local mail stand-ins. Live internet inbox-placement acceptance against real Gmail and Microsoft 365 mailboxes awaits the owner's public domain and server (`#1155`, `#1156`).
+> **Public-domain acceptance (`#1155`, `#1156`).** CI tests DNS checks, generated records and diagnostic sends with an injectable DNS resolver and local mail stand-ins. Inbox placement in Gmail and Microsoft 365 still needs verification with a public domain and mail server.
 
 ## 4. Send a test message
 

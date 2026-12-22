@@ -200,7 +200,7 @@ A person brings their own old mailbox into their own native `open-workspace-mail
 
 ## 10. Non-functional requirements
 
-Figures are proposals for the owner to confirm, measured on one machine.
+These proposed figures use measurements from one machine and await confirmation.
 
 | Id | Requirement |
 | --- | --- |

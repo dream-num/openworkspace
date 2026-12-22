@@ -158,7 +158,7 @@ The person sets rules for pending to-dos that may be confirmed without them, suc
 
 ## 7. Settled
 
-By the owner, 2026-11-21: a due date may carry a time, and the calendar shows it; repeating to-dos, steps and related members picked with @ are in the first release; the @ is a capability every app shares; Tasks has no launcher tile and is switched to from Calendar; Google Calendar's Tasks view is measured when L2 starts.
+The 2026-11-21 requirements allow a due date to include a time shown on the calendar. The first release includes repeating to-dos, steps and related members selected with the shared @mention picker. The original design opened Tasks through Calendar without a launcher tile and called for measuring Google Calendar's Tasks view at the start of L2.
 
 ## 8. Open
 

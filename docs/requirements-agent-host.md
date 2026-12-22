@@ -631,7 +631,7 @@ The [roadmap](roadmap.md#the-agent-as-host-and-manager) keeps their order, needs
 13. The agent stops a recording it started when the meeting closes, and asks before stopping one a person started (AGH-171).
 14. A presented file is not a screen rendered on the server. Once it is shared, every client draws it and stays the same as the others by listening to the editor's operations, Univer's for the Office editors (AGH-130).
 
-## 11. Open, for the owner to confirm
+## 11. Open questions
 
 The following interpretations apply until the open questions are settled.
 
