@@ -2,12 +2,12 @@ import { AgentEntryMark } from "./AgentEntryMark";
 import { PersonChip } from "./people/PersonCard";
 import type { ResolvedCard, ResolvedCardOk } from "@open-workspace/core/resource-links";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { appById } from "./apps";
+import { appById, kindById } from "./apps";
 import { callCapability } from "./capabilities";
-import { RestrictedFileCover, useCover } from "./covers";
+import { Cover, RestrictedFileCover, useCover } from "./covers";
 import { useAssistantAvailable } from "./panels";
 import { useT } from "./i18n";
-import { Miniature } from "./Miniature";
+import { Miniature, PlainMiniature } from "./Miniature";
 import type { Kind, WorkspaceFile } from "./model";
 import {
   registerResourceCardRenderer,
@@ -18,7 +18,7 @@ import { DRIVE_FILE_TYPE, DRIVE_FOLDER_TYPE, isDriveFileCardType } from "./resou
 import { ProductIcon } from "./shell";
 import { clearSecretaryFocus, focusSecretaryComposer } from "./surface";
 import { LoadingBar } from "./ui/LoadingBar";
-import { Check, CircleAlert, File, History, Link as LinkIcon, Lock, Trash2 } from "./ui/icons";
+import { Check, CircleAlert, ExternalLink, File, History, Link as LinkIcon, Lock, Trash2 } from "./ui/icons";
 import "./resource-card.css";
 
 /*
@@ -26,7 +26,7 @@ import "./resource-card.css";
  *
  * Follows Google Chat's file card anatomy:
  *  1. Header: kind product icon, title in link blue (1-line ellipsis, full-name tooltip, underline on hover), Copy link.
- *  2. Cover well: Drive's cover service cached by `savedAt` (via `useCover`), falling back to `Miniature` when
+ *  2. Cover well: Drive's cover service cached by `savedAt` (via `useCover`), falling back to the file icon when
  *     `WORKSPACE_COVERS_URL` is absent; omitted completely when `card.cover` is absent (protected/label-restricted).
  *  3. Owner row: owner avatar, owner label + reader role for non-owners, and caller-provided right-aligned access control.
  *  4. Activity row: history icon + changes since last viewed / never opened.
@@ -101,13 +101,40 @@ function ResourceCardCover({ card }: { card: ResolvedCardOk }) {
   }
   return (
     <span className="ow-rc-miniature" aria-hidden="true">
-      <Miniature kind={syntheticFile.kind}/>
+      {/* A link has no content preview or template for a file thumbnail to draw. */}
+      <PlainMiniature kind={syntheticFile.kind}/>
     </span>
   );
 }
 
+// A review can be far up the chat history. Keep its footprint stable without asking for offscreen covers.
+function CompactCover({ card }: { card: ResolvedCardOk }) {
+  const frame = useRef<HTMLSpanElement>(null);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    if (!frame.current) return;
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.at(-1)?.isIntersecting) return;
+      setVisible(true);
+      observer.disconnect();
+    });
+    observer.observe(frame.current);
+    return () => observer.disconnect();
+  }, []);
+  const fileId = card.details?.coverFileId;
+  const kind = card.kind;
+  const savedAt = card.activity.savedAt;
+  return <span ref={frame} className="ow-rc-compact-cover" aria-hidden="true">
+    {visible && (card.cover ? <ResourceCardCover card={card}/>
+      : typeof fileId === "string" && <Cover file={{ id: fileId, kind, name: card.name, parentId: null, createdAt: savedAt, modifiedAt: savedAt, savedAt }}>
+        <Miniature kind={kind}/>
+      </Cover>)}
+  </span>;
+}
+
 export function ResourceCard({
   card,
+  compact,
   href,
   onOpen,
   openInNewTab,
@@ -178,11 +205,11 @@ export function ResourceCard({
     };
     return (
       <div className="ow-rc ow-rc-restricted" role="group" aria-label={t("workspace.resourceCard.restricted")} data-testid="resource-card" data-state="restricted">
-        {isDriveFileCardType(card.ref.type) && <RestrictedFileCover/>}
+        {!compact && isDriveFileCardType(card.ref.type) && <RestrictedFileCover/>}
         <div className="ow-rc-state">
           <Lock size={20} aria-hidden="true"/>
           <span className="ow-rc-state-text">{t("workspace.resourceCard.restricted")}</span>
-          {card.canRequestAccess && (
+          {!compact && card.canRequestAccess && (
             <button
               type="button"
               className="ow-rc-state-action"
@@ -260,6 +287,9 @@ export function ResourceCard({
 
 
   const AppIcon = !isDriveFileCardType(card.ref.type) && appById(card.ref.type.split(".")[0])?.icon;
+  const icon = AppIcon ? <AppIcon size={20}/> : card.kind === "upload" ? <File size={20}/> : <ProductIcon kind={card.kind} size={20}/>;
+  const preview = card.cover || (typeof card.details?.coverFileId === "string" && kindById(card.kind)?.SavedCover);
+  const title = <a className="ow-rc-title" {...link} title={card.name}>{card.name}</a>;
   const defaultBody = (
     <>
       {card.cover && (
@@ -307,14 +337,11 @@ export function ResourceCard({
       data-kind={card.kind}
       data-ref={`${card.ref.type}:${card.ref.id}`}
     >
-      <div className="ow-rc-head">
-        <span className="ow-rc-icon" aria-hidden="true">
-          {AppIcon ? <AppIcon size={20}/> : card.kind === "upload" ? <File size={20}/> : <ProductIcon kind={card.kind} size={20}/>}
-        </span>
-        <a className="ow-rc-title" {...link} title={card.name}>
-          {card.name}
-        </a>
-        <span className="ow-rc-copy-wrap">
+      <div className={compact ? "ow-rc-head ow-rc-compact" : "ow-rc-head"}>
+        {compact && preview && <CompactCover card={card}/>}
+        <span className="ow-rc-icon" aria-hidden="true">{icon}</span>
+        {compact ? <span className="ow-rc-compact-label">{title}{accessControl}</span> : title}
+        {compact ? openInNewTab && <ExternalLink size={16} aria-hidden="true"/> : <span className="ow-rc-copy-wrap">
           {copied && <span className="ow-rc-copied" role="status">{t("workspace.resourceCard.linkCopied")}</span>}
           <button
             type="button"
@@ -325,9 +352,9 @@ export function ResourceCard({
           >
             {copied ? <Check size={16} aria-hidden="true"/> : <LinkIcon size={16} aria-hidden="true"/>}
           </button>
-        </span>
+        </span>}
       </div>
-      <ResourceCardBodySlot card={card} href={resolvedHref} onOpen={onOpen} fallback={defaultBody}/>
+      {!compact && <ResourceCardBodySlot card={card} href={resolvedHref} onOpen={onOpen} fallback={defaultBody}/>}
     </div>
   );
 }
