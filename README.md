@@ -196,7 +196,7 @@ Host commands such as `ows service install` require the full package. Use `ows -
 | Area | What you get |
 | --- | --- |
 | **Drive** | My Drive, Shared Drives, Drive-style search syntax, resumable chunked uploads, file parts, file covers, sensitivity labels, retention rules and legal holds, a non-destructive image editor, and Nextcloud mounting. |
-| **Office** | Docs, Smart Docs, Sheets, Slides, Smart Tables, Whiteboards, and PDFs on the Univer Office SDK with real-time editing, comments, version history, private worktrees, and Office/PDF conversion. |
+| **Office** | Docs, Smart Docs, Sheets, Slides, Smart Tables, Whiteboards, and PDFs on the [Univer Office SDK](https://github.com/dream-num/univer) with real-time editing, comments, version history, private worktrees, and Office/PDF conversion. |
 | **Projects & Approvals** | [Projects](modules/projects/README.md) with milestones, Gantt schedules, linked chats and files, relationship graphs, [Approvals](modules/approvals/README.md), and progress reports or retrospectives (with or without AI). |
 | **Chat** | DMs, group chats, spaces, threads, Drive-backed files, voice messages, screen capture and recording, auto-translation, space agents, and bridges for Slack, Feishu/Lark, DingTalk, WeCom, Discord, Teams, Google Chat, and webhooks. |
 | **Meet** | Video calls, screen sharing, picture-in-picture, live captions, multi-track recording, speech transcription, cited AI minutes, and optional agent hosting. |
@@ -408,7 +408,7 @@ Open Workspace is licensed under [Apache 2.0](LICENSE).
 
 ### Univer Office SDK
 
-**Univer provides a free license for Open Workspace** on `localhost`, `127.*`, `10.*`, `172.*`, and `192.*`.
+[Univer](https://github.com/dream-num/univer) provides a free license for Open Workspace on `localhost`, `127.*`, `10.*`, `172.*`, and `192.*`.
 
 The license is issued and renewed automatically, with no manual setup required.
 
