@@ -264,7 +264,11 @@ pnpm start
 
 ### Collaborate on your local network
 
-Your team can edit Office files together on one server with the [free Univer license](#univer-office-sdk). No manual license upload is needed. If the local server is running, stop it with Ctrl+C, then start it over HTTPS.
+Your team can edit Office files together on one server with the [free Univer license](#univer-office-sdk). No manual license upload is needed.
+
+A passkey created on `localhost` won’t work at the LAN IP address. If it’s your only sign-in method, sign in again on `localhost` and create a password in **Settings → Signing in and security** before switching.
+
+If the local server is running, stop it with Ctrl+C, then start it over HTTPS.
 
 ```sh
 pnpm start --https
@@ -331,8 +335,8 @@ Run `pnpm start --help` for all flags. The server reads environment variables an
 | `pnpm start --port 3020` | Use a fixed port. |
 | `pnpm start --local` | Run as a single user without sign-in (`WORKSPACE_AUTH=local`). |
 | `pnpm start --fresh` | Try first-run setup with a new data directory under `.data/fresh-*`. Use the default SQLite configuration for an isolated database. |
-| `pnpm start --only office,mail` | Run the server with the core, Office, Mail, and their dependencies for this session only. |
-| `pnpm start --without chat,meet` | Start with all features except Chat, Meet, and anything that requires them. The saved selection stays unchanged. |
+| `pnpm start --only office,mail` | Limit the installed server modules to the core, Office, Mail, and their dependencies for this run. This cannot enable apps omitted with `pnpm features`. |
+| `pnpm start --without chat,meet` | Run all installed server modules except Chat, Meet, and anything that requires them. The saved selection stays unchanged. |
 | `pnpm start --minimal` | Skip local Meet media, call voice, recording, and file covers. |
 | `pnpm start --no-recorder` | Skip the recorder for this run. To skip the tools during installation and remember that choice, use `WORKSPACE_LOCAL_RECORDER=off pnpm install`. |
 

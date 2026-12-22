@@ -2,7 +2,9 @@
 # The optional media service (services/media/README.md). Built from the repository root:
 #   docker build -f services/media/Dockerfile -t open-workspace-media .
 ARG NODE_VERSION=22
-FROM node:${NODE_VERSION}-bookworm-slim
+# mediasoup's prebuilt worker for linux-x64 requires glibc 2.38. Debian bookworm has 2.36, so the worker fails its
+# host check and the install falls back to compiling it without a compiler. Trixie has glibc 2.41.
+FROM node:${NODE_VERSION}-trixie-slim
 WORKDIR /workspace/services/media
 COPY platform/core /workspace/platform/core
 COPY services/media/package.json services/media/pnpm-lock.yaml services/media/pnpm-workspace.yaml ./
