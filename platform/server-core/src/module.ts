@@ -99,6 +99,8 @@ export interface RunningModule {
    * and to MCP clients at /workspace-api/mcp.
    */
   capabilities?: Capability[];
+  /** Called after startup or restore release. A restore drill keeps outbound work disabled. */
+  startWork?(options: { apart: boolean }): void;
   /** What the page may know about the module, reported under its name by GET /workspace-api/server. */
   status?(): unknown;
   /** Lines to print once the server listens, for anything a person should set up before the module is of use. */
