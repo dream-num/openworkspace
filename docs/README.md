@@ -47,7 +47,7 @@ Every document of the project, what it answers, and the rules for keeping them. 
 
 ## Decision records
 
-A record number identifies a decision. The context describes the system at the time of the decision. Later amendments carry their own dates. When a decision changes, follow the link to its successor. Track implementation in the [roadmap](roadmap.md) and the relevant module README. For a specific release, read those files at its Git tag.
+A record number identifies a decision. Its context describes the system at that time. Follow amendments and linked successors when choices change. The table below points to implementation evidence. See [publishing changes](#publishing-changes) for versioning and review.
 
 | Implementation status | Where to check |
 | --- | --- |
@@ -192,14 +192,32 @@ A record number identifies a decision. The context describes the system at the t
 
 ## Rules
 
-1. **English.** Every document is in English, the requirements included ([decision 0014](decisions/0014-requirements-in-english.md)). Their wording is still the owner's: a translation changes no meaning, and a change of content is a new version from the owner. No document is kept in a second language beside its English one, and examples in a document are English too; the rule for code and translations is in [AGENTS.md](../AGENTS.md#rules).
+1. **English.** Write documentation and examples in English ([decision 0014](decisions/0014-requirements-in-english.md)). A translation preserves the requirements. See [AGENTS.md](../AGENTS.md#rules) for code and translation catalogs.
 2. **One fact, one place.** A fact is written in the document that owns it and linked from the others. The table above says who owns what. A guide does not restate the architecture; the architecture does not restate a guide's steps.
 3. **Target and today are told apart.** The architecture describes the target and marks what exists under "Today". A design says in its status line what of it is built. Guides describe only what runs. Nothing describes a plan as if it were built.
 4. **Requirements are quoted by id.** A section, a work package or a test that implements a requirement names it.
 5. **Documents change with the code.** A change that makes a document wrong fixes the document in the same commit. A new module or app updates the guide that lists them; a structural change updates the architecture's "Today" and its coverage table.
-6. **Decisions are records.** Add `decisions/NNNN-short-name.md` with context, decision and consequences. Do not rewrite an old record: write a new one and mark the old one superseded in its status line.
-7. **Links are checked.** `pnpm check` verifies that relative links in every document resolve.
+6. **Decisions are records.** Use the [template](decision-template.md) and add one row to the [index](#decision-records). Correct errors, links and publication issues in place. When the choice changes, add a successor and link it from the original status line. Preserve the original scope when only part of a decision changes.
+7. **Check references.** `pnpm check` includes the documentation checks described below.
 8. **Measures come from the product measured.** A number in [ui/](ui/README.md) was read from the Google product it names. One that was not measured says so.
+
+## Publishing changes
+
+| Document | When to update |
+| --- | --- |
+| Requirements | Keep stable requirement IDs. Increment the specification version for approved changes to scope or acceptance criteria. Editorial fixes keep the same version. |
+| Decisions | Use `Date: YYYY-MM-DD. Status: proposed.`, then `accepted`, `superseded` or `deprecated` as appropriate. A first-recorded date in an older record identifies its first commit. Approval and delivery are tracked separately. |
+| Guides, architecture and designs | Update affected behavior, defaults and compatibility with the code. Use the product tag for a release or the commit SHA for an unreleased snapshot. Individual pages need no release numbers. |
+| Module READMEs and plans | Keep current coverage and limitations in the README. Link roadmap milestones to acceptance evidence. Keep temporary branches, assignments and scheduling on the relevant issue or pull request. |
+| Experiments and measurements | For an opt-in experiment, document the switch, default, limits, evidence and criteria for enabling or retiring it. Keep benchmark-only options in the test documentation with the commit, environment and date. |
+
+### Before publishing
+
+Keep the requirement, technical trade-off, outcome and evidence. Omit internal discussions, individual instructions, private pricing discussions, private repository references and unconfirmed vendor commitments. Describe the behavior of policy controls and preserve published license terms, attribution and known limitations.
+
+Use synthetic examples. Exclude customer data, account identities, personal paths, credentials and license values. Review images, logs, commit messages and both sides of the diff before pushing. Use the [private reporting process](../SECURITY.md#reporting-a-vulnerability) for uncoordinated security findings.
+
+Run `node scripts/docs.mjs --staged` on the proposed commit. `pnpm check` checks the checkout and CI compares the pull request with its base. The checker verifies local files, Markdown headings, decision numbers and index coverage. It requires dates and statuses on new decisions. Likely credentials and personal paths in added lines fail the check. Review prompts flag wording for human judgment and never include the matched text.
 
 ## Where a new document goes
 
@@ -210,5 +228,5 @@ A record number identifies a decision. The context describes the system at the t
 | The detail of one section, when it would outgrow it | `design/`, linked from the section and naming the requirements it answers |
 | A how-to for something that runs | `guides/` |
 | A reference for the default client | `ui/` |
-| A choice between alternatives | `decisions/` |
+| A choice between alternatives | `decisions/NNNN-short-name.md` from the [decision template](decision-template.md) |
 | A plan or a status | [roadmap.md](roadmap.md) |
