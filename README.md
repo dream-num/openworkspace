@@ -170,6 +170,14 @@ Schedule **Find mail I need to follow up** in Flows. Your agent checks for unans
   </picture>
 </p>
 
+### Let your agent present slides in Meet
+
+Choose a slide deck and let your agent walk your team through it. You can pause, resume, or take over at any time.
+
+*🔊 Watch with sound · 36 sec*
+
+https://github.com/user-attachments/assets/e044eee8-4b42-4622-bbd6-99cce78131e2
+
 ### Unified context across your workspace
 
 Your team’s files, messages, and meeting notes form a **private knowledge base** that stays up to date as you work.
